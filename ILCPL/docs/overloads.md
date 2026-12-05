@@ -20,14 +20,14 @@ int main() {
         COverloadCandidate{CFunction::bind<static_cast<double (*)(double)>(&scale)>(types)},
     };
     const std::array<BoundaryValue, 1> arguments{CNumber{56.0L, {}}};
-    if (resolve_overload(candidates, arguments).error != InvocationError::AMBIGUOUS_OVERLOAD)
+    if (resolve_overload(candidates, arguments).m_error != InvocationError::AMBIGUOUS_OVERLOAD)
         return 1;
     const auto typed = cast_native<int>(arguments[0]);
     if (!typed)
         return 1;
-    const std::array selected_arguments{*typed.value};
+    const std::array selected_arguments{*typed.m_value};
     const auto result = invoke_overload(candidates, selected_arguments);
-    return result && result.resolution.selected() == 0 ? 0 : 1;
+    return result && result.m_resolution.selected() == 0 ? 0 : 1;
 }
 ```
 

@@ -91,8 +91,8 @@ struct CFactory {
     }
 };
 static CObjectHandle result_handle(const CInvocationResult& result) {
-    if (result && result.value)
-        if (const auto* handle = std::get_if<CObjectHandle>(&*result.value))
+    if (result && result.m_value)
+        if (const auto* handle = std::get_if<CObjectHandle>(&*result.m_value))
             return *handle;
     return {};
 }
@@ -153,7 +153,7 @@ int main() {
     const auto nothing = CFunction::bind<&empty>(types);
     const auto method = CMethod::bind<&CFactory::create_item>(types);
     const std::array<BoundaryValue, 1> argument{CNumber{std::int64_t{23}, {}}};
-    CHECK(factory.invoke(argument).error == InvocationError::MISSING_OBJECT_REGISTRY);
+    CHECK(factory.invoke(argument).m_error == InvocationError::MISSING_OBJECT_REGISTRY);
     CHECK(!factory.invoke(objects, std::array<BoundaryValue, 1>{CNull{}}));
     CHECK(factory_destroyed == 0);
     auto returned = result_handle(factory.invoke(objects, argument));
@@ -164,7 +164,7 @@ int main() {
     extracted.reset();
     CHECK(factory_destroyed == 1);
     auto null_result = nothing.invoke(objects, {});
-    CHECK(null_result && null_result.value && std::holds_alternative<CNull>(*null_result.value));
+    CHECK(null_result && null_result.m_value && std::holds_alternative<CNull>(*null_result.m_value));
     auto instance = objects.make<CFactory>();
     auto member_result = result_handle(method.invoke(objects, instance, argument));
     CHECK(member_result && member_result.ownership() == ObjectOwnership::EXCLUSIVE);
@@ -177,7 +177,7 @@ int main() {
     const auto const_factory = CFunction::bind<&get_const_shared>(types);
     const auto existing_factory = CFunction::bind<&getShared>(types);
     const auto shared_method = CMethod::bind<&CFactory::create_shared_item>(types);
-    CHECK(shared_factory.invoke(argument).error == InvocationError::MISSING_OBJECT_REGISTRY);
+    CHECK(shared_factory.invoke(argument).m_error == InvocationError::MISSING_OBJECT_REGISTRY);
     auto fresh = result_handle(shared_factory.invoke(objects, argument));
     CHECK(fresh && fresh.ownership() == ObjectOwnership::SHARED && fresh.get<CItem>()->value == 23);
     CHECK(!objects.takeUnique<CItem>(fresh));
@@ -185,7 +185,7 @@ int main() {
     objects.collect();
     CHECK(factory_destroyed == 3);
     auto shared_null = shared_nothing.invoke(objects, {});
-    CHECK(shared_null && shared_null.value && std::holds_alternative<CNull>(*shared_null.value));
+    CHECK(shared_null && shared_null.m_value && std::holds_alternative<CNull>(*shared_null.m_value));
     shared_source = create_shared(42);
     auto original_shared = objects.share(shared_source);
     auto same = result_handle(existing_factory.invoke(objects, {}));
@@ -209,14 +209,14 @@ int main() {
 
     shared_source = create_shared(9);
     auto borrowed_conflict = objects.borrow(*shared_source);
-    CHECK(existing_factory.invoke(objects, {}).error == InvocationError::INVALID_RETURN_LIFETIME);
+    CHECK(existing_factory.invoke(objects, {}).m_error == InvocationError::INVALID_RETURN_LIFETIME);
     CHECK(borrowed_conflict && objects.invalidate(borrowed_conflict));
     shared_source.reset();
     CHECK(factory_destroyed == 6);
     // An alias of an empty shared_ptr has an address but does not own it.
     CItem unmanaged(factory_destroyed, 10);
     shared_source = std::shared_ptr<CItem>(std::shared_ptr<CItem>{}, &unmanaged);
-    CHECK(existing_factory.invoke(objects, {}).error == InvocationError::INVALID_RETURN_LIFETIME);
+    CHECK(existing_factory.invoke(objects, {}).m_error == InvocationError::INVALID_RETURN_LIFETIME);
     shared_source.reset();
     const auto retain = CFunction::bind<&retain_shared>(types);
     const auto read = CFunction::bind<&read_const_shared>(types);
@@ -230,7 +230,7 @@ int main() {
     std::array<BoundaryValue, 1> shared_arg{shared_derived};
     CHECK(!retain.invoke(objects, shared_arg) && shared_calls == 0);
     objects.registerBase<CSharedDerived, CSharedBase>();
-    CHECK(retain.invoke(shared_arg).error == InvocationError::MISSING_OBJECT_REGISTRY);
+    CHECK(retain.invoke(shared_arg).m_error == InvocationError::MISSING_OBJECT_REGISTRY);
     CHECK(retain.invoke(objects, shared_arg) && shared_calls == 1);
     CHECK(saved_base.get() == static_cast<CSharedBase*>(native_shared.get()));
     CHECK(!saved_base.owner_before(native_shared) && !native_shared.owner_before(saved_base));
@@ -238,13 +238,13 @@ int main() {
     CHECK(read.invoke(objects, std::array<BoundaryValue, 1>{shared_derived.asConst()}));
     CHECK(!retain.invoke(objects, std::array<BoundaryValue, 1>{shared_derived.asConst()}));
     const std::array<COverloadCandidate, 2> shared_overloads{{{retain}, {exact}}};
-    const auto selected = invoke_overload(objects, shared_overloads, shared_arg).invocation;
-    CHECK(selected && selected.value &&
-          std::get<std::int64_t>(std::get<CNumber>(*selected.value).storage) == 9);
+    const auto selected = invoke_overload(objects, shared_overloads, shared_arg).m_invocation;
+    CHECK(selected && selected.m_value &&
+          std::get<std::int64_t>(std::get<CNumber>(*selected.m_value).m_storage) == 9);
     const std::array<COverloadCandidate, 2> qualified_overloads{{{retain}, {read}}};
-    const auto qualified = invoke_overload(objects, qualified_overloads, shared_arg).invocation;
-    CHECK(qualified && qualified.value &&
-          std::get<std::int64_t>(std::get<CNumber>(*qualified.value).storage) == 8);
+    const auto qualified = invoke_overload(objects, qualified_overloads, shared_arg).m_invocation;
+    CHECK(qualified && qualified.m_value &&
+          std::get<std::int64_t>(std::get<CNumber>(*qualified.m_value).m_storage) == 8);
     auto constructed = result_handle(construct.invoke(objects, shared_arg));
     CHECK(constructed && constructed.get<CSharedConsumer>()->value == saved_base);
     CHECK(read_method.invoke(objects, constructed, shared_arg));

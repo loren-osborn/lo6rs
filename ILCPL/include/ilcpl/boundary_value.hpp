@@ -26,38 +26,38 @@ enum class NumericCategory {
 };
 
 struct CNumericPreference {
-    NumericCategory category = NumericCategory::UNSPECIFIED;
-    std::optional<unsigned> width_bits;
+    NumericCategory m_category = NumericCategory::UNSPECIFIED;
+    std::optional<unsigned> m_widthBits;
     // Explicit native intent, not a guarantee of representability.
-    std::optional<CTypeId> native_type;
+    std::optional<CTypeId> m_nativeType;
 };
 
 struct CNumber {
-    NumericStorage storage;
-    CNumericPreference preference;
+    NumericStorage m_storage;
+    CNumericPreference m_preference;
 };
 
 /// Bindings select a profile and supply a semantic width only when meaningful.
 /// A floating transport can represent a language's untyped numeric category.
 struct CNumericCapabilities {
-    bool distinguishes_integer_and_floating = false;
-    bool distinguishes_integer_signedness = false;
-    bool prefers_integer_width = false;
-    bool prefers_floating_width = false;
+    bool m_distinguishesIntegerAndFloating = false;
+    bool m_distinguishesIntegerSignedness = false;
+    bool m_prefersIntegerWidth = false;
+    bool m_prefersFloatingWidth = false;
 
     [[nodiscard]] CNumber describe(NumericStorage storage, NumericCategory source_category,
                                   std::optional<unsigned> source_width_bits = {}) const noexcept {
         CNumericPreference preference;
-        if (distinguishes_integer_and_floating) {
+        if (m_distinguishesIntegerAndFloating) {
             if (source_category == NumericCategory::FLOATING_POINT) {
-                preference.category = source_category;
-                if (prefers_floating_width)
-                    preference.width_bits = source_width_bits;
+                preference.m_category = source_category;
+                if (m_prefersFloatingWidth)
+                    preference.m_widthBits = source_width_bits;
             } else if (source_category != NumericCategory::UNSPECIFIED) {
-                preference.category =
-                    distinguishes_integer_signedness ? source_category : NumericCategory::INTEGER;
-                if (prefers_integer_width)
-                    preference.width_bits = source_width_bits;
+                preference.m_category =
+                    m_distinguishesIntegerSignedness ? source_category : NumericCategory::INTEGER;
+                if (m_prefersIntegerWidth)
+                    preference.m_widthBits = source_width_bits;
             }
         }
         return {storage, preference};
@@ -69,11 +69,11 @@ struct CNull {};
 /// Preserve the enum's actual native integer value, including positioned values.
 /// Declared member validation and symbolic conversion belong to B5.
 struct CEnumerationValue {
-    CTypeId type;
-    std::variant<std::int64_t, std::uint64_t> value;
+    CTypeId m_type;
+    std::variant<std::int64_t, std::uint64_t> m_value;
     // Optional symbolic name from static, application-registered metadata.
     // The name is presentation metadata, never authoritative for conversion.
-    std::string_view name = {};
+    std::string_view m_name = {};
 };
 
 /// Direct boundary values and retained native object/callable handles. Omitted

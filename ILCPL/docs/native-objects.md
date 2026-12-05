@@ -5,9 +5,9 @@ explicitly registers the native constructor and member function signatures:
 
 ```cpp
 struct CPoint {
-    int x, y;
-    CPoint(int a, int b) : x(a), y(b) {}
-    int sum() const noexcept { return x + y; }
+    int m_x, m_y;
+    CPoint(int a, int b) : m_x(a), m_y(b) {}
+    int sum() const noexcept { return m_x + m_y; }
 };
 
 ilcpl::CTypeCatalog types;
@@ -18,7 +18,7 @@ const std::array<ilcpl::BoundaryValue, 2> args{
     ilcpl::CNumber{std::int64_t{2}, {}}, ilcpl::CNumber{3.0L, {}}};
 const auto instance = construct.invoke(objects, args);
 if (instance) {
-    const auto& handle = std::get<ilcpl::CObjectHandle>(*instance.value);
+    const auto& handle = std::get<ilcpl::CObjectHandle>(*instance.m_value);
     const auto result = sum.invoke(objects, handle, {});
     // result contains the native integer 5.
 }

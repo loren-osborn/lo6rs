@@ -106,7 +106,7 @@ int main() {
     auto function = ilcpl::CFunction::bind<&twice>(catalog);
     const std::array<ilcpl::BoundaryValue, 1> args{ilcpl::CNumber{std::int64_t{21}, {}}};
     auto result = function.invoke(args);
-    return result && ilcpl::convert<int>(*result.value).value == 42 ? 0 : 1;
+    return result && ilcpl::convert<int>(*result.m_value).m_value == 42 ? 0 : 1;
 }
 ]=])
 configure("${installed_consumer}" "${WORK_DIR}/installed-consumer" "-DPACKAGE_PREFIX=${relocated}")

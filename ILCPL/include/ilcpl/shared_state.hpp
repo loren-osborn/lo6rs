@@ -25,9 +25,9 @@ public:
             return false;
         auto replacement = copy(value, m_entries.get_allocator().resource());
         for (auto& entry : m_entries) {
-            if (entry.name == name) {
-                auto old = std::move(entry.value);
-                entry.value = std::move(replacement);
+            if (entry.m_name == name) {
+                auto old = std::move(entry.m_value);
+                entry.m_value = std::move(replacement);
                 return true;
             }
         }
@@ -39,16 +39,16 @@ public:
     get(std::string_view name,
         std::pmr::memory_resource* resource = std::pmr::get_default_resource()) const {
         for (const auto& entry : m_entries)
-            if (entry.name == name)
-                return copy(entry.value, resource);
+            if (entry.m_name == name)
+                return copy(entry.m_value, resource);
         return {};
     }
     /// Remove the name and transfer its retained value to the caller. A moved
     /// string keeps the store's allocator; this does not move a native object.
     [[nodiscard]] std::optional<BoundaryValue> take(std::string_view name) {
         for (auto it = m_entries.begin(); it != m_entries.end(); ++it) {
-            if (it->name == name) {
-                auto result = std::move(it->value);
+            if (it->m_name == name) {
+                auto result = std::move(it->m_value);
                 m_entries.erase(it);
                 return result;
             }
@@ -73,8 +73,8 @@ private:
         return value;
     }
     struct CEntry {
-        std::pmr::string name;
-        BoundaryValue value;
+        std::pmr::string m_name;
+        BoundaryValue m_value;
     };
     std::pmr::vector<CEntry> m_entries;
 };

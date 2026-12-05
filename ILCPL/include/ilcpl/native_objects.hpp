@@ -26,7 +26,7 @@ struct CMethodBinding : CSignature<R, Noexcept, Args...> {
         const bool qualification = std::is_const_v<Receiver> && !receiver.isConst();
         if (receiver.type() != type_id<std::remove_const_t<Receiver>>()) {
             CArgumentMatch match{{ConversionRank::LOSSLESS}, ConversionError::NONE};
-            match.score.qualification_penalty = qualification ? 1u : 0u;
+            match.m_score.m_qualificationPenalty = qualification ? 1u : 0u;
             return match;
         }
         return {{qualification ? ConversionRank::PROMOTION : ConversionRank::PREFERRED},

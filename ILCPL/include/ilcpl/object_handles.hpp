@@ -24,24 +24,24 @@ concept PublicBase =
     std::is_same_v<B, std::remove_cv_t<B>> && !std::is_same_v<D, B> && std::is_base_of_v<B, D> &&
     std::is_convertible_v<D*, B*>;
 struct CBaseConversion {
-    CTypeId source;
-    CTypeId destination;
-    const void* (*adjust)(const void*) noexcept;
+    CTypeId m_source;
+    CTypeId m_destination;
+    const void* (*m_pAdjust)(const void*) noexcept;
 };
 using BaseConversions = std::pmr::vector<CBaseConversion>;
 struct CEntry {
-    ObjectId id;
-    CTypeId type;
-    const void* address;
-    ObjectOwnership ownership;
-    std::shared_ptr<const void> owner;
-    std::shared_ptr<const BaseConversions> bases;
-    bool mutable_access;
-    std::shared_ptr<CEntry> anchor;
+    ObjectId m_id;
+    CTypeId m_type;
+    const void* m_pAddress;
+    ObjectOwnership m_ownership;
+    std::shared_ptr<const void> m_pOwner;
+    std::shared_ptr<const BaseConversions> m_pBases;
+    bool m_mutableAccess;
+    std::shared_ptr<CEntry> m_pAnchor;
 };
 inline bool alive(const CEntry* entry) noexcept {
-    for (; entry; entry = entry->anchor.get())
-        if (!entry->address)
+    for (; entry; entry = entry->m_pAnchor.get())
+        if (!entry->m_pAddress)
             return false;
     return true;
 }
@@ -55,10 +55,10 @@ class CObjectHandle {
 public:
     CObjectHandle() = default;
     [[nodiscard]] ObjectId id() const noexcept {
-        return m_pEntry ? m_pEntry->id : 0;
+        return m_pEntry ? m_pEntry->m_id : 0;
     }
     [[nodiscard]] std::optional<CTypeId> type() const noexcept {
-        return m_pEntry ? std::optional{m_pEntry->type} : std::nullopt;
+        return m_pEntry ? std::optional{m_pEntry->m_type} : std::nullopt;
     }
     [[nodiscard]] explicit operator bool() const noexcept {
         return m_pEntry && object_detail::alive(m_pEntry.get());
@@ -67,7 +67,7 @@ public:
         return m_readonly;
     }
     [[nodiscard]] std::optional<ObjectOwnership> ownership() const noexcept {
-        return m_pEntry ? std::optional{m_pEntry->ownership} : std::nullopt;
+        return m_pEntry ? std::optional{m_pEntry->m_ownership} : std::nullopt;
     }
     [[nodiscard]] CObjectHandle asConst() const noexcept {
         return CObjectHandle(m_pEntry, true);
@@ -77,13 +77,13 @@ public:
     /// Borrowed objects additionally require the application's lifetime contract.
     template <class T> [[nodiscard]] T* get() const noexcept {
         static_assert(std::is_object_v<T> && !std::is_volatile_v<T>);
-        if (!*this || m_pEntry->type != type_id<std::remove_const_t<T>>() ||
+        if (!*this || m_pEntry->m_type != type_id<std::remove_const_t<T>>() ||
             (m_readonly && !std::is_const_v<T>))
             return nullptr;
         if constexpr (std::is_const_v<T>)
-            return static_cast<T*>(m_pEntry->address);
+            return static_cast<T*>(m_pEntry->m_pAddress);
         else
-            return static_cast<T*>(const_cast<void*>(m_pEntry->address));
+            return static_cast<T*>(const_cast<void*>(m_pEntry->m_pAddress));
     }
     /// Exact access or an explicitly registered public base conversion.
     /// The handle keeps the original object's identity and ownership.
@@ -93,9 +93,9 @@ public:
         if (!*this || (m_readonly && !std::is_const_v<T>))
             return nullptr;
         const auto target = type_id<std::remove_const_t<T>>();
-        for (const auto& conversion : *m_pEntry->bases) {
-            if (conversion.source == m_pEntry->type && conversion.destination == target) {
-                const auto* address = conversion.adjust(m_pEntry->address);
+        for (const auto& conversion : *m_pEntry->m_pBases) {
+            if (conversion.m_source == m_pEntry->m_type && conversion.m_destination == target) {
+                const auto* address = conversion.m_pAdjust(m_pEntry->m_pAddress);
                 if constexpr (std::is_const_v<T>)
                     return static_cast<T*>(address);
                 else
@@ -109,11 +109,11 @@ public:
     /// Owned, exclusive, borrowed and dependent handles cannot be promoted.
     template <class T> [[nodiscard]] std::shared_ptr<T> getShared() const noexcept {
         static_assert(std::is_object_v<T> && !std::is_volatile_v<T> && !std::is_array_v<T>);
-        if (!*this || m_pEntry->ownership != ObjectOwnership::SHARED ||
-            !m_pEntry->owner.use_count())
+        if (!*this || m_pEntry->m_ownership != ObjectOwnership::SHARED ||
+            !m_pEntry->m_pOwner.use_count())
             return {};
         if (auto* address = getCompatible<T>())
-            return std::shared_ptr<T>(m_pEntry->owner, address);
+            return std::shared_ptr<T>(m_pEntry->m_pOwner, address);
         return {};
     }
 
@@ -138,8 +138,8 @@ public:
     ~CObjectRegistry() {
         // Borrowed handles cannot remain usable after their registry disappears.
         for (const auto& entry : m_entries)
-            if (entry->ownership == ObjectOwnership::BORROWED)
-                entry->address = nullptr;
+            if (entry->m_ownership == ObjectOwnership::BORROWED)
+                entry->m_pAddress = nullptr;
     }
 
     /// Register a C++-checked base conversion for this registry. Duplicate
@@ -149,7 +149,7 @@ public:
         requires object_detail::PublicBase<D, B>
     void registerBase() {
         for (const auto& conversion : *m_pBases)
-            if (conversion.source == type_id<D>() && conversion.destination == type_id<B>())
+            if (conversion.m_source == type_id<D>() && conversion.m_destination == type_id<B>())
                 return;
         m_pBases->push_back(
             {type_id<D>(), type_id<B>(), [](const void* address) noexcept -> const void* {
@@ -197,10 +197,10 @@ public:
         // Only adopt<T> can create an exclusive entry, with this exact holder
         // type. The exact CTypeId check above excludes base-class extraction.
         auto* holder = const_cast<std::unique_ptr<T>*>(
-            static_cast<const std::unique_ptr<T>*>(entry.owner.get()));
-        entry.address = nullptr;
+            static_cast<const std::unique_ptr<T>*>(entry.m_pOwner.get()));
+        entry.m_pAddress = nullptr;
         auto result = std::move(*holder);
-        entry.owner.reset();
+        entry.m_pOwner.reset();
         return result;
     }
     /// The application must invalidate this entry before the object's lifetime ends.
@@ -212,8 +212,8 @@ public:
     template <class T> [[nodiscard]] CObjectHandle findRegistered(T& object) const noexcept {
         const auto address = static_cast<const void*>(std::addressof(object));
         for (const auto& entry : m_entries)
-            if (entry->address == address && entry->type == type_id<std::remove_const_t<T>>() &&
-                object_detail::alive(entry.get()) && (std::is_const_v<T> || entry->mutable_access))
+            if (entry->m_pAddress == address && entry->m_type == type_id<std::remove_const_t<T>>() &&
+                object_detail::alive(entry.get()) && (std::is_const_v<T> || entry->m_mutableAccess))
                 return CObjectHandle(entry, std::is_const_v<T>);
         return {};
     }
@@ -240,11 +240,11 @@ public:
     }
     /// Invalidate all views of a borrowed object. Never destroys the object.
     bool invalidate(const CObjectHandle& handle) noexcept {
-        if (!handle || handle.m_pEntry->ownership != ObjectOwnership::BORROWED)
+        if (!handle || handle.m_pEntry->m_ownership != ObjectOwnership::BORROWED)
             return false;
         for (const auto& entry : m_entries) {
             if (entry == handle.m_pEntry) {
-                entry->address = nullptr;
+                entry->m_pAddress = nullptr;
                 return true;
             }
         }
@@ -283,7 +283,7 @@ public:
             auto it = m_entries.begin();
             while (it != m_entries.end() &&
                    (it->use_count() != 1 ||
-                    ((*it)->ownership == ObjectOwnership::BORROWED && (*it)->address)))
+                    ((*it)->m_ownership == ObjectOwnership::BORROWED && (*it)->m_pAddress)))
                 ++it;
             if (it == m_entries.end())
                 break;
@@ -307,15 +307,15 @@ private:
         const auto address = static_cast<const void*>(std::addressof(object));
         const auto type = type_id<std::remove_const_t<T>>();
         for (const auto& entry : m_entries) {
-            if (entry->address != address || entry->type != type ||
+            if (entry->m_pAddress != address || entry->m_type != type ||
                 !object_detail::alive(entry.get()))
                 continue;
             // A second ownership policy or unrelated shared control block cannot
             // silently change the original object's lifetime contract.
-            if (entry->ownership != ownership || entry->anchor != anchor ||
-                entry->owner.owner_before(owner) || owner.owner_before(entry->owner))
+            if (entry->m_ownership != ownership || entry->m_pAnchor != anchor ||
+                entry->m_pOwner.owner_before(owner) || owner.owner_before(entry->m_pOwner))
                 return {};
-            entry->mutable_access = entry->mutable_access || !std::is_const_v<T>;
+            entry->m_mutableAccess = entry->m_mutableAccess || !std::is_const_v<T>;
             return CObjectHandle(entry, std::is_const_v<T>);
         }
         if (object_detail::last_id == std::numeric_limits<ObjectId>::max())

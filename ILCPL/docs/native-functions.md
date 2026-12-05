@@ -20,10 +20,10 @@ int main() {
         ilcpl::CNumber{4.0L, {}},
     };
     const auto result = function.invoke(arguments);
-    if (!result || !result.value)
+    if (!result || !result.m_value)
         return 1;
-    const auto* number = std::get_if<ilcpl::CNumber>(&*result.value);
-    return number && std::get<std::int64_t>(number->storage) == 7 ? 0 : 1;
+    const auto* number = std::get_if<ilcpl::CNumber>(&*result.m_value);
+    return number && std::get<std::int64_t>(number->m_storage) == 7 ? 0 : 1;
 }
 ```
 

@@ -41,8 +41,8 @@ int main() {
     CHECK(state.set("number", CNumber{std::uint64_t{18446744073709551615ull},
                                      {NumericCategory::UNSIGNED_INTEGER, 64, {}}}));
     auto n = state.get("number");
-    CHECK(n && convert<std::uint64_t>(*n).value == std::numeric_limits<std::uint64_t>::max());
-    CHECK(std::get<CNumber>(*n).preference.width_bits == 64);
+    CHECK(n && convert<std::uint64_t>(*n).m_value == std::numeric_limits<std::uint64_t>::max());
+    CHECK(std::get<CNumber>(*n).m_preference.m_widthBits == 64);
     auto handle = objects.make<CTracked>(destroyed, 12);
     const auto id = handle.id();
     CHECK(state.set("object", handle));
@@ -72,7 +72,7 @@ int main() {
     auto moved = state.take("call");
     CHECK(moved && !state.get("call"));
     CHECK(std::get<CCallableHandle>(*moved).id() == callable_id);
-    CHECK(std::get<bool>(*invoke_callable(std::get<CCallableHandle>(*moved), {}).value));
+    CHECK(std::get<bool>(*invoke_callable(std::get<CCallableHandle>(*moved), {}).m_value));
     CHECK(!state.take("call"));
     CHECK(state.set("text", CNull{}));
     CHECK(std::holds_alternative<CNull>(*state.get("text")));

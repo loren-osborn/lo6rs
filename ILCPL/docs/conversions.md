@@ -9,7 +9,7 @@ ordinary invalid conversions.
 ilcpl::BoundaryValue value = ilcpl::CNumber{56.003L, {}};
 const auto converted = ilcpl::convert<int>(value);
 if (converted) {
-    // *converted.value == 56; rank == ConversionRank::rounded
+    // *converted.m_value == 56; rank == ConversionRank::ROUNDED
 }
 ```
 
@@ -30,8 +30,8 @@ and a structured `ConversionError`. Failure carries no value and has rank
   an integer maximum to a float can otherwise round past its valid range.
 - Overflow, nonzero-to-zero floating underflow and nonfinite integer inputs
   fail. NaN/infinity are disabled for floating destinations by default, but
-  `allow_nonfinite` can enable them where representable.
-- `allow_lossy` defaults to true. It permits precision loss and rounding
+  `m_allowNonfinite` can enable them where representable.
+- `m_allowLossy` defaults to true. It permits precision loss and rounding
   within the configured integer tolerance; setting it false rejects both.
   Integer-to-float exactness is assessed using binary significand precision.
 - Source category, meaningful source width and explicit native type preference
@@ -66,16 +66,16 @@ destinations for integer-shaped strings, when no better string match exists.
 
 ```cpp
 using namespace ilcpl;
-enum class Behavior : unsigned { Idle = 0, Hunting = 8, Feeding = 16 };
+enum class Behavior : unsigned { IDLE = 0, HUNTING = 8, FEEDING = 16 };
 constexpr CEnumMember<Behavior> members[] = {
-    {Behavior::Idle, "IDLE", "Idle"},
-    {Behavior::Hunting, "HUNTING", "Hunting"},
-    {Behavior::Feeding, "FEEDING", "Feeding"},
+    {Behavior::IDLE, "IDLE", "Idle"},
+    {Behavior::HUNTING, "HUNTING", "Hunting"},
+    {Behavior::FEEDING, "FEEDING", "Feeding"},
 };
 const CEnumDescriptor<Behavior> descriptor{members};
 const BoundaryValue input = std::pmr::string("Feeding");
 const auto result = descriptor.convert(input);
-// result.value == Behavior::Feeding; descriptor.name(*result.value) == "Feeding"
+// result.m_value == Behavior::FEEDING; descriptor.name(*result.m_value) == "Feeding"
 ```
 
 Descriptors borrow their member entries and names; those must remain alive
@@ -96,9 +96,9 @@ with immutable member metadata of static storage duration:
 ```cpp
 template <> struct ilcpl::CEnumTraits<Behavior> {
     static constexpr std::array members{
-        ilcpl::CEnumMember{Behavior::Idle, "IDLE", "Idle"},
-        ilcpl::CEnumMember{Behavior::Hunting, "HUNTING", "Hunting"},
-        ilcpl::CEnumMember{Behavior::Feeding, "FEEDING", "Feeding"}};
+        ilcpl::CEnumMember{Behavior::IDLE, "IDLE", "Idle"},
+        ilcpl::CEnumMember{Behavior::HUNTING, "HUNTING", "Hunting"},
+        ilcpl::CEnumMember{Behavior::FEEDING, "FEEDING", "Feeding"}};
 };
 ```
 

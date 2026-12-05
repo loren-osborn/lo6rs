@@ -50,8 +50,8 @@ static CValue& external() {
     return value;
 }
 static CObjectHandle result_handle(const CInvocationResult& result) {
-    if (result && result.value)
-        if (const auto* handle = std::get_if<CObjectHandle>(&*result.value))
+    if (result && result.m_value)
+        if (const auto* handle = std::get_if<CObjectHandle>(&*result.m_value))
             return *handle;
     return {};
 }
@@ -66,7 +66,7 @@ int main() {
     const auto same = CFunction::bind<&identity, ReturnLifetime::REGISTERED_OBJECT>(types);
     const auto ptr = CFunction::bind<&const_pointer, ReturnLifetime::REGISTERED_OBJECT>(types);
     const auto other = CFunction::bind<&external, ReturnLifetime::REGISTERED_OBJECT>(types);
-    CHECK(field.signature().return_type->id() == type_id<CValue&>());
+    CHECK(field.signature().m_pReturnType->id() == type_id<CValue&>());
     auto owner = objects.make<CContainer>(destroyed);
     auto member = result_handle(field.invoke(objects, owner, {}));
     auto read_only = result_handle(view.invoke(objects, owner.asConst(), {}));
@@ -79,23 +79,23 @@ int main() {
     // A dependent result must not silently merge with a separately owned or borrowed entry.
     auto separately_registered = objects.make<CContainer>(destroyed);
     auto separate_field = objects.borrow(separately_registered.get<CContainer>()->member);
-    CHECK(field.invoke(objects, separately_registered, {}).error ==
+    CHECK(field.invoke(objects, separately_registered, {}).m_error ==
           InvocationError::INVALID_RETURN_LIFETIME);
     CHECK(objects.invalidate(separate_field));
     const auto nil = absent.invoke(objects, owner, {});
-    CHECK(nil && nil.value && std::holds_alternative<CNull>(*nil.value));
+    CHECK(nil && nil.m_value && std::holds_alternative<CNull>(*nil.m_value));
     CHECK(result_handle(same.invoke(objects, std::array<BoundaryValue, 1>{member})).id() ==
           member.id());
     auto const_result = result_handle(ptr.invoke(objects, std::array<BoundaryValue, 1>{member}));
     CHECK(const_result && const_result.isConst() && const_result.id() == member.id());
-    CHECK(ptr.invoke(objects, std::array<BoundaryValue, 1>{CNull{}}).value &&
+    CHECK(ptr.invoke(objects, std::array<BoundaryValue, 1>{CNull{}}).m_value &&
           std::holds_alternative<CNull>(
-              *ptr.invoke(objects, std::array<BoundaryValue, 1>{CNull{}}).value));
-    CHECK(other.invoke(objects, {}).error == InvocationError::INVALID_RETURN_LIFETIME);
+              *ptr.invoke(objects, std::array<BoundaryValue, 1>{CNull{}}).m_value));
+    CHECK(other.invoke(objects, {}).m_error == InvocationError::INVALID_RETURN_LIFETIME);
     auto external_handle = objects.borrow(external());
     CHECK(result_handle(other.invoke(objects, {})).id() == external_handle.id());
     CHECK(objects.invalidate(external_handle));
-    CHECK(other.invoke(objects, {}).error == InvocationError::INVALID_RETURN_LIFETIME);
+    CHECK(other.invoke(objects, {}).m_error == InvocationError::INVALID_RETURN_LIFETIME);
     owner = {};
     objects.collect();
     CHECK(destroyed == 0 && member.get<CValue>()->n == 7);
@@ -139,11 +139,11 @@ int main() {
     }
     CObjectRegistry foreign;
     auto foreign_owner = foreign.make<CContainer>(destroyed);
-    CHECK(field.invoke(objects, foreign_owner, {}).error ==
+    CHECK(field.invoke(objects, foreign_owner, {}).m_error ==
           InvocationError::INVALID_RETURN_LIFETIME);
     // A const-only registration cannot be used to grant mutable access.
     auto const_external = objects.borrow(std::as_const(external()));
-    CHECK(other.invoke(objects, {}).error == InvocationError::INVALID_RETURN_LIFETIME);
+    CHECK(other.invoke(objects, {}).m_error == InvocationError::INVALID_RETURN_LIFETIME);
     CHECK(objects.invalidate(const_external));
     return 0;
 }

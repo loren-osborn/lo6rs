@@ -80,9 +80,9 @@ static_assert(!CanRegisterBase<CBase, CDerived>);
 static_assert(!CanRegisterBase<CBase, CBase>);
 static_assert(!CanRegisterBase<CDerived, int>);
 static int result_int(const CInvocationResult& result) {
-    if (!result || !result.value)
+    if (!result || !result.m_value)
         return -999;
-    return static_cast<int>(std::get<std::int64_t>(std::get<CNumber>(*result.value).storage));
+    return static_cast<int>(std::get<std::int64_t>(std::get<CNumber>(*result.m_value).m_storage));
 }
 int main() {
     CObjectRegistry objects;
@@ -92,7 +92,7 @@ int main() {
     CHECK(!derived.get<CBase>() && !derived.getCompatible<CBase>());
     const auto getter = CMethod::bind<&CBase::read>(types);
     const auto setter = CMethod::bind<&CBase::write>(types);
-    CHECK(getter.invoke(objects, derived, {}).error == InvocationError::INVALID_RECEIVER);
+    CHECK(getter.invoke(objects, derived, {}).m_error == InvocationError::INVALID_RECEIVER);
     objects.registerBase<CDerived, CBase>();
     objects.registerBase<CDerived, CBase>();
     CHECK(!derived.get<CBase>() &&
@@ -104,7 +104,7 @@ int main() {
     const std::array<BoundaryValue, 1> arg{CNumber{std::int64_t{9}, {}}};
     CHECK(setter.invoke(objects, derived, arg));
     CHECK(derived.get<CDerived>()->value == 9 && derived.get<CDerived>()->prefix == 3);
-    CHECK(setter.invoke(objects, derived.asConst(), arg).error ==
+    CHECK(setter.invoke(objects, derived.asConst(), arg).m_error ==
           InvocationError::INVALID_RECEIVER);
     const auto read = CMethod::bind<&CConsumer::read>(types);
     const auto ptr = CMethod::bind<&CConsumer::ptr>(types);
@@ -124,28 +124,28 @@ int main() {
              types)},
          {CMethod::bind<static_cast<int (CConsumer::*)(const CDerived&) const>(&CConsumer::choose)>(
              types)}}};
-    CHECK(result_int(invoke_method(objects, consumer, overloads, object_arg).invocation) == 2);
+    CHECK(result_int(invoke_method(objects, consumer, overloads, object_arg).m_invocation) == 2);
     const std::array<CMethodCandidate, 2> qualification{
         {{CMethod::bind<static_cast<int (CConsumer::*)(CBase&) const>(&CConsumer::qualify)>(types)},
          {CMethod::bind<static_cast<int (CConsumer::*)(const CBase&) const>(&CConsumer::qualify)>(
              types)}}};
-    CHECK(result_int(invoke_method(objects, consumer, qualification, object_arg).invocation) == 3);
+    CHECK(result_int(invoke_method(objects, consumer, qualification, object_arg).m_invocation) == 3);
     CHECK(result_int(invoke_method(objects, consumer, qualification,
                                    std::array<BoundaryValue, 1>{derived.asConst()})
-                         .invocation) == 4);
+                         .m_invocation) == 4);
     const std::array<CMethodCandidate, 2> receivers{
         {{CMethod::bind<static_cast<int (CBase::*)()>(&CBase::access)>(types)},
          {CMethod::bind<static_cast<int (CBase::*)() const>(&CBase::access)>(types)}}};
-    CHECK(result_int(invoke_method(objects, derived, receivers, {}).invocation) == 1);
-    CHECK(result_int(invoke_method(objects, derived.asConst(), receivers, {}).invocation) == 2);
+    CHECK(result_int(invoke_method(objects, derived, receivers, {}).m_invocation) == 1);
+    CHECK(result_int(invoke_method(objects, derived.asConst(), receivers, {}).m_invocation) == 2);
     const auto constructed =
         CConstructor::bind<CConstructed, const CBase&>(types).invoke(objects, object_arg);
     CHECK(constructed &&
-          std::get<CObjectHandle>(*constructed.value).get<CConstructed>()->value == 14);
+          std::get<CObjectHandle>(*constructed.m_value).get<CConstructed>()->value == 14);
     auto base = objects.make<CBase>();
     CHECK(!base.getCompatible<CDerived>());
     CHECK(result_int(invoke_method(objects, consumer, overloads, std::array<BoundaryValue, 1>{base})
-                         .invocation) == 1);
+                         .m_invocation) == 1);
     const std::array<CNamedProperty, 1> properties{{{"value", getter, setter}}};
     const std::array<CMethodCandidate, 1> methods{{{getter}}};
     const std::array<CNamedMethod, 1> groups{{{"read", methods}}};

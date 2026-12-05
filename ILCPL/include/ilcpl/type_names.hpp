@@ -11,8 +11,8 @@ namespace ilcpl {
 namespace detail {
 
 struct CFundamentalName {
-    std::string_view name;
-    CTypeId id;
+    std::string_view m_name;
+    CTypeId m_id;
 };
 
 inline constexpr CFundamentalName fundamental_names[] = {
@@ -102,11 +102,11 @@ inline std::string_view fundamental_spelling(std::string_view key) noexcept {
 }
 
 struct CQualifiers {
-    bool isConst = false;
-    bool is_volatile = false;
+    bool m_isConst = false;
+    bool m_isVolatile = false;
 
     bool add(std::string_view word) noexcept {
-        bool& flag = word == "const" ? isConst : is_volatile;
+        bool& flag = word == "const" ? m_isConst : m_isVolatile;
         if (flag)
             return false;
         flag = true;
@@ -114,9 +114,9 @@ struct CQualifiers {
     }
 
     void append(std::pmr::string& result) const {
-        if (isConst)
+        if (m_isConst)
             result += " const";
-        if (is_volatile)
+        if (m_isVolatile)
             result += " volatile";
     }
 };
@@ -227,11 +227,11 @@ public:
         if (name.empty() || name.find_first_of(" *&") != std::pmr::string::npos)
             return false;
         for (const auto& entry : detail::fundamental_names)
-            if (entry.name == name)
+            if (entry.m_name == name)
                 return false;
         for (const auto& entry : m_names)
-            if (entry.id == descriptor.id() || entry.name == name)
-                return entry.id == descriptor.id() && entry.name == name;
+            if (entry.m_id == descriptor.id() || entry.m_name == name)
+                return entry.m_id == descriptor.id() && entry.m_name == name;
         m_catalog.registerType<T>();
         m_names.push_back({descriptor.id(), std::move(name)});
         return true;
@@ -261,11 +261,11 @@ public:
             return result;
         }
         for (const auto& entry : detail::fundamental_names)
-            if (entry.id == descriptor.id())
-                return std::pmr::string(entry.name, m_pResource);
+            if (entry.m_id == descriptor.id())
+                return std::pmr::string(entry.m_name, m_pResource);
         for (const auto& entry : m_names)
-            if (entry.id == descriptor.id())
-                return std::pmr::string(entry.name, m_pResource);
+            if (entry.m_id == descriptor.id())
+                return std::pmr::string(entry.m_name, m_pResource);
         return std::pmr::string(m_pResource);
     }
 
@@ -281,8 +281,8 @@ public:
 
 private:
     struct CName {
-        CTypeId id;
-        std::pmr::string name;
+        CTypeId m_id;
+        std::pmr::string m_name;
     };
 
     CTypeCatalog& m_catalog;

@@ -202,3 +202,15 @@ The C++ enumerators below are now uppercase. Explicit serialized and scripting n
 | `TypeKind` | `array` → `ARRAY`, `associative` → `ASSOCIATIVE`, `bitfield` → `BITFIELD`, `blob` → `BLOB`, `enumeration` → `ENUMERATION`, `floating` → `FLOATING`, `image` → `IMAGE`, `integer` → `INTEGER`, `list_item` → `LIST_ITEM`, `object` → `OBJECT`, `optional` → `OPTIONAL`, `pointer` → `POINTER`, `reference` → `REFERENCE`, `sequence` → `SEQUENCE`, `value` → `VALUE`, `void_type` → `VOID_TYPE` |
 | `UnknownClassPolicy` | `preserve` → `PRESERVE`, `reject` → `REJECT` |
 | `UnknownFieldPolicy` | `delegate` → `DELEGATE`, `ignore` → `IGNORE`, `preserve` → `PRESERVE`, `reject` → `REJECT` |
+
+## Qualification and remaining work
+
+The targeted core GCC regression set passes after both library-type and
+enumerator migrations (12 tests). Five additional tests cover generated
+bridges, the generated placeholder link, unknown classes, localization and
+class publication. A lexical comparison of changed C++ files found no changes
+to explicit string literals. This is not a proof of serialization or macro
+compatibility; full regression and cross-platform qualification are still
+required. Generic nested and macro-generated types, member functions, fields,
+constants and pointer names require further review. The pinned formatter,
+Doxygen, and qualified mandatory naming checks remain outstanding.

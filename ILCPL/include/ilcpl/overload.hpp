@@ -10,48 +10,48 @@ namespace ilcpl {
 /// parameters. Their storage must remain alive and unchanged through resolution
 /// and invocation. C++ default expressions are not automatically discoverable.
 struct COverloadCandidate {
-    CFunction function;
-    std::span<const BoundaryValue> trailing_defaults{};
+    CFunction m_function;
+    std::span<const BoundaryValue> m_trailingDefaults{};
 };
 
 struct CCandidateRejection {
-    std::size_t candidate_index;
-    InvocationError error;
-    std::optional<std::size_t> argument_index;
-    ConversionError conversion_error = ConversionError::NONE;
+    std::size_t m_candidateIndex;
+    InvocationError m_error;
+    std::optional<std::size_t> m_argumentIndex;
+    ConversionError m_conversionError = ConversionError::NONE;
 };
 
 struct COverloadResolution {
-    std::pmr::vector<std::size_t> best_candidates;
-    std::pmr::vector<CCandidateRejection> rejected;
-    InvocationError error = InvocationError::NONE;
+    std::pmr::vector<std::size_t> m_bestCandidates;
+    std::pmr::vector<CCandidateRejection> m_rejected;
+    InvocationError m_error = InvocationError::NONE;
 
     explicit COverloadResolution(std::pmr::memory_resource* resource)
-        : best_candidates(resource), rejected(resource) {}
+        : m_bestCandidates(resource), m_rejected(resource) {}
     [[nodiscard]] explicit operator bool() const noexcept {
-        return error == InvocationError::NONE;
+        return m_error == InvocationError::NONE;
     }
     [[nodiscard]] std::optional<std::size_t> selected() const noexcept {
-        if (*this && best_candidates.size() == 1)
-            return best_candidates.front();
+        if (*this && m_bestCandidates.size() == 1)
+            return m_bestCandidates.front();
         return {};
     }
 };
 
 namespace overload_detail {
 struct CViableCandidate {
-    std::size_t index;
-    std::pmr::vector<CArgumentScore> scores;
+    std::size_t m_index;
+    std::pmr::vector<CArgumentScore> m_scores;
 };
 
 // A better overload is no worse for every supplied argument and strictly
 // better for at least one. Defaults are checked, but do not break ties.
 inline bool dominates(const CViableCandidate& left, const CViableCandidate& right) noexcept {
     bool better = false;
-    for (std::size_t i = 0; i < left.scores.size(); ++i) {
-        if (left.scores[i] > right.scores[i])
+    for (std::size_t i = 0; i < left.m_scores.size(); ++i) {
+        if (left.m_scores[i] > right.m_scores[i])
             return false;
-        better = better || left.scores[i] < right.scores[i];
+        better = better || left.m_scores[i] < right.m_scores[i];
     }
     return better;
 }
@@ -76,36 +76,36 @@ resolve_candidates(std::span<const Candidate> candidates, std::span<const Bounda
     std::pmr::vector<overload_detail::CViableCandidate> viable(resource);
     for (std::size_t c = 0; c < candidates.size(); ++c) {
         const auto& candidate = candidates[c];
-        const auto count = candidate.function.signature().parameters.size();
-        const auto defaults = candidate.trailing_defaults.size();
+        const auto count = candidate.m_function.signature().m_parameters.size();
+        const auto defaults = candidate.m_trailingDefaults.size();
         if (defaults > count || arguments.size() > count || arguments.size() < count - defaults) {
-            result.rejected.push_back({c, InvocationError::WRONG_ARITY, {}});
+            result.m_rejected.push_back({c, InvocationError::WRONG_ARITY, {}});
             continue;
         }
         overload_detail::CViableCandidate current{c, std::pmr::vector<CArgumentScore>(resource)};
-        current.scores.reserve(arguments.size());
+        current.m_scores.reserve(arguments.size());
         if (const auto receiver = receiver_match(candidate)) {
             if (!*receiver) {
-                result.rejected.push_back(
-                    {c, InvocationError::INVALID_RECEIVER, {}, receiver->error});
+                result.m_rejected.push_back(
+                    {c, InvocationError::INVALID_RECEIVER, {}, receiver->m_error});
                 continue;
             }
-            current.scores.push_back(receiver->score);
+            current.m_scores.push_back(receiver->m_score);
         }
         bool valid = true;
         for (std::size_t i = 0; i < count; ++i) {
             const auto& value = i < arguments.size()
                                     ? arguments[i]
-                                    : candidate.trailing_defaults[i - (count - defaults)];
-            const auto match = candidate.function.assessArgument(i, value, policy);
+                                    : candidate.m_trailingDefaults[i - (count - defaults)];
+            const auto match = candidate.m_function.assessArgument(i, value, policy);
             if (!match) {
-                result.rejected.push_back(
-                    {c, InvocationError::ARGUMENT_CONVERSION, i, match.error});
+                result.m_rejected.push_back(
+                    {c, InvocationError::ARGUMENT_CONVERSION, i, match.m_error});
                 valid = false;
                 break;
             }
             if (i < arguments.size())
-                current.scores.push_back(match.score);
+                current.m_scores.push_back(match.m_score);
         }
         if (valid)
             viable.push_back(std::move(current));
@@ -119,12 +119,12 @@ resolve_candidates(std::span<const Candidate> candidates, std::span<const Bounda
             }
         }
         if (!dominated)
-            result.best_candidates.push_back(candidate.index);
+            result.m_bestCandidates.push_back(candidate.m_index);
     }
-    if (result.best_candidates.empty())
-        result.error = InvocationError::NO_VIABLE_OVERLOAD;
-    else if (result.best_candidates.size() != 1)
-        result.error = InvocationError::AMBIGUOUS_OVERLOAD;
+    if (result.m_bestCandidates.empty())
+        result.m_error = InvocationError::NO_VIABLE_OVERLOAD;
+    else if (result.m_bestCandidates.size() != 1)
+        result.m_error = InvocationError::AMBIGUOUS_OVERLOAD;
     return result;
 }
 
@@ -140,10 +140,10 @@ resolve_overload(std::span<const COverloadCandidate> candidates,
 }
 
 struct COverloadCallResult {
-    COverloadResolution resolution;
-    CInvocationResult invocation;
+    COverloadResolution m_resolution;
+    CInvocationResult m_invocation;
     [[nodiscard]] explicit operator bool() const noexcept {
-        return static_cast<bool>(invocation);
+        return static_cast<bool>(m_invocation);
     }
 };
 
@@ -157,26 +157,26 @@ invoke_overload_impl(CObjectRegistry* objects, std::span<const COverloadCandidat
                      std::pmr::memory_resource* resource) {
     auto resolution = resolve_overload(candidates, arguments, policy, resource);
     if (!resolution) {
-        const auto error = resolution.error;
+        const auto error = resolution.m_error;
         return {std::move(resolution), {{}, error, {}, ConversionError::NONE}};
     }
     const auto& candidate = candidates[*resolution.selected()];
-    const auto count = candidate.function.signature().parameters.size();
+    const auto count = candidate.m_function.signature().m_parameters.size();
     if (count == arguments.size())
         return {std::move(resolution),
-                objects ? candidate.function.invoke(*objects, arguments, policy, resource)
-                        : candidate.function.invoke(arguments, policy, resource)};
+                objects ? candidate.m_function.invoke(*objects, arguments, policy, resource)
+                        : candidate.m_function.invoke(arguments, policy, resource)};
     std::pmr::vector<BoundaryValue> complete(resource);
     complete.reserve(count);
     for (const auto& value : arguments)
         complete.push_back(overload_detail::copy_value(value, resource));
     for (auto i = arguments.size(); i < count; ++i)
         complete.push_back(overload_detail::copy_value(
-            candidate.trailing_defaults[i - (count - candidate.trailing_defaults.size())],
+            candidate.m_trailingDefaults[i - (count - candidate.m_trailingDefaults.size())],
             resource));
     return {std::move(resolution),
-            objects ? candidate.function.invoke(*objects, complete, policy, resource)
-                    : candidate.function.invoke(complete, policy, resource)};
+            objects ? candidate.m_function.invoke(*objects, complete, policy, resource)
+                    : candidate.m_function.invoke(complete, policy, resource)};
 }
 
 } // namespace overload_detail
@@ -202,8 +202,8 @@ cast_native(const BoundaryValue& value, CConversionPolicy policy = {},
             std::pmr::memory_resource* resource = std::pmr::get_default_resource()) {
     const auto converted = convert<T>(value, policy);
     if (!converted)
-        return conversion_detail::failure<BoundaryValue>(converted.error);
-    return {function_detail::to_boundary<T>(*converted.value, resource), converted.rank,
+        return conversion_detail::failure<BoundaryValue>(converted.m_error);
+    return {function_detail::to_boundary<T>(*converted.m_value, resource), converted.m_rank,
             ConversionError::NONE};
 }
 

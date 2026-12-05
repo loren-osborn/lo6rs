@@ -91,10 +91,10 @@ static BoundaryValue text(const char* value) {
     return std::pmr::string(value);
 }
 static bool result_is(const COverloadCallResult& result, int value) {
-    if (!result || !result.invocation.value)
+    if (!result || !result.m_invocation.m_value)
         return false;
-    const auto* n = std::get_if<CNumber>(&*result.invocation.value);
-    return n && std::get<std::int64_t>(n->storage) == value;
+    const auto* n = std::get_if<CNumber>(&*result.m_invocation.m_value);
+    return n && std::get<std::int64_t>(n->m_storage) == value;
 }
 
 int main() {
@@ -110,21 +110,21 @@ int main() {
     const std::array numeric{i, d};
     std::array<BoundaryValue, 1> args{number(56.0L)};
     const auto ambiguous = resolve_overload(numeric, args);
-    CHECK(ambiguous.error == InvocationError::AMBIGUOUS_OVERLOAD);
-    CHECK(ambiguous.best_candidates.size() == 2);
-    CHECK(invoke_overload(numeric, args).invocation.error == InvocationError::AMBIGUOUS_OVERLOAD);
+    CHECK(ambiguous.m_error == InvocationError::AMBIGUOUS_OVERLOAD);
+    CHECK(ambiguous.m_bestCandidates.size() == 2);
+    CHECK(invoke_overload(numeric, args).m_invocation.m_error == InvocationError::AMBIGUOUS_OVERLOAD);
     CHECK(calls == 0);
     args[0] = number(56.25L);
     CHECK(result_is(invoke_overload(numeric, args), 3));
     args[0] = number(static_cast<long double>(56.001));
     CHECK(result_is(invoke_overload(numeric, args), 3));
     CHECK(result_is(invoke_overload(std::array{i}, args), 1));
-    CHECK(!resolve_overload(std::array{i}, args, {.allow_lossy = false}));
+    CHECK(!resolve_overload(std::array{i}, args, {.m_allowLossy = false}));
     args[0] = number(std::int64_t{56}, {NumericCategory::INTEGER, {}, {}});
     CHECK(result_is(invoke_overload(numeric, args), 1));
     CHECK(result_is(invoke_overload(std::array{s, ll, i}, args), 1));
     CHECK(result_is(invoke_overload(std::array{i, ll, s}, args), 1));
-    CHECK(resolve_overload(std::array{i, u}, args).error == InvocationError::AMBIGUOUS_OVERLOAD);
+    CHECK(resolve_overload(std::array{i, u}, args).m_error == InvocationError::AMBIGUOUS_OVERLOAD);
     args[0] =
         number(std::int64_t{56}, {NumericCategory::SIGNED_INTEGER, sizeof(short) * CHAR_BIT, {}});
     CHECK(result_is(invoke_overload(std::array{i, s}, args), 2));
@@ -134,20 +134,20 @@ int main() {
     args[0] = number(56.0L, {NumericCategory::FLOATING_POINT, sizeof(double) * CHAR_BIT, {}});
     CHECK(result_is(invoke_overload(std::array{f, d, i}, args), 3));
     args[0] = number(56.0L, {NumericCategory::FLOATING_POINT, {}, {}});
-    CHECK(resolve_overload(std::array{f, d}, args).error == InvocationError::AMBIGUOUS_OVERLOAD);
+    CHECK(resolve_overload(std::array{f, d}, args).m_error == InvocationError::AMBIGUOUS_OVERLOAD);
     args[0] = number(56.0L);
     CTypeNames names(catalog);
     const auto* short_type = names.find("signed short int");
     CHECK(short_type);
     auto cast = cast_native(short_type->id(), args[0]);
-    CHECK(cast && std::get<CNumber>(*cast.value).preference.native_type == type_id<short>());
-    args[0] = *cast.value;
+    CHECK(cast && std::get<CNumber>(*cast.m_value).m_preference.m_nativeType == type_id<short>());
+    args[0] = *cast.m_value;
     CHECK(result_is(invoke_overload(std::array{i, s, d}, args), 2));
     CHECK(!cast_native<short>(number(std::numeric_limits<std::uint64_t>::max())));
     CHECK(!cast_native<int>(text("56.0")));
     CHECK(!cast_native(type_id<void>(), args[0]));
     CHECK(!cast_native(type_id<int*>(), args[0]));
-    CHECK(i.function.assessArgument(1, args[0]).error == ConversionError::INCOMPATIBLE);
+    CHECK(i.m_function.assessArgument(1, args[0]).m_error == ConversionError::INCOMPATIBLE);
     CHECK(cast_native(type_id<bool>(), BoundaryValue{true}));
     CHECK(cast_native(type_id<std::nullptr_t>(), BoundaryValue{CNull{}}));
     args[0] = text("56.");
@@ -159,43 +159,43 @@ int main() {
     CHECK(result_is(invoke_overload(std::array{i, b}, args), 8));
     args[0] = text("bad");
     const auto no_match = resolve_overload(numeric, args);
-    CHECK(no_match.error == InvocationError::NO_VIABLE_OVERLOAD && no_match.rejected.size() == 2);
-    CHECK(no_match.rejected[0].argument_index == 0);
-    CHECK(no_match.rejected[0].conversion_error == ConversionError::INVALID_TEXT);
-    CHECK(resolve_overload({}, args).error == InvocationError::NO_VIABLE_OVERLOAD);
-    CHECK(resolve_overload(numeric, {}).rejected[0].error == InvocationError::WRONG_ARITY);
+    CHECK(no_match.m_error == InvocationError::NO_VIABLE_OVERLOAD && no_match.m_rejected.size() == 2);
+    CHECK(no_match.m_rejected[0].m_argumentIndex == 0);
+    CHECK(no_match.m_rejected[0].m_conversionError == ConversionError::INVALID_TEXT);
+    CHECK(resolve_overload({}, args).m_error == InvocationError::NO_VIABLE_OVERLOAD);
+    CHECK(resolve_overload(numeric, {}).m_rejected[0].m_error == InvocationError::WRONG_ARITY);
     const auto before = calls;
     const std::array<BoundaryValue, 2> two{
         number(std::int64_t{5}, {NumericCategory::INTEGER, {}, {}}),
         number(std::int64_t{6}, {NumericCategory::INTEGER, {}, {}})};
     const std::array crossed{COverloadCandidate{CFunction::bind<&left>(catalog)},
                              COverloadCandidate{CFunction::bind<&right>(catalog)}};
-    CHECK(resolve_overload(crossed, two).error == InvocationError::AMBIGUOUS_OVERLOAD);
+    CHECK(resolve_overload(crossed, two).m_error == InvocationError::AMBIGUOUS_OVERLOAD);
     CHECK(calls == before);
     const std::array<BoundaryValue, 1> defaults{number(std::int64_t{7})};
     const COverloadCandidate with_default{CFunction::bind<&sum>(catalog), defaults};
-    CHECK(resolve_overload(std::array{i, with_default}, std::span{two}.first(1)).error ==
+    CHECK(resolve_overload(std::array{i, with_default}, std::span{two}.first(1)).m_error ==
           InvocationError::AMBIGUOUS_OVERLOAD);
     CHECK(result_is(invoke_overload(std::array{with_default}, std::span{two}.first(1)), 12));
     CHECK(result_is(invoke_overload(std::array{i, with_default}, two), 11));
     const auto dominant = resolve_overload(std::array{s, d, i}, std::span{two}.first(1));
-    CHECK(dominant.selected() == 2 && dominant.best_candidates.size() == 1);
+    CHECK(dominant.selected() == 2 && dominant.m_bestCandidates.size() == 1);
     const std::array<BoundaryValue, 2> all_defaults{two[0], two[1]};
     CHECK(result_is(
-        invoke_overload(std::array{COverloadCandidate{with_default.function, all_defaults}}, {}),
+        invoke_overload(std::array{COverloadCandidate{with_default.m_function, all_defaults}}, {}),
         11));
     const std::array<BoundaryValue, 1> invalid_default{text("invalid")};
     const auto bad_default =
-        resolve_overload(std::array{COverloadCandidate{with_default.function, invalid_default}},
+        resolve_overload(std::array{COverloadCandidate{with_default.m_function, invalid_default}},
                          std::span{two}.first(1));
-    CHECK(!bad_default && bad_default.rejected[0].argument_index == 1);
-    CHECK(resolve_overload(std::array{COverloadCandidate{i.function, all_defaults}}, args)
-              .rejected[0]
-              .error == InvocationError::WRONG_ARITY);
+    CHECK(!bad_default && bad_default.m_rejected[0].m_argumentIndex == 1);
+    CHECK(resolve_overload(std::array{COverloadCandidate{i.m_function, all_defaults}}, args)
+              .m_rejected[0]
+              .m_error == InvocationError::WRONG_ARITY);
     CHECK(resolve_overload(
               std::array{i, COverloadCandidate{CFunction::bind<&same_parameters>(catalog)}},
               std::span{two}.first(1))
-              .error == InvocationError::AMBIGUOUS_OVERLOAD);
+              .m_error == InvocationError::AMBIGUOUS_OVERLOAD);
     CHECK(result_is(
         invoke_overload(std::array{COverloadCandidate{CFunction::bind<&no_args>(catalog)}}, {}),
         13));
@@ -204,22 +204,22 @@ int main() {
     const std::array echo{
         COverloadCandidate{CFunction::bind<&echo_default>(catalog), string_default}};
     const auto echoed = invoke_overload(echo, {}, {}, &resource);
-    CHECK(echoed && echoed.resolution.best_candidates.get_allocator().resource() == &resource);
-    CHECK(std::get<std::pmr::string>(*echoed.invocation.value) ==
+    CHECK(echoed && echoed.m_resolution.m_bestCandidates.get_allocator().resource() == &resource);
+    CHECK(std::get<std::pmr::string>(*echoed.m_invocation.m_value) ==
           std::get<std::pmr::string>(string_default[0]));
-    CHECK(std::get<std::pmr::string>(*echoed.invocation.value).get_allocator().resource() ==
+    CHECK(std::get<std::pmr::string>(*echoed.m_invocation.m_value).get_allocator().resource() ==
           &resource);
     const auto cast_string =
         cast_native(type_id<std::string_view>(), string_default[0], {}, &resource);
     CHECK(cast_string &&
-          std::get<std::pmr::string>(*cast_string.value).get_allocator().resource() == &resource);
+          std::get<std::pmr::string>(*cast_string.m_value).get_allocator().resource() == &resource);
 #if defined(__cpp_exceptions) || defined(_CPPUNWIND)
     const auto before_throw = calls;
     const auto thrown =
         invoke_overload(std::array{d, COverloadCandidate{CFunction::bind<&fails>(catalog)}},
                         std::span{two}.first(1));
-    CHECK(thrown.resolution.selected() == 1 &&
-          thrown.invocation.error == InvocationError::NATIVE_EXCEPTION);
+    CHECK(thrown.m_resolution.selected() == 1 &&
+          thrown.m_invocation.m_error == InvocationError::NATIVE_EXCEPTION);
     CHECK(calls == before_throw + 1);
 #endif
     return 0;

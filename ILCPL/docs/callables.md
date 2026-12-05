@@ -17,18 +17,18 @@ auto function = ilcpl::make_callable([](std::span<const ilcpl::BoundaryValue> ar
         return ilcpl::CInvocationResult{{}, ilcpl::InvocationError::WRONG_ARITY, {}, ilcpl::ConversionError::NONE};
     const auto n = ilcpl::convert<int>(args[0]);
     if (!n)
-        return ilcpl::CInvocationResult{{}, ilcpl::InvocationError::ARGUMENT_CONVERSION, 0, n.error};
-    return ilcpl::CInvocationResult{ilcpl::BoundaryValue{ilcpl::CNumber{std::int64_t(*n.value + 1), {}}},
+        return ilcpl::CInvocationResult{{}, ilcpl::InvocationError::ARGUMENT_CONVERSION, 0, n.m_error};
+    return ilcpl::CInvocationResult{ilcpl::BoundaryValue{ilcpl::CNumber{std::int64_t(*n.m_value + 1), {}}},
                                     ilcpl::InvocationError::NONE, {}, ilcpl::ConversionError::NONE};
 });
 auto step = ilcpl::CScriptFunction<int(int)>::bind(types, function);
-auto result = step.invoke(5); // success, result.value == 6
+auto result = step.invoke(5); // success, result.m_value == 6
 ```
 
 `invoke_callable` retains its selected target during execution. An empty handle
 reports `invalid_callable`. `CCallableDirectory` maps exact names to retained
 callables, supports replacement and removal, and returns a copy of the current
-handle on lookup. `CScriptFunction::bind_named` resolves the name anew for each
+handle on lookup. `CScriptFunction::bindNamed` resolves the name anew for each
 invocation; the directory must outlive the wrapper. `bind` retains the particular
 callable instead. A callable can rebind its own name without invalidating the
 active invocation. Named lookup of an engine's actual globals belongs to the

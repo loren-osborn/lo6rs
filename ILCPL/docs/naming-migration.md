@@ -153,3 +153,139 @@ This development checkpoint renames C++ identifiers only. Explicit string-valued
 | `valid_name` | `validName` |
 
 Scoped enumerators now use uppercase snake case; explicit registered names remain unchanged.
+
+## Member and aggregate field mappings
+
+Compiler-aware renames were supplemented by compilation of template-dependent references. Explicit scripting property names, such as JavaScript `cell.value`, remain unchanged.
+
+| Declaring type | Previous | Current |
+| --- | --- | --- |
+| `CBinding::CProxyCache` | `id` | `m_id` |
+| `CBinding::CProxyCache` | `readonly` | `m_readonly` |
+| `CBinding::CProxyCache` | `weak` | `m_pWeak` |
+| `CBinding::CEnvironment` | `env` | `m_pEnv` |
+| `CBinding::CEnvironment` | `objects` | `m_pObjects` |
+| `CBinding::CEnvironment` | `classes` | `m_classes` |
+| `CBinding::CEnvironment` | `proxies` | `m_proxies` |
+| `CBinding::CRoot` | `environment` | `m_pEnvironment` |
+| `CBinding::CRoot` | `reference` | `m_pReference` |
+| `CBinding::CCellAccess` | `type` | `m_type` |
+| `CBinding::CCellAccess` | `read` | `m_pRead` |
+| `CBinding::CCellAccess` | `write` | `m_pWrite` |
+| `CBinding::CScope` | `env` | `m_pEnv` |
+| `CBinding::CScope` | `scope` | `m_pScope` |
+| `CBinding` | `write_object` | `writeObject` |
+| `CBinding` | `unwrap_proxy` | `unwrapProxy` |
+| `CBinding` | `property_callback` | `propertyCallback` |
+| `CBinding` | `get_property` | `getProperty` |
+| `CBinding` | `set_property` | `setProperty` |
+| `CBinding` | `cell_callback` | `cellCallback` |
+| `CBinding` | `get_cell` | `getCell` |
+| `CBinding` | `set_cell` | `setCell` |
+| `CBinding` | `numeric_cast_callback` | `numericCastCallback` |
+| `CBinding::CCallback` | `binding` | `m_binding` |
+| `CBinding::CCallback` | `callable` | `m_callable` |
+| `CBinding::CProxy` | `binding` | `m_binding` |
+| `CBinding::CProxy` | `handle` | `m_handle` |
+| `CNumericPreference` | `category` | `m_category` |
+| `CNumericPreference` | `width_bits` | `m_widthBits` |
+| `CNumericPreference` | `native_type` | `m_nativeType` |
+| `CNumber` | `storage` | `m_storage` |
+| `CNumber` | `preference` | `m_preference` |
+| `CNumericCapabilities` | `distinguishes_integer_and_floating` | `m_distinguishesIntegerAndFloating` |
+| `CNumericCapabilities` | `distinguishes_integer_signedness` | `m_distinguishesIntegerSignedness` |
+| `CNumericCapabilities` | `prefers_integer_width` | `m_prefersIntegerWidth` |
+| `CNumericCapabilities` | `prefers_floating_width` | `m_prefersFloatingWidth` |
+| `CEnumerationValue` | `type` | `m_type` |
+| `CEnumerationValue` | `value` | `m_value` |
+| `CEnumerationValue` | `name` | `m_name` |
+| `CCallableDirectory::CEntry` | `name` | `m_name` |
+| `CCallableDirectory::CEntry` | `handle` | `m_handle` |
+| `CNativeCallStatus` | `error` | `m_error` |
+| `CNativeCallStatus` | `argument_index` | `m_argumentIndex` |
+| `CNativeCallStatus` | `conversion_error` | `m_conversionError` |
+| `CNativeCallStatus` | `message` | `m_message` |
+| `CNativeCallResult` | `value` | `m_value` |
+| `CScriptFunction<R (Args...)>` | `bind_named` | `bindNamed` |
+| `CScriptFunction<R (Args...)>` | `m_directory` | `m_pDirectory` |
+| `CConversionPolicy` | `integer_tolerance` | `m_integerTolerance` |
+| `CConversionPolicy` | `allow_lossy` | `m_allowLossy` |
+| `CConversionPolicy` | `allow_nonfinite` | `m_allowNonfinite` |
+| `CConversionResult` | `value` | `m_value` |
+| `CConversionResult` | `rank` | `m_rank` |
+| `CConversionResult` | `error` | `m_error` |
+| `CEnumMember` | `value` | `m_value` |
+| `CEnumMember` | `symbol` | `m_symbol` |
+| `CEnumMember` | `display_name` | `m_displayName` |
+| `CMethodCandidate` | `function` | `m_function` |
+| `CMethodCandidate` | `trailing_defaults` | `m_trailingDefaults` |
+| `CConstructorCandidate` | `function` | `m_function` |
+| `CConstructorCandidate` | `trailing_defaults` | `m_trailingDefaults` |
+| `CNamedMethod` | `name` | `m_name` |
+| `CNamedMethod` | `overloads` | `m_overloads` |
+| `CNamedProperty` | `name` | `m_name` |
+| `CNamedProperty` | `getter` | `m_getter` |
+| `CNamedProperty` | `setter` | `m_setter` |
+| `CClass` | `m_type` | `m_pType` |
+| `CParameter` | `type` | `m_pType` |
+| `CFunctionSignature` | `return_type` | `m_pReturnType` |
+| `CFunctionSignature` | `parameters` | `m_parameters` |
+| `CFunctionSignature` | `is_noexcept` | `m_isNoexcept` |
+| `CArgumentScore` | `rank` | `m_rank` |
+| `CArgumentScore` | `notation_penalty` | `m_notationPenalty` |
+| `CArgumentScore` | `narrowing_penalty` | `m_narrowingPenalty` |
+| `CArgumentScore` | `width_distance` | `m_widthDistance` |
+| `CArgumentScore` | `qualification_penalty` | `m_qualificationPenalty` |
+| `CArgumentMatch` | `score` | `m_score` |
+| `CArgumentMatch` | `error` | `m_error` |
+| `CInvocationResult` | `value` | `m_value` |
+| `CInvocationResult` | `error` | `m_error` |
+| `CInvocationResult` | `argument_index` | `m_argumentIndex` |
+| `CInvocationResult` | `conversion_error` | `m_conversionError` |
+| `CInvocationResult` | `message` | `m_message` |
+| `CArgument` | `converted` | `m_converted` |
+| `CArgument` | `retained` | `m_retained` |
+| `CArgument<std::shared_ptr<T>>` | `converted` | `m_converted` |
+| `CArgument<std::shared_ptr<T>>` | `retained` | `m_retained` |
+| `CBaseConversion` | `source` | `m_source` |
+| `CBaseConversion` | `destination` | `m_destination` |
+| `CBaseConversion` | `adjust` | `m_pAdjust` |
+| `CEntry` | `id` | `m_id` |
+| `CEntry` | `type` | `m_type` |
+| `CEntry` | `address` | `m_pAddress` |
+| `CEntry` | `ownership` | `m_ownership` |
+| `CEntry` | `owner` | `m_pOwner` |
+| `CEntry` | `bases` | `m_pBases` |
+| `CEntry` | `mutable_access` | `m_mutableAccess` |
+| `CEntry` | `anchor` | `m_pAnchor` |
+| `COverloadCandidate` | `function` | `m_function` |
+| `COverloadCandidate` | `trailing_defaults` | `m_trailingDefaults` |
+| `CCandidateRejection` | `candidate_index` | `m_candidateIndex` |
+| `CCandidateRejection` | `error` | `m_error` |
+| `CCandidateRejection` | `argument_index` | `m_argumentIndex` |
+| `CCandidateRejection` | `conversion_error` | `m_conversionError` |
+| `COverloadResolution` | `best_candidates` | `m_bestCandidates` |
+| `COverloadResolution` | `rejected` | `m_rejected` |
+| `COverloadResolution` | `error` | `m_error` |
+| `CViableCandidate` | `index` | `m_index` |
+| `CViableCandidate` | `scores` | `m_scores` |
+| `COverloadCallResult` | `resolution` | `m_resolution` |
+| `COverloadCallResult` | `invocation` | `m_invocation` |
+| `CSharedState::CEntry` | `name` | `m_name` |
+| `CSharedState::CEntry` | `value` | `m_value` |
+| `CFundamentalName` | `name` | `m_name` |
+| `CFundamentalName` | `id` | `m_id` |
+| `CQualifiers` | `isConst` | `m_isConst` |
+| `CQualifiers` | `is_volatile` | `m_isVolatile` |
+| `CTypeNames::CName` | `id` | `m_id` |
+| `CTypeNames::CName` | `name` | `m_name` |
+
+## Qualification and remaining work
+
+The standalone GCC suite, including the Node integration, no-runtime variants,
+and both independent CMake contracts, passes after this tranche (40 tests).
+The public header class/struct prefix scan has no remaining unmatched names;
+this does not establish full naming compliance. Local and parameter pointer
+names, static member constants, test-fixture fields and any missed dependent
+references need further review. Generated references and formatter checks
+remain outstanding.

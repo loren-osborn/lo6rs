@@ -39,9 +39,9 @@ struct CCounter {
     }
 };
 static int result_int(const CInvocationResult& result) {
-    if (!result || !result.value)
+    if (!result || !result.m_value)
         return -999;
-    return static_cast<int>(std::get<std::int64_t>(std::get<CNumber>(*result.value).storage));
+    return static_cast<int>(std::get<std::int64_t>(std::get<CNumber>(*result.m_value).m_storage));
 }
 int main() {
     CTypeCatalog types;
@@ -62,45 +62,45 @@ int main() {
          {CConstructor::bind<CCounter, int, int>(types), defaults}}};
     const auto descriptor = CClass::bind<CCounter>(types, "Counter", methods, props, ctors);
     CHECK(descriptor && descriptor->name() == "Counter");
-    CHECK(descriptor->methods().size() == 2 && descriptor->methods()[0].overloads.size() == 2);
+    CHECK(descriptor->methods().size() == 2 && descriptor->methods()[0].m_overloads.size() == 2);
     CHECK(descriptor->properties().size() == 2);
     std::array<BoundaryValue, 1> args{CNumber{std::int64_t{2}, {NumericCategory::INTEGER, {}, {}}}};
-    CHECK(descriptor->construct(objects, args).error == InvocationError::AMBIGUOUS_OVERLOAD);
+    CHECK(descriptor->construct(objects, args).m_error == InvocationError::AMBIGUOUS_OVERLOAD);
     const auto with_default =
         invoke_constructor(objects, std::span<const CConstructorCandidate>{ctors}.last(1), args);
     CHECK(with_default &&
-          std::get<CObjectHandle>(*with_default.invocation.value).get<CCounter>()->n == 12);
+          std::get<CObjectHandle>(*with_default.m_invocation.m_value).get<CCounter>()->n == 12);
     const std::array<BoundaryValue, 2> two{args[0], args[0]};
     const auto instance = descriptor->construct(objects, two);
-    CHECK(instance && instance.value);
-    auto handle = std::get<CObjectHandle>(*instance.value);
+    CHECK(instance && instance.m_value);
+    auto handle = std::get<CObjectHandle>(*instance.m_value);
     CHECK(descriptor->matches(handle));
     CHECK(result_int(descriptor->read(objects, handle, "value")) == 4);
     CHECK(descriptor->write(objects, handle, "value", args[0]));
-    CHECK(descriptor->write(objects, handle, "value", CNull{}).error ==
+    CHECK(descriptor->write(objects, handle, "value", CNull{}).m_error ==
           InvocationError::ARGUMENT_CONVERSION);
     CHECK(result_int(descriptor->read(objects, handle, "readonly")) == 2);
-    CHECK(descriptor->write(objects, handle, "readonly", args[0]).error ==
+    CHECK(descriptor->write(objects, handle, "readonly", args[0]).m_error ==
           InvocationError::READ_ONLY_MEMBER);
-    CHECK(descriptor->write(objects, handle.asConst(), "value", args[0]).error ==
+    CHECK(descriptor->write(objects, handle.asConst(), "value", args[0]).m_error ==
           InvocationError::INVALID_RECEIVER);
-    CHECK(descriptor->write(objects, handle, "class", args[0]).error ==
+    CHECK(descriptor->write(objects, handle, "class", args[0]).m_error ==
           InvocationError::READ_ONLY_MEMBER);
     const auto class_value = descriptor->read(objects, handle, "class");
-    CHECK(class_value && std::get<std::pmr::string>(*class_value.value) == "Counter");
+    CHECK(class_value && std::get<std::pmr::string>(*class_value.m_value) == "Counter");
     CHECK(result_int(descriptor->invoke(objects, handle, "select", args)) == 1);
     args[0] = CNumber{2.0L, {}};
-    CHECK(descriptor->invoke(objects, handle, "select", args).error ==
+    CHECK(descriptor->invoke(objects, handle, "select", args).m_error ==
           InvocationError::AMBIGUOUS_OVERLOAD);
     args[0] = CNumber{2.25L, {}};
     CHECK(result_int(descriptor->invoke(objects, handle, "select", args)) == 2);
     CHECK(result_int(descriptor->invoke(objects, handle, "access", {})) == 3);
     CHECK(result_int(descriptor->invoke(objects, handle.asConst(), "access", {})) == 4);
-    CHECK(descriptor->invoke(objects, handle.asConst(), "select", args).error ==
+    CHECK(descriptor->invoke(objects, handle.asConst(), "select", args).m_error ==
           InvocationError::NO_VIABLE_OVERLOAD);
-    CHECK(descriptor->invoke(objects, handle, "absent", {}).error ==
+    CHECK(descriptor->invoke(objects, handle, "absent", {}).m_error ==
           InvocationError::UNKNOWN_MEMBER);
-    CHECK(descriptor->read(objects, objects.make<int>(0), "value").error ==
+    CHECK(descriptor->read(objects, objects.make<int>(0), "value").m_error ==
           InvocationError::INVALID_RECEIVER);
     const std::array<CNamedMethod, 2> duplicate{{methods[0], methods[0]}};
     CHECK(!CClass::bind<CCounter>(types, "Counter", duplicate, props, ctors));

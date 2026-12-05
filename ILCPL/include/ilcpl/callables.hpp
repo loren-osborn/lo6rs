@@ -152,8 +152,8 @@ public:
         if (name.empty() || !handle)
             return false;
         for (auto& entry : m_entries) {
-            if (entry.name == name) {
-                entry.handle = std::move(handle);
+            if (entry.m_name == name) {
+                entry.m_handle = std::move(handle);
                 return true;
             }
         }
@@ -163,14 +163,14 @@ public:
     }
     [[nodiscard]] CCallableHandle find(std::string_view name) const noexcept {
         for (const auto& entry : m_entries)
-            if (entry.name == name)
-                return entry.handle;
+            if (entry.m_name == name)
+                return entry.m_handle;
         return {};
     }
     bool remove(std::string_view name) {
         for (auto it = m_entries.begin(); it != m_entries.end(); ++it) {
-            if (it->name == name) {
-                auto retained = std::move(it->handle);
+            if (it->m_name == name) {
+                auto retained = std::move(it->m_handle);
                 m_entries.erase(it);
                 return true;
             }
@@ -180,30 +180,30 @@ public:
 
 private:
     struct CEntry {
-        std::pmr::string name;
-        CCallableHandle handle;
+        std::pmr::string m_name;
+        CCallableHandle m_handle;
     };
     std::pmr::vector<CEntry> m_entries;
 };
 
 struct CNativeCallStatus {
-    InvocationError error = InvocationError::NONE;
-    std::optional<std::size_t> argument_index;
-    ConversionError conversion_error = ConversionError::NONE;
-    std::optional<std::pmr::string> message;
+    InvocationError m_error = InvocationError::NONE;
+    std::optional<std::size_t> m_argumentIndex;
+    ConversionError m_conversionError = ConversionError::NONE;
+    std::optional<std::pmr::string> m_message;
     [[nodiscard]] explicit operator bool() const noexcept {
-        return error == InvocationError::NONE;
+        return m_error == InvocationError::NONE;
     }
 };
 template <class R> struct CNativeCallResult : CNativeCallStatus {
-    std::optional<R> value;
+    std::optional<R> m_value;
 };
 template <> struct CNativeCallResult<void> : CNativeCallStatus {};
 
 namespace callable_detail {
 inline CNativeCallStatus status(CInvocationResult&& result) {
-    return {result.error, result.argument_index, result.conversion_error,
-            std::move(result.message)};
+    return {result.m_error, result.m_argumentIndex, result.m_conversionError,
+            std::move(result.m_message)};
 }
 
 template <class R>
@@ -214,28 +214,28 @@ CNativeCallResult<R> convert_return(CInvocationResult result, CConversionPolicy 
     if (!native)
         return native;
     if constexpr (std::is_void_v<R>) {
-        if (result.value)
-            native.error = InvocationError::UNEXPECTED_RESULT;
+        if (result.m_value)
+            native.m_error = InvocationError::UNEXPECTED_RESULT;
     } else {
-        if (!result.value) {
-            native.error = InvocationError::MISSING_RESULT;
+        if (!result.m_value) {
+            native.m_error = InvocationError::MISSING_RESULT;
             return native;
         }
         if constexpr (std::is_same_v<R, std::pmr::string>) {
-            const auto converted = convert<std::string_view>(*result.value, policy);
+            const auto converted = convert<std::string_view>(*result.m_value, policy);
             if (converted)
-                native.value.emplace(*converted.value, resource);
+                native.m_value.emplace(*converted.m_value, resource);
             else {
-                native.error = InvocationError::RETURN_CONVERSION;
-                native.conversion_error = converted.error;
+                native.m_error = InvocationError::RETURN_CONVERSION;
+                native.m_conversionError = converted.m_error;
             }
         } else {
-            auto converted = convert<R>(*result.value, policy);
+            auto converted = convert<R>(*result.m_value, policy);
             if (converted)
-                native.value = std::move(converted.value);
+                native.m_value = std::move(converted.m_value);
             else {
-                native.error = InvocationError::RETURN_CONVERSION;
-                native.conversion_error = converted.error;
+                native.m_error = InvocationError::RETURN_CONVERSION;
+                native.m_conversionError = converted.m_error;
             }
         }
     }
@@ -262,7 +262,7 @@ public:
     }
     /// The directory must outlive this wrapper. Names are resolved on every call.
     static CScriptFunction
-    bind_named(CTypeCatalog& types, const CCallableDirectory& directory, std::string_view name,
+    bindNamed(CTypeCatalog& types, const CCallableDirectory& directory, std::string_view name,
                CConversionPolicy policy = {},
                std::pmr::memory_resource* resource = std::pmr::get_default_resource()) {
         registerTypes(types);
@@ -275,7 +275,7 @@ public:
 #if defined(__cpp_exceptions) || defined(_CPPUNWIND)
         try {
 #endif
-            const auto callable = m_directory ? m_directory->find(m_name) : m_callable;
+            const auto callable = m_pDirectory ? m_pDirectory->find(m_name) : m_callable;
             const std::array<BoundaryValue, sizeof...(Args)> values{
                 function_detail::to_boundary<Args>(arguments, m_pResource)...};
             for (std::size_t i = 0; i < values.size(); ++i)
@@ -304,13 +304,13 @@ private:
     CScriptFunction(CCallableHandle callable, const CCallableDirectory* directory,
                    std::string_view name, CConversionPolicy policy,
                    std::pmr::memory_resource* resource)
-        : m_callable(std::move(callable)), m_directory(directory), m_name(name, resource),
+        : m_callable(std::move(callable)), m_pDirectory(directory), m_name(name, resource),
           m_policy(policy), m_pResource(resource) {}
     static inline constexpr std::array<CParameter, sizeof...(Args)> m_parameters{
         {{&native_type<Args>()}...}};
     static inline constexpr CFunctionSignature m_signature{&native_type<R>(), m_parameters, false};
     CCallableHandle m_callable;
-    const CCallableDirectory* m_directory;
+    const CCallableDirectory* m_pDirectory;
     std::pmr::string m_name;
     CConversionPolicy m_policy;
     std::pmr::memory_resource* m_pResource;

@@ -11,13 +11,13 @@
 namespace ilcpl {
 
 struct CParameter {
-    const CNativeType* type;
+    const CNativeType* m_pType;
 };
 
 struct CFunctionSignature {
-    const CNativeType* return_type;
-    std::span<const CParameter> parameters;
-    bool is_noexcept;
+    const CNativeType* m_pReturnType;
+    std::span<const CParameter> m_parameters;
+    bool m_isNoexcept;
 };
 
 enum class InvocationError {
@@ -45,31 +45,31 @@ enum class ReturnLifetime { NONE, REGISTERED_OBJECT, RECEIVER };
 
 /// A smaller score is preferable for one argument. Never sum scores over arguments.
 struct CArgumentScore {
-    ConversionRank rank = ConversionRank::INCOMPATIBLE;
-    unsigned notation_penalty = 0;
-    unsigned narrowing_penalty = 0;
-    unsigned width_distance = 0;
-    unsigned qualification_penalty = 0;
+    ConversionRank m_rank = ConversionRank::INCOMPATIBLE;
+    unsigned m_notationPenalty = 0;
+    unsigned m_narrowingPenalty = 0;
+    unsigned m_widthDistance = 0;
+    unsigned m_qualificationPenalty = 0;
     auto operator<=>(const CArgumentScore&) const = default;
 };
 
 struct CArgumentMatch {
-    CArgumentScore score;
-    ConversionError error = ConversionError::NONE;
+    CArgumentScore m_score;
+    ConversionError m_error = ConversionError::NONE;
     [[nodiscard]] explicit operator bool() const noexcept {
-        return error == ConversionError::NONE;
+        return m_error == ConversionError::NONE;
     }
 };
 
 /// A successful void invocation has no value; null is a distinct value.
 struct CInvocationResult {
-    std::optional<BoundaryValue> value;
-    InvocationError error = InvocationError::NONE;
-    std::optional<std::size_t> argument_index;
-    ConversionError conversion_error = ConversionError::NONE;
-    std::optional<std::pmr::string> message = {};
+    std::optional<BoundaryValue> m_value;
+    InvocationError m_error = InvocationError::NONE;
+    std::optional<std::size_t> m_argumentIndex;
+    ConversionError m_conversionError = ConversionError::NONE;
+    std::optional<std::pmr::string> m_message = {};
     [[nodiscard]] explicit operator bool() const noexcept {
-        return error == InvocationError::NONE;
+        return m_error == InvocationError::NONE;
     }
 };
 
@@ -101,18 +101,18 @@ template <class T> BoundaryValue to_boundary(T value, std::pmr::memory_resource*
         return value;
     } else {
         CNumericPreference preference;
-        preference.width_bits = sizeof(T) * CHAR_BIT;
-        preference.native_type = type_id<T>();
+        preference.m_widthBits = sizeof(T) * CHAR_BIT;
+        preference.m_nativeType = type_id<T>();
         if constexpr (std::is_floating_point_v<T>) {
-            preference.category = NumericCategory::FLOATING_POINT;
+            preference.m_category = NumericCategory::FLOATING_POINT;
             return CNumber{static_cast<long double>(value), preference};
         } else if constexpr (std::is_signed_v<T>) {
             static_assert(std::numeric_limits<T>::digits <= 63);
-            preference.category = NumericCategory::SIGNED_INTEGER;
+            preference.m_category = NumericCategory::SIGNED_INTEGER;
             return CNumber{static_cast<std::int64_t>(value), preference};
         } else {
             static_assert(std::numeric_limits<T>::digits <= 64);
-            preference.category = NumericCategory::UNSIGNED_INTEGER;
+            preference.m_category = NumericCategory::UNSIGNED_INTEGER;
             return CNumber{static_cast<std::uint64_t>(value), preference};
         }
     }
@@ -122,7 +122,7 @@ template <class T> BoundaryValue to_boundary(T value, std::pmr::memory_resource*
 // value until the destination binding chooses its own representation.
 inline bool valid_boundary_enum(const BoundaryValue& value) noexcept {
     const auto* member = std::get_if<CEnumerationValue>(&value);
-    return !member || !member->name.empty();
+    return !member || !member->m_name.empty();
 }
 
 template <class T> CInvocationResult return_value(T value, std::pmr::memory_resource* resource) {
@@ -134,7 +134,7 @@ template <class T> CInvocationResult return_value(T value, std::pmr::memory_reso
 
 template <class T> CArgumentMatch assess(const BoundaryValue& value, CConversionPolicy policy) {
     const auto converted = convert<T>(value, policy);
-    CArgumentMatch match{{converted.rank}, converted.error};
+    CArgumentMatch match{{converted.m_rank}, converted.m_error};
     if (!converted)
         return match;
     if constexpr (std::is_arithmetic_v<T> && !std::is_same_v<T, bool>) {
@@ -143,15 +143,15 @@ template <class T> CArgumentMatch assess(const BoundaryValue& value, CConversion
         // Integer-shaped strings prefer integer destinations if no string overload exists.
         if constexpr (std::is_floating_point_v<T>) {
             if (text && conversion_detail::decimal_grammar(conversion_detail::trim(*text), true))
-                match.score.notation_penalty = 1;
+                match.m_score.m_notationPenalty = 1;
         }
         std::optional<unsigned> width;
         if (number) {
-            const auto category = number->preference.category;
+            const auto category = number->m_preference.m_category;
             if (category == NumericCategory::UNSPECIFIED ||
                 (std::is_floating_point_v<T> && category == NumericCategory::FLOATING_POINT) ||
                 (std::is_integral_v<T> && category != NumericCategory::FLOATING_POINT))
-                width = number->preference.width_bits;
+                width = number->m_preference.m_widthBits;
         }
         // Use a real source width when available, otherwise conventional int width.
         // There is no default floating width: an exact float/double tie stays ambiguous.
@@ -161,8 +161,8 @@ template <class T> CArgumentMatch assess(const BoundaryValue& value, CConversion
         }
         if (width) {
             constexpr unsigned target = sizeof(T) * CHAR_BIT;
-            match.score.narrowing_penalty = target < *width ? 1u : 0u;
-            match.score.width_distance = target < *width ? *width - target : target - *width;
+            match.m_score.m_narrowingPenalty = target < *width ? 1u : 0u;
+            match.m_score.m_widthDistance = target < *width ? *width - target : target - *width;
         }
     }
     return match;
@@ -187,8 +187,8 @@ template <class T> struct CArgument {
                              !std::is_volatile_v<Target> && !std::is_array_v<Target> &&
                              (pointer || reference || std::is_copy_constructible_v<T>)),
                   "unsupported native object argument");
-    CConversionResult<Storage> converted;
-    CObjectHandle retained;
+    CConversionResult<Storage> m_converted;
+    CObjectHandle m_retained;
 
     static CArgument prepare(const BoundaryValue& value, CConversionPolicy policy) {
         using namespace conversion_detail;
@@ -220,22 +220,22 @@ template <class T> struct CArgument {
             return function_detail::assess<T>(value, policy);
         } else {
             const auto argument = prepare(value, policy);
-            CArgumentMatch match{{argument.converted.rank}, argument.converted.error};
+            CArgumentMatch match{{argument.m_converted.m_rank}, argument.m_converted.m_error};
             if constexpr ((pointer || reference) && std::is_const_v<Target>) {
-                if (match && argument.retained && !argument.retained.isConst() &&
-                    argument.converted.rank == ConversionRank::LOSSLESS)
-                    match.score.qualification_penalty = 1;
+                if (match && argument.m_retained && !argument.m_retained.isConst() &&
+                    argument.m_converted.m_rank == ConversionRank::LOSSLESS)
+                    match.m_score.m_qualificationPenalty = 1;
             }
             return match;
         }
     }
     decltype(auto) get() {
         if constexpr (direct || pointer)
-            return *converted.value;
+            return *m_converted.m_value;
         else if constexpr (reference)
-            return static_cast<T>(**converted.value);
+            return static_cast<T>(**m_converted.m_value);
         else
-            return static_cast<const U&>(**converted.value);
+            return static_cast<const U&>(**m_converted.m_value);
     }
 };
 
@@ -245,8 +245,8 @@ template <class T> struct CArgument<std::shared_ptr<T>> {
     using Storage = std::shared_ptr<T>;
     static_assert(std::is_object_v<T> && !std::is_volatile_v<T> && !std::is_array_v<T>,
                   "unsupported shared pointer argument");
-    CConversionResult<Storage> converted;
-    CObjectHandle retained;
+    CConversionResult<Storage> m_converted;
+    CObjectHandle m_retained;
 
     static CArgument prepare(const BoundaryValue& value, CConversionPolicy policy) {
         using namespace conversion_detail;
@@ -268,16 +268,16 @@ template <class T> struct CArgument<std::shared_ptr<T>> {
     }
     static CArgumentMatch assess(const BoundaryValue& value, CConversionPolicy policy) {
         const auto argument = prepare(value, policy);
-        CArgumentMatch match{{argument.converted.rank}, argument.converted.error};
+        CArgumentMatch match{{argument.m_converted.m_rank}, argument.m_converted.m_error};
         if constexpr (std::is_const_v<T>) {
-            if (match && argument.retained && !argument.retained.isConst() &&
-                argument.converted.rank == ConversionRank::LOSSLESS)
-                match.score.qualification_penalty = 1;
+            if (match && argument.m_retained && !argument.m_retained.isConst() &&
+                argument.m_converted.m_rank == ConversionRank::LOSSLESS)
+                match.m_score.m_qualificationPenalty = 1;
         }
         return match;
     }
     Storage get() {
-        return std::move(*converted.value);
+        return std::move(*m_converted.m_value);
     }
 };
 
@@ -312,11 +312,11 @@ CInvocationResult call(Callable&& callable, [[maybe_unused]] std::span<const Bou
     CInvocationResult result;
     (
         [&] {
-            const auto& converted = std::get<I>(prepared).converted;
+            const auto& converted = std::get<I>(prepared).m_converted;
             if (!converted && result) {
-                result.error = InvocationError::ARGUMENT_CONVERSION;
-                result.argument_index = I;
-                result.conversion_error = converted.error;
+                result.m_error = InvocationError::ARGUMENT_CONVERSION;
+                result.m_argumentIndex = I;
+                result.m_conversionError = converted.m_error;
             }
         }(),
         ...);

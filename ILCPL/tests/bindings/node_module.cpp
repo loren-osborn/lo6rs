@@ -162,15 +162,15 @@ static napi_value initialize(napi_env env, napi_value exports) {
                      const auto callback = convert<CCallableHandle>(args[0]);
                      if (!callback)
                          return CInvocationResult{
-                             {}, InvocationError::ARGUMENT_CONVERSION, 0, callback.error};
+                             {}, InvocationError::ARGUMENT_CONVERSION, 0, callback.m_error};
                      CTypeCatalog types(resource);
                      const auto result = CScriptFunction<Behavior(Behavior)>::bind(
-                                             types, *callback.value, {}, resource)
+                                             types, *callback.m_value, {}, resource)
                                              .invoke(Behavior::FEEDING);
                      if (!result)
                          return CInvocationResult{
-                             {}, result.error, result.argument_index, result.conversion_error, {}};
-                     return function_detail::return_value(*result.value, resource);
+                             {}, result.m_error, result.m_argumentIndex, result.m_conversionError, {}};
+                     return function_detail::return_value(*result.m_value, resource);
                  })))
         return nullptr;
     if (!publish("destructions", make_callable([count](std::span<const BoundaryValue> args,
@@ -186,7 +186,7 @@ static napi_value initialize(napi_env env, napi_value exports) {
     if (!publish("choose", make_callable([integer, floating](std::span<const BoundaryValue> args,
                                                              std::pmr::memory_resource* resource) {
                      const std::array<COverloadCandidate, 2> candidates{{{integer}, {floating}}};
-                     return invoke_overload(candidates, args, {}, resource).invocation;
+                     return invoke_overload(candidates, args, {}, resource).m_invocation;
                  })))
         return nullptr;
     if (!publish("echo", make_callable([](std::span<const BoundaryValue> args,
@@ -208,22 +208,22 @@ static napi_value initialize(napi_env env, napi_value exports) {
                      const auto callback = convert<CCallableHandle>(args[0]);
                      if (!callback)
                          return CInvocationResult{
-                             {}, InvocationError::ARGUMENT_CONVERSION, 0, callback.error};
+                             {}, InvocationError::ARGUMENT_CONVERSION, 0, callback.m_error};
                      const auto value = convert<int>(args[1]);
                      if (!value)
                          return CInvocationResult{
-                             {}, InvocationError::ARGUMENT_CONVERSION, 1, value.error};
+                             {}, InvocationError::ARGUMENT_CONVERSION, 1, value.m_error};
                      CTypeCatalog types(resource);
                      auto native =
-                         CScriptFunction<int(int)>::bind(types, *callback.value, {}, resource)
-                             .invoke(*value.value);
+                         CScriptFunction<int(int)>::bind(types, *callback.m_value, {}, resource)
+                             .invoke(*value.m_value);
                      if (!native)
                          return CInvocationResult{{},
-                                                 native.error,
-                                                 native.argument_index,
-                                                 native.conversion_error,
-                                                 std::move(native.message)};
-                     return CInvocationResult{function_detail::to_boundary(*native.value, resource),
+                                                 native.m_error,
+                                                 native.m_argumentIndex,
+                                                 native.m_conversionError,
+                                                 std::move(native.m_message)};
+                     return CInvocationResult{function_detail::to_boundary(*native.m_value, resource),
                                              InvocationError::NONE,
                                              {},
                                              ConversionError::NONE};
@@ -253,8 +253,8 @@ static napi_value initialize(napi_env env, napi_value exports) {
                      auto handle = convert<CObjectHandle>(args[0]);
                      if (!handle)
                          return CInvocationResult{
-                             {}, InvocationError::ARGUMENT_CONVERSION, 0, handle.error};
-                     return CInvocationResult{BoundaryValue{handle.value->asConst()},
+                             {}, InvocationError::ARGUMENT_CONVERSION, 0, handle.m_error};
+                     return CInvocationResult{BoundaryValue{handle.m_value->asConst()},
                                              InvocationError::NONE,
                                              {},
                                              ConversionError::NONE};

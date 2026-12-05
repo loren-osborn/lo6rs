@@ -65,14 +65,14 @@ int main() {
     CTypeCatalog types;
     CObjectRegistry objects;
     const auto function = CFunction::bind<&echo>(types);
-    CHECK(function.signature().return_type->id() == type_id<Behavior>());
+    CHECK(function.signature().m_pReturnType->id() == type_id<Behavior>());
     CHECK(types.find(type_id<Behavior>()));
     const std::array<BoundaryValue, 1> text{std::pmr::string("Feeding")};
     const auto result = function.invoke(text);
-    CHECK(result && result.value && calls == 1);
-    const auto* e = std::get_if<CEnumerationValue>(&*result.value);
-    CHECK(e && e->type == type_id<Behavior>() && std::get<std::uint64_t>(e->value) == 16);
-    CHECK(e->name == "Feeding");
+    CHECK(result && result.m_value && calls == 1);
+    const auto* e = std::get_if<CEnumerationValue>(&*result.m_value);
+    CHECK(e && e->m_type == type_id<Behavior>() && std::get<std::uint64_t>(e->m_value) == 16);
+    CHECK(e->m_name == "Feeding");
     CHECK(function.invoke(std::array<BoundaryValue, 1>{std::pmr::string("FEEDING")}));
     CHECK(function.invoke(std::array<BoundaryValue, 1>{CNumber{std::int64_t{16}, {}}}));
     CHECK(!function.invoke(std::array<BoundaryValue, 1>{CNumber{std::int64_t{2}, {}}}));
@@ -81,33 +81,33 @@ int main() {
         std::array<BoundaryValue, 1>{CEnumerationValue{type_id<Other>(), std::uint64_t{16}}}));
     CHECK(calls == 3);
     const auto signed_result = CFunction::bind<&direction>(types).invoke({});
-    CHECK(signed_result && signed_result.value);
-    const auto& signed_enum = std::get<CEnumerationValue>(*signed_result.value);
-    CHECK(std::get<std::int64_t>(signed_enum.value) == -1 && signed_enum.name == "REVERSE");
-    CHECK(convert<Direction>(*signed_result.value).value == Direction::REVERSE);
+    CHECK(signed_result && signed_result.m_value);
+    const auto& signed_enum = std::get<CEnumerationValue>(*signed_result.m_value);
+    CHECK(std::get<std::int64_t>(signed_enum.m_value) == -1 && signed_enum.m_name == "REVERSE");
+    CHECK(convert<Direction>(*signed_result.m_value).m_value == Direction::REVERSE);
     CHECK(!convert<Conflicting>(std::pmr::string("Same")));
-    CHECK(CFunction::bind<&conflict>(types).invoke({}).error == InvocationError::RETURN_CONVERSION);
-    CHECK(CFunction::bind<&invalid>(types).invoke({}).error == InvocationError::RETURN_CONVERSION);
+    CHECK(CFunction::bind<&conflict>(types).invoke({}).m_error == InvocationError::RETURN_CONVERSION);
+    CHECK(CFunction::bind<&invalid>(types).invoke({}).m_error == InvocationError::RETURN_CONVERSION);
     const std::array<COverloadCandidate, 2> candidates{
         {{function}, {CFunction::bind<&integer>(types)}}};
-    CHECK(invoke_overload(candidates, std::array<BoundaryValue, 1>{*result.value}).invocation);
+    CHECK(invoke_overload(candidates, std::array<BoundaryValue, 1>{*result.m_value}).m_invocation);
     CHECK(calls == 4);
     CHECK(invoke_overload(candidates, std::array<BoundaryValue, 1>{CNumber{std::int64_t{16}, {}}})
-              .invocation);
+              .m_invocation);
     CHECK(calls == 4);
     const auto constructed = CConstructor::bind<CCreature, Behavior>(types).invoke(objects, text);
-    CHECK(constructed && constructed.value);
-    const auto handle = std::get<CObjectHandle>(*constructed.value);
+    CHECK(constructed && constructed.m_value);
+    const auto handle = std::get<CObjectHandle>(*constructed.m_value);
     CHECK(handle.get<CCreature>()->behavior == Behavior::FEEDING);
     CHECK(CMethod::bind<&CCreature::write>(types).invoke(
         objects, handle, std::array<BoundaryValue, 1>{std::pmr::string("Idle")}));
     auto read = CMethod::bind<&CCreature::read>(types).invoke(objects, handle, {});
-    CHECK(read && std::get<CEnumerationValue>(*read.value).name == "Idle");
+    CHECK(read && std::get<CEnumerationValue>(*read.m_value).m_name == "Idle");
     CHECK(!CMethod::bind<&CCreature::write>(types).invoke(
         objects, handle, std::array<BoundaryValue, 1>{CNumber{std::int64_t{2}, {}}}));
     CHECK(handle.get<CCreature>()->behavior == Behavior::IDLE);
     handle.get<CCreature>()->behavior = static_cast<Behavior>(2);
-    CHECK(CMethod::bind<&CCreature::read>(types).invoke(objects, handle, {}).error ==
+    CHECK(CMethod::bind<&CCreature::read>(types).invoke(objects, handle, {}).m_error ==
           InvocationError::RETURN_CONVERSION);
     auto callable =
         make_callable([](std::span<const BoundaryValue> args, std::pmr::memory_resource*) {
@@ -120,17 +120,17 @@ int main() {
                                     ConversionError::NONE};
         });
     auto reverse = CScriptFunction<Behavior(Behavior)>::bind(types, callable).invoke(Behavior::IDLE);
-    CHECK(reverse && reverse.value == Behavior::HUNTING);
+    CHECK(reverse && reverse.m_value == Behavior::HUNTING);
     CHECK(CScriptFunction<Behavior(Behavior)>::bind(types, callable)
               .invoke(static_cast<Behavior>(2))
-              .error == InvocationError::ARGUMENT_CONVERSION);
+              .m_error == InvocationError::ARGUMENT_CONVERSION);
     auto bad = make_callable([](std::span<const BoundaryValue>, std::pmr::memory_resource*) {
         return CInvocationResult{BoundaryValue{std::pmr::string("Unknown")},
                                 InvocationError::NONE,
                                 {},
                                 ConversionError::NONE};
     });
-    CHECK(CScriptFunction<Behavior()>::bind(types, bad).invoke().error ==
+    CHECK(CScriptFunction<Behavior()>::bind(types, bad).invoke().m_error ==
           InvocationError::RETURN_CONVERSION);
     return 0;
 }

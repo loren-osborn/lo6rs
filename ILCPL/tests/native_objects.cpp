@@ -50,9 +50,9 @@ struct CPoint {
 #endif
 };
 static int result_int(const CInvocationResult& result) {
-    if (!result || !result.value)
+    if (!result || !result.m_value)
         return -999;
-    return static_cast<int>(std::get<std::int64_t>(std::get<CNumber>(*result.value).storage));
+    return static_cast<int>(std::get<std::int64_t>(std::get<CNumber>(*result.m_value).m_storage));
 }
 int main() {
     CObjectRegistry objects;
@@ -63,38 +63,38 @@ int main() {
     const auto copy = CMethod::bind<&CPoint::copy_from>(types);
     const auto output = CMethod::bind<&CPoint::output>(types);
     const auto shifted = CMethod::bind<&CPoint::shifted>(types);
-    CHECK(ctor.signature().return_type->id() == type_id<CPoint>());
-    CHECK(sum.signature().is_noexcept && sum.receiverType().id() == type_id<const CPoint>());
+    CHECK(ctor.signature().m_pReturnType->id() == type_id<CPoint>());
+    CHECK(sum.signature().m_isNoexcept && sum.receiverType().id() == type_id<const CPoint>());
     CHECK(move.receiverType().id() == type_id<CPoint>());
     CHECK(types.find(type_id<CPoint>()) && types.find(type_id<const CPoint&>()));
     std::array<BoundaryValue, 2> values{CNumber{std::int64_t{2}, {}}, CNumber{3.0L, {}}};
-    CHECK(ctor.invoke(objects, std::span<const BoundaryValue>{values}.first(1)).error ==
+    CHECK(ctor.invoke(objects, std::span<const BoundaryValue>{values}.first(1)).m_error ==
           InvocationError::WRONG_ARITY);
     auto invalid = values;
     invalid[1] = CNull{};
-    CHECK(ctor.invoke(objects, invalid).argument_index == 1);
+    CHECK(ctor.invoke(objects, invalid).m_argumentIndex == 1);
     auto constructed = ctor.invoke(objects, values);
-    CHECK(constructed && constructed.value);
-    auto point = std::get<CObjectHandle>(*constructed.value);
+    CHECK(constructed && constructed.m_value);
+    auto point = std::get<CObjectHandle>(*constructed.m_value);
     CHECK(point && point.get<CPoint>()->x == 2);
     CHECK(result_int(sum.invoke(objects, point, {})) == 5);
     auto read = point.asConst();
     CHECK(result_int(sum.invoke(objects, read, {})) == 5);
-    CHECK(move.invoke(objects, read, {}).error == InvocationError::INVALID_RECEIVER);
-    CHECK(sum.invoke(objects, objects.make<int>(7), {}).error == InvocationError::INVALID_RECEIVER);
-    CHECK(sum.invoke(objects, {}, {}).error == InvocationError::INVALID_RECEIVER);
-    CHECK(move.invoke(objects, point, std::array<BoundaryValue, 1>{CNull{}}).argument_index == 0);
+    CHECK(move.invoke(objects, read, {}).m_error == InvocationError::INVALID_RECEIVER);
+    CHECK(sum.invoke(objects, objects.make<int>(7), {}).m_error == InvocationError::INVALID_RECEIVER);
+    CHECK(sum.invoke(objects, {}, {}).m_error == InvocationError::INVALID_RECEIVER);
+    CHECK(move.invoke(objects, point, std::array<BoundaryValue, 1>{CNull{}}).m_argumentIndex == 0);
     CHECK(result_int(sum.invoke(objects, point, {})) == 5);
     const std::array<BoundaryValue, 1> increment{CNumber{std::int64_t{4}, {}}};
     CHECK(move.invoke(objects, point, increment));
     CHECK(result_int(sum.invoke(objects, point, {})) == 9);
     auto new_point = shifted.invoke(objects, point, increment);
-    CHECK(new_point && std::get<CObjectHandle>(*new_point.value).id() != point.id());
-    CHECK(std::get<CObjectHandle>(*new_point.value).get<CPoint>()->x == 10);
+    CHECK(new_point && std::get<CObjectHandle>(*new_point.m_value).id() != point.id());
+    CHECK(std::get<CObjectHandle>(*new_point.m_value).get<CPoint>()->x == 10);
     auto other = objects.make<CPoint>(7, 8);
     CHECK(copy.invoke(objects, point, std::array<BoundaryValue, 1>{other.asConst()}));
     CHECK(result_int(sum.invoke(objects, point, {})) == 15);
-    CHECK(copy.invoke(objects, point, increment).error == InvocationError::ARGUMENT_CONVERSION);
+    CHECK(copy.invoke(objects, point, increment).m_error == InvocationError::ARGUMENT_CONVERSION);
     auto cell = objects.make<int>(0);
     CHECK(output.invoke(objects, point, std::array<BoundaryValue, 1>{cell}));
     CHECK(*cell.get<int>() == 15);
@@ -108,7 +108,7 @@ int main() {
     CHECK(result_int(byvalue.invoke(objects, point, std::array<BoundaryValue, 1>{other})) == 16);
     CHECK(other.get<CPoint>()->sum() == 15);
 #if defined(__cpp_exceptions) || defined(_CPPUNWIND)
-    CHECK(CMethod::bind<&CPoint::fail>(types).invoke(objects, point, {}).error ==
+    CHECK(CMethod::bind<&CPoint::fail>(types).invoke(objects, point, {}).m_error ==
           InvocationError::NATIVE_EXCEPTION);
 #endif
     return 0;
