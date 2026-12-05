@@ -26,13 +26,13 @@ class CUnknownPopulationBuilder {
     }
     using PopulationNodes = memory::Vector<CObject*>;
     using PopulationSeen = memory::UnorderedSet<const CObject*>;
-    static void collectValue(const CType& type, void* address, const CContext& c, std::size_t depth,
+    static void collectValue(const CType& type, void* pAddress, const CContext& c, std::size_t depth,
                               PopulationNodes& nodes, PopulationSeen& seen) {
         if (!containsInline(type, depth))
             return;
         if (type.kind() == TypeKind::OBJECT) {
             // The address originates in a mutable reflected property or element.
-            auto* pObject = const_cast<CObject*>(type.objectTarget(address));
+            auto* pObject = const_cast<CObject*>(type.objectTarget(pAddress));
             if (pObject && seen.insert(pObject).second) {
                 nodes.push_back(pObject);
                 collectFields(*pObject, c, depth - 1, nodes, seen);
@@ -40,14 +40,14 @@ class CUnknownPopulationBuilder {
             return;
         }
         if (type.kind() == TypeKind::ASSOCIATIVE) {
-            type.visitMappedValues(address, [&](void* pValue) {
+            type.visitMappedValues(pAddress, [&](void* pValue) {
                 collectValue(*type.mappedType(), pValue, c, depth - 2, nodes, seen);
             });
             return;
         }
-        auto n = type.elementCount(address);
+        auto n = type.elementCount(pAddress);
         for (std::size_t i = 0; i < n; ++i)
-            collectValue(*type.elementType(), type.elementAddress(address, i), c, depth - 1,
+            collectValue(*type.elementType(), type.elementAddress(pAddress, i), c, depth - 1,
                           nodes, seen);
     }
     static void collectFields(CObject& object, const CContext& c, std::size_t depth,
@@ -113,15 +113,15 @@ class CUnknownPopulationBuilder {
                 return {it->second, fresh};
             }();
             if (inserted) {
-                auto definitions = memory::make_shared<CUnknownPropertySet>();
-                definitions->m_className = pData->m_unknownClassName
+                auto pDefinitions = memory::make_shared<CUnknownPropertySet>();
+                pDefinitions->m_className = pData->m_unknownClassName
                                               ? std::string_view(*pData->m_unknownClassName)
                                               : std::string_view(pNative->name().m_programmatic);
-                definitions->m_pNativeClass = pNative;
-                definitions->m_unresolvedClass = pData->m_unknownClassName.has_value();
-                definitions->m_format = pData->m_format;
-                populations.push_back({definitions, nullptr, {}, {}, {}});
-                m_unknown_property_sets.push_back(definitions);
+                pDefinitions->m_pNativeClass = pNative;
+                pDefinitions->m_unresolvedClass = pData->m_unknownClassName.has_value();
+                pDefinitions->m_format = pData->m_format;
+                populations.push_back({pDefinitions, nullptr, {}, {}, {}});
+                m_unknown_property_sets.push_back(pDefinitions);
             }
             auto& population = populations[index];
             auto& definitions = *population.m_pDefinitions;
@@ -190,13 +190,13 @@ class CUnknownPopulationBuilder {
                 staged.reserve(samples.size());
             bool matches = true;
             for (auto* pSample : samples) {
-                auto value = decode_candidate(type, pSample->m_value, f, probe);
-                if (!value) {
+                auto pValue = decode_candidate(type, pSample->m_value, f, probe);
+                if (!pValue) {
                     matches = false;
                     break;
                 }
                 if (c.m_promoteUnknownProperties)
-                    staged.push_back(std::move(value));
+                    staged.push_back(std::move(pValue));
             }
             if (!matches)
                 continue;

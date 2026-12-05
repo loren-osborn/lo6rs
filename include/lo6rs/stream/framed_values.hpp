@@ -58,9 +58,9 @@ class CFramedInteger final : public CStreamIntegerCodec {
     }
 
 public:
-    CFramedInteger(std::shared_ptr<const CStreamIntegerCodec> inner,
+    CFramedInteger(std::shared_ptr<const CStreamIntegerCodec> pInner,
                   std::shared_ptr<const CStreamFieldCodec> pFrame, std::size_t maximum)
-        : m_pInner(std::move(inner)), m_pFrame(std::move(pFrame)), m_maximum(maximum) {
+        : m_pInner(std::move(pInner)), m_pFrame(std::move(pFrame)), m_maximum(maximum) {
         require_payload_frame(m_pFrame);
         if (!m_pInner || !m_maximum)
             throw CError("invalid framed integer configuration");

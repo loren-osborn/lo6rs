@@ -31,23 +31,23 @@ inline RecoveredMetadata recover_metadata(const CUnknownPropertySet& definition,
         // Resolve duplicate keys before moving/copying their backing strings.
         CRecoveredMetadata entry{value, RecoveredMetadataStatus::UNSUPPORTED_ENCODING,
                                  std::nullopt};
-        auto type = metadata_schema().find(value.m_key, target);
+        auto pType = metadata_schema().find(value.m_key, target);
         if (counts.at(value.m_key) != 1)
             entry.m_status = RecoveredMetadataStatus::DUPLICATE_KEY;
-        else if (!type)
+        else if (!pType)
             entry.m_status = RecoveredMetadataStatus::UNKNOWN_KEY;
         else if (value.m_interpreted.has_value() ||
                  (f.m_pCompleteGenericValue && f.m_pReadGeneric && f.m_pWriteGeneric &&
-                  value_candidate(*type->m_pType, c.m_maxDepth))) {
+                  value_candidate(*pType->m_pType, c.m_maxDepth))) {
             try {
                 auto interpreted =
                     value.m_interpreted.has_value()
                         ? value.m_interpreted
                         : decode_generic_candidate(
-                              *type->m_pType, parse_generic_value(value.m_bytes, f, probe), f, probe);
-                type->m_pType->validateBoxed(interpreted);
+                              *pType->m_pType, parse_generic_value(value.m_bytes, f, probe), f, probe);
+                pType->m_pType->validateBoxed(interpreted);
                 entry.m_validated =
-                    CMetadataValue{value.m_key, type->m_pType->copyBoxed(interpreted), type->m_pType};
+                    CMetadataValue{value.m_key, pType->m_pType->copyBoxed(interpreted), pType->m_pType};
                 entry.m_status = RecoveredMetadataStatus::VALID;
             } catch (const CError&) {
                 entry.m_status = RecoveredMetadataStatus::INVALID_VALUE;

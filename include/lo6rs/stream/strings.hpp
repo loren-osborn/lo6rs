@@ -81,8 +81,8 @@ class CLengthString final : public CStreamStringCodec {
     std::shared_ptr<const CStreamIndexCodec> m_pLength;
 
 public:
-    explicit CLengthString(std::shared_ptr<const CStreamIndexCodec> length)
-        : m_pLength(std::move(length)) {
+    explicit CLengthString(std::shared_ptr<const CStreamIndexCodec> pLength)
+        : m_pLength(std::move(pLength)) {
         if (!m_pLength)
             throw CError("missing string length codec");
         require_stream_index_boundary(m_pLength->boundaryContract());
@@ -130,7 +130,7 @@ class CHexString final : public CStreamStringCodec {
     std::shared_ptr<const CStreamStringCodec> m_pInner;
 
 public:
-    explicit CHexString(std::shared_ptr<const CStreamStringCodec> inner) : m_pInner(std::move(inner)) {
+    explicit CHexString(std::shared_ptr<const CStreamStringCodec> pInner) : m_pInner(std::move(pInner)) {
         if (!m_pInner)
             throw CError("missing inner stream string codec");
     }

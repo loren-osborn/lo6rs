@@ -20,7 +20,7 @@ struct CLeaf : CObject {
     int value = 5;
     LO6RS_DECLARE_CLASS(CLeaf, CObject);
 };
-LO6RS_DEFINE_UNKNOWN_OBJECT(CLeaf, UnknownLeaf, "Unknown Leaf")
+LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(CLeaf, CUnknownLeaf, "UnknownLeaf", "Unknown Leaf")
 LO6RS_BEGIN_CLASS_NAMED(CLeaf, "Leaf", "Leaf") LO6RS_PROPERTY(value, "Value", integer_type<int>(0, 10));
 LO6RS_END_CLASS()
 struct COwner : CObject {

@@ -11,7 +11,7 @@ struct CSample : CObject {
     int value{};
     LO6RS_DECLARE_CLASS(CSample, CObject);
 };
-LO6RS_DEFINE_UNKNOWN_OBJECT(CSample, UnknownSample, "Unknown Sample")
+LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(CSample, CUnknownSample, "UnknownSample", "Unknown Sample")
 LO6RS_BEGIN_CLASS_NAMED(CSample, "Sample", "Sample")
 LO6RS_PROPERTY(value, "Value", integer_type<int>());
 LO6RS_END_CLASS()
@@ -209,7 +209,7 @@ static void staged_recovery_test() {
     auto graph = load(bytes, c);
     CHECK(*schema == 3 && graph.size() == 4 && graph.identity(3) == "slot/13");
     auto& world = dynamic_cast<CWorld&>(graph.root());
-    CHECK(dynamic_cast<UnknownSample&>(*world.broad).value == 1 && world.narrow->value == 2);
+    CHECK(dynamic_cast<CUnknownSample&>(*world.broad).value == 1 && world.narrow->value == 2);
     CHECK(graph.unknownClasses().size() == 1);
     CHECK(graph.unknownClasses()[0]->m_pDefinitions->m_instanceCount == 2);
     CHECK(dynamic_cast<CSample&>(graph.at(3)).value == 15);
@@ -292,8 +292,8 @@ int main() {
         };
         auto graph = load(bytes, c);
         auto& world = dynamic_cast<CWorld&>(graph.root());
-        CHECK(dynamic_cast<UnknownSample&>(*world.broad).value == 4);
-        CHECK(dynamic_cast<UnknownSample&>(*world.narrow).value == 9);
+        CHECK(dynamic_cast<CUnknownSample&>(*world.broad).value == 4);
+        CHECK(dynamic_cast<CUnknownSample&>(*world.narrow).value == 9);
         CHECK(graph.unknownClasses().size() == 1);
         auto a = world.broad->genericData(), b = world.narrow->genericData();
         CHECK(a->m_pUnknownClass == b->m_pUnknownClass);

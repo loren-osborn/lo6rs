@@ -44,9 +44,9 @@ class CFramedGraphEnvelope final : public CStreamGraphEnvelopeCodec {
     std::shared_ptr<const CStreamFieldCodec> m_pBody;
 
 public:
-    CFramedGraphEnvelope(std::shared_ptr<const CStreamIndexCodec> count,
+    CFramedGraphEnvelope(std::shared_ptr<const CStreamIndexCodec> pCount,
                         std::shared_ptr<const CStreamFieldCodec> pBody)
-        : m_pCount(std::move(count)), m_pBody(std::move(pBody)) {
+        : m_pCount(std::move(pCount)), m_pBody(std::move(pBody)) {
         if (!m_pCount)
             throw CError("missing graph record count codec");
         require_stream_index_boundary(m_pCount->boundaryContract());

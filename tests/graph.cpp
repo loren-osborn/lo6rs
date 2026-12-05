@@ -32,7 +32,7 @@ struct CSpecial : CTestNode {
     std::string label = "special";
     LO6RS_DECLARE_CLASS(CSpecial, CTestNode);
 };
-LO6RS_DEFINE_UNKNOWN_OBJECT(CTestNode, UnknownNode, "Unknown Node")
+LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(CTestNode, CUnknownNode, "UnknownNode", "Unknown Node")
 LO6RS_BEGIN_CLASS_NAMED(CTestNode, "Node", "Graph Node")
 LO6RS_PROPERTY(n, "Number", integer_type<int>(0, 100));
 LO6RS_PROPERTY(next, "Next", object_pointer_type<CTestNode>());

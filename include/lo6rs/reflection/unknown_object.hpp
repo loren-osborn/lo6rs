@@ -59,8 +59,8 @@ inline std::unique_ptr<CObject> make_unknown(const CClassInfo& base) {
     for (auto [accessor, factory] : unknown_factories())
         if (&accessor() == &base)
             return factory();
-    if (auto factory = base.generatedUnknownFactory())
-        return factory();
+    if (auto pFactory = base.generatedUnknownFactory())
+        return pFactory();
     throw serialization::CError("no compatible unknown-object factory: " +
                                std::string(base.name().m_programmatic));
 }

@@ -50,21 +50,21 @@ inline const CClassInfo& register_runtime_class(std::unique_ptr<CClassInfo> pInf
     if (!pInfo->parent() || pInfo->parent()->recoveryOnly() ||
         std::find(registry.begin(), registry.end(), pInfo->parent()) == registry.end())
         throw std::invalid_argument("runtime class requires a registered parent");
-    auto* descriptor = pInfo.get();
-    pInfo->m_factory = [descriptor, factory = std::move(factory)] {
-        return factory(*descriptor); // CClassInfo::create validates the result.
+    auto* pDescriptor = pInfo.get();
+    pInfo->m_factory = [pDescriptor, factory = std::move(factory)] {
+        return factory(*pDescriptor); // CClassInfo::create validates the result.
     };
     // Acquire ownership before publishing the non-owning registry pointer.
     // On duplicate names or allocation failure, leave the registry unchanged.
     static memory::Vector<std::unique_ptr<const CClassInfo>> owned;
     owned.push_back(std::move(pInfo));
     try {
-        detail::register_class(*descriptor);
+        detail::register_class(*pDescriptor);
     } catch (...) {
         owned.pop_back();
         throw;
     }
-    return *descriptor;
+    return *pDescriptor;
 }
 
 namespace detail {

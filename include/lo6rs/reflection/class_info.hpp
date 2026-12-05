@@ -13,14 +13,14 @@ inline void validate_metadata(MetadataValues& values, MetadataTarget target, std
                               bool require_keys = true) {
     const auto& schema = metadata_schema();
     for (auto& value : values) {
-        auto definition = schema.find(value.m_key, target);
+        auto pDefinition = schema.find(value.m_key, target);
         const auto prefix = std::string(owner) + " metadata '" + std::string(value.m_key) + "': ";
-        if (!definition)
+        if (!pDefinition)
             throw std::invalid_argument(prefix + "undeclared key or wrong target");
         try {
-            definition->m_pType->validateBoxed(value.m_value);
-            value.m_value = definition->m_pType->copyBoxed(value.m_value);
-            value.m_pType = definition->m_pType;
+            pDefinition->m_pType->validateBoxed(value.m_value);
+            value.m_value = pDefinition->m_pType->copyBoxed(value.m_value);
+            value.m_pType = pDefinition->m_pType;
         } catch (const std::bad_alloc&) {
             throw;
         } catch (const std::exception& error) {
@@ -167,11 +167,11 @@ public:
     std::unique_ptr<CObject> create() const {
         if (!constructible())
             throw std::logic_error("class has no public default factory");
-        auto object = m_factory();
-        if (!object)
+        auto pObject = m_factory();
+        if (!pObject)
             throw std::logic_error("factory returned an incompatible object: null");
-        validateFactoryResult(*object);
-        return object;
+        validateFactoryResult(*pObject);
+        return pObject;
     }
     // Independent reconstruction factories must satisfy the same descriptor
     // and runtime bridge contract as registered runtime factories.

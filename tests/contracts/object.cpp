@@ -22,7 +22,7 @@ struct CDerived : CTestNode {
 struct COther : CObject {
     LO6RS_DECLARE_CLASS(COther, CObject);
 };
-LO6RS_DEFINE_UNKNOWN_OBJECT(CTestNode, UnknownNode, "Unknown Contract Node")
+LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(CTestNode, CUnknownNode, "UnknownNode", "Unknown Contract Node")
 LO6RS_BEGIN_CLASS_NAMED(CTestNode, "Node", "Contract Node")
 LO6RS_PROPERTY(value, "Value", integer_type<int>(0, 10));
 LO6RS_PROPERTY(label, "Label", string_type());

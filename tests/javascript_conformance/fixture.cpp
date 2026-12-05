@@ -1,6 +1,6 @@
 #include "fixture.hpp"
 
-LO6RS_DEFINE_UNKNOWN_OBJECT(CActor, UnknownActor, "Unknown Actor")
+LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(CActor, CUnknownActor, "UnknownActor", "Unknown Actor")
 LO6RS_BEGIN_CLASS_NAMED(CActor, "Actor", "Actor")
 LO6RS_PROPERTY(health, "Health", integer_type<int>(0, 100));
 LO6RS_PROPERTY(target, "Target", object_pointer_type<CActor>());

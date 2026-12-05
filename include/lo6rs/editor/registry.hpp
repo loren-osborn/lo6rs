@@ -30,13 +30,13 @@ private:
     };
     memory::Vector<CEntry> m_entries;
     memory::Vector<CComposite> m_composites;
-    void add(const CProperty* pP, TypePtr type, std::optional<std::type_index> ui, Editor editor) {
-        if ((!pP && !type) || !editor)
+    void add(const CProperty* pP, TypePtr pType, std::optional<std::type_index> ui, Editor editor) {
+        if ((!pP && !pType) || !editor)
             throw std::invalid_argument("invalid editor registration");
         for (auto& e : m_entries)
-            if (e.m_pProperty == pP && e.m_backend == ui && (pP || (e.m_pType && e.m_pType->equals(*type))))
+            if (e.m_pProperty == pP && e.m_backend == ui && (pP || (e.m_pType && e.m_pType->equals(*pType))))
                 throw std::invalid_argument("duplicate editor override");
-        m_entries.push_back({pP, std::move(type), ui, std::move(editor)});
+        m_entries.push_back({pP, std::move(pType), ui, std::move(editor)});
     }
 
 public:
@@ -47,8 +47,8 @@ public:
         name.validate();
         if (components.empty())
             throw std::invalid_argument("empty composite editor");
-        for (auto p : cls.properties())
-            if (p->name().m_programmatic == name.m_programmatic)
+        for (auto pProperty : cls.properties())
+            if (pProperty->name().m_programmatic == name.m_programmatic)
                 throw std::invalid_argument("composite name collides with property");
         for (auto& c : m_composites)
             if ((cls.isA(*c.m_pOwner) || c.m_pOwner->isA(cls)) &&

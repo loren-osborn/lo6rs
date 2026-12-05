@@ -31,14 +31,14 @@ class CRuntimeDefinedClass final : public CClassInfo {
         // Native override contracts cannot be shadowed with a new reflected
         // signature by an authoritative runtime layout.
         if (parent())
-            for (const auto* method : parent()->methods())
-                if (method->isRuntimeExtensible() &&
-                    &this->method(method->name().m_programmatic) != method)
+            for (const auto* pMethod : parent()->methods())
+                if (pMethod->isRuntimeExtensible() &&
+                    &this->method(pMethod->name().m_programmatic) != pMethod)
                     throw std::invalid_argument("runtime class shadows native override contract");
-        for (const auto* method : methods())
-            if (method->requiresRuntimeImplementation() && !findImplementation(*method))
+        for (const auto* pMethod : methods())
+            if (pMethod->requiresRuntimeImplementation() && !findImplementation(*pMethod))
                 throw std::invalid_argument("missing required runtime method: " +
-                                            std::string(method->name().m_programmatic));
+                                            std::string(pMethod->name().m_programmatic));
     }
     void validateRuntimeInstance(CObject& object) const override {
         if (!dynamic_cast<detail::CRuntimePropertyAccess*>(&object))
@@ -90,8 +90,8 @@ inline memory::any dispatch_runtime_method(CObjectView receiver, std::string_vie
         throw std::invalid_argument("method is not runtime extensible");
     if (!signature.isConst() && receiver.readOnly())
         throw std::invalid_argument("nonconst runtime method on const receiver");
-    const auto* implementation = pCls->findImplementation(signature);
-    if (!implementation)
+    const auto* pImplementation = pCls->findImplementation(signature);
+    if (!pImplementation)
         throw std::logic_error("runtime method implementation unavailable");
     const auto& params = signature.parameters();
     if (arguments.size() < signature.requiredParameters() || arguments.size() > params.size())
@@ -103,7 +103,7 @@ inline memory::any dispatch_runtime_method(CObjectView receiver, std::string_vie
         params[i].m_pType->validateBoxed(value);
         values.push_back(params[i].m_pType->copyBoxed(value));
     }
-    auto result = (*implementation)(signature.isConst() ? CObjectView(object) : receiver, values);
+    auto result = (*pImplementation)(signature.isConst() ? CObjectView(object) : receiver, values);
     if (signature.returnType().kind() == TypeKind::VOID_TYPE) {
         if (result.has_value())
             throw std::invalid_argument("void runtime method returned a value");
@@ -127,15 +127,15 @@ template <class Base> class CRuntimeDefined : public Base, public detail::CRunti
     memory::Vector<CSlot> m_slots;
 
     static const CRuntimeDefinedClass& checkDefinition(const CClassInfo& info) {
-        auto* runtime = dynamic_cast<const CRuntimeDefinedClass*>(&info);
-        if (!runtime || !info.isPublished())
+        auto* pRuntime = dynamic_cast<const CRuntimeDefinedClass*>(&info);
+        if (!pRuntime || !info.isPublished())
             throw std::invalid_argument("runtime bridge requires a published runtime class");
-        const CClassInfo* native = runtime;
-        while (dynamic_cast<const CRuntimeDefinedClass*>(native))
-            native = native->parent();
-        if (native != &Base::staticClassInfo())
+        const CClassInfo* pNative = pRuntime;
+        while (dynamic_cast<const CRuntimeDefinedClass*>(pNative))
+            pNative = pNative->parent();
+        if (pNative != &Base::staticClassInfo())
             throw std::invalid_argument("runtime bridge has an incompatible native base");
-        return *runtime;
+        return *pRuntime;
     }
     const CSlot& slot(const CProperty& property) const {
         for (const auto& value : m_slots)
@@ -157,9 +157,9 @@ public:
         auto layout = m_pDescriptor->properties();
         m_slots.reserve(static_cast<std::size_t>(
             std::count_if(layout.begin(), layout.end(), [](auto p) { return p->isRuntime(); })));
-        for (auto p : layout)
-            if (p->isRuntime())
-                m_slots.push_back({p, CRuntimeValue(p->typeDescriptor())});
+        for (auto pProperty : layout)
+            if (pProperty->isRuntime())
+                m_slots.push_back({pProperty, CRuntimeValue(pProperty->typeDescriptor())});
     }
     CRuntimeDefined(const CRuntimeDefined& other)
         : Base(other), m_pDescriptor(other.m_pDescriptor), m_slots(other.m_slots) {}
@@ -236,14 +236,14 @@ void install_method_bridges(CClassInfo& builder, std::initializer_list<std::stri
     static_assert(!std::is_abstract_v<Unknown> && !std::is_abstract_v<Runtime>,
                   "generated bridge missing a native abstract method");
     // Check the complete effective contract even if construction is unavailable.
-    for (auto method : builder.methods()) {
-        const auto& key = method->name().m_programmatic;
+    for (auto pMethod : builder.methods()) {
+        const auto& key = pMethod->name().m_programmatic;
         const bool covered = std::find(keys.begin(), keys.end(), key) != keys.end() ||
                              CGeneratedBridgeLayers<Native>::contains(key);
-        if (method->isRuntimeExtensible() && !covered)
+        if (pMethod->isRuntimeExtensible() && !covered)
             throw std::invalid_argument("generated bridge missing inherited method: " +
                                         std::string(key));
-        if (covered && !method->isRuntimeExtensible())
+        if (covered && !pMethod->isRuntimeExtensible())
             throw std::invalid_argument("native method shadows generated runtime override: " +
                                         std::string(key));
     }
@@ -288,13 +288,13 @@ template <class Native> void install_default_bridges(CClassInfo& builder) {
     }
 }
 inline const CClassInfo& native_runtime_base(const CClassInfo& cls) {
-    auto* native = &cls;
-    while (dynamic_cast<const CRuntimeDefinedClass*>(native)) {
-        native = native->parent();
-        if (!native)
+    auto* pNative = &cls;
+    while (dynamic_cast<const CRuntimeDefinedClass*>(pNative)) {
+        pNative = pNative->parent();
+        if (!pNative)
             throw std::invalid_argument("runtime class requires a native base");
     }
-    return *native;
+    return *pNative;
 }
 } // namespace detail
 // A generated native bridge is selected by the authoritative definition's

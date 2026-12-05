@@ -18,6 +18,17 @@ class NamingGuardTests(unittest.TestCase):
                                            'struct CGood {};\nunion Wrong;'),
                          [(1, 'Missing'), (3, 'Wrong')])
 
+    def test_aligned_and_attributed_classes(self):
+        source = ('struct alignas(128) Aligned {};\n'
+                  'struct [[deprecated]] alignas(alignof(int)) CAligned {};\n'
+                  'class alignas(16) Missing final : public CBase {};')
+        self.assertEqual(MODULE.violations(source), [(1, 'Aligned'), (3, 'Missing')])
+
+    def test_generated_unknown_type_names(self):
+        source = ('LO6RS_DEFINE_UNKNOWN_OBJECT(CBase, Placeholder, "Unknown")\n'
+                  'LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(CBase, CPlaceholder, "Old", "Unknown")')
+        self.assertEqual(MODULE.generated_type_violations(source), [(1, 'Placeholder')])
+
     def test_template_and_enum_names(self):
         source = ('template<class T, class U> struct CPair {};\n'
                   'enum class Mode { GOOD };\n'

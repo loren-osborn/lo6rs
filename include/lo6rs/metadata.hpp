@@ -19,23 +19,23 @@ struct CNode final : CObject {
     LO6RS_DECLARE_CLASS(CNode, CObject);
 };
 inline const CClassInfo& CNode::staticClassInfo() {
-    static const auto info = []() {
-        auto p = std::make_unique<CClassInfo>(CName{"lo6rs::metadata::Node", "Metadata Node"},
+    static const auto pInfo = []() {
+        auto pClass = std::make_unique<CClassInfo>(CName{"lo6rs::metadata::Node", "Metadata Node"},
                                               &CObject::staticClassInfo());
-        p->addProperty(CName{"programmatic", "Programmatic Name"}, &CNode::m_programmatic,
+        pClass->addProperty(CName{"programmatic", "Programmatic Name"}, &CNode::m_programmatic,
                         string_type());
-        p->addProperty(CName{"human", "Human-readable Name"}, &CNode::m_human, string_type());
-        p->addProperty(CName{"kind", "Kind"}, &CNode::m_kind, string_type());
-        p->addProperty(CName{"details", "Details"}, &CNode::m_details,
+        pClass->addProperty(CName{"human", "Human-readable Name"}, &CNode::m_human, string_type());
+        pClass->addProperty(CName{"kind", "Kind"}, &CNode::m_kind, string_type());
+        pClass->addProperty(CName{"details", "Details"}, &CNode::m_details,
                         sequence_type<std::string>(string_type()));
-        p->addProperty(CName{"children", "Children"}, &CNode::m_children,
+        pClass->addProperty(CName{"children", "Children"}, &CNode::m_children,
                         sequence_type<const CNode*>(object_pointer_type<const CNode>(false)));
-        p->addProperty(CName{"references", "References"}, &CNode::m_references,
+        pClass->addProperty(CName{"references", "References"}, &CNode::m_references,
                         sequence_type<const CNode*>(object_pointer_type<const CNode>(false)));
-        lo6rs::detail::register_native_class(*p, true);
-        return p;
+        lo6rs::detail::register_native_class(*pClass, true);
+        return pClass;
     }();
-    return *info;
+    return *pInfo;
 }
 namespace detail {
 inline const auto* const NODE_REGISTRATION = &CNode::staticClassInfo();
@@ -44,15 +44,15 @@ class CSnapshot {
     memory::Vector<std::unique_ptr<CNode>> m_nodes;
     memory::UnorderedMap<const CClassInfo*, CNode*> m_classes;
     memory::UnorderedMap<const CListBase*, CNode*> m_lists;
-    CNode& make(std::string p, std::string h, std::string k, CNode* parent = nullptr) {
-        auto n = std::make_unique<CNode>();
-        n->m_programmatic = std::move(p);
-        n->m_human = std::move(h);
-        n->m_kind = std::move(k);
-        auto& r = *n;
-        m_nodes.push_back(std::move(n));
-        if (parent)
-            parent->m_children.push_back(&r);
+    CNode& make(std::string p, std::string h, std::string k, CNode* pParent = nullptr) {
+        auto pNode = std::make_unique<CNode>();
+        pNode->m_programmatic = std::move(p);
+        pNode->m_human = std::move(h);
+        pNode->m_kind = std::move(k);
+        auto& r = *pNode;
+        m_nodes.push_back(std::move(pNode));
+        if (pParent)
+            pParent->m_children.push_back(&r);
         return r;
     }
     CNode& make(const CName& n, std::string k, CNode& parent) {
@@ -107,19 +107,19 @@ class CSnapshot {
         }
         for (auto& choice : t.choices())
             make(choice, "choice", n);
-        if (auto cls = t.referencedClass(); cls && m_classes.contains(cls))
-            n.m_references.push_back(m_classes.at(cls));
-        if (auto list = t.targetList(); list && m_lists.contains(list))
-            n.m_references.push_back(m_lists.at(list));
-        if (auto e = t.elementType())
-            type(*e, n);
-        if (auto key = t.keyType()) {
+        if (auto pClass = t.referencedClass(); pClass && m_classes.contains(pClass))
+            n.m_references.push_back(m_classes.at(pClass));
+        if (auto pList = t.targetList(); pList && m_lists.contains(pList))
+            n.m_references.push_back(m_lists.at(pList));
+        if (auto pElement = t.elementType())
+            type(*pElement, n);
+        if (auto pKey = t.keyType()) {
             auto& child = make("key", "Key", "associative key", &n);
-            type(*key, child);
+            type(*pKey, child);
         }
-        if (auto value = t.mappedType()) {
+        if (auto pValue = t.mappedType()) {
             auto& child = make("mapped", "Mapped value", "associative value", &n);
-            type(*value, child);
+            type(*pValue, child);
         }
         for (auto& field : t.bitfieldMembers()) {
             auto& child = make(field.m_name, "bitfield member", n);
@@ -131,8 +131,8 @@ class CSnapshot {
 
     void attributes(const MetadataValues& values, MetadataTarget target, CNode& parent) {
         for (const auto& value : values) {
-            const auto* definition = metadata_schema().find(value.m_key, target);
-            auto& n = make(definition->m_name, "metadata attribute", parent);
+            const auto* pDefinition = metadata_schema().find(value.m_key, target);
+            auto& n = make(pDefinition->m_name, "metadata attribute", parent);
             n.m_attribute = CMetadataValue{value.m_key, value.m_pType->copyBoxed(value.m_value), value.m_pType};
             type(*value.m_pType, n);
         }
@@ -141,9 +141,9 @@ class CSnapshot {
     void recoveredAttributes(const RecoveredMetadata& values, MetadataTarget target,
                               CNode& parent) {
         for (auto& entry : values) {
-            auto definition = metadata_schema().find(entry.m_source.m_key, target);
+            auto pDefinition = metadata_schema().find(entry.m_source.m_key, target);
             auto key = std::string(entry.m_source.m_key);
-            auto& node = make(key, definition ? std::string(definition->m_name.m_human) : key,
+            auto& node = make(key, pDefinition ? std::string(pDefinition->m_name.m_human) : key,
                               "recovered metadata", &parent);
             node.m_rawMetadata = entry.m_source;
             switch (entry.m_status) {
@@ -178,38 +178,38 @@ public:
         auto& classes = make("classes", "Classes", "registry", &root);
         auto& lists = make("lists", "Lists", "registry", &root);
         auto& formats = make("formats", "Serialization Formats", "registry", &root);
-        for (auto cls : class_registry())
-            m_classes.emplace(cls, &make(cls->name(), "class", classes));
+        for (auto pClass : class_registry())
+            m_classes.emplace(pClass, &make(pClass->name(), "class", classes));
         // Resolve lazily constructed list accessors before taking the registry snapshot.
         auto prepare = [&](auto&& self, const CType& t) -> void {
             (void)t.targetList();
-            if (auto e = t.elementType())
-                self(self, *e);
+            if (auto pElement = t.elementType())
+                self(self, *pElement);
         };
-        for (auto cls : class_registry()) {
-            for (auto& p : cls->ownProperties())
+        for (auto pClass : class_registry()) {
+            for (auto& p : pClass->ownProperties())
                 prepare(prepare, p.type());
-            for (auto& m : cls->ownMethods()) {
+            for (auto& m : pClass->ownMethods()) {
                 prepare(prepare, m.returnType());
                 for (auto& a : m.parameters())
                     prepare(prepare, *a.m_pType);
             }
-            for (auto& p : cls->profiles())
+            for (auto& p : pClass->profiles())
                 for (auto& f : p.m_fields)
                     if (f.m_pType)
                         prepare(prepare, *f.m_pType);
         }
         // Snapshot current registry entries.
         auto registered_lists = list_registry();
-        for (auto list : registered_lists)
-            m_lists.emplace(list, &make(list->name(), "list", lists));
-        for (auto cls : class_registry()) {
-            auto& n = *m_classes.at(cls);
-            n.m_details.push_back(cls->constructible() ? "constructible" : "not constructible");
-            if (auto p = cls->parent())
-                n.m_references.push_back(m_classes.at(p));
-            attributes(cls->metadataValues(), MetadataTarget::CLASS_DEFINITION, n);
-            for (auto& prop : cls->ownProperties()) {
+        for (auto pList : registered_lists)
+            m_lists.emplace(pList, &make(pList->name(), "list", lists));
+        for (auto pClass : class_registry()) {
+            auto& n = *m_classes.at(pClass);
+            n.m_details.push_back(pClass->constructible() ? "constructible" : "not constructible");
+            if (auto pParent = pClass->parent())
+                n.m_references.push_back(m_classes.at(pParent));
+            attributes(pClass->metadataValues(), MetadataTarget::CLASS_DEFINITION, n);
+            for (auto& prop : pClass->ownProperties()) {
                 auto& p = make(prop.name(), "property", n);
                 p.m_details.push_back(prop.presentation() == PropertyPresentation::HIDDEN ? "hidden"
                                     : prop.presentation() == PropertyPresentation::NON_EDITABLE
@@ -220,7 +220,7 @@ public:
                 type(prop.type(), p);
                 attributes(prop.metadataValues(), MetadataTarget::PROPERTY, p);
             }
-            for (auto& method : cls->ownMethods()) {
+            for (auto& method : pClass->ownMethods()) {
                 auto& m = make(method.name(), "method", n);
                 m.m_details.push_back(method.isConst() ? "const" : "mutable");
                 if (method.isRuntimeExtensible())
@@ -236,7 +236,7 @@ public:
                     type(*arg.m_pType, a);
                 }
             }
-            for (auto& profile : cls->profiles()) {
+            for (auto& profile : pClass->profiles()) {
                 auto& p = make(profile.m_name, "compatibility profile", n);
                 if (profile.m_serializedClassName)
                     p.m_details.push_back(
@@ -250,36 +250,36 @@ public:
                 }
             }
         }
-        for (auto list : registered_lists) {
-            auto& n = *m_lists.at(list);
-            type(list->elementType(), n);
-            for (auto id : list->ids()) {
-                auto& item = make(list->itemName(id), "list entry", n);
+        for (auto pList : registered_lists) {
+            auto& n = *m_lists.at(pList);
+            type(pList->elementType(), n);
+            for (auto id : pList->ids()) {
+                auto& item = make(pList->itemName(id), "list entry", n);
                 item.m_details.push_back("index: " + std::to_string(id));
-                if (auto catalog = dynamic_cast<const resources::CResourceList*>(list)) {
-                    item.m_details.push_back("retain count: " + std::to_string(catalog->count(id)));
-                    item.m_details.push_back(catalog->resident(id) ? "resident" : "not resident");
+                if (auto pCatalog = dynamic_cast<const resources::CResourceList*>(pList)) {
+                    item.m_details.push_back("retain count: " + std::to_string(pCatalog->count(id)));
+                    item.m_details.push_back(pCatalog->resident(id) ? "resident" : "not resident");
                 }
             }
         }
-        for (auto f : serialization::formats())
-            make(std::string(f->m_id), std::string(f->m_label), "format", &formats);
+        for (auto pFormat : serialization::formats())
+            make(std::string(pFormat->m_id), std::string(pFormat->m_label), "format", &formats);
     }
     // Add the read-scoped evidence for one recovered population, without
     // publishing it into the authoritative registry snapshot.
     explicit CSnapshot(const CObject& recovered) : CSnapshot() {
-        auto data = recovered.genericData();
-        if (!data || !data->m_pUnknownDefinitions)
+        auto pData = recovered.genericData();
+        if (!pData || !pData->m_pUnknownDefinitions)
             return;
-        auto& set = *data->m_pUnknownDefinitions;
+        auto& set = *pData->m_pUnknownDefinitions;
         auto name = std::string(set.m_className);
         auto& node = make(name, name, "recovered definition", m_nodes.front().get());
         node.m_details = {"format: " + std::string(set.m_format),
                         "instances: " + std::to_string(set.m_instanceCount)};
-        if (auto cls = data->m_pUnknownClass) {
-            for (auto& key : cls->m_missingRequiredMetadata)
+        if (auto pClass = pData->m_pUnknownClass) {
+            for (auto& key : pClass->m_missingRequiredMetadata)
                 node.m_details.push_back("missing required metadata: " + std::string(key));
-            recoveredAttributes(cls->m_metadata, MetadataTarget::CLASS_DEFINITION, node);
+            recoveredAttributes(pClass->m_metadata, MetadataTarget::CLASS_DEFINITION, node);
         }
         for (auto& property : set.m_properties) {
             auto property_name = std::string(property.m_name);

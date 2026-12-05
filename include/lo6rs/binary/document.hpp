@@ -80,10 +80,10 @@ class CCompiledBinaryFormat {
     static std::shared_ptr<const COpaqueStreamProvenance>
     forestProvenance(std::span<const CObject* const> roots) {
         std::shared_ptr<const COpaqueStreamProvenance> pState;
-        for (auto* root : roots) {
-            if (!root)
+        for (auto* pRoot : roots) {
+            if (!pRoot)
                 throw CError("null tree section root");
-            auto pCurrent = rootProvenance(*root);
+            auto pCurrent = rootProvenance(*pRoot);
             if (pCurrent && pState && pCurrent != pState)
                 throw CError("mixed binary recovery provenance");
             if (pCurrent)

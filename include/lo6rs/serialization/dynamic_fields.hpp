@@ -18,17 +18,17 @@ inline void write_dynamic_section(std::ostream& out, const CObject& object, cons
     auto item = entry.sequenceElement();
     sequence_begin(out, f, sorted.size(), c);
     std::size_t i = 0;
-    for (auto p : sorted) {
+    for (auto pProperty : sorted) {
         sequence_item_begin(out, f, c, i++);
         sequence_begin(out, f, 3, entry);
         sequence_item_begin(out, f, entry, 0);
-        write_dispatch(static_cast<ConfiguredFormats*>(nullptr), f, out, std::string(p->m_key), item);
+        write_dispatch(static_cast<ConfiguredFormats*>(nullptr), f, out, std::string(pProperty->m_key), item);
         sequence_item_end(out, f, entry);
         sequence_item_begin(out, f, entry, 1);
-        write_dispatch(static_cast<ConfiguredFormats*>(nullptr), f, out, std::string(p->m_tag), item);
+        write_dispatch(static_cast<ConfiguredFormats*>(nullptr), f, out, std::string(pProperty->m_tag), item);
         sequence_item_end(out, f, entry);
         sequence_item_begin(out, f, entry, 2);
-        p->m_value.type().write(out, p->m_value.address(), f, item);
+        pProperty->m_value.type().write(out, pProperty->m_value.address(), f, item);
         sequence_item_end(out, f, entry);
         sequence_end(out, f, entry);
         sequence_item_end(out, f, c);

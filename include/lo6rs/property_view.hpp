@@ -118,8 +118,8 @@ inline std::vector<CReflectedPropertyView> reflected_properties(CObjectView view
     auto& o = view.read();
     auto native = o.classInfo().properties();
     std::vector<CReflectedPropertyView> result;
-    for (auto p : native)
-        result.push_back(CReflectedPropertyView(view, *p));
+    for (auto pProperty : native)
+        result.push_back(CReflectedPropertyView(view, *pProperty));
     for (auto& entry : o.dynamicProperties())
         result.push_back(CReflectedPropertyView(view, entry));
     for (auto& field : o.genericProperties())
@@ -132,9 +132,9 @@ inline std::vector<CReflectedPropertyView> reflected_properties(CObjectView view
 inline CReflectedPropertyView reflected_property(CObjectView view, std::string_view name) {
     auto& o = view.read();
     auto native = o.classInfo().properties();
-    for (auto p : native)
-        if (p->name().m_programmatic == name)
-            return CReflectedPropertyView(view, *p);
+    for (auto pProperty : native)
+        if (pProperty->name().m_programmatic == name)
+            return CReflectedPropertyView(view, *pProperty);
     for (auto& entry : o.dynamicProperties())
         if (entry.m_key == name)
             return CReflectedPropertyView(view, entry);

@@ -43,7 +43,7 @@ LO6RS_CLASS_METADATA("version", 1);
 LO6RS_PROPERTY(rank, "Rank", integer_type<int>(0, 10, 2));
 LO6RS_PROPERTY_METADATA(rank, "priority", 1);
 LO6RS_METHOD(score, "Score", integer_type<int>(0, 100));
-builder->markRuntimeExtensible("score", true);
+pBuilder->markRuntimeExtensible("score", true);
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS_NAMED(CUnknownBehavior, "UnknownBehavior", "Unknown Layout Behavior")
 LO6RS_CLASS_METADATA("version", 1);

@@ -93,8 +93,8 @@ class CLengthField final : public CStreamFieldCodec {
     }
 
 public:
-    explicit CLengthField(std::shared_ptr<const CStreamIndexCodec> length)
-        : m_pLength(std::move(length)) {
+    explicit CLengthField(std::shared_ptr<const CStreamIndexCodec> pLength)
+        : m_pLength(std::move(pLength)) {
         if (!m_pLength)
             throw CError("missing field length codec");
         require_stream_index_boundary(m_pLength->boundaryContract());

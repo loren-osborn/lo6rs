@@ -26,7 +26,7 @@ struct CTestNode : CObject {
 struct CDerived : CTestNode {
     LO6RS_DECLARE_CLASS(CDerived, CTestNode);
 };
-LO6RS_DEFINE_UNKNOWN_OBJECT(CTestNode, UnknownNode, "Unknown Node")
+LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(CTestNode, CUnknownNode, "UnknownNode", "Unknown Node")
 LO6RS_BEGIN_CLASS_NAMED(CTestNode, "Node", "Node")
 LO6RS_PROPERTY(value, "Value", integer_type<int>());
 LO6RS_PROPERTY(children, "Children",

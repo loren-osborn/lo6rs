@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Check literal project-owned class and scoped-enum names in public headers.
+"""Check literal project-owned class and scoped-enum names in tracked source trees.
 
 This is a deliberately narrow migration guard, not a C++ parser. It ignores
 preprocessor directives and qualified external declarations.
-Use compiler-aware naming checks for macro expansions and the other rules.
+Recognizes the explicit unknown-object generation macro; use compiler-aware
+naming checks for other expansions and the other rules.
 """
 import argparse
 from pathlib import Path
@@ -29,7 +30,10 @@ ENUM_NAME = re.compile(r'[A-Z][A-Za-z0-9]*\Z')
 ENUMERATOR_NAME = re.compile(r'[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*\Z')
 HEADER_ROOTS = ('include/lo6rs', 'ILCPL/include/ilcpl')
 # The temporary Boost.Any replacement intentionally mirrors std::any.
-EXCEPTIONS = {('include/lo6rs/memory/any.hpp', 'any')}
+EXCEPTIONS = {('include/lo6rs/memory/any.hpp', 'any'),
+              ('src/ncurses.cpp', '_win_st'),
+              ('src/script/duktape_api.hpp', 'duk_hthread')}
+SOURCE_ROOTS = ('src', 'tests', 'examples', 'benchmarks', 'ILCPL/tests', 'ILCPL/src', 'ILCPL/examples')
 
 
 def tokens(source: str) -> list[tuple[str, int]]:
@@ -66,8 +70,13 @@ def violations(source: str) -> list[tuple[int, str]]:
         if index and values[index - 1] == 'enum':
             continue
         name_at = index + 1
-        while name_at < len(values) and values[name_at] == '[[':
-            name_at = skip_balanced(values, name_at, '[[', ']]')
+        while name_at < len(values):
+            if values[name_at] == '[[':
+                name_at = skip_balanced(values, name_at, '[[', ']]')
+            elif values[name_at:name_at + 2] == ['alignas', '(']:
+                name_at = skip_balanced(values, name_at + 1, '(', ')')
+            else:
+                break
         if name_at >= len(values) or not IDENTIFIER.fullmatch(values[name_at]):
             continue
         after = name_at + 1
@@ -168,21 +177,43 @@ def enum_violations(source: str) -> list[tuple[int, str, str]]:
     return errors
 
 
+def generated_type_violations(source: str) -> list[tuple[int, str]]:
+    """Recognize the placeholder type passed to the known generation macros."""
+    scanned = tokens(source)
+    values = [value for value, _ in scanned]
+    errors = []
+    for index, token in enumerate(values):
+        if token not in ('LO6RS_DEFINE_UNKNOWN_OBJECT', 'LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED'):
+            continue
+        if values[index + 1:index + 2] != ['(']:
+            continue
+        cursor = index + 2
+        while cursor < len(values) and values[cursor] not in (',', ')'):
+            cursor += 1
+        if values[cursor:cursor + 1] != [','] or cursor + 1 >= len(values):
+            continue
+        name, offset = scanned[cursor + 1]
+        if IDENTIFIER.fullmatch(name) and not CLASS_NAME.fullmatch(name):
+            errors.append((source.count('\n', 0, offset) + 1, name))
+    return errors
+
+
 def check(root: Path) -> list[str]:
     errors = []
-    for relative in HEADER_ROOTS:
+    for relative in (*HEADER_ROOTS, *SOURCE_ROOTS):
         directory = root / relative
         if not directory.is_dir():
-            errors.append(f'Missing public header directory: {relative}')
+            if relative in HEADER_ROOTS:
+                errors.append(f'Missing public header directory: {relative}')
             continue
         headers = sorted(path for path in directory.rglob('*')
-                         if path.is_file() and path.suffix in ('.h', '.hpp', '.hh', '.hxx'))
-        if not headers:
+                         if path.is_file() and path.suffix in ('.h', '.hpp', '.hh', '.hxx', '.cpp', '.cc', '.cxx'))
+        if not headers and relative in HEADER_ROOTS:
             errors.append(f'No public headers found: {relative}')
         for path in headers:
             source = path.read_text(encoding='utf-8')
             relative_path = path.relative_to(root).as_posix()
-            for line, name in violations(source):
+            for line, name in violations(source) + generated_type_violations(source):
                 if (relative_path, name) not in EXCEPTIONS:
                     errors.append(f'{relative_path}:{line}: {name} must use C + PascalCase')
             for line, name, rule in enum_violations(source):

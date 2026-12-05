@@ -42,7 +42,7 @@ if (const auto* missing = read_environment("LO6RS_TEST_MISSING");
 LO6RS_PROPERTY_METADATA(value, "visible", false);
 LO6RS_PROPERTY_METADATA(value, "enabled", true);
 LO6RS_END_CLASS()
-LO6RS_DEFINE_UNKNOWN_OBJECT(CNative, UnknownNative, "Unknown Native")
+LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(CNative, CUnknownNative, "UnknownNative", "Unknown Native")
 struct CBridge : CNative {
     int extra{};
     const CClassInfo* descriptor;
@@ -62,7 +62,7 @@ int main() {
         CHECK(!memory::any_cast<bool>(native.property("value").metadata("visible").m_value));
         CHECK(!memory::any_cast<bool>(native.metadata("enabled").m_value));
         CHECK(memory::any_cast<bool>(native.property("value").metadata("enabled").m_value));
-        CHECK(UnknownNative::staticClassInfo().findMetadata("version") == nullptr);
+        CHECK(CUnknownNative::staticClassInfo().findMetadata("version") == nullptr);
         auto descriptor = std::make_unique<CClassInfo>(CName{"runtime", "Runtime"}, &native);
         descriptor->addMetadata("version", 3);
         descriptor->addMetadata("note", std::string{});

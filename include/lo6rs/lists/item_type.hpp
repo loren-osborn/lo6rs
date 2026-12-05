@@ -13,7 +13,7 @@ template <class T, class Tag> class CListItemType final : public CNativeType<CLi
     bool m_nullable;
 
 public:
-    CListItemType(List& (*accessor)(), bool nullable) : m_pAccessor(accessor), m_nullable(nullable) {
+    CListItemType(List& (*pAccessor)(), bool nullable) : m_pAccessor(pAccessor), m_nullable(nullable) {
         if (!m_pAccessor)
             throw std::invalid_argument("null list accessor");
     }

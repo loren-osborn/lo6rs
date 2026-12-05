@@ -23,7 +23,7 @@ struct CLeaf : CObject {
     int n = 0;
     LO6RS_DECLARE_CLASS(CLeaf, CObject);
 };
-LO6RS_DEFINE_UNKNOWN_OBJECT(CLeaf, UnknownLeaf, "Unknown Leaf")
+LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(CLeaf, CUnknownLeaf, "UnknownLeaf", "Unknown Leaf")
 LO6RS_BEGIN_CLASS_NAMED(CLeaf, "Leaf", "Leaf")
 LO6RS_PROPERTY(n, "N", integer_type<int>());
 LO6RS_END_CLASS()

@@ -60,7 +60,7 @@ inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f,
         return result;
     }
     case TypeKind::POINTER: {
-        if (auto cls = t.referencedClass()) {
+        if (auto pClass = t.referencedClass()) {
             std::string kind;
             switch (t.objectReferenceKind()) {
             case ObjectReferenceKind::BORROWED:
@@ -76,7 +76,7 @@ inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f,
                 throw CError("unclassified object reference type");
             }
             return {"object-reference",
-                    {class_name(*cls, c), kind, t.nullable() ? "nullable" : "nonnull",
+                    {class_name(*pClass, c), kind, t.nullable() ? "nullable" : "nonnull",
                      t.pointeeConst() ? "const" : "mutable"},
                     {}};
         }
@@ -84,8 +84,8 @@ inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f,
         throw CError("native pointer requires a consumer binary type description");
     }
     case TypeKind::OBJECT:
-        if (auto cls = t.referencedClass())
-            return {"object", {class_name(*cls, c)}, {}};
+        if (auto pClass = t.referencedClass())
+            return {"object", {class_name(*pClass, c)}, {}};
         break;
     case TypeKind::LIST_ITEM:
         if (auto pList = t.targetList())

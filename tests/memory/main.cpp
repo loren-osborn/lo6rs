@@ -22,17 +22,17 @@ const char* file();
             throw std::runtime_error(#x);                                                          \
     } while (false)
 using namespace lo6rs;
-struct alignas(128) Item final : CObject {
+struct alignas(128) CItem final : CObject {
     int value = 7;
     memory::Vector<int> numbers{1, 2, 3};
-    LO6RS_DECLARE_CLASS(Item, CObject);
+    LO6RS_DECLARE_CLASS(CItem, CObject);
 };
-LO6RS_BEGIN_CLASS(Item, "Item") LO6RS_PROPERTY(value, "Value", integer_type<int>());
+LO6RS_BEGIN_CLASS_NAMED(CItem, "Item", "Item") LO6RS_PROPERTY(value, "Value", integer_type<int>());
 LO6RS_PROPERTY(numbers, "Numbers",
                sequence_type<int, memory::CAllocator<int>>(integer_type<int>(0, 10)));
 LO6RS_END_CLASS()
-struct alignas(128) Throwing : memory::CAllocated {
-    Throwing() {
+struct alignas(128) CThrowing : memory::CAllocated {
+    CThrowing() {
         throw 1;
     }
 };
@@ -41,7 +41,7 @@ struct COrdinaryThrowing : memory::CAllocated {
         throw 1;
     }
 };
-struct alignas(128) Aligned {
+struct alignas(128) CAligned {
     int value = 42;
 };
 int main(int argc, char** argv) {
@@ -51,7 +51,7 @@ int main(int argc, char** argv) {
         std::string_view test = argv[1];
         if (test == "startup") {
             CHECK(probe::initialization_count() == 1 && probe::count() > 0);
-            CHECK(Item::staticClassInfo().name().m_human == "Item");
+            CHECK(CItem::staticClassInfo().name().m_human == "Item");
         } else if (test == "location") {
             auto line = static_cast<unsigned>(__LINE__ + 1);
             auto p = memory::allocate(17, alignof(int));
@@ -62,9 +62,9 @@ int main(int argc, char** argv) {
             auto baseline = probe::outstanding();
             auto count = probe::count();
             {
-                memory::Vector<Aligned> v;
+                memory::Vector<CAligned> v;
                 v.resize(9);
-                CHECK(reinterpret_cast<std::uintptr_t>(v.data()) % alignof(Aligned) == 0);
+                CHECK(reinterpret_cast<std::uintptr_t>(v.data()) % alignof(CAligned) == 0);
                 std::list<int, memory::CAllocator<int>> l{1, 2, 3};
                 auto copy = l;
                 CHECK(copy == l);
@@ -76,23 +76,23 @@ int main(int argc, char** argv) {
             CHECK(probe::outstanding() == baseline);
         } else if (test == "shared") {
             auto baseline = probe::outstanding();
-            std::weak_ptr<Aligned> weak;
+            std::weak_ptr<CAligned> weak;
             {
-                auto p = memory::make_shared<Aligned>();
+                auto p = memory::make_shared<CAligned>();
                 weak = p;
                 CHECK(p->value == 42);
-                CHECK(reinterpret_cast<std::uintptr_t>(p.get()) % alignof(Aligned) == 0);
+                CHECK(reinterpret_cast<std::uintptr_t>(p.get()) % alignof(CAligned) == 0);
             }
             CHECK(weak.expired());
             CHECK(probe::outstanding() > baseline);
             weak.reset();
             CHECK(probe::outstanding() == baseline);
         } else if (test == "overflow") {
-            memory::CAllocator<Aligned> a;
+            memory::CAllocator<CAligned> a;
             auto count = probe::count();
             bool threw = false;
             try {
-                (void)a.allocate(std::numeric_limits<std::size_t>::max() / sizeof(Aligned) + 1);
+                (void)a.allocate(std::numeric_limits<std::size_t>::max() / sizeof(CAligned) + 1);
             } catch (const std::bad_array_new_length&) {
                 threw = true;
             }
@@ -112,9 +112,9 @@ int main(int argc, char** argv) {
             auto baseline = probe::outstanding();
             auto count = probe::count();
             {
-                auto p = Item::staticClassInfo().create();
-                CHECK(dynamic_cast<Item&>(*p).value == 7);
-                CHECK(reinterpret_cast<std::uintptr_t>(p.get()) % alignof(Item) == 0);
+                auto p = CItem::staticClassInfo().create();
+                CHECK(dynamic_cast<CItem&>(*p).value == 7);
+                CHECK(reinterpret_cast<std::uintptr_t>(p.get()) % alignof(CItem) == 0);
                 CHECK(probe::count() > count);
             }
             CHECK(probe::outstanding() == baseline);
@@ -122,7 +122,7 @@ int main(int argc, char** argv) {
             auto baseline = probe::outstanding();
             bool threw = false;
             try {
-                (void)new Throwing;
+                (void)new CThrowing;
             } catch (int) {
                 threw = true;
             }
@@ -139,14 +139,14 @@ int main(int argc, char** argv) {
         } else if (test == "unique") {
             auto baseline = probe::outstanding();
             {
-                auto p = memory::make_unique<Aligned>();
+                auto p = memory::make_unique<CAligned>();
                 CHECK(p->value == 42);
-                CHECK(reinterpret_cast<std::uintptr_t>(p.get()) % alignof(Aligned) == 0);
+                CHECK(reinterpret_cast<std::uintptr_t>(p.get()) % alignof(CAligned) == 0);
             }
             CHECK(probe::outstanding() == baseline);
             bool threw = false;
             try {
-                (void)memory::make_unique<Throwing>();
+                (void)memory::make_unique<CThrowing>();
             } catch (int) {
                 threw = true;
             }
@@ -154,14 +154,14 @@ int main(int argc, char** argv) {
         } else if (test == "adoption") {
             auto baseline = probe::outstanding();
             {
-                auto p = memory::share(Item::staticClassInfo().create());
+                auto p = memory::share(CItem::staticClassInfo().create());
                 CHECK(p->shared_from_this() == p);
             }
             CHECK(probe::outstanding() == baseline);
-            CHECK(!memory::share(std::unique_ptr<Item>{}));
+            CHECK(!memory::share(std::unique_ptr<CItem>{}));
         } else if (test == "adoption_failure") {
             auto baseline = probe::outstanding();
-            auto p = Item::staticClassInfo().create();
+            auto p = CItem::staticClassInfo().create();
             probe::fail();
             bool threw = false;
             try {
@@ -175,8 +175,8 @@ int main(int argc, char** argv) {
                 using dependencies = resources::CDependencies<>;
             };
             {
-                resources::DynamicResourceList<Item, CTag> catalog({"items", "Items"});
-                auto id = catalog.append({"one", "One"}, [] { return std::make_unique<Item>(); });
+                resources::DynamicResourceList<CItem, CTag> catalog({"items", "Items"});
+                auto id = catalog.append({"one", "One"}, [] { return std::make_unique<CItem>(); });
                 CHECK(!catalog.resident(id));
                 auto baseline = probe::outstanding();
                 auto count = probe::count();
@@ -186,7 +186,7 @@ int main(int argc, char** argv) {
                       probe::outstanding() == baseline);
             }
         } else if (test == "reflected_sequence") {
-            Item obj;
+            CItem obj;
             editor::CSession session;
             session.select(obj);
             session.edit("numbers", memory::Vector<int>{4, 5});
@@ -195,7 +195,7 @@ int main(int argc, char** argv) {
             for (auto f : serialization::formats()) {
                 std::stringstream out;
                 serialization::write_object(out, obj, *f);
-                Item restored;
+                CItem restored;
                 restored.numbers.clear();
                 serialization::read_object(out, restored, *f);
                 CHECK(restored.numbers == obj.numbers);
@@ -286,7 +286,7 @@ int main(int argc, char** argv) {
             CHECK(failed && completed);
         } else if (test == "editor_failure") {
             std::cerr << "editor failure: undo and redo rollback\n";
-            Item item;
+            CItem item;
             editor::CSession session;
             session.select(item);
             session.edit("value", 9);
@@ -309,7 +309,7 @@ int main(int argc, char** argv) {
             for (std::size_t n = 0; n < 64 && !completed; ++n) {
                 const auto baseline = probe::outstanding();
                 {
-                    Item transient;
+                    CItem transient;
                     editor::CSession edit(editor::HistoryRetention::DISCARD);
                     edit.select(transient);
                     const auto before = probe::outstanding();

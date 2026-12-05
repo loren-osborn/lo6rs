@@ -50,7 +50,7 @@ template <class F> struct CCodec<CPoint, F> {
 enum class Mood : int { CALM = 1, ALERT = 4 };
 struct CWeapon;
 struct CActor : CObject {
-    CWeapon* weapon = nullptr;
+    CWeapon* m_pWeapon = nullptr;
     CPoint point{2, 3};
     std::array<int, 2> ratings{3, 4};
     std::optional<int> bonus{3};
@@ -58,16 +58,16 @@ struct CActor : CObject {
     LO6RS_DECLARE_CLASS(CActor, CObject);
 };
 struct CWeapon : CObject {
-    CActor* owner = nullptr;
+    CActor* m_pOwner = nullptr;
     LO6RS_DECLARE_CLASS(CWeapon, CObject);
 };
 struct CSword : CWeapon {
     LO6RS_DECLARE_CLASS(CSword, CWeapon);
 };
-LO6RS_DEFINE_UNKNOWN_OBJECT(CActor, UnknownActor, "Unknown Actor")
-LO6RS_DEFINE_UNKNOWN_OBJECT(CWeapon, UnknownWeapon, "Unknown Weapon")
+LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(CActor, CUnknownActor, "UnknownActor", "Unknown Actor")
+LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(CWeapon, CUnknownWeapon, "UnknownWeapon", "Unknown Weapon")
 LO6RS_BEGIN_CLASS_NAMED(CActor, "Actor", "Actor")
-LO6RS_PROPERTY(weapon, "Weapon", object_pointer_type<CWeapon>());
+LO6RS_PROPERTY_NAMED(m_pWeapon, "weapon", "Weapon", object_pointer_type<CWeapon>());
 LO6RS_PROPERTY(point, "Location", value_type<CPoint>());
 LO6RS_PROPERTY(ratings, "Ratings", array_type<int, 2>(integer_type<int>(0, 10)));
 LO6RS_PROPERTY(bonus, "Bonus", optional_type<int>(integer_type<int>(0, 5)));
@@ -76,7 +76,7 @@ LO6RS_PROPERTY(mood, "Mood",
                                 {Mood::ALERT, {"alert", "Alert"}}}));
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS_NAMED(CWeapon, "Weapon", "Weapon")
-LO6RS_PROPERTY(owner, "Owner", object_pointer_type<CActor>());
+LO6RS_PROPERTY_NAMED(m_pOwner, "owner", "Owner", object_pointer_type<CActor>());
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS_NAMED(CSword, "Sword", "Sword")
 LO6RS_END_CLASS()
@@ -88,8 +88,8 @@ int main() {
         }));
         CActor a;
         CSword w;
-        a.weapon = &w;
-        w.owner = &a;
+        a.m_pWeapon = &w;
+        w.m_pOwner = &a;
         auto& p = a.classInfo().property("weapon");
         CHECK(p.type().kind() == TypeKind::POINTER);
         CHECK(p.type().classAccessor() == &CWeapon::staticClassInfo);
@@ -124,8 +124,8 @@ int main() {
             read.bind("sword", dw);
             serialization::read_object(ss, dst, *pF, read);
             serialization::read_object(ss, dw, *pF, read);
-            CHECK(dst.weapon == &dw);
-            CHECK(dw.owner == &dst);
+            CHECK(dst.m_pWeapon == &dw);
+            CHECK(dw.m_pOwner == &dst);
             CHECK(dst.point == a.point);
             CHECK(dst.ratings == a.ratings);
             CHECK(dst.bonus == a.bonus);
@@ -138,7 +138,7 @@ int main() {
             serialization::CContext wrong_ctx;
             wrong_ctx.bind("sword", wrong);
             THROWS(serialization::read_object(invalid, wrong, *pF, wrong_ctx));
-            CHECK(wrong.weapon == nullptr);
+            CHECK(wrong.m_pWeapon == nullptr);
             std::stringstream missing;
             THROWS(serialization::write_object(missing, a, *pF, {}));
         }

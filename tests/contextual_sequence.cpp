@@ -21,7 +21,7 @@ struct CItem : CObject {
     std::vector<int> first{8};
     LO6RS_DECLARE_CLASS(CItem, CObject);
 };
-LO6RS_DEFINE_UNKNOWN_OBJECT(CItem, UnknownItem, "Unknown Item")
+LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(CItem, CUnknownItem, "UnknownItem", "Unknown Item")
 struct CRecord : CObject {
     std::vector<int> first{1, 2}, second{3};
     std::vector<std::array<int, 2>> nested{{4, 5}};

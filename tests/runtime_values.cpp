@@ -29,22 +29,22 @@ template <class E, class F> void rejects(F f) {
     }
     throw std::runtime_error("expected rejection");
 }
-struct alignas(128) Tracked {
+struct alignas(128) CTracked {
     static inline int live = 0;
     static inline bool fail = false;
     int value = 3;
     // Make the intentionally over-aligned test object's padding explicit.
     std::byte padding[128 - sizeof(int)]{};
-    Tracked() {
+    CTracked() {
         ++live;
     }
-    Tracked(const Tracked& r) : value(r.value) {
+    CTracked(const CTracked& r) : value(r.value) {
         if (fail)
             throw std::runtime_error("copy failure");
         ++live;
     }
-    Tracked& operator=(const Tracked&) = default;
-    ~Tracked() {
+    CTracked& operator=(const CTracked&) = default;
+    ~CTracked() {
         --live;
     }
 };
@@ -53,30 +53,30 @@ struct alignas(128) Tracked {
 static int native_probe() {
     try {
         {
-            Tracked sample;
+            CTracked sample;
             std::any boxed(sample);
-            CHECK(Tracked::live == 2);
-            Tracked::fail = true;
+            CHECK(CTracked::live == 2);
+            CTracked::fail = true;
             std::cerr << "native probe: throwing aligned new\n";
-            rejects<std::runtime_error>([&] { auto pCopy = std::make_unique<Tracked>(sample); });
-            CHECK(Tracked::live == 2);
+            rejects<std::runtime_error>([&] { auto pCopy = std::make_unique<CTracked>(sample); });
+            CHECK(CTracked::live == 2);
             std::cerr << "native probe: throwing std::any construction\n";
             rejects<std::runtime_error>([&] { std::any copy(std::as_const(sample)); });
-            CHECK(Tracked::live == 2);
+            CHECK(CTracked::live == 2);
             std::cerr << "native probe: throwing std::any copy\n";
             rejects<std::runtime_error>([&] { std::any copy(boxed); });
-            CHECK(Tracked::live == 2);
+            CHECK(CTracked::live == 2);
             std::cerr << "native probe: throwing placement construction\n";
-            alignas(Tracked) std::byte storage[sizeof(Tracked)];
+            alignas(CTracked) std::byte storage[sizeof(CTracked)];
             rejects<std::runtime_error>([&] {
-                auto* pCopy = std::construct_at(reinterpret_cast<Tracked*>(storage), sample);
+                auto* pCopy = std::construct_at(reinterpret_cast<CTracked*>(storage), sample);
                 std::destroy_at(pCopy);
             });
-            CHECK(Tracked::live == 2);
-            Tracked::fail = false;
+            CHECK(CTracked::live == 2);
+            CTracked::fail = false;
             std::cerr << "native probe: destroying original objects\n";
         }
-        CHECK(Tracked::live == 0);
+        CHECK(CTracked::live == 0);
         std::cout << "native probe PASS" << std::endl;
         return 0;
     } catch (const std::exception& e) {
@@ -180,31 +180,31 @@ static int run() {
         CHECK(pmr_copy.get<std::pmr::string>() == source);
         CHECK(pmr_copy.get<std::pmr::string>().data() != pmr.get<std::pmr::string>().data());
         std::cerr << "runtime values: over-aligned storage and throwing copies\n";
-        auto pTracked = make_type<CNativeType<Tracked>>();
+        auto pTracked = make_type<CNativeType<CTracked>>();
         before = probe::outstanding();
         {
             CRuntimeValue a(pTracked);
-            CHECK(Tracked::live == 1);
-            CHECK(reinterpret_cast<std::uintptr_t>(a.address()) % alignof(Tracked) == 0);
+            CHECK(CTracked::live == 1);
+            CHECK(reinterpret_cast<std::uintptr_t>(a.address()) % alignof(CTracked) == 0);
             CRuntimeValue b(a);
-            CHECK(Tracked::live == 2);
+            CHECK(CTracked::live == 2);
             // Explicit boxed assignment and independent owned copies both preserve the old value.
-            Tracked sample;
+            CTracked sample;
             memory::any boxed(sample);
             auto count = probe::outstanding();
             std::cerr << "runtime values: expect copy failure during value copy\n";
-            Tracked::fail = true;
+            CTracked::fail = true;
             rejects<std::runtime_error>([&] { b = a; });
-            CHECK(Tracked::live == 4 && b.get<Tracked>().value == 3);
+            CHECK(CTracked::live == 4 && b.get<CTracked>().value == 3);
             CHECK(probe::outstanding() == count);
             std::cerr << "runtime values: expect failure during owned construction\n";
             rejects<std::runtime_error>([&] { b.assign(boxed); });
-            CHECK(Tracked::live == 4 && b.get<Tracked>().value == 3);
+            CHECK(CTracked::live == 4 && b.get<CTracked>().value == 3);
             CHECK(probe::outstanding() == count);
-            Tracked::fail = false;
+            CTracked::fail = false;
             std::cerr << "runtime values: destroying over-aligned values\n";
         }
-        CHECK(Tracked::live == 0 && probe::outstanding() == before);
+        CHECK(CTracked::live == 0 && probe::outstanding() == before);
         std::cerr << "runtime values: graph population rollback\n";
         // Warm the lazy descriptors before checking the population rollback.
         (void)CUnknownObject::staticClassInfo();

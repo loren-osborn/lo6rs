@@ -19,8 +19,8 @@ class CCountedCollection final : public CStreamCollectionCodec {
     std::shared_ptr<const CStreamIndexCodec> m_pCount;
 
 public:
-    explicit CCountedCollection(std::shared_ptr<const CStreamIndexCodec> count)
-        : m_pCount(std::move(count)) {
+    explicit CCountedCollection(std::shared_ptr<const CStreamIndexCodec> pCount)
+        : m_pCount(std::move(pCount)) {
         if (!m_pCount)
             throw CError("missing collection count codec");
         require_stream_index_boundary(m_pCount->boundaryContract());

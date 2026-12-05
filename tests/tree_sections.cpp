@@ -21,7 +21,7 @@ struct CFrameInfo : CObject {
     std::int32_t offset = 7;
     LO6RS_DECLARE_CLASS(CFrameInfo, CObject);
 };
-LO6RS_DEFINE_UNKNOWN_OBJECT(CFrameInfo, UnknownFrameInfo, "Unknown Frame Info")
+LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(CFrameInfo, CUnknownFrameInfo, "UnknownFrameInfo", "Unknown Frame Info")
 struct CSequenceInfo : CObject {
     std::shared_ptr<CFrameInfo> frame = std::make_shared<CFrameInfo>();
     LO6RS_DECLARE_CLASS(CSequenceInfo, CObject);

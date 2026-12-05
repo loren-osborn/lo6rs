@@ -28,8 +28,8 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
     if (!c.m_maxDepth)
         throw CError("object depth limit exceeded");
     auto fields = detail::fields(o.classInfo(), c);
-    auto* binary = f.m_type == typeid(CBinary) ? c.m_pBinaryDocument : nullptr;
-    const auto* pBinaryOrder = binary ? binary->readOrder(o.classInfo(), c) : nullptr;
+    auto* pBinary = f.m_type == typeid(CBinary) ? c.m_pBinaryDocument : nullptr;
+    const auto* pBinaryOrder = pBinary ? pBinary->readOrder(o.classInfo(), c) : nullptr;
     detail::check_dynamic_schema(o.classInfo(), fields);
     CDynamicPropertyBag dynamic;
     memory::Vector<std::function<void()>> staged;
@@ -56,14 +56,14 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
     };
     auto unknown_class =
         o.genericData() ? o.genericData()->m_unknownClassName : std::optional<memory::String>{};
-    auto unknown_base = o.genericData() ? o.genericData()->m_pUnknownBase : nullptr;
+    auto pUnknownBase = o.genericData() ? o.genericData()->m_pUnknownBase : nullptr;
     if (!f.m_pNextField && (fields.size() > c.m_maxCollection ||
                           (dynamic_property_schema() && fields.size() == c.m_maxCollection)))
         throw CError("object field limit exceeded");
     auto field_policy = unknown_class ? UnknownFieldPolicy::PRESERVE : c.m_unknownFields;
     if (unknown_class && !f.m_pNextField)
         throw CError("unknown object requires a named-field format");
-    std::unique_ptr<CGenericData> generic;
+    std::unique_ptr<CGenericData> pGeneric;
     memory::Vector<CGenericProperty> unknown;
     const bool configured_text = f.m_type == typeid(CText) && c.m_pStreamTextSyntax;
     if (configured_text)
@@ -109,28 +109,28 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                 layout->m_fields.emplace(memory::String(header->m_key),
                                        CFieldLayout{std::move(prefix), header->m_spelling});
             }
-            auto* key = &header->m_key;
+            auto* pKey = &header->m_key;
             if (order.size() >= c.m_maxCollection)
                 throw CError("object field limit exceeded");
-            if (!keys.emplace(*key, true).second)
-                throw CError("duplicate serialized field: " + *key);
-            order.emplace_back(*key);
+            if (!keys.emplace(*pKey, true).second)
+                throw CError("duplicate serialized field: " + *pKey);
+            order.emplace_back(*pKey);
             auto i = std::find_if(fields.begin(), fields.end(),
-                                  [&](auto& field) { return field.m_name == *key; });
+                                  [&](auto& field) { return field.m_name == *pKey; });
             if (i != fields.end()) {
                 seen[static_cast<std::size_t>(i - fields.begin())] = true;
                 stage(*i, s);
-            } else if (*key == DYNAMIC_SECTION_NAME && dynamic_property_schema()) {
+            } else if (*pKey == DYNAMIC_SECTION_NAME && dynamic_property_schema()) {
                 dynamic = detail::read_dynamic_section(s, f, c);
             } else {
-                if (*key == DYNAMIC_SECTION_NAME && field_policy != UnknownFieldPolicy::PRESERVE)
+                if (*pKey == DYNAMIC_SECTION_NAME && field_policy != UnknownFieldPolicy::PRESERVE)
                     throw CError("dynamic property section requires enabled title mode or explicit "
                                 "opaque preservation");
                 if (field_policy == UnknownFieldPolicy::REJECT)
-                    throw CError("unknown serialized field: " + *key);
+                    throw CError("unknown serialized field: " + *pKey);
                 auto value = f.m_pReadGeneric(s, c);
                 if (field_policy != UnknownFieldPolicy::IGNORE)
-                    unknown.push_back({*key, std::move(value), std::move(header->m_spelling)});
+                    unknown.push_back({*pKey, std::move(value), std::move(header->m_spelling)});
             }
             if (configured_text)
                 detail::expect(s, detail::text_syntax(c).m_separator);
@@ -141,21 +141,21 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
             if (!seen[i] && !unknown_class)
                 throw CError("missing serialized field: " + std::string(fields[i].m_name));
         if (!unknown.empty() || unknown_class) {
-            generic = std::make_unique<CGenericData>();
-            generic->m_format = f.m_id;
-            generic->m_opaqueContext = opaque_context_key(f, c);
-            generic->m_graphIdentityContext = c.hasReadIdentityContext();
-            generic->m_unknownClassName = unknown_class;
-            generic->m_pUnknownBase = unknown_base;
-            generic->m_order = std::move(order);
-            generic->m_layout = std::move(layout);
-            generic->m_schema = field_schema(fields);
+            pGeneric = std::make_unique<CGenericData>();
+            pGeneric->m_format = f.m_id;
+            pGeneric->m_opaqueContext = opaque_context_key(f, c);
+            pGeneric->m_graphIdentityContext = c.hasReadIdentityContext();
+            pGeneric->m_unknownClassName = unknown_class;
+            pGeneric->m_pUnknownBase = pUnknownBase;
+            pGeneric->m_order = std::move(order);
+            pGeneric->m_layout = std::move(layout);
+            pGeneric->m_schema = field_schema(fields);
         }
     } else {
         auto read_field = [&](const detail::CBoundField& field) {
             f.m_pFieldRead(s, field.m_name);
-            if (binary)
-                binary->readPayload(s, c, [&](std::istream& source) { stage(field, source); });
+            if (pBinary)
+                pBinary->readPayload(s, c, [&](std::istream& source) { stage(field, source); });
             else
                 stage(field, s);
             f.m_pFieldEndRead(s);
@@ -166,21 +166,21 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                                        [&](const auto& field) { return field.m_name == name; });
                 if (it == fields.end()) {
                     if (field_policy == UnknownFieldPolicy::PRESERVE) {
-                        auto pProvenance = binary->opaqueProvenance();
+                        auto pProvenance = pBinary->opaqueProvenance();
                         if (!pProvenance)
                             throw CError("binary opaque recovery is unavailable");
-                        if (!generic) {
-                            generic = std::make_unique<CGenericData>();
-                            generic->m_format = binary->opaqueFormatId();
-                            generic->m_graphIdentityContext = c.hasReadIdentityContext();
-                            generic->m_pStreamProvenance = std::move(pProvenance);
-                            generic->m_schema = field_schema(fields);
+                        if (!pGeneric) {
+                            pGeneric = std::make_unique<CGenericData>();
+                            pGeneric->m_format = pBinary->opaqueFormatId();
+                            pGeneric->m_graphIdentityContext = c.hasReadIdentityContext();
+                            pGeneric->m_pStreamProvenance = std::move(pProvenance);
+                            pGeneric->m_schema = field_schema(fields);
                             for (auto& key : *pBinaryOrder)
-                                generic->m_order.emplace_back(key);
+                                pGeneric->m_order.emplace_back(key);
                         }
-                        unknown.emplace_back(name, binary->captureOpaque(s, c));
+                        unknown.emplace_back(name, pBinary->captureOpaque(s, c));
                     } else
-                        binary->skipPayload(s, c);
+                        pBinary->skipPayload(s, c);
                 } else
                     read_field(*it);
             }
@@ -189,8 +189,8 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                 read_field(field);
         if (dynamic_property_schema()) {
             f.m_pFieldRead(s, DYNAMIC_SECTION_NAME);
-            if (binary)
-                binary->readPayload(s, c, [&](std::istream& source) {
+            if (pBinary)
+                pBinary->readPayload(s, c, [&](std::istream& source) {
                     dynamic = detail::read_dynamic_section(source, f, c);
                 });
             else
@@ -207,8 +207,8 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
     // Parse first, then commit. Generic values are installed only after the
     // native fields and delegated callbacks have succeeded.
     memory::Vector<::lo6rs::detail::CPropertySnapshot> snapshots;
-    for (auto p : o.classInfo().properties())
-        snapshots.push_back(::lo6rs::detail::CPropertySnapshot::capture(*p, o));
+    for (auto pProperty : o.classInfo().properties())
+        snapshots.push_back(::lo6rs::detail::CPropertySnapshot::capture(*pProperty, o));
     auto pPrevious = o.genericData() ? std::make_unique<CGenericData>(*o.genericData()) : nullptr;
     auto pPreviousDynamic = o.copyDynamicData();
     try {
@@ -224,15 +224,15 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
             if (policy == UnknownFieldPolicy::PRESERVE) {
                 if (declared_property_name(o.classInfo(), p.m_key))
                     throw CError("generic property collides with declared property");
-                generic->m_properties.push_back(std::move(p));
+                pGeneric->m_properties.push_back(std::move(p));
             } else if (policy != UnknownFieldPolicy::IGNORE)
                 throw CError("unhandled unknown property: " + std::string(p.m_key));
         }
-        for (auto p : o.classInfo().properties())
-            p->type().validate(p->address(o));
-        if (generic && generic->m_properties.empty() && !generic->m_unknownClassName)
-            generic.reset();
-        o.replaceGenericData(std::move(generic));
+        for (auto pProperty : o.classInfo().properties())
+            pProperty->type().validate(pProperty->address(o));
+        if (pGeneric && pGeneric->m_properties.empty() && !pGeneric->m_unknownClassName)
+            pGeneric.reset();
+        o.replaceGenericData(std::move(pGeneric));
         o.setDynamicProperties(std::move(dynamic));
         if (deferred) {
             CObject* roots[] = {&o};

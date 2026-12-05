@@ -22,7 +22,7 @@ struct CSample : CObject {
     const CSample* peer = nullptr;
     LO6RS_DECLARE_CLASS(CSample, CObject);
 };
-LO6RS_DEFINE_UNKNOWN_OBJECT(CSample, UnknownSample, "Unknown Sample")
+LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(CSample, CUnknownSample, "UnknownSample", "Unknown Sample")
 LO6RS_BEGIN_CLASS_NAMED(CSample, "Sample", "Sample")
 LO6RS_PROPERTY(health, "Health", integer_type<int>(0, 10));
 LO6RS_PROPERTY(peer, "Peer", object_pointer_type<const CSample>());

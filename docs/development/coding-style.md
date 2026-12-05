@@ -94,13 +94,19 @@ The parent CI formatting job requires the two copies of this policy and the
 remains advisory until the remaining identifier migration is qualified.
 
 The parent CI formatting job also runs `tools/scripts/check-public-type-names.py`
-and its regression tests. This narrow lexical guard enforces the C prefix and
-PascalCase for recognized literal class, struct and union declarations in both
-public header trees, including `final` declarations and class specializations.
-It also checks literal scoped enumeration type names for PascalCase and their
-enumerators for UPPER_SNAKE_CASE, including nested enum definitions. It
-intentionally ignores preprocessor directives and qualified external
-declarations; complex initializer expressions and macro-generated enumerators
-require compiler-aware review. The exact `lo6rs::memory::any` compatibility class is
-exempt because it must mirror `std::any`. This is not a substitute for a
-compiler-aware audit of macro-generated types or all other naming categories.
+and its regression tests. The lexical guard checks literal class, struct and
+union declarations and scoped enum names and values in the public headers,
+implementation sources, examples, benchmarks and tests of both libraries. It
+recognizes aligned declarations, `final`, specializations and explicit
+unknown-object generation macro calls. It intentionally ignores preprocessor
+directives and qualified external declarations; complex initializer expressions
+and other macro-generated identifiers require compiler-aware review. The
+`lo6rs::memory::any` compatibility type mirrors `std::any`. Two exact external
+C ABI declaration exceptions are `_win_st` in the ncurses adapter and
+`duk_hthread` in the Duktape ABI declarations. The guard is not a substitute for
+compiler-aware checks of the remaining naming categories.
+
+Use explicit named reflection macros when native and persistent spellings
+differ. For example, `LO6RS_PROPERTY_NAMED(m_count, "count", "Count", type)`
+preserves the programmatic field name rather than deriving it from the native
+member spelling. Use the same persistent name when attaching property metadata.

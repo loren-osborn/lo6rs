@@ -126,13 +126,13 @@ public:
         // constraints remain valid and no opaque field is guessed to be an object.
         for (std::size_t next = 0; next < m_work.size(); ++next) {
             auto& record = *m_records[m_work[next]];
-            auto base = record.m_pKnown ? record.m_pKnown : m_groups.at(record.m_name).m_pBase;
-            if (record.m_pScanned == base)
+            auto pBase = record.m_pKnown ? record.m_pKnown : m_groups.at(record.m_name).m_pBase;
+            if (record.m_pScanned == pBase)
                 continue;
-            record.m_pScanned = base;
+            record.m_pScanned = pBase;
             auto c = m_context;
             c.m_maxDepth = record.m_depth;
-            auto schema = fields(*base, c);
+            auto schema = fields(*pBase, c);
             for (auto& field : record.m_fields) {
                 if (field.m_scanned)
                     continue;

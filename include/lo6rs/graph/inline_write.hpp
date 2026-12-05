@@ -30,18 +30,18 @@ inline std::string inline_class_name(const CObject& object, const CFormat& f, co
     return std::string(name);
 }
 inline void write_inline_graph(std::ostream& s, const CObject& root, const CFormat& f, CContext c,
-                               const CObjectGraph* original) {
+                               const CObjectGraph* pOriginal) {
     if (!f.m_pTreeClassWrite || !f.m_pTreeClassRead)
         throw CError("inline graph requires embedded class framing");
     CAddressIdentity32 allocator;
     CObjectWriteTraversal traversal(TraversalTopology::GRAPH);
     memory::UnorderedMap<std::string, const CObject*> by_id;
-    if (original) {
-        if (original->identityEncoding() != c.m_objectIdentity)
+    if (pOriginal) {
+        if (pOriginal->identityEncoding() != c.m_objectIdentity)
             throw CError("original graph requires its identity encoding");
-        for (std::size_t i = 0; i < original->size(); ++i) {
-            const auto& node = original->at(i);
-            const auto& id = original->identity(i);
+        for (std::size_t i = 0; i < pOriginal->size(); ++i) {
+            const auto& node = pOriginal->at(i);
+            const auto& id = pOriginal->identity(i);
             allocator.reserve(address_identity(id));
             traversal.retainIdentity(node, id);
             by_id.emplace(id, &node);
@@ -69,7 +69,7 @@ inline void write_inline_graph(std::ostream& s, const CObject& root, const CForm
             return;
         }
         traversal.requireAddressable(*pObject);
-        auto name = inline_class_name(*pObject, f, child, original != nullptr);
+        auto name = inline_class_name(*pObject, f, child, pOriginal != nullptr);
         auto id = identity(*pObject);
         if (opaque_spelling.empty())
             f.m_pInlineGraph->m_pWriteReference(out, {name, id}, child);
@@ -90,7 +90,7 @@ inline void write_inline_graph(std::ostream& s, const CObject& root, const CForm
         if (edge.m_kind == ObjectEdgeKind::EMBEDDED) {
             const auto& value = *edge.m_pObject;
             traversal.rememberEmbedded(value, EmbeddedEncounter::REJECT_REPEAT);
-            auto name = inline_class_name(value, f, child, original != nullptr);
+            auto name = inline_class_name(value, f, child, pOriginal != nullptr);
             f.m_pTreeClassWrite(out, name, child);
             write_object(out, value, f, child);
         } else
@@ -101,7 +101,7 @@ inline void write_inline_graph(std::ostream& s, const CObject& root, const CForm
                                          std::string_view spelling, bool has_separator,
                                          const CContext& child) {
         auto it = by_id.find(ref.m_identity);
-        if (!original || it == by_id.end() ||
+        if (!pOriginal || it == by_id.end() ||
             inline_class_name(*it->second, f, child, true) != ref.m_name)
             throw CError("unresolved opaque graph reference");
         write_node(out, it->second, child, false, spelling, has_separator);

@@ -62,20 +62,20 @@ class CTreeReadSession {
             if (!pNative->isA(base) || !allow_unknown_class(name, *pNative, child))
                 throw CError("incompatible or rejected unknown tree class: " + name);
             remember_tree_unknown_base(m_unknownBases, name, *pNative);
-            auto object = construct_unknown_object(name, *pNative, m_format);
-            read_tree_body(in, *object, m_format, child);
-            m_nodes.push_back(object);
-            return object;
+            auto pObject = construct_unknown_object(name, *pNative, m_format);
+            read_tree_body(in, *pObject, m_format, child);
+            m_nodes.push_back(pObject);
+            return pObject;
         }
         const auto& cls = *pKnown;
         if (!cls.isA(base) || !cls.constructible())
             throw CError("incompatible or nonconstructible tree class: " + name);
-        auto object =
+        auto pObject =
             memory::share(construct_document_object(in, cls, m_format.m_pTreeConstructRead, child));
-        read_tree_body(in, *object, m_format, child);
+        read_tree_body(in, *pObject, m_format, child);
         if (m_recover)
-            m_nodes.push_back(object);
-        return object;
+            m_nodes.push_back(pObject);
+        return pObject;
     }
     std::shared_ptr<CObject> readEdge(std::istream& in, CObjectReadEdge edge,
                                        const CContext& child) {
@@ -123,10 +123,10 @@ public:
     }
     std::shared_ptr<CObject> readRoot(std::istream& in, const CClassInfo& expected,
                                        const CContext& c) {
-        auto root = readNode(in, expected, c, true);
-        if (!root || in.bad() || in.fail())
+        auto pRoot = readNode(in, expected, c, true);
+        if (!pRoot || in.bad() || in.fail())
             throw CError("invalid tree root or input");
-        return root;
+        return pRoot;
     }
     void finalize(const CContext& c) {
         finalize_tree_population(m_nodes, m_format, c);

@@ -8,9 +8,9 @@ namespace lo6rs::editor {
 inline bool CSession::trySpecializedEditor(std::string_view name, CBackend& backend) {
     auto p = reflected(name);
     (void)selected();
-    if (auto native = p.nativeProperty()) {
-        requireEditable(*native);
-        return m_pEditors && m_pEditors->resolve(*this, backend, *native);
+    if (auto pNative = p.nativeProperty()) {
+        requireEditable(*pNative);
+        return m_pEditors && m_pEditors->resolve(*this, backend, *pNative);
     }
     return false; // a provisional field has no native CProperty
 }

@@ -44,7 +44,7 @@ struct CHolder : CObject {
 LO6RS_BEGIN_CLASS_NAMED(CSized, "Sized", "Sized")
 LO6RS_PROPERTY(value, "Value", integer_type<int>(0, 100));
 LO6RS_END_CLASS()
-LO6RS_DEFINE_UNKNOWN_OBJECT(CSized, UnknownSized, "Unknown Sized")
+LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(CSized, CUnknownSized, "UnknownSized", "Unknown Sized")
 LO6RS_BEGIN_CLASS_NAMED(CHolder, "Holder", "Holder")
 LO6RS_PROPERTY(child, "Child", shared_object_type<CSized>());
 LO6RS_PROPERTY(embedded, "Embedded", object_type<CSized>());

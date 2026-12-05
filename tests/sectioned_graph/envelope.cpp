@@ -5,7 +5,7 @@ LO6RS_PROPERTY(value, "Value", integer_type<std::uint8_t>());
 LO6RS_PROPERTY(next, "Next", shared_object_type<CSectionNode>());
 LO6RS_PROPERTY(alias, "Alias", object_pointer_type<CSectionNode>());
 LO6RS_END_CLASS()
-LO6RS_DEFINE_UNKNOWN_OBJECT(CSectionNode, UnknownSectionNode, "Unknown Section Node")
+LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(CSectionNode, CUnknownSectionNode, "UnknownSectionNode", "Unknown Section Node")
 static bool duplicate_ids = false;
 std::string CSectionedGraph::graphAllocateIdentity(const CObject&, std::size_t index,
                                                     const CContext&) {

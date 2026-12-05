@@ -28,7 +28,7 @@ struct CFuture : CTestNode {
     CTestNode* hidden = nullptr;
     LO6RS_DECLARE_CLASS(CFuture, CTestNode);
 };
-LO6RS_DEFINE_UNKNOWN_OBJECT(CTestNode, UnknownNode, "Unknown Address Node")
+LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(CTestNode, CUnknownNode, "UnknownNode", "Unknown Address Node")
 LO6RS_BEGIN_CLASS_NAMED(CTestNode, "Node", "Address Node")
 LO6RS_PROPERTY(child, "Child", shared_object_type<CTestNode>());
 LO6RS_PROPERTY(alias, "Alias", shared_object_type<CTestNode>());
@@ -90,7 +90,7 @@ int main() {
                 std::istringstream u(unknown);
                 auto g = read_graph(u, *f, preserve);
                 auto& n = dynamic_cast<CTestNode&>(g.root());
-                CHECK(dynamic_cast<UnknownNode*>(n.child.get()) && n.child == n.alias &&
+                CHECK(dynamic_cast<CUnknownNode*>(n.child.get()) && n.child == n.alias &&
                       n.child->parent.lock().get() == &n);
                 std::stringstream round;
                 write_graph(round, g, *f, preserve);

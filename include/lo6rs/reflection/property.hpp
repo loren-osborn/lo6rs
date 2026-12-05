@@ -33,8 +33,8 @@ class CProperty {
     std::function<const void*(const CObject&)> m_constAddress;
     std::function<void(CObject&, const memory::any&)> m_setter;
     bool m_runtime = false;
-    CProperty(CName name, TypePtr type, PropertyPresentation presentation)
-        : m_name(std::move(name)), m_pType(std::move(type)), m_presentation(presentation),
+    CProperty(CName name, TypePtr pType, PropertyPresentation presentation)
+        : m_name(std::move(name)), m_pType(std::move(pType)), m_presentation(presentation),
           m_runtime(true) {
         m_name.validate();
         if (!detail::valid_owned_value_layout(m_pType))
@@ -113,18 +113,18 @@ public:
     void* address(CObject& obj) const {
         if (!m_runtime)
             return m_mutable(obj);
-        auto* storage = dynamic_cast<detail::CRuntimePropertyAccess*>(&obj);
-        if (!storage)
+        auto* pStorage = dynamic_cast<detail::CRuntimePropertyAccess*>(&obj);
+        if (!pStorage)
             throw std::invalid_argument("object has no runtime property storage");
-        return storage->runtimeAddress(*this);
+        return pStorage->runtimeAddress(*this);
     }
     const void* address(const CObject& obj) const {
         if (!m_runtime)
             return m_constAddress(obj);
-        auto* storage = dynamic_cast<const detail::CRuntimePropertyAccess*>(&obj);
-        if (!storage)
+        auto* pStorage = dynamic_cast<const detail::CRuntimePropertyAccess*>(&obj);
+        if (!pStorage)
             throw std::invalid_argument("object has no runtime property storage");
-        return storage->runtimeAddress(*this);
+        return pStorage->runtimeAddress(*this);
     }
     // Relative to the complete live object, including inherited properties.
     std::size_t offset(const CObject& obj) const {

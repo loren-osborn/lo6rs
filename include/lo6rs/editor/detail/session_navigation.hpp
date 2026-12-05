@@ -79,10 +79,10 @@ inline std::vector<std::pair<std::int32_t, CName>> CSession::listChoices(std::st
     auto& t = property(n).type();
     if (t.kind() != TypeKind::LIST_ITEM)
         throw std::invalid_argument("not a list reference");
-    auto list = t.targetList();
+    auto pList = t.targetList();
     std::vector<std::pair<std::int32_t, CName>> result;
-    for (auto id : list->ids())
-        result.emplace_back(id, list->itemName(id));
+    for (auto id : pList->ids())
+        result.emplace_back(id, pList->itemName(id));
     return result;
 }
 

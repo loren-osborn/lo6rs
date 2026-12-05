@@ -84,11 +84,11 @@ private:
         requires std::derived_from<T, CObject>
     {
         visit_owned_resource_references(payload, [this](const CListBase& list, std::int32_t index) {
-            auto* resource = dynamic_cast<const CResourceList*>(&list);
-            if (!resource)
+            auto* pResource = dynamic_cast<const CResourceList*>(&list);
+            if (!pResource)
                 throw std::logic_error("resource reference visitor reported a non-resource list");
-            catalog_detail::check_dependency_between(*this, *resource);
-            if (!resource->validId(index) || !resource->count(index))
+            catalog_detail::check_dependency_between(*this, *pResource);
+            if (!pResource->validId(index) || !pResource->count(index))
                 throw std::logic_error("invalid retained resource dependency");
         });
     }

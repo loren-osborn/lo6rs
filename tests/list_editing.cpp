@@ -35,7 +35,7 @@ struct CDerived : CActor {
 struct COther : CObject {
     LO6RS_DECLARE_CLASS(COther, CObject);
 };
-LO6RS_DEFINE_UNKNOWN_OBJECT(CActor, UnknownActor, "Unknown Actor")
+LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(CActor, CUnknownActor, "UnknownActor", "Unknown Actor")
 LO6RS_BEGIN_CLASS_NAMED(CActor, "Actor", "Actor")
 LO6RS_PROPERTY(item, "Item", list_item_type(&catalog));
 LO6RS_PROPERTY(peer, "Peer", object_pointer_type<CActor>());

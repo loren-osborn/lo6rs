@@ -64,10 +64,10 @@ public:
             if (auto p = memory::any_cast<std::reference_wrapper<T>>(&a))
                 m_pMutablePtr = &p->get();
             else if constexpr (std::derived_from<T, CObject>) {
-                auto r = memory::any_cast<CObjectRef>(&a);
-                if (!r || r->m_readOnly || !r->m_pObject)
+                auto pReference = memory::any_cast<CObjectRef>(&a);
+                if (!pReference || pReference->m_readOnly || !pReference->m_pObject)
                     throw std::invalid_argument("mutable object reference required");
-                auto object = dynamic_cast<const T*>(r->m_pObject);
+                auto object = dynamic_cast<const T*>(pReference->m_pObject);
                 if (!object)
                     throw std::invalid_argument("incompatible object reference");
                 m_pMutablePtr = const_cast<T*>(object);
@@ -84,20 +84,20 @@ public:
                 m_pPtr = &constant_reference->get();
             else if constexpr (passing<A> == Passing::CONST_REFERENCE &&
                                std::derived_from<T, CObject>) {
-                auto r = memory::any_cast<CObjectRef>(&a);
-                if (!r || !r->m_pObject)
+                auto pReference = memory::any_cast<CObjectRef>(&a);
+                if (!pReference || !pReference->m_pObject)
                     throw std::invalid_argument("object reference required");
-                m_pPtr = dynamic_cast<const T*>(r->m_pObject);
+                m_pPtr = dynamic_cast<const T*>(pReference->m_pObject);
                 if (!m_pPtr)
                     throw std::invalid_argument("incompatible object reference");
             } else if constexpr (std::is_pointer_v<T> &&
                                  std::derived_from<std::remove_cv_t<std::remove_pointer_t<T>>,
                                                    CObject>) {
-                if (auto r = memory::any_cast<CObjectRef>(&a)) {
-                    if (r->m_readOnly && !std::is_const_v<std::remove_pointer_t<T>>)
+                if (auto pReference = memory::any_cast<CObjectRef>(&a)) {
+                    if (pReference->m_readOnly && !std::is_const_v<std::remove_pointer_t<T>>)
                         throw std::invalid_argument("const object argument");
-                    auto object = dynamic_cast<T>(const_cast<CObject*>(r->m_pObject));
-                    if (r->m_pObject && !object)
+                    auto object = dynamic_cast<T>(const_cast<CObject*>(pReference->m_pObject));
+                    if (pReference->m_pObject && !object)
                         throw std::invalid_argument("incompatible object argument");
                     m_own.emplace(object);
                 } else

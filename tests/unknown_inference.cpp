@@ -46,7 +46,7 @@ struct CWorld : CObject {
     LO6RS_DECLARE_CLASS(CWorld, CObject);
 };
 LO6RS_REGISTER_UNKNOWN(CBehavior, CUnknownBehavior)
-LO6RS_DEFINE_UNKNOWN_OBJECT(COther, UnknownOther, "Unknown Other")
+LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(COther, CUnknownOther, "UnknownOther", "Unknown Other")
 LO6RS_BEGIN_CLASS_NAMED(CBehavior, "Behavior", "Behavior") LO6RS_PROPERTY(rank, "Rank", integer_type<int>());
 LO6RS_PROPERTY(peer, "Peer", weak_object_type<CBehavior>());
 LO6RS_END_CLASS()

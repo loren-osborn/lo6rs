@@ -1828,3 +1828,25 @@ and ALife contract tests passed. The broader build revealed three stale generate
 header-isolation tests referring to `serialization::ObjectGraph`; their CMake
 source now uses `serialization::CObjectGraph`. Full matrix qualification is still
 required.
+
+## Core pointer names and explicit reflection macros
+
+The previous sampled public-header pointer inventory contained 111 candidates.
+Compiler-resolved references migrated 104 declarations in 37 files; the seven
+remaining lambda, function-pointer and generated-macro entries were addressed
+by scope-specific changes. The metadata snapshot uses `pParent` for the nested
+parent lookup to avoid a shadowing collision. The implicit registration builder
+is now `pBuilder`; explicit uses in extension blocks were migrated. This is a
+sampled inventory, not an exhaustive assertion about all pointer declarations.
+
+Explicit named property, presented property, metadata, managed resource and
+unknown-object registration macros preserve persistent names independently of
+native spellings. Existing shorthand macros remain compatible. The pointer
+fixture `CActor::m_pWeapon` / `CWeapon::m_pOwner` exercises explicit old field
+keys. The 25 generated placeholder types and five additional aligned fixture
+types were migrated. The mandatory lexical naming check now examines both
+libraries' public headers and present source/test/example/benchmark trees,
+recognizes `alignas`, and checks explicit unknown-object generation calls.
+Ten naming-guard tests, four policy-sync tests, and twelve targeted Clang
+regressions passed. Full final-tree qualification and other identifier
+categories remain outstanding.

@@ -17,7 +17,7 @@ struct CResourceNode : CObject {
     }
     LO6RS_DECLARE_CLASS(CResourceNode, CObject);
 };
-LO6RS_DEFINE_UNKNOWN_OBJECT(CResourceNode, UnknownResourceNode, "Unknown Resource Node")
+LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(CResourceNode, CUnknownResourceNode, "UnknownResourceNode", "Unknown Resource Node")
 LO6RS_BEGIN_CLASS_NAMED(CResourceNode, "ResourceNode", "Resource Node")
 LO6RS_RESOURCE_PROPERTY(resource, "Resource");
 LO6RS_PROPERTY(next, "Next", shared_object_type<CResourceNode>());

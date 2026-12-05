@@ -43,11 +43,11 @@ template <class T>
 T* resolve_reference(const std::string& id, const CContext& c, const CClassInfo& (*pExpected)()) {
     if (id.empty())
         return nullptr;
-    auto checked = [](auto* object) {
-        auto p = dynamic_cast<T*>(object);
-        if (!p)
+    auto checked = [](auto* pObject) {
+        auto pResult = dynamic_cast<T*>(pObject);
+        if (!pResult)
             throw CError("incompatible object reference");
-        return p;
+        return pResult;
     };
     if (auto i = c.m_objects.find(id); i != c.m_objects.end())
         return checked(i->second);
@@ -64,13 +64,13 @@ template <class T, class F> T* read_bound_reference(std::istream& s, const CCont
     return resolve_reference<T>(id, c, &std::remove_const_t<T>::staticClassInfo);
 }
 
-template <class T> std::shared_ptr<T> reference_owner(T* target) {
-    if (!target)
+template <class T> std::shared_ptr<T> reference_owner(T* pTarget) {
+    if (!pTarget)
         return {};
-    auto owner = target->weak_from_this().lock();
+    auto owner = pTarget->weak_from_this().lock();
     if (!owner)
         throw CError("shared reference target has no shared owner");
-    return std::shared_ptr<T>(std::move(owner), target);
+    return std::shared_ptr<T>(std::move(owner), pTarget);
 }
 
 // Document readers own their reconstructed population (or return an owning

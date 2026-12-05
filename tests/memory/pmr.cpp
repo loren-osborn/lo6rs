@@ -68,7 +68,7 @@ struct CLimitedString : CNativeType<std::pmr::string> {
             throw std::out_of_range("string too long");
     }
 };
-struct alignas(128) Aligned {
+struct alignas(128) CAligned {
     int value = 9;
 };
 struct CPmrSequence : CObject {
@@ -171,10 +171,10 @@ int main(int argc, char** argv) {
         } else if (test == "alignment") {
             auto before = probe::outstanding();
             {
-                std::pmr::vector<Aligned> v(memory::resource());
+                std::pmr::vector<CAligned> v(memory::resource());
                 v.resize(10);
                 CHECK(probe::owns(v.data()) &&
-                      reinterpret_cast<std::uintptr_t>(v.data()) % alignof(Aligned) == 0 &&
+                      reinterpret_cast<std::uintptr_t>(v.data()) % alignof(CAligned) == 0 &&
                       v[9].value == 9);
             }
             CHECK(probe::outstanding() == before);

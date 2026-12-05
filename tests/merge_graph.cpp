@@ -28,7 +28,7 @@ struct CFuture : CTestNode {
     int extra = 42;
     LO6RS_DECLARE_CLASS(CFuture, CTestNode);
 };
-LO6RS_DEFINE_UNKNOWN_OBJECT(CTestNode, UnknownNode, "Unknown Merge Node")
+LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(CTestNode, CUnknownNode, "UnknownNode", "Unknown Merge Node")
 LO6RS_BEGIN_CLASS_NAMED(CTestNode, "Node", "Graph node")
 LO6RS_PROPERTY(value, "Value", integer_type<int>());
 LO6RS_PROPERTY(child, "Child", shared_object_type<CTestNode>());
@@ -125,7 +125,7 @@ int main() {
         preserve.m_promoteUnknownProperties = true;
         auto recovered = read(unknown, preserve);
         auto& recovered_root = dynamic_cast<CTestNode&>(recovered.root());
-        CHECK(dynamic_cast<UnknownNode*>(recovered_root.child.get()) &&
+        CHECK(dynamic_cast<CUnknownNode*>(recovered_root.child.get()) &&
               recovered_root.child == recovered_root.alias);
         CHECK(recovered.unknownClasses().size() == 1);
         CHECK(recovered_root.child->genericProperties().front().m_pPromoted);

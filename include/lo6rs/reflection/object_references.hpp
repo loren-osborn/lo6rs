@@ -130,15 +130,15 @@ public:
             if (!p)
                 throw std::invalid_argument("incompatible smart object reference");
             if constexpr (std::is_const_v<T>) {
-                auto owner = pO->weak_from_this().lock();
-                if (!owner)
+                auto pOwner = pO->weak_from_this().lock();
+                if (!pOwner)
                     throw std::invalid_argument("object has no shared owner");
-                value = std::shared_ptr<T>(std::move(owner), p);
+                value = std::shared_ptr<T>(std::move(pOwner), p);
             } else {
-                auto owner = const_cast<CObject*>(pO)->weak_from_this().lock();
-                if (!owner)
+                auto pOwner = const_cast<CObject*>(pO)->weak_from_this().lock();
+                if (!pOwner)
                     throw std::invalid_argument("object has no shared owner");
-                value = std::shared_ptr<T>(std::move(owner), const_cast<Base*>(p));
+                value = std::shared_ptr<T>(std::move(pOwner), const_cast<Base*>(p));
             }
         }
         Storage storage = value;

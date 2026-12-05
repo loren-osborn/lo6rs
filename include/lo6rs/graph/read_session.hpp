@@ -133,17 +133,17 @@ class CGraphReadSession {
                 throw CError("incompatible unknown object reference");
             return m_result.m_nodes[i].get();
         }
-        auto base =
+        auto pBase =
             !m_inferredBases.empty()
                 ? m_inferredBases[i]
                 : (m_context.m_unknownBaseFor ? m_context.m_unknownBaseFor(m_names[i]) : nullptr);
-        if (!base)
-            base = &expected;
-        if (!base->isA(expected))
+        if (!pBase)
+            pBase = &expected;
+        if (!pBase->isA(expected))
             throw CError("incompatible unknown base hint");
-        if (!allow_unknown_class(m_names[i], *base, m_context))
+        if (!allow_unknown_class(m_names[i], *pBase, m_context))
             throw CError("rejected unknown graph class: " + m_names[i]);
-        install(i, construct_unknown_object(m_names[i], *base, m_format));
+        install(i, construct_unknown_object(m_names[i], *pBase, m_format));
         return m_result.m_nodes[i].get();
     }
     void installRelationshipServices() {

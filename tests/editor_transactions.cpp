@@ -32,7 +32,7 @@ struct CControlled : CObject {
     LO6RS_DECLARE_CLASS(CControlled, CObject);
 };
 LO6RS_BEGIN_CLASS_NAMED(CControlled, "Controlled", "Controlled")
-builder->addManagedProperty(CName{"value", "Value"}, &CControlled::value, integer_type<int>(0, 10),
+pBuilder->addManagedProperty(CName{"value", "Value"}, &CControlled::value, integer_type<int>(0, 10),
                               [](CControlled& owner, const int& next) {
                                   if (next != owner.value && owner.block)
                                       throw std::runtime_error("blocked");
