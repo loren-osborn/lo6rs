@@ -16,6 +16,8 @@ auto readonly = handle.as_const();
 
 `make<T>` owns a newly constructed object; `share` retains an existing
 shared ownership control block; `borrow` leaves ownership with the application.
+`adopt` transfers an existing default-deleter `std::unique_ptr<T>` into an
+exclusive registry entry.
 Repeated exposure of an identical address and exact native type within the
 same registry preserves identity, including const views. Conflicting ownership
 registrations are rejected. `alias` creates a dependent view with a retained anchor, without claiming
@@ -61,5 +63,29 @@ may prolong lifetime further. Registry teardown invalidates borrowed objects;
 retained owning handles may outlive the registry, with destruction at their
 final release. An application-provided memory resource must outlive all
 handles and registry allocations. Calls are synchronous and single-threaded;
-execution guards must not outlive their registry. Automatic engine finalization,
-cycle collection and ownership transfer remain later work.
+execution guards must not outlive their registry. Engine finalization is implemented for the Node binding. Cycle collection
+and automatic transfer into native `unique_ptr` parameters remain later work.
+
+## Exclusive ownership transfer
+
+```cpp
+auto native = std::make_unique<Widget>();
+auto handle = objects.adopt(native); // native is empty on success
+// ... use handle in one or more cooperating language bindings ...
+auto restored = objects.take_unique<Widget>(handle);
+// On success, all copies of handle and dependent views have expired.
+```
+
+`adopt` accepts a mutable, non-array object with a default deleter. It does
+not consume the input on a rejected registration. Registry metadata uses the
+configured memory resource; the pointee keeps its original allocation and
+native deletion policy. An exclusive entry is destroyed normally if all
+handles are released without extraction. `take_unique` requires the exact
+native type, a mutable live handle belonging to this registry, and a quiescent
+execution boundary (no active guard or collection). It rejects ordinary
+registry allocations, shared or borrowed objects, const views, dependent
+views and foreign handles. A successful transfer invalidates every view of
+the old identity, including dependent subobjects. A later adoption receives a
+new ID. Applications must not retain untracked native raw references across
+an ownership transfer. Custom deleters, array ownership, transferring into
+native parameters and shared-pointer signature conversions remain extensions.

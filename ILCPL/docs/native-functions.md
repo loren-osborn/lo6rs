@@ -81,8 +81,9 @@ arguments have been validated. A movable class result becomes a new owned
 handle. A mutable primitive reference accepts a handle to a native cell.
 The registry defers collection during the native invocation; callers should
 use a common registry for cooperating handles. Non-owning native returns use the explicit `ReturnLifetime::registered_object`
-policy described in [native member functions](native-objects.md). Ownership-transfer
-arguments require a separate lifetime contract.
+policy described in [native member functions](native-objects.md). A default-deleter
+`std::unique_ptr<T>` return adopts the pointee as an exclusive handle, or returns
+`Null` if empty. Ownership-transfer arguments require a separate contract.
 See the separate member, constructor, callable and language-binding contracts for
 subsequent extensions. The already selected
 function may itself be an explicitly disambiguated C++ overload.

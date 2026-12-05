@@ -13,7 +13,7 @@
 
 namespace ilcpl {
 
-enum class ObjectOwnership { owned, borrowed, shared, dependent };
+enum class ObjectOwnership { owned, borrowed, shared, dependent, exclusive };
 using ObjectId = std::uint64_t;
 
 namespace object_detail {
@@ -141,6 +141,37 @@ public:
         if (!object)
             return {};
         return expose(*object, ObjectOwnership::shared, object);
+    }
+    /// Adopt a default-deleter unique pointer. A rejected registration leaves
+    /// the caller's pointer intact; successful adoption retains the pointee.
+    template <class T> [[nodiscard]] ObjectHandle adopt(std::unique_ptr<T>& source) {
+        static_assert(std::is_object_v<T> && !std::is_const_v<T> && !std::is_volatile_v<T> && !std::is_array_v<T>);
+        if (!source)
+            return {};
+        // Allocate an empty holder first so registration failure cannot consume
+        // the source. The final transfer is non-throwing.
+        auto holder = std::allocate_shared<std::unique_ptr<T>>(
+            std::pmr::polymorphic_allocator<std::unique_ptr<T>>(resource()));
+        auto handle = expose(*source, ObjectOwnership::exclusive, holder);
+        if (handle)
+            *holder = std::move(source);
+        return handle;
+    }
+    /// Transfer exclusive ownership out at a quiescent execution boundary.
+    /// All retained views of this identity (including dependent views) expire.
+    template <class T> [[nodiscard]] std::unique_ptr<T> take_unique(const ObjectHandle& handle) noexcept {
+        static_assert(std::is_object_v<T> && !std::is_const_v<T> && !std::is_volatile_v<T> && !std::is_array_v<T>);
+        if (depth_ || collecting_ || !contains(handle) || handle.is_const() ||
+            handle.type() != type_id<T>() || handle.ownership() != ObjectOwnership::exclusive)
+            return {};
+        auto& entry = *handle.entry_;
+        // Only adopt<T> can create an exclusive entry, with this exact holder
+        // type. The exact TypeId check above excludes base-class extraction.
+        auto* holder = const_cast<std::unique_ptr<T>*>(static_cast<const std::unique_ptr<T>*>(entry.owner.get()));
+        entry.address = nullptr;
+        auto result = std::move(*holder);
+        entry.owner.reset();
+        return result;
     }
     /// The application must invalidate this entry before the object's lifetime ends.
     template <class T> [[nodiscard]] ObjectHandle borrow(T& object) {

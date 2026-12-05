@@ -10,7 +10,7 @@ namespace object_call_detail {
 template <auto Method, ReturnLifetime Lifetime, class Receiver, class R, bool Noexcept, class... Args>
 struct MethodBinding : Signature<R, Noexcept, Args...> {
     static_assert((Lifetime == ReturnLifetime::none && (std::is_void_v<R> || function_detail::direct_type<R> ||
-        (std::is_class_v<R> && !std::is_const_v<R> && std::is_move_constructible_v<R>))) ||
+        owned_class_return<R>)) ||
         (Lifetime != ReturnLifetime::none && indirect_return<R>),
         "reference and pointer returns require an explicit lifetime contract");
     static void register_types(TypeCatalog& catalog) {
@@ -48,7 +48,7 @@ struct MethodBinding : Signature<R, Noexcept, Args...> {
             } else if constexpr (indirect_return<R>) {
                 return reference_result<R, Lifetime>(objects, std::invoke(Method, *self, std::forward<decltype(args)>(args)...), retained);
             } else {
-                return handle_result(objects.make<R>(std::invoke(Method, *self, std::forward<decltype(args)>(args)...)));
+                return owned_result<R>(objects, std::invoke(Method, *self, std::forward<decltype(args)>(args)...));
             }
         }, arguments, policy);
     }

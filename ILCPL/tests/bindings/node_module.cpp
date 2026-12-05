@@ -31,6 +31,7 @@ struct Counter {
     int add(int n) { return value += n; }
 };
 
+static std::unique_ptr<Counter> make_counter(int n) { return std::make_unique<Counter>(n); }
 static Counter& same_counter(Counter& value) { return value; }
 static const Counter& read_counter(const Counter& value) { return value; }
 
@@ -117,6 +118,10 @@ static napi_value initialize(napi_env env, napi_value exports) {
             auto handle = convert<ObjectHandle>(args[0]);
             if (!handle) return InvocationResult{{}, InvocationError::argument_conversion, 0, handle.error};
             return InvocationResult{BoundaryValue{handle.value->as_const()}, InvocationError::none, {}, ConversionError::none};
+        }))) return nullptr;
+    const auto factory = CFunction::bind<&make_counter>(types);
+    if (!publish("makeCounter", make_callable([objects, factory](std::span<const BoundaryValue> args, std::pmr::memory_resource* resource) {
+            return factory.invoke(*objects, args, {}, resource);
         }))) return nullptr;
     const auto same = CFunction::bind<&same_counter, ReturnLifetime::registered_object>(types);
     const auto view = CFunction::bind<&read_counter, ReturnLifetime::registered_object>(types);

@@ -28,9 +28,11 @@ contract. Releasing a value in the store cannot destroy an object while another
 binding holds its handle. Borrowed-object expiry remains explicit; a previously
 stored borrowed handle may later expire. The store does not extend borrowed
 lifetimes. Mutable primitive references are supported in the member invocation
-layer via native cell handles. Native unique-ownership transfer (as opposed to
-transferring a retained boundary value), automatic synchronization of engine
-globals, actual cross-engine tests and cycle collection remain future work.
+layer via native cell handles. Native unique ownership can be adopted and extracted at a quiescent boundary
+(see [object handles](object-handles.md#exclusive-ownership-transfer)). A
+successful extraction expires all retained handles, even those in shared state.
+Automatic ownership consumption by a native argument, synchronization of
+engine globals, actual cross-engine tests and cycle collection remain future work.
 
 The [Node binding](node-binding.md#explicit-shared-state) provides a tested
 explicit script interface to this store. Two cooperating Node binding

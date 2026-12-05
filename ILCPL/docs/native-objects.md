@@ -46,8 +46,12 @@ Initial scope: ordinary unqualified and const member functions, including
 Exact and qualification-only matches rank ahead of base conversions. Base
 conversions prefer an otherwise equivalent non-const match for mutable handles;
 more-specific base ranking remains later work. Qualified (nonvirtual) base
-calls and rvalue references remain unsupported. Explicit ownership transfer
-is later work.
+calls and rvalue references remain unsupported. Ordinary free and member
+functions may return `std::unique_ptr<T>` with a default deleter. The result
+adopts the pointee into an exclusive handle (a null pointer becomes `Null`),
+not a handle to the smart-pointer wrapper itself. This supports noncopyable,
+nonmovable pointees. See the [ownership transfer contract](object-handles.md#exclusive-ownership-transfer).
+Implicit consumption of native unique-pointer arguments is deferred.
 
 ## Non-owning native results
 

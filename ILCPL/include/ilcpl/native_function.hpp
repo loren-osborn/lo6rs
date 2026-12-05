@@ -302,11 +302,31 @@ InvocationResult reference_result(ObjectRegistry& objects, R value, const Object
     return handle_result(std::move(handle));
 }
 
+template <class T> struct UniqueReturn { static constexpr bool supported = false; static constexpr bool unique = false; };
+template <class T, class D> struct UniqueReturn<std::unique_ptr<T, D>> {
+    static constexpr bool unique = true;
+    static constexpr bool supported = std::is_same_v<D, std::default_delete<T>> && std::is_object_v<T> &&
+        !std::is_const_v<T> && !std::is_volatile_v<T> && !std::is_array_v<T>;
+};
+template <class R> inline constexpr bool owned_class_return =
+    std::is_class_v<R> && !std::is_const_v<R> && std::is_move_constructible_v<R> &&
+    (!UniqueReturn<R>::unique || UniqueReturn<R>::supported);
+
+template <class R> InvocationResult owned_result(ObjectRegistry& objects, R value) {
+    if constexpr (UniqueReturn<R>::supported) {
+        if (!value)
+            return {BoundaryValue{Null{}}, InvocationError::none, {}, ConversionError::none};
+        return handle_result(objects.adopt(value));
+    } else {
+        return handle_result(objects.make<R>(std::move(value)));
+    }
+}
+
 // Free and member functions share argument preparation and ranking.
 template <auto Function, ReturnLifetime Lifetime, class R, bool Noexcept, class... Args>
 struct FreeFunctionBinding : Signature<R, Noexcept, Args...> {
     static_assert((Lifetime == ReturnLifetime::none && (std::is_void_v<R> || function_detail::direct_type<R> ||
-        (std::is_class_v<R> && !std::is_const_v<R> && std::is_move_constructible_v<R>))) ||
+        owned_class_return<R>)) ||
         (Lifetime == ReturnLifetime::registered_object && indirect_return<R>),
         "non-owning free-function results require the registered_object lifetime contract");
     static constexpr bool requires_registry = !(function_detail::direct_type<Args> && ...) ||
@@ -330,7 +350,7 @@ struct FreeFunctionBinding : Signature<R, Noexcept, Args...> {
             } else if constexpr (indirect_return<R>) {
                 return reference_result<R, Lifetime>(*objects, Function(std::forward<decltype(args)>(args)...));
             } else {
-                return handle_result(objects->make<R>(Function(std::forward<decltype(args)>(args)...)));
+                return owned_result<R>(*objects, Function(std::forward<decltype(args)>(args)...));
             }
         };
         if (objects)
