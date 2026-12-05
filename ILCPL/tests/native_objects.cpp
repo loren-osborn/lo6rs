@@ -8,25 +8,50 @@
 #endif
 #endif
 
-#define CHECK(...) do { if (!(__VA_ARGS__)) { std::fprintf(stderr, "native object check failed at %d: %s\n", __LINE__, #__VA_ARGS__); return 1; } } while (false)
+#define CHECK(...)                                                                                 \
+    do {                                                                                           \
+        if (!(__VA_ARGS__)) {                                                                      \
+            std::fprintf(stderr, "native object check failed at %d: %s\n", __LINE__,               \
+                         #__VA_ARGS__);                                                            \
+            return 1;                                                                              \
+        }                                                                                          \
+    } while (false)
 using namespace ilcpl;
 struct Point {
     int x;
     int y;
     Point(int a, int b) : x(a), y(b) {}
-    int sum() const noexcept { return x + y; }
-    void move(int n) { x += n; }
-    void copy_from(const Point& other) { *this = other; }
-    void output(int& result) const { result = sum(); }
-    Point shifted(int n) const { return Point(x+n, y); }
-    int pointer_sum(const Point* other) const { return other ? other->sum() : -1; }
-    int copy_sum(Point other) const { other.x++; return other.sum(); }
+    int sum() const noexcept {
+        return x + y;
+    }
+    void move(int n) {
+        x += n;
+    }
+    void copy_from(const Point& other) {
+        *this = other;
+    }
+    void output(int& result) const {
+        result = sum();
+    }
+    Point shifted(int n) const {
+        return Point(x + n, y);
+    }
+    int pointer_sum(const Point* other) const {
+        return other ? other->sum() : -1;
+    }
+    int copy_sum(Point other) const {
+        other.x++;
+        return other.sum();
+    }
 #if defined(__cpp_exceptions) || defined(_CPPUNWIND)
-    void fail() { throw 7; }
+    void fail() {
+        throw 7;
+    }
 #endif
 };
 static int result_int(const InvocationResult& result) {
-    if (!result || !result.value) return -999;
+    if (!result || !result.value)
+        return -999;
     return static_cast<int>(std::get<std::int64_t>(std::get<Number>(*result.value).storage));
 }
 int main() {
@@ -43,7 +68,8 @@ int main() {
     CHECK(move.receiver_type().id() == type_id<Point>());
     CHECK(types.find(type_id<Point>()) && types.find(type_id<const Point&>()));
     std::array<BoundaryValue, 2> values{Number{std::int64_t{2}, {}}, Number{3.0L, {}}};
-    CHECK(ctor.invoke(objects, std::span<const BoundaryValue>{values}.first(1)).error == InvocationError::wrong_arity);
+    CHECK(ctor.invoke(objects, std::span<const BoundaryValue>{values}.first(1)).error ==
+          InvocationError::wrong_arity);
     auto invalid = values;
     invalid[1] = Null{};
     CHECK(ctor.invoke(objects, invalid).argument_index == 1);
@@ -76,12 +102,14 @@ int main() {
     CHECK(!output.invoke(objects, point, increment));
     auto ptr = CMethod::bind<&Point::pointer_sum>(types);
     CHECK(result_int(ptr.invoke(objects, point, std::array<BoundaryValue, 1>{Null{}})) == -1);
-    CHECK(result_int(ptr.invoke(objects, point, std::array<BoundaryValue, 1>{other.as_const()})) == 15);
+    CHECK(result_int(ptr.invoke(objects, point, std::array<BoundaryValue, 1>{other.as_const()})) ==
+          15);
     auto byvalue = CMethod::bind<&Point::copy_sum>(types);
     CHECK(result_int(byvalue.invoke(objects, point, std::array<BoundaryValue, 1>{other})) == 16);
     CHECK(other.get<Point>()->sum() == 15);
 #if defined(__cpp_exceptions) || defined(_CPPUNWIND)
-    CHECK(CMethod::bind<&Point::fail>(types).invoke(objects, point, {}).error == InvocationError::native_exception);
+    CHECK(CMethod::bind<&Point::fail>(types).invoke(objects, point, {}).error ==
+          InvocationError::native_exception);
 #endif
     return 0;
 }

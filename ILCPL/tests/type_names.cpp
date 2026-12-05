@@ -11,7 +11,7 @@
 #define CHECK(condition)                                                                           \
     do {                                                                                           \
         if (!(condition)) {                                                                        \
-            std::fprintf(stderr, "type name check failed: %s\n", #condition);                       \
+            std::fprintf(stderr, "type name check failed: %s\n", #condition);                      \
             return 1;                                                                              \
         }                                                                                          \
     } while (false)

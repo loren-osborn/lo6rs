@@ -66,17 +66,31 @@ inline bool fundamental_word(std::string_view word) noexcept {
 // Sorting handles all legal reorderings without accepting duplicate specifiers.
 inline std::string_view fundamental_spelling(std::string_view key) noexcept {
     constexpr std::pair<std::string_view, std::string_view> aliases[] = {
-        {"signed", "int"}, {"int signed", "int"}, {"unsigned", "unsigned int"},
-        {"int unsigned", "unsigned int"}, {"char signed", "signed char"},
-        {"char unsigned", "unsigned char"}, {"short", "short"},
-        {"int short", "short"}, {"short signed", "short"}, {"int short signed", "short"},
-        {"short unsigned", "unsigned short"}, {"int short unsigned", "unsigned short"},
-        {"long", "long"}, {"int long", "long"}, {"long signed", "long"},
-        {"int long signed", "long"}, {"long unsigned", "unsigned long"},
-        {"int long unsigned", "unsigned long"}, {"long long", "long long"},
-        {"int long long", "long long"}, {"long long signed", "long long"},
-        {"int long long signed", "long long"}, {"long long unsigned", "unsigned long long"},
-        {"int long long unsigned", "unsigned long long"}, {"double long", "long double"},
+        {"signed", "int"},
+        {"int signed", "int"},
+        {"unsigned", "unsigned int"},
+        {"int unsigned", "unsigned int"},
+        {"char signed", "signed char"},
+        {"char unsigned", "unsigned char"},
+        {"short", "short"},
+        {"int short", "short"},
+        {"short signed", "short"},
+        {"int short signed", "short"},
+        {"short unsigned", "unsigned short"},
+        {"int short unsigned", "unsigned short"},
+        {"long", "long"},
+        {"int long", "long"},
+        {"long signed", "long"},
+        {"int long signed", "long"},
+        {"long unsigned", "unsigned long"},
+        {"int long unsigned", "unsigned long"},
+        {"long long", "long long"},
+        {"int long long", "long long"},
+        {"long long signed", "long long"},
+        {"int long long signed", "long long"},
+        {"long long unsigned", "unsigned long long"},
+        {"int long long unsigned", "unsigned long long"},
+        {"double long", "long double"},
     };
     for (const auto& [alias, name] : aliases)
         if (alias == key)
@@ -165,9 +179,9 @@ inline std::pmr::string normalize_type_name(std::string_view input,
         bool expect_identifier = true;
         for (std::size_t i = first; i < last; ++i) {
             const auto word = tokens[i];
-            if (expect_identifier ? (!identifier_start(word.front()) || cv_word(word) ||
-                                     fundamental_word(word))
-                                  : word != "::")
+            if (expect_identifier
+                    ? (!identifier_start(word.front()) || cv_word(word) || fundamental_word(word))
+                    : word != "::")
                 return std::pmr::string(resource);
             result += word;
             expect_identifier = !expect_identifier;
@@ -206,8 +220,8 @@ public:
 
     template <class T> bool bind(std::string_view spelling) {
         const auto& descriptor = native_type<T>();
-        if (descriptor.kind() != TypeKind::class_type && descriptor.kind() != TypeKind::union_type &&
-            descriptor.kind() != TypeKind::enumeration)
+        if (descriptor.kind() != TypeKind::class_type &&
+            descriptor.kind() != TypeKind::union_type && descriptor.kind() != TypeKind::enumeration)
             return false;
         auto name = detail::normalize_type_name(spelling, resource_);
         if (name.empty() || name.find_first_of(" *&") != std::pmr::string::npos)
@@ -229,13 +243,20 @@ public:
             if (result.empty())
                 return result;
             switch (descriptor.kind()) {
-            case TypeKind::pointer: result += '*'; break;
-            case TypeKind::lvalue_reference: result += '&'; break;
-            case TypeKind::rvalue_reference: result += "&&"; break;
+            case TypeKind::pointer:
+                result += '*';
+                break;
+            case TypeKind::lvalue_reference:
+                result += '&';
+                break;
+            case TypeKind::rvalue_reference:
+                result += "&&";
+                break;
             case TypeKind::qualified:
                 detail::Qualifiers{descriptor.is_const(), descriptor.is_volatile()}.append(result);
                 break;
-            default: return std::pmr::string(resource_);
+            default:
+                return std::pmr::string(resource_);
             }
             return result;
         }

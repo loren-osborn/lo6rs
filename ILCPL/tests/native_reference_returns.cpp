@@ -7,22 +7,48 @@
 #error The no-runtime test must be compiled without RTTI or C++ exceptions.
 #endif
 #endif
-#define CHECK(...) do { if (!(__VA_ARGS__)) { std::fprintf(stderr, "reference return check failed at %d: %s\n", __LINE__, #__VA_ARGS__); return 1; } } while (false)
+#define CHECK(...)                                                                                 \
+    do {                                                                                           \
+        if (!(__VA_ARGS__)) {                                                                      \
+            std::fprintf(stderr, "reference return check failed at %d: %s\n", __LINE__,            \
+                         #__VA_ARGS__);                                                            \
+            return 1;                                                                              \
+        }                                                                                          \
+    } while (false)
 using namespace ilcpl;
-struct Value { int n = 7; };
+struct Value {
+    int n = 7;
+};
 struct Container {
     Value member;
     int* destroyed;
     explicit Container(int& count) : destroyed(&count) {}
-    ~Container() { ++*destroyed; }
-    Value& field() { return member; }
-    const Value& view() const { return member; }
-    Container& self() { return *this; }
-    Value* absent() { return nullptr; }
+    ~Container() {
+        ++*destroyed;
+    }
+    Value& field() {
+        return member;
+    }
+    const Value& view() const {
+        return member;
+    }
+    Container& self() {
+        return *this;
+    }
+    Value* absent() {
+        return nullptr;
+    }
 };
-static Value& identity(Value& value) { return value; }
-static const Value* const_pointer(const Value* value) { return value; }
-static Value& external() { static Value value; return value; }
+static Value& identity(Value& value) {
+    return value;
+}
+static const Value* const_pointer(const Value* value) {
+    return value;
+}
+static Value& external() {
+    static Value value;
+    return value;
+}
 static ObjectHandle result_handle(const InvocationResult& result) {
     if (result && result.value)
         if (const auto* handle = std::get_if<ObjectHandle>(&*result.value))
@@ -45,34 +71,43 @@ int main() {
     auto member = result_handle(field.invoke(objects, owner, {}));
     auto read_only = result_handle(view.invoke(objects, owner.as_const(), {}));
     CHECK(member && read_only && member.id() == read_only.id());
-    CHECK(member.ownership() == ObjectOwnership::dependent && member.get<Value>() == &owner.get<Container>()->member);
+    CHECK(member.ownership() == ObjectOwnership::dependent &&
+          member.get<Value>() == &owner.get<Container>()->member);
     CHECK(!read_only.get<Value>() && read_only.get<const Value>()->n == 7);
     CHECK(!field.invoke(objects, owner.as_const(), {}));
     CHECK(result_handle(self.invoke(objects, owner, {})).id() == owner.id());
     // A dependent result must not silently merge with a separately owned or borrowed entry.
     auto separately_registered = objects.make<Container>(destroyed);
     auto separate_field = objects.borrow(separately_registered.get<Container>()->member);
-    CHECK(field.invoke(objects, separately_registered, {}).error == InvocationError::invalid_return_lifetime);
+    CHECK(field.invoke(objects, separately_registered, {}).error ==
+          InvocationError::invalid_return_lifetime);
     CHECK(objects.invalidate(separate_field));
     const auto nil = absent.invoke(objects, owner, {});
     CHECK(nil && nil.value && std::holds_alternative<Null>(*nil.value));
-    CHECK(result_handle(same.invoke(objects, std::array<BoundaryValue, 1>{member})).id() == member.id());
+    CHECK(result_handle(same.invoke(objects, std::array<BoundaryValue, 1>{member})).id() ==
+          member.id());
     auto const_result = result_handle(ptr.invoke(objects, std::array<BoundaryValue, 1>{member}));
     CHECK(const_result && const_result.is_const() && const_result.id() == member.id());
     CHECK(ptr.invoke(objects, std::array<BoundaryValue, 1>{Null{}}).value &&
-          std::holds_alternative<Null>(*ptr.invoke(objects, std::array<BoundaryValue, 1>{Null{}}).value));
+          std::holds_alternative<Null>(
+              *ptr.invoke(objects, std::array<BoundaryValue, 1>{Null{}}).value));
     CHECK(other.invoke(objects, {}).error == InvocationError::invalid_return_lifetime);
     auto external_handle = objects.borrow(external());
     CHECK(result_handle(other.invoke(objects, {})).id() == external_handle.id());
     CHECK(objects.invalidate(external_handle));
     CHECK(other.invoke(objects, {}).error == InvocationError::invalid_return_lifetime);
-    owner = {}; objects.collect();
+    owner = {};
+    objects.collect();
     CHECK(destroyed == 0 && member.get<Value>()->n == 7);
     member.get<Value>()->n = 19;
     CHECK(read_only.get<const Value>()->n == 19);
-    member = {}; read_only = {}; const_result = {}; objects.collect();
+    member = {};
+    read_only = {};
+    const_result = {};
+    objects.collect();
     CHECK(destroyed == 1);
-    separately_registered = {}; objects.collect();
+    separately_registered = {};
+    objects.collect();
     CHECK(destroyed == 2);
     {
         Container borrowed(destroyed);
@@ -104,7 +139,8 @@ int main() {
     }
     ObjectRegistry foreign;
     auto foreign_owner = foreign.make<Container>(destroyed);
-    CHECK(field.invoke(objects, foreign_owner, {}).error == InvocationError::invalid_return_lifetime);
+    CHECK(field.invoke(objects, foreign_owner, {}).error ==
+          InvocationError::invalid_return_lifetime);
     // A const-only registration cannot be used to grant mutable access.
     auto const_external = objects.borrow(std::as_const(external()));
     CHECK(other.invoke(objects, {}).error == InvocationError::invalid_return_lifetime);

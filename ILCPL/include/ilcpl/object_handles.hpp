@@ -18,9 +18,11 @@ using ObjectId = std::uint64_t;
 
 namespace object_detail {
 // Only ordinary, public, unambiguous C++ base conversions are registrable.
-template <class D, class B> concept PublicBase = std::is_class_v<D> && std::is_class_v<B> &&
-    std::is_same_v<D, std::remove_cv_t<D>> && std::is_same_v<B, std::remove_cv_t<B>> &&
-    !std::is_same_v<D, B> && std::is_base_of_v<B, D> && std::is_convertible_v<D*, B*>;
+template <class D, class B>
+concept PublicBase =
+    std::is_class_v<D> && std::is_class_v<B> && std::is_same_v<D, std::remove_cv_t<D>> &&
+    std::is_same_v<B, std::remove_cv_t<B>> && !std::is_same_v<D, B> && std::is_base_of_v<B, D> &&
+    std::is_convertible_v<D*, B*>;
 struct BaseConversion {
     TypeId source;
     TypeId destination;
@@ -52,16 +54,24 @@ inline ObjectId last_id = 0;
 class ObjectHandle {
 public:
     ObjectHandle() = default;
-    [[nodiscard]] ObjectId id() const noexcept { return entry_ ? entry_->id : 0; }
+    [[nodiscard]] ObjectId id() const noexcept {
+        return entry_ ? entry_->id : 0;
+    }
     [[nodiscard]] std::optional<TypeId> type() const noexcept {
         return entry_ ? std::optional{entry_->type} : std::nullopt;
     }
-    [[nodiscard]] explicit operator bool() const noexcept { return entry_ && object_detail::alive(entry_.get()); }
-    [[nodiscard]] bool is_const() const noexcept { return readonly_; }
+    [[nodiscard]] explicit operator bool() const noexcept {
+        return entry_ && object_detail::alive(entry_.get());
+    }
+    [[nodiscard]] bool is_const() const noexcept {
+        return readonly_;
+    }
     [[nodiscard]] std::optional<ObjectOwnership> ownership() const noexcept {
         return entry_ ? std::optional{entry_->ownership} : std::nullopt;
     }
-    [[nodiscard]] ObjectHandle as_const() const noexcept { return ObjectHandle(entry_, true); }
+    [[nodiscard]] ObjectHandle as_const() const noexcept {
+        return ObjectHandle(entry_, true);
+    }
 
     /// Exact-type access; the caller retains this handle throughout use.
     /// Borrowed objects additionally require the application's lifetime contract.
@@ -94,6 +104,7 @@ public:
         }
         return nullptr;
     }
+
 private:
     friend class ObjectRegistry;
     ObjectHandle(std::shared_ptr<object_detail::Entry> entry, bool readonly) noexcept
@@ -107,8 +118,9 @@ private:
 class ObjectRegistry {
 public:
     explicit ObjectRegistry(std::pmr::memory_resource* resource = std::pmr::get_default_resource())
-        : entries_(resource), bases_(std::allocate_shared<object_detail::BaseConversions>(
-            std::pmr::polymorphic_allocator<object_detail::BaseConversions>(resource))) {}
+        : entries_(resource),
+          bases_(std::allocate_shared<object_detail::BaseConversions>(
+              std::pmr::polymorphic_allocator<object_detail::BaseConversions>(resource))) {}
     ObjectRegistry(const ObjectRegistry&) = delete;
     ObjectRegistry& operator=(const ObjectRegistry&) = delete;
     ~ObjectRegistry() {
@@ -121,20 +133,22 @@ public:
     /// Register a C++-checked base conversion for this registry. Duplicate
     /// registration is harmless, and existing handles see the new relationship.
     /// Register each desired (concrete source, base destination) pair explicitly.
-    template <class D, class B> requires object_detail::PublicBase<D, B>
+    template <class D, class B>
+        requires object_detail::PublicBase<D, B>
     void register_base() {
         for (const auto& conversion : *bases_)
             if (conversion.source == type_id<D>() && conversion.destination == type_id<B>())
                 return;
-        bases_->push_back({type_id<D>(), type_id<B>(), [](const void* address) noexcept -> const void* {
-            return static_cast<const B*>(static_cast<const D*>(address));
-        }});
+        bases_->push_back(
+            {type_id<D>(), type_id<B>(), [](const void* address) noexcept -> const void* {
+                 return static_cast<const B*>(static_cast<const D*>(address));
+             }});
     }
 
     template <class T, class... Args> [[nodiscard]] ObjectHandle make(Args&&... args) {
         static_assert(!std::is_const_v<T> && !std::is_volatile_v<T> && !std::is_array_v<T>);
         auto object = std::allocate_shared<T>(std::pmr::polymorphic_allocator<T>(resource()),
-                                               std::forward<Args>(args)...);
+                                              std::forward<Args>(args)...);
         return expose(*object, ObjectOwnership::owned, object);
     }
     template <class T> [[nodiscard]] ObjectHandle share(const std::shared_ptr<T>& object) {
@@ -145,7 +159,8 @@ public:
     /// Adopt a default-deleter unique pointer. A rejected registration leaves
     /// the caller's pointer intact; successful adoption retains the pointee.
     template <class T> [[nodiscard]] ObjectHandle adopt(std::unique_ptr<T>& source) {
-        static_assert(std::is_object_v<T> && !std::is_const_v<T> && !std::is_volatile_v<T> && !std::is_array_v<T>);
+        static_assert(std::is_object_v<T> && !std::is_const_v<T> && !std::is_volatile_v<T> &&
+                      !std::is_array_v<T>);
         if (!source)
             return {};
         // Allocate an empty holder first so registration failure cannot consume
@@ -159,15 +174,18 @@ public:
     }
     /// Transfer exclusive ownership out at a quiescent execution boundary.
     /// All retained views of this identity (including dependent views) expire.
-    template <class T> [[nodiscard]] std::unique_ptr<T> take_unique(const ObjectHandle& handle) noexcept {
-        static_assert(std::is_object_v<T> && !std::is_const_v<T> && !std::is_volatile_v<T> && !std::is_array_v<T>);
+    template <class T>
+    [[nodiscard]] std::unique_ptr<T> take_unique(const ObjectHandle& handle) noexcept {
+        static_assert(std::is_object_v<T> && !std::is_const_v<T> && !std::is_volatile_v<T> &&
+                      !std::is_array_v<T>);
         if (depth_ || collecting_ || !contains(handle) || handle.is_const() ||
             handle.type() != type_id<T>() || handle.ownership() != ObjectOwnership::exclusive)
             return {};
         auto& entry = *handle.entry_;
         // Only adopt<T> can create an exclusive entry, with this exact holder
         // type. The exact TypeId check above excludes base-class extraction.
-        auto* holder = const_cast<std::unique_ptr<T>*>(static_cast<const std::unique_ptr<T>*>(entry.owner.get()));
+        auto* holder = const_cast<std::unique_ptr<T>*>(
+            static_cast<const std::unique_ptr<T>*>(entry.owner.get()));
         entry.address = nullptr;
         auto result = std::move(*holder);
         entry.owner.reset();
@@ -226,13 +244,21 @@ public:
     public:
         Execution(const Execution&) = delete;
         Execution& operator=(const Execution&) = delete;
-        ~Execution() { if (--registry_.depth_ == 0) registry_.collect(); }
+        ~Execution() {
+            if (--registry_.depth_ == 0)
+                registry_.collect();
+        }
+
     private:
         friend class ObjectRegistry;
-        explicit Execution(ObjectRegistry& registry) noexcept : registry_(registry) { ++registry_.depth_; }
+        explicit Execution(ObjectRegistry& registry) noexcept : registry_(registry) {
+            ++registry_.depth_;
+        }
         ObjectRegistry& registry_;
     };
-    [[nodiscard]] Execution execution() noexcept { return Execution(*this); }
+    [[nodiscard]] Execution execution() noexcept {
+        return Execution(*this);
+    }
 
     /// Release registry-only entries. Never destroy during an active invocation.
     void collect() noexcept {
@@ -243,8 +269,9 @@ public:
         // other handles or interact with the registry.
         for (;;) {
             auto it = entries_.begin();
-            while (it != entries_.end() && (it->use_count() != 1 ||
-                   ((*it)->ownership == ObjectOwnership::borrowed && (*it)->address)))
+            while (it != entries_.end() &&
+                   (it->use_count() != 1 ||
+                    ((*it)->ownership == ObjectOwnership::borrowed && (*it)->address)))
                 ++it;
             if (it == entries_.end())
                 break;
@@ -256,15 +283,20 @@ public:
         }
         collecting_ = false;
     }
+
 private:
-    [[nodiscard]] std::pmr::memory_resource* resource() const noexcept { return entries_.get_allocator().resource(); }
-    template <class T> ObjectHandle expose(T& object, ObjectOwnership ownership, std::shared_ptr<const void> owner,
-                                         std::shared_ptr<object_detail::Entry> anchor = {}) {
+    [[nodiscard]] std::pmr::memory_resource* resource() const noexcept {
+        return entries_.get_allocator().resource();
+    }
+    template <class T>
+    ObjectHandle expose(T& object, ObjectOwnership ownership, std::shared_ptr<const void> owner,
+                        std::shared_ptr<object_detail::Entry> anchor = {}) {
         static_assert(std::is_object_v<T> && !std::is_volatile_v<T> && !std::is_array_v<T>);
         const auto address = static_cast<const void*>(std::addressof(object));
         const auto type = type_id<std::remove_const_t<T>>();
         for (const auto& entry : entries_) {
-            if (entry->address != address || entry->type != type || !object_detail::alive(entry.get()))
+            if (entry->address != address || entry->type != type ||
+                !object_detail::alive(entry.get()))
                 continue;
             // A second ownership policy or unrelated shared control block cannot
             // silently change the original object's lifetime contract.
@@ -278,7 +310,8 @@ private:
             return {};
         auto entry = std::allocate_shared<object_detail::Entry>(
             std::pmr::polymorphic_allocator<object_detail::Entry>(resource()),
-            object_detail::Entry{++object_detail::last_id, type, address, ownership, std::move(owner), bases_, !std::is_const_v<T>, std::move(anchor)});
+            object_detail::Entry{++object_detail::last_id, type, address, ownership,
+                                 std::move(owner), bases_, !std::is_const_v<T>, std::move(anchor)});
         entries_.push_back(entry);
         return ObjectHandle(std::move(entry), std::is_const_v<T>);
     }

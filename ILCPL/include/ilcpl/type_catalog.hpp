@@ -28,11 +28,21 @@ template <class T> constexpr const CNativeType& native_type() noexcept;
 /// Immutable descriptor; its address is stable for the lifetime of the program.
 class CNativeType {
 public:
-    constexpr TypeId id() const noexcept { return id_; }
-    constexpr TypeKind kind() const noexcept { return kind_; }
-    constexpr const CNativeType* component() const noexcept { return component_; }
-    constexpr bool is_const() const noexcept { return const_; }
-    constexpr bool is_volatile() const noexcept { return volatile_; }
+    constexpr TypeId id() const noexcept {
+        return id_;
+    }
+    constexpr TypeKind kind() const noexcept {
+        return kind_;
+    }
+    constexpr const CNativeType* component() const noexcept {
+        return component_;
+    }
+    constexpr bool is_const() const noexcept {
+        return const_;
+    }
+    constexpr bool is_volatile() const noexcept {
+        return volatile_;
+    }
 
 private:
     constexpr CNativeType(TypeId id, TypeKind kind, const CNativeType* component = nullptr,
@@ -53,9 +63,11 @@ private:
 template <class T> struct NativeDescriptor {
     static constexpr CNativeType make() noexcept {
         if constexpr (std::is_lvalue_reference_v<T>)
-            return {type_id<T>(), TypeKind::lvalue_reference, &native_type<std::remove_reference_t<T>>()};
+            return {type_id<T>(), TypeKind::lvalue_reference,
+                    &native_type<std::remove_reference_t<T>>()};
         else if constexpr (std::is_rvalue_reference_v<T>)
-            return {type_id<T>(), TypeKind::rvalue_reference, &native_type<std::remove_reference_t<T>>()};
+            return {type_id<T>(), TypeKind::rvalue_reference,
+                    &native_type<std::remove_reference_t<T>>()};
         else if constexpr (std::is_array_v<T>)
             return {type_id<T>(), TypeKind::opaque};
         else if constexpr (std::is_const_v<T> || std::is_volatile_v<T>)
@@ -101,7 +113,9 @@ public:
         return nullptr;
     }
 
-    [[nodiscard]] std::size_t size() const noexcept { return types_.size(); }
+    [[nodiscard]] std::size_t size() const noexcept {
+        return types_.size();
+    }
 
     [[nodiscard]] std::span<const CNativeType* const> types() const noexcept {
         return types_;

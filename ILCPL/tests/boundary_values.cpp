@@ -34,7 +34,8 @@ struct DistinctCategoryBinding {
                                      ilcpl::NumericCategory::floating_point, 64);
     }
     ilcpl::Number integer(std::int64_t value) const {
-        return capabilities.describe(ilcpl::NumericStorage{value}, ilcpl::NumericCategory::signed_integer, 64);
+        return capabilities.describe(ilcpl::NumericStorage{value},
+                                     ilcpl::NumericCategory::signed_integer, 64);
     }
 };
 
@@ -51,30 +52,33 @@ int main() {
     CHECK(!a.preference.width_bits);
     CHECK(b.preference.category == NumericCategory::floating_point);
     CHECK(b.preference.width_bits == 64);
-    const auto transported_integer = distinct.capabilities.describe(
-        NumericStorage{56.0L}, NumericCategory::integer, 32);
+    const auto transported_integer =
+        distinct.capabilities.describe(NumericStorage{56.0L}, NumericCategory::integer, 32);
     CHECK(transported_integer.storage == a.storage);
     CHECK(transported_integer.preference.category == NumericCategory::integer);
     CHECK(transported_integer.preference.width_bits == 32);
-    CHECK(single.capabilities.describe(NumericStorage{std::int64_t{56}},
-                                       NumericCategory::signed_integer, 64)
+    CHECK(single.capabilities
+              .describe(NumericStorage{std::int64_t{56}}, NumericCategory::signed_integer, 64)
               .preference.category == NumericCategory::unspecified);
     const auto c = distinct.integer(std::numeric_limits<std::int64_t>::min());
     CHECK(c.preference.category == NumericCategory::signed_integer);
     CHECK(c.preference.width_bits == 64);
     CHECK(std::get_if<std::int64_t>(&c.storage));
     CHECK(*std::get_if<std::int64_t>(&c.storage) == std::numeric_limits<std::int64_t>::min());
-    const auto u = distinct.capabilities.describe(
-        NumericStorage{std::numeric_limits<std::uint64_t>::max()}, NumericCategory::unsigned_integer, 64);
+    const auto u =
+        distinct.capabilities.describe(NumericStorage{std::numeric_limits<std::uint64_t>::max()},
+                                       NumericCategory::unsigned_integer, 64);
     CHECK(u.preference.category == NumericCategory::unsigned_integer);
     CHECK(*std::get_if<std::uint64_t>(&u.storage) == std::numeric_limits<std::uint64_t>::max());
     NumericCapabilities no_width{true, false, false, false};
-    const auto integral = no_width.describe(NumericStorage{std::int64_t{5}}, NumericCategory::signed_integer, 16);
+    const auto integral =
+        no_width.describe(NumericStorage{std::int64_t{5}}, NumericCategory::signed_integer, 16);
     CHECK(integral.preference.category == NumericCategory::integer);
     CHECK(!integral.preference.width_bits);
-    CHECK(no_width.describe(NumericStorage{std::uint64_t{5}}, NumericCategory::unsigned_integer, 32).preference.category ==
-          NumericCategory::integer);
-    CHECK(!distinct.capabilities.describe(NumericStorage{1.25L}, NumericCategory::floating_point).preference.width_bits);
+    CHECK(no_width.describe(NumericStorage{std::uint64_t{5}}, NumericCategory::unsigned_integer, 32)
+              .preference.category == NumericCategory::integer);
+    CHECK(!distinct.capabilities.describe(NumericStorage{1.25L}, NumericCategory::floating_point)
+               .preference.width_bits);
     const auto negative_zero = single.number(-0.0);
     CHECK(std::signbit(*std::get_if<long double>(&negative_zero.storage)));
     const auto inf = single.number(std::numeric_limits<double>::infinity());

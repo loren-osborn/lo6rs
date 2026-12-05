@@ -11,32 +11,85 @@
 #endif
 #endif
 
-#define CHECK(...) do { if (!(__VA_ARGS__)) { std::fprintf(stderr, "overload check failed at %d: %s\n", __LINE__, #__VA_ARGS__); return 1; } } while (false)
+#define CHECK(...)                                                                                 \
+    do {                                                                                           \
+        if (!(__VA_ARGS__)) {                                                                      \
+            std::fprintf(stderr, "overload check failed at %d: %s\n", __LINE__, #__VA_ARGS__);     \
+            return 1;                                                                              \
+        }                                                                                          \
+    } while (false)
 
 using namespace ilcpl;
 static int calls = 0;
-static int select_int(int) { ++calls; return 1; }
-static int select_short(short) { ++calls; return 2; }
-static int select_double(double) { ++calls; return 3; }
-static int select_float(float) { ++calls; return 4; }
-static int select_string(std::string_view) { ++calls; return 5; }
-static int select_long_long(long long) { ++calls; return 6; }
-static int select_unsigned(unsigned) { ++calls; return 7; }
-static int select_bool(bool) { ++calls; return 8; }
-static int sum(int a, int b) { ++calls; return a + b; }
-static int left(int, double) { ++calls; return 10; }
-static int right(double, int) { ++calls; return 11; }
-static double same_parameters(int) { ++calls; return 12; }
-static int no_args() { ++calls; return 13; }
-static std::string_view echo_default(std::string_view value) { ++calls; return value; }
+static int select_int(int) {
+    ++calls;
+    return 1;
+}
+static int select_short(short) {
+    ++calls;
+    return 2;
+}
+static int select_double(double) {
+    ++calls;
+    return 3;
+}
+static int select_float(float) {
+    ++calls;
+    return 4;
+}
+static int select_string(std::string_view) {
+    ++calls;
+    return 5;
+}
+static int select_long_long(long long) {
+    ++calls;
+    return 6;
+}
+static int select_unsigned(unsigned) {
+    ++calls;
+    return 7;
+}
+static int select_bool(bool) {
+    ++calls;
+    return 8;
+}
+static int sum(int a, int b) {
+    ++calls;
+    return a + b;
+}
+static int left(int, double) {
+    ++calls;
+    return 10;
+}
+static int right(double, int) {
+    ++calls;
+    return 11;
+}
+static double same_parameters(int) {
+    ++calls;
+    return 12;
+}
+static int no_args() {
+    ++calls;
+    return 13;
+}
+static std::string_view echo_default(std::string_view value) {
+    ++calls;
+    return value;
+}
 #if defined(__cpp_exceptions) || defined(_CPPUNWIND)
-static int fails(int) { ++calls; throw 1; }
+static int fails(int) {
+    ++calls;
+    throw 1;
+}
 #endif
 
 static BoundaryValue number(NumericStorage value, NumericPreference preference = {}) {
     return Number{value, preference};
 }
-static BoundaryValue text(const char* value) { return std::pmr::string(value); }
+static BoundaryValue text(const char* value) {
+    return std::pmr::string(value);
+}
 static bool result_is(const OverloadCallResult& result, int value) {
     if (!result || !result.invocation.value)
         return false;
@@ -72,9 +125,11 @@ int main() {
     CHECK(result_is(invoke_overload(std::array{s, ll, i}, args), 1));
     CHECK(result_is(invoke_overload(std::array{i, ll, s}, args), 1));
     CHECK(resolve_overload(std::array{i, u}, args).error == InvocationError::ambiguous_overload);
-    args[0] = number(std::int64_t{56}, {NumericCategory::signed_integer, sizeof(short) * CHAR_BIT, {}});
+    args[0] =
+        number(std::int64_t{56}, {NumericCategory::signed_integer, sizeof(short) * CHAR_BIT, {}});
     CHECK(result_is(invoke_overload(std::array{i, s}, args), 2));
-    args[0] = number(std::int64_t{56}, {NumericCategory::signed_integer, sizeof(int) * CHAR_BIT, {}});
+    args[0] =
+        number(std::int64_t{56}, {NumericCategory::signed_integer, sizeof(int) * CHAR_BIT, {}});
     CHECK(result_is(invoke_overload(std::array{ll, s}, args), 6));
     args[0] = number(56.0L, {NumericCategory::floating_point, sizeof(double) * CHAR_BIT, {}});
     CHECK(result_is(invoke_overload(std::array{f, d, i}, args), 3));
@@ -110,38 +165,61 @@ int main() {
     CHECK(resolve_overload({}, args).error == InvocationError::no_viable_overload);
     CHECK(resolve_overload(numeric, {}).rejected[0].error == InvocationError::wrong_arity);
     const auto before = calls;
-    const std::array<BoundaryValue, 2> two{number(std::int64_t{5}, {NumericCategory::integer, {}, {}}), number(std::int64_t{6}, {NumericCategory::integer, {}, {}})};
-    const std::array crossed{OverloadCandidate{CFunction::bind<&left>(catalog)}, OverloadCandidate{CFunction::bind<&right>(catalog)}};
+    const std::array<BoundaryValue, 2> two{
+        number(std::int64_t{5}, {NumericCategory::integer, {}, {}}),
+        number(std::int64_t{6}, {NumericCategory::integer, {}, {}})};
+    const std::array crossed{OverloadCandidate{CFunction::bind<&left>(catalog)},
+                             OverloadCandidate{CFunction::bind<&right>(catalog)}};
     CHECK(resolve_overload(crossed, two).error == InvocationError::ambiguous_overload);
     CHECK(calls == before);
     const std::array<BoundaryValue, 1> defaults{number(std::int64_t{7})};
     const OverloadCandidate with_default{CFunction::bind<&sum>(catalog), defaults};
-    CHECK(resolve_overload(std::array{i, with_default}, std::span{two}.first(1)).error == InvocationError::ambiguous_overload);
+    CHECK(resolve_overload(std::array{i, with_default}, std::span{two}.first(1)).error ==
+          InvocationError::ambiguous_overload);
     CHECK(result_is(invoke_overload(std::array{with_default}, std::span{two}.first(1)), 12));
     CHECK(result_is(invoke_overload(std::array{i, with_default}, two), 11));
     const auto dominant = resolve_overload(std::array{s, d, i}, std::span{two}.first(1));
     CHECK(dominant.selected() == 2 && dominant.best_candidates.size() == 1);
     const std::array<BoundaryValue, 2> all_defaults{two[0], two[1]};
-    CHECK(result_is(invoke_overload(std::array{OverloadCandidate{with_default.function, all_defaults}}, {}), 11));
+    CHECK(result_is(
+        invoke_overload(std::array{OverloadCandidate{with_default.function, all_defaults}}, {}),
+        11));
     const std::array<BoundaryValue, 1> invalid_default{text("invalid")};
-    const auto bad_default = resolve_overload(std::array{OverloadCandidate{with_default.function, invalid_default}}, std::span{two}.first(1));
+    const auto bad_default =
+        resolve_overload(std::array{OverloadCandidate{with_default.function, invalid_default}},
+                         std::span{two}.first(1));
     CHECK(!bad_default && bad_default.rejected[0].argument_index == 1);
-    CHECK(resolve_overload(std::array{OverloadCandidate{i.function, all_defaults}}, args).rejected[0].error == InvocationError::wrong_arity);
-    CHECK(resolve_overload(std::array{i, OverloadCandidate{CFunction::bind<&same_parameters>(catalog)}}, std::span{two}.first(1)).error == InvocationError::ambiguous_overload);
-    CHECK(result_is(invoke_overload(std::array{OverloadCandidate{CFunction::bind<&no_args>(catalog)}}, {}), 13));
+    CHECK(resolve_overload(std::array{OverloadCandidate{i.function, all_defaults}}, args)
+              .rejected[0]
+              .error == InvocationError::wrong_arity);
+    CHECK(resolve_overload(
+              std::array{i, OverloadCandidate{CFunction::bind<&same_parameters>(catalog)}},
+              std::span{two}.first(1))
+              .error == InvocationError::ambiguous_overload);
+    CHECK(result_is(
+        invoke_overload(std::array{OverloadCandidate{CFunction::bind<&no_args>(catalog)}}, {}),
+        13));
     std::pmr::monotonic_buffer_resource resource;
     const std::array<BoundaryValue, 1> string_default{std::pmr::string(120, 'x')};
-    const std::array echo{OverloadCandidate{CFunction::bind<&echo_default>(catalog), string_default}};
+    const std::array echo{
+        OverloadCandidate{CFunction::bind<&echo_default>(catalog), string_default}};
     const auto echoed = invoke_overload(echo, {}, {}, &resource);
     CHECK(echoed && echoed.resolution.best_candidates.get_allocator().resource() == &resource);
-    CHECK(std::get<std::pmr::string>(*echoed.invocation.value) == std::get<std::pmr::string>(string_default[0]));
-    CHECK(std::get<std::pmr::string>(*echoed.invocation.value).get_allocator().resource() == &resource);
-    const auto cast_string = cast_native(type_id<std::string_view>(), string_default[0], {}, &resource);
-    CHECK(cast_string && std::get<std::pmr::string>(*cast_string.value).get_allocator().resource() == &resource);
+    CHECK(std::get<std::pmr::string>(*echoed.invocation.value) ==
+          std::get<std::pmr::string>(string_default[0]));
+    CHECK(std::get<std::pmr::string>(*echoed.invocation.value).get_allocator().resource() ==
+          &resource);
+    const auto cast_string =
+        cast_native(type_id<std::string_view>(), string_default[0], {}, &resource);
+    CHECK(cast_string &&
+          std::get<std::pmr::string>(*cast_string.value).get_allocator().resource() == &resource);
 #if defined(__cpp_exceptions) || defined(_CPPUNWIND)
     const auto before_throw = calls;
-    const auto thrown = invoke_overload(std::array{d, OverloadCandidate{CFunction::bind<&fails>(catalog)}}, std::span{two}.first(1));
-    CHECK(thrown.resolution.selected() == 1 && thrown.invocation.error == InvocationError::native_exception);
+    const auto thrown =
+        invoke_overload(std::array{d, OverloadCandidate{CFunction::bind<&fails>(catalog)}},
+                        std::span{two}.first(1));
+    CHECK(thrown.resolution.selected() == 1 &&
+          thrown.invocation.error == InvocationError::native_exception);
     CHECK(calls == before_throw + 1);
 #endif
     return 0;

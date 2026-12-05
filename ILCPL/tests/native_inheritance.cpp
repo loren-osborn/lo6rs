@@ -7,35 +7,72 @@
 #error The no-runtime test must be compiled without RTTI or C++ exceptions.
 #endif
 #endif
-#define CHECK(...) do { if (!(__VA_ARGS__)) { std::fprintf(stderr, "inheritance check failed at %d: %s\n", __LINE__, #__VA_ARGS__); return 1; } } while (false)
+#define CHECK(...)                                                                                 \
+    do {                                                                                           \
+        if (!(__VA_ARGS__)) {                                                                      \
+            std::fprintf(stderr, "inheritance check failed at %d: %s\n", __LINE__, #__VA_ARGS__);  \
+            return 1;                                                                              \
+        }                                                                                          \
+    } while (false)
 using namespace ilcpl;
-struct Prefix { int prefix = 3; };
+struct Prefix {
+    int prefix = 3;
+};
 struct Base {
     int value = 7;
-    int read() const { return value; }
-    void write(int n) { value = n; }
-    int access() { return 1; }
-    int access() const { return 2; }
+    int read() const {
+        return value;
+    }
+    void write(int n) {
+        value = n;
+    }
+    int access() {
+        return 1;
+    }
+    int access() const {
+        return 2;
+    }
 };
 struct Derived : Prefix, Base {};
 struct VirtualDerived : virtual Base {};
 struct Further : Derived {};
-struct Constructed { int value; explicit Constructed(const Base& b) : value(b.value) {} };
+struct Constructed {
+    int value;
+    explicit Constructed(const Base& b) : value(b.value) {}
+};
 struct PrivateDerived : private Base {};
 struct Left : Base {};
 struct Right : Base {};
 struct Ambiguous : Left, Right {};
 struct Consumer {
-    int read(const Base& b) const { return b.read(); }
-    int ptr(const Base* b) const { return b ? b->read() : -1; }
-    void change(Base& b) const { b.write(14); }
-    int by_value(Base b) const { b.write(99); return b.read(); }
-    int choose(const Base&) const { return 1; }
-    int choose(const Derived&) const { return 2; }
-    int qualify(Base&) const { return 3; }
-    int qualify(const Base&) const { return 4; }
+    int read(const Base& b) const {
+        return b.read();
+    }
+    int ptr(const Base* b) const {
+        return b ? b->read() : -1;
+    }
+    void change(Base& b) const {
+        b.write(14);
+    }
+    int by_value(Base b) const {
+        b.write(99);
+        return b.read();
+    }
+    int choose(const Base&) const {
+        return 1;
+    }
+    int choose(const Derived&) const {
+        return 2;
+    }
+    int qualify(Base&) const {
+        return 3;
+    }
+    int qualify(const Base&) const {
+        return 4;
+    }
 };
-template <class D, class B> concept CanRegisterBase = requires(ObjectRegistry& r) { r.template register_base<D, B>(); };
+template <class D, class B>
+concept CanRegisterBase = requires(ObjectRegistry& r) { r.template register_base<D, B>(); };
 static_assert(CanRegisterBase<Derived, Base>);
 static_assert(!CanRegisterBase<PrivateDerived, Base>);
 static_assert(!CanRegisterBase<Ambiguous, Base>);
@@ -43,7 +80,8 @@ static_assert(!CanRegisterBase<Base, Derived>);
 static_assert(!CanRegisterBase<Base, Base>);
 static_assert(!CanRegisterBase<Derived, int>);
 static int result_int(const InvocationResult& result) {
-    if (!result || !result.value) return -999;
+    if (!result || !result.value)
+        return -999;
     return static_cast<int>(std::get<std::int64_t>(std::get<Number>(*result.value).storage));
 }
 int main() {
@@ -57,14 +95,17 @@ int main() {
     CHECK(getter.invoke(objects, derived, {}).error == InvocationError::invalid_receiver);
     objects.register_base<Derived, Base>();
     objects.register_base<Derived, Base>();
-    CHECK(!derived.get<Base>() && derived.get_compatible<Base>() == static_cast<Base*>(derived.get<Derived>()));
-    CHECK(derived.as_const().get_compatible<const Base>() == static_cast<const Base*>(derived.get<Derived>()));
+    CHECK(!derived.get<Base>() &&
+          derived.get_compatible<Base>() == static_cast<Base*>(derived.get<Derived>()));
+    CHECK(derived.as_const().get_compatible<const Base>() ==
+          static_cast<const Base*>(derived.get<Derived>()));
     CHECK(!derived.as_const().get_compatible<Base>());
     CHECK(result_int(getter.invoke(objects, derived, {})) == 7);
     const std::array<BoundaryValue, 1> arg{Number{std::int64_t{9}, {}}};
     CHECK(setter.invoke(objects, derived, arg));
     CHECK(derived.get<Derived>()->value == 9 && derived.get<Derived>()->prefix == 3);
-    CHECK(setter.invoke(objects, derived.as_const(), arg).error == InvocationError::invalid_receiver);
+    CHECK(setter.invoke(objects, derived.as_const(), arg).error ==
+          InvocationError::invalid_receiver);
     const auto read = CMethod::bind<&Consumer::read>(types);
     const auto ptr = CMethod::bind<&Consumer::ptr>(types);
     const auto change = CMethod::bind<&Consumer::change>(types);
@@ -78,25 +119,33 @@ int main() {
     CHECK(!change.invoke(objects, consumer, std::array<BoundaryValue, 1>{derived.as_const()}));
     CHECK(result_int(by_value.invoke(objects, consumer, object_arg)) == 99);
     CHECK(derived.get<Derived>()->value == 14);
-    const std::array<MethodCandidate, 2> overloads{{
-        {CMethod::bind<static_cast<int (Consumer::*)(const Base&) const>(&Consumer::choose)>(types)},
-        {CMethod::bind<static_cast<int (Consumer::*)(const Derived&) const>(&Consumer::choose)>(types)}}};
+    const std::array<MethodCandidate, 2> overloads{
+        {{CMethod::bind<static_cast<int (Consumer::*)(const Base&) const>(&Consumer::choose)>(
+             types)},
+         {CMethod::bind<static_cast<int (Consumer::*)(const Derived&) const>(&Consumer::choose)>(
+             types)}}};
     CHECK(result_int(invoke_method(objects, consumer, overloads, object_arg).invocation) == 2);
-    const std::array<MethodCandidate, 2> qualification{{
-        {CMethod::bind<static_cast<int (Consumer::*)(Base&) const>(&Consumer::qualify)>(types)},
-        {CMethod::bind<static_cast<int (Consumer::*)(const Base&) const>(&Consumer::qualify)>(types)}}};
+    const std::array<MethodCandidate, 2> qualification{
+        {{CMethod::bind<static_cast<int (Consumer::*)(Base&) const>(&Consumer::qualify)>(types)},
+         {CMethod::bind<static_cast<int (Consumer::*)(const Base&) const>(&Consumer::qualify)>(
+             types)}}};
     CHECK(result_int(invoke_method(objects, consumer, qualification, object_arg).invocation) == 3);
-    CHECK(result_int(invoke_method(objects, consumer, qualification, std::array<BoundaryValue, 1>{derived.as_const()}).invocation) == 4);
-    const std::array<MethodCandidate, 2> receivers{{
-        {CMethod::bind<static_cast<int (Base::*)()>(&Base::access)>(types)},
-        {CMethod::bind<static_cast<int (Base::*)() const>(&Base::access)>(types)}}};
+    CHECK(result_int(invoke_method(objects, consumer, qualification,
+                                   std::array<BoundaryValue, 1>{derived.as_const()})
+                         .invocation) == 4);
+    const std::array<MethodCandidate, 2> receivers{
+        {{CMethod::bind<static_cast<int (Base::*)()>(&Base::access)>(types)},
+         {CMethod::bind<static_cast<int (Base::*)() const>(&Base::access)>(types)}}};
     CHECK(result_int(invoke_method(objects, derived, receivers, {}).invocation) == 1);
     CHECK(result_int(invoke_method(objects, derived.as_const(), receivers, {}).invocation) == 2);
-    const auto constructed = CConstructor::bind<Constructed, const Base&>(types).invoke(objects, object_arg);
-    CHECK(constructed && std::get<ObjectHandle>(*constructed.value).get<Constructed>()->value == 14);
+    const auto constructed =
+        CConstructor::bind<Constructed, const Base&>(types).invoke(objects, object_arg);
+    CHECK(constructed &&
+          std::get<ObjectHandle>(*constructed.value).get<Constructed>()->value == 14);
     auto base = objects.make<Base>();
     CHECK(!base.get_compatible<Derived>());
-    CHECK(result_int(invoke_method(objects, consumer, overloads, std::array<BoundaryValue, 1>{base}).invocation) == 1);
+    CHECK(result_int(invoke_method(objects, consumer, overloads, std::array<BoundaryValue, 1>{base})
+                         .invocation) == 1);
     const std::array<NamedProperty, 1> properties{{{"value", getter, setter}}};
     const std::array<MethodCandidate, 1> methods{{{getter}}};
     const std::array<NamedMethod, 1> groups{{{"read", methods}}};

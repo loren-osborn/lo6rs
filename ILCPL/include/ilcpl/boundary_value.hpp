@@ -17,7 +17,13 @@ namespace ilcpl {
 /// semantic numeric category. No integral value is forced through a float.
 using NumericStorage = std::variant<std::int64_t, std::uint64_t, long double>;
 
-enum class NumericCategory { unspecified, integer, signed_integer, unsigned_integer, floating_point };
+enum class NumericCategory {
+    unspecified,
+    integer,
+    signed_integer,
+    unsigned_integer,
+    floating_point
+};
 
 struct NumericPreference {
     NumericCategory category = NumericCategory::unspecified;
@@ -48,8 +54,8 @@ struct NumericCapabilities {
                 if (prefers_floating_width)
                     preference.width_bits = source_width_bits;
             } else if (source_category != NumericCategory::unspecified) {
-                preference.category = distinguishes_integer_signedness ? source_category
-                                                                        : NumericCategory::integer;
+                preference.category =
+                    distinguishes_integer_signedness ? source_category : NumericCategory::integer;
                 if (prefers_integer_width)
                     preference.width_bits = source_width_bits;
             }
@@ -72,6 +78,7 @@ struct EnumerationValue {
 
 /// Direct boundary values and retained native object/callable handles. Omitted
 /// arguments and undefined remain separate decisions.
-using BoundaryValue = std::variant<Null, bool, Number, std::pmr::string, EnumerationValue, ObjectHandle, CallableHandle>;
+using BoundaryValue = std::variant<Null, bool, Number, std::pmr::string, EnumerationValue,
+                                   ObjectHandle, CallableHandle>;
 
 } // namespace ilcpl

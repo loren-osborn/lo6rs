@@ -10,18 +10,43 @@
 #endif
 #endif
 
-#define CHECK(...) do { if (!(__VA_ARGS__)) { std::fprintf(stderr, "native function check failed at %d: %s\n", __LINE__, #__VA_ARGS__); return 1; } } while (false)
+#define CHECK(...)                                                                                 \
+    do {                                                                                           \
+        if (!(__VA_ARGS__)) {                                                                      \
+            std::fprintf(stderr, "native function check failed at %d: %s\n", __LINE__,             \
+                         #__VA_ARGS__);                                                            \
+            return 1;                                                                              \
+        }                                                                                          \
+    } while (false)
 
 using namespace ilcpl;
 static unsigned calls = 0;
-static int add(int x, int y) { ++calls; return x + y; }
-static void record(bool enabled) noexcept { if (enabled) ++calls; }
-static std::uint64_t maximum() { return std::numeric_limits<std::uint64_t>::max(); }
-static std::nullptr_t nothing() { return nullptr; }
-static std::string_view echo(std::string_view value) { return value; }
-struct Math { static double twice(double x) { return x * 2; } };
+static int add(int x, int y) {
+    ++calls;
+    return x + y;
+}
+static void record(bool enabled) noexcept {
+    if (enabled)
+        ++calls;
+}
+static std::uint64_t maximum() {
+    return std::numeric_limits<std::uint64_t>::max();
+}
+static std::nullptr_t nothing() {
+    return nullptr;
+}
+static std::string_view echo(std::string_view value) {
+    return value;
+}
+struct Math {
+    static double twice(double x) {
+        return x * 2;
+    }
+};
 #if defined(__cpp_exceptions) || defined(_CPPUNWIND)
-static int throws() { throw 7; }
+static int throws() {
+    throw 7;
+}
 #endif
 
 int main() {
@@ -40,7 +65,8 @@ int main() {
     CHECK(n && std::get<std::int64_t>(n->storage) == 7);
     CHECK(n->preference.native_type == type_id<int>());
     CHECK(calls == 1);
-    CHECK(sum.invoke(std::span<const BoundaryValue>{args}.first(1)).error == InvocationError::wrong_arity);
+    CHECK(sum.invoke(std::span<const BoundaryValue>{args}.first(1)).error ==
+          InvocationError::wrong_arity);
     auto bad = args;
     bad[1] = std::pmr::string("not a number");
     const auto invalid = sum.invoke(bad);
@@ -62,7 +88,8 @@ int main() {
     const auto null_result = CFunction::bind<&nothing>(catalog).invoke({});
     CHECK(null_result && null_result.value && std::holds_alternative<Null>(*null_result.value));
     const auto max = CFunction::bind<&maximum>(catalog).invoke({});
-    CHECK(max && std::get<std::uint64_t>(std::get<Number>(*max.value).storage) == std::numeric_limits<std::uint64_t>::max());
+    CHECK(max && std::get<std::uint64_t>(std::get<Number>(*max.value).storage) ==
+                     std::numeric_limits<std::uint64_t>::max());
     const auto twice = CFunction::bind<&Math::twice>(catalog);
     const std::array<BoundaryValue, 1> fraction{Number{1.5L, {}}};
     const auto doubled = twice.invoke(fraction);

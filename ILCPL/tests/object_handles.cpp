@@ -9,13 +9,21 @@
 #endif
 #endif
 
-#define CHECK(...) do { if (!(__VA_ARGS__)) { std::fprintf(stderr, "handle check failed at %d: %s\n", __LINE__, #__VA_ARGS__); return 1; } } while (false)
+#define CHECK(...)                                                                                 \
+    do {                                                                                           \
+        if (!(__VA_ARGS__)) {                                                                      \
+            std::fprintf(stderr, "handle check failed at %d: %s\n", __LINE__, #__VA_ARGS__);       \
+            return 1;                                                                              \
+        }                                                                                          \
+    } while (false)
 using namespace ilcpl;
 struct Item {
     int* destroyed;
     int value;
     Item(int& count, int n) : destroyed(&count), value(n) {}
-    ~Item() { ++*destroyed; }
+    ~Item() {
+        ++*destroyed;
+    }
 };
 int main() {
     int destroyed = 0;
@@ -35,7 +43,9 @@ int main() {
         auto outer = registry.execution();
         {
             auto inner = registry.execution();
-            owned = {}; readonly = {}; boundary = Null{};
+            owned = {};
+            readonly = {};
+            boundary = Null{};
             registry.collect();
             CHECK(destroyed == 0);
         }
@@ -44,7 +54,8 @@ int main() {
     CHECK(destroyed == 1);
     auto next = second.make<Item>(destroyed, 8);
     CHECK(next.id() > id);
-    next = {}; second.collect();
+    next = {};
+    second.collect();
     CHECK(destroyed == 2);
     {
         Item item(destroyed, 9);
@@ -69,9 +80,12 @@ int main() {
         auto again = registry.share(shared);
         CHECK(handle.id() == again.id());
         CHECK(!registry.invalidate(handle));
-        shared.reset(); handle = {}; registry.collect();
+        shared.reset();
+        handle = {};
+        registry.collect();
         CHECK(destroyed == 3 && again.get<Item>()->value == 10);
-        again = {}; registry.collect();
+        again = {};
+        registry.collect();
         CHECK(destroyed == 4);
     }
     CHECK(!registry.share(std::shared_ptr<Item>{}));

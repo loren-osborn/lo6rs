@@ -17,7 +17,9 @@ public:
     SharedState(const SharedState&) = delete;
     SharedState& operator=(const SharedState&) = delete;
 
-    [[nodiscard]] std::size_t size() const noexcept { return entries_.size(); }
+    [[nodiscard]] std::size_t size() const noexcept {
+        return entries_.size();
+    }
     bool set(std::string_view name, const BoundaryValue& value) {
         if (name.empty() || !valid(value))
             return false;
@@ -29,10 +31,12 @@ public:
                 return true;
             }
         }
-        entries_.push_back({std::pmr::string(name, entries_.get_allocator().resource()), std::move(replacement)});
+        entries_.push_back(
+            {std::pmr::string(name, entries_.get_allocator().resource()), std::move(replacement)});
         return true;
     }
-    [[nodiscard]] std::optional<BoundaryValue> get(std::string_view name,
+    [[nodiscard]] std::optional<BoundaryValue>
+    get(std::string_view name,
         std::pmr::memory_resource* resource = std::pmr::get_default_resource()) const {
         for (const auto& entry : entries_)
             if (entry.name == name)
@@ -51,7 +55,10 @@ public:
         }
         return {};
     }
-    bool erase(std::string_view name) { return take(name).has_value(); }
+    bool erase(std::string_view name) {
+        return take(name).has_value();
+    }
+
 private:
     static bool valid(const BoundaryValue& value) noexcept {
         if (const auto* object = std::get_if<ObjectHandle>(&value))
@@ -65,7 +72,10 @@ private:
             return std::pmr::string(*text, resource);
         return value;
     }
-    struct Entry { std::pmr::string name; BoundaryValue value; };
+    struct Entry {
+        std::pmr::string name;
+        BoundaryValue value;
+    };
     std::pmr::vector<Entry> entries_;
 };
 

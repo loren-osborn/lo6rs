@@ -8,7 +8,14 @@
 #error The no-runtime test must be compiled without RTTI or C++ exceptions.
 #endif
 #endif
-#define CHECK(...) do { if (!(__VA_ARGS__)) { std::fprintf(stderr, "native ownership check failed at %d: %s\n", __LINE__, #__VA_ARGS__); return 1; } } while (false)
+#define CHECK(...)                                                                                 \
+    do {                                                                                           \
+        if (!(__VA_ARGS__)) {                                                                      \
+            std::fprintf(stderr, "native ownership check failed at %d: %s\n", __LINE__,            \
+                         #__VA_ARGS__);                                                            \
+            return 1;                                                                              \
+        }                                                                                          \
+    } while (false)
 using namespace ilcpl;
 struct Item {
     int* destroyed;
@@ -16,20 +23,40 @@ struct Item {
     Item(int& count, int n) : destroyed(&count), value(n) {}
     Item(const Item&) = delete;
     Item(Item&&) = delete;
-    ~Item() { ++*destroyed; }
-    int& cell() { return value; }
+    ~Item() {
+        ++*destroyed;
+    }
+    int& cell() {
+        return value;
+    }
 };
 static int factory_destroyed = 0;
-static std::unique_ptr<Item> create(int n) { return std::make_unique<Item>(factory_destroyed, n); }
-static std::unique_ptr<Item> empty() { return {}; }
-static std::shared_ptr<Item> create_shared(int n) { return std::make_shared<Item>(factory_destroyed, n); }
-static std::shared_ptr<Item> empty_shared() { return {}; }
+static std::unique_ptr<Item> create(int n) {
+    return std::make_unique<Item>(factory_destroyed, n);
+}
+static std::unique_ptr<Item> empty() {
+    return {};
+}
+static std::shared_ptr<Item> create_shared(int n) {
+    return std::make_shared<Item>(factory_destroyed, n);
+}
+static std::shared_ptr<Item> empty_shared() {
+    return {};
+}
 static std::shared_ptr<Item> shared_source;
-static std::shared_ptr<const Item> get_const_shared() { return shared_source; }
-static std::shared_ptr<Item> get_shared() { return shared_source; }
+static std::shared_ptr<const Item> get_const_shared() {
+    return shared_source;
+}
+static std::shared_ptr<Item> get_shared() {
+    return shared_source;
+}
 struct Factory {
-    std::unique_ptr<Item> create_item(int n) const { return create(n); }
-    std::shared_ptr<Item> create_shared_item(int n) const { return create_shared(n); }
+    std::unique_ptr<Item> create_item(int n) const {
+        return create(n);
+    }
+    std::shared_ptr<Item> create_shared_item(int n) const {
+        return create_shared(n);
+    }
 };
 static ObjectHandle result_handle(const InvocationResult& result) {
     if (result && result.value)
@@ -44,7 +71,8 @@ int main() {
     std::unique_ptr<Item> source = std::make_unique<Item>(destroyed, 7);
     auto* address = source.get();
     auto handle = objects.adopt(source);
-    CHECK(handle && !source && handle.get<Item>() == address && handle.ownership() == ObjectOwnership::exclusive);
+    CHECK(handle && !source && handle.get<Item>() == address &&
+          handle.ownership() == ObjectOwnership::exclusive);
     auto view = handle.as_const();
     const auto cell = CMethod::bind<&Item::cell, ReturnLifetime::receiver>(types);
     auto alias = result_handle(cell.invoke(objects, handle, {}));
@@ -65,7 +93,8 @@ int main() {
     auto moved_back = objects.adopt(result);
     CHECK(moved_back && moved_back.id() != handle.id() && !result);
     CHECK(!handle && !alias);
-    moved_back = {}; objects.collect();
+    moved_back = {};
+    objects.collect();
     CHECK(destroyed == 1);
     CHECK(!objects.adopt(result));
     {
@@ -78,12 +107,15 @@ int main() {
     CHECK(destroyed == 2);
     auto ordinary = objects.make<Item>(destroyed, 10);
     CHECK(!objects.take_unique<Item>(ordinary));
-    ordinary = {}; objects.collect();
+    ordinary = {};
+    objects.collect();
     CHECK(destroyed == 3);
     auto shared = std::make_shared<Item>(destroyed, 11);
     auto shared_handle = objects.share(shared);
     CHECK(!objects.take_unique<Item>(shared_handle));
-    shared_handle = {}; shared.reset(); objects.collect();
+    shared_handle = {};
+    shared.reset();
+    objects.collect();
     CHECK(destroyed == 4);
     const auto factory = CFunction::bind<&create>(types);
     const auto nothing = CFunction::bind<&empty>(types);
@@ -93,7 +125,8 @@ int main() {
     CHECK(!factory.invoke(objects, std::array<BoundaryValue, 1>{Null{}}));
     CHECK(factory_destroyed == 0);
     auto returned = result_handle(factory.invoke(objects, argument));
-    CHECK(returned && returned.ownership() == ObjectOwnership::exclusive && returned.get<Item>()->value == 23);
+    CHECK(returned && returned.ownership() == ObjectOwnership::exclusive &&
+          returned.get<Item>()->value == 23);
     auto extracted = objects.take_unique<Item>(returned);
     CHECK(extracted && !returned && factory_destroyed == 0);
     extracted.reset();
@@ -103,7 +136,8 @@ int main() {
     auto instance = objects.make<Factory>();
     auto member_result = result_handle(method.invoke(objects, instance, argument));
     CHECK(member_result && member_result.ownership() == ObjectOwnership::exclusive);
-    member_result = {}; objects.collect();
+    member_result = {};
+    objects.collect();
     CHECK(factory_destroyed == 2);
 
     const auto shared_factory = CFunction::bind<&create_shared>(types);
@@ -115,7 +149,8 @@ int main() {
     auto fresh = result_handle(shared_factory.invoke(objects, argument));
     CHECK(fresh && fresh.ownership() == ObjectOwnership::shared && fresh.get<Item>()->value == 23);
     CHECK(!objects.take_unique<Item>(fresh));
-    fresh = {}; objects.collect();
+    fresh = {};
+    objects.collect();
     CHECK(factory_destroyed == 3);
     auto shared_null = shared_nothing.invoke(objects, {});
     CHECK(shared_null && shared_null.value && std::holds_alternative<Null>(*shared_null.value));
@@ -127,13 +162,17 @@ int main() {
     CHECK(readonly && readonly.id() == same.id() && readonly.is_const());
     CHECK(!readonly.get<Item>() && readonly.get<const Item>()->value == 42);
     shared_source.reset();
-    same = {}; original_shared = {}; objects.collect();
+    same = {};
+    original_shared = {};
+    objects.collect();
     CHECK(factory_destroyed == 3);
-    readonly = {}; objects.collect();
+    readonly = {};
+    objects.collect();
     CHECK(factory_destroyed == 4);
     auto shared_member = result_handle(shared_method.invoke(objects, instance, argument));
     CHECK(shared_member && shared_member.ownership() == ObjectOwnership::shared);
-    shared_member = {}; objects.collect();
+    shared_member = {};
+    objects.collect();
     CHECK(factory_destroyed == 5);
 
     shared_source = create_shared(9);
