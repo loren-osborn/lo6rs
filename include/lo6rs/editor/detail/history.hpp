@@ -36,11 +36,11 @@ class CHistory {
     // have changed an object since the history entry was recorded).
     static void apply_batch(const Batch& batch, Replay direction) {
         const bool forward = direction == Replay::redo;
-        struct Applied {
+        struct CApplied {
             std::size_t index;
             memory::any previous;
         };
-        memory::Vector<Applied> applied;
+        memory::Vector<CApplied> applied;
         applied.reserve(batch.size());
         for (auto& c : batch)
             (void)c.object.get();

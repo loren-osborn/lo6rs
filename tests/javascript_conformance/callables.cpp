@@ -49,7 +49,7 @@ void retained_callable_lifetime() {
 // A host callable is a registered instance, not a fresh copy per invocation.
 void host_callable_state() {
     TestEngine js;
-    js.bind_host_callable("counter", [count = 0](const Array& args) mutable -> Value {
+    js.bind_host_callable("counter", [count = 0](const Array& args) mutable -> CValue {
         if (!args.empty())
             throw std::invalid_argument("counter takes no arguments");
         return static_cast<double>(++count);
@@ -57,12 +57,12 @@ void host_callable_state() {
     CHECK(std::get<double>(js.evaluate("lo6rsHost.call('counter')")) == 1);
     THROWS(js.evaluate("lo6rsHost.call('counter', 1)"));
     CHECK(std::get<double>(js.evaluate("lo6rsHost.call('counter')")) == 2);
-    THROWS(js.bind_host_callable("counter", [](const Array&) -> Value { return {}; }));
+    THROWS(js.bind_host_callable("counter", [](const Array&) -> CValue { return {}; }));
     CHECK(std::get<double>(js.evaluate("lo6rsHost.call('counter')")) == 3);
     THROWS(js.bind_host_callable("empty", {}));
-    THROWS(js.bind_host_callable("__lo6rs_private", [](const Array&) -> Value { return {}; }));
+    THROWS(js.bind_host_callable("__lo6rs_private", [](const Array&) -> CValue { return {}; }));
     THROWS(js.evaluate("lo6rsHost.call('missing')"));
-    js.bind_host_callable("echo", [](const Array& args) -> Value { return args; });
+    js.bind_host_callable("echo", [](const Array& args) -> CValue { return args; });
     CHECK(std::get<bool>(js.evaluate("var r=lo6rsHost.call('echo',null,true,3,'x',[4]); "
                                      "r.length===5 && r[0]===null && r[1]===true && "
                                      "r[2]===3 && r[3]==='x' && r[4][0]===4")));

@@ -9,19 +9,19 @@
 namespace lo6rs::resources {
 namespace catalog_detail {
 template <class... All, class... D>
-consteval bool known_dependencies(Dependencies<All...>, Dependencies<D...>) {
-    return (contains_dependency<D>(Dependencies<All...>{}) && ...);
+consteval bool known_dependencies(CDependencies<All...>, CDependencies<D...>) {
+    return (contains_dependency<D>(CDependencies<All...>{}) && ...);
 }
 template <class... T> struct CUniqueTags;
 template <> struct CUniqueTags<> : std::true_type {};
 template <class T, class... U>
 struct CUniqueTags<T, U...>
     : std::bool_constant<(!(std::same_as<T, U> || ...)) && CUniqueTags<U...>::value> {};
-template <class From, class... All> consteval auto row(Dependencies<All...>) {
+template <class From, class... All> consteval auto row(CDependencies<All...>) {
     return std::array<bool, sizeof...(All)>{
         contains_dependency<All>(typename From::dependencies{})...};
 }
-template <class... Tags> consteval auto sort_tags(Dependencies<Tags...> all) {
+template <class... Tags> consteval auto sort_tags(CDependencies<Tags...> all) {
     constexpr auto n = sizeof...(Tags);
     static_assert((known_dependencies(all, typename Tags::dependencies{}) && ...),
                   "missing resource list prerequisite");
@@ -51,7 +51,7 @@ template <class... Tags> consteval auto sort_tags(Dependencies<Tags...> all) {
 } // namespace catalog_detail
 /// Enumerates prerequisite catalogs first and purges them in reverse order.
 template <class... Lists> class CMasterResourceList : public CListBase {
-    using Tags = Dependencies<typename Lists::tag...>;
+    using Tags = CDependencies<typename Lists::tag...>;
     static_assert(catalog_detail::CUniqueTags<typename Lists::tag...>::value,
                   "duplicate resource list tag");
     static constexpr auto sorted = catalog_detail::sort_tags(Tags{});

@@ -19,7 +19,7 @@ public:
     }
 };
 void format_cases() {
-    Record a, b;
+    CRecord a, b;
     a.next = &b;
     b.next = &a;
     for (auto grammar : {StreamGrammar::TEXT, StreamGrammar::WIRE}) {
@@ -31,7 +31,7 @@ void format_cases() {
         f.write_graph(actual, a);
         CHECK(actual.str() == expected.str());
         auto graph = f.read_graph_strict(actual);
-        check(dynamic_cast<Record&>(graph.root()));
+        check(dynamic_cast<CRecord&>(graph.root()));
     }
     auto config = CStreamConfiguration::native(StreamGrammar::TEXT);
     config.values.strings = std::make_shared<ReversedQuoted>();
@@ -40,7 +40,7 @@ void format_cases() {
     custom.write_graph(text, a);
     CHECK(text.str().find("detaeper") != std::string::npos);
     auto graph = custom.read_graph_strict(text);
-    check(dynamic_cast<Record&>(graph.root()));
+    check(dynamic_cast<CRecord&>(graph.root()));
     // Binary grammar can use the very same consumer-defined textual piece.
     auto bin = CBinaryConfiguration::dictionary();
     bin.revision = 2;
@@ -58,7 +58,7 @@ void format_cases() {
     hybrid.write_graph(data, a);
     CHECK(data.str().find("detaeper") != std::string::npos);
     auto h = hybrid.read_graph_strict(data);
-    check(dynamic_cast<Record&>(h.root()));
+    check(dynamic_cast<CRecord&>(h.root()));
     // Externally identified bare streams may also use custom representations.
     auto bare = CBinaryConfiguration::packed();
     bare.value_components = CStreamValueConfiguration::packed();
@@ -68,7 +68,7 @@ void format_cases() {
     std::stringstream bare_data;
     external.write_graph(bare_data, a);
     auto bare_graph = external.read_graph_strict(bare_data);
-    check(dynamic_cast<Record&>(bare_graph.root()));
+    check(dynamic_cast<CRecord&>(bare_graph.root()));
     auto bad = CBinaryConfiguration::dictionary();
     bad.value_components = config.values;
     THROWS(CCompiledBinaryFormat(bad)); // never mislabel a custom layout as revision 1

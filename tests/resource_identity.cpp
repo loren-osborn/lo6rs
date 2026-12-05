@@ -19,7 +19,7 @@ using namespace lo6rs::serialization;
         CHECK(caught);                                                                             \
     } while (false)
 struct Tag {
-    using dependencies = Dependencies<>;
+    using dependencies = CDependencies<>;
 };
 using Catalog = DynamicResourceList<int, Tag>;
 Catalog* current = nullptr;

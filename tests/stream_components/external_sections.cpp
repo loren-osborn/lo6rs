@@ -81,7 +81,7 @@ public:
     }
 };
 void external_sections() {
-    Record a, b;
+    CRecord a, b;
     a.next = &b;
     b.next = &a;
     auto config = CBinaryConfiguration::dictionary();
@@ -102,7 +102,7 @@ void external_sections() {
     format.write_graph(out, a);
     auto bytes = out.str();
     auto graph = format.read_graph_strict(out);
-    check(dynamic_cast<Record&>(graph.root()));
+    check(dynamic_cast<CRecord&>(graph.root()));
     std::istringstream metadata(bytes);
     auto info = format.inspect(metadata);
     CHECK(info.section_offsets[2] < info.extra_section_offsets.at("extra"));

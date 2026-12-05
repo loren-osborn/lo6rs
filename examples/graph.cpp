@@ -60,7 +60,7 @@ int main(int argc, char** argv) {
         if (target.weight != 7)
             throw std::runtime_error("undo failed");
         if (argc > 1 && std::string_view(argv[1]) == "--inspect") {
-            metadata::Snapshot snapshot;
+            metadata::CSnapshot snapshot;
             snapshot.attach(editor);
             editor::CStreamBackend backend(std::cin, std::cout);
             editor.present(backend);

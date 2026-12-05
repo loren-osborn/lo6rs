@@ -25,7 +25,7 @@ struct Child : Parent {
 };
 LO6RS_BEGIN_CLASS(Child, "Child")
 LO6RS_END_CLASS() LO6RS_BEGIN_CLASS(Parent, "Parent") LO6RS_END_CLASS() struct OtherTag {
-    using dependencies = Dependencies<CClassListTag>;
+    using dependencies = CDependencies<CClassListTag>;
 };
 int main() {
     try {

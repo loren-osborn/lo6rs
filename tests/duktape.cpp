@@ -31,7 +31,7 @@ static void node_realm_lifetime() {
     {
         CNodeEngine engine(test_env, realm, evaluator);
         THROWS(CNodeEngine(test_env, realm, evaluator));
-        engine.bind_host_callable("sample", [](const Array&) -> Value { return 9.0; });
+        engine.bind_host_callable("sample", [](const Array&) -> CValue { return 9.0; });
         CHECK(std::get<double>(engine.evaluate("lo6rsHost.call('sample')")) == 9);
         engine.evaluate("var held=function(){return 19;}; void 0;");
         saved = engine.retain_global_callable("held");

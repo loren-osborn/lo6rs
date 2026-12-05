@@ -18,7 +18,7 @@ public:
     }
 };
 void empty_auxiliary_sections() {
-    Record a, b;
+    CRecord a, b;
     a.next = &b;
     b.next = &a;
     auto config = CBinaryConfiguration::dictionary();
@@ -33,7 +33,7 @@ void empty_auxiliary_sections() {
         std::stringstream out;
         f.write_graph(out, a);
         auto graph = f.read_graph_strict(out);
-        check(dynamic_cast<Record&>(graph.root()));
+        check(dynamic_cast<CRecord&>(graph.root()));
         std::istringstream metadata(out.str());
         CHECK(f.inspect(metadata).extra_section_offsets.contains("empty"));
     }

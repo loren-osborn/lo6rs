@@ -51,31 +51,31 @@ int main() try {
 
     auto token = [](std::size_t) -> CObjectToken { throw std::logic_error("unexpected token"); };
     auto text = [](std::size_t) { return std::string("counter"); };
-    auto empty_args = [](std::size_t) -> Value { return Array{}; };
-    bridge.bind_host_callable("counter", [count = 0](const Array&) mutable -> Value {
+    auto empty_args = [](std::size_t) -> CValue { return Array{}; };
+    bridge.bind_host_callable("counter", [count = 0](const Array&) mutable -> CValue {
         return static_cast<double>(++count);
     });
     auto call = [&](auto read) {
         return std::get<double>(
-            std::get<Value>(bridge.operation(Operation::host_call, 3, token, text, read)));
+            std::get<CValue>(bridge.operation(Operation::host_call, 3, token, text, read)));
     };
     CHECK(call(empty_args) == 1);
     // Decoding can enter trusted script and insert operations, rehashing the
     // registry. The selected callable must remain valid and retain its state.
-    CHECK(call([&](std::size_t) -> Value {
+    CHECK(call([&](std::size_t) -> CValue {
               for (int i = 0; i < 256; ++i)
                   bridge.bind_host_callable("extra" + std::to_string(i),
-                                            [](const Array&) -> Value { return {}; });
+                                            [](const Array&) -> CValue { return {}; });
               return Array{};
           }) == 2);
-    rejects([&] { (void)call([](std::size_t) -> Value { return 0.; }); });
+    rejects([&] { (void)call([](std::size_t) -> CValue { return 0.; }); });
     CHECK(call(empty_args) == 3);
     rejects(
-        [&] { bridge.bind_host_callable("counter", [](const Array&) -> Value { return {}; }); });
+        [&] { bridge.bind_host_callable("counter", [](const Array&) -> CValue { return {}; }); });
     rejects([&] { bridge.bind_host_callable("empty", {}); });
     rejects([&] { (void)other.operation(Operation::host_call, 3, token, text, empty_args); });
     // Invalid arities must not attempt to decode any arguments.
-    auto unexpected = [](std::size_t) -> Value { throw std::logic_error("unexpected value"); };
+    auto unexpected = [](std::size_t) -> CValue { throw std::logic_error("unexpected value"); };
     auto unexpected_text = [](std::size_t) -> std::string {
         throw std::logic_error("unexpected text");
     };

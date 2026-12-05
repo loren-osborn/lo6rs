@@ -19,13 +19,13 @@ using namespace lo6rs::serialization;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-struct Record : CObject {
+struct CRecord : CObject {
     std::int32_t number = 0x12345678;
     bool flag = true;
     std::string name = "A\n\"B";
-    LO6RS_DECLARE_CLASS(Record, CObject);
+    LO6RS_DECLARE_CLASS(CRecord, CObject);
 };
-LO6RS_BEGIN_CLASS(Record, "Record")
+LO6RS_BEGIN_CLASS_NAMED(CRecord, "Record", "Record")
 LO6RS_PROPERTY(number, "Number", integer_type<std::int32_t>());
 LO6RS_PROPERTY(flag, "Flag", boolean_type());
 LO6RS_PROPERTY(name, "Name", string_type());
@@ -44,7 +44,7 @@ int main() {
         CHECK(formats().front() == &format<CText>());
         CHECK(format<CText>().sequence_has_item && format<CText>().tree_class_read &&
               format<CText>().inline_graph && format<CText>().named_enumerations);
-        Record r;
+        CRecord r;
         std::ostringstream text, bin, wire;
         write_object(text, r, format<CText>());
         write_object(bin, r, format<CBinary>());
@@ -62,7 +62,7 @@ int main() {
             write_object(s, r, *f);
             Nonseekable buf(s.str());
             std::istream in(&buf);
-            Record d;
+            CRecord d;
             d.number = 0;
             read_object(in, d, *f);
             CHECK(d.number == r.number && d.name == r.name && d.flag);

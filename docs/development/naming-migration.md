@@ -552,6 +552,34 @@ Some legacy spellings mapped to different names according to whether they repres
 | `Text` | `CText` |
 | `Wire` | `CWire` |
 
+## Nested and generated type families
+
+| Previous | Current |
+| --- | --- |
+| `Applied` | `CApplied` |
+| `CloseFile` | `CCloseFile` |
+| `Composite` | `CComposite` |
+| `Conversion` | `CConversion` |
+| `Dependencies` | `CDependencies` |
+| `Entry` | `CEntry` |
+| `Field` | `CField` |
+| `FreeList` | `CFreeList` |
+| `Impl` | `CImpl` |
+| `MethodBinding` | `CMethodBinding` |
+| `Operation` | `COperation` |
+| `Parsed` | `CParsed` |
+| `Pending` | `CPending` |
+| `Population` | `CPopulation` |
+| `Record` | `CRecord` |
+| `Runtime` | `CRuntime` |
+| `Slot` | `CSlot` |
+| `Snapshot` | `CSnapshot` |
+| `Trial` | `CTrial` |
+| `Unknown` | `CUnknown` |
+| `Value` | `CValue` |
+
+Six reflected fixture registrations now explicitly pass the original `Record` or `Entry` programmatic name to `LO6RS_BEGIN_CLASS_NAMED`. The C++ prefix must not alter either wire spelling.
+
 ## Qualification and remaining work
 
 The targeted core GCC regression set passes after both library-type and
@@ -560,8 +588,7 @@ bridges, the generated placeholder link, unknown classes, localization and
 class publication. A lexical comparison of changed C++ files found no changes
 to explicit string literals. This is not a proof of serialization or macro
 compatibility; full regression and cross-platform qualification are still
-required. Generic nested and macro-generated types, member functions, fields,
-constants and pointer names require further review. The pinned formatter,
+required. Remaining nonconforming methods, public aggregate fields, constants, local and parameter pointer names, and test/example declarations require further review. The pinned formatter,
 Doxygen, and qualified mandatory naming checks remain outstanding.
 
 The next tranche migrated the listed reflection/serialization method families and private member spellings. Ten rebuilt core regression cases passed. Explicit string literals were compared against the preceding commit and did not change. Other method families, aggregate fields, local pointers and remaining generic types still need audit.
@@ -571,3 +598,5 @@ At migration completion, rename this guide to `docs/development/naming-conventio
 The scope-sensitive tranche also passed the same ten rebuilt core tests, including generated bridge and unknown-class handling. The lexical string-literal check covered 187 changed C++ files without changed explicit string literals.
 
 The central type-family tranche passed eleven rebuilt GCC regression tests; the demo compiled and the optional Node implementation passed a GCC syntax check using actual Node-API headers.
+
+The nested-type tranche passed seventeen rebuilt GCC regression cases, including configured binary, stream components, contextual sequences, generated bridges and scripting extensions. GCC and Clang syntax checks of the Node implementation and Clang strict syntax checks of the codec test also passed. A lexical public-header scan found all 243 detected LO6RS class/struct/union declaration occurrences and all 77 ILCPL occurrences have a `C` prefix (scoped enums and the `PLACEHOLDER` macro argument excluded). No old trailing-underscore member identifiers remain in the public header scan, apart from token-pasting fragments. This is not a complete naming audit. The final type tranche preserved every existing source string literal, with six new explicit class name arguments as described above.

@@ -6,7 +6,7 @@ void collection_boundaries() {
     CHECK(counted_collection(varuint_index())->boundary_contract().kind ==
           StreamBoundaryKind::ELEMENT_COUNT);
     THROWS(marked_collection('[', ']', ']'));
-    Record a, b;
+    CRecord a, b;
     a.next = &b;
     b.next = &a;
     auto bin = CBinaryConfiguration::dictionary();
@@ -17,14 +17,14 @@ void collection_boundaries() {
     std::stringstream document;
     custom.write_graph(document, a);
     auto graph = custom.read_graph_strict(document);
-    check(dynamic_cast<Record&>(graph.root()));
+    check(dynamic_cast<CRecord&>(graph.root()));
     auto wire = CStreamConfiguration::native(StreamGrammar::WIRE);
     wire.collections = marked;
     CCompiledStreamFormat custom_wire(wire);
     std::stringstream bytes;
     custom_wire.write_graph(bytes, a);
     auto w = custom_wire.read_graph_strict(bytes);
-    check(dynamic_cast<Record&>(w.root()));
+    check(dynamic_cast<CRecord&>(w.root()));
     auto text = CStreamConfiguration::native(StreamGrammar::TEXT);
     text.collections = marked;
     THROWS(CCompiledStreamFormat(

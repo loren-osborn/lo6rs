@@ -72,11 +72,11 @@ discover_virtual_files(List& list, std::shared_ptr<const CVirtualFilesystem> fil
     }
     std::sort(files.begin(), files.end());
     files.erase(std::unique(files.begin(), files.end()), files.end());
-    struct Pending {
+    struct CPending {
         CName name;
         std::string path;
     };
-    memory::Vector<Pending> pending;
+    memory::Vector<CPending> pending;
     memory::Set<memory::String> programmatic, human;
     auto existing = [&](std::string_view name, bool readable) {
         try {

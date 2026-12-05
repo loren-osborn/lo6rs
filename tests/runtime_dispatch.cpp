@@ -188,7 +188,7 @@ static int run() {
                 const auto& m = self.read().classInfo().method("score");
                 auto token = engine->bind(self.read());
                 return engine->invoke_callable(
-                    [&](const scripting::Array& a) -> scripting::Value {
+                    [&](const scripting::Array& a) -> scripting::CValue {
                         return std::get<double>(engine->get(token, "rank")) +
                                std::get<double>(a.at(0)) + std::get<double>(a.at(1));
                     },
@@ -231,7 +231,7 @@ static int run() {
         rejects([&] {
             builder->addMethod(CName{"late", "Late"}, &Behavior::ordinary, integer_type<int>());
         });
-        metadata::Snapshot snapshot;
+        metadata::CSnapshot snapshot;
         bool found = false;
         for (const auto* cls : snapshot.root().children.at(0)->children)
             if (cls->programmatic == "Behavior")

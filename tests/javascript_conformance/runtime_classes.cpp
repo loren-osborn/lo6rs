@@ -82,18 +82,18 @@ void script_class_declarations() {
             return active->retain_global_callable(name);
         });
     declarations->allow_base(NativeDecision::staticClassInfo());
-    declarations->allow_type<int>("threshold", [](CSession& s, const std::optional<Value>& initial) {
+    declarations->allow_type<int>("threshold", [](CSession& s, const std::optional<CValue>& initial) {
         auto type = integer_type<int>(0, 100);
         return initial ? integer_type<int>(
                              0, 100, lo6rs::memory::any_cast<int>(s.decode_value(*type, *initial)))
                        : type;
     });
-    declarations->allow_type<bool>("boolean", [](CSession& s, const std::optional<Value>& initial) {
+    declarations->allow_type<bool>("boolean", [](CSession& s, const std::optional<CValue>& initial) {
         return initial ? boolean_type(lo6rs::memory::any_cast<bool>(
                              s.decode_value(*boolean_type(), *initial)))
                        : boolean_type();
     });
-    engine->bind_host_callable("defineClass", [declarations](const Array& args) -> Value {
+    engine->bind_host_callable("defineClass", [declarations](const Array& args) -> CValue {
         if (args.size() != 1)
             throw std::invalid_argument("expected one declaration");
         return std::string(declarations->define(std::get<Array>(args.front())).name().programmatic);
@@ -142,7 +142,7 @@ void script_class_declarations() {
         "lo6rsHost.call('defineClass', ['BadScript','Bad script','NativeDecision',[],[],[]])"));
     THROWS(engine->evaluate("lo6rsHost.call('unexposed')"));
     THROWS(engine->evaluate("lo6rsHost.call('defineClass', [])"));
-    THROWS(engine->bind_host_callable("defineClass", [](const Array&) -> Value { return {}; }));
+    THROWS(engine->bind_host_callable("defineClass", [](const Array&) -> CValue { return {}; }));
     THROWS(engine->bind("lo6rsHost", *a));
     CHECK(class_registry().size() == count);
     engine.reset();

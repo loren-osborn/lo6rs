@@ -8,7 +8,7 @@
 #include <sstream>
 
 namespace lo6rs::editor {
-struct Field {
+struct CField {
     CName name;
     const CType* type;
     memory::any value;
@@ -41,7 +41,7 @@ class CSession {
     const CProperty& property(std::string_view n) const;
     CReflectedPropertyView reflected(std::string_view name) const;
     void require_editable(const CProperty& p, bool composite = false) const;
-    CEditorRegistry::Composite composite_named(std::string_view name) const;
+    CEditorRegistry::CComposite composite_named(std::string_view name) const;
     static void require_end(std::istream& in);
     /// Stage a complete native-property snapshot before assignment.
     void commit(const CProperty& p, memory::any next, bool composite = false);
@@ -144,9 +144,9 @@ public:
     void present();
     void present(CBackend& backend);
     /// Copy visible fields; snapshots retain provisional type descriptors.
-    std::vector<Field> fields() const;
+    std::vector<CField> fields() const;
     bool editable(std::string_view name) const;
-    std::vector<CEditorRegistry::Composite> composites() const;
+    std::vector<CEditorRegistry::CComposite> composites() const;
     std::vector<std::string> composite_text(std::string_view name) const;
     /// Validate all values, then apply them as one transaction with optional post-validation.
     void edit_composite(std::string_view name, const std::vector<memory::any>& values,

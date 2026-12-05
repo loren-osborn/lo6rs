@@ -125,12 +125,12 @@ public:                                                                         
             const std::initializer_list<std::string_view> keys{LIST(LO6RS_DETAIL_METHOD_KEY)};     \
             return std::find(keys.begin(), keys.end(), key) != keys.end();                         \
         }                                                                                          \
-        template <class Native, class Parent> struct Unknown : Parent {                            \
+        template <class Native, class Parent> struct CUnknown : Parent {                            \
             using lo6rs_self [[maybe_unused]] = Native;                                            \
             using Parent::Parent;                                                                  \
             LIST(LO6RS_DETAIL_UNKNOWN_METHOD)                                                      \
         };                                                                                         \
-        template <class Native, class Parent> struct Runtime : Parent {                            \
+        template <class Native, class Parent> struct CRuntime : Parent {                            \
             using lo6rs_self [[maybe_unused]] = Native;                                            \
             using Parent::Parent;                                                                  \
             LIST(LO6RS_DETAIL_RUNTIME_METHOD)                                                      \
@@ -146,8 +146,8 @@ public:                                                                         
                           "scoped generated methods require automatic native bridges");            \
             using lo6rs_self [[maybe_unused]] = Native;                                            \
             using Layers = ::lo6rs::detail::CGeneratedBridgeLayers<Native>;                         \
-            using RuntimeParent = typename Layers::Runtime;                                        \
-            struct CUnknown_Internal final : Layers::Unknown {                                     \
+            using RuntimeParent = typename Layers::CRuntime;                                        \
+            struct CUnknown_Internal final : Layers::CUnknown {                                     \
                 DEFINE_EACH_METHOD_FOR_LO6RS(LO6RS_DETAIL_UNKNOWN_METHOD)                          \
             };                                                                                     \
             struct CRuntimeDefined_Internal final : RuntimeParent {                                \

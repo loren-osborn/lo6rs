@@ -2,8 +2,8 @@
 
 void tree_and_errors() {
     TreeRoot tree;
-    tree.child = memory::make_shared<Entry>();
-    dynamic_cast<Entry&>(*tree.child).number = -1234;
+    tree.child = memory::make_shared<CEntry>();
+    dynamic_cast<CEntry&>(*tree.child).number = -1234;
     tree.embedded.name = "embedded";
     auto& f = default_binary_format();
     std::ostringstream out;
@@ -20,7 +20,7 @@ void tree_and_errors() {
     THROWS(f.write_tree(rejected, tree));
     CHECK(rejected.str().empty());
     tree.empty.reset();
-    tree.embedded.next = dynamic_cast<Entry*>(tree.child.get());
+    tree.embedded.next = dynamic_cast<CEntry*>(tree.child.get());
     THROWS(f.write_tree(rejected, tree));
     CHECK(rejected.str().empty());
     tree.embedded.next = nullptr;
@@ -29,7 +29,7 @@ void tree_and_errors() {
     packed.write_tree(packed_out, tree);
     write_tree(old_out, tree, format<CBinary>());
     CHECK(packed_out.str() == old_out.str());
-    Entry a;
+    CEntry a;
     auto graph = graph_bytes(f, a);
     auto info = inspect(f, graph);
     for (std::size_t i = 0; i < graph.size(); ++i)

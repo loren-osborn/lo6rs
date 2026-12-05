@@ -54,7 +54,7 @@ void independent_header() {
     cfg.header_component = std::make_shared<NetworkHeader>();
     cfg.sections = {BinarySection::OBJECTS, BinarySection::STRINGS, BinarySection::CLASSES};
     CCompiledBinaryFormat custom(cfg);
-    Entry a, b;
+    CEntry a, b;
     a.next = &b;
     b.next = &a;
     auto bytes = graph_bytes(custom, a);

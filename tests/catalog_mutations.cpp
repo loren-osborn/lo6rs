@@ -9,7 +9,7 @@ using namespace lo6rs::resources;
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
 struct Tag {
-    using dependencies = Dependencies<>;
+    using dependencies = CDependencies<>;
     static constexpr auto same_list = SameList::CYCLIC;
 };
 struct Payload;

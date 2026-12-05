@@ -14,7 +14,7 @@ public:
     using Editor = std::function<bool(CSession&, CBackend&, const CProperty&)>;
     using CompositeControl =
         std::function<std::optional<std::vector<memory::any>>(const CSession&, CBackend&)>;
-    struct Composite {
+    struct CComposite {
         const CClassInfo* owner;
         CName name;
         std::vector<const CProperty*> components;
@@ -22,14 +22,14 @@ public:
     };
 
 private:
-    struct Entry {
+    struct CEntry {
         const CProperty* property;
         TypePtr type;
         std::optional<std::type_index> backend;
         Editor editor;
     };
-    memory::Vector<Entry> m_entries;
-    memory::Vector<Composite> m_composites;
+    memory::Vector<CEntry> m_entries;
+    memory::Vector<CComposite> m_composites;
     void add(const CProperty* p, TypePtr type, std::optional<std::type_index> ui, Editor editor) {
         if ((!p && !type) || !editor)
             throw std::invalid_argument("invalid editor registration");
@@ -54,7 +54,7 @@ public:
             if ((cls.isA(*c.owner) || c.owner->isA(cls)) &&
                 c.name.programmatic == name.programmatic)
                 throw std::invalid_argument("duplicate composite editor");
-        Composite c{&cls, std::move(name), {}, std::move(control)};
+        CComposite c{&cls, std::move(name), {}, std::move(control)};
         for (auto& key : components) {
             auto& p = cls.property(key);
             if (p.presentation() == PropertyPresentation::NON_EDITABLE ||
@@ -64,8 +64,8 @@ public:
         }
         m_composites.push_back(std::move(c));
     }
-    std::vector<Composite> composites(const CClassInfo& cls) const {
-        std::vector<Composite> result;
+    std::vector<CComposite> composites(const CClassInfo& cls) const {
+        std::vector<CComposite> result;
         for (auto& c : m_composites)
             if (cls.isA(*c.owner))
                 result.push_back(c);

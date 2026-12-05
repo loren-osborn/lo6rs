@@ -14,7 +14,7 @@ struct Point {
     bool operator==(const Point&) const = default;
 };
 struct AssetTag {
-    using dependencies = Dependencies<>;
+    using dependencies = CDependencies<>;
 };
 using Assets = StaticResourceList<std::string, AssetTag>;
 Assets& assets() {

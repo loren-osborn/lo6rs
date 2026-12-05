@@ -46,10 +46,10 @@ Array declaration(std::string name, std::string parent, double initial, std::str
         name,
         parent,
         Array{
-            Value(Array{std::string("threshold"), std::string("Threshold"), std::string("bounded"),
-                        Array{initial}, Array{Value(Array{std::string("priority"), 2.0})}})},
-        Array{Value(Array{std::string("version"), 3.0}), Value(Array{std::string("tag"), 42.0})},
-        Array{Value(Array{std::string("decide"), function})}};
+            CValue(Array{std::string("threshold"), std::string("Threshold"), std::string("bounded"),
+                        Array{initial}, Array{CValue(Array{std::string("priority"), 2.0})}})},
+        Array{CValue(Array{std::string("version"), 3.0}), CValue(Array{std::string("tag"), 42.0})},
+        Array{CValue(Array{std::string("decide"), function})}};
 }
 struct Host {
     std::shared_ptr<CSession> session = std::make_shared<CSession>();
@@ -59,7 +59,7 @@ struct Host {
                        [weak = std::weak_ptr(session)](std::string_view name) -> CSession::Callable {
                            if (name != "hunt" && name != "graze")
                                throw std::invalid_argument("unknown callable");
-                           return [weak, hunt = name == "hunt"](const Array& args) -> Value {
+                           return [weak, hunt = name == "hunt"](const Array& args) -> CValue {
                                auto active = weak.lock();
                                if (!active)
                                    throw std::runtime_error("expired");
@@ -74,15 +74,15 @@ struct Host {
             return std::make_unique<Bridge>(info);
         });
         declarations.allow_type<int>(
-            "bounded", [](CSession& s, const std::optional<Value>& initial) {
+            "bounded", [](CSession& s, const std::optional<CValue>& initial) {
                 auto type = integer_type<int>(0, 100);
                 return initial ? integer_type<int>(
                                      0, 100, memory::any_cast<int>(s.decode_value(*type, *initial)))
                                : type;
             });
         session->register_value_conversion<Tag>(
-            [](const Tag& t) -> Value { return static_cast<double>(t.code); },
-            [](const Value& v) -> Tag {
+            [](const Tag& t) -> CValue { return static_cast<double>(t.code); },
+            [](const CValue& v) -> Tag {
                 if (std::get<double>(v) != 42.0)
                     throw std::invalid_argument("invalid tag");
                 return {42};
@@ -107,7 +107,7 @@ void produce(Host& host, const std::filesystem::path& dir) {
     CHECK(dynamic_cast<Actor&>(*a).decide(15) == 1);
     auto& child = declarations.define(
         Array{std::string("Child"), std::string("Child"), std::string("Hunter"), Array{},
-              Array{Value(Array{std::string("version"), 1.0})}, Array{}});
+              Array{CValue(Array{std::string("version"), 1.0})}, Array{}});
     CHECK(dynamic_cast<Actor&>(*child.create()).decide(15) == 2);
     for (std::size_t i = 0; i < std::size(formats_to_test); ++i) {
         std::ofstream out(dir / std::to_string(i), std::ios::binary);

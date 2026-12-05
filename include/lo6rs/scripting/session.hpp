@@ -17,10 +17,10 @@ class CSession {
         c.format_state = m_formatState;
         return c;
     }
-    memory::any native(const CType& type, const Value& value) const {
+    memory::any native(const CType& type, const CValue& value) const {
         return m_conversions.native(type, value, m_bindings);
     }
-    Value script(const CType& type, const memory::any& value) const {
+    CValue script(const CType& type, const memory::any& value) const {
         return m_conversions.script(type, value, m_bindings);
     }
 
@@ -47,7 +47,7 @@ public:
     }
     // A synchronous, borrowed callable boundary. The engine adapter and its
     // session must remain alive for the call; no engine handle is retained here.
-    using Callable = std::function<Value(const Array&)>;
+    using Callable = std::function<CValue(const Array&)>;
     memory::any invoke_callable(const Callable& callable, const CType& result,
                                 const std::vector<CParameter>& parameters,
                                 const std::vector<memory::any>& arguments) const {
@@ -86,7 +86,7 @@ public:
         return boxed;
     }
     // Convert using the same semantic checks as reflected property access.
-    memory::any decode_value(const CType& type, const Value& value) const {
+    memory::any decode_value(const CType& type, const CValue& value) const {
         auto result = native(type, value);
         type.validateBoxed(result);
         return result;
@@ -103,8 +103,8 @@ public:
     /// Register paired converters for otherwise unsupported native value types.
     template <class T>
         requires std::copy_constructible<T>
-    void register_value_conversion(std::function<Value(const T&)> to_script,
-                                   std::function<T(const Value&)> from_script) {
+    void register_value_conversion(std::function<CValue(const T&)> to_script,
+                                   std::function<T(const CValue&)> from_script) {
         m_conversions.register_value_conversion<T>(std::move(to_script), std::move(from_script));
     }
     std::vector<std::string> generic_keys(CObjectToken t) const {
@@ -148,30 +148,30 @@ public:
             d.methods.push_back(m->name());
         return d;
     }
-    Value get(CObjectToken t, std::string_view n) const {
+    CValue get(CObjectToken t, std::string_view n) const {
         auto p = reflected_property(m_bindings.view(t), n);
         return script(p.type(), p.boxed());
     }
-    void set(CObjectToken t, std::string_view n, const Value& v) const {
+    void set(CObjectToken t, std::string_view n, const CValue& v) const {
         (void)m_bindings.view(t).get();
         auto p = reflected_property(m_bindings.view(t), n);
         p.assign(native(p.type(), v), format_context());
     }
-    Value get_bitfield(CObjectToken token, std::string_view property,
+    CValue get_bitfield(CObjectToken token, std::string_view property,
                        std::string_view member) const {
         auto p = reflected_property(m_bindings.view(token), property);
         auto& field = p.type().bitfieldMember(member);
         return script(*field.type, p.type().bitfieldGet(p.boxed(), member));
     }
     void set_bitfield(CObjectToken token, std::string_view property, std::string_view member,
-                      const Value& next) const {
+                      const CValue& next) const {
         (void)m_bindings.view(token).get();
         auto p = reflected_property(m_bindings.view(token), property);
         auto& field = p.type().bitfieldMember(member);
         p.assign(p.type().bitfieldSet(p.boxed(), member, native(*field.type, next)),
                  format_context());
     }
-    Value invoke(CObjectToken t, std::string_view n, const std::vector<Value>& args) const {
+    CValue invoke(CObjectToken t, std::string_view n, const std::vector<CValue>& args) const {
         auto& o = m_bindings.object(t);
         auto& m = o.classInfo().method(n);
         if (args.size() < m.required_parameters() || args.size() > m.parameters().size())

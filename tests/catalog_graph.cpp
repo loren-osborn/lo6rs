@@ -19,14 +19,14 @@ using namespace lo6rs::resources;
         CHECK(caught);                                                                             \
     } while (false)
 struct LeafTag {
-    using dependencies = Dependencies<>;
+    using dependencies = CDependencies<>;
 };
 struct CycleTag {
-    using dependencies = Dependencies<LeafTag>;
+    using dependencies = CDependencies<LeafTag>;
     static constexpr auto same_list = SameList::CYCLIC;
 };
 struct TopTag {
-    using dependencies = Dependencies<CycleTag, LeafTag>;
+    using dependencies = CDependencies<CycleTag, LeafTag>;
 };
 using Leaves = StaticResourceList<int, LeafTag>;
 Leaves& leaves() {

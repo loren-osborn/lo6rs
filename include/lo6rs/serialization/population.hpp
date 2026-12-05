@@ -78,21 +78,21 @@ class CUnknownPopulationBuilder {
         return node.get();
     }
 
-    struct Population {
+    struct CPopulation {
         std::shared_ptr<CUnknownPropertySet> definitions;
         std::shared_ptr<const CUnknownClass> unknown;
         memory::UnorderedMap<std::string_view, std::size_t> fields;
         memory::Vector<CGenericData*> members;
         memory::Vector<memory::Vector<CGenericProperty*>> samples;
     };
-    using Populations = memory::Vector<Population>;
+    using Populations = memory::Vector<CPopulation>;
     using ClassDefinitions = memory::Vector<std::shared_ptr<const CUnknownClass>>;
     using PropertyDefinitions = memory::Vector<std::shared_ptr<const CUnknownPropertySet>>;
 
     static Populations collect_populations(const PopulationNodes& m_nodes, bool infer,
                                            const memory::Vector<memory::String>& required_property,
                                            PropertyDefinitions& m_unknownPropertySets) {
-        memory::Vector<Population> populations;
+        memory::Vector<CPopulation> populations;
         memory::UnorderedMap<std::string_view, std::size_t> unresolved;
         memory::UnorderedMap<const CClassInfo*, std::size_t> authoritative;
         // Establish populations only for classes with retained recovery evidence.

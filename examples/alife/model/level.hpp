@@ -53,7 +53,7 @@ struct LevelAsset {
     std::shared_ptr<const Level> data;
 };
 struct LevelTag {
-    using dependencies = Dependencies<WallTag, LivingTag>;
+    using dependencies = CDependencies<WallTag, LivingTag>;
 };
 using Levels = StaticResourceList<LevelAsset, LevelTag>;
 Levels& levels();

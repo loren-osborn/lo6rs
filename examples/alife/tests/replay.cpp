@@ -42,7 +42,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
     {
         const auto index = levels().find_canonical_id(filenames[0]);
         LevelRef ref(index);
-        metadata::Snapshot snapshot;
+        metadata::CSnapshot snapshot;
         editor::CSession inspector;
         snapshot.attach(inspector);
         require(inspector.readOnly() && &inspector.inspect() == &snapshot.root(),

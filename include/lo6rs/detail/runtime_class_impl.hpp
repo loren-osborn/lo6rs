@@ -7,11 +7,11 @@ using RuntimeMethod = std::function<memory::any(CObjectView, const std::vector<m
 
 // Authoritative class layout, distinct from graph-scoped inferred definitions.
 class CRuntimeDefinedClass final : public CClassInfo {
-    struct MethodBinding {
+    struct CMethodBinding {
         const CMethod* signature;
         RuntimeMethod implementation;
     };
-    memory::Vector<MethodBinding> m_implementations;
+    memory::Vector<CMethodBinding> m_implementations;
 
     const RuntimeMethod* find_implementation(const CMethod& signature) const noexcept {
         for (const CClassInfo* cls = this; cls; cls = cls->parent()) {
@@ -119,12 +119,12 @@ inline memory::any dispatch_runtime_method(CObjectView receiver, std::string_vie
 template <class Base> class CRuntimeDefined : public Base, public detail::CRuntimePropertyAccess {
     static_assert(std::derived_from<Base, CObject>);
     static_assert(!std::derived_from<Base, detail::CRuntimePropertyAccess>);
-    struct Slot {
+    struct CSlot {
         const CProperty* property;
         CRuntimeValue value;
     };
     const CRuntimeDefinedClass* m_pDescriptor;
-    memory::Vector<Slot> m_slots;
+    memory::Vector<CSlot> m_slots;
 
     static const CRuntimeDefinedClass& check_definition(const CClassInfo& info) {
         auto* runtime = dynamic_cast<const CRuntimeDefinedClass*>(&info);
@@ -137,7 +137,7 @@ template <class Base> class CRuntimeDefined : public Base, public detail::CRunti
             throw std::invalid_argument("runtime bridge has an incompatible native base");
         return *runtime;
     }
-    const Slot& slot(const CProperty& property) const {
+    const CSlot& slot(const CProperty& property) const {
         for (const auto& value : m_slots)
             if (value.property == &property)
                 return value;
@@ -210,23 +210,23 @@ template <class Declaring> struct CGeneratedMethodContract {
     static bool contains(std::string_view) {
         return false;
     }
-    template <class Native, class Parent> using Unknown = Parent;
-    template <class Native, class Parent> using Runtime = Parent;
+    template <class Native, class Parent> using CUnknown = Parent;
+    template <class Native, class Parent> using CRuntime = Parent;
 };
 template <class Native, class Current = Native> struct CGeneratedBridgeLayers {
     using Previous = CGeneratedBridgeLayers<Native, typename Current::lo6rs_parent>;
     using Contract = CGeneratedMethodContract<Current>;
     static constexpr bool present = Contract::present || Previous::present;
-    using Unknown = typename Contract::template Unknown<Native, typename Previous::Unknown>;
-    using Runtime = typename Contract::template Runtime<Native, typename Previous::Runtime>;
+    using CUnknown = typename Contract::template CUnknown<Native, typename Previous::CUnknown>;
+    using CRuntime = typename Contract::template CRuntime<Native, typename Previous::CRuntime>;
     static bool contains(std::string_view key) {
         return Contract::contains(key) || Previous::contains(key);
     }
 };
 template <class Native> struct CGeneratedBridgeLayers<Native, CObject> {
     static constexpr bool present = false;
-    using Unknown = Native;
-    using Runtime = CRuntimeDefined<Native>;
+    using CUnknown = Native;
+    using CRuntime = CRuntimeDefined<Native>;
     static bool contains(std::string_view) {
         return false;
     }
@@ -268,8 +268,8 @@ template <class Native> void install_default_bridges(CClassInfo& builder) {
                          !std::is_final_v<Native>) {
         using Layers = CGeneratedBridgeLayers<Native>;
         if constexpr (Layers::present) {
-            struct CUnknown_Internal final : Layers::Unknown {};
-            using RuntimeParent = typename Layers::Runtime;
+            struct CUnknown_Internal final : Layers::CUnknown {};
+            using RuntimeParent = typename Layers::CRuntime;
             struct CRuntimeDefined_Internal final : RuntimeParent {
                 using RuntimeParent::RuntimeParent;
             };

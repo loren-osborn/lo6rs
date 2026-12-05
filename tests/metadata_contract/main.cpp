@@ -118,7 +118,7 @@ int main() {
             CHECK(rejected && class_registry().size() == count);
         }
         CHECK(provider_calls() == 1);
-        metadata::Snapshot snapshot;
+        metadata::CSnapshot snapshot;
         const metadata::Node* native_node = nullptr;
         for (auto node : snapshot.root().children.at(0)->children)
             if (node->programmatic == "Native")
@@ -243,7 +243,7 @@ int main() {
               !invalid->findMetadata("priority"));
         CHECK(invalid->metadata[0].status == RecoveredMetadataStatus::INVALID_VALUE);
         CHECK(invalid->metadata[0].source.bytes == "99");
-        metadata::Snapshot recovered_snapshot(*external_trees[0]);
+        metadata::CSnapshot recovered_snapshot(*external_trees[0]);
         const metadata::Node* recovered_node = nullptr;
         for (auto child : recovered_snapshot.root().children)
             if (child->kind == "recovered definition")

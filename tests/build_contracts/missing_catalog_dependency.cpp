@@ -1,10 +1,10 @@
 #include <lo6rs/catalogs.hpp>
 using namespace lo6rs::resources;
 struct Missing {
-    using dependencies = Dependencies<>;
+    using dependencies = CDependencies<>;
 };
 struct Tag {
-    using dependencies = Dependencies<Missing>;
+    using dependencies = CDependencies<Missing>;
 };
 int main() {
     StaticResourceList<int, Tag> list({"list", "List"});

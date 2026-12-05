@@ -20,20 +20,20 @@ inline void require_initialized() {
     if (!PHYSFS_isInit())
         throw std::logic_error("PhysicsFS must be initialized by the application");
 }
-struct CloseFile {
+struct CCloseFile {
     void operator()(PHYSFS_File* file) const noexcept {
         if (file)
             (void)PHYSFS_close(file);
     }
 };
-using File = std::unique_ptr<PHYSFS_File, CloseFile>;
-struct FreeList {
+using File = std::unique_ptr<PHYSFS_File, CCloseFile>;
+struct CFreeList {
     void operator()(char** list) const noexcept {
         if (list)
             PHYSFS_freeList(list);
     }
 };
-using List = std::unique_ptr<char*, FreeList>;
+using List = std::unique_ptr<char*, CFreeList>;
 // Bounded buffering; no whole-archive or whole-file materialization. A negative
 // read is an I/O error, not EOF. Seeking is deliberately not supported.
 class InputBuffer final : public std::streambuf {

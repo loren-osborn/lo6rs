@@ -21,7 +21,7 @@ using namespace lo6rs::resources;
         CHECK(caught);                                                                             \
     } while (false)
 struct Tag {
-    using dependencies = Dependencies<>;
+    using dependencies = CDependencies<>;
 };
 int main() {
     try {

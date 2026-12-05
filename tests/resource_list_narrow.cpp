@@ -8,7 +8,7 @@ namespace {
 using namespace lo6rs;
 using namespace lo6rs::resources;
 struct Tag {
-    using dependencies = Dependencies<>;
+    using dependencies = CDependencies<>;
 };
 using Catalog = DynamicResourceList<int, Tag>;
 Catalog& catalog() {

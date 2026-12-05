@@ -13,7 +13,7 @@
 namespace lo6rs::scripting::detail {
 // The shared numeric algebra uses double; integral values must round-trip exactly.
 inline constexpr double max_exact_integer = 9007199254740991.0;
-template <class T> std::optional<memory::any> number_in(const CType& type, const Value& value) {
+template <class T> std::optional<memory::any> number_in(const CType& type, const CValue& value) {
     if (type.nativeType() != typeid(T))
         return std::nullopt;
     auto p = std::get_if<double>(&value);
@@ -31,14 +31,14 @@ template <class T> std::optional<memory::any> number_in(const CType& type, const
     type.validate(&result);
     return memory::any(result);
 }
-template <class T> std::optional<Value> number_out(const CType& type, const memory::any& a) {
+template <class T> std::optional<CValue> number_out(const CType& type, const memory::any& a) {
     if (type.nativeType() != typeid(T))
         return std::nullopt;
     auto v = memory::any_cast<T>(a);
     auto d = static_cast<double>(v);
     if (!std::isfinite(d) || (std::integral<T> && std::abs(d) > max_exact_integer))
         throw std::out_of_range("value not representable as a JavaScript number");
-    return Value(d);
+    return CValue(d);
 }
 
 // Fundamental types, not aliases such as int32_t: preserve native type identity

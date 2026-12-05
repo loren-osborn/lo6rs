@@ -48,7 +48,7 @@ class CCompiledStreamFormat {
     }
     // Each call owns the value services and its own copy of caller options.
     // The bound Context must never outlive the session it refers to.
-    struct Operation {
+    struct COperation {
         StreamValueSession session;
         CContext context;
 
@@ -67,13 +67,13 @@ class CCompiledStreamFormat {
                 format.m_configuration.text_syntax ? &*format.m_configuration.text_syntax : nullptr;
             return context;
         }
-        Operation(const CCompiledStreamFormat& format, const CContext& options)
+        COperation(const CCompiledStreamFormat& format, const CContext& options)
             : session(format.m_values, {},
                       format.m_opaqueCompatible ? StreamOpaquePolicy::PRESERVE_COMPATIBLE
                                                 : StreamOpaquePolicy::REJECT),
               context(bind(format, options, session)) {}
-        Operation(const Operation&) = delete;
-        Operation& operator=(const Operation&) = delete;
+        COperation(const COperation&) = delete;
+        COperation& operator=(const COperation&) = delete;
     };
 
 public:
@@ -130,60 +130,60 @@ public:
         return m_configuration;
     }
     void write_graph(std::ostream& out, const CObject& root, const CContext& c = {}) const {
-        Operation operation(*this, c);
+        COperation operation(*this, c);
         serialization::write_graph(out, root, *m_pGrammar, operation.context);
     }
     void write_graph(std::ostream& out, const CObjectGraph& root, const CContext& c = {}) const {
-        Operation operation(*this, c);
+        COperation operation(*this, c);
         serialization::write_graph(out, root, *m_pGrammar, operation.context);
     }
     CObjectGraph read_graph_strict(std::istream& in, const CContext& c = {}) const {
-        Operation operation(*this, c);
+        COperation operation(*this, c);
         return serialization::read_graph_strict(in, *m_pGrammar, operation.context);
     }
     template <class... Bases>
     CObjectGraph read_graph_permissive(std::istream& in, const CContext& c = {}) const {
-        Operation operation(*this, detail::permissive_read_options<Bases...>(c));
+        COperation operation(*this, detail::permissive_read_options<Bases...>(c));
         return serialization::read_graph(in, *m_pGrammar, operation.context);
     }
     void write_tree(std::ostream& out, const CObject& root, const CContext& c = {}) const {
-        Operation operation(*this, c);
+        COperation operation(*this, c);
         serialization::write_tree(out, root, *m_pGrammar, operation.context);
     }
     std::shared_ptr<CObject>
     read_tree_strict(std::istream& in, const CContext& c = {},
                      const CClassInfo& expected = CObject::staticClassInfo()) const {
-        Operation operation(*this, c);
+        COperation operation(*this, c);
         return serialization::read_tree_strict(in, *m_pGrammar, operation.context, expected);
     }
     template <class... Bases>
     std::shared_ptr<CObject>
     read_tree_permissive(std::istream& in, const CContext& c = {},
                          const CClassInfo& expected = CObject::staticClassInfo()) const {
-        Operation operation(*this, detail::permissive_read_options<Bases...>(c));
+        COperation operation(*this, detail::permissive_read_options<Bases...>(c));
         return serialization::read_tree(in, *m_pGrammar, operation.context, expected);
     }
     std::string encode_tree_section(std::span<const CObject* const> roots,
                                     const CContext& c = {}) const {
-        Operation operation(*this, c);
+        COperation operation(*this, c);
         return serialization::encode_tree_section(roots, *m_pGrammar, operation.context);
     }
     memory::Vector<std::shared_ptr<CObject>>
     read_tree_section_strict(std::istream& in, std::size_t size, const CContext& c = {},
                              const CClassInfo& expected = CObject::staticClassInfo()) const {
-        Operation operation(*this, detail::strict_read_options(c));
+        COperation operation(*this, detail::strict_read_options(c));
         return serialization::read_tree_section(in, size, *m_pGrammar, operation.context, expected);
     }
     template <class... Bases>
     memory::Vector<std::shared_ptr<CObject>>
     read_tree_section_permissive(std::istream& in, std::size_t size, const CContext& c = {},
                                  const CClassInfo& expected = CObject::staticClassInfo()) const {
-        Operation operation(*this, detail::permissive_read_options<Bases...>(c));
+        COperation operation(*this, detail::permissive_read_options<Bases...>(c));
         return serialization::read_tree_section(in, size, *m_pGrammar, operation.context, expected);
     }
 
     std::string encode_object(const CObject& object, const CContext& c = {}) const {
-        Operation operation(*this, c);
+        COperation operation(*this, c);
         const auto& options = operation.context;
         std::stringbuf buffer;
         auto remaining = options.max_graph_bytes;
@@ -200,7 +200,7 @@ private:
                              const CContext& c) const {
         if (size > c.max_graph_bytes)
             throw CError("object byte limit exceeded");
-        Operation operation(*this, c);
+        COperation operation(*this, c);
         const auto& options = operation.context;
         detail::CLimitedInput limited(in.rdbuf(), size);
         std::istream bounded(&limited);

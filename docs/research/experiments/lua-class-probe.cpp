@@ -42,7 +42,7 @@ struct Probe : std::enable_shared_from_this<Probe> {
         auto text = lua_tolstring(s, i, &n);
         return {text, n};
     }
-    static Value read(lua_State* s, int i, unsigned depth = 0) {
+    static CValue read(lua_State* s, int i, unsigned depth = 0) {
         if (depth > 16) throw std::invalid_argument("too deeply nested table");
         switch (lua_type(s, i)) {
         case LUA_TNIL: return {};
@@ -72,7 +72,7 @@ struct Probe : std::enable_shared_from_this<Probe> {
         default: throw std::invalid_argument("unsupported probe value");
         }
     }
-    static void push(lua_State* s, const Value& v) {
+    static void push(lua_State* s, const CValue& v) {
         if (std::holds_alternative<std::monostate>(v)) lua_pushnil(s);
         else if (auto b = std::get_if<bool>(&v)) lua_pushboolean(s, *b);
         else if (auto n = std::get_if<double>(&v)) lua_pushnumber(s, *n);
@@ -92,7 +92,7 @@ struct Probe : std::enable_shared_from_this<Probe> {
             throw std::runtime_error(text ? text : "Lua error");
         }
     }
-    Value evaluate(const char* code) {
+    CValue evaluate(const char* code) {
         StackRestore restore(state);
         check(luaL_loadstring(state, code));
         check(lua_pcall(state, 0, 1, 0));
@@ -110,7 +110,7 @@ struct Probe : std::enable_shared_from_this<Probe> {
         auto root = std::make_shared<Root>();
         root->owner = weak_from_this();
         root->ref = luaL_ref(state, LUA_REGISTRYINDEX);
-        return [root](const Array& args) -> Value {
+        return [root](const Array& args) -> CValue {
             auto p = root->owner.lock();
             if (!p) throw std::runtime_error("Lua probe expired");
             StackRestore restore(p->state);
@@ -127,7 +127,7 @@ struct Probe : std::enable_shared_from_this<Probe> {
             auto& p = *static_cast<Probe*>(lua_touserdata(s, lua_upvalueindex(1)));
             if constexpr (operation == 0) {
                 auto name = std::string(p.declarations->define(std::get<Array>(read(s, 1))).name().programmatic);
-                push(s, Value(name));
+                push(s, CValue(name));
             } else if constexpr (operation == 1) {
                 push(s, p.session->get(token(s), string(s, 2)));
             } else {
@@ -153,7 +153,7 @@ struct Probe : std::enable_shared_from_this<Probe> {
             return p->retain(n);
         });
         declarations->allow_base(LuaDecision::staticClassInfo());
-        declarations->allow_type<int>("bounded", [](CSession& s, const std::optional<Value>& v) {
+        declarations->allow_type<int>("bounded", [](CSession& s, const std::optional<CValue>& v) {
             auto type = integer_type<int>(0, 100);
             return v ? integer_type<int>(0, 100, lo6rs::memory::any_cast<int>(s.decode_value(*type, *v))) : type;
         });

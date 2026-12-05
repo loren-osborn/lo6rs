@@ -28,7 +28,7 @@ LO6RS_PROPERTY(health, "Health", integer_type<int>(0, 10));
 LO6RS_PROPERTY(peer, "Peer", object_pointer_type<const Sample>());
 LO6RS_END_CLASS()
 struct CatalogTag {
-    using dependencies = resources::Dependencies<>;
+    using dependencies = resources::CDependencies<>;
 };
 using Catalog = resources::DynamicResourceList<int, CatalogTag>;
 Catalog& catalog() {
@@ -64,7 +64,7 @@ int main() {
         });
         Ref retained(base);
         list.preload(child);
-        metadata::Snapshot snapshot;
+        metadata::CSnapshot snapshot;
         editor::CSession m;
         snapshot.attach(m);
         CHECK(m.readOnly());
@@ -92,7 +92,7 @@ int main() {
         CHECK(child_node->details ==
               std::vector<std::string>({"index: 1", "retain count: 0", "resident"}));
         CHECK(list.purge() == 1);
-        metadata::Snapshot refreshed;
+        metadata::CSnapshot refreshed;
         const metadata::Node* refreshed_child = nullptr;
         for (auto p : refreshed.root().children.at(1)->children)
             if (p->programmatic == "metadata.catalog")

@@ -870,7 +870,7 @@ The legacy schema conversion is the only place where old terrain discriminators 
 The first command discovers level names without dereferencing them; the second
 holds a retaining index to one level and loads it before taking a snapshot.
 Compare `maze.level`'s `retain count` and `resident` entries. The output comes
-from `metadata::Snapshot`, not a second hard-coded schema. It includes class
+from `metadata::CSnapshot`, not a second hard-coded schema. It includes class
 and property names, types and bounds, inheritance and type-to-list references,
 registered profiles, catalog entries and formats. Cross-references are printed
 by name rather than recursively followed. Snapshot creation is observational;

@@ -44,8 +44,8 @@ inline void CSession::present(CBackend& backend) {
     backend.present(*this);
 }
 
-inline std::vector<Field> CSession::fields() const {
-    std::vector<Field> v;
+inline std::vector<CField> CSession::fields() const {
+    std::vector<CField> v;
     for (auto& p : reflected_properties(m_selected))
         if (p.presentation() != PropertyPresentation::HIDDEN)
             v.push_back({p.name(), &p.type(), p.boxed(), p.presentation(), p.inferred(),
@@ -57,9 +57,9 @@ inline bool CSession::editable(std::string_view name) const {
     return !readOnly() && reflected(name).presentation() == PropertyPresentation::NORMAL;
 }
 
-inline std::vector<CEditorRegistry::Composite> CSession::composites() const {
+inline std::vector<CEditorRegistry::CComposite> CSession::composites() const {
     return m_pEditors ? m_pEditors->composites(inspect().classInfo())
-                    : std::vector<CEditorRegistry::Composite>{};
+                    : std::vector<CEditorRegistry::CComposite>{};
 }
 
 inline std::vector<std::string> CSession::composite_text(std::string_view name) const {

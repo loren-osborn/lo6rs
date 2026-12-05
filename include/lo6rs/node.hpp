@@ -11,8 +11,8 @@ namespace lo6rs::scripting {
 /// Construct, use and destroy on the Node thread, before env is torn down.
 /// The session (if supplied) must outlive the adapter. Trusted scripts only.
 class CNodeEngine {
-    struct Impl;
-    std::shared_ptr<Impl> m_pImpl;
+    struct CImpl;
+    std::shared_ptr<CImpl> m_pImpl;
 
 public:
     CNodeEngine(napi_env env, napi_value realm, napi_value evaluator);
@@ -23,8 +23,8 @@ public:
     void bind(std::string_view global, CObject& object);
     void bind(std::string_view global, const CObject& object);
     void bind_list_item(std::string_view global, const CListBase& list, std::int32_t index);
-    Value evaluate(std::string_view source);
-    Value call_global(std::string_view name, const Array& args);
+    CValue evaluate(std::string_view source);
+    CValue call_global(std::string_view name, const Array& args);
     bool has_global_callable(std::string_view name);
     /// Retain the current function and closure, rather than looking up its name each call.
     /// Invoke on the owning thread; invocation after engine destruction rejects.

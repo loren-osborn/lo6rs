@@ -15,25 +15,25 @@ public:
 
 private:
     using PropertyFactory =
-        std::function<void(CRuntimeDefinedClass&, CName, CSession&, const std::optional<Value>&)>;
+        std::function<void(CRuntimeDefinedClass&, CName, CSession&, const std::optional<CValue>&)>;
     std::weak_ptr<CSession> m_pSession;
     CallableResolver m_resolve;
     memory::UnorderedMap<const CClassInfo*, RuntimeClassFactory> m_bases;
     memory::UnorderedMap<std::string, PropertyFactory> m_types;
 
-    static const Array& array(const Value& value) {
+    static const Array& array(const CValue& value) {
         auto result = std::get_if<Array>(&value);
         if (!result)
             throw std::invalid_argument("expected declaration array");
         return *result;
     }
-    static const Array& record(const Value& value, std::size_t size) {
+    static const Array& record(const CValue& value, std::size_t size) {
         auto& result = array(value);
         if (result.size() != size)
             throw std::invalid_argument("invalid declaration record length");
         return result;
     }
-    static const std::string& name(const Value& value) {
+    static const std::string& name(const CValue& value) {
         auto result = std::get_if<std::string>(&value);
         if (!result || result->empty() || result->find('\0') != std::string::npos)
             throw std::invalid_argument("expected nonempty declaration name");
@@ -43,24 +43,24 @@ private:
     // the definition builder works with named, borrowed fields. Validate each
     // semantic value at the same stage as before, not in an eager parser.
     struct CClassRecord {
-        const Value &programmatic, &human, &parent, &properties, &metadata, &methods;
+        const CValue &programmatic, &human, &parent, &properties, &metadata, &methods;
     };
     struct CPropertyRecord {
-        const Value &programmatic, &human, &type, &initial, &metadata;
+        const CValue &programmatic, &human, &type, &initial, &metadata;
     };
     struct CMethodRecord {
-        const Value &method, &callable;
+        const CValue &method, &callable;
     };
     static CClassRecord class_record(const Array& fields) {
         if (fields.size() != 6)
             throw std::invalid_argument("invalid class declaration length");
         return {fields[0], fields[1], fields[2], fields[3], fields[4], fields[5]};
     }
-    static CPropertyRecord property_record(const Value& entry) {
+    static CPropertyRecord property_record(const CValue& entry) {
         const auto& fields = record(entry, 5);
         return {fields[0], fields[1], fields[2], fields[3], fields[4]};
     }
-    static CMethodRecord method_record(const Value& entry) {
+    static CMethodRecord method_record(const CValue& entry) {
         const auto& fields = record(entry, 2);
         return {fields[0], fields[1]};
     }
@@ -71,7 +71,7 @@ private:
         throw std::invalid_argument("unknown declaration parent");
     }
     template <class Add>
-    static void metadata(CSession& session, const Value& data, MetadataTarget target, Add add) {
+    static void metadata(CSession& session, const CValue& data, MetadataTarget target, Add add) {
         for (const auto& entry : array(data)) {
             const auto& pair = record(entry, 2);
             const auto& key = name(pair[0]);
@@ -109,14 +109,14 @@ public:
     // default (or reject it); ordinary CProperty validation remains in force.
     template <class T>
     void allow_type(std::string key,
-                    std::function<TypedType<T>(CSession&, const std::optional<Value>&)> factory) {
+                    std::function<TypedType<T>(CSession&, const std::optional<CValue>&)> factory) {
         if (key.empty() || key.find('\0') != std::string::npos || !factory)
             throw std::invalid_argument("invalid declaration type factory");
         if (!m_types
                  .emplace(std::move(key),
                           [factory = std::move(factory)](CRuntimeDefinedClass& cls, CName name,
                                                          CSession& session,
-                                                         const std::optional<Value>& initial) {
+                                                         const std::optional<CValue>& initial) {
                               auto type = factory(session, initial);
                               if (!type)
                                   throw std::invalid_argument("null declaration property type");
@@ -136,7 +136,7 @@ public:
     }
 
 private:
-    void add_properties(CRuntimeDefinedClass& cls, CSession& session, const Value& properties) {
+    void add_properties(CRuntimeDefinedClass& cls, CSession& session, const CValue& properties) {
         for (const auto& entry : array(properties)) {
             const auto property = property_record(entry);
             const auto& key = name(property.programmatic);
@@ -147,14 +147,14 @@ private:
             if (type == m_types.end())
                 throw std::invalid_argument("property type not exposed");
             type->second(cls, CName{key, name(property.human)}, session,
-                         initial.empty() ? std::nullopt : std::optional<Value>(initial.front()));
+                         initial.empty() ? std::nullopt : std::optional<CValue>(initial.front()));
             metadata(session, property.metadata, MetadataTarget::PROPERTY,
                      [&](const auto& k, memory::any value) {
                          cls.addPropertyMetadata(key, k, std::move(value));
                      });
         }
     }
-    void add_methods(CRuntimeDefinedClass& cls, const CClassInfo& base, const Value& methods) {
+    void add_methods(CRuntimeDefinedClass& cls, const CClassInfo& base, const CValue& methods) {
         for (const auto& entry : array(methods)) {
             const auto method = method_record(entry);
             auto key = name(method.method);

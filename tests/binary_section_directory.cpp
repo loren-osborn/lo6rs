@@ -6,11 +6,11 @@ using namespace lo6rs;
 using namespace lo6rs::serialization;
 
 namespace {
-struct Record : CObject {
+struct CRecord : CObject {
     int value = 42;
-    LO6RS_DECLARE_CLASS(Record, CObject);
+    LO6RS_DECLARE_CLASS(CRecord, CObject);
 };
-LO6RS_BEGIN_CLASS(Record, "Record")
+LO6RS_BEGIN_CLASS_NAMED(CRecord, "Record", "Record")
 LO6RS_PROPERTY(value, "Value", integer_type<int>());
 LO6RS_END_CLASS()
 class Nonseekable : public std::streambuf {
@@ -44,7 +44,7 @@ void reject_before_payload(const CCompiledBinaryFormat& format, const std::strin
 
 int main() {
     try {
-        Record record;
+        CRecord record;
         auto config = CBinaryConfiguration::packed();
         config.magic = "SECT";
         CCompiledBinaryFormat external(config);

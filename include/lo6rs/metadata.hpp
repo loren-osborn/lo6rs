@@ -40,7 +40,7 @@ inline const CClassInfo& Node::staticClassInfo() {
 namespace detail {
 inline const auto* const node_registration = &Node::staticClassInfo();
 }
-class Snapshot {
+class CSnapshot {
     memory::Vector<std::unique_ptr<Node>> m_nodes;
     memory::UnorderedMap<const CClassInfo*, Node*> m_classes;
     memory::UnorderedMap<const CListBase*, Node*> m_lists;
@@ -173,7 +173,7 @@ class Snapshot {
     }
 
 public:
-    Snapshot() {
+    CSnapshot() {
         auto& root = make("lo6rs", "LO6RS Metadata", "registry");
         auto& classes = make("classes", "Classes", "registry", &root);
         auto& lists = make("lists", "Lists", "registry", &root);
@@ -267,7 +267,7 @@ public:
     }
     // Add the read-scoped evidence for one recovered population, without
     // publishing it into the authoritative registry snapshot.
-    explicit Snapshot(const CObject& recovered) : Snapshot() {
+    explicit CSnapshot(const CObject& recovered) : CSnapshot() {
         auto data = recovered.genericData();
         if (!data || !data->unknown_definitions)
             return;

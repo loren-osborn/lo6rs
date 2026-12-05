@@ -91,7 +91,7 @@ selection.
 
 Ordinary field enumeration and typed/serialized edits include promoted
 properties through `CReflectedPropertyView`, without changing native class
-registration. `Field::inferred` marks provenance; `Field::type_owner` retains
+registration. `CField::inferred` marks provenance; `CField::type_owner` retains
 the descriptor for a copied field snapshot. Edits and collection changes
 participate in the ordinary transaction/undo path. `set "Current HP" 7`
 illustrates quoting a property key containing spaces; `edit` and indexed
@@ -125,7 +125,7 @@ changes participate in the same whole-property history as collection edits.
 
 ### Inspect the reflection system
 
-Include `<lo6rs/metadata.hpp>` and construct `metadata::Snapshot snapshot;`.
+Include `<lo6rs/metadata.hpp>` and construct `metadata::CSnapshot snapshot;`.
 `snapshot.attach(session)` binds and selects a read-only reflected graph.
 Follow `children` by index and `references` to inspect class and type
 relationships. Keep the snapshot alive for the editor session; rebuild it to

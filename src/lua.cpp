@@ -11,7 +11,7 @@ constexpr auto list_type = "lo6rs.list";
 constexpr std::size_t max_array = 65536;
 constexpr unsigned max_depth = 32;
 } // namespace
-struct CLuaEngine::Impl {
+struct CLuaEngine::CImpl {
     CSession owned;
     CSession& session;
     lua_State* state{};
@@ -19,14 +19,14 @@ struct CLuaEngine::Impl {
     detail::HostCallables host_callables;
     char null_marker{};
     struct ObjectBox {
-        Impl* owner;
+        CImpl* owner;
         CObjectToken token;
     };
     struct ListBox {
-        Impl* owner;
+        CImpl* owner;
         CListToken token;
     };
-    explicit Impl(CSession* borrowed) : session(borrowed ? *borrowed : owned) {
+    explicit CImpl(CSession* borrowed) : session(borrowed ? *borrowed : owned) {
         state = luaL_newstate();
         if (!state)
             throw std::bad_alloc();
@@ -49,7 +49,7 @@ struct CLuaEngine::Impl {
             throw;
         }
     }
-    ~Impl() {
+    ~CImpl() {
         lua_close(state);
     }
     void on_thread() const {
@@ -69,7 +69,7 @@ struct CLuaEngine::Impl {
             throw std::invalid_argument("invalid Lua reflected token");
         return b;
     }
-    void push(lua_State* s, const Value& v, unsigned depth = 0, bool nested = false) {
+    void push(lua_State* s, const CValue& v, unsigned depth = 0, bool nested = false) {
         if (depth > max_depth)
             throw std::invalid_argument("Lua value nesting limit");
         check_stack(s, 8);
@@ -99,7 +99,7 @@ struct CLuaEngine::Impl {
             }
         }
     }
-    Value read(lua_State* s, int i, unsigned depth = 0) {
+    CValue read(lua_State* s, int i, unsigned depth = 0) {
         if (depth > max_depth)
             throw std::invalid_argument("Lua value nesting limit");
         check_stack(s, 8);
@@ -166,7 +166,7 @@ struct CLuaEngine::Impl {
             values.push_back(read(s, i));
         return values;
     }
-    Value dispatch(lua_State* s) {
+    CValue dispatch(lua_State* s) {
         auto op = read_string(s, 1);
         if (op == "host")
             return host_callables.invoke(read_string(s, 2), [&] { return arguments(s, 3); });
@@ -228,7 +228,7 @@ struct CLuaEngine::Impl {
         throw std::invalid_argument("unknown Lua host operation");
     }
     static int callback(lua_State* s) {
-        auto* self = static_cast<Impl*>(lua_touserdata(s, lua_upvalueindex(1)));
+        auto* self = static_cast<CImpl*>(lua_touserdata(s, lua_upvalueindex(1)));
         try {
             if (self->state != s)
                 throw std::logic_error("Lua coroutine host calls are unsupported");
@@ -246,7 +246,7 @@ struct CLuaEngine::Impl {
             return 2;
         }
     }
-    Value invoke(const Array& args) {
+    CValue invoke(const Array& args) {
         if (args.size() > max_array)
             throw std::invalid_argument("Lua argument limit");
         check_stack(state, static_cast<int>(args.size()) + 8);
@@ -261,7 +261,7 @@ struct CLuaEngine::Impl {
             throw std::invalid_argument("expected Lua function");
     }
     struct Root {
-        std::weak_ptr<Impl> owner;
+        std::weak_ptr<CImpl> owner;
         int ref = LUA_NOREF;
         ~Root() {
             if (auto p = owner.lock(); p && p->thread == std::this_thread::get_id())
@@ -269,8 +269,8 @@ struct CLuaEngine::Impl {
         }
     };
 };
-CLuaEngine::CLuaEngine() : m_pImpl(memory::make_shared<Impl>(nullptr)) {}
-CLuaEngine::CLuaEngine(CSession& session) : m_pImpl(memory::make_shared<Impl>(&session)) {}
+CLuaEngine::CLuaEngine() : m_pImpl(memory::make_shared<CImpl>(nullptr)) {}
+CLuaEngine::CLuaEngine(CSession& session) : m_pImpl(memory::make_shared<CImpl>(&session)) {}
 CLuaEngine::~CLuaEngine() = default;
 void CLuaEngine::bind(std::string_view name, CObject& object) {
     m_pImpl->on_thread();
@@ -295,7 +295,7 @@ void CLuaEngine::bind_list_item(std::string_view name, const CListBase& list, st
     m_pImpl->push(m_pImpl->state, CListToken{&list, index});
     set_global(m_pImpl->state, key);
 }
-Value CLuaEngine::evaluate(std::string_view source) {
+CValue CLuaEngine::evaluate(std::string_view source) {
     m_pImpl->on_thread();
     auto* s = m_pImpl->state;
     StackRestore restore(s);
@@ -303,7 +303,7 @@ Value CLuaEngine::evaluate(std::string_view source) {
     check(s, lua_pcall(s, 0, 1, 0));
     return m_pImpl->read(s, -1);
 }
-Value CLuaEngine::call_global(std::string_view name, const Array& args) {
+CValue CLuaEngine::call_global(std::string_view name, const Array& args) {
     m_pImpl->on_thread();
     StackRestore restore(m_pImpl->state);
     m_pImpl->get_callable(name);
@@ -319,10 +319,10 @@ CSession::Callable CLuaEngine::retain_global_callable(std::string_view name) {
     m_pImpl->on_thread();
     StackRestore restore(m_pImpl->state);
     m_pImpl->get_callable(name);
-    auto root = memory::make_shared<Impl::Root>();
+    auto root = memory::make_shared<CImpl::Root>();
     root->owner = m_pImpl;
     root->ref = luaL_ref(m_pImpl->state, LUA_REGISTRYINDEX);
-    return [root](const Array& args) -> Value {
+    return [root](const Array& args) -> CValue {
         auto p = root->owner.lock();
         if (!p)
             throw std::runtime_error("Lua engine expired");

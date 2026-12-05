@@ -24,17 +24,17 @@ struct Base : CObject {
     int number = 5;
     LO6RS_DECLARE_CLASS(Base, CObject);
 };
-struct Entry : Base {
+struct CEntry : Base {
     static inline int getter_calls = 0;
     std::string name = "repeat";
     std::string future = "future-default";
-    std::shared_ptr<Entry> future_link;
+    std::shared_ptr<CEntry> future_link;
     std::vector<std::string> words{"repeat", "", std::string("a\0b", 3)};
-    Entry* next = nullptr;
-    LO6RS_DECLARE_CLASS(Entry, Base);
+    CEntry* next = nullptr;
+    LO6RS_DECLARE_CLASS(CEntry, Base);
 };
 struct TreeRoot : CObject {
-    Entry embedded;
+    CEntry embedded;
     std::shared_ptr<Base> child;
     std::shared_ptr<Base> empty;
     LO6RS_DECLARE_CLASS(TreeRoot, CObject);
@@ -71,8 +71,8 @@ inline void patch64(std::string& bytes, std::size_t pos, std::uint64_t value) {
     for (unsigned i = 0; i < 8; ++i)
         bytes.at(pos + i) = static_cast<char>(value >> (i * 8));
 }
-inline void check_graph(CObjectGraph& g, const Entry& a, const Entry& b) {
-    auto& root = dynamic_cast<Entry&>(g.root());
+inline void check_graph(CObjectGraph& g, const CEntry& a, const CEntry& b) {
+    auto& root = dynamic_cast<CEntry&>(g.root());
     CHECK(g.size() == 2 && root.next->next == &root && root.next->number == b.number);
     CHECK(root.name == a.name && root.words == a.words && root.number == a.number);
 }

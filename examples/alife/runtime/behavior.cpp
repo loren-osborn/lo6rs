@@ -19,7 +19,7 @@ BehaviorHost::native_resolver(const std::shared_ptr<scripting::CSession>& sessio
     using namespace scripting;
     return [weak = std::weak_ptr(session)](std::string_view name) -> CSession::Callable {
         require(name == "hunt" || name == "graze", "unknown behavior callable");
-        return [weak, hunter = name == "hunt"](const Array& args) -> Value {
+        return [weak, hunter = name == "hunt"](const Array& args) -> CValue {
             auto active = weak.lock();
             require(bool(active), "expired behavior session");
             auto self = std::get<CObjectToken>(args.at(0));
@@ -41,14 +41,14 @@ BehaviorHost::resolver(bool javascript, const std::shared_ptr<scripting::CSessio
 }
 void allow_behavior_types(scripting::CClassDeclarations& declarations) {
     using namespace scripting;
-    declarations.allow_type<int>("energy", [](CSession& session, const std::optional<Value>& value) {
+    declarations.allow_type<int>("energy", [](CSession& session, const std::optional<CValue>& value) {
         auto type = integer_type<int>(0, 100);
         return value
                    ? integer_type<int>(
                          0, 100, lo6rs::memory::any_cast<int>(session.decode_value(*type, *value)))
                    : type;
     });
-    declarations.allow_type<bool>("flag", [](CSession& session, const std::optional<Value>& value) {
+    declarations.allow_type<bool>("flag", [](CSession& session, const std::optional<CValue>& value) {
         return value ? boolean_type(lo6rs::memory::any_cast<bool>(
                            session.decode_value(*boolean_type(), *value)))
                      : boolean_type();
@@ -66,17 +66,17 @@ const CClassInfo& BehaviorHost::ensure(const BehaviorDefinition& definition) {
         if (cls->name().programmatic == definition.programmatic)
             return *cls;
     Array properties{
-        Value(Array{std::string("threshold"), std::string("Movement threshold"),
+        CValue(Array{std::string("threshold"), std::string("Movement threshold"),
                     std::string("energy"), Array{double(definition.threshold)},
-                    Array{Value(Array{std::string("units"), std::string("energy")})}})};
+                    Array{CValue(Array{std::string("units"), std::string("energy")})}})};
     if (definition.predator)
         properties.push_back(Array{std::string("patient"), std::string("Patient"),
                                    std::string("flag"), Array{true}, Array{}});
     return declarations_.define(Array{
         std::string(definition.programmatic), std::string(definition.human),
         std::string(Creature::staticClassInfo().name().programmatic), properties,
-        Array{Value(Array{std::string("behavior_family"), std::string(definition.callable)})},
-        Array{Value(Array{std::string("permits_movement"), std::string(definition.callable)})}});
+        Array{CValue(Array{std::string("behavior_family"), std::string(definition.callable)})},
+        Array{CValue(Array{std::string("permits_movement"), std::string(definition.callable)})}});
 }
 // Command-scoped, non-owning pointer. No provider is required for native play.
 BehaviorHost* behavior_host = nullptr;

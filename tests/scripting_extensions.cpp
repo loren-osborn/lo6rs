@@ -58,17 +58,17 @@ LO6RS_PROPERTY(path, "Path", sequence_type<Point>(make_type<PointType>()));
 LO6RS_METHOD(echo, "Echo", make_type<PointType>(), make_type<PointType>());
 LO6RS_METHOD(damage, "Damage", integer_type<int>(), integer_type<int>());
 LO6RS_END_CLASS()
-struct Record : CObject {
+struct CRecord : CObject {
     int health = 7;
-    LO6RS_DECLARE_CLASS(Record, CObject);
+    LO6RS_DECLARE_CLASS(CRecord, CObject);
 };
-LO6RS_BEGIN_CLASS(Record, "Record") LO6RS_PROPERTY(health, "Health", integer_type<int>(0, 10));
+LO6RS_BEGIN_CLASS_NAMED(CRecord, "Record", "Record") LO6RS_PROPERTY(health, "Health", integer_type<int>(0, 10));
 LO6RS_END_CLASS()
-static Point decode(const Value& v) {
+static Point decode(const CValue& v) {
     const auto& a = std::get<Array>(v);
     if (a.size() != 2)
         throw std::invalid_argument("expected two coordinates");
-    auto integer = [](const Value& v) {
+    auto integer = [](const CValue& v) {
         auto n = std::get<double>(v);
         if (!std::isfinite(n) || std::trunc(n) != n || n < -1000 || n > 1000)
             throw std::invalid_argument("invalid coordinate");
@@ -76,7 +76,7 @@ static Point decode(const Value& v) {
     };
     return {integer(a[0]), integer(a[1])};
 }
-static Value encode(const Point& p) {
+static CValue encode(const Point& p) {
     return Array{double(p.x), double(p.y)};
 }
 int main() {
@@ -90,7 +90,7 @@ int main() {
         THROWS(s.set(token, "position", Array{2.0, 3.0}));
         s.register_value_conversion<Point>(encode, decode);
         THROWS(s.register_value_conversion<Point>(encode, decode));
-        THROWS(s.register_value_conversion<int>({}, [](const Value&) { return 1; }));
+        THROWS(s.register_value_conversion<int>({}, [](const CValue&) { return 1; }));
         CHECK(decode(s.get(token, "position")) == Point{1, 2});
         s.set(token, "position", Array{5.0, 6.0});
         CHECK(sample.position == Point{5, 6});
@@ -102,17 +102,17 @@ int main() {
         CHECK(sample.path == std::vector<Point>({{7, 8}, {9, 10}}));
         THROWS(s.set(token, "path", Array{Array{2.0, 3.0}, Array{0.0, 11.0}}));
         CHECK(sample.path.size() == 2 && sample.path[0] == Point{7, 8});
-        CHECK(decode(s.invoke(token, "echo", {Value(Array{2.0, 3.0})})) == Point{2, 3});
-        THROWS(s.invoke(token, "echo", {Value(Array{20.0, 3.0})}));
+        CHECK(decode(s.invoke(token, "echo", {CValue(Array{2.0, 3.0})})) == Point{2, 3});
+        THROWS(s.invoke(token, "echo", {CValue(Array{20.0, 3.0})}));
         CHECK(decode(s.get(ro, "position")) == Point{5, 6});
         THROWS(s.set(ro, "position", Array{0.0, 0.0}));
         THROWS(s.invoke(ro, "damage", {1.0}));
         CHECK(sample.health == 7);
-        CHECK(decode(s.invoke(ro, "echo", {Value(Array{1.0, 2.0})})) == Point{1, 2});
+        CHECK(decode(s.invoke(ro, "echo", {CValue(Array{1.0, 2.0})})) == Point{1, 2});
         CSession other;
         auto other_token = other.bind(sample);
         THROWS(other.get(other_token, "position"));
-        Record record;
+        CRecord record;
         auto r = s.bind(record);
         auto rr = s.bind(std::as_const(record));
         CHECK(s.generic_keys(r).empty());
@@ -137,7 +137,7 @@ int main() {
         s.generic_set(r, "Future field", "42");
         std::stringstream file;
         serialization::write_object(file, record, serialization::format<serialization::CText>());
-        Record restored;
+        CRecord restored;
         serialization::CContext context;
         context.unknown_fields = serialization::UnknownFieldPolicy::PRESERVE;
         serialization::read_object(file, restored, serialization::format<serialization::CText>(),
@@ -148,7 +148,7 @@ int main() {
         CHECK(!record.genericData());
         CHECK(s.generic_get(restored_token, "Future field") == "42");
         THROWS(CSession(&serialization::format<serialization::CBinary>()));
-        auto dying = std::make_unique<Record>();
+        auto dying = std::make_unique<CRecord>();
         auto dead = s.bind(std::as_const(*dying));
         dying.reset();
         THROWS(s.generic_keys(dead));

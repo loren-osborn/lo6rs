@@ -11,7 +11,7 @@ namespace lo6rs::resources {
 // The descriptors are owned by their native singleton accessors, not by the
 // catalog; the catalog shares their program-lifetime identity and never purges.
 struct CClassListTag {
-    using dependencies = Dependencies<>;
+    using dependencies = CDependencies<>;
     static constexpr auto same_list = SameList::CYCLIC;
 };
 class ClassResourceList final : public CResourceList {

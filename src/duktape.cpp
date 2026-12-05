@@ -14,13 +14,13 @@ std::size_t get_id(duk_context* c, int i) {
     return detail::checked_token(duk_get_number(c, i));
 }
 } // namespace
-struct CDuktapeEngine::Impl {
+struct CDuktapeEngine::CImpl {
     duk_context* ctx{};
     detail::JavaScriptBridge bridge;
     // Permanent runtime descriptors may own callables, but must never extend
     // the engine's lifetime or dereference a destroyed heap.
     struct Lifetime {
-        Impl* engine;
+        CImpl* engine;
         std::thread::id owner;
     };
     std::shared_ptr<Lifetime> lifetime =
@@ -37,7 +37,7 @@ struct CDuktapeEngine::Impl {
                 if (auto live = lifetime.lock(); live && live->engine)
                     live->engine->release_retained(id);
         }
-        Value invoke(const Array& args) const {
+        CValue invoke(const Array& args) const {
             if (std::this_thread::get_id() != owner)
                 throw std::logic_error("retained callable used on another thread");
             auto live = lifetime.lock();
@@ -47,10 +47,10 @@ struct CDuktapeEngine::Impl {
         }
     };
     static auto& instances() {
-        static thread_local memory::UnorderedMap<duk_context*, Impl*> map;
+        static thread_local memory::UnorderedMap<duk_context*, CImpl*> map;
         return map;
     }
-    explicit Impl(CSession* external = nullptr) : bridge(external) {
+    explicit CImpl(CSession* external = nullptr) : bridge(external) {
         ctx = duk_create_heap(&heap_allocate, &heap_reallocate, &heap_free, nullptr, nullptr);
         if (!ctx)
             throw std::bad_alloc();
@@ -70,7 +70,7 @@ struct CDuktapeEngine::Impl {
             throw;
         }
     }
-    ~Impl() {
+    ~CImpl() {
         // Invalidate all external callables before destroying any heap roots.
         lifetime->engine = nullptr;
         instances().erase(ctx);
@@ -80,7 +80,7 @@ struct CDuktapeEngine::Impl {
         duk_push_c_function(ctx, fn, -1);
         duk_put_global_string(ctx, n);
     }
-    void push_value(duk_context* c, const Value& v, std::size_t depth = 0) {
+    void push_value(duk_context* c, const CValue& v, std::size_t depth = 0) {
         if (depth >= 64 || !duk_check_stack(c, 8))
             throw std::invalid_argument("array nesting limit");
         auto a = duk_push_array(c);
@@ -127,7 +127,7 @@ struct CDuktapeEngine::Impl {
             v);
         duk_put_prop_index(c, a, 1);
     }
-    Value readValue(duk_context* c, int i, std::size_t depth = 0) {
+    CValue readValue(duk_context* c, int i, std::size_t depth = 0) {
         if (depth >= 64 || !duk_check_stack(c, 8))
             throw std::invalid_argument("array nesting limit");
         auto tag = get_string(c, i);
@@ -183,13 +183,13 @@ struct CDuktapeEngine::Impl {
         return dispatch_operation(c, op);
     }
     static duk_ret_t dispatch_operation(duk_context* c, Operation op) {
-        return protect(c, [&](Impl& i, int n) {
+        return protect(c, [&](CImpl& i, int n) {
             auto result = i.bridge.operation(
                 op, static_cast<std::size_t>(n),
                 [&](std::size_t j) { return CObjectToken{get_id(c, static_cast<int>(j))}; },
                 [&](std::size_t j) { return get_string(c, static_cast<int>(j)); },
                 [&](std::size_t j) { return i.readValue(c, static_cast<int>(j)); });
-            if (auto* value = std::get_if<Value>(&result)) {
+            if (auto* value = std::get_if<CValue>(&result)) {
                 i.push_value(c, *value);
                 return;
             }
@@ -215,7 +215,7 @@ struct CDuktapeEngine::Impl {
             duk_put_prop_index(c, a, 1);
         });
     }
-    Value evaluate(std::string_view code) {
+    CValue evaluate(std::string_view code) {
         StackRestore restore{ctx, duk_get_top(ctx)};
         duk_get_global_string(ctx, "eval");
         push_string(ctx, code);
@@ -240,16 +240,16 @@ struct CDuktapeEngine::Impl {
             throw std::invalid_argument("invalid callable query result");
         return bool(duk_get_boolean(ctx, -1));
     }
-    Value call_global(std::string_view name, const Array& args) {
+    CValue call_global(std::string_view name, const Array& args) {
         detail::validate_name(name);
         StackRestore restore{ctx, duk_get_top(ctx)};
         duk_get_global_string(ctx, "__lo6rs_call");
         push_string(ctx, name);
-        push_value(ctx, Value(args));
+        push_value(ctx, CValue(args));
         check_call(ctx, 2);
         return read_callable_result();
     }
-    Value read_callable_result() {
+    CValue read_callable_result() {
         auto pair = duk_get_top(ctx) - 1;
         if (!duk_is_array(ctx, pair) || duk_get_length(ctx, pair) != 2)
             throw std::invalid_argument("invalid callable result");
@@ -288,11 +288,11 @@ struct CDuktapeEngine::Impl {
             // remains confined to this heap and is freed at engine teardown.
         }
     }
-    Value call_retained(std::uint32_t id, const Array& args) {
+    CValue call_retained(std::uint32_t id, const Array& args) {
         StackRestore restore{ctx, duk_get_top(ctx)};
         duk_get_global_string(ctx, "__lo6rs_call_retained");
         duk_push_number(ctx, id);
-        push_value(ctx, Value(args));
+        push_value(ctx, CValue(args));
         check_call(ctx, 2);
         return read_callable_result();
     }
@@ -305,8 +305,8 @@ struct CDuktapeEngine::Impl {
         duk_put_global_string(ctx, std::string(name).c_str());
     }
 };
-CDuktapeEngine::CDuktapeEngine() : m_pImpl(memory::make_unique<Impl>()) {}
-CDuktapeEngine::CDuktapeEngine(CSession& session) : m_pImpl(memory::make_unique<Impl>(&session)) {}
+CDuktapeEngine::CDuktapeEngine() : m_pImpl(memory::make_unique<CImpl>()) {}
+CDuktapeEngine::CDuktapeEngine(CSession& session) : m_pImpl(memory::make_unique<CImpl>(&session)) {}
 CDuktapeEngine::~CDuktapeEngine() = default;
 void CDuktapeEngine::bind(std::string_view name, CObject& o) {
     m_pImpl->bind_global(name, "__lo6rs_wrap", m_pImpl->bridge.session.bind(o).id);
@@ -320,10 +320,10 @@ void CDuktapeEngine::bind_list_item(std::string_view name, const CListBase& list
         throw std::invalid_argument("invalid list item");
     m_pImpl->bind_global(name, "__lo6rs_list", m_pImpl->bridge.list_id({&list, index}));
 }
-Value CDuktapeEngine::evaluate(std::string_view source) {
+CValue CDuktapeEngine::evaluate(std::string_view source) {
     return m_pImpl->evaluate(source);
 }
-Value CDuktapeEngine::call_global(std::string_view name, const Array& args) {
+CValue CDuktapeEngine::call_global(std::string_view name, const Array& args) {
     return m_pImpl->call_global(name, args);
 }
 bool CDuktapeEngine::has_global_callable(std::string_view name) {

@@ -18,13 +18,13 @@ using namespace lo6rs::resources;
         CHECK(caught);                                                                             \
     } while (false)
 struct ImageTag {
-    using dependencies = Dependencies<>;
+    using dependencies = CDependencies<>;
 };
 struct ModelTag {
-    using dependencies = Dependencies<ImageTag>;
+    using dependencies = CDependencies<ImageTag>;
 };
 struct CycleTag {
-    using dependencies = Dependencies<>;
+    using dependencies = CDependencies<>;
     static constexpr auto same_list = SameList::CYCLIC;
 };
 struct Reverse {

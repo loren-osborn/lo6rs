@@ -25,10 +25,10 @@ struct CListToken {
     std::int32_t index = -1;
     bool operator==(const CListToken&) const = default;
 };
-struct Value;
-using Array = std::vector<Value>;
+struct CValue;
+using Array = std::vector<CValue>;
 /// Common value algebra; adapters do not retain engine handles in these values.
-struct Value
+struct CValue
     : std::variant<std::monostate, bool, double, std::string, CObjectToken, CListToken, Array> {
     using variant::variant;
     using variant::operator=;

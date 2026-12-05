@@ -3,12 +3,12 @@
 void custom_values(TestEngine& js) {
     CSession session;
     session.register_value_conversion<Point>(
-        [](const Point& p) -> Value { return Array{double(p.x), double(p.y)}; },
-        [](const Value& v) {
+        [](const Point& p) -> CValue { return Array{double(p.x), double(p.y)}; },
+        [](const CValue& v) {
             auto& a = std::get<Array>(v);
             if (a.size() != 2)
                 throw std::invalid_argument("point shape");
-            auto integer = [](const Value& v) {
+            auto integer = [](const CValue& v) {
                 auto n = std::get<double>(v);
                 if (!std::isfinite(n) || std::trunc(n) != n || n < 0 || n > 100)
                     throw std::invalid_argument("point coordinate");

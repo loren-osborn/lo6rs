@@ -14,26 +14,26 @@ inline bool allows_custom_conversion(TypeKind kind) {
 }
 
 class CValueConversions {
-    struct Conversion {
-        std::function<Value(const memory::any&)> to_script;
-        std::function<memory::any(const CType&, const Value&)> from_script;
+    struct CConversion {
+        std::function<CValue(const memory::any&)> to_script;
+        std::function<memory::any(const CType&, const CValue&)> from_script;
     };
-    memory::UnorderedMap<std::type_index, Conversion> m_conversions;
+    memory::UnorderedMap<std::type_index, CConversion> m_conversions;
 
 public:
     // Converters are session-local, apply only to otherwise unsupported value
     // types, and never replace built-in pointer, collection or numeric semantics.
     template <class T>
         requires std::copy_constructible<T>
-    void register_value_conversion(std::function<Value(const T&)> to_script,
-                                   std::function<T(const Value&)> from_script) {
+    void register_value_conversion(std::function<CValue(const T&)> to_script,
+                                   std::function<T(const CValue&)> from_script) {
         if (!to_script || !from_script)
             throw std::invalid_argument("empty native value converter");
-        Conversion conversion{
+        CConversion conversion{
             [fn = std::move(to_script)](const memory::any& a) {
                 return fn(memory::any_cast<const T&>(a));
             },
-            [fn = std::move(from_script)](const CType& type, const Value& v) -> memory::any {
+            [fn = std::move(from_script)](const CType& type, const CValue& v) -> memory::any {
                 T result = fn(v);
                 type.validate(&result);
                 return memory::any(std::move(result));
@@ -42,7 +42,7 @@ public:
             throw std::invalid_argument("duplicate native value converter");
     }
 
-    memory::any native(const CType& t, const Value& value, const CObjectBindings& bindings) const {
+    memory::any native(const CType& t, const CValue& value, const CObjectBindings& bindings) const {
         if (t.kind() == TypeKind::ASSOCIATIVE) {
             auto array = std::get_if<Array>(&value);
             if (!array)
@@ -134,7 +134,7 @@ public:
                 return i->second.from_script(t, value);
         throw std::invalid_argument("type has no JavaScript conversion");
     }
-    Value script(const CType& t, const memory::any& a, const CObjectBindings& bindings) const {
+    CValue script(const CType& t, const memory::any& a, const CObjectBindings& bindings) const {
         if (t.kind() == TypeKind::ASSOCIATIVE) {
             Array result;
             for (auto& [key, value] : t.entries(a))
@@ -153,7 +153,7 @@ public:
         }
         if (t.kind() == TypeKind::OPTIONAL) {
             auto items = t.elements(a);
-            return items.empty() ? Value(std::monostate{})
+            return items.empty() ? CValue(std::monostate{})
                                  : script(*t.elementType(), items.front(), bindings);
         }
         if (t.kind() == TypeKind::BITFIELD) {
@@ -169,11 +169,11 @@ public:
             if (!t.classAccessor())
                 throw std::invalid_argument("native pointer is not scriptable");
             auto o = t.objectFromValue(a);
-            return o ? Value(bindings.find(o, t.pointeeConst())) : Value(std::monostate{});
+            return o ? CValue(bindings.find(o, t.pointeeConst())) : CValue(std::monostate{});
         }
         if (t.kind() == TypeKind::LIST_ITEM) {
             auto id = t.listIndex(a);
-            return id < 0 ? Value(std::monostate{}) : Value(CListToken{t.targetList(), id});
+            return id < 0 ? CValue(std::monostate{}) : CValue(CListToken{t.targetList(), id});
         }
         if (t.nativeType() == typeid(bool))
             return memory::any_cast<bool>(a);
@@ -183,7 +183,7 @@ public:
             return std::string(memory::any_cast<const memory::String&>(a));
         if (t.nativeType() == typeid(std::pmr::string))
             return std::string(memory::any_cast<const std::pmr::string&>(a));
-        auto v = convert_number<Value>([&]<class T> { return number_out<T>(t, a); },
+        auto v = convert_number<CValue>([&]<class T> { return number_out<T>(t, a); },
                                        static_cast<ScriptNumbers*>(nullptr));
         if (v)
             return std::move(*v);

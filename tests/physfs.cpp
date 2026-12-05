@@ -18,7 +18,7 @@ using namespace lo6rs::resources;
         CHECK(caught);                                                                             \
     } while (false)
 struct Tag {
-    using dependencies = Dependencies<>;
+    using dependencies = CDependencies<>;
 };
 struct CSession {
     explicit CSession(const char* executable) {

@@ -22,18 +22,18 @@ struct Item : CObject {
     LO6RS_DECLARE_CLASS(Item, CObject);
 };
 LO6RS_DEFINE_UNKNOWN_OBJECT(Item, UnknownItem, "Unknown Item")
-struct Record : CObject {
+struct CRecord : CObject {
     std::vector<int> first{1, 2}, second{3};
     std::vector<std::array<int, 2>> nested{{4, 5}};
     std::optional<int> maybe{6};
     std::vector<std::shared_ptr<Item>> children{std::make_shared<Item>()};
-    LO6RS_DECLARE_CLASS(Record, CObject);
+    LO6RS_DECLARE_CLASS(CRecord, CObject);
 };
 LO6RS_BEGIN_CLASS(Item, "Item")
 LO6RS_PROPERTY(first, "First", sequence_type(integer_type<int>()));
 LO6RS_PROFILE("old", "Old Item", {{"first", "Historical First"}});
 LO6RS_END_CLASS()
-LO6RS_BEGIN_CLASS(Record, "Record")
+LO6RS_BEGIN_CLASS_NAMED(CRecord, "Record", "Record")
 LO6RS_PROPERTY(first, "First", sequence_type(integer_type<int>()));
 LO6RS_PROPERTY(second, "Second", sequence_type(integer_type<int>()));
 LO6RS_PROPERTY(nested, "Nested", sequence_type(array_type<int, 2>(integer_type<int>())));
@@ -62,7 +62,7 @@ LO6RS_END_CLASS()
 int main() {
     try {
         const auto& f = format<ContextualSequence>();
-        Record source;
+        CRecord source;
         std::ostringstream out;
         write_tree(out, source, f);
         const auto bytes = out.str();
@@ -107,7 +107,7 @@ int main() {
         u32(8);
         CHECK(bytes == expected);
         std::istringstream in(expected);
-        auto copy = std::dynamic_pointer_cast<Record>(read_tree(in, f));
+        auto copy = std::dynamic_pointer_cast<CRecord>(read_tree(in, f));
         CHECK(copy && copy->first == source.first && copy->second == source.second &&
               copy->nested == source.nested && copy->maybe == source.maybe &&
               copy->children[0]->first == source.children[0]->first);
@@ -152,7 +152,7 @@ int main() {
         std::stringstream graph;
         write_graph(graph, source, f);
         auto restored = read_graph(graph, f);
-        CHECK(dynamic_cast<Record&>(restored.at(0)).children[0]->first == std::vector<int>{8});
+        CHECK(dynamic_cast<CRecord&>(restored.at(0)).children[0]->first == std::vector<int>{8});
         const auto& text = format<ContextualText>();
         std::ostringstream labelled;
         write_tree(labelled, item, text);
@@ -194,7 +194,7 @@ int main() {
         write_tree(counted_out, source, counted);
         CHECK(counted_out.str() == expected);
         std::istringstream counted_in(expected);
-        auto counted_copy = std::dynamic_pointer_cast<Record>(read_tree(counted_in, counted));
+        auto counted_copy = std::dynamic_pointer_cast<CRecord>(read_tree(counted_in, counted));
         CHECK(counted_copy && counted_copy->first == source.first &&
               counted_copy->second == source.second && counted_copy->nested == source.nested &&
               counted_copy->maybe == source.maybe &&
@@ -231,7 +231,7 @@ int main() {
         std::stringstream counted_graph;
         write_graph(counted_graph, source, counted);
         auto counted_restored = read_graph(counted_graph, counted);
-        CHECK(dynamic_cast<Record&>(counted_restored.at(0)).children[0]->first ==
+        CHECK(dynamic_cast<CRecord&>(counted_restored.at(0)).children[0]->first ==
               std::vector<int>{8});
         // Implied class names must not erase actual polymorphism, nullness,
         // or the distinction between owned, embedded and borrowed objects.

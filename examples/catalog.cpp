@@ -5,7 +5,7 @@ using namespace lo6rs::resources;
 using namespace lo6rs::localization;
 namespace example {
 struct ImageTag {
-    using dependencies = Dependencies<>;
+    using dependencies = CDependencies<>;
 };
 using Images = StaticResourceList<std::string, ImageTag>;
 Images& images() {
@@ -13,7 +13,7 @@ Images& images() {
     return list;
 }
 struct ModelTag {
-    using dependencies = Dependencies<ImageTag>;
+    using dependencies = CDependencies<ImageTag>;
 };
 struct CModel {
     CResourceIndex<images, false, ModelTag> texture;

@@ -14,13 +14,13 @@ struct LivingType : CObject {
     LO6RS_DECLARE_CLASS(LivingType, CObject);
 };
 struct LivingTag {
-    using dependencies = Dependencies<>;
+    using dependencies = CDependencies<>;
 };
 using LivingTypes = DynamicResourceList<LivingType, LivingTag>;
 LivingTypes& living_types();
 using LivingRef = CResourceIndex<living_types, true>;
 struct WallTag {
-    using dependencies = Dependencies<LivingTag>;
+    using dependencies = CDependencies<LivingTag>;
 };
 using PassRef = CResourceIndex<living_types, false, WallTag>;
 struct WallType : CObject {

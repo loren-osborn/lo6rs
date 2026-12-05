@@ -172,7 +172,7 @@ int main(int argc, char** argv) {
             CHECK(threw && !p && probe::outstanding() == baseline);
         } else if (test == "catalog") {
             struct Tag {
-                using dependencies = resources::Dependencies<>;
+                using dependencies = resources::CDependencies<>;
             };
             {
                 resources::DynamicResourceList<Item, Tag> catalog({"items", "Items"});
@@ -203,7 +203,7 @@ int main(int argc, char** argv) {
         } else if (test == "catalog_failure") {
             std::cerr << "catalog failure: append rollback\n";
             struct Tag {
-                using dependencies = resources::Dependencies<>;
+                using dependencies = resources::CDependencies<>;
             };
             bool failed = false, completed = false;
             for (std::size_t n = 0; n < 64; ++n) {

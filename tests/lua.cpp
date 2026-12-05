@@ -79,23 +79,23 @@ int main() {
             THROWS(engine.evaluate("local t={}; t[1]=t; return t"));
             THROWS(engine.evaluate("return 9007199254740993"));
             THROWS(engine.evaluate("return setmetatable({1}, {})"));
-            engine.bind_host_callable("sum", [](const Array& a) -> Value {
+            engine.bind_host_callable("sum", [](const Array& a) -> CValue {
                 return std::get<double>(a.at(0)) + std::get<double>(a.at(1));
             });
             CHECK(std::get<double>(engine.evaluate("return lo6rsHost.call('sum', 4, 5)")) == 9);
             THROWS(engine.evaluate("return lo6rsHost.call('missing')"));
-            engine.bind_host_callable("nativeCounter", [n = 0](const Array&) mutable -> Value {
+            engine.bind_host_callable("nativeCounter", [n = 0](const Array&) mutable -> CValue {
                 return static_cast<double>(++n);
             });
             CHECK(std::get<double>(engine.evaluate("return lo6rsHost.call('nativeCounter')")) == 1);
             CHECK(std::get<double>(engine.evaluate("return lo6rsHost.call('nativeCounter')")) == 2);
             THROWS(engine.bind_host_callable("nativeCounter",
-                                             [](const Array&) -> Value { return {}; }));
+                                             [](const Array&) -> CValue { return {}; }));
             CHECK(std::get<double>(engine.evaluate("return lo6rsHost.call('nativeCounter')")) == 3);
-            engine.bind_host_callable("registerMore", [&engine](const Array&) -> Value {
+            engine.bind_host_callable("registerMore", [&engine](const Array&) -> CValue {
                 for (int i = 0; i < 256; ++i)
                     engine.bind_host_callable("extra" + std::to_string(i),
-                                              [](const Array&) -> Value { return {}; });
+                                              [](const Array&) -> CValue { return {}; });
                 return {};
             });
             engine.evaluate("lo6rsHost.call('registerMore')");

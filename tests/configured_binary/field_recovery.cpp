@@ -3,11 +3,11 @@
 void recover_known_tree_fields() {
     const auto& f = default_binary_format();
     CContext future;
-    future.select(Entry::staticClassInfo(), "future");
+    future.select(CEntry::staticClassInfo(), "future");
     TreeRoot root;
     root.embedded.future = "original hidden text";
-    root.child = memory::make_shared<Entry>();
-    dynamic_cast<Entry&>(*root.child).future = "second hidden text";
+    root.child = memory::make_shared<CEntry>();
+    dynamic_cast<CEntry&>(*root.child).future = "second hidden text";
     std::stringstream original;
     f.write_tree(original, root, future);
     const auto original_bytes = original.str();
@@ -18,13 +18,13 @@ void recover_known_tree_fields() {
     preserve.unknown_fields = UnknownFieldPolicy::PRESERVE;
     auto recovered = std::dynamic_pointer_cast<TreeRoot>(f.read_tree(original, preserve));
     CHECK(recovered && recovered->embedded.genericProperties().size() == 1);
-    auto& child = dynamic_cast<Entry&>(*recovered->child);
+    auto& child = dynamic_cast<CEntry&>(*recovered->child);
     CHECK(child.genericProperties().size() == 1);
     CHECK(recovered->embedded.genericProperties()[0].key == "Future Value");
     THROWS(recovered->embedded.editGenericProperty("Future Value",
                                                      parse_generic_value("42", format<CText>())));
     std::istringstream facade_input(original_bytes);
-    auto facade_tree = default_stream_binary().read_tree_permissive<Entry, TreeRoot>(facade_input);
+    auto facade_tree = default_stream_binary().read_tree_permissive<CEntry, TreeRoot>(facade_input);
     std::ostringstream facade_output;
     default_stream_binary().write_tree(facade_output, *facade_tree);
     CHECK(facade_output.str() == original_bytes);
@@ -42,10 +42,10 @@ void recover_known_tree_fields() {
     auto authoritative = std::dynamic_pointer_cast<TreeRoot>(f.read_tree_strict(changed, future));
     CHECK(authoritative->embedded.name == "new pooled string" &&
           authoritative->embedded.future == root.embedded.future);
-    CHECK(dynamic_cast<Entry&>(*authoritative->child).future ==
-          dynamic_cast<Entry&>(*root.child).future);
+    CHECK(dynamic_cast<CEntry&>(*authoritative->child).future ==
+          dynamic_cast<CEntry&>(*root.child).future);
     // A newly created native instance cannot synthesize an absent opaque field.
-    recovered->child = memory::make_shared<Entry>();
+    recovered->child = memory::make_shared<CEntry>();
     std::ostringstream missing;
     THROWS(f.write_tree(missing, *recovered));
     CHECK(missing.str().empty());
@@ -70,21 +70,21 @@ void recover_known_tree_fields() {
 }
 void recover_known_graph_fields() {
     auto& f = default_binary_format();
-    Entry a;
-    a.future_link = memory::make_shared<Entry>();
+    CEntry a;
+    a.future_link = memory::make_shared<CEntry>();
     a.future_link->name = "opaque-only target";
     for (auto identity : {ObjectIdentityEncoding::SEQUENTIAL, ObjectIdentityEncoding::ADDRESS32}) {
         CContext future;
-        future.select(Entry::staticClassInfo(), "future-graph");
+        future.select(CEntry::staticClassInfo(), "future-graph");
         future.object_identity = identity;
         auto bytes = graph_bytes(f, a, future);
         CContext preserve;
         preserve.object_identity = identity;
         preserve.unknown_fields = UnknownFieldPolicy::PRESERVE;
         std::istringstream facade_input(bytes);
-        auto graph = default_stream_binary().read_graph_permissive<Entry>(facade_input, preserve);
+        auto graph = default_stream_binary().read_graph_permissive<CEntry>(facade_input, preserve);
         CHECK(graph.size() == 2 && graph.root().genericProperties().size() == 1);
-        CHECK(dynamic_cast<Entry&>(graph.at(1)).name == "opaque-only target");
+        CHECK(dynamic_cast<CEntry&>(graph.at(1)).name == "opaque-only target");
         CHECK(graph.root().genericData()->graph_identity_context);
         std::ostringstream invalid;
         THROWS(f.write_graph(invalid, graph.root(), preserve));
@@ -94,11 +94,11 @@ void recover_known_graph_fields() {
         std::stringstream same;
         f.write_graph(same, graph, preserve);
         CHECK(same.str() == bytes);
-        dynamic_cast<Entry&>(graph.root()).name = "new graph name";
+        dynamic_cast<CEntry&>(graph.root()).name = "new graph name";
         std::stringstream edited;
         f.write_graph(edited, graph, preserve);
         auto authoritative = f.read_graph_strict(edited, future);
-        auto& restored = dynamic_cast<Entry&>(authoritative.root());
+        auto& restored = dynamic_cast<CEntry&>(authoritative.root());
         CHECK(restored.name == "new graph name" &&
               restored.future_link.get() == &authoritative.at(1));
         CHECK(authoritative.identity(1) == graph.identity(1));

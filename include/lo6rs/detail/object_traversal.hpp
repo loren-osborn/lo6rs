@@ -21,7 +21,7 @@ enum class EmbeddedEncounter { REJECT_REPEAT, ALLOW_REPEAT };
  */
 class CObjectWriteTraversal {
     enum class State { discovered, defined, embedded };
-    struct Entry {
+    struct CEntry {
         State state = State::discovered;
         std::size_t graph_index = 0;
     };
@@ -30,7 +30,7 @@ class CObjectWriteTraversal {
         std::string identity;
     };
     const TraversalTopology m_topology;
-    memory::UnorderedMap<const CObject*, Entry> m_entries;
+    memory::UnorderedMap<const CObject*, CEntry> m_entries;
     // Only independently addressable graph nodes occupy this ordered vector.
     // Tree and embedded encounters need no serialized identity storage.
     memory::Vector<CGraphNode> m_nodes;
@@ -44,7 +44,7 @@ public:
     void retain_identity(const CObject& object, std::string identity) {
         if (m_topology != TraversalTopology::GRAPH)
             throw CError("tree does not allocate graph identities");
-        auto [it, fresh] = m_entries.emplace(&object, Entry{State::discovered, m_nodes.size()});
+        auto [it, fresh] = m_entries.emplace(&object, CEntry{State::discovered, m_nodes.size()});
         if (!fresh)
             throw CError("duplicate retained graph identity");
         try {
@@ -110,7 +110,7 @@ public:
     void remember_embedded(const CObject& object, EmbeddedEncounter repeated) {
         if (m_topology != TraversalTopology::GRAPH)
             throw CError("tree embedded values must claim ordinary definitions");
-        auto [it, fresh] = m_entries.try_emplace(&object, Entry{State::embedded});
+        auto [it, fresh] = m_entries.try_emplace(&object, CEntry{State::embedded});
         if (!fresh &&
             (it->second.state != State::embedded || repeated == EmbeddedEncounter::REJECT_REPEAT))
             throw CError("graph cannot alias an embedded value object");

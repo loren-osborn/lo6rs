@@ -9,7 +9,7 @@ using namespace detail::node_api;
 using detail::Operation;
 using detail::validate_name;
 
-struct CNodeEngine::Impl : std::enable_shared_from_this<Impl> {
+struct CNodeEngine::CImpl : std::enable_shared_from_this<CImpl> {
     napi_env env;
     const std::thread::id owner = std::this_thread::get_id();
     detail::JavaScriptBridge bridge;
@@ -17,7 +17,7 @@ struct CNodeEngine::Impl : std::enable_shared_from_this<Impl> {
     std::uint64_t next_retained = 1;
     bool active = true;
 
-    Impl(napi_env e, napi_value r, napi_value eval, CSession* s)
+    CImpl(napi_env e, napi_value r, napi_value eval, CSession* s)
         : env(e), bridge(s), realm(e), evaluator(e) {
         if (type(r) != napi_object || type(eval) != napi_function)
             throw std::invalid_argument("expected realm object and evaluator function");
@@ -108,7 +108,7 @@ struct CNodeEngine::Impl : std::enable_shared_from_this<Impl> {
         put(a, 1, v);
         return a;
     }
-    napi_value pack(const Value& v, std::size_t depth = 0) {
+    napi_value pack(const CValue& v, std::size_t depth = 0) {
         if (depth >= 64)
             throw std::invalid_argument("array nesting limit");
         return std::visit(
@@ -138,7 +138,7 @@ struct CNodeEngine::Impl : std::enable_shared_from_this<Impl> {
             },
             v);
     }
-    Value primitive(napi_value v) const {
+    CValue primitive(napi_value v) const {
         switch (type(v)) {
         case napi_null:
         case napi_undefined:
@@ -156,7 +156,7 @@ struct CNodeEngine::Impl : std::enable_shared_from_this<Impl> {
             throw std::invalid_argument("evaluation result is not a primitive");
         }
     }
-    Value unpack(napi_value tag, napi_value v, std::size_t depth = 0) {
+    CValue unpack(napi_value tag, napi_value v, std::size_t depth = 0) {
         if (depth >= 64)
             throw std::invalid_argument("array nesting limit");
         auto t = string(tag);
@@ -184,7 +184,7 @@ struct CNodeEngine::Impl : std::enable_shared_from_this<Impl> {
         }
         throw std::invalid_argument("invalid script value");
     }
-    Value unpack_pair(napi_value v, std::size_t depth = 0) {
+    CValue unpack_pair(napi_value v, std::size_t depth = 0) {
         if (length(v) != 2)
             throw std::invalid_argument("invalid script value pair");
         return unpack(at(v, 0), at(v, 1), depth);
@@ -203,7 +203,7 @@ struct CNodeEngine::Impl : std::enable_shared_from_this<Impl> {
         check(env, napi_set_property(env, realm.get(), str(name), value));
     }
     struct Callback {
-        std::weak_ptr<Impl> engine;
+        std::weak_ptr<CImpl> engine;
         Operation op;
     };
     static void finalize(napi_env, void* p, void*) noexcept {
@@ -260,7 +260,7 @@ struct CNodeEngine::Impl : std::enable_shared_from_this<Impl> {
             op, a.size(), [&](std::size_t i) { return CObjectToken{id(a.at(i))}; },
             [&](std::size_t i) { return string(a.at(i)); },
             [&](std::size_t i) { return unpack(a.at(i), a.at(i + 1)); });
-        if (auto* value = std::get_if<Value>(&result))
+        if (auto* value = std::get_if<CValue>(&result))
             return pack(*value);
         const auto& d = std::get<CDescription>(result);
         auto payload = array(2), fields = array(d.properties.size()),
@@ -280,7 +280,7 @@ struct CNodeEngine::Impl : std::enable_shared_from_this<Impl> {
         set_global(name, helper(fn, {num(static_cast<double>(index))}));
     }
     struct Retained {
-        std::weak_ptr<Impl> engine;
+        std::weak_ptr<CImpl> engine;
         std::thread::id owner;
         std::uint32_t id = 0;
         ~Retained() {
@@ -294,7 +294,7 @@ struct CNodeEngine::Impl : std::enable_shared_from_this<Impl> {
                 }
             }
         }
-        Value invoke(const Array& args) const {
+        CValue invoke(const Array& args) const {
             if (std::this_thread::get_id() != owner)
                 throw std::logic_error("retained callable used on another thread");
             auto e = engine.lock();
@@ -319,11 +319,11 @@ struct CNodeEngine::Impl : std::enable_shared_from_this<Impl> {
     }
 };
 CNodeEngine::CNodeEngine(napi_env env, napi_value realm, napi_value evaluator)
-    : m_pImpl(memory::make_shared<Impl>(env, realm, evaluator, nullptr)) {
+    : m_pImpl(memory::make_shared<CImpl>(env, realm, evaluator, nullptr)) {
     m_pImpl->initialize();
 }
 CNodeEngine::CNodeEngine(napi_env env, napi_value realm, napi_value evaluator, CSession& session)
-    : m_pImpl(memory::make_shared<Impl>(env, realm, evaluator, &session)) {
+    : m_pImpl(memory::make_shared<CImpl>(env, realm, evaluator, &session)) {
     m_pImpl->initialize();
 }
 CNodeEngine::~CNodeEngine() {
@@ -355,12 +355,12 @@ void CNodeEngine::bind_list_item(std::string_view name, const CListBase& list, s
         throw std::invalid_argument("invalid list item");
     m_pImpl->bind_global(name, "__lo6rs_list", m_pImpl->bridge.list_id({&list, index}));
 }
-Value CNodeEngine::evaluate(std::string_view source) {
+CValue CNodeEngine::evaluate(std::string_view source) {
     m_pImpl->require_active();
     Scope scope(m_pImpl->env);
     return m_pImpl->primitive(m_pImpl->call(m_pImpl->evaluator.get(), {m_pImpl->str(source)}));
 }
-Value CNodeEngine::call_global(std::string_view name, const Array& args) {
+CValue CNodeEngine::call_global(std::string_view name, const Array& args) {
     m_pImpl->require_active();
     validate_name(name);
     Scope scope(m_pImpl->env);

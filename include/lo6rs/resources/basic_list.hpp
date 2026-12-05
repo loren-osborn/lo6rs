@@ -25,7 +25,7 @@ public:
     static constexpr bool dynamic = Dynamic, permanent = Permanent;
 
 private:
-    struct Entry {
+    struct CEntry {
         CName name;
         std::uint32_t count{};
         std::unique_ptr<T> object;
@@ -34,7 +34,7 @@ private:
         std::int32_t previous = -1, next = -1;
         bool queued{};
     };
-    memory::Vector<memory::UniquePtr<Entry>> m_entries;
+    memory::Vector<memory::UniquePtr<CEntry>> m_entries;
     catalog_detail::CNameDirectory m_names;
     TypedType<std::unique_ptr<T>> m_pElement = value_type<std::unique_ptr<T>>();
     Order m_comparator{};
@@ -122,12 +122,12 @@ private:
         update_candidate(i);
         return *e.object;
     }
-    Entry& slot(std::int32_t i) const {
+    CEntry& slot(std::int32_t i) const {
         if (i < 0 || static_cast<std::size_t>(i) >= m_entries.size())
             throw std::out_of_range("invalid resource index");
         return *m_entries[static_cast<std::size_t>(i)];
     }
-    Entry& live(std::int32_t i) const {
+    CEntry& live(std::int32_t i) const {
         auto& e = slot(i);
         if (e.count == deleted_refcount)
             throw std::out_of_range("deleted resource index");
@@ -288,7 +288,7 @@ public:
         if (!previous && m_entries.size() >= static_cast<std::size_t>(INT32_MAX))
             throw std::overflow_error("resource index exhausted");
         const auto id = previous.value_or(static_cast<std::int32_t>(m_entries.size()));
-        auto replacement = memory::make_unique<Entry>(Entry{std::move(n), 0, {}, std::move(load)});
+        auto replacement = memory::make_unique<CEntry>(CEntry{std::move(n), 0, {}, std::move(load)});
         using Publication = catalog_detail::CNameDirectory::Publication;
         // Stage the slot for the ordering policy. A reinstated tombstone is
         // retained in replacement until the directory transaction completes.

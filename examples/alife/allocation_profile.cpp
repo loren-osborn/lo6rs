@@ -30,7 +30,7 @@ void deallocate(void* p, std::size_t bytes, std::size_t alignment) noexcept {
 }
 } // namespace lo6rs::memory
 namespace alife::allocation_profile {
-Snapshot snapshot() noexcept {
+CSnapshot snapshot() noexcept {
     return {allocations.load(std::memory_order_relaxed),
             deallocations.load(std::memory_order_relaxed),
             allocated_bytes.load(std::memory_order_relaxed),
@@ -38,7 +38,7 @@ Snapshot snapshot() noexcept {
             live_bytes.load(std::memory_order_relaxed),
             peak_bytes.load(std::memory_order_relaxed)};
 }
-void write(std::ostream& out, const Snapshot& s) {
+void write(std::ostream& out, const CSnapshot& s) {
     out << "ALife provider allocations=" << s.allocations << " deallocations=" << s.deallocations
         << " allocated_bytes=" << s.allocated_bytes << " freed_bytes=" << s.freed_bytes
         << " live_bytes=" << s.live_bytes << " peak_bytes=" << s.peak_bytes << '\n';

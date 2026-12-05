@@ -1,7 +1,7 @@
 #include "fixture.hpp"
 
 void composition() {
-    Entry a, b;
+    CEntry a, b;
     a.next = &b;
     b.next = &a;
     a.number = INT32_MIN;
@@ -29,7 +29,7 @@ void composition() {
         check_graph(g, a, b);
         CHECK(inspect(f, bytes).section_offsets[binary_detail::slot(order.front())] == 44);
         CContext old_schema;
-        old_schema.select(Entry::staticClassInfo(), "old");
+        old_schema.select(CEntry::staticClassInfo(), "old");
         old_schema.unknown_fields = UnknownFieldPolicy::IGNORE;
         THROWS(load_graph(f, bytes, old_schema)); // cannot skip unknown positional payload
     }
@@ -73,13 +73,13 @@ void composition() {
     auto supplied = load_graph(CCompiledBinaryFormat(version_config), version_bytes);
     check_graph(supplied, a, b);
     // Dictionary overhead is amortized with repeated strings.
-    Entry repetitive;
+    CEntry repetitive;
     repetitive.words.assign(1000, "Repeated persistent resource or application name");
     const auto dense = graph_bytes(default_binary_format(), repetitive);
     const auto positional = graph_bytes(packed, repetitive);
     CHECK(dense.size() < positional.size() / 4);
     auto dense_roundtrip = load_graph(default_binary_format(), dense);
-    CHECK(dynamic_cast<Entry&>(dense_roundtrip.root()).words == repetitive.words);
+    CHECK(dynamic_cast<CEntry&>(dense_roundtrip.root()).words == repetitive.words);
     std::cout << "Repeated string fixture: " << dense.size() << " bytes vs " << positional.size()
               << " packed\n";
 }

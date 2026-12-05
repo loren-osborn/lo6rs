@@ -10,7 +10,7 @@ static_assert(_ITERATOR_DEBUG_LEVEL == 0, "MSVC failure sweeps require proxy-fre
 #endif
 
 namespace {
-struct Record {
+struct CRecord {
     void* p{};
     std::size_t bytes{}, alignment{};
 };
@@ -20,7 +20,7 @@ constinit std::size_t initializations{};
 // initialization. Trivial destruction keeps the bookkeeping available during
 // static teardown; no dependency on another TU's dynamic initializer.
 struct State {
-    std::array<Record, 16384> records{};
+    std::array<CRecord, 16384> records{};
     std::size_t allocations{}, live{}, remaining = no_failure;
     unsigned line{};
     const char* file = "";

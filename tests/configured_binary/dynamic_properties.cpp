@@ -2,7 +2,7 @@
 
 void dynamicProperties() {
     configure_dynamic_properties({{"int", integer_type<int>()}, {"text", string_type()}});
-    Entry entry;
+    CEntry entry;
     entry.addDynamicProperty("Learned", "int", 12);
     entry.addDynamicProperty("Label", "text", std::string("repeat"));
     auto& f = default_binary_format();

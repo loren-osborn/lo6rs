@@ -2082,7 +2082,7 @@ Base `cd08174`. Clean Clang 17.0.0 Linux C++20 Debug (`-g`), with all optional
 engine/toolkit adapters disabled. The first full baseline of 210 registered
 CTest entries found 197 passed, 2 failed, 11 skipped (131.67 seconds). The
 associative script test used ambiguous nested vector brace initialization;
-an independent GCC/Clang probe reproduced the difference. Explicit `Value`
+an independent GCC/Clang probe reproduced the difference. Explicit `CValue`
 nesting and a flat-array rejection check preserve the intended semantics.
 Clang's shortened macro diagnostic also failed the Boolean policy rejection
 contract. Token-pasted named policy aliases now give recognizable diagnostics

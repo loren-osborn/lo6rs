@@ -28,14 +28,14 @@ class CCompiledBinaryFormat {
     // Own the format services and the Context which borrows them in one scope.
     // Member order destroys the Context before the session. Neither may move:
     // the session contains self-referential dictionary and stream services.
-    struct Operation {
+    struct COperation {
         binary_detail::CSession session;
         CContext context;
 
         // A prepared direct-read copy can be moved in after the session has
         // observed it. Other operations retain the original options/copy split.
         template <class Options>
-        Operation(const CCompiledBinaryFormat& format, StreamDirection direction, Options&& options,
+        COperation(const CCompiledBinaryFormat& format, StreamDirection direction, Options&& options,
                   DocumentMode mode, std::shared_ptr<const COpaqueStreamProvenance> provenance = {})
             : session(format.m_configuration, format.m_values, format.m_layout, *format.m_pIndex,
                       *format.m_pCollection, *format.m_pFraming, direction, options),
@@ -48,8 +48,8 @@ class CCompiledBinaryFormat {
             context.stream_collections = format.m_pPropertyCollections.get();
             context.stream_graph_envelope = format.m_configuration.graph_envelope.get();
         }
-        Operation(const Operation&) = delete;
-        Operation& operator=(const Operation&) = delete;
+        COperation(const COperation&) = delete;
+        COperation& operator=(const COperation&) = delete;
     };
     void require_recovery_profile(const CContext& c) const {
         if (c.unknown_fields == UnknownFieldPolicy::PRESERVE &&
@@ -99,7 +99,7 @@ class CCompiledBinaryFormat {
             detail::graph_context(options);
         if (provenance && mode == DocumentMode::DIRECT_OBJECT)
             detail::graph_context(options);
-        Operation operation(*this, StreamDirection::WRITE, options, mode, std::move(provenance));
+        COperation operation(*this, StreamDirection::WRITE, options, mode, std::move(provenance));
         auto& [session, c] = operation;
         std::stringbuf buffer;
         auto remaining = c.max_graph_bytes;
@@ -112,11 +112,11 @@ class CCompiledBinaryFormat {
         transport().write(out, sections, c.max_graph_bytes,
                           binary_detail::flags(m_configuration, mode, c, dynamic_property_schema() != nullptr));
     }
-    struct Parsed {
+    struct CParsed {
         std::string objects;
         CBinaryDocumentInfo info;
     };
-    Parsed parse_document(std::istream& in, binary_detail::CSession& session, const CContext& c,
+    CParsed parse_document(std::istream& in, binary_detail::CSession& session, const CContext& c,
                           std::optional<DocumentMode> mode) const {
         const auto expected_flags = binary_detail::flags(m_configuration, mode.value_or(DocumentMode::TREE), c,
                                                          dynamic_property_schema() != nullptr);
@@ -208,7 +208,7 @@ public:
     CObjectGraph read_graph(std::istream& in, const CContext& options = {}) const {
         fresh(options);
         detail::graph_context(options);
-        Operation operation(*this, StreamDirection::READ, options, DocumentMode::GRAPH);
+        COperation operation(*this, StreamDirection::READ, options, DocumentMode::GRAPH);
         auto& [session, c] = operation;
         require_recovery_profile(c);
         const auto plan = detail::graph_plan(format<CBinary>(), c);
@@ -240,7 +240,7 @@ public:
               const CClassInfo& expected = CObject::staticClassInfo()) const {
         fresh(options);
         detail::graph_context(options);
-        Operation operation(*this, StreamDirection::READ, options, DocumentMode::TREE);
+        COperation operation(*this, StreamDirection::READ, options, DocumentMode::TREE);
         auto& [session, c] = operation;
         require_recovery_profile(c);
         if (m_configuration.magic.empty())
@@ -279,7 +279,7 @@ public:
         detail::graph_context(options);
         if (size > options.max_graph_bytes)
             throw CError("tree section byte limit exceeded");
-        Operation operation(*this, StreamDirection::READ, options, DocumentMode::FOREST);
+        COperation operation(*this, StreamDirection::READ, options, DocumentMode::FOREST);
         auto& [session, c] = operation;
         require_recovery_profile(c);
         if (m_configuration.magic.empty())
@@ -334,7 +334,7 @@ public:
             detail::graph_context(prepared);
             require_recovery_profile(prepared);
         }
-        Operation operation(*this, StreamDirection::READ, std::move(prepared),
+        COperation operation(*this, StreamDirection::READ, std::move(prepared),
                             DocumentMode::DIRECT_OBJECT);
         auto& [session, c] = operation;
         detail::CLimitedInput limited(in.rdbuf(), size);

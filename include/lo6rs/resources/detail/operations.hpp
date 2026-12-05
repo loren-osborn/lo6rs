@@ -54,7 +54,7 @@ inline void check_dependency(const CResourceList& target) {
     if (active_loader)
         check_dependency_between(*active_loader, target);
 }
-template <class... D> bool permits_tag(std::type_index t, Dependencies<D...>) noexcept {
+template <class... D> bool permits_tag(std::type_index t, CDependencies<D...>) noexcept {
     (void)t;
     return ((t == typeid(D)) || ...);
 }

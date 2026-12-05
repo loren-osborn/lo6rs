@@ -60,7 +60,7 @@ inline void CSession::require_editable(const CProperty& p, bool composite) const
         throw std::invalid_argument("non-editable property");
 }
 
-inline CEditorRegistry::Composite CSession::composite_named(std::string_view name) const {
+inline CEditorRegistry::CComposite CSession::composite_named(std::string_view name) const {
     for (auto& c : composites())
         if (c.name.programmatic == name)
             return c;

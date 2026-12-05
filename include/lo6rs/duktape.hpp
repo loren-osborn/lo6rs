@@ -6,8 +6,8 @@
 namespace lo6rs::scripting {
 /// Optional adapter for trusted application scripts. The core has no engine dependency.
 class CDuktapeEngine {
-    struct Impl;
-    memory::UniquePtr<Impl> m_pImpl;
+    struct CImpl;
+    memory::UniquePtr<CImpl> m_pImpl;
 
 public:
     CDuktapeEngine();
@@ -20,9 +20,9 @@ public:
     void bind(std::string_view global, const CObject& object);
     void bind_list_item(std::string_view global, const CListBase& list, std::int32_t index);
     // Primitive result or undefined/null. Object wrappers are used inside scripts.
-    Value evaluate(std::string_view source);
+    CValue evaluate(std::string_view source);
     // Late-bound named global, invoked synchronously with reflected values.
-    Value call_global(std::string_view name, const Array& args);
+    CValue call_global(std::string_view name, const Array& args);
     bool has_global_callable(std::string_view name);
     /// Snapshot the current function (including its closure), not its global
     /// name. Copies share one engine root; invocation after engine destruction

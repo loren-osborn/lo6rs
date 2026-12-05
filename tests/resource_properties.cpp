@@ -18,7 +18,7 @@ using namespace lo6rs::resources;
         CHECK(caught);                                                                             \
     } while (false)
 struct ModelsTag {
-    using dependencies = Dependencies<>;
+    using dependencies = CDependencies<>;
 };
 using Models = StaticResourceList<int, ModelsTag>;
 Models& models() {

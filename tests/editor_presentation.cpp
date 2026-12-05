@@ -138,7 +138,7 @@ int main() try {
         {integer_type<int>(0, 10), Passing::VALUE, "a", {}},
         {integer_type<int>(0, 10), Passing::VALUE, "b", memory::any(3)}};
     int called = 0;
-    auto callback = [&](const scripting::Array& a) -> scripting::Value {
+    auto callback = [&](const scripting::Array& a) -> scripting::CValue {
         ++called;
         return std::get<double>(a[0]) + std::get<double>(a[1]);
     };
@@ -152,7 +152,7 @@ int main() try {
     THROWS(script.invoke_callable(callback, *void_type(), signature, {4}));
     CHECK(!script
                .invoke_callable(
-                   [](const scripting::Array&) -> scripting::Value { return std::monostate{}; },
+                   [](const scripting::Array&) -> scripting::CValue { return std::monostate{}; },
                    *void_type(), {}, {})
                .has_value());
     auto broken = signature;

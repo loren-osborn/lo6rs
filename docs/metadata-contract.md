@@ -79,7 +79,7 @@ The internal root, built-in unknown placeholder, metadata inspection nodes and m
 
 ## Inspection and persistence
 
-The opt-in `metadata::Snapshot` projection includes `metadata attribute` children under the owning class/property. Its C++ `Node::attribute` carries the copied typed value and its descriptor; the general reflected inspection UI shows the attribute name and type tree, not yet a formatted native value. Snapshot nodes remain read-only. The contract does not automatically write descriptor metadata into object files; consumer formats can consult the definition metadata as needed. Historical compatibility profiles retain their independent responsibilities.
+The opt-in `metadata::CSnapshot` projection includes `metadata attribute` children under the owning class/property. Its C++ `Node::attribute` carries the copied typed value and its descriptor; the general reflected inspection UI shows the attribute name and type tree, not yet a formatted native value. Snapshot nodes remain read-only. The contract does not automatically write descriptor metadata into object files; consumer formats can consult the definition metadata as needed. Historical compatibility profiles retain their independent responsibilities.
 
 ## Verification
 
@@ -109,6 +109,6 @@ none validated. Invalid or absent required keys remain soft diagnostics. Raw
 bytes are bounded by per-value and aggregate read limits; callback failure or
 budget violation rejects transactionally. Valid evidence remains provisional,
 not an authoritative descriptor or a fabricated default. The ordinary
-`metadata::Snapshot(recovered_object)` projects a population's evidence and
+`metadata::CSnapshot(recovered_object)` projects a population's evidence and
 missing-key diagnostics, including typed attribute copies and original source
 bytes on read-only snapshot nodes.

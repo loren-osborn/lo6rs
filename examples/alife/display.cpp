@@ -125,7 +125,7 @@ void show_metadata(const fs::path& directory, std::optional<std::string_view> na
         retained.emplace(levels().find_canonical_id(*name));
         (void)(*retained)->data; // intentionally load only this level
     }
-    metadata::Snapshot snapshot;
+    metadata::CSnapshot snapshot;
     print_metadata(snapshot.root(), std::cout);
 }
 } // namespace alife

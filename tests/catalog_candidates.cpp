@@ -19,16 +19,16 @@ using namespace lo6rs::resources;
         CHECK(caught);                                                                             \
     } while (false)
 struct Tag {
-    using dependencies = Dependencies<>;
+    using dependencies = CDependencies<>;
 };
 int main() {
     try {
         DynamicResourceList<int, Tag> list({"candidates", "Candidates"});
-        struct Entry {
+        struct CEntry {
             unsigned count{};
             bool resident{}, deleted{};
         };
-        std::vector<Entry> expected;
+        std::vector<CEntry> expected;
         std::mt19937 rng(723);
         auto add = [&] {
             auto n = std::to_string(expected.size());

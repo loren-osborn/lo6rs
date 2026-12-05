@@ -178,7 +178,7 @@ void check_defaults(const CClassInfo& hunter, const CClassInfo& grazer) {
     std::istringstream malformed(invalid);
     rejects([&] { read_object(malformed, x, format<CText>()); });
     CHECK(x.score() == 18);
-    metadata::Snapshot snapshot;
+    metadata::CSnapshot snapshot;
     bool found = false;
     for (const auto* cls : snapshot.root().children.at(0)->children)
         if (cls->programmatic == "HunterLayout")

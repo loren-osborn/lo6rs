@@ -23,12 +23,12 @@ ScriptSpeciesHost::ScriptSpeciesHost(const fs::path& script)
     auto& declarations = registration_->declarations;
     declarations.allow_base(GeneticCreature::staticClassInfo());
     allow_behavior_types(declarations);
-    declarations.allow_type<Alleles>("alleles", [](CSession&, const std::optional<Value>& v) {
+    declarations.allow_type<Alleles>("alleles", [](CSession&, const std::optional<CValue>& v) {
         require(!v, "alleles use the semantic default [0, 0]");
         return array_type<int, 2>(integer_type<int>(-1, 1));
     });
     engine_->bind_host_callable(
-        "defineSpecies", [weak = std::weak_ptr(registration_)](const Array& args) -> Value {
+        "defineSpecies", [weak = std::weak_ptr(registration_)](const Array& args) -> CValue {
             auto active = weak.lock();
             require(active && active->accepting, "species declarations are closed");
             require(args.size() == 1, "expected one species declaration");

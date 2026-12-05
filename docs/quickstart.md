@@ -180,7 +180,7 @@ LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
 
 using namespace lo6rs;
 using namespace lo6rs::resources;
-struct ImageTag { using dependencies = Dependencies<>; };
+struct ImageTag { using dependencies = CDependencies<>; };
 using Images = StaticResourceList<std::string, ImageTag>;
 Images& images() {
     static Images catalog({"images", "Images"});

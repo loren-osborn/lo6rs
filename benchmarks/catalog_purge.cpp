@@ -6,7 +6,7 @@
 using namespace lo6rs;
 using namespace lo6rs::resources;
 struct BenchTag {
-    using dependencies = Dependencies<>;
+    using dependencies = CDependencies<>;
 };
 using Clock = std::chrono::steady_clock;
 int main(int argc, char** argv) {

@@ -27,7 +27,7 @@ For implementation boundaries, see the [contributor source map](development/sour
 
 `lo6rs::scripting::CSession` provides engine-independent value conversion,
 reflected method calls, lifetime-checked object tokens, and generic property
-operations. Its `Value` variant represents null, boolean, number, string,
+operations. Its `CValue` variant represents null, boolean, number, string,
 object token, list token and recursive array. An adapter translates its
 engine's values to/from this representation. It does not define the native
 property semantics or serialization grammar.
@@ -87,11 +87,11 @@ has the usual reflected descriptor and paired serialization codecs:
 ```cpp
 using namespace lo6rs::scripting;
 session.register_value_conversion<Point>(
-    [](const Point& p) -> Value { return Array{double(p.x), double(p.y)}; },
-    [](const Value& v) -> Point {
+    [](const Point& p) -> CValue { return Array{double(p.x), double(p.y)}; },
+    [](const CValue& v) -> Point {
         const auto& a = std::get<Array>(v);
         if (a.size() != 2) throw std::invalid_argument("expected two coordinates");
-        auto coordinate = [](const Value& v) {
+        auto coordinate = [](const CValue& v) {
             auto n = std::get<double>(v);
             if (!std::isfinite(n) || std::trunc(n) != n || n < 0 || n > 100)
                 throw std::invalid_argument("invalid coordinate");
@@ -204,7 +204,7 @@ bit masks or validates enum codes itself. Read-only bindings still apply.
 ## Native-to-script calls (engine-neutral)
 
 `CSession::Callable` is a synchronous function from an `Array` of bridge values
-to a bridge `Value`. `invoke_callable` converts validated boxed native arguments
+to a bridge `CValue`. `invoke_callable` converts validated boxed native arguments
 using their `CParameter` descriptors, fills omitted trailing defaults, invokes
 the supplied callable, then converts and validates its return value:
 
@@ -214,7 +214,7 @@ std::vector<CParameter> parameters{
     {integer_type<int>(0, 10), Passing::VALUE, "bias", lo6rs::memory::any(2)}
 };
 auto result = session.invoke_callable(
-    [](const scripting::Array& args) -> scripting::Value {
+    [](const scripting::Array& args) -> scripting::CValue {
         return std::get<double>(args.at(0)) + std::get<double>(args.at(1));
     }, *integer_type<int>(0, 110), parameters, {20});
 // lo6rs::memory::any_cast<int>(result) == 22
@@ -301,7 +301,7 @@ describes the separate, engine-neutral class declaration interface.
 
 Include `<lo6rs/script_class_declarations.hpp>` explicitly to use
 `scripting::CClassDeclarations`. This is a dependency-free interface over the
-existing `CSession`, `Value` and `Array` bridge algebra, and is not a JavaScript
+existing `CSession`, `CValue` and `Array` bridge algebra, and is not a JavaScript
 parser or an engine-specific schema API. A native test double can use it without
 linking any engine. A consumer can expose it to any script adapter.
 
@@ -326,7 +326,7 @@ using namespace lo6rs::scripting;
 // ClassDeclarations::CallableResolver, returning a checked Session::Callable.
 CClassDeclarations definitions(session, resolve);
 definitions.allow_base(NativeDecision::staticClassInfo());
-definitions.allow_type<int>("threshold", [](CSession& s, const std::optional<Value>& initial) {
+definitions.allow_type<int>("threshold", [](CSession& s, const std::optional<CValue>& initial) {
     auto type = integer_type<int>(0, 100);
     return initial ? integer_type<int>(0, 100,
                         lo6rs::memory::any_cast<int>(s.decode_value(*type, *initial))) : type;
@@ -380,7 +380,7 @@ and returning the published programmatic class name. For example:
 ```cpp
 // definitions is a shared_ptr<ClassDeclarations> configured as above;
 // engine is a DuktapeEngine or NodeEngine using the same session.
-engine.bind_host_callable("defineClass", [definitions](const Array& args) -> Value {
+engine.bind_host_callable("defineClass", [definitions](const Array& args) -> CValue {
     if (args.size() != 1)
         throw std::invalid_argument("expected one declaration");
     return std::string(definitions->define(std::get<Array>(args.front())).name().programmatic);
@@ -495,7 +495,7 @@ for complete host examples.
 The same methods are available on both adapters: `bind`, `bind_list_item`,
 `evaluate`, `call_global`, `has_global_callable`, `retain_global_callable`, and
 `bind_host_callable`. `evaluate` returns only a primitive/null/undefined;
-ordinary calls use the shared tagged `Value` algebra (including arrays and
+ordinary calls use the shared tagged `CValue` algebra (including arrays and
 bound tokens). Node preserves retained functions using private realm roots;
 last-handle release on the owning thread drops the root. Adapter destruction
 also clears those roots, and native callback data remains weakly associated

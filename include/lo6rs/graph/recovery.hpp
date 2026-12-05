@@ -73,13 +73,13 @@ infer_unknown_bases(const memory::Vector<std::string>& names,
                     const GraphIndices& indices) {
     auto n = names.size();
     memory::Vector<const CClassInfo*> bases(n), scanned(n);
-    struct Population {
+    struct CPopulation {
         memory::Vector<std::size_t> members;
         const CClassInfo* base = nullptr;
         bool hinted = false;
     };
     memory::UnorderedMap<std::string_view, std::size_t> groups;
-    memory::Vector<Population> populations;
+    memory::Vector<CPopulation> populations;
     memory::Vector<std::size_t> group_for(n);
     memory::Vector<std::size_t> work;
     for (std::size_t i = 0; i < n; ++i) {
@@ -90,7 +90,7 @@ infer_unknown_bases(const memory::Vector<std::string>& names,
         }
         auto [it, inserted] = groups.emplace(names[i], populations.size());
         if (inserted) {
-            Population group;
+            CPopulation group;
             group.base = c.unknown_base_for ? c.unknown_base_for(names[i]) : nullptr;
             group.hinted = bool(group.base);
             populations.push_back(std::move(group));
@@ -98,7 +98,7 @@ infer_unknown_bases(const memory::Vector<std::string>& names,
         group_for[i] = it->second;
         populations[it->second].members.push_back(i);
     }
-    auto narrow = [&](Population& group, const CClassInfo& expected, std::string_view name) {
+    auto narrow = [&](CPopulation& group, const CClassInfo& expected, std::string_view name) {
         if (!narrow_unknown_base(group.base, group.hinted, expected,
                                  "incompatible unknown class base constraints: ", name))
             return;

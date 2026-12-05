@@ -10,15 +10,15 @@
 namespace lo6rs {
 /// Owns values at stable slots; deleting a value never recycles its index.
 template <class T, class Tag = T> class CList final : public CListBase {
-    struct Entry {
+    struct CEntry {
         CName name;
         T value;
     };
-    memory::Vector<memory::UniquePtr<Entry>> m_entries;
+    memory::Vector<memory::UniquePtr<CEntry>> m_entries;
     std::size_t m_count{};
     TypedType<T> m_pElement;
     bool m_genericEdits;
-    const Entry& entry(std::int32_t i) const {
+    const CEntry& entry(std::int32_t i) const {
         if (!valid_id(i))
             throw std::out_of_range("invalid list index");
         return *m_entries[static_cast<std::size_t>(i)];
@@ -85,7 +85,7 @@ public:
             throw std::overflow_error("list index exhausted");
         m_pElement->validate(&value);
         auto i = static_cast<std::int32_t>(m_entries.size());
-        m_entries.push_back(memory::make_unique<Entry>(Entry{std::move(n), std::move(value)}));
+        m_entries.push_back(memory::make_unique<CEntry>(CEntry{std::move(n), std::move(value)}));
         ++m_count;
         return index_type{i};
     }

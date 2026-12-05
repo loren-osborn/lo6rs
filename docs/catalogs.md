@@ -25,10 +25,10 @@ Include `<lo6rs/catalogs.hpp>` (or `<lo6rs/lo6rs.hpp>`). Declare a tag per catal
 ```cpp
 using namespace lo6rs;
 using namespace lo6rs::resources;
-struct ImagesTag { using dependencies = Dependencies<>; };
+struct ImagesTag { using dependencies = CDependencies<>; };
 using Images = StaticResourceList<CImage, ImagesTag>;
 Images& images() { static Images result({"images", "Images"}); return result; }
-struct ModelsTag { using dependencies = Dependencies<ImagesTag>; };
+struct ModelsTag { using dependencies = CDependencies<ImagesTag>; };
 using Models = DynamicResourceList<Model, ModelsTag>;
 ```
 
@@ -214,7 +214,7 @@ The earlier `<lo6rs/resources.hpp>` header, `ResourceManager`, `ResourceCatalog<
 - Construct a `CResourceIndex<accessor>` to retain the slot without loading it. Dereference it to load on demand, or explicitly `preload` when eager loading is desired. Keep the index alive while borrowing the payload. Unlike the former lease, an index does not extend the catalog's lifetime.
 - Call `purge()` on a catalog or `CMasterResourceList` to unload eligible resources, including dependent-first reclamation. Successfully loaded prerequisites remain cached on dependent loader failure; there is no transactional eager dependency walk.
 - The old byte estimates, `resident_bytes()`, FIFO `evict_one()` and budget-driven `evict_until()` have no direct replacement. Byte accounting and budget eviction would need a separate current-architecture design if applications require them.
-- `metadata::Snapshot()` now inspects the registered lists and includes resource entries' retain counts and residency. It does not reproduce the removed manager's per-resource byte estimates, external-only counts, queue flags or explicit dependency edges.
+- `metadata::CSnapshot()` now inspects the registered lists and includes resource entries' retain counts and residency. It does not reproduce the removed manager's per-resource byte estimates, external-only counts, queue flags or explicit dependency edges.
 - Historical serialization profiles, ordinary `CList` / `CListIndex`, and the `resources` namespace used by the current catalogs remain supported. Non-null resource references in the demo retain their name-based serialized representation; general compatibility with old files is application- and schema-dependent.
 
 See `examples/demo.cpp` for the migrated custom-codec and historical-profile demonstration, `tests/catalog_retention.cpp` for a randomized cross-catalog retention model, and `tests/metadata.cpp` for non-retaining diagnostics.

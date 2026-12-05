@@ -21,11 +21,11 @@ class CGraphReadSession {
     memory::Vector<std::string> m_names;
     bool m_unresolvedClasses = false;
     memory::Vector<const CClassInfo*> m_inferredBases;
-    struct Snapshot {
+    struct CSnapshot {
         CObject* object;
         ::lo6rs::detail::CPropertySnapshot field;
     };
-    memory::Vector<Snapshot> m_initial;
+    memory::Vector<CSnapshot> m_initial;
     // Destroy callbacks and borrowed bindings before their owners.
     CContext m_context;
 

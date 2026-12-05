@@ -40,11 +40,11 @@ std::vector<std::int32_t> discover_directory(List& list, const std::filesystem::
     std::sort(files.begin(), files.end(), [](const auto& a, const auto& b) {
         return a.generic_u8string() < b.generic_u8string();
     });
-    struct Pending {
+    struct CPending {
         CName name;
         fs::path file;
     };
-    memory::Vector<Pending> pending;
+    memory::Vector<CPending> pending;
     memory::Set<memory::String> programmatic, human;
     auto existing = [&](std::string_view name, bool readable) {
         try {

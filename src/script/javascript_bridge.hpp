@@ -27,7 +27,7 @@ inline void validate_binding_name(std::string_view name) {
         throw std::invalid_argument("reserved global");
 }
 enum class Operation { describe, get, set, invoke, generic, bitfield, host_call };
-using OperationResult = std::variant<Value, CDescription>;
+using OperationResult = std::variant<CValue, CDescription>;
 
 /// State scoped to one adapter/realm. Session may be borrowed; list wrapper
 /// identities and host operations are local to this bridge, not the Session.
@@ -73,7 +73,7 @@ public:
         case Operation::set:
             if (n == 4) {
                 session.set(token(0), text(1), value(2));
-                return Value{};
+                return CValue{};
             }
             break;
         case Operation::invoke:
@@ -92,7 +92,7 @@ public:
                     Array keys;
                     for (auto& key : session.generic_keys(t))
                         keys.emplace_back(std::move(key));
-                    return Value(std::move(keys));
+                    return CValue(std::move(keys));
                 }
                 if (command == "get" && n == 3)
                     return session.generic_get(t, text(2));
@@ -104,7 +104,7 @@ public:
                     session.generic_erase(t, text(2));
                 else
                     break;
-                return Value{};
+                return CValue{};
             }
             break;
         case Operation::bitfield:
@@ -112,7 +112,7 @@ public:
                 return session.get_bitfield(token(1), text(2), text(3));
             if (n == 6 && text(0) == "set") {
                 session.set_bitfield(token(1), text(2), text(3), value(4));
-                return Value{};
+                return CValue{};
             }
             break;
         case Operation::host_call:

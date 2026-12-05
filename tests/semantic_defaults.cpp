@@ -315,7 +315,7 @@ int main() {
         CHECK(!memory::any_cast<bool>(packed->bitfieldGet(obj.packed, "enabled")));
         auto ro = script.bind(std::as_const(obj));
         THROWS(script.set_bitfield(ro, "packed", "enabled", true));
-        metadata::Snapshot metadata;
+        metadata::CSnapshot metadata;
         CHECK(metadata.root().children.size() == 3);
         std::cout << "semantic defaults and bitfields: PASS\n";
     } catch (const std::exception& e) {

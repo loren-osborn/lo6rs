@@ -19,32 +19,32 @@ inline bool tree_discovery_supported(const CFormat& f, const CContext& c) {
 /// Captures a population without native factories, then resolves class-wide base constraints.
 /// The Format and options must outlive this discovery pass.
 class CTreeDiscovery {
-    struct Field {
+    struct CField {
         std::string key;
         CGenericValue value;
         bool scanned = false;
     };
-    struct Record : memory::CAllocated {
+    struct CRecord : memory::CAllocated {
         std::string name;
         std::size_t depth;
         const CClassInfo* known;
         const CClassInfo* scanned = nullptr;
-        memory::Vector<Field> fields;
-        Record(std::string n, std::size_t d, const CClassInfo* k)
+        memory::Vector<CField> fields;
+        CRecord(std::string n, std::size_t d, const CClassInfo* k)
             : name(std::move(n)), depth(d), known(k) {}
     };
-    struct Population {
+    struct CPopulation {
         const CClassInfo* base = nullptr;
         bool hinted = false;
         memory::Vector<std::size_t> members;
     };
     const CFormat& m_format;
     const CContext& m_context;
-    memory::Vector<std::unique_ptr<Record>> m_records;
+    memory::Vector<std::unique_ptr<CRecord>> m_records;
     memory::Vector<std::size_t> m_work;
-    memory::UnorderedMap<std::string, Population> m_groups;
+    memory::UnorderedMap<std::string, CPopulation> m_groups;
 
-    void narrow(Population& group, const CClassInfo& expected, std::string_view name) {
+    void narrow(CPopulation& group, const CClassInfo& expected, std::string_view name) {
         if (!narrow_unknown_base(group.base, group.hinted, expected,
                                  "incompatible unknown tree class base constraints: ", name))
             return;
@@ -66,7 +66,7 @@ class CTreeDiscovery {
         } else if (embedded) {
             throw CError("incompatible embedded tree class");
         }
-        auto record = std::make_unique<Record>(std::move(name), c.max_depth, cls);
+        auto record = std::make_unique<CRecord>(std::move(name), c.max_depth, cls);
         auto index = m_records.size();
         if (!cls) {
             auto [it, fresh] = m_groups.try_emplace(record->name);

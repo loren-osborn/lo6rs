@@ -128,11 +128,11 @@ int main() {
         js.set(token, "origin", scripting::Array{7.0, 8.0});
         CHECK(s.origin == CPoint2<int>{7, 8});
         js.register_value_conversion<CString>(
-            [](const CString& v) -> scripting::Value {
-                return v.c_str() ? scripting::Value(std::string(v.c_str()))
-                                 : scripting::Value(std::monostate{});
+            [](const CString& v) -> scripting::CValue {
+                return v.c_str() ? scripting::CValue(std::string(v.c_str()))
+                                 : scripting::CValue(std::monostate{});
             },
-            [](const scripting::Value& v) {
+            [](const scripting::CValue& v) {
                 return std::holds_alternative<std::monostate>(v)
                            ? CString{}
                            : CString(std::get<std::string>(v));

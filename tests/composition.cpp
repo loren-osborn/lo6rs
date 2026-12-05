@@ -57,15 +57,15 @@ int main() {
         scripting::CSession s;
         auto id = s.bind(v);
         using scripting::Array;
-        using scripting::Value;
-        s.set(id, "data", Array{Value(4.0), Value(std::monostate{}), Value(7.0)});
+        using scripting::CValue;
+        s.set(id, "data", Array{CValue(4.0), CValue(std::monostate{}), CValue(7.0)});
         CHECK(v.data == std::vector<std::optional<int>>({4, std::nullopt, 7}));
         auto a = std::get<Array>(s.get(id, "data"));
         CHECK(std::get<double>(a[0]) == 4 && std::holds_alternative<std::monostate>(a[1]) &&
               std::get<double>(a[2]) == 7);
-        THROWS(s.set(id, "data", Array{Value(11.0)}));
+        THROWS(s.set(id, "data", Array{CValue(11.0)}));
         CHECK(v.data.size() == 3);
-        THROWS(s.set(id, "fixed", Array{Value(1.0)}));
+        THROWS(s.set(id, "fixed", Array{CValue(1.0)}));
         s.set(id, "state", std::string("active"));
         CHECK(v.state == State::active);
         CHECK(std::get<std::string>(s.get(id, "state")) == "active");

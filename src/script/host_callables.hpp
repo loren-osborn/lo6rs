@@ -18,7 +18,7 @@ public:
     /// insertions, including during argument decoding. Never copy the callable:
     /// a mutable capture belongs to the registered function instance.
     template <class ReadArguments>
-    Value invoke(const std::string& name, ReadArguments&& read_arguments) {
+    CValue invoke(const std::string& name, ReadArguments&& read_arguments) {
         auto it = callables_.find(name);
         if (it == callables_.end())
             throw std::invalid_argument("host callable not exposed");

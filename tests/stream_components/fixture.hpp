@@ -20,16 +20,16 @@ using namespace lo6rs::serialization;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-struct Record : CObject {
+struct CRecord : CObject {
     std::string name = "repeated";
     int number = -123;
     std::vector<std::string> words{"repeated", std::string("a\0b", 3)};
     std::uint64_t wide = UINT64_MAX;
     std::vector<int> samples{12, -34, 56, INT32_MIN, INT32_MAX};
-    Record* next = nullptr;
-    LO6RS_DECLARE_CLASS(Record, CObject);
+    CRecord* next = nullptr;
+    LO6RS_DECLARE_CLASS(CRecord, CObject);
 };
-inline void check(Record& r) {
+inline void check(CRecord& r) {
     CHECK(r.name == "repeated" && r.number == -123 && r.wide == UINT64_MAX);
     CHECK(r.words == (std::vector<std::string>{"repeated", std::string("a\0b", 3)}));
     CHECK(r.samples == (std::vector<int>{12, -34, 56, INT32_MIN, INT32_MAX}));
