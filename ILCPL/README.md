@@ -38,8 +38,9 @@ Standalone builds enable the project's tests by default. Embedded builds
 leave them disabled by default; set `ILCPL_BUILD_TESTS=ON` and enable CTest
 in the enclosing project to include them. Standalone builds also respect
 CTest's `BUILD_TESTING` option. Standalone tests include an isolated CMake
-build-contract test; set `ILCPL_BUILD_CONTRACT_TESTS=OFF` for a fast unit-only
-run. No installed package is provided yet.
+build-contract test. The nested test compiles representative targets and
+checks full test registration without rebuilding the entire unit suite twice.
+Set `ILCPL_BUILD_CONTRACT_TESTS=OFF` for a fast unit-only run. No installed package is provided yet.
 
 ## Native type identity
 

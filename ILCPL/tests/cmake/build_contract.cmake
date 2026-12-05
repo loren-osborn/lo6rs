@@ -38,9 +38,13 @@ function(configure source_dir build_dir)
     -DILCPL_BUILD_CONTRACT_TESTS=OFF ${ARGN})
 endfunction()
 
-function(build_and_test build_dir)
-  run_checked("${CMAKE_COMMAND}" --build "${build_dir}" --config "${CONFIG}" --parallel 2)
-  run_checked("${CTEST_COMMAND}" --test-dir "${build_dir}" -C "${CONFIG}" --output-on-failure)
+# This contract checks source isolation and test registration, not the entire
+# unit suite a second and third time. The normal top-level CTest run executes
+# every registered test. Compile representative targets in the isolated and
+# embedded projects, keeping this nested contract bounded as the suite grows.
+function(build_and_test build_dir test_pattern)
+  run_checked("${CMAKE_COMMAND}" --build "${build_dir}" --config "${CONFIG}" --parallel 2 --target ${ARGN})
+  run_checked("${CTEST_COMMAND}" --test-dir "${build_dir}" -C "${CONFIG}" --output-on-failure -R "${test_pattern}")
 endfunction()
 
 function(check_test_registration build_dir expected)
@@ -53,7 +57,10 @@ function(check_test_registration build_dir expected)
     if(NOT out MATCHES "ilcpl\\.project_smoke" OR NOT out MATCHES "ilcpl\\.type_identity"
        OR NOT out MATCHES "ilcpl\\.type_catalog" OR NOT out MATCHES "ilcpl\\.type_names"
        OR NOT out MATCHES "ilcpl\\.boundary_values" OR NOT out MATCHES "ilcpl\\.conversions"
-       OR NOT out MATCHES "ilcpl\\.native_functions")
+       OR NOT out MATCHES "ilcpl\\.native_functions" OR NOT out MATCHES "ilcpl\\.overloads"
+       OR NOT out MATCHES "ilcpl\\.object_handles" OR NOT out MATCHES "ilcpl\\.native_objects"
+       OR NOT out MATCHES "ilcpl\\.native_classes" OR NOT out MATCHES "ilcpl\\.callables"
+       OR NOT out MATCHES "ilcpl\\.shared_state")
       message(FATAL_ERROR "Expected ILCPL tests in ${build_dir}: ${out}")
     endif()
   elseif(out MATCHES "ilcpl\\.")
@@ -62,7 +69,7 @@ function(check_test_registration build_dir expected)
 endfunction()
 
 configure("${source}" "${WORK_DIR}/standalone")
-build_and_test("${WORK_DIR}/standalone")
+build_and_test("${WORK_DIR}/standalone" "^ilcpl[.](project_smoke|type_identity|native_classes)$" ilcpl_project_smoke ilcpl_type_identity ilcpl_native_classes)
 check_test_registration("${WORK_DIR}/standalone" TRUE)
 
 configure("${source}" "${WORK_DIR}/standalone-disabled" -DILCPL_BUILD_TESTS=OFF)
@@ -94,8 +101,8 @@ static_assert(ilcpl::type_id<int>() != ilcpl::type_id<unsigned>());
 int main() { return 0; }
 ]=])
 configure("${consumer}" "${WORK_DIR}/embedded")
-build_and_test("${WORK_DIR}/embedded")
+build_and_test("${WORK_DIR}/embedded" "^consumer[.]smoke$" consumer)
 check_test_registration("${WORK_DIR}/embedded" FALSE)
 configure("${consumer}" "${WORK_DIR}/embedded-tests" -DILCPL_BUILD_TESTS=ON)
-build_and_test("${WORK_DIR}/embedded-tests")
+build_and_test("${WORK_DIR}/embedded-tests" "^(consumer[.]smoke|ilcpl[.](project_smoke|native_classes))$" consumer ilcpl_project_smoke ilcpl_native_classes)
 check_test_registration("${WORK_DIR}/embedded-tests" TRUE)
