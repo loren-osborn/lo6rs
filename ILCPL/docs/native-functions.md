@@ -22,8 +22,8 @@ int main() {
     const auto result = function.invoke(arguments);
     if (!result || !result.m_value)
         return 1;
-    const auto* pNumber = std::get_if<ilcpl::CNumber>(&*result.m_value);
-    return pNumber && std::get<std::int64_t>(pNumber->m_storage) == 7 ? 0 : 1;
+    const auto* number_ptr = std::get_if<ilcpl::CNumber>(&*result.m_value);
+    return number_ptr && std::get<std::int64_t>(number_ptr->m_storage) == 7 ? 0 : 1;
 }
 ```
 

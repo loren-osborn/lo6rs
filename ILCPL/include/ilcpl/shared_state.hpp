@@ -12,8 +12,8 @@ namespace ilcpl {
 /// The memory resource outlives the store and any values moved out of it.
 class CSharedState {
 public:
-    explicit CSharedState(std::pmr::memory_resource* pResource = std::pmr::get_default_resource())
-        : m_entries(pResource) {}
+    explicit CSharedState(std::pmr::memory_resource* resource_ptr = std::pmr::get_default_resource())
+        : m_entries(resource_ptr) {}
     CSharedState(const CSharedState&) = delete;
     CSharedState& operator=(const CSharedState&) = delete;
 
@@ -37,10 +37,10 @@ public:
     }
     [[nodiscard]] std::optional<BoundaryValue>
     get(std::string_view name,
-        std::pmr::memory_resource* pResource = std::pmr::get_default_resource()) const {
+        std::pmr::memory_resource* resource_ptr = std::pmr::get_default_resource()) const {
         for (const auto& entry : m_entries)
             if (entry.m_name == name)
-                return copy(entry.m_value, pResource);
+                return copy(entry.m_value, resource_ptr);
         return {};
     }
     /// Remove the name and transfer its retained value to the caller. A moved
@@ -67,9 +67,9 @@ private:
             return static_cast<bool>(*pCallable);
         return !value.valueless_by_exception();
     }
-    static BoundaryValue copy(const BoundaryValue& value, std::pmr::memory_resource* pResource) {
-        if (const auto* pText = std::get_if<std::pmr::string>(&value))
-            return std::pmr::string(*pText, pResource);
+    static BoundaryValue copy(const BoundaryValue& value, std::pmr::memory_resource* resource_ptr) {
+        if (const auto* text_ptr = std::get_if<std::pmr::string>(&value))
+            return std::pmr::string(*text_ptr, resource_ptr);
         return value;
     }
     struct CEntry {

@@ -17,9 +17,9 @@ struct CConstructorCandidate {
 [[nodiscard]] inline COverloadResolution
 resolve_method(std::span<const CMethodCandidate> candidates, const CObjectHandle& receiver,
                std::span<const BoundaryValue> arguments, CConversionPolicy policy = {},
-               std::pmr::memory_resource* pResource = std::pmr::get_default_resource()) {
+               std::pmr::memory_resource* resource_ptr = std::pmr::get_default_resource()) {
     return overload_detail::resolve_candidates(
-        candidates, arguments, policy, pResource,
+        candidates, arguments, policy, resource_ptr,
         [&](const CMethodCandidate& candidate) -> std::optional<CArgumentMatch> {
             return candidate.m_function.assessReceiver(receiver);
         });
@@ -28,9 +28,9 @@ resolve_method(std::span<const CMethodCandidate> candidates, const CObjectHandle
 [[nodiscard]] inline COverloadResolution
 resolve_constructor(std::span<const CConstructorCandidate> candidates,
                     std::span<const BoundaryValue> arguments, CConversionPolicy policy = {},
-                    std::pmr::memory_resource* pResource = std::pmr::get_default_resource()) {
+                    std::pmr::memory_resource* resource_ptr = std::pmr::get_default_resource()) {
     return overload_detail::resolve_candidates(
-        candidates, arguments, policy, pResource,
+        candidates, arguments, policy, resource_ptr,
         [](const CConstructorCandidate&) -> std::optional<CArgumentMatch> { return {}; });
 }
 
@@ -39,21 +39,21 @@ template <class Candidate, class Invoke>
 CInvocationResult invoke_selected(const COverloadResolution& resolution,
                                  std::span<const Candidate> candidates,
                                  std::span<const BoundaryValue> arguments,
-                                 std::pmr::memory_resource* pResource, Invoke&& invoke) {
+                                 std::pmr::memory_resource* resource_ptr, Invoke&& invoke) {
     if (!resolution)
         return object_call_detail::failure(resolution.m_error);
     const auto& candidate = candidates[*resolution.selected()];
     const auto count = candidate.m_function.signature().m_parameters.size();
     if (count == arguments.size())
         return invoke(candidate.m_function, arguments);
-    std::pmr::vector<BoundaryValue> complete(pResource);
+    std::pmr::vector<BoundaryValue> complete(resource_ptr);
     complete.reserve(count);
     for (const auto& value : arguments)
-        complete.push_back(overload_detail::copy_value(value, pResource));
+        complete.push_back(overload_detail::copy_value(value, resource_ptr));
     for (auto i = arguments.size(); i < count; ++i)
         complete.push_back(overload_detail::copy_value(
             candidate.m_trailingDefaults[i - (count - candidate.m_trailingDefaults.size())],
-            pResource));
+            resource_ptr));
     return invoke(candidate.m_function, std::span<const BoundaryValue>(complete));
 }
 } // namespace class_detail
@@ -62,12 +62,12 @@ CInvocationResult invoke_selected(const COverloadResolution& resolution,
 invoke_method(CObjectRegistry& objects, const CObjectHandle& receiver,
               std::span<const CMethodCandidate> candidates, std::span<const BoundaryValue> arguments,
               CConversionPolicy policy = {},
-              std::pmr::memory_resource* pResource = std::pmr::get_default_resource()) {
-    auto resolution = resolve_method(candidates, receiver, arguments, policy, pResource);
+              std::pmr::memory_resource* resource_ptr = std::pmr::get_default_resource()) {
+    auto resolution = resolve_method(candidates, receiver, arguments, policy, resource_ptr);
     auto result = class_detail::invoke_selected(
-        resolution, candidates, arguments, pResource,
+        resolution, candidates, arguments, resource_ptr,
         [&](const CMethod& method, std::span<const BoundaryValue> complete) {
-            return method.invoke(objects, receiver, complete, policy, pResource);
+            return method.invoke(objects, receiver, complete, policy, resource_ptr);
         });
     return {std::move(resolution), std::move(result)};
 }
@@ -75,10 +75,10 @@ invoke_method(CObjectRegistry& objects, const CObjectHandle& receiver,
 [[nodiscard]] inline COverloadCallResult
 invoke_constructor(CObjectRegistry& objects, std::span<const CConstructorCandidate> candidates,
                    std::span<const BoundaryValue> arguments, CConversionPolicy policy = {},
-                   std::pmr::memory_resource* pResource = std::pmr::get_default_resource()) {
-    auto resolution = resolve_constructor(candidates, arguments, policy, pResource);
+                   std::pmr::memory_resource* resource_ptr = std::pmr::get_default_resource()) {
+    auto resolution = resolve_constructor(candidates, arguments, policy, resource_ptr);
     auto result = class_detail::invoke_selected(
-        resolution, candidates, arguments, pResource,
+        resolution, candidates, arguments, resource_ptr,
         [&](const CConstructor& constructor, std::span<const BoundaryValue> complete) {
             return constructor.invoke(objects, complete, policy);
         });
@@ -193,39 +193,39 @@ public:
     [[nodiscard]] CInvocationResult
     construct(CObjectRegistry& objects, std::span<const BoundaryValue> arguments,
               CConversionPolicy policy = {},
-              std::pmr::memory_resource* pResource = std::pmr::get_default_resource()) const {
-        return invoke_constructor(objects, m_constructors, arguments, policy, pResource).m_invocation;
+              std::pmr::memory_resource* resource_ptr = std::pmr::get_default_resource()) const {
+        return invoke_constructor(objects, m_constructors, arguments, policy, resource_ptr).m_invocation;
     }
     [[nodiscard]] CInvocationResult
     invoke(CObjectRegistry& objects, const CObjectHandle& receiver, std::string_view member,
            std::span<const BoundaryValue> arguments, CConversionPolicy policy = {},
-           std::pmr::memory_resource* pResource = std::pmr::get_default_resource()) const {
+           std::pmr::memory_resource* resource_ptr = std::pmr::get_default_resource()) const {
         if (!matches(receiver))
             return object_call_detail::failure(InvocationError::INVALID_RECEIVER);
-        if (const auto* pMethod = findMethod(member))
-            return invoke_method(objects, receiver, pMethod->m_overloads, arguments, policy, pResource)
+        if (const auto* method_ptr = findMethod(member))
+            return invoke_method(objects, receiver, method_ptr->m_overloads, arguments, policy, resource_ptr)
                 .m_invocation;
         return object_call_detail::failure(InvocationError::UNKNOWN_MEMBER);
     }
     [[nodiscard]] CInvocationResult
     read(CObjectRegistry& objects, const CObjectHandle& receiver, std::string_view member,
          CConversionPolicy policy = {},
-         std::pmr::memory_resource* pResource = std::pmr::get_default_resource()) const {
+         std::pmr::memory_resource* resource_ptr = std::pmr::get_default_resource()) const {
         if (!matches(receiver))
             return object_call_detail::failure(InvocationError::INVALID_RECEIVER);
         if (member == "class")
-            return {BoundaryValue{std::pmr::string(m_name, pResource)},
+            return {BoundaryValue{std::pmr::string(m_name, resource_ptr)},
                     InvocationError::NONE,
                     {},
                     ConversionError::NONE};
-        if (const auto* pProperty = findProperty(member))
-            return pProperty->m_getter.invoke(objects, receiver, {}, policy, pResource);
+        if (const auto* property_ptr = findProperty(member))
+            return property_ptr->m_getter.invoke(objects, receiver, {}, policy, resource_ptr);
         return object_call_detail::failure(InvocationError::UNKNOWN_MEMBER);
     }
     [[nodiscard]] CInvocationResult
     write(CObjectRegistry& objects, const CObjectHandle& receiver, std::string_view member,
           const BoundaryValue& value, CConversionPolicy policy = {},
-          std::pmr::memory_resource* pResource = std::pmr::get_default_resource()) const {
+          std::pmr::memory_resource* resource_ptr = std::pmr::get_default_resource()) const {
         if (!matches(receiver))
             return object_call_detail::failure(InvocationError::INVALID_RECEIVER);
         if (member == "class")
@@ -233,7 +233,7 @@ public:
         if (const auto* pProperty = findProperty(member)) {
             if (pProperty->m_setter)
                 return pProperty->m_setter->invoke(
-                    objects, receiver, std::span<const BoundaryValue>(&value, 1), policy, pResource);
+                    objects, receiver, std::span<const BoundaryValue>(&value, 1), policy, resource_ptr);
             return object_call_detail::failure(InvocationError::READ_ONLY_MEMBER);
         }
         return object_call_detail::failure(InvocationError::UNKNOWN_MEMBER);

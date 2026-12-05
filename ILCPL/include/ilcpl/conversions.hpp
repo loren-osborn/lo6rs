@@ -40,8 +40,8 @@ enum class ConversionError {
 
 struct CConversionPolicy {
     long double m_integerTolerance = 1.0L / 256;
-    bool m_allowLossy = true;
-    bool m_allowNonfinite = false;
+    bool m_bAllowLossy = true;
+    bool m_bAllowNonfinite = false;
 };
 
 template <class T> struct CConversionResult {
@@ -71,14 +71,14 @@ template <class T> ConversionRank preference_rank(const CNumericPreference& pref
         return *preference.m_nativeType == type_id<T>() ? ConversionRank::PREFERRED
                                                        : ConversionRank::LOSSLESS;
     const auto category = preference.m_category;
-    const bool matches =
+    const bool matches_bool =
         category == NumericCategory::UNSPECIFIED ||
         (std::is_floating_point_v<T> && category == NumericCategory::FLOATING_POINT) ||
         (std::is_integral_v<T> &&
          (category == NumericCategory::INTEGER ||
           (std::is_signed_v<T> && category == NumericCategory::SIGNED_INTEGER) ||
           (!std::is_signed_v<T> && category == NumericCategory::UNSIGNED_INTEGER)));
-    if (!matches)
+    if (!matches_bool)
         return ConversionRank::LOSSLESS;
     if (preference.m_widthBits && *preference.m_widthBits != sizeof(T) * CHAR_BIT)
         return *preference.m_widthBits < sizeof(T) * CHAR_BIT ? ConversionRank::PROMOTION
@@ -137,7 +137,7 @@ CConversionResult<T> numeric(S source, const CNumericPreference& preference,
             if (rounded < lower || rounded >= upper)
                 return failure<T>(ConversionError::OUT_OF_RANGE);
             if (distance != 0) {
-                if (!policy.m_allowLossy)
+                if (!policy.m_bAllowLossy)
                     return failure<T>(ConversionError::PRECISION_LOSS);
                 rank = ConversionRank::ROUNDED;
             }
@@ -146,7 +146,7 @@ CConversionResult<T> numeric(S source, const CNumericPreference& preference,
     } else {
         const auto wide = static_cast<long double>(source);
         if (!std::isfinite(wide)) {
-            if (!policy.m_allowNonfinite ||
+            if (!policy.m_bAllowNonfinite ||
                 (std::isinf(wide) && !std::numeric_limits<T>::has_infinity) ||
                 (std::isnan(wide) && !std::numeric_limits<T>::has_quiet_NaN))
                 return failure<T>(ConversionError::NONFINITE);
@@ -157,13 +157,13 @@ CConversionResult<T> numeric(S source, const CNumericPreference& preference,
         const T result = static_cast<T>(source);
         if (source != 0 && result == 0)
             return failure<T>(ConversionError::OUT_OF_RANGE);
-        bool exact;
+        bool exact_bool;
         if constexpr (std::is_integral_v<S>)
-            exact = exact_integer_float<T>(source);
+            exact_bool = exact_integer_float<T>(source);
         else
-            exact = static_cast<long double>(result) == wide;
-        if (!exact) {
-            if (!policy.m_allowLossy)
+            exact_bool = static_cast<long double>(result) == wide;
+        if (!exact_bool) {
+            if (!policy.m_bAllowLossy)
                 return failure<T>(ConversionError::PRECISION_LOSS);
             rank = ConversionRank::LOSSY;
         }
@@ -184,27 +184,27 @@ inline bool digit(char c) noexcept {
 }
 
 // Only decimal syntax, checked independently of the library's parser.
-inline bool decimal_grammar(std::string_view text, bool integer_only) noexcept {
+inline bool decimal_grammar(std::string_view text, bool integer_only_bool) noexcept {
     std::size_t i = 0;
     if (i < text.size() && (text[i] == '+' || text[i] == '-'))
         ++i;
     const auto start = i;
     while (i < text.size() && digit(text[i]))
         ++i;
-    bool has_digit = i != start;
+    bool has_digit_bool = i != start;
     if (i < text.size() && text[i] == '.') {
         ++i;
         const auto fraction = i;
         while (i < text.size() && digit(text[i]))
             ++i;
-        if (integer_only && i != fraction)
+        if (integer_only_bool && i != fraction)
             return false;
-        has_digit = has_digit || i != fraction;
+        has_digit_bool = has_digit_bool || i != fraction;
     }
-    if (!has_digit)
+    if (!has_digit_bool)
         return false;
     if (i < text.size() && (text[i] == 'e' || text[i] == 'E')) {
-        if (integer_only)
+        if (integer_only_bool)
             return false;
         ++i;
         if (i < text.size() && (text[i] == '+' || text[i] == '-'))
@@ -226,14 +226,14 @@ template <class T> CConversionResult<T> parse(std::string_view text, CConversion
     if constexpr (std::is_integral_v<T>) {
         if (text.back() == '.')
             text.remove_suffix(1);
-        const bool negative = text.front() == '-';
-        if (text.front() == '+' || negative)
+        const bool negative_bool = text.front() == '-';
+        if (text.front() == '+' || negative_bool)
             text.remove_prefix(1);
         std::uint64_t magnitude = 0;
         const auto parsed = std::from_chars(text.data(), text.data() + text.size(), magnitude);
         if (parsed.ec != std::errc{} || parsed.ptr != text.data() + text.size())
             return failure<T>(ConversionError::OUT_OF_RANGE);
-        if (negative && magnitude != 0) {
+        if (negative_bool && magnitude != 0) {
             constexpr auto LIMIT = std::uint64_t{1} << 63;
             if (magnitude > LIMIT)
                 return failure<T>(ConversionError::OUT_OF_RANGE);
@@ -290,8 +290,8 @@ template <class T>
     if constexpr (RegisteredEnum<T>) {
         return CEnumDescriptor<T>(CEnumTraits<T>::MEMBERS).convert(value, policy);
     } else if constexpr (std::is_same_v<T, CObjectHandle> || std::is_same_v<T, CCallableHandle>) {
-        if (const auto* pHandle = std::get_if<T>(&value); pHandle && *pHandle)
-            return success(*pHandle, ConversionRank::PREFERRED);
+        if (const auto* handle_ptr = std::get_if<T>(&value); handle_ptr && *handle_ptr)
+            return success(*handle_ptr, ConversionRank::PREFERRED);
     } else if constexpr (std::is_same_v<T, std::string_view>) {
         if (const auto* pText = std::get_if<std::pmr::string>(&value))
             return success(std::string_view(*pText), ConversionRank::PREFERRED);
@@ -299,8 +299,8 @@ template <class T>
         if (std::holds_alternative<CNull>(value))
             return success(nullptr, ConversionRank::PREFERRED);
     } else if constexpr (std::is_same_v<T, bool>) {
-        if (const auto* pBoolean = std::get_if<bool>(&value))
-            return success(*pBoolean, ConversionRank::PREFERRED);
+        if (const auto* boolean_ptr = std::get_if<bool>(&value))
+            return success(*boolean_ptr, ConversionRank::PREFERRED);
         if (const auto* pText = std::get_if<std::pmr::string>(&value)) {
             if (*pText == "true" || *pText == "TRUE" || *pText == "True")
                 return success(true, ConversionRank::PARSED);
@@ -372,19 +372,19 @@ public:
             return failure<E>(ConversionError::INVALID_POLICY);
         if (!valid())
             return failure<E>(ConversionError::INVALID_ENUM);
-        if (const auto* pS = std::get_if<std::pmr::string>(&value)) {
+        if (const auto* s_ptr = std::get_if<std::pmr::string>(&value)) {
             for (const auto& member : m_members)
-                if (!pS->empty() && (*pS == member.m_symbol || *pS == member.m_displayName))
+                if (!s_ptr->empty() && (*s_ptr == member.m_symbol || *s_ptr == member.m_displayName))
                     return success(member.m_value, ConversionRank::PARSED);
             return failure<E>(ConversionError::INVALID_ENUM);
         }
         policy.m_integerTolerance = 0;
         CConversionResult<Integer> integer;
         auto rank = ConversionRank::LOSSLESS;
-        if (const auto* pE = std::get_if<CEnumerationValue>(&value)) {
-            if (pE->m_type != type_id<E>())
+        if (const auto* e_ptr = std::get_if<CEnumerationValue>(&value)) {
+            if (e_ptr->m_type != type_id<E>())
                 return failure<E>(ConversionError::INCOMPATIBLE);
-            integer = std::visit([&](auto v) { return numeric<Integer>(v, {}, policy); }, pE->m_value);
+            integer = std::visit([&](auto v) { return numeric<Integer>(v, {}, policy); }, e_ptr->m_value);
             rank = ConversionRank::PREFERRED;
         } else if (std::holds_alternative<CNumber>(value)) {
             integer = ilcpl::convert<Integer>(value, policy);

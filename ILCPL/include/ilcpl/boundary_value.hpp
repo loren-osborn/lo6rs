@@ -40,23 +40,23 @@ struct CNumber {
 /// Bindings select a profile and supply a semantic width only when meaningful.
 /// A floating transport can represent a language's untyped numeric category.
 struct CNumericCapabilities {
-    bool m_distinguishesIntegerAndFloating = false;
-    bool m_distinguishesIntegerSignedness = false;
-    bool m_prefersIntegerWidth = false;
-    bool m_prefersFloatingWidth = false;
+    bool m_bDistinguishesIntegerAndFloating = false;
+    bool m_bDistinguishesIntegerSignedness = false;
+    bool m_bPrefersIntegerWidth = false;
+    bool m_bPrefersFloatingWidth = false;
 
     [[nodiscard]] CNumber describe(NumericStorage storage, NumericCategory source_category,
                                   std::optional<unsigned> source_width_bits = {}) const noexcept {
         CNumericPreference preference;
-        if (m_distinguishesIntegerAndFloating) {
+        if (m_bDistinguishesIntegerAndFloating) {
             if (source_category == NumericCategory::FLOATING_POINT) {
                 preference.m_category = source_category;
-                if (m_prefersFloatingWidth)
+                if (m_bPrefersFloatingWidth)
                     preference.m_widthBits = source_width_bits;
             } else if (source_category != NumericCategory::UNSPECIFIED) {
                 preference.m_category =
-                    m_distinguishesIntegerSignedness ? source_category : NumericCategory::INTEGER;
-                if (m_prefersIntegerWidth)
+                    m_bDistinguishesIntegerSignedness ? source_category : NumericCategory::INTEGER;
+                if (m_bPrefersIntegerWidth)
                     preference.m_widthBits = source_width_bits;
             }
         }

@@ -38,22 +38,22 @@ public:
         return m_pComponent;
     }
     constexpr bool isConst() const noexcept {
-        return m_const;
+        return m_bConst;
     }
     constexpr bool isVolatile() const noexcept {
-        return m_volatile;
+        return m_bVolatile;
     }
 
 private:
-    constexpr CNativeType(CTypeId id, TypeKind kind, const CNativeType* pComponent = nullptr,
-                          bool is_const = false, bool is_volatile = false) noexcept
-        : m_id(id), m_kind(kind), m_pComponent(pComponent), m_const(is_const), m_volatile(is_volatile) {}
+    constexpr CNativeType(CTypeId id, TypeKind kind, const CNativeType* component_ptr = nullptr,
+                          bool is_const_bool = false, bool is_volatile_bool = false) noexcept
+        : m_id(id), m_kind(kind), m_pComponent(component_ptr), m_bConst(is_const_bool), m_bVolatile(is_volatile_bool) {}
 
     CTypeId m_id;
     TypeKind m_kind;
     const CNativeType* m_pComponent;
-    bool m_const;
-    bool m_volatile;
+    bool m_bConst;
+    bool m_bVolatile;
 
     template <class T> friend constexpr const CNativeType& native_type() noexcept;
     template <class T> friend struct CNativeDescriptor;
@@ -99,17 +99,17 @@ template <class T> constexpr const CNativeType& native_type() noexcept {
 /// The optional resource controls the catalog's dynamic storage.
 class CTypeCatalog {
 public:
-    explicit CTypeCatalog(std::pmr::memory_resource* pResource = std::pmr::get_default_resource())
-        : m_types(pResource) {}
+    explicit CTypeCatalog(std::pmr::memory_resource* resource_ptr = std::pmr::get_default_resource())
+        : m_types(resource_ptr) {}
 
     template <class T> const CNativeType& registerType() {
         return registerDescriptor(native_type<T>());
     }
 
     [[nodiscard]] const CNativeType* find(CTypeId id) const noexcept {
-        for (const auto* pType : m_types)
-            if (pType->id() == id)
-                return pType;
+        for (const auto* type_ptr : m_types)
+            if (type_ptr->id() == id)
+                return type_ptr;
         return nullptr;
     }
 
@@ -123,8 +123,8 @@ public:
 
 private:
     const CNativeType& registerDescriptor(const CNativeType& descriptor) {
-        if (const auto* pExisting = find(descriptor.id()))
-            return *pExisting;
+        if (const auto* existing_ptr = find(descriptor.id()))
+            return *existing_ptr;
         if (descriptor.component())
             registerDescriptor(*descriptor.component());
         m_types.push_back(&descriptor);

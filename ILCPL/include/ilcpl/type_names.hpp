@@ -102,29 +102,29 @@ inline std::string_view fundamental_spelling(std::string_view key) noexcept {
 }
 
 struct CQualifiers {
-    bool m_isConst = false;
-    bool m_isVolatile = false;
+    bool m_bIsConst = false;
+    bool m_bIsVolatile = false;
 
     bool add(std::string_view word) noexcept {
-        bool& flag = word == "const" ? m_isConst : m_isVolatile;
-        if (flag)
+        bool& flag_bool = word == "const" ? m_bIsConst : m_bIsVolatile;
+        if (flag_bool)
             return false;
-        flag = true;
+        flag_bool = true;
         return true;
     }
 
     void append(std::pmr::string& result) const {
-        if (m_isConst)
+        if (m_bIsConst)
             result += " const";
-        if (m_isVolatile)
+        if (m_bIsVolatile)
             result += " volatile";
     }
 };
 
 /// Normalize the supported C++ spelling subset, without consulting a catalog.
 inline std::pmr::string normalize_type_name(std::string_view input,
-                                            std::pmr::memory_resource* pResource) {
-    std::pmr::vector<std::string_view> tokens(pResource);
+                                            std::pmr::memory_resource* resource_ptr) {
+    std::pmr::vector<std::string_view> tokens(resource_ptr);
     for (std::size_t i = 0; i < input.size();) {
         const auto start = i;
         const char c = input[i++];
@@ -137,13 +137,13 @@ inline std::pmr::string normalize_type_name(std::string_view input,
             if (i < input.size() && input[i] == c)
                 ++i;
             else if (c == ':')
-                return std::pmr::string(pResource);
+                return std::pmr::string(resource_ptr);
         } else if (c != '*') {
-            return std::pmr::string(pResource);
+            return std::pmr::string(resource_ptr);
         }
         tokens.push_back(input.substr(start, i - start));
     }
-    std::pmr::string result(pResource);
+    std::pmr::string result(resource_ptr);
     std::size_t first = 0;
     std::size_t end = 0;
     while (end < tokens.size() && tokens[end] != "*" && tokens[end] != "&" && tokens[end] != "&&")
@@ -163,7 +163,7 @@ inline std::pmr::string normalize_type_name(std::string_view input,
             if (!fundamental_word(tokens[i]))
                 return result;
         std::sort(tokens.begin() + first, tokens.begin() + last);
-        std::pmr::string key(pResource);
+        std::pmr::string key(resource_ptr);
         for (std::size_t i = first; i < last; ++i) {
             if (!key.empty())
                 key += ' ';
@@ -176,18 +176,18 @@ inline std::pmr::string normalize_type_name(std::string_view input,
     } else {
         if (tokens[first] == "::")
             ++first;
-        bool expect_identifier = true;
+        bool expect_identifier_bool = true;
         for (std::size_t i = first; i < last; ++i) {
             const auto word = tokens[i];
-            if (expect_identifier
+            if (expect_identifier_bool
                     ? (!identifier_start(word.front()) || cv_word(word) || fundamental_word(word))
                     : word != "::")
-                return std::pmr::string(pResource);
+                return std::pmr::string(resource_ptr);
             result += word;
-            expect_identifier = !expect_identifier;
+            expect_identifier_bool = !expect_identifier_bool;
         }
-        if (expect_identifier)
-            return std::pmr::string(pResource);
+        if (expect_identifier_bool)
+            return std::pmr::string(resource_ptr);
     }
     base_cv.append(result);
     for (std::size_t i = end; i < tokens.size();) {
@@ -197,12 +197,12 @@ inline std::pmr::string normalize_type_name(std::string_view input,
             CQualifiers pointer_cv;
             while (i < tokens.size() && cv_word(tokens[i]))
                 if (!pointer_cv.add(tokens[i++]))
-                    return std::pmr::string(pResource);
+                    return std::pmr::string(resource_ptr);
             pointer_cv.append(result);
         } else if ((token == "&" || token == "&&") && i == tokens.size()) {
             result += token;
         } else {
-            return std::pmr::string(pResource);
+            return std::pmr::string(resource_ptr);
         }
     }
     return result;
@@ -215,8 +215,8 @@ inline std::pmr::string normalize_type_name(std::string_view input,
 class CTypeNames {
 public:
     explicit CTypeNames(CTypeCatalog& catalog,
-                       std::pmr::memory_resource* pResource = std::pmr::get_default_resource())
-        : m_catalog(catalog), m_pResource(pResource), m_names(pResource) {}
+                       std::pmr::memory_resource* resource_ptr = std::pmr::get_default_resource())
+        : m_catalog(catalog), m_pResource(resource_ptr), m_names(resource_ptr) {}
 
     template <class T> bool bind(std::string_view spelling) {
         const auto& descriptor = native_type<T>();
@@ -238,8 +238,8 @@ public:
     }
 
     [[nodiscard]] std::pmr::string canonicalName(const CNativeType& descriptor) const {
-        if (const auto* pComponent = descriptor.component()) {
-            auto result = canonicalName(*pComponent);
+        if (const auto* component_ptr = descriptor.component()) {
+            auto result = canonicalName(*component_ptr);
             if (result.empty())
                 return result;
             switch (descriptor.kind()) {
@@ -273,9 +273,9 @@ public:
         const auto normalized = detail::normalize_type_name(spelling, m_pResource);
         if (normalized.empty())
             return nullptr;
-        for (const auto* pDescriptor : m_catalog.types())
-            if (canonicalName(*pDescriptor) == normalized)
-                return pDescriptor;
+        for (const auto* descriptor_ptr : m_catalog.types())
+            if (canonicalName(*descriptor_ptr) == normalized)
+                return descriptor_ptr;
         return nullptr;
     }
 

@@ -87,14 +87,14 @@ static int fails(int) {
 static BoundaryValue number(NumericStorage value, CNumericPreference preference = {}) {
     return CNumber{value, preference};
 }
-static BoundaryValue text(const char* pValue) {
-    return std::pmr::string(pValue);
+static BoundaryValue text(const char* value_ptr) {
+    return std::pmr::string(value_ptr);
 }
 static bool result_is(const COverloadCallResult& result, int value) {
     if (!result || !result.m_invocation.m_value)
         return false;
-    const auto* pN = std::get_if<CNumber>(&*result.m_invocation.m_value);
-    return pN && std::get<std::int64_t>(pN->m_storage) == value;
+    const auto* n_ptr = std::get_if<CNumber>(&*result.m_invocation.m_value);
+    return n_ptr && std::get<std::int64_t>(n_ptr->m_storage) == value;
 }
 
 int main() {
@@ -119,7 +119,7 @@ int main() {
     args[0] = number(static_cast<long double>(56.001));
     CHECK(result_is(invoke_overload(numeric, args), 3));
     CHECK(result_is(invoke_overload(std::array{i}, args), 1));
-    CHECK(!resolve_overload(std::array{i}, args, {.m_allowLossy = false}));
+    CHECK(!resolve_overload(std::array{i}, args, {.m_bAllowLossy = false}));
     args[0] = number(std::int64_t{56}, {NumericCategory::INTEGER, {}, {}});
     CHECK(result_is(invoke_overload(numeric, args), 1));
     CHECK(result_is(invoke_overload(std::array{s, ll, i}, args), 1));
@@ -137,9 +137,9 @@ int main() {
     CHECK(resolve_overload(std::array{f, d}, args).m_error == InvocationError::AMBIGUOUS_OVERLOAD);
     args[0] = number(56.0L);
     CTypeNames names(catalog);
-    const auto* pShortType = names.find("signed short int");
-    CHECK(pShortType);
-    auto cast = cast_native(pShortType->id(), args[0]);
+    const auto* short_type_ptr = names.find("signed short int");
+    CHECK(short_type_ptr);
+    auto cast = cast_native(short_type_ptr->id(), args[0]);
     CHECK(cast && std::get<CNumber>(*cast.m_value).m_preference.m_nativeType == type_id<short>());
     args[0] = *cast.m_value;
     CHECK(result_is(invoke_overload(std::array{i, s, d}, args), 2));

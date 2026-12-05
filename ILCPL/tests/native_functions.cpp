@@ -25,8 +25,8 @@ static int add(int x, int y) {
     ++g_calls;
     return x + y;
 }
-static void record(bool enabled) noexcept {
-    if (enabled)
+static void record(bool enabled_bool) noexcept {
+    if (enabled_bool)
         ++g_calls;
 }
 static std::uint64_t maximum() {
@@ -61,9 +61,9 @@ int main() {
     const std::array<BoundaryValue, 2> args{CNumber{std::int64_t{3}, {}}, CNumber{4.0L, {}}};
     const auto result = sum.invoke(args);
     CHECK(result && result.m_value);
-    const auto* pN = std::get_if<CNumber>(&*result.m_value);
-    CHECK(pN && std::get<std::int64_t>(pN->m_storage) == 7);
-    CHECK(pN->m_preference.m_nativeType == type_id<int>());
+    const auto* n_ptr = std::get_if<CNumber>(&*result.m_value);
+    CHECK(n_ptr && std::get<std::int64_t>(n_ptr->m_storage) == 7);
+    CHECK(n_ptr->m_preference.m_nativeType == type_id<int>());
     CHECK(g_calls == 1);
     CHECK(sum.invoke(std::span<const BoundaryValue>{args}.first(1)).m_error ==
           InvocationError::WRONG_ARITY);
@@ -80,7 +80,7 @@ int main() {
     CHECK(sum.invoke(bad).m_argumentIndex == 0);
     CHECK(g_calls == 1);
     const auto recorder = CFunction::bind<&record>(catalog);
-    CHECK(recorder.signature().m_isNoexcept);
+    CHECK(recorder.signature().m_bIsNoexcept);
     CHECK(recorder.signature().m_pReturnType->id() == type_id<void>());
     const std::array<BoundaryValue, 1> flag{true};
     const auto recorded = recorder.invoke(flag);

@@ -303,3 +303,38 @@ Named constants now use uppercase spellings in the native signature, ownership, 
 A compiler-derived inventory identified remaining nonconforming pointer declarations in the Node binding, callable invocation, conversion, object registry and type-name code, and instance fields and method names in test fixtures. These were individually migrated, with no changes to explicit string literals or Node-API field names. All 40 standalone GCC tests passed again (including both Node variants and both consumer contracts). This pass does not establish exhaustive compliance for every identifier category, dependent template or uncompiled configuration.
 
 The repeated compiler-derived inventory of the ILCPL test translation units reported only two namespace-scope shared-pointer globals (`g_pSharedSource` and `g_pSavedBase`), which already conform to the global pointer convention. The inventory checks a limited set of naming patterns and is not a replacement for qualified clang-tidy checks.
+
+## Revised pointer and Boolean markers
+
+The shared style now uses `_ptr` and `_bool` for snake_case locals and
+parameters, and `p`/`b` following the existing scope prefix for pointer and
+Boolean members and globals. Named constants, functions, enumerators and
+non-Boolean references are unchanged. No additional string markers or compound
+type markers are introduced. The advisory configuration checks raw-pointer
+suffixes; Boolean and smart-pointer semantics still need comprehensive
+enforcement.
+
+A libclang 17 scan of 20 standalone test translation units (including Node)
+migrated 231 pointer and 26 Boolean local/parameter declarations using
+resolved references and scope collision checks, plus 15 Boolean member
+declarations. 64 candidate locals were left for individual review rather than
+guessing at unresolved or overlapping references. All 40 standalone Clang
+CTest entries passed, including Node, no-RTTI/no-exceptions and independent
+build/install contracts.
+
+| Previous member | Current member |
+| --- | --- |
+| `m_allowLossy` | `m_bAllowLossy` |
+| `m_allowNonfinite` | `m_bAllowNonfinite` |
+| `m_collecting` | `m_bCollecting` |
+| `m_const` | `m_bConst` |
+| `m_distinguishesIntegerAndFloating` | `m_bDistinguishesIntegerAndFloating` |
+| `m_distinguishesIntegerSignedness` | `m_bDistinguishesIntegerSignedness` |
+| `m_isConst` | `m_bIsConst` |
+| `m_isNoexcept` | `m_bIsNoexcept` |
+| `m_isVolatile` | `m_bIsVolatile` |
+| `m_mutableAccess` | `m_bMutableAccess` |
+| `m_prefersFloatingWidth` | `m_bPrefersFloatingWidth` |
+| `m_prefersIntegerWidth` | `m_bPrefersIntegerWidth` |
+| `m_readonly` | `m_bReadonly` |
+| `m_volatile` | `m_bVolatile` |

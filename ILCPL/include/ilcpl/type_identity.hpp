@@ -17,7 +17,7 @@ public:
     constexpr bool operator==(const CTypeId&) const noexcept = default;
 
 private:
-    explicit constexpr CTypeId(const unsigned char* pToken) noexcept : m_pToken(pToken) {}
+    explicit constexpr CTypeId(const unsigned char* token_ptr) noexcept : m_pToken(token_ptr) {}
 
     const unsigned char* m_pToken;
 

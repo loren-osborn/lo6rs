@@ -33,9 +33,9 @@ static int read_derived(const CDerived& object) {
     ++g_calls;
     return object.m_value + 1;
 }
-static int pointer(const CBase* pObject) {
+static int pointer(const CBase* object_ptr) {
     ++g_calls;
-    return pObject ? pObject->m_value : -1;
+    return object_ptr ? object_ptr->m_value : -1;
 }
 static void change(CBase& object, int n) {
     ++g_calls;
@@ -64,7 +64,7 @@ int main() {
     const auto ptr = CFunction::bind<&pointer>(types);
     const auto copier = CFunction::bind<&copy>(types);
     const auto writer = CFunction::bind<&output>(types);
-    CHECK(getter.signature().m_isNoexcept &&
+    CHECK(getter.signature().m_bIsNoexcept &&
           getter.signature().m_parameters[0].m_pType->id() == type_id<const CBase&>());
     const std::array<BoundaryValue, 1> arg{handle};
     CHECK(getter.invoke(objects, arg).m_error == InvocationError::ARGUMENT_CONVERSION && g_calls == 0);

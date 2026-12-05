@@ -119,19 +119,19 @@ int main() {
     CHECK(echo.invoke(cell).m_value->id() == cell.id());
     auto echo_callback = CScriptFunction<CCallableHandle(CCallableHandle)>::bind(types, echo_handle);
     CHECK(echo_callback.invoke(first).m_value->id() == first.id());
-    auto pState = std::make_shared<int>(0);
-    std::weak_ptr<int> pLifetime = pState;
-    auto counter = make_callable([pState](std::span<const BoundaryValue>,
-                                         std::pmr::memory_resource*) { return number(++*pState); });
-    pState.reset();
+    auto state_ptr = std::make_shared<int>(0);
+    std::weak_ptr<int> lifetime_ptr = state_ptr;
+    auto counter = make_callable([state_ptr](std::span<const BoundaryValue>,
+                                         std::pmr::memory_resource*) { return number(++*state_ptr); });
+    state_ptr.reset();
     CHECK(functions.set("counter", counter));
     auto counter_copy = counter;
     counter = {};
-    CHECK(!pLifetime.expired() && convert<int>(*invoke_callable(counter_copy, {}).m_value).m_value == 1);
+    CHECK(!lifetime_ptr.expired() && convert<int>(*invoke_callable(counter_copy, {}).m_value).m_value == 1);
     CHECK(functions.remove("counter"));
     CHECK(convert<int>(*invoke_callable(counter_copy, {}).m_value).m_value == 2);
     counter_copy = {};
-    CHECK(pLifetime.expired());
+    CHECK(lifetime_ptr.expired());
     auto move_only = make_callable([count = std::make_unique<int>(0)](
                                        std::span<const BoundaryValue>, std::pmr::memory_resource*) {
         return number(++*count);

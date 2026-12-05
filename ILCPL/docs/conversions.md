@@ -30,8 +30,8 @@ and a structured `ConversionError`. Failure carries no value and has rank
   an integer maximum to a float can otherwise round past its valid range.
 - Overflow, nonzero-to-zero floating underflow and nonfinite integer inputs
   fail. NaN/infinity are disabled for floating destinations by default, but
-  `m_allowNonfinite` can enable them where representable.
-- `m_allowLossy` defaults to true. It permits precision loss and rounding
+  `m_bAllowNonfinite` can enable them where representable.
+- `m_bAllowLossy` defaults to true. It permits precision loss and rounding
   within the configured integer tolerance; setting it false rejects both.
   Integer-to-float exactness is assessed using binary significand precision.
 - Source category, meaningful source width and explicit native type preference

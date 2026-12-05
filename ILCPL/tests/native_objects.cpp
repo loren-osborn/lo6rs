@@ -36,8 +36,8 @@ struct CPoint {
     CPoint shifted(int n) const {
         return CPoint(m_x + n, m_y);
     }
-    int pointerSum(const CPoint* pOther) const {
-        return pOther ? pOther->sum() : -1;
+    int pointerSum(const CPoint* other_ptr) const {
+        return other_ptr ? other_ptr->sum() : -1;
     }
     int copySum(CPoint other) const {
         other.m_x++;
@@ -64,7 +64,7 @@ int main() {
     const auto output = CMethod::bind<&CPoint::output>(types);
     const auto shifted = CMethod::bind<&CPoint::shifted>(types);
     CHECK(ctor.signature().m_pReturnType->id() == type_id<CPoint>());
-    CHECK(sum.signature().m_isNoexcept && sum.receiverType().id() == type_id<const CPoint>());
+    CHECK(sum.signature().m_bIsNoexcept && sum.receiverType().id() == type_id<const CPoint>());
     CHECK(move.receiverType().id() == type_id<CPoint>());
     CHECK(types.find(type_id<CPoint>()) && types.find(type_id<const CPoint&>()));
     std::array<BoundaryValue, 2> values{CNumber{std::int64_t{2}, {}}, CNumber{3.0L, {}}};

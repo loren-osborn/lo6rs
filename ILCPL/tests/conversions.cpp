@@ -22,8 +22,8 @@ using namespace ilcpl;
 static BoundaryValue number(NumericStorage storage, CNumericPreference preference = {}) {
     return CNumber{storage, preference};
 }
-static BoundaryValue text(const char* pValue) {
-    return std::pmr::string(pValue);
+static BoundaryValue text(const char* value_ptr) {
+    return std::pmr::string(value_ptr);
 }
 enum class Behavior : unsigned { IDLE = 0, HUNTING = 8, FEEDING = 16 };
 enum class Other : unsigned { FEEDING = 16 };
@@ -39,7 +39,7 @@ int main() {
     CHECK(convert<int>(number(56.0L + 1.0L / 256)).m_rank == R::ROUNDED);
     CHECK(convert<int>(number(56.004L)).m_error == E::FRACTIONAL);
     CHECK(convert<int>(number(std::nextafter(56.0L + 1.0L / 256, 57.0L))).m_error == E::FRACTIONAL);
-    CHECK(convert<int>(number(56.001L), {.m_allowLossy = false}).m_error == E::PRECISION_LOSS);
+    CHECK(convert<int>(number(56.001L), {.m_bAllowLossy = false}).m_error == E::PRECISION_LOSS);
     CHECK(convert<int>(number(1.0L),
                        {.m_integerTolerance = std::numeric_limits<long double>::quiet_NaN()})
               .m_error == E::INVALID_POLICY);
@@ -60,14 +60,14 @@ int main() {
           E::OUT_OF_RANGE);
     CHECK(convert<double>(number(std::numeric_limits<std::uint64_t>::max())).m_rank == R::LOSSY);
     CHECK(convert<double>(number(std::uint64_t{1} << 63)).m_rank == R::PREFERRED);
-    CHECK(convert<double>(number(std::numeric_limits<std::uint64_t>::max()), {.m_allowLossy = false})
+    CHECK(convert<double>(number(std::numeric_limits<std::uint64_t>::max()), {.m_bAllowLossy = false})
               .m_error == E::PRECISION_LOSS);
     CHECK(convert<float>(number(std::numeric_limits<double>::max())).m_error == E::OUT_OF_RANGE);
     CHECK(convert<int>(number(std::numeric_limits<long double>::infinity())).m_error == E::NONFINITE);
     CHECK(convert<double>(number(std::numeric_limits<long double>::infinity())).m_error ==
           E::NONFINITE);
     CHECK(convert<double>(number(std::numeric_limits<long double>::infinity()),
-                          {.m_allowNonfinite = true}));
+                          {.m_bAllowNonfinite = true}));
     CHECK(convert<int>(number(std::numeric_limits<long double>::quiet_NaN())).m_error ==
           E::NONFINITE);
     CHECK(convert<float>(number(0.1L)).m_rank == R::LOSSY);
@@ -79,7 +79,7 @@ int main() {
     CHECK(convert<double>(number(std::int64_t{-9007199254740993LL})).m_rank == R::LOSSY);
     CHECK(convert<double>(number(std::int64_t{0})).m_value == 0.0);
     CHECK(convert<double>(number(std::numeric_limits<long double>::quiet_NaN()),
-                          {.m_allowNonfinite = true}));
+                          {.m_bAllowNonfinite = true}));
     const CNumericPreference integral{NumericCategory::SIGNED_INTEGER, 32, {}};
     const CNumericPreference floating{NumericCategory::FLOATING_POINT, 64, {}};
     CHECK(convert<int>(number(std::int64_t{56}, integral)).m_rank <

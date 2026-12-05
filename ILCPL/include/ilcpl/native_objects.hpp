@@ -23,21 +23,21 @@ struct CMethodBinding : CSignature<R, Noexcept, Args...> {
     static CArgumentMatch assessReceiver(const CObjectHandle& receiver) {
         if (!receiver.template getCompatible<Receiver>())
             return {{}, ConversionError::INCOMPATIBLE};
-        const bool qualification = std::is_const_v<Receiver> && !receiver.isConst();
+        const bool qualification_bool = std::is_const_v<Receiver> && !receiver.isConst();
         if (receiver.type() != type_id<std::remove_const_t<Receiver>>()) {
             CArgumentMatch match{{ConversionRank::LOSSLESS}, ConversionError::NONE};
-            match.m_score.m_qualificationPenalty = qualification ? 1u : 0u;
+            match.m_score.m_qualificationPenalty = qualification_bool ? 1u : 0u;
             return match;
         }
-        return {{qualification ? ConversionRank::PROMOTION : ConversionRank::PREFERRED},
+        return {{qualification_bool ? ConversionRank::PROMOTION : ConversionRank::PREFERRED},
                 ConversionError::NONE};
     }
     static CInvocationResult invoke(CObjectRegistry& objects, const CObjectHandle& receiver,
                                    std::span<const BoundaryValue> arguments,
-                                   CConversionPolicy policy, std::pmr::memory_resource* pResource) {
+                                   CConversionPolicy policy, std::pmr::memory_resource* resource_ptr) {
         auto retained = receiver;
-        auto* pSelf = retained.template getCompatible<Receiver>();
-        if (!pSelf)
+        auto* self_ptr = retained.template getCompatible<Receiver>();
+        if (!self_ptr)
             return failure(InvocationError::INVALID_RECEIVER);
         if constexpr (Lifetime == ReturnLifetime::RECEIVER)
             if (!objects.contains(receiver))
@@ -46,19 +46,19 @@ struct CMethodBinding : CSignature<R, Noexcept, Args...> {
             objects,
             [&](auto&&... args) -> CInvocationResult {
                 if constexpr (std::is_void_v<R>) {
-                    std::invoke(Method, *pSelf, std::forward<decltype(args)>(args)...);
+                    std::invoke(Method, *self_ptr, std::forward<decltype(args)>(args)...);
                     return {};
                 } else if constexpr (function_detail::DIRECT_TYPE<R>) {
                     return function_detail::return_value<R>(
-                        std::invoke(Method, *pSelf, std::forward<decltype(args)>(args)...),
-                        pResource);
+                        std::invoke(Method, *self_ptr, std::forward<decltype(args)>(args)...),
+                        resource_ptr);
                 } else if constexpr (INDIRECT_RETURN<R>) {
                     return reference_result<R, Lifetime>(
-                        objects, std::invoke(Method, *pSelf, std::forward<decltype(args)>(args)...),
+                        objects, std::invoke(Method, *self_ptr, std::forward<decltype(args)>(args)...),
                         retained);
                 } else {
                     return owned_result<R>(
-                        objects, std::invoke(Method, *pSelf, std::forward<decltype(args)>(args)...));
+                        objects, std::invoke(Method, *self_ptr, std::forward<decltype(args)>(args)...));
                 }
             },
             arguments, policy);
@@ -132,8 +132,8 @@ public:
     [[nodiscard]] CInvocationResult
     invoke(CObjectRegistry& objects, const CObjectHandle& receiver,
            std::span<const BoundaryValue> arguments, CConversionPolicy policy = {},
-           std::pmr::memory_resource* pResource = std::pmr::get_default_resource()) const {
-        return m_pInvoker(objects, receiver, arguments, policy, pResource);
+           std::pmr::memory_resource* resource_ptr = std::pmr::get_default_resource()) const {
+        return m_pInvoker(objects, receiver, arguments, policy, resource_ptr);
     }
 
 private:
@@ -142,10 +142,10 @@ private:
     using Invoker = CInvocationResult (*)(CObjectRegistry&, const CObjectHandle&,
                                          std::span<const BoundaryValue>, CConversionPolicy,
                                          std::pmr::memory_resource*);
-    CMethod(const CNativeType* pReceiver, const CFunctionSignature* pSignature,
-            ReceiverAssessor pReceiverAssessor, Assessor pAssessor, Invoker pInvoker) noexcept
-        : m_pReceiver(pReceiver), m_pSignature(pSignature), m_pReceiverAssessor(pReceiverAssessor),
-          m_pAssessor(pAssessor), m_pInvoker(pInvoker) {}
+    CMethod(const CNativeType* receiver_ptr, const CFunctionSignature* signature_ptr,
+            ReceiverAssessor receiver_assessor_ptr, Assessor assessor_ptr, Invoker invoker_ptr) noexcept
+        : m_pReceiver(receiver_ptr), m_pSignature(signature_ptr), m_pReceiverAssessor(receiver_assessor_ptr),
+          m_pAssessor(assessor_ptr), m_pInvoker(invoker_ptr) {}
     const CNativeType* m_pReceiver;
     const CFunctionSignature* m_pSignature;
     ReceiverAssessor m_pReceiverAssessor;
@@ -179,8 +179,8 @@ private:
     using Assessor = CArgumentMatch (*)(std::size_t, const BoundaryValue&, CConversionPolicy);
     using Invoker = CInvocationResult (*)(CObjectRegistry&, std::span<const BoundaryValue>,
                                          CConversionPolicy);
-    CConstructor(const CFunctionSignature* pSignature, Assessor pAssessor, Invoker pInvoker) noexcept
-        : m_pSignature(pSignature), m_pAssessor(pAssessor), m_pInvoker(pInvoker) {}
+    CConstructor(const CFunctionSignature* signature_ptr, Assessor assessor_ptr, Invoker invoker_ptr) noexcept
+        : m_pSignature(signature_ptr), m_pAssessor(assessor_ptr), m_pInvoker(invoker_ptr) {}
     const CFunctionSignature* m_pSignature;
     Assessor m_pAssessor;
     Invoker m_pInvoker;
