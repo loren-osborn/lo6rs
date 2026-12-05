@@ -363,7 +363,15 @@ profile and the entire parent CTest suite, including ILCPL and its Node binding.
 It publishes separate LO6RS and ILCPL line and branch-record percentages in the
 GitHub Actions job summary. Download the `code-coverage-gcc-debug` artifact for
 raw counts, per-file totals and uncovered line numbers (`report.json`), the
-Markdown summary and test diagnostics. Coverage is informational: a low
+Markdown summary and test diagnostics. The separate `code-coverage-html`
+artifact contains a self-contained source browser: download and extract the
+ZIP, then open its `index.html` locally (the Actions artifact UI does not
+host the HTML as a website). Choose LO6RS or ILCPL, then a source file. Green
+lines are covered, red lines are uncovered, and neutral lines are not measured
+(e.g. comments or uninstantiated code). Each numbered line has a linkable anchor;
+branch columns show taken/total branch records, with partial coverage underlined.
+All pages use relative links and local CSS; no server or network is required.
+Both artifacts are retained for 14 days. Coverage is informational: a low
 percentage alone does not fail CI. Missing executed coverage data for either
 project, failed tests, skipped SDK tests and reporting errors do fail the job.
 
@@ -376,8 +384,12 @@ cmake -S . -B build/coverage -DCMAKE_BUILD_TYPE=Debug -DLO6RS_ENABLE_COVERAGE=ON
 cmake --build build/coverage --parallel 2
 find build/coverage -name '*.gcda' -type f -delete
 ctest --test-dir build/coverage --output-on-failure
-python3 tools/scripts/coverage.py build/coverage --project both --output build/coverage/report.json --summary build/coverage/summary.md
+python3 tools/scripts/coverage.py build/coverage --project both --output build/coverage/report.json --summary build/coverage/summary.md --html build/coverage/html
 ```
+
+Open `build/coverage/html/index.html` to inspect the local report. Use a fresh
+output directory when the set of compiled source files changes. The HTML
+report must be generated from the same source revision as the coverage data.
 
 Use matching GCC and gcov versions (`--gcov PATH`); the CI job explicitly uses
 `g++-14` and `gcov-14`. The local example uses the selected system GCC and its

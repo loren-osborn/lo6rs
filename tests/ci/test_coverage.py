@@ -70,6 +70,65 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(set(ilcpl['files']), {'ILCPL/include/ilcpl/x.hpp', 'ILCPL/include/ilcpl/y.hpp'})
         self.assertIn('| ILCPL | 1/2 (50.00%) | 2/2 (100.00%) |', coverage.markdown(reports))
 
+    def test_html_browsable_source_and_consistent_totals(self):
+        name = 'include/lo6rs/a & b.hpp'
+        other = 'ILCPL/include/ilcpl/a.hpp'
+        for filename in (name, other):
+            path = self.root / filename
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text('// comment\nif (x < 2 && y > 0) {}\nreturn 0;\n<script>\n', encoding='utf-8')
+        self.add_object('one', [source(name, [(2, 1, [1, 0]), (3, 0, [])]),
+                                source(other, [(3, 1, [])])])
+        self.add_object('two', [source(name, [(2, 0, [0, 1])])])
+        reports = self.collect()
+        entry = reports['lo6rs']['files'][name]
+        self.assertEqual(entry['covered_lines'], [2])
+        self.assertEqual(entry['line_branches'][2], {'hit': 2, 'total': 4})
+        output = self.build / 'html'
+        coverage.write_html(self.root, output, reports)
+        index = (output / 'index.html').read_text()
+        self.assertIn('lo6rs/index.html', index)
+        self.assertIn('ilcpl/index.html', index)
+        self.assertIn('1/2 (50.00%)', index)
+        project = (output / 'lo6rs/index.html').read_text()
+        self.assertIn('source/include/lo6rs/a%20%26%20b.hpp.html', project)
+        page = (output / 'lo6rs/source' / (name + '.html')).read_text()
+        self.assertIn('id="L1" class="unmeasured"', page)
+        self.assertIn('id="L2" class="covered"', page)
+        self.assertIn('id="L3" class="uncovered"', page)
+        self.assertIn('id="L4" class="unmeasured"', page)
+        self.assertIn('if (x &lt; 2 &amp;&amp; y &gt; 0) {}', page)
+        self.assertIn('&lt;script&gt;', page)
+        self.assertNotIn('<script>', page)
+        self.assertIn('2/4 (50.00%)', page)
+        self.assertIn('href="#L3"', page)
+        self.assertIn('href="../../../index.html"', page)
+        self.assertTrue((output / 'ilcpl/source' / (other + '.html')).is_file())
+        self.assertTrue((output / 'style.css').is_file())
+
+    def test_html_missing_source_fails(self):
+        self.add_object('one', [source('include/lo6rs/missing.hpp', [(1, 1, [])])])
+        with self.assertRaises(FileNotFoundError):
+            coverage.write_html(self.root, self.build / 'html', self.collect(('lo6rs',)))
+
+    def test_html_mismatched_source_line_fails(self):
+        path = self.root / 'src/a.cpp'
+        path.parent.mkdir()
+        path.write_text('int a;\n')
+        self.add_object('one', [source('src/a.cpp', [(2, 1, [])])])
+        with self.assertRaisesRegex(RuntimeError, 'source line'):
+            coverage.write_html(self.root, self.build / 'html', self.collect(('lo6rs',)))
+
+    def test_html_single_project_and_zero_branches(self):
+        path = self.root / 'src/a.cpp'
+        path.parent.mkdir()
+        path.write_text('int a;\n')
+        self.add_object('one', [source('src/a.cpp', [(1, 1, [])])])
+        output = self.build / 'html'
+        coverage.write_html(self.root, output, self.collect(('lo6rs',)))
+        self.assertNotIn('ilcpl/index.html', (output / 'index.html').read_text())
+        self.assertIn('0/0 (n/a)', (output / 'lo6rs/index.html').read_text())
+
     def test_missing_project_fails(self):
         self.add_object('one', [source('include/lo6rs/x.hpp', [(1, 1, [])])])
         with self.assertRaisesRegex(RuntimeError, 'ILCPL'):

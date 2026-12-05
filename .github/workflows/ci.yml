@@ -255,8 +255,16 @@ jobs:
       - name: Report LO6RS and ILCPL coverage
         run: |
           python -B -S tools/scripts/coverage.py build/coverage --gcov gcov-14 --project both \
-            --output build/coverage/report.json --summary build/coverage/summary.md
+            --output build/coverage/report.json --summary build/coverage/summary.md --html build/coverage/html
           cat build/coverage/summary.md >> "$GITHUB_STEP_SUMMARY"
+          printf "\nDownload the **code-coverage-html** artifact, extract it, and open index.html to browse highlighted source.\n" >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload browsable source coverage
+        uses: actions/upload-artifact@v6
+        with:
+          name: code-coverage-html
+          path: build/coverage/html/
+          if-no-files-found: error
+          retention-days: 14
       - name: Preserve coverage report and diagnostics
         if: always()
         uses: actions/upload-artifact@v6

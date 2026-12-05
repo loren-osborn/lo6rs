@@ -7,8 +7,10 @@ but unexecuted objects contribute zero counts. Uncompiled code is not measured.
 """
 import argparse
 import gzip
+from html import escape
 import json
 from pathlib import Path
+from urllib.parse import quote
 import subprocess
 import tempfile
 
@@ -55,13 +57,18 @@ def collect(root, build, gcov, projects):
                     if project is None or not source['lines']:
                         continue
                     seen.add(project)
-                    entry = stats[project]['files'].setdefault(name, {'lines': {}, 'branch_hit': 0, 'branch_total': 0})
+                    entry = stats[project]['files'].setdefault(name, {'lines': {}, 'branch_hit': 0, 'branch_total': 0, 'line_branches': {}})
                     for line in source['lines']:
                         n = line['line_number']
                         entry['lines'][n] = entry['lines'].get(n, False) or line['count'] > 0
                         branches = line.get('branches', [])
+                        taken = sum(branch['count'] > 0 for branch in branches)
                         entry['branch_total'] += len(branches)
-                        entry['branch_hit'] += sum(branch['count'] > 0 for branch in branches)
+                        entry['branch_hit'] += taken
+                        if branches:
+                            counts = entry['line_branches'].setdefault(n, hit_total(0, 0))
+                            counts['hit'] += taken
+                            counts['total'] += len(branches)
                 for project in seen:
                     stats[project]['object_reports'] += 1
                     stats[project]['executed_object_reports'] += int(data_exists)
@@ -72,6 +79,8 @@ def collect(root, build, gcov, projects):
             counts = entry['lines']
             files[name] = {**hit_total(sum(counts.values()), len(counts)),
                            'uncovered_lines': sorted(n for n, hit in counts.items() if not hit),
+                           'covered_lines': sorted(n for n, hit in counts.items() if hit),
+                           'line_branches': dict(sorted(entry['line_branches'].items())),
                            'branch_records': hit_total(entry['branch_hit'], entry['branch_total'])}
         lines = hit_total(sum(x['hit'] for x in files.values()), sum(x['total'] for x in files.values()))
         if not lines['total'] or not lines['hit'] or not stat['executed_object_reports']:
@@ -108,6 +117,115 @@ def markdown(reports):
     return '\n'.join(rows)
 
 
+
+HTML_STYLE = """
+:root { color-scheme: light dark; font: 16px system-ui, sans-serif; }
+body { margin: 1.5rem; }
+a { color: #175bb4; } a:visited { color: #7145a5; }
+table { border-collapse: collapse; width: 100%; }
+th, td { padding: .4rem .65rem; text-align: left; border-bottom: 1px solid #8886; }
+th { background: #8882; }
+.source { width: max-content; min-width: 100%; font: .9rem ui-monospace, monospace; }
+.source td { padding: .12rem .55rem; border: 0; vertical-align: top; }
+.source th { font: .9rem system-ui, sans-serif; }
+.source td.code { white-space: pre; tab-size: 4; width: 100%; }
+.source td.number, .source td.state, .source td.branches { white-space: nowrap; }
+.source td.number { text-align: right; }
+.covered { background: #d9f2df; color: #173f21; }
+.uncovered { background: #ffe0e0; color: #741e22; }
+.unmeasured { background: transparent; }
+.partial { font-weight: bold; text-decoration: underline dotted; }
+tr:target { outline: 2px solid #b57500; outline-offset: -2px; }
+.legend span { display: inline-block; padding: .2rem .5rem; margin-right: .5rem; }
+.scroll { overflow-x: auto; }
+@media (prefers-color-scheme: dark) {
+  a { color: #9ac6ff; } a:visited { color: #d2b0ff; }
+  .covered { background: #183c28; color: #b7e9c0; }
+  .uncovered { background: #512529; color: #ffd0d0; }
+}
+"""
+
+HTML_NOTE = ('Lines are merged across translation units; branch records are not deduplicated '
+             'across template instantiations. Uncompiled code is not measured.')
+
+
+def html_page(path, title, body, stylesheet):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        '<!doctype html>\n<html lang="en"><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width, initial-scale=1">'
+        f'<title>{escape(title)}</title><link rel="stylesheet" href="{stylesheet}">'
+        f'</head><body><h1>{escape(title)}</h1>{body}</body></html>\n', encoding='utf-8')
+
+
+def source_html(root, project_dir, name, entry):
+    """Render every physical source line, including lines not measured by gcov."""
+    source = (root / name).resolve()
+    if not source.is_relative_to(root):
+        raise RuntimeError(f'coverage source outside repository: {name}')
+    # Keep physical line numbering (str.splitlines also splits form feeds).
+    lines = source.read_text(encoding='utf-8', errors='replace').split('\n')
+    if lines[-1] == '':
+        lines.pop()
+    covered, uncovered = set(entry['covered_lines']), set(entry['uncovered_lines'])
+    measured = covered | uncovered
+    if any(n < 1 or n > len(lines) for n in measured):
+        raise RuntimeError(f'coverage source line outside current file: {name}')
+    path = project_dir / 'source' / (name + '.html')
+    up = '../' * len(path.parent.relative_to(project_dir).parts)
+    body = [f'<p><a href="{up}index.html">Project index</a> | '
+            f'<a href="{up}../index.html">All projects</a></p>',
+            f'<p>Lines: {fraction(entry)} | Branch records: {fraction(entry["branch_records"])}</p>',
+            '<p class="legend"><span class="covered">Covered</span>'
+            '<span class="uncovered">Uncovered</span><span>Not measured</span> '
+            'Underlined branch counts indicate partially covered branches.</p>']
+    if uncovered:
+        body.append(f'<p><a href="#L{min(uncovered)}">First uncovered line</a></p>')
+    body.append('<div class="scroll"><table class="source"><thead><tr>'
+                '<th scope="col">Line</th><th scope="col">Status</th>'
+                '<th scope="col">Branches taken</th><th scope="col">Source</th>'
+                '</tr></thead><tbody>')
+    for number, line in enumerate(lines, 1):
+        state = 'covered' if number in covered else 'uncovered' if number in uncovered else 'unmeasured'
+        status = {'covered': 'Hit', 'uncovered': 'Miss', 'unmeasured': '—'}[state]
+        branches = entry['line_branches'].get(number)
+        branch_text = fraction(branches) if branches else '—'
+        partial = ' partial' if branches and 0 < branches['hit'] < branches['total'] else ''
+        body.append(f'<tr id="L{number}" class="{state}"><td class="number">'
+                    f'<a href="#L{number}">{number}</a></td><td class="state">{status}</td>'
+                    f'<td class="branches{partial}">{branch_text}</td>'
+                    f'<td class="code">{escape(line)}</td></tr>')
+    body.append('</tbody></table></div>')
+    html_page(path, name, '\n'.join(body), up + '../style.css')
+
+
+def write_html(root, output, reports):
+    """Write a portable, dependency-free HTML tree from the same report data."""
+    root = root.resolve()
+    output.mkdir(parents=True, exist_ok=True)
+    (output / 'style.css').write_text(HTML_STYLE, encoding='utf-8')
+    table_header = '<table><thead><tr><th scope="col">Name</th><th scope="col">Lines hit</th>' \
+                   '<th scope="col">Branch records taken</th></tr></thead><tbody>'
+    rows = [table_header]
+    for project, report in reports.items():
+        project_dir = output / project
+        rows.append(f'<tr><td><a href="{project}/index.html">{project.upper()}</a></td>'
+                    f'<td>{fraction(report["lines"])}</td><td>{fraction(report["branch_records"])}</td></tr>')
+        files = [table_header]
+        for name, entry in report['files'].items():
+            source_html(root, project_dir, name, entry)
+            link = quote('source/' + name + '.html')
+            files.append(f'<tr><td><a href="{link}">{escape(name)}</a></td>'
+                         f'<td>{fraction(entry)}</td><td>{fraction(entry["branch_records"])}</td></tr>')
+        files.append('</tbody></table>')
+        html_page(project_dir / 'index.html', f'{project.upper()} code coverage',
+                  '<p><a href="../index.html">All projects</a></p>'
+                  f'<p>Lines: {fraction(report["lines"])} | Branch records: {fraction(report["branch_records"])}</p>'
+                  f'<p>{HTML_NOTE}</p>' + '\n'.join(files), '../style.css')
+    rows.append('</tbody></table>')
+    html_page(output / 'index.html', 'LO6RS / ILCPL code coverage',
+              f'<p>{HTML_NOTE}</p>' + '\n'.join(rows), 'style.css')
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('build', type=Path)
@@ -115,6 +233,7 @@ def main():
     parser.add_argument('--project', choices=(*PROJECTS, 'both'), default='lo6rs')
     parser.add_argument('--output', type=Path)
     parser.add_argument('--summary', type=Path, help='Write a Markdown summary')
+    parser.add_argument('--html', type=Path, help='Write a browsable HTML report directory')
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[2]
     projects = tuple(PROJECTS) if args.project == 'both' else (args.project,)
@@ -127,6 +246,8 @@ def main():
         print(text, end='')
     if args.summary:
         args.summary.write_text(markdown(reports), encoding='utf-8')
+    if args.html:
+        write_html(root, args.html, reports)
 
 
 if __name__ == '__main__':
