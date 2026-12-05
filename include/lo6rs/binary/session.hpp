@@ -17,10 +17,10 @@ class CSession final : public CBinaryDocumentSession {
     const CStreamIndexCodec& m_collection;
     const CStreamFieldCodec& m_framing;
     CStreamSectionStates m_extraStates;
-    StringDictionary m_strings;
-    StreamValueSession m_values;
+    CStringDictionary m_strings;
+    CStreamValueSession m_values;
     CClassDictionary m_classes;
-    std::shared_ptr<const RecoveryProvenance> m_pRecovery;
+    std::shared_ptr<const CRecoveryProvenance> m_pRecovery;
     bool m_capturedOpaque = false;
 
     void put_index(std::ostream& s, std::size_t n) const {
@@ -29,7 +29,7 @@ class CSession final : public CBinaryDocumentSession {
     std::size_t get_index(std::istream& s) const {
         return m_index.read(s);
     }
-    const RecoveryProvenance* writing_recovery() const noexcept {
+    const CRecoveryProvenance* writing_recovery() const noexcept {
         return m_direction == StreamDirection::WRITE ? m_pRecovery.get() : nullptr;
     }
 
@@ -62,7 +62,7 @@ public:
         m_extraStates.at(name).read(in, c, m_values.services());
         require_end(in);
     }
-    const StreamValueSession& values() const noexcept {
+    const CStreamValueSession& values() const noexcept {
         return m_values;
     }
     BinaryIntegerEncoding integer_encoding() const noexcept override {
@@ -120,7 +120,7 @@ public:
         if (!supports_recovery(m_configuration, c))
             throw CError(
                 "configured binary recovery requires the default framed dictionary profile");
-        auto pState = memory::make_shared<RecoveryProvenance>();
+        auto pState = memory::make_shared<CRecoveryProvenance>();
         pState->strings = m_strings.snapshot();
         pState->classes = m_classes.classes();
         pState->legacy_resource_names = c.legacy_resource_name_domain;
@@ -131,7 +131,7 @@ public:
                        RecoveryDocumentKind kind) {
         if (!pState)
             return;
-        m_pRecovery = std::dynamic_pointer_cast<const RecoveryProvenance>(std::move(pState));
+        m_pRecovery = std::dynamic_pointer_cast<const CRecoveryProvenance>(std::move(pState));
         if (!m_pRecovery || !supports_recovery(m_configuration, c) || m_pRecovery->kind != kind ||
             m_pRecovery->legacy_resource_names != c.legacy_resource_name_domain)
             throw CError("incompatible binary recovery provenance");

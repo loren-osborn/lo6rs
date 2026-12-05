@@ -10,14 +10,14 @@ namespace lo6rs {
 // Read-only registry adapters. Their IDs are enumeration positions, not
 // persistent reference identities; clients must not retain addresses across
 // registration or removal of another list.
-template <class T, class Source> class RegistryList final : public CListBase {
+template <class T, class Source> class CRegistryList final : public CListBase {
     TypedType<const T*> m_pElement = value_type<const T*>();
     const auto& entries() const {
         return Source::entries();
     }
 
 public:
-    explicit RegistryList(CName n) : CListBase(std::move(n)) {}
+    explicit CRegistryList(CName n) : CListBase(std::move(n)) {}
     std::size_t size() const noexcept override {
         return entries().size();
     }
@@ -61,12 +61,12 @@ struct CListSource {
     }
 };
 } // namespace detail
-inline resources::ClassResourceList& class_list() {
-    static resources::ClassResourceList list;
+inline resources::CClassResourceList& class_list() {
+    static resources::CClassResourceList list;
     return list;
 }
 inline const CListBase& list_list() {
-    static RegistryList<CListBase, detail::CListSource> list({"lo6rs.lists", "Lists"});
+    static CRegistryList<CListBase, detail::CListSource> list({"lo6rs.lists", "Lists"});
     return list;
 }
 namespace detail {

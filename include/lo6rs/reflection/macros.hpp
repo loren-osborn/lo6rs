@@ -147,14 +147,14 @@ public:                                                                         
             using lo6rs_self [[maybe_unused]] = Native;                                            \
             using Layers = ::lo6rs::detail::CGeneratedBridgeLayers<Native>;                         \
             using RuntimeParent = typename Layers::CRuntime;                                        \
-            struct CUnknown_Internal final : Layers::CUnknown {                                     \
+            struct CUnknownInternal final : Layers::CUnknown {                                     \
                 DEFINE_EACH_METHOD_FOR_LO6RS(LO6RS_DETAIL_UNKNOWN_METHOD)                          \
             };                                                                                     \
-            struct CRuntimeDefined_Internal final : RuntimeParent {                                \
+            struct CRuntimeDefinedInternal final : RuntimeParent {                                \
                 using RuntimeParent::RuntimeParent;                                                \
                 DEFINE_EACH_METHOD_FOR_LO6RS(LO6RS_DETAIL_RUNTIME_METHOD)                          \
             };                                                                                     \
-            ::lo6rs::detail::install_method_bridges<CUnknown_Internal, CRuntimeDefined_Internal,   \
+            ::lo6rs::detail::install_method_bridges<CUnknownInternal, CRuntimeDefinedInternal,   \
                                                     Native>(                                       \
                 *builder, {DEFINE_EACH_METHOD_FOR_LO6RS(LO6RS_DETAIL_METHOD_KEY)});                \
         } else {                                                                                   \

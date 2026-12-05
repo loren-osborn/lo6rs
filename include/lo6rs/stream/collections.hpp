@@ -15,11 +15,11 @@ public:
     virtual CStreamBoundary boundary_contract() const noexcept = 0;
 };
 namespace stream_detail {
-class CountedCollection final : public CStreamCollectionCodec {
+class CCountedCollection final : public CStreamCollectionCodec {
     std::shared_ptr<const CStreamIndexCodec> m_pCount;
 
 public:
-    explicit CountedCollection(std::shared_ptr<const CStreamIndexCodec> count)
+    explicit CCountedCollection(std::shared_ptr<const CStreamIndexCodec> count)
         : m_pCount(std::move(count)) {
         if (!m_pCount)
             throw CError("missing collection count codec");
@@ -52,7 +52,7 @@ public:
 // An explicit item marker makes the closing marker unambiguous even when a
 // self-delimiting binary element starts with the closing byte. Only probe
 // between elements; never scan payload bytes for markers.
-class MarkedCollection final : public CStreamCollectionCodec {
+class CMarkedCollection final : public CStreamCollectionCodec {
     char m_begin, m_item, m_end;
     static void expect_byte(std::istream& in, char expected) {
         if (detail::get(in) != expected)
@@ -60,7 +60,7 @@ class MarkedCollection final : public CStreamCollectionCodec {
     }
 
 public:
-    MarkedCollection(char begin, char item, char end) : m_begin(begin), m_item(item), m_end(end) {
+    CMarkedCollection(char begin, char item, char end) : m_begin(begin), m_item(item), m_end(end) {
         if (m_item == m_end)
             throw CError("ambiguous collection item and end markers");
     }
@@ -105,21 +105,21 @@ public:
 } // namespace stream_detail
 inline std::shared_ptr<const CStreamCollectionCodec>
 counted_collection(std::shared_ptr<const CStreamIndexCodec> pCount) {
-    return std::make_shared<stream_detail::CountedCollection>(std::move(pCount));
+    return std::make_shared<stream_detail::CCountedCollection>(std::move(pCount));
 }
 inline std::shared_ptr<const CStreamCollectionCodec> marked_collection(char begin, char item,
                                                                       char end) {
-    return std::make_shared<stream_detail::MarkedCollection>(begin, item, end);
+    return std::make_shared<stream_detail::CMarkedCollection>(begin, item, end);
 }
 // These two layouts share the native Text lexical grammar. Only whitespace
 // changes; the existing discovery and opaque-value scanners remain valid.
 enum class TextCollectionLayout { INDENTED, COMPACT };
 namespace stream_detail {
-class TextCollection final : public CStreamCollectionCodec {
+class CTextCollection final : public CStreamCollectionCodec {
     TextCollectionLayout m_layout;
 
 public:
-    explicit TextCollection(TextCollectionLayout layout) : m_layout(layout) {
+    explicit CTextCollection(TextCollectionLayout layout) : m_layout(layout) {
         if (layout != TextCollectionLayout::INDENTED && layout != TextCollectionLayout::COMPACT)
             throw CError("invalid text collection layout");
     }
@@ -174,9 +174,9 @@ public:
 inline std::shared_ptr<const CStreamCollectionCodec>
 text_collection(TextCollectionLayout layout = TextCollectionLayout::INDENTED) {
     static const auto pIndented =
-        std::make_shared<stream_detail::TextCollection>(TextCollectionLayout::INDENTED);
+        std::make_shared<stream_detail::CTextCollection>(TextCollectionLayout::INDENTED);
     static const auto pCompact =
-        std::make_shared<stream_detail::TextCollection>(TextCollectionLayout::COMPACT);
+        std::make_shared<stream_detail::CTextCollection>(TextCollectionLayout::COMPACT);
     switch (layout) {
     case TextCollectionLayout::INDENTED:
         return pIndented;

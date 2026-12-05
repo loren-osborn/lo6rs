@@ -8,11 +8,11 @@
 
 namespace lo6rs::serialization {
 namespace stream_detail {
-class FramedString final : public CStreamStringCodec {
+class CFramedString final : public CStreamStringCodec {
     std::shared_ptr<const CStreamFieldCodec> m_pFrame;
 
 public:
-    explicit FramedString(std::shared_ptr<const CStreamFieldCodec> pFrame)
+    explicit CFramedString(std::shared_ptr<const CStreamFieldCodec> pFrame)
         : m_pFrame(std::move(pFrame)) {
         require_payload_frame(m_pFrame);
     }
@@ -47,7 +47,7 @@ public:
         return v;
     }
 };
-class FramedInteger final : public CStreamIntegerCodec {
+class CFramedInteger final : public CStreamIntegerCodec {
     std::shared_ptr<const CStreamIntegerCodec> m_pInner;
     std::shared_ptr<const CStreamFieldCodec> m_pFrame;
     std::size_t m_maximum;
@@ -58,7 +58,7 @@ class FramedInteger final : public CStreamIntegerCodec {
     }
 
 public:
-    FramedInteger(std::shared_ptr<const CStreamIntegerCodec> inner,
+    CFramedInteger(std::shared_ptr<const CStreamIntegerCodec> inner,
                   std::shared_ptr<const CStreamFieldCodec> pFrame, std::size_t maximum)
         : m_pInner(std::move(inner)), m_pFrame(std::move(pFrame)), m_maximum(maximum) {
         require_payload_frame(m_pFrame);
@@ -91,13 +91,13 @@ public:
 } // namespace stream_detail
 inline std::shared_ptr<const CStreamStringCodec>
 framed_string(std::shared_ptr<const CStreamFieldCodec> pFrame) {
-    return std::make_shared<stream_detail::FramedString>(std::move(pFrame));
+    return std::make_shared<stream_detail::CFramedString>(std::move(pFrame));
 }
 inline std::shared_ptr<const CStreamIntegerCodec>
 framed_integer(std::shared_ptr<const CStreamIntegerCodec> pInner,
                std::shared_ptr<const CStreamFieldCodec> pFrame,
                std::size_t maximum_encoded_bytes = 4096) {
-    return std::make_shared<stream_detail::FramedInteger>(std::move(pInner), std::move(pFrame),
+    return std::make_shared<stream_detail::CFramedInteger>(std::move(pInner), std::move(pFrame),
                                                           maximum_encoded_bytes);
 }
 } // namespace lo6rs::serialization

@@ -80,9 +80,11 @@ pinned tools. Run affected tests before and after each tranche, followed by the
 complete compiler matrix before declaring the migration finished. Coverage is
 informational, not an arbitrary percentage gate.
 
-`.clang-tidy` provides an initial advisory subset of the naming rules. It is
-not yet a CI gate or a complete policy checker: pointer members, constants and
-interoperability exceptions require review and refinement. Never run blanket
+`.clang-tidy` provides an expanded advisory subset of the naming rules,
+including instance/static members, constants, raw pointer parameters and
+locals. It is not yet a complete policy checker: smart pointers, compound
+member prefixes, standard-library interoperability exceptions, and actual
+compiler-aware qualification require review and refinement. Never run blanket
 auto-fixes on externally visible or stringified identifiers. Run the check with
 an appropriate CMake compilation database, review the diagnostics, and migrate
 by subsystem. No broad naming exceptions should silently exempt legacy code.
@@ -90,3 +92,12 @@ by subsystem. No broad naming exceptions should silently exempt legacy code.
 The parent CI formatting job requires the two copies of this policy and the
 `.clang-tidy` configurations to match byte for byte. The naming checker
 remains advisory until the remaining identifier migration is qualified.
+
+The parent CI formatting job also runs `tools/scripts/check-public-type-names.py`
+and its regression tests. This narrow lexical guard enforces the C prefix and
+PascalCase for recognized literal class, struct and union declarations in both
+public header trees, including `final` declarations and class specializations.
+It intentionally ignores preprocessor directives, scoped enums and qualified
+external declarations. The exact `lo6rs::memory::any` compatibility class is
+exempt because it must mirror `std::any`. This is not a substitute for a
+compiler-aware audit of macro-generated types or all other naming categories.

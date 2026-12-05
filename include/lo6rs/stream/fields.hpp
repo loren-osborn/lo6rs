@@ -33,7 +33,7 @@ public:
     virtual void skip(std::istream&, const CContext&) const = 0;
 };
 namespace stream_detail {
-class PositionalField final : public CStreamFieldCodec {
+class CPositionalField final : public CStreamFieldCodec {
 public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::TEXT_COMPATIBLE;
@@ -83,7 +83,7 @@ inline void skip_payload(std::istream& in, std::size_t n) {
         n -= chunk;
     }
 }
-class LengthField final : public CStreamFieldCodec {
+class CLengthField final : public CStreamFieldCodec {
     std::shared_ptr<const CStreamIndexCodec> m_pLength;
     std::size_t size(std::istream& in, const CContext& c) const {
         auto n = m_pLength->read(in);
@@ -93,7 +93,7 @@ class LengthField final : public CStreamFieldCodec {
     }
 
 public:
-    explicit LengthField(std::shared_ptr<const CStreamIndexCodec> length)
+    explicit CLengthField(std::shared_ptr<const CStreamIndexCodec> length)
         : m_pLength(std::move(length)) {
         if (!m_pLength)
             throw CError("missing field length codec");
@@ -122,7 +122,7 @@ public:
         skip_payload(in, size(in, c));
     }
 };
-class FixedField final : public CStreamFieldCodec {
+class CFixedField final : public CStreamFieldCodec {
     std::size_t m_bytes;
     void check(const CContext& c) const {
         if (m_bytes > c.max_graph_bytes)
@@ -130,7 +130,7 @@ class FixedField final : public CStreamFieldCodec {
     }
 
 public:
-    explicit FixedField(std::size_t bytes) : m_bytes(bytes) {
+    explicit CFixedField(std::size_t bytes) : m_bytes(bytes) {
         validate_stream_boundary(boundary_contract());
     }
     StreamRepresentation representation() const noexcept override {
@@ -162,7 +162,7 @@ public:
         skip_payload(in, m_bytes);
     }
 };
-class TerminatorField final : public CStreamFieldCodec {
+class CTerminatorField final : public CStreamFieldCodec {
     char m_end;
     std::optional<char> m_escape;
     template <class Consume> void scan(std::istream& in, const CContext& c, Consume consume) const {
@@ -184,7 +184,7 @@ class TerminatorField final : public CStreamFieldCodec {
     }
 
 public:
-    TerminatorField(char end, std::optional<char> escape) : m_end(end), m_escape(escape) {
+    CTerminatorField(char end, std::optional<char> escape) : m_end(end), m_escape(escape) {
         if (m_escape && *m_escape == m_end)
             throw CError("stream escape equals terminator");
     }
@@ -222,7 +222,7 @@ public:
         scan(in, c, [](char) {});
     }
 };
-class QuotedField final : public CStreamFieldCodec {
+class CQuotedField final : public CStreamFieldCodec {
 public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::TEXT_COMPATIBLE;
@@ -280,24 +280,24 @@ inline void read_framed_value(const CStreamFieldCodec& frame, std::istream& in, 
 }
 } // namespace stream_detail
 inline std::shared_ptr<const CStreamFieldCodec> positional_field() {
-    static const auto pV = std::make_shared<stream_detail::PositionalField>();
+    static const auto pV = std::make_shared<stream_detail::CPositionalField>();
     return pV;
 }
 inline std::shared_ptr<const CStreamFieldCodec>
 length_framed_field(std::shared_ptr<const CStreamIndexCodec> pLength) {
-    return std::make_shared<stream_detail::LengthField>(std::move(pLength));
+    return std::make_shared<stream_detail::CLengthField>(std::move(pLength));
 }
 inline std::shared_ptr<const CStreamFieldCodec> fixed_byte_field(std::size_t bytes) {
-    return std::make_shared<stream_detail::FixedField>(bytes);
+    return std::make_shared<stream_detail::CFixedField>(bytes);
 }
 inline std::shared_ptr<const CStreamFieldCodec> terminator_field(char end) {
-    return std::make_shared<stream_detail::TerminatorField>(end, std::nullopt);
+    return std::make_shared<stream_detail::CTerminatorField>(end, std::nullopt);
 }
 inline std::shared_ptr<const CStreamFieldCodec> escaped_terminator_field(char end, char escape) {
-    return std::make_shared<stream_detail::TerminatorField>(end, escape);
+    return std::make_shared<stream_detail::CTerminatorField>(end, escape);
 }
 inline std::shared_ptr<const CStreamFieldCodec> quoted_field() {
-    static const auto pV = std::make_shared<stream_detail::QuotedField>();
+    static const auto pV = std::make_shared<stream_detail::CQuotedField>();
     return pV;
 }
 } // namespace lo6rs::serialization

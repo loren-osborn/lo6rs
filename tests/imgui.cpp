@@ -20,7 +20,7 @@ int main() {
     Sample s;
     lo6rs::editor::CSession session;
     session.select(s);
-    lo6rs::editor::ImGuiBackend backend;
+    lo6rs::editor::CImGuiBackend backend;
     for (int i = 0; i < 2; ++i) {
         ImGui::NewFrame();
         session.present(backend);

@@ -73,13 +73,13 @@ int main() {
         CHECK(snapshot.root().children.size() == 3);
         CHECK(loads == 1 && list.count(base) == 1 && !list.resident(base) &&
               list.count(child) == 0 && list.resident(child));
-        const metadata::Node* resource_nodes = nullptr;
+        const metadata::CNode* resource_nodes = nullptr;
         for (auto p : snapshot.root().children.at(1)->children)
             if (p->programmatic == "metadata.catalog")
                 resource_nodes = p;
         CHECK(resource_nodes && resource_nodes->kind == "list");
-        const metadata::Node* base_node = nullptr;
-        const metadata::Node* child_node = nullptr;
+        const metadata::CNode* base_node = nullptr;
+        const metadata::CNode* child_node = nullptr;
         for (auto p : resource_nodes->children) {
             if (p->programmatic == "base")
                 base_node = p;
@@ -93,7 +93,7 @@ int main() {
               std::vector<std::string>({"index: 1", "retain count: 0", "resident"}));
         CHECK(list.purge() == 1);
         metadata::CSnapshot refreshed;
-        const metadata::Node* refreshed_child = nullptr;
+        const metadata::CNode* refreshed_child = nullptr;
         for (auto p : refreshed.root().children.at(1)->children)
             if (p->programmatic == "metadata.catalog")
                 for (auto q : p->children)
@@ -102,13 +102,13 @@ int main() {
         CHECK(refreshed_child && refreshed_child->details.back() == "not resident" &&
               child_node->details.back() == "resident" && loads == 1 && list.count(base) == 1);
         auto* classes = snapshot.root().children.at(0);
-        const metadata::Node* sample = nullptr;
+        const metadata::CNode* sample = nullptr;
         for (auto p : classes->children)
             if (p->programmatic == "Sample")
                 sample = p;
         CHECK(sample);
         CHECK(sample->children.size() >= 2);
-        const metadata::Node* peer = nullptr;
+        const metadata::CNode* peer = nullptr;
         for (auto p : sample->children)
             if (p->programmatic == "peer")
                 peer = p;

@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""Check literal project-owned class/struct/union names in public headers.
+
+This is a deliberately narrow migration guard, not a C++ parser. It ignores
+preprocessor directives, scoped enums and qualified external declarations.
+Use compiler-aware naming checks for macro expansions and the other rules.
+"""
+import argparse
+from pathlib import Path
+import re
+import sys
+
+
+# Consume comments, literals and preprocessor lines before tokenizing identifiers.
+# The final alternative retains punctuation for declaration recognition.
+TOKEN = re.compile(
+    r'^[ \t]*\#(?:[^\n\\]|\\[^\n]|\\\n)*(?:\n|$)'
+    r'|//[^\n]*|/\*[\s\S]*?\*/'
+    r'|(?:u8|u|U|L)?R"([^()\\\s]{0,16})\([\s\S]*?\)\1"'
+    r'|(?:u8|u|U|L)?"(?:\\.|[^"\\\n])*"'
+    r"|(?:u8|u|U|L)?'(?:\\.|[^'\\])*'"
+    r"|[0-9][A-Za-z0-9_]*(?:'[A-Za-z0-9_]+)*"
+    r'|[A-Za-z_]\w*|::|\[\[|\]\]|[^\s]',
+    re.MULTILINE,
+)
+IDENTIFIER = re.compile(r'[A-Za-z_]\w*\Z')
+CLASS_NAME = re.compile(r'C[A-Z0-9][A-Za-z0-9]*\Z')
+HEADER_ROOTS = ('include/lo6rs', 'ILCPL/include/ilcpl')
+# The temporary Boost.Any replacement intentionally mirrors std::any.
+EXCEPTIONS = {('include/lo6rs/memory/any.hpp', 'any')}
+
+
+def tokens(source: str) -> list[tuple[str, int]]:
+    result = []
+    for match in TOKEN.finditer(source):
+        value = match.group()
+        if (value.lstrip().startswith(('#', '//', '/*')) or '"' in value or "'" in value):
+            continue
+        result.append((value, match.start()))
+    return result
+
+
+def skip_balanced(values: list[str], index: int, opening: str, closing: str) -> int:
+    """Return the position after balanced delimiters, or the end on failure."""
+    depth = 0
+    while index < len(values):
+        if values[index] == opening:
+            depth += 1
+        elif values[index] == closing:
+            depth -= 1
+            if depth == 0:
+                return index + 1
+        index += 1
+    return index
+
+
+def violations(source: str) -> list[tuple[int, str]]:
+    scanned = tokens(source)
+    values = [value for value, _ in scanned]
+    errors = []
+    for index, keyword in enumerate(values):
+        if keyword not in ('class', 'struct', 'union'):
+            continue
+        if index and values[index - 1] == 'enum':
+            continue
+        name_at = index + 1
+        while name_at < len(values) and values[name_at] == '[[':
+            name_at = skip_balanced(values, name_at, '[[', ']]')
+        if name_at >= len(values) or not IDENTIFIER.fullmatch(values[name_at]):
+            continue
+        after = name_at + 1
+        # Recognize explicitly/partially specialized class declarations.
+        if after < len(values) and values[after] == '<':
+            after = skip_balanced(values, after, '<', '>')
+        while after < len(values) and values[after] == '[[':
+            after = skip_balanced(values, after, '[[', ']]')
+        # This excludes template parameters, elaborated type uses, and
+        # qualified external declarations (class some_namespace::Type).
+        if after >= len(values) or values[after] not in ('{', ':', ';', 'final'):
+            continue
+        name, offset = scanned[name_at]
+        if not CLASS_NAME.fullmatch(name):
+            errors.append((source.count('\n', 0, offset) + 1, name))
+    return errors
+
+
+def check(root: Path) -> list[str]:
+    errors = []
+    for relative in HEADER_ROOTS:
+        directory = root / relative
+        if not directory.is_dir():
+            errors.append(f'Missing public header directory: {relative}')
+            continue
+        headers = sorted(path for path in directory.rglob('*')
+                         if path.is_file() and path.suffix in ('.h', '.hpp', '.hh', '.hxx'))
+        if not headers:
+            errors.append(f'No public headers found: {relative}')
+        for path in headers:
+            for line, name in violations(path.read_text(encoding='utf-8')):
+                relative_path = path.relative_to(root).as_posix()
+                if (relative_path, name) not in EXCEPTIONS:
+                    errors.append(f'{relative_path}:{line}: {name} must use C + PascalCase')
+    return errors
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--root', type=Path, default=Path(__file__).resolve().parents[2])
+    errors = check(parser.parse_args().root)
+    for error in errors:
+        print(error, file=sys.stderr)
+    return int(bool(errors))
+
+
+if __name__ == '__main__':
+    sys.exit(main())

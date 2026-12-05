@@ -4,7 +4,7 @@
 
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-using binary_detail::StringDictionary;
+using binary_detail::CStringDictionary;
 
 namespace {
 void check(bool condition, const char* message) {
@@ -30,7 +30,7 @@ void append_little_endian(std::string& bytes, std::size_t value, unsigned width)
 void check_pool(BinaryOffsetEncoding offsets, const CStreamIndexCodec& index, unsigned count_width,
                 unsigned offset_width) {
     CContext limits;
-    StringDictionary writer(offsets, index);
+    CStringDictionary writer(offsets, index);
     const std::string binary("a\0b", 3);
     check(writer.intern_string("", limits) == 0, "empty string ID");
     check(writer.intern_string("ab", limits) == 1, "second ID");
@@ -44,7 +44,7 @@ void check_pool(BinaryOffsetEncoding offsets, const CStreamIndexCodec& index, un
     check(writer.encode_strings(limits) == expected, "string section wire layout");
     limits.max_graph_bytes = expected.size();
     check(writer.encode_strings(limits) == expected, "exact byte budget");
-    StringDictionary reader(offsets, index);
+    CStringDictionary reader(offsets, index);
     reader.decode_strings(expected, limits);
     check(reader.snapshot() == writer.snapshot(), "ordered pool snapshot");
     check(reader.lookup_string(0).empty() && reader.lookup_string(1) == "ab" &&
@@ -56,7 +56,7 @@ void check_pool(BinaryOffsetEncoding offsets, const CStreamIndexCodec& index, un
     rejects([&] { writer.encode_strings(limits); }, "count prefix excluded from write budget");
     rejects(
         [&] {
-            StringDictionary invalid(offsets, index);
+            CStringDictionary invalid(offsets, index);
             invalid.decode_strings(expected, limits);
         },
         "count prefix excluded from read budget");
@@ -64,7 +64,7 @@ void check_pool(BinaryOffsetEncoding offsets, const CStreamIndexCodec& index, un
     for (std::size_t i = 0; i < expected.size(); ++i) {
         rejects(
             [&] {
-                StringDictionary invalid(offsets, index);
+                CStringDictionary invalid(offsets, index);
                 invalid.decode_strings(std::string_view(expected).substr(0, i), limits);
             },
             "truncated pool accepted");
@@ -74,14 +74,14 @@ void check_pool(BinaryOffsetEncoding offsets, const CStreamIndexCodec& index, un
     duplicate[count_width + 2 * offset_width] = 0;
     rejects(
         [&] {
-            StringDictionary invalid(offsets, index);
+            CStringDictionary invalid(offsets, index);
             invalid.decode_strings(duplicate, limits);
         },
         "duplicate decoded string accepted");
     limits.max_collection = 2;
     rejects(
         [&] {
-            StringDictionary invalid(offsets, index);
+            CStringDictionary invalid(offsets, index);
             invalid.decode_strings(expected, limits);
         },
         "count limit ignored");

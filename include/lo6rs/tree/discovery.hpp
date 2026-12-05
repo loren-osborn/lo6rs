@@ -114,7 +114,7 @@ class CTreeDiscovery {
 public:
     CTreeDiscovery(const CFormat& f, const CContext& c) : m_format(f), m_context(c) {}
     std::string capture_root(std::istream& in, const CClassInfo& expected) {
-        TreeCaptureInput capture(in.rdbuf());
+        CTreeCaptureInput capture(in.rdbuf());
         std::istream stream(&capture);
         auto name = m_format.tree_class_read(stream, m_context);
         capture_record(stream, std::move(name), expected, m_context, true, false);

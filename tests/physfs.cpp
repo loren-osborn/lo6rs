@@ -32,7 +32,7 @@ struct CSession {
 int main(int argc, char** argv) {
     try {
         CHECK(argc == 2);
-        auto fs = std::make_shared<PhysFSFilesystem>();
+        auto fs = std::make_shared<CPhysFSFilesystem>();
         THROWS(fs->open_read("assets/a.res"));
         CSession session(argv[0]);
         const auto root = std::filesystem::path(argv[1]);

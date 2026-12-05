@@ -1,7 +1,7 @@
 #include <lo6rs/backends/imgui.hpp>
 #include <imgui.h>
 namespace lo6rs::editor {
-void ImGuiBackend::present(CSession& s) {
+void CImGuiBackend::present(CSession& s) {
     if (!ImGui::GetCurrentContext())
         throw std::logic_error("ImGui backend needs a host context");
     if (!m_open)

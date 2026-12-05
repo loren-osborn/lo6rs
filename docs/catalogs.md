@@ -171,7 +171,7 @@ For example, after application-owned `PHYSFS_init(argv[0])` succeeds:
 using namespace lo6rs::resources;
 // Explicit archive list, not a scan of every file in a host directory.
 mount_physfs_packs({"data/020-patch.zip", "data/000-base.zip"});
-auto files = std::make_shared<PhysFSFilesystem>();
+auto files = std::make_shared<CPhysFSFilesystem>();
 auto ids = discover_virtual_files(images(), files, "assets",
     [](std::string_view relative) -> std::optional<std::string> {
         if (!relative.ends_with(".png")) return std::nullopt;

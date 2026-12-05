@@ -36,7 +36,7 @@ struct CFreeList {
 using List = std::unique_ptr<char*, CFreeList>;
 // Bounded buffering; no whole-archive or whole-file materialization. A negative
 // read is an I/O error, not EOF. Seeking is deliberately not supported.
-class InputBuffer final : public std::streambuf {
+class CInputBuffer final : public std::streambuf {
     File m_file;
     std::array<char, 8192> m_buffer{};
 
@@ -54,13 +54,13 @@ protected:
     }
 
 public:
-    explicit InputBuffer(File file) : m_file(std::move(file)) {}
+    explicit CInputBuffer(File file) : m_file(std::move(file)) {}
 };
-class Input final : public std::istream {
-    InputBuffer m_buffer;
+class CInput final : public std::istream {
+    CInputBuffer m_buffer;
 
 public:
-    explicit Input(File file) : std::istream(nullptr), m_buffer(std::move(file)) {
+    explicit CInput(File file) : std::istream(nullptr), m_buffer(std::move(file)) {
         rdbuf(&m_buffer);
         exceptions(std::ios::badbit);
     }
@@ -73,7 +73,7 @@ inline std::string native_path(const std::filesystem::path& path) {
 
 // Borrows the application-managed global PhysicsFS search path. Keep PhysicsFS
 // initialized until all streams have closed and deferred catalog loaders cease.
-class PhysFSFilesystem final : public CVirtualFilesystem {
+class CPhysFSFilesystem final : public CVirtualFilesystem {
     static void collect(std::string_view directory, std::string_view relative, bool recursive,
                         std::vector<std::string>& files) {
         using namespace virtual_filesystem_detail;
@@ -123,7 +123,7 @@ public:
         physfs_detail::File file(PHYSFS_openRead(name.c_str()));
         if (!file)
             throw physfs_detail::failure("open", name);
-        return std::make_unique<physfs_detail::Input>(std::move(file));
+        return std::make_unique<physfs_detail::CInput>(std::move(file));
     }
 };
 

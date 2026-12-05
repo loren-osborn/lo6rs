@@ -34,7 +34,7 @@ void primitive_validation() {
     THROWS(CCompiledStreamValues(text, StreamDocumentKind::TEXT, StreamPoolAvailability::ABSENT));
     text.strings = hex_text_string(length_prefixed_string(network_index32()));
     CCompiledStreamValues compiled(text, StreamDocumentKind::TEXT, StreamPoolAvailability::ABSENT);
-    StreamValueSession session(compiled);
+    CStreamValueSession session(compiled);
     CContext c;
     std::stringstream out;
     session.write_string(out, "a", c);

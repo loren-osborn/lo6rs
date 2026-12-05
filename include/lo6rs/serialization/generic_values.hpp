@@ -76,7 +76,7 @@ inline memory::any decode_generic_candidate(const CType& type, const CGenericVal
 }
 /// Bound newly encoded evidence independently of retained opaque input.
 /// Both inference witnesses and typed edits use the linked allocation provider.
-class EvidenceOutput final : public std::streambuf {
+class CEvidenceOutput final : public std::streambuf {
     memory::String m_bytes;
     std::size_t m_limit;
 
@@ -97,7 +97,7 @@ protected:
     }
 
 public:
-    explicit EvidenceOutput(std::size_t limit) : m_limit(limit) {}
+    explicit CEvidenceOutput(std::size_t limit) : m_limit(limit) {}
     memory::String take() && {
         return std::move(m_bytes);
     }
@@ -106,7 +106,7 @@ enum class EvidenceSpelling { ORDINARY, EXACT_NUMERIC };
 /// Produce a complete value representation or throw, never a partial proof.
 inline memory::String encode_value_evidence(const CRuntimeValue& value, const CFormat& f,
                                             const CContext& probe, EvidenceSpelling spelling) {
-    EvidenceOutput buffer(std::min(probe.max_string, probe.max_graph_bytes));
+    CEvidenceOutput buffer(std::min(probe.max_string, probe.max_graph_bytes));
     std::ostream out(&buffer);
     out.exceptions(std::ios::badbit); // propagate allocation failures and bound errors
     if (spelling == EvidenceSpelling::EXACT_NUMERIC &&

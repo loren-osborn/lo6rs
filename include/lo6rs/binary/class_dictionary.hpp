@@ -16,7 +16,7 @@ class CClassDictionary {
     const CBinaryConfiguration& m_configuration;
     const CStreamIndexCodec& m_index;
     const CStreamFieldCodec& m_framing;
-    const StreamValueSession& m_values;
+    const CStreamValueSession& m_values;
     memory::Vector<CBinaryClassLayout> m_classes;
     memory::Vector<CBinaryPropertyLayout> m_dynamicTypes;
     CStreamDictionary<std::string> m_classIds;
@@ -92,7 +92,7 @@ class CClassDictionary {
             throw CError("binary class dictionary byte limit exceeded");
     }
     std::size_t register_class(const CClassInfo& cls, const CContext& c, std::size_t depth,
-                               const RecoveryProvenance* pRecovery) {
+                               const CRecoveryProvenance* pRecovery) {
         if (!depth)
             throw CError("binary class inheritance depth exceeded");
         if (auto i = m_registered.find(&cls); i != m_registered.end())
@@ -156,13 +156,13 @@ class CClassDictionary {
 
 public:
     CClassDictionary(const CBinaryConfiguration& f, const CStreamIndexCodec& index,
-                    const CStreamFieldCodec& framing, const StreamValueSession& values,
+                    const CStreamFieldCodec& framing, const CStreamValueSession& values,
                     const CContext& limits)
         : m_configuration(f), m_index(index), m_framing(framing), m_values(values),
           m_classRemaining(limits.max_graph_bytes), m_classLimit(&m_classBuffer, m_classRemaining),
           m_classOut(&m_classLimit) {}
     void write_class(std::ostream& out, std::string_view name, const CContext& c,
-                     const RecoveryProvenance* pRecovery) {
+                     const CRecoveryProvenance* pRecovery) {
         if (m_configuration.schemas == BinarySchemaSource::EMBEDDED) {
             put_index(out,
                       name.empty()
@@ -190,13 +190,13 @@ public:
         return name;
     }
     void register_object(const CClassInfo& cls, const CContext& c,
-                         const RecoveryProvenance* pRecovery) {
+                         const CRecoveryProvenance* pRecovery) {
         if (m_configuration.schemas == BinarySchemaSource::EMBEDDED)
             (void)register_class(cls, c, c.max_depth, pRecovery);
     }
     /// Cache a profile-specific native field plan only after full reconciliation.
     const memory::Vector<std::string>* read_order(const CClassInfo& cls, const CContext& c,
-                                                  const RecoveryProvenance* pRecovery,
+                                                  const CRecoveryProvenance* pRecovery,
                                                   StreamDirection direction) {
         const bool writing_recovery = pRecovery && direction == StreamDirection::WRITE;
         if (m_configuration.schemas != BinarySchemaSource::EMBEDDED)
@@ -324,12 +324,12 @@ public:
     const auto& dynamic_types() const noexcept {
         return m_dynamicTypes;
     }
-    bool retained(const std::string& name, const RecoveryProvenance& recovery) const {
+    bool retained(const std::string& name, const CRecoveryProvenance& recovery) const {
         auto id = m_classIds.find(name);
         return id && *id < recovery.classes.size();
     }
     /// Replay original class IDs in order before discovering any new classes.
-    void seed(const RecoveryProvenance& recovery, const CContext& c) {
+    void seed(const CRecoveryProvenance& recovery, const CContext& c) {
         if (recovery.classes.size() > c.max_collection)
             throw CError("retained binary class count exceeded");
         for (const auto& cls : recovery.classes) {

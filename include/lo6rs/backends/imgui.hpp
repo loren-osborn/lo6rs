@@ -3,7 +3,7 @@
 namespace lo6rs::editor {
 // Requires a host-owned ImGui context and active frame. Call present() once per
 // frame. The host owns platform events, rendering, and frame synchronization.
-class ImGuiBackend final : public CBackend {
+class CImGuiBackend final : public CBackend {
     memory::UnorderedMap<std::string, std::array<char, 4096>> m_fields;
     std::array<char, 4096> m_command{};
     std::string m_active, m_status;

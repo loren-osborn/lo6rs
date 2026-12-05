@@ -13,7 +13,7 @@ LO6RS_END_CLASS()
 int main() {
     try {
         Sample s;
-        editor::NcursesBackend backend;
+        editor::CNcursesBackend backend;
         editor::CSession session(&backend);
         session.select(s);
         session.present();

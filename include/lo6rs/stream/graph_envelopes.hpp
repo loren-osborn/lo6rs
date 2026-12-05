@@ -16,7 +16,7 @@ public:
     virtual StreamRepresentation representation() const noexcept = 0;
 };
 namespace stream_detail {
-class TableGraphEnvelope final : public CStreamGraphEnvelopeCodec {
+class CTableGraphEnvelope final : public CStreamGraphEnvelopeCodec {
 public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::BINARY_ONLY;
@@ -39,12 +39,12 @@ public:
         detail::finish_graph_table(in, f);
     }
 };
-class FramedGraphEnvelope final : public CStreamGraphEnvelopeCodec {
+class CFramedGraphEnvelope final : public CStreamGraphEnvelopeCodec {
     std::shared_ptr<const CStreamIndexCodec> m_pCount;
     std::shared_ptr<const CStreamFieldCodec> m_pBody;
 
 public:
-    FramedGraphEnvelope(std::shared_ptr<const CStreamIndexCodec> count,
+    CFramedGraphEnvelope(std::shared_ptr<const CStreamIndexCodec> count,
                         std::shared_ptr<const CStreamFieldCodec> pBody)
         : m_pCount(std::move(count)), m_pBody(std::move(pBody)) {
         if (!m_pCount)
@@ -107,12 +107,12 @@ public:
 };
 } // namespace stream_detail
 inline std::shared_ptr<const CStreamGraphEnvelopeCodec> table_graph_envelope() {
-    static const auto pTable = std::make_shared<stream_detail::TableGraphEnvelope>();
+    static const auto pTable = std::make_shared<stream_detail::CTableGraphEnvelope>();
     return pTable;
 }
 inline std::shared_ptr<const CStreamGraphEnvelopeCodec>
 framed_graph_envelope(std::shared_ptr<const CStreamIndexCodec> pCount,
                       std::shared_ptr<const CStreamFieldCodec> pBody) {
-    return std::make_shared<stream_detail::FramedGraphEnvelope>(std::move(pCount), std::move(pBody));
+    return std::make_shared<stream_detail::CFramedGraphEnvelope>(std::move(pCount), std::move(pBody));
 }
 } // namespace lo6rs::serialization

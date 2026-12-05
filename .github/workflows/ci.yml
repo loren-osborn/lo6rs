@@ -301,6 +301,8 @@ jobs:
           python -B -S tests/formatting/test_tools.py -v
           python -B -S tests/ci/test_style_sync.py -v
           python -B -S tools/scripts/check-style-sync.py
+          python -B -S tests/ci/test_public_type_names.py -v
+          python -B -S tools/scripts/check-public-type-names.py
           python -B -S tests/ci/test_ilcpl_tests.py -v
       - name: Check formatting without rewriting sources
         run: make format-check CMAKE_ARGS="-DLO6RS_BUILD_TESTS=OFF -DLO6RS_BUILD_EXAMPLES=OFF -DLO6RS_WITH_DUKTAPE=OFF -DLO6RS_WITH_NODE=OFF -DLO6RS_WITH_LUA=OFF -DLO6RS_WITH_PHYSFS=OFF"

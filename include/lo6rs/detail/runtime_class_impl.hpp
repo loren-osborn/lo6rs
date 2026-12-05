@@ -268,20 +268,20 @@ template <class Native> void install_default_bridges(CClassInfo& builder) {
                          !std::is_final_v<Native>) {
         using Layers = CGeneratedBridgeLayers<Native>;
         if constexpr (Layers::present) {
-            struct CUnknown_Internal final : Layers::CUnknown {};
+            struct CUnknownInternal final : Layers::CUnknown {};
             using RuntimeParent = typename Layers::CRuntime;
-            struct CRuntimeDefined_Internal final : RuntimeParent {
+            struct CRuntimeDefinedInternal final : RuntimeParent {
                 using RuntimeParent::RuntimeParent;
             };
-            install_method_bridges<CUnknown_Internal, CRuntimeDefined_Internal, Native>(builder,
+            install_method_bridges<CUnknownInternal, CRuntimeDefinedInternal, Native>(builder,
                                                                                         {});
         } else {
             static_assert(!std::is_abstract_v<Native> && std::default_initializable<Native>,
                           "automatic native bridge requires a compatible unknown factory; supply a "
                           "method list or declare custom bridges");
             if constexpr (!std::is_abstract_v<Native> && std::default_initializable<Native>) {
-                struct CUnknown_Internal final : Native {};
-                install_method_bridges<CUnknown_Internal, CRuntimeDefined<Native>, Native>(builder,
+                struct CUnknownInternal final : Native {};
+                install_method_bridges<CUnknownInternal, CRuntimeDefined<Native>, Native>(builder,
                                                                                            {});
             }
         }

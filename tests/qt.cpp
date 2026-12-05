@@ -15,7 +15,7 @@ int main(int argc, char** argv) {
     Sample s;
     lo6rs::editor::CSession session;
     session.select(s);
-    lo6rs::editor::QtBackend backend;
+    lo6rs::editor::CQtBackend backend;
     bool edited = false;
     QTimer::singleShot(0, [&] {
         auto* dialog = qobject_cast<QDialog*>(QApplication::activeModalWidget());

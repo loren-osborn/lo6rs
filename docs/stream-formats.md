@@ -392,7 +392,7 @@ int main() {
 ```
 
 `CCompiledStreamValues` resolves semantic string roles and checks capability
-and built-in dictionary availability once. `StreamValueSession` borrows the
+and built-in dictionary availability once. `CStreamValueSession` borrows the
 compiled plan and its document services synchronously; it must not outlive
 them. The existing built-in `CCodec` dispatch passes native integral bits and
 semantic strings through this session. Bool, floating-point and remaining

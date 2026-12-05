@@ -21,11 +21,11 @@ public:
 };
 namespace stream_detail {
 enum class IndexMode { FIXED32, VARIABLE, NETWORK32, DECIMAL };
-class IndexCodec final : public CStreamIndexCodec {
+class CIndexCodec final : public CStreamIndexCodec {
     IndexMode m_mode;
 
 public:
-    explicit IndexCodec(IndexMode mode) : m_mode(mode) {}
+    explicit CIndexCodec(IndexMode mode) : m_mode(mode) {}
     StreamRepresentation representation() const noexcept override {
         return m_mode == IndexMode::DECIMAL ? StreamRepresentation::TEXT_COMPATIBLE
                                            : StreamRepresentation::BINARY_ONLY;
@@ -87,22 +87,22 @@ public:
 } // namespace stream_detail
 inline auto little_endian_index32() {
     static const std::shared_ptr<const CStreamIndexCodec> pV =
-        std::make_shared<stream_detail::IndexCodec>(stream_detail::IndexMode::FIXED32);
+        std::make_shared<stream_detail::CIndexCodec>(stream_detail::IndexMode::FIXED32);
     return pV;
 }
 inline auto varuint_index() {
     static const std::shared_ptr<const CStreamIndexCodec> pV =
-        std::make_shared<stream_detail::IndexCodec>(stream_detail::IndexMode::VARIABLE);
+        std::make_shared<stream_detail::CIndexCodec>(stream_detail::IndexMode::VARIABLE);
     return pV;
 }
 inline auto network_index32() {
     static const std::shared_ptr<const CStreamIndexCodec> pV =
-        std::make_shared<stream_detail::IndexCodec>(stream_detail::IndexMode::NETWORK32);
+        std::make_shared<stream_detail::CIndexCodec>(stream_detail::IndexMode::NETWORK32);
     return pV;
 }
 inline auto decimal_index() {
     static const std::shared_ptr<const CStreamIndexCodec> pV =
-        std::make_shared<stream_detail::IndexCodec>(stream_detail::IndexMode::DECIMAL);
+        std::make_shared<stream_detail::CIndexCodec>(stream_detail::IndexMode::DECIMAL);
     return pV;
 }
 } // namespace lo6rs::serialization

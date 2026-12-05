@@ -48,7 +48,7 @@ inline std::uint64_t integer_max(CStreamIntegerShape shape) {
         throw CError("invalid stream integer width");
     }
 }
-template <class F> class IntegerCodec final : public CStreamIntegerCodec {
+template <class F> class CIntegerCodec final : public CStreamIntegerCodec {
     template <class U>
     static void put(std::ostream& out, std::uint64_t bits, StreamSignedness sign) {
         if (sign == StreamSignedness::SIGNED_VALUE)
@@ -114,11 +114,11 @@ public:
 };
 } // namespace stream_detail
 inline std::shared_ptr<const CStreamIntegerCodec> decimal_integer() {
-    static const auto pV = std::make_shared<stream_detail::IntegerCodec<CText>>();
+    static const auto pV = std::make_shared<stream_detail::CIntegerCodec<CText>>();
     return pV;
 }
 namespace stream_detail {
-class DelimitedDecimalInteger final : public CStreamIntegerCodec {
+class CDelimitedDecimalInteger final : public CStreamIntegerCodec {
 public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::TEXT_COMPATIBLE;
@@ -138,15 +138,15 @@ public:
 };
 } // namespace stream_detail
 inline std::shared_ptr<const CStreamIntegerCodec> delimited_decimal_integer() {
-    static const auto pV = std::make_shared<stream_detail::DelimitedDecimalInteger>();
+    static const auto pV = std::make_shared<stream_detail::CDelimitedDecimalInteger>();
     return pV;
 }
 inline std::shared_ptr<const CStreamIntegerCodec> little_endian_integer() {
-    static const auto pV = std::make_shared<stream_detail::IntegerCodec<CBinary>>();
+    static const auto pV = std::make_shared<stream_detail::CIntegerCodec<CBinary>>();
     return pV;
 }
 inline std::shared_ptr<const CStreamIntegerCodec> zigzag_integer() {
-    static const auto pV = std::make_shared<stream_detail::IntegerCodec<CWire>>();
+    static const auto pV = std::make_shared<stream_detail::CIntegerCodec<CWire>>();
     return pV;
 }
 } // namespace lo6rs::serialization

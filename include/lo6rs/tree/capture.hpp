@@ -10,7 +10,7 @@ namespace lo6rs::serialization::detail {
 // A capable named format can discover all structural base constraints before
 // allocating a placeholder. Capture only the bytes consumed by one root; the
 // enclosing CLimitedInput still owns the section/document byte budget.
-class TreeCaptureInput final : public std::streambuf {
+class CTreeCaptureInput final : public std::streambuf {
     std::streambuf* m_pSource;
     std::string m_bytes;
 
@@ -34,7 +34,7 @@ protected:
     }
 
 public:
-    explicit TreeCaptureInput(std::streambuf* pSource) : m_pSource(pSource) {}
+    explicit CTreeCaptureInput(std::streambuf* pSource) : m_pSource(pSource) {}
     std::string take() {
         return std::move(m_bytes);
     }

@@ -149,14 +149,14 @@ int main(int argc, char** argv) {
                 }
 #ifdef LO6RS_DEMO_NCURSES
                 else if (backend_name == "ncurses") {
-                    editor::NcursesBackend backend;
+                    editor::CNcursesBackend backend;
                     session.present(backend);
                 }
 #endif
 #ifdef LO6RS_DEMO_QT
                 else if (backend_name == "qt") {
                     QApplication app(argc, argv);
-                    editor::QtBackend backend;
+                    editor::CQtBackend backend;
                     session.present(backend);
                 }
 #endif

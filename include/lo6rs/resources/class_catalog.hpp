@@ -14,7 +14,7 @@ struct CClassListTag {
     using dependencies = CDependencies<>;
     static constexpr auto same_list = SameList::CYCLIC;
 };
-class ClassResourceList final : public CResourceList {
+class CClassResourceList final : public CResourceList {
     using Hash = memory::UnorderedMap<memory::String, std::int32_t, CStringHash, std::equal_to<>>;
     mutable Hash m_programmatic, m_human;
     mutable std::vector<std::int32_t> m_ordered;
@@ -47,7 +47,7 @@ class ClassResourceList final : public CResourceList {
 public:
     using tag = CClassListTag;
     using payload_type = const CClassInfo;
-    ClassResourceList() : CResourceList({"lo6rs.classes", "Classes"}) {}
+    CClassResourceList() : CResourceList({"lo6rs.classes", "Classes"}) {}
     std::type_index tag_type() const noexcept override {
         return typeid(tag);
     }

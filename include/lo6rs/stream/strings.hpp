@@ -32,7 +32,7 @@ public:
     virtual std::string read(std::istream&, const CContext&, const CStreamStringServices&) const = 0;
 };
 namespace stream_detail {
-class QuotedString final : public CStreamStringCodec {
+class CQuotedString final : public CStreamStringCodec {
 public:
     CStreamBoundary boundary_contract() const noexcept override {
         return {StreamBoundaryKind::ENCLOSURE};
@@ -49,7 +49,7 @@ public:
         return detail::quoted_read(in, c.max_string);
     }
 };
-class TerminatedString final : public CStreamStringCodec {
+class CTerminatedString final : public CStreamStringCodec {
 public:
     CStreamBoundary boundary_contract() const noexcept override {
         return {StreamBoundaryKind::TERMINATOR};
@@ -77,11 +77,11 @@ public:
         }
     }
 };
-class LengthString final : public CStreamStringCodec {
+class CLengthString final : public CStreamStringCodec {
     std::shared_ptr<const CStreamIndexCodec> m_pLength;
 
 public:
-    explicit LengthString(std::shared_ptr<const CStreamIndexCodec> length)
+    explicit CLengthString(std::shared_ptr<const CStreamIndexCodec> length)
         : m_pLength(std::move(length)) {
         if (!m_pLength)
             throw CError("missing string length codec");
@@ -103,7 +103,7 @@ public:
         return detail::sized_string_read(in, m_pLength->read(in), c.max_string, std::string{});
     }
 };
-class PooledString final : public CStreamStringCodec {
+class CPooledString final : public CStreamStringCodec {
 public:
     // The selected index representation supplies the actual byte domain.
     // The current pool layout is binary-only, independently of index notation.
@@ -126,11 +126,11 @@ public:
         return std::string(s.pool->lookup_string(s.indices->read(in)));
     }
 };
-class HexString final : public CStreamStringCodec {
+class CHexString final : public CStreamStringCodec {
     std::shared_ptr<const CStreamStringCodec> m_pInner;
 
 public:
-    explicit HexString(std::shared_ptr<const CStreamStringCodec> inner) : m_pInner(std::move(inner)) {
+    explicit CHexString(std::shared_ptr<const CStreamStringCodec> inner) : m_pInner(std::move(inner)) {
         if (!m_pInner)
             throw CError("missing inner stream string codec");
     }
@@ -190,23 +190,23 @@ public:
 };
 } // namespace stream_detail
 inline std::shared_ptr<const CStreamStringCodec> quoted_string() {
-    static const auto pV = std::make_shared<stream_detail::QuotedString>();
+    static const auto pV = std::make_shared<stream_detail::CQuotedString>();
     return pV;
 }
 inline std::shared_ptr<const CStreamStringCodec> terminated_string() {
-    static const auto pV = std::make_shared<stream_detail::TerminatedString>();
+    static const auto pV = std::make_shared<stream_detail::CTerminatedString>();
     return pV;
 }
 inline std::shared_ptr<const CStreamStringCodec>
 length_prefixed_string(std::shared_ptr<const CStreamIndexCodec> pLength) {
-    return std::make_shared<stream_detail::LengthString>(std::move(pLength));
+    return std::make_shared<stream_detail::CLengthString>(std::move(pLength));
 }
 inline std::shared_ptr<const CStreamStringCodec> dictionary_string() {
-    static const auto pV = std::make_shared<stream_detail::PooledString>();
+    static const auto pV = std::make_shared<stream_detail::CPooledString>();
     return pV;
 }
 inline std::shared_ptr<const CStreamStringCodec>
 hex_text_string(std::shared_ptr<const CStreamStringCodec> pInner) {
-    return std::make_shared<stream_detail::HexString>(std::move(pInner));
+    return std::make_shared<stream_detail::CHexString>(std::move(pInner));
 }
 } // namespace lo6rs::serialization

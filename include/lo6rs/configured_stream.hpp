@@ -49,11 +49,11 @@ class CCompiledStreamFormat {
     // Each call owns the value services and its own copy of caller options.
     // The bound Context must never outlive the session it refers to.
     struct COperation {
-        StreamValueSession session;
+        CStreamValueSession session;
         CContext context;
 
         static CContext bind(const CCompiledStreamFormat& format, const CContext& options,
-                            const StreamValueSession& session) {
+                            const CStreamValueSession& session) {
             if (options.has_representation_services())
                 throw CError("nested configured stream session");
             // Never reinterpret opaque values under unqualified encodings.

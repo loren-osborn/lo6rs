@@ -604,3 +604,53 @@ The nested-type tranche passed seventeen rebuilt GCC regression cases, including
 ## Local and parameter naming tranche
 
 The compiler-resolved pass migrated 396 LO6RS declarations (390 pointer names and six other local/parameter names) in 99 C++ files. Declarations with unaccounted-for same-spelled tokens in their enclosing scope were conservatively skipped. The first contextual-sequence parse lacked the generated header, so it was excluded from the symbol pass, but the configured CMake build and contextual-sequence test passed. Twenty rebuilt GCC CTest entries (16 unit executables and four grouped contracts), including generated bridges, serialization, catalog and presentation, passed. Explicit string literals were preserved. Remaining translation units and unresolved scopes require audit.
+
+## Literal public-header declaration guard
+
+The previous lexical inventory missed declarations whose name was followed by `final` or other declaration syntax. A stricter regression-tested scanner now detects those declarations and specializations. The following 39 spellings were corrected (the explicit `lo6rs::metadata::Node` reflected name is unchanged).
+
+| Previous | Current |
+| --- | --- |
+| `BasicResourceList` | `CBasicResourceList` |
+| `CRuntimeDefined_Internal` | `CRuntimeDefinedInternal` |
+| `CUnknown_Internal` | `CUnknownInternal` |
+| `ClassResourceList` | `CClassResourceList` |
+| `CountedCollection` | `CCountedCollection` |
+| `DefaultHeader` | `CDefaultHeader` |
+| `DelimitedDecimalInteger` | `CDelimitedDecimalInteger` |
+| `EvidenceOutput` | `CEvidenceOutput` |
+| `FixedField` | `CFixedField` |
+| `FramedGraphEnvelope` | `CFramedGraphEnvelope` |
+| `FramedInteger` | `CFramedInteger` |
+| `FramedString` | `CFramedString` |
+| `HexString` | `CHexString` |
+| `ImGuiBackend` | `CImGuiBackend` |
+| `IndexCodec` | `CIndexCodec` |
+| `InputBuffer` | `CInputBuffer` |
+| `IntegerCodec` | `CIntegerCodec` |
+| `LengthField` | `CLengthField` |
+| `LengthString` | `CLengthString` |
+| `MarkedCollection` | `CMarkedCollection` |
+| `NcursesBackend` | `CNcursesBackend` |
+| `PhysFSFilesystem` | `CPhysFSFilesystem` |
+| `PooledString` | `CPooledString` |
+| `PositionalField` | `CPositionalField` |
+| `QtBackend` | `CQtBackend` |
+| `QuotedField` | `CQuotedField` |
+| `QuotedString` | `CQuotedString` |
+| `RecoveryProvenance` | `CRecoveryProvenance` |
+| `RegistryList` | `CRegistryList` |
+| `ResourceIndexType` | `CResourceIndexType` |
+| `StreamValueSession` | `CStreamValueSession` |
+| `StringDictionary` | `CStringDictionary` |
+| `TableGraphEnvelope` | `CTableGraphEnvelope` |
+| `TerminatedString` | `CTerminatedString` |
+| `TerminatorField` | `CTerminatorField` |
+| `TextCollection` | `CTextCollection` |
+| `TreeCaptureInput` | `CTreeCaptureInput` |
+| `physfs_detail::Input` | `physfs_detail::CInput` |
+| `metadata::Node` | `metadata::CNode` |
+
+The CI formatting job checks both public header trees using the new guard. It permits the exact `lo6rs::memory::any` standard-compatible class and ignores preprocessor-generated types and external qualified names. The expanded `.clang-tidy` configuration remains advisory. A zero-result lexical scan is not proof of complete naming compliance; members, methods, locals, fixtures, constants and macro-generated identifiers still need review.
+
+Eight rebuilt GCC regression entries (including metadata, generated bridges, and stream components) passed after these corrections. The six public-type guard tests and four policy synchronization tests also passed. Optional backend SDK builds and the pinned formatter and documentation generator remain unqualified.

@@ -108,7 +108,7 @@ std::uint32_t seed_number(std::string_view value) {
     return result;
 }
 // Only follow the ownership tree; metadata cross-references can form cycles.
-static void print_metadata(const metadata::Node& node, std::ostream& out, std::size_t depth = 0) {
+static void print_metadata(const metadata::CNode& node, std::ostream& out, std::size_t depth = 0) {
     std::string indent(depth * 2, ' ');
     out << indent << node.kind << ": " << node.programmatic << " (" << node.human << ")\n";
     for (const auto& detail : node.details)

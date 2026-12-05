@@ -15,7 +15,7 @@ namespace lo6rs::resources {
 /// Visit must enumerate each actual, counted same-list reference in a payload
 /// exactly once, without lookup, loading or mutation.
 template <class T, class Tag, bool Dynamic, class Order = CAsciibetical, bool Permanent = false>
-class BasicResourceList final : public CResourceList {
+class CBasicResourceList final : public CResourceList {
 public:
     using tag = Tag;
     using payload_type = T;
@@ -175,7 +175,7 @@ private:
     }
 
 public:
-    explicit BasicResourceList(CName n, Edges edges = {}, Order order = {})
+    explicit CBasicResourceList(CName n, Edges edges = {}, Order order = {})
         : CResourceList(std::move(n)), m_comparator(std::move(order)), m_edges(std::move(edges)) {
         if constexpr (same_list_policy<Tag> != SameList::PROHIBITED && !Permanent) {
             if (!m_edges) {
@@ -192,7 +192,7 @@ public:
             }
         }
     }
-    ~BasicResourceList() override {
+    ~CBasicResourceList() override {
         // The application must destroy external index values before their catalog,
         // and catalogs in dependent-first order. Keep all entries alive while
         // destructors release references, including same-list cycles.
@@ -344,8 +344,8 @@ public:
     T& get(std::int32_t i) {
         return load_resource(i);
     }
-    [[nodiscard]] CResourceBorrow<BasicResourceList> borrow(std::int32_t i) {
-        return CResourceBorrow<BasicResourceList>(*this, i);
+    [[nodiscard]] CResourceBorrow<CBasicResourceList> borrow(std::int32_t i) {
+        return CResourceBorrow<CBasicResourceList>(*this, i);
     }
     void preload(std::int32_t i) override {
         (void)get(i);
@@ -384,7 +384,7 @@ public:
     }
 };
 template <class T, class Tag, class Order = CAsciibetical, bool Permanent = false>
-using StaticResourceList = BasicResourceList<T, Tag, false, Order, Permanent>;
+using StaticResourceList = CBasicResourceList<T, Tag, false, Order, Permanent>;
 template <class T, class Tag, class Order = CAsciibetical, bool Permanent = false>
-using DynamicResourceList = BasicResourceList<T, Tag, true, Order, Permanent>;
+using DynamicResourceList = CBasicResourceList<T, Tag, true, Order, Permanent>;
 } // namespace lo6rs::resources

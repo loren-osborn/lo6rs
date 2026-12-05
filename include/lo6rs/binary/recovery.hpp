@@ -10,7 +10,7 @@ namespace lo6rs::serialization::binary_detail {
 // standard revision-1 framed dictionary encoding. Custom codec state requires its
 // own explicit capture/replay contract before it can participate.
 enum class RecoveryDocumentKind { TREE, GRAPH, DIRECT_OBJECT };
-struct RecoveryProvenance final : COpaqueStreamProvenance {
+struct CRecoveryProvenance final : COpaqueStreamProvenance {
     RecoveryDocumentKind kind = RecoveryDocumentKind::TREE;
     memory::Vector<std::string> strings;
     memory::Vector<CBinaryClassLayout> classes;

@@ -32,7 +32,7 @@ public:
     virtual CStreamBinaryHeader read(std::istream&, std::size_t extra_sections) const = 0;
 };
 namespace binary_detail {
-class DefaultHeader final : public CStreamBinaryHeaderCodec {
+class CDefaultHeader final : public CStreamBinaryHeaderCodec {
 public:
     std::size_t extent(std::size_t extra) const override {
         if (extra > (std::numeric_limits<std::size_t>::max() - 48) / 8)
@@ -74,7 +74,7 @@ public:
 };
 } // namespace binary_detail
 inline std::shared_ptr<const CStreamBinaryHeaderCodec> default_binary_header() {
-    static const auto pHeader = std::make_shared<const binary_detail::DefaultHeader>();
+    static const auto pHeader = std::make_shared<const binary_detail::CDefaultHeader>();
     return pHeader;
 }
 } // namespace lo6rs::serialization

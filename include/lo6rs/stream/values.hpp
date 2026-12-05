@@ -95,13 +95,13 @@ public:
 };
 /// Document-local dispatch over a borrowed compiled plan and borrowed services.
 /// The plan and service owners must outlive this session.
-class StreamValueSession final : public CStreamValueAccess {
+class CStreamValueSession final : public CStreamValueAccess {
     const CCompiledStreamValues& m_values;
     CStreamStringServices m_services;
     StreamOpaquePolicy m_opaque;
 
 public:
-    StreamValueSession(const CCompiledStreamValues& values, CStreamStringServices services = {},
+    CStreamValueSession(const CCompiledStreamValues& values, CStreamStringServices services = {},
                        StreamOpaquePolicy opaque = StreamOpaquePolicy::REJECT)
         : m_values(values), m_services(services), m_opaque(opaque) {
         if (values.needs_pool() && (!services.pool || !services.indices))

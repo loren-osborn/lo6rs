@@ -9,43 +9,43 @@
 #include <lo6rs/lists.hpp>
 namespace lo6rs::metadata {
 // Ordinary reflected, inspectable snapshot nodes, not writable registry entries.
-struct Node final : CObject {
+struct CNode final : CObject {
     std::string programmatic, human, kind;
     std::vector<std::string> details;
-    std::vector<const Node*> children, references;
+    std::vector<const CNode*> children, references;
     // Snapshot-only typed payload; not an instance serialization field.
     std::optional<CMetadataValue> attribute;
     std::optional<CSerializedMetadata> raw_metadata;
-    LO6RS_DECLARE_CLASS(Node, CObject);
+    LO6RS_DECLARE_CLASS(CNode, CObject);
 };
-inline const CClassInfo& Node::staticClassInfo() {
+inline const CClassInfo& CNode::staticClassInfo() {
     static const auto info = []() {
         auto p = std::make_unique<CClassInfo>(CName{"lo6rs::metadata::Node", "Metadata Node"},
                                               &CObject::staticClassInfo());
-        p->addProperty(CName{"programmatic", "Programmatic Name"}, &Node::programmatic,
+        p->addProperty(CName{"programmatic", "Programmatic Name"}, &CNode::programmatic,
                         string_type());
-        p->addProperty(CName{"human", "Human-readable Name"}, &Node::human, string_type());
-        p->addProperty(CName{"kind", "Kind"}, &Node::kind, string_type());
-        p->addProperty(CName{"details", "Details"}, &Node::details,
+        p->addProperty(CName{"human", "Human-readable Name"}, &CNode::human, string_type());
+        p->addProperty(CName{"kind", "Kind"}, &CNode::kind, string_type());
+        p->addProperty(CName{"details", "Details"}, &CNode::details,
                         sequence_type<std::string>(string_type()));
-        p->addProperty(CName{"children", "Children"}, &Node::children,
-                        sequence_type<const Node*>(object_pointer_type<const Node>(false)));
-        p->addProperty(CName{"references", "References"}, &Node::references,
-                        sequence_type<const Node*>(object_pointer_type<const Node>(false)));
+        p->addProperty(CName{"children", "Children"}, &CNode::children,
+                        sequence_type<const CNode*>(object_pointer_type<const CNode>(false)));
+        p->addProperty(CName{"references", "References"}, &CNode::references,
+                        sequence_type<const CNode*>(object_pointer_type<const CNode>(false)));
         lo6rs::detail::register_native_class(*p, true);
         return p;
     }();
     return *info;
 }
 namespace detail {
-inline const auto* const node_registration = &Node::staticClassInfo();
+inline const auto* const node_registration = &CNode::staticClassInfo();
 }
 class CSnapshot {
-    memory::Vector<std::unique_ptr<Node>> m_nodes;
-    memory::UnorderedMap<const CClassInfo*, Node*> m_classes;
-    memory::UnorderedMap<const CListBase*, Node*> m_lists;
-    Node& make(std::string p, std::string h, std::string k, Node* parent = nullptr) {
-        auto n = std::make_unique<Node>();
+    memory::Vector<std::unique_ptr<CNode>> m_nodes;
+    memory::UnorderedMap<const CClassInfo*, CNode*> m_classes;
+    memory::UnorderedMap<const CListBase*, CNode*> m_lists;
+    CNode& make(std::string p, std::string h, std::string k, CNode* parent = nullptr) {
+        auto n = std::make_unique<CNode>();
         n->programmatic = std::move(p);
         n->human = std::move(h);
         n->kind = std::move(k);
@@ -55,7 +55,7 @@ class CSnapshot {
             parent->children.push_back(&r);
         return r;
     }
-    Node& make(const CName& n, std::string k, Node& parent) {
+    CNode& make(const CName& n, std::string k, CNode& parent) {
         return make(std::string(n.programmatic), std::string(n.human), std::move(k), &parent);
     }
     static std::string kind_name(TypeKind k) {
@@ -95,7 +95,7 @@ class CSnapshot {
         }
         return "unknown";
     }
-    void type(const CType& t, Node& parent) {
+    void type(const CType& t, CNode& parent) {
         auto& n = make("type", kind_name(t.kind()), "type", &parent);
         n.details = {"native size: " + std::to_string(t.size()),
                      "alignment: " + std::to_string(t.alignment()),
@@ -129,7 +129,7 @@ class CSnapshot {
         }
     }
 
-    void attributes(const MetadataValues& values, MetadataTarget target, Node& parent) {
+    void attributes(const MetadataValues& values, MetadataTarget target, CNode& parent) {
         for (const auto& value : values) {
             const auto* definition = metadata_schema().find(value.key, target);
             auto& n = make(definition->name, "metadata attribute", parent);
@@ -139,7 +139,7 @@ class CSnapshot {
     }
 
     void recovered_attributes(const RecoveredMetadata& values, MetadataTarget target,
-                              Node& parent) {
+                              CNode& parent) {
         for (auto& entry : values) {
             auto definition = metadata_schema().find(entry.source.key, target);
             auto key = std::string(entry.source.key);
@@ -293,7 +293,7 @@ public:
                 type(*property.suggested_type, field);
         }
     }
-    const Node& root() const {
+    const CNode& root() const {
         return *m_nodes.front();
     }
     void attach(editor::CSession& session, std::string prefix = "metadata") const {

@@ -16,14 +16,14 @@ QString qtext(std::string_view s) {
     return QString::fromUtf8(s.data(), static_cast<int>(s.size()));
 }
 } // namespace
-std::optional<std::string> QtBackend::prompt(const CProperty& property, std::string_view current) {
+std::optional<std::string> CQtBackend::prompt(const CProperty& property, std::string_view current) {
     return prompt_text(property.name().human, current);
 }
-std::optional<std::string> QtBackend::prompt_inferred(const CReflectedPropertyView& property,
+std::optional<std::string> CQtBackend::prompt_inferred(const CReflectedPropertyView& property,
                                                       std::string_view current) {
     return prompt_text(property.name().human, current);
 }
-std::optional<std::string> QtBackend::prompt_text(std::string_view label,
+std::optional<std::string> CQtBackend::prompt_text(std::string_view label,
                                                   std::string_view current) {
     bool ok = false;
     auto result = QInputDialog::getText(QApplication::activeModalWidget(), qtext(label),
@@ -32,7 +32,7 @@ std::optional<std::string> QtBackend::prompt_text(std::string_view label,
         return std::nullopt;
     return result.toStdString();
 }
-void QtBackend::present(CSession& s) {
+void CQtBackend::present(CSession& s) {
     if (!qobject_cast<QApplication*>(QCoreApplication::instance()))
         throw std::logic_error("Qt backend needs QApplication");
     CCommandModel model(s, this);
