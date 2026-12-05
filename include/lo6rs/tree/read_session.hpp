@@ -62,20 +62,20 @@ class CTreeReadSession {
             if (!native_ptr->isA(base) || !allow_unknown_class(name, *native_ptr, child))
                 throw CError("incompatible or rejected unknown tree class: " + name);
             remember_tree_unknown_base(m_unknownBases, name, *native_ptr);
-            auto pObject = construct_unknown_object(name, *native_ptr, m_format);
-            read_tree_body(in, *pObject, m_format, child);
-            m_nodes.push_back(pObject);
-            return pObject;
+            auto object_ptr = construct_unknown_object(name, *native_ptr, m_format);
+            read_tree_body(in, *object_ptr, m_format, child);
+            m_nodes.push_back(object_ptr);
+            return object_ptr;
         }
         const auto& cls = *known_ptr;
         if (!cls.isA(base) || !cls.constructible())
             throw CError("incompatible or nonconstructible tree class: " + name);
-        auto pObject =
+        auto object_ptr =
             memory::share(construct_document_object(in, cls, m_format.m_pTreeConstructRead, child));
-        read_tree_body(in, *pObject, m_format, child);
+        read_tree_body(in, *object_ptr, m_format, child);
         if (m_bRecover)
-            m_nodes.push_back(pObject);
-        return pObject;
+            m_nodes.push_back(object_ptr);
+        return object_ptr;
     }
     std::shared_ptr<CObject> readEdge(std::istream& in, CObjectReadEdge edge,
                                        const CContext& child) {
@@ -123,10 +123,10 @@ public:
     }
     std::shared_ptr<CObject> readRoot(std::istream& in, const CClassInfo& expected,
                                        const CContext& c) {
-        auto pRoot = readNode(in, expected, c, true);
-        if (!pRoot || in.bad() || in.fail())
+        auto root_ptr = readNode(in, expected, c, true);
+        if (!root_ptr || in.bad() || in.fail())
             throw CError("invalid tree root or input");
-        return pRoot;
+        return root_ptr;
     }
     void finalize(const CContext& c) {
         finalize_tree_population(m_nodes, m_format, c);

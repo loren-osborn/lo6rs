@@ -22,10 +22,10 @@ private:
     memory::UnorderedMap<std::string, PropertyFactory> m_types;
 
     static const Array& array(const CValue& value) {
-        auto pResult = std::get_if<Array>(&value);
-        if (!pResult)
+        auto result_ptr = std::get_if<Array>(&value);
+        if (!result_ptr)
             throw std::invalid_argument("expected declaration array");
-        return *pResult;
+        return *result_ptr;
     }
     static const Array& record(const CValue& value, std::size_t size) {
         auto& result = array(value);
@@ -34,10 +34,10 @@ private:
         return result;
     }
     static const std::string& name(const CValue& value) {
-        auto pResult = std::get_if<std::string>(&value);
-        if (!pResult || pResult->empty() || pResult->find('\0') != std::string::npos)
+        auto result_ptr = std::get_if<std::string>(&value);
+        if (!result_ptr || result_ptr->empty() || result_ptr->find('\0') != std::string::npos)
             throw std::invalid_argument("expected nonempty declaration name");
-        return *pResult;
+        return *result_ptr;
     }
     // The wire vocabulary stays positional. Interpret positions here only;
     // the definition builder works with named, borrowed fields. Validate each
@@ -65,9 +65,9 @@ private:
         return {fields[0], fields[1]};
     }
     static const CClassInfo& parent(std::string_view name) {
-        for (auto pClass : class_registry())
-            if (pClass->name().m_programmatic == name)
-                return *pClass;
+        for (auto class_ptr : class_registry())
+            if (class_ptr->name().m_programmatic == name)
+                return *class_ptr;
         throw std::invalid_argument("unknown declaration parent");
     }
     template <class Add>
@@ -75,10 +75,10 @@ private:
         for (const auto& entry : array(data)) {
             const auto& pair = record(entry, 2);
             const auto& key = name(pair[0]);
-            auto pDefinition = metadata_schema().find(key, target);
-            if (!pDefinition)
+            auto definition_ptr = metadata_schema().find(key, target);
+            if (!definition_ptr)
                 throw std::invalid_argument("unknown or inapplicable declaration metadata: " + key);
-            add(key, session.decodeValue(*pDefinition->m_pType, pair[1]));
+            add(key, session.decodeValue(*definition_ptr->m_pType, pair[1]));
         }
     }
 
@@ -129,10 +129,10 @@ public:
     // Property: [programmatic, human, type key, [] or [default], metadata]
     // Metadata: [[key, value], ...]; methods: [[native method, callable key], ...].
     const CClassInfo& define(const Array& declaration) {
-        auto pSession = m_pSession.lock();
-        if (!pSession)
+        auto session_ptr = m_pSession.lock();
+        if (!session_ptr)
             throw std::runtime_error("class declaration session expired");
-        return defineRecord(*pSession, declaration);
+        return defineRecord(*session_ptr, declaration);
     }
 
 private:
@@ -168,12 +168,12 @@ private:
                 key,
                 [weak = m_pSession, key, callable = std::move(callable)](
                     CObjectView receiver, const std::vector<memory::any>& args) -> memory::any {
-                    auto pActive = weak.lock();
-                    if (!pActive)
+                    auto active_ptr = weak.lock();
+                    if (!active_ptr)
                         throw std::runtime_error("runtime script session expired");
                     const auto& signature = receiver.read().classInfo().method(key);
-                    auto token = pActive->bindReceiver(std::move(receiver));
-                    return pActive->invokeCallable(
+                    auto token = active_ptr->bindReceiver(std::move(receiver));
+                    return active_ptr->invokeCallable(
                         [&](const Array& values) {
                             Array with_receiver{token};
                             with_receiver.insert(with_receiver.end(), values.begin(), values.end());
@@ -186,21 +186,21 @@ private:
     const CClassInfo& defineRecord(CSession& session, const Array& fields) {
         const auto declaration = classRecord(fields);
         auto& base = parent(name(declaration.m_parent));
-        auto pNative = &base;
-        while (dynamic_cast<const CRuntimeDefinedClass*>(pNative))
-            pNative = pNative->parent();
-        auto factory = m_bases.find(pNative);
+        auto native_ptr = &base;
+        while (dynamic_cast<const CRuntimeDefinedClass*>(native_ptr))
+            native_ptr = native_ptr->parent();
+        auto factory = m_bases.find(native_ptr);
         if (factory == m_bases.end())
             throw std::invalid_argument("native declaration base not exposed");
         auto bridge = factory->second;
-        auto pClass = std::make_unique<CRuntimeDefinedClass>(
+        auto class_ptr = std::make_unique<CRuntimeDefinedClass>(
             CName{name(declaration.m_programmatic), name(declaration.m_human)}, &base);
         metadata(
             session, declaration.m_metadata, MetadataTarget::CLASS_DEFINITION,
-            [&](const auto& key, memory::any value) { pClass->addMetadata(key, std::move(value)); });
-        addProperties(*pClass, session, declaration.m_properties);
-        addMethods(*pClass, base, declaration.m_methods);
-        return register_runtime_class(std::move(pClass), std::move(bridge));
+            [&](const auto& key, memory::any value) { class_ptr->addMetadata(key, std::move(value)); });
+        addProperties(*class_ptr, session, declaration.m_properties);
+        addMethods(*class_ptr, base, declaration.m_methods);
+        return register_runtime_class(std::move(class_ptr), std::move(bridge));
     }
 };
 } // namespace lo6rs::scripting

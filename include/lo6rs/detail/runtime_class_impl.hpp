@@ -31,14 +31,14 @@ class CRuntimeDefinedClass final : public CClassInfo {
         // Native override contracts cannot be shadowed with a new reflected
         // signature by an authoritative runtime layout.
         if (parent())
-            for (const auto* pMethod : parent()->methods())
-                if (pMethod->isRuntimeExtensible() &&
-                    &this->method(pMethod->name().m_programmatic) != pMethod)
+            for (const auto* method_ptr : parent()->methods())
+                if (method_ptr->isRuntimeExtensible() &&
+                    &this->method(method_ptr->name().m_programmatic) != method_ptr)
                     throw std::invalid_argument("runtime class shadows native override contract");
-        for (const auto* pMethod : methods())
-            if (pMethod->requiresRuntimeImplementation() && !findImplementation(*pMethod))
+        for (const auto* method_ptr : methods())
+            if (method_ptr->requiresRuntimeImplementation() && !findImplementation(*method_ptr))
                 throw std::invalid_argument("missing required runtime method: " +
-                                            std::string(pMethod->name().m_programmatic));
+                                            std::string(method_ptr->name().m_programmatic));
     }
     void validateRuntimeInstance(CObject& object) const override {
         if (!dynamic_cast<detail::CRuntimePropertyAccess*>(&object))
@@ -299,10 +299,10 @@ inline const CClassInfo& native_runtime_base(const CClassInfo& cls) {
 } // namespace detail
 // A generated native bridge is selected by the authoritative definition's
 // native base. Publishing a definition is still an explicit host operation.
-inline const CClassInfo& register_runtime_class(std::unique_ptr<CClassInfo> pInfo) {
-    if (!pInfo || !pInfo->parent())
+inline const CClassInfo& register_runtime_class(std::unique_ptr<CClassInfo> info_ptr) {
+    if (!info_ptr || !info_ptr->parent())
         throw std::invalid_argument("runtime class requires a descriptor and parent");
-    const auto& native = detail::native_runtime_base(*pInfo->parent());
+    const auto& native = detail::native_runtime_base(*info_ptr->parent());
     auto factory = native.generatedRuntimeFactory();
     if (!factory && &native == &CObject::staticClassInfo())
         factory = [](const CClassInfo& cls) {
@@ -310,6 +310,6 @@ inline const CClassInfo& register_runtime_class(std::unique_ptr<CClassInfo> pInf
         };
     if (!factory)
         throw std::invalid_argument("native class has no generated runtime bridge");
-    return register_runtime_class(std::move(pInfo), std::move(factory));
+    return register_runtime_class(std::move(info_ptr), std::move(factory));
 }
 } // namespace lo6rs

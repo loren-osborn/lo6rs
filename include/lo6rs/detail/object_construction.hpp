@@ -13,26 +13,26 @@ using ParameterFactory = std::unique_ptr<CObject> (*)(std::istream&, const CClas
 inline std::unique_ptr<CObject> construct_document_object(std::istream& in, const CClassInfo& cls,
                                                           ParameterFactory factory_ptr,
                                                           const CContext& c) {
-    auto pObject = factory_ptr ? factory_ptr(in, cls, c) : cls.create();
-    if (!in || (factory_ptr && (!pObject || &pObject->classInfo() != &cls)))
+    auto object_ptr = factory_ptr ? factory_ptr(in, cls, c) : cls.create();
+    if (!in || (factory_ptr && (!object_ptr || &object_ptr->classInfo() != &cls)))
         throw CError("invalid document construction result or parameters");
     if (factory_ptr)
-        cls.validateFactoryResult(*pObject);
-    return pObject;
+        cls.validateFactoryResult(*object_ptr);
+    return object_ptr;
 }
 
 /// Create a compatible placeholder and attach the original serialized class evidence.
 /// The caller must first authorize the missing class and choose its native base.
 inline std::shared_ptr<CObject> construct_unknown_object(std::string_view name,
                                                          const CClassInfo& base, const CFormat& f) {
-    auto pObject = ::lo6rs::detail::make_unknown(base);
-    if (!pObject || !pObject->classInfo().isA(base))
+    auto object_ptr = ::lo6rs::detail::make_unknown(base);
+    if (!object_ptr || !object_ptr->classInfo().isA(base))
         throw CError("rejected unknown placeholder: " + std::string(name));
     auto data_ptr = std::make_unique<CGenericData>();
     data_ptr->m_format = f.m_id;
     data_ptr->m_unknownClassName = name;
     data_ptr->m_pUnknownBase = &base;
-    pObject->replaceGenericData(std::move(data_ptr));
-    return memory::share(std::move(pObject));
+    object_ptr->replaceGenericData(std::move(data_ptr));
+    return memory::share(std::move(object_ptr));
 }
 } // namespace lo6rs::serialization::detail

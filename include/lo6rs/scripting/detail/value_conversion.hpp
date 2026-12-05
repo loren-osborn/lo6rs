@@ -44,12 +44,12 @@ public:
 
     memory::any native(const CType& t, const CValue& value, const CObjectBindings& bindings) const {
         if (t.kind() == TypeKind::ASSOCIATIVE) {
-            auto pArray = std::get_if<Array>(&value);
-            if (!pArray)
+            auto array_ptr = std::get_if<Array>(&value);
+            if (!array_ptr)
                 throw std::invalid_argument("expected associative entry array");
             AssociativeEntries entries;
-            entries.reserve(pArray->size());
-            for (auto& item : *pArray) {
+            entries.reserve(array_ptr->size());
+            for (auto& item : *array_ptr) {
                 auto pair_ptr = std::get_if<Array>(&item);
                 if (!pair_ptr || pair_ptr->size() != 2)
                     throw std::invalid_argument("expected key/value pair");
@@ -60,11 +60,11 @@ public:
         }
 
         if (t.kind() == TypeKind::ARRAY || t.kind() == TypeKind::SEQUENCE) {
-            auto pArray = std::get_if<Array>(&value);
-            if (!pArray)
+            auto array_ptr = std::get_if<Array>(&value);
+            if (!array_ptr)
                 throw std::invalid_argument("expected array");
             std::vector<memory::any> items;
-            for (auto& v : *pArray)
+            for (auto& v : *array_ptr)
                 items.push_back(native(*t.elementType(), v, bindings));
             return t.compose(items);
         }
@@ -74,39 +74,39 @@ public:
             return t.compose({native(*t.elementType(), value, bindings)});
         }
         if (t.kind() == TypeKind::BITFIELD) {
-            auto pArray = std::get_if<Array>(&value);
+            auto array_ptr = std::get_if<Array>(&value);
             auto fields = t.bitfieldMembers();
-            if (!pArray || pArray->size() != fields.size())
+            if (!array_ptr || array_ptr->size() != fields.size())
                 throw std::invalid_argument("expected bitfield component array");
             auto result = t.defaultValue();
             for (std::size_t i = 0; i < fields.size(); ++i)
                 result = t.bitfieldSet(result, fields[i].m_name.m_programmatic,
-                                        native(*fields[i].m_pType, (*pArray)[i], bindings));
+                                        native(*fields[i].m_pType, (*array_ptr)[i], bindings));
             return result;
         }
         if (t.kind() == TypeKind::ENUMERATION) {
-            auto pText = std::get_if<std::string>(&value);
-            if (!pText)
+            auto text_ptr = std::get_if<std::string>(&value);
+            if (!text_ptr)
                 throw std::invalid_argument("expected enumeration name");
-            return t.enumValue(*pText);
+            return t.enumValue(*text_ptr);
         }
         if (t.kind() == TypeKind::POINTER) {
             if (!t.classAccessor())
                 throw std::invalid_argument("native pointer is not scriptable");
             if (std::holds_alternative<std::monostate>(value))
                 return t.objectValue(nullptr);
-            auto pToken = std::get_if<CObjectToken>(&value);
-            if (!pToken)
+            auto token_ptr = std::get_if<CObjectToken>(&value);
+            if (!token_ptr)
                 throw std::invalid_argument("expected object token");
-            return t.objectValue(&bindings.object(*pToken), bindings.view(*pToken).readOnly());
+            return t.objectValue(&bindings.object(*token_ptr), bindings.view(*token_ptr).readOnly());
         }
         if (t.kind() == TypeKind::LIST_ITEM) {
             if (std::holds_alternative<std::monostate>(value))
                 return t.listValue(-1);
-            auto pToken = std::get_if<CListToken>(&value);
-            if (!pToken || pToken->m_pList != t.targetList())
+            auto token_ptr = std::get_if<CListToken>(&value);
+            if (!token_ptr || token_ptr->m_pList != t.targetList())
                 throw std::invalid_argument("incompatible list reference");
-            return t.listValue(pToken->m_index);
+            return t.listValue(token_ptr->m_index);
         }
         if (t.nativeType() == typeid(bool)) {
             auto boolean_ptr = std::get_if<bool>(&value);
@@ -116,14 +116,14 @@ public:
         }
         if (t.nativeType() == typeid(std::string) || t.nativeType() == typeid(memory::String) ||
             t.nativeType() == typeid(std::pmr::string)) {
-            auto pText = std::get_if<std::string>(&value);
-            if (!pText)
+            auto text_ptr = std::get_if<std::string>(&value);
+            if (!text_ptr)
                 throw std::invalid_argument("expected string");
             if (t.nativeType() == typeid(memory::String))
-                return memory::String(*pText);
+                return memory::String(*text_ptr);
             if (t.nativeType() == typeid(std::pmr::string))
-                return std::pmr::string(*pText, memory::resource());
-            return *pText;
+                return std::pmr::string(*text_ptr, memory::resource());
+            return *text_ptr;
         }
         auto v = convert_number<memory::any>([&]<class T> { return number_in<T>(t, value); },
                                              static_cast<ScriptNumbers*>(nullptr));

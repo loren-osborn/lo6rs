@@ -40,8 +40,8 @@ class CUnknownPopulationBuilder {
             return;
         }
         if (type.kind() == TypeKind::ASSOCIATIVE) {
-            type.visitMappedValues(address_ptr, [&](void* pValue) {
-                collectValue(*type.mappedType(), pValue, c, depth - 2, nodes, seen);
+            type.visitMappedValues(address_ptr, [&](void* value_ptr) {
+                collectValue(*type.mappedType(), value_ptr, c, depth - 2, nodes, seen);
             });
             return;
         }
@@ -54,13 +54,13 @@ class CUnknownPopulationBuilder {
                                PopulationNodes& nodes, PopulationSeen& seen) {
         if (!depth)
             return;
-        auto pData = object.genericData();
+        auto data_ptr = object.genericData();
         for (auto& field : detail::fields(object.classInfo(), c)) {
             // Custom adapters need not represent a native member. Omitted fields
             // of a placeholder are defaults, not instances from the document.
-            if (!field.m_pProperty || (pData && pData->m_unknownClassName &&
-                                    std::find(pData->m_order.begin(), pData->m_order.end(), field.m_name) ==
-                                        pData->m_order.end()))
+            if (!field.m_pProperty || (data_ptr && data_ptr->m_unknownClassName &&
+                                    std::find(data_ptr->m_order.begin(), data_ptr->m_order.end(), field.m_name) ==
+                                        data_ptr->m_order.end()))
                 continue;
             auto& type = field.m_pProperty->type();
             if (containsInline(type, depth))
@@ -98,37 +98,37 @@ class CUnknownPopulationBuilder {
         // Establish populations only for classes with retained recovery evidence.
         // The key views refer to stable per-instance values, not the growing catalog.
         for (auto& node : m_nodes) {
-            auto pData = node->m_pGeneric.get();
-            if (!pData)
+            auto data_ptr = node->m_pGeneric.get();
+            if (!data_ptr)
                 continue;
-            const auto* pNative =
-                pData->m_unknownClassName ? pData->m_pUnknownBase : &node->classInfo();
+            const auto* native_ptr =
+                data_ptr->m_unknownClassName ? data_ptr->m_pUnknownBase : &node->classInfo();
             auto [index, inserted] = [&]() -> std::pair<std::size_t, bool> {
-                if (pData->m_unknownClassName) {
+                if (data_ptr->m_unknownClassName) {
                     auto [it, fresh] =
-                        unresolved.emplace(*pData->m_unknownClassName, populations.size());
+                        unresolved.emplace(*data_ptr->m_unknownClassName, populations.size());
                     return {it->second, fresh};
                 }
-                auto [it, fresh] = authoritative.emplace(pNative, populations.size());
+                auto [it, fresh] = authoritative.emplace(native_ptr, populations.size());
                 return {it->second, fresh};
             }();
             if (inserted) {
                 auto definitions_ptr = memory::make_shared<CUnknownPropertySet>();
-                definitions_ptr->m_className = pData->m_unknownClassName
-                                              ? std::string_view(*pData->m_unknownClassName)
-                                              : std::string_view(pNative->name().m_programmatic);
-                definitions_ptr->m_pNativeClass = pNative;
-                definitions_ptr->m_bUnresolvedClass = pData->m_unknownClassName.has_value();
-                definitions_ptr->m_format = pData->m_format;
+                definitions_ptr->m_className = data_ptr->m_unknownClassName
+                                              ? std::string_view(*data_ptr->m_unknownClassName)
+                                              : std::string_view(native_ptr->name().m_programmatic);
+                definitions_ptr->m_pNativeClass = native_ptr;
+                definitions_ptr->m_bUnresolvedClass = data_ptr->m_unknownClassName.has_value();
+                definitions_ptr->m_format = data_ptr->m_format;
                 populations.push_back({definitions_ptr, nullptr, {}, {}, {}});
                 m_unknown_property_sets.push_back(definitions_ptr);
             }
             auto& population = populations[index];
             auto& definitions = *population.m_pDefinitions;
-            if (definitions.m_pNativeClass != pNative || definitions.m_format != pData->m_format)
+            if (definitions.m_pNativeClass != native_ptr || definitions.m_format != data_ptr->m_format)
                 throw CError("inconsistent unknown class population: " +
                             std::string(definitions.m_className));
-            for (auto& property : pData->m_properties) {
+            for (auto& property : data_ptr->m_properties) {
                 auto [it, fresh] =
                     population.m_fields.emplace(property.m_key, definitions.m_properties.size());
                 if (fresh) {
@@ -142,7 +142,7 @@ class CUnknownPopulationBuilder {
             }
             if (definitions.m_bUnresolvedClass)
                 ++definitions.m_instanceCount;
-            population.m_members.push_back(pData);
+            population.m_members.push_back(data_ptr);
         }
         // Include authoritative instances with no opaque fields in denominators,
         // without allocating empty GenericData or altering their serialization.
@@ -190,13 +190,13 @@ class CUnknownPopulationBuilder {
                 staged.reserve(samples.size());
             bool matches_bool = true;
             for (auto* sample_ptr : samples) {
-                auto pValue = decode_candidate(type, sample_ptr->m_value, f, probe);
-                if (!pValue) {
+                auto value_ptr = decode_candidate(type, sample_ptr->m_value, f, probe);
+                if (!value_ptr) {
                     matches_bool = false;
                     break;
                 }
                 if (c.m_bPromoteUnknownProperties)
-                    staged.push_back(std::move(pValue));
+                    staged.push_back(std::move(value_ptr));
             }
             if (!matches_bool)
                 continue;

@@ -66,18 +66,18 @@ class CTreeDiscovery {
         } else if (embedded_bool) {
             throw CError("incompatible embedded tree class");
         }
-        auto pRecord = std::make_unique<CRecord>(std::move(name), c.m_maxDepth, cls_ptr);
+        auto record_ptr = std::make_unique<CRecord>(std::move(name), c.m_maxDepth, cls_ptr);
         auto index = m_records.size();
         if (!cls_ptr) {
-            auto [it, fresh] = m_groups.try_emplace(pRecord->m_name);
+            auto [it, fresh] = m_groups.try_emplace(record_ptr->m_name);
             auto& group = it->second;
             if (fresh && c.m_unknownBaseFor) {
-                group.m_pBase = c.m_unknownBaseFor(pRecord->m_name);
+                group.m_pBase = c.m_unknownBaseFor(record_ptr->m_name);
                 group.m_bHinted = bool(group.m_pBase);
             }
-            narrow(group, expected, pRecord->m_name);
+            narrow(group, expected, record_ptr->m_name);
             if (root_bool && c.m_pUnknownRootBase)
-                narrow(group, *c.m_pUnknownRootBase, pRecord->m_name);
+                narrow(group, *c.m_pUnknownRootBase, record_ptr->m_name);
             group.m_members.push_back(index);
         }
         auto opaque = c;
@@ -85,15 +85,15 @@ class CTreeDiscovery {
         m_format.m_pBeginRead(in);
         memory::UnorderedSet<std::string> keys;
         while (auto key = m_format.m_pNextField(in, c)) {
-            if (pRecord->m_fields.size() >= c.m_maxCollection || !keys.insert(*key).second)
+            if (record_ptr->m_fields.size() >= c.m_maxCollection || !keys.insert(*key).second)
                 throw CError("duplicate tree field or field limit exceeded during discovery");
-            pRecord->m_fields.push_back({std::move(*key), m_format.m_pReadGeneric(in, opaque)});
+            record_ptr->m_fields.push_back({std::move(*key), m_format.m_pReadGeneric(in, opaque)});
             m_format.m_pFieldEndRead(in);
         }
         m_format.m_pEndRead(in);
         if (in.bad() || in.fail())
             throw CError("invalid tree body during discovery");
-        m_records.push_back(std::move(pRecord));
+        m_records.push_back(std::move(record_ptr));
         m_work.push_back(index);
     }
     void scanValue(std::istream& in, const CType& type, const CContext& c) {

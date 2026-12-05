@@ -23,29 +23,29 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
     CContext c = options;
     detail::CObjectWriteTraversal traversal(detail::TraversalTopology::TREE);
     detail::TreeUnknownBases unknown_bases;
-    auto write_node = [&](std::ostream& out, const CObject* pObject, const CContext& child,
-                          const CClassInfo* pDeclared) {
-        if (!pObject) {
-            detail::tree_header_write(out, f, {}, pDeclared, child);
+    auto write_node = [&](std::ostream& out, const CObject* object_ptr, const CContext& child,
+                          const CClassInfo* declared_ptr) {
+        if (!object_ptr) {
+            detail::tree_header_write(out, f, {}, declared_ptr, child);
             return;
         }
         if (!child.m_maxDepth)
             throw CError("tree object limit exceeded");
-        traversal.beginDefinition(*pObject, child.m_maxCollection);
-        const auto& cls = pObject->classInfo();
-        if (auto pData = pObject->genericData(); pData && pData->m_bGraphIdentityContext)
+        traversal.beginDefinition(*object_ptr, child.m_maxCollection);
+        const auto& cls = object_ptr->classInfo();
+        if (auto data_ptr = object_ptr->genericData(); data_ptr && data_ptr->m_bGraphIdentityContext)
             throw CError("graph opaque data requires original graph identity context");
-        if (auto pData = pObject->genericData(); pData && pData->m_unknownClassName) {
-            auto& name = *pData->m_unknownClassName;
-            auto base_ptr = pData->m_pUnknownBase;
+        if (auto data_ptr = object_ptr->genericData(); data_ptr && data_ptr->m_unknownClassName) {
+            auto& name = *data_ptr->m_unknownClassName;
+            auto base_ptr = data_ptr->m_pUnknownBase;
             if (child.m_unknownClasses != UnknownClassPolicy::PRESERVE ||
-                !detail::recoverable_tree_class(f) || pData->m_format != f.m_id || !base_ptr ||
-                !cls.isA(*base_ptr) || (pDeclared && !base_ptr->isA(*pDeclared)) ||
+                !detail::recoverable_tree_class(f) || data_ptr->m_format != f.m_id || !base_ptr ||
+                !cls.isA(*base_ptr) || (declared_ptr && !base_ptr->isA(*declared_ptr)) ||
                 !detail::allow_unknown_class(name, *base_ptr, child))
                 throw CError("unresolved tree class cannot be written: " + std::string(name));
             detail::remember_tree_unknown_base(unknown_bases, name, *base_ptr);
-            detail::tree_header_write(out, f, name, pDeclared, child);
-            detail::write_tree_body(out, *pObject, f, child);
+            detail::tree_header_write(out, f, name, declared_ptr, child);
+            detail::write_tree_body(out, *object_ptr, f, child);
             return;
         }
         const auto& names = detail::graph_class_name(cls, child);
@@ -53,10 +53,10 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
         if (cls.recoveryOnly() || name.empty() || detail::graph_class(name, f, child) != &cls ||
             (child.m_allowGraphClass && !child.m_allowGraphClass(cls)))
             throw CError("unregistered or rejected tree class");
-        detail::tree_header_write(out, f, name, pDeclared, child);
+        detail::tree_header_write(out, f, name, declared_ptr, child);
         if (f.m_pTreeParametersWrite)
-            f.m_pTreeParametersWrite(out, *pObject, child);
-        detail::write_tree_body(out, *pObject, f, child);
+            f.m_pTreeParametersWrite(out, *object_ptr, child);
+        detail::write_tree_body(out, *object_ptr, f, child);
     };
     c.m_writeObjectEdge = [&](std::ostream& out, CObjectWriteEdge edge,
                               const CContext& child) -> std::optional<std::string> {

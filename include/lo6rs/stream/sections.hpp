@@ -92,8 +92,8 @@ class CStreamSectionStates {
     memory::Map<std::string, std::unique_ptr<CStreamSectionState>, std::less<>> m_states;
 
 public:
-    void add(std::string name, std::unique_ptr<CStreamSectionState> pState) {
-        if (!pState || !m_states.emplace(std::move(name), std::move(pState)).second)
+    void add(std::string name, std::unique_ptr<CStreamSectionState> state_ptr) {
+        if (!state_ptr || !m_states.emplace(std::move(name), std::move(state_ptr)).second)
             throw CError("invalid stream section state");
     }
     CStreamSectionState& at(std::string_view name) const {

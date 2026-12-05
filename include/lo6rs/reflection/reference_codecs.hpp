@@ -43,11 +43,11 @@ template <class T>
 T* resolve_reference(const std::string& id, const CContext& c, const CClassInfo& (*expected_ptr)()) {
     if (id.empty())
         return nullptr;
-    auto checked = [](auto* pObject) {
-        auto pResult = dynamic_cast<T*>(pObject);
-        if (!pResult)
+    auto checked = [](auto* object_ptr) {
+        auto result_ptr = dynamic_cast<T*>(object_ptr);
+        if (!result_ptr)
             throw CError("incompatible object reference");
-        return pResult;
+        return result_ptr;
     };
     if (auto i = c.m_objects.find(id); i != c.m_objects.end())
         return checked(i->second);

@@ -167,11 +167,11 @@ public:
     std::unique_ptr<CObject> create() const {
         if (!constructible())
             throw std::logic_error("class has no public default factory");
-        auto pObject = m_factory();
-        if (!pObject)
+        auto object_ptr = m_factory();
+        if (!object_ptr)
             throw std::logic_error("factory returned an incompatible object: null");
-        validateFactoryResult(*pObject);
-        return pObject;
+        validateFactoryResult(*object_ptr);
+        return object_ptr;
     }
     // Independent reconstruction factories must satisfy the same descriptor
     // and runtime bridge contract as registered runtime factories.
@@ -199,9 +199,9 @@ public:
         return v;
     }
     const CProperty& property(std::string_view name) const {
-        for (auto pP : properties())
-            if (pP->name().m_programmatic == name)
-                return *pP;
+        for (auto p_ptr : properties())
+            if (p_ptr->name().m_programmatic == name)
+                return *p_ptr;
         throw std::out_of_range("unknown property: " + std::string(name));
     }
     const auto& ownMethods() const noexcept {
@@ -221,9 +221,9 @@ public:
         return v;
     }
     const CMethod& method(std::string_view n) const {
-        for (auto pP : methods())
-            if (pP->name().m_programmatic == n)
-                return *pP;
+        for (auto p_ptr : methods())
+            if (p_ptr->name().m_programmatic == n)
+                return *p_ptr;
         throw std::out_of_range("unknown method");
     }
     // Method descriptor addresses are stable once published; runtime bindings

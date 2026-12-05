@@ -1956,3 +1956,13 @@ coverage qualification are still outstanding.
 | `m_success` | `m_bSuccess` |
 | `m_unresolvedClass` | `m_bUnresolvedClass` |
 | `m_unresolvedClasses` | `m_bUnresolvedClasses` |
+
+The follow-up examined all remaining legacy `pCamelCase` tokens in tracked
+LO6RS C++ sources: 45 distinct spellings and 529 occurrences. The macro-local
+`pBuilder` exposed by advanced registration blocks is now `builder_ptr`;
+consumer examples and handwritten documentation use the revised name. No
+explicit serialized names were changed. The final lexical scan found no
+remaining legacy `pCamelCase` tokens outside comments/literals in either
+library's tracked C++ code. All 26 rebuilt LO6RS tests passed, including
+configured binary, stream components, generated bridges and graph rollback.
+Node and Duktape (existing Debian ABI mode) syntax checks passed.

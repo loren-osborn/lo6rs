@@ -30,13 +30,13 @@ private:
     };
     memory::Vector<CEntry> m_entries;
     memory::Vector<CComposite> m_composites;
-    void add(const CProperty* p_ptr, TypePtr pType, std::optional<std::type_index> ui, Editor editor) {
-        if ((!p_ptr && !pType) || !editor)
+    void add(const CProperty* p_ptr, TypePtr type_ptr, std::optional<std::type_index> ui, Editor editor) {
+        if ((!p_ptr && !type_ptr) || !editor)
             throw std::invalid_argument("invalid editor registration");
         for (auto& e : m_entries)
-            if (e.m_pProperty == p_ptr && e.m_backend == ui && (p_ptr || (e.m_pType && e.m_pType->equals(*pType))))
+            if (e.m_pProperty == p_ptr && e.m_backend == ui && (p_ptr || (e.m_pType && e.m_pType->equals(*type_ptr))))
                 throw std::invalid_argument("duplicate editor override");
-        m_entries.push_back({p_ptr, std::move(pType), ui, std::move(editor)});
+        m_entries.push_back({p_ptr, std::move(type_ptr), ui, std::move(editor)});
     }
 
 public:

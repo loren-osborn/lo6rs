@@ -79,27 +79,27 @@ class CCompiledBinaryFormat {
     }
     static std::shared_ptr<const COpaqueStreamProvenance>
     forestProvenance(std::span<const CObject* const> roots) {
-        std::shared_ptr<const COpaqueStreamProvenance> pState;
+        std::shared_ptr<const COpaqueStreamProvenance> state_ptr;
         for (auto* root_ptr : roots) {
             if (!root_ptr)
                 throw CError("null tree section root");
-            auto pCurrent = rootProvenance(*root_ptr);
-            if (pCurrent && pState && pCurrent != pState)
+            auto current_ptr = rootProvenance(*root_ptr);
+            if (current_ptr && state_ptr && current_ptr != state_ptr)
                 throw CError("mixed binary recovery provenance");
-            if (pCurrent)
-                pState = std::move(pCurrent);
+            if (current_ptr)
+                state_ptr = std::move(current_ptr);
         }
-        return pState;
+        return state_ptr;
     }
     template <class Write>
     void write_document(std::ostream& out, const CContext& options, DocumentMode mode, Write write,
-                        std::shared_ptr<const COpaqueStreamProvenance> pProvenance = {}) const {
+                        std::shared_ptr<const COpaqueStreamProvenance> provenance_ptr = {}) const {
         fresh(options);
         if (mode != DocumentMode::DIRECT_OBJECT)
             detail::graph_context(options);
-        if (pProvenance && mode == DocumentMode::DIRECT_OBJECT)
+        if (provenance_ptr && mode == DocumentMode::DIRECT_OBJECT)
             detail::graph_context(options);
-        COperation operation(*this, StreamDirection::WRITE, options, mode, std::move(pProvenance));
+        COperation operation(*this, StreamDirection::WRITE, options, mode, std::move(provenance_ptr));
         auto& [session, c] = operation;
         std::stringbuf buffer;
         auto remaining = c.m_maxGraphBytes;

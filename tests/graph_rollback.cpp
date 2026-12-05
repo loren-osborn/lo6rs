@@ -26,7 +26,7 @@ struct CRollbackNode : CObject {
 LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(CRollbackNode, CUnknownRollbackNode, "UnknownRollbackNode", "Unknown Rollback Node")
 LO6RS_BEGIN_CLASS_NAMED(CRollbackNode, "RollbackNode", "Rollback Node")
 LO6RS_PROPERTY(next, "Next", shared_object_type<CRollbackNode>());
-pBuilder->addManagedProperty(CName{"marker", "Marker"}, &CRollbackNode::marker, integer_type<int>(),
+builder_ptr->addManagedProperty(CName{"marker", "Marker"}, &CRollbackNode::marker, integer_type<int>(),
                               [](CRollbackNode& node, const int& value) {
                                   if (CRollbackNode::block_restore && node.marker == 1 &&
                                       value == 0) {

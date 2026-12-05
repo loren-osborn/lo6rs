@@ -127,11 +127,11 @@ public:
         state_ptr->m_kind = kind;
         m_pRecovery = std::move(state_ptr);
     }
-    void seedRecovery(std::shared_ptr<const COpaqueStreamProvenance> pState, const CContext& c,
+    void seedRecovery(std::shared_ptr<const COpaqueStreamProvenance> state_ptr, const CContext& c,
                        RecoveryDocumentKind kind) {
-        if (!pState)
+        if (!state_ptr)
             return;
-        m_pRecovery = std::dynamic_pointer_cast<const CRecoveryProvenance>(std::move(pState));
+        m_pRecovery = std::dynamic_pointer_cast<const CRecoveryProvenance>(std::move(state_ptr));
         if (!m_pRecovery || !supports_recovery(m_configuration, c) || m_pRecovery->m_kind != kind ||
             m_pRecovery->m_bLegacyResourceNames != c.m_bLegacyResourceNameDomain)
             throw CError("incompatible binary recovery provenance");

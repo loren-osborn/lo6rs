@@ -20,13 +20,13 @@ inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f,
     if (f.m_describeType)
         if (auto custom = f.m_describeType(t))
             return std::move(*custom);
-    auto nested = [&](const CType* pP) {
-        if (!pP)
+    auto nested = [&](const CType* p_ptr) {
+        if (!p_ptr)
             throw CError("incomplete binary type descriptor");
-        return describe(*pP, f, c, depth - 1);
+        return describe(*p_ptr, f, c, depth - 1);
     };
-    auto child = [&](std::string tag, const CType* pP) {
-        return CBinaryTypeLayout{std::move(tag), {}, {nested(pP)}};
+    auto child = [&](std::string tag, const CType* p_ptr) {
+        return CBinaryTypeLayout{std::move(tag), {}, {nested(p_ptr)}};
     };
     auto n = t.nativeType();
     switch (t.kind()) {
@@ -60,7 +60,7 @@ inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f,
         return result;
     }
     case TypeKind::POINTER: {
-        if (auto pClass = t.referencedClass()) {
+        if (auto class_ptr = t.referencedClass()) {
             std::string kind;
             switch (t.objectReferenceKind()) {
             case ObjectReferenceKind::BORROWED:
@@ -76,7 +76,7 @@ inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f,
                 throw CError("unclassified object reference type");
             }
             return {"object-reference",
-                    {class_name(*pClass, c), kind, t.nullable() ? "nullable" : "nonnull",
+                    {class_name(*class_ptr, c), kind, t.nullable() ? "nullable" : "nonnull",
                      t.pointeeConst() ? "const" : "mutable"},
                     {}};
         }
@@ -84,8 +84,8 @@ inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f,
         throw CError("native pointer requires a consumer binary type description");
     }
     case TypeKind::OBJECT:
-        if (auto pClass = t.referencedClass())
-            return {"object", {class_name(*pClass, c)}, {}};
+        if (auto class_ptr = t.referencedClass())
+            return {"object", {class_name(*class_ptr, c)}, {}};
         break;
     case TypeKind::LIST_ITEM:
         if (auto list_ptr = t.targetList())

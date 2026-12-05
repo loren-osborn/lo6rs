@@ -19,25 +19,25 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
     detail::check_dynamic_schema(o.classInfo(), fields);
     const bool dynamic_section_bool =
         dynamic_property_schema() && (!f.m_pNextField || !o.dynamicProperties().empty());
-    const auto* pGeneric = o.genericData();
-    const bool binary_opaque_bool = binary_ptr && pGeneric && binary_ptr->acceptsOpaque(*pGeneric);
-    if (pGeneric && pGeneric->m_pStreamProvenance && !binary_opaque_bool)
+    const auto* generic_ptr = o.genericData();
+    const bool binary_opaque_bool = binary_ptr && generic_ptr && binary_ptr->acceptsOpaque(*generic_ptr);
+    if (generic_ptr && generic_ptr->m_pStreamProvenance && !binary_opaque_bool)
         throw CError("incompatible opaque stream provenance");
     const auto* binary_order_ptr = binary_ptr ? binary_ptr->writeOrder(o, c) : nullptr;
-    if (binary_opaque_bool && !binary_order_ptr && !pGeneric->m_properties.empty())
+    if (binary_opaque_bool && !binary_order_ptr && !generic_ptr->m_properties.empty())
         throw CError("opaque binary fields require their retained class layout");
-    if (pGeneric && (!pGeneric->m_properties.empty() || pGeneric->m_unknownClassName)) {
+    if (generic_ptr && (!generic_ptr->m_properties.empty() || generic_ptr->m_unknownClassName)) {
         if (!binary_opaque_bool && c.m_pStreamValues && !c.m_pStreamValues->preservesOpaqueValues())
             throw CError("opaque values require their original stream components");
         if (c.m_bRequireOriginalGraphForOpaque)
             throw CError("opaque graph fields require the original ObjectGraph identity order");
         if (!binary_opaque_bool) {
-            if (!f.m_pWriteGeneric || pGeneric->m_format != f.m_id)
+            if (!f.m_pWriteGeneric || generic_ptr->m_format != f.m_id)
                 throw CError("opaque properties require their original named-field format");
-            require_opaque_context(*pGeneric, f, c);
+            require_opaque_context(*generic_ptr, f, c);
         }
         memory::UnorderedSet<std::string_view> keys;
-        for (auto& p : pGeneric->m_properties) {
+        for (auto& p : generic_ptr->m_properties) {
             if (dynamic_property_schema() && p.m_key == DYNAMIC_SECTION_NAME)
                 throw CError("opaque field uses reserved dynamic section name");
             for (auto& entry : o.dynamicProperties())
@@ -55,7 +55,7 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
         }
     }
     auto schema = detail::field_schema(fields);
-    if (pGeneric && pGeneric->m_unknownClassName && pGeneric->m_schema != schema)
+    if (generic_ptr && generic_ptr->m_unknownClassName && generic_ptr->m_schema != schema)
         throw CError("unknown object cannot change its original schema");
     // Validate the exact number of emitted fields before touching the stream.
     // Unknown placeholders intentionally omit declared fields absent from the
@@ -69,29 +69,29 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
             throw CError("field name limit exceeded");
     };
     for (auto& field : fields)
-        if (!pGeneric || !pGeneric->m_unknownClassName ||
-            std::find(pGeneric->m_order.begin(), pGeneric->m_order.end(), field.m_name) !=
-                pGeneric->m_order.end())
+        if (!generic_ptr || !generic_ptr->m_unknownClassName ||
+            std::find(generic_ptr->m_order.begin(), generic_ptr->m_order.end(), field.m_name) !=
+                generic_ptr->m_order.end())
             count_field(field.m_name);
-    if (pGeneric)
-        for (auto& p : pGeneric->m_properties)
+    if (generic_ptr)
+        for (auto& p : generic_ptr->m_properties)
             count_field(p.m_key);
     if (dynamic_section_bool)
         count_field(DYNAMIC_SECTION_NAME);
-    const auto* pLayout = pGeneric && pGeneric->m_format == f.m_id && pGeneric->m_schema == schema &&
-                                 pGeneric->m_layout && f.m_pFieldLayout
-                             ? &*pGeneric->m_layout
+    const auto* layout_ptr = generic_ptr && generic_ptr->m_format == f.m_id && generic_ptr->m_schema == schema &&
+                                 generic_ptr->m_layout && f.m_pFieldLayout
+                             ? &*generic_ptr->m_layout
                              : nullptr;
     auto start_field = [&](std::string_view name, std::string_view spelling, bool opaque) {
-        if (pLayout) {
-            auto it = pLayout->m_fields.find(memory::String(name));
-            if (it == pLayout->m_fields.end() && f.m_pFieldLayout->m_pNewField && spelling.empty()) {
+        if (layout_ptr) {
+            auto it = layout_ptr->m_fields.find(memory::String(name));
+            if (it == layout_ptr->m_fields.end() && f.m_pFieldLayout->m_pNewField && spelling.empty()) {
                 f.m_pFieldLayout->m_pNewField(s, name);
                 return;
             }
-            auto prefix = it == pLayout->m_fields.end() ? std::string_view("\n  ")
+            auto prefix = it == layout_ptr->m_fields.end() ? std::string_view("\n  ")
                                                      : std::string_view(it->second.m_prefix);
-            if (!opaque && it != pLayout->m_fields.end())
+            if (!opaque && it != layout_ptr->m_fields.end())
                 spelling = it->second.m_header;
             f.m_pFieldLayout->m_pField(s, name, prefix, spelling, c);
         } else if (opaque && f.m_pWritePreservedHeader && !spelling.empty())
@@ -102,7 +102,7 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
             f.m_pFieldWrite(s, name);
     };
     auto end_field = [&] {
-        if (pLayout)
+        if (layout_ptr)
             f.m_pFieldLayout->m_pFieldEnd(s);
         else if (f.m_type == typeid(CText) && c.m_pStreamTextSyntax)
             detail::put(s, detail::text_syntax(c).m_separator);
@@ -147,14 +147,14 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
             f.m_pWriteGeneric(s, p.m_value, c);
         end_field();
     };
-    if (pLayout)
+    if (layout_ptr)
         f.m_pFieldLayout->m_pBegin(s);
     else if (f.m_type == typeid(CText) && c.m_pStreamTextSyntax)
         detail::text_object_begin(s, c);
     else
         f.m_pBeginWrite(s);
     memory::Vector<bool> emitted(fields.size());
-    memory::Vector<bool> opaque_emitted(pGeneric ? pGeneric->m_properties.size() : 0);
+    memory::Vector<bool> opaque_emitted(generic_ptr ? generic_ptr->m_properties.size() : 0);
     if (binary_order_ptr) {
         // An original dictionary layout describes all instances of a class.
         // Every position must be supplied by a native or retained field, and
@@ -169,10 +169,10 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
                     break;
                 }
             if (!found_bool && binary_opaque_bool)
-                for (std::size_t i = 0; i < pGeneric->m_properties.size(); ++i)
+                for (std::size_t i = 0; i < generic_ptr->m_properties.size(); ++i)
                     if (!opaque_emitted[i] &&
-                        std::string_view(pGeneric->m_properties[i].m_key) == std::string_view(name)) {
-                        write_generic(pGeneric->m_properties[i]);
+                        std::string_view(generic_ptr->m_properties[i].m_key) == std::string_view(name)) {
+                        write_generic(generic_ptr->m_properties[i]);
                         opaque_emitted[i] = true;
                         found_bool = true;
                         break;
@@ -183,27 +183,27 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
         if (std::find(emitted.begin(), emitted.end(), false) != emitted.end() ||
             std::find(opaque_emitted.begin(), opaque_emitted.end(), false) != opaque_emitted.end())
             throw CError("cannot change retained binary class layout");
-    } else if (pGeneric && pGeneric->m_format == f.m_id && pGeneric->m_schema == schema) {
-        for (auto& name : pGeneric->m_order) {
+    } else if (generic_ptr && generic_ptr->m_format == f.m_id && generic_ptr->m_schema == schema) {
+        for (auto& name : generic_ptr->m_order) {
             for (std::size_t i = 0; i < fields.size(); ++i)
                 if (!emitted[i] && fields[i].m_name == name) {
                     write_field(fields[i]);
                     emitted[i] = true;
                 }
-            for (std::size_t i = 0; i < pGeneric->m_properties.size(); ++i)
-                if (!opaque_emitted[i] && pGeneric->m_properties[i].m_key == name) {
-                    write_generic(pGeneric->m_properties[i]);
+            for (std::size_t i = 0; i < generic_ptr->m_properties.size(); ++i)
+                if (!opaque_emitted[i] && generic_ptr->m_properties[i].m_key == name) {
+                    write_generic(generic_ptr->m_properties[i]);
                     opaque_emitted[i] = true;
                 }
         }
     }
     for (std::size_t i = 0; i < fields.size(); ++i)
-        if (!emitted[i] && !(pGeneric && pGeneric->m_unknownClassName))
+        if (!emitted[i] && !(generic_ptr && generic_ptr->m_unknownClassName))
             write_field(fields[i]);
-    if (pGeneric)
-        for (std::size_t i = 0; i < pGeneric->m_properties.size(); ++i)
+    if (generic_ptr)
+        for (std::size_t i = 0; i < generic_ptr->m_properties.size(); ++i)
             if (!opaque_emitted[i])
-                write_generic(pGeneric->m_properties[i]);
+                write_generic(generic_ptr->m_properties[i]);
     if (dynamic_section_bool) {
         start_field(DYNAMIC_SECTION_NAME, {}, false);
         if (binary_ptr)
@@ -214,8 +214,8 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
             detail::write_dynamic_section(s, o, f, c);
         end_field();
     }
-    if (pLayout)
-        f.m_pFieldLayout->m_pEnd(s, pLayout->m_closing, c);
+    if (layout_ptr)
+        f.m_pFieldLayout->m_pEnd(s, layout_ptr->m_closing, c);
     else if (f.m_type == typeid(CText) && c.m_pStreamTextSyntax)
         detail::text_object_end(s, c);
     else

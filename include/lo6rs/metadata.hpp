@@ -178,38 +178,38 @@ public:
         auto& classes = make("classes", "Classes", "registry", &root);
         auto& lists = make("lists", "Lists", "registry", &root);
         auto& formats = make("formats", "Serialization Formats", "registry", &root);
-        for (auto pClass : class_registry())
-            m_classes.emplace(pClass, &make(pClass->name(), "class", classes));
+        for (auto class_ptr : class_registry())
+            m_classes.emplace(class_ptr, &make(class_ptr->name(), "class", classes));
         // Resolve lazily constructed list accessors before taking the registry snapshot.
         auto prepare = [&](auto&& self, const CType& t) -> void {
             (void)t.targetList();
-            if (auto pElement = t.elementType())
-                self(self, *pElement);
+            if (auto element_ptr = t.elementType())
+                self(self, *element_ptr);
         };
-        for (auto pClass : class_registry()) {
-            for (auto& p : pClass->ownProperties())
+        for (auto class_ptr : class_registry()) {
+            for (auto& p : class_ptr->ownProperties())
                 prepare(prepare, p.type());
-            for (auto& m : pClass->ownMethods()) {
+            for (auto& m : class_ptr->ownMethods()) {
                 prepare(prepare, m.returnType());
                 for (auto& a : m.parameters())
                     prepare(prepare, *a.m_pType);
             }
-            for (auto& p : pClass->profiles())
+            for (auto& p : class_ptr->profiles())
                 for (auto& f : p.m_fields)
                     if (f.m_pType)
                         prepare(prepare, *f.m_pType);
         }
         // Snapshot current registry entries.
         auto registered_lists = list_registry();
-        for (auto pList : registered_lists)
-            m_lists.emplace(pList, &make(pList->name(), "list", lists));
-        for (auto pClass : class_registry()) {
-            auto& n = *m_classes.at(pClass);
-            n.m_details.push_back(pClass->constructible() ? "constructible" : "not constructible");
-            if (auto parent_ptr = pClass->parent())
+        for (auto list_ptr : registered_lists)
+            m_lists.emplace(list_ptr, &make(list_ptr->name(), "list", lists));
+        for (auto class_ptr : class_registry()) {
+            auto& n = *m_classes.at(class_ptr);
+            n.m_details.push_back(class_ptr->constructible() ? "constructible" : "not constructible");
+            if (auto parent_ptr = class_ptr->parent())
                 n.m_references.push_back(m_classes.at(parent_ptr));
-            attributes(pClass->metadataValues(), MetadataTarget::CLASS_DEFINITION, n);
-            for (auto& prop : pClass->ownProperties()) {
+            attributes(class_ptr->metadataValues(), MetadataTarget::CLASS_DEFINITION, n);
+            for (auto& prop : class_ptr->ownProperties()) {
                 auto& p = make(prop.name(), "property", n);
                 p.m_details.push_back(prop.presentation() == PropertyPresentation::HIDDEN ? "hidden"
                                     : prop.presentation() == PropertyPresentation::NON_EDITABLE
@@ -220,7 +220,7 @@ public:
                 type(prop.type(), p);
                 attributes(prop.metadataValues(), MetadataTarget::PROPERTY, p);
             }
-            for (auto& method : pClass->ownMethods()) {
+            for (auto& method : class_ptr->ownMethods()) {
                 auto& m = make(method.name(), "method", n);
                 m.m_details.push_back(method.isConst() ? "const" : "mutable");
                 if (method.isRuntimeExtensible())
@@ -236,7 +236,7 @@ public:
                     type(*arg.m_pType, a);
                 }
             }
-            for (auto& profile : pClass->profiles()) {
+            for (auto& profile : class_ptr->profiles()) {
                 auto& p = make(profile.m_name, "compatibility profile", n);
                 if (profile.m_serializedClassName)
                     p.m_details.push_back(
@@ -250,13 +250,13 @@ public:
                 }
             }
         }
-        for (auto pList : registered_lists) {
-            auto& n = *m_lists.at(pList);
-            type(pList->elementType(), n);
-            for (auto id : pList->ids()) {
-                auto& item = make(pList->itemName(id), "list entry", n);
+        for (auto list_ptr : registered_lists) {
+            auto& n = *m_lists.at(list_ptr);
+            type(list_ptr->elementType(), n);
+            for (auto id : list_ptr->ids()) {
+                auto& item = make(list_ptr->itemName(id), "list entry", n);
                 item.m_details.push_back("index: " + std::to_string(id));
-                if (auto catalog_ptr = dynamic_cast<const resources::CResourceList*>(pList)) {
+                if (auto catalog_ptr = dynamic_cast<const resources::CResourceList*>(list_ptr)) {
                     item.m_details.push_back("retain count: " + std::to_string(catalog_ptr->count(id)));
                     item.m_details.push_back(catalog_ptr->resident(id) ? "resident" : "not resident");
                 }
@@ -268,15 +268,15 @@ public:
     // Add the read-scoped evidence for one recovered population, without
     // publishing it into the authoritative registry snapshot.
     explicit CSnapshot(const CObject& recovered) : CSnapshot() {
-        auto pData = recovered.genericData();
-        if (!pData || !pData->m_pUnknownDefinitions)
+        auto data_ptr = recovered.genericData();
+        if (!data_ptr || !data_ptr->m_pUnknownDefinitions)
             return;
-        auto& set = *pData->m_pUnknownDefinitions;
+        auto& set = *data_ptr->m_pUnknownDefinitions;
         auto name = std::string(set.m_className);
         auto& node = make(name, name, "recovered definition", m_nodes.front().get());
         node.m_details = {"format: " + std::string(set.m_format),
                         "instances: " + std::to_string(set.m_instanceCount)};
-        if (auto class_ptr = pData->m_pUnknownClass) {
+        if (auto class_ptr = data_ptr->m_pUnknownClass) {
             for (auto& key : class_ptr->m_missingRequiredMetadata)
                 node.m_details.push_back("missing required metadata: " + std::string(key));
             recoveredAttributes(class_ptr->m_metadata, MetadataTarget::CLASS_DEFINITION, node);

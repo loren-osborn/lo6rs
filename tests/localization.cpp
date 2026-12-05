@@ -38,21 +38,21 @@ int main() {
               pack.translate(plain) == "Play");
         CHECK(pack.translate(empty_context) == "Context Empty");
         THROWS(pack.add(verb, "duplicate"));
-        for (auto pF : formats()) {
+        for (auto f_ptr : formats()) {
             std::stringstream file;
-            pack.write(file, *pF);
+            pack.write(file, *f_ptr);
             CLanguagePack loaded;
-            loaded.read(file, *pF);
+            loaded.read(file, *f_ptr);
             CHECK(loaded.translate(noun) == "Pièce" && loaded.translate(plain) == "Play");
             CMenu m;
             std::stringstream before, after;
-            write_object(before, m, *pF);
+            write_object(before, m, *f_ptr);
             select_language(&loaded);
             CHECK(translate(m.m_label) == "Jouer");
-            write_object(after, m, *pF);
+            write_object(after, m, *f_ptr);
             CHECK(before.str() == after.str());
             CMenu result;
-            read_object(after, result, *pF);
+            read_object(after, result, *f_ptr);
             CHECK(result.m_label == verb);
             select_language(nullptr);
             CHECK(translate(m.m_label) == "Play");

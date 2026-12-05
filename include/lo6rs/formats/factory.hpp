@@ -125,22 +125,22 @@ template <class F> const CFormat& format() {
             };
         }
         constexpr bool contextual_class_write =
-            requires(std::ostream& s, std::string_view name, const CClassInfo* pBase,
-                     const CContext& c) { F::treeClassContextWrite(s, name, pBase, c); };
+            requires(std::ostream& s, std::string_view name, const CClassInfo* base_ptr,
+                     const CContext& c) { F::treeClassContextWrite(s, name, base_ptr, c); };
         constexpr bool contextual_class_read =
-            requires(std::istream& s, const CClassInfo* pBase, const CContext& c) {
-                { F::treeClassContextRead(s, pBase, c) } -> std::convertible_to<std::string>;
+            requires(std::istream& s, const CClassInfo* base_ptr, const CContext& c) {
+                { F::treeClassContextRead(s, base_ptr, c) } -> std::convertible_to<std::string>;
             };
         static_assert(contextual_class_write == contextual_class_read,
                       "contextual tree class headers require paired read/write hooks");
         if constexpr (contextual_class_write && contextual_class_read) {
             result.m_pTreeClassContextWrite = [](std::ostream& s, std::string_view name,
-                                                 const CClassInfo* pBase, const CContext& c) {
-                F::treeClassContextWrite(s, name, pBase, c);
+                                                 const CClassInfo* base_ptr, const CContext& c) {
+                F::treeClassContextWrite(s, name, base_ptr, c);
             };
-            result.m_pTreeClassContextRead = [](std::istream& s, const CClassInfo* pBase,
+            result.m_pTreeClassContextRead = [](std::istream& s, const CClassInfo* base_ptr,
                                                 const CContext& c) -> std::string {
-                return F::treeClassContextRead(s, pBase, c);
+                return F::treeClassContextRead(s, base_ptr, c);
             };
         }
         constexpr bool parameters_write = requires { &F::treeParametersWrite; };

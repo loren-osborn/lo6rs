@@ -9,9 +9,9 @@
 #define LO6RS_DETAIL_RESOURCE_SET(OWNER, MEMBER, VALUE)                                            \
     ((OWNER)->MEMBER.try_set((VALUE), [lo6rs_owner = (OWNER)]<class R>(                            \
                                           const R& ref, std::int32_t old, std::int32_t next) {     \
-        [&]<class Owner>(Owner* pOwner) {                                                           \
-            if constexpr (requires { pOwner->on_##MEMBER##_changing(ref, old, next); })             \
-                pOwner->on_##MEMBER##_changing(ref, old, next);                                     \
+        [&]<class Owner>(Owner* owner_ptr) {                                                           \
+            if constexpr (requires { owner_ptr->on_##MEMBER##_changing(ref, old, next); })             \
+                owner_ptr->on_##MEMBER##_changing(ref, old, next);                                     \
         }(lo6rs_owner);                                                                            \
     }))
 /// Try changing MEMBER using its optional owner callback; returns SetResourceResult.
@@ -22,7 +22,7 @@
 
 /// Register a managed member with a wire name independent of its C++ identifier.
 #define LO6RS_PRESENTED_RESOURCE_PROPERTY_NAMED(MEMBER, PROGRAMMATIC, HUMAN, PRESENTATION) \
-    pBuilder->addManagedProperty( \
+    builder_ptr->addManagedProperty( \
         ::lo6rs::CName{PROGRAMMATIC, HUMAN}, &Lo6rsSelf::MEMBER, \
         ::lo6rs::resources::resource_index_type<decltype(Lo6rsSelf::MEMBER)>(), \
         [](Lo6rsSelf& owner, const auto& next) { \

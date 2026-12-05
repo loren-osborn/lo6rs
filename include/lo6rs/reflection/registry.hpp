@@ -42,22 +42,22 @@ inline void register_native_class(CClassInfo& info, bool internal_bool = false) 
 /// Transfer ownership of a fully built descriptor to the permanent class registry.
 /// Native bridge code is responsible for implementing its declared C++ base.
 /// Registration is append-only and, like other registry operations, single-threaded.
-inline const CClassInfo& register_runtime_class(std::unique_ptr<CClassInfo> pInfo,
+inline const CClassInfo& register_runtime_class(std::unique_ptr<CClassInfo> info_ptr,
                                                 RuntimeClassFactory factory) {
-    if (!pInfo || !factory)
+    if (!info_ptr || !factory)
         throw std::invalid_argument("runtime class requires a descriptor and factory");
     auto& registry = detail::registry();
-    if (!pInfo->parent() || pInfo->parent()->recoveryOnly() ||
-        std::find(registry.begin(), registry.end(), pInfo->parent()) == registry.end())
+    if (!info_ptr->parent() || info_ptr->parent()->recoveryOnly() ||
+        std::find(registry.begin(), registry.end(), info_ptr->parent()) == registry.end())
         throw std::invalid_argument("runtime class requires a registered parent");
-    auto* descriptor_ptr = pInfo.get();
-    pInfo->m_factory = [descriptor_ptr, factory = std::move(factory)] {
+    auto* descriptor_ptr = info_ptr.get();
+    info_ptr->m_factory = [descriptor_ptr, factory = std::move(factory)] {
         return factory(*descriptor_ptr); // CClassInfo::create validates the result.
     };
     // Acquire ownership before publishing the non-owning registry pointer.
     // On duplicate names or allocation failure, leave the registry unchanged.
     static memory::Vector<std::unique_ptr<const CClassInfo>> owned;
-    owned.push_back(std::move(pInfo));
+    owned.push_back(std::move(info_ptr));
     try {
         detail::register_class(*descriptor_ptr);
     } catch (...) {

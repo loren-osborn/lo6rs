@@ -52,18 +52,18 @@ inline std::vector<std::string> CSession::objectNames() const {
 
 inline CObject& CSession::create(std::string_view class_name, std::string id) {
     m_history.requireNoGroup();
-    for (auto pCls : class_registry())
-        if (pCls->name().m_programmatic == class_name)
-            return publishOwned(std::move(id), memory::share(pCls->create()));
+    for (auto cls_ptr : class_registry())
+        if (cls_ptr->name().m_programmatic == class_name)
+            return publishOwned(std::move(id), memory::share(cls_ptr->create()));
     throw std::out_of_range("unknown class");
 }
 
 inline CObject& CSession::duplicate(std::string id) {
     m_history.requireNoGroup();
     auto& source = inspect();
-    const auto* pRecovered = source.genericData();
-    auto obj_ptr = memory::share(pRecovered && pRecovered->m_unknownClassName && pRecovered->m_pUnknownBase
-                                 ? ::lo6rs::detail::make_unknown(*pRecovered->m_pUnknownBase)
+    const auto* recovered_ptr = source.genericData();
+    auto obj_ptr = memory::share(recovered_ptr && recovered_ptr->m_unknownClassName && recovered_ptr->m_pUnknownBase
+                                 ? ::lo6rs::detail::make_unknown(*recovered_ptr->m_pUnknownBase)
                                  : source.classInfo().create());
     for (auto p_ptr : source.classInfo().properties()) {
         auto v = p_ptr->type().copyValue(p_ptr->address(source));
