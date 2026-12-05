@@ -25,24 +25,24 @@ struct CText : CLegacyText {
         for (long i = 0; i < s.iword(depthSlot()); ++i)
             detail::literal(s, "    ");
     }
-    static void begin_write(std::ostream& s) {
+    static void beginWrite(std::ostream& s) {
         detail::put(s, '{');
         ++s.iword(depthSlot());
     }
-    static void end_write(std::ostream& s) {
+    static void endWrite(std::ostream& s) {
         --s.iword(depthSlot());
         line(s);
         detail::put(s, '}');
     }
-    static void field_write(std::ostream& s, std::string_view name) {
+    static void fieldWrite(std::ostream& s, std::string_view name) {
         line(s);
         detail::quoted_write(s, name);
         detail::literal(s, " = ");
     }
-    static void field_end_write(std::ostream& s) {
+    static void fieldEndWrite(std::ostream& s) {
         detail::put(s, ';');
     }
-    static void write_preserved_header(std::ostream& s, std::string_view key,
+    static void writePreservedHeader(std::ostream& s, std::string_view key,
                                        std::string_view spelling, const CContext& c) {
         validatePreservedHeader(key, spelling, c);
         line(s);
@@ -51,7 +51,7 @@ struct CText : CLegacyText {
     static const CNamedFieldLayoutCodec& layoutCodec() {
         static const CNamedFieldLayoutCodec codec{
             &readLayoutSpace,
-            &begin_write,
+            &beginWrite,
             [](std::ostream& s, std::string_view key, std::string_view prefix,
                std::string_view spelling, const CContext& c) {
                 writeLayoutSpace(s, prefix, c);
@@ -63,29 +63,29 @@ struct CText : CLegacyText {
                     detail::literal(s, spelling);
                 }
             },
-            &field_end_write,
+            &fieldEndWrite,
             [](std::ostream& s, std::string_view closing, const CContext& c) {
                 --s.iword(depthSlot());
                 writeLayoutSpace(s, closing, c);
                 detail::put(s, '}');
             },
-            &field_write};
+            &fieldWrite};
         return codec;
     }
-    static void sequence_begin_write(std::ostream& s, std::size_t) {
+    static void sequenceBeginWrite(std::ostream& s, std::size_t) {
         detail::put(s, '[');
         ++s.iword(depthSlot());
         s.iword(emptySlot()) = 1;
     }
-    static void sequence_item_begin_write(std::ostream& s) {
+    static void sequenceItemBeginWrite(std::ostream& s) {
         s.iword(emptySlot()) = 0;
         line(s);
     }
-    static void sequence_item_write(std::ostream& s) {
+    static void sequenceItemWrite(std::ostream& s) {
         s.iword(emptySlot()) = 0;
         detail::put(s, ';');
     }
-    static void sequence_end_write(std::ostream& s) {
+    static void sequenceEndWrite(std::ostream& s) {
         --s.iword(depthSlot());
         if (!s.iword(emptySlot()))
             line(s);
@@ -93,30 +93,30 @@ struct CText : CLegacyText {
         s.iword(emptySlot()) = 0;
     }
     // The count is unused whenever sequence_has_item is present.
-    static std::size_t sequence_begin_read(std::istream& s) {
+    static std::size_t sequenceBeginRead(std::istream& s) {
         detail::expect(s, '[');
         return 0;
     }
-    static bool sequence_has_item(std::istream& s) {
+    static bool sequenceHasItem(std::istream& s) {
         s >> std::ws;
         if (s.peek() == EOF)
             throw CError("truncated sequence");
         return s.peek() != ']';
     }
-    static void tree_class_write(std::ostream& s, std::string_view name, const CContext& c) {
+    static void treeClassWrite(std::ostream& s, std::string_view name, const CContext& c) {
         if (name.size() > c.m_maxString)
             throw CError("tree class name limit exceeded");
         stringWrite(s, name);
         if (!name.empty())
             detail::put(s, ' ');
     }
-    static std::string tree_class_read(std::istream& s, const CContext& c) {
+    static std::string treeClassRead(std::istream& s, const CContext& c) {
         return stringRead(s, c.m_maxString);
     }
-    static void tree_finish_write(std::ostream& s) {
+    static void treeFinishWrite(std::ostream& s) {
         detail::put(s, '\n');
     }
-    static void tree_section_separator_read(std::istream& s) {
+    static void treeSectionSeparatorRead(std::istream& s) {
         s >> std::ws;
     }
     static const CInlineGraphFraming& inlineGraphCodec();
@@ -152,7 +152,7 @@ inline void text_object_field(std::ostream& s, std::string_view name, const CCon
 inline std::optional<CFieldHeader> text_object_header(std::istream& in, const CContext& c) {
     const auto& syntax = text_syntax(c);
     if (syntax.nativeGrammar())
-        return CText::next_field_header(in, c);
+        return CText::nextFieldHeader(in, c);
     in >> std::ws;
     if (in.peek() == syntax.m_objectClose)
         return std::nullopt;

@@ -162,7 +162,7 @@ int main() {
         }
         CHECK(replacements == 2);
         CContext recover;
-        recover.unknown_classes = UnknownClassPolicy::PRESERVE;
+        recover.m_unknownClasses = UnknownClassPolicy::PRESERVE;
         recover.m_unknownFields = UnknownFieldPolicy::PRESERVE;
         std::istringstream unknown_in(unknown);
         auto recovered = read_tree(unknown_in, format<CText>(), recover);
@@ -210,8 +210,8 @@ int main() {
         CHECK(first && second && first->m_pUnknownDefinitions &&
               first->m_pUnknownDefinitions == second->m_pUnknownDefinitions);
         CHECK(first->m_pUnknownDefinitions->m_instanceCount == 2);
-        CHECK(first->properties[0].m_pPromoted->get<double>() == 8.0);
-        CHECK(second->properties[0].m_pPromoted->get<double>() == 2.5);
+        CHECK(first->m_properties[0].m_pPromoted->get<double>() == 8.0);
+        CHECK(second->m_properties[0].m_pPromoted->get<double>() == 2.5);
         // Provider-backed staging and destination allocator preservation.
         using PairAllocator = std::pmr::polymorphic_allocator<std::pair<const int, int>>;
         using PmrMap = std::pmr::map<int, int>;

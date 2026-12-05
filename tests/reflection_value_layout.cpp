@@ -51,7 +51,7 @@ int main() try {
         exercise(type);
     auto type = integer_type<int>(1, 5, 3);
     CDynamicPropertySchema vocabulary{{"rank", type}};
-    check(vocabulary.require("rank").type == type, "valid descriptor rejected");
+    check(vocabulary.require("rank").m_pType == type, "valid descriptor rejected");
     CRuntimeDefinedClass cls({"GoodLayout", "Good Layout"}, &CObject::staticClassInfo());
     cls.addRuntimeProperty({"rank", "Rank"}, type);
     check(cls.ownProperties().size() == 1, "valid runtime property rejected");

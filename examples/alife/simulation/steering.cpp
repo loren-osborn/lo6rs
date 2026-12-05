@@ -22,9 +22,9 @@ void choose_targets(Creature& c, const Game& game, const Level& level) {
                 if (auto prey = dynamic_cast<const EcologicalCreature*>(other.get())) {
                     const auto& desired = observer->preferred_color;
                     const auto& actual = prey->color;
-                    d += (std::abs(int(desired.r) - int(actual.r)) +
-                          std::abs(int(desired.g) - int(actual.g)) +
-                          std::abs(int(desired.b) - int(actual.b))) /
+                    d += (std::abs(int(desired.m_r) - int(actual.m_r)) +
+                          std::abs(int(desired.m_g) - int(actual.m_g)) +
+                          std::abs(int(desired.m_b) - int(actual.m_b))) /
                          32;
                 } else
                     d += 24; // no known coloration

@@ -7,7 +7,7 @@ namespace alife {
 // Integer convolution with edge renormalization; no floating point feedback
 // in the field evolution. The palette is visual, not a concentration scale.
 void diffuse_image(CImage& image, const DiffusionKernel& kernel, int decay, const Level& level) {
-    auto& bytes = image.m_pixels.bytes;
+    auto& bytes = image.m_pixels.m_bytes;
     auto next = bytes;
     for (int y = 0; y < level.height; ++y)
         for (int x = 0; x < level.width; ++x) {
@@ -31,15 +31,15 @@ void diffuse(TrailGame& game, const Level& level) {
     diffuse_image(game.trails, game.kernel, game.decay, level);
 }
 int trail_bias(const TrailGame& game, const Creature& creature, int from, int to) {
-    const auto& bytes = game.trails.m_pixels.bytes;
+    const auto& bytes = game.trails.m_pixels.m_bytes;
     const int gain = static_cast<int>(game.sensitivity * 16.0);
     const auto policy = hunter(creature) ? TrailPolicy::follow : game.policy;
     const int bias = (int(bytes[to]) - int(bytes[from])) * gain / 16;
     // Acquired preferences are intentional instance properties in the
     // opt-in dynamic title mode, not part of the class or the inherited genome.
     for (const auto& entry : creature.dynamicProperties())
-        if (entry.key == "Trail response" && entry.tag == "trail-response")
-            return bias * entry.value.get<int>();
+        if (entry.m_key == "Trail response" && entry.m_tag == "trail-response")
+            return bias * entry.m_value.get<int>();
     if (auto evolving = dynamic_cast<const EvolvingTrailCreature*>(&creature))
         return bias * evolving->trail_response / 3;
     if (policy == TrailPolicy::ignore)
@@ -47,7 +47,7 @@ int trail_bias(const TrailGame& game, const Creature& creature, int from, int to
     return policy == TrailPolicy::avoid ? -bias : bias;
 }
 void record_trails(TrailGame& game, const Level& level) {
-    auto& bytes = game.trails.m_pixels.bytes;
+    auto& bytes = game.trails.m_pixels.m_bytes;
     for (const auto& c : game.creatures)
         if (!hunter(*c)) {
             auto& v = bytes[cell(level, c->x, c->y)];
@@ -55,7 +55,7 @@ void record_trails(TrailGame& game, const Level& level) {
             const int deposit = evolving ? game.deposit * evolving->emission / 3 : game.deposit;
             v = static_cast<std::uint8_t>(std::min(255, int(v) + deposit));
         }
-    auto& history = game.history.bytes;
+    auto& history = game.history.m_bytes;
     if (history.size() == 256)
         history.erase(history.begin());
     history.push_back(*std::max_element(bytes.begin(), bytes.end()));
@@ -79,13 +79,13 @@ int mating_bias(const ReproductiveGame& game, const Creature& c, int from, int t
     if (hunter(c)) {
         int sum = 0;
         for (const auto& field : game.mating_fields)
-            sum += int(field.m_pixels.bytes[to]) - int(field.m_pixels.bytes[from]);
+            sum += int(field.m_pixels.m_bytes[to]) - int(field.m_pixels.m_bytes[from]);
         return sum / 8; // predators eavesdrop on both mating channels
     }
     const auto* individual = dynamic_cast<const ReproductiveCreature*>(&c);
     if (!individual || !mating_ready(*individual))
         return 0;
-    const auto& bytes = game.mating_fields[1 - mating_index(individual->mating_type)].m_pixels.bytes;
+    const auto& bytes = game.mating_fields[1 - mating_index(individual->mating_type)].m_pixels.m_bytes;
     return (int(bytes[to]) - int(bytes[from])) * expression(individual->mating_response) / 8;
 }
 void record_mating_fields(ReproductiveGame& game, const Level& level) {
@@ -94,7 +94,7 @@ void record_mating_fields(ReproductiveGame& game, const Level& level) {
         if (!individual || !mating_ready(*individual))
             continue;
         auto& v = game.mating_fields[mating_index(individual->mating_type)]
-                      .m_pixels.bytes[cell(level, c->x, c->y)];
+                      .m_pixels.m_bytes[cell(level, c->x, c->y)];
         v = static_cast<std::uint8_t>(
             std::min(255, int(v) + 32 * expression(individual->mating_emission)));
     }

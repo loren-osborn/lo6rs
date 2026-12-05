@@ -68,7 +68,7 @@ int main() {
             serialization::read_object(ss, dst, *f);
             CHECK(dst.model == rock);
             CHECK(dst.alternatives == e.alternatives);
-            if (f->id == "text") {
+            if (f->m_id == "text") {
                 CHECK(ss.str().find("Rock") != std::string::npos);
                 CHECK(ss.str().find("Tree") != std::string::npos);
             }

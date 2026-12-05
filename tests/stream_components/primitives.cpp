@@ -28,11 +28,11 @@ void primitive_validation() {
         CHECK(lo6rs::serialization::detail::fixed_read<std::uint8_t>(bytes) == value);
     }
     auto text = CStreamValueConfiguration::text();
-    text.strings = length_prefixed_string(network_index32());
+    text.m_pStrings = length_prefixed_string(network_index32());
     THROWS(CCompiledStreamValues(text, StreamDocumentKind::TEXT, StreamPoolAvailability::ABSENT));
-    text.strings = dictionary_string();
+    text.m_pStrings = dictionary_string();
     THROWS(CCompiledStreamValues(text, StreamDocumentKind::TEXT, StreamPoolAvailability::ABSENT));
-    text.strings = hex_text_string(length_prefixed_string(network_index32()));
+    text.m_pStrings = hex_text_string(length_prefixed_string(network_index32()));
     CCompiledStreamValues compiled(text, StreamDocumentKind::TEXT, StreamPoolAvailability::ABSENT);
     CStreamValueSession session(compiled);
     CContext c;

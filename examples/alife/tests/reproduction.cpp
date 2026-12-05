@@ -43,13 +43,13 @@ void test_reproduction() {
     const auto p = cell(*world->level, a->x, a->y), q = cell(*world->level, b->x, b->y);
     auto& first = dynamic_cast<ReproductiveCreature&>(*a);
     first.mating_response = {2, 2};
-    world->mating_fields[1].m_pixels.bytes[q] = 80;
+    world->mating_fields[1].m_pixels.m_bytes[q] = 80;
     require(mating_bias(*world, *a, p, q) == 20 && mating_bias(*world, *b, q, p) == 0,
             "wrong mating channel response");
     first.mating_response = {0, 0};
     record_mating_fields(*world, *world->level);
-    require(world->mating_fields[0].m_pixels.bytes[p] == 0 &&
-                world->mating_fields[1].m_pixels.bytes[q] == 176,
+    require(world->mating_fields[0].m_pixels.m_bytes[p] == 0 &&
+                world->mating_fields[1].m_pixels.m_bytes[q] == 176,
             "mating signal not deposited");
     alife::advance(*world, 1);
     require(world->creatures.size() == 3 && world->sexual_births == 1 && world->clonal_births == 0,
@@ -151,7 +151,7 @@ void test_reproduction() {
         require(rejected, "invalid allele accepted");
         edit.select(*restored);
         auto image = restored->mating_fields[0];
-        image.m_pixels.bytes[0] = 255;
+        image.m_pixels.m_bytes[0] = 255;
         edit.editPath("mating_fields", {0}, image);
         require(restored->mating_fields[0] == image && edit.undo(),
                 "mating image edit/undo failed");
@@ -175,7 +175,7 @@ void test_reproduction() {
             require(rejected, "foreign parent alias survived persistence");
         }
         child->parents[0] = a;
-        world->mating_fields[0].width += 1;
+        world->mating_fields[0].m_width += 1;
         bool rejected = false;
         try {
             validate(*world);
@@ -183,7 +183,7 @@ void test_reproduction() {
             rejected = true;
         }
         require(rejected, "invalid mating raster dimensions accepted");
-        world->mating_fields[0].width -= 1;
+        world->mating_fields[0].m_width -= 1;
         validate(*world);
     }
     // An externally retained dead parent must cease to be a living reference.

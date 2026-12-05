@@ -35,7 +35,7 @@ inline std::uint64_t integer_max(CStreamIntegerShape shape) {
     if (shape.m_signedness != StreamSignedness::SIGNED_VALUE &&
         shape.m_signedness != StreamSignedness::UNSIGNED_VALUE)
         throw CError("invalid stream integer signedness");
-    switch (shape.bytes) {
+    switch (shape.m_bytes) {
     case 1:
         return UINT8_MAX;
     case 2:
@@ -82,7 +82,7 @@ public:
     void write(std::ostream& out, std::uint64_t bits, CStreamIntegerShape shape) const override {
         if (bits > integer_max(shape))
             throw CError("stream integer width exceeded");
-        switch (shape.bytes) {
+        switch (shape.m_bytes) {
         case 1:
             put<std::uint8_t>(out, bits, shape.m_signedness);
             break;
@@ -99,7 +99,7 @@ public:
     }
     std::uint64_t read(std::istream& in, CStreamIntegerShape shape) const override {
         (void)integer_max(shape);
-        switch (shape.bytes) {
+        switch (shape.m_bytes) {
         case 1:
             return get<std::uint8_t>(in, shape.m_signedness);
         case 2:

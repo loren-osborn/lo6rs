@@ -74,7 +74,7 @@ int main() {
             CHECK(dst.health == 42);
             CHECK(dst.max == 100);
             CHECK(dst.pos.x == 3 && dst.pos.y == 4);
-            if (f->id == "text") {
+            if (f->m_id == "text") {
                 CHECK(ss.str().find("Hit Points") != std::string::npos);
                 CHECK(ss.str().find("Old Y") < ss.str().find("Old X"));
                 CHECK(ss.str().find("Maximum") == std::string::npos);

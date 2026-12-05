@@ -31,16 +31,16 @@ inline CStreamValueConfiguration value_configuration(const CBinaryConfiguration&
     if (f.m_valueComponents)
         return *f.m_valueComponents;
     CStreamValueConfiguration c;
-    c.strings = string_component(f.strings);
+    c.m_pStrings = string_component(f.m_strings);
     for (std::size_t i = 1; i < c.m_roles.size(); ++i)
         c.m_roles[i] = string_component(f.representation(static_cast<StreamStringRole>(i)));
-    c.integers = f.integers == BinaryIntegerEncoding::ZIGZAG_VARUINT ? zigzag_integer()
+    c.m_pIntegers = f.m_integers == BinaryIntegerEncoding::ZIGZAG_VARUINT ? zigzag_integer()
                                                                      : little_endian_integer();
     return c;
 }
 struct CSectionLayout {
-    CStreamSectionPlan plan;
-    memory::Vector<std::size_t> slots;
+    CStreamSectionPlan m_plan;
+    memory::Vector<std::size_t> m_slots;
     memory::Vector<std::string> m_extraNames;
 };
 inline CSectionLayout section_layout(const CBinaryConfiguration& f,
@@ -54,7 +54,7 @@ inline CSectionLayout section_layout(const CBinaryConfiguration& f,
                 spec.m_readDependencies.end())
                 spec.m_readDependencies.push_back(name);
     };
-    for (auto section : f.sections) {
+    for (auto section : f.m_sections) {
         switch (section) {
         case BinarySection::STRINGS:
             specs.push_back({"strings", {}});
@@ -93,7 +93,7 @@ inline CSectionLayout section_layout(const CBinaryConfiguration& f,
             throw CError("missing stream section component");
         require_stream_representation(section->representation(), StreamDocumentKind::BINARY);
         auto spec = section->specification();
-        if (spec.name == "strings" || spec.name == "classes" || spec.name == "objects")
+        if (spec.m_name == "strings" || spec.m_name == "classes" || spec.m_name == "objects")
             throw CError("reserved binary section name");
         // Object reconstruction is not a section-state service. Do not accept
         // dependencies on reconstructed objects that would run too early.
@@ -101,7 +101,7 @@ inline CSectionLayout section_layout(const CBinaryConfiguration& f,
             spec.m_readDependencies.end())
             throw CError("custom section cannot depend on reconstructed objects");
         slots.push_back(3 + extra_names.size());
-        extra_names.push_back(spec.name);
+        extra_names.push_back(spec.m_name);
         specs.push_back(std::move(spec));
     }
     // Validate name uniqueness and dependency graph before applying ordering.
@@ -113,7 +113,7 @@ inline CSectionLayout section_layout(const CBinaryConfiguration& f,
         memory::Vector<std::size_t> ordered_slots;
         for (const auto& name : f.m_sectionOrder) {
             auto found = std::find_if(specs.begin(), specs.end(),
-                                      [&](const auto& spec) { return spec.name == name; });
+                                      [&](const auto& spec) { return spec.m_name == name; });
             if (found == specs.end())
                 throw CError("unknown stream section in physical order");
             ordered.push_back(*found);
@@ -137,7 +137,7 @@ inline std::size_t slot(BinarySection s) {
 }
 inline void validate(const CBinaryConfiguration& f) {
     std::array<bool, 3> have{};
-    for (auto s : f.sections) {
+    for (auto s : f.m_sections) {
         auto i = slot(s);
         if (have[i])
             throw CError("duplicate binary section");
@@ -146,7 +146,7 @@ inline void validate(const CBinaryConfiguration& f) {
     if (!have[2] || have[0] != f.usesStringDictionary() ||
         have[1] != (f.m_schemas == BinarySchemaSource::EMBEDDED))
         throw CError("binary configuration has missing or unused sections");
-    if ((!f.m_magic.empty() && f.m_magic.size() != 4) || (f.m_magic.empty() && f.sections.size() != 1))
+    if ((!f.m_magic.empty() && f.m_magic.size() != 4) || (f.m_magic.empty() && f.m_sections.size() != 1))
         throw CError("binary dictionaries require a four-byte magic and section header");
     if (f.m_magic.empty() &&
         (!f.m_extraSections.empty() || !f.m_sectionOrder.empty() || f.m_pHeaderComponent))
@@ -164,7 +164,7 @@ inline void validate(const CBinaryConfiguration& f) {
     if (f.m_schemas != BinarySchemaSource::EMBEDDED && f.m_evolution != BinarySchemaEvolution::EXACT)
         throw CError("external schema requires exact positional layout");
     for (auto mode :
-         {f.strings, f.representation(BinaryStringRole::CLASS_NAME),
+         {f.m_strings, f.representation(BinaryStringRole::CLASS_NAME),
           f.representation(BinaryStringRole::SCHEMA), f.representation(BinaryStringRole::ENUM_NAME),
           f.representation(BinaryStringRole::RESOURCE_NAME)}) {
         switch (mode) {
@@ -191,13 +191,13 @@ inline void validate(const CBinaryConfiguration& f) {
     auto valid_index = [](BinaryIndexEncoding e) {
         return e == BinaryIndexEncoding::FIXED32 || e == BinaryIndexEncoding::VARUINT;
     };
-    if (!valid_index(f.indices) || !valid_index(f.m_collectionCounts))
+    if (!valid_index(f.m_indices) || !valid_index(f.m_collectionCounts))
         throw CError("invalid index or collection count encoding");
-    if (f.integers != BinaryIntegerEncoding::FIXED_LITTLE_ENDIAN &&
-        f.integers != BinaryIntegerEncoding::ZIGZAG_VARUINT)
+    if (f.m_integers != BinaryIntegerEncoding::FIXED_LITTLE_ENDIAN &&
+        f.m_integers != BinaryIntegerEncoding::ZIGZAG_VARUINT)
         throw CError("invalid integer encoding");
-    if (f.references != BinaryReferenceEncoding::LEGACY_STRING &&
-        f.references != BinaryReferenceEncoding::NUMERIC)
+    if (f.m_references != BinaryReferenceEncoding::LEGACY_STRING &&
+        f.m_references != BinaryReferenceEncoding::NUMERIC)
         throw CError("invalid reference encoding");
     if (f.m_framing != BinaryFieldFraming::POSITIONAL &&
         f.m_framing != BinaryFieldFraming::LENGTH_PREFIXED)

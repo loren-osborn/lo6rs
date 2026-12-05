@@ -11,8 +11,8 @@ namespace lo6rs {
 /// Owns values at stable slots; deleting a value never recycles its index.
 template <class T, class Tag = T> class CList final : public CListBase {
     struct CEntry {
-        CName name;
-        T value;
+        CName m_name;
+        T m_value;
     };
     memory::Vector<memory::UniquePtr<CEntry>> m_entries;
     std::size_t m_count{};
@@ -49,16 +49,16 @@ public:
         return validId(i.value());
     }
     const CName& itemName(std::int32_t i) const override {
-        return entry(i).name;
+        return entry(i).m_name;
     }
     const void* itemAddress(std::int32_t i) const override {
-        return &entry(i).value;
+        return &entry(i).m_value;
     }
     const CType& elementType() const noexcept override {
         return *m_pElement;
     }
     const T& at(index_type i) const {
-        return entry(i.value()).value;
+        return entry(i.value()).m_value;
     }
     T& at(index_type i) {
         return const_cast<T&>(std::as_const(*this).at(i));
@@ -66,7 +66,7 @@ public:
     std::int32_t findId(std::string_view n, bool human = false) const override {
         for (std::size_t i = 0; i < m_entries.size(); ++i)
             if (m_entries[i]) {
-                const auto& name = m_entries[i]->name;
+                const auto& name = m_entries[i]->m_name;
                 if ((human ? name.m_human : name.m_programmatic) == n)
                     return static_cast<std::int32_t>(i);
             }
@@ -79,7 +79,7 @@ public:
         n.validate();
         for (const auto& existing : m_entries)
             if (existing &&
-                (existing->name.m_programmatic == n.m_programmatic || existing->name.m_human == n.m_human))
+                (existing->m_name.m_programmatic == n.m_programmatic || existing->m_name.m_human == n.m_human))
                 throw std::invalid_argument("duplicate item name");
         if (m_entries.size() >= static_cast<std::size_t>(INT32_MAX))
             throw std::overflow_error("list index exhausted");

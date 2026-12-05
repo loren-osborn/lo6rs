@@ -16,13 +16,13 @@ inline RecoveredMetadata recover_metadata(const CUnknownPropertySet& definition,
         throw CError("metadata entry limit exceeded");
     memory::UnorderedMap<std::string_view, std::size_t> counts;
     for (auto& value : values) {
-        if (value.key.size() > c.m_maxString || value.key.size() > remaining)
+        if (value.m_key.size() > c.m_maxString || value.m_key.size() > remaining)
             throw CError("metadata key limit exceeded");
-        remaining -= value.key.size();
-        if (value.bytes.size() > c.m_maxString || value.bytes.size() > remaining)
+        remaining -= value.m_key.size();
+        if (value.m_bytes.size() > c.m_maxString || value.m_bytes.size() > remaining)
             throw CError("metadata value byte limit exceeded");
-        remaining -= value.bytes.size();
-        ++counts[value.key];
+        remaining -= value.m_bytes.size();
+        ++counts[value.m_key];
     }
     const auto target = pProperty ? MetadataTarget::PROPERTY : MetadataTarget::CLASS_DEFINITION;
     auto probe = value_probe_context(c);
@@ -31,39 +31,39 @@ inline RecoveredMetadata recover_metadata(const CUnknownPropertySet& definition,
         // Resolve duplicate keys before moving/copying their backing strings.
         CRecoveredMetadata entry{value, RecoveredMetadataStatus::UNSUPPORTED_ENCODING,
                                  std::nullopt};
-        auto type = metadata_schema().find(value.key, target);
-        if (counts.at(value.key) != 1)
-            entry.status = RecoveredMetadataStatus::DUPLICATE_KEY;
+        auto type = metadata_schema().find(value.m_key, target);
+        if (counts.at(value.m_key) != 1)
+            entry.m_status = RecoveredMetadataStatus::DUPLICATE_KEY;
         else if (!type)
-            entry.status = RecoveredMetadataStatus::UNKNOWN_KEY;
+            entry.m_status = RecoveredMetadataStatus::UNKNOWN_KEY;
         else if (value.m_interpreted.has_value() ||
-                 (f.complete_generic_value && f.read_generic && f.write_generic &&
-                  value_candidate(*type->type, c.m_maxDepth))) {
+                 (f.m_pCompleteGenericValue && f.m_pReadGeneric && f.m_pWriteGeneric &&
+                  value_candidate(*type->m_pType, c.m_maxDepth))) {
             try {
                 auto interpreted =
                     value.m_interpreted.has_value()
                         ? value.m_interpreted
                         : decode_generic_candidate(
-                              *type->type, parse_generic_value(value.bytes, f, probe), f, probe);
-                type->type->validateBoxed(interpreted);
+                              *type->m_pType, parse_generic_value(value.m_bytes, f, probe), f, probe);
+                type->m_pType->validateBoxed(interpreted);
                 entry.m_validated =
-                    CMetadataValue{value.key, type->type->copyBoxed(interpreted), type->type};
-                entry.status = RecoveredMetadataStatus::VALID;
+                    CMetadataValue{value.m_key, type->m_pType->copyBoxed(interpreted), type->m_pType};
+                entry.m_status = RecoveredMetadataStatus::VALID;
             } catch (const CError&) {
-                entry.status = RecoveredMetadataStatus::INVALID_VALUE;
+                entry.m_status = RecoveredMetadataStatus::INVALID_VALUE;
             } catch (const std::invalid_argument&) {
-                entry.status = RecoveredMetadataStatus::INVALID_VALUE;
+                entry.m_status = RecoveredMetadataStatus::INVALID_VALUE;
             } catch (const std::out_of_range&) {
-                entry.status = RecoveredMetadataStatus::INVALID_VALUE;
+                entry.m_status = RecoveredMetadataStatus::INVALID_VALUE;
             } catch (const memory::bad_any_cast&) {
-                entry.status = RecoveredMetadataStatus::INVALID_VALUE;
+                entry.m_status = RecoveredMetadataStatus::INVALID_VALUE;
             } catch (const std::logic_error&) {
-                entry.status = RecoveredMetadataStatus::UNSUPPORTED_ENCODING;
+                entry.m_status = RecoveredMetadataStatus::UNSUPPORTED_ENCODING;
             }
         }
         // The independent interpreted value is an input aid, not retained
         // as a second unvalidated native value or owning reference.
-        entry.source.m_interpreted.reset();
+        entry.m_source.m_interpreted.reset();
         result.push_back(std::move(entry));
     }
     return result;

@@ -23,44 +23,44 @@ inline GenericSnapshot with_generic_added(const CObject& object, std::string_vie
     if (dynamic_property_schema() && key == dynamic_section_name)
         throw std::invalid_argument("reserved dynamic property section");
     for (auto& p : object.dynamicProperties())
-        if (p.key == key)
+        if (p.m_key == key)
             throw std::invalid_argument("generic property collides with dynamic property");
     auto after = generic_snapshot(object);
     if (!after) {
-        if (!pInitialFormat || !pInitialFormat->human_readable)
+        if (!pInitialFormat || !pInitialFormat->m_humanReadable)
             throw CError("no configured human-readable generic format");
         detail::check_format(*pInitialFormat);
         after.emplace();
-        after->format = pInitialFormat->id;
+        after->m_format = pInitialFormat->m_id;
         after->m_opaqueContext = opaque_context_key(*pInitialFormat, c);
-        after->schema = detail::field_schema(detail::fields(object.classInfo(), c));
-        after->order = after->schema;
+        after->m_schema = detail::field_schema(detail::fields(object.classInfo(), c));
+        after->m_order = after->m_schema;
     }
-    if (std::find(after->schema.begin(), after->schema.end(), key) != after->schema.end() ||
-        std::find(after->order.begin(), after->order.end(), key) != after->order.end() ||
-        std::any_of(after->properties.begin(), after->properties.end(),
-                    [&](auto& p) { return p.key == key; }))
+    if (std::find(after->m_schema.begin(), after->m_schema.end(), key) != after->m_schema.end() ||
+        std::find(after->m_order.begin(), after->m_order.end(), key) != after->m_order.end() ||
+        std::any_of(after->m_properties.begin(), after->m_properties.end(),
+                    [&](auto& p) { return p.m_key == key; }))
         throw std::invalid_argument("duplicate generic property name");
-    auto& format = generic_format(after->format);
+    auto& format = generic_format(after->m_format);
     require_opaque_context(*after, format, c);
     auto next = parse_generic_value(value, format, c);
-    after->order.emplace_back(key);
-    after->properties.emplace_back(key, std::move(next));
+    after->m_order.emplace_back(key);
+    after->m_properties.emplace_back(key, std::move(next));
     return after;
 }
 inline GenericSnapshot with_generic_erased(const CObject& object, std::string_view key) {
     auto after = generic_snapshot(object);
     if (!after)
         throw std::out_of_range("unknown generic property");
-    auto item = std::find_if(after->properties.begin(), after->properties.end(),
-                             [&](auto& p) { return p.key == key; });
-    if (item == after->properties.end())
+    auto item = std::find_if(after->m_properties.begin(), after->m_properties.end(),
+                             [&](auto& p) { return p.m_key == key; });
+    if (item == after->m_properties.end())
         throw std::out_of_range("unknown generic property");
-    after->properties.erase(item);
-    std::erase_if(after->order, [&](auto& name) { return name == key; });
-    if (after->layout)
-        after->layout->fields.erase(memory::String(key));
-    if (after->properties.empty() && !after->m_unknownClassName)
+    after->m_properties.erase(item);
+    std::erase_if(after->m_order, [&](auto& name) { return name == key; });
+    if (after->m_layout)
+        after->m_layout->m_fields.erase(memory::String(key));
+    if (after->m_properties.empty() && !after->m_unknownClassName)
         after.reset();
     return after;
 }

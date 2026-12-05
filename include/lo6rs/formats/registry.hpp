@@ -38,7 +38,7 @@ inline void check_format(const CFormat& f) {
 template <class T, class... F>
 void write_dispatch(std::tuple<F...>*, const CFormat& f, std::ostream& s, const T& v,
                     const CContext& c) {
-    bool matched = ((f.type == typeid(F) ? (CCodec<T, F>::write(s, v, c), true) : false) || ...);
+    bool matched = ((f.m_type == typeid(F) ? (CCodec<T, F>::write(s, v, c), true) : false) || ...);
     if (!matched)
         throw CError("format not configured");
 }
@@ -47,7 +47,7 @@ T read_dispatch(std::tuple<F...>*, const CFormat& f, std::istream& s, const CCon
     // Direct return via a temporary optional avoids requiring a default constructor.
     std::optional<T> result;
     bool matched =
-        ((f.type == typeid(F) ? (result.emplace(CCodec<T, F>::read(s, c)), true) : false) || ...);
+        ((f.m_type == typeid(F) ? (result.emplace(CCodec<T, F>::read(s, c)), true) : false) || ...);
     if (!matched)
         throw CError("format not configured");
     return std::move(*result);

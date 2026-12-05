@@ -57,8 +57,8 @@ read_tree_section(std::istream& s, std::size_t byte_count, const CFormat& f,
     memory::Vector<std::shared_ptr<CObject>> roots;
     memory::Vector<std::string> captured;
     while (bounded.remaining()) {
-        if (f.tree_section_separator_read)
-            f.tree_section_separator_read(in);
+        if (f.m_pTreeSectionSeparatorRead)
+            f.m_pTreeSectionSeparatorRead(in);
         if (in.bad() || in.fail() || (in.eof() && bounded.remaining()))
             throw CError("truncated tree section or invalid separator");
         if (!bounded.remaining())

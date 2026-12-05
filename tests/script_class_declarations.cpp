@@ -100,9 +100,9 @@ void produce(Host& host, const std::filesystem::path& dir) {
     const auto& native_b = *b;
     CHECK(typeid(native_a) == typeid(native_b));
     CHECK(dynamic_cast<Actor&>(*a).decide(15) == 2 && dynamic_cast<Actor&>(*b).decide(15) == 3);
-    CHECK(memory::any_cast<int>(hunter.metadata("version").value) == 3);
-    CHECK(memory::any_cast<Tag>(hunter.metadata("tag").value).code == 42);
-    CHECK(memory::any_cast<int>(hunter.property("threshold").metadata("priority").value) == 2);
+    CHECK(memory::any_cast<int>(hunter.metadata("version").m_value) == 3);
+    CHECK(memory::any_cast<Tag>(hunter.metadata("tag").m_value).code == 42);
+    CHECK(memory::any_cast<int>(hunter.property("threshold").metadata("priority").m_value) == 2);
     session->set(session->bind(*a), "threshold", 30.0);
     CHECK(dynamic_cast<Actor&>(*a).decide(15) == 1);
     auto& child = declarations.define(
@@ -177,11 +177,11 @@ void consume(Host& host, const std::filesystem::path& dir) {
             std::istringstream strict(bytes);
             rejects([&] { read_graph(strict, *formats_to_test[i]); });
             CContext recovery;
-            recovery.unknown_classes = UnknownClassPolicy::PRESERVE;
+            recovery.m_unknownClasses = UnknownClassPolicy::PRESERVE;
             recovery.m_unknownFields = UnknownFieldPolicy::PRESERVE;
             std::istringstream unresolved(bytes);
             auto unknown = read_graph(unresolved, *formats_to_test[i], recovery);
-            CHECK(unknown.unknown_classes().size() == 1);
+            CHECK(unknown.unknownClasses().size() == 1);
             std::ostringstream replay;
             write_graph(replay, unknown, *formats_to_test[i], recovery);
             CHECK(replay.str() == bytes);
@@ -191,7 +191,7 @@ void consume(Host& host, const std::filesystem::path& dir) {
         auto& actor = dynamic_cast<Actor&>(graph.root());
         CHECK(actor.decide(15) == 1);
         CHECK(actor.classInfo().property("threshold").get<int>(actor) == 30);
-        CHECK(graph.unknown_classes().empty() && loads == 1);
+        CHECK(graph.unknownClasses().empty() && loads == 1);
         std::ostringstream replay;
         write_graph(replay, graph, *formats_to_test[i], context);
         CHECK(replay.str() == bytes);

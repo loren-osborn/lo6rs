@@ -399,7 +399,7 @@ const CClassInfo& define_weighted_behavior() {
 
 CContext options;
 options.m_loadGraphClass = [](std::string_view name, const CFormat& codec) {
-    if (name == (codec.human_readable ? "Weighted Behavior" : "weightedBehavior"))
+    if (name == (codec.m_humanReadable ? "Weighted Behavior" : "weightedBehavior"))
         define_weighted_behavior();
     // Decline any other name, without registering anything.
 };
@@ -460,7 +460,7 @@ auto graph = read_graph_strict(input, format<CText>(), options);
 
 The existing inline `read_object` API still requires a destination instance.
 Late-bound class definitions in a graph are not embedded in its serialized data.
-Compatibility profiles still use the preselected `CContext::profiles` mapping;
+Compatibility profiles still use the preselected `CContext::m_profiles` mapping;
 there is not yet a separate profile-selection protocol for a newly loaded class.
 
 ## Test-driven acceptance

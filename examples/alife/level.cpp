@@ -19,9 +19,9 @@ void validate_zone(const Level& level, const FertilityZone& zone) {
     for (std::size_t i = 0; i < zone.vertices.size(); ++i) {
         const auto& a = zone.vertices[i];
         const auto& b = zone.vertices[(i + 1) % zone.vertices.size()];
-        require(inside(level, a.x, a.y) && inside(level, b.x, b.y) && a != b,
+        require(inside(level, a.m_x, a.m_y) && inside(level, b.m_x, b.m_y) && a != b,
                 "invalid fertility vertex");
-        area += a.x * b.y - b.x * a.y;
+        area += a.m_x * b.m_y - b.m_x * a.m_y;
     }
     require(area != 0, "degenerate fertility polygon");
 }

@@ -9,9 +9,9 @@
 namespace lo6rs::serialization {
 /// Value-codec bindings before validation; role-specific strings override the default.
 struct CStreamValueConfiguration {
-    std::shared_ptr<const CStreamStringCodec> strings;
+    std::shared_ptr<const CStreamStringCodec> m_pStrings;
     std::array<std::shared_ptr<const CStreamStringCodec>, 5> m_roles{};
-    std::shared_ptr<const CStreamIntegerCodec> integers;
+    std::shared_ptr<const CStreamIntegerCodec> m_pIntegers;
     void bindString(StreamStringRole role, std::shared_ptr<const CStreamStringCodec> pCodec) {
         auto i = static_cast<std::size_t>(role);
         if (i >= m_roles.size())
@@ -40,10 +40,10 @@ class CCompiledStreamValues {
 public:
     CCompiledStreamValues(const CStreamValueConfiguration& c, StreamDocumentKind kind,
                          StreamPoolAvailability pool_available)
-        : m_pIntegers(c.integers) {
+        : m_pIntegers(c.m_pIntegers) {
         if (kind != StreamDocumentKind::TEXT && kind != StreamDocumentKind::BINARY)
             throw CError("invalid stream document kind");
-        if (!m_pIntegers || !c.strings)
+        if (!m_pIntegers || !c.m_pStrings)
             throw CError("missing stream value binding");
         require_stream_representation(m_pIntegers->representation(), kind);
         const auto boundary_context = kind == StreamDocumentKind::TEXT
@@ -51,11 +51,11 @@ public:
                                           : StreamBoundaryContext::CONSECUTIVE_VALUES;
         require_stream_boundary(m_pIntegers->boundaryContract(), boundary_context);
         for (std::size_t i = 0; i < m_strings.size(); ++i) {
-            m_strings[i] = c.m_roles[i] ? c.m_roles[i] : c.strings;
+            m_strings[i] = c.m_roles[i] ? c.m_roles[i] : c.m_pStrings;
             require_stream_representation(m_strings[i]->representation(), kind);
             auto string_boundary = m_strings[i]->boundaryContract();
             require_stream_boundary(string_boundary, boundary_context);
-            if (string_boundary.kind == StreamBoundaryKind::SCHEMA_EXTENT)
+            if (string_boundary.m_kind == StreamBoundaryKind::SCHEMA_EXTENT)
                 throw CError("stream string requires an extent not supplied by its semantic API");
             m_dependencies[i] = m_strings[i]->sectionDependencies();
             switch (m_strings[i]->poolRequirement()) {
@@ -104,7 +104,7 @@ public:
     CStreamValueSession(const CCompiledStreamValues& values, CStreamStringServices services = {},
                        StreamOpaquePolicy opaque = StreamOpaquePolicy::REJECT)
         : m_values(values), m_services(services), m_opaque(opaque) {
-        if (values.needsPool() && (!services.pool || !services.indices))
+        if (values.needsPool() && (!services.m_pPool || !services.m_pIndices))
             throw CError("missing stream session dictionary services");
     }
     const CStreamStringServices& services() const noexcept {

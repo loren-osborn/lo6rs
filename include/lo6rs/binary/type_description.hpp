@@ -52,10 +52,10 @@ inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f,
     case TypeKind::BITFIELD: {
         CBinaryTypeLayout result{"bitfield", {std::to_string(t.size() * 8)}, {}};
         for (auto& m : t.bitfieldMembers()) {
-            result.children.push_back({"member",
-                                       {std::string(m.name.m_programmatic), std::to_string(m.offset),
-                                        std::to_string(m.width)},
-                                       {nested(m.type.get())}});
+            result.m_children.push_back({"member",
+                                       {std::string(m.m_name.m_programmatic), std::to_string(m.m_offset),
+                                        std::to_string(m.m_width)},
+                                       {nested(m.m_pType.get())}});
         }
         return result;
     }

@@ -118,7 +118,7 @@ int main() {
                 auto c = std::move(b);
                 CHECK(im.count(0) == 2);
                 auto invalid = b.try_set(-1, [](auto&, int, int) {});
-                CHECK(!invalid.success && invalid.error && invalid.index == -1);
+                CHECK(!invalid.m_success && invalid.m_error && invalid.m_index == -1);
                 CHECK(*c == 0 && loads == 1);
             }
             CHECK(im.count(0) == 1 && im.purge() == 0);
@@ -142,7 +142,7 @@ int main() {
             CHECK(o.model.index() == a && m.count(a) == 1 && !m.resident(a) && o.calls == 1);
             o.fail = true;
             auto r = o.change(b);
-            CHECK(!r.success && r.index == a && r.error && m.count(a) == 1 && m.count(b) == 0);
+            CHECK(!r.m_success && r.m_index == a && r.m_error && m.count(a) == 1 && m.count(b) == 0);
             THROWS(o.set(b));
             o.fail = false;
             {
@@ -200,7 +200,7 @@ int main() {
             ModelRef source(a);
             auto hold = source.borrow();
             CHECK(m.count(a) == 2 && *hold == 1);
-            CHECK(source.try_set(c, [](auto&, int, int) {}).success);
+            CHECK(source.try_set(c, [](auto&, int, int) {}).m_success);
             CHECK(m.count(a) == 1 && m.count(c) == 1);
             CHECK(m.purge() == 0 && *hold == 1);
             THROWS(m.erase(a));

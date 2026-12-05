@@ -21,14 +21,14 @@ class CHistory {
     bool m_grouping = false, m_applying = false;
     enum class Replay { UNDO, REDO };
     struct CMutationScope {
-        bool& flag;
-        explicit CMutationScope(bool& active) : flag(active) {
-            if (flag)
+        bool& m_flag;
+        explicit CMutationScope(bool& active) : m_flag(active) {
+            if (m_flag)
                 throw std::logic_error("reentrant editor mutation");
-            flag = true;
+            m_flag = true;
         }
         ~CMutationScope() {
-            flag = false;
+            m_flag = false;
         }
     };
     // Undo a batch in reverse edit order; redo in forward order. Preserve
@@ -37,27 +37,27 @@ class CHistory {
     static void applyBatch(const Batch& batch, Replay direction) {
         const bool forward = direction == Replay::REDO;
         struct CApplied {
-            std::size_t index;
-            memory::any previous;
+            std::size_t m_index;
+            memory::any m_previous;
         };
         memory::Vector<CApplied> applied;
         applied.reserve(batch.size());
         for (auto& c : batch)
-            (void)c.object.get();
+            (void)c.m_object.get();
         try {
             for (std::size_t k = 0; k < batch.size(); ++k) {
                 auto i = forward ? k : batch.size() - 1 - k;
                 auto& c = batch[i];
                 auto previous = c.snapshot();
-                c.apply(forward ? c.after : c.before, previous);
+                c.apply(forward ? c.m_after : c.m_before, previous);
                 applied.push_back({i, std::move(previous)});
             }
         } catch (...) {
             try {
                 for (auto i = applied.rbegin(); i != applied.rend(); ++i) {
-                    auto& c = batch[i->index];
+                    auto& c = batch[i->m_index];
                     auto current = c.snapshot();
-                    c.apply(i->previous, current);
+                    c.apply(i->m_previous, current);
                 }
             } catch (...) {
                 throw std::runtime_error("editor batch rollback failed");
@@ -75,18 +75,18 @@ public:
         CMutationScope scope(m_applying);
         if (m_grouping) {
             m_pending.reserve(m_pending.size() + 1);
-            change.apply(change.after, change.before);
+            change.apply(change.m_after, change.m_before);
             m_pending.push_back(std::move(change));
         } else if (m_retention == HistoryRetention::RETAIN) {
             Batch batch;
             batch.reserve(1);
             m_undo.reserve(m_undo.size() + 1);
-            change.apply(change.after, change.before);
+            change.apply(change.m_after, change.m_before);
             batch.push_back(std::move(change));
             m_undo.push_back(std::move(batch));
             m_redo.clear();
         } else
-            change.apply(change.after, change.before);
+            change.apply(change.m_after, change.m_before);
     }
     void requireNoGroup() const {
         if (m_applying)

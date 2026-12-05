@@ -29,24 +29,24 @@ class CCompiledBinaryFormat {
     // Member order destroys the Context before the session. Neither may move:
     // the session contains self-referential dictionary and stream services.
     struct COperation {
-        binary_detail::CSession session;
-        CContext context;
+        binary_detail::CSession m_session;
+        CContext m_context;
 
         // A prepared direct-read copy can be moved in after the session has
         // observed it. Other operations retain the original options/copy split.
         template <class Options>
         COperation(const CCompiledBinaryFormat& format, StreamDirection direction, Options&& options,
                   DocumentMode mode, std::shared_ptr<const COpaqueStreamProvenance> pProvenance = {})
-            : session(format.m_configuration, format.m_values, format.m_layout, *format.m_pIndex,
+            : m_session(format.m_configuration, format.m_values, format.m_layout, *format.m_pIndex,
                       *format.m_pCollection, *format.m_pFraming, direction, options),
-              context(std::forward<Options>(options)) {
+              m_context(std::forward<Options>(options)) {
             // Recovery seeding sees the original options, not bound services.
             if (direction == StreamDirection::WRITE)
-                session.seedRecovery(std::move(pProvenance), context, recoveryKind(mode));
-            context.m_pBinaryDocument = &session;
-            context.m_pStreamValues = &session.values();
-            context.m_pStreamCollections = format.m_pPropertyCollections.get();
-            context.m_pStreamGraphEnvelope = format.m_configuration.m_pGraphEnvelope.get();
+                m_session.seedRecovery(std::move(pProvenance), m_context, recoveryKind(mode));
+            m_context.m_pBinaryDocument = &m_session;
+            m_context.m_pStreamValues = &m_session.values();
+            m_context.m_pStreamCollections = format.m_pPropertyCollections.get();
+            m_context.m_pStreamGraphEnvelope = format.m_configuration.m_pGraphEnvelope.get();
         }
         COperation(const COperation&) = delete;
         COperation& operator=(const COperation&) = delete;
@@ -113,8 +113,8 @@ class CCompiledBinaryFormat {
                           binary_detail::flags(m_configuration, mode, c, dynamic_property_schema() != nullptr));
     }
     struct CParsed {
-        std::string objects;
-        CBinaryDocumentInfo info;
+        std::string m_objects;
+        CBinaryDocumentInfo m_info;
     };
     CParsed parseDocument(std::istream& in, binary_detail::CSession& session, const CContext& c,
                           std::optional<DocumentMode> mode) const {
@@ -122,20 +122,20 @@ class CCompiledBinaryFormat {
                                                          dynamic_property_schema() != nullptr);
         auto parsed = transport().read(in, c.m_maxGraphBytes, mode, expected_flags);
         const bool inspect = !mode;
-        session.decodeSections(parsed.sections, c,
-                                bool(parsed.header.flags & binary_detail::dynamic_vocabulary_flag),
+        session.decodeSections(parsed.m_sections, c,
+                                bool(parsed.m_header.m_flags & binary_detail::dynamic_vocabulary_flag),
                                 inspect ? binary_detail::SchemaReadMode::INSPECT_ONLY
                                         : binary_detail::SchemaReadMode::RECONCILE_NATIVE);
         CBinaryDocumentInfo info;
         if (inspect)
             info = session.info();
-        const auto& offsets = parsed.header.offsets;
+        const auto& offsets = parsed.m_header.m_offsets;
         std::copy_n(offsets.begin(), 3, info.m_sectionOffsets.begin());
         if (inspect)
             for (std::size_t i = 3; i < offsets.size(); ++i)
                 info.m_extraSectionOffsets.emplace(m_layout.m_extraNames[i - 3], offsets[i]);
-        info.size = parsed.header.total;
-        return {std::move(parsed.sections[2]), std::move(info)};
+        info.m_size = parsed.m_header.m_total;
+        return {std::move(parsed.m_sections[2]), std::move(info)};
     }
 
 public:
@@ -146,8 +146,8 @@ public:
                   m_configuration.usesStringDictionary() ? StreamPoolAvailability::AVAILABLE
                                               : StreamPoolAvailability::ABSENT),
           m_layout(binary_detail::section_layout(m_configuration, m_values)),
-          m_pIndex(m_configuration.index_component ? m_configuration.index_component
-                                    : binary_detail::index_component(m_configuration.indices)),
+          m_pIndex(m_configuration.m_pIndexComponent ? m_configuration.m_pIndexComponent
+                                    : binary_detail::index_component(m_configuration.m_indices)),
           m_pCollection(m_configuration.m_pCountComponent ? m_configuration.m_pCountComponent
                                          : binary_detail::index_component(m_configuration.m_collectionCounts)),
           m_pFraming(m_configuration.m_pFieldComponent                             ? m_configuration.m_pFieldComponent
@@ -178,7 +178,7 @@ public:
             m_pFraming->skipping() != StreamFieldSkipping::UNSUPPORTED)
             throw CError("invalid field skipping capability");
         if (m_pFraming->skipping() == StreamFieldSkipping::SUPPORTED &&
-            m_pFraming->boundaryContract().kind == StreamBoundaryKind::DELEGATED)
+            m_pFraming->boundaryContract().m_kind == StreamBoundaryKind::DELEGATED)
             throw CError("delegated field cannot advertise independent skipping");
         if (m_configuration.m_extraSections.empty() && m_values.needsPool() != m_configuration.usesStringDictionary())
             throw CError("binary string section does not match component dependencies");
@@ -217,7 +217,7 @@ public:
         auto document = parseDocument(in, session, c, DocumentMode::GRAPH);
         if (c.m_unknownFields == UnknownFieldPolicy::PRESERVE)
             session.prepareRecovery(c, binary_detail::RecoveryDocumentKind::GRAPH);
-        std::istringstream body(std::move(document.objects));
+        std::istringstream body(std::move(document.m_objects));
         auto result = detail::read_graph_with_plan(body, format<CBinary>(), c, plan);
         binary_detail::require_end(body);
         result.m_pStreamProvenance = session.capturedProvenance();
@@ -248,7 +248,7 @@ public:
         auto document = parseDocument(in, session, c, DocumentMode::TREE);
         if (c.m_unknownFields == UnknownFieldPolicy::PRESERVE)
             session.prepareRecovery(c, binary_detail::RecoveryDocumentKind::TREE);
-        std::istringstream body(std::move(document.objects));
+        std::istringstream body(std::move(document.m_objects));
         auto pResult = serialization::read_tree(body, format<CBinary>(), c, expected);
         binary_detail::require_end(body);
         session.attachRootProvenance(*pResult);
@@ -291,8 +291,8 @@ public:
             throw CError("configured binary section extent mismatch");
         if (c.m_unknownFields == UnknownFieldPolicy::PRESERVE)
             session.prepareRecovery(c, binary_detail::RecoveryDocumentKind::TREE);
-        auto body_size = document.objects.size();
-        std::istringstream body(std::move(document.objects));
+        auto body_size = document.m_objects.size();
+        std::istringstream body(std::move(document.m_objects));
         auto roots =
             serialization::read_tree_section(body, body_size, format<CBinary>(), c, expected);
         for (auto& root : roots)
@@ -351,7 +351,7 @@ public:
             throw CError("configured binary object extent mismatch");
         if (c.m_unknownFields == UnknownFieldPolicy::PRESERVE)
             session.prepareRecovery(c, binary_detail::RecoveryDocumentKind::DIRECT_OBJECT);
-        std::istringstream body(std::move(document.objects));
+        std::istringstream body(std::move(document.m_objects));
         if (session.readClass(body, c) != binary_detail::class_name(object.classInfo(), c))
             throw CError("direct binary object class mismatch");
         detail::read_object_checked(
@@ -368,7 +368,7 @@ public:
         fresh(c);
         binary_detail::CSession session(m_configuration, m_values, m_layout, *m_pIndex, *m_pCollection, *m_pFraming,
                                        StreamDirection::READ, c);
-        return parseDocument(in, session, c, std::nullopt).info;
+        return parseDocument(in, session, c, std::nullopt).m_info;
     }
 };
 inline const CCompiledBinaryFormat& default_binary_format() {

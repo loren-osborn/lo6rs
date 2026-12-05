@@ -10,7 +10,7 @@ namespace lo6rs::serialization {
 class CStreamIndexCodec;
 /// Section identity and dependencies required before reading or finalization.
 struct CStreamSectionSpec {
-    std::string name;
+    std::string m_name;
     memory::Vector<std::string> m_readDependencies;
 };
 // Physical order is the declaration order. Read dependencies are a DAG;
@@ -26,7 +26,7 @@ public:
         : m_sections(std::move(sections)) {
         memory::UnorderedMap<std::string, std::size_t> names;
         for (std::size_t i = 0; i < m_sections.size(); ++i)
-            if (m_sections[i].name.empty() || !names.emplace(m_sections[i].name, i).second)
+            if (m_sections[i].m_name.empty() || !names.emplace(m_sections[i].m_name, i).second)
                 throw CError("empty or duplicate stream section name");
         memory::Vector<memory::Vector<std::size_t>> dependencies(m_sections.size());
         for (std::size_t i = 0; i < m_sections.size(); ++i) {
@@ -105,13 +105,13 @@ public:
 };
 /// Borrowed services; their owners must outlive the string operations using them.
 struct CStreamStringServices {
-    CStreamStringPool* pool = nullptr;
-    const CStreamIndexCodec* indices = nullptr;
-    const CStreamSectionStates* sections = nullptr;
+    CStreamStringPool* m_pPool = nullptr;
+    const CStreamIndexCodec* m_pIndices = nullptr;
+    const CStreamSectionStates* m_pSections = nullptr;
     CStreamSectionState& section(std::string_view name) const {
-        if (!sections)
+        if (!m_pSections)
             throw CError("missing stream section services");
-        return sections->at(name);
+        return m_pSections->at(name);
     }
 };
 } // namespace lo6rs::serialization

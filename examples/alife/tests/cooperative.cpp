@@ -137,7 +137,7 @@ void test_cooperative_colony() {
         std::vector<std::string> initial;
         for (auto f : codecs) {
             initial.push_back(encode(*game, *f, false));
-            std::cout << f->id << " dense save (" << population
+            std::cout << f->m_id << " dense save (" << population
                       << " creatures): " << initial.back().size() << " bytes\n";
         }
         std::cerr << "cooperative acceptance: dense colony simulation\n";

@@ -13,18 +13,18 @@ void graph_and_schema() {
     auto bytes = graph_bytes(f, a, counted);
     CHECK(CEntry::getter_calls == 2); // exactly once per object's selected property
     auto info = inspect(f, bytes);
-    CHECK(info.classes.size() == 3);
-    CHECK(info.classes[1].name == "Base" && info.classes[2].name == "Entry");
-    CHECK(info.classes[1].parent == 0 && info.classes[2].parent == 1);
-    CHECK(info.classes[1].properties.size() == 1 && info.classes[2].properties.size() == 3);
-    CHECK(info.classes[2].properties[1].type.tag == "sequence");
-    CHECK(info.classes[2].properties[1].type.children.at(0).tag == "string");
-    CHECK(std::count(info.strings.begin(), info.strings.end(), "repeat") == 1);
-    CHECK(std::count(info.strings.begin(), info.strings.end(), std::string("a\0b", 3)) == 1);
-    CHECK(std::find(info.strings.begin(), info.strings.end(), "1") == info.strings.end());
+    CHECK(info.m_classes.size() == 3);
+    CHECK(info.m_classes[1].m_name == "Base" && info.m_classes[2].m_name == "Entry");
+    CHECK(info.m_classes[1].m_parent == 0 && info.m_classes[2].m_parent == 1);
+    CHECK(info.m_classes[1].m_properties.size() == 1 && info.m_classes[2].m_properties.size() == 3);
+    CHECK(info.m_classes[2].m_properties[1].m_type.m_tag == "sequence");
+    CHECK(info.m_classes[2].m_properties[1].m_type.m_children.at(0).m_tag == "string");
+    CHECK(std::count(info.m_strings.begin(), info.m_strings.end(), "repeat") == 1);
+    CHECK(std::count(info.m_strings.begin(), info.m_strings.end(), std::string("a\0b", 3)) == 1);
+    CHECK(std::find(info.m_strings.begin(), info.m_strings.end(), "1") == info.m_strings.end());
     CHECK(info.m_sectionOffsets[0] == 44 && info.m_sectionOffsets[0] < info.m_sectionOffsets[1] &&
           info.m_sectionOffsets[1] < info.m_sectionOffsets[2]);
-    CHECK(info.size == bytes.size());
+    CHECK(info.m_size == bytes.size());
     auto g = load_graph(f, bytes);
     check_graph(g, a, b);
     CHECK(graph_bytes(f, g.root()) == bytes);
@@ -63,7 +63,7 @@ void graph_and_schema() {
     auto addressed = load_graph(f, address_bytes, addresses);
     check_graph(addressed, a, b);
     THROWS(load_graph(f, address_bytes));
-    CHECK(inspect(f, address_bytes).classes.size() == 3); // no identity context needed to inspect
+    CHECK(inspect(f, address_bytes).m_classes.size() == 3); // no identity context needed to inspect
 }
 void independent_field_boundaries() {
     CEntry a, b;

@@ -11,29 +11,29 @@ namespace lo6rs::serialization {
 /// Semantic wire shape, not native memory layout or RTTI. Custom descriptors
 /// must supply a stable shape identifier and parameters for their own codecs.
 struct CBinaryTypeLayout {
-    std::string tag;
+    std::string m_tag;
     memory::Vector<std::string> m_settings;
-    memory::Vector<CBinaryTypeLayout> children;
+    memory::Vector<CBinaryTypeLayout> m_children;
     bool operator==(const CBinaryTypeLayout&) const = default;
 };
 struct CBinaryPropertyLayout {
-    std::string name;
-    CBinaryTypeLayout type;
+    std::string m_name;
+    CBinaryTypeLayout m_type;
     bool operator==(const CBinaryPropertyLayout&) const = default;
 };
 /// Parent-first class entry with only locally declared serialized properties.
 struct CBinaryClassLayout {
-    std::string name;
-    std::optional<std::size_t> parent;
-    memory::Vector<CBinaryPropertyLayout> properties;
+    std::string m_name;
+    std::optional<std::size_t> m_parent;
+    memory::Vector<CBinaryPropertyLayout> m_properties;
 };
 /// Inspected dictionaries and physical section offsets; no native objects are created.
 struct CBinaryDocumentInfo {
-    memory::Vector<std::string> strings;
-    memory::Vector<CBinaryClassLayout> classes;
-    memory::Vector<CBinaryPropertyLayout> dynamic_types;
+    memory::Vector<std::string> m_strings;
+    memory::Vector<CBinaryClassLayout> m_classes;
+    memory::Vector<CBinaryPropertyLayout> m_dynamicTypes;
     std::array<std::uint64_t, 3> m_sectionOffsets{};
     memory::Map<std::string, std::uint64_t> m_extraSectionOffsets;
-    std::uint64_t size{};
+    std::uint64_t m_size{};
 };
 } // namespace lo6rs::serialization

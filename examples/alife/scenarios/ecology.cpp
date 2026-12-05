@@ -44,15 +44,15 @@ std::shared_ptr<Game> ecology_demo() {
 // Exercise geometry, color, raw aliases and packed policies in actual behavior.
 void initialize_trail_image(TrailGame& game) {
     auto& image = game.trails;
-    image.width = static_cast<unsigned>(game.level->width);
-    image.height = static_cast<unsigned>(game.level->height);
-    image.format = PixelFormat::INDEXED8;
-    image.m_pixels.bytes.resize(image.width * image.height);
+    image.m_width = static_cast<unsigned>(game.level->width);
+    image.m_height = static_cast<unsigned>(game.level->height);
+    image.m_format = PixelFormat::INDEXED8;
+    image.m_pixels.m_bytes.resize(image.m_width * image.m_height);
     for (int i = 0; i < 256; ++i) {
-        image.m_palette.bytes.push_back(0);
-        image.m_palette.bytes.push_back(static_cast<std::uint8_t>(i));
-        image.m_palette.bytes.push_back(0);
-        image.m_palette.bytes.push_back(255);
+        image.m_palette.m_bytes.push_back(0);
+        image.m_palette.m_bytes.push_back(static_cast<std::uint8_t>(i));
+        image.m_palette.m_bytes.push_back(0);
+        image.m_palette.m_bytes.push_back(255);
     }
 }
 std::shared_ptr<TrailGame> trail_demo() {

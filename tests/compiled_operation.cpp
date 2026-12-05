@@ -87,7 +87,7 @@ static void component_plan_once() {
     CCompiledBinaryFormat f(config);
     auto before = envelope->queries;
     CContext caller;
-    caller.format_state = 123;
+    caller.m_formatState = 123;
     std::ostringstream out;
     f.write_graph(out, root, caller);
     CHECK(envelope->queries == before + 1);
@@ -98,7 +98,7 @@ static void component_plan_once() {
     f.write_graph(again, graph, caller);
     CHECK(envelope->queries == before + 3 && again.str() == out.str());
     CHECK(!caller.hasRepresentationServices() && !caller.hasTraversalServices());
-    CHECK(memory::any_cast<int>(caller.format_state) == 123);
+    CHECK(memory::any_cast<int>(caller.m_formatState) == 123);
     envelope->mode = static_cast<StreamGraphBodyMode>(99);
     std::istringstream invalid(out.str());
     rejects([&] { (void)f.read_graph_strict(invalid, caller); });

@@ -37,7 +37,7 @@ inline void CSession::editBitfieldText(std::string_view n, std::string_view memb
     auto p = reflected(n);
     auto& field = p.type().bitfieldMember(member);
     std::istringstream in{std::string(text)};
-    auto next = field.type->readDefault(in, readableFormat(), context());
+    auto next = field.m_pType->readDefault(in, readableFormat(), context());
     require_end(in);
     editBitfield(n, member, next);
 }

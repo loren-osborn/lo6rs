@@ -106,7 +106,7 @@ struct CDuktapeEngine::CImpl {
                 } else if constexpr (std::same_as<T, CObjectToken>) {
                     push_string(c, "object");
                     duk_put_prop_index(c, a, 0);
-                    duk_push_number(c, static_cast<double>(x.id));
+                    duk_push_number(c, static_cast<double>(x.m_id));
                 } else if constexpr (std::same_as<T, CListToken>) {
                     push_string(c, "list");
                     duk_put_prop_index(c, a, 0);
@@ -200,14 +200,14 @@ struct CDuktapeEngine::CImpl {
             auto payload = duk_push_array(c);
             auto fields = duk_push_array(c);
             unsigned j = 0;
-            for (auto& p : d.properties) {
+            for (auto& p : d.m_properties) {
                 push_string(c, p.m_programmatic);
                 duk_put_prop_index(c, fields, j++);
             }
             duk_put_prop_index(c, payload, 0);
             auto methods = duk_push_array(c);
             j = 0;
-            for (auto& m : d.methods) {
+            for (auto& m : d.m_methods) {
                 push_string(c, m.m_programmatic);
                 duk_put_prop_index(c, methods, j++);
             }
@@ -309,10 +309,10 @@ CDuktapeEngine::CDuktapeEngine() : m_pImpl(memory::make_unique<CImpl>()) {}
 CDuktapeEngine::CDuktapeEngine(CSession& session) : m_pImpl(memory::make_unique<CImpl>(&session)) {}
 CDuktapeEngine::~CDuktapeEngine() = default;
 void CDuktapeEngine::bind(std::string_view name, CObject& o) {
-    m_pImpl->bind_global(name, "__lo6rs_wrap", m_pImpl->bridge.session.bind(o).id);
+    m_pImpl->bind_global(name, "__lo6rs_wrap", m_pImpl->bridge.session.bind(o).m_id);
 }
 void CDuktapeEngine::bind(std::string_view name, const CObject& o) {
-    m_pImpl->bind_global(name, "__lo6rs_wrap", m_pImpl->bridge.session.bind(o).id);
+    m_pImpl->bind_global(name, "__lo6rs_wrap", m_pImpl->bridge.session.bind(o).m_id);
 }
 void CDuktapeEngine::bind_list_item(std::string_view name, const CListBase& list,
                                    std::int32_t index) {

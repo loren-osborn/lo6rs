@@ -106,13 +106,13 @@ inline std::shared_ptr<CObject> read(std::string text, CContext c = {}) {
 }
 inline CContext preserve_classes() {
     CContext c;
-    c.unknown_classes = UnknownClassPolicy::PRESERVE;
+    c.m_unknownClasses = UnknownClassPolicy::PRESERVE;
     return c;
 }
 void roundtrip();
 void opaque_layout();
 void independent_edits();
-void unknown_classes();
+void unknownClasses();
 void narrowing();
 void population();
 void embedded_population(const std::string& known_forest, const CContext& known_recovery,

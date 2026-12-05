@@ -103,8 +103,8 @@ inline void CSession::editCompositeText(std::string_view name, std::istream& inp
 inline bool CSession::editCompositeInteractively(std::string_view name, CBackend& backend) {
     auto c = compositeNamed(name);
     (void)selected();
-    if (c.control) {
-        auto values = c.control(*this, backend);
+    if (c.m_control) {
+        auto values = c.m_control(*this, backend);
         if (!values)
             return false;
         editComposite(name, *values);

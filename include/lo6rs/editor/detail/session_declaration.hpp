@@ -9,13 +9,13 @@
 
 namespace lo6rs::editor {
 struct CField {
-    CName name;
-    const CType* type;
-    memory::any value;
-    PropertyPresentation presentation = PropertyPresentation::NORMAL;
-    bool inferred = false;
+    CName m_name;
+    const CType* m_pType;
+    memory::any m_value;
+    PropertyPresentation m_presentation = PropertyPresentation::NORMAL;
+    bool m_inferred = false;
     TypePtr m_pTypeOwner{}; // retain provisional descriptors in field snapshots
-    bool dynamic = false;
+    bool m_dynamic = false;
 };
 /// Backend-independent editing of live native objects. Bindings and views
 /// are borrowed unless the object was created or duplicated by this session.
@@ -78,10 +78,10 @@ public:
         return m_applicationContext;
     }
     // Consumer-supplied shared document codec state, not editor UI context.
-    memory::any& format_state() noexcept {
+    memory::any& formatState() noexcept {
         return m_formatState;
     }
-    const memory::any& format_state() const noexcept {
+    const memory::any& formatState() const noexcept {
         return m_formatState;
     }
     /// Release all owning history snapshots. Not permitted during an edit.

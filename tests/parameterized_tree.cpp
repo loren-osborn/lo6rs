@@ -26,7 +26,7 @@ struct Sized : CObject {
         ++live;
     }
     Sized(const Sized& other)
-        : CObject(other), width(other.width), value(other.value), pixels(other.m_pixels) {
+        : CObject(other), width(other.width), value(other.value), pixels(other.pixels) {
         ++live;
     }
     Sized& operator=(const Sized&) = default;
@@ -86,7 +86,7 @@ ParameterizedTree::tree_construct_read(std::istream& in, const CClassInfo& cls, 
 void ParameterizedTree::tree_embedded_parameters_read(std::istream& in, CObject& object,
                                                       const CContext& c) {
     if (auto sized = dynamic_cast<Sized*>(&object)) {
-        if (c.field.name != "Embedded" || !c.field.property)
+        if (c.m_field.m_name != "Embedded" || !c.m_field.m_pProperty)
             throw CError("missing embedded field context");
         auto width = CCodec<std::uint32_t, CBinary>::read(in, c);
         if (!width || width > c.m_maxCollection)
@@ -100,9 +100,9 @@ void SpecializedTree::tree_body_write(std::ostream& out, const CObject& object, 
                                       const std::function<void()>& reflected) {
     auto sized = dynamic_cast<const Sized*>(&object);
     if (sized) {
-        if (sized->m_pixels.size() != sized->width || sized->width > c.m_maxCollection)
+        if (sized->pixels.size() != sized->width || sized->width > c.m_maxCollection)
             throw CError("invalid pixel payload");
-        out.write(sized->m_pixels.data(), sized->m_pixels.size());
+        out.write(sized->pixels.data(), sized->pixels.size());
     }
     if (bodyMode == 1)
         return;
@@ -131,8 +131,8 @@ void SpecializedTree::tree_body_read(std::istream& in, CObject& object, const CC
     if (sized) {
         if (sized->width > c.m_maxCollection)
             throw CError("invalid pixel payload");
-        sized->m_pixels.resize(sized->width);
-        if (!in.read(sized->m_pixels.data(), sized->m_pixels.size()))
+        sized->pixels.resize(sized->width);
+        if (!in.read(sized->pixels.data(), sized->pixels.size()))
             throw CError("truncated pixels");
     }
     if (bodyMode == 1)
@@ -159,9 +159,9 @@ void SpecializedTree::tree_body_read(std::istream& in, CObject& object, const CC
 static void specialized_body_tests() {
     const auto& f = format<SpecializedTree>();
     Sized source(4);
-    source.m_pixels = std::string("a\0b\xff", 4);
+    source.pixels = std::string("a\0b\xff", 4);
     const std::string expected =
-        std::string("\5\0\0\0Sized\4\0\0\0", 13) + source.m_pixels + std::string("\7\0\0\0!", 5);
+        std::string("\5\0\0\0Sized\4\0\0\0", 13) + source.pixels + std::string("\7\0\0\0!", 5);
     std::ostringstream out;
     write_tree(out, source, f);
     CHECK(out.str() == expected);
@@ -170,7 +170,7 @@ static void specialized_body_tests() {
         return read_tree(in, f, c);
     };
     auto copy = std::dynamic_pointer_cast<Sized>(read(expected));
-    CHECK(copy && copy->width == 4 && copy->m_pixels == source.m_pixels && copy->value == 7);
+    CHECK(copy && copy->width == 4 && copy->pixels == source.pixels && copy->value == 7);
     auto live = Sized::live;
     for (std::size_t i = 0; i < expected.size(); ++i) {
         THROWS(read(expected.substr(0, i)));
@@ -201,12 +201,12 @@ static void specialized_body_tests() {
     CHECK(Sized::live == live);
     bodyMode = 0;
     Holder holder;
-    holder.child->m_pixels = "abc";
-    holder.embedded.m_pixels = "z";
+    holder.child->pixels = "abc";
+    holder.embedded.pixels = "z";
     std::ostringstream nested;
     write_tree(nested, holder, f);
     auto roundtrip = std::dynamic_pointer_cast<Holder>(read(nested.str()));
-    CHECK(roundtrip && roundtrip->child->m_pixels == "abc" && roundtrip->embedded.m_pixels == "z" &&
+    CHECK(roundtrip && roundtrip->child->pixels == "abc" && roundtrip->embedded.pixels == "z" &&
           !roundtrip->absent);
     const CObject* roots[] = {&source, &holder};
     auto bytes = encode_tree_section(roots, f);
@@ -214,7 +214,7 @@ static void specialized_body_tests() {
     std::istringstream in(bytes + "tail");
     auto forest = read_tree_section(in, bytes.size(), f);
     CHECK(forest.size() == 2 && in.peek() == 't');
-    source.m_pixels.clear();
+    source.pixels.clear();
     std::ostringstream invalid;
     THROWS(write_tree(invalid, source, f));
     CHECK(invalid.str().empty());

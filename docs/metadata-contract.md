@@ -59,9 +59,9 @@ LO6RS_END_CLASS()
 int main() {
     const auto& cls = Example::staticClassInfo();
     const auto& length = cls.property("length");
-    std::cout << lo6rs::memory::any_cast<int>(cls.metadata("version").value) << '\n';
-    std::cout << lo6rs::memory::any_cast<std::string>(length.metadata("units").value) << '\n';
-    return lo6rs::memory::any_cast<int>(length.metadata("priority").value) == 4 ? 0 : 1;
+    std::cout << lo6rs::memory::any_cast<int>(cls.metadata("version").m_value) << '\n';
+    std::cout << lo6rs::memory::any_cast<std::string>(length.metadata("units").m_value) << '\n';
+    return lo6rs::memory::any_cast<int>(length.metadata("priority").m_value) == 4 ? 0 : 1;
 }
 ```
 

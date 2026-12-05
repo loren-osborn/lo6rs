@@ -30,7 +30,7 @@ int main() {
     try {
         const std::array<std::uint8_t, 14> padded{1, 2, 3, 4, 5, 6, 99, 98, 7, 8, 9, 10, 11, 12};
         auto rgb = CImage::fromRows(2, 2, PixelFormat::RGB8, padded, 8);
-        CHECK(rgb.m_pixels.bytes ==
+        CHECK(rgb.m_pixels.m_bytes ==
               memory::Vector<std::uint8_t>({1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12}));
         CHECK(rgb.rowBytes() == 6 && rgb.packedSize() == 12);
         THROWS(CImage::fromRows(2, 2, PixelFormat::RGB8, padded, 5));
@@ -41,13 +41,13 @@ int main() {
         CImage indexed{2, 1, PixelFormat::INDEXED8, {{0, 1}}, {{5, 6, 7, 255, 8, 9, 10, 100}}};
         indexed.validate();
         auto bad_index = indexed;
-        bad_index.m_pixels.bytes[1] = 2;
+        bad_index.m_pixels.m_bytes[1] = 2;
         THROWS(bad_index.validate());
         auto bad_palette = indexed;
-        bad_palette.m_palette.bytes.pop_back();
+        bad_palette.m_palette.m_bytes.pop_back();
         THROWS(bad_palette.validate());
         auto bad_format = rgb;
-        bad_format.format = static_cast<PixelFormat>(255);
+        bad_format.m_format = static_cast<PixelFormat>(255);
         THROWS(bad_format.validate());
         auto bad_rgb = rgb;
         bad_rgb.m_palette = indexed.m_palette;
@@ -58,7 +58,7 @@ int main() {
         CHECK(byte_buffer_type()->kind() == TypeKind::BLOB);
         Picture picture;
         picture.image = rgb;
-        picture.extra.bytes = {0, 255, 10, 34};
+        picture.extra.m_bytes = {0, 255, 10, 34};
         for (auto f : formats()) {
             for (auto& image :
                  {rgb, indexed, CImage{1, 1, PixelFormat::RGB565_LE, {{0x1f, 0xf8}}, {}},

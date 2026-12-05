@@ -212,7 +212,7 @@ struct CLuaEngine::CImpl {
         }
         if (op == "isMethod") {
             auto d = session.describe(t);
-            for (const auto& m : d.methods)
+            for (const auto& m : d.m_methods)
                 if (std::string_view(m.m_programmatic) == key)
                     return true;
             return false;

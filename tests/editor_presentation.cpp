@@ -87,9 +87,9 @@ int main() try {
     std::istringstream extra("1 2 3");
     THROWS(s.editCompositeText("position", extra));
     CCommandModel commands(s);
-    CHECK(commands.execute("set-composite position 2 3").message.empty());
+    CHECK(commands.execute("set-composite position 2 3").m_message.empty());
     CHECK(sample.x == 2 && sample.y == 3);
-    CHECK(!commands.execute("set x 9").message.empty());
+    CHECK(!commands.execute("set x 9").m_message.empty());
     CHECK(s.compositeText("position") == std::vector<std::string>({"2", "3"}));
     TestBackend backend;
     CHECK(!s.editCompositeInteractively("custom", backend) && sample.x == 2 && sample.y == 3);
@@ -156,14 +156,14 @@ int main() try {
                    *void_type(), {}, {})
                .has_value());
     auto broken = signature;
-    broken[1].passing = Passing::MUTABLE_REFERENCE;
+    broken[1].m_passing = Passing::MUTABLE_REFERENCE;
     THROWS(script.invokeCallable(callback, *integer_type<int>(), broken, {4}));
     broken = signature;
     broken[1].m_internalName = "a";
     THROWS(script.invokeCallable(callback, *integer_type<int>(), broken, {4}));
     broken = signature;
-    broken[0].defaultValue = 1;
-    broken[1].defaultValue.reset();
+    broken[0].m_defaultValue = 1;
+    broken[1].m_defaultValue.reset();
     THROWS(script.invokeCallable(callback, *integer_type<int>(), broken, {4}));
     std::cout << "presentation and composites PASS\n";
 } catch (const std::exception& e) {

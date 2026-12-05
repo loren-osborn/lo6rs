@@ -44,13 +44,13 @@ enum class TypeKind {
 };
 using AssociativeEntries = std::vector<std::pair<memory::any, memory::any>>;
 struct CNumericBounds {
-    long double minimum, maximum;
+    long double m_minimum, m_maximum;
 };
 class CType;
 struct CBitfieldMember {
-    CName name;
-    std::size_t offset, width;
-    std::shared_ptr<const CType> type;
+    CName m_name;
+    std::size_t m_offset, m_width;
+    std::shared_ptr<const CType> m_pType;
 };
 /** Type-erased semantic contract for actual native C++ storage.
  * Validation, boxed snapshots, owned lifetimes and stream I/O are separate
@@ -81,7 +81,7 @@ public:
     }
     const CBitfieldMember& bitfieldMember(std::string_view name) const {
         for (auto& member : bitfieldMembers())
-            if (member.name.m_programmatic == name)
+            if (member.m_name.m_programmatic == name)
                 return member;
         throw std::out_of_range("unknown bitfield member");
     }

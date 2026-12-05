@@ -28,8 +28,8 @@ void population() {
     CHECK(first->m_pUnknownDefinitions->m_instanceCount == 2);
     auto label = first->m_pUnknownDefinitions->find("Label");
     CHECK(label && label->m_observedInstances == 1 && label->m_pSuggestedType == text_type);
-    CHECK(second->properties.front().m_pPromoted->get<std::string>() == "a");
-    CHECK(first->properties.empty());
+    CHECK(second->m_properties.front().m_pPromoted->get<std::string>() == "a");
+    CHECK(first->m_properties.empty());
     const CObject* population_views[] = {population[0].get(), population[1].get()};
     CHECK(encode_tree_section(population_views, f, inferred) == forest);
     editor::CSession session;
@@ -67,8 +67,8 @@ void population() {
     CHECK(known_first->m_pUnknownDefinitions->m_instanceCount == 3);
     auto extra = known_first->m_pUnknownDefinitions->find("Extra");
     CHECK(extra && extra->m_observedInstances == 2 && extra->m_pSuggestedType == floating);
-    CHECK(known_first->properties.front().m_pPromoted->get<double>() == 12);
-    CHECK(known_second->properties.front().m_pPromoted->get<double>() == 2.5);
+    CHECK(known_first->m_properties.front().m_pPromoted->get<double>() == 12);
+    CHECK(known_second->m_properties.front().m_pPromoted->get<double>() == 2.5);
     CHECK(!known_roots[2]->genericData());
     const CObject* known_views[] = {known_roots[0].get(), known_roots[1].get(),
                                     known_roots[2].get()};

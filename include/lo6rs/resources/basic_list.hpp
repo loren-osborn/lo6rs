@@ -26,12 +26,12 @@ public:
 
 private:
     struct CEntry {
-        CName name;
-        std::uint32_t count{};
-        std::unique_ptr<T> object;
-        Loader load;
-        bool loading{}, m_purging{};
-        std::int32_t previous = -1, next = -1;
+        CName m_name;
+        std::uint32_t m_count{};
+        std::unique_ptr<T> m_pObject;
+        Loader m_load;
+        bool m_loading{}, m_purging{};
+        std::int32_t m_previous = -1, m_next = -1;
         bool m_queued{};
     };
     memory::Vector<memory::UniquePtr<CEntry>> m_entries;
@@ -49,13 +49,13 @@ private:
             auto& e = slot(i);
             if (!e.m_queued)
                 return;
-            if (e.previous < 0)
-                m_candidateHead = e.next;
+            if (e.m_previous < 0)
+                m_candidateHead = e.m_next;
             else
-                slot(e.previous).next = e.next;
-            if (e.next >= 0)
-                slot(e.next).previous = e.previous;
-            e.previous = e.next = -1;
+                slot(e.m_previous).m_next = e.m_next;
+            if (e.m_next >= 0)
+                slot(e.m_next).m_previous = e.m_previous;
+            e.m_previous = e.m_next = -1;
             e.m_queued = false;
             --m_candidates;
         }
@@ -65,17 +65,17 @@ private:
             auto& e = slot(i);
             // Non-cyclic catalogs track zero-count residents; cyclic catalogs
             // track every resident, regardless of its incoming reference count.
-            if (!e.object || (track_candidates && e.count) || e.m_purging) {
+            if (!e.m_pObject || (track_candidates && e.m_count) || e.m_purging) {
                 unlinkCandidate(i);
                 return;
             }
             if (e.m_queued)
                 return;
-            e.next = m_candidateHead;
-            e.previous = -1;
+            e.m_next = m_candidateHead;
+            e.m_previous = -1;
             e.m_queued = true;
             if (m_candidateHead >= 0)
-                slot(m_candidateHead).previous = i;
+                slot(m_candidateHead).m_previous = i;
             m_candidateHead = i;
             ++m_candidates;
         }
@@ -97,30 +97,30 @@ private:
         auto& e = live(i);
         if (e.m_purging || m_purging)
             throw std::logic_error("dereference during purge");
-        if (e.object)
-            return *e.object;
-        if (e.loading)
+        if (e.m_pObject)
+            return *e.m_pObject;
+        if (e.m_loading)
             throw std::logic_error("recursive resource dereference during construction");
         // A payload is published only after its loader returns successfully.
         // Nested completed loads are independent residents, not a transaction.
         struct CLoadingFlag {
-            bool& flag;
-            explicit CLoadingFlag(bool& f) : flag(f) {
-                flag = true;
+            bool& m_flag;
+            explicit CLoadingFlag(bool& f) : m_flag(f) {
+                m_flag = true;
             }
             ~CLoadingFlag() {
-                flag = false;
+                m_flag = false;
             }
-        } flag(e.loading);
+        } flag(e.m_loading);
         catalog_detail::CLoadingScope scope(this);
-        auto next = e.load();
+        auto next = e.m_load();
         if (!next)
             throw std::runtime_error("resource loader returned null");
         if constexpr (std::derived_from<T, CObject>)
             validatePayloadDependencies(*next);
-        e.object = std::move(next);
+        e.m_pObject = std::move(next);
         updateCandidate(i);
-        return *e.object;
+        return *e.m_pObject;
     }
     CEntry& slot(std::int32_t i) const {
         if (i < 0 || static_cast<std::size_t>(i) >= m_entries.size())
@@ -129,13 +129,13 @@ private:
     }
     CEntry& live(std::int32_t i) const {
         auto& e = slot(i);
-        if (e.count == deleted_refcount)
+        if (e.m_count == deleted_refcount)
             throw std::out_of_range("deleted resource index");
         return e;
     }
     bool before(std::int32_t a, std::int32_t b) const {
-        auto& x = slot(a).name;
-        auto& y = slot(b).name;
+        auto& x = slot(a).m_name;
+        auto& y = slot(b).m_name;
         if (m_comparator(x, y))
             return true;
         if (m_comparator(y, x))
@@ -148,14 +148,14 @@ private:
             throw std::logic_error("resource catalog mutation during purge");
     }
     struct CPurgeScope {
-        bool& flag;
-        explicit CPurgeScope(bool& f) : flag(f) {
+        bool& m_flag;
+        explicit CPurgeScope(bool& f) : m_flag(f) {
             if (f)
                 throw std::logic_error("recursive purge");
             f = true;
         }
         ~CPurgeScope() {
-            flag = false;
+            m_flag = false;
         }
     };
     void destroyGroup(const memory::Vector<std::int32_t>& doomed) {
@@ -165,7 +165,7 @@ private:
             auto& e = live(i);
             unlinkCandidate(i);
             e.m_purging = true;
-            objects.push_back(std::move(e.object));
+            objects.push_back(std::move(e.m_pObject));
         }
         // Detach the whole group before calling any destructors. Destructors
         // may release retained indices, but must not dereference purged peers.
@@ -199,7 +199,7 @@ public:
         for (auto& e : m_entries)
             e->m_purging = true;
         for (auto& e : m_entries)
-            e->object.reset();
+            e->m_pObject.reset();
     }
     std::type_index tagType() const noexcept override {
         return typeid(Tag);
@@ -233,13 +233,13 @@ public:
     }
     bool validId(std::int32_t i) const noexcept override {
         return i >= 0 && static_cast<std::size_t>(i) < m_entries.size() &&
-               m_entries[i]->count != deleted_refcount;
+               m_entries[i]->m_count != deleted_refcount;
     }
     bool deleted(std::int32_t i) const {
-        return slot(i).count == deleted_refcount;
+        return slot(i).m_count == deleted_refcount;
     }
     const CName& itemName(std::int32_t i) const override {
-        return live(i).name;
+        return live(i).m_name;
     }
     std::int32_t findId(std::string_view s, bool human = false) const override {
         auto id = m_names.find(s, human);
@@ -258,16 +258,16 @@ public:
     }
     const void* itemAddress(std::int32_t i) const override {
         auto& e = live(i);
-        if (e.loading)
+        if (e.m_loading)
             throw std::logic_error("resource not published");
-        return &e.object;
+        return &e.m_pObject;
     }
     std::uint32_t count(std::int32_t i) const override {
-        return slot(i).count;
+        return slot(i).m_count;
     }
     bool resident(std::int32_t i) const override {
         auto& e = slot(i);
-        return bool(e.object);
+        return bool(e.m_pObject);
     }
     // Single-name registration does not apply Name's camel-case transformation.
     std::int32_t appendNamed(std::string_view name, Loader load) {
@@ -297,7 +297,7 @@ public:
         else
             m_entries.push_back(std::move(replacement));
         try {
-            m_names.publish(slot(id).name, id,
+            m_names.publish(slot(id).m_name, id,
                            previous ? Publication::REINSTATE : Publication::NEW_IDENTITY,
                            [this](auto a, auto b) { return before(a, b); });
         } catch (...) {
@@ -314,9 +314,9 @@ public:
     {
         check_mutation();
         auto& e = live(i);
-        if (e.count || e.loading)
+        if (e.m_count || e.m_loading)
             throw std::logic_error("resource still referenced or loading");
-        if (e.object) {
+        if (e.m_pObject) {
             if constexpr (Permanent)
                 throw std::logic_error("permanent resource cannot be removed");
             else {
@@ -324,21 +324,21 @@ public:
                 destroyGroup({i});
             }
         }
-        m_names.retire(e.name, i);
-        e.load = {};
-        e.count = deleted_refcount;
+        m_names.retire(e.m_name, i);
+        e.m_load = {};
+        e.m_count = deleted_refcount;
     }
     void retain(std::int32_t i) override {
         catalog_detail::check_dependency(*this);
         auto& e = live(i);
         if (e.m_purging || m_purging)
             throw std::logic_error("retain during purge");
-        e.count = catalog_detail::increment_count(e.count);
+        e.m_count = catalog_detail::increment_count(e.m_count);
         updateCandidate(i);
     }
     void release(std::int32_t i) override {
         auto& e = live(i);
-        e.count = catalog_detail::decrement_count(e.count);
+        e.m_count = catalog_detail::decrement_count(e.m_count);
         updateCandidate(i);
     }
     T& get(std::int32_t i) {
@@ -356,8 +356,8 @@ public:
         requires std::derived_from<T, CObject>
     {
         auto& e = live(i);
-        if (e.object)
-            validatePayloadDependencies(*e.object);
+        if (e.m_pObject)
+            validatePayloadDependencies(*e.m_pObject);
     }
     /// Reclaim unreferenced residents, or unreachable resident cycles, without deleting IDs.
     std::size_t purge() override {
@@ -368,16 +368,16 @@ public:
         memory::Vector<std::int32_t> doomed;
         if constexpr (same_list_policy<Tag> == SameList::PROHIBITED) {
             doomed.reserve(m_candidates);
-            for (auto i = m_candidateHead; i >= 0; i = slot(i).next)
+            for (auto i = m_candidateHead; i >= 0; i = slot(i).m_next)
                 doomed.push_back(i);
         } else {
             memory::Vector<std::int32_t> residents;
             residents.reserve(m_candidates);
-            for (auto i = m_candidateHead; i >= 0; i = slot(i).next)
+            for (auto i = m_candidateHead; i >= 0; i = slot(i).m_next)
                 residents.push_back(i);
             doomed = catalog_detail::unreachable_residents(
                 *this, residents,
-                [this](auto i, const auto& visit) { m_edges(*live(i).object, visit); });
+                [this](auto i, const auto& visit) { m_edges(*live(i).m_pObject, visit); });
         }
         destroyGroup(doomed);
         return doomed.size();

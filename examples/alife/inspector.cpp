@@ -29,19 +29,19 @@ void inspect_object(Game& game, CObject& object, std::istream& in, std::ostream&
         editor::CSession readonly;
         readonly.select(value);
         for (const auto& field : readonly.fields())
-            out << "  " << field.name.m_programmatic << " = "
-                << readonly.text(field.name.m_programmatic) << '\n';
+            out << "  " << field.m_name.m_programmatic << " = "
+                << readonly.text(field.m_name.m_programmatic) << '\n';
     };
     auto show = [&] {
         out << "Editing " << object.classInfo().name().m_human << '\n';
         for (const auto& field : session.fields())
-            out << field.name.m_programmatic << " = " << session.text(field.name.m_programmatic)
-                << (field.presentation == PropertyPresentation::NON_EDITABLE ? " [non-editable]"
+            out << field.m_name.m_programmatic << " = " << session.text(field.m_name.m_programmatic)
+                << (field.m_presentation == PropertyPresentation::NON_EDITABLE ? " [non-editable]"
                                                                              : "")
                 << '\n';
         for (auto& c : session.composites()) {
-            out << c.name.m_programmatic << " =";
-            for (auto& value : session.compositeText(c.name.m_programmatic))
+            out << c.m_name.m_programmatic << " =";
+            for (auto& value : session.compositeText(c.m_name.m_programmatic))
                 out << ' ' << value;
             out << '\n';
         }

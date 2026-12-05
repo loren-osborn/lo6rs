@@ -43,15 +43,15 @@ inline void CSession::editGenericText(std::string_view key, std::string_view val
     auto pData = object.genericData();
     if (!pData)
         throw std::out_of_range("unknown generic property");
-    auto& f = serialization::generic_format(pData->format);
+    auto& f = serialization::generic_format(pData->m_format);
     auto options = context();
     serialization::require_opaque_context(*pData, f, options);
-    auto item = std::find_if(pData->properties.begin(), pData->properties.end(),
-                             [&](auto& p) { return p.key == std::string_view(key); });
-    if (item == pData->properties.end())
+    auto item = std::find_if(pData->m_properties.begin(), pData->m_properties.end(),
+                             [&](auto& p) { return p.m_key == std::string_view(key); });
+    if (item == pData->m_properties.end())
         throw std::out_of_range("unknown generic property");
     auto next = *item;
-    next.value = serialization::parse_generic_value(value, f, options);
+    next.m_value = serialization::parse_generic_value(value, f, options);
     next.m_pPromoted.reset();
     m_history.record({m_selected, std::string(key), *item, std::move(next)});
 }
@@ -61,11 +61,11 @@ inline void CSession::editPromoted(std::string_view key, const memory::any& valu
     auto pData = object.genericData();
     if (!pData)
         throw std::out_of_range("unknown generic property");
-    auto item = std::find_if(pData->properties.begin(), pData->properties.end(),
-                             [&](auto& p) { return p.key == key; });
-    if (item == pData->properties.end())
+    auto item = std::find_if(pData->m_properties.begin(), pData->m_properties.end(),
+                             [&](auto& p) { return p.m_key == key; });
+    if (item == pData->m_properties.end())
         throw std::out_of_range("unknown generic property");
-    auto& f = serialization::generic_format(pData->format);
+    auto& f = serialization::generic_format(pData->m_format);
     auto options = context();
     serialization::require_opaque_context(*pData, f, options);
     auto next = serialization::edited_promoted_property(*item, f, value, options);

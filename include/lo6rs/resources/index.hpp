@@ -8,9 +8,9 @@
 
 namespace lo6rs::resources {
 struct CSetResourceResult {
-    std::int32_t index;
-    bool success;
-    std::exception_ptr error;
+    std::int32_t m_index;
+    bool m_success;
+    std::exception_ptr m_error;
 };
 /// A counted index; construction and copying retain but do not load a payload.
 /// Assignment is deliberately mediated by the owner-aware setter.
@@ -130,8 +130,8 @@ public:
     }
 };
 inline std::int32_t require_resource_change(CSetResourceResult result) {
-    if (!result.success)
-        std::rethrow_exception(result.error);
-    return result.index;
+    if (!result.m_success)
+        std::rethrow_exception(result.m_error);
+    return result.m_index;
 }
 } // namespace lo6rs::resources

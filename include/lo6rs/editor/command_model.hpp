@@ -10,7 +10,7 @@ namespace lo6rs::editor {
 // graphical backends may also perform typed edits using their own widgets.
 struct CCommandResult {
     bool m_keepOpen = true;
-    std::string message;
+    std::string m_message;
 };
 /// Shared terminal command vocabulary; does not own its session or backend.
 class CCommandModel {
@@ -43,23 +43,23 @@ public:
         std::vector<std::string> lines{std::string(m_session.inspect().classInfo().name().m_human)};
         for (auto& f : m_session.fields()) {
             std::string line =
-                std::string(f.name.m_programmatic) + " (" + std::string(f.name.m_human) + ") = ";
+                std::string(f.m_name.m_programmatic) + " (" + std::string(f.m_name.m_human) + ") = ";
             try {
-                line += m_session.text(f.name.m_programmatic);
+                line += m_session.text(f.m_name.m_programmatic);
             } catch (const std::exception&) {
                 line += "<unavailable>";
             }
-            if (f.presentation == PropertyPresentation::NON_EDITABLE)
+            if (f.m_presentation == PropertyPresentation::NON_EDITABLE)
                 line += " [non-editable]";
-            if (f.inferred)
+            if (f.m_inferred)
                 line += " [inferred]";
             lines.push_back(std::move(line));
         }
         for (auto& c : m_session.composites()) {
             std::string line =
-                std::string(c.name.m_programmatic) + " (" + std::string(c.name.m_human) + ") =";
+                std::string(c.m_name.m_programmatic) + " (" + std::string(c.m_name.m_human) + ") =";
             try {
-                for (auto& value : m_session.compositeText(c.name.m_programmatic))
+                for (auto& value : m_session.compositeText(c.m_name.m_programmatic))
                     line += " " + value;
             } catch (const std::exception&) {
                 line += " <unavailable>";
@@ -68,7 +68,7 @@ public:
         }
         for (auto& field : m_session.genericFields())
             if (!field.m_pPromoted)
-                lines.push_back("Unknown " + std::string(field.key) + " = " + field.value.render());
+                lines.push_back("Unknown " + std::string(field.m_key) + " = " + field.m_value.render());
         std::string objects = "Objects:";
         for (auto& id : m_session.objectNames())
             objects += " " + id;

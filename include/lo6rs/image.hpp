@@ -6,7 +6,7 @@ namespace lo6rs {
 // Owned, provider-backed byte storage. Unlike a sequence of integers, this
 // has a single bulk encoding and a separate resource budget.
 struct CByteBuffer {
-    memory::Vector<std::uint8_t> bytes;
+    memory::Vector<std::uint8_t> m_bytes;
     bool operator==(const CByteBuffer&) const = default;
 };
 
@@ -50,35 +50,35 @@ inline std::size_t bytes_per_pixel(PixelFormat f) {
 // native renderer object or a catalog reference. Named palettes can instead
 // be separate reflected properties in a consumer schema.
 struct CImage {
-    std::uint32_t width = 0, height = 0;
-    PixelFormat format = PixelFormat::RGBA8;
+    std::uint32_t m_width = 0, m_height = 0;
+    PixelFormat m_format = PixelFormat::RGBA8;
     CByteBuffer m_pixels, m_palette;
     bool operator==(const CImage&) const = default;
     std::size_t rowBytes() const {
-        auto bpp = bytes_per_pixel(format);
-        if (width > SIZE_MAX / bpp)
+        auto bpp = bytes_per_pixel(m_format);
+        if (m_width > SIZE_MAX / bpp)
             throw std::length_error("image row size overflow");
-        return std::size_t(width) * bpp;
+        return std::size_t(m_width) * bpp;
     }
     std::size_t packedSize() const {
-        if ((width == 0) != (height == 0))
+        if ((m_width == 0) != (m_height == 0))
             throw std::invalid_argument("inconsistent empty image dimensions");
         auto row = rowBytes();
-        if (row && height > SIZE_MAX / row)
+        if (row && m_height > SIZE_MAX / row)
             throw std::length_error("image size overflow");
-        return row * height;
+        return row * m_height;
     }
     void validate() const {
-        if (m_pixels.bytes.size() != packedSize())
+        if (m_pixels.m_bytes.size() != packedSize())
             throw std::invalid_argument("image pixel size mismatch");
-        if (format == PixelFormat::INDEXED8) {
-            auto size = m_palette.bytes.size();
-            if (size % 4 || size > 1024 || (!m_pixels.bytes.empty() && !size))
+        if (m_format == PixelFormat::INDEXED8) {
+            auto size = m_palette.m_bytes.size();
+            if (size % 4 || size > 1024 || (!m_pixels.m_bytes.empty() && !size))
                 throw std::invalid_argument("invalid indexed image palette");
-            for (auto index : m_pixels.bytes)
+            for (auto index : m_pixels.m_bytes)
                 if (index >= size / 4)
                     throw std::invalid_argument("image palette index out of range");
-        } else if (!m_palette.bytes.empty())
+        } else if (!m_palette.m_bytes.empty())
             throw std::invalid_argument("palette on nonindexed image");
     }
     static CImage fromRows(std::uint32_t w, std::uint32_t h, PixelFormat f,
@@ -91,10 +91,10 @@ struct CImage {
         if (size && (stride < row || source.size() < row ||
                      (h > 1 && (h - 1) > (source.size() - row) / stride)))
             throw std::invalid_argument("image source rows out of bounds");
-        result.m_pixels.bytes.reserve(size);
+        result.m_pixels.m_bytes.reserve(size);
         for (std::size_t y = 0; y < h; ++y) {
             auto bytes = source.subspan(y * stride, row);
-            result.m_pixels.bytes.insert(result.m_pixels.bytes.end(), bytes.begin(), bytes.end());
+            result.m_pixels.m_bytes.insert(result.m_pixels.m_bytes.end(), bytes.begin(), bytes.end());
         }
         result.validate();
         return result;
@@ -109,7 +109,7 @@ namespace lo6rs::serialization {
 template <class F> struct CCodec<CByteBuffer, F> {
     static constexpr bool raw = std::same_as<F, CBinary> || std::same_as<F, CWire>;
     static void write(std::ostream& s, const CByteBuffer& v, const CContext& c) {
-        auto n = v.bytes.size();
+        auto n = v.m_bytes.size();
         if (n > c.m_maxBlobBytes)
             throw CError("blob byte limit exceeded");
         if constexpr (raw) {
@@ -117,7 +117,7 @@ template <class F> struct CCodec<CByteBuffer, F> {
                 throw CError("blob size exceeds binary encoding");
             CCodec<std::uint32_t, F>::write(s, static_cast<std::uint32_t>(n), c);
             if (n) {
-                s.write(reinterpret_cast<const char*>(v.bytes.data()),
+                s.write(reinterpret_cast<const char*>(v.m_bytes.data()),
                         static_cast<std::streamsize>(n));
                 if (!s)
                     throw CError("blob write failed");
@@ -128,7 +128,7 @@ template <class F> struct CCodec<CByteBuffer, F> {
             constexpr char digits[] = "0123456789abcdef";
             memory::String hex;
             hex.reserve(n * 2);
-            for (auto b : v.bytes) {
+            for (auto b : v.m_bytes) {
                 hex.push_back(digits[b >> 4]);
                 hex.push_back(digits[b & 15]);
             }
@@ -142,9 +142,9 @@ template <class F> struct CCodec<CByteBuffer, F> {
             if (n > c.m_maxBlobBytes ||
                 n > std::size_t(std::numeric_limits<std::streamsize>::max()))
                 throw CError("blob byte limit exceeded");
-            v.bytes.resize(n);
+            v.m_bytes.resize(n);
             if (n &&
-                !s.read(reinterpret_cast<char*>(v.bytes.data()), static_cast<std::streamsize>(n)))
+                !s.read(reinterpret_cast<char*>(v.m_bytes.data()), static_cast<std::streamsize>(n)))
                 throw CError("truncated blob");
         } else {
             auto limited = c;
@@ -162,9 +162,9 @@ template <class F> struct CCodec<CByteBuffer, F> {
                     return ch - 'A' + 10;
                 throw CError("invalid hex blob digit");
             };
-            v.bytes.reserve(hex.size() / 2);
+            v.m_bytes.reserve(hex.size() / 2);
             for (std::size_t i = 0; i < hex.size(); i += 2)
-                v.bytes.push_back(
+                v.m_bytes.push_back(
                     static_cast<std::uint8_t>((digit(hex[i]) << 4) | digit(hex[i + 1])));
         }
         return v;
@@ -174,7 +174,7 @@ template <class F> struct CCodec<CImage, F> {
     static void write(std::ostream& s, const CImage& image, const CContext& c) {
         image.validate();
         auto size = image.packedSize();
-        if (size > c.m_maxBlobBytes || image.m_palette.bytes.size() > c.m_maxBlobBytes - size)
+        if (size > c.m_maxBlobBytes || image.m_palette.m_bytes.size() > c.m_maxBlobBytes - size)
             throw CError("image byte limit exceeded");
         if (c.m_maxCollection < 5)
             throw CError("image field limit exceeded");
@@ -186,9 +186,9 @@ template <class F> struct CCodec<CImage, F> {
             CCodec<std::remove_cvref_t<decltype(v)>, F>::write(s, v, child);
             detail::sequence_item_end<F>(s, c);
         };
-        item(image.width);
-        item(image.height);
-        item(std::string(pixel_format_name(image.format)));
+        item(image.m_width);
+        item(image.m_height);
+        item(std::string(pixel_format_name(image.m_format)));
         item(image.m_pixels);
         item(image.m_palette);
         detail::sequence_end<F>(s, c);
@@ -207,19 +207,19 @@ template <class F> struct CCodec<CImage, F> {
             return v;
         };
         CImage image;
-        image.width = item.template operator()<std::uint32_t>(child);
-        image.height = item.template operator()<std::uint32_t>(child);
-        image.format = pixel_format_from_name(item.template operator()<std::string>(child));
+        image.m_width = item.template operator()<std::uint32_t>(child);
+        image.m_height = item.template operator()<std::uint32_t>(child);
+        image.m_format = pixel_format_from_name(item.template operator()<std::string>(child));
         auto size = image.packedSize();
         if (size > c.m_maxBlobBytes)
             throw CError("image byte limit exceeded");
         auto pixels = child;
         pixels.m_maxBlobBytes = size;
         image.m_pixels = item.template operator()<CByteBuffer>(pixels);
-        if (image.m_pixels.bytes.size() != size)
+        if (image.m_pixels.m_bytes.size() != size)
             throw CError("image pixel size mismatch");
         auto palette = child;
-        palette.m_maxBlobBytes = image.format == PixelFormat::INDEXED8
+        palette.m_maxBlobBytes = image.m_format == PixelFormat::INDEXED8
                                      ? std::min<std::size_t>(1024, c.m_maxBlobBytes - size)
                                      : 0;
         image.m_palette = item.template operator()<CByteBuffer>(palette);

@@ -10,18 +10,18 @@
 
 namespace lo6rs::serialization {
 struct CInlineGraphReference {
-    std::string name, identity;
+    std::string m_name, m_identity;
 };
 struct CInlineGraphRecord {
-    CInlineGraphReference reference;
-    std::string body;
+    CInlineGraphReference m_reference;
+    std::string m_body;
 };
 // Borrowed schema information, valid only during a synchronous codec call.
 struct CSerializationFieldContext {
-    const CClassInfo* owner{};
-    const CProperty* property{};
-    const CType* type{};
-    std::string_view name{};
+    const CClassInfo* m_pOwner{};
+    const CProperty* m_pProperty{};
+    const CType* m_pType{};
+    std::string_view m_name{};
     std::size_t m_sequenceDepth{};
 };
 struct CContext;
@@ -33,7 +33,7 @@ using BinaryStringRole = StreamStringRole; // compatibility spelling
 // Semantic integer storage, independent of the selected physical encoding.
 enum class StreamSignedness { UNSIGNED_VALUE, SIGNED_VALUE };
 struct CStreamIntegerShape {
-    unsigned bytes;
+    unsigned m_bytes;
     StreamSignedness m_signedness;
 };
 /// Borrowed synchronous value-encoding service for a document operation.
@@ -56,15 +56,15 @@ public:
 class CStreamCollectionAccess {
 public:
     virtual ~CStreamCollectionAccess() = default;
-    virtual void begin_write(std::ostream&, std::size_t, const CContext&) const = 0;
+    virtual void beginWrite(std::ostream&, std::size_t, const CContext&) const = 0;
     virtual void itemBeginWrite(std::ostream&, const CContext&, std::size_t) const = 0;
     virtual void itemEndWrite(std::ostream&, const CContext&) const = 0;
-    virtual void end_write(std::ostream&, const CContext&) const = 0;
-    virtual std::optional<std::size_t> begin_read(std::istream&, const CContext&) const = 0;
+    virtual void endWrite(std::ostream&, const CContext&) const = 0;
+    virtual std::optional<std::size_t> beginRead(std::istream&, const CContext&) const = 0;
     virtual bool hasItem(std::istream&, const CContext&) const = 0;
     virtual void itemBeginRead(std::istream&, const CContext&, std::size_t) const = 0;
     virtual void itemEndRead(std::istream&, const CContext&) const = 0;
-    virtual void end_read(std::istream&, const CContext&) const = 0;
+    virtual void endRead(std::istream&, const CContext&) const = 0;
 };
 // A physical graph envelope operates on staged records, never on native
 // application objects. The shared graph engine owns discovery and identity.
@@ -96,8 +96,8 @@ public:
     virtual BinaryIntegerEncoding integerEncoding() const noexcept = 0;
     virtual void writeCount(std::ostream&, std::size_t) = 0;
     virtual std::size_t readCount(std::istream&) = 0;
-    virtual void write_reference(std::ostream&, std::string_view, const CContext&) = 0;
-    virtual std::string read_reference(std::istream&, const CContext&) = 0;
+    virtual void writeReference(std::ostream&, std::string_view, const CContext&) = 0;
+    virtual std::string readReference(std::istream&, const CContext&) = 0;
     virtual bool requiresDocumentEnd() const noexcept = 0;
     virtual void write_string(std::ostream&, std::string_view, const CContext&,
                               BinaryStringRole = BinaryStringRole::VALUE) = 0;
@@ -134,18 +134,18 @@ public:
 // assumes that a format uses whitespace, braces or semicolons.
 struct CNamedFieldLayoutCodec {
     std::string (*m_pReadSpace)(std::istream&, std::size_t);
-    void (*begin)(std::ostream&);
-    void (*field)(std::ostream&, std::string_view, std::string_view, std::string_view,
+    void (*m_pBegin)(std::ostream&);
+    void (*m_pField)(std::ostream&, std::string_view, std::string_view, std::string_view,
                   const CContext&);
     void (*m_pFieldEnd)(std::ostream&);
-    void (*end)(std::ostream&, std::string_view, const CContext&);
+    void (*m_pEnd)(std::ostream&, std::string_view, const CContext&);
     // Optional canonical opening of a newly inserted field, for layouts whose
     // indentation depends on the current nesting level.
     void (*m_pNewField)(std::ostream&, std::string_view){};
 };
 struct CInlineGraphFraming {
-    void (*write_reference)(std::ostream&, const CInlineGraphReference&, const CContext&);
-    CInlineGraphReference (*read_reference)(std::istream&, const CContext&);
+    void (*m_pWriteReference)(std::ostream&, const CInlineGraphReference&, const CContext&);
+    CInlineGraphReference (*m_pReadReference)(std::istream&, const CContext&);
     void (*m_pDefinitionSeparator)(std::ostream&);
     memory::Vector<CInlineGraphRecord> (*m_pReadDocument)(std::istream&, const CContext&);
 };

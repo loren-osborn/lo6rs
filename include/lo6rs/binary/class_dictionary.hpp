@@ -42,29 +42,29 @@ class CClassDictionary {
     }
     void shapeWrite(std::ostream& out, const CBinaryTypeLayout& t, const CContext& c,
                      std::size_t depth) {
-        if (!depth || t.tag.empty() || t.m_settings.size() > c.m_maxCollection ||
-            t.children.size() > c.m_maxCollection)
+        if (!depth || t.m_tag.empty() || t.m_settings.size() > c.m_maxCollection ||
+            t.m_children.size() > c.m_maxCollection)
             throw CError("invalid binary type description");
-        write_string(out, t.tag, c, BinaryStringRole::SCHEMA);
+        write_string(out, t.m_tag, c, BinaryStringRole::SCHEMA);
         putIndex(out, t.m_settings.size());
         for (auto& setting : t.m_settings)
             write_string(out, setting, c, BinaryStringRole::SCHEMA);
-        putIndex(out, t.children.size());
-        for (auto& child : t.children)
+        putIndex(out, t.m_children.size());
+        for (auto& child : t.m_children)
             shapeWrite(out, child, c, depth - 1);
     }
     CBinaryTypeLayout shapeRead(std::istream& in, const CContext& c, std::size_t depth) {
         if (!depth)
             throw CError("binary type description depth exceeded");
         CBinaryTypeLayout t{read_string(in, c, BinaryStringRole::SCHEMA), {}, {}};
-        if (t.tag.empty())
+        if (t.m_tag.empty())
             throw CError("empty binary type tag");
         auto n = read_dictionary_count(in, m_index, c);
         for (std::size_t i = 0; i < n; ++i)
             t.m_settings.push_back(read_string(in, c, BinaryStringRole::SCHEMA));
         n = read_dictionary_count(in, m_index, c);
         for (std::size_t i = 0; i < n; ++i)
-            t.children.push_back(shapeRead(in, c, depth - 1));
+            t.m_children.push_back(shapeRead(in, c, depth - 1));
         return t;
     }
     memory::Vector<CBinaryPropertyLayout> ownFields(const CClassInfo& cls, const CContext& c) {
@@ -76,17 +76,17 @@ class CClassDictionary {
         for (std::size_t i = inherited; i < selected.size(); ++i) {
             auto& field = selected[i];
             auto& type = field.type();
-            result.push_back({std::string(field.name), describe(type, m_configuration, c, c.m_maxDepth)});
+            result.push_back({std::string(field.m_name), describe(type, m_configuration, c, c.m_maxDepth)});
         }
         return result;
     }
     void emitClass(const CBinaryClassLayout& entry, const CContext& c) {
-        write_string(m_classOut, entry.name, c, BinaryStringRole::CLASS_NAME);
-        putIndex(m_classOut, entry.parent ? *entry.parent + 1 : 0);
-        putIndex(m_classOut, entry.properties.size());
-        for (auto& p : entry.properties) {
-            write_string(m_classOut, p.name, c, BinaryStringRole::SCHEMA);
-            shapeWrite(m_classOut, p.type, c, c.m_maxDepth);
+        write_string(m_classOut, entry.m_name, c, BinaryStringRole::CLASS_NAME);
+        putIndex(m_classOut, entry.m_parent ? *entry.m_parent + 1 : 0);
+        putIndex(m_classOut, entry.m_properties.size());
+        for (auto& p : entry.m_properties) {
+            write_string(m_classOut, p.m_name, c, BinaryStringRole::SCHEMA);
+            shapeWrite(m_classOut, p.m_type, c, c.m_maxDepth);
         }
         if (!m_classOut)
             throw CError("binary class dictionary byte limit exceeded");
@@ -102,8 +102,8 @@ class CClassDictionary {
             parent = register_class(*cls.parent(), c, depth - 1, pRecovery);
         auto name = class_name(cls, c);
         if (auto existing = m_classIds.find(name);
-            existing && pRecovery && *existing < pRecovery->classes.size()) {
-            if (m_classes[*existing].parent != parent)
+            existing && pRecovery && *existing < pRecovery->m_classes.size()) {
+            if (m_classes[*existing].m_parent != parent)
                 throw CError("retained binary class parent mismatch");
             (void)readOrder(cls, c, pRecovery, StreamDirection::WRITE);
             m_registered.emplace(&cls, *existing);
@@ -138,12 +138,12 @@ class CClassDictionary {
         if (!depth)
             throw CError("binary class inheritance depth exceeded");
         auto& cls = m_classes.at(id);
-        if (cls.parent)
-            flattenImpl(*cls.parent, fields, names, c, depth - 1);
-        for (auto& p : cls.properties) {
+        if (cls.m_parent)
+            flattenImpl(*cls.m_parent, fields, names, c, depth - 1);
+        for (auto& p : cls.m_properties) {
             if (fields.size() >= c.m_maxCollection)
                 throw CError("binary class field count exceeded");
-            if (!names.insert(p.name).second)
+            if (!names.insert(p.m_name).second)
                 throw CError("duplicate inherited binary property name");
             fields.push_back(&p);
         }
@@ -181,7 +181,7 @@ public:
                 return {};
             if (id > m_classes.size())
                 throw CError("invalid binary class index");
-            return m_classes[id - 1].name;
+            return m_classes[id - 1].m_name;
         }
         auto name = read_string(in, c, BinaryStringRole::CLASS_NAME);
         if (!name.empty() && m_configuration.m_schemas == BinarySchemaSource::VERSIONED_EXTERNAL &&
@@ -209,12 +209,12 @@ public:
             throw CError("missing binary class definition: " + name);
         auto id = *found;
         // Compare inheritance before accepting an otherwise matching flat layout.
-        auto parent = m_classes[id].parent;
+        auto parent = m_classes[id].m_parent;
         auto pCurrent = cls.parent();
         while (parent && pCurrent) {
-            if (m_classes[*parent].name != class_name(*pCurrent, c))
+            if (m_classes[*parent].m_name != class_name(*pCurrent, c))
                 throw CError("binary class parent mismatch");
-            parent = m_classes[*parent].parent;
+            parent = m_classes[*parent].m_parent;
             pCurrent = pCurrent->parent();
         }
         if (parent || pCurrent)
@@ -225,28 +225,28 @@ public:
         memory::Vector<std::string> order;
         for (auto pP : stored) {
             auto i = std::find_if(native.begin(), native.end(),
-                                  [&](auto& field) { return field.name == pP->name; });
+                                  [&](auto& field) { return field.m_name == pP->m_name; });
             if (i == native.end()) {
                 if (m_configuration.m_evolution != BinarySchemaEvolution::COMPATIBLE ||
                     m_framing.skipping() != StreamFieldSkipping::SUPPORTED ||
                     (c.m_unknownFields != UnknownFieldPolicy::IGNORE && !writing_recovery &&
                      !(pRecovery && c.m_unknownFields == UnknownFieldPolicy::PRESERVE)))
-                    throw CError("unrecognized binary property: " + pP->name);
-                if (pRecovery && pRecovery->kind == RecoveryDocumentKind::DIRECT_OBJECT &&
-                    !direct_opaque_shape(pP->type, c.m_maxDepth))
+                    throw CError("unrecognized binary property: " + pP->m_name);
+                if (pRecovery && pRecovery->m_kind == RecoveryDocumentKind::DIRECT_OBJECT &&
+                    !direct_opaque_shape(pP->m_type, c.m_maxDepth))
                     throw CError("opaque direct-object field may depend on external identities: " +
-                                pP->name);
+                                pP->m_name);
             } else {
-                auto& type = i->adapter ? *i->adapter->type : i->property->type();
-                if (pP->type != describe(type, m_configuration, c, c.m_maxDepth))
-                    throw CError("incompatible binary property type: " + pP->name);
+                auto& type = i->m_pAdapter ? *i->m_pAdapter->m_pType : i->m_pProperty->type();
+                if (pP->m_type != describe(type, m_configuration, c, c.m_maxDepth))
+                    throw CError("incompatible binary property type: " + pP->m_name);
             }
-            order.push_back(pP->name);
+            order.push_back(pP->m_name);
         }
         if (m_configuration.m_evolution == BinarySchemaEvolution::EXACT &&
             (native.size() != order.size() ||
              !std::equal(native.begin(), native.end(), order.begin(),
-                         [](auto& field, auto& n) { return field.name == n; })))
+                         [](auto& field, auto& n) { return field.m_name == n; })))
             throw CError("exact binary property layout mismatch");
         auto [i, inserted] = m_plans.emplace(&cls, std::move(order));
         (void)inserted;
@@ -265,8 +265,8 @@ public:
             throw CError("binary dynamic type count exceeded");
         putIndex(out, types.size());
         for (auto& t : types) {
-            write_string(out, t.tag, c, BinaryStringRole::SCHEMA);
-            shapeWrite(out, describe(*t.type, m_configuration, c, c.m_maxDepth), c, c.m_maxDepth);
+            write_string(out, t.m_tag, c, BinaryStringRole::SCHEMA);
+            shapeWrite(out, describe(*t.m_pType, m_configuration, c, c.m_maxDepth), c, c.m_maxDepth);
         }
         if (!out)
             throw CError("binary class dictionary byte limit exceeded");
@@ -289,7 +289,7 @@ public:
                 auto field = read_string(in, c, BinaryStringRole::SCHEMA);
                 if (field.empty() || (dynamic_enabled && field == dynamic_section_name))
                     throw CError("invalid binary field name");
-                cls.properties.push_back({std::move(field), shapeRead(in, c, c.m_maxDepth)});
+                cls.m_properties.push_back({std::move(field), shapeRead(in, c, c.m_maxDepth)});
             }
             m_classes.push_back(std::move(cls));
             memory::Vector<const CBinaryPropertyLayout*> flattened;
@@ -310,9 +310,9 @@ public:
     void validateDynamicTypes(const CContext& c) const {
         auto pSchema = dynamic_property_schema();
         for (auto& t : m_dynamicTypes) {
-            auto pNative = pSchema ? pSchema->find(t.name) : nullptr;
-            if (!pNative || t.type != describe(*pNative->type, m_configuration, c, c.m_maxDepth))
-                throw CError("incompatible binary dynamic property type: " + t.name);
+            auto pNative = pSchema ? pSchema->find(t.m_name) : nullptr;
+            if (!pNative || t.m_type != describe(*pNative->m_pType, m_configuration, c, c.m_maxDepth))
+                throw CError("incompatible binary dynamic property type: " + t.m_name);
         }
         if (m_configuration.m_evolution == BinarySchemaEvolution::EXACT && pSchema &&
             pSchema->types().size() != m_dynamicTypes.size())
@@ -321,21 +321,21 @@ public:
     const auto& classes() const noexcept {
         return m_classes;
     }
-    const auto& dynamic_types() const noexcept {
+    const auto& dynamicTypes() const noexcept {
         return m_dynamicTypes;
     }
     bool retained(const std::string& name, const CRecoveryProvenance& recovery) const {
         auto id = m_classIds.find(name);
-        return id && *id < recovery.classes.size();
+        return id && *id < recovery.m_classes.size();
     }
     /// Replay original class IDs in order before discovering any new classes.
     void seed(const CRecoveryProvenance& recovery, const CContext& c) {
-        if (recovery.classes.size() > c.m_maxCollection)
+        if (recovery.m_classes.size() > c.m_maxCollection)
             throw CError("retained binary class count exceeded");
-        for (const auto& cls : recovery.classes) {
-            (void)m_classIds.append(cls.name, c.m_maxCollection);
+        for (const auto& cls : recovery.m_classes) {
+            (void)m_classIds.append(cls.m_name, c.m_maxCollection);
             m_classes.push_back(cls);
-            if (cls.properties.size() > c.m_maxCollection)
+            if (cls.m_properties.size() > c.m_maxCollection)
                 throw CError("retained binary field count exceeded");
             memory::Vector<const CBinaryPropertyLayout*> fields;
             flatten(m_classes.size() - 1, fields, c, c.m_maxDepth);

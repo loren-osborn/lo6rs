@@ -117,7 +117,7 @@ int main() {
         replace_all(unknown, "Graph future", "Missing future");
         THROWS(read(unknown));
         CContext preserve;
-        preserve.unknown_classes = UnknownClassPolicy::PRESERVE;
+        preserve.m_unknownClasses = UnknownClassPolicy::PRESERVE;
         preserve.m_unknownFields = UnknownFieldPolicy::PRESERVE;
         preserve.m_unknownPropertyCandidates = [](const auto&, const auto&, const auto&) {
             return memory::Vector<std::shared_ptr<const CType>>{integer_type<int>()};
@@ -127,7 +127,7 @@ int main() {
         auto& recovered_root = dynamic_cast<Node&>(recovered.root());
         CHECK(dynamic_cast<UnknownNode*>(recovered_root.child.get()) &&
               recovered_root.child == recovered_root.alias);
-        CHECK(recovered.unknown_classes().size() == 1);
+        CHECK(recovered.unknownClasses().size() == 1);
         CHECK(recovered_root.child->genericProperties().front().m_pPromoted);
         std::ostringstream exported;
         write_graph(exported, recovered, f, preserve);

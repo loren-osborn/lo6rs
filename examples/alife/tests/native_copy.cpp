@@ -65,7 +65,7 @@ void test_native_object_copy() {
                     value->age == 8 && value->thrift == 1 && value->status == source->status &&
                     value->living_type.index() == grazer && value->creature_target.lock() == prey &&
                     value->food_target.lock() == food && value->genericProperties().size() == 1 &&
-                    value->genericProperties().front().value.render() == "42",
+                    value->genericProperties().front().m_value.render() == "42",
                 "native copy lost state");
         }
         const auto& same = *destination;
@@ -79,8 +79,8 @@ void test_native_object_copy() {
         }
         source->energy = 12;
         require(copy->energy == 34 && destination->energy == 34 &&
-                    copy->genericProperties().front().value.render() == "42" &&
-                    destination->genericProperties().front().value.render() == "42",
+                    copy->genericProperties().front().m_value.render() == "42" &&
+                    destination->genericProperties().front().m_value.render() == "42",
                 "copied state was not independent");
         source.reset();
         require(!source_view.alive() && copy_view.alive() && destination_view.alive() &&

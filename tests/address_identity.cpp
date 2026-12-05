@@ -86,7 +86,7 @@ int main() {
                 unknown.replace(unknown.find("Future Address Node"), 19,
                                 "Unrecognized Address Node");
                 auto preserve = c;
-                preserve.unknown_classes = UnknownClassPolicy::PRESERVE;
+                preserve.m_unknownClasses = UnknownClassPolicy::PRESERVE;
                 std::istringstream u(unknown);
                 auto g = read_graph(u, *f, preserve);
                 auto& n = dynamic_cast<Node&>(g.root());
@@ -128,7 +128,7 @@ int main() {
         auto opaque = hidden_bytes.str();
         opaque.replace(opaque.find("Future Address Node"), 19, "Unrecognized Address Node");
         auto preserve = c;
-        preserve.unknown_classes = UnknownClassPolicy::PRESERVE;
+        preserve.m_unknownClasses = UnknownClassPolicy::PRESERVE;
         std::istringstream opaque_input(opaque);
         auto g = read_graph(opaque_input, format<CLegacyText>(), preserve);
         CHECK(g.size() == 3);

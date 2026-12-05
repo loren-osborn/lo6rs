@@ -200,7 +200,7 @@ int main() {
     using namespace lo6rs;
     using namespace lo6rs::serialization;
     CContext c;
-    c.unknown_classes = UnknownClassPolicy::PRESERVE;
+    c.m_unknownClasses = UnknownClassPolicy::PRESERVE;
     auto integer = integer_type<int>();
     auto floating = float_type<double>();
     c.m_unknownPropertyCandidates = [=](const CUnknownPropertySet&,
@@ -214,14 +214,14 @@ int main() {
         };
     })");
     auto graph = read_graph_permissive<CObject>(in, format<CText>(), c);
-    assert(graph.unknown_classes().size() == 1);
-    auto definition = graph.unknown_classes().front();
-    assert(definition->definitions->m_instanceCount == 2);
-    auto property = definition->definitions->find("Weight");
+    assert(graph.unknownClasses().size() == 1);
+    auto definition = graph.unknownClasses().front();
+    assert(definition->m_pDefinitions->m_instanceCount == 2);
+    auto property = definition->m_pDefinitions->find("Weight");
     assert(property && property->m_observedInstances == 2);
     assert(property->m_pSuggestedType == floating);
     assert(graph.at(0).genericData()->m_pUnknownClass == definition);
-    assert(graph.at(0).genericProperties().front().value.render() == "0012 ");
+    assert(graph.at(0).genericProperties().front().m_value.render() == "0012 ");
     std::ostringstream out;
     write_graph(out, graph, format<CText>(), c);
     assert(out.str().find("0012 ") != std::string::npos);
@@ -289,7 +289,7 @@ session.select(graph.at(0));
 session.editPromoted("Weight", 4.5);
 assert(graph.at(0).genericProperties().front().m_pPromoted->get<double>() == 4.5);
 assert(session.undo());
-assert(graph.at(0).genericProperties().front().value.render() == "0012 ");
+assert(graph.at(0).genericProperties().front().m_value.render() == "0012 ");
 assert(session.redo());
 ```
 

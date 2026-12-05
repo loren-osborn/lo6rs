@@ -29,8 +29,8 @@ public:
             auto result = model.execute(line);
             if (!result.m_keepOpen)
                 return;
-            if (!result.message.empty())
-                m_out << result.message << '\n';
+            if (!result.m_message.empty())
+                m_out << result.m_message << '\n';
         }
     }
 

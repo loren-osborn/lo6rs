@@ -19,7 +19,7 @@ enum class GraphEnvelope {
 /// Format hooks and compiled stream components supply the physical codecs.
 struct CGraphOperationPlan {
     GraphEnvelope m_envelope;
-    ObjectIdentityEncoding identity;
+    ObjectIdentityEncoding m_identity;
 
     bool inlineDefinitions() const noexcept {
         return m_envelope == GraphEnvelope::INLINE_DEFINITIONS;
@@ -66,7 +66,7 @@ inline CGraphOperationPlan graph_plan(const CFormat& f, const CContext& options)
         plan.m_envelope = GraphEnvelope::INLINE_DEFINITIONS;
     else if (f.m_pGraphEnvelopeRead || f.m_pGraphEnvelopeWrite)
         plan.m_envelope = GraphEnvelope::FORMAT_RECORDS;
-    else if (f.sequence_has_item)
+    else if (f.m_pSequenceHasItem)
         throw CError("count-free format needs a compatible graph envelope");
     return plan;
 }

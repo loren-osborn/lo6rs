@@ -52,7 +52,7 @@ int main() {
             Actor b;
             serialization::read_object(out, b, *f);
             CHECK(b.mode == a.mode);
-            if (f->human_readable)
+            if (f->m_humanReadable)
                 CHECK(out.str().find("Attack") != std::string::npos);
         }
         // Same persistent choice names, different native codes and declaration order.
@@ -64,7 +64,7 @@ int main() {
         for (auto f : serialization::formats()) {
             std::stringstream encoded;
             type->writeValue(encoded, Mode::attack, *f, {});
-            CHECK(encoded.str().find(f->human_readable ? "Attack" : "attack") != std::string::npos);
+            CHECK(encoded.str().find(f->m_humanReadable ? "Attack" : "attack") != std::string::npos);
             CHECK(memory::any_cast<RevisedMode>(revised->readDefault(encoded, *f, {})) ==
                   RevisedMode::attack);
             std::stringstream packed;

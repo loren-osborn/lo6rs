@@ -40,7 +40,7 @@ class CGenericParser {
                 throw CError("mismatched opaque delimiter");
             if (ch == '{' || ch == '[' || ch == '(') {
                 take();
-                result.children.push_back(group(ch == '{'   ? CGenericValue::Kind::OBJECT
+                result.m_children.push_back(group(ch == '{'   ? CGenericValue::Kind::OBJECT
                                                 : ch == '[' ? CGenericValue::Kind::SEQUENCE
                                                             : CGenericValue::Kind::GROUP,
                                                 ch == '{'   ? '}'
@@ -58,7 +58,7 @@ class CGenericParser {
                     if (c == '\\')
                         q.m_spelling += take();
                 }
-                result.children.push_back(std::move(q));
+                result.m_children.push_back(std::move(q));
             } else {
                 auto text = node(CGenericValue::Kind::FRAGMENT);
                 do {
@@ -66,7 +66,7 @@ class CGenericParser {
                     ch = m_in.peek();
                 } while (ch != EOF && ch != close && ch != '{' && ch != '[' && ch != '(' &&
                          ch != '}' && ch != ']' && ch != ')' && ch != '"');
-                result.children.push_back(std::move(text));
+                result.m_children.push_back(std::move(text));
             }
         }
     }
@@ -76,7 +76,7 @@ public:
     CGenericValue parse() {
         m_in >> std::ws;
         auto v = group(CGenericValue::Kind::VALUE, ';', 0);
-        if (v.children.empty())
+        if (v.m_children.empty())
             throw CError("empty opaque value");
         return v;
     }

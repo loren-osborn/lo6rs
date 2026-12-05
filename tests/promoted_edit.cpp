@@ -44,7 +44,7 @@ void exercise(const CFormat& f) {
     options.m_maxGraphBytes = 6;
     auto edited = edited_promoted_property(field, f, replacement, options);
     check(edited.m_pPromoted->get<std::string>() == "abcd", "exact budget rejected");
-    check(edited.value.render() == "\"abcd\"", "wrong captured spelling");
+    check(edited.m_value.render() == "\"abcd\"", "wrong captured spelling");
     options.m_maxGraphBytes = 5;
     rejects([&] { (void)edited_promoted_property(field, f, replacement, options); },
             "promoted edit exceeded evidence budget");
@@ -56,14 +56,14 @@ void exercise(const CFormat& f) {
     options.m_maxString = 3;
     rejects([&] { (void)edited_promoted_property(field, f, std::string("\n"), options); },
             "escaped spelling exceeded evidence budget");
-    check(field.m_pPromoted == previous && field.value.render() == "\"old\"" &&
+    check(field.m_pPromoted == previous && field.m_value.render() == "\"old\"" &&
               field.m_pPromoted->get<std::string>() == "old",
           "original evidence changed");
     auto failed = original(make_type<FailedStringWriter>(), f);
     auto failed_previous = failed.m_pPromoted;
     rejects([&] { (void)edited_promoted_property(failed, f, replacement); },
             "failed codec accepted as successful edit");
-    check(failed.m_pPromoted == failed_previous && failed.value.render() == "\"old\"",
+    check(failed.m_pPromoted == failed_previous && failed.m_value.render() == "\"old\"",
           "failed writer altered original evidence");
 }
 } // namespace

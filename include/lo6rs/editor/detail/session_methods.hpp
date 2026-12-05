@@ -18,10 +18,10 @@ inline std::string CSession::invokeText(std::string_view n, std::istream& input)
     auto c = context();
     auto& f = readableFormat();
     for (auto& p : m.parameters()) {
-        if (p.passing == Passing::MUTABLE_REFERENCE)
+        if (p.m_passing == Passing::MUTABLE_REFERENCE)
             throw std::invalid_argument(
                 "text method editor cannot supply native mutable reference");
-        args.push_back(p.type->readDefault(input, f, c));
+        args.push_back(p.m_pType->readDefault(input, f, c));
     }
     input >> std::ws;
     if (input.peek() != EOF)

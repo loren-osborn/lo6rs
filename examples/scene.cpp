@@ -89,7 +89,7 @@ void discover(const std::filesystem::path& directory) {
 CContext scene_context() {
     CContext context;
     context.m_unknownFields = UnknownFieldPolicy::PRESERVE;
-    context.unknown_classes = UnknownClassPolicy::PRESERVE;
+    context.m_unknownClasses = UnknownClassPolicy::PRESERVE;
     context.m_allowGraphClass = [](const CClassInfo& type) {
         return &type == &Scene::staticClassInfo() || type.isA(Actor::staticClassInfo());
     };

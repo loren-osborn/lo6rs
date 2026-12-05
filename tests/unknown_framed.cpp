@@ -48,7 +48,7 @@ static std::string sequence(std::initializer_list<std::string> values) {
     return bytes;
 }
 static std::uint8_t& version(const CContext& c) {
-    auto state = memory::any_cast<std::shared_ptr<std::uint8_t>>(&c.format_state);
+    auto state = memory::any_cast<std::shared_ptr<std::uint8_t>>(&c.m_formatState);
     if (!state || !*state)
         throw CError("missing staged schema context");
     return **state;
@@ -110,7 +110,7 @@ static void candidate_contract_test() {
         CHECK(static_cast<bool>(
                   target.genericData()->m_pUnknownDefinitions->find("Extra")->m_pSuggestedType) ==
               promoted);
-        CHECK(property.value.render() == blob(input));
+        CHECK(property.m_value.render() == blob(input));
         if (promoted)
             CHECK(property.m_pPromoted->get<std::string>() == "value");
         std::ostringstream out;
@@ -118,16 +118,16 @@ static void candidate_contract_test() {
         CHECK(out.str() == bytes);
     };
     const auto& incomplete = format<FramedCompleteOnly>();
-    CHECK(incomplete.complete_generic_value && !incomplete.m_pCandidateValueEquivalent);
+    CHECK(incomplete.m_pCompleteGenericValue && !incomplete.m_pCandidateValueEquivalent);
     test(incomplete, c, "value", false);
     CHECK(calls == 0);
     test(format<Framed>(), c, "value", true);
     test(format<Framed>(), c, "~value", false);
-    c.format_state = std::make_shared<std::uint8_t>(std::uint8_t{3});
+    c.m_formatState = std::make_shared<std::uint8_t>(std::uint8_t{3});
     test(format<StagedFramed>(), c, "~value", true);
     test(format<StagedFramed>(), c, "!value", false);
     // The proof may reject even byte-identical encodings in a different context.
-    *memory::any_cast<std::shared_ptr<std::uint8_t>>(c.format_state) = 4;
+    *memory::any_cast<std::shared_ptr<std::uint8_t>>(c.m_formatState) = 4;
     test(format<StagedFramed>(), c, "value", false);
 }
 std::string StagedFramed::graph_allocate_identity(const CObject&, std::size_t index,
@@ -154,10 +154,10 @@ void StagedFramed::graph_envelope_write(std::ostream& s, std::span<const CInline
     detail::put(s, static_cast<char>(version(c)));
     detail::put(s, static_cast<char>(records.size()));
     for (auto i = records.rbegin(); i != records.rend(); ++i)
-        CBinary::stringWrite(s, i->body);
+        CBinary::stringWrite(s, i->m_body);
     for (auto i = records.rbegin(); i != records.rend(); ++i) {
-        CBinary::stringWrite(s, i->reference.name);
-        detail::put(s, static_cast<char>(slot(i->reference.identity)));
+        CBinary::stringWrite(s, i->m_reference.m_name);
+        detail::put(s, static_cast<char>(slot(i->m_reference.m_identity)));
     }
 }
 memory::Vector<CInlineGraphRecord> StagedFramed::graph_envelope_read(std::istream& s,
@@ -170,9 +170,9 @@ memory::Vector<CInlineGraphRecord> StagedFramed::graph_envelope_read(std::istrea
         throw CError("record count");
     memory::Vector<CInlineGraphRecord> records(count);
     for (auto i = records.rbegin(); i != records.rend(); ++i)
-        i->body = CBinary::stringRead(s, c.m_maxGraphBytes);
+        i->m_body = CBinary::stringRead(s, c.m_maxGraphBytes);
     for (auto i = records.rbegin(); i != records.rend(); ++i)
-        i->reference = {CBinary::stringRead(s, c.m_maxString),
+        i->m_reference = {CBinary::stringRead(s, c.m_maxString),
                         logical_slot(static_cast<std::uint8_t>(detail::get(s)))};
     return records;
 }
@@ -194,12 +194,12 @@ static void staged_recovery_test() {
                        '\x07';
     CContext c;
     auto schema = std::make_shared<std::uint8_t>(std::uint8_t{0});
-    c.format_state = schema;
+    c.m_formatState = schema;
     c.m_unknownFields = UnknownFieldPolicy::PRESERVE;
-    c.unknown_classes = UnknownClassPolicy::PRESERVE;
+    c.m_unknownClasses = UnknownClassPolicy::PRESERVE;
     c.m_promoteUnknownProperties = true;
     c.m_unknownPropertyCandidates = [](const auto&, const CUnknownProperty& p, const auto&) {
-        return p.name == "Opaque" ? memory::Vector<TypePtr>{string_type()}
+        return p.m_name == "Opaque" ? memory::Vector<TypePtr>{string_type()}
                                   : memory::Vector<TypePtr>{};
     };
     auto load = [&](const std::string& input, const CContext& options) {
@@ -210,10 +210,10 @@ static void staged_recovery_test() {
     CHECK(*schema == 3 && graph.size() == 4 && graph.identity(3) == "slot/13");
     auto& world = dynamic_cast<World&>(graph.root());
     CHECK(dynamic_cast<UnknownSample&>(*world.broad).value == 1 && world.narrow->value == 2);
-    CHECK(graph.unknown_classes().size() == 1);
-    CHECK(graph.unknown_classes()[0]->definitions->m_instanceCount == 2);
+    CHECK(graph.unknownClasses().size() == 1);
+    CHECK(graph.unknownClasses()[0]->m_pDefinitions->m_instanceCount == 2);
     CHECK(dynamic_cast<Sample&>(graph.at(3)).value == 15);
-    CHECK(world.genericProperties()[0].value.render() == ref(13));
+    CHECK(world.genericProperties()[0].m_value.render() == ref(13));
     CHECK(world.broad->genericProperties()[0].m_pPromoted->get<std::string>() == "abc");
     auto output = [&](const CContext& options) {
         std::ostringstream out;
@@ -243,14 +243,14 @@ static void staged_recovery_test() {
     *schema = 3;
     editor::CSession session;
     session.select(*world.broad);
-    session.format_state() = schema;
+    session.formatState() = schema;
     session.editPromoted("Opaque", std::string("new"));
     CHECK(output(c) != bytes);
     CHECK(session.undo() && output(c) == bytes);
     CHECK(session.redo() && memory::any_cast<std::string>(property.boxed()) == "new");
     CHECK(session.undo() && output(c) == bytes);
     CContext absent = c;
-    absent.format_state.reset();
+    absent.m_formatState.reset();
     rejects([&] { (void)output(absent); });
     // A malformed slot, truncation and strict policy still fail.
     auto invalid = bytes;
@@ -258,7 +258,7 @@ static void staged_recovery_test() {
     rejects([&] { (void)load(invalid, c); });
     rejects([&] { (void)load(bytes.substr(0, bytes.size() - 1), c); });
     auto strict = c;
-    strict.unknown_classes = UnknownClassPolicy::REJECT;
+    strict.m_unknownClasses = UnknownClassPolicy::REJECT;
     rejects([&] { (void)load(bytes, strict); });
 }
 int main() {
@@ -277,7 +277,7 @@ int main() {
                        object(field("Value", blob(le32(9))) + field("Opaque", blob(opaque2))),
                        object(field("Value", blob(le32(7))) + field("Opaque", blob("native")))})));
         CContext c;
-        c.unknown_classes = UnknownClassPolicy::PRESERVE;
+        c.m_unknownClasses = UnknownClassPolicy::PRESERVE;
         c.m_unknownFields = UnknownFieldPolicy::PRESERVE;
         auto integer = integer_type<int>();
         auto string = string_type();
@@ -294,14 +294,14 @@ int main() {
         auto& world = dynamic_cast<World&>(graph.root());
         CHECK(dynamic_cast<UnknownSample&>(*world.broad).value == 4);
         CHECK(dynamic_cast<UnknownSample&>(*world.narrow).value == 9);
-        CHECK(graph.unknown_classes().size() == 1);
+        CHECK(graph.unknownClasses().size() == 1);
         auto a = world.broad->genericData(), b = world.narrow->genericData();
         CHECK(a->m_pUnknownClass == b->m_pUnknownClass);
         CHECK(&a->m_pUnknownClass->nativeBase() == &Sample::staticClassInfo());
         CHECK(a->m_pUnknownDefinitions->find("Opaque")->m_observedInstances == 2);
         CHECK(a->m_pUnknownDefinitions->find("Opaque")->m_pSuggestedType == string);
-        CHECK(a->properties[0].value.render() == blob(opaque1));
-        CHECK(b->properties[0].value.render() == blob(opaque2));
+        CHECK(a->m_properties[0].m_value.render() == blob(opaque1));
+        CHECK(b->m_properties[0].m_value.render() == blob(opaque2));
         CHECK(graph.at(3).genericData()->m_pUnknownDefinitions != a->m_pUnknownDefinitions);
         std::ostringstream out;
         write_graph(out, graph, format<Framed>(), c);
@@ -362,7 +362,7 @@ int main() {
         // No complete-value contract means no inference callbacks. Without a
         // structural scan, conflicting placeholder populations are rejected;
         // an explicit common base hint enables safe preservation.
-        CHECK(!format<FramedOpaqueOnly>().complete_generic_value);
+        CHECK(!format<FramedOpaqueOnly>().m_pCompleteGenericValue);
         auto opaque = c;
         opaque.m_unknownPropertyCandidates = [](const CUnknownPropertySet&, const CUnknownProperty&,
                                                 const CFormat&) -> memory::Vector<TypePtr> {
@@ -381,8 +381,8 @@ int main() {
             return name == "Missing" ? &Sample::staticClassInfo() : nullptr;
         };
         auto opaque_graph = load(bytes, opaque, format<FramedOpaqueOnly>());
-        CHECK(opaque_graph.unknown_classes().size() == 1);
-        CHECK(!opaque_graph.unknown_classes()[0]->definitions->find("Opaque")->m_pSuggestedType);
+        CHECK(opaque_graph.unknownClasses().size() == 1);
+        CHECK(!opaque_graph.unknownClasses()[0]->m_pDefinitions->find("Opaque")->m_pSuggestedType);
         std::ostringstream opaque_out;
         write_graph(opaque_out, opaque_graph, format<FramedOpaqueOnly>(), opaque);
         CHECK(opaque_out.str() == bytes);

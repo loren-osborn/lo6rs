@@ -34,11 +34,11 @@ enum class StreamBoundaryKind {
 };
 /// Encoding extent contract; fixed_bytes is present only for a nonzero fixed extent.
 struct CStreamBoundary {
-    StreamBoundaryKind kind = StreamBoundaryKind::INTRINSIC;
+    StreamBoundaryKind m_kind = StreamBoundaryKind::INTRINSIC;
     std::optional<std::size_t> m_fixedBytes = std::nullopt;
 };
 inline void validate_stream_boundary(CStreamBoundary b) {
-    switch (b.kind) {
+    switch (b.m_kind) {
     case StreamBoundaryKind::FIXED_BYTES:
         if (!b.m_fixedBytes || !*b.m_fixedBytes)
             throw CError("missing or zero fixed stream extent");
@@ -69,17 +69,17 @@ inline void require_stream_boundary(CStreamBoundary b, StreamBoundaryContext sco
         scope != StreamBoundaryContext::GRAMMAR_SEPARATED &&
         scope != StreamBoundaryContext::PAYLOAD_FRAME)
         throw CError("invalid stream boundary context");
-    if (b.kind == StreamBoundaryKind::DELEGATED && scope != StreamBoundaryContext::PAYLOAD_FRAME)
+    if (b.m_kind == StreamBoundaryKind::DELEGATED && scope != StreamBoundaryContext::PAYLOAD_FRAME)
         throw CError("stream value has no independent boundary");
-    if (b.kind == StreamBoundaryKind::REMAINING_EXTENT)
+    if (b.m_kind == StreamBoundaryKind::REMAINING_EXTENT)
         throw CError("stream value requires an explicitly bounded remaining extent");
-    if (b.kind == StreamBoundaryKind::GRAMMAR_SEPARATOR &&
+    if (b.m_kind == StreamBoundaryKind::GRAMMAR_SEPARATOR &&
         scope != StreamBoundaryContext::GRAMMAR_SEPARATED)
         throw CError("stream value requires a grammar separator");
 }
 inline void require_stream_index_boundary(CStreamBoundary b) {
     require_stream_boundary(b, StreamBoundaryContext::CONSECUTIVE_VALUES);
-    if (b.kind == StreamBoundaryKind::SCHEMA_EXTENT || b.kind == StreamBoundaryKind::ELEMENT_COUNT)
+    if (b.m_kind == StreamBoundaryKind::SCHEMA_EXTENT || b.m_kind == StreamBoundaryKind::ELEMENT_COUNT)
         throw CError("stream index requires an independent scalar extent");
 }
 } // namespace lo6rs::serialization

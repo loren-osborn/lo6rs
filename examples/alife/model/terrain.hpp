@@ -74,11 +74,11 @@ struct FertilityZone : Terrain {
         for (std::size_t i = 0, j = vertices.size() - 1; i < vertices.size(); j = i++) {
             const auto& a = vertices[j];
             const auto& b = vertices[i];
-            const auto cross = (b.x - a.x) * (point.y - a.y) - (b.y - a.y) * (point.x - a.x);
-            if (cross == 0 && point.x >= std::min(a.x, b.x) && point.x <= std::max(a.x, b.x) &&
-                point.y >= std::min(a.y, b.y) && point.y <= std::max(a.y, b.y))
+            const auto cross = (b.m_x - a.m_x) * (point.m_y - a.m_y) - (b.m_y - a.m_y) * (point.m_x - a.m_x);
+            if (cross == 0 && point.m_x >= std::min(a.m_x, b.m_x) && point.m_x <= std::max(a.m_x, b.m_x) &&
+                point.m_y >= std::min(a.m_y, b.m_y) && point.m_y <= std::max(a.m_y, b.m_y))
                 return true;
-            if ((a.y > point.y) != (b.y > point.y) && ((cross > 0) == (b.y > a.y)))
+            if ((a.m_y > point.m_y) != (b.m_y > point.m_y) && ((cross > 0) == (b.m_y > a.m_y)))
                 inside = !inside;
         }
         return inside;

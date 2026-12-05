@@ -8,15 +8,15 @@
 namespace lo6rs {
 /// A native field or paired migration callbacks; reads stage an assignment.
 struct CSerializedField {
-    std::string property, m_human;
-    TypePtr type;
+    std::string m_property, m_human;
+    TypePtr m_pType;
     std::function<void(std::ostream&, const CObject&, const serialization::CFormat&,
                        const serialization::CContext&)>
         m_customWrite;
     std::function<std::function<void()>(std::istream&, CObject&, const serialization::CFormat&,
                                         const serialization::CContext&)>
         m_customStage;
-    CSerializedField(std::string p, std::string h) : property(std::move(p)), m_human(std::move(h)) {}
+    CSerializedField(std::string p, std::string h) : m_property(std::move(p)), m_human(std::move(h)) {}
     template <class C, class T, class Get, class Set>
         requires std::derived_from<C, CObject> && std::default_initializable<T> &&
                  std::copy_constructible<T>
@@ -28,7 +28,7 @@ struct CSerializedField {
         if (!type)
             throw std::invalid_argument("null compatibility field type");
         CSerializedField field{"", std::move(human)};
-        field.type = type;
+        field.m_pType = type;
         field.m_customWrite = [type, getter](std::ostream& s, const CObject& o,
                                             const serialization::CFormat& f,
                                             const serialization::CContext& c) {
@@ -47,8 +47,8 @@ struct CSerializedField {
     }
 };
 struct CCompatibilityProfile {
-    CName name;
-    std::vector<CSerializedField> fields;
+    CName m_name;
+    std::vector<CSerializedField> m_fields;
     std::optional<CName> m_serializedClassName;
 };
 using RuntimeClassFactory = std::function<std::unique_ptr<CObject>(const CClassInfo&)>;

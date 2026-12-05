@@ -48,7 +48,7 @@ int main() {
     try {
         auto point = point_type(integer_type<int>(-100, 100, 5));
         CHECK(memory::any_cast<CPoint2<int>>(point->defaultValue()) == CPoint2<int>{5, 5});
-        CHECK(point->elementType()->numericBounds()->maximum == 100);
+        CHECK(point->elementType()->numericBounds()->m_maximum == 100);
         CHECK(memory::any_cast<CPoint2<int>>(point->compose({-1, 2})) == CPoint2<int>{-1, 2});
         THROWS(point->compose({1, 101}));
         THROWS(point->compose({1}));
@@ -56,7 +56,7 @@ int main() {
         auto observed_point = point_type<int>(observed);
         memory::any boxed_point = CPoint2<int>{7, 8};
         const auto& native_point = memory::any_cast<const CPoint2<int>&>(boxed_point);
-        observed->expected_sources = {&native_point.x, &native_point.y};
+        observed->expected_sources = {&native_point.m_x, &native_point.m_y};
         auto components = observed_point->elements(boxed_point);
         CHECK(components.size() == 2);
         CHECK(memory::any_cast<int>(components[0]) == 7);
@@ -118,7 +118,7 @@ int main() {
         ed.editPath("outline", {1, 0}, 9);
         CHECK(s.outline[1] == CPoint2<int>{9, 4} && ed.undo());
         ed.editElement("color", 3, std::uint8_t(128));
-        CHECK(s.color.a == 128 && ed.undo() && s.color.a == 4);
+        CHECK(s.color.m_a == 128 && ed.undo() && s.color.m_a == 4);
         ed.edit("label", CString("new"));
         CHECK(s.label == CString("new") && ed.undo() && s.label == CString("polygon"));
         THROWS(ed.editElement("origin", 0, 101));

@@ -16,23 +16,23 @@ struct Framed : CBinary {
         if (in.get() != value)
             throw CError("unexpected framed tag");
     }
-    static void begin_write(std::ostream& out) {
+    static void beginWrite(std::ostream& out) {
         tag(out, object);
     }
-    static void end_write(std::ostream& out) {
+    static void endWrite(std::ostream& out) {
         tag(out, end);
     }
-    static void field_write(std::ostream& out, std::string_view name) {
+    static void fieldWrite(std::ostream& out, std::string_view name) {
         tag(out, field);
         CBinary::stringWrite(out, name);
     }
-    static void begin_read(std::istream& in) {
+    static void beginRead(std::istream& in) {
         expect(in, object);
     }
-    static void end_read(std::istream& in) {
+    static void endRead(std::istream& in) {
         expect(in, end);
     }
-    static std::optional<std::string> next_field(std::istream& in, const CContext& c) {
+    static std::optional<std::string> nextField(std::istream& in, const CContext& c) {
         if (in.peek() == end)
             return std::nullopt;
         expect(in, field);
@@ -41,27 +41,27 @@ struct Framed : CBinary {
             throw CError("empty framed key");
         return key;
     }
-    static void field_read(std::istream& in, std::string_view name) {
-        auto key = next_field(in, CContext{});
+    static void fieldRead(std::istream& in, std::string_view name) {
+        auto key = nextField(in, CContext{});
         if (!key || *key != name)
             throw CError("unexpected framed field");
     }
-    static void sequence_begin_write(std::ostream& out, std::size_t n) {
+    static void sequenceBeginWrite(std::ostream& out, std::size_t n) {
         tag(out, sequence);
-        CBinary::sequence_begin_write(out, n);
+        CBinary::sequenceBeginWrite(out, n);
     }
-    static std::size_t sequence_begin_read(std::istream& in) {
+    static std::size_t sequenceBeginRead(std::istream& in) {
         expect(in, sequence);
-        return CBinary::sequence_begin_read(in);
+        return CBinary::sequenceBeginRead(in);
     }
     template <class T> static void scalar_write(std::ostream& out, T value) {
         tag(out, leaf);
-        CBinary::sequence_begin_write(out, sizeof(T));
+        CBinary::sequenceBeginWrite(out, sizeof(T));
         CBinary::scalar_write(out, value);
     }
     template <class T> static T scalar_read(std::istream& in) {
         expect(in, leaf);
-        if (CBinary::sequence_begin_read(in) != sizeof(T))
+        if (CBinary::sequenceBeginRead(in) != sizeof(T))
             throw CError("incorrect framed scalar size");
         return CBinary::scalar_read<T>(in);
     }
@@ -73,9 +73,9 @@ struct Framed : CBinary {
         expect(in, leaf);
         return CBinary::stringRead(in, max);
     }
-    static CGenericValue read_generic(std::istream& in, const CContext& c) {
+    static CGenericValue readGeneric(std::istream& in, const CContext& c) {
         CGenericValue result;
-        result.kind = CGenericValue::Kind::FRAGMENT;
+        result.m_kind = CGenericValue::Kind::FRAGMENT;
         auto take = [&]() -> unsigned char {
             if (result.m_spelling.size() >= c.m_maxString)
                 throw CError("framed opaque byte limit");
@@ -133,7 +133,7 @@ struct Framed : CBinary {
         capture(capture, 0);
         return result;
     }
-    static bool complete_generic_value(std::istream& in) {
+    static bool completeGenericValue(std::istream& in) {
         return !in.fail() && in.rdbuf()->sgetc() == EOF;
     }
     // This fixture's scalar/collection payloads are fixed-width or length
@@ -145,7 +145,7 @@ struct Framed : CBinary {
     static void write_generic(std::ostream& out, const CGenericValue& value, const CContext& c) {
         auto bytes = value.render();
         std::istringstream check(bytes);
-        (void)read_generic(check, c);
+        (void)readGeneric(check, c);
         if (check.peek() != EOF)
             throw CError("trailing framed opaque bytes");
         out.write(bytes.data(), static_cast<std::streamsize>(bytes.size()));
@@ -158,7 +158,7 @@ struct Framed : CBinary {
 struct FramedOpaqueOnly : Framed {
     static constexpr std::string_view id = "framed-opaque", label = "Opaque-only framed binary";
     static constexpr bool generic_reference_scan = false;
-    static bool complete_generic_value(std::istream&) = delete;
+    static bool completeGenericValue(std::istream&) = delete;
 };
 // A complete decoder is not by itself evidence of lossless inference.
 struct FramedCompleteOnly : Framed {

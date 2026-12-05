@@ -13,7 +13,7 @@ inline void write_dynamic_section(std::ostream& out, const CObject& object, cons
     memory::Vector<const CDynamicProperty*> sorted;
     for (auto& p : entries)
         sorted.push_back(&p);
-    std::sort(sorted.begin(), sorted.end(), [](auto a, auto b) { return a->key < b->key; });
+    std::sort(sorted.begin(), sorted.end(), [](auto a, auto b) { return a->m_key < b->m_key; });
     auto entry = c.sequenceElement();
     auto item = entry.sequenceElement();
     sequence_begin(out, f, sorted.size(), c);
@@ -22,13 +22,13 @@ inline void write_dynamic_section(std::ostream& out, const CObject& object, cons
         sequence_item_begin(out, f, c, i++);
         sequence_begin(out, f, 3, entry);
         sequence_item_begin(out, f, entry, 0);
-        write_dispatch(static_cast<ConfiguredFormats*>(nullptr), f, out, std::string(p->key), item);
+        write_dispatch(static_cast<ConfiguredFormats*>(nullptr), f, out, std::string(p->m_key), item);
         sequence_item_end(out, f, entry);
         sequence_item_begin(out, f, entry, 1);
-        write_dispatch(static_cast<ConfiguredFormats*>(nullptr), f, out, std::string(p->tag), item);
+        write_dispatch(static_cast<ConfiguredFormats*>(nullptr), f, out, std::string(p->m_tag), item);
         sequence_item_end(out, f, entry);
         sequence_item_begin(out, f, entry, 2);
-        p->value.type().write(out, p->value.address(), f, item);
+        p->m_value.type().write(out, p->m_value.address(), f, item);
         sequence_item_end(out, f, entry);
         sequence_end(out, f, entry);
         sequence_item_end(out, f, c);
@@ -68,7 +68,7 @@ void read_dynamic_entries(std::istream& in, const CFormat& f, const CContext& c,
         if (!triple.next())
             throw CError("missing dynamic property value");
         triple.beginItem();
-        visit(key, tag, *type->type, item);
+        visit(key, tag, *type->m_pType, item);
         triple.item();
         triple.finish();
         outer.item();
@@ -88,7 +88,7 @@ inline void check_dynamic_schema(const CClassInfo& cls, const memory::Vector<CBo
     if (!dynamic_property_schema())
         return;
     for (auto& field : fields)
-        if (field.name == dynamic_section_name)
+        if (field.m_name == dynamic_section_name)
             throw CError("declared field uses reserved dynamic section name");
     if (declared_property_name(cls, dynamic_section_name))
         throw CError("declared property uses reserved dynamic section name");

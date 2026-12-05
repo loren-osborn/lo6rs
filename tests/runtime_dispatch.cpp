@@ -233,12 +233,12 @@ static int run() {
         });
         metadata::CSnapshot snapshot;
         bool found = false;
-        for (const auto* cls : snapshot.root().children.at(0)->children)
+        for (const auto* cls : snapshot.root().m_children.at(0)->m_children)
             if (cls->m_programmatic == "Behavior")
-                for (const auto* method : cls->children)
+                for (const auto* method : cls->m_children)
                     if (method->m_programmatic == "score")
-                        found = std::find(method->details.begin(), method->details.end(),
-                                          "runtime override: required") != method->details.end();
+                        found = std::find(method->m_details.begin(), method->m_details.end(),
+                                          "runtime override: required") != method->m_details.end();
         CHECK(found);
         std::cerr << "runtime dispatch: assertions complete; destroying local values\n";
         return 0;

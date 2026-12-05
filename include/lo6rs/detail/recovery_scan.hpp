@@ -15,7 +15,7 @@ void scan_collection_children(std::istream& in, const CType& type, const CFormat
         auto capture = [&](const CContext& child) {
             auto opaque = child;
             opaque.m_maxString = c.m_maxGraphBytes;
-            return f.read_generic(in, opaque);
+            return f.m_pReadGeneric(in, opaque);
         };
         read_associative(in, f, c, capture, capture, [&](CGenericValue, CGenericValue value) {
             std::istringstream body(value.render());
@@ -35,7 +35,7 @@ void scan_collection_children(std::istream& in, const CType& type, const CFormat
                                         c);
         while (sequence.next()) {
             sequence.beginItem();
-            auto value = f.read_generic(in, opaque_context);
+            auto value = f.m_pReadGeneric(in, opaque_context);
             sequence.item();
             std::istringstream body(value.render());
             visit(body, *type.elementType(), child);
@@ -52,7 +52,7 @@ void scan_dynamic_references(const CGenericValue& value, const CFormat& f, const
     auto opaque = c;
     opaque.m_maxString = c.m_maxGraphBytes;
     read_dynamic_entries(body, f, c, [&](auto&, auto&, const CType& type, const CContext& item) {
-        auto captured = f.read_generic(body, opaque);
+        auto captured = f.m_pReadGeneric(body, opaque);
         std::istringstream member(captured.render());
         visit(member, type, item);
     });

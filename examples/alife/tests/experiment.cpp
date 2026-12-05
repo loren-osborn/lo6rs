@@ -63,7 +63,7 @@ void test_experiment() {
                     caught = true;
                 }
                 require(caught && rejected.str().empty(),
-                        "embedded archive alias accepted by " + std::string(f->id));
+                        "embedded archive alias accepted by " + std::string(f->m_id));
             }
         }
         require(encode(*experiment, format<CBinary>(), false, true) == expected,
@@ -102,7 +102,7 @@ void test_experiment() {
                     "multi-world replay diverged");
             require(encode(*experiment, format<CBinary>(), false, true) == expected,
                     "multi-world replay mutated source");
-            std::cout << f->id << " three-world checkpoint: " << bytes.size() << " bytes\n";
+            std::cout << f->m_id << " three-world checkpoint: " << bytes.size() << " bytes\n";
             std::weak_ptr<Game> selected = restored->selected;
             restored.reset();
             require(selected.expired(), "experiment retained a destroyed world");

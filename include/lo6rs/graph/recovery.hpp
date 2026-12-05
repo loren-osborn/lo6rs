@@ -22,15 +22,15 @@ inline void scan_reference_fields(std::istream& in, const CClassInfo& cls, const
     auto schema = fields(cls, c);
     auto opaque_context = c;
     opaque_context.m_maxString = c.m_maxGraphBytes;
-    f.begin_read(in);
+    f.m_pBeginRead(in);
     std::size_t n = 0;
-    while (auto key = f.next_field(in, c)) {
+    while (auto key = f.m_pNextField(in, c)) {
         if (n++ >= c.m_maxCollection)
             throw CError("object field limit exceeded");
-        auto value = f.read_generic(in, opaque_context);
-        f.field_end_read(in);
+        auto value = f.m_pReadGeneric(in, opaque_context);
+        f.m_pFieldEndRead(in);
         auto field = std::find_if(schema.begin(), schema.end(),
-                                  [&](const auto& item) { return item.name == *key; });
+                                  [&](const auto& item) { return item.m_name == *key; });
         if (field == schema.end()) {
             if (*key == dynamic_section_name && dynamic_property_schema())
                 scan_dynamic_references(
@@ -44,7 +44,7 @@ inline void scan_reference_fields(std::istream& in, const CClassInfo& cls, const
         auto scoped = field_context(f, c, cls, *field);
         scan_reference_value(body, type, f, scoped ? *scoped : c, visit);
     }
-    f.end_read(in);
+    f.m_pEndRead(in);
 }
 inline void scan_reference_value(std::istream& in, const CType& type, const CFormat& f,
                                  const CContext& c, const ReferenceConstraint& visit) {
@@ -54,8 +54,8 @@ inline void scan_reference_value(std::istream& in, const CType& type, const CFor
             visit(id, *type.referencedClass());
     } else if (type.kind() == TypeKind::OBJECT && type.classAccessor()) {
         if (f.m_pInlineGraph) {
-            if (!f.tree_class_read ||
-                graph_class(f.tree_class_read(in, c), f, c) != type.referencedClass())
+            if (!f.m_pTreeClassRead ||
+                graph_class(f.m_pTreeClassRead(in, c), f, c) != type.referencedClass())
                 throw CError("incompatible embedded graph class");
         }
         scan_reference_fields(in, *type.referencedClass(), f, c.nested(), visit);
@@ -74,8 +74,8 @@ infer_unknown_bases(const memory::Vector<std::string>& names,
     auto n = names.size();
     memory::Vector<const CClassInfo*> bases(n), scanned(n);
     struct CPopulation {
-        memory::Vector<std::size_t> members;
-        const CClassInfo* base = nullptr;
+        memory::Vector<std::size_t> m_members;
+        const CClassInfo* m_pBase = nullptr;
         bool m_hinted = false;
     };
     memory::UnorderedMap<std::string_view, std::size_t> groups;
@@ -91,18 +91,18 @@ infer_unknown_bases(const memory::Vector<std::string>& names,
         auto [it, inserted] = groups.emplace(names[i], populations.size());
         if (inserted) {
             CPopulation group;
-            group.base = c.m_unknownBaseFor ? c.m_unknownBaseFor(names[i]) : nullptr;
-            group.m_hinted = bool(group.base);
+            group.m_pBase = c.m_unknownBaseFor ? c.m_unknownBaseFor(names[i]) : nullptr;
+            group.m_hinted = bool(group.m_pBase);
             populations.push_back(std::move(group));
         }
         group_for[i] = it->second;
-        populations[it->second].members.push_back(i);
+        populations[it->second].m_members.push_back(i);
     }
     auto narrow = [&](CPopulation& group, const CClassInfo& expected, std::string_view name) {
-        if (!narrow_unknown_base(group.base, group.m_hinted, expected,
+        if (!narrow_unknown_base(group.m_pBase, group.m_hinted, expected,
                                  "incompatible unknown class base constraints: ", name))
             return;
-        for (auto i : group.members) {
+        for (auto i : group.m_members) {
             bases[i] = &expected;
             work.push_back(i);
         }
@@ -110,9 +110,9 @@ infer_unknown_bases(const memory::Vector<std::string>& names,
     // Seed every member of explicitly hinted classes, not just the first
     // identity whose incoming references happen to be visited.
     for (auto& group : populations)
-        if (group.base)
-            for (auto i : group.members) {
-                bases[i] = group.base;
+        if (group.m_pBase)
+            for (auto i : group.m_members) {
+                bases[i] = group.m_pBase;
                 work.push_back(i);
             }
     if (!known[0] && c.m_pUnknownRootBase)

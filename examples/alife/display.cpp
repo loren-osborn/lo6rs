@@ -26,9 +26,9 @@ void display(const Level& level, const Game* game) {
             if (auto ecological = dynamic_cast<const EcologicalCreature*>(c.get());
                 ecological && !hunter(*c)) {
                 const auto& color = ecological->color;
-                if (color.r > color.g && color.r > color.b)
+                if (color.m_r > color.m_g && color.m_r > color.m_b)
                     glyph = 'r';
-                else if (color.b > color.r && color.b > color.g)
+                else if (color.m_b > color.m_r && color.m_b > color.m_g)
                     glyph = 'b';
             }
             cells[cell(level, c->x, c->y)] = glyph;
@@ -110,12 +110,12 @@ std::uint32_t seed_number(std::string_view value) {
 // Only follow the ownership tree; metadata cross-references can form cycles.
 static void print_metadata(const metadata::CNode& node, std::ostream& out, std::size_t depth = 0) {
     std::string indent(depth * 2, ' ');
-    out << indent << node.kind << ": " << node.m_programmatic << " (" << node.m_human << ")\n";
-    for (const auto& detail : node.details)
+    out << indent << node.m_kind << ": " << node.m_programmatic << " (" << node.m_human << ")\n";
+    for (const auto& detail : node.m_details)
         out << indent << "  " << detail << '\n';
-    for (const auto* ref : node.references)
+    for (const auto* ref : node.m_references)
         out << indent << "  -> " << ref->m_programmatic << '\n';
-    for (const auto* child : node.children)
+    for (const auto* child : node.m_children)
         print_metadata(*child, out, depth + 1);
 }
 void show_metadata(const fs::path& directory, std::optional<std::string_view> name) {

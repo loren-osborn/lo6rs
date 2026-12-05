@@ -65,7 +65,7 @@ struct TestBackend : CBackend {
     std::vector<std::string> names;
     void present(CSession& s) override {
         for (auto& p : s.fields())
-            names.emplace_back(p.name.m_human);
+            names.emplace_back(p.m_name.m_human);
         s.edit("health", memory::any(90));
     }
 };
@@ -107,7 +107,7 @@ int main() {
         CCommandModel model(s);
         CHECK(model.execute("set health 81").m_keepOpen);
         CHECK(b.health == 81);
-        CHECK(model.execute("call increment 2").message == "83");
+        CHECK(model.execute("call increment 2").m_message == "83");
         CHECK(b.health == 83);
         CHECK(model.execute("list").m_keepOpen);
         CHECK(!model.execute("quit").m_keepOpen);

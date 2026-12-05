@@ -28,7 +28,7 @@ struct DictionaryState {
     std::vector<std::string> names;
 };
 static DictionaryState& dictionary(const CContext& c) {
-    auto state = lo6rs::memory::any_cast<std::shared_ptr<DictionaryState>>(&c.format_state);
+    auto state = lo6rs::memory::any_cast<std::shared_ptr<DictionaryState>>(&c.m_formatState);
     if (!state || !*state)
         throw CError("missing document dictionary");
     return **state;
@@ -64,10 +64,10 @@ void DictionaryGraph::graph_envelope_write(std::ostream& s,
     }
     detail::put(s, static_cast<char>(records.size()));
     for (auto& record : records) {
-        if (record.reference.name != "ResourceNode")
+        if (record.m_reference.m_name != "ResourceNode")
             throw CError("invalid class");
-        detail::put(s, static_cast<char>(record.body.size()));
-        detail::literal(s, record.body);
+        detail::put(s, static_cast<char>(record.m_body.size()));
+        detail::literal(s, record.m_body);
     }
     (void)c;
 }
@@ -116,7 +116,7 @@ void dictionary_test() {
     };
     auto state = std::make_shared<DictionaryState>(DictionaryState{{"B", "A"}});
     CContext c;
-    c.format_state = state;
+    c.m_formatState = state;
     {
         AssetCatalog catalog({"asset", "Asset"});
         active_catalog = &catalog;

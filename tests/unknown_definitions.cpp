@@ -41,7 +41,7 @@ int main() {
         auto input = bytes;
         input.replace(input.find("\\t"), 2, "\t");
         CContext c;
-        c.unknown_classes = UnknownClassPolicy::PRESERVE;
+        c.m_unknownClasses = UnknownClassPolicy::PRESERVE;
         c.m_unknownFields = UnknownFieldPolicy::PRESERVE;
         const auto registry_size = class_registry().size();
         auto integer = integer_type<int>();
@@ -51,7 +51,7 @@ int main() {
         auto collection = sequence_type<int>(integer);
         c.m_unknownPropertyCandidates = [&](const CUnknownPropertySet& population,
                                             const CUnknownProperty&, const CFormat& format) {
-            CHECK(population.m_instanceCount > 0 && format.id == "legacy-text");
+            CHECK(population.m_instanceCount > 0 && format.m_id == "legacy-text");
             return memory::Vector<TypePtr>{integer, floating, boolean, string, collection};
         };
         auto read_with = [](const std::string& text, const CContext& options) {
@@ -60,7 +60,7 @@ int main() {
         };
         auto read = [&](const std::string& text) { return read_with(text, c); };
         auto graph = read(input);
-        CHECK(graph.unknown_classes().size() == 2);
+        CHECK(graph.unknownClasses().size() == 2);
         CHECK(graph.unknownPropertySets().size() == 3);
         auto first = graph.at(0).genericData();
         auto second = graph.at(1).genericData();
@@ -77,9 +77,9 @@ int main() {
         auto definition = first->m_pUnknownDefinitions;
         CHECK(definition == second->m_pUnknownDefinitions &&
               definition == empty->m_pUnknownDefinitions);
-        CHECK(definition == first->m_pUnknownClass->definitions);
-        CHECK(definition->m_instanceCount == 3 && definition->format == "legacy-text");
-        CHECK(definition->properties.size() == 4);
+        CHECK(definition == first->m_pUnknownClass->m_pDefinitions);
+        CHECK(definition->m_instanceCount == 3 && definition->m_format == "legacy-text");
+        CHECK(definition->m_properties.size() == 4);
         CHECK(definition->find("Extra")->m_pSuggestedType == floating);
         CHECK(definition->find("Nested")->m_pSuggestedType == collection);
         CHECK(!definition->find("Mixed")->m_pSuggestedType);
@@ -95,15 +95,15 @@ int main() {
         CHECK(known->m_pUnknownDefinitions->m_pNativeClass == &Sample::staticClassInfo());
         // A serialized unknown human name can equal a known programmatic name.
         // The two logical key domains remain independently identifiable.
-        CHECK(different->m_pUnknownDefinitions->class_name == known->m_pUnknownDefinitions->class_name);
+        CHECK(different->m_pUnknownDefinitions->m_className == known->m_pUnknownDefinitions->m_className);
         CHECK(different->m_pUnknownDefinitions->m_unresolvedClass);
         CHECK(!known->m_pUnknownDefinitions->m_unresolvedClass);
         CHECK(known->m_pUnknownDefinitions->m_instanceCount == 3);
         CHECK(known->m_pUnknownDefinitions->find("Extra")->m_observedInstances == 2);
         CHECK(!graph.at(6).genericData());
-        CHECK(first->properties[0].value.render() == "0012 \t");
-        CHECK(second->properties[0].value.render() == "2.5");
-        CHECK(empty->properties.empty());
+        CHECK(first->m_properties[0].m_value.render() == "0012 \t");
+        CHECK(second->m_properties[0].m_value.render() == "2.5");
+        CHECK(empty->m_properties.empty());
         std::ostringstream exported;
         write_graph(exported, graph, format<CLegacyText>(), c);
         CHECK(exported.str().find("\"Extra\"  =  0012 \t;") != std::string::npos);
@@ -125,9 +125,9 @@ int main() {
         typed_session.select(typed_copy);
         auto fields = typed_session.fields();
         CHECK(fields.size() == 2);
-        CHECK(fields[0].name.m_programmatic == "Extra" && fields[0].type->equals(*floating));
-        CHECK(fields[1].name.m_programmatic == "Nested" && fields[1].type->equals(*collection));
-        CHECK(fields[0].inferred && fields[0].m_pTypeOwner == floating);
+        CHECK(fields[0].m_name.m_programmatic == "Extra" && fields[0].m_pType->equals(*floating));
+        CHECK(fields[1].m_name.m_programmatic == "Nested" && fields[1].m_pType->equals(*collection));
+        CHECK(fields[0].m_inferred && fields[0].m_pTypeOwner == floating);
         CHECK(typed_session.editable("Extra"));
         auto inferred = reflected_property(CObjectView(typed_copy), "Extra");
         CHECK(inferred.inferred() && !inferred.nativeProperty());
@@ -160,7 +160,7 @@ int main() {
         CHECK(typed_session.undo());
         scripting::CSession script;
         auto token = script.bind(typed_copy);
-        CHECK(script.describe(token).properties.size() == 2);
+        CHECK(script.describe(token).m_properties.size() == 2);
         CHECK(std::get<double>(script.get(token, "Extra")) == 12.0);
         auto readonly_token = script.bind(std::as_const(typed_copy));
         THROWS(script.set(readonly_token, "Extra", 5.0));
@@ -175,7 +175,7 @@ int main() {
         typed_session.edit("Extra", 42.25);
         CHECK(typed_copy.genericProperties()[0].m_pPromoted->get<double>() == 42.25);
         CHECK(typed.at(0).genericProperties()[0].m_pPromoted->get<double>() == 12.0);
-        CHECK(assigned.genericProperties()[0].value.render() == "0012 \t");
+        CHECK(assigned.genericProperties()[0].m_value.render() == "0012 \t");
         bool invalid_edit = false;
         try {
             typed_session.editPromoted("Extra", std::string("wrong type"));
@@ -184,7 +184,7 @@ int main() {
         }
         CHECK(invalid_edit && typed_copy.genericProperties()[0].m_pPromoted->get<double>() == 42.25);
         CHECK(typed_session.undo());
-        CHECK(typed_copy.genericProperties()[0].value.render() == "0012 \t");
+        CHECK(typed_copy.genericProperties()[0].m_value.render() == "0012 \t");
         CHECK(typed_copy.genericProperties()[0].m_pPromoted->get<double>() == 12.0);
         CHECK(typed_session.redo());
         CHECK(typed_copy.genericProperties()[0].m_pPromoted->get<double>() == 42.25);
@@ -229,8 +229,8 @@ int main() {
         editor::CSession session(nullptr, nullptr, &format<CLegacyText>());
         session.select(copied);
         session.editGenericText("Extra", "42");
-        CHECK(copied.genericProperties()[0].value.render() == "42");
-        CHECK(survivor->genericProperties()[0].value.render() == "0012 \t");
+        CHECK(copied.genericProperties()[0].m_value.render() == "42");
+        CHECK(survivor->genericProperties()[0].m_value.render() == "0012 \t");
         CHECK(session.undo());
         CHECK(copied.genericData()->m_pUnknownDefinitions == definition);
         graph = {};
@@ -254,7 +254,7 @@ int main() {
             "Objects" = [2;{"Value" = 3;"Extra" = 8;};{"Value" = 4;};];
         })";
         auto known_graph = read(known_only);
-        CHECK(known_graph.unknown_classes().empty());
+        CHECK(known_graph.unknownClasses().empty());
         CHECK(known_graph.unknownPropertySets().size() == 1);
         auto known_definition = known_graph.unknownPropertySets()[0];
         CHECK(known_definition->m_instanceCount == 2);
@@ -263,8 +263,8 @@ int main() {
         auto no_candidates = c;
         no_candidates.m_unknownPropertyCandidates = {};
         CHECK(!read_with(input, no_candidates)
-                   .unknown_classes()[0]
-                   ->definitions->find("Extra")
+                   .unknownClasses()[0]
+                   ->m_pDefinitions->find("Extra")
                    ->m_pSuggestedType);
         // The callback's ordering is a policy, and semantic bounds reject a
         // candidate even when its primitive decoder accepts the spelling.
@@ -298,8 +298,8 @@ int main() {
             read_object(stream, target, format<CText>(), precise);
             auto data = target.genericData();
             CHECK(data && data->m_pUnknownDefinitions->find("Extra")->m_pSuggestedType == expected);
-            CHECK(static_cast<bool>(data->properties[0].m_pPromoted) == static_cast<bool>(expected));
-            CHECK(data->properties[0].value.render() == sample);
+            CHECK(static_cast<bool>(data->m_properties[0].m_pPromoted) == static_cast<bool>(expected));
+            CHECK(data->m_properties[0].m_value.render() == sample);
         };
         check_direct("9007199254740993", wide_integer);
         check_direct("1000000000000000100", wide_integer);
@@ -326,7 +326,7 @@ int main() {
         read_object(short_source, limited_target, format<CText>(), limited);
         CHECK(!limited_target.genericData()->m_pUnknownDefinitions->find("Extra")->m_pSuggestedType);
         CHECK(!limited_target.genericProperties()[0].m_pPromoted);
-        CHECK(limited_target.genericProperties()[0].value.render() == "1e20");
+        CHECK(limited_target.genericProperties()[0].m_value.render() == "1e20");
         // Equivalent escaped string spelling does not require byte equality.
         auto quoted = precise;
         quoted.m_unknownPropertyCandidates = [&](const auto&, const auto&, const auto&) {
@@ -336,7 +336,7 @@ int main() {
         std::istringstream quoted_source(R"({"Value" = 0;"Extra" = "\x41\x09";})");
         read_object(quoted_source, quoted_target, format<CText>(), quoted);
         CHECK(quoted_target.genericProperties()[0].m_pPromoted->get<std::string>() == "A\t");
-        CHECK(quoted_target.genericProperties()[0].value.render() == R"("\x41\x09")");
+        CHECK(quoted_target.genericProperties()[0].m_value.render() == R"("\x41\x09")");
         auto narrow_list = sequence_type<float>(single);
         auto wide_list = sequence_type<double>(floating);
         precise.m_unknownPropertyCandidates = [&](const auto&, const auto&, const auto&) {
@@ -378,7 +378,7 @@ int main() {
         const std::string fully_known = R"({"Classes" = [1;"Sample";];
             "Objects" = [1;{"Value" = 5;};];})";
         auto ordinary = read_with(fully_known, invalid);
-        CHECK(ordinary.unknownPropertySets().empty() && ordinary.unknown_classes().empty());
+        CHECK(ordinary.unknownPropertySets().empty() && ordinary.unknownClasses().empty());
         std::cout << "unknown definition populations PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

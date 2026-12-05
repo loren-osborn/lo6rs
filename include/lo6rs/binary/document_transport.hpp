@@ -18,13 +18,13 @@ inline std::uint32_t flags(const CBinaryConfiguration& f, DocumentMode mode, con
                            bool has_dynamic_vocabulary) {
     const bool graph = mode == DocumentMode::GRAPH;
     // Stable bit assignments within revision 1. Evolution policy is reader-local.
-    return static_cast<std::uint32_t>(f.strings) | (static_cast<std::uint32_t>(f.indices) << 3) |
+    return static_cast<std::uint32_t>(f.m_strings) | (static_cast<std::uint32_t>(f.m_indices) << 3) |
            (static_cast<std::uint32_t>(f.m_schemas) << 4) |
            (static_cast<std::uint32_t>(f.m_framing) << 6) | (graph ? graph_flag : 0u) |
            (has_dynamic_vocabulary ? dynamic_vocabulary_flag : 0u) |
            (static_cast<std::uint32_t>(f.m_collectionCounts) << 9) |
-           (static_cast<std::uint32_t>(f.integers) << 10) |
-           (static_cast<std::uint32_t>(f.references) << 11) |
+           (static_cast<std::uint32_t>(f.m_integers) << 10) |
+           (static_cast<std::uint32_t>(f.m_references) << 11) |
            (graph && c.m_objectIdentity == ObjectIdentityEncoding::ADDRESS32 ? address_identity_flag
                                                                             : 0u) |
            (c.m_legacyResourceNameDomain ? legacy_resource_flag : 0u) |
@@ -42,9 +42,9 @@ struct CDocumentTransport {
     const CBinaryConfiguration& m_configuration;
     const CSectionLayout& m_layout;
     const CStreamBinaryHeaderCodec& m_header;
-    std::size_t extent;
+    std::size_t m_extent;
     std::size_t headerSize() const noexcept {
-        return extent;
+        return m_extent;
     }
     /// Assemble already encoded sections, without native schema or object knowledge.
     void write(std::ostream& out, const memory::Vector<std::string>& sections,
@@ -57,7 +57,7 @@ struct CDocumentTransport {
         }
         memory::Vector<std::uint64_t> offsets(sections.size());
         std::uint64_t total = headerSize();
-        for (auto slot : m_layout.slots) {
+        for (auto slot : m_layout.m_slots) {
             offsets[slot] = total;
             if (total > max_bytes || sections[slot].size() > max_bytes - total)
                 throw CError("configured binary document byte budget exceeded");
@@ -74,14 +74,14 @@ struct CDocumentTransport {
         if (!header_out || header_remaining)
             throw CError("binary header extent mismatch");
         detail::literal(out, std::move(header_buffer).str());
-        for (auto slot : m_layout.slots)
+        for (auto slot : m_layout.m_slots)
             detail::literal(out, sections[slot]);
         if (!out)
             throw CError("configured binary document write failed");
     }
     struct CParsedSections {
-        CStreamBinaryHeader header;
-        memory::Vector<std::string> sections;
+        CStreamBinaryHeader m_header;
+        memory::Vector<std::string> m_sections;
     };
     /// Validate the entire directory before consuming any section payload.
     /// Inspection discards the object section without constructing native objects.
@@ -99,9 +99,9 @@ struct CDocumentTransport {
         if (!header_in || header_limit.remaining() || header.m_magic != m_configuration.m_magic ||
             header.m_revision != m_configuration.m_revision)
             throw CError("invalid binary header, magic or revision");
-        if (header.offsets.size() != 3 + m_configuration.m_extraSections.size())
+        if (header.m_offsets.size() != 3 + m_configuration.m_extraSections.size())
             throw CError("binary header offset inventory mismatch");
-        const auto flags = header.flags;
+        const auto flags = header.m_flags;
         if ((flags & graph_flag) && (flags & direct_object_flag))
             throw CError("invalid binary document mode");
         // Inspection has no native graph/identity/schema context. All other
@@ -110,16 +110,16 @@ struct CDocumentTransport {
                                       address_identity_flag | legacy_resource_flag;
         if ((flags ^ expected_flags) & ~(inspect ? inspect_bits : 0u))
             throw CError("binary document configuration or mode mismatch");
-        const auto& offsets = header.offsets;
-        const auto total = header.total;
+        const auto& offsets = header.m_offsets;
+        const auto total = header.m_total;
         if (total > max_bytes || total < headerSize())
             throw CError("binary document size limit exceeded");
         // A present zero-length auxiliary section differs from a disabled slot.
         memory::Vector<std::optional<std::size_t>> sizes(offsets.size());
         std::uint64_t cursor = headerSize();
-        for (std::size_t j = 0; j < m_layout.slots.size(); ++j) {
-            auto i = m_layout.slots[j];
-            auto end = j + 1 == m_layout.slots.size() ? total : offsets[m_layout.slots[j + 1]];
+        for (std::size_t j = 0; j < m_layout.m_slots.size(); ++j) {
+            auto i = m_layout.m_slots[j];
+            auto end = j + 1 == m_layout.m_slots.size() ? total : offsets[m_layout.m_slots[j + 1]];
             if (offsets[i] != cursor || end < cursor || end > total ||
                 (end == cursor && i < 3 &&
                  !(allow_empty_objects && i == 2 && !(flags & graph_flag))))
@@ -131,7 +131,7 @@ struct CDocumentTransport {
             if (!sizes[i] && offsets[i])
                 throw CError("unexpected binary section offset");
         memory::Vector<std::string> sections(offsets.size());
-        for (auto i : m_layout.slots) {
+        for (auto i : m_layout.m_slots) {
             auto size = *sizes[i];
             if (inspect && i == 2) {
                 std::array<char, 4096> scratch{};

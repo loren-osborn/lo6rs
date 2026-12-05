@@ -46,23 +46,23 @@ int main() {
         CHECK(g.rows == Matrix({{1, 2}, {3, 8, 4}}));
         s.insertPath("fixed", {0}, 2, 9);
         CHECK(g.fixed[0] == Row({5, 6, 9}));
-        CHECK(commands.execute("set-at rows 0/1 7").message.empty() && g.rows[0] == Row({1, 7}));
-        CHECK(commands.execute("insert-at rows 1 0 5").message.empty() &&
+        CHECK(commands.execute("set-at rows 0/1 7").m_message.empty() && g.rows[0] == Row({1, 7}));
+        CHECK(commands.execute("insert-at rows 1 0 5").m_message.empty() &&
               g.rows[1] == Row({5, 3, 8, 4}));
-        CHECK(commands.execute("erase-at rows 1 2").message.empty() && g.rows[1] == Row({5, 3, 4}));
-        CHECK(commands.execute("insert-at rows . 2 [9;10;]").message.empty() &&
+        CHECK(commands.execute("erase-at rows 1 2").m_message.empty() && g.rows[1] == Row({5, 3, 4}));
+        CHECK(commands.execute("insert-at rows . 2 [9;10;]").m_message.empty() &&
               g.rows[2] == Row({9, 10}));
         auto before = g.rows;
         for (auto bad : {"set-at rows 0//1 5", "set-at rows 0/1 6 trailing",
                          "insert-at rows 1 -1 4", "erase-at rows 0 9", "erase-at rows 0 0 trailing",
                          "insert-at rows 0 0 12", "set-at rows 0/0/0 4"}) {
-            CHECK(commands.execute(bad).message.starts_with("Error:"));
+            CHECK(commands.execute(bad).m_message.starts_with("Error:"));
             CHECK(g.rows == before);
         }
         CHECK(s.undo() && g.rows.size() == 2);
         CHECK(s.redo() && g.rows == before);
         s.select(std::as_const(g));
-        CHECK(commands.execute("erase-at rows . 0").message.starts_with("Error:") &&
+        CHECK(commands.execute("erase-at rows . 0").m_message.starts_with("Error:") &&
               g.rows == before);
         std::cout << "editor collections PASS\n";
     } catch (const std::exception& e) {

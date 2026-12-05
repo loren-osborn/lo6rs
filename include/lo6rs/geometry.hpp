@@ -5,11 +5,11 @@ namespace lo6rs {
 template <class T>
 concept Coordinate = (std::integral<T> && !std::same_as<T, bool>) || std::floating_point<T>;
 template <Coordinate T> struct CPoint2 {
-    T x{}, y{};
+    T m_x{}, m_y{};
     bool operator==(const CPoint2&) const = default;
 };
 struct CRgba8 {
-    std::uint8_t r = 0, g = 0, b = 0, a = 255;
+    std::uint8_t m_r = 0, m_g = 0, m_b = 0, m_a = 255;
     bool operator==(const CRgba8&) const = default;
 };
 } // namespace lo6rs
@@ -19,7 +19,7 @@ template <Coordinate T, class F>
     requires SerializableIn<T, F>
 struct CCodec<CPoint2<T>, F> {
     static void write(std::ostream& s, const CPoint2<T>& v, const CContext& c) {
-        CCodec<std::array<T, 2>, F>::write(s, {v.x, v.y}, c);
+        CCodec<std::array<T, 2>, F>::write(s, {v.m_x, v.m_y}, c);
     }
     static CPoint2<T> read(std::istream& s, const CContext& c) {
         auto v = CCodec<std::array<T, 2>, F>::read(s, c);
@@ -28,7 +28,7 @@ struct CCodec<CPoint2<T>, F> {
 };
 template <class F> struct CCodec<CRgba8, F> {
     static void write(std::ostream& s, const CRgba8& v, const CContext& c) {
-        CCodec<std::array<std::uint8_t, 4>, F>::write(s, {v.r, v.g, v.b, v.a}, c);
+        CCodec<std::array<std::uint8_t, 4>, F>::write(s, {v.m_r, v.m_g, v.m_b, v.m_a}, c);
     }
     static CRgba8 read(std::istream& s, const CContext& c) {
         auto v = CCodec<std::array<std::uint8_t, 4>, F>::read(s, c);
@@ -125,12 +125,12 @@ public:
 
 namespace lo6rs {
 template <Coordinate T> TypedType<CPoint2<T>> point_type(TypedType<T> coordinate) {
-    return make_type<detail::CComponentsType<CPoint2<T>, T, &CPoint2<T>::x, &CPoint2<T>::y>>(
+    return make_type<detail::CComponentsType<CPoint2<T>, T, &CPoint2<T>::m_x, &CPoint2<T>::m_y>>(
         std::move(coordinate));
 }
 inline TypedType<CRgba8> rgba8_type() {
     return make_type<
-        detail::CComponentsType<CRgba8, std::uint8_t, &CRgba8::r, &CRgba8::g, &CRgba8::b, &CRgba8::a>>(
+        detail::CComponentsType<CRgba8, std::uint8_t, &CRgba8::m_r, &CRgba8::m_g, &CRgba8::m_b, &CRgba8::m_a>>(
         integer_type<std::uint8_t>(), CRgba8{});
 }
 // Polygon is an ordinary ordered vertex sequence. Closure, winding and

@@ -61,17 +61,17 @@ inline CInlineGraphReference merge_reference_read(std::istream& in, const CConte
 }
 inline void merge_reference_write(std::ostream& out, const CInlineGraphReference& ref,
                                   const CContext& c) {
-    if (ref.identity.empty()) {
-        if (!ref.name.empty())
+    if (ref.m_identity.empty()) {
+        if (!ref.m_name.empty())
             throw CError("class on null graph reference");
         literal(out, "null");
         return;
     }
-    if (ref.name.empty() || ref.name.size() > c.m_maxString)
+    if (ref.m_name.empty() || ref.m_name.size() > c.m_maxString)
         throw CError("invalid graph class name");
-    quoted_write(out, ref.name);
+    quoted_write(out, ref.m_name);
     literal(out, " 0x");
-    auto id = address_identity(ref.identity);
+    auto id = address_identity(ref.m_identity);
     constexpr char hex[] = "0123456789ABCDEF";
     for (int shift = 28; shift >= 0; shift -= 4)
         put(out, hex[(id >> shift) & 15]);
@@ -106,27 +106,27 @@ class CMergeGraphScanner {
         }
     }
     void note(const CInlineGraphReference& ref) {
-        if (ref.name.empty() || ref.identity.empty())
+        if (ref.m_name.empty() || ref.m_identity.empty())
             throw CError("invalid graph reference");
-        auto [it, inserted] = m_names.emplace(ref.identity, ref.name);
-        if (!inserted && it->second != ref.name)
+        auto [it, inserted] = m_names.emplace(ref.m_identity, ref.m_name);
+        if (!inserted && it->second != ref.m_name)
             throw CError("conflicting class labels for graph identity");
         if (m_names.size() > m_context.m_maxCollection)
             throw CError("graph identity limit exceeded");
     }
     void definition(const CInlineGraphReference& ref, std::size_t depth) {
         note(ref);
-        if (m_records.size() >= m_context.m_maxCollection || m_definitions.contains(ref.identity))
+        if (m_records.size() >= m_context.m_maxCollection || m_definitions.contains(ref.m_identity))
             throw CError("duplicate graph definition or node limit exceeded");
         auto index = m_records.size();
-        m_definitions.emplace(ref.identity, index);
+        m_definitions.emplace(ref.m_identity, index);
         m_records.push_back({ref, {}});
         std::ostringstream body;
         if (get(m_in) != text_syntax(m_context).m_objectOpen)
             throw CError("expected graph object body");
         put(body, text_syntax(m_context).m_objectOpen);
         walk(body, text_syntax(m_context).m_objectClose, depth);
-        m_records[index].body = body.str();
+        m_records[index].m_body = body.str();
     }
     void quoted(std::ostream& out, std::size_t depth) {
         auto raw = quotedSpelling();

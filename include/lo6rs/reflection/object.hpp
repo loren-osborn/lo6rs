@@ -94,7 +94,7 @@ public:
     }
     const memory::Vector<serialization::CGenericProperty>& genericProperties() const noexcept {
         static const memory::Vector<serialization::CGenericProperty> empty;
-        return m_pGeneric ? m_pGeneric->properties : empty;
+        return m_pGeneric ? m_pGeneric->m_properties : empty;
     }
     void replaceGenericData(std::unique_ptr<serialization::CGenericData> pData) noexcept {
         m_pGeneric = std::move(pData);
@@ -104,9 +104,9 @@ public:
             throw serialization::CError(
                 "opaque dictionary-backed fields cannot be edited as raw bytes");
         if (m_pGeneric)
-            for (auto& p : m_pGeneric->properties)
-                if (p.key == key) {
-                    p.value = std::move(value);
+            for (auto& p : m_pGeneric->m_properties)
+                if (p.m_key == key) {
+                    p.m_value = std::move(value);
                     p.m_pPromoted.reset();
                     return;
                 }
@@ -116,8 +116,8 @@ public:
     // As with replace_generic_data, the caller supplies trusted consistent data.
     void replaceGenericProperty(serialization::CGenericProperty value) {
         if (m_pGeneric)
-            for (auto& p : m_pGeneric->properties)
-                if (p.key == value.key) {
+            for (auto& p : m_pGeneric->m_properties)
+                if (p.m_key == value.m_key) {
                     p = std::move(value);
                     return;
                 }

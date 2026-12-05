@@ -20,20 +20,20 @@ inline constexpr auto RuntimeOverride_fallback_allowed = RuntimeOverride::FALLBA
 } // namespace detail
 
 struct CObjectRef {
-    const CObject* object{};
-    bool readOnly{};
+    const CObject* m_pObject{};
+    bool m_readOnly{};
 };
 /// A named invocation parameter; an absent default makes the argument required.
 struct CParameter {
-    TypePtr type;
-    Passing passing;
+    TypePtr m_pType;
+    Passing m_passing;
     memory::String m_internalName;
-    std::optional<memory::any> defaultValue;
+    std::optional<memory::any> m_defaultValue;
 };
 template <class T> struct CNamedParameter {
-    TypedType<T> type;
+    TypedType<T> m_pType;
     memory::String m_internalName;
-    std::optional<memory::any> defaultValue;
+    std::optional<memory::any> m_defaultValue;
 };
 template <class T> CNamedParameter<T> parameter(std::string_view name, TypedType<T> type) {
     return {std::move(type), memory::String(name), std::nullopt};
@@ -65,9 +65,9 @@ public:
                 m_pMutablePtr = &p->get();
             else if constexpr (std::derived_from<T, CObject>) {
                 auto r = memory::any_cast<CObjectRef>(&a);
-                if (!r || r->readOnly || !r->object)
+                if (!r || r->m_readOnly || !r->m_pObject)
                     throw std::invalid_argument("mutable object reference required");
-                auto object = dynamic_cast<const T*>(r->object);
+                auto object = dynamic_cast<const T*>(r->m_pObject);
                 if (!object)
                     throw std::invalid_argument("incompatible object reference");
                 m_pMutablePtr = const_cast<T*>(object);
@@ -85,19 +85,19 @@ public:
             else if constexpr (passing<A> == Passing::CONST_REFERENCE &&
                                std::derived_from<T, CObject>) {
                 auto r = memory::any_cast<CObjectRef>(&a);
-                if (!r || !r->object)
+                if (!r || !r->m_pObject)
                     throw std::invalid_argument("object reference required");
-                m_pPtr = dynamic_cast<const T*>(r->object);
+                m_pPtr = dynamic_cast<const T*>(r->m_pObject);
                 if (!m_pPtr)
                     throw std::invalid_argument("incompatible object reference");
             } else if constexpr (std::is_pointer_v<T> &&
                                  std::derived_from<std::remove_cv_t<std::remove_pointer_t<T>>,
                                                    CObject>) {
                 if (auto r = memory::any_cast<CObjectRef>(&a)) {
-                    if (r->readOnly && !std::is_const_v<std::remove_pointer_t<T>>)
+                    if (r->m_readOnly && !std::is_const_v<std::remove_pointer_t<T>>)
                         throw std::invalid_argument("const object argument");
-                    auto object = dynamic_cast<T>(const_cast<CObject*>(r->object));
-                    if (r->object && !object)
+                    auto object = dynamic_cast<T>(const_cast<CObject*>(r->m_pObject));
+                    if (r->m_pObject && !object)
                         throw std::invalid_argument("incompatible object argument");
                     m_own.emplace(object);
                 } else

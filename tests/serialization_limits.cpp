@@ -150,7 +150,7 @@ int main() {
         THROWS(write_object(too_many, fields, format<CText>(), three));
         CHECK(too_many.str().empty());
         auto invalid = std::make_unique<CGenericData>(*fields.genericData());
-        invalid->properties.push_back(invalid->properties.front());
+        invalid->m_properties.push_back(invalid->m_properties.front());
         fields.replaceGenericData(std::move(invalid));
         std::stringstream duplicate;
         THROWS(write_object(duplicate, fields, format<CText>()));

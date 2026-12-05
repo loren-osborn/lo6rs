@@ -79,14 +79,14 @@ int main() {
         std::istringstream bad(text);
         THROWS(read_graph(bad, format<CLegacyText>(), strict));
         CContext preserve;
-        preserve.unknown_classes = UnknownClassPolicy::PRESERVE;
+        preserve.m_unknownClasses = UnknownClassPolicy::PRESERVE;
         std::istringstream input(text);
         auto graph = read_graph_permissive<Behavior>(input, format<CLegacyText>(), preserve);
         auto& world = dynamic_cast<World&>(graph.root());
         auto pP = std::dynamic_pointer_cast<UnknownBehavior>(world.alias);
         CHECK(pP && pP->rank == 7 && pP->score() == -1);
         CHECK(world.behaviors[0] == pP && world.behaviors[1] == pP);
-        CHECK(pP->genericProperties().size() == 1 && pP->genericProperties()[0].key == "Label");
+        CHECK(pP->genericProperties().size() == 1 && pP->genericProperties()[0].m_key == "Label");
         CHECK(pP->genericData()->m_unknownClassName == "Future Behavior");
         std::stringstream round;
         write_graph(round, graph, format<CLegacyText>(), preserve);
@@ -134,8 +134,8 @@ int main() {
         auto changed_graph = read_graph(changed, format<CLegacyText>(), specific);
         auto pChangedP = dynamic_cast<World&>(changed_graph.root()).alias;
         CHECK(pChangedP->genericProperties().size() == 1 &&
-              pChangedP->genericProperties()[0].key == "New field");
-        CHECK(edit.undo() && edit.undo() && pP->genericProperties()[0].key == "Label");
+              pChangedP->genericProperties()[0].m_key == "New field");
+        CHECK(edit.undo() && edit.undo() && pP->genericProperties()[0].m_key == "Label");
         // A missing specialization in an owning tree has no graph identities.
         const std::string tree_text = R"("World" {
     "Behaviors" = [
@@ -161,7 +161,7 @@ int main() {
         };
         THROWS(read_nested(strict, tree_text));
         CContext tree_policy;
-        tree_policy.unknown_classes = UnknownClassPolicy::PRESERVE;
+        tree_policy.m_unknownClasses = UnknownClassPolicy::PRESERVE;
         tree_policy.m_unknownPropertyCandidates = [](const auto&, const auto&, const auto&) {
             return memory::Vector<TypePtr>{integer_type<int>(), float_type<double>()};
         };

@@ -15,18 +15,18 @@ public:
     using CompositeControl =
         std::function<std::optional<std::vector<memory::any>>(const CSession&, CBackend&)>;
     struct CComposite {
-        const CClassInfo* owner;
-        CName name;
+        const CClassInfo* m_pOwner;
+        CName m_name;
         std::vector<const CProperty*> m_components;
-        CompositeControl control;
+        CompositeControl m_control;
     };
 
 private:
     struct CEntry {
-        const CProperty* property;
-        TypePtr type;
-        std::optional<std::type_index> backend;
-        Editor editor;
+        const CProperty* m_pProperty;
+        TypePtr m_pType;
+        std::optional<std::type_index> m_backend;
+        Editor m_editor;
     };
     memory::Vector<CEntry> m_entries;
     memory::Vector<CComposite> m_composites;
@@ -34,7 +34,7 @@ private:
         if ((!pP && !type) || !editor)
             throw std::invalid_argument("invalid editor registration");
         for (auto& e : m_entries)
-            if (e.property == pP && e.backend == ui && (pP || (e.type && e.type->equals(*type))))
+            if (e.m_pProperty == pP && e.m_backend == ui && (pP || (e.m_pType && e.m_pType->equals(*type))))
                 throw std::invalid_argument("duplicate editor override");
         m_entries.push_back({pP, std::move(type), ui, std::move(editor)});
     }
@@ -51,8 +51,8 @@ public:
             if (p->name().m_programmatic == name.m_programmatic)
                 throw std::invalid_argument("composite name collides with property");
         for (auto& c : m_composites)
-            if ((cls.isA(*c.owner) || c.owner->isA(cls)) &&
-                c.name.m_programmatic == name.m_programmatic)
+            if ((cls.isA(*c.m_pOwner) || c.m_pOwner->isA(cls)) &&
+                c.m_name.m_programmatic == name.m_programmatic)
                 throw std::invalid_argument("duplicate composite editor");
         CComposite c{&cls, std::move(name), {}, std::move(control)};
         for (auto& key : components) {
@@ -67,7 +67,7 @@ public:
     std::vector<CComposite> composites(const CClassInfo& cls) const {
         std::vector<CComposite> result;
         for (auto& c : m_composites)
-            if (cls.isA(*c.owner))
+            if (cls.isA(*c.m_pOwner))
                 result.push_back(c);
         return result;
     }
@@ -92,14 +92,14 @@ public:
         // the object; handled includes a deliberate cancellation.
         std::array<Editor, 4> candidates;
         for (auto& e : m_entries) {
-            if (e.backend && *e.backend != typeid(b))
+            if (e.m_backend && *e.m_backend != typeid(b))
                 continue;
-            if (e.property) {
-                if (e.property != &p)
+            if (e.m_pProperty) {
+                if (e.m_pProperty != &p)
                     continue;
-                candidates[e.backend ? 0 : 1] = e.editor;
-            } else if (e.type->equals(p.type()))
-                candidates[e.backend ? 2 : 3] = e.editor;
+                candidates[e.m_backend ? 0 : 1] = e.m_editor;
+            } else if (e.m_pType->equals(p.type()))
+                candidates[e.m_backend ? 2 : 3] = e.m_editor;
         }
         for (auto& editor : candidates)
             if (editor && editor(s, b, p))

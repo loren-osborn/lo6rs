@@ -17,11 +17,11 @@ void test_learned_trails() {
         auto branch = decode<TrailGame>(input, *f, false);
         auto& learner = *branch->creatures.front();
         require(!learner.genericData() &&
-                    learner.dynamicProperty("Trail response").value.get<int>() == 0,
+                    learner.dynamicProperty("Trail response").m_value.get<int>() == 0,
                 "dynamic learned trait reconstructed as unknown data");
         const int p = cell(*branch->level, learner.x, learner.y);
         const int q = p + 1;
-        branch->trails.m_pixels.bytes[q] = 80;
+        branch->trails.m_pixels.m_bytes[q] = 80;
         {
             editor::CSession edit;
             edit.select(learner);
@@ -39,11 +39,11 @@ void test_learned_trails() {
             } catch (const std::exception&) {
                 rejected = true;
             }
-            require(rejected && learner.dynamicProperty("Trail response").value.get<int>() == 0,
+            require(rejected && learner.dynamicProperty("Trail response").m_value.get<int>() == 0,
                     "invalid learned response accepted");
         }
         alife::advance(*branch, 1);
-        require(learner.dynamicProperty("Trail response").value.get<int>() == 1,
+        require(learner.dynamicProperty("Trail response").m_value.get<int>() == 1,
                 "fertile habitat did not teach the creature");
         require(branch->creatures.size() > game->creatures.size() &&
                     branch->creatures.back()->dynamicProperties().empty(),

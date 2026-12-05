@@ -25,7 +25,7 @@ class CObjectGraph {
     }
 
 public:
-    const auto& unknown_classes() const noexcept {
+    const auto& unknownClasses() const noexcept {
         return m_unknownClasses;
     }
     const auto& unknownPropertySets() const noexcept {

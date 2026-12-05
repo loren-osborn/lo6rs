@@ -184,8 +184,8 @@ int main() {
         CHECK(obj.energy == 20);
         auto& heal = obj.classInfo().method("heal");
         CHECK(heal.parameters()[0].m_internalName == "amount" && heal.requiredParameters() == 0);
-        CHECK(memory::any_cast<int>(heal.parameters()[0].type->defaultValue()) == 5);
-        CHECK(memory::any_cast<int>(*heal.parameters()[0].defaultValue) == 10);
+        CHECK(memory::any_cast<int>(heal.parameters()[0].m_pType->defaultValue()) == 5);
+        CHECK(memory::any_cast<int>(*heal.parameters()[0].m_defaultValue) == 10);
         CHECK(memory::any_cast<int>(heal.invoke(obj, {})) == 30);
         CHECK(memory::any_cast<int>(heal.invoke(obj, {2})) == 32);
         THROWS(heal.invoke(obj, {0}));
@@ -262,9 +262,9 @@ int main() {
             CHECK(restored.packed == initial && restored.energy == obj.energy);
             std::stringstream field;
             packed->writeValue(field, initial, *f, {});
-            if (f->human_readable)
+            if (f->m_humanReadable)
                 CHECK(field.str().find("\"Mode\" = \"Active\"") != std::string::npos);
-            if (f->id == "binary")
+            if (f->m_id == "binary")
                 CHECK(field.str().find("active") != std::string::npos);
             CHECK(memory::any_cast<std::uint16_t>(packed->readDefault(field, *f, {})) == initial);
         }
@@ -316,7 +316,7 @@ int main() {
         auto ro = script.bind(std::as_const(obj));
         THROWS(script.setBitfield(ro, "packed", "enabled", true));
         metadata::CSnapshot metadata;
-        CHECK(metadata.root().children.size() == 3);
+        CHECK(metadata.root().m_children.size() == 3);
         std::cout << "semantic defaults and bitfields: PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

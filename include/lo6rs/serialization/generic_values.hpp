@@ -10,7 +10,7 @@ namespace lo6rs::serialization {
 // codec, not a guessed native type, determines the representation.
 inline const CFormat& generic_format(std::string_view id) {
     for (auto pF : formats())
-        if (pF->id == id && pF->read_generic && pF->write_generic)
+        if (pF->m_id == id && pF->m_pReadGeneric && pF->m_pWriteGeneric)
             return *pF;
     throw CError("generic fields unavailable for format");
 }
@@ -18,33 +18,33 @@ inline const CFormat& generic_format(std::string_view id) {
 // on which opaque data depends. A constant key is valid if the format proves
 // its opaque bytes are independent of its state.
 inline std::optional<memory::String> opaque_context_key(const CFormat& f, const CContext& c) {
-    if (!f.opaque_context_key) {
-        if (c.format_state.has_value())
+    if (!f.m_pOpaqueContextKey) {
+        if (c.m_formatState.has_value())
             throw CError("stateful format has no opaque context identity");
         return std::nullopt;
     }
-    auto key = f.opaque_context_key(c);
+    auto key = f.m_pOpaqueContextKey(c);
     if (key.size() > c.m_maxString || key.size() > c.m_maxGraphBytes)
         throw CError("opaque context identity limit exceeded");
     return memory::String(key);
 }
 inline void require_opaque_context(const CGenericData& data, const CFormat& f, const CContext& c) {
-    if (data.format != f.id || data.m_opaqueContext != opaque_context_key(f, c))
+    if (data.m_format != f.m_id || data.m_opaqueContext != opaque_context_key(f, c))
         throw CError("opaque data requires its originating format and physical context");
 }
 inline CGenericValue parse_generic_value(std::string_view value, const CFormat& f,
                                         const CContext& c = {}) {
     detail::check_format(f);
-    if (!f.read_generic || !f.write_generic)
+    if (!f.m_pReadGeneric || !f.m_pWriteGeneric)
         throw CError("generic fields unavailable for format");
     if (value.size() > c.m_maxString)
         throw CError("opaque value byte limit exceeded");
     std::ostringstream framed;
     framed << value;
-    f.field_end_write(framed);
+    f.m_pFieldEndWrite(framed);
     std::istringstream in(framed.str());
-    auto next = f.read_generic(in, c);
-    f.field_end_read(in);
+    auto next = f.m_pReadGeneric(in, c);
+    f.m_pFieldEndRead(in);
     in >> std::ws;
     if (in.peek() != EOF)
         throw CError("trailing generic value input");
@@ -60,17 +60,17 @@ inline CContext value_probe_context(const CContext& c) {
     probe.m_maxGraphBytes = c.m_maxGraphBytes;
     probe.m_maxBlobBytes = c.m_maxBlobBytes;
     probe.m_objectIdentity = c.m_objectIdentity;
-    probe.format_state = c.format_state;
+    probe.m_formatState = c.m_formatState;
     return probe;
 }
 inline memory::any decode_generic_candidate(const CType& type, const CGenericValue& sample,
                                             const CFormat& f, const CContext& probe) {
-    if (!f.complete_generic_value)
+    if (!f.m_pCompleteGenericValue)
         throw CError("format cannot decode opaque values independently");
     std::istringstream in(sample.render());
     auto value = type.readDefault(in, f, probe);
     type.validateBoxed(value);
-    if (!f.complete_generic_value(in))
+    if (!f.m_pCompleteGenericValue(in))
         throw CError("incomplete candidate decoding");
     return value;
 }
@@ -110,7 +110,7 @@ inline memory::String encode_value_evidence(const CRuntimeValue& value, const CF
     std::ostream out(&buffer);
     out.exceptions(std::ios::badbit); // propagate allocation failures and bound errors
     if (spelling == EvidenceSpelling::EXACT_NUMERIC &&
-        (f.type == typeid(CText) || f.type == typeid(CLegacyText)))
+        (f.m_type == typeid(CText) || f.m_type == typeid(CLegacyText)))
         out.iword(exact_numeric_evidence_slot()) = 1;
     value.type().write(out, value.address(), f, probe);
     if (!out)
@@ -133,7 +133,7 @@ inline bool candidate_matches(const CRuntimeValue& value, const CGenericValue& s
 inline CGenericProperty edited_promoted_property(const CGenericProperty& field, const CFormat& f,
                                                 const memory::any& value, const CContext& c = {}) {
     detail::check_format(f);
-    if (!field.m_pPromoted || !f.complete_generic_value || !f.read_generic || !f.write_generic)
+    if (!field.m_pPromoted || !f.m_pCompleteGenericValue || !f.m_pReadGeneric || !f.m_pWriteGeneric)
         throw std::invalid_argument("property has no promoted value for this format");
     auto probe = detail::value_probe_context(c);
     auto pType = field.m_pPromoted->descriptor();
@@ -144,7 +144,7 @@ inline CGenericProperty edited_promoted_property(const CGenericProperty& field, 
     auto decoded = detail::decode_generic_candidate(*pType, captured, f, probe);
     auto next = field;
     next.m_pPromoted = memory::make_shared<CRuntimeValue>(pType, decoded);
-    next.value = std::move(captured);
+    next.m_value = std::move(captured);
     return next;
 }
 } // namespace lo6rs::serialization

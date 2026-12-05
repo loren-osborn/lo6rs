@@ -5,7 +5,7 @@ int main() {
         roundtrip();
         opaque_layout();
         independent_edits();
-        unknown_classes();
+        unknownClasses();
         narrowing();
         population();
         rejection_cases();

@@ -21,7 +21,7 @@ CContext context(bool canonical, bool legacy_level) {
         canonical ? ObjectIdentityEncoding::SEQUENTIAL : ObjectIdentityEncoding::ADDRESS32;
     if (behavior_host)
         c.m_loadGraphClass = [](std::string_view name, const CFormat& f) {
-            if (auto definition = behavior_definition(name, f.human_readable))
+            if (auto definition = behavior_definition(name, f.m_humanReadable))
                 behavior_host->ensure(*definition);
         };
     c.m_allowGraphClass = [](const CClassInfo& t) {

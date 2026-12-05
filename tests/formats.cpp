@@ -42,8 +42,8 @@ public:
 int main() {
     try {
         CHECK(formats().front() == &format<CText>());
-        CHECK(format<CText>().sequence_has_item && format<CText>().tree_class_read &&
-              format<CText>().m_pInlineGraph && format<CText>().named_enumerations);
+        CHECK(format<CText>().m_pSequenceHasItem && format<CText>().m_pTreeClassRead &&
+              format<CText>().m_pInlineGraph && format<CText>().m_namedEnumerations);
         CRecord r;
         std::ostringstream text, bin, wire;
         write_object(text, r, format<CText>());

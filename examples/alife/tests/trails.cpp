@@ -7,13 +7,13 @@ namespace alife {
 void test_trails() {
     auto game = trail_demo();
     auto& field = game->trails;
-    require(field.m_pixels.bytes.size() == 144 && field.m_palette.bytes.size() == 1024,
+    require(field.m_pixels.m_bytes.size() == 144 && field.m_palette.m_bytes.size() == 1024,
             "missing trail raster");
     const auto original = encode(*game, format<CBinary>(), false, true);
     {
         auto probe = trail_demo();
         auto& level = *probe->level;
-        auto& bytes = probe->trails.m_pixels.bytes;
+        auto& bytes = probe->trails.m_pixels.m_bytes;
         const int p = cell(level, 5, 5), q = cell(level, 6, 5);
         bytes[p] = 80;
         diffuse(*probe, level);
@@ -34,7 +34,7 @@ void test_trails() {
         }
         require(rejected, "all-zero diffusion kernel accepted");
         probe->kernel = game->kernel;
-        probe->trails.width += 1;
+        probe->trails.m_width += 1;
         rejected = false;
         try {
             validate(*probe);
@@ -67,11 +67,11 @@ void test_trails() {
                         restored->policy == TrailPolicy::follow,
                     "enum edit/undo");
             auto changed = field;
-            changed.m_pixels.bytes[0] = 255;
+            changed.m_pixels.m_bytes[0] = 255;
             edit.edit("trails", changed);
             require(restored->trails == changed && edit.undo() && restored->trails == field,
                     "raster snapshot undo");
-            changed.m_palette.bytes.clear();
+            changed.m_palette.m_bytes.clear();
             bool rejected = false;
             try {
                 edit.edit("trails", changed);
@@ -83,8 +83,8 @@ void test_trails() {
         require(encode(*restored, format<CBinary>(), false, true) == original,
                 "editor changed checkpoint");
         alife::advance(*restored, 20);
-        require(restored->trails != field && restored->history.bytes.size() == 20 &&
-                    restored->history.bytes.back() > 0,
+        require(restored->trails != field && restored->history.m_bytes.size() == 20 &&
+                    restored->history.m_bytes.back() > 0,
                 "trail simulation did not change raster");
         std::istringstream checkpoint(encode(*restored, *f, false));
         auto resumed = decode<TrailGame>(checkpoint, *f, false);
@@ -98,7 +98,7 @@ void test_trails() {
             "branch mutated original trail raster");
     auto long_run = trail_demo();
     alife::advance(*long_run, 300);
-    require(long_run->history.bytes.size() == 256, "trail history not bounded");
+    require(long_run->history.m_bytes.size() == 256, "trail history not bounded");
     std::cout << "ALife mutable trail fields PASS\n";
 }
 

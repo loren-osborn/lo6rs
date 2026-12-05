@@ -20,9 +20,9 @@ public:
         return {m_objects.size() - 1};
     }
     const CObjectView& view(CObjectToken t) const {
-        if (t.id >= m_objects.size())
+        if (t.m_id >= m_objects.size())
             throw std::out_of_range("invalid script object token");
-        return m_objects[t.id];
+        return m_objects[t.m_id];
     }
     const CObject& object(CObjectToken t) const {
         return view(t).read();

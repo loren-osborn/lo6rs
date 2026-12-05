@@ -55,13 +55,13 @@ int main() {
     try {
         CHECK(provider_calls() == 1);
         auto& native = Native::staticClassInfo();
-        CHECK(memory::any_cast<int>(native.metadata("version").value) == 2);
+        CHECK(memory::any_cast<int>(native.metadata("version").m_value) == 2);
         CHECK(native.findMetadata("note") == nullptr);
-        CHECK(memory::any_cast<Tag>(native.metadata("tag").value).code == 42);
-        CHECK(memory::any_cast<int>(native.property("value").metadata("priority").value) == 4);
-        CHECK(!memory::any_cast<bool>(native.property("value").metadata("visible").value));
-        CHECK(!memory::any_cast<bool>(native.metadata("enabled").value));
-        CHECK(memory::any_cast<bool>(native.property("value").metadata("enabled").value));
+        CHECK(memory::any_cast<Tag>(native.metadata("tag").m_value).code == 42);
+        CHECK(memory::any_cast<int>(native.property("value").metadata("priority").m_value) == 4);
+        CHECK(!memory::any_cast<bool>(native.property("value").metadata("visible").m_value));
+        CHECK(!memory::any_cast<bool>(native.metadata("enabled").m_value));
+        CHECK(memory::any_cast<bool>(native.property("value").metadata("enabled").m_value));
         CHECK(UnknownNative::staticClassInfo().findMetadata("version") == nullptr);
         auto descriptor = std::make_unique<CClassInfo>(CName{"runtime", "Runtime"}, &native);
         descriptor->addMetadata("version", 3);
@@ -73,10 +73,10 @@ int main() {
             std::move(descriptor), [](const CClassInfo& d) { return std::make_unique<Bridge>(d); });
         CHECK(runtime_ptr == pending_runtime);
         const auto& runtime = *runtime_ptr;
-        CHECK(memory::any_cast<int>(runtime.metadata("version").value) == 3);
+        CHECK(memory::any_cast<int>(runtime.metadata("version").m_value) == 3);
         CHECK(&runtime.property("value") == &native.property("value"));
-        CHECK(memory::any_cast<std::string>(runtime.metadata("note").value).empty());
-        CHECK(memory::any_cast<int>(runtime.property("extra").metadata("priority").value) == 6);
+        CHECK(memory::any_cast<std::string>(runtime.metadata("note").m_value).empty());
+        CHECK(memory::any_cast<int>(runtime.property("extra").metadata("priority").m_value) == 6);
         auto instance = runtime.create();
         runtime.property("extra").set(*instance, 17);
         CHECK(dynamic_cast<Bridge&>(*instance).extra == 17);
@@ -120,15 +120,15 @@ int main() {
         CHECK(provider_calls() == 1);
         metadata::CSnapshot snapshot;
         const metadata::CNode* native_node = nullptr;
-        for (auto node : snapshot.root().children.at(0)->children)
+        for (auto node : snapshot.root().m_children.at(0)->m_children)
             if (node->m_programmatic == "Native")
                 native_node = node;
         CHECK(native_node);
         bool found = false;
-        for (auto node : native_node->children)
-            if (node->m_programmatic == "tag" && node->attribute) {
-                CHECK(memory::any_cast<Tag>(node->attribute->value).code == 42);
-                CHECK(node->attribute->type->nativeType() == typeid(Tag));
+        for (auto node : native_node->m_children)
+            if (node->m_programmatic == "tag" && node->m_attribute) {
+                CHECK(memory::any_cast<Tag>(node->m_attribute->m_value).code == 42);
+                CHECK(node->m_attribute->m_pType->nativeType() == typeid(Tag));
                 found = true;
             }
         CHECK(found);
@@ -164,7 +164,7 @@ int main() {
         // missing authoritative definition would have supplied.
         using namespace lo6rs::serialization;
         CContext recovery;
-        recovery.unknown_classes = UnknownClassPolicy::PRESERVE;
+        recovery.m_unknownClasses = UnknownClassPolicy::PRESERVE;
         recovery.m_unknownFields = UnknownFieldPolicy::PRESERVE;
         std::istringstream future(R"({
             "Classes" = [3;"Missing";"Missing";"Native";];
@@ -173,12 +173,12 @@ int main() {
                             {"Value" = 3;"Future" = 9;};];
         })");
         auto recovered = read_graph(future, format<CLegacyText>(), recovery);
-        CHECK(recovered.unknown_classes().size() == 1);
-        auto& missing = *recovered.unknown_classes().front();
+        CHECK(recovered.unknownClasses().size() == 1);
+        auto& missing = *recovered.unknownClasses().front();
         CHECK(missing.m_missingRequiredMetadata.size() == 1);
         CHECK(missing.m_missingRequiredMetadata.front() == "version");
-        CHECK(missing.definitions->find("Future")->m_missingRequiredMetadata.size() == 1);
-        CHECK(missing.definitions->find("Future")->m_missingRequiredMetadata.front() == "priority");
+        CHECK(missing.m_pDefinitions->find("Future")->m_missingRequiredMetadata.size() == 1);
+        CHECK(missing.m_pDefinitions->find("Future")->m_missingRequiredMetadata.front() == "priority");
         auto known = recovered.at(2).genericData();
         CHECK(!known->m_pUnknownClass);
         CHECK(known->m_pUnknownDefinitions->find("Future")->m_missingRequiredMetadata.front() ==
@@ -192,10 +192,10 @@ int main() {
         CHECK(trees.size() == 3);
         auto tree_missing = trees[0]->genericData()->m_pUnknownClass;
         CHECK(tree_missing && tree_missing == trees[1]->genericData()->m_pUnknownClass);
-        CHECK(tree_missing->definitions->m_instanceCount == 2);
+        CHECK(tree_missing->m_pDefinitions->m_instanceCount == 2);
         CHECK(tree_missing->m_missingRequiredMetadata == missing.m_missingRequiredMetadata);
-        CHECK(tree_missing->definitions->find("Future")->m_missingRequiredMetadata ==
-              missing.definitions->find("Future")->m_missingRequiredMetadata);
+        CHECK(tree_missing->m_pDefinitions->find("Future")->m_missingRequiredMetadata ==
+              missing.m_pDefinitions->find("Future")->m_missingRequiredMetadata);
         CHECK(trees[2]
                   ->genericData()
                   ->m_pUnknownDefinitions->find("Future")
@@ -206,14 +206,14 @@ int main() {
         external.m_captureUnknownMetadata = [](const CUnknownPropertySet& set,
                                                const CUnknownProperty* property, const CFormat&) {
             memory::Vector<CSerializedMetadata> values;
-            if (!property && set.class_name == "Missing") {
+            if (!property && set.m_className == "Missing") {
                 values.push_back({"version", "3"});
                 values.push_back({"note", "\"\""});
                 values.push_back({"foreign", "  opaque  "});
                 values.push_back({"enabled", "true"});
                 values.push_back({"enabled", "false"});
                 values.push_back({"tag", "<consumer:42>", Tag{42}});
-            } else if (property && property->name == "Future") {
+            } else if (property && property->m_name == "Future") {
                 values.push_back({"priority", set.m_unresolvedClass ? "4" : "99"});
                 values.push_back({"visible", "false"});
             }
@@ -225,36 +225,36 @@ int main() {
         auto inferred = external_trees[0]->genericData()->m_pUnknownClass;
         CHECK(inferred == external_trees[1]->genericData()->m_pUnknownClass);
         CHECK(inferred->m_missingRequiredMetadata.empty());
-        CHECK(memory::any_cast<int>(inferred->findMetadata("version")->value) == 3);
-        CHECK(memory::any_cast<std::string>(inferred->findMetadata("note")->value).empty());
+        CHECK(memory::any_cast<int>(inferred->findMetadata("version")->m_value) == 3);
+        CHECK(memory::any_cast<std::string>(inferred->findMetadata("note")->m_value).empty());
         CHECK(!inferred->findMetadata("foreign") && !inferred->findMetadata("enabled"));
-        CHECK(inferred->metadata[2].source.bytes == "  opaque  ");
-        CHECK(inferred->metadata[2].status == RecoveredMetadataStatus::UNKNOWN_KEY);
-        CHECK(inferred->metadata[3].status == RecoveredMetadataStatus::DUPLICATE_KEY);
-        CHECK(inferred->metadata[4].status == RecoveredMetadataStatus::DUPLICATE_KEY);
-        CHECK(memory::any_cast<Tag>(inferred->findMetadata("tag")->value).code == 42);
-        CHECK(inferred->metadata[5].source.bytes == "<consumer:42>");
-        auto field = inferred->definitions->find("Future");
+        CHECK(inferred->m_metadata[2].m_source.m_bytes == "  opaque  ");
+        CHECK(inferred->m_metadata[2].m_status == RecoveredMetadataStatus::UNKNOWN_KEY);
+        CHECK(inferred->m_metadata[3].m_status == RecoveredMetadataStatus::DUPLICATE_KEY);
+        CHECK(inferred->m_metadata[4].m_status == RecoveredMetadataStatus::DUPLICATE_KEY);
+        CHECK(memory::any_cast<Tag>(inferred->findMetadata("tag")->m_value).code == 42);
+        CHECK(inferred->m_metadata[5].m_source.m_bytes == "<consumer:42>");
+        auto field = inferred->m_pDefinitions->find("Future");
         CHECK(field->m_missingRequiredMetadata.empty());
-        CHECK(memory::any_cast<int>(field->findMetadata("priority")->value) == 4);
-        CHECK(!memory::any_cast<bool>(field->findMetadata("visible")->value));
+        CHECK(memory::any_cast<int>(field->findMetadata("priority")->m_value) == 4);
+        CHECK(!memory::any_cast<bool>(field->findMetadata("visible")->m_value));
         auto invalid = external_trees[2]->genericData()->m_pUnknownDefinitions->find("Future");
         CHECK(invalid->m_missingRequiredMetadata.size() == 1 &&
               !invalid->findMetadata("priority"));
-        CHECK(invalid->metadata[0].status == RecoveredMetadataStatus::INVALID_VALUE);
-        CHECK(invalid->metadata[0].source.bytes == "99");
+        CHECK(invalid->m_metadata[0].m_status == RecoveredMetadataStatus::INVALID_VALUE);
+        CHECK(invalid->m_metadata[0].m_source.m_bytes == "99");
         metadata::CSnapshot recovered_snapshot(*external_trees[0]);
         const metadata::CNode* recovered_node = nullptr;
-        for (auto child : recovered_snapshot.root().children)
-            if (child->kind == "recovered definition")
+        for (auto child : recovered_snapshot.root().m_children)
+            if (child->m_kind == "recovered definition")
                 recovered_node = child;
         CHECK(recovered_node);
         bool found_version = false, found_foreign = false;
-        for (auto child : recovered_node->children) {
-            if (child->m_programmatic == "version" && child->attribute)
-                found_version = memory::any_cast<int>(child->attribute->value) == 3;
-            if (child->m_programmatic == "foreign" && child->raw_metadata)
-                found_foreign = !child->attribute && child->raw_metadata->bytes == "  opaque  ";
+        for (auto child : recovered_node->m_children) {
+            if (child->m_programmatic == "version" && child->m_attribute)
+                found_version = memory::any_cast<int>(child->m_attribute->m_value) == 3;
+            if (child->m_programmatic == "foreign" && child->m_rawMetadata)
+                found_foreign = !child->m_attribute && child->m_rawMetadata->m_bytes == "  opaque  ";
         }
         CHECK(found_version && found_foreign);
         std::istringstream external_graph(R"({
@@ -265,7 +265,7 @@ int main() {
         })");
         auto graph_metadata = read_graph(external_graph, format<CLegacyText>(), external);
         CHECK(memory::any_cast<int>(
-                  graph_metadata.unknown_classes()[0]->findMetadata("version")->value) == 3);
+                  graph_metadata.unknownClasses()[0]->findMetadata("version")->m_value) == 3);
         // Metadata callback failure participates in direct-object rollback.
         Native destination;
         destination.value = 7;

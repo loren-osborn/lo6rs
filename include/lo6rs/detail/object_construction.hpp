@@ -29,7 +29,7 @@ inline std::shared_ptr<CObject> construct_unknown_object(std::string_view name,
     if (!pObject || !pObject->classInfo().isA(base))
         throw CError("rejected unknown placeholder: " + std::string(name));
     auto pData = std::make_unique<CGenericData>();
-    pData->format = f.id;
+    pData->m_format = f.m_id;
     pData->m_unknownClassName = name;
     pData->m_pUnknownBase = &base;
     pObject->replaceGenericData(std::move(pData));

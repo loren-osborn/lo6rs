@@ -15,14 +15,14 @@ struct CBinary {
     // Semantic enumeration names, not native ordinal values, are persistent.
     static constexpr bool named_enumerations = true;
     static constexpr bool self_describing_tree = true;
-    static void begin_write(std::ostream&) {}
-    static void end_write(std::ostream&) {}
-    static void field_write(std::ostream&, std::string_view) {}
-    static void field_end_write(std::ostream&) {}
-    static void begin_read(std::istream&) {}
-    static void end_read(std::istream&) {}
-    static void field_read(std::istream&, std::string_view) {}
-    static void field_end_read(std::istream&) {}
+    static void beginWrite(std::ostream&) {}
+    static void endWrite(std::ostream&) {}
+    static void fieldWrite(std::ostream&, std::string_view) {}
+    static void fieldEndWrite(std::ostream&) {}
+    static void beginRead(std::istream&) {}
+    static void endRead(std::istream&) {}
+    static void fieldRead(std::istream&, std::string_view) {}
+    static void fieldEndRead(std::istream&) {}
     template <class T> static void scalar_write(std::ostream& s, T v) {
         if constexpr (std::same_as<T, bool>)
             detail::put(s, v ? 1 : 0);
@@ -49,24 +49,24 @@ struct CBinary {
         else
             return std::bit_cast<T>(detail::fixed_read<std::uint64_t>(s));
     }
-    static void sequence_begin_write(std::ostream& s, std::size_t n) {
+    static void sequenceBeginWrite(std::ostream& s, std::size_t n) {
         if (n > UINT32_MAX)
             throw CError("sequence too large");
         scalar_write(s, static_cast<std::uint32_t>(n));
     }
-    static std::size_t sequence_begin_read(std::istream& s) {
+    static std::size_t sequenceBeginRead(std::istream& s) {
         return scalar_read<std::uint32_t>(s);
     }
-    static void sequence_item_write(std::ostream&) {}
-    static void sequence_end_write(std::ostream&) {}
-    static void sequence_item_read(std::istream&) {}
-    static void sequence_end_read(std::istream&) {}
+    static void sequenceItemWrite(std::ostream&) {}
+    static void sequenceEndWrite(std::ostream&) {}
+    static void sequenceItemRead(std::istream&) {}
+    static void sequenceEndRead(std::istream&) {}
     static void stringWrite(std::ostream& s, std::string_view v) {
-        sequence_begin_write(s, v.size());
+        sequenceBeginWrite(s, v.size());
         detail::literal(s, v);
     }
     template <class S> static S string_read_into(std::istream& s, std::size_t max, S v) {
-        return detail::sized_string_read(s, sequence_begin_read(s), max, std::move(v));
+        return detail::sized_string_read(s, sequenceBeginRead(s), max, std::move(v));
     }
     static std::string stringRead(std::istream& s, std::size_t max) {
         return string_read_into(s, max, std::string{});
@@ -96,20 +96,20 @@ struct CWire : CBinary {
         } else
             return CBinary::scalar_read<T>(s);
     }
-    static void sequence_begin_write(std::ostream& s, std::size_t n) {
+    static void sequenceBeginWrite(std::ostream& s, std::size_t n) {
         if (n > UINT32_MAX)
             throw CError("sequence too large");
         scalar_write(s, static_cast<std::uint32_t>(n));
     }
-    static std::size_t sequence_begin_read(std::istream& s) {
+    static std::size_t sequenceBeginRead(std::istream& s) {
         return scalar_read<std::uint32_t>(s);
     }
     static void stringWrite(std::ostream& s, std::string_view v) {
-        sequence_begin_write(s, v.size());
+        sequenceBeginWrite(s, v.size());
         detail::literal(s, v);
     }
     template <class S> static S string_read_into(std::istream& s, std::size_t max, S v) {
-        return detail::sized_string_read(s, sequence_begin_read(s), max, std::move(v));
+        return detail::sized_string_read(s, sequenceBeginRead(s), max, std::move(v));
     }
     static std::string stringRead(std::istream& s, std::size_t max) {
         return string_read_into(s, max, std::string{});

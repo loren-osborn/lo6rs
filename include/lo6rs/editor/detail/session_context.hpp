@@ -9,7 +9,7 @@ inline const serialization::CFormat*
 CSession::selectReadable(const serialization::CFormat* pRequested) {
     const serialization::CFormat* pFirst = nullptr;
     for (auto pF : serialization::formats())
-        if (pF->human_readable) {
+        if (pF->m_humanReadable) {
             if (pRequested == pF)
                 return pF;
             if (!pFirst || pF == &serialization::format<serialization::CText>())
@@ -28,7 +28,7 @@ inline const serialization::CFormat& CSession::readableFormat() const {
 
 inline serialization::CContext CSession::context() const {
     serialization::CContext c;
-    c.format_state = m_formatState;
+    c.m_formatState = m_formatState;
     for (auto& [id, v] : m_objects)
         if (v.alive()) {
             if (v.readOnly())
@@ -62,7 +62,7 @@ inline void CSession::requireEditable(const CProperty& p, bool composite) const 
 
 inline CEditorRegistry::CComposite CSession::compositeNamed(std::string_view name) const {
     for (auto& c : composites())
-        if (c.name.m_programmatic == name)
+        if (c.m_name.m_programmatic == name)
             return c;
     throw std::out_of_range("unknown composite editor");
 }

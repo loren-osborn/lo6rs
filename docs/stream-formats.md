@@ -78,8 +78,8 @@ int main() {
         assert(dynamic_cast<Actor&>(graph.root()).steps == actor.steps);
     }
     auto config = CDocumentConfiguration::text();
-    auto& text = std::get<CStreamConfiguration>(config.profile);
-    text.text_syntax = CTextSyntax{'[', ']', '{', '}', ':', ',', "  "};
+    auto& text = std::get<CStreamConfiguration>(config.m_profile);
+    text.m_textSyntax = CTextSyntax{'[', ']', '{', '}', ':', ',', "  "};
     text.m_pCollections = text_collection(TextCollectionLayout::COMPACT);
     CCompiledDocumentFormat custom(config);
     std::stringstream data;
@@ -181,7 +181,7 @@ interleaves class, identity and bounded body records; for example:
 
 ```cpp
 auto config = CDocumentConfiguration::wire();
-std::get<CStreamConfiguration>(config.profile).m_pGraphEnvelope =
+std::get<CStreamConfiguration>(config.m_profile).m_pGraphEnvelope =
     framed_graph_envelope(network_index32(), length_framed_field(varuint_index()));
 CCompiledDocumentFormat alternative(config);
 ```

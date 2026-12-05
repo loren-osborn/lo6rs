@@ -148,7 +148,7 @@ write object identities. A custom tree header may write an explicit ID for
 each definition while still rejecting repeated native objects. For example,
 `tests/identified_tree.cpp` demonstrates a Binary-derived format that writes
 and validates sequential definition IDs, including across forest roots, using
-contextual class-header hooks and a fresh shared `CContext::format_state`
+contextual class-header hooks and a fresh shared `CContext::m_formatState`
 counter per document. Arbitrary tree identity allocation is not yet a common
 format component. This is a synthetic example, not an authenticated historical
 format.
@@ -181,7 +181,7 @@ re-export, not as authoritative runtime objects.
 
 ```cpp
 CContext recovery;
-recovery.unknown_classes = UnknownClassPolicy::PRESERVE;
+recovery.m_unknownClasses = UnknownClassPolicy::PRESERVE;
 // Optional trusted native-base hint for all occurrences of a missing class:
 recovery.m_unknownBaseFor = [](std::string_view name) -> const CClassInfo* {
     return name == "Future type" ? &NativeBase::staticClassInfo() : nullptr;
@@ -1041,7 +1041,7 @@ than guessing a constructor or body layout. Paired `field_payload_write` /
 using these hooks must not claim the built-in generic structural scan without
 a compatible discovery grammar. These hooks are trusted synchronous code.
 
-`CContext::format_state` allows a consumer to pass shared document-specific
+`CContext::m_formatState` allows a consumer to pass shared document-specific
 state through nested contexts. Paired codec methods `resource_name_write` /
 `resource_name_read` receive the target catalog and canonical asset name (programmatic name for class descriptors in custom hooks)
 (empty for null); a format can encode file-local dictionary slots and decode

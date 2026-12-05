@@ -11,11 +11,11 @@ public:
     void write(std::ostream& out, const CStreamBinaryHeader& h) const override {
         auto index = network_index32();
         out.write(h.m_magic.data(), static_cast<std::streamsize>(h.m_magic.size()));
-        index->write(out, h.total);
-        index->write(out, h.flags);
+        index->write(out, h.m_total);
+        index->write(out, h.m_flags);
         index->write(out, h.m_revision);
-        index->write(out, h.offsets.size());
-        for (auto i : h.offsets)
+        index->write(out, h.m_offsets.size());
+        for (auto i : h.m_offsets)
             index->write(out, i);
     }
     CStreamBinaryHeader read(std::istream& in, std::size_t extra) const override {
@@ -24,13 +24,13 @@ public:
         h.m_magic.resize(4);
         if (!in.read(h.m_magic.data(), 4))
             throw CError("truncated header magic");
-        h.total = index->read(in);
-        h.flags = static_cast<std::uint32_t>(index->read(in));
+        h.m_total = index->read(in);
+        h.m_flags = static_cast<std::uint32_t>(index->read(in));
         h.m_revision = static_cast<std::uint32_t>(index->read(in));
         if (index->read(in) != 3 + extra)
             throw CError("header count mismatch");
         for (std::size_t i = 0; i < 3 + extra; ++i)
-            h.offsets.push_back(index->read(in));
+            h.m_offsets.push_back(index->read(in));
         return h;
     }
 };
@@ -52,7 +52,7 @@ void independent_header() {
     cfg.m_magic = "TEST";
     cfg.m_revision = 2;
     cfg.m_pHeaderComponent = std::make_shared<NetworkHeader>();
-    cfg.sections = {BinarySection::OBJECTS, BinarySection::STRINGS, BinarySection::CLASSES};
+    cfg.m_sections = {BinarySection::OBJECTS, BinarySection::STRINGS, BinarySection::CLASSES};
     CCompiledBinaryFormat custom(cfg);
     CEntry a, b;
     a.next = &b;
@@ -60,7 +60,7 @@ void independent_header() {
     auto bytes = graph_bytes(custom, a);
     CHECK(bytes.substr(0, 4) == "TEST");
     auto info = inspect(custom, bytes);
-    CHECK(info.m_sectionOffsets[2] == 32 && info.size == bytes.size());
+    CHECK(info.m_sectionOffsets[2] == 32 && info.m_size == bytes.size());
     auto g = load_graph(custom, bytes);
     check_graph(g, a, b);
     for (std::size_t i = 0; i < bytes.size(); ++i)

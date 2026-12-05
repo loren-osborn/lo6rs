@@ -32,7 +32,7 @@ LO6RS_END_CLASS()
 
 static CContext document_context() {
     CContext c;
-    c.format_state = std::make_shared<std::uint32_t>(0);
+    c.m_formatState = std::make_shared<std::uint32_t>(0);
     return c;
 }
 

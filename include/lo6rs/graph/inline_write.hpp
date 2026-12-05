@@ -14,7 +14,7 @@ inline std::string inline_class_name(const CObject& object, const CFormat& f, co
                                      bool original) {
     const auto& cls = object.classInfo();
     if (auto pData = object.genericData(); pData && pData->m_unknownClassName) {
-        if (!original || c.unknown_classes != UnknownClassPolicy::PRESERVE)
+        if (!original || c.m_unknownClasses != UnknownClassPolicy::PRESERVE)
             throw CError("unresolved class requires original graph preservation");
         auto& base = pData->m_pUnknownBase ? *pData->m_pUnknownBase : cls;
         if (!allow_unknown_class(*pData->m_unknownClassName, base, c))
@@ -24,14 +24,14 @@ inline std::string inline_class_name(const CObject& object, const CFormat& f, co
     if (cls.recoveryOnly() || (c.m_allowGraphClass && !c.m_allowGraphClass(cls)))
         throw CError("rejected graph class");
     const auto& names = graph_class_name(cls, c);
-    auto name = f.human_readable ? names.m_human : names.m_programmatic;
+    auto name = f.m_humanReadable ? names.m_human : names.m_programmatic;
     if (graph_class(name, f, c) != &cls)
         throw CError("ambiguous or unregistered graph class");
     return std::string(name);
 }
 inline void write_inline_graph(std::ostream& s, const CObject& root, const CFormat& f, CContext c,
                                const CObjectGraph* original) {
-    if (!f.tree_class_write || !f.tree_class_read)
+    if (!f.m_pTreeClassWrite || !f.m_pTreeClassRead)
         throw CError("inline graph requires embedded class framing");
     CAddressIdentity32 allocator;
     CObjectWriteTraversal traversal(TraversalTopology::GRAPH);
@@ -65,14 +65,14 @@ inline void write_inline_graph(std::ostream& s, const CObject& root, const CForm
                           bool root_node, std::string_view opaque_spelling = {},
                           bool has_separator = false) {
         if (!pObject) {
-            f.m_pInlineGraph->write_reference(out, {}, child);
+            f.m_pInlineGraph->m_pWriteReference(out, {}, child);
             return;
         }
         traversal.requireAddressable(*pObject);
         auto name = inline_class_name(*pObject, f, child, original != nullptr);
         auto id = identity(*pObject);
         if (opaque_spelling.empty())
-            f.m_pInlineGraph->write_reference(out, {name, id}, child);
+            f.m_pInlineGraph->m_pWriteReference(out, {name, id}, child);
         else
             literal(out, opaque_spelling);
         if (!traversal.beginDefinition(*pObject, child.m_maxCollection))
@@ -87,22 +87,22 @@ inline void write_inline_graph(std::ostream& s, const CObject& root, const CForm
     };
     c.m_writeObjectEdge = [&](std::ostream& out, CObjectWriteEdge edge,
                               const CContext& child) -> std::optional<std::string> {
-        if (edge.kind == ObjectEdgeKind::EMBEDDED) {
-            const auto& value = *edge.object;
+        if (edge.m_kind == ObjectEdgeKind::EMBEDDED) {
+            const auto& value = *edge.m_pObject;
             traversal.rememberEmbedded(value, EmbeddedEncounter::REJECT_REPEAT);
             auto name = inline_class_name(value, f, child, original != nullptr);
-            f.tree_class_write(out, name, child);
+            f.m_pTreeClassWrite(out, name, child);
             write_object(out, value, f, child);
         } else
-            write_node(out, edge.object, child, false);
+            write_node(out, edge.m_pObject, child, false);
         return std::nullopt;
     };
     c.m_writeOpaqueGraphReference = [&](std::ostream& out, const CInlineGraphReference& ref,
                                          std::string_view spelling, bool has_separator,
                                          const CContext& child) {
-        auto it = by_id.find(ref.identity);
+        auto it = by_id.find(ref.m_identity);
         if (!original || it == by_id.end() ||
-            inline_class_name(*it->second, f, child, true) != ref.name)
+            inline_class_name(*it->second, f, child, true) != ref.m_name)
             throw CError("unresolved opaque graph reference");
         write_node(out, it->second, child, false, spelling, has_separator);
     };
@@ -113,8 +113,8 @@ inline void write_inline_graph(std::ostream& s, const CObject& root, const CForm
     CLimitedOutput bounded(&buffer, remaining);
     std::ostream out(&bounded);
     write_node(out, &root, c, true);
-    if (f.tree_finish_write)
-        f.tree_finish_write(out);
+    if (f.m_pTreeFinishWrite)
+        f.m_pTreeFinishWrite(out);
     if (!out)
         throw CError("graph write failed or byte budget exceeded");
     literal(s, buffer.str());

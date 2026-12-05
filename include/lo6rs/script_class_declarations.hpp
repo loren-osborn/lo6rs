@@ -43,13 +43,13 @@ private:
     // the definition builder works with named, borrowed fields. Validate each
     // semantic value at the same stage as before, not in an eager parser.
     struct CClassRecord {
-        const CValue &m_programmatic, &m_human, &parent, &properties, &metadata, &methods;
+        const CValue &m_programmatic, &m_human, &m_parent, &m_properties, &m_metadata, &m_methods;
     };
     struct CPropertyRecord {
-        const CValue &m_programmatic, &m_human, &type, &initial, &metadata;
+        const CValue &m_programmatic, &m_human, &m_type, &m_initial, &m_metadata;
     };
     struct CMethodRecord {
-        const CValue &method, &callable;
+        const CValue &m_method, &m_callable;
     };
     static CClassRecord class_record(const Array& fields) {
         if (fields.size() != 6)
@@ -78,7 +78,7 @@ private:
             auto definition = metadata_schema().find(key, target);
             if (!definition)
                 throw std::invalid_argument("unknown or inapplicable declaration metadata: " + key);
-            add(key, session.decodeValue(*definition->type, pair[1]));
+            add(key, session.decodeValue(*definition->m_pType, pair[1]));
         }
     }
 
@@ -140,15 +140,15 @@ private:
         for (const auto& entry : array(properties)) {
             const auto property = property_record(entry);
             const auto& key = name(property.m_programmatic);
-            const auto& initial = array(property.initial);
+            const auto& initial = array(property.m_initial);
             if (initial.size() > 1)
                 throw std::invalid_argument("expected zero or one property default");
-            auto type = m_types.find(name(property.type));
+            auto type = m_types.find(name(property.m_type));
             if (type == m_types.end())
                 throw std::invalid_argument("property type not exposed");
             type->second(cls, CName{key, name(property.m_human)}, session,
                          initial.empty() ? std::nullopt : std::optional<CValue>(initial.front()));
-            metadata(session, property.metadata, MetadataTarget::PROPERTY,
+            metadata(session, property.m_metadata, MetadataTarget::PROPERTY,
                      [&](const auto& k, memory::any value) {
                          cls.addPropertyMetadata(key, k, std::move(value));
                      });
@@ -157,11 +157,11 @@ private:
     void add_methods(CRuntimeDefinedClass& cls, const CClassInfo& base, const CValue& methods) {
         for (const auto& entry : array(methods)) {
             const auto method = method_record(entry);
-            auto key = name(method.method);
+            auto key = name(method.m_method);
             const auto& signature = base.method(key);
             if (!signature.isRuntimeExtensible())
                 throw std::invalid_argument("method is not runtime extensible");
-            auto callable = m_resolve(name(method.callable));
+            auto callable = m_resolve(name(method.m_callable));
             if (!callable)
                 throw std::invalid_argument("empty resolved callable");
             cls.implementMethod(
@@ -185,7 +185,7 @@ private:
     }
     const CClassInfo& define_record(CSession& session, const Array& fields) {
         const auto declaration = class_record(fields);
-        auto& base = parent(name(declaration.parent));
+        auto& base = parent(name(declaration.m_parent));
         auto native = &base;
         while (dynamic_cast<const CRuntimeDefinedClass*>(native))
             native = native->parent();
@@ -196,10 +196,10 @@ private:
         auto cls = std::make_unique<CRuntimeDefinedClass>(
             CName{name(declaration.m_programmatic), name(declaration.m_human)}, &base);
         metadata(
-            session, declaration.metadata, MetadataTarget::CLASS_DEFINITION,
+            session, declaration.m_metadata, MetadataTarget::CLASS_DEFINITION,
             [&](const auto& key, memory::any value) { cls->addMetadata(key, std::move(value)); });
-        add_properties(*cls, session, declaration.properties);
-        add_methods(*cls, base, declaration.methods);
+        add_properties(*cls, session, declaration.m_properties);
+        add_methods(*cls, base, declaration.m_methods);
         return register_runtime_class(std::move(cls), std::move(bridge));
     }
 };

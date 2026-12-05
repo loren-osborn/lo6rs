@@ -12,11 +12,11 @@ namespace lo6rs::serialization {
 enum class StreamGrammar { TEXT, WIRE };
 /// Select an existing native grammar and compatible physical representation components.
 struct CStreamConfiguration {
-    StreamGrammar grammar;
-    CStreamValueConfiguration values;
+    StreamGrammar m_grammar;
+    CStreamValueConfiguration m_values;
     std::shared_ptr<const CStreamCollectionCodec> m_pCollections;
     std::shared_ptr<const CStreamGraphEnvelopeCodec> m_pGraphEnvelope;
-    std::optional<CTextSyntax> text_syntax;
+    std::optional<CTextSyntax> m_textSyntax;
     static CStreamConfiguration native(StreamGrammar grammar) {
         switch (grammar) {
         case StreamGrammar::TEXT:
@@ -49,8 +49,8 @@ class CCompiledStreamFormat {
     // Each call owns the value services and its own copy of caller options.
     // The bound Context must never outlive the session it refers to.
     struct COperation {
-        CStreamValueSession session;
-        CContext context;
+        CStreamValueSession m_session;
+        CContext m_context;
 
         static CContext bind(const CCompiledStreamFormat& format, const CContext& options,
                             const CStreamValueSession& session) {
@@ -64,14 +64,14 @@ class CCompiledStreamFormat {
             context.m_pStreamCollections = format.m_configuration.m_pCollections.get();
             context.m_pStreamGraphEnvelope = format.m_configuration.m_pGraphEnvelope.get();
             context.m_pStreamTextSyntax =
-                format.m_configuration.text_syntax ? &*format.m_configuration.text_syntax : nullptr;
+                format.m_configuration.m_textSyntax ? &*format.m_configuration.m_textSyntax : nullptr;
             return context;
         }
         COperation(const CCompiledStreamFormat& format, const CContext& options)
-            : session(format.m_values, {},
+            : m_session(format.m_values, {},
                       format.m_opaqueCompatible ? StreamOpaquePolicy::PRESERVE_COMPATIBLE
                                                 : StreamOpaquePolicy::REJECT),
-              context(bind(format, options, session)) {}
+              m_context(bind(format, options, m_session)) {}
         COperation(const COperation&) = delete;
         COperation& operator=(const COperation&) = delete;
     };
@@ -79,16 +79,16 @@ class CCompiledStreamFormat {
 public:
     explicit CCompiledStreamFormat(CStreamConfiguration configuration)
         : m_configuration(std::move(configuration)),
-          m_values(m_configuration.values,
-                  m_configuration.grammar == StreamGrammar::TEXT ? StreamDocumentKind::TEXT
+          m_values(m_configuration.m_values,
+                  m_configuration.m_grammar == StreamGrammar::TEXT ? StreamDocumentKind::TEXT
                                                                 : StreamDocumentKind::BINARY,
                   StreamPoolAvailability::ABSENT),
-          m_pGrammar(&select(m_configuration.grammar)) {
+          m_pGrammar(&select(m_configuration.m_grammar)) {
         detail::check_format(*m_pGrammar);
-        if (m_configuration.text_syntax) {
-            if (m_configuration.grammar != StreamGrammar::TEXT)
+        if (m_configuration.m_textSyntax) {
+            if (m_configuration.m_grammar != StreamGrammar::TEXT)
                 throw CError("text syntax requires the Text grammar");
-            m_configuration.text_syntax->validate();
+            m_configuration.m_textSyntax->validate();
             if (!m_configuration.m_pCollections)
                 m_configuration.m_pCollections = text_collection();
         }
@@ -99,11 +99,11 @@ public:
                                           StreamDocumentKind::BINARY);
         }
         if (m_configuration.m_pCollections) {
-            if (m_configuration.grammar == StreamGrammar::TEXT &&
+            if (m_configuration.m_grammar == StreamGrammar::TEXT &&
                 m_configuration.m_pCollections != text_collection() &&
                 m_configuration.m_pCollections != text_collection(TextCollectionLayout::COMPACT))
                 throw CError("collection framing is not compatible with the text discovery grammar");
-            const auto kind = m_configuration.grammar == StreamGrammar::TEXT
+            const auto kind = m_configuration.m_grammar == StreamGrammar::TEXT
                                   ? StreamDocumentKind::TEXT
                                   : StreamDocumentKind::BINARY;
             require_stream_representation(m_configuration.m_pCollections->representation(), kind);
@@ -115,76 +115,76 @@ public:
                 throw CError("legacy stream grammar has no custom section services");
         // Structural roles are still owned by the existing grammar. Do not
         // advertise overrides that would only affect some of their occurrences.
-        for (std::size_t i = 1; i < m_configuration.values.m_roles.size(); ++i)
-            if (m_configuration.values.m_roles[i])
+        for (std::size_t i = 1; i < m_configuration.m_values.m_roles.size(); ++i)
+            if (m_configuration.m_values.m_roles[i])
                 throw CError("structural string roles require the composed Binary grammar");
         // Only a proven native encoding may share opaque Text provenance.
         m_opaqueCompatible =
-            m_configuration.grammar == StreamGrammar::TEXT &&
-            (!m_configuration.text_syntax || m_configuration.text_syntax->nativeGrammar()) &&
-            m_configuration.values.strings == quoted_string() &&
-            m_configuration.values.integers == decimal_integer() &&
-            (!m_configuration.values.m_roles[0] || m_configuration.values.m_roles[0] == quoted_string());
+            m_configuration.m_grammar == StreamGrammar::TEXT &&
+            (!m_configuration.m_textSyntax || m_configuration.m_textSyntax->nativeGrammar()) &&
+            m_configuration.m_values.m_pStrings == quoted_string() &&
+            m_configuration.m_values.m_pIntegers == decimal_integer() &&
+            (!m_configuration.m_values.m_roles[0] || m_configuration.m_values.m_roles[0] == quoted_string());
     }
     const CStreamConfiguration& configuration() const noexcept {
         return m_configuration;
     }
     void write_graph(std::ostream& out, const CObject& root, const CContext& c = {}) const {
         COperation operation(*this, c);
-        serialization::write_graph(out, root, *m_pGrammar, operation.context);
+        serialization::write_graph(out, root, *m_pGrammar, operation.m_context);
     }
     void write_graph(std::ostream& out, const CObjectGraph& root, const CContext& c = {}) const {
         COperation operation(*this, c);
-        serialization::write_graph(out, root, *m_pGrammar, operation.context);
+        serialization::write_graph(out, root, *m_pGrammar, operation.m_context);
     }
     CObjectGraph read_graph_strict(std::istream& in, const CContext& c = {}) const {
         COperation operation(*this, c);
-        return serialization::read_graph_strict(in, *m_pGrammar, operation.context);
+        return serialization::read_graph_strict(in, *m_pGrammar, operation.m_context);
     }
     template <class... Bases>
     CObjectGraph read_graph_permissive(std::istream& in, const CContext& c = {}) const {
         COperation operation(*this, detail::permissive_read_options<Bases...>(c));
-        return serialization::read_graph(in, *m_pGrammar, operation.context);
+        return serialization::read_graph(in, *m_pGrammar, operation.m_context);
     }
     void write_tree(std::ostream& out, const CObject& root, const CContext& c = {}) const {
         COperation operation(*this, c);
-        serialization::write_tree(out, root, *m_pGrammar, operation.context);
+        serialization::write_tree(out, root, *m_pGrammar, operation.m_context);
     }
     std::shared_ptr<CObject>
     read_tree_strict(std::istream& in, const CContext& c = {},
                      const CClassInfo& expected = CObject::staticClassInfo()) const {
         COperation operation(*this, c);
-        return serialization::read_tree_strict(in, *m_pGrammar, operation.context, expected);
+        return serialization::read_tree_strict(in, *m_pGrammar, operation.m_context, expected);
     }
     template <class... Bases>
     std::shared_ptr<CObject>
     read_tree_permissive(std::istream& in, const CContext& c = {},
                          const CClassInfo& expected = CObject::staticClassInfo()) const {
         COperation operation(*this, detail::permissive_read_options<Bases...>(c));
-        return serialization::read_tree(in, *m_pGrammar, operation.context, expected);
+        return serialization::read_tree(in, *m_pGrammar, operation.m_context, expected);
     }
     std::string encode_tree_section(std::span<const CObject* const> roots,
                                     const CContext& c = {}) const {
         COperation operation(*this, c);
-        return serialization::encode_tree_section(roots, *m_pGrammar, operation.context);
+        return serialization::encode_tree_section(roots, *m_pGrammar, operation.m_context);
     }
     memory::Vector<std::shared_ptr<CObject>>
     read_tree_section_strict(std::istream& in, std::size_t size, const CContext& c = {},
                              const CClassInfo& expected = CObject::staticClassInfo()) const {
         COperation operation(*this, detail::strict_read_options(c));
-        return serialization::read_tree_section(in, size, *m_pGrammar, operation.context, expected);
+        return serialization::read_tree_section(in, size, *m_pGrammar, operation.m_context, expected);
     }
     template <class... Bases>
     memory::Vector<std::shared_ptr<CObject>>
     read_tree_section_permissive(std::istream& in, std::size_t size, const CContext& c = {},
                                  const CClassInfo& expected = CObject::staticClassInfo()) const {
         COperation operation(*this, detail::permissive_read_options<Bases...>(c));
-        return serialization::read_tree_section(in, size, *m_pGrammar, operation.context, expected);
+        return serialization::read_tree_section(in, size, *m_pGrammar, operation.m_context, expected);
     }
 
     std::string encodeObject(const CObject& object, const CContext& c = {}) const {
         COperation operation(*this, c);
-        const auto& options = operation.context;
+        const auto& options = operation.m_context;
         std::stringbuf buffer;
         auto remaining = options.m_maxGraphBytes;
         detail::CLimitedOutput bounded(&buffer, remaining);
@@ -201,7 +201,7 @@ private:
         if (size > c.m_maxGraphBytes)
             throw CError("object byte limit exceeded");
         COperation operation(*this, c);
-        const auto& options = operation.context;
+        const auto& options = operation.m_context;
         detail::CLimitedInput limited(in.rdbuf(), size);
         std::istream bounded(&limited);
         detail::read_object_checked(bounded, object, *m_pGrammar, options, [&] {
@@ -227,7 +227,7 @@ public:
 /// One public document-level configuration and execution interface. Profiles
 /// retain their own physical grammar and compatibility identity.
 struct CDocumentConfiguration {
-    std::variant<CStreamConfiguration, CBinaryConfiguration> profile;
+    std::variant<CStreamConfiguration, CBinaryConfiguration> m_profile;
     static CDocumentConfiguration text() {
         return {CStreamConfiguration::native(StreamGrammar::TEXT)};
     }
@@ -255,7 +255,7 @@ class CCompiledDocumentFormat {
                 else
                     return Plan(std::in_place_type<CCompiledBinaryFormat>, std::move(profile));
             },
-            std::move(c.profile));
+            std::move(c.m_profile));
     }
 
 public:

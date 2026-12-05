@@ -100,14 +100,14 @@ void test_bookmark_codec() {
         // LegacyText has only direct-object framing. Exercise the same
         // capability distinction as the application's document helpers.
         auto write = [&] {
-            if (f->tree_class_write)
+            if (f->m_pTreeClassWrite)
                 write_tree(bytes, bookmark, *f);
             else
                 write_object(bytes, bookmark, *f);
         };
         write();
         Bookmark copy;
-        if (f->tree_class_read) {
+        if (f->m_pTreeClassRead) {
             auto loaded = read_tree_strict(bytes, *f, {}, Bookmark::staticClassInfo());
             copy = dynamic_cast<const Bookmark&>(*loaded);
         } else

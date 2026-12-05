@@ -43,34 +43,34 @@ static void copy_and_location() {
     c.bind("b", std::as_const(b));
     c.select(ContextNode::staticClassInfo(), "short");
     c.m_unknownFields = UnknownFieldPolicy::DELEGATE;
-    c.format_state = std::string("caller");
+    c.m_formatState = std::string("caller");
     auto& cls = ContextNode::staticClassInfo();
     auto& property = cls.property("value");
     auto field = c.atField({&cls, &property, &property.type(), "V", 0});
-    CHECK(field.m_maxDepth == 3 && field.field.owner == &cls && field.field.name == "V");
-    CHECK(field.field.property == &property && field.field.type == &property.type());
+    CHECK(field.m_maxDepth == 3 && field.m_field.m_pOwner == &cls && field.m_field.m_name == "V");
+    CHECK(field.m_field.m_pProperty == &property && field.m_field.m_pType == &property.type());
     auto element = field.sequenceElement();
-    CHECK(element.m_maxDepth == 2 && element.field.m_sequenceDepth == 1);
-    CHECK(element.field.property == &property && field.field.m_sequenceDepth == 0);
+    CHECK(element.m_maxDepth == 2 && element.m_field.m_sequenceDepth == 1);
+    CHECK(element.m_field.m_pProperty == &property && field.m_field.m_sequenceDepth == 0);
     auto nested = element.nested();
-    CHECK(nested.m_maxDepth == 1 && nested.field.m_sequenceDepth == 1);
+    CHECK(nested.m_maxDepth == 1 && nested.m_field.m_sequenceDepth == 1);
     rejects([&] { (void)nested.nested(); });
-    nested.objects.clear();
+    nested.m_objects.clear();
     nested.m_constObjects.clear();
     nested.m_objectIds.clear();
-    nested.profiles.clear();
-    nested.format_state = std::string("nested");
+    nested.m_profiles.clear();
+    nested.m_formatState = std::string("nested");
     CHECK(c.hasIdentityBindings() && c.hasReadIdentityContext());
-    CHECK(c.objects.at("a") == &a && c.m_constObjects.at("b") == &b);
-    CHECK(c.m_objectIds.size() == 2 && c.profiles.at(&cls) == "short");
-    CHECK(memory::any_cast<std::string>(c.format_state) == "caller");
-    CHECK(c.field.owner == nullptr && c.m_maxDepth == 3 && c.requestsUnknownRecovery());
+    CHECK(c.m_objects.at("a") == &a && c.m_constObjects.at("b") == &b);
+    CHECK(c.m_objectIds.size() == 2 && c.m_profiles.at(&cls) == "short");
+    CHECK(memory::any_cast<std::string>(c.m_formatState) == "caller");
+    CHECK(c.m_field.m_pOwner == nullptr && c.m_maxDepth == 3 && c.requestsUnknownRecovery());
     CHECK(!c.hasTraversalServices() && !c.hasRepresentationServices());
     auto scoped = document_read_context(c);
     CHECK(scoped.m_deferUnknownPopulation && !c.m_deferUnknownPopulation);
     auto shared = std::make_shared<int>(1);
-    c.format_state = shared;
-    ++*memory::any_cast<std::shared_ptr<int>>(c.nested().format_state);
+    c.m_formatState = shared;
+    ++*memory::any_cast<std::shared_ptr<int>>(c.nested().m_formatState);
     CHECK(*shared == 2);
 }
 
@@ -95,10 +95,10 @@ static void graph_plans() {
     for (auto f : {&format<CBinary>(), &format<CWire>()}) {
         auto plan = graph_plan(*f, c);
         CHECK(plan.m_envelope == GraphEnvelope::POSITIONAL_TABLE && !plan.stagedBodies());
-        CHECK(plan.identity == ObjectIdentityEncoding::SEQUENTIAL);
+        CHECK(plan.m_identity == ObjectIdentityEncoding::SEQUENTIAL);
     }
     c.m_objectIdentity = ObjectIdentityEncoding::ADDRESS32;
-    CHECK(graph_plan(format<CBinary>(), c).identity == ObjectIdentityEncoding::ADDRESS32);
+    CHECK(graph_plan(format<CBinary>(), c).m_identity == ObjectIdentityEncoding::ADDRESS32);
     auto table = table_graph_envelope();
     c.m_pStreamGraphEnvelope = table.get();
     auto streamed = graph_plan(format<CWire>(), c);
@@ -169,7 +169,7 @@ static void document_isolation() {
     ContextNode root;
     root.child = std::make_shared<ContextNode>();
     CContext options;
-    options.format_state = 42;
+    options.m_formatState = 42;
     options.m_maxDepth = 16;
     for (auto f : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
         std::stringstream bytes;
@@ -184,7 +184,7 @@ static void document_isolation() {
         CHECK(read_tree(tree, *f, options));
         CHECK(!options.hasIdentityBindings() && !options.hasTraversalServices());
         CHECK(!options.m_deferUnknownPopulation && options.m_maxDepth == 16);
-        CHECK(memory::any_cast<int>(options.format_state) == 42);
+        CHECK(memory::any_cast<int>(options.m_formatState) == 42);
     }
     auto check_reentry = [&](const CContext& active) {
         std::istringstream in("unread");

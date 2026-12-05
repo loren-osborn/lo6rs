@@ -22,7 +22,7 @@ template <class T>
 std::shared_ptr<T> decode(std::istream& in, const CFormat& f, bool level,
                           bool legacy_level = false) {
     std::shared_ptr<T> root;
-    if (level && !legacy_level && f.tree_class_read) {
+    if (level && !legacy_level && f.m_pTreeClassRead) {
         root = std::dynamic_pointer_cast<T>(
             read_tree_strict(in, f, context(false, legacy_level), T::staticClassInfo()));
     } else if (level) {
@@ -38,7 +38,7 @@ std::shared_ptr<T> decode(std::istream& in, const CFormat& f, bool level,
                 if (entry.second)
                     validate_companions(*entry.second);
     }
-    if (f.human_readable)
+    if (f.m_humanReadable)
         in >> std::ws;
     require(in.peek() == EOF, "trailing file data");
     require(root != nullptr, "wrong document root");

@@ -139,8 +139,8 @@ int main() {
         pDying.reset();
         THROWS(s.get(td, "health"));
         THROWS(s.invoke(td, "damage", {1.0}));
-        CHECK(s.describe(ta).properties.size() == 3);
-        CHECK(s.describe(ta).methods.size() == 6);
+        CHECK(s.describe(ta).m_properties.size() == 3);
+        CHECK(s.describe(ta).m_methods.size() == 6);
         s.set(ta, "target", tb);
         auto readonly = std::get<CObjectToken>(s.invoke(ta, "const_target", {}));
         CHECK(readonly != tb);

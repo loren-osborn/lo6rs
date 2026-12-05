@@ -11,7 +11,7 @@ namespace detail {
 // A reference codec describes ownership; the traversal service decides whether
 // to emit a body, write an existing identity, or reject the relationship.
 template <class F, class T>
-void write_reference(std::ostream& s, T* pP, ObjectEdgeKind kind, const CContext& c) {
+void writeReference(std::ostream& s, T* pP, ObjectEdgeKind kind, const CContext& c) {
     if (c.m_writeObjectEdge) {
         auto id = c.m_writeObjectEdge(s, {pP, kind, &std::remove_const_t<T>::staticClassInfo}, c);
         if (id) {
@@ -49,7 +49,7 @@ T* resolve_reference(const std::string& id, const CContext& c, const CClassInfo&
             throw CError("incompatible object reference");
         return p;
     };
-    if (auto i = c.objects.find(id); i != c.objects.end())
+    if (auto i = c.m_objects.find(id); i != c.m_objects.end())
         return checked(i->second);
     if constexpr (std::is_const_v<T>)
         if (auto i = c.m_constObjects.find(id); i != c.m_constObjects.end())
@@ -93,7 +93,7 @@ template <class T, class F>
     requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
 struct CCodec<T*, F> {
     static void write(std::ostream& s, T* const& p, const CContext& c) {
-        detail::write_reference<F>(s, p, ObjectEdgeKind::BORROWED, c);
+        detail::writeReference<F>(s, p, ObjectEdgeKind::BORROWED, c);
     }
     static T* read(std::istream& s, const CContext& c) {
         if (c.m_readObjectEdge)
@@ -105,7 +105,7 @@ template <class T, class F>
     requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
 struct CCodec<std::shared_ptr<T>, F> {
     static void write(std::ostream& s, const std::shared_ptr<T>& p, const CContext& c) {
-        detail::write_reference<F>(s, p.get(), ObjectEdgeKind::SHARED, c);
+        detail::writeReference<F>(s, p.get(), ObjectEdgeKind::SHARED, c);
     }
     static std::shared_ptr<T> read(std::istream& s, const CContext& c) {
         return detail::read_reference_owner<T, F>(s, ObjectEdgeKind::SHARED, c);
@@ -116,7 +116,7 @@ template <class T, class F>
 struct CCodec<std::weak_ptr<T>, F> {
     static void write(std::ostream& s, const std::weak_ptr<T>& p, const CContext& c) {
         auto owner = p.lock();
-        detail::write_reference<F>(s, owner.get(), ObjectEdgeKind::WEAK, c);
+        detail::writeReference<F>(s, owner.get(), ObjectEdgeKind::WEAK, c);
     }
     static std::weak_ptr<T> read(std::istream& s, const CContext& c) {
         return detail::read_reference_owner<T, F>(s, ObjectEdgeKind::WEAK, c);

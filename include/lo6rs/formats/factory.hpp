@@ -16,57 +16,57 @@ template <class F> const CFormat& format() {
                       F::id,
                       F::label,
                       F::human_readable,
-                      F::begin_write,
-                      F::end_write,
-                      F::field_write,
-                      F::field_end_write,
-                      F::begin_read,
-                      F::end_read,
-                      F::field_read,
-                      F::field_end_read,
-                      F::sequence_begin_write,
-                      F::sequence_item_write,
-                      F::sequence_end_write,
-                      F::sequence_begin_read,
-                      F::sequence_item_read,
-                      F::sequence_end_read};
+                      F::beginWrite,
+                      F::endWrite,
+                      F::fieldWrite,
+                      F::fieldEndWrite,
+                      F::beginRead,
+                      F::endRead,
+                      F::fieldRead,
+                      F::fieldEndRead,
+                      F::sequenceBeginWrite,
+                      F::sequenceItemWrite,
+                      F::sequenceEndWrite,
+                      F::sequenceBeginRead,
+                      F::sequenceItemRead,
+                      F::sequenceEndRead};
         if constexpr (requires {
-                          &F::next_field;
-                          &F::read_generic;
+                          &F::nextField;
+                          &F::readGeneric;
                           &F::write_generic;
                       }) {
-            result.next_field = &F::next_field;
-            result.read_generic = &F::read_generic;
-            result.write_generic = &F::write_generic;
+            result.m_pNextField = &F::nextField;
+            result.m_pReadGeneric = &F::readGeneric;
+            result.m_pWriteGeneric = &F::write_generic;
         }
         if constexpr (requires {
-                          &F::next_field;
-                          &F::next_field_header;
-                          &F::write_preserved_header;
+                          &F::nextField;
+                          &F::nextFieldHeader;
+                          &F::writePreservedHeader;
                       }) {
             // A derived format that overrides field parsing but inherits LegacyText's
             // optional lexical hook must not silently bypass its custom parser.
-            if constexpr (&F::next_field_header != &CLegacyText::next_field_header ||
-                          &F::next_field == &CLegacyText::next_field) {
-                result.next_field_header = &F::next_field_header;
-                result.write_preserved_header = &F::write_preserved_header;
+            if constexpr (&F::nextFieldHeader != &CLegacyText::nextFieldHeader ||
+                          &F::nextField == &CLegacyText::nextField) {
+                result.m_pNextFieldHeader = &F::nextFieldHeader;
+                result.m_pWritePreservedHeader = &F::writePreservedHeader;
             }
         }
         if constexpr (requires {
                           F::layoutCodec();
-                          &F::next_field_header;
-                          &F::next_field;
+                          &F::nextFieldHeader;
+                          &F::nextField;
                       }) {
             // Inherited layout hooks must not replace a custom framing grammar.
             constexpr auto same_layout_grammar = []<class Base>() {
-                return &F::begin_write == &Base::begin_write && &F::end_write == &Base::end_write &&
-                       &F::field_write == &Base::field_write &&
-                       &F::field_end_write == &Base::field_end_write &&
-                       &F::begin_read == &Base::begin_read && &F::end_read == &Base::end_read &&
-                       &F::field_read == &Base::field_read &&
-                       &F::field_end_read == &Base::field_end_read &&
-                       &F::next_field == &Base::next_field &&
-                       &F::next_field_header == &Base::next_field_header;
+                return &F::beginWrite == &Base::beginWrite && &F::endWrite == &Base::endWrite &&
+                       &F::fieldWrite == &Base::fieldWrite &&
+                       &F::fieldEndWrite == &Base::fieldEndWrite &&
+                       &F::beginRead == &Base::beginRead && &F::endRead == &Base::endRead &&
+                       &F::fieldRead == &Base::fieldRead &&
+                       &F::fieldEndRead == &Base::fieldEndRead &&
+                       &F::nextField == &Base::nextField &&
+                       &F::nextFieldHeader == &Base::nextFieldHeader;
             };
             if constexpr ((&F::layoutCodec != &CLegacyText::layoutCodec &&
                            &F::layoutCodec != &CText::layoutCodec) ||
@@ -77,20 +77,20 @@ template <class F> const CFormat& format() {
                 result.m_pFieldLayout = &F::layoutCodec();
         }
         if constexpr (requires {
-                          &F::complete_generic_value;
-                          &F::read_generic;
+                          &F::completeGenericValue;
+                          &F::readGeneric;
                       }) {
             // Do not automatically apply LegacyText's end rules to another grammar.
-            if constexpr (&F::complete_generic_value != &CLegacyText::complete_generic_value ||
-                          &F::read_generic == &CLegacyText::read_generic)
-                result.complete_generic_value = &F::complete_generic_value;
+            if constexpr (&F::completeGenericValue != &CLegacyText::completeGenericValue ||
+                          &F::readGeneric == &CLegacyText::readGeneric)
+                result.m_pCompleteGenericValue = &F::completeGenericValue;
         }
         if constexpr (requires { F::generic_reference_scan; })
-            result.generic_reference_scan = F::generic_reference_scan;
-        if constexpr (requires { &F::sequence_has_item; })
-            result.sequence_has_item = &F::sequence_has_item;
-        if constexpr (requires { &F::sequence_item_begin_write; })
-            result.sequence_item_begin_write = &F::sequence_item_begin_write;
+            result.m_genericReferenceScan = F::generic_reference_scan;
+        if constexpr (requires { &F::sequenceHasItem; })
+            result.m_pSequenceHasItem = &F::sequenceHasItem;
+        if constexpr (requires { &F::sequenceItemBeginWrite; })
+            result.m_pSequenceItemBeginWrite = &F::sequenceItemBeginWrite;
         if constexpr (requires(std::ostream& s, const CContext& c, std::size_t i) {
                           F::sequence_item_prefix_write(s, c, i);
                       })
@@ -161,28 +161,28 @@ template <class F> const CFormat& format() {
             result.m_pTreeBodyRead = &F::tree_body_read;
         }
         if constexpr (requires {
-                          &F::tree_class_write;
-                          &F::tree_class_read;
+                          &F::treeClassWrite;
+                          &F::treeClassRead;
                       }) {
-            result.tree_class_write = &F::tree_class_write;
-            result.tree_class_read = &F::tree_class_read;
+            result.m_pTreeClassWrite = &F::treeClassWrite;
+            result.m_pTreeClassRead = &F::treeClassRead;
         } else if constexpr (requires { F::self_describing_tree; }) {
             if constexpr (F::self_describing_tree) {
-                result.tree_class_write = [](std::ostream& out, std::string_view name,
+                result.m_pTreeClassWrite = [](std::ostream& out, std::string_view name,
                                              const CContext& c) {
                     CCodec<std::string, F>::write(out, std::string(name), c);
                 };
-                result.tree_class_read = [](std::istream& in, const CContext& c) {
+                result.m_pTreeClassRead = [](std::istream& in, const CContext& c) {
                     return CCodec<std::string, F>::read(in, c);
                 };
             }
         }
-        if constexpr (requires { &F::tree_finish_write; })
-            result.tree_finish_write = &F::tree_finish_write;
-        if constexpr (requires { &F::tree_section_separator_read; })
-            result.tree_section_separator_read = &F::tree_section_separator_read;
+        if constexpr (requires { &F::treeFinishWrite; })
+            result.m_pTreeFinishWrite = &F::treeFinishWrite;
+        if constexpr (requires { &F::treeSectionSeparatorRead; })
+            result.m_pTreeSectionSeparatorRead = &F::treeSectionSeparatorRead;
         if constexpr (requires { F::named_enumerations; })
-            result.named_enumerations = F::named_enumerations;
+            result.m_namedEnumerations = F::named_enumerations;
         if constexpr (requires { F::inlineGraphCodec(); })
             result.m_pInlineGraph = &F::inlineGraphCodec();
         constexpr bool envelope_write = requires { &F::graph_envelope_write; };
@@ -236,7 +236,7 @@ template <class F> const CFormat& format() {
             result.m_pFieldPayloadRead = &F::field_payload_read;
         }
         if constexpr (requires { &F::opaque_context_key; })
-            result.opaque_context_key = &F::opaque_context_key;
+            result.m_pOpaqueContextKey = &F::opaque_context_key;
         if constexpr (requires { &F::candidate_value_equivalent; })
             result.m_pCandidateValueEquivalent = &F::candidate_value_equivalent;
         else if constexpr (std::same_as<F, CText> || std::same_as<F, CLegacyText>)

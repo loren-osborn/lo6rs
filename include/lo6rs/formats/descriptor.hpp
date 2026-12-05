@@ -11,40 +11,40 @@ namespace lo6rs::serialization {
 /// callbacks mean the format does not expose the corresponding capability.
 /// Prefer format<F>() to construct and validate the descriptor.
 struct CFormat {
-    std::type_index type;
-    std::string_view id, label;
-    bool human_readable;
-    void (*begin_write)(std::ostream&);
-    void (*end_write)(std::ostream&);
-    void (*field_write)(std::ostream&, std::string_view);
-    void (*field_end_write)(std::ostream&);
-    void (*begin_read)(std::istream&);
-    void (*end_read)(std::istream&);
-    void (*field_read)(std::istream&, std::string_view);
-    void (*field_end_read)(std::istream&);
-    void (*sequence_begin_write)(std::ostream&, std::size_t);
-    void (*sequence_item_write)(std::ostream&);
-    void (*sequence_end_write)(std::ostream&);
-    std::size_t (*sequence_begin_read)(std::istream&);
-    void (*sequence_item_read)(std::istream&);
-    void (*sequence_end_read)(std::istream&);
-    std::optional<std::string> (*next_field)(std::istream&, const CContext&){};
-    CGenericValue (*read_generic)(std::istream&, const CContext&){};
-    void (*write_generic)(std::ostream&, const CGenericValue&, const CContext&){};
-    std::optional<CFieldHeader> (*next_field_header)(std::istream&, const CContext&){};
-    void (*write_preserved_header)(std::ostream&, std::string_view, std::string_view,
+    std::type_index m_type;
+    std::string_view m_id, m_label;
+    bool m_humanReadable;
+    void (*m_pBeginWrite)(std::ostream&);
+    void (*m_pEndWrite)(std::ostream&);
+    void (*m_pFieldWrite)(std::ostream&, std::string_view);
+    void (*m_pFieldEndWrite)(std::ostream&);
+    void (*m_pBeginRead)(std::istream&);
+    void (*m_pEndRead)(std::istream&);
+    void (*m_pFieldRead)(std::istream&, std::string_view);
+    void (*m_pFieldEndRead)(std::istream&);
+    void (*m_pSequenceBeginWrite)(std::ostream&, std::size_t);
+    void (*m_pSequenceItemWrite)(std::ostream&);
+    void (*m_pSequenceEndWrite)(std::ostream&);
+    std::size_t (*m_pSequenceBeginRead)(std::istream&);
+    void (*m_pSequenceItemRead)(std::istream&);
+    void (*m_pSequenceEndRead)(std::istream&);
+    std::optional<std::string> (*m_pNextField)(std::istream&, const CContext&){};
+    CGenericValue (*m_pReadGeneric)(std::istream&, const CContext&){};
+    void (*m_pWriteGeneric)(std::ostream&, const CGenericValue&, const CContext&){};
+    std::optional<CFieldHeader> (*m_pNextFieldHeader)(std::istream&, const CContext&){};
+    void (*m_pWritePreservedHeader)(std::ostream&, std::string_view, std::string_view,
                                    const CContext&){};
-    bool generic_reference_scan{};
+    bool m_genericReferenceScan{};
     const CNamedFieldLayoutCodec* m_pFieldLayout{};
     // The candidate decoder receives the captured value alone. The format
     // decides whether any unconsumed bytes are acceptable (e.g. whitespace).
-    bool (*complete_generic_value)(std::istream&){};
-    bool (*sequence_has_item)(std::istream&){};
-    void (*sequence_item_begin_write)(std::ostream&){};
-    void (*tree_class_write)(std::ostream&, std::string_view, const CContext&){};
-    std::string (*tree_class_read)(std::istream&, const CContext&){};
-    void (*tree_finish_write)(std::ostream&){};
-    bool named_enumerations{};
+    bool (*m_pCompleteGenericValue)(std::istream&){};
+    bool (*m_pSequenceHasItem)(std::istream&){};
+    void (*m_pSequenceItemBeginWrite)(std::ostream&){};
+    void (*m_pTreeClassWrite)(std::ostream&, std::string_view, const CContext&){};
+    std::string (*m_pTreeClassRead)(std::istream&, const CContext&){};
+    void (*m_pTreeFinishWrite)(std::ostream&){};
+    bool m_namedEnumerations{};
     const CInlineGraphFraming* m_pInlineGraph{};
     // Optional prefix before each collection element, after ordinary item
     // opening/indentation and before the element codec. Graph tables are not
@@ -52,7 +52,7 @@ struct CFormat {
     void (*m_pSequenceItemPrefixWrite)(std::ostream&, const CContext&, std::size_t){};
     void (*m_pSequenceItemPrefixRead)(std::istream&, const CContext&, std::size_t){};
     // Optional inter-root/trailing separator for a bounded tree section.
-    void (*tree_section_separator_read)(std::istream&){};
+    void (*m_pTreeSectionSeparatorRead)(std::istream&){};
     // Optional replacement for property collection opening/count framing.
     // Envelope tables and string lengths retain their own ordinary codecs.
     void (*m_pSequenceBeginContextWrite)(std::ostream&, std::size_t, const CContext&){};
@@ -96,7 +96,7 @@ struct CFormat {
     void (*m_pFieldPayloadWrite)(std::ostream&, const CContext&, const std::function<void()>&){};
     void (*m_pFieldPayloadRead)(std::istream&, const CContext&, const std::function<void()>&){};
     // Stable key for the physical context needed to interpret opaque values.
-    std::string (*opaque_context_key)(const CContext&){};
+    std::string (*m_pOpaqueContextKey)(const CContext&){};
     // Trusted proof of equivalence between a complete captured value and the
     // staged candidate. A format may use the witness encoding or inspect the
     // native value directly. Without this opt-in, inference is unavailable.

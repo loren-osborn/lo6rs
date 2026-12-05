@@ -25,24 +25,24 @@ struct Point {
 namespace lo6rs::serialization {
 template <class F> struct CCodec<Point, F> {
     static void write(std::ostream& s, const Point& p, const CContext& c) {
-        F::begin_write(s);
-        F::field_write(s, "X");
+        F::beginWrite(s);
+        F::fieldWrite(s, "X");
         CCodec<int, F>::write(s, p.x, c);
-        F::field_end_write(s);
-        F::field_write(s, "Y");
+        F::fieldEndWrite(s);
+        F::fieldWrite(s, "Y");
         CCodec<int, F>::write(s, p.y, c);
-        F::field_end_write(s);
-        F::end_write(s);
+        F::fieldEndWrite(s);
+        F::endWrite(s);
     }
     static Point read(std::istream& s, const CContext& c) {
-        F::begin_read(s);
-        F::field_read(s, "X");
+        F::beginRead(s);
+        F::fieldRead(s, "X");
         auto x = CCodec<int, F>::read(s, c);
-        F::field_end_read(s);
-        F::field_read(s, "Y");
+        F::fieldEndRead(s);
+        F::fieldRead(s, "Y");
         auto y = CCodec<int, F>::read(s, c);
-        F::field_end_read(s);
-        F::end_read(s);
+        F::fieldEndRead(s);
+        F::endRead(s);
         return {x, y};
     }
 };
@@ -130,7 +130,7 @@ int main() {
             CHECK(dst.ratings == a.ratings);
             CHECK(dst.bonus == a.bonus);
             CHECK(dst.mood == a.mood);
-            if (pF->id == "text")
+            if (pF->m_id == "text")
                 CHECK(ss.str().find("Alert") != std::string::npos);
             std::stringstream invalid;
             serialization::write_object(invalid, a, *pF, write);

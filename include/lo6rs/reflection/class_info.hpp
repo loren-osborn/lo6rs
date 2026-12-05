@@ -13,14 +13,14 @@ inline void validate_metadata(MetadataValues& values, MetadataTarget target, std
                               bool require_keys = true) {
     const auto& schema = metadata_schema();
     for (auto& value : values) {
-        auto definition = schema.find(value.key, target);
-        const auto prefix = std::string(owner) + " metadata '" + std::string(value.key) + "': ";
+        auto definition = schema.find(value.m_key, target);
+        const auto prefix = std::string(owner) + " metadata '" + std::string(value.m_key) + "': ";
         if (!definition)
             throw std::invalid_argument(prefix + "undeclared key or wrong target");
         try {
-            definition->type->validateBoxed(value.value);
-            value.value = definition->type->copyBoxed(value.value);
-            value.type = definition->type;
+            definition->m_pType->validateBoxed(value.m_value);
+            value.m_value = definition->m_pType->copyBoxed(value.m_value);
+            value.m_pType = definition->m_pType;
         } catch (const std::bad_alloc&) {
             throw;
         } catch (const std::exception& error) {
@@ -28,10 +28,10 @@ inline void validate_metadata(MetadataValues& values, MetadataTarget target, std
         }
     }
     for (const auto& definition : schema.definitions())
-        if (require_keys && definition.required && metadata_applies(definition.target, target) &&
-            !find_metadata_value(values, definition.name.m_programmatic))
+        if (require_keys && definition.m_required && metadata_applies(definition.m_target, target) &&
+            !find_metadata_value(values, definition.m_name.m_programmatic))
             throw std::invalid_argument(std::string(owner) + " metadata '" +
-                                        std::string(definition.name.m_programmatic) +
+                                        std::string(definition.m_name.m_programmatic) +
                                         "': required key missing");
 }
 
@@ -238,7 +238,7 @@ public:
             if (m.returnPassing() != Passing::VALUE)
                 throw std::invalid_argument("runtime methods require value results");
             for (const auto& p : m.parameters())
-                if (p.passing != Passing::VALUE || p.type->kind() == TypeKind::VOID_TYPE)
+                if (p.m_passing != Passing::VALUE || p.m_pType->kind() == TypeKind::VOID_TYPE)
                     throw std::invalid_argument("runtime methods require value parameters");
             m.m_runtimeExtensible = true;
             m.m_runtimeImplementationRequired = policy == RuntimeOverride::REQUIRED;
@@ -263,7 +263,7 @@ public:
     }
     const CCompatibilityProfile& profile(std::string_view name) const {
         for (auto& p : m_profiles)
-            if (p.name.m_programmatic == name)
+            if (p.m_name.m_programmatic == name)
                 return p;
         throw std::out_of_range("unknown compatibility profile");
     }
@@ -274,19 +274,19 @@ public:
         if (serialized_class_name)
             serialized_class_name->validate();
         for (auto& p : m_profiles)
-            if (p.name.m_programmatic == name.m_programmatic)
+            if (p.m_name.m_programmatic == name.m_programmatic)
                 throw std::invalid_argument("duplicate profile");
         for (std::size_t i = 0; i < fields.size(); ++i) {
             auto& f = fields[i];
             bool found = false;
             for (auto& p : m_properties)
-                if (p.name().m_programmatic == std::string_view(f.property))
+                if (p.name().m_programmatic == std::string_view(f.m_property))
                     found = true;
-            if ((!found && !(f.m_customWrite && f.m_customStage && f.type)) || f.m_human.empty())
+            if ((!found && !(f.m_customWrite && f.m_customStage && f.m_pType)) || f.m_human.empty())
                 throw std::invalid_argument("invalid profile field");
             for (std::size_t j = 0; j < i; ++j)
                 if (fields[j].m_human == f.m_human ||
-                    (!f.property.empty() && fields[j].property == f.property))
+                    (!f.m_property.empty() && fields[j].m_property == f.m_property))
                     throw std::invalid_argument("duplicate profile field");
         }
         m_profiles.push_back({std::move(name), std::move(fields), std::move(serialized_class_name)});
@@ -334,12 +334,12 @@ inline void CObject::setDynamicProperties(CDynamicPropertyBag next) {
         throw std::logic_error("dynamic property mode disabled");
     for (const auto& entry : next.entries()) {
         for (auto pP : classInfo().properties())
-            if (pP->name().m_programmatic == entry.key || pP->name().m_human == entry.key)
+            if (pP->name().m_programmatic == entry.m_key || pP->name().m_human == entry.m_key)
                 throw std::invalid_argument("dynamic property collides with declared property");
         for (const auto& field : genericProperties())
-            if (field.key == entry.key)
+            if (field.m_key == entry.m_key)
                 throw std::invalid_argument("dynamic property collides with recovered property");
-        entry.value.type().validate(entry.value.address());
+        entry.m_value.type().validate(entry.m_value.address());
     }
     auto pStaged = next.empty() ? nullptr : std::make_unique<CDynamicPropertyBag>(std::move(next));
     replaceDynamicData(std::move(pStaged));
@@ -350,6 +350,6 @@ inline void visit_owned_resource_references(const CObject& obj,
     for (auto pP : obj.classInfo().properties())
         pP->type().visitResourceReferences(pP->address(obj), visit);
     for (const auto& entry : obj.dynamicProperties())
-        entry.value.type().visitResourceReferences(entry.value.address(), visit);
+        entry.m_value.type().visitResourceReferences(entry.m_value.address(), visit);
 }
 } // namespace lo6rs

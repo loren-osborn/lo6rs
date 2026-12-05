@@ -63,31 +63,31 @@ public:
     }
     void write(std::ostream& s, const void* pP, const serialization::CFormat& f,
                const serialization::CContext& c) const override {
-        if (f.human_readable || f.named_enumerations) {
+        if (f.m_humanReadable || f.m_namedEnumerations) {
             auto& n = nameOf(*static_cast<const T*>(pP));
-            if (f.type == typeid(serialization::CBinary) && c.m_pBinaryDocument)
+            if (f.m_type == typeid(serialization::CBinary) && c.m_pBinaryDocument)
                 c.m_pBinaryDocument->write_string(s, n.m_programmatic, c,
                                                 serialization::BinaryStringRole::ENUM_NAME);
             else
                 serialization::write_dispatch(
                     static_cast<serialization::ConfiguredFormats*>(nullptr), f, s,
-                    f.human_readable ? n.m_human : n.m_programmatic, c);
+                    f.m_humanReadable ? n.m_human : n.m_programmatic, c);
         } else
             CNativeType<T>::write(s, pP, f, c);
     }
     void read(std::istream& s, void* pP, const serialization::CFormat& f,
               const serialization::CContext& c) const override {
-        if (!f.human_readable && !f.named_enumerations) {
+        if (!f.m_humanReadable && !f.m_namedEnumerations) {
             CNativeType<T>::read(s, pP, f, c);
             return;
         }
         auto n =
-            f.type == typeid(serialization::CBinary) && c.m_pBinaryDocument
+            f.m_type == typeid(serialization::CBinary) && c.m_pBinaryDocument
                 ? c.m_pBinaryDocument->read_string(s, c, serialization::BinaryStringRole::ENUM_NAME)
                 : serialization::read_dispatch<std::string>(
                       static_cast<serialization::ConfiguredFormats*>(nullptr), f, s, c);
         for (auto& [v, name] : m_choices)
-            if (std::string_view(n) == (f.human_readable ? name.m_human : name.m_programmatic)) {
+            if (std::string_view(n) == (f.m_humanReadable ? name.m_human : name.m_programmatic)) {
                 *static_cast<T*>(pP) = v;
                 return;
             }

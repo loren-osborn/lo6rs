@@ -26,7 +26,7 @@ inline void read_tree_body(std::istream& in, CObject& object, const CFormat& f, 
 // Unresolved classes can use ordinary named-field framing only. A custom
 // construction/body contract may depend on the missing class's schema.
 inline bool recoverable_tree_class(const CFormat& f) {
-    return f.next_field && f.read_generic && f.write_generic && !f.m_pTreeParametersWrite &&
+    return f.m_pNextField && f.m_pReadGeneric && f.m_pWriteGeneric && !f.m_pTreeParametersWrite &&
            !f.m_pTreeConstructRead && !f.m_pTreeEmbeddedParametersRead && !f.m_pTreeBodyWrite &&
            !f.m_pTreeBodyRead;
 }

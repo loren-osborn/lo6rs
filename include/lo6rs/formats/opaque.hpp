@@ -15,13 +15,13 @@ namespace lo6rs::serialization {
 // verbatim rather than guessed to be a particular native type.
 struct CGenericValue {
     enum class Kind { VALUE, FRAGMENT, QUOTED, OBJECT, SEQUENCE, GROUP };
-    Kind kind = Kind::VALUE;
+    Kind m_kind = Kind::VALUE;
     memory::String m_spelling;
-    memory::Vector<CGenericValue> children;
+    memory::Vector<CGenericValue> m_children;
     bool operator==(const CGenericValue&) const = default;
     void renderInto(std::string& out) const {
         char open = 0, close = 0;
-        switch (kind) {
+        switch (m_kind) {
         case Kind::OBJECT:
             open = '{';
             close = '}';
@@ -40,7 +40,7 @@ struct CGenericValue {
         if (open)
             out += open;
         out += m_spelling;
-        for (auto& child : children)
+        for (auto& child : m_children)
             child.renderInto(out);
         if (close)
             out += close;
@@ -52,29 +52,29 @@ struct CGenericValue {
     }
 };
 struct CFieldHeader {
-    std::string key;
+    std::string m_key;
     std::string m_spelling;
 };
 struct CGenericProperty {
-    memory::String key;
-    CGenericValue value;
+    memory::String m_key;
+    CGenericValue m_value;
     memory::String m_headerSpelling{};
     CGenericProperty() = default;
     CGenericProperty(std::string_view k, CGenericValue v, std::string_view header = {})
-        : key(k), value(std::move(v)), m_headerSpelling(header) {}
+        : m_key(k), m_value(std::move(v)), m_headerSpelling(header) {}
     // Immutable typed interpretation of the current bytes, if promoted.
     std::shared_ptr<const CRuntimeValue> m_pPromoted;
     bool operator==(const CGenericProperty& other) const {
-        return key == other.key && value == other.value && m_headerSpelling == other.m_headerSpelling;
+        return m_key == other.m_key && m_value == other.m_value && m_headerSpelling == other.m_headerSpelling;
     }
 };
 struct CFieldLayout {
-    memory::String prefix, header;
+    memory::String m_prefix, m_header;
     CFieldLayout() = default;
-    CFieldLayout(std::string_view p, std::string_view h) : prefix(p), header(h) {}
+    CFieldLayout(std::string_view p, std::string_view h) : m_prefix(p), m_header(h) {}
 };
 struct CObjectLayout {
-    memory::UnorderedMap<memory::String, CFieldLayout, memory::CStringHash, std::equal_to<>> fields;
+    memory::UnorderedMap<memory::String, CFieldLayout, memory::CStringHash, std::equal_to<>> m_fields;
     memory::String m_closing;
 };
 // Owned, immutable document evidence for opaque values whose byte representation
@@ -85,13 +85,13 @@ struct COpaqueStreamProvenance {
 /// Retained recovery evidence for one native object; not a replacement native schema.
 /// Document-local provenance may constrain which profile or identity context can re-export it.
 struct CGenericData : memory::CAllocated {
-    memory::String format;
+    memory::String m_format;
     std::optional<memory::String> m_unknownClassName;
-    memory::Vector<CGenericProperty> properties;
-    memory::Vector<memory::String> schema, order;
+    memory::Vector<CGenericProperty> m_properties;
+    memory::Vector<memory::String> m_schema, m_order;
     // Non-owning program-lifetime descriptor of the inferred placeholder base.
     const CClassInfo* m_pUnknownBase = nullptr;
-    std::optional<CObjectLayout> layout;
+    std::optional<CObjectLayout> m_layout;
     // Consumer-defined physical schema/dictionary identity for opaque bytes.
     std::optional<memory::String> m_opaqueContext;
     // Opaque graph values may refer to document-local identities.

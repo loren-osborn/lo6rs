@@ -44,7 +44,7 @@ enum class Input {
 static Input input = Input::valid;
 const CInlineGraphFraming& InlinePreflight::inlineGraphCodec() {
     static const CInlineGraphFraming codec{
-        CText::inlineGraphCodec().write_reference, CText::inlineGraphCodec().read_reference,
+        CText::inlineGraphCodec().m_pWriteReference, CText::inlineGraphCodec().m_pReadReference,
         CText::inlineGraphCodec().m_pDefinitionSeparator,
         [](std::istream& in, const CContext&) -> memory::Vector<CInlineGraphRecord> {
             if (in.get() != 'x')
@@ -55,13 +55,13 @@ const CInlineGraphFraming& InlinePreflight::inlineGraphCodec() {
             if (input == Input::duplicate_identity)
                 records.push_back(records.front());
             if (input == Input::unknown_name_limit)
-                records.front().reference.name = "Never Registered";
+                records.front().m_reference.m_name = "Never Registered";
             if (input == Input::empty_name)
-                records.front().reference.name.clear();
+                records.front().m_reference.m_name.clear();
             if (input == Input::invalid_identity)
-                records.front().reference.identity = "01";
+                records.front().m_reference.m_identity = "01";
             if (input == Input::body_limit)
-                records.front().body = std::string(17, ' ') + "{}";
+                records.front().m_body = std::string(17, ' ') + "{}";
             return records;
         }};
     return codec;

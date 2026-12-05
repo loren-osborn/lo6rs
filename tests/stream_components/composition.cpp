@@ -34,7 +34,7 @@ void format_cases() {
         check(dynamic_cast<CRecord&>(graph.root()));
     }
     auto config = CStreamConfiguration::native(StreamGrammar::TEXT);
-    config.values.strings = std::make_shared<ReversedQuoted>();
+    config.m_values.m_pStrings = std::make_shared<ReversedQuoted>();
     CCompiledStreamFormat custom(config);
     std::stringstream text;
     custom.write_graph(text, a);
@@ -44,7 +44,7 @@ void format_cases() {
     // Binary grammar can use the very same consumer-defined textual piece.
     auto bin = CBinaryConfiguration::dictionary();
     bin.m_revision = 2;
-    bin.m_valueComponents = config.values;
+    bin.m_valueComponents = config.m_values;
     // Schema roles continue to use their dictionary-specific bindings.
     bin.m_valueComponents->m_roles[static_cast<std::size_t>(StreamStringRole::CLASS_NAME)] =
         dictionary_string();
@@ -52,7 +52,7 @@ void format_cases() {
         dictionary_string();
     THROWS(
         CCompiledBinaryFormat(bin)); // decimal tokens cannot be concatenated in a positional stream
-    bin.m_valueComponents->integers = delimited_decimal_integer();
+    bin.m_valueComponents->m_pIntegers = delimited_decimal_integer();
     CCompiledBinaryFormat hybrid(bin);
     std::stringstream data;
     hybrid.write_graph(data, a);
@@ -62,7 +62,7 @@ void format_cases() {
     // Externally identified bare streams may also use custom representations.
     auto bare = CBinaryConfiguration::packed();
     bare.m_valueComponents = CStreamValueConfiguration::packed();
-    bare.m_valueComponents->strings = length_prefixed_string(network_index32());
+    bare.m_valueComponents->m_pStrings = length_prefixed_string(network_index32());
     bare.m_pCountComponent = network_index32();
     CCompiledBinaryFormat external(bare);
     std::stringstream bare_data;
@@ -70,6 +70,6 @@ void format_cases() {
     auto bare_graph = external.read_graph_strict(bare_data);
     check(dynamic_cast<CRecord&>(bare_graph.root()));
     auto bad = CBinaryConfiguration::dictionary();
-    bad.m_valueComponents = config.values;
+    bad.m_valueComponents = config.m_values;
     THROWS(CCompiledBinaryFormat(bad)); // never mislabel a custom layout as revision 1
 }

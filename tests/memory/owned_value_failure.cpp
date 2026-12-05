@@ -40,7 +40,7 @@ int main() {
         std::cerr << "owned value failure: fixture setup\n";
         OwnedValues source;
         source.image = CImage{2, 1, PixelFormat::INDEXED8, {{0, 1}}, {{1, 2, 3, 255, 4, 5, 6, 128}}};
-        source.bytes.bytes.assign(256, 42);
+        source.bytes.m_bytes.assign(256, 42);
         source.label = CString(std::string(180, 'a'));
         source.values = {{1, 2}, {3, 4}, {5, 6}};
         std::size_t failures = 0;
@@ -59,7 +59,7 @@ int main() {
                 const auto baseline = probe::outstanding();
                 {
                     OwnedValues dest;
-                    dest.bytes.bytes = {9, 8, 7};
+                    dest.bytes.m_bytes = {9, 8, 7};
                     dest.label = CString("before");
                     dest.values = {{9, 9}};
                     const auto before = encode(dest, *fmt);

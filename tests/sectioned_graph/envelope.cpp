@@ -40,16 +40,16 @@ void SectionedGraph::graph_envelope_write(std::ostream& s,
     detail::put(s, 'S');
     detail::put(s, static_cast<char>(records.size()));
     for (auto i = records.rbegin(); i != records.rend(); ++i) {
-        if (i->body.size() > 254)
+        if (i->m_body.size() > 254)
             throw CError("body limit");
-        detail::put(s, static_cast<char>(i->body.size()));
-        detail::literal(s, i->body);
+        detail::put(s, static_cast<char>(i->m_body.size()));
+        detail::literal(s, i->m_body);
     }
     for (auto i = records.rbegin(); i != records.rend(); ++i) {
-        if (i->reference.name != "SectionNode")
+        if (i->m_reference.m_name != "SectionNode")
             throw CError("unknown class tag");
         detail::put(s, static_cast<char>(0xa7));
-        graph_reference_write(s, i->reference.identity, c);
+        graph_reference_write(s, i->m_reference.m_identity, c);
     }
     detail::put(s, 'E');
 }
@@ -65,14 +65,14 @@ memory::Vector<CInlineGraphRecord> SectionedGraph::graph_envelope_read(std::istr
         auto len = static_cast<unsigned char>(detail::get(s));
         if (len > c.m_maxGraphBytes)
             throw CError("body limit");
-        i->body.resize(len);
-        if (!s.read(i->body.data(), len))
+        i->m_body.resize(len);
+        if (!s.read(i->m_body.data(), len))
             throw CError("truncated body");
     }
     for (auto i = result.rbegin(); i != result.rend(); ++i) {
         if (static_cast<unsigned char>(detail::get(s)) != 0xa7)
             throw CError("invalid class tag");
-        i->reference = {"SectionNode", graph_reference_read(s, c)};
+        i->m_reference = {"SectionNode", graph_reference_read(s, c)};
     }
     if (detail::get(s) != 'E')
         throw CError("missing envelope end");
@@ -85,7 +85,7 @@ void sectioned_test() {
     const auto plan = lo6rs::serialization::detail::graph_plan(f, {});
     CHECK(plan.m_envelope == lo6rs::serialization::detail::GraphEnvelope::FORMAT_RECORDS &&
           plan.stagedBodies());
-    CHECK(plan.identity == ObjectIdentityEncoding::FORMAT_DEFINED &&
+    CHECK(plan.m_identity == ObjectIdentityEncoding::FORMAT_DEFINED &&
           plan.budgetsExplicitTableIds());
     std::string expected;
     for (int ch :
@@ -115,7 +115,7 @@ void sectioned_test() {
         std::istringstream in(expected + "tail");
         auto graph = read_graph(in, f);
         CHECK(graph.identityEncoding() == ObjectIdentityEncoding::FORMAT_DEFINED);
-        CHECK(graph.identityFormat() == f.id);
+        CHECK(graph.identityFormat() == f.m_id);
         std::ostringstream wrong_format;
         THROWS(write_graph(wrong_format, graph, format<CBinary>()));
         CHECK(graph.identity(0) == "record/1" && graph.identity(1) == "record/2");

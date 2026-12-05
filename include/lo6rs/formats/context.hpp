@@ -12,11 +12,11 @@ namespace lo6rs::serialization {
 struct CTextSyntax {
     char m_objectOpen = '{', m_objectClose = '}';
     char m_collectionOpen = '[', m_collectionClose = ']';
-    char m_assignment = '=', separator = ';';
+    char m_assignment = '=', m_separator = ';';
     std::string m_indentation = "    ";
     bool nativeGrammar() const noexcept {
         return m_objectOpen == '{' && m_objectClose == '}' && m_collectionOpen == '[' &&
-               m_collectionClose == ']' && m_assignment == '=' && separator == ';';
+               m_collectionClose == ']' && m_assignment == '=' && m_separator == ';';
     }
     void validate() const {
         const bool native_pairs = m_objectOpen == '{' && m_objectClose == '}' &&
@@ -24,7 +24,7 @@ struct CTextSyntax {
         const bool exchanged_pairs = m_objectOpen == '[' && m_objectClose == ']' &&
                                      m_collectionOpen == '{' && m_collectionClose == '}';
         if ((!native_pairs && !exchanged_pairs) || (m_assignment != '=' && m_assignment != ':') ||
-            (separator != ';' && separator != ',') || m_indentation.size() > 32 ||
+            (m_separator != ';' && m_separator != ',') || m_indentation.size() > 32 ||
             m_indentation.find_first_not_of(" \t") != std::string::npos)
             throw CError("invalid text syntax");
     }
@@ -32,8 +32,8 @@ struct CTextSyntax {
 /// Native relationship presented by an object codec, independent of topology.
 enum class ObjectEdgeKind { BORROWED, SHARED, WEAK, EMBEDDED };
 struct CObjectWriteEdge {
-    const CObject* object;
-    ObjectEdgeKind kind;
+    const CObject* m_pObject;
+    ObjectEdgeKind m_kind;
     // Lazy so graph and direct-object codecs need not resolve a class merely
     // to write a null reference. Tree framing may require the declared class.
     const CClassInfo& (*m_pDeclaredClass)();
@@ -41,7 +41,7 @@ struct CObjectWriteEdge {
 /// A native pointer codec supplies its relationship and identity decoder. The
 /// document representation chooses whether to decode a definition or a reference.
 struct CObjectReadEdge {
-    ObjectEdgeKind kind;
+    ObjectEdgeKind m_kind;
     const CClassInfo& (*m_pDeclaredClass)();
     const CFormat& (*m_pCodecFormat)();
     std::string (*m_pReadIdentity)(std::istream&, const CContext&);
@@ -53,9 +53,9 @@ struct CContext {
     std::size_t m_maxString = 1u << 20;
     std::size_t m_maxCollection = 1u << 20;
     std::size_t m_maxDepth = 128;
-    memory::UnorderedMap<const CClassInfo*, std::string> profiles;
+    memory::UnorderedMap<const CClassInfo*, std::string> m_profiles;
     memory::UnorderedMap<const CObject*, std::string> m_objectIds;
-    memory::UnorderedMap<std::string, CObject*> objects;
+    memory::UnorderedMap<std::string, CObject*> m_objects;
     memory::UnorderedMap<std::string, const CObject*> m_constObjects;
     std::function<std::string(const CObject&)> m_discoverObject;
     std::function<bool(const CClassInfo&)> m_allowGraphClass;
@@ -66,7 +66,7 @@ struct CContext {
     std::size_t m_maxGraphBytes = 64u << 20;
     UnknownFieldPolicy m_unknownFields = UnknownFieldPolicy::REJECT;
     UnknownFieldPolicy m_unknownFallback = UnknownFieldPolicy::REJECT;
-    UnknownClassPolicy unknown_classes = UnknownClassPolicy::REJECT;
+    UnknownClassPolicy m_unknownClasses = UnknownClassPolicy::REJECT;
     ObjectIdentityEncoding m_objectIdentity = ObjectIdentityEncoding::SEQUENTIAL;
     // Internal graph-writing constraint; nested codecs inherit it.
     bool m_requireOriginalGraphForOpaque = false;
@@ -103,12 +103,12 @@ struct CContext {
     std::function<void(std::ostream&, const CInlineGraphReference&, std::string_view, bool,
                        const CContext&)>
         m_writeOpaqueGraphReference;
-    CSerializationFieldContext field{};
+    CSerializationFieldContext m_field{};
     // Per bulk value budget, independent of ordinary sequence limits.
     std::size_t m_maxBlobBytes = 16u << 20;
     // Optional consumer-owned document state. Use a shared handle for state
     // that must survive nested Context copies; the core never interprets it.
-    memory::any format_state;
+    memory::any m_formatState;
     // Explicit migration of pre-canonical-name asset references. Class and
     // enum naming domains are unaffected. Never guess the old domain.
     bool m_legacyResourceNameDomain = false;
@@ -122,13 +122,13 @@ struct CContext {
 
     /// Does the caller request class/field recovery (as opposed to ignoring fields)?
     bool requestsUnknownRecovery() const noexcept {
-        return unknown_classes == UnknownClassPolicy::PRESERVE ||
+        return m_unknownClasses == UnknownClassPolicy::PRESERVE ||
                m_unknownFields == UnknownFieldPolicy::PRESERVE ||
                m_unknownFields == UnknownFieldPolicy::DELEGATE;
     }
     /// External bindings are values, not shared mutable document state.
     bool hasIdentityBindings() const noexcept {
-        return !m_objectIds.empty() || !objects.empty() || !m_constObjects.empty();
+        return !m_objectIds.empty() || !m_objects.empty() || !m_constObjects.empty();
     }
     /// A borrowed traversal service must not be used to start another graph/tree.
     bool hasTraversalServices() const noexcept {
@@ -137,7 +137,7 @@ struct CContext {
     }
     /// Opaque read evidence can depend on these reference-resolution services.
     bool hasReadIdentityContext() const noexcept {
-        return m_readGraphReference || !objects.empty() || !m_constObjects.empty() || m_resolveObject;
+        return m_readGraphReference || !m_objects.empty() || !m_constObjects.empty() || m_resolveObject;
     }
     /// Compiled format services are borrowed for a single synchronous document.
     bool hasRepresentationServices() const noexcept {
@@ -147,7 +147,7 @@ struct CContext {
     /// Enter a reflected field without consuming a structural depth level.
     CContext atField(CSerializationFieldContext location) const {
         auto child = *this;
-        child.field = location;
+        child.m_field = location;
         return child;
     }
     /// Copy the policies for a nested value; throw Error when depth is exhausted.
@@ -161,14 +161,14 @@ struct CContext {
     /// Enter a nested sequence element, retaining the field identity and incrementing depth.
     CContext sequenceElement() const {
         auto child = nested();
-        ++child.field.m_sequenceDepth;
+        ++child.m_field.m_sequenceDepth;
         return child;
     }
     void select(const CClassInfo&, std::string);
     /// Bind a borrowed mutable object under a unique, nonempty identity.
     /// Both maps are updated atomically with respect to exceptions.
     void bind(std::string id, CObject& obj) {
-        bind_identity(std::move(id), obj, objects);
+        bind_identity(std::move(id), obj, m_objects);
     }
     /// Bind a borrowed read-only object; mutable references cannot resolve to it.
     void bind(std::string id, const CObject& obj) {
@@ -178,7 +178,7 @@ struct CContext {
 private:
     template <class Object, class Map>
     void bind_identity(std::string id, Object& obj, Map& identities) {
-        if (id.empty() || objects.contains(id) || m_constObjects.contains(id) ||
+        if (id.empty() || m_objects.contains(id) || m_constObjects.contains(id) ||
             m_objectIds.contains(&obj))
             throw CError("duplicate or empty object identity");
         auto position = identities.emplace(id, &obj).first;

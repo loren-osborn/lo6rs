@@ -17,10 +17,10 @@ void composition() {
                        memory::Vector<BinarySection>{BinarySection::CLASSES, BinarySection::OBJECTS,
                                                      BinarySection::STRINGS}}) {
         auto cfg = CBinaryConfiguration::dictionary();
-        cfg.sections = order;
-        cfg.integers = BinaryIntegerEncoding::ZIGZAG_VARUINT;
+        cfg.m_sections = order;
+        cfg.m_integers = BinaryIntegerEncoding::ZIGZAG_VARUINT;
         cfg.m_stringOffsets = BinaryOffsetEncoding::FIXED64;
-        cfg.indices = BinaryIndexEncoding::FIXED32;
+        cfg.m_indices = BinaryIndexEncoding::FIXED32;
         cfg.m_collectionCounts = BinaryIndexEncoding::FIXED32;
         cfg.m_framing = BinaryFieldFraming::POSITIONAL;
         CCompiledBinaryFormat f(cfg);
@@ -36,7 +36,7 @@ void composition() {
     for (auto mode : {StringRepresentation::LENGTH32, StringRepresentation::LENGTH_VARUINT,
                       StringRepresentation::TERMINATED}) {
         auto cfg = CBinaryConfiguration::packed();
-        cfg.strings = mode;
+        cfg.m_strings = mode;
         cfg.m_classNames = StringRepresentation::TERMINATED;
         CCompiledBinaryFormat f(cfg);
         if (mode == StringRepresentation::TERMINATED) {
@@ -50,13 +50,13 @@ void composition() {
         check_graph(g, a, b);
     }
     auto mixed_config = CBinaryConfiguration::dictionary();
-    mixed_config.strings = StringRepresentation::LENGTH_VARUINT;
+    mixed_config.m_strings = StringRepresentation::LENGTH_VARUINT;
     mixed_config.m_schemaStrings = StringRepresentation::TERMINATED;
     mixed_config.m_classNames = StringRepresentation::DICTIONARY;
     CCompiledBinaryFormat mixed(mixed_config);
     auto mixed_bytes = graph_bytes(mixed, a);
     auto mixed_info = inspect(mixed, mixed_bytes);
-    CHECK(mixed_info.strings.size() == 3 && mixed_info.strings.back() == "Entry");
+    CHECK(mixed_info.m_strings.size() == 3 && mixed_info.m_strings.back() == "Entry");
     auto mixed_graph = load_graph(mixed, mixed_bytes);
     check_graph(mixed_graph, a, b);
     auto version_config = CBinaryConfiguration::packed();

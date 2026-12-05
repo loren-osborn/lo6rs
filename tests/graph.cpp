@@ -102,7 +102,7 @@ int main() {
             std::stringstream s;
             write_graph(s, root, *pF);
             auto bytes = s.str();
-            if (pF->human_readable) {
+            if (pF->m_humanReadable) {
                 CHECK(bytes.find("Special Node") != std::string::npos);
                 CHECK(bytes.find("\"Number\" = 3") != std::string::npos);
                 CHECK(bytes.find("\\\"Number") == std::string::npos);
@@ -121,7 +121,7 @@ int main() {
             legacy.select(Special::staticClassInfo(), "legacy");
             std::stringstream old;
             write_graph(old, root, *pF, legacy);
-            if (pF->human_readable)
+            if (pF->m_humanReadable)
                 CHECK(old.str().find("Old Special") != std::string::npos);
             std::istringstream old_without_profile(old.str());
             THROWS(read_graph(old_without_profile, *pF));
@@ -197,7 +197,7 @@ int main() {
         auto reconstructed = read_graph(complete, format<CLegacyText>(), preserve);
         CHECK(reconstructed.size() == 2 && dynamic_cast<Envelope&>(reconstructed.root())
                                                    .nested.genericProperties()[0]
-                                                   .value.render() == "\"2\"");
+                                                   .m_value.render() == "\"2\"");
         std::cout << "graph: PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

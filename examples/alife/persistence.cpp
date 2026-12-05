@@ -17,7 +17,7 @@ const CFormat& file_format(const fs::path& path) {
 std::string encode(const CObject& object, const CFormat& f, bool level, bool canonical,
                    bool legacy_level) {
     std::ostringstream out(std::ios::binary);
-    if (level && !legacy_level && f.tree_class_write)
+    if (level && !legacy_level && f.m_pTreeClassWrite)
         write_tree(out, object, f, context(false, legacy_level));
     else if (level)
         write_object(out, object, f, context(false, legacy_level));

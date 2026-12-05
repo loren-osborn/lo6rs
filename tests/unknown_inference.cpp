@@ -84,7 +84,7 @@ int main() {
             name = bytes.find("Future Known", name + 14);
         }
         CContext c;
-        c.unknown_classes = UnknownClassPolicy::PRESERVE;
+        c.m_unknownClasses = UnknownClassPolicy::PRESERVE;
         std::istringstream in(bytes);
         auto graph = read_graph(in, format<CLegacyText>(), c);
         auto& out = dynamic_cast<World&>(graph.root());

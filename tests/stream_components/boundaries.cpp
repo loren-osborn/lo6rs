@@ -50,23 +50,23 @@ public:
 };
 void boundaries() {
     CHECK(network_index32()->boundaryContract().m_fixedBytes == 4);
-    CHECK(varuint_index()->boundaryContract().kind == StreamBoundaryKind::INTRINSIC);
-    CHECK(decimal_integer()->boundaryContract().kind == StreamBoundaryKind::GRAMMAR_SEPARATOR);
-    CHECK(little_endian_integer()->boundaryContract().kind == StreamBoundaryKind::SCHEMA_EXTENT);
-    CHECK(quoted_string()->boundaryContract().kind == StreamBoundaryKind::ENCLOSURE);
-    CHECK(terminated_string()->boundaryContract().kind == StreamBoundaryKind::TERMINATOR);
-    CHECK(length_prefixed_string(network_index32())->boundaryContract().kind ==
+    CHECK(varuint_index()->boundaryContract().m_kind == StreamBoundaryKind::INTRINSIC);
+    CHECK(decimal_integer()->boundaryContract().m_kind == StreamBoundaryKind::GRAMMAR_SEPARATOR);
+    CHECK(little_endian_integer()->boundaryContract().m_kind == StreamBoundaryKind::SCHEMA_EXTENT);
+    CHECK(quoted_string()->boundaryContract().m_kind == StreamBoundaryKind::ENCLOSURE);
+    CHECK(terminated_string()->boundaryContract().m_kind == StreamBoundaryKind::TERMINATOR);
+    CHECK(length_prefixed_string(network_index32())->boundaryContract().m_kind ==
           StreamBoundaryKind::BYTE_LENGTH_PREFIX);
-    CHECK(positional_field()->boundaryContract().kind == StreamBoundaryKind::DELEGATED);
-    CHECK(length_framed_field(network_index32())->boundaryContract().kind ==
+    CHECK(positional_field()->boundaryContract().m_kind == StreamBoundaryKind::DELEGATED);
+    CHECK(length_framed_field(network_index32())->boundaryContract().m_kind ==
           StreamBoundaryKind::BYTE_LENGTH_PREFIX);
     CContext c;
     auto config = CStreamValueConfiguration::packed();
-    config.strings = std::make_shared<UnboundedString>();
+    config.m_pStrings = std::make_shared<UnboundedString>();
     THROWS(
         CCompiledStreamValues(config, StreamDocumentKind::BINARY, StreamPoolAvailability::ABSENT));
     config = CStreamValueConfiguration::text();
-    config.strings = std::make_shared<UnboundedString>();
+    config.m_pStrings = std::make_shared<UnboundedString>();
     THROWS(CCompiledStreamValues(config, StreamDocumentKind::TEXT, StreamPoolAvailability::ABSENT));
     // The same frame can delimit a raw string, integer, or arbitrary payload.
     auto frame = escaped_terminator_field(';', '\\');
@@ -143,8 +143,8 @@ void boundaries() {
     CHECK(prefixed->read(len, c, {}) == alphabet);
     // A custom framing strategy is exercised by the actual reflected traversal.
     config = CStreamValueConfiguration::packed();
-    config.strings = strings;
-    config.integers = integers;
+    config.m_pStrings = strings;
+    config.m_pIntegers = integers;
     auto bin = CBinaryConfiguration::packed();
     bin.m_valueComponents = config;
     CCompiledBinaryFormat custom(bin);

@@ -22,8 +22,8 @@ class CGraphReadSession {
     bool m_unresolvedClasses = false;
     memory::Vector<const CClassInfo*> m_inferredBases;
     struct CSnapshot {
-        CObject* object;
-        ::lo6rs::detail::CPropertySnapshot field;
+        CObject* m_pObject;
+        ::lo6rs::detail::CPropertySnapshot m_field;
     };
     memory::Vector<CSnapshot> m_initial;
     // Destroy callbacks and borrowed bindings before their owners.
@@ -36,13 +36,13 @@ class CGraphReadSession {
         m_result.m_nodes.resize(size());
         m_result.m_encoding = m_context.m_objectIdentity;
         if (m_context.m_objectIdentity == ObjectIdentityEncoding::FORMAT_DEFINED)
-            m_result.m_identityFormat = m_format.id;
+            m_result.m_identityFormat = m_format.m_id;
         m_result.m_identities.resize(size());
         m_names.resize(size());
         for (std::size_t i = 0; i < size(); ++i) {
-            m_names[i] = std::move(m_records[i].reference.name);
+            m_names[i] = std::move(m_records[i].m_reference.m_name);
             auto& id = m_result.m_identities[i];
-            id = std::move(m_records[i].reference.identity);
+            id = std::move(m_records[i].m_reference.m_identity);
             if (m_plan.inlineDefinitions() ||
                 m_context.m_objectIdentity == ObjectIdentityEncoding::ADDRESS32)
                 (void)address_identity(id);
@@ -59,14 +59,14 @@ class CGraphReadSession {
         if (!m_plan.inlineDefinitions())
             return;
         m_context.m_readGraphReference = [this](std::istream& stream, const CContext& child) {
-            auto ref = m_format.m_pInlineGraph->read_reference(stream, child);
-            if (!ref.identity.empty() && m_names[graph_index(ref.identity, m_indices)] != ref.name)
+            auto ref = m_format.m_pInlineGraph->m_pReadReference(stream, child);
+            if (!ref.m_identity.empty() && m_names[graph_index(ref.m_identity, m_indices)] != ref.m_name)
                 throw CError("conflicting class labels for graph identity");
-            return ref.identity;
+            return ref.m_identity;
         };
         m_context.m_readObjectValue = [this](std::istream& stream, CObject& value,
                                             const CContext& child) {
-            if (!m_format.tree_class_read || graph_class(m_format.tree_class_read(stream, child),
+            if (!m_format.m_pTreeClassRead || graph_class(m_format.m_pTreeClassRead(stream, child),
                                                         m_format, child) != &value.classInfo())
                 throw CError("incompatible embedded graph class");
             read_object(stream, value, m_format, child);
@@ -91,8 +91,8 @@ class CGraphReadSession {
                     (m_context.m_allowGraphClass && !m_context.m_allowGraphClass(*pCls)))
                     throw CError("nonconstructible or rejected graph class: " + m_names[i]);
             } else {
-                if (m_context.unknown_classes != UnknownClassPolicy::PRESERVE ||
-                    !m_format.read_generic || m_format.m_pGraphConstructRead ||
+                if (m_context.m_unknownClasses != UnknownClassPolicy::PRESERVE ||
+                    !m_format.m_pReadGeneric || m_format.m_pGraphConstructRead ||
                     m_format.m_pGraphBodyRead)
                     throw CError("unknown graph class: " + m_names[i]);
                 m_unresolvedClasses = true;
@@ -117,13 +117,13 @@ class CGraphReadSession {
             }
             // Factories run after class/identity authorization, before references
             // are decoded. Retain only the unread suffix for the reflected body.
-            std::istringstream parameters(m_records[i].body);
+            std::istringstream parameters(m_records[i].m_body);
             auto pObject = construct_document_object(parameters, *classes[i],
                                                     m_format.m_pGraphConstructRead, m_context);
             const auto position = parameters.tellg();
-            if (position < 0 || static_cast<std::size_t>(position) > m_records[i].body.size())
+            if (position < 0 || static_cast<std::size_t>(position) > m_records[i].m_body.size())
                 throw CError("invalid graph construction parameter boundary");
-            m_records[i].body.erase(0, static_cast<std::size_t>(position));
+            m_records[i].m_body.erase(0, static_cast<std::size_t>(position));
             install(i, memory::share(std::move(pObject)));
         }
     }
@@ -172,7 +172,7 @@ class CGraphReadSession {
         if (m_plan.componentEnvelope())
             m_context.m_pStreamGraphEnvelope->finishBody(in, m_format, m_context);
         else
-            m_format.sequence_item_read(in);
+            m_format.m_pSequenceItemRead(in);
     }
     void readStreamedBodies(std::istream& in) {
         for (std::size_t i = 0; i < size(); ++i) {
@@ -186,18 +186,18 @@ class CGraphReadSession {
         body_context.m_maxString = m_context.m_maxGraphBytes;
         for (std::size_t i = 0; i < size(); ++i) {
             if (m_plan.stagedBodies())
-                bodies.push_back(std::move(m_records[i].body));
+                bodies.push_back(std::move(m_records[i].m_body));
             else {
-                bodies.push_back(m_format.read_generic(in, body_context).render());
+                bodies.push_back(m_format.m_pReadGeneric(in, body_context).render());
                 finishStreamedBody(in);
             }
         }
         return bodies;
     }
     void inferBases(const memory::Vector<std::string>& bodies) {
-        if (!m_unresolvedClasses || !m_format.generic_reference_scan)
+        if (!m_unresolvedClasses || !m_format.m_genericReferenceScan)
             return;
-        if (!m_format.next_field)
+        if (!m_format.m_pNextField)
             throw CError("generic reference scan requires named field support");
         memory::Vector<bool> known(size());
         for (std::size_t i = 0; i < size(); ++i)
@@ -217,11 +217,11 @@ class CGraphReadSession {
             read_object(body, m_result.at(i), m_format, m_context);
         if (body.bad() || body.fail())
             throw CError("graph object body read failed");
-        if (m_format.complete_generic_value) {
-            if (!m_format.complete_generic_value(body))
+        if (m_format.m_pCompleteGenericValue) {
+            if (!m_format.m_pCompleteGenericValue(body))
                 throw CError("trailing graph object data");
         } else {
-            if (m_format.human_readable)
+            if (m_format.m_humanReadable)
                 body >> std::ws;
             if (body.peek() != EOF)
                 throw CError("trailing graph object data");
@@ -271,7 +271,7 @@ class CGraphReadSession {
             throw CError("graph read failed or byte budget exceeded");
         // A framed configured document owns exactly this object section.
         // Check inside the graph transaction so rejection rolls back owning cycles.
-        if (m_format.type == typeid(CBinary) && m_context.m_pBinaryDocument &&
+        if (m_format.m_type == typeid(CBinary) && m_context.m_pBinaryDocument &&
             m_context.m_pBinaryDocument->requiresDocumentEnd() && source.rdbuf()->sgetc() != EOF)
             throw CError("trailing configured binary object data");
         m_result.finalizeUnknownDefinitions(m_format, m_context);
@@ -285,7 +285,7 @@ class CGraphReadSession {
                 node->replaceDynamicData(nullptr);
         for (auto i = m_initial.rbegin(); i != m_initial.rend(); ++i) {
             try {
-                i->field.restore(*i->object);
+                i->m_field.restore(*i->m_pObject);
             } catch (...) {
                 failed = true;
             }
@@ -296,7 +296,7 @@ class CGraphReadSession {
 
     CGraphReadSession(const CFormat& format, const CContext& options, CGraphOperationPlan plan)
         : m_format(format), m_plan(plan), m_context(document_read_context(options)) {
-        m_context.m_objectIdentity = m_plan.identity;
+        m_context.m_objectIdentity = m_plan.m_identity;
     }
     CGraphReadSession(const CGraphReadSession&) = delete;
     CGraphReadSession& operator=(const CGraphReadSession&) = delete;

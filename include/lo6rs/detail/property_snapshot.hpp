@@ -14,14 +14,14 @@ inline memory::any copy_property_value(const CProperty& property, CObject& objec
 /// A saved value borrows its stable descriptor, not an object. The transaction
 /// owner chooses the live destination, restore order and failure policy.
 struct CPropertySnapshot {
-    const CProperty* property;
-    memory::any value;
+    const CProperty* m_pProperty;
+    memory::any m_value;
 
     static CPropertySnapshot capture(const CProperty& property, CObject& object) {
         return {&property, copy_property_value(property, object)};
     }
     void restore(CObject& object) const {
-        property->restore(object, value);
+        m_pProperty->restore(object, m_value);
     }
 };
 } // namespace lo6rs::detail

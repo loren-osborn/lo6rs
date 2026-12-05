@@ -37,11 +37,11 @@ inline std::uint32_t decrement_count(std::uint32_t count) {
     return count - 1;
 }
 struct CLoadingScope {
-    const CResourceList* previous;
+    const CResourceList* m_pPrevious;
     explicit CLoadingScope(const CResourceList* pList)
-        : previous(std::exchange(active_loader, pList)) {}
+        : m_pPrevious(std::exchange(active_loader, pList)) {}
     ~CLoadingScope() {
-        active_loader = previous;
+        active_loader = m_pPrevious;
     }
 };
 inline void check_dependency_between(const CResourceList& owner, const CResourceList& target) {

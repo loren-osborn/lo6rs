@@ -99,7 +99,7 @@ static void forest_sections() {
         auto empty = f->encode_tree_section({});
         if (f == &default_stream_binary()) {
             std::istringstream inspect(empty);
-            CHECK(default_binary_format().inspect(inspect).classes.empty());
+            CHECK(default_binary_format().inspect(inspect).m_classes.empty());
         }
         std::istringstream empty_in(empty + "sentinel");
         CHECK(f->read_tree_section_strict(empty_in, empty.size()).empty());
@@ -166,7 +166,7 @@ static void direct_objects() {
             std::istringstream mismatch(bytes);
             THROWS(f->read_object_strict(mismatch, bytes.size(), base));
             std::istringstream inspect(bytes);
-            CHECK(!default_binary_format().inspect(inspect).classes.empty());
+            CHECK(!default_binary_format().inspect(inspect).m_classes.empty());
         }
     }
     auto text = default_stream_text().encodeObject(a);
@@ -183,7 +183,7 @@ static void text_layout_and_recovery() {
     a.link = &b;
     b.link = &a;
     auto config = CDocumentConfiguration::text();
-    auto& text = std::get<CStreamConfiguration>(config.profile);
+    auto& text = std::get<CStreamConfiguration>(config.m_profile);
     text.m_pCollections = text_collection(TextCollectionLayout::COMPACT);
     CCompiledDocumentFormat compact(config);
     std::stringstream out;
@@ -221,12 +221,12 @@ static void text_layout_and_recovery() {
     auto unknown_graph = compact.read_graph_permissive<ProfileNode>(absent, recovery);
     CHECK(dynamic_cast<ProfileNode*>(&unknown_graph.root()) &&
           unknown_graph.root().genericData()->m_unknownClassName == "FutureNode");
-    recovery.unknown_classes = UnknownClassPolicy::PRESERVE;
+    recovery.m_unknownClasses = UnknownClassPolicy::PRESERVE;
     std::stringstream reexport;
     compact.write_graph(reexport, unknown_graph, recovery);
     CHECK(reexport.str() == missing);
     // A custom value encoding does not inherit opaque compatibility implicitly.
-    text.values.strings = hex_text_string(terminated_string());
+    text.m_values.m_pStrings = hex_text_string(terminated_string());
     CCompiledDocumentFormat custom(config);
     std::istringstream unsafe(bytes);
     THROWS(custom.read_graph_permissive<ProfileNode>(unsafe));
@@ -240,8 +240,8 @@ static void text_syntax() {
     a.link = &b;
     b.link = &a;
     auto config = CDocumentConfiguration::text();
-    auto& text = std::get<CStreamConfiguration>(config.profile);
-    text.text_syntax = CTextSyntax{'[', ']', '{', '}', ':', ',', "  "};
+    auto& text = std::get<CStreamConfiguration>(config.m_profile);
+    text.m_textSyntax = CTextSyntax{'[', ']', '{', '}', ':', ',', "  "};
     CCompiledDocumentFormat alternative(config);
     std::stringstream out;
     alternative.write_graph(out, a);
@@ -265,13 +265,13 @@ static void text_syntax() {
     bad[bad.find(" : ") + 1] = '=';
     std::istringstream malformed(bad);
     THROWS(alternative.read_graph_strict(malformed));
-    text.text_syntax->m_collectionOpen = '[';
+    text.m_textSyntax->m_collectionOpen = '[';
     THROWS(CCompiledDocumentFormat(config));
-    text.text_syntax = CTextSyntax{};
-    text.text_syntax->m_indentation = "x";
+    text.m_textSyntax = CTextSyntax{};
+    text.m_textSyntax->m_indentation = "x";
     THROWS(CCompiledDocumentFormat(config));
     auto wire = CDocumentConfiguration::wire();
-    std::get<CStreamConfiguration>(wire.profile).text_syntax = CTextSyntax{};
+    std::get<CStreamConfiguration>(wire.m_profile).m_textSyntax = CTextSyntax{};
     THROWS(CCompiledDocumentFormat(wire));
 }
 static void graph_envelopes() {
@@ -279,13 +279,13 @@ static void graph_envelopes() {
     a.link = &b;
     b.link = &a;
     CHECK(table_graph_envelope()->bodyMode() == StreamGraphBodyMode::STREAMED);
-    CHECK(std::get<CStreamConfiguration>(CDocumentConfiguration::wire().profile).m_pGraphEnvelope ==
+    CHECK(std::get<CStreamConfiguration>(CDocumentConfiguration::wire().m_profile).m_pGraphEnvelope ==
           table_graph_envelope());
     auto envelope = framed_graph_envelope(network_index32(), length_framed_field(varuint_index()));
     auto wire = CDocumentConfiguration::wire();
-    std::get<CStreamConfiguration>(wire.profile).m_pGraphEnvelope = envelope;
+    std::get<CStreamConfiguration>(wire.m_profile).m_pGraphEnvelope = envelope;
     auto binary = CDocumentConfiguration::binary();
-    auto& bin = std::get<CBinaryConfiguration>(binary.profile);
+    auto& bin = std::get<CBinaryConfiguration>(binary.m_profile);
     bin.m_pGraphEnvelope = envelope;
     THROWS(CCompiledDocumentFormat(binary)); // distinct revision for changed envelope
     bin.m_revision = 2;
@@ -314,7 +314,7 @@ static void graph_envelopes() {
         CHECK(addressed_root.link->link == &addressed_root);
     }
     auto text = CDocumentConfiguration::text();
-    std::get<CStreamConfiguration>(text.profile).m_pGraphEnvelope = envelope;
+    std::get<CStreamConfiguration>(text.m_profile).m_pGraphEnvelope = envelope;
     THROWS(CCompiledDocumentFormat(text));
     THROWS(framed_graph_envelope(network_index32(), positional_field()));
 }

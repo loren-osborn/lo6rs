@@ -12,6 +12,9 @@ std::shared_ptr<Creature> create(bool hunter, const CClassInfo* runtime = nullpt
 template <class T> int distance(int x, int y, const T& target) {
     return std::abs(x - target.x) + std::abs(y - target.y);
 }
+inline int distance(int x, int y, const lo6rs::CPoint2<int>& target) {
+    return std::abs(x - target.m_x) + std::abs(y - target.m_y);
+}
 void choose_targets(Creature& creature, const Game& game, const Level& level);
 int target_bias(const Creature& creature, int x, int y);
 void diffuse_image(CImage& image, const DiffusionKernel& kernel, int decay, const Level& level);

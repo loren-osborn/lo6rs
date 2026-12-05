@@ -15,15 +15,15 @@ namespace lo6rs::serialization {
 struct CBinaryConfiguration {
     std::string m_magic = "LO6B";
     std::uint32_t m_revision = 1;
-    memory::Vector<BinarySection> sections{BinarySection::STRINGS, BinarySection::CLASSES,
+    memory::Vector<BinarySection> m_sections{BinarySection::STRINGS, BinarySection::CLASSES,
                                            BinarySection::OBJECTS};
-    StringRepresentation strings = StringRepresentation::DICTIONARY;
+    StringRepresentation m_strings = StringRepresentation::DICTIONARY;
     std::optional<StringRepresentation> m_classNames, m_schemaStrings, m_enumNames, m_resourceNames;
     BinaryOffsetEncoding m_stringOffsets = BinaryOffsetEncoding::FIXED32;
-    BinaryIndexEncoding indices = BinaryIndexEncoding::VARUINT;
+    BinaryIndexEncoding m_indices = BinaryIndexEncoding::VARUINT;
     BinaryIndexEncoding m_collectionCounts = BinaryIndexEncoding::VARUINT;
-    BinaryIntegerEncoding integers = BinaryIntegerEncoding::FIXED_LITTLE_ENDIAN;
-    BinaryReferenceEncoding references = BinaryReferenceEncoding::NUMERIC;
+    BinaryIntegerEncoding m_integers = BinaryIntegerEncoding::FIXED_LITTLE_ENDIAN;
+    BinaryReferenceEncoding m_references = BinaryReferenceEncoding::NUMERIC;
     BinarySchemaSource m_schemas = BinarySchemaSource::EMBEDDED;
     BinaryFieldFraming m_framing = BinaryFieldFraming::LENGTH_PREFIXED;
     BinarySchemaEvolution m_evolution = BinarySchemaEvolution::COMPATIBLE;
@@ -33,13 +33,13 @@ struct CBinaryConfiguration {
     std::function<std::optional<CBinaryTypeLayout>(const CType&)> m_describeType;
     // Consumer-defined representations require a distinct externally agreed revision.
     std::optional<CStreamValueConfiguration> m_valueComponents;
-    std::shared_ptr<const CStreamIndexCodec> index_component, m_pCountComponent;
+    std::shared_ptr<const CStreamIndexCodec> m_pIndexComponent, m_pCountComponent;
     std::shared_ptr<const CStreamBinaryHeaderCodec> m_pHeaderComponent;
     std::shared_ptr<const CStreamFieldCodec> m_pFieldComponent;
     std::shared_ptr<const CStreamCollectionCodec> m_pCollectionComponent;
     std::shared_ptr<const CStreamGraphEnvelopeCodec> m_pGraphEnvelope = table_graph_envelope();
     bool customComponents() const {
-        return m_valueComponents.has_value() || index_component || m_pCountComponent ||
+        return m_valueComponents.has_value() || m_pIndexComponent || m_pCountComponent ||
                m_pHeaderComponent || m_pFieldComponent || m_pCollectionComponent ||
                (m_pGraphEnvelope && m_pGraphEnvelope != table_graph_envelope());
     }
@@ -50,22 +50,22 @@ struct CBinaryConfiguration {
     StringRepresentation representation(BinaryStringRole role) const noexcept {
         switch (role) {
         case BinaryStringRole::CLASS_NAME:
-            return m_classNames.value_or(strings);
+            return m_classNames.value_or(m_strings);
         case BinaryStringRole::SCHEMA:
-            return m_schemaStrings.value_or(strings);
+            return m_schemaStrings.value_or(m_strings);
         case BinaryStringRole::ENUM_NAME:
-            return m_enumNames.value_or(strings);
+            return m_enumNames.value_or(m_strings);
         case BinaryStringRole::RESOURCE_NAME:
-            return m_resourceNames.value_or(strings);
+            return m_resourceNames.value_or(m_strings);
         default:
-            return strings;
+            return m_strings;
         }
     }
     bool usesStringDictionary() const noexcept {
         if (m_valueComponents || !m_extraSections.empty())
-            return std::find(sections.begin(), sections.end(), BinarySection::STRINGS) !=
-                   sections.end();
-        return strings == StringRepresentation::DICTIONARY ||
+            return std::find(m_sections.begin(), m_sections.end(), BinarySection::STRINGS) !=
+                   m_sections.end();
+        return m_strings == StringRepresentation::DICTIONARY ||
                m_classNames == StringRepresentation::DICTIONARY ||
                m_schemaStrings == StringRepresentation::DICTIONARY ||
                m_enumNames == StringRepresentation::DICTIONARY ||
@@ -77,11 +77,11 @@ struct CBinaryConfiguration {
     static CBinaryConfiguration packed() {
         CBinaryConfiguration c;
         c.m_magic.clear();
-        c.sections = {BinarySection::OBJECTS};
-        c.strings = StringRepresentation::LENGTH32;
-        c.indices = BinaryIndexEncoding::FIXED32;
+        c.m_sections = {BinarySection::OBJECTS};
+        c.m_strings = StringRepresentation::LENGTH32;
+        c.m_indices = BinaryIndexEncoding::FIXED32;
         c.m_collectionCounts = BinaryIndexEncoding::FIXED32;
-        c.references = BinaryReferenceEncoding::LEGACY_STRING;
+        c.m_references = BinaryReferenceEncoding::LEGACY_STRING;
         c.m_schemas = BinarySchemaSource::EXTERNAL;
         c.m_framing = BinaryFieldFraming::POSITIONAL;
         c.m_evolution = BinarySchemaEvolution::EXACT;

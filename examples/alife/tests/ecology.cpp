@@ -49,7 +49,7 @@ void test_ecology() {
             editor::CSession edit;
             edit.select(region);
             edit.editPath("vertices", {0, 0}, 0);
-            require(region.vertices[0].x == 0 && edit.undo() && region.vertices == zone.vertices,
+            require(region.vertices[0].m_x == 0 && edit.undo() && region.vertices == zone.vertices,
                     "polygon coordinate undo failed");
             bool rejected = false;
             try {
@@ -74,7 +74,7 @@ void test_ecology() {
                     "color-sensitive predator ignored preferred prey");
             h.creature_target.reset();
             edit.editElement("preferred_color", 0, std::uint8_t(0));
-            require(h.preferred_color.r == 0 && edit.undo() &&
+            require(h.preferred_color.m_r == 0 && edit.undo() &&
                         h.preferred_color == predator.preferred_color,
                     "color component undo failed");
         }

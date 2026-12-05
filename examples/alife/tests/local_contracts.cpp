@@ -44,8 +44,8 @@ void test_local_contracts() {
                 !ordinary_context.m_allowGraphClass(ArchiveAliasProbe::staticClassInfo()),
             "document identity, limits or class authorization changed");
     require(formats().front() == &format<CText>(), "revised text must be ALife's primary format");
-    require(format<CText>().m_pInlineGraph && format<CText>().tree_class_read &&
-                format<CText>().sequence_has_item &&
+    require(format<CText>().m_pInlineGraph && format<CText>().m_pTreeClassRead &&
+                format<CText>().m_pSequenceHasItem &&
                 std::count(formats().begin(), formats().end(), &format<CText>()) == 1 &&
                 formats().back() == &format<CLegacyText>(),
             "ALife must select revised Text once and retain explicit legacy migration");
@@ -54,7 +54,7 @@ void test_local_contracts() {
         editor::CSession session;
         session.select(bookmark);
         session.addGenericText("Future bookmark field", "42");
-        require(bookmark.genericData()->format == format<CText>().id,
+        require(bookmark.genericData()->m_format == format<CText>().m_id,
                 "editor created opaque data in a different format from normal saves");
         require(session.undo() && !bookmark.genericData(), "generic field undo failed");
     }
@@ -103,7 +103,7 @@ void test_local_contracts() {
         recovery.m_allowUnknownGraphClass = [](std::string_view name, const CClassInfo& base) {
             return name == "Unavailable terrain" && &base == &Terrain::staticClassInfo();
         };
-        recovery.unknown_classes = UnknownClassPolicy::PRESERVE;
+        recovery.m_unknownClasses = UnknownClassPolicy::PRESERVE;
         std::istringstream input(bytes);
         auto restored = std::dynamic_pointer_cast<Level>(read_tree_permissive<Terrain>(
             input, format<CText>(), recovery, Level::staticClassInfo()));
@@ -113,7 +113,7 @@ void test_local_contracts() {
                     unknown->genericData()->m_pUnknownClass &&
                     unknown->genericData()->m_pUnknownClass->name() == "Unavailable terrain" &&
                     unknown->genericProperties().size() == 1 &&
-                    unknown->genericProperties().front().key == "Nutrition",
+                    unknown->genericProperties().front().m_key == "Nutrition",
                 "terrain recovery evidence lost");
         std::ostringstream output;
         write_tree(output, *restored, format<CText>(), recovery);
@@ -175,7 +175,7 @@ void test_local_contracts() {
         require(std::get<double>(script.invoke(token, "heal", {})) == 30,
                 "parameter default failed");
         auto& heal = c.classInfo().method("heal");
-        require(lo6rs::memory::any_cast<int>(heal.parameters()[0].type->defaultValue()) == 5,
+        require(lo6rs::memory::any_cast<int>(heal.parameters()[0].m_pType->defaultValue()) == 5,
                 "independent type default failed");
         editor::CSession edit;
         edit.select(c);

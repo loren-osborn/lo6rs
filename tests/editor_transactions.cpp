@@ -78,7 +78,7 @@ static void without_history() {
         e.addGenericText("Future", "42");
         e.editGenericText("Future", "99");
     });
-    CHECK(b.genericProperties().front().value.render() == "99");
+    CHECK(b.genericProperties().front().m_value.render() == "99");
     edit.eraseGeneric("Future");
     CHECK(b.genericProperties().empty());
     THROWS(edit.transaction([&](CSession& e) { e.undo(); }));
@@ -159,9 +159,9 @@ int main() {
             e.edit("x", 9);
             e.editGenericText("Future", "99");
         });
-        CHECK(g.x == 9 && g.genericProperties()[0].value.render() == "99");
-        CHECK(other.undo() && g.x == 1 && g.genericProperties()[0].value.render() == "42");
-        CHECK(other.redo() && g.x == 9 && g.genericProperties()[0].value.render() == "99");
+        CHECK(g.x == 9 && g.genericProperties()[0].m_value.render() == "99");
+        CHECK(other.undo() && g.x == 1 && g.genericProperties()[0].m_value.render() == "42");
+        CHECK(other.redo() && g.x == 9 && g.genericProperties()[0].m_value.render() == "99");
         // A failing history replay must restore actual pre-replay values, not
         // necessarily the recorded values (native code may have changed them).
         Controlled first, second;

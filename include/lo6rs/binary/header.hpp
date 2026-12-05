@@ -15,9 +15,9 @@ namespace lo6rs::serialization {
 struct CStreamBinaryHeader {
     std::string m_magic;
     std::uint32_t m_revision{};
-    std::uint32_t flags{};
-    memory::Vector<std::uint64_t> offsets;
-    std::uint64_t total{};
+    std::uint32_t m_flags{};
+    memory::Vector<std::uint64_t> m_offsets;
+    std::uint64_t m_total{};
 };
 /// Physical header codec; extent must match both read and write exactly.
 class CStreamBinaryHeaderCodec {
@@ -45,29 +45,29 @@ public:
     void write(std::ostream& out, const CStreamBinaryHeader& h) const override {
         detail::literal(out, h.m_magic);
         detail::fixed_write(out, h.m_revision);
-        detail::fixed_write(out, h.flags);
+        detail::fixed_write(out, h.m_flags);
         for (std::size_t i = 0; i < 3; ++i)
-            detail::fixed_write(out, h.offsets.at(i));
-        detail::fixed_write(out, h.total);
-        if (h.offsets.size() > 3) {
-            detail::fixed_write(out, static_cast<std::uint32_t>(h.offsets.size() - 3));
-            for (std::size_t i = 3; i < h.offsets.size(); ++i)
-                detail::fixed_write(out, h.offsets[i]);
+            detail::fixed_write(out, h.m_offsets.at(i));
+        detail::fixed_write(out, h.m_total);
+        if (h.m_offsets.size() > 3) {
+            detail::fixed_write(out, static_cast<std::uint32_t>(h.m_offsets.size() - 3));
+            for (std::size_t i = 3; i < h.m_offsets.size(); ++i)
+                detail::fixed_write(out, h.m_offsets[i]);
         }
     }
     CStreamBinaryHeader read(std::istream& in, std::size_t extra) const override {
         CStreamBinaryHeader h;
         h.m_magic = detail::sized_string_read(in, 4, 4, std::string{});
         h.m_revision = detail::fixed_read<std::uint32_t>(in);
-        h.flags = detail::fixed_read<std::uint32_t>(in);
+        h.m_flags = detail::fixed_read<std::uint32_t>(in);
         for (std::size_t i = 0; i < 3; ++i)
-            h.offsets.push_back(detail::fixed_read<std::uint64_t>(in));
-        h.total = detail::fixed_read<std::uint64_t>(in);
+            h.m_offsets.push_back(detail::fixed_read<std::uint64_t>(in));
+        h.m_total = detail::fixed_read<std::uint64_t>(in);
         if (extra) {
             if (detail::fixed_read<std::uint32_t>(in) != extra)
                 throw CError("custom stream section count mismatch");
             for (std::size_t i = 0; i < extra; ++i)
-                h.offsets.push_back(detail::fixed_read<std::uint64_t>(in));
+                h.m_offsets.push_back(detail::fixed_read<std::uint64_t>(in));
         }
         return h;
     }

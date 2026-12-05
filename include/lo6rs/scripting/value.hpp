@@ -16,13 +16,13 @@ class CListBase;
 namespace lo6rs::scripting {
 /// A session-local identity; this token does not keep an object alive.
 struct CObjectToken {
-    std::size_t id{};
+    std::size_t m_id{};
     bool operator==(const CObjectToken&) const = default;
 };
 /// A borrowed list identity and its typed positional index.
 struct CListToken {
-    const CListBase* list{};
-    std::int32_t index = -1;
+    const CListBase* m_pList{};
+    std::int32_t m_index = -1;
     bool operator==(const CListToken&) const = default;
 };
 struct CValue;
@@ -34,6 +34,6 @@ struct CValue
     using variant::operator=;
 };
 struct CDescription {
-    std::vector<CName> properties, methods;
+    std::vector<CName> m_properties, m_methods;
 };
 } // namespace lo6rs::scripting

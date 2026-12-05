@@ -38,20 +38,20 @@ inline memory::Vector<CInlineGraphRecord> read_graph_records(std::istream& in, c
         budget -= size;
     };
     for (const auto& record : records) {
-        if (!staged_records && !record.body.empty())
+        if (!staged_records && !record.m_body.empty())
             throw CError("streamed graph envelope supplied a staged body");
-        if (record.reference.name.empty() || record.reference.name.size() > c.m_maxString ||
-            record.reference.identity.empty() ||
+        if (record.m_reference.m_name.empty() || record.m_reference.m_name.size() > c.m_maxString ||
+            record.m_reference.m_identity.empty() ||
             (!plan.inlineDefinitions() &&
              (staged_records || c.m_objectIdentity != ObjectIdentityEncoding::SEQUENTIAL) &&
-             record.reference.identity.size() > c.m_maxString))
+             record.m_reference.m_identity.size() > c.m_maxString))
             throw CError("invalid graph envelope name or identity");
         if (!staged_records)
             continue;
         auto& header_budget = plan.inlineDefinitions() ? inline_headers : remaining;
-        charge(header_budget, record.reference.name.size());
-        charge(header_budget, record.reference.identity.size());
-        charge(remaining, record.body.size());
+        charge(header_budget, record.m_reference.m_name.size());
+        charge(header_budget, record.m_reference.m_identity.size());
+        charge(remaining, record.m_body.size());
     }
     if (!in)
         throw CError("graph envelope read failed or byte budget exceeded");

@@ -44,10 +44,10 @@ inline bool metadata_applies(MetadataTarget declared, MetadataTarget target) noe
     return declared == MetadataTarget::BOTH || declared == target;
 }
 struct CMetadataDefinition {
-    CName name;
-    MetadataTarget target;
-    TypePtr type;
-    bool required = false;
+    CName m_name;
+    MetadataTarget m_target;
+    TypePtr m_pType;
+    bool m_required = false;
 };
 /// Definition-level metadata vocabulary; validates names, types and target domains.
 class CMetadataSchema {
@@ -57,19 +57,19 @@ public:
     CMetadataSchema() = default;
     CMetadataSchema(std::initializer_list<CMetadataDefinition> definitions) {
         for (const auto& definition : definitions) {
-            definition.name.validate();
-            if (!definition.type || (definition.target != MetadataTarget::CLASS_DEFINITION &&
-                                     definition.target != MetadataTarget::PROPERTY &&
-                                     definition.target != MetadataTarget::BOTH))
+            definition.m_name.validate();
+            if (!definition.m_pType || (definition.m_target != MetadataTarget::CLASS_DEFINITION &&
+                                     definition.m_target != MetadataTarget::PROPERTY &&
+                                     definition.m_target != MetadataTarget::BOTH))
                 throw std::invalid_argument("invalid metadata definition: " +
-                                            std::string(definition.name.m_programmatic));
+                                            std::string(definition.m_name.m_programmatic));
             for (const auto& existing : m_definitions)
-                if ((metadata_applies(existing.target, definition.target) ||
-                     metadata_applies(definition.target, existing.target)) &&
-                    (existing.name.m_programmatic == definition.name.m_programmatic ||
-                     existing.name.m_human == definition.name.m_human))
+                if ((metadata_applies(existing.m_target, definition.m_target) ||
+                     metadata_applies(definition.m_target, existing.m_target)) &&
+                    (existing.m_name.m_programmatic == definition.m_name.m_programmatic ||
+                     existing.m_name.m_human == definition.m_name.m_human))
                     throw std::invalid_argument("duplicate metadata definition: " +
-                                                std::string(definition.name.m_programmatic));
+                                                std::string(definition.m_name.m_programmatic));
             m_definitions.push_back(definition);
         }
     }
@@ -78,7 +78,7 @@ public:
     }
     const CMetadataDefinition* find(std::string_view key, MetadataTarget target) const noexcept {
         for (const auto& definition : m_definitions)
-            if (metadata_applies(definition.target, target) && definition.name.m_programmatic == key)
+            if (metadata_applies(definition.m_target, target) && definition.m_name.m_programmatic == key)
                 return &definition;
         return nullptr;
     }
@@ -91,15 +91,15 @@ inline const CMetadataSchema& metadata_schema() {
     return schema;
 }
 struct CMetadataValue {
-    memory::String key;
-    memory::any value;
-    TypePtr type; // Bound to the schema on successful validation.
+    memory::String m_key;
+    memory::any m_value;
+    TypePtr m_pType; // Bound to the schema on successful validation.
 };
 using MetadataValues = memory::Vector<CMetadataValue>;
 inline const CMetadataValue* find_metadata_value(const MetadataValues& values,
                                                 std::string_view key) noexcept {
     for (const auto& value : values)
-        if (value.key == key)
+        if (value.m_key == key)
             return &value;
     return nullptr;
 }

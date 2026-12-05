@@ -115,15 +115,15 @@ public:
     }
     void write(std::ostream& out, std::string_view value, const CContext& c,
                const CStreamStringServices& s) const override {
-        if (!s.pool || !s.indices)
+        if (!s.m_pPool || !s.m_pIndices)
             throw CError("missing stream string pool service");
-        s.indices->write(out, s.pool->internString(value, c));
+        s.m_pIndices->write(out, s.m_pPool->internString(value, c));
     }
     std::string read(std::istream& in, const CContext&,
                      const CStreamStringServices& s) const override {
-        if (!s.pool || !s.indices)
+        if (!s.m_pPool || !s.m_pIndices)
             throw CError("missing stream string pool service");
-        return std::string(s.pool->lookupString(s.indices->read(in)));
+        return std::string(s.m_pPool->lookupString(s.m_pIndices->read(in)));
     }
 };
 class CHexString final : public CStreamStringCodec {

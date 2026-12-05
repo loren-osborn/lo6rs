@@ -13,9 +13,9 @@ struct CDynamicStructure {};
 /// A change owns snapshots but only borrows the target object. The target kind
 /// determines the snapshot type; structural changes use whole-bag snapshots.
 struct CChange {
-    CObjectView object;
-    std::variant<const CProperty*, std::string, CGenericStructure, CDynamicStructure> target;
-    memory::any before, after;
+    CObjectView m_object;
+    std::variant<const CProperty*, std::string, CGenericStructure, CDynamicStructure> m_target;
+    memory::any m_before, m_after;
     /// Capture the actual current value; replay may follow external native edits.
     memory::any snapshot() const;
     /// Apply a value, restoring the current native value if a setter fails.
@@ -36,26 +36,26 @@ inline void assign_transaction(const CProperty& p, CObject& o, const memory::any
     }
 }
 inline memory::any CChange::snapshot() const {
-    auto& o = object.get();
-    if (auto pP = std::get_if<const CProperty*>(&target))
+    auto& o = m_object.get();
+    if (auto pP = std::get_if<const CProperty*>(&m_target))
         return ::lo6rs::detail::copy_property_value(**pP, o);
-    if (std::holds_alternative<CGenericStructure>(target))
+    if (std::holds_alternative<CGenericStructure>(m_target))
         return serialization::generic_snapshot(o);
-    if (std::holds_alternative<CDynamicStructure>(target))
+    if (std::holds_alternative<CDynamicStructure>(m_target))
         return o.dynamicSnapshot();
     for (auto& field : o.genericProperties())
-        if (field.key == std::string_view(std::get<std::string>(target)))
+        if (field.m_key == std::string_view(std::get<std::string>(m_target)))
             return field;
     throw std::out_of_range("unknown generic property");
 }
 inline void CChange::apply(const memory::any& value, const memory::any& current) const {
-    auto& o = object.get();
-    if (auto pP = std::get_if<const CProperty*>(&target))
+    auto& o = m_object.get();
+    if (auto pP = std::get_if<const CProperty*>(&m_target))
         assign_transaction(**pP, o, value, current);
-    else if (std::holds_alternative<CGenericStructure>(target))
+    else if (std::holds_alternative<CGenericStructure>(m_target))
         serialization::replace_generic_snapshot(
             o, memory::any_cast<const serialization::GenericSnapshot&>(value));
-    else if (std::holds_alternative<CDynamicStructure>(target))
+    else if (std::holds_alternative<CDynamicStructure>(m_target))
         o.setDynamicProperties(memory::any_cast<const CDynamicPropertyBag&>(value));
     else
         o.replaceGenericProperty(memory::any_cast<const serialization::CGenericProperty&>(value));

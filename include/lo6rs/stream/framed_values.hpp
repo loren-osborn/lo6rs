@@ -65,7 +65,7 @@ public:
         if (!m_pInner || !m_maximum)
             throw CError("invalid framed integer configuration");
         validate_stream_boundary(m_pInner->boundaryContract());
-        if (m_pInner->boundaryContract().kind == StreamBoundaryKind::DELEGATED)
+        if (m_pInner->boundaryContract().m_kind == StreamBoundaryKind::DELEGATED)
             throw CError("missing inner integer boundary");
     }
     StreamRepresentation representation() const noexcept override {

@@ -123,7 +123,7 @@ struct CNodeEngine::CImpl : std::enable_shared_from_this<CImpl> {
                 else if constexpr (std::same_as<T, std::string>)
                     return pair("string", str(x));
                 else if constexpr (std::same_as<T, CObjectToken>)
-                    return pair("object", num(static_cast<double>(x.id)));
+                    return pair("object", num(static_cast<double>(x.m_id)));
                 else if constexpr (std::same_as<T, CListToken>)
                     return pair("list", num(static_cast<double>(bridge.list_id(x))));
                 else {
@@ -263,13 +263,13 @@ struct CNodeEngine::CImpl : std::enable_shared_from_this<CImpl> {
         if (auto* value = std::get_if<CValue>(&result))
             return pack(*value);
         const auto& d = std::get<CDescription>(result);
-        auto payload = array(2), fields = array(d.properties.size()),
-             methods = array(d.methods.size());
+        auto payload = array(2), fields = array(d.m_properties.size()),
+             methods = array(d.m_methods.size());
         std::uint32_t i = 0;
-        for (auto& p : d.properties)
+        for (auto& p : d.m_properties)
             put(fields, i++, str(p.m_programmatic));
         i = 0;
-        for (auto& m : d.methods)
+        for (auto& m : d.m_methods)
             put(methods, i++, str(m.m_programmatic));
         put(payload, 0, fields);
         put(payload, 1, methods);
@@ -341,12 +341,12 @@ CNodeEngine::~CNodeEngine() {
 void CNodeEngine::bind(std::string_view name, CObject& o) {
     m_pImpl->require_active();
     Scope scope(m_pImpl->env);
-    m_pImpl->bind_global(name, "__lo6rs_wrap", m_pImpl->bridge.session.bind(o).id);
+    m_pImpl->bind_global(name, "__lo6rs_wrap", m_pImpl->bridge.session.bind(o).m_id);
 }
 void CNodeEngine::bind(std::string_view name, const CObject& o) {
     m_pImpl->require_active();
     Scope scope(m_pImpl->env);
-    m_pImpl->bind_global(name, "__lo6rs_wrap", m_pImpl->bridge.session.bind(o).id);
+    m_pImpl->bind_global(name, "__lo6rs_wrap", m_pImpl->bridge.session.bind(o).m_id);
 }
 void CNodeEngine::bind_list_item(std::string_view name, const CListBase& list, std::int32_t index) {
     m_pImpl->require_active();

@@ -54,17 +54,17 @@ int main() {
         CHECK(s.value == 4);
         CHECK(session.editInteractively("value") && s.value == 6 && backend.current == "@4");
         CCommandModel commands(session, &backend);
-        CHECK(commands.execute("set-at values 0 @7").message.empty());
-        CHECK(commands.execute("insert-at values . 2 @8").message.empty());
+        CHECK(commands.execute("set-at values 0 @7").m_message.empty());
+        CHECK(commands.execute("insert-at values . 2 @8").m_message.empty());
         CHECK(s.values == std::vector<int>({7, 2, 8}));
         CHECK(session.undo() && s.values == std::vector<int>({7, 2}));
         CHECK(session.redo());
-        CHECK(commands.execute("call sum @3").message == "@9");
-        CHECK(commands.execute("add-generic Future @5").message.empty());
-        CHECK(s.genericData()->format == "alternate");
-        CHECK(commands.execute("set-generic Future @9").message.empty());
-        CHECK(s.genericProperties().front().value.render() == "@9");
-        CHECK(commands.execute("set-generic Future @3; injected").message.starts_with("Error:"));
+        CHECK(commands.execute("call sum @3").m_message == "@9");
+        CHECK(commands.execute("add-generic Future @5").m_message.empty());
+        CHECK(s.genericData()->m_format == "alternate");
+        CHECK(commands.execute("set-generic Future @9").m_message.empty());
+        CHECK(s.genericProperties().front().m_value.render() == "@9");
+        CHECK(commands.execute("set-generic Future @3; injected").m_message.starts_with("Error:"));
         std::stringstream file;
         write_object(file, s, format<Alternate>());
         Sample copy;
@@ -72,7 +72,7 @@ int main() {
         preserve.m_unknownFields = UnknownFieldPolicy::PRESERVE;
         read_object(file, copy, format<Alternate>(), preserve);
         CHECK(copy.value == 6 && copy.values == s.values &&
-              copy.genericProperties().front().value.render() == "@9");
+              copy.genericProperties().front().m_value.render() == "@9");
         CSession alternate(&backend, nullptr, &format<OtherReadable>());
         alternate.select(s);
         CHECK(alternate.text("value") == "#6");
@@ -81,19 +81,19 @@ int main() {
         THROWS(alternate.editText("value", "@9"));
         // Opaque fields remain editable using their originating format.
         alternate.editGenericText("Future", "@8");
-        CHECK(s.genericProperties().front().value.render() == "@8");
+        CHECK(s.genericProperties().front().m_value.render() == "@8");
         scripting::CSession script(&format<OtherReadable>());
         auto token = script.bind(s);
         CHECK(script.genericGet(token, "Future") == "@8");
         script.genericSet(token, "Future", "@6");
-        CHECK(s.genericProperties().front().value.render() == "@6");
+        CHECK(s.genericProperties().front().m_value.render() == "@6");
         script.genericAdd(token, "Another", "@7");
-        CHECK(s.genericData()->format == "alternate");
+        CHECK(s.genericData()->m_format == "alternate");
         script.genericErase(token, "Another");
         Sample fresh;
         auto fresh_token = script.bind(fresh);
         script.genericAdd(fresh_token, "Future", "#9");
-        CHECK(fresh.genericData()->format == format<OtherReadable>().id);
+        CHECK(fresh.genericData()->m_format == format<OtherReadable>().m_id);
         CHECK(script.genericGet(fresh_token, "Future") == "#9");
         THROWS(script.genericSet(token, "Future", "@3; injected"));
         CHECK(script.genericGet(token, "Future") == "@6");

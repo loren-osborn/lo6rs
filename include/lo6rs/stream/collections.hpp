@@ -31,15 +31,15 @@ public:
     CStreamBoundary boundaryContract() const noexcept override {
         return {StreamBoundaryKind::ELEMENT_COUNT};
     }
-    void begin_write(std::ostream& out, std::size_t n, const CContext& c) const override {
+    void beginWrite(std::ostream& out, std::size_t n, const CContext& c) const override {
         if (n > c.m_maxCollection)
             throw CError("collection limit exceeded");
         m_pCount->write(out, n);
     }
     void itemBeginWrite(std::ostream&, const CContext&, std::size_t) const override {}
     void itemEndWrite(std::ostream&, const CContext&) const override {}
-    void end_write(std::ostream&, const CContext&) const override {}
-    std::optional<std::size_t> begin_read(std::istream& in, const CContext&) const override {
+    void endWrite(std::ostream&, const CContext&) const override {}
+    std::optional<std::size_t> beginRead(std::istream& in, const CContext&) const override {
         return m_pCount->read(in);
     }
     bool hasItem(std::istream&, const CContext&) const override {
@@ -47,7 +47,7 @@ public:
     }
     void itemBeginRead(std::istream&, const CContext&, std::size_t) const override {}
     void itemEndRead(std::istream&, const CContext&) const override {}
-    void end_read(std::istream&, const CContext&) const override {}
+    void endRead(std::istream&, const CContext&) const override {}
 };
 // An explicit item marker makes the closing marker unambiguous even when a
 // self-delimiting binary element starts with the closing byte. Only probe
@@ -70,7 +70,7 @@ public:
     CStreamBoundary boundaryContract() const noexcept override {
         return {StreamBoundaryKind::ENCLOSURE};
     }
-    void begin_write(std::ostream& out, std::size_t n, const CContext& c) const override {
+    void beginWrite(std::ostream& out, std::size_t n, const CContext& c) const override {
         if (n > c.m_maxCollection)
             throw CError("collection limit exceeded");
         detail::put(out, m_begin);
@@ -79,10 +79,10 @@ public:
         detail::put(out, m_item);
     }
     void itemEndWrite(std::ostream&, const CContext&) const override {}
-    void end_write(std::ostream& out, const CContext&) const override {
+    void endWrite(std::ostream& out, const CContext&) const override {
         detail::put(out, m_end);
     }
-    std::optional<std::size_t> begin_read(std::istream& in, const CContext&) const override {
+    std::optional<std::size_t> beginRead(std::istream& in, const CContext&) const override {
         expectByte(in, m_begin);
         return std::nullopt;
     }
@@ -98,7 +98,7 @@ public:
         expectByte(in, m_item);
     }
     void itemEndRead(std::istream&, const CContext&) const override {}
-    void end_read(std::istream& in, const CContext&) const override {
+    void endRead(std::istream& in, const CContext&) const override {
         expectByte(in, m_end);
     }
 };
@@ -129,7 +129,7 @@ public:
     CStreamBoundary boundaryContract() const noexcept override {
         return {StreamBoundaryKind::ENCLOSURE};
     }
-    void begin_write(std::ostream& out, std::size_t n, const CContext& c) const override {
+    void beginWrite(std::ostream& out, std::size_t n, const CContext& c) const override {
         if (n > c.m_maxCollection)
             throw CError("collection limit exceeded");
         detail::put(out, detail::text_syntax(c).m_collectionOpen);
@@ -143,16 +143,16 @@ public:
     }
     void itemEndWrite(std::ostream& out, const CContext& c) const override {
         out.iword(CText::emptySlot()) = 0;
-        detail::put(out, detail::text_syntax(c).separator);
+        detail::put(out, detail::text_syntax(c).m_separator);
     }
-    void end_write(std::ostream& out, const CContext& c) const override {
+    void endWrite(std::ostream& out, const CContext& c) const override {
         --out.iword(CText::depthSlot());
         if (m_layout == TextCollectionLayout::INDENTED && !out.iword(CText::emptySlot()))
             detail::text_line(out, c);
         detail::put(out, detail::text_syntax(c).m_collectionClose);
         out.iword(CText::emptySlot()) = 0;
     }
-    std::optional<std::size_t> begin_read(std::istream& in, const CContext& c) const override {
+    std::optional<std::size_t> beginRead(std::istream& in, const CContext& c) const override {
         detail::expect(in, detail::text_syntax(c).m_collectionOpen);
         return std::nullopt;
     }
@@ -164,9 +164,9 @@ public:
     }
     void itemBeginRead(std::istream&, const CContext&, std::size_t) const override {}
     void itemEndRead(std::istream& in, const CContext& c) const override {
-        detail::expect(in, detail::text_syntax(c).separator);
+        detail::expect(in, detail::text_syntax(c).m_separator);
     }
-    void end_read(std::istream& in, const CContext& c) const override {
+    void endRead(std::istream& in, const CContext& c) const override {
         detail::expect(in, detail::text_syntax(c).m_collectionClose);
     }
 };

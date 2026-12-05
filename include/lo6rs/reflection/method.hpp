@@ -27,7 +27,7 @@ class CMethod {
         (void)args;
         (void)params;
         auto holders = std::tuple<detail::CArgumentHolder<A>...>{detail::CArgumentHolder<A>(
-            I < args.size() ? args[I] : *params[I].defaultValue, *params[I].type)...};
+            I < args.size() ? args[I] : *params[I].m_defaultValue, *params[I].m_pType)...};
         auto run = [&](auto&... h) -> decltype(auto) {
             if constexpr (Const)
                 return std::invoke(fn, static_cast<Receiver&>(receiver), h.get()...);
@@ -58,17 +58,17 @@ class CMethod {
         bool optional = false;
         for (std::size_t i = 0; i < params.size(); ++i) {
             auto& p = params[i];
-            if (!p.type || p.m_internalName.empty())
+            if (!p.m_pType || p.m_internalName.empty())
                 throw std::invalid_argument("invalid method parameter");
             for (std::size_t j = 0; j < i; ++j)
                 if (params[j].m_internalName == p.m_internalName)
                     throw std::invalid_argument("duplicate parameter name");
-            if (p.defaultValue) {
-                if (p.passing == Passing::MUTABLE_REFERENCE)
+            if (p.m_defaultValue) {
+                if (p.m_passing == Passing::MUTABLE_REFERENCE)
                     throw std::invalid_argument("default cannot supply a mutable reference");
-                p.type->validateBoxed(*p.defaultValue);
+                p.m_pType->validateBoxed(*p.m_defaultValue);
                 // Keep allocator-aware defaults in descriptor-controlled storage.
-                p.defaultValue = p.type->copyBoxed(*p.defaultValue);
+                p.m_defaultValue = p.m_pType->copyBoxed(*p.m_defaultValue);
                 optional = true;
             } else if (optional)
                 throw std::invalid_argument("required parameter after optional parameter");
@@ -94,8 +94,8 @@ class CMethod {
     template <class C, class R, bool Const, class... A, class Fn>
     static CMethod build_named(CName n, Fn fn, TypedType<detail::storage_t<R>> r,
                                CNamedParameter<detail::storage_t<A>>... a) {
-        std::vector<CParameter> params{{std::move(a.type), detail::passing<A>,
-                                       std::move(a.m_internalName), std::move(a.defaultValue)}...};
+        std::vector<CParameter> params{{std::move(a.m_pType), detail::passing<A>,
+                                       std::move(a.m_internalName), std::move(a.m_defaultValue)}...};
         return build_parameters<C, R, Const, A...>(std::move(n), fn, std::move(r),
                                                    std::move(params));
     }
@@ -161,7 +161,7 @@ public:
     std::size_t requiredParameters() const noexcept {
         std::size_t n = 0;
         for (auto& p : m_params)
-            if (!p.defaultValue)
+            if (!p.m_defaultValue)
                 ++n;
         return n;
     }

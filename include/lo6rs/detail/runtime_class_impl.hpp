@@ -8,8 +8,8 @@ using RuntimeMethod = std::function<memory::any(CObjectView, const std::vector<m
 // Authoritative class layout, distinct from graph-scoped inferred definitions.
 class CRuntimeDefinedClass final : public CClassInfo {
     struct CMethodBinding {
-        const CMethod* signature;
-        RuntimeMethod implementation;
+        const CMethod* m_pSignature;
+        RuntimeMethod m_implementation;
     };
     memory::Vector<CMethodBinding> m_implementations;
 
@@ -19,8 +19,8 @@ class CRuntimeDefinedClass final : public CClassInfo {
             if (!pRuntime)
                 break;
             for (const auto& binding : pRuntime->m_implementations)
-                if (binding.signature == &signature)
-                    return &binding.implementation;
+                if (binding.m_pSignature == &signature)
+                    return &binding.m_implementation;
         }
         return nullptr;
     }
@@ -71,7 +71,7 @@ public:
         if (!signature.isRuntimeExtensible() || &method(name) != &signature)
             throw std::invalid_argument("method is not runtime extensible");
         for (const auto& binding : m_implementations)
-            if (binding.signature == &signature)
+            if (binding.m_pSignature == &signature)
                 throw std::invalid_argument("duplicate runtime method implementation");
         m_implementations.push_back({&signature, std::move(implementation)});
     }
@@ -99,9 +99,9 @@ inline memory::any dispatch_runtime_method(CObjectView receiver, std::string_vie
     std::vector<memory::any> values;
     values.reserve(params.size());
     for (std::size_t i = 0; i < params.size(); ++i) {
-        const auto& value = i < arguments.size() ? arguments[i] : *params[i].defaultValue;
-        params[i].type->validateBoxed(value);
-        values.push_back(params[i].type->copyBoxed(value));
+        const auto& value = i < arguments.size() ? arguments[i] : *params[i].m_defaultValue;
+        params[i].m_pType->validateBoxed(value);
+        values.push_back(params[i].m_pType->copyBoxed(value));
     }
     auto result = (*implementation)(signature.isConst() ? CObjectView(object) : receiver, values);
     if (signature.returnType().kind() == TypeKind::VOID_TYPE) {
@@ -120,8 +120,8 @@ template <class Base> class CRuntimeDefined : public Base, public detail::CRunti
     static_assert(std::derived_from<Base, CObject>);
     static_assert(!std::derived_from<Base, detail::CRuntimePropertyAccess>);
     struct CSlot {
-        const CProperty* property;
-        CRuntimeValue value;
+        const CProperty* m_pProperty;
+        CRuntimeValue m_value;
     };
     const CRuntimeDefinedClass* m_pDescriptor;
     memory::Vector<CSlot> m_slots;
@@ -139,17 +139,17 @@ template <class Base> class CRuntimeDefined : public Base, public detail::CRunti
     }
     const CSlot& slot(const CProperty& property) const {
         for (const auto& value : m_slots)
-            if (value.property == &property)
+            if (value.m_pProperty == &property)
                 return value;
         throw std::invalid_argument("runtime property does not belong to object layout");
     }
     void* runtimeAddress(const CProperty& property) override {
         // The native value is owned by this non-const instance. Ordinary
         // CProperty assignment/restore uses the descriptor's native contract.
-        return const_cast<void*>(slot(property).value.address());
+        return const_cast<void*>(slot(property).m_value.address());
     }
     const void* runtimeAddress(const CProperty& property) const override {
-        return slot(property).value.address();
+        return slot(property).m_value.address();
     }
 
 public:

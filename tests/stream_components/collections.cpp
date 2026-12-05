@@ -2,8 +2,8 @@
 
 void collection_boundaries() {
     auto marked = marked_collection('[', '+', ']');
-    CHECK(marked->boundaryContract().kind == StreamBoundaryKind::ENCLOSURE);
-    CHECK(counted_collection(varuint_index())->boundaryContract().kind ==
+    CHECK(marked->boundaryContract().m_kind == StreamBoundaryKind::ENCLOSURE);
+    CHECK(counted_collection(varuint_index())->boundaryContract().m_kind ==
           StreamBoundaryKind::ELEMENT_COUNT);
     THROWS(marked_collection('[', ']', ']'));
     CRecord a, b;

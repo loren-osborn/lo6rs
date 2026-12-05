@@ -11,9 +11,9 @@ namespace lo6rs::serialization::binary_detail {
 // own explicit capture/replay contract before it can participate.
 enum class RecoveryDocumentKind { TREE, GRAPH, DIRECT_OBJECT };
 struct CRecoveryProvenance final : COpaqueStreamProvenance {
-    RecoveryDocumentKind kind = RecoveryDocumentKind::TREE;
-    memory::Vector<std::string> strings;
-    memory::Vector<CBinaryClassLayout> classes;
+    RecoveryDocumentKind m_kind = RecoveryDocumentKind::TREE;
+    memory::Vector<std::string> m_strings;
+    memory::Vector<CBinaryClassLayout> m_classes;
     bool m_legacyResourceNames{};
 };
 // Direct bodies do not own the external object identity map. An opaque
@@ -23,25 +23,25 @@ struct CRecoveryProvenance final : COpaqueStreamProvenance {
 inline bool direct_opaque_shape(const CBinaryTypeLayout& type, std::size_t depth) {
     if (!depth)
         return false;
-    if (type.tag == "array" || type.tag == "sequence" || type.tag == "optional" ||
-        type.tag == "map" || type.tag == "bitfield" || type.tag == "member")
-        return std::all_of(type.children.begin(), type.children.end(), [&](const auto& child) {
+    if (type.m_tag == "array" || type.m_tag == "sequence" || type.m_tag == "optional" ||
+        type.m_tag == "map" || type.m_tag == "bitfield" || type.m_tag == "member")
+        return std::all_of(type.m_children.begin(), type.m_children.end(), [&](const auto& child) {
             return direct_opaque_shape(child, depth - 1);
         });
-    return type.children.empty() &&
-           (type.tag == "integer" || type.tag == "float" || type.tag == "bool" ||
-            type.tag == "string" || type.tag == "cstring" || type.tag == "named-enum" ||
-            type.tag == "resource-name" || type.tag == "bytes" || type.tag == "image-v1");
+    return type.m_children.empty() &&
+           (type.m_tag == "integer" || type.m_tag == "float" || type.m_tag == "bool" ||
+            type.m_tag == "string" || type.m_tag == "cstring" || type.m_tag == "named-enum" ||
+            type.m_tag == "resource-name" || type.m_tag == "bytes" || type.m_tag == "image-v1");
 }
 inline bool supports_recovery(const CBinaryConfiguration& f, const CContext& c) {
     const auto d = CBinaryConfiguration::dictionary();
-    return f.m_magic == d.m_magic && f.m_revision == d.m_revision && f.sections == d.sections &&
-           f.strings == d.strings && !f.m_classNames && !f.m_schemaStrings && !f.m_enumNames &&
-           !f.m_resourceNames && f.m_stringOffsets == d.m_stringOffsets && f.indices == d.indices &&
-           f.m_collectionCounts == d.m_collectionCounts && f.integers == d.integers &&
-           f.references == d.references && f.m_schemas == d.m_schemas && f.m_framing == d.m_framing &&
+    return f.m_magic == d.m_magic && f.m_revision == d.m_revision && f.m_sections == d.m_sections &&
+           f.m_strings == d.m_strings && !f.m_classNames && !f.m_schemaStrings && !f.m_enumNames &&
+           !f.m_resourceNames && f.m_stringOffsets == d.m_stringOffsets && f.m_indices == d.m_indices &&
+           f.m_collectionCounts == d.m_collectionCounts && f.m_integers == d.m_integers &&
+           f.m_references == d.m_references && f.m_schemas == d.m_schemas && f.m_framing == d.m_framing &&
            f.m_evolution == d.m_evolution && !f.m_describeType && !f.customComponents() &&
-           f.m_extraSections.empty() && f.m_sectionOrder.empty() && !c.format_state.has_value() &&
+           f.m_extraSections.empty() && f.m_sectionOrder.empty() && !c.m_formatState.has_value() &&
            !dynamic_property_schema();
 }
 } // namespace lo6rs::serialization::binary_detail

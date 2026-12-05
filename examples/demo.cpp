@@ -45,24 +45,24 @@ using ModelIndex = lo6rs::resources::CResourceIndex<models, true>;
 namespace lo6rs::serialization {
 template <class F> struct CCodec<demo::Point, F> {
     static void write(std::ostream& out, const demo::Point& p, const CContext& c) {
-        F::begin_write(out);
-        F::field_write(out, "X");
+        F::beginWrite(out);
+        F::fieldWrite(out, "X");
         CCodec<float, F>::write(out, p.x, c);
-        F::field_end_write(out);
-        F::field_write(out, "Y");
+        F::fieldEndWrite(out);
+        F::fieldWrite(out, "Y");
         CCodec<float, F>::write(out, p.y, c);
-        F::field_end_write(out);
-        F::end_write(out);
+        F::fieldEndWrite(out);
+        F::endWrite(out);
     }
     static demo::Point read(std::istream& in, const CContext& c) {
-        F::begin_read(in);
-        F::field_read(in, "X");
+        F::beginRead(in);
+        F::fieldRead(in, "X");
         auto x = CCodec<float, F>::read(in, c);
-        F::field_end_read(in);
-        F::field_read(in, "Y");
+        F::fieldEndRead(in);
+        F::fieldRead(in, "Y");
         auto y = CCodec<float, F>::read(in, c);
-        F::field_end_read(in);
-        F::end_read(in);
+        F::fieldEndRead(in);
+        F::endRead(in);
         return {x, y};
     }
 };
@@ -193,8 +193,8 @@ int main(int argc, char** argv) {
                 if (copy.health != hero.health || copy.model.index() != hero.model.index() ||
                     copy.target != &guard)
                     return 1;
-                std::cout << format->label << ": " << data.str().size() << " bytes\n";
-                if (format->human_readable)
+                std::cout << format->m_label << ": " << data.str().size() << " bytes\n";
+                if (format->m_humanReadable)
                     std::cout << data.str();
             }
             if (demo::models().resident(soldier) || demo::textures().resident(texture))

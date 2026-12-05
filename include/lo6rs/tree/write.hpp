@@ -38,8 +38,8 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
         if (auto data = object->genericData(); data && data->m_unknownClassName) {
             auto& name = *data->m_unknownClassName;
             auto pBase = data->m_pUnknownBase;
-            if (child.unknown_classes != UnknownClassPolicy::PRESERVE ||
-                !detail::recoverable_tree_class(f) || data->format != f.id || !pBase ||
+            if (child.m_unknownClasses != UnknownClassPolicy::PRESERVE ||
+                !detail::recoverable_tree_class(f) || data->m_format != f.m_id || !pBase ||
                 !cls.isA(*pBase) || (pDeclared && !pBase->isA(*pDeclared)) ||
                 !detail::allow_unknown_class(name, *pBase, child))
                 throw CError("unresolved tree class cannot be written: " + std::string(name));
@@ -49,7 +49,7 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
             return;
         }
         const auto& names = detail::graph_class_name(cls, child);
-        auto name = f.human_readable ? names.m_human : names.m_programmatic;
+        auto name = f.m_humanReadable ? names.m_human : names.m_programmatic;
         if (cls.recoveryOnly() || name.empty() || detail::graph_class(name, f, child) != &cls ||
             (child.m_allowGraphClass && !child.m_allowGraphClass(cls)))
             throw CError("unregistered or rejected tree class");
@@ -60,13 +60,13 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
     };
     c.m_writeObjectEdge = [&](std::ostream& out, CObjectWriteEdge edge,
                               const CContext& child) -> std::optional<std::string> {
-        if (edge.object &&
-            (edge.kind == ObjectEdgeKind::BORROWED || edge.kind == ObjectEdgeKind::WEAK))
+        if (edge.m_pObject &&
+            (edge.m_kind == ObjectEdgeKind::BORROWED || edge.m_kind == ObjectEdgeKind::WEAK))
             throw CError("tree cannot represent a non-owning object reference");
-        if (edge.kind == ObjectEdgeKind::SHARED)
-            write_node(out, edge.object, child.nested(), &edge.m_pDeclaredClass());
+        if (edge.m_kind == ObjectEdgeKind::SHARED)
+            write_node(out, edge.m_pObject, child.nested(), &edge.m_pDeclaredClass());
         else
-            write_node(out, edge.object, child, &edge.m_pDeclaredClass());
+            write_node(out, edge.m_pObject, child, &edge.m_pDeclaredClass());
         return std::nullopt;
     };
     // Stage the complete document so an alias or invalid property does not
@@ -80,8 +80,8 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
             throw CError("null tree root");
         auto before = remaining;
         write_node(out, root, c, nullptr);
-        if (f.tree_finish_write)
-            f.tree_finish_write(out);
+        if (f.m_pTreeFinishWrite)
+            f.m_pTreeFinishWrite(out);
         if (remaining >= before)
             throw CError("tree section writer made no progress");
     }

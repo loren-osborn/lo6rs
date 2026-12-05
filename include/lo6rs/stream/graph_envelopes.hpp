@@ -33,7 +33,7 @@ public:
         return detail::read_graph_table(in, f, c);
     }
     void finishBody(std::istream& in, const CFormat& f, const CContext&) const override {
-        f.sequence_item_read(in);
+        f.m_pSequenceItemRead(in);
     }
     void finish(std::istream& in, const CFormat& f, const CContext&) const override {
         detail::finish_graph_table(in, f);
@@ -64,12 +64,12 @@ public:
         m_pCount->write(out, records.size());
         for (const auto& record : records) {
             if (c.m_pBinaryDocument)
-                c.m_pBinaryDocument->writeClass(out, record.reference.name, c);
+                c.m_pBinaryDocument->writeClass(out, record.m_reference.m_name, c);
             else
-                detail::graph_string(out, record.reference.name, f, c);
-            detail::graph_identity_write(out, record.reference.identity, f, c);
+                detail::graph_string(out, record.m_reference.m_name, f, c);
+            detail::graph_identity_write(out, record.m_reference.m_identity, f, c);
             write_framed_value(*m_pBody, out, c, [&](std::ostream& payload) {
-                detail::literal(payload, record.body);
+                detail::literal(payload, record.m_body);
             });
         }
     }
@@ -82,10 +82,10 @@ public:
         auto remaining = c.m_maxGraphBytes;
         for (std::size_t i = 0; i < n; ++i) {
             CInlineGraphRecord record;
-            record.reference.name = c.m_pBinaryDocument ? c.m_pBinaryDocument->readClass(in, c)
+            record.m_reference.m_name = c.m_pBinaryDocument ? c.m_pBinaryDocument->readClass(in, c)
                                                       : detail::graph_string(in, f, c);
-            record.reference.identity = detail::graph_identity_read(in, f, c);
-            for (auto size : {record.reference.name.size(), record.reference.identity.size()}) {
+            record.m_reference.m_identity = detail::graph_identity_read(in, f, c);
+            for (auto size : {record.m_reference.m_name.size(), record.m_reference.m_identity.size()}) {
                 if (size > remaining)
                     throw CError("graph envelope staging limit exceeded");
                 remaining -= size;
@@ -97,7 +97,7 @@ public:
                     if (!remaining)
                         throw CError("graph envelope staging limit exceeded");
                     --remaining;
-                    record.body.push_back(static_cast<char>(b));
+                    record.m_body.push_back(static_cast<char>(b));
                 }
             });
             records.push_back(std::move(record));

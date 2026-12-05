@@ -90,7 +90,7 @@ bool exercise(const std::uint8_t* data, std::size_t size, std::string* failure =
     if (mode & 16)
         c.select(FuzzNode::staticClassInfo(), "old");
     if (mode & 32) {
-        c.unknown_classes = UnknownClassPolicy::PRESERVE;
+        c.m_unknownClasses = UnknownClassPolicy::PRESERVE;
         c.m_allowUnknownGraphClass = [](std::string_view, const CClassInfo& base) {
             return &base == &FuzzNode::staticClassInfo();
         };
@@ -100,11 +100,11 @@ bool exercise(const std::uint8_t* data, std::size_t size, std::string* failure =
         // Its complete bounded document, schema inspection and known-class
         // opaque recovery are separate entry points.
         if ((mode & 6) == 6) {
-            c.unknown_classes = UnknownClassPolicy::REJECT;
+            c.m_unknownClasses = UnknownClassPolicy::REJECT;
             c.m_unknownFields = UnknownFieldPolicy::REJECT;
             c.m_promoteUnknownProperties = false;
             if ((mode & binary_recovery_mode) == binary_recovery_mode) {
-                c.profiles.clear();
+                c.m_profiles.clear();
                 const auto& binary = default_stream_binary();
                 if (mode & forest_mode)
                     (void)binary.read_tree_section_permissive<FuzzNode, FuzzRoot>(in, size - 1, c);
@@ -159,12 +159,12 @@ std::vector<std::string> seeds(std::vector<std::string>& conflicting,
         std::ostringstream tree;
         write_object(tree, node, *f, bounded());
         result.push_back(std::string(1, char(mode)) + tree.str());
-        if (f->human_readable) {
+        if (f->m_humanReadable) {
             auto recovered = tree.str();
             auto closing = recovered.rfind('}');
             if (closing == std::string::npos)
                 throw std::runtime_error("no object closing delimiter in text corpus");
-            auto collection = f->sequence_has_item ? "[1.25;0.1;]" : "[2;1.25;0.1;]";
+            auto collection = f->m_pSequenceHasItem ? "[1.25;0.1;]" : "[2;1.25;0.1;]";
             recovered.insert(closing, std::string("\n\"Future Integer\" = 9007199254740993;\n") +
                                           "\"Future Fraction\" = 0.10000000000000001;\n" +
                                           "\"Future Collection\" = " + collection + ";\n" +
@@ -189,7 +189,7 @@ std::vector<std::string> seeds(std::vector<std::string>& conflicting,
             std::ostringstream graph;
             write_graph(graph, root, *f, c);
             result.push_back(std::string(1, char(mode | 1 | addressed)) + graph.str());
-            if (f->human_readable) {
+            if (f->m_humanReadable) {
                 auto future = graph.str();
                 auto pos = future.find("\"Fuzz Node\"");
                 if (pos == std::string::npos)
@@ -205,11 +205,11 @@ std::vector<std::string> seeds(std::vector<std::string>& conflicting,
                     // Rename only the first node, including its weak and shared
                     // aliases. The second node must remain a known Fuzz Node.
                     std::istringstream reference(future.substr(pos));
-                    auto ref = f->m_pInlineGraph->read_reference(reference, c);
+                    auto ref = f->m_pInlineGraph->m_pReadReference(reference, c);
                     std::ostringstream before, after;
-                    f->m_pInlineGraph->write_reference(before, ref, c);
-                    ref.name = "Future Node";
-                    f->m_pInlineGraph->write_reference(after, ref, c);
+                    f->m_pInlineGraph->m_pWriteReference(before, ref, c);
+                    ref.m_name = "Future Node";
+                    f->m_pInlineGraph->m_pWriteReference(after, ref, c);
                     const auto old_token = before.str(), new_token = after.str();
                     std::size_t replaced = 0;
                     for (; (pos = future.find(old_token, pos)) != std::string::npos;
@@ -241,7 +241,7 @@ std::vector<std::string> seeds(std::vector<std::string>& conflicting,
         // A forest may have a valid prefix, but a partial second root must fail.
         truncated_forests.push_back(std::string(1, char(mode | forest_mode)) + owning.str() +
                                     second_root.substr(0, second_root.size() / 2));
-        if (f->human_readable) {
+        if (f->m_humanReadable) {
             auto future = owning.str();
             auto pos = future.find("\"Fuzz Node\"");
             if (pos == std::string::npos)

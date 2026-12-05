@@ -13,9 +13,9 @@ memory::Vector<std::int32_t> unreachable_residents(const CResourceList& list,
                                                    const memory::Vector<std::int32_t>& residents,
                                                    Edges edges) {
     struct CTrial {
-        std::uint32_t count;
-        memory::Vector<std::int32_t> edges;
-        bool marked = false;
+        std::uint32_t m_count;
+        memory::Vector<std::int32_t> m_edges;
+        bool m_marked = false;
     };
     // Keep sparse counts for residents and their targets, including unloaded
     // targets. The number of tombstones does not determine scratch space.
@@ -28,31 +28,31 @@ memory::Vector<std::int32_t> unreachable_residents(const CResourceList& list,
             if (!list.validId(d))
                 throw std::logic_error("inconsistent same-list edge visitor");
             auto& target = trial.try_emplace(d, CTrial{list.count(d), {}}).first->second;
-            if (!target.count)
+            if (!target.m_count)
                 throw std::logic_error("inconsistent same-list edge visitor");
-            --target.count;
-            trial.at(i).edges.push_back(d);
+            --target.m_count;
+            trial.at(i).m_edges.push_back(d);
         });
     memory::Vector<std::int32_t> work;
     for (auto& [id, node] : trial)
-        if (node.count) {
-            node.marked = true;
+        if (node.m_count) {
+            node.m_marked = true;
             work.push_back(id);
         }
     while (!work.empty()) {
         auto i = work.back();
         work.pop_back();
-        for (auto d : trial.at(i).edges) {
+        for (auto d : trial.at(i).m_edges) {
             auto& node = trial.at(d);
-            if (!node.marked) {
-                node.marked = true;
+            if (!node.m_marked) {
+                node.m_marked = true;
                 work.push_back(d);
             }
         }
     }
     memory::Vector<std::int32_t> doomed;
     for (auto i : residents)
-        if (!trial.at(i).marked)
+        if (!trial.at(i).m_marked)
             doomed.push_back(i);
     return doomed;
 }

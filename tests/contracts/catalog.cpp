@@ -190,7 +190,7 @@ CASE(failed_setter_keeps_both_counts) {
     Fixture f;
     Ref r(0);
     auto result = r.try_set(1, [](auto&, int, int) { throw std::runtime_error("veto"); });
-    CHECK(!result.success && result.error && r.index() == 0 && f.list.count(0) == 1 &&
+    CHECK(!result.m_success && result.m_error && r.index() == 0 && f.list.count(0) == 1 &&
           f.list.count(1) == 0 && f.loads == 0);
 }
 CASE(invalid_setter_does_not_invoke_callback) {
@@ -198,14 +198,14 @@ CASE(invalid_setter_does_not_invoke_callback) {
     Ref r(0);
     bool called = false;
     auto result = r.try_set(7, [&](auto&, int, int) { called = true; });
-    CHECK(!result.success && !called && r.index() == 0 && f.list.count(0) == 1);
+    CHECK(!result.m_success && !called && r.index() == 0 && f.list.count(0) == 1);
 }
 CASE(same_index_assignment_is_noop) {
     Fixture f;
     Ref r(0);
     bool called = false;
     auto result = r.try_set(0, [&](auto&, int, int) { called = true; });
-    CHECK(result.success && !called && f.list.count(0) == 1 && f.loads == 0);
+    CHECK(result.m_success && !called && f.list.count(0) == 1 && f.loads == 0);
 }
 CASE(setter_retains_new_before_releasing_old) {
     Fixture f;
@@ -214,7 +214,7 @@ CASE(setter_retains_new_before_releasing_old) {
         CHECK(property.index() == old && old == 0 && next == 1 && f.list.count(0) == 1 &&
               f.list.count(1) == 1);
     });
-    CHECK(result.success && r.index() == 1 && f.list.count(0) == 0 && f.list.count(1) == 1 &&
+    CHECK(result.m_success && r.index() == 1 && f.list.count(0) == 0 && f.list.count(1) == 1 &&
           f.loads == 0);
 }
 CASE(null_assignment_releases_without_unloading) {
@@ -222,7 +222,7 @@ CASE(null_assignment_releases_without_unloading) {
     Ref r(0);
     f.list.preload(0);
     auto result = r.try_set(-1, [](auto&, int, int) {});
-    CHECK(result.success && !r && f.list.count(0) == 0 && f.list.resident(0));
+    CHECK(result.m_success && !r && f.list.count(0) == 0 && f.list.resident(0));
 }
 CASE(static_seal_preserves_catalog) {
     StaticResourceList<int, Tag> list({"static", "Static"});

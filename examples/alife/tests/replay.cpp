@@ -128,11 +128,11 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                                                         const CClassInfo& base) {
                     return name == "Future wall" && &base == &Terrain::staticClassInfo();
                 };
-                recovery.unknown_classes = UnknownClassPolicy::PRESERVE;
+                recovery.m_unknownClasses = UnknownClassPolicy::PRESERVE;
                 recovery.m_unknownPropertyCandidates =
                     [](const CUnknownPropertySet&, const CUnknownProperty& property,
                        const CFormat&) -> memory::Vector<TypePtr> {
-                    if (property.name == "Current HP")
+                    if (property.m_name == "Current HP")
                         return {integer_type<int>(1, 100)};
                     return {};
                 };
@@ -158,9 +158,9 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 auto hp = evidence->m_pUnknownDefinitions->find("Current HP");
                 require(hp && hp->m_observedInstances == 1 && hp->m_pSuggestedType,
                         "unknown terrain HP candidate missing");
-                auto field = std::find_if(evidence->properties.begin(), evidence->properties.end(),
-                                          [](const auto& p) { return p.key == "Current HP"; });
-                require(field != evidence->properties.end() && field->m_pPromoted &&
+                auto field = std::find_if(evidence->m_properties.begin(), evidence->m_properties.end(),
+                                          [](const auto& p) { return p.m_key == "Current HP"; });
+                require(field != evidence->m_properties.end() && field->m_pPromoted &&
                             field->m_pPromoted->get<int>() ==
                                 dynamic_cast<const Wall&>(*original.terrain.front()).hp,
                         "unknown terrain HP promotion failed");
@@ -173,7 +173,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                         "ordinary inferred terrain reflection failed");
                 editor::CCommandModel recovery_commands(recovered_editor);
                 const auto edit_result = recovery_commands.execute("set \"Current HP\" 7");
-                require(edit_result.message.empty() &&
+                require(edit_result.m_message.empty() &&
                             lo6rs::memory::any_cast<int>(reflected_hp.boxed()) == 7,
                         "ordinary inferred terrain command edit failed");
                 require(recovered_editor.undo() &&
@@ -264,11 +264,11 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 // A separate reflected image document exercises the semantic
                 // image property without changing ordinary level/save schemas.
                 TerrainPreview preview;
-                preview.image.width = asset_source.width;
-                preview.image.height = asset_source.height;
-                preview.image.format = PixelFormat::INDEXED8;
-                preview.image.m_palette.bytes = {0, 0, 0, 255, 255, 255, 255, 255};
-                preview.image.m_pixels.bytes.assign(expected_preview.begin(), expected_preview.end());
+                preview.image.m_width = asset_source.width;
+                preview.image.m_height = asset_source.height;
+                preview.image.m_format = PixelFormat::INDEXED8;
+                preview.image.m_palette.m_bytes = {0, 0, 0, 255, 255, 255, 255, 255};
+                preview.image.m_pixels.m_bytes.assign(expected_preview.begin(), expected_preview.end());
                 preview.boundary = {{0, 0},
                                     {asset_source.width, 0},
                                     {asset_source.width, asset_source.height},
@@ -278,7 +278,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 for (auto f : formats()) {
                     std::stringstream bytes;
                     std::shared_ptr<TerrainPreview> copy;
-                    if (f->tree_class_read || f->m_pTreeClassContextRead) {
+                    if (f->m_pTreeClassRead || f->m_pTreeClassContextRead) {
                         write_tree(bytes, preview, *f, context());
                         copy = std::dynamic_pointer_cast<TerrainPreview>(
                             read_tree(bytes, *f, context()));
@@ -294,11 +294,11 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                     editor::CSession image_editor;
                     image_editor.select(*copy);
                     image_editor.edit("image", CImage{});
-                    require(copy->image.width == 0 && image_editor.undo() &&
+                    require(copy->image.m_width == 0 && image_editor.undo() &&
                                 copy->image == preview.image,
                             "terrain image replacement/undo failed");
                     image_editor.editPath("boundary", {1, 0}, asset_source.width - 1);
-                    require(copy->boundary[1].x == asset_source.width - 1 && image_editor.undo() &&
+                    require(copy->boundary[1].m_x == asset_source.width - 1 && image_editor.undo() &&
                                 copy->boundary == preview.boundary,
                             "terrain polygon coordinate edit/undo failed");
                 }
@@ -353,7 +353,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 recovery.m_unknownPropertyCandidates =
                     [](const CUnknownPropertySet&, const CUnknownProperty& property,
                        const CFormat&) -> memory::Vector<TypePtr> {
-                    if (property.name == "Future rating")
+                    if (property.m_name == "Future rating")
                         return {integer_type<int>(), float_type<double>()};
                     return {};
                 };
@@ -370,8 +370,8 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 require(rating && rating->m_observedInstances == 2 && rating->m_pSuggestedType &&
                             rating->m_pSuggestedType->nativeType() == typeid(double),
                         "whole-level population rating inference failed");
-                require(baseline->properties.front().m_pPromoted->get<double>() == 12 &&
-                            running->properties.front().m_pPromoted->get<double>() == 2.5,
+                require(baseline->m_properties.front().m_pPromoted->get<double>() == 12 &&
+                            running->m_properties.front().m_pPromoted->get<double>() == 2.5,
                         "level rating promotion failed");
                 // Recovery-only fixture; never simulate or replace the live game.
             }

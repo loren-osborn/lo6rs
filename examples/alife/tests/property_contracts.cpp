@@ -50,9 +50,9 @@ void test_dynamic_properties() {
             Bookmark restored;
             read_object(out, restored, *f, context());
             require(restored.position.x == 7 && restored.position.y == 12 &&
-                        restored.dynamicProperty("Suggested wall").value.get<WallRef>().index() ==
+                        restored.dynamicProperty("Suggested wall").m_value.get<WallRef>().index() ==
                             gate &&
-                        restored.dynamicProperty("Label").value.get<std::string>() == "North" &&
+                        restored.dynamicProperty("Label").m_value.get<std::string>() == "North" &&
                         !restored.genericData() && wall_types().count(gate) == count + 2 &&
                         !wall_types().resident(gate),
                     "dynamic property persistence or retention");
@@ -60,12 +60,12 @@ void test_dynamic_properties() {
             edit.select(restored);
             edit.addDynamic("Priority", "priority", 2);
             edit.edit("Priority", 7);
-            require(restored.dynamicProperty("Priority").value.get<int>() == 7 && edit.undo() &&
-                        restored.dynamicProperty("Priority").value.get<int>() == 2,
+            require(restored.dynamicProperty("Priority").m_value.get<int>() == 7 && edit.undo() &&
+                        restored.dynamicProperty("Priority").m_value.get<int>() == 2,
                     "ordinary dynamic editor undo");
             edit.eraseDynamic("Suggested wall");
             require(edit.undo() &&
-                        restored.dynamicProperty("Suggested wall").value.get<WallRef>().index() ==
+                        restored.dynamicProperty("Suggested wall").m_value.get<WallRef>().index() ==
                             gate,
                     "dynamic erase/undo");
         }

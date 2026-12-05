@@ -44,12 +44,12 @@ The same implementation accepts a different configuration. For instance:
 
 ```cpp
 auto configuration = CBinaryConfiguration::dictionary();
-configuration.sections = {BinarySection::CLASSES, BinarySection::OBJECTS,
+configuration.m_sections = {BinarySection::CLASSES, BinarySection::OBJECTS,
                           BinarySection::STRINGS};
-configuration.strings = StringRepresentation::LENGTH_VARUINT;
+configuration.m_strings = StringRepresentation::LENGTH_VARUINT;
 configuration.m_schemaStrings = StringRepresentation::TERMINATED;
 configuration.m_classNames = StringRepresentation::DICTIONARY;
-configuration.integers = BinaryIntegerEncoding::ZIGZAG_VARUINT;
+configuration.m_integers = BinaryIntegerEncoding::ZIGZAG_VARUINT;
 configuration.m_collectionCounts = BinaryIndexEncoding::FIXED32;
 configuration.m_stringOffsets = BinaryOffsetEncoding::FIXED64;
 CCompiledBinaryFormat custom(configuration);
@@ -288,7 +288,7 @@ CCompiledBinaryFormat packed(CBinaryConfiguration::packed());
 // Same packed graph/tree bytes as format<Binary>(), including legacy string IDs.
 auto historic = CBinaryConfiguration::packed();
 historic.m_schemas = BinarySchemaSource::VERSIONED_EXTERNAL;
-historic.strings = StringRepresentation::TERMINATED;
+historic.m_strings = StringRepresentation::TERMINATED;
 historic.m_classVersions.emplace("Creature", 7);
 CCompiledBinaryFormat versioned(historic);
 ```

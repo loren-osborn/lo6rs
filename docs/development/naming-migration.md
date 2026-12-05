@@ -1131,3 +1131,312 @@ All twelve rebuilt GCC regressions passed, including the configured binary,
 stream components, contextual-sequence and framed unknown-value suites. The
 ALife demo compiled. The eighteen representative Clang syntax checks passed
 (with the correct configuration header for each specialized format).
+
+## Aggregate fields: recovered and qualified tranche
+
+The 218-field recovery patch has been reconciled with the template-dependent
+call sites, followed by eleven additional fields in filesystem discovery and
+script class declarations. Adapter consumers use the new token and description
+field names. ALife's native creature coordinates are still unrenamed; its
+distance helper has an overload for the newly named `CPoint2<int>` coordinates.
+The explicit string/character literal sequences in 208 affected C++ files
+were unchanged. This does not prove macro-derived wire-name compatibility.
+
+Sixteen rebuilt GCC core CTest entries passed, including configured binary,
+stream components, graph, contextual sequences, framed unknown recovery,
+metadata, geometry, filesystem catalog and script class declarations.
+Both actual LO6RS JavaScript conformance tests passed (Node/V8 with its
+SDK, Duktape using the existing explicit Debian 2.7 ABI option). The
+expanded Clang syntax sweep corrected outstanding references; both adapter
+implementations passed strict syntax checks. Lua's headers were unavailable.
+The full core build was interrupted in favor of targeted builds, and the
+full test suite and CI matrix have not been qualified.
+
+| Declaring type | Previous member | New member |
+| --- | --- | --- |
+| `CBinaryConfiguration` | `index_component` | `m_pIndexComponent` |
+| `CBinaryConfiguration` | `indices` | `m_indices` |
+| `CBinaryConfiguration` | `integers` | `m_integers` |
+| `CBinaryConfiguration` | `references` | `m_references` |
+| `CBinaryConfiguration` | `sections` | `m_sections` |
+| `CBinaryConfiguration` | `strings` | `m_strings` |
+| `COperation` | `context` | `m_context` |
+| `COperation` | `session` | `m_session` |
+| `CParsed` | `info` | `m_info` |
+| `CParsed` | `objects` | `m_objects` |
+| `CDocumentTransport` | `extent` | `m_extent` |
+| `CParsedSections` | `header` | `m_header` |
+| `CParsedSections` | `sections` | `m_sections` |
+| `CStreamBinaryHeader` | `flags` | `m_flags` |
+| `CStreamBinaryHeader` | `offsets` | `m_offsets` |
+| `CStreamBinaryHeader` | `total` | `m_total` |
+| `CBinaryClassLayout` | `name` | `m_name` |
+| `CBinaryClassLayout` | `parent` | `m_parent` |
+| `CBinaryClassLayout` | `properties` | `m_properties` |
+| `CBinaryDocumentInfo` | `classes` | `m_classes` |
+| `CBinaryDocumentInfo` | `size` | `m_size` |
+| `CBinaryDocumentInfo` | `strings` | `m_strings` |
+| `CBinaryPropertyLayout` | `name` | `m_name` |
+| `CBinaryPropertyLayout` | `type` | `m_type` |
+| `CBinaryTypeLayout` | `children` | `m_children` |
+| `CBinaryTypeLayout` | `tag` | `m_tag` |
+| `CSectionLayout` | `plan` | `m_plan` |
+| `CSectionLayout` | `slots` | `m_slots` |
+| `CRecoveryProvenance` | `classes` | `m_classes` |
+| `CRecoveryProvenance` | `kind` | `m_kind` |
+| `CRecoveryProvenance` | `strings` | `m_strings` |
+| `CDocumentConfiguration` | `profile` | `m_profile` |
+| `COperation` | `context` | `m_context` |
+| `COperation` | `session` | `m_session` |
+| `CStreamConfiguration` | `grammar` | `m_grammar` |
+| `CStreamConfiguration` | `text_syntax` | `m_textSyntax` |
+| `CStreamConfiguration` | `values` | `m_values` |
+| `CEntry` | `graph_index` | `m_graphIndex` |
+| `CEntry` | `state` | `m_state` |
+| `CGraphNode` | `identity` | `m_identity` |
+| `CGraphNode` | `object` | `m_pObject` |
+| `CPropertySnapshot` | `property` | `m_pProperty` |
+| `CPropertySnapshot` | `value` | `m_value` |
+| `CMethodBinding` | `implementation` | `m_implementation` |
+| `CMethodBinding` | `signature` | `m_pSignature` |
+| `CSlot` | `property` | `m_pProperty` |
+| `CSlot` | `value` | `m_value` |
+| `CCommandResult` | `message` | `m_message` |
+| `CChange` | `after` | `m_after` |
+| `CChange` | `before` | `m_before` |
+| `CChange` | `object` | `m_object` |
+| `CChange` | `target` | `m_target` |
+| `CApplied` | `index` | `m_index` |
+| `CApplied` | `previous` | `m_previous` |
+| `CMutationScope` | `flag` | `m_flag` |
+| `CField` | `dynamic` | `m_dynamic` |
+| `CField` | `inferred` | `m_inferred` |
+| `CField` | `name` | `m_name` |
+| `CField` | `presentation` | `m_presentation` |
+| `CField` | `type` | `m_pType` |
+| `CField` | `value` | `m_value` |
+| `CComposite` | `control` | `m_control` |
+| `CComposite` | `name` | `m_name` |
+| `CComposite` | `owner` | `m_pOwner` |
+| `CEntry` | `backend` | `m_backend` |
+| `CEntry` | `editor` | `m_editor` |
+| `CEntry` | `property` | `m_pProperty` |
+| `CEntry` | `type` | `m_pType` |
+| `CPending` | `file` | `m_file` |
+| `CPending` | `name` | `m_name` |
+| `CContext` | `field` | `m_field` |
+| `CContext` | `objects` | `m_objects` |
+| `CContext` | `profiles` | `m_profiles` |
+| `CObjectReadEdge` | `kind` | `m_kind` |
+| `CObjectWriteEdge` | `kind` | `m_kind` |
+| `CObjectWriteEdge` | `object` | `m_pObject` |
+| `CTextSyntax` | `separator` | `m_separator` |
+| `CFormat` | `generic_reference_scan` | `m_genericReferenceScan` |
+| `CFormat` | `human_readable` | `m_humanReadable` |
+| `CFormat` | `id` | `m_id` |
+| `CFormat` | `label` | `m_label` |
+| `CFormat` | `named_enumerations` | `m_namedEnumerations` |
+| `CFormat` | `opaque_context_key` | `m_pOpaqueContextKey` |
+| `CFormat` | `type` | `m_type` |
+| `CFormat` | `write_generic` | `m_pWriteGeneric` |
+| `CFieldHeader` | `key` | `m_key` |
+| `CFieldLayout` | `header` | `m_header` |
+| `CFieldLayout` | `prefix` | `m_prefix` |
+| `CGenericData` | `format` | `m_format` |
+| `CGenericData` | `layout` | `m_layout` |
+| `CGenericData` | `order` | `m_order` |
+| `CGenericData` | `properties` | `m_properties` |
+| `CGenericData` | `schema` | `m_schema` |
+| `CGenericProperty` | `key` | `m_key` |
+| `CGenericProperty` | `value` | `m_value` |
+| `CGenericValue` | `children` | `m_children` |
+| `CGenericValue` | `kind` | `m_kind` |
+| `CObjectLayout` | `fields` | `m_fields` |
+| `CInlineGraphRecord` | `body` | `m_body` |
+| `CInlineGraphRecord` | `reference` | `m_reference` |
+| `CInlineGraphReference` | `identity` | `m_identity` |
+| `CInlineGraphReference` | `name` | `m_name` |
+| `CNamedFieldLayoutCodec` | `begin` | `m_pBegin` |
+| `CNamedFieldLayoutCodec` | `end` | `m_pEnd` |
+| `CNamedFieldLayoutCodec` | `field` | `m_pField` |
+| `CSerializationFieldContext` | `name` | `m_name` |
+| `CSerializationFieldContext` | `owner` | `m_pOwner` |
+| `CSerializationFieldContext` | `property` | `m_pProperty` |
+| `CSerializationFieldContext` | `type` | `m_pType` |
+| `CStreamIntegerShape` | `bytes` | `m_bytes` |
+| `CPoint2` | `x` | `m_x` |
+| `CPoint2` | `y` | `m_y` |
+| `CRgba8` | `a` | `m_a` |
+| `CRgba8` | `b` | `m_b` |
+| `CRgba8` | `g` | `m_g` |
+| `CRgba8` | `r` | `m_r` |
+| `CGraphOperationPlan` | `identity` | `m_identity` |
+| `CSnapshot` | `field` | `m_field` |
+| `CSnapshot` | `object` | `m_pObject` |
+| `CPopulation` | `base` | `m_pBase` |
+| `CPopulation` | `members` | `m_members` |
+| `CByteBuffer` | `bytes` | `m_bytes` |
+| `CImage` | `format` | `m_format` |
+| `CImage` | `height` | `m_height` |
+| `CImage` | `width` | `m_width` |
+| `CEntry` | `name` | `m_name` |
+| `CEntry` | `value` | `m_value` |
+| `CSuppressExtraction` | `before` | `m_before` |
+| `CTranslationEntry` | `key` | `m_key` |
+| `CNode` | `attribute` | `m_attribute` |
+| `CNode` | `children` | `m_children` |
+| `CNode` | `details` | `m_details` |
+| `CNode` | `kind` | `m_kind` |
+| `CNode` | `raw_metadata` | `m_rawMetadata` |
+| `CNode` | `references` | `m_references` |
+| `CMetadataDefinition` | `name` | `m_name` |
+| `CMetadataDefinition` | `required` | `m_required` |
+| `CMetadataDefinition` | `target` | `m_target` |
+| `CMetadataDefinition` | `type` | `m_pType` |
+| `CMetadataValue` | `key` | `m_key` |
+| `CMetadataValue` | `type` | `m_pType` |
+| `CMetadataValue` | `value` | `m_value` |
+| `CCompatibilityProfile` | `fields` | `m_fields` |
+| `CCompatibilityProfile` | `name` | `m_name` |
+| `CSerializedField` | `property` | `m_property` |
+| `CSerializedField` | `type` | `m_pType` |
+| `CDynamicProperty` | `key` | `m_key` |
+| `CDynamicProperty` | `tag` | `m_tag` |
+| `CDynamicProperty` | `value` | `m_value` |
+| `CDynamicPropertyType` | `tag` | `m_tag` |
+| `CDynamicPropertyType` | `type` | `m_pType` |
+| `CNamedParameter` | `defaultValue` | `m_defaultValue` |
+| `CNamedParameter` | `type` | `m_pType` |
+| `CObjectRef` | `object` | `m_pObject` |
+| `CObjectRef` | `readOnly` | `m_readOnly` |
+| `CParameter` | `defaultValue` | `m_defaultValue` |
+| `CParameter` | `passing` | `m_passing` |
+| `CParameter` | `type` | `m_pType` |
+| `CBitfieldMember` | `name` | `m_name` |
+| `CBitfieldMember` | `offset` | `m_offset` |
+| `CBitfieldMember` | `type` | `m_pType` |
+| `CBitfieldMember` | `width` | `m_width` |
+| `CNumericBounds` | `maximum` | `m_maximum` |
+| `CNumericBounds` | `minimum` | `m_minimum` |
+| `CEntry` | `count` | `m_count` |
+| `CEntry` | `load` | `m_load` |
+| `CEntry` | `loading` | `m_loading` |
+| `CEntry` | `name` | `m_name` |
+| `CEntry` | `next` | `m_next` |
+| `CEntry` | `object` | `m_pObject` |
+| `CEntry` | `previous` | `m_previous` |
+| `CLoadingFlag` | `flag` | `m_flag` |
+| `CPurgeScope` | `flag` | `m_flag` |
+| `CTrial` | `count` | `m_count` |
+| `CTrial` | `edges` | `m_edges` |
+| `CTrial` | `marked` | `m_marked` |
+| `CLoadingScope` | `previous` | `m_pPrevious` |
+| `CSetResourceResult` | `error` | `m_error` |
+| `CSetResourceResult` | `index` | `m_index` |
+| `CSetResourceResult` | `success` | `m_success` |
+| `CClassRecord` | `metadata` | `m_metadata` |
+| `CClassRecord` | `methods` | `m_methods` |
+| `CClassRecord` | `parent` | `m_parent` |
+| `CClassRecord` | `properties` | `m_properties` |
+| `CMethodRecord` | `callable` | `m_callable` |
+| `CMethodRecord` | `method` | `m_method` |
+| `CPropertyRecord` | `initial` | `m_initial` |
+| `CPropertyRecord` | `metadata` | `m_metadata` |
+| `CPropertyRecord` | `type` | `m_type` |
+| `CDescription` | `methods` | `m_methods` |
+| `CDescription` | `properties` | `m_properties` |
+| `CListToken` | `index` | `m_index` |
+| `CListToken` | `list` | `m_pList` |
+| `CObjectToken` | `id` | `m_id` |
+| `CBoundField` | `adapter` | `m_pAdapter` |
+| `CBoundField` | `name` | `m_name` |
+| `CBoundField` | `property` | `m_pProperty` |
+| `CPopulation` | `definitions` | `m_pDefinitions` |
+| `CPopulation` | `fields` | `m_fields` |
+| `CPopulation` | `members` | `m_members` |
+| `CPopulation` | `samples` | `m_samples` |
+| `CPopulation` | `unknown` | `m_pUnknown` |
+| `CStreamBoundary` | `kind` | `m_kind` |
+| `CStreamSectionSpec` | `name` | `m_name` |
+| `CStreamStringServices` | `indices` | `m_pIndices` |
+| `CStreamStringServices` | `pool` | `m_pPool` |
+| `CStreamStringServices` | `sections` | `m_pSections` |
+| `CStreamValueConfiguration` | `integers` | `m_pIntegers` |
+| `CStreamValueConfiguration` | `strings` | `m_pStrings` |
+| `CField` | `key` | `m_key` |
+| `CField` | `scanned` | `m_scanned` |
+| `CField` | `value` | `m_value` |
+| `CPopulation` | `base` | `m_pBase` |
+| `CPopulation` | `members` | `m_members` |
+| `CRecord` | `fields` | `m_fields` |
+| `CRecord` | `known` | `m_pKnown` |
+| `CRecord` | `name` | `m_name` |
+| `CRecord` | `scanned` | `m_pScanned` |
+| `CRecoveredMetadata` | `source` | `m_source` |
+| `CRecoveredMetadata` | `status` | `m_status` |
+| `CSerializedMetadata` | `bytes` | `m_bytes` |
+| `CSerializedMetadata` | `key` | `m_key` |
+| `CUnknownClass` | `definitions` | `m_pDefinitions` |
+| `CUnknownClass` | `metadata` | `m_metadata` |
+| `CUnknownProperty` | `metadata` | `m_metadata` |
+| `CUnknownProperty` | `name` | `m_name` |
+| `CUnknownPropertySet` | `class_name` | `m_className` |
+| `CUnknownPropertySet` | `format` | `m_format` |
+| `CUnknownPropertySet` | `properties` | `m_properties` |
+
+## Residual audit and completion work packages
+
+A repeated 20-translation-unit core audit initially reported 345 candidate
+violations, down from 1,056 in the same sample at `534dde3` (the reduction
+includes the two preceding API/configuration commits). An additional example
+and two focused test audits, with the eleven corrected field findings
+removed, produce the following deduplicated 582 candidate records in 115
+files. These are sampled declaration findings, not unique identifiers, and
+include required interoperability names. They are not a complete naming audit.
+
+| Scope | Fields | Methods | Static/global | Local/parameter pointers |
+| --- | ---: | ---: | ---: | ---: |
+| Public headers | 0 | 74 | 56 | 111 |
+| Tests | 103 | 12 | 7 | 40 |
+| Examples | 120 | 12 | 14 | 33 |
+
+The separate lexical scan of tracked C++ tests, examples and implementation
+files found 416 nonconforming class/struct/union declaration occurrences
+and 51 nonconforming literal enumerators (including possible external
+declarations). This scan found no such occurrences in ILCPL test sources.
+Do not sum these counts as an estimate of all remaining renames: samples
+exclude some source files and SDK profiles; macro-generated declarations
+and other naming categories require separate inspection. One ALife model
+contract translation unit was skipped by the additional symbol audit
+because its custom format configuration was not supplied. It did pass the
+configured syntax sweep.
+
+Remaining work, in dependency order:
+
+1. Finish member method families, notably compiled binary/stream/document
+   operations, format/session string and payload methods, and template
+   customization hooks. Keep namespace free functions snake_case and
+   standard/SDK overrides unchanged. Update both sides of every `requires`
+   probe and validate that optional capabilities remain enabled.
+2. Finish constants and storage, notably binary flags, format-policy static
+   constants, resource-list traits and mutable loader/purge state. Keep
+   standard trait names only where the interoperability contract requires
+   them. Audit pointer locals/parameters and all other variable and alias
+   rules across core code, optional SDK implementations and tests.
+3. Migrate ALife models, demo and test fixtures (including all class
+   prefixes, enums, data members and pointers). Preserve registered
+   programmatic names and reflected property names; explicit names must
+   replace any stringification that would change persisted data.
+4. Audit optional SDK configurations, and expand the naming checker from
+   its present public-header class/enum scope to the complete policy with
+   narrowly documented exemptions. Qualify clang-tidy; do not enable
+   blanket auto-fixes.
+5. Review handwritten examples and build-contract fixtures; run pinned
+   clang-format and regenerate both API references. Run the complete
+   regression suites, compatibility and before/after coverage checks, and
+   the CI compiler/SDK matrix. Only then rename this document to
+   `naming-conventions.md`, remove temporary status material and update
+   incoming links.
+
+The formatter, Doxygen, and clang-tidy were not installed in this environment.
+The current commit is a development checkpoint, not a CI-qualified release.

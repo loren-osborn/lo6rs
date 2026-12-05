@@ -11,7 +11,7 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const CFormat
                              const CContext& options, const CObjectGraph* original) {
     const auto plan = detail::graph_plan(f, options);
     CContext c = options;
-    c.m_objectIdentity = plan.identity;
+    c.m_objectIdentity = plan.m_identity;
     c.m_requireOriginalGraphForOpaque = !original;
     if (plan.inlineDefinitions()) {
         detail::write_inline_graph(s, root, f, std::move(c), original);
@@ -41,7 +41,7 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const CFormat
     if (original) {
         if (original->identityEncoding() != c.m_objectIdentity ||
             (c.m_objectIdentity == ObjectIdentityEncoding::FORMAT_DEFINED &&
-             original->identityFormat() != f.id))
+             original->identityFormat() != f.m_id))
             throw CError("original graph requires its identity encoding");
         for (std::size_t i = 0; i < original->size(); ++i) {
             auto id = original->identity(i);
@@ -52,9 +52,9 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const CFormat
     }
     c.m_writeObjectEdge = [&](std::ostream& out, CObjectWriteEdge edge,
                               const CContext& child) -> std::optional<std::string> {
-        if (edge.kind != ObjectEdgeKind::EMBEDDED)
-            return edge.object ? c.m_discoverObject(*edge.object) : std::string{};
-        const auto& value = *edge.object;
+        if (edge.m_kind != ObjectEdgeKind::EMBEDDED)
+            return edge.m_pObject ? c.m_discoverObject(*edge.m_pObject) : std::string{};
+        const auto& value = *edge.m_pObject;
         traversal.rememberEmbedded(value, detail::EmbeddedEncounter::ALLOW_REPEAT);
         // Table formats have always written embedded bodies without a separate
         // node identity or class header. Keep their physical encoding intact.
@@ -75,18 +75,18 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const CFormat
             (!cls.constructible() || (c.m_allowGraphClass && !c.m_allowGraphClass(cls))))
             throw CError("nonconstructible or rejected graph class");
         auto& names = detail::graph_class_name(cls, c);
-        std::string name(f.human_readable ? names.m_human : names.m_programmatic);
+        std::string name(f.m_humanReadable ? names.m_human : names.m_programmatic);
         if (auto pData = node->genericData();
-            pData && (!pData->properties.empty() || pData->m_unknownClassName)) {
+            pData && (!pData->m_properties.empty() || pData->m_unknownClassName)) {
             if (!original)
                 throw CError("opaque graph fields require the original ObjectGraph identity order");
             if (pData->m_unknownClassName) {
-                if (c.unknown_classes != UnknownClassPolicy::PRESERVE)
+                if (c.m_unknownClasses != UnknownClassPolicy::PRESERVE)
                     throw CError("unresolved class requires original graph preservation");
                 if (f.m_pGraphParametersWrite || f.m_pGraphBodyWrite)
                     throw CError(
                         "unknown class requires ordinary graph construction and body framing");
-                if (pData->format != f.id)
+                if (pData->m_format != f.m_id)
                     throw CError("unknown object requires original format");
                 name = *pData->m_unknownClassName;
                 auto& base =

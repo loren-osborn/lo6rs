@@ -80,8 +80,8 @@ public:
                 throw std::invalid_argument("expected bitfield component array");
             auto result = t.defaultValue();
             for (std::size_t i = 0; i < fields.size(); ++i)
-                result = t.bitfieldSet(result, fields[i].name.m_programmatic,
-                                        native(*fields[i].type, (*a)[i], bindings));
+                result = t.bitfieldSet(result, fields[i].m_name.m_programmatic,
+                                        native(*fields[i].m_pType, (*a)[i], bindings));
             return result;
         }
         if (t.kind() == TypeKind::ENUMERATION) {
@@ -104,9 +104,9 @@ public:
             if (std::holds_alternative<std::monostate>(value))
                 return t.listValue(-1);
             auto p = std::get_if<CListToken>(&value);
-            if (!p || p->list != t.targetList())
+            if (!p || p->m_pList != t.targetList())
                 throw std::invalid_argument("incompatible list reference");
-            return t.listValue(p->index);
+            return t.listValue(p->m_index);
         }
         if (t.nativeType() == typeid(bool)) {
             auto p = std::get_if<bool>(&value);
@@ -160,7 +160,7 @@ public:
             Array result;
             for (auto& field : t.bitfieldMembers())
                 result.push_back(
-                    script(*field.type, t.bitfieldGet(a, field.name.m_programmatic), bindings));
+                    script(*field.m_pType, t.bitfieldGet(a, field.m_name.m_programmatic), bindings));
             return result;
         }
         if (t.kind() == TypeKind::ENUMERATION)

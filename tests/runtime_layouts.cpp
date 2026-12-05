@@ -163,7 +163,7 @@ void check_defaults(const CClassInfo& hunter, const CClassInfo& grazer) {
     CHECK(std::get<std::string>(script.get(token, "food")) == "grass");
     script.set(token, "food", std::string("fruit"));
     CHECK(grazer.property("food").get<int>(y) == 9);
-    CHECK(memory::any_cast<int>(hunter.property("aggression").metadata("priority").value) == 2);
+    CHECK(memory::any_cast<int>(hunter.property("aggression").metadata("priority").m_value) == 2);
     before = probe::outstanding();
     probe::fail_after(3);
     rejects([&] { hunter.create(); });
@@ -180,12 +180,12 @@ void check_defaults(const CClassInfo& hunter, const CClassInfo& grazer) {
     CHECK(x.score() == 18);
     metadata::CSnapshot snapshot;
     bool found = false;
-    for (const auto* cls : snapshot.root().children.at(0)->children)
+    for (const auto* cls : snapshot.root().m_children.at(0)->m_children)
         if (cls->m_programmatic == "HunterLayout")
-            for (const auto* prop : cls->children)
+            for (const auto* prop : cls->m_children)
                 if (prop->m_programmatic == "aggression")
-                    found = std::find(prop->details.begin(), prop->details.end(),
-                                      "storage: runtime") != prop->details.end();
+                    found = std::find(prop->m_details.begin(), prop->m_details.end(),
+                                      "storage: runtime") != prop->m_details.end();
     CHECK(found);
 }
 void invalid_definitions() {
@@ -298,11 +298,11 @@ void consume(const fs::path& dir) {
             rejects([&] { read_graph(strict, *test_formats[i]); });
             CHECK(loads == 0);
             CContext recovery;
-            recovery.unknown_classes = UnknownClassPolicy::PRESERVE;
+            recovery.m_unknownClasses = UnknownClassPolicy::PRESERVE;
             recovery.m_unknownFields = UnknownFieldPolicy::PRESERVE;
             std::istringstream missing(bytes);
             auto opaque = read_graph(missing, *test_formats[i], recovery);
-            CHECK(opaque.unknown_classes().size() == 2);
+            CHECK(opaque.unknownClasses().size() == 2);
             auto& fallback = dynamic_cast<World&>(opaque.root());
             CHECK(dynamic_cast<UnknownBehavior*>(fallback.objects[0].get()));
             CHECK(fallback.objects[0]->score() == -1);
@@ -325,7 +325,7 @@ void consume(const fs::path& dir) {
               world.objects[1]);
         CHECK(y.classInfo().property("food").get<int>(y) == 9);
         CHECK(!x.genericData() && !y.genericData() && loads == 2 &&
-              graph.unknown_classes().empty());
+              graph.unknownClasses().empty());
         std::ostringstream out;
         write_graph(out, graph, *test_formats[i], c);
         CHECK(out.str() == bytes);

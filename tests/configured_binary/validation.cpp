@@ -67,10 +67,10 @@ void tree_and_errors() {
     low.m_maxString = 2;
     THROWS(load_graph(f, graph, low));
     auto invalid = CBinaryConfiguration::dictionary();
-    invalid.sections = {BinarySection::OBJECTS};
+    invalid.m_sections = {BinarySection::OBJECTS};
     THROWS(CCompiledBinaryFormat(invalid));
     invalid = CBinaryConfiguration::dictionary();
-    invalid.sections.push_back(BinarySection::STRINGS);
+    invalid.m_sections.push_back(BinarySection::STRINGS);
     THROWS(CCompiledBinaryFormat(invalid));
     invalid = CBinaryConfiguration::packed();
     invalid.m_schemas = BinarySchemaSource::VERSIONED_EXTERNAL;

@@ -87,11 +87,11 @@ void external_sections() {
     auto config = CBinaryConfiguration::dictionary();
     config.m_revision = 2;
     auto values = CStreamValueConfiguration::packed();
-    values.strings = std::make_shared<ExtraDictionaryCodec>();
+    values.m_pStrings = std::make_shared<ExtraDictionaryCodec>();
     values.m_roles[static_cast<std::size_t>(StreamStringRole::CLASS_NAME)] = dictionary_string();
     values.m_roles[static_cast<std::size_t>(StreamStringRole::SCHEMA)] = dictionary_string();
     config.m_valueComponents = values;
-    config.index_component = network_index32();
+    config.m_pIndexComponent = network_index32();
     config.m_pCountComponent = network_index32();
     THROWS(CCompiledBinaryFormat(config));
     config.m_extraSections.push_back(std::make_shared<ExtraDictionary>());

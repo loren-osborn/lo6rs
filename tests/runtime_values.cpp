@@ -210,7 +210,7 @@ static int run() {
         (void)CUnknownObject::staticClassInfo();
         auto pCandidate = memory::make_shared<FailingCandidate>();
         CContext c;
-        c.unknown_classes = UnknownClassPolicy::PRESERVE;
+        c.m_unknownClasses = UnknownClassPolicy::PRESERVE;
         c.m_promoteUnknownProperties = true;
         c.m_unknownPropertyCandidates = [&](const CUnknownPropertySet&, const CUnknownProperty&,
                                             const CFormat&) {

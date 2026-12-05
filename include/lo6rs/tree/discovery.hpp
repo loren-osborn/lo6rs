@@ -12,31 +12,31 @@ namespace lo6rs::serialization::detail {
 inline bool tree_discovery_supported(const CFormat& f, const CContext& c) {
     // This capability describes generic field/item delimitation. Contextual
     // headers/prefixes require their own discovery contract and are not guessed.
-    return c.unknown_classes == UnknownClassPolicy::PRESERVE && f.generic_reference_scan &&
-           recoverable_tree_class(f) && f.tree_class_read && !f.m_pTreeClassContextRead &&
+    return c.m_unknownClasses == UnknownClassPolicy::PRESERVE && f.m_genericReferenceScan &&
+           recoverable_tree_class(f) && f.m_pTreeClassRead && !f.m_pTreeClassContextRead &&
            !f.m_pSequenceBeginContextRead && !f.m_pSequenceItemPrefixRead;
 }
 /// Captures a population without native factories, then resolves class-wide base constraints.
 /// The Format and options must outlive this discovery pass.
 class CTreeDiscovery {
     struct CField {
-        std::string key;
-        CGenericValue value;
-        bool scanned = false;
+        std::string m_key;
+        CGenericValue m_value;
+        bool m_scanned = false;
     };
     struct CRecord : memory::CAllocated {
-        std::string name;
+        std::string m_name;
         std::size_t m_depth;
-        const CClassInfo* known;
-        const CClassInfo* scanned = nullptr;
-        memory::Vector<CField> fields;
+        const CClassInfo* m_pKnown;
+        const CClassInfo* m_pScanned = nullptr;
+        memory::Vector<CField> m_fields;
         CRecord(std::string n, std::size_t d, const CClassInfo* pK)
-            : name(std::move(n)), m_depth(d), known(pK) {}
+            : m_name(std::move(n)), m_depth(d), m_pKnown(pK) {}
     };
     struct CPopulation {
-        const CClassInfo* base = nullptr;
+        const CClassInfo* m_pBase = nullptr;
         bool m_hinted = false;
-        memory::Vector<std::size_t> members;
+        memory::Vector<std::size_t> m_members;
     };
     const CFormat& m_format;
     const CContext& m_context;
@@ -45,10 +45,10 @@ class CTreeDiscovery {
     memory::UnorderedMap<std::string, CPopulation> m_groups;
 
     void narrow(CPopulation& group, const CClassInfo& expected, std::string_view name) {
-        if (!narrow_unknown_base(group.base, group.m_hinted, expected,
+        if (!narrow_unknown_base(group.m_pBase, group.m_hinted, expected,
                                  "incompatible unknown tree class base constraints: ", name))
             return;
-        for (auto index : group.members)
+        for (auto index : group.m_members)
             m_work.push_back(index);
     }
     void captureRecord(std::istream& in, std::string name, const CClassInfo& expected,
@@ -69,28 +69,28 @@ class CTreeDiscovery {
         auto pRecord = std::make_unique<CRecord>(std::move(name), c.m_maxDepth, pCls);
         auto index = m_records.size();
         if (!pCls) {
-            auto [it, fresh] = m_groups.try_emplace(pRecord->name);
+            auto [it, fresh] = m_groups.try_emplace(pRecord->m_name);
             auto& group = it->second;
             if (fresh && c.m_unknownBaseFor) {
-                group.base = c.m_unknownBaseFor(pRecord->name);
-                group.m_hinted = bool(group.base);
+                group.m_pBase = c.m_unknownBaseFor(pRecord->m_name);
+                group.m_hinted = bool(group.m_pBase);
             }
-            narrow(group, expected, pRecord->name);
+            narrow(group, expected, pRecord->m_name);
             if (root && c.m_pUnknownRootBase)
-                narrow(group, *c.m_pUnknownRootBase, pRecord->name);
-            group.members.push_back(index);
+                narrow(group, *c.m_pUnknownRootBase, pRecord->m_name);
+            group.m_members.push_back(index);
         }
         auto opaque = c;
         opaque.m_maxString = c.m_maxGraphBytes;
-        m_format.begin_read(in);
+        m_format.m_pBeginRead(in);
         memory::UnorderedSet<std::string> keys;
-        while (auto key = m_format.next_field(in, c)) {
-            if (pRecord->fields.size() >= c.m_maxCollection || !keys.insert(*key).second)
+        while (auto key = m_format.m_pNextField(in, c)) {
+            if (pRecord->m_fields.size() >= c.m_maxCollection || !keys.insert(*key).second)
                 throw CError("duplicate tree field or field limit exceeded during discovery");
-            pRecord->fields.push_back({std::move(*key), m_format.read_generic(in, opaque)});
-            m_format.field_end_read(in);
+            pRecord->m_fields.push_back({std::move(*key), m_format.m_pReadGeneric(in, opaque)});
+            m_format.m_pFieldEndRead(in);
         }
-        m_format.end_read(in);
+        m_format.m_pEndRead(in);
         if (in.bad() || in.fail())
             throw CError("invalid tree body during discovery");
         m_records.push_back(std::move(pRecord));
@@ -99,7 +99,7 @@ class CTreeDiscovery {
     void scanValue(std::istream& in, const CType& type, const CContext& c) {
         if (type.classAccessor() &&
             (type.kind() == TypeKind::OBJECT || type.kind() == TypeKind::POINTER)) {
-            auto name = m_format.tree_class_read(in, c);
+            auto name = m_format.m_pTreeClassRead(in, c);
             if (name.empty() && type.kind() == TypeKind::POINTER)
                 return;
             captureRecord(in, std::move(name), *type.referencedClass(), c.nested(), false,
@@ -116,7 +116,7 @@ public:
     std::string captureRoot(std::istream& in, const CClassInfo& expected) {
         CTreeCaptureInput capture(in.rdbuf());
         std::istream stream(&capture);
-        auto name = m_format.tree_class_read(stream, m_context);
+        auto name = m_format.m_pTreeClassRead(stream, m_context);
         captureRecord(stream, std::move(name), expected, m_context, true, false);
         return capture.take();
     }
@@ -126,39 +126,39 @@ public:
         // constraints remain valid and no opaque field is guessed to be an object.
         for (std::size_t next = 0; next < m_work.size(); ++next) {
             auto& record = *m_records[m_work[next]];
-            auto base = record.known ? record.known : m_groups.at(record.name).base;
-            if (record.scanned == base)
+            auto base = record.m_pKnown ? record.m_pKnown : m_groups.at(record.m_name).m_pBase;
+            if (record.m_pScanned == base)
                 continue;
-            record.scanned = base;
+            record.m_pScanned = base;
             auto c = m_context;
             c.m_maxDepth = record.m_depth;
             auto schema = fields(*base, c);
-            for (auto& field : record.fields) {
-                if (field.scanned)
+            for (auto& field : record.m_fields) {
+                if (field.m_scanned)
                     continue;
                 auto found = std::find_if(schema.begin(), schema.end(),
-                                          [&](const auto& item) { return item.name == field.key; });
+                                          [&](const auto& item) { return item.m_name == field.m_key; });
                 if (found == schema.end()) {
-                    if (field.key == dynamic_section_name && dynamic_property_schema()) {
-                        field.scanned = true;
+                    if (field.m_key == dynamic_section_name && dynamic_property_schema()) {
+                        field.m_scanned = true;
                         scan_dynamic_references(
-                            field.value, m_format, c,
+                            field.m_value, m_format, c,
                             [&](std::istream& body, const CType& type, const CContext& item) {
                                 scanValue(body, type, item);
                             });
-                        field.value = {};
+                        field.m_value = {};
                     }
                     continue;
                 }
-                field.scanned = true;
+                field.m_scanned = true;
                 auto& type = found->type();
-                std::istringstream body(field.value.render());
+                std::istringstream body(field.m_value.render());
                 scanValue(body, type, c);
-                field.value = {};
+                field.m_value = {};
             }
         }
         for (auto& [name, group] : m_groups)
-            bases.emplace(name, group.base);
+            bases.emplace(name, group.m_pBase);
     }
 };
 } // namespace lo6rs::serialization::detail

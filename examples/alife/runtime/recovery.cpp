@@ -22,7 +22,7 @@ void recover_game(const fs::path& input, const fs::path& output) {
     c.m_allowUnknownGraphClass = [](std::string_view name, const CClassInfo& base) {
         return behavior_definition(name, true) && &base == &Creature::staticClassInfo();
     };
-    c.unknown_classes = UnknownClassPolicy::PRESERVE;
+    c.m_unknownClasses = UnknownClassPolicy::PRESERVE;
     c.m_unknownFields = UnknownFieldPolicy::PRESERVE;
     c.m_unknownPropertyCandidates = [](const CUnknownPropertySet&, const CUnknownProperty&,
                                        const CFormat&) -> memory::Vector<TypePtr> {
@@ -35,7 +35,7 @@ void recover_game(const fs::path& input, const fs::path& output) {
     auto* game = dynamic_cast<Game*>(&graph.root());
     require(game != nullptr, "wrong document root");
     validate(*game);
-    require(!graph.unknown_classes().empty(), "no unresolved behavior classes");
+    require(!graph.unknownClasses().empty(), "no unresolved behavior classes");
     for (std::size_t i = 0; i < graph.size(); ++i) {
         const auto& object = graph.at(i);
         if (auto data = object.genericData(); data && data->m_unknownClassName)
@@ -44,11 +44,11 @@ void recover_game(const fs::path& input, const fs::path& output) {
     }
     for (const auto& set : graph.unknownPropertySets())
         require(set->m_unresolvedClass, "unexpected unknown property on native class");
-    for (const auto& cls : graph.unknown_classes()) {
+    for (const auto& cls : graph.unknownClasses()) {
         std::cout << "soft error: unresolved class " << cls->name()
-                  << " instances=" << cls->definitions->m_instanceCount << '\n';
-        for (const auto& p : cls->definitions->properties)
-            std::cout << "  property " << p.name << " samples=" << p.m_observedInstances
+                  << " instances=" << cls->m_pDefinitions->m_instanceCount << '\n';
+        for (const auto& p : cls->m_pDefinitions->m_properties)
+            std::cout << "  property " << p.m_name << " samples=" << p.m_observedInstances
                       << (p.m_pSuggestedType ? " promoted" : " opaque") << '\n';
     }
     std::ostringstream out(std::ios::binary);

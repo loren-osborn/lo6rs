@@ -159,7 +159,7 @@ CASE(duplicate_external_identity_rejected) {
     c.bind("one", a);
     REJECTS_AS(CError, c.bind("one", b));
     REJECTS_AS(CError, c.bind("two", a));
-    CHECK(c.objects.at("one") == &a);
+    CHECK(c.m_objects.at("one") == &a);
 }
 CASE(duplicate_identity_across_const_and_mutable_rejected) {
     Node a, b;

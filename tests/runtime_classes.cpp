@@ -147,7 +147,7 @@ void literal_fixture() {
     CHECK(requests == 0 && !registered("futureLiteral"));
     rejects<std::runtime_error>([&] { load(data, f, c); }, "definition load failed");
     CHECK(requests == 1 && !registered("futureLiteral"));
-    c.unknown_classes = UnknownClassPolicy::PRESERVE;
+    c.m_unknownClasses = UnknownClassPolicy::PRESERVE;
     // A definition-loader exception is not silently turned into a placeholder.
     rejects<std::runtime_error>([&] { load(data, f, c); }, "definition load failed");
     CHECK(requests == 2 && !registered("futureLiteral"));
@@ -213,15 +213,15 @@ void consume(const fs::path& dir) {
         c.m_loadGraphClass = [&](std::string_view name, const CFormat& f) {
             ++requests;
             CHECK(&f == &test.format);
-            CHECK(name == (f.human_readable ? "Behavior " + test.id : test.id));
+            CHECK(name == (f.m_humanReadable ? "Behavior " + test.id : test.id));
             CHECK(!registered(test.id));
             // A resolver may decline a name. No factory is run and existing fallback applies.
         };
         rejects<CError>([&] { load(data, test.format, c); }, "unknown graph class");
         CHECK(requests == 1 && !registered(test.id));
         requests = 0;
-        c.unknown_classes = UnknownClassPolicy::PRESERVE;
-        if (test.format.human_readable) {
+        c.m_unknownClasses = UnknownClassPolicy::PRESERVE;
+        if (test.format.m_humanReadable) {
             auto opaque = load(data, test.format, c);
             auto& world = dynamic_cast<World&>(opaque.root());
             CHECK(requests == 1 && world.alias->score() == -1);
@@ -232,7 +232,7 @@ void consume(const fs::path& dir) {
             rejects<CError>([&] { load(data, test.format, c); }, "unknown graph class");
             CHECK(requests == 1 && !registered(test.id));
         }
-        c.unknown_classes = UnknownClassPolicy::REJECT;
+        c.m_unknownClasses = UnknownClassPolicy::REJECT;
         requests = 0;
         c.m_loadGraphClass = [&](std::string_view, const CFormat&) {
             ++requests;

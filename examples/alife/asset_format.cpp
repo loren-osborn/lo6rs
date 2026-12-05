@@ -8,8 +8,8 @@ namespace lo6rs::serialization {
 // Dimensions are physically in the asset header, not repeated in its body.
 // The profile remains explicitly selected only for this illustrative fixture.
 static bool asset_header_profile(const CContext& c) {
-    auto it = c.profiles.find(&alife::LevelSettings::staticClassInfo());
-    return it != c.profiles.end() && it->second == "asset-header";
+    auto it = c.m_profiles.find(&alife::LevelSettings::staticClassInfo());
+    return it != c.m_profiles.end() && it->second == "asset-header";
 }
 static void check_asset_dimensions(int w, int h) {
     if (w < 8 || w > 64 || h < 8 || h > 64)

@@ -20,7 +20,7 @@ void recover_known_tree_fields() {
     CHECK(recovered && recovered->embedded.genericProperties().size() == 1);
     auto& child = dynamic_cast<CEntry&>(*recovered->child);
     CHECK(child.genericProperties().size() == 1);
-    CHECK(recovered->embedded.genericProperties()[0].key == "Future Value");
+    CHECK(recovered->embedded.genericProperties()[0].m_key == "Future Value");
     THROWS(recovered->embedded.editGenericProperty("Future Value",
                                                      parse_generic_value("42", format<CText>())));
     std::istringstream facade_input(original_bytes);
@@ -36,9 +36,9 @@ void recover_known_tree_fields() {
     std::stringstream changed;
     f.write_tree(changed, *recovered);
     auto changed_info = inspect(f, changed.str());
-    CHECK(changed_info.strings.size() == original_info.strings.size() + 1);
-    CHECK(std::equal(original_info.strings.begin(), original_info.strings.end(),
-                     changed_info.strings.begin()));
+    CHECK(changed_info.m_strings.size() == original_info.m_strings.size() + 1);
+    CHECK(std::equal(original_info.m_strings.begin(), original_info.m_strings.end(),
+                     changed_info.m_strings.begin()));
     auto authoritative = std::dynamic_pointer_cast<TreeRoot>(f.read_tree_strict(changed, future));
     CHECK(authoritative->embedded.name == "new pooled string" &&
           authoritative->embedded.future == root.embedded.future);

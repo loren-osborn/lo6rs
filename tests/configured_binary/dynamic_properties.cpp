@@ -8,10 +8,10 @@ void dynamicProperties() {
     auto& f = default_binary_format();
     auto bytes = graph_bytes(f, entry);
     auto info = inspect(f, bytes);
-    CHECK(info.dynamic_types.size() == 2);
+    CHECK(info.m_dynamicTypes.size() == 2);
     auto g = load_graph(f, bytes);
-    CHECK(g.root().dynamicProperty("Learned").value.get<int>() == 12);
-    CHECK(g.root().dynamicProperty("Label").value.get<std::string>() == "repeat");
+    CHECK(g.root().dynamicProperty("Learned").m_value.get<int>() == 12);
+    CHECK(g.root().dynamicProperty("Label").m_value.get<std::string>() == "repeat");
     auto cfg = CBinaryConfiguration::dictionary();
     cfg.m_describeType = [](const CType& t) -> std::optional<CBinaryTypeLayout> {
         if (t.nativeType() == typeid(int))

@@ -66,7 +66,7 @@ public:
         return m_values;
     }
     BinaryIntegerEncoding integerEncoding() const noexcept override {
-        return m_configuration.integers;
+        return m_configuration.m_integers;
     }
     bool requiresDocumentEnd() const noexcept override {
         return !m_configuration.m_magic.empty();
@@ -77,18 +77,18 @@ public:
     std::size_t readCount(std::istream& in) override {
         return m_collection.read(in);
     }
-    void write_reference(std::ostream& out, std::string_view id, const CContext& c) override {
-        if (m_configuration.references == BinaryReferenceEncoding::NUMERIC)
+    void writeReference(std::ostream& out, std::string_view id, const CContext& c) override {
+        if (m_configuration.m_references == BinaryReferenceEncoding::NUMERIC)
             putIndex(out, detail::address_identity(id));
         else if (c.m_objectIdentity == ObjectIdentityEncoding::ADDRESS32)
             CCodec<std::uint32_t, CBinary>::write(out, detail::address_identity(id), c);
         else
             write_string(out, id, c);
     }
-    std::string read_reference(std::istream& in, const CContext& c) override {
-        if (m_configuration.references == BinaryReferenceEncoding::NUMERIC ||
+    std::string readReference(std::istream& in, const CContext& c) override {
+        if (m_configuration.m_references == BinaryReferenceEncoding::NUMERIC ||
             c.m_objectIdentity == ObjectIdentityEncoding::ADDRESS32) {
-            auto n = m_configuration.references == BinaryReferenceEncoding::NUMERIC
+            auto n = m_configuration.m_references == BinaryReferenceEncoding::NUMERIC
                          ? getIndex(in)
                          : CCodec<std::uint32_t, CBinary>::read(in, c);
             return n ? std::to_string(n) : std::string{};
@@ -121,10 +121,10 @@ public:
             throw CError(
                 "configured binary recovery requires the default framed dictionary profile");
         auto pState = memory::make_shared<CRecoveryProvenance>();
-        pState->strings = m_strings.snapshot();
-        pState->classes = m_classes.classes();
+        pState->m_strings = m_strings.snapshot();
+        pState->m_classes = m_classes.classes();
         pState->m_legacyResourceNames = c.m_legacyResourceNameDomain;
-        pState->kind = kind;
+        pState->m_kind = kind;
         m_pRecovery = std::move(pState);
     }
     void seedRecovery(std::shared_ptr<const COpaqueStreamProvenance> pState, const CContext& c,
@@ -132,10 +132,10 @@ public:
         if (!pState)
             return;
         m_pRecovery = std::dynamic_pointer_cast<const CRecoveryProvenance>(std::move(pState));
-        if (!m_pRecovery || !supports_recovery(m_configuration, c) || m_pRecovery->kind != kind ||
+        if (!m_pRecovery || !supports_recovery(m_configuration, c) || m_pRecovery->m_kind != kind ||
             m_pRecovery->m_legacyResourceNames != c.m_legacyResourceNameDomain)
             throw CError("incompatible binary recovery provenance");
-        for (const auto& str : m_pRecovery->strings)
+        for (const auto& str : m_pRecovery->m_strings)
             (void)m_strings.internString(str, c);
         m_classes.seed(*m_pRecovery, c);
     }
@@ -150,14 +150,14 @@ public:
     }
     bool acceptsOpaque(const CGenericData& data) const noexcept override {
         return writing_recovery() && data.m_pStreamProvenance == m_pRecovery &&
-               data.format == opaqueFormatId() && !data.m_unknownClassName &&
-               data.m_graphIdentityContext == (m_pRecovery->kind == RecoveryDocumentKind::GRAPH);
+               data.m_format == opaqueFormatId() && !data.m_unknownClassName &&
+               data.m_graphIdentityContext == (m_pRecovery->m_kind == RecoveryDocumentKind::GRAPH);
     }
     CGenericValue captureOpaque(std::istream& in, const CContext& c) override {
         if (!m_pRecovery || writing_recovery())
             throw CError("binary opaque capture unavailable");
         CGenericValue value;
-        value.kind = CGenericValue::Kind::FRAGMENT;
+        value.m_kind = CGenericValue::Kind::FRAGMENT;
         read_payload(in, c, [&](std::istream& source) {
             for (auto ch = source.rdbuf()->sbumpc(); ch != EOF; ch = source.rdbuf()->sbumpc()) {
                 if (value.m_spelling.size() >= c.m_maxGraphBytes)
@@ -180,7 +180,7 @@ public:
         if (!m_capturedOpaque || root.genericData())
             return;
         auto pData = std::make_unique<CGenericData>();
-        pData->format = opaqueFormatId();
+        pData->m_format = opaqueFormatId();
         pData->m_pStreamProvenance = m_pRecovery;
         root.replaceGenericData(std::move(pData));
     }
@@ -205,8 +205,8 @@ public:
         sections[2] = std::move(objects);
         if (m_configuration.m_magic.empty())
             return sections;
-        for (auto i : m_layout.plan.finalizationOrder()) {
-            auto slot = m_layout.slots[i];
+        for (auto i : m_layout.m_plan.finalizationOrder()) {
+            auto slot = m_layout.m_slots[i];
             switch (slot) {
             case 2:
                 break; // staged by the single traversal
@@ -226,8 +226,8 @@ public:
     /// Populate section services in dependency order before object reconstruction.
     void decodeSections(const memory::Vector<std::string>& sections, const CContext& c,
                          bool dynamic_enabled, SchemaReadMode mode) {
-        for (auto i : m_layout.plan.readOrder()) {
-            auto slot = m_layout.slots[i];
+        for (auto i : m_layout.m_plan.readOrder()) {
+            auto slot = m_layout.m_slots[i];
             switch (slot) {
             case 0:
                 m_strings.decodeStrings(sections[0], c);
@@ -247,9 +247,9 @@ public:
     }
     CBinaryDocumentInfo info() const {
         CBinaryDocumentInfo result;
-        result.strings = m_strings.snapshot();
-        result.classes = m_classes.classes();
-        result.dynamic_types = m_classes.dynamic_types();
+        result.m_strings = m_strings.snapshot();
+        result.m_classes = m_classes.classes();
+        result.m_dynamicTypes = m_classes.dynamicTypes();
         return result;
     }
 };

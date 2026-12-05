@@ -47,12 +47,12 @@ void ParameterizedGraph::graph_body_read(std::istream& s, CObject& o, const CCon
 }
 static int field_mode = 0;
 static char field_tag(const CContext& c) {
-    CHECK(c.field.owner == &SectionNode::staticClassInfo() && c.field.property && c.field.type);
-    if (c.field.name == "Value")
+    CHECK(c.m_field.m_pOwner == &SectionNode::staticClassInfo() && c.m_field.m_pProperty && c.m_field.m_pType);
+    if (c.m_field.m_name == "Value")
         return 'V';
-    if (c.field.name == "Next")
+    if (c.m_field.m_name == "Next")
         return 'N';
-    if (c.field.name == "Alias")
+    if (c.m_field.m_name == "Alias")
         return 'A';
     throw CError("invalid field tag");
 }

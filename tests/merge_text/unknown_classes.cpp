@@ -1,6 +1,6 @@
 #include "fixture.hpp"
 
-void unknown_classes() {
+void unknownClasses() {
     const auto& f = format<MergeText>();
     auto wrong = expected;
     wrong.replace(wrong.find("\"Leaf\""), 6, "\"Root\"");
@@ -15,7 +15,7 @@ void unknown_classes() {
     CHECK(unknown->genericData()->m_unknownClassName == "Missing" &&
           unknown->genericData()->m_pUnknownBase == &Leaf::staticClassInfo());
     CHECK(unknown->genericProperties().size() == 1 &&
-          unknown->genericProperties()[0].key == "Label");
+          unknown->genericProperties()[0].m_key == "Label");
     std::ostringstream recovered_out;
     write_tree(recovered_out, *recovered, f, preserve);
     CHECK(recovered_out.str() == missing);

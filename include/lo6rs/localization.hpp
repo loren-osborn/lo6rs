@@ -36,31 +36,31 @@ namespace lo6rs::serialization {
 template <class F> struct CCodec<localization::CLocalizedString, F> {
     static void write(std::ostream& out, const localization::CLocalizedString& value,
                       const CContext& c) {
-        F::begin_write(out);
-        F::field_write(out, "Source");
+        F::beginWrite(out);
+        F::fieldWrite(out, "Source");
         CCodec<memory::String, F>::write(out, value.source(), c);
-        F::field_end_write(out);
-        F::field_write(out, "Context");
+        F::fieldEndWrite(out);
+        F::fieldWrite(out, "Context");
         CCodec<std::optional<memory::String>, F>::write(out, value.context(), c);
-        F::field_end_write(out);
-        F::end_write(out);
+        F::fieldEndWrite(out);
+        F::endWrite(out);
     }
     static localization::CLocalizedString read(std::istream& in, const CContext& c) {
-        F::begin_read(in);
-        F::field_read(in, "Source");
+        F::beginRead(in);
+        F::fieldRead(in, "Source");
         auto source = CCodec<memory::String, F>::read(in, c);
-        F::field_end_read(in);
-        F::field_read(in, "Context");
+        F::fieldEndRead(in);
+        F::fieldRead(in, "Context");
         auto context = CCodec<std::optional<memory::String>, F>::read(in, c);
-        F::field_end_read(in);
-        F::end_read(in);
+        F::fieldEndRead(in);
+        F::endRead(in);
         return localization::CLocalizedString(source, context);
     }
 };
 } // namespace lo6rs::serialization
 namespace lo6rs::localization {
 struct CTranslationEntry {
-    CLocalizedString key;
+    CLocalizedString m_key;
     std::string m_translated;
 };
 } // namespace lo6rs::localization
@@ -68,24 +68,24 @@ namespace lo6rs::serialization {
 template <class F> struct CCodec<localization::CTranslationEntry, F> {
     static void write(std::ostream& out, const localization::CTranslationEntry& entry,
                       const CContext& c) {
-        F::begin_write(out);
-        F::field_write(out, "Key");
-        CCodec<localization::CLocalizedString, F>::write(out, entry.key, c);
-        F::field_end_write(out);
-        F::field_write(out, "Translation");
+        F::beginWrite(out);
+        F::fieldWrite(out, "Key");
+        CCodec<localization::CLocalizedString, F>::write(out, entry.m_key, c);
+        F::fieldEndWrite(out);
+        F::fieldWrite(out, "Translation");
         CCodec<std::string, F>::write(out, entry.m_translated, c);
-        F::field_end_write(out);
-        F::end_write(out);
+        F::fieldEndWrite(out);
+        F::endWrite(out);
     }
     static localization::CTranslationEntry read(std::istream& in, const CContext& c) {
-        F::begin_read(in);
-        F::field_read(in, "Key");
+        F::beginRead(in);
+        F::fieldRead(in, "Key");
         auto key = CCodec<localization::CLocalizedString, F>::read(in, c);
-        F::field_end_read(in);
-        F::field_read(in, "Translation");
+        F::fieldEndRead(in);
+        F::fieldRead(in, "Translation");
         auto value = CCodec<std::string, F>::read(in, c);
-        F::field_end_read(in);
-        F::end_read(in);
+        F::fieldEndRead(in);
+        F::endRead(in);
         return {std::move(key), std::move(value)};
     }
 };
@@ -145,16 +145,16 @@ public:
         };
         out.emplace("executable.l10n", encode(m_executable));
         std::ostringstream manifest;
-        CText::begin_write(manifest);
+        CText::beginWrite(manifest);
         std::size_t i = 0;
         for (auto& [origin, keys] : m_resources) {
             auto filename = "resource-" + std::to_string(i++) + ".l10n";
             out.emplace(filename, encode(keys));
-            CText::field_write(manifest, filename);
+            CText::fieldWrite(manifest, filename);
             CCodec<std::string, CText>::write(manifest, origin, c);
-            CText::field_end_write(manifest);
+            CText::fieldEndWrite(manifest);
         }
-        CText::end_write(manifest);
+        CText::endWrite(manifest);
         out.emplace("manifest.l10n", manifest.str());
         return out;
     }
@@ -185,12 +185,12 @@ inline void collect(const CLocalizedString& key) {
 #endif
 }
 struct CSuppressExtraction {
-    bool before = suppress_collection;
+    bool m_before = suppress_collection;
     CSuppressExtraction() {
         suppress_collection = true;
     }
     ~CSuppressExtraction() {
-        suppress_collection = before;
+        suppress_collection = m_before;
     }
 };
 } // namespace detail
@@ -226,7 +226,7 @@ public:
             static_cast<ConfiguredFormats*>(nullptr), f, in, c);
         CLanguagePack next;
         for (auto& entry : entries)
-            next.add(std::move(entry.key), std::move(entry.m_translated));
+            next.add(std::move(entry.m_key), std::move(entry.m_translated));
         m_translations.swap(next.m_translations);
     }
 };

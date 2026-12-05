@@ -12,35 +12,35 @@ struct CLegacyText {
     static constexpr bool human_readable = true;
     // Generic values can be read at both named-field and sequence-item boundaries.
     static constexpr bool generic_reference_scan = true;
-    static void begin_write(std::ostream& s) {
+    static void beginWrite(std::ostream& s) {
         detail::literal(s, "{\n");
     }
-    static void end_write(std::ostream& s) {
+    static void endWrite(std::ostream& s) {
         detail::literal(s, "}\n");
     }
-    static void field_write(std::ostream& s, std::string_view n) {
+    static void fieldWrite(std::ostream& s, std::string_view n) {
         detail::literal(s, "  ");
         detail::quoted_write(s, n);
         detail::literal(s, " = ");
     }
-    static void field_end_write(std::ostream& s) {
+    static void fieldEndWrite(std::ostream& s) {
         detail::literal(s, ";\n");
     }
-    static void begin_read(std::istream& s) {
+    static void beginRead(std::istream& s) {
         detail::expect(s, '{');
     }
-    static void end_read(std::istream& s) {
+    static void endRead(std::istream& s) {
         detail::expect(s, '}');
     }
-    static void field_read(std::istream& s, std::string_view n) {
+    static void fieldRead(std::istream& s, std::string_view n) {
         if (detail::quoted_read(s, 4096) != n)
             throw CError("unexpected field (expected " + std::string(n) + ")");
         detail::expect(s, '=');
     }
-    static void field_end_read(std::istream& s) {
+    static void fieldEndRead(std::istream& s) {
         detail::expect(s, ';');
     }
-    static std::optional<std::string> next_field(std::istream& s, const CContext& c) {
+    static std::optional<std::string> nextField(std::istream& s, const CContext& c) {
         s >> std::ws;
         if (s.peek() == '}')
             return std::nullopt;
@@ -52,7 +52,7 @@ struct CLegacyText {
     }
     // Preserve the lexical key and separator of an opaque field, excluding
     // outer indentation. This consumes only the header, never the value.
-    static std::optional<CFieldHeader> next_field_header(std::istream& s, const CContext& c) {
+    static std::optional<CFieldHeader> nextFieldHeader(std::istream& s, const CContext& c) {
         s >> std::ws;
         if (s.peek() == '}')
             return std::nullopt;
@@ -75,9 +75,9 @@ struct CLegacyText {
         }
         {
             std::istringstream key(result.m_spelling);
-            result.key = detail::quoted_read(key, c.m_maxString);
+            result.m_key = detail::quoted_read(key, c.m_maxString);
         }
-        if (result.key.empty())
+        if (result.m_key.empty())
             throw CError("empty field name");
         auto whitespace = [&] {
             while (s.peek() != EOF && std::use_facet<std::ctype<char>>(s.getloc())
@@ -95,11 +95,11 @@ struct CLegacyText {
         // Re-parse before emitting so arbitrary GenericData cannot inject a
         // field or change the identity encoded in the preserved header.
         std::istringstream check{std::string(spelling)};
-        auto header = next_field_header(check, c);
-        if (!header || header->key != key || header->m_spelling != spelling || check.peek() != EOF)
+        auto header = nextFieldHeader(check, c);
+        if (!header || header->m_key != key || header->m_spelling != spelling || check.peek() != EOF)
             throw CError("invalid preserved field header");
     }
-    static void write_preserved_header(std::ostream& s, std::string_view key,
+    static void writePreservedHeader(std::ostream& s, std::string_view key,
                                        std::string_view spelling, const CContext& c) {
         validatePreservedHeader(key, spelling, c);
         detail::literal(s, "  ");
@@ -141,14 +141,14 @@ struct CLegacyText {
             [](std::ostream& s) { detail::put(s, ';'); },
             [](std::ostream& s, std::string_view closing, const CContext& c) {
                 writeLayoutSpace(s, closing, c);
-                end_write(s);
+                endWrite(s);
             }};
         return codec;
     }
-    static CGenericValue read_generic(std::istream& s, const CContext& c) {
+    static CGenericValue readGeneric(std::istream& s, const CContext& c) {
         return detail::CGenericParser(s, c).parse();
     }
-    static bool complete_generic_value(std::istream& s) {
+    static bool completeGenericValue(std::istream& s) {
         if (s.fail())
             return false;
         if (!s.eof())
@@ -160,8 +160,8 @@ struct CLegacyText {
         if (text.size() > c.m_maxString)
             throw CError("opaque value byte limit exceeded");
         std::istringstream check(text + ";");
-        (void)read_generic(check, c);
-        field_end_read(check);
+        (void)readGeneric(check, c);
+        fieldEndRead(check);
         if (check.peek() != EOF)
             throw CError("invalid opaque value");
         detail::literal(s, text);
@@ -192,27 +192,27 @@ struct CLegacyText {
     static std::string stringRead(std::istream& s, std::size_t max) {
         return string_read_into(s, max, std::string{});
     }
-    static void sequence_begin_write(std::ostream& s, std::size_t n) {
+    static void sequenceBeginWrite(std::ostream& s, std::size_t n) {
         detail::put(s, '[');
         detail::number_write(s, n);
         detail::put(s, ';');
     }
-    static void sequence_item_write(std::ostream& s) {
+    static void sequenceItemWrite(std::ostream& s) {
         detail::put(s, ';');
     }
-    static void sequence_end_write(std::ostream& s) {
+    static void sequenceEndWrite(std::ostream& s) {
         detail::put(s, ']');
     }
-    static std::size_t sequence_begin_read(std::istream& s) {
+    static std::size_t sequenceBeginRead(std::istream& s) {
         detail::expect(s, '[');
         auto n = detail::number_read<std::size_t>(s);
         detail::expect(s, ';');
         return n;
     }
-    static void sequence_item_read(std::istream& s) {
+    static void sequenceItemRead(std::istream& s) {
         detail::expect(s, ';');
     }
-    static void sequence_end_read(std::istream& s) {
+    static void sequenceEndRead(std::istream& s) {
         detail::expect(s, ']');
     }
 };

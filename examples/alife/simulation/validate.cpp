@@ -22,12 +22,12 @@ void validate(const Game& game) {
     auto terrain = grid(level);
     if (auto trails = dynamic_cast<const TrailGame*>(&game)) {
         trails->trails.validate();
-        require(trails->trails.format == PixelFormat::INDEXED8 &&
-                    trails->trails.width == static_cast<unsigned>(level.width) &&
-                    trails->trails.height == static_cast<unsigned>(level.height) &&
-                    trails->trails.m_palette.bytes.size() == 1024 &&
-                    trails->history.bytes.size() <= 256 &&
-                    trails->history.bytes.size() <= static_cast<std::size_t>(game.generation),
+        require(trails->trails.m_format == PixelFormat::INDEXED8 &&
+                    trails->trails.m_width == static_cast<unsigned>(level.width) &&
+                    trails->trails.m_height == static_cast<unsigned>(level.height) &&
+                    trails->trails.m_palette.m_bytes.size() == 1024 &&
+                    trails->history.m_bytes.size() <= 256 &&
+                    trails->history.m_bytes.size() <= static_cast<std::size_t>(game.generation),
                 "invalid trail world raster or history");
         for (auto p : TrailGame::staticClassInfo().properties())
             p->type().validate(p->address(*trails));
@@ -40,10 +40,10 @@ void validate(const Game& game) {
     if (auto reproductive = dynamic_cast<const ReproductiveGame*>(&game)) {
         for (const auto& field : reproductive->mating_fields) {
             field.validate();
-            require(field.format == PixelFormat::INDEXED8 &&
-                        field.width == static_cast<unsigned>(level.width) &&
-                        field.height == static_cast<unsigned>(level.height) &&
-                        field.m_palette.bytes.size() == 1024,
+            require(field.m_format == PixelFormat::INDEXED8 &&
+                        field.m_width == static_cast<unsigned>(level.width) &&
+                        field.m_height == static_cast<unsigned>(level.height) &&
+                        field.m_palette.m_bytes.size() == 1024,
                     "invalid mating field");
         }
         for (auto p : ReproductiveGame::staticClassInfo().properties())
@@ -94,7 +94,7 @@ void validate(const Game& game) {
         if (auto ecological = dynamic_cast<const EcologicalCreature*>(c.get())) {
             ecology_senses_type()->validate(&ecological->senses);
             require(!ecological->waypoint ||
-                        inside(level, ecological->waypoint->x, ecological->waypoint->y),
+                        inside(level, ecological->waypoint->m_x, ecological->waypoint->m_y),
                     "waypoint outside level");
         }
         if (auto evolving = dynamic_cast<const EvolvingTrailCreature*>(c.get())) {

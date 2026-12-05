@@ -37,7 +37,7 @@ public:
     CSequenceReader(std::istream& in, std::size_t limit, const CContext& context)
         : m_in(in), m_count(0), m_limit(limit), m_pHasItem(nullptr), m_pItem(nullptr), m_pEnd(nullptr),
           m_pContext(&context), m_pCollection(context.m_pStreamCollections) {
-        auto count = m_pCollection->begin_read(in, context);
+        auto count = m_pCollection->beginRead(in, context);
         m_probe = !count;
         m_count = count.value_or(0);
         if (!m_probe && m_count > m_limit)
@@ -74,14 +74,14 @@ public:
         if (next())
             throw CError("unexpected extra sequence item");
         if (m_pCollection)
-            m_pCollection->end_read(m_in, *m_pContext);
+            m_pCollection->endRead(m_in, *m_pContext);
         else
             m_pEnd(m_in);
     }
 };
 template <class F> void sequence_begin(std::ostream& out, std::size_t count, const CContext& c) {
     if (c.m_pStreamCollections) {
-        c.m_pStreamCollections->begin_write(out, count, c);
+        c.m_pStreamCollections->beginWrite(out, count, c);
         return;
     }
     if constexpr (std::same_as<F, CBinary>)
@@ -92,7 +92,7 @@ template <class F> void sequence_begin(std::ostream& out, std::size_t count, con
     if constexpr (requires { F::sequence_begin_context_write(out, count, c); })
         F::sequence_begin_context_write(out, count, c);
     else
-        F::sequence_begin_write(out, count);
+        F::sequenceBeginWrite(out, count);
 }
 template <class F> std::size_t sequence_count(std::istream& in, const CContext& c) {
     if constexpr (std::same_as<F, CBinary>)
@@ -101,15 +101,15 @@ template <class F> std::size_t sequence_count(std::istream& in, const CContext& 
     if constexpr (requires { F::sequence_begin_context_read(in, c); })
         return F::sequence_begin_context_read(in, c);
     else
-        return F::sequence_begin_read(in);
+        return F::sequenceBeginRead(in);
 }
 template <class F>
 CSequenceReader sequence_reader(std::istream& in, std::size_t limit, const CContext& c) {
     if (c.m_pStreamCollections)
         return {in, limit, c};
     bool (*pHasItem)(std::istream&) = nullptr;
-    if constexpr (requires { &F::sequence_has_item; })
-        pHasItem = &F::sequence_has_item;
+    if constexpr (requires { &F::sequenceHasItem; })
+        pHasItem = &F::sequenceHasItem;
     void (*pPrefix)(std::istream&, const CContext&, std::size_t) = nullptr;
     if constexpr (requires(std::istream& s, const CContext& ctx, std::size_t i) {
                       F::sequence_item_prefix_read(s, ctx, i);
@@ -118,7 +118,7 @@ CSequenceReader sequence_reader(std::istream& in, std::size_t limit, const CCont
             F::sequence_item_prefix_read(s, ctx, i);
         };
     return {
-        in, limit, sequence_count<F>(in, c), pHasItem, F::sequence_item_read, F::sequence_end_read,
+        in, limit, sequence_count<F>(in, c), pHasItem, F::sequenceItemRead, F::sequenceEndRead,
         &c, pPrefix};
 }
 template <class F>
@@ -127,8 +127,8 @@ void sequence_item_begin(std::ostream& out, const CContext& c, std::size_t index
         c.m_pStreamCollections->itemBeginWrite(out, c, index);
         return;
     }
-    if constexpr (requires { &F::sequence_item_begin_write; })
-        F::sequence_item_begin_write(out);
+    if constexpr (requires { &F::sequenceItemBeginWrite; })
+        F::sequenceItemBeginWrite(out);
     if constexpr (requires { F::sequence_item_prefix_write(out, c, index); })
         F::sequence_item_prefix_write(out, c, index);
 }
@@ -136,13 +136,13 @@ template <class F> void sequence_item_end(std::ostream& out, const CContext& c) 
     if (c.m_pStreamCollections)
         c.m_pStreamCollections->itemEndWrite(out, c);
     else
-        F::sequence_item_write(out);
+        F::sequenceItemWrite(out);
 }
 template <class F> void sequence_end(std::ostream& out, const CContext& c) {
     if (c.m_pStreamCollections)
-        c.m_pStreamCollections->end_write(out, c);
+        c.m_pStreamCollections->endWrite(out, c);
     else
-        F::sequence_end_write(out);
+        F::sequenceEndWrite(out);
 }
 } // namespace detail
 namespace detail {
@@ -152,25 +152,25 @@ inline CSequenceReader sequence_reader(std::istream& in, const CFormat& f, std::
         return {in, limit, c};
     return {in,
             limit,
-            f.type == typeid(CBinary) && c.m_pBinaryDocument ? c.m_pBinaryDocument->readCount(in)
+            f.m_type == typeid(CBinary) && c.m_pBinaryDocument ? c.m_pBinaryDocument->readCount(in)
             : f.m_pSequenceBeginContextRead               ? f.m_pSequenceBeginContextRead(in, c)
-                                                          : f.sequence_begin_read(in),
-            f.sequence_has_item,
-            f.sequence_item_read,
-            f.sequence_end_read,
+                                                          : f.m_pSequenceBeginRead(in),
+            f.m_pSequenceHasItem,
+            f.m_pSequenceItemRead,
+            f.m_pSequenceEndRead,
             &c,
             f.m_pSequenceItemPrefixRead};
 }
 inline void sequence_begin(std::ostream& out, const CFormat& f, std::size_t count,
                            const CContext& c) {
     if (c.m_pStreamCollections)
-        c.m_pStreamCollections->begin_write(out, count, c);
-    else if (f.type == typeid(CBinary) && c.m_pBinaryDocument)
+        c.m_pStreamCollections->beginWrite(out, count, c);
+    else if (f.m_type == typeid(CBinary) && c.m_pBinaryDocument)
         c.m_pBinaryDocument->writeCount(out, count);
     else if (f.m_pSequenceBeginContextWrite)
         f.m_pSequenceBeginContextWrite(out, count, c);
     else
-        f.sequence_begin_write(out, count);
+        f.m_pSequenceBeginWrite(out, count);
 }
 inline void sequence_item_begin(std::ostream& out, const CFormat& f, const CContext& c,
                                 std::size_t index) {
@@ -178,8 +178,8 @@ inline void sequence_item_begin(std::ostream& out, const CFormat& f, const CCont
         c.m_pStreamCollections->itemBeginWrite(out, c, index);
         return;
     }
-    if (f.sequence_item_begin_write)
-        f.sequence_item_begin_write(out);
+    if (f.m_pSequenceItemBeginWrite)
+        f.m_pSequenceItemBeginWrite(out);
     if (f.m_pSequenceItemPrefixWrite)
         f.m_pSequenceItemPrefixWrite(out, c, index);
 }
@@ -187,13 +187,13 @@ inline void sequence_item_end(std::ostream& out, const CFormat& f, const CContex
     if (c.m_pStreamCollections)
         c.m_pStreamCollections->itemEndWrite(out, c);
     else
-        f.sequence_item_write(out);
+        f.m_pSequenceItemWrite(out);
 }
 inline void sequence_end(std::ostream& out, const CFormat& f, const CContext& c) {
     if (c.m_pStreamCollections)
-        c.m_pStreamCollections->end_write(out, c);
+        c.m_pStreamCollections->endWrite(out, c);
     else
-        f.sequence_end_write(out);
+        f.m_pSequenceEndWrite(out);
 }
 } // namespace detail
 } // namespace lo6rs::serialization
