@@ -18,32 +18,32 @@ using namespace lo6rs::serialization;
         CHECK(caught);                                                                             \
     } while (false)
 struct CLeaf : CObject {
-    int n = 0;
+    int m_n = 0;
     LO6RS_DECLARE_CLASS(CLeaf, CObject);
 };
 LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(CLeaf, CUnknownLeaf, "UnknownLeaf", "Unknown Leaf")
 LO6RS_BEGIN_CLASS_NAMED(CLeaf, "Leaf", "Leaf")
-LO6RS_PROPERTY(n, "N", integer_type<int>());
+LO6RS_PROPERTY_NAMED(m_n, "n", "N", integer_type<int>());
 LO6RS_END_CLASS()
 struct CRoot : CObject {
     static inline int live = 0;
     CRoot() {
         ++live;
     }
-    CRoot(const CRoot& other) : CObject(other), broad(other.broad), child(other.child) {
+    CRoot(const CRoot& other) : CObject(other), m_pBroad(other.m_pBroad), m_pChild(other.m_pChild) {
         ++live;
     }
     CRoot& operator=(const CRoot&) = default;
     ~CRoot() override {
         --live;
     }
-    std::shared_ptr<CObject> broad;
-    std::shared_ptr<CLeaf> child;
+    std::shared_ptr<CObject> m_pBroad;
+    std::shared_ptr<CLeaf> m_pChild;
     LO6RS_DECLARE_CLASS(CRoot, CObject);
 };
 LO6RS_BEGIN_CLASS_NAMED(CRoot, "Root", "Root")
-LO6RS_PROPERTY(broad, "Broad", shared_object_type<CObject>());
-LO6RS_PROPERTY(child, "Child", shared_object_type<CLeaf>());
+LO6RS_PROPERTY_NAMED(m_pBroad, "broad", "Broad", shared_object_type<CObject>());
+LO6RS_PROPERTY_NAMED(m_pChild, "child", "Child", shared_object_type<CLeaf>());
 LO6RS_END_CLASS()
 int main() {
     try {
@@ -163,28 +163,28 @@ int main() {
         auto readOnly = reflected_property(CObjectView(static_cast<const CRoot&>(r)), "Count");
         THROWS(readOnly.assign(2));
         THROWS(with_generic_added(r, "Count", "9", &format<CText>()));
-        r.child = std::make_shared<CLeaf>();
-        r.child->n = 7;
-        r.addDynamicProperty("Object", "leaf", r.child);
+        r.m_pChild = std::make_shared<CLeaf>();
+        r.m_pChild->m_n = 7;
+        r.addDynamicProperty("Object", "leaf", r.m_pChild);
         for (auto f : formats()) {
             std::stringstream out;
             write_graph(out, r, *f);
             auto graph = read_graph(out, *f);
             auto& root = dynamic_cast<CRoot&>(graph.root());
-            CHECK(root.dynamicProperty("Object").m_value.get<std::shared_ptr<CLeaf>>() == root.child);
+            CHECK(root.dynamicProperty("Object").m_value.get<std::shared_ptr<CLeaf>>() == root.m_pChild);
             CHECK(root.dynamicProperty("Count").m_value.get<int>() == 5);
             CHECK(!root.genericData());
             std::ostringstream denied;
             THROWS(write_tree(denied, r, *f));
         }
-        r.child.reset();
-        r.broad = std::make_shared<CLeaf>();
+        r.m_pChild.reset();
+        r.m_pBroad = std::make_shared<CLeaf>();
         for (auto f : formats()) {
             std::stringstream out;
             write_tree(out, r, *f);
             auto tree = read_tree(out, *f);
             auto& root = dynamic_cast<CRoot&>(*tree);
-            CHECK(root.dynamicProperty("Object").m_value.get<std::shared_ptr<CLeaf>>()->n == 7);
+            CHECK(root.dynamicProperty("Object").m_value.get<std::shared_ptr<CLeaf>>()->m_n == 7);
             CHECK(root.dynamicProperty("Label").m_value.get<std::string>() == "view");
         }
         // The dynamic object's narrower declared type participates in population-wide
@@ -201,11 +201,11 @@ int main() {
         std::istringstream unknown(bytes);
         auto pRecovered = read_tree(unknown, format<CText>(), recover);
         auto& unknown_root = dynamic_cast<CRoot&>(*pRecovered);
-        CHECK(dynamic_cast<CLeaf*>(unknown_root.broad.get()));
+        CHECK(dynamic_cast<CLeaf*>(unknown_root.m_pBroad.get()));
         CHECK(unknown_root.dynamicProperty("Object")
                   .m_value.get<std::shared_ptr<CLeaf>>()
                   ->genericData());
-        r.broad.reset();
+        r.m_pBroad.reset();
         r.eraseDynamicProperty("Object");
         std::ostringstream direct;
         write_object(direct, r, format<CText>());

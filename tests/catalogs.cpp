@@ -33,9 +33,9 @@ struct CReverse {
     }
 };
 struct CThrowingOrder {
-    bool* fail;
+    bool* m_pFail;
     bool operator()(const CName& a, const CName& b) const {
-        if (*fail)
+        if (*m_pFail)
             throw std::runtime_error("ordering failed");
         return a.m_human < b.m_human;
     }
@@ -57,11 +57,11 @@ using Cycles = DynamicResourceList<CCycle, CCycleTag>;
 Cycles& cycles();
 using CycleRef = CResourceIndex<cycles, true, CCycleTag>;
 struct CCycle {
-    std::vector<CycleRef> links;
+    std::vector<CycleRef> m_links;
 };
 Cycles& cycles() {
     static Cycles l({"cycles", "Cycles"}, [](const CCycle& c, const Cycles::Visit& visit) {
-        for (auto& r : c.links)
+        for (auto& r : c.m_links)
             if (r)
                 visit(r.index());
     });
@@ -76,14 +76,14 @@ static_assert(!std::is_assignable_v<ImageRef&, int> && !std::is_copy_assignable_
 static_assert(dependency_allowed<CModelTag, CImageTag> && !dependency_allowed<CImageTag, CModelTag>);
 struct COwner {
     ModelRef model;
-    int calls = 0;
-    bool fail = false;
+    int m_calls = 0;
+    bool m_fail = false;
     void on_model_changing(const ModelRef& property, int old, int next) {
         CHECK(property.index() == old);
         CHECK(models().count(next) > 0);
-        if (fail)
+        if (m_fail)
             throw std::runtime_error("veto");
-        ++calls;
+        ++m_calls;
     }
     auto change(int i) {
         return LO6RS_TRY_SET_RESOURCE(model, i);
@@ -139,12 +139,12 @@ int main() {
             COwner o;
             CHECK(!o.model);
             o.set(a);
-            CHECK(o.model.index() == a && m.count(a) == 1 && !m.resident(a) && o.calls == 1);
-            o.fail = true;
+            CHECK(o.model.index() == a && m.count(a) == 1 && !m.resident(a) && o.m_calls == 1);
+            o.m_fail = true;
             auto r = o.change(b);
             CHECK(!r.m_success && r.m_index == a && r.m_error && m.count(a) == 1 && m.count(b) == 0);
             THROWS(o.set(b));
-            o.fail = false;
+            o.m_fail = false;
             {
                 ModelRef other(b);
                 o.copy_from(other);
@@ -153,7 +153,7 @@ int main() {
             CHECK(m.count(b) == 1);
             THROWS(m.erase(b));
             o.set(b);
-            CHECK(o.calls == 2);
+            CHECK(o.m_calls == 2);
         }
         m.erase(b);
         CHECK(!m.validId(b) && m.deleted(b) && m.count(b) == DELETED_REFCOUNT);
@@ -228,12 +228,12 @@ int main() {
         auto& cy = cycles();
         cy.append({"zero", "Zero"}, [] {
             auto pP = std::make_unique<CCycle>();
-            pP->links.emplace_back(1);
+            pP->m_links.emplace_back(1);
             return pP;
         });
         cy.append({"one", "One"}, [] {
             auto pP = std::make_unique<CCycle>();
-            pP->links.emplace_back(0);
+            pP->m_links.emplace_back(0);
             return pP;
         });
         cy.seal();
@@ -246,7 +246,7 @@ int main() {
         {
             auto hold = cy.borrow(0);
             CHECK(cy.count(0) == 2 && cy.purge() == 0);
-            CHECK(hold->links.size() == 1);
+            CHECK(hold->m_links.size() == 1);
         }
         CHECK(cy.count(0) == 1 && cy.count(1) == 1);
         CHECK(cy.purge() == 2 && cy.count(0) == 0 && cy.count(1) == 0 && !cy.resident(0) &&

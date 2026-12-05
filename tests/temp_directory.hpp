@@ -7,7 +7,7 @@
 // Independent test processes (including different compiler builds) must not
 // share a fixed temporary directory or remove one another's fixtures.
 class CTestDirectory {
-    std::filesystem::path path_;
+    std::filesystem::path m_path;
 
 public:
     explicit CTestDirectory(const std::string& prefix) {
@@ -16,7 +16,7 @@ public:
             auto path = std::filesystem::temp_directory_path() /
                         (prefix + "-" + std::to_string(random()) + "-" + std::to_string(random()));
             if (std::filesystem::create_directory(path)) {
-                path_ = std::move(path);
+                m_path = std::move(path);
                 return;
             }
         }
@@ -24,11 +24,11 @@ public:
     }
     ~CTestDirectory() {
         std::error_code ignored;
-        std::filesystem::remove_all(path_, ignored);
+        std::filesystem::remove_all(m_path, ignored);
     }
     CTestDirectory(const CTestDirectory&) = delete;
     CTestDirectory& operator=(const CTestDirectory&) = delete;
     const std::filesystem::path& path() const noexcept {
-        return path_;
+        return m_path;
     }
 };

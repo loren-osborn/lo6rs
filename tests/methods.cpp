@@ -17,8 +17,8 @@ using namespace lo6rs;
         CHECK(caught);                                                                             \
     } while (false)
 struct CActor : CObject {
-    int health = 75;
-    CActor* target = nullptr;
+    int m_health = 75;
+    CActor* m_pTarget = nullptr;
     int scale(int x) {
         return x * 2;
     }
@@ -26,29 +26,29 @@ struct CActor : CObject {
         return x * 0.5;
     }
     int damage(int amount) {
-        health -= amount;
-        return health;
+        m_health -= amount;
+        return m_health;
     }
     int get_health() const {
-        return health;
+        return m_health;
     }
     void set_target(CActor* pA) {
-        target = pA;
+        m_pTarget = pA;
     }
     CActor* get_target() const {
-        return target;
+        return m_pTarget;
     }
     void increase(int& amount) {
         ++amount;
     }
     const int& health_ref() const {
-        return health;
+        return m_health;
     }
     const CActor* const_target() const {
-        return target;
+        return m_pTarget;
     }
     int see(const CActor& a) const {
-        return a.health;
+        return a.m_health;
     }
     CActor& self() {
         return *this;
@@ -65,7 +65,7 @@ struct COther : CObject {
     LO6RS_DECLARE_CLASS(COther, CObject);
 };
 LO6RS_BEGIN_CLASS_NAMED(CActor, "Actor", "Actor")
-LO6RS_PROPERTY(health, "Health", integer_type<int>(0, 100));
+LO6RS_PROPERTY_NAMED(m_health, "health", "Health", integer_type<int>(0, 100));
 LO6RS_METHOD_NAMED("scale_int", "Scale Integer", static_cast<int (CActor::*)(int)>(&CActor::scale),
                    integer_type<int>(), integer_type<int>());
 LO6RS_METHOD_NAMED("scale_float", "Scale Float",
@@ -96,18 +96,18 @@ LO6RS_END_CLASS() LO6RS_BEGIN_CLASS_NAMED(COther, "Other", "Other") LO6RS_END_CL
         CHECK(dmg.name().m_human == "Damage");
         CHECK(dmg.parameters().size() == 1);
         CHECK(memory::any_cast<int>(dmg.invoke(h, {memory::any(5)})) == 70);
-        CHECK(h.health == 70);
+        CHECK(h.m_health == 70);
         THROWS(dmg.invoke(h, {memory::any(-1)}));
         THROWS(dmg.invoke(h, {memory::any(1.0)}));
         THROWS(dmg.invoke(h, {}));
         THROWS(dmg.invoke(other, {memory::any(1)}));
-        CHECK(h.health == 70);
+        CHECK(h.m_health == 70);
         const CHero& ch = h;
         THROWS(dmg.invoke(ch, {memory::any(1)}));
         CHECK(memory::any_cast<int>(h.classInfo().method("get_health").invoke(ch, {})) == 70);
         auto& set = h.classInfo().method("set_target");
         set.invoke(a, {CObjectRef{&h, false}});
-        CHECK(a.target == &h);
+        CHECK(a.m_pTarget == &h);
         THROWS(set.invoke(a, {CObjectRef{&other, false}}));
         THROWS(set.invoke(a, {CObjectRef{&h, true}}));
         auto& get = h.classInfo().method("get_target");
@@ -120,7 +120,7 @@ LO6RS_END_CLASS() LO6RS_BEGIN_CLASS_NAMED(COther, "Other", "Other") LO6RS_END_CL
         auto& ref = h.classInfo().method("health_ref");
         CHECK(ref.returnPassing() == Passing::CONST_REFERENCE);
         CHECK(&memory::any_cast<std::reference_wrapper<const int>>(ref.invoke(ch, {})).get() ==
-              &h.health);
+              &h.m_health);
         CHECK(h.classInfo().method("const_target").returnType().pointeeConst());
         CHECK(memory::any_cast<const CActor*>(h.classInfo().method("const_target").invoke(a, {})) ==
               &h);

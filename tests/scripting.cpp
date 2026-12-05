@@ -19,23 +19,23 @@ using namespace lo6rs::scripting;
         CHECK(caught);                                                                             \
     } while (false)
 struct CActor : CObject {
-    int health = 75;
-    CActor* target = nullptr;
-    std::string name = "Guard";
+    int m_health = 75;
+    CActor* m_pTarget = nullptr;
+    std::string m_name = "Guard";
     int damage(int n) {
-        return health -= n;
+        return m_health -= n;
     }
     void target_actor(CActor* pA) {
-        target = pA;
+        m_pTarget = pA;
     }
     CActor* get_target() const {
-        return target;
+        return m_pTarget;
     }
     const CActor* const_target() const {
-        return target;
+        return m_pTarget;
     }
     int see(const CActor& a) const {
-        return a.health;
+        return a.m_health;
     }
     CActor& self() {
         return *this;
@@ -50,9 +50,9 @@ struct COther : CObject {
 };
 LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(CActor, CUnknownActor, "UnknownActor", "Unknown Actor")
 LO6RS_BEGIN_CLASS_NAMED(CActor, "Actor", "Actor")
-LO6RS_PROPERTY(health, "Health", integer_type<int>(0, 100));
-LO6RS_PROPERTY(name, "Name", string_type());
-LO6RS_PROPERTY(target, "Target", object_pointer_type<CActor>());
+LO6RS_PROPERTY_NAMED(m_health, "health", "Health", integer_type<int>(0, 100));
+LO6RS_PROPERTY_NAMED(m_name, "name", "Name", string_type());
+LO6RS_PROPERTY_NAMED(m_pTarget, "target", "Target", object_pointer_type<CActor>());
 LO6RS_METHOD(damage, "Damage", integer_type<int>(), integer_type<int>(0, 100));
 LO6RS_METHOD(target_actor, "Target Actor", void_type(), object_pointer_type<CActor>());
 LO6RS_METHOD(get_target, "Get Target", object_pointer_type<CActor>());
@@ -120,20 +120,20 @@ int main() {
         CHECK(copied.bind(a) == ta);
         CHECK(std::get<double>(s.get(ta, "health")) == 75);
         s.set(ta, "health", 80.0);
-        CHECK(a.health == 80);
+        CHECK(a.m_health == 80);
         THROWS(s.set(ta, "health", 80.2));
         THROWS(s.set(ta, "health", 101.0));
         THROWS(s.set(ta, "health", std::string("80")));
-        CHECK(a.health == 80);
+        CHECK(a.m_health == 80);
         CHECK(std::get<double>(s.invoke(ta, "damage", {5.0})) == 75);
         s.invoke(ta, "target_actor", {tb});
-        CHECK(a.target == &b);
+        CHECK(a.m_pTarget == &b);
         CHECK(std::get<CObjectToken>(s.invoke(ta, "get_target", {})) == tb);
         THROWS(s.invoke(ta, "target_actor", {to}));
         s.set(ta, "target", tb);
         CHECK(std::get<CObjectToken>(s.get(ta, "target")) == tb);
         s.set(ta, "target", std::monostate{});
-        CHECK(a.target == nullptr);
+        CHECK(a.m_pTarget == nullptr);
         auto pDying = std::make_unique<CActor>();
         auto td = s.bind(*pDying);
         pDying.reset();

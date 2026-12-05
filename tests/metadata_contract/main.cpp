@@ -57,7 +57,7 @@ int main() {
         auto& native = CNative::staticClassInfo();
         CHECK(memory::any_cast<int>(native.metadata("version").m_value) == 2);
         CHECK(native.findMetadata("note") == nullptr);
-        CHECK(memory::any_cast<CTag>(native.metadata("tag").m_value).code == 42);
+        CHECK(memory::any_cast<CTag>(native.metadata("tag").m_value).m_code == 42);
         CHECK(memory::any_cast<int>(native.property("value").metadata("priority").m_value) == 4);
         CHECK(!memory::any_cast<bool>(native.property("value").metadata("visible").m_value));
         CHECK(!memory::any_cast<bool>(native.metadata("enabled").m_value));
@@ -127,7 +127,7 @@ int main() {
         bool found = false;
         for (auto node : native_node->m_children)
             if (node->m_programmatic == "tag" && node->m_attribute) {
-                CHECK(memory::any_cast<CTag>(node->m_attribute->m_value).code == 42);
+                CHECK(memory::any_cast<CTag>(node->m_attribute->m_value).m_code == 42);
                 CHECK(node->m_attribute->m_pType->nativeType() == typeid(CTag));
                 found = true;
             }
@@ -232,7 +232,7 @@ int main() {
         CHECK(inferred->m_metadata[2].m_status == RecoveredMetadataStatus::UNKNOWN_KEY);
         CHECK(inferred->m_metadata[3].m_status == RecoveredMetadataStatus::DUPLICATE_KEY);
         CHECK(inferred->m_metadata[4].m_status == RecoveredMetadataStatus::DUPLICATE_KEY);
-        CHECK(memory::any_cast<CTag>(inferred->findMetadata("tag")->m_value).code == 42);
+        CHECK(memory::any_cast<CTag>(inferred->findMetadata("tag")->m_value).m_code == 42);
         CHECK(inferred->m_metadata[5].m_source.m_bytes == "<consumer:42>");
         auto field = inferred->m_pDefinitions->find("Future");
         CHECK(field->m_missingRequiredMetadata.empty());

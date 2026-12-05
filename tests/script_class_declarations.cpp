@@ -52,11 +52,11 @@ Array declaration(std::string name, std::string parent, double initial, std::str
         Array{CValue(Array{std::string("decide"), function})}};
 }
 struct CHost {
-    std::shared_ptr<CSession> session = std::make_shared<CSession>();
-    CClassDeclarations declarations;
+    std::shared_ptr<CSession> m_pSession = std::make_shared<CSession>();
+    CClassDeclarations m_declarations;
     CHost()
-        : declarations(session,
-                       [weak = std::weak_ptr(session)](std::string_view name) -> CSession::Callable {
+        : m_declarations(m_pSession,
+                       [weak = std::weak_ptr(m_pSession)](std::string_view name) -> CSession::Callable {
                            if (name != "hunt" && name != "graze")
                                throw std::invalid_argument("unknown callable");
                            return [weak, hunt = name == "hunt"](const Array& args) -> CValue {
@@ -70,18 +70,18 @@ struct CHost {
                                                                                : (hunt ? 2.0 : 4.0);
                            };
                        }) {
-        declarations.allowBase(CActor::staticClassInfo(), [](const CClassInfo& info) {
+        m_declarations.allowBase(CActor::staticClassInfo(), [](const CClassInfo& info) {
             return std::make_unique<CBridge>(info);
         });
-        declarations.allow_type<int>(
+        m_declarations.allow_type<int>(
             "bounded", [](CSession& s, const std::optional<CValue>& initial) {
                 auto type = integer_type<int>(0, 100);
                 return initial ? integer_type<int>(
                                      0, 100, memory::any_cast<int>(s.decodeValue(*type, *initial)))
                                : type;
             });
-        session->register_value_conversion<CTag>(
-            [](const CTag& t) -> CValue { return static_cast<double>(t.code); },
+        m_pSession->register_value_conversion<CTag>(
+            [](const CTag& t) -> CValue { return static_cast<double>(t.m_code); },
             [](const CValue& v) -> CTag {
                 if (std::get<double>(v) != 42.0)
                     throw std::invalid_argument("invalid tag");
@@ -91,8 +91,8 @@ struct CHost {
 };
 const CFormat* formats_to_test[] = {&format<CText>(), &format<CBinary>(), &format<CWire>()};
 void produce(CHost& host, const std::filesystem::path& dir) {
-    auto& declarations = host.declarations;
-    auto& session = host.session;
+    auto& declarations = host.m_declarations;
+    auto& session = host.m_pSession;
     auto& hunter = declarations.define(declaration("Hunter", "Actor", 10, "hunt"));
     auto& grazer = declarations.define(declaration("Grazer", "Actor", 20, "graze"));
     auto a = hunter.create(), b = grazer.create();
@@ -101,7 +101,7 @@ void produce(CHost& host, const std::filesystem::path& dir) {
     CHECK(typeid(native_a) == typeid(native_b));
     CHECK(dynamic_cast<CActor&>(*a).decide(15) == 2 && dynamic_cast<CActor&>(*b).decide(15) == 3);
     CHECK(memory::any_cast<int>(hunter.metadata("version").m_value) == 3);
-    CHECK(memory::any_cast<CTag>(hunter.metadata("tag").m_value).code == 42);
+    CHECK(memory::any_cast<CTag>(hunter.metadata("tag").m_value).m_code == 42);
     CHECK(memory::any_cast<int>(hunter.property("threshold").metadata("priority").m_value) == 2);
     session->set(session->bind(*a), "threshold", 30.0);
     CHECK(dynamic_cast<CActor&>(*a).decide(15) == 1);
@@ -167,7 +167,7 @@ void consume(CHost& host, const std::filesystem::path& dir) {
     context.m_loadGraphClass = [&](std::string_view name, const CFormat&) {
         CHECK(name == "Hunter");
         ++loads;
-        host.declarations.define(declaration("Hunter", "Actor", 10, "hunt"));
+        host.m_declarations.define(declaration("Hunter", "Actor", 10, "hunt"));
     };
     for (std::size_t i = 0; i < std::size(formats_to_test); ++i) {
         std::ifstream in(dir / std::to_string(i), std::ios::binary);

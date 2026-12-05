@@ -14,13 +14,13 @@ using namespace lo6rs::serialization::detail;
     } while (false)
 
 struct CContextNode : CObject {
-    int value = 5;
-    std::shared_ptr<CContextNode> child;
+    int m_value = 5;
+    std::shared_ptr<CContextNode> m_pChild;
     LO6RS_DECLARE_CLASS(CContextNode, CObject);
 };
 LO6RS_BEGIN_CLASS_NAMED(CContextNode, "ContextNode", "Context Node")
-LO6RS_PROPERTY(value, "Value", integer_type<int>());
-LO6RS_PROPERTY(child, "Child", shared_object_type<CContextNode>());
+LO6RS_PROPERTY_NAMED(m_value, "value", "Value", integer_type<int>());
+LO6RS_PROPERTY_NAMED(m_pChild, "child", "Child", shared_object_type<CContextNode>());
 LO6RS_PROFILE("short", "Short", {CSerializedField{"value", "V"}});
 LO6RS_END_CLASS()
 
@@ -121,33 +121,33 @@ static void graph_plans() {
 
 // A component's mode is a representation capability, not a per-node policy.
 struct CCountingEnvelope : CStreamGraphEnvelopeAccess {
-    const CStreamGraphEnvelopeAccess& implementation;
-    mutable int mode_queries = 0;
+    const CStreamGraphEnvelopeAccess& m_implementation;
+    mutable int m_modeQueries = 0;
     explicit CCountingEnvelope(const CStreamGraphEnvelopeAccess& envelope)
-        : implementation(envelope) {}
+        : m_implementation(envelope) {}
     StreamGraphBodyMode bodyMode() const noexcept override {
-        ++mode_queries;
-        return implementation.bodyMode();
+        ++m_modeQueries;
+        return m_implementation.bodyMode();
     }
     void write(std::ostream& out, std::span<const CInlineGraphRecord> records, const CFormat& f,
                const CContext& c) const override {
-        implementation.write(out, records, f, c);
+        m_implementation.write(out, records, f, c);
     }
     memory::Vector<CInlineGraphRecord> read(std::istream& in, const CFormat& f,
                                            const CContext& c) const override {
-        return implementation.read(in, f, c);
+        return m_implementation.read(in, f, c);
     }
     void finishBody(std::istream& in, const CFormat& f, const CContext& c) const override {
-        implementation.finishBody(in, f, c);
+        m_implementation.finishBody(in, f, c);
     }
     void finish(std::istream& in, const CFormat& f, const CContext& c) const override {
-        implementation.finish(in, f, c);
+        m_implementation.finish(in, f, c);
     }
 };
 
 static void component_mode_once() {
     CContextNode root;
-    root.child = std::make_shared<CContextNode>();
+    root.m_pChild = std::make_shared<CContextNode>();
     for (auto component :
          {table_graph_envelope(),
           framed_graph_envelope(network_index32(), length_framed_field(varuint_index()))}) {
@@ -156,18 +156,18 @@ static void component_mode_once() {
         c.m_pStreamGraphEnvelope = &counted;
         std::stringstream out;
         write_graph(out, root, format<CBinary>(), c);
-        CHECK(counted.mode_queries == 1);
+        CHECK(counted.m_modeQueries == 1);
         auto graph = read_graph(out, format<CBinary>(), c);
-        CHECK(counted.mode_queries == 2 && graph.size() == 2);
+        CHECK(counted.m_modeQueries == 2 && graph.size() == 2);
         std::ostringstream again;
         write_graph(again, graph, format<CBinary>(), c);
-        CHECK(counted.mode_queries == 3 && again.str() == out.str());
+        CHECK(counted.m_modeQueries == 3 && again.str() == out.str());
     }
 }
 
 static void document_isolation() {
     CContextNode root;
-    root.child = std::make_shared<CContextNode>();
+    root.m_pChild = std::make_shared<CContextNode>();
     CContext options;
     options.m_formatState = 42;
     options.m_maxDepth = 16;
@@ -242,13 +242,13 @@ static void compiled_document_reentry() {
     rejects([&] { (void)f.encodeTreeSection(roots, c); });
     CHECK(out.str().empty());
     // Direct object operations still accept external identity bindings.
-    root.child = memory::make_shared<CContextNode>();
-    c.bind("2", *root.child);
+    root.m_pChild = memory::make_shared<CContextNode>();
+    c.bind("2", *root.m_pChild);
     const auto bytes = f.encodeObject(root, c);
     CContextNode copy;
     std::istringstream input(bytes);
     f.readObjectStrict(input, bytes.size(), copy, c);
-    CHECK(copy.child == root.child && copy.value == root.value);
+    CHECK(copy.m_pChild == root.m_pChild && copy.m_value == root.m_value);
 }
 
 int main() try {

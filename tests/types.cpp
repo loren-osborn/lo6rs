@@ -19,7 +19,7 @@ using namespace lo6rs;
         CHECK(caught);                                                                             \
     } while (false)
 struct CPoint {
-    int x{}, y{};
+    int m_x{}, m_y{};
     bool operator==(const CPoint&) const = default;
 };
 namespace lo6rs::serialization {
@@ -27,10 +27,10 @@ template <class F> struct CCodec<CPoint, F> {
     static void write(std::ostream& s, const CPoint& p, const CContext& c) {
         F::beginWrite(s);
         F::fieldWrite(s, "X");
-        CCodec<int, F>::write(s, p.x, c);
+        CCodec<int, F>::write(s, p.m_x, c);
         F::fieldEndWrite(s);
         F::fieldWrite(s, "Y");
-        CCodec<int, F>::write(s, p.y, c);
+        CCodec<int, F>::write(s, p.m_y, c);
         F::fieldEndWrite(s);
         F::endWrite(s);
     }
@@ -51,10 +51,10 @@ enum class Mood : int { CALM = 1, ALERT = 4 };
 struct CWeapon;
 struct CActor : CObject {
     CWeapon* m_pWeapon = nullptr;
-    CPoint point{2, 3};
-    std::array<int, 2> ratings{3, 4};
-    std::optional<int> bonus{3};
-    Mood mood = Mood::ALERT;
+    CPoint m_point{2, 3};
+    std::array<int, 2> m_ratings{3, 4};
+    std::optional<int> m_bonus{3};
+    Mood m_mood = Mood::ALERT;
     LO6RS_DECLARE_CLASS(CActor, CObject);
 };
 struct CWeapon : CObject {
@@ -68,10 +68,10 @@ LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(CActor, CUnknownActor, "UnknownActor", "Unknow
 LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(CWeapon, CUnknownWeapon, "UnknownWeapon", "Unknown Weapon")
 LO6RS_BEGIN_CLASS_NAMED(CActor, "Actor", "Actor")
 LO6RS_PROPERTY_NAMED(m_pWeapon, "weapon", "Weapon", object_pointer_type<CWeapon>());
-LO6RS_PROPERTY(point, "Location", value_type<CPoint>());
-LO6RS_PROPERTY(ratings, "Ratings", array_type<int, 2>(integer_type<int>(0, 10)));
-LO6RS_PROPERTY(bonus, "Bonus", optional_type<int>(integer_type<int>(0, 5)));
-LO6RS_PROPERTY(mood, "Mood",
+LO6RS_PROPERTY_NAMED(m_point, "point", "Location", value_type<CPoint>());
+LO6RS_PROPERTY_NAMED(m_ratings, "ratings", "Ratings", array_type<int, 2>(integer_type<int>(0, 10)));
+LO6RS_PROPERTY_NAMED(m_bonus, "bonus", "Bonus", optional_type<int>(integer_type<int>(0, 5)));
+LO6RS_PROPERTY_NAMED(m_mood, "mood", "Mood",
                enum_type<Mood>({{Mood::CALM, {"calm", "Calm"}},
                                 {Mood::ALERT, {"alert", "Alert"}}}));
 LO6RS_END_CLASS()
@@ -98,17 +98,17 @@ int main() {
         CHECK(ratings.type().kind() == TypeKind::ARRAY);
         CHECK(ratings.type().elementType()->equals(*integer_type<int>(0, 10)));
         THROWS(ratings.set(a, std::array<int, 2>{1, 11}));
-        CHECK(a.ratings[1] == 4);
+        CHECK(a.m_ratings[1] == 4);
         CHECK((!array_type<int, 2>(integer_type<int>(0, 10))
                     ->equals(*array_type<int, 2>(integer_type<int>(0, 20)))));
         auto& bonus = a.classInfo().property("bonus");
         CHECK(bonus.type().kind() == TypeKind::OPTIONAL);
         THROWS(bonus.set(a, std::optional<int>{8}));
-        CHECK(a.bonus == 3);
+        CHECK(a.m_bonus == 3);
         auto& mood = a.classInfo().property("mood");
         CHECK(mood.type().kind() == TypeKind::ENUMERATION);
         THROWS(mood.set(a, static_cast<Mood>(2)));
-        CHECK(a.mood == Mood::ALERT);
+        CHECK(a.m_mood == Mood::ALERT);
         for (auto pF : serialization::formats()) {
             serialization::CContext write;
             write.bind("actor", a);
@@ -118,7 +118,7 @@ int main() {
             serialization::write_object(ss, w, *pF, write);
             CActor dst;
             CSword dw;
-            dst.point = {};
+            dst.m_point = {};
             serialization::CContext read;
             read.bind("actor", dst);
             read.bind("sword", dw);
@@ -126,10 +126,10 @@ int main() {
             serialization::read_object(ss, dw, *pF, read);
             CHECK(dst.m_pWeapon == &dw);
             CHECK(dw.m_pOwner == &dst);
-            CHECK(dst.point == a.point);
-            CHECK(dst.ratings == a.ratings);
-            CHECK(dst.bonus == a.bonus);
-            CHECK(dst.mood == a.mood);
+            CHECK(dst.m_point == a.m_point);
+            CHECK(dst.m_ratings == a.m_ratings);
+            CHECK(dst.m_bonus == a.m_bonus);
+            CHECK(dst.m_mood == a.m_mood);
             if (pF->m_id == "text")
                 CHECK(ss.str().find("Alert") != std::string::npos);
             std::stringstream invalid;

@@ -30,15 +30,15 @@ class CCharacter : public CObject {
     Ref model;
     void on_model_changing(const Ref& r, int old, int next) {
         CHECK(r.index() == old);
-        if (reject)
+        if (m_reject)
             throw std::runtime_error("invalid animation");
-        last = next;
-        ++calls;
+        m_last = next;
+        ++m_calls;
     }
 
 public:
-    int last = -1, calls = 0;
-    bool reject = false;
+    int m_last = -1, m_calls = 0;
+    bool m_reject = false;
     void set(int i) {
         LO6RS_SET_RESOURCE(model, i);
     }
@@ -71,34 +71,34 @@ int main() {
             auto& p = c.classInfo().property("model");
             CHECK(p.type().targetList() == &m);
             p.set(c, Ref(1));
-            CHECK(c.index() == 1 && c.calls == 1 && m.count(0) == 0 && m.count(1) == 1 &&
+            CHECK(c.index() == 1 && c.m_calls == 1 && m.count(0) == 0 && m.count(1) == 1 &&
                   loads == 0);
             for (auto pF : serialization::formats()) {
                 std::stringstream s;
                 serialization::write_object(s, c, *pF);
                 CCharacter copy;
                 serialization::read_object(s, copy, *pF);
-                CHECK(copy.index() == 1 && copy.calls == 1 && loads == 0);
+                CHECK(copy.index() == 1 && copy.m_calls == 1 && loads == 0);
             }
             {
                 editor::CSession edit;
                 edit.select(c);
                 CHECK(edit.listChoices("model").size() == 2);
                 edit.chooseListItem("model", 0);
-                CHECK(c.index() == 0 && c.calls == 2);
-                CHECK(edit.undo() && c.index() == 1 && c.calls == 3);
-                CHECK(edit.redo() && c.index() == 0 && c.calls == 4);
-                c.reject = true;
+                CHECK(c.index() == 0 && c.m_calls == 2);
+                CHECK(edit.undo() && c.index() == 1 && c.m_calls == 3);
+                CHECK(edit.redo() && c.index() == 0 && c.m_calls == 4);
+                c.m_reject = true;
                 THROWS(edit.chooseListItem("model", 1));
-                CHECK(c.index() == 0 && c.calls == 4);
-                c.reject = false;
+                CHECK(c.index() == 0 && c.m_calls == 4);
+                c.m_reject = false;
                 CHECK(m.count(1) > 0);
                 edit.clearHistory();
                 CHECK(!edit.undo() && !edit.redo() && m.count(0) == 1 && m.count(1) == 0);
             }
             CHECK(m.count(0) == 1 && m.count(1) == 0);
             c.set(1);
-            CHECK(c.calls == 5 && loads == 0);
+            CHECK(c.m_calls == 5 && loads == 0);
         }
         {
             CCharacter c;

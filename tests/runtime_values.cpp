@@ -32,13 +32,13 @@ template <class E, class F> void rejects(F f) {
 struct alignas(128) CTracked {
     static inline int live = 0;
     static inline bool fail = false;
-    int value = 3;
+    int m_value = 3;
     // Make the intentionally over-aligned test object's padding explicit.
-    std::byte padding[128 - sizeof(int)]{};
+    std::byte m_padding[128 - sizeof(int)]{};
     CTracked() {
         ++live;
     }
-    CTracked(const CTracked& r) : value(r.value) {
+    CTracked(const CTracked& r) : m_value(r.m_value) {
         if (fail)
             throw std::runtime_error("copy failure");
         ++live;
@@ -86,41 +86,41 @@ static int native_probe() {
 }
 // A native type with a usable explicit value but no default constructor.
 struct CNoDefault {
-    int number;
-    explicit CNoDefault(int n) : number(n) {}
+    int m_number;
+    explicit CNoDefault(int n) : m_number(n) {}
 };
 // Copying an owned value should require just one native copy.
 struct CCopyCounted {
     static inline int copies = 0;
-    int number = 0;
-    explicit CCopyCounted(int n) : number(n) {}
-    CCopyCounted(const CCopyCounted& other) : number(other.number) {
+    int m_number = 0;
+    explicit CCopyCounted(int n) : m_number(n) {}
+    CCopyCounted(const CCopyCounted& other) : m_number(other.m_number) {
         ++copies;
     }
     CCopyCounted& operator=(const CCopyCounted&) = default;
 };
 class CCustomCopyDescriptor final : public CNativeType<CCopyCounted> {
 public:
-    mutable int constructions = 0;
+    mutable int m_constructions = 0;
     void constructOwnedValue(void* pP, const memory::any& value) const override {
         CNativeType<CCopyCounted>::constructOwnedValue(pP, value);
-        ++constructions;
+        ++m_constructions;
     }
 };
 // Fail only on the second native construction, after a previous sample has
 // already been staged. This must not leak either slot on graph-read failure.
 class CFailingCandidate final : public CNativeType<int> {
 public:
-    mutable int constructed = 0, destroyed = 0;
+    mutable int m_constructed = 0, m_destroyed = 0;
     void constructOwnedValue(void* pP, const memory::any& value) const override {
-        if (constructed == 1)
+        if (m_constructed == 1)
             throw std::bad_alloc();
         CNativeType<int>::constructOwnedValue(pP, value);
-        ++constructed;
+        ++m_constructed;
     }
     void destroyOwnedValue(void* pP) const noexcept override {
         CNativeType<int>::destroyOwnedValue(pP);
-        ++destroyed;
+        ++m_destroyed;
     }
 };
 static int run() {
@@ -155,20 +155,20 @@ static int run() {
         auto pNoDefault = make_type<CNativeType<CNoDefault>>();
         rejects<std::logic_error>([&] { CRuntimeValue bad(pNoDefault); });
         CRuntimeValue explicit_value(pNoDefault, CNoDefault(18));
-        CHECK(explicit_value.get<CNoDefault>().number == 18);
+        CHECK(explicit_value.get<CNoDefault>().m_number == 18);
         auto pCounted = make_type<CNativeType<CCopyCounted>>();
         CRuntimeValue original(pCounted, CCopyCounted(24));
         CCopyCounted::copies = 0;
         CRuntimeValue duplicate(original);
-        CHECK(CCopyCounted::copies == 1 && duplicate.get<CCopyCounted>().number == 24);
+        CHECK(CCopyCounted::copies == 1 && duplicate.get<CCopyCounted>().m_number == 24);
         CHECK(duplicate.address() != original.address());
         CCopyCounted::copies = 0;
         duplicate = original;
-        CHECK(CCopyCounted::copies == 1 && duplicate.get<CCopyCounted>().number == 24);
+        CHECK(CCopyCounted::copies == 1 && duplicate.get<CCopyCounted>().m_number == 24);
         auto pCustom = memory::make_shared<CCustomCopyDescriptor>();
         CRuntimeValue custom_original(pCustom, CCopyCounted(42));
         CRuntimeValue custom_copy(custom_original);
-        CHECK(pCustom->constructions == 2 && custom_copy.get<CCopyCounted>().number == 42);
+        CHECK(pCustom->m_constructions == 2 && custom_copy.get<CCopyCounted>().m_number == 42);
         std::cerr << "runtime values: allocator-aware string copies\n";
         auto pText = make_type<CNativeType<std::pmr::string>>();
         std::pmr::string source(300, 'x');
@@ -195,11 +195,11 @@ static int run() {
             std::cerr << "runtime values: expect copy failure during value copy\n";
             CTracked::fail = true;
             rejects<std::runtime_error>([&] { b = a; });
-            CHECK(CTracked::live == 4 && b.get<CTracked>().value == 3);
+            CHECK(CTracked::live == 4 && b.get<CTracked>().m_value == 3);
             CHECK(probe::outstanding() == count);
             std::cerr << "runtime values: expect failure during owned construction\n";
             rejects<std::runtime_error>([&] { b.assign(boxed); });
-            CHECK(CTracked::live == 4 && b.get<CTracked>().value == 3);
+            CHECK(CTracked::live == 4 && b.get<CTracked>().m_value == 3);
             CHECK(probe::outstanding() == count);
             CTracked::fail = false;
             std::cerr << "runtime values: destroying over-aligned values\n";
@@ -223,9 +223,9 @@ static int run() {
             std::istringstream input(bytes);
             (void)read_graph(input, format<CLegacyText>(), c);
         });
-        std::cerr << "runtime values: rollback constructed=" << pCandidate->constructed
-                  << " destroyed=" << pCandidate->destroyed << '\n';
-        CHECK(pCandidate->constructed == 1 && pCandidate->destroyed == 1);
+        std::cerr << "runtime values: rollback constructed=" << pCandidate->m_constructed
+                  << " destroyed=" << pCandidate->m_destroyed << '\n';
+        CHECK(pCandidate->m_constructed == 1 && pCandidate->m_destroyed == 1);
         CHECK(probe::outstanding() == before);
         std::cerr << "runtime values: assertions complete; destroying local values\n";
         return 0;

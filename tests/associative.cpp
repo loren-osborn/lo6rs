@@ -20,46 +20,46 @@ using namespace lo6rs::serialization;
 using Scores = std::map<std::string, int>;
 using HashScores = std::unordered_map<std::string, int>;
 struct CLeaf : CObject {
-    int n = 0;
+    int m_n = 0;
     LO6RS_DECLARE_CLASS(CLeaf, CObject);
 };
 LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(CLeaf, CUnknownLeaf, "UnknownLeaf", "Unknown Leaf")
 LO6RS_BEGIN_CLASS_NAMED(CLeaf, "Leaf", "Leaf")
-LO6RS_PROPERTY(n, "N", integer_type<int>());
+LO6RS_PROPERTY_NAMED(m_n, "n", "N", integer_type<int>());
 LO6RS_END_CLASS()
 using Children = std::map<std::string, std::shared_ptr<CLeaf>>;
 using Embedded = std::map<int, CLeaf>;
 struct CHolder : CObject {
-    Scores ordered;
-    HashScores hashed;
-    std::shared_ptr<CObject> broad;
-    Children children;
-    Embedded embedded;
+    Scores m_ordered;
+    HashScores m_hashed;
+    std::shared_ptr<CObject> m_pBroad;
+    Children m_children;
+    Embedded m_embedded;
     LO6RS_DECLARE_CLASS(CHolder, CObject);
 };
 LO6RS_BEGIN_CLASS_NAMED(CHolder, "Holder", "Holder")
-LO6RS_PROPERTY(ordered, "Ordered",
+LO6RS_PROPERTY_NAMED(m_ordered, "ordered", "Ordered",
                map_type<std::string, int>(string_type(), integer_type<int>(0, 10)));
-LO6RS_PROPERTY(hashed, "Hashed",
+LO6RS_PROPERTY_NAMED(m_hashed, "hashed", "Hashed",
                unordered_map_type<std::string, int>(string_type(), integer_type<int>(0, 10)));
-LO6RS_PROPERTY(broad, "Broad", shared_object_type<CObject>());
-LO6RS_PROPERTY(children, "Children",
+LO6RS_PROPERTY_NAMED(m_pBroad, "broad", "Broad", shared_object_type<CObject>());
+LO6RS_PROPERTY_NAMED(m_children, "children", "Children",
                map_type<std::string, std::shared_ptr<CLeaf>>(string_type(),
                                                             shared_object_type<CLeaf>()));
-LO6RS_PROPERTY(embedded, "Embedded", map_type<int, CLeaf>(integer_type<int>(), object_type<CLeaf>()));
+LO6RS_PROPERTY_NAMED(m_embedded, "embedded", "Embedded", map_type<int, CLeaf>(integer_type<int>(), object_type<CLeaf>()));
 LO6RS_END_CLASS()
 int main() {
     try {
         CHolder h;
-        h.ordered = {{"z", 2}, {"a", 1}};
-        h.hashed = {{"z", 2}, {"a", 1}};
+        h.m_ordered = {{"z", 2}, {"a", 1}};
+        h.m_hashed = {{"z", 2}, {"a", 1}};
         auto type = map_type<std::string, int>(string_type(), integer_type<int>(0, 10));
         CHECK(type->kind() == TypeKind::ASSOCIATIVE);
         CHECK(type->orderedKeys() && type->keyType()->nativeType() == typeid(std::string));
         CHECK(type->mappedType()->nativeType() == typeid(int));
-        auto entries = type->entries(h.ordered);
+        auto entries = type->entries(h.m_ordered);
         CHECK(entries.size() == 2 && memory::any_cast<std::string>(entries[0].first) == "a");
-        CHECK(memory::any_cast<Scores>(type->composeEntries(entries)) == h.ordered);
+        CHECK(memory::any_cast<Scores>(type->composeEntries(entries)) == h.m_ordered);
         entries.push_back(entries.front());
         THROWS(type->composeEntries(entries));
         auto* property = CHolder::staticClassInfo().properties()[0];
@@ -70,23 +70,23 @@ int main() {
             CHolder b;
             std::istringstream in(bytes.str());
             read_object(in, b, *f);
-            CHECK(b.ordered == h.ordered && b.hashed == h.hashed);
-            b.hashed.clear();
-            b.hashed.emplace("a", 1);
-            b.hashed.emplace("z", 2);
-            b.hashed.rehash(100);
+            CHECK(b.m_ordered == h.m_ordered && b.m_hashed == h.m_hashed);
+            b.m_hashed.clear();
+            b.m_hashed.emplace("a", 1);
+            b.m_hashed.emplace("z", 2);
+            b.m_hashed.rehash(100);
             std::ostringstream again;
             write_object(again, b, *f);
             CHECK(bytes.str() == again.str());
             CContext limit;
             limit.m_maxCollection = 1;
             std::ostringstream bad;
-            THROWS(type->write(bad, &h.ordered, *f, limit));
+            THROWS(type->write(bad, &h.m_ordered, *f, limit));
             std::ostringstream raw;
-            write_dispatch(static_cast<ConfiguredFormats*>(nullptr), *f, raw, h.ordered, {});
+            write_dispatch(static_cast<ConfiguredFormats*>(nullptr), *f, raw, h.m_ordered, {});
             std::istringstream raw_in(raw.str());
             CHECK(read_dispatch<Scores>(static_cast<ConfiguredFormats*>(nullptr), *f, raw_in, {}) ==
-                  h.ordered);
+                  h.m_ordered);
             for (std::size_t i = 0; i < raw.str().size(); ++i) {
                 std::istringstream truncated(raw.str().substr(0, i));
                 Scores unchanged{{"unchanged", 3}};
@@ -97,27 +97,27 @@ int main() {
         for (auto bad :
              {R"([["a";1;];["a";2;];])", R"([["a";11;];])", R"([["a";];])", R"([["a";1;2;];])"}) {
             std::istringstream in(bad);
-            auto before = h.ordered;
-            THROWS(type->read(in, &h.ordered, format<CText>(), {}));
-            CHECK(h.ordered == before);
+            auto before = h.m_ordered;
+            THROWS(type->read(in, &h.m_ordered, format<CText>(), {}));
+            CHECK(h.m_ordered == before);
         }
         editor::CSession ed;
         ed.select(h);
         ed.setMapEntry("ordered", std::string("a"), 8);
-        CHECK(h.ordered.at("a") == 8 && ed.undo() && h.ordered.at("a") == 1);
+        CHECK(h.m_ordered.at("a") == 8 && ed.undo() && h.m_ordered.at("a") == 1);
         ed.setMapEntry("ordered", std::string("new"), 3);
-        CHECK(h.ordered.at("new") == 3);
+        CHECK(h.m_ordered.at("new") == 3);
         ed.eraseMapEntry("ordered", std::string("new"));
-        CHECK(!h.ordered.contains("new") && ed.undo() && h.ordered.at("new") == 3);
+        CHECK(!h.m_ordered.contains("new") && ed.undo() && h.m_ordered.at("new") == 3);
         ed.renameMapKey("ordered", std::string("new"), std::string("renamed"));
-        CHECK(!h.ordered.contains("new") && h.ordered.at("renamed") == 3);
-        CHECK(ed.undo() && h.ordered.at("new") == 3 && !h.ordered.contains("renamed"));
+        CHECK(!h.m_ordered.contains("new") && h.m_ordered.at("renamed") == 3);
+        CHECK(ed.undo() && h.m_ordered.at("new") == 3 && !h.m_ordered.contains("renamed"));
         THROWS(ed.renameMapKey("ordered", std::string("new"), std::string("a")));
         THROWS(ed.renameMapKey("ordered", std::string("missing"), std::string("absent")));
-        CHECK(h.ordered.at("new") == 3 && h.ordered.at("a") == 1);
+        CHECK(h.m_ordered.at("new") == 3 && h.m_ordered.at("a") == 1);
         THROWS(ed.setMapEntry("ordered", std::string("a"), 11));
         THROWS(ed.eraseMapEntry("ordered", std::string("missing")));
-        CHECK(h.ordered.at("a") == 1);
+        CHECK(h.m_ordered.at("a") == 1);
         ed.select(std::as_const(h));
         THROWS(ed.eraseMapEntry("ordered", std::string("a")));
         scripting::CSession script;
@@ -125,32 +125,32 @@ int main() {
         // Explicitly wrap the inner vector in Value: a single nested Array in
         // braces can select the vector copy constructor instead on Clang.
         THROWS(script.set(token, "hashed", scripting::Array{std::string("b"), 7.0}));
-        CHECK(h.hashed == HashScores({{"z", 2}, {"a", 1}}));
+        CHECK(h.m_hashed == HashScores({{"z", 2}, {"a", 1}}));
         script.set(token, "hashed",
                    scripting::Array{scripting::CValue{scripting::Array{std::string("b"), 7.0}}});
-        CHECK(h.hashed == HashScores({{"b", 7}}));
+        CHECK(h.m_hashed == HashScores({{"b", 7}}));
         auto out = std::get<scripting::Array>(script.get(token, "hashed"));
         CHECK(out.size() == 1 && std::get<double>(std::get<scripting::Array>(out[0])[1]) == 7);
         THROWS(script.set(token, "hashed",
                           scripting::Array{scripting::Array{std::string("b"), 1.0},
                                            scripting::Array{std::string("b"), 2.0}}));
-        CHECK(h.hashed == HashScores({{"b", 7}}));
-        h.children["one"] = std::make_shared<CLeaf>();
-        h.children["one"]->n = 6;
-        h.children["two"] = h.children["one"];
+        CHECK(h.m_hashed == HashScores({{"b", 7}}));
+        h.m_children["one"] = std::make_shared<CLeaf>();
+        h.m_children["one"]->m_n = 6;
+        h.m_children["two"] = h.m_children["one"];
         for (auto f : formats()) {
             std::stringstream graph_bytes;
             write_graph(graph_bytes, h, *f);
             auto graph = read_graph(graph_bytes, *f);
             auto& root = dynamic_cast<CHolder&>(graph.root());
-            CHECK(root.children.at("one") == root.children.at("two") &&
-                  root.children.at("one")->n == 6);
+            CHECK(root.m_children.at("one") == root.m_children.at("two") &&
+                  root.m_children.at("one")->m_n == 6);
             std::ostringstream tree_bytes;
             THROWS(write_tree(tree_bytes, h, *f));
         }
-        h.children.erase("two");
-        h.broad = std::make_shared<CLeaf>();
-        static_cast<CLeaf&>(*h.broad).n = 4;
+        h.m_children.erase("two");
+        h.m_pBroad = std::make_shared<CLeaf>();
+        static_cast<CLeaf&>(*h.m_pBroad).m_n = 4;
         std::ostringstream tree_bytes;
         write_tree(tree_bytes, h, format<CText>());
         auto unknown = tree_bytes.str();
@@ -167,14 +167,14 @@ int main() {
         std::istringstream unknown_in(unknown);
         auto recovered = read_tree(unknown_in, format<CText>(), recover);
         auto& recovered_holder = dynamic_cast<CHolder&>(*recovered);
-        CHECK(recovered_holder.children.at("one")->genericData()->m_unknownClassName ==
+        CHECK(recovered_holder.m_children.at("one")->genericData()->m_unknownClassName ==
               "Missing Leaf");
-        CHECK(dynamic_cast<CLeaf*>(recovered_holder.broad.get()));
-        CHECK(recovered_holder.broad->genericData()->m_pUnknownClass ==
-              recovered_holder.children.at("one")->genericData()->m_pUnknownClass);
+        CHECK(dynamic_cast<CLeaf*>(recovered_holder.m_pBroad.get()));
+        CHECK(recovered_holder.m_pBroad->genericData()->m_pUnknownClass ==
+              recovered_holder.m_children.at("one")->genericData()->m_pUnknownClass);
         // Graph scanning must find the same constraint in map values, even
         // when the first encounter is through a broad property.
-        h.broad = h.children.at("one");
+        h.m_pBroad = h.m_children.at("one");
         std::ostringstream graph_out;
         write_graph(graph_out, h, format<CText>());
         auto graph_unknown = graph_out.str();
@@ -184,11 +184,11 @@ int main() {
         std::istringstream graph_in(graph_unknown);
         auto recovered_graph = read_graph(graph_in, format<CText>(), recover);
         auto& g = dynamic_cast<CHolder&>(recovered_graph.root());
-        CHECK(g.broad == g.children.at("one") && dynamic_cast<CLeaf*>(g.broad.get()));
-        h.broad.reset();
-        h.children.clear();
-        h.embedded[1].n = 3;
-        h.embedded[2].n = 4;
+        CHECK(g.m_pBroad == g.m_children.at("one") && dynamic_cast<CLeaf*>(g.m_pBroad.get()));
+        h.m_pBroad.reset();
+        h.m_children.clear();
+        h.m_embedded[1].m_n = 3;
+        h.m_embedded[2].m_n = 4;
         std::ostringstream embedded_out;
         write_tree(embedded_out, h, format<CText>());
         auto embedded_bytes = embedded_out.str();
@@ -204,7 +204,7 @@ int main() {
         recover.m_promoteUnknownProperties = true;
         std::istringstream embedded_in(embedded_bytes);
         auto embedded = read_tree(embedded_in, format<CText>(), recover);
-        auto& values = dynamic_cast<CHolder&>(*embedded).embedded;
+        auto& values = dynamic_cast<CHolder&>(*embedded).m_embedded;
         auto first = values.at(1).genericData();
         auto second = values.at(2).genericData();
         CHECK(first && second && first->m_pUnknownDefinitions &&

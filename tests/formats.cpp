@@ -20,15 +20,15 @@ using namespace lo6rs::serialization;
         CHECK(caught);                                                                             \
     } while (false)
 struct CRecord : CObject {
-    std::int32_t number = 0x12345678;
-    bool flag = true;
-    std::string name = "A\n\"B";
+    std::int32_t m_number = 0x12345678;
+    bool m_flag = true;
+    std::string m_name = "A\n\"B";
     LO6RS_DECLARE_CLASS(CRecord, CObject);
 };
 LO6RS_BEGIN_CLASS_NAMED(CRecord, "Record", "Record")
-LO6RS_PROPERTY(number, "Number", integer_type<std::int32_t>());
-LO6RS_PROPERTY(flag, "Flag", boolean_type());
-LO6RS_PROPERTY(name, "Name", string_type());
+LO6RS_PROPERTY_NAMED(m_number, "number", "Number", integer_type<std::int32_t>());
+LO6RS_PROPERTY_NAMED(m_flag, "flag", "Flag", boolean_type());
+LO6RS_PROPERTY_NAMED(m_name, "name", "Name", string_type());
 LO6RS_END_CLASS()
 // No seeking support: standard streambuf default seekoff/seekpos fail.
 class CNonseekable : public std::streambuf {
@@ -63,9 +63,9 @@ int main() {
             CNonseekable buf(s.str());
             std::istream in(&buf);
             CRecord d;
-            d.number = 0;
+            d.m_number = 0;
             read_object(in, d, *pF);
-            CHECK(d.number == r.number && d.name == r.name && d.flag);
+            CHECK(d.m_number == r.m_number && d.m_name == r.m_name && d.m_flag);
         }
         CContext c;
         std::mt19937_64 rng(82);

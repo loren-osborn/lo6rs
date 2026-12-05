@@ -16,19 +16,19 @@ template <class F> void rejects(F&& f) {
     throw std::runtime_error("expected rejection");
 }
 struct CPlain : CObject {
-    int value = 4;
+    int m_value = 4;
     LO6RS_DECLARE_CLASS(CPlain, CObject);
 };
 LO6RS_BEGIN_CLASS_NAMED(CPlain, "Plain", "Plain")
-LO6RS_PROPERTY(value, "Value", integer_type<int>());
+LO6RS_PROPERTY_NAMED(m_value, "value", "Value", integer_type<int>());
 LO6RS_END_CLASS()
 struct CBehavior : CPlain {
     virtual int score(int n) const = 0;
     virtual void adjust(int n) {
-        value += n;
+        m_value += n;
     }
     virtual int score() const {
-        return value;
+        return m_value;
     }
     LO6RS_DECLARE_CLASS(CBehavior, CPlain);
 };
@@ -83,13 +83,13 @@ struct CIncomplete : CBehavior {
 LO6RS_BEGIN_CLASS_NAMED(CIncomplete, "Incomplete", "Incomplete")
 LO6RS_END_CLASS()
 struct CHolder : CObject {
-    std::shared_ptr<CPlain> plain;
-    std::shared_ptr<CBehavior> behavior;
+    std::shared_ptr<CPlain> m_pPlain;
+    std::shared_ptr<CBehavior> m_pBehavior;
     LO6RS_DECLARE_CLASS(CHolder, CObject);
 };
 LO6RS_BEGIN_CLASS_NAMED(CHolder, "Holder", "Holder")
-LO6RS_PROPERTY(plain, "Plain", shared_object_type<CPlain>());
-LO6RS_PROPERTY(behavior, "Behavior", shared_object_type<CBehavior>());
+LO6RS_PROPERTY_NAMED(m_pPlain, "plain", "Plain", shared_object_type<CPlain>());
+LO6RS_PROPERTY_NAMED(m_pBehavior, "behavior", "Behavior", shared_object_type<CBehavior>());
 LO6RS_END_CLASS()
 struct CFinal final : CObject {
     LO6RS_DECLARE_CLASS(CFinal, CObject);
@@ -121,9 +121,9 @@ const CClassInfo& define_runtime(std::string_view name, const CClassInfo& base) 
 void recovery(const CClassInfo& runtime_info) {
     const auto count = class_registry().size();
     CHolder source;
-    source.plain = std::make_shared<CPlain>();
-    source.behavior = std::dynamic_pointer_cast<CBehavior>(memory::share(runtime_info.create()));
-    source.behavior->value = 12;
+    source.m_pPlain = std::make_shared<CPlain>();
+    source.m_pBehavior = std::dynamic_pointer_cast<CBehavior>(memory::share(runtime_info.create()));
+    source.m_pBehavior->m_value = 12;
     CContext c;
     c.m_unknownClasses = UnknownClassPolicy::PRESERVE;
     c.m_unknownFields = UnknownFieldPolicy::PRESERVE;
@@ -148,14 +148,14 @@ void recovery(const CClassInfo& runtime_info) {
         std::istringstream input(text);
         auto graph = read_graph(input, *pF, c);
         auto& holder = dynamic_cast<CHolder&>(graph.root());
-        CHECK(holder.plain && holder.behavior && holder.behavior->value == 12);
-        CHECK(holder.behavior->genericData()->m_unknownClassName == "Missing behavior");
-        CHECK(holder.plain->genericData()->m_unknownClassName == "Missing plain");
-        CHECK(holder.plain->genericData()->m_pUnknownClass !=
-              holder.behavior->genericData()->m_pUnknownClass);
-        CHECK(holder.behavior->genericProperties().size() == 1);
-        rejects([&] { holder.behavior->score(1); });
-        CHECK(holder.behavior->score() == 12);
+        CHECK(holder.m_pPlain && holder.m_pBehavior && holder.m_pBehavior->m_value == 12);
+        CHECK(holder.m_pBehavior->genericData()->m_unknownClassName == "Missing behavior");
+        CHECK(holder.m_pPlain->genericData()->m_unknownClassName == "Missing plain");
+        CHECK(holder.m_pPlain->genericData()->m_pUnknownClass !=
+              holder.m_pBehavior->genericData()->m_pUnknownClass);
+        CHECK(holder.m_pBehavior->genericProperties().size() == 1);
+        rejects([&] { holder.m_pBehavior->score(1); });
+        CHECK(holder.m_pBehavior->score() == 12);
         std::ostringstream roundtrip;
         write_graph(roundtrip, graph, *pF, c);
         CHECK(roundtrip.str() == text);
@@ -167,10 +167,10 @@ void recovery(const CClassInfo& runtime_info) {
         std::istringstream denied_input(text);
         rejects([&] { read_graph(denied_input, *pF, reject); });
         editor::CSession session;
-        session.select(*holder.behavior);
+        session.select(*holder.m_pBehavior);
         auto& duplicate = dynamic_cast<CBehavior&>(session.duplicate("copy"));
-        CHECK(duplicate.value == 12 && duplicate.genericData()->m_pUnknownClass ==
-                                           holder.behavior->genericData()->m_pUnknownClass);
+        CHECK(duplicate.m_value == 12 && duplicate.genericData()->m_pUnknownClass ==
+                                           holder.m_pBehavior->genericData()->m_pUnknownClass);
         rejects([&] { duplicate.score(1); });
         CHECK(duplicate.genericProperties().size() == 1);
         CHECK(class_registry().size() == count);
@@ -183,8 +183,8 @@ void recovery(const CClassInfo& runtime_info) {
     std::istringstream input(text);
     auto root = read_tree(input, format<CText>(), c);
     auto& holder = dynamic_cast<CHolder&>(*root);
-    CHECK(holder.behavior && holder.behavior->score() == 12);
-    rejects([&] { holder.behavior->score(1); });
+    CHECK(holder.m_pBehavior && holder.m_pBehavior->score() == 12);
+    rejects([&] { holder.m_pBehavior->score(1); });
     std::ostringstream roundtrip;
     write_tree(roundtrip, holder, format<CText>(), c);
     CHECK(roundtrip.str() == text);

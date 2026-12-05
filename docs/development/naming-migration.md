@@ -1850,3 +1850,14 @@ recognizes `alignas`, and checks explicit unknown-object generation calls.
 Ten naming-guard tests, four policy-sync tests, and twelve targeted Clang
 regressions passed. Full final-tree qualification and other identifier
 categories remain outstanding.
+
+## Sampled test-fixture instance members
+
+The compiler-derived fixture pass migrated 84 selected member declarations
+(514 resolved declaration/reference edits), with 59 explicit persistent-property
+registrations. The legacy resource setter callback fields whose names participate
+in token pasting were retained for individual review. Three additional metadata
+consumer field accesses were corrected. All 19 sampled fixture translation units
+passed Clang syntax checks, and all 21 rebuilt regression entries, including
+metadata and filesystem consumers, passed. This is not an exhaustive fixture
+member inventory.

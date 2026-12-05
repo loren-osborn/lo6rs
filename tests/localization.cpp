@@ -21,10 +21,10 @@ using namespace lo6rs::serialization;
     } while (false)
 static const CLocalizedString built_in{"Play", "button"};
 struct CMenu : CObject {
-    CLocalizedString label{"Play", "button"};
+    CLocalizedString m_label{"Play", "button"};
     LO6RS_DECLARE_CLASS(CMenu, CObject);
 };
-LO6RS_BEGIN_CLASS_NAMED(CMenu, "Menu", "Menu") LO6RS_PROPERTY(label, "Label", value_type<CLocalizedString>());
+LO6RS_BEGIN_CLASS_NAMED(CMenu, "Menu", "Menu") LO6RS_PROPERTY_NAMED(m_label, "label", "Label", value_type<CLocalizedString>());
 LO6RS_END_CLASS()
 int main() {
     try {
@@ -48,14 +48,14 @@ int main() {
             std::stringstream before, after;
             write_object(before, m, *pF);
             select_language(&loaded);
-            CHECK(translate(m.label) == "Jouer");
+            CHECK(translate(m.m_label) == "Jouer");
             write_object(after, m, *pF);
             CHECK(before.str() == after.str());
             CMenu result;
             read_object(after, result, *pF);
-            CHECK(result.label == verb);
+            CHECK(result.m_label == verb);
             select_language(nullptr);
-            CHECK(translate(m.label) == "Play");
+            CHECK(translate(m.m_label) == "Play");
         }
         auto& catalog = extraction_catalog();
         CHECK(catalog.executable().contains(built_in));
@@ -86,10 +86,10 @@ int main() {
             THROWS(read_object(input, m, format<CText>()));
             std::stringstream data;
             CMenu source;
-            source.label = CLocalizedString("Resume", "menu");
+            source.m_label = CLocalizedString("Resume", "menu");
             write_object(data, source, format<CText>());
             read_object(data, m, format<CText>());
-            CHECK(catalog.resource("menus/loaded.menu").contains(m.label));
+            CHECK(catalog.resource("menus/loaded.menu").contains(m.m_label));
         }
         auto files = catalog.sourceFiles();
         CHECK(files.contains("executable.l10n"));

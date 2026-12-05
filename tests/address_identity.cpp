@@ -18,26 +18,26 @@ using namespace lo6rs::serialization;
         CHECK(caught);                                                                             \
     } while (false)
 struct CTestNode : CObject {
-    std::shared_ptr<CTestNode> child, alias;
-    std::weak_ptr<CTestNode> parent;
-    CTestNode* raw = nullptr;
+    std::shared_ptr<CTestNode> m_pChild, m_pAlias;
+    std::weak_ptr<CTestNode> m_pParent;
+    CTestNode* m_pRaw = nullptr;
     LO6RS_DECLARE_CLASS(CTestNode, CObject);
 };
 struct CFuture : CTestNode {
-    int extra = 42;
-    CTestNode* hidden = nullptr;
+    int m_extra = 42;
+    CTestNode* m_pHidden = nullptr;
     LO6RS_DECLARE_CLASS(CFuture, CTestNode);
 };
 LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(CTestNode, CUnknownNode, "UnknownNode", "Unknown Address Node")
 LO6RS_BEGIN_CLASS_NAMED(CTestNode, "Node", "Address Node")
-LO6RS_PROPERTY(child, "Child", shared_object_type<CTestNode>());
-LO6RS_PROPERTY(alias, "Alias", shared_object_type<CTestNode>());
-LO6RS_PROPERTY(parent, "Parent", weak_object_type<CTestNode>());
-LO6RS_PROPERTY(raw, "Raw", object_pointer_type<CTestNode>());
+LO6RS_PROPERTY_NAMED(m_pChild, "child", "Child", shared_object_type<CTestNode>());
+LO6RS_PROPERTY_NAMED(m_pAlias, "alias", "Alias", shared_object_type<CTestNode>());
+LO6RS_PROPERTY_NAMED(m_pParent, "parent", "Parent", weak_object_type<CTestNode>());
+LO6RS_PROPERTY_NAMED(m_pRaw, "raw", "Raw", object_pointer_type<CTestNode>());
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS_NAMED(CFuture, "Future", "Future Address Node")
-LO6RS_PROPERTY(extra, "Extra", integer_type<int>());
-LO6RS_PROPERTY(hidden, "Hidden", object_pointer_type<CTestNode>());
+LO6RS_PROPERTY_NAMED(m_extra, "extra", "Extra", integer_type<int>());
+LO6RS_PROPERTY_NAMED(m_pHidden, "hidden", "Hidden", object_pointer_type<CTestNode>());
 LO6RS_END_CLASS()
 int main() {
     try {
@@ -51,10 +51,10 @@ int main() {
         THROWS(allocator.reserve(3));
         auto root = std::make_shared<CTestNode>();
         auto child = std::make_shared<CFuture>();
-        root->child = root->alias = child;
-        root->raw = root.get();
-        child->parent = root;
-        child->raw = root.get();
+        root->m_pChild = root->m_pAlias = child;
+        root->m_pRaw = root.get();
+        child->m_pParent = root;
+        child->m_pRaw = root.get();
         CContext c;
         c.m_objectIdentity = ObjectIdentityEncoding::ADDRESS32;
         for (auto f : formats()) {
@@ -63,9 +63,9 @@ int main() {
             auto bytes = s.str();
             auto graph = read_graph(s, *f, c);
             auto& r = dynamic_cast<CTestNode&>(graph.root());
-            CHECK(r.child && r.alias == r.child && r.raw == &r &&
-                  r.child->parent.lock().get() == &r && r.child->raw == &r);
-            CHECK(dynamic_cast<CFuture&>(*r.child).extra == 42);
+            CHECK(r.m_pChild && r.m_pAlias == r.m_pChild && r.m_pRaw == &r &&
+                  r.m_pChild->m_pParent.lock().get() == &r && r.m_pChild->m_pRaw == &r);
+            CHECK(dynamic_cast<CFuture&>(*r.m_pChild).m_extra == 42);
             CHECK(graph.size() == 2 && graph.identity(0) != graph.identity(1));
             serialization::detail::CAddressIdentity32 expected;
             CHECK(graph.identity(0) ==
@@ -90,8 +90,8 @@ int main() {
                 std::istringstream u(unknown);
                 auto g = read_graph(u, *f, preserve);
                 auto& n = dynamic_cast<CTestNode&>(g.root());
-                CHECK(dynamic_cast<CUnknownNode*>(n.child.get()) && n.child == n.alias &&
-                      n.child->parent.lock().get() == &n);
+                CHECK(dynamic_cast<CUnknownNode*>(n.m_pChild.get()) && n.m_pChild == n.m_pAlias &&
+                      n.m_pChild->m_pParent.lock().get() == &n);
                 std::stringstream round;
                 write_graph(round, g, *f, preserve);
                 CHECK(round.str() == unknown);
@@ -122,7 +122,7 @@ int main() {
         // An opaque unknown class may be the only reference to another record.
         // Preserve both IDs even when an edited graph discovers another node.
         CTestNode hidden;
-        child->hidden = &hidden;
+        child->m_pHidden = &hidden;
         std::stringstream hidden_bytes;
         write_graph(hidden_bytes, *root, format<CLegacyText>(), c);
         auto opaque = hidden_bytes.str();
@@ -137,7 +137,7 @@ int main() {
         CHECK(unchanged.str() == opaque);
         auto& g_root = dynamic_cast<CTestNode&>(g.root());
         auto new_node = std::make_shared<CTestNode>();
-        g_root.alias = new_node;
+        g_root.m_pAlias = new_node;
         std::stringstream extended;
         write_graph(extended, g, format<CLegacyText>(), preserve);
         auto extended_graph = read_graph(extended, format<CLegacyText>(), preserve);
