@@ -12,7 +12,7 @@ namespace lo6rs::resources {
 template <class List> class CResourceBorrow {
     using Payload = typename List::payload_type;
     List* m_pList = nullptr;
-    std::int32_t index_ = null_resource_index;
+    std::int32_t m_index = null_resource_index;
     Payload* m_pPayload = nullptr;
 
 public:
@@ -25,18 +25,18 @@ public:
             throw;
         }
         m_pList = &list;
-        index_ = index;
+        m_index = index;
     }
     CResourceBorrow(const CResourceBorrow&) = delete;
     CResourceBorrow& operator=(const CResourceBorrow&) = delete;
     CResourceBorrow(CResourceBorrow&& other) noexcept
         : m_pList(std::exchange(other.m_pList, nullptr)),
-          index_(std::exchange(other.index_, null_resource_index)),
+          m_index(std::exchange(other.m_index, null_resource_index)),
           m_pPayload(std::exchange(other.m_pPayload, nullptr)) {}
     CResourceBorrow& operator=(CResourceBorrow&&) = delete;
     ~CResourceBorrow() {
         if (m_pList)
-            m_pList->release(index_);
+            m_pList->release(m_index);
     }
     explicit operator bool() const noexcept {
         return m_pPayload != nullptr;

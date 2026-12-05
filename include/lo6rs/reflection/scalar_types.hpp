@@ -9,11 +9,11 @@ namespace lo6rs {
 template <std::integral T>
     requires(!std::same_as<T, bool>)
 class CIntegerType final : public CNativeType<T> {
-    T min_, max_, m_default;
+    T m_min, m_max, m_default;
 
 public:
     CIntegerType(T min, T max, std::optional<T> initial = {})
-        : min_(min), max_(max), m_default(initial.value_or(min > 0   ? min
+        : m_min(min), m_max(max), m_default(initial.value_or(min > 0   ? min
                                                           : max < 0 ? max
                                                                     : T{})) {
         if (max < min)
@@ -33,21 +33,21 @@ public:
         return TypeKind::INTEGER;
     }
     std::optional<CNumericBounds> numericBounds() const noexcept override {
-        return CNumericBounds{static_cast<long double>(min_), static_cast<long double>(max_)};
+        return CNumericBounds{static_cast<long double>(m_min), static_cast<long double>(m_max)};
     }
     T minimum() const noexcept {
-        return min_;
+        return m_min;
     }
     T maximum() const noexcept {
-        return max_;
+        return m_max;
     }
     bool equals(const CType& rhs) const noexcept override {
         auto p = dynamic_cast<const CIntegerType*>(&rhs);
-        return p && p->min_ == min_ && p->max_ == max_ && p->m_default == m_default;
+        return p && p->m_min == m_min && p->m_max == m_max && p->m_default == m_default;
     }
     void validate(const void* value) const override {
         const T v = *static_cast<const T*>(value);
-        if (v < min_ || v > max_)
+        if (v < m_min || v > m_max)
             throw std::out_of_range("integer outside semantic range");
     }
 };
@@ -62,11 +62,11 @@ inline TypedType<std::string> string_type() {
     return make_type<CNativeType<std::string>>();
 }
 template <std::floating_point T> class CFloatType final : public CNativeType<T> {
-    T min_, max_, m_default;
+    T m_min, m_max, m_default;
 
 public:
     CFloatType(T min, T max, std::optional<T> initial = {})
-        : min_(min), max_(max), m_default(initial.value_or(min > 0   ? min
+        : m_min(min), m_max(max), m_default(initial.value_or(min > 0   ? min
                                                           : max < 0 ? max
                                                                     : T{})) {
         if (!(min <= max))
@@ -86,21 +86,21 @@ public:
         return TypeKind::FLOATING;
     }
     std::optional<CNumericBounds> numericBounds() const noexcept override {
-        return CNumericBounds{static_cast<long double>(min_), static_cast<long double>(max_)};
+        return CNumericBounds{static_cast<long double>(m_min), static_cast<long double>(m_max)};
     }
     T minimum() const noexcept {
-        return min_;
+        return m_min;
     }
     T maximum() const noexcept {
-        return max_;
+        return m_max;
     }
     bool equals(const CType& r) const noexcept override {
         auto p = dynamic_cast<const CFloatType*>(&r);
-        return p && p->min_ == min_ && p->max_ == max_ && p->m_default == m_default;
+        return p && p->m_min == m_min && p->m_max == m_max && p->m_default == m_default;
     }
     void validate(const void* v) const override {
         auto x = *static_cast<const T*>(v);
-        if (!(x >= min_ && x <= max_))
+        if (!(x >= m_min && x <= m_max))
             throw std::out_of_range("float outside semantic range");
     }
 };

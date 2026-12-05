@@ -16,7 +16,7 @@ public:
 private:
     using PropertyFactory =
         std::function<void(CRuntimeDefinedClass&, Name, Session&, const std::optional<Value>&)>;
-    std::weak_ptr<Session> session_;
+    std::weak_ptr<Session> m_pSession;
     CallableResolver m_resolve;
     memory::UnorderedMap<const CClassInfo*, RuntimeClassFactory> m_bases;
     memory::UnorderedMap<std::string, PropertyFactory> m_types;
@@ -84,21 +84,21 @@ private:
 
 public:
     CClassDeclarations(const std::shared_ptr<Session>& session, CallableResolver resolver)
-        : session_(session), m_resolve(std::move(resolver)) {
+        : m_pSession(session), m_resolve(std::move(resolver)) {
         if (!session || !m_resolve)
             throw std::invalid_argument(
                 "class declarations require a session and callable resolver");
     }
     void allow_base(const CClassInfo& base, RuntimeClassFactory factory) {
-        if (!base.is_published() || base.recovery_only() ||
+        if (!base.isPublished() || base.recoveryOnly() ||
             dynamic_cast<const CRuntimeDefinedClass*>(&base) || !factory)
             throw std::invalid_argument("expected published native base and bridge factory");
         if (!m_bases.emplace(&base, std::move(factory)).second)
             throw std::invalid_argument("duplicate declaration base");
     }
     void allow_base(const CClassInfo& base) {
-        auto factory = base.generated_runtime_factory();
-        if (!factory && &base == &CObject::static_class_info())
+        auto factory = base.generatedRuntimeFactory();
+        if (!factory && &base == &CObject::staticClassInfo())
             factory = [](const CClassInfo& cls) {
                 return std::make_unique<CRuntimeDefinedObject>(cls);
             };
@@ -120,7 +120,7 @@ public:
                               auto type = factory(session, initial);
                               if (!type)
                                   throw std::invalid_argument("null declaration property type");
-                              cls.add_runtime_property(std::move(name), std::move(type));
+                              cls.addRuntimeProperty(std::move(name), std::move(type));
                           })
                  .second)
             throw std::invalid_argument("duplicate declaration type");
@@ -129,7 +129,7 @@ public:
     // Property: [programmatic, human, type key, [] or [default], metadata]
     // Metadata: [[key, value], ...]; methods: [[native method, callable key], ...].
     const CClassInfo& define(const Array& declaration) {
-        auto session = session_.lock();
+        auto session = m_pSession.lock();
         if (!session)
             throw std::runtime_error("class declaration session expired");
         return define_record(*session, declaration);
@@ -150,7 +150,7 @@ private:
                          initial.empty() ? std::nullopt : std::optional<Value>(initial.front()));
             metadata(session, property.metadata, MetadataTarget::PROPERTY,
                      [&](const auto& k, memory::any value) {
-                         cls.add_property_metadata(key, k, std::move(value));
+                         cls.addPropertyMetadata(key, k, std::move(value));
                      });
         }
     }
@@ -166,12 +166,12 @@ private:
                 throw std::invalid_argument("empty resolved callable");
             cls.implement_method(
                 key,
-                [weak = session_, key, callable = std::move(callable)](
+                [weak = m_pSession, key, callable = std::move(callable)](
                     CObjectView receiver, const std::vector<memory::any>& args) -> memory::any {
                     auto active = weak.lock();
                     if (!active)
                         throw std::runtime_error("runtime script session expired");
-                    const auto& signature = receiver.read().class_info().method(key);
+                    const auto& signature = receiver.read().classInfo().method(key);
                     auto token = active->bind_receiver(std::move(receiver));
                     return active->invoke_callable(
                         [&](const Array& values) {
@@ -197,7 +197,7 @@ private:
             Name{name(declaration.programmatic), name(declaration.human)}, &base);
         metadata(
             session, declaration.metadata, MetadataTarget::CLASS_DEFINITION,
-            [&](const auto& key, memory::any value) { cls->add_metadata(key, std::move(value)); });
+            [&](const auto& key, memory::any value) { cls->addMetadata(key, std::move(value)); });
         add_properties(*cls, session, declaration.properties);
         add_methods(*cls, base, declaration.methods);
         return register_runtime_class(std::move(cls), std::move(bridge));

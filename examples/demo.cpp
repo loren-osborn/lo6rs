@@ -131,7 +131,7 @@ int main(int argc, char** argv) {
             context.bind("hero", hero);
             context.bind("guard", guard);
             auto legacy = context;
-            legacy.select(demo::Actor::static_class_info(), "legacy");
+            legacy.select(demo::Actor::staticClassInfo(), "legacy");
             if (argc > 1 && std::string_view(argv[1]) == "--legacy") {
                 serialization::write_object(std::cout, hero,
                                             serialization::format<serialization::Text>(), legacy);

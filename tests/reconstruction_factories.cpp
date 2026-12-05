@@ -17,7 +17,7 @@ std::unique_ptr<CObject> RecoveryBase::lo6rs_make_custom_unknown() {
 }
 namespace {
 const bool registered = [] {
-    lo6rs::detail::unknown_factories().emplace_back(&RecoveryBase::static_class_info,
+    lo6rs::detail::unknown_factories().emplace_back(&RecoveryBase::staticClassInfo,
                                                     &RecoveryBase::lo6rs_make_custom_unknown);
     return true;
 }();
@@ -41,7 +41,7 @@ static void check_null_factory(bool graph) {
         throw std::runtime_error("missing expected class label");
     bytes.replace(position, std::string_view("Known Recovery").size(), "Missing Recovery");
     Context c;
-    c.unknown_root_base = &RecoveryBase::static_class_info();
+    c.unknown_root_base = &RecoveryBase::staticClassInfo();
     std::istringstream in(bytes);
     try {
         if (graph)

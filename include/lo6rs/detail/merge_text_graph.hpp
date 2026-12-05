@@ -80,8 +80,8 @@ inline void merge_reference_write(std::ostream& out, const CInlineGraphReference
 // property parser. Typed class/address pairs are reserved grammar. Quoted
 // strings and balanced ordinary values retain their lexical bytes.
 class CMergeGraphScanner {
-    std::istream& in_;
-    const Context& c_;
+    std::istream& m_in;
+    const Context& m_context;
     memory::Vector<CInlineGraphRecord> m_records;
     memory::UnorderedMap<std::string, std::string> m_names;
     memory::UnorderedMap<std::string, std::size_t> m_definitions;
@@ -89,9 +89,9 @@ class CMergeGraphScanner {
     std::string quoted_spelling() {
         std::string raw;
         auto take = [&] {
-            if (raw.size() >= c_.max_graph_bytes)
+            if (raw.size() >= m_context.max_graph_bytes)
                 throw Error("graph quoted token limit exceeded");
-            auto ch = get(in_);
+            auto ch = get(m_in);
             raw += ch;
             return ch;
         };
@@ -111,33 +111,33 @@ class CMergeGraphScanner {
         auto [it, inserted] = m_names.emplace(ref.identity, ref.name);
         if (!inserted && it->second != ref.name)
             throw Error("conflicting class labels for graph identity");
-        if (m_names.size() > c_.max_collection)
+        if (m_names.size() > m_context.max_collection)
             throw Error("graph identity limit exceeded");
     }
     void definition(const CInlineGraphReference& ref, std::size_t depth) {
         note(ref);
-        if (m_records.size() >= c_.max_collection || m_definitions.contains(ref.identity))
+        if (m_records.size() >= m_context.max_collection || m_definitions.contains(ref.identity))
             throw Error("duplicate graph definition or node limit exceeded");
         auto index = m_records.size();
         m_definitions.emplace(ref.identity, index);
         m_records.push_back({ref, {}});
         std::ostringstream body;
-        if (get(in_) != text_syntax(c_).object_open)
+        if (get(m_in) != text_syntax(m_context).object_open)
             throw Error("expected graph object body");
-        put(body, text_syntax(c_).object_open);
-        walk(body, text_syntax(c_).object_close, depth);
+        put(body, text_syntax(m_context).object_open);
+        walk(body, text_syntax(m_context).object_close, depth);
         m_records[index].body = body.str();
     }
     void quoted(std::ostream& out, std::size_t depth) {
         auto raw = quoted_spelling();
-        auto space = merge_space_read(in_, c_.max_graph_bytes);
-        if (space.empty() || in_.peek() != '0') {
+        auto space = merge_space_read(m_in, m_context.max_graph_bytes);
+        if (space.empty() || m_in.peek() != '0') {
             literal(out, raw);
             literal(out, space);
             return;
         }
-        auto zero = get(in_);
-        if (in_.peek() != 'x' && in_.peek() != 'X') {
+        auto zero = get(m_in);
+        if (m_in.peek() != 'x' && m_in.peek() != 'X') {
             literal(out, raw);
             literal(out, space);
             put(out, zero);
@@ -145,37 +145,37 @@ class CMergeGraphScanner {
         }
         raw += space;
         raw += zero;
-        raw += get(in_);
-        auto id = merge_hex_read(in_, raw, c_);
+        raw += get(m_in);
+        auto id = merge_hex_read(m_in, raw, m_context);
         std::istringstream name_stream(raw);
-        CInlineGraphReference ref{quoted_read(name_stream, c_.max_string), std::move(id)};
-        auto after = merge_space_read(in_, c_.max_graph_bytes);
+        CInlineGraphReference ref{quoted_read(name_stream, m_context.max_string), std::move(id)};
+        auto after = merge_space_read(m_in, m_context.max_graph_bytes);
         if (m_reading) {
             note(ref);
             literal(out, raw);
             // Keep the original whitespace preceding a definition in opaque
             // values; a recognized pointer codec ignores it when reading.
             literal(out, after);
-            if (in_.peek() == text_syntax(c_).object_open)
+            if (m_in.peek() == text_syntax(m_context).object_open)
                 definition(ref, depth + 1);
         } else {
-            if (in_.peek() == text_syntax(c_).object_open)
+            if (m_in.peek() == text_syntax(m_context).object_open)
                 throw Error("opaque value contains an unstaged graph definition");
-            c_.write_opaque_graph_reference(out, ref, raw + after, !after.empty(), c_);
+            m_context.write_opaque_graph_reference(out, ref, raw + after, !after.empty(), m_context);
         }
     }
     void walk(std::ostream& out, char close, std::size_t depth) {
-        if (depth >= c_.max_depth)
+        if (depth >= m_context.max_depth)
             throw Error("graph structural depth limit exceeded");
         for (;;) {
-            auto ch = in_.peek();
+            auto ch = m_in.peek();
             if (ch == EOF) {
                 if (close)
                     throw Error("truncated inline graph body");
                 return;
             }
             if (close && ch == close) {
-                put(out, get(in_));
+                put(out, get(m_in));
                 return;
             }
             if (ch == '}' || ch == ']' || ch == ')')
@@ -183,19 +183,19 @@ class CMergeGraphScanner {
             if (ch == '"')
                 quoted(out, depth);
             else if (ch == '{' || ch == '[' || ch == '(') {
-                put(out, get(in_));
+                put(out, get(m_in));
                 walk(out, ch == '{' ? '}' : ch == '[' ? ']' : ')', depth + 1);
             } else
-                put(out, get(in_));
+                put(out, get(m_in));
         }
     }
 
 public:
     CMergeGraphScanner(std::istream& in, const Context& c, bool reading)
-        : in_(in), c_(c), m_reading(reading) {}
+        : m_in(in), m_context(c), m_reading(reading) {}
     memory::Vector<CInlineGraphRecord> document() {
-        auto root = merge_reference_read(in_, c_);
-        in_ >> std::ws;
+        auto root = merge_reference_read(m_in, m_context);
+        m_in >> std::ws;
         definition(root, 0);
         for (auto& [id, name] : m_names)
             if (!m_definitions.contains(id))

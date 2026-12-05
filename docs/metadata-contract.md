@@ -57,7 +57,7 @@ LO6RS_BEGIN_CLASS(Example, "Example")
 LO6RS_END_CLASS()
 
 int main() {
-    const auto& cls = Example::static_class_info();
+    const auto& cls = Example::staticClassInfo();
     const auto& length = cls.property("length");
     std::cout << lo6rs::memory::any_cast<int>(cls.metadata("version").value) << '\n';
     std::cout << lo6rs::memory::any_cast<std::string>(length.metadata("units").value) << '\n';
@@ -67,13 +67,13 @@ int main() {
 
 Compile with `c++ -std=c++20 -Iinclude example.cpp -o example` from the repository root. Supply values of the exact native type (`std::string`, not a string literal's pointer type); semantic validation uses `CType::validateBoxed`, and descriptor-owned values are copied with `CType::copyBoxed`. Custom copyable `CNativeType<T>` implementations may provide metadata types even without serialized value codecs. The `bool required` in `CMetadataDefinition` is independent of a type's semantic default. Optional attributes have no implicit default.
 
-`MetadataTarget::BOTH` applies a key to both class and property definitions with the same requirement and type. Independent definitions for the same key in disjoint target domains are allowed; overlapping programmatic or human-readable names are rejected. `metadata_schema().definitions()` enumerates the contract. Its `find(key, target)` returns a nullable descriptor pointer. Each class and property exposes `metadata_values()`, `find_metadata(key)` (null if absent), and `metadata(key)` (throws `std::out_of_range` if absent). A validated `CMetadataValue` contains its programmatic key, `lo6rs::memory::any` value and shared semantic type descriptor.
+`MetadataTarget::BOTH` applies a key to both class and property definitions with the same requirement and type. Independent definitions for the same key in disjoint target domains are allowed; overlapping programmatic or human-readable names are rejected. `metadata_schema().definitions()` enumerates the contract. Its `find(key, target)` returns a nullable descriptor pointer. Each class and property exposes `metadataValues()`, `findMetadata(key)` (null if absent), and `metadata(key)` (throws `std::out_of_range` if absent). A validated `CMetadataValue` contains its programmatic key, `lo6rs::memory::any` value and shared semantic type descriptor.
 
 ## Registration and lifetime
 
 The provider returns an immutable, first-use schema with application lifetime. LO6RS calls the provider once, including when only the built-in reflection root is used. It can be invoked before `main()` from another translation unit. Never use a dynamically initialized global schema or recursively request class registration while constructing the contract. Independent scalar and custom value descriptors are tested; object-dependent or resource-dependent metadata schema construction and recursive provider entry remain unverified. Supply provider-backed storage and keep custom type dependencies alive through static descriptor teardown. The ordinary single-threaded registration contract still applies.
 
-Native declaration macros accumulate metadata before `LO6RS_END_CLASS()`; property metadata must name an already declared own property. Native final-validation failures print the class, property (when relevant) and key, then fail startup. Invalid builder operations carry contextual exception messages. `CClassInfo::add_metadata` and `add_property_metadata` are the builder APIs for `register_runtime_class`; they use the same validation before publication. Rejected authoritative registrations do not add catalog entries. Metadata cannot be changed or new properties added after publication. Class metadata is not inherited; inherited properties expose their original definition and metadata. Optional defaults, class metadata inheritance/override policies and other extension namespaces are deliberately not implemented.
+Native declaration macros accumulate metadata before `LO6RS_END_CLASS()`; property metadata must name an already declared own property. Native final-validation failures print the class, property (when relevant) and key, then fail startup. Invalid builder operations carry contextual exception messages. `CClassInfo::addMetadata` and `addPropertyMetadata` are the builder APIs for `register_runtime_class`; they use the same validation before publication. Rejected authoritative registrations do not add catalog entries. Metadata cannot be changed or new properties added after publication. Class metadata is not inherited; inherited properties expose their original definition and metadata. Optional defaults, class metadata inheritance/override policies and other extension namespaces are deliberately not implemented.
 
 The internal root, built-in unknown placeholder, metadata inspection nodes and macro-generated unknown placeholders are exempt from **required** application keys. For a manually defined recovery-only placeholder, declare the type using `LO6RS_DECLARE_CLASS_NO_BRIDGES` and end its native descriptor with `LO6RS_END_UNKNOWN_CLASS()` before `LO6RS_REGISTER_UNKNOWN(Base, Placeholder)`. Ordinary native and runtime class definitions must use strict validation, not this exemption. Any metadata supplied even by exempt descriptors is validated against the contract. The graph recovery reader now reports missing required programmatic keys on its shared `CUnknownClass` and `CUnknownProperty` descriptors. See [unknown recovery](unknown-recovery.md). Inferred metadata capture is available through a consumer-supplied read-scoped hook (see below); no metadata defaults are fabricated.
 
@@ -104,7 +104,7 @@ an arbitrary external metadata envelope.
 
 The shared inferred class/property exposes raw `metadata` entries with a status
 (valid, unknown key, duplicate key, invalid value, unsupported encoding) and
-`find_metadata` for validated values only. Duplicate values are all kept but
+`findMetadata` for validated values only. Duplicate values are all kept but
 none validated. Invalid or absent required keys remain soft diagnostics. Raw
 bytes are bounded by per-value and aggregate read limits; callback failure or
 budget violation rejects transactionally. Valid evidence remains provisional,

@@ -3,7 +3,7 @@
 void recover_bounded_objects_and_forests() {
     const auto& f = default_stream_binary();
     Context future;
-    future.select(Entry::static_class_info(), "future");
+    future.select(Entry::staticClassInfo(), "future");
     Entry a, b;
     a.name = "first known";
     a.future = "first hidden";
@@ -50,7 +50,7 @@ void recover_bounded_objects_and_forests() {
     Entry referencing;
     referencing.future_link = memory::make_shared<Entry>();
     Context reference_profile;
-    reference_profile.select(Entry::static_class_info(), "future-graph");
+    reference_profile.select(Entry::staticClassInfo(), "future-graph");
     reference_profile.bind("1", *referencing.future_link);
     auto reference_bytes = f.encode_object(referencing, reference_profile);
     std::istringstream reference_input(reference_bytes);

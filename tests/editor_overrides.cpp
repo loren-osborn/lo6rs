@@ -80,8 +80,8 @@ int main() {
         Sample x;
         Session session(&a, &registry);
         session.select(x);
-        auto& p = x.class_info().property("x");
-        auto& q = x.class_info().property("y");
+        auto& p = x.classInfo().property("x");
+        auto& q = x.classInfo().property("y");
         auto type = integer_type<int>(0, 10);
         std::vector<int> visited;
         auto record = [&](int level, int value, bool accept) {
@@ -138,8 +138,8 @@ int main() {
         CEditorRegistry points;
         Session scene_editor(&a, &points);
         scene_editor.select(scene);
-        const auto& world = scene.class_info().property("world");
-        const auto& contained = scene.class_info().property("contained");
+        const auto& world = scene.classInfo().property("world");
+        const auto& contained = scene.classInfo().property("contained");
         points.property_for<First>(world, [](Session& s, Backend&, const CProperty& f) {
             auto picked = memory::any_cast<Point>(&s.application_context());
             if (!picked)

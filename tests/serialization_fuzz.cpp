@@ -60,7 +60,7 @@ Context bounded() {
     c.max_blob_bytes = 4096;
     c.unknown_fields = UnknownFieldPolicy::PRESERVE;
     c.allow_graph_class = [](const CClassInfo& cl) {
-        return &cl == &FuzzNode::static_class_info() || &cl == &FuzzRoot::static_class_info();
+        return &cl == &FuzzNode::staticClassInfo() || &cl == &FuzzRoot::staticClassInfo();
     };
     return c;
 }
@@ -88,11 +88,11 @@ bool exercise(const std::uint8_t* data, std::size_t size, std::string* failure =
     if (mode & 8)
         c.object_identity = ObjectIdentityEncoding::ADDRESS32;
     if (mode & 16)
-        c.select(FuzzNode::static_class_info(), "old");
+        c.select(FuzzNode::staticClassInfo(), "old");
     if (mode & 32) {
         c.unknown_classes = UnknownClassPolicy::PRESERVE;
         c.allow_unknown_graph_class = [](std::string_view, const CClassInfo& base) {
-            return &base == &FuzzNode::static_class_info();
+            return &base == &FuzzNode::staticClassInfo();
         };
     }
     try {
@@ -172,7 +172,7 @@ std::vector<std::string> seeds(std::vector<std::string>& conflicting,
             result.push_back(std::string(1, char(mode)) + recovered);
         }
         auto old = bounded();
-        old.select(FuzzNode::static_class_info(), "old");
+        old.select(FuzzNode::staticClassInfo(), "old");
         std::ostringstream legacy;
         write_object(legacy, node, *f, old);
         result.push_back(std::string(1, char(mode | 16)) + legacy.str());
@@ -265,7 +265,7 @@ std::vector<std::string> seeds(std::vector<std::string>& conflicting,
         FuzzNode node;
         result.push_back(std::string(1, char(selector)) + f.encode_object(node, c));
         auto old = c;
-        old.select(FuzzNode::static_class_info(), "old");
+        old.select(FuzzNode::staticClassInfo(), "old");
         result.push_back(std::string(1, char(selector | 16)) + f.encode_object(node, old));
         FuzzRoot root;
         auto a = memory::make_shared<FuzzNode>(), b = memory::make_shared<FuzzNode>();
@@ -293,7 +293,7 @@ std::vector<std::string> seeds(std::vector<std::string>& conflicting,
                                     forest.substr(0, forest.size() - 1));
         result.push_back(std::string(1, char(selector | 32)) + tree.str());
         auto future = c;
-        future.select(FuzzNode::static_class_info(), "future");
+        future.select(FuzzNode::staticClassInfo(), "future");
         constexpr unsigned recover = selector | binary_recovery_mode;
         result.push_back(std::string(1, char(recover)) + f.encode_object(node, future));
         std::ostringstream future_tree;

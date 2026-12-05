@@ -10,12 +10,12 @@ namespace lo6rs::serialization::binary_detail {
 enum class SchemaReadMode { INSPECT_ONLY, RECONCILE_NATIVE };
 /// Coordinates one read or write; owns dictionaries and borrows immutable codecs.
 class Session final : public CBinaryDocumentSession {
-    const CBinaryConfiguration& f_;
+    const CBinaryConfiguration& m_configuration;
     const CSectionLayout& m_layout;
     StreamDirection m_direction;
-    const CStreamIndexCodec& index_;
-    const CStreamIndexCodec& collection_;
-    const CStreamFieldCodec& framing_;
+    const CStreamIndexCodec& m_index;
+    const CStreamIndexCodec& m_collection;
+    const CStreamFieldCodec& m_framing;
     CStreamSectionStates m_extraStates;
     StringDictionary m_strings;
     StreamValueSession m_values;
@@ -24,10 +24,10 @@ class Session final : public CBinaryDocumentSession {
     bool m_capturedOpaque = false;
 
     void put_index(std::ostream& s, std::size_t n) const {
-        index_.write(s, n);
+        m_index.write(s, n);
     }
     std::size_t get_index(std::istream& s) const {
-        return index_.read(s);
+        return m_index.read(s);
     }
     const RecoveryProvenance* writing_recovery() const noexcept {
         return m_direction == StreamDirection::WRITE ? m_pRecovery.get() : nullptr;
@@ -38,10 +38,10 @@ public:
             const CSectionLayout& layout, const CStreamIndexCodec& index,
             const CStreamIndexCodec& collection, const CStreamFieldCodec& framing,
             StreamDirection direction, const Context& limits)
-        : f_(f), m_layout(layout), m_direction(direction), index_(index), collection_(collection),
-          framing_(framing), m_strings(f.string_offsets, index),
+        : m_configuration(f), m_layout(layout), m_direction(direction), m_index(index), m_collection(collection),
+          m_framing(framing), m_strings(f.string_offsets, index),
           m_values(plan,
-                  {f.uses_string_dictionary() ? &m_strings : nullptr, &index_, &m_extraStates}),
+                  {f.uses_string_dictionary() ? &m_strings : nullptr, &m_index, &m_extraStates}),
           m_classes(f, index, framing, m_values, limits) {
         for (std::size_t i = 0; i < f.extra_sections.size(); ++i)
             m_extraStates.add(layout.extra_names[i],
@@ -66,19 +66,19 @@ public:
         return m_values;
     }
     BinaryIntegerEncoding integer_encoding() const noexcept override {
-        return f_.integers;
+        return m_configuration.integers;
     }
     bool requires_document_end() const noexcept override {
-        return !f_.magic.empty();
+        return !m_configuration.magic.empty();
     }
     void write_count(std::ostream& out, std::size_t n) override {
-        collection_.write(out, n);
+        m_collection.write(out, n);
     }
     std::size_t read_count(std::istream& in) override {
-        return collection_.read(in);
+        return m_collection.read(in);
     }
     void write_reference(std::ostream& out, std::string_view id, const Context& c) override {
-        if (f_.references == BinaryReferenceEncoding::NUMERIC)
+        if (m_configuration.references == BinaryReferenceEncoding::NUMERIC)
             put_index(out, detail::address_identity(id));
         else if (c.object_identity == ObjectIdentityEncoding::ADDRESS32)
             Codec<std::uint32_t, Binary>::write(out, detail::address_identity(id), c);
@@ -86,9 +86,9 @@ public:
             write_string(out, id, c);
     }
     std::string read_reference(std::istream& in, const Context& c) override {
-        if (f_.references == BinaryReferenceEncoding::NUMERIC ||
+        if (m_configuration.references == BinaryReferenceEncoding::NUMERIC ||
             c.object_identity == ObjectIdentityEncoding::ADDRESS32) {
-            auto n = f_.references == BinaryReferenceEncoding::NUMERIC
+            auto n = m_configuration.references == BinaryReferenceEncoding::NUMERIC
                          ? get_index(in)
                          : Codec<std::uint32_t, Binary>::read(in, c);
             return n ? std::to_string(n) : std::string{};
@@ -117,7 +117,7 @@ public:
         return m_classes.read_order(cls, c, m_pRecovery.get(), m_direction);
     }
     void prepare_recovery(const Context& c, RecoveryDocumentKind kind) {
-        if (!supports_recovery(f_, c))
+        if (!supports_recovery(m_configuration, c))
             throw Error(
                 "configured binary recovery requires the default framed dictionary profile");
         auto state = memory::make_shared<RecoveryProvenance>();
@@ -132,7 +132,7 @@ public:
         if (!state)
             return;
         m_pRecovery = std::dynamic_pointer_cast<const RecoveryProvenance>(std::move(state));
-        if (!m_pRecovery || !supports_recovery(f_, c) || m_pRecovery->kind != kind ||
+        if (!m_pRecovery || !supports_recovery(m_configuration, c) || m_pRecovery->kind != kind ||
             m_pRecovery->legacy_resource_names != c.legacy_resource_name_domain)
             throw Error("incompatible binary recovery provenance");
         for (const auto& str : m_pRecovery->strings)
@@ -172,9 +172,9 @@ public:
                                                    const Context& c) override {
         if (!writing_recovery())
             return nullptr;
-        if (!m_classes.retained(class_name(object.class_info(), c), *m_pRecovery))
+        if (!m_classes.retained(class_name(object.classInfo(), c), *m_pRecovery))
             return nullptr;
-        return read_order(object.class_info(), c);
+        return read_order(object.classInfo(), c);
     }
     void attach_root_provenance(CObject& root) const {
         if (!m_capturedOpaque || root.genericData())
@@ -186,24 +186,24 @@ public:
     }
     void write_payload(std::ostream& out, const Context& c,
                        const std::function<void(std::ostream&)>& value) override {
-        stream_detail::write_framed_value(framing_, out, c, value);
+        stream_detail::write_framed_value(m_framing, out, c, value);
     }
     void read_payload(std::istream& in, const Context& c,
                       const std::function<void(std::istream&)>& value) override {
-        stream_detail::read_framed_value(framing_, in, c, value);
+        stream_detail::read_framed_value(m_framing, in, c, value);
     }
     void skip_payload(std::istream& in, const Context& c) override {
-        if (framing_.skipping() != StreamFieldSkipping::SUPPORTED)
+        if (m_framing.skipping() != StreamFieldSkipping::SUPPORTED)
             throw Error("cannot skip unframed binary field");
-        framing_.skip(in, c);
+        m_framing.skip(in, c);
         if (!in)
             throw Error("field codec failed to skip a value");
     }
     /// Finalize producers before their dependencies; never revisit native objects.
     memory::Vector<std::string> encode_sections(std::string objects, const Context& c) {
-        memory::Vector<std::string> sections(3 + f_.extra_sections.size());
+        memory::Vector<std::string> sections(3 + m_configuration.extra_sections.size());
         sections[2] = std::move(objects);
-        if (f_.magic.empty())
+        if (m_configuration.magic.empty())
             return sections;
         for (auto i : m_layout.plan.finalization_order()) {
             auto slot = m_layout.slots[i];

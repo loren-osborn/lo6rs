@@ -1294,7 +1294,7 @@ override with the binding-presence check. Both policy aliases are tested.
 A disposable prefix-only version of the old conditional expansion failed the
 new unknown-only fallback static assertion, confirming the structural test.
 The direct enum-valued registration test failed compilation before adding
-`CClassInfo::mark_runtime_extensible(name, RuntimeOverride)`; invalid enum
+`CClassInfo::markRuntimeExtensible(name, RuntimeOverride)`; invalid enum
 values then reject without changing the descriptor. The old Boolean overload
 forwards to the typed API. No default encoding or method key changed.
 

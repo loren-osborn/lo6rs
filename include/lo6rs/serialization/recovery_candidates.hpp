@@ -18,10 +18,10 @@ inline bool value_candidate(const CType& type, std::size_t remaining) {
     case TypeKind::VOID_TYPE:
         return false;
     case TypeKind::ASSOCIATIVE:
-        return remaining > 2 && value_candidate(*type.key_type(), remaining - 2) &&
-               value_candidate(*type.mapped_type(), remaining - 2);
+        return remaining > 2 && value_candidate(*type.keyType(), remaining - 2) &&
+               value_candidate(*type.mappedType(), remaining - 2);
     default:
-        return !type.element_type() || value_candidate(*type.element_type(), remaining - 1);
+        return !type.elementType() || value_candidate(*type.elementType(), remaining - 1);
     }
 }
 inline std::shared_ptr<const CRuntimeValue> decode_candidate(const TypePtr& type,

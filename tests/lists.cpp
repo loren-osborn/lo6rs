@@ -56,7 +56,7 @@ int main() {
         Entity e;
         e.model = rock;
         e.alternatives = {tree, rock};
-        auto& p = e.class_info().property("model");
+        auto& p = e.classInfo().property("model");
         CHECK(p.type().kind() == TypeKind::LIST_ITEM);
         CHECK(p.type().nullable());
         CHECK(p.type().targetList() == &list);

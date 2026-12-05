@@ -61,7 +61,7 @@ protected:
 
 public:
     using native = T;
-    std::type_index native_type() const noexcept override {
+    std::type_index nativeType() const noexcept override {
         return typeid(T);
     }
     std::size_t size() const noexcept override {
@@ -254,7 +254,7 @@ public:
     TypeKind kind() const noexcept override {
         return TypeKind::VOID_TYPE;
     }
-    std::type_index native_type() const noexcept override {
+    std::type_index nativeType() const noexcept override {
         return typeid(void);
     }
     std::size_t size() const noexcept override {

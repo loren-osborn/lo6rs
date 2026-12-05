@@ -37,14 +37,14 @@ using List = std::unique_ptr<char*, FreeList>;
 // Bounded buffering; no whole-archive or whole-file materialization. A negative
 // read is an I/O error, not EOF. Seeking is deliberately not supported.
 class InputBuffer final : public std::streambuf {
-    File file_;
+    File m_file;
     std::array<char, 8192> m_buffer{};
 
 protected:
     int_type underflow() override {
         if (gptr() && gptr() < egptr())
             return traits_type::to_int_type(*gptr());
-        auto count = PHYSFS_readBytes(file_.get(), m_buffer.data(), m_buffer.size());
+        auto count = PHYSFS_readBytes(m_file.get(), m_buffer.data(), m_buffer.size());
         if (count < 0)
             throw failure("read virtual file");
         if (!count)
@@ -54,7 +54,7 @@ protected:
     }
 
 public:
-    explicit InputBuffer(File file) : file_(std::move(file)) {}
+    explicit InputBuffer(File file) : m_file(std::move(file)) {}
 };
 class Input final : public std::istream {
     InputBuffer m_buffer;

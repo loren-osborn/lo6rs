@@ -24,8 +24,8 @@ inline void register_class(CClassInfo& info, bool internal) {
     (void)metadata_schema();
     validate_metadata(info.m_metadata, MetadataTarget::CLASS_DEFINITION, info.name().programmatic,
                       !internal);
-    info.validate_property_metadata(!internal);
-    info.validate_runtime_definition();
+    info.validatePropertyMetadata(!internal);
+    info.validateRuntimeDefinition();
     registry().push_back(&info);
     info.m_published = true;
 }
@@ -47,7 +47,7 @@ inline const CClassInfo& register_runtime_class(std::unique_ptr<CClassInfo> info
     if (!info || !factory)
         throw std::invalid_argument("runtime class requires a descriptor and factory");
     auto& registry = detail::registry();
-    if (!info->parent() || info->parent()->recovery_only() ||
+    if (!info->parent() || info->parent()->recoveryOnly() ||
         std::find(registry.begin(), registry.end(), info->parent()) == registry.end())
         throw std::invalid_argument("runtime class requires a registered parent");
     auto* descriptor = info.get();
@@ -73,7 +73,7 @@ inline std::unique_ptr<CObject> make_unknown(const CClassInfo& base);
 inline const memory::Vector<const CClassInfo*>& class_registry() {
     return detail::registry();
 }
-inline const CClassInfo& CObject::static_class_info() {
+inline const CClassInfo& CObject::staticClassInfo() {
     static const auto info = [] {
         auto p = std::make_unique<CClassInfo>(Name{"lo6rs::CObject", "Object"}, nullptr);
         detail::register_native_class(*p, true);

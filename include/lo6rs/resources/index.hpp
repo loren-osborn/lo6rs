@@ -18,7 +18,7 @@ template <auto Accessor, bool Nullable = false, class OwnerTag = void> class CRe
     using List = std::remove_reference_t<decltype(Accessor())>;
     static_assert(dependency_allowed<OwnerTag, typename List::tag>,
                   "undeclared resource list dependency");
-    std::int32_t index_ = null_resource_index;
+    std::int32_t m_index = null_resource_index;
     static void retain(std::int32_t i) {
         if (i == null_resource_index) {
             if constexpr (!Nullable)
@@ -27,9 +27,9 @@ template <auto Accessor, bool Nullable = false, class OwnerTag = void> class CRe
             Accessor().retain(i);
     }
     void release() noexcept {
-        if (index_ != null_resource_index) {
+        if (m_index != null_resource_index) {
             try {
-                Accessor().release(index_);
+                Accessor().release(m_index);
             } catch (...) {
                 std::terminate();
             }
@@ -47,11 +47,11 @@ public:
     CResourceIndex() : CResourceIndex(Nullable ? null_resource_index : 0) {}
     explicit CResourceIndex(std::int32_t i) {
         retain(i);
-        index_ = i;
+        m_index = i;
     }
-    CResourceIndex(const CResourceIndex& other) : CResourceIndex(other.index_) {}
+    CResourceIndex(const CResourceIndex& other) : CResourceIndex(other.m_index) {}
     CResourceIndex(CResourceIndex&& other) noexcept
-        : index_(std::exchange(other.index_, null_resource_index)) {}
+        : m_index(std::exchange(other.m_index, null_resource_index)) {}
     ~CResourceIndex() {
         release();
     }
@@ -59,19 +59,19 @@ public:
     CResourceIndex& operator=(CResourceIndex&&) = delete;
     CResourceIndex& operator=(std::int32_t) = delete;
     std::int32_t index() const noexcept {
-        return index_;
+        return m_index;
     }
     explicit operator bool() const noexcept {
-        return index_ != null_resource_index;
+        return m_index != null_resource_index;
     }
     const Name& name() const {
-        return Accessor().item_name(index_);
+        return Accessor().item_name(m_index);
     }
     decltype(auto) get() const {
-        return Accessor().get(index_);
+        return Accessor().get(m_index);
     }
     [[nodiscard]] CResourceBorrow<List> borrow() const {
-        return CResourceBorrow<List>(Accessor(), index_);
+        return CResourceBorrow<List>(Accessor(), m_index);
     }
     decltype(auto) operator*() const {
         return get();
@@ -83,8 +83,8 @@ public:
     /// The callback may reject by throwing; its own external side effects are not rolled back.
     template <class Callback>
     CSetResourceResult try_set(std::int32_t next, Callback&& callback) noexcept {
-        auto old = index_;
-        auto& active_ = active_setters();
+        auto old = m_index;
+        auto& active_indices = active_setters();
         bool retained = false, entered = false;
         try {
             if (old == next) {
@@ -95,9 +95,9 @@ public:
                     throw std::logic_error("invalid old resource retention");
                 return {old, true, {}};
             }
-            if (std::find(active_.begin(), active_.end(), this) != active_.end())
+            if (std::find(active_indices.begin(), active_indices.end(), this) != active_indices.end())
                 throw std::logic_error("reentrant resource setter");
-            active_.push_back(this);
+            active_indices.push_back(this);
             entered = true;
             if (old != null_resource_index && (!Accessor().valid_id(old) || !Accessor().count(old)))
                 throw std::logic_error("invalid old resource retention");
@@ -106,9 +106,9 @@ public:
             std::invoke(std::forward<Callback>(callback), std::as_const(*this), old, next);
             if (old != null_resource_index)
                 Accessor().release(old);
-            index_ = next;
-            active_.pop_back();
-            return {index_, true, {}};
+            m_index = next;
+            active_indices.pop_back();
+            return {m_index, true, {}};
         } catch (...) {
             auto error = std::current_exception();
             if (retained) {
@@ -119,7 +119,7 @@ public:
                 }
             }
             if (entered)
-                active_.pop_back();
+                active_indices.pop_back();
             return {old, false, error};
         }
     }

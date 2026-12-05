@@ -6,7 +6,7 @@ void population() {
     const auto forest = unknown_root + missing;
     auto hinted = preserve_classes();
     hinted.unknown_base_for = [](std::string_view name) -> const CClassInfo* {
-        return name == "Missing" ? &Leaf::static_class_info() : nullptr;
+        return name == "Missing" ? &Leaf::staticClassInfo() : nullptr;
     };
     // Population evidence spans all owning roots and descendants, including
     // unresolved instances that have no opaque fields of their own.

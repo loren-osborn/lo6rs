@@ -253,7 +253,7 @@ public:
     const std::vector<std::int32_t>& ordered_ids() const noexcept override {
         return m_names.order();
     }
-    const CType& element_type() const noexcept override {
+    const CType& elementType() const noexcept override {
         return *m_pElement;
     }
     const void* item_address(std::int32_t i) const override {

@@ -8,7 +8,7 @@ namespace lo6rs::serialization {
 // Dimensions are physically in the asset header, not repeated in its body.
 // The profile remains explicitly selected only for this illustrative fixture.
 static bool asset_header_profile(const Context& c) {
-    auto it = c.profiles.find(&alife::LevelSettings::static_class_info());
+    auto it = c.profiles.find(&alife::LevelSettings::staticClassInfo());
     return it != c.profiles.end() && it->second == "asset-header";
 }
 static void check_asset_dimensions(int w, int h) {
@@ -33,7 +33,7 @@ void AssetHeaderBinary::tree_parameters_write(std::ostream& out, const CObject& 
 }
 std::unique_ptr<CObject>
 AssetHeaderBinary::tree_construct_read(std::istream& in, const CClassInfo& cls, const Context& c) {
-    if (&cls != &alife::Level::static_class_info())
+    if (&cls != &alife::Level::staticClassInfo())
         return cls.create();
     if (!asset_header_profile(c))
         throw Error("ALife asset header profile required");

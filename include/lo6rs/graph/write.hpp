@@ -69,7 +69,7 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const Format&
         if (!traversal.begin_definition(*node, c.max_collection))
             throw Error("duplicate staged graph definition");
         auto id = traversal.identity(i);
-        auto& cls = node->class_info();
+        auto& cls = node->classInfo();
         const auto* evidence = node->genericData();
         if (!(evidence && evidence->unknown_class_name) &&
             (!cls.constructible() || (c.allow_graph_class && !c.allow_graph_class(cls))))

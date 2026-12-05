@@ -29,9 +29,9 @@ inline const serialization::Format& Session::readable_format() const {
 inline serialization::Context Session::context() const {
     serialization::Context c;
     c.format_state = m_formatState;
-    for (auto& [id, v] : objects_)
+    for (auto& [id, v] : m_objects)
         if (v.alive()) {
-            if (v.read_only())
+            if (v.readOnly())
                 c.bind(id, v.read());
             else
                 c.bind(id, v.get());
@@ -40,7 +40,7 @@ inline serialization::Context Session::context() const {
 }
 
 inline const CProperty& Session::property(std::string_view n) const {
-    auto& p = inspect().class_info().property(n);
+    auto& p = inspect().classInfo().property(n);
     if (p.presentation() == PropertyPresentation::HIDDEN)
         throw std::invalid_argument("hidden property");
     return p;

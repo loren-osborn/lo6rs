@@ -98,7 +98,7 @@ int main() {
         CHECK(again.str() == bytes);
         // Explicit hints may narrow the inferred target but cannot contradict it.
         auto wrong = c;
-        wrong.unknown_base_for = [](std::string_view) { return &Other::static_class_info(); };
+        wrong.unknown_base_for = [](std::string_view) { return &Other::staticClassInfo(); };
         std::istringstream wrong_hint(bytes);
         THROWS(read_graph(wrong_hint, format<CLegacyText>(), wrong));
         auto incompatible = bytes;
@@ -194,7 +194,7 @@ int main() {
   "Objects" = [2;{"Rank" = 4;"Peer" = "2";};{"Rank" = 5;"Peer" = "";};];
 })";
         auto root_context = c;
-        root_context.unknown_root_base = &Behavior::static_class_info();
+        root_context.unknown_root_base = &Behavior::staticClassInfo();
         std::istringstream rooted_in(rooted);
         auto rooted_graph = read_graph(rooted_in, format<CLegacyText>(), root_context);
         CHECK(dynamic_cast<UnknownBehavior&>(rooted_graph.root()).peer.lock() ==

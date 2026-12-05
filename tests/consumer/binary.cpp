@@ -12,7 +12,7 @@ bool binary_document_roundtrip(const lo6rs::CObject& object) {
     if (info.size != bytes.size() || info.classes.empty() || stream.rdbuf()->sgetc() != EOF)
         return false;
     std::istringstream input(bytes);
-    auto copy = format.read_tree_strict(input, {}, object.class_info());
+    auto copy = format.read_tree_strict(input, {}, object.classInfo());
     std::ostringstream output;
     format.write_tree(output, *copy);
     return output.str() == bytes && input.rdbuf()->sgetc() == EOF;

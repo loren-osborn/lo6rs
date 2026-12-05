@@ -45,13 +45,13 @@ public:
     virtual bool valid_id(std::int32_t) const noexcept = 0;
     virtual const Name& item_name(std::int32_t) const = 0;
     virtual const void* item_address(std::int32_t) const = 0;
-    virtual const CType& element_type() const noexcept = 0;
+    virtual const CType& elementType() const noexcept = 0;
     virtual std::int32_t find_id(std::string_view, bool human = false) const = 0;
     virtual bool editable() const noexcept {
         return false;
     }
     memory::any copy_item(std::int32_t id) const {
-        return element_type().copyValue(item_address(id));
+        return elementType().copyValue(item_address(id));
     }
     virtual std::int32_t insert_value(Name, const memory::any&) {
         throw std::logic_error("read-only list");

@@ -297,7 +297,7 @@ int main() {
         CHECK(graph.unknown_classes().size() == 1);
         auto a = world.broad->genericData(), b = world.narrow->genericData();
         CHECK(a->unknown_class == b->unknown_class);
-        CHECK(&a->unknown_class->native_base() == &Sample::static_class_info());
+        CHECK(&a->unknown_class->native_base() == &Sample::staticClassInfo());
         CHECK(a->unknown_definitions->find("Opaque")->observed_instances == 2);
         CHECK(a->unknown_definitions->find("Opaque")->suggested_type == string);
         CHECK(a->properties[0].value.render() == blob(opaque1));
@@ -378,7 +378,7 @@ int main() {
         }
         CHECK(rejected);
         opaque.unknown_base_for = [](std::string_view name) -> const CClassInfo* {
-            return name == "Missing" ? &Sample::static_class_info() : nullptr;
+            return name == "Missing" ? &Sample::staticClassInfo() : nullptr;
         };
         auto opaque_graph = load(bytes, opaque, format<FramedOpaqueOnly>());
         CHECK(opaque_graph.unknown_classes().size() == 1);

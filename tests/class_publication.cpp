@@ -27,7 +27,7 @@ LO6RS_END_CLASS()
 struct Bridge : Base {
     const CClassInfo& descriptor;
     explicit Bridge(const CClassInfo& d) : descriptor(d) {}
-    const CClassInfo& class_info() const override {
+    const CClassInfo& classInfo() const override {
         return descriptor;
     }
 };
@@ -44,47 +44,47 @@ template <class Action> void rejects_mutation(Action action) {
 
 static void check_publication(std::string_view mode) {
     auto pending = std::make_unique<CClassInfo>(Name{"PublicationRuntime", "Publication Runtime"},
-                                                &Base::static_class_info());
+                                                &Base::staticClassInfo());
     auto* alias = pending.get();
     // The compatibility profile is legal before publication.
-    alias->add_profile({"original", "Original"}, {});
+    alias->addProfile({"original", "Original"}, {});
     const auto& cls = register_runtime_class(
         std::move(pending), [](const CClassInfo& d) { return std::make_unique<Bridge>(d); });
-    CHECK(alias == &cls && cls.is_published());
+    CHECK(alias == &cls && cls.isPublished());
     const auto* profile = &cls.profile("original");
     const auto* property = &cls.property("value");
     const auto* method = &cls.method("get");
     if (mode != "profile")
-        rejects_mutation([&] { alias->set_factory<Base>(); });
+        rejects_mutation([&] { alias->setFactory<Base>(); });
     if (mode != "factory")
-        rejects_mutation([&] { alias->add_profile({"late", "Late"}, {}); });
-    rejects_mutation([&] { alias->mark_recovery_only(); });
-    rejects_mutation([&] { alias->set_generated_bridges(nullptr, {}); });
-    rejects_mutation([&] { alias->add_metadata("late", 1); });
-    rejects_mutation([&] { alias->add_property_metadata("value", "late", 1); });
+        rejects_mutation([&] { alias->addProfile({"late", "Late"}, {}); });
+    rejects_mutation([&] { alias->markRecoveryOnly(); });
+    rejects_mutation([&] { alias->setGeneratedBridges(nullptr, {}); });
+    rejects_mutation([&] { alias->addMetadata("late", 1); });
+    rejects_mutation([&] { alias->addPropertyMetadata("value", "late", 1); });
     rejects_mutation(
-        [&] { alias->mark_runtime_extensible("get", RuntimeOverride::FALLBACK_ALLOWED); });
+        [&] { alias->markRuntimeExtensible("get", RuntimeOverride::FALLBACK_ALLOWED); });
     rejects_mutation(
-        [&] { alias->add_property(Name{"newValue"}, &Base::value, integer_type<int>()); });
+        [&] { alias->addProperty(Name{"newValue"}, &Base::value, integer_type<int>()); });
     rejects_mutation(
-        [&] { alias->add_method(Name{"newMethod"}, &Base::get, integer_type<int>()); });
+        [&] { alias->addMethod(Name{"newMethod"}, &Base::get, integer_type<int>()); });
     rejects_mutation([&] {
-        alias->add_managed_property(Name{"managedValue"}, &Base::value, integer_type<int>(),
+        alias->addManagedProperty(Name{"managedValue"}, &Base::value, integer_type<int>(),
                                     [](Base& b, const int& v) { b.value = v; });
     });
     CHECK(cls.profiles().size() == 1 && &cls.profile("original") == profile);
     CHECK(&cls.property("value") == property && &cls.method("get") == method);
-    CHECK(!cls.recovery_only() && cls.constructible());
+    CHECK(!cls.recoveryOnly() && cls.constructible());
     auto instance = cls.create();
-    CHECK(&instance->class_info() == &cls && dynamic_cast<Bridge*>(instance.get()));
+    CHECK(&instance->classInfo() == &cls && dynamic_cast<Bridge*>(instance.get()));
 }
 
 // A manually assembled native descriptor must not publish a mismatched
 // instance merely because it was given a valid native default constructor.
 static void check_native_factory() {
     static CClassInfo incorrect(Name{"IncorrectFactory", "Incorrect Factory"},
-                                &Base::static_class_info());
-    incorrect.set_factory<Base>();
+                                &Base::staticClassInfo());
+    incorrect.setFactory<Base>();
     lo6rs::detail::register_class(incorrect);
     bool rejected = false;
     try {
@@ -93,8 +93,8 @@ static void check_native_factory() {
         rejected = true;
     }
     CHECK(rejected);
-    auto good = Base::static_class_info().create();
-    CHECK(good && &good->class_info() == &Base::static_class_info());
+    auto good = Base::staticClassInfo().create();
+    CHECK(good && &good->classInfo() == &Base::staticClassInfo());
 }
 
 int main(int argc, char** argv) try {

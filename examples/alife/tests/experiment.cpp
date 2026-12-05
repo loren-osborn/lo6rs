@@ -55,7 +55,7 @@ void test_experiment() {
                 auto options = context();
                 auto allow = options.allow_graph_class;
                 options.allow_graph_class = [allow](const CClassInfo& cls) {
-                    return &cls == &ArchiveAliasProbe::static_class_info() || allow(cls);
+                    return &cls == &ArchiveAliasProbe::staticClassInfo() || allow(cls);
                 };
                 try {
                     write_graph(rejected, probe, *f, options);

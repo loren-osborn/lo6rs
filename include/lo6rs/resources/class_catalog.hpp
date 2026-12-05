@@ -18,7 +18,7 @@ class ClassResourceList final : public CResourceList {
     using Hash = memory::UnorderedMap<memory::String, std::int32_t, CStringHash, std::equal_to<>>;
     mutable Hash m_programmatic, m_human;
     mutable std::vector<std::int32_t> m_ordered;
-    memory::Vector<std::uint32_t> counts_;
+    memory::Vector<std::uint32_t> m_counts;
     TypedType<const CClassInfo*> m_pElement = value_type<const CClassInfo*>();
     void refresh() const {
         if (m_ordered.size() == size())
@@ -71,7 +71,7 @@ public:
         check(i);
         return &class_registry()[i];
     }
-    const CType& element_type() const noexcept override {
+    const CType& elementType() const noexcept override {
         return *m_pElement;
     }
     std::int32_t find_id(std::string_view key, bool human = false) const override {
@@ -88,7 +88,7 @@ public:
     }
     std::uint32_t count(std::int32_t i) const override {
         check(i);
-        return static_cast<std::size_t>(i) < counts_.size() ? counts_[i] : 0;
+        return static_cast<std::size_t>(i) < m_counts.size() ? m_counts[i] : 0;
     }
     bool resident(std::int32_t i) const override {
         check(i);
@@ -98,13 +98,13 @@ public:
         catalog_detail::check_dependency(*this);
         check(i);
         auto next = catalog_detail::increment_count(count(i));
-        if (counts_.size() < size())
-            counts_.resize(size());
-        counts_[i] = next;
+        if (m_counts.size() < size())
+            m_counts.resize(size());
+        m_counts[i] = next;
     }
     void release(std::int32_t i) override {
         auto next = catalog_detail::decrement_count(count(i));
-        counts_[i] = next;
+        m_counts[i] = next;
     }
     const CClassInfo& get(std::int32_t i) const {
         catalog_detail::check_dependency(*this);

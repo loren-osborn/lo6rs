@@ -152,14 +152,14 @@ public:
     }
     std::shared_ptr<CObject>
     read_tree_strict(std::istream& in, const Context& c = {},
-                     const CClassInfo& expected = CObject::static_class_info()) const {
+                     const CClassInfo& expected = CObject::staticClassInfo()) const {
         Operation operation(*this, c);
         return serialization::read_tree_strict(in, *m_pGrammar, operation.context, expected);
     }
     template <class... Bases>
     std::shared_ptr<CObject>
     read_tree_permissive(std::istream& in, const Context& c = {},
-                         const CClassInfo& expected = CObject::static_class_info()) const {
+                         const CClassInfo& expected = CObject::staticClassInfo()) const {
         Operation operation(*this, detail::permissive_read_options<Bases...>(c));
         return serialization::read_tree(in, *m_pGrammar, operation.context, expected);
     }
@@ -170,14 +170,14 @@ public:
     }
     memory::Vector<std::shared_ptr<CObject>>
     read_tree_section_strict(std::istream& in, std::size_t size, const Context& c = {},
-                             const CClassInfo& expected = CObject::static_class_info()) const {
+                             const CClassInfo& expected = CObject::staticClassInfo()) const {
         Operation operation(*this, detail::strict_read_options(c));
         return serialization::read_tree_section(in, size, *m_pGrammar, operation.context, expected);
     }
     template <class... Bases>
     memory::Vector<std::shared_ptr<CObject>>
     read_tree_section_permissive(std::istream& in, std::size_t size, const Context& c = {},
-                                 const CClassInfo& expected = CObject::static_class_info()) const {
+                                 const CClassInfo& expected = CObject::staticClassInfo()) const {
         Operation operation(*this, detail::permissive_read_options<Bases...>(c));
         return serialization::read_tree_section(in, size, *m_pGrammar, operation.context, expected);
     }
@@ -213,7 +213,7 @@ private:
 public:
     void read_object_strict(std::istream& in, std::size_t size, CObject& object,
                             const Context& c = {}) const {
-        if (object.class_info().recovery_only() ||
+        if (object.classInfo().recoveryOnly() ||
             (object.genericData() && object.genericData()->unknown_class_name))
             throw Error("strict reconstruction requires an authoritative object class");
         read_object_bounded(in, size, object, detail::strict_read_options(c));
@@ -278,7 +278,7 @@ public:
     }
     std::shared_ptr<CObject>
     read_tree_strict(std::istream& in, const Context& c = {},
-                     const CClassInfo& expected = CObject::static_class_info()) const {
+                     const CClassInfo& expected = CObject::staticClassInfo()) const {
         return std::visit([&](const auto& p) { return p.read_tree_strict(in, c, expected); },
                           m_plan);
     }
@@ -292,7 +292,7 @@ public:
     template <class... Bases>
     std::shared_ptr<CObject>
     read_tree_permissive(std::istream& in, const Context& c = {},
-                         const CClassInfo& expected = CObject::static_class_info()) const {
+                         const CClassInfo& expected = CObject::staticClassInfo()) const {
         if (auto p = std::get_if<CCompiledStreamFormat>(&m_plan))
             return p->template read_tree_permissive<Bases...>(in, c, expected);
         return std::get<CCompiledBinaryFormat>(m_plan).read_tree(
@@ -304,7 +304,7 @@ public:
     }
     memory::Vector<std::shared_ptr<CObject>>
     read_tree_section_strict(std::istream& in, std::size_t size, const Context& c = {},
-                             const CClassInfo& expected = CObject::static_class_info()) const {
+                             const CClassInfo& expected = CObject::staticClassInfo()) const {
         return std::visit(
             [&](const auto& p) { return p.read_tree_section_strict(in, size, c, expected); },
             m_plan);
@@ -312,7 +312,7 @@ public:
     template <class... Bases>
     memory::Vector<std::shared_ptr<CObject>>
     read_tree_section_permissive(std::istream& in, std::size_t size, const Context& c = {},
-                                 const CClassInfo& expected = CObject::static_class_info()) const {
+                                 const CClassInfo& expected = CObject::staticClassInfo()) const {
         if (auto p = std::get_if<CCompiledStreamFormat>(&m_plan))
             return p->template read_tree_section_permissive<Bases...>(in, size, c, expected);
         return std::get<CCompiledBinaryFormat>(m_plan).read_tree_section(

@@ -8,12 +8,12 @@ namespace lo6rs::editor {
 inline memory::any Session::invoke(std::string_view n, const std::vector<memory::any>& args) {
     m_history.require_no_group();
     auto& o = inspect();
-    auto& m = o.class_info().method(n);
-    return read_only() ? m.invoke(o, args) : m.invoke(selected(), args);
+    auto& m = o.classInfo().method(n);
+    return readOnly() ? m.invoke(o, args) : m.invoke(selected(), args);
 }
 
 inline std::string Session::invoke_text(std::string_view n, std::istream& input) {
-    auto& m = inspect().class_info().method(n);
+    auto& m = inspect().classInfo().method(n);
     std::vector<memory::any> args;
     auto c = context();
     auto& f = readable_format();

@@ -331,7 +331,7 @@ properties this uses the programmatic name; for promoted properties the
 original logical serialized key is both names. The view's `inferred()` and
 `inferred_definition()` distinguish provisional evidence from a declared
 `CProperty`; `native_property()` is null for inferred fields. The definition
-is a historical shared read snapshot. `type_descriptor()` retains the type;
+is a historical shared read snapshot. `typeDescriptor()` retains the type;
 `boxed()` copies the typed value and `address()` is a borrowed const address
 valid until mutation or destruction. `assign(value)` performs normal native
 assignment or stages the promoted value and bytes through the original
@@ -342,7 +342,7 @@ schema to the authoritative class registry.
 ```cpp
 // recovered is a live CObject with a promoted property named Extra.
 auto field = lo6rs::reflected_property(lo6rs::CObjectView(recovered), "Extra");
-if (field.inferred() && field.type().native_type() == typeid(double)) {
+if (field.inferred() && field.type().nativeType() == typeid(double)) {
     auto before = lo6rs::memory::any_cast<double>(field.boxed());
     field.assign(before + 1.0);
 }

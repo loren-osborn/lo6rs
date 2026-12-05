@@ -122,7 +122,7 @@ int main() {
         THROWS(encode_tree_section(null, text));
         std::istringstream wrong_base(expected);
         THROWS(read_tree_section(wrong_base, expected.size(), text, {},
-                                 FrameInfo::static_class_info()));
+                                 FrameInfo::staticClassInfo()));
         std::cout << "tree sections PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

@@ -39,9 +39,9 @@ inline std::uint32_t flags(const CBinaryConfiguration& f, DocumentMode mode, con
 }
 /// Borrowed compiled section layout; does not own native object reconstruction.
 struct CDocumentTransport {
-    const CBinaryConfiguration& f_;
+    const CBinaryConfiguration& m_configuration;
     const CSectionLayout& m_layout;
-    const CStreamBinaryHeaderCodec& header_;
+    const CStreamBinaryHeaderCodec& m_header;
     std::size_t extent;
     std::size_t header_size() const noexcept {
         return extent;
@@ -49,7 +49,7 @@ struct CDocumentTransport {
     /// Assemble already encoded sections, without native schema or object knowledge.
     void write(std::ostream& out, const memory::Vector<std::string>& sections,
                std::size_t max_bytes, std::uint32_t flags) const {
-        if (f_.magic.empty()) {
+        if (m_configuration.magic.empty()) {
             detail::literal(out, sections[2]);
             if (!out)
                 throw Error("configured binary document write failed");
@@ -63,14 +63,14 @@ struct CDocumentTransport {
                 throw Error("configured binary document byte budget exceeded");
             total += sections[slot].size();
         }
-        CStreamBinaryHeader header{f_.magic, f_.revision, flags, std::move(offsets), total};
+        CStreamBinaryHeader header{m_configuration.magic, m_configuration.revision, flags, std::move(offsets), total};
         // Stage and check the header before touching the destination, just like
         // the object payload. The component cannot overrun its declared extent.
         std::stringbuf header_buffer;
         auto header_remaining = header_size();
         detail::CLimitedOutput header_limit(&header_buffer, header_remaining);
         std::ostream header_out(&header_limit);
-        header_.write(header_out, header);
+        m_header.write(header_out, header);
         if (!header_out || header_remaining)
             throw Error("binary header extent mismatch");
         detail::literal(out, std::move(header_buffer).str());
@@ -89,17 +89,17 @@ struct CDocumentTransport {
                         std::uint32_t expected_flags) const {
         const bool inspect = !mode;
         const bool allow_empty_objects = inspect || mode == DocumentMode::FOREST;
-        if (f_.magic.empty())
+        if (m_configuration.magic.empty())
             throw Error("bare binary has no inspectable document header");
         if (max_bytes < header_size())
             throw Error("binary header byte limit exceeded");
         detail::CLimitedInput header_limit(in.rdbuf(), header_size());
         std::istream header_in(&header_limit);
-        auto header = header_.read(header_in, f_.extra_sections.size());
-        if (!header_in || header_limit.remaining() || header.magic != f_.magic ||
-            header.revision != f_.revision)
+        auto header = m_header.read(header_in, m_configuration.extra_sections.size());
+        if (!header_in || header_limit.remaining() || header.magic != m_configuration.magic ||
+            header.revision != m_configuration.revision)
             throw Error("invalid binary header, magic or revision");
-        if (header.offsets.size() != 3 + f_.extra_sections.size())
+        if (header.offsets.size() != 3 + m_configuration.extra_sections.size())
             throw Error("binary header offset inventory mismatch");
         const auto flags = header.flags;
         if ((flags & graph_flag) && (flags & direct_object_flag))

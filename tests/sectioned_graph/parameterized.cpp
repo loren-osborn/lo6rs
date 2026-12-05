@@ -9,7 +9,7 @@ std::unique_ptr<CObject>
 ParameterizedGraph::graph_construct_read(std::istream& s, const CClassInfo& cls, const Context&) {
     ++factory_calls;
     auto width = static_cast<std::uint8_t>(detail::get(s));
-    if (&cls != &SectionNode::static_class_info() || !width)
+    if (&cls != &SectionNode::staticClassInfo() || !width)
         throw Error("invalid width or class");
     if (width == 99)
         return {};
@@ -47,7 +47,7 @@ void ParameterizedGraph::graph_body_read(std::istream& s, CObject& o, const Cont
 }
 static int field_mode = 0;
 static char field_tag(const Context& c) {
-    CHECK(c.field.owner == &SectionNode::static_class_info() && c.field.property && c.field.type);
+    CHECK(c.field.owner == &SectionNode::staticClassInfo() && c.field.property && c.field.type);
     if (c.field.name == "Value")
         return 'V';
     if (c.field.name == "Next")

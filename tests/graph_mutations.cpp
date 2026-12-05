@@ -37,7 +37,7 @@ int main() {
         options.max_string = 512;
         options.max_graph_bytes = 8192;
         options.allow_graph_class = [](const CClassInfo& cls) {
-            return &cls == &Node::static_class_info();
+            return &cls == &Node::staticClassInfo();
         };
         std::mt19937 rng(0x10a55);
         std::size_t accepted = 0, rejected = 0;

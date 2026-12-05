@@ -84,7 +84,7 @@ infer_unknown_bases(const memory::Vector<std::string>& names,
     memory::Vector<std::size_t> work;
     for (std::size_t i = 0; i < n; ++i) {
         if (known[i]) {
-            bases[i] = &graph.at(i).class_info();
+            bases[i] = &graph.at(i).classInfo();
             work.push_back(i);
             continue;
         }
@@ -120,7 +120,7 @@ infer_unknown_bases(const memory::Vector<std::string>& names,
     auto constrain = [&](std::string_view id, const CClassInfo& expected) {
         auto i = graph_index(id, indices);
         if (known[i]) {
-            if (!bases[i]->is_a(expected))
+            if (!bases[i]->isA(expected))
                 throw Error("incompatible known object base constraint: " + names[i]);
             return;
         }

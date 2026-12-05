@@ -38,8 +38,8 @@ class CTreeDiscovery {
         bool hinted = false;
         memory::Vector<std::size_t> members;
     };
-    const Format& f_;
-    const Context& c_;
+    const Format& m_format;
+    const Context& m_context;
     memory::Vector<std::unique_ptr<Record>> m_records;
     memory::Vector<std::size_t> m_work;
     memory::UnorderedMap<std::string, Population> m_groups;
@@ -55,13 +55,13 @@ class CTreeDiscovery {
                         const Context& c, bool root, bool embedded) {
         if (name.empty() || !c.max_depth || m_records.size() >= c.max_collection)
             throw Error("invalid tree class or object limit exceeded during discovery");
-        auto cls = graph_class(name, f_, c);
+        auto cls = graph_class(name, m_format, c);
         if (!cls && c.load_graph_class && !m_groups.contains(name)) {
-            c.load_graph_class(name, f_);
-            cls = graph_class(name, f_, c);
+            c.load_graph_class(name, m_format);
+            cls = graph_class(name, m_format, c);
         }
         if (cls) {
-            if (m_groups.contains(name) || !cls->is_a(expected) || (embedded && cls != &expected))
+            if (m_groups.contains(name) || !cls->isA(expected) || (embedded && cls != &expected))
                 throw Error("incompatible tree class during discovery: " + name);
         } else if (embedded) {
             throw Error("incompatible embedded tree class");
@@ -82,15 +82,15 @@ class CTreeDiscovery {
         }
         auto opaque = c;
         opaque.max_string = c.max_graph_bytes;
-        f_.begin_read(in);
+        m_format.begin_read(in);
         memory::UnorderedSet<std::string> keys;
-        while (auto key = f_.next_field(in, c)) {
+        while (auto key = m_format.next_field(in, c)) {
             if (record->fields.size() >= c.max_collection || !keys.insert(*key).second)
                 throw Error("duplicate tree field or field limit exceeded during discovery");
-            record->fields.push_back({std::move(*key), f_.read_generic(in, opaque)});
-            f_.field_end_read(in);
+            record->fields.push_back({std::move(*key), m_format.read_generic(in, opaque)});
+            m_format.field_end_read(in);
         }
-        f_.end_read(in);
+        m_format.end_read(in);
         if (in.bad() || in.fail())
             throw Error("invalid tree body during discovery");
         m_records.push_back(std::move(record));
@@ -99,25 +99,25 @@ class CTreeDiscovery {
     void scan_value(std::istream& in, const CType& type, const Context& c) {
         if (type.classAccessor() &&
             (type.kind() == TypeKind::OBJECT || type.kind() == TypeKind::POINTER)) {
-            auto name = f_.tree_class_read(in, c);
+            auto name = m_format.tree_class_read(in, c);
             if (name.empty() && type.kind() == TypeKind::POINTER)
                 return;
             capture_record(in, std::move(name), *type.referencedClass(), c.nested(), false,
                            type.kind() == TypeKind::OBJECT);
         } else {
-            scan_collection_children(in, type, f_, c,
+            scan_collection_children(in, type, m_format, c,
                                      [&](std::istream& body, const CType& child,
                                          const Context& scope) { scan_value(body, child, scope); });
         }
     }
 
 public:
-    CTreeDiscovery(const Format& f, const Context& c) : f_(f), c_(c) {}
+    CTreeDiscovery(const Format& f, const Context& c) : m_format(f), m_context(c) {}
     std::string capture_root(std::istream& in, const CClassInfo& expected) {
         TreeCaptureInput capture(in.rdbuf());
         std::istream stream(&capture);
-        auto name = f_.tree_class_read(stream, c_);
-        capture_record(stream, std::move(name), expected, c_, true, false);
+        auto name = m_format.tree_class_read(stream, m_context);
+        capture_record(stream, std::move(name), expected, m_context, true, false);
         return capture.take();
     }
     void finish(TreeUnknownBases& bases) {
@@ -130,7 +130,7 @@ public:
             if (record.scanned == base)
                 continue;
             record.scanned = base;
-            auto c = c_;
+            auto c = m_context;
             c.max_depth = record.depth;
             auto schema = fields(*base, c);
             for (auto& field : record.fields) {
@@ -142,7 +142,7 @@ public:
                     if (field.key == dynamic_section_name && dynamic_property_schema()) {
                         field.scanned = true;
                         scan_dynamic_references(
-                            field.value, f_, c,
+                            field.value, m_format, c,
                             [&](std::istream& body, const CType& type, const Context& item) {
                                 scan_value(body, type, item);
                             });

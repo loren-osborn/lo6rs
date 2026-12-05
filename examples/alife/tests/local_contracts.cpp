@@ -40,8 +40,8 @@ void test_local_contracts() {
                 ordinary_context.max_collection == 8192 &&
                 ordinary_context.max_depth == 8 * max_population + 32 &&
                 ordinary_context.max_graph_bytes == max_save_bytes &&
-                ordinary_context.allow_graph_class(Game::static_class_info()) &&
-                !ordinary_context.allow_graph_class(ArchiveAliasProbe::static_class_info()),
+                ordinary_context.allow_graph_class(Game::staticClassInfo()) &&
+                !ordinary_context.allow_graph_class(ArchiveAliasProbe::staticClassInfo()),
             "document identity, limits or class authorization changed");
     require(formats().front() == &format<Text>(), "revised text must be ALife's primary format");
     require(format<Text>().inline_graph && format<Text>().tree_class_read &&
@@ -94,19 +94,19 @@ void test_local_contracts() {
         bool rejected = false;
         try {
             std::istringstream strict(bytes);
-            (void)read_tree_strict(strict, format<Text>(), context(), Level::static_class_info());
+            (void)read_tree_strict(strict, format<Text>(), context(), Level::staticClassInfo());
         } catch (const Error&) {
             rejected = true;
         }
         require(rejected, "strict level load accepted missing terrain");
         auto recovery = context();
         recovery.allow_unknown_graph_class = [](std::string_view name, const CClassInfo& base) {
-            return name == "Unavailable terrain" && &base == &Terrain::static_class_info();
+            return name == "Unavailable terrain" && &base == &Terrain::staticClassInfo();
         };
         recovery.unknown_classes = UnknownClassPolicy::PRESERVE;
         std::istringstream input(bytes);
         auto restored = std::dynamic_pointer_cast<Level>(read_tree_permissive<Terrain>(
-            input, format<Text>(), recovery, Level::static_class_info()));
+            input, format<Text>(), recovery, Level::staticClassInfo()));
         require(restored && restored->terrain.size() == 1, "missing terrain recovery failed");
         auto unknown = restored->terrain.front();
         require(unknown && unknown->x == 3 && unknown->y == 4 && unknown->genericData() &&
@@ -174,7 +174,7 @@ void test_local_contracts() {
         auto token = script.bind(c);
         require(std::get<double>(script.invoke(token, "heal", {})) == 30,
                 "parameter default failed");
-        auto& heal = c.class_info().method("heal");
+        auto& heal = c.classInfo().method("heal");
         require(lo6rs::memory::any_cast<int>(heal.parameters()[0].type->defaultValue()) == 5,
                 "independent type default failed");
         editor::Session edit;

@@ -42,8 +42,8 @@ int main() {
     }
     // Authoritative runtime classes must work without an unknown factory.
     auto definition = std::make_unique<CRuntimeDefinedClass>(Name{"RuntimeBase", "Runtime Base"},
-                                                             &Base::static_class_info());
-    definition->add_runtime_property(Name{"value", "Value"}, integer_type<int>());
+                                                             &Base::staticClassInfo());
+    definition->addRuntimeProperty(Name{"value", "Value"}, integer_type<int>());
     const auto* runtime =
         &register_runtime_class(std::move(definition), [](const CClassInfo& info) {
             return std::make_unique<CRuntimeDefined<Base>>(info);
@@ -53,8 +53,8 @@ int main() {
         std::stringstream tree, graph;
         write_tree(tree, source, *f);
         write_graph(graph, source, *f);
-        if (&dynamic_cast<Holder&>(*read_tree_strict(tree, *f)).value->class_info() != runtime ||
-            &dynamic_cast<Holder&>(read_graph_strict(graph, *f).root()).value->class_info() !=
+        if (&dynamic_cast<Holder&>(*read_tree_strict(tree, *f)).value->classInfo() != runtime ||
+            &dynamic_cast<Holder&>(read_graph_strict(graph, *f).root()).value->classInfo() !=
                 runtime)
             return 2;
     }
@@ -102,7 +102,7 @@ int main() {
     if (!rejects(
             [&] {
                 (void)read_tree_permissive<>(missing, format<Text>(), recovery,
-                                             NativeOnly::static_class_info());
+                                             NativeOnly::staticClassInfo());
             },
             "factory"))
         return 9;

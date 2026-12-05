@@ -9,9 +9,9 @@ namespace lo6rs::serialization::detail {
 /// hint is authoritative: an incompatible constraint is an error, not a new guess.
 inline bool narrow_unknown_base(const CClassInfo*& base, bool hinted, const CClassInfo& expected,
                                 std::string_view error, std::string_view name) {
-    if (base && base->is_a(expected))
+    if (base && base->isA(expected))
         return false;
-    if (hinted || (base && !expected.is_a(*base)))
+    if (hinted || (base && !expected.isA(*base)))
         throw Error(std::string(error) + std::string(name));
     base = &expected;
     return true;

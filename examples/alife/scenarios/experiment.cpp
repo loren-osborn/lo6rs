@@ -50,7 +50,7 @@ void validate_experiment(const EvolutionExperiment& experiment) {
             "missing experiment selection or archive");
     for (const auto& [name, genome] : experiment.archive) {
         require(!name.empty() && genome.loci.contains("thrift"), "invalid archived genome");
-        for (auto p : Genome::static_class_info().properties())
+        for (auto p : Genome::staticClassInfo().properties())
             p->type().validate(p->address(genome));
     }
 }

@@ -55,7 +55,7 @@ LO6RS_METHOD(reference_argument, "Reference argument", void_type(), integer_type
 LO6RS_END_CLASS()
 #undef DEFINE_EACH_METHOD_FOR_LO6RS
 std::unique_ptr<CRuntimeDefinedClass>
-definition(const char* name, const CClassInfo& parent = Behavior::static_class_info()) {
+definition(const char* name, const CClassInfo& parent = Behavior::staticClassInfo()) {
     return std::make_unique<CRuntimeDefinedClass>(Name{name, name}, &parent);
 }
 const CClassInfo* publish(std::unique_ptr<CRuntimeDefinedClass> cls) {
@@ -65,7 +65,7 @@ static int run() {
     try {
         std::cerr << "runtime dispatch: native and runtime registration\n";
         auto calls = std::make_shared<int>(0);
-        const auto& base = Behavior::static_class_info();
+        const auto& base = Behavior::staticClassInfo();
         CHECK(base.method("score").is_runtime_extensible());
         CHECK(base.method("score").requires_runtime_implementation());
         CHECK(!base.method("adjust").requires_runtime_implementation());
@@ -73,19 +73,19 @@ static int run() {
         rejects([&] { publish(definition("MissingScore")); });
         CHECK(class_registry().size() == registered);
         auto a = definition("HunterDispatch");
-        a->add_runtime_property(Name{"factor", "Factor"}, integer_type<int>(1, 5, 3));
+        a->addRuntimeProperty(Name{"factor", "Factor"}, integer_type<int>(1, 5, 3));
         a->implement_method(
             "score", [calls](CObjectView self, const std::vector<memory::any>& args) -> memory::any {
                 ++*calls;
-                CHECK(self.read_only());
+                CHECK(self.readOnly());
                 rejects([&] { self.get(); });
-                return self.read().class_info().property("factor").get<int>(self.read()) *
+                return self.read().classInfo().property("factor").get<int>(self.read()) *
                            memory::any_cast<int>(args.at(0)) +
                        memory::any_cast<int>(args.at(1));
             });
         a->implement_method(
             "adjust", [](CObjectView self, const std::vector<memory::any>& args) -> memory::any {
-                self.read().class_info().property("rank").set(self.get(),
+                self.read().classInfo().property("rank").set(self.get(),
                                                               memory::any_cast<int>(args.at(0)));
                 return {};
             });
@@ -98,7 +98,7 @@ static int run() {
         const auto& hunter = *publish(std::move(a));
         rejects([&] { builder->implement_method("score", noop); });
         auto shadow = definition("ShadowDispatch", hunter);
-        shadow->add_method(Name{"score", "Shadow score"}, &Behavior::ordinary, integer_type<int>());
+        shadow->addMethod(Name{"score", "Shadow score"}, &Behavior::ordinary, integer_type<int>());
         const auto prior = class_registry().size();
         rejects([&] { publish(std::move(shadow)); });
         CHECK(class_registry().size() == prior);
@@ -185,7 +185,7 @@ static int run() {
                 auto engine = weak.lock();
                 if (!engine)
                     throw std::runtime_error("session expired");
-                const auto& m = self.read().class_info().method("score");
+                const auto& m = self.read().classInfo().method("score");
                 auto token = engine->bind(self.read());
                 return engine->invoke_callable(
                     [&](const scripting::Array& a) -> scripting::Value {
@@ -205,31 +205,31 @@ static int run() {
         rejects([&] { dispatch_runtime_method(expired, "score", {4}); });
         std::cerr << "runtime dispatch: method contracts and metadata snapshot\n";
         auto malformed =
-            CClassInfo(Name{"Unpublished", "Unpublished"}, &Behavior::static_class_info());
-        malformed.add_method(Name{"reference", "Reference"}, &Behavior::reference,
+            CClassInfo(Name{"Unpublished", "Unpublished"}, &Behavior::staticClassInfo());
+        malformed.addMethod(Name{"reference", "Reference"}, &Behavior::reference,
                              integer_type<int>());
-        rejects([&] { malformed.mark_runtime_extensible("reference"); });
-        malformed.add_method(Name{"reference_argument", "Reference argument"},
+        rejects([&] { malformed.markRuntimeExtensible("reference"); });
+        malformed.addMethod(Name{"reference_argument", "Reference argument"},
                              &Behavior::reference_argument, void_type(), integer_type<int>());
-        rejects([&] { malformed.mark_runtime_extensible("reference_argument"); });
-        rejects([&] { malformed.mark_runtime_extensible("missing"); });
+        rejects([&] { malformed.markRuntimeExtensible("reference_argument"); });
+        rejects([&] { malformed.markRuntimeExtensible("missing"); });
         // Direct C++ registration uses the same strongly typed policies as
         // the macro registration pass, including validation before mutation.
-        malformed.add_method(Name{"typed", "Typed"}, &Behavior::ordinary, integer_type<int>());
-        malformed.mark_runtime_extensible("typed", RuntimeOverride::REQUIRED);
+        malformed.addMethod(Name{"typed", "Typed"}, &Behavior::ordinary, integer_type<int>());
+        malformed.markRuntimeExtensible("typed", RuntimeOverride::REQUIRED);
         CHECK(malformed.method("typed").is_runtime_extensible());
         CHECK(malformed.method("typed").requires_runtime_implementation());
         rejects(
-            [&] { malformed.mark_runtime_extensible("typed", static_cast<RuntimeOverride>(99)); });
+            [&] { malformed.markRuntimeExtensible("typed", static_cast<RuntimeOverride>(99)); });
         CHECK(malformed.method("typed").requires_runtime_implementation());
-        malformed.mark_runtime_extensible("typed", RuntimeOverride::FALLBACK_ALLOWED);
+        malformed.markRuntimeExtensible("typed", RuntimeOverride::FALLBACK_ALLOWED);
         CHECK(!malformed.method("typed").requires_runtime_implementation());
-        rejects([&] { malformed.mark_runtime_extensible("missing", RuntimeOverride::REQUIRED); });
+        rejects([&] { malformed.markRuntimeExtensible("missing", RuntimeOverride::REQUIRED); });
         auto unpublished = definition("UnpublishedParent", malformed);
         rejects([&] { unpublished->implement_method("score", noop); });
-        rejects([&] { builder->mark_runtime_extensible("score"); });
+        rejects([&] { builder->markRuntimeExtensible("score"); });
         rejects([&] {
-            builder->add_method(Name{"late", "Late"}, &Behavior::ordinary, integer_type<int>());
+            builder->addMethod(Name{"late", "Late"}, &Behavior::ordinary, integer_type<int>());
         });
         metadata::Snapshot snapshot;
         bool found = false;

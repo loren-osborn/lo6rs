@@ -36,12 +36,12 @@ int main() {
         auto parent = list.find_id("Parent"), child = list.find_id("Child", true);
         CHECK(parent < child && list.resident(child) && list.count(child) == 0);
         CHECK(list.ids().size() == list.extent());
-        CHECK(&list.get(child) == &Child::static_class_info());
+        CHECK(&list.get(child) == &Child::staticClassInfo());
         CHECK(list.find_id("Child") == child);
         CHECK(list.permits(typeid(CClassListTag)));
         {
             CResourceIndex<class_list> ref(child);
-            CHECK(list.count(child) == 1 && &*ref == &Child::static_class_info());
+            CHECK(list.count(child) == 1 && &*ref == &Child::staticClassInfo());
             CHECK(list.purge() == 0);
         }
         CHECK(list.count(child) == 0 && list.resident(child));

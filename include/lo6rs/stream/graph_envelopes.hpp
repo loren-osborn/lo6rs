@@ -40,16 +40,16 @@ public:
     }
 };
 class FramedGraphEnvelope final : public CStreamGraphEnvelopeCodec {
-    std::shared_ptr<const CStreamIndexCodec> count_;
+    std::shared_ptr<const CStreamIndexCodec> m_pCount;
     std::shared_ptr<const CStreamFieldCodec> m_pBody;
 
 public:
     FramedGraphEnvelope(std::shared_ptr<const CStreamIndexCodec> count,
                         std::shared_ptr<const CStreamFieldCodec> body)
-        : count_(std::move(count)), m_pBody(std::move(body)) {
-        if (!count_)
+        : m_pCount(std::move(count)), m_pBody(std::move(body)) {
+        if (!m_pCount)
             throw Error("missing graph record count codec");
-        require_stream_index_boundary(count_->boundary_contract());
+        require_stream_index_boundary(m_pCount->boundary_contract());
         require_payload_frame(m_pBody);
     }
     // Class and identity representations come from the enclosing profile,
@@ -61,7 +61,7 @@ public:
                const Context& c) const override {
         if (records.empty() || records.size() > c.max_collection)
             throw Error("invalid graph record count");
-        count_->write(out, records.size());
+        m_pCount->write(out, records.size());
         for (const auto& record : records) {
             if (c.binary_document)
                 c.binary_document->write_class(out, record.reference.name, c);
@@ -75,7 +75,7 @@ public:
     }
     memory::Vector<CInlineGraphRecord> read(std::istream& in, const Format& f,
                                            const Context& c) const override {
-        const auto n = count_->read(in);
+        const auto n = m_pCount->read(in);
         if (!n || n > c.max_collection)
             throw Error("invalid graph record count");
         memory::Vector<CInlineGraphRecord> records;

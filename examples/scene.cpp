@@ -91,10 +91,10 @@ Context scene_context() {
     context.unknown_fields = UnknownFieldPolicy::PRESERVE;
     context.unknown_classes = UnknownClassPolicy::PRESERVE;
     context.allow_graph_class = [](const CClassInfo& type) {
-        return &type == &Scene::static_class_info() || type.is_a(Actor::static_class_info());
+        return &type == &Scene::staticClassInfo() || type.isA(Actor::staticClassInfo());
     };
     context.allow_unknown_graph_class = [](std::string_view, const CClassInfo& base) {
-        return &base == &Actor::static_class_info();
+        return &base == &Actor::staticClassInfo();
     };
     return context;
 }
@@ -116,7 +116,7 @@ void move_actor(Actor& actor, Point destination) {
     MoveBackend backend(destination);
     editor::CEditorRegistry registry;
     registry.property_for<MoveBackend>(
-        Actor::static_class_info().property("position"),
+        Actor::staticClassInfo().property("position"),
         [](editor::Session& session, editor::Backend& ui, const CProperty& property) {
             session.edit(property.name().programmatic, static_cast<MoveBackend&>(ui).destination);
             return true;

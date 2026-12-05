@@ -40,7 +40,7 @@ struct Bridge : Behavior {
     explicit Bridge(const CClassInfo& info) : descriptor(&info) {
         ++constructions;
     }
-    const CClassInfo& class_info() const override {
+    const CClassInfo& classInfo() const override {
         return *descriptor;
     }
     int score() const override {
@@ -68,8 +68,8 @@ LO6RS_END_CLASS()
 
 std::unique_ptr<CClassInfo> definition(const std::string& id) {
     auto cls =
-        std::make_unique<CClassInfo>(Name{id, "Behavior " + id}, &Behavior::static_class_info());
-    cls->add_property(Name{"weight", "Weight"}, &Bridge::weight, integer_type<int>(1, 9, 4));
+        std::make_unique<CClassInfo>(Name{id, "Behavior " + id}, &Behavior::staticClassInfo());
+    cls->addProperty(Name{"weight", "Weight"}, &Bridge::weight, integer_type<int>(1, 9, 4));
     return cls;
 }
 const CClassInfo& define(const std::string& id) {
@@ -134,7 +134,7 @@ void literal_fixture() {
 })";
     CHECK(!registered("futureLiteral"));
     Context c;
-    c.unknown_root_base = &Behavior::static_class_info();
+    c.unknown_root_base = &Behavior::staticClassInfo();
     int requests = 0;
     c.load_graph_class = [&](std::string_view name, const Format& codec) {
         CHECK(name == "Behavior futureLiteral" && &codec == &f);
@@ -195,7 +195,7 @@ void related_definitions() {
     CHECK(world.objects.size() == 2 && world.alias == world.objects[0]);
     CHECK(world.weak.lock() == world.objects[1]);
     CHECK(world.objects[0]->score() == 6 && world.objects[1]->score() == 20);
-    CHECK(world.objects[1]->class_info().parent() == &world.objects[0]->class_info());
+    CHECK(world.objects[1]->classInfo().parent() == &world.objects[0]->classInfo());
 }
 
 void consume(const fs::path& dir) {
@@ -259,8 +259,8 @@ void consume(const fs::path& dir) {
         CHECK(world.objects[0] == world.objects[2] && world.objects[0] != world.objects[1]);
         CHECK(world.weak.lock() == world.objects[1]);
         CHECK(world.alias->score() == 21 && world.objects[1]->score() == 12);
-        CHECK(&world.alias->class_info() == &list.get(index));
-        CHECK(world.alias->class_info().is_a(Behavior::static_class_info()));
+        CHECK(&world.alias->classInfo() == &list.get(index));
+        CHECK(world.alias->classInfo().isA(Behavior::staticClassInfo()));
         CHECK(!world.alias->genericData());
         std::ostringstream round;
         write_graph(round, graph, test.format, c);
@@ -273,8 +273,8 @@ void consume(const fs::path& dir) {
         CHECK(world.alias->score() == 21);
         auto& bridge = dynamic_cast<Bridge&>(*world.alias);
         Bridge copied(bridge);
-        CHECK(&copied.class_info() == &bridge.class_info() && copied.score() == 21);
-        auto new_object = world.alias->class_info().create();
+        CHECK(&copied.classInfo() == &bridge.classInfo() && copied.score() == 21);
+        auto new_object = world.alias->classInfo().create();
         CHECK(dynamic_cast<Behavior&>(*new_object).score() == 4);
         CHECK(requests == 1);
     }
@@ -293,7 +293,7 @@ void consume(const fs::path& dir) {
         },
         "registered parent");
     auto duplicate = std::make_unique<CClassInfo>(Name{"different", "Behavior futureText"},
-                                                  &Behavior::static_class_info());
+                                                  &Behavior::staticClassInfo());
     rejects<std::invalid_argument>(
         [&] {
             register_runtime_class(std::move(duplicate),
@@ -308,7 +308,7 @@ void consume(const fs::path& dir) {
     const auto* child_info =
         &register_runtime_class(std::move(child_definition),
                                 [](const CClassInfo& c) { return std::make_unique<Bridge>(c); });
-    CHECK(child_info->is_a(*parent) && child_info->properties().size() == 2);
+    CHECK(child_info->isA(*parent) && child_info->properties().size() == 2);
     CHECK(list.find_id("futureChild") > parent_index && &list.get(parent_index) == parent);
     auto child_object = child_info->create();
     CHECK(dynamic_cast<Behavior&>(*child_object).score() == 4);

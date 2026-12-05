@@ -216,7 +216,7 @@ static void text_layout_and_recovery() {
     CHECK(label != std::string::npos);
     missing.replace(label, std::string("ProfileNode").size(), "FutureNode");
     Context recovery;
-    recovery.unknown_root_base = &ProfileNode::static_class_info();
+    recovery.unknown_root_base = &ProfileNode::staticClassInfo();
     std::istringstream absent(missing);
     auto unknown_graph = compact.read_graph_permissive<ProfileNode>(absent, recovery);
     CHECK(dynamic_cast<ProfileNode*>(&unknown_graph.root()) &&

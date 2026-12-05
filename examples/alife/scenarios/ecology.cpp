@@ -22,7 +22,7 @@ std::shared_ptr<Game> ecology_demo() {
     game->baseline = *clone_level(level);
     auto add = [&](bool predatory, int x, int y, CRgba8 color) {
         auto creature = std::dynamic_pointer_cast<EcologicalCreature>(
-            create(predatory, &EcologicalCreature::static_class_info()));
+            create(predatory, &EcologicalCreature::staticClassInfo()));
         creature->id = game->next_id++;
         creature->x = x;
         creature->y = y;
@@ -96,7 +96,7 @@ std::shared_ptr<TrailGame> evolving_trail_demo(std::uint32_t seed, TrailHabitat 
     for (int i = 0; i < level.grazer_start + level.hunter_start; ++i) {
         const bool h = i >= level.grazer_start;
         auto c = std::dynamic_pointer_cast<EvolvingTrailCreature>(
-            create(h, &EvolvingTrailCreature::static_class_info()));
+            create(h, &EvolvingTrailCreature::staticClassInfo()));
         const auto n = random(game->rng, static_cast<int>(free.size()));
         const int p = free[n];
         free[n] = free.back();

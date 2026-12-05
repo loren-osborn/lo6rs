@@ -70,7 +70,7 @@ struct Host {
                                                                                : (hunt ? 2.0 : 4.0);
                            };
                        }) {
-        declarations.allow_base(Actor::static_class_info(), [](const CClassInfo& info) {
+        declarations.allow_base(Actor::staticClassInfo(), [](const CClassInfo& info) {
             return std::make_unique<Bridge>(info);
         });
         declarations.allow_type<int>(
@@ -190,7 +190,7 @@ void consume(Host& host, const std::filesystem::path& dir) {
         auto graph = read_graph(data, *formats_to_test[i], context);
         auto& actor = dynamic_cast<Actor&>(graph.root());
         CHECK(actor.decide(15) == 1);
-        CHECK(actor.class_info().property("threshold").get<int>(actor) == 30);
+        CHECK(actor.classInfo().property("threshold").get<int>(actor) == 30);
         CHECK(graph.unknown_classes().empty() && loads == 1);
         std::ostringstream replay;
         write_graph(replay, graph, *formats_to_test[i], context);

@@ -14,14 +14,14 @@ namespace detail {
 /// Call begin_item() and item() around each decoded value; finish() checks
 /// the closing boundary and rejects extra items.
 class CSequenceReader {
-    std::istream& in_;
-    std::size_t count_, m_limit, m_consumed{};
-    bool (*has_item_)(std::istream&);
-    void (*m_item)(std::istream&);
-    void (*m_end)(std::istream&);
-    const Context* context_{};
-    void (*prefix_)(std::istream&, const Context&, std::size_t){};
-    const CStreamCollectionAccess* collection_{};
+    std::istream& m_in;
+    std::size_t m_count, m_limit, m_consumed{};
+    bool (*m_pHasItem)(std::istream&);
+    void (*m_pItem)(std::istream&);
+    void (*m_pEnd)(std::istream&);
+    const Context* m_pContext{};
+    void (*m_pPrefix)(std::istream&, const Context&, std::size_t){};
+    const CStreamCollectionAccess* m_pCollection{};
     bool m_probe{};
 
 public:
@@ -29,27 +29,27 @@ public:
                    bool (*has_item)(std::istream&), void (*item)(std::istream&),
                    void (*end)(std::istream&), const Context* context = nullptr,
                    void (*prefix)(std::istream&, const Context&, std::size_t) = nullptr)
-        : in_(in), count_(count), m_limit(limit), has_item_(has_item), m_item(item), m_end(end),
-          context_(context), prefix_(prefix) {
-        if (!has_item_ && count_ > m_limit)
+        : m_in(in), m_count(count), m_limit(limit), m_pHasItem(has_item), m_pItem(item), m_pEnd(end),
+          m_pContext(context), m_pPrefix(prefix) {
+        if (!m_pHasItem && m_count > m_limit)
             throw Error("collection limit exceeded");
     }
     CSequenceReader(std::istream& in, std::size_t limit, const Context& context)
-        : in_(in), count_(0), m_limit(limit), has_item_(nullptr), m_item(nullptr), m_end(nullptr),
-          context_(&context), collection_(context.stream_collections) {
-        auto count = collection_->begin_read(in, context);
+        : m_in(in), m_count(0), m_limit(limit), m_pHasItem(nullptr), m_pItem(nullptr), m_pEnd(nullptr),
+          m_pContext(&context), m_pCollection(context.stream_collections) {
+        auto count = m_pCollection->begin_read(in, context);
         m_probe = !count;
-        count_ = count.value_or(0);
-        if (!m_probe && count_ > m_limit)
+        m_count = count.value_or(0);
+        if (!m_probe && m_count > m_limit)
             throw Error("collection limit exceeded");
     }
     std::size_t reserve_hint() const {
-        return (collection_ ? m_probe : has_item_ != nullptr) ? 0 : count_;
+        return (m_pCollection ? m_probe : m_pHasItem != nullptr) ? 0 : m_count;
     }
     bool next() {
         const bool more =
-            collection_ ? (m_probe ? collection_->has_item(in_, *context_) : m_consumed < count_)
-                        : (has_item_ ? has_item_(in_) : m_consumed < count_);
+            m_pCollection ? (m_probe ? m_pCollection->has_item(m_in, *m_pContext) : m_consumed < m_count)
+                        : (m_pHasItem ? m_pHasItem(m_in) : m_consumed < m_count);
         if (!more)
             return false;
         if (m_consumed >= m_limit)
@@ -58,25 +58,25 @@ public:
     }
     // Kept separate from next(): next() also probes for excess items in finish().
     void begin_item() {
-        if (collection_)
-            collection_->item_begin_read(in_, *context_, m_consumed);
-        else if (prefix_)
-            prefix_(in_, *context_, m_consumed);
+        if (m_pCollection)
+            m_pCollection->item_begin_read(m_in, *m_pContext, m_consumed);
+        else if (m_pPrefix)
+            m_pPrefix(m_in, *m_pContext, m_consumed);
     }
     void item() {
-        if (collection_)
-            collection_->item_end_read(in_, *context_);
+        if (m_pCollection)
+            m_pCollection->item_end_read(m_in, *m_pContext);
         else
-            m_item(in_);
+            m_pItem(m_in);
         ++m_consumed;
     }
     void finish() {
         if (next())
             throw Error("unexpected extra sequence item");
-        if (collection_)
-            collection_->end_read(in_, *context_);
+        if (m_pCollection)
+            m_pCollection->end_read(m_in, *m_pContext);
         else
-            m_end(in_);
+            m_pEnd(m_in);
     }
 };
 template <class F> void sequence_begin(std::ostream& out, std::size_t count, const Context& c) {

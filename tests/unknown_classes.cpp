@@ -101,7 +101,7 @@ int main() {
         CHECK(denied_output.str().empty());
         Context specific = preserve;
         specific.allow_unknown_graph_class = [](std::string_view name, const CClassInfo& base) {
-            return name == "Future Behavior" && &base == &Behavior::static_class_info();
+            return name == "Future Behavior" && &base == &Behavior::staticClassInfo();
         };
         std::istringstream accepted(text);
         auto accepted_graph = read_graph(accepted, format<CLegacyText>(), specific);
@@ -117,7 +117,7 @@ int main() {
         auto roottext = root.str();
         roottext.replace(roottext.find("Known Behavior"), 14, "Future Behavior");
         std::istringstream ri(roottext);
-        preserve.unknown_root_base = &Behavior::static_class_info();
+        preserve.unknown_root_base = &Behavior::staticClassInfo();
         auto rg = read_graph(ri, format<CLegacyText>(), preserve);
         CHECK(dynamic_cast<UnknownBehavior*>(&rg.root()));
         std::stringstream rr;
@@ -179,7 +179,7 @@ int main() {
         CHECK(first && second && first->rank == 7 && second->rank == 1);
         auto data = first->genericData();
         CHECK(data && data->unknown_class_name == "Missing" &&
-              data->unknown_base == &Behavior::static_class_info());
+              data->unknown_base == &Behavior::staticClassInfo());
         CHECK(data->unknown_class && data->unknown_class == second->genericData()->unknown_class);
         CHECK(data->unknown_definitions->instance_count == 2);
         CHECK(data->unknown_definitions->find("Weight")->observed_instances == 2);
@@ -196,12 +196,12 @@ int main() {
         THROWS(read_nested(tree_denied, tree_text));
         THROWS(write_nested(*tree, tree_denied));
         tree_denied.allow_unknown_graph_class = [](auto name, auto& base) {
-            return name == "Missing" && &base == &Behavior::static_class_info();
+            return name == "Missing" && &base == &Behavior::staticClassInfo();
         };
         CHECK(write_nested(*read_nested(tree_denied, tree_text), tree_denied) == tree_text);
         std::istringstream tree_root(R"("Missing" { "Rank" = 5; })");
         auto recovered_root =
-            read_tree(tree_root, format<Text>(), tree_policy, Behavior::static_class_info());
+            read_tree(tree_root, format<Text>(), tree_policy, Behavior::staticClassInfo());
         CHECK(dynamic_cast<UnknownBehavior&>(*recovered_root).rank == 5);
         std::ostringstream cross;
         THROWS(write_tree(cross, *tree, format<Binary>(), tree_policy));
@@ -220,7 +220,7 @@ int main() {
 )";
         CHECK(dynamic_cast<MixedWorld&>(*read_nested(tree_policy, mixed)).narrow->rank == 8);
         Context hint = tree_policy;
-        hint.unknown_base_for = [](auto) { return &Behavior::static_class_info(); };
+        hint.unknown_base_for = [](auto) { return &Behavior::staticClassInfo(); };
         auto mixed_owner = read_nested(hint, mixed);
         auto& mixed_world = dynamic_cast<MixedWorld&>(*mixed_owner);
         CHECK(dynamic_cast<UnknownBehavior*>(mixed_world.broad.get()));
@@ -228,7 +228,7 @@ int main() {
         CHECK(mixed_world.broad->genericData()->unknown_class ==
               mixed_world.narrow->genericData()->unknown_class);
         CHECK(write_nested(mixed_world, hint) == mixed);
-        hint.unknown_base_for = [](auto) { return &CObject::static_class_info(); };
+        hint.unknown_base_for = [](auto) { return &CObject::staticClassInfo(); };
         THROWS(read_nested(hint, mixed));
         const std::string forest = R"("Missing" {
     "Weight" = 1;
@@ -239,7 +239,7 @@ int main() {
 )";
         std::istringstream bounded(forest + "tail");
         auto roots = read_tree_section(bounded, forest.size(), format<Text>(), tree_policy,
-                                       Behavior::static_class_info());
+                                       Behavior::staticClassInfo());
         CHECK(roots.size() == 2 &&
               roots[0]->genericData()->unknown_class == roots[1]->genericData()->unknown_class);
         CHECK(roots[0]->genericData()->unknown_definitions->instance_count == 2);

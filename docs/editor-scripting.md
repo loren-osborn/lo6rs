@@ -116,7 +116,7 @@ from the previous snapshot; rollback failure is reported explicitly.
 | `list_choices` / `choose_list_item` | Enumerate valid named entries and select an ID (or `-1` when nullable). |
 | `object_choices` / `choose_object` | Enumerate compatible live bound objects and select an identity (or `std::nullopt` when nullable). |
 | `inspect` / `selected` | Request const inspection or mutable access; expired views fail explicitly. |
-| `read_only` | Report the current view's constness; following a const reference never grants mutable access. |
+| `readOnly` | Report the current view's constness; following a const reference never grants mutable access. |
 
 `set_map_entry`, `erase_map_entry` and `rename_map_key` stage a replacement
 associative value. `bitfield_value`, `edit_bitfield` and `edit_bitfield_text`
@@ -163,7 +163,7 @@ For a minimal backend-independent override, assuming a reflected `actor` with a 
 
 ```cpp
 lo6rs::editor::CEditorRegistry registry;
-registry.property(actor.class_info().property("health"),
+registry.property(actor.classInfo().property("health"),
     [](lo6rs::editor::Session& edit, lo6rs::editor::Backend&,
        const lo6rs::CProperty& property) {
         edit.edit(property.name().programmatic, 100);
@@ -355,7 +355,7 @@ serialized names or representation. Register it before presenting the object:
 
 ```cpp
 editor::CEditorRegistry registry;
-registry.composite(Creature::static_class_info(), {"position", "Position"},
+registry.composite(Creature::staticClassInfo(), {"position", "Position"},
                    {"x", "y"});
 editor::Session session(nullptr, &registry);
 session.select(creature);

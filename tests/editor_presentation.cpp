@@ -45,7 +45,7 @@ LO6RS_BEGIN_CLASS(Child, "Child") LO6RS_END_CLASS() struct TestBackend : Backend
 int main() try {
     Sample sample;
     CEditorRegistry registry;
-    auto& cls = sample.class_info();
+    auto& cls = sample.classInfo();
     registry.composite(cls, {"position"}, {"x", "y"});
     THROWS(registry.composite(cls, {"position"}, {"x"}));
     THROWS(registry.composite(cls, {"normal"}, {"x"}));

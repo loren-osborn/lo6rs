@@ -35,10 +35,10 @@ public:
 };
 void exercise(const TypedType<int>& type) {
     rejects([&] { (void)CRuntimeValue(type, 3); }, "invalid runtime value accepted");
-    CRuntimeDefinedClass cls({"InvalidLayout", "Invalid Layout"}, &CObject::static_class_info());
-    rejects([&] { cls.add_runtime_property({"value", "Value"}, type); },
+    CRuntimeDefinedClass cls({"InvalidLayout", "Invalid Layout"}, &CObject::staticClassInfo());
+    rejects([&] { cls.addRuntimeProperty({"value", "Value"}, type); },
             "invalid runtime property accepted");
-    check(cls.own_properties().empty(), "failed property publication changed class");
+    check(cls.ownProperties().empty(), "failed property publication changed class");
     rejects([&] { (void)CDynamicPropertySchema{{"invalid", type}}; },
             "invalid owned layout accepted by dynamic vocabulary");
 }
@@ -52,9 +52,9 @@ int main() try {
     auto type = integer_type<int>(1, 5, 3);
     CDynamicPropertySchema vocabulary{{"rank", type}};
     check(vocabulary.require("rank").type == type, "valid descriptor rejected");
-    CRuntimeDefinedClass cls({"GoodLayout", "Good Layout"}, &CObject::static_class_info());
-    cls.add_runtime_property({"rank", "Rank"}, type);
-    check(cls.own_properties().size() == 1, "valid runtime property rejected");
+    CRuntimeDefinedClass cls({"GoodLayout", "Good Layout"}, &CObject::staticClassInfo());
+    cls.addRuntimeProperty({"rank", "Rank"}, type);
+    check(cls.ownProperties().size() == 1, "valid runtime property rejected");
     CRuntimeValue value(type);
     check(value.get<int>() == 3, "valid native default changed");
     rejects([&] { (void)CDynamicPropertySchema{{"rank", nullptr}}; }, "null descriptor accepted");

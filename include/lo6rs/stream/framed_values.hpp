@@ -48,7 +48,7 @@ public:
     }
 };
 class FramedInteger final : public CStreamIntegerCodec {
-    std::shared_ptr<const CStreamIntegerCodec> inner_;
+    std::shared_ptr<const CStreamIntegerCodec> m_pInner;
     std::shared_ptr<const CStreamFieldCodec> m_pFrame;
     std::size_t m_maximum;
     Context context() const {
@@ -60,16 +60,16 @@ class FramedInteger final : public CStreamIntegerCodec {
 public:
     FramedInteger(std::shared_ptr<const CStreamIntegerCodec> inner,
                   std::shared_ptr<const CStreamFieldCodec> frame, std::size_t maximum)
-        : inner_(std::move(inner)), m_pFrame(std::move(frame)), m_maximum(maximum) {
+        : m_pInner(std::move(inner)), m_pFrame(std::move(frame)), m_maximum(maximum) {
         require_payload_frame(m_pFrame);
-        if (!inner_ || !m_maximum)
+        if (!m_pInner || !m_maximum)
             throw Error("invalid framed integer configuration");
-        validate_stream_boundary(inner_->boundary_contract());
-        if (inner_->boundary_contract().kind == StreamBoundaryKind::DELEGATED)
+        validate_stream_boundary(m_pInner->boundary_contract());
+        if (m_pInner->boundary_contract().kind == StreamBoundaryKind::DELEGATED)
             throw Error("missing inner integer boundary");
     }
     StreamRepresentation representation() const noexcept override {
-        return inner_->representation() == StreamRepresentation::TEXT_COMPATIBLE &&
+        return m_pInner->representation() == StreamRepresentation::TEXT_COMPATIBLE &&
                        m_pFrame->representation() == StreamRepresentation::TEXT_COMPATIBLE
                    ? StreamRepresentation::TEXT_COMPATIBLE
                    : StreamRepresentation::BINARY_ONLY;
@@ -79,12 +79,12 @@ public:
     }
     void write(std::ostream& out, std::uint64_t bits, CStreamIntegerShape shape) const override {
         write_framed_value(*m_pFrame, out, context(),
-                           [&](std::ostream& payload) { inner_->write(payload, bits, shape); });
+                           [&](std::ostream& payload) { m_pInner->write(payload, bits, shape); });
     }
     std::uint64_t read(std::istream& in, CStreamIntegerShape shape) const override {
         std::uint64_t result = 0;
         read_framed_value(*m_pFrame, in, context(),
-                          [&](std::istream& payload) { result = inner_->read(payload, shape); });
+                          [&](std::istream& payload) { result = m_pInner->read(payload, shape); });
         return result;
     }
 };

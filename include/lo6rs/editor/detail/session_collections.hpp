@@ -83,7 +83,7 @@ inline void Session::insert_path(std::string_view n, std::span<const std::size_t
         auto items = type.elements(value);
         if (index > items.size())
             throw std::out_of_range("collection index");
-        items.insert(items.begin() + index, type.element_type()->copyBoxed(next));
+        items.insert(items.begin() + index, type.elementType()->copyBoxed(next));
         return type.compose(items);
     });
 }
@@ -122,7 +122,7 @@ inline void Session::insert_default(std::string_view n, std::size_t index) {
     auto p = reflected(n);
     if (p.inferred())
         throw std::invalid_argument("inferred property has no authoritative element default");
-    auto element = p.type().element_type();
+    auto element = p.type().elementType();
     if (!element)
         throw std::invalid_argument("not a collection");
     insert_element(n, index, element->defaultValue());
@@ -143,7 +143,7 @@ inline void Session::insert_path_text(std::string_view n, std::span<const std::s
     (void)selected();
     auto [type, value] = locate_path(n, path);
     (void)value;
-    auto element = type->element_type();
+    auto element = type->elementType();
     if (!element)
         throw std::invalid_argument("not a collection");
     std::istringstream in{std::string(text)};

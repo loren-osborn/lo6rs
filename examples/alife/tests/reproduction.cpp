@@ -102,7 +102,7 @@ void test_reproduction() {
             composed.write_tree(level_bytes, *world->level, context());
             std::istringstream level_input(level_bytes.str());
             auto restored_level = std::dynamic_pointer_cast<Level>(
-                composed.read_tree(level_input, context(), Level::static_class_info()));
+                composed.read_tree(level_input, context(), Level::staticClassInfo()));
             require(restored_level && encode(*restored_level, format<Text>(), true) ==
                                           encode(*world->level, format<Text>(), true),
                     "configured binary level changed");
@@ -161,7 +161,7 @@ void test_reproduction() {
     {
         // Reject foreign parents while the ObjectGraph still owns even nodes
         // not belonging to the world. Do not turn an invalid alias into null.
-        auto external = create(false, &ReproductiveCreature::static_class_info());
+        auto external = create(false, &ReproductiveCreature::staticClassInfo());
         external->id = a->id;
         child->parents[0] = external;
         for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {

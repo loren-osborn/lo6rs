@@ -47,7 +47,7 @@ bool founder_brood(ReproductiveGame& game, const Level& level, const Grid& terra
         const auto j = i + random(game.rng, static_cast<int>(positions.size()) - i);
         std::swap(positions[i], positions[j]);
         auto child =
-            std::dynamic_pointer_cast<ReproductiveCreature>(create(false, &parent->class_info()));
+            std::dynamic_pointer_cast<ReproductiveCreature>(create(false, &parent->classInfo()));
         require(bool(child), "invalid reproductive creature factory");
         child->set_type(parent->living_type.index());
         child->id = game.next_id + i;

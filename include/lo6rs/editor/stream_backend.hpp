@@ -6,11 +6,11 @@
 
 namespace lo6rs::editor {
 class CStreamBackend : public Backend {
-    std::istream& in_;
-    std::ostream& out_;
+    std::istream& m_in;
+    std::ostream& m_out;
 
 public:
-    CStreamBackend(std::istream& in, std::ostream& out) : in_(in), out_(out) {}
+    CStreamBackend(std::istream& in, std::ostream& out) : m_in(in), m_out(out) {}
     std::optional<std::string> prompt(const CProperty& p, std::string_view current) override {
         return prompt_text(p.name().human, current);
     }
@@ -22,23 +22,23 @@ public:
         CCommandModel model(s, this);
         for (std::string line;;) {
             for (auto& row : model.rows())
-                out_ << row << '\n';
-            out_ << CCommandModel::help << '\n';
-            if (!std::getline(in_, line))
+                m_out << row << '\n';
+            m_out << CCommandModel::help << '\n';
+            if (!std::getline(m_in, line))
                 return;
             auto result = model.execute(line);
             if (!result.keep_open)
                 return;
             if (!result.message.empty())
-                out_ << result.message << '\n';
+                m_out << result.message << '\n';
         }
     }
 
 private:
     std::optional<std::string> prompt_text(std::string_view name, std::string_view current) {
-        out_ << name << " [" << current << "]: ";
+        m_out << name << " [" << current << "]: ";
         std::string v;
-        if (!std::getline(in_, v))
+        if (!std::getline(m_in, v))
             return std::nullopt;
         return v;
     }

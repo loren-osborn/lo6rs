@@ -22,7 +22,7 @@ public:
         for (std::size_t i = 0; i < elementCount(p); ++i)
             m_pElement->visitResourceReferences(elementAddress(p, i), visit);
     }
-    const CType* element_type() const noexcept override {
+    const CType* elementType() const noexcept override {
         return m_pElement.get();
     }
     bool nullable() const noexcept override {

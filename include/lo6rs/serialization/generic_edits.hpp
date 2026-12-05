@@ -18,7 +18,7 @@ inline GenericSnapshot with_generic_added(const CObject& object, std::string_vie
                                           const Context& c = {}) {
     if (key.empty() || key.size() > c.max_string)
         throw std::invalid_argument("invalid generic property name");
-    if (detail::declared_property_name(object.class_info(), key))
+    if (detail::declared_property_name(object.classInfo(), key))
         throw std::invalid_argument("generic property collides with declared property");
     if (dynamic_property_schema() && key == dynamic_section_name)
         throw std::invalid_argument("reserved dynamic property section");
@@ -33,7 +33,7 @@ inline GenericSnapshot with_generic_added(const CObject& object, std::string_vie
         after.emplace();
         after->format = initial_format->id;
         after->opaque_context = opaque_context_key(*initial_format, c);
-        after->schema = detail::field_schema(detail::fields(object.class_info(), c));
+        after->schema = detail::field_schema(detail::fields(object.classInfo(), c));
         after->order = after->schema;
     }
     if (std::find(after->schema.begin(), after->schema.end(), key) != after->schema.end() ||

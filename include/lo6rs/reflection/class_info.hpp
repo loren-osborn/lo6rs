@@ -49,14 +49,14 @@ class CClassInfo : public memory::Allocated {
     MetadataValues m_metadata;
     bool m_published = false;
     bool m_recoveryOnly = false;
-    void validate_property_metadata(bool require_keys) {
+    void validatePropertyMetadata(bool require_keys) {
         for (auto& property : m_properties)
             validate_metadata(property.m_metadata, MetadataTarget::PROPERTY,
                               std::string(m_name.programmatic) +
                                   "::" + std::string(property.name().programmatic),
                               require_keys);
     }
-    void require_unpublished() const {
+    void requireUnpublished() const {
         if (m_published)
             throw std::logic_error("class definition already published");
     }
@@ -68,14 +68,14 @@ class CClassInfo : public memory::Allocated {
     std::function<std::unique_ptr<CObject>()> m_factory;
     detail::UnknownMaker m_pGeneratedUnknown = nullptr;
     RuntimeClassFactory m_generatedRuntime;
-    virtual void validate_runtime_instance(CObject&) const {}
-    virtual void validate_runtime_definition() const {}
+    virtual void validateRuntimeInstance(CObject&) const {}
+    virtual void validateRuntimeDefinition() const {}
 
 protected:
     template <class T>
-    void add_runtime_property(Name name, TypedType<T> type,
+    void addRuntimeProperty(Name name, TypedType<T> type,
                               PropertyPresentation presentation = PropertyPresentation::NORMAL) {
-        require_unpublished();
+        requireUnpublished();
         static_assert(
             serialization::FullySerializable<T>,
             "serializable property must implement both directions of every configured format");
@@ -106,24 +106,24 @@ public:
     CClassInfo(CClassInfo&&) = delete;
     CClassInfo& operator=(CClassInfo&&) = delete;
     virtual ~CClassInfo() = default;
-    bool is_published() const noexcept {
+    bool isPublished() const noexcept {
         return m_published;
     }
-    const MetadataValues& metadata_values() const noexcept {
+    const MetadataValues& metadataValues() const noexcept {
         return m_metadata;
     }
-    const CMetadataValue* find_metadata(std::string_view key) const noexcept {
+    const CMetadataValue* findMetadata(std::string_view key) const noexcept {
         return find_metadata_value(m_metadata, key);
     }
     const CMetadataValue& metadata(std::string_view key) const {
         return require_metadata_value(m_metadata, key);
     }
-    void add_metadata(std::string_view key, memory::any value) {
-        require_unpublished();
+    void addMetadata(std::string_view key, memory::any value) {
+        requireUnpublished();
         append_metadata(m_metadata, key, std::move(value), m_name.programmatic);
     }
-    void add_property_metadata(std::string_view property, std::string_view key, memory::any value) {
-        require_unpublished();
+    void addPropertyMetadata(std::string_view property, std::string_view key, memory::any value) {
+        requireUnpublished();
         for (auto& p : m_properties) {
             if (p.name().programmatic == property) {
                 append_metadata(p.m_metadata, key, std::move(value),
@@ -137,28 +137,28 @@ public:
     const Name& name() const noexcept {
         return m_name;
     }
-    template <class C> void set_factory() {
-        require_unpublished();
+    template <class C> void setFactory() {
+        requireUnpublished();
         if constexpr (std::derived_from<C, CObject> && std::default_initializable<C> &&
                       !std::is_abstract_v<C>)
             m_factory = []() -> std::unique_ptr<CObject> { return std::make_unique<C>(); };
     }
-    void set_generated_bridges(detail::UnknownMaker unknown, RuntimeClassFactory runtime) {
-        require_unpublished();
+    void setGeneratedBridges(detail::UnknownMaker unknown, RuntimeClassFactory runtime) {
+        requireUnpublished();
         m_pGeneratedUnknown = unknown;
         m_generatedRuntime = std::move(runtime);
     }
-    detail::UnknownMaker generated_unknown_factory() const noexcept {
+    detail::UnknownMaker generatedUnknownFactory() const noexcept {
         return m_pGeneratedUnknown;
     }
-    const RuntimeClassFactory& generated_runtime_factory() const noexcept {
+    const RuntimeClassFactory& generatedRuntimeFactory() const noexcept {
         return m_generatedRuntime;
     }
-    void mark_recovery_only() {
-        require_unpublished();
+    void markRecoveryOnly() {
+        requireUnpublished();
         m_recoveryOnly = true;
     }
-    bool recovery_only() const noexcept {
+    bool recoveryOnly() const noexcept {
         return m_recoveryOnly;
     }
     bool constructible() const noexcept {
@@ -170,26 +170,26 @@ public:
         auto object = m_factory();
         if (!object)
             throw std::logic_error("factory returned an incompatible object: null");
-        validate_factory_result(*object);
+        validateFactoryResult(*object);
         return object;
     }
     // Independent reconstruction factories must satisfy the same descriptor
     // and runtime bridge contract as registered runtime factories.
-    void validate_factory_result(CObject& object) const {
-        if (&object.class_info() != this)
+    void validateFactoryResult(CObject& object) const {
+        if (&object.classInfo() != this)
             throw std::logic_error("factory returned an incompatible object");
-        validate_runtime_instance(object);
+        validateRuntimeInstance(object);
     }
     const CClassInfo* parent() const noexcept {
         return m_pParent;
     }
-    bool is_a(const CClassInfo& other) const noexcept {
+    bool isA(const CClassInfo& other) const noexcept {
         for (auto p = this; p; p = p->m_pParent)
             if (p == &other)
                 return true;
         return false;
     }
-    const memory::Vector<CProperty>& own_properties() const noexcept {
+    const memory::Vector<CProperty>& ownProperties() const noexcept {
         return m_properties;
     }
     std::vector<const CProperty*> properties() const {
@@ -204,7 +204,7 @@ public:
                 return *p;
         throw std::out_of_range("unknown property: " + std::string(name));
     }
-    const auto& own_methods() const noexcept {
+    const auto& ownMethods() const noexcept {
         return m_methods;
     }
     std::vector<const CMethod*> methods() const {
@@ -228,8 +228,8 @@ public:
     }
     // Method descriptor addresses are stable once published; runtime bindings
     // refer to these exact descriptors rather than duplicating their signatures.
-    void mark_runtime_extensible(std::string_view name, RuntimeOverride policy) {
-        require_unpublished();
+    void markRuntimeExtensible(std::string_view name, RuntimeOverride policy) {
+        requireUnpublished();
         if (policy != RuntimeOverride::REQUIRED && policy != RuntimeOverride::FALLBACK_ALLOWED)
             throw std::invalid_argument("invalid RuntimeOverride policy");
         for (auto& m : m_methods) {
@@ -247,12 +247,12 @@ public:
         throw std::out_of_range("no own method to mark runtime extensible");
     }
     // Preserve the original direct-registration API for existing consumers.
-    void mark_runtime_extensible(std::string_view name, bool required = false) {
-        mark_runtime_extensible(name, required ? RuntimeOverride::REQUIRED
+    void markRuntimeExtensible(std::string_view name, bool required = false) {
+        markRuntimeExtensible(name, required ? RuntimeOverride::REQUIRED
                                                : RuntimeOverride::FALLBACK_ALLOWED);
     }
-    template <class Fn, class... D> void add_method(Name n, Fn fn, D... d) {
-        require_unpublished();
+    template <class Fn, class... D> void addMethod(Name n, Fn fn, D... d) {
+        requireUnpublished();
         for (auto& m : m_methods)
             if (m.name().programmatic == n.programmatic)
                 throw std::invalid_argument("duplicate method name");
@@ -267,9 +267,9 @@ public:
                 return p;
         throw std::out_of_range("unknown compatibility profile");
     }
-    void add_profile(Name name, std::vector<CSerializedField> fields,
+    void addProfile(Name name, std::vector<CSerializedField> fields,
                      std::optional<Name> serialized_class_name = {}) {
-        require_unpublished();
+        requireUnpublished();
         name.validate();
         if (serialized_class_name)
             serialized_class_name->validate();
@@ -292,9 +292,9 @@ public:
         m_profiles.push_back({std::move(name), std::move(fields), std::move(serialized_class_name)});
     }
     template <class C, class T>
-    void add_property(Name n, T C::* member, TypedType<T> type,
+    void addProperty(Name n, T C::* member, TypedType<T> type,
                       PropertyPresentation presentation = PropertyPresentation::NORMAL) {
-        require_unpublished();
+        requireUnpublished();
         static_assert(
             serialization::FullySerializable<T>,
             "serializable property must implement both directions of every configured format");
@@ -314,9 +314,9 @@ public:
         m_properties.emplace_back(std::move(n), member, std::move(type), presentation);
     }
     template <class C, class T, class Setter>
-    void add_managed_property(Name n, T C::* member, TypedType<T> type, Setter setter,
+    void addManagedProperty(Name n, T C::* member, TypedType<T> type, Setter setter,
                               PropertyPresentation presentation = PropertyPresentation::NORMAL) {
-        require_unpublished();
+        requireUnpublished();
         static_assert(
             serialization::FullySerializable<T>,
             "serializable property must implement both directions of every configured format");
@@ -333,7 +333,7 @@ inline void CObject::setDynamicProperties(CDynamicPropertyBag next) {
     if (!next.empty() && !dynamic_property_schema())
         throw std::logic_error("dynamic property mode disabled");
     for (const auto& entry : next.entries()) {
-        for (auto p : class_info().properties())
+        for (auto p : classInfo().properties())
             if (p->name().programmatic == entry.key || p->name().human == entry.key)
                 throw std::invalid_argument("dynamic property collides with declared property");
         for (const auto& field : genericProperties())
@@ -347,7 +347,7 @@ inline void CObject::setDynamicProperties(CDynamicPropertyBag next) {
 
 inline void visit_owned_resource_references(const CObject& obj,
                                             const ResourceReferenceVisitor& visit) {
-    for (auto p : obj.class_info().properties())
+    for (auto p : obj.classInfo().properties())
         p->type().visitResourceReferences(p->address(obj), visit);
     for (const auto& entry : obj.dynamicProperties())
         entry.value.type().visitResourceReferences(entry.value.address(), visit);

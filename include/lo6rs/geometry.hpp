@@ -65,7 +65,7 @@ public:
     TypeKind kind() const noexcept override {
         return TypeKind::ARRAY;
     }
-    const CType* element_type() const noexcept override {
+    const CType* elementType() const noexcept override {
         return m_pComponent.get();
     }
     bool equals(const CType& rhs) const noexcept override {

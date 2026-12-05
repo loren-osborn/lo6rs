@@ -48,14 +48,14 @@ int main() {
     using namespace lo6rs;
     using namespace lo6rs::serialization;
     auto builder = std::make_unique<CRuntimeDefinedClass>(
-        Name{"hunter", "Hunter"}, &CObject::static_class_info());
-    builder->add_runtime_property(Name{"aggression", "Aggression"},
+        Name{"hunter", "Hunter"}, &CObject::staticClassInfo());
+    builder->addRuntimeProperty(Name{"aggression", "Aggression"},
                                   integer_type<int>(1, 9, 4));
     const auto* cls = builder.get();
     register_runtime_class(std::move(builder));
     auto original = cls->create();
     const auto& prop = cls->property("aggression");
-    assert(prop.is_runtime() && prop.get<int>(*original) == 4);
+    assert(prop.isRuntime() && prop.get<int>(*original) == 4);
     editor::Session edit;
     edit.select(*original);
     edit.edit("aggression", 7);
@@ -122,7 +122,7 @@ policy-specific macros by token pasting (with an expansion layer for aliases):
 required methods dispatch directly; fallback-allowed methods test for a binding
 before executing their explicit fallback. The underlying C++ policy type remains
 a scoped enum. Direct descriptor builders may now call
-`builder->mark_runtime_extensible("score", lo6rs::RuntimeOverride::REQUIRED)`
+`builder->markRuntimeExtensible("score", lo6rs::RuntimeOverride::REQUIRED)`
 or pass `RuntimeOverride::FALLBACK_ALLOWED`. An out-of-domain enum value is
 rejected before altering the method descriptor; the older Boolean/defaulted
 registration overload is retained as a compatibility wrapper. Reference
@@ -212,7 +212,7 @@ independent. See `tests/generated_bridges.cpp`, `tests/runtime_dispatch.cpp`,
 - For exceptional custom construction or behavior, define e.g. `class Bridge : public
   CRuntimeDefined<Behavior>` and inherit its constructor. Implement the native
   pure virtual methods in that compiled subclass. The nearest non-runtime
-  ancestor of the descriptor must exactly match `Behavior::static_class_info()`;
+  ancestor of the descriptor must exactly match `Behavior::staticClassInfo()`;
   a derived runtime descriptor can inherit slots from a published runtime
   parent with the same native base. This does not synthesize a C++ vtable.
 - A runtime class factory must return a runtime bridge with the correct
@@ -227,10 +227,10 @@ independent. See `tests/generated_bridges.cpp`, `tests/runtime_dispatch.cpp`,
 - Each object allocates one independent `CRuntimeValue` per inherited or declared
   runtime property through the provider; native base members retain their own
   C++ initialization. Property lookup is keyed by published descriptor identity,
-  not a name or a fabricated offset. `CProperty::is_runtime()` distinguishes
+  not a name or a fabricated offset. `CProperty::isRuntime()` distinguishes
   these properties; `address()`, `get`, `set`, `reset`, serialization and editor
   operations work normally. `offset()` throws `logic_error` for runtime slots;
-  `type_descriptor()` returns the owning type handle. A property from an
+  `typeDescriptor()` returns the owning type handle. A property from an
   unrelated runtime layout is rejected even when its name matches.
 - Copying builds independent slots with the descriptor's copy semantics (shared
   native references still share their targets). Assignment rejects different
@@ -280,7 +280,7 @@ assumptions are introduced by the runtime layout mechanism.
 
 ## Runtime method dispatch
 
-Use the generated method X-macro above for ordinary native virtual extension points. It registers the method and generates both compiled overrides from one declaration, preserving the reflected signature, semantic bounds and constness. For an exceptional manually supplied bridge, the lower-level descriptor API is `CClassInfo::mark_runtime_extensible(name, RuntimeOverride::REQUIRED)` (or `fallback_allowed`), after declaring the method and before publishing the native definition. Missing required implementations reject publication of an
+Use the generated method X-macro above for ordinary native virtual extension points. It registers the method and generates both compiled overrides from one declaration, preserving the reflected signature, semantic bounds and constness. For an exceptional manually supplied bridge, the lower-level descriptor API is `CClassInfo::markRuntimeExtensible(name, RuntimeOverride::REQUIRED)` (or `fallback_allowed`), after declaring the method and before publishing the native definition. Missing required implementations reject publication of an
 authoritative runtime class, including derived layouts; native classes and
 unknown recovery placeholders retain their own ordinary implementations.
 
@@ -310,11 +310,11 @@ LO6RS_END_CLASS()
 
 int main() {
     auto cls = std::make_unique<CRuntimeDefinedClass>(
-        Name{"hunter", "Hunter"}, &Behavior::static_class_info());
-    cls->add_runtime_property(Name{"factor", "Factor"}, integer_type<int>(1, 10, 3));
+        Name{"hunter", "Hunter"}, &Behavior::staticClassInfo());
+    cls->addRuntimeProperty(Name{"factor", "Factor"}, integer_type<int>(1, 10, 3));
     cls->implement_method("decide", [](CObjectView self, const std::vector<lo6rs::memory::any>& args) {
         const auto& obj = self.read();
-        return lo6rs::memory::any(obj.class_info().property("factor").get<int>(obj) *
+        return lo6rs::memory::any(obj.classInfo().property("factor").get<int>(obj) *
                         lo6rs::memory::any_cast<int>(args.at(0)));
     });
     const auto* descriptor = cls.get();
@@ -378,7 +378,7 @@ execute code, load a library, or interpret a filename supplied by a save file.
 
 The following **exceptional, low-level** example illustrates explicitly supplied compiled storage, not the normal generated bridge workflow. It assumes a reflected native `Behavior` base and a compiled
 concrete `Bridge : Behavior` that contains an `int weight` member, accepts a
-`const CClassInfo&` in its constructor, and overrides `class_info()` to return
+`const CClassInfo&` in its constructor, and overrides `classInfo()` to return
 that exact descriptor. See `tests/runtime_classes.cpp` for complete compilable
 producer and consumer code, including a typed abstract base and placeholder.
 
@@ -389,8 +389,8 @@ using namespace lo6rs::serialization;
 const CClassInfo& define_weighted_behavior() {
     auto info = std::make_unique<CClassInfo>(
         Name{"weightedBehavior", "Weighted Behavior"},
-        &Behavior::static_class_info());
-    info->add_property(Name{"weight", "Weight"}, &Bridge::weight,
+        &Behavior::staticClassInfo());
+    info->addProperty(Name{"weight", "Weight"}, &Bridge::weight,
                        integer_type<int>(1, 9, 4));
     return register_runtime_class(std::move(info), [](const CClassInfo& cls) {
         return std::make_unique<Bridge>(cls);
@@ -417,13 +417,13 @@ auto graph = read_graph_strict(input, format<Text>(), options);
   appended after its parent; previously issued indices do not move.
 - A null descriptor/factory, absent or unregistered parent, or duplicate name
   in either naming domain is rejected. The factory must return a non-null
-  object whose `class_info()` reports exactly the published descriptor.
+  object whose `classInfo()` reports exactly the published descriptor.
 - This is trusted host code: the bridge must actually implement its declared
   native base, supply the property storage and initialize that storage. Native
   typed references and property access still use C++ type checks. Descriptor
   defaults do not automatically initialize arbitrary compiled members.
 - Publication seals the definition. Every descriptor builder operation,
-  including `set_factory()` and `add_profile()`, rejects further mutation
+  including `setFactory()` and `addProfile()`, rejects further mutation
   with `std::logic_error`, even through a retained mutable builder alias.
   `CClassInfo` is non-copyable and non-movable: moving a `unique_ptr` transfers
   ownership without changing the descriptor's address. Do not copy or assign

@@ -41,12 +41,12 @@ int main() try {
         rejects([&] { CList<int> list(bad); });
         rejects([&] { CClassInfo cls(bad, nullptr); });
         rejects([&] { CProperty p(bad, &Object::number, integer_type<int>()); });
-        rejects([&] { info.add_method(bad, &Object::method, integer_type<int>()); });
-        rejects([&] { info.add_profile(bad, {}); });
-        rejects([&] { info.add_profile({"profile", "Profile"}, {}, bad); });
+        rejects([&] { info.addMethod(bad, &Object::method, integer_type<int>()); });
+        rejects([&] { info.addProfile(bad, {}); });
+        rejects([&] { info.addProfile({"profile", "Profile"}, {}, bad); });
         rejects([&] { enum_type<Choice>({{Choice::one, bad}}); });
         CHECK(catalog.size() == 0 && ordinary.size() == 0);
-        CHECK(info.profiles().empty() && info.own_methods().empty());
+        CHECK(info.profiles().empty() && info.ownMethods().empty());
     }
     Name valid{"valid", "Valid"};
     CHECK(catalog.append(valid, load) == 0);

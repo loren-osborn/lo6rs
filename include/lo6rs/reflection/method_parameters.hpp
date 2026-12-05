@@ -21,7 +21,7 @@ inline constexpr auto RuntimeOverride_fallback_allowed = RuntimeOverride::FALLBA
 
 struct CObjectRef {
     const CObject* object{};
-    bool read_only{};
+    bool readOnly{};
 };
 /// A named invocation parameter; an absent default makes the argument required.
 struct Parameter {
@@ -65,7 +65,7 @@ public:
                 m_pMutablePtr = &p->get();
             else if constexpr (std::derived_from<T, CObject>) {
                 auto r = memory::any_cast<CObjectRef>(&a);
-                if (!r || r->read_only || !r->object)
+                if (!r || r->readOnly || !r->object)
                     throw std::invalid_argument("mutable object reference required");
                 auto object = dynamic_cast<const T*>(r->object);
                 if (!object)
@@ -94,7 +94,7 @@ public:
                                  std::derived_from<std::remove_cv_t<std::remove_pointer_t<T>>,
                                                    CObject>) {
                 if (auto r = memory::any_cast<CObjectRef>(&a)) {
-                    if (r->read_only && !std::is_const_v<std::remove_pointer_t<T>>)
+                    if (r->readOnly && !std::is_const_v<std::remove_pointer_t<T>>)
                         throw std::invalid_argument("const object argument");
                     auto object = dynamic_cast<T>(const_cast<CObject*>(r->object));
                     if (r->object && !object)

@@ -14,7 +14,7 @@ class CObject : public std::enable_shared_from_this<CObject>, public memory::All
     friend class serialization::detail::CUnknownPopulationBuilder;
     mutable std::shared_ptr<int> m_pLife;
     std::unique_ptr<serialization::CGenericData> m_pGeneric;
-    std::unique_ptr<CDynamicPropertyBag> dynamic_;
+    std::unique_ptr<CDynamicPropertyBag> m_pDynamic;
     std::weak_ptr<int> lifetime() const {
         if (!m_pLife)
             m_pLife = memory::make_shared<int>(0);
@@ -27,9 +27,9 @@ public:
         : std::enable_shared_from_this<CObject>(),
           m_pGeneric(other.m_pGeneric ? std::make_unique<serialization::CGenericData>(*other.m_pGeneric)
                                   : nullptr),
-          dynamic_(other.copyDynamicData()) {}
+          m_pDynamic(other.copyDynamicData()) {}
     CObject(CObject&& other) noexcept
-        : m_pGeneric(std::move(other.m_pGeneric)), dynamic_(std::move(other.dynamic_)) {}
+        : m_pGeneric(std::move(other.m_pGeneric)), m_pDynamic(std::move(other.m_pDynamic)) {}
     CObject& operator=(const CObject& other) {
         if (this != &other) {
             auto next_generic = other.m_pGeneric
@@ -37,35 +37,35 @@ public:
                                     : nullptr;
             auto next_dynamic = other.copyDynamicData();
             m_pGeneric = std::move(next_generic);
-            dynamic_ = std::move(next_dynamic);
+            m_pDynamic = std::move(next_dynamic);
         }
         return *this;
     }
     CObject& operator=(CObject&& other) noexcept {
         if (this != &other) {
             m_pGeneric = std::move(other.m_pGeneric);
-            dynamic_ = std::move(other.dynamic_);
+            m_pDynamic = std::move(other.m_pDynamic);
         }
         return *this;
     }
     std::span<const CDynamicProperty> dynamicProperties() const noexcept {
-        return dynamic_ ? std::span<const CDynamicProperty>(dynamic_->entries())
+        return m_pDynamic ? std::span<const CDynamicProperty>(m_pDynamic->entries())
                         : std::span<const CDynamicProperty>{};
     }
     const CDynamicProperty& dynamicProperty(std::string_view key) const {
-        if (!dynamic_)
+        if (!m_pDynamic)
             throw std::out_of_range("unknown dynamic property");
-        return dynamic_->at(key);
+        return m_pDynamic->at(key);
     }
     CDynamicPropertyBag dynamicSnapshot() const {
-        return dynamic_ ? *dynamic_ : CDynamicPropertyBag{};
+        return m_pDynamic ? *m_pDynamic : CDynamicPropertyBag{};
     }
     std::unique_ptr<CDynamicPropertyBag> copyDynamicData() const {
-        return dynamic_ ? std::make_unique<CDynamicPropertyBag>(*dynamic_) : nullptr;
+        return m_pDynamic ? std::make_unique<CDynamicPropertyBag>(*m_pDynamic) : nullptr;
     }
     // Trusted transaction rollback, analogous to replace_generic_data.
     void replaceDynamicData(std::unique_ptr<CDynamicPropertyBag> data) noexcept {
-        dynamic_ = std::move(data);
+        m_pDynamic = std::move(data);
     }
     void setDynamicProperties(CDynamicPropertyBag next);
     void addDynamicProperty(std::string_view key, std::string_view tag,
@@ -129,8 +129,8 @@ public:
     virtual ~CObject() {
         m_pLife.reset();
     }
-    virtual const CClassInfo& class_info() const = 0;
-    static const CClassInfo& static_class_info();
+    virtual const CClassInfo& classInfo() const = 0;
+    static const CClassInfo& staticClassInfo();
     static std::unique_ptr<CObject> lo6rs_make_unknown();
 };
 } // namespace lo6rs

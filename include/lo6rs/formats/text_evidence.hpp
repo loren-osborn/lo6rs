@@ -8,27 +8,27 @@
 
 namespace lo6rs::serialization::detail {
 class CGenericParser {
-    std::istream& in_;
-    const Context& context_;
+    std::istream& m_in;
+    const Context& m_context;
     std::size_t m_bytes{}, m_nodes{};
     char take() {
-        if (m_bytes >= context_.max_string)
+        if (m_bytes >= m_context.max_string)
             throw Error("opaque value byte limit exceeded");
         ++m_bytes;
-        return get(in_);
+        return get(m_in);
     }
     CGenericValue node(CGenericValue::Kind kind) {
-        if (m_nodes >= context_.max_collection)
+        if (m_nodes >= m_context.max_collection)
             throw Error("opaque value node limit exceeded");
         ++m_nodes;
         return {kind, {}, {}};
     }
     CGenericValue group(CGenericValue::Kind kind, char close, std::size_t depth) {
-        if (depth >= context_.max_depth)
+        if (depth >= m_context.max_depth)
             throw Error("opaque value depth limit exceeded");
         auto result = node(kind);
         while (true) {
-            int ch = in_.peek();
+            int ch = m_in.peek();
             if (ch == EOF)
                 throw Error("truncated opaque value");
             if (ch == close) {
@@ -63,7 +63,7 @@ class CGenericParser {
                 auto text = node(CGenericValue::Kind::fragment);
                 do {
                     text.spelling += take();
-                    ch = in_.peek();
+                    ch = m_in.peek();
                 } while (ch != EOF && ch != close && ch != '{' && ch != '[' && ch != '(' &&
                          ch != '}' && ch != ']' && ch != ')' && ch != '"');
                 result.children.push_back(std::move(text));
@@ -72,9 +72,9 @@ class CGenericParser {
     }
 
 public:
-    CGenericParser(std::istream& in, const Context& context) : in_(in), context_(context) {}
+    CGenericParser(std::istream& in, const Context& context) : m_in(in), m_context(context) {}
     CGenericValue parse() {
-        in_ >> std::ws;
+        m_in >> std::ws;
         auto v = group(CGenericValue::Kind::value, ';', 0);
         if (v.children.empty())
             throw Error("empty opaque value");

@@ -17,7 +17,7 @@ int main() {
         root.target->genericProperties().size() != 1)
         return 1;
     auto definition = std::make_unique<lo6rs::CRuntimeDefinedClass>(
-        lo6rs::Name{"RuntimeSplit", "Runtime Split"}, &split::Base::static_class_info());
+        lo6rs::Name{"RuntimeSplit", "Runtime Split"}, &split::Base::staticClassInfo());
     definition->implement_method(
         "action",
         [](lo6rs::CObjectView, const std::vector<lo6rs::memory::any>&) -> lo6rs::memory::any {
@@ -28,14 +28,14 @@ int main() {
         return 3;
     // Inherited signatures are neither re-registered nor silently omitted.
     for (auto* native :
-         {&split::Derived::static_class_info(), &split::InheritedOnly::static_class_info()}) {
-        if (&native->method("action") != &split::Base::static_class_info().method("action"))
+         {&split::Derived::staticClassInfo(), &split::InheritedOnly::staticClassInfo()}) {
+        if (&native->method("action") != &split::Base::staticClassInfo().method("action"))
             return 4;
-        const auto expected_baseline = native == &split::Derived::static_class_info() ? 8 : 3;
+        const auto expected_baseline = native == &split::Derived::staticClassInfo() ? 8 : 3;
         auto unknown = lo6rs::detail::make_unknown(*native);
         if (dynamic_cast<split::Base&>(*unknown).action() != -1 ||
             dynamic_cast<const split::Base&>(*unknown).baseline() != expected_baseline ||
-            &unknown->class_info() != native)
+            &unknown->classInfo() != native)
             return 5;
         auto child = std::make_unique<lo6rs::CRuntimeDefinedClass>(
             lo6rs::Name{std::string(native->name().programmatic) + "Runtime",
@@ -46,7 +46,7 @@ int main() {
             [](lo6rs::CObjectView, const std::vector<lo6rs::memory::any>&) -> lo6rs::memory::any {
                 return 27;
             });
-        if (native == &split::Derived::static_class_info())
+        if (native == &split::Derived::staticClassInfo())
             child->implement_method("bonus",
                                     [](lo6rs::CObjectView, const std::vector<lo6rs::memory::any>&)
                                         -> lo6rs::memory::any { return 11; });
@@ -60,8 +60,8 @@ int main() {
     }
     // A native descriptor must not replace an inherited runtime extension
     // with an ordinary reflected method of the same key.
-    lo6rs::CClassInfo shadow(lo6rs::Name{"Shadow", "Shadow"}, &split::Base::static_class_info());
-    shadow.add_method(lo6rs::Name{"baseline", "Shadow baseline"}, &split::Derived::baseline,
+    lo6rs::CClassInfo shadow(lo6rs::Name{"Shadow", "Shadow"}, &split::Base::staticClassInfo());
+    shadow.addMethod(lo6rs::Name{"baseline", "Shadow baseline"}, &split::Derived::baseline,
                       lo6rs::integer_type<int>());
     bool rejected = false;
     try {
@@ -69,7 +69,7 @@ int main() {
     } catch (const std::invalid_argument&) {
         rejected = true;
     }
-    if (!rejected || shadow.generated_unknown_factory() || shadow.generated_runtime_factory())
+    if (!rejected || shadow.generatedUnknownFactory() || shadow.generatedRuntimeFactory())
         return 8;
     const std::string tree = R"("Split Holder" { "Target" = "Future Split" { "Data" = 42; }; })";
     std::istringstream t(tree);

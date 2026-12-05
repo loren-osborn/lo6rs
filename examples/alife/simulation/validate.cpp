@@ -29,7 +29,7 @@ void validate(const Game& game) {
                     trails->history.bytes.size() <= 256 &&
                     trails->history.bytes.size() <= static_cast<std::size_t>(game.generation),
                 "invalid trail world raster or history");
-        for (auto p : TrailGame::static_class_info().properties())
+        for (auto p : TrailGame::staticClassInfo().properties())
             p->type().validate(p->address(*trails));
         int weight = 0;
         for (const auto& row : trails->kernel)
@@ -46,7 +46,7 @@ void validate(const Game& game) {
                         field.palette.bytes.size() == 1024,
                     "invalid mating field");
         }
-        for (auto p : ReproductiveGame::static_class_info().properties())
+        for (auto p : ReproductiveGame::staticClassInfo().properties())
             p->type().validate(p->address(*reproductive));
         const auto births =
             static_cast<std::int64_t>(reproductive->clonal_births) + reproductive->sexual_births;
@@ -105,12 +105,12 @@ void validate(const Game& game) {
         if (auto reproductive = dynamic_cast<const ReproductiveCreature*>(c.get())) {
             require(dynamic_cast<const ReproductiveGame*>(&game) && !hunter(*c),
                     "reproductive grazer outside reproductive world");
-            for (auto property : ReproductiveCreature::static_class_info().properties())
+            for (auto property : ReproductiveCreature::staticClassInfo().properties())
                 property->type().validate(property->address(*reproductive));
         }
         if (auto genetic = dynamic_cast<const GeneticCreature*>(c.get())) {
             require(genetic->genome.loci.contains("thrift"), "missing thrift locus");
-            for (auto property : Genome::static_class_info().properties())
+            for (auto property : Genome::staticClassInfo().properties())
                 property->type().validate(property->address(genetic->genome));
         }
         if (c == tracked)

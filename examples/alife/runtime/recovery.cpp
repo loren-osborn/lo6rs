@@ -20,7 +20,7 @@ void recover_game(const fs::path& input, const fs::path& output) {
     require(fs::file_size(input) <= max_save_bytes, "input too large");
     auto c = context();
     c.allow_unknown_graph_class = [](std::string_view name, const CClassInfo& base) {
-        return behavior_definition(name, true) && &base == &Creature::static_class_info();
+        return behavior_definition(name, true) && &base == &Creature::staticClassInfo();
     };
     c.unknown_classes = UnknownClassPolicy::PRESERVE;
     c.unknown_fields = UnknownFieldPolicy::PRESERVE;

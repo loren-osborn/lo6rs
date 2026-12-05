@@ -11,7 +11,7 @@ void rejection_cases() {
     THROWS(read_tree(custom_in, custom, preserve));
     Context denied;
     denied.allow_graph_class = [](const CClassInfo& c) {
-        return &c != &Other::static_class_info();
+        return &c != &Other::staticClassInfo();
     };
     THROWS(read(expected, denied));
     Context small;

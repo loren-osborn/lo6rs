@@ -16,17 +16,17 @@ public:
 };
 namespace stream_detail {
 class CountedCollection final : public CStreamCollectionCodec {
-    std::shared_ptr<const CStreamIndexCodec> count_;
+    std::shared_ptr<const CStreamIndexCodec> m_pCount;
 
 public:
     explicit CountedCollection(std::shared_ptr<const CStreamIndexCodec> count)
-        : count_(std::move(count)) {
-        if (!count_)
+        : m_pCount(std::move(count)) {
+        if (!m_pCount)
             throw Error("missing collection count codec");
-        require_stream_index_boundary(count_->boundary_contract());
+        require_stream_index_boundary(m_pCount->boundary_contract());
     }
     StreamRepresentation representation() const noexcept override {
-        return count_->representation();
+        return m_pCount->representation();
     }
     CStreamBoundary boundary_contract() const noexcept override {
         return {StreamBoundaryKind::ELEMENT_COUNT};
@@ -34,13 +34,13 @@ public:
     void begin_write(std::ostream& out, std::size_t n, const Context& c) const override {
         if (n > c.max_collection)
             throw Error("collection limit exceeded");
-        count_->write(out, n);
+        m_pCount->write(out, n);
     }
     void item_begin_write(std::ostream&, const Context&, std::size_t) const override {}
     void item_end_write(std::ostream&, const Context&) const override {}
     void end_write(std::ostream&, const Context&) const override {}
     std::optional<std::size_t> begin_read(std::istream& in, const Context&) const override {
-        return count_->read(in);
+        return m_pCount->read(in);
     }
     bool has_item(std::istream&, const Context&) const override {
         throw Error("counted collection does not probe markers");
@@ -53,14 +53,14 @@ public:
 // self-delimiting binary element starts with the closing byte. Only probe
 // between elements; never scan payload bytes for markers.
 class MarkedCollection final : public CStreamCollectionCodec {
-    char begin_, m_item, m_end;
+    char m_begin, m_item, m_end;
     static void expect_byte(std::istream& in, char expected) {
         if (detail::get(in) != expected)
             throw Error("invalid collection marker");
     }
 
 public:
-    MarkedCollection(char begin, char item, char end) : begin_(begin), m_item(item), m_end(end) {
+    MarkedCollection(char begin, char item, char end) : m_begin(begin), m_item(item), m_end(end) {
         if (m_item == m_end)
             throw Error("ambiguous collection item and end markers");
     }
@@ -73,7 +73,7 @@ public:
     void begin_write(std::ostream& out, std::size_t n, const Context& c) const override {
         if (n > c.max_collection)
             throw Error("collection limit exceeded");
-        detail::put(out, begin_);
+        detail::put(out, m_begin);
     }
     void item_begin_write(std::ostream& out, const Context&, std::size_t) const override {
         detail::put(out, m_item);
@@ -83,7 +83,7 @@ public:
         detail::put(out, m_end);
     }
     std::optional<std::size_t> begin_read(std::istream& in, const Context&) const override {
-        expect_byte(in, begin_);
+        expect_byte(in, m_begin);
         return std::nullopt;
     }
     bool has_item(std::istream& in, const Context&) const override {

@@ -51,7 +51,7 @@ int main(int argc, char** argv) {
         std::string_view test = argv[1];
         if (test == "startup") {
             CHECK(probe::initialization_count() == 1 && probe::count() > 0);
-            CHECK(Item::static_class_info().name().human == "Item");
+            CHECK(Item::staticClassInfo().name().human == "Item");
         } else if (test == "location") {
             auto line = static_cast<unsigned>(__LINE__ + 1);
             auto p = memory::allocate(17, alignof(int));
@@ -112,7 +112,7 @@ int main(int argc, char** argv) {
             auto baseline = probe::outstanding();
             auto count = probe::count();
             {
-                auto p = Item::static_class_info().create();
+                auto p = Item::staticClassInfo().create();
                 CHECK(dynamic_cast<Item&>(*p).value == 7);
                 CHECK(reinterpret_cast<std::uintptr_t>(p.get()) % alignof(Item) == 0);
                 CHECK(probe::count() > count);
@@ -154,14 +154,14 @@ int main(int argc, char** argv) {
         } else if (test == "adoption") {
             auto baseline = probe::outstanding();
             {
-                auto p = memory::share(Item::static_class_info().create());
+                auto p = memory::share(Item::staticClassInfo().create());
                 CHECK(p->shared_from_this() == p);
             }
             CHECK(probe::outstanding() == baseline);
             CHECK(!memory::share(std::unique_ptr<Item>{}));
         } else if (test == "adoption_failure") {
             auto baseline = probe::outstanding();
-            auto p = Item::static_class_info().create();
+            auto p = Item::staticClassInfo().create();
             probe::fail();
             bool threw = false;
             try {

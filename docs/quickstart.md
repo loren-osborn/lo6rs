@@ -46,7 +46,7 @@ int main() {
     std::cout << stream.str();
 
     // The stream identifies the class; LO6RS constructs the instance.
-    auto restored = read_tree_strict(stream, format<Text>(), {}, Door::static_class_info());
+    auto restored = read_tree_strict(stream, format<Text>(), {}, Door::staticClassInfo());
     auto& copy = dynamic_cast<Door&>(*restored);
     if (copy.strength != 40 || !copy.locked) return 1;
 
@@ -143,7 +143,7 @@ int main() {
     // The generated native runtime bridge uses the explicit fallback
     // when no runtime override is installed.
     auto definition = std::make_unique<lo6rs::CRuntimeDefinedClass>(
-        lo6rs::Name{"hero", "Hero"}, &Actor::static_class_info());
+        lo6rs::Name{"hero", "Hero"}, &Actor::staticClassInfo());
     const auto* hero = definition.get();
     lo6rs::register_runtime_class(std::move(definition));
     auto instance = hero->create();

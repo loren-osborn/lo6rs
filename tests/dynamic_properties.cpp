@@ -119,9 +119,9 @@ int main() {
         CHECK(ed.undo() && r.dynamicProperty("Count").value.get<int>() == 5);
         THROWS(ed.reset("Missing"));
         {
-            editor::Session read_only;
-            read_only.select(std::as_const(r));
-            THROWS(read_only.reset("Count"));
+            editor::Session readOnly;
+            readOnly.select(std::as_const(r));
+            THROWS(readOnly.reset("Count"));
             CHECK(r.dynamicProperty("Count").value.get<int>() == 5);
         }
         CHECK(!r.genericData());
@@ -160,8 +160,8 @@ int main() {
         r.renameDynamicProperty("Extra", "Renamed");
         THROWS(stale.boxed());
         r.renameDynamicProperty("Renamed", "Extra");
-        auto read_only = reflected_property(CObjectView(static_cast<const Root&>(r)), "Count");
-        THROWS(read_only.assign(2));
+        auto readOnly = reflected_property(CObjectView(static_cast<const Root&>(r)), "Count");
+        THROWS(readOnly.assign(2));
         THROWS(with_generic_added(r, "Count", "9", &format<Text>()));
         r.child = std::make_shared<Leaf>();
         r.child->n = 7;

@@ -49,16 +49,16 @@ inline std::vector<Field> Session::fields() const {
     for (auto& p : reflected_properties(m_selected))
         if (p.presentation() != PropertyPresentation::HIDDEN)
             v.push_back({p.name(), &p.type(), p.boxed(), p.presentation(), p.inferred(),
-                         p.type_descriptor(), p.dynamic()});
+                         p.typeDescriptor(), p.dynamic()});
     return v;
 }
 
 inline bool Session::editable(std::string_view name) const {
-    return !read_only() && reflected(name).presentation() == PropertyPresentation::NORMAL;
+    return !readOnly() && reflected(name).presentation() == PropertyPresentation::NORMAL;
 }
 
 inline std::vector<CEditorRegistry::Composite> Session::composites() const {
-    return m_pEditors ? m_pEditors->composites(inspect().class_info())
+    return m_pEditors ? m_pEditors->composites(inspect().classInfo())
                     : std::vector<CEditorRegistry::Composite>{};
 }
 

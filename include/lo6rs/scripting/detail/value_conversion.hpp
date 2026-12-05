@@ -53,8 +53,8 @@ public:
                 auto pair = std::get_if<Array>(&item);
                 if (!pair || pair->size() != 2)
                     throw std::invalid_argument("expected key/value pair");
-                entries.emplace_back(native(*t.key_type(), (*pair)[0], bindings),
-                                     native(*t.mapped_type(), (*pair)[1], bindings));
+                entries.emplace_back(native(*t.keyType(), (*pair)[0], bindings),
+                                     native(*t.mappedType(), (*pair)[1], bindings));
             }
             return t.composeEntries(entries);
         }
@@ -65,13 +65,13 @@ public:
                 throw std::invalid_argument("expected array");
             std::vector<memory::any> items;
             for (auto& v : *a)
-                items.push_back(native(*t.element_type(), v, bindings));
+                items.push_back(native(*t.elementType(), v, bindings));
             return t.compose(items);
         }
         if (t.kind() == TypeKind::OPTIONAL) {
             if (std::holds_alternative<std::monostate>(value))
                 return t.compose({});
-            return t.compose({native(*t.element_type(), value, bindings)});
+            return t.compose({native(*t.elementType(), value, bindings)});
         }
         if (t.kind() == TypeKind::BITFIELD) {
             auto a = std::get_if<Array>(&value);
@@ -98,7 +98,7 @@ public:
             auto p = std::get_if<CObjectToken>(&value);
             if (!p)
                 throw std::invalid_argument("expected object token");
-            return t.objectValue(&bindings.object(*p), bindings.view(*p).read_only());
+            return t.objectValue(&bindings.object(*p), bindings.view(*p).readOnly());
         }
         if (t.kind() == TypeKind::LIST_ITEM) {
             if (std::holds_alternative<std::monostate>(value))
@@ -108,20 +108,20 @@ public:
                 throw std::invalid_argument("incompatible list reference");
             return t.listValue(p->index);
         }
-        if (t.native_type() == typeid(bool)) {
+        if (t.nativeType() == typeid(bool)) {
             auto p = std::get_if<bool>(&value);
             if (!p)
                 throw std::invalid_argument("expected boolean");
             return *p;
         }
-        if (t.native_type() == typeid(std::string) || t.native_type() == typeid(memory::String) ||
-            t.native_type() == typeid(std::pmr::string)) {
+        if (t.nativeType() == typeid(std::string) || t.nativeType() == typeid(memory::String) ||
+            t.nativeType() == typeid(std::pmr::string)) {
             auto p = std::get_if<std::string>(&value);
             if (!p)
                 throw std::invalid_argument("expected string");
-            if (t.native_type() == typeid(memory::String))
+            if (t.nativeType() == typeid(memory::String))
                 return memory::String(*p);
-            if (t.native_type() == typeid(std::pmr::string))
+            if (t.nativeType() == typeid(std::pmr::string))
                 return std::pmr::string(*p, memory::resource());
             return *p;
         }
@@ -130,7 +130,7 @@ public:
         if (v)
             return std::move(*v);
         if (allows_custom_conversion(t.kind()))
-            if (auto i = m_conversions.find(t.native_type()); i != m_conversions.end())
+            if (auto i = m_conversions.find(t.nativeType()); i != m_conversions.end())
                 return i->second.from_script(t, value);
         throw std::invalid_argument("type has no JavaScript conversion");
     }
@@ -138,8 +138,8 @@ public:
         if (t.kind() == TypeKind::ASSOCIATIVE) {
             Array result;
             for (auto& [key, value] : t.entries(a))
-                result.push_back(Array{script(*t.key_type(), key, bindings),
-                                       script(*t.mapped_type(), value, bindings)});
+                result.push_back(Array{script(*t.keyType(), key, bindings),
+                                       script(*t.mappedType(), value, bindings)});
             return result;
         }
 
@@ -148,13 +148,13 @@ public:
         if (t.kind() == TypeKind::ARRAY || t.kind() == TypeKind::SEQUENCE) {
             Array result;
             for (auto& v : t.elements(a))
-                result.push_back(script(*t.element_type(), v, bindings));
+                result.push_back(script(*t.elementType(), v, bindings));
             return result;
         }
         if (t.kind() == TypeKind::OPTIONAL) {
             auto items = t.elements(a);
             return items.empty() ? Value(std::monostate{})
-                                 : script(*t.element_type(), items.front(), bindings);
+                                 : script(*t.elementType(), items.front(), bindings);
         }
         if (t.kind() == TypeKind::BITFIELD) {
             Array result;
@@ -175,20 +175,20 @@ public:
             auto id = t.listIndex(a);
             return id < 0 ? Value(std::monostate{}) : Value(CListToken{t.targetList(), id});
         }
-        if (t.native_type() == typeid(bool))
+        if (t.nativeType() == typeid(bool))
             return memory::any_cast<bool>(a);
-        if (t.native_type() == typeid(std::string))
+        if (t.nativeType() == typeid(std::string))
             return memory::any_cast<std::string>(a);
-        if (t.native_type() == typeid(memory::String))
+        if (t.nativeType() == typeid(memory::String))
             return std::string(memory::any_cast<const memory::String&>(a));
-        if (t.native_type() == typeid(std::pmr::string))
+        if (t.nativeType() == typeid(std::pmr::string))
             return std::string(memory::any_cast<const std::pmr::string&>(a));
         auto v = convert_number<Value>([&]<class T> { return number_out<T>(t, a); },
                                        static_cast<ScriptNumbers*>(nullptr));
         if (v)
             return std::move(*v);
         if (allows_custom_conversion(t.kind()))
-            if (auto i = m_conversions.find(t.native_type()); i != m_conversions.end())
+            if (auto i = m_conversions.find(t.nativeType()); i != m_conversions.end())
                 return i->second.to_script(a);
         throw std::invalid_argument("type has no JavaScript conversion");
     }

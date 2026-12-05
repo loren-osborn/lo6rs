@@ -22,7 +22,7 @@ public:
     TypeKind kind() const noexcept override {
         return TypeKind::POINTER;
     }
-    const CType* element_type() const noexcept override {
+    const CType* elementType() const noexcept override {
         return m_pElement.get();
     }
     bool nullable() const noexcept override {

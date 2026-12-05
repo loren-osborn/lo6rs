@@ -8,7 +8,7 @@ void graph_and_schema() {
     a.words.push_back("last");
     const auto& f = default_binary_format();
     Context counted;
-    counted.select(Entry::static_class_info(), "counted");
+    counted.select(Entry::staticClassInfo(), "counted");
     Entry::getter_calls = 0;
     auto bytes = graph_bytes(f, a, counted);
     CHECK(Entry::getter_calls == 2); // exactly once per object's selected property
@@ -29,7 +29,7 @@ void graph_and_schema() {
     check_graph(g, a, b);
     CHECK(graph_bytes(f, g.root()) == bytes);
     Context reordered;
-    reordered.select(Entry::static_class_info(), "reordered");
+    reordered.select(Entry::staticClassInfo(), "reordered");
     auto reordered_graph = load_graph(f, bytes, reordered);
     check_graph(reordered_graph, a, b);
     auto exact_config = CBinaryConfiguration::dictionary();
@@ -37,7 +37,7 @@ void graph_and_schema() {
     CCompiledBinaryFormat exact(exact_config);
     THROWS(load_graph(exact, bytes, reordered));
     Context old;
-    old.select(Entry::static_class_info(), "old");
+    old.select(Entry::staticClassInfo(), "old");
     auto old_bytes = graph_bytes(f, a, old);
     auto new_graph = load_graph(f, old_bytes);
     CHECK(dynamic_cast<Entry&>(new_graph.root()).words ==
@@ -50,7 +50,7 @@ void graph_and_schema() {
     auto ignored = load_graph(f, bytes, old);
     CHECK(dynamic_cast<Entry&>(ignored.root()).words == Entry{}.words);
     Context wrong;
-    wrong.select(Entry::static_class_info(), "wrong");
+    wrong.select(Entry::staticClassInfo(), "wrong");
     THROWS(load_graph(f, bytes, wrong));
     // Multiple documents on a non-seekable stream, no session state leaking.
     Nonseekable buf(bytes + old_bytes);
@@ -79,7 +79,7 @@ void independent_field_boundaries() {
     auto g = load_graph(f, bytes);
     check_graph(g, a, b);
     Context old;
-    old.select(Entry::static_class_info(), "old");
+    old.select(Entry::staticClassInfo(), "old");
     THROWS(load_graph(f, bytes, old));
     old.unknown_fields = UnknownFieldPolicy::IGNORE;
     g = load_graph(f, bytes, old);

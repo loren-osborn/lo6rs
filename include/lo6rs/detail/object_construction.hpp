@@ -14,10 +14,10 @@ inline std::unique_ptr<CObject> construct_document_object(std::istream& in, cons
                                                           ParameterFactory factory,
                                                           const Context& c) {
     auto object = factory ? factory(in, cls, c) : cls.create();
-    if (!in || (factory && (!object || &object->class_info() != &cls)))
+    if (!in || (factory && (!object || &object->classInfo() != &cls)))
         throw Error("invalid document construction result or parameters");
     if (factory)
-        cls.validate_factory_result(*object);
+        cls.validateFactoryResult(*object);
     return object;
 }
 
@@ -26,7 +26,7 @@ inline std::unique_ptr<CObject> construct_document_object(std::istream& in, cons
 inline std::shared_ptr<CObject> construct_unknown_object(std::string_view name,
                                                          const CClassInfo& base, const Format& f) {
     auto object = ::lo6rs::detail::make_unknown(base);
-    if (!object || !object->class_info().is_a(base))
+    if (!object || !object->classInfo().isA(base))
         throw Error("rejected unknown placeholder: " + std::string(name));
     auto data = std::make_unique<CGenericData>();
     data->format = f.id;

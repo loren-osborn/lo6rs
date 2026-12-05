@@ -36,7 +36,7 @@ inline memory::Vector<CBoundField> fields(const CClassInfo& cls, const Context& 
                 result.push_back({&cls.property(f.property), nullptr, f.human});
         }
     } else
-        for (auto& p : cls.own_properties())
+        for (auto& p : cls.ownProperties())
             result.push_back({&p, nullptr, p.name().human});
     for (std::size_t i = 0; i < result.size(); ++i)
         for (std::size_t j = 0; j < i; ++j)

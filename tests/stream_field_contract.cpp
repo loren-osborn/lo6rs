@@ -133,7 +133,7 @@ int main() {
         }
         auto bad = profile(Invocation::suppress_failure);
         Context failing;
-        failing.select(FieldRecord::static_class_info(), "failing");
+        failing.select(FieldRecord::staticClassInfo(), "failing");
         rejects([&] { bad.encode_object(source, failing); }, "suppressed Binary write accepted");
         std::istringstream empty(std::string(1, '\0'));
         rejects([&] { bad.read_object_strict(empty, 1, destination, failing); },

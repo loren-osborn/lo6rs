@@ -141,7 +141,7 @@ public:
     }
     Description describe(CObjectToken t) const {
         Description d;
-        auto& cls = m_bindings.object(t).class_info();
+        auto& cls = m_bindings.object(t).classInfo();
         for (auto& p : reflected_properties(m_bindings.view(t)))
             d.properties.push_back(p.name());
         for (auto m : cls.methods())
@@ -173,7 +173,7 @@ public:
     }
     Value invoke(CObjectToken t, std::string_view n, const std::vector<Value>& args) const {
         auto& o = m_bindings.object(t);
-        auto& m = o.class_info().method(n);
+        auto& m = o.classInfo().method(n);
         if (args.size() < m.required_parameters() || args.size() > m.parameters().size())
             throw std::invalid_argument("wrong script argument count");
         std::vector<memory::any> a;
@@ -184,7 +184,7 @@ public:
                 if (!token)
                     throw std::invalid_argument("expected object reference");
                 a.emplace_back(
-                    CObjectRef{&m_bindings.object(*token), m_bindings.view(*token).read_only()});
+                    CObjectRef{&m_bindings.object(*token), m_bindings.view(*token).readOnly()});
             } else {
                 if (p.passing == Passing::MUTABLE_REFERENCE)
                     throw std::invalid_argument(
@@ -193,7 +193,7 @@ public:
             }
         }
         auto result =
-            m_bindings.view(t).read_only() ? m.invoke(o, a) : m.invoke(m_bindings.view(t).get(), a);
+            m_bindings.view(t).readOnly() ? m.invoke(o, a) : m.invoke(m_bindings.view(t).get(), a);
         if (m.return_passing() != Passing::VALUE) {
             bool constant = m.return_passing() == Passing::CONST_REFERENCE;
             if (m.return_type().kind() == TypeKind::OBJECT)

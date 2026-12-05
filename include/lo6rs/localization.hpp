@@ -12,22 +12,22 @@ void collect(const CLocalizedString&);
 }
 // The source key is independent of both the active language and presentation.
 class CLocalizedString {
-    memory::String source_;
-    std::optional<memory::String> context_;
+    memory::String m_source;
+    std::optional<memory::String> m_context;
 
 public:
     CLocalizedString() = default;
     explicit CLocalizedString(std::string_view source, std::optional<std::string_view> context = {})
-        : source_(source) {
+        : m_source(source) {
         if (context)
-            context_.emplace(*context);
+            m_context.emplace(*context);
         detail::collect(*this);
     }
     const memory::String& source() const noexcept {
-        return source_;
+        return m_source;
     }
     const std::optional<memory::String>& context() const noexcept {
-        return context_;
+        return m_context;
     }
     auto operator<=>(const CLocalizedString&) const = default;
 };

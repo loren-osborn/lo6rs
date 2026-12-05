@@ -10,7 +10,7 @@ inline std::pair<const CType*, const void*> locate_value(const CType& root_type,
                                                          std::span<const std::size_t> path) {
     auto type = &root_type;
     for (auto i : path) {
-        auto element = type->element_type();
+        auto element = type->elementType();
         if (!element)
             throw std::invalid_argument("not a collection");
         value = type->elementAddress(value, i);
@@ -23,7 +23,7 @@ memory::any transform_path(const CType& type, const memory::any& value,
                            std::span<const std::size_t> path, const Edit& edit) {
     if (path.empty())
         return edit(type, value);
-    auto element = type.element_type();
+    auto element = type.elementType();
     if (!element)
         throw std::invalid_argument("not a collection");
     auto items = type.elements(value);

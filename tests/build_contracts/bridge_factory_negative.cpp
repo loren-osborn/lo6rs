@@ -30,5 +30,5 @@ int main() {
     (void)serialization::read_tree_permissive<Base>(input,
                                                     serialization::format<serialization::Text>());
 #endif
-    return Holder::static_class_info().properties().size() != 1;
+    return Holder::staticClassInfo().properties().size() != 1;
 }

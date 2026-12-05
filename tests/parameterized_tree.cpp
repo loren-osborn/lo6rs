@@ -53,7 +53,7 @@ LO6RS_END_CLASS()
 struct WrongRuntimeBridge : CObject {
     const CClassInfo& descriptor;
     explicit WrongRuntimeBridge(const CClassInfo& cls) : descriptor(cls) {}
-    const CClassInfo& class_info() const override {
+    const CClassInfo& classInfo() const override {
         return descriptor;
     }
 };
@@ -72,7 +72,7 @@ ParameterizedTree::tree_construct_read(std::istream& in, const CClassInfo& cls, 
     ++factory_calls;
     if (wrong_runtime_bridge && cls.name().programmatic == "ParameterizedRuntime")
         return std::make_unique<WrongRuntimeBridge>(cls);
-    if (&cls != &Sized::static_class_info())
+    if (&cls != &Sized::staticClassInfo())
         return cls.create();
     auto width = Codec<std::uint32_t, Binary>::read(in, c);
     if (width == 99)
@@ -228,7 +228,7 @@ int main() {
         write_tree(out, source, f);
         CHECK(out.str() == expected);
         auto read = [&](std::string bytes, Context c = {},
-                        const CClassInfo& base = CObject::static_class_info()) {
+                        const CClassInfo& base = CObject::staticClassInfo()) {
             std::istringstream in(std::move(bytes));
             return read_tree(in, f, c, base);
         };
@@ -261,7 +261,7 @@ int main() {
         denied.allow_graph_class = [](const CClassInfo&) { return false; };
         auto before = factory_calls;
         THROWS(read(expected, denied));
-        THROWS(read(expected, {}, Holder::static_class_info()));
+        THROWS(read(expected, {}, Holder::staticClassInfo()));
         CHECK(factory_calls == before);
         Context limited;
         limited.max_collection = 3;
@@ -306,8 +306,8 @@ int main() {
         // A consumer factory must not evade authoritative runtime layout
         // validation just by returning the advertised class descriptor.
         auto definition = std::make_unique<CRuntimeDefinedClass>(
-            Name{"ParameterizedRuntime", "Parameterized runtime"}, &CObject::static_class_info());
-        definition->add_runtime_property(Name{"value", "Value"}, integer_type<int>());
+            Name{"ParameterizedRuntime", "Parameterized runtime"}, &CObject::staticClassInfo());
+        definition->addRuntimeProperty(Name{"value", "Value"}, integer_type<int>());
         const auto* descriptor = definition.get();
         register_runtime_class(std::move(definition), [](const CClassInfo& cls) {
             return std::make_unique<CRuntimeDefinedObject>(cls);
@@ -318,7 +318,7 @@ int main() {
         std::ostringstream runtime_out;
         write_tree(runtime_out, *runtime, f);
         auto runtime_copy = read(runtime_out.str());
-        CHECK(&runtime_copy->class_info() == &runtime_class &&
+        CHECK(&runtime_copy->classInfo() == &runtime_class &&
               runtime_class.property("value").get<int>(*runtime_copy) == 42);
         wrong_runtime_bridge = true;
         bool bad_bridge = false;

@@ -11,8 +11,8 @@ namespace alife {
 // application validation rejects edits that violate world-wide invariants.
 void inspect_object(Game& game, CObject& object, std::istream& in, std::ostream& out) {
     editor::CEditorRegistry registry;
-    registry.composite(Terrain::static_class_info(), {"position", "Position"}, {"x", "y"});
-    registry.composite(Creature::static_class_info(), {"position", "Position"}, {"x", "y"});
+    registry.composite(Terrain::staticClassInfo(), {"position", "Position"}, {"x", "y"});
+    registry.composite(Creature::staticClassInfo(), {"position", "Position"}, {"x", "y"});
     editor::Session session(nullptr, &registry);
     // Convenient session labels, distinct from saved address32 tokens.
     for (auto& c : game.creatures)
@@ -33,7 +33,7 @@ void inspect_object(Game& game, CObject& object, std::istream& in, std::ostream&
                 << readonly.text(field.name.programmatic) << '\n';
     };
     auto show = [&] {
-        out << "Editing " << object.class_info().name().human << '\n';
+        out << "Editing " << object.classInfo().name().human << '\n';
         for (const auto& field : session.fields())
             out << field.name.programmatic << " = " << session.text(field.name.programmatic)
                 << (field.presentation == PropertyPresentation::NON_EDITABLE ? " [non-editable]"

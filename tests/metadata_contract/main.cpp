@@ -47,27 +47,27 @@ struct Bridge : Native {
     int extra{};
     const CClassInfo* descriptor;
     explicit Bridge(const CClassInfo& d) : descriptor(&d) {}
-    const CClassInfo& class_info() const override {
+    const CClassInfo& classInfo() const override {
         return *descriptor;
     }
 };
 int main() {
     try {
         CHECK(provider_calls() == 1);
-        auto& native = Native::static_class_info();
+        auto& native = Native::staticClassInfo();
         CHECK(memory::any_cast<int>(native.metadata("version").value) == 2);
-        CHECK(native.find_metadata("note") == nullptr);
+        CHECK(native.findMetadata("note") == nullptr);
         CHECK(memory::any_cast<Tag>(native.metadata("tag").value).code == 42);
         CHECK(memory::any_cast<int>(native.property("value").metadata("priority").value) == 4);
         CHECK(!memory::any_cast<bool>(native.property("value").metadata("visible").value));
         CHECK(!memory::any_cast<bool>(native.metadata("enabled").value));
         CHECK(memory::any_cast<bool>(native.property("value").metadata("enabled").value));
-        CHECK(UnknownNative::static_class_info().find_metadata("version") == nullptr);
+        CHECK(UnknownNative::staticClassInfo().findMetadata("version") == nullptr);
         auto descriptor = std::make_unique<CClassInfo>(Name{"runtime", "Runtime"}, &native);
-        descriptor->add_metadata("version", 3);
-        descriptor->add_metadata("note", std::string{});
-        descriptor->add_property(Name{"extra"}, &Bridge::extra, integer_type<int>());
-        descriptor->add_property_metadata("extra", "priority", 6);
+        descriptor->addMetadata("version", 3);
+        descriptor->addMetadata("note", std::string{});
+        descriptor->addProperty(Name{"extra"}, &Bridge::extra, integer_type<int>());
+        descriptor->addPropertyMetadata("extra", "priority", 6);
         auto* const pending_runtime = descriptor.get();
         const auto* runtime_ptr = &register_runtime_class(
             std::move(descriptor), [](const CClassInfo& d) { return std::make_unique<Bridge>(d); });
@@ -84,29 +84,29 @@ int main() {
         for (int i = 0; i < 10; ++i) {
             auto invalid = std::make_unique<CClassInfo>(Name{"invalid", "Invalid"}, &native);
             if (i == 1)
-                invalid->add_metadata("version", 0);
+                invalid->addMetadata("version", 0);
             if (i == 2)
-                invalid->add_metadata("version", std::string("2"));
+                invalid->addMetadata("version", std::string("2"));
             if (i == 3) {
-                invalid->add_metadata("version", 2);
-                invalid->add_metadata("priority", 2);
+                invalid->addMetadata("version", 2);
+                invalid->addMetadata("priority", 2);
             }
             if (i >= 4)
-                invalid->add_metadata("version", 2);
+                invalid->addMetadata("version", 2);
             if (i == 4)
-                invalid->add_metadata("undeclared", 1);
+                invalid->addMetadata("undeclared", 1);
             if (i == 5)
-                invalid->add_metadata("tag", Tag{0});
+                invalid->addMetadata("tag", Tag{0});
             if (i >= 6)
-                invalid->add_property(Name{"extra"}, &Bridge::extra, integer_type<int>());
+                invalid->addProperty(Name{"extra"}, &Bridge::extra, integer_type<int>());
             if (i == 7)
-                invalid->add_property_metadata("extra", "priority", 11);
+                invalid->addPropertyMetadata("extra", "priority", 11);
             if (i == 8) {
-                invalid->add_property_metadata("extra", "priority", 1);
-                invalid->add_property_metadata("extra", "version", 2);
+                invalid->addPropertyMetadata("extra", "priority", 1);
+                invalid->addPropertyMetadata("extra", "version", 2);
             }
             if (i == 9)
-                invalid->add_property_metadata("extra", "priority", std::string("1"));
+                invalid->addPropertyMetadata("extra", "priority", std::string("1"));
             bool rejected = false;
             try {
                 register_runtime_class(std::move(invalid), [](const CClassInfo& d) {
@@ -128,7 +128,7 @@ int main() {
         for (auto node : native_node->children)
             if (node->programmatic == "tag" && node->attribute) {
                 CHECK(memory::any_cast<Tag>(node->attribute->value).code == 42);
-                CHECK(node->attribute->type->native_type() == typeid(Tag));
+                CHECK(node->attribute->type->nativeType() == typeid(Tag));
                 found = true;
             }
         CHECK(found);
@@ -146,16 +146,16 @@ int main() {
         });
         rejects([] { CMetadataSchema schema{{{"x"}, MetadataTarget::BOTH, {}, true}}; });
         CClassInfo pending(Name{"pending"}, &native);
-        pending.add_metadata("version", 2);
-        rejects([&] { pending.add_metadata("version", 3); });
-        rejects([&] { pending.add_property_metadata("value", "priority", 1); });
-        pending.add_property(Name{"extra"}, &Bridge::extra, integer_type<int>());
-        pending.add_property_metadata("extra", "priority", 1);
-        rejects([&] { pending.add_property_metadata("extra", "priority", 2); });
-        CHECK(runtime.find_metadata("tag") == nullptr);
+        pending.addMetadata("version", 2);
+        rejects([&] { pending.addMetadata("version", 3); });
+        rejects([&] { pending.addPropertyMetadata("value", "priority", 1); });
+        pending.addProperty(Name{"extra"}, &Bridge::extra, integer_type<int>());
+        pending.addPropertyMetadata("extra", "priority", 1);
+        rejects([&] { pending.addPropertyMetadata("extra", "priority", 2); });
+        CHECK(runtime.findMetadata("tag") == nullptr);
         bool sealed = false;
         try {
-            pending_runtime->add_metadata("note", std::string("late"));
+            pending_runtime->addMetadata("note", std::string("late"));
         } catch (const std::logic_error&) {
             sealed = true;
         }
@@ -225,22 +225,22 @@ int main() {
         auto inferred = external_trees[0]->genericData()->unknown_class;
         CHECK(inferred == external_trees[1]->genericData()->unknown_class);
         CHECK(inferred->missing_required_metadata.empty());
-        CHECK(memory::any_cast<int>(inferred->find_metadata("version")->value) == 3);
-        CHECK(memory::any_cast<std::string>(inferred->find_metadata("note")->value).empty());
-        CHECK(!inferred->find_metadata("foreign") && !inferred->find_metadata("enabled"));
+        CHECK(memory::any_cast<int>(inferred->findMetadata("version")->value) == 3);
+        CHECK(memory::any_cast<std::string>(inferred->findMetadata("note")->value).empty());
+        CHECK(!inferred->findMetadata("foreign") && !inferred->findMetadata("enabled"));
         CHECK(inferred->metadata[2].source.bytes == "  opaque  ");
         CHECK(inferred->metadata[2].status == RecoveredMetadataStatus::UNKNOWN_KEY);
         CHECK(inferred->metadata[3].status == RecoveredMetadataStatus::DUPLICATE_KEY);
         CHECK(inferred->metadata[4].status == RecoveredMetadataStatus::DUPLICATE_KEY);
-        CHECK(memory::any_cast<Tag>(inferred->find_metadata("tag")->value).code == 42);
+        CHECK(memory::any_cast<Tag>(inferred->findMetadata("tag")->value).code == 42);
         CHECK(inferred->metadata[5].source.bytes == "<consumer:42>");
         auto field = inferred->definitions->find("Future");
         CHECK(field->missing_required_metadata.empty());
-        CHECK(memory::any_cast<int>(field->find_metadata("priority")->value) == 4);
-        CHECK(!memory::any_cast<bool>(field->find_metadata("visible")->value));
+        CHECK(memory::any_cast<int>(field->findMetadata("priority")->value) == 4);
+        CHECK(!memory::any_cast<bool>(field->findMetadata("visible")->value));
         auto invalid = external_trees[2]->genericData()->unknown_definitions->find("Future");
         CHECK(invalid->missing_required_metadata.size() == 1 &&
-              !invalid->find_metadata("priority"));
+              !invalid->findMetadata("priority"));
         CHECK(invalid->metadata[0].status == RecoveredMetadataStatus::INVALID_VALUE);
         CHECK(invalid->metadata[0].source.bytes == "99");
         metadata::Snapshot recovered_snapshot(*external_trees[0]);
@@ -265,7 +265,7 @@ int main() {
         })");
         auto graph_metadata = read_graph(external_graph, format<CLegacyText>(), external);
         CHECK(memory::any_cast<int>(
-                  graph_metadata.unknown_classes()[0]->find_metadata("version")->value) == 3);
+                  graph_metadata.unknown_classes()[0]->findMetadata("version")->value) == 3);
         // Metadata callback failure participates in direct-object rollback.
         Native destination;
         destination.value = 7;

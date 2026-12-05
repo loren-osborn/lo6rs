@@ -82,7 +82,7 @@ void embedded_population(const std::string& known_forest, const Context& known_r
     auto legacy_embedded_graph = read_graph(legacy_embedded_input, legacy, known_recovery);
     check_embedded(dynamic_cast<EmbeddedRoot&>(legacy_embedded_graph.at(0)));
     auto partial = known_recovery;
-    partial.select(EmbeddedRoot::static_class_info(), "partial");
+    partial.select(EmbeddedRoot::staticClassInfo(), "partial");
     std::ostringstream partial_output;
     write_tree(partial_output, embedded, f, partial);
     auto partial_root =

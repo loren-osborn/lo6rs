@@ -9,7 +9,7 @@ void ImGuiBackend::present(Session& s) {
     if (m_pSelection != &s.inspect()) {
         m_pSelection = &s.inspect();
         m_fields.clear();
-        active_.clear();
+        m_active.clear();
     }
     CCommandModel model(s, this);
     auto run = [&](std::string_view cmd) {
@@ -18,7 +18,7 @@ void ImGuiBackend::present(Session& s) {
         m_open = result.keep_open;
     };
     if (ImGui::Begin("LO6RS Object Graph", &m_open)) {
-        ImGui::TextUnformatted(s.inspect().class_info().name().human.c_str());
+        ImGui::TextUnformatted(s.inspect().classInfo().name().human.c_str());
         std::string next_active;
         for (auto& f : s.fields()) {
             ImGui::PushID(f.name.programmatic.c_str());
@@ -32,7 +32,7 @@ void ImGuiBackend::present(Session& s) {
             auto& buffer = m_fields[std::string(f.name.programmatic)];
             bool available = true;
             try {
-                if (std::string_view(active_) != f.name.programmatic) {
+                if (std::string_view(m_active) != f.name.programmatic) {
                     auto text = s.text(f.name.programmatic);
                     if (text.size() >= buffer.size())
                         available = false;
@@ -62,7 +62,7 @@ void ImGuiBackend::present(Session& s) {
                 ImGui::TextUnformatted("<unavailable>");
             ImGui::PopID();
         }
-        active_ = std::move(next_active);
+        m_active = std::move(next_active);
         ImGui::Separator();
         for (auto& line : model.rows())
             ImGui::TextUnformatted(line.c_str());

@@ -38,20 +38,20 @@ LO6RS_PROPERTY(health, "Current Health", integer_type<int>(0, 100));
 LO6RS_PROFILE("legacy", "Legacy Base", {{"health", "Hit Points"}});
 LO6RS_END_CLASS()
 void reflection_tests() {
-    auto& d = Derived::static_class_info();
-    auto& b = Base::static_class_info();
+    auto& d = Derived::staticClassInfo();
+    auto& b = Base::staticClassInfo();
     CHECK(d.parent() == &b);
-    CHECK(d.is_a(b));
-    CHECK(!b.is_a(d));
+    CHECK(d.isA(b));
+    CHECK(!b.isA(d));
     CHECK(d.name().programmatic == "Derived");
     CHECK(d.name().human == "Derived Object");
     auto classes = class_registry();
     CHECK(std::find(classes.begin(), classes.end(), &b) <
           std::find(classes.begin(), classes.end(), &d));
-    CHECK(&d == &Derived::static_class_info());
+    CHECK(&d == &Derived::staticClassInfo());
     Derived obj;
     CObject& o = obj;
-    CHECK(&o.class_info() == &d);
+    CHECK(&o.classInfo() == &d);
     auto& p = d.property("health");
     CHECK(p.name().human == "Current Health");
     CHECK(p.type().size() == sizeof(int));
@@ -67,7 +67,7 @@ void reflection_tests() {
     obj.health = 25;
     CHECK(p.get<int>(o) == 25);
     auto x = integer_type<int>(0, 100), y = integer_type<int>(0, 200);
-    CHECK(x->native_type() == y->native_type());
+    CHECK(x->nativeType() == y->nativeType());
     CHECK(!y->equals(*x));
     CHECK(x->equals(*integer_type<int>(0, 100)));
 }
@@ -92,7 +92,7 @@ void serialization_tests() {
         }
     }
     serialization::Context legacy;
-    legacy.select(Base::static_class_info(), "legacy");
+    legacy.select(Base::staticClassInfo(), "legacy");
     std::stringstream ss;
     serialization::write_object(ss, src, serialization::format<serialization::Text>(), legacy);
     CHECK(ss.str().find("Hit Points") != std::string::npos);
@@ -103,7 +103,7 @@ void serialization_tests() {
     std::istringstream bad("{ \"Current Health\" = 999; \"Display Name\" = \"x\"; }");
     THROWS(serialization::read_object(bad, dst, serialization::format<serialization::Text>(), {}));
     CHECK(dst.health == 42);
-    THROWS(legacy.select(Base::static_class_info(), "missing"));
+    THROWS(legacy.select(Base::staticClassInfo(), "missing"));
 }
 int main() {
     try {

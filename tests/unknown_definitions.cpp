@@ -73,7 +73,7 @@ int main() {
               first->unknown_class == empty->unknown_class);
         CHECK(first->unknown_class != different->unknown_class);
         CHECK(first->unknown_class->name() == "Missing A");
-        CHECK(&first->unknown_class->native_base() == &CObject::static_class_info());
+        CHECK(&first->unknown_class->native_base() == &CObject::staticClassInfo());
         auto definition = first->unknown_definitions;
         CHECK(definition == second->unknown_definitions &&
               definition == empty->unknown_definitions);
@@ -92,7 +92,7 @@ int main() {
         CHECK(definition->find("Extra") != different->unknown_definitions->find("Extra"));
         CHECK(!known->unknown_class && known->unknown_definitions);
         CHECK(known->unknown_definitions == graph.at(5).genericData()->unknown_definitions);
-        CHECK(known->unknown_definitions->native_class == &Sample::static_class_info());
+        CHECK(known->unknown_definitions->native_class == &Sample::staticClassInfo());
         // A serialized unknown human name can equal a known programmatic name.
         // The two logical key domains remain independently identifiable.
         CHECK(different->unknown_definitions->class_name == known->unknown_definitions->class_name);
@@ -143,7 +143,7 @@ int main() {
               memory::any_cast<int>(native.boxed()) == 1);
         CHECK(reflected_properties(CObjectView(typed.at(4))).size() == 2);
         auto readonly = reflected_property(CObjectView(std::as_const(typed_copy)), "Extra");
-        CHECK(readonly.read_only());
+        CHECK(readonly.readOnly());
         THROWS(readonly.assign(4.0));
         inferred.assign(14.5);
         CHECK(memory::any_cast<double>(inferred.boxed()) == 14.5);

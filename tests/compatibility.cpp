@@ -62,8 +62,8 @@ int main() {
         src.pos.x = 3;
         src.pos.y = 4;
         serialization::Context old;
-        old.select(src.class_info(), "old");
-        old.select(src.pos.class_info(), "old");
+        old.select(src.classInfo(), "old");
+        old.select(src.pos.classInfo(), "old");
         for (auto f : serialization::formats()) {
             std::stringstream ss;
             serialization::write_object(ss, src, *f, old);
@@ -87,7 +87,7 @@ int main() {
         Position invalid_position;
         invalid_position.x = 101;
         Character checked;
-        THROWS(checked.class_info().property("pos").set(checked, invalid_position));
+        THROWS(checked.classInfo().property("pos").set(checked, invalid_position));
         CHECK(checked.pos.x == 1);
         Character dst;
         dst.health = 60;
@@ -99,7 +99,7 @@ int main() {
             serialization::read_object(invalid, dst, serialization::format<serialization::Text>()));
         CHECK(dst.health == 60 && dst.max == 50 && dst.pos.x == 11);
         serialization::Context bad;
-        bad.select(Character::static_class_info(), "invalid");
+        bad.select(Character::staticClassInfo(), "invalid");
         std::stringstream invalid_setter;
         serialization::write_object(invalid_setter, src,
                                     serialization::format<serialization::Text>(), bad);

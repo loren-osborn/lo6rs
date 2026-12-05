@@ -94,13 +94,13 @@ public:
     virtual std::optional<std::size_t> fixedExtent() const noexcept {
         return std::nullopt;
     }
-    virtual const CType* element_type() const noexcept {
+    virtual const CType* elementType() const noexcept {
         return nullptr;
     }
-    virtual const CType* key_type() const noexcept {
+    virtual const CType* keyType() const noexcept {
         return nullptr;
     }
-    virtual const CType* mapped_type() const noexcept {
+    virtual const CType* mappedType() const noexcept {
         return nullptr;
     }
     virtual bool orderedKeys() const noexcept {
@@ -175,7 +175,7 @@ public:
     virtual bool nullable() const noexcept {
         return false;
     }
-    virtual bool is_const() const noexcept {
+    virtual bool isConst() const noexcept {
         return false;
     }
     virtual std::vector<memory::any> elements(const memory::any&) const {
@@ -199,7 +199,7 @@ public:
     virtual void* elementAddress(void*, std::size_t) const {
         throw std::logic_error("not a collection");
     }
-    virtual std::type_index native_type() const noexcept = 0;
+    virtual std::type_index nativeType() const noexcept = 0;
     virtual std::size_t size() const noexcept = 0;
     virtual std::size_t alignment() const noexcept = 0;
     virtual bool equals(const CType&) const noexcept = 0;

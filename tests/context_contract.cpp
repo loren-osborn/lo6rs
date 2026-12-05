@@ -41,10 +41,10 @@ static void copy_and_location() {
     c.max_depth = 3;
     c.bind("a", a);
     c.bind("b", std::as_const(b));
-    c.select(ContextNode::static_class_info(), "short");
+    c.select(ContextNode::staticClassInfo(), "short");
     c.unknown_fields = UnknownFieldPolicy::DELEGATE;
     c.format_state = std::string("caller");
-    auto& cls = ContextNode::static_class_info();
+    auto& cls = ContextNode::staticClassInfo();
     auto& property = cls.property("value");
     auto field = c.at_field({&cls, &property, &property.type(), "V", 0});
     CHECK(field.max_depth == 3 && field.field.owner == &cls && field.field.name == "V");

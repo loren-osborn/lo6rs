@@ -21,12 +21,12 @@ LO6RS_END_CLASS()
 } // namespace
 
 bool narrow_reflection_contract() {
-    const auto& cls = NarrowActor::static_class_info();
+    const auto& cls = NarrowActor::staticClassInfo();
     auto object = cls.create();
     const auto& health = cls.property("health");
     const auto& increment = cls.method("increment");
     CObjectView view(*object);
-    if (!cls.is_published() || cls.parent() != &CObject::static_class_info() ||
+    if (!cls.isPublished() || cls.parent() != &CObject::staticClassInfo() ||
         health.get<int>(*object) != 5 || !view.alive())
         return false;
     health.set(*object, 6);

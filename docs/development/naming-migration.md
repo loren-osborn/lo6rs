@@ -437,6 +437,97 @@ These spellings were migrated as families, including overrides and dependent cal
 | `type_` | `m_pType` |
 | `component_` | `m_pComponent` |
 
+## Scope-sensitive members and reflection API
+
+Some legacy spellings mapped to different names according to whether they represented values, references or pointers. These mappings record the selected family changes rather than suggesting a global search-and-replace.
+
+| Previous | Current |
+| --- | --- |
+| `active_` | `active_indices` |
+| `active_` | `m_active` |
+| `add_managed_property` | `addManagedProperty` |
+| `add_metadata` | `addMetadata` |
+| `add_method` | `addMethod` |
+| `add_profile` | `addProfile` |
+| `add_property` | `addProperty` |
+| `add_property_metadata` | `addPropertyMetadata` |
+| `add_runtime_property` | `addRuntimeProperty` |
+| `applying_` | `m_applying` |
+| `begin_` | `m_begin` |
+| `c_` | `m_context` |
+| `class_info` | `classInfo` |
+| `collection_` | `m_collection` |
+| `collection_` | `m_pCollection` |
+| `const_` | `m_constAddress` |
+| `const_` | `m_isConst` |
+| `context_` | `m_context` |
+| `context_` | `m_pContext` |
+| `count_` | `m_count` |
+| `count_` | `m_pCount` |
+| `counts_` | `m_counts` |
+| `dynamic_` | `m_dynamic` |
+| `dynamic_` | `m_pDynamic` |
+| `element_type` | `elementType` |
+| `f_` | `m_configuration` |
+| `f_` | `m_format` |
+| `file_` | `m_file` |
+| `find_metadata` | `findMetadata` |
+| `framing_` | `m_framing` |
+| `framing_` | `m_pFraming` |
+| `generated_runtime_factory` | `generatedRuntimeFactory` |
+| `generated_unknown_factory` | `generatedUnknownFactory` |
+| `has_item_` | `m_pHasItem` |
+| `header_` | `m_header` |
+| `header_` | `m_pHeader` |
+| `in_` | `m_in` |
+| `index_` | `m_index` |
+| `index_` | `m_pIndex` |
+| `inferred_bases_` | `m_inferredBases` |
+| `initial_` | `m_initial` |
+| `inner_` | `m_pInner` |
+| `invoke_` | `m_invoke` |
+| `is_a` | `isA` |
+| `is_const` | `isConst` |
+| `is_published` | `isPublished` |
+| `is_runtime` | `isRuntime` |
+| `key_type` | `keyType` |
+| `lists_` | `m_lists` |
+| `m_end` | `m_pEnd` |
+| `m_item` | `m_pItem` |
+| `mapped_type` | `mappedType` |
+| `mark_recovery_only` | `markRecoveryOnly` |
+| `mark_runtime_extensible` | `markRuntimeExtensible` |
+| `max_` | `m_max` |
+| `metadata_values` | `metadataValues` |
+| `min_` | `m_min` |
+| `native_` | `m_pNative` |
+| `native_type` | `nativeType` |
+| `object_` | `m_object` |
+| `objects_` | `m_objects` |
+| `out_` | `m_out` |
+| `own_methods` | `ownMethods` |
+| `own_properties` | `ownProperties` |
+| `prefix_` | `m_pPrefix` |
+| `read_` | `m_read` |
+| `read_only` | `readOnly` |
+| `recovery_only` | `recoveryOnly` |
+| `require_unpublished` | `requireUnpublished` |
+| `result_` | `m_pResult` |
+| `result_` | `m_result` |
+| `runtime_address` | `runtimeAddress` |
+| `session_` | `m_pSession` |
+| `session_` | `m_session` |
+| `set_factory` | `setFactory` |
+| `set_generated_bridges` | `setGeneratedBridges` |
+| `source_` | `m_pSource` |
+| `source_` | `m_source` |
+| `static_class_info` | `staticClassInfo` |
+| `type_descriptor` | `typeDescriptor` |
+| `validate_factory_result` | `validateFactoryResult` |
+| `validate_property_metadata` | `validatePropertyMetadata` |
+| `validate_runtime_definition` | `validateRuntimeDefinition` |
+| `validate_runtime_instance` | `validateRuntimeInstance` |
+
 ## Qualification and remaining work
 
 The targeted core GCC regression set passes after both library-type and
@@ -452,3 +543,5 @@ Doxygen, and qualified mandatory naming checks remain outstanding.
 The next tranche migrated the listed reflection/serialization method families and private member spellings. Ten rebuilt core regression cases passed. Explicit string literals were compared against the preceding commit and did not change. Other method families, aggregate fields, local pointers and remaining generic types still need audit.
 
 At migration completion, rename this guide to `docs/development/naming-conventions.md`, update every inbound link, and revise it into a permanent conventions/reference page rather than an ongoing migration status report. Retain useful old-to-new API mappings as historical compatibility guidance. Do not mark the migration complete before the source, documentation and qualification gates are satisfied.
+
+The scope-sensitive tranche also passed the same ten rebuilt core tests, including generated bridge and unknown-class handling. The lexical string-literal check covered 187 changed C++ files without changed explicit string literals.

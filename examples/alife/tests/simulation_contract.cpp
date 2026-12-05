@@ -84,7 +84,7 @@ void test_dead_membership() {
     auto dead = game->creatures.front(); // external owner keeps it alive
     dead->energy = 1;
     auto companion = std::dynamic_pointer_cast<EcologicalCreature>(
-        create(false, &EcologicalCreature::static_class_info()));
+        create(false, &EcologicalCreature::staticClassInfo()));
     companion->id = game->next_id++;
     companion->x = 3;
     companion->y = 3;

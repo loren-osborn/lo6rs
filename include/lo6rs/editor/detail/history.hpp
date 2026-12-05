@@ -18,7 +18,7 @@ class History {
     memory::Vector<Batch> m_undo, m_redo;
     Batch m_pending;
     HistoryRetention m_retention = HistoryRetention::RETAIN;
-    bool m_grouping = false, applying_ = false;
+    bool m_grouping = false, m_applying = false;
     enum class Replay { undo, redo };
     struct CMutationScope {
         bool& flag;
@@ -72,7 +72,7 @@ public:
 
     /// Reserve storage for rollback or retained history before mutating.
     void record(Change change) {
-        CMutationScope scope(applying_);
+        CMutationScope scope(m_applying);
         if (m_grouping) {
             m_pending.reserve(m_pending.size() + 1);
             change.apply(change.after, change.before);
@@ -89,7 +89,7 @@ public:
             change.apply(change.after, change.before);
     }
     void require_no_group() const {
-        if (applying_)
+        if (m_applying)
             throw std::logic_error("reentrant editor mutation");
         if (m_grouping)
             throw std::logic_error("operation not supported inside editor transaction");
@@ -106,7 +106,7 @@ public:
         } catch (...) {
             m_grouping = false;
             try {
-                CMutationScope scope(applying_);
+                CMutationScope scope(m_applying);
                 apply_batch(m_pending, Replay::undo);
             } catch (...) {
                 m_pending.clear();
@@ -130,7 +130,7 @@ public:
     }
     bool undo() {
         require_no_group();
-        CMutationScope scope(applying_);
+        CMutationScope scope(m_applying);
         if (m_undo.empty())
             return false;
         m_redo.reserve(m_redo.size() + 1);
@@ -141,7 +141,7 @@ public:
     }
     bool redo() {
         require_no_group();
-        CMutationScope scope(applying_);
+        CMutationScope scope(m_applying);
         if (m_redo.empty())
             return false;
         m_undo.reserve(m_undo.size() + 1);

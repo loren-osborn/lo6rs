@@ -20,7 +20,7 @@ struct Codec<T, F> {
         auto child = c;
         --child.max_depth;
         if (child.write_object_edge) {
-            if (child.write_object_edge(s, {&v, ObjectEdgeKind::EMBEDDED, &T::static_class_info},
+            if (child.write_object_edge(s, {&v, ObjectEdgeKind::EMBEDDED, &T::staticClassInfo},
                                         child))
                 throw Error("embedded value cannot be represented by an object identity");
         } else
@@ -43,7 +43,7 @@ struct Codec<T, F> {
 // available for compatibility, including ignore/delegate policies.
 inline void read_object_strict(std::istream& s, CObject& object, const Format& f,
                                const Context& options = {}) {
-    if (object.class_info().recovery_only() ||
+    if (object.classInfo().recoveryOnly() ||
         (object.genericData() && object.genericData()->unknown_class_name))
         throw Error("strict reconstruction requires an authoritative object class");
     read_object(s, object, f, detail::strict_read_options(options));
@@ -76,7 +76,7 @@ public:
         return true;
     }
     ClassAccessor classAccessor() const noexcept override {
-        return &T::static_class_info;
+        return &T::staticClassInfo;
     }
     const CObject* objectReferenceFromValue(const memory::any& a, bool constant) const override {
         if (constant)
@@ -87,7 +87,7 @@ public:
         auto& object = *static_cast<const T*>(p);
         if (typeid(object) != typeid(T))
             throw std::invalid_argument("inline object must have exact type");
-        for (auto prop : object.class_info().properties())
+        for (auto prop : object.classInfo().properties())
             prop->type().validate(prop->address(object));
     }
 };

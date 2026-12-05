@@ -15,7 +15,7 @@ template <class T, class Tag = T> class CList final : public CListBase {
         T value;
     };
     memory::Vector<memory::UniquePtr<Entry>> m_entries;
-    std::size_t count_{};
+    std::size_t m_count{};
     TypedType<T> m_pElement;
     bool m_genericEdits;
     const Entry& entry(std::int32_t i) const {
@@ -32,7 +32,7 @@ public:
             throw std::invalid_argument("null list element descriptor");
     }
     std::size_t size() const noexcept override {
-        return count_;
+        return m_count;
     }
     std::vector<std::int32_t> ids() const override {
         std::vector<std::int32_t> r;
@@ -54,7 +54,7 @@ public:
     const void* item_address(std::int32_t i) const override {
         return &entry(i).value;
     }
-    const CType& element_type() const noexcept override {
+    const CType& elementType() const noexcept override {
         return *m_pElement;
     }
     const T& at(index_type i) const {
@@ -86,7 +86,7 @@ public:
         m_pElement->validate(&value);
         auto i = static_cast<std::int32_t>(m_entries.size());
         m_entries.push_back(memory::make_unique<Entry>(Entry{std::move(n), std::move(value)}));
-        ++count_;
+        ++m_count;
         return index_type{i};
     }
     bool editable() const noexcept override {
@@ -114,7 +114,7 @@ public:
         if (!valid(i))
             throw std::out_of_range("invalid list index");
         m_entries[static_cast<std::size_t>(i.value())].reset();
-        --count_;
+        --m_count;
     }
 };
 } // namespace lo6rs

@@ -48,7 +48,7 @@ int main() {
     try {
         auto point = point_type(integer_type<int>(-100, 100, 5));
         CHECK(memory::any_cast<CPoint2<int>>(point->defaultValue()) == CPoint2<int>{5, 5});
-        CHECK(point->element_type()->numericBounds()->maximum == 100);
+        CHECK(point->elementType()->numericBounds()->maximum == 100);
         CHECK(memory::any_cast<CPoint2<int>>(point->compose({-1, 2})) == CPoint2<int>{-1, 2});
         THROWS(point->compose({1, 101}));
         THROWS(point->compose({1}));

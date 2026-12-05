@@ -14,17 +14,17 @@ namespace lo6rs::serialization::binary_detail {
 /// Document-local ordered string pool. Views are borrowed until the pool changes.
 class StringDictionary final : public CStreamStringPool {
     BinaryOffsetEncoding m_offsetsEncoding;
-    const CStreamIndexCodec& index_;
+    const CStreamIndexCodec& m_index;
     memory::Vector<std::size_t> m_offsets;
     std::string m_blob;
     CStreamDictionary<memory::String, memory::CStringHash, std::equal_to<>> m_strings;
     void put_index(std::ostream& out, std::size_t n) const {
-        index_.write(out, n);
+        m_index.write(out, n);
     }
 
 public:
     StringDictionary(BinaryOffsetEncoding offsets_encoding, const CStreamIndexCodec& index)
-        : m_offsetsEncoding(offsets_encoding), index_(index) {}
+        : m_offsetsEncoding(offsets_encoding), m_index(index) {}
     std::size_t intern_string(std::string_view value, const Context& c) override {
         if (value.size() > c.max_string)
             throw Error("binary string limit exceeded");
@@ -77,7 +77,7 @@ public:
         if (bytes.size() > c.max_graph_bytes)
             throw Error("binary string dictionary byte limit exceeded");
         std::istringstream in{std::string(bytes)};
-        auto n = read_dictionary_count(in, index_, c);
+        auto n = read_dictionary_count(in, m_index, c);
         auto width = m_offsetsEncoding == BinaryOffsetEncoding::FIXED32 ? 4u : 8u;
         if (n >= bytes.size() / width)
             throw Error("truncated binary string directory");

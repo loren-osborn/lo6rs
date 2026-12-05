@@ -18,19 +18,19 @@ struct Node final : CObject {
     std::optional<CSerializedMetadata> raw_metadata;
     LO6RS_DECLARE_CLASS(Node, CObject);
 };
-inline const CClassInfo& Node::static_class_info() {
+inline const CClassInfo& Node::staticClassInfo() {
     static const auto info = []() {
         auto p = std::make_unique<CClassInfo>(Name{"lo6rs::metadata::Node", "Metadata Node"},
-                                              &CObject::static_class_info());
-        p->add_property(Name{"programmatic", "Programmatic Name"}, &Node::programmatic,
+                                              &CObject::staticClassInfo());
+        p->addProperty(Name{"programmatic", "Programmatic Name"}, &Node::programmatic,
                         string_type());
-        p->add_property(Name{"human", "Human-readable Name"}, &Node::human, string_type());
-        p->add_property(Name{"kind", "Kind"}, &Node::kind, string_type());
-        p->add_property(Name{"details", "Details"}, &Node::details,
+        p->addProperty(Name{"human", "Human-readable Name"}, &Node::human, string_type());
+        p->addProperty(Name{"kind", "Kind"}, &Node::kind, string_type());
+        p->addProperty(Name{"details", "Details"}, &Node::details,
                         sequence_type<std::string>(string_type()));
-        p->add_property(Name{"children", "Children"}, &Node::children,
+        p->addProperty(Name{"children", "Children"}, &Node::children,
                         sequence_type<const Node*>(object_pointer_type<const Node>(false)));
-        p->add_property(Name{"references", "References"}, &Node::references,
+        p->addProperty(Name{"references", "References"}, &Node::references,
                         sequence_type<const Node*>(object_pointer_type<const Node>(false)));
         lo6rs::detail::register_native_class(*p, true);
         return p;
@@ -38,12 +38,12 @@ inline const CClassInfo& Node::static_class_info() {
     return *info;
 }
 namespace detail {
-inline const auto* const node_registration = &Node::static_class_info();
+inline const auto* const node_registration = &Node::staticClassInfo();
 }
 class Snapshot {
     memory::Vector<std::unique_ptr<Node>> m_nodes;
     memory::UnorderedMap<const CClassInfo*, Node*> m_classes;
-    memory::UnorderedMap<const CListBase*, Node*> lists_;
+    memory::UnorderedMap<const CListBase*, Node*> m_lists;
     Node& make(std::string p, std::string h, std::string k, Node* parent = nullptr) {
         auto n = std::make_unique<Node>();
         n->programmatic = std::move(p);
@@ -109,15 +109,15 @@ class Snapshot {
             make(choice, "choice", n);
         if (auto cls = t.referencedClass(); cls && m_classes.contains(cls))
             n.references.push_back(m_classes.at(cls));
-        if (auto list = t.targetList(); list && lists_.contains(list))
-            n.references.push_back(lists_.at(list));
-        if (auto e = t.element_type())
+        if (auto list = t.targetList(); list && m_lists.contains(list))
+            n.references.push_back(m_lists.at(list));
+        if (auto e = t.elementType())
             type(*e, n);
-        if (auto key = t.key_type()) {
+        if (auto key = t.keyType()) {
             auto& child = make("key", "Key", "associative key", &n);
             type(*key, child);
         }
-        if (auto value = t.mapped_type()) {
+        if (auto value = t.mappedType()) {
             auto& child = make("mapped", "Mapped value", "associative value", &n);
             type(*value, child);
         }
@@ -183,13 +183,13 @@ public:
         // Resolve lazily constructed list accessors before taking the registry snapshot.
         auto prepare = [&](auto&& self, const CType& t) -> void {
             (void)t.targetList();
-            if (auto e = t.element_type())
+            if (auto e = t.elementType())
                 self(self, *e);
         };
         for (auto cls : class_registry()) {
-            for (auto& p : cls->own_properties())
+            for (auto& p : cls->ownProperties())
                 prepare(prepare, p.type());
-            for (auto& m : cls->own_methods()) {
+            for (auto& m : cls->ownMethods()) {
                 prepare(prepare, m.return_type());
                 for (auto& a : m.parameters())
                     prepare(prepare, *a.type);
@@ -202,27 +202,27 @@ public:
         // Snapshot current registry entries.
         auto registered_lists = list_registry();
         for (auto list : registered_lists)
-            lists_.emplace(list, &make(list->name(), "list", lists));
+            m_lists.emplace(list, &make(list->name(), "list", lists));
         for (auto cls : class_registry()) {
             auto& n = *m_classes.at(cls);
             n.details.push_back(cls->constructible() ? "constructible" : "not constructible");
             if (auto p = cls->parent())
                 n.references.push_back(m_classes.at(p));
-            attributes(cls->metadata_values(), MetadataTarget::CLASS_DEFINITION, n);
-            for (auto& prop : cls->own_properties()) {
+            attributes(cls->metadataValues(), MetadataTarget::CLASS_DEFINITION, n);
+            for (auto& prop : cls->ownProperties()) {
                 auto& p = make(prop.name(), "property", n);
                 p.details.push_back(prop.presentation() == PropertyPresentation::HIDDEN ? "hidden"
                                     : prop.presentation() == PropertyPresentation::NON_EDITABLE
                                         ? "non-editable"
                                         : "normal");
-                if (prop.is_runtime())
+                if (prop.isRuntime())
                     p.details.push_back("storage: runtime");
                 type(prop.type(), p);
-                attributes(prop.metadata_values(), MetadataTarget::PROPERTY, p);
+                attributes(prop.metadataValues(), MetadataTarget::PROPERTY, p);
             }
-            for (auto& method : cls->own_methods()) {
+            for (auto& method : cls->ownMethods()) {
                 auto& m = make(method.name(), "method", n);
-                m.details.push_back(method.is_const() ? "const" : "mutable");
+                m.details.push_back(method.isConst() ? "const" : "mutable");
                 if (method.is_runtime_extensible())
                     m.details.push_back(method.requires_runtime_implementation()
                                             ? "runtime override: required"
@@ -251,8 +251,8 @@ public:
             }
         }
         for (auto list : registered_lists) {
-            auto& n = *lists_.at(list);
-            type(list->element_type(), n);
+            auto& n = *m_lists.at(list);
+            type(list->elementType(), n);
             for (auto id : list->ids()) {
                 auto& item = make(list->item_name(id), "list entry", n);
                 item.details.push_back("index: " + std::to_string(id));

@@ -13,9 +13,9 @@
 namespace lo6rs::serialization::binary_detail {
 /// Document-local class dictionary. Stored schemas are evidence, not native factories.
 class CClassDictionary {
-    const CBinaryConfiguration& f_;
-    const CStreamIndexCodec& index_;
-    const CStreamFieldCodec& framing_;
+    const CBinaryConfiguration& m_configuration;
+    const CStreamIndexCodec& m_index;
+    const CStreamFieldCodec& m_framing;
     const StreamValueSession& m_values;
     memory::Vector<CBinaryClassLayout> m_classes;
     memory::Vector<CBinaryPropertyLayout> m_dynamicTypes;
@@ -27,10 +27,10 @@ class CClassDictionary {
     detail::CLimitedOutput m_classLimit;
     std::ostream m_classOut;
     void put_index(std::ostream& s, std::size_t n) const {
-        index_.write(s, n);
+        m_index.write(s, n);
     }
     std::size_t get_index(std::istream& s) const {
-        return index_.read(s);
+        return m_index.read(s);
     }
 
     void write_string(std::ostream& out, std::string_view value, const Context& c,
@@ -59,10 +59,10 @@ class CClassDictionary {
         CBinaryTypeLayout t{read_string(in, c, BinaryStringRole::SCHEMA), {}, {}};
         if (t.tag.empty())
             throw Error("empty binary type tag");
-        auto n = read_dictionary_count(in, index_, c);
+        auto n = read_dictionary_count(in, m_index, c);
         for (std::size_t i = 0; i < n; ++i)
             t.settings.push_back(read_string(in, c, BinaryStringRole::SCHEMA));
-        n = read_dictionary_count(in, index_, c);
+        n = read_dictionary_count(in, m_index, c);
         for (std::size_t i = 0; i < n; ++i)
             t.children.push_back(shape_read(in, c, depth - 1));
         return t;
@@ -76,7 +76,7 @@ class CClassDictionary {
         for (std::size_t i = inherited; i < selected.size(); ++i) {
             auto& field = selected[i];
             auto& type = field.type();
-            result.push_back({std::string(field.name), describe(type, f_, c, c.max_depth)});
+            result.push_back({std::string(field.name), describe(type, m_configuration, c, c.max_depth)});
         }
         return result;
     }
@@ -119,10 +119,10 @@ class CClassDictionary {
         return id;
     }
     std::uint32_t version(std::string_view name, const Context& c) const {
-        if (f_.class_version)
-            return f_.class_version(known_class(name, c));
-        auto i = f_.class_versions.find(std::string(name));
-        if (i == f_.class_versions.end())
+        if (m_configuration.class_version)
+            return m_configuration.class_version(known_class(name, c));
+        auto i = m_configuration.class_versions.find(std::string(name));
+        if (i == m_configuration.class_versions.end())
             throw Error("missing external binary class version: " + std::string(name));
         return i->second;
     }
@@ -158,24 +158,24 @@ public:
     CClassDictionary(const CBinaryConfiguration& f, const CStreamIndexCodec& index,
                     const CStreamFieldCodec& framing, const StreamValueSession& values,
                     const Context& limits)
-        : f_(f), index_(index), framing_(framing), m_values(values),
+        : m_configuration(f), m_index(index), m_framing(framing), m_values(values),
           m_classRemaining(limits.max_graph_bytes), m_classLimit(&m_classBuffer, m_classRemaining),
           m_classOut(&m_classLimit) {}
     void write_class(std::ostream& out, std::string_view name, const Context& c,
                      const RecoveryProvenance* recovery) {
-        if (f_.schemas == BinarySchemaSource::EMBEDDED) {
+        if (m_configuration.schemas == BinarySchemaSource::EMBEDDED) {
             put_index(out,
                       name.empty()
                           ? 0
                           : register_class(known_class(name, c), c, c.max_depth, recovery) + 1);
         } else {
             write_string(out, name, c, BinaryStringRole::CLASS_NAME);
-            if (!name.empty() && f_.schemas == BinarySchemaSource::VERSIONED_EXTERNAL)
+            if (!name.empty() && m_configuration.schemas == BinarySchemaSource::VERSIONED_EXTERNAL)
                 put_index(out, version(name, c));
         }
     }
     std::string read_class(std::istream& in, const Context& c) {
-        if (f_.schemas == BinarySchemaSource::EMBEDDED) {
+        if (m_configuration.schemas == BinarySchemaSource::EMBEDDED) {
             auto id = get_index(in);
             if (!id)
                 return {};
@@ -184,14 +184,14 @@ public:
             return m_classes[id - 1].name;
         }
         auto name = read_string(in, c, BinaryStringRole::CLASS_NAME);
-        if (!name.empty() && f_.schemas == BinarySchemaSource::VERSIONED_EXTERNAL &&
+        if (!name.empty() && m_configuration.schemas == BinarySchemaSource::VERSIONED_EXTERNAL &&
             get_index(in) != version(name, c))
             throw Error("external binary class version mismatch: " + name);
         return name;
     }
     void register_object(const CClassInfo& cls, const Context& c,
                          const RecoveryProvenance* recovery) {
-        if (f_.schemas == BinarySchemaSource::EMBEDDED)
+        if (m_configuration.schemas == BinarySchemaSource::EMBEDDED)
             (void)register_class(cls, c, c.max_depth, recovery);
     }
     /// Cache a profile-specific native field plan only after full reconciliation.
@@ -199,7 +199,7 @@ public:
                                                   const RecoveryProvenance* recovery,
                                                   StreamDirection direction) {
         const bool writing_recovery = recovery && direction == StreamDirection::WRITE;
-        if (f_.schemas != BinarySchemaSource::EMBEDDED)
+        if (m_configuration.schemas != BinarySchemaSource::EMBEDDED)
             return nullptr;
         if (auto i = m_plans.find(&cls); i != m_plans.end())
             return &i->second;
@@ -227,8 +227,8 @@ public:
             auto i = std::find_if(native.begin(), native.end(),
                                   [&](auto& field) { return field.name == p->name; });
             if (i == native.end()) {
-                if (f_.evolution != BinarySchemaEvolution::COMPATIBLE ||
-                    framing_.skipping() != StreamFieldSkipping::SUPPORTED ||
+                if (m_configuration.evolution != BinarySchemaEvolution::COMPATIBLE ||
+                    m_framing.skipping() != StreamFieldSkipping::SUPPORTED ||
                     (c.unknown_fields != UnknownFieldPolicy::IGNORE && !writing_recovery &&
                      !(recovery && c.unknown_fields == UnknownFieldPolicy::PRESERVE)))
                     throw Error("unrecognized binary property: " + p->name);
@@ -238,12 +238,12 @@ public:
                                 p->name);
             } else {
                 auto& type = i->adapter ? *i->adapter->type : i->property->type();
-                if (p->type != describe(type, f_, c, c.max_depth))
+                if (p->type != describe(type, m_configuration, c, c.max_depth))
                     throw Error("incompatible binary property type: " + p->name);
             }
             order.push_back(p->name);
         }
-        if (f_.evolution == BinarySchemaEvolution::EXACT &&
+        if (m_configuration.evolution == BinarySchemaEvolution::EXACT &&
             (native.size() != order.size() ||
              !std::equal(native.begin(), native.end(), order.begin(),
                          [](auto& field, auto& n) { return field.name == n; })))
@@ -266,7 +266,7 @@ public:
         put_index(out, types.size());
         for (auto& t : types) {
             write_string(out, t.tag, c, BinaryStringRole::SCHEMA);
-            shape_write(out, describe(*t.type, f_, c, c.max_depth), c, c.max_depth);
+            shape_write(out, describe(*t.type, m_configuration, c, c.max_depth), c, c.max_depth);
         }
         if (!out)
             throw Error("binary class dictionary byte limit exceeded");
@@ -274,7 +274,7 @@ public:
     }
     void decode_classes(std::string_view bytes, const Context& c, bool dynamic_enabled) {
         std::istringstream in{std::string(bytes)};
-        auto n = read_dictionary_count(in, index_, c);
+        auto n = read_dictionary_count(in, m_index, c);
         for (std::size_t i = 0; i < n; ++i) {
             auto name = read_string(in, c, BinaryStringRole::CLASS_NAME);
             auto parent = get_index(in);
@@ -284,7 +284,7 @@ public:
             CBinaryClassLayout cls{std::move(name),
                                   parent ? std::optional<std::size_t>(parent - 1) : std::nullopt,
                                   {}};
-            auto size = read_dictionary_count(in, index_, c);
+            auto size = read_dictionary_count(in, m_index, c);
             for (std::size_t j = 0; j < size; ++j) {
                 auto field = read_string(in, c, BinaryStringRole::SCHEMA);
                 if (field.empty() || (dynamic_enabled && field == dynamic_section_name))
@@ -295,7 +295,7 @@ public:
             memory::Vector<const CBinaryPropertyLayout*> flattened;
             flatten(i, flattened, c, c.max_depth);
         }
-        auto types = read_dictionary_count(in, index_, c);
+        auto types = read_dictionary_count(in, m_index, c);
         memory::UnorderedSet<std::string> tags;
         for (std::size_t i = 0; i < types; ++i) {
             auto tag = read_string(in, c, BinaryStringRole::SCHEMA);
@@ -311,10 +311,10 @@ public:
         auto schema = dynamic_property_schema();
         for (auto& t : m_dynamicTypes) {
             auto native = schema ? schema->find(t.name) : nullptr;
-            if (!native || t.type != describe(*native->type, f_, c, c.max_depth))
+            if (!native || t.type != describe(*native->type, m_configuration, c, c.max_depth))
                 throw Error("incompatible binary dynamic property type: " + t.name);
         }
-        if (f_.evolution == BinarySchemaEvolution::EXACT && schema &&
+        if (m_configuration.evolution == BinarySchemaEvolution::EXACT && schema &&
             schema->types().size() != m_dynamicTypes.size())
             throw Error("exact binary dynamic type vocabulary mismatch");
     }

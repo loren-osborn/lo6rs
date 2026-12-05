@@ -21,7 +21,7 @@ template <class M> class CAssociativeType final : public CNativeType<M> {
 public:
     CAssociativeType(TypedType<K> key, TypedType<V> mapped)
         : m_pKey(std::move(key)), m_pMapped(std::move(mapped)) {
-        if (!m_pKey || !m_pMapped || m_pKey->classAccessor() || m_pKey->element_type() ||
+        if (!m_pKey || !m_pMapped || m_pKey->classAccessor() || m_pKey->elementType() ||
             m_pKey->kind() == TypeKind::REFERENCE || m_pKey->kind() == TypeKind::POINTER ||
             m_pKey->kind() == TypeKind::LIST_ITEM || m_pKey->kind() == TypeKind::OBJECT)
             throw std::invalid_argument("invalid associative key or mapped descriptor");
@@ -32,10 +32,10 @@ public:
     bool orderedKeys() const noexcept override {
         return serialization::detail::ordered_associative<M>;
     }
-    const CType* key_type() const noexcept override {
+    const CType* keyType() const noexcept override {
         return m_pKey.get();
     }
-    const CType* mapped_type() const noexcept override {
+    const CType* mappedType() const noexcept override {
         return m_pMapped.get();
     }
     bool equals(const CType& other) const noexcept override {

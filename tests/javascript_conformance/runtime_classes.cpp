@@ -15,8 +15,8 @@ static std::unique_ptr<CObject>
 define_script_decision(const std::shared_ptr<RuntimeScriptHost>& host, const char* class_name,
                        std::string function_name, int threshold) {
     auto definition = std::make_unique<CRuntimeDefinedClass>(Name{class_name, class_name},
-                                                             &NativeDecision::static_class_info());
-    definition->add_runtime_property(Name{"threshold", "Threshold"},
+                                                             &NativeDecision::staticClassInfo());
+    definition->addRuntimeProperty(Name{"threshold", "Threshold"},
                                      integer_type<int>(0, 100, threshold));
     definition->implement_method(
         "decide",
@@ -26,7 +26,7 @@ define_script_decision(const std::shared_ptr<RuntimeScriptHost>& host, const cha
             auto active = weak.lock();
             if (!active)
                 throw std::runtime_error("runtime script host expired");
-            const auto& signature = receiver.read().class_info().method("decide");
+            const auto& signature = receiver.read().classInfo().method("decide");
             auto token = active->session.bind(receiver.read());
             return active->session.invoke_callable(
                 [&](const Array& values) {
@@ -52,13 +52,13 @@ void runtime_script_dispatch() {
     auto& b = dynamic_cast<const NativeDecision&>(*grazer);
     CHECK(typeid(a) == typeid(b));
     CHECK(a.decide(15) == 2 && b.decide(15) == 3);
-    hunter->class_info().property("threshold").set(*hunter, 30);
+    hunter->classInfo().property("threshold").set(*hunter, 30);
     CHECK(a.decide(15) == 1);
-    CHECK(lo6rs::memory::any_cast<int>(a.class_info().method("decide").invoke(a, {15})) == 1);
+    CHECK(lo6rs::memory::any_cast<int>(a.classInfo().method("decide").invoke(a, {15})) == 1);
     THROWS(a.decide(101));
     host->engine.evaluate("hunt=function(self,energy){self.threshold=0;return 1;}; void 0;");
     THROWS(a.decide(15));
-    CHECK(hunter->class_info().property("threshold").get<int>(*hunter) == 30);
+    CHECK(hunter->classInfo().property("threshold").get<int>(*hunter) == 30);
     host->engine.evaluate("hunt=function(){return 999;}; void 0;");
     THROWS(a.decide(15));
     CHECK(b.decide(15) == 3);
@@ -81,7 +81,7 @@ void script_class_declarations() {
                 throw std::invalid_argument("unavailable script engine");
             return active->retain_global_callable(name);
         });
-    declarations->allow_base(NativeDecision::static_class_info());
+    declarations->allow_base(NativeDecision::staticClassInfo());
     declarations->allow_type<int>("threshold", [](Session& s, const std::optional<Value>& initial) {
         auto type = integer_type<int>(0, 100);
         return initial ? integer_type<int>(
@@ -131,7 +131,7 @@ void script_class_declarations() {
         std::stringstream stream;
         serialization::write_tree(stream, *a, *f);
         auto restored = serialization::read_tree_strict(stream, *f);
-        CHECK(&restored->class_info() == hunter);
+        CHECK(&restored->classInfo() == hunter);
         CHECK(dynamic_cast<NativeDecision&>(*restored).decide(15) == 1);
         CHECK(hunter->property("threshold").get<int>(*restored) == 30);
     }

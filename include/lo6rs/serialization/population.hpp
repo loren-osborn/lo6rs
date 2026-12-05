@@ -17,11 +17,11 @@ class CUnknownPopulationBuilder {
         if (type.kind() == TypeKind::OBJECT)
             return true;
         if (type.kind() == TypeKind::ASSOCIATIVE)
-            return depth > 2 && contains_inline(*type.mapped_type(), depth - 2);
+            return depth > 2 && contains_inline(*type.mappedType(), depth - 2);
         if (type.kind() != TypeKind::ARRAY && type.kind() != TypeKind::SEQUENCE &&
             type.kind() != TypeKind::OPTIONAL)
             return false;
-        auto element = type.element_type();
+        auto element = type.elementType();
         return element && contains_inline(*element, depth - 1);
     }
     using PopulationNodes = memory::Vector<CObject*>;
@@ -41,13 +41,13 @@ class CUnknownPopulationBuilder {
         }
         if (type.kind() == TypeKind::ASSOCIATIVE) {
             type.visitMappedValues(address, [&](void* value) {
-                collect_value(*type.mapped_type(), value, c, depth - 2, nodes, seen);
+                collect_value(*type.mappedType(), value, c, depth - 2, nodes, seen);
             });
             return;
         }
         auto n = type.elementCount(address);
         for (std::size_t i = 0; i < n; ++i)
-            collect_value(*type.element_type(), type.elementAddress(address, i), c, depth - 1,
+            collect_value(*type.elementType(), type.elementAddress(address, i), c, depth - 1,
                           nodes, seen);
     }
     static void collect_fields(CObject& object, const Context& c, std::size_t depth,
@@ -55,7 +55,7 @@ class CUnknownPopulationBuilder {
         if (!depth)
             return;
         auto data = object.genericData();
-        for (auto& field : detail::fields(object.class_info(), c)) {
+        for (auto& field : detail::fields(object.classInfo(), c)) {
             // Custom adapters need not represent a native member. Omitted fields
             // of a placeholder are defaults, not instances from the document.
             if (!field.property || (data && data->unknown_class_name &&
@@ -66,8 +66,8 @@ class CUnknownPopulationBuilder {
             if (contains_inline(type, depth))
                 collect_value(type, field.property->address(object), c, depth, nodes, seen);
         }
-        if (object.dynamic_)
-            for (auto& entry : object.dynamic_->m_entries)
+        if (object.m_pDynamic)
+            for (auto& entry : object.m_pDynamic->m_entries)
                 collect_value(entry.value.type(), const_cast<void*>(entry.value.address()), c,
                               depth, nodes, seen);
     }
@@ -102,7 +102,7 @@ class CUnknownPopulationBuilder {
             if (!data)
                 continue;
             const auto* native =
-                data->unknown_class_name ? data->unknown_base : &node->class_info();
+                data->unknown_class_name ? data->unknown_base : &node->classInfo();
             auto [index, inserted] = [&]() -> std::pair<std::size_t, bool> {
                 if (data->unknown_class_name) {
                     auto [it, fresh] =
@@ -148,7 +148,7 @@ class CUnknownPopulationBuilder {
         // without allocating empty GenericData or altering their serialization.
         for (auto& node : m_nodes)
             if (!node->m_pGeneric || !node->m_pGeneric->unknown_class_name)
-                if (auto it = authoritative.find(&node->class_info()); it != authoritative.end())
+                if (auto it = authoritative.find(&node->classInfo()); it != authoritative.end())
                     ++populations[it->second].definitions->instance_count;
         return populations;
     }

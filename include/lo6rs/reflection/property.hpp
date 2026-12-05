@@ -12,8 +12,8 @@ namespace detail {
 // is identified by its published property descriptor, not its name or offset.
 class CRuntimePropertyAccess {
     friend class ::lo6rs::CProperty;
-    virtual void* runtime_address(const CProperty&) = 0;
-    virtual const void* runtime_address(const CProperty&) const = 0;
+    virtual void* runtimeAddress(const CProperty&) = 0;
+    virtual const void* runtimeAddress(const CProperty&) const = 0;
 
 protected:
     virtual ~CRuntimePropertyAccess() = default;
@@ -30,7 +30,7 @@ class CProperty {
     TypePtr m_pType;
     PropertyPresentation m_presentation;
     std::function<void*(CObject&)> m_mutable;
-    std::function<const void*(const CObject&)> const_;
+    std::function<const void*(const CObject&)> m_constAddress;
     std::function<void(CObject&, const memory::any&)> m_setter;
     bool m_runtime = false;
     CProperty(Name name, TypePtr type, PropertyPresentation presentation)
@@ -55,7 +55,7 @@ public:
           m_mutable([member](CObject& obj) -> void* {
               return std::addressof(dynamic_cast<C&>(obj).*member);
           }),
-          const_([member](const CObject& obj) -> const void* {
+          m_constAddress([member](const CObject& obj) -> const void* {
               return std::addressof(dynamic_cast<const C&>(obj).*member);
           }) {
         m_name.validate();
@@ -86,10 +86,10 @@ public:
         else
             m_pType->restoreValue(address(obj), value);
     }
-    const MetadataValues& metadata_values() const noexcept {
+    const MetadataValues& metadataValues() const noexcept {
         return m_metadata;
     }
-    const CMetadataValue* find_metadata(std::string_view key) const noexcept {
+    const CMetadataValue* findMetadata(std::string_view key) const noexcept {
         return find_metadata_value(m_metadata, key);
     }
     const CMetadataValue& metadata(std::string_view key) const {
@@ -104,10 +104,10 @@ public:
     const CType& type() const noexcept {
         return *m_pType;
     }
-    bool is_runtime() const noexcept {
+    bool isRuntime() const noexcept {
         return m_runtime;
     }
-    TypePtr type_descriptor() const noexcept {
+    TypePtr typeDescriptor() const noexcept {
         return m_pType;
     }
     void* address(CObject& obj) const {
@@ -116,15 +116,15 @@ public:
         auto* storage = dynamic_cast<detail::CRuntimePropertyAccess*>(&obj);
         if (!storage)
             throw std::invalid_argument("object has no runtime property storage");
-        return storage->runtime_address(*this);
+        return storage->runtimeAddress(*this);
     }
     const void* address(const CObject& obj) const {
         if (!m_runtime)
-            return const_(obj);
+            return m_constAddress(obj);
         auto* storage = dynamic_cast<const detail::CRuntimePropertyAccess*>(&obj);
         if (!storage)
             throw std::invalid_argument("object has no runtime property storage");
-        return storage->runtime_address(*this);
+        return storage->runtimeAddress(*this);
     }
     // Relative to the complete live object, including inherited properties.
     std::size_t offset(const CObject& obj) const {
@@ -137,12 +137,12 @@ public:
         assign(obj, m_pType->defaultValue());
     }
     template <class T> const T& get(const CObject& obj) const {
-        if (m_pType->native_type() != typeid(T))
+        if (m_pType->nativeType() != typeid(T))
             throw std::invalid_argument("property native type mismatch");
         return *static_cast<const T*>(address(obj));
     }
     template <class T> void set(CObject& obj, const T& value) const {
-        if (m_pType->native_type() != typeid(T))
+        if (m_pType->nativeType() != typeid(T))
             throw std::invalid_argument("property native type mismatch");
         if constexpr (std::is_same_v<T, std::decay_t<T>> && !std::is_same_v<T, memory::any>) {
             if (!m_setter && m_pType->supportsDirectNativeAssignment()) {

@@ -45,7 +45,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
         metadata::Snapshot snapshot;
         editor::Session inspector;
         snapshot.attach(inspector);
-        require(inspector.read_only() && &inspector.inspect() == &snapshot.root(),
+        require(inspector.readOnly() && &inspector.inspect() == &snapshot.root(),
                 "metadata is not read-only");
         require(!levels().resident(index) && levels().count(index) == 1,
                 "metadata inspection loaded or retained a level");
@@ -126,7 +126,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 auto recovery = context();
                 recovery.allow_unknown_graph_class = [](std::string_view name,
                                                         const CClassInfo& base) {
-                    return name == "Future wall" && &base == &Terrain::static_class_info();
+                    return name == "Future wall" && &base == &Terrain::staticClassInfo();
                 };
                 recovery.unknown_classes = UnknownClassPolicy::PRESERVE;
                 recovery.unknown_property_candidates =
@@ -202,7 +202,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 auto asset_initial = encode(asset_source, format<Text>(), true);
                 const CObject* asset_roots[] = {&asset_source, &bookmark};
                 auto asset_context = context();
-                asset_context.select(LevelSettings::static_class_info(), "asset-header");
+                asset_context.select(LevelSettings::staticClassInfo(), "asset-header");
                 const auto& asset_format = format<AssetHeaderBinary>();
                 auto asset = encode_tree_section(asset_roots, asset_format, asset_context);
                 std::istringstream asset_stream(asset + tail, std::ios::binary);
@@ -368,7 +368,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                         "embedded and owning levels did not share a recovery population");
                 auto* rating = baseline->unknown_definitions->find("Future rating");
                 require(rating && rating->observed_instances == 2 && rating->suggested_type &&
-                            rating->suggested_type->native_type() == typeid(double),
+                            rating->suggested_type->nativeType() == typeid(double),
                         "whole-level population rating inference failed");
                 require(baseline->properties.front().promoted->get<double>() == 12 &&
                             running->properties.front().promoted->get<double>() == 2.5,

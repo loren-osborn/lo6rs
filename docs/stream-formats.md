@@ -112,7 +112,7 @@ int main() {
     assert(replay.str() == original);
     // A later profile adds a field not present in the ordinary profile.
     Context future;
-    future.select(Actor::static_class_info(), "future");
+    future.select(Actor::staticClassInfo(), "future");
     const auto& binary = default_stream_binary();
     auto future_body = binary.encode_object(actor, future);
     std::istringstream future_input(future_body);

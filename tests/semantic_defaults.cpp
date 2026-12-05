@@ -174,7 +174,7 @@ int main() {
         CountedValue::copies = 0;
         CRuntimeValue explicit_runtime(explicit_default);
         CHECK(explicit_runtime.get<CountedValue>().number == 81 && CountedValue::copies == 1);
-        auto& p = obj.class_info().property("energy");
+        auto& p = obj.classInfo().property("energy");
         CHECK(reinterpret_cast<std::uintptr_t>(dynamic_cast<const void*>(&obj)) + p.offset(obj) ==
               reinterpret_cast<std::uintptr_t>(p.address(obj)));
         p.set(obj, 42);
@@ -182,7 +182,7 @@ int main() {
         CHECK(obj.energy == 42);
         p.reset(obj);
         CHECK(obj.energy == 20);
-        auto& heal = obj.class_info().method("heal");
+        auto& heal = obj.classInfo().method("heal");
         CHECK(heal.parameters()[0].internal_name == "amount" && heal.required_parameters() == 0);
         CHECK(memory::any_cast<int>(heal.parameters()[0].type->defaultValue()) == 5);
         CHECK(memory::any_cast<int>(*heal.parameters()[0].defaultValue) == 10);
@@ -190,10 +190,10 @@ int main() {
         CHECK(memory::any_cast<int>(heal.invoke(obj, {2})) == 32);
         THROWS(heal.invoke(obj, {0}));
         THROWS(heal.invoke(obj, {1, 2}));
-        auto& total = obj.class_info().method("total");
-        CHECK(memory::any_cast<int>(obj.class_info().method("label_size").invoke(obj, {})) == 6);
+        auto& total = obj.classInfo().method("total");
+        CHECK(memory::any_cast<int>(obj.classInfo().method("label_size").invoke(obj, {})) == 6);
         std::vector<memory::any> argument{42};
-        auto echoed = obj.class_info().method("echo").invoke(obj, argument);
+        auto echoed = obj.classInfo().method("echo").invoke(obj, argument);
         CHECK(&memory::any_cast<std::reference_wrapper<const int>>(echoed).get() ==
               &memory::any_cast<const int&>(argument[0]));
         CHECK(memory::any_cast<int>(total.invoke(std::as_const(obj), {2})) == 6);

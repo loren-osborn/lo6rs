@@ -27,15 +27,15 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f,
     const Context& c = deferred ? *deferred : options;
     if (!c.max_depth)
         throw Error("object depth limit exceeded");
-    auto fields = detail::fields(o.class_info(), c);
+    auto fields = detail::fields(o.classInfo(), c);
     auto* binary = f.type == typeid(Binary) ? c.binary_document : nullptr;
-    const auto* binary_order = binary ? binary->read_order(o.class_info(), c) : nullptr;
-    detail::check_dynamic_schema(o.class_info(), fields);
+    const auto* binary_order = binary ? binary->read_order(o.classInfo(), c) : nullptr;
+    detail::check_dynamic_schema(o.classInfo(), fields);
     CDynamicPropertyBag dynamic;
     memory::Vector<std::function<void()>> staged;
     staged.reserve(fields.size());
     auto stage = [&](const detail::CBoundField& field, std::istream& source) {
-        auto scoped = detail::field_context(f, c, o.class_info(), field);
+        auto scoped = detail::field_context(f, c, o.classInfo(), field);
         const auto& field_options = scoped ? *scoped : c;
         auto read = [&] {
             if (field.adapter)
@@ -207,7 +207,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f,
     // Parse first, then commit. Generic values are installed only after the
     // native fields and delegated callbacks have succeeded.
     memory::Vector<::lo6rs::detail::CPropertySnapshot> snapshots;
-    for (auto p : o.class_info().properties())
+    for (auto p : o.classInfo().properties())
         snapshots.push_back(::lo6rs::detail::CPropertySnapshot::capture(*p, o));
     auto previous = o.genericData() ? std::make_unique<CGenericData>(*o.genericData()) : nullptr;
     auto previous_dynamic = o.copyDynamicData();
@@ -222,13 +222,13 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f,
                 policy = c.unknown_fallback;
             }
             if (policy == UnknownFieldPolicy::PRESERVE) {
-                if (declared_property_name(o.class_info(), p.key))
+                if (declared_property_name(o.classInfo(), p.key))
                     throw Error("generic property collides with declared property");
                 generic->properties.push_back(std::move(p));
             } else if (policy != UnknownFieldPolicy::IGNORE)
                 throw Error("unhandled unknown property: " + std::string(p.key));
         }
-        for (auto p : o.class_info().properties())
+        for (auto p : o.classInfo().properties())
             p->type().validate(p->address(o));
         if (generic && generic->properties.empty() && !generic->unknown_class_name)
             generic.reset();

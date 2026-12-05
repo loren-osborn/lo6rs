@@ -3,7 +3,7 @@
 void recover_known_tree_fields() {
     const auto& f = default_binary_format();
     Context future;
-    future.select(Entry::static_class_info(), "future");
+    future.select(Entry::staticClassInfo(), "future");
     TreeRoot root;
     root.embedded.future = "original hidden text";
     root.child = memory::make_shared<Entry>();
@@ -75,7 +75,7 @@ void recover_known_graph_fields() {
     a.future_link->name = "opaque-only target";
     for (auto identity : {ObjectIdentityEncoding::SEQUENTIAL, ObjectIdentityEncoding::ADDRESS32}) {
         Context future;
-        future.select(Entry::static_class_info(), "future-graph");
+        future.select(Entry::staticClassInfo(), "future-graph");
         future.object_identity = identity;
         auto bytes = graph_bytes(f, a, future);
         Context preserve;

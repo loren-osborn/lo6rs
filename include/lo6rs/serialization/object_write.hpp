@@ -12,11 +12,11 @@ inline void write_object(std::ostream& s, const CObject& o, const Format& f,
     detail::check_format(f);
     if (!c.max_depth)
         throw Error("object depth limit exceeded");
-    auto fields = detail::fields(o.class_info(), c);
+    auto fields = detail::fields(o.classInfo(), c);
     auto* binary = f.type == typeid(Binary) ? c.binary_document : nullptr;
     if (binary)
-        binary->register_object(o.class_info(), c);
-    detail::check_dynamic_schema(o.class_info(), fields);
+        binary->register_object(o.classInfo(), c);
+    detail::check_dynamic_schema(o.classInfo(), fields);
     const bool dynamic_section =
         dynamic_property_schema() && (!f.next_field || !o.dynamicProperties().empty());
     const auto* generic = o.genericData();
@@ -50,7 +50,7 @@ inline void write_object(std::ostream& s, const CObject& o, const Format& f,
             for (auto& field : fields)
                 if (field.name == p.key)
                     throw Error("generic property collides with declared schema");
-            if (detail::declared_property_name(o.class_info(), p.key))
+            if (detail::declared_property_name(o.classInfo(), p.key))
                 throw Error("generic property collides with declared property");
         }
     }
@@ -111,7 +111,7 @@ inline void write_object(std::ostream& s, const CObject& o, const Format& f,
     };
     auto write_field = [&](const detail::CBoundField& field) {
         start_field(field.name, {}, false);
-        auto scoped = detail::field_context(f, c, o.class_info(), field);
+        auto scoped = detail::field_context(f, c, o.classInfo(), field);
         const auto& field_options = scoped ? *scoped : c;
         auto write = [&](std::ostream& target) {
             auto value = [&] {

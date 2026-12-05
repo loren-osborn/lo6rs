@@ -24,7 +24,7 @@ struct Field {
 class Session {
     CObjectView m_selected;
     memory::Vector<CObjectView> m_navigation;
-    memory::UnorderedMap<std::string, CObjectView> objects_;
+    memory::UnorderedMap<std::string, CObjectView> m_objects;
     memory::Vector<std::shared_ptr<CObject>> m_owned;
     internal::History m_history;
     Backend* m_pBackend{};
@@ -177,7 +177,7 @@ public:
     void select(std::string_view id);
     CObject& selected() const;
     const CObject& inspect() const;
-    bool read_only() const noexcept;
+    bool readOnly() const noexcept;
     /// Return to the most recent still-live selection, if any.
     bool back();
     /// Follow a live native object reference, preserving all read-only restrictions.

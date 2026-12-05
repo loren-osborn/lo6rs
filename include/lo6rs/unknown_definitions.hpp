@@ -44,7 +44,7 @@ struct CUnknownProperty {
     // A provisional representation candidate, not promoted instance storage.
     std::shared_ptr<const CType> suggested_type;
     RecoveredMetadata metadata{};
-    const CMetadataValue* find_metadata(std::string_view key) const noexcept {
+    const CMetadataValue* findMetadata(std::string_view key) const noexcept {
         return find_recovered_metadata(metadata, key);
     }
 };
@@ -75,7 +75,7 @@ struct CUnknownClass {
             definitions->class_name.empty())
             throw std::invalid_argument("invalid unknown class definition");
     }
-    const CMetadataValue* find_metadata(std::string_view key) const noexcept {
+    const CMetadataValue* findMetadata(std::string_view key) const noexcept {
         return find_recovered_metadata(metadata, key);
     }
     std::string_view name() const noexcept {

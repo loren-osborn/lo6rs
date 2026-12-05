@@ -10,7 +10,7 @@ template <class T>
     requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
 class CObjectPointerType final : public CNativeType<T*> {
     using Base = std::remove_const_t<T>;
-    ClassAccessor m_pAccessor = &Base::static_class_info;
+    ClassAccessor m_pAccessor = &Base::staticClassInfo;
     bool m_nullable;
 
 public:
@@ -39,8 +39,8 @@ public:
     bool pointeeConst() const noexcept override {
         return std::is_const_v<T>;
     }
-    memory::any objectValue(const CObject* obj, bool read_only = false) const override {
-        if (obj && read_only && !std::is_const_v<T>)
+    memory::any objectValue(const CObject* obj, bool readOnly = false) const override {
+        if (obj && readOnly && !std::is_const_v<T>)
             throw std::invalid_argument("read-only object cannot convert to mutable pointer");
         auto p = dynamic_cast<const Base*>(obj);
         if (obj && !p)
@@ -93,7 +93,7 @@ public:
         return TypeKind::POINTER;
     }
     ClassAccessor classAccessor() const noexcept override {
-        return &Base::static_class_info;
+        return &Base::staticClassInfo;
     }
     bool nullable() const noexcept override {
         return m_nullable;
@@ -121,8 +121,8 @@ public:
         if (!m_nullable && !lock(*static_cast<const Storage*>(p)))
             throw std::invalid_argument("null or expired smart object reference");
     }
-    memory::any objectValue(const CObject* o, bool read_only = false) const override {
-        if (o && read_only && !std::is_const_v<T>)
+    memory::any objectValue(const CObject* o, bool readOnly = false) const override {
+        if (o && readOnly && !std::is_const_v<T>)
             throw std::invalid_argument("read-only object cannot convert to mutable smart pointer");
         std::shared_ptr<T> value;
         if (o) {

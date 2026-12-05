@@ -28,20 +28,20 @@ inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f,
     auto child = [&](std::string tag, const CType* p) {
         return CBinaryTypeLayout{std::move(tag), {}, {nested(p)}};
     };
-    auto n = t.native_type();
+    auto n = t.nativeType();
     switch (t.kind()) {
     case TypeKind::ARRAY: {
         auto extent = t.fixedExtent();
         if (!extent)
             throw Error("array requires an explicit binary extent");
-        return {"array", {std::to_string(*extent)}, {nested(t.element_type())}};
+        return {"array", {std::to_string(*extent)}, {nested(t.elementType())}};
     }
     case TypeKind::SEQUENCE:
-        return child("sequence", t.element_type());
+        return child("sequence", t.elementType());
     case TypeKind::OPTIONAL:
-        return child("optional", t.element_type());
+        return child("optional", t.elementType());
     case TypeKind::ASSOCIATIVE:
-        return {"map", {}, {nested(t.key_type()), nested(t.mapped_type())}};
+        return {"map", {}, {nested(t.keyType()), nested(t.mappedType())}};
     case TypeKind::ENUMERATION: {
         CBinaryTypeLayout result{"named-enum", {}, {}};
         for (auto& name : t.choices())

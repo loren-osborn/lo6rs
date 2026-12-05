@@ -111,8 +111,8 @@ int main() {
         CHECK(b.health == 83);
         CHECK(model.execute("list").keep_open);
         CHECK(!model.execute("quit").keep_open);
-        CHECK(s.create("Node", "created").class_info().name().programmatic == "Node");
-        CHECK(s.selected().class_info().name().human == "Node");
+        CHECK(s.create("Node", "created").classInfo().name().programmatic == "Node");
+        CHECK(s.selected().classInfo().name().human == "Node");
         CHECK(s.object_names().size() == 3);
         std::istringstream input("set health 25\nundo\nredo\nquit\n");
         std::ostringstream output;

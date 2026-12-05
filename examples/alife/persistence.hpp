@@ -24,7 +24,7 @@ std::shared_ptr<T> decode(std::istream& in, const Format& f, bool level,
     std::shared_ptr<T> root;
     if (level && !legacy_level && f.tree_class_read) {
         root = std::dynamic_pointer_cast<T>(
-            read_tree_strict(in, f, context(false, legacy_level), T::static_class_info()));
+            read_tree_strict(in, f, context(false, legacy_level), T::staticClassInfo()));
     } else if (level) {
         root = memory::make_shared<T>();
         read_object_strict(in, *root, f, context(false, legacy_level));

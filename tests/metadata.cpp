@@ -45,11 +45,11 @@ int main() {
         s.bind("b", std::as_const(b));
         s.select(a);
         s.follow("peer");
-        CHECK(s.read_only());
+        CHECK(s.readOnly());
         CHECK(&s.inspect() == &b);
         THROWS(s.edit("health", 5));
         CHECK(s.back());
-        CHECK(!s.read_only());
+        CHECK(!s.readOnly());
         s.edit_text("peer", "\"b\"");
         CHECK(a.peer == &b);
         auto& list = catalog();
@@ -67,7 +67,7 @@ int main() {
         metadata::Snapshot snapshot;
         editor::Session m;
         snapshot.attach(m);
-        CHECK(m.read_only());
+        CHECK(m.readOnly());
         CHECK(&m.inspect() == &snapshot.root());
         CHECK(m.text("human").find("LO6RS Metadata") != std::string::npos);
         CHECK(snapshot.root().children.size() == 3);

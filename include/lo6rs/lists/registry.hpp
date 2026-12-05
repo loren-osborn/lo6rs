@@ -42,7 +42,7 @@ public:
             throw std::out_of_range("registry index");
         return &entries()[static_cast<std::size_t>(id)];
     }
-    const CType& element_type() const noexcept override {
+    const CType& elementType() const noexcept override {
         return *m_pElement;
     }
     std::int32_t find_id(std::string_view n, bool human = false) const override {

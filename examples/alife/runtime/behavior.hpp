@@ -23,7 +23,7 @@ const BehaviorDefinition* behavior_definition(std::string_view name, bool human)
 void allow_behavior_types(scripting::CClassDeclarations& declarations);
 class BehaviorHost {
     using Declarations = scripting::CClassDeclarations;
-    std::shared_ptr<scripting::Session> session_ = std::make_shared<scripting::Session>();
+    std::shared_ptr<scripting::Session> m_pSession = std::make_shared<scripting::Session>();
     Declarations declarations_;
     static Declarations::CallableResolver
     native_resolver(const std::shared_ptr<scripting::Session>& session);

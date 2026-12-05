@@ -32,7 +32,7 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
         if (!child.max_depth)
             throw Error("tree object limit exceeded");
         traversal.begin_definition(*object, child.max_collection);
-        const auto& cls = object->class_info();
+        const auto& cls = object->classInfo();
         if (auto data = object->genericData(); data && data->graph_identity_context)
             throw Error("graph opaque data requires original graph identity context");
         if (auto data = object->genericData(); data && data->unknown_class_name) {
@@ -40,7 +40,7 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
             auto base = data->unknown_base;
             if (child.unknown_classes != UnknownClassPolicy::PRESERVE ||
                 !detail::recoverable_tree_class(f) || data->format != f.id || !base ||
-                !cls.is_a(*base) || (declared && !base->is_a(*declared)) ||
+                !cls.isA(*base) || (declared && !base->isA(*declared)) ||
                 !detail::allow_unknown_class(name, *base, child))
                 throw Error("unresolved tree class cannot be written: " + std::string(name));
             detail::remember_tree_unknown_base(unknown_bases, name, *base);
@@ -50,7 +50,7 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
         }
         const auto& names = detail::graph_class_name(cls, child);
         auto name = f.human_readable ? names.human : names.programmatic;
-        if (cls.recovery_only() || name.empty() || detail::graph_class(name, f, child) != &cls ||
+        if (cls.recoveryOnly() || name.empty() || detail::graph_class(name, f, child) != &cls ||
             (child.allow_graph_class && !child.allow_graph_class(cls)))
             throw Error("unregistered or rejected tree class");
         detail::tree_header_write(out, f, name, declared, child);

@@ -127,11 +127,11 @@ public:
     }
 };
 class HexString final : public CStreamStringCodec {
-    std::shared_ptr<const CStreamStringCodec> inner_;
+    std::shared_ptr<const CStreamStringCodec> m_pInner;
 
 public:
-    explicit HexString(std::shared_ptr<const CStreamStringCodec> inner) : inner_(std::move(inner)) {
-        if (!inner_)
+    explicit HexString(std::shared_ptr<const CStreamStringCodec> inner) : m_pInner(std::move(inner)) {
+        if (!m_pInner)
             throw Error("missing inner stream string codec");
     }
     CStreamBoundary boundary_contract() const noexcept override {
@@ -141,10 +141,10 @@ public:
         return StreamRepresentation::TEXT_COMPATIBLE;
     }
     StreamPoolRequirement pool_requirement() const noexcept override {
-        return inner_->pool_requirement();
+        return m_pInner->pool_requirement();
     }
     memory::Vector<std::string> section_dependencies() const override {
-        return inner_->section_dependencies();
+        return m_pInner->section_dependencies();
     }
     void write(std::ostream& out, std::string_view value, const Context& c,
                const CStreamStringServices& s) const override {
@@ -152,7 +152,7 @@ public:
         auto remaining = c.max_graph_bytes / 2;
         detail::CLimitedOutput bounded(&buffer, remaining);
         std::ostream raw(&bounded);
-        inner_->write(raw, value, c, s);
+        m_pInner->write(raw, value, c, s);
         if (!raw)
             throw Error("hex adapter payload limit exceeded");
         detail::put(out, '"');
@@ -182,7 +182,7 @@ public:
         for (std::size_t i = 0; i < hex.size(); i += 2)
             bytes.push_back(static_cast<char>((digit(hex[i]) << 4) | digit(hex[i + 1])));
         std::istringstream raw(std::move(bytes));
-        auto value = inner_->read(raw, c, s);
+        auto value = m_pInner->read(raw, c, s);
         if (raw.bad() || raw.fail() || raw.rdbuf()->sgetc() != EOF)
             throw Error("trailing or invalid hex adapter data");
         return value;

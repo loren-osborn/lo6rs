@@ -55,9 +55,9 @@ void allow_behavior_types(scripting::CClassDeclarations& declarations) {
     });
 }
 BehaviorHost::BehaviorHost(bool javascript)
-    : declarations_(session_, resolver(javascript, session_)) {
+    : declarations_(m_pSession, resolver(javascript, m_pSession)) {
     using namespace scripting;
-    declarations_.allow_base(Creature::static_class_info());
+    declarations_.allow_base(Creature::staticClassInfo());
     allow_behavior_types(declarations_);
 }
 const CClassInfo& BehaviorHost::ensure(const BehaviorDefinition& definition) {
@@ -74,7 +74,7 @@ const CClassInfo& BehaviorHost::ensure(const BehaviorDefinition& definition) {
                                    std::string("flag"), Array{true}, Array{}});
     return declarations_.define(Array{
         std::string(definition.programmatic), std::string(definition.human),
-        std::string(Creature::static_class_info().name().programmatic), properties,
+        std::string(Creature::staticClassInfo().name().programmatic), properties,
         Array{Value(Array{std::string("behavior_family"), std::string(definition.callable)})},
         Array{Value(Array{std::string("permits_movement"), std::string(definition.callable)})}});
 }

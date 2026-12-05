@@ -11,13 +11,13 @@ class CMethod {
     bool m_runtimeExtensible = false;
     bool m_runtimeImplementationRequired = false;
     Name m_name;
-    TypePtr result_;
+    TypePtr m_pResult;
     Passing m_resultPassing;
     std::vector<Parameter> m_params;
-    bool const_;
+    bool m_isConst;
     std::function<memory::any(const CObject&, std::span<const memory::any>,
                               const std::vector<Parameter>&)>
-        invoke_;
+        m_invoke;
     template <class C, class R, bool Const, class... A, class Fn, std::size_t... I>
     static memory::any call(Fn fn, const CObject& obj, std::span<const memory::any> args,
                             const TypePtr& result, const std::vector<Parameter>& params,
@@ -102,11 +102,11 @@ class CMethod {
     memory::any invoke_defaults(const CObject& obj, const std::vector<memory::any>& args) const {
         if (args.size() < required_parameters() || args.size() > m_params.size())
             throw std::invalid_argument("wrong method argument count");
-        return invoke_(obj, args, m_params);
+        return m_invoke(obj, args, m_params);
     }
-    CMethod(Name n, TypePtr r, Passing rp, std::vector<Parameter> p, bool c, decltype(invoke_) fn)
-        : m_name(std::move(n)), result_(std::move(r)), m_resultPassing(rp), m_params(std::move(p)),
-          const_(c), invoke_(std::move(fn)) {
+    CMethod(Name n, TypePtr r, Passing rp, std::vector<Parameter> p, bool c, decltype(m_invoke) fn)
+        : m_name(std::move(n)), m_pResult(std::move(r)), m_resultPassing(rp), m_params(std::move(p)),
+          m_isConst(c), m_invoke(std::move(fn)) {
         m_name.validate();
     }
 
@@ -141,7 +141,7 @@ public:
         return m_name;
     }
     const CType& return_type() const noexcept {
-        return *result_;
+        return *m_pResult;
     }
     Passing return_passing() const noexcept {
         return m_resultPassing;
@@ -149,8 +149,8 @@ public:
     const auto& parameters() const noexcept {
         return m_params;
     }
-    bool is_const() const noexcept {
-        return const_;
+    bool isConst() const noexcept {
+        return m_isConst;
     }
     bool is_runtime_extensible() const noexcept {
         return m_runtimeExtensible;
@@ -169,7 +169,7 @@ public:
         return invoke_defaults(obj, args);
     }
     memory::any invoke(const CObject& obj, const std::vector<memory::any>& args) const {
-        if (!const_)
+        if (!m_isConst)
             throw std::invalid_argument("nonconst method on const receiver");
         return invoke_defaults(obj, args);
     }

@@ -20,9 +20,9 @@ bool clonal_birth(Game& game, const Level& level, const Grid& terrain,
             continue;
         // Offspring retain the logical class; new runtime slots start at
         // their semantic defaults, just like the native status field.
-        const auto& child_class = parent.class_info();
+        const auto& child_class = parent.classInfo();
         auto child =
-            create(h, &child_class == &Creature::static_class_info() ? nullptr : &child_class);
+            create(h, &child_class == &Creature::staticClassInfo() ? nullptr : &child_class);
         child->set_type(parent.living_type.index());
         require(game.next_id < std::numeric_limits<int>::max(), "creature ID exhausted");
         child->id = game.next_id++;

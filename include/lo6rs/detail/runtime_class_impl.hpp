@@ -27,7 +27,7 @@ class CRuntimeDefinedClass final : public CClassInfo {
 
     friend memory::any dispatch_runtime_method(CObjectView, std::string_view,
                                                const std::vector<memory::any>&);
-    void validate_runtime_definition() const override {
+    void validateRuntimeDefinition() const override {
         // Native override contracts cannot be shadowed with a new reflected
         // signature by an authoritative runtime layout.
         if (parent())
@@ -40,16 +40,16 @@ class CRuntimeDefinedClass final : public CClassInfo {
                 throw std::invalid_argument("missing required runtime method: " +
                                             std::string(method->name().programmatic));
     }
-    void validate_runtime_instance(CObject& object) const override {
+    void validateRuntimeInstance(CObject& object) const override {
         if (!dynamic_cast<detail::CRuntimePropertyAccess*>(&object))
             throw std::logic_error("runtime class factory requires a runtime-defined bridge");
         for (auto property : properties())
-            if (property->is_runtime())
+            if (property->isRuntime())
                 (void)property->address(object);
     }
 
 public:
-    using CClassInfo::add_runtime_property;
+    using CClassInfo::addRuntimeProperty;
     using CClassInfo::CClassInfo;
     CRuntimeDefinedClass(const CRuntimeDefinedClass&) = delete;
     CRuntimeDefinedClass& operator=(const CRuntimeDefinedClass&) = delete;
@@ -63,9 +63,9 @@ public:
     // Only an already-published parent can supply the native signature. A
     // runtime definition can override an inherited implementation, not its ABI.
     void implement_method(std::string_view name, RuntimeMethod implementation) {
-        if (is_published())
+        if (isPublished())
             throw std::logic_error("class definition already published");
-        if (!implementation || !parent() || !parent()->is_published())
+        if (!implementation || !parent() || !parent()->isPublished())
             throw std::invalid_argument("runtime method requires a callback and published parent");
         const auto& signature = parent()->method(name);
         if (!signature.is_runtime_extensible() || &method(name) != &signature)
@@ -82,13 +82,13 @@ public:
 inline memory::any dispatch_runtime_method(CObjectView receiver, std::string_view name,
                                            const std::vector<memory::any>& arguments = {}) {
     const auto& object = receiver.read();
-    auto* cls = dynamic_cast<const CRuntimeDefinedClass*>(&object.class_info());
-    if (!cls || !cls->is_published())
+    auto* cls = dynamic_cast<const CRuntimeDefinedClass*>(&object.classInfo());
+    if (!cls || !cls->isPublished())
         throw std::invalid_argument("runtime method requires an authoritative runtime object");
     const auto& signature = cls->method(name);
     if (!signature.is_runtime_extensible())
         throw std::invalid_argument("method is not runtime extensible");
-    if (!signature.is_const() && receiver.read_only())
+    if (!signature.isConst() && receiver.readOnly())
         throw std::invalid_argument("nonconst runtime method on const receiver");
     const auto* implementation = cls->find_implementation(signature);
     if (!implementation)
@@ -103,7 +103,7 @@ inline memory::any dispatch_runtime_method(CObjectView receiver, std::string_vie
         params[i].type->validateBoxed(value);
         values.push_back(params[i].type->copyBoxed(value));
     }
-    auto result = (*implementation)(signature.is_const() ? CObjectView(object) : receiver, values);
+    auto result = (*implementation)(signature.isConst() ? CObjectView(object) : receiver, values);
     if (signature.return_type().kind() == TypeKind::VOID_TYPE) {
         if (result.has_value())
             throw std::invalid_argument("void runtime method returned a value");
@@ -128,12 +128,12 @@ template <class Base> class CRuntimeDefined : public Base, public detail::CRunti
 
     static const CRuntimeDefinedClass& check_definition(const CClassInfo& info) {
         auto* runtime = dynamic_cast<const CRuntimeDefinedClass*>(&info);
-        if (!runtime || !info.is_published())
+        if (!runtime || !info.isPublished())
             throw std::invalid_argument("runtime bridge requires a published runtime class");
         const CClassInfo* native = runtime;
         while (dynamic_cast<const CRuntimeDefinedClass*>(native))
             native = native->parent();
-        if (native != &Base::static_class_info())
+        if (native != &Base::staticClassInfo())
             throw std::invalid_argument("runtime bridge has an incompatible native base");
         return *runtime;
     }
@@ -143,12 +143,12 @@ template <class Base> class CRuntimeDefined : public Base, public detail::CRunti
                 return value;
         throw std::invalid_argument("runtime property does not belong to object layout");
     }
-    void* runtime_address(const CProperty& property) override {
+    void* runtimeAddress(const CProperty& property) override {
         // The native value is owned by this non-const instance. Ordinary
         // CProperty assignment/restore uses the descriptor's native contract.
         return const_cast<void*>(slot(property).value.address());
     }
-    const void* runtime_address(const CProperty& property) const override {
+    const void* runtimeAddress(const CProperty& property) const override {
         return slot(property).value.address();
     }
 
@@ -156,10 +156,10 @@ public:
     explicit CRuntimeDefined(const CClassInfo& info) : m_pDescriptor(&check_definition(info)) {
         auto layout = m_pDescriptor->properties();
         m_slots.reserve(static_cast<std::size_t>(
-            std::count_if(layout.begin(), layout.end(), [](auto p) { return p->is_runtime(); })));
+            std::count_if(layout.begin(), layout.end(), [](auto p) { return p->isRuntime(); })));
         for (auto p : layout)
-            if (p->is_runtime())
-                m_slots.push_back({p, CRuntimeValue(p->type_descriptor())});
+            if (p->isRuntime())
+                m_slots.push_back({p, CRuntimeValue(p->typeDescriptor())});
     }
     CRuntimeDefined(const CRuntimeDefined& other)
         : Base(other), m_pDescriptor(other.m_pDescriptor), m_slots(other.m_slots) {}
@@ -173,7 +173,7 @@ public:
         }
         return *this;
     }
-    const CClassInfo& class_info() const final {
+    const CClassInfo& classInfo() const final {
         return *m_pDescriptor;
     }
 };
@@ -188,7 +188,7 @@ struct CGeneratedSignature<R (C::*)(A...)>
 template <class C, class R, class... A>
 struct CGeneratedSignature<R (C::*)(A...) const> : CGeneratedSignature<R (C::*)(A...)> {};
 inline bool has_generated_implementation(const CObject& object, std::string_view key) {
-    return dynamic_cast<const CRuntimeDefinedClass&>(object.class_info())
+    return dynamic_cast<const CRuntimeDefinedClass&>(object.classInfo())
         .has_runtime_implementation(key);
 }
 template <class R>
@@ -253,7 +253,7 @@ void install_method_bridges(CClassInfo& builder, std::initializer_list<std::stri
     static_assert(
         std::constructible_from<Runtime, const CClassInfo&>,
         "automatic native bridge requires a compatible runtime factory; declare custom bridges");
-    builder.set_generated_bridges(
+    builder.setGeneratedBridges(
         +[]() -> std::unique_ptr<CObject> { return std::make_unique<Unknown>(); },
         [](const CClassInfo& info) -> std::unique_ptr<CObject> {
             return std::make_unique<Runtime>(info);
@@ -303,8 +303,8 @@ inline const CClassInfo& register_runtime_class(std::unique_ptr<CClassInfo> info
     if (!info || !info->parent())
         throw std::invalid_argument("runtime class requires a descriptor and parent");
     const auto& native = detail::native_runtime_base(*info->parent());
-    auto factory = native.generated_runtime_factory();
-    if (!factory && &native == &CObject::static_class_info())
+    auto factory = native.generatedRuntimeFactory();
+    if (!factory && &native == &CObject::staticClassInfo())
         factory = [](const CClassInfo& cls) {
             return std::make_unique<CRuntimeDefinedObject>(cls);
         };

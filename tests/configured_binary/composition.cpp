@@ -29,7 +29,7 @@ void composition() {
         check_graph(g, a, b);
         CHECK(inspect(f, bytes).section_offsets[binary_detail::slot(order.front())] == 44);
         Context old_schema;
-        old_schema.select(Entry::static_class_info(), "old");
+        old_schema.select(Entry::staticClassInfo(), "old");
         old_schema.unknown_fields = UnknownFieldPolicy::IGNORE;
         THROWS(load_graph(f, bytes, old_schema)); // cannot skip unknown positional payload
     }

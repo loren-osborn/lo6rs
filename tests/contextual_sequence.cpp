@@ -124,7 +124,7 @@ int main() {
             THROWS(read_tree(truncated, f));
         }
         Context legacy;
-        legacy.select(Item::static_class_info(), "old");
+        legacy.select(Item::staticClassInfo(), "old");
         Item item;
         std::stringstream historical;
         write_object(historical, item, f, legacy);
@@ -286,7 +286,7 @@ int main() {
         THROWS(read_header(malformed));
         Context denied;
         denied.allow_graph_class = [](const CClassInfo& cls) {
-            return &cls != &Item::static_class_info();
+            return &cls != &Item::staticClassInfo();
         };
         THROWS(read_header(expected, denied));
         std::ostringstream denied_out;

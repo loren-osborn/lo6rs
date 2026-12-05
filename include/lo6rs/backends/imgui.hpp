@@ -6,7 +6,7 @@ namespace lo6rs::editor {
 class ImGuiBackend final : public Backend {
     memory::UnorderedMap<std::string, std::array<char, 4096>> m_fields;
     std::array<char, 4096> m_command{};
-    std::string active_, m_status;
+    std::string m_active, m_status;
     const CObject* m_pSelection{};
     bool m_open = true;
 

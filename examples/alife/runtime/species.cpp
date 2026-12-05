@@ -11,7 +11,7 @@ namespace alife {
 #ifdef LO6RS_ALIFE_JS
 ScriptSpeciesHost::ScriptSpeciesHost(const fs::path& script)
     : registration_(std::make_shared<Registration>(
-          Registration{Declarations(session_,
+          Registration{Declarations(m_pSession,
                                     [weak = std::weak_ptr(engine_)](std::string_view name) {
                                         auto active = weak.lock();
                                         require(bool(active), "expired species engine");
@@ -21,7 +21,7 @@ ScriptSpeciesHost::ScriptSpeciesHost(const fs::path& script)
                        true})) {
     using namespace scripting;
     auto& declarations = registration_->declarations;
-    declarations.allow_base(GeneticCreature::static_class_info());
+    declarations.allow_base(GeneticCreature::staticClassInfo());
     allow_behavior_types(declarations);
     declarations.allow_type<Alleles>("alleles", [](Session&, const std::optional<Value>& v) {
         require(!v, "alleles use the semantic default [0, 0]");

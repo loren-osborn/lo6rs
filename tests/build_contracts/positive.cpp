@@ -16,7 +16,7 @@ int main() {
     if (p == all.end() || d == all.end() || a == all.end() || p >= d || (*d)->parent() != *p)
         return 1;
     auto placeholder = detail::make_unknown(**a);
-    if (!placeholder || &placeholder->class_info() != *a)
+    if (!placeholder || &placeholder->classInfo() != *a)
         return 4;
     sample::Child source, dest;
     source.value.value = 123;

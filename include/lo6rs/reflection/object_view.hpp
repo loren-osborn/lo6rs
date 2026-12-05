@@ -21,7 +21,7 @@ public:
     const CObject* identity() const noexcept {
         return m_pPtr;
     }
-    bool read_only() const noexcept {
+    bool readOnly() const noexcept {
         return m_readOnly;
     }
     const CObject& read() const {

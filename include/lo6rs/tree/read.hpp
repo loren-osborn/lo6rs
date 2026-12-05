@@ -10,7 +10,7 @@ namespace lo6rs::serialization {
 /// Reconstruct one owning tree; repeated identities and borrowed links are not representable.
 inline std::shared_ptr<CObject>
 read_tree(std::istream& s, const Format& f, const Context& options = {},
-          const CClassInfo& expected = CObject::static_class_info()) {
+          const CClassInfo& expected = CObject::staticClassInfo()) {
     detail::check_tree_read(s, f, options);
     detail::CTreeReadSession session(f);
     auto c = detail::document_read_context(options);
@@ -40,7 +40,7 @@ read_tree(std::istream& s, const Format& f, const Context& options = {},
 inline memory::Vector<std::shared_ptr<CObject>>
 read_tree_section(std::istream& s, std::size_t byte_count, const Format& f,
                   const Context& options = {},
-                  const CClassInfo& expected = CObject::static_class_info()) {
+                  const CClassInfo& expected = CObject::staticClassInfo()) {
     detail::check_tree_read(s, f, options);
     if (byte_count > options.max_graph_bytes)
         throw Error("tree section byte limit exceeded");
@@ -87,26 +87,26 @@ read_tree_section(std::istream& s, std::size_t byte_count, const Format& f,
 }
 inline std::shared_ptr<CObject>
 read_tree_strict(std::istream& s, const Format& f, const Context& options = {},
-                 const CClassInfo& expected = CObject::static_class_info()) {
+                 const CClassInfo& expected = CObject::staticClassInfo()) {
     return read_tree(s, f, detail::strict_read_options(options), expected);
 }
 template <class... Bases>
 std::shared_ptr<CObject>
 read_tree_permissive(std::istream& s, const Format& f, const Context& options = {},
-                     const CClassInfo& expected = CObject::static_class_info()) {
+                     const CClassInfo& expected = CObject::staticClassInfo()) {
     return read_tree(s, f, detail::permissive_read_options<Bases...>(options), expected);
 }
 inline memory::Vector<std::shared_ptr<CObject>>
 read_tree_section_strict(std::istream& s, std::size_t size, const Format& f,
                          const Context& options = {},
-                         const CClassInfo& expected = CObject::static_class_info()) {
+                         const CClassInfo& expected = CObject::staticClassInfo()) {
     return read_tree_section(s, size, f, detail::strict_read_options(options), expected);
 }
 template <class... Bases>
 memory::Vector<std::shared_ptr<CObject>>
 read_tree_section_permissive(std::istream& s, std::size_t size, const Format& f,
                              const Context& options = {},
-                             const CClassInfo& expected = CObject::static_class_info()) {
+                             const CClassInfo& expected = CObject::staticClassInfo()) {
     return read_tree_section(s, size, f, detail::permissive_read_options<Bases...>(options),
                              expected);
 }

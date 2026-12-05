@@ -12,7 +12,7 @@
 namespace lo6rs::serialization::detail {
 inline std::string inline_class_name(const CObject& object, const Format& f, const Context& c,
                                      bool original) {
-    const auto& cls = object.class_info();
+    const auto& cls = object.classInfo();
     if (auto data = object.genericData(); data && data->unknown_class_name) {
         if (!original || c.unknown_classes != UnknownClassPolicy::PRESERVE)
             throw Error("unresolved class requires original graph preservation");
@@ -21,7 +21,7 @@ inline std::string inline_class_name(const CObject& object, const Format& f, con
             throw Error("rejected unknown graph class");
         return std::string(*data->unknown_class_name);
     }
-    if (cls.recovery_only() || (c.allow_graph_class && !c.allow_graph_class(cls)))
+    if (cls.recoveryOnly() || (c.allow_graph_class && !c.allow_graph_class(cls)))
         throw Error("rejected graph class");
     const auto& names = graph_class_name(cls, c);
     auto name = f.human_readable ? names.human : names.programmatic;
@@ -77,7 +77,7 @@ inline void write_inline_graph(std::ostream& s, const CObject& root, const Forma
             literal(out, opaque_spelling);
         if (!traversal.begin_definition(*object, child.max_collection))
             return;
-        if (!object->class_info().constructible() &&
+        if (!object->classInfo().constructible() &&
             !(object->genericData() && object->genericData()->unknown_class_name))
             throw Error("nonconstructible graph class");
         auto body_context = root_node ? child : child.nested();

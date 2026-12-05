@@ -170,24 +170,24 @@ CASE(duplicate_identity_across_const_and_mutable_rejected) {
 }
 CASE(reflected_type_checks_do_not_mutate_native_object) {
     Node a;
-    auto& p = a.class_info().property("value");
+    auto& p = a.classInfo().property("value");
     REJECTS(p.set(a, 11));
     REJECTS(p.set(a, 1.5));
     CHECK(a.value == 3);
 }
 CASE(inherited_property_applies_to_derived_instance) {
     Derived a;
-    Node::static_class_info().property("value").set(a, 10);
+    Node::staticClassInfo().property("value").set(a, 10);
     CHECK(a.value == 10 && a.extra == 7);
 }
 CASE(reflected_method_rejects_const_receiver) {
     Node a;
-    REJECTS(a.class_info().method("add").invoke(std::as_const(a), {1}));
+    REJECTS(a.classInfo().method("add").invoke(std::as_const(a), {1}));
     CHECK(a.value == 3);
 }
 CASE(reflected_method_rejects_invalid_arguments_before_call) {
     Node a;
-    auto& method = a.class_info().method("add");
+    auto& method = a.classInfo().method("add");
     REJECTS(method.invoke(a, {6}));
     REJECTS(method.invoke(a, {1, 2}));
     CHECK(a.value == 3);

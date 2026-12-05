@@ -90,22 +90,22 @@ int main() {
         Sword w;
         a.weapon = &w;
         w.owner = &a;
-        auto& p = a.class_info().property("weapon");
+        auto& p = a.classInfo().property("weapon");
         CHECK(p.type().kind() == TypeKind::POINTER);
-        CHECK(p.type().classAccessor() == &Weapon::static_class_info);
-        CHECK(p.type().referencedClass()->is_a(Weapon::static_class_info()));
-        auto& ratings = a.class_info().property("ratings");
+        CHECK(p.type().classAccessor() == &Weapon::staticClassInfo);
+        CHECK(p.type().referencedClass()->isA(Weapon::staticClassInfo()));
+        auto& ratings = a.classInfo().property("ratings");
         CHECK(ratings.type().kind() == TypeKind::ARRAY);
-        CHECK(ratings.type().element_type()->equals(*integer_type<int>(0, 10)));
+        CHECK(ratings.type().elementType()->equals(*integer_type<int>(0, 10)));
         THROWS(ratings.set(a, std::array<int, 2>{1, 11}));
         CHECK(a.ratings[1] == 4);
         CHECK((!array_type<int, 2>(integer_type<int>(0, 10))
                     ->equals(*array_type<int, 2>(integer_type<int>(0, 20)))));
-        auto& bonus = a.class_info().property("bonus");
+        auto& bonus = a.classInfo().property("bonus");
         CHECK(bonus.type().kind() == TypeKind::OPTIONAL);
         THROWS(bonus.set(a, std::optional<int>{8}));
         CHECK(a.bonus == 3);
-        auto& mood = a.class_info().property("mood");
+        auto& mood = a.classInfo().property("mood");
         CHECK(mood.type().kind() == TypeKind::ENUMERATION);
         THROWS(mood.set(a, static_cast<Mood>(2)));
         CHECK(a.mood == Mood::alert);
@@ -150,7 +150,7 @@ int main() {
               sequence_type<std::optional<int>>(optional_type<int>(integer_type<int>(0, 10))));
         auto ptype = native_pointer_type<int>(canonical);
         auto cptype = native_pointer_type<const int>(canonical);
-        CHECK(ptype->kind() == TypeKind::POINTER && ptype->element_type() == canonical.get());
+        CHECK(ptype->kind() == TypeKind::POINTER && ptype->elementType() == canonical.get());
         CHECK(!ptype->pointeeConst() && cptype->pointeeConst());
         CHECK(!ptype->equals(*cptype));
         int v = 4;
@@ -158,7 +158,7 @@ int main() {
         auto pp = native_pointer_type<int*>(ptype, false);
         int** pptr = &ptr;
         CHECK(pp->dereference(&pptr) == &ptr);
-        CHECK(pp->element_type() == ptype.get());
+        CHECK(pp->elementType() == ptype.get());
         pptr = nullptr;
         THROWS(pp->validate(&pptr));
         auto nullable = object_pointer_type<Weapon>();

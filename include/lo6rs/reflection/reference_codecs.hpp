@@ -13,7 +13,7 @@ namespace detail {
 template <class F, class T>
 void write_reference(std::ostream& s, T* p, ObjectEdgeKind kind, const Context& c) {
     if (c.write_object_edge) {
-        auto id = c.write_object_edge(s, {p, kind, &std::remove_const_t<T>::static_class_info}, c);
+        auto id = c.write_object_edge(s, {p, kind, &std::remove_const_t<T>::staticClassInfo}, c);
         if (id) {
             if (p && id->empty())
                 throw Error("empty nonnull object identity");
@@ -61,7 +61,7 @@ T* resolve_reference(const std::string& id, const Context& c, const CClassInfo& 
 
 template <class T, class F> T* read_bound_reference(std::istream& s, const Context& c) {
     auto id = c.read_graph_reference ? c.read_graph_reference(s, c) : read_object_identity<F>(s, c);
-    return resolve_reference<T>(id, c, &std::remove_const_t<T>::static_class_info);
+    return resolve_reference<T>(id, c, &std::remove_const_t<T>::staticClassInfo);
 }
 
 template <class T> std::shared_ptr<T> reference_owner(T* target) {
@@ -77,7 +77,7 @@ template <class T> std::shared_ptr<T> reference_owner(T* target) {
 // inline definition). Pointer codecs only select the destination handle.
 template <class T, class F>
 std::shared_ptr<T> read_reference_owner(std::istream& s, ObjectEdgeKind kind, const Context& c) {
-    auto expected_class = &std::remove_const_t<T>::static_class_info;
+    auto expected_class = &std::remove_const_t<T>::staticClassInfo;
     if (c.read_object_edge) {
         auto owner =
             c.read_object_edge(s, {kind, expected_class, &format<F>, &read_object_identity<F>}, c);

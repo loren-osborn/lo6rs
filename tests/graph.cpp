@@ -74,7 +74,7 @@ void test_embedded_alias() {
         for (bool alias_first : {false, true}) {
             Context c;
             if (alias_first)
-                c.select(EmbeddedAlias::static_class_info(), "alias_first");
+                c.select(EmbeddedAlias::staticClassInfo(), "alias_first");
             root.alias = &separate;
             std::stringstream ordinary;
             write_graph(ordinary, root, *f, c);
@@ -118,7 +118,7 @@ int main() {
             write_graph(again, r, *f);
             CHECK(again.str() == bytes);
             Context legacy;
-            legacy.select(Special::static_class_info(), "legacy");
+            legacy.select(Special::staticClassInfo(), "legacy");
             std::stringstream old;
             write_graph(old, root, *f, legacy);
             if (f->human_readable)
@@ -149,7 +149,7 @@ int main() {
             THROWS(read_graph(truncated, *f));
             Context policy;
             policy.allow_graph_class = [](const CClassInfo& cls) {
-                return &cls != &Special::static_class_info();
+                return &cls != &Special::staticClassInfo();
             };
             std::stringstream denied(bytes);
             auto constructed = Node::constructions;

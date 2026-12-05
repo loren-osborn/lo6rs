@@ -12,18 +12,18 @@ namespace {
 using namespace alife;
 
 void test_registered_model() {
-    const auto& creature = Creature::static_class_info();
-    const auto& derived = ReproductiveCreature::static_class_info();
+    const auto& creature = Creature::staticClassInfo();
+    const auto& derived = ReproductiveCreature::staticClassInfo();
     require(creature.name().programmatic == "alife::Creature" &&
                 derived.name().programmatic == "alife::ReproductiveCreature" &&
-                derived.is_a(creature),
+                derived.isA(creature),
             "native class identity changed");
     require(std::count(class_registry().begin(), class_registry().end(), &creature) == 1 &&
                 std::count(class_registry().begin(), class_registry().end(), &derived) == 1,
             "model class registered more than once");
     auto created = derived.create();
     auto* animal = dynamic_cast<ReproductiveCreature*>(created.get());
-    require(animal && animal->permits_movement() && &animal->class_info() == &derived,
+    require(animal && animal->permits_movement() && &animal->classInfo() == &derived,
             "native class factory or inherited method missing");
     require(animal->status == lo6rs::memory::any_cast<std::uint16_t>(
                                   creature_status_type()->defaultValue()) &&
@@ -65,11 +65,11 @@ void test_prototype_and_level() {
                     copy->hp == wall->hp,
                 "legacy model conversion changed values or ownership");
         Context profile;
-        profile.select(LevelSettings::static_class_info(), "asset-header");
+        profile.select(LevelSettings::staticClassInfo(), "asset-header");
         std::stringstream bytes;
         write_tree(bytes, level, format<AssetHeaderBinary>(), profile);
         auto asset = read_tree_strict(bytes, format<AssetHeaderBinary>(), profile,
-                                      Level::static_class_info());
+                                      Level::staticClassInfo());
         auto& loaded = dynamic_cast<Level&>(*asset);
         require(loaded.width == 8 && loaded.height == 8 && grid(loaded)[cell(loaded, 2, 3)],
                 "asset format hook lost dimensions or terrain");
@@ -108,7 +108,7 @@ void test_bookmark_codec() {
         write();
         Bookmark copy;
         if (f->tree_class_read) {
-            auto loaded = read_tree_strict(bytes, *f, {}, Bookmark::static_class_info());
+            auto loaded = read_tree_strict(bytes, *f, {}, Bookmark::staticClassInfo());
             copy = dynamic_cast<const Bookmark&>(*loaded);
         } else
             read_object_strict(bytes, copy, *f);

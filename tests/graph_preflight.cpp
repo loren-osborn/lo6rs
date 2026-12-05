@@ -102,7 +102,7 @@ static void run(Input mode) {
     CHECK(in.rdbuf()->sgetc() == '!');
 }
 int main(int argc, char** argv) try {
-    (void)PreflightNode::static_class_info();
+    (void)PreflightNode::staticClassInfo();
     for (int i = 0; i <= static_cast<int>(Input::node_limit); ++i)
         if (argc == 1 || std::stoi(argv[1]) == i)
             run(static_cast<Input>(i));

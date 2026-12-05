@@ -55,14 +55,14 @@ int main() {
         h.hashed = {{"z", 2}, {"a", 1}};
         auto type = map_type<std::string, int>(string_type(), integer_type<int>(0, 10));
         CHECK(type->kind() == TypeKind::ASSOCIATIVE);
-        CHECK(type->orderedKeys() && type->key_type()->native_type() == typeid(std::string));
-        CHECK(type->mapped_type()->native_type() == typeid(int));
+        CHECK(type->orderedKeys() && type->keyType()->nativeType() == typeid(std::string));
+        CHECK(type->mappedType()->nativeType() == typeid(int));
         auto entries = type->entries(h.ordered);
         CHECK(entries.size() == 2 && memory::any_cast<std::string>(entries[0].first) == "a");
         CHECK(memory::any_cast<Scores>(type->composeEntries(entries)) == h.ordered);
         entries.push_back(entries.front());
         THROWS(type->composeEntries(entries));
-        auto* property = Holder::static_class_info().properties()[0];
+        auto* property = Holder::staticClassInfo().properties()[0];
         CHECK(property->type().equals(*type));
         for (auto f : formats()) {
             std::ostringstream bytes;

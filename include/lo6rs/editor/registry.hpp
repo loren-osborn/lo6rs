@@ -51,7 +51,7 @@ public:
             if (p->name().programmatic == name.programmatic)
                 throw std::invalid_argument("composite name collides with property");
         for (auto& c : m_composites)
-            if ((cls.is_a(*c.owner) || c.owner->is_a(cls)) &&
+            if ((cls.isA(*c.owner) || c.owner->isA(cls)) &&
                 c.name.programmatic == name.programmatic)
                 throw std::invalid_argument("duplicate composite editor");
         Composite c{&cls, std::move(name), {}, std::move(control)};
@@ -67,7 +67,7 @@ public:
     std::vector<Composite> composites(const CClassInfo& cls) const {
         std::vector<Composite> result;
         for (auto& c : m_composites)
-            if (cls.is_a(*c.owner))
+            if (cls.isA(*c.owner))
                 result.push_back(c);
         return result;
     }
