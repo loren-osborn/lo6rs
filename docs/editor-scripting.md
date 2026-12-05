@@ -286,10 +286,10 @@ an undo or redo that fails after one change has already been replayed.
 Undo/redo is an editor feature, not a required part of reflection or persistence.
 A session retains history by default for compatibility. For a lightweight
 inspector or runtime editing tool that does not need later undo/redo, construct
-it with `HistoryRetention::discard`:
+it with `HistoryRetention::DISCARD`:
 
 ```cpp
-lo6rs::editor::Session inspector(lo6rs::editor::HistoryRetention::discard);
+lo6rs::editor::Session inspector(lo6rs::editor::HistoryRetention::DISCARD);
 inspector.select(guard);
 inspector.edit("health", 80);
 inspector.transaction([&](lo6rs::editor::Session& edit) {
@@ -328,15 +328,15 @@ With retained history enabled, membership operations retain a copy of the generi
 
 ## Property presentation and composite controls
 
-`PropertyPresentation::normal` is the default. Use the explicit macros when a
+`PropertyPresentation::NORMAL` is the default. Use the explicit macros when a
 member needs a different presentation policy:
 
 ```cpp
-LO6RS_PRESENTED_PROPERTY(id, "ID", PropertyPresentation::non_editable,
+LO6RS_PRESENTED_PROPERTY(id, "ID", PropertyPresentation::NON_EDITABLE,
                          integer_type<int>(1));
-LO6RS_PRESENTED_PROPERTY(x, "X", PropertyPresentation::hidden,
+LO6RS_PRESENTED_PROPERTY(x, "X", PropertyPresentation::HIDDEN,
                          integer_type<int>(0, 63));
-LO6RS_PRESENTED_PROPERTY(y, "Y", PropertyPresentation::hidden,
+LO6RS_PRESENTED_PROPERTY(y, "Y", PropertyPresentation::HIDDEN,
                          integer_type<int>(0, 63));
 ```
 

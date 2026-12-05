@@ -63,7 +63,7 @@ public:
             validate(&*default_);
     }
     TypeKind kind() const noexcept override {
-        return TypeKind::array;
+        return TypeKind::ARRAY;
     }
     const CType* element_type() const noexcept override {
         return component_.get();

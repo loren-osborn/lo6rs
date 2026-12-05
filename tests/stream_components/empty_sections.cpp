@@ -11,7 +11,7 @@ public:
         return {"empty", {}};
     }
     StreamRepresentation representation() const noexcept override {
-        return StreamRepresentation::binary_only;
+        return StreamRepresentation::BINARY_ONLY;
     }
     std::unique_ptr<CStreamSectionState> create(StreamDirection, const Context&) const override {
         return std::make_unique<EmptySectionState>();

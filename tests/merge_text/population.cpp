@@ -51,7 +51,7 @@ void population() {
                                      "\"Leaf\" {\n    \"Value\" = 2;\n    \"Extra\" = 2.5;\n}\n"
                                      "\"Leaf\" {\n    \"Value\" = 3;\n}\n";
     auto known_recovery = inferred;
-    known_recovery.unknown_fields = UnknownFieldPolicy::preserve;
+    known_recovery.unknown_fields = UnknownFieldPolicy::PRESERVE;
     auto integer = integer_type<int>();
     auto floating = float_type<double>();
     known_recovery.unknown_property_candidates = [=](const CUnknownPropertySet&,

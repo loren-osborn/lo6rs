@@ -58,7 +58,7 @@ struct ScriptDecision final : NativeDecision {
     int decide(int energy) const override {
         return lo6rs::memory::any_cast<int>(session.invoke_callable(
             [&](const Array& args) { return engine.call_global("decision", args); },
-            *integer_type<int>(0, 10), {{integer_type<int>(0, 100), Passing::value, "energy", {}}},
+            *integer_type<int>(0, 10), {{integer_type<int>(0, 100), Passing::VALUE, "energy", {}}},
             {energy}));
     }
     LO6RS_DECLARE_CLASS(ScriptDecision, NativeDecision);

@@ -110,8 +110,8 @@ items follow the ordinary method reflection rules, including named parameters
 and defaults. Distinct overloads require distinct stable keys. Use aliases for
 comma-containing type expressions and protect commas within macro arguments.
 The fallback body is always used for unknown objects, regardless of policy.
-`RuntimeOverride::required` requires a runtime binding before publication.
-`RuntimeOverride::fallback_allowed` dispatches to a runtime binding when
+`RuntimeOverride::REQUIRED` requires a runtime binding before publication.
+`RuntimeOverride::FALLBACK_ALLOWED` dispatches to a runtime binding when
 present, otherwise executes the explicit fallback body (which can invoke a
 native implementation or reject the operation). Qualify native calls with
 `lo6rs_self::` to avoid recursively calling the generated override. Raw
@@ -122,8 +122,8 @@ policy-specific macros by token pasting (with an expansion layer for aliases):
 required methods dispatch directly; fallback-allowed methods test for a binding
 before executing their explicit fallback. The underlying C++ policy type remains
 a scoped enum. Direct descriptor builders may now call
-`builder->mark_runtime_extensible("score", lo6rs::RuntimeOverride::required)`
-or pass `RuntimeOverride::fallback_allowed`. An out-of-domain enum value is
+`builder->mark_runtime_extensible("score", lo6rs::RuntimeOverride::REQUIRED)`
+or pass `RuntimeOverride::FALLBACK_ALLOWED`. An out-of-domain enum value is
 rejected before altering the method descriptor; the older Boolean/defaulted
 registration overload is retained as a compatibility wrapper. Reference
 arguments/results, noexcept and ref-qualified signatures are not supported by
@@ -280,7 +280,7 @@ assumptions are introduced by the runtime layout mechanism.
 
 ## Runtime method dispatch
 
-Use the generated method X-macro above for ordinary native virtual extension points. It registers the method and generates both compiled overrides from one declaration, preserving the reflected signature, semantic bounds and constness. For an exceptional manually supplied bridge, the lower-level descriptor API is `CClassInfo::mark_runtime_extensible(name, RuntimeOverride::required)` (or `fallback_allowed`), after declaring the method and before publishing the native definition. Missing required implementations reject publication of an
+Use the generated method X-macro above for ordinary native virtual extension points. It registers the method and generates both compiled overrides from one declaration, preserving the reflected signature, semantic bounds and constness. For an exceptional manually supplied bridge, the lower-level descriptor API is `CClassInfo::mark_runtime_extensible(name, RuntimeOverride::REQUIRED)` (or `fallback_allowed`), after declaring the method and before publishing the native definition. Missing required implementations reject publication of an
 authoritative runtime class, including derived layouts; native classes and
 unknown recovery placeholders retain their own ordinary implementations.
 

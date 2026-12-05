@@ -17,15 +17,15 @@ struct CSerializedMetadata {
     memory::any interpreted{};
 };
 enum class RecoveredMetadataStatus {
-    valid,
-    unknown_key,
-    duplicate_key,
-    invalid_value,
-    unsupported_encoding
+    VALID,
+    UNKNOWN_KEY,
+    DUPLICATE_KEY,
+    INVALID_VALUE,
+    UNSUPPORTED_ENCODING
 };
 struct CRecoveredMetadata {
     CSerializedMetadata source;
-    RecoveredMetadataStatus status = RecoveredMetadataStatus::unsupported_encoding;
+    RecoveredMetadataStatus status = RecoveredMetadataStatus::UNSUPPORTED_ENCODING;
     std::optional<CMetadataValue> validated;
 };
 using RecoveredMetadata = memory::Vector<CRecoveredMetadata>;

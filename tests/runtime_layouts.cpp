@@ -298,8 +298,8 @@ void consume(const fs::path& dir) {
             rejects([&] { read_graph(strict, *test_formats[i]); });
             CHECK(loads == 0);
             Context recovery;
-            recovery.unknown_classes = UnknownClassPolicy::preserve;
-            recovery.unknown_fields = UnknownFieldPolicy::preserve;
+            recovery.unknown_classes = UnknownClassPolicy::PRESERVE;
+            recovery.unknown_fields = UnknownFieldPolicy::PRESERVE;
             std::istringstream missing(bytes);
             auto opaque = read_graph(missing, *test_formats[i], recovery);
             CHECK(opaque.unknown_classes().size() == 2);

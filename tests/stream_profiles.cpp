@@ -184,7 +184,7 @@ static void text_layout_and_recovery() {
     b.link = &a;
     auto config = CDocumentConfiguration::text();
     auto& text = std::get<CStreamConfiguration>(config.profile);
-    text.collections = text_collection(TextCollectionLayout::compact);
+    text.collections = text_collection(TextCollectionLayout::COMPACT);
     CCompiledDocumentFormat compact(config);
     std::stringstream out;
     compact.write_graph(out, a);
@@ -221,7 +221,7 @@ static void text_layout_and_recovery() {
     auto unknown_graph = compact.read_graph_permissive<ProfileNode>(absent, recovery);
     CHECK(dynamic_cast<ProfileNode*>(&unknown_graph.root()) &&
           unknown_graph.root().generic_data()->unknown_class_name == "FutureNode");
-    recovery.unknown_classes = UnknownClassPolicy::preserve;
+    recovery.unknown_classes = UnknownClassPolicy::PRESERVE;
     std::stringstream reexport;
     compact.write_graph(reexport, unknown_graph, recovery);
     CHECK(reexport.str() == missing);
@@ -278,7 +278,7 @@ static void graph_envelopes() {
     ProfileNode a, b;
     a.link = &b;
     b.link = &a;
-    CHECK(table_graph_envelope()->body_mode() == StreamGraphBodyMode::streamed);
+    CHECK(table_graph_envelope()->body_mode() == StreamGraphBodyMode::STREAMED);
     CHECK(std::get<CStreamConfiguration>(CDocumentConfiguration::wire().profile).graph_envelope ==
           table_graph_envelope());
     auto envelope = framed_graph_envelope(network_index32(), length_framed_field(varuint_index()));
@@ -306,7 +306,7 @@ static void graph_envelopes() {
         std::istringstream too_many(bytes);
         THROWS(custom.read_graph_strict(too_many, limited));
         Context address;
-        address.object_identity = ObjectIdentityEncoding::address32;
+        address.object_identity = ObjectIdentityEncoding::ADDRESS32;
         std::stringstream ids;
         custom.write_graph(ids, a, address);
         auto addressed = custom.read_graph_strict(ids, address);

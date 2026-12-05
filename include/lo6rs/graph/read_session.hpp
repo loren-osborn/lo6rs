@@ -35,7 +35,7 @@ class CGraphReadSession {
     void index_records() {
         result_.nodes_.resize(size());
         result_.encoding_ = context_.object_identity;
-        if (context_.object_identity == ObjectIdentityEncoding::format_defined)
+        if (context_.object_identity == ObjectIdentityEncoding::FORMAT_DEFINED)
             result_.identity_format_ = format_.id;
         result_.identities_.resize(size());
         names_.resize(size());
@@ -44,9 +44,9 @@ class CGraphReadSession {
             auto& id = result_.identities_[i];
             id = std::move(records_[i].reference.identity);
             if (plan_.inline_definitions() ||
-                context_.object_identity == ObjectIdentityEncoding::address32)
+                context_.object_identity == ObjectIdentityEncoding::ADDRESS32)
                 (void)address_identity(id);
-            else if (context_.object_identity == ObjectIdentityEncoding::sequential &&
+            else if (context_.object_identity == ObjectIdentityEncoding::SEQUENTIAL &&
                      id != graph_id(i))
                 throw Error("noncanonical sequential graph identity");
         }
@@ -91,7 +91,7 @@ class CGraphReadSession {
                     (context_.allow_graph_class && !context_.allow_graph_class(*cls)))
                     throw Error("nonconstructible or rejected graph class: " + names_[i]);
             } else {
-                if (context_.unknown_classes != UnknownClassPolicy::preserve ||
+                if (context_.unknown_classes != UnknownClassPolicy::PRESERVE ||
                     !format_.read_generic || format_.graph_construct_read ||
                     format_.graph_body_read)
                     throw Error("unknown graph class: " + names_[i]);

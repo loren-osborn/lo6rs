@@ -22,7 +22,7 @@ inline void register_class(CClassInfo& info, bool internal) {
     // Even internal-only reflection requires an explicit provider. Internal
     // machinery has no application-defined metadata obligations.
     (void)metadata_schema();
-    validate_metadata(info.metadata_, MetadataTarget::class_definition, info.name().programmatic,
+    validate_metadata(info.metadata_, MetadataTarget::CLASS_DEFINITION, info.name().programmatic,
                       !internal);
     info.validate_property_metadata(!internal);
     info.validate_runtime_definition();

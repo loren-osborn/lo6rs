@@ -38,7 +38,7 @@ template <auto A, bool N, class O, class F> struct Codec<resources::CResourceInd
                 throw Error("resource reference write failed");
         } else if constexpr (std::same_as<F, Binary>) {
             if (c.binary_document)
-                c.binary_document->write_string(s, n, c, BinaryStringRole::resource_name);
+                c.binary_document->write_string(s, n, c, BinaryStringRole::RESOURCE_NAME);
             else
                 Codec<std::string, F>::write(s, n, c);
         } else
@@ -52,7 +52,7 @@ template <auto A, bool N, class O, class F> struct Codec<resources::CResourceInd
                 throw Error("resource reference read failed or name limit exceeded");
         } else if constexpr (std::same_as<F, Binary>) {
             n = c.binary_document
-                    ? c.binary_document->read_string(s, c, BinaryStringRole::resource_name)
+                    ? c.binary_document->read_string(s, c, BinaryStringRole::RESOURCE_NAME)
                     : Codec<std::string, F>::read(s, c);
         } else
             n = Codec<std::string, F>::read(s, c);

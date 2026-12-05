@@ -183,7 +183,7 @@ int main() {
         opaque.replace(position, std::string("\"Reference\" = \"2\"").size(),
                        "\"Reference\" = \"\"");
         Context preserve;
-        preserve.unknown_fields = UnknownFieldPolicy::preserve;
+        preserve.unknown_fields = UnknownFieldPolicy::PRESERVE;
         std::istringstream unknown(opaque);
         auto original = read_graph(unknown, format<CLegacyText>(), preserve);
         auto& restored = dynamic_cast<Envelope&>(original.root());

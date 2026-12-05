@@ -301,7 +301,7 @@ int main(int argc, char** argv) {
                                        space + "\"" + key + "\" = \"" + raw + "\";" + space + "}\n";
                 std::stringstream in(document);
                 Context c;
-                c.unknown_fields = UnknownFieldPolicy::preserve;
+                c.unknown_fields = UnknownFieldPolicy::PRESERVE;
                 TextObject o;
                 read_object(in, o, format<CLegacyText>(), c);
                 auto& g = *o.generic_data();

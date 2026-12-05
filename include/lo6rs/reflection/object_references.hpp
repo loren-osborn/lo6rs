@@ -16,10 +16,10 @@ class CObjectPointerType final : public CNativeType<T*> {
 public:
     explicit CObjectPointerType(bool nullable) : nullable_(nullable) {}
     ObjectReferenceKind object_reference_kind() const noexcept override {
-        return ObjectReferenceKind::borrowed;
+        return ObjectReferenceKind::BORROWED;
     }
     TypeKind kind() const noexcept override {
-        return TypeKind::pointer;
+        return TypeKind::POINTER;
     }
     ClassAccessor class_accessor() const noexcept override {
         return accessor_;
@@ -87,10 +87,10 @@ class CSmartObjectType final
 public:
     explicit CSmartObjectType(bool nullable) : nullable_(nullable) {}
     ObjectReferenceKind object_reference_kind() const noexcept override {
-        return Weak ? ObjectReferenceKind::weak : ObjectReferenceKind::shared;
+        return Weak ? ObjectReferenceKind::WEAK : ObjectReferenceKind::SHARED;
     }
     TypeKind kind() const noexcept override {
-        return TypeKind::pointer;
+        return TypeKind::POINTER;
     }
     ClassAccessor class_accessor() const noexcept override {
         return &Base::static_class_info;

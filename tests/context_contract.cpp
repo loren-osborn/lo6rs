@@ -42,7 +42,7 @@ static void copy_and_location() {
     c.bind("a", a);
     c.bind("b", std::as_const(b));
     c.select(ContextNode::static_class_info(), "short");
-    c.unknown_fields = UnknownFieldPolicy::delegate;
+    c.unknown_fields = UnknownFieldPolicy::DELEGATE;
     c.format_state = std::string("caller");
     auto& cls = ContextNode::static_class_info();
     auto& property = cls.property("value");
@@ -94,28 +94,28 @@ static void graph_plans() {
     CHECK(text.inline_definitions() && text.staged_bodies() && !text.budgets_explicit_table_ids());
     for (auto f : {&format<Binary>(), &format<Wire>()}) {
         auto plan = graph_plan(*f, c);
-        CHECK(plan.envelope == GraphEnvelope::positional_table && !plan.staged_bodies());
-        CHECK(plan.identity == ObjectIdentityEncoding::sequential);
+        CHECK(plan.envelope == GraphEnvelope::POSITIONAL_TABLE && !plan.staged_bodies());
+        CHECK(plan.identity == ObjectIdentityEncoding::SEQUENTIAL);
     }
-    c.object_identity = ObjectIdentityEncoding::address32;
-    CHECK(graph_plan(format<Binary>(), c).identity == ObjectIdentityEncoding::address32);
+    c.object_identity = ObjectIdentityEncoding::ADDRESS32;
+    CHECK(graph_plan(format<Binary>(), c).identity == ObjectIdentityEncoding::ADDRESS32);
     auto table = table_graph_envelope();
     c.stream_graph_envelope = table.get();
     auto streamed = graph_plan(format<Wire>(), c);
     CHECK(streamed.component_envelope() && !streamed.staged_bodies());
-    CHECK(streamed.envelope == GraphEnvelope::component_streamed);
+    CHECK(streamed.envelope == GraphEnvelope::COMPONENT_STREAMED);
     CHECK(!streamed.budgets_explicit_table_ids());
     auto records = framed_graph_envelope(network_index32(), length_framed_field(varuint_index()));
     c.stream_graph_envelope = records.get();
     auto staged = graph_plan(format<Binary>(), c);
-    CHECK(staged.envelope == GraphEnvelope::component_records && staged.staged_bodies());
+    CHECK(staged.envelope == GraphEnvelope::COMPONENT_RECORDS && staged.staged_bodies());
     CHECK(staged.budgets_explicit_table_ids());
     rejects([&] { (void)graph_plan(format<Text>(), c); });
     InvalidEnvelope bad;
     c.stream_graph_envelope = &bad;
     rejects([&] { (void)graph_plan(format<Wire>(), c); });
     c.stream_graph_envelope = nullptr;
-    c.object_identity = ObjectIdentityEncoding::format_defined;
+    c.object_identity = ObjectIdentityEncoding::FORMAT_DEFINED;
     rejects([&] { (void)graph_plan(format<Binary>(), c); });
 }
 

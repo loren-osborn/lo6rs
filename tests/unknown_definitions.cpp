@@ -41,8 +41,8 @@ int main() {
         auto input = bytes;
         input.replace(input.find("\\t"), 2, "\t");
         Context c;
-        c.unknown_classes = UnknownClassPolicy::preserve;
-        c.unknown_fields = UnknownFieldPolicy::preserve;
+        c.unknown_classes = UnknownClassPolicy::PRESERVE;
+        c.unknown_fields = UnknownFieldPolicy::PRESERVE;
         const auto registry_size = class_registry().size();
         auto integer = integer_type<int>();
         auto floating = float_type<double>();

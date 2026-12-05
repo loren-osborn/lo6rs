@@ -24,18 +24,18 @@ inline RecoveredMetadata recover_metadata(const CUnknownPropertySet& definition,
         remaining -= value.bytes.size();
         ++counts[value.key];
     }
-    const auto target = property ? MetadataTarget::property : MetadataTarget::class_definition;
+    const auto target = property ? MetadataTarget::PROPERTY : MetadataTarget::CLASS_DEFINITION;
     auto probe = value_probe_context(c);
     result.reserve(values.size());
     for (auto& value : values) {
         // Resolve duplicate keys before moving/copying their backing strings.
-        CRecoveredMetadata entry{value, RecoveredMetadataStatus::unsupported_encoding,
+        CRecoveredMetadata entry{value, RecoveredMetadataStatus::UNSUPPORTED_ENCODING,
                                  std::nullopt};
         auto type = metadata_schema().find(value.key, target);
         if (counts.at(value.key) != 1)
-            entry.status = RecoveredMetadataStatus::duplicate_key;
+            entry.status = RecoveredMetadataStatus::DUPLICATE_KEY;
         else if (!type)
-            entry.status = RecoveredMetadataStatus::unknown_key;
+            entry.status = RecoveredMetadataStatus::UNKNOWN_KEY;
         else if (value.interpreted.has_value() ||
                  (f.complete_generic_value && f.read_generic && f.write_generic &&
                   value_candidate(*type->type, c.max_depth))) {
@@ -48,17 +48,17 @@ inline RecoveredMetadata recover_metadata(const CUnknownPropertySet& definition,
                 type->type->validate_boxed(interpreted);
                 entry.validated =
                     CMetadataValue{value.key, type->type->copy_boxed(interpreted), type->type};
-                entry.status = RecoveredMetadataStatus::valid;
+                entry.status = RecoveredMetadataStatus::VALID;
             } catch (const Error&) {
-                entry.status = RecoveredMetadataStatus::invalid_value;
+                entry.status = RecoveredMetadataStatus::INVALID_VALUE;
             } catch (const std::invalid_argument&) {
-                entry.status = RecoveredMetadataStatus::invalid_value;
+                entry.status = RecoveredMetadataStatus::INVALID_VALUE;
             } catch (const std::out_of_range&) {
-                entry.status = RecoveredMetadataStatus::invalid_value;
+                entry.status = RecoveredMetadataStatus::INVALID_VALUE;
             } catch (const memory::bad_any_cast&) {
-                entry.status = RecoveredMetadataStatus::invalid_value;
+                entry.status = RecoveredMetadataStatus::INVALID_VALUE;
             } catch (const std::logic_error&) {
-                entry.status = RecoveredMetadataStatus::unsupported_encoding;
+                entry.status = RecoveredMetadataStatus::UNSUPPORTED_ENCODING;
             }
         }
         // The independent interpreted value is an input aid, not retained

@@ -94,8 +94,8 @@ void check_pool(BinaryOffsetEncoding offsets, const CStreamIndexCodec& index, un
 
 int main() {
     try {
-        for (auto offsets : {BinaryOffsetEncoding::fixed32, BinaryOffsetEncoding::fixed64}) {
-            unsigned width = offsets == BinaryOffsetEncoding::fixed32 ? 4 : 8;
+        for (auto offsets : {BinaryOffsetEncoding::FIXED32, BinaryOffsetEncoding::FIXED64}) {
+            unsigned width = offsets == BinaryOffsetEncoding::FIXED32 ? 4 : 8;
             check_pool(offsets, *varuint_index(), 1, width);
             check_pool(offsets, *little_endian_index32(), 4, width);
         }

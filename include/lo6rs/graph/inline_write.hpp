@@ -14,7 +14,7 @@ inline std::string inline_class_name(const CObject& object, const Format& f, con
                                      bool original) {
     const auto& cls = object.class_info();
     if (auto data = object.generic_data(); data && data->unknown_class_name) {
-        if (!original || c.unknown_classes != UnknownClassPolicy::preserve)
+        if (!original || c.unknown_classes != UnknownClassPolicy::PRESERVE)
             throw Error("unresolved class requires original graph preservation");
         auto& base = data->unknown_base ? *data->unknown_base : cls;
         if (!allow_unknown_class(*data->unknown_class_name, base, c))
@@ -34,7 +34,7 @@ inline void write_inline_graph(std::ostream& s, const CObject& root, const Forma
     if (!f.tree_class_write || !f.tree_class_read)
         throw Error("inline graph requires embedded class framing");
     CAddressIdentity32 allocator;
-    CObjectWriteTraversal traversal(TraversalTopology::graph);
+    CObjectWriteTraversal traversal(TraversalTopology::GRAPH);
     memory::UnorderedMap<std::string, const CObject*> by_id;
     if (original) {
         if (original->identity_encoding() != c.object_identity)
@@ -50,10 +50,10 @@ inline void write_inline_graph(std::ostream& s, const CObject& root, const Forma
     std::uint32_t next_sequence = 1;
     auto identity = [&](const CObject& object) -> std::string {
         return traversal.discover(object, [&] {
-            auto value = c.object_identity == ObjectIdentityEncoding::address32
+            auto value = c.object_identity == ObjectIdentityEncoding::ADDRESS32
                              ? allocator.assign(reinterpret_cast<std::uintptr_t>(&object))
                              : allocator.assign(next_sequence);
-            if (c.object_identity == ObjectIdentityEncoding::sequential)
+            if (c.object_identity == ObjectIdentityEncoding::SEQUENTIAL)
                 next_sequence = value == UINT32_MAX ? 1 : value + 1;
             auto id = std::to_string(value);
             by_id.emplace(id, &object);
@@ -87,9 +87,9 @@ inline void write_inline_graph(std::ostream& s, const CObject& root, const Forma
     };
     c.write_object_edge = [&](std::ostream& out, CObjectWriteEdge edge,
                               const Context& child) -> std::optional<std::string> {
-        if (edge.kind == ObjectEdgeKind::embedded) {
+        if (edge.kind == ObjectEdgeKind::EMBEDDED) {
             const auto& value = *edge.object;
-            traversal.remember_embedded(value, EmbeddedEncounter::reject_repeat);
+            traversal.remember_embedded(value, EmbeddedEncounter::REJECT_REPEAT);
             auto name = inline_class_name(value, f, child, original != nullptr);
             f.tree_class_write(out, name, child);
             write_object(out, value, f, child);

@@ -15,7 +15,7 @@ public:
             throw std::invalid_argument("null element type");
     }
     TypeKind kind() const noexcept override {
-        return TypeKind::array;
+        return TypeKind::ARRAY;
     }
     // Typed helpers also serve composite descriptors without boxing the array.
     Storage native_default_value() const {

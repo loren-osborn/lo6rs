@@ -15,18 +15,18 @@ namespace lo6rs::serialization {
 struct CBinaryConfiguration {
     std::string magic = "LO6B";
     std::uint32_t revision = 1;
-    memory::Vector<BinarySection> sections{BinarySection::strings, BinarySection::classes,
-                                           BinarySection::objects};
-    StringRepresentation strings = StringRepresentation::dictionary;
+    memory::Vector<BinarySection> sections{BinarySection::STRINGS, BinarySection::CLASSES,
+                                           BinarySection::OBJECTS};
+    StringRepresentation strings = StringRepresentation::DICTIONARY;
     std::optional<StringRepresentation> class_names, schema_strings, enum_names, resource_names;
-    BinaryOffsetEncoding string_offsets = BinaryOffsetEncoding::fixed32;
-    BinaryIndexEncoding indices = BinaryIndexEncoding::varuint;
-    BinaryIndexEncoding collection_counts = BinaryIndexEncoding::varuint;
-    BinaryIntegerEncoding integers = BinaryIntegerEncoding::fixed_little_endian;
-    BinaryReferenceEncoding references = BinaryReferenceEncoding::numeric;
-    BinarySchemaSource schemas = BinarySchemaSource::embedded;
-    BinaryFieldFraming framing = BinaryFieldFraming::length_prefixed;
-    BinarySchemaEvolution evolution = BinarySchemaEvolution::compatible;
+    BinaryOffsetEncoding string_offsets = BinaryOffsetEncoding::FIXED32;
+    BinaryIndexEncoding indices = BinaryIndexEncoding::VARUINT;
+    BinaryIndexEncoding collection_counts = BinaryIndexEncoding::VARUINT;
+    BinaryIntegerEncoding integers = BinaryIntegerEncoding::FIXED_LITTLE_ENDIAN;
+    BinaryReferenceEncoding references = BinaryReferenceEncoding::NUMERIC;
+    BinarySchemaSource schemas = BinarySchemaSource::EMBEDDED;
+    BinaryFieldFraming framing = BinaryFieldFraming::LENGTH_PREFIXED;
+    BinarySchemaEvolution evolution = BinarySchemaEvolution::COMPATIBLE;
     // Empty magic selects an externally framed/bare positional document.
     memory::Map<std::string, std::uint32_t> class_versions;
     std::function<std::uint32_t(const CClassInfo&)> class_version;
@@ -49,13 +49,13 @@ struct CBinaryConfiguration {
     memory::Vector<std::string> section_order;
     StringRepresentation representation(BinaryStringRole role) const noexcept {
         switch (role) {
-        case BinaryStringRole::class_name:
+        case BinaryStringRole::CLASS_NAME:
             return class_names.value_or(strings);
-        case BinaryStringRole::schema:
+        case BinaryStringRole::SCHEMA:
             return schema_strings.value_or(strings);
-        case BinaryStringRole::enum_name:
+        case BinaryStringRole::ENUM_NAME:
             return enum_names.value_or(strings);
-        case BinaryStringRole::resource_name:
+        case BinaryStringRole::RESOURCE_NAME:
             return resource_names.value_or(strings);
         default:
             return strings;
@@ -63,13 +63,13 @@ struct CBinaryConfiguration {
     }
     bool uses_string_dictionary() const noexcept {
         if (value_components || !extra_sections.empty())
-            return std::find(sections.begin(), sections.end(), BinarySection::strings) !=
+            return std::find(sections.begin(), sections.end(), BinarySection::STRINGS) !=
                    sections.end();
-        return strings == StringRepresentation::dictionary ||
-               class_names == StringRepresentation::dictionary ||
-               schema_strings == StringRepresentation::dictionary ||
-               enum_names == StringRepresentation::dictionary ||
-               resource_names == StringRepresentation::dictionary;
+        return strings == StringRepresentation::DICTIONARY ||
+               class_names == StringRepresentation::DICTIONARY ||
+               schema_strings == StringRepresentation::DICTIONARY ||
+               enum_names == StringRepresentation::DICTIONARY ||
+               resource_names == StringRepresentation::DICTIONARY;
     }
     static CBinaryConfiguration dictionary() {
         return {};
@@ -77,14 +77,14 @@ struct CBinaryConfiguration {
     static CBinaryConfiguration packed() {
         CBinaryConfiguration c;
         c.magic.clear();
-        c.sections = {BinarySection::objects};
-        c.strings = StringRepresentation::length32;
-        c.indices = BinaryIndexEncoding::fixed32;
-        c.collection_counts = BinaryIndexEncoding::fixed32;
-        c.references = BinaryReferenceEncoding::legacy_string;
-        c.schemas = BinarySchemaSource::external;
-        c.framing = BinaryFieldFraming::positional;
-        c.evolution = BinarySchemaEvolution::exact;
+        c.sections = {BinarySection::OBJECTS};
+        c.strings = StringRepresentation::LENGTH32;
+        c.indices = BinaryIndexEncoding::FIXED32;
+        c.collection_counts = BinaryIndexEncoding::FIXED32;
+        c.references = BinaryReferenceEncoding::LEGACY_STRING;
+        c.schemas = BinarySchemaSource::EXTERNAL;
+        c.framing = BinaryFieldFraming::POSITIONAL;
+        c.evolution = BinarySchemaEvolution::EXACT;
         return c;
     }
 };

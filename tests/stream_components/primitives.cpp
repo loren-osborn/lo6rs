@@ -29,11 +29,11 @@ void primitive_validation() {
     }
     auto text = CStreamValueConfiguration::text();
     text.strings = length_prefixed_string(network_index32());
-    THROWS(CCompiledStreamValues(text, StreamDocumentKind::text, StreamPoolAvailability::absent));
+    THROWS(CCompiledStreamValues(text, StreamDocumentKind::TEXT, StreamPoolAvailability::ABSENT));
     text.strings = dictionary_string();
-    THROWS(CCompiledStreamValues(text, StreamDocumentKind::text, StreamPoolAvailability::absent));
+    THROWS(CCompiledStreamValues(text, StreamDocumentKind::TEXT, StreamPoolAvailability::ABSENT));
     text.strings = hex_text_string(length_prefixed_string(network_index32()));
-    CCompiledStreamValues compiled(text, StreamDocumentKind::text, StreamPoolAvailability::absent);
+    CCompiledStreamValues compiled(text, StreamDocumentKind::TEXT, StreamPoolAvailability::ABSENT);
     StreamValueSession session(compiled);
     Context c;
     std::stringstream out;
@@ -62,6 +62,6 @@ void primitive_validation() {
     THROWS(session.write_string(too_long, "ab", limits));
     std::istringstream too_long_input("\"000000026162\"");
     THROWS(session.read_string(too_long_input, limits));
-    THROWS(session.write_integer(too_long, 256, {1, StreamSignedness::unsigned_value}));
-    THROWS(session.write_integer(too_long, 0, {3, StreamSignedness::unsigned_value}));
+    THROWS(session.write_integer(too_long, 256, {1, StreamSignedness::UNSIGNED_VALUE}));
+    THROWS(session.write_integer(too_long, 0, {3, StreamSignedness::UNSIGNED_VALUE}));
 }

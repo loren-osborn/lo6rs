@@ -44,14 +44,14 @@ The same implementation accepts a different configuration. For instance:
 
 ```cpp
 auto configuration = CBinaryConfiguration::dictionary();
-configuration.sections = {BinarySection::classes, BinarySection::objects,
-                          BinarySection::strings};
-configuration.strings = StringRepresentation::length_varuint;
-configuration.schema_strings = StringRepresentation::terminated;
-configuration.class_names = StringRepresentation::dictionary;
-configuration.integers = BinaryIntegerEncoding::zigzag_varuint;
-configuration.collection_counts = BinaryIndexEncoding::fixed32;
-configuration.string_offsets = BinaryOffsetEncoding::fixed64;
+configuration.sections = {BinarySection::CLASSES, BinarySection::OBJECTS,
+                          BinarySection::STRINGS};
+configuration.strings = StringRepresentation::LENGTH_VARUINT;
+configuration.schema_strings = StringRepresentation::TERMINATED;
+configuration.class_names = StringRepresentation::DICTIONARY;
+configuration.integers = BinaryIntegerEncoding::ZIGZAG_VARUINT;
+configuration.collection_counts = BinaryIndexEncoding::FIXED32;
+configuration.string_offsets = BinaryOffsetEncoding::FIXED64;
 CCompiledBinaryFormat custom(configuration);
 custom.write_graph(output, root, context);
 ```
@@ -257,7 +257,7 @@ compares stored wire names and recursive shapes against the selected native
 schema, then caches the stored read order. Subsequent instances reuse that
 order. In compatible mode, reordered properties decode correctly and newly
 added native properties retain the object's construction defaults. A removed
-stored property is rejected by default; an explicit `UnknownFieldPolicy::ignore`
+stored property is rejected by default; an explicit `UnknownFieldPolicy::IGNORE`
 may skip it only with bounded field framing. Strict loading rejects extra
 fields. Incompatible types reject rather than guess conversions. Use existing
 compatibility profiles/adapters for explicit migrations. Exact mode additionally
@@ -274,7 +274,7 @@ Consecutive framed documents work on a non-seekable input stream.
 retain unknown fields of known native classes in trees and graphs. Use
 `read_tree_permissive<Bases...>` or `read_graph_permissive<Bases...>` on
 `default_stream_binary()` (include `<lo6rs/configured_stream.hpp>`). The
-lower-level configured Binary API accepts `UnknownFieldPolicy::preserve`.
+lower-level configured Binary API accepts `UnknownFieldPolicy::PRESERVE`.
 Use the original `CObjectGraph` overload for graph export. See the recovery
 contract below. Unknown native class recovery, automatic numeric conversions,
 semantic migrations, arbitrary class-schema providers and complete public
@@ -287,8 +287,8 @@ definitions.
 CCompiledBinaryFormat packed(CBinaryConfiguration::packed());
 // Same packed graph/tree bytes as format<Binary>(), including legacy string IDs.
 auto historic = CBinaryConfiguration::packed();
-historic.schemas = BinarySchemaSource::versioned_external;
-historic.strings = StringRepresentation::terminated;
+historic.schemas = BinarySchemaSource::VERSIONED_EXTERNAL;
+historic.strings = StringRepresentation::TERMINATED;
 historic.class_versions.emplace("Creature", 7);
 CCompiledBinaryFormat versioned(historic);
 ```

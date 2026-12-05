@@ -200,7 +200,7 @@ int main() {
     using namespace lo6rs;
     using namespace lo6rs::serialization;
     Context c;
-    c.unknown_classes = UnknownClassPolicy::preserve;
+    c.unknown_classes = UnknownClassPolicy::PRESERVE;
     auto integer = integer_type<int>();
     auto floating = float_type<double>();
     c.unknown_property_candidates = [=](const CUnknownPropertySet&,

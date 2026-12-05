@@ -39,9 +39,9 @@ struct Name {
 };
 class CType;
 using TypePtr = std::shared_ptr<const CType>;
-enum class MetadataTarget { class_definition, property, both };
+enum class MetadataTarget { CLASS_DEFINITION, PROPERTY, BOTH };
 inline bool metadata_applies(MetadataTarget declared, MetadataTarget target) noexcept {
-    return declared == MetadataTarget::both || declared == target;
+    return declared == MetadataTarget::BOTH || declared == target;
 }
 struct CMetadataDefinition {
     Name name;
@@ -58,9 +58,9 @@ public:
     CMetadataSchema(std::initializer_list<CMetadataDefinition> definitions) {
         for (const auto& definition : definitions) {
             definition.name.validate();
-            if (!definition.type || (definition.target != MetadataTarget::class_definition &&
-                                     definition.target != MetadataTarget::property &&
-                                     definition.target != MetadataTarget::both))
+            if (!definition.type || (definition.target != MetadataTarget::CLASS_DEFINITION &&
+                                     definition.target != MetadataTarget::PROPERTY &&
+                                     definition.target != MetadataTarget::BOTH))
                 throw std::invalid_argument("invalid metadata definition: " +
                                             std::string(definition.name.programmatic));
             for (const auto& existing : definitions_)

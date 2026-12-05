@@ -18,7 +18,7 @@ public:
     }
     // Arbitrary string bytes are not guaranteed to be text, even with a textual prefix.
     StreamRepresentation representation() const noexcept override {
-        return StreamRepresentation::binary_only;
+        return StreamRepresentation::BINARY_ONLY;
     }
     CStreamBoundary boundary_contract() const noexcept override {
         return frame_->boundary_contract();
@@ -65,14 +65,14 @@ public:
         if (!inner_ || !maximum_)
             throw Error("invalid framed integer configuration");
         validate_stream_boundary(inner_->boundary_contract());
-        if (inner_->boundary_contract().kind == StreamBoundaryKind::delegated)
+        if (inner_->boundary_contract().kind == StreamBoundaryKind::DELEGATED)
             throw Error("missing inner integer boundary");
     }
     StreamRepresentation representation() const noexcept override {
-        return inner_->representation() == StreamRepresentation::text_compatible &&
-                       frame_->representation() == StreamRepresentation::text_compatible
-                   ? StreamRepresentation::text_compatible
-                   : StreamRepresentation::binary_only;
+        return inner_->representation() == StreamRepresentation::TEXT_COMPATIBLE &&
+                       frame_->representation() == StreamRepresentation::TEXT_COMPATIBLE
+                   ? StreamRepresentation::TEXT_COMPATIBLE
+                   : StreamRepresentation::BINARY_ONLY;
     }
     CStreamBoundary boundary_contract() const noexcept override {
         return frame_->boundary_contract();

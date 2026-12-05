@@ -84,7 +84,7 @@ int main() {
             name = bytes.find("Future Known", name + 14);
         }
         Context c;
-        c.unknown_classes = UnknownClassPolicy::preserve;
+        c.unknown_classes = UnknownClassPolicy::PRESERVE;
         std::istringstream in(bytes);
         auto graph = read_graph(in, format<CLegacyText>(), c);
         auto& out = dynamic_cast<World&>(graph.root());
@@ -181,7 +181,7 @@ int main() {
     {"Rank" = 11;"Peer" = 0;};];
 })";
         auto address_context = c;
-        address_context.object_identity = ObjectIdentityEncoding::address32;
+        address_context.object_identity = ObjectIdentityEncoding::ADDRESS32;
         std::istringstream addressed_in(addressed);
         auto addressed_graph = read_graph(addressed_in, format<CLegacyText>(), address_context);
         auto& addressed_world = dynamic_cast<World&>(addressed_graph.root());

@@ -64,7 +64,7 @@ class CMethod {
                 if (params[j].internal_name == p.internal_name)
                     throw std::invalid_argument("duplicate parameter name");
             if (p.default_value) {
-                if (p.passing == Passing::mutable_reference)
+                if (p.passing == Passing::MUTABLE_REFERENCE)
                     throw std::invalid_argument("default cannot supply a mutable reference");
                 p.type->validate_boxed(*p.default_value);
                 // Keep allocator-aware defaults in descriptor-controlled storage.

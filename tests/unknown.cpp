@@ -43,11 +43,11 @@ int main() {
         THROWS(read(text, x));
         CHECK(x.a == 1 && x.b == 2 && x.generic_properties().empty());
         Context ignore;
-        ignore.unknown_fields = UnknownFieldPolicy::ignore;
+        ignore.unknown_fields = UnknownFieldPolicy::IGNORE;
         read(text, x, ignore);
         CHECK(x.a == 4 && x.b == 5 && x.generic_properties().empty());
         Context preserve;
-        preserve.unknown_fields = UnknownFieldPolicy::preserve;
+        preserve.unknown_fields = UnknownFieldPolicy::PRESERVE;
         read(text, x, preserve);
         CHECK(x.generic_properties().size() == 1);
         auto& item = x.generic_properties().front();
@@ -68,8 +68,8 @@ int main() {
         THROWS(write_object(binary, x, format<Binary>()));
         CHECK(binary.str().empty());
         Context delegate;
-        delegate.unknown_fields = UnknownFieldPolicy::delegate;
-        delegate.unknown_fallback = UnknownFieldPolicy::preserve;
+        delegate.unknown_fields = UnknownFieldPolicy::DELEGATE;
+        delegate.unknown_fallback = UnknownFieldPolicy::PRESERVE;
         read(R"({"A" = 7; "B" = 8; "Magic" = 9; "Other" = "value";})", x, delegate);
         CHECK(x.a == 7 && x.b == 9 && x.generic_properties().size() == 1 &&
               x.generic_properties()[0].key == "Other");

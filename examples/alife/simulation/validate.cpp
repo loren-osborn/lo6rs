@@ -22,7 +22,7 @@ void validate(const Game& game) {
     auto terrain = grid(level);
     if (auto trails = dynamic_cast<const TrailGame*>(&game)) {
         trails->trails.validate();
-        require(trails->trails.format == PixelFormat::indexed8 &&
+        require(trails->trails.format == PixelFormat::INDEXED8 &&
                     trails->trails.width == static_cast<unsigned>(level.width) &&
                     trails->trails.height == static_cast<unsigned>(level.height) &&
                     trails->trails.palette.bytes.size() == 1024 &&
@@ -40,7 +40,7 @@ void validate(const Game& game) {
     if (auto reproductive = dynamic_cast<const ReproductiveGame*>(&game)) {
         for (const auto& field : reproductive->mating_fields) {
             field.validate();
-            require(field.format == PixelFormat::indexed8 &&
+            require(field.format == PixelFormat::INDEXED8 &&
                         field.width == static_cast<unsigned>(level.width) &&
                         field.height == static_cast<unsigned>(level.height) &&
                         field.palette.bytes.size() == 1024,

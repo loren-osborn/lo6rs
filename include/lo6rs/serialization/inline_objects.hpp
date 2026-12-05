@@ -20,7 +20,7 @@ struct Codec<T, F> {
         auto child = c;
         --child.max_depth;
         if (child.write_object_edge) {
-            if (child.write_object_edge(s, {&v, ObjectEdgeKind::embedded, &T::static_class_info},
+            if (child.write_object_edge(s, {&v, ObjectEdgeKind::EMBEDDED, &T::static_class_info},
                                         child))
                 throw Error("embedded value cannot be represented by an object identity");
         } else
@@ -67,7 +67,7 @@ public:
         visit_owned_resource_references(*static_cast<const T*>(p), visit);
     }
     TypeKind kind() const noexcept override {
-        return TypeKind::object;
+        return TypeKind::OBJECT;
     }
     const CObject* object_target(const void* p) const override {
         return static_cast<const T*>(p);

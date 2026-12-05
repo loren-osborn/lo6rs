@@ -29,7 +29,7 @@ public:
         return count_->representation();
     }
     CStreamBoundary boundary_contract() const noexcept override {
-        return {StreamBoundaryKind::element_count};
+        return {StreamBoundaryKind::ELEMENT_COUNT};
     }
     void begin_write(std::ostream& out, std::size_t n, const Context& c) const override {
         if (n > c.max_collection)
@@ -65,10 +65,10 @@ public:
             throw Error("ambiguous collection item and end markers");
     }
     StreamRepresentation representation() const noexcept override {
-        return StreamRepresentation::binary_only;
+        return StreamRepresentation::BINARY_ONLY;
     }
     CStreamBoundary boundary_contract() const noexcept override {
-        return {StreamBoundaryKind::enclosure};
+        return {StreamBoundaryKind::ENCLOSURE};
     }
     void begin_write(std::ostream& out, std::size_t n, const Context& c) const override {
         if (n > c.max_collection)
@@ -113,21 +113,21 @@ inline std::shared_ptr<const CStreamCollectionCodec> marked_collection(char begi
 }
 // These two layouts share the native Text lexical grammar. Only whitespace
 // changes; the existing discovery and opaque-value scanners remain valid.
-enum class TextCollectionLayout { indented, compact };
+enum class TextCollectionLayout { INDENTED, COMPACT };
 namespace stream_detail {
 class TextCollection final : public CStreamCollectionCodec {
     TextCollectionLayout layout_;
 
 public:
     explicit TextCollection(TextCollectionLayout layout) : layout_(layout) {
-        if (layout != TextCollectionLayout::indented && layout != TextCollectionLayout::compact)
+        if (layout != TextCollectionLayout::INDENTED && layout != TextCollectionLayout::COMPACT)
             throw Error("invalid text collection layout");
     }
     StreamRepresentation representation() const noexcept override {
-        return StreamRepresentation::text_compatible;
+        return StreamRepresentation::TEXT_COMPATIBLE;
     }
     CStreamBoundary boundary_contract() const noexcept override {
-        return {StreamBoundaryKind::enclosure};
+        return {StreamBoundaryKind::ENCLOSURE};
     }
     void begin_write(std::ostream& out, std::size_t n, const Context& c) const override {
         if (n > c.max_collection)
@@ -138,7 +138,7 @@ public:
     }
     void item_begin_write(std::ostream& out, const Context& c, std::size_t) const override {
         out.iword(Text::empty_slot()) = 0;
-        if (layout_ == TextCollectionLayout::indented)
+        if (layout_ == TextCollectionLayout::INDENTED)
             detail::text_line(out, c);
     }
     void item_end_write(std::ostream& out, const Context& c) const override {
@@ -147,7 +147,7 @@ public:
     }
     void end_write(std::ostream& out, const Context& c) const override {
         --out.iword(Text::depth_slot());
-        if (layout_ == TextCollectionLayout::indented && !out.iword(Text::empty_slot()))
+        if (layout_ == TextCollectionLayout::INDENTED && !out.iword(Text::empty_slot()))
             detail::text_line(out, c);
         detail::put(out, detail::text_syntax(c).collection_close);
         out.iword(Text::empty_slot()) = 0;
@@ -172,15 +172,15 @@ public:
 };
 } // namespace stream_detail
 inline std::shared_ptr<const CStreamCollectionCodec>
-text_collection(TextCollectionLayout layout = TextCollectionLayout::indented) {
+text_collection(TextCollectionLayout layout = TextCollectionLayout::INDENTED) {
     static const auto indented =
-        std::make_shared<stream_detail::TextCollection>(TextCollectionLayout::indented);
+        std::make_shared<stream_detail::TextCollection>(TextCollectionLayout::INDENTED);
     static const auto compact =
-        std::make_shared<stream_detail::TextCollection>(TextCollectionLayout::compact);
+        std::make_shared<stream_detail::TextCollection>(TextCollectionLayout::COMPACT);
     switch (layout) {
-    case TextCollectionLayout::indented:
+    case TextCollectionLayout::INDENTED:
         return indented;
-    case TextCollectionLayout::compact:
+    case TextCollectionLayout::COMPACT:
         return compact;
     }
     throw Error("invalid text collection layout");

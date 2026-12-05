@@ -17,7 +17,7 @@ public:
             throw std::invalid_argument("null element type");
     }
     TypeKind kind() const noexcept override {
-        return TypeKind::sequence;
+        return TypeKind::SEQUENCE;
     }
     void visit_resource_references(const void* p,
                                    const ResourceReferenceVisitor& visit) const override {

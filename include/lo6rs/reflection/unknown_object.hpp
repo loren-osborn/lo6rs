@@ -36,10 +36,10 @@ template <class Base> void require_unknown_factory() {
     static_assert(std::derived_from<Base, CObject> && !std::is_final_v<Base>,
                   "unknown recovery target must be a non-final CObject class");
     if constexpr (!std::same_as<Base, CObject>) {
-        static_assert(Base::lo6rs_bridge_contract != NativeBridgeContract::disabled,
+        static_assert(Base::lo6rs_bridge_contract != NativeBridgeContract::DISABLED,
                       "nonrecoverable native class cannot be a permissive target");
         const auto& descriptor = Base::static_class_info();
-        if constexpr (Base::lo6rs_bridge_contract == NativeBridgeContract::custom) {
+        if constexpr (Base::lo6rs_bridge_contract == NativeBridgeContract::CUSTOM) {
             const auto maker = &Base::lo6rs_make_custom_unknown;
             const auto& factories = unknown_factories();
             if (std::none_of(factories.begin(), factories.end(), [&](const auto& entry) {

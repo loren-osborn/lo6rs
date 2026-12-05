@@ -104,7 +104,7 @@ inline memory::any dispatch_runtime_method(CObjectView receiver, std::string_vie
         values.push_back(params[i].type->copy_boxed(value));
     }
     auto result = (*implementation)(signature.is_const() ? CObjectView(object) : receiver, values);
-    if (signature.return_type().kind() == TypeKind::void_type) {
+    if (signature.return_type().kind() == TypeKind::VOID_TYPE) {
         if (result.has_value())
             throw std::invalid_argument("void runtime method returned a value");
         return {};
@@ -260,11 +260,11 @@ void install_method_bridges(CClassInfo& builder, std::initializer_list<std::stri
         });
 }
 template <class Native> void install_default_bridges(CClassInfo& builder) {
-    if constexpr (Native::lo6rs_bridge_contract == NativeBridgeContract::custom) {
+    if constexpr (Native::lo6rs_bridge_contract == NativeBridgeContract::CUSTOM) {
         static_assert(!std::is_final_v<Native>, "final class cannot supply derived native bridges");
         // Exceptional factories are registered independently. Strict consumers
         // need not link one; a typed permissive entry point checks its promise.
-    } else if constexpr (Native::lo6rs_bridge_contract == NativeBridgeContract::automatic &&
+    } else if constexpr (Native::lo6rs_bridge_contract == NativeBridgeContract::AUTOMATIC &&
                          !std::is_final_v<Native>) {
         using Layers = CGeneratedBridgeLayers<Native>;
         if constexpr (Layers::present) {

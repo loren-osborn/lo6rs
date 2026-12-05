@@ -116,7 +116,7 @@ FORMAT_CASE(address_identity_preserves_mixed_ownership) {
     a.next = a.child.get();
     a.weak = a.child;
     Context c;
-    c.object_identity = ObjectIdentityEncoding::address32;
+    c.object_identity = ObjectIdentityEncoding::ADDRESS32;
     auto g = graph<F>(a, c);
     auto& r = dynamic_cast<Node&>(g.root());
     CHECK(r.child && r.child.get() == r.next && r.weak.lock() == r.child && g.size() == 2);
@@ -284,7 +284,7 @@ CASE(named_fields_can_be_reordered) {
 CASE(unknown_property_with_known_programmatic_name_rejected) {
     Node a;
     Context c;
-    c.unknown_fields = UnknownFieldPolicy::preserve;
+    c.unknown_fields = UnknownFieldPolicy::PRESERVE;
     auto bytes = save<Text>(a);
     bytes.insert(bytes.find('}'), "\"value\" = 9;\n");
     REJECTS(load<Text>(bytes, a, c));

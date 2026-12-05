@@ -12,7 +12,7 @@ struct Field {
     Name name;
     const CType* type;
     memory::any value;
-    PropertyPresentation presentation = PropertyPresentation::normal;
+    PropertyPresentation presentation = PropertyPresentation::NORMAL;
     bool inferred = false;
     TypePtr type_owner{}; // retain provisional descriptors in field snapshots
     bool dynamic = false;
@@ -60,7 +60,7 @@ class Session {
 public:
     explicit Session(Backend* backend = nullptr, CEditorRegistry* editors = nullptr,
                      const serialization::Format* readable = nullptr,
-                     HistoryRetention retention = HistoryRetention::retain)
+                     HistoryRetention retention = HistoryRetention::RETAIN)
         : history_(retention), backend_(backend), editors_(editors),
           readable_(select_readable(readable)) {}
     /// Edit without retaining successful snapshots, if requested. Failed edits

@@ -22,12 +22,12 @@ public:
     CAssociativeType(TypedType<K> key, TypedType<V> mapped)
         : key_(std::move(key)), mapped_(std::move(mapped)) {
         if (!key_ || !mapped_ || key_->class_accessor() || key_->element_type() ||
-            key_->kind() == TypeKind::reference || key_->kind() == TypeKind::pointer ||
-            key_->kind() == TypeKind::list_item || key_->kind() == TypeKind::object)
+            key_->kind() == TypeKind::REFERENCE || key_->kind() == TypeKind::POINTER ||
+            key_->kind() == TypeKind::LIST_ITEM || key_->kind() == TypeKind::OBJECT)
             throw std::invalid_argument("invalid associative key or mapped descriptor");
     }
     TypeKind kind() const noexcept override {
-        return TypeKind::associative;
+        return TypeKind::ASSOCIATIVE;
     }
     bool ordered_keys() const noexcept override {
         return serialization::detail::ordered_associative<M>;

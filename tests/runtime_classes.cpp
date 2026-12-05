@@ -97,12 +97,12 @@ struct Case {
     std::string id;
 };
 std::vector<Case> cases() {
-    return {{format<Text>(), ObjectIdentityEncoding::sequential, "futureText"},
-            {format<Binary>(), ObjectIdentityEncoding::sequential, "futureBinary"},
-            {format<Wire>(), ObjectIdentityEncoding::sequential, "futureWire"},
-            {format<Text>(), ObjectIdentityEncoding::address32, "futureText32"},
-            {format<Binary>(), ObjectIdentityEncoding::address32, "futureBinary32"},
-            {format<Wire>(), ObjectIdentityEncoding::address32, "futureWire32"}};
+    return {{format<Text>(), ObjectIdentityEncoding::SEQUENTIAL, "futureText"},
+            {format<Binary>(), ObjectIdentityEncoding::SEQUENTIAL, "futureBinary"},
+            {format<Wire>(), ObjectIdentityEncoding::SEQUENTIAL, "futureWire"},
+            {format<Text>(), ObjectIdentityEncoding::ADDRESS32, "futureText32"},
+            {format<Binary>(), ObjectIdentityEncoding::ADDRESS32, "futureBinary32"},
+            {format<Wire>(), ObjectIdentityEncoding::ADDRESS32, "futureWire32"}};
 }
 void produce(const fs::path& dir) {
     for (auto& test : cases()) {
@@ -147,7 +147,7 @@ void literal_fixture() {
     CHECK(requests == 0 && !registered("futureLiteral"));
     rejects<std::runtime_error>([&] { load(data, f, c); }, "definition load failed");
     CHECK(requests == 1 && !registered("futureLiteral"));
-    c.unknown_classes = UnknownClassPolicy::preserve;
+    c.unknown_classes = UnknownClassPolicy::PRESERVE;
     // A definition-loader exception is not silently turned into a placeholder.
     rejects<std::runtime_error>([&] { load(data, f, c); }, "definition load failed");
     CHECK(requests == 2 && !registered("futureLiteral"));
@@ -220,7 +220,7 @@ void consume(const fs::path& dir) {
         rejects<Error>([&] { load(data, test.format, c); }, "unknown graph class");
         CHECK(requests == 1 && !registered(test.id));
         requests = 0;
-        c.unknown_classes = UnknownClassPolicy::preserve;
+        c.unknown_classes = UnknownClassPolicy::PRESERVE;
         if (test.format.human_readable) {
             auto opaque = load(data, test.format, c);
             auto& world = dynamic_cast<World&>(opaque.root());
@@ -232,7 +232,7 @@ void consume(const fs::path& dir) {
             rejects<Error>([&] { load(data, test.format, c); }, "unknown graph class");
             CHECK(requests == 1 && !registered(test.id));
         }
-        c.unknown_classes = UnknownClassPolicy::reject;
+        c.unknown_classes = UnknownClassPolicy::REJECT;
         requests = 0;
         c.load_graph_class = [&](std::string_view, const Format&) {
             ++requests;
@@ -240,7 +240,7 @@ void consume(const fs::path& dir) {
         };
         auto before = Bridge::constructions;
         // Resolution does not bypass authorization. Registration is durable, even on failure.
-        if (test.identity == ObjectIdentityEncoding::address32) {
+        if (test.identity == ObjectIdentityEncoding::ADDRESS32) {
             c.allow_graph_class = [&](const CClassInfo& cls) {
                 return std::string_view(cls.name().programmatic) != test.id;
             };

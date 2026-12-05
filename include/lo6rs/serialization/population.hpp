@@ -14,12 +14,12 @@ class CUnknownPopulationBuilder {
     static bool contains_inline(const CType& type, std::size_t depth) {
         if (!depth)
             return false;
-        if (type.kind() == TypeKind::object)
+        if (type.kind() == TypeKind::OBJECT)
             return true;
-        if (type.kind() == TypeKind::associative)
+        if (type.kind() == TypeKind::ASSOCIATIVE)
             return depth > 2 && contains_inline(*type.mapped_type(), depth - 2);
-        if (type.kind() != TypeKind::array && type.kind() != TypeKind::sequence &&
-            type.kind() != TypeKind::optional)
+        if (type.kind() != TypeKind::ARRAY && type.kind() != TypeKind::SEQUENCE &&
+            type.kind() != TypeKind::OPTIONAL)
             return false;
         auto element = type.element_type();
         return element && contains_inline(*element, depth - 1);
@@ -30,7 +30,7 @@ class CUnknownPopulationBuilder {
                               PopulationNodes& nodes, PopulationSeen& seen) {
         if (!contains_inline(type, depth))
             return;
-        if (type.kind() == TypeKind::object) {
+        if (type.kind() == TypeKind::OBJECT) {
             // The address originates in a mutable reflected property or element.
             auto* object = const_cast<CObject*>(type.object_target(address));
             if (object && seen.insert(object).second) {
@@ -39,7 +39,7 @@ class CUnknownPopulationBuilder {
             }
             return;
         }
-        if (type.kind() == TypeKind::associative) {
+        if (type.kind() == TypeKind::ASSOCIATIVE) {
             type.visit_mapped_values(address, [&](void* value) {
                 collect_value(*type.mapped_type(), value, c, depth - 2, nodes, seen);
             });
@@ -234,9 +234,9 @@ public:
     finalize(const Roots& owned, const Format& f, const Context& c,
              memory::Vector<std::shared_ptr<const CUnknownClass>>& unknown_classes_,
              memory::Vector<std::shared_ptr<const CUnknownPropertySet>>& unknown_property_sets_) {
-        if (c.unknown_classes != UnknownClassPolicy::preserve &&
-            c.unknown_fields != UnknownFieldPolicy::preserve &&
-            c.unknown_fields != UnknownFieldPolicy::delegate &&
+        if (c.unknown_classes != UnknownClassPolicy::PRESERVE &&
+            c.unknown_fields != UnknownFieldPolicy::PRESERVE &&
+            c.unknown_fields != UnknownFieldPolicy::DELEGATE &&
             std::none_of(owned.begin(), owned.end(),
                          [](const auto& node) { return root_pointer(node)->generic_data(); }))
             return;
@@ -256,9 +256,9 @@ public:
         for (auto& definition : metadata_schema().definitions()) {
             if (!definition.required)
                 continue;
-            if (metadata_applies(definition.target, MetadataTarget::class_definition))
+            if (metadata_applies(definition.target, MetadataTarget::CLASS_DEFINITION))
                 required_class.push_back(definition.name.programmatic);
-            if (metadata_applies(definition.target, MetadataTarget::property))
+            if (metadata_applies(definition.target, MetadataTarget::PROPERTY))
                 required_property.push_back(definition.name.programmatic);
         }
         auto populations =

@@ -54,7 +54,7 @@ int main() {
         h.ordered = {{"z", 2}, {"a", 1}};
         h.hashed = {{"z", 2}, {"a", 1}};
         auto type = map_type<std::string, int>(string_type(), integer_type<int>(0, 10));
-        CHECK(type->kind() == TypeKind::associative);
+        CHECK(type->kind() == TypeKind::ASSOCIATIVE);
         CHECK(type->ordered_keys() && type->key_type()->native_type() == typeid(std::string));
         CHECK(type->mapped_type()->native_type() == typeid(int));
         auto entries = type->entries(h.ordered);
@@ -162,8 +162,8 @@ int main() {
         }
         CHECK(replacements == 2);
         Context recover;
-        recover.unknown_classes = UnknownClassPolicy::preserve;
-        recover.unknown_fields = UnknownFieldPolicy::preserve;
+        recover.unknown_classes = UnknownClassPolicy::PRESERVE;
+        recover.unknown_fields = UnknownFieldPolicy::PRESERVE;
         std::istringstream unknown_in(unknown);
         auto recovered = read_tree(unknown_in, format<Text>(), recover);
         auto& recovered_holder = dynamic_cast<Holder&>(*recovered);

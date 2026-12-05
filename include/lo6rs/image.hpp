@@ -10,36 +10,36 @@ struct CByteBuffer {
     bool operator==(const CByteBuffer&) const = default;
 };
 
-enum class PixelFormat { indexed8, rgb565_le, rgb8, rgba8 };
+enum class PixelFormat { INDEXED8, RGB565_LE, RGB8, RGBA8 };
 inline std::string_view pixel_format_name(PixelFormat f) {
     switch (f) {
-    case PixelFormat::indexed8:
+    case PixelFormat::INDEXED8:
         return "indexed8";
-    case PixelFormat::rgb565_le:
+    case PixelFormat::RGB565_LE:
         return "rgb565-le";
-    case PixelFormat::rgb8:
+    case PixelFormat::RGB8:
         return "rgb8";
-    case PixelFormat::rgba8:
+    case PixelFormat::RGBA8:
         return "rgba8";
     }
     throw std::invalid_argument("unknown pixel format");
 }
 inline PixelFormat pixel_format_from_name(std::string_view name) {
     for (auto f :
-         {PixelFormat::indexed8, PixelFormat::rgb565_le, PixelFormat::rgb8, PixelFormat::rgba8})
+         {PixelFormat::INDEXED8, PixelFormat::RGB565_LE, PixelFormat::RGB8, PixelFormat::RGBA8})
         if (pixel_format_name(f) == name)
             return f;
     throw std::invalid_argument("unknown pixel format name");
 }
 inline std::size_t bytes_per_pixel(PixelFormat f) {
     switch (f) {
-    case PixelFormat::indexed8:
+    case PixelFormat::INDEXED8:
         return 1;
-    case PixelFormat::rgb565_le:
+    case PixelFormat::RGB565_LE:
         return 2;
-    case PixelFormat::rgb8:
+    case PixelFormat::RGB8:
         return 3;
-    case PixelFormat::rgba8:
+    case PixelFormat::RGBA8:
         return 4;
     }
     throw std::invalid_argument("unknown pixel format");
@@ -51,7 +51,7 @@ inline std::size_t bytes_per_pixel(PixelFormat f) {
 // be separate reflected properties in a consumer schema.
 struct Image {
     std::uint32_t width = 0, height = 0;
-    PixelFormat format = PixelFormat::rgba8;
+    PixelFormat format = PixelFormat::RGBA8;
     CByteBuffer pixels, palette;
     bool operator==(const Image&) const = default;
     std::size_t row_bytes() const {
@@ -71,7 +71,7 @@ struct Image {
     void validate() const {
         if (pixels.bytes.size() != packed_size())
             throw std::invalid_argument("image pixel size mismatch");
-        if (format == PixelFormat::indexed8) {
+        if (format == PixelFormat::INDEXED8) {
             auto size = palette.bytes.size();
             if (size % 4 || size > 1024 || (!pixels.bytes.empty() && !size))
                 throw std::invalid_argument("invalid indexed image palette");
@@ -219,7 +219,7 @@ template <class F> struct Codec<Image, F> {
         if (image.pixels.bytes.size() != size)
             throw Error("image pixel size mismatch");
         auto palette = child;
-        palette.max_blob_bytes = image.format == PixelFormat::indexed8
+        palette.max_blob_bytes = image.format == PixelFormat::INDEXED8
                                      ? std::min<std::size_t>(1024, c.max_blob_bytes - size)
                                      : 0;
         image.palette = item.template operator()<CByteBuffer>(palette);
@@ -234,7 +234,7 @@ namespace lo6rs {
 class CByteBufferType final : public CNativeType<CByteBuffer> {
 public:
     TypeKind kind() const noexcept override {
-        return TypeKind::blob;
+        return TypeKind::BLOB;
     }
     // Copy before replacing storage, preserving the old value on allocation failure.
     void restore_value(void* p, const memory::any& value) const override {
@@ -245,7 +245,7 @@ public:
 class CImageType final : public CNativeType<Image> {
 public:
     TypeKind kind() const noexcept override {
-        return TypeKind::image;
+        return TypeKind::IMAGE;
     }
     void validate(const void* p) const override {
         static_cast<const Image*>(p)->validate();

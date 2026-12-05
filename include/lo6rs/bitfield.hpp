@@ -37,10 +37,10 @@ public:
             width > 64 - offset)
             throw std::invalid_argument("invalid bitfield width or offset");
         if constexpr (std::is_enum_v<T>) {
-            if (type->kind() != TypeKind::enumeration)
+            if (type->kind() != TypeKind::ENUMERATION)
                 throw std::invalid_argument("enumerated bitfield requires enum descriptor");
         } else if constexpr (!std::same_as<T, bool>) {
-            if (type->kind() != TypeKind::integer && type->kind() != TypeKind::enumeration)
+            if (type->kind() != TypeKind::INTEGER && type->kind() != TypeKind::ENUMERATION)
                 throw std::invalid_argument("integer bitfield requires integer or enum descriptor");
         }
         encode_ = [type, width](const memory::any& boxed) {
@@ -90,7 +90,7 @@ class CBitfieldType final : public CNativeType<U> {
         return f.human_readable ||
                (f.named_enumerations &&
                 std::any_of(members_.begin(), members_.end(), [](const CBitfieldMember& m) {
-                    return m.type->kind() == TypeKind::enumeration;
+                    return m.type->kind() == TypeKind::ENUMERATION;
                 }));
     }
     const CBitfieldField& field(std::string_view name) const {
@@ -126,7 +126,7 @@ public:
         validate(&default_);
     }
     TypeKind kind() const noexcept override {
-        return TypeKind::bitfield;
+        return TypeKind::BITFIELD;
     }
     std::span<const CBitfieldMember> bitfield_members() const noexcept override {
         return members_;

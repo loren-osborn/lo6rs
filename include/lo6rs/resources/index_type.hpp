@@ -15,7 +15,7 @@ public:
             visit(Ref::accessor(), r.index());
     }
     TypeKind kind() const noexcept override {
-        return TypeKind::list_item;
+        return TypeKind::LIST_ITEM;
     }
     bool nullable() const noexcept override {
         return Ref::nullable;

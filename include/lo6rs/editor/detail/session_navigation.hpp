@@ -77,7 +77,7 @@ inline CObject& Session::duplicate(std::string id) {
 
 inline std::vector<std::pair<std::int32_t, Name>> Session::list_choices(std::string_view n) const {
     auto& t = property(n).type();
-    if (t.kind() != TypeKind::list_item)
+    if (t.kind() != TypeKind::LIST_ITEM)
         throw std::invalid_argument("not a list reference");
     auto list = t.target_list();
     std::vector<std::pair<std::int32_t, Name>> result;
@@ -93,7 +93,7 @@ inline void Session::choose_list_item(std::string_view n, std::int32_t id) {
 
 inline std::vector<std::string> Session::object_choices(std::string_view n) const {
     auto& t = property(n).type();
-    if (t.kind() != TypeKind::pointer || !t.class_accessor())
+    if (t.kind() != TypeKind::POINTER || !t.class_accessor())
         throw std::invalid_argument("not an object reference");
     std::vector<std::string> result;
     for (auto& [id, v] : objects_)
@@ -165,7 +165,7 @@ inline void Session::follow_path(std::string_view n, std::span<const std::size_t
         throw std::invalid_argument("no object reference");
     for (auto& [id, v] : objects_)
         if (v.alive() && v.identity() == target) {
-            if (read_only() || p.presentation() != PropertyPresentation::normal ||
+            if (read_only() || p.presentation() != PropertyPresentation::NORMAL ||
                 type->pointee_const() || v.read_only())
                 select(v.read());
             else
@@ -173,7 +173,7 @@ inline void Session::follow_path(std::string_view n, std::span<const std::size_t
             return;
         }
     if (type->can_follow_unbound_object()) {
-        if (read_only() || p.presentation() != PropertyPresentation::normal ||
+        if (read_only() || p.presentation() != PropertyPresentation::NORMAL ||
             type->pointee_const())
             select(*target);
         else

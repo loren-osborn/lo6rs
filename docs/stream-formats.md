@@ -80,7 +80,7 @@ int main() {
     auto config = CDocumentConfiguration::text();
     auto& text = std::get<CStreamConfiguration>(config.profile);
     text.text_syntax = CTextSyntax{'[', ']', '{', '}', ':', ',', "  "};
-    text.collections = text_collection(TextCollectionLayout::compact);
+    text.collections = text_collection(TextCollectionLayout::COMPACT);
     CCompiledDocumentFormat custom(config);
     std::stringstream data;
     custom.write_tree(data, actor);
@@ -232,7 +232,7 @@ these interfaces without modifying LO6RS or adding an enum case.
 | `CStreamDictionary<Key, Hash, Equal>` | Encounter-ordered key-to-index assignment independent of storage | Built-in string and class indices, consumer-defined indices |
 | `CStreamSectionPlan` | Physical order plus checked read dependency ordering and reverse finalization | Built-in and consumer-defined Binary sections |
 
-`StreamRepresentation::text_compatible` and `binary_only` describe the exposed
+`StreamRepresentation::TEXT_COMPATIBLE` and `binary_only` describe the exposed
 representation, not the semantic value. A binary document may use either.
 A textual document rejects a binary-only component at its boundary. A
 `hex_text_string` adapter exposes quoted text even when its child writes bytes;
@@ -371,7 +371,7 @@ int main() {
     const auto frame = escaped_terminator_field(';', '\\');
     const auto text = framed_string(frame);
     const auto number = framed_integer(decimal_integer(), frame);
-    const CStreamIntegerShape shape{4, StreamSignedness::unsigned_value};
+    const CStreamIntegerShape shape{4, StreamSignedness::UNSIGNED_VALUE};
     Context context;
     std::stringstream stream;
     const std::string value("a;\\b\0", 5);
@@ -405,12 +405,12 @@ Low-level calls without a session retain their old behavior.
 #include <lo6rs/configured_stream.hpp>
 using namespace lo6rs::serialization;
 
-CCompiledStreamFormat text(CStreamConfiguration::native(StreamGrammar::text));
+CCompiledStreamFormat text(CStreamConfiguration::native(StreamGrammar::TEXT));
 text.write_graph(output, root, context);
 auto result = text.read_graph_strict(input, context);
 
 // A binary string representation wrapped in textual hexadecimal.
-auto c = CStreamConfiguration::native(StreamGrammar::text);
+auto c = CStreamConfiguration::native(StreamGrammar::TEXT);
 c.values.strings = hex_text_string(length_prefixed_string(network_index32()));
 CCompiledStreamFormat adapted(c);
 adapted.write_tree(output, root, context);
@@ -437,8 +437,8 @@ c.revision = 2; // a consumer-owned format identity, agreed with the reader
 c.value_components = CStreamValueConfiguration::packed();
 c.value_components->strings = quoted_string();
 c.value_components->integers = delimited_decimal_integer();
-c.value_components->bind_string(StreamStringRole::class_name, dictionary_string());
-c.value_components->bind_string(StreamStringRole::schema, dictionary_string());
+c.value_components->bind_string(StreamStringRole::CLASS_NAME, dictionary_string());
+c.value_components->bind_string(StreamStringRole::SCHEMA, dictionary_string());
 c.index_component = network_index32();
 c.count_component = varuint_index();
 c.field_component = length_framed_field(network_index32());
@@ -492,7 +492,7 @@ custom.write_graph(output, root, context);
 auto graph = custom.read_graph_strict(input, context);
 
 // Same collection component in the retained Wire grammar.
-auto wire = CStreamConfiguration::native(StreamGrammar::wire);
+auto wire = CStreamConfiguration::native(StreamGrammar::WIRE);
 wire.collections = config.collection_component;
 CCompiledStreamFormat customWire(wire);
 ```
@@ -519,8 +519,8 @@ auto c = CBinaryConfiguration::dictionary();
 c.revision = 2;
 c.value_components = CStreamValueConfiguration::packed();
 c.value_components->strings = std::make_shared<ExtraDictionaryCodec>();
-c.value_components->bind_string(StreamStringRole::class_name, dictionary_string());
-c.value_components->bind_string(StreamStringRole::schema, dictionary_string());
+c.value_components->bind_string(StreamStringRole::CLASS_NAME, dictionary_string());
+c.value_components->bind_string(StreamStringRole::SCHEMA, dictionary_string());
 c.extra_sections.push_back(std::make_shared<ExtraDictionary>());
 c.section_order = {"objects", "extra", "classes", "strings"};
 CCompiledBinaryFormat custom(c);

@@ -24,10 +24,10 @@ struct Sample : CObject {
     LO6RS_DECLARE_CLASS(Sample, CObject);
 };
 LO6RS_BEGIN_CLASS(Sample, "Sample")
-LO6RS_PRESENTED_PROPERTY(x, "X", PropertyPresentation::hidden, integer_type<int>(0, 10));
-LO6RS_PRESENTED_PROPERTY(y, "Y", PropertyPresentation::hidden, integer_type<int>(0, 10));
-LO6RS_PRESENTED_PROPERTY(id, "ID", PropertyPresentation::non_editable, integer_type<int>());
-LO6RS_PRESENTED_PROPERTY(locked, "Locked", PropertyPresentation::non_editable,
+LO6RS_PRESENTED_PROPERTY(x, "X", PropertyPresentation::HIDDEN, integer_type<int>(0, 10));
+LO6RS_PRESENTED_PROPERTY(y, "Y", PropertyPresentation::HIDDEN, integer_type<int>(0, 10));
+LO6RS_PRESENTED_PROPERTY(id, "ID", PropertyPresentation::NON_EDITABLE, integer_type<int>());
+LO6RS_PRESENTED_PROPERTY(locked, "Locked", PropertyPresentation::NON_EDITABLE,
                          sequence_type<int>(integer_type<int>()));
 LO6RS_PROPERTY(normal, "Normal", integer_type<int>());
 LO6RS_END_CLASS()
@@ -135,8 +135,8 @@ int main() try {
         CHECK(n == 0);
     }
     std::vector<Parameter> signature{
-        {integer_type<int>(0, 10), Passing::value, "a", {}},
-        {integer_type<int>(0, 10), Passing::value, "b", memory::any(3)}};
+        {integer_type<int>(0, 10), Passing::VALUE, "a", {}},
+        {integer_type<int>(0, 10), Passing::VALUE, "b", memory::any(3)}};
     int called = 0;
     auto callback = [&](const scripting::Array& a) -> scripting::Value {
         ++called;
@@ -156,7 +156,7 @@ int main() try {
                    *void_type(), {}, {})
                .has_value());
     auto broken = signature;
-    broken[1].passing = Passing::mutable_reference;
+    broken[1].passing = Passing::MUTABLE_REFERENCE;
     THROWS(script.invoke_callable(callback, *integer_type<int>(), broken, {4}));
     broken = signature;
     broken[1].internal_name = "a";

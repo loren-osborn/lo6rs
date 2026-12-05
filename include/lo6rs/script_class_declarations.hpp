@@ -148,7 +148,7 @@ private:
                 throw std::invalid_argument("property type not exposed");
             type->second(cls, Name{key, name(property.human)}, session,
                          initial.empty() ? std::nullopt : std::optional<Value>(initial.front()));
-            metadata(session, property.metadata, MetadataTarget::property,
+            metadata(session, property.metadata, MetadataTarget::PROPERTY,
                      [&](const auto& k, memory::any value) {
                          cls.add_property_metadata(key, k, std::move(value));
                      });
@@ -196,7 +196,7 @@ private:
         auto cls = std::make_unique<CRuntimeDefinedClass>(
             Name{name(declaration.programmatic), name(declaration.human)}, &base);
         metadata(
-            session, declaration.metadata, MetadataTarget::class_definition,
+            session, declaration.metadata, MetadataTarget::CLASS_DEFINITION,
             [&](const auto& key, memory::any value) { cls->add_metadata(key, std::move(value)); });
         add_properties(*cls, session, declaration.properties);
         add_methods(*cls, base, declaration.methods);

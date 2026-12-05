@@ -35,8 +35,8 @@ void test_local_contracts() {
     test_allocation_profile();
     const auto ordinary_context = context();
     const auto canonical_context = context(true);
-    require(ordinary_context.object_identity == ObjectIdentityEncoding::address32 &&
-                canonical_context.object_identity == ObjectIdentityEncoding::sequential &&
+    require(ordinary_context.object_identity == ObjectIdentityEncoding::ADDRESS32 &&
+                canonical_context.object_identity == ObjectIdentityEncoding::SEQUENTIAL &&
                 ordinary_context.max_collection == 8192 &&
                 ordinary_context.max_depth == 8 * max_population + 32 &&
                 ordinary_context.max_graph_bytes == max_save_bytes &&
@@ -103,7 +103,7 @@ void test_local_contracts() {
         recovery.allow_unknown_graph_class = [](std::string_view name, const CClassInfo& base) {
             return name == "Unavailable terrain" && &base == &Terrain::static_class_info();
         };
-        recovery.unknown_classes = UnknownClassPolicy::preserve;
+        recovery.unknown_classes = UnknownClassPolicy::PRESERVE;
         std::istringstream input(bytes);
         auto restored = std::dynamic_pointer_cast<Level>(read_tree_permissive<Terrain>(
             input, format<Text>(), recovery, Level::static_class_info()));

@@ -50,10 +50,10 @@ class TestFrame final : public CStreamFieldCodec {
 public:
     explicit TestFrame(Invocation invocation) : invocation_(invocation) {}
     StreamRepresentation representation() const noexcept override {
-        return StreamRepresentation::binary_only;
+        return StreamRepresentation::BINARY_ONLY;
     }
     StreamFieldSkipping skipping() const noexcept override {
-        return StreamFieldSkipping::supported;
+        return StreamFieldSkipping::SUPPORTED;
     }
     void write(std::ostream& out, const Context& c,
                const std::function<void(std::ostream&)>& next) const override {
@@ -103,7 +103,7 @@ static CCompiledBinaryFormat profile(Invocation invocation) {
 
 int main() {
     try {
-        const CStreamIntegerShape shape{4, StreamSignedness::unsigned_value};
+        const CStreamIntegerShape shape{4, StreamSignedness::UNSIGNED_VALUE};
         const auto valid_frame = std::make_shared<TestFrame>(Invocation::once);
         auto valid = framed_integer(little_endian_integer(), valid_frame);
         std::stringstream bytes;

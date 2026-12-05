@@ -6,7 +6,7 @@
 #include <lo6rs/reflection/object.hpp>
 
 namespace lo6rs {
-enum class PropertyPresentation { normal, non_editable, hidden };
+enum class PropertyPresentation { NORMAL, NON_EDITABLE, HIDDEN };
 namespace detail {
 // Only authoritative runtime bridges implement this storage contract. A slot
 // is identified by its published property descriptor, not its name or offset.
@@ -39,9 +39,9 @@ class CProperty {
         name_.validate();
         if (!detail::valid_owned_value_layout(type_))
             throw std::invalid_argument("unsupported runtime property type");
-        if (presentation_ != PropertyPresentation::normal &&
-            presentation_ != PropertyPresentation::non_editable &&
-            presentation_ != PropertyPresentation::hidden)
+        if (presentation_ != PropertyPresentation::NORMAL &&
+            presentation_ != PropertyPresentation::NON_EDITABLE &&
+            presentation_ != PropertyPresentation::HIDDEN)
             throw std::invalid_argument("invalid property presentation");
         type_->validate_boxed(type_->default_value());
     }
@@ -50,7 +50,7 @@ public:
     template <class C, class T>
         requires std::derived_from<C, CObject> && (!std::is_const_v<T>)
     CProperty(Name name, T C::* member, TypedType<T> type,
-              PropertyPresentation presentation = PropertyPresentation::normal)
+              PropertyPresentation presentation = PropertyPresentation::NORMAL)
         : name_(std::move(name)), type_(std::move(type)), presentation_(presentation),
           mutable_([member](CObject& obj) -> void* {
               return std::addressof(dynamic_cast<C&>(obj).*member);
@@ -61,14 +61,14 @@ public:
         name_.validate();
         if (!type_)
             throw std::invalid_argument("null type descriptor");
-        if (presentation_ != PropertyPresentation::normal &&
-            presentation_ != PropertyPresentation::non_editable &&
-            presentation_ != PropertyPresentation::hidden)
+        if (presentation_ != PropertyPresentation::NORMAL &&
+            presentation_ != PropertyPresentation::NON_EDITABLE &&
+            presentation_ != PropertyPresentation::HIDDEN)
             throw std::invalid_argument("invalid property presentation");
     }
     template <class C, class T, class Setter>
     CProperty(Name name, T C::* member, TypedType<T> type, Setter setter,
-              PropertyPresentation presentation = PropertyPresentation::normal)
+              PropertyPresentation presentation = PropertyPresentation::NORMAL)
         : CProperty(std::move(name), member, std::move(type), presentation) {
         setter_ = [setter = std::move(setter)](CObject& obj, const memory::any& value) {
             std::invoke(setter, dynamic_cast<C&>(obj), memory::any_cast<const T&>(value));

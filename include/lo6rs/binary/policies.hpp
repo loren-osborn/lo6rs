@@ -5,13 +5,13 @@
 
 namespace lo6rs::serialization {
 // Physical section order is independent of discovery order and dependencies.
-enum class BinarySection { strings, classes, objects };
-enum class StringRepresentation { length32, length_varuint, terminated, dictionary };
-enum class BinaryIndexEncoding { fixed32, varuint };
-enum class BinaryOffsetEncoding { fixed32, fixed64 };
-enum class BinaryReferenceEncoding { legacy_string, numeric };
-enum class BinarySchemaSource { external, versioned_external, embedded };
-enum class BinaryFieldFraming { positional, length_prefixed };
-enum class BinarySchemaEvolution { exact, compatible };
+enum class BinarySection { STRINGS, CLASSES, OBJECTS };
+enum class StringRepresentation { LENGTH32, LENGTH_VARUINT, TERMINATED, DICTIONARY };
+enum class BinaryIndexEncoding { FIXED32, VARUINT };
+enum class BinaryOffsetEncoding { FIXED32, FIXED64 };
+enum class BinaryReferenceEncoding { LEGACY_STRING, NUMERIC };
+enum class BinarySchemaSource { EXTERNAL, VERSIONED_EXTERNAL, EMBEDDED };
+enum class BinaryFieldFraming { POSITIONAL, LENGTH_PREFIXED };
+enum class BinarySchemaEvolution { EXACT, COMPATIBLE };
 
 } // namespace lo6rs::serialization

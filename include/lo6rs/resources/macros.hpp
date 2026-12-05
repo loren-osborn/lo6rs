@@ -32,4 +32,4 @@
         (PRESENTATION))
 /// Register an ordinary editable retaining resource member.
 #define LO6RS_RESOURCE_PROPERTY(MEMBER, HUMAN)                                                     \
-    LO6RS_PRESENTED_RESOURCE_PROPERTY(MEMBER, HUMAN, ::lo6rs::PropertyPresentation::normal)
+    LO6RS_PRESENTED_RESOURCE_PROPERTY(MEMBER, HUMAN, ::lo6rs::PropertyPresentation::NORMAL)

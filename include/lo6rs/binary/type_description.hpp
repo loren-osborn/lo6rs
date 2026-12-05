@@ -30,26 +30,26 @@ inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f,
     };
     auto n = t.native_type();
     switch (t.kind()) {
-    case TypeKind::array: {
+    case TypeKind::ARRAY: {
         auto extent = t.fixed_extent();
         if (!extent)
             throw Error("array requires an explicit binary extent");
         return {"array", {std::to_string(*extent)}, {nested(t.element_type())}};
     }
-    case TypeKind::sequence:
+    case TypeKind::SEQUENCE:
         return child("sequence", t.element_type());
-    case TypeKind::optional:
+    case TypeKind::OPTIONAL:
         return child("optional", t.element_type());
-    case TypeKind::associative:
+    case TypeKind::ASSOCIATIVE:
         return {"map", {}, {nested(t.key_type()), nested(t.mapped_type())}};
-    case TypeKind::enumeration: {
+    case TypeKind::ENUMERATION: {
         CBinaryTypeLayout result{"named-enum", {}, {}};
         for (auto& name : t.choices())
             result.settings.emplace_back(name.programmatic);
         std::sort(result.settings.begin(), result.settings.end());
         return result;
     }
-    case TypeKind::bitfield: {
+    case TypeKind::BITFIELD: {
         CBinaryTypeLayout result{"bitfield", {std::to_string(t.size() * 8)}, {}};
         for (auto& m : t.bitfield_members()) {
             result.children.push_back({"member",
@@ -59,17 +59,17 @@ inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f,
         }
         return result;
     }
-    case TypeKind::pointer: {
+    case TypeKind::POINTER: {
         if (auto cls = t.referenced_class()) {
             std::string kind;
             switch (t.object_reference_kind()) {
-            case ObjectReferenceKind::borrowed:
+            case ObjectReferenceKind::BORROWED:
                 kind = "borrowed";
                 break;
-            case ObjectReferenceKind::shared:
+            case ObjectReferenceKind::SHARED:
                 kind = "shared";
                 break;
-            case ObjectReferenceKind::weak:
+            case ObjectReferenceKind::WEAK:
                 kind = "weak";
                 break;
             default:
@@ -83,21 +83,21 @@ inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f,
         // A native pointer has no standard persistent representation.
         throw Error("native pointer requires a consumer binary type description");
     }
-    case TypeKind::object:
+    case TypeKind::OBJECT:
         if (auto cls = t.referenced_class())
             return {"object", {class_name(*cls, c)}, {}};
         break;
-    case TypeKind::list_item:
+    case TypeKind::LIST_ITEM:
         if (auto list = t.target_list())
             return {"resource-name",
                     {std::string(list->name().programmatic), t.nullable() ? "nullable" : "nonnull"},
                     {}};
         break;
-    case TypeKind::blob:
+    case TypeKind::BLOB:
         if (n == typeid(CByteBuffer))
             return {"bytes", {}, {}};
         break;
-    case TypeKind::image:
+    case TypeKind::IMAGE:
         if (n == typeid(Image))
             return {"image-v1", {}, {}};
         break;

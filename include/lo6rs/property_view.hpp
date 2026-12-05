@@ -80,7 +80,7 @@ public:
         return native_ ? native_->type_descriptor() : inferred_type_;
     }
     PropertyPresentation presentation() const noexcept {
-        return native_ ? native_->presentation() : PropertyPresentation::normal;
+        return native_ ? native_->presentation() : PropertyPresentation::NORMAL;
     }
     bool read_only() const noexcept {
         return object_.read_only();

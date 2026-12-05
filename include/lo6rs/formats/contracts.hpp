@@ -21,8 +21,8 @@ class CUnknownPopulationBuilder;
 struct Error : std::runtime_error {
     using std::runtime_error::runtime_error;
 };
-enum class UnknownFieldPolicy { reject, ignore, preserve, delegate };
-enum class UnknownClassPolicy { reject, preserve };
+enum class UnknownFieldPolicy { REJECT, IGNORE, PRESERVE, DELEGATE };
+enum class UnknownClassPolicy { REJECT, PRESERVE };
 // Explicitly select the identity representation independently of resource names.
-enum class ObjectIdentityEncoding { sequential, address32, format_defined };
+enum class ObjectIdentityEncoding { SEQUENTIAL, ADDRESS32, FORMAT_DEFINED };
 } // namespace lo6rs::serialization

@@ -15,7 +15,7 @@ public:
             throw std::invalid_argument("null optional element type");
     }
     TypeKind kind() const noexcept override {
-        return TypeKind::optional;
+        return TypeKind::OPTIONAL;
     }
     void visit_resource_references(const void* p,
                                    const ResourceReferenceVisitor& visit) const override {

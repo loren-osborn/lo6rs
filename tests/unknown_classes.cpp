@@ -79,7 +79,7 @@ int main() {
         std::istringstream bad(text);
         THROWS(read_graph(bad, format<CLegacyText>(), strict));
         Context preserve;
-        preserve.unknown_classes = UnknownClassPolicy::preserve;
+        preserve.unknown_classes = UnknownClassPolicy::PRESERVE;
         std::istringstream input(text);
         auto graph = read_graph_permissive<Behavior>(input, format<CLegacyText>(), preserve);
         auto& world = dynamic_cast<World&>(graph.root());
@@ -161,7 +161,7 @@ int main() {
         };
         THROWS(read_nested(strict, tree_text));
         Context tree_policy;
-        tree_policy.unknown_classes = UnknownClassPolicy::preserve;
+        tree_policy.unknown_classes = UnknownClassPolicy::PRESERVE;
         tree_policy.unknown_property_candidates = [](const auto&, const auto&, const auto&) {
             return memory::Vector<TypePtr>{integer_type<int>(), float_type<double>()};
         };
@@ -255,7 +255,7 @@ int main() {
         // Known classes with opaque fields have the same population support,
         // but graph-origin fields must not escape their identity context.
         Context field_policy;
-        field_policy.unknown_fields = UnknownFieldPolicy::preserve;
+        field_policy.unknown_fields = UnknownFieldPolicy::PRESERVE;
         field_policy.unknown_property_candidates = tree_policy.unknown_property_candidates;
         const std::string known_tree = R"("Known Behavior" {
     "Rank" = 7;

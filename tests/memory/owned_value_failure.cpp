@@ -39,7 +39,7 @@ int main() {
     try {
         std::cerr << "owned value failure: fixture setup\n";
         OwnedValues source;
-        source.image = Image{2, 1, PixelFormat::indexed8, {{0, 1}}, {{1, 2, 3, 255, 4, 5, 6, 128}}};
+        source.image = Image{2, 1, PixelFormat::INDEXED8, {{0, 1}}, {{1, 2, 3, 255, 4, 5, 6, 128}}};
         source.bytes.bytes.assign(256, 42);
         source.label = CString(std::string(180, 'a'));
         source.values = {{1, 2}, {3, 4}, {5, 6}};

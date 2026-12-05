@@ -20,25 +20,25 @@ public:
     }
 };
 namespace stream_detail {
-enum class IndexMode { fixed32, variable, network32, decimal };
+enum class IndexMode { FIXED32, VARIABLE, NETWORK32, DECIMAL };
 class IndexCodec final : public CStreamIndexCodec {
     IndexMode mode_;
 
 public:
     explicit IndexCodec(IndexMode mode) : mode_(mode) {}
     StreamRepresentation representation() const noexcept override {
-        return mode_ == IndexMode::decimal ? StreamRepresentation::text_compatible
-                                           : StreamRepresentation::binary_only;
+        return mode_ == IndexMode::DECIMAL ? StreamRepresentation::TEXT_COMPATIBLE
+                                           : StreamRepresentation::BINARY_ONLY;
     }
     CStreamBoundary boundary_contract() const noexcept override {
         switch (mode_) {
-        case IndexMode::fixed32:
-        case IndexMode::network32:
-            return {StreamBoundaryKind::fixed_bytes, 4};
-        case IndexMode::variable:
-            return {StreamBoundaryKind::intrinsic};
-        case IndexMode::decimal:
-            return {StreamBoundaryKind::terminator};
+        case IndexMode::FIXED32:
+        case IndexMode::NETWORK32:
+            return {StreamBoundaryKind::FIXED_BYTES, 4};
+        case IndexMode::VARIABLE:
+            return {StreamBoundaryKind::INTRINSIC};
+        case IndexMode::DECIMAL:
+            return {StreamBoundaryKind::TERMINATOR};
         }
         return {};
     }
@@ -47,17 +47,17 @@ public:
             throw Error("stream index exceeds 32 bits");
         auto v = static_cast<std::uint32_t>(n);
         switch (mode_) {
-        case IndexMode::fixed32:
+        case IndexMode::FIXED32:
             detail::fixed_write(out, v);
             break;
-        case IndexMode::variable:
+        case IndexMode::VARIABLE:
             detail::var_write(out, v);
             break;
-        case IndexMode::network32:
+        case IndexMode::NETWORK32:
             for (unsigned i = 4; i; --i)
                 detail::put(out, static_cast<char>(v >> ((i - 1) * 8)));
             break;
-        case IndexMode::decimal:
+        case IndexMode::DECIMAL:
             detail::number_write(out, v);
             detail::put(out, ';');
             break;
@@ -65,17 +65,17 @@ public:
     }
     std::size_t read(std::istream& in) const override {
         switch (mode_) {
-        case IndexMode::fixed32:
+        case IndexMode::FIXED32:
             return detail::fixed_read<std::uint32_t>(in);
-        case IndexMode::variable:
+        case IndexMode::VARIABLE:
             return detail::var_read<std::uint32_t>(in);
-        case IndexMode::network32: {
+        case IndexMode::NETWORK32: {
             std::uint32_t v = 0;
             for (unsigned i = 0; i < 4; ++i)
                 v = (v << 8) | static_cast<unsigned char>(detail::get(in));
             return v;
         }
-        case IndexMode::decimal: {
+        case IndexMode::DECIMAL: {
             auto v = detail::number_read<std::uint32_t>(in);
             detail::expect(in, ';');
             return v;
@@ -87,22 +87,22 @@ public:
 } // namespace stream_detail
 inline auto little_endian_index32() {
     static const std::shared_ptr<const CStreamIndexCodec> v =
-        std::make_shared<stream_detail::IndexCodec>(stream_detail::IndexMode::fixed32);
+        std::make_shared<stream_detail::IndexCodec>(stream_detail::IndexMode::FIXED32);
     return v;
 }
 inline auto varuint_index() {
     static const std::shared_ptr<const CStreamIndexCodec> v =
-        std::make_shared<stream_detail::IndexCodec>(stream_detail::IndexMode::variable);
+        std::make_shared<stream_detail::IndexCodec>(stream_detail::IndexMode::VARIABLE);
     return v;
 }
 inline auto network_index32() {
     static const std::shared_ptr<const CStreamIndexCodec> v =
-        std::make_shared<stream_detail::IndexCodec>(stream_detail::IndexMode::network32);
+        std::make_shared<stream_detail::IndexCodec>(stream_detail::IndexMode::NETWORK32);
     return v;
 }
 inline auto decimal_index() {
     static const std::shared_ptr<const CStreamIndexCodec> v =
-        std::make_shared<stream_detail::IndexCodec>(stream_detail::IndexMode::decimal);
+        std::make_shared<stream_detail::IndexCodec>(stream_detail::IndexMode::DECIMAL);
     return v;
 }
 } // namespace lo6rs::serialization

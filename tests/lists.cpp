@@ -57,7 +57,7 @@ int main() {
         e.model = rock;
         e.alternatives = {tree, rock};
         auto& p = e.class_info().property("model");
-        CHECK(p.type().kind() == TypeKind::list_item);
+        CHECK(p.type().kind() == TypeKind::LIST_ITEM);
         CHECK(p.type().nullable());
         CHECK(p.type().target_list() == &list);
         CHECK(p.type().dereference(&e.model) == &list.at(rock));

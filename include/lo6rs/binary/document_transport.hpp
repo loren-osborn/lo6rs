@@ -8,7 +8,7 @@
 #include <sstream>
 
 namespace lo6rs::serialization::binary_detail {
-enum class DocumentMode { graph, tree, forest, direct_object };
+enum class DocumentMode { GRAPH, TREE, FOREST, DIRECT_OBJECT };
 inline constexpr std::uint32_t graph_flag = 1u << 7;
 inline constexpr std::uint32_t dynamic_vocabulary_flag = 1u << 8;
 inline constexpr std::uint32_t address_identity_flag = 1u << 12;
@@ -16,7 +16,7 @@ inline constexpr std::uint32_t legacy_resource_flag = 1u << 13;
 inline constexpr std::uint32_t direct_object_flag = 1u << 25;
 inline std::uint32_t flags(const CBinaryConfiguration& f, DocumentMode mode, const Context& c,
                            bool has_dynamic_vocabulary) {
-    const bool graph = mode == DocumentMode::graph;
+    const bool graph = mode == DocumentMode::GRAPH;
     // Stable bit assignments within revision 1. Evolution policy is reader-local.
     return static_cast<std::uint32_t>(f.strings) | (static_cast<std::uint32_t>(f.indices) << 3) |
            (static_cast<std::uint32_t>(f.schemas) << 4) |
@@ -25,17 +25,17 @@ inline std::uint32_t flags(const CBinaryConfiguration& f, DocumentMode mode, con
            (static_cast<std::uint32_t>(f.collection_counts) << 9) |
            (static_cast<std::uint32_t>(f.integers) << 10) |
            (static_cast<std::uint32_t>(f.references) << 11) |
-           (graph && c.object_identity == ObjectIdentityEncoding::address32 ? address_identity_flag
+           (graph && c.object_identity == ObjectIdentityEncoding::ADDRESS32 ? address_identity_flag
                                                                             : 0u) |
            (c.legacy_resource_name_domain ? legacy_resource_flag : 0u) |
            (static_cast<std::uint32_t>(f.string_offsets) << 14) |
-           (static_cast<std::uint32_t>(f.representation(BinaryStringRole::class_name)) << 15) |
-           (static_cast<std::uint32_t>(f.representation(BinaryStringRole::schema)) << 17) |
-           (static_cast<std::uint32_t>(f.representation(BinaryStringRole::enum_name)) << 19) |
-           (static_cast<std::uint32_t>(f.representation(BinaryStringRole::resource_name)) << 21) |
+           (static_cast<std::uint32_t>(f.representation(BinaryStringRole::CLASS_NAME)) << 15) |
+           (static_cast<std::uint32_t>(f.representation(BinaryStringRole::SCHEMA)) << 17) |
+           (static_cast<std::uint32_t>(f.representation(BinaryStringRole::ENUM_NAME)) << 19) |
+           (static_cast<std::uint32_t>(f.representation(BinaryStringRole::RESOURCE_NAME)) << 21) |
            (std::uint32_t(f.custom_components()) << 23) |
            (std::uint32_t(!f.extra_sections.empty()) << 24) |
-           (mode == DocumentMode::direct_object ? direct_object_flag : 0u);
+           (mode == DocumentMode::DIRECT_OBJECT ? direct_object_flag : 0u);
 }
 /// Borrowed compiled section layout; does not own native object reconstruction.
 struct CDocumentTransport {
@@ -88,7 +88,7 @@ struct CDocumentTransport {
     CParsedSections read(std::istream& in, std::size_t max_bytes, std::optional<DocumentMode> mode,
                         std::uint32_t expected_flags) const {
         const bool inspect = !mode;
-        const bool allow_empty_objects = inspect || mode == DocumentMode::forest;
+        const bool allow_empty_objects = inspect || mode == DocumentMode::FOREST;
         if (f_.magic.empty())
             throw Error("bare binary has no inspectable document header");
         if (max_bytes < header_size())

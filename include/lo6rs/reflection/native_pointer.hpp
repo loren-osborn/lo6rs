@@ -20,7 +20,7 @@ public:
             throw std::invalid_argument("null pointee descriptor");
     }
     TypeKind kind() const noexcept override {
-        return TypeKind::pointer;
+        return TypeKind::POINTER;
     }
     const CType* element_type() const noexcept override {
         return element_.get();

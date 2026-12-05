@@ -6,7 +6,7 @@ public:
         return 20 + 4 * (3 + extra);
     }
     StreamRepresentation representation() const noexcept override {
-        return StreamRepresentation::binary_only;
+        return StreamRepresentation::BINARY_ONLY;
     }
     void write(std::ostream& out, const CStreamBinaryHeader& h) const override {
         auto index = network_index32();
@@ -40,7 +40,7 @@ public:
         return 8;
     }
     StreamRepresentation representation() const noexcept override {
-        return StreamRepresentation::binary_only;
+        return StreamRepresentation::BINARY_ONLY;
     }
     void write(std::ostream&, const CStreamBinaryHeader&) const override {}
     CStreamBinaryHeader read(std::istream&, std::size_t) const override {
@@ -52,7 +52,7 @@ void independent_header() {
     cfg.magic = "TEST";
     cfg.revision = 2;
     cfg.header_component = std::make_shared<NetworkHeader>();
-    cfg.sections = {BinarySection::objects, BinarySection::strings, BinarySection::classes};
+    cfg.sections = {BinarySection::OBJECTS, BinarySection::STRINGS, BinarySection::CLASSES};
     CCompiledBinaryFormat custom(cfg);
     Entry a, b;
     a.next = &b;

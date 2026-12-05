@@ -7,22 +7,22 @@
 namespace lo6rs::serialization::binary_detail {
 inline std::shared_ptr<const CStreamIndexCodec> index_component(BinaryIndexEncoding mode) {
     switch (mode) {
-    case BinaryIndexEncoding::fixed32:
+    case BinaryIndexEncoding::FIXED32:
         return little_endian_index32();
-    case BinaryIndexEncoding::varuint:
+    case BinaryIndexEncoding::VARUINT:
         return varuint_index();
     }
     throw Error("invalid binary index encoding");
 }
 inline std::shared_ptr<const CStreamStringCodec> string_component(StringRepresentation mode) {
     switch (mode) {
-    case StringRepresentation::length32:
+    case StringRepresentation::LENGTH32:
         return length_prefixed_string(little_endian_index32());
-    case StringRepresentation::length_varuint:
+    case StringRepresentation::LENGTH_VARUINT:
         return length_prefixed_string(varuint_index());
-    case StringRepresentation::terminated:
+    case StringRepresentation::TERMINATED:
         return terminated_string();
-    case StringRepresentation::dictionary:
+    case StringRepresentation::DICTIONARY:
         return dictionary_string();
     }
     throw Error("invalid binary string representation");
@@ -34,7 +34,7 @@ inline CStreamValueConfiguration value_configuration(const CBinaryConfiguration&
     c.strings = string_component(f.strings);
     for (std::size_t i = 1; i < c.roles.size(); ++i)
         c.roles[i] = string_component(f.representation(static_cast<StreamStringRole>(i)));
-    c.integers = f.integers == BinaryIntegerEncoding::zigzag_varuint ? zigzag_integer()
+    c.integers = f.integers == BinaryIntegerEncoding::ZIGZAG_VARUINT ? zigzag_integer()
                                                                      : little_endian_integer();
     return c;
 }
@@ -56,25 +56,25 @@ inline CSectionLayout section_layout(const CBinaryConfiguration& f,
     };
     for (auto section : f.sections) {
         switch (section) {
-        case BinarySection::strings:
+        case BinarySection::STRINGS:
             specs.push_back({"strings", {}});
             slots.push_back(0);
             break;
-        case BinarySection::classes: {
+        case BinarySection::CLASSES: {
             CStreamSectionSpec entry{"classes", {}};
             if (f.uses_string_dictionary())
                 entry.read_dependencies.push_back("strings");
-            add_dependencies(entry, StreamStringRole::class_name);
-            add_dependencies(entry, StreamStringRole::schema);
+            add_dependencies(entry, StreamStringRole::CLASS_NAME);
+            add_dependencies(entry, StreamStringRole::SCHEMA);
             specs.push_back(std::move(entry));
             slots.push_back(1);
             break;
         }
-        case BinarySection::objects: {
+        case BinarySection::OBJECTS: {
             CStreamSectionSpec entry{"objects", {}};
             if (f.uses_string_dictionary())
                 entry.read_dependencies.push_back("strings");
-            if (f.schemas == BinarySchemaSource::embedded)
+            if (f.schemas == BinarySchemaSource::EMBEDDED)
                 entry.read_dependencies.push_back("classes");
             for (std::size_t i = 0; i < 5; ++i)
                 add_dependencies(entry, static_cast<StreamStringRole>(i));
@@ -91,7 +91,7 @@ inline CSectionLayout section_layout(const CBinaryConfiguration& f,
     for (const auto& section : f.extra_sections) {
         if (!section)
             throw Error("missing stream section component");
-        require_stream_representation(section->representation(), StreamDocumentKind::binary);
+        require_stream_representation(section->representation(), StreamDocumentKind::BINARY);
         auto spec = section->specification();
         if (spec.name == "strings" || spec.name == "classes" || spec.name == "objects")
             throw Error("reserved binary section name");
@@ -126,11 +126,11 @@ inline CSectionLayout section_layout(const CBinaryConfiguration& f,
 }
 inline std::size_t slot(BinarySection s) {
     switch (s) {
-    case BinarySection::strings:
+    case BinarySection::STRINGS:
         return 0;
-    case BinarySection::classes:
+    case BinarySection::CLASSES:
         return 1;
-    case BinarySection::objects:
+    case BinarySection::OBJECTS:
         return 2;
     }
     throw Error("invalid binary section");
@@ -144,7 +144,7 @@ inline void validate(const CBinaryConfiguration& f) {
         have[i] = true;
     }
     if (!have[2] || have[0] != f.uses_string_dictionary() ||
-        have[1] != (f.schemas == BinarySchemaSource::embedded))
+        have[1] != (f.schemas == BinarySchemaSource::EMBEDDED))
         throw Error("binary configuration has missing or unused sections");
     if ((!f.magic.empty() && f.magic.size() != 4) || (f.magic.empty() && f.sections.size() != 1))
         throw Error("binary dictionaries require a four-byte magic and section header");
@@ -155,55 +155,55 @@ inline void validate(const CBinaryConfiguration& f) {
         (f.custom_components() || !f.extra_sections.empty() || !f.section_order.empty()) &&
         f.revision <= 1)
         throw Error("custom binary components require a distinct sectioned format revision");
-    if (f.schemas == BinarySchemaSource::versioned_external &&
+    if (f.schemas == BinarySchemaSource::VERSIONED_EXTERNAL &&
         (f.class_versions.empty() == !f.class_version))
         throw Error("versioned binary schema requires exactly one version map or provider");
-    if (f.schemas != BinarySchemaSource::versioned_external &&
+    if (f.schemas != BinarySchemaSource::VERSIONED_EXTERNAL &&
         (!f.class_versions.empty() || f.class_version))
         throw Error("unused external class-version configuration");
-    if (f.schemas != BinarySchemaSource::embedded && f.evolution != BinarySchemaEvolution::exact)
+    if (f.schemas != BinarySchemaSource::EMBEDDED && f.evolution != BinarySchemaEvolution::EXACT)
         throw Error("external schema requires exact positional layout");
     for (auto mode :
-         {f.strings, f.representation(BinaryStringRole::class_name),
-          f.representation(BinaryStringRole::schema), f.representation(BinaryStringRole::enum_name),
-          f.representation(BinaryStringRole::resource_name)}) {
+         {f.strings, f.representation(BinaryStringRole::CLASS_NAME),
+          f.representation(BinaryStringRole::SCHEMA), f.representation(BinaryStringRole::ENUM_NAME),
+          f.representation(BinaryStringRole::RESOURCE_NAME)}) {
         switch (mode) {
-        case StringRepresentation::length32:
-        case StringRepresentation::length_varuint:
-        case StringRepresentation::terminated:
-        case StringRepresentation::dictionary:
+        case StringRepresentation::LENGTH32:
+        case StringRepresentation::LENGTH_VARUINT:
+        case StringRepresentation::TERMINATED:
+        case StringRepresentation::DICTIONARY:
             break;
         default:
             throw Error("invalid string representation");
         }
     }
-    if (f.string_offsets != BinaryOffsetEncoding::fixed32 &&
-        f.string_offsets != BinaryOffsetEncoding::fixed64)
+    if (f.string_offsets != BinaryOffsetEncoding::FIXED32 &&
+        f.string_offsets != BinaryOffsetEncoding::FIXED64)
         throw Error("invalid string offset encoding");
     switch (f.schemas) {
-    case BinarySchemaSource::external:
-    case BinarySchemaSource::versioned_external:
-    case BinarySchemaSource::embedded:
+    case BinarySchemaSource::EXTERNAL:
+    case BinarySchemaSource::VERSIONED_EXTERNAL:
+    case BinarySchemaSource::EMBEDDED:
         break;
     default:
         throw Error("invalid schema source");
     }
     auto valid_index = [](BinaryIndexEncoding e) {
-        return e == BinaryIndexEncoding::fixed32 || e == BinaryIndexEncoding::varuint;
+        return e == BinaryIndexEncoding::FIXED32 || e == BinaryIndexEncoding::VARUINT;
     };
     if (!valid_index(f.indices) || !valid_index(f.collection_counts))
         throw Error("invalid index or collection count encoding");
-    if (f.integers != BinaryIntegerEncoding::fixed_little_endian &&
-        f.integers != BinaryIntegerEncoding::zigzag_varuint)
+    if (f.integers != BinaryIntegerEncoding::FIXED_LITTLE_ENDIAN &&
+        f.integers != BinaryIntegerEncoding::ZIGZAG_VARUINT)
         throw Error("invalid integer encoding");
-    if (f.references != BinaryReferenceEncoding::legacy_string &&
-        f.references != BinaryReferenceEncoding::numeric)
+    if (f.references != BinaryReferenceEncoding::LEGACY_STRING &&
+        f.references != BinaryReferenceEncoding::NUMERIC)
         throw Error("invalid reference encoding");
-    if (f.framing != BinaryFieldFraming::positional &&
-        f.framing != BinaryFieldFraming::length_prefixed)
+    if (f.framing != BinaryFieldFraming::POSITIONAL &&
+        f.framing != BinaryFieldFraming::LENGTH_PREFIXED)
         throw Error("invalid field framing");
-    if (f.evolution != BinarySchemaEvolution::exact &&
-        f.evolution != BinarySchemaEvolution::compatible)
+    if (f.evolution != BinarySchemaEvolution::EXACT &&
+        f.evolution != BinarySchemaEvolution::COMPATIBLE)
         throw Error("invalid schema evolution policy");
 }
 } // namespace lo6rs::serialization::binary_detail

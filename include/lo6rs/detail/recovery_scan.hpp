@@ -11,7 +11,7 @@ namespace lo6rs::serialization::detail {
 template <class Visit>
 void scan_collection_children(std::istream& in, const CType& type, const Format& f,
                               const Context& c, Visit&& visit) {
-    if (type.kind() == TypeKind::associative) {
+    if (type.kind() == TypeKind::ASSOCIATIVE) {
         auto capture = [&](const Context& child) {
             auto opaque = child;
             opaque.max_string = c.max_graph_bytes;
@@ -23,13 +23,13 @@ void scan_collection_children(std::istream& in, const CType& type, const Format&
             return true;
         });
     } else if (type.element_type() &&
-               (type.kind() == TypeKind::array || type.kind() == TypeKind::sequence ||
-                type.kind() == TypeKind::optional)) {
+               (type.kind() == TypeKind::ARRAY || type.kind() == TypeKind::SEQUENCE ||
+                type.kind() == TypeKind::OPTIONAL)) {
         auto child = c.sequence_element();
         auto opaque_context = child;
         opaque_context.max_string = c.max_graph_bytes;
         auto sequence = sequence_reader(in, f,
-                                        type.kind() == TypeKind::optional
+                                        type.kind() == TypeKind::OPTIONAL
                                             ? std::min<std::size_t>(1, c.max_collection)
                                             : c.max_collection,
                                         c);

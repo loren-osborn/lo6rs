@@ -57,7 +57,7 @@ public:
         Composite c{&cls, std::move(name), {}, std::move(control)};
         for (auto& key : components) {
             auto& p = cls.property(key);
-            if (p.presentation() == PropertyPresentation::non_editable ||
+            if (p.presentation() == PropertyPresentation::NON_EDITABLE ||
                 std::find(c.components.begin(), c.components.end(), &p) != c.components.end())
                 throw std::invalid_argument("invalid composite component");
             c.components.push_back(&p);

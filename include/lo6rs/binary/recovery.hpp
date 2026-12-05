@@ -9,9 +9,9 @@ namespace lo6rs::serialization::binary_detail {
 // The initial lossless recovery profile intentionally admits only the
 // standard revision-1 framed dictionary encoding. Custom codec state requires its
 // own explicit capture/replay contract before it can participate.
-enum class RecoveryDocumentKind { tree, graph, direct_object };
+enum class RecoveryDocumentKind { TREE, GRAPH, DIRECT_OBJECT };
 struct RecoveryProvenance final : COpaqueStreamProvenance {
-    RecoveryDocumentKind kind = RecoveryDocumentKind::tree;
+    RecoveryDocumentKind kind = RecoveryDocumentKind::TREE;
     memory::Vector<std::string> strings;
     memory::Vector<CBinaryClassLayout> classes;
     bool legacy_resource_names{};

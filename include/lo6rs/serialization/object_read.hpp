@@ -60,7 +60,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f,
     if (!f.next_field && (fields.size() > c.max_collection ||
                           (dynamic_property_schema() && fields.size() == c.max_collection)))
         throw Error("object field limit exceeded");
-    auto field_policy = unknown_class ? UnknownFieldPolicy::preserve : c.unknown_fields;
+    auto field_policy = unknown_class ? UnknownFieldPolicy::PRESERVE : c.unknown_fields;
     if (unknown_class && !f.next_field)
         throw Error("unknown object requires a named-field format");
     std::unique_ptr<CGenericData> generic;
@@ -86,8 +86,8 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f,
         };
         std::optional<CObjectLayout> layout;
         if (f.field_layout && f.next_field_header &&
-            (field_policy == UnknownFieldPolicy::preserve ||
-             field_policy == UnknownFieldPolicy::delegate))
+            (field_policy == UnknownFieldPolicy::PRESERVE ||
+             field_policy == UnknownFieldPolicy::DELEGATE))
             layout.emplace();
         auto layout_budget = c.max_graph_bytes;
         for (;;) {
@@ -123,13 +123,13 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f,
             } else if (*key == dynamic_section_name && dynamic_property_schema()) {
                 dynamic = detail::read_dynamic_section(s, f, c);
             } else {
-                if (*key == dynamic_section_name && field_policy != UnknownFieldPolicy::preserve)
+                if (*key == dynamic_section_name && field_policy != UnknownFieldPolicy::PRESERVE)
                     throw Error("dynamic property section requires enabled title mode or explicit "
                                 "opaque preservation");
-                if (field_policy == UnknownFieldPolicy::reject)
+                if (field_policy == UnknownFieldPolicy::REJECT)
                     throw Error("unknown serialized field: " + *key);
                 auto value = f.read_generic(s, c);
-                if (field_policy != UnknownFieldPolicy::ignore)
+                if (field_policy != UnknownFieldPolicy::IGNORE)
                     unknown.push_back({*key, std::move(value), std::move(header->spelling)});
             }
             if (configured_text)
@@ -165,7 +165,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f,
                 auto it = std::find_if(fields.begin(), fields.end(),
                                        [&](const auto& field) { return field.name == name; });
                 if (it == fields.end()) {
-                    if (field_policy == UnknownFieldPolicy::preserve) {
+                    if (field_policy == UnknownFieldPolicy::PRESERVE) {
                         auto provenance = binary->opaque_provenance();
                         if (!provenance)
                             throw Error("binary opaque recovery is unavailable");
@@ -216,16 +216,16 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f,
             apply();
         for (auto& p : unknown) {
             auto policy = field_policy;
-            if (policy == UnknownFieldPolicy::delegate) {
+            if (policy == UnknownFieldPolicy::DELEGATE) {
                 if (o.handle_unknown_property(p.key, p.value))
                     continue;
                 policy = c.unknown_fallback;
             }
-            if (policy == UnknownFieldPolicy::preserve) {
+            if (policy == UnknownFieldPolicy::PRESERVE) {
                 if (declared_property_name(o.class_info(), p.key))
                     throw Error("generic property collides with declared property");
                 generic->properties.push_back(std::move(p));
-            } else if (policy != UnknownFieldPolicy::ignore)
+            } else if (policy != UnknownFieldPolicy::IGNORE)
                 throw Error("unhandled unknown property: " + std::string(p.key));
         }
         for (auto p : o.class_info().properties())

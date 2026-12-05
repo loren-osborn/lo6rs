@@ -18,7 +18,7 @@ inline std::string Session::invoke_text(std::string_view n, std::istream& input)
     auto c = context();
     auto& f = readable_format();
     for (auto& p : m.parameters()) {
-        if (p.passing == Passing::mutable_reference)
+        if (p.passing == Passing::MUTABLE_REFERENCE)
             throw std::invalid_argument(
                 "text method editor cannot supply native mutable reference");
         args.push_back(p.type->read_default(input, f, c));
@@ -27,9 +27,9 @@ inline std::string Session::invoke_text(std::string_view n, std::istream& input)
     if (input.peek() != EOF)
         throw std::invalid_argument("trailing method input");
     auto result = invoke(n, args);
-    if (m.return_passing() != Passing::value)
+    if (m.return_passing() != Passing::VALUE)
         result =
-            m.return_type().copy_reference(result, m.return_passing() == Passing::const_reference);
+            m.return_type().copy_reference(result, m.return_passing() == Passing::CONST_REFERENCE);
     std::ostringstream out;
     m.return_type().write_value(out, result, f, c);
     return out.str();

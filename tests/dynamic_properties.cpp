@@ -57,11 +57,11 @@ int main() {
             auto bytes = normal.str();
             bytes.insert(bytes.rfind('}'), "\n\"Dynamic Properties\" = [];\n");
             Context ignoring;
-            ignoring.unknown_fields = UnknownFieldPolicy::ignore;
+            ignoring.unknown_fields = UnknownFieldPolicy::IGNORE;
             std::istringstream disabled(bytes);
             THROWS(read_object(disabled, r, format<Text>(), ignoring));
             Context preserving;
-            preserving.unknown_fields = UnknownFieldPolicy::preserve;
+            preserving.unknown_fields = UnknownFieldPolicy::PRESERVE;
             std::istringstream captured(bytes);
             read_object(captured, r, format<Text>(), preserving);
             CHECK(r.generic_data() && r.generic_properties().size() == 1);
@@ -126,7 +126,7 @@ int main() {
         }
         CHECK(!r.generic_data());
         {
-            editor::Session transient(editor::HistoryRetention::discard);
+            editor::Session transient(editor::HistoryRetention::DISCARD);
             transient.select(r);
             bool reached_failure = false;
             THROWS(transient.transaction([&](editor::Session& e) {
@@ -196,8 +196,8 @@ int main() {
              at = bytes.find("\"Leaf\"", at + 14))
             bytes.replace(at, 6, "\"Missing Leaf\"");
         Context recover;
-        recover.unknown_classes = UnknownClassPolicy::preserve;
-        recover.unknown_fields = UnknownFieldPolicy::preserve;
+        recover.unknown_classes = UnknownClassPolicy::PRESERVE;
+        recover.unknown_fields = UnknownFieldPolicy::PRESERVE;
         std::istringstream unknown(bytes);
         auto recovered = read_tree(unknown, format<Text>(), recover);
         auto& unknown_root = dynamic_cast<Root&>(*recovered);

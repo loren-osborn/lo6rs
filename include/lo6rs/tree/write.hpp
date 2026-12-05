@@ -21,7 +21,7 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
     if (!detail::tree_headers(f))
         throw Error("format does not support self-describing trees");
     Context c = options;
-    detail::CObjectWriteTraversal traversal(detail::TraversalTopology::tree);
+    detail::CObjectWriteTraversal traversal(detail::TraversalTopology::TREE);
     detail::TreeUnknownBases unknown_bases;
     auto write_node = [&](std::ostream& out, const CObject* object, const Context& child,
                           const CClassInfo* declared) {
@@ -38,7 +38,7 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
         if (auto data = object->generic_data(); data && data->unknown_class_name) {
             auto& name = *data->unknown_class_name;
             auto base = data->unknown_base;
-            if (child.unknown_classes != UnknownClassPolicy::preserve ||
+            if (child.unknown_classes != UnknownClassPolicy::PRESERVE ||
                 !detail::recoverable_tree_class(f) || data->format != f.id || !base ||
                 !cls.is_a(*base) || (declared && !base->is_a(*declared)) ||
                 !detail::allow_unknown_class(name, *base, child))
@@ -61,9 +61,9 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
     c.write_object_edge = [&](std::ostream& out, CObjectWriteEdge edge,
                               const Context& child) -> std::optional<std::string> {
         if (edge.object &&
-            (edge.kind == ObjectEdgeKind::borrowed || edge.kind == ObjectEdgeKind::weak))
+            (edge.kind == ObjectEdgeKind::BORROWED || edge.kind == ObjectEdgeKind::WEAK))
             throw Error("tree cannot represent a non-owning object reference");
-        if (edge.kind == ObjectEdgeKind::shared)
+        if (edge.kind == ObjectEdgeKind::SHARED)
             write_node(out, edge.object, child.nested(), &edge.declared_class());
         else
             write_node(out, edge.object, child, &edge.declared_class());

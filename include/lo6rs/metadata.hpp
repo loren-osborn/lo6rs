@@ -60,37 +60,37 @@ class Snapshot {
     }
     static std::string kind_name(TypeKind k) {
         switch (k) {
-        case TypeKind::value:
+        case TypeKind::VALUE:
             return "value";
-        case TypeKind::integer:
+        case TypeKind::INTEGER:
             return "integer";
-        case TypeKind::floating:
+        case TypeKind::FLOATING:
             return "floating";
-        case TypeKind::pointer:
+        case TypeKind::POINTER:
             return "pointer";
-        case TypeKind::reference:
+        case TypeKind::REFERENCE:
             return "reference";
-        case TypeKind::array:
+        case TypeKind::ARRAY:
             return "array";
-        case TypeKind::sequence:
+        case TypeKind::SEQUENCE:
             return "sequence";
-        case TypeKind::list_item:
+        case TypeKind::LIST_ITEM:
             return "list item";
-        case TypeKind::object:
+        case TypeKind::OBJECT:
             return "object";
-        case TypeKind::optional:
+        case TypeKind::OPTIONAL:
             return "optional";
-        case TypeKind::enumeration:
+        case TypeKind::ENUMERATION:
             return "enumeration";
-        case TypeKind::void_type:
+        case TypeKind::VOID_TYPE:
             return "void";
-        case TypeKind::bitfield:
+        case TypeKind::BITFIELD:
             return "bitfield";
-        case TypeKind::associative:
+        case TypeKind::ASSOCIATIVE:
             return "associative";
-        case TypeKind::blob:
+        case TypeKind::BLOB:
             return "blob";
-        case TypeKind::image:
+        case TypeKind::IMAGE:
             return "image";
         }
         return "unknown";
@@ -147,19 +147,19 @@ class Snapshot {
                               "recovered metadata", &parent);
             node.raw_metadata = entry.source;
             switch (entry.status) {
-            case RecoveredMetadataStatus::valid:
+            case RecoveredMetadataStatus::VALID:
                 node.details.push_back("valid provisional evidence");
                 break;
-            case RecoveredMetadataStatus::unknown_key:
+            case RecoveredMetadataStatus::UNKNOWN_KEY:
                 node.details.push_back("unknown key");
                 break;
-            case RecoveredMetadataStatus::duplicate_key:
+            case RecoveredMetadataStatus::DUPLICATE_KEY:
                 node.details.push_back("duplicate key");
                 break;
-            case RecoveredMetadataStatus::invalid_value:
+            case RecoveredMetadataStatus::INVALID_VALUE:
                 node.details.push_back("invalid value");
                 break;
-            case RecoveredMetadataStatus::unsupported_encoding:
+            case RecoveredMetadataStatus::UNSUPPORTED_ENCODING:
                 node.details.push_back("unsupported encoding");
                 break;
             }
@@ -208,17 +208,17 @@ public:
             n.details.push_back(cls->constructible() ? "constructible" : "not constructible");
             if (auto p = cls->parent())
                 n.references.push_back(classes_.at(p));
-            attributes(cls->metadata_values(), MetadataTarget::class_definition, n);
+            attributes(cls->metadata_values(), MetadataTarget::CLASS_DEFINITION, n);
             for (auto& prop : cls->own_properties()) {
                 auto& p = make(prop.name(), "property", n);
-                p.details.push_back(prop.presentation() == PropertyPresentation::hidden ? "hidden"
-                                    : prop.presentation() == PropertyPresentation::non_editable
+                p.details.push_back(prop.presentation() == PropertyPresentation::HIDDEN ? "hidden"
+                                    : prop.presentation() == PropertyPresentation::NON_EDITABLE
                                         ? "non-editable"
                                         : "normal");
                 if (prop.is_runtime())
                     p.details.push_back("storage: runtime");
                 type(prop.type(), p);
-                attributes(prop.metadata_values(), MetadataTarget::property, p);
+                attributes(prop.metadata_values(), MetadataTarget::PROPERTY, p);
             }
             for (auto& method : cls->own_methods()) {
                 auto& m = make(method.name(), "method", n);
@@ -279,7 +279,7 @@ public:
         if (auto cls = data->unknown_class) {
             for (auto& key : cls->missing_required_metadata)
                 node.details.push_back("missing required metadata: " + std::string(key));
-            recovered_attributes(cls->metadata, MetadataTarget::class_definition, node);
+            recovered_attributes(cls->metadata, MetadataTarget::CLASS_DEFINITION, node);
         }
         for (auto& property : set.properties) {
             auto property_name = std::string(property.name);
@@ -288,7 +288,7 @@ public:
                                     std::to_string(property.observed_instances));
             for (auto& key : property.missing_required_metadata)
                 field.details.push_back("missing required metadata: " + std::string(key));
-            recovered_attributes(property.metadata, MetadataTarget::property, field);
+            recovered_attributes(property.metadata, MetadataTarget::PROPERTY, field);
             if (property.suggested_type)
                 type(*property.suggested_type, field);
         }

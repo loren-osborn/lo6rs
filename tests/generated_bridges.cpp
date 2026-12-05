@@ -125,8 +125,8 @@ void recovery(const CClassInfo& runtime_info) {
     source.behavior = std::dynamic_pointer_cast<Behavior>(memory::share(runtime_info.create()));
     source.behavior->value = 12;
     Context c;
-    c.unknown_classes = UnknownClassPolicy::preserve;
-    c.unknown_fields = UnknownFieldPolicy::preserve;
+    c.unknown_classes = UnknownClassPolicy::PRESERVE;
+    c.unknown_fields = UnknownFieldPolicy::PRESERVE;
     c.allow_graph_class = [](const CClassInfo& info) {
         return &info == &Holder::static_class_info();
     };

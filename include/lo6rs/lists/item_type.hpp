@@ -18,7 +18,7 @@ public:
             throw std::invalid_argument("null list accessor");
     }
     TypeKind kind() const noexcept override {
-        return TypeKind::list_item;
+        return TypeKind::LIST_ITEM;
     }
     bool nullable() const noexcept override {
         return nullable_;
@@ -63,7 +63,7 @@ public:
         }
         if (f.type == typeid(serialization::Binary) && c.binary_document)
             c.binary_document->write_string(s, name, c,
-                                            serialization::BinaryStringRole::resource_name);
+                                            serialization::BinaryStringRole::RESOURCE_NAME);
         else
             serialization::write_dispatch(static_cast<serialization::ConfiguredFormats*>(nullptr),
                                           f, s, name, c);
@@ -72,7 +72,7 @@ public:
               const serialization::Context& c) const override {
         auto name = f.type == typeid(serialization::Binary) && c.binary_document
                         ? c.binary_document->read_string(
-                              s, c, serialization::BinaryStringRole::resource_name)
+                              s, c, serialization::BinaryStringRole::RESOURCE_NAME)
                         : serialization::read_dispatch<std::string>(
                               static_cast<serialization::ConfiguredFormats*>(nullptr), f, s, c);
         Index index;

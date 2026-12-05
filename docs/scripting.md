@@ -103,7 +103,7 @@ session.register_value_conversion<Point>(
 
 Then `marker.point = [5, 6]` can update a reflected `Point` member in JavaScript.
 The same pair works in native method arguments and results, and nested supported
-collections. This is a fallback for unsupported `TypeKind::value` types; it
+collections. This is a fallback for unsupported `TypeKind::VALUE` types; it
 never replaces built-in numeric, collection, enum, or reference semantics.
 Registration is keyed by native C++ type within the session, not a global
 registry. Both functions are required; duplicate registrations are rejected.
@@ -210,8 +210,8 @@ the supplied callable, then converts and validates its return value:
 
 ```cpp
 std::vector<Parameter> parameters{
-    {integer_type<int>(0, 100), Passing::value, "energy", {}},
-    {integer_type<int>(0, 10), Passing::value, "bias", lo6rs::memory::any(2)}
+    {integer_type<int>(0, 100), Passing::VALUE, "energy", {}},
+    {integer_type<int>(0, 10), Passing::VALUE, "bias", lo6rs::memory::any(2)}
 };
 auto result = session.invoke_callable(
     [](const scripting::Array& args) -> scripting::Value {

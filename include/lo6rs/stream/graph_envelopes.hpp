@@ -19,10 +19,10 @@ namespace stream_detail {
 class TableGraphEnvelope final : public CStreamGraphEnvelopeCodec {
 public:
     StreamRepresentation representation() const noexcept override {
-        return StreamRepresentation::binary_only;
+        return StreamRepresentation::BINARY_ONLY;
     }
     StreamGraphBodyMode body_mode() const noexcept override {
-        return StreamGraphBodyMode::streamed;
+        return StreamGraphBodyMode::STREAMED;
     }
     void write(std::ostream& out, std::span<const CInlineGraphRecord> records, const Format& f,
                const Context& c) const override {
@@ -55,7 +55,7 @@ public:
     // Class and identity representations come from the enclosing profile,
     // and record bodies may contain arbitrary bytes.
     StreamRepresentation representation() const noexcept override {
-        return StreamRepresentation::binary_only;
+        return StreamRepresentation::BINARY_ONLY;
     }
     void write(std::ostream& out, std::span<const CInlineGraphRecord> records, const Format& f,
                const Context& c) const override {

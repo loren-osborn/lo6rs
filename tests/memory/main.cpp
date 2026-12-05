@@ -310,7 +310,7 @@ int main(int argc, char** argv) {
                 const auto baseline = probe::outstanding();
                 {
                     Item transient;
-                    editor::Session edit(editor::HistoryRetention::discard);
+                    editor::Session edit(editor::HistoryRetention::DISCARD);
                     edit.select(transient);
                     const auto before = probe::outstanding();
                     edit.edit("value", 10);

@@ -48,7 +48,7 @@ public:
     }
     /// Encode the count, offset directory and blob within the complete section budget.
     std::string encode_strings(const Context& c) const {
-        auto width = offsets_encoding_ == BinaryOffsetEncoding::fixed32 ? 4u : 8u;
+        auto width = offsets_encoding_ == BinaryOffsetEncoding::FIXED32 ? 4u : 8u;
         if (offsets_.size() >= c.max_graph_bytes / width ||
             blob_.size() > c.max_graph_bytes - (offsets_.size() + 1) * width)
             throw Error("binary string dictionary byte limit exceeded");
@@ -78,7 +78,7 @@ public:
             throw Error("binary string dictionary byte limit exceeded");
         std::istringstream in{std::string(bytes)};
         auto n = read_dictionary_count(in, index_, c);
-        auto width = offsets_encoding_ == BinaryOffsetEncoding::fixed32 ? 4u : 8u;
+        auto width = offsets_encoding_ == BinaryOffsetEncoding::FIXED32 ? 4u : 8u;
         if (n >= bytes.size() / width)
             throw Error("truncated binary string directory");
         auto get_offset = [&]() -> std::uint64_t {

@@ -2,9 +2,9 @@
 
 void collection_boundaries() {
     auto marked = marked_collection('[', '+', ']');
-    CHECK(marked->boundary_contract().kind == StreamBoundaryKind::enclosure);
+    CHECK(marked->boundary_contract().kind == StreamBoundaryKind::ENCLOSURE);
     CHECK(counted_collection(varuint_index())->boundary_contract().kind ==
-          StreamBoundaryKind::element_count);
+          StreamBoundaryKind::ELEMENT_COUNT);
     THROWS(marked_collection('[', ']', ']'));
     Record a, b;
     a.next = &b;
@@ -18,14 +18,14 @@ void collection_boundaries() {
     custom.write_graph(document, a);
     auto graph = custom.read_graph_strict(document);
     check(dynamic_cast<Record&>(graph.root()));
-    auto wire = CStreamConfiguration::native(StreamGrammar::wire);
+    auto wire = CStreamConfiguration::native(StreamGrammar::WIRE);
     wire.collections = marked;
     CCompiledStreamFormat custom_wire(wire);
     std::stringstream bytes;
     custom_wire.write_graph(bytes, a);
     auto w = custom_wire.read_graph_strict(bytes);
     check(dynamic_cast<Record&>(w.root()));
-    auto text = CStreamConfiguration::native(StreamGrammar::text);
+    auto text = CStreamConfiguration::native(StreamGrammar::TEXT);
     text.collections = marked;
     THROWS(CCompiledStreamFormat(
         text)); // retained text discovery grammar cannot scan custom collection markers

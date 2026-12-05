@@ -71,7 +71,7 @@ public:
     virtual std::size_t intern_string(std::string_view, const Context&) = 0;
     virtual std::string_view lookup_string(std::size_t) const = 0;
 };
-enum class StreamDirection { read, write };
+enum class StreamDirection { READ, WRITE };
 struct CStreamStringServices;
 /// Mutable state owned by one document session, never shared across documents.
 class CStreamSectionState {

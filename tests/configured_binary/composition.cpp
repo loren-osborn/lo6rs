@@ -12,17 +12,17 @@ void composition() {
     CHECK(old.str() == graph_bytes(packed, a));
     auto legacy = load_graph(packed, old.str());
     check_graph(legacy, a, b);
-    for (auto order : {memory::Vector<BinarySection>{BinarySection::objects, BinarySection::strings,
-                                                     BinarySection::classes},
-                       memory::Vector<BinarySection>{BinarySection::classes, BinarySection::objects,
-                                                     BinarySection::strings}}) {
+    for (auto order : {memory::Vector<BinarySection>{BinarySection::OBJECTS, BinarySection::STRINGS,
+                                                     BinarySection::CLASSES},
+                       memory::Vector<BinarySection>{BinarySection::CLASSES, BinarySection::OBJECTS,
+                                                     BinarySection::STRINGS}}) {
         auto cfg = CBinaryConfiguration::dictionary();
         cfg.sections = order;
-        cfg.integers = BinaryIntegerEncoding::zigzag_varuint;
-        cfg.string_offsets = BinaryOffsetEncoding::fixed64;
-        cfg.indices = BinaryIndexEncoding::fixed32;
-        cfg.collection_counts = BinaryIndexEncoding::fixed32;
-        cfg.framing = BinaryFieldFraming::positional;
+        cfg.integers = BinaryIntegerEncoding::ZIGZAG_VARUINT;
+        cfg.string_offsets = BinaryOffsetEncoding::FIXED64;
+        cfg.indices = BinaryIndexEncoding::FIXED32;
+        cfg.collection_counts = BinaryIndexEncoding::FIXED32;
+        cfg.framing = BinaryFieldFraming::POSITIONAL;
         CCompiledBinaryFormat f(cfg);
         auto bytes = graph_bytes(f, a);
         auto g = load_graph(f, bytes);
@@ -30,16 +30,16 @@ void composition() {
         CHECK(inspect(f, bytes).section_offsets[binary_detail::slot(order.front())] == 44);
         Context old_schema;
         old_schema.select(Entry::static_class_info(), "old");
-        old_schema.unknown_fields = UnknownFieldPolicy::ignore;
+        old_schema.unknown_fields = UnknownFieldPolicy::IGNORE;
         THROWS(load_graph(f, bytes, old_schema)); // cannot skip unknown positional payload
     }
-    for (auto mode : {StringRepresentation::length32, StringRepresentation::length_varuint,
-                      StringRepresentation::terminated}) {
+    for (auto mode : {StringRepresentation::LENGTH32, StringRepresentation::LENGTH_VARUINT,
+                      StringRepresentation::TERMINATED}) {
         auto cfg = CBinaryConfiguration::packed();
         cfg.strings = mode;
-        cfg.class_names = StringRepresentation::terminated;
+        cfg.class_names = StringRepresentation::TERMINATED;
         CCompiledBinaryFormat f(cfg);
-        if (mode == StringRepresentation::terminated) {
+        if (mode == StringRepresentation::TERMINATED) {
             std::ostringstream destination;
             THROWS(f.write_graph(destination, a)); // embedded NUL isn't representable
             CHECK(destination.str().empty());
@@ -50,9 +50,9 @@ void composition() {
         check_graph(g, a, b);
     }
     auto mixed_config = CBinaryConfiguration::dictionary();
-    mixed_config.strings = StringRepresentation::length_varuint;
-    mixed_config.schema_strings = StringRepresentation::terminated;
-    mixed_config.class_names = StringRepresentation::dictionary;
+    mixed_config.strings = StringRepresentation::LENGTH_VARUINT;
+    mixed_config.schema_strings = StringRepresentation::TERMINATED;
+    mixed_config.class_names = StringRepresentation::DICTIONARY;
     CCompiledBinaryFormat mixed(mixed_config);
     auto mixed_bytes = graph_bytes(mixed, a);
     auto mixed_info = inspect(mixed, mixed_bytes);
@@ -60,7 +60,7 @@ void composition() {
     auto mixed_graph = load_graph(mixed, mixed_bytes);
     check_graph(mixed_graph, a, b);
     auto version_config = CBinaryConfiguration::packed();
-    version_config.schemas = BinarySchemaSource::versioned_external;
+    version_config.schemas = BinarySchemaSource::VERSIONED_EXTERNAL;
     version_config.class_versions.emplace("Entry", 42);
     CCompiledBinaryFormat versioned(version_config);
     auto version_bytes = graph_bytes(versioned, a);

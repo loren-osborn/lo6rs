@@ -17,7 +17,7 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const Format&
         detail::write_inline_graph(s, root, f, std::move(c), original);
         return;
     }
-    detail::CObjectWriteTraversal traversal(detail::TraversalTopology::graph);
+    detail::CObjectWriteTraversal traversal(detail::TraversalTopology::GRAPH);
     detail::CAddressIdentity32 address_ids;
     memory::UnorderedSet<std::string> used_ids;
     auto validate_identity = [&](std::string id) {
@@ -32,7 +32,7 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const Format&
         return traversal.discover(o, [&] {
             auto id = f.graph_allocate_identity
                           ? f.graph_allocate_identity(o, traversal.node_count(), c)
-                      : c.object_identity == ObjectIdentityEncoding::address32
+                      : c.object_identity == ObjectIdentityEncoding::ADDRESS32
                           ? std::to_string(address_ids.assign(reinterpret_cast<std::uintptr_t>(&o)))
                           : detail::graph_id(traversal.node_count());
             return validate_identity(std::move(id));
@@ -40,22 +40,22 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const Format&
     };
     if (original) {
         if (original->identity_encoding() != c.object_identity ||
-            (c.object_identity == ObjectIdentityEncoding::format_defined &&
+            (c.object_identity == ObjectIdentityEncoding::FORMAT_DEFINED &&
              original->identity_format() != f.id))
             throw Error("original graph requires its identity encoding");
         for (std::size_t i = 0; i < original->size(); ++i) {
             auto id = original->identity(i);
-            if (c.object_identity == ObjectIdentityEncoding::address32)
+            if (c.object_identity == ObjectIdentityEncoding::ADDRESS32)
                 address_ids.reserve(detail::address_identity(id));
             traversal.retain_identity(original->at(i), validate_identity(std::move(id)));
         }
     }
     c.write_object_edge = [&](std::ostream& out, CObjectWriteEdge edge,
                               const Context& child) -> std::optional<std::string> {
-        if (edge.kind != ObjectEdgeKind::embedded)
+        if (edge.kind != ObjectEdgeKind::EMBEDDED)
             return edge.object ? c.discover_object(*edge.object) : std::string{};
         const auto& value = *edge.object;
-        traversal.remember_embedded(value, detail::EmbeddedEncounter::allow_repeat);
+        traversal.remember_embedded(value, detail::EmbeddedEncounter::ALLOW_REPEAT);
         // Table formats have always written embedded bodies without a separate
         // node identity or class header. Keep their physical encoding intact.
         write_object(out, value, f, child);
@@ -81,7 +81,7 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const Format&
             if (!original)
                 throw Error("opaque graph fields require the original ObjectGraph identity order");
             if (data->unknown_class_name) {
-                if (c.unknown_classes != UnknownClassPolicy::preserve)
+                if (c.unknown_classes != UnknownClassPolicy::PRESERVE)
                     throw Error("unresolved class requires original graph preservation");
                 if (f.graph_parameters_write || f.graph_body_write)
                     throw Error(
@@ -126,7 +126,7 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const Format&
     std::ostream out(&bounded);
     if (plan.component_envelope())
         c.stream_graph_envelope->write(out, records, f, c);
-    else if (plan.envelope == detail::GraphEnvelope::format_records)
+    else if (plan.envelope == detail::GraphEnvelope::FORMAT_RECORDS)
         f.graph_envelope_write(out, records, c);
     else
         detail::write_graph_table(out, records, f, c);

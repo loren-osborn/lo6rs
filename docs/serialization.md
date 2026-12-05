@@ -181,7 +181,7 @@ re-export, not as authoritative runtime objects.
 
 ```cpp
 Context recovery;
-recovery.unknown_classes = UnknownClassPolicy::preserve;
+recovery.unknown_classes = UnknownClassPolicy::PRESERVE;
 // Optional trusted native-base hint for all occurrences of a missing class:
 recovery.unknown_base_for = [](std::string_view name) -> const CClassInfo* {
     return name == "Future type" ? &NativeBase::static_class_info() : nullptr;
@@ -524,7 +524,7 @@ An operation can explicitly select address-derived object identities, without ch
 ```cpp
 using namespace lo6rs::serialization;
 Context options;
-options.object_identity = ObjectIdentityEncoding::address32;
+options.object_identity = ObjectIdentityEncoding::ADDRESS32;
 std::stringstream bytes;
 write_graph(bytes, root, format<Binary>(), options);
 auto restored = read_graph_strict(bytes, format<Binary>(), options);
@@ -597,7 +597,7 @@ byte-identical reproduction of all known values or the entire document.
 
 ### Recovering unknown classes
 
-`Context::unknown_classes=UnknownClassPolicy::preserve` permits unknown graph class names in formats providing `read_generic` / `write_generic`; strict mode remains the default. A typed placeholder retains the original class name and fields. Existing base fields are decoded when present; absent base fields retain their default values and are not invented in the re-export. Unrecognized fields are preserved on placeholders even when the ordinary unknown-field policy is strict. Native code must not treat placeholders as genuine implementations of unknown behaviors.
+`Context::unknown_classes=UnknownClassPolicy::PRESERVE` permits unknown graph class names in formats providing `read_generic` / `write_generic`; strict mode remains the default. A typed placeholder retains the original class name and fields. Existing base fields are decoded when present; absent base fields retain their default values and are not invented in the re-export. Unrecognized fields are preserved on placeholders even when the ordinary unknown-field policy is strict. Native code must not treat placeholders as genuine implementations of unknown behaviors.
 
 Every non-final polymorphic class explicitly used as a permissive deserialization target needs a compatible unknown factory. `LO6RS_END_CLASS()` generates one for eligible concrete bases and for abstract bases with a complete scoped method list (see [runtime classes](runtime-classes.md#generated-native-bridges)). The internal subclass uses the native descriptor; unresolved logical identity lives in recovery evidence, not a registered generated class name. Exceptional construction and behavior use `LO6RS_DECLARE_CLASS_CUSTOM_BRIDGES(Base, Parent)` together with `LO6RS_REGISTER_UNKNOWN(Base, Placeholder)` and a compatible concrete type; the missing factory is a link error when explicitly named in a permissive base pack. The legacy convenience macro still supplies an explicit placeholder for eligible bases. Use `LO6RS_DECLARE_CLASS_NO_BRIDGES` and `LO6RS_END_UNKNOWN_CLASS()` for an explicitly recovery-only descriptor, which is exempt from required consumer metadata and not ordinarily constructible through reflection. CObject has a built-in recovery-only placeholder. Final classes cannot have unknown subclasses. The split-TU and archive-anchor tests cover generated factories. The normal terminator rejects unconstructible automatic bridges at compilation. Non-final native opt-outs cannot be named as explicit permissive targets, and missing explicitly required exceptional factories fail linkage. Strict-only pointer reflection does not impose either requirement. Inherited signatures available in a native header compose automatically; hidden scoped-only signatures require explicit composition or a header-visible contract. Dynamically selected root bases and arbitrary manually constructed descriptors still require runtime checks (R04).
 

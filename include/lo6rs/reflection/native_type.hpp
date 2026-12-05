@@ -252,7 +252,7 @@ template <> class CNativeType<void> final : public CType {
 public:
     using native = void;
     TypeKind kind() const noexcept override {
-        return TypeKind::void_type;
+        return TypeKind::VOID_TYPE;
     }
     std::type_index native_type() const noexcept override {
         return typeid(void);
@@ -264,7 +264,7 @@ public:
         return 1;
     }
     bool equals(const CType& r) const noexcept override {
-        return r.kind() == TypeKind::void_type;
+        return r.kind() == TypeKind::VOID_TYPE;
     }
     void validate(const void*) const override {}
     memory::any read_default(std::istream&, const serialization::Format&,

@@ -10,7 +10,7 @@
 namespace lo6rs::scripting::detail {
 /// Only value families without built-in conversions may use custom converters.
 inline bool allows_custom_conversion(TypeKind kind) {
-    return kind == TypeKind::value || kind == TypeKind::blob || kind == TypeKind::image;
+    return kind == TypeKind::VALUE || kind == TypeKind::BLOB || kind == TypeKind::IMAGE;
 }
 
 class CValueConversions {
@@ -43,7 +43,7 @@ public:
     }
 
     memory::any native(const CType& t, const Value& value, const CObjectBindings& bindings) const {
-        if (t.kind() == TypeKind::associative) {
+        if (t.kind() == TypeKind::ASSOCIATIVE) {
             auto array = std::get_if<Array>(&value);
             if (!array)
                 throw std::invalid_argument("expected associative entry array");
@@ -59,7 +59,7 @@ public:
             return t.compose_entries(entries);
         }
 
-        if (t.kind() == TypeKind::array || t.kind() == TypeKind::sequence) {
+        if (t.kind() == TypeKind::ARRAY || t.kind() == TypeKind::SEQUENCE) {
             auto a = std::get_if<Array>(&value);
             if (!a)
                 throw std::invalid_argument("expected array");
@@ -68,12 +68,12 @@ public:
                 items.push_back(native(*t.element_type(), v, bindings));
             return t.compose(items);
         }
-        if (t.kind() == TypeKind::optional) {
+        if (t.kind() == TypeKind::OPTIONAL) {
             if (std::holds_alternative<std::monostate>(value))
                 return t.compose({});
             return t.compose({native(*t.element_type(), value, bindings)});
         }
-        if (t.kind() == TypeKind::bitfield) {
+        if (t.kind() == TypeKind::BITFIELD) {
             auto a = std::get_if<Array>(&value);
             auto fields = t.bitfield_members();
             if (!a || a->size() != fields.size())
@@ -84,13 +84,13 @@ public:
                                         native(*fields[i].type, (*a)[i], bindings));
             return result;
         }
-        if (t.kind() == TypeKind::enumeration) {
+        if (t.kind() == TypeKind::ENUMERATION) {
             auto p = std::get_if<std::string>(&value);
             if (!p)
                 throw std::invalid_argument("expected enumeration name");
             return t.enum_value(*p);
         }
-        if (t.kind() == TypeKind::pointer) {
+        if (t.kind() == TypeKind::POINTER) {
             if (!t.class_accessor())
                 throw std::invalid_argument("native pointer is not scriptable");
             if (std::holds_alternative<std::monostate>(value))
@@ -100,7 +100,7 @@ public:
                 throw std::invalid_argument("expected object token");
             return t.object_value(&bindings.object(*p), bindings.view(*p).read_only());
         }
-        if (t.kind() == TypeKind::list_item) {
+        if (t.kind() == TypeKind::LIST_ITEM) {
             if (std::holds_alternative<std::monostate>(value))
                 return t.list_value(-1);
             auto p = std::get_if<CListToken>(&value);
@@ -135,7 +135,7 @@ public:
         throw std::invalid_argument("type has no JavaScript conversion");
     }
     Value script(const CType& t, const memory::any& a, const CObjectBindings& bindings) const {
-        if (t.kind() == TypeKind::associative) {
+        if (t.kind() == TypeKind::ASSOCIATIVE) {
             Array result;
             for (auto& [key, value] : t.entries(a))
                 result.push_back(Array{script(*t.key_type(), key, bindings),
@@ -143,35 +143,35 @@ public:
             return result;
         }
 
-        if (t.kind() == TypeKind::void_type)
+        if (t.kind() == TypeKind::VOID_TYPE)
             return std::monostate{};
-        if (t.kind() == TypeKind::array || t.kind() == TypeKind::sequence) {
+        if (t.kind() == TypeKind::ARRAY || t.kind() == TypeKind::SEQUENCE) {
             Array result;
             for (auto& v : t.elements(a))
                 result.push_back(script(*t.element_type(), v, bindings));
             return result;
         }
-        if (t.kind() == TypeKind::optional) {
+        if (t.kind() == TypeKind::OPTIONAL) {
             auto items = t.elements(a);
             return items.empty() ? Value(std::monostate{})
                                  : script(*t.element_type(), items.front(), bindings);
         }
-        if (t.kind() == TypeKind::bitfield) {
+        if (t.kind() == TypeKind::BITFIELD) {
             Array result;
             for (auto& field : t.bitfield_members())
                 result.push_back(
                     script(*field.type, t.bitfield_get(a, field.name.programmatic), bindings));
             return result;
         }
-        if (t.kind() == TypeKind::enumeration)
+        if (t.kind() == TypeKind::ENUMERATION)
             return t.enum_name(a);
-        if (t.kind() == TypeKind::pointer) {
+        if (t.kind() == TypeKind::POINTER) {
             if (!t.class_accessor())
                 throw std::invalid_argument("native pointer is not scriptable");
             auto o = t.object_from_value(a);
             return o ? Value(bindings.find(o, t.pointee_const())) : Value(std::monostate{});
         }
-        if (t.kind() == TypeKind::list_item) {
+        if (t.kind() == TypeKind::LIST_ITEM) {
             auto id = t.list_index(a);
             return id < 0 ? Value(std::monostate{}) : Value(CListToken{t.target_list(), id});
         }

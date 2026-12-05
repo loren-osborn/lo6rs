@@ -30,7 +30,7 @@ struct CTextSyntax {
     }
 };
 /// Native relationship presented by an object codec, independent of topology.
-enum class ObjectEdgeKind { borrowed, shared, weak, embedded };
+enum class ObjectEdgeKind { BORROWED, SHARED, WEAK, EMBEDDED };
 struct CObjectWriteEdge {
     const CObject* object;
     ObjectEdgeKind kind;
@@ -64,10 +64,10 @@ struct Context {
     std::function<const CClassInfo*(std::string_view)> unknown_base_for;
     std::function<CObject*(std::string_view, const CClassInfo&)> resolve_object;
     std::size_t max_graph_bytes = 64u << 20;
-    UnknownFieldPolicy unknown_fields = UnknownFieldPolicy::reject;
-    UnknownFieldPolicy unknown_fallback = UnknownFieldPolicy::reject;
-    UnknownClassPolicy unknown_classes = UnknownClassPolicy::reject;
-    ObjectIdentityEncoding object_identity = ObjectIdentityEncoding::sequential;
+    UnknownFieldPolicy unknown_fields = UnknownFieldPolicy::REJECT;
+    UnknownFieldPolicy unknown_fallback = UnknownFieldPolicy::REJECT;
+    UnknownClassPolicy unknown_classes = UnknownClassPolicy::REJECT;
+    ObjectIdentityEncoding object_identity = ObjectIdentityEncoding::SEQUENTIAL;
     // Internal graph-writing constraint; nested codecs inherit it.
     bool require_original_graph_for_opaque = false;
     // Trusted application hook for a missing serialized class name on graph or tree read.
@@ -122,9 +122,9 @@ struct Context {
 
     /// Does the caller request class/field recovery (as opposed to ignoring fields)?
     bool requests_unknown_recovery() const noexcept {
-        return unknown_classes == UnknownClassPolicy::preserve ||
-               unknown_fields == UnknownFieldPolicy::preserve ||
-               unknown_fields == UnknownFieldPolicy::delegate;
+        return unknown_classes == UnknownClassPolicy::PRESERVE ||
+               unknown_fields == UnknownFieldPolicy::PRESERVE ||
+               unknown_fields == UnknownFieldPolicy::DELEGATE;
     }
     /// External bindings are values, not shared mutable document state.
     bool has_identity_bindings() const noexcept {

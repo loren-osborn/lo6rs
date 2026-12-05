@@ -177,8 +177,8 @@ void consume(Host& host, const std::filesystem::path& dir) {
             std::istringstream strict(bytes);
             rejects([&] { read_graph(strict, *formats_to_test[i]); });
             Context recovery;
-            recovery.unknown_classes = UnknownClassPolicy::preserve;
-            recovery.unknown_fields = UnknownFieldPolicy::preserve;
+            recovery.unknown_classes = UnknownClassPolicy::PRESERVE;
+            recovery.unknown_fields = UnknownFieldPolicy::PRESERVE;
             std::istringstream unresolved(bytes);
             auto unknown = read_graph(unresolved, *formats_to_test[i], recovery);
             CHECK(unknown.unknown_classes().size() == 1);

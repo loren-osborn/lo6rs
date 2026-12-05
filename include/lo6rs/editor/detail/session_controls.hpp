@@ -47,14 +47,14 @@ inline void Session::present(Backend& backend) {
 inline std::vector<Field> Session::fields() const {
     std::vector<Field> v;
     for (auto& p : reflected_properties(selected_))
-        if (p.presentation() != PropertyPresentation::hidden)
+        if (p.presentation() != PropertyPresentation::HIDDEN)
             v.push_back({p.name(), &p.type(), p.boxed(), p.presentation(), p.inferred(),
                          p.type_descriptor(), p.dynamic()});
     return v;
 }
 
 inline bool Session::editable(std::string_view name) const {
-    return !read_only() && reflected(name).presentation() == PropertyPresentation::normal;
+    return !read_only() && reflected(name).presentation() == PropertyPresentation::NORMAL;
 }
 
 inline std::vector<CEditorRegistry::Composite> Session::composites() const {

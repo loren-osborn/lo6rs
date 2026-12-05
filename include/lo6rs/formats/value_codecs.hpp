@@ -23,14 +23,14 @@ struct Codec<T, F> {
                 using U = std::make_unsigned_t<T>;
                 c.stream_values->write_integer(s, static_cast<U>(v),
                                                {sizeof(T), std::is_signed_v<T>
-                                                               ? StreamSignedness::signed_value
-                                                               : StreamSignedness::unsigned_value});
+                                                               ? StreamSignedness::SIGNED_VALUE
+                                                               : StreamSignedness::UNSIGNED_VALUE});
                 return;
             }
         }
         if constexpr (std::same_as<F, Binary>)
             if (c.binary_document &&
-                c.binary_document->integer_encoding() == BinaryIntegerEncoding::zigzag_varuint) {
+                c.binary_document->integer_encoding() == BinaryIntegerEncoding::ZIGZAG_VARUINT) {
                 Wire::template scalar_write<T>(s, v);
                 return;
             }
@@ -41,8 +41,8 @@ struct Codec<T, F> {
             if (c.stream_values) {
                 using U = std::make_unsigned_t<T>;
                 auto bits = c.stream_values->read_integer(
-                    s, {sizeof(T), std::is_signed_v<T> ? StreamSignedness::signed_value
-                                                       : StreamSignedness::unsigned_value});
+                    s, {sizeof(T), std::is_signed_v<T> ? StreamSignedness::SIGNED_VALUE
+                                                       : StreamSignedness::UNSIGNED_VALUE});
                 if (bits > std::numeric_limits<U>::max())
                     throw Error("stream integer width exceeded");
                 return std::bit_cast<T>(static_cast<U>(bits));
@@ -50,7 +50,7 @@ struct Codec<T, F> {
         }
         if constexpr (std::same_as<F, Binary>)
             if (c.binary_document &&
-                c.binary_document->integer_encoding() == BinaryIntegerEncoding::zigzag_varuint)
+                c.binary_document->integer_encoding() == BinaryIntegerEncoding::ZIGZAG_VARUINT)
                 return Wire::template scalar_read<T>(s);
         return F::template scalar_read<T>(s);
     }

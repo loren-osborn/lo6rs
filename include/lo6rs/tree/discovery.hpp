@@ -12,7 +12,7 @@ namespace lo6rs::serialization::detail {
 inline bool tree_discovery_supported(const Format& f, const Context& c) {
     // This capability describes generic field/item delimitation. Contextual
     // headers/prefixes require their own discovery contract and are not guessed.
-    return c.unknown_classes == UnknownClassPolicy::preserve && f.generic_reference_scan &&
+    return c.unknown_classes == UnknownClassPolicy::PRESERVE && f.generic_reference_scan &&
            recoverable_tree_class(f) && f.tree_class_read && !f.tree_class_context_read &&
            !f.sequence_begin_context_read && !f.sequence_item_prefix_read;
 }
@@ -98,12 +98,12 @@ class CTreeDiscovery {
     }
     void scan_value(std::istream& in, const CType& type, const Context& c) {
         if (type.class_accessor() &&
-            (type.kind() == TypeKind::object || type.kind() == TypeKind::pointer)) {
+            (type.kind() == TypeKind::OBJECT || type.kind() == TypeKind::POINTER)) {
             auto name = f_.tree_class_read(in, c);
-            if (name.empty() && type.kind() == TypeKind::pointer)
+            if (name.empty() && type.kind() == TypeKind::POINTER)
                 return;
             capture_record(in, std::move(name), *type.referenced_class(), c.nested(), false,
-                           type.kind() == TypeKind::object);
+                           type.kind() == TypeKind::OBJECT);
         } else {
             scan_collection_children(in, type, f_, c,
                                      [&](std::istream& body, const CType& child,

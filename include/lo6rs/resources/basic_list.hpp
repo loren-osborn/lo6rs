@@ -41,7 +41,7 @@ private:
     Edges edges_;
     bool sealed_{}, purging_{};
     static constexpr bool track_candidates =
-        !Permanent && same_list_policy<Tag> == SameList::prohibited;
+        !Permanent && same_list_policy<Tag> == SameList::PROHIBITED;
     std::int32_t candidate_head_ = -1;
     std::size_t candidates_{};
     void unlink_candidate(std::int32_t i) noexcept {
@@ -177,7 +177,7 @@ private:
 public:
     explicit BasicResourceList(Name n, Edges edges = {}, Order order = {})
         : CResourceList(std::move(n)), comparator_(std::move(order)), edges_(std::move(edges)) {
-        if constexpr (same_list_policy<Tag> != SameList::prohibited && !Permanent) {
+        if constexpr (same_list_policy<Tag> != SameList::PROHIBITED && !Permanent) {
             if (!edges_) {
                 if constexpr (std::derived_from<T, CObject>)
                     edges_ = [this](const T& obj, const Visit& visit) {
@@ -205,7 +205,7 @@ public:
         return typeid(Tag);
     }
     bool permits(std::type_index t) const noexcept override {
-        return t == typeid(Tag) ? same_list_policy<Tag> != SameList::prohibited
+        return t == typeid(Tag) ? same_list_policy<Tag> != SameList::PROHIBITED
                                 : catalog_detail::permits_tag(t, typename Tag::dependencies{});
     }
     void seal() {
@@ -366,7 +366,7 @@ public:
         catalog_detail::CPurgingScope guard;
         CPurgeScope scope(purging_);
         memory::Vector<std::int32_t> doomed;
-        if constexpr (same_list_policy<Tag> == SameList::prohibited) {
+        if constexpr (same_list_policy<Tag> == SameList::PROHIBITED) {
             doomed.reserve(candidates_);
             for (auto i = candidate_head_; i >= 0; i = slot(i).next)
                 doomed.push_back(i);

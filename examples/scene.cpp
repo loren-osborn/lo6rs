@@ -88,8 +88,8 @@ void discover(const std::filesystem::path& directory) {
 }
 Context scene_context() {
     Context context;
-    context.unknown_fields = UnknownFieldPolicy::preserve;
-    context.unknown_classes = UnknownClassPolicy::preserve;
+    context.unknown_fields = UnknownFieldPolicy::PRESERVE;
+    context.unknown_classes = UnknownClassPolicy::PRESERVE;
     context.allow_graph_class = [](const CClassInfo& type) {
         return &type == &Scene::static_class_info() || type.is_a(Actor::static_class_info());
     };

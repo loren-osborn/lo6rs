@@ -12,7 +12,7 @@ namespace lo6rs::resources {
 // catalog; the catalog shares their program-lifetime identity and never purges.
 struct CClassListTag {
     using dependencies = Dependencies<>;
-    static constexpr auto same_list = SameList::cyclic;
+    static constexpr auto same_list = SameList::CYCLIC;
 };
 class ClassResourceList final : public CResourceList {
     using Hash = memory::UnorderedMap<memory::String, std::int32_t, CStringHash, std::equal_to<>>;

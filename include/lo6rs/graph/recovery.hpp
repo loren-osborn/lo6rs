@@ -48,11 +48,11 @@ inline void scan_reference_fields(std::istream& in, const CClassInfo& cls, const
 }
 inline void scan_reference_value(std::istream& in, const CType& type, const Format& f,
                                  const Context& c, const ReferenceConstraint& visit) {
-    if (type.kind() == TypeKind::pointer && type.class_accessor()) {
+    if (type.kind() == TypeKind::POINTER && type.class_accessor()) {
         auto id = graph_identity_read(in, f, c);
         if (!id.empty())
             visit(id, *type.referenced_class());
-    } else if (type.kind() == TypeKind::object && type.class_accessor()) {
+    } else if (type.kind() == TypeKind::OBJECT && type.class_accessor()) {
         if (f.inline_graph) {
             if (!f.tree_class_read ||
                 graph_class(f.tree_class_read(in, c), f, c) != type.referenced_class())

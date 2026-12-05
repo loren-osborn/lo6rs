@@ -9,7 +9,7 @@
 #include <sstream>
 
 namespace lo6rs::serialization {
-enum class StreamPoolRequirement { none, string_pool };
+enum class StreamPoolRequirement { NONE, STRING_POOL };
 /// Paired semantic string encoding and decoding. Implementations declare their
 /// external section dependencies and must honor the supplied Context limits.
 class CStreamStringCodec {
@@ -20,7 +20,7 @@ public:
         return {};
     }
     virtual StreamPoolRequirement pool_requirement() const noexcept {
-        return StreamPoolRequirement::none;
+        return StreamPoolRequirement::NONE;
     }
     // Custom sections consulted by this representation, independent of the
     // document's physical ordering. These become dependencies of the caller.
@@ -35,10 +35,10 @@ namespace stream_detail {
 class QuotedString final : public CStreamStringCodec {
 public:
     CStreamBoundary boundary_contract() const noexcept override {
-        return {StreamBoundaryKind::enclosure};
+        return {StreamBoundaryKind::ENCLOSURE};
     }
     StreamRepresentation representation() const noexcept override {
-        return StreamRepresentation::text_compatible;
+        return StreamRepresentation::TEXT_COMPATIBLE;
     }
     void write(std::ostream& out, std::string_view value, const Context&,
                const CStreamStringServices&) const override {
@@ -52,10 +52,10 @@ public:
 class TerminatedString final : public CStreamStringCodec {
 public:
     CStreamBoundary boundary_contract() const noexcept override {
-        return {StreamBoundaryKind::terminator};
+        return {StreamBoundaryKind::TERMINATOR};
     }
     StreamRepresentation representation() const noexcept override {
-        return StreamRepresentation::binary_only;
+        return StreamRepresentation::BINARY_ONLY;
     }
     void write(std::ostream& out, std::string_view value, const Context&,
                const CStreamStringServices&) const override {
@@ -88,10 +88,10 @@ public:
         require_stream_index_boundary(length_->boundary_contract());
     }
     CStreamBoundary boundary_contract() const noexcept override {
-        return {StreamBoundaryKind::byte_length_prefix};
+        return {StreamBoundaryKind::BYTE_LENGTH_PREFIX};
     }
     StreamRepresentation representation() const noexcept override {
-        return StreamRepresentation::binary_only;
+        return StreamRepresentation::BINARY_ONLY;
     }
     void write(std::ostream& out, std::string_view value, const Context&,
                const CStreamStringServices&) const override {
@@ -108,10 +108,10 @@ public:
     // The selected index representation supplies the actual byte domain.
     // The current pool layout is binary-only, independently of index notation.
     StreamRepresentation representation() const noexcept override {
-        return StreamRepresentation::binary_only;
+        return StreamRepresentation::BINARY_ONLY;
     }
     StreamPoolRequirement pool_requirement() const noexcept override {
-        return StreamPoolRequirement::string_pool;
+        return StreamPoolRequirement::STRING_POOL;
     }
     void write(std::ostream& out, std::string_view value, const Context& c,
                const CStreamStringServices& s) const override {
@@ -135,10 +135,10 @@ public:
             throw Error("missing inner stream string codec");
     }
     CStreamBoundary boundary_contract() const noexcept override {
-        return {StreamBoundaryKind::enclosure};
+        return {StreamBoundaryKind::ENCLOSURE};
     }
     StreamRepresentation representation() const noexcept override {
-        return StreamRepresentation::text_compatible;
+        return StreamRepresentation::TEXT_COMPATIBLE;
     }
     StreamPoolRequirement pool_requirement() const noexcept override {
         return inner_->pool_requirement();

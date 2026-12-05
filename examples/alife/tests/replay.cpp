@@ -128,7 +128,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                                                         const CClassInfo& base) {
                     return name == "Future wall" && &base == &Terrain::static_class_info();
                 };
-                recovery.unknown_classes = UnknownClassPolicy::preserve;
+                recovery.unknown_classes = UnknownClassPolicy::PRESERVE;
                 recovery.unknown_property_candidates =
                     [](const CUnknownPropertySet&, const CUnknownProperty& property,
                        const Format&) -> memory::Vector<TypePtr> {
@@ -266,7 +266,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 TerrainPreview preview;
                 preview.image.width = asset_source.width;
                 preview.image.height = asset_source.height;
-                preview.image.format = PixelFormat::indexed8;
+                preview.image.format = PixelFormat::INDEXED8;
                 preview.image.palette.bytes = {0, 0, 0, 255, 255, 255, 255, 255};
                 preview.image.pixels.bytes.assign(expected_preview.begin(), expected_preview.end());
                 preview.boundary = {{0, 0},
@@ -348,7 +348,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 add_rating(second, "2.5");
                 add_rating(first, "12");
                 auto recovery = context(true);
-                recovery.unknown_fields = UnknownFieldPolicy::preserve;
+                recovery.unknown_fields = UnknownFieldPolicy::PRESERVE;
                 recovery.promote_unknown_properties = true;
                 recovery.unknown_property_candidates =
                     [](const CUnknownPropertySet&, const CUnknownProperty& property,

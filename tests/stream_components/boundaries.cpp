@@ -4,10 +4,10 @@
 class UnboundedString final : public CStreamStringCodec {
 public:
     StreamRepresentation representation() const noexcept override {
-        return StreamRepresentation::text_compatible;
+        return StreamRepresentation::TEXT_COMPATIBLE;
     }
     CStreamBoundary boundary_contract() const noexcept override {
-        return {StreamBoundaryKind::remaining_extent};
+        return {StreamBoundaryKind::REMAINING_EXTENT};
     }
     void write(std::ostream& out, std::string_view v, const Context&,
                const CStreamStringServices&) const override {
@@ -20,10 +20,10 @@ public:
 class MissingContinuation final : public CStreamFieldCodec {
 public:
     StreamRepresentation representation() const noexcept override {
-        return StreamRepresentation::binary_only;
+        return StreamRepresentation::BINARY_ONLY;
     }
     StreamFieldSkipping skipping() const noexcept override {
-        return StreamFieldSkipping::supported;
+        return StreamFieldSkipping::SUPPORTED;
     }
     void write(std::ostream&, const Context&,
                const std::function<void(std::ostream&)>&) const override {}
@@ -34,10 +34,10 @@ public:
 class UnboundedIndex final : public CStreamIndexCodec {
 public:
     StreamRepresentation representation() const noexcept override {
-        return StreamRepresentation::text_compatible;
+        return StreamRepresentation::TEXT_COMPATIBLE;
     }
     CStreamBoundary boundary_contract() const noexcept override {
-        return {StreamBoundaryKind::schema_extent};
+        return {StreamBoundaryKind::SCHEMA_EXTENT};
     }
     void write(std::ostream& out, std::size_t n) const override {
         out << n;
@@ -50,29 +50,29 @@ public:
 };
 void boundaries() {
     CHECK(network_index32()->boundary_contract().fixed_bytes == 4);
-    CHECK(varuint_index()->boundary_contract().kind == StreamBoundaryKind::intrinsic);
-    CHECK(decimal_integer()->boundary_contract().kind == StreamBoundaryKind::grammar_separator);
-    CHECK(little_endian_integer()->boundary_contract().kind == StreamBoundaryKind::schema_extent);
-    CHECK(quoted_string()->boundary_contract().kind == StreamBoundaryKind::enclosure);
-    CHECK(terminated_string()->boundary_contract().kind == StreamBoundaryKind::terminator);
+    CHECK(varuint_index()->boundary_contract().kind == StreamBoundaryKind::INTRINSIC);
+    CHECK(decimal_integer()->boundary_contract().kind == StreamBoundaryKind::GRAMMAR_SEPARATOR);
+    CHECK(little_endian_integer()->boundary_contract().kind == StreamBoundaryKind::SCHEMA_EXTENT);
+    CHECK(quoted_string()->boundary_contract().kind == StreamBoundaryKind::ENCLOSURE);
+    CHECK(terminated_string()->boundary_contract().kind == StreamBoundaryKind::TERMINATOR);
     CHECK(length_prefixed_string(network_index32())->boundary_contract().kind ==
-          StreamBoundaryKind::byte_length_prefix);
-    CHECK(positional_field()->boundary_contract().kind == StreamBoundaryKind::delegated);
+          StreamBoundaryKind::BYTE_LENGTH_PREFIX);
+    CHECK(positional_field()->boundary_contract().kind == StreamBoundaryKind::DELEGATED);
     CHECK(length_framed_field(network_index32())->boundary_contract().kind ==
-          StreamBoundaryKind::byte_length_prefix);
+          StreamBoundaryKind::BYTE_LENGTH_PREFIX);
     Context c;
     auto config = CStreamValueConfiguration::packed();
     config.strings = std::make_shared<UnboundedString>();
     THROWS(
-        CCompiledStreamValues(config, StreamDocumentKind::binary, StreamPoolAvailability::absent));
+        CCompiledStreamValues(config, StreamDocumentKind::BINARY, StreamPoolAvailability::ABSENT));
     config = CStreamValueConfiguration::text();
     config.strings = std::make_shared<UnboundedString>();
-    THROWS(CCompiledStreamValues(config, StreamDocumentKind::text, StreamPoolAvailability::absent));
+    THROWS(CCompiledStreamValues(config, StreamDocumentKind::TEXT, StreamPoolAvailability::ABSENT));
     // The same frame can delimit a raw string, integer, or arbitrary payload.
     auto frame = escaped_terminator_field(';', '\\');
     auto strings = framed_string(frame);
     auto integers = framed_integer(decimal_integer(), frame);
-    auto shape = CStreamIntegerShape{4, StreamSignedness::signed_value};
+    auto shape = CStreamIntegerShape{4, StreamSignedness::SIGNED_VALUE};
     std::stringstream stream;
     const std::string original("a;\\b\0", 5);
     strings->write(stream, original, c, {});

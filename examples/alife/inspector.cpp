@@ -36,7 +36,7 @@ void inspect_object(Game& game, CObject& object, std::istream& in, std::ostream&
         out << "Editing " << object.class_info().name().human << '\n';
         for (const auto& field : session.fields())
             out << field.name.programmatic << " = " << session.text(field.name.programmatic)
-                << (field.presentation == PropertyPresentation::non_editable ? " [non-editable]"
+                << (field.presentation == PropertyPresentation::NON_EDITABLE ? " [non-editable]"
                                                                              : "")
                 << '\n';
         for (auto& c : session.composites()) {

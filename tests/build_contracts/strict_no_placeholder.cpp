@@ -91,7 +91,7 @@ int main() {
                  "unknown"))
         return 7;
     Context conflict;
-    conflict.unknown_classes = UnknownClassPolicy::preserve;
+    conflict.unknown_classes = UnknownClassPolicy::PRESERVE;
     std::istringstream untouched("!");
     if (!rejects([&] { read_tree_strict(untouched, format<Text>(), conflict); }, "strict") ||
         untouched.peek() != '!')

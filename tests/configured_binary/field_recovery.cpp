@@ -15,7 +15,7 @@ void recover_known_tree_fields() {
     std::istringstream strict(original_bytes);
     THROWS(f.read_tree_strict(strict));
     Context preserve;
-    preserve.unknown_fields = UnknownFieldPolicy::preserve;
+    preserve.unknown_fields = UnknownFieldPolicy::PRESERVE;
     auto recovered = std::dynamic_pointer_cast<TreeRoot>(f.read_tree(original, preserve));
     CHECK(recovered && recovered->embedded.generic_properties().size() == 1);
     auto& child = dynamic_cast<Entry&>(*recovered->child);
@@ -62,7 +62,7 @@ void recover_known_tree_fields() {
         THROWS(f.read_tree(truncated, preserve));
     }
     auto incompatible = CBinaryConfiguration::dictionary();
-    incompatible.framing = BinaryFieldFraming::positional;
+    incompatible.framing = BinaryFieldFraming::POSITIONAL;
     CCompiledBinaryFormat unframed(incompatible);
     std::stringstream unframed_bytes;
     unframed.write_tree(unframed_bytes, root, future);
@@ -73,14 +73,14 @@ void recover_known_graph_fields() {
     Entry a;
     a.future_link = memory::make_shared<Entry>();
     a.future_link->name = "opaque-only target";
-    for (auto identity : {ObjectIdentityEncoding::sequential, ObjectIdentityEncoding::address32}) {
+    for (auto identity : {ObjectIdentityEncoding::SEQUENTIAL, ObjectIdentityEncoding::ADDRESS32}) {
         Context future;
         future.select(Entry::static_class_info(), "future-graph");
         future.object_identity = identity;
         auto bytes = graph_bytes(f, a, future);
         Context preserve;
         preserve.object_identity = identity;
-        preserve.unknown_fields = UnknownFieldPolicy::preserve;
+        preserve.unknown_fields = UnknownFieldPolicy::PRESERVE;
         std::istringstream facade_input(bytes);
         auto graph = default_stream_binary().read_graph_permissive<Entry>(facade_input, preserve);
         CHECK(graph.size() == 2 && graph.root().generic_properties().size() == 1);

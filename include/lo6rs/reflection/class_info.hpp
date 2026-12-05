@@ -51,7 +51,7 @@ class CClassInfo : public memory::Allocated {
     bool recovery_only_ = false;
     void validate_property_metadata(bool require_keys) {
         for (auto& property : properties_)
-            validate_metadata(property.metadata_, MetadataTarget::property,
+            validate_metadata(property.metadata_, MetadataTarget::PROPERTY,
                               std::string(name_.programmatic) +
                                   "::" + std::string(property.name().programmatic),
                               require_keys);
@@ -74,7 +74,7 @@ class CClassInfo : public memory::Allocated {
 protected:
     template <class T>
     void add_runtime_property(Name name, TypedType<T> type,
-                              PropertyPresentation presentation = PropertyPresentation::normal) {
+                              PropertyPresentation presentation = PropertyPresentation::NORMAL) {
         require_unpublished();
         static_assert(
             serialization::FullySerializable<T>,
@@ -85,7 +85,7 @@ protected:
                       "serializable property must support copy snapshots and assignment");
         if constexpr (detail::CIsStructuredCollection<T>::value &&
                       !detail::CSafeCopyAssignment<T>::value) {
-            if (!type || (type->kind() != TypeKind::array && type->kind() != TypeKind::optional))
+            if (!type || (type->kind() != TypeKind::ARRAY && type->kind() != TypeKind::OPTIONAL))
                 throw std::invalid_argument(
                     "nonassignable collection requires compositional descriptor");
         }
@@ -230,26 +230,26 @@ public:
     // refer to these exact descriptors rather than duplicating their signatures.
     void mark_runtime_extensible(std::string_view name, RuntimeOverride policy) {
         require_unpublished();
-        if (policy != RuntimeOverride::required && policy != RuntimeOverride::fallback_allowed)
+        if (policy != RuntimeOverride::REQUIRED && policy != RuntimeOverride::FALLBACK_ALLOWED)
             throw std::invalid_argument("invalid RuntimeOverride policy");
         for (auto& m : methods_) {
             if (m.name().programmatic != name)
                 continue;
-            if (m.return_passing() != Passing::value)
+            if (m.return_passing() != Passing::VALUE)
                 throw std::invalid_argument("runtime methods require value results");
             for (const auto& p : m.parameters())
-                if (p.passing != Passing::value || p.type->kind() == TypeKind::void_type)
+                if (p.passing != Passing::VALUE || p.type->kind() == TypeKind::VOID_TYPE)
                     throw std::invalid_argument("runtime methods require value parameters");
             m.runtime_extensible_ = true;
-            m.runtime_implementation_required_ = policy == RuntimeOverride::required;
+            m.runtime_implementation_required_ = policy == RuntimeOverride::REQUIRED;
             return;
         }
         throw std::out_of_range("no own method to mark runtime extensible");
     }
     // Preserve the original direct-registration API for existing consumers.
     void mark_runtime_extensible(std::string_view name, bool required = false) {
-        mark_runtime_extensible(name, required ? RuntimeOverride::required
-                                               : RuntimeOverride::fallback_allowed);
+        mark_runtime_extensible(name, required ? RuntimeOverride::REQUIRED
+                                               : RuntimeOverride::FALLBACK_ALLOWED);
     }
     template <class Fn, class... D> void add_method(Name n, Fn fn, D... d) {
         require_unpublished();
@@ -293,7 +293,7 @@ public:
     }
     template <class C, class T>
     void add_property(Name n, T C::* member, TypedType<T> type,
-                      PropertyPresentation presentation = PropertyPresentation::normal) {
+                      PropertyPresentation presentation = PropertyPresentation::NORMAL) {
         require_unpublished();
         static_assert(
             serialization::FullySerializable<T>,
@@ -304,7 +304,7 @@ public:
                       "serializable property must support copy snapshots and assignment");
         if constexpr (detail::CIsStructuredCollection<T>::value &&
                       !detail::CSafeCopyAssignment<T>::value) {
-            if (!type || (type->kind() != TypeKind::array && type->kind() != TypeKind::optional))
+            if (!type || (type->kind() != TypeKind::ARRAY && type->kind() != TypeKind::OPTIONAL))
                 throw std::invalid_argument(
                     "nonassignable collection requires compositional descriptor");
         }
@@ -315,7 +315,7 @@ public:
     }
     template <class C, class T, class Setter>
     void add_managed_property(Name n, T C::* member, TypedType<T> type, Setter setter,
-                              PropertyPresentation presentation = PropertyPresentation::normal) {
+                              PropertyPresentation presentation = PropertyPresentation::NORMAL) {
         require_unpublished();
         static_assert(
             serialization::FullySerializable<T>,

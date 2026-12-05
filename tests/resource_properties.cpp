@@ -102,7 +102,7 @@ int main() {
         }
         {
             Character c;
-            editor::Session edit(editor::HistoryRetention::discard);
+            editor::Session edit(editor::HistoryRetention::DISCARD);
             edit.select(c);
             edit.choose_list_item("model", 1);
             CHECK(m.count(0) == 0 && m.count(1) == 1 && !edit.undo());

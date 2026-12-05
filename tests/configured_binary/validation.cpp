@@ -67,16 +67,16 @@ void tree_and_errors() {
     low.max_string = 2;
     THROWS(load_graph(f, graph, low));
     auto invalid = CBinaryConfiguration::dictionary();
-    invalid.sections = {BinarySection::objects};
+    invalid.sections = {BinarySection::OBJECTS};
     THROWS(CCompiledBinaryFormat(invalid));
     invalid = CBinaryConfiguration::dictionary();
-    invalid.sections.push_back(BinarySection::strings);
+    invalid.sections.push_back(BinarySection::STRINGS);
     THROWS(CCompiledBinaryFormat(invalid));
     invalid = CBinaryConfiguration::packed();
-    invalid.schemas = BinarySchemaSource::versioned_external;
+    invalid.schemas = BinarySchemaSource::VERSIONED_EXTERNAL;
     THROWS(CCompiledBinaryFormat(invalid));
     invalid = CBinaryConfiguration::packed();
-    invalid.class_names = StringRepresentation::dictionary;
+    invalid.class_names = StringRepresentation::DICTIONARY;
     THROWS(CCompiledBinaryFormat(invalid));
 }
 // An independent consumer header with a different order and byte order.

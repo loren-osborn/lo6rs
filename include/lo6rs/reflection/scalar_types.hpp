@@ -30,7 +30,7 @@ public:
         return this->native_assignment_possible;
     }
     TypeKind kind() const noexcept override {
-        return TypeKind::integer;
+        return TypeKind::INTEGER;
     }
     std::optional<CNumericBounds> numeric_bounds() const noexcept override {
         return CNumericBounds{static_cast<long double>(min_), static_cast<long double>(max_)};
@@ -83,7 +83,7 @@ public:
         return this->native_assignment_possible;
     }
     TypeKind kind() const noexcept override {
-        return TypeKind::floating;
+        return TypeKind::FLOATING;
     }
     std::optional<CNumericBounds> numeric_bounds() const noexcept override {
         return CNumericBounds{static_cast<long double>(min_), static_cast<long double>(max_)};

@@ -11,13 +11,13 @@ inline bool value_candidate(const CType& type, std::size_t remaining) {
     if (!remaining || type.class_accessor())
         return false;
     switch (type.kind()) {
-    case TypeKind::pointer:
-    case TypeKind::reference:
-    case TypeKind::list_item:
-    case TypeKind::object:
-    case TypeKind::void_type:
+    case TypeKind::POINTER:
+    case TypeKind::REFERENCE:
+    case TypeKind::LIST_ITEM:
+    case TypeKind::OBJECT:
+    case TypeKind::VOID_TYPE:
         return false;
-    case TypeKind::associative:
+    case TypeKind::ASSOCIATIVE:
         return remaining > 2 && value_candidate(*type.key_type(), remaining - 2) &&
                value_candidate(*type.mapped_type(), remaining - 2);
     default:

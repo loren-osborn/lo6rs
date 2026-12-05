@@ -56,7 +56,7 @@ int main() {
         child->parent = root;
         child->raw = root.get();
         Context c;
-        c.object_identity = ObjectIdentityEncoding::address32;
+        c.object_identity = ObjectIdentityEncoding::ADDRESS32;
         for (auto f : formats()) {
             std::stringstream s;
             write_graph(s, *root, *f, c);
@@ -86,7 +86,7 @@ int main() {
                 unknown.replace(unknown.find("Future Address Node"), 19,
                                 "Unrecognized Address Node");
                 auto preserve = c;
-                preserve.unknown_classes = UnknownClassPolicy::preserve;
+                preserve.unknown_classes = UnknownClassPolicy::PRESERVE;
                 std::istringstream u(unknown);
                 auto g = read_graph(u, *f, preserve);
                 auto& n = dynamic_cast<Node&>(g.root());
@@ -128,7 +128,7 @@ int main() {
         auto opaque = hidden_bytes.str();
         opaque.replace(opaque.find("Future Address Node"), 19, "Unrecognized Address Node");
         auto preserve = c;
-        preserve.unknown_classes = UnknownClassPolicy::preserve;
+        preserve.unknown_classes = UnknownClassPolicy::PRESERVE;
         std::istringstream opaque_input(opaque);
         auto g = read_graph(opaque_input, format<CLegacyText>(), preserve);
         CHECK(g.size() == 3);

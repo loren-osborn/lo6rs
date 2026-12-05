@@ -141,7 +141,7 @@ int main() {
         THROWS(write_object(short_out, fields, format<Text>(), short_name));
         CHECK(short_out.str().empty());
         Context preserve;
-        preserve.unknown_fields = UnknownFieldPolicy::preserve;
+        preserve.unknown_fields = UnknownFieldPolicy::PRESERVE;
         std::istringstream extended(R"({"Alpha"=1;"Beta"=2;"Gamma"=3;"Future"=4;})");
         read_object(extended, fields, format<Text>(), preserve);
         Context three;

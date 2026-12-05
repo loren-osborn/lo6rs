@@ -117,8 +117,8 @@ int main() {
         replace_all(unknown, "Graph future", "Missing future");
         THROWS(read(unknown));
         Context preserve;
-        preserve.unknown_classes = UnknownClassPolicy::preserve;
-        preserve.unknown_fields = UnknownFieldPolicy::preserve;
+        preserve.unknown_classes = UnknownClassPolicy::PRESERVE;
+        preserve.unknown_fields = UnknownFieldPolicy::PRESERVE;
         preserve.unknown_property_candidates = [](const auto&, const auto&, const auto&) {
             return memory::Vector<std::shared_ptr<const CType>>{integer_type<int>()};
         };
@@ -144,7 +144,7 @@ int main() {
         surviving->child = std::make_shared<Node>();
         surviving->alias = surviving->child;
         Context addressed;
-        addressed.object_identity = ObjectIdentityEncoding::address32;
+        addressed.object_identity = ObjectIdentityEncoding::ADDRESS32;
         std::ostringstream address_output;
         write_graph(address_output, *surviving, f, addressed);
         auto address_graph = read(address_output.str(), addressed);

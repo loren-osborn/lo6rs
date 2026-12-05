@@ -93,11 +93,11 @@ template <class T, class F>
     requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
 struct Codec<T*, F> {
     static void write(std::ostream& s, T* const& p, const Context& c) {
-        detail::write_reference<F>(s, p, ObjectEdgeKind::borrowed, c);
+        detail::write_reference<F>(s, p, ObjectEdgeKind::BORROWED, c);
     }
     static T* read(std::istream& s, const Context& c) {
         if (c.read_object_edge)
-            return detail::read_reference_owner<T, F>(s, ObjectEdgeKind::borrowed, c).get();
+            return detail::read_reference_owner<T, F>(s, ObjectEdgeKind::BORROWED, c).get();
         return detail::read_bound_reference<T, F>(s, c);
     }
 };
@@ -105,10 +105,10 @@ template <class T, class F>
     requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
 struct Codec<std::shared_ptr<T>, F> {
     static void write(std::ostream& s, const std::shared_ptr<T>& p, const Context& c) {
-        detail::write_reference<F>(s, p.get(), ObjectEdgeKind::shared, c);
+        detail::write_reference<F>(s, p.get(), ObjectEdgeKind::SHARED, c);
     }
     static std::shared_ptr<T> read(std::istream& s, const Context& c) {
-        return detail::read_reference_owner<T, F>(s, ObjectEdgeKind::shared, c);
+        return detail::read_reference_owner<T, F>(s, ObjectEdgeKind::SHARED, c);
     }
 };
 template <class T, class F>
@@ -116,10 +116,10 @@ template <class T, class F>
 struct Codec<std::weak_ptr<T>, F> {
     static void write(std::ostream& s, const std::weak_ptr<T>& p, const Context& c) {
         auto owner = p.lock();
-        detail::write_reference<F>(s, owner.get(), ObjectEdgeKind::weak, c);
+        detail::write_reference<F>(s, owner.get(), ObjectEdgeKind::WEAK, c);
     }
     static std::weak_ptr<T> read(std::istream& s, const Context& c) {
-        return detail::read_reference_owner<T, F>(s, ObjectEdgeKind::weak, c);
+        return detail::read_reference_owner<T, F>(s, ObjectEdgeKind::WEAK, c);
     }
 };
 

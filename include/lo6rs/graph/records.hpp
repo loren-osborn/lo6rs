@@ -15,14 +15,14 @@ inline memory::Vector<CInlineGraphRecord> read_graph_records(std::istream& in, c
                                                             const CGraphOperationPlan& plan) {
     auto records = [&]() -> memory::Vector<CInlineGraphRecord> {
         switch (plan.envelope) {
-        case GraphEnvelope::inline_definitions:
+        case GraphEnvelope::INLINE_DEFINITIONS:
             return f.inline_graph->read_document(in, c);
-        case GraphEnvelope::component_records:
-        case GraphEnvelope::component_streamed:
+        case GraphEnvelope::COMPONENT_RECORDS:
+        case GraphEnvelope::COMPONENT_STREAMED:
             return c.stream_graph_envelope->read(in, f, c);
-        case GraphEnvelope::format_records:
+        case GraphEnvelope::FORMAT_RECORDS:
             return f.graph_envelope_read(in, c);
-        case GraphEnvelope::positional_table:
+        case GraphEnvelope::POSITIONAL_TABLE:
             return read_graph_table(in, f, c);
         }
         throw Error("invalid graph envelope plan");
@@ -43,7 +43,7 @@ inline memory::Vector<CInlineGraphRecord> read_graph_records(std::istream& in, c
         if (record.reference.name.empty() || record.reference.name.size() > c.max_string ||
             record.reference.identity.empty() ||
             (!plan.inline_definitions() &&
-             (staged_records || c.object_identity != ObjectIdentityEncoding::sequential) &&
+             (staged_records || c.object_identity != ObjectIdentityEncoding::SEQUENTIAL) &&
              record.reference.identity.size() > c.max_string))
             throw Error("invalid graph envelope name or identity");
         if (!staged_records)

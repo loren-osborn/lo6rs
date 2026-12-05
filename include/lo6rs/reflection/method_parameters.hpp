@@ -7,16 +7,16 @@
 
 namespace lo6rs {
 /// Native method calling convention, separate from semantic value type.
-enum class Passing { value, mutable_reference, const_reference };
+enum class Passing { VALUE, MUTABLE_REFERENCE, CONST_REFERENCE };
 
 /// Policy for a generated virtual override. Unknown-class behavior is supplied
 /// separately by the method row's explicit fallback body.
-enum class RuntimeOverride { required, fallback_allowed };
+enum class RuntimeOverride { REQUIRED, FALLBACK_ALLOWED };
 namespace detail {
 // Token-pasted identifiers give a useful diagnostic for invalid policy tokens,
 // including C++ keywords such as true/false on compilers with short macro traces.
-inline constexpr auto RuntimeOverride_required = RuntimeOverride::required;
-inline constexpr auto RuntimeOverride_fallback_allowed = RuntimeOverride::fallback_allowed;
+inline constexpr auto RuntimeOverride_required = RuntimeOverride::REQUIRED;
+inline constexpr auto RuntimeOverride_fallback_allowed = RuntimeOverride::FALLBACK_ALLOWED;
 } // namespace detail
 
 struct CObjectRef {
@@ -47,9 +47,9 @@ namespace detail {
 template <class T>
 constexpr Passing passing =
     std::is_lvalue_reference_v<T>
-        ? (std::is_const_v<std::remove_reference_t<T>> ? Passing::const_reference
-                                                       : Passing::mutable_reference)
-        : Passing::value;
+        ? (std::is_const_v<std::remove_reference_t<T>> ? Passing::CONST_REFERENCE
+                                                       : Passing::MUTABLE_REFERENCE)
+        : Passing::VALUE;
 template <class T> using storage_t = std::remove_cvref_t<T>;
 template <class A> class CArgumentHolder {
     using T = storage_t<A>;
@@ -60,7 +60,7 @@ template <class A> class CArgumentHolder {
 public:
     CArgumentHolder(const memory::any& a, const CType& type) {
         static_assert(!std::is_rvalue_reference_v<A>, "rvalue reference methods are not supported");
-        if constexpr (passing<A> == Passing::mutable_reference) {
+        if constexpr (passing<A> == Passing::MUTABLE_REFERENCE) {
             if (auto p = memory::any_cast<std::reference_wrapper<T>>(&a))
                 mutable_ptr_ = &p->get();
             else if constexpr (std::derived_from<T, CObject>) {
@@ -82,7 +82,7 @@ public:
             else if (auto constant_reference =
                          memory::any_cast<std::reference_wrapper<const T>>(&a))
                 ptr_ = &constant_reference->get();
-            else if constexpr (passing<A> == Passing::const_reference &&
+            else if constexpr (passing<A> == Passing::CONST_REFERENCE &&
                                std::derived_from<T, CObject>) {
                 auto r = memory::any_cast<CObjectRef>(&a);
                 if (!r || !r->object)
@@ -109,9 +109,9 @@ public:
             type.validate(ptr_ ? ptr_ : &*own_);
     }
     decltype(auto) get() {
-        if constexpr (passing<A> == Passing::mutable_reference)
+        if constexpr (passing<A> == Passing::MUTABLE_REFERENCE)
             return *mutable_ptr_;
-        else if constexpr (passing<A> == Passing::const_reference) {
+        else if constexpr (passing<A> == Passing::CONST_REFERENCE) {
             if constexpr (std::is_abstract_v<T>)
                 return static_cast<const T&>(*ptr_);
             else

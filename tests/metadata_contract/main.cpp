@@ -141,10 +141,10 @@ int main() {
             throw std::runtime_error("expected rejection");
         };
         rejects([] {
-            CMetadataSchema schema{{{"x"}, MetadataTarget::both, integer_type<int>(), true},
-                                  {{"x"}, MetadataTarget::property, integer_type<int>(), false}};
+            CMetadataSchema schema{{{"x"}, MetadataTarget::BOTH, integer_type<int>(), true},
+                                  {{"x"}, MetadataTarget::PROPERTY, integer_type<int>(), false}};
         });
-        rejects([] { CMetadataSchema schema{{{"x"}, MetadataTarget::both, {}, true}}; });
+        rejects([] { CMetadataSchema schema{{{"x"}, MetadataTarget::BOTH, {}, true}}; });
         CClassInfo pending(Name{"pending"}, &native);
         pending.add_metadata("version", 2);
         rejects([&] { pending.add_metadata("version", 3); });
@@ -164,8 +164,8 @@ int main() {
         // missing authoritative definition would have supplied.
         using namespace lo6rs::serialization;
         Context recovery;
-        recovery.unknown_classes = UnknownClassPolicy::preserve;
-        recovery.unknown_fields = UnknownFieldPolicy::preserve;
+        recovery.unknown_classes = UnknownClassPolicy::PRESERVE;
+        recovery.unknown_fields = UnknownFieldPolicy::PRESERVE;
         std::istringstream future(R"({
             "Classes" = [3;"Missing";"Missing";"Native";];
             "Objects" = [3;{"Future" = 12;};
@@ -229,9 +229,9 @@ int main() {
         CHECK(memory::any_cast<std::string>(inferred->find_metadata("note")->value).empty());
         CHECK(!inferred->find_metadata("foreign") && !inferred->find_metadata("enabled"));
         CHECK(inferred->metadata[2].source.bytes == "  opaque  ");
-        CHECK(inferred->metadata[2].status == RecoveredMetadataStatus::unknown_key);
-        CHECK(inferred->metadata[3].status == RecoveredMetadataStatus::duplicate_key);
-        CHECK(inferred->metadata[4].status == RecoveredMetadataStatus::duplicate_key);
+        CHECK(inferred->metadata[2].status == RecoveredMetadataStatus::UNKNOWN_KEY);
+        CHECK(inferred->metadata[3].status == RecoveredMetadataStatus::DUPLICATE_KEY);
+        CHECK(inferred->metadata[4].status == RecoveredMetadataStatus::DUPLICATE_KEY);
         CHECK(memory::any_cast<Tag>(inferred->find_metadata("tag")->value).code == 42);
         CHECK(inferred->metadata[5].source.bytes == "<consumer:42>");
         auto field = inferred->definitions->find("Future");
@@ -241,7 +241,7 @@ int main() {
         auto invalid = external_trees[2]->generic_data()->unknown_definitions->find("Future");
         CHECK(invalid->missing_required_metadata.size() == 1 &&
               !invalid->find_metadata("priority"));
-        CHECK(invalid->metadata[0].status == RecoveredMetadataStatus::invalid_value);
+        CHECK(invalid->metadata[0].status == RecoveredMetadataStatus::INVALID_VALUE);
         CHECK(invalid->metadata[0].source.bytes == "99");
         metadata::Snapshot recovered_snapshot(*external_trees[0]);
         const metadata::Node* recovered_node = nullptr;

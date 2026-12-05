@@ -40,7 +40,7 @@ public:
         return 44 + (extra ? 4 + 8 * extra : 0);
     }
     StreamRepresentation representation() const noexcept override {
-        return StreamRepresentation::binary_only;
+        return StreamRepresentation::BINARY_ONLY;
     }
     void write(std::ostream& out, const CStreamBinaryHeader& h) const override {
         detail::literal(out, h.magic);

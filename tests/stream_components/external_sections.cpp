@@ -50,7 +50,7 @@ public:
         return {name_, dependencies_};
     }
     StreamRepresentation representation() const noexcept override {
-        return StreamRepresentation::binary_only;
+        return StreamRepresentation::BINARY_ONLY;
     }
     std::unique_ptr<CStreamSectionState> create(StreamDirection, const Context&) const override {
         return std::make_unique<ExtraDictionaryState>();
@@ -66,7 +66,7 @@ class ExtraDictionaryCodec final : public CStreamStringCodec {
 
 public:
     StreamRepresentation representation() const noexcept override {
-        return StreamRepresentation::binary_only;
+        return StreamRepresentation::BINARY_ONLY;
     }
     memory::Vector<std::string> section_dependencies() const override {
         return {"extra"};
@@ -88,8 +88,8 @@ void external_sections() {
     config.revision = 2;
     auto values = CStreamValueConfiguration::packed();
     values.strings = std::make_shared<ExtraDictionaryCodec>();
-    values.roles[static_cast<std::size_t>(StreamStringRole::class_name)] = dictionary_string();
-    values.roles[static_cast<std::size_t>(StreamStringRole::schema)] = dictionary_string();
+    values.roles[static_cast<std::size_t>(StreamStringRole::CLASS_NAME)] = dictionary_string();
+    values.roles[static_cast<std::size_t>(StreamStringRole::SCHEMA)] = dictionary_string();
     config.value_components = values;
     config.index_component = network_index32();
     config.count_component = network_index32();

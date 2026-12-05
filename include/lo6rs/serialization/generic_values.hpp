@@ -102,14 +102,14 @@ public:
         return std::move(bytes_);
     }
 };
-enum class EvidenceSpelling { ordinary, exact_numeric };
+enum class EvidenceSpelling { ORDINARY, EXACT_NUMERIC };
 /// Produce a complete value representation or throw, never a partial proof.
 inline memory::String encode_value_evidence(const CRuntimeValue& value, const Format& f,
                                             const Context& probe, EvidenceSpelling spelling) {
     EvidenceOutput buffer(std::min(probe.max_string, probe.max_graph_bytes));
     std::ostream out(&buffer);
     out.exceptions(std::ios::badbit); // propagate allocation failures and bound errors
-    if (spelling == EvidenceSpelling::exact_numeric &&
+    if (spelling == EvidenceSpelling::EXACT_NUMERIC &&
         (f.type == typeid(Text) || f.type == typeid(CLegacyText)))
         out.iword(exact_numeric_evidence_slot()) = 1;
     value.type().write(out, value.address(), f, probe);
@@ -119,7 +119,7 @@ inline memory::String encode_value_evidence(const CRuntimeValue& value, const Fo
 }
 inline bool candidate_matches(const CRuntimeValue& value, const CGenericValue& sample,
                               const Format& f, const Context& probe) {
-    auto witness = encode_value_evidence(value, f, probe, EvidenceSpelling::exact_numeric);
+    auto witness = encode_value_evidence(value, f, probe, EvidenceSpelling::EXACT_NUMERIC);
     auto original = sample.render();
     return f.candidate_value_equivalent &&
            f.candidate_value_equivalent(value, original, witness, probe);
@@ -139,7 +139,7 @@ inline CGenericProperty edited_promoted_property(const CGenericProperty& field, 
     auto type = field.promoted->descriptor();
     CRuntimeValue requested(type, value);
     auto encoded =
-        detail::encode_value_evidence(requested, f, probe, detail::EvidenceSpelling::ordinary);
+        detail::encode_value_evidence(requested, f, probe, detail::EvidenceSpelling::ORDINARY);
     auto captured = parse_generic_value(encoded, f, probe);
     auto decoded = detail::decode_generic_candidate(*type, captured, f, probe);
     auto next = field;

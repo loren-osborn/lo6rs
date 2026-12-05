@@ -18,7 +18,7 @@ Context context(bool canonical, bool legacy_level) {
     c.max_depth = 8 * max_population + 32;
     c.max_graph_bytes = max_save_bytes;
     c.object_identity =
-        canonical ? ObjectIdentityEncoding::sequential : ObjectIdentityEncoding::address32;
+        canonical ? ObjectIdentityEncoding::SEQUENTIAL : ObjectIdentityEncoding::ADDRESS32;
     if (behavior_host)
         c.load_graph_class = [](std::string_view name, const Format& f) {
             if (auto definition = behavior_definition(name, f.human_readable))

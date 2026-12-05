@@ -48,7 +48,7 @@ class CTreeReadSession {
             return {};
         auto known = resolve(name, child);
         if (!known) {
-            if (child.unknown_classes != UnknownClassPolicy::preserve ||
+            if (child.unknown_classes != UnknownClassPolicy::PRESERVE ||
                 !recoverable_tree_class(f_))
                 throw Error("unknown tree class: " + name);
             auto prior = unknown_bases_.find(name);
@@ -79,7 +79,7 @@ class CTreeReadSession {
     }
     std::shared_ptr<CObject> read_edge(std::istream& in, CObjectReadEdge edge,
                                        const Context& child) {
-        if (edge.kind == ObjectEdgeKind::shared)
+        if (edge.kind == ObjectEdgeKind::SHARED)
             return read_node(in, edge.declared_class(), child.nested(), false);
         // The existing root-owned tree API cannot retain a separately
         // allocated target reached exclusively through a non-owning edge.

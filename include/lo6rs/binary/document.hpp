@@ -41,7 +41,7 @@ class CCompiledBinaryFormat {
                       *format.collection_, *format.framing_, direction, options),
               context(std::forward<Options>(options)) {
             // Recovery seeding sees the original options, not bound services.
-            if (direction == StreamDirection::write)
+            if (direction == StreamDirection::WRITE)
                 session.seed_recovery(std::move(provenance), context, recovery_kind(mode));
             context.binary_document = &session;
             context.stream_values = &session.values();
@@ -52,7 +52,7 @@ class CCompiledBinaryFormat {
         Operation& operator=(const Operation&) = delete;
     };
     void require_recovery_profile(const Context& c) const {
-        if (c.unknown_fields == UnknownFieldPolicy::preserve &&
+        if (c.unknown_fields == UnknownFieldPolicy::PRESERVE &&
             !binary_detail::supports_recovery(f_, c))
             throw Error(
                 "configured binary recovery requires the default framed dictionary profile");
@@ -64,13 +64,13 @@ class CCompiledBinaryFormat {
     static binary_detail::RecoveryDocumentKind recovery_kind(DocumentMode mode) {
         using Kind = binary_detail::RecoveryDocumentKind;
         switch (mode) {
-        case DocumentMode::graph:
-            return Kind::graph;
-        case DocumentMode::direct_object:
-            return Kind::direct_object;
-        case DocumentMode::tree:
-        case DocumentMode::forest:
-            return Kind::tree;
+        case DocumentMode::GRAPH:
+            return Kind::GRAPH;
+        case DocumentMode::DIRECT_OBJECT:
+            return Kind::DIRECT_OBJECT;
+        case DocumentMode::TREE:
+        case DocumentMode::FOREST:
+            return Kind::TREE;
         }
         throw Error("invalid document mode");
     }
@@ -95,11 +95,11 @@ class CCompiledBinaryFormat {
     void write_document(std::ostream& out, const Context& options, DocumentMode mode, Write write,
                         std::shared_ptr<const COpaqueStreamProvenance> provenance = {}) const {
         fresh(options);
-        if (mode != DocumentMode::direct_object)
+        if (mode != DocumentMode::DIRECT_OBJECT)
             detail::graph_context(options);
-        if (provenance && mode == DocumentMode::direct_object)
+        if (provenance && mode == DocumentMode::DIRECT_OBJECT)
             detail::graph_context(options);
-        Operation operation(*this, StreamDirection::write, options, mode, std::move(provenance));
+        Operation operation(*this, StreamDirection::WRITE, options, mode, std::move(provenance));
         auto& [session, c] = operation;
         std::stringbuf buffer;
         auto remaining = c.max_graph_bytes;
@@ -118,14 +118,14 @@ class CCompiledBinaryFormat {
     };
     Parsed parse_document(std::istream& in, binary_detail::Session& session, const Context& c,
                           std::optional<DocumentMode> mode) const {
-        const auto expected_flags = binary_detail::flags(f_, mode.value_or(DocumentMode::tree), c,
+        const auto expected_flags = binary_detail::flags(f_, mode.value_or(DocumentMode::TREE), c,
                                                          dynamic_property_schema() != nullptr);
         auto parsed = transport().read(in, c.max_graph_bytes, mode, expected_flags);
         const bool inspect = !mode;
         session.decode_sections(parsed.sections, c,
                                 bool(parsed.header.flags & binary_detail::dynamic_vocabulary_flag),
-                                inspect ? binary_detail::SchemaReadMode::inspect_only
-                                        : binary_detail::SchemaReadMode::reconcile_native);
+                                inspect ? binary_detail::SchemaReadMode::INSPECT_ONLY
+                                        : binary_detail::SchemaReadMode::RECONCILE_NATIVE);
         CBinaryDocumentInfo info;
         if (inspect)
             info = session.info();
@@ -142,62 +142,62 @@ public:
     /// Validate component boundaries, dependencies and the selected physical layout.
     explicit CCompiledBinaryFormat(CBinaryConfiguration f)
         : f_(std::move(f)),
-          values_(binary_detail::value_configuration(f_), StreamDocumentKind::binary,
-                  f_.uses_string_dictionary() ? StreamPoolAvailability::available
-                                              : StreamPoolAvailability::absent),
+          values_(binary_detail::value_configuration(f_), StreamDocumentKind::BINARY,
+                  f_.uses_string_dictionary() ? StreamPoolAvailability::AVAILABLE
+                                              : StreamPoolAvailability::ABSENT),
           layout_(binary_detail::section_layout(f_, values_)),
           index_(f_.index_component ? f_.index_component
                                     : binary_detail::index_component(f_.indices)),
           collection_(f_.count_component ? f_.count_component
                                          : binary_detail::index_component(f_.collection_counts)),
           framing_(f_.field_component                             ? f_.field_component
-                   : f_.framing == BinaryFieldFraming::positional ? positional_field()
+                   : f_.framing == BinaryFieldFraming::POSITIONAL ? positional_field()
                                                                   : length_framed_field(index_)),
           property_collections_(f_.collection_component ? f_.collection_component
                                                         : counted_collection(collection_)),
           header_(f_.header_component ? f_.header_component : default_binary_header()) {
         binary_detail::validate(f_);
-        require_stream_representation(header_->representation(), StreamDocumentKind::binary);
+        require_stream_representation(header_->representation(), StreamDocumentKind::BINARY);
         if (!f_.magic.empty()) {
             header_size_ = header_->extent(f_.extra_sections.size());
             if (!header_size_)
                 throw Error("sectioned binary header requires a nonzero extent");
         }
-        require_stream_representation(index_->representation(), StreamDocumentKind::binary);
-        require_stream_representation(collection_->representation(), StreamDocumentKind::binary);
-        require_stream_representation(framing_->representation(), StreamDocumentKind::binary);
+        require_stream_representation(index_->representation(), StreamDocumentKind::BINARY);
+        require_stream_representation(collection_->representation(), StreamDocumentKind::BINARY);
+        require_stream_representation(framing_->representation(), StreamDocumentKind::BINARY);
         require_stream_representation(property_collections_->representation(),
-                                      StreamDocumentKind::binary);
+                                      StreamDocumentKind::BINARY);
         require_stream_boundary(property_collections_->boundary_contract(),
-                                StreamBoundaryContext::consecutive_values);
+                                StreamBoundaryContext::CONSECUTIVE_VALUES);
         require_stream_index_boundary(index_->boundary_contract());
         require_stream_index_boundary(collection_->boundary_contract());
         require_stream_boundary(framing_->boundary_contract(),
-                                StreamBoundaryContext::payload_frame);
-        if (framing_->skipping() != StreamFieldSkipping::supported &&
-            framing_->skipping() != StreamFieldSkipping::unsupported)
+                                StreamBoundaryContext::PAYLOAD_FRAME);
+        if (framing_->skipping() != StreamFieldSkipping::SUPPORTED &&
+            framing_->skipping() != StreamFieldSkipping::UNSUPPORTED)
             throw Error("invalid field skipping capability");
-        if (framing_->skipping() == StreamFieldSkipping::supported &&
-            framing_->boundary_contract().kind == StreamBoundaryKind::delegated)
+        if (framing_->skipping() == StreamFieldSkipping::SUPPORTED &&
+            framing_->boundary_contract().kind == StreamBoundaryKind::DELEGATED)
             throw Error("delegated field cannot advertise independent skipping");
         if (f_.extra_sections.empty() && values_.needs_pool() != f_.uses_string_dictionary())
             throw Error("binary string section does not match component dependencies");
         if (f_.graph_envelope)
             require_stream_representation(f_.graph_envelope->representation(),
-                                          StreamDocumentKind::binary);
+                                          StreamDocumentKind::BINARY);
         detail::check_format(format<Binary>());
     }
     const CBinaryConfiguration& configuration() const noexcept {
         return f_;
     }
     void write_graph(std::ostream& out, const CObject& root, const Context& c = {}) const {
-        write_document(out, c, DocumentMode::graph, [&](auto& body, auto& options) {
+        write_document(out, c, DocumentMode::GRAPH, [&](auto& body, auto& options) {
             serialization::write_graph(body, root, format<Binary>(), options);
         });
     }
     void write_graph(std::ostream& out, const CObjectGraph& graph, const Context& c = {}) const {
         write_document(
-            out, c, DocumentMode::graph,
+            out, c, DocumentMode::GRAPH,
             [&](auto& body, auto& options) {
                 serialization::write_graph(body, graph, format<Binary>(), options);
             },
@@ -208,15 +208,15 @@ public:
     CObjectGraph read_graph(std::istream& in, const Context& options = {}) const {
         fresh(options);
         detail::graph_context(options);
-        Operation operation(*this, StreamDirection::read, options, DocumentMode::graph);
+        Operation operation(*this, StreamDirection::READ, options, DocumentMode::GRAPH);
         auto& [session, c] = operation;
         require_recovery_profile(c);
         const auto plan = detail::graph_plan(format<Binary>(), c);
         if (f_.magic.empty())
             return detail::read_graph_with_plan(in, format<Binary>(), c, plan);
-        auto document = parse_document(in, session, c, DocumentMode::graph);
-        if (c.unknown_fields == UnknownFieldPolicy::preserve)
-            session.prepare_recovery(c, binary_detail::RecoveryDocumentKind::graph);
+        auto document = parse_document(in, session, c, DocumentMode::GRAPH);
+        if (c.unknown_fields == UnknownFieldPolicy::PRESERVE)
+            session.prepare_recovery(c, binary_detail::RecoveryDocumentKind::GRAPH);
         std::istringstream body(std::move(document.objects));
         auto result = detail::read_graph_with_plan(body, format<Binary>(), c, plan);
         binary_detail::require_end(body);
@@ -229,7 +229,7 @@ public:
     /// Encode an owning tree, rejecting graph sharing through the tree engine.
     void write_tree(std::ostream& out, const CObject& root, const Context& c = {}) const {
         write_document(
-            out, c, DocumentMode::tree,
+            out, c, DocumentMode::TREE,
             [&](auto& body, auto& options) {
                 serialization::write_tree(body, root, format<Binary>(), options);
             },
@@ -240,14 +240,14 @@ public:
               const CClassInfo& expected = CObject::static_class_info()) const {
         fresh(options);
         detail::graph_context(options);
-        Operation operation(*this, StreamDirection::read, options, DocumentMode::tree);
+        Operation operation(*this, StreamDirection::READ, options, DocumentMode::TREE);
         auto& [session, c] = operation;
         require_recovery_profile(c);
         if (f_.magic.empty())
             return serialization::read_tree(in, format<Binary>(), c, expected);
-        auto document = parse_document(in, session, c, DocumentMode::tree);
-        if (c.unknown_fields == UnknownFieldPolicy::preserve)
-            session.prepare_recovery(c, binary_detail::RecoveryDocumentKind::tree);
+        auto document = parse_document(in, session, c, DocumentMode::TREE);
+        if (c.unknown_fields == UnknownFieldPolicy::PRESERVE)
+            session.prepare_recovery(c, binary_detail::RecoveryDocumentKind::TREE);
         std::istringstream body(std::move(document.objects));
         auto result = serialization::read_tree(body, format<Binary>(), c, expected);
         binary_detail::require_end(body);
@@ -264,7 +264,7 @@ public:
                                     const Context& c = {}) const {
         std::ostringstream out;
         write_document(
-            out, c, DocumentMode::forest,
+            out, c, DocumentMode::FOREST,
             [&](auto& body, auto& options) {
                 detail::literal(
                     body, serialization::encode_tree_section(roots, format<Binary>(), options));
@@ -279,18 +279,18 @@ public:
         detail::graph_context(options);
         if (size > options.max_graph_bytes)
             throw Error("tree section byte limit exceeded");
-        Operation operation(*this, StreamDirection::read, options, DocumentMode::forest);
+        Operation operation(*this, StreamDirection::READ, options, DocumentMode::FOREST);
         auto& [session, c] = operation;
         require_recovery_profile(c);
         if (f_.magic.empty())
             return serialization::read_tree_section(in, size, format<Binary>(), c, expected);
         detail::CLimitedInput limited(in.rdbuf(), size);
         std::istream bounded(&limited);
-        auto document = parse_document(bounded, session, c, DocumentMode::forest);
+        auto document = parse_document(bounded, session, c, DocumentMode::FOREST);
         if (limited.remaining())
             throw Error("configured binary section extent mismatch");
-        if (c.unknown_fields == UnknownFieldPolicy::preserve)
-            session.prepare_recovery(c, binary_detail::RecoveryDocumentKind::tree);
+        if (c.unknown_fields == UnknownFieldPolicy::PRESERVE)
+            session.prepare_recovery(c, binary_detail::RecoveryDocumentKind::TREE);
         auto body_size = document.objects.size();
         std::istringstream body(std::move(document.objects));
         auto roots =
@@ -308,7 +308,7 @@ public:
     std::string encode_object(const CObject& object, const Context& c = {}) const {
         std::ostringstream out;
         write_document(
-            out, c, DocumentMode::direct_object,
+            out, c, DocumentMode::DIRECT_OBJECT,
             [&](auto& body, auto& options) {
                 if (!f_.magic.empty())
                     options.binary_document->write_class(
@@ -330,12 +330,12 @@ public:
             throw Error(
                 "configured binary direct reconstruction requires an authoritative object class");
         Context prepared = options;
-        if (prepared.unknown_fields == UnknownFieldPolicy::preserve) {
+        if (prepared.unknown_fields == UnknownFieldPolicy::PRESERVE) {
             detail::graph_context(prepared);
             require_recovery_profile(prepared);
         }
-        Operation operation(*this, StreamDirection::read, std::move(prepared),
-                            DocumentMode::direct_object);
+        Operation operation(*this, StreamDirection::READ, std::move(prepared),
+                            DocumentMode::DIRECT_OBJECT);
         auto& [session, c] = operation;
         detail::CLimitedInput limited(in.rdbuf(), size);
         std::istream bounded(&limited);
@@ -346,11 +346,11 @@ public:
             });
             return;
         }
-        auto document = parse_document(bounded, session, c, DocumentMode::direct_object);
+        auto document = parse_document(bounded, session, c, DocumentMode::DIRECT_OBJECT);
         if (limited.remaining())
             throw Error("configured binary object extent mismatch");
-        if (c.unknown_fields == UnknownFieldPolicy::preserve)
-            session.prepare_recovery(c, binary_detail::RecoveryDocumentKind::direct_object);
+        if (c.unknown_fields == UnknownFieldPolicy::PRESERVE)
+            session.prepare_recovery(c, binary_detail::RecoveryDocumentKind::DIRECT_OBJECT);
         std::istringstream body(std::move(document.objects));
         if (session.read_class(body, c) != binary_detail::class_name(object.class_info(), c))
             throw Error("direct binary object class mismatch");
@@ -367,7 +367,7 @@ public:
     CBinaryDocumentInfo inspect(std::istream& in, const Context& c = {}) const {
         fresh(c);
         binary_detail::Session session(f_, values_, layout_, *index_, *collection_, *framing_,
-                                       StreamDirection::read, c);
+                                       StreamDirection::READ, c);
         return parse_document(in, session, c, std::nullopt).info;
     }
 };

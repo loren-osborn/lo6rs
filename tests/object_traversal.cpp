@@ -39,7 +39,7 @@ template <class Operation> void rejects(Operation&& operation) {
 void check_encounter_state() {
     using namespace lo6rs::serialization::detail;
     TraversalNode a, b, embedded;
-    CObjectWriteTraversal graph(TraversalTopology::graph);
+    CObjectWriteTraversal graph(TraversalTopology::GRAPH);
     graph.retain_identity(a, "retained");
     int allocated = 0;
     auto allocate = [&] {
@@ -57,14 +57,14 @@ void check_encounter_state() {
     CHECK(graph.begin_definition(b, 2)); // failed claim did not consume the definition
     CHECK(!graph.begin_definition(b, 2));
     rejects([&] { graph.retain_identity(a, "duplicate"); });
-    rejects([&] { graph.remember_embedded(a, EmbeddedEncounter::allow_repeat); });
-    graph.remember_embedded(embedded, EmbeddedEncounter::allow_repeat);
-    graph.remember_embedded(embedded, EmbeddedEncounter::allow_repeat);
-    rejects([&] { graph.remember_embedded(embedded, EmbeddedEncounter::reject_repeat); });
+    rejects([&] { graph.remember_embedded(a, EmbeddedEncounter::ALLOW_REPEAT); });
+    graph.remember_embedded(embedded, EmbeddedEncounter::ALLOW_REPEAT);
+    graph.remember_embedded(embedded, EmbeddedEncounter::ALLOW_REPEAT);
+    rejects([&] { graph.remember_embedded(embedded, EmbeddedEncounter::REJECT_REPEAT); });
     rejects([&] { graph.discover(embedded, allocate); });
     CHECK(graph.node_count() == 2 && allocated == 1);
 
-    CObjectWriteTraversal tree(TraversalTopology::tree);
+    CObjectWriteTraversal tree(TraversalTopology::TREE);
     CHECK(tree.begin_definition(a, 1));
     rejects([&] { tree.begin_definition(a, 2); });
     rejects([&] { tree.begin_definition(b, 1); });
@@ -190,9 +190,9 @@ template <class F> void check_direct_bindings() {
 }
 void check_nonowning_first(const Format& f) {
     auto target = std::make_shared<TraversalNode>();
-    for (auto first : {ObjectEdgeKind::borrowed, ObjectEdgeKind::weak}) {
+    for (auto first : {ObjectEdgeKind::BORROWED, ObjectEdgeKind::WEAK}) {
         NonOwningFirst root;
-        if (first == ObjectEdgeKind::borrowed)
+        if (first == ObjectEdgeKind::BORROWED)
             root.borrowed = target.get();
         root.weak = target;
         root.owned = target;

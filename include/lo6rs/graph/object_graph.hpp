@@ -12,7 +12,7 @@ class CGraphReadSession;
 class CObjectGraph {
     memory::Vector<std::shared_ptr<CObject>> nodes_;
     memory::Vector<std::string> identities_;
-    ObjectIdentityEncoding encoding_ = ObjectIdentityEncoding::sequential;
+    ObjectIdentityEncoding encoding_ = ObjectIdentityEncoding::SEQUENTIAL;
     memory::String identity_format_;
     friend class detail::CGraphReadSession;
     friend class CCompiledBinaryFormat;

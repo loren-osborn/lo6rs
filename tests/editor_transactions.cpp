@@ -45,7 +45,7 @@ LO6RS_END_CLASS()
 // group, including mixed native and opaque changes and repeated targets.
 static void without_history() {
     Node a, b;
-    Session edit(HistoryRetention::discard);
+    Session edit(HistoryRetention::DISCARD);
     edit.select(a);
     edit.edit("x", 2);
     CHECK(a.x == 2 && !edit.undo() && !edit.redo());
@@ -150,7 +150,7 @@ int main() {
         // Generic values and native fields participate in the same history entry.
         Node g;
         serialization::Context c;
-        c.unknown_fields = serialization::UnknownFieldPolicy::preserve;
+        c.unknown_fields = serialization::UnknownFieldPolicy::PRESERVE;
         std::istringstream in(R"({"X"=1;"Values"=[2;3;];"Future"=42;})");
         serialization::read_object(in, g, serialization::format<serialization::Text>(), c);
         Session other;

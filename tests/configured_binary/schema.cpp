@@ -33,7 +33,7 @@ void graph_and_schema() {
     auto reordered_graph = load_graph(f, bytes, reordered);
     check_graph(reordered_graph, a, b);
     auto exact_config = CBinaryConfiguration::dictionary();
-    exact_config.evolution = BinarySchemaEvolution::exact;
+    exact_config.evolution = BinarySchemaEvolution::EXACT;
     CCompiledBinaryFormat exact(exact_config);
     THROWS(load_graph(exact, bytes, reordered));
     Context old;
@@ -44,9 +44,9 @@ void graph_and_schema() {
           Entry{}.words); // new field retains default
     THROWS(load_graph(exact, old_bytes));
     THROWS(load_graph(f, bytes, old));
-    old.unknown_fields = UnknownFieldPolicy::preserve;
+    old.unknown_fields = UnknownFieldPolicy::PRESERVE;
     THROWS(load_graph(f, bytes, old)); // this omitted-field profile is not recoverable
-    old.unknown_fields = UnknownFieldPolicy::ignore;
+    old.unknown_fields = UnknownFieldPolicy::IGNORE;
     auto ignored = load_graph(f, bytes, old);
     CHECK(dynamic_cast<Entry&>(ignored.root()).words == Entry{}.words);
     Context wrong;
@@ -58,7 +58,7 @@ void graph_and_schema() {
     check_graph(g = f.read_graph(stream), a, b);
     CHECK(f.read_graph(stream).size() == 2 && stream.rdbuf()->sgetc() == EOF);
     Context addresses;
-    addresses.object_identity = ObjectIdentityEncoding::address32;
+    addresses.object_identity = ObjectIdentityEncoding::ADDRESS32;
     auto address_bytes = graph_bytes(f, a, addresses);
     auto addressed = load_graph(f, address_bytes, addresses);
     check_graph(addressed, a, b);
@@ -81,7 +81,7 @@ void independent_field_boundaries() {
     Context old;
     old.select(Entry::static_class_info(), "old");
     THROWS(load_graph(f, bytes, old));
-    old.unknown_fields = UnknownFieldPolicy::ignore;
+    old.unknown_fields = UnknownFieldPolicy::IGNORE;
     g = load_graph(f, bytes, old);
     auto& restored = dynamic_cast<Entry&>(g.root());
     CHECK(restored.words == Entry{}.words && restored.name == a.name &&

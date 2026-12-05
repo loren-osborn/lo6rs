@@ -9,7 +9,7 @@ namespace lo6rs::serialization {
 // Existing structural grammars remain selectable while their individual
 // framing operations are being extracted. The value layer is shared with
 // configured Binary, not a replacement traversal.
-enum class StreamGrammar { text, wire };
+enum class StreamGrammar { TEXT, WIRE };
 /// Select an existing native grammar and compatible physical representation components.
 struct CStreamConfiguration {
     StreamGrammar grammar;
@@ -19,9 +19,9 @@ struct CStreamConfiguration {
     std::optional<CTextSyntax> text_syntax;
     static CStreamConfiguration native(StreamGrammar grammar) {
         switch (grammar) {
-        case StreamGrammar::text:
+        case StreamGrammar::TEXT:
             return {grammar, CStreamValueConfiguration::text(), text_collection(), {}, CTextSyntax{}};
-        case StreamGrammar::wire:
+        case StreamGrammar::WIRE:
             return {grammar,
                     CStreamValueConfiguration::wire(),
                     counted_collection(varuint_index()),
@@ -39,9 +39,9 @@ class CCompiledStreamFormat {
     bool opaque_compatible_{};
     static const Format& select(StreamGrammar grammar) {
         switch (grammar) {
-        case StreamGrammar::text:
+        case StreamGrammar::TEXT:
             return format<Text>();
-        case StreamGrammar::wire:
+        case StreamGrammar::WIRE:
             return format<Wire>();
         }
         throw Error("invalid stream grammar");
@@ -69,8 +69,8 @@ class CCompiledStreamFormat {
         }
         Operation(const CCompiledStreamFormat& format, const Context& options)
             : session(format.values_, {},
-                      format.opaque_compatible_ ? StreamOpaquePolicy::preserve_compatible
-                                                : StreamOpaquePolicy::reject),
+                      format.opaque_compatible_ ? StreamOpaquePolicy::PRESERVE_COMPATIBLE
+                                                : StreamOpaquePolicy::REJECT),
               context(bind(format, options, session)) {}
         Operation(const Operation&) = delete;
         Operation& operator=(const Operation&) = delete;
@@ -80,13 +80,13 @@ public:
     explicit CCompiledStreamFormat(CStreamConfiguration configuration)
         : configuration_(std::move(configuration)),
           values_(configuration_.values,
-                  configuration_.grammar == StreamGrammar::text ? StreamDocumentKind::text
-                                                                : StreamDocumentKind::binary,
-                  StreamPoolAvailability::absent),
+                  configuration_.grammar == StreamGrammar::TEXT ? StreamDocumentKind::TEXT
+                                                                : StreamDocumentKind::BINARY,
+                  StreamPoolAvailability::ABSENT),
           grammar_(&select(configuration_.grammar)) {
         detail::check_format(*grammar_);
         if (configuration_.text_syntax) {
-            if (configuration_.grammar != StreamGrammar::text)
+            if (configuration_.grammar != StreamGrammar::TEXT)
                 throw Error("text syntax requires the Text grammar");
             configuration_.text_syntax->validate();
             if (!configuration_.collections)
@@ -96,19 +96,19 @@ public:
             if (grammar_->inline_graph)
                 throw Error("graph envelope conflicts with inline discovery grammar");
             require_stream_representation(configuration_.graph_envelope->representation(),
-                                          StreamDocumentKind::binary);
+                                          StreamDocumentKind::BINARY);
         }
         if (configuration_.collections) {
-            if (configuration_.grammar == StreamGrammar::text &&
+            if (configuration_.grammar == StreamGrammar::TEXT &&
                 configuration_.collections != text_collection() &&
-                configuration_.collections != text_collection(TextCollectionLayout::compact))
+                configuration_.collections != text_collection(TextCollectionLayout::COMPACT))
                 throw Error("collection framing is not compatible with the text discovery grammar");
-            const auto kind = configuration_.grammar == StreamGrammar::text
-                                  ? StreamDocumentKind::text
-                                  : StreamDocumentKind::binary;
+            const auto kind = configuration_.grammar == StreamGrammar::TEXT
+                                  ? StreamDocumentKind::TEXT
+                                  : StreamDocumentKind::BINARY;
             require_stream_representation(configuration_.collections->representation(), kind);
             require_stream_boundary(configuration_.collections->boundary_contract(),
-                                    StreamBoundaryContext::consecutive_values);
+                                    StreamBoundaryContext::CONSECUTIVE_VALUES);
         }
         for (std::size_t i = 0; i < 5; ++i)
             if (!values_.dependencies(static_cast<StreamStringRole>(i)).empty())
@@ -120,7 +120,7 @@ public:
                 throw Error("structural string roles require the composed Binary grammar");
         // Only a proven native encoding may share opaque Text provenance.
         opaque_compatible_ =
-            configuration_.grammar == StreamGrammar::text &&
+            configuration_.grammar == StreamGrammar::TEXT &&
             (!configuration_.text_syntax || configuration_.text_syntax->native_grammar()) &&
             configuration_.values.strings == quoted_string() &&
             configuration_.values.integers == decimal_integer() &&
@@ -229,13 +229,13 @@ public:
 struct CDocumentConfiguration {
     std::variant<CStreamConfiguration, CBinaryConfiguration> profile;
     static CDocumentConfiguration text() {
-        return {CStreamConfiguration::native(StreamGrammar::text)};
+        return {CStreamConfiguration::native(StreamGrammar::TEXT)};
     }
     static CDocumentConfiguration binary() {
         return {CBinaryConfiguration::dictionary()};
     }
     static CDocumentConfiguration wire() {
-        return {CStreamConfiguration::native(StreamGrammar::wire)};
+        return {CStreamConfiguration::native(StreamGrammar::WIRE)};
     }
     static CDocumentConfiguration packed() {
         return {CBinaryConfiguration::packed()};

@@ -41,22 +41,22 @@ inline serialization::Context Session::context() const {
 
 inline const CProperty& Session::property(std::string_view n) const {
     auto& p = inspect().class_info().property(n);
-    if (p.presentation() == PropertyPresentation::hidden)
+    if (p.presentation() == PropertyPresentation::HIDDEN)
         throw std::invalid_argument("hidden property");
     return p;
 }
 
 inline CReflectedPropertyView Session::reflected(std::string_view name) const {
     auto p = reflected_property(selected_, name);
-    if (p.presentation() == PropertyPresentation::hidden)
+    if (p.presentation() == PropertyPresentation::HIDDEN)
         throw std::invalid_argument("hidden property");
     return p;
 }
 
 inline void Session::require_editable(const CProperty& p, bool composite) const {
     (void)selected();
-    if (p.presentation() == PropertyPresentation::non_editable ||
-        (!composite && p.presentation() == PropertyPresentation::hidden))
+    if (p.presentation() == PropertyPresentation::NON_EDITABLE ||
+        (!composite && p.presentation() == PropertyPresentation::HIDDEN))
         throw std::invalid_argument("non-editable property");
 }
 

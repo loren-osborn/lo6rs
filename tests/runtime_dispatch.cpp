@@ -216,15 +216,15 @@ static int run() {
         // Direct C++ registration uses the same strongly typed policies as
         // the macro registration pass, including validation before mutation.
         malformed.add_method(Name{"typed", "Typed"}, &Behavior::ordinary, integer_type<int>());
-        malformed.mark_runtime_extensible("typed", RuntimeOverride::required);
+        malformed.mark_runtime_extensible("typed", RuntimeOverride::REQUIRED);
         CHECK(malformed.method("typed").is_runtime_extensible());
         CHECK(malformed.method("typed").requires_runtime_implementation());
         rejects(
             [&] { malformed.mark_runtime_extensible("typed", static_cast<RuntimeOverride>(99)); });
         CHECK(malformed.method("typed").requires_runtime_implementation());
-        malformed.mark_runtime_extensible("typed", RuntimeOverride::fallback_allowed);
+        malformed.mark_runtime_extensible("typed", RuntimeOverride::FALLBACK_ALLOWED);
         CHECK(!malformed.method("typed").requires_runtime_implementation());
-        rejects([&] { malformed.mark_runtime_extensible("missing", RuntimeOverride::required); });
+        rejects([&] { malformed.mark_runtime_extensible("missing", RuntimeOverride::REQUIRED); });
         auto unpublished = definition("UnpublishedParent", malformed);
         rejects([&] { unpublished->implement_method("score", noop); });
         rejects([&] { builder->mark_runtime_extensible("score"); });

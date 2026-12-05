@@ -23,24 +23,24 @@ class CObject;
 class CListBase;
 using ClassAccessor = const CClassInfo& (*)();
 using ResourceReferenceVisitor = std::function<void(const CListBase&, std::int32_t)>;
-enum class ObjectReferenceKind { none, borrowed, shared, weak };
+enum class ObjectReferenceKind { NONE, BORROWED, SHARED, WEAK };
 enum class TypeKind {
-    value,
-    integer,
-    floating,
-    pointer,
-    reference,
-    array,
-    sequence,
-    list_item,
-    object,
-    optional,
-    enumeration,
-    void_type,
-    bitfield,
-    associative,
-    blob,
-    image
+    VALUE,
+    INTEGER,
+    FLOATING,
+    POINTER,
+    REFERENCE,
+    ARRAY,
+    SEQUENCE,
+    LIST_ITEM,
+    OBJECT,
+    OPTIONAL,
+    ENUMERATION,
+    VOID_TYPE,
+    BITFIELD,
+    ASSOCIATIVE,
+    BLOB,
+    IMAGE
 };
 using AssociativeEntries = std::vector<std::pair<memory::any, memory::any>>;
 struct CNumericBounds {
@@ -86,10 +86,10 @@ public:
         throw std::out_of_range("unknown bitfield member");
     }
     virtual TypeKind kind() const noexcept {
-        return TypeKind::value;
+        return TypeKind::VALUE;
     }
     virtual ObjectReferenceKind object_reference_kind() const noexcept {
-        return ObjectReferenceKind::none;
+        return ObjectReferenceKind::NONE;
     }
     virtual std::optional<std::size_t> fixed_extent() const noexcept {
         return std::nullopt;

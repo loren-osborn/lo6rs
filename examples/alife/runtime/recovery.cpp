@@ -22,8 +22,8 @@ void recover_game(const fs::path& input, const fs::path& output) {
     c.allow_unknown_graph_class = [](std::string_view name, const CClassInfo& base) {
         return behavior_definition(name, true) && &base == &Creature::static_class_info();
     };
-    c.unknown_classes = UnknownClassPolicy::preserve;
-    c.unknown_fields = UnknownFieldPolicy::preserve;
+    c.unknown_classes = UnknownClassPolicy::PRESERVE;
+    c.unknown_fields = UnknownFieldPolicy::PRESERVE;
     c.unknown_property_candidates = [](const CUnknownPropertySet&, const CUnknownProperty&,
                                        const Format&) -> memory::Vector<TypePtr> {
         return {boolean_type(), integer_type<int>(), string_type()};

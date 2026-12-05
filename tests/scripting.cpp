@@ -66,7 +66,7 @@ LO6RS_BEGIN_CLASS(Other, "Other")
 LO6RS_END_CLASS()
 
 template <class T> void numeric_roundtrip(Session& s, TypedType<T> descriptor, T native) {
-    const std::vector<Parameter> parameters{{descriptor, Passing::value, "number", {}}};
+    const std::vector<Parameter> parameters{{descriptor, Passing::VALUE, "number", {}}};
     auto echo = [](const Array& args) -> Value { return args.at(0); };
     CHECK(memory::any_cast<T>(s.invoke_callable(echo, *descriptor, parameters, {native})) ==
           native);
@@ -95,7 +95,7 @@ static void check_numeric_contract(Session& s) {
     THROWS(s.decode_value(*float_type<double>(), std::numeric_limits<double>::quiet_NaN()));
     THROWS(s.decode_value(*float_type<float>(), std::numeric_limits<double>::max()));
     auto wide = integer_type<unsigned long long>();
-    const std::vector<Parameter> signature{{wide, Passing::value, "number", {}}};
+    const std::vector<Parameter> signature{{wide, Passing::VALUE, "number", {}}};
     THROWS(s.invoke_callable([](const Array& a) { return a.at(0); }, *wide, signature,
                              {9007199254740992ULL}));
 }

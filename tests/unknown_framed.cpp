@@ -92,7 +92,7 @@ bool StagedFramed::candidate_value_equivalent(const CRuntimeValue& value, std::s
 static void candidate_contract_test() {
     auto candidate = make_type<AlternateStringCandidate>();
     Context c;
-    c.unknown_fields = UnknownFieldPolicy::preserve;
+    c.unknown_fields = UnknownFieldPolicy::PRESERVE;
     c.promote_unknown_properties = true;
     unsigned calls = 0;
     c.unknown_property_candidates = [&](const auto&, const auto&, const auto&) {
@@ -195,8 +195,8 @@ static void staged_recovery_test() {
     Context c;
     auto schema = std::make_shared<std::uint8_t>(std::uint8_t{0});
     c.format_state = schema;
-    c.unknown_fields = UnknownFieldPolicy::preserve;
-    c.unknown_classes = UnknownClassPolicy::preserve;
+    c.unknown_fields = UnknownFieldPolicy::PRESERVE;
+    c.unknown_classes = UnknownClassPolicy::PRESERVE;
     c.promote_unknown_properties = true;
     c.unknown_property_candidates = [](const auto&, const CUnknownProperty& p, const auto&) {
         return p.name == "Opaque" ? memory::Vector<TypePtr>{string_type()}
@@ -258,7 +258,7 @@ static void staged_recovery_test() {
     rejects([&] { (void)load(invalid, c); });
     rejects([&] { (void)load(bytes.substr(0, bytes.size() - 1), c); });
     auto strict = c;
-    strict.unknown_classes = UnknownClassPolicy::reject;
+    strict.unknown_classes = UnknownClassPolicy::REJECT;
     rejects([&] { (void)load(bytes, strict); });
 }
 int main() {
@@ -277,8 +277,8 @@ int main() {
                        object(field("Value", blob(le32(9))) + field("Opaque", blob(opaque2))),
                        object(field("Value", blob(le32(7))) + field("Opaque", blob("native")))})));
         Context c;
-        c.unknown_classes = UnknownClassPolicy::preserve;
-        c.unknown_fields = UnknownFieldPolicy::preserve;
+        c.unknown_classes = UnknownClassPolicy::PRESERVE;
+        c.unknown_fields = UnknownFieldPolicy::PRESERVE;
         auto integer = integer_type<int>();
         auto string = string_type();
         c.unknown_property_candidates = [&](const CUnknownPropertySet&, const CUnknownProperty&,

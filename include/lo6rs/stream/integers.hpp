@@ -7,7 +7,7 @@
 #include <lo6rs/stream/boundaries.hpp>
 
 namespace lo6rs::serialization {
-enum class StreamTokenBoundary { self_delimiting, grammar_separator };
+enum class StreamTokenBoundary { SELF_DELIMITING, GRAMMAR_SEPARATOR };
 /// Encode integral bit patterns of the supplied native width and signedness.
 /// Do not silently truncate values; the physical representation may be variable-width.
 class CStreamIntegerCodec {
@@ -16,14 +16,14 @@ public:
     virtual StreamRepresentation representation() const noexcept = 0;
     // Legacy extension hook; new components should describe their full contract.
     virtual StreamTokenBoundary boundary() const noexcept {
-        return StreamTokenBoundary::self_delimiting;
+        return StreamTokenBoundary::SELF_DELIMITING;
     }
     virtual CStreamBoundary boundary_contract() const noexcept {
         switch (boundary()) {
-        case StreamTokenBoundary::self_delimiting:
+        case StreamTokenBoundary::SELF_DELIMITING:
             return {};
-        case StreamTokenBoundary::grammar_separator:
-            return {StreamBoundaryKind::grammar_separator};
+        case StreamTokenBoundary::GRAMMAR_SEPARATOR:
+            return {StreamBoundaryKind::GRAMMAR_SEPARATOR};
         }
         return {static_cast<StreamBoundaryKind>(-1)};
     }
@@ -32,8 +32,8 @@ public:
 };
 namespace stream_detail {
 inline std::uint64_t integer_max(CStreamIntegerShape shape) {
-    if (shape.signedness != StreamSignedness::signed_value &&
-        shape.signedness != StreamSignedness::unsigned_value)
+    if (shape.signedness != StreamSignedness::SIGNED_VALUE &&
+        shape.signedness != StreamSignedness::UNSIGNED_VALUE)
         throw Error("invalid stream integer signedness");
     switch (shape.bytes) {
     case 1:
@@ -51,33 +51,33 @@ inline std::uint64_t integer_max(CStreamIntegerShape shape) {
 template <class F> class IntegerCodec final : public CStreamIntegerCodec {
     template <class U>
     static void put(std::ostream& out, std::uint64_t bits, StreamSignedness sign) {
-        if (sign == StreamSignedness::signed_value)
+        if (sign == StreamSignedness::SIGNED_VALUE)
             F::scalar_write(out, std::bit_cast<std::make_signed_t<U>>(static_cast<U>(bits)));
         else
             F::scalar_write(out, static_cast<U>(bits));
     }
     template <class U> static std::uint64_t get(std::istream& in, StreamSignedness sign) {
-        if (sign == StreamSignedness::signed_value)
+        if (sign == StreamSignedness::SIGNED_VALUE)
             return std::bit_cast<U>(F::template scalar_read<std::make_signed_t<U>>(in));
         return F::template scalar_read<U>(in);
     }
 
 public:
     StreamRepresentation representation() const noexcept override {
-        return std::same_as<F, Text> ? StreamRepresentation::text_compatible
-                                     : StreamRepresentation::binary_only;
+        return std::same_as<F, Text> ? StreamRepresentation::TEXT_COMPATIBLE
+                                     : StreamRepresentation::BINARY_ONLY;
     }
     StreamTokenBoundary boundary() const noexcept override {
-        return std::same_as<F, Text> ? StreamTokenBoundary::grammar_separator
-                                     : StreamTokenBoundary::self_delimiting;
+        return std::same_as<F, Text> ? StreamTokenBoundary::GRAMMAR_SEPARATOR
+                                     : StreamTokenBoundary::SELF_DELIMITING;
     }
     CStreamBoundary boundary_contract() const noexcept override {
         if constexpr (std::same_as<F, Text>)
-            return {StreamBoundaryKind::grammar_separator};
+            return {StreamBoundaryKind::GRAMMAR_SEPARATOR};
         else if constexpr (std::same_as<F, Binary>)
-            return {StreamBoundaryKind::schema_extent};
+            return {StreamBoundaryKind::SCHEMA_EXTENT};
         else
-            return {StreamBoundaryKind::intrinsic};
+            return {StreamBoundaryKind::INTRINSIC};
     }
     void write(std::ostream& out, std::uint64_t bits, CStreamIntegerShape shape) const override {
         if (bits > integer_max(shape))
@@ -121,10 +121,10 @@ namespace stream_detail {
 class DelimitedDecimalInteger final : public CStreamIntegerCodec {
 public:
     StreamRepresentation representation() const noexcept override {
-        return StreamRepresentation::text_compatible;
+        return StreamRepresentation::TEXT_COMPATIBLE;
     }
     CStreamBoundary boundary_contract() const noexcept override {
-        return {StreamBoundaryKind::terminator};
+        return {StreamBoundaryKind::TERMINATOR};
     }
     void write(std::ostream& out, std::uint64_t bits, CStreamIntegerShape shape) const override {
         decimal_integer()->write(out, bits, shape);

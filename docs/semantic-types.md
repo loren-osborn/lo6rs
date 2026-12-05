@@ -261,7 +261,7 @@ semantic descriptors; typed replacement participates in ordinary editor undo.
 
 ```cpp
 const std::array<std::uint8_t, 8> rows{1, 2, 3, 0, 4, 5, 6, 0};
-auto image = lo6rs::Image::from_rows(1, 2, lo6rs::PixelFormat::rgb8, rows, 4);
+auto image = lo6rs::Image::from_rows(1, 2, lo6rs::PixelFormat::RGB8, rows, 4);
 // image.pixels.bytes == {1, 2, 3, 4, 5, 6}; padding is not persistent.
 ```
 

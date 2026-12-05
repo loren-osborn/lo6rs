@@ -46,7 +46,7 @@ void initialize_trail_image(TrailGame& game) {
     auto& image = game.trails;
     image.width = static_cast<unsigned>(game.level->width);
     image.height = static_cast<unsigned>(game.level->height);
-    image.format = PixelFormat::indexed8;
+    image.format = PixelFormat::INDEXED8;
     image.pixels.bytes.resize(image.width * image.height);
     for (int i = 0; i < 256; ++i) {
         image.palette.bytes.push_back(0);

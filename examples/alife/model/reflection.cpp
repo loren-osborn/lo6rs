@@ -21,8 +21,8 @@ LO6RS_PROPERTY(passable, "Passable living types",
                sequence_type<alife::PassRef>(resources::resource_index_type<alife::PassRef>()));
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(alife::Terrain, "ALife terrain")
-LO6RS_PRESENTED_PROPERTY(x, "X", PropertyPresentation::hidden, integer_type<int>(0, 63));
-LO6RS_PRESENTED_PROPERTY(y, "Y", PropertyPresentation::hidden, integer_type<int>(0, 63));
+LO6RS_PRESENTED_PROPERTY(x, "X", PropertyPresentation::HIDDEN, integer_type<int>(0, 63));
+LO6RS_PRESENTED_PROPERTY(y, "Y", PropertyPresentation::HIDDEN, integer_type<int>(0, 63));
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(alife::Wall, "Wall")
 LO6RS_RESOURCE_PROPERTY(wall_type, "Wall type");
@@ -87,11 +87,11 @@ LO6RS_PROPERTY(
     sequence_type<std::shared_ptr<alife::Terrain>>(shared_object_type<alife::Terrain>()));
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(alife::Creature, "ALife creature")
-LO6RS_PRESENTED_PROPERTY(id, "ID", PropertyPresentation::non_editable, integer_type<int>(1));
-LO6RS_PRESENTED_PROPERTY(x, "X", PropertyPresentation::hidden, integer_type<int>(0, 63));
-LO6RS_PRESENTED_PROPERTY(y, "Y", PropertyPresentation::hidden, integer_type<int>(0, 63));
+LO6RS_PRESENTED_PROPERTY(id, "ID", PropertyPresentation::NON_EDITABLE, integer_type<int>(1));
+LO6RS_PRESENTED_PROPERTY(x, "X", PropertyPresentation::HIDDEN, integer_type<int>(0, 63));
+LO6RS_PRESENTED_PROPERTY(y, "Y", PropertyPresentation::HIDDEN, integer_type<int>(0, 63));
 LO6RS_PROPERTY(energy, "Energy", integer_type<int>(1, 100, 20));
-LO6RS_PRESENTED_PROPERTY(age, "Age", PropertyPresentation::non_editable,
+LO6RS_PRESENTED_PROPERTY(age, "Age", PropertyPresentation::NON_EDITABLE,
                          integer_type<int>(0, alife::max_generation));
 LO6RS_PROPERTY(thrift, "Thrift", integer_type<int>(-1, 1));
 LO6RS_RESOURCE_PROPERTY(living_type, "Living type");
@@ -138,10 +138,10 @@ LO6RS_PROPERTY(mating_emission, "Mating emission alleles",
 LO6RS_PROPERTY(mating_response, "Mating response alleles",
                array_type<int, 2>(integer_type<int>(0, 3, 2)));
 LO6RS_PROPERTY(cooldown, "Reproductive cooldown", integer_type<int>(0, 4));
-LO6RS_PRESENTED_PROPERTY(parent_ids, "Parent IDs", PropertyPresentation::non_editable,
+LO6RS_PRESENTED_PROPERTY(parent_ids, "Parent IDs", PropertyPresentation::NON_EDITABLE,
                          array_type<int, 2>(integer_type<int>(0)));
 LO6RS_PRESENTED_PROPERTY(
-    parents, "Living parents", PropertyPresentation::non_editable,
+    parents, "Living parents", PropertyPresentation::NON_EDITABLE,
     array_type<std::weak_ptr<alife::Creature>, 2>(weak_object_type<alife::Creature>()));
 LO6RS_END_CLASS()
 
@@ -216,12 +216,12 @@ LO6RS_BEGIN_CLASS(alife::ReproductiveGame, "Reproductive ecology")
 LO6RS_PROPERTY(mating_fields, "Mating fields", array_type<Image, 2>(image_type()));
 LO6RS_PROPERTY(transition_per_million, "Strategy mutation per million",
                integer_type<int>(0, 1000000, 10));
-LO6RS_PRESENTED_PROPERTY(clonal_births, "Clonal births", PropertyPresentation::non_editable,
+LO6RS_PRESENTED_PROPERTY(clonal_births, "Clonal births", PropertyPresentation::NON_EDITABLE,
                          integer_type<int>(0));
-LO6RS_PRESENTED_PROPERTY(sexual_births, "Sexual births", PropertyPresentation::non_editable,
+LO6RS_PRESENTED_PROPERTY(sexual_births, "Sexual births", PropertyPresentation::NON_EDITABLE,
                          integer_type<int>(0));
 LO6RS_PRESENTED_PROPERTY(strategy_mutations, "Strategy mutations",
-                         PropertyPresentation::non_editable, integer_type<int>(0));
+                         PropertyPresentation::NON_EDITABLE, integer_type<int>(0));
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(alife::FounderBroodGame, "Founder brood ecology")
 LO6RS_END_CLASS()

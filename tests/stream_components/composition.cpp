@@ -4,7 +4,7 @@
 class ReversedQuoted final : public CStreamStringCodec {
 public:
     StreamRepresentation representation() const noexcept override {
-        return StreamRepresentation::text_compatible;
+        return StreamRepresentation::TEXT_COMPATIBLE;
     }
     void write(std::ostream& out, std::string_view value, const Context&,
                const CStreamStringServices&) const override {
@@ -22,18 +22,18 @@ void format_cases() {
     Record a, b;
     a.next = &b;
     b.next = &a;
-    for (auto grammar : {StreamGrammar::text, StreamGrammar::wire}) {
+    for (auto grammar : {StreamGrammar::TEXT, StreamGrammar::WIRE}) {
         auto config = CStreamConfiguration::native(grammar);
         CCompiledStreamFormat f(config);
         std::ostringstream expected;
-        write_graph(expected, a, grammar == StreamGrammar::text ? format<Text>() : format<Wire>());
+        write_graph(expected, a, grammar == StreamGrammar::TEXT ? format<Text>() : format<Wire>());
         std::stringstream actual;
         f.write_graph(actual, a);
         CHECK(actual.str() == expected.str());
         auto graph = f.read_graph_strict(actual);
         check(dynamic_cast<Record&>(graph.root()));
     }
-    auto config = CStreamConfiguration::native(StreamGrammar::text);
+    auto config = CStreamConfiguration::native(StreamGrammar::TEXT);
     config.values.strings = std::make_shared<ReversedQuoted>();
     CCompiledStreamFormat custom(config);
     std::stringstream text;
@@ -46,9 +46,9 @@ void format_cases() {
     bin.revision = 2;
     bin.value_components = config.values;
     // Schema roles continue to use their dictionary-specific bindings.
-    bin.value_components->roles[static_cast<std::size_t>(StreamStringRole::class_name)] =
+    bin.value_components->roles[static_cast<std::size_t>(StreamStringRole::CLASS_NAME)] =
         dictionary_string();
-    bin.value_components->roles[static_cast<std::size_t>(StreamStringRole::schema)] =
+    bin.value_components->roles[static_cast<std::size_t>(StreamStringRole::SCHEMA)] =
         dictionary_string();
     THROWS(
         CCompiledBinaryFormat(bin)); // decimal tokens cannot be concatenated in a positional stream

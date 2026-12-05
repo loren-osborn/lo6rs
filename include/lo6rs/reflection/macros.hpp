@@ -11,13 +11,13 @@
 /// Declare reflected native identity and promise automatically generated bridges.
 /// @param CLASS Native class being declared, inside its class definition.
 /// @param PARENT Registered native parent; the reflected hierarchy is single-inheritance.
-#define LO6RS_DECLARE_CLASS(CLASS, PARENT) LO6RS_DETAIL_DECLARE_CLASS(CLASS, PARENT, automatic)
+#define LO6RS_DECLARE_CLASS(CLASS, PARENT) LO6RS_DETAIL_DECLARE_CLASS(CLASS, PARENT, AUTOMATIC)
 /// Declare an exceptional native class whose unknown bridge is supplied out of line.
 #define LO6RS_DECLARE_CLASS_CUSTOM_BRIDGES(CLASS, PARENT)                                          \
-    LO6RS_DETAIL_DECLARE_CLASS(CLASS, PARENT, custom)
+    LO6RS_DETAIL_DECLARE_CLASS(CLASS, PARENT, CUSTOM)
 /// Opt out of generated bridges. Such non-final classes cannot be explicit permissive bases.
 #define LO6RS_DECLARE_CLASS_NO_BRIDGES(CLASS, PARENT)                                              \
-    LO6RS_DETAIL_DECLARE_CLASS(CLASS, PARENT, disabled)
+    LO6RS_DETAIL_DECLARE_CLASS(CLASS, PARENT, DISABLED)
 #define LO6RS_DETAIL_DECLARE_CLASS(CLASS, PARENT, CONTRACT)                                        \
 public:                                                                                            \
     using lo6rs_self = CLASS;                                                                      \
@@ -114,7 +114,7 @@ public:                                                                         
 #define LO6RS_DECLARE_INHERITABLE_METHODS(CLASS, LIST)                                             \
     template <> struct lo6rs::detail::CGeneratedMethodContract<CLASS> {                             \
         static_assert(!std::is_final_v<CLASS>, "final class cannot expose generated overrides");   \
-        static_assert(CLASS::lo6rs_bridge_contract == NativeBridgeContract::automatic,             \
+        static_assert(CLASS::lo6rs_bridge_contract == NativeBridgeContract::AUTOMATIC,             \
                       "inheritable methods require automatic native bridges");                     \
         static constexpr bool present = true;                                                      \
         static void register_methods(::lo6rs::CClassInfo* builder) {                               \
@@ -142,7 +142,7 @@ public:                                                                         
     [&]<class Native>() {                                                                          \
         if constexpr (!std::is_final_v<Native>) {                                                  \
             static_assert(Native::lo6rs_bridge_contract ==                                         \
-                              ::lo6rs::detail::NativeBridgeContract::automatic,                    \
+                              ::lo6rs::detail::NativeBridgeContract::AUTOMATIC,                    \
                           "scoped generated methods require automatic native bridges");            \
             using lo6rs_self [[maybe_unused]] = Native;                                            \
             using Layers = ::lo6rs::detail::CGeneratedBridgeLayers<Native>;                         \
@@ -175,7 +175,7 @@ public:                                                                         
 /// Finish an explicitly recovery-only native descriptor, not an authoritative runtime class.
 #define LO6RS_END_UNKNOWN_CLASS()                                                                  \
     static_assert(lo6rs_self::lo6rs_bridge_contract ==                                             \
-                      ::lo6rs::detail::NativeBridgeContract::disabled,                             \
+                      ::lo6rs::detail::NativeBridgeContract::DISABLED,                             \
                   "recovery-only class requires LO6RS_DECLARE_CLASS_NO_BRIDGES");                  \
     builder->mark_recovery_only();                                                                 \
     LO6RS_DETAIL_END_CLASS(true)

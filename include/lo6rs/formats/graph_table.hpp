@@ -18,7 +18,7 @@ inline std::string graph_id(std::size_t i) {
 }
 inline void graph_identity_write(std::ostream& s, const std::string& id, const Format& f,
                                  const Context& c) {
-    if (c.object_identity == ObjectIdentityEncoding::address32)
+    if (c.object_identity == ObjectIdentityEncoding::ADDRESS32)
         write_dispatch(static_cast<ConfiguredFormats*>(nullptr), f, s, address_identity(id), c);
     else
         graph_string(s, id, f, c);
@@ -28,7 +28,7 @@ inline std::string graph_identity_read(std::istream& s, const Format& f, const C
         return c.read_graph_reference(s, c);
     if (f.graph_reference_read)
         return f.graph_reference_read(s, c);
-    if (c.object_identity == ObjectIdentityEncoding::address32) {
+    if (c.object_identity == ObjectIdentityEncoding::ADDRESS32) {
         auto n = read_dispatch<std::uint32_t>(static_cast<ConfiguredFormats*>(nullptr), f, s, c);
         return n ? std::to_string(n) : std::string{};
     }
@@ -50,7 +50,7 @@ inline void write_graph_table(std::ostream& out, std::span<const CInlineGraphRec
     }
     f.sequence_end_write(out);
     f.field_end_write(out);
-    if (c.object_identity == ObjectIdentityEncoding::address32) {
+    if (c.object_identity == ObjectIdentityEncoding::ADDRESS32) {
         f.field_write(out, "Identities");
         table_count_write(out, f, records.size(), c);
         for (const auto& record : records) {
@@ -88,7 +88,7 @@ inline memory::Vector<CInlineGraphRecord> read_graph_table(std::istream& in, con
     }
     f.sequence_end_read(in);
     f.field_end_read(in);
-    if (c.object_identity == ObjectIdentityEncoding::address32) {
+    if (c.object_identity == ObjectIdentityEncoding::ADDRESS32) {
         f.field_read(in, "Identities");
         if (table_count_read(in, f, c) != n)
             throw Error("graph identity count mismatch");

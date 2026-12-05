@@ -58,7 +58,7 @@ Context bounded() {
     c.max_depth = 16;
     c.max_graph_bytes = 16384;
     c.max_blob_bytes = 4096;
-    c.unknown_fields = UnknownFieldPolicy::preserve;
+    c.unknown_fields = UnknownFieldPolicy::PRESERVE;
     c.allow_graph_class = [](const CClassInfo& cl) {
         return &cl == &FuzzNode::static_class_info() || &cl == &FuzzRoot::static_class_info();
     };
@@ -86,11 +86,11 @@ bool exercise(const std::uint8_t* data, std::size_t size, std::string* failure =
     };
     c.promote_unknown_properties = true;
     if (mode & 8)
-        c.object_identity = ObjectIdentityEncoding::address32;
+        c.object_identity = ObjectIdentityEncoding::ADDRESS32;
     if (mode & 16)
         c.select(FuzzNode::static_class_info(), "old");
     if (mode & 32) {
-        c.unknown_classes = UnknownClassPolicy::preserve;
+        c.unknown_classes = UnknownClassPolicy::PRESERVE;
         c.allow_unknown_graph_class = [](std::string_view, const CClassInfo& base) {
             return &base == &FuzzNode::static_class_info();
         };
@@ -100,8 +100,8 @@ bool exercise(const std::uint8_t* data, std::size_t size, std::string* failure =
         // Its complete bounded document, schema inspection and known-class
         // opaque recovery are separate entry points.
         if ((mode & 6) == 6) {
-            c.unknown_classes = UnknownClassPolicy::reject;
-            c.unknown_fields = UnknownFieldPolicy::reject;
+            c.unknown_classes = UnknownClassPolicy::REJECT;
+            c.unknown_fields = UnknownFieldPolicy::REJECT;
             c.promote_unknown_properties = false;
             if ((mode & binary_recovery_mode) == binary_recovery_mode) {
                 c.profiles.clear();
@@ -185,7 +185,7 @@ std::vector<std::string> seeds(std::vector<std::string>& conflicting,
         for (unsigned addressed : {0u, 8u}) {
             auto c = bounded();
             if (addressed)
-                c.object_identity = ObjectIdentityEncoding::address32;
+                c.object_identity = ObjectIdentityEncoding::ADDRESS32;
             std::ostringstream graph;
             write_graph(graph, root, *f, c);
             result.push_back(std::string(1, char(mode | 1 | addressed)) + graph.str());
@@ -261,7 +261,7 @@ std::vector<std::string> seeds(std::vector<std::string>& conflicting,
         const auto& f = default_stream_binary();
         constexpr unsigned selector = 6;
         auto c = bounded();
-        c.unknown_fields = UnknownFieldPolicy::reject;
+        c.unknown_fields = UnknownFieldPolicy::REJECT;
         FuzzNode node;
         result.push_back(std::string(1, char(selector)) + f.encode_object(node, c));
         auto old = c;
@@ -275,7 +275,7 @@ std::vector<std::string> seeds(std::vector<std::string>& conflicting,
         for (unsigned addressed : {0u, 8u}) {
             auto options = c;
             if (addressed)
-                options.object_identity = ObjectIdentityEncoding::address32;
+                options.object_identity = ObjectIdentityEncoding::ADDRESS32;
             std::ostringstream out;
             f.write_graph(out, root, options);
             result.push_back(std::string(1, char(selector | 1 | addressed)) + out.str());
@@ -306,13 +306,13 @@ std::vector<std::string> seeds(std::vector<std::string>& conflicting,
         a->link = b;
         b->link = a;
         for (auto identity :
-             {ObjectIdentityEncoding::sequential, ObjectIdentityEncoding::address32}) {
+             {ObjectIdentityEncoding::SEQUENTIAL, ObjectIdentityEncoding::ADDRESS32}) {
             future.object_identity = identity;
             std::ostringstream future_graph;
             f.write_graph(future_graph, root, future);
             result.push_back(
                 std::string(1, char(recover | 1 |
-                                    (identity == ObjectIdentityEncoding::address32 ? 8 : 0))) +
+                                    (identity == ObjectIdentityEncoding::ADDRESS32 ? 8 : 0))) +
                 future_graph.str());
         }
     }

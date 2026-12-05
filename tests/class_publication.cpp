@@ -63,7 +63,7 @@ static void check_publication(std::string_view mode) {
     rejects_mutation([&] { alias->add_metadata("late", 1); });
     rejects_mutation([&] { alias->add_property_metadata("value", "late", 1); });
     rejects_mutation(
-        [&] { alias->mark_runtime_extensible("get", RuntimeOverride::fallback_allowed); });
+        [&] { alias->mark_runtime_extensible("get", RuntimeOverride::FALLBACK_ALLOWED); });
     rejects_mutation(
         [&] { alias->add_property(Name{"newValue"}, &Base::value, integer_type<int>()); });
     rejects_mutation(

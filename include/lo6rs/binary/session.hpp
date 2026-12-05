@@ -7,7 +7,7 @@
 #include <lo6rs/binary/plan.hpp>
 
 namespace lo6rs::serialization::binary_detail {
-enum class SchemaReadMode { inspect_only, reconcile_native };
+enum class SchemaReadMode { INSPECT_ONLY, RECONCILE_NATIVE };
 /// Coordinates one read or write; owns dictionaries and borrows immutable codecs.
 class Session final : public CBinaryDocumentSession {
     const CBinaryConfiguration& f_;
@@ -30,7 +30,7 @@ class Session final : public CBinaryDocumentSession {
         return index_.read(s);
     }
     const RecoveryProvenance* writing_recovery() const noexcept {
-        return direction_ == StreamDirection::write ? recovery_.get() : nullptr;
+        return direction_ == StreamDirection::WRITE ? recovery_.get() : nullptr;
     }
 
 public:
@@ -78,17 +78,17 @@ public:
         return collection_.read(in);
     }
     void write_reference(std::ostream& out, std::string_view id, const Context& c) override {
-        if (f_.references == BinaryReferenceEncoding::numeric)
+        if (f_.references == BinaryReferenceEncoding::NUMERIC)
             put_index(out, detail::address_identity(id));
-        else if (c.object_identity == ObjectIdentityEncoding::address32)
+        else if (c.object_identity == ObjectIdentityEncoding::ADDRESS32)
             Codec<std::uint32_t, Binary>::write(out, detail::address_identity(id), c);
         else
             write_string(out, id, c);
     }
     std::string read_reference(std::istream& in, const Context& c) override {
-        if (f_.references == BinaryReferenceEncoding::numeric ||
-            c.object_identity == ObjectIdentityEncoding::address32) {
-            auto n = f_.references == BinaryReferenceEncoding::numeric
+        if (f_.references == BinaryReferenceEncoding::NUMERIC ||
+            c.object_identity == ObjectIdentityEncoding::ADDRESS32) {
+            auto n = f_.references == BinaryReferenceEncoding::NUMERIC
                          ? get_index(in)
                          : Codec<std::uint32_t, Binary>::read(in, c);
             return n ? std::to_string(n) : std::string{};
@@ -96,11 +96,11 @@ public:
         return read_string(in, c);
     }
     void write_string(std::ostream& out, std::string_view value, const Context& c,
-                      BinaryStringRole role = BinaryStringRole::value) override {
+                      BinaryStringRole role = BinaryStringRole::VALUE) override {
         values_.write_string(out, value, c, role);
     }
     std::string read_string(std::istream& in, const Context& c,
-                            BinaryStringRole role = BinaryStringRole::value) override {
+                            BinaryStringRole role = BinaryStringRole::VALUE) override {
         return values_.read_string(in, c, role);
     }
     void write_class(std::ostream& out, std::string_view name, const Context& c) override {
@@ -151,7 +151,7 @@ public:
     bool accepts_opaque(const CGenericData& data) const noexcept override {
         return writing_recovery() && data.stream_provenance == recovery_ &&
                data.format == opaque_format_id() && !data.unknown_class_name &&
-               data.graph_identity_context == (recovery_->kind == RecoveryDocumentKind::graph);
+               data.graph_identity_context == (recovery_->kind == RecoveryDocumentKind::GRAPH);
     }
     CGenericValue capture_opaque(std::istream& in, const Context& c) override {
         if (!recovery_ || writing_recovery())
@@ -193,7 +193,7 @@ public:
         stream_detail::read_framed_value(framing_, in, c, value);
     }
     void skip_payload(std::istream& in, const Context& c) override {
-        if (framing_.skipping() != StreamFieldSkipping::supported)
+        if (framing_.skipping() != StreamFieldSkipping::SUPPORTED)
             throw Error("cannot skip unframed binary field");
         framing_.skip(in, c);
         if (!in)
@@ -234,7 +234,7 @@ public:
                 break;
             case 1:
                 classes_.decode_classes(sections[1], c, dynamic_enabled);
-                if (mode == SchemaReadMode::reconcile_native)
+                if (mode == SchemaReadMode::RECONCILE_NATIVE)
                     classes_.validate_dynamic_types(c);
                 break;
             case 2:

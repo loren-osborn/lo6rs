@@ -7,7 +7,7 @@
 namespace lo6rs::editor {
 /// Whether successful reflected edits keep snapshots for later undo/redo.
 /// Both policies retain temporary snapshots needed for transactional rollback.
-enum class HistoryRetention { retain, discard };
+enum class HistoryRetention { RETAIN, DISCARD };
 } // namespace lo6rs::editor
 
 namespace lo6rs::editor::internal {
@@ -17,7 +17,7 @@ class History {
     using Batch = memory::Vector<Change>;
     memory::Vector<Batch> undo_, redo_;
     Batch pending_;
-    HistoryRetention retention_ = HistoryRetention::retain;
+    HistoryRetention retention_ = HistoryRetention::RETAIN;
     bool grouping_ = false, applying_ = false;
     enum class Replay { undo, redo };
     struct CMutationScope {
@@ -67,7 +67,7 @@ class History {
     }
 
 public:
-    explicit History(HistoryRetention retention = HistoryRetention::retain)
+    explicit History(HistoryRetention retention = HistoryRetention::RETAIN)
         : retention_(retention) {}
 
     /// Reserve storage for rollback or retained history before mutating.
@@ -77,7 +77,7 @@ public:
             pending_.reserve(pending_.size() + 1);
             change.apply(change.after, change.before);
             pending_.push_back(std::move(change));
-        } else if (retention_ == HistoryRetention::retain) {
+        } else if (retention_ == HistoryRetention::RETAIN) {
             Batch batch;
             batch.reserve(1);
             undo_.reserve(undo_.size() + 1);
@@ -98,7 +98,7 @@ public:
     // untracked native changes; selecting other live objects is permitted.
     template <class Edit> void transaction(Edit&& edit) {
         require_no_group();
-        if (retention_ == HistoryRetention::retain)
+        if (retention_ == HistoryRetention::RETAIN)
             undo_.reserve(undo_.size() + 1);
         grouping_ = true;
         try {
@@ -116,7 +116,7 @@ public:
             throw;
         }
         grouping_ = false;
-        if (!pending_.empty() && retention_ == HistoryRetention::retain) {
+        if (!pending_.empty() && retention_ == HistoryRetention::RETAIN) {
             undo_.push_back(std::move(pending_));
             redo_.clear();
         }

@@ -27,7 +27,7 @@ LO6RS_END_CLASS()
 struct CountingEnvelope final : CStreamGraphEnvelopeCodec {
     std::shared_ptr<const CStreamGraphEnvelopeCodec> inner = table_graph_envelope();
     mutable int queries = 0;
-    StreamGraphBodyMode mode = StreamGraphBodyMode::streamed;
+    StreamGraphBodyMode mode = StreamGraphBodyMode::STREAMED;
     StreamRepresentation representation() const noexcept override {
         return inner->representation();
     }
@@ -67,7 +67,7 @@ static void invalid_plan_before_transport() {
     f.write_graph(out, root);
     std::istringstream in(out.str() + "next document");
     Context bad;
-    bad.object_identity = ObjectIdentityEncoding::format_defined;
+    bad.object_identity = ObjectIdentityEncoding::FORMAT_DEFINED;
     rejects([&] { (void)f.read_graph_strict(in, bad); });
     CHECK(in.tellg() == 0);
     auto graph = f.read_graph_strict(in);

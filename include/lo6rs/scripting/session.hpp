@@ -58,8 +58,8 @@ public:
         converted.reserve(parameters.size());
         for (std::size_t i = 0; i < parameters.size(); ++i) {
             auto& p = parameters[i];
-            if (!p.type || p.internal_name.empty() || p.passing != Passing::value ||
-                p.type->kind() == TypeKind::void_type)
+            if (!p.type || p.internal_name.empty() || p.passing != Passing::VALUE ||
+                p.type->kind() == TypeKind::VOID_TYPE)
                 throw std::invalid_argument("script callable requires named value parameters");
             for (std::size_t j = 0; j < i; ++j)
                 if (parameters[j].internal_name == p.internal_name)
@@ -76,7 +76,7 @@ public:
             converted.push_back(script(*p.type, value));
         }
         auto value = callable(converted);
-        if (result.kind() == TypeKind::void_type) {
+        if (result.kind() == TypeKind::VOID_TYPE) {
             if (!std::holds_alternative<std::monostate>(value))
                 throw std::invalid_argument("void callable returned a value");
             return {};
@@ -179,14 +179,14 @@ public:
         std::vector<memory::any> a;
         for (std::size_t i = 0; i < args.size(); ++i) {
             auto& p = m.parameters()[i];
-            if (p.passing != Passing::value && p.type->kind() == TypeKind::object) {
+            if (p.passing != Passing::VALUE && p.type->kind() == TypeKind::OBJECT) {
                 auto token = std::get_if<CObjectToken>(&args[i]);
                 if (!token)
                     throw std::invalid_argument("expected object reference");
                 a.emplace_back(
                     CObjectRef{&bindings_.object(*token), bindings_.view(*token).read_only()});
             } else {
-                if (p.passing == Passing::mutable_reference)
+                if (p.passing == Passing::MUTABLE_REFERENCE)
                     throw std::invalid_argument(
                         "mutable native value references cannot be passed by JavaScript");
                 a.push_back(native(*p.type, args[i]));
@@ -194,9 +194,9 @@ public:
         }
         auto result =
             bindings_.view(t).read_only() ? m.invoke(o, a) : m.invoke(bindings_.view(t).get(), a);
-        if (m.return_passing() != Passing::value) {
-            bool constant = m.return_passing() == Passing::const_reference;
-            if (m.return_type().kind() == TypeKind::object)
+        if (m.return_passing() != Passing::VALUE) {
+            bool constant = m.return_passing() == Passing::CONST_REFERENCE;
+            if (m.return_type().kind() == TypeKind::OBJECT)
                 return bindings_.find(m.return_type().object_reference_from_value(result, constant),
                                       constant);
             result = m.return_type().copy_reference(result, constant);

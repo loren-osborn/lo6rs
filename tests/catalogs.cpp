@@ -25,7 +25,7 @@ struct ModelTag {
 };
 struct CycleTag {
     using dependencies = Dependencies<>;
-    static constexpr auto same_list = SameList::cyclic;
+    static constexpr auto same_list = SameList::CYCLIC;
 };
 struct Reverse {
     bool operator()(const Name& a, const Name& b) const {

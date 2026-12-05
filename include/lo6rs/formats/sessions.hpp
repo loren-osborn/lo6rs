@@ -27,11 +27,11 @@ struct CSerializationFieldContext {
 struct Context;
 // A synchronous document session supplies representation choices to the existing
 // Binary codecs. No thread-local state or additional native codec instantiations.
-enum class BinaryIntegerEncoding { fixed_little_endian, zigzag_varuint };
-enum class StreamStringRole { value, class_name, schema, enum_name, resource_name };
+enum class BinaryIntegerEncoding { FIXED_LITTLE_ENDIAN, ZIGZAG_VARUINT };
+enum class StreamStringRole { VALUE, CLASS_NAME, SCHEMA, ENUM_NAME, RESOURCE_NAME };
 using BinaryStringRole = StreamStringRole; // compatibility spelling
 // Semantic integer storage, independent of the selected physical encoding.
-enum class StreamSignedness { unsigned_value, signed_value };
+enum class StreamSignedness { UNSIGNED_VALUE, SIGNED_VALUE };
 struct CStreamIntegerShape {
     unsigned bytes;
     StreamSignedness signedness;
@@ -44,9 +44,9 @@ public:
     virtual void write_integer(std::ostream&, std::uint64_t, CStreamIntegerShape) const = 0;
     virtual std::uint64_t read_integer(std::istream&, CStreamIntegerShape) const = 0;
     virtual void write_string(std::ostream&, std::string_view, const Context&,
-                              StreamStringRole = StreamStringRole::value) const = 0;
+                              StreamStringRole = StreamStringRole::VALUE) const = 0;
     virtual std::string read_string(std::istream&, const Context&,
-                                    StreamStringRole = StreamStringRole::value) const = 0;
+                                    StreamStringRole = StreamStringRole::VALUE) const = 0;
     virtual bool preserves_opaque_values() const noexcept = 0;
 };
 // Property collection structure is distinct from graph table cardinality.
@@ -68,12 +68,12 @@ public:
 };
 // A physical graph envelope operates on staged records, never on native
 // application objects. The shared graph engine owns discovery and identity.
-enum class StreamGraphBodyMode { streamed, staged };
+enum class StreamGraphBodyMode { STREAMED, STAGED };
 class CStreamGraphEnvelopeAccess {
 public:
     virtual ~CStreamGraphEnvelopeAccess() = default;
     virtual StreamGraphBodyMode body_mode() const noexcept {
-        return StreamGraphBodyMode::staged;
+        return StreamGraphBodyMode::STAGED;
     }
     // Streamed envelopes return only record headers, leaving the stream at
     // the first body. The engine invokes these boundaries after decoding.
@@ -100,9 +100,9 @@ public:
     virtual std::string read_reference(std::istream&, const Context&) = 0;
     virtual bool requires_document_end() const noexcept = 0;
     virtual void write_string(std::ostream&, std::string_view, const Context&,
-                              BinaryStringRole = BinaryStringRole::value) = 0;
+                              BinaryStringRole = BinaryStringRole::VALUE) = 0;
     virtual std::string read_string(std::istream&, const Context&,
-                                    BinaryStringRole = BinaryStringRole::value) = 0;
+                                    BinaryStringRole = BinaryStringRole::VALUE) = 0;
     virtual void write_class(std::ostream&, std::string_view, const Context&) = 0;
     virtual std::string read_class(std::istream&, const Context&) = 0;
     virtual void register_object(const CClassInfo&, const Context&) = 0;

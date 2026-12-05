@@ -83,9 +83,9 @@ void sectioned_test() {
     const auto& f = format<SectionedGraph>();
     CHECK(f.graph_envelope_write && f.graph_envelope_read);
     const auto plan = lo6rs::serialization::detail::graph_plan(f, {});
-    CHECK(plan.envelope == lo6rs::serialization::detail::GraphEnvelope::format_records &&
+    CHECK(plan.envelope == lo6rs::serialization::detail::GraphEnvelope::FORMAT_RECORDS &&
           plan.staged_bodies());
-    CHECK(plan.identity == ObjectIdentityEncoding::format_defined &&
+    CHECK(plan.identity == ObjectIdentityEncoding::FORMAT_DEFINED &&
           plan.budgets_explicit_table_ids());
     std::string expected;
     for (int ch :
@@ -114,7 +114,7 @@ void sectioned_test() {
     {
         std::istringstream in(expected + "tail");
         auto graph = read_graph(in, f);
-        CHECK(graph.identity_encoding() == ObjectIdentityEncoding::format_defined);
+        CHECK(graph.identity_encoding() == ObjectIdentityEncoding::FORMAT_DEFINED);
         CHECK(graph.identity_format() == f.id);
         std::ostringstream wrong_format;
         THROWS(write_graph(wrong_format, graph, format<Binary>()));

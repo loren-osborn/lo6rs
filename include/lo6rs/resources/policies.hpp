@@ -12,13 +12,13 @@
 namespace lo6rs::resources {
 // Catalog policy is defined by a tag, independently of its payload type.
 template <class... Tags> struct Dependencies {};
-enum class SameList { prohibited, cyclic };
+enum class SameList { PROHIBITED, CYCLIC };
 template <class Tag>
 constexpr SameList same_list_policy = [] {
     if constexpr (requires { Tag::same_list; })
         return Tag::same_list;
     else
-        return SameList::prohibited;
+        return SameList::PROHIBITED;
 }();
 template <class T, class... U> constexpr bool contains_dependency(Dependencies<U...>) {
     return (std::same_as<T, U> || ...);
@@ -28,7 +28,7 @@ constexpr bool dependency_allowed = [] {
     if constexpr (std::same_as<From, void>)
         return true;
     else if constexpr (std::same_as<From, To>)
-        return same_list_policy<From> != SameList::prohibited;
+        return same_list_policy<From> != SameList::PROHIBITED;
     else
         return contains_dependency<To>(typename From::dependencies{});
 }();

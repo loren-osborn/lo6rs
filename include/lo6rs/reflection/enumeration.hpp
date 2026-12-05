@@ -37,7 +37,7 @@ public:
         return default_;
     }
     TypeKind kind() const noexcept override {
-        return TypeKind::enumeration;
+        return TypeKind::ENUMERATION;
     }
     std::vector<Name> choices() const override {
         std::vector<Name> n;
@@ -67,7 +67,7 @@ public:
             auto& n = name_of(*static_cast<const T*>(p));
             if (f.type == typeid(serialization::Binary) && c.binary_document)
                 c.binary_document->write_string(s, n.programmatic, c,
-                                                serialization::BinaryStringRole::enum_name);
+                                                serialization::BinaryStringRole::ENUM_NAME);
             else
                 serialization::write_dispatch(
                     static_cast<serialization::ConfiguredFormats*>(nullptr), f, s,
@@ -83,7 +83,7 @@ public:
         }
         auto n =
             f.type == typeid(serialization::Binary) && c.binary_document
-                ? c.binary_document->read_string(s, c, serialization::BinaryStringRole::enum_name)
+                ? c.binary_document->read_string(s, c, serialization::BinaryStringRole::ENUM_NAME)
                 : serialization::read_dispatch<std::string>(
                       static_cast<serialization::ConfiguredFormats*>(nullptr), f, s, c);
         for (auto& [v, name] : choices_)

@@ -49,7 +49,7 @@ public:
             } catch (const std::exception&) {
                 line += "<unavailable>";
             }
-            if (f.presentation == PropertyPresentation::non_editable)
+            if (f.presentation == PropertyPresentation::NON_EDITABLE)
                 line += " [non-editable]";
             if (f.inferred)
                 line += " [inferred]";

@@ -19,7 +19,7 @@ using namespace lo6rs::resources;
     } while (false)
 struct Tag {
     using dependencies = Dependencies<>;
-    static constexpr auto same_list = SameList::cyclic;
+    static constexpr auto same_list = SameList::CYCLIC;
 };
 struct Node;
 using Catalog = DynamicResourceList<Node, Tag>;

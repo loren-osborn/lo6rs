@@ -10,7 +10,7 @@ using UnknownMaker = std::unique_ptr<CObject> (*)();
 // Ordinary native definitions promise automatically generated bridges. An
 // exceptional native class must explicitly supply a compatible factory, or
 // declare that it is not a polymorphic deserialization target.
-enum class NativeBridgeContract { automatic, custom, disabled };
+enum class NativeBridgeContract { AUTOMATIC, CUSTOM, DISABLED };
 inline auto& unknown_factories() {
     static memory::Vector<std::pair<ClassAccessor, UnknownMaker>> v;
     return v;
