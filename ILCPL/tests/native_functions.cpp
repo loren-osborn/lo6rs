@@ -61,9 +61,9 @@ int main() {
     const std::array<BoundaryValue, 2> args{CNumber{std::int64_t{3}, {}}, CNumber{4.0L, {}}};
     const auto result = sum.invoke(args);
     CHECK(result && result.m_value);
-    const auto* n = std::get_if<CNumber>(&*result.m_value);
-    CHECK(n && std::get<std::int64_t>(n->m_storage) == 7);
-    CHECK(n->m_preference.m_nativeType == type_id<int>());
+    const auto* pN = std::get_if<CNumber>(&*result.m_value);
+    CHECK(pN && std::get<std::int64_t>(pN->m_storage) == 7);
+    CHECK(pN->m_preference.m_nativeType == type_id<int>());
     CHECK(calls == 1);
     CHECK(sum.invoke(std::span<const BoundaryValue>{args}.first(1)).m_error ==
           InvocationError::WRONG_ARITY);

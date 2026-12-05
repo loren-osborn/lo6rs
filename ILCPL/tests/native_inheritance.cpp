@@ -48,8 +48,8 @@ struct CConsumer {
     int read(const CBase& b) const {
         return b.read();
     }
-    int ptr(const CBase* b) const {
-        return b ? b->read() : -1;
+    int ptr(const CBase* pB) const {
+        return pB ? pB->read() : -1;
     }
     void change(CBase& b) const {
         b.write(14);

@@ -22,8 +22,8 @@ using namespace ilcpl;
 static BoundaryValue number(NumericStorage storage, CNumericPreference preference = {}) {
     return CNumber{storage, preference};
 }
-static BoundaryValue text(const char* value) {
-    return std::pmr::string(value);
+static BoundaryValue text(const char* pValue) {
+    return std::pmr::string(pValue);
 }
 enum class Behavior : unsigned { IDLE = 0, HUNTING = 8, FEEDING = 16 };
 enum class Other : unsigned { FEEDING = 16 };

@@ -290,8 +290,8 @@ template <class T>
     if constexpr (RegisteredEnum<T>) {
         return CEnumDescriptor<T>(CEnumTraits<T>::members).convert(value, policy);
     } else if constexpr (std::is_same_v<T, CObjectHandle> || std::is_same_v<T, CCallableHandle>) {
-        if (const auto* handle = std::get_if<T>(&value); handle && *handle)
-            return success(*handle, ConversionRank::PREFERRED);
+        if (const auto* pHandle = std::get_if<T>(&value); pHandle && *pHandle)
+            return success(*pHandle, ConversionRank::PREFERRED);
     } else if constexpr (std::is_same_v<T, std::string_view>) {
         if (const auto* s = std::get_if<std::pmr::string>(&value))
             return success(std::string_view(*s), ConversionRank::PREFERRED);
@@ -299,8 +299,8 @@ template <class T>
         if (std::holds_alternative<CNull>(value))
             return success(nullptr, ConversionRank::PREFERRED);
     } else if constexpr (std::is_same_v<T, bool>) {
-        if (const auto* b = std::get_if<bool>(&value))
-            return success(*b, ConversionRank::PREFERRED);
+        if (const auto* pB = std::get_if<bool>(&value))
+            return success(*pB, ConversionRank::PREFERRED);
         if (const auto* s = std::get_if<std::pmr::string>(&value)) {
             if (*s == "true" || *s == "TRUE" || *s == "True")
                 return success(true, ConversionRank::PARSED);
@@ -372,19 +372,19 @@ public:
             return failure<E>(ConversionError::INVALID_POLICY);
         if (!valid())
             return failure<E>(ConversionError::INVALID_ENUM);
-        if (const auto* s = std::get_if<std::pmr::string>(&value)) {
+        if (const auto* pS = std::get_if<std::pmr::string>(&value)) {
             for (const auto& member : m_members)
-                if (!s->empty() && (*s == member.m_symbol || *s == member.m_displayName))
+                if (!pS->empty() && (*pS == member.m_symbol || *pS == member.m_displayName))
                     return success(member.m_value, ConversionRank::PARSED);
             return failure<E>(ConversionError::INVALID_ENUM);
         }
         policy.m_integerTolerance = 0;
         CConversionResult<Integer> integer;
         auto rank = ConversionRank::LOSSLESS;
-        if (const auto* e = std::get_if<CEnumerationValue>(&value)) {
-            if (e->m_type != type_id<E>())
+        if (const auto* pE = std::get_if<CEnumerationValue>(&value)) {
+            if (pE->m_type != type_id<E>())
                 return failure<E>(ConversionError::INCOMPATIBLE);
-            integer = std::visit([&](auto v) { return numeric<Integer>(v, {}, policy); }, e->m_value);
+            integer = std::visit([&](auto v) { return numeric<Integer>(v, {}, policy); }, pE->m_value);
             rank = ConversionRank::PREFERRED;
         } else if (std::holds_alternative<CNumber>(value)) {
             integer = ilcpl::convert<Integer>(value, policy);

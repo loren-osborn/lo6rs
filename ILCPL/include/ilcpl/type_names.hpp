@@ -123,8 +123,8 @@ struct CQualifiers {
 
 /// Normalize the supported C++ spelling subset, without consulting a catalog.
 inline std::pmr::string normalize_type_name(std::string_view input,
-                                            std::pmr::memory_resource* resource) {
-    std::pmr::vector<std::string_view> tokens(resource);
+                                            std::pmr::memory_resource* pResource) {
+    std::pmr::vector<std::string_view> tokens(pResource);
     for (std::size_t i = 0; i < input.size();) {
         const auto start = i;
         const char c = input[i++];
@@ -137,13 +137,13 @@ inline std::pmr::string normalize_type_name(std::string_view input,
             if (i < input.size() && input[i] == c)
                 ++i;
             else if (c == ':')
-                return std::pmr::string(resource);
+                return std::pmr::string(pResource);
         } else if (c != '*') {
-            return std::pmr::string(resource);
+            return std::pmr::string(pResource);
         }
         tokens.push_back(input.substr(start, i - start));
     }
-    std::pmr::string result(resource);
+    std::pmr::string result(pResource);
     std::size_t first = 0;
     std::size_t end = 0;
     while (end < tokens.size() && tokens[end] != "*" && tokens[end] != "&" && tokens[end] != "&&")
@@ -163,7 +163,7 @@ inline std::pmr::string normalize_type_name(std::string_view input,
             if (!fundamental_word(tokens[i]))
                 return result;
         std::sort(tokens.begin() + first, tokens.begin() + last);
-        std::pmr::string key(resource);
+        std::pmr::string key(pResource);
         for (std::size_t i = first; i < last; ++i) {
             if (!key.empty())
                 key += ' ';
@@ -182,12 +182,12 @@ inline std::pmr::string normalize_type_name(std::string_view input,
             if (expect_identifier
                     ? (!identifier_start(word.front()) || cv_word(word) || fundamental_word(word))
                     : word != "::")
-                return std::pmr::string(resource);
+                return std::pmr::string(pResource);
             result += word;
             expect_identifier = !expect_identifier;
         }
         if (expect_identifier)
-            return std::pmr::string(resource);
+            return std::pmr::string(pResource);
     }
     base_cv.append(result);
     for (std::size_t i = end; i < tokens.size();) {
@@ -197,12 +197,12 @@ inline std::pmr::string normalize_type_name(std::string_view input,
             CQualifiers pointer_cv;
             while (i < tokens.size() && cv_word(tokens[i]))
                 if (!pointer_cv.add(tokens[i++]))
-                    return std::pmr::string(resource);
+                    return std::pmr::string(pResource);
             pointer_cv.append(result);
         } else if ((token == "&" || token == "&&") && i == tokens.size()) {
             result += token;
         } else {
-            return std::pmr::string(resource);
+            return std::pmr::string(pResource);
         }
     }
     return result;
@@ -215,8 +215,8 @@ inline std::pmr::string normalize_type_name(std::string_view input,
 class CTypeNames {
 public:
     explicit CTypeNames(CTypeCatalog& catalog,
-                       std::pmr::memory_resource* resource = std::pmr::get_default_resource())
-        : m_catalog(catalog), m_pResource(resource), m_names(resource) {}
+                       std::pmr::memory_resource* pResource = std::pmr::get_default_resource())
+        : m_catalog(catalog), m_pResource(pResource), m_names(pResource) {}
 
     template <class T> bool bind(std::string_view spelling) {
         const auto& descriptor = native_type<T>();
@@ -273,9 +273,9 @@ public:
         const auto normalized = detail::normalize_type_name(spelling, m_pResource);
         if (normalized.empty())
             return nullptr;
-        for (const auto* descriptor : m_catalog.types())
-            if (canonicalName(*descriptor) == normalized)
-                return descriptor;
+        for (const auto* pDescriptor : m_catalog.types())
+            if (canonicalName(*pDescriptor) == normalized)
+                return pDescriptor;
         return nullptr;
     }
 

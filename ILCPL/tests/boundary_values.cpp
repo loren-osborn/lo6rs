@@ -101,8 +101,8 @@ int main() {
     BoundaryValue number = u;
     CHECK(std::get_if<CNumber>(&number)->m_storage == u.m_storage);
     BoundaryValue enumeration = CEnumerationValue{type_id<Positioned>(), std::uint64_t{16}};
-    const auto* e = std::get_if<CEnumerationValue>(&enumeration);
-    CHECK(e && e->m_type == type_id<Positioned>());
-    CHECK(*std::get_if<std::uint64_t>(&e->m_value) == 16);
+    const auto* pE = std::get_if<CEnumerationValue>(&enumeration);
+    CHECK(pE && pE->m_type == type_id<Positioned>());
+    CHECK(*std::get_if<std::uint64_t>(&pE->m_value) == 16);
     return 0;
 }

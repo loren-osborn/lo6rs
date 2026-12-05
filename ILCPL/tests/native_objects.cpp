@@ -36,8 +36,8 @@ struct CPoint {
     CPoint shifted(int n) const {
         return CPoint(x + n, y);
     }
-    int pointer_sum(const CPoint* other) const {
-        return other ? other->sum() : -1;
+    int pointer_sum(const CPoint* pOther) const {
+        return pOther ? pOther->sum() : -1;
     }
     int copy_sum(CPoint other) const {
         other.x++;

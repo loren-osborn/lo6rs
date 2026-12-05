@@ -28,8 +28,8 @@ public:
 
 private:
     friend struct callable_detail::CAccess;
-    CCallableHandle(std::shared_ptr<callable_detail::CTarget> target, CallableId id) noexcept
-        : m_pTarget(std::move(target)), m_id(id) {}
+    CCallableHandle(std::shared_ptr<callable_detail::CTarget> pTarget, CallableId id) noexcept
+        : m_pTarget(std::move(pTarget)), m_id(id) {}
     std::shared_ptr<callable_detail::CTarget> m_pTarget;
     CallableId m_id = 0;
 };

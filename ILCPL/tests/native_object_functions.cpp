@@ -33,9 +33,9 @@ static int read_derived(const CDerived& object) {
     ++calls;
     return object.value + 1;
 }
-static int pointer(const CBase* object) {
+static int pointer(const CBase* pObject) {
     ++calls;
-    return object ? object->value : -1;
+    return pObject ? pObject->value : -1;
 }
 static void change(CBase& object, int n) {
     ++calls;

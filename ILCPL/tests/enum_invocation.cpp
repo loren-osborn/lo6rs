@@ -70,9 +70,9 @@ int main() {
     const std::array<BoundaryValue, 1> text{std::pmr::string("Feeding")};
     const auto result = function.invoke(text);
     CHECK(result && result.m_value && calls == 1);
-    const auto* e = std::get_if<CEnumerationValue>(&*result.m_value);
-    CHECK(e && e->m_type == type_id<Behavior>() && std::get<std::uint64_t>(e->m_value) == 16);
-    CHECK(e->m_name == "Feeding");
+    const auto* pE = std::get_if<CEnumerationValue>(&*result.m_value);
+    CHECK(pE && pE->m_type == type_id<Behavior>() && std::get<std::uint64_t>(pE->m_value) == 16);
+    CHECK(pE->m_name == "Feeding");
     CHECK(function.invoke(std::array<BoundaryValue, 1>{std::pmr::string("FEEDING")}));
     CHECK(function.invoke(std::array<BoundaryValue, 1>{CNumber{std::int64_t{16}, {}}}));
     CHECK(!function.invoke(std::array<BoundaryValue, 1>{CNumber{std::int64_t{2}, {}}}));

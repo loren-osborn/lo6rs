@@ -289,3 +289,7 @@ this does not establish full naming compliance. Local and parameter pointer
 names, static member constants, test-fixture fields and any missed dependent
 references need further review. Generated references and formatter checks
 remain outstanding.
+
+## Pointer and parameter tranche
+
+Compiler-resolved declarations and references were used to migrate 270 local and parameter declarations (266 pointer names and four ordinary names) across 25 C++ files. Raw and standard smart pointers, including opaque Node-API pointer typedefs, follow the pointer prefix. Reference types are not treated as pointers. Declarations with an unaccounted-for same-spelled token in their enclosing scope were left for a subsequent review; this is not a complete pointer audit. The full 40-test GCC suite, including Node, no-runtime variants, and both isolated CMake contracts, passed.

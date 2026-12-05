@@ -42,8 +42,8 @@ struct CContainer {
 static CValue& identity(CValue& value) {
     return value;
 }
-static const CValue* const_pointer(const CValue* value) {
-    return value;
+static const CValue* const_pointer(const CValue* pValue) {
+    return pValue;
 }
 static CValue& external() {
     static CValue value;
@@ -51,8 +51,8 @@ static CValue& external() {
 }
 static CObjectHandle result_handle(const CInvocationResult& result) {
     if (result && result.m_value)
-        if (const auto* handle = std::get_if<CObjectHandle>(&*result.m_value))
-            return *handle;
+        if (const auto* pHandle = std::get_if<CObjectHandle>(&*result.m_value))
+            return *pHandle;
     return {};
 }
 int main() {

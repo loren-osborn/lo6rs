@@ -65,8 +65,8 @@ static std::unique_ptr<CCounter> make_counter(int n) {
 static std::shared_ptr<CCounter> make_shared_counter(int n) {
     return std::make_shared<CCounter>(n);
 }
-static std::shared_ptr<CCounter> echo_shared_counter(std::shared_ptr<CCounter> value) {
-    return value;
+static std::shared_ptr<CCounter> echo_shared_counter(std::shared_ptr<CCounter> pValue) {
+    return pValue;
 }
 static CCounter& same_counter(CCounter& value) {
     return value;
@@ -95,67 +95,67 @@ struct CGaugePrefix {
 };
 struct CGauge : CGaugePrefix, CGaugeBase {};
 
-static napi_value initialize(napi_env env, napi_value exports) {
-    auto objects = std::make_shared<CObjectRegistry>();
-    auto binding = node::CBinding::create(env, objects);
+static napi_value initialize(napi_env pEnv, napi_value pExports) {
+    auto pObjects = std::make_shared<CObjectRegistry>();
+    auto binding = node::CBinding::create(pEnv, pObjects);
     if (!binding)
         return nullptr;
-    napi_value cast{};
-    if (!binding->exposeNumericCast(cast) ||
-        napi_set_named_property(env, exports, "asNative", cast) != napi_ok)
+    napi_value pCast{};
+    if (!binding->exposeNumericCast(pCast) ||
+        napi_set_named_property(pEnv, pExports, "asNative", pCast) != napi_ok)
         return nullptr;
-    napi_value reference{}, big_reference{}, bool_reference{}, named_receiver{};
-    if (!binding->exposeReferenceCell<int>(reference) ||
-        !binding->exposeReferenceCell<unsigned long long>(big_reference) ||
-        !binding->exposeReferenceCell<bool>(bool_reference) ||
-        napi_set_named_property(env, exports, "intReference", reference) != napi_ok ||
-        napi_set_named_property(env, exports, "bigReference", big_reference) != napi_ok ||
-        napi_set_named_property(env, exports, "boolReference", bool_reference) != napi_ok ||
-        napi_get_global(env, &named_receiver) != napi_ok)
+    napi_value pReference{}, pBigReference{}, pBoolReference{}, pNamedReceiver{};
+    if (!binding->exposeReferenceCell<int>(pReference) ||
+        !binding->exposeReferenceCell<unsigned long long>(pBigReference) ||
+        !binding->exposeReferenceCell<bool>(pBoolReference) ||
+        napi_set_named_property(pEnv, pExports, "intReference", pReference) != napi_ok ||
+        napi_set_named_property(pEnv, pExports, "bigReference", pBigReference) != napi_ok ||
+        napi_set_named_property(pEnv, pExports, "boolReference", pBoolReference) != napi_ok ||
+        napi_get_global(pEnv, &pNamedReceiver) != napi_ok)
         return nullptr;
     CTypeCatalog types;
     const auto inc = CFunction::bind<&increment>(types);
     const auto count = CFunction::bind<&destructions>(types);
     const auto integer = CFunction::bind<&integer_choice>(types);
     const auto floating = CFunction::bind<&floating_choice>(types);
-    auto publish = [&](const char* name, CCallableHandle target) {
-        napi_value value{};
-        return binding->write(BoundaryValue{std::move(target)}, value) &&
-               napi_set_named_property(env, exports, name, value) == napi_ok;
+    auto publish = [&](const char* pName, CCallableHandle target) {
+        napi_value pValue{};
+        return binding->write(BoundaryValue{std::move(target)}, pValue) &&
+               napi_set_named_property(pEnv, pExports, pName, pValue) == napi_ok;
     };
     const auto increment_ref = CFunction::bind<&increment_reference>(types);
     if (!publish("incrementReference",
-                 make_callable([objects, increment_ref](std::span<const BoundaryValue> args,
-                                                        std::pmr::memory_resource* resource) {
-                     return increment_ref.invoke(*objects, args, {}, resource);
+                 make_callable([pObjects, increment_ref](std::span<const BoundaryValue> args,
+                                                        std::pmr::memory_resource* pResource) {
+                     return increment_ref.invoke(*pObjects, args, {}, pResource);
                  })) ||
-        !publish("named", binding->captureNamed(named_receiver, "ilcplNamed")))
+        !publish("named", binding->captureNamed(pNamedReceiver, "ilcplNamed")))
         return nullptr;
-    const auto borrowed = objects->borrow(borrowed_value);
+    const auto borrowed = pObjects->borrow(borrowed_value);
     const auto get_borrowed =
         CFunction::bind<&borrowed_reference, ReturnLifetime::REGISTERED_OBJECT>(types);
     if (!borrowed ||
-        !publish("borrowedReference", make_callable([objects, get_borrowed](
+        !publish("borrowedReference", make_callable([pObjects, get_borrowed](
                                                         std::span<const BoundaryValue> args,
-                                                        std::pmr::memory_resource* resource) {
-            return get_borrowed.invoke(*objects, args, {}, resource);
+                                                        std::pmr::memory_resource* pResource) {
+            return get_borrowed.invoke(*pObjects, args, {}, pResource);
         })) ||
-        !publish("invalidateBorrowed", make_callable([objects, borrowed](
+        !publish("invalidateBorrowed", make_callable([pObjects, borrowed](
                                                          std::span<const BoundaryValue> args,
-                                                         std::pmr::memory_resource* resource) {
+                                                         std::pmr::memory_resource* pResource) {
             if (!args.empty())
                 return CInvocationResult{{}, InvocationError::WRONG_ARITY, {}, ConversionError::NONE};
-            return function_detail::return_value(objects->invalidate(borrowed), resource);
+            return function_detail::return_value(pObjects->invalidate(borrowed), pResource);
         })))
         return nullptr;
     const auto behavior = CFunction::bind<&echo_behavior>(types);
     if (!publish("behavior", make_callable([behavior](std::span<const BoundaryValue> args,
-                                                      std::pmr::memory_resource* resource) {
-                     return behavior.invoke(args, {}, resource);
+                                                      std::pmr::memory_resource* pResource) {
+                     return behavior.invoke(args, {}, pResource);
                  })))
         return nullptr;
     if (!publish("applyBehavior", make_callable([](std::span<const BoundaryValue> args,
-                                                   std::pmr::memory_resource* resource) {
+                                                   std::pmr::memory_resource* pResource) {
                      if (args.size() != 1)
                          return CInvocationResult{
                              {}, InvocationError::WRONG_ARITY, {}, ConversionError::NONE};
@@ -163,45 +163,45 @@ static napi_value initialize(napi_env env, napi_value exports) {
                      if (!callback)
                          return CInvocationResult{
                              {}, InvocationError::ARGUMENT_CONVERSION, 0, callback.m_error};
-                     CTypeCatalog types(resource);
+                     CTypeCatalog types(pResource);
                      const auto result = CScriptFunction<Behavior(Behavior)>::bind(
-                                             types, *callback.m_value, {}, resource)
+                                             types, *callback.m_value, {}, pResource)
                                              .invoke(Behavior::FEEDING);
                      if (!result)
                          return CInvocationResult{
                              {}, result.m_error, result.m_argumentIndex, result.m_conversionError, {}};
-                     return function_detail::return_value(*result.m_value, resource);
+                     return function_detail::return_value(*result.m_value, pResource);
                  })))
         return nullptr;
     if (!publish("destructions", make_callable([count](std::span<const BoundaryValue> args,
-                                                       std::pmr::memory_resource* resource) {
-                     return count.invoke(args, {}, resource);
+                                                       std::pmr::memory_resource* pResource) {
+                     return count.invoke(args, {}, pResource);
                  })))
         return nullptr;
     if (!publish("increment", make_callable([inc](std::span<const BoundaryValue> args,
-                                                  std::pmr::memory_resource* resource) {
-                     return inc.invoke(args, {}, resource);
+                                                  std::pmr::memory_resource* pResource) {
+                     return inc.invoke(args, {}, pResource);
                  })))
         return nullptr;
     if (!publish("choose", make_callable([integer, floating](std::span<const BoundaryValue> args,
-                                                             std::pmr::memory_resource* resource) {
+                                                             std::pmr::memory_resource* pResource) {
                      const std::array<COverloadCandidate, 2> candidates{{{integer}, {floating}}};
-                     return invoke_overload(candidates, args, {}, resource).m_invocation;
+                     return invoke_overload(candidates, args, {}, pResource).m_invocation;
                  })))
         return nullptr;
     if (!publish("echo", make_callable([](std::span<const BoundaryValue> args,
-                                          std::pmr::memory_resource* resource) {
+                                          std::pmr::memory_resource* pResource) {
                      if (args.size() != 1)
                          return CInvocationResult{
                              {}, InvocationError::WRONG_ARITY, {}, ConversionError::NONE};
-                     return CInvocationResult{overload_detail::copy_value(args[0], resource),
+                     return CInvocationResult{overload_detail::copy_value(args[0], pResource),
                                              InvocationError::NONE,
                                              {},
                                              ConversionError::NONE};
                  })))
         return nullptr;
     if (!publish("apply", make_callable([](std::span<const BoundaryValue> args,
-                                           std::pmr::memory_resource* resource) {
+                                           std::pmr::memory_resource* pResource) {
                      if (args.size() != 2)
                          return CInvocationResult{
                              {}, InvocationError::WRONG_ARITY, {}, ConversionError::NONE};
@@ -213,9 +213,9 @@ static napi_value initialize(napi_env env, napi_value exports) {
                      if (!value)
                          return CInvocationResult{
                              {}, InvocationError::ARGUMENT_CONVERSION, 1, value.m_error};
-                     CTypeCatalog types(resource);
+                     CTypeCatalog types(pResource);
                      auto native =
-                         CScriptFunction<int(int)>::bind(types, *callback.m_value, {}, resource)
+                         CScriptFunction<int(int)>::bind(types, *callback.m_value, {}, pResource)
                              .invoke(*value.m_value);
                      if (!native)
                          return CInvocationResult{{},
@@ -223,7 +223,7 @@ static napi_value initialize(napi_env env, napi_value exports) {
                                                  native.m_argumentIndex,
                                                  native.m_conversionError,
                                                  std::move(native.m_message)};
-                     return CInvocationResult{function_detail::to_boundary(*native.m_value, resource),
+                     return CInvocationResult{function_detail::to_boundary(*native.m_value, pResource),
                                              InvocationError::NONE,
                                              {},
                                              ConversionError::NONE};
@@ -241,9 +241,9 @@ static napi_value initialize(napi_env env, napi_value exports) {
     static const std::array<CConstructorCandidate, 1> constructors{
         {{CConstructor::bind<CCounter, int>(types)}}};
     const auto counter = CClass::bind<CCounter>(types, "Counter", methods, properties, constructors);
-    napi_value constructor{};
-    if (!counter || !binding->exposeClass(*counter, constructor) ||
-        napi_set_named_property(env, exports, "Counter", constructor) != napi_ok)
+    napi_value pConstructor{};
+    if (!counter || !binding->exposeClass(*counter, pConstructor) ||
+        napi_set_named_property(pEnv, pExports, "Counter", pConstructor) != napi_ok)
         return nullptr;
     if (!publish("asConst",
                  make_callable([](std::span<const BoundaryValue> args, std::pmr::memory_resource*) {
@@ -262,36 +262,36 @@ static napi_value initialize(napi_env env, napi_value exports) {
         return nullptr;
     const auto factory = CFunction::bind<&make_counter>(types);
     if (!publish("makeCounter",
-                 make_callable([objects, factory](std::span<const BoundaryValue> args,
-                                                  std::pmr::memory_resource* resource) {
-                     return factory.invoke(*objects, args, {}, resource);
+                 make_callable([pObjects, factory](std::span<const BoundaryValue> args,
+                                                  std::pmr::memory_resource* pResource) {
+                     return factory.invoke(*pObjects, args, {}, pResource);
                  })))
         return nullptr;
     const auto shared_factory = CFunction::bind<&make_shared_counter>(types);
     const auto shared_echo = CFunction::bind<&echo_shared_counter>(types);
     if (!publish("makeSharedCounter",
-                 make_callable([objects, shared_factory](std::span<const BoundaryValue> args,
-                                                         std::pmr::memory_resource* resource) {
-                     return shared_factory.invoke(*objects, args, {}, resource);
+                 make_callable([pObjects, shared_factory](std::span<const BoundaryValue> args,
+                                                         std::pmr::memory_resource* pResource) {
+                     return shared_factory.invoke(*pObjects, args, {}, pResource);
                  })) ||
         !publish("echoSharedCounter",
-                 make_callable([objects, shared_echo](std::span<const BoundaryValue> args,
-                                                      std::pmr::memory_resource* resource) {
-                     return shared_echo.invoke(*objects, args, {}, resource);
+                 make_callable([pObjects, shared_echo](std::span<const BoundaryValue> args,
+                                                      std::pmr::memory_resource* pResource) {
+                     return shared_echo.invoke(*pObjects, args, {}, pResource);
                  })))
         return nullptr;
     const auto same = CFunction::bind<&same_counter, ReturnLifetime::REGISTERED_OBJECT>(types);
     const auto view = CFunction::bind<&read_counter, ReturnLifetime::REGISTERED_OBJECT>(types);
-    if (!publish("sameCounter", make_callable([objects, same](std::span<const BoundaryValue> args,
-                                                              std::pmr::memory_resource* resource) {
-                     return same.invoke(*objects, args, {}, resource);
+    if (!publish("sameCounter", make_callable([pObjects, same](std::span<const BoundaryValue> args,
+                                                              std::pmr::memory_resource* pResource) {
+                     return same.invoke(*pObjects, args, {}, pResource);
                  })) ||
-        !publish("viewCounter", make_callable([objects, view](std::span<const BoundaryValue> args,
-                                                              std::pmr::memory_resource* resource) {
-                     return view.invoke(*objects, args, {}, resource);
+        !publish("viewCounter", make_callable([pObjects, view](std::span<const BoundaryValue> args,
+                                                              std::pmr::memory_resource* pResource) {
+                     return view.invoke(*pObjects, args, {}, pResource);
                  })))
         return nullptr;
-    objects->registerBase<CGauge, CGaugeBase>();
+    pObjects->registerBase<CGauge, CGaugeBase>();
     static const auto gauge_get = CMethod::bind<&CGaugeBase::read>(types);
     static const auto gauge_set = CMethod::bind<&CGaugeBase::write>(types);
     static const std::array<CMethodCandidate, 1> gauge_read{{{gauge_get}}};
@@ -301,32 +301,32 @@ static napi_value initialize(napi_env env, napi_value exports) {
         {{CConstructor::bind<CGauge>(types)}}};
     const auto gauge = CClass::bind<CGauge, CGaugeBase>(types, "Gauge", gauge_methods,
                                                       gauge_properties, gauge_constructors);
-    napi_value gauge_constructor{};
-    if (!gauge || !binding->exposeClass(*gauge, gauge_constructor) ||
-        napi_set_named_property(env, exports, "Gauge", gauge_constructor) != napi_ok)
+    napi_value pGaugeConstructor{};
+    if (!gauge || !binding->exposeClass(*gauge, pGaugeConstructor) ||
+        napi_set_named_property(pEnv, pExports, "Gauge", pGaugeConstructor) != napi_ok)
         return nullptr;
     const auto read_free = CFunction::bind<&read_gauge>(types);
     const auto write_free = CFunction::bind<&write_gauge>(types);
     if (!publish("readGauge",
-                 make_callable([objects, read_free](std::span<const BoundaryValue> args,
-                                                    std::pmr::memory_resource* resource) {
-                     return read_free.invoke(*objects, args, {}, resource);
+                 make_callable([pObjects, read_free](std::span<const BoundaryValue> args,
+                                                    std::pmr::memory_resource* pResource) {
+                     return read_free.invoke(*pObjects, args, {}, pResource);
                  })) ||
         !publish("writeGauge",
-                 make_callable([objects, write_free](std::span<const BoundaryValue> args,
-                                                     std::pmr::memory_resource* resource) {
-                     return write_free.invoke(*objects, args, {}, resource);
+                 make_callable([pObjects, write_free](std::span<const BoundaryValue> args,
+                                                     std::pmr::memory_resource* pResource) {
+                     return write_free.invoke(*pObjects, args, {}, pResource);
                  })))
         return nullptr;
-    auto second = node::CBinding::create(env, objects);
-    auto state = std::make_shared<CSharedState>();
-    napi_value second_constructor{}, shared_a{}, shared_b{};
-    if (!second || !second->exposeClass(*counter, second_constructor) ||
-        !binding->exposeSharedState(state, shared_a) ||
-        !second->exposeSharedState(state, shared_b) ||
-        napi_set_named_property(env, exports, "sharedA", shared_a) != napi_ok ||
-        napi_set_named_property(env, exports, "sharedB", shared_b) != napi_ok)
+    auto second = node::CBinding::create(pEnv, pObjects);
+    auto pState = std::make_shared<CSharedState>();
+    napi_value pSecondConstructor{}, pSharedA{}, pSharedB{};
+    if (!second || !second->exposeClass(*counter, pSecondConstructor) ||
+        !binding->exposeSharedState(pState, pSharedA) ||
+        !second->exposeSharedState(pState, pSharedB) ||
+        napi_set_named_property(pEnv, pExports, "sharedA", pSharedA) != napi_ok ||
+        napi_set_named_property(pEnv, pExports, "sharedB", pSharedB) != napi_ok)
         return nullptr;
-    return exports;
+    return pExports;
 }
 NAPI_MODULE(NODE_GYP_MODULE_NAME, initialize)

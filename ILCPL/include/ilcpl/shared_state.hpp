@@ -12,8 +12,8 @@ namespace ilcpl {
 /// The memory resource outlives the store and any values moved out of it.
 class CSharedState {
 public:
-    explicit CSharedState(std::pmr::memory_resource* resource = std::pmr::get_default_resource())
-        : m_entries(resource) {}
+    explicit CSharedState(std::pmr::memory_resource* pResource = std::pmr::get_default_resource())
+        : m_entries(pResource) {}
     CSharedState(const CSharedState&) = delete;
     CSharedState& operator=(const CSharedState&) = delete;
 
@@ -37,10 +37,10 @@ public:
     }
     [[nodiscard]] std::optional<BoundaryValue>
     get(std::string_view name,
-        std::pmr::memory_resource* resource = std::pmr::get_default_resource()) const {
+        std::pmr::memory_resource* pResource = std::pmr::get_default_resource()) const {
         for (const auto& entry : m_entries)
             if (entry.m_name == name)
-                return copy(entry.m_value, resource);
+                return copy(entry.m_value, pResource);
         return {};
     }
     /// Remove the name and transfer its retained value to the caller. A moved
@@ -61,15 +61,15 @@ public:
 
 private:
     static bool valid(const BoundaryValue& value) noexcept {
-        if (const auto* object = std::get_if<CObjectHandle>(&value))
-            return static_cast<bool>(*object);
-        if (const auto* callable = std::get_if<CCallableHandle>(&value))
-            return static_cast<bool>(*callable);
+        if (const auto* pObject = std::get_if<CObjectHandle>(&value))
+            return static_cast<bool>(*pObject);
+        if (const auto* pCallable = std::get_if<CCallableHandle>(&value))
+            return static_cast<bool>(*pCallable);
         return !value.valueless_by_exception();
     }
-    static BoundaryValue copy(const BoundaryValue& value, std::pmr::memory_resource* resource) {
-        if (const auto* text = std::get_if<std::pmr::string>(&value))
-            return std::pmr::string(*text, resource);
+    static BoundaryValue copy(const BoundaryValue& value, std::pmr::memory_resource* pResource) {
+        if (const auto* pText = std::get_if<std::pmr::string>(&value))
+            return std::pmr::string(*pText, pResource);
         return value;
     }
     struct CEntry {

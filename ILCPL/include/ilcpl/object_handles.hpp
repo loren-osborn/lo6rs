@@ -39,9 +39,9 @@ struct CEntry {
     bool m_mutableAccess;
     std::shared_ptr<CEntry> m_pAnchor;
 };
-inline bool alive(const CEntry* entry) noexcept {
-    for (; entry; entry = entry->m_pAnchor.get())
-        if (!entry->m_pAddress)
+inline bool alive(const CEntry* pEntry) noexcept {
+    for (; pEntry; pEntry = pEntry->m_pAnchor.get())
+        if (!pEntry->m_pAddress)
             return false;
     return true;
 }
@@ -88,18 +88,18 @@ public:
     /// Exact access or an explicitly registered public base conversion.
     /// The handle keeps the original object's identity and ownership.
     template <class T> [[nodiscard]] T* getCompatible() const noexcept {
-        if (auto* exact = get<T>())
-            return exact;
+        if (auto* pExact = get<T>())
+            return pExact;
         if (!*this || (m_readonly && !std::is_const_v<T>))
             return nullptr;
         const auto target = type_id<std::remove_const_t<T>>();
         for (const auto& conversion : *m_pEntry->m_pBases) {
             if (conversion.m_source == m_pEntry->m_type && conversion.m_destination == target) {
-                const auto* address = conversion.m_pAdjust(m_pEntry->m_pAddress);
+                const auto* pAddress = conversion.m_pAdjust(m_pEntry->m_pAddress);
                 if constexpr (std::is_const_v<T>)
-                    return static_cast<T*>(address);
+                    return static_cast<T*>(pAddress);
                 else
-                    return static_cast<T*>(const_cast<void*>(address));
+                    return static_cast<T*>(const_cast<void*>(pAddress));
             }
         }
         return nullptr;
@@ -112,15 +112,15 @@ public:
         if (!*this || m_pEntry->m_ownership != ObjectOwnership::SHARED ||
             !m_pEntry->m_pOwner.use_count())
             return {};
-        if (auto* address = getCompatible<T>())
-            return std::shared_ptr<T>(m_pEntry->m_pOwner, address);
+        if (auto* pAddress = getCompatible<T>())
+            return std::shared_ptr<T>(m_pEntry->m_pOwner, pAddress);
         return {};
     }
 
 private:
     friend class CObjectRegistry;
-    CObjectHandle(std::shared_ptr<object_detail::CEntry> entry, bool readonly) noexcept
-        : m_pEntry(std::move(entry)), m_readonly(readonly) {}
+    CObjectHandle(std::shared_ptr<object_detail::CEntry> pEntry, bool readonly) noexcept
+        : m_pEntry(std::move(pEntry)), m_readonly(readonly) {}
     std::shared_ptr<object_detail::CEntry> m_pEntry;
     bool m_readonly = false;
 };
@@ -129,10 +129,10 @@ private:
 /// The memory resource must outlive the registry and every retained handle.
 class CObjectRegistry {
 public:
-    explicit CObjectRegistry(std::pmr::memory_resource* resource = std::pmr::get_default_resource())
-        : m_entries(resource),
+    explicit CObjectRegistry(std::pmr::memory_resource* pResource = std::pmr::get_default_resource())
+        : m_entries(pResource),
           m_pBases(std::allocate_shared<object_detail::BaseConversions>(
-              std::pmr::polymorphic_allocator<object_detail::BaseConversions>(resource))) {}
+              std::pmr::polymorphic_allocator<object_detail::BaseConversions>(pResource))) {}
     CObjectRegistry(const CObjectRegistry&) = delete;
     CObjectRegistry& operator=(const CObjectRegistry&) = delete;
     ~CObjectRegistry() {
@@ -152,8 +152,8 @@ public:
             if (conversion.m_source == type_id<D>() && conversion.m_destination == type_id<B>())
                 return;
         m_pBases->push_back(
-            {type_id<D>(), type_id<B>(), [](const void* address) noexcept -> const void* {
-                 return static_cast<const B*>(static_cast<const D*>(address));
+            {type_id<D>(), type_id<B>(), [](const void* pAddress) noexcept -> const void* {
+                 return static_cast<const B*>(static_cast<const D*>(pAddress));
              }});
     }
 
@@ -210,9 +210,9 @@ public:
     /// Recover a previously exposed exact-type object without inventing an
     /// ownership policy. A const-only registration cannot grant mutable access.
     template <class T> [[nodiscard]] CObjectHandle findRegistered(T& object) const noexcept {
-        const auto address = static_cast<const void*>(std::addressof(object));
+        const auto pAddress = static_cast<const void*>(std::addressof(object));
         for (const auto& entry : m_entries)
-            if (entry->m_pAddress == address && entry->m_type == type_id<std::remove_const_t<T>>() &&
+            if (entry->m_pAddress == pAddress && entry->m_type == type_id<std::remove_const_t<T>>() &&
                 object_detail::alive(entry.get()) && (std::is_const_v<T> || entry->m_mutableAccess))
                 return CObjectHandle(entry, std::is_const_v<T>);
         return {};
@@ -301,19 +301,19 @@ private:
         return m_entries.get_allocator().resource();
     }
     template <class T>
-    CObjectHandle expose(T& object, ObjectOwnership ownership, std::shared_ptr<const void> owner,
-                        std::shared_ptr<object_detail::CEntry> anchor = {}) {
+    CObjectHandle expose(T& object, ObjectOwnership ownership, std::shared_ptr<const void> pOwner,
+                        std::shared_ptr<object_detail::CEntry> pAnchor = {}) {
         static_assert(std::is_object_v<T> && !std::is_volatile_v<T> && !std::is_array_v<T>);
-        const auto address = static_cast<const void*>(std::addressof(object));
+        const auto pAddress = static_cast<const void*>(std::addressof(object));
         const auto type = type_id<std::remove_const_t<T>>();
         for (const auto& entry : m_entries) {
-            if (entry->m_pAddress != address || entry->m_type != type ||
+            if (entry->m_pAddress != pAddress || entry->m_type != type ||
                 !object_detail::alive(entry.get()))
                 continue;
             // A second ownership policy or unrelated shared control block cannot
             // silently change the original object's lifetime contract.
-            if (entry->m_ownership != ownership || entry->m_pAnchor != anchor ||
-                entry->m_pOwner.owner_before(owner) || owner.owner_before(entry->m_pOwner))
+            if (entry->m_ownership != ownership || entry->m_pAnchor != pAnchor ||
+                entry->m_pOwner.owner_before(pOwner) || pOwner.owner_before(entry->m_pOwner))
                 return {};
             entry->m_mutableAccess = entry->m_mutableAccess || !std::is_const_v<T>;
             return CObjectHandle(entry, std::is_const_v<T>);
@@ -322,8 +322,8 @@ private:
             return {};
         auto entry = std::allocate_shared<object_detail::CEntry>(
             std::pmr::polymorphic_allocator<object_detail::CEntry>(resource()),
-            object_detail::CEntry{++object_detail::last_id, type, address, ownership,
-                                 std::move(owner), m_pBases, !std::is_const_v<T>, std::move(anchor)});
+            object_detail::CEntry{++object_detail::last_id, type, pAddress, ownership,
+                                 std::move(pOwner), m_pBases, !std::is_const_v<T>, std::move(pAnchor)});
         m_entries.push_back(entry);
         return CObjectHandle(std::move(entry), std::is_const_v<T>);
     }

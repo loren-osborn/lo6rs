@@ -87,14 +87,14 @@ static int fails(int) {
 static BoundaryValue number(NumericStorage value, CNumericPreference preference = {}) {
     return CNumber{value, preference};
 }
-static BoundaryValue text(const char* value) {
-    return std::pmr::string(value);
+static BoundaryValue text(const char* pValue) {
+    return std::pmr::string(pValue);
 }
 static bool result_is(const COverloadCallResult& result, int value) {
     if (!result || !result.m_invocation.m_value)
         return false;
-    const auto* n = std::get_if<CNumber>(&*result.m_invocation.m_value);
-    return n && std::get<std::int64_t>(n->m_storage) == value;
+    const auto* pN = std::get_if<CNumber>(&*result.m_invocation.m_value);
+    return pN && std::get<std::int64_t>(pN->m_storage) == value;
 }
 
 int main() {
@@ -137,9 +137,9 @@ int main() {
     CHECK(resolve_overload(std::array{f, d}, args).m_error == InvocationError::AMBIGUOUS_OVERLOAD);
     args[0] = number(56.0L);
     CTypeNames names(catalog);
-    const auto* short_type = names.find("signed short int");
-    CHECK(short_type);
-    auto cast = cast_native(short_type->id(), args[0]);
+    const auto* pShortType = names.find("signed short int");
+    CHECK(pShortType);
+    auto cast = cast_native(pShortType->id(), args[0]);
     CHECK(cast && std::get<CNumber>(*cast.m_value).m_preference.m_nativeType == type_id<short>());
     args[0] = *cast.m_value;
     CHECK(result_is(invoke_overload(std::array{i, s, d}, args), 2));

@@ -69,8 +69,8 @@ int main() {
     CHECK(callback.invoke(std::array<BoundaryValue, 2>{CNull{}, arguments[1]}).m_argumentIndex == 0);
     CHECK(invoke_callable({}, {}).m_error == InvocationError::INVALID_CALLABLE);
     auto text =
-        make_callable([](std::span<const BoundaryValue>, std::pmr::memory_resource* resource) {
-            return CInvocationResult{BoundaryValue{std::pmr::string("56.0", resource)},
+        make_callable([](std::span<const BoundaryValue>, std::pmr::memory_resource* pResource) {
+            return CInvocationResult{BoundaryValue{std::pmr::string("56.0", pResource)},
                                     InvocationError::NONE,
                                     {},
                                     ConversionError::NONE};
@@ -89,10 +89,10 @@ int main() {
     CHECK(CScriptFunction<void()>::bind(types, text).invoke().m_error ==
           InvocationError::UNEXPECTED_RESULT);
     auto failed =
-        make_callable([](std::span<const BoundaryValue>, std::pmr::memory_resource* resource) {
+        make_callable([](std::span<const BoundaryValue>, std::pmr::memory_resource* pResource) {
             CInvocationResult result;
             result.m_error = InvocationError::SCRIPT_EXCEPTION;
-            result.m_message.emplace("script failed", resource);
+            result.m_message.emplace("script failed", pResource);
             return result;
         });
     auto error = CScriptFunction<int()>::bind(types, failed).invoke();
@@ -119,19 +119,19 @@ int main() {
     CHECK(echo.invoke(cell).m_value->id() == cell.id());
     auto echo_callback = CScriptFunction<CCallableHandle(CCallableHandle)>::bind(types, echo_handle);
     CHECK(echo_callback.invoke(first).m_value->id() == first.id());
-    auto state = std::make_shared<int>(0);
-    std::weak_ptr<int> lifetime = state;
-    auto counter = make_callable([state](std::span<const BoundaryValue>,
-                                         std::pmr::memory_resource*) { return number(++*state); });
-    state.reset();
+    auto pState = std::make_shared<int>(0);
+    std::weak_ptr<int> pLifetime = pState;
+    auto counter = make_callable([pState](std::span<const BoundaryValue>,
+                                         std::pmr::memory_resource*) { return number(++*pState); });
+    pState.reset();
     CHECK(functions.set("counter", counter));
     auto counter_copy = counter;
     counter = {};
-    CHECK(!lifetime.expired() && convert<int>(*invoke_callable(counter_copy, {}).m_value).m_value == 1);
+    CHECK(!pLifetime.expired() && convert<int>(*invoke_callable(counter_copy, {}).m_value).m_value == 1);
     CHECK(functions.remove("counter"));
     CHECK(convert<int>(*invoke_callable(counter_copy, {}).m_value).m_value == 2);
     counter_copy = {};
-    CHECK(lifetime.expired());
+    CHECK(pLifetime.expired());
     auto move_only = make_callable([count = std::make_unique<int>(0)](
                                        std::span<const BoundaryValue>, std::pmr::memory_resource*) {
         return number(++*count);

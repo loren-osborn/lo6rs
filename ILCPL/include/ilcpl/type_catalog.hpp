@@ -46,8 +46,8 @@ public:
 
 private:
     constexpr CNativeType(CTypeId id, TypeKind kind, const CNativeType* pComponent = nullptr,
-                          bool isConst = false, bool is_volatile = false) noexcept
-        : m_id(id), m_kind(kind), m_pComponent(pComponent), m_const(isConst), m_volatile(is_volatile) {}
+                          bool is_const = false, bool is_volatile = false) noexcept
+        : m_id(id), m_kind(kind), m_pComponent(pComponent), m_const(is_const), m_volatile(is_volatile) {}
 
     CTypeId m_id;
     TypeKind m_kind;

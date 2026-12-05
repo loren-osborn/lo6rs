@@ -41,7 +41,7 @@ using the returned pointer.
 ```cpp
 objects.registerBase<CDerived, CBase>();
 auto derived = objects.make<CDerived>();
-auto* base = derived.getCompatible<CBase>();
+auto* pBase = derived.getCompatible<CBase>();
 ```
 
 `getCompatible<T>()` additionally accepts explicitly registered public,

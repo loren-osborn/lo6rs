@@ -43,12 +43,12 @@ static std::shared_ptr<CItem> create_shared(int n) {
 static std::shared_ptr<CItem> empty_shared() {
     return {};
 }
-static std::shared_ptr<CItem> shared_source;
+static std::shared_ptr<CItem> pSharedSource;
 static std::shared_ptr<const CItem> get_const_shared() {
-    return shared_source;
+    return pSharedSource;
 }
 static std::shared_ptr<CItem> getShared() {
-    return shared_source;
+    return pSharedSource;
 }
 struct CSharedBase {
     int value = 8;
@@ -57,29 +57,29 @@ struct CSharedPrefix {
     int prefix = 1;
 };
 struct CSharedDerived : CSharedPrefix, CSharedBase {};
-static std::shared_ptr<CSharedBase> saved_base;
+static std::shared_ptr<CSharedBase> pSavedBase;
 static int shared_calls = 0;
-static int retain_shared(std::shared_ptr<CSharedBase> object) {
+static int retain_shared(std::shared_ptr<CSharedBase> pObject) {
     ++shared_calls;
-    saved_base = std::move(object);
-    return saved_base ? saved_base->value : -1;
+    pSavedBase = std::move(pObject);
+    return pSavedBase ? pSavedBase->value : -1;
 }
-static int read_const_shared(std::shared_ptr<const CSharedBase> object) {
+static int read_const_shared(std::shared_ptr<const CSharedBase> pObject) {
     ++shared_calls;
-    return object ? object->value : -1;
+    return pObject ? pObject->value : -1;
 }
-static int read_exact_shared(std::shared_ptr<CSharedDerived> object) {
+static int read_exact_shared(std::shared_ptr<CSharedDerived> pObject) {
     ++shared_calls;
-    return object ? object->value + 1 : -1;
+    return pObject ? pObject->value + 1 : -1;
 }
-static std::shared_ptr<CSharedDerived> echo_shared(std::shared_ptr<CSharedDerived> object) {
-    return object;
+static std::shared_ptr<CSharedDerived> echo_shared(std::shared_ptr<CSharedDerived> pObject) {
+    return pObject;
 }
 struct CSharedConsumer {
     std::shared_ptr<CSharedBase> value;
-    explicit CSharedConsumer(std::shared_ptr<CSharedBase> object) : value(std::move(object)) {}
-    int read(std::shared_ptr<const CSharedBase> object) const {
-        return object ? object->value : -1;
+    explicit CSharedConsumer(std::shared_ptr<CSharedBase> pObject) : value(std::move(pObject)) {}
+    int read(std::shared_ptr<const CSharedBase> pObject) const {
+        return pObject ? pObject->value : -1;
     }
 };
 struct CFactory {
@@ -92,18 +92,18 @@ struct CFactory {
 };
 static CObjectHandle result_handle(const CInvocationResult& result) {
     if (result && result.m_value)
-        if (const auto* handle = std::get_if<CObjectHandle>(&*result.m_value))
-            return *handle;
+        if (const auto* pHandle = std::get_if<CObjectHandle>(&*result.m_value))
+            return *pHandle;
     return {};
 }
 int main() {
     int destroyed = 0;
     CObjectRegistry objects;
     CTypeCatalog types;
-    std::unique_ptr<CItem> source = std::make_unique<CItem>(destroyed, 7);
-    auto* address = source.get();
-    auto handle = objects.adopt(source);
-    CHECK(handle && !source && handle.get<CItem>() == address &&
+    std::unique_ptr<CItem> pSource = std::make_unique<CItem>(destroyed, 7);
+    auto* address = pSource.get();
+    auto handle = objects.adopt(pSource);
+    CHECK(handle && !pSource && handle.get<CItem>() == address &&
           handle.ownership() == ObjectOwnership::EXCLUSIVE);
     auto view = handle.asConst();
     const auto cell = CMethod::bind<&CItem::cell, ReturnLifetime::RECEIVER>(types);
@@ -119,16 +119,16 @@ int main() {
         CHECK(!objects.takeUnique<CItem>(handle));
         CHECK(handle && alias);
     }
-    auto result = objects.takeUnique<CItem>(handle);
-    CHECK(result.get() == address && !handle && !view && !alias && destroyed == 0);
+    auto pResult = objects.takeUnique<CItem>(handle);
+    CHECK(pResult.get() == address && !handle && !view && !alias && destroyed == 0);
     CHECK(!objects.takeUnique<CItem>(handle));
-    auto moved_back = objects.adopt(result);
-    CHECK(moved_back && moved_back.id() != handle.id() && !result);
+    auto moved_back = objects.adopt(pResult);
+    CHECK(moved_back && moved_back.id() != handle.id() && !pResult);
     CHECK(!handle && !alias);
     moved_back = {};
     objects.collect();
     CHECK(destroyed == 1);
-    CHECK(!objects.adopt(result));
+    CHECK(!objects.adopt(pResult));
     {
         auto unique = std::make_unique<CItem>(destroyed, 9);
         auto borrowed = objects.borrow(*unique);
@@ -142,11 +142,11 @@ int main() {
     ordinary = {};
     objects.collect();
     CHECK(destroyed == 3);
-    auto shared = std::make_shared<CItem>(destroyed, 11);
-    auto shared_handle = objects.share(shared);
+    auto pShared = std::make_shared<CItem>(destroyed, 11);
+    auto shared_handle = objects.share(pShared);
     CHECK(!objects.takeUnique<CItem>(shared_handle));
     shared_handle = {};
-    shared.reset();
+    pShared.reset();
     objects.collect();
     CHECK(destroyed == 4);
     const auto factory = CFunction::bind<&create>(types);
@@ -159,9 +159,9 @@ int main() {
     auto returned = result_handle(factory.invoke(objects, argument));
     CHECK(returned && returned.ownership() == ObjectOwnership::EXCLUSIVE &&
           returned.get<CItem>()->value == 23);
-    auto extracted = objects.takeUnique<CItem>(returned);
-    CHECK(extracted && !returned && factory_destroyed == 0);
-    extracted.reset();
+    auto pExtracted = objects.takeUnique<CItem>(returned);
+    CHECK(pExtracted && !returned && factory_destroyed == 0);
+    pExtracted.reset();
     CHECK(factory_destroyed == 1);
     auto null_result = nothing.invoke(objects, {});
     CHECK(null_result && null_result.m_value && std::holds_alternative<CNull>(*null_result.m_value));
@@ -186,14 +186,14 @@ int main() {
     CHECK(factory_destroyed == 3);
     auto shared_null = shared_nothing.invoke(objects, {});
     CHECK(shared_null && shared_null.m_value && std::holds_alternative<CNull>(*shared_null.m_value));
-    shared_source = create_shared(42);
-    auto original_shared = objects.share(shared_source);
+    pSharedSource = create_shared(42);
+    auto original_shared = objects.share(pSharedSource);
     auto same = result_handle(existing_factory.invoke(objects, {}));
     auto readonly = result_handle(const_factory.invoke(objects, {}));
     CHECK(same && same.id() == original_shared.id());
     CHECK(readonly && readonly.id() == same.id() && readonly.isConst());
     CHECK(!readonly.get<CItem>() && readonly.get<const CItem>()->value == 42);
-    shared_source.reset();
+    pSharedSource.reset();
     same = {};
     original_shared = {};
     objects.collect();
@@ -207,33 +207,33 @@ int main() {
     objects.collect();
     CHECK(factory_destroyed == 5);
 
-    shared_source = create_shared(9);
-    auto borrowed_conflict = objects.borrow(*shared_source);
+    pSharedSource = create_shared(9);
+    auto borrowed_conflict = objects.borrow(*pSharedSource);
     CHECK(existing_factory.invoke(objects, {}).m_error == InvocationError::INVALID_RETURN_LIFETIME);
     CHECK(borrowed_conflict && objects.invalidate(borrowed_conflict));
-    shared_source.reset();
+    pSharedSource.reset();
     CHECK(factory_destroyed == 6);
     // An alias of an empty shared_ptr has an address but does not own it.
     CItem unmanaged(factory_destroyed, 10);
-    shared_source = std::shared_ptr<CItem>(std::shared_ptr<CItem>{}, &unmanaged);
+    pSharedSource = std::shared_ptr<CItem>(std::shared_ptr<CItem>{}, &unmanaged);
     CHECK(existing_factory.invoke(objects, {}).m_error == InvocationError::INVALID_RETURN_LIFETIME);
-    shared_source.reset();
+    pSharedSource.reset();
     const auto retain = CFunction::bind<&retain_shared>(types);
     const auto read = CFunction::bind<&read_const_shared>(types);
     const auto exact = CFunction::bind<&read_exact_shared>(types);
     const auto echo = CFunction::bind<&echo_shared>(types);
     const auto construct = CConstructor::bind<CSharedConsumer, std::shared_ptr<CSharedBase>>(types);
     const auto read_method = CMethod::bind<&CSharedConsumer::read>(types);
-    auto native_shared = std::make_shared<CSharedDerived>();
-    std::weak_ptr<CSharedDerived> weak = native_shared;
-    auto shared_derived = objects.share(native_shared);
+    auto pNativeShared = std::make_shared<CSharedDerived>();
+    std::weak_ptr<CSharedDerived> pWeak = pNativeShared;
+    auto shared_derived = objects.share(pNativeShared);
     std::array<BoundaryValue, 1> shared_arg{shared_derived};
     CHECK(!retain.invoke(objects, shared_arg) && shared_calls == 0);
     objects.registerBase<CSharedDerived, CSharedBase>();
     CHECK(retain.invoke(shared_arg).m_error == InvocationError::MISSING_OBJECT_REGISTRY);
     CHECK(retain.invoke(objects, shared_arg) && shared_calls == 1);
-    CHECK(saved_base.get() == static_cast<CSharedBase*>(native_shared.get()));
-    CHECK(!saved_base.owner_before(native_shared) && !native_shared.owner_before(saved_base));
+    CHECK(pSavedBase.get() == static_cast<CSharedBase*>(pNativeShared.get()));
+    CHECK(!pSavedBase.owner_before(pNativeShared) && !pNativeShared.owner_before(pSavedBase));
     CHECK(result_handle(echo.invoke(objects, shared_arg)).id() == shared_derived.id());
     CHECK(read.invoke(objects, std::array<BoundaryValue, 1>{shared_derived.asConst()}));
     CHECK(!retain.invoke(objects, std::array<BoundaryValue, 1>{shared_derived.asConst()}));
@@ -246,28 +246,28 @@ int main() {
     CHECK(qualified && qualified.m_value &&
           std::get<std::int64_t>(std::get<CNumber>(*qualified.m_value).m_storage) == 8);
     auto constructed = result_handle(construct.invoke(objects, shared_arg));
-    CHECK(constructed && constructed.get<CSharedConsumer>()->value == saved_base);
+    CHECK(constructed && constructed.get<CSharedConsumer>()->value == pSavedBase);
     CHECK(read_method.invoke(objects, constructed, shared_arg));
     auto owned = objects.make<CSharedDerived>();
     CSharedDerived external;
     auto borrowed = objects.borrow(external);
     auto unique = std::make_unique<CSharedDerived>();
     auto exclusive = objects.adopt(unique);
-    auto dependent = objects.alias(shared_derived, native_shared->prefix);
+    auto dependent = objects.alias(shared_derived, pNativeShared->prefix);
     const auto before = shared_calls;
     for (auto bad : {owned, borrowed, exclusive, dependent, CObjectHandle{}})
         CHECK(!retain.invoke(objects, std::array<BoundaryValue, 1>{bad}));
     CHECK(shared_calls == before);
     CHECK(objects.invalidate(borrowed));
     CHECK(!retain.invoke(objects, shared_arg, CConversionPolicy{-1}));
-    native_shared.reset();
+    pNativeShared.reset();
     shared_arg[0] = CNull{};
     shared_derived = {};
     dependent = {};
     constructed = {};
     objects.collect();
-    CHECK(!weak.expired() && saved_base);
-    CHECK(retain.invoke(objects, std::array<BoundaryValue, 1>{CNull{}}) && !saved_base);
-    CHECK(weak.expired());
+    CHECK(!pWeak.expired() && pSavedBase);
+    CHECK(retain.invoke(objects, std::array<BoundaryValue, 1>{CNull{}}) && !pSavedBase);
+    CHECK(pWeak.expired());
     return 0;
 }

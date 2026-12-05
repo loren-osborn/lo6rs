@@ -88,8 +88,8 @@ template <class F> class CTargetModel final : public CTarget {
 public:
     template <class U> explicit CTargetModel(U&& callable) : m_callable(std::forward<U>(callable)) {}
     CInvocationResult invoke(std::span<const BoundaryValue> arguments,
-                            std::pmr::memory_resource* resource) override {
-        return std::invoke(m_callable, arguments, resource);
+                            std::pmr::memory_resource* pResource) override {
+        return std::invoke(m_callable, arguments, pResource);
     }
 
 private:
@@ -97,10 +97,10 @@ private:
 };
 inline CallableId last_id = 0;
 struct CAccess {
-    static CCallableHandle create(std::shared_ptr<CTarget> target) noexcept {
+    static CCallableHandle create(std::shared_ptr<CTarget> pTarget) noexcept {
         if (last_id == std::numeric_limits<CallableId>::max())
             return {};
-        return CCallableHandle(std::move(target), ++last_id);
+        return CCallableHandle(std::move(pTarget), ++last_id);
     }
     static std::shared_ptr<CTarget> target(const CCallableHandle& handle) noexcept {
         return handle.m_pTarget;
@@ -117,10 +117,10 @@ inline CInvocationResult failure(InvocationError error) {
 template <class F>
 [[nodiscard]] CCallableHandle
 make_callable(F&& callable,
-              std::pmr::memory_resource* resource = std::pmr::get_default_resource()) {
+              std::pmr::memory_resource* pResource = std::pmr::get_default_resource()) {
     using Model = callable_detail::CTargetModel<std::decay_t<F>>;
     return callable_detail::CAccess::create(std::allocate_shared<Model>(
-        std::pmr::polymorphic_allocator<Model>(resource), std::forward<F>(callable)));
+        std::pmr::polymorphic_allocator<Model>(pResource), std::forward<F>(callable)));
 }
 
 [[nodiscard]] inline CInvocationResult
@@ -146,8 +146,8 @@ invoke_callable(const CCallableHandle& callable, std::span<const BoundaryValue> 
 class CCallableDirectory {
 public:
     explicit CCallableDirectory(
-        std::pmr::memory_resource* resource = std::pmr::get_default_resource())
-        : m_entries(resource) {}
+        std::pmr::memory_resource* pResource = std::pmr::get_default_resource())
+        : m_entries(pResource) {}
     bool set(std::string_view name, CCallableHandle handle) {
         if (name.empty() || !handle)
             return false;
@@ -208,7 +208,7 @@ inline CNativeCallStatus status(CInvocationResult&& result) {
 
 template <class R>
 CNativeCallResult<R> convert_return(CInvocationResult result, CConversionPolicy policy,
-                                   [[maybe_unused]] std::pmr::memory_resource* resource) {
+                                   [[maybe_unused]] std::pmr::memory_resource* pResource) {
     CNativeCallResult<R> native;
     static_cast<CNativeCallStatus&>(native) = status(std::move(result));
     if (!native)
@@ -224,7 +224,7 @@ CNativeCallResult<R> convert_return(CInvocationResult result, CConversionPolicy 
         if constexpr (std::is_same_v<R, std::pmr::string>) {
             const auto converted = convert<std::string_view>(*result.m_value, policy);
             if (converted)
-                native.m_value.emplace(*converted.m_value, resource);
+                native.m_value.emplace(*converted.m_value, pResource);
             else {
                 native.m_error = InvocationError::RETURN_CONVERSION;
                 native.m_conversionError = converted.m_error;
@@ -256,17 +256,17 @@ template <class R, class... Args> class CScriptFunction<R(Args...)> {
 public:
     static CScriptFunction
     bind(CTypeCatalog& types, CCallableHandle callable, CConversionPolicy policy = {},
-         std::pmr::memory_resource* resource = std::pmr::get_default_resource()) {
+         std::pmr::memory_resource* pResource = std::pmr::get_default_resource()) {
         registerTypes(types);
-        return CScriptFunction(std::move(callable), nullptr, {}, policy, resource);
+        return CScriptFunction(std::move(callable), nullptr, {}, policy, pResource);
     }
     /// The directory must outlive this wrapper. Names are resolved on every call.
     static CScriptFunction
     bindNamed(CTypeCatalog& types, const CCallableDirectory& directory, std::string_view name,
                CConversionPolicy policy = {},
-               std::pmr::memory_resource* resource = std::pmr::get_default_resource()) {
+               std::pmr::memory_resource* pResource = std::pmr::get_default_resource()) {
         registerTypes(types);
-        return CScriptFunction({}, &directory, name, policy, resource);
+        return CScriptFunction({}, &directory, name, policy, pResource);
     }
     [[nodiscard]] const CFunctionSignature& signature() const noexcept {
         return m_signature;
@@ -301,11 +301,11 @@ private:
         types.registerType<R>();
         (types.registerType<Args>(), ...);
     }
-    CScriptFunction(CCallableHandle callable, const CCallableDirectory* directory,
+    CScriptFunction(CCallableHandle callable, const CCallableDirectory* pDirectory,
                    std::string_view name, CConversionPolicy policy,
-                   std::pmr::memory_resource* resource)
-        : m_callable(std::move(callable)), m_pDirectory(directory), m_name(name, resource),
-          m_policy(policy), m_pResource(resource) {}
+                   std::pmr::memory_resource* pResource)
+        : m_callable(std::move(callable)), m_pDirectory(pDirectory), m_name(name, pResource),
+          m_policy(policy), m_pResource(pResource) {}
     static inline constexpr std::array<CParameter, sizeof...(Args)> m_parameters{
         {{&native_type<Args>()}...}};
     static inline constexpr CFunctionSignature m_signature{&native_type<R>(), m_parameters, false};

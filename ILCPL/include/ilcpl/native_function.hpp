@@ -81,7 +81,7 @@ inline constexpr bool direct_type =
     std::is_same_v<T, std::string_view> || std::is_same_v<T, std::nullptr_t> ||
     std::is_same_v<T, CObjectHandle> || std::is_same_v<T, CCallableHandle> || RegisteredEnum<T>;
 
-template <class T> BoundaryValue to_boundary(T value, std::pmr::memory_resource* resource) {
+template <class T> BoundaryValue to_boundary(T value, std::pmr::memory_resource* pResource) {
     if constexpr (RegisteredEnum<T>) {
         using Integer = std::underlying_type_t<T>;
         using Transport =
@@ -94,7 +94,7 @@ template <class T> BoundaryValue to_boundary(T value, std::pmr::memory_resource*
     } else if constexpr (std::is_same_v<T, CObjectHandle> || std::is_same_v<T, CCallableHandle>) {
         return value;
     } else if constexpr (std::is_same_v<T, std::string_view>) {
-        return std::pmr::string(value, resource);
+        return std::pmr::string(value, pResource);
     } else if constexpr (std::is_same_v<T, std::nullptr_t>) {
         return CNull{};
     } else if constexpr (std::is_same_v<T, bool>) {
@@ -121,12 +121,12 @@ template <class T> BoundaryValue to_boundary(T value, std::pmr::memory_resource*
 // Native enum results must denote an actual declared member. Keep the typed
 // value until the destination binding chooses its own representation.
 inline bool valid_boundary_enum(const BoundaryValue& value) noexcept {
-    const auto* member = std::get_if<CEnumerationValue>(&value);
-    return !member || !member->m_name.empty();
+    const auto* pMember = std::get_if<CEnumerationValue>(&value);
+    return !pMember || !pMember->m_name.empty();
 }
 
-template <class T> CInvocationResult return_value(T value, std::pmr::memory_resource* resource) {
-    auto boundary = to_boundary<T>(value, resource);
+template <class T> CInvocationResult return_value(T value, std::pmr::memory_resource* pResource) {
+    auto boundary = to_boundary<T>(value, pResource);
     if (!valid_boundary_enum(boundary))
         return {{}, InvocationError::RETURN_CONVERSION, {}, ConversionError::INVALID_ENUM};
     return {std::move(boundary), InvocationError::NONE, {}, ConversionError::NONE};
@@ -138,20 +138,20 @@ template <class T> CArgumentMatch assess(const BoundaryValue& value, CConversion
     if (!converted)
         return match;
     if constexpr (std::is_arithmetic_v<T> && !std::is_same_v<T, bool>) {
-        const auto* number = std::get_if<CNumber>(&value);
-        const auto* text = std::get_if<std::pmr::string>(&value);
+        const auto* pNumber = std::get_if<CNumber>(&value);
+        const auto* pText = std::get_if<std::pmr::string>(&value);
         // Integer-shaped strings prefer integer destinations if no string overload exists.
         if constexpr (std::is_floating_point_v<T>) {
-            if (text && conversion_detail::decimal_grammar(conversion_detail::trim(*text), true))
+            if (pText && conversion_detail::decimal_grammar(conversion_detail::trim(*pText), true))
                 match.m_score.m_notationPenalty = 1;
         }
         std::optional<unsigned> width;
-        if (number) {
-            const auto category = number->m_preference.m_category;
+        if (pNumber) {
+            const auto category = pNumber->m_preference.m_category;
             if (category == NumericCategory::UNSPECIFIED ||
                 (std::is_floating_point_v<T> && category == NumericCategory::FLOATING_POINT) ||
                 (std::is_integral_v<T> && category != NumericCategory::FLOATING_POINT))
-                width = number->m_preference.m_widthBits;
+                width = pNumber->m_preference.m_widthBits;
         }
         // Use a real source width when available, otherwise conventional int width.
         // There is no default floating width: an exact float/double tie stays ambiguous.
@@ -201,15 +201,15 @@ template <class T> struct CArgument {
                 if (std::holds_alternative<CNull>(value))
                     return {success(static_cast<Storage>(nullptr), ConversionRank::LOSSLESS), {}};
             }
-            if (const auto* handle = std::get_if<CObjectHandle>(&value)) {
-                if (auto* address = handle->template getCompatible<Target>()) {
+            if (const auto* pHandle = std::get_if<CObjectHandle>(&value)) {
+                if (auto* pAddress = pHandle->template getCompatible<Target>()) {
                     const auto rank =
-                        handle->type() != type_id<std::remove_const_t<Target>>()
+                        pHandle->type() != type_id<std::remove_const_t<Target>>()
                             ? ConversionRank::LOSSLESS
-                        : (pointer || reference) && std::is_const_v<Target> && !handle->isConst()
+                        : (pointer || reference) && std::is_const_v<Target> && !pHandle->isConst()
                             ? ConversionRank::PROMOTION
                             : ConversionRank::PREFERRED;
-                    return {success(address, rank), *handle};
+                    return {success(pAddress, rank), *pHandle};
                 }
             }
             return {failure<Storage>(ConversionError::INCOMPATIBLE), {}};
@@ -254,14 +254,14 @@ template <class T> struct CArgument<std::shared_ptr<T>> {
             return {failure<Storage>(ConversionError::INVALID_POLICY), {}};
         if (std::holds_alternative<CNull>(value))
             return {success(Storage{}, ConversionRank::LOSSLESS), {}};
-        if (const auto* handle = std::get_if<CObjectHandle>(&value)) {
-            if (auto object = handle->template getShared<T>()) {
-                const auto rank = handle->type() != type_id<std::remove_const_t<T>>()
+        if (const auto* pHandle = std::get_if<CObjectHandle>(&value)) {
+            if (auto object = pHandle->template getShared<T>()) {
+                const auto rank = pHandle->type() != type_id<std::remove_const_t<T>>()
                                       ? ConversionRank::LOSSLESS
-                                  : std::is_const_v<T> && !handle->isConst()
+                                  : std::is_const_v<T> && !pHandle->isConst()
                                       ? ConversionRank::PROMOTION
                                       : ConversionRank::PREFERRED;
-                return {success(std::move(object), rank), *handle};
+                return {success(std::move(object), rank), *pHandle};
             }
         }
         return {failure<Storage>(ConversionError::INCOMPATIBLE), {}};
@@ -362,19 +362,19 @@ template <class R, ReturnLifetime Lifetime>
 CInvocationResult reference_result(CObjectRegistry& objects, R value,
                                   const CObjectHandle& receiver = {}) {
     static_assert(indirect_return<R> && Lifetime != ReturnLifetime::NONE);
-    auto* address = [&] {
+    auto* pAddress = [&] {
         if constexpr (std::is_pointer_v<R>)
             return value;
         else
             return std::addressof(value);
     }();
-    if (!address)
+    if (!pAddress)
         return {BoundaryValue{CNull{}}, InvocationError::NONE, {}, ConversionError::NONE};
     auto handle = [&] {
         if constexpr (Lifetime == ReturnLifetime::RECEIVER)
-            return objects.alias(receiver, *address);
+            return objects.alias(receiver, *pAddress);
         else
-            return objects.findRegistered(*address);
+            return objects.findRegistered(*pAddress);
     }();
     if (!handle)
         return failure(InvocationError::INVALID_RETURN_LIFETIME);
@@ -440,12 +440,12 @@ struct CFreeFunctionBinding : CSignature<R, Noexcept, Args...> {
         CSignature<R, Noexcept, Args...>::registerTypes(catalog);
         catalog.registerType<decltype(Function)>();
     }
-    static CInvocationResult invoke(CObjectRegistry* objects,
+    static CInvocationResult invoke(CObjectRegistry* pObjects,
                                    std::span<const BoundaryValue> arguments,
-                                   CConversionPolicy policy, std::pmr::memory_resource* resource) {
+                                   CConversionPolicy policy, std::pmr::memory_resource* pResource) {
         if (arguments.size() != sizeof...(Args))
             return failure(InvocationError::WRONG_ARITY);
-        if (requires_registry && !objects)
+        if (requires_registry && !pObjects)
             return failure(InvocationError::MISSING_OBJECT_REGISTRY);
         auto callable = [&](auto&&... args) -> CInvocationResult {
             if constexpr (std::is_void_v<R>) {
@@ -453,16 +453,16 @@ struct CFreeFunctionBinding : CSignature<R, Noexcept, Args...> {
                 return {};
             } else if constexpr (function_detail::direct_type<R>) {
                 return function_detail::return_value<R>(
-                    Function(std::forward<decltype(args)>(args)...), resource);
+                    Function(std::forward<decltype(args)>(args)...), pResource);
             } else if constexpr (indirect_return<R>) {
                 return reference_result<R, Lifetime>(
-                    *objects, Function(std::forward<decltype(args)>(args)...));
+                    *pObjects, Function(std::forward<decltype(args)>(args)...));
             } else {
-                return owned_result<R>(*objects, Function(std::forward<decltype(args)>(args)...));
+                return owned_result<R>(*pObjects, Function(std::forward<decltype(args)>(args)...));
             }
         };
-        if (objects)
-            return object_call_detail::invoke<Args...>(*objects, callable, arguments, policy);
+        if (pObjects)
+            return object_call_detail::invoke<Args...>(*pObjects, callable, arguments, policy);
 #if defined(__cpp_exceptions) || defined(_CPPUNWIND)
         try {
             return call<Args...>(callable, arguments, policy, std::index_sequence_for<Args...>{});
@@ -507,22 +507,22 @@ public:
     }
     [[nodiscard]] CInvocationResult
     invoke(std::span<const BoundaryValue> arguments, CConversionPolicy policy = {},
-           std::pmr::memory_resource* resource = std::pmr::get_default_resource()) const {
-        return m_pInvoke(nullptr, arguments, policy, resource);
+           std::pmr::memory_resource* pResource = std::pmr::get_default_resource()) const {
+        return m_pInvoke(nullptr, arguments, policy, pResource);
     }
     [[nodiscard]] CInvocationResult
     invoke(CObjectRegistry& objects, std::span<const BoundaryValue> arguments,
            CConversionPolicy policy = {},
-           std::pmr::memory_resource* resource = std::pmr::get_default_resource()) const {
-        return m_pInvoke(&objects, arguments, policy, resource);
+           std::pmr::memory_resource* pResource = std::pmr::get_default_resource()) const {
+        return m_pInvoke(&objects, arguments, policy, pResource);
     }
 
 private:
     using Invoker = CInvocationResult (*)(CObjectRegistry*, std::span<const BoundaryValue>,
                                          CConversionPolicy, std::pmr::memory_resource*);
     using Assessor = CArgumentMatch (*)(std::size_t, const BoundaryValue&, CConversionPolicy);
-    CFunction(const CFunctionSignature* signature, Invoker invoke, Assessor assess) noexcept
-        : m_pSignature(signature), m_pInvoke(invoke), m_pAssess(assess) {}
+    CFunction(const CFunctionSignature* pSignature, Invoker pInvoke, Assessor pAssess) noexcept
+        : m_pSignature(pSignature), m_pInvoke(pInvoke), m_pAssess(pAssess) {}
     const CFunctionSignature* m_pSignature;
     Invoker m_pInvoke;
     Assessor m_pAssess;
