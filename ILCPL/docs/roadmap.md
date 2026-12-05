@@ -37,11 +37,11 @@ invocation features in vertical slices as later milestones require them.
 | Item | Milestone | Acceptance evidence | Status |
 |---|---|---|---|
 | C1 | Native handles and lifetime | Non-reused identities, constness, ownership and expiry tested. | Initial scope complete: exact types and explicit borrowed invalidation. |
-| C2 | Member functions and constructors | Ordinary native objects can be constructed and called without CObject. | Initial scope complete: exact receiver types, primitive and handle arguments, owned class results. |
+| C2 | Member functions and constructors | Ordinary native objects can be constructed and called without CObject. | Initial scope complete: exact receiver types, primitive, registered enum and handle arguments, owned class results. |
 | C3 | Member lookup and introspection | One exposed method per overload set, properties and read-only class query. | Initial scope complete: exact-type interfaces; inheritance still pending. |
-| C4 | Reverse invocation and callables | Signature-checked calls in both directions using a simulated binding. | Initial scope complete: typed direct values and retained handles. |
+| C4 | Reverse invocation and callables | Signature-checked calls in both directions using a simulated binding. | Initial scope complete: typed direct values (including registered enums) and retained handles. |
 | C5 | Error translation | Structured errors independent of C++ exceptions and native script error translation; define reverse-call failure policy before C4 requires it. | Neutral contract and actual Node translation tested; other engine mappings follow C6. |
-| C6 | Actual scripting bindings | Duktape, Lua and Node/V8 individually pass shared behavioral tests; application bindings remain possible. | In progress: Node-API direct values, callbacks, proxies, numeric casts and error tests pass. Duktape and Lua pending. |
+| C6 | Actual scripting bindings | Duktape, Lua and Node/V8 individually pass shared behavioral tests; application bindings remain possible. | In progress: Node-API direct values, callbacks, proxies, numeric casts, enum round trips and error tests pass. Duktape and Lua pending. |
 | C7 | Shared state and advanced argument handling | Cross-language shared values, deferred destruction, mutable references and ownership transfer. | In progress: neutral shared state, native reference cells, deferred destruction and two cooperating Node bindings; unique-ownership transfer and actual cross-engine tests pending. |
 
 Phase C remains in progress. Native MSVC and Apple Clang qualification is

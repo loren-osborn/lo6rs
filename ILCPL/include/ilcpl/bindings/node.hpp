@@ -421,6 +421,8 @@ inline bool Binding::write(const BoundaryValue& input, napi_value& output) const
         return napi_get_boolean(env, *value, &output) == napi_ok;
     if (const auto* value = std::get_if<std::pmr::string>(&input))
         return napi_create_string_utf8(env, value->data(), value->size(), &output) == napi_ok;
+    if (const auto* member = std::get_if<EnumerationValue>(&input))
+        return !member->name.empty() && napi_create_string_utf8(env, member->name.data(), member->name.size(), &output) == napi_ok;
     if (const auto* value = std::get_if<Number>(&input)) {
         constexpr std::int64_t safe = 9007199254740991LL;
         if (const auto* integer = std::get_if<std::int64_t>(&value->storage); integer && (*integer < -safe || *integer > safe))

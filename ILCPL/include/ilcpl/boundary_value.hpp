@@ -8,6 +8,7 @@
 #include <memory_resource>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <variant>
 
 namespace ilcpl {
@@ -64,6 +65,9 @@ struct Null {};
 struct EnumerationValue {
     TypeId type;
     std::variant<std::int64_t, std::uint64_t> value;
+    // Optional symbolic name from static, application-registered metadata.
+    // The name is presentation metadata, never authoritative for conversion.
+    std::string_view name = {};
 };
 
 /// Direct boundary values and retained native object/callable handles. Omitted

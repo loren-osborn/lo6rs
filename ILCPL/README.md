@@ -8,14 +8,17 @@ It is currently developed in the LO6RS repository as an in-tree component,
 not a separately distributed dependency. ILCPL does not depend on LO6RS or
 its type system, allocation utilities, reflection, or serialization facilities.
 
-**Status:** project foundation, exact native type identity and structural registration, canonical names, direct boundary values and initial primitive/enum conversions and registered native functions and primitive overload resolution (B7).
-Object handles, reverse calls and scripting bindings are not yet implemented. Existing LO6RS
-invocation continues to use its existing implementation until migration.
+**Status:** Phase B complete for initial native invocation; Phase C in progress.
+Native handles, member functions, constructors, reverse calls, registered enum
+signatures and the initial Node/V8 binding are implemented. Lua, Duktape and
+advanced native object semantics remain outstanding. Existing LO6RS invocation
+continues to use its existing implementation until migration.
 
 ## Build and test
 
 Requires a C++20 compiler and CMake 3.20 or later. No external library or
-scripting SDK is required for the current core or tests.
+scripting SDK is required for the core or its standalone unit tests. Optional
+Node integration tests require a matching SDK.
 
 From this directory:
 

@@ -38,7 +38,7 @@ lookup closure.
 `ScriptFunction<R(Args...)>` records native signature metadata, marshals direct
 native arguments with their exact numeric preferences and applies the same
 conversion policy to results as native argument binding. It supports direct
-primitives and already retained object/callable handles, plus an owning
+primitives, registered enums and already retained object/callable handles, plus an owning
 `std::pmr::string` result. A string-view result is deliberately not supported
 because the script's temporary boundary result would expire. Void requires
 an absent result; null is distinct. General native reference returns, raw C++

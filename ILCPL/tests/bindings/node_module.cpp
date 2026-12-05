@@ -8,6 +8,13 @@
 #endif
 #endif
 using namespace ilcpl;
+enum class Behavior : unsigned { idle = 0, feeding = 16 };
+template <> struct ilcpl::EnumTraits<Behavior> {
+    static constexpr std::array members{
+        EnumMember{Behavior::idle, "IDLE", "Idle"},
+        EnumMember{Behavior::feeding, "FEEDING", "Feeding"}};
+};
+static Behavior echo_behavior(Behavior value) { return value; }
 static int increment(int value) { return value + 1; }
 static int integer_choice(int) { return 1; }
 static int floating_choice(double) { return 2; }
@@ -41,6 +48,19 @@ static napi_value initialize(napi_env env, napi_value exports) {
         return binding->write(BoundaryValue{std::move(target)}, value) &&
             napi_set_named_property(env, exports, name, value) == napi_ok;
     };
+    const auto behavior = CFunction::bind<&echo_behavior>(types);
+    if (!publish("behavior", make_callable([behavior](std::span<const BoundaryValue> args, std::pmr::memory_resource* resource) {
+            return behavior.invoke(args, {}, resource);
+        }))) return nullptr;
+    if (!publish("applyBehavior", make_callable([](std::span<const BoundaryValue> args, std::pmr::memory_resource* resource) {
+            if (args.size() != 1) return InvocationResult{{}, InvocationError::wrong_arity, {}, ConversionError::none};
+            const auto callback = convert<CallableHandle>(args[0]);
+            if (!callback) return InvocationResult{{}, InvocationError::argument_conversion, 0, callback.error};
+            TypeCatalog types(resource);
+            const auto result = ScriptFunction<Behavior(Behavior)>::bind(types, *callback.value, {}, resource).invoke(Behavior::feeding);
+            if (!result) return InvocationResult{{}, result.error, result.argument_index, result.conversion_error, {}};
+            return function_detail::return_value(*result.value, resource);
+        }))) return nullptr;
     if (!publish("destructions", make_callable([count](std::span<const BoundaryValue> args, std::pmr::memory_resource* resource) {
             return count.invoke(args, {}, resource);
         }))) return nullptr;

@@ -54,10 +54,16 @@ namespace function_detail {
 template <class T>
 inline constexpr bool direct_type = (std::is_arithmetic_v<T> && std::is_same_v<T, std::remove_cv_t<T>>) ||
     std::is_same_v<T, std::string_view> || std::is_same_v<T, std::nullptr_t> ||
-    std::is_same_v<T, ObjectHandle> || std::is_same_v<T, CallableHandle>;
+    std::is_same_v<T, ObjectHandle> || std::is_same_v<T, CallableHandle> || RegisteredEnum<T>;
 
 template <class T> BoundaryValue to_boundary(T value, std::pmr::memory_resource* resource) {
-    if constexpr (std::is_same_v<T, ObjectHandle> || std::is_same_v<T, CallableHandle>) {
+    if constexpr (RegisteredEnum<T>) {
+        using Integer = std::underlying_type_t<T>;
+        using Transport = std::conditional_t<std::is_signed_v<Integer>, std::int64_t, std::uint64_t>;
+        static_assert(std::numeric_limits<Integer>::digits <= std::numeric_limits<Transport>::digits);
+        const auto name = EnumDescriptor<T>(EnumTraits<T>::members).name(value);
+        return EnumerationValue{type_id<T>(), static_cast<Transport>(static_cast<Integer>(value)), name.value_or(std::string_view{})};
+    } else if constexpr (std::is_same_v<T, ObjectHandle> || std::is_same_v<T, CallableHandle>) {
         return value;
     } else if constexpr (std::is_same_v<T, std::string_view>) {
         return std::pmr::string(value, resource);
@@ -82,6 +88,20 @@ template <class T> BoundaryValue to_boundary(T value, std::pmr::memory_resource*
             return Number{static_cast<std::uint64_t>(value), preference};
         }
     }
+}
+
+// Native enum results must denote an actual declared member. Keep the typed
+// value until the destination binding chooses its own representation.
+inline bool valid_boundary_enum(const BoundaryValue& value) noexcept {
+    const auto* member = std::get_if<EnumerationValue>(&value);
+    return !member || !member->name.empty();
+}
+
+template <class T> InvocationResult return_value(T value, std::pmr::memory_resource* resource) {
+    auto boundary = to_boundary<T>(value, resource);
+    if (!valid_boundary_enum(boundary))
+        return {{}, InvocationError::return_conversion, {}, ConversionError::invalid_enum};
+    return {std::move(boundary), InvocationError::none, {}, ConversionError::none};
 }
 
 template <class T> ArgumentMatch assess(const BoundaryValue& value, ConversionPolicy policy) {
@@ -160,7 +180,7 @@ template <auto Function, class R, bool Noexcept, class... Args> struct Binding {
         if constexpr (std::is_void_v<R>) {
             Function(*std::get<I>(converted).value...);
         } else {
-            result.value.emplace(to_boundary<R>(Function(*std::get<I>(converted).value...), resource));
+            return return_value<R>(Function(*std::get<I>(converted).value...), resource);
         }
         return result;
     }

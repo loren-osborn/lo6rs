@@ -90,6 +90,32 @@ Automatic numbering, flag-combination validation and packed-field composition
 are deferred. Name strings are supplied by the application and not localized
 by ILCPL.
 
+For enum types used by the invocation templates, specialize `EnumTraits<E>`
+with immutable member metadata of static storage duration:
+
+```cpp
+template <> struct ilcpl::EnumTraits<Behavior> {
+    static constexpr std::array members{
+        ilcpl::EnumMember{Behavior::Idle, "IDLE", "Idle"},
+        ilcpl::EnumMember{Behavior::Hunting, "HUNTING", "Hunting"},
+        ilcpl::EnumMember{Behavior::Feeding, "FEEDING", "Feeding"}};
+};
+```
+
+Define the specialization before binding signatures that use the enum. Then
+`convert<Behavior>`, free/static functions, member functions, constructors and
+`ScriptFunction` support the enum as a direct by-value type. A typed enum
+result carries its actual signed/unsigned integer and native type identity,
+plus a borrowed display name (or symbol fallback) from the static metadata.
+Bindings without native enums, such as Node, emit that stable name as a string.
+The name is not used to validate a typed enum input: type identity and actual
+value are authoritative. Invalid native enum returns report `return_conversion`;
+invalid native enum arguments to a reverse call are rejected before execution.
+Numeric inputs must be exact declared values; ordinary numeric overloads can
+rank higher than conversion to an enum. No automatic enum discovery or mutable
+runtime metadata registry is provided. Static metadata and names must remain
+available throughout the lifetime of the transported values.
+
 The tests cover representative ranges, precision, grammar, enum validation,
 source preferences and ordinary errors in both normal and no-RTTI/no-exceptions
 configurations. Allocation failure in exception-disabled standard-library

@@ -48,7 +48,7 @@ must be representable as binary64 without loss. Strings preserve embedded
 NULs; Boolean and null values are distinct. Undefined represents an absent
 return value and is rejected as an explicitly supplied argument in this initial
 binding. Ordinary JavaScript objects are not implicitly interpreted as native
-objects. Registered enum symbol presentation is a later extension.
+objects.
 
 `capture` retains a particular JavaScript function through a Node reference and
 returns a first-class `CallableHandle`. Native calls can invoke this handle via
@@ -59,6 +59,17 @@ bound JavaScript method capture are later extensions; JavaScript callers can
 explicitly bind a method before passing it. Closure lifetime is controlled by
 retained references. A cleanup hook invalidates the environment for outstanding
 callables at teardown. The API is single-threaded.
+
+## Registered enumerations
+
+Native by-value enum signatures registered with `EnumTraits<E>` accept exact
+member numbers and registered display or symbol names. Enum results and
+arguments supplied to JavaScript callbacks are emitted as the registered
+display name (symbol fallback). The adapter does not invent JavaScript enum
+objects, ordinal values or implicit numeric casts. A string returned from
+JavaScript is checked against the destination enum metadata; an invalid value
+reports a TypeError. The typed enum identity is retained in neutral values,
+not in the ordinary JavaScript string representation.
 
 ## Explicit native numeric casts
 
@@ -146,7 +157,6 @@ application-allocator-controlled. The initial optional test addon uses standard
 Node and C++ allocations for these parts.
 
 This is the first real SDK slice of C6, not the complete three-engine contract.
-Duktape and Lua adapters, cross-engine integration, nonnumeric casts, full
-enum integration, inheritance and advanced ownership transfer remain
+Duktape and Lua adapters, cross-engine integration, nonnumeric casts, inheritance and advanced ownership transfer remain
 outstanding. LO6RS's existing production scripting implementation is
 unchanged.

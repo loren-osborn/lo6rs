@@ -2,6 +2,16 @@
 const assert = require('node:assert/strict');
 const binding = require(process.argv[2]);
 assert.equal(binding.increment(5), 6);
+assert.equal(binding.behavior('Feeding'), 'Feeding');
+assert.equal(binding.behavior('FEEDING'), 'Feeding');
+assert.equal(binding.behavior(16), 'Feeding');
+assert.equal(binding.behavior(0), 'Idle');
+assert.throws(() => binding.behavior(2), TypeError);
+assert.throws(() => binding.behavior(16.001), TypeError);
+assert.throws(() => binding.behavior('Unknown'), TypeError);
+assert.equal(binding.applyBehavior(x => { assert.equal(x, 'Feeding'); return 'IDLE'; }), 'Idle');
+assert.equal(binding.applyBehavior(() => 16), 'Feeding');
+assert.throws(() => binding.applyBehavior(() => 2), TypeError);
 assert.equal(binding.increment('5.'), 6);
 assert.throws(() => binding.increment(5.5), TypeError);
 assert.throws(() => binding.increment('5.0'), TypeError);

@@ -154,8 +154,7 @@ struct MethodBinding : Signature<R, Noexcept, Args...> {
                 std::invoke(Method, *self, std::forward<decltype(args)>(args)...);
                 return {};
             } else if constexpr (function_detail::direct_type<R>) {
-                return {function_detail::to_boundary<R>(std::invoke(Method, *self, std::forward<decltype(args)>(args)...), resource),
-                        InvocationError::none, {}, ConversionError::none};
+                return function_detail::return_value<R>(std::invoke(Method, *self, std::forward<decltype(args)>(args)...), resource);
             } else {
                 return handle_result(objects.make<R>(std::invoke(Method, *self, std::forward<decltype(args)>(args)...)));
             }

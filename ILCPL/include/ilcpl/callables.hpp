@@ -231,6 +231,10 @@ public:
 #endif
             const auto callable = directory_ ? directory_->find(name_) : callable_;
             const std::array<BoundaryValue, sizeof...(Args)> values{function_detail::to_boundary<Args>(arguments, resource_)...};
+            for (std::size_t i = 0; i < values.size(); ++i)
+                if (!function_detail::valid_boundary_enum(values[i]))
+                    return callable_detail::convert_return<R>(
+                        {{}, InvocationError::argument_conversion, i, ConversionError::invalid_enum}, policy_, resource_);
             return callable_detail::convert_return<R>(invoke_callable(callable, values, resource_), policy_, resource_);
 #if defined(__cpp_exceptions) || defined(_CPPUNWIND)
         } catch (...) {

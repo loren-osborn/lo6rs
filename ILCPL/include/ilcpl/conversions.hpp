@@ -233,17 +233,26 @@ template <class T> ConversionResult<T> parse(std::string_view text, ConversionPo
 
 } // namespace conversion_detail
 
-/// Convert a direct boundary value into a native primitive. String views
+/// Specialize for native enums that participate in direct invocation. Member
+/// metadata and its names must have static storage duration.
+template <class E> struct EnumTraits {};
+template <class E> concept RegisteredEnum = std::is_enum_v<E> &&
+    std::is_same_v<E, std::remove_cv_t<E>> && requires { EnumTraits<E>::members; };
+template <class E> class EnumDescriptor;
+
+/// Convert a direct boundary value into a native primitive or registered enum. String views
 /// borrow storage from the input, which must remain alive and unchanged.
 /// Boolean conversion follows a two-member symbolic domain; no truthiness.
 template <class T> [[nodiscard]] ConversionResult<T> convert(const BoundaryValue& value, ConversionPolicy policy = {}) {
     static_assert((std::is_arithmetic_v<T> && std::is_same_v<T, std::remove_cv_t<T>>) ||
                   std::is_same_v<T, std::string_view> || std::is_same_v<T, std::nullptr_t> ||
-                  std::is_same_v<T, ObjectHandle> || std::is_same_v<T, CallableHandle>);
+                  std::is_same_v<T, ObjectHandle> || std::is_same_v<T, CallableHandle> || RegisteredEnum<T>);
     using namespace conversion_detail;
     if (!valid_policy(policy))
         return failure<T>(ConversionError::invalid_policy);
-    if constexpr (std::is_same_v<T, ObjectHandle> || std::is_same_v<T, CallableHandle>) {
+    if constexpr (RegisteredEnum<T>) {
+        return EnumDescriptor<T>(EnumTraits<T>::members).convert(value, policy);
+    } else if constexpr (std::is_same_v<T, ObjectHandle> || std::is_same_v<T, CallableHandle>) {
         if (const auto* handle = std::get_if<T>(&value); handle && *handle)
             return success(*handle, ConversionRank::preferred);
     } else if constexpr (std::is_same_v<T, std::string_view>) {

@@ -61,9 +61,10 @@ int main() {
 
 B6 supports by-value arithmetic, Boolean, `std::string_view`, and
 `std::nullptr_t` parameters/results, plus void results and zero-argument
-functions. B7 adds [overload selection and trailing defaults](overloads.md). Parameter names, registered enum
-parameter adapters, object/reference arguments, constructors, callable handles,
-reverse invocation and language bindings remain later work. The already selected
+functions. B7 adds [overload selection and trailing defaults](overloads.md). Registered enum adapters are now supported through [`EnumTraits`](conversions.md).
+Parameter names and typed object/reference free-function arguments remain later work.
+See the separate member, constructor, callable and language-binding contracts for
+subsequent extensions. The already selected
 function may itself be an explicitly disambiguated C++ overload.
 
 The API is intentionally incremental; no attempt has been made to dynamically
