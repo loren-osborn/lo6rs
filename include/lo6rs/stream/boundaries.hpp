@@ -35,12 +35,12 @@ enum class StreamBoundaryKind {
 /// Encoding extent contract; fixed_bytes is present only for a nonzero fixed extent.
 struct CStreamBoundary {
     StreamBoundaryKind kind = StreamBoundaryKind::INTRINSIC;
-    std::optional<std::size_t> fixed_bytes = std::nullopt;
+    std::optional<std::size_t> m_fixedBytes = std::nullopt;
 };
 inline void validate_stream_boundary(CStreamBoundary b) {
     switch (b.kind) {
     case StreamBoundaryKind::FIXED_BYTES:
-        if (!b.fixed_bytes || !*b.fixed_bytes)
+        if (!b.m_fixedBytes || !*b.m_fixedBytes)
             throw CError("missing or zero fixed stream extent");
         return;
     case StreamBoundaryKind::SCHEMA_EXTENT:
@@ -52,7 +52,7 @@ inline void validate_stream_boundary(CStreamBoundary b) {
     case StreamBoundaryKind::REMAINING_EXTENT:
     case StreamBoundaryKind::ELEMENT_COUNT:
     case StreamBoundaryKind::DELEGATED:
-        if (b.fixed_bytes)
+        if (b.m_fixedBytes)
             throw CError("unexpected fixed stream extent");
         return;
     }

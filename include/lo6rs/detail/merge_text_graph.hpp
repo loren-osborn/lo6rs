@@ -14,7 +14,7 @@ inline std::string merge_space_read(std::istream& in, std::size_t limit) {
     return result;
 }
 inline bool merge_reference_boundary(int ch, const CContext& c) {
-    return ch == EOF || merge_space(ch) || ch == text_syntax(c).object_open || ch == '{' ||
+    return ch == EOF || merge_space(ch) || ch == text_syntax(c).m_objectOpen || ch == '{' ||
            ch == '}' || ch == ']' || ch == ')' || ch == ';' || ch == ',';
 }
 inline std::string merge_hex_read(std::istream& in, std::string& spelling, const CContext& c) {
@@ -47,7 +47,7 @@ inline CInlineGraphReference merge_reference_read(std::istream& in, const CConte
             throw CError("invalid graph null reference");
         return {};
     }
-    auto name = quoted_read(in, c.max_string);
+    auto name = quoted_read(in, c.m_maxString);
     if (name.empty() || !merge_space(in.peek()))
         throw CError("invalid typed graph reference");
     in >> std::ws;
@@ -67,7 +67,7 @@ inline void merge_reference_write(std::ostream& out, const CInlineGraphReference
         literal(out, "null");
         return;
     }
-    if (ref.name.empty() || ref.name.size() > c.max_string)
+    if (ref.name.empty() || ref.name.size() > c.m_maxString)
         throw CError("invalid graph class name");
     quoted_write(out, ref.name);
     literal(out, " 0x");
@@ -89,7 +89,7 @@ class CMergeGraphScanner {
     std::string quotedSpelling() {
         std::string raw;
         auto take = [&] {
-            if (raw.size() >= m_context.max_graph_bytes)
+            if (raw.size() >= m_context.m_maxGraphBytes)
                 throw CError("graph quoted token limit exceeded");
             auto ch = get(m_in);
             raw += ch;
@@ -111,26 +111,26 @@ class CMergeGraphScanner {
         auto [it, inserted] = m_names.emplace(ref.identity, ref.name);
         if (!inserted && it->second != ref.name)
             throw CError("conflicting class labels for graph identity");
-        if (m_names.size() > m_context.max_collection)
+        if (m_names.size() > m_context.m_maxCollection)
             throw CError("graph identity limit exceeded");
     }
     void definition(const CInlineGraphReference& ref, std::size_t depth) {
         note(ref);
-        if (m_records.size() >= m_context.max_collection || m_definitions.contains(ref.identity))
+        if (m_records.size() >= m_context.m_maxCollection || m_definitions.contains(ref.identity))
             throw CError("duplicate graph definition or node limit exceeded");
         auto index = m_records.size();
         m_definitions.emplace(ref.identity, index);
         m_records.push_back({ref, {}});
         std::ostringstream body;
-        if (get(m_in) != text_syntax(m_context).object_open)
+        if (get(m_in) != text_syntax(m_context).m_objectOpen)
             throw CError("expected graph object body");
-        put(body, text_syntax(m_context).object_open);
-        walk(body, text_syntax(m_context).object_close, depth);
+        put(body, text_syntax(m_context).m_objectOpen);
+        walk(body, text_syntax(m_context).m_objectClose, depth);
         m_records[index].body = body.str();
     }
     void quoted(std::ostream& out, std::size_t depth) {
         auto raw = quotedSpelling();
-        auto space = merge_space_read(m_in, m_context.max_graph_bytes);
+        auto space = merge_space_read(m_in, m_context.m_maxGraphBytes);
         if (space.empty() || m_in.peek() != '0') {
             literal(out, raw);
             literal(out, space);
@@ -148,24 +148,24 @@ class CMergeGraphScanner {
         raw += get(m_in);
         auto id = merge_hex_read(m_in, raw, m_context);
         std::istringstream name_stream(raw);
-        CInlineGraphReference ref{quoted_read(name_stream, m_context.max_string), std::move(id)};
-        auto after = merge_space_read(m_in, m_context.max_graph_bytes);
+        CInlineGraphReference ref{quoted_read(name_stream, m_context.m_maxString), std::move(id)};
+        auto after = merge_space_read(m_in, m_context.m_maxGraphBytes);
         if (m_reading) {
             note(ref);
             literal(out, raw);
             // Keep the original whitespace preceding a definition in opaque
             // values; a recognized pointer codec ignores it when reading.
             literal(out, after);
-            if (m_in.peek() == text_syntax(m_context).object_open)
+            if (m_in.peek() == text_syntax(m_context).m_objectOpen)
                 definition(ref, depth + 1);
         } else {
-            if (m_in.peek() == text_syntax(m_context).object_open)
+            if (m_in.peek() == text_syntax(m_context).m_objectOpen)
                 throw CError("opaque value contains an unstaged graph definition");
-            m_context.write_opaque_graph_reference(out, ref, raw + after, !after.empty(), m_context);
+            m_context.m_writeOpaqueGraphReference(out, ref, raw + after, !after.empty(), m_context);
         }
     }
     void walk(std::ostream& out, char close, std::size_t depth) {
-        if (depth >= m_context.max_depth)
+        if (depth >= m_context.m_maxDepth)
             throw CError("graph structural depth limit exceeded");
         for (;;) {
             auto ch = m_in.peek();
@@ -218,7 +218,7 @@ inline const CInlineGraphFraming& CText::inlineGraphCodec() {
     return codec;
 }
 inline void CText::write_generic(std::ostream& out, const CGenericValue& value, const CContext& c) {
-    if (!c.write_opaque_graph_reference) {
+    if (!c.m_writeOpaqueGraphReference) {
         CLegacyText::write_generic(out, value, c);
         return;
     }

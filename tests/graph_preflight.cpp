@@ -45,7 +45,7 @@ static Input input = Input::valid;
 const CInlineGraphFraming& InlinePreflight::inlineGraphCodec() {
     static const CInlineGraphFraming codec{
         CText::inlineGraphCodec().write_reference, CText::inlineGraphCodec().read_reference,
-        CText::inlineGraphCodec().definition_separator,
+        CText::inlineGraphCodec().m_pDefinitionSeparator,
         [](std::istream& in, const CContext&) -> memory::Vector<CInlineGraphRecord> {
             if (in.get() != 'x')
                 throw CError("missing synthetic document");
@@ -71,21 +71,21 @@ static void run(Input mode) {
     input = mode;
     CContext c;
     if (mode == Input::valid)
-        c.max_graph_bytes = 17;
+        c.m_maxGraphBytes = 17;
     if (mode == Input::name_limit || mode == Input::unknown_name_limit)
-        c.max_string = 2;
+        c.m_maxString = 2;
     if (mode == Input::node_limit)
-        c.max_collection = 0;
+        c.m_maxCollection = 0;
     if (mode == Input::staging_limit)
-        c.max_graph_bytes = 14; // one physical byte, but 15 decoded header bytes
+        c.m_maxGraphBytes = 14; // one physical byte, but 15 decoded header bytes
     if (mode == Input::body_limit)
-        c.max_graph_bytes = 17;
+        c.m_maxGraphBytes = 17;
     int authorized = 0, loaded = 0;
-    c.allow_graph_class = [&](const CClassInfo&) {
+    c.m_allowGraphClass = [&](const CClassInfo&) {
         ++authorized;
         return true;
     };
-    c.load_graph_class = [&](std::string_view, const CFormat&) { ++loaded; };
+    c.m_loadGraphClass = [&](std::string_view, const CFormat&) { ++loaded; };
     PreflightNode::constructed = 0;
     std::istringstream in("x!");
     bool rejected = false;
@@ -111,8 +111,8 @@ int main(int argc, char** argv) try {
         std::ostringstream out;
         write_graph(out, node, format<CText>());
         CContext c;
-        c.max_string = std::string_view("Preflight Node").size();
-        c.max_graph_bytes = out.str().size();
+        c.m_maxString = std::string_view("Preflight Node").size();
+        c.m_maxGraphBytes = out.str().size();
         std::istringstream in(out.str());
         auto graph = read_graph(in, format<CText>(), c);
         CHECK(graph.size() == 1 && graph.identity(0) == "1");
@@ -120,9 +120,9 @@ int main(int argc, char** argv) try {
         root.child = std::make_shared<LongNamedNode>();
         std::ostringstream nested;
         write_graph(nested, root, format<CText>());
-        c.max_string =
+        c.m_maxString =
             std::string_view("Very long class name used to expose duplicate staging charge").size();
-        c.max_graph_bytes = nested.str().size();
+        c.m_maxGraphBytes = nested.str().size();
         std::istringstream replay(nested.str());
         auto nested_graph = read_graph(replay, format<CText>(), c);
         CHECK(nested_graph.size() == 2);

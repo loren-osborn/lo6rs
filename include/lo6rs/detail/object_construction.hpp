@@ -30,8 +30,8 @@ inline std::shared_ptr<CObject> construct_unknown_object(std::string_view name,
         throw CError("rejected unknown placeholder: " + std::string(name));
     auto pData = std::make_unique<CGenericData>();
     pData->format = f.id;
-    pData->unknown_class_name = name;
-    pData->unknown_base = &base;
+    pData->m_unknownClassName = name;
+    pData->m_pUnknownBase = &base;
     pObject->replaceGenericData(std::move(pData));
     return memory::share(std::move(pObject));
 }

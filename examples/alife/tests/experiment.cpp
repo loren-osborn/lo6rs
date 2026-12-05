@@ -53,8 +53,8 @@ void test_experiment() {
                 std::ostringstream rejected;
                 bool caught = false;
                 auto options = context();
-                auto allow = options.allow_graph_class;
-                options.allow_graph_class = [allow](const CClassInfo& cls) {
+                auto allow = options.m_allowGraphClass;
+                options.m_allowGraphClass = [allow](const CClassInfo& cls) {
                     return &cls == &ArchiveAliasProbe::staticClassInfo() || allow(cls);
                 };
                 try {

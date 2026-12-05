@@ -10,9 +10,9 @@ void promoted_fields() {
     auto close = text.rfind('}');
     text.insert(close, "\"Future rating\" = 12;\n");
     serialization::CContext recovery;
-    recovery.unknown_fields = serialization::UnknownFieldPolicy::PRESERVE;
-    recovery.promote_unknown_properties = true;
-    recovery.unknown_property_candidates = [](const auto&, const auto&, const auto&) {
+    recovery.m_unknownFields = serialization::UnknownFieldPolicy::PRESERVE;
+    recovery.m_promoteUnknownProperties = true;
+    recovery.m_unknownPropertyCandidates = [](const auto&, const auto&, const auto&) {
         return memory::Vector<TypePtr>{integer_type<int>()};
     };
     std::istringstream recovered_input(text);

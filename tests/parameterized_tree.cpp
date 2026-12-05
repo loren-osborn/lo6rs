@@ -26,7 +26,7 @@ struct Sized : CObject {
         ++live;
     }
     Sized(const Sized& other)
-        : CObject(other), width(other.width), value(other.value), pixels(other.pixels) {
+        : CObject(other), width(other.width), value(other.value), pixels(other.m_pixels) {
         ++live;
     }
     Sized& operator=(const Sized&) = default;
@@ -62,7 +62,7 @@ static int factory_calls = 0;
 void ParameterizedTree::tree_parameters_write(std::ostream& out, const CObject& object,
                                               const CContext& c) {
     if (auto sized = dynamic_cast<const Sized*>(&object)) {
-        if (!sized->width || sized->width > c.max_collection)
+        if (!sized->width || sized->width > c.m_maxCollection)
             throw CError("invalid construction width");
         CCodec<std::uint32_t, CBinary>::write(out, sized->width, c);
     }
@@ -79,7 +79,7 @@ ParameterizedTree::tree_construct_read(std::istream& in, const CClassInfo& cls, 
         return {};
     if (width == 98)
         return std::make_unique<Holder>();
-    if (!width || width > c.max_collection)
+    if (!width || width > c.m_maxCollection)
         throw CError("invalid construction width");
     return std::make_unique<Sized>(width);
 }
@@ -89,7 +89,7 @@ void ParameterizedTree::tree_embedded_parameters_read(std::istream& in, CObject&
         if (c.field.name != "Embedded" || !c.field.property)
             throw CError("missing embedded field context");
         auto width = CCodec<std::uint32_t, CBinary>::read(in, c);
-        if (!width || width > c.max_collection)
+        if (!width || width > c.m_maxCollection)
             throw CError("invalid embedded width");
         sized->width = width;
     }
@@ -100,9 +100,9 @@ void SpecializedTree::tree_body_write(std::ostream& out, const CObject& object, 
                                       const std::function<void()>& reflected) {
     auto sized = dynamic_cast<const Sized*>(&object);
     if (sized) {
-        if (sized->pixels.size() != sized->width || sized->width > c.max_collection)
+        if (sized->m_pixels.size() != sized->width || sized->width > c.m_maxCollection)
             throw CError("invalid pixel payload");
-        out.write(sized->pixels.data(), sized->pixels.size());
+        out.write(sized->m_pixels.data(), sized->m_pixels.size());
     }
     if (bodyMode == 1)
         return;
@@ -129,10 +129,10 @@ void SpecializedTree::tree_body_read(std::istream& in, CObject& object, const CC
                                      const std::function<void()>& reflected) {
     auto sized = dynamic_cast<Sized*>(&object);
     if (sized) {
-        if (sized->width > c.max_collection)
+        if (sized->width > c.m_maxCollection)
             throw CError("invalid pixel payload");
-        sized->pixels.resize(sized->width);
-        if (!in.read(sized->pixels.data(), sized->pixels.size()))
+        sized->m_pixels.resize(sized->width);
+        if (!in.read(sized->m_pixels.data(), sized->m_pixels.size()))
             throw CError("truncated pixels");
     }
     if (bodyMode == 1)
@@ -159,9 +159,9 @@ void SpecializedTree::tree_body_read(std::istream& in, CObject& object, const CC
 static void specialized_body_tests() {
     const auto& f = format<SpecializedTree>();
     Sized source(4);
-    source.pixels = std::string("a\0b\xff", 4);
+    source.m_pixels = std::string("a\0b\xff", 4);
     const std::string expected =
-        std::string("\5\0\0\0Sized\4\0\0\0", 13) + source.pixels + std::string("\7\0\0\0!", 5);
+        std::string("\5\0\0\0Sized\4\0\0\0", 13) + source.m_pixels + std::string("\7\0\0\0!", 5);
     std::ostringstream out;
     write_tree(out, source, f);
     CHECK(out.str() == expected);
@@ -170,7 +170,7 @@ static void specialized_body_tests() {
         return read_tree(in, f, c);
     };
     auto copy = std::dynamic_pointer_cast<Sized>(read(expected));
-    CHECK(copy && copy->width == 4 && copy->pixels == source.pixels && copy->value == 7);
+    CHECK(copy && copy->width == 4 && copy->m_pixels == source.m_pixels && copy->value == 7);
     auto live = Sized::live;
     for (std::size_t i = 0; i < expected.size(); ++i) {
         THROWS(read(expected.substr(0, i)));
@@ -181,7 +181,7 @@ static void specialized_body_tests() {
     THROWS(read(bad));
     CHECK(Sized::live == live);
     CContext limited;
-    limited.max_graph_bytes = expected.size() - 1;
+    limited.m_maxGraphBytes = expected.size() - 1;
     THROWS(read(expected, limited));
     std::ostringstream bounded;
     THROWS(write_tree(bounded, source, f, limited));
@@ -201,12 +201,12 @@ static void specialized_body_tests() {
     CHECK(Sized::live == live);
     bodyMode = 0;
     Holder holder;
-    holder.child->pixels = "abc";
-    holder.embedded.pixels = "z";
+    holder.child->m_pixels = "abc";
+    holder.embedded.m_pixels = "z";
     std::ostringstream nested;
     write_tree(nested, holder, f);
     auto roundtrip = std::dynamic_pointer_cast<Holder>(read(nested.str()));
-    CHECK(roundtrip && roundtrip->child->pixels == "abc" && roundtrip->embedded.pixels == "z" &&
+    CHECK(roundtrip && roundtrip->child->m_pixels == "abc" && roundtrip->embedded.m_pixels == "z" &&
           !roundtrip->absent);
     const CObject* roots[] = {&source, &holder};
     auto bytes = encode_tree_section(roots, f);
@@ -214,7 +214,7 @@ static void specialized_body_tests() {
     std::istringstream in(bytes + "tail");
     auto forest = read_tree_section(in, bytes.size(), f);
     CHECK(forest.size() == 2 && in.peek() == 't');
-    source.pixels.clear();
+    source.m_pixels.clear();
     std::ostringstream invalid;
     THROWS(write_tree(invalid, source, f));
     CHECK(invalid.str().empty());
@@ -258,19 +258,19 @@ int main() {
         CHECK(invalid_value);
         CHECK(Sized::live == 1);
         CContext denied;
-        denied.allow_graph_class = [](const CClassInfo&) { return false; };
+        denied.m_allowGraphClass = [](const CClassInfo&) { return false; };
         auto before = factory_calls;
         THROWS(read(expected, denied));
         THROWS(read(expected, {}, Holder::staticClassInfo()));
         CHECK(factory_calls == before);
         CContext limited;
-        limited.max_collection = 3;
+        limited.m_maxCollection = 3;
         THROWS(read(expected, limited));
         std::ostringstream no_partial;
         THROWS(write_tree(no_partial, source, f, limited));
         CHECK(no_partial.str().empty());
         CContext byte_limited;
-        byte_limited.max_graph_bytes = expected.size() - 1;
+        byte_limited.m_maxGraphBytes = expected.size() - 1;
         THROWS(read(expected, byte_limited));
         CHECK(Sized::live == 1);
         std::ostringstream over_budget;

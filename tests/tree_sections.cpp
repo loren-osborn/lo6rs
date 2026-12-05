@@ -106,12 +106,12 @@ int main() {
         THROWS(read(expected + "x", expected.size() + 1));
         THROWS(read(expected + "\"\"", expected.size() + 2));
         CContext limited;
-        limited.max_collection = 2; // three actual objects across two roots
+        limited.m_maxCollection = 2; // three actual objects across two roots
         THROWS(read(expected, expected.size(), limited));
         THROWS(encode_tree_section(roots, text, limited));
-        limited.max_collection = 3;
+        limited.m_maxCollection = 3;
         CHECK(read(expected, expected.size(), limited).size() == 2);
-        limited.max_graph_bytes = expected.size() - 1;
+        limited.m_maxGraphBytes = expected.size() - 1;
         std::istringstream untouched(expected);
         THROWS(read_tree_section(untouched, expected.size(), text, limited));
         CHECK(untouched.peek() == '"');

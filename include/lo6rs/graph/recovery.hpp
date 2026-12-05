@@ -21,11 +21,11 @@ inline void scan_reference_fields(std::istream& in, const CClassInfo& cls, const
                                   const CContext& c, const ReferenceConstraint& visit) {
     auto schema = fields(cls, c);
     auto opaque_context = c;
-    opaque_context.max_string = c.max_graph_bytes;
+    opaque_context.m_maxString = c.m_maxGraphBytes;
     f.begin_read(in);
     std::size_t n = 0;
     while (auto key = f.next_field(in, c)) {
-        if (n++ >= c.max_collection)
+        if (n++ >= c.m_maxCollection)
             throw CError("object field limit exceeded");
         auto value = f.read_generic(in, opaque_context);
         f.field_end_read(in);
@@ -53,7 +53,7 @@ inline void scan_reference_value(std::istream& in, const CType& type, const CFor
         if (!id.empty())
             visit(id, *type.referencedClass());
     } else if (type.kind() == TypeKind::OBJECT && type.classAccessor()) {
-        if (f.inline_graph) {
+        if (f.m_pInlineGraph) {
             if (!f.tree_class_read ||
                 graph_class(f.tree_class_read(in, c), f, c) != type.referencedClass())
                 throw CError("incompatible embedded graph class");
@@ -76,7 +76,7 @@ infer_unknown_bases(const memory::Vector<std::string>& names,
     struct CPopulation {
         memory::Vector<std::size_t> members;
         const CClassInfo* base = nullptr;
-        bool hinted = false;
+        bool m_hinted = false;
     };
     memory::UnorderedMap<std::string_view, std::size_t> groups;
     memory::Vector<CPopulation> populations;
@@ -91,15 +91,15 @@ infer_unknown_bases(const memory::Vector<std::string>& names,
         auto [it, inserted] = groups.emplace(names[i], populations.size());
         if (inserted) {
             CPopulation group;
-            group.base = c.unknown_base_for ? c.unknown_base_for(names[i]) : nullptr;
-            group.hinted = bool(group.base);
+            group.base = c.m_unknownBaseFor ? c.m_unknownBaseFor(names[i]) : nullptr;
+            group.m_hinted = bool(group.base);
             populations.push_back(std::move(group));
         }
         group_for[i] = it->second;
         populations[it->second].members.push_back(i);
     }
     auto narrow = [&](CPopulation& group, const CClassInfo& expected, std::string_view name) {
-        if (!narrow_unknown_base(group.base, group.hinted, expected,
+        if (!narrow_unknown_base(group.base, group.m_hinted, expected,
                                  "incompatible unknown class base constraints: ", name))
             return;
         for (auto i : group.members) {
@@ -115,8 +115,8 @@ infer_unknown_bases(const memory::Vector<std::string>& names,
                 bases[i] = group.base;
                 work.push_back(i);
             }
-    if (!known[0] && c.unknown_root_base)
-        narrow(populations[group_for[0]], *c.unknown_root_base, names[0]);
+    if (!known[0] && c.m_pUnknownRootBase)
+        narrow(populations[group_for[0]], *c.m_pUnknownRootBase, names[0]);
     auto constrain = [&](std::string_view id, const CClassInfo& expected) {
         auto i = graph_index(id, indices);
         if (known[i]) {

@@ -32,7 +32,7 @@ public:
         return {StreamBoundaryKind::ELEMENT_COUNT};
     }
     void begin_write(std::ostream& out, std::size_t n, const CContext& c) const override {
-        if (n > c.max_collection)
+        if (n > c.m_maxCollection)
             throw CError("collection limit exceeded");
         m_pCount->write(out, n);
     }
@@ -71,7 +71,7 @@ public:
         return {StreamBoundaryKind::ENCLOSURE};
     }
     void begin_write(std::ostream& out, std::size_t n, const CContext& c) const override {
-        if (n > c.max_collection)
+        if (n > c.m_maxCollection)
             throw CError("collection limit exceeded");
         detail::put(out, m_begin);
     }
@@ -130,9 +130,9 @@ public:
         return {StreamBoundaryKind::ENCLOSURE};
     }
     void begin_write(std::ostream& out, std::size_t n, const CContext& c) const override {
-        if (n > c.max_collection)
+        if (n > c.m_maxCollection)
             throw CError("collection limit exceeded");
-        detail::put(out, detail::text_syntax(c).collection_open);
+        detail::put(out, detail::text_syntax(c).m_collectionOpen);
         ++out.iword(CText::depthSlot());
         out.iword(CText::emptySlot()) = 1;
     }
@@ -149,25 +149,25 @@ public:
         --out.iword(CText::depthSlot());
         if (m_layout == TextCollectionLayout::INDENTED && !out.iword(CText::emptySlot()))
             detail::text_line(out, c);
-        detail::put(out, detail::text_syntax(c).collection_close);
+        detail::put(out, detail::text_syntax(c).m_collectionClose);
         out.iword(CText::emptySlot()) = 0;
     }
     std::optional<std::size_t> begin_read(std::istream& in, const CContext& c) const override {
-        detail::expect(in, detail::text_syntax(c).collection_open);
+        detail::expect(in, detail::text_syntax(c).m_collectionOpen);
         return std::nullopt;
     }
     bool hasItem(std::istream& in, const CContext& c) const override {
         in >> std::ws;
         if (in.peek() == EOF)
             throw CError("truncated sequence");
-        return in.peek() != detail::text_syntax(c).collection_close;
+        return in.peek() != detail::text_syntax(c).m_collectionClose;
     }
     void itemBeginRead(std::istream&, const CContext&, std::size_t) const override {}
     void itemEndRead(std::istream& in, const CContext& c) const override {
         detail::expect(in, detail::text_syntax(c).separator);
     }
     void end_read(std::istream& in, const CContext& c) const override {
-        detail::expect(in, detail::text_syntax(c).collection_close);
+        detail::expect(in, detail::text_syntax(c).m_collectionClose);
     }
 };
 } // namespace stream_detail

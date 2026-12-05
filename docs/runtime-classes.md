@@ -398,7 +398,7 @@ const CClassInfo& define_weighted_behavior() {
 }
 
 CContext options;
-options.load_graph_class = [](std::string_view name, const CFormat& codec) {
+options.m_loadGraphClass = [](std::string_view name, const CFormat& codec) {
     if (name == (codec.human_readable ? "Weighted Behavior" : "weightedBehavior"))
         define_weighted_behavior();
     // Decline any other name, without registering anything.
@@ -440,7 +440,7 @@ auto graph = read_graph_strict(input, format<CText>(), options);
 ### Loading contract
 
 1. The reader stages class names, identities and bodies according to the format (the declared object-body count applies to counted graph envelopes, not ordinary inline Text).
-2. If `CContext::load_graph_class` is set, it requests each distinct unresolved
+2. If `CContext::m_loadGraphClass` is set, it requests each distinct unresolved
    serialized name at most once per read. Already-known names do not invoke the
    callback. The callback receives the selected `CFormat`, allowing it to distinguish
    human-readable from programmatic names. It can register classes, including

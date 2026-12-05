@@ -436,7 +436,7 @@ general reentrancy, arbitrary object-literal marshaling, sandboxing, class
 redefinition and unloading remain open. Closure state is not serialized.
 
 No scripts or callable identifiers are automatically executed from a data file.
-A trusted application may use its existing `CContext::load_graph_class` callback
+A trusted application may use its existing `CContext::m_loadGraphClass` callback
 to load a separate definition source by serialized class name. The resulting
 registered class participates in ordinary graph reconstruction and persistence;
 when the definition is withheld, capable formats may recover an inferred class

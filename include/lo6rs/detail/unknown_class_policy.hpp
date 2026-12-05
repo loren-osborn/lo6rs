@@ -18,7 +18,7 @@ inline bool narrow_unknown_base(const CClassInfo*& base, bool hinted, const CCla
 }
 /// A known-class allowlist must explicitly authorize unknown classes as well.
 inline bool allow_unknown_class(std::string_view name, const CClassInfo& base, const CContext& c) {
-    return (!c.allow_graph_class || c.allow_unknown_graph_class) &&
-           (!c.allow_unknown_graph_class || c.allow_unknown_graph_class(name, base));
+    return (!c.m_allowGraphClass || c.m_allowUnknownGraphClass) &&
+           (!c.m_allowUnknownGraphClass || c.m_allowUnknownGraphClass(name, base));
 }
 } // namespace lo6rs::serialization::detail

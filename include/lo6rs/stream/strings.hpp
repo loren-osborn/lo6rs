@@ -46,7 +46,7 @@ public:
     }
     std::string read(std::istream& in, const CContext& c,
                      const CStreamStringServices&) const override {
-        return detail::quoted_read(in, c.max_string);
+        return detail::quoted_read(in, c.m_maxString);
     }
 };
 class CTerminatedString final : public CStreamStringCodec {
@@ -71,7 +71,7 @@ public:
             auto ch = detail::get(in);
             if (!ch)
                 return result;
-            if (result.size() >= c.max_string)
+            if (result.size() >= c.m_maxString)
                 throw CError("stream string limit exceeded");
             result.push_back(ch);
         }
@@ -100,7 +100,7 @@ public:
     }
     std::string read(std::istream& in, const CContext& c,
                      const CStreamStringServices&) const override {
-        return detail::sized_string_read(in, m_pLength->read(in), c.max_string, std::string{});
+        return detail::sized_string_read(in, m_pLength->read(in), c.m_maxString, std::string{});
     }
 };
 class CPooledString final : public CStreamStringCodec {
@@ -149,7 +149,7 @@ public:
     void write(std::ostream& out, std::string_view value, const CContext& c,
                const CStreamStringServices& s) const override {
         std::stringbuf buffer;
-        auto remaining = c.max_graph_bytes / 2;
+        auto remaining = c.m_maxGraphBytes / 2;
         detail::CLimitedOutput bounded(&buffer, remaining);
         std::ostream raw(&bounded);
         m_pInner->write(raw, value, c, s);
@@ -165,7 +165,7 @@ public:
     }
     std::string read(std::istream& in, const CContext& c,
                      const CStreamStringServices& s) const override {
-        auto hex = detail::quoted_read(in, c.max_graph_bytes);
+        auto hex = detail::quoted_read(in, c.m_maxGraphBytes);
         if (hex.size() % 2)
             throw CError("odd hex adapter payload");
         auto digit = [](char b) -> unsigned {

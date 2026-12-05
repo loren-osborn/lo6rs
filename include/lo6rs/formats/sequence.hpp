@@ -36,7 +36,7 @@ public:
     }
     CSequenceReader(std::istream& in, std::size_t limit, const CContext& context)
         : m_in(in), m_count(0), m_limit(limit), m_pHasItem(nullptr), m_pItem(nullptr), m_pEnd(nullptr),
-          m_pContext(&context), m_pCollection(context.stream_collections) {
+          m_pContext(&context), m_pCollection(context.m_pStreamCollections) {
         auto count = m_pCollection->begin_read(in, context);
         m_probe = !count;
         m_count = count.value_or(0);
@@ -80,13 +80,13 @@ public:
     }
 };
 template <class F> void sequence_begin(std::ostream& out, std::size_t count, const CContext& c) {
-    if (c.stream_collections) {
-        c.stream_collections->begin_write(out, count, c);
+    if (c.m_pStreamCollections) {
+        c.m_pStreamCollections->begin_write(out, count, c);
         return;
     }
     if constexpr (std::same_as<F, CBinary>)
-        if (c.binary_document) {
-            c.binary_document->writeCount(out, count);
+        if (c.m_pBinaryDocument) {
+            c.m_pBinaryDocument->writeCount(out, count);
             return;
         }
     if constexpr (requires { F::sequence_begin_context_write(out, count, c); })
@@ -96,8 +96,8 @@ template <class F> void sequence_begin(std::ostream& out, std::size_t count, con
 }
 template <class F> std::size_t sequence_count(std::istream& in, const CContext& c) {
     if constexpr (std::same_as<F, CBinary>)
-        if (c.binary_document)
-            return c.binary_document->readCount(in);
+        if (c.m_pBinaryDocument)
+            return c.m_pBinaryDocument->readCount(in);
     if constexpr (requires { F::sequence_begin_context_read(in, c); })
         return F::sequence_begin_context_read(in, c);
     else
@@ -105,7 +105,7 @@ template <class F> std::size_t sequence_count(std::istream& in, const CContext& 
 }
 template <class F>
 CSequenceReader sequence_reader(std::istream& in, std::size_t limit, const CContext& c) {
-    if (c.stream_collections)
+    if (c.m_pStreamCollections)
         return {in, limit, c};
     bool (*pHasItem)(std::istream&) = nullptr;
     if constexpr (requires { &F::sequence_has_item; })
@@ -123,8 +123,8 @@ CSequenceReader sequence_reader(std::istream& in, std::size_t limit, const CCont
 }
 template <class F>
 void sequence_item_begin(std::ostream& out, const CContext& c, std::size_t index) {
-    if (c.stream_collections) {
-        c.stream_collections->itemBeginWrite(out, c, index);
+    if (c.m_pStreamCollections) {
+        c.m_pStreamCollections->itemBeginWrite(out, c, index);
         return;
     }
     if constexpr (requires { &F::sequence_item_begin_write; })
@@ -133,14 +133,14 @@ void sequence_item_begin(std::ostream& out, const CContext& c, std::size_t index
         F::sequence_item_prefix_write(out, c, index);
 }
 template <class F> void sequence_item_end(std::ostream& out, const CContext& c) {
-    if (c.stream_collections)
-        c.stream_collections->itemEndWrite(out, c);
+    if (c.m_pStreamCollections)
+        c.m_pStreamCollections->itemEndWrite(out, c);
     else
         F::sequence_item_write(out);
 }
 template <class F> void sequence_end(std::ostream& out, const CContext& c) {
-    if (c.stream_collections)
-        c.stream_collections->end_write(out, c);
+    if (c.m_pStreamCollections)
+        c.m_pStreamCollections->end_write(out, c);
     else
         F::sequence_end_write(out);
 }
@@ -148,50 +148,50 @@ template <class F> void sequence_end(std::ostream& out, const CContext& c) {
 namespace detail {
 inline CSequenceReader sequence_reader(std::istream& in, const CFormat& f, std::size_t limit,
                                       const CContext& c) {
-    if (c.stream_collections)
+    if (c.m_pStreamCollections)
         return {in, limit, c};
     return {in,
             limit,
-            f.type == typeid(CBinary) && c.binary_document ? c.binary_document->readCount(in)
-            : f.sequence_begin_context_read               ? f.sequence_begin_context_read(in, c)
+            f.type == typeid(CBinary) && c.m_pBinaryDocument ? c.m_pBinaryDocument->readCount(in)
+            : f.m_pSequenceBeginContextRead               ? f.m_pSequenceBeginContextRead(in, c)
                                                           : f.sequence_begin_read(in),
             f.sequence_has_item,
             f.sequence_item_read,
             f.sequence_end_read,
             &c,
-            f.sequence_item_prefix_read};
+            f.m_pSequenceItemPrefixRead};
 }
 inline void sequence_begin(std::ostream& out, const CFormat& f, std::size_t count,
                            const CContext& c) {
-    if (c.stream_collections)
-        c.stream_collections->begin_write(out, count, c);
-    else if (f.type == typeid(CBinary) && c.binary_document)
-        c.binary_document->writeCount(out, count);
-    else if (f.sequence_begin_context_write)
-        f.sequence_begin_context_write(out, count, c);
+    if (c.m_pStreamCollections)
+        c.m_pStreamCollections->begin_write(out, count, c);
+    else if (f.type == typeid(CBinary) && c.m_pBinaryDocument)
+        c.m_pBinaryDocument->writeCount(out, count);
+    else if (f.m_pSequenceBeginContextWrite)
+        f.m_pSequenceBeginContextWrite(out, count, c);
     else
         f.sequence_begin_write(out, count);
 }
 inline void sequence_item_begin(std::ostream& out, const CFormat& f, const CContext& c,
                                 std::size_t index) {
-    if (c.stream_collections) {
-        c.stream_collections->itemBeginWrite(out, c, index);
+    if (c.m_pStreamCollections) {
+        c.m_pStreamCollections->itemBeginWrite(out, c, index);
         return;
     }
     if (f.sequence_item_begin_write)
         f.sequence_item_begin_write(out);
-    if (f.sequence_item_prefix_write)
-        f.sequence_item_prefix_write(out, c, index);
+    if (f.m_pSequenceItemPrefixWrite)
+        f.m_pSequenceItemPrefixWrite(out, c, index);
 }
 inline void sequence_item_end(std::ostream& out, const CFormat& f, const CContext& c) {
-    if (c.stream_collections)
-        c.stream_collections->itemEndWrite(out, c);
+    if (c.m_pStreamCollections)
+        c.m_pStreamCollections->itemEndWrite(out, c);
     else
         f.sequence_item_write(out);
 }
 inline void sequence_end(std::ostream& out, const CFormat& f, const CContext& c) {
-    if (c.stream_collections)
-        c.stream_collections->end_write(out, c);
+    if (c.m_pStreamCollections)
+        c.m_pStreamCollections->end_write(out, c);
     else
         f.sequence_end_write(out);
 }

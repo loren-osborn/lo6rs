@@ -49,7 +49,7 @@ public:
     }
 };
 void boundaries() {
-    CHECK(network_index32()->boundaryContract().fixed_bytes == 4);
+    CHECK(network_index32()->boundaryContract().m_fixedBytes == 4);
     CHECK(varuint_index()->boundaryContract().kind == StreamBoundaryKind::INTRINSIC);
     CHECK(decimal_integer()->boundaryContract().kind == StreamBoundaryKind::GRAMMAR_SEPARATOR);
     CHECK(little_endian_integer()->boundaryContract().kind == StreamBoundaryKind::SCHEMA_EXTENT);
@@ -104,7 +104,7 @@ void boundaries() {
     std::istringstream short_fixed("ab");
     THROWS(fixed->skip(short_fixed, c));
     auto limited = c;
-    limited.max_string = 2;
+    limited.m_maxString = 2;
     std::istringstream oversized("abc;");
     THROWS(strings->read(oversized, limited, {}));
     auto terminal = terminator_field(';');
@@ -146,7 +146,7 @@ void boundaries() {
     config.strings = strings;
     config.integers = integers;
     auto bin = CBinaryConfiguration::packed();
-    bin.value_components = config;
+    bin.m_valueComponents = config;
     CCompiledBinaryFormat custom(bin);
     CRecord a, b;
     a.next = &b;

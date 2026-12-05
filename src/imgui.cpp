@@ -15,7 +15,7 @@ void CImGuiBackend::present(CSession& s) {
     auto run = [&](std::string_view cmd) {
         auto result = model.execute(cmd);
         m_status = std::move(result.message);
-        m_open = result.keep_open;
+        m_open = result.m_keepOpen;
     };
     if (ImGui::Begin("LO6RS Object Graph", &m_open)) {
         ImGui::TextUnformatted(s.inspect().classInfo().name().m_human.c_str());

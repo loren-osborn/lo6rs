@@ -27,12 +27,12 @@ struct CObjectRef {
 struct CParameter {
     TypePtr type;
     Passing passing;
-    memory::String internal_name;
+    memory::String m_internalName;
     std::optional<memory::any> defaultValue;
 };
 template <class T> struct CNamedParameter {
     TypedType<T> type;
-    memory::String internal_name;
+    memory::String m_internalName;
     std::optional<memory::any> defaultValue;
 };
 template <class T> CNamedParameter<T> parameter(std::string_view name, TypedType<T> type) {

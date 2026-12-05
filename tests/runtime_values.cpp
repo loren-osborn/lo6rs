@@ -211,8 +211,8 @@ static int run() {
         auto pCandidate = memory::make_shared<FailingCandidate>();
         CContext c;
         c.unknown_classes = UnknownClassPolicy::PRESERVE;
-        c.promote_unknown_properties = true;
-        c.unknown_property_candidates = [&](const CUnknownPropertySet&, const CUnknownProperty&,
+        c.m_promoteUnknownProperties = true;
+        c.m_unknownPropertyCandidates = [&](const CUnknownPropertySet&, const CUnknownProperty&,
                                             const CFormat&) {
             return memory::Vector<TypePtr>{pCandidate};
         };

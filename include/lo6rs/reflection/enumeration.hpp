@@ -65,8 +65,8 @@ public:
                const serialization::CContext& c) const override {
         if (f.human_readable || f.named_enumerations) {
             auto& n = nameOf(*static_cast<const T*>(pP));
-            if (f.type == typeid(serialization::CBinary) && c.binary_document)
-                c.binary_document->write_string(s, n.m_programmatic, c,
+            if (f.type == typeid(serialization::CBinary) && c.m_pBinaryDocument)
+                c.m_pBinaryDocument->write_string(s, n.m_programmatic, c,
                                                 serialization::BinaryStringRole::ENUM_NAME);
             else
                 serialization::write_dispatch(
@@ -82,8 +82,8 @@ public:
             return;
         }
         auto n =
-            f.type == typeid(serialization::CBinary) && c.binary_document
-                ? c.binary_document->read_string(s, c, serialization::BinaryStringRole::ENUM_NAME)
+            f.type == typeid(serialization::CBinary) && c.m_pBinaryDocument
+                ? c.m_pBinaryDocument->read_string(s, c, serialization::BinaryStringRole::ENUM_NAME)
                 : serialization::read_dispatch<std::string>(
                       static_cast<serialization::ConfiguredFormats*>(nullptr), f, s, c);
         for (auto& [v, name] : m_choices)

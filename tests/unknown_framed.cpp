@@ -92,10 +92,10 @@ bool StagedFramed::candidate_value_equivalent(const CRuntimeValue& value, std::s
 static void candidate_contract_test() {
     auto candidate = make_type<AlternateStringCandidate>();
     CContext c;
-    c.unknown_fields = UnknownFieldPolicy::PRESERVE;
-    c.promote_unknown_properties = true;
+    c.m_unknownFields = UnknownFieldPolicy::PRESERVE;
+    c.m_promoteUnknownProperties = true;
     unsigned calls = 0;
-    c.unknown_property_candidates = [&](const auto&, const auto&, const auto&) {
+    c.m_unknownPropertyCandidates = [&](const auto&, const auto&, const auto&) {
         ++calls;
         return memory::Vector<TypePtr>{candidate};
     };
@@ -106,19 +106,19 @@ static void candidate_contract_test() {
         std::istringstream in(bytes);
         read_object(in, target, f, options);
         const auto& property = target.genericProperties()[0];
-        CHECK(static_cast<bool>(property.promoted) == promoted);
+        CHECK(static_cast<bool>(property.m_pPromoted) == promoted);
         CHECK(static_cast<bool>(
-                  target.genericData()->unknown_definitions->find("Extra")->suggested_type) ==
+                  target.genericData()->m_pUnknownDefinitions->find("Extra")->m_pSuggestedType) ==
               promoted);
         CHECK(property.value.render() == blob(input));
         if (promoted)
-            CHECK(property.promoted->get<std::string>() == "value");
+            CHECK(property.m_pPromoted->get<std::string>() == "value");
         std::ostringstream out;
         write_object(out, target, f, options);
         CHECK(out.str() == bytes);
     };
     const auto& incomplete = format<FramedCompleteOnly>();
-    CHECK(incomplete.complete_generic_value && !incomplete.candidate_value_equivalent);
+    CHECK(incomplete.complete_generic_value && !incomplete.m_pCandidateValueEquivalent);
     test(incomplete, c, "value", false);
     CHECK(calls == 0);
     test(format<Framed>(), c, "value", true);
@@ -166,13 +166,13 @@ memory::Vector<CInlineGraphRecord> StagedFramed::graph_envelope_read(std::istrea
         throw CError("bad staged header");
     version(c) = static_cast<std::uint8_t>(detail::get(s));
     auto count = static_cast<std::uint8_t>(detail::get(s));
-    if (!count || count > c.max_collection)
+    if (!count || count > c.m_maxCollection)
         throw CError("record count");
     memory::Vector<CInlineGraphRecord> records(count);
     for (auto i = records.rbegin(); i != records.rend(); ++i)
-        i->body = CBinary::stringRead(s, c.max_graph_bytes);
+        i->body = CBinary::stringRead(s, c.m_maxGraphBytes);
     for (auto i = records.rbegin(); i != records.rend(); ++i)
-        i->reference = {CBinary::stringRead(s, c.max_string),
+        i->reference = {CBinary::stringRead(s, c.m_maxString),
                         logical_slot(static_cast<std::uint8_t>(detail::get(s)))};
     return records;
 }
@@ -195,10 +195,10 @@ static void staged_recovery_test() {
     CContext c;
     auto schema = std::make_shared<std::uint8_t>(std::uint8_t{0});
     c.format_state = schema;
-    c.unknown_fields = UnknownFieldPolicy::PRESERVE;
+    c.m_unknownFields = UnknownFieldPolicy::PRESERVE;
     c.unknown_classes = UnknownClassPolicy::PRESERVE;
-    c.promote_unknown_properties = true;
-    c.unknown_property_candidates = [](const auto&, const CUnknownProperty& p, const auto&) {
+    c.m_promoteUnknownProperties = true;
+    c.m_unknownPropertyCandidates = [](const auto&, const CUnknownProperty& p, const auto&) {
         return p.name == "Opaque" ? memory::Vector<TypePtr>{string_type()}
                                   : memory::Vector<TypePtr>{};
     };
@@ -211,10 +211,10 @@ static void staged_recovery_test() {
     auto& world = dynamic_cast<World&>(graph.root());
     CHECK(dynamic_cast<UnknownSample&>(*world.broad).value == 1 && world.narrow->value == 2);
     CHECK(graph.unknown_classes().size() == 1);
-    CHECK(graph.unknown_classes()[0]->definitions->instance_count == 2);
+    CHECK(graph.unknown_classes()[0]->definitions->m_instanceCount == 2);
     CHECK(dynamic_cast<Sample&>(graph.at(3)).value == 15);
     CHECK(world.genericProperties()[0].value.render() == ref(13));
-    CHECK(world.broad->genericProperties()[0].promoted->get<std::string>() == "abc");
+    CHECK(world.broad->genericProperties()[0].m_pPromoted->get<std::string>() == "abc");
     auto output = [&](const CContext& options) {
         std::ostringstream out;
         write_graph(out, graph, f, options);
@@ -278,10 +278,10 @@ int main() {
                        object(field("Value", blob(le32(7))) + field("Opaque", blob("native")))})));
         CContext c;
         c.unknown_classes = UnknownClassPolicy::PRESERVE;
-        c.unknown_fields = UnknownFieldPolicy::PRESERVE;
+        c.m_unknownFields = UnknownFieldPolicy::PRESERVE;
         auto integer = integer_type<int>();
         auto string = string_type();
-        c.unknown_property_candidates = [&](const CUnknownPropertySet&, const CUnknownProperty&,
+        c.m_unknownPropertyCandidates = [&](const CUnknownPropertySet&, const CUnknownProperty&,
                                             const CFormat&) {
             return memory::Vector<TypePtr>{integer, string};
         };
@@ -296,21 +296,21 @@ int main() {
         CHECK(dynamic_cast<UnknownSample&>(*world.narrow).value == 9);
         CHECK(graph.unknown_classes().size() == 1);
         auto a = world.broad->genericData(), b = world.narrow->genericData();
-        CHECK(a->unknown_class == b->unknown_class);
-        CHECK(&a->unknown_class->nativeBase() == &Sample::staticClassInfo());
-        CHECK(a->unknown_definitions->find("Opaque")->observed_instances == 2);
-        CHECK(a->unknown_definitions->find("Opaque")->suggested_type == string);
+        CHECK(a->m_pUnknownClass == b->m_pUnknownClass);
+        CHECK(&a->m_pUnknownClass->nativeBase() == &Sample::staticClassInfo());
+        CHECK(a->m_pUnknownDefinitions->find("Opaque")->m_observedInstances == 2);
+        CHECK(a->m_pUnknownDefinitions->find("Opaque")->m_pSuggestedType == string);
         CHECK(a->properties[0].value.render() == blob(opaque1));
         CHECK(b->properties[0].value.render() == blob(opaque2));
-        CHECK(graph.at(3).genericData()->unknown_definitions != a->unknown_definitions);
+        CHECK(graph.at(3).genericData()->m_pUnknownDefinitions != a->m_pUnknownDefinitions);
         std::ostringstream out;
         write_graph(out, graph, format<Framed>(), c);
         CHECK(out.str() == bytes);
         auto promoting = c;
-        promoting.promote_unknown_properties = true;
+        promoting.m_promoteUnknownProperties = true;
         auto typed = load(bytes, promoting);
-        CHECK(typed.at(1).genericProperties()[0].promoted->get<std::string>() == opaque1);
-        CHECK(typed.at(2).genericProperties()[0].promoted->get<std::string>() == opaque2);
+        CHECK(typed.at(1).genericProperties()[0].m_pPromoted->get<std::string>() == opaque1);
+        CHECK(typed.at(2).genericProperties()[0].m_pPromoted->get<std::string>() == opaque2);
         std::ostringstream original;
         write_graph(original, typed, format<Framed>(), promoting);
         CHECK(original.str() == bytes);
@@ -318,21 +318,21 @@ int main() {
         session.select(typed.at(1));
         const std::string new_value{"\0\xf3new", 5};
         session.editPromoted("Opaque", new_value);
-        CHECK(typed.at(1).genericProperties()[0].promoted->get<std::string>() == new_value);
+        CHECK(typed.at(1).genericProperties()[0].m_pPromoted->get<std::string>() == new_value);
         auto expected = bytes;
         expected.replace(expected.find(blob(opaque1)), blob(opaque1).size(), blob(new_value));
         std::ostringstream edited;
         write_graph(edited, typed, format<Framed>(), promoting);
         CHECK(edited.str() == expected);
         auto reconstructed = load(edited.str(), promoting);
-        CHECK(reconstructed.at(1).genericProperties()[0].promoted->get<std::string>() ==
+        CHECK(reconstructed.at(1).genericProperties()[0].m_pPromoted->get<std::string>() ==
               new_value);
         CHECK(session.undo());
         std::ostringstream undone;
         write_graph(undone, typed, format<Framed>(), promoting);
         CHECK(undone.str() == bytes);
         CHECK(session.redo());
-        CHECK(typed.at(1).genericProperties()[0].promoted->get<std::string>() == new_value);
+        CHECK(typed.at(1).genericProperties()[0].m_pPromoted->get<std::string>() == new_value);
         auto rejects = [&](const std::string& input, const CContext& options) {
             try {
                 (void)load(input, options);
@@ -349,7 +349,7 @@ int main() {
         poisoned.replace(at + 1, 4, le32(UINT32_MAX));
         rejects(poisoned, c);
         auto limited = c;
-        limited.max_graph_bytes = bytes.size() - 1;
+        limited.m_maxGraphBytes = bytes.size() - 1;
         rejects(bytes, limited);
         std::ostringstream unsupported;
         bool rejected = false;
@@ -364,7 +364,7 @@ int main() {
         // an explicit common base hint enables safe preservation.
         CHECK(!format<FramedOpaqueOnly>().complete_generic_value);
         auto opaque = c;
-        opaque.unknown_property_candidates = [](const CUnknownPropertySet&, const CUnknownProperty&,
+        opaque.m_unknownPropertyCandidates = [](const CUnknownPropertySet&, const CUnknownProperty&,
                                                 const CFormat&) -> memory::Vector<TypePtr> {
             throw std::runtime_error("unexpected inference callback");
         };
@@ -377,12 +377,12 @@ int main() {
                 std::string_view::npos;
         }
         CHECK(rejected);
-        opaque.unknown_base_for = [](std::string_view name) -> const CClassInfo* {
+        opaque.m_unknownBaseFor = [](std::string_view name) -> const CClassInfo* {
             return name == "Missing" ? &Sample::staticClassInfo() : nullptr;
         };
         auto opaque_graph = load(bytes, opaque, format<FramedOpaqueOnly>());
         CHECK(opaque_graph.unknown_classes().size() == 1);
-        CHECK(!opaque_graph.unknown_classes()[0]->definitions->find("Opaque")->suggested_type);
+        CHECK(!opaque_graph.unknown_classes()[0]->definitions->find("Opaque")->m_pSuggestedType);
         std::ostringstream opaque_out;
         write_graph(opaque_out, opaque_graph, format<FramedOpaqueOnly>(), opaque);
         CHECK(opaque_out.str() == bytes);

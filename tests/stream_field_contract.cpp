@@ -97,7 +97,7 @@ LO6RS_END_CLASS()
 
 static CCompiledBinaryFormat profile(Invocation invocation) {
     auto config = CBinaryConfiguration::packed();
-    config.field_component = std::make_shared<TestFrame>(invocation);
+    config.m_pFieldComponent = std::make_shared<TestFrame>(invocation);
     return CCompiledBinaryFormat(std::move(config));
 }
 

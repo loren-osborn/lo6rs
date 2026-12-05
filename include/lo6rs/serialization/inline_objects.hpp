@@ -15,25 +15,25 @@ struct CCodec<T, F> {
     static void write(std::ostream& s, const T& v, const CContext& c) {
         if (typeid(v) != typeid(T))
             throw CError("inline object type mismatch");
-        if (c.max_depth < 2)
+        if (c.m_maxDepth < 2)
             throw CError("object depth limit exceeded");
         auto child = c;
-        --child.max_depth;
-        if (child.write_object_edge) {
-            if (child.write_object_edge(s, {&v, ObjectEdgeKind::EMBEDDED, &T::staticClassInfo},
+        --child.m_maxDepth;
+        if (child.m_writeObjectEdge) {
+            if (child.m_writeObjectEdge(s, {&v, ObjectEdgeKind::EMBEDDED, &T::staticClassInfo},
                                         child))
                 throw CError("embedded value cannot be represented by an object identity");
         } else
             write_object(s, v, format<F>(), child);
     }
     static T read(std::istream& s, const CContext& c) {
-        if (c.max_depth < 2)
+        if (c.m_maxDepth < 2)
             throw CError("object depth limit exceeded");
         auto child = c;
-        --child.max_depth;
+        --child.m_maxDepth;
         T v;
-        if (child.read_object_value)
-            child.read_object_value(s, v, child);
+        if (child.m_readObjectValue)
+            child.m_readObjectValue(s, v, child);
         else
             read_object(s, v, format<F>(), child);
         return v;
@@ -44,7 +44,7 @@ struct CCodec<T, F> {
 inline void read_object_strict(std::istream& s, CObject& object, const CFormat& f,
                                const CContext& options = {}) {
     if (object.classInfo().recoveryOnly() ||
-        (object.genericData() && object.genericData()->unknown_class_name))
+        (object.genericData() && object.genericData()->m_unknownClassName))
         throw CError("strict reconstruction requires an authoritative object class");
     read_object(s, object, f, detail::strict_read_options(options));
 }

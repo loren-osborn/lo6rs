@@ -20,7 +20,7 @@ struct IdentifiedTree : CBinary {
     }
     static std::string tree_class_context_read(std::istream& s, const CClassInfo*,
                                                const CContext& c) {
-        auto name = CBinary::stringRead(s, c.max_string);
+        auto name = CBinary::stringRead(s, c.m_maxString);
         if (!name.empty() && CBinary::scalar_read<std::uint32_t>(s) != next(c))
             throw CError("noncanonical tree definition identity");
         return name;

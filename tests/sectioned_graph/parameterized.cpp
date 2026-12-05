@@ -172,7 +172,7 @@ void parameterized_test() {
         CHECK(destination.value == 42 && !destination.next && !destination.alias);
     }
     CContext denied;
-    denied.allow_graph_class = [](const CClassInfo&) { return false; };
+    denied.m_allowGraphClass = [](const CClassInfo&) { return false; };
     factory_calls = 0;
     std::istringstream in(expected);
     THROWS(read_graph(in, f, denied));

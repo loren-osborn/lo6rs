@@ -19,22 +19,22 @@ inline std::uint32_t flags(const CBinaryConfiguration& f, DocumentMode mode, con
     const bool graph = mode == DocumentMode::GRAPH;
     // Stable bit assignments within revision 1. Evolution policy is reader-local.
     return static_cast<std::uint32_t>(f.strings) | (static_cast<std::uint32_t>(f.indices) << 3) |
-           (static_cast<std::uint32_t>(f.schemas) << 4) |
-           (static_cast<std::uint32_t>(f.framing) << 6) | (graph ? graph_flag : 0u) |
+           (static_cast<std::uint32_t>(f.m_schemas) << 4) |
+           (static_cast<std::uint32_t>(f.m_framing) << 6) | (graph ? graph_flag : 0u) |
            (has_dynamic_vocabulary ? dynamic_vocabulary_flag : 0u) |
-           (static_cast<std::uint32_t>(f.collection_counts) << 9) |
+           (static_cast<std::uint32_t>(f.m_collectionCounts) << 9) |
            (static_cast<std::uint32_t>(f.integers) << 10) |
            (static_cast<std::uint32_t>(f.references) << 11) |
-           (graph && c.object_identity == ObjectIdentityEncoding::ADDRESS32 ? address_identity_flag
+           (graph && c.m_objectIdentity == ObjectIdentityEncoding::ADDRESS32 ? address_identity_flag
                                                                             : 0u) |
-           (c.legacy_resource_name_domain ? legacy_resource_flag : 0u) |
-           (static_cast<std::uint32_t>(f.string_offsets) << 14) |
+           (c.m_legacyResourceNameDomain ? legacy_resource_flag : 0u) |
+           (static_cast<std::uint32_t>(f.m_stringOffsets) << 14) |
            (static_cast<std::uint32_t>(f.representation(BinaryStringRole::CLASS_NAME)) << 15) |
            (static_cast<std::uint32_t>(f.representation(BinaryStringRole::SCHEMA)) << 17) |
            (static_cast<std::uint32_t>(f.representation(BinaryStringRole::ENUM_NAME)) << 19) |
            (static_cast<std::uint32_t>(f.representation(BinaryStringRole::RESOURCE_NAME)) << 21) |
            (std::uint32_t(f.customComponents()) << 23) |
-           (std::uint32_t(!f.extra_sections.empty()) << 24) |
+           (std::uint32_t(!f.m_extraSections.empty()) << 24) |
            (mode == DocumentMode::DIRECT_OBJECT ? direct_object_flag : 0u);
 }
 /// Borrowed compiled section layout; does not own native object reconstruction.
@@ -49,7 +49,7 @@ struct CDocumentTransport {
     /// Assemble already encoded sections, without native schema or object knowledge.
     void write(std::ostream& out, const memory::Vector<std::string>& sections,
                std::size_t max_bytes, std::uint32_t flags) const {
-        if (m_configuration.magic.empty()) {
+        if (m_configuration.m_magic.empty()) {
             detail::literal(out, sections[2]);
             if (!out)
                 throw CError("configured binary document write failed");
@@ -63,7 +63,7 @@ struct CDocumentTransport {
                 throw CError("configured binary document byte budget exceeded");
             total += sections[slot].size();
         }
-        CStreamBinaryHeader header{m_configuration.magic, m_configuration.revision, flags, std::move(offsets), total};
+        CStreamBinaryHeader header{m_configuration.m_magic, m_configuration.m_revision, flags, std::move(offsets), total};
         // Stage and check the header before touching the destination, just like
         // the object payload. The component cannot overrun its declared extent.
         std::stringbuf header_buffer;
@@ -89,17 +89,17 @@ struct CDocumentTransport {
                         std::uint32_t expected_flags) const {
         const bool inspect = !mode;
         const bool allow_empty_objects = inspect || mode == DocumentMode::FOREST;
-        if (m_configuration.magic.empty())
+        if (m_configuration.m_magic.empty())
             throw CError("bare binary has no inspectable document header");
         if (max_bytes < headerSize())
             throw CError("binary header byte limit exceeded");
         detail::CLimitedInput header_limit(in.rdbuf(), headerSize());
         std::istream header_in(&header_limit);
-        auto header = m_header.read(header_in, m_configuration.extra_sections.size());
-        if (!header_in || header_limit.remaining() || header.magic != m_configuration.magic ||
-            header.revision != m_configuration.revision)
+        auto header = m_header.read(header_in, m_configuration.m_extraSections.size());
+        if (!header_in || header_limit.remaining() || header.m_magic != m_configuration.m_magic ||
+            header.m_revision != m_configuration.m_revision)
             throw CError("invalid binary header, magic or revision");
-        if (header.offsets.size() != 3 + m_configuration.extra_sections.size())
+        if (header.offsets.size() != 3 + m_configuration.m_extraSections.size())
             throw CError("binary header offset inventory mismatch");
         const auto flags = header.flags;
         if ((flags & graph_flag) && (flags & direct_object_flag))

@@ -32,8 +32,8 @@ public:
 };
 namespace stream_detail {
 inline std::uint64_t integer_max(CStreamIntegerShape shape) {
-    if (shape.signedness != StreamSignedness::SIGNED_VALUE &&
-        shape.signedness != StreamSignedness::UNSIGNED_VALUE)
+    if (shape.m_signedness != StreamSignedness::SIGNED_VALUE &&
+        shape.m_signedness != StreamSignedness::UNSIGNED_VALUE)
         throw CError("invalid stream integer signedness");
     switch (shape.bytes) {
     case 1:
@@ -84,16 +84,16 @@ public:
             throw CError("stream integer width exceeded");
         switch (shape.bytes) {
         case 1:
-            put<std::uint8_t>(out, bits, shape.signedness);
+            put<std::uint8_t>(out, bits, shape.m_signedness);
             break;
         case 2:
-            put<std::uint16_t>(out, bits, shape.signedness);
+            put<std::uint16_t>(out, bits, shape.m_signedness);
             break;
         case 4:
-            put<std::uint32_t>(out, bits, shape.signedness);
+            put<std::uint32_t>(out, bits, shape.m_signedness);
             break;
         case 8:
-            put<std::uint64_t>(out, bits, shape.signedness);
+            put<std::uint64_t>(out, bits, shape.m_signedness);
             break;
         }
     }
@@ -101,13 +101,13 @@ public:
         (void)integer_max(shape);
         switch (shape.bytes) {
         case 1:
-            return get<std::uint8_t>(in, shape.signedness);
+            return get<std::uint8_t>(in, shape.m_signedness);
         case 2:
-            return get<std::uint16_t>(in, shape.signedness);
+            return get<std::uint16_t>(in, shape.m_signedness);
         case 4:
-            return get<std::uint32_t>(in, shape.signedness);
+            return get<std::uint32_t>(in, shape.m_signedness);
         case 8:
-            return get<std::uint64_t>(in, shape.signedness);
+            return get<std::uint64_t>(in, shape.m_signedness);
         }
         throw CError("invalid stream integer width");
     }

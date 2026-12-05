@@ -47,11 +47,11 @@ auto configuration = CBinaryConfiguration::dictionary();
 configuration.sections = {BinarySection::CLASSES, BinarySection::OBJECTS,
                           BinarySection::STRINGS};
 configuration.strings = StringRepresentation::LENGTH_VARUINT;
-configuration.schema_strings = StringRepresentation::TERMINATED;
-configuration.class_names = StringRepresentation::DICTIONARY;
+configuration.m_schemaStrings = StringRepresentation::TERMINATED;
+configuration.m_classNames = StringRepresentation::DICTIONARY;
 configuration.integers = BinaryIntegerEncoding::ZIGZAG_VARUINT;
-configuration.collection_counts = BinaryIndexEncoding::FIXED32;
-configuration.string_offsets = BinaryOffsetEncoding::FIXED64;
+configuration.m_collectionCounts = BinaryIndexEncoding::FIXED32;
+configuration.m_stringOffsets = BinaryOffsetEncoding::FIXED64;
 CCompiledBinaryFormat custom(configuration);
 custom.write_graph(output, root, context);
 ```
@@ -201,7 +201,7 @@ Other reserved bits must be zero. Enum codes
 follow the declarations in `binary/policies.hpp` and `formats/sessions.hpp` for this
 experimental revision. A custom magic/revision selects the same grammar with
 application-chosen identification. Revision 2 and later can instead select a
-public `CStreamBinaryHeaderCodec` through `CBinaryConfiguration::header_component`.
+public `CStreamBinaryHeaderCodec` through `CBinaryConfiguration::m_pHeaderComponent`.
 The codec supplies a fixed encoded extent for the agreed section inventory and
 paired read/write operations over `CStreamBinaryHeader`. Header fields are
 validated by the common document reader; the codec does not own object traversal.
@@ -287,9 +287,9 @@ definitions.
 CCompiledBinaryFormat packed(CBinaryConfiguration::packed());
 // Same packed graph/tree bytes as format<Binary>(), including legacy string IDs.
 auto historic = CBinaryConfiguration::packed();
-historic.schemas = BinarySchemaSource::VERSIONED_EXTERNAL;
+historic.m_schemas = BinarySchemaSource::VERSIONED_EXTERNAL;
 historic.strings = StringRepresentation::TERMINATED;
-historic.class_versions.emplace("Creature", 7);
+historic.m_classVersions.emplace("Creature", 7);
 CCompiledBinaryFormat versioned(historic);
 ```
 

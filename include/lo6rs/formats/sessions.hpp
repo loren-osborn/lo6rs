@@ -22,7 +22,7 @@ struct CSerializationFieldContext {
     const CProperty* property{};
     const CType* type{};
     std::string_view name{};
-    std::size_t sequence_depth{};
+    std::size_t m_sequenceDepth{};
 };
 struct CContext;
 // A synchronous document session supplies representation choices to the existing
@@ -34,7 +34,7 @@ using BinaryStringRole = StreamStringRole; // compatibility spelling
 enum class StreamSignedness { UNSIGNED_VALUE, SIGNED_VALUE };
 struct CStreamIntegerShape {
     unsigned bytes;
-    StreamSignedness signedness;
+    StreamSignedness m_signedness;
 };
 /// Borrowed synchronous value-encoding service for a document operation.
 /// The service must outlive every Context copy used by its codecs.
@@ -133,20 +133,20 @@ public:
 // Optional lexical framing for named formats. Core serialization never
 // assumes that a format uses whitespace, braces or semicolons.
 struct CNamedFieldLayoutCodec {
-    std::string (*read_space)(std::istream&, std::size_t);
+    std::string (*m_pReadSpace)(std::istream&, std::size_t);
     void (*begin)(std::ostream&);
     void (*field)(std::ostream&, std::string_view, std::string_view, std::string_view,
                   const CContext&);
-    void (*field_end)(std::ostream&);
+    void (*m_pFieldEnd)(std::ostream&);
     void (*end)(std::ostream&, std::string_view, const CContext&);
     // Optional canonical opening of a newly inserted field, for layouts whose
     // indentation depends on the current nesting level.
-    void (*new_field)(std::ostream&, std::string_view){};
+    void (*m_pNewField)(std::ostream&, std::string_view){};
 };
 struct CInlineGraphFraming {
     void (*write_reference)(std::ostream&, const CInlineGraphReference&, const CContext&);
     CInlineGraphReference (*read_reference)(std::istream&, const CContext&);
-    void (*definition_separator)(std::ostream&);
-    memory::Vector<CInlineGraphRecord> (*read_document)(std::istream&, const CContext&);
+    void (*m_pDefinitionSeparator)(std::ostream&);
+    memory::Vector<CInlineGraphRecord> (*m_pReadDocument)(std::istream&, const CContext&);
 };
 } // namespace lo6rs::serialization

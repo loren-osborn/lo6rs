@@ -13,7 +13,7 @@ void dynamicProperties() {
     CHECK(g.root().dynamicProperty("Learned").value.get<int>() == 12);
     CHECK(g.root().dynamicProperty("Label").value.get<std::string>() == "repeat");
     auto cfg = CBinaryConfiguration::dictionary();
-    cfg.describe_type = [](const CType& t) -> std::optional<CBinaryTypeLayout> {
+    cfg.m_describeType = [](const CType& t) -> std::optional<CBinaryTypeLayout> {
         if (t.nativeType() == typeid(int))
             return CBinaryTypeLayout{"incompatible-custom-int", {}, {}};
         return std::nullopt;

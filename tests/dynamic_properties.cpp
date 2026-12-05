@@ -57,11 +57,11 @@ int main() {
             auto bytes = normal.str();
             bytes.insert(bytes.rfind('}'), "\n\"Dynamic Properties\" = [];\n");
             CContext ignoring;
-            ignoring.unknown_fields = UnknownFieldPolicy::IGNORE;
+            ignoring.m_unknownFields = UnknownFieldPolicy::IGNORE;
             std::istringstream disabled(bytes);
             THROWS(read_object(disabled, r, format<CText>(), ignoring));
             CContext preserving;
-            preserving.unknown_fields = UnknownFieldPolicy::PRESERVE;
+            preserving.m_unknownFields = UnknownFieldPolicy::PRESERVE;
             std::istringstream captured(bytes);
             read_object(captured, r, format<CText>(), preserving);
             CHECK(r.genericData() && r.genericProperties().size() == 1);
@@ -197,7 +197,7 @@ int main() {
             bytes.replace(at, 6, "\"Missing Leaf\"");
         CContext recover;
         recover.unknown_classes = UnknownClassPolicy::PRESERVE;
-        recover.unknown_fields = UnknownFieldPolicy::PRESERVE;
+        recover.m_unknownFields = UnknownFieldPolicy::PRESERVE;
         std::istringstream unknown(bytes);
         auto pRecovered = read_tree(unknown, format<CText>(), recover);
         auto& unknown_root = dynamic_cast<Root&>(*pRecovered);
@@ -236,11 +236,11 @@ int main() {
             if (graph) {
                 auto loaded = read_graph(input, format<CText>(), recover);
                 const auto& embedded = loaded.root().dynamicProperty("Embedded").value.get<Leaf>();
-                CHECK(embedded.genericData() && embedded.genericData()->unknown_definitions);
+                CHECK(embedded.genericData() && embedded.genericData()->m_pUnknownDefinitions);
             } else {
                 auto loaded = read_tree(input, format<CText>(), recover);
                 const auto& embedded = loaded->dynamicProperty("Embedded").value.get<Leaf>();
-                CHECK(embedded.genericData() && embedded.genericData()->unknown_definitions);
+                CHECK(embedded.genericData() && embedded.genericData()->m_pUnknownDefinitions);
             }
         }
         // A failed graph read must not leak an installed dynamic owning cycle.

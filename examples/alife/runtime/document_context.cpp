@@ -11,20 +11,20 @@ CContext context(bool canonical, bool legacy_level) {
     CContext c;
     if (legacy_level)
         c.select(TerrainSpec::staticClassInfo(), "legacy");
-    c.max_collection = 8192;
+    c.m_maxCollection = 8192;
     // Inline Text may discover a new creature through an ally map before the
     // population sequence reaches it. Budget for a path through all 140
     // creatures, plus container framing, without changing library defaults.
-    c.max_depth = 8 * max_population + 32;
-    c.max_graph_bytes = max_save_bytes;
-    c.object_identity =
+    c.m_maxDepth = 8 * max_population + 32;
+    c.m_maxGraphBytes = max_save_bytes;
+    c.m_objectIdentity =
         canonical ? ObjectIdentityEncoding::SEQUENTIAL : ObjectIdentityEncoding::ADDRESS32;
     if (behavior_host)
-        c.load_graph_class = [](std::string_view name, const CFormat& f) {
+        c.m_loadGraphClass = [](std::string_view name, const CFormat& f) {
             if (auto definition = behavior_definition(name, f.human_readable))
                 behavior_host->ensure(*definition);
         };
-    c.allow_graph_class = [](const CClassInfo& t) {
+    c.m_allowGraphClass = [](const CClassInfo& t) {
 #ifdef LO6RS_ALIFE_JS
         if (script_species_host && script_species_host->allows(t))
             return true;

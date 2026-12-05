@@ -14,7 +14,7 @@ inline void graph_context(const CContext& c) {
 /// callbacks on the supplied options. Traversal services borrow local owners.
 inline CContext document_read_context(const CContext& options) {
     CContext c = options;
-    c.defer_unknown_population = true;
+    c.m_deferUnknownPopulation = true;
     return c;
 }
 } // namespace lo6rs::serialization::detail

@@ -13,15 +13,15 @@ namespace lo6rs::serialization::detail {
 inline std::string inline_class_name(const CObject& object, const CFormat& f, const CContext& c,
                                      bool original) {
     const auto& cls = object.classInfo();
-    if (auto pData = object.genericData(); pData && pData->unknown_class_name) {
+    if (auto pData = object.genericData(); pData && pData->m_unknownClassName) {
         if (!original || c.unknown_classes != UnknownClassPolicy::PRESERVE)
             throw CError("unresolved class requires original graph preservation");
-        auto& base = pData->unknown_base ? *pData->unknown_base : cls;
-        if (!allow_unknown_class(*pData->unknown_class_name, base, c))
+        auto& base = pData->m_pUnknownBase ? *pData->m_pUnknownBase : cls;
+        if (!allow_unknown_class(*pData->m_unknownClassName, base, c))
             throw CError("rejected unknown graph class");
-        return std::string(*pData->unknown_class_name);
+        return std::string(*pData->m_unknownClassName);
     }
-    if (cls.recoveryOnly() || (c.allow_graph_class && !c.allow_graph_class(cls)))
+    if (cls.recoveryOnly() || (c.m_allowGraphClass && !c.m_allowGraphClass(cls)))
         throw CError("rejected graph class");
     const auto& names = graph_class_name(cls, c);
     auto name = f.human_readable ? names.m_human : names.m_programmatic;
@@ -37,7 +37,7 @@ inline void write_inline_graph(std::ostream& s, const CObject& root, const CForm
     CObjectWriteTraversal traversal(TraversalTopology::GRAPH);
     memory::UnorderedMap<std::string, const CObject*> by_id;
     if (original) {
-        if (original->identityEncoding() != c.object_identity)
+        if (original->identityEncoding() != c.m_objectIdentity)
             throw CError("original graph requires its identity encoding");
         for (std::size_t i = 0; i < original->size(); ++i) {
             const auto& node = original->at(i);
@@ -50,42 +50,42 @@ inline void write_inline_graph(std::ostream& s, const CObject& root, const CForm
     std::uint32_t next_sequence = 1;
     auto identity = [&](const CObject& object) -> std::string {
         return traversal.discover(object, [&] {
-            auto value = c.object_identity == ObjectIdentityEncoding::ADDRESS32
+            auto value = c.m_objectIdentity == ObjectIdentityEncoding::ADDRESS32
                              ? allocator.assign(reinterpret_cast<std::uintptr_t>(&object))
                              : allocator.assign(next_sequence);
-            if (c.object_identity == ObjectIdentityEncoding::SEQUENTIAL)
+            if (c.m_objectIdentity == ObjectIdentityEncoding::SEQUENTIAL)
                 next_sequence = value == UINT32_MAX ? 1 : value + 1;
             auto id = std::to_string(value);
             by_id.emplace(id, &object);
             return id;
         });
     };
-    c.discover_object = identity;
+    c.m_discoverObject = identity;
     auto write_node = [&](std::ostream& out, const CObject* pObject, const CContext& child,
                           bool root_node, std::string_view opaque_spelling = {},
                           bool has_separator = false) {
         if (!pObject) {
-            f.inline_graph->write_reference(out, {}, child);
+            f.m_pInlineGraph->write_reference(out, {}, child);
             return;
         }
         traversal.requireAddressable(*pObject);
         auto name = inline_class_name(*pObject, f, child, original != nullptr);
         auto id = identity(*pObject);
         if (opaque_spelling.empty())
-            f.inline_graph->write_reference(out, {name, id}, child);
+            f.m_pInlineGraph->write_reference(out, {name, id}, child);
         else
             literal(out, opaque_spelling);
-        if (!traversal.beginDefinition(*pObject, child.max_collection))
+        if (!traversal.beginDefinition(*pObject, child.m_maxCollection))
             return;
         if (!pObject->classInfo().constructible() &&
-            !(pObject->genericData() && pObject->genericData()->unknown_class_name))
+            !(pObject->genericData() && pObject->genericData()->m_unknownClassName))
             throw CError("nonconstructible graph class");
         auto body_context = root_node ? child : child.nested();
         if (!has_separator)
-            f.inline_graph->definition_separator(out);
+            f.m_pInlineGraph->m_pDefinitionSeparator(out);
         write_object(out, *pObject, f, body_context);
     };
-    c.write_object_edge = [&](std::ostream& out, CObjectWriteEdge edge,
+    c.m_writeObjectEdge = [&](std::ostream& out, CObjectWriteEdge edge,
                               const CContext& child) -> std::optional<std::string> {
         if (edge.kind == ObjectEdgeKind::EMBEDDED) {
             const auto& value = *edge.object;
@@ -97,7 +97,7 @@ inline void write_inline_graph(std::ostream& s, const CObject& root, const CForm
             write_node(out, edge.object, child, false);
         return std::nullopt;
     };
-    c.write_opaque_graph_reference = [&](std::ostream& out, const CInlineGraphReference& ref,
+    c.m_writeOpaqueGraphReference = [&](std::ostream& out, const CInlineGraphReference& ref,
                                          std::string_view spelling, bool has_separator,
                                          const CContext& child) {
         auto it = by_id.find(ref.identity);
@@ -108,7 +108,7 @@ inline void write_inline_graph(std::ostream& s, const CObject& root, const CForm
     };
     if (!s)
         throw CError("graph output stream is invalid");
-    auto remaining = c.max_graph_bytes;
+    auto remaining = c.m_maxGraphBytes;
     std::stringbuf buffer;
     CLimitedOutput bounded(&buffer, remaining);
     std::ostream out(&bounded);

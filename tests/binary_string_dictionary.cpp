@@ -42,7 +42,7 @@ void check_pool(BinaryOffsetEncoding offsets, const CStreamIndexCodec& index, un
         append_little_endian(expected, start, offset_width);
     expected += "ab" + binary;
     check(writer.encodeStrings(limits) == expected, "string section wire layout");
-    limits.max_graph_bytes = expected.size();
+    limits.m_maxGraphBytes = expected.size();
     check(writer.encodeStrings(limits) == expected, "exact byte budget");
     CStringDictionary reader(offsets, index);
     reader.decodeStrings(expected, limits);
@@ -52,7 +52,7 @@ void check_pool(BinaryOffsetEncoding offsets, const CStreamIndexCodec& index, un
           "string pool round trip");
     rejects([&] { reader.lookupString(3); }, "invalid string ID accepted");
     // The count prefix is part of the section, not merely directory overhead.
-    --limits.max_graph_bytes;
+    --limits.m_maxGraphBytes;
     rejects([&] { writer.encodeStrings(limits); }, "count prefix excluded from write budget");
     rejects(
         [&] {
@@ -78,7 +78,7 @@ void check_pool(BinaryOffsetEncoding offsets, const CStreamIndexCodec& index, un
             invalid.decodeStrings(duplicate, limits);
         },
         "duplicate decoded string accepted");
-    limits.max_collection = 2;
+    limits.m_maxCollection = 2;
     rejects(
         [&] {
             CStringDictionary invalid(offsets, index);
@@ -86,7 +86,7 @@ void check_pool(BinaryOffsetEncoding offsets, const CStreamIndexCodec& index, un
         },
         "count limit ignored");
     limits = {};
-    limits.max_graph_bytes = 4; // existing pool already holds five payload bytes
+    limits.m_maxGraphBytes = 4; // existing pool already holds five payload bytes
     rejects([&] { writer.internString("new", limits); }, "narrower byte budget underflow");
     check(writer.snapshot().size() == 3, "failed insertion changed the pool");
 }

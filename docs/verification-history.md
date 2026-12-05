@@ -841,7 +841,7 @@ not a current requirement. The address32 encoding remains unchanged (native
 ## Explicit legacy codec and NuVelocity acceptance direction (2026-11-27)
 
 Starting from `2106e61`, a prospective default-format regression failed at
-`f.id == "text" && f.sequence_has_item && f.tree_class_read && f.inline_graph`.
+`f.id == "text" && f.sequence_has_item && f.tree_class_read && f.m_pInlineGraph`.
 Inspection revealed remaining counted-format fixtures, including layout and
 opaque graph contracts. Rather than switch the global default before those
 contracts migrate, this slice isolates the old grammar under the opt-in
@@ -1086,7 +1086,7 @@ milestone remains population-aware tree recovery.
 Starting point: owner's complete bundle `43641ae`, including formatting
 following `f7e5fbc`; owner confirmed the fuzz repair on macOS (no new full
 native test log supplied). Red: freshly built `lo6rs_merge_text_tests` failed
-at `first && second && first->unknown_class && first->unknown_definitions`
+at `first && second && first->m_pUnknownClass && first->m_pUnknownDefinitions`
 for two unresolved instances in a bounded forest. Green: extracted the existing
 population finalizer into an internal shared implementation and retained
 owning objects until tree/section reconstruction completes. Tests cover shared

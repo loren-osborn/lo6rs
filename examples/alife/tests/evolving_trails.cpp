@@ -10,7 +10,7 @@ void test_evolving_trails() {
     const auto original = encode(*world, format<CBinary>(), false);
     const int p = cell(*world->level, first.x, first.y);
     const int q = p == 0 ? 1 : p - 1;
-    world->trails.pixels.bytes[q] = 120;
+    world->trails.m_pixels.bytes[q] = 120;
     first.trail_response = 3;
     require(trail_bias(*world, first, p, q) == 30, "inherited attraction ignored");
     first.trail_response = -3;
@@ -24,11 +24,11 @@ void test_evolving_trails() {
         auto& second = dynamic_cast<EvolvingTrailCreature&>(*world->creatures[1]);
         second.emission = 3;
         const int other = cell(*world->level, second.x, second.y);
-        std::fill(world->trails.pixels.bytes.begin(), world->trails.pixels.bytes.end(),
+        std::fill(world->trails.m_pixels.bytes.begin(), world->trails.m_pixels.bytes.end(),
                   std::uint8_t{0});
         record_trails(*world, *world->level);
-        require(world->trails.pixels.bytes[p] == 0 &&
-                    world->trails.pixels.bytes[other] == world->deposit,
+        require(world->trails.m_pixels.bytes[p] == 0 &&
+                    world->trails.m_pixels.bytes[other] == world->deposit,
                 "individual emission not reflected in image");
     }
     std::uint32_t rng = 1;

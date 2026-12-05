@@ -57,7 +57,7 @@ void primitive_validation() {
     CHECK(indices.str() == "12;34;");
     CHECK(decimal_index()->read(indices) == 12 && decimal_index()->read(indices) == 34);
     auto limits = c;
-    limits.max_string = 1;
+    limits.m_maxString = 1;
     std::ostringstream too_long;
     THROWS(session.write_string(too_long, "ab", limits));
     std::istringstream too_long_input("\"000000026162\"");

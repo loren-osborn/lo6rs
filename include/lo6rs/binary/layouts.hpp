@@ -12,7 +12,7 @@ namespace lo6rs::serialization {
 /// must supply a stable shape identifier and parameters for their own codecs.
 struct CBinaryTypeLayout {
     std::string tag;
-    memory::Vector<std::string> settings;
+    memory::Vector<std::string> m_settings;
     memory::Vector<CBinaryTypeLayout> children;
     bool operator==(const CBinaryTypeLayout&) const = default;
 };
@@ -32,8 +32,8 @@ struct CBinaryDocumentInfo {
     memory::Vector<std::string> strings;
     memory::Vector<CBinaryClassLayout> classes;
     memory::Vector<CBinaryPropertyLayout> dynamic_types;
-    std::array<std::uint64_t, 3> section_offsets{};
-    memory::Map<std::string, std::uint64_t> extra_section_offsets;
+    std::array<std::uint64_t, 3> m_sectionOffsets{};
+    memory::Map<std::string, std::uint64_t> m_extraSectionOffsets;
     std::uint64_t size{};
 };
 } // namespace lo6rs::serialization

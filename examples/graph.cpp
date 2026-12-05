@@ -36,7 +36,7 @@ int main(int argc, char** argv) {
         serialization::CContext context;
         // Limit factory use when loading externally supplied data. Only these two
         // classes are valid for this example's graph.
-        context.allow_graph_class = [](const CClassInfo& c) {
+        context.m_allowGraphClass = [](const CClassInfo& c) {
             return &c == &demo::Node::staticClassInfo() ||
                    &c == &demo::WeightedNode::staticClassInfo();
         };

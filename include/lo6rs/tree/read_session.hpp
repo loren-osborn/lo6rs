@@ -28,16 +28,16 @@ class CTreeReadSession {
     bool m_discovered = false;
 
     const CClassInfo* resolve(std::string_view name, const CContext& child) {
-        if (!child.max_depth || m_count >= child.max_collection)
+        if (!child.m_maxDepth || m_count >= child.m_maxCollection)
             throw CError("tree object limit exceeded");
         ++m_count;
         auto pCls = detail::graph_class(name, m_format, child);
-        if (!pCls && child.load_graph_class && !m_unknownBases.contains(std::string(name))) {
-            child.load_graph_class(name, m_format);
+        if (!pCls && child.m_loadGraphClass && !m_unknownBases.contains(std::string(name))) {
+            child.m_loadGraphClass(name, m_format);
             pCls = detail::graph_class(name, m_format, child);
         }
         if (pCls && (m_unknownBases.contains(std::string(name)) ||
-                    (child.allow_graph_class && !child.allow_graph_class(*pCls))))
+                    (child.m_allowGraphClass && !child.m_allowGraphClass(*pCls))))
             throw CError("rejected tree class: " + std::string(name));
         return pCls;
     }
@@ -53,10 +53,10 @@ class CTreeReadSession {
                 throw CError("unknown tree class: " + name);
             auto prior = m_unknownBases.find(name);
             auto pNative = m_discovered && prior != m_unknownBases.end() ? prior->second : nullptr;
-            if (!pNative && child.unknown_base_for)
-                pNative = child.unknown_base_for(name);
+            if (!pNative && child.m_unknownBaseFor)
+                pNative = child.m_unknownBaseFor(name);
             if (!pNative && root)
-                pNative = child.unknown_root_base;
+                pNative = child.m_pUnknownRootBase;
             if (!pNative)
                 pNative = prior == m_unknownBases.end() ? &base : prior->second;
             if (!pNative->isA(base) || !allow_unknown_class(name, *pNative, child))
@@ -71,7 +71,7 @@ class CTreeReadSession {
         if (!cls.isA(base) || !cls.constructible())
             throw CError("incompatible or nonconstructible tree class: " + name);
         auto object =
-            memory::share(construct_document_object(in, cls, m_format.tree_construct_read, child));
+            memory::share(construct_document_object(in, cls, m_format.m_pTreeConstructRead, child));
         read_tree_body(in, *object, m_format, child);
         if (m_recover)
             m_nodes.push_back(object);
@@ -80,14 +80,14 @@ class CTreeReadSession {
     std::shared_ptr<CObject> readEdge(std::istream& in, CObjectReadEdge edge,
                                        const CContext& child) {
         if (edge.kind == ObjectEdgeKind::SHARED)
-            return readNode(in, edge.declared_class(), child.nested(), false);
+            return readNode(in, edge.m_pDeclaredClass(), child.nested(), false);
         // The existing root-owned tree API cannot retain a separately
         // allocated target reached exclusively through a non-owning edge.
         // Keep that representation/ownership restriction in the reader,
         // rather than in each pointer codec.
-        const auto& codec = edge.codec_format();
+        const auto& codec = edge.m_pCodecFormat();
         if (!tree_headers(codec) ||
-            !tree_header_read(in, codec, &edge.declared_class(), child).empty())
+            !tree_header_read(in, codec, &edge.m_pDeclaredClass(), child).empty())
             throw CError("tree cannot represent a non-owning object reference");
         return {};
     }
@@ -95,8 +95,8 @@ class CTreeReadSession {
         auto name = tree_header_read(in, m_format, &object.classInfo(), child);
         if (name.empty() || resolve(name, child) != &object.classInfo())
             throw CError("incompatible embedded tree class");
-        if (m_format.tree_embedded_parameters_read) {
-            m_format.tree_embedded_parameters_read(in, object, child);
+        if (m_format.m_pTreeEmbeddedParametersRead) {
+            m_format.m_pTreeEmbeddedParametersRead(in, object, child);
             if (!in)
                 throw CError("invalid embedded tree construction parameters");
         }
@@ -114,10 +114,10 @@ public:
     void install(CContext& c, bool discovered = false) {
         m_discovered = discovered;
         m_recover = c.requestsUnknownRecovery();
-        c.read_object_edge = [this](std::istream& in, CObjectReadEdge edge, const CContext& child) {
+        c.m_readObjectEdge = [this](std::istream& in, CObjectReadEdge edge, const CContext& child) {
             return readEdge(in, edge, child);
         };
-        c.read_object_value = [this](std::istream& in, CObject& object, const CContext& child) {
+        c.m_readObjectValue = [this](std::istream& in, CObject& object, const CContext& child) {
             readValue(in, object, child);
         };
     }

@@ -80,7 +80,7 @@ int main() {
     auto config = CDocumentConfiguration::text();
     auto& text = std::get<CStreamConfiguration>(config.profile);
     text.text_syntax = CTextSyntax{'[', ']', '{', '}', ':', ',', "  "};
-    text.collections = text_collection(TextCollectionLayout::COMPACT);
+    text.m_pCollections = text_collection(TextCollectionLayout::COMPACT);
     CCompiledDocumentFormat custom(config);
     std::stringstream data;
     custom.write_tree(data, actor);
@@ -181,7 +181,7 @@ interleaves class, identity and bounded body records; for example:
 
 ```cpp
 auto config = CDocumentConfiguration::wire();
-std::get<CStreamConfiguration>(config.profile).graph_envelope =
+std::get<CStreamConfiguration>(config.profile).m_pGraphEnvelope =
     framed_graph_envelope(network_index32(), length_framed_field(varuint_index()));
 CCompiledDocumentFormat alternative(config);
 ```
@@ -433,15 +433,15 @@ must be valid within the chosen lexical grammar.
 using namespace lo6rs::serialization;
 
 auto c = CBinaryConfiguration::dictionary();
-c.revision = 2; // a consumer-owned format identity, agreed with the reader
-c.value_components = CStreamValueConfiguration::packed();
-c.value_components->strings = quoted_string();
-c.value_components->integers = delimited_decimal_integer();
-c.value_components->bindString(StreamStringRole::CLASS_NAME, dictionary_string());
-c.value_components->bindString(StreamStringRole::SCHEMA, dictionary_string());
+c.m_revision = 2; // a consumer-owned format identity, agreed with the reader
+c.m_valueComponents = CStreamValueConfiguration::packed();
+c.m_valueComponents->strings = quoted_string();
+c.m_valueComponents->integers = delimited_decimal_integer();
+c.m_valueComponents->bindString(StreamStringRole::CLASS_NAME, dictionary_string());
+c.m_valueComponents->bindString(StreamStringRole::SCHEMA, dictionary_string());
 c.index_component = network_index32();
-c.count_component = varuint_index();
-c.field_component = length_framed_field(network_index32());
+c.m_pCountComponent = varuint_index();
+c.m_pFieldComponent = length_framed_field(network_index32());
 CCompiledBinaryFormat hybrid(c);
 hybrid.write_graph(output, root, context);
 auto result = hybrid.read_graph_strict(input, context);
@@ -484,16 +484,16 @@ reader enforces cardinality and nesting limits, including count-free collections
 ```cpp
 // Configured Binary: a distinct externally agreed revision is required.
 auto config = CBinaryConfiguration::dictionary();
-config.revision = 2;
-config.collection_component = marked_collection('[', '+', ']');
-config.field_component = escaped_terminator_field(';', '\\');
+config.m_revision = 2;
+config.m_pCollectionComponent = marked_collection('[', '+', ']');
+config.m_pFieldComponent = escaped_terminator_field(';', '\\');
 CCompiledBinaryFormat custom(config);
 custom.write_graph(output, root, context);
 auto graph = custom.read_graph_strict(input, context);
 
 // Same collection component in the retained Wire grammar.
 auto wire = CStreamConfiguration::native(StreamGrammar::WIRE);
-wire.collections = config.collection_component;
+wire.m_pCollections = config.m_pCollectionComponent;
 CCompiledStreamFormat customWire(wire);
 ```
 
@@ -516,13 +516,13 @@ indices. The application defines the piece outside the library and binds it:
 
 ```cpp
 auto c = CBinaryConfiguration::dictionary();
-c.revision = 2;
-c.value_components = CStreamValueConfiguration::packed();
-c.value_components->strings = std::make_shared<ExtraDictionaryCodec>();
-c.value_components->bindString(StreamStringRole::CLASS_NAME, dictionary_string());
-c.value_components->bindString(StreamStringRole::SCHEMA, dictionary_string());
-c.extra_sections.push_back(std::make_shared<ExtraDictionary>());
-c.section_order = {"objects", "extra", "classes", "strings"};
+c.m_revision = 2;
+c.m_valueComponents = CStreamValueConfiguration::packed();
+c.m_valueComponents->strings = std::make_shared<ExtraDictionaryCodec>();
+c.m_valueComponents->bindString(StreamStringRole::CLASS_NAME, dictionary_string());
+c.m_valueComponents->bindString(StreamStringRole::SCHEMA, dictionary_string());
+c.m_extraSections.push_back(std::make_shared<ExtraDictionary>());
+c.m_sectionOrder = {"objects", "extra", "classes", "strings"};
 CCompiledBinaryFormat custom(c);
 ```
 

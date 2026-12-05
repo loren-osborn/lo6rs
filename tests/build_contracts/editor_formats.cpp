@@ -69,7 +69,7 @@ int main() {
         write_object(file, s, format<Alternate>());
         Sample copy;
         CContext preserve;
-        preserve.unknown_fields = UnknownFieldPolicy::PRESERVE;
+        preserve.m_unknownFields = UnknownFieldPolicy::PRESERVE;
         read_object(file, copy, format<Alternate>(), preserve);
         CHECK(copy.value == 6 && copy.values == s.values &&
               copy.genericProperties().front().value.render() == "@9");

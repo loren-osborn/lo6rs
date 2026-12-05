@@ -38,18 +38,18 @@ template <class Object> void binding_failure_sweep(Object& target) {
             c.bind("observer", std::as_const(observer));
             auto check_existing = [&] {
                 CHECK(c.objects.at("existing") == &existing);
-                CHECK(c.const_objects.at("observer") == &observer);
-                CHECK(c.object_ids.at(&existing) == "existing");
-                CHECK(c.object_ids.at(&observer) == "observer");
+                CHECK(c.m_constObjects.at("observer") == &observer);
+                CHECK(c.m_objectIds.at(&existing) == "existing");
+                CHECK(c.m_objectIds.at(&observer) == "observer");
             };
             auto check_target = [&] {
                 check_existing();
-                CHECK(c.object_ids.size() == 3 && c.object_ids.at(&target) == "target");
+                CHECK(c.m_objectIds.size() == 3 && c.m_objectIds.at(&target) == "target");
                 if constexpr (std::is_const_v<Object>) {
-                    CHECK(c.objects.size() == 1 && c.const_objects.size() == 2);
-                    CHECK(c.const_objects.at("target") == &target);
+                    CHECK(c.objects.size() == 1 && c.m_constObjects.size() == 2);
+                    CHECK(c.m_constObjects.at("target") == &target);
                 } else {
-                    CHECK(c.objects.size() == 2 && c.const_objects.size() == 1);
+                    CHECK(c.objects.size() == 2 && c.m_constObjects.size() == 1);
                     CHECK(c.objects.at("target") == &target);
                 }
             };
@@ -63,10 +63,10 @@ template <class Object> void binding_failure_sweep(Object& target) {
                 probe::cancel_failure();
                 ++failures;
                 check_existing();
-                CHECK(c.objects.size() == 1 && c.const_objects.size() == 1 &&
-                      c.object_ids.size() == 2);
-                CHECK(!c.objects.contains("target") && !c.const_objects.contains("target") &&
-                      !c.object_ids.contains(&target));
+                CHECK(c.objects.size() == 1 && c.m_constObjects.size() == 1 &&
+                      c.m_objectIds.size() == 2);
+                CHECK(!c.objects.contains("target") && !c.m_constObjects.contains("target") &&
+                      !c.m_objectIds.contains(&target));
                 // In particular, a failure must not poison a later retry.
                 c.bind("target", target);
                 check_target();
@@ -89,8 +89,8 @@ static void invalid_bindings() {
             rejected = true;
         }
         CHECK(rejected);
-        CHECK(c.objects.size() == 1 && c.const_objects.empty() && c.object_ids.size() == 1);
-        CHECK(c.objects.at("a") == &a && c.object_ids.at(&a) == "a");
+        CHECK(c.objects.size() == 1 && c.m_constObjects.empty() && c.m_objectIds.size() == 1);
+        CHECK(c.objects.at("a") == &a && c.m_objectIds.at(&a) == "a");
     };
     reject("", b);
     reject("", std::as_const(b));

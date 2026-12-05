@@ -98,7 +98,7 @@ int main() {
         CHECK(again.str() == bytes);
         // Explicit hints may narrow the inferred target but cannot contradict it.
         auto wrong = c;
-        wrong.unknown_base_for = [](std::string_view) { return &Other::staticClassInfo(); };
+        wrong.m_unknownBaseFor = [](std::string_view) { return &Other::staticClassInfo(); };
         std::istringstream wrong_hint(bytes);
         THROWS(read_graph(wrong_hint, format<CLegacyText>(), wrong));
         auto incompatible = bytes;
@@ -181,7 +181,7 @@ int main() {
     {"Rank" = 11;"Peer" = 0;};];
 })";
         auto address_context = c;
-        address_context.object_identity = ObjectIdentityEncoding::ADDRESS32;
+        address_context.m_objectIdentity = ObjectIdentityEncoding::ADDRESS32;
         std::istringstream addressed_in(addressed);
         auto addressed_graph = read_graph(addressed_in, format<CLegacyText>(), address_context);
         auto& addressed_world = dynamic_cast<World&>(addressed_graph.root());
@@ -194,7 +194,7 @@ int main() {
   "Objects" = [2;{"Rank" = 4;"Peer" = "2";};{"Rank" = 5;"Peer" = "";};];
 })";
         auto root_context = c;
-        root_context.unknown_root_base = &Behavior::staticClassInfo();
+        root_context.m_pUnknownRootBase = &Behavior::staticClassInfo();
         std::istringstream rooted_in(rooted);
         auto rooted_graph = read_graph(rooted_in, format<CLegacyText>(), root_context);
         CHECK(dynamic_cast<UnknownBehavior&>(rooted_graph.root()).peer.lock() ==

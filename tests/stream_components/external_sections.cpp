@@ -9,7 +9,7 @@ public:
     std::size_t intern(std::string_view value, const CContext& c) {
         if (auto id = m_ids.find(std::string(value)))
             return *id;
-        auto id = m_ids.append(std::string(value), c.max_collection);
+        auto id = m_ids.append(std::string(value), c.m_maxCollection);
         m_entries.emplace_back(value);
         return id;
     }
@@ -29,7 +29,7 @@ public:
         auto count = network_index32();
         auto codec = length_prefixed_string(count);
         auto n = count->read(in);
-        if (n > c.max_collection)
+        if (n > c.m_maxCollection)
             throw CError("extra dictionary limit");
         for (std::size_t i = 0; i < n; ++i) {
             auto value = codec->read(in, c, {});
@@ -85,18 +85,18 @@ void external_sections() {
     a.next = &b;
     b.next = &a;
     auto config = CBinaryConfiguration::dictionary();
-    config.revision = 2;
+    config.m_revision = 2;
     auto values = CStreamValueConfiguration::packed();
     values.strings = std::make_shared<ExtraDictionaryCodec>();
-    values.roles[static_cast<std::size_t>(StreamStringRole::CLASS_NAME)] = dictionary_string();
-    values.roles[static_cast<std::size_t>(StreamStringRole::SCHEMA)] = dictionary_string();
-    config.value_components = values;
+    values.m_roles[static_cast<std::size_t>(StreamStringRole::CLASS_NAME)] = dictionary_string();
+    values.m_roles[static_cast<std::size_t>(StreamStringRole::SCHEMA)] = dictionary_string();
+    config.m_valueComponents = values;
     config.index_component = network_index32();
-    config.count_component = network_index32();
+    config.m_pCountComponent = network_index32();
     THROWS(CCompiledBinaryFormat(config));
-    config.extra_sections.push_back(std::make_shared<ExtraDictionary>());
-    config.section_order = {"objects", "extra", "classes", "strings"};
-    config.field_component = length_framed_field(network_index32());
+    config.m_extraSections.push_back(std::make_shared<ExtraDictionary>());
+    config.m_sectionOrder = {"objects", "extra", "classes", "strings"};
+    config.m_pFieldComponent = length_framed_field(network_index32());
     CCompiledBinaryFormat format(config);
     std::stringstream out;
     format.write_graph(out, a);
@@ -105,8 +105,8 @@ void external_sections() {
     check(dynamic_cast<CRecord&>(graph.root()));
     std::istringstream metadata(bytes);
     auto info = format.inspect(metadata);
-    CHECK(info.section_offsets[2] < info.extra_section_offsets.at("extra"));
-    CHECK(info.extra_section_offsets.at("extra") < info.section_offsets[1]);
+    CHECK(info.m_sectionOffsets[2] < info.m_extraSectionOffsets.at("extra"));
+    CHECK(info.m_extraSectionOffsets.at("extra") < info.m_sectionOffsets[1]);
     std::stringstream again;
     format.write_graph(again, a);
     CHECK(bytes == again.str()); // no stale dictionary state
@@ -121,9 +121,9 @@ void external_sections() {
     std::istringstream invalid_offset(corrupt);
     THROWS(format.read_graph_strict(invalid_offset));
     // A dictionary cannot depend on the very objects that require it.
-    config.extra_sections[0] =
+    config.m_extraSections[0] =
         std::make_shared<ExtraDictionary>("extra", memory::Vector<std::string>{"objects"});
     THROWS(CCompiledBinaryFormat(config));
-    config.extra_sections[0] = std::make_shared<ExtraDictionary>("strings");
+    config.m_extraSections[0] = std::make_shared<ExtraDictionary>("strings");
     THROWS(CCompiledBinaryFormat(config));
 }

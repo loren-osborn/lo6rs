@@ -31,39 +31,39 @@ public:
 };
 CGenericProperty original(const TypePtr& type, const CFormat& f) {
     CGenericProperty field("Extra", parse_generic_value("\"old\"", f));
-    field.promoted = memory::make_shared<CRuntimeValue>(type, memory::any(std::string("old")));
+    field.m_pPromoted = memory::make_shared<CRuntimeValue>(type, memory::any(std::string("old")));
     return field;
 }
 void exercise(const CFormat& f) {
     auto field = original(string_type(), f);
-    auto previous = field.promoted;
+    auto previous = field.m_pPromoted;
     CContext options;
     // The value's actual encoded extent is six bytes, including delimiters.
     const memory::any replacement = std::string("abcd");
-    options.max_string = 32;
-    options.max_graph_bytes = 6;
+    options.m_maxString = 32;
+    options.m_maxGraphBytes = 6;
     auto edited = edited_promoted_property(field, f, replacement, options);
-    check(edited.promoted->get<std::string>() == "abcd", "exact budget rejected");
+    check(edited.m_pPromoted->get<std::string>() == "abcd", "exact budget rejected");
     check(edited.value.render() == "\"abcd\"", "wrong captured spelling");
-    options.max_graph_bytes = 5;
+    options.m_maxGraphBytes = 5;
     rejects([&] { (void)edited_promoted_property(field, f, replacement, options); },
             "promoted edit exceeded evidence budget");
-    options.max_graph_bytes = 0;
+    options.m_maxGraphBytes = 0;
     rejects([&] { (void)edited_promoted_property(field, f, replacement, options); },
             "zero budget accepted");
     // Escapes expand the representation beyond the native string length.
-    options.max_graph_bytes = 32;
-    options.max_string = 3;
+    options.m_maxGraphBytes = 32;
+    options.m_maxString = 3;
     rejects([&] { (void)edited_promoted_property(field, f, std::string("\n"), options); },
             "escaped spelling exceeded evidence budget");
-    check(field.promoted == previous && field.value.render() == "\"old\"" &&
-              field.promoted->get<std::string>() == "old",
+    check(field.m_pPromoted == previous && field.value.render() == "\"old\"" &&
+              field.m_pPromoted->get<std::string>() == "old",
           "original evidence changed");
     auto failed = original(make_type<FailedStringWriter>(), f);
-    auto failed_previous = failed.promoted;
+    auto failed_previous = failed.m_pPromoted;
     rejects([&] { (void)edited_promoted_property(failed, f, replacement); },
             "failed codec accepted as successful edit");
-    check(failed.promoted == failed_previous && failed.value.render() == "\"old\"",
+    check(failed.m_pPromoted == failed_previous && failed.value.render() == "\"old\"",
           "failed writer altered original evidence");
 }
 } // namespace

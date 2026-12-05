@@ -17,7 +17,7 @@ public:
     struct CComposite {
         const CClassInfo* owner;
         CName name;
-        std::vector<const CProperty*> components;
+        std::vector<const CProperty*> m_components;
         CompositeControl control;
     };
 
@@ -58,9 +58,9 @@ public:
         for (auto& key : components) {
             auto& p = cls.property(key);
             if (p.presentation() == PropertyPresentation::NON_EDITABLE ||
-                std::find(c.components.begin(), c.components.end(), &p) != c.components.end())
+                std::find(c.m_components.begin(), c.m_components.end(), &p) != c.m_components.end())
                 throw std::invalid_argument("invalid composite component");
-            c.components.push_back(&p);
+            c.m_components.push_back(&p);
         }
         m_composites.push_back(std::move(c));
     }

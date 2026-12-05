@@ -29,15 +29,15 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
             detail::tree_header_write(out, f, {}, pDeclared, child);
             return;
         }
-        if (!child.max_depth)
+        if (!child.m_maxDepth)
             throw CError("tree object limit exceeded");
-        traversal.beginDefinition(*object, child.max_collection);
+        traversal.beginDefinition(*object, child.m_maxCollection);
         const auto& cls = object->classInfo();
-        if (auto data = object->genericData(); data && data->graph_identity_context)
+        if (auto data = object->genericData(); data && data->m_graphIdentityContext)
             throw CError("graph opaque data requires original graph identity context");
-        if (auto data = object->genericData(); data && data->unknown_class_name) {
-            auto& name = *data->unknown_class_name;
-            auto pBase = data->unknown_base;
+        if (auto data = object->genericData(); data && data->m_unknownClassName) {
+            auto& name = *data->m_unknownClassName;
+            auto pBase = data->m_pUnknownBase;
             if (child.unknown_classes != UnknownClassPolicy::PRESERVE ||
                 !detail::recoverable_tree_class(f) || data->format != f.id || !pBase ||
                 !cls.isA(*pBase) || (pDeclared && !pBase->isA(*pDeclared)) ||
@@ -51,28 +51,28 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
         const auto& names = detail::graph_class_name(cls, child);
         auto name = f.human_readable ? names.m_human : names.m_programmatic;
         if (cls.recoveryOnly() || name.empty() || detail::graph_class(name, f, child) != &cls ||
-            (child.allow_graph_class && !child.allow_graph_class(cls)))
+            (child.m_allowGraphClass && !child.m_allowGraphClass(cls)))
             throw CError("unregistered or rejected tree class");
         detail::tree_header_write(out, f, name, pDeclared, child);
-        if (f.tree_parameters_write)
-            f.tree_parameters_write(out, *object, child);
+        if (f.m_pTreeParametersWrite)
+            f.m_pTreeParametersWrite(out, *object, child);
         detail::write_tree_body(out, *object, f, child);
     };
-    c.write_object_edge = [&](std::ostream& out, CObjectWriteEdge edge,
+    c.m_writeObjectEdge = [&](std::ostream& out, CObjectWriteEdge edge,
                               const CContext& child) -> std::optional<std::string> {
         if (edge.object &&
             (edge.kind == ObjectEdgeKind::BORROWED || edge.kind == ObjectEdgeKind::WEAK))
             throw CError("tree cannot represent a non-owning object reference");
         if (edge.kind == ObjectEdgeKind::SHARED)
-            write_node(out, edge.object, child.nested(), &edge.declared_class());
+            write_node(out, edge.object, child.nested(), &edge.m_pDeclaredClass());
         else
-            write_node(out, edge.object, child, &edge.declared_class());
+            write_node(out, edge.object, child, &edge.m_pDeclaredClass());
         return std::nullopt;
     };
     // Stage the complete document so an alias or invalid property does not
     // leave a partially serialized tree in the destination stream.
     std::stringbuf buffer;
-    auto remaining = c.max_graph_bytes;
+    auto remaining = c.m_maxGraphBytes;
     detail::CLimitedOutput bounded(&buffer, remaining);
     std::ostream out(&bounded);
     for (auto root : roots) {

@@ -64,7 +64,7 @@ inline std::vector<CEditorRegistry::CComposite> CSession::composites() const {
 
 inline std::vector<std::string> CSession::compositeText(std::string_view name) const {
     std::vector<std::string> result;
-    for (auto pP : compositeNamed(name).components) {
+    for (auto pP : compositeNamed(name).m_components) {
         std::ostringstream out;
         pP->type().write(out, pP->address(inspect()), readableFormat(), context());
         result.push_back(out.str());
@@ -76,13 +76,13 @@ inline void CSession::editComposite(std::string_view name, const std::vector<mem
                                     const std::function<void()>& validate) {
     auto c = compositeNamed(name);
     (void)selected();
-    if (values.size() != c.components.size())
+    if (values.size() != c.m_components.size())
         throw std::invalid_argument("wrong composite component count");
     for (std::size_t i = 0; i < values.size(); ++i)
-        c.components[i]->type().validateBoxed(values[i]);
+        c.m_components[i]->type().validateBoxed(values[i]);
     transaction([&](CSession&) {
         for (std::size_t i = 0; i < values.size(); ++i)
-            commit(*c.components[i], values[i], true);
+            commit(*c.m_components[i], values[i], true);
         if (validate)
             validate();
     });
@@ -93,7 +93,7 @@ inline void CSession::editCompositeText(std::string_view name, std::istream& inp
     auto c = compositeNamed(name);
     (void)selected();
     std::vector<memory::any> values;
-    for (auto pP : c.components)
+    for (auto pP : c.m_components)
         values.push_back(
             pP->type().readValue(input, pP->address(inspect()), readableFormat(), context()));
     require_end(input);
@@ -112,8 +112,8 @@ inline bool CSession::editCompositeInteractively(std::string_view name, CBackend
     }
     auto current = compositeText(name);
     std::vector<memory::any> values;
-    for (std::size_t i = 0; i < c.components.size(); ++i) {
-        auto pP = c.components[i];
+    for (std::size_t i = 0; i < c.m_components.size(); ++i) {
+        auto pP = c.m_components[i];
         auto input = backend.prompt(*pP, current[i]);
         if (!input)
             return false;

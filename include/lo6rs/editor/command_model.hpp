@@ -9,7 +9,7 @@ namespace lo6rs::editor {
 // Shared semantic commands. A terminal backend can expose the command model;
 // graphical backends may also perform typed edits using their own widgets.
 struct CCommandResult {
-    bool keep_open = true;
+    bool m_keepOpen = true;
     std::string message;
 };
 /// Shared terminal command vocabulary; does not own its session or backend.
@@ -67,7 +67,7 @@ public:
             lines.push_back(std::move(line));
         }
         for (auto& field : m_session.genericFields())
-            if (!field.promoted)
+            if (!field.m_pPromoted)
                 lines.push_back("Unknown " + std::string(field.key) + " = " + field.value.render());
         std::string objects = "Objects:";
         for (auto& id : m_session.objectNames())

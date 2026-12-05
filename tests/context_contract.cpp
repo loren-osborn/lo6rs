@@ -38,36 +38,36 @@ template <class Action> void rejects(Action action) {
 static void copy_and_location() {
     ContextNode a, b;
     CContext c;
-    c.max_depth = 3;
+    c.m_maxDepth = 3;
     c.bind("a", a);
     c.bind("b", std::as_const(b));
     c.select(ContextNode::staticClassInfo(), "short");
-    c.unknown_fields = UnknownFieldPolicy::DELEGATE;
+    c.m_unknownFields = UnknownFieldPolicy::DELEGATE;
     c.format_state = std::string("caller");
     auto& cls = ContextNode::staticClassInfo();
     auto& property = cls.property("value");
     auto field = c.atField({&cls, &property, &property.type(), "V", 0});
-    CHECK(field.max_depth == 3 && field.field.owner == &cls && field.field.name == "V");
+    CHECK(field.m_maxDepth == 3 && field.field.owner == &cls && field.field.name == "V");
     CHECK(field.field.property == &property && field.field.type == &property.type());
     auto element = field.sequenceElement();
-    CHECK(element.max_depth == 2 && element.field.sequence_depth == 1);
-    CHECK(element.field.property == &property && field.field.sequence_depth == 0);
+    CHECK(element.m_maxDepth == 2 && element.field.m_sequenceDepth == 1);
+    CHECK(element.field.property == &property && field.field.m_sequenceDepth == 0);
     auto nested = element.nested();
-    CHECK(nested.max_depth == 1 && nested.field.sequence_depth == 1);
+    CHECK(nested.m_maxDepth == 1 && nested.field.m_sequenceDepth == 1);
     rejects([&] { (void)nested.nested(); });
     nested.objects.clear();
-    nested.const_objects.clear();
-    nested.object_ids.clear();
+    nested.m_constObjects.clear();
+    nested.m_objectIds.clear();
     nested.profiles.clear();
     nested.format_state = std::string("nested");
     CHECK(c.hasIdentityBindings() && c.hasReadIdentityContext());
-    CHECK(c.objects.at("a") == &a && c.const_objects.at("b") == &b);
-    CHECK(c.object_ids.size() == 2 && c.profiles.at(&cls) == "short");
+    CHECK(c.objects.at("a") == &a && c.m_constObjects.at("b") == &b);
+    CHECK(c.m_objectIds.size() == 2 && c.profiles.at(&cls) == "short");
     CHECK(memory::any_cast<std::string>(c.format_state) == "caller");
-    CHECK(c.field.owner == nullptr && c.max_depth == 3 && c.requestsUnknownRecovery());
+    CHECK(c.field.owner == nullptr && c.m_maxDepth == 3 && c.requestsUnknownRecovery());
     CHECK(!c.hasTraversalServices() && !c.hasRepresentationServices());
     auto scoped = document_read_context(c);
-    CHECK(scoped.defer_unknown_population && !c.defer_unknown_population);
+    CHECK(scoped.m_deferUnknownPopulation && !c.m_deferUnknownPopulation);
     auto shared = std::make_shared<int>(1);
     c.format_state = shared;
     ++*memory::any_cast<std::shared_ptr<int>>(c.nested().format_state);
@@ -94,28 +94,28 @@ static void graph_plans() {
     CHECK(text.inlineDefinitions() && text.stagedBodies() && !text.budgetsExplicitTableIds());
     for (auto f : {&format<CBinary>(), &format<CWire>()}) {
         auto plan = graph_plan(*f, c);
-        CHECK(plan.envelope == GraphEnvelope::POSITIONAL_TABLE && !plan.stagedBodies());
+        CHECK(plan.m_envelope == GraphEnvelope::POSITIONAL_TABLE && !plan.stagedBodies());
         CHECK(plan.identity == ObjectIdentityEncoding::SEQUENTIAL);
     }
-    c.object_identity = ObjectIdentityEncoding::ADDRESS32;
+    c.m_objectIdentity = ObjectIdentityEncoding::ADDRESS32;
     CHECK(graph_plan(format<CBinary>(), c).identity == ObjectIdentityEncoding::ADDRESS32);
     auto table = table_graph_envelope();
-    c.stream_graph_envelope = table.get();
+    c.m_pStreamGraphEnvelope = table.get();
     auto streamed = graph_plan(format<CWire>(), c);
     CHECK(streamed.componentEnvelope() && !streamed.stagedBodies());
-    CHECK(streamed.envelope == GraphEnvelope::COMPONENT_STREAMED);
+    CHECK(streamed.m_envelope == GraphEnvelope::COMPONENT_STREAMED);
     CHECK(!streamed.budgetsExplicitTableIds());
     auto records = framed_graph_envelope(network_index32(), length_framed_field(varuint_index()));
-    c.stream_graph_envelope = records.get();
+    c.m_pStreamGraphEnvelope = records.get();
     auto staged = graph_plan(format<CBinary>(), c);
-    CHECK(staged.envelope == GraphEnvelope::COMPONENT_RECORDS && staged.stagedBodies());
+    CHECK(staged.m_envelope == GraphEnvelope::COMPONENT_RECORDS && staged.stagedBodies());
     CHECK(staged.budgetsExplicitTableIds());
     rejects([&] { (void)graph_plan(format<CText>(), c); });
     InvalidEnvelope bad;
-    c.stream_graph_envelope = &bad;
+    c.m_pStreamGraphEnvelope = &bad;
     rejects([&] { (void)graph_plan(format<CWire>(), c); });
-    c.stream_graph_envelope = nullptr;
-    c.object_identity = ObjectIdentityEncoding::FORMAT_DEFINED;
+    c.m_pStreamGraphEnvelope = nullptr;
+    c.m_objectIdentity = ObjectIdentityEncoding::FORMAT_DEFINED;
     rejects([&] { (void)graph_plan(format<CBinary>(), c); });
 }
 
@@ -153,7 +153,7 @@ static void component_mode_once() {
           framed_graph_envelope(network_index32(), length_framed_field(varuint_index()))}) {
         CountingEnvelope counted(*component);
         CContext c;
-        c.stream_graph_envelope = &counted;
+        c.m_pStreamGraphEnvelope = &counted;
         std::stringstream out;
         write_graph(out, root, format<CBinary>(), c);
         CHECK(counted.mode_queries == 1);
@@ -170,7 +170,7 @@ static void document_isolation() {
     root.child = std::make_shared<ContextNode>();
     CContext options;
     options.format_state = 42;
-    options.max_depth = 16;
+    options.m_maxDepth = 16;
     for (auto f : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
         std::stringstream bytes;
         write_graph(bytes, root, *f, options);
@@ -183,7 +183,7 @@ static void document_isolation() {
         write_tree(tree, root, *f, options);
         CHECK(read_tree(tree, *f, options));
         CHECK(!options.hasIdentityBindings() && !options.hasTraversalServices());
-        CHECK(!options.defer_unknown_population && options.max_depth == 16);
+        CHECK(!options.m_deferUnknownPopulation && options.m_maxDepth == 16);
         CHECK(memory::any_cast<int>(options.format_state) == 42);
     }
     auto check_reentry = [&](const CContext& active) {
@@ -199,13 +199,13 @@ static void document_isolation() {
     active.bind("root", root);
     check_reentry(active);
     active = options;
-    active.read_object_edge = [](std::istream&, CObjectReadEdge, const CContext&) {
+    active.m_readObjectEdge = [](std::istream&, CObjectReadEdge, const CContext&) {
         return std::shared_ptr<CObject>{};
     };
     check_reentry(active);
     active = options;
     InvalidEnvelope bad;
-    active.stream_graph_envelope = &bad;
+    active.m_pStreamGraphEnvelope = &bad;
     std::istringstream input("unread");
     std::ostringstream output;
     rejects([&] { (void)read_graph(input, format<CBinary>(), active); });

@@ -118,17 +118,17 @@ int main() {
         THROWS(read(unknown));
         CContext preserve;
         preserve.unknown_classes = UnknownClassPolicy::PRESERVE;
-        preserve.unknown_fields = UnknownFieldPolicy::PRESERVE;
-        preserve.unknown_property_candidates = [](const auto&, const auto&, const auto&) {
+        preserve.m_unknownFields = UnknownFieldPolicy::PRESERVE;
+        preserve.m_unknownPropertyCandidates = [](const auto&, const auto&, const auto&) {
             return memory::Vector<std::shared_ptr<const CType>>{integer_type<int>()};
         };
-        preserve.promote_unknown_properties = true;
+        preserve.m_promoteUnknownProperties = true;
         auto recovered = read(unknown, preserve);
         auto& recovered_root = dynamic_cast<Node&>(recovered.root());
         CHECK(dynamic_cast<UnknownNode*>(recovered_root.child.get()) &&
               recovered_root.child == recovered_root.alias);
         CHECK(recovered.unknown_classes().size() == 1);
-        CHECK(recovered_root.child->genericProperties().front().promoted);
+        CHECK(recovered_root.child->genericProperties().front().m_pPromoted);
         std::ostringstream exported;
         write_graph(exported, recovered, f, preserve);
         CHECK(exported.str() == unknown);
@@ -144,7 +144,7 @@ int main() {
         surviving->child = std::make_shared<Node>();
         surviving->alias = surviving->child;
         CContext addressed;
-        addressed.object_identity = ObjectIdentityEncoding::ADDRESS32;
+        addressed.m_objectIdentity = ObjectIdentityEncoding::ADDRESS32;
         std::ostringstream address_output;
         write_graph(address_output, *surviving, f, addressed);
         auto address_graph = read(address_output.str(), addressed);
@@ -186,7 +186,7 @@ int main() {
         write_graph(opaque_output, opaque_graph, f, preserve);
         CHECK(opaque_output.str() == opaque);
         CContext limited;
-        limited.max_graph_bytes = 32;
+        limited.m_maxGraphBytes = 32;
         THROWS(read(expected, limited));
         std::ostringstream too_large;
         THROWS(write_graph(too_large, *root, f, limited));

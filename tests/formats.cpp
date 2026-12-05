@@ -43,7 +43,7 @@ int main() {
     try {
         CHECK(formats().front() == &format<CText>());
         CHECK(format<CText>().sequence_has_item && format<CText>().tree_class_read &&
-              format<CText>().inline_graph && format<CText>().named_enumerations);
+              format<CText>().m_pInlineGraph && format<CText>().named_enumerations);
         CRecord r;
         std::ostringstream text, bin, wire;
         write_object(text, r, format<CText>());
@@ -93,7 +93,7 @@ int main() {
         std::istringstream bad_bool(std::string("\x02", 1));
         THROWS(CCodec<bool, CBinary>::read(bad_bool, c));
         CContext limited;
-        limited.max_string = 2;
+        limited.m_maxString = 2;
         std::stringstream big;
         CCodec<std::string, CWire>::write(big, "abc", c);
         THROWS(CCodec<std::string, CWire>::read(big, limited));

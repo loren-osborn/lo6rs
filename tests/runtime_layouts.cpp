@@ -284,7 +284,7 @@ void produce(const fs::path& dir) {
 void consume(const fs::path& dir) {
     int loads = 0;
     CContext c;
-    c.load_graph_class = [&](std::string_view name, const CFormat&) {
+    c.m_loadGraphClass = [&](std::string_view name, const CFormat&) {
         CHECK(name == "Hunter Layout" || name == "Grazer Layout");
         ++loads;
         define(name == "Hunter Layout");
@@ -299,7 +299,7 @@ void consume(const fs::path& dir) {
             CHECK(loads == 0);
             CContext recovery;
             recovery.unknown_classes = UnknownClassPolicy::PRESERVE;
-            recovery.unknown_fields = UnknownFieldPolicy::PRESERVE;
+            recovery.m_unknownFields = UnknownFieldPolicy::PRESERVE;
             std::istringstream missing(bytes);
             auto opaque = read_graph(missing, *test_formats[i], recovery);
             CHECK(opaque.unknown_classes().size() == 2);
@@ -308,7 +308,7 @@ void consume(const fs::path& dir) {
             CHECK(fallback.objects[0]->score() == -1);
             CHECK(fallback.objects[0]
                       ->genericData()
-                      ->unknown_class->missing_required_metadata.size() == 1);
+                      ->m_pUnknownClass->m_missingRequiredMetadata.size() == 1);
             std::ostringstream preserved;
             write_graph(preserved, opaque, *test_formats[i], recovery);
             CHECK(preserved.str() == bytes);

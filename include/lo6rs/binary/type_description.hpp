@@ -17,8 +17,8 @@ inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f,
                                  std::size_t depth) {
     if (!depth)
         throw CError("binary type description depth exceeded");
-    if (f.describe_type)
-        if (auto custom = f.describe_type(t))
+    if (f.m_describeType)
+        if (auto custom = f.m_describeType(t))
             return std::move(*custom);
     auto nested = [&](const CType* pP) {
         if (!pP)
@@ -45,8 +45,8 @@ inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f,
     case TypeKind::ENUMERATION: {
         CBinaryTypeLayout result{"named-enum", {}, {}};
         for (auto& name : t.choices())
-            result.settings.emplace_back(name.m_programmatic);
-        std::sort(result.settings.begin(), result.settings.end());
+            result.m_settings.emplace_back(name.m_programmatic);
+        std::sort(result.m_settings.begin(), result.m_settings.end());
         return result;
     }
     case TypeKind::BITFIELD: {

@@ -25,7 +25,7 @@ void validate(const Game& game) {
         require(trails->trails.format == PixelFormat::INDEXED8 &&
                     trails->trails.width == static_cast<unsigned>(level.width) &&
                     trails->trails.height == static_cast<unsigned>(level.height) &&
-                    trails->trails.palette.bytes.size() == 1024 &&
+                    trails->trails.m_palette.bytes.size() == 1024 &&
                     trails->history.bytes.size() <= 256 &&
                     trails->history.bytes.size() <= static_cast<std::size_t>(game.generation),
                 "invalid trail world raster or history");
@@ -43,7 +43,7 @@ void validate(const Game& game) {
             require(field.format == PixelFormat::INDEXED8 &&
                         field.width == static_cast<unsigned>(level.width) &&
                         field.height == static_cast<unsigned>(level.height) &&
-                        field.palette.bytes.size() == 1024,
+                        field.m_palette.bytes.size() == 1024,
                     "invalid mating field");
         }
         for (auto p : ReproductiveGame::staticClassInfo().properties())

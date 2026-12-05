@@ -61,8 +61,8 @@ public:
             auto& n = m_pAccessor().itemName(index.value());
             name = f.human_readable ? n.m_human : n.m_programmatic;
         }
-        if (f.type == typeid(serialization::CBinary) && c.binary_document)
-            c.binary_document->write_string(s, name, c,
+        if (f.type == typeid(serialization::CBinary) && c.m_pBinaryDocument)
+            c.m_pBinaryDocument->write_string(s, name, c,
                                             serialization::BinaryStringRole::RESOURCE_NAME);
         else
             serialization::write_dispatch(static_cast<serialization::ConfiguredFormats*>(nullptr),
@@ -70,8 +70,8 @@ public:
     }
     void read(std::istream& s, void* pP, const serialization::CFormat& f,
               const serialization::CContext& c) const override {
-        auto name = f.type == typeid(serialization::CBinary) && c.binary_document
-                        ? c.binary_document->read_string(
+        auto name = f.type == typeid(serialization::CBinary) && c.m_pBinaryDocument
+                        ? c.m_pBinaryDocument->read_string(
                               s, c, serialization::BinaryStringRole::RESOURCE_NAME)
                         : serialization::read_dispatch<std::string>(
                               static_cast<serialization::ConfiguredFormats*>(nullptr), f, s, c);

@@ -52,7 +52,7 @@ inline void CSession::editGenericText(std::string_view key, std::string_view val
         throw std::out_of_range("unknown generic property");
     auto next = *item;
     next.value = serialization::parse_generic_value(value, f, options);
-    next.promoted.reset();
+    next.m_pPromoted.reset();
     m_history.record({m_selected, std::string(key), *item, std::move(next)});
 }
 

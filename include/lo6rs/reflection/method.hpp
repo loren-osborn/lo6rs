@@ -58,10 +58,10 @@ class CMethod {
         bool optional = false;
         for (std::size_t i = 0; i < params.size(); ++i) {
             auto& p = params[i];
-            if (!p.type || p.internal_name.empty())
+            if (!p.type || p.m_internalName.empty())
                 throw std::invalid_argument("invalid method parameter");
             for (std::size_t j = 0; j < i; ++j)
-                if (params[j].internal_name == p.internal_name)
+                if (params[j].m_internalName == p.m_internalName)
                     throw std::invalid_argument("duplicate parameter name");
             if (p.defaultValue) {
                 if (p.passing == Passing::MUTABLE_REFERENCE)
@@ -95,7 +95,7 @@ class CMethod {
     static CMethod build_named(CName n, Fn fn, TypedType<detail::storage_t<R>> r,
                                CNamedParameter<detail::storage_t<A>>... a) {
         std::vector<CParameter> params{{std::move(a.type), detail::passing<A>,
-                                       std::move(a.internal_name), std::move(a.defaultValue)}...};
+                                       std::move(a.m_internalName), std::move(a.defaultValue)}...};
         return build_parameters<C, R, Const, A...>(std::move(n), fn, std::move(r),
                                                    std::move(params));
     }

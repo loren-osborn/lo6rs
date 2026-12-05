@@ -104,14 +104,14 @@ struct CText : CLegacyText {
         return s.peek() != ']';
     }
     static void tree_class_write(std::ostream& s, std::string_view name, const CContext& c) {
-        if (name.size() > c.max_string)
+        if (name.size() > c.m_maxString)
             throw CError("tree class name limit exceeded");
         stringWrite(s, name);
         if (!name.empty())
             detail::put(s, ' ');
     }
     static std::string tree_class_read(std::istream& s, const CContext& c) {
-        return stringRead(s, c.max_string);
+        return stringRead(s, c.m_maxString);
     }
     static void tree_finish_write(std::ostream& s) {
         detail::put(s, '\n');
@@ -125,28 +125,28 @@ struct CText : CLegacyText {
 namespace detail {
 inline const CTextSyntax& text_syntax(const CContext& c) {
     static const CTextSyntax native;
-    return c.stream_text_syntax ? *c.stream_text_syntax : native;
+    return c.m_pStreamTextSyntax ? *c.m_pStreamTextSyntax : native;
 }
 inline void text_line(std::ostream& s, const CContext& c) {
     put(s, '\n');
     const auto& syntax = text_syntax(c);
     for (long i = 0; i < s.iword(CText::depthSlot()); ++i)
-        literal(s, syntax.indentation);
+        literal(s, syntax.m_indentation);
 }
 inline void text_object_begin(std::ostream& s, const CContext& c) {
-    put(s, text_syntax(c).object_open);
+    put(s, text_syntax(c).m_objectOpen);
     ++s.iword(CText::depthSlot());
 }
 inline void text_object_end(std::ostream& s, const CContext& c) {
     --s.iword(CText::depthSlot());
     text_line(s, c);
-    put(s, text_syntax(c).object_close);
+    put(s, text_syntax(c).m_objectClose);
 }
 inline void text_object_field(std::ostream& s, std::string_view name, const CContext& c) {
     text_line(s, c);
     quoted_write(s, name);
     put(s, ' ');
-    put(s, text_syntax(c).assignment);
+    put(s, text_syntax(c).m_assignment);
     put(s, ' ');
 }
 inline std::optional<CFieldHeader> text_object_header(std::istream& in, const CContext& c) {
@@ -154,12 +154,12 @@ inline std::optional<CFieldHeader> text_object_header(std::istream& in, const CC
     if (syntax.nativeGrammar())
         return CText::next_field_header(in, c);
     in >> std::ws;
-    if (in.peek() == syntax.object_close)
+    if (in.peek() == syntax.m_objectClose)
         return std::nullopt;
-    auto name = quoted_read(in, c.max_string);
+    auto name = quoted_read(in, c.m_maxString);
     if (name.empty())
         throw CError("empty field name");
-    expect(in, syntax.assignment);
+    expect(in, syntax.m_assignment);
     return CFieldHeader{std::move(name), {}};
 }
 } // namespace detail

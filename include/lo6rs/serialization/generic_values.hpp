@@ -24,12 +24,12 @@ inline std::optional<memory::String> opaque_context_key(const CFormat& f, const 
         return std::nullopt;
     }
     auto key = f.opaque_context_key(c);
-    if (key.size() > c.max_string || key.size() > c.max_graph_bytes)
+    if (key.size() > c.m_maxString || key.size() > c.m_maxGraphBytes)
         throw CError("opaque context identity limit exceeded");
     return memory::String(key);
 }
 inline void require_opaque_context(const CGenericData& data, const CFormat& f, const CContext& c) {
-    if (data.format != f.id || data.opaque_context != opaque_context_key(f, c))
+    if (data.format != f.id || data.m_opaqueContext != opaque_context_key(f, c))
         throw CError("opaque data requires its originating format and physical context");
 }
 inline CGenericValue parse_generic_value(std::string_view value, const CFormat& f,
@@ -37,7 +37,7 @@ inline CGenericValue parse_generic_value(std::string_view value, const CFormat& 
     detail::check_format(f);
     if (!f.read_generic || !f.write_generic)
         throw CError("generic fields unavailable for format");
-    if (value.size() > c.max_string)
+    if (value.size() > c.m_maxString)
         throw CError("opaque value byte limit exceeded");
     std::ostringstream framed;
     framed << value;
@@ -54,12 +54,12 @@ namespace detail {
 // Value-only probing must not expose graph identities or invoke class loaders.
 inline CContext value_probe_context(const CContext& c) {
     CContext probe;
-    probe.max_string = c.max_string;
-    probe.max_collection = c.max_collection;
-    probe.max_depth = c.max_depth;
-    probe.max_graph_bytes = c.max_graph_bytes;
-    probe.max_blob_bytes = c.max_blob_bytes;
-    probe.object_identity = c.object_identity;
+    probe.m_maxString = c.m_maxString;
+    probe.m_maxCollection = c.m_maxCollection;
+    probe.m_maxDepth = c.m_maxDepth;
+    probe.m_maxGraphBytes = c.m_maxGraphBytes;
+    probe.m_maxBlobBytes = c.m_maxBlobBytes;
+    probe.m_objectIdentity = c.m_objectIdentity;
     probe.format_state = c.format_state;
     return probe;
 }
@@ -106,7 +106,7 @@ enum class EvidenceSpelling { ORDINARY, EXACT_NUMERIC };
 /// Produce a complete value representation or throw, never a partial proof.
 inline memory::String encode_value_evidence(const CRuntimeValue& value, const CFormat& f,
                                             const CContext& probe, EvidenceSpelling spelling) {
-    CEvidenceOutput buffer(std::min(probe.max_string, probe.max_graph_bytes));
+    CEvidenceOutput buffer(std::min(probe.m_maxString, probe.m_maxGraphBytes));
     std::ostream out(&buffer);
     out.exceptions(std::ios::badbit); // propagate allocation failures and bound errors
     if (spelling == EvidenceSpelling::EXACT_NUMERIC &&
@@ -121,8 +121,8 @@ inline bool candidate_matches(const CRuntimeValue& value, const CGenericValue& s
                               const CFormat& f, const CContext& probe) {
     auto witness = encode_value_evidence(value, f, probe, EvidenceSpelling::EXACT_NUMERIC);
     auto original = sample.render();
-    return f.candidate_value_equivalent &&
-           f.candidate_value_equivalent(value, original, witness, probe);
+    return f.m_pCandidateValueEquivalent &&
+           f.m_pCandidateValueEquivalent(value, original, witness, probe);
 }
 } // namespace detail
 /** Stage a typed edit through the originating codec without changing the input.
@@ -133,17 +133,17 @@ inline bool candidate_matches(const CRuntimeValue& value, const CGenericValue& s
 inline CGenericProperty edited_promoted_property(const CGenericProperty& field, const CFormat& f,
                                                 const memory::any& value, const CContext& c = {}) {
     detail::check_format(f);
-    if (!field.promoted || !f.complete_generic_value || !f.read_generic || !f.write_generic)
+    if (!field.m_pPromoted || !f.complete_generic_value || !f.read_generic || !f.write_generic)
         throw std::invalid_argument("property has no promoted value for this format");
     auto probe = detail::value_probe_context(c);
-    auto pType = field.promoted->descriptor();
+    auto pType = field.m_pPromoted->descriptor();
     CRuntimeValue requested(pType, value);
     auto encoded =
         detail::encode_value_evidence(requested, f, probe, detail::EvidenceSpelling::ORDINARY);
     auto captured = parse_generic_value(encoded, f, probe);
     auto decoded = detail::decode_generic_candidate(*pType, captured, f, probe);
     auto next = field;
-    next.promoted = memory::make_shared<CRuntimeValue>(pType, decoded);
+    next.m_pPromoted = memory::make_shared<CRuntimeValue>(pType, decoded);
     next.value = std::move(captured);
     return next;
 }

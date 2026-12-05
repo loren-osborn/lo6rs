@@ -76,12 +76,12 @@ memory::Vector<CInlineGraphRecord> DictionaryGraph::graph_envelope_read(std::ist
     if (detail::get(s) != 'D')
         throw CError("invalid dictionary header");
     const auto count = static_cast<unsigned char>(detail::get(s));
-    if (count > c.max_collection)
+    if (count > c.m_maxCollection)
         throw CError("dictionary count limit");
     dictionary(c).names.clear();
     for (unsigned i = 0; i < count; ++i) {
         auto len = static_cast<unsigned char>(detail::get(s));
-        if (!len || len > c.max_string)
+        if (!len || len > c.m_maxString)
             throw CError("invalid dictionary name length");
         std::string name(len, '\0');
         if (!s.read(name.data(), len))
@@ -92,7 +92,7 @@ memory::Vector<CInlineGraphRecord> DictionaryGraph::graph_envelope_read(std::ist
         dictionary(c).names.push_back(std::move(name));
     }
     const auto n = static_cast<unsigned char>(detail::get(s));
-    if (!n || n > c.max_collection)
+    if (!n || n > c.m_maxCollection)
         throw CError("record count limit");
     memory::Vector<CInlineGraphRecord> records;
     for (unsigned i = 0; i < n; ++i) {

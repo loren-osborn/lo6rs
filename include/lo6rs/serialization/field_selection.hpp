@@ -61,11 +61,11 @@ inline bool declared_property_name(const CClassInfo& cls, std::string_view name)
 // Avoid copying potentially large graph identity maps for ordinary formats.
 inline std::optional<CContext> field_context(const CFormat& f, const CContext& c,
                                             const CClassInfo& owner, const CBoundField& field) {
-    if (!f.sequence_item_prefix_write && !f.sequence_item_prefix_read &&
-        !f.sequence_begin_context_write && !f.sequence_begin_context_read &&
-        !f.tree_class_context_write && !f.tree_class_context_read && !f.tree_parameters_write &&
-        !f.tree_construct_read && !f.tree_embedded_parameters_read && !f.tree_body_write &&
-        !f.tree_body_read && !f.field_payload_write && !f.field_payload_read)
+    if (!f.m_pSequenceItemPrefixWrite && !f.m_pSequenceItemPrefixRead &&
+        !f.m_pSequenceBeginContextWrite && !f.m_pSequenceBeginContextRead &&
+        !f.m_pTreeClassContextWrite && !f.m_pTreeClassContextRead && !f.m_pTreeParametersWrite &&
+        !f.m_pTreeConstructRead && !f.m_pTreeEmbeddedParametersRead && !f.m_pTreeBodyWrite &&
+        !f.m_pTreeBodyRead && !f.m_pFieldPayloadWrite && !f.m_pFieldPayloadRead)
         return std::nullopt;
     return c.atField({&owner, field.property, &field.type(), field.name, 0});
 }

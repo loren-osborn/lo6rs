@@ -43,16 +43,16 @@ class CCompiledBinaryFormat {
             // Recovery seeding sees the original options, not bound services.
             if (direction == StreamDirection::WRITE)
                 session.seedRecovery(std::move(pProvenance), context, recoveryKind(mode));
-            context.binary_document = &session;
-            context.stream_values = &session.values();
-            context.stream_collections = format.m_pPropertyCollections.get();
-            context.stream_graph_envelope = format.m_configuration.graph_envelope.get();
+            context.m_pBinaryDocument = &session;
+            context.m_pStreamValues = &session.values();
+            context.m_pStreamCollections = format.m_pPropertyCollections.get();
+            context.m_pStreamGraphEnvelope = format.m_configuration.m_pGraphEnvelope.get();
         }
         COperation(const COperation&) = delete;
         COperation& operator=(const COperation&) = delete;
     };
     void requireRecoveryProfile(const CContext& c) const {
-        if (c.unknown_fields == UnknownFieldPolicy::PRESERVE &&
+        if (c.m_unknownFields == UnknownFieldPolicy::PRESERVE &&
             !binary_detail::supports_recovery(m_configuration, c))
             throw CError(
                 "configured binary recovery requires the default framed dictionary profile");
@@ -75,7 +75,7 @@ class CCompiledBinaryFormat {
         throw CError("invalid document mode");
     }
     static std::shared_ptr<const COpaqueStreamProvenance> rootProvenance(const CObject& root) {
-        return root.genericData() ? root.genericData()->stream_provenance : nullptr;
+        return root.genericData() ? root.genericData()->m_pStreamProvenance : nullptr;
     }
     static std::shared_ptr<const COpaqueStreamProvenance>
     forestProvenance(std::span<const CObject* const> roots) {
@@ -102,14 +102,14 @@ class CCompiledBinaryFormat {
         COperation operation(*this, StreamDirection::WRITE, options, mode, std::move(pProvenance));
         auto& [session, c] = operation;
         std::stringbuf buffer;
-        auto remaining = c.max_graph_bytes;
+        auto remaining = c.m_maxGraphBytes;
         detail::CLimitedOutput bounded(&buffer, remaining);
         std::ostream payload(&bounded);
         write(payload, c);
         if (!payload)
             throw CError("configured binary object byte budget exceeded");
         auto sections = session.encodeSections(std::move(buffer).str(), c);
-        transport().write(out, sections, c.max_graph_bytes,
+        transport().write(out, sections, c.m_maxGraphBytes,
                           binary_detail::flags(m_configuration, mode, c, dynamic_property_schema() != nullptr));
     }
     struct CParsed {
@@ -120,7 +120,7 @@ class CCompiledBinaryFormat {
                           std::optional<DocumentMode> mode) const {
         const auto expected_flags = binary_detail::flags(m_configuration, mode.value_or(DocumentMode::TREE), c,
                                                          dynamic_property_schema() != nullptr);
-        auto parsed = transport().read(in, c.max_graph_bytes, mode, expected_flags);
+        auto parsed = transport().read(in, c.m_maxGraphBytes, mode, expected_flags);
         const bool inspect = !mode;
         session.decodeSections(parsed.sections, c,
                                 bool(parsed.header.flags & binary_detail::dynamic_vocabulary_flag),
@@ -130,10 +130,10 @@ class CCompiledBinaryFormat {
         if (inspect)
             info = session.info();
         const auto& offsets = parsed.header.offsets;
-        std::copy_n(offsets.begin(), 3, info.section_offsets.begin());
+        std::copy_n(offsets.begin(), 3, info.m_sectionOffsets.begin());
         if (inspect)
             for (std::size_t i = 3; i < offsets.size(); ++i)
-                info.extra_section_offsets.emplace(m_layout.extra_names[i - 3], offsets[i]);
+                info.m_extraSectionOffsets.emplace(m_layout.m_extraNames[i - 3], offsets[i]);
         info.size = parsed.header.total;
         return {std::move(parsed.sections[2]), std::move(info)};
     }
@@ -148,18 +148,18 @@ public:
           m_layout(binary_detail::section_layout(m_configuration, m_values)),
           m_pIndex(m_configuration.index_component ? m_configuration.index_component
                                     : binary_detail::index_component(m_configuration.indices)),
-          m_pCollection(m_configuration.count_component ? m_configuration.count_component
-                                         : binary_detail::index_component(m_configuration.collection_counts)),
-          m_pFraming(m_configuration.field_component                             ? m_configuration.field_component
-                   : m_configuration.framing == BinaryFieldFraming::POSITIONAL ? positional_field()
+          m_pCollection(m_configuration.m_pCountComponent ? m_configuration.m_pCountComponent
+                                         : binary_detail::index_component(m_configuration.m_collectionCounts)),
+          m_pFraming(m_configuration.m_pFieldComponent                             ? m_configuration.m_pFieldComponent
+                   : m_configuration.m_framing == BinaryFieldFraming::POSITIONAL ? positional_field()
                                                                   : length_framed_field(m_pIndex)),
-          m_pPropertyCollections(m_configuration.collection_component ? m_configuration.collection_component
+          m_pPropertyCollections(m_configuration.m_pCollectionComponent ? m_configuration.m_pCollectionComponent
                                                         : counted_collection(m_pCollection)),
-          m_pHeader(m_configuration.header_component ? m_configuration.header_component : default_binary_header()) {
+          m_pHeader(m_configuration.m_pHeaderComponent ? m_configuration.m_pHeaderComponent : default_binary_header()) {
         binary_detail::validate(m_configuration);
         require_stream_representation(m_pHeader->representation(), StreamDocumentKind::BINARY);
-        if (!m_configuration.magic.empty()) {
-            m_headerSize = m_pHeader->extent(m_configuration.extra_sections.size());
+        if (!m_configuration.m_magic.empty()) {
+            m_headerSize = m_pHeader->extent(m_configuration.m_extraSections.size());
             if (!m_headerSize)
                 throw CError("sectioned binary header requires a nonzero extent");
         }
@@ -180,10 +180,10 @@ public:
         if (m_pFraming->skipping() == StreamFieldSkipping::SUPPORTED &&
             m_pFraming->boundaryContract().kind == StreamBoundaryKind::DELEGATED)
             throw CError("delegated field cannot advertise independent skipping");
-        if (m_configuration.extra_sections.empty() && m_values.needsPool() != m_configuration.usesStringDictionary())
+        if (m_configuration.m_extraSections.empty() && m_values.needsPool() != m_configuration.usesStringDictionary())
             throw CError("binary string section does not match component dependencies");
-        if (m_configuration.graph_envelope)
-            require_stream_representation(m_configuration.graph_envelope->representation(),
+        if (m_configuration.m_pGraphEnvelope)
+            require_stream_representation(m_configuration.m_pGraphEnvelope->representation(),
                                           StreamDocumentKind::BINARY);
         detail::check_format(format<CBinary>());
     }
@@ -212,10 +212,10 @@ public:
         auto& [session, c] = operation;
         requireRecoveryProfile(c);
         const auto plan = detail::graph_plan(format<CBinary>(), c);
-        if (m_configuration.magic.empty())
+        if (m_configuration.m_magic.empty())
             return detail::read_graph_with_plan(in, format<CBinary>(), c, plan);
         auto document = parseDocument(in, session, c, DocumentMode::GRAPH);
-        if (c.unknown_fields == UnknownFieldPolicy::PRESERVE)
+        if (c.m_unknownFields == UnknownFieldPolicy::PRESERVE)
             session.prepareRecovery(c, binary_detail::RecoveryDocumentKind::GRAPH);
         std::istringstream body(std::move(document.objects));
         auto result = detail::read_graph_with_plan(body, format<CBinary>(), c, plan);
@@ -233,7 +233,7 @@ public:
             [&](auto& body, auto& options) {
                 serialization::write_tree(body, root, format<CBinary>(), options);
             },
-            root.genericData() ? root.genericData()->stream_provenance : nullptr);
+            root.genericData() ? root.genericData()->m_pStreamProvenance : nullptr);
     }
     std::shared_ptr<CObject>
     read_tree(std::istream& in, const CContext& options = {},
@@ -243,10 +243,10 @@ public:
         COperation operation(*this, StreamDirection::READ, options, DocumentMode::TREE);
         auto& [session, c] = operation;
         requireRecoveryProfile(c);
-        if (m_configuration.magic.empty())
+        if (m_configuration.m_magic.empty())
             return serialization::read_tree(in, format<CBinary>(), c, expected);
         auto document = parseDocument(in, session, c, DocumentMode::TREE);
-        if (c.unknown_fields == UnknownFieldPolicy::PRESERVE)
+        if (c.m_unknownFields == UnknownFieldPolicy::PRESERVE)
             session.prepareRecovery(c, binary_detail::RecoveryDocumentKind::TREE);
         std::istringstream body(std::move(document.objects));
         auto pResult = serialization::read_tree(body, format<CBinary>(), c, expected);
@@ -277,19 +277,19 @@ public:
                       const CClassInfo& expected = CObject::staticClassInfo()) const {
         fresh(options);
         detail::graph_context(options);
-        if (size > options.max_graph_bytes)
+        if (size > options.m_maxGraphBytes)
             throw CError("tree section byte limit exceeded");
         COperation operation(*this, StreamDirection::READ, options, DocumentMode::FOREST);
         auto& [session, c] = operation;
         requireRecoveryProfile(c);
-        if (m_configuration.magic.empty())
+        if (m_configuration.m_magic.empty())
             return serialization::read_tree_section(in, size, format<CBinary>(), c, expected);
         detail::CLimitedInput limited(in.rdbuf(), size);
         std::istream bounded(&limited);
         auto document = parseDocument(bounded, session, c, DocumentMode::FOREST);
         if (limited.remaining())
             throw CError("configured binary section extent mismatch");
-        if (c.unknown_fields == UnknownFieldPolicy::PRESERVE)
+        if (c.m_unknownFields == UnknownFieldPolicy::PRESERVE)
             session.prepareRecovery(c, binary_detail::RecoveryDocumentKind::TREE);
         auto body_size = document.objects.size();
         std::istringstream body(std::move(document.objects));
@@ -310,8 +310,8 @@ public:
         write_document(
             out, c, DocumentMode::DIRECT_OBJECT,
             [&](auto& body, auto& options) {
-                if (!m_configuration.magic.empty())
-                    options.binary_document->writeClass(
+                if (!m_configuration.m_magic.empty())
+                    options.m_pBinaryDocument->writeClass(
                         body, binary_detail::class_name(object.classInfo(), options), options);
                 serialization::write_object(body, object, format<CBinary>(), options);
             },
@@ -323,14 +323,14 @@ public:
     void read_object(std::istream& in, std::size_t size, CObject& object,
                      const CContext& options = {}) const {
         fresh(options);
-        if (size > options.max_graph_bytes)
+        if (size > options.m_maxGraphBytes)
             throw CError("object byte limit exceeded");
         if (object.classInfo().recoveryOnly() ||
-            (object.genericData() && object.genericData()->unknown_class_name))
+            (object.genericData() && object.genericData()->m_unknownClassName))
             throw CError(
                 "configured binary direct reconstruction requires an authoritative object class");
         CContext prepared = options;
-        if (prepared.unknown_fields == UnknownFieldPolicy::PRESERVE) {
+        if (prepared.m_unknownFields == UnknownFieldPolicy::PRESERVE) {
             detail::graph_context(prepared);
             requireRecoveryProfile(prepared);
         }
@@ -339,7 +339,7 @@ public:
         auto& [session, c] = operation;
         detail::CLimitedInput limited(in.rdbuf(), size);
         std::istream bounded(&limited);
-        if (m_configuration.magic.empty()) {
+        if (m_configuration.m_magic.empty()) {
             detail::read_object_checked(bounded, object, format<CBinary>(), c, [&] {
                 if (limited.remaining())
                     throw CError("direct object extent mismatch");
@@ -349,7 +349,7 @@ public:
         auto document = parseDocument(bounded, session, c, DocumentMode::DIRECT_OBJECT);
         if (limited.remaining())
             throw CError("configured binary object extent mismatch");
-        if (c.unknown_fields == UnknownFieldPolicy::PRESERVE)
+        if (c.m_unknownFields == UnknownFieldPolicy::PRESERVE)
             session.prepareRecovery(c, binary_detail::RecoveryDocumentKind::DIRECT_OBJECT);
         std::istringstream body(std::move(document.objects));
         if (session.readClass(body, c) != binary_detail::class_name(object.classInfo(), c))

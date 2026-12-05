@@ -11,7 +11,7 @@ class CStreamIndexCodec;
 /// Section identity and dependencies required before reading or finalization.
 struct CStreamSectionSpec {
     std::string name;
-    memory::Vector<std::string> read_dependencies;
+    memory::Vector<std::string> m_readDependencies;
 };
 // Physical order is the declaration order. Read dependencies are a DAG;
 // reverse order finalizes discovery producers before their dependencies.
@@ -31,7 +31,7 @@ public:
         memory::Vector<memory::Vector<std::size_t>> dependencies(m_sections.size());
         for (std::size_t i = 0; i < m_sections.size(); ++i) {
             memory::UnorderedSet<std::size_t> seen;
-            for (const auto& name : m_sections[i].read_dependencies) {
+            for (const auto& name : m_sections[i].m_readDependencies) {
                 auto found = names.find(name);
                 if (found == names.end() || !seen.insert(found->second).second)
                     throw CError("missing or duplicate stream section dependency");

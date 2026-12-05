@@ -39,17 +39,17 @@ public:
             const CStreamIndexCodec& collection, const CStreamFieldCodec& framing,
             StreamDirection direction, const CContext& limits)
         : m_configuration(f), m_layout(layout), m_direction(direction), m_index(index), m_collection(collection),
-          m_framing(framing), m_strings(f.string_offsets, index),
+          m_framing(framing), m_strings(f.m_stringOffsets, index),
           m_values(plan,
                   {f.usesStringDictionary() ? &m_strings : nullptr, &m_index, &m_extraStates}),
           m_classes(f, index, framing, m_values, limits) {
-        for (std::size_t i = 0; i < f.extra_sections.size(); ++i)
-            m_extraStates.add(layout.extra_names[i],
-                              f.extra_sections[i]->create(direction, limits));
+        for (std::size_t i = 0; i < f.m_extraSections.size(); ++i)
+            m_extraStates.add(layout.m_extraNames[i],
+                              f.m_extraSections[i]->create(direction, limits));
     }
     std::string encodeExtra(std::string_view name, const CContext& c) {
         std::stringbuf buffer;
-        auto remaining = c.max_graph_bytes;
+        auto remaining = c.m_maxGraphBytes;
         detail::CLimitedOutput limited(&buffer, remaining);
         std::ostream out(&limited);
         m_extraStates.at(name).write(out, c, m_values.services());
@@ -69,7 +69,7 @@ public:
         return m_configuration.integers;
     }
     bool requiresDocumentEnd() const noexcept override {
-        return !m_configuration.magic.empty();
+        return !m_configuration.m_magic.empty();
     }
     void writeCount(std::ostream& out, std::size_t n) override {
         m_collection.write(out, n);
@@ -80,14 +80,14 @@ public:
     void write_reference(std::ostream& out, std::string_view id, const CContext& c) override {
         if (m_configuration.references == BinaryReferenceEncoding::NUMERIC)
             putIndex(out, detail::address_identity(id));
-        else if (c.object_identity == ObjectIdentityEncoding::ADDRESS32)
+        else if (c.m_objectIdentity == ObjectIdentityEncoding::ADDRESS32)
             CCodec<std::uint32_t, CBinary>::write(out, detail::address_identity(id), c);
         else
             write_string(out, id, c);
     }
     std::string read_reference(std::istream& in, const CContext& c) override {
         if (m_configuration.references == BinaryReferenceEncoding::NUMERIC ||
-            c.object_identity == ObjectIdentityEncoding::ADDRESS32) {
+            c.m_objectIdentity == ObjectIdentityEncoding::ADDRESS32) {
             auto n = m_configuration.references == BinaryReferenceEncoding::NUMERIC
                          ? getIndex(in)
                          : CCodec<std::uint32_t, CBinary>::read(in, c);
@@ -123,7 +123,7 @@ public:
         auto pState = memory::make_shared<CRecoveryProvenance>();
         pState->strings = m_strings.snapshot();
         pState->classes = m_classes.classes();
-        pState->legacy_resource_names = c.legacy_resource_name_domain;
+        pState->m_legacyResourceNames = c.m_legacyResourceNameDomain;
         pState->kind = kind;
         m_pRecovery = std::move(pState);
     }
@@ -133,7 +133,7 @@ public:
             return;
         m_pRecovery = std::dynamic_pointer_cast<const CRecoveryProvenance>(std::move(pState));
         if (!m_pRecovery || !supports_recovery(m_configuration, c) || m_pRecovery->kind != kind ||
-            m_pRecovery->legacy_resource_names != c.legacy_resource_name_domain)
+            m_pRecovery->m_legacyResourceNames != c.m_legacyResourceNameDomain)
             throw CError("incompatible binary recovery provenance");
         for (const auto& str : m_pRecovery->strings)
             (void)m_strings.internString(str, c);
@@ -149,9 +149,9 @@ public:
         return m_capturedOpaque ? m_pRecovery : nullptr;
     }
     bool acceptsOpaque(const CGenericData& data) const noexcept override {
-        return writing_recovery() && data.stream_provenance == m_pRecovery &&
-               data.format == opaqueFormatId() && !data.unknown_class_name &&
-               data.graph_identity_context == (m_pRecovery->kind == RecoveryDocumentKind::GRAPH);
+        return writing_recovery() && data.m_pStreamProvenance == m_pRecovery &&
+               data.format == opaqueFormatId() && !data.m_unknownClassName &&
+               data.m_graphIdentityContext == (m_pRecovery->kind == RecoveryDocumentKind::GRAPH);
     }
     CGenericValue captureOpaque(std::istream& in, const CContext& c) override {
         if (!m_pRecovery || writing_recovery())
@@ -160,9 +160,9 @@ public:
         value.kind = CGenericValue::Kind::FRAGMENT;
         read_payload(in, c, [&](std::istream& source) {
             for (auto ch = source.rdbuf()->sbumpc(); ch != EOF; ch = source.rdbuf()->sbumpc()) {
-                if (value.spelling.size() >= c.max_graph_bytes)
+                if (value.m_spelling.size() >= c.m_maxGraphBytes)
                     throw CError("opaque binary field byte limit exceeded");
-                value.spelling.push_back(static_cast<char>(ch));
+                value.m_spelling.push_back(static_cast<char>(ch));
             }
         });
         m_capturedOpaque = true;
@@ -181,7 +181,7 @@ public:
             return;
         auto pData = std::make_unique<CGenericData>();
         pData->format = opaqueFormatId();
-        pData->stream_provenance = m_pRecovery;
+        pData->m_pStreamProvenance = m_pRecovery;
         root.replaceGenericData(std::move(pData));
     }
     void writePayload(std::ostream& out, const CContext& c,
@@ -201,9 +201,9 @@ public:
     }
     /// Finalize producers before their dependencies; never revisit native objects.
     memory::Vector<std::string> encodeSections(std::string objects, const CContext& c) {
-        memory::Vector<std::string> sections(3 + m_configuration.extra_sections.size());
+        memory::Vector<std::string> sections(3 + m_configuration.m_extraSections.size());
         sections[2] = std::move(objects);
-        if (m_configuration.magic.empty())
+        if (m_configuration.m_magic.empty())
             return sections;
         for (auto i : m_layout.plan.finalizationOrder()) {
             auto slot = m_layout.slots[i];
@@ -217,7 +217,7 @@ public:
                 sections[0] = m_strings.encodeStrings(c);
                 break;
             default:
-                sections[slot] = encodeExtra(m_layout.extra_names[slot - 3], c);
+                sections[slot] = encodeExtra(m_layout.m_extraNames[slot - 3], c);
                 break;
             }
         }
@@ -240,7 +240,7 @@ public:
             case 2:
                 break; // reconstruction after schema preparation
             default:
-                decodeExtra(m_layout.extra_names[slot - 3], sections[slot], c);
+                decodeExtra(m_layout.m_extraNames[slot - 3], sections[slot], c);
                 break;
             }
         }

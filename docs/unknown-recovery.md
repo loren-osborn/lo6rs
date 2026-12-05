@@ -68,7 +68,7 @@ population denominator without acquiring a `CGenericData` allocation. Property
 names are exact logical serialized keys returned by the codec. Absent values
 are not samples. Order is first encounter in the allocated population and within the fields.
 
-For each object, `genericData()->unknown_class` and `unknown_definitions`
+For each object, `genericData()->m_pUnknownClass` and `unknown_definitions`
 provide access to the shared evidence. `genericProperties()` remains the
 instance's independent preserved values. The descriptor owns no instances;
 copying an object copies the opaque values but shares the read snapshot and
@@ -87,7 +87,7 @@ objects. Direct `read_object` now aggregates its root and ordinary embedded popu
 Required consumer metadata missing from inferred definitions is reported as a
 list of programmatic keys on each unresolved class and unknown property. Known
 class/property contracts remain valid and are not reinterpreted. Optional keys
-are not reported. The read-scoped `CContext::capture_unknown_metadata` hook can supply and validate consumer-parsed metadata evidence; absent or invalid required keys remain diagnostics. No default or authoritative value is invented. See [metadata contract](metadata-contract.md#metadata-evidence-from-an-independent-format).
+are not reported. The read-scoped `CContext::m_captureUnknownMetadata` hook can supply and validate consumer-parsed metadata evidence; absent or invalid required keys remain diagnostics. No default or authoritative value is invented. See [metadata contract](metadata-contract.md#metadata-evidence-from-an-independent-format).
 
 ## Recovery pipeline and failure boundaries
 
@@ -119,7 +119,7 @@ For native snapshot responsibilities, see [serialization](serialization.md#refle
 
 ## Optional population-based type suggestions
 
-A trusted consumer can set `CContext::unknown_property_candidates` to a callback
+A trusted consumer can set `CContext::m_unknownPropertyCandidates` to a callback
 returning a provider-backed `memory::Vector<TypePtr>` in preference order. It
 receives the entire class population, one property descriptor, and the actual
 originating `CFormat`. Only a format providing both `complete_generic_value`
@@ -164,7 +164,7 @@ This is provisional representation evidence only. Observed values cannot
 determine semantic bounds, defaults, enumerator vocabulary, intent, or original
 native precision. Binary bytes may match multiple equally valid codecs; ranking
 is still supplied by the consumer, not resolved by the proof. Promotion is
-separately opt-in through `CContext::promote_unknown_properties = true`.
+separately opt-in through `CContext::m_promoteUnknownProperties = true`.
 Unmodified original bytes remain authoritative for recovery.
 
 The callback, custom candidate codecs and equivalence proof are trusted host code. They must not
@@ -203,7 +203,7 @@ int main() {
     c.unknown_classes = UnknownClassPolicy::PRESERVE;
     auto integer = integer_type<int>();
     auto floating = float_type<double>();
-    c.unknown_property_candidates = [=](const CUnknownPropertySet&,
+    c.m_unknownPropertyCandidates = [=](const CUnknownPropertySet&,
                                         const CUnknownProperty&, const CFormat&) {
         return memory::Vector<TypePtr>{integer, floating};
     };
@@ -216,11 +216,11 @@ int main() {
     auto graph = read_graph_permissive<CObject>(in, format<CText>(), c);
     assert(graph.unknown_classes().size() == 1);
     auto definition = graph.unknown_classes().front();
-    assert(definition->definitions->instance_count == 2);
+    assert(definition->definitions->m_instanceCount == 2);
     auto property = definition->definitions->find("Weight");
-    assert(property && property->observed_instances == 2);
-    assert(property->suggested_type == floating);
-    assert(graph.at(0).genericData()->unknown_class == definition);
+    assert(property && property->m_observedInstances == 2);
+    assert(property->m_pSuggestedType == floating);
+    assert(graph.at(0).genericData()->m_pUnknownClass == definition);
     assert(graph.at(0).genericProperties().front().value.render() == "0012 ");
     std::ostringstream out;
     write_graph(out, graph, format<CText>(), c);
@@ -273,21 +273,21 @@ changing the selected type. A format that cannot decode complete generic values
 still produces only opaque fields. See [runtime values](runtime-values.md) for
 lifetime and storage details.
 
-Each `CGenericProperty::promoted` is a nullable `shared_ptr<const CRuntimeValue>`.
+Each `CGenericProperty::m_pPromoted` is a nullable `shared_ptr<const CRuntimeValue>`.
 The existing `value` is still the actual serialized representation; writing a
 promoted but unmodified graph does not normalize it. The field's equality
 operator compares the serialized key, value and header spelling as before, not
 the identity of its optional typed interpretation.
 
-Extend the program above by setting `c.promote_unknown_properties = true`
+Extend the program above by setting `c.m_promoteUnknownProperties = true`
 before the read. After the graph has been read:
 
 ```cpp
-assert(graph.at(0).genericProperties().front().promoted->get<double>() == 12);
+assert(graph.at(0).genericProperties().front().m_pPromoted->get<double>() == 12);
 editor::CSession session;
 session.select(graph.at(0));
 session.editPromoted("Weight", 4.5);
-assert(graph.at(0).genericProperties().front().promoted->get<double>() == 4.5);
+assert(graph.at(0).genericProperties().front().m_pPromoted->get<double>() == 4.5);
 assert(session.undo());
 assert(graph.at(0).genericProperties().front().value.render() == "0012 ");
 assert(session.redo());
@@ -395,7 +395,7 @@ sandbox for trusted consumer codecs.
 
 Captured descriptor metadata is independent of opaque instance fields. A
 consumer may supply read-scoped metadata evidence through
-`CContext::capture_unknown_metadata`; valid entries satisfy required-key
+`CContext::m_captureUnknownMetadata`; valid entries satisfy required-key
 checks, while raw invalid/unknown/duplicate entries remain provisional evidence.
 See [metadata contract](metadata-contract.md#metadata-evidence-from-an-independent-format).
 

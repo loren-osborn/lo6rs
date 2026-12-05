@@ -159,7 +159,7 @@ int main() try {
     broken[1].passing = Passing::MUTABLE_REFERENCE;
     THROWS(script.invokeCallable(callback, *integer_type<int>(), broken, {4}));
     broken = signature;
-    broken[1].internal_name = "a";
+    broken[1].m_internalName = "a";
     THROWS(script.invokeCallable(callback, *integer_type<int>(), broken, {4}));
     broken = signature;
     broken[0].defaultValue = 1;

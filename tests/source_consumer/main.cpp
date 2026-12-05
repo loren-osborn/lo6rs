@@ -145,7 +145,7 @@ void check_format_extensions() {
             require(untouched.number == 7);
         }
         CContext limited;
-        limited.max_string = 1;
+        limited.m_maxString = 1;
         std::istringstream oversized(bytes);
         rejects([&] { read_object(oversized, decoded, *codec, limited); });
         if (codec->id == "nul" || codec->id == "combined") {

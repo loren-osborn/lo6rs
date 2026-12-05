@@ -62,8 +62,8 @@ inline CObject& CSession::duplicate(std::string id) {
     m_history.requireNoGroup();
     auto& source = inspect();
     const auto* pRecovered = source.genericData();
-    auto pObj = memory::share(pRecovered && pRecovered->unknown_class_name && pRecovered->unknown_base
-                                 ? ::lo6rs::detail::make_unknown(*pRecovered->unknown_base)
+    auto pObj = memory::share(pRecovered && pRecovered->m_unknownClassName && pRecovered->m_pUnknownBase
+                                 ? ::lo6rs::detail::make_unknown(*pRecovered->m_pUnknownBase)
                                  : source.classInfo().create());
     for (auto pP : source.classInfo().properties()) {
         auto v = pP->type().copyValue(pP->address(source));

@@ -79,7 +79,7 @@ int main() {
             write_object(again, b, *f);
             CHECK(bytes.str() == again.str());
             CContext limit;
-            limit.max_collection = 1;
+            limit.m_maxCollection = 1;
             std::ostringstream bad;
             THROWS(type->write(bad, &h.ordered, *f, limit));
             std::ostringstream raw;
@@ -163,15 +163,15 @@ int main() {
         CHECK(replacements == 2);
         CContext recover;
         recover.unknown_classes = UnknownClassPolicy::PRESERVE;
-        recover.unknown_fields = UnknownFieldPolicy::PRESERVE;
+        recover.m_unknownFields = UnknownFieldPolicy::PRESERVE;
         std::istringstream unknown_in(unknown);
         auto recovered = read_tree(unknown_in, format<CText>(), recover);
         auto& recovered_holder = dynamic_cast<Holder&>(*recovered);
-        CHECK(recovered_holder.children.at("one")->genericData()->unknown_class_name ==
+        CHECK(recovered_holder.children.at("one")->genericData()->m_unknownClassName ==
               "Missing Leaf");
         CHECK(dynamic_cast<Leaf*>(recovered_holder.broad.get()));
-        CHECK(recovered_holder.broad->genericData()->unknown_class ==
-              recovered_holder.children.at("one")->genericData()->unknown_class);
+        CHECK(recovered_holder.broad->genericData()->m_pUnknownClass ==
+              recovered_holder.children.at("one")->genericData()->m_pUnknownClass);
         // Graph scanning must find the same constraint in map values, even
         // when the first encounter is through a broad property.
         h.broad = h.children.at("one");
@@ -198,20 +198,20 @@ int main() {
             CHECK(at != std::string::npos);
             embedded_bytes.insert(at + needle.size(), std::string("\n\"Extra\" = ") + extra + ";");
         }
-        recover.unknown_property_candidates = [](const auto&, const auto&, const auto&) {
+        recover.m_unknownPropertyCandidates = [](const auto&, const auto&, const auto&) {
             return memory::Vector<TypePtr>{integer_type<int>(), float_type<double>()};
         };
-        recover.promote_unknown_properties = true;
+        recover.m_promoteUnknownProperties = true;
         std::istringstream embedded_in(embedded_bytes);
         auto embedded = read_tree(embedded_in, format<CText>(), recover);
         auto& values = dynamic_cast<Holder&>(*embedded).embedded;
         auto first = values.at(1).genericData();
         auto second = values.at(2).genericData();
-        CHECK(first && second && first->unknown_definitions &&
-              first->unknown_definitions == second->unknown_definitions);
-        CHECK(first->unknown_definitions->instance_count == 2);
-        CHECK(first->properties[0].promoted->get<double>() == 8.0);
-        CHECK(second->properties[0].promoted->get<double>() == 2.5);
+        CHECK(first && second && first->m_pUnknownDefinitions &&
+              first->m_pUnknownDefinitions == second->m_pUnknownDefinitions);
+        CHECK(first->m_pUnknownDefinitions->m_instanceCount == 2);
+        CHECK(first->properties[0].m_pPromoted->get<double>() == 8.0);
+        CHECK(second->properties[0].m_pPromoted->get<double>() == 2.5);
         // Provider-backed staging and destination allocator preservation.
         using PairAllocator = std::pmr::polymorphic_allocator<std::pair<const int, int>>;
         using PmrMap = std::pmr::map<int, int>;

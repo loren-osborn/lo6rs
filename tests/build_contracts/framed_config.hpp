@@ -36,7 +36,7 @@ struct Framed : CBinary {
         if (in.peek() == end)
             return std::nullopt;
         expect(in, field);
-        auto key = CBinary::stringRead(in, c.max_string);
+        auto key = CBinary::stringRead(in, c.m_maxString);
         if (key.empty())
             throw CError("empty framed key");
         return key;
@@ -77,12 +77,12 @@ struct Framed : CBinary {
         CGenericValue result;
         result.kind = CGenericValue::Kind::FRAGMENT;
         auto take = [&]() -> unsigned char {
-            if (result.spelling.size() >= c.max_string)
+            if (result.m_spelling.size() >= c.m_maxString)
                 throw CError("framed opaque byte limit");
             auto ch = in.get();
             if (ch == EOF)
                 throw CError("truncated framed value");
-            result.spelling.push_back(static_cast<char>(ch));
+            result.m_spelling.push_back(static_cast<char>(ch));
             return static_cast<unsigned char>(ch);
         };
         auto length = [&] {
@@ -92,13 +92,13 @@ struct Framed : CBinary {
             return n;
         };
         auto payload = [&](std::size_t n) {
-            if (n > c.max_string - result.spelling.size())
+            if (n > c.m_maxString - result.m_spelling.size())
                 throw CError("framed opaque byte limit");
             while (n--)
                 take();
         };
         auto capture = [&](auto&& self, std::size_t depth) -> void {
-            if (depth >= c.max_depth)
+            if (depth >= c.m_maxDepth)
                 throw CError("framed opaque depth limit");
             switch (take()) {
             case leaf:
@@ -106,7 +106,7 @@ struct Framed : CBinary {
                 break;
             case sequence: {
                 auto n = length();
-                if (n > c.max_collection)
+                if (n > c.m_maxCollection)
                     throw CError("framed sequence limit");
                 while (n--)
                     self(self, depth + 1);
@@ -115,7 +115,7 @@ struct Framed : CBinary {
             case object: {
                 std::size_t n = 0;
                 while (in.peek() != end) {
-                    if (n++ >= c.max_collection || take() != field)
+                    if (n++ >= c.m_maxCollection || take() != field)
                         throw CError("invalid framed object");
                     auto size = length();
                     if (!size)

@@ -165,7 +165,7 @@ int main() {
         using namespace lo6rs::serialization;
         CContext recovery;
         recovery.unknown_classes = UnknownClassPolicy::PRESERVE;
-        recovery.unknown_fields = UnknownFieldPolicy::PRESERVE;
+        recovery.m_unknownFields = UnknownFieldPolicy::PRESERVE;
         std::istringstream future(R"({
             "Classes" = [3;"Missing";"Missing";"Native";];
             "Objects" = [3;{"Future" = 12;};
@@ -175,13 +175,13 @@ int main() {
         auto recovered = read_graph(future, format<CLegacyText>(), recovery);
         CHECK(recovered.unknown_classes().size() == 1);
         auto& missing = *recovered.unknown_classes().front();
-        CHECK(missing.missing_required_metadata.size() == 1);
-        CHECK(missing.missing_required_metadata.front() == "version");
-        CHECK(missing.definitions->find("Future")->missing_required_metadata.size() == 1);
-        CHECK(missing.definitions->find("Future")->missing_required_metadata.front() == "priority");
+        CHECK(missing.m_missingRequiredMetadata.size() == 1);
+        CHECK(missing.m_missingRequiredMetadata.front() == "version");
+        CHECK(missing.definitions->find("Future")->m_missingRequiredMetadata.size() == 1);
+        CHECK(missing.definitions->find("Future")->m_missingRequiredMetadata.front() == "priority");
         auto known = recovered.at(2).genericData();
-        CHECK(!known->unknown_class);
-        CHECK(known->unknown_definitions->find("Future")->missing_required_metadata.front() ==
+        CHECK(!known->m_pUnknownClass);
+        CHECK(known->m_pUnknownDefinitions->find("Future")->m_missingRequiredMetadata.front() ==
               "priority");
         const std::string forest = R"("Missing" { "Future" = 12; }
 "Missing" { "Future" = 15; }
@@ -190,20 +190,20 @@ int main() {
         std::istringstream tree_input(forest);
         auto trees = read_tree_section(tree_input, forest.size(), format<CText>(), recovery);
         CHECK(trees.size() == 3);
-        auto tree_missing = trees[0]->genericData()->unknown_class;
-        CHECK(tree_missing && tree_missing == trees[1]->genericData()->unknown_class);
-        CHECK(tree_missing->definitions->instance_count == 2);
-        CHECK(tree_missing->missing_required_metadata == missing.missing_required_metadata);
-        CHECK(tree_missing->definitions->find("Future")->missing_required_metadata ==
-              missing.definitions->find("Future")->missing_required_metadata);
+        auto tree_missing = trees[0]->genericData()->m_pUnknownClass;
+        CHECK(tree_missing && tree_missing == trees[1]->genericData()->m_pUnknownClass);
+        CHECK(tree_missing->definitions->m_instanceCount == 2);
+        CHECK(tree_missing->m_missingRequiredMetadata == missing.m_missingRequiredMetadata);
+        CHECK(tree_missing->definitions->find("Future")->m_missingRequiredMetadata ==
+              missing.definitions->find("Future")->m_missingRequiredMetadata);
         CHECK(trees[2]
                   ->genericData()
-                  ->unknown_definitions->find("Future")
-                  ->missing_required_metadata.front() == "priority");
+                  ->m_pUnknownDefinitions->find("Future")
+                  ->m_missingRequiredMetadata.front() == "priority");
         // A consumer's independently parsed descriptor section supplies original
         // value bytes; no metadata placement is imposed on the object grammar.
         auto external = recovery;
-        external.capture_unknown_metadata = [](const CUnknownPropertySet& set,
+        external.m_captureUnknownMetadata = [](const CUnknownPropertySet& set,
                                                const CUnknownProperty* property, const CFormat&) {
             memory::Vector<CSerializedMetadata> values;
             if (!property && set.class_name == "Missing") {
@@ -214,7 +214,7 @@ int main() {
                 values.push_back({"enabled", "false"});
                 values.push_back({"tag", "<consumer:42>", Tag{42}});
             } else if (property && property->name == "Future") {
-                values.push_back({"priority", set.unresolved_class ? "4" : "99"});
+                values.push_back({"priority", set.m_unresolvedClass ? "4" : "99"});
                 values.push_back({"visible", "false"});
             }
             return values;
@@ -222,9 +222,9 @@ int main() {
         std::istringstream external_tree(forest);
         auto external_trees =
             read_tree_section(external_tree, forest.size(), format<CText>(), external);
-        auto inferred = external_trees[0]->genericData()->unknown_class;
-        CHECK(inferred == external_trees[1]->genericData()->unknown_class);
-        CHECK(inferred->missing_required_metadata.empty());
+        auto inferred = external_trees[0]->genericData()->m_pUnknownClass;
+        CHECK(inferred == external_trees[1]->genericData()->m_pUnknownClass);
+        CHECK(inferred->m_missingRequiredMetadata.empty());
         CHECK(memory::any_cast<int>(inferred->findMetadata("version")->value) == 3);
         CHECK(memory::any_cast<std::string>(inferred->findMetadata("note")->value).empty());
         CHECK(!inferred->findMetadata("foreign") && !inferred->findMetadata("enabled"));
@@ -235,11 +235,11 @@ int main() {
         CHECK(memory::any_cast<Tag>(inferred->findMetadata("tag")->value).code == 42);
         CHECK(inferred->metadata[5].source.bytes == "<consumer:42>");
         auto field = inferred->definitions->find("Future");
-        CHECK(field->missing_required_metadata.empty());
+        CHECK(field->m_missingRequiredMetadata.empty());
         CHECK(memory::any_cast<int>(field->findMetadata("priority")->value) == 4);
         CHECK(!memory::any_cast<bool>(field->findMetadata("visible")->value));
-        auto invalid = external_trees[2]->genericData()->unknown_definitions->find("Future");
-        CHECK(invalid->missing_required_metadata.size() == 1 &&
+        auto invalid = external_trees[2]->genericData()->m_pUnknownDefinitions->find("Future");
+        CHECK(invalid->m_missingRequiredMetadata.size() == 1 &&
               !invalid->findMetadata("priority"));
         CHECK(invalid->metadata[0].status == RecoveredMetadataStatus::INVALID_VALUE);
         CHECK(invalid->metadata[0].source.bytes == "99");
@@ -270,7 +270,7 @@ int main() {
         Native destination;
         destination.value = 7;
         auto rejected = recovery;
-        rejected.capture_unknown_metadata = [](auto&, auto*,
+        rejected.m_captureUnknownMetadata = [](auto&, auto*,
                                                auto&) -> memory::Vector<CSerializedMetadata> {
             throw std::runtime_error("consumer capture failure");
         };
@@ -285,10 +285,10 @@ int main() {
         };
         read_rejects([&] { read_object(changed, destination, format<CText>(), rejected); });
         CHECK(destination.value == 7 && !destination.genericData());
-        rejected.capture_unknown_metadata = [](auto&, auto*, auto&) {
+        rejected.m_captureUnknownMetadata = [](auto&, auto*, auto&) {
             return memory::Vector<CSerializedMetadata>{{"priority", memory::String(100, '1')}};
         };
-        rejected.max_graph_bytes = 32;
+        rejected.m_maxGraphBytes = 32;
         std::istringstream oversized(R"({"Value" = 2; "Future" = 10;})");
         read_rejects([&] { read_object(oversized, destination, format<CText>(), rejected); });
         CHECK(destination.value == 7 && !destination.genericData());

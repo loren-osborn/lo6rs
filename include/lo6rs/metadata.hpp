@@ -164,7 +164,7 @@ class CSnapshot {
                 break;
             }
             node.details.push_back("source bytes: " + std::to_string(entry.source.bytes.size()));
-            if (auto& value = entry.validated) {
+            if (auto& value = entry.m_validated) {
                 node.attribute =
                     CMetadataValue{value->key, value->type->copyBoxed(value->value), value->type};
                 type(*value->type, node);
@@ -230,7 +230,7 @@ public:
                 auto& r = make("return", "Return", "result", &m);
                 type(method.returnType(), r);
                 for (auto& arg : method.parameters()) {
-                    auto name = std::string(arg.internal_name);
+                    auto name = std::string(arg.m_internalName);
                     auto& a = make(name, name, "parameter", &m);
                     a.details.push_back(arg.defaultValue ? "optional" : "required");
                     type(*arg.type, a);
@@ -269,15 +269,15 @@ public:
     // publishing it into the authoritative registry snapshot.
     explicit CSnapshot(const CObject& recovered) : CSnapshot() {
         auto data = recovered.genericData();
-        if (!data || !data->unknown_definitions)
+        if (!data || !data->m_pUnknownDefinitions)
             return;
-        auto& set = *data->unknown_definitions;
+        auto& set = *data->m_pUnknownDefinitions;
         auto name = std::string(set.class_name);
         auto& node = make(name, name, "recovered definition", m_nodes.front().get());
         node.details = {"format: " + std::string(set.format),
-                        "instances: " + std::to_string(set.instance_count)};
-        if (auto cls = data->unknown_class) {
-            for (auto& key : cls->missing_required_metadata)
+                        "instances: " + std::to_string(set.m_instanceCount)};
+        if (auto cls = data->m_pUnknownClass) {
+            for (auto& key : cls->m_missingRequiredMetadata)
                 node.details.push_back("missing required metadata: " + std::string(key));
             recovered_attributes(cls->metadata, MetadataTarget::CLASS_DEFINITION, node);
         }
@@ -285,12 +285,12 @@ public:
             auto property_name = std::string(property.name);
             auto& field = make(property_name, property_name, "recovered property", &node);
             field.details.push_back("present instances: " +
-                                    std::to_string(property.observed_instances));
-            for (auto& key : property.missing_required_metadata)
+                                    std::to_string(property.m_observedInstances));
+            for (auto& key : property.m_missingRequiredMetadata)
                 field.details.push_back("missing required metadata: " + std::string(key));
             recovered_attributes(property.metadata, MetadataTarget::PROPERTY, field);
-            if (property.suggested_type)
-                type(*property.suggested_type, field);
+            if (property.m_pSuggestedType)
+                type(*property.m_pSuggestedType, field);
         }
     }
     const CNode& root() const {

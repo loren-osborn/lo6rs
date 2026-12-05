@@ -124,19 +124,19 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 }
                 require(rejected_missing, "normal level load accepted an unknown terrain class");
                 auto recovery = context();
-                recovery.allow_unknown_graph_class = [](std::string_view name,
+                recovery.m_allowUnknownGraphClass = [](std::string_view name,
                                                         const CClassInfo& base) {
                     return name == "Future wall" && &base == &Terrain::staticClassInfo();
                 };
                 recovery.unknown_classes = UnknownClassPolicy::PRESERVE;
-                recovery.unknown_property_candidates =
+                recovery.m_unknownPropertyCandidates =
                     [](const CUnknownPropertySet&, const CUnknownProperty& property,
                        const CFormat&) -> memory::Vector<TypePtr> {
                     if (property.name == "Current HP")
                         return {integer_type<int>(1, 100)};
                     return {};
                 };
-                recovery.promote_unknown_properties = true;
+                recovery.m_promoteUnknownProperties = true;
                 std::istringstream missing_input(missing);
                 auto recovered_level = std::dynamic_pointer_cast<Level>(
                     read_tree(missing_input, format<CText>(), recovery));
@@ -150,23 +150,23 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                             placeholder->genericProperties().size() == 2,
                         "unknown terrain lost position or opaque properties");
                 auto* evidence = placeholder->genericData();
-                require(evidence && evidence->unknown_class && evidence->unknown_definitions &&
-                            evidence->unknown_class->name() == "Future wall" &&
-                            evidence->unknown_definitions->instance_count == 1 &&
-                            evidence->unknown_class->missing_required_metadata.empty(),
+                require(evidence && evidence->m_pUnknownClass && evidence->m_pUnknownDefinitions &&
+                            evidence->m_pUnknownClass->name() == "Future wall" &&
+                            evidence->m_pUnknownDefinitions->m_instanceCount == 1 &&
+                            evidence->m_pUnknownClass->m_missingRequiredMetadata.empty(),
                         "unknown terrain population or metadata diagnostics missing");
-                auto hp = evidence->unknown_definitions->find("Current HP");
-                require(hp && hp->observed_instances == 1 && hp->suggested_type,
+                auto hp = evidence->m_pUnknownDefinitions->find("Current HP");
+                require(hp && hp->m_observedInstances == 1 && hp->m_pSuggestedType,
                         "unknown terrain HP candidate missing");
                 auto field = std::find_if(evidence->properties.begin(), evidence->properties.end(),
                                           [](const auto& p) { return p.key == "Current HP"; });
-                require(field != evidence->properties.end() && field->promoted &&
-                            field->promoted->get<int>() ==
+                require(field != evidence->properties.end() && field->m_pPromoted &&
+                            field->m_pPromoted->get<int>() ==
                                 dynamic_cast<const Wall&>(*original.terrain.front()).hp,
                         "unknown terrain HP promotion failed");
                 editor::CSession recovered_editor;
                 recovered_editor.select(*placeholder);
-                const auto before_hp = field->promoted->get<int>();
+                const auto before_hp = field->m_pPromoted->get<int>();
                 auto reflected_hp = reflected_property(CObjectView(*placeholder), "Current HP");
                 require(reflected_hp.inferred() &&
                             lo6rs::memory::any_cast<int>(reflected_hp.boxed()) == before_hp,
@@ -267,8 +267,8 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 preview.image.width = asset_source.width;
                 preview.image.height = asset_source.height;
                 preview.image.format = PixelFormat::INDEXED8;
-                preview.image.palette.bytes = {0, 0, 0, 255, 255, 255, 255, 255};
-                preview.image.pixels.bytes.assign(expected_preview.begin(), expected_preview.end());
+                preview.image.m_palette.bytes = {0, 0, 0, 255, 255, 255, 255, 255};
+                preview.image.m_pixels.bytes.assign(expected_preview.begin(), expected_preview.end());
                 preview.boundary = {{0, 0},
                                     {asset_source.width, 0},
                                     {asset_source.width, asset_source.height},
@@ -278,7 +278,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 for (auto f : formats()) {
                     std::stringstream bytes;
                     std::shared_ptr<TerrainPreview> copy;
-                    if (f->tree_class_read || f->tree_class_context_read) {
+                    if (f->tree_class_read || f->m_pTreeClassContextRead) {
                         write_tree(bytes, preview, *f, context());
                         copy = std::dynamic_pointer_cast<TerrainPreview>(
                             read_tree(bytes, *f, context()));
@@ -348,9 +348,9 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 add_rating(second, "2.5");
                 add_rating(first, "12");
                 auto recovery = context(true);
-                recovery.unknown_fields = UnknownFieldPolicy::PRESERVE;
-                recovery.promote_unknown_properties = true;
-                recovery.unknown_property_candidates =
+                recovery.m_unknownFields = UnknownFieldPolicy::PRESERVE;
+                recovery.m_promoteUnknownProperties = true;
+                recovery.m_unknownPropertyCandidates =
                     [](const CUnknownPropertySet&, const CUnknownProperty& property,
                        const CFormat&) -> memory::Vector<TypePtr> {
                     if (property.name == "Future rating")
@@ -362,16 +362,16 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 auto& restored_game = dynamic_cast<Game&>(graph.at(0));
                 auto* baseline = restored_game.baseline.genericData();
                 auto* running = restored_game.level->genericData();
-                require(baseline && running && baseline->unknown_definitions &&
-                            baseline->unknown_definitions == running->unknown_definitions &&
-                            baseline->unknown_definitions->instance_count == 2,
+                require(baseline && running && baseline->m_pUnknownDefinitions &&
+                            baseline->m_pUnknownDefinitions == running->m_pUnknownDefinitions &&
+                            baseline->m_pUnknownDefinitions->m_instanceCount == 2,
                         "embedded and owning levels did not share a recovery population");
-                auto* rating = baseline->unknown_definitions->find("Future rating");
-                require(rating && rating->observed_instances == 2 && rating->suggested_type &&
-                            rating->suggested_type->nativeType() == typeid(double),
+                auto* rating = baseline->m_pUnknownDefinitions->find("Future rating");
+                require(rating && rating->m_observedInstances == 2 && rating->m_pSuggestedType &&
+                            rating->m_pSuggestedType->nativeType() == typeid(double),
                         "whole-level population rating inference failed");
-                require(baseline->properties.front().promoted->get<double>() == 12 &&
-                            running->properties.front().promoted->get<double>() == 2.5,
+                require(baseline->properties.front().m_pPromoted->get<double>() == 12 &&
+                            running->properties.front().m_pPromoted->get<double>() == 2.5,
                         "level rating promotion failed");
                 // Recovery-only fixture; never simulate or replace the live game.
             }

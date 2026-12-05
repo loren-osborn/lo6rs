@@ -183,7 +183,7 @@ int main() {
         p.reset(obj);
         CHECK(obj.energy == 20);
         auto& heal = obj.classInfo().method("heal");
-        CHECK(heal.parameters()[0].internal_name == "amount" && heal.requiredParameters() == 0);
+        CHECK(heal.parameters()[0].m_internalName == "amount" && heal.requiredParameters() == 0);
         CHECK(memory::any_cast<int>(heal.parameters()[0].type->defaultValue()) == 5);
         CHECK(memory::any_cast<int>(*heal.parameters()[0].defaultValue) == 10);
         CHECK(memory::any_cast<int>(heal.invoke(obj, {})) == 30);

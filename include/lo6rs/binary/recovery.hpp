@@ -14,7 +14,7 @@ struct CRecoveryProvenance final : COpaqueStreamProvenance {
     RecoveryDocumentKind kind = RecoveryDocumentKind::TREE;
     memory::Vector<std::string> strings;
     memory::Vector<CBinaryClassLayout> classes;
-    bool legacy_resource_names{};
+    bool m_legacyResourceNames{};
 };
 // Direct bodies do not own the external object identity map. An opaque
 // object or reference-shaped value might hide an ID that is not resolvable
@@ -35,13 +35,13 @@ inline bool direct_opaque_shape(const CBinaryTypeLayout& type, std::size_t depth
 }
 inline bool supports_recovery(const CBinaryConfiguration& f, const CContext& c) {
     const auto d = CBinaryConfiguration::dictionary();
-    return f.magic == d.magic && f.revision == d.revision && f.sections == d.sections &&
-           f.strings == d.strings && !f.class_names && !f.schema_strings && !f.enum_names &&
-           !f.resource_names && f.string_offsets == d.string_offsets && f.indices == d.indices &&
-           f.collection_counts == d.collection_counts && f.integers == d.integers &&
-           f.references == d.references && f.schemas == d.schemas && f.framing == d.framing &&
-           f.evolution == d.evolution && !f.describe_type && !f.customComponents() &&
-           f.extra_sections.empty() && f.section_order.empty() && !c.format_state.has_value() &&
+    return f.m_magic == d.m_magic && f.m_revision == d.m_revision && f.sections == d.sections &&
+           f.strings == d.strings && !f.m_classNames && !f.m_schemaStrings && !f.m_enumNames &&
+           !f.m_resourceNames && f.m_stringOffsets == d.m_stringOffsets && f.indices == d.indices &&
+           f.m_collectionCounts == d.m_collectionCounts && f.integers == d.integers &&
+           f.references == d.references && f.m_schemas == d.m_schemas && f.m_framing == d.m_framing &&
+           f.m_evolution == d.m_evolution && !f.m_describeType && !f.customComponents() &&
+           f.m_extraSections.empty() && f.m_sectionOrder.empty() && !c.format_state.has_value() &&
            !dynamic_property_schema();
 }
 } // namespace lo6rs::serialization::binary_detail

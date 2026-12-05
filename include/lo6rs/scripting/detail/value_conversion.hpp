@@ -15,8 +15,8 @@ inline bool allows_custom_conversion(TypeKind kind) {
 
 class CValueConversions {
     struct CConversion {
-        std::function<CValue(const memory::any&)> to_script;
-        std::function<memory::any(const CType&, const CValue&)> from_script;
+        std::function<CValue(const memory::any&)> m_toScript;
+        std::function<memory::any(const CType&, const CValue&)> m_fromScript;
     };
     memory::UnorderedMap<std::type_index, CConversion> m_conversions;
 
@@ -131,7 +131,7 @@ public:
             return std::move(*v);
         if (allows_custom_conversion(t.kind()))
             if (auto i = m_conversions.find(t.nativeType()); i != m_conversions.end())
-                return i->second.from_script(t, value);
+                return i->second.m_fromScript(t, value);
         throw std::invalid_argument("type has no JavaScript conversion");
     }
     CValue script(const CType& t, const memory::any& a, const CObjectBindings& bindings) const {
@@ -189,7 +189,7 @@ public:
             return std::move(*v);
         if (allows_custom_conversion(t.kind()))
             if (auto i = m_conversions.find(t.nativeType()); i != m_conversions.end())
-                return i->second.to_script(a);
+                return i->second.m_toScript(a);
         throw std::invalid_argument("type has no JavaScript conversion");
     }
 };

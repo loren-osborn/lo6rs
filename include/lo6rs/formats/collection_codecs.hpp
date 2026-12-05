@@ -13,7 +13,7 @@ template <class T, std::size_t N, class F>
 struct CCodec<std::array<T, N>, F> {
     static void write(std::ostream& s, const std::array<T, N>& v, const CContext& c) {
         auto child = c.sequenceElement();
-        if (N > c.max_collection)
+        if (N > c.m_maxCollection)
             throw CError("collection limit exceeded");
         detail::sequence_begin<F>(s, N, c);
         std::size_t index = 0;
@@ -26,7 +26,7 @@ struct CCodec<std::array<T, N>, F> {
     }
     static std::array<T, N> read(std::istream& s, const CContext& c) {
         auto child = c.sequenceElement();
-        if (N > c.max_collection)
+        if (N > c.m_maxCollection)
             throw CError("array size mismatch");
         auto sequence = detail::sequence_reader<F>(s, N, c);
         auto item = [&] {
@@ -50,7 +50,7 @@ template <class T, class A, class F>
 struct CCodec<std::vector<T, A>, F> {
     static void write(std::ostream& s, const std::vector<T, A>& v, const CContext& c) {
         auto child = c.sequenceElement();
-        if (v.size() > c.max_collection)
+        if (v.size() > c.m_maxCollection)
             throw CError("collection limit exceeded");
         detail::sequence_begin<F>(s, v.size(), c);
         std::size_t index = 0;
@@ -63,7 +63,7 @@ struct CCodec<std::vector<T, A>, F> {
     }
     static std::vector<T, A> read(std::istream& s, const CContext& c) {
         auto child = c.sequenceElement();
-        auto sequence = detail::sequence_reader<F>(s, c.max_collection, c);
+        auto sequence = detail::sequence_reader<F>(s, c.m_maxCollection, c);
         std::vector<T, A> v = [] {
             if constexpr (memory::is_pmr_allocator<A, T>)
                 return std::vector<T, A>(memory::resource());
@@ -85,7 +85,7 @@ template <class T, class F>
 struct CCodec<std::optional<T>, F> {
     static void write(std::ostream& s, const std::optional<T>& v, const CContext& c) {
         auto child = c.sequenceElement();
-        if (v && !c.max_collection)
+        if (v && !c.m_maxCollection)
             throw CError("collection limit exceeded");
         detail::sequence_begin<F>(s, v ? 1 : 0, c);
         if (v) {
@@ -97,7 +97,7 @@ struct CCodec<std::optional<T>, F> {
     }
     static std::optional<T> read(std::istream& s, const CContext& c) {
         auto child = c.sequenceElement();
-        auto sequence = detail::sequence_reader<F>(s, c.max_collection ? 1 : 0, c);
+        auto sequence = detail::sequence_reader<F>(s, c.m_maxCollection ? 1 : 0, c);
         std::optional<T> v;
         if (sequence.next()) {
             sequence.beginItem();

@@ -14,8 +14,8 @@ enum class StreamGrammar { TEXT, WIRE };
 struct CStreamConfiguration {
     StreamGrammar grammar;
     CStreamValueConfiguration values;
-    std::shared_ptr<const CStreamCollectionCodec> collections;
-    std::shared_ptr<const CStreamGraphEnvelopeCodec> graph_envelope;
+    std::shared_ptr<const CStreamCollectionCodec> m_pCollections;
+    std::shared_ptr<const CStreamGraphEnvelopeCodec> m_pGraphEnvelope;
     std::optional<CTextSyntax> text_syntax;
     static CStreamConfiguration native(StreamGrammar grammar) {
         switch (grammar) {
@@ -60,10 +60,10 @@ class CCompiledStreamFormat {
             if (!format.m_opaqueCompatible && options.requestsUnknownRecovery())
                 throw CError("configured stream opaque recovery is not supported yet");
             CContext context = options;
-            context.stream_values = &session;
-            context.stream_collections = format.m_configuration.collections.get();
-            context.stream_graph_envelope = format.m_configuration.graph_envelope.get();
-            context.stream_text_syntax =
+            context.m_pStreamValues = &session;
+            context.m_pStreamCollections = format.m_configuration.m_pCollections.get();
+            context.m_pStreamGraphEnvelope = format.m_configuration.m_pGraphEnvelope.get();
+            context.m_pStreamTextSyntax =
                 format.m_configuration.text_syntax ? &*format.m_configuration.text_syntax : nullptr;
             return context;
         }
@@ -89,25 +89,25 @@ public:
             if (m_configuration.grammar != StreamGrammar::TEXT)
                 throw CError("text syntax requires the Text grammar");
             m_configuration.text_syntax->validate();
-            if (!m_configuration.collections)
-                m_configuration.collections = text_collection();
+            if (!m_configuration.m_pCollections)
+                m_configuration.m_pCollections = text_collection();
         }
-        if (m_configuration.graph_envelope) {
-            if (m_pGrammar->inline_graph)
+        if (m_configuration.m_pGraphEnvelope) {
+            if (m_pGrammar->m_pInlineGraph)
                 throw CError("graph envelope conflicts with inline discovery grammar");
-            require_stream_representation(m_configuration.graph_envelope->representation(),
+            require_stream_representation(m_configuration.m_pGraphEnvelope->representation(),
                                           StreamDocumentKind::BINARY);
         }
-        if (m_configuration.collections) {
+        if (m_configuration.m_pCollections) {
             if (m_configuration.grammar == StreamGrammar::TEXT &&
-                m_configuration.collections != text_collection() &&
-                m_configuration.collections != text_collection(TextCollectionLayout::COMPACT))
+                m_configuration.m_pCollections != text_collection() &&
+                m_configuration.m_pCollections != text_collection(TextCollectionLayout::COMPACT))
                 throw CError("collection framing is not compatible with the text discovery grammar");
             const auto kind = m_configuration.grammar == StreamGrammar::TEXT
                                   ? StreamDocumentKind::TEXT
                                   : StreamDocumentKind::BINARY;
-            require_stream_representation(m_configuration.collections->representation(), kind);
-            require_stream_boundary(m_configuration.collections->boundaryContract(),
+            require_stream_representation(m_configuration.m_pCollections->representation(), kind);
+            require_stream_boundary(m_configuration.m_pCollections->boundaryContract(),
                                     StreamBoundaryContext::CONSECUTIVE_VALUES);
         }
         for (std::size_t i = 0; i < 5; ++i)
@@ -115,8 +115,8 @@ public:
                 throw CError("legacy stream grammar has no custom section services");
         // Structural roles are still owned by the existing grammar. Do not
         // advertise overrides that would only affect some of their occurrences.
-        for (std::size_t i = 1; i < m_configuration.values.roles.size(); ++i)
-            if (m_configuration.values.roles[i])
+        for (std::size_t i = 1; i < m_configuration.values.m_roles.size(); ++i)
+            if (m_configuration.values.m_roles[i])
                 throw CError("structural string roles require the composed Binary grammar");
         // Only a proven native encoding may share opaque Text provenance.
         m_opaqueCompatible =
@@ -124,7 +124,7 @@ public:
             (!m_configuration.text_syntax || m_configuration.text_syntax->nativeGrammar()) &&
             m_configuration.values.strings == quoted_string() &&
             m_configuration.values.integers == decimal_integer() &&
-            (!m_configuration.values.roles[0] || m_configuration.values.roles[0] == quoted_string());
+            (!m_configuration.values.m_roles[0] || m_configuration.values.m_roles[0] == quoted_string());
     }
     const CStreamConfiguration& configuration() const noexcept {
         return m_configuration;
@@ -186,7 +186,7 @@ public:
         COperation operation(*this, c);
         const auto& options = operation.context;
         std::stringbuf buffer;
-        auto remaining = options.max_graph_bytes;
+        auto remaining = options.m_maxGraphBytes;
         detail::CLimitedOutput bounded(&buffer, remaining);
         std::ostream out(&bounded);
         serialization::write_object(out, object, *m_pGrammar, options);
@@ -198,7 +198,7 @@ public:
 private:
     void readObjectBounded(std::istream& in, std::size_t size, CObject& object,
                              const CContext& c) const {
-        if (size > c.max_graph_bytes)
+        if (size > c.m_maxGraphBytes)
             throw CError("object byte limit exceeded");
         COperation operation(*this, c);
         const auto& options = operation.context;
@@ -214,7 +214,7 @@ public:
     void read_object_strict(std::istream& in, std::size_t size, CObject& object,
                             const CContext& c = {}) const {
         if (object.classInfo().recoveryOnly() ||
-            (object.genericData() && object.genericData()->unknown_class_name))
+            (object.genericData() && object.genericData()->m_unknownClassName))
             throw CError("strict reconstruction requires an authoritative object class");
         readObjectBounded(in, size, object, detail::strict_read_options(c));
     }

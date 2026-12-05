@@ -67,7 +67,7 @@ static void invalid_plan_before_transport() {
     f.write_graph(out, root);
     std::istringstream in(out.str() + "next document");
     CContext bad;
-    bad.object_identity = ObjectIdentityEncoding::FORMAT_DEFINED;
+    bad.m_objectIdentity = ObjectIdentityEncoding::FORMAT_DEFINED;
     rejects([&] { (void)f.read_graph_strict(in, bad); });
     CHECK(in.tellg() == 0);
     auto graph = f.read_graph_strict(in);
@@ -82,8 +82,8 @@ static void component_plan_once() {
     root.child = std::make_shared<OperationNode>();
     auto envelope = std::make_shared<CountingEnvelope>();
     auto config = CBinaryConfiguration::dictionary();
-    config.revision = 2;
-    config.graph_envelope = envelope;
+    config.m_revision = 2;
+    config.m_pGraphEnvelope = envelope;
     CCompiledBinaryFormat f(config);
     auto before = envelope->queries;
     CContext caller;

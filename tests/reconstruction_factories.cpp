@@ -41,7 +41,7 @@ static void check_null_factory(bool graph) {
         throw std::runtime_error("missing expected class label");
     bytes.replace(position, std::string_view("Known Recovery").size(), "Missing Recovery");
     CContext c;
-    c.unknown_root_base = &RecoveryBase::staticClassInfo();
+    c.m_pUnknownRootBase = &RecoveryBase::staticClassInfo();
     std::istringstream in(bytes);
     try {
         if (graph)

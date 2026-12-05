@@ -15,7 +15,7 @@ void recover_known_tree_fields() {
     std::istringstream strict(original_bytes);
     THROWS(f.read_tree_strict(strict));
     CContext preserve;
-    preserve.unknown_fields = UnknownFieldPolicy::PRESERVE;
+    preserve.m_unknownFields = UnknownFieldPolicy::PRESERVE;
     auto recovered = std::dynamic_pointer_cast<TreeRoot>(f.read_tree(original, preserve));
     CHECK(recovered && recovered->embedded.genericProperties().size() == 1);
     auto& child = dynamic_cast<CEntry&>(*recovered->child);
@@ -62,7 +62,7 @@ void recover_known_tree_fields() {
         THROWS(f.read_tree(truncated, preserve));
     }
     auto incompatible = CBinaryConfiguration::dictionary();
-    incompatible.framing = BinaryFieldFraming::POSITIONAL;
+    incompatible.m_framing = BinaryFieldFraming::POSITIONAL;
     CCompiledBinaryFormat unframed(incompatible);
     std::stringstream unframed_bytes;
     unframed.write_tree(unframed_bytes, root, future);
@@ -76,16 +76,16 @@ void recover_known_graph_fields() {
     for (auto identity : {ObjectIdentityEncoding::SEQUENTIAL, ObjectIdentityEncoding::ADDRESS32}) {
         CContext future;
         future.select(CEntry::staticClassInfo(), "future-graph");
-        future.object_identity = identity;
+        future.m_objectIdentity = identity;
         auto bytes = graph_bytes(f, a, future);
         CContext preserve;
-        preserve.object_identity = identity;
-        preserve.unknown_fields = UnknownFieldPolicy::PRESERVE;
+        preserve.m_objectIdentity = identity;
+        preserve.m_unknownFields = UnknownFieldPolicy::PRESERVE;
         std::istringstream facade_input(bytes);
         auto graph = default_stream_binary().read_graph_permissive<CEntry>(facade_input, preserve);
         CHECK(graph.size() == 2 && graph.root().genericProperties().size() == 1);
         CHECK(dynamic_cast<CEntry&>(graph.at(1)).name == "opaque-only target");
-        CHECK(graph.root().genericData()->graph_identity_context);
+        CHECK(graph.root().genericData()->m_graphIdentityContext);
         std::ostringstream invalid;
         THROWS(f.write_graph(invalid, graph.root(), preserve));
         CHECK(invalid.str().empty());

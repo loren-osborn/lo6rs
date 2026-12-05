@@ -14,7 +14,7 @@ struct CField {
     memory::any value;
     PropertyPresentation presentation = PropertyPresentation::NORMAL;
     bool inferred = false;
-    TypePtr type_owner{}; // retain provisional descriptors in field snapshots
+    TypePtr m_pTypeOwner{}; // retain provisional descriptors in field snapshots
     bool dynamic = false;
 };
 /// Backend-independent editing of live native objects. Bindings and views

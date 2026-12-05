@@ -22,19 +22,19 @@ void empty_auxiliary_sections() {
     a.next = &b;
     b.next = &a;
     auto config = CBinaryConfiguration::dictionary();
-    config.revision = 2;
-    config.extra_sections.push_back(std::make_shared<EmptySection>());
+    config.m_revision = 2;
+    config.m_extraSections.push_back(std::make_shared<EmptySection>());
     for (const auto& order :
          {memory::Vector<std::string>{"empty", "objects", "strings", "classes"},
           memory::Vector<std::string>{"strings", "empty", "classes", "objects"},
           memory::Vector<std::string>{"objects", "strings", "classes", "empty"}}) {
-        config.section_order = order;
+        config.m_sectionOrder = order;
         CCompiledBinaryFormat f(config);
         std::stringstream out;
         f.write_graph(out, a);
         auto graph = f.read_graph_strict(out);
         check(dynamic_cast<CRecord&>(graph.root()));
         std::istringstream metadata(out.str());
-        CHECK(f.inspect(metadata).extra_section_offsets.contains("empty"));
+        CHECK(f.inspect(metadata).m_extraSectionOffsets.contains("empty"));
     }
 }

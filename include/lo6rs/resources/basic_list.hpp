@@ -30,9 +30,9 @@ private:
         std::uint32_t count{};
         std::unique_ptr<T> object;
         Loader load;
-        bool loading{}, purging{};
+        bool loading{}, m_purging{};
         std::int32_t previous = -1, next = -1;
-        bool queued{};
+        bool m_queued{};
     };
     memory::Vector<memory::UniquePtr<CEntry>> m_entries;
     catalog_detail::CNameDirectory m_names;
@@ -47,7 +47,7 @@ private:
     void unlinkCandidate(std::int32_t i) noexcept {
         if constexpr (!Permanent) {
             auto& e = slot(i);
-            if (!e.queued)
+            if (!e.m_queued)
                 return;
             if (e.previous < 0)
                 m_candidateHead = e.next;
@@ -56,7 +56,7 @@ private:
             if (e.next >= 0)
                 slot(e.next).previous = e.previous;
             e.previous = e.next = -1;
-            e.queued = false;
+            e.m_queued = false;
             --m_candidates;
         }
     }
@@ -65,15 +65,15 @@ private:
             auto& e = slot(i);
             // Non-cyclic catalogs track zero-count residents; cyclic catalogs
             // track every resident, regardless of its incoming reference count.
-            if (!e.object || (track_candidates && e.count) || e.purging) {
+            if (!e.object || (track_candidates && e.count) || e.m_purging) {
                 unlinkCandidate(i);
                 return;
             }
-            if (e.queued)
+            if (e.m_queued)
                 return;
             e.next = m_candidateHead;
             e.previous = -1;
-            e.queued = true;
+            e.m_queued = true;
             if (m_candidateHead >= 0)
                 slot(m_candidateHead).previous = i;
             m_candidateHead = i;
@@ -95,7 +95,7 @@ private:
     T& loadResource(std::int32_t i) {
         catalog_detail::check_dependency(*this);
         auto& e = live(i);
-        if (e.purging || m_purging)
+        if (e.m_purging || m_purging)
             throw std::logic_error("dereference during purge");
         if (e.object)
             return *e.object;
@@ -164,14 +164,14 @@ private:
         for (auto i : doomed) {
             auto& e = live(i);
             unlinkCandidate(i);
-            e.purging = true;
+            e.m_purging = true;
             objects.push_back(std::move(e.object));
         }
         // Detach the whole group before calling any destructors. Destructors
         // may release retained indices, but must not dereference purged peers.
         objects.clear();
         for (auto i : doomed)
-            live(i).purging = false;
+            live(i).m_purging = false;
     }
 
 public:
@@ -197,7 +197,7 @@ public:
         // and catalogs in dependent-first order. Keep all entries alive while
         // destructors release references, including same-list cycles.
         for (auto& e : m_entries)
-            e->purging = true;
+            e->m_purging = true;
         for (auto& e : m_entries)
             e->object.reset();
     }
@@ -331,7 +331,7 @@ public:
     void retain(std::int32_t i) override {
         catalog_detail::check_dependency(*this);
         auto& e = live(i);
-        if (e.purging || m_purging)
+        if (e.m_purging || m_purging)
             throw std::logic_error("retain during purge");
         e.count = catalog_detail::increment_count(e.count);
         updateCandidate(i);

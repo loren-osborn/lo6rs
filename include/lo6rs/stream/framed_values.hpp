@@ -26,8 +26,8 @@ public:
     void write(std::ostream& out, std::string_view v, const CContext& c,
                const CStreamStringServices&) const override {
         auto limit = c;
-        limit.max_graph_bytes = std::min(c.max_graph_bytes, c.max_string);
-        if (v.size() > limit.max_graph_bytes)
+        limit.m_maxGraphBytes = std::min(c.m_maxGraphBytes, c.m_maxString);
+        if (v.size() > limit.m_maxGraphBytes)
             throw CError("stream string limit exceeded");
         write_framed_value(*m_pFrame, out, limit,
                            [&](std::ostream& payload) { detail::literal(payload, v); });
@@ -35,11 +35,11 @@ public:
     std::string read(std::istream& in, const CContext& c,
                      const CStreamStringServices&) const override {
         auto limit = c;
-        limit.max_graph_bytes = std::min(c.max_graph_bytes, c.max_string);
+        limit.m_maxGraphBytes = std::min(c.m_maxGraphBytes, c.m_maxString);
         std::string v;
         read_framed_value(*m_pFrame, in, limit, [&](std::istream& payload) {
             for (auto b = payload.rdbuf()->sbumpc(); b != EOF; b = payload.rdbuf()->sbumpc()) {
-                if (v.size() >= limit.max_graph_bytes)
+                if (v.size() >= limit.m_maxGraphBytes)
                     throw CError("stream string limit exceeded");
                 v.push_back(static_cast<char>(b));
             }
@@ -53,7 +53,7 @@ class CFramedInteger final : public CStreamIntegerCodec {
     std::size_t m_maximum;
     CContext context() const {
         CContext c;
-        c.max_graph_bytes = m_maximum;
+        c.m_maxGraphBytes = m_maximum;
         return c;
     }
 

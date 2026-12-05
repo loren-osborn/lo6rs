@@ -116,7 +116,7 @@ FORMAT_CASE(address_identity_preserves_mixed_ownership) {
     a.next = a.child.get();
     a.weak = a.child;
     CContext c;
-    c.object_identity = ObjectIdentityEncoding::ADDRESS32;
+    c.m_objectIdentity = ObjectIdentityEncoding::ADDRESS32;
     auto g = graph<F>(a, c);
     auto& r = dynamic_cast<Node&>(g.root());
     CHECK(r.child && r.child.get() == r.next && r.weak.lock() == r.child && g.size() == 2);
@@ -166,7 +166,7 @@ CASE(duplicate_identity_across_const_and_mutable_rejected) {
     CContext c;
     c.bind("one", std::as_const(a));
     REJECTS_AS(CError, c.bind("one", b));
-    CHECK(c.const_objects.at("one") == &a);
+    CHECK(c.m_constObjects.at("one") == &a);
 }
 CASE(reflected_type_checks_do_not_mutate_native_object) {
     Node a;
@@ -284,7 +284,7 @@ CASE(named_fields_can_be_reordered) {
 CASE(unknown_property_with_known_programmatic_name_rejected) {
     Node a;
     CContext c;
-    c.unknown_fields = UnknownFieldPolicy::PRESERVE;
+    c.m_unknownFields = UnknownFieldPolicy::PRESERVE;
     auto bytes = save<CText>(a);
     bytes.insert(bytes.find('}'), "\"value\" = 9;\n");
     REJECTS(load<CText>(bytes, a, c));

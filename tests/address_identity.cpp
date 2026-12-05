@@ -56,7 +56,7 @@ int main() {
         child->parent = root;
         child->raw = root.get();
         CContext c;
-        c.object_identity = ObjectIdentityEncoding::ADDRESS32;
+        c.m_objectIdentity = ObjectIdentityEncoding::ADDRESS32;
         for (auto f : formats()) {
             std::stringstream s;
             write_graph(s, *root, *f, c);

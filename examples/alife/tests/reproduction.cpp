@@ -43,13 +43,13 @@ void test_reproduction() {
     const auto p = cell(*world->level, a->x, a->y), q = cell(*world->level, b->x, b->y);
     auto& first = dynamic_cast<ReproductiveCreature&>(*a);
     first.mating_response = {2, 2};
-    world->mating_fields[1].pixels.bytes[q] = 80;
+    world->mating_fields[1].m_pixels.bytes[q] = 80;
     require(mating_bias(*world, *a, p, q) == 20 && mating_bias(*world, *b, q, p) == 0,
             "wrong mating channel response");
     first.mating_response = {0, 0};
     record_mating_fields(*world, *world->level);
-    require(world->mating_fields[0].pixels.bytes[p] == 0 &&
-                world->mating_fields[1].pixels.bytes[q] == 176,
+    require(world->mating_fields[0].m_pixels.bytes[p] == 0 &&
+                world->mating_fields[1].m_pixels.bytes[q] == 176,
             "mating signal not deposited");
     alife::advance(*world, 1);
     require(world->creatures.size() == 3 && world->sexual_births == 1 && world->clonal_births == 0,
@@ -68,9 +68,9 @@ void test_reproduction() {
         // Exercise both the unchanged default and a differently framed document
         // against embedded genomes, named resources, raster arrays and weak aliases.
         auto config = CBinaryConfiguration::dictionary();
-        config.revision = 2;
-        config.collection_component = marked_collection('[', '+', ']');
-        config.field_component = escaped_terminator_field(';', '\\');
+        config.m_revision = 2;
+        config.m_pCollectionComponent = marked_collection('[', '+', ']');
+        config.m_pFieldComponent = escaped_terminator_field(';', '\\');
         const CCompiledBinaryFormat alternative(config);
         for (const auto* profile : {&default_binary_format(), &alternative}) {
             const auto& composed = *profile;
@@ -107,7 +107,7 @@ void test_reproduction() {
                                           encode(*world->level, format<CText>(), true),
                     "configured binary level changed");
             std::cout << "Configured binary reproductive checkpoint (revision "
-                      << composed.configuration().revision << "): " << bytes.str().size()
+                      << composed.configuration().m_revision << "): " << bytes.str().size()
                       << " bytes; positional: " << canonical.size() << " bytes\n";
         }
     }
@@ -151,7 +151,7 @@ void test_reproduction() {
         require(rejected, "invalid allele accepted");
         edit.select(*restored);
         auto image = restored->mating_fields[0];
-        image.pixels.bytes[0] = 255;
+        image.m_pixels.bytes[0] = 255;
         edit.editPath("mating_fields", {0}, image);
         require(restored->mating_fields[0] == image && edit.undo(),
                 "mating image edit/undo failed");

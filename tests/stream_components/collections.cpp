@@ -10,28 +10,28 @@ void collection_boundaries() {
     a.next = &b;
     b.next = &a;
     auto bin = CBinaryConfiguration::dictionary();
-    bin.revision = 2;
-    bin.collection_component = marked;
-    bin.field_component = escaped_terminator_field(';', '\\');
+    bin.m_revision = 2;
+    bin.m_pCollectionComponent = marked;
+    bin.m_pFieldComponent = escaped_terminator_field(';', '\\');
     CCompiledBinaryFormat custom(bin);
     std::stringstream document;
     custom.write_graph(document, a);
     auto graph = custom.read_graph_strict(document);
     check(dynamic_cast<CRecord&>(graph.root()));
     auto wire = CStreamConfiguration::native(StreamGrammar::WIRE);
-    wire.collections = marked;
+    wire.m_pCollections = marked;
     CCompiledStreamFormat custom_wire(wire);
     std::stringstream bytes;
     custom_wire.write_graph(bytes, a);
     auto w = custom_wire.read_graph_strict(bytes);
     check(dynamic_cast<CRecord&>(w.root()));
     auto text = CStreamConfiguration::native(StreamGrammar::TEXT);
-    text.collections = marked;
+    text.m_pCollections = marked;
     THROWS(CCompiledStreamFormat(
         text)); // retained text discovery grammar cannot scan custom collection markers
     // Raw and descriptor-directed collection paths use the same contract.
     CContext c;
-    c.stream_collections = marked.get();
+    c.m_pStreamCollections = marked.get();
     using Nested = std::vector<std::vector<std::uint8_t>>;
     Nested v{{}, {static_cast<std::uint8_t>(']'), static_cast<std::uint8_t>('+')}, {0}};
     std::stringstream values;
@@ -44,7 +44,7 @@ void collection_boundaries() {
     }
     std::istringstream bad("[?");
     THROWS((CCodec<Nested, CBinary>::read(bad, c)));
-    c.max_collection = 2;
+    c.m_maxCollection = 2;
     std::istringstream too_many(encoded);
     THROWS((CCodec<Nested, CBinary>::read(too_many, c)));
     std::istringstream wrong_size("[+a]");

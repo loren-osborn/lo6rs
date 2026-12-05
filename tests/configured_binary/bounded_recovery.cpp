@@ -26,7 +26,7 @@ void recover_bounded_objects_and_forests() {
     THROWS(f.read_object_permissive<CEntry>(trailing, bytes.size() + 1, target));
     CHECK(f.encodeObject(target) == bytes);
     CContext reject_metadata;
-    reject_metadata.capture_unknown_metadata =
+    reject_metadata.m_captureUnknownMetadata =
         [](const auto&, const auto*, const auto&) -> memory::Vector<CSerializedMetadata> {
         throw CError("injected metadata failure");
     };
@@ -72,7 +72,7 @@ void recover_bounded_objects_and_forests() {
     auto embedded = f.encodeObject(parent, future);
     std::istringstream embedded_input(embedded);
     f.read_object_permissive<CEntry, TreeRoot>(embedded_input, embedded.size(), restored_parent);
-    CHECK(restored_parent.genericData() && restored_parent.genericData()->stream_provenance);
+    CHECK(restored_parent.genericData() && restored_parent.genericData()->m_pStreamProvenance);
     CHECK(f.encodeObject(restored_parent) == embedded);
 
     Base ordinary;
@@ -84,9 +84,9 @@ void recover_bounded_objects_and_forests() {
     CHECK(forest_input.peek() == 't' && recovered.size() == 3);
     const CObject* replay[] = {recovered[0].get(), recovered[1].get(), recovered[2].get()};
     CHECK(f.encode_tree_section(replay) == forest);
-    CHECK(recovered[0]->genericData() && recovered[0]->genericData()->stream_provenance);
-    CHECK(recovered[0]->genericData()->stream_provenance ==
-          recovered[2]->genericData()->stream_provenance);
+    CHECK(recovered[0]->genericData() && recovered[0]->genericData()->m_pStreamProvenance);
+    CHECK(recovered[0]->genericData()->m_pStreamProvenance ==
+          recovered[2]->genericData()->m_pStreamProvenance);
     dynamic_cast<CEntry&>(*recovered[2]).name = "new forest value";
     auto forest_edited = f.encode_tree_section(replay);
     std::istringstream forest_read(forest_edited);

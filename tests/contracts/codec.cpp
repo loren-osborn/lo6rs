@@ -70,23 +70,23 @@ FORMAT_CASE(utf8_and_delimiters) {
 }
 FORMAT_CASE(empty_string_zero_budget) {
     CContext c;
-    c.max_string = 0;
+    c.m_maxString = 0;
     CHECK(decode<F, std::string>(encode<F>(std::string{}, c), c).empty());
 }
 FORMAT_CASE(string_exact_budget) {
     CContext c;
-    c.max_string = 3;
+    c.m_maxString = 3;
     std::string s = "abc";
     CHECK(decode<F, std::string>(encode<F>(s, c), c) == s);
 }
 FORMAT_CASE(string_write_exceeds_budget) {
     CContext c;
-    c.max_string = 2;
+    c.m_maxString = 2;
     REJECTS_AS(CError, encode<F>(std::string("abc"), c));
 }
 FORMAT_CASE(string_read_exceeds_budget) {
     CContext c;
-    c.max_string = 2;
+    c.m_maxString = 2;
     REJECTS_AS(CError, decode<F, std::string>(encode<F>(std::string("abc")), c));
 }
 FORMAT_CASE(string_truncation_at_each_byte) {
@@ -96,24 +96,24 @@ FORMAT_CASE(string_truncation_at_each_byte) {
 }
 FORMAT_CASE(empty_collection_zero_budget) {
     CContext c;
-    c.max_collection = 0;
+    c.m_maxCollection = 0;
     std::vector<int> v;
     CHECK(decode<F, decltype(v)>(encode<F>(v, c), c).empty());
 }
 FORMAT_CASE(collection_exact_budget) {
     CContext c;
-    c.max_collection = 3;
+    c.m_maxCollection = 3;
     std::vector<int> v{3, 1, 3};
     CHECK(decode<F, decltype(v)>(encode<F>(v, c), c) == v);
 }
 FORMAT_CASE(collection_write_exceeds_budget) {
     CContext c;
-    c.max_collection = 2;
+    c.m_maxCollection = 2;
     REJECTS_AS(CError, encode<F>(std::vector<int>{1, 2, 3}, c));
 }
 FORMAT_CASE(collection_read_exceeds_budget) {
     CContext c;
-    c.max_collection = 2;
+    c.m_maxCollection = 2;
     REJECTS_AS(CError, decode<F, std::vector<int>>(encode<F>(std::vector<int>{1, 2, 3}), c));
 }
 FORMAT_CASE(fixed_array_wrong_cardinality) {
@@ -125,7 +125,7 @@ FORMAT_CASE(optional_rejects_multiple_elements) {
 }
 FORMAT_CASE(absent_optional_zero_budget) {
     CContext c;
-    c.max_collection = 0;
+    c.m_maxCollection = 0;
     std::optional<int> x;
     CHECK(!decode<F, decltype(x)>(encode<F>(x, c), c));
 }

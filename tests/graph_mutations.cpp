@@ -32,11 +32,11 @@ int main() {
         b.label = "semi;\"\\\n";
         b.number = 7;
         CContext options;
-        options.max_collection = 32;
-        options.max_depth = 16;
-        options.max_string = 512;
-        options.max_graph_bytes = 8192;
-        options.allow_graph_class = [](const CClassInfo& cls) {
+        options.m_maxCollection = 32;
+        options.m_maxDepth = 16;
+        options.m_maxString = 512;
+        options.m_maxGraphBytes = 8192;
+        options.m_allowGraphClass = [](const CClassInfo& cls) {
             return &cls == &Node::staticClassInfo();
         };
         std::mt19937 rng(0x10a55);
@@ -79,7 +79,7 @@ int main() {
                 }
                 ++local_accepted;
                 auto& graph = *parsed;
-                CHECK(graph.size() > 0 && graph.size() <= options.max_collection);
+                CHECK(graph.size() > 0 && graph.size() <= options.m_maxCollection);
                 std::unordered_set<const CObject*> identities;
                 for (std::size_t j = 0; j < graph.size(); ++j)
                     identities.insert(&graph.at(j));
@@ -95,7 +95,7 @@ int main() {
                 // A successful parse must produce a valid, canonical graph. Use a larger
                 // output byte budget to allow normalized formatting to expand the input.
                 auto output_options = options;
-                output_options.max_graph_bytes *= 2;
+                output_options.m_maxGraphBytes *= 2;
                 std::stringstream normalized;
                 write_graph(normalized, graph, *f, output_options);
                 auto reconstructed = read_graph(normalized, *f, output_options);

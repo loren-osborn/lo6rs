@@ -150,7 +150,7 @@ int main() {
         // Generic values and native fields participate in the same history entry.
         Node g;
         serialization::CContext c;
-        c.unknown_fields = serialization::UnknownFieldPolicy::PRESERVE;
+        c.m_unknownFields = serialization::UnknownFieldPolicy::PRESERVE;
         std::istringstream in(R"({"X"=1;"Values"=[2;3;];"Future"=42;})");
         serialization::read_object(in, g, serialization::format<serialization::CText>(), c);
         CSession other;

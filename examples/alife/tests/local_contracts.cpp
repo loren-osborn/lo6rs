@@ -35,16 +35,16 @@ void test_local_contracts() {
     test_allocation_profile();
     const auto ordinary_context = context();
     const auto canonical_context = context(true);
-    require(ordinary_context.object_identity == ObjectIdentityEncoding::ADDRESS32 &&
-                canonical_context.object_identity == ObjectIdentityEncoding::SEQUENTIAL &&
-                ordinary_context.max_collection == 8192 &&
-                ordinary_context.max_depth == 8 * max_population + 32 &&
-                ordinary_context.max_graph_bytes == max_save_bytes &&
-                ordinary_context.allow_graph_class(Game::staticClassInfo()) &&
-                !ordinary_context.allow_graph_class(ArchiveAliasProbe::staticClassInfo()),
+    require(ordinary_context.m_objectIdentity == ObjectIdentityEncoding::ADDRESS32 &&
+                canonical_context.m_objectIdentity == ObjectIdentityEncoding::SEQUENTIAL &&
+                ordinary_context.m_maxCollection == 8192 &&
+                ordinary_context.m_maxDepth == 8 * max_population + 32 &&
+                ordinary_context.m_maxGraphBytes == max_save_bytes &&
+                ordinary_context.m_allowGraphClass(Game::staticClassInfo()) &&
+                !ordinary_context.m_allowGraphClass(ArchiveAliasProbe::staticClassInfo()),
             "document identity, limits or class authorization changed");
     require(formats().front() == &format<CText>(), "revised text must be ALife's primary format");
-    require(format<CText>().inline_graph && format<CText>().tree_class_read &&
+    require(format<CText>().m_pInlineGraph && format<CText>().tree_class_read &&
                 format<CText>().sequence_has_item &&
                 std::count(formats().begin(), formats().end(), &format<CText>()) == 1 &&
                 formats().back() == &format<CLegacyText>(),
@@ -100,7 +100,7 @@ void test_local_contracts() {
         }
         require(rejected, "strict level load accepted missing terrain");
         auto recovery = context();
-        recovery.allow_unknown_graph_class = [](std::string_view name, const CClassInfo& base) {
+        recovery.m_allowUnknownGraphClass = [](std::string_view name, const CClassInfo& base) {
             return name == "Unavailable terrain" && &base == &Terrain::staticClassInfo();
         };
         recovery.unknown_classes = UnknownClassPolicy::PRESERVE;
@@ -110,8 +110,8 @@ void test_local_contracts() {
         require(restored && restored->terrain.size() == 1, "missing terrain recovery failed");
         auto unknown = restored->terrain.front();
         require(unknown && unknown->x == 3 && unknown->y == 4 && unknown->genericData() &&
-                    unknown->genericData()->unknown_class &&
-                    unknown->genericData()->unknown_class->name() == "Unavailable terrain" &&
+                    unknown->genericData()->m_pUnknownClass &&
+                    unknown->genericData()->m_pUnknownClass->name() == "Unavailable terrain" &&
                     unknown->genericProperties().size() == 1 &&
                     unknown->genericProperties().front().key == "Nutrition",
                 "terrain recovery evidence lost");

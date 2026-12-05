@@ -30,7 +30,7 @@ int main() {
     try {
         const std::array<std::uint8_t, 14> padded{1, 2, 3, 4, 5, 6, 99, 98, 7, 8, 9, 10, 11, 12};
         auto rgb = CImage::fromRows(2, 2, PixelFormat::RGB8, padded, 8);
-        CHECK(rgb.pixels.bytes ==
+        CHECK(rgb.m_pixels.bytes ==
               memory::Vector<std::uint8_t>({1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12}));
         CHECK(rgb.rowBytes() == 6 && rgb.packedSize() == 12);
         THROWS(CImage::fromRows(2, 2, PixelFormat::RGB8, padded, 5));
@@ -41,16 +41,16 @@ int main() {
         CImage indexed{2, 1, PixelFormat::INDEXED8, {{0, 1}}, {{5, 6, 7, 255, 8, 9, 10, 100}}};
         indexed.validate();
         auto bad_index = indexed;
-        bad_index.pixels.bytes[1] = 2;
+        bad_index.m_pixels.bytes[1] = 2;
         THROWS(bad_index.validate());
         auto bad_palette = indexed;
-        bad_palette.palette.bytes.pop_back();
+        bad_palette.m_palette.bytes.pop_back();
         THROWS(bad_palette.validate());
         auto bad_format = rgb;
         bad_format.format = static_cast<PixelFormat>(255);
         THROWS(bad_format.validate());
         auto bad_rgb = rgb;
-        bad_rgb.palette = indexed.palette;
+        bad_rgb.m_palette = indexed.m_palette;
         THROWS(bad_rgb.validate());
         auto type = image_type();
         CHECK(type->kind() == TypeKind::IMAGE &&
@@ -86,7 +86,7 @@ int main() {
             auto g = read_graph(graph, *f);
             CHECK(dynamic_cast<Picture&>(g.root()).image == rgb);
             CContext limit;
-            limit.max_blob_bytes = 11;
+            limit.m_maxBlobBytes = 11;
             std::ostringstream denied;
             THROWS(type->write(denied, &rgb, *f, limit));
             std::ostringstream bytes;

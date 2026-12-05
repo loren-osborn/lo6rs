@@ -16,7 +16,7 @@ inline GenericSnapshot generic_snapshot(const CObject& object) {
 inline GenericSnapshot with_generic_added(const CObject& object, std::string_view key,
                                           std::string_view value, const CFormat* pInitialFormat,
                                           const CContext& c = {}) {
-    if (key.empty() || key.size() > c.max_string)
+    if (key.empty() || key.size() > c.m_maxString)
         throw std::invalid_argument("invalid generic property name");
     if (detail::declared_property_name(object.classInfo(), key))
         throw std::invalid_argument("generic property collides with declared property");
@@ -32,7 +32,7 @@ inline GenericSnapshot with_generic_added(const CObject& object, std::string_vie
         detail::check_format(*pInitialFormat);
         after.emplace();
         after->format = pInitialFormat->id;
-        after->opaque_context = opaque_context_key(*pInitialFormat, c);
+        after->m_opaqueContext = opaque_context_key(*pInitialFormat, c);
         after->schema = detail::field_schema(detail::fields(object.classInfo(), c));
         after->order = after->schema;
     }
@@ -60,7 +60,7 @@ inline GenericSnapshot with_generic_erased(const CObject& object, std::string_vi
     std::erase_if(after->order, [&](auto& name) { return name == key; });
     if (after->layout)
         after->layout->fields.erase(memory::String(key));
-    if (after->properties.empty() && !after->unknown_class_name)
+    if (after->properties.empty() && !after->m_unknownClassName)
         after.reset();
     return after;
 }

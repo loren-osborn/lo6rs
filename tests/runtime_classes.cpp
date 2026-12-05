@@ -119,7 +119,7 @@ void produce(const fs::path& dir) {
         world.alias = a;
         world.weak = b;
         CContext c;
-        c.object_identity = test.identity;
+        c.m_objectIdentity = test.identity;
         std::ofstream out(dir / test.id, std::ios::binary);
         write_graph(out, world, test.format, c);
         CHECK(out);
@@ -134,9 +134,9 @@ void literal_fixture() {
 })";
     CHECK(!registered("futureLiteral"));
     CContext c;
-    c.unknown_root_base = &Behavior::staticClassInfo();
+    c.m_pUnknownRootBase = &Behavior::staticClassInfo();
     int requests = 0;
-    c.load_graph_class = [&](std::string_view name, const CFormat& codec) {
+    c.m_loadGraphClass = [&](std::string_view name, const CFormat& codec) {
         CHECK(name == "Behavior futureLiteral" && &codec == &f);
         ++requests;
         throw std::runtime_error("definition load failed");
@@ -151,7 +151,7 @@ void literal_fixture() {
     // A definition-loader exception is not silently turned into a placeholder.
     rejects<std::runtime_error>([&] { load(data, f, c); }, "definition load failed");
     CHECK(requests == 2 && !registered("futureLiteral"));
-    c.load_graph_class = [&](std::string_view name, const CFormat&) {
+    c.m_loadGraphClass = [&](std::string_view name, const CFormat&) {
         CHECK(name == "Behavior futureLiteral");
         ++requests;
         define("futureLiteral");
@@ -178,7 +178,7 @@ void related_definitions() {
     CHECK(!registered("futureParent") && !registered("futureDerived"));
     std::vector<std::string> requests;
     CContext c;
-    c.load_graph_class = [&](std::string_view name, const CFormat&) {
+    c.m_loadGraphClass = [&](std::string_view name, const CFormat&) {
         requests.emplace_back(name);
         if (name == "Future Derived") {
             const auto* parent = &define("futureParent");
@@ -206,11 +206,11 @@ void consume(const fs::path& dir) {
         rejects<std::out_of_range>([&] { list.findId(test.id); }, "unknown class name");
         auto data = bytes(dir / test.id);
         CContext c;
-        c.object_identity = test.identity;
+        c.m_objectIdentity = test.identity;
         rejects<CError>([&] { load(data, test.format, c); }, "unknown graph class");
         CHECK(!registered(test.id));
         int requests = 0;
-        c.load_graph_class = [&](std::string_view name, const CFormat& f) {
+        c.m_loadGraphClass = [&](std::string_view name, const CFormat& f) {
             ++requests;
             CHECK(&f == &test.format);
             CHECK(name == (f.human_readable ? "Behavior " + test.id : test.id));
@@ -234,19 +234,19 @@ void consume(const fs::path& dir) {
         }
         c.unknown_classes = UnknownClassPolicy::REJECT;
         requests = 0;
-        c.load_graph_class = [&](std::string_view, const CFormat&) {
+        c.m_loadGraphClass = [&](std::string_view, const CFormat&) {
             ++requests;
             define(test.id);
         };
         auto before = Bridge::constructions;
         // Resolution does not bypass authorization. Registration is durable, even on failure.
         if (test.identity == ObjectIdentityEncoding::ADDRESS32) {
-            c.allow_graph_class = [&](const CClassInfo& cls) {
+            c.m_allowGraphClass = [&](const CClassInfo& cls) {
                 return std::string_view(cls.name().m_programmatic) != test.id;
             };
             rejects<CError>([&] { load(data, test.format, c); }, "rejected graph class");
             CHECK(requests == 1 && registered(test.id) && Bridge::constructions == before);
-            c.allow_graph_class = {};
+            c.m_allowGraphClass = {};
         }
         auto graph = load(data, test.format, c);
         CHECK(registered(test.id));

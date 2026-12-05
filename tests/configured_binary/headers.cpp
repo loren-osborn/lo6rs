@@ -10,10 +10,10 @@ public:
     }
     void write(std::ostream& out, const CStreamBinaryHeader& h) const override {
         auto index = network_index32();
-        out.write(h.magic.data(), static_cast<std::streamsize>(h.magic.size()));
+        out.write(h.m_magic.data(), static_cast<std::streamsize>(h.m_magic.size()));
         index->write(out, h.total);
         index->write(out, h.flags);
-        index->write(out, h.revision);
+        index->write(out, h.m_revision);
         index->write(out, h.offsets.size());
         for (auto i : h.offsets)
             index->write(out, i);
@@ -21,12 +21,12 @@ public:
     CStreamBinaryHeader read(std::istream& in, std::size_t extra) const override {
         auto index = network_index32();
         CStreamBinaryHeader h;
-        h.magic.resize(4);
-        if (!in.read(h.magic.data(), 4))
+        h.m_magic.resize(4);
+        if (!in.read(h.m_magic.data(), 4))
             throw CError("truncated header magic");
         h.total = index->read(in);
         h.flags = static_cast<std::uint32_t>(index->read(in));
-        h.revision = static_cast<std::uint32_t>(index->read(in));
+        h.m_revision = static_cast<std::uint32_t>(index->read(in));
         if (index->read(in) != 3 + extra)
             throw CError("header count mismatch");
         for (std::size_t i = 0; i < 3 + extra; ++i)
@@ -49,9 +49,9 @@ public:
 };
 void independent_header() {
     auto cfg = CBinaryConfiguration::dictionary();
-    cfg.magic = "TEST";
-    cfg.revision = 2;
-    cfg.header_component = std::make_shared<NetworkHeader>();
+    cfg.m_magic = "TEST";
+    cfg.m_revision = 2;
+    cfg.m_pHeaderComponent = std::make_shared<NetworkHeader>();
     cfg.sections = {BinarySection::OBJECTS, BinarySection::STRINGS, BinarySection::CLASSES};
     CCompiledBinaryFormat custom(cfg);
     CEntry a, b;
@@ -60,7 +60,7 @@ void independent_header() {
     auto bytes = graph_bytes(custom, a);
     CHECK(bytes.substr(0, 4) == "TEST");
     auto info = inspect(custom, bytes);
-    CHECK(info.section_offsets[2] == 32 && info.size == bytes.size());
+    CHECK(info.m_sectionOffsets[2] == 32 && info.size == bytes.size());
     auto g = load_graph(custom, bytes);
     check_graph(g, a, b);
     for (std::size_t i = 0; i < bytes.size(); ++i)
@@ -76,16 +76,16 @@ void independent_header() {
     auto second = custom.read_graph_strict(concatenated);
     check_graph(first, a, b);
     check_graph(second, a, b);
-    cfg.revision = 1;
+    cfg.m_revision = 1;
     THROWS(CCompiledBinaryFormat(cfg));
-    cfg.revision = 2;
-    cfg.header_component = std::make_shared<ShortHeader>();
+    cfg.m_revision = 2;
+    cfg.m_pHeaderComponent = std::make_shared<ShortHeader>();
     CCompiledBinaryFormat broken(cfg);
     std::ostringstream out;
     THROWS(broken.write_graph(out, a));
     CHECK(out.str().empty());
     THROWS(load_graph(broken, bytes));
     auto bare = CBinaryConfiguration::packed();
-    bare.header_component = std::make_shared<NetworkHeader>();
+    bare.m_pHeaderComponent = std::make_shared<NetworkHeader>();
     THROWS(CCompiledBinaryFormat(bare));
 }

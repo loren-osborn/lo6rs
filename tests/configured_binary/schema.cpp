@@ -22,8 +22,8 @@ void graph_and_schema() {
     CHECK(std::count(info.strings.begin(), info.strings.end(), "repeat") == 1);
     CHECK(std::count(info.strings.begin(), info.strings.end(), std::string("a\0b", 3)) == 1);
     CHECK(std::find(info.strings.begin(), info.strings.end(), "1") == info.strings.end());
-    CHECK(info.section_offsets[0] == 44 && info.section_offsets[0] < info.section_offsets[1] &&
-          info.section_offsets[1] < info.section_offsets[2]);
+    CHECK(info.m_sectionOffsets[0] == 44 && info.m_sectionOffsets[0] < info.m_sectionOffsets[1] &&
+          info.m_sectionOffsets[1] < info.m_sectionOffsets[2]);
     CHECK(info.size == bytes.size());
     auto g = load_graph(f, bytes);
     check_graph(g, a, b);
@@ -33,7 +33,7 @@ void graph_and_schema() {
     auto reordered_graph = load_graph(f, bytes, reordered);
     check_graph(reordered_graph, a, b);
     auto exact_config = CBinaryConfiguration::dictionary();
-    exact_config.evolution = BinarySchemaEvolution::EXACT;
+    exact_config.m_evolution = BinarySchemaEvolution::EXACT;
     CCompiledBinaryFormat exact(exact_config);
     THROWS(load_graph(exact, bytes, reordered));
     CContext old;
@@ -44,9 +44,9 @@ void graph_and_schema() {
           CEntry{}.words); // new field retains default
     THROWS(load_graph(exact, old_bytes));
     THROWS(load_graph(f, bytes, old));
-    old.unknown_fields = UnknownFieldPolicy::PRESERVE;
+    old.m_unknownFields = UnknownFieldPolicy::PRESERVE;
     THROWS(load_graph(f, bytes, old)); // this omitted-field profile is not recoverable
-    old.unknown_fields = UnknownFieldPolicy::IGNORE;
+    old.m_unknownFields = UnknownFieldPolicy::IGNORE;
     auto ignored = load_graph(f, bytes, old);
     CHECK(dynamic_cast<CEntry&>(ignored.root()).words == CEntry{}.words);
     CContext wrong;
@@ -58,7 +58,7 @@ void graph_and_schema() {
     check_graph(g = f.read_graph(stream), a, b);
     CHECK(f.read_graph(stream).size() == 2 && stream.rdbuf()->sgetc() == EOF);
     CContext addresses;
-    addresses.object_identity = ObjectIdentityEncoding::ADDRESS32;
+    addresses.m_objectIdentity = ObjectIdentityEncoding::ADDRESS32;
     auto address_bytes = graph_bytes(f, a, addresses);
     auto addressed = load_graph(f, address_bytes, addresses);
     check_graph(addressed, a, b);
@@ -71,9 +71,9 @@ void independent_field_boundaries() {
     b.next = &a;
     a.words = {"semi;colon", "back\\slash", std::string("a\0b", 3)};
     auto cfg = CBinaryConfiguration::dictionary();
-    cfg.revision = 2;
-    cfg.collection_component = marked_collection('[', '+', ']');
-    cfg.field_component = escaped_terminator_field(';', '\\');
+    cfg.m_revision = 2;
+    cfg.m_pCollectionComponent = marked_collection('[', '+', ']');
+    cfg.m_pFieldComponent = escaped_terminator_field(';', '\\');
     CCompiledBinaryFormat f(cfg);
     auto bytes = graph_bytes(f, a);
     auto g = load_graph(f, bytes);
@@ -81,12 +81,12 @@ void independent_field_boundaries() {
     CContext old;
     old.select(CEntry::staticClassInfo(), "old");
     THROWS(load_graph(f, bytes, old));
-    old.unknown_fields = UnknownFieldPolicy::IGNORE;
+    old.m_unknownFields = UnknownFieldPolicy::IGNORE;
     g = load_graph(f, bytes, old);
     auto& restored = dynamic_cast<CEntry&>(g.root());
     CHECK(restored.words == CEntry{}.words && restored.name == a.name &&
           restored.next->next == &restored);
     THROWS(load_graph(default_binary_format(), bytes));
-    cfg.revision = 1;
+    cfg.m_revision = 1;
     THROWS(CCompiledBinaryFormat(cfg));
 }

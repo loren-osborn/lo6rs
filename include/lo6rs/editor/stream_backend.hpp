@@ -27,7 +27,7 @@ public:
             if (!std::getline(m_in, line))
                 return;
             auto result = model.execute(line);
-            if (!result.keep_open)
+            if (!result.m_keepOpen)
                 return;
             if (!result.message.empty())
                 m_out << result.message << '\n';

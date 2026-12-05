@@ -457,7 +457,7 @@ the serialized key/translation representation is unchanged. See
 
 Reflection `CName::m_programmatic` and `CName::m_human` now own `memory::String`
 values, constructed from string views; resource/class catalog lookup keys
-use the same allocator. Preserved `CGenericValue::spelling`, `CGenericProperty`
+use the same allocator. Preserved `CGenericValue::m_spelling`, `CGenericProperty`
 keys and header spellings, `CGenericData` schema/order/class-name/format text,
 and `CObjectLayout` text and keys also use provider-backed storage. Their
 collections use provider-aware containers. This preserves serialization

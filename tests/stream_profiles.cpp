@@ -110,7 +110,7 @@ static void forest_sections() {
         THROWS(f->encode_tree_section(roots));
         a.link = nullptr;
         CContext limited;
-        limited.max_graph_bytes = bytes.size() - 1;
+        limited.m_maxGraphBytes = bytes.size() - 1;
         std::istringstream too_large(bytes);
         THROWS(f->read_tree_section_strict(too_large, bytes.size(), limited));
         std::istringstream truncated(bytes.substr(0, bytes.size() - 1));
@@ -184,7 +184,7 @@ static void text_layout_and_recovery() {
     b.link = &a;
     auto config = CDocumentConfiguration::text();
     auto& text = std::get<CStreamConfiguration>(config.profile);
-    text.collections = text_collection(TextCollectionLayout::COMPACT);
+    text.m_pCollections = text_collection(TextCollectionLayout::COMPACT);
     CCompiledDocumentFormat compact(config);
     std::stringstream out;
     compact.write_graph(out, a);
@@ -216,11 +216,11 @@ static void text_layout_and_recovery() {
     CHECK(label != std::string::npos);
     missing.replace(label, std::string("ProfileNode").size(), "FutureNode");
     CContext recovery;
-    recovery.unknown_root_base = &ProfileNode::staticClassInfo();
+    recovery.m_pUnknownRootBase = &ProfileNode::staticClassInfo();
     std::istringstream absent(missing);
     auto unknown_graph = compact.read_graph_permissive<ProfileNode>(absent, recovery);
     CHECK(dynamic_cast<ProfileNode*>(&unknown_graph.root()) &&
-          unknown_graph.root().genericData()->unknown_class_name == "FutureNode");
+          unknown_graph.root().genericData()->m_unknownClassName == "FutureNode");
     recovery.unknown_classes = UnknownClassPolicy::PRESERVE;
     std::stringstream reexport;
     compact.write_graph(reexport, unknown_graph, recovery);
@@ -232,7 +232,7 @@ static void text_layout_and_recovery() {
     THROWS(custom.read_graph_permissive<ProfileNode>(unsafe));
     std::stringstream rejected;
     THROWS(custom.write_graph(rejected, preserved));
-    text.collections = marked_collection('[', '+', ']');
+    text.m_pCollections = marked_collection('[', '+', ']');
     THROWS(CCompiledDocumentFormat(config));
 }
 static void text_syntax() {
@@ -265,10 +265,10 @@ static void text_syntax() {
     bad[bad.find(" : ") + 1] = '=';
     std::istringstream malformed(bad);
     THROWS(alternative.read_graph_strict(malformed));
-    text.text_syntax->collection_open = '[';
+    text.text_syntax->m_collectionOpen = '[';
     THROWS(CCompiledDocumentFormat(config));
     text.text_syntax = CTextSyntax{};
-    text.text_syntax->indentation = "x";
+    text.text_syntax->m_indentation = "x";
     THROWS(CCompiledDocumentFormat(config));
     auto wire = CDocumentConfiguration::wire();
     std::get<CStreamConfiguration>(wire.profile).text_syntax = CTextSyntax{};
@@ -279,16 +279,16 @@ static void graph_envelopes() {
     a.link = &b;
     b.link = &a;
     CHECK(table_graph_envelope()->bodyMode() == StreamGraphBodyMode::STREAMED);
-    CHECK(std::get<CStreamConfiguration>(CDocumentConfiguration::wire().profile).graph_envelope ==
+    CHECK(std::get<CStreamConfiguration>(CDocumentConfiguration::wire().profile).m_pGraphEnvelope ==
           table_graph_envelope());
     auto envelope = framed_graph_envelope(network_index32(), length_framed_field(varuint_index()));
     auto wire = CDocumentConfiguration::wire();
-    std::get<CStreamConfiguration>(wire.profile).graph_envelope = envelope;
+    std::get<CStreamConfiguration>(wire.profile).m_pGraphEnvelope = envelope;
     auto binary = CDocumentConfiguration::binary();
     auto& bin = std::get<CBinaryConfiguration>(binary.profile);
-    bin.graph_envelope = envelope;
+    bin.m_pGraphEnvelope = envelope;
     THROWS(CCompiledDocumentFormat(binary)); // distinct revision for changed envelope
-    bin.revision = 2;
+    bin.m_revision = 2;
     for (const auto& c : {wire, binary}) {
         CCompiledDocumentFormat custom(c);
         std::stringstream out;
@@ -302,11 +302,11 @@ static void graph_envelopes() {
             THROWS(custom.read_graph_strict(truncated));
         }
         CContext limited;
-        limited.max_collection = 1;
+        limited.m_maxCollection = 1;
         std::istringstream too_many(bytes);
         THROWS(custom.read_graph_strict(too_many, limited));
         CContext address;
-        address.object_identity = ObjectIdentityEncoding::ADDRESS32;
+        address.m_objectIdentity = ObjectIdentityEncoding::ADDRESS32;
         std::stringstream ids;
         custom.write_graph(ids, a, address);
         auto addressed = custom.read_graph_strict(ids, address);
@@ -314,7 +314,7 @@ static void graph_envelopes() {
         CHECK(addressed_root.link->link == &addressed_root);
     }
     auto text = CDocumentConfiguration::text();
-    std::get<CStreamConfiguration>(text.profile).graph_envelope = envelope;
+    std::get<CStreamConfiguration>(text.profile).m_pGraphEnvelope = envelope;
     THROWS(CCompiledDocumentFormat(text));
     THROWS(framed_graph_envelope(network_index32(), positional_field()));
 }

@@ -117,7 +117,7 @@ template <class F> void codec_case(std::string_view test) {
         CHECK(b.get_allocator().resource() == memory::resource());
     } else if (test == "limit") {
         CContext c;
-        c.max_string = s.size() - 1;
+        c.m_maxString = s.size() - 1;
         bool a = false, b = false;
         try {
             (void)CCodec<memory::String, F>::read(managed, c);
@@ -287,10 +287,10 @@ int main(int argc, char** argv) {
                 std::string raw(500, 'q');
                 std::stringstream in("\"" + raw + "\";");
                 auto value = CText::read_generic(in, {});
-                CHECK(value.children.size() == 1 && probe::owns(value.children[0].spelling.data()));
+                CHECK(value.children.size() == 1 && probe::owns(value.children[0].m_spelling.data()));
                 CHECK(value.render() == "\"" + raw + "\"");
                 auto copy = value;
-                CHECK(copy == value && probe::owns(copy.children[0].spelling.data()));
+                CHECK(copy == value && probe::owns(copy.children[0].m_spelling.data()));
             }
             CHECK(probe::outstanding() == before);
         } else if (test == "opaque_metadata") {
@@ -301,16 +301,16 @@ int main(int argc, char** argv) {
                                        space + "\"" + key + "\" = \"" + raw + "\";" + space + "}\n";
                 std::stringstream in(document);
                 CContext c;
-                c.unknown_fields = UnknownFieldPolicy::PRESERVE;
+                c.m_unknownFields = UnknownFieldPolicy::PRESERVE;
                 TextObject o;
                 read_object(in, o, format<CLegacyText>(), c);
                 auto& g = *o.genericData();
                 CHECK(probe::owns(g.properties[0].key.data()) &&
-                      probe::owns(g.properties[0].header_spelling.data()) &&
+                      probe::owns(g.properties[0].m_headerSpelling.data()) &&
                       probe::owns(g.order.back().data()));
                 auto& layout = g.layout->fields.at(memory::String(key));
                 CHECK(probe::owns(layout.prefix.data()) && probe::owns(layout.header.data()) &&
-                      probe::owns(g.layout->closing.data()));
+                      probe::owns(g.layout->m_closing.data()));
                 std::stringstream out;
                 write_object(out, o, format<CLegacyText>());
                 CHECK(out.str() == document);

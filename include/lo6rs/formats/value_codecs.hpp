@@ -19,9 +19,9 @@ template <class T, class F>
 struct CCodec<T, F> {
     static void write(std::ostream& s, const T& v, const CContext& c) {
         if constexpr (stream_value_format<F> && std::integral<T> && !std::same_as<T, bool>) {
-            if (c.stream_values) {
+            if (c.m_pStreamValues) {
                 using U = std::make_unsigned_t<T>;
-                c.stream_values->writeInteger(s, static_cast<U>(v),
+                c.m_pStreamValues->writeInteger(s, static_cast<U>(v),
                                                {sizeof(T), std::is_signed_v<T>
                                                                ? StreamSignedness::SIGNED_VALUE
                                                                : StreamSignedness::UNSIGNED_VALUE});
@@ -29,8 +29,8 @@ struct CCodec<T, F> {
             }
         }
         if constexpr (std::same_as<F, CBinary>)
-            if (c.binary_document &&
-                c.binary_document->integerEncoding() == BinaryIntegerEncoding::ZIGZAG_VARUINT) {
+            if (c.m_pBinaryDocument &&
+                c.m_pBinaryDocument->integerEncoding() == BinaryIntegerEncoding::ZIGZAG_VARUINT) {
                 CWire::template scalar_write<T>(s, v);
                 return;
             }
@@ -38,9 +38,9 @@ struct CCodec<T, F> {
     }
     static T read(std::istream& s, const CContext& c) {
         if constexpr (stream_value_format<F> && std::integral<T> && !std::same_as<T, bool>) {
-            if (c.stream_values) {
+            if (c.m_pStreamValues) {
                 using U = std::make_unsigned_t<T>;
-                auto bits = c.stream_values->readInteger(
+                auto bits = c.m_pStreamValues->readInteger(
                     s, {sizeof(T), std::is_signed_v<T> ? StreamSignedness::SIGNED_VALUE
                                                        : StreamSignedness::UNSIGNED_VALUE});
                 if (bits > std::numeric_limits<U>::max())
@@ -49,36 +49,36 @@ struct CCodec<T, F> {
             }
         }
         if constexpr (std::same_as<F, CBinary>)
-            if (c.binary_document &&
-                c.binary_document->integerEncoding() == BinaryIntegerEncoding::ZIGZAG_VARUINT)
+            if (c.m_pBinaryDocument &&
+                c.m_pBinaryDocument->integerEncoding() == BinaryIntegerEncoding::ZIGZAG_VARUINT)
                 return CWire::template scalar_read<T>(s);
         return F::template scalar_read<T>(s);
     }
 };
 template <class F> struct CCodec<std::string, F> {
     static void write(std::ostream& s, const std::string& v, const CContext& c) {
-        if (v.size() > c.max_string)
+        if (v.size() > c.m_maxString)
             throw CError("string limit exceeded");
         if constexpr (stream_value_format<F>)
-            if (c.stream_values) {
-                c.stream_values->write_string(s, v, c);
+            if (c.m_pStreamValues) {
+                c.m_pStreamValues->write_string(s, v, c);
                 return;
             }
         if constexpr (std::same_as<F, CBinary>)
-            if (c.binary_document) {
-                c.binary_document->write_string(s, v, c);
+            if (c.m_pBinaryDocument) {
+                c.m_pBinaryDocument->write_string(s, v, c);
                 return;
             }
         F::stringWrite(s, v);
     }
     static std::string read(std::istream& s, const CContext& c) {
         if constexpr (stream_value_format<F>)
-            if (c.stream_values)
-                return c.stream_values->read_string(s, c);
+            if (c.m_pStreamValues)
+                return c.m_pStreamValues->read_string(s, c);
         if constexpr (std::same_as<F, CBinary>)
-            if (c.binary_document)
-                return c.binary_document->read_string(s, c);
-        return F::stringRead(s, c.max_string);
+            if (c.m_pBinaryDocument)
+                return c.m_pBinaryDocument->read_string(s, c);
+        return F::stringRead(s, c.m_maxString);
     }
 };
 // Built-ins fill managed storage directly. Custom formats retain their existing
@@ -91,16 +91,16 @@ struct CCodec<std::basic_string<char, std::char_traits<char>, A>, F> {
     static constexpr bool builtin = std::same_as<F, CText> || std::same_as<F, CLegacyText> ||
                                     std::same_as<F, CBinary> || std::same_as<F, CWire>;
     static void write(std::ostream& s, const S& v, const CContext& c) {
-        if (v.size() > c.max_string)
+        if (v.size() > c.m_maxString)
             throw CError("string limit exceeded");
         if constexpr (stream_value_format<F>)
-            if (c.stream_values) {
-                c.stream_values->write_string(s, v, c);
+            if (c.m_pStreamValues) {
+                c.m_pStreamValues->write_string(s, v, c);
                 return;
             }
         if constexpr (std::same_as<F, CBinary>)
-            if (c.binary_document) {
-                c.binary_document->write_string(s, v, c);
+            if (c.m_pBinaryDocument) {
+                c.m_pBinaryDocument->write_string(s, v, c);
                 return;
             }
         if constexpr (builtin)
@@ -116,22 +116,22 @@ struct CCodec<std::basic_string<char, std::char_traits<char>, A>, F> {
                 return S{};
         }();
         if constexpr (stream_value_format<F>)
-            if (c.stream_values) {
-                auto v = c.stream_values->read_string(s, c);
+            if (c.m_pStreamValues) {
+                auto v = c.m_pStreamValues->read_string(s, c);
                 result.assign(v.data(), v.size());
                 return result;
             }
         if constexpr (std::same_as<F, CBinary>)
-            if (c.binary_document) {
-                auto v = c.binary_document->read_string(s, c);
+            if (c.m_pBinaryDocument) {
+                auto v = c.m_pBinaryDocument->read_string(s, c);
                 result.assign(v.data(), v.size());
                 return result;
             }
         if constexpr (builtin)
-            return F::string_read_into(s, c.max_string, std::move(result));
+            return F::string_read_into(s, c.m_maxString, std::move(result));
         else {
             auto native = CCodec<std::string, F>::read(s, c);
-            if (native.size() > c.max_string)
+            if (native.size() > c.m_maxString)
                 throw CError("string limit exceeded");
             result.assign(native.data(), native.size());
             return result;

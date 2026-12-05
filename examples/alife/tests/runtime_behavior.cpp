@@ -10,10 +10,10 @@ void test_runtime_behavior() {
     auto& grazer = behavior_host->ensure(behavior_definitions[0]);
     auto& hunter = behavior_host->ensure(behavior_definitions[1]);
     auto active_context = context();
-    require(active_context.load_graph_class && active_context.allow_graph_class(grazer) &&
-                active_context.allow_graph_class(hunter) &&
-                active_context.allow_graph_class(Game::staticClassInfo()) &&
-                !active_context.allow_graph_class(ArchiveAliasProbe::staticClassInfo()),
+    require(active_context.m_loadGraphClass && active_context.m_allowGraphClass(grazer) &&
+                active_context.m_allowGraphClass(hunter) &&
+                active_context.m_allowGraphClass(Game::staticClassInfo()) &&
+                !active_context.m_allowGraphClass(ArchiveAliasProbe::staticClassInfo()),
             "runtime document authorization changed");
     require(behavior_definition("Cautious grazer", true) == &behavior_definitions[0] &&
                 behavior_definition("ALifePatientHunter", false) == &behavior_definitions[1] &&

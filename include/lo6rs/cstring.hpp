@@ -70,7 +70,7 @@ public:
     void read(std::istream& s, void* pP, const serialization::CFormat& f,
               const serialization::CContext& c) const override {
         auto limited = c;
-        limited.max_string = std::min(c.max_string, m_maxBytes);
+        limited.m_maxString = std::min(c.m_maxString, m_maxBytes);
         CNativeType<CString>::read(s, pP, f, limited);
     }
 };

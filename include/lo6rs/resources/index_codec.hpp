@@ -19,7 +19,7 @@ template <auto A, bool N, class O, class F> struct CCodec<resources::CResourceIn
     static_assert(custom_write == custom_read, "resource name mapping requires paired hooks");
     static bool useHumanName(const CContext& c) {
         if constexpr (requires { A().findCanonicalId(std::string_view{}); })
-            return !c.legacy_resource_name_domain || F::human_readable;
+            return !c.m_legacyResourceNameDomain || F::human_readable;
         else
             return !custom_write && F::human_readable; // class descriptors keep dual names
     }
@@ -31,14 +31,14 @@ template <auto A, bool N, class O, class F> struct CCodec<resources::CResourceIn
         } else if constexpr (!N)
             throw CError("empty nonnullable resource reference");
         if constexpr (custom_write) {
-            if (n.size() > c.max_string)
+            if (n.size() > c.m_maxString)
                 throw CError("resource name limit exceeded");
             F::resource_name_write(s, A(), n, c);
             if (!s)
                 throw CError("resource reference write failed");
         } else if constexpr (std::same_as<F, CBinary>) {
-            if (c.binary_document)
-                c.binary_document->write_string(s, n, c, BinaryStringRole::RESOURCE_NAME);
+            if (c.m_pBinaryDocument)
+                c.m_pBinaryDocument->write_string(s, n, c, BinaryStringRole::RESOURCE_NAME);
             else
                 CCodec<std::string, F>::write(s, n, c);
         } else
@@ -48,11 +48,11 @@ template <auto A, bool N, class O, class F> struct CCodec<resources::CResourceIn
         std::string n;
         if constexpr (custom_read) {
             n = F::resource_name_read(s, A(), c);
-            if (!s || n.size() > c.max_string)
+            if (!s || n.size() > c.m_maxString)
                 throw CError("resource reference read failed or name limit exceeded");
         } else if constexpr (std::same_as<F, CBinary>) {
-            n = c.binary_document
-                    ? c.binary_document->read_string(s, c, BinaryStringRole::RESOURCE_NAME)
+            n = c.m_pBinaryDocument
+                    ? c.m_pBinaryDocument->read_string(s, c, BinaryStringRole::RESOURCE_NAME)
                     : CCodec<std::string, F>::read(s, c);
         } else
             n = CCodec<std::string, F>::read(s, c);

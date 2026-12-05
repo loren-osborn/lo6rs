@@ -75,7 +75,7 @@ public:
         auto child = c.sequenceElement();
         validate(pP);
         auto& v = *static_cast<const std::vector<T, A>*>(pP);
-        if (v.size() > c.max_collection)
+        if (v.size() > c.m_maxCollection)
             throw serialization::CError("collection limit exceeded");
         serialization::detail::sequence_begin(s, f, v.size(), c);
         std::size_t index = 0;
@@ -89,7 +89,7 @@ public:
     void read(std::istream& s, void* pP, const serialization::CFormat& f,
               const serialization::CContext& c) const override {
         auto child = c.sequenceElement();
-        auto sequence = serialization::detail::sequence_reader(s, f, c.max_collection, c);
+        auto sequence = serialization::detail::sequence_reader(s, f, c.m_maxCollection, c);
         auto& target = *static_cast<std::vector<T, A>*>(pP);
         std::vector<T, A> next(target.get_allocator());
         next.reserve(sequence.reserveHint());

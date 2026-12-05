@@ -43,11 +43,11 @@ int main() {
         THROWS(read(text, x));
         CHECK(x.a == 1 && x.b == 2 && x.genericProperties().empty());
         CContext ignore;
-        ignore.unknown_fields = UnknownFieldPolicy::IGNORE;
+        ignore.m_unknownFields = UnknownFieldPolicy::IGNORE;
         read(text, x, ignore);
         CHECK(x.a == 4 && x.b == 5 && x.genericProperties().empty());
         CContext preserve;
-        preserve.unknown_fields = UnknownFieldPolicy::PRESERVE;
+        preserve.m_unknownFields = UnknownFieldPolicy::PRESERVE;
         read(text, x, preserve);
         CHECK(x.genericProperties().size() == 1);
         auto& item = x.genericProperties().front();
@@ -68,8 +68,8 @@ int main() {
         THROWS(write_object(binary, x, format<CBinary>()));
         CHECK(binary.str().empty());
         CContext delegate;
-        delegate.unknown_fields = UnknownFieldPolicy::DELEGATE;
-        delegate.unknown_fallback = UnknownFieldPolicy::PRESERVE;
+        delegate.m_unknownFields = UnknownFieldPolicy::DELEGATE;
+        delegate.m_unknownFallback = UnknownFieldPolicy::PRESERVE;
         read(R"({"A" = 7; "B" = 8; "Magic" = 9; "Other" = "value";})", x, delegate);
         CHECK(x.a == 7 && x.b == 9 && x.genericProperties().size() == 1 &&
               x.genericProperties()[0].key == "Other");
@@ -79,7 +79,7 @@ int main() {
         THROWS(read(R"({"A" = 1; "B" = 2; "Other" = 3; "Other" = 4;})", x, preserve));
         THROWS(read(R"({"A" = 1; "Other" = 3;})", x, preserve));
         auto limited = preserve;
-        limited.max_depth = 2;
+        limited.m_maxDepth = 2;
         THROWS(read(R"({"A" = 1; "B" = 2; "Other" = [[[4]]];})", x, limited));
         editor::CSession session(nullptr, nullptr, &format<CLegacyText>());
         session.select(x);
@@ -129,12 +129,12 @@ int main() {
         std::stringstream injected_layout;
         THROWS(write_object(injected_layout, spaced, format<CLegacyText>()));
         auto layout_limit = preserve;
-        layout_limit.max_graph_bytes = 16;
+        layout_limit.m_maxGraphBytes = 16;
         Sample limited_layout;
         THROWS(read(layout, limited_layout, layout_limit));
         CHECK(limited_layout.a == 1 && limited_layout.genericProperties().empty());
         auto poisoned = std::make_unique<CGenericData>(*lex.genericData());
-        poisoned->properties[0].header_spelling = "\"Other\" = ";
+        poisoned->properties[0].m_headerSpelling = "\"Other\" = ";
         lex.replaceGenericData(std::move(poisoned));
         std::stringstream bad_header;
         THROWS(write_object(bad_header, lex, format<CLegacyText>()));

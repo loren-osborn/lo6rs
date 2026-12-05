@@ -42,16 +42,16 @@ int main() {
         input.replace(input.find("\\t"), 2, "\t");
         CContext c;
         c.unknown_classes = UnknownClassPolicy::PRESERVE;
-        c.unknown_fields = UnknownFieldPolicy::PRESERVE;
+        c.m_unknownFields = UnknownFieldPolicy::PRESERVE;
         const auto registry_size = class_registry().size();
         auto integer = integer_type<int>();
         auto floating = float_type<double>();
         auto boolean = boolean_type();
         auto string = string_type();
         auto collection = sequence_type<int>(integer);
-        c.unknown_property_candidates = [&](const CUnknownPropertySet& population,
+        c.m_unknownPropertyCandidates = [&](const CUnknownPropertySet& population,
                                             const CUnknownProperty&, const CFormat& format) {
-            CHECK(population.instance_count > 0 && format.id == "legacy-text");
+            CHECK(population.m_instanceCount > 0 && format.id == "legacy-text");
             return memory::Vector<TypePtr>{integer, floating, boolean, string, collection};
         };
         auto read_with = [](const std::string& text, const CContext& options) {
@@ -68,38 +68,38 @@ int main() {
         auto different = graph.at(3).genericData();
         auto known = graph.at(4).genericData();
         CHECK(first && second && empty && different && known);
-        CHECK(first->unknown_class && first->unknown_definitions);
-        CHECK(first->unknown_class == second->unknown_class &&
-              first->unknown_class == empty->unknown_class);
-        CHECK(first->unknown_class != different->unknown_class);
-        CHECK(first->unknown_class->name() == "Missing A");
-        CHECK(&first->unknown_class->nativeBase() == &CObject::staticClassInfo());
-        auto definition = first->unknown_definitions;
-        CHECK(definition == second->unknown_definitions &&
-              definition == empty->unknown_definitions);
-        CHECK(definition == first->unknown_class->definitions);
-        CHECK(definition->instance_count == 3 && definition->format == "legacy-text");
+        CHECK(first->m_pUnknownClass && first->m_pUnknownDefinitions);
+        CHECK(first->m_pUnknownClass == second->m_pUnknownClass &&
+              first->m_pUnknownClass == empty->m_pUnknownClass);
+        CHECK(first->m_pUnknownClass != different->m_pUnknownClass);
+        CHECK(first->m_pUnknownClass->name() == "Missing A");
+        CHECK(&first->m_pUnknownClass->nativeBase() == &CObject::staticClassInfo());
+        auto definition = first->m_pUnknownDefinitions;
+        CHECK(definition == second->m_pUnknownDefinitions &&
+              definition == empty->m_pUnknownDefinitions);
+        CHECK(definition == first->m_pUnknownClass->definitions);
+        CHECK(definition->m_instanceCount == 3 && definition->format == "legacy-text");
         CHECK(definition->properties.size() == 4);
-        CHECK(definition->find("Extra")->suggested_type == floating);
-        CHECK(definition->find("Nested")->suggested_type == collection);
-        CHECK(!definition->find("Mixed")->suggested_type);
-        CHECK(!definition->find("Prefix")->suggested_type);
-        CHECK(different->unknown_definitions->find("Extra")->suggested_type == string);
-        CHECK(known->unknown_definitions->find("Extra")->suggested_type == boolean);
-        CHECK(definition->find("Extra")->observed_instances == 2);
-        CHECK(definition->find("Nested")->observed_instances == 1);
+        CHECK(definition->find("Extra")->m_pSuggestedType == floating);
+        CHECK(definition->find("Nested")->m_pSuggestedType == collection);
+        CHECK(!definition->find("Mixed")->m_pSuggestedType);
+        CHECK(!definition->find("Prefix")->m_pSuggestedType);
+        CHECK(different->m_pUnknownDefinitions->find("Extra")->m_pSuggestedType == string);
+        CHECK(known->m_pUnknownDefinitions->find("Extra")->m_pSuggestedType == boolean);
+        CHECK(definition->find("Extra")->m_observedInstances == 2);
+        CHECK(definition->find("Nested")->m_observedInstances == 1);
         CHECK(!definition->find("Absent"));
-        CHECK(definition->find("Extra") != different->unknown_definitions->find("Extra"));
-        CHECK(!known->unknown_class && known->unknown_definitions);
-        CHECK(known->unknown_definitions == graph.at(5).genericData()->unknown_definitions);
-        CHECK(known->unknown_definitions->native_class == &Sample::staticClassInfo());
+        CHECK(definition->find("Extra") != different->m_pUnknownDefinitions->find("Extra"));
+        CHECK(!known->m_pUnknownClass && known->m_pUnknownDefinitions);
+        CHECK(known->m_pUnknownDefinitions == graph.at(5).genericData()->m_pUnknownDefinitions);
+        CHECK(known->m_pUnknownDefinitions->m_pNativeClass == &Sample::staticClassInfo());
         // A serialized unknown human name can equal a known programmatic name.
         // The two logical key domains remain independently identifiable.
-        CHECK(different->unknown_definitions->class_name == known->unknown_definitions->class_name);
-        CHECK(different->unknown_definitions->unresolved_class);
-        CHECK(!known->unknown_definitions->unresolved_class);
-        CHECK(known->unknown_definitions->instance_count == 3);
-        CHECK(known->unknown_definitions->find("Extra")->observed_instances == 2);
+        CHECK(different->m_pUnknownDefinitions->class_name == known->m_pUnknownDefinitions->class_name);
+        CHECK(different->m_pUnknownDefinitions->m_unresolvedClass);
+        CHECK(!known->m_pUnknownDefinitions->m_unresolvedClass);
+        CHECK(known->m_pUnknownDefinitions->m_instanceCount == 3);
+        CHECK(known->m_pUnknownDefinitions->find("Extra")->m_observedInstances == 2);
         CHECK(!graph.at(6).genericData());
         CHECK(first->properties[0].value.render() == "0012 \t");
         CHECK(second->properties[0].value.render() == "2.5");
@@ -108,13 +108,13 @@ int main() {
         write_graph(exported, graph, format<CLegacyText>(), c);
         CHECK(exported.str().find("\"Extra\"  =  0012 \t;") != std::string::npos);
         auto promoting = c;
-        promoting.promote_unknown_properties = true;
+        promoting.m_promoteUnknownProperties = true;
         auto typed = read_with(input, promoting);
         auto& field = typed.at(0).genericProperties().front();
-        CHECK(field.promoted && field.promoted->get<double>() == 12.0);
-        CHECK(typed.at(1).genericProperties().front().promoted->get<double>() == 2.5);
+        CHECK(field.m_pPromoted && field.m_pPromoted->get<double>() == 12.0);
+        CHECK(typed.at(1).genericProperties().front().m_pPromoted->get<double>() == 2.5);
         CHECK(typed.at(2).genericProperties().empty());
-        CHECK(!typed.at(0).genericProperties()[2].promoted);
+        CHECK(!typed.at(0).genericProperties()[2].m_pPromoted);
         std::ostringstream typed_export;
         write_graph(typed_export, typed, format<CLegacyText>(), promoting);
         CHECK(typed_export.str() == exported.str());
@@ -127,12 +127,12 @@ int main() {
         CHECK(fields.size() == 2);
         CHECK(fields[0].name.m_programmatic == "Extra" && fields[0].type->equals(*floating));
         CHECK(fields[1].name.m_programmatic == "Nested" && fields[1].type->equals(*collection));
-        CHECK(fields[0].inferred && fields[0].type_owner == floating);
+        CHECK(fields[0].inferred && fields[0].m_pTypeOwner == floating);
         CHECK(typed_session.editable("Extra"));
         auto inferred = reflected_property(CObjectView(typed_copy), "Extra");
         CHECK(inferred.inferred() && !inferred.nativeProperty());
         CHECK(inferred.inferredDefinition() ==
-              typed_copy.genericData()->unknown_definitions->find("Extra"));
+              typed_copy.genericData()->m_pUnknownDefinitions->find("Extra"));
         CHECK(memory::any_cast<double>(inferred.boxed()) == 12.0);
         CHECK(reflected_properties(CObjectView(typed.at(2))).empty());
         THROWS(reflected_property(CObjectView(typed_copy), "Mixed"));
@@ -156,7 +156,7 @@ int main() {
         CHECK(memory::any_cast<double>(inferred.boxed()) == 17.5);
         CHECK(typed_session.undo());
         typed_session.editElement("Nested", 1, 7);
-        CHECK(typed_copy.genericProperties()[1].promoted->get<std::vector<int>>()[1] == 7);
+        CHECK(typed_copy.genericProperties()[1].m_pPromoted->get<std::vector<int>>()[1] == 7);
         CHECK(typed_session.undo());
         scripting::CSession script;
         auto token = script.bind(typed_copy);
@@ -167,14 +167,14 @@ int main() {
         THROWS(script.set(token, "Extra", std::string("wrong")));
         CHECK(std::get<double>(script.get(token, "Extra")) == 12.0);
         script.set(token, "Extra", 13.0);
-        CHECK(typed_copy.genericProperties()[0].promoted->get<double>() == 13.0);
+        CHECK(typed_copy.genericProperties()[0].m_pPromoted->get<double>() == 13.0);
         typed_session.editText("Extra", "12");
         CHECK(typed_session.undo());
         // Restore exact original spelling before the existing undo checks.
         typed_copy = dynamic_cast<CUnknownObject&>(typed.at(0));
         typed_session.edit("Extra", 42.25);
-        CHECK(typed_copy.genericProperties()[0].promoted->get<double>() == 42.25);
-        CHECK(typed.at(0).genericProperties()[0].promoted->get<double>() == 12.0);
+        CHECK(typed_copy.genericProperties()[0].m_pPromoted->get<double>() == 42.25);
+        CHECK(typed.at(0).genericProperties()[0].m_pPromoted->get<double>() == 12.0);
         CHECK(assigned.genericProperties()[0].value.render() == "0012 \t");
         bool invalid_edit = false;
         try {
@@ -182,22 +182,22 @@ int main() {
         } catch (const memory::bad_any_cast&) {
             invalid_edit = true;
         }
-        CHECK(invalid_edit && typed_copy.genericProperties()[0].promoted->get<double>() == 42.25);
+        CHECK(invalid_edit && typed_copy.genericProperties()[0].m_pPromoted->get<double>() == 42.25);
         CHECK(typed_session.undo());
         CHECK(typed_copy.genericProperties()[0].value.render() == "0012 \t");
-        CHECK(typed_copy.genericProperties()[0].promoted->get<double>() == 12.0);
+        CHECK(typed_copy.genericProperties()[0].m_pPromoted->get<double>() == 12.0);
         CHECK(typed_session.redo());
-        CHECK(typed_copy.genericProperties()[0].promoted->get<double>() == 42.25);
+        CHECK(typed_copy.genericProperties()[0].m_pPromoted->get<double>() == 42.25);
         typed_session.editGenericText("Extra", "not_a_number");
-        CHECK(!typed_copy.genericProperties()[0].promoted);
+        CHECK(!typed_copy.genericProperties()[0].m_pPromoted);
         THROWS(inferred.boxed());
         THROWS(inferred.assign(9.0));
         THROWS(script.get(token, "Extra"));
         CHECK(typed_session.fields().size() == 1);
         CHECK(typed_session.undo());
-        CHECK(typed_copy.genericProperties()[0].promoted->get<double>() == 42.25);
+        CHECK(typed_copy.genericProperties()[0].m_pPromoted->get<double>() == 42.25);
         CHECK(typed_session.redo());
-        CHECK(!typed_copy.genericProperties()[0].promoted);
+        CHECK(!typed_copy.genericProperties()[0].m_pPromoted);
         CHECK(typed_session.undo());
         CHECK(memory::any_cast<double>(inferred.boxed()) == 42.25);
         typed_session.select(typed.at(0));
@@ -205,16 +205,16 @@ int main() {
         std::ostringstream edited_export;
         write_graph(edited_export, typed, format<CLegacyText>(), promoting);
         auto reconstructed = read_with(edited_export.str(), promoting);
-        CHECK(reconstructed.at(0).genericProperties()[0].promoted->get<double>() == 51.5);
-        CHECK(reconstructed.at(1).genericProperties()[0].promoted->get<double>() == 2.5);
+        CHECK(reconstructed.at(0).genericProperties()[0].m_pPromoted->get<double>() == 51.5);
+        CHECK(reconstructed.at(1).genericProperties()[0].m_pPromoted->get<double>() == 2.5);
         CHECK(typed_session.undo());
         std::ostringstream undone_export;
         write_graph(undone_export, typed, format<CLegacyText>(), promoting);
         CHECK(undone_export.str() == exported.str());
         typed.at(0).editGenericProperty("Extra", parse_generic_value("99", format<CLegacyText>()));
-        CHECK(!typed.at(0).genericProperties()[0].promoted);
+        CHECK(!typed.at(0).genericProperties()[0].m_pPromoted);
         auto again = read(exported.str());
-        CHECK(again.at(0).genericData()->unknown_definitions != definition);
+        CHECK(again.at(0).genericData()->m_pUnknownDefinitions != definition);
         CHECK(again.at(0).genericProperties() == graph.at(0).genericProperties());
         CHECK(class_registry().size() == registry_size);
         auto expired = [&] {
@@ -225,17 +225,17 @@ int main() {
         THROWS(expired.assign(3.0));
         auto survivor = graph.sharedAt(0);
         auto copied = dynamic_cast<CUnknownObject&>(*survivor);
-        CHECK(copied.genericData()->unknown_definitions == definition);
+        CHECK(copied.genericData()->m_pUnknownDefinitions == definition);
         editor::CSession session(nullptr, nullptr, &format<CLegacyText>());
         session.select(copied);
         session.editGenericText("Extra", "42");
         CHECK(copied.genericProperties()[0].value.render() == "42");
         CHECK(survivor->genericProperties()[0].value.render() == "0012 \t");
         CHECK(session.undo());
-        CHECK(copied.genericData()->unknown_definitions == definition);
+        CHECK(copied.genericData()->m_pUnknownDefinitions == definition);
         graph = {};
-        CHECK(survivor->genericData()->unknown_class->name() == "Missing A");
-        CHECK(survivor->genericData()->unknown_definitions->find("Extra")->observed_instances ==
+        CHECK(survivor->genericData()->m_pUnknownClass->name() == "Missing A");
+        CHECK(survivor->genericData()->m_pUnknownDefinitions->find("Extra")->m_observedInstances ==
               2);
         auto malformed = input;
         const std::string needle = "\"Extra\" = 2.5;";
@@ -257,48 +257,48 @@ int main() {
         CHECK(known_graph.unknown_classes().empty());
         CHECK(known_graph.unknownPropertySets().size() == 1);
         auto known_definition = known_graph.unknownPropertySets()[0];
-        CHECK(known_definition->instance_count == 2);
-        CHECK(known_definition->find("Extra")->suggested_type == integer);
-        CHECK(known_definition->find("Extra")->observed_instances == 1);
+        CHECK(known_definition->m_instanceCount == 2);
+        CHECK(known_definition->find("Extra")->m_pSuggestedType == integer);
+        CHECK(known_definition->find("Extra")->m_observedInstances == 1);
         auto no_candidates = c;
-        no_candidates.unknown_property_candidates = {};
+        no_candidates.m_unknownPropertyCandidates = {};
         CHECK(!read_with(input, no_candidates)
                    .unknown_classes()[0]
                    ->definitions->find("Extra")
-                   ->suggested_type);
+                   ->m_pSuggestedType);
         // The callback's ordering is a policy, and semantic bounds reject a
         // candidate even when its primitive decoder accepts the spelling.
         auto ranked = c;
         auto bounded = integer_type<int>(0, 4);
-        ranked.unknown_property_candidates = [&](const CUnknownPropertySet&,
+        ranked.m_unknownPropertyCandidates = [&](const CUnknownPropertySet&,
                                                  const CUnknownProperty&, const CFormat&) {
             return memory::Vector<TypePtr>{bounded, floating, integer};
         };
         CHECK(read_with(known_only, ranked)
                   .unknownPropertySets()[0]
                   ->find("Extra")
-                  ->suggested_type == floating);
+                  ->m_pSuggestedType == floating);
         // The second sample disqualifies float for the whole population.
         const std::string precision = R"({"Classes" = [2;"Sample";"Sample";];
             "Objects" = [2;{"Value" = 1;"Extra" = 1.25;};{"Value" = 2;"Extra" = 16777217;};];})";
         auto precise = promoting;
         auto single = float_type<float>();
         auto wide_integer = integer_type<std::int64_t>();
-        precise.unknown_property_candidates = [&](const auto&, const auto&, const auto&) {
+        precise.m_unknownPropertyCandidates = [&](const auto&, const auto&, const auto&) {
             return memory::Vector<TypePtr>{single, floating, wide_integer};
         };
         auto precise_graph = read_with(precision, precise);
-        CHECK(precise_graph.unknownPropertySets()[0]->find("Extra")->suggested_type == floating);
-        CHECK(precise_graph.at(0).genericProperties()[0].promoted->get<double>() == 1.25);
-        CHECK(precise_graph.at(1).genericProperties()[0].promoted->get<double>() == 16777217.0);
+        CHECK(precise_graph.unknownPropertySets()[0]->find("Extra")->m_pSuggestedType == floating);
+        CHECK(precise_graph.at(0).genericProperties()[0].m_pPromoted->get<double>() == 1.25);
+        CHECK(precise_graph.at(1).genericProperties()[0].m_pPromoted->get<double>() == 16777217.0);
         // A shortest floating spelling can conceal rounding. Require exact value evidence.
         auto check_direct = [&](std::string_view sample, TypePtr expected) {
             Sample target;
             std::istringstream stream("{\"Value\" = 0;\"Extra\" = " + std::string(sample) + ";}");
             read_object(stream, target, format<CText>(), precise);
             auto data = target.genericData();
-            CHECK(data && data->unknown_definitions->find("Extra")->suggested_type == expected);
-            CHECK(static_cast<bool>(data->properties[0].promoted) == static_cast<bool>(expected));
+            CHECK(data && data->m_pUnknownDefinitions->find("Extra")->m_pSuggestedType == expected);
+            CHECK(static_cast<bool>(data->properties[0].m_pPromoted) == static_cast<bool>(expected));
             CHECK(data->properties[0].value.render() == sample);
         };
         check_direct("9007199254740993", wide_integer);
@@ -320,41 +320,41 @@ int main() {
         // Exact witnesses are bounded, independently of the source spelling.
         check_direct("1e20", floating);
         auto limited = precise;
-        limited.max_string = 16;
+        limited.m_maxString = 16;
         Sample limited_target;
         std::istringstream short_source(R"({"Value" = 0;"Extra" = 1e20;})");
         read_object(short_source, limited_target, format<CText>(), limited);
-        CHECK(!limited_target.genericData()->unknown_definitions->find("Extra")->suggested_type);
-        CHECK(!limited_target.genericProperties()[0].promoted);
+        CHECK(!limited_target.genericData()->m_pUnknownDefinitions->find("Extra")->m_pSuggestedType);
+        CHECK(!limited_target.genericProperties()[0].m_pPromoted);
         CHECK(limited_target.genericProperties()[0].value.render() == "1e20");
         // Equivalent escaped string spelling does not require byte equality.
         auto quoted = precise;
-        quoted.unknown_property_candidates = [&](const auto&, const auto&, const auto&) {
+        quoted.m_unknownPropertyCandidates = [&](const auto&, const auto&, const auto&) {
             return memory::Vector<TypePtr>{string};
         };
         Sample quoted_target;
         std::istringstream quoted_source(R"({"Value" = 0;"Extra" = "\x41\x09";})");
         read_object(quoted_source, quoted_target, format<CText>(), quoted);
-        CHECK(quoted_target.genericProperties()[0].promoted->get<std::string>() == "A\t");
+        CHECK(quoted_target.genericProperties()[0].m_pPromoted->get<std::string>() == "A\t");
         CHECK(quoted_target.genericProperties()[0].value.render() == R"("\x41\x09")");
         auto narrow_list = sequence_type<float>(single);
         auto wide_list = sequence_type<double>(floating);
-        precise.unknown_property_candidates = [&](const auto&, const auto&, const auto&) {
+        precise.m_unknownPropertyCandidates = [&](const auto&, const auto&, const auto&) {
             return memory::Vector<TypePtr>{narrow_list, wide_list};
         };
         std::istringstream nested(R"("Sample" {"Value" = 0;"Extra" = [ 1.25; 16777217; ];})");
         auto precise_tree = read_tree(nested, format<CText>(), precise);
-        CHECK(precise_tree->genericData()->unknown_definitions->find("Extra")->suggested_type ==
+        CHECK(precise_tree->genericData()->m_pUnknownDefinitions->find("Extra")->m_pSuggestedType ==
               wide_list);
-        CHECK(precise_tree->genericProperties()[0].promoted->get<std::vector<double>>()[1] ==
+        CHECK(precise_tree->genericProperties()[0].m_pPromoted->get<std::vector<double>>()[1] ==
               16777217.0);
-        precise.promote_unknown_properties = false;
+        precise.m_promoteUnknownProperties = false;
         std::istringstream lossy(R"("Sample" {"Value" = 0;"Extra" = [1.25; 0.1;];})");
         auto opaque_tree = read_tree(lossy, format<CText>(), precise);
-        CHECK(!opaque_tree->genericData()->unknown_definitions->find("Extra")->suggested_type);
-        CHECK(!opaque_tree->genericProperties()[0].promoted);
+        CHECK(!opaque_tree->genericData()->m_pUnknownDefinitions->find("Extra")->m_pSuggestedType);
+        CHECK(!opaque_tree->genericProperties()[0].m_pPromoted);
         auto invalid = c;
-        invalid.unknown_property_candidates = [&](const CUnknownPropertySet&,
+        invalid.m_unknownPropertyCandidates = [&](const CUnknownPropertySet&,
                                                   const CUnknownProperty&, const CFormat&) {
             return memory::Vector<TypePtr>{integer, shared_object_type<CObject>()};
         };
@@ -365,7 +365,7 @@ int main() {
             rejected = true;
         }
         CHECK(rejected);
-        invalid.unknown_property_candidates =
+        invalid.m_unknownPropertyCandidates =
             [](const CUnknownPropertySet&, const CUnknownProperty&,
                const CFormat&) -> memory::Vector<TypePtr> { throw std::bad_alloc(); };
         rejected = false;

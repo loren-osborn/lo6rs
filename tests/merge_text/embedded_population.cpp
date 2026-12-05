@@ -23,14 +23,14 @@ void embedded_population(const std::string& known_forest, const CContext& known_
     auto check_embedded = [&](EmbeddedRoot& result, std::size_t count = 4) {
         CHECK(result.single.genericData());
         CHECK(result.nested[0]->genericData());
-        auto definitions = result.single.genericData()->unknown_definitions;
-        CHECK(definitions && definitions == result.nested[0]->genericData()->unknown_definitions);
-        CHECK(definitions->instance_count == count);
+        auto definitions = result.single.genericData()->m_pUnknownDefinitions;
+        CHECK(definitions && definitions == result.nested[0]->genericData()->m_pUnknownDefinitions);
+        CHECK(definitions->m_instanceCount == count);
         auto inferred_extra = definitions->find("Extra");
-        CHECK(inferred_extra && inferred_extra->observed_instances == 2 &&
-              inferred_extra->suggested_type == floating);
-        CHECK(result.single.genericProperties()[0].promoted->get<double>() == 12);
-        CHECK(result.nested[0]->genericProperties()[0].promoted->get<double>() == 2.5);
+        CHECK(inferred_extra && inferred_extra->m_observedInstances == 2 &&
+              inferred_extra->m_pSuggestedType == floating);
+        CHECK(result.single.genericProperties()[0].m_pPromoted->get<double>() == 12);
+        CHECK(result.nested[0]->genericProperties()[0].m_pPromoted->get<double>() == 2.5);
         CHECK(!result.nested[1] && !result.nested[2]->genericData());
         CHECK(!result.omitted.genericData());
     };
@@ -51,11 +51,11 @@ void embedded_population(const std::string& known_forest, const CContext& known_
     std::istringstream direct_input(direct_bytes);
     read_object(direct_input, direct, f, known_recovery);
     check_embedded(direct);
-    auto direct_definitions = direct.single.genericData()->unknown_definitions;
+    auto direct_definitions = direct.single.genericData()->m_pUnknownDefinitions;
     std::ostringstream direct_before;
     write_object(direct_before, direct, f, known_recovery);
     auto callback_failure = known_recovery;
-    callback_failure.unknown_property_candidates = [](const auto&, const auto&,
+    callback_failure.m_unknownPropertyCandidates = [](const auto&, const auto&,
                                                       const auto&) -> memory::Vector<TypePtr> {
         throw std::runtime_error("candidate policy failure");
     };
@@ -66,7 +66,7 @@ void embedded_population(const std::string& known_forest, const CContext& known_
     std::istringstream invalid_direct(changed_bytes);
     THROWS(read_object(invalid_direct, direct, f, callback_failure));
     CHECK(direct.single.value == 41);
-    CHECK(direct.single.genericData()->unknown_definitions == direct_definitions);
+    CHECK(direct.single.genericData()->m_pUnknownDefinitions == direct_definitions);
     check_embedded(direct);
     std::ostringstream direct_after;
     write_object(direct_after, direct, f, known_recovery);
@@ -95,20 +95,20 @@ void embedded_population(const std::string& known_forest, const CContext& known_
     std::istringstream mixed_input(mixed_forest);
     auto mixed = read_tree_section(mixed_input, mixed_forest.size(), f, known_recovery);
     auto& inline_root = dynamic_cast<EmbeddedRoot&>(*mixed.back());
-    auto shared_definitions = inline_root.single.genericData()->unknown_definitions;
-    CHECK(shared_definitions == mixed.front()->genericData()->unknown_definitions);
-    CHECK(shared_definitions->instance_count == 7);
-    CHECK(shared_definitions->find("Extra")->observed_instances == 4);
+    auto shared_definitions = inline_root.single.genericData()->m_pUnknownDefinitions;
+    CHECK(shared_definitions == mixed.front()->genericData()->m_pUnknownDefinitions);
+    CHECK(shared_definitions->m_instanceCount == 7);
+    CHECK(shared_definitions->find("Extra")->m_observedInstances == 4);
     auto original_value = inline_root.single.genericProperties().front();
     editor::CSession inline_editor;
     inline_editor.select(inline_root.single);
     inline_editor.editPromoted("Extra", 3.5);
-    CHECK(inline_root.single.genericProperties().front().promoted->get<double>() == 3.5);
+    CHECK(inline_root.single.genericProperties().front().m_pPromoted->get<double>() == 3.5);
     CHECK(inline_editor.undo());
     CHECK(inline_root.single.genericProperties().front() == original_value);
     EmbeddedRoot inline_copy = inline_root;
-    CHECK(inline_copy.single.genericData()->unknown_definitions == shared_definitions);
+    CHECK(inline_copy.single.genericData()->m_pUnknownDefinitions == shared_definitions);
     inline_editor.select(inline_copy.single);
     inline_editor.editPromoted("Extra", 4.5);
-    CHECK(inline_root.single.genericProperties().front().promoted->get<double>() == 12);
+    CHECK(inline_root.single.genericProperties().front().m_pPromoted->get<double>() == 12);
 }

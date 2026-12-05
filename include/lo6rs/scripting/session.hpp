@@ -58,11 +58,11 @@ public:
         converted.reserve(parameters.size());
         for (std::size_t i = 0; i < parameters.size(); ++i) {
             auto& p = parameters[i];
-            if (!p.type || p.internal_name.empty() || p.passing != Passing::VALUE ||
+            if (!p.type || p.m_internalName.empty() || p.passing != Passing::VALUE ||
                 p.type->kind() == TypeKind::VOID_TYPE)
                 throw std::invalid_argument("script callable requires named value parameters");
             for (std::size_t j = 0; j < i; ++j)
-                if (parameters[j].internal_name == p.internal_name)
+                if (parameters[j].m_internalName == p.m_internalName)
                     throw std::invalid_argument("duplicate callable parameter name");
             if (p.defaultValue) {
                 optional = true;

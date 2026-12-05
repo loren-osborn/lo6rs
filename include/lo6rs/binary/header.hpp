@@ -13,8 +13,8 @@ namespace lo6rs::serialization {
 // Offsets use canonical slots (strings, classes, objects, then extra sections).
 // A header component has a fixed extent for a compiled section inventory.
 struct CStreamBinaryHeader {
-    std::string magic;
-    std::uint32_t revision{};
+    std::string m_magic;
+    std::uint32_t m_revision{};
     std::uint32_t flags{};
     memory::Vector<std::uint64_t> offsets;
     std::uint64_t total{};
@@ -43,8 +43,8 @@ public:
         return StreamRepresentation::BINARY_ONLY;
     }
     void write(std::ostream& out, const CStreamBinaryHeader& h) const override {
-        detail::literal(out, h.magic);
-        detail::fixed_write(out, h.revision);
+        detail::literal(out, h.m_magic);
+        detail::fixed_write(out, h.m_revision);
         detail::fixed_write(out, h.flags);
         for (std::size_t i = 0; i < 3; ++i)
             detail::fixed_write(out, h.offsets.at(i));
@@ -57,8 +57,8 @@ public:
     }
     CStreamBinaryHeader read(std::istream& in, std::size_t extra) const override {
         CStreamBinaryHeader h;
-        h.magic = detail::sized_string_read(in, 4, 4, std::string{});
-        h.revision = detail::fixed_read<std::uint32_t>(in);
+        h.m_magic = detail::sized_string_read(in, 4, 4, std::string{});
+        h.m_revision = detail::fixed_read<std::uint32_t>(in);
         h.flags = detail::fixed_read<std::uint32_t>(in);
         for (std::size_t i = 0; i < 3; ++i)
             h.offsets.push_back(detail::fixed_read<std::uint64_t>(in));

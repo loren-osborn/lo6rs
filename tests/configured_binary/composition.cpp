@@ -19,25 +19,25 @@ void composition() {
         auto cfg = CBinaryConfiguration::dictionary();
         cfg.sections = order;
         cfg.integers = BinaryIntegerEncoding::ZIGZAG_VARUINT;
-        cfg.string_offsets = BinaryOffsetEncoding::FIXED64;
+        cfg.m_stringOffsets = BinaryOffsetEncoding::FIXED64;
         cfg.indices = BinaryIndexEncoding::FIXED32;
-        cfg.collection_counts = BinaryIndexEncoding::FIXED32;
-        cfg.framing = BinaryFieldFraming::POSITIONAL;
+        cfg.m_collectionCounts = BinaryIndexEncoding::FIXED32;
+        cfg.m_framing = BinaryFieldFraming::POSITIONAL;
         CCompiledBinaryFormat f(cfg);
         auto bytes = graph_bytes(f, a);
         auto g = load_graph(f, bytes);
         check_graph(g, a, b);
-        CHECK(inspect(f, bytes).section_offsets[binary_detail::slot(order.front())] == 44);
+        CHECK(inspect(f, bytes).m_sectionOffsets[binary_detail::slot(order.front())] == 44);
         CContext old_schema;
         old_schema.select(CEntry::staticClassInfo(), "old");
-        old_schema.unknown_fields = UnknownFieldPolicy::IGNORE;
+        old_schema.m_unknownFields = UnknownFieldPolicy::IGNORE;
         THROWS(load_graph(f, bytes, old_schema)); // cannot skip unknown positional payload
     }
     for (auto mode : {StringRepresentation::LENGTH32, StringRepresentation::LENGTH_VARUINT,
                       StringRepresentation::TERMINATED}) {
         auto cfg = CBinaryConfiguration::packed();
         cfg.strings = mode;
-        cfg.class_names = StringRepresentation::TERMINATED;
+        cfg.m_classNames = StringRepresentation::TERMINATED;
         CCompiledBinaryFormat f(cfg);
         if (mode == StringRepresentation::TERMINATED) {
             std::ostringstream destination;
@@ -51,8 +51,8 @@ void composition() {
     }
     auto mixed_config = CBinaryConfiguration::dictionary();
     mixed_config.strings = StringRepresentation::LENGTH_VARUINT;
-    mixed_config.schema_strings = StringRepresentation::TERMINATED;
-    mixed_config.class_names = StringRepresentation::DICTIONARY;
+    mixed_config.m_schemaStrings = StringRepresentation::TERMINATED;
+    mixed_config.m_classNames = StringRepresentation::DICTIONARY;
     CCompiledBinaryFormat mixed(mixed_config);
     auto mixed_bytes = graph_bytes(mixed, a);
     auto mixed_info = inspect(mixed, mixed_bytes);
@@ -60,16 +60,16 @@ void composition() {
     auto mixed_graph = load_graph(mixed, mixed_bytes);
     check_graph(mixed_graph, a, b);
     auto version_config = CBinaryConfiguration::packed();
-    version_config.schemas = BinarySchemaSource::VERSIONED_EXTERNAL;
-    version_config.class_versions.emplace("Entry", 42);
+    version_config.m_schemas = BinarySchemaSource::VERSIONED_EXTERNAL;
+    version_config.m_classVersions.emplace("Entry", 42);
     CCompiledBinaryFormat versioned(version_config);
     auto version_bytes = graph_bytes(versioned, a);
     auto version_graph = load_graph(versioned, version_bytes);
     check_graph(version_graph, a, b);
-    version_config.class_versions["Entry"] = 43;
+    version_config.m_classVersions["Entry"] = 43;
     THROWS(load_graph(CCompiledBinaryFormat(version_config), version_bytes));
-    version_config.class_versions.clear();
-    version_config.class_version = [](const CClassInfo&) { return 42; };
+    version_config.m_classVersions.clear();
+    version_config.m_classVersion = [](const CClassInfo&) { return 42; };
     auto supplied = load_graph(CCompiledBinaryFormat(version_config), version_bytes);
     check_graph(supplied, a, b);
     // Dictionary overhead is amortized with repeated strings.

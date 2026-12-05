@@ -105,12 +105,12 @@ int main() {
         CHECK(&s.selected() == &b);
         CHECK(memory::any_cast<int>(s.invoke("increment", {5})) == 80);
         CCommandModel model(s);
-        CHECK(model.execute("set health 81").keep_open);
+        CHECK(model.execute("set health 81").m_keepOpen);
         CHECK(b.health == 81);
         CHECK(model.execute("call increment 2").message == "83");
         CHECK(b.health == 83);
-        CHECK(model.execute("list").keep_open);
-        CHECK(!model.execute("quit").keep_open);
+        CHECK(model.execute("list").m_keepOpen);
+        CHECK(!model.execute("quit").m_keepOpen);
         CHECK(s.create("Node", "created").classInfo().name().m_programmatic == "Node");
         CHECK(s.selected().classInfo().name().m_human == "Node");
         CHECK(s.objectNames().size() == 3);

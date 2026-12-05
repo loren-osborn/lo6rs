@@ -53,13 +53,13 @@ constexpr unsigned forest_mode = 128u;
 constexpr unsigned binary_recovery_mode = 16u | 32u;
 CContext bounded() {
     CContext c;
-    c.max_string = 4096;
-    c.max_collection = 128;
-    c.max_depth = 16;
-    c.max_graph_bytes = 16384;
-    c.max_blob_bytes = 4096;
-    c.unknown_fields = UnknownFieldPolicy::PRESERVE;
-    c.allow_graph_class = [](const CClassInfo& cl) {
+    c.m_maxString = 4096;
+    c.m_maxCollection = 128;
+    c.m_maxDepth = 16;
+    c.m_maxGraphBytes = 16384;
+    c.m_maxBlobBytes = 4096;
+    c.m_unknownFields = UnknownFieldPolicy::PRESERVE;
+    c.m_allowGraphClass = [](const CClassInfo& cl) {
         return &cl == &FuzzNode::staticClassInfo() || &cl == &FuzzRoot::staticClassInfo();
     };
     return c;
@@ -77,21 +77,21 @@ bool exercise(const std::uint8_t* data, std::size_t size, std::string* failure =
     auto c = bounded();
     // Exercise provisional inference, bounded witness generation and coordinated
     // promotion on mutated unknown fields as well as opaque capture.
-    c.unknown_property_candidates = [](const auto&, const auto&, const auto&) {
+    c.m_unknownPropertyCandidates = [](const auto&, const auto&, const auto&) {
         static const auto integer = integer_type<std::int64_t>();
         static const auto floating = float_type<double>();
         static const auto string = string_type();
         static const auto sequence = sequence_type<double>(floating);
         return memory::Vector<TypePtr>{integer, floating, string, sequence};
     };
-    c.promote_unknown_properties = true;
+    c.m_promoteUnknownProperties = true;
     if (mode & 8)
-        c.object_identity = ObjectIdentityEncoding::ADDRESS32;
+        c.m_objectIdentity = ObjectIdentityEncoding::ADDRESS32;
     if (mode & 16)
         c.select(FuzzNode::staticClassInfo(), "old");
     if (mode & 32) {
         c.unknown_classes = UnknownClassPolicy::PRESERVE;
-        c.allow_unknown_graph_class = [](std::string_view, const CClassInfo& base) {
+        c.m_allowUnknownGraphClass = [](std::string_view, const CClassInfo& base) {
             return &base == &FuzzNode::staticClassInfo();
         };
     }
@@ -101,8 +101,8 @@ bool exercise(const std::uint8_t* data, std::size_t size, std::string* failure =
         // opaque recovery are separate entry points.
         if ((mode & 6) == 6) {
             c.unknown_classes = UnknownClassPolicy::REJECT;
-            c.unknown_fields = UnknownFieldPolicy::REJECT;
-            c.promote_unknown_properties = false;
+            c.m_unknownFields = UnknownFieldPolicy::REJECT;
+            c.m_promoteUnknownProperties = false;
             if ((mode & binary_recovery_mode) == binary_recovery_mode) {
                 c.profiles.clear();
                 const auto& binary = default_stream_binary();
@@ -185,7 +185,7 @@ std::vector<std::string> seeds(std::vector<std::string>& conflicting,
         for (unsigned addressed : {0u, 8u}) {
             auto c = bounded();
             if (addressed)
-                c.object_identity = ObjectIdentityEncoding::ADDRESS32;
+                c.m_objectIdentity = ObjectIdentityEncoding::ADDRESS32;
             std::ostringstream graph;
             write_graph(graph, root, *f, c);
             result.push_back(std::string(1, char(mode | 1 | addressed)) + graph.str());
@@ -195,7 +195,7 @@ std::vector<std::string> seeds(std::vector<std::string>& conflicting,
                 if (pos == std::string::npos)
                     throw std::runtime_error("no class name in graph");
                 auto selector = std::string(1, char(mode | 1 | addressed | 32));
-                if (f->inline_graph) {
+                if (f->m_pInlineGraph) {
                     // Every reference to the same identity carries its class label.
                     // Retain the old, definition-only rename as a rejection fixture.
                     auto inconsistent = future;
@@ -205,11 +205,11 @@ std::vector<std::string> seeds(std::vector<std::string>& conflicting,
                     // Rename only the first node, including its weak and shared
                     // aliases. The second node must remain a known Fuzz Node.
                     std::istringstream reference(future.substr(pos));
-                    auto ref = f->inline_graph->read_reference(reference, c);
+                    auto ref = f->m_pInlineGraph->read_reference(reference, c);
                     std::ostringstream before, after;
-                    f->inline_graph->write_reference(before, ref, c);
+                    f->m_pInlineGraph->write_reference(before, ref, c);
                     ref.name = "Future Node";
-                    f->inline_graph->write_reference(after, ref, c);
+                    f->m_pInlineGraph->write_reference(after, ref, c);
                     const auto old_token = before.str(), new_token = after.str();
                     std::size_t replaced = 0;
                     for (; (pos = future.find(old_token, pos)) != std::string::npos;
@@ -261,7 +261,7 @@ std::vector<std::string> seeds(std::vector<std::string>& conflicting,
         const auto& f = default_stream_binary();
         constexpr unsigned selector = 6;
         auto c = bounded();
-        c.unknown_fields = UnknownFieldPolicy::REJECT;
+        c.m_unknownFields = UnknownFieldPolicy::REJECT;
         FuzzNode node;
         result.push_back(std::string(1, char(selector)) + f.encodeObject(node, c));
         auto old = c;
@@ -275,7 +275,7 @@ std::vector<std::string> seeds(std::vector<std::string>& conflicting,
         for (unsigned addressed : {0u, 8u}) {
             auto options = c;
             if (addressed)
-                options.object_identity = ObjectIdentityEncoding::ADDRESS32;
+                options.m_objectIdentity = ObjectIdentityEncoding::ADDRESS32;
             std::ostringstream out;
             f.write_graph(out, root, options);
             result.push_back(std::string(1, char(selector | 1 | addressed)) + out.str());
@@ -307,7 +307,7 @@ std::vector<std::string> seeds(std::vector<std::string>& conflicting,
         b->link = a;
         for (auto identity :
              {ObjectIdentityEncoding::SEQUENTIAL, ObjectIdentityEncoding::ADDRESS32}) {
-            future.object_identity = identity;
+            future.m_objectIdentity = identity;
             std::ostringstream future_graph;
             f.write_graph(future_graph, root, future);
             result.push_back(

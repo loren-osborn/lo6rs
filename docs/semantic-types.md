@@ -273,7 +273,7 @@ color space is unspecified. A named palette resource can be modeled separately
 in the consumer class. Empty dimensions must both be zero. No native texture,
 renderer or SDK handle is part of persistent data.
 
-`CContext::max_blob_bytes` (default 16 MiB) bounds bulk values and the combined
+`CContext::m_maxBlobBytes` (default 16 MiB) bounds bulk values and the combined
 image pixels/palette, independently of ordinary sequence counts. Hex fallback
 also respects `max_string` (two characters per byte). Reads check dimensional
 arithmetic and byte limits before allocating and validate exact payload size,

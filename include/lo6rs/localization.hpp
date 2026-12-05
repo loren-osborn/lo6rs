@@ -61,7 +61,7 @@ template <class F> struct CCodec<localization::CLocalizedString, F> {
 namespace lo6rs::localization {
 struct CTranslationEntry {
     CLocalizedString key;
-    std::string translated;
+    std::string m_translated;
 };
 } // namespace lo6rs::localization
 namespace lo6rs::serialization {
@@ -73,7 +73,7 @@ template <class F> struct CCodec<localization::CTranslationEntry, F> {
         CCodec<localization::CLocalizedString, F>::write(out, entry.key, c);
         F::field_end_write(out);
         F::field_write(out, "Translation");
-        CCodec<std::string, F>::write(out, entry.translated, c);
+        CCodec<std::string, F>::write(out, entry.m_translated, c);
         F::field_end_write(out);
         F::end_write(out);
     }
@@ -226,7 +226,7 @@ public:
             static_cast<ConfiguredFormats*>(nullptr), f, in, c);
         CLanguagePack next;
         for (auto& entry : entries)
-            next.add(std::move(entry.key), std::move(entry.translated));
+            next.add(std::move(entry.key), std::move(entry.m_translated));
         m_translations.swap(next.m_translations);
     }
 };

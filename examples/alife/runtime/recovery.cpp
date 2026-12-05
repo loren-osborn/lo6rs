@@ -19,16 +19,16 @@ void recover_game(const fs::path& input, const fs::path& output) {
     require(bool(in), "cannot open recovery input");
     require(fs::file_size(input) <= max_save_bytes, "input too large");
     auto c = context();
-    c.allow_unknown_graph_class = [](std::string_view name, const CClassInfo& base) {
+    c.m_allowUnknownGraphClass = [](std::string_view name, const CClassInfo& base) {
         return behavior_definition(name, true) && &base == &Creature::staticClassInfo();
     };
     c.unknown_classes = UnknownClassPolicy::PRESERVE;
-    c.unknown_fields = UnknownFieldPolicy::PRESERVE;
-    c.unknown_property_candidates = [](const CUnknownPropertySet&, const CUnknownProperty&,
+    c.m_unknownFields = UnknownFieldPolicy::PRESERVE;
+    c.m_unknownPropertyCandidates = [](const CUnknownPropertySet&, const CUnknownProperty&,
                                        const CFormat&) -> memory::Vector<TypePtr> {
         return {boolean_type(), integer_type<int>(), string_type()};
     };
-    c.promote_unknown_properties = true;
+    c.m_promoteUnknownProperties = true;
     auto graph = read_graph_permissive<Creature>(in, format<CText>(), c);
     in >> std::ws;
     require(in.peek() == EOF, "trailing file data");
@@ -38,21 +38,21 @@ void recover_game(const fs::path& input, const fs::path& output) {
     require(!graph.unknown_classes().empty(), "no unresolved behavior classes");
     for (std::size_t i = 0; i < graph.size(); ++i) {
         const auto& object = graph.at(i);
-        if (auto data = object.genericData(); data && data->unknown_class_name)
-            require(object.genericData() && object.genericData()->unknown_class_name,
+        if (auto data = object.genericData(); data && data->m_unknownClassName)
+            require(object.genericData() && object.genericData()->m_unknownClassName,
                     "unexpected directly serialized placeholder");
     }
     for (const auto& set : graph.unknownPropertySets())
-        require(set->unresolved_class, "unexpected unknown property on native class");
+        require(set->m_unresolvedClass, "unexpected unknown property on native class");
     for (const auto& cls : graph.unknown_classes()) {
         std::cout << "soft error: unresolved class " << cls->name()
-                  << " instances=" << cls->definitions->instance_count << '\n';
+                  << " instances=" << cls->definitions->m_instanceCount << '\n';
         for (const auto& p : cls->definitions->properties)
-            std::cout << "  property " << p.name << " samples=" << p.observed_instances
-                      << (p.suggested_type ? " promoted" : " opaque") << '\n';
+            std::cout << "  property " << p.name << " samples=" << p.m_observedInstances
+                      << (p.m_pSuggestedType ? " promoted" : " opaque") << '\n';
     }
     std::ostringstream out(std::ios::binary);
-    c.object_identity = graph.identityEncoding();
+    c.m_objectIdentity = graph.identityEncoding();
     write_graph(out, graph, format<CText>(), c);
     write_new(output, out.str());
 }

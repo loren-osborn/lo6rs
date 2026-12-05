@@ -12,19 +12,19 @@ class CGenericParser {
     const CContext& m_context;
     std::size_t m_bytes{}, m_nodes{};
     char take() {
-        if (m_bytes >= m_context.max_string)
+        if (m_bytes >= m_context.m_maxString)
             throw CError("opaque value byte limit exceeded");
         ++m_bytes;
         return get(m_in);
     }
     CGenericValue node(CGenericValue::Kind kind) {
-        if (m_nodes >= m_context.max_collection)
+        if (m_nodes >= m_context.m_maxCollection)
             throw CError("opaque value node limit exceeded");
         ++m_nodes;
         return {kind, {}, {}};
     }
     CGenericValue group(CGenericValue::Kind kind, char close, std::size_t depth) {
-        if (depth >= m_context.max_depth)
+        if (depth >= m_context.m_maxDepth)
             throw CError("opaque value depth limit exceeded");
         auto result = node(kind);
         while (true) {
@@ -49,20 +49,20 @@ class CGenericParser {
                                                 depth + 1));
             } else if (ch == '"') {
                 auto q = node(CGenericValue::Kind::QUOTED);
-                q.spelling += take();
+                q.m_spelling += take();
                 for (;;) {
                     auto c = take();
-                    q.spelling += c;
+                    q.m_spelling += c;
                     if (c == '"')
                         break;
                     if (c == '\\')
-                        q.spelling += take();
+                        q.m_spelling += take();
                 }
                 result.children.push_back(std::move(q));
             } else {
                 auto text = node(CGenericValue::Kind::FRAGMENT);
                 do {
-                    text.spelling += take();
+                    text.m_spelling += take();
                     ch = m_in.peek();
                 } while (ch != EOF && ch != close && ch != '{' && ch != '[' && ch != '(' &&
                          ch != '}' && ch != ']' && ch != ')' && ch != '"');
@@ -85,9 +85,9 @@ public:
 // Normalize sign, significant digits and base-ten exponent. Negative zero
 // is kept distinct because a floating candidate can preserve that evidence.
 struct CDecimalEvidence {
-    bool negative{};
-    memory::String digits;
-    std::int64_t exponent{};
+    bool m_negative{};
+    memory::String m_digits;
+    std::int64_t m_exponent{};
     bool operator==(const CDecimalEvidence&) const = default;
 };
 inline std::optional<CDecimalEvidence> decimal_evidence(std::string_view token) {
@@ -95,7 +95,7 @@ inline std::optional<CDecimalEvidence> decimal_evidence(std::string_view token) 
     if (token.empty())
         return std::nullopt;
     if (token.front() == '-' || token.front() == '+') {
-        result.negative = token.front() == '-';
+        result.m_negative = token.front() == '-';
         token.remove_prefix(1);
     }
     bool point = false;
@@ -107,7 +107,7 @@ inline std::optional<CDecimalEvidence> decimal_evidence(std::string_view token) 
     while (!token.empty()) {
         char ch = token.front();
         if (ch >= '0' && ch <= '9') {
-            result.digits.push_back(ch);
+            result.m_digits.push_back(ch);
             if (point)
                 ++fraction;
         } else if (ch == '.' && !point) {
@@ -117,7 +117,7 @@ inline std::optional<CDecimalEvidence> decimal_evidence(std::string_view token) 
         }
         token.remove_prefix(1);
     }
-    if (result.digits.empty())
+    if (result.m_digits.empty())
         return std::nullopt;
     if (!token.empty()) {
         if (token.front() != 'e' && token.front() != 'E')
@@ -131,21 +131,21 @@ inline std::optional<CDecimalEvidence> decimal_evidence(std::string_view token) 
         if (token.empty())
             return std::nullopt;
         auto pEnd = token.data() + token.size();
-        auto r = std::from_chars(token.data(), pEnd, result.exponent);
-        if (r.ec != std::errc{} || r.ptr != pEnd || result.exponent < -bound ||
-            result.exponent > bound)
+        auto r = std::from_chars(token.data(), pEnd, result.m_exponent);
+        if (r.ec != std::errc{} || r.ptr != pEnd || result.m_exponent < -bound ||
+            result.m_exponent > bound)
             return std::nullopt;
     }
-    auto first = result.digits.find_first_not_of('0');
+    auto first = result.m_digits.find_first_not_of('0');
     if (first == memory::String::npos) {
-        result.digits = "0";
-        result.exponent = 0;
+        result.m_digits = "0";
+        result.m_exponent = 0;
         return result;
     }
-    auto last = result.digits.find_last_not_of('0');
-    result.exponent += static_cast<std::int64_t>(result.digits.size() - 1 - last) - fraction;
-    result.digits.erase(last + 1);
-    result.digits.erase(0, first);
+    auto last = result.m_digits.find_last_not_of('0');
+    result.m_exponent += static_cast<std::int64_t>(result.m_digits.size() - 1 - last) - fraction;
+    result.m_digits.erase(last + 1);
+    result.m_digits.erase(0, first);
     return result;
 }
 inline bool evidence_space(char ch) {
@@ -191,7 +191,7 @@ inline bool text_candidate_equivalent(const CRuntimeValue&, std::string_view ori
             continue;
         if (a.front() == '"' && b.front() == '"') {
             std::istringstream left{std::string(a)}, right{std::string(b)};
-            if (quoted_read(left, c.max_string) == quoted_read(right, c.max_string))
+            if (quoted_read(left, c.m_maxString) == quoted_read(right, c.m_maxString))
                 continue;
         } else {
             auto x = decimal_evidence(a), y = decimal_evidence(b);

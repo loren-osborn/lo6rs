@@ -55,7 +55,7 @@ void AssetHeaderBinary::tree_embedded_parameters_read(std::istream& in, CObject&
 static std::size_t asset_preview_size(const alife::Level& level, const CContext& c) {
     check_asset_dimensions(level.width, level.height);
     auto size = static_cast<std::size_t>(level.width) * level.height;
-    if (size > c.max_collection || size > c.max_graph_bytes)
+    if (size > c.m_maxCollection || size > c.m_maxGraphBytes)
         throw CError("ALife asset preview limit exceeded");
     return size;
 }

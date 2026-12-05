@@ -14,24 +14,24 @@ inline memory::Vector<CInlineGraphRecord> read_graph_records(std::istream& in, c
                                                             const CContext& c,
                                                             const CGraphOperationPlan& plan) {
     auto records = [&]() -> memory::Vector<CInlineGraphRecord> {
-        switch (plan.envelope) {
+        switch (plan.m_envelope) {
         case GraphEnvelope::INLINE_DEFINITIONS:
-            return f.inline_graph->read_document(in, c);
+            return f.m_pInlineGraph->m_pReadDocument(in, c);
         case GraphEnvelope::COMPONENT_RECORDS:
         case GraphEnvelope::COMPONENT_STREAMED:
-            return c.stream_graph_envelope->read(in, f, c);
+            return c.m_pStreamGraphEnvelope->read(in, f, c);
         case GraphEnvelope::FORMAT_RECORDS:
-            return f.graph_envelope_read(in, c);
+            return f.m_pGraphEnvelopeRead(in, c);
         case GraphEnvelope::POSITIONAL_TABLE:
             return read_graph_table(in, f, c);
         }
         throw CError("invalid graph envelope plan");
     }();
     const bool staged_records = plan.stagedBodies();
-    if (records.empty() || records.size() > c.max_collection)
+    if (records.empty() || records.size() > c.m_maxCollection)
         throw CError("invalid graph node count");
-    auto remaining = c.max_graph_bytes;
-    auto inline_headers = c.max_graph_bytes;
+    auto remaining = c.m_maxGraphBytes;
+    auto inline_headers = c.m_maxGraphBytes;
     auto charge = [](std::size_t& budget, std::size_t size) {
         if (size > budget)
             throw CError("graph envelope staging limit exceeded");
@@ -40,11 +40,11 @@ inline memory::Vector<CInlineGraphRecord> read_graph_records(std::istream& in, c
     for (const auto& record : records) {
         if (!staged_records && !record.body.empty())
             throw CError("streamed graph envelope supplied a staged body");
-        if (record.reference.name.empty() || record.reference.name.size() > c.max_string ||
+        if (record.reference.name.empty() || record.reference.name.size() > c.m_maxString ||
             record.reference.identity.empty() ||
             (!plan.inlineDefinitions() &&
-             (staged_records || c.object_identity != ObjectIdentityEncoding::SEQUENTIAL) &&
-             record.reference.identity.size() > c.max_string))
+             (staged_records || c.m_objectIdentity != ObjectIdentityEncoding::SEQUENTIAL) &&
+             record.reference.identity.size() > c.m_maxString))
             throw CError("invalid graph envelope name or identity");
         if (!staged_records)
             continue;

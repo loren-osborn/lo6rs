@@ -18,17 +18,17 @@ inline std::string graph_id(std::size_t i) {
 }
 inline void graph_identity_write(std::ostream& s, const std::string& id, const CFormat& f,
                                  const CContext& c) {
-    if (c.object_identity == ObjectIdentityEncoding::ADDRESS32)
+    if (c.m_objectIdentity == ObjectIdentityEncoding::ADDRESS32)
         write_dispatch(static_cast<ConfiguredFormats*>(nullptr), f, s, address_identity(id), c);
     else
         graph_string(s, id, f, c);
 }
 inline std::string graph_identity_read(std::istream& s, const CFormat& f, const CContext& c) {
-    if (c.read_graph_reference)
-        return c.read_graph_reference(s, c);
-    if (f.graph_reference_read)
-        return f.graph_reference_read(s, c);
-    if (c.object_identity == ObjectIdentityEncoding::ADDRESS32) {
+    if (c.m_readGraphReference)
+        return c.m_readGraphReference(s, c);
+    if (f.m_pGraphReferenceRead)
+        return f.m_pGraphReferenceRead(s, c);
+    if (c.m_objectIdentity == ObjectIdentityEncoding::ADDRESS32) {
         auto n = read_dispatch<std::uint32_t>(static_cast<ConfiguredFormats*>(nullptr), f, s, c);
         return n ? std::to_string(n) : std::string{};
     }
@@ -42,15 +42,15 @@ inline void write_graph_table(std::ostream& out, std::span<const CInlineGraphRec
     f.field_write(out, "Classes");
     table_count_write(out, f, records.size(), c);
     for (const auto& record : records) {
-        if (f.type == typeid(CBinary) && c.binary_document)
-            c.binary_document->writeClass(out, record.reference.name, c);
+        if (f.type == typeid(CBinary) && c.m_pBinaryDocument)
+            c.m_pBinaryDocument->writeClass(out, record.reference.name, c);
         else
             graph_string(out, record.reference.name, f, c);
         f.sequence_item_write(out);
     }
     f.sequence_end_write(out);
     f.field_end_write(out);
-    if (c.object_identity == ObjectIdentityEncoding::ADDRESS32) {
+    if (c.m_objectIdentity == ObjectIdentityEncoding::ADDRESS32) {
         f.field_write(out, "Identities");
         table_count_write(out, f, records.size(), c);
         for (const auto& record : records) {
@@ -77,18 +77,18 @@ inline memory::Vector<CInlineGraphRecord> read_graph_table(std::istream& in, con
     f.begin_read(in);
     f.field_read(in, "Classes");
     const auto n = table_count_read(in, f, c);
-    if (!n || n > c.max_collection)
+    if (!n || n > c.m_maxCollection)
         throw CError("invalid graph node count");
     memory::Vector<CInlineGraphRecord> records(n);
     for (auto& record : records) {
-        record.reference.name = f.type == typeid(CBinary) && c.binary_document
-                                    ? c.binary_document->readClass(in, c)
+        record.reference.name = f.type == typeid(CBinary) && c.m_pBinaryDocument
+                                    ? c.m_pBinaryDocument->readClass(in, c)
                                     : graph_string(in, f, c);
         f.sequence_item_read(in);
     }
     f.sequence_end_read(in);
     f.field_end_read(in);
-    if (c.object_identity == ObjectIdentityEncoding::ADDRESS32) {
+    if (c.m_objectIdentity == ObjectIdentityEncoding::ADDRESS32) {
         f.field_read(in, "Identities");
         if (table_count_read(in, f, c) != n)
             throw CError("graph identity count mismatch");

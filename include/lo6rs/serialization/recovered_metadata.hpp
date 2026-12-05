@@ -9,17 +9,17 @@ inline RecoveredMetadata recover_metadata(const CUnknownPropertySet& definition,
                                           const CUnknownProperty* pProperty, const CFormat& f,
                                           const CContext& c, std::size_t& remaining) {
     RecoveredMetadata result;
-    if (!c.capture_unknown_metadata)
+    if (!c.m_captureUnknownMetadata)
         return result;
-    auto values = c.capture_unknown_metadata(definition, pProperty, f);
-    if (values.size() > c.max_collection)
+    auto values = c.m_captureUnknownMetadata(definition, pProperty, f);
+    if (values.size() > c.m_maxCollection)
         throw CError("metadata entry limit exceeded");
     memory::UnorderedMap<std::string_view, std::size_t> counts;
     for (auto& value : values) {
-        if (value.key.size() > c.max_string || value.key.size() > remaining)
+        if (value.key.size() > c.m_maxString || value.key.size() > remaining)
             throw CError("metadata key limit exceeded");
         remaining -= value.key.size();
-        if (value.bytes.size() > c.max_string || value.bytes.size() > remaining)
+        if (value.bytes.size() > c.m_maxString || value.bytes.size() > remaining)
             throw CError("metadata value byte limit exceeded");
         remaining -= value.bytes.size();
         ++counts[value.key];
@@ -36,17 +36,17 @@ inline RecoveredMetadata recover_metadata(const CUnknownPropertySet& definition,
             entry.status = RecoveredMetadataStatus::DUPLICATE_KEY;
         else if (!type)
             entry.status = RecoveredMetadataStatus::UNKNOWN_KEY;
-        else if (value.interpreted.has_value() ||
+        else if (value.m_interpreted.has_value() ||
                  (f.complete_generic_value && f.read_generic && f.write_generic &&
-                  value_candidate(*type->type, c.max_depth))) {
+                  value_candidate(*type->type, c.m_maxDepth))) {
             try {
                 auto interpreted =
-                    value.interpreted.has_value()
-                        ? value.interpreted
+                    value.m_interpreted.has_value()
+                        ? value.m_interpreted
                         : decode_generic_candidate(
                               *type->type, parse_generic_value(value.bytes, f, probe), f, probe);
                 type->type->validateBoxed(interpreted);
-                entry.validated =
+                entry.m_validated =
                     CMetadataValue{value.key, type->type->copyBoxed(interpreted), type->type};
                 entry.status = RecoveredMetadataStatus::VALID;
             } catch (const CError&) {
@@ -63,7 +63,7 @@ inline RecoveredMetadata recover_metadata(const CUnknownPropertySet& definition,
         }
         // The independent interpreted value is an input aid, not retained
         // as a second unvalidated native value or owning reference.
-        entry.source.interpreted.reset();
+        entry.source.m_interpreted.reset();
         result.push_back(std::move(entry));
     }
     return result;

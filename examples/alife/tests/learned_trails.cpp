@@ -21,7 +21,7 @@ void test_learned_trails() {
                 "dynamic learned trait reconstructed as unknown data");
         const int p = cell(*branch->level, learner.x, learner.y);
         const int q = p + 1;
-        branch->trails.pixels.bytes[q] = 80;
+        branch->trails.m_pixels.bytes[q] = 80;
         {
             editor::CSession edit;
             edit.select(learner);

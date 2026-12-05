@@ -40,7 +40,7 @@ template <class M> auto sorted_entries(const M& values) {
 template <class M, class KeyWriter, class ValueWriter>
 void write_associative(std::ostream& out, const M& values, const CFormat& f, const CContext& c,
                        KeyWriter key, ValueWriter value) {
-    if (values.size() > c.max_collection || (!values.empty() && c.max_collection < 2))
+    if (values.size() > c.m_maxCollection || (!values.empty() && c.m_maxCollection < 2))
         throw CError("associative collection limit exceeded");
     auto entry = c.sequenceElement();
     auto item = entry.sequenceElement();
@@ -65,10 +65,10 @@ void read_associative(std::istream& in, const CFormat& f, const CContext& c, Key
                       ValueReader value, Insert insert) {
     auto entry = c.sequenceElement();
     auto item = entry.sequenceElement();
-    auto outer = sequence_reader(in, f, c.max_collection, c);
+    auto outer = sequence_reader(in, f, c.m_maxCollection, c);
     while (outer.next()) {
         outer.beginItem();
-        if (c.max_collection < 2)
+        if (c.m_maxCollection < 2)
             throw CError("associative entry limit exceeded");
         auto pair = sequence_reader(in, f, 2, entry);
         if (!pair.next())

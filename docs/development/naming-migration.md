@@ -972,3 +972,162 @@ The configured binary, stream components, generated bridges, compositional
 types, editor, formats, graph, catalogs, scripting and runtime-value GCC
 regressions passed (10/10); the ALife demo compiled. The complete parent
 regression matrix remains outstanding.
+
+## Public configuration, context and descriptor fields
+
+The next tranche applies the member and pointer conventions to distinctive
+aggregate field spellings across serialization configuration, operation
+contexts, unknown-property metadata, and format callbacks. References were
+resolved from sampled compiler translation units, with access-only fallback
+for distinctive field names. Shared method and free-function spellings were
+left for separate migration.
+
+| Previous field | Current field |
+| --- | --- |
+| `allow_graph_class` | `m_allowGraphClass` |
+| `allow_unknown_graph_class` | `m_allowUnknownGraphClass` |
+| `assignment` | `m_assignment` |
+| `binary_document` | `m_pBinaryDocument` |
+| `candidate_value_equivalent` | `m_pCandidateValueEquivalent` |
+| `capture_unknown_metadata` | `m_captureUnknownMetadata` |
+| `class_names` | `m_classNames` |
+| `class_version` | `m_classVersion` |
+| `class_versions` | `m_classVersions` |
+| `closing` | `m_closing` |
+| `codec_format` | `m_pCodecFormat` |
+| `collection_close` | `m_collectionClose` |
+| `collection_component` | `m_pCollectionComponent` |
+| `collection_counts` | `m_collectionCounts` |
+| `collection_open` | `m_collectionOpen` |
+| `collections` | `m_pCollections` |
+| `components` | `m_components` |
+| `const_objects` | `m_constObjects` |
+| `count_component` | `m_pCountComponent` |
+| `declared_class` | `m_pDeclaredClass` |
+| `defer_unknown_population` | `m_deferUnknownPopulation` |
+| `definition_separator` | `m_pDefinitionSeparator` |
+| `depth` | `m_depth` |
+| `describe_type` | `m_describeType` |
+| `digits` | `m_digits` |
+| `discover_object` | `m_discoverObject` |
+| `enum_names` | `m_enumNames` |
+| `envelope` | `m_envelope` |
+| `evolution` | `m_evolution` |
+| `exponent` | `m_exponent` |
+| `extra_names` | `m_extraNames` |
+| `extra_section_offsets` | `m_extraSectionOffsets` |
+| `extra_sections` | `m_extraSections` |
+| `field_component` | `m_pFieldComponent` |
+| `field_end` | `m_pFieldEnd` |
+| `field_layout` | `m_pFieldLayout` |
+| `field_payload_read` | `m_pFieldPayloadRead` |
+| `field_payload_write` | `m_pFieldPayloadWrite` |
+| `fixed_bytes` | `m_fixedBytes` |
+| `framing` | `m_framing` |
+| `from_script` | `m_fromScript` |
+| `graph_allocate_identity` | `m_pGraphAllocateIdentity` |
+| `graph_body_read` | `m_pGraphBodyRead` |
+| `graph_body_write` | `m_pGraphBodyWrite` |
+| `graph_construct_read` | `m_pGraphConstructRead` |
+| `graph_envelope` | `m_pGraphEnvelope` |
+| `graph_envelope_read` | `m_pGraphEnvelopeRead` |
+| `graph_envelope_write` | `m_pGraphEnvelopeWrite` |
+| `graph_identity_context` | `m_graphIdentityContext` |
+| `graph_parameters_write` | `m_pGraphParametersWrite` |
+| `graph_reference_read` | `m_pGraphReferenceRead` |
+| `graph_reference_write` | `m_pGraphReferenceWrite` |
+| `header_component` | `m_pHeaderComponent` |
+| `header_spelling` | `m_headerSpelling` |
+| `hinted` | `m_hinted` |
+| `indentation` | `m_indentation` |
+| `inline_graph` | `m_pInlineGraph` |
+| `instance_count` | `m_instanceCount` |
+| `internal_name` | `m_internalName` |
+| `interpreted` | `m_interpreted` |
+| `keep_open` | `m_keepOpen` |
+| `legacy_resource_name_domain` | `m_legacyResourceNameDomain` |
+| `legacy_resource_names` | `m_legacyResourceNames` |
+| `load_graph_class` | `m_loadGraphClass` |
+| `m_integers` | `m_pIntegers` |
+| `magic` | `m_magic` |
+| `max_blob_bytes` | `m_maxBlobBytes` |
+| `max_collection` | `m_maxCollection` |
+| `max_depth` | `m_maxDepth` |
+| `max_graph_bytes` | `m_maxGraphBytes` |
+| `max_string` | `m_maxString` |
+| `missing_required_metadata` | `m_missingRequiredMetadata` |
+| `native_class` | `m_pNativeClass` |
+| `negative` | `m_negative` |
+| `new_field` | `m_pNewField` |
+| `object_close` | `m_objectClose` |
+| `object_identity` | `m_objectIdentity` |
+| `object_ids` | `m_objectIds` |
+| `object_open` | `m_objectOpen` |
+| `observed_instances` | `m_observedInstances` |
+| `opaque_context` | `m_opaqueContext` |
+| `palette` | `m_palette` |
+| `pixels` | `m_pixels` |
+| `promote_unknown_properties` | `m_promoteUnknownProperties` |
+| `promoted` | `m_pPromoted` |
+| `purging` | `m_purging` |
+| `queued` | `m_queued` |
+| `read_dependencies` | `m_readDependencies` |
+| `read_document` | `m_pReadDocument` |
+| `read_graph_reference` | `m_readGraphReference` |
+| `read_identity` | `m_pReadIdentity` |
+| `read_object_edge` | `m_readObjectEdge` |
+| `read_object_value` | `m_readObjectValue` |
+| `read_space` | `m_pReadSpace` |
+| `require_original_graph_for_opaque` | `m_requireOriginalGraphForOpaque` |
+| `resolve_object` | `m_resolveObject` |
+| `resource_names` | `m_resourceNames` |
+| `revision` | `m_revision` |
+| `roles` | `m_roles` |
+| `schema_strings` | `m_schemaStrings` |
+| `schemas` | `m_schemas` |
+| `section_offsets` | `m_sectionOffsets` |
+| `section_order` | `m_sectionOrder` |
+| `sequence_begin_context_read` | `m_pSequenceBeginContextRead` |
+| `sequence_begin_context_write` | `m_pSequenceBeginContextWrite` |
+| `sequence_depth` | `m_sequenceDepth` |
+| `sequence_item_prefix_read` | `m_pSequenceItemPrefixRead` |
+| `sequence_item_prefix_write` | `m_pSequenceItemPrefixWrite` |
+| `settings` | `m_settings` |
+| `signedness` | `m_signedness` |
+| `spelling` | `m_spelling` |
+| `stream_collections` | `m_pStreamCollections` |
+| `stream_graph_envelope` | `m_pStreamGraphEnvelope` |
+| `stream_provenance` | `m_pStreamProvenance` |
+| `stream_text_syntax` | `m_pStreamTextSyntax` |
+| `stream_values` | `m_pStreamValues` |
+| `string_offsets` | `m_stringOffsets` |
+| `suggested_type` | `m_pSuggestedType` |
+| `to_script` | `m_toScript` |
+| `translated` | `m_translated` |
+| `tree_body_read` | `m_pTreeBodyRead` |
+| `tree_body_write` | `m_pTreeBodyWrite` |
+| `tree_class_context_read` | `m_pTreeClassContextRead` |
+| `tree_class_context_write` | `m_pTreeClassContextWrite` |
+| `tree_construct_read` | `m_pTreeConstructRead` |
+| `tree_embedded_parameters_read` | `m_pTreeEmbeddedParametersRead` |
+| `tree_parameters_write` | `m_pTreeParametersWrite` |
+| `type_owner` | `m_pTypeOwner` |
+| `unknown_base` | `m_pUnknownBase` |
+| `unknown_base_for` | `m_unknownBaseFor` |
+| `unknown_class` | `m_pUnknownClass` |
+| `unknown_class_name` | `m_unknownClassName` |
+| `unknown_definitions` | `m_pUnknownDefinitions` |
+| `unknown_fallback` | `m_unknownFallback` |
+| `unknown_fields` | `m_unknownFields` |
+| `unknown_property_candidates` | `m_unknownPropertyCandidates` |
+| `unknown_root_base` | `m_pUnknownRootBase` |
+| `unresolved_class` | `m_unresolvedClass` |
+| `validated` | `m_validated` |
+| `value_components` | `m_valueComponents` |
+| `write_object_edge` | `m_writeObjectEdge` |
+| `write_opaque_graph_reference` | `m_writeOpaqueGraphReference` |
+
+All twelve rebuilt GCC regressions passed, including the configured binary,
+stream components, contextual-sequence and framed unknown-value suites. The
+ALife demo compiled. The eighteen representative Clang syntax checks passed
+(with the correct configuration header for each specialized format).

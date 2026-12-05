@@ -139,7 +139,7 @@ int main() {
         read_object(historical, target, f, legacy);
         CHECK(target.first == std::vector<int>{8});
         CContext limited;
-        limited.max_collection = 1;
+        limited.m_maxCollection = 1;
         std::istringstream too_many(expected);
         THROWS(read_tree(too_many, f, limited));
         std::ostringstream no_partial;
@@ -285,7 +285,7 @@ int main() {
         malformed[derived_offset + 1] = char(12);
         THROWS(read_header(malformed));
         CContext denied;
-        denied.allow_graph_class = [](const CClassInfo& cls) {
+        denied.m_allowGraphClass = [](const CClassInfo& cls) {
             return &cls != &Item::staticClassInfo();
         };
         THROWS(read_header(expected, denied));

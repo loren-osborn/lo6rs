@@ -26,13 +26,13 @@ struct ContextualSequence : CBinary {
         if (!c.field.name.empty() && (!c.field.owner || !c.field.type || !c.field.property))
             throw CError("missing field descriptor");
         detail::put(s, tag(c));
-        detail::put(s, static_cast<char>(c.field.sequence_depth));
+        detail::put(s, static_cast<char>(c.field.m_sequenceDepth));
         detail::put(s, static_cast<char>(index));
     }
     template <class C>
     static void sequence_item_prefix_read(std::istream& s, const C& c, std::size_t index) {
         if (detail::get(s) != tag(c) ||
-            detail::get(s) != static_cast<char>(c.field.sequence_depth) ||
+            detail::get(s) != static_cast<char>(c.field.m_sequenceDepth) ||
             detail::get(s) != static_cast<char>(index))
             throw CError("incorrect contextual item prefix");
     }
@@ -61,12 +61,12 @@ struct ContextualCount : CBinary {
     static constexpr std::string_view label = "Contextual count";
     static void sequence_begin_context_write(std::ostream& s, std::size_t n, const CContext& c) {
         detail::put(s, ContextualSequence::tag(c));
-        detail::put(s, static_cast<char>(c.field.sequence_depth));
+        detail::put(s, static_cast<char>(c.field.m_sequenceDepth));
         CBinary::sequence_begin_write(s, n);
     }
     static std::size_t sequence_begin_context_read(std::istream& s, const CContext& c) {
         if (detail::get(s) != ContextualSequence::tag(c) ||
-            detail::get(s) != static_cast<char>(c.field.sequence_depth))
+            detail::get(s) != static_cast<char>(c.field.m_sequenceDepth))
             throw CError("incorrect contextual count prefix");
         return CBinary::sequence_begin_read(s);
     }
@@ -105,7 +105,7 @@ struct ImpliedClass : CBinary {
     template <class B>
     static std::string tree_class_context_read(std::istream& s, const B* base, const CContext& c) {
         if (!base)
-            return CBinary::stringRead(s, c.max_string);
+            return CBinary::stringRead(s, c.m_maxString);
         if (!c.field.owner || !c.field.property)
             throw CError("missing header field scope");
         switch (detail::get(s)) {
@@ -114,7 +114,7 @@ struct ImpliedClass : CBinary {
         case 1:
             return std::string(declared_name(*base, c));
         case 2:
-            return CBinary::stringRead(s, c.max_string);
+            return CBinary::stringRead(s, c.m_maxString);
         default:
             throw CError("invalid class header marker");
         }

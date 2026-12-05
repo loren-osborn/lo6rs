@@ -58,12 +58,12 @@ memory::Vector<CInlineGraphRecord> SectionedGraph::graph_envelope_read(std::istr
     if (detail::get(s) != 'S')
         throw CError("missing envelope");
     auto n = static_cast<unsigned char>(detail::get(s));
-    if (!n || n > c.max_collection)
+    if (!n || n > c.m_maxCollection)
         throw CError("record count limit");
     memory::Vector<CInlineGraphRecord> result(n);
     for (auto i = result.rbegin(); i != result.rend(); ++i) {
         auto len = static_cast<unsigned char>(detail::get(s));
-        if (len > c.max_graph_bytes)
+        if (len > c.m_maxGraphBytes)
             throw CError("body limit");
         i->body.resize(len);
         if (!s.read(i->body.data(), len))
@@ -81,9 +81,9 @@ memory::Vector<CInlineGraphRecord> SectionedGraph::graph_envelope_read(std::istr
 
 void sectioned_test() {
     const auto& f = format<SectionedGraph>();
-    CHECK(f.graph_envelope_write && f.graph_envelope_read);
+    CHECK(f.m_pGraphEnvelopeWrite && f.m_pGraphEnvelopeRead);
     const auto plan = lo6rs::serialization::detail::graph_plan(f, {});
-    CHECK(plan.envelope == lo6rs::serialization::detail::GraphEnvelope::FORMAT_RECORDS &&
+    CHECK(plan.m_envelope == lo6rs::serialization::detail::GraphEnvelope::FORMAT_RECORDS &&
           plan.stagedBodies());
     CHECK(plan.identity == ObjectIdentityEncoding::FORMAT_DEFINED &&
           plan.budgetsExplicitTableIds());
@@ -144,18 +144,18 @@ void sectioned_test() {
     }
     for (auto limit : {std::size_t(0), std::size_t(1)}) {
         CContext limited;
-        limited.max_collection = limit;
+        limited.m_maxCollection = limit;
         std::istringstream in(expected);
         THROWS(read_graph(in, f, limited));
         CHECK(SectionNode::live == 0);
     }
     CContext limited;
-    limited.max_graph_bytes = expected.size() - 1;
+    limited.m_maxGraphBytes = expected.size() - 1;
     std::istringstream oversized(expected);
     THROWS(read_graph(oversized, f, limited));
     CHECK(SectionNode::live == 0);
     CContext denied;
-    denied.allow_graph_class = [](const CClassInfo&) { return false; };
+    denied.m_allowGraphClass = [](const CClassInfo&) { return false; };
     std::istringstream unauthorized(expected);
     THROWS(read_graph(unauthorized, f, denied));
     CHECK(SectionNode::live == 0);

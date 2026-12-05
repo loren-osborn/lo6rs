@@ -16,7 +16,7 @@ namespace lo6rs::serialization {
 struct CGenericValue {
     enum class Kind { VALUE, FRAGMENT, QUOTED, OBJECT, SEQUENCE, GROUP };
     Kind kind = Kind::VALUE;
-    memory::String spelling;
+    memory::String m_spelling;
     memory::Vector<CGenericValue> children;
     bool operator==(const CGenericValue&) const = default;
     void renderInto(std::string& out) const {
@@ -39,7 +39,7 @@ struct CGenericValue {
         }
         if (open)
             out += open;
-        out += spelling;
+        out += m_spelling;
         for (auto& child : children)
             child.renderInto(out);
         if (close)
@@ -53,19 +53,19 @@ struct CGenericValue {
 };
 struct CFieldHeader {
     std::string key;
-    std::string spelling;
+    std::string m_spelling;
 };
 struct CGenericProperty {
     memory::String key;
     CGenericValue value;
-    memory::String header_spelling{};
+    memory::String m_headerSpelling{};
     CGenericProperty() = default;
     CGenericProperty(std::string_view k, CGenericValue v, std::string_view header = {})
-        : key(k), value(std::move(v)), header_spelling(header) {}
+        : key(k), value(std::move(v)), m_headerSpelling(header) {}
     // Immutable typed interpretation of the current bytes, if promoted.
-    std::shared_ptr<const CRuntimeValue> promoted;
+    std::shared_ptr<const CRuntimeValue> m_pPromoted;
     bool operator==(const CGenericProperty& other) const {
-        return key == other.key && value == other.value && header_spelling == other.header_spelling;
+        return key == other.key && value == other.value && m_headerSpelling == other.m_headerSpelling;
     }
 };
 struct CFieldLayout {
@@ -75,7 +75,7 @@ struct CFieldLayout {
 };
 struct CObjectLayout {
     memory::UnorderedMap<memory::String, CFieldLayout, memory::CStringHash, std::equal_to<>> fields;
-    memory::String closing;
+    memory::String m_closing;
 };
 // Owned, immutable document evidence for opaque values whose byte representation
 // depends on file-local mappings. Format-specific code validates and replays it.
@@ -86,20 +86,20 @@ struct COpaqueStreamProvenance {
 /// Document-local provenance may constrain which profile or identity context can re-export it.
 struct CGenericData : memory::CAllocated {
     memory::String format;
-    std::optional<memory::String> unknown_class_name;
+    std::optional<memory::String> m_unknownClassName;
     memory::Vector<CGenericProperty> properties;
     memory::Vector<memory::String> schema, order;
     // Non-owning program-lifetime descriptor of the inferred placeholder base.
-    const CClassInfo* unknown_base = nullptr;
+    const CClassInfo* m_pUnknownBase = nullptr;
     std::optional<CObjectLayout> layout;
     // Consumer-defined physical schema/dictionary identity for opaque bytes.
-    std::optional<memory::String> opaque_context;
+    std::optional<memory::String> m_opaqueContext;
     // Opaque graph values may refer to document-local identities.
-    bool graph_identity_context = false;
-    std::shared_ptr<const COpaqueStreamProvenance> stream_provenance;
+    bool m_graphIdentityContext = false;
+    std::shared_ptr<const COpaqueStreamProvenance> m_pStreamProvenance;
     // Immutable evidence from the graph or tree read; independent values stay above.
-    std::shared_ptr<const CUnknownPropertySet> unknown_definitions;
-    std::shared_ptr<const CUnknownClass> unknown_class;
+    std::shared_ptr<const CUnknownPropertySet> m_pUnknownDefinitions;
+    std::shared_ptr<const CUnknownClass> m_pUnknownClass;
 };
 struct CFormat;
 } // namespace lo6rs::serialization

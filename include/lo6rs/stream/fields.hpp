@@ -58,7 +58,7 @@ public:
 inline std::string stage_payload(const CContext& c,
                                  const std::function<void(std::ostream&)>& value) {
     std::stringbuf buffer;
-    auto remaining = c.max_graph_bytes;
+    auto remaining = c.m_maxGraphBytes;
     detail::CLimitedOutput bounded(&buffer, remaining);
     std::ostream staged(&bounded);
     value(staged);
@@ -87,7 +87,7 @@ class CLengthField final : public CStreamFieldCodec {
     std::shared_ptr<const CStreamIndexCodec> m_pLength;
     std::size_t size(std::istream& in, const CContext& c) const {
         auto n = m_pLength->read(in);
-        if (n > c.max_graph_bytes)
+        if (n > c.m_maxGraphBytes)
             throw CError("stream field byte limit exceeded");
         return n;
     }
@@ -125,7 +125,7 @@ public:
 class CFixedField final : public CStreamFieldCodec {
     std::size_t m_bytes;
     void check(const CContext& c) const {
-        if (m_bytes > c.max_graph_bytes)
+        if (m_bytes > c.m_maxGraphBytes)
             throw CError("fixed stream payload exceeds byte limit");
     }
 
@@ -146,7 +146,7 @@ public:
                const std::function<void(std::ostream&)>& value) const override {
         check(c);
         auto limit = c;
-        limit.max_graph_bytes = m_bytes;
+        limit.m_maxGraphBytes = m_bytes;
         auto bytes = stage_payload(limit, value);
         if (bytes.size() != m_bytes)
             throw CError("fixed stream payload extent mismatch");
@@ -176,7 +176,7 @@ class CTerminatorField final : public CStreamFieldCodec {
                 if (b != m_end && b != *m_escape)
                     throw CError("invalid stream payload escape");
             }
-            if (decoded >= c.max_graph_bytes)
+            if (decoded >= c.m_maxGraphBytes)
                 throw CError("stream payload byte limit exceeded");
             ++decoded;
             consume(b);
@@ -239,13 +239,13 @@ public:
     }
     void read(std::istream& in, const CContext& c,
               const std::function<void(std::istream&)>& value) const override {
-        std::istringstream field(detail::quoted_read(in, c.max_graph_bytes));
+        std::istringstream field(detail::quoted_read(in, c.m_maxGraphBytes));
         value(field);
         if (!field || field.rdbuf()->sgetc() != EOF)
             throw CError("unconsumed quoted payload");
     }
     void skip(std::istream& in, const CContext& c) const override {
-        (void)detail::quoted_read(in, c.max_graph_bytes);
+        (void)detail::quoted_read(in, c.m_maxGraphBytes);
     }
 };
 inline void require_payload_frame(const std::shared_ptr<const CStreamFieldCodec>& frame) {

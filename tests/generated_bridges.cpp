@@ -126,11 +126,11 @@ void recovery(const CClassInfo& runtime_info) {
     source.behavior->value = 12;
     CContext c;
     c.unknown_classes = UnknownClassPolicy::PRESERVE;
-    c.unknown_fields = UnknownFieldPolicy::PRESERVE;
-    c.allow_graph_class = [](const CClassInfo& info) {
+    c.m_unknownFields = UnknownFieldPolicy::PRESERVE;
+    c.m_allowGraphClass = [](const CClassInfo& info) {
         return &info == &Holder::staticClassInfo();
     };
-    c.allow_unknown_graph_class = [](std::string_view name, const CClassInfo& base) {
+    c.m_allowUnknownGraphClass = [](std::string_view name, const CClassInfo& base) {
         return (name == "Missing plain" && &base == &Plain::staticClassInfo()) ||
                (name == "Missing behavior" && &base == &Behavior::staticClassInfo());
     };
@@ -149,10 +149,10 @@ void recovery(const CClassInfo& runtime_info) {
         auto graph = read_graph(input, *pF, c);
         auto& holder = dynamic_cast<Holder&>(graph.root());
         CHECK(holder.plain && holder.behavior && holder.behavior->value == 12);
-        CHECK(holder.behavior->genericData()->unknown_class_name == "Missing behavior");
-        CHECK(holder.plain->genericData()->unknown_class_name == "Missing plain");
-        CHECK(holder.plain->genericData()->unknown_class !=
-              holder.behavior->genericData()->unknown_class);
+        CHECK(holder.behavior->genericData()->m_unknownClassName == "Missing behavior");
+        CHECK(holder.plain->genericData()->m_unknownClassName == "Missing plain");
+        CHECK(holder.plain->genericData()->m_pUnknownClass !=
+              holder.behavior->genericData()->m_pUnknownClass);
         CHECK(holder.behavior->genericProperties().size() == 1);
         rejects([&] { holder.behavior->score(1); });
         CHECK(holder.behavior->score() == 12);
@@ -161,7 +161,7 @@ void recovery(const CClassInfo& runtime_info) {
         CHECK(roundtrip.str() == text);
         std::ostringstream denied;
         auto reject = c;
-        reject.allow_unknown_graph_class = {};
+        reject.m_allowUnknownGraphClass = {};
         rejects([&] { write_graph(denied, graph, *pF, reject); });
         CHECK(denied.str().empty());
         std::istringstream denied_input(text);
@@ -169,8 +169,8 @@ void recovery(const CClassInfo& runtime_info) {
         editor::CSession session;
         session.select(*holder.behavior);
         auto& duplicate = dynamic_cast<Behavior&>(session.duplicate("copy"));
-        CHECK(duplicate.value == 12 && duplicate.genericData()->unknown_class ==
-                                           holder.behavior->genericData()->unknown_class);
+        CHECK(duplicate.value == 12 && duplicate.genericData()->m_pUnknownClass ==
+                                           holder.behavior->genericData()->m_pUnknownClass);
         rejects([&] { duplicate.score(1); });
         CHECK(duplicate.genericProperties().size() == 1);
         CHECK(class_registry().size() == count);

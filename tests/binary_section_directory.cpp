@@ -46,7 +46,7 @@ int main() {
     try {
         CRecord record;
         auto config = CBinaryConfiguration::packed();
-        config.magic = "SECT";
+        config.m_magic = "SECT";
         CCompiledBinaryFormat external(config);
         auto bytes = external.encodeObject(record);
         // The strings slot is disabled. A nonzero offset is invalid, even

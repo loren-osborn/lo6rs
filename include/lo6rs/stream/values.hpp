@@ -10,13 +10,13 @@ namespace lo6rs::serialization {
 /// Value-codec bindings before validation; role-specific strings override the default.
 struct CStreamValueConfiguration {
     std::shared_ptr<const CStreamStringCodec> strings;
-    std::array<std::shared_ptr<const CStreamStringCodec>, 5> roles{};
+    std::array<std::shared_ptr<const CStreamStringCodec>, 5> m_roles{};
     std::shared_ptr<const CStreamIntegerCodec> integers;
     void bindString(StreamStringRole role, std::shared_ptr<const CStreamStringCodec> pCodec) {
         auto i = static_cast<std::size_t>(role);
-        if (i >= roles.size())
+        if (i >= m_roles.size())
             throw CError("invalid stream string role");
-        roles[i] = std::move(pCodec);
+        m_roles[i] = std::move(pCodec);
     }
     static CStreamValueConfiguration text() {
         return {quoted_string(), {}, decimal_integer()};
@@ -33,25 +33,25 @@ enum class StreamOpaquePolicy { REJECT, PRESERVE_COMPATIBLE };
 /// Immutable validated bindings. Per-document dictionary state is not stored here.
 class CCompiledStreamValues {
     std::array<std::shared_ptr<const CStreamStringCodec>, 5> m_strings;
-    std::shared_ptr<const CStreamIntegerCodec> m_integers;
+    std::shared_ptr<const CStreamIntegerCodec> m_pIntegers;
     bool m_needsPool = false;
     std::array<memory::Vector<std::string>, 5> m_dependencies;
 
 public:
     CCompiledStreamValues(const CStreamValueConfiguration& c, StreamDocumentKind kind,
                          StreamPoolAvailability pool_available)
-        : m_integers(c.integers) {
+        : m_pIntegers(c.integers) {
         if (kind != StreamDocumentKind::TEXT && kind != StreamDocumentKind::BINARY)
             throw CError("invalid stream document kind");
-        if (!m_integers || !c.strings)
+        if (!m_pIntegers || !c.strings)
             throw CError("missing stream value binding");
-        require_stream_representation(m_integers->representation(), kind);
+        require_stream_representation(m_pIntegers->representation(), kind);
         const auto boundary_context = kind == StreamDocumentKind::TEXT
                                           ? StreamBoundaryContext::GRAMMAR_SEPARATED
                                           : StreamBoundaryContext::CONSECUTIVE_VALUES;
-        require_stream_boundary(m_integers->boundaryContract(), boundary_context);
+        require_stream_boundary(m_pIntegers->boundaryContract(), boundary_context);
         for (std::size_t i = 0; i < m_strings.size(); ++i) {
-            m_strings[i] = c.roles[i] ? c.roles[i] : c.strings;
+            m_strings[i] = c.m_roles[i] ? c.m_roles[i] : c.strings;
             require_stream_representation(m_strings[i]->representation(), kind);
             auto string_boundary = m_strings[i]->boundaryContract();
             require_stream_boundary(string_boundary, boundary_context);
@@ -81,7 +81,7 @@ public:
         return *m_strings[i];
     }
     const CStreamIntegerCodec& integer() const noexcept {
-        return *m_integers;
+        return *m_pIntegers;
     }
     bool needsPool() const noexcept {
         return m_needsPool;
@@ -130,7 +130,7 @@ public:
     }
     void write_string(std::ostream& out, std::string_view value, const CContext& c,
                       StreamStringRole role = StreamStringRole::VALUE) const override {
-        if (value.size() > c.max_string)
+        if (value.size() > c.m_maxString)
             throw CError("stream string limit exceeded");
         m_values.string(role).write(out, value, c, m_services);
         if (!out)
@@ -139,7 +139,7 @@ public:
     std::string read_string(std::istream& in, const CContext& c,
                             StreamStringRole role = StreamStringRole::VALUE) const override {
         auto value = m_values.string(role).read(in, c, m_services);
-        if (value.size() > c.max_string || in.bad() || in.fail())
+        if (value.size() > c.m_maxString || in.bad() || in.fail())
             throw CError("invalid or excessive stream string");
         return value;
     }

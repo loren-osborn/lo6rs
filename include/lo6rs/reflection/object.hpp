@@ -100,14 +100,14 @@ public:
         m_pGeneric = std::move(pData);
     }
     void editGenericProperty(std::string_view key, serialization::CGenericValue value) {
-        if (m_pGeneric && m_pGeneric->stream_provenance)
+        if (m_pGeneric && m_pGeneric->m_pStreamProvenance)
             throw serialization::CError(
                 "opaque dictionary-backed fields cannot be edited as raw bytes");
         if (m_pGeneric)
             for (auto& p : m_pGeneric->properties)
                 if (p.key == key) {
                     p.value = std::move(value);
-                    p.promoted.reset();
+                    p.m_pPromoted.reset();
                     return;
                 }
         throw std::out_of_range("unknown generic property");

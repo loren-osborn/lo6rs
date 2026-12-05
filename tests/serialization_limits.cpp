@@ -42,12 +42,12 @@ template <class F> void direct() {
     std::stringstream stream;
     CCodec<Data, F>::write(stream, v, normal);
     CContext shallow;
-    shallow.max_depth = 2;
+    shallow.m_maxDepth = 2;
     THROWS(CCodec<Data, F>::read(stream, shallow));
     std::ostringstream out;
     THROWS(CCodec<Data, F>::write(out, v, shallow));
     CContext zero;
-    zero.max_collection = 0;
+    zero.m_maxCollection = 0;
     std::optional<int> value = 4;
     std::stringstream opt;
     CCodec<std::optional<int>, F>::write(opt, value, normal);
@@ -104,7 +104,7 @@ int main() {
         Values x;
         for (auto f : formats()) {
             CContext full;
-            full.max_depth = 4;
+            full.m_maxDepth = 4;
             std::stringstream s;
             write_object(s, x, *f, full);
             Values y;
@@ -112,7 +112,7 @@ int main() {
             read_object(s, y, *f, full);
             CHECK(y.data == x.data);
             CContext shallow;
-            shallow.max_depth = 3;
+            shallow.m_maxDepth = 3;
             std::stringstream out;
             THROWS(write_object(out, x, *f, shallow));
             std::stringstream valid;
@@ -126,7 +126,7 @@ int main() {
             std::stringstream good;
             write_object(good, fields, *f);
             CContext small;
-            small.max_collection = 2;
+            small.m_maxCollection = 2;
             std::stringstream bad;
             THROWS(write_object(bad, fields, *f, small));
             CHECK(bad.str().empty());
@@ -136,16 +136,16 @@ int main() {
             CHECK(unchanged.a == 9);
         }
         CContext short_name;
-        short_name.max_string = 4;
+        short_name.m_maxString = 4;
         std::stringstream short_out;
         THROWS(write_object(short_out, fields, format<CText>(), short_name));
         CHECK(short_out.str().empty());
         CContext preserve;
-        preserve.unknown_fields = UnknownFieldPolicy::PRESERVE;
+        preserve.m_unknownFields = UnknownFieldPolicy::PRESERVE;
         std::istringstream extended(R"({"Alpha"=1;"Beta"=2;"Gamma"=3;"Future"=4;})");
         read_object(extended, fields, format<CText>(), preserve);
         CContext three;
-        three.max_collection = 3;
+        three.m_maxCollection = 3;
         std::stringstream too_many;
         THROWS(write_object(too_many, fields, format<CText>(), three));
         CHECK(too_many.str().empty());

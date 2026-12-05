@@ -7,13 +7,13 @@ namespace alife {
 void test_trails() {
     auto game = trail_demo();
     auto& field = game->trails;
-    require(field.pixels.bytes.size() == 144 && field.palette.bytes.size() == 1024,
+    require(field.m_pixels.bytes.size() == 144 && field.m_palette.bytes.size() == 1024,
             "missing trail raster");
     const auto original = encode(*game, format<CBinary>(), false, true);
     {
         auto probe = trail_demo();
         auto& level = *probe->level;
-        auto& bytes = probe->trails.pixels.bytes;
+        auto& bytes = probe->trails.m_pixels.bytes;
         const int p = cell(level, 5, 5), q = cell(level, 6, 5);
         bytes[p] = 80;
         diffuse(*probe, level);
@@ -67,11 +67,11 @@ void test_trails() {
                         restored->policy == TrailPolicy::follow,
                     "enum edit/undo");
             auto changed = field;
-            changed.pixels.bytes[0] = 255;
+            changed.m_pixels.bytes[0] = 255;
             edit.edit("trails", changed);
             require(restored->trails == changed && edit.undo() && restored->trails == field,
                     "raster snapshot undo");
-            changed.palette.bytes.clear();
+            changed.m_palette.bytes.clear();
             bool rejected = false;
             try {
                 edit.edit("trails", changed);

@@ -43,28 +43,28 @@ void tree_and_errors() {
     patch64(bad, 12, 43);
     THROWS(load_graph(f, bad));
     bad = graph;
-    patch64(bad, 20, info.section_offsets[0]);
+    patch64(bad, 20, info.m_sectionOffsets[0]);
     THROWS(load_graph(f, bad));
     bad = graph;
     patch64(bad, 36, UINT64_MAX);
     THROWS(load_graph(f, bad));
     bad = graph;
-    bad.at(info.section_offsets[0] + 1) = 1;
+    bad.at(info.m_sectionOffsets[0] + 1) = 1;
     THROWS(load_graph(f, bad)); // first string starts at zero
     bad = graph;
-    bad.at(info.section_offsets[2] + 1) = 127;
+    bad.at(info.m_sectionOffsets[2] + 1) = 127;
     THROWS(load_graph(f, bad)); // invalid class index
     bad = graph;
     bad.push_back('x');
     patch64(bad, 36, bad.size());
     THROWS(load_graph(f, bad));
     CContext low;
-    low.max_graph_bytes = graph.size() - 1;
+    low.m_maxGraphBytes = graph.size() - 1;
     THROWS(load_graph(f, graph, low));
     THROWS(f.write_graph(rejected, a, low));
     CHECK(rejected.str().empty());
     low = {};
-    low.max_string = 2;
+    low.m_maxString = 2;
     THROWS(load_graph(f, graph, low));
     auto invalid = CBinaryConfiguration::dictionary();
     invalid.sections = {BinarySection::OBJECTS};
@@ -73,10 +73,10 @@ void tree_and_errors() {
     invalid.sections.push_back(BinarySection::STRINGS);
     THROWS(CCompiledBinaryFormat(invalid));
     invalid = CBinaryConfiguration::packed();
-    invalid.schemas = BinarySchemaSource::VERSIONED_EXTERNAL;
+    invalid.m_schemas = BinarySchemaSource::VERSIONED_EXTERNAL;
     THROWS(CCompiledBinaryFormat(invalid));
     invalid = CBinaryConfiguration::packed();
-    invalid.class_names = StringRepresentation::DICTIONARY;
+    invalid.m_classNames = StringRepresentation::DICTIONARY;
     THROWS(CCompiledBinaryFormat(invalid));
 }
 // An independent consumer header with a different order and byte order.

@@ -43,16 +43,16 @@ void format_cases() {
     check(dynamic_cast<CRecord&>(graph.root()));
     // Binary grammar can use the very same consumer-defined textual piece.
     auto bin = CBinaryConfiguration::dictionary();
-    bin.revision = 2;
-    bin.value_components = config.values;
+    bin.m_revision = 2;
+    bin.m_valueComponents = config.values;
     // Schema roles continue to use their dictionary-specific bindings.
-    bin.value_components->roles[static_cast<std::size_t>(StreamStringRole::CLASS_NAME)] =
+    bin.m_valueComponents->m_roles[static_cast<std::size_t>(StreamStringRole::CLASS_NAME)] =
         dictionary_string();
-    bin.value_components->roles[static_cast<std::size_t>(StreamStringRole::SCHEMA)] =
+    bin.m_valueComponents->m_roles[static_cast<std::size_t>(StreamStringRole::SCHEMA)] =
         dictionary_string();
     THROWS(
         CCompiledBinaryFormat(bin)); // decimal tokens cannot be concatenated in a positional stream
-    bin.value_components->integers = delimited_decimal_integer();
+    bin.m_valueComponents->integers = delimited_decimal_integer();
     CCompiledBinaryFormat hybrid(bin);
     std::stringstream data;
     hybrid.write_graph(data, a);
@@ -61,15 +61,15 @@ void format_cases() {
     check(dynamic_cast<CRecord&>(h.root()));
     // Externally identified bare streams may also use custom representations.
     auto bare = CBinaryConfiguration::packed();
-    bare.value_components = CStreamValueConfiguration::packed();
-    bare.value_components->strings = length_prefixed_string(network_index32());
-    bare.count_component = network_index32();
+    bare.m_valueComponents = CStreamValueConfiguration::packed();
+    bare.m_valueComponents->strings = length_prefixed_string(network_index32());
+    bare.m_pCountComponent = network_index32();
     CCompiledBinaryFormat external(bare);
     std::stringstream bare_data;
     external.write_graph(bare_data, a);
     auto bare_graph = external.read_graph_strict(bare_data);
     check(dynamic_cast<CRecord&>(bare_graph.root()));
     auto bad = CBinaryConfiguration::dictionary();
-    bad.value_components = config.values;
+    bad.m_valueComponents = config.values;
     THROWS(CCompiledBinaryFormat(bad)); // never mislabel a custom layout as revision 1
 }
