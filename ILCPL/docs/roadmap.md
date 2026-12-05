@@ -7,6 +7,11 @@ acceptance evidence exists, not that all subsequent features are implemented.
 The [design contract](design-contract.md) defines the intended behavior;
 [design decisions](design-decisions.md) records unresolved policies.
 
+The [shared naming migration](naming-migration.md) is in progress before
+additional Phase C feature development. The class and enum changes are
+separate from behavioral work; remaining member and pointer names and
+reference generation still require qualification.
+
 ## Phase A — Establish ILCPL
 
 | Item | Milestone | Acceptance evidence | Status |

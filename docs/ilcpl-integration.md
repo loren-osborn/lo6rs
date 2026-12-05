@@ -69,3 +69,7 @@ registers the ILCPL suites with the same CTest run (`make test` and CI).
 The isolated build-contract test is included. Ordinary LO6RS consumers with
 tests disabled do not configure ILCPL yet; the production dependency will
 be introduced during Phase D.
+
+Both components follow the [shared coding standard](development/coding-style.md).
+See the [migration guide](development/naming-migration.md) and [ILCPL
+mappings](../ILCPL/docs/naming-migration.md) for staged C++ API changes.

@@ -86,3 +86,7 @@ interoperability exceptions require review and refinement. Never run blanket
 auto-fixes on externally visible or stringified identifiers. Run the check with
 an appropriate CMake compilation database, review the diagnostics, and migrate
 by subsystem. No broad naming exceptions should silently exempt legacy code.
+
+The parent CI formatting job requires the two copies of this policy and the
+`.clang-tidy` configurations to match byte for byte. The naming checker
+remains advisory until the remaining identifier migration is qualified.

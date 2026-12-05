@@ -2,6 +2,11 @@
 
 This is a planning document, not an API guide. The [agreed design specification](design-decisions-2026-11-25.md) governs requirements; [current status](status.md) records available capabilities and verification. Do not interpret an item below as a commitment to an implementation algorithm or timeline. Evidence references identify representative source and test files, not proof of exhaustive coverage.
 
+The [shared C++ naming migration](development/naming-migration.md) precedes further
+invocation integration. It is an in-progress source/API refactor, not a change
+to the serialized data or scripting contract. Generated references must be
+regenerated after the migration.
+
 ## Current invocation redesign
 
 The independent [ILCPL component](../ILCPL/README.md) is the next architectural development track. Its [roadmap](../ILCPL/docs/roadmap.md) establishes separately tested native invocation before LO6RS migrates its existing dispatch and revisits CType. See the [integration decisions](ilcpl-integration.md) for the dependency boundary and LO6RS-specific naming and semantic-type decisions. The legacy implementation and evidence below remain current until the migration is complete.
