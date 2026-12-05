@@ -6,18 +6,18 @@
 
 namespace lo6rs::editor {
 inline const serialization::CFormat*
-CSession::selectReadable(const serialization::CFormat* pRequested) {
-    const serialization::CFormat* pFirst = nullptr;
-    for (auto pF : serialization::formats())
-        if (pF->m_humanReadable) {
-            if (pRequested == pF)
-                return pF;
-            if (!pFirst || pF == &serialization::format<serialization::CText>())
-                pFirst = pF;
+CSession::selectReadable(const serialization::CFormat* requested_ptr) {
+    const serialization::CFormat* first_ptr = nullptr;
+    for (auto f_ptr : serialization::formats())
+        if (f_ptr->m_bHumanReadable) {
+            if (requested_ptr == f_ptr)
+                return f_ptr;
+            if (!first_ptr || f_ptr == &serialization::format<serialization::CText>())
+                first_ptr = f_ptr;
         }
-    if (pRequested)
+    if (requested_ptr)
         throw std::invalid_argument("editor format must be configured and human-readable");
-    return pFirst;
+    return first_ptr;
 }
 
 inline const serialization::CFormat& CSession::readableFormat() const {
@@ -53,10 +53,10 @@ inline CReflectedPropertyView CSession::reflected(std::string_view name) const {
     return p;
 }
 
-inline void CSession::requireEditable(const CProperty& p, bool composite) const {
+inline void CSession::requireEditable(const CProperty& p, bool composite_bool) const {
     (void)selected();
     if (p.presentation() == PropertyPresentation::NON_EDITABLE ||
-        (!composite && p.presentation() == PropertyPresentation::HIDDEN))
+        (!composite_bool && p.presentation() == PropertyPresentation::HIDDEN))
         throw std::invalid_argument("non-editable property");
 }
 

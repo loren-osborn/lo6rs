@@ -194,7 +194,7 @@ int main(int argc, char** argv) {
                     copy.target != &guard)
                     return 1;
                 std::cout << format->m_label << ": " << data.str().size() << " bytes\n";
-                if (format->m_humanReadable)
+                if (format->m_bHumanReadable)
                     std::cout << data.str();
             }
             if (demo::models().resident(soldier) || demo::textures().resident(texture))

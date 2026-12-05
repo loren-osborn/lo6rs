@@ -19,8 +19,8 @@ class CCountedCollection final : public CStreamCollectionCodec {
     std::shared_ptr<const CStreamIndexCodec> m_pCount;
 
 public:
-    explicit CCountedCollection(std::shared_ptr<const CStreamIndexCodec> pCount)
-        : m_pCount(std::move(pCount)) {
+    explicit CCountedCollection(std::shared_ptr<const CStreamIndexCodec> count_ptr)
+        : m_pCount(std::move(count_ptr)) {
         if (!m_pCount)
             throw CError("missing collection count codec");
         require_stream_index_boundary(m_pCount->boundaryContract());
@@ -104,8 +104,8 @@ public:
 };
 } // namespace stream_detail
 inline std::shared_ptr<const CStreamCollectionCodec>
-counted_collection(std::shared_ptr<const CStreamIndexCodec> pCount) {
-    return std::make_shared<stream_detail::CCountedCollection>(std::move(pCount));
+counted_collection(std::shared_ptr<const CStreamIndexCodec> count_ptr) {
+    return std::make_shared<stream_detail::CCountedCollection>(std::move(count_ptr));
 }
 inline std::shared_ptr<const CStreamCollectionCodec> marked_collection(char begin, char item,
                                                                       char end) {
@@ -173,15 +173,15 @@ public:
 } // namespace stream_detail
 inline std::shared_ptr<const CStreamCollectionCodec>
 text_collection(TextCollectionLayout layout = TextCollectionLayout::INDENTED) {
-    static const auto pIndented =
+    static const auto indented_ptr =
         std::make_shared<stream_detail::CTextCollection>(TextCollectionLayout::INDENTED);
-    static const auto pCompact =
+    static const auto compact_ptr =
         std::make_shared<stream_detail::CTextCollection>(TextCollectionLayout::COMPACT);
     switch (layout) {
     case TextCollectionLayout::INDENTED:
-        return pIndented;
+        return indented_ptr;
     case TextCollectionLayout::COMPACT:
-        return pCompact;
+        return compact_ptr;
     }
     throw CError("invalid text collection layout");
 }

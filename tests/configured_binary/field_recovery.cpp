@@ -85,7 +85,7 @@ void recover_known_graph_fields() {
         auto graph = default_stream_binary().readGraphPermissive<CEntry>(facade_input, preserve);
         CHECK(graph.size() == 2 && graph.root().genericProperties().size() == 1);
         CHECK(dynamic_cast<CEntry&>(graph.at(1)).name == "opaque-only target");
-        CHECK(graph.root().genericData()->m_graphIdentityContext);
+        CHECK(graph.root().genericData()->m_bGraphIdentityContext);
         std::ostringstream invalid;
         THROWS(f.writeGraph(invalid, graph.root(), preserve));
         CHECK(invalid.str().empty());

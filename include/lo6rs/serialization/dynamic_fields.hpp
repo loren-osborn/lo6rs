@@ -18,17 +18,17 @@ inline void write_dynamic_section(std::ostream& out, const CObject& object, cons
     auto item = entry.sequenceElement();
     sequence_begin(out, f, sorted.size(), c);
     std::size_t i = 0;
-    for (auto pProperty : sorted) {
+    for (auto property_ptr : sorted) {
         sequence_item_begin(out, f, c, i++);
         sequence_begin(out, f, 3, entry);
         sequence_item_begin(out, f, entry, 0);
-        write_dispatch(static_cast<ConfiguredFormats*>(nullptr), f, out, std::string(pProperty->m_key), item);
+        write_dispatch(static_cast<ConfiguredFormats*>(nullptr), f, out, std::string(property_ptr->m_key), item);
         sequence_item_end(out, f, entry);
         sequence_item_begin(out, f, entry, 1);
-        write_dispatch(static_cast<ConfiguredFormats*>(nullptr), f, out, std::string(pProperty->m_tag), item);
+        write_dispatch(static_cast<ConfiguredFormats*>(nullptr), f, out, std::string(property_ptr->m_tag), item);
         sequence_item_end(out, f, entry);
         sequence_item_begin(out, f, entry, 2);
-        pProperty->m_value.type().write(out, pProperty->m_value.address(), f, item);
+        property_ptr->m_value.type().write(out, property_ptr->m_value.address(), f, item);
         sequence_item_end(out, f, entry);
         sequence_end(out, f, entry);
         sequence_item_end(out, f, c);
@@ -37,8 +37,8 @@ inline void write_dynamic_section(std::ostream& out, const CObject& object, cons
 }
 template <class Visit>
 void read_dynamic_entries(std::istream& in, const CFormat& f, const CContext& c, Visit visit) {
-    auto pSchema = dynamic_property_schema();
-    if (!pSchema)
+    auto schema_ptr = dynamic_property_schema();
+    if (!schema_ptr)
         throw CError("dynamic property mode disabled");
     auto entry = c.sequenceElement();
     auto item = entry.sequenceElement();
@@ -62,7 +62,7 @@ void read_dynamic_entries(std::istream& in, const CFormat& f, const CContext& c,
         auto tag = string_item();
         if (key.empty() || key == DYNAMIC_SECTION_NAME || !keys.insert(memory::String(key)).second)
             throw CError("invalid or duplicate dynamic property name");
-        auto type = pSchema->find(tag);
+        auto type = schema_ptr->find(tag);
         if (!type)
             throw CError("unregistered dynamic property type: " + tag);
         if (!triple.next())

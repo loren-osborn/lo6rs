@@ -36,7 +36,7 @@ class CCompiledStreamFormat {
     CStreamConfiguration m_configuration;
     CCompiledStreamValues m_values;
     const CFormat* m_pGrammar;
-    bool m_opaqueCompatible{};
+    bool m_bOpaqueCompatible{};
     static const CFormat& select(StreamGrammar grammar) {
         switch (grammar) {
         case StreamGrammar::TEXT:
@@ -57,7 +57,7 @@ class CCompiledStreamFormat {
             if (options.hasRepresentationServices())
                 throw CError("nested configured stream session");
             // Never reinterpret opaque values under unqualified encodings.
-            if (!format.m_opaqueCompatible && options.requestsUnknownRecovery())
+            if (!format.m_bOpaqueCompatible && options.requestsUnknownRecovery())
                 throw CError("configured stream opaque recovery is not supported yet");
             CContext context = options;
             context.m_pStreamValues = &session;
@@ -69,7 +69,7 @@ class CCompiledStreamFormat {
         }
         COperation(const CCompiledStreamFormat& format, const CContext& options)
             : m_session(format.m_values, {},
-                      format.m_opaqueCompatible ? StreamOpaquePolicy::PRESERVE_COMPATIBLE
+                      format.m_bOpaqueCompatible ? StreamOpaquePolicy::PRESERVE_COMPATIBLE
                                                 : StreamOpaquePolicy::REJECT),
               m_context(bind(format, options, m_session)) {}
         COperation(const COperation&) = delete;
@@ -119,7 +119,7 @@ public:
             if (m_configuration.m_values.m_roles[i])
                 throw CError("structural string roles require the composed Binary grammar");
         // Only a proven native encoding may share opaque Text provenance.
-        m_opaqueCompatible =
+        m_bOpaqueCompatible =
             m_configuration.m_grammar == StreamGrammar::TEXT &&
             (!m_configuration.m_textSyntax || m_configuration.m_textSyntax->nativeGrammar()) &&
             m_configuration.m_values.m_pStrings == quoted_string() &&
@@ -284,8 +284,8 @@ public:
     }
     template <class... Bases>
     CObjectGraph readGraphPermissive(std::istream& in, const CContext& c = {}) const {
-        if (auto pP = std::get_if<CCompiledStreamFormat>(&m_plan))
-            return pP->template readGraphPermissive<Bases...>(in, c);
+        if (auto p_ptr = std::get_if<CCompiledStreamFormat>(&m_plan))
+            return p_ptr->template readGraphPermissive<Bases...>(in, c);
         return std::get<CCompiledBinaryFormat>(m_plan).readGraph(
             in, detail::permissive_read_options<Bases...>(c));
     }
@@ -293,8 +293,8 @@ public:
     std::shared_ptr<CObject>
     readTreePermissive(std::istream& in, const CContext& c = {},
                          const CClassInfo& expected = CObject::staticClassInfo()) const {
-        if (auto pP = std::get_if<CCompiledStreamFormat>(&m_plan))
-            return pP->template readTreePermissive<Bases...>(in, c, expected);
+        if (auto p_ptr = std::get_if<CCompiledStreamFormat>(&m_plan))
+            return p_ptr->template readTreePermissive<Bases...>(in, c, expected);
         return std::get<CCompiledBinaryFormat>(m_plan).readTree(
             in, detail::permissive_read_options<Bases...>(c), expected);
     }
@@ -313,8 +313,8 @@ public:
     memory::Vector<std::shared_ptr<CObject>>
     readTreeSectionPermissive(std::istream& in, std::size_t size, const CContext& c = {},
                                  const CClassInfo& expected = CObject::staticClassInfo()) const {
-        if (auto pP = std::get_if<CCompiledStreamFormat>(&m_plan))
-            return pP->template readTreeSectionPermissive<Bases...>(in, size, c, expected);
+        if (auto p_ptr = std::get_if<CCompiledStreamFormat>(&m_plan))
+            return p_ptr->template readTreeSectionPermissive<Bases...>(in, size, c, expected);
         return std::get<CCompiledBinaryFormat>(m_plan).readTreeSection(
             in, size, detail::permissive_read_options<Bases...>(c), expected);
     }
@@ -329,8 +329,8 @@ public:
     template <class... Bases>
     void readObjectPermissive(std::istream& in, std::size_t size, CObject& object,
                                 const CContext& c = {}) const {
-        if (auto pP = std::get_if<CCompiledStreamFormat>(&m_plan))
-            return pP->template readObjectPermissive<Bases...>(in, size, object, c);
+        if (auto p_ptr = std::get_if<CCompiledStreamFormat>(&m_plan))
+            return p_ptr->template readObjectPermissive<Bases...>(in, size, object, c);
         std::get<CCompiledBinaryFormat>(m_plan).readObject(
             in, size, object, detail::permissive_read_options<Bases...>(c));
     }

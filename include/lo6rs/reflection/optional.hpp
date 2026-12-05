@@ -17,10 +17,10 @@ public:
     TypeKind kind() const noexcept override {
         return TypeKind::OPTIONAL;
     }
-    void visitResourceReferences(const void* pP,
+    void visitResourceReferences(const void* p_ptr,
                                    const ResourceReferenceVisitor& visit) const override {
-        for (std::size_t i = 0; i < elementCount(pP); ++i)
-            m_pElement->visitResourceReferences(elementAddress(pP, i), visit);
+        for (std::size_t i = 0; i < elementCount(p_ptr); ++i)
+            m_pElement->visitResourceReferences(elementAddress(p_ptr, i), visit);
     }
     const CType* elementType() const noexcept override {
         return m_pElement.get();
@@ -52,29 +52,29 @@ public:
         m_pElement->validate(&v);
         return Storage{v};
     }
-    std::size_t elementCount(const void* pP) const override {
-        return static_cast<const Value*>(pP)->has_value() ? 1 : 0;
+    std::size_t elementCount(const void* p_ptr) const override {
+        return static_cast<const Value*>(p_ptr)->has_value() ? 1 : 0;
     }
-    const void* elementAddress(const void* pP, std::size_t i) const override {
+    const void* elementAddress(const void* p_ptr, std::size_t i) const override {
         if (i)
             throw std::out_of_range("optional index");
-        return &static_cast<const Value*>(pP)->value();
+        return &static_cast<const Value*>(p_ptr)->value();
     }
-    void* elementAddress(void* pP, std::size_t i) const override {
+    void* elementAddress(void* p_ptr, std::size_t i) const override {
         if (i)
             throw std::out_of_range("optional index");
-        return &static_cast<Value*>(pP)->value();
+        return &static_cast<Value*>(p_ptr)->value();
     }
-    void validate(const void* pP) const override {
-        auto& v = *static_cast<const Value*>(pP);
+    void validate(const void* p_ptr) const override {
+        auto& v = *static_cast<const Value*>(p_ptr);
         if (v)
             m_pElement->validate(&*v);
     }
-    void write(std::ostream& s, const void* pP, const serialization::CFormat& f,
+    void write(std::ostream& s, const void* p_ptr, const serialization::CFormat& f,
                const serialization::CContext& c) const override {
         auto child = c.sequenceElement();
-        auto& v = *static_cast<const Value*>(pP);
-        validate(pP);
+        auto& v = *static_cast<const Value*>(p_ptr);
+        validate(p_ptr);
         if (v && !c.m_maxCollection)
             throw serialization::CError("collection limit exceeded");
         serialization::detail::sequence_begin(s, f, v ? 1 : 0, c);
@@ -103,9 +103,9 @@ public:
                            const serialization::CContext& c) const override {
         return readDefault(s, f, c);
     }
-    void restoreValue(void* pP, const memory::any& a) const override {
+    void restoreValue(void* p_ptr, const memory::any& a) const override {
         auto& next = memory::any_cast<const Value&>(a);
-        auto& target = *static_cast<Value*>(pP);
+        auto& target = *static_cast<Value*>(p_ptr);
         if constexpr (detail::CSafeCopyAssignment<Value>::value)
             target = next;
         else if constexpr (std::is_nothrow_move_constructible_v<T>) {
@@ -116,14 +116,14 @@ public:
         } else
             throw std::logic_error("optional element requires safe replacement");
     }
-    void assignValue(void* pP, const memory::any& a) const override {
+    void assignValue(void* p_ptr, const memory::any& a) const override {
         validate(&memory::any_cast<const Value&>(a));
-        restoreValue(pP, a);
+        restoreValue(p_ptr, a);
     }
-    void read(std::istream& s, void* pP, const serialization::CFormat& f,
+    void read(std::istream& s, void* p_ptr, const serialization::CFormat& f,
               const serialization::CContext& c) const override {
         auto next = readDefault(s, f, c);
-        assignValue(pP, next);
+        assignValue(p_ptr, next);
     }
 };
 template <class T> TypedType<std::optional<T>> optional_type(TypedType<T> e) {

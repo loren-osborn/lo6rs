@@ -213,7 +213,7 @@ void consume(const fs::path& dir) {
         c.m_loadGraphClass = [&](std::string_view name, const CFormat& f) {
             ++requests;
             CHECK(&f == &test.format);
-            CHECK(name == (f.m_humanReadable ? "Behavior " + test.id : test.id));
+            CHECK(name == (f.m_bHumanReadable ? "Behavior " + test.id : test.id));
             CHECK(!registered(test.id));
             // A resolver may decline a name. No factory is run and existing fallback applies.
         };
@@ -221,7 +221,7 @@ void consume(const fs::path& dir) {
         CHECK(requests == 1 && !registered(test.id));
         requests = 0;
         c.m_unknownClasses = UnknownClassPolicy::PRESERVE;
-        if (test.format.m_humanReadable) {
+        if (test.format.m_bHumanReadable) {
             auto opaque = load(data, test.format, c);
             auto& world = dynamic_cast<CWorld&>(opaque.root());
             CHECK(requests == 1 && world.alias->score() == -1);

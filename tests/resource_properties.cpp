@@ -30,7 +30,7 @@ class CCharacter : public CObject {
     Ref model;
     void on_model_changing(const Ref& r, int old, int next) {
         CHECK(r.index() == old);
-        if (m_reject)
+        if (m_bReject)
             throw std::runtime_error("invalid animation");
         m_last = next;
         ++m_calls;
@@ -38,7 +38,7 @@ class CCharacter : public CObject {
 
 public:
     int m_last = -1, m_calls = 0;
-    bool m_reject = false;
+    bool m_bReject = false;
     void set(int i) {
         LO6RS_SET_RESOURCE(model, i);
     }
@@ -73,11 +73,11 @@ int main() {
             p.set(c, Ref(1));
             CHECK(c.index() == 1 && c.m_calls == 1 && m.count(0) == 0 && m.count(1) == 1 &&
                   loads == 0);
-            for (auto pF : serialization::formats()) {
+            for (auto f_ptr : serialization::formats()) {
                 std::stringstream s;
-                serialization::write_object(s, c, *pF);
+                serialization::write_object(s, c, *f_ptr);
                 CCharacter copy;
-                serialization::read_object(s, copy, *pF);
+                serialization::read_object(s, copy, *f_ptr);
                 CHECK(copy.index() == 1 && copy.m_calls == 1 && loads == 0);
             }
             {
@@ -88,10 +88,10 @@ int main() {
                 CHECK(c.index() == 0 && c.m_calls == 2);
                 CHECK(edit.undo() && c.index() == 1 && c.m_calls == 3);
                 CHECK(edit.redo() && c.index() == 0 && c.m_calls == 4);
-                c.m_reject = true;
+                c.m_bReject = true;
                 THROWS(edit.chooseListItem("model", 1));
                 CHECK(c.index() == 0 && c.m_calls == 4);
-                c.m_reject = false;
+                c.m_bReject = false;
                 CHECK(m.count(1) > 0);
                 edit.clearHistory();
                 CHECK(!edit.undo() && !edit.redo() && m.count(0) == 1 && m.count(1) == 0);
@@ -108,15 +108,15 @@ int main() {
             CHECK(m.count(0) == 0 && m.count(1) == 1 && !edit.undo());
             edit.transaction([&](editor::CSession& e) { e.chooseListItem("model", 0); });
             CHECK(m.count(0) == 1 && m.count(1) == 0 && !edit.redo());
-            bool reached_abort = false;
+            bool reached_abort_bool = false;
             THROWS(edit.transaction([&](editor::CSession& e) {
                 e.chooseListItem("model", 1);
                 // The rollback snapshot temporarily retains the old asset.
                 CHECK(m.count(0) > 0 && m.count(1) > 0);
-                reached_abort = true;
+                reached_abort_bool = true;
                 throw std::runtime_error("abort");
             }));
-            CHECK(reached_abort);
+            CHECK(reached_abort_bool);
             CHECK(c.index() == 0 && m.count(0) == 1 && m.count(1) == 0);
             CHECK(loads == 0 && !edit.undo() && !edit.redo());
         }

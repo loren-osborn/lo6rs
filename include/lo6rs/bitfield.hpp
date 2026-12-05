@@ -87,8 +87,8 @@ class CBitfieldType final : public CNativeType<U> {
     std::uint64_t m_used{};
     U m_default{};
     bool semanticEncoding(const serialization::CFormat& f) const {
-        return f.m_humanReadable ||
-               (f.m_namedEnumerations &&
+        return f.m_bHumanReadable ||
+               (f.m_bNamedEnumerations &&
                 std::any_of(m_members.begin(), m_members.end(), [](const CBitfieldMember& m) {
                     return m.m_pType->kind() == TypeKind::ENUMERATION;
                 }));
@@ -147,8 +147,8 @@ public:
         }
         return true;
     }
-    void validate(const void* pP) const override {
-        auto value = static_cast<std::uint64_t>(*static_cast<const U*>(pP));
+    void validate(const void* p_ptr) const override {
+        auto value = static_cast<std::uint64_t>(*static_cast<const U*>(p_ptr));
         if (value & ~m_used)
             throw std::out_of_range("nonzero reserved bitfield bits");
         for (auto& f : m_fields)
@@ -168,14 +168,14 @@ public:
         validate(&v);
         return v;
     }
-    void write(std::ostream& s, const void* pP, const serialization::CFormat& f,
+    void write(std::ostream& s, const void* p_ptr, const serialization::CFormat& f,
                const serialization::CContext& c) const override {
         if (!semanticEncoding(f)) {
-            CNativeType<U>::write(s, pP, f, c);
+            CNativeType<U>::write(s, p_ptr, f, c);
             return;
         }
-        validate(pP);
-        auto value = static_cast<std::uint64_t>(*static_cast<const U*>(pP));
+        validate(p_ptr);
+        auto value = static_cast<std::uint64_t>(*static_cast<const U*>(p_ptr));
         auto child = c.nested();
         if (m_fields.size() > c.m_maxCollection)
             throw serialization::CError("bitfield field limit exceeded");
@@ -188,10 +188,10 @@ public:
         }
         f.m_pEndWrite(s);
     }
-    void read(std::istream& s, void* pP, const serialization::CFormat& f,
+    void read(std::istream& s, void* p_ptr, const serialization::CFormat& f,
               const serialization::CContext& c) const override {
         if (!semanticEncoding(f)) {
-            CNativeType<U>::read(s, pP, f, c);
+            CNativeType<U>::read(s, p_ptr, f, c);
             return;
         }
         auto child = c.nested();
@@ -223,7 +223,7 @@ public:
             }
         f.m_pEndRead(s);
         validate(&next);
-        *static_cast<U*>(pP) = next;
+        *static_cast<U*>(p_ptr) = next;
     }
 };
 

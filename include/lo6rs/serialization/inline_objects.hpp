@@ -62,15 +62,15 @@ template <class T>
  */
 class CObjectType final : public CNativeType<T> {
 public:
-    void visitResourceReferences(const void* pP,
+    void visitResourceReferences(const void* p_ptr,
                                    const ResourceReferenceVisitor& visit) const override {
-        visit_owned_resource_references(*static_cast<const T*>(pP), visit);
+        visit_owned_resource_references(*static_cast<const T*>(p_ptr), visit);
     }
     TypeKind kind() const noexcept override {
         return TypeKind::OBJECT;
     }
-    const CObject* objectTarget(const void* pP) const override {
-        return static_cast<const T*>(pP);
+    const CObject* objectTarget(const void* p_ptr) const override {
+        return static_cast<const T*>(p_ptr);
     }
     bool canFollowUnboundObject() const noexcept override {
         return true;
@@ -78,13 +78,13 @@ public:
     ClassAccessor classAccessor() const noexcept override {
         return &T::staticClassInfo;
     }
-    const CObject* objectReferenceFromValue(const memory::any& a, bool constant) const override {
-        if (constant)
+    const CObject* objectReferenceFromValue(const memory::any& a, bool constant_bool) const override {
+        if (constant_bool)
             return &memory::any_cast<std::reference_wrapper<const T>>(a).get();
         return &memory::any_cast<std::reference_wrapper<T>>(a).get();
     }
-    void validate(const void* pP) const override {
-        auto& object = *static_cast<const T*>(pP);
+    void validate(const void* p_ptr) const override {
+        auto& object = *static_cast<const T*>(p_ptr);
         if (typeid(object) != typeid(T))
             throw std::invalid_argument("inline object must have exact type");
         for (auto prop : object.classInfo().properties())

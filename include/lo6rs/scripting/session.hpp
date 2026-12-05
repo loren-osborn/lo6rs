@@ -25,17 +25,17 @@ class CSession {
     }
 
 public:
-    explicit CSession(const serialization::CFormat* pGenericDefault = nullptr) {
-        for (auto pF : serialization::formats())
-            if (pF->m_humanReadable && pF->m_pReadGeneric && pF->m_pWriteGeneric) {
-                if (pGenericDefault == pF) {
-                    m_pGenericDefault = pF;
+    explicit CSession(const serialization::CFormat* generic_default_ptr = nullptr) {
+        for (auto f_ptr : serialization::formats())
+            if (f_ptr->m_bHumanReadable && f_ptr->m_pReadGeneric && f_ptr->m_pWriteGeneric) {
+                if (generic_default_ptr == f_ptr) {
+                    m_pGenericDefault = f_ptr;
                     return;
                 }
-                if (!m_pGenericDefault || pF == &serialization::format<serialization::CText>())
-                    m_pGenericDefault = pF;
+                if (!m_pGenericDefault || f_ptr == &serialization::format<serialization::CText>())
+                    m_pGenericDefault = f_ptr;
             }
-        if (pGenericDefault)
+        if (generic_default_ptr)
             throw std::invalid_argument(
                 "generic format must be configured, readable and support opaque fields");
     }
@@ -53,7 +53,7 @@ public:
                                 const std::vector<memory::any>& arguments) const {
         if (!callable || arguments.size() > parameters.size())
             throw std::invalid_argument("invalid script callable or argument count");
-        bool optional = false;
+        bool optional_bool = false;
         Array converted;
         converted.reserve(parameters.size());
         for (std::size_t i = 0; i < parameters.size(); ++i) {
@@ -65,9 +65,9 @@ public:
                 if (parameters[j].m_internalName == p.m_internalName)
                     throw std::invalid_argument("duplicate callable parameter name");
             if (p.m_defaultValue) {
-                optional = true;
+                optional_bool = true;
                 p.m_pType->validateBoxed(*p.m_defaultValue);
-            } else if (optional)
+            } else if (optional_bool)
                 throw std::invalid_argument("required parameter follows optional parameter");
             if (i >= arguments.size() && !p.m_defaultValue)
                 throw std::invalid_argument("missing script callable argument");
@@ -144,8 +144,8 @@ public:
         auto& cls = m_bindings.object(t).classInfo();
         for (auto& p : reflected_properties(m_bindings.view(t)))
             d.m_properties.push_back(p.name());
-        for (auto pM : cls.methods())
-            d.m_methods.push_back(pM->name());
+        for (auto m_ptr : cls.methods())
+            d.m_methods.push_back(m_ptr->name());
         return d;
     }
     CValue get(CObjectToken t, std::string_view n) const {
@@ -180,11 +180,11 @@ public:
         for (std::size_t i = 0; i < args.size(); ++i) {
             auto& p = m.parameters()[i];
             if (p.m_passing != Passing::VALUE && p.m_pType->kind() == TypeKind::OBJECT) {
-                auto pToken = std::get_if<CObjectToken>(&args[i]);
-                if (!pToken)
+                auto token_ptr = std::get_if<CObjectToken>(&args[i]);
+                if (!token_ptr)
                     throw std::invalid_argument("expected object reference");
                 a.emplace_back(
-                    CObjectRef{&m_bindings.object(*pToken), m_bindings.view(*pToken).readOnly()});
+                    CObjectRef{&m_bindings.object(*token_ptr), m_bindings.view(*token_ptr).readOnly()});
             } else {
                 if (p.m_passing == Passing::MUTABLE_REFERENCE)
                     throw std::invalid_argument(
@@ -195,11 +195,11 @@ public:
         auto result =
             m_bindings.view(t).readOnly() ? m.invoke(o, a) : m.invoke(m_bindings.view(t).get(), a);
         if (m.returnPassing() != Passing::VALUE) {
-            bool constant = m.returnPassing() == Passing::CONST_REFERENCE;
+            bool constant_bool = m.returnPassing() == Passing::CONST_REFERENCE;
             if (m.returnType().kind() == TypeKind::OBJECT)
-                return m_bindings.find(m.returnType().objectReferenceFromValue(result, constant),
-                                      constant);
-            result = m.returnType().copyReference(result, constant);
+                return m_bindings.find(m.returnType().objectReferenceFromValue(result, constant_bool),
+                                      constant_bool);
+            result = m.returnType().copyReference(result, constant_bool);
         }
         return script(m.returnType(), result);
     }

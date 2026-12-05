@@ -94,7 +94,7 @@ namespace lo6rs::localization {
 // Scoped provenance is thread-local so nested file loads restore their caller's origin.
 namespace detail {
 inline thread_local std::optional<std::string> g_origin;
-inline thread_local bool g_suppressCollection = false;
+inline thread_local bool g_bSuppressCollection = false;
 } // namespace detail
 class CResourceOrigin {
     std::optional<std::string> m_previous;
@@ -178,19 +178,19 @@ inline CExtractionCatalog& extraction_catalog() {
 namespace detail {
 inline void collect(const CLocalizedString& key) {
 #ifdef LO6RS_COLLECT_LOCALIZATION
-    if (!g_suppressCollection)
+    if (!g_bSuppressCollection)
         extraction_catalog().record(key, g_origin);
 #else
     (void)key;
 #endif
 }
 struct CSuppressExtraction {
-    bool m_before = g_suppressCollection;
+    bool m_before = g_bSuppressCollection;
     CSuppressExtraction() {
-        g_suppressCollection = true;
+        g_bSuppressCollection = true;
     }
     ~CSuppressExtraction() {
-        g_suppressCollection = m_before;
+        g_bSuppressCollection = m_before;
     }
 };
 } // namespace detail
@@ -232,14 +232,14 @@ public:
 };
 // Non-owning startup-selected pack; caller keeps it alive until deselection.
 inline const CLanguagePack*& active_language() {
-    static const CLanguagePack* pValue = nullptr;
-    return pValue;
+    static const CLanguagePack* value_ptr = nullptr;
+    return value_ptr;
 }
-inline void select_language(const CLanguagePack* pPack) noexcept {
-    active_language() = pPack;
+inline void select_language(const CLanguagePack* pack_ptr) noexcept {
+    active_language() = pack_ptr;
 }
 inline std::string translate(const CLocalizedString& key) {
-    auto pPack = active_language();
-    return pPack ? pPack->translate(key) : std::string(key.source());
+    auto pack_ptr = active_language();
+    return pack_ptr ? pack_ptr->translate(key) : std::string(key.source());
 }
 } // namespace lo6rs::localization

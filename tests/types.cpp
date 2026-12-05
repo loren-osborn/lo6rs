@@ -109,63 +109,63 @@ int main() {
         CHECK(mood.type().kind() == TypeKind::ENUMERATION);
         THROWS(mood.set(a, static_cast<Mood>(2)));
         CHECK(a.m_mood == Mood::ALERT);
-        for (auto pF : serialization::formats()) {
+        for (auto f_ptr : serialization::formats()) {
             serialization::CContext write;
             write.bind("actor", a);
             write.bind("sword", w);
             std::stringstream ss;
-            serialization::write_object(ss, a, *pF, write);
-            serialization::write_object(ss, w, *pF, write);
+            serialization::write_object(ss, a, *f_ptr, write);
+            serialization::write_object(ss, w, *f_ptr, write);
             CActor dst;
             CSword dw;
             dst.m_point = {};
             serialization::CContext read;
             read.bind("actor", dst);
             read.bind("sword", dw);
-            serialization::read_object(ss, dst, *pF, read);
-            serialization::read_object(ss, dw, *pF, read);
+            serialization::read_object(ss, dst, *f_ptr, read);
+            serialization::read_object(ss, dw, *f_ptr, read);
             CHECK(dst.m_pWeapon == &dw);
             CHECK(dw.m_pOwner == &dst);
             CHECK(dst.m_point == a.m_point);
             CHECK(dst.m_ratings == a.m_ratings);
             CHECK(dst.m_bonus == a.m_bonus);
             CHECK(dst.m_mood == a.m_mood);
-            if (pF->m_id == "text")
+            if (f_ptr->m_id == "text")
                 CHECK(ss.str().find("Alert") != std::string::npos);
             std::stringstream invalid;
-            serialization::write_object(invalid, a, *pF, write);
+            serialization::write_object(invalid, a, *f_ptr, write);
             CActor wrong;
             serialization::CContext wrong_ctx;
             wrong_ctx.bind("sword", wrong);
-            THROWS(serialization::read_object(invalid, wrong, *pF, wrong_ctx));
+            THROWS(serialization::read_object(invalid, wrong, *f_ptr, wrong_ctx));
             CHECK(wrong.m_pWeapon == nullptr);
             std::stringstream missing;
-            THROWS(serialization::write_object(missing, a, *pF, {}));
+            THROWS(serialization::write_object(missing, a, *f_ptr, {}));
         }
-        auto pCanonical = integer_type<int>(0, 10);
-        CHECK(pCanonical == integer_type<int>(0, 10));
-        CHECK(pCanonical != integer_type<int>(0, 20));
-        auto pNested = sequence_type<std::optional<int>>(optional_type<int>(pCanonical));
-        CHECK(pNested ==
+        auto canonical_ptr = integer_type<int>(0, 10);
+        CHECK(canonical_ptr == integer_type<int>(0, 10));
+        CHECK(canonical_ptr != integer_type<int>(0, 20));
+        auto nested_ptr = sequence_type<std::optional<int>>(optional_type<int>(canonical_ptr));
+        CHECK(nested_ptr ==
               sequence_type<std::optional<int>>(optional_type<int>(integer_type<int>(0, 10))));
-        auto pPtype = native_pointer_type<int>(pCanonical);
-        auto pCptype = native_pointer_type<const int>(pCanonical);
-        CHECK(pPtype->kind() == TypeKind::POINTER && pPtype->elementType() == pCanonical.get());
-        CHECK(!pPtype->pointeeConst() && pCptype->pointeeConst());
-        CHECK(!pPtype->equals(*pCptype));
+        auto ptype_ptr = native_pointer_type<int>(canonical_ptr);
+        auto cptype_ptr = native_pointer_type<const int>(canonical_ptr);
+        CHECK(ptype_ptr->kind() == TypeKind::POINTER && ptype_ptr->elementType() == canonical_ptr.get());
+        CHECK(!ptype_ptr->pointeeConst() && cptype_ptr->pointeeConst());
+        CHECK(!ptype_ptr->equals(*cptype_ptr));
         int v = 4;
-        int* pPtr = &v;
-        auto pPp = native_pointer_type<int*>(pPtype, false);
-        int** pPptr = &pPtr;
-        CHECK(pPp->dereference(&pPptr) == &pPtr);
-        CHECK(pPp->elementType() == pPtype.get());
-        pPptr = nullptr;
-        THROWS(pPp->validate(&pPptr));
-        auto pNullable = object_pointer_type<CWeapon>();
-        auto pNonnull = object_pointer_type<CWeapon>(false);
-        CHECK(!pNullable->equals(*pNonnull));
-        CWeapon* pNull = nullptr;
-        THROWS(pNonnull->validate(&pNull));
+        int* ptr_ptr = &v;
+        auto pp_ptr = native_pointer_type<int*>(ptype_ptr, false);
+        int** pptr_ptr = &ptr_ptr;
+        CHECK(pp_ptr->dereference(&pptr_ptr) == &ptr_ptr);
+        CHECK(pp_ptr->elementType() == ptype_ptr.get());
+        pptr_ptr = nullptr;
+        THROWS(pp_ptr->validate(&pptr_ptr));
+        auto nullable_ptr = object_pointer_type<CWeapon>();
+        auto nonnull_ptr = object_pointer_type<CWeapon>(false);
+        CHECK(!nullable_ptr->equals(*nonnull_ptr));
+        CWeapon* null_ptr = nullptr;
+        THROWS(nonnull_ptr->validate(&null_ptr));
         std::cout << "compositional types: PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

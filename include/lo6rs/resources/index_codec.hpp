@@ -19,7 +19,7 @@ template <auto A, bool N, class O, class F> struct CCodec<resources::CResourceIn
     static_assert(CUSTOM_WRITE == CUSTOM_READ, "resource name mapping requires paired hooks");
     static bool useHumanName(const CContext& c) {
         if constexpr (requires { A().findCanonicalId(std::string_view{}); })
-            return !c.m_legacyResourceNameDomain || F::HUMAN_READABLE;
+            return !c.m_bLegacyResourceNameDomain || F::HUMAN_READABLE;
         else
             return !CUSTOM_WRITE && F::HUMAN_READABLE; // class descriptors keep dual names
     }

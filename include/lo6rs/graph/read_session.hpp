@@ -19,7 +19,7 @@ class CGraphReadSession {
     memory::Vector<CInlineGraphRecord> m_records;
     GraphIndices m_indices;
     memory::Vector<std::string> m_names;
-    bool m_unresolvedClasses = false;
+    bool m_bUnresolvedClasses = false;
     memory::Vector<const CClassInfo*> m_inferredBases;
     struct CSnapshot {
         CObject* m_pObject;
@@ -84,27 +84,27 @@ class CGraphReadSession {
         // Unknown placeholders are authorized after inference.
         memory::Vector<const CClassInfo*> classes(size());
         for (std::size_t i = 0; i < size(); ++i) {
-            auto pCls = graph_class(m_names[i], m_format, m_context);
-            classes[i] = pCls;
-            if (pCls) {
-                if (!pCls->constructible() ||
-                    (m_context.m_allowGraphClass && !m_context.m_allowGraphClass(*pCls)))
+            auto cls_ptr = graph_class(m_names[i], m_format, m_context);
+            classes[i] = cls_ptr;
+            if (cls_ptr) {
+                if (!cls_ptr->constructible() ||
+                    (m_context.m_allowGraphClass && !m_context.m_allowGraphClass(*cls_ptr)))
                     throw CError("nonconstructible or rejected graph class: " + m_names[i]);
             } else {
                 if (m_context.m_unknownClasses != UnknownClassPolicy::PRESERVE ||
                     !m_format.m_pReadGeneric || m_format.m_pGraphConstructRead ||
                     m_format.m_pGraphBodyRead)
                     throw CError("unknown graph class: " + m_names[i]);
-                m_unresolvedClasses = true;
+                m_bUnresolvedClasses = true;
             }
         }
         return classes;
     }
-    void install(std::size_t i, std::shared_ptr<CObject> pObject) {
-        m_result.m_nodes[i] = std::move(pObject);
+    void install(std::size_t i, std::shared_ptr<CObject> object_ptr) {
+        m_result.m_nodes[i] = std::move(object_ptr);
         auto& node = m_result.at(i);
-        for (auto pP : node.classInfo().properties())
-            m_initial.push_back({&node, ::lo6rs::detail::CPropertySnapshot::capture(*pP, node)});
+        for (auto p_ptr : node.classInfo().properties())
+            m_initial.push_back({&node, ::lo6rs::detail::CPropertySnapshot::capture(*p_ptr, node)});
         m_context.bind(m_result.m_identities[i], node);
     }
     void constructKnown(const memory::Vector<const CClassInfo*>& classes) {
@@ -118,13 +118,13 @@ class CGraphReadSession {
             // Factories run after class/identity authorization, before references
             // are decoded. Retain only the unread suffix for the reflected body.
             std::istringstream parameters(m_records[i].m_body);
-            auto pObject = construct_document_object(parameters, *classes[i],
+            auto object_ptr = construct_document_object(parameters, *classes[i],
                                                     m_format.m_pGraphConstructRead, m_context);
             const auto position = parameters.tellg();
             if (position < 0 || static_cast<std::size_t>(position) > m_records[i].m_body.size())
                 throw CError("invalid graph construction parameter boundary");
             m_records[i].m_body.erase(0, static_cast<std::size_t>(position));
-            install(i, memory::share(std::move(pObject)));
+            install(i, memory::share(std::move(object_ptr)));
         }
     }
     CObject* placeholder(std::size_t i, const CClassInfo& expected) {
@@ -133,21 +133,21 @@ class CGraphReadSession {
                 throw CError("incompatible unknown object reference");
             return m_result.m_nodes[i].get();
         }
-        auto pBase =
+        auto base_ptr =
             !m_inferredBases.empty()
                 ? m_inferredBases[i]
                 : (m_context.m_unknownBaseFor ? m_context.m_unknownBaseFor(m_names[i]) : nullptr);
-        if (!pBase)
-            pBase = &expected;
-        if (!pBase->isA(expected))
+        if (!base_ptr)
+            base_ptr = &expected;
+        if (!base_ptr->isA(expected))
             throw CError("incompatible unknown base hint");
-        if (!allow_unknown_class(m_names[i], *pBase, m_context))
+        if (!allow_unknown_class(m_names[i], *base_ptr, m_context))
             throw CError("rejected unknown graph class: " + m_names[i]);
-        install(i, construct_unknown_object(m_names[i], *pBase, m_format));
+        install(i, construct_unknown_object(m_names[i], *base_ptr, m_format));
         return m_result.m_nodes[i].get();
     }
     void installRelationshipServices() {
-        if (m_unresolvedClasses)
+        if (m_bUnresolvedClasses)
             m_context.m_resolveObject = [this](std::string_view id, const CClassInfo& expected) {
                 return placeholder(graph_index(id, m_indices), expected);
             };
@@ -161,7 +161,7 @@ class CGraphReadSession {
                 return {};
             auto i = graph_index(id, m_indices);
             if (!m_result.m_nodes[i]) {
-                if (!m_unresolvedClasses)
+                if (!m_bUnresolvedClasses)
                     throw CError("unconstructed graph reference");
                 placeholder(i, edge.m_pDeclaredClass());
             }
@@ -195,7 +195,7 @@ class CGraphReadSession {
         return bodies;
     }
     void inferBases(const memory::Vector<std::string>& bodies) {
-        if (!m_unresolvedClasses || !m_format.m_genericReferenceScan)
+        if (!m_bUnresolvedClasses || !m_format.m_bGenericReferenceScan)
             return;
         if (!m_format.m_pNextField)
             throw CError("generic reference scan requires named field support");
@@ -221,7 +221,7 @@ class CGraphReadSession {
             if (!m_format.m_pCompleteGenericValue(body))
                 throw CError("trailing graph object data");
         } else {
-            if (m_format.m_humanReadable)
+            if (m_format.m_bHumanReadable)
                 body >> std::ws;
             if (body.peek() != EOF)
                 throw CError("trailing graph object data");
@@ -244,13 +244,13 @@ class CGraphReadSession {
             if (m_result.m_nodes[i] && !m_result.m_nodes[i]->genericData())
                 parse(i);
         for (;;) {
-            bool progress = false;
+            bool progress_bool = false;
             for (std::size_t i = 0; i < size(); ++i)
                 if (!done[i] && m_result.m_nodes[i]) {
                     parse(i);
-                    progress = true;
+                    progress_bool = true;
                 }
-            if (!progress)
+            if (!progress_bool)
                 break;
         }
         for (std::size_t i = 0; i < size(); ++i)
@@ -279,7 +279,7 @@ class CGraphReadSession {
     void rollback() {
         // Continue restoring independent properties even if a native setter
         // fails. In particular, later snapshots may break owning graph cycles.
-        bool failed = false;
+        bool failed_bool = false;
         for (auto& node : m_result.m_nodes)
             if (node)
                 node->replaceDynamicData(nullptr);
@@ -287,10 +287,10 @@ class CGraphReadSession {
             try {
                 i->m_field.restore(*i->m_pObject);
             } catch (...) {
-                failed = true;
+                failed_bool = true;
             }
         }
-        if (failed)
+        if (failed_bool)
             std::throw_with_nested(CError("graph rollback failed: native assignment threw"));
     }
 
@@ -314,7 +314,7 @@ class CGraphReadSession {
         constructKnown(classes);
         installRelationshipServices();
         try {
-            if (!m_unresolvedClasses && !m_plan.stagedBodies())
+            if (!m_bUnresolvedClasses && !m_plan.stagedBodies())
                 readStreamedBodies(in);
             else
                 readStagedBodies(in);

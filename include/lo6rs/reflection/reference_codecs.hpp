@@ -11,11 +11,11 @@ namespace detail {
 // A reference codec describes ownership; the traversal service decides whether
 // to emit a body, write an existing identity, or reject the relationship.
 template <class F, class T>
-void writeReference(std::ostream& s, T* pP, ObjectEdgeKind kind, const CContext& c) {
+void writeReference(std::ostream& s, T* p_ptr, ObjectEdgeKind kind, const CContext& c) {
     if (c.m_writeObjectEdge) {
-        auto id = c.m_writeObjectEdge(s, {pP, kind, &std::remove_const_t<T>::staticClassInfo}, c);
+        auto id = c.m_writeObjectEdge(s, {p_ptr, kind, &std::remove_const_t<T>::staticClassInfo}, c);
         if (id) {
-            if (pP && id->empty())
+            if (p_ptr && id->empty())
                 throw CError("empty nonnull object identity");
             write_object_identity<F>(s, *id, c);
         }
@@ -23,16 +23,16 @@ void writeReference(std::ostream& s, T* pP, ObjectEdgeKind kind, const CContext&
     }
     // Direct-object operations can use explicitly bound external identities.
     std::string id;
-    if (pP) {
-        auto i = c.m_objectIds.find(pP);
+    if (p_ptr) {
+        auto i = c.m_objectIds.find(p_ptr);
         if (i != c.m_objectIds.end())
             id = i->second;
         else if (c.m_discoverObject)
-            id = c.m_discoverObject(*pP);
+            id = c.m_discoverObject(*p_ptr);
         else
             throw CError("unregistered object reference");
     }
-    if (pP && id.empty())
+    if (p_ptr && id.empty())
         throw CError("empty nonnull object identity");
     write_object_identity<F>(s, id, c);
 }
@@ -40,7 +40,7 @@ void writeReference(std::ostream& s, T* pP, ObjectEdgeKind kind, const CContext&
 // control block unless the destination is a smart pointer. Document readers
 // provide their own scoped reconstruction service.
 template <class T>
-T* resolve_reference(const std::string& id, const CContext& c, const CClassInfo& (*pExpected)()) {
+T* resolve_reference(const std::string& id, const CContext& c, const CClassInfo& (*expected_ptr)()) {
     if (id.empty())
         return nullptr;
     auto checked = [](auto* pObject) {
@@ -55,7 +55,7 @@ T* resolve_reference(const std::string& id, const CContext& c, const CClassInfo&
         if (auto i = c.m_constObjects.find(id); i != c.m_constObjects.end())
             return checked(i->second);
     if (c.m_resolveObject)
-        return checked(c.m_resolveObject(id, pExpected()));
+        return checked(c.m_resolveObject(id, expected_ptr()));
     throw CError("unresolved or read-only object reference: " + id);
 }
 
@@ -64,13 +64,13 @@ template <class T, class F> T* read_bound_reference(std::istream& s, const CCont
     return resolve_reference<T>(id, c, &std::remove_const_t<T>::staticClassInfo);
 }
 
-template <class T> std::shared_ptr<T> reference_owner(T* pTarget) {
-    if (!pTarget)
+template <class T> std::shared_ptr<T> reference_owner(T* target_ptr) {
+    if (!target_ptr)
         return {};
-    auto owner = pTarget->weak_from_this().lock();
+    auto owner = target_ptr->weak_from_this().lock();
     if (!owner)
         throw CError("shared reference target has no shared owner");
-    return std::shared_ptr<T>(std::move(owner), pTarget);
+    return std::shared_ptr<T>(std::move(owner), target_ptr);
 }
 
 // Document readers own their reconstructed population (or return an owning

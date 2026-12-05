@@ -93,8 +93,8 @@ class CLengthField final : public CStreamFieldCodec {
     }
 
 public:
-    explicit CLengthField(std::shared_ptr<const CStreamIndexCodec> pLength)
-        : m_pLength(std::move(pLength)) {
+    explicit CLengthField(std::shared_ptr<const CStreamIndexCodec> length_ptr)
+        : m_pLength(std::move(length_ptr)) {
         if (!m_pLength)
             throw CError("missing field length codec");
         require_stream_index_boundary(m_pLength->boundaryContract());
@@ -280,12 +280,12 @@ inline void read_framed_value(const CStreamFieldCodec& frame, std::istream& in, 
 }
 } // namespace stream_detail
 inline std::shared_ptr<const CStreamFieldCodec> positional_field() {
-    static const auto pV = std::make_shared<stream_detail::CPositionalField>();
-    return pV;
+    static const auto v_ptr = std::make_shared<stream_detail::CPositionalField>();
+    return v_ptr;
 }
 inline std::shared_ptr<const CStreamFieldCodec>
-length_framed_field(std::shared_ptr<const CStreamIndexCodec> pLength) {
-    return std::make_shared<stream_detail::CLengthField>(std::move(pLength));
+length_framed_field(std::shared_ptr<const CStreamIndexCodec> length_ptr) {
+    return std::make_shared<stream_detail::CLengthField>(std::move(length_ptr));
 }
 inline std::shared_ptr<const CStreamFieldCodec> fixed_byte_field(std::size_t bytes) {
     return std::make_shared<stream_detail::CFixedField>(bytes);
@@ -297,7 +297,7 @@ inline std::shared_ptr<const CStreamFieldCodec> escaped_terminator_field(char en
     return std::make_shared<stream_detail::CTerminatorField>(end, escape);
 }
 inline std::shared_ptr<const CStreamFieldCodec> quoted_field() {
-    static const auto pV = std::make_shared<stream_detail::CQuotedField>();
-    return pV;
+    static const auto v_ptr = std::make_shared<stream_detail::CQuotedField>();
+    return v_ptr;
 }
 } // namespace lo6rs::serialization

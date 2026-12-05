@@ -93,7 +93,7 @@ static void candidate_contract_test() {
     auto candidate = make_type<CAlternateStringCandidate>();
     CContext c;
     c.m_unknownFields = UnknownFieldPolicy::PRESERVE;
-    c.m_promoteUnknownProperties = true;
+    c.m_bPromoteUnknownProperties = true;
     unsigned calls = 0;
     c.m_unknownPropertyCandidates = [&](const auto&, const auto&, const auto&) {
         ++calls;
@@ -197,7 +197,7 @@ static void staged_recovery_test() {
     c.m_formatState = schema;
     c.m_unknownFields = UnknownFieldPolicy::PRESERVE;
     c.m_unknownClasses = UnknownClassPolicy::PRESERVE;
-    c.m_promoteUnknownProperties = true;
+    c.m_bPromoteUnknownProperties = true;
     c.m_unknownPropertyCandidates = [](const auto&, const CUnknownProperty& p, const auto&) {
         return p.m_name == "Opaque" ? memory::Vector<TypePtr>{string_type()}
                                   : memory::Vector<TypePtr>{};
@@ -307,7 +307,7 @@ int main() {
         write_graph(out, graph, format<CFramed>(), c);
         CHECK(out.str() == bytes);
         auto promoting = c;
-        promoting.m_promoteUnknownProperties = true;
+        promoting.m_bPromoteUnknownProperties = true;
         auto typed = load(bytes, promoting);
         CHECK(typed.at(1).genericProperties()[0].m_pPromoted->get<std::string>() == opaque1);
         CHECK(typed.at(2).genericProperties()[0].m_pPromoted->get<std::string>() == opaque2);

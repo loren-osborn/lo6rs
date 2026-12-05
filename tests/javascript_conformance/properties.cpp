@@ -11,7 +11,7 @@ void promoted_fields() {
     text.insert(close, "\"Future rating\" = 12;\n");
     serialization::CContext recovery;
     recovery.m_unknownFields = serialization::UnknownFieldPolicy::PRESERVE;
-    recovery.m_promoteUnknownProperties = true;
+    recovery.m_bPromoteUnknownProperties = true;
     recovery.m_unknownPropertyCandidates = [](const auto&, const auto&, const auto&) {
         return memory::Vector<TypePtr>{integer_type<int>()};
     };

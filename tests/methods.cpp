@@ -32,8 +32,8 @@ struct CActor : CObject {
     int get_health() const {
         return m_health;
     }
-    void set_target(CActor* pA) {
-        m_pTarget = pA;
+    void set_target(CActor* a_ptr) {
+        m_pTarget = a_ptr;
     }
     CActor* get_target() const {
         return m_pTarget;
@@ -132,8 +132,8 @@ LO6RS_END_CLASS() LO6RS_BEGIN_CLASS_NAMED(COther, "Other", "Other") LO6RS_END_CL
         CHECK(&memory::any_cast<std::reference_wrapper<const CObject>>(
                    h.classInfo().method("root_ref").invoke(h, {}))
                    .get() == &h);
-        auto pExact = object_type<CActor>();
-        THROWS(pExact->validate(static_cast<CActor*>(&h)));
+        auto exact_ptr = object_type<CActor>();
+        THROWS(exact_ptr->validate(static_cast<CActor*>(&h)));
         std::cout << "methods: PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

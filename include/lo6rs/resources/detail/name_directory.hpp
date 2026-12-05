@@ -25,8 +25,8 @@ public:
     bool containsAlias(std::string_view name) const {
         return m_programmatic.contains(name);
     }
-    std::int32_t find(std::string_view name, bool human) const {
-        const auto& domain = human ? m_human : m_programmatic;
+    std::int32_t find(std::string_view name, bool human_bool) const {
+        const auto& domain = human_bool ? m_human : m_programmatic;
         auto i = domain.find(name);
         if (i == domain.end())
             throw std::out_of_range("unknown resource name");
@@ -38,22 +38,22 @@ public:
     /// Publish a staged entry, preserving the old directory if allocation or sorting fails.
     template <class Before>
     void publish(const CName& name, std::int32_t id, Publication publication, Before before) {
-        bool alias_inserted = false, canonical_inserted = false;
+        bool alias_inserted_bool = false, canonical_inserted_bool = false;
         try {
-            alias_inserted = m_programmatic.emplace(name.m_programmatic, id).second;
-            if (!alias_inserted)
+            alias_inserted_bool = m_programmatic.emplace(name.m_programmatic, id).second;
+            if (!alias_inserted_bool)
                 throw std::invalid_argument("duplicate resource name");
             if (publication == Publication::NEW_IDENTITY) {
-                canonical_inserted = m_human.emplace(name.m_human, id).second;
-                if (!canonical_inserted)
+                canonical_inserted_bool = m_human.emplace(name.m_human, id).second;
+                if (!canonical_inserted_bool)
                     throw std::invalid_argument("duplicate resource name");
             }
             auto position = std::lower_bound(m_order.begin(), m_order.end(), id, before);
             m_order.insert(position, id);
         } catch (...) {
-            if (alias_inserted)
+            if (alias_inserted_bool)
                 m_programmatic.erase(name.m_programmatic);
-            if (canonical_inserted)
+            if (canonical_inserted_bool)
                 m_human.erase(name.m_human);
             throw;
         }

@@ -9,7 +9,7 @@ inline const CContext& strict_read_options(const CContext& options) {
     if (options.m_unknownClasses != UnknownClassPolicy::REJECT ||
         options.m_unknownFields != UnknownFieldPolicy::REJECT ||
         options.m_unknownFallback != UnknownFieldPolicy::REJECT ||
-        options.m_promoteUnknownProperties)
+        options.m_bPromoteUnknownProperties)
         throw CError("strict reconstruction does not accept recovery options");
     return options;
 }

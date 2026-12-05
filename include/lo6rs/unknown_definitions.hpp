@@ -52,7 +52,7 @@ struct CUnknownProperty {
 struct CUnknownPropertySet {
     memory::String m_className, m_format;
     const CClassInfo* m_pNativeClass = nullptr;
-    bool m_unresolvedClass = false;
+    bool m_bUnresolvedClass = false;
     std::size_t m_instanceCount = 0;
     memory::Vector<CUnknownProperty> m_properties;
     const CUnknownProperty* find(std::string_view key) const noexcept {
@@ -67,11 +67,11 @@ struct CUnknownClass {
     const std::shared_ptr<const CUnknownPropertySet> m_pDefinitions;
     const memory::Vector<memory::String> m_missingRequiredMetadata;
     const RecoveredMetadata m_metadata;
-    CUnknownClass(std::shared_ptr<const CUnknownPropertySet> pProperties,
+    CUnknownClass(std::shared_ptr<const CUnknownPropertySet> properties_ptr,
                   memory::Vector<memory::String> missing, RecoveredMetadata captured = {})
-        : m_pDefinitions(std::move(pProperties)), m_missingRequiredMetadata(std::move(missing)),
+        : m_pDefinitions(std::move(properties_ptr)), m_missingRequiredMetadata(std::move(missing)),
           m_metadata(std::move(captured)) {
-        if (!m_pDefinitions || !m_pDefinitions->m_pNativeClass || !m_pDefinitions->m_unresolvedClass ||
+        if (!m_pDefinitions || !m_pDefinitions->m_pNativeClass || !m_pDefinitions->m_bUnresolvedClass ||
             m_pDefinitions->m_className.empty())
             throw std::invalid_argument("invalid unknown class definition");
     }

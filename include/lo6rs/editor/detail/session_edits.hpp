@@ -5,16 +5,16 @@
 #include <lo6rs/editor/detail/session_declaration.hpp>
 
 namespace lo6rs::editor {
-inline void CSession::commit(const CProperty& p, memory::any next, bool composite) {
-    requireEditable(p, composite);
+inline void CSession::commit(const CProperty& p, memory::any next, bool composite_bool) {
+    requireEditable(p, composite_bool);
     auto& o = selected();
     auto before = ::lo6rs::detail::copy_property_value(p, o);
     m_history.record({m_selected, &p, std::move(before), std::move(next)});
 }
 
 inline void CSession::editValue(const CReflectedPropertyView& p, memory::any next) {
-    if (auto pNative = p.nativeProperty())
-        commit(*pNative, std::move(next));
+    if (auto native_ptr = p.nativeProperty())
+        commit(*native_ptr, std::move(next));
     else if (p.dynamic()) {
         auto before = selected().dynamicSnapshot();
         auto after = before;

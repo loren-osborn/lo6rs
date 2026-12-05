@@ -33,23 +33,23 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
             throw CError("tree object limit exceeded");
         traversal.beginDefinition(*pObject, child.m_maxCollection);
         const auto& cls = pObject->classInfo();
-        if (auto pData = pObject->genericData(); pData && pData->m_graphIdentityContext)
+        if (auto pData = pObject->genericData(); pData && pData->m_bGraphIdentityContext)
             throw CError("graph opaque data requires original graph identity context");
         if (auto pData = pObject->genericData(); pData && pData->m_unknownClassName) {
             auto& name = *pData->m_unknownClassName;
-            auto pBase = pData->m_pUnknownBase;
+            auto base_ptr = pData->m_pUnknownBase;
             if (child.m_unknownClasses != UnknownClassPolicy::PRESERVE ||
-                !detail::recoverable_tree_class(f) || pData->m_format != f.m_id || !pBase ||
-                !cls.isA(*pBase) || (pDeclared && !pBase->isA(*pDeclared)) ||
-                !detail::allow_unknown_class(name, *pBase, child))
+                !detail::recoverable_tree_class(f) || pData->m_format != f.m_id || !base_ptr ||
+                !cls.isA(*base_ptr) || (pDeclared && !base_ptr->isA(*pDeclared)) ||
+                !detail::allow_unknown_class(name, *base_ptr, child))
                 throw CError("unresolved tree class cannot be written: " + std::string(name));
-            detail::remember_tree_unknown_base(unknown_bases, name, *pBase);
+            detail::remember_tree_unknown_base(unknown_bases, name, *base_ptr);
             detail::tree_header_write(out, f, name, pDeclared, child);
             detail::write_tree_body(out, *pObject, f, child);
             return;
         }
         const auto& names = detail::graph_class_name(cls, child);
-        auto name = f.m_humanReadable ? names.m_human : names.m_programmatic;
+        auto name = f.m_bHumanReadable ? names.m_human : names.m_programmatic;
         if (cls.recoveryOnly() || name.empty() || detail::graph_class(name, f, child) != &cls ||
             (child.m_allowGraphClass && !child.m_allowGraphClass(cls)))
             throw CError("unregistered or rejected tree class");
@@ -75,11 +75,11 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
     auto remaining = c.m_maxGraphBytes;
     detail::CLimitedOutput bounded(&buffer, remaining);
     std::ostream out(&bounded);
-    for (auto pRoot : roots) {
-        if (!pRoot)
+    for (auto root_ptr : roots) {
+        if (!root_ptr)
             throw CError("null tree root");
         auto before = remaining;
-        write_node(out, pRoot, c, nullptr);
+        write_node(out, root_ptr, c, nullptr);
         if (f.m_pTreeFinishWrite)
             f.m_pTreeFinishWrite(out);
         if (remaining >= before)

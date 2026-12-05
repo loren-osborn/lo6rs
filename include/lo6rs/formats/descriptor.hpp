@@ -13,7 +13,7 @@ namespace lo6rs::serialization {
 struct CFormat {
     std::type_index m_type;
     std::string_view m_id, m_label;
-    bool m_humanReadable;
+    bool m_bHumanReadable;
     void (*m_pBeginWrite)(std::ostream&);
     void (*m_pEndWrite)(std::ostream&);
     void (*m_pFieldWrite)(std::ostream&, std::string_view);
@@ -34,7 +34,7 @@ struct CFormat {
     std::optional<CFieldHeader> (*m_pNextFieldHeader)(std::istream&, const CContext&){};
     void (*m_pWritePreservedHeader)(std::ostream&, std::string_view, std::string_view,
                                    const CContext&){};
-    bool m_genericReferenceScan{};
+    bool m_bGenericReferenceScan{};
     const CNamedFieldLayoutCodec* m_pFieldLayout{};
     // The candidate decoder receives the captured value alone. The format
     // decides whether any unconsumed bytes are acceptable (e.g. whitespace).
@@ -44,7 +44,7 @@ struct CFormat {
     void (*m_pTreeClassWrite)(std::ostream&, std::string_view, const CContext&){};
     std::string (*m_pTreeClassRead)(std::istream&, const CContext&){};
     void (*m_pTreeFinishWrite)(std::ostream&){};
-    bool m_namedEnumerations{};
+    bool m_bNamedEnumerations{};
     const CInlineGraphFraming* m_pInlineGraph{};
     // Optional prefix before each collection element, after ordinary item
     // opening/indentation and before the element codec. Graph tables are not

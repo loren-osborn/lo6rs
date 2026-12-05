@@ -15,7 +15,7 @@ class CReflectedPropertyView {
     const CProperty* m_pNative;
     CName m_name;
     TypePtr m_pInferredType;
-    bool m_dynamic = false;
+    bool m_bDynamic = false;
     memory::String m_dynamicTag;
     std::shared_ptr<const CUnknownPropertySet> m_pPopulation;
 
@@ -27,9 +27,9 @@ class CReflectedPropertyView {
     }
     const serialization::CGenericProperty& inferredField() const {
         auto& o = object();
-        auto pData = o.genericData();
-        if (pData && pData->m_pUnknownDefinitions == m_pPopulation)
-            for (auto& field : pData->m_properties)
+        auto data_ptr = o.genericData();
+        if (data_ptr && data_ptr->m_pUnknownDefinitions == m_pPopulation)
+            for (auto& field : data_ptr->m_properties)
                 if (field.m_key == m_name.m_programmatic && field.m_pPromoted &&
                     field.m_pPromoted->descriptor() == m_pInferredType)
                     return field;
@@ -43,7 +43,7 @@ class CReflectedPropertyView {
     }
     CReflectedPropertyView(CObjectView o, const CDynamicProperty& p)
         : m_object(o), m_pCls(&o.read().classInfo()), m_pNative(nullptr), m_name(p.m_key, p.m_key),
-          m_pInferredType(p.m_value.descriptor()), m_dynamic(true), m_dynamicTag(p.m_tag) {}
+          m_pInferredType(p.m_value.descriptor()), m_bDynamic(true), m_dynamicTag(p.m_tag) {}
     CReflectedPropertyView(CObjectView o, const CProperty& p)
         : m_object(o), m_pCls(&o.read().classInfo()), m_pNative(&p), m_name(p.name()) {}
     CReflectedPropertyView(CObjectView o, const serialization::CGenericProperty& p)
@@ -58,10 +58,10 @@ public:
         return m_name;
     }
     bool inferred() const noexcept {
-        return m_pNative == nullptr && !m_dynamic;
+        return m_pNative == nullptr && !m_bDynamic;
     }
     bool dynamic() const noexcept {
-        return m_dynamic;
+        return m_bDynamic;
     }
     const CProperty* nativeProperty() const noexcept {
         return m_pNative;
@@ -73,7 +73,7 @@ public:
         (void)object();
         if (m_pNative)
             return m_pNative->type();
-        return m_dynamic ? dynamicEntry().m_value.type() : inferredField().m_pPromoted->type();
+        return m_bDynamic ? dynamicEntry().m_value.type() : inferredField().m_pPromoted->type();
     }
     TypePtr typeDescriptor() const {
         (void)type();
@@ -88,7 +88,7 @@ public:
     // Borrowed until mutation or destruction; prefer boxed() for retained values.
     const void* address() const {
         return m_pNative    ? m_pNative->address(object())
-               : m_dynamic ? dynamicEntry().m_value.address()
+               : m_bDynamic ? dynamicEntry().m_value.address()
                           : inferredField().m_pPromoted->address();
     }
     memory::any boxed() const {
@@ -99,7 +99,7 @@ public:
         if (m_pNative) {
             (void)object();
             m_pNative->assign(o, value);
-        } else if (m_dynamic) {
+        } else if (m_bDynamic) {
             (void)dynamicEntry();
             o.setDynamicProperty(m_name.m_programmatic, value);
         } else {
@@ -118,8 +118,8 @@ inline std::vector<CReflectedPropertyView> reflected_properties(CObjectView view
     auto& o = view.read();
     auto native = o.classInfo().properties();
     std::vector<CReflectedPropertyView> result;
-    for (auto pProperty : native)
-        result.push_back(CReflectedPropertyView(view, *pProperty));
+    for (auto property_ptr : native)
+        result.push_back(CReflectedPropertyView(view, *property_ptr));
     for (auto& entry : o.dynamicProperties())
         result.push_back(CReflectedPropertyView(view, entry));
     for (auto& field : o.genericProperties())

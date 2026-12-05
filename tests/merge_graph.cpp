@@ -122,7 +122,7 @@ int main() {
         preserve.m_unknownPropertyCandidates = [](const auto&, const auto&, const auto&) {
             return memory::Vector<std::shared_ptr<const CType>>{integer_type<int>()};
         };
-        preserve.m_promoteUnknownProperties = true;
+        preserve.m_bPromoteUnknownProperties = true;
         auto recovered = read(unknown, preserve);
         auto& recovered_root = dynamic_cast<CTestNode&>(recovered.root());
         CHECK(dynamic_cast<CUnknownNode*>(recovered_root.child.get()) &&

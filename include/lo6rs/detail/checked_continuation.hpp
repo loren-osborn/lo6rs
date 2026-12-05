@@ -15,18 +15,18 @@ namespace lo6rs::serialization::detail {
  */
 template <class... Args, class Hook, class Next>
 void checked_continuation(Hook&& hook, Next&& next) {
-    bool invoked = false, repeated = false, completed = false;
+    bool invoked_bool = false, repeated_bool = false, completed_bool = false;
     const std::function<void(Args...)> once = [&](Args... args) {
-        if (invoked) {
-            repeated = true;
+        if (invoked_bool) {
+            repeated_bool = true;
             throw CError("repeated serialization continuation");
         }
-        invoked = true;
+        invoked_bool = true;
         next(std::forward<Args>(args)...);
-        completed = true;
+        completed_bool = true;
     };
     hook(once);
-    if (!completed || repeated)
+    if (!completed_bool || repeated_bool)
         throw CError("serialization continuation must complete exactly once");
 }
 } // namespace lo6rs::serialization::detail

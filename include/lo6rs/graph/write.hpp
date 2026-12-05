@@ -8,13 +8,13 @@
 
 namespace lo6rs::serialization {
 inline void write_graph_impl(std::ostream& s, const CObject& root, const CFormat& f,
-                             const CContext& options, const CObjectGraph* pOriginal) {
+                             const CContext& options, const CObjectGraph* original_ptr) {
     const auto plan = detail::graph_plan(f, options);
     CContext c = options;
     c.m_objectIdentity = plan.m_identity;
-    c.m_requireOriginalGraphForOpaque = !pOriginal;
+    c.m_bRequireOriginalGraphForOpaque = !original_ptr;
     if (plan.inlineDefinitions()) {
-        detail::write_inline_graph(s, root, f, std::move(c), pOriginal);
+        detail::write_inline_graph(s, root, f, std::move(c), original_ptr);
         return;
     }
     detail::CObjectWriteTraversal traversal(detail::TraversalTopology::GRAPH);
@@ -38,16 +38,16 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const CFormat
             return validate_identity(std::move(id));
         });
     };
-    if (pOriginal) {
-        if (pOriginal->identityEncoding() != c.m_objectIdentity ||
+    if (original_ptr) {
+        if (original_ptr->identityEncoding() != c.m_objectIdentity ||
             (c.m_objectIdentity == ObjectIdentityEncoding::FORMAT_DEFINED &&
-             pOriginal->identityFormat() != f.m_id))
+             original_ptr->identityFormat() != f.m_id))
             throw CError("original graph requires its identity encoding");
-        for (std::size_t i = 0; i < pOriginal->size(); ++i) {
-            auto id = pOriginal->identity(i);
+        for (std::size_t i = 0; i < original_ptr->size(); ++i) {
+            auto id = original_ptr->identity(i);
             if (c.m_objectIdentity == ObjectIdentityEncoding::ADDRESS32)
                 address_ids.reserve(detail::address_identity(id));
-            traversal.retainIdentity(pOriginal->at(i), validate_identity(std::move(id)));
+            traversal.retainIdentity(original_ptr->at(i), validate_identity(std::move(id)));
         }
     }
     c.m_writeObjectEdge = [&](std::ostream& out, CObjectWriteEdge edge,
@@ -65,20 +65,20 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const CFormat
     memory::Vector<CInlineGraphRecord> records;
     auto remaining = c.m_maxGraphBytes;
     for (std::size_t i = 0; i < traversal.nodeCount(); ++i) {
-        const auto* pNode = &traversal.node(i);
-        if (!traversal.beginDefinition(*pNode, c.m_maxCollection))
+        const auto* node_ptr = &traversal.node(i);
+        if (!traversal.beginDefinition(*node_ptr, c.m_maxCollection))
             throw CError("duplicate staged graph definition");
         auto id = traversal.identity(i);
-        auto& cls = pNode->classInfo();
-        const auto* pEvidence = pNode->genericData();
+        auto& cls = node_ptr->classInfo();
+        const auto* pEvidence = node_ptr->genericData();
         if (!(pEvidence && pEvidence->m_unknownClassName) &&
             (!cls.constructible() || (c.m_allowGraphClass && !c.m_allowGraphClass(cls))))
             throw CError("nonconstructible or rejected graph class");
         auto& names = detail::graph_class_name(cls, c);
-        std::string name(f.m_humanReadable ? names.m_human : names.m_programmatic);
-        if (auto pData = pNode->genericData();
+        std::string name(f.m_bHumanReadable ? names.m_human : names.m_programmatic);
+        if (auto pData = node_ptr->genericData();
             pData && (!pData->m_properties.empty() || pData->m_unknownClassName)) {
-            if (!pOriginal)
+            if (!original_ptr)
                 throw CError("opaque graph fields require the original ObjectGraph identity order");
             if (pData->m_unknownClassName) {
                 if (c.m_unknownClasses != UnknownClassPolicy::PRESERVE)
@@ -108,13 +108,13 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const CFormat
         detail::CLimitedOutput bounded(&buffer, remaining);
         std::ostream payload(&bounded);
         if (f.m_pGraphParametersWrite)
-            f.m_pGraphParametersWrite(payload, *pNode, c);
+            f.m_pGraphParametersWrite(payload, *node_ptr, c);
         if (f.m_pGraphBodyWrite)
             detail::reflected_body(
-                [&](const auto& next) { f.m_pGraphBodyWrite(payload, *pNode, c, next); },
-                [&] { write_object(payload, *pNode, f, c); });
+                [&](const auto& next) { f.m_pGraphBodyWrite(payload, *node_ptr, c, next); },
+                [&] { write_object(payload, *node_ptr, f, c); });
         else
-            write_object(payload, *pNode, f, c);
+            write_object(payload, *node_ptr, f, c);
         if (!payload)
             throw CError("graph body write failed or byte budget exceeded");
         records.push_back({{std::move(name), std::move(id)}, buffer.str()});

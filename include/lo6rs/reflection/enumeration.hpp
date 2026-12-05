@@ -58,27 +58,27 @@ public:
         auto p = dynamic_cast<const CEnumeratedType*>(&r);
         return p && p->m_choices == m_choices && p->m_default == m_default;
     }
-    void validate(const void* pP) const override {
-        (void)nameOf(*static_cast<const T*>(pP));
+    void validate(const void* p_ptr) const override {
+        (void)nameOf(*static_cast<const T*>(p_ptr));
     }
-    void write(std::ostream& s, const void* pP, const serialization::CFormat& f,
+    void write(std::ostream& s, const void* p_ptr, const serialization::CFormat& f,
                const serialization::CContext& c) const override {
-        if (f.m_humanReadable || f.m_namedEnumerations) {
-            auto& n = nameOf(*static_cast<const T*>(pP));
+        if (f.m_bHumanReadable || f.m_bNamedEnumerations) {
+            auto& n = nameOf(*static_cast<const T*>(p_ptr));
             if (f.m_type == typeid(serialization::CBinary) && c.m_pBinaryDocument)
                 c.m_pBinaryDocument->writeString(s, n.m_programmatic, c,
                                                 serialization::BinaryStringRole::ENUM_NAME);
             else
                 serialization::write_dispatch(
                     static_cast<serialization::ConfiguredFormats*>(nullptr), f, s,
-                    f.m_humanReadable ? n.m_human : n.m_programmatic, c);
+                    f.m_bHumanReadable ? n.m_human : n.m_programmatic, c);
         } else
-            CNativeType<T>::write(s, pP, f, c);
+            CNativeType<T>::write(s, p_ptr, f, c);
     }
-    void read(std::istream& s, void* pP, const serialization::CFormat& f,
+    void read(std::istream& s, void* p_ptr, const serialization::CFormat& f,
               const serialization::CContext& c) const override {
-        if (!f.m_humanReadable && !f.m_namedEnumerations) {
-            CNativeType<T>::read(s, pP, f, c);
+        if (!f.m_bHumanReadable && !f.m_bNamedEnumerations) {
+            CNativeType<T>::read(s, p_ptr, f, c);
             return;
         }
         auto n =
@@ -87,8 +87,8 @@ public:
                 : serialization::read_dispatch<std::string>(
                       static_cast<serialization::ConfiguredFormats*>(nullptr), f, s, c);
         for (auto& [v, name] : m_choices)
-            if (std::string_view(n) == (f.m_humanReadable ? name.m_human : name.m_programmatic)) {
-                *static_cast<T*>(pP) = v;
+            if (std::string_view(n) == (f.m_bHumanReadable ? name.m_human : name.m_programmatic)) {
+                *static_cast<T*>(p_ptr) = v;
                 return;
             }
         throw serialization::CError("unknown enum choice");

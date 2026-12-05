@@ -15,19 +15,19 @@ inline constexpr std::uint32_t ADDRESS_IDENTITY_FLAG = 1u << 12;
 inline constexpr std::uint32_t LEGACY_RESOURCE_FLAG = 1u << 13;
 inline constexpr std::uint32_t DIRECT_OBJECT_FLAG = 1u << 25;
 inline std::uint32_t flags(const CBinaryConfiguration& f, DocumentMode mode, const CContext& c,
-                           bool has_dynamic_vocabulary) {
-    const bool graph = mode == DocumentMode::GRAPH;
+                           bool has_dynamic_vocabulary_bool) {
+    const bool graph_bool = mode == DocumentMode::GRAPH;
     // Stable bit assignments within revision 1. Evolution policy is reader-local.
     return static_cast<std::uint32_t>(f.m_strings) | (static_cast<std::uint32_t>(f.m_indices) << 3) |
            (static_cast<std::uint32_t>(f.m_schemas) << 4) |
-           (static_cast<std::uint32_t>(f.m_framing) << 6) | (graph ? GRAPH_FLAG : 0u) |
-           (has_dynamic_vocabulary ? DYNAMIC_VOCABULARY_FLAG : 0u) |
+           (static_cast<std::uint32_t>(f.m_framing) << 6) | (graph_bool ? GRAPH_FLAG : 0u) |
+           (has_dynamic_vocabulary_bool ? DYNAMIC_VOCABULARY_FLAG : 0u) |
            (static_cast<std::uint32_t>(f.m_collectionCounts) << 9) |
            (static_cast<std::uint32_t>(f.m_integers) << 10) |
            (static_cast<std::uint32_t>(f.m_references) << 11) |
-           (graph && c.m_objectIdentity == ObjectIdentityEncoding::ADDRESS32 ? ADDRESS_IDENTITY_FLAG
+           (graph_bool && c.m_objectIdentity == ObjectIdentityEncoding::ADDRESS32 ? ADDRESS_IDENTITY_FLAG
                                                                             : 0u) |
-           (c.m_legacyResourceNameDomain ? LEGACY_RESOURCE_FLAG : 0u) |
+           (c.m_bLegacyResourceNameDomain ? LEGACY_RESOURCE_FLAG : 0u) |
            (static_cast<std::uint32_t>(f.m_stringOffsets) << 14) |
            (static_cast<std::uint32_t>(f.representation(BinaryStringRole::CLASS_NAME)) << 15) |
            (static_cast<std::uint32_t>(f.representation(BinaryStringRole::SCHEMA)) << 17) |
@@ -87,8 +87,8 @@ struct CDocumentTransport {
     /// Inspection discards the object section without constructing native objects.
     CParsedSections read(std::istream& in, std::size_t max_bytes, std::optional<DocumentMode> mode,
                         std::uint32_t expected_flags) const {
-        const bool inspect = !mode;
-        const bool allow_empty_objects = inspect || mode == DocumentMode::FOREST;
+        const bool inspect_bool = !mode;
+        const bool allow_empty_objects_bool = inspect_bool || mode == DocumentMode::FOREST;
         if (m_configuration.m_magic.empty())
             throw CError("bare binary has no inspectable document header");
         if (max_bytes < headerSize())
@@ -108,7 +108,7 @@ struct CDocumentTransport {
         // representation bits are still checked against the compiled profile.
         constexpr auto inspect_bits = GRAPH_FLAG | DIRECT_OBJECT_FLAG | DYNAMIC_VOCABULARY_FLAG |
                                       ADDRESS_IDENTITY_FLAG | LEGACY_RESOURCE_FLAG;
-        if ((flags ^ expected_flags) & ~(inspect ? inspect_bits : 0u))
+        if ((flags ^ expected_flags) & ~(inspect_bool ? inspect_bits : 0u))
             throw CError("binary document configuration or mode mismatch");
         const auto& offsets = header.m_offsets;
         const auto total = header.m_total;
@@ -122,7 +122,7 @@ struct CDocumentTransport {
             auto end = j + 1 == m_layout.m_slots.size() ? total : offsets[m_layout.m_slots[j + 1]];
             if (offsets[i] != cursor || end < cursor || end > total ||
                 (end == cursor && i < 3 &&
-                 !(allow_empty_objects && i == 2 && !(flags & GRAPH_FLAG))))
+                 !(allow_empty_objects_bool && i == 2 && !(flags & GRAPH_FLAG))))
                 throw CError("invalid binary section offsets");
             sizes[i] = static_cast<std::size_t>(end - cursor);
             cursor = end;
@@ -133,7 +133,7 @@ struct CDocumentTransport {
         memory::Vector<std::string> sections(offsets.size());
         for (auto i : m_layout.m_slots) {
             auto size = *sizes[i];
-            if (inspect && i == 2) {
+            if (inspect_bool && i == 2) {
                 std::array<char, 4096> scratch{};
                 while (size) {
                     auto chunk = std::min(size, scratch.size());

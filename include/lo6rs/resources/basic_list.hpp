@@ -30,16 +30,16 @@ private:
         std::uint32_t m_count{};
         std::unique_ptr<T> m_pObject;
         Loader m_load;
-        bool m_loading{}, m_purging{};
+        bool m_bLoading{}, m_bPurging{};
         std::int32_t m_previous = -1, m_next = -1;
-        bool m_queued{};
+        bool m_bQueued{};
     };
     memory::Vector<memory::UniquePtr<CEntry>> m_entries;
     catalog_detail::CNameDirectory m_names;
     TypedType<std::unique_ptr<T>> m_pElement = value_type<std::unique_ptr<T>>();
     Order m_comparator{};
     Edges m_edges;
-    bool m_sealed{}, m_purging{};
+    bool m_bSealed{}, m_bPurging{};
     static constexpr bool TRACK_CANDIDATES =
         !Permanent && same_list_policy<Tag> == SameList::PROHIBITED;
     std::int32_t m_candidateHead = -1;
@@ -47,7 +47,7 @@ private:
     void unlinkCandidate(std::int32_t i) noexcept {
         if constexpr (!Permanent) {
             auto& e = slot(i);
-            if (!e.m_queued)
+            if (!e.m_bQueued)
                 return;
             if (e.m_previous < 0)
                 m_candidateHead = e.m_next;
@@ -56,7 +56,7 @@ private:
             if (e.m_next >= 0)
                 slot(e.m_next).m_previous = e.m_previous;
             e.m_previous = e.m_next = -1;
-            e.m_queued = false;
+            e.m_bQueued = false;
             --m_candidates;
         }
     }
@@ -65,15 +65,15 @@ private:
             auto& e = slot(i);
             // Non-cyclic catalogs track zero-count residents; cyclic catalogs
             // track every resident, regardless of its incoming reference count.
-            if (!e.m_pObject || (TRACK_CANDIDATES && e.m_count) || e.m_purging) {
+            if (!e.m_pObject || (TRACK_CANDIDATES && e.m_count) || e.m_bPurging) {
                 unlinkCandidate(i);
                 return;
             }
-            if (e.m_queued)
+            if (e.m_bQueued)
                 return;
             e.m_next = m_candidateHead;
             e.m_previous = -1;
-            e.m_queued = true;
+            e.m_bQueued = true;
             if (m_candidateHead >= 0)
                 slot(m_candidateHead).m_previous = i;
             m_candidateHead = i;
@@ -84,34 +84,34 @@ private:
         requires std::derived_from<T, CObject>
     {
         visit_owned_resource_references(payload, [this](const CListBase& list, std::int32_t index) {
-            auto* pResource = dynamic_cast<const CResourceList*>(&list);
-            if (!pResource)
+            auto* resource_ptr = dynamic_cast<const CResourceList*>(&list);
+            if (!resource_ptr)
                 throw std::logic_error("resource reference visitor reported a non-resource list");
-            catalog_detail::check_dependency_between(*this, *pResource);
-            if (!pResource->validId(index) || !pResource->count(index))
+            catalog_detail::check_dependency_between(*this, *resource_ptr);
+            if (!resource_ptr->validId(index) || !resource_ptr->count(index))
                 throw std::logic_error("invalid retained resource dependency");
         });
     }
     T& loadResource(std::int32_t i) {
         catalog_detail::check_dependency(*this);
         auto& e = live(i);
-        if (e.m_purging || m_purging)
+        if (e.m_bPurging || m_bPurging)
             throw std::logic_error("dereference during purge");
         if (e.m_pObject)
             return *e.m_pObject;
-        if (e.m_loading)
+        if (e.m_bLoading)
             throw std::logic_error("recursive resource dereference during construction");
         // A payload is published only after its loader returns successfully.
         // Nested completed loads are independent residents, not a transaction.
         struct CLoadingFlag {
-            bool& m_flag;
-            explicit CLoadingFlag(bool& f) : m_flag(f) {
-                m_flag = true;
+            bool& m_bFlag;
+            explicit CLoadingFlag(bool& f_bool) : m_bFlag(f_bool) {
+                m_bFlag = true;
             }
             ~CLoadingFlag() {
-                m_flag = false;
+                m_bFlag = false;
             }
-        } flag(e.m_loading);
+        } flag(e.m_bLoading);
         catalog_detail::CLoadingScope scope(this);
         auto next = e.m_load();
         if (!next)
@@ -144,18 +144,18 @@ private:
     }
     void checkMutation() const {
         catalog_detail::check_mutation();
-        if (m_purging)
+        if (m_bPurging)
             throw std::logic_error("resource catalog mutation during purge");
     }
     struct CPurgeScope {
-        bool& m_flag;
-        explicit CPurgeScope(bool& f) : m_flag(f) {
-            if (f)
+        bool& m_bFlag;
+        explicit CPurgeScope(bool& f_bool) : m_bFlag(f_bool) {
+            if (f_bool)
                 throw std::logic_error("recursive purge");
-            f = true;
+            f_bool = true;
         }
         ~CPurgeScope() {
-            m_flag = false;
+            m_bFlag = false;
         }
     };
     void destroyGroup(const memory::Vector<std::int32_t>& doomed) {
@@ -164,14 +164,14 @@ private:
         for (auto i : doomed) {
             auto& e = live(i);
             unlinkCandidate(i);
-            e.m_purging = true;
+            e.m_bPurging = true;
             objects.push_back(std::move(e.m_pObject));
         }
         // Detach the whole group before calling any destructors. Destructors
         // may release retained indices, but must not dereference purged peers.
         objects.clear();
         for (auto i : doomed)
-            live(i).m_purging = false;
+            live(i).m_bPurging = false;
     }
 
 public:
@@ -197,7 +197,7 @@ public:
         // and catalogs in dependent-first order. Keep all entries alive while
         // destructors release references, including same-list cycles.
         for (auto& e : m_entries)
-            e->m_purging = true;
+            e->m_bPurging = true;
         for (auto& e : m_entries)
             e->m_pObject.reset();
     }
@@ -210,10 +210,10 @@ public:
     }
     void seal() {
         checkMutation();
-        m_sealed = true;
+        m_bSealed = true;
     }
     bool sealed() const noexcept {
-        return m_sealed;
+        return m_bSealed;
     }
     std::size_t purgeCandidateCount() const noexcept
         requires(TRACK_CANDIDATES)
@@ -241,8 +241,8 @@ public:
     const CName& itemName(std::int32_t i) const override {
         return live(i).m_name;
     }
-    std::int32_t findId(std::string_view s, bool human = false) const override {
-        auto id = m_names.find(s, human);
+    std::int32_t findId(std::string_view s, bool human_bool = false) const override {
+        auto id = m_names.find(s, human_bool);
         if (!validId(id))
             throw std::out_of_range("unknown resource name");
         return id;
@@ -258,7 +258,7 @@ public:
     }
     const void* itemAddress(std::int32_t i) const override {
         auto& e = live(i);
-        if (e.m_loading)
+        if (e.m_bLoading)
             throw std::logic_error("resource not published");
         return &e.m_pObject;
     }
@@ -278,7 +278,7 @@ public:
     std::int32_t append(CName n, Loader load) {
         n.validate();
         checkMutation();
-        if (m_sealed && !Dynamic)
+        if (m_bSealed && !Dynamic)
             throw std::logic_error("sealed static resource list");
         if (!load)
             throw std::invalid_argument("empty loader");
@@ -314,7 +314,7 @@ public:
     {
         checkMutation();
         auto& e = live(i);
-        if (e.m_count || e.m_loading)
+        if (e.m_count || e.m_bLoading)
             throw std::logic_error("resource still referenced or loading");
         if (e.m_pObject) {
             if constexpr (Permanent)
@@ -331,7 +331,7 @@ public:
     void retain(std::int32_t i) override {
         catalog_detail::check_dependency(*this);
         auto& e = live(i);
-        if (e.m_purging || m_purging)
+        if (e.m_bPurging || m_bPurging)
             throw std::logic_error("retain during purge");
         e.m_count = catalog_detail::increment_count(e.m_count);
         updateCandidate(i);
@@ -364,7 +364,7 @@ public:
         if constexpr (Permanent)
             return 0;
         catalog_detail::CPurgingScope guard;
-        CPurgeScope scope(m_purging);
+        CPurgeScope scope(m_bPurging);
         memory::Vector<std::int32_t> doomed;
         if constexpr (same_list_policy<Tag> == SameList::PROHIBITED) {
             doomed.reserve(m_candidates);

@@ -7,9 +7,9 @@
 
 namespace lo6rs::resources::catalog_detail {
 inline thread_local const CResourceList* g_pActiveLoader = nullptr;
-inline thread_local bool g_activePurge = false;
+inline thread_local bool g_bActivePurge = false;
 inline void check_not_purging() {
-    if (g_activePurge)
+    if (g_bActivePurge)
         throw std::logic_error("resource operation during purge");
 }
 inline void check_mutation() {
@@ -20,10 +20,10 @@ inline void check_mutation() {
 struct CPurgingScope {
     CPurgingScope() {
         check_mutation();
-        g_activePurge = true;
+        g_bActivePurge = true;
     }
     ~CPurgingScope() {
-        g_activePurge = false;
+        g_bActivePurge = false;
     }
 };
 inline std::uint32_t increment_count(std::uint32_t count) {
@@ -38,8 +38,8 @@ inline std::uint32_t decrement_count(std::uint32_t count) {
 }
 struct CLoadingScope {
     const CResourceList* m_pPrevious;
-    explicit CLoadingScope(const CResourceList* pList)
-        : m_pPrevious(std::exchange(g_pActiveLoader, pList)) {}
+    explicit CLoadingScope(const CResourceList* list_ptr)
+        : m_pPrevious(std::exchange(g_pActiveLoader, list_ptr)) {}
     ~CLoadingScope() {
         g_pActiveLoader = m_pPrevious;
     }

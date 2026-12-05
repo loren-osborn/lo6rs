@@ -81,7 +81,7 @@ void CQtBackend::present(CSession& s) {
     auto execute = [&](std::string text) {
         auto result = model.execute(text);
         status->setText(qtext(result.message));
-        if (!result.m_keepOpen) {
+        if (!result.m_bKeepOpen) {
             dialog.accept();
             return;
         }

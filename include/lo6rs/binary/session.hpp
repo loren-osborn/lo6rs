@@ -21,7 +21,7 @@ class CSession final : public CBinaryDocumentSession {
     CStreamValueSession m_values;
     CClassDictionary m_classes;
     std::shared_ptr<const CRecoveryProvenance> m_pRecovery;
-    bool m_capturedOpaque = false;
+    bool m_bCapturedOpaque = false;
 
     void putIndex(std::ostream& s, std::size_t n) const {
         m_index.write(s, n);
@@ -120,12 +120,12 @@ public:
         if (!supports_recovery(m_configuration, c))
             throw CError(
                 "configured binary recovery requires the default framed dictionary profile");
-        auto pState = memory::make_shared<CRecoveryProvenance>();
-        pState->m_strings = m_strings.snapshot();
-        pState->m_classes = m_classes.classes();
-        pState->m_legacyResourceNames = c.m_legacyResourceNameDomain;
-        pState->m_kind = kind;
-        m_pRecovery = std::move(pState);
+        auto state_ptr = memory::make_shared<CRecoveryProvenance>();
+        state_ptr->m_strings = m_strings.snapshot();
+        state_ptr->m_classes = m_classes.classes();
+        state_ptr->m_bLegacyResourceNames = c.m_bLegacyResourceNameDomain;
+        state_ptr->m_kind = kind;
+        m_pRecovery = std::move(state_ptr);
     }
     void seedRecovery(std::shared_ptr<const COpaqueStreamProvenance> pState, const CContext& c,
                        RecoveryDocumentKind kind) {
@@ -133,7 +133,7 @@ public:
             return;
         m_pRecovery = std::dynamic_pointer_cast<const CRecoveryProvenance>(std::move(pState));
         if (!m_pRecovery || !supports_recovery(m_configuration, c) || m_pRecovery->m_kind != kind ||
-            m_pRecovery->m_legacyResourceNames != c.m_legacyResourceNameDomain)
+            m_pRecovery->m_bLegacyResourceNames != c.m_bLegacyResourceNameDomain)
             throw CError("incompatible binary recovery provenance");
         for (const auto& str : m_pRecovery->m_strings)
             (void)m_strings.internString(str, c);
@@ -146,12 +146,12 @@ public:
         return "LO6B:1";
     }
     std::shared_ptr<const COpaqueStreamProvenance> capturedProvenance() const noexcept {
-        return m_capturedOpaque ? m_pRecovery : nullptr;
+        return m_bCapturedOpaque ? m_pRecovery : nullptr;
     }
     bool acceptsOpaque(const CGenericData& data) const noexcept override {
         return writingRecovery() && data.m_pStreamProvenance == m_pRecovery &&
                data.m_format == opaqueFormatId() && !data.m_unknownClassName &&
-               data.m_graphIdentityContext == (m_pRecovery->m_kind == RecoveryDocumentKind::GRAPH);
+               data.m_bGraphIdentityContext == (m_pRecovery->m_kind == RecoveryDocumentKind::GRAPH);
     }
     CGenericValue captureOpaque(std::istream& in, const CContext& c) override {
         if (!m_pRecovery || writingRecovery())
@@ -165,7 +165,7 @@ public:
                 value.m_spelling.push_back(static_cast<char>(ch));
             }
         });
-        m_capturedOpaque = true;
+        m_bCapturedOpaque = true;
         return value;
     }
     const memory::Vector<std::string>* writeOrder(const CObject& object,
@@ -177,12 +177,12 @@ public:
         return readOrder(object.classInfo(), c);
     }
     void attachRootProvenance(CObject& root) const {
-        if (!m_capturedOpaque || root.genericData())
+        if (!m_bCapturedOpaque || root.genericData())
             return;
-        auto pData = std::make_unique<CGenericData>();
-        pData->m_format = opaqueFormatId();
-        pData->m_pStreamProvenance = m_pRecovery;
-        root.replaceGenericData(std::move(pData));
+        auto data_ptr = std::make_unique<CGenericData>();
+        data_ptr->m_format = opaqueFormatId();
+        data_ptr->m_pStreamProvenance = m_pRecovery;
+        root.replaceGenericData(std::move(data_ptr));
     }
     void writePayload(std::ostream& out, const CContext& c,
                        const std::function<void(std::ostream&)>& value) override {
@@ -225,7 +225,7 @@ public:
     }
     /// Populate section services in dependency order before object reconstruction.
     void decodeSections(const memory::Vector<std::string>& sections, const CContext& c,
-                         bool dynamic_enabled, SchemaReadMode mode) {
+                         bool dynamic_enabled_bool, SchemaReadMode mode) {
         for (auto i : m_layout.m_plan.readOrder()) {
             auto slot = m_layout.m_slots[i];
             switch (slot) {
@@ -233,7 +233,7 @@ public:
                 m_strings.decodeStrings(sections[0], c);
                 break;
             case 1:
-                m_classes.decodeClasses(sections[1], c, dynamic_enabled);
+                m_classes.decodeClasses(sections[1], c, dynamic_enabled_bool);
                 if (mode == SchemaReadMode::RECONCILE_NATIVE)
                     m_classes.validateDynamicTypes(c);
                 break;

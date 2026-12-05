@@ -91,7 +91,7 @@ selection.
 
 Ordinary field enumeration and typed/serialized edits include promoted
 properties through `CReflectedPropertyView`, without changing native class
-registration. `CField::m_inferred` marks provenance; `CField::m_pTypeOwner` retains
+registration. `CField::m_bInferred` marks provenance; `CField::m_pTypeOwner` retains
 the descriptor for a copied field snapshot. Edits and collection changes
 participate in the ordinary transaction/undo path. `set "Current HP" 7`
 illustrates quoting a property key containing spaces; `edit` and indexed

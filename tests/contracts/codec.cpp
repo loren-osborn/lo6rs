@@ -195,6 +195,6 @@ CASE(wire_rejects_unterminated_varint) {
 CASE(binary_rejects_short_scalar) {
     REJECTS_AS(CError, decode<CBinary, std::uint64_t>(std::string(7, '\0')));
 }
-int main(int argc, char** argv) {
-    return contracts::run(argc, argv);
+int main(int argc, char** argv_ptr) {
+    return contracts::run(argc, argv_ptr);
 }

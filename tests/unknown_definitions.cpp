@@ -96,8 +96,8 @@ int main() {
         // A serialized unknown human name can equal a known programmatic name.
         // The two logical key domains remain independently identifiable.
         CHECK(different->m_pUnknownDefinitions->m_className == known->m_pUnknownDefinitions->m_className);
-        CHECK(different->m_pUnknownDefinitions->m_unresolvedClass);
-        CHECK(!known->m_pUnknownDefinitions->m_unresolvedClass);
+        CHECK(different->m_pUnknownDefinitions->m_bUnresolvedClass);
+        CHECK(!known->m_pUnknownDefinitions->m_bUnresolvedClass);
         CHECK(known->m_pUnknownDefinitions->m_instanceCount == 3);
         CHECK(known->m_pUnknownDefinitions->find("Extra")->m_observedInstances == 2);
         CHECK(!graph.at(6).genericData());
@@ -108,7 +108,7 @@ int main() {
         write_graph(exported, graph, format<CLegacyText>(), c);
         CHECK(exported.str().find("\"Extra\"  =  0012 \t;") != std::string::npos);
         auto promoting = c;
-        promoting.m_promoteUnknownProperties = true;
+        promoting.m_bPromoteUnknownProperties = true;
         auto typed = read_with(input, promoting);
         auto& field = typed.at(0).genericProperties().front();
         CHECK(field.m_pPromoted && field.m_pPromoted->get<double>() == 12.0);
@@ -127,7 +127,7 @@ int main() {
         CHECK(fields.size() == 2);
         CHECK(fields[0].m_name.m_programmatic == "Extra" && fields[0].m_pType->equals(*floating));
         CHECK(fields[1].m_name.m_programmatic == "Nested" && fields[1].m_pType->equals(*collection));
-        CHECK(fields[0].m_inferred && fields[0].m_pTypeOwner == floating);
+        CHECK(fields[0].m_bInferred && fields[0].m_pTypeOwner == floating);
         CHECK(typed_session.editable("Extra"));
         auto inferred = reflected_property(CObjectView(typed_copy), "Extra");
         CHECK(inferred.inferred() && !inferred.nativeProperty());
@@ -348,7 +348,7 @@ int main() {
               wide_list);
         CHECK(precise_tree->genericProperties()[0].m_pPromoted->get<std::vector<double>>()[1] ==
               16777217.0);
-        precise.m_promoteUnknownProperties = false;
+        precise.m_bPromoteUnknownProperties = false;
         std::istringstream lossy(R"("Sample" {"Value" = 0;"Extra" = [1.25; 0.1;];})");
         auto opaque_tree = read_tree(lossy, format<CText>(), precise);
         CHECK(!opaque_tree->genericData()->m_pUnknownDefinitions->find("Extra")->m_pSuggestedType);

@@ -9,12 +9,12 @@ namespace lo6rs {
 class CObjectView {
     const CObject* m_pPtr{};
     std::weak_ptr<int> m_pLife;
-    bool m_readOnly{};
+    bool m_bReadOnly{};
 
 public:
     CObjectView() = default;
     explicit CObjectView(CObject& obj) : m_pPtr(&obj), m_pLife(obj.lifetime()) {}
-    explicit CObjectView(const CObject& obj) : m_pPtr(&obj), m_pLife(obj.lifetime()), m_readOnly(true) {}
+    explicit CObjectView(const CObject& obj) : m_pPtr(&obj), m_pLife(obj.lifetime()), m_bReadOnly(true) {}
     bool alive() const noexcept {
         return m_pPtr && !m_pLife.expired();
     }
@@ -22,7 +22,7 @@ public:
         return m_pPtr;
     }
     bool readOnly() const noexcept {
-        return m_readOnly;
+        return m_bReadOnly;
     }
     const CObject& read() const {
         if (!alive())
@@ -30,7 +30,7 @@ public:
         return *m_pPtr;
     }
     CObject& get() const {
-        if (m_readOnly)
+        if (m_bReadOnly)
             throw std::invalid_argument("read-only object");
         return const_cast<CObject&>(read());
     }

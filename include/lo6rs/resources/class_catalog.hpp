@@ -74,9 +74,9 @@ public:
     const CType& elementType() const noexcept override {
         return *m_pElement;
     }
-    std::int32_t findId(std::string_view key, bool human = false) const override {
+    std::int32_t findId(std::string_view key, bool human_bool = false) const override {
         refresh();
-        auto& h = human ? m_human : m_programmatic;
+        auto& h = human_bool ? m_human : m_programmatic;
         auto i = h.find(key);
         if (i == h.end())
             throw std::out_of_range("unknown class name");

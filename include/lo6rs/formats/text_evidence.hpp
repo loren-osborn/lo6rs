@@ -85,7 +85,7 @@ public:
 // Normalize sign, significant digits and base-ten exponent. Negative zero
 // is kept distinct because a floating candidate can preserve that evidence.
 struct CDecimalEvidence {
-    bool m_negative{};
+    bool m_bNegative{};
     memory::String m_digits;
     std::int64_t m_exponent{};
     bool operator==(const CDecimalEvidence&) const = default;
@@ -95,10 +95,10 @@ inline std::optional<CDecimalEvidence> decimal_evidence(std::string_view token) 
     if (token.empty())
         return std::nullopt;
     if (token.front() == '-' || token.front() == '+') {
-        result.m_negative = token.front() == '-';
+        result.m_bNegative = token.front() == '-';
         token.remove_prefix(1);
     }
-    bool point = false;
+    bool point_bool = false;
     std::int64_t fraction = 0;
     // Keep exponent arithmetic bounded even for consumer-supplied large limits.
     constexpr std::int64_t bound = 1000000000;
@@ -108,10 +108,10 @@ inline std::optional<CDecimalEvidence> decimal_evidence(std::string_view token) 
         char ch = token.front();
         if (ch >= '0' && ch <= '9') {
             result.m_digits.push_back(ch);
-            if (point)
+            if (point_bool)
                 ++fraction;
-        } else if (ch == '.' && !point) {
-            point = true;
+        } else if (ch == '.' && !point_bool) {
+            point_bool = true;
         } else {
             break;
         }
@@ -130,9 +130,9 @@ inline std::optional<CDecimalEvidence> decimal_evidence(std::string_view token) 
         }
         if (token.empty())
             return std::nullopt;
-        auto pEnd = token.data() + token.size();
-        auto r = std::from_chars(token.data(), pEnd, result.m_exponent);
-        if (r.ec != std::errc{} || r.ptr != pEnd || result.m_exponent < -bound ||
+        auto end_ptr = token.data() + token.size();
+        auto r = std::from_chars(token.data(), end_ptr, result.m_exponent);
+        if (r.ec != std::errc{} || r.ptr != end_ptr || result.m_exponent < -bound ||
             result.m_exponent > bound)
             return std::nullopt;
     }

@@ -65,10 +65,10 @@ LO6RS_END_CLASS()
 int main() {
     try {
         CWorld w;
-        auto pB = std::make_shared<CKnownBehavior>();
-        pB->m_rank = 7;
-        w.m_behaviors = {pB, pB};
-        w.m_pAlias = pB;
+        auto b_ptr = std::make_shared<CKnownBehavior>();
+        b_ptr->m_rank = 7;
+        w.m_behaviors = {b_ptr, b_ptr};
+        w.m_pAlias = b_ptr;
         std::stringstream s;
         write_graph(s, w, format<CLegacyText>());
         auto text = s.str();
@@ -113,7 +113,7 @@ int main() {
         std::istringstream untrusted(text);
         THROWS(read_graph(untrusted, format<CLegacyText>(), denied));
         std::stringstream root;
-        write_graph(root, *pB, format<CLegacyText>());
+        write_graph(root, *b_ptr, format<CLegacyText>());
         auto roottext = root.str();
         roottext.replace(roottext.find("Known Behavior"), 14, "Future Behavior");
         std::istringstream ri(roottext);
@@ -132,9 +132,9 @@ int main() {
         std::stringstream changed;
         write_graph(changed, graph, format<CLegacyText>(), specific);
         auto changed_graph = read_graph(changed, format<CLegacyText>(), specific);
-        auto pChangedP = dynamic_cast<CWorld&>(changed_graph.root()).m_pAlias;
-        CHECK(pChangedP->genericProperties().size() == 1 &&
-              pChangedP->genericProperties()[0].m_key == "New field");
+        auto changed_p_ptr = dynamic_cast<CWorld&>(changed_graph.root()).m_pAlias;
+        CHECK(changed_p_ptr->genericProperties().size() == 1 &&
+              changed_p_ptr->genericProperties()[0].m_key == "New field");
         CHECK(edit.undo() && edit.undo() && pP->genericProperties()[0].m_key == "Label");
         // A missing specialization in an owning tree has no graph identities.
         const std::string tree_text = R"("World" {
@@ -165,14 +165,14 @@ int main() {
         tree_policy.m_unknownPropertyCandidates = [](const auto&, const auto&, const auto&) {
             return memory::Vector<TypePtr>{integer_type<int>(), float_type<double>()};
         };
-        tree_policy.m_promoteUnknownProperties = true;
+        tree_policy.m_bPromoteUnknownProperties = true;
         int calls = 0;
         tree_policy.m_loadGraphClass = [&](auto name, const CFormat&) {
             CHECK(name == "Missing");
             ++calls;
         };
-        auto tree = read_nested(tree_policy, tree_text);
-        auto& recovered = dynamic_cast<CWorld&>(*tree);
+        auto tree_ptr = read_nested(tree_policy, tree_text);
+        auto& recovered = dynamic_cast<CWorld&>(*tree_ptr);
         CHECK(calls == 1 && recovered.m_behaviors.size() == 2 && !recovered.m_pAlias);
         auto pFirst = std::dynamic_pointer_cast<CUnknownBehavior>(recovered.m_behaviors[0]);
         auto pSecond = std::dynamic_pointer_cast<CUnknownBehavior>(recovered.m_behaviors[1]);
@@ -184,27 +184,27 @@ int main() {
         CHECK(pData->m_pUnknownDefinitions->m_instanceCount == 2);
         CHECK(pData->m_pUnknownDefinitions->find("Weight")->m_observedInstances == 2);
         CHECK(pFirst->genericProperties()[0].m_pPromoted && pSecond->genericProperties()[0].m_pPromoted);
-        CHECK(write_nested(*tree, tree_policy) == tree_text);
-        THROWS(write_nested(*tree, strict));
-        auto pNext = read_nested(tree_policy, tree_text);
-        CHECK(dynamic_cast<CWorld&>(*pNext).m_behaviors[0]->genericData()->m_pUnknownClass !=
+        CHECK(write_nested(*tree_ptr, tree_policy) == tree_text);
+        THROWS(write_nested(*tree_ptr, strict));
+        auto next_ptr = read_nested(tree_policy, tree_text);
+        CHECK(dynamic_cast<CWorld&>(*next_ptr).m_behaviors[0]->genericData()->m_pUnknownClass !=
               pData->m_pUnknownClass);
         CContext tree_denied = tree_policy;
         tree_denied.m_allowGraphClass = [](auto&) { return true; };
         THROWS(read_nested(tree_denied, tree_text));
         tree_denied.m_allowUnknownGraphClass = [](auto, auto&) { return false; };
         THROWS(read_nested(tree_denied, tree_text));
-        THROWS(write_nested(*tree, tree_denied));
+        THROWS(write_nested(*tree_ptr, tree_denied));
         tree_denied.m_allowUnknownGraphClass = [](auto name, auto& base) {
             return name == "Missing" && &base == &CBehavior::staticClassInfo();
         };
         CHECK(write_nested(*read_nested(tree_denied, tree_text), tree_denied) == tree_text);
         std::istringstream tree_root(R"("Missing" { "Rank" = 5; })");
-        auto pRecoveredRoot =
+        auto recovered_root_ptr =
             read_tree(tree_root, format<CText>(), tree_policy, CBehavior::staticClassInfo());
-        CHECK(dynamic_cast<CUnknownBehavior&>(*pRecoveredRoot).m_rank == 5);
+        CHECK(dynamic_cast<CUnknownBehavior&>(*recovered_root_ptr).m_rank == 5);
         std::ostringstream cross;
-        THROWS(write_tree(cross, *tree, format<CBinary>(), tree_policy));
+        THROWS(write_tree(cross, *tree_ptr, format<CBinary>(), tree_policy));
         CHECK(cross.str().empty());
         for (std::size_t prefix_length = 0; prefix_length <= tree_text.find_last_of('}');
              ++prefix_length)
@@ -221,8 +221,8 @@ int main() {
         CHECK(dynamic_cast<CMixedWorld&>(*read_nested(tree_policy, mixed)).m_pNarrow->m_rank == 8);
         CContext hint = tree_policy;
         hint.m_unknownBaseFor = [](auto) { return &CBehavior::staticClassInfo(); };
-        auto pMixedOwner = read_nested(hint, mixed);
-        auto& mixed_world = dynamic_cast<CMixedWorld&>(*pMixedOwner);
+        auto mixed_owner_ptr = read_nested(hint, mixed);
+        auto& mixed_world = dynamic_cast<CMixedWorld&>(*mixed_owner_ptr);
         CHECK(dynamic_cast<CUnknownBehavior*>(mixed_world.m_pBroad.get()));
         CHECK(mixed_world.m_pNarrow->m_rank == 8);
         CHECK(mixed_world.m_pBroad->genericData()->m_pUnknownClass ==

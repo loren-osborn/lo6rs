@@ -8,15 +8,15 @@ namespace lo6rs {
 class CUnknownObject final : public CObject {
 public:
     static const CClassInfo& staticClassInfo() {
-        static const auto pInfo = [] {
-            auto pP = std::make_unique<CClassInfo>(CName{"lo6rs::CUnknownObject", "Unknown Object"},
+        static const auto info_ptr = [] {
+            auto p_ptr = std::make_unique<CClassInfo>(CName{"lo6rs::CUnknownObject", "Unknown Object"},
                                                   &CObject::staticClassInfo());
-            pP->setFactory<CUnknownObject>();
-            pP->markRecoveryOnly();
-            detail::register_native_class(*pP, true);
-            return pP;
+            p_ptr->setFactory<CUnknownObject>();
+            p_ptr->markRecoveryOnly();
+            detail::register_native_class(*p_ptr, true);
+            return p_ptr;
         }();
-        return *pInfo;
+        return *info_ptr;
     }
     const CClassInfo& classInfo() const override {
         return staticClassInfo();
@@ -59,8 +59,8 @@ inline std::unique_ptr<CObject> make_unknown(const CClassInfo& base) {
     for (auto [accessor, factory] : unknown_factories())
         if (&accessor() == &base)
             return factory();
-    if (auto pFactory = base.generatedUnknownFactory())
-        return pFactory();
+    if (auto factory_ptr = base.generatedUnknownFactory())
+        return factory_ptr();
     throw serialization::CError("no compatible unknown-object factory: " +
                                std::string(base.name().m_programmatic));
 }

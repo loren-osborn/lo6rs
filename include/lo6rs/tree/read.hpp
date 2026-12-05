@@ -23,16 +23,16 @@ read_tree(std::istream& s, const CFormat& f, const CContext& options = {},
         discovery.finish(session.unknownBases());
     }
     session.install(c, captured.has_value());
-    std::shared_ptr<CObject> pRoot;
+    std::shared_ptr<CObject> root_ptr;
     if (captured) {
         std::istringstream replay(std::move(*captured));
-        pRoot = session.readRoot(replay, expected, c);
+        root_ptr = session.readRoot(replay, expected, c);
         if (replay.rdbuf()->sgetc() != EOF)
             throw CError("trailing captured tree data");
     } else
-        pRoot = session.readRoot(in, expected, c);
+        root_ptr = session.readRoot(in, expected, c);
     session.finalize(c);
-    return pRoot;
+    return root_ptr;
 }
 /// Read exactly the externally framed byte count, with no seeking or reads
 // past the section. An empty section is a valid empty forest. A caller can
@@ -46,9 +46,9 @@ read_tree_section(std::istream& s, std::size_t byte_count, const CFormat& f,
         throw CError("tree section byte limit exceeded");
     detail::CTreeReadSession session(f);
     auto c = detail::document_read_context(options);
-    const bool discover = detail::tree_discovery_supported(f, options);
+    const bool discover_bool = detail::tree_discovery_supported(f, options);
     std::optional<detail::CTreeDiscovery> discovery;
-    if (discover)
+    if (discover_bool)
         discovery.emplace(f, options);
     else
         session.install(c);

@@ -95,7 +95,7 @@ struct CGenericData : memory::CAllocated {
     // Consumer-defined physical schema/dictionary identity for opaque bytes.
     std::optional<memory::String> m_opaqueContext;
     // Opaque graph values may refer to document-local identities.
-    bool m_graphIdentityContext = false;
+    bool m_bGraphIdentityContext = false;
     std::shared_ptr<const COpaqueStreamProvenance> m_pStreamProvenance;
     // Immutable evidence from the graph or tree read; independent values stay above.
     std::shared_ptr<const CUnknownPropertySet> m_pUnknownDefinitions;

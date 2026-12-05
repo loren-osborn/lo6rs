@@ -88,9 +88,9 @@ inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f,
             return {"object", {class_name(*pClass, c)}, {}};
         break;
     case TypeKind::LIST_ITEM:
-        if (auto pList = t.targetList())
+        if (auto list_ptr = t.targetList())
             return {"resource-name",
-                    {std::string(pList->name().m_programmatic), t.nullable() ? "nullable" : "nonnull"},
+                    {std::string(list_ptr->name().m_programmatic), t.nullable() ? "nullable" : "nonnull"},
                     {}};
         break;
     case TypeKind::BLOB:

@@ -24,8 +24,8 @@ class CListBase {
 protected:
     explicit CListBase(CName n) : m_name(std::move(n)) {
         m_name.validate();
-        for (auto pP : list_registry())
-            if (pP->name().m_programmatic == m_name.m_programmatic || pP->name().m_human == m_name.m_human)
+        for (auto p_ptr : list_registry())
+            if (p_ptr->name().m_programmatic == m_name.m_programmatic || p_ptr->name().m_human == m_name.m_human)
                 throw std::invalid_argument("duplicate list name");
         detail::lists().push_back(this);
     }
@@ -46,7 +46,7 @@ public:
     virtual const CName& itemName(std::int32_t) const = 0;
     virtual const void* itemAddress(std::int32_t) const = 0;
     virtual const CType& elementType() const noexcept = 0;
-    virtual std::int32_t findId(std::string_view, bool human = false) const = 0;
+    virtual std::int32_t findId(std::string_view, bool human_bool = false) const = 0;
     virtual bool editable() const noexcept {
         return false;
     }

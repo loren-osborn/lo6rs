@@ -36,13 +36,13 @@ class CCompiledBinaryFormat {
         // observed it. Other operations retain the original options/copy split.
         template <class Options>
         COperation(const CCompiledBinaryFormat& format, StreamDirection direction, Options&& options,
-                  DocumentMode mode, std::shared_ptr<const COpaqueStreamProvenance> pProvenance = {})
+                  DocumentMode mode, std::shared_ptr<const COpaqueStreamProvenance> provenance_ptr = {})
             : m_session(format.m_configuration, format.m_values, format.m_layout, *format.m_pIndex,
                       *format.m_pCollection, *format.m_pFraming, direction, options),
               m_context(std::forward<Options>(options)) {
             // Recovery seeding sees the original options, not bound services.
             if (direction == StreamDirection::WRITE)
-                m_session.seedRecovery(std::move(pProvenance), m_context, recoveryKind(mode));
+                m_session.seedRecovery(std::move(provenance_ptr), m_context, recoveryKind(mode));
             m_context.m_pBinaryDocument = &m_session;
             m_context.m_pStreamValues = &m_session.values();
             m_context.m_pStreamCollections = format.m_pPropertyCollections.get();
@@ -80,10 +80,10 @@ class CCompiledBinaryFormat {
     static std::shared_ptr<const COpaqueStreamProvenance>
     forestProvenance(std::span<const CObject* const> roots) {
         std::shared_ptr<const COpaqueStreamProvenance> pState;
-        for (auto* pRoot : roots) {
-            if (!pRoot)
+        for (auto* root_ptr : roots) {
+            if (!root_ptr)
                 throw CError("null tree section root");
-            auto pCurrent = rootProvenance(*pRoot);
+            auto pCurrent = rootProvenance(*root_ptr);
             if (pCurrent && pState && pCurrent != pState)
                 throw CError("mixed binary recovery provenance");
             if (pCurrent)
@@ -121,17 +121,17 @@ class CCompiledBinaryFormat {
         const auto expected_flags = binary_detail::flags(m_configuration, mode.value_or(DocumentMode::TREE), c,
                                                          dynamic_property_schema() != nullptr);
         auto parsed = transport().read(in, c.m_maxGraphBytes, mode, expected_flags);
-        const bool inspect = !mode;
+        const bool inspect_bool = !mode;
         session.decodeSections(parsed.m_sections, c,
                                 bool(parsed.m_header.m_flags & binary_detail::DYNAMIC_VOCABULARY_FLAG),
-                                inspect ? binary_detail::SchemaReadMode::INSPECT_ONLY
+                                inspect_bool ? binary_detail::SchemaReadMode::INSPECT_ONLY
                                         : binary_detail::SchemaReadMode::RECONCILE_NATIVE);
         CBinaryDocumentInfo info;
-        if (inspect)
+        if (inspect_bool)
             info = session.info();
         const auto& offsets = parsed.m_header.m_offsets;
         std::copy_n(offsets.begin(), 3, info.m_sectionOffsets.begin());
-        if (inspect)
+        if (inspect_bool)
             for (std::size_t i = 3; i < offsets.size(); ++i)
                 info.m_extraSectionOffsets.emplace(m_layout.m_extraNames[i - 3], offsets[i]);
         info.m_size = parsed.m_header.m_total;
@@ -249,10 +249,10 @@ public:
         if (c.m_unknownFields == UnknownFieldPolicy::PRESERVE)
             session.prepareRecovery(c, binary_detail::RecoveryDocumentKind::TREE);
         std::istringstream body(std::move(document.m_objects));
-        auto pResult = serialization::read_tree(body, format<CBinary>(), c, expected);
+        auto result_ptr = serialization::read_tree(body, format<CBinary>(), c, expected);
         binary_detail::require_end(body);
-        session.attachRootProvenance(*pResult);
-        return pResult;
+        session.attachRootProvenance(*result_ptr);
+        return result_ptr;
     }
     std::shared_ptr<CObject>
     readTreeStrict(std::istream& in, const CContext& options = {},

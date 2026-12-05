@@ -28,7 +28,7 @@ void recover_game(const fs::path& input, const fs::path& output) {
                                        const CFormat&) -> memory::Vector<TypePtr> {
         return {boolean_type(), integer_type<int>(), string_type()};
     };
-    c.m_promoteUnknownProperties = true;
+    c.m_bPromoteUnknownProperties = true;
     auto graph = read_graph_permissive<CCreature>(in, format<CText>(), c);
     in >> std::ws;
     require(in.peek() == EOF, "trailing file data");
@@ -43,7 +43,7 @@ void recover_game(const fs::path& input, const fs::path& output) {
                     "unexpected directly serialized placeholder");
     }
     for (const auto& set : graph.unknownPropertySets())
-        require(set->m_unresolvedClass, "unexpected unknown property on native class");
+        require(set->m_bUnresolvedClass, "unexpected unknown property on native class");
     for (const auto& cls : graph.unknownClasses()) {
         std::cout << "soft error: unresolved class " << cls->name()
                   << " instances=" << cls->m_pDefinitions->m_instanceCount << '\n';

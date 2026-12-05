@@ -67,7 +67,7 @@ static void copy_and_location() {
     CHECK(c.m_field.m_pOwner == nullptr && c.m_maxDepth == 3 && c.requestsUnknownRecovery());
     CHECK(!c.hasTraversalServices() && !c.hasRepresentationServices());
     auto scoped = document_read_context(c);
-    CHECK(scoped.m_deferUnknownPopulation && !c.m_deferUnknownPopulation);
+    CHECK(scoped.m_bDeferUnknownPopulation && !c.m_bDeferUnknownPopulation);
     auto shared = std::make_shared<int>(1);
     c.m_formatState = shared;
     ++*memory::any_cast<std::shared_ptr<int>>(c.nested().m_formatState);
@@ -92,21 +92,21 @@ static void graph_plans() {
     CContext c;
     auto text = graph_plan(format<CText>(), c);
     CHECK(text.inlineDefinitions() && text.stagedBodies() && !text.budgetsExplicitTableIds());
-    for (auto f : {&format<CBinary>(), &format<CWire>()}) {
-        auto plan = graph_plan(*f, c);
+    for (auto f_ptr : {&format<CBinary>(), &format<CWire>()}) {
+        auto plan = graph_plan(*f_ptr, c);
         CHECK(plan.m_envelope == GraphEnvelope::POSITIONAL_TABLE && !plan.stagedBodies());
         CHECK(plan.m_identity == ObjectIdentityEncoding::SEQUENTIAL);
     }
     c.m_objectIdentity = ObjectIdentityEncoding::ADDRESS32;
     CHECK(graph_plan(format<CBinary>(), c).m_identity == ObjectIdentityEncoding::ADDRESS32);
-    auto table = table_graph_envelope();
-    c.m_pStreamGraphEnvelope = table.get();
+    auto table_ptr = table_graph_envelope();
+    c.m_pStreamGraphEnvelope = table_ptr.get();
     auto streamed = graph_plan(format<CWire>(), c);
     CHECK(streamed.componentEnvelope() && !streamed.stagedBodies());
     CHECK(streamed.m_envelope == GraphEnvelope::COMPONENT_STREAMED);
     CHECK(!streamed.budgetsExplicitTableIds());
-    auto records = framed_graph_envelope(network_index32(), length_framed_field(varuint_index()));
-    c.m_pStreamGraphEnvelope = records.get();
+    auto records_ptr = framed_graph_envelope(network_index32(), length_framed_field(varuint_index()));
+    c.m_pStreamGraphEnvelope = records_ptr.get();
     auto staged = graph_plan(format<CBinary>(), c);
     CHECK(staged.m_envelope == GraphEnvelope::COMPONENT_RECORDS && staged.stagedBodies());
     CHECK(staged.budgetsExplicitTableIds());
@@ -148,10 +148,10 @@ struct CCountingEnvelope : CStreamGraphEnvelopeAccess {
 static void component_mode_once() {
     CContextNode root;
     root.m_pChild = std::make_shared<CContextNode>();
-    for (auto component :
+    for (auto component_ptr :
          {table_graph_envelope(),
           framed_graph_envelope(network_index32(), length_framed_field(varuint_index()))}) {
-        CCountingEnvelope counted(*component);
+        CCountingEnvelope counted(*component_ptr);
         CContext c;
         c.m_pStreamGraphEnvelope = &counted;
         std::stringstream out;
@@ -183,7 +183,7 @@ static void document_isolation() {
         write_tree(tree, root, *f, options);
         CHECK(read_tree(tree, *f, options));
         CHECK(!options.hasIdentityBindings() && !options.hasTraversalServices());
-        CHECK(!options.m_deferUnknownPopulation && options.m_maxDepth == 16);
+        CHECK(!options.m_bDeferUnknownPopulation && options.m_maxDepth == 16);
         CHECK(memory::any_cast<int>(options.m_formatState) == 42);
     }
     auto check_reentry = [&](const CContext& active) {

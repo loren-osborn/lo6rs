@@ -122,10 +122,10 @@ inline void CSession::insertDefault(std::string_view n, std::size_t index) {
     auto p = reflected(n);
     if (p.inferred())
         throw std::invalid_argument("inferred property has no authoritative element default");
-    auto pElement = p.type().elementType();
-    if (!pElement)
+    auto element_ptr = p.type().elementType();
+    if (!element_ptr)
         throw std::invalid_argument("not a collection");
-    insertElement(n, index, pElement->defaultValue());
+    insertElement(n, index, element_ptr->defaultValue());
 }
 
 inline void CSession::editPathText(std::string_view n, std::span<const std::size_t> path,
@@ -143,11 +143,11 @@ inline void CSession::insertPathText(std::string_view n, std::span<const std::si
     (void)selected();
     auto [type, value] = locatePath(n, path);
     (void)value;
-    auto pElement = type->elementType();
-    if (!pElement)
+    auto element_ptr = type->elementType();
+    if (!element_ptr)
         throw std::invalid_argument("not a collection");
     std::istringstream in{std::string(text)};
-    auto next = pElement->readDefault(in, readableFormat(), context());
+    auto next = element_ptr->readDefault(in, readableFormat(), context());
     requireEnd(in);
     insertPath(n, path, index, next);
 }

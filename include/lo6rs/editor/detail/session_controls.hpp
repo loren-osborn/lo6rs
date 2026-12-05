@@ -8,9 +8,9 @@ namespace lo6rs::editor {
 inline bool CSession::trySpecializedEditor(std::string_view name, CBackend& backend) {
     auto p = reflected(name);
     (void)selected();
-    if (auto pNative = p.nativeProperty()) {
-        requireEditable(*pNative);
-        return m_pEditors && m_pEditors->resolve(*this, backend, *pNative);
+    if (auto native_ptr = p.nativeProperty()) {
+        requireEditable(*native_ptr);
+        return m_pEditors && m_pEditors->resolve(*this, backend, *native_ptr);
     }
     return false; // a provisional field has no native CProperty
 }
@@ -64,9 +64,9 @@ inline std::vector<CEditorRegistry::CComposite> CSession::composites() const {
 
 inline std::vector<std::string> CSession::compositeText(std::string_view name) const {
     std::vector<std::string> result;
-    for (auto pP : compositeNamed(name).m_components) {
+    for (auto p_ptr : compositeNamed(name).m_components) {
         std::ostringstream out;
-        pP->type().write(out, pP->address(inspect()), readableFormat(), context());
+        p_ptr->type().write(out, p_ptr->address(inspect()), readableFormat(), context());
         result.push_back(out.str());
     }
     return result;
@@ -93,9 +93,9 @@ inline void CSession::editCompositeText(std::string_view name, std::istream& inp
     auto c = compositeNamed(name);
     (void)selected();
     std::vector<memory::any> values;
-    for (auto pP : c.m_components)
+    for (auto p_ptr : c.m_components)
         values.push_back(
-            pP->type().readValue(input, pP->address(inspect()), readableFormat(), context()));
+            p_ptr->type().readValue(input, p_ptr->address(inspect()), readableFormat(), context()));
     requireEnd(input);
     editComposite(name, values, validate);
 }
@@ -113,13 +113,13 @@ inline bool CSession::editCompositeInteractively(std::string_view name, CBackend
     auto current = compositeText(name);
     std::vector<memory::any> values;
     for (std::size_t i = 0; i < c.m_components.size(); ++i) {
-        auto pP = c.m_components[i];
-        auto input = backend.prompt(*pP, current[i]);
+        auto p_ptr = c.m_components[i];
+        auto input = backend.prompt(*p_ptr, current[i]);
         if (!input)
             return false;
         std::istringstream in(*input);
         values.push_back(
-            pP->type().readValue(in, pP->address(inspect()), readableFormat(), context()));
+            p_ptr->type().readValue(in, p_ptr->address(inspect()), readableFormat(), context()));
         requireEnd(in);
     }
     editComposite(name, values);

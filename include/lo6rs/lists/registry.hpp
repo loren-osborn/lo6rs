@@ -45,10 +45,10 @@ public:
     const CType& elementType() const noexcept override {
         return *m_pElement;
     }
-    std::int32_t findId(std::string_view n, bool human = false) const override {
+    std::int32_t findId(std::string_view n, bool human_bool = false) const override {
         for (auto id : ids()) {
             auto& name = itemName(id);
-            if ((human ? name.m_human : name.m_programmatic) == n)
+            if ((human_bool ? name.m_human : name.m_programmatic) == n)
                 return id;
         }
         throw std::out_of_range("unknown registry name");

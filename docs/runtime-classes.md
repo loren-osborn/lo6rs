@@ -399,7 +399,7 @@ const CClassInfo& define_weighted_behavior() {
 
 CContext options;
 options.m_loadGraphClass = [](std::string_view name, const CFormat& codec) {
-    if (name == (codec.m_humanReadable ? "Weighted Behavior" : "weightedBehavior"))
+    if (name == (codec.m_bHumanReadable ? "Weighted Behavior" : "weightedBehavior"))
         define_weighted_behavior();
     // Decline any other name, without registering anything.
 };

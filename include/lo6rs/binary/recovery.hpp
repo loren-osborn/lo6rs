@@ -14,7 +14,7 @@ struct CRecoveryProvenance final : COpaqueStreamProvenance {
     RecoveryDocumentKind m_kind = RecoveryDocumentKind::TREE;
     memory::Vector<std::string> m_strings;
     memory::Vector<CBinaryClassLayout> m_classes;
-    bool m_legacyResourceNames{};
+    bool m_bLegacyResourceNames{};
 };
 // Direct bodies do not own the external object identity map. An opaque
 // object or reference-shaped value might hide an ID that is not resolvable

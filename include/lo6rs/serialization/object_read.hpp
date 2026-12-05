@@ -18,18 +18,18 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
     // nested temporary values have been assigned. Graph/tree readers defer
     // this step until their complete population is available.
     std::optional<CContext> deferred;
-    if (!options.m_deferUnknownPopulation &&
+    if (!options.m_bDeferUnknownPopulation &&
         (options.requestsUnknownRecovery() ||
          (o.genericData() && o.genericData()->m_unknownClassName))) {
         deferred = options;
-        deferred->m_deferUnknownPopulation = true;
+        deferred->m_bDeferUnknownPopulation = true;
     }
     const CContext& c = deferred ? *deferred : options;
     if (!c.m_maxDepth)
         throw CError("object depth limit exceeded");
     auto fields = detail::fields(o.classInfo(), c);
-    auto* pBinary = f.m_type == typeid(CBinary) ? c.m_pBinaryDocument : nullptr;
-    const auto* pBinaryOrder = pBinary ? pBinary->readOrder(o.classInfo(), c) : nullptr;
+    auto* binary_ptr = f.m_type == typeid(CBinary) ? c.m_pBinaryDocument : nullptr;
+    const auto* binary_order_ptr = binary_ptr ? binary_ptr->readOrder(o.classInfo(), c) : nullptr;
     detail::check_dynamic_schema(o.classInfo(), fields);
     CDynamicPropertyBag dynamic;
     memory::Vector<std::function<void()>> staged;
@@ -41,9 +41,9 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
             if (field.m_pAdapter)
                 staged.push_back(field.m_pAdapter->m_customStage(source, o, f, field_options));
             else {
-                auto pP = field.m_pProperty;
-                auto v = pP->type().readValue(source, pP->address(o), f, field_options);
-                staged.push_back([pP, &o, v = std::move(v)] { pP->assign(o, v); });
+                auto p_ptr = field.m_pProperty;
+                auto v = p_ptr->type().readValue(source, p_ptr->address(o), f, field_options);
+                staged.push_back([p_ptr, &o, v = std::move(v)] { p_ptr->assign(o, v); });
             }
         };
         if (f.m_pFieldPayloadRead) {
@@ -56,7 +56,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
     };
     auto unknown_class =
         o.genericData() ? o.genericData()->m_unknownClassName : std::optional<memory::String>{};
-    auto pUnknownBase = o.genericData() ? o.genericData()->m_pUnknownBase : nullptr;
+    auto unknown_base_ptr = o.genericData() ? o.genericData()->m_pUnknownBase : nullptr;
     if (!f.m_pNextField && (fields.size() > c.m_maxCollection ||
                           (dynamic_property_schema() && fields.size() == c.m_maxCollection)))
         throw CError("object field limit exceeded");
@@ -65,8 +65,8 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
         throw CError("unknown object requires a named-field format");
     std::unique_ptr<CGenericData> pGeneric;
     memory::Vector<CGenericProperty> unknown;
-    const bool configured_text = f.m_type == typeid(CText) && c.m_pStreamTextSyntax;
-    if (configured_text)
+    const bool configured_text_bool = f.m_type == typeid(CText) && c.m_pStreamTextSyntax;
+    if (configured_text_bool)
         detail::expect(s, detail::text_syntax(c).m_objectOpen);
     else
         f.m_pBeginRead(s);
@@ -75,7 +75,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
         memory::Vector<memory::String> order;
         memory::UnorderedMap<std::string, bool> keys;
         auto next_header = [&]() -> std::optional<CFieldHeader> {
-            if (configured_text)
+            if (configured_text_bool)
                 return detail::text_object_header(s, c);
             if (f.m_pNextFieldHeader)
                 return f.m_pNextFieldHeader(s, c);
@@ -132,7 +132,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                 if (field_policy != UnknownFieldPolicy::IGNORE)
                     unknown.push_back({*pKey, std::move(value), std::move(header->m_spelling)});
             }
-            if (configured_text)
+            if (configured_text_bool)
                 detail::expect(s, detail::text_syntax(c).m_separator);
             else
                 f.m_pFieldEndRead(s);
@@ -144,9 +144,9 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
             pGeneric = std::make_unique<CGenericData>();
             pGeneric->m_format = f.m_id;
             pGeneric->m_opaqueContext = opaque_context_key(f, c);
-            pGeneric->m_graphIdentityContext = c.hasReadIdentityContext();
+            pGeneric->m_bGraphIdentityContext = c.hasReadIdentityContext();
             pGeneric->m_unknownClassName = unknown_class;
-            pGeneric->m_pUnknownBase = pUnknownBase;
+            pGeneric->m_pUnknownBase = unknown_base_ptr;
             pGeneric->m_order = std::move(order);
             pGeneric->m_layout = std::move(layout);
             pGeneric->m_schema = field_schema(fields);
@@ -154,33 +154,33 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
     } else {
         auto read_field = [&](const detail::CBoundField& field) {
             f.m_pFieldRead(s, field.m_name);
-            if (pBinary)
-                pBinary->readPayload(s, c, [&](std::istream& source) { stage(field, source); });
+            if (binary_ptr)
+                binary_ptr->readPayload(s, c, [&](std::istream& source) { stage(field, source); });
             else
                 stage(field, s);
             f.m_pFieldEndRead(s);
         };
-        if (pBinaryOrder) {
-            for (auto& name : *pBinaryOrder) {
+        if (binary_order_ptr) {
+            for (auto& name : *binary_order_ptr) {
                 auto it = std::find_if(fields.begin(), fields.end(),
                                        [&](const auto& field) { return field.m_name == name; });
                 if (it == fields.end()) {
                     if (field_policy == UnknownFieldPolicy::PRESERVE) {
-                        auto pProvenance = pBinary->opaqueProvenance();
+                        auto pProvenance = binary_ptr->opaqueProvenance();
                         if (!pProvenance)
                             throw CError("binary opaque recovery is unavailable");
                         if (!pGeneric) {
                             pGeneric = std::make_unique<CGenericData>();
-                            pGeneric->m_format = pBinary->opaqueFormatId();
-                            pGeneric->m_graphIdentityContext = c.hasReadIdentityContext();
+                            pGeneric->m_format = binary_ptr->opaqueFormatId();
+                            pGeneric->m_bGraphIdentityContext = c.hasReadIdentityContext();
                             pGeneric->m_pStreamProvenance = std::move(pProvenance);
                             pGeneric->m_schema = field_schema(fields);
-                            for (auto& key : *pBinaryOrder)
+                            for (auto& key : *binary_order_ptr)
                                 pGeneric->m_order.emplace_back(key);
                         }
-                        unknown.emplace_back(name, pBinary->captureOpaque(s, c));
+                        unknown.emplace_back(name, binary_ptr->captureOpaque(s, c));
                     } else
-                        pBinary->skipPayload(s, c);
+                        binary_ptr->skipPayload(s, c);
                 } else
                     read_field(*it);
             }
@@ -189,8 +189,8 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                 read_field(field);
         if (dynamic_property_schema()) {
             f.m_pFieldRead(s, DYNAMIC_SECTION_NAME);
-            if (pBinary)
-                pBinary->readPayload(s, c, [&](std::istream& source) {
+            if (binary_ptr)
+                binary_ptr->readPayload(s, c, [&](std::istream& source) {
                     dynamic = detail::read_dynamic_section(source, f, c);
                 });
             else
@@ -198,7 +198,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
             f.m_pFieldEndRead(s);
         }
     }
-    if (configured_text)
+    if (configured_text_bool)
         detail::expect(s, detail::text_syntax(c).m_objectClose);
     else
         f.m_pEndRead(s);
@@ -209,8 +209,8 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
     memory::Vector<::lo6rs::detail::CPropertySnapshot> snapshots;
     for (auto pProperty : o.classInfo().properties())
         snapshots.push_back(::lo6rs::detail::CPropertySnapshot::capture(*pProperty, o));
-    auto pPrevious = o.genericData() ? std::make_unique<CGenericData>(*o.genericData()) : nullptr;
-    auto pPreviousDynamic = o.copyDynamicData();
+    auto previous_ptr = o.genericData() ? std::make_unique<CGenericData>(*o.genericData()) : nullptr;
+    auto previous_dynamic_ptr = o.copyDynamicData();
     try {
         for (auto& apply : staged)
             apply();
@@ -247,8 +247,8 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
         try {
             for (const auto& snapshot : snapshots)
                 snapshot.restore(o);
-            o.replaceGenericData(std::move(pPrevious));
-            o.replaceDynamicData(std::move(pPreviousDynamic));
+            o.replaceGenericData(std::move(previous_ptr));
+            o.replaceDynamicData(std::move(previous_dynamic_ptr));
         } catch (...) {
             throw CError("rollback failed: native assignment threw");
         }

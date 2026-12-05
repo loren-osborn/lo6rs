@@ -214,7 +214,7 @@ int main() {
                 values.push_back({"enabled", "false"});
                 values.push_back({"tag", "<consumer:42>", CTag{42}});
             } else if (property && property->m_name == "Future") {
-                values.push_back({"priority", set.m_unresolvedClass ? "4" : "99"});
+                values.push_back({"priority", set.m_bUnresolvedClass ? "4" : "99"});
                 values.push_back({"visible", "false"});
             }
             return values;

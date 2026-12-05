@@ -41,10 +41,10 @@ inline std::shared_ptr<const CRuntimeValue> decode_candidate(const TypePtr& type
     }
     // Construct once: promotion retains exactly the value that was proved.
     // Native lifetime failures are not codec mismatches.
-    auto pValue = memory::make_shared<CRuntimeValue>(type, decoded);
+    auto value_ptr = memory::make_shared<CRuntimeValue>(type, decoded);
     try {
-        if (detail::candidate_matches(*pValue, sample, f, probe))
-            return pValue;
+        if (detail::candidate_matches(*value_ptr, sample, f, probe))
+            return value_ptr;
     } catch (const CError&) {
     } catch (const std::invalid_argument&) {
     } catch (const std::out_of_range&) {

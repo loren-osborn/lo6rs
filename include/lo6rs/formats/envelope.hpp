@@ -41,20 +41,20 @@ inline bool tree_headers(const CFormat& f) {
            (f.m_pTreeClassWrite && f.m_pTreeClassRead);
 }
 inline void tree_header_write(std::ostream& out, const CFormat& f, std::string_view name,
-                              const CClassInfo* pDeclared, const CContext& c) {
+                              const CClassInfo* declared_ptr, const CContext& c) {
     if (f.m_type == typeid(CBinary) && c.m_pBinaryDocument)
         c.m_pBinaryDocument->writeClass(out, name, c);
     else if (f.m_pTreeClassContextWrite)
-        f.m_pTreeClassContextWrite(out, name, pDeclared, c);
+        f.m_pTreeClassContextWrite(out, name, declared_ptr, c);
     else
         f.m_pTreeClassWrite(out, name, c);
 }
-inline std::string tree_header_read(std::istream& in, const CFormat& f, const CClassInfo* pDeclared,
+inline std::string tree_header_read(std::istream& in, const CFormat& f, const CClassInfo* declared_ptr,
                                     const CContext& c) {
     if (f.m_type == typeid(CBinary) && c.m_pBinaryDocument)
         return c.m_pBinaryDocument->readClass(in, c);
     if (f.m_pTreeClassContextRead)
-        return f.m_pTreeClassContextRead(in, pDeclared, c);
+        return f.m_pTreeClassContextRead(in, declared_ptr, c);
     return f.m_pTreeClassRead(in, c);
 }
 inline void table_count_write(std::ostream& out, const CFormat& f, std::size_t count,

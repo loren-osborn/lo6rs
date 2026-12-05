@@ -85,7 +85,7 @@ class CMergeGraphScanner {
     memory::Vector<CInlineGraphRecord> m_records;
     memory::UnorderedMap<std::string, std::string> m_names;
     memory::UnorderedMap<std::string, std::size_t> m_definitions;
-    bool m_reading;
+    bool m_bReading;
     std::string quotedSpelling() {
         std::string raw;
         auto take = [&] {
@@ -150,7 +150,7 @@ class CMergeGraphScanner {
         std::istringstream name_stream(raw);
         CInlineGraphReference ref{quoted_read(name_stream, m_context.m_maxString), std::move(id)};
         auto after = merge_space_read(m_in, m_context.m_maxGraphBytes);
-        if (m_reading) {
+        if (m_bReading) {
             note(ref);
             literal(out, raw);
             // Keep the original whitespace preceding a definition in opaque
@@ -191,8 +191,8 @@ class CMergeGraphScanner {
     }
 
 public:
-    CMergeGraphScanner(std::istream& in, const CContext& c, bool reading)
-        : m_in(in), m_context(c), m_reading(reading) {}
+    CMergeGraphScanner(std::istream& in, const CContext& c, bool reading_bool)
+        : m_in(in), m_context(c), m_bReading(reading_bool) {}
     memory::Vector<CInlineGraphRecord> document() {
         auto root = merge_reference_read(m_in, m_context);
         m_in >> std::ws;

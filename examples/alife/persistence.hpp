@@ -38,7 +38,7 @@ std::shared_ptr<T> decode(std::istream& in, const CFormat& f, bool level,
                 if (entry.second)
                     validate_companions(*entry.second);
     }
-    if (f.m_humanReadable)
+    if (f.m_bHumanReadable)
         in >> std::ws;
     require(in.peek() == EOF, "trailing file data");
     require(root != nullptr, "wrong document root");

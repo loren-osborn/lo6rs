@@ -164,7 +164,7 @@ This is provisional representation evidence only. Observed values cannot
 determine semantic bounds, defaults, enumerator vocabulary, intent, or original
 native precision. Binary bytes may match multiple equally valid codecs; ranking
 is still supplied by the consumer, not resolved by the proof. Promotion is
-separately opt-in through `CContext::m_promoteUnknownProperties = true`.
+separately opt-in through `CContext::m_bPromoteUnknownProperties = true`.
 Unmodified original bytes remain authoritative for recovery.
 
 The callback, custom candidate codecs and equivalence proof are trusted host code. They must not
@@ -279,7 +279,7 @@ promoted but unmodified graph does not normalize it. The field's equality
 operator compares the serialized key, value and header spelling as before, not
 the identity of its optional typed interpretation.
 
-Extend the program above by setting `c.m_promoteUnknownProperties = true`
+Extend the program above by setting `c.m_bPromoteUnknownProperties = true`
 before the read. After the graph has been read:
 
 ```cpp

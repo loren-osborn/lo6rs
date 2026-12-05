@@ -58,7 +58,7 @@ static int native_probe() {
             CHECK(CTracked::live == 2);
             CTracked::fail = true;
             std::cerr << "native probe: throwing aligned new\n";
-            rejects<std::runtime_error>([&] { auto pCopy = std::make_unique<CTracked>(sample); });
+            rejects<std::runtime_error>([&] { auto copy_ptr = std::make_unique<CTracked>(sample); });
             CHECK(CTracked::live == 2);
             std::cerr << "native probe: throwing std::any construction\n";
             rejects<std::runtime_error>([&] { std::any copy(std::as_const(sample)); });
@@ -69,8 +69,8 @@ static int native_probe() {
             std::cerr << "native probe: throwing placement construction\n";
             alignas(CTracked) std::byte storage[sizeof(CTracked)];
             rejects<std::runtime_error>([&] {
-                auto* pCopy = std::construct_at(reinterpret_cast<CTracked*>(storage), sample);
-                std::destroy_at(pCopy);
+                auto* copy_ptr = std::construct_at(reinterpret_cast<CTracked*>(storage), sample);
+                std::destroy_at(copy_ptr);
             });
             CHECK(CTracked::live == 2);
             CTracked::fail = false;
@@ -102,8 +102,8 @@ struct CCopyCounted {
 class CCustomCopyDescriptor final : public CNativeType<CCopyCounted> {
 public:
     mutable int m_constructions = 0;
-    void constructOwnedValue(void* pP, const memory::any& value) const override {
-        CNativeType<CCopyCounted>::constructOwnedValue(pP, value);
+    void constructOwnedValue(void* p_ptr, const memory::any& value) const override {
+        CNativeType<CCopyCounted>::constructOwnedValue(p_ptr, value);
         ++m_constructions;
     }
 };
@@ -112,22 +112,22 @@ public:
 class CFailingCandidate final : public CNativeType<int> {
 public:
     mutable int m_constructed = 0, m_destroyed = 0;
-    void constructOwnedValue(void* pP, const memory::any& value) const override {
+    void constructOwnedValue(void* p_ptr, const memory::any& value) const override {
         if (m_constructed == 1)
             throw std::bad_alloc();
-        CNativeType<int>::constructOwnedValue(pP, value);
+        CNativeType<int>::constructOwnedValue(p_ptr, value);
         ++m_constructed;
     }
-    void destroyOwnedValue(void* pP) const noexcept override {
-        CNativeType<int>::destroyOwnedValue(pP);
+    void destroyOwnedValue(void* p_ptr) const noexcept override {
+        CNativeType<int>::destroyOwnedValue(p_ptr);
         ++m_destroyed;
     }
 };
 static int run() {
     try {
         std::cerr << "runtime values: integer lifetime and assignment\n";
-        auto integer = integer_type<int>(1, 100, 7);
-        CRuntimeValue value(integer);
+        auto integer_ptr = integer_type<int>(1, 100, 7);
+        CRuntimeValue value(integer_ptr);
         CHECK(value.get<int>() == 7 && probe::owns(value.address()));
         auto copy = value;
         CHECK(copy.address() != value.address());
@@ -152,12 +152,12 @@ static int run() {
         rejects<std::invalid_argument>([] { CRuntimeValue bad(TypePtr{}); });
         rejects<std::invalid_argument>([] { CRuntimeValue bad(void_type()); });
         std::cerr << "runtime values: explicit construction without a default\n";
-        auto pNoDefault = make_type<CNativeType<CNoDefault>>();
-        rejects<std::logic_error>([&] { CRuntimeValue bad(pNoDefault); });
-        CRuntimeValue explicit_value(pNoDefault, CNoDefault(18));
+        auto no_default_ptr = make_type<CNativeType<CNoDefault>>();
+        rejects<std::logic_error>([&] { CRuntimeValue bad(no_default_ptr); });
+        CRuntimeValue explicit_value(no_default_ptr, CNoDefault(18));
         CHECK(explicit_value.get<CNoDefault>().m_number == 18);
-        auto pCounted = make_type<CNativeType<CCopyCounted>>();
-        CRuntimeValue original(pCounted, CCopyCounted(24));
+        auto counted_ptr = make_type<CNativeType<CCopyCounted>>();
+        CRuntimeValue original(counted_ptr, CCopyCounted(24));
         CCopyCounted::copies = 0;
         CRuntimeValue duplicate(original);
         CHECK(CCopyCounted::copies == 1 && duplicate.get<CCopyCounted>().m_number == 24);
@@ -165,14 +165,14 @@ static int run() {
         CCopyCounted::copies = 0;
         duplicate = original;
         CHECK(CCopyCounted::copies == 1 && duplicate.get<CCopyCounted>().m_number == 24);
-        auto pCustom = memory::make_shared<CCustomCopyDescriptor>();
-        CRuntimeValue custom_original(pCustom, CCopyCounted(42));
+        auto custom_ptr = memory::make_shared<CCustomCopyDescriptor>();
+        CRuntimeValue custom_original(custom_ptr, CCopyCounted(42));
         CRuntimeValue custom_copy(custom_original);
-        CHECK(pCustom->m_constructions == 2 && custom_copy.get<CCopyCounted>().m_number == 42);
+        CHECK(custom_ptr->m_constructions == 2 && custom_copy.get<CCopyCounted>().m_number == 42);
         std::cerr << "runtime values: allocator-aware string copies\n";
-        auto pText = make_type<CNativeType<std::pmr::string>>();
+        auto text_ptr = make_type<CNativeType<std::pmr::string>>();
         std::pmr::string source(300, 'x');
-        CRuntimeValue pmr(pText, memory::any(source));
+        CRuntimeValue pmr(text_ptr, memory::any(source));
         CHECK(pmr.get<std::pmr::string>().get_allocator().resource() == memory::resource());
         CHECK(probe::owns(pmr.get<std::pmr::string>().data()));
         auto pmr_copy = pmr;
@@ -180,10 +180,10 @@ static int run() {
         CHECK(pmr_copy.get<std::pmr::string>() == source);
         CHECK(pmr_copy.get<std::pmr::string>().data() != pmr.get<std::pmr::string>().data());
         std::cerr << "runtime values: over-aligned storage and throwing copies\n";
-        auto pTracked = make_type<CNativeType<CTracked>>();
+        auto tracked_ptr = make_type<CNativeType<CTracked>>();
         before = probe::outstanding();
         {
-            CRuntimeValue a(pTracked);
+            CRuntimeValue a(tracked_ptr);
             CHECK(CTracked::live == 1);
             CHECK(reinterpret_cast<std::uintptr_t>(a.address()) % alignof(CTracked) == 0);
             CRuntimeValue b(a);
@@ -208,13 +208,13 @@ static int run() {
         std::cerr << "runtime values: graph population rollback\n";
         // Warm the lazy descriptors before checking the population rollback.
         (void)CUnknownObject::staticClassInfo();
-        auto pCandidate = memory::make_shared<CFailingCandidate>();
+        auto candidate_ptr = memory::make_shared<CFailingCandidate>();
         CContext c;
         c.m_unknownClasses = UnknownClassPolicy::PRESERVE;
-        c.m_promoteUnknownProperties = true;
+        c.m_bPromoteUnknownProperties = true;
         c.m_unknownPropertyCandidates = [&](const CUnknownPropertySet&, const CUnknownProperty&,
                                             const CFormat&) {
-            return memory::Vector<TypePtr>{pCandidate};
+            return memory::Vector<TypePtr>{candidate_ptr};
         };
         const std::string bytes = R"({"Classes" = [2;"Missing";"Missing";];
           "Objects" = [2;{"Value" = 1;};{"Value" = 2;};];})";
@@ -223,9 +223,9 @@ static int run() {
             std::istringstream input(bytes);
             (void)read_graph(input, format<CLegacyText>(), c);
         });
-        std::cerr << "runtime values: rollback constructed=" << pCandidate->m_constructed
-                  << " destroyed=" << pCandidate->m_destroyed << '\n';
-        CHECK(pCandidate->m_constructed == 1 && pCandidate->m_destroyed == 1);
+        std::cerr << "runtime values: rollback constructed=" << candidate_ptr->m_constructed
+                  << " destroyed=" << candidate_ptr->m_destroyed << '\n';
+        CHECK(candidate_ptr->m_constructed == 1 && candidate_ptr->m_destroyed == 1);
         CHECK(probe::outstanding() == before);
         std::cerr << "runtime values: assertions complete; destroying local values\n";
         return 0;
@@ -235,9 +235,9 @@ static int run() {
     }
 }
 
-int main(int argc, char** pArgv) {
+int main(int argc, char** argv_ptr) {
     configure_noninteractive_test_errors();
-    if (argc == 2 && std::string_view(pArgv[1]) == "--native-probe")
+    if (argc == 2 && std::string_view(argv_ptr[1]) == "--native-probe")
         return native_probe();
     if (argc != 1)
         return 2;

@@ -15,7 +15,7 @@ memory::Vector<std::int32_t> unreachable_residents(const CResourceList& list,
     struct CTrial {
         std::uint32_t m_count;
         memory::Vector<std::int32_t> m_edges;
-        bool m_marked = false;
+        bool m_bMarked = false;
     };
     // Keep sparse counts for residents and their targets, including unloaded
     // targets. The number of tombstones does not determine scratch space.
@@ -36,7 +36,7 @@ memory::Vector<std::int32_t> unreachable_residents(const CResourceList& list,
     memory::Vector<std::int32_t> work;
     for (auto& [id, node] : trial)
         if (node.m_count) {
-            node.m_marked = true;
+            node.m_bMarked = true;
             work.push_back(id);
         }
     while (!work.empty()) {
@@ -44,15 +44,15 @@ memory::Vector<std::int32_t> unreachable_residents(const CResourceList& list,
         work.pop_back();
         for (auto d : trial.at(i).m_edges) {
             auto& node = trial.at(d);
-            if (!node.m_marked) {
-                node.m_marked = true;
+            if (!node.m_bMarked) {
+                node.m_bMarked = true;
                 work.push_back(d);
             }
         }
     }
     memory::Vector<std::int32_t> doomed;
     for (auto i : residents)
-        if (!trial.at(i).m_marked)
+        if (!trial.at(i).m_bMarked)
             doomed.push_back(i);
     return doomed;
 }

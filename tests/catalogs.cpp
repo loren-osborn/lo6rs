@@ -77,11 +77,11 @@ static_assert(dependency_allowed<CModelTag, CImageTag> && !dependency_allowed<CI
 struct COwner {
     ModelRef model;
     int m_calls = 0;
-    bool m_fail = false;
+    bool m_bFail = false;
     void on_model_changing(const ModelRef& property, int old, int next) {
         CHECK(property.index() == old);
         CHECK(models().count(next) > 0);
-        if (m_fail)
+        if (m_bFail)
             throw std::runtime_error("veto");
         ++m_calls;
     }
@@ -118,7 +118,7 @@ int main() {
                 auto c = std::move(b);
                 CHECK(im.count(0) == 2);
                 auto invalid = b.try_set(-1, [](auto&, int, int) {});
-                CHECK(!invalid.m_success && invalid.m_error && invalid.m_index == -1);
+                CHECK(!invalid.m_bSuccess && invalid.m_error && invalid.m_index == -1);
                 CHECK(*c == 0 && loads == 1);
             }
             CHECK(im.count(0) == 1 && im.purge() == 0);
@@ -140,11 +140,11 @@ int main() {
             CHECK(!o.model);
             o.set(a);
             CHECK(o.model.index() == a && m.count(a) == 1 && !m.resident(a) && o.m_calls == 1);
-            o.m_fail = true;
+            o.m_bFail = true;
             auto r = o.change(b);
-            CHECK(!r.m_success && r.m_index == a && r.m_error && m.count(a) == 1 && m.count(b) == 0);
+            CHECK(!r.m_bSuccess && r.m_index == a && r.m_error && m.count(a) == 1 && m.count(b) == 0);
             THROWS(o.set(b));
-            o.m_fail = false;
+            o.m_bFail = false;
             {
                 ModelRef other(b);
                 o.copy_from(other);
@@ -171,14 +171,14 @@ int main() {
             CHECK(m.count(broken) == 1 && !m.resident(broken));
         }
         {
-            bool fail = false;
+            bool fail_bool = false;
             DynamicResourceList<int, CModelTag, CThrowingOrder> rollback({"rollback", "Rollback"}, {},
-                                                                       CThrowingOrder{&fail});
+                                                                       CThrowingOrder{&fail_bool});
             auto loader = [] { return std::make_unique<int>(1); };
             auto old = rollback.append({"old", "Old"}, loader);
             auto other = rollback.append({"other", "Other"}, loader);
             rollback.erase(old);
-            fail = true;
+            fail_bool = true;
             THROWS(rollback.append({"fresh", "Fresh"}, loader));
             CHECK(rollback.extent() == 2 && rollback.ids() == std::vector<std::int32_t>{other});
             THROWS(rollback.findId("fresh"));
@@ -188,7 +188,7 @@ int main() {
                   rollback.extent() == 2 && rollback.ids() == std::vector<std::int32_t>{other});
             THROWS(rollback.findCanonicalId("Old"));
             THROWS(rollback.findId("new_alias"));
-            fail = false;
+            fail_bool = false;
             CHECK(rollback.append({"new_alias", "Old"}, loader) == old);
             CHECK(rollback.ids() == std::vector<std::int32_t>({old, other}));
             CHECK(rollback.append({"fresh", "Fresh"}, loader) == 2);
@@ -200,7 +200,7 @@ int main() {
             ModelRef source(a);
             auto hold = source.borrow();
             CHECK(m.count(a) == 2 && *hold == 1);
-            CHECK(source.try_set(c, [](auto&, int, int) {}).m_success);
+            CHECK(source.try_set(c, [](auto&, int, int) {}).m_bSuccess);
             CHECK(m.count(a) == 1 && m.count(c) == 1);
             CHECK(m.purge() == 0 && *hold == 1);
             THROWS(m.erase(a));
@@ -227,14 +227,14 @@ int main() {
         CHECK(master.order()[0] == &im && master.order()[1] == &m);
         auto& cy = cycles();
         cy.append({"zero", "Zero"}, [] {
-            auto pP = std::make_unique<CCycle>();
-            pP->m_links.emplace_back(1);
-            return pP;
+            auto p_ptr = std::make_unique<CCycle>();
+            p_ptr->m_links.emplace_back(1);
+            return p_ptr;
         });
         cy.append({"one", "One"}, [] {
-            auto pP = std::make_unique<CCycle>();
-            pP->m_links.emplace_back(0);
-            return pP;
+            auto p_ptr = std::make_unique<CCycle>();
+            p_ptr->m_links.emplace_back(0);
+            return p_ptr;
         });
         cy.seal();
         {

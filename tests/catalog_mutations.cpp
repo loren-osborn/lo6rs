@@ -135,9 +135,9 @@ int main() {
                     int next = static_cast<int>(rng() % (model.size() + 1)) - 1;
                     auto outcome = l.get(i).refs[edge].try_set(next, [](auto&, auto, auto) {});
                     if (next >= 0 && model[next].deleted)
-                        CHECK(!outcome.m_success && outcome.m_index == e.edges[edge]);
+                        CHECK(!outcome.m_bSuccess && outcome.m_index == e.edges[edge]);
                     else {
-                        CHECK(outcome.m_success && outcome.m_index == next);
+                        CHECK(outcome.m_bSuccess && outcome.m_index == next);
                         e.edges[edge] = next;
                     }
                 }

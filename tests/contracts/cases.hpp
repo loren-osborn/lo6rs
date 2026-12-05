@@ -27,7 +27,7 @@ template <template <class> class T> struct CRegisterFormats {
         CRegister(name + ".wire", &T<CWire>::run);
     }
 };
-inline int run(int argc, char** argv) {
+inline int run(int argc, char** argv_ptr) {
     if (argc < 2) {
         std::cerr << "Expected at least one contract test name\n";
         return 2;
@@ -40,9 +40,9 @@ inline int run(int argc, char** argv) {
     }
     std::set<std::string> seen;
     for (int i = 1; i < argc; ++i) {
-        auto it = cases().find(argv[i]);
-        if (it == cases().end() || !seen.insert(argv[i]).second) {
-            std::cerr << "Unknown or duplicate test: " << argv[i] << '\n';
+        auto it = cases().find(argv_ptr[i]);
+        if (it == cases().end() || !seen.insert(argv_ptr[i]).second) {
+            std::cerr << "Unknown or duplicate test: " << argv_ptr[i] << '\n';
             return 2;
         }
         try {

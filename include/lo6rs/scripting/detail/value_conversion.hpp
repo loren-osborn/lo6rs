@@ -50,11 +50,11 @@ public:
             AssociativeEntries entries;
             entries.reserve(pArray->size());
             for (auto& item : *pArray) {
-                auto pPair = std::get_if<Array>(&item);
-                if (!pPair || pPair->size() != 2)
+                auto pair_ptr = std::get_if<Array>(&item);
+                if (!pair_ptr || pair_ptr->size() != 2)
                     throw std::invalid_argument("expected key/value pair");
-                entries.emplace_back(native(*t.keyType(), (*pPair)[0], bindings),
-                                     native(*t.mappedType(), (*pPair)[1], bindings));
+                entries.emplace_back(native(*t.keyType(), (*pair_ptr)[0], bindings),
+                                     native(*t.mappedType(), (*pair_ptr)[1], bindings));
             }
             return t.composeEntries(entries);
         }
@@ -109,10 +109,10 @@ public:
             return t.listValue(pToken->m_index);
         }
         if (t.nativeType() == typeid(bool)) {
-            auto pBoolean = std::get_if<bool>(&value);
-            if (!pBoolean)
+            auto boolean_ptr = std::get_if<bool>(&value);
+            if (!boolean_ptr)
                 throw std::invalid_argument("expected boolean");
-            return *pBoolean;
+            return *boolean_ptr;
         }
         if (t.nativeType() == typeid(std::string) || t.nativeType() == typeid(memory::String) ||
             t.nativeType() == typeid(std::pmr::string)) {
@@ -168,8 +168,8 @@ public:
         if (t.kind() == TypeKind::POINTER) {
             if (!t.classAccessor())
                 throw std::invalid_argument("native pointer is not scriptable");
-            auto pO = t.objectFromValue(a);
-            return pO ? CValue(bindings.find(pO, t.pointeeConst())) : CValue(std::monostate{});
+            auto o_ptr = t.objectFromValue(a);
+            return o_ptr ? CValue(bindings.find(o_ptr, t.pointeeConst())) : CValue(std::monostate{});
         }
         if (t.kind() == TypeKind::LIST_ITEM) {
             auto id = t.listIndex(a);

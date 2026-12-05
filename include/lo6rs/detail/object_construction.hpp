@@ -11,12 +11,12 @@ namespace lo6rs::serialization::detail {
 using ParameterFactory = std::unique_ptr<CObject> (*)(std::istream&, const CClassInfo&,
                                                       const CContext&);
 inline std::unique_ptr<CObject> construct_document_object(std::istream& in, const CClassInfo& cls,
-                                                          ParameterFactory pFactory,
+                                                          ParameterFactory factory_ptr,
                                                           const CContext& c) {
-    auto pObject = pFactory ? pFactory(in, cls, c) : cls.create();
-    if (!in || (pFactory && (!pObject || &pObject->classInfo() != &cls)))
+    auto pObject = factory_ptr ? factory_ptr(in, cls, c) : cls.create();
+    if (!in || (factory_ptr && (!pObject || &pObject->classInfo() != &cls)))
         throw CError("invalid document construction result or parameters");
-    if (pFactory)
+    if (factory_ptr)
         cls.validateFactoryResult(*pObject);
     return pObject;
 }
@@ -28,11 +28,11 @@ inline std::shared_ptr<CObject> construct_unknown_object(std::string_view name,
     auto pObject = ::lo6rs::detail::make_unknown(base);
     if (!pObject || !pObject->classInfo().isA(base))
         throw CError("rejected unknown placeholder: " + std::string(name));
-    auto pData = std::make_unique<CGenericData>();
-    pData->m_format = f.m_id;
-    pData->m_unknownClassName = name;
-    pData->m_pUnknownBase = &base;
-    pObject->replaceGenericData(std::move(pData));
+    auto data_ptr = std::make_unique<CGenericData>();
+    data_ptr->m_format = f.m_id;
+    data_ptr->m_unknownClassName = name;
+    data_ptr->m_pUnknownBase = &base;
+    pObject->replaceGenericData(std::move(data_ptr));
     return memory::share(std::move(pObject));
 }
 } // namespace lo6rs::serialization::detail

@@ -20,7 +20,7 @@ public:
     virtual std::size_t extent() const noexcept = 0;
     bool validId(std::int32_t) const noexcept override = 0;
     const CName& itemName(std::int32_t) const override = 0;
-    std::int32_t findId(std::string_view, bool human = false) const override = 0;
+    std::int32_t findId(std::string_view, bool human_bool = false) const override = 0;
     virtual const std::vector<std::int32_t>& orderedIds() const = 0;
     std::vector<std::int32_t> ids() const override {
         return orderedIds();

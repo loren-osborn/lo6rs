@@ -34,11 +34,11 @@ template <class... Tags> consteval auto sort_tags(CDependencies<Tags...> all) {
         for (; i < n; ++i) {
             if (done[i])
                 continue;
-            bool ready = true;
+            bool ready_bool = true;
             for (std::size_t j = 0; j < n; ++j)
                 if (edges[i][j] && !done[j])
-                    ready = false;
-            if (ready)
+                    ready_bool = false;
+            if (ready_bool)
                 break;
         }
         if (i == n)
@@ -99,10 +99,10 @@ public:
     const CType& elementType() const noexcept override {
         return *m_pElement;
     }
-    std::int32_t findId(std::string_view n, bool human = false) const override {
+    std::int32_t findId(std::string_view n, bool human_bool = false) const override {
         for (auto i : ids()) {
             auto& name = itemName(i);
-            if ((human ? name.m_human : name.m_programmatic) == n)
+            if ((human_bool ? name.m_human : name.m_programmatic) == n)
                 return i;
         }
         throw std::out_of_range("unknown master catalog entry");

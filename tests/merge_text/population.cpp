@@ -11,7 +11,7 @@ void population() {
     // Population evidence spans all owning roots and descendants, including
     // unresolved instances that have no opaque fields of their own.
     auto inferred = hinted;
-    inferred.m_promoteUnknownProperties = true;
+    inferred.m_bPromoteUnknownProperties = true;
     auto text_type = string_type();
     inferred.m_unknownPropertyCandidates = [=](const CUnknownPropertySet&, const CUnknownProperty&,
                                                const CFormat&) {
@@ -75,7 +75,7 @@ void population() {
     CHECK(encode_tree_section(known_views, f, known_recovery) == known_forest);
     embedded_population(known_forest, known_recovery, floating);
     auto suggestion_only = known_recovery;
-    suggestion_only.m_promoteUnknownProperties = false;
+    suggestion_only.m_bPromoteUnknownProperties = false;
     std::istringstream suggested_input(known_forest);
     auto suggested = read_tree_section(suggested_input, known_forest.size(), f, suggestion_only);
     CHECK(suggested[0]->genericData()->m_pUnknownDefinitions->find("Extra")->m_pSuggestedType ==

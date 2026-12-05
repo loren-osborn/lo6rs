@@ -13,25 +13,25 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
     if (!c.m_maxDepth)
         throw CError("object depth limit exceeded");
     auto fields = detail::fields(o.classInfo(), c);
-    auto* pBinary = f.m_type == typeid(CBinary) ? c.m_pBinaryDocument : nullptr;
-    if (pBinary)
-        pBinary->registerObject(o.classInfo(), c);
+    auto* binary_ptr = f.m_type == typeid(CBinary) ? c.m_pBinaryDocument : nullptr;
+    if (binary_ptr)
+        binary_ptr->registerObject(o.classInfo(), c);
     detail::check_dynamic_schema(o.classInfo(), fields);
-    const bool dynamic_section =
+    const bool dynamic_section_bool =
         dynamic_property_schema() && (!f.m_pNextField || !o.dynamicProperties().empty());
     const auto* pGeneric = o.genericData();
-    const bool binary_opaque = pBinary && pGeneric && pBinary->acceptsOpaque(*pGeneric);
-    if (pGeneric && pGeneric->m_pStreamProvenance && !binary_opaque)
+    const bool binary_opaque_bool = binary_ptr && pGeneric && binary_ptr->acceptsOpaque(*pGeneric);
+    if (pGeneric && pGeneric->m_pStreamProvenance && !binary_opaque_bool)
         throw CError("incompatible opaque stream provenance");
-    const auto* pBinaryOrder = pBinary ? pBinary->writeOrder(o, c) : nullptr;
-    if (binary_opaque && !pBinaryOrder && !pGeneric->m_properties.empty())
+    const auto* binary_order_ptr = binary_ptr ? binary_ptr->writeOrder(o, c) : nullptr;
+    if (binary_opaque_bool && !binary_order_ptr && !pGeneric->m_properties.empty())
         throw CError("opaque binary fields require their retained class layout");
     if (pGeneric && (!pGeneric->m_properties.empty() || pGeneric->m_unknownClassName)) {
-        if (!binary_opaque && c.m_pStreamValues && !c.m_pStreamValues->preservesOpaqueValues())
+        if (!binary_opaque_bool && c.m_pStreamValues && !c.m_pStreamValues->preservesOpaqueValues())
             throw CError("opaque values require their original stream components");
-        if (c.m_requireOriginalGraphForOpaque)
+        if (c.m_bRequireOriginalGraphForOpaque)
             throw CError("opaque graph fields require the original ObjectGraph identity order");
-        if (!binary_opaque) {
+        if (!binary_opaque_bool) {
             if (!f.m_pWriteGeneric || pGeneric->m_format != f.m_id)
                 throw CError("opaque properties require their original named-field format");
             require_opaque_context(*pGeneric, f, c);
@@ -76,7 +76,7 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
     if (pGeneric)
         for (auto& p : pGeneric->m_properties)
             count_field(p.m_key);
-    if (dynamic_section)
+    if (dynamic_section_bool)
         count_field(DYNAMIC_SECTION_NAME);
     const auto* pLayout = pGeneric && pGeneric->m_format == f.m_id && pGeneric->m_schema == schema &&
                                  pGeneric->m_layout && f.m_pFieldLayout
@@ -128,19 +128,19 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
             else
                 value();
         };
-        if (pBinary)
-            pBinary->writePayload(s, c, write);
+        if (binary_ptr)
+            binary_ptr->writePayload(s, c, write);
         else
             write(s);
         end_field();
     };
     auto write_generic = [&](const CGenericProperty& p) {
         start_field(p.m_key, p.m_headerSpelling, true);
-        if (binary_opaque) {
+        if (binary_opaque_bool) {
             if (p.m_value.m_kind != CGenericValue::Kind::FRAGMENT || !p.m_value.m_children.empty() ||
                 p.m_pPromoted)
                 throw CError("invalid opaque binary field representation");
-            pBinary->writePayload(s, c, [&](std::ostream& target) {
+            binary_ptr->writePayload(s, c, [&](std::ostream& target) {
                 detail::literal(target, std::string_view(p.m_value.m_spelling));
             });
         } else
@@ -155,29 +155,29 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
         f.m_pBeginWrite(s);
     memory::Vector<bool> emitted(fields.size());
     memory::Vector<bool> opaque_emitted(pGeneric ? pGeneric->m_properties.size() : 0);
-    if (pBinaryOrder) {
+    if (binary_order_ptr) {
         // An original dictionary layout describes all instances of a class.
         // Every position must be supplied by a native or retained field, and
         // no edited native field may silently disappear from the old layout.
-        for (const auto& name : *pBinaryOrder) {
-            bool found = false;
+        for (const auto& name : *binary_order_ptr) {
+            bool found_bool = false;
             for (std::size_t i = 0; i < fields.size(); ++i)
                 if (!emitted[i] && fields[i].m_name == name) {
                     write_field(fields[i]);
                     emitted[i] = true;
-                    found = true;
+                    found_bool = true;
                     break;
                 }
-            if (!found && binary_opaque)
+            if (!found_bool && binary_opaque_bool)
                 for (std::size_t i = 0; i < pGeneric->m_properties.size(); ++i)
                     if (!opaque_emitted[i] &&
                         std::string_view(pGeneric->m_properties[i].m_key) == std::string_view(name)) {
                         write_generic(pGeneric->m_properties[i]);
                         opaque_emitted[i] = true;
-                        found = true;
+                        found_bool = true;
                         break;
                     }
-            if (!found)
+            if (!found_bool)
                 throw CError("missing retained binary field: " + name);
         }
         if (std::find(emitted.begin(), emitted.end(), false) != emitted.end() ||
@@ -204,10 +204,10 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
         for (std::size_t i = 0; i < pGeneric->m_properties.size(); ++i)
             if (!opaque_emitted[i])
                 write_generic(pGeneric->m_properties[i]);
-    if (dynamic_section) {
+    if (dynamic_section_bool) {
         start_field(DYNAMIC_SECTION_NAME, {}, false);
-        if (pBinary)
-            pBinary->writePayload(s, c, [&](std::ostream& target) {
+        if (binary_ptr)
+            binary_ptr->writePayload(s, c, [&](std::ostream& target) {
                 detail::write_dynamic_section(target, o, f, c);
             });
         else

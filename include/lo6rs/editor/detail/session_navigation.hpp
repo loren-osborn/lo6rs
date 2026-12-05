@@ -8,15 +8,15 @@
 #include <lo6rs/reflection/unknown_object.hpp>
 
 namespace lo6rs::editor {
-inline CObject& CSession::publishOwned(std::string id, std::shared_ptr<CObject> pObject) {
+inline CObject& CSession::publishOwned(std::string id, std::shared_ptr<CObject> object_ptr) {
     // The identity is the last potentially allocating publication step.
     // Prepare the lifetime token and both vector capacities before binding.
-    CObjectView view(*pObject);
+    CObjectView view(*object_ptr);
     m_owned.reserve(m_owned.size() + 1);
     if (m_selected.alive())
         m_navigation.reserve(m_navigation.size() + 1);
     bindView(std::move(id), view);
-    m_owned.push_back(std::move(pObject));
+    m_owned.push_back(std::move(object_ptr));
     selectView(view);
     return *m_owned.back();
 }
@@ -62,27 +62,27 @@ inline CObject& CSession::duplicate(std::string id) {
     m_history.requireNoGroup();
     auto& source = inspect();
     const auto* pRecovered = source.genericData();
-    auto pObj = memory::share(pRecovered && pRecovered->m_unknownClassName && pRecovered->m_pUnknownBase
+    auto obj_ptr = memory::share(pRecovered && pRecovered->m_unknownClassName && pRecovered->m_pUnknownBase
                                  ? ::lo6rs::detail::make_unknown(*pRecovered->m_pUnknownBase)
                                  : source.classInfo().create());
-    for (auto pP : source.classInfo().properties()) {
-        auto v = pP->type().copyValue(pP->address(source));
-        pP->assign(*pObj, v);
+    for (auto p_ptr : source.classInfo().properties()) {
+        auto v = p_ptr->type().copyValue(p_ptr->address(source));
+        p_ptr->assign(*obj_ptr, v);
     }
-    if (auto pData = source.genericData())
-        pObj->replaceGenericData(std::make_unique<serialization::CGenericData>(*pData));
-    pObj->setDynamicProperties(source.dynamicSnapshot());
-    return publishOwned(std::move(id), std::move(pObj));
+    if (auto data_ptr = source.genericData())
+        obj_ptr->replaceGenericData(std::make_unique<serialization::CGenericData>(*data_ptr));
+    obj_ptr->setDynamicProperties(source.dynamicSnapshot());
+    return publishOwned(std::move(id), std::move(obj_ptr));
 }
 
 inline std::vector<std::pair<std::int32_t, CName>> CSession::listChoices(std::string_view n) const {
     auto& t = property(n).type();
     if (t.kind() != TypeKind::LIST_ITEM)
         throw std::invalid_argument("not a list reference");
-    auto pList = t.targetList();
+    auto list_ptr = t.targetList();
     std::vector<std::pair<std::int32_t, CName>> result;
-    for (auto id : pList->ids())
-        result.emplace_back(id, pList->itemName(id));
+    for (auto id : list_ptr->ids())
+        result.emplace_back(id, list_ptr->itemName(id));
     return result;
 }
 
@@ -160,11 +160,11 @@ inline bool CSession::back() {
 inline void CSession::followPath(std::string_view n, std::span<const std::size_t> path) {
     auto& p = property(n);
     auto [type, value] = internal::locate_value(p.type(), p.address(inspect()), path);
-    auto pTarget = type->objectTarget(value);
-    if (!pTarget)
+    auto target_ptr = type->objectTarget(value);
+    if (!target_ptr)
         throw std::invalid_argument("no object reference");
     for (auto& [id, v] : m_objects)
-        if (v.alive() && v.identity() == pTarget) {
+        if (v.alive() && v.identity() == target_ptr) {
             if (readOnly() || p.presentation() != PropertyPresentation::NORMAL ||
                 type->pointeeConst() || v.readOnly())
                 select(v.read());
@@ -175,9 +175,9 @@ inline void CSession::followPath(std::string_view n, std::span<const std::size_t
     if (type->canFollowUnboundObject()) {
         if (readOnly() || p.presentation() != PropertyPresentation::NORMAL ||
             type->pointeeConst())
-            select(*pTarget);
+            select(*target_ptr);
         else
-            select(*const_cast<CObject*>(pTarget));
+            select(*const_cast<CObject*>(target_ptr));
         return;
     }
     throw std::invalid_argument("reference is not a bound live object");

@@ -1887,3 +1887,72 @@ owner matches), 24 methods, 20 static/global names, and 73 local/parameter
 pointers. This comparison is not a fresh exhaustive semantic inventory. The
 complete naming audit, pinned formatting and generated documentation, optional
 SDK qualification, coverage comparison and remote matrix remain outstanding.
+
+## Revised type markers: core local and Boolean data names
+
+The shared policy now specifies `_ptr` and `_bool` for snake_case local
+variables and parameters, with `p` and `b` following `m_`, `sm_` or `g_`
+for pointer and Boolean data members and globals. Named constants and
+enumerators do not acquire type markers; functions and methods never use
+Hungarian notation. No string marker or compound marker is introduced.
+
+The first compiler-assisted LO6RS pass sampled 15 translation units using
+the configured Clang compilation database. It applied 424 pointer and 92
+Boolean local/parameter declaration renames with collision and reference
+checks, plus 58 Boolean member/global declarations. The scope-limited pass
+left 110 candidate locals for individual review and deferred the ambiguous
+`m_before` member spelling shared with non-Boolean storage. Existing explicit
+string literals were unchanged across all 154 affected C++ files. The
+reflected Boolean fixture retains its persistent `flag` property name.
+All 16 rebuilt regression entries passed. The full final-tree matrix and
+coverage qualification are still outstanding.
+
+| Previous Boolean member/global | Current |
+| --- | --- |
+| `g_activePurge` | `g_bActivePurge` |
+| `g_suppressCollection` | `g_bSuppressCollection` |
+| `m_applying` | `m_bApplying` |
+| `m_capturedOpaque` | `m_bCapturedOpaque` |
+| `m_deferUnknownPopulation` | `m_bDeferUnknownPopulation` |
+| `m_discovered` | `m_bDiscovered` |
+| `m_dynamic` | `m_bDynamic` |
+| `m_fail` | `m_bFail` |
+| `m_flag` | `m_bFlag` |
+| `m_genericEdits` | `m_bGenericEdits` |
+| `m_genericReferenceScan` | `m_bGenericReferenceScan` |
+| `m_graphIdentityContext` | `m_bGraphIdentityContext` |
+| `m_grouping` | `m_bGrouping` |
+| `m_hinted` | `m_bHinted` |
+| `m_humanReadable` | `m_bHumanReadable` |
+| `m_inferred` | `m_bInferred` |
+| `m_isConst` | `m_bIsConst` |
+| `m_keepOpen` | `m_bKeepOpen` |
+| `m_legacyResourceNameDomain` | `m_bLegacyResourceNameDomain` |
+| `m_legacyResourceNames` | `m_bLegacyResourceNames` |
+| `m_loading` | `m_bLoading` |
+| `m_marked` | `m_bMarked` |
+| `m_namedEnumerations` | `m_bNamedEnumerations` |
+| `m_needsPool` | `m_bNeedsPool` |
+| `m_negative` | `m_bNegative` |
+| `m_nullable` | `m_bNullable` |
+| `m_opaqueCompatible` | `m_bOpaqueCompatible` |
+| `m_probe` | `m_bProbe` |
+| `m_promoteUnknownProperties` | `m_bPromoteUnknownProperties` |
+| `m_published` | `m_bPublished` |
+| `m_purging` | `m_bPurging` |
+| `m_queued` | `m_bQueued` |
+| `m_readOnly` | `m_bReadOnly` |
+| `m_reading` | `m_bReading` |
+| `m_recover` | `m_bRecover` |
+| `m_recoveryOnly` | `m_bRecoveryOnly` |
+| `m_reject` | `m_bReject` |
+| `m_requireOriginalGraphForOpaque` | `m_bRequireOriginalGraphForOpaque` |
+| `m_required` | `m_bRequired` |
+| `m_runtime` | `m_bRuntime` |
+| `m_runtimeExtensible` | `m_bRuntimeExtensible` |
+| `m_runtimeImplementationRequired` | `m_bRuntimeImplementationRequired` |
+| `m_scanned` | `m_bScanned` |
+| `m_sealed` | `m_bSealed` |
+| `m_success` | `m_bSuccess` |
+| `m_unresolvedClass` | `m_bUnresolvedClass` |
+| `m_unresolvedClasses` | `m_bUnresolvedClasses` |

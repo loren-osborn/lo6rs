@@ -6,12 +6,12 @@
 
 namespace lo6rs::serialization::detail {
 inline RecoveredMetadata recover_metadata(const CUnknownPropertySet& definition,
-                                          const CUnknownProperty* pProperty, const CFormat& f,
+                                          const CUnknownProperty* property_ptr, const CFormat& f,
                                           const CContext& c, std::size_t& remaining) {
     RecoveredMetadata result;
     if (!c.m_captureUnknownMetadata)
         return result;
-    auto values = c.m_captureUnknownMetadata(definition, pProperty, f);
+    auto values = c.m_captureUnknownMetadata(definition, property_ptr, f);
     if (values.size() > c.m_maxCollection)
         throw CError("metadata entry limit exceeded");
     memory::UnorderedMap<std::string_view, std::size_t> counts;
@@ -24,30 +24,30 @@ inline RecoveredMetadata recover_metadata(const CUnknownPropertySet& definition,
         remaining -= value.m_bytes.size();
         ++counts[value.m_key];
     }
-    const auto target = pProperty ? MetadataTarget::PROPERTY : MetadataTarget::CLASS_DEFINITION;
+    const auto target = property_ptr ? MetadataTarget::PROPERTY : MetadataTarget::CLASS_DEFINITION;
     auto probe = value_probe_context(c);
     result.reserve(values.size());
     for (auto& value : values) {
         // Resolve duplicate keys before moving/copying their backing strings.
         CRecoveredMetadata entry{value, RecoveredMetadataStatus::UNSUPPORTED_ENCODING,
                                  std::nullopt};
-        auto pType = metadata_schema().find(value.m_key, target);
+        auto type_ptr = metadata_schema().find(value.m_key, target);
         if (counts.at(value.m_key) != 1)
             entry.m_status = RecoveredMetadataStatus::DUPLICATE_KEY;
-        else if (!pType)
+        else if (!type_ptr)
             entry.m_status = RecoveredMetadataStatus::UNKNOWN_KEY;
         else if (value.m_interpreted.has_value() ||
                  (f.m_pCompleteGenericValue && f.m_pReadGeneric && f.m_pWriteGeneric &&
-                  value_candidate(*pType->m_pType, c.m_maxDepth))) {
+                  value_candidate(*type_ptr->m_pType, c.m_maxDepth))) {
             try {
                 auto interpreted =
                     value.m_interpreted.has_value()
                         ? value.m_interpreted
                         : decode_generic_candidate(
-                              *pType->m_pType, parse_generic_value(value.m_bytes, f, probe), f, probe);
-                pType->m_pType->validateBoxed(interpreted);
+                              *type_ptr->m_pType, parse_generic_value(value.m_bytes, f, probe), f, probe);
+                type_ptr->m_pType->validateBoxed(interpreted);
                 entry.m_validated =
-                    CMetadataValue{value.m_key, pType->m_pType->copyBoxed(interpreted), pType->m_pType};
+                    CMetadataValue{value.m_key, type_ptr->m_pType->copyBoxed(interpreted), type_ptr->m_pType};
                 entry.m_status = RecoveredMetadataStatus::VALID;
             } catch (const CError&) {
                 entry.m_status = RecoveredMetadataStatus::INVALID_VALUE;

@@ -17,7 +17,7 @@ template <class T, class Tag = T> class CList final : public CListBase {
     memory::Vector<memory::UniquePtr<CEntry>> m_entries;
     std::size_t m_count{};
     TypedType<T> m_pElement;
-    bool m_genericEdits;
+    bool m_bGenericEdits;
     const CEntry& entry(std::int32_t i) const {
         if (!validId(i))
             throw std::out_of_range("invalid list index");
@@ -26,8 +26,8 @@ template <class T, class Tag = T> class CList final : public CListBase {
 
 public:
     using index_type = CListIndex<Tag>;
-    explicit CList(CName n, TypedType<T> element = value_type<T>(), bool generic_edits = true)
-        : CListBase(std::move(n)), m_pElement(std::move(element)), m_genericEdits(generic_edits) {
+    explicit CList(CName n, TypedType<T> element = value_type<T>(), bool generic_edits_bool = true)
+        : CListBase(std::move(n)), m_pElement(std::move(element)), m_bGenericEdits(generic_edits_bool) {
         if (!m_pElement)
             throw std::invalid_argument("null list element descriptor");
     }
@@ -63,11 +63,11 @@ public:
     T& at(index_type i) {
         return const_cast<T&>(std::as_const(*this).at(i));
     }
-    std::int32_t findId(std::string_view n, bool human = false) const override {
+    std::int32_t findId(std::string_view n, bool human_bool = false) const override {
         for (std::size_t i = 0; i < m_entries.size(); ++i)
             if (m_entries[i]) {
                 const auto& name = m_entries[i]->m_name;
-                if ((human ? name.m_human : name.m_programmatic) == n)
+                if ((human_bool ? name.m_human : name.m_programmatic) == n)
                     return static_cast<std::int32_t>(i);
             }
         throw std::out_of_range("unknown list item: " + std::string(n));
@@ -90,7 +90,7 @@ public:
         return index_type{i};
     }
     bool editable() const noexcept override {
-        return m_genericEdits && std::is_copy_constructible_v<T> && std::is_copy_assignable_v<T>;
+        return m_bGenericEdits && std::is_copy_constructible_v<T> && std::is_copy_assignable_v<T>;
     }
     std::int32_t insertValue(CName n, const memory::any& v) override {
         if (!editable())

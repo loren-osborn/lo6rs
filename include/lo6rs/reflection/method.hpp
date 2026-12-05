@@ -8,13 +8,13 @@ namespace lo6rs {
 /// Native method signature plus checked argument conversion and invocation.
 class CMethod {
     friend class CClassInfo;
-    bool m_runtimeExtensible = false;
-    bool m_runtimeImplementationRequired = false;
+    bool m_bRuntimeExtensible = false;
+    bool m_bRuntimeImplementationRequired = false;
     CName m_name;
     TypePtr m_pResult;
     Passing m_resultPassing;
     std::vector<CParameter> m_params;
-    bool m_isConst;
+    bool m_bIsConst;
     std::function<memory::any(const CObject&, std::span<const memory::any>,
                               const std::vector<CParameter>&)>
         m_invoke;
@@ -55,7 +55,7 @@ class CMethod {
         static_assert(std::derived_from<C, CObject>);
         if (!r)
             throw std::invalid_argument("null method return type descriptor");
-        bool optional = false;
+        bool optional_bool = false;
         for (std::size_t i = 0; i < params.size(); ++i) {
             auto& p = params[i];
             if (!p.m_pType || p.m_internalName.empty())
@@ -69,8 +69,8 @@ class CMethod {
                 p.m_pType->validateBoxed(*p.m_defaultValue);
                 // Keep allocator-aware defaults in descriptor-controlled storage.
                 p.m_defaultValue = p.m_pType->copyBoxed(*p.m_defaultValue);
-                optional = true;
-            } else if (optional)
+                optional_bool = true;
+            } else if (optional_bool)
                 throw std::invalid_argument("required parameter after optional parameter");
         }
         auto invoke = [fn, r](const CObject& obj, std::span<const memory::any> args,
@@ -104,38 +104,38 @@ class CMethod {
             throw std::invalid_argument("wrong method argument count");
         return m_invoke(obj, args, m_params);
     }
-    CMethod(CName n, TypePtr pR, Passing rp, std::vector<CParameter> p, bool c, decltype(m_invoke) fn)
-        : m_name(std::move(n)), m_pResult(std::move(pR)), m_resultPassing(rp), m_params(std::move(p)),
-          m_isConst(c), m_invoke(std::move(fn)) {
+    CMethod(CName n, TypePtr r_ptr, Passing rp, std::vector<CParameter> p, bool c_bool, decltype(m_invoke) fn)
+        : m_name(std::move(n)), m_pResult(std::move(r_ptr)), m_resultPassing(rp), m_params(std::move(p)),
+          m_bIsConst(c_bool), m_invoke(std::move(fn)) {
         m_name.validate();
     }
 
 public:
     template <class C, class R, class... A>
-    static CMethod create(CName n, R (C::*pFn)(A...),
+    static CMethod create(CName n, R (C::*fn_ptr)(A...),
                           std::type_identity_t<TypedType<detail::storage_t<R>>> r,
                           std::type_identity_t<TypedType<detail::storage_t<A>>>... a) {
-        return build<C, R, false, A...>(std::move(n), pFn, std::move(r), std::move(a)...);
+        return build<C, R, false, A...>(std::move(n), fn_ptr, std::move(r), std::move(a)...);
     }
     template <class C, class R, class... A>
-    static CMethod create(CName n, R (C::*pFn)(A...) const,
+    static CMethod create(CName n, R (C::*fn_ptr)(A...) const,
                           std::type_identity_t<TypedType<detail::storage_t<R>>> r,
                           std::type_identity_t<TypedType<detail::storage_t<A>>>... a) {
-        return build<C, R, true, A...>(std::move(n), pFn, std::move(r), std::move(a)...);
+        return build<C, R, true, A...>(std::move(n), fn_ptr, std::move(r), std::move(a)...);
     }
     template <class C, class R, class... A>
         requires(sizeof...(A) > 0)
-    static CMethod create(CName n, R (C::*pFn)(A...),
+    static CMethod create(CName n, R (C::*fn_ptr)(A...),
                           std::type_identity_t<TypedType<detail::storage_t<R>>> r,
                           std::type_identity_t<CNamedParameter<detail::storage_t<A>>>... a) {
-        return build_named<C, R, false, A...>(std::move(n), pFn, std::move(r), std::move(a)...);
+        return build_named<C, R, false, A...>(std::move(n), fn_ptr, std::move(r), std::move(a)...);
     }
     template <class C, class R, class... A>
         requires(sizeof...(A) > 0)
-    static CMethod create(CName n, R (C::*pFn)(A...) const,
+    static CMethod create(CName n, R (C::*fn_ptr)(A...) const,
                           std::type_identity_t<TypedType<detail::storage_t<R>>> r,
                           std::type_identity_t<CNamedParameter<detail::storage_t<A>>>... a) {
-        return build_named<C, R, true, A...>(std::move(n), pFn, std::move(r), std::move(a)...);
+        return build_named<C, R, true, A...>(std::move(n), fn_ptr, std::move(r), std::move(a)...);
     }
     const CName& name() const noexcept {
         return m_name;
@@ -150,13 +150,13 @@ public:
         return m_params;
     }
     bool isConst() const noexcept {
-        return m_isConst;
+        return m_bIsConst;
     }
     bool isRuntimeExtensible() const noexcept {
-        return m_runtimeExtensible;
+        return m_bRuntimeExtensible;
     }
     bool requiresRuntimeImplementation() const noexcept {
-        return m_runtimeImplementationRequired;
+        return m_bRuntimeImplementationRequired;
     }
     std::size_t requiredParameters() const noexcept {
         std::size_t n = 0;
@@ -169,7 +169,7 @@ public:
         return invokeDefaults(obj, args);
     }
     memory::any invoke(const CObject& obj, const std::vector<memory::any>& args) const {
-        if (!m_isConst)
+        if (!m_bIsConst)
             throw std::invalid_argument("nonconst method on const receiver");
         return invokeDefaults(obj, args);
     }

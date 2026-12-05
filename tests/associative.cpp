@@ -62,8 +62,8 @@ int main() {
         CHECK(memory::any_cast<Scores>(type->composeEntries(entries)) == h.m_ordered);
         entries.push_back(entries.front());
         THROWS(type->composeEntries(entries));
-        auto* property = CHolder::staticClassInfo().properties()[0];
-        CHECK(property->type().equals(*type));
+        auto* property_ptr = CHolder::staticClassInfo().properties()[0];
+        CHECK(property_ptr->type().equals(*type));
         for (auto f : formats()) {
             std::ostringstream bytes;
             write_object(bytes, h, *f);
@@ -165,8 +165,8 @@ int main() {
         recover.m_unknownClasses = UnknownClassPolicy::PRESERVE;
         recover.m_unknownFields = UnknownFieldPolicy::PRESERVE;
         std::istringstream unknown_in(unknown);
-        auto recovered = read_tree(unknown_in, format<CText>(), recover);
-        auto& recovered_holder = dynamic_cast<CHolder&>(*recovered);
+        auto recovered_ptr = read_tree(unknown_in, format<CText>(), recover);
+        auto& recovered_holder = dynamic_cast<CHolder&>(*recovered_ptr);
         CHECK(recovered_holder.m_children.at("one")->genericData()->m_unknownClassName ==
               "Missing Leaf");
         CHECK(dynamic_cast<CLeaf*>(recovered_holder.m_pBroad.get()));
@@ -201,45 +201,45 @@ int main() {
         recover.m_unknownPropertyCandidates = [](const auto&, const auto&, const auto&) {
             return memory::Vector<TypePtr>{integer_type<int>(), float_type<double>()};
         };
-        recover.m_promoteUnknownProperties = true;
+        recover.m_bPromoteUnknownProperties = true;
         std::istringstream embedded_in(embedded_bytes);
-        auto embedded = read_tree(embedded_in, format<CText>(), recover);
-        auto& values = dynamic_cast<CHolder&>(*embedded).m_embedded;
+        auto embedded_ptr = read_tree(embedded_in, format<CText>(), recover);
+        auto& values = dynamic_cast<CHolder&>(*embedded_ptr).m_embedded;
         auto first = values.at(1).genericData();
-        auto second = values.at(2).genericData();
-        CHECK(first && second && first->m_pUnknownDefinitions &&
-              first->m_pUnknownDefinitions == second->m_pUnknownDefinitions);
+        auto second_ptr = values.at(2).genericData();
+        CHECK(first && second_ptr && first->m_pUnknownDefinitions &&
+              first->m_pUnknownDefinitions == second_ptr->m_pUnknownDefinitions);
         CHECK(first->m_pUnknownDefinitions->m_instanceCount == 2);
         CHECK(first->m_properties[0].m_pPromoted->get<double>() == 8.0);
-        CHECK(second->m_properties[0].m_pPromoted->get<double>() == 2.5);
+        CHECK(second_ptr->m_properties[0].m_pPromoted->get<double>() == 2.5);
         // Provider-backed staging and destination allocator preservation.
         using PairAllocator = std::pmr::polymorphic_allocator<std::pair<const int, int>>;
         using PmrMap = std::pmr::map<int, int>;
-        auto pmr_type = map_type<int, int, std::less<int>, PairAllocator>(integer_type<int>(),
+        auto pmr_type_ptr = map_type<int, int, std::less<int>, PairAllocator>(integer_type<int>(),
                                                                           integer_type<int>());
         std::pmr::monotonic_buffer_resource local;
         PmrMap pmr(&local);
         pmr.emplace(8, 9);
-        auto pmr_box = pmr_type->copyValue(&pmr);
+        auto pmr_box = pmr_type_ptr->copyValue(&pmr);
         CHECK(memory::any_cast<const PmrMap&>(pmr_box).get_allocator().resource() ==
               memory::resource());
-        auto pmr_next = pmr_type->mapSet(pmr_box, 7, 6);
-        pmr_type->assignValue(&pmr, pmr_next);
+        auto pmr_next = pmr_type_ptr->mapSet(pmr_box, 7, 6);
+        pmr_type_ptr->assignValue(&pmr, pmr_next);
         CHECK(pmr.get_allocator().resource() == &local && pmr.at(7) == 6);
         std::stringstream pmr_bytes;
-        pmr_type->write(pmr_bytes, &pmr, format<CBinary>(), {});
+        pmr_type_ptr->write(pmr_bytes, &pmr, format<CBinary>(), {});
         PmrMap pmr_copy(&local);
-        pmr_type->read(pmr_bytes, &pmr_copy, format<CBinary>(), {});
+        pmr_type_ptr->read(pmr_bytes, &pmr_copy, format<CBinary>(), {});
         CHECK(pmr_copy == pmr && pmr_copy.get_allocator().resource() == &local);
         using PmrHash = std::pmr::unordered_map<int, int>;
-        auto hash_type =
+        auto hash_type_ptr =
             unordered_map_type<int, int, std::hash<int>, std::equal_to<int>, PairAllocator>(
                 integer_type<int>(), integer_type<int>());
         PmrHash pmr_hash(&local);
         pmr_hash.emplace(9, 3);
         std::stringstream hash_bytes;
-        hash_type->write(hash_bytes, &pmr_hash, format<CWire>(), {});
-        auto hash_box = hash_type->readDefault(hash_bytes, format<CWire>(), {});
+        hash_type_ptr->write(hash_bytes, &pmr_hash, format<CWire>(), {});
+        auto hash_box = hash_type_ptr->readDefault(hash_bytes, format<CWire>(), {});
         CHECK(memory::any_cast<const PmrHash&>(hash_box) == pmr_hash);
         CHECK(memory::any_cast<const PmrHash&>(hash_box).get_allocator().resource() ==
               memory::resource());

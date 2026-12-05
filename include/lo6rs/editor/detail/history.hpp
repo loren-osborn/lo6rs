@@ -18,24 +18,24 @@ class CHistory {
     memory::Vector<Batch> m_undo, m_redo;
     Batch m_pending;
     HistoryRetention m_retention = HistoryRetention::RETAIN;
-    bool m_grouping = false, m_applying = false;
+    bool m_bGrouping = false, m_bApplying = false;
     enum class Replay { UNDO, REDO };
     struct CMutationScope {
-        bool& m_flag;
-        explicit CMutationScope(bool& active) : m_flag(active) {
-            if (m_flag)
+        bool& m_bFlag;
+        explicit CMutationScope(bool& active_bool) : m_bFlag(active_bool) {
+            if (m_bFlag)
                 throw std::logic_error("reentrant editor mutation");
-            m_flag = true;
+            m_bFlag = true;
         }
         ~CMutationScope() {
-            m_flag = false;
+            m_bFlag = false;
         }
     };
     // Undo a batch in reverse edit order; redo in forward order. Preserve
     // actual pre-operation values if a later change fails (native code may
     // have changed an object since the history entry was recorded).
     static void applyBatch(const Batch& batch, Replay direction) {
-        const bool forward = direction == Replay::REDO;
+        const bool forward_bool = direction == Replay::REDO;
         struct CApplied {
             std::size_t m_index;
             memory::any m_previous;
@@ -46,10 +46,10 @@ class CHistory {
             (void)c.m_object.get();
         try {
             for (std::size_t k = 0; k < batch.size(); ++k) {
-                auto i = forward ? k : batch.size() - 1 - k;
+                auto i = forward_bool ? k : batch.size() - 1 - k;
                 auto& c = batch[i];
                 auto previous = c.snapshot();
-                c.apply(forward ? c.m_after : c.m_before, previous);
+                c.apply(forward_bool ? c.m_after : c.m_before, previous);
                 applied.push_back({i, std::move(previous)});
             }
         } catch (...) {
@@ -72,8 +72,8 @@ public:
 
     /// Reserve storage for rollback or retained history before mutating.
     void record(CChange change) {
-        CMutationScope scope(m_applying);
-        if (m_grouping) {
+        CMutationScope scope(m_bApplying);
+        if (m_bGrouping) {
             m_pending.reserve(m_pending.size() + 1);
             change.apply(change.m_after, change.m_before);
             m_pending.push_back(std::move(change));
@@ -89,9 +89,9 @@ public:
             change.apply(change.m_after, change.m_before);
     }
     void requireNoGroup() const {
-        if (m_applying)
+        if (m_bApplying)
             throw std::logic_error("reentrant editor mutation");
-        if (m_grouping)
+        if (m_bGrouping)
             throw std::logic_error("operation not supported inside editor transaction");
     }
     // Only reflected edits are transactional. User callbacks must not make
@@ -100,13 +100,13 @@ public:
         requireNoGroup();
         if (m_retention == HistoryRetention::RETAIN)
             m_undo.reserve(m_undo.size() + 1);
-        m_grouping = true;
+        m_bGrouping = true;
         try {
             std::invoke(std::forward<Edit>(edit));
         } catch (...) {
-            m_grouping = false;
+            m_bGrouping = false;
             try {
-                CMutationScope scope(m_applying);
+                CMutationScope scope(m_bApplying);
                 applyBatch(m_pending, Replay::UNDO);
             } catch (...) {
                 m_pending.clear();
@@ -115,7 +115,7 @@ public:
             m_pending.clear();
             throw;
         }
-        m_grouping = false;
+        m_bGrouping = false;
         if (!m_pending.empty() && m_retention == HistoryRetention::RETAIN) {
             m_undo.push_back(std::move(m_pending));
             m_redo.clear();
@@ -130,7 +130,7 @@ public:
     }
     bool undo() {
         requireNoGroup();
-        CMutationScope scope(m_applying);
+        CMutationScope scope(m_bApplying);
         if (m_undo.empty())
             return false;
         m_redo.reserve(m_redo.size() + 1);
@@ -141,7 +141,7 @@ public:
     }
     bool redo() {
         requireNoGroup();
-        CMutationScope scope(m_applying);
+        CMutationScope scope(m_bApplying);
         if (m_redo.empty())
             return false;
         m_undo.reserve(m_undo.size() + 1);

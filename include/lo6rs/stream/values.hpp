@@ -12,11 +12,11 @@ struct CStreamValueConfiguration {
     std::shared_ptr<const CStreamStringCodec> m_pStrings;
     std::array<std::shared_ptr<const CStreamStringCodec>, 5> m_roles{};
     std::shared_ptr<const CStreamIntegerCodec> m_pIntegers;
-    void bindString(StreamStringRole role, std::shared_ptr<const CStreamStringCodec> pCodec) {
+    void bindString(StreamStringRole role, std::shared_ptr<const CStreamStringCodec> codec_ptr) {
         auto i = static_cast<std::size_t>(role);
         if (i >= m_roles.size())
             throw CError("invalid stream string role");
-        m_roles[i] = std::move(pCodec);
+        m_roles[i] = std::move(codec_ptr);
     }
     static CStreamValueConfiguration text() {
         return {quoted_string(), {}, decimal_integer()};
@@ -34,7 +34,7 @@ enum class StreamOpaquePolicy { REJECT, PRESERVE_COMPATIBLE };
 class CCompiledStreamValues {
     std::array<std::shared_ptr<const CStreamStringCodec>, 5> m_strings;
     std::shared_ptr<const CStreamIntegerCodec> m_pIntegers;
-    bool m_needsPool = false;
+    bool m_bNeedsPool = false;
     std::array<memory::Vector<std::string>, 5> m_dependencies;
 
 public:
@@ -62,7 +62,7 @@ public:
             case StreamPoolRequirement::NONE:
                 break;
             case StreamPoolRequirement::STRING_POOL:
-                m_needsPool = true;
+                m_bNeedsPool = true;
                 break;
             default:
                 throw CError("invalid stream string pool requirement");
@@ -71,7 +71,7 @@ public:
         if (pool_available != StreamPoolAvailability::ABSENT &&
             pool_available != StreamPoolAvailability::AVAILABLE)
             throw CError("invalid stream pool availability");
-        if (m_needsPool && pool_available != StreamPoolAvailability::AVAILABLE)
+        if (m_bNeedsPool && pool_available != StreamPoolAvailability::AVAILABLE)
             throw CError("string codec requires missing dictionary");
     }
     const CStreamStringCodec& string(StreamStringRole role) const {
@@ -84,7 +84,7 @@ public:
         return *m_pIntegers;
     }
     bool needsPool() const noexcept {
-        return m_needsPool;
+        return m_bNeedsPool;
     }
     const auto& dependencies(StreamStringRole role) const {
         auto i = static_cast<std::size_t>(role);

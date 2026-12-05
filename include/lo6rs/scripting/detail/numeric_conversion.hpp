@@ -16,18 +16,18 @@ inline constexpr double MAX_EXACT_INTEGER = 9007199254740991.0;
 template <class T> std::optional<memory::any> number_in(const CType& type, const CValue& value) {
     if (type.nativeType() != typeid(T))
         return std::nullopt;
-    auto pP = std::get_if<double>(&value);
-    if (!pP || !std::isfinite(*pP))
+    auto p_ptr = std::get_if<double>(&value);
+    if (!p_ptr || !std::isfinite(*p_ptr))
         throw std::invalid_argument("expected finite JavaScript number");
     if constexpr (std::integral<T>) {
-        if (std::trunc(*pP) != *pP || std::abs(*pP) > MAX_EXACT_INTEGER ||
-            static_cast<long double>(*pP) <
+        if (std::trunc(*p_ptr) != *p_ptr || std::abs(*p_ptr) > MAX_EXACT_INTEGER ||
+            static_cast<long double>(*p_ptr) <
                 static_cast<long double>(std::numeric_limits<T>::lowest()) ||
-            static_cast<long double>(*pP) > static_cast<long double>(std::numeric_limits<T>::max()))
+            static_cast<long double>(*p_ptr) > static_cast<long double>(std::numeric_limits<T>::max()))
             throw std::out_of_range("integer not representable");
-    } else if (std::abs(*pP) > std::numeric_limits<T>::max())
+    } else if (std::abs(*p_ptr) > std::numeric_limits<T>::max())
         throw std::out_of_range("floating value not representable");
-    T result = static_cast<T>(*pP);
+    T result = static_cast<T>(*p_ptr);
     type.validate(&result);
     return memory::any(result);
 }

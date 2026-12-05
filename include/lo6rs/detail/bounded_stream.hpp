@@ -23,17 +23,17 @@ protected:
             --m_remaining;
         return result;
     }
-    std::streamsize xsputn(const char* pBuffer, std::streamsize n) override {
+    std::streamsize xsputn(const char* buffer_ptr, std::streamsize n) override {
         if (n < 0 || static_cast<std::size_t>(n) > m_remaining)
             return 0;
-        auto done = m_pTarget->sputn(pBuffer, n);
+        auto done = m_pTarget->sputn(buffer_ptr, n);
         m_remaining -= static_cast<std::size_t>(done);
         return done;
     }
 
 public:
-    CLimitedOutput(std::streambuf* pTarget, std::size_t& remaining)
-        : m_pTarget(pTarget), m_remaining(remaining) {}
+    CLimitedOutput(std::streambuf* target_ptr, std::size_t& remaining)
+        : m_pTarget(target_ptr), m_remaining(remaining) {}
 };
 class CLimitedInput final : public std::streambuf {
     std::streambuf* m_pSource;
@@ -51,18 +51,18 @@ protected:
             --m_remaining;
         return ch;
     }
-    std::streamsize xsgetn(char* pBuffer, std::streamsize n) override {
+    std::streamsize xsgetn(char* buffer_ptr, std::streamsize n) override {
         if (n <= 0)
             return 0;
         auto take = std::min(static_cast<std::size_t>(n), m_remaining);
-        auto done = m_pSource->sgetn(pBuffer, static_cast<std::streamsize>(take));
+        auto done = m_pSource->sgetn(buffer_ptr, static_cast<std::streamsize>(take));
         m_remaining -= static_cast<std::size_t>(done);
         return done;
     }
 
 public:
-    CLimitedInput(std::streambuf* pSource, std::size_t remaining)
-        : m_pSource(pSource), m_remaining(remaining) {}
+    CLimitedInput(std::streambuf* source_ptr, std::size_t remaining)
+        : m_pSource(source_ptr), m_remaining(remaining) {}
     std::size_t remaining() const noexcept {
         return m_remaining;
     }

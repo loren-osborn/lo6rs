@@ -47,7 +47,7 @@ struct CMetadataDefinition {
     CName m_name;
     MetadataTarget m_target;
     TypePtr m_pType;
-    bool m_required = false;
+    bool m_bRequired = false;
 };
 /// Definition-level metadata vocabulary; validates names, types and target domains.
 class CMetadataSchema {
@@ -105,8 +105,8 @@ inline const CMetadataValue* find_metadata_value(const MetadataValues& values,
 }
 inline const CMetadataValue& require_metadata_value(const MetadataValues& values,
                                                    std::string_view key) {
-    if (auto pValue = find_metadata_value(values, key))
-        return *pValue;
+    if (auto value_ptr = find_metadata_value(values, key))
+        return *value_ptr;
     throw std::out_of_range("absent metadata: " + std::string(key));
 }
 inline void append_metadata(MetadataValues& values, std::string_view key, memory::any value,

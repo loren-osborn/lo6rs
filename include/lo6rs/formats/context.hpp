@@ -19,11 +19,11 @@ struct CTextSyntax {
                m_collectionClose == ']' && m_assignment == '=' && m_separator == ';';
     }
     void validate() const {
-        const bool native_pairs = m_objectOpen == '{' && m_objectClose == '}' &&
+        const bool native_pairs_bool = m_objectOpen == '{' && m_objectClose == '}' &&
                                   m_collectionOpen == '[' && m_collectionClose == ']';
-        const bool exchanged_pairs = m_objectOpen == '[' && m_objectClose == ']' &&
+        const bool exchanged_pairs_bool = m_objectOpen == '[' && m_objectClose == ']' &&
                                      m_collectionOpen == '{' && m_collectionClose == '}';
-        if ((!native_pairs && !exchanged_pairs) || (m_assignment != '=' && m_assignment != ':') ||
+        if ((!native_pairs_bool && !exchanged_pairs_bool) || (m_assignment != '=' && m_assignment != ':') ||
             (m_separator != ';' && m_separator != ',') || m_indentation.size() > 32 ||
             m_indentation.find_first_not_of(" \t") != std::string::npos)
             throw CError("invalid text syntax");
@@ -69,7 +69,7 @@ struct CContext {
     UnknownClassPolicy m_unknownClasses = UnknownClassPolicy::REJECT;
     ObjectIdentityEncoding m_objectIdentity = ObjectIdentityEncoding::SEQUENTIAL;
     // Internal graph-writing constraint; nested codecs inherit it.
-    bool m_requireOriginalGraphForOpaque = false;
+    bool m_bRequireOriginalGraphForOpaque = false;
     // Trusted application hook for a missing serialized class name on graph or tree read.
     // Register definitions explicitly; the reader repeats ordinary lookup afterward.
     std::function<void(std::string_view, const CFormat&)> m_loadGraphClass;
@@ -78,7 +78,7 @@ struct CContext {
     std::function<memory::Vector<std::shared_ptr<const CType>>(
         const CUnknownPropertySet&, const CUnknownProperty&, const CFormat&)>
         m_unknownPropertyCandidates;
-    bool m_promoteUnknownProperties = false;
+    bool m_bPromoteUnknownProperties = false;
     // A trusted, read-scoped consumer supplies original metadata values from
     // its own physical schema/metadata placement, once per inferred definition.
     // Null property denotes the unresolved class itself.
@@ -87,7 +87,7 @@ struct CContext {
         m_captureUnknownMetadata;
     // Internal read transaction: defer population finalization to the outer
     // direct object, tree or graph reader, not temporary embedded values.
-    bool m_deferUnknownPopulation = false;
+    bool m_bDeferUnknownPopulation = false;
     // Internal synchronous write traversal. Nullopt means the representation
     // wrote the entire edge; an engaged value is an identity for the native
     // reference codec to encode (empty string denotes null).
@@ -111,7 +111,7 @@ struct CContext {
     memory::any m_formatState;
     // Explicit migration of pre-canonical-name asset references. Class and
     // enum naming domains are unaffected. Never guess the old domain.
-    bool m_legacyResourceNameDomain = false;
+    bool m_bLegacyResourceNameDomain = false;
     // Borrowed for the duration of a configured binary document operation.
     CBinaryDocumentSession* m_pBinaryDocument = nullptr;
     const CStreamValueAccess* m_pStreamValues = nullptr; // synchronous borrowed document session

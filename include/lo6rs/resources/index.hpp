@@ -9,7 +9,7 @@
 namespace lo6rs::resources {
 struct CSetResourceResult {
     std::int32_t m_index;
-    bool m_success;
+    bool m_bSuccess;
     std::exception_ptr m_error;
 };
 /// A counted index; construction and copying retain but do not load a payload.
@@ -85,7 +85,7 @@ public:
     CSetResourceResult try_set(std::int32_t next, Callback&& callback) noexcept {
         auto old = m_index;
         auto& active_indices = activeSetters();
-        bool retained = false, entered = false;
+        bool retained_bool = false, entered_bool = false;
         try {
             if (old == next) {
                 if (old == NULL_RESOURCE_INDEX) {
@@ -98,11 +98,11 @@ public:
             if (std::find(active_indices.begin(), active_indices.end(), this) != active_indices.end())
                 throw std::logic_error("reentrant resource setter");
             active_indices.push_back(this);
-            entered = true;
+            entered_bool = true;
             if (old != NULL_RESOURCE_INDEX && (!Accessor().validId(old) || !Accessor().count(old)))
                 throw std::logic_error("invalid old resource retention");
             retain(next);
-            retained = next != NULL_RESOURCE_INDEX;
+            retained_bool = next != NULL_RESOURCE_INDEX;
             std::invoke(std::forward<Callback>(callback), std::as_const(*this), old, next);
             if (old != NULL_RESOURCE_INDEX)
                 Accessor().release(old);
@@ -111,14 +111,14 @@ public:
             return {m_index, true, {}};
         } catch (...) {
             auto error = std::current_exception();
-            if (retained) {
+            if (retained_bool) {
                 try {
                     Accessor().release(next);
                 } catch (...) {
                     std::terminate();
                 }
             }
-            if (entered)
+            if (entered_bool)
                 active_indices.pop_back();
             return {old, false, error};
         }
@@ -130,7 +130,7 @@ public:
     }
 };
 inline std::int32_t require_resource_change(CSetResourceResult result) {
-    if (!result.m_success)
+    if (!result.m_bSuccess)
         std::rethrow_exception(result.m_error);
     return result.m_index;
 }

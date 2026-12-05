@@ -262,7 +262,7 @@ int main() {
             CHECK(restored.packed == initial && restored.energy == obj.energy);
             std::stringstream field;
             packed->writeValue(field, initial, *f, {});
-            if (f->m_humanReadable)
+            if (f->m_bHumanReadable)
                 CHECK(field.str().find("\"Mode\" = \"Active\"") != std::string::npos);
             if (f->m_id == "binary")
                 CHECK(field.str().find("active") != std::string::npos);

@@ -32,10 +32,10 @@ class CProperty {
     std::function<void*(CObject&)> m_mutable;
     std::function<const void*(const CObject&)> m_constAddress;
     std::function<void(CObject&, const memory::any&)> m_setter;
-    bool m_runtime = false;
-    CProperty(CName name, TypePtr pType, PropertyPresentation presentation)
-        : m_name(std::move(name)), m_pType(std::move(pType)), m_presentation(presentation),
-          m_runtime(true) {
+    bool m_bRuntime = false;
+    CProperty(CName name, TypePtr type_ptr, PropertyPresentation presentation)
+        : m_name(std::move(name)), m_pType(std::move(type_ptr)), m_presentation(presentation),
+          m_bRuntime(true) {
         m_name.validate();
         if (!detail::valid_owned_value_layout(m_pType))
             throw std::invalid_argument("unsupported runtime property type");
@@ -49,14 +49,14 @@ class CProperty {
 public:
     template <class C, class T>
         requires std::derived_from<C, CObject> && (!std::is_const_v<T>)
-    CProperty(CName name, T C::* pMember, TypedType<T> type,
+    CProperty(CName name, T C::* member_ptr, TypedType<T> type,
               PropertyPresentation presentation = PropertyPresentation::NORMAL)
         : m_name(std::move(name)), m_pType(std::move(type)), m_presentation(presentation),
-          m_mutable([pMember](CObject& obj) -> void* {
-              return std::addressof(dynamic_cast<C&>(obj).*pMember);
+          m_mutable([member_ptr](CObject& obj) -> void* {
+              return std::addressof(dynamic_cast<C&>(obj).*member_ptr);
           }),
-          m_constAddress([pMember](const CObject& obj) -> const void* {
-              return std::addressof(dynamic_cast<const C&>(obj).*pMember);
+          m_constAddress([member_ptr](const CObject& obj) -> const void* {
+              return std::addressof(dynamic_cast<const C&>(obj).*member_ptr);
           }) {
         m_name.validate();
         if (!m_pType)
@@ -67,9 +67,9 @@ public:
             throw std::invalid_argument("invalid property presentation");
     }
     template <class C, class T, class Setter>
-    CProperty(CName name, T C::* pMember, TypedType<T> type, Setter setter,
+    CProperty(CName name, T C::* member_ptr, TypedType<T> type, Setter setter,
               PropertyPresentation presentation = PropertyPresentation::NORMAL)
-        : CProperty(std::move(name), pMember, std::move(type), presentation) {
+        : CProperty(std::move(name), member_ptr, std::move(type), presentation) {
         m_setter = [setter = std::move(setter)](CObject& obj, const memory::any& value) {
             std::invoke(setter, dynamic_cast<C&>(obj), memory::any_cast<const T&>(value));
         };
@@ -105,30 +105,30 @@ public:
         return *m_pType;
     }
     bool isRuntime() const noexcept {
-        return m_runtime;
+        return m_bRuntime;
     }
     TypePtr typeDescriptor() const noexcept {
         return m_pType;
     }
     void* address(CObject& obj) const {
-        if (!m_runtime)
+        if (!m_bRuntime)
             return m_mutable(obj);
-        auto* pStorage = dynamic_cast<detail::CRuntimePropertyAccess*>(&obj);
-        if (!pStorage)
+        auto* storage_ptr = dynamic_cast<detail::CRuntimePropertyAccess*>(&obj);
+        if (!storage_ptr)
             throw std::invalid_argument("object has no runtime property storage");
-        return pStorage->runtimeAddress(*this);
+        return storage_ptr->runtimeAddress(*this);
     }
     const void* address(const CObject& obj) const {
-        if (!m_runtime)
+        if (!m_bRuntime)
             return m_constAddress(obj);
-        auto* pStorage = dynamic_cast<const detail::CRuntimePropertyAccess*>(&obj);
-        if (!pStorage)
+        auto* storage_ptr = dynamic_cast<const detail::CRuntimePropertyAccess*>(&obj);
+        if (!storage_ptr)
             throw std::invalid_argument("object has no runtime property storage");
-        return pStorage->runtimeAddress(*this);
+        return storage_ptr->runtimeAddress(*this);
     }
     // Relative to the complete live object, including inherited properties.
     std::size_t offset(const CObject& obj) const {
-        if (m_runtime)
+        if (m_bRuntime)
             throw std::logic_error("runtime property has no native member offset");
         return reinterpret_cast<std::uintptr_t>(address(obj)) -
                reinterpret_cast<std::uintptr_t>(dynamic_cast<const void*>(&obj));
@@ -146,9 +146,9 @@ public:
             throw std::invalid_argument("property native type mismatch");
         if constexpr (std::is_same_v<T, std::decay_t<T>> && !std::is_same_v<T, memory::any>) {
             if (!m_setter && m_pType->supportsDirectNativeAssignment()) {
-                auto* pDestination = address(obj);
-                if (pDestination != std::addressof(value)) {
-                    m_pType->assignNativeValue(pDestination, std::addressof(value));
+                auto* destination_ptr = address(obj);
+                if (destination_ptr != std::addressof(value)) {
+                    m_pType->assignNativeValue(destination_ptr, std::addressof(value));
                     return;
                 }
             }

@@ -37,11 +37,11 @@ class CRuntimeValue {
     }
 
 public:
-    explicit CRuntimeValue(TypePtr pType) : m_pType(std::move(pType)) {
+    explicit CRuntimeValue(TypePtr type_ptr) : m_pType(std::move(type_ptr)) {
         check(m_pType);
         initialize_with([&](void* pP) { m_pType->constructDefaultOwnedValue(pP); });
     }
-    CRuntimeValue(TypePtr pType, const memory::any& value) : m_pType(std::move(pType)) {
+    CRuntimeValue(TypePtr type_ptr, const memory::any& value) : m_pType(std::move(type_ptr)) {
         check(m_pType);
         initialize(value);
     }

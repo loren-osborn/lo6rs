@@ -86,7 +86,7 @@ template <class F> const CFormat& format() {
                 result.m_pCompleteGenericValue = &F::completeGenericValue;
         }
         if constexpr (requires { F::GENERIC_REFERENCE_SCAN; })
-            result.m_genericReferenceScan = F::GENERIC_REFERENCE_SCAN;
+            result.m_bGenericReferenceScan = F::GENERIC_REFERENCE_SCAN;
         if constexpr (requires { &F::sequenceHasItem; })
             result.m_pSequenceHasItem = &F::sequenceHasItem;
         if constexpr (requires { &F::sequenceItemBeginWrite; })
@@ -182,7 +182,7 @@ template <class F> const CFormat& format() {
         if constexpr (requires { &F::treeSectionSeparatorRead; })
             result.m_pTreeSectionSeparatorRead = &F::treeSectionSeparatorRead;
         if constexpr (requires { F::NAMED_ENUMERATIONS; })
-            result.m_namedEnumerations = F::NAMED_ENUMERATIONS;
+            result.m_bNamedEnumerations = F::NAMED_ENUMERATIONS;
         if constexpr (requires { F::inlineGraphCodec(); })
             result.m_pInlineGraph = &F::inlineGraphCodec();
         constexpr bool envelope_write = requires { &F::graphEnvelopeWrite; };

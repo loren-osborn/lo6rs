@@ -73,49 +73,49 @@ int main() {
         CHECK(snapshot.root().m_children.size() == 3);
         CHECK(loads == 1 && list.count(base) == 1 && !list.resident(base) &&
               list.count(child) == 0 && list.resident(child));
-        const metadata::CNode* resource_nodes = nullptr;
+        const metadata::CNode* resource_nodes_ptr = nullptr;
         for (auto p : snapshot.root().m_children.at(1)->m_children)
             if (p->m_programmatic == "metadata.catalog")
-                resource_nodes = p;
-        CHECK(resource_nodes && resource_nodes->m_kind == "list");
-        const metadata::CNode* base_node = nullptr;
-        const metadata::CNode* child_node = nullptr;
-        for (auto p : resource_nodes->m_children) {
+                resource_nodes_ptr = p;
+        CHECK(resource_nodes_ptr && resource_nodes_ptr->m_kind == "list");
+        const metadata::CNode* base_node_ptr = nullptr;
+        const metadata::CNode* child_node_ptr = nullptr;
+        for (auto p : resource_nodes_ptr->m_children) {
             if (p->m_programmatic == "base")
-                base_node = p;
+                base_node_ptr = p;
             if (p->m_programmatic == "child")
-                child_node = p;
+                child_node_ptr = p;
         }
-        CHECK(base_node && child_node);
-        CHECK(base_node->m_details ==
+        CHECK(base_node_ptr && child_node_ptr);
+        CHECK(base_node_ptr->m_details ==
               std::vector<std::string>({"index: 0", "retain count: 1", "not resident"}));
-        CHECK(child_node->m_details ==
+        CHECK(child_node_ptr->m_details ==
               std::vector<std::string>({"index: 1", "retain count: 0", "resident"}));
         CHECK(list.purge() == 1);
         metadata::CSnapshot refreshed;
-        const metadata::CNode* refreshed_child = nullptr;
+        const metadata::CNode* refreshed_child_ptr = nullptr;
         for (auto p : refreshed.root().m_children.at(1)->m_children)
             if (p->m_programmatic == "metadata.catalog")
-                for (auto q : p->m_children)
-                    if (q->m_programmatic == "child")
-                        refreshed_child = q;
-        CHECK(refreshed_child && refreshed_child->m_details.back() == "not resident" &&
-              child_node->m_details.back() == "resident" && loads == 1 && list.count(base) == 1);
-        auto* classes = snapshot.root().m_children.at(0);
-        const metadata::CNode* sample = nullptr;
-        for (auto p : classes->m_children)
+                for (auto q_ptr : p->m_children)
+                    if (q_ptr->m_programmatic == "child")
+                        refreshed_child_ptr = q_ptr;
+        CHECK(refreshed_child_ptr && refreshed_child_ptr->m_details.back() == "not resident" &&
+              child_node_ptr->m_details.back() == "resident" && loads == 1 && list.count(base) == 1);
+        auto* classes_ptr = snapshot.root().m_children.at(0);
+        const metadata::CNode* sample_ptr = nullptr;
+        for (auto p : classes_ptr->m_children)
             if (p->m_programmatic == "Sample")
-                sample = p;
-        CHECK(sample);
-        CHECK(sample->m_children.size() >= 2);
+                sample_ptr = p;
+        CHECK(sample_ptr);
+        CHECK(sample_ptr->m_children.size() >= 2);
         const metadata::CNode* peer = nullptr;
-        for (auto p : sample->m_children)
+        for (auto p : sample_ptr->m_children)
             if (p->m_programmatic == "peer")
                 peer = p;
         CHECK(peer && peer->m_children.size() == 1);
-        CHECK(peer->m_children[0]->m_references.at(0) == sample);
+        CHECK(peer->m_children[0]->m_references.at(0) == sample_ptr);
         m.followPath("children", {0});
-        CHECK(&m.inspect() == classes);
+        CHECK(&m.inspect() == classes_ptr);
         CHECK(m.back());
         THROWS(m.edit("human", std::string("modified")));
         editor::CCommandModel command(m);

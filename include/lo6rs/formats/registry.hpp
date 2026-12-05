@@ -29,8 +29,8 @@ inline const auto& formats() {
 }
 namespace detail {
 inline void check_format(const CFormat& f) {
-    for (auto pP : formats())
-        if (pP == &f)
+    for (auto p_ptr : formats())
+        if (p_ptr == &f)
             return;
     throw CError("format not configured");
 }
@@ -38,17 +38,17 @@ inline void check_format(const CFormat& f) {
 template <class T, class... F>
 void write_dispatch(std::tuple<F...>*, const CFormat& f, std::ostream& s, const T& v,
                     const CContext& c) {
-    bool matched = ((f.m_type == typeid(F) ? (CCodec<T, F>::write(s, v, c), true) : false) || ...);
-    if (!matched)
+    bool matched_bool = ((f.m_type == typeid(F) ? (CCodec<T, F>::write(s, v, c), true) : false) || ...);
+    if (!matched_bool)
         throw CError("format not configured");
 }
 template <class T, class... F>
 T read_dispatch(std::tuple<F...>*, const CFormat& f, std::istream& s, const CContext& c) {
     // Direct return via a temporary optional avoids requiring a default constructor.
     std::optional<T> result;
-    bool matched =
+    bool matched_bool =
         ((f.m_type == typeid(F) ? (result.emplace(CCodec<T, F>::read(s, c)), true) : false) || ...);
-    if (!matched)
+    if (!matched_bool)
         throw CError("format not configured");
     return std::move(*result);
 }

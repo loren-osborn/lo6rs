@@ -11,10 +11,10 @@ template <class T>
 class CObjectPointerType final : public CNativeType<T*> {
     using Base = std::remove_const_t<T>;
     ClassAccessor m_pAccessor = &Base::staticClassInfo;
-    bool m_nullable;
+    bool m_bNullable;
 
 public:
-    explicit CObjectPointerType(bool nullable) : m_nullable(nullable) {}
+    explicit CObjectPointerType(bool nullable_bool) : m_bNullable(nullable_bool) {}
     ObjectReferenceKind objectReferenceKind() const noexcept override {
         return ObjectReferenceKind::BORROWED;
     }
@@ -25,13 +25,13 @@ public:
         return m_pAccessor;
     }
     bool nullable() const noexcept override {
-        return m_nullable;
+        return m_bNullable;
     }
-    const void* dereference(const void* pP) const override {
-        return *static_cast<T* const*>(pP);
+    const void* dereference(const void* p_ptr) const override {
+        return *static_cast<T* const*>(p_ptr);
     }
-    const CObject* objectTarget(const void* pP) const override {
-        return *static_cast<T* const*>(pP);
+    const CObject* objectTarget(const void* p_ptr) const override {
+        return *static_cast<T* const*>(p_ptr);
     }
     const CObject* objectFromValue(const memory::any& a) const override {
         return memory::any_cast<T*>(a);
@@ -39,33 +39,33 @@ public:
     bool pointeeConst() const noexcept override {
         return std::is_const_v<T>;
     }
-    memory::any objectValue(const CObject* pObj, bool read_only = false) const override {
-        if (pObj && read_only && !std::is_const_v<T>)
+    memory::any objectValue(const CObject* obj_ptr, bool read_only_bool = false) const override {
+        if (obj_ptr && read_only_bool && !std::is_const_v<T>)
             throw std::invalid_argument("read-only object cannot convert to mutable pointer");
-        auto p = dynamic_cast<const Base*>(pObj);
-        if (pObj && !p)
+        auto p = dynamic_cast<const Base*>(obj_ptr);
+        if (obj_ptr && !p)
             throw std::invalid_argument("incompatible object type");
-        T* pResult;
+        T* result_ptr;
         if constexpr (std::is_const_v<T>)
-            pResult = p;
+            result_ptr = p;
         else
-            pResult = const_cast<Base*>(p);
-        validate(&pResult);
-        return pResult;
+            result_ptr = const_cast<Base*>(p);
+        validate(&result_ptr);
+        return result_ptr;
     }
     bool equals(const CType& r) const noexcept override {
         auto p = dynamic_cast<const CObjectPointerType*>(&r);
-        return p && p->m_nullable == m_nullable;
+        return p && p->m_bNullable == m_bNullable;
     }
-    void validate(const void* pP) const override {
-        if (!m_nullable && !*static_cast<T* const*>(pP))
+    void validate(const void* p_ptr) const override {
+        if (!m_bNullable && !*static_cast<T* const*>(p_ptr))
             throw std::invalid_argument("null object reference");
     }
 };
 template <class T>
     requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
-TypedType<T*> object_pointer_type(bool nullable = true) {
-    return make_type<CObjectPointerType<T>>(nullable);
+TypedType<T*> object_pointer_type(bool nullable_bool = true) {
+    return make_type<CObjectPointerType<T>>(nullable_bool);
 }
 // Smart object properties preserve the existing shared control block. Never
 // manufacture ownership from a raw address or turn a weak property into a
@@ -76,7 +76,7 @@ class CSmartObjectType final
     : public CNativeType<std::conditional_t<Weak, std::weak_ptr<T>, std::shared_ptr<T>>> {
     using Base = std::remove_const_t<T>;
     using Storage = std::conditional_t<Weak, std::weak_ptr<T>, std::shared_ptr<T>>;
-    bool m_nullable;
+    bool m_bNullable;
     static std::shared_ptr<T> lock(const Storage& p) {
         if constexpr (Weak)
             return p.lock();
@@ -85,7 +85,7 @@ class CSmartObjectType final
     }
 
 public:
-    explicit CSmartObjectType(bool nullable) : m_nullable(nullable) {}
+    explicit CSmartObjectType(bool nullable_bool) : m_bNullable(nullable_bool) {}
     ObjectReferenceKind objectReferenceKind() const noexcept override {
         return Weak ? ObjectReferenceKind::WEAK : ObjectReferenceKind::SHARED;
     }
@@ -96,20 +96,20 @@ public:
         return &Base::staticClassInfo;
     }
     bool nullable() const noexcept override {
-        return m_nullable;
+        return m_bNullable;
     }
     bool pointeeConst() const noexcept override {
         return std::is_const_v<T>;
     }
     bool equals(const CType& other) const noexcept override {
         auto p = dynamic_cast<const CSmartObjectType*>(&other);
-        return p && p->m_nullable == m_nullable;
+        return p && p->m_bNullable == m_bNullable;
     }
-    const void* dereference(const void* pP) const override {
-        return objectTarget(pP);
+    const void* dereference(const void* p_ptr) const override {
+        return objectTarget(p_ptr);
     }
-    const CObject* objectTarget(const void* pP) const override {
-        return lock(*static_cast<const Storage*>(pP)).get();
+    const CObject* objectTarget(const void* p_ptr) const override {
+        return lock(*static_cast<const Storage*>(p_ptr)).get();
     }
     bool canFollowUnboundObject() const noexcept override {
         return true;
@@ -117,25 +117,25 @@ public:
     const CObject* objectFromValue(const memory::any& v) const override {
         return lock(memory::any_cast<const Storage&>(v)).get();
     }
-    void validate(const void* pP) const override {
-        if (!m_nullable && !lock(*static_cast<const Storage*>(pP)))
+    void validate(const void* p_ptr) const override {
+        if (!m_bNullable && !lock(*static_cast<const Storage*>(p_ptr)))
             throw std::invalid_argument("null or expired smart object reference");
     }
-    memory::any objectValue(const CObject* pO, bool read_only = false) const override {
-        if (pO && read_only && !std::is_const_v<T>)
+    memory::any objectValue(const CObject* o_ptr, bool read_only_bool = false) const override {
+        if (o_ptr && read_only_bool && !std::is_const_v<T>)
             throw std::invalid_argument("read-only object cannot convert to mutable smart pointer");
         std::shared_ptr<T> value;
-        if (pO) {
-            auto p = dynamic_cast<const Base*>(pO);
+        if (o_ptr) {
+            auto p = dynamic_cast<const Base*>(o_ptr);
             if (!p)
                 throw std::invalid_argument("incompatible smart object reference");
             if constexpr (std::is_const_v<T>) {
-                auto pOwner = pO->weak_from_this().lock();
+                auto pOwner = o_ptr->weak_from_this().lock();
                 if (!pOwner)
                     throw std::invalid_argument("object has no shared owner");
                 value = std::shared_ptr<T>(std::move(pOwner), p);
             } else {
-                auto pOwner = const_cast<CObject*>(pO)->weak_from_this().lock();
+                auto pOwner = const_cast<CObject*>(o_ptr)->weak_from_this().lock();
                 if (!pOwner)
                     throw std::invalid_argument("object has no shared owner");
                 value = std::shared_ptr<T>(std::move(pOwner), const_cast<Base*>(p));
@@ -146,10 +146,10 @@ public:
         return storage;
     }
 };
-template <class T> TypedType<std::shared_ptr<T>> shared_object_type(bool nullable = true) {
-    return make_type<CSmartObjectType<T, false>>(nullable);
+template <class T> TypedType<std::shared_ptr<T>> shared_object_type(bool nullable_bool = true) {
+    return make_type<CSmartObjectType<T, false>>(nullable_bool);
 }
-template <class T> TypedType<std::weak_ptr<T>> weak_object_type(bool nullable = true) {
-    return make_type<CSmartObjectType<T, true>>(nullable);
+template <class T> TypedType<std::weak_ptr<T>> weak_object_type(bool nullable_bool = true) {
+    return make_type<CSmartObjectType<T, true>>(nullable_bool);
 }
 } // namespace lo6rs

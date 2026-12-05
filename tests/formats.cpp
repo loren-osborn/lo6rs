@@ -21,13 +21,13 @@ using namespace lo6rs::serialization;
     } while (false)
 struct CRecord : CObject {
     std::int32_t m_number = 0x12345678;
-    bool m_flag = true;
+    bool m_bFlag = true;
     std::string m_name = "A\n\"B";
     LO6RS_DECLARE_CLASS(CRecord, CObject);
 };
 LO6RS_BEGIN_CLASS_NAMED(CRecord, "Record", "Record")
 LO6RS_PROPERTY_NAMED(m_number, "number", "Number", integer_type<std::int32_t>());
-LO6RS_PROPERTY_NAMED(m_flag, "flag", "Flag", boolean_type());
+LO6RS_PROPERTY_NAMED(m_bFlag, "flag", "Flag", boolean_type());
 LO6RS_PROPERTY_NAMED(m_name, "name", "Name", string_type());
 LO6RS_END_CLASS()
 // No seeking support: standard streambuf default seekoff/seekpos fail.
@@ -43,7 +43,7 @@ int main() {
     try {
         CHECK(formats().front() == &format<CText>());
         CHECK(format<CText>().m_pSequenceHasItem && format<CText>().m_pTreeClassRead &&
-              format<CText>().m_pInlineGraph && format<CText>().m_namedEnumerations);
+              format<CText>().m_pInlineGraph && format<CText>().m_bNamedEnumerations);
         CRecord r;
         std::ostringstream text, bin, wire;
         write_object(text, r, format<CText>());
@@ -57,15 +57,15 @@ int main() {
         CHECK(wire.str() == std::string("\xf0\xd9\xa2\xa3\x02\x01\x04"
                                         "A\n\"B",
                                         11));
-        for (auto pF : formats()) {
+        for (auto f_ptr : formats()) {
             std::ostringstream s;
-            write_object(s, r, *pF);
+            write_object(s, r, *f_ptr);
             CNonseekable buf(s.str());
             std::istream in(&buf);
             CRecord d;
             d.m_number = 0;
-            read_object(in, d, *pF);
-            CHECK(d.m_number == r.m_number && d.m_name == r.m_name && d.m_flag);
+            read_object(in, d, *f_ptr);
+            CHECK(d.m_number == r.m_number && d.m_name == r.m_name && d.m_bFlag);
         }
         CContext c;
         std::mt19937_64 rng(82);

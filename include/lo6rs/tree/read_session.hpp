@@ -24,56 +24,56 @@ class CTreeReadSession {
     std::size_t m_count = 0;
     TreeUnknownBases m_unknownBases;
     TreePopulation m_nodes;
-    bool m_recover = false;
-    bool m_discovered = false;
+    bool m_bRecover = false;
+    bool m_bDiscovered = false;
 
     const CClassInfo* resolve(std::string_view name, const CContext& child) {
         if (!child.m_maxDepth || m_count >= child.m_maxCollection)
             throw CError("tree object limit exceeded");
         ++m_count;
-        auto pCls = detail::graph_class(name, m_format, child);
-        if (!pCls && child.m_loadGraphClass && !m_unknownBases.contains(std::string(name))) {
+        auto cls_ptr = detail::graph_class(name, m_format, child);
+        if (!cls_ptr && child.m_loadGraphClass && !m_unknownBases.contains(std::string(name))) {
             child.m_loadGraphClass(name, m_format);
-            pCls = detail::graph_class(name, m_format, child);
+            cls_ptr = detail::graph_class(name, m_format, child);
         }
-        if (pCls && (m_unknownBases.contains(std::string(name)) ||
-                    (child.m_allowGraphClass && !child.m_allowGraphClass(*pCls))))
+        if (cls_ptr && (m_unknownBases.contains(std::string(name)) ||
+                    (child.m_allowGraphClass && !child.m_allowGraphClass(*cls_ptr))))
             throw CError("rejected tree class: " + std::string(name));
-        return pCls;
+        return cls_ptr;
     }
     std::shared_ptr<CObject> readNode(std::istream& in, const CClassInfo& base,
-                                       const CContext& child, bool root) {
-        auto name = tree_header_read(in, m_format, root ? nullptr : &base, child);
+                                       const CContext& child, bool root_bool) {
+        auto name = tree_header_read(in, m_format, root_bool ? nullptr : &base, child);
         if (name.empty())
             return {};
-        auto pKnown = resolve(name, child);
-        if (!pKnown) {
+        auto known_ptr = resolve(name, child);
+        if (!known_ptr) {
             if (child.m_unknownClasses != UnknownClassPolicy::PRESERVE ||
                 !recoverable_tree_class(m_format))
                 throw CError("unknown tree class: " + name);
             auto prior = m_unknownBases.find(name);
-            auto pNative = m_discovered && prior != m_unknownBases.end() ? prior->second : nullptr;
-            if (!pNative && child.m_unknownBaseFor)
-                pNative = child.m_unknownBaseFor(name);
-            if (!pNative && root)
-                pNative = child.m_pUnknownRootBase;
-            if (!pNative)
-                pNative = prior == m_unknownBases.end() ? &base : prior->second;
-            if (!pNative->isA(base) || !allow_unknown_class(name, *pNative, child))
+            auto native_ptr = m_bDiscovered && prior != m_unknownBases.end() ? prior->second : nullptr;
+            if (!native_ptr && child.m_unknownBaseFor)
+                native_ptr = child.m_unknownBaseFor(name);
+            if (!native_ptr && root_bool)
+                native_ptr = child.m_pUnknownRootBase;
+            if (!native_ptr)
+                native_ptr = prior == m_unknownBases.end() ? &base : prior->second;
+            if (!native_ptr->isA(base) || !allow_unknown_class(name, *native_ptr, child))
                 throw CError("incompatible or rejected unknown tree class: " + name);
-            remember_tree_unknown_base(m_unknownBases, name, *pNative);
-            auto pObject = construct_unknown_object(name, *pNative, m_format);
+            remember_tree_unknown_base(m_unknownBases, name, *native_ptr);
+            auto pObject = construct_unknown_object(name, *native_ptr, m_format);
             read_tree_body(in, *pObject, m_format, child);
             m_nodes.push_back(pObject);
             return pObject;
         }
-        const auto& cls = *pKnown;
+        const auto& cls = *known_ptr;
         if (!cls.isA(base) || !cls.constructible())
             throw CError("incompatible or nonconstructible tree class: " + name);
         auto pObject =
             memory::share(construct_document_object(in, cls, m_format.m_pTreeConstructRead, child));
         read_tree_body(in, *pObject, m_format, child);
-        if (m_recover)
+        if (m_bRecover)
             m_nodes.push_back(pObject);
         return pObject;
     }
@@ -111,9 +111,9 @@ public:
     TreeUnknownBases& unknownBases() noexcept {
         return m_unknownBases;
     }
-    void install(CContext& c, bool discovered = false) {
-        m_discovered = discovered;
-        m_recover = c.requestsUnknownRecovery();
+    void install(CContext& c, bool discovered_bool = false) {
+        m_bDiscovered = discovered_bool;
+        m_bRecover = c.requestsUnknownRecovery();
         c.m_readObjectEdge = [this](std::istream& in, CObjectReadEdge edge, const CContext& child) {
             return readEdge(in, edge, child);
         };

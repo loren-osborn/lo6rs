@@ -10,17 +10,17 @@
 namespace lo6rs {
 // Validate only completed descriptors; values remain distinguishable from absence.
 inline void validate_metadata(MetadataValues& values, MetadataTarget target, std::string_view owner,
-                              bool require_keys = true) {
+                              bool require_keys_bool = true) {
     const auto& schema = metadata_schema();
     for (auto& value : values) {
-        auto pDefinition = schema.find(value.m_key, target);
+        auto definition_ptr = schema.find(value.m_key, target);
         const auto prefix = std::string(owner) + " metadata '" + std::string(value.m_key) + "': ";
-        if (!pDefinition)
+        if (!definition_ptr)
             throw std::invalid_argument(prefix + "undeclared key or wrong target");
         try {
-            pDefinition->m_pType->validateBoxed(value.m_value);
-            value.m_value = pDefinition->m_pType->copyBoxed(value.m_value);
-            value.m_pType = pDefinition->m_pType;
+            definition_ptr->m_pType->validateBoxed(value.m_value);
+            value.m_value = definition_ptr->m_pType->copyBoxed(value.m_value);
+            value.m_pType = definition_ptr->m_pType;
         } catch (const std::bad_alloc&) {
             throw;
         } catch (const std::exception& error) {
@@ -28,7 +28,7 @@ inline void validate_metadata(MetadataValues& values, MetadataTarget target, std
         }
     }
     for (const auto& definition : schema.definitions())
-        if (require_keys && definition.m_required && metadata_applies(definition.m_target, target) &&
+        if (require_keys_bool && definition.m_bRequired && metadata_applies(definition.m_target, target) &&
             !find_metadata_value(values, definition.m_name.m_programmatic))
             throw std::invalid_argument(std::string(owner) + " metadata '" +
                                         std::string(definition.m_name.m_programmatic) +
@@ -36,7 +36,7 @@ inline void validate_metadata(MetadataValues& values, MetadataTarget target, std
 }
 
 namespace detail {
-inline void register_class(CClassInfo&, bool internal = false);
+inline void register_class(CClassInfo&, bool internal_bool = false);
 }
 /** A native or authoritative runtime class definition.
  * Build before publication; inherited descriptors remain owned by their
@@ -47,17 +47,17 @@ class CClassInfo : public memory::CAllocated {
     friend const CClassInfo& register_runtime_class(std::unique_ptr<CClassInfo>,
                                                     RuntimeClassFactory);
     MetadataValues m_metadata;
-    bool m_published = false;
-    bool m_recoveryOnly = false;
-    void validatePropertyMetadata(bool require_keys) {
+    bool m_bPublished = false;
+    bool m_bRecoveryOnly = false;
+    void validatePropertyMetadata(bool require_keys_bool) {
         for (auto& property : m_properties)
             validate_metadata(property.m_metadata, MetadataTarget::PROPERTY,
                               std::string(m_name.m_programmatic) +
                                   "::" + std::string(property.name().m_programmatic),
-                              require_keys);
+                              require_keys_bool);
     }
     void requireUnpublished() const {
-        if (m_published)
+        if (m_bPublished)
             throw std::logic_error("class definition already published");
     }
     CName m_name;
@@ -89,14 +89,14 @@ protected:
                 throw std::invalid_argument(
                     "nonassignable collection requires compositional descriptor");
         }
-        for (auto pP : properties())
-            if (pP->name().m_programmatic == name.m_programmatic || pP->name().m_human == name.m_human)
+        for (auto p_ptr : properties())
+            if (p_ptr->name().m_programmatic == name.m_programmatic || p_ptr->name().m_human == name.m_human)
                 throw std::invalid_argument("duplicate property name");
         m_properties.push_back(CProperty(std::move(name), std::move(type), presentation));
     }
 
 public:
-    CClassInfo(CName name, const CClassInfo* pParent) : m_name(std::move(name)), m_pParent(pParent) {
+    CClassInfo(CName name, const CClassInfo* parent_ptr) : m_name(std::move(name)), m_pParent(parent_ptr) {
         m_name.validate();
     }
     // Descriptor identity is its address. The registry, inherited layouts and
@@ -107,7 +107,7 @@ public:
     CClassInfo& operator=(CClassInfo&&) = delete;
     virtual ~CClassInfo() = default;
     bool isPublished() const noexcept {
-        return m_published;
+        return m_bPublished;
     }
     const MetadataValues& metadataValues() const noexcept {
         return m_metadata;
@@ -143,9 +143,9 @@ public:
                       !std::is_abstract_v<C>)
             m_factory = []() -> std::unique_ptr<CObject> { return std::make_unique<C>(); };
     }
-    void setGeneratedBridges(detail::UnknownMaker pUnknown, RuntimeClassFactory runtime) {
+    void setGeneratedBridges(detail::UnknownMaker unknown_ptr, RuntimeClassFactory runtime) {
         requireUnpublished();
-        m_pGeneratedUnknown = pUnknown;
+        m_pGeneratedUnknown = unknown_ptr;
         m_generatedRuntime = std::move(runtime);
     }
     detail::UnknownMaker generatedUnknownFactory() const noexcept {
@@ -156,13 +156,13 @@ public:
     }
     void markRecoveryOnly() {
         requireUnpublished();
-        m_recoveryOnly = true;
+        m_bRecoveryOnly = true;
     }
     bool recoveryOnly() const noexcept {
-        return m_recoveryOnly;
+        return m_bRecoveryOnly;
     }
     bool constructible() const noexcept {
-        return bool(m_factory) && !m_recoveryOnly;
+        return bool(m_factory) && !m_bRecoveryOnly;
     }
     std::unique_ptr<CObject> create() const {
         if (!constructible())
@@ -184,8 +184,8 @@ public:
         return m_pParent;
     }
     bool isA(const CClassInfo& other) const noexcept {
-        for (auto pP = this; pP; pP = pP->m_pParent)
-            if (pP == &other)
+        for (auto p_ptr = this; p_ptr; p_ptr = p_ptr->m_pParent)
+            if (p_ptr == &other)
                 return true;
         return false;
     }
@@ -240,15 +240,15 @@ public:
             for (const auto& p : m.parameters())
                 if (p.m_passing != Passing::VALUE || p.m_pType->kind() == TypeKind::VOID_TYPE)
                     throw std::invalid_argument("runtime methods require value parameters");
-            m.m_runtimeExtensible = true;
-            m.m_runtimeImplementationRequired = policy == RuntimeOverride::REQUIRED;
+            m.m_bRuntimeExtensible = true;
+            m.m_bRuntimeImplementationRequired = policy == RuntimeOverride::REQUIRED;
             return;
         }
         throw std::out_of_range("no own method to mark runtime extensible");
     }
     // Preserve the original direct-registration API for existing consumers.
-    void markRuntimeExtensible(std::string_view name, bool required = false) {
-        markRuntimeExtensible(name, required ? RuntimeOverride::REQUIRED
+    void markRuntimeExtensible(std::string_view name, bool required_bool = false) {
+        markRuntimeExtensible(name, required_bool ? RuntimeOverride::REQUIRED
                                                : RuntimeOverride::FALLBACK_ALLOWED);
     }
     template <class Fn, class... D> void addMethod(CName n, Fn fn, D... d) {
@@ -278,11 +278,11 @@ public:
                 throw std::invalid_argument("duplicate profile");
         for (std::size_t i = 0; i < fields.size(); ++i) {
             auto& f = fields[i];
-            bool found = false;
+            bool found_bool = false;
             for (auto& p : m_properties)
                 if (p.name().m_programmatic == std::string_view(f.m_property))
-                    found = true;
-            if ((!found && !(f.m_customWrite && f.m_customStage && f.m_pType)) || f.m_human.empty())
+                    found_bool = true;
+            if ((!found_bool && !(f.m_customWrite && f.m_customStage && f.m_pType)) || f.m_human.empty())
                 throw std::invalid_argument("invalid profile field");
             for (std::size_t j = 0; j < i; ++j)
                 if (fields[j].m_human == f.m_human ||
@@ -292,7 +292,7 @@ public:
         m_profiles.push_back({std::move(name), std::move(fields), std::move(serialized_class_name)});
     }
     template <class C, class T>
-    void addProperty(CName n, T C::* pMember, TypedType<T> type,
+    void addProperty(CName n, T C::* member_ptr, TypedType<T> type,
                       PropertyPresentation presentation = PropertyPresentation::NORMAL) {
         requireUnpublished();
         static_assert(
@@ -308,13 +308,13 @@ public:
                 throw std::invalid_argument(
                     "nonassignable collection requires compositional descriptor");
         }
-        for (auto pP : properties())
-            if (pP->name().m_programmatic == n.m_programmatic || pP->name().m_human == n.m_human)
+        for (auto p_ptr : properties())
+            if (p_ptr->name().m_programmatic == n.m_programmatic || p_ptr->name().m_human == n.m_human)
                 throw std::invalid_argument("duplicate property name");
-        m_properties.emplace_back(std::move(n), pMember, std::move(type), presentation);
+        m_properties.emplace_back(std::move(n), member_ptr, std::move(type), presentation);
     }
     template <class C, class T, class Setter>
-    void addManagedProperty(CName n, T C::* pMember, TypedType<T> type, Setter setter,
+    void addManagedProperty(CName n, T C::* member_ptr, TypedType<T> type, Setter setter,
                               PropertyPresentation presentation = PropertyPresentation::NORMAL) {
         requireUnpublished();
         static_assert(
@@ -322,10 +322,10 @@ public:
             "serializable property must implement both directions of every configured format");
         static_assert(std::is_copy_constructible_v<T> && std::is_invocable_v<Setter, C&, const T&>,
                       "managed property requires copy snapshots and a typed setter");
-        for (auto pP : properties())
-            if (pP->name().m_programmatic == n.m_programmatic || pP->name().m_human == n.m_human)
+        for (auto p_ptr : properties())
+            if (p_ptr->name().m_programmatic == n.m_programmatic || p_ptr->name().m_human == n.m_human)
                 throw std::invalid_argument("duplicate property name");
-        m_properties.emplace_back(std::move(n), pMember, std::move(type), std::move(setter),
+        m_properties.emplace_back(std::move(n), member_ptr, std::move(type), std::move(setter),
                                  presentation);
     }
 };
@@ -333,22 +333,22 @@ inline void CObject::setDynamicProperties(CDynamicPropertyBag next) {
     if (!next.empty() && !dynamic_property_schema())
         throw std::logic_error("dynamic property mode disabled");
     for (const auto& entry : next.entries()) {
-        for (auto pP : classInfo().properties())
-            if (pP->name().m_programmatic == entry.m_key || pP->name().m_human == entry.m_key)
+        for (auto p_ptr : classInfo().properties())
+            if (p_ptr->name().m_programmatic == entry.m_key || p_ptr->name().m_human == entry.m_key)
                 throw std::invalid_argument("dynamic property collides with declared property");
         for (const auto& field : genericProperties())
             if (field.m_key == entry.m_key)
                 throw std::invalid_argument("dynamic property collides with recovered property");
         entry.m_value.type().validate(entry.m_value.address());
     }
-    auto pStaged = next.empty() ? nullptr : std::make_unique<CDynamicPropertyBag>(std::move(next));
-    replaceDynamicData(std::move(pStaged));
+    auto staged_ptr = next.empty() ? nullptr : std::make_unique<CDynamicPropertyBag>(std::move(next));
+    replaceDynamicData(std::move(staged_ptr));
 }
 
 inline void visit_owned_resource_references(const CObject& obj,
                                             const ResourceReferenceVisitor& visit) {
-    for (auto pP : obj.classInfo().properties())
-        pP->type().visitResourceReferences(pP->address(obj), visit);
+    for (auto p_ptr : obj.classInfo().properties())
+        p_ptr->type().visitResourceReferences(p_ptr->address(obj), visit);
     for (const auto& entry : obj.dynamicProperties())
         entry.m_value.type().visitResourceReferences(entry.m_value.address(), visit);
 }

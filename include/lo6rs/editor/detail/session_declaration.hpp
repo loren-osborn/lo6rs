@@ -13,9 +13,9 @@ struct CField {
     const CType* m_pType;
     memory::any m_value;
     PropertyPresentation m_presentation = PropertyPresentation::NORMAL;
-    bool m_inferred = false;
+    bool m_bInferred = false;
     TypePtr m_pTypeOwner{}; // retain provisional descriptors in field snapshots
-    bool m_dynamic = false;
+    bool m_bDynamic = false;
 };
 /// Backend-independent editing of live native objects. Bindings and views
 /// are borrowed unless the object was created or duplicated by this session.
@@ -34,17 +34,17 @@ class CSession {
     memory::any m_formatState;
     using GenericSnapshot = serialization::GenericSnapshot;
     /// Select a configured human-readable codec; prefer Text by default.
-    static const serialization::CFormat* selectReadable(const serialization::CFormat* pRequested);
+    static const serialization::CFormat* selectReadable(const serialization::CFormat* requested_ptr);
     const serialization::CFormat& readableFormat() const;
     /// Rebuild codec context from live identity bindings and caller format state.
     serialization::CContext context() const;
     const CProperty& property(std::string_view n) const;
     CReflectedPropertyView reflected(std::string_view name) const;
-    void requireEditable(const CProperty& p, bool composite = false) const;
+    void requireEditable(const CProperty& p, bool composite_bool = false) const;
     CEditorRegistry::CComposite compositeNamed(std::string_view name) const;
     static void requireEnd(std::istream& in);
     /// Stage a complete native-property snapshot before assignment.
-    void commit(const CProperty& p, memory::any next, bool composite = false);
+    void commit(const CProperty& p, memory::any next, bool composite_bool = false);
     /// Dispatch a reflected edit to native, dynamic or inferred storage.
     void editValue(const CReflectedPropertyView& p, memory::any next);
     void commitGenericStructure(GenericSnapshot before, GenericSnapshot after);
@@ -55,14 +55,14 @@ class CSession {
     std::pair<const CType*, const void*> locatePath(std::string_view name,
                                                      std::span<const std::size_t> path) const;
     /// Prepare allocation and identity validation before publishing an owned object.
-    CObject& publishOwned(std::string id, std::shared_ptr<CObject> pObject);
+    CObject& publishOwned(std::string id, std::shared_ptr<CObject> object_ptr);
 
 public:
-    explicit CSession(CBackend* pBackend = nullptr, CEditorRegistry* pEditors = nullptr,
-                     const serialization::CFormat* pReadable = nullptr,
+    explicit CSession(CBackend* backend_ptr = nullptr, CEditorRegistry* editors_ptr = nullptr,
+                     const serialization::CFormat* readable_ptr = nullptr,
                      HistoryRetention retention = HistoryRetention::RETAIN)
-        : m_history(retention), m_pBackend(pBackend), m_pEditors(pEditors),
-          m_pReadable(selectReadable(pReadable)) {}
+        : m_history(retention), m_pBackend(backend_ptr), m_pEditors(editors_ptr),
+          m_pReadable(selectReadable(readable_ptr)) {}
     /// Edit without retaining successful snapshots, if requested. Failed edits
     /// and transactions retain the same rollback guarantees in either mode.
     explicit CSession(HistoryRetention retention) : CSession(nullptr, nullptr, nullptr, retention) {}

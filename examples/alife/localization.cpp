@@ -43,7 +43,7 @@ CLanguageSelection::CLanguageSelection(const char* path) {
     require(bool(in), "cannot open language pack");
     require(fs::file_size(path) <= (8u << 20), "language pack too large");
     m_pack.read(in, file_format(path), context());
-    if (file_format(path).m_humanReadable)
+    if (file_format(path).m_bHumanReadable)
         in >> std::ws;
     require(in.peek() == EOF, "trailing language pack data");
     localization::select_language(&m_pack);

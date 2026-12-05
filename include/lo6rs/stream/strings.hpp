@@ -81,8 +81,8 @@ class CLengthString final : public CStreamStringCodec {
     std::shared_ptr<const CStreamIndexCodec> m_pLength;
 
 public:
-    explicit CLengthString(std::shared_ptr<const CStreamIndexCodec> pLength)
-        : m_pLength(std::move(pLength)) {
+    explicit CLengthString(std::shared_ptr<const CStreamIndexCodec> length_ptr)
+        : m_pLength(std::move(length_ptr)) {
         if (!m_pLength)
             throw CError("missing string length codec");
         require_stream_index_boundary(m_pLength->boundaryContract());
@@ -130,7 +130,7 @@ class CHexString final : public CStreamStringCodec {
     std::shared_ptr<const CStreamStringCodec> m_pInner;
 
 public:
-    explicit CHexString(std::shared_ptr<const CStreamStringCodec> pInner) : m_pInner(std::move(pInner)) {
+    explicit CHexString(std::shared_ptr<const CStreamStringCodec> inner_ptr) : m_pInner(std::move(inner_ptr)) {
         if (!m_pInner)
             throw CError("missing inner stream string codec");
     }
@@ -190,23 +190,23 @@ public:
 };
 } // namespace stream_detail
 inline std::shared_ptr<const CStreamStringCodec> quoted_string() {
-    static const auto pV = std::make_shared<stream_detail::CQuotedString>();
-    return pV;
+    static const auto v_ptr = std::make_shared<stream_detail::CQuotedString>();
+    return v_ptr;
 }
 inline std::shared_ptr<const CStreamStringCodec> terminated_string() {
-    static const auto pV = std::make_shared<stream_detail::CTerminatedString>();
-    return pV;
+    static const auto v_ptr = std::make_shared<stream_detail::CTerminatedString>();
+    return v_ptr;
 }
 inline std::shared_ptr<const CStreamStringCodec>
-length_prefixed_string(std::shared_ptr<const CStreamIndexCodec> pLength) {
-    return std::make_shared<stream_detail::CLengthString>(std::move(pLength));
+length_prefixed_string(std::shared_ptr<const CStreamIndexCodec> length_ptr) {
+    return std::make_shared<stream_detail::CLengthString>(std::move(length_ptr));
 }
 inline std::shared_ptr<const CStreamStringCodec> dictionary_string() {
-    static const auto pV = std::make_shared<stream_detail::CPooledString>();
-    return pV;
+    static const auto v_ptr = std::make_shared<stream_detail::CPooledString>();
+    return v_ptr;
 }
 inline std::shared_ptr<const CStreamStringCodec>
-hex_text_string(std::shared_ptr<const CStreamStringCodec> pInner) {
-    return std::make_shared<stream_detail::CHexString>(std::move(pInner));
+hex_text_string(std::shared_ptr<const CStreamStringCodec> inner_ptr) {
+    return std::make_shared<stream_detail::CHexString>(std::move(inner_ptr));
 }
 } // namespace lo6rs::serialization

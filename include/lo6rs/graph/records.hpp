@@ -27,7 +27,7 @@ inline memory::Vector<CInlineGraphRecord> read_graph_records(std::istream& in, c
         }
         throw CError("invalid graph envelope plan");
     }();
-    const bool staged_records = plan.stagedBodies();
+    const bool staged_records_bool = plan.stagedBodies();
     if (records.empty() || records.size() > c.m_maxCollection)
         throw CError("invalid graph node count");
     auto remaining = c.m_maxGraphBytes;
@@ -38,15 +38,15 @@ inline memory::Vector<CInlineGraphRecord> read_graph_records(std::istream& in, c
         budget -= size;
     };
     for (const auto& record : records) {
-        if (!staged_records && !record.m_body.empty())
+        if (!staged_records_bool && !record.m_body.empty())
             throw CError("streamed graph envelope supplied a staged body");
         if (record.m_reference.m_name.empty() || record.m_reference.m_name.size() > c.m_maxString ||
             record.m_reference.m_identity.empty() ||
             (!plan.inlineDefinitions() &&
-             (staged_records || c.m_objectIdentity != ObjectIdentityEncoding::SEQUENTIAL) &&
+             (staged_records_bool || c.m_objectIdentity != ObjectIdentityEncoding::SEQUENTIAL) &&
              record.m_reference.m_identity.size() > c.m_maxString))
             throw CError("invalid graph envelope name or identity");
-        if (!staged_records)
+        if (!staged_records_bool)
             continue;
         auto& header_budget = plan.inlineDefinitions() ? inline_headers : remaining;
         charge(header_budget, record.m_reference.m_name.size());

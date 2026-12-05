@@ -9,7 +9,7 @@ namespace lo6rs::editor {
 // Shared semantic commands. A terminal backend can expose the command model;
 // graphical backends may also perform typed edits using their own widgets.
 struct CCommandResult {
-    bool m_keepOpen = true;
+    bool m_bKeepOpen = true;
     std::string m_message;
 };
 /// Shared terminal command vocabulary; does not own its session or backend.
@@ -37,8 +37,8 @@ class CCommandModel {
     }
 
 public:
-    explicit CCommandModel(CSession& s, CBackend* pBackend = nullptr)
-        : m_session(s), m_pBackend(pBackend) {}
+    explicit CCommandModel(CSession& s, CBackend* backend_ptr = nullptr)
+        : m_session(s), m_pBackend(backend_ptr) {}
     std::vector<std::string> rows() const {
         std::vector<std::string> lines{std::string(m_session.inspect().classInfo().name().m_human)};
         for (auto& f : m_session.fields()) {
@@ -51,7 +51,7 @@ public:
             }
             if (f.m_presentation == PropertyPresentation::NON_EDITABLE)
                 line += " [non-editable]";
-            if (f.m_inferred)
+            if (f.m_bInferred)
                 line += " [inferred]";
             lines.push_back(std::move(line));
         }
@@ -73,15 +73,15 @@ public:
         for (auto& id : m_session.objectNames())
             objects += " " + id;
         lines.push_back(std::move(objects));
-        for (auto pList : list_registry()) {
-            std::string row = "List " + std::string(pList->name().m_human) + ":";
-            for (auto id : pList->ids())
-                row += " " + pList->itemName(id).m_human;
+        for (auto list_ptr : list_registry()) {
+            std::string row = "List " + std::string(list_ptr->name().m_human) + ":";
+            for (auto id : list_ptr->ids())
+                row += " " + list_ptr->itemName(id).m_human;
             lines.push_back(std::move(row));
         }
         std::string methods = "Methods:";
-        for (auto pM : m_session.inspect().classInfo().methods())
-            methods += " " + pM->name().m_programmatic;
+        for (auto m_ptr : m_session.inspect().classInfo().methods())
+            methods += " " + m_ptr->name().m_programmatic;
         lines.push_back(std::move(methods));
         return lines;
     }

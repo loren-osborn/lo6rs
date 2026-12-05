@@ -136,7 +136,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                         return {integer_type<int>(1, 100)};
                     return {};
                 };
-                recovery.m_promoteUnknownProperties = true;
+                recovery.m_bPromoteUnknownProperties = true;
                 std::istringstream missing_input(missing);
                 auto recovered_level = std::dynamic_pointer_cast<CLevel>(
                     read_tree(missing_input, format<CText>(), recovery));
@@ -349,7 +349,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 add_rating(first, "12");
                 auto recovery = context(true);
                 recovery.m_unknownFields = UnknownFieldPolicy::PRESERVE;
-                recovery.m_promoteUnknownProperties = true;
+                recovery.m_bPromoteUnknownProperties = true;
                 recovery.m_unknownPropertyCandidates =
                     [](const CUnknownPropertySet&, const CUnknownProperty& property,
                        const CFormat&) -> memory::Vector<TypePtr> {

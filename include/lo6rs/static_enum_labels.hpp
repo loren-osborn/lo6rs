@@ -47,16 +47,16 @@ public:
     constexpr auto end() const noexcept {
         return m_entries.end();
     }
-    constexpr std::optional<E> find(std::string_view name, bool human = false) const noexcept {
+    constexpr std::optional<E> find(std::string_view name, bool human_bool = false) const noexcept {
         for (auto& e : m_entries)
-            if ((human ? e.m_human : e.m_programmatic) == name)
+            if ((human_bool ? e.m_human : e.m_programmatic) == name)
                 return e.value;
         return std::nullopt;
     }
-    constexpr std::optional<std::string_view> name(E value, bool human = false) const noexcept {
+    constexpr std::optional<std::string_view> name(E value, bool human_bool = false) const noexcept {
         for (auto& e : m_entries)
             if (e.value == value)
-                return human ? e.m_human : e.m_programmatic;
+                return human_bool ? e.m_human : e.m_programmatic;
         return std::nullopt;
     }
 };

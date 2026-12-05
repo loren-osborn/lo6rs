@@ -11,10 +11,10 @@
 
 namespace lo6rs::serialization::detail {
 inline std::string inline_class_name(const CObject& object, const CFormat& f, const CContext& c,
-                                     bool original) {
+                                     bool original_bool) {
     const auto& cls = object.classInfo();
     if (auto pData = object.genericData(); pData && pData->m_unknownClassName) {
-        if (!original || c.m_unknownClasses != UnknownClassPolicy::PRESERVE)
+        if (!original_bool || c.m_unknownClasses != UnknownClassPolicy::PRESERVE)
             throw CError("unresolved class requires original graph preservation");
         auto& base = pData->m_pUnknownBase ? *pData->m_pUnknownBase : cls;
         if (!allow_unknown_class(*pData->m_unknownClassName, base, c))
@@ -24,24 +24,24 @@ inline std::string inline_class_name(const CObject& object, const CFormat& f, co
     if (cls.recoveryOnly() || (c.m_allowGraphClass && !c.m_allowGraphClass(cls)))
         throw CError("rejected graph class");
     const auto& names = graph_class_name(cls, c);
-    auto name = f.m_humanReadable ? names.m_human : names.m_programmatic;
+    auto name = f.m_bHumanReadable ? names.m_human : names.m_programmatic;
     if (graph_class(name, f, c) != &cls)
         throw CError("ambiguous or unregistered graph class");
     return std::string(name);
 }
 inline void write_inline_graph(std::ostream& s, const CObject& root, const CFormat& f, CContext c,
-                               const CObjectGraph* pOriginal) {
+                               const CObjectGraph* original_ptr) {
     if (!f.m_pTreeClassWrite || !f.m_pTreeClassRead)
         throw CError("inline graph requires embedded class framing");
     CAddressIdentity32 allocator;
     CObjectWriteTraversal traversal(TraversalTopology::GRAPH);
     memory::UnorderedMap<std::string, const CObject*> by_id;
-    if (pOriginal) {
-        if (pOriginal->identityEncoding() != c.m_objectIdentity)
+    if (original_ptr) {
+        if (original_ptr->identityEncoding() != c.m_objectIdentity)
             throw CError("original graph requires its identity encoding");
-        for (std::size_t i = 0; i < pOriginal->size(); ++i) {
-            const auto& node = pOriginal->at(i);
-            const auto& id = pOriginal->identity(i);
+        for (std::size_t i = 0; i < original_ptr->size(); ++i) {
+            const auto& node = original_ptr->at(i);
+            const auto& id = original_ptr->identity(i);
             allocator.reserve(address_identity(id));
             traversal.retainIdentity(node, id);
             by_id.emplace(id, &node);
@@ -69,7 +69,7 @@ inline void write_inline_graph(std::ostream& s, const CObject& root, const CForm
             return;
         }
         traversal.requireAddressable(*pObject);
-        auto name = inline_class_name(*pObject, f, child, pOriginal != nullptr);
+        auto name = inline_class_name(*pObject, f, child, original_ptr != nullptr);
         auto id = identity(*pObject);
         if (opaque_spelling.empty())
             f.m_pInlineGraph->m_pWriteReference(out, {name, id}, child);
@@ -90,7 +90,7 @@ inline void write_inline_graph(std::ostream& s, const CObject& root, const CForm
         if (edge.m_kind == ObjectEdgeKind::EMBEDDED) {
             const auto& value = *edge.m_pObject;
             traversal.rememberEmbedded(value, EmbeddedEncounter::REJECT_REPEAT);
-            auto name = inline_class_name(value, f, child, pOriginal != nullptr);
+            auto name = inline_class_name(value, f, child, original_ptr != nullptr);
             f.m_pTreeClassWrite(out, name, child);
             write_object(out, value, f, child);
         } else
@@ -101,7 +101,7 @@ inline void write_inline_graph(std::ostream& s, const CObject& root, const CForm
                                          std::string_view spelling, bool has_separator,
                                          const CContext& child) {
         auto it = by_id.find(ref.m_identity);
-        if (!pOriginal || it == by_id.end() ||
+        if (!original_ptr || it == by_id.end() ||
             inline_class_name(*it->second, f, child, true) != ref.m_name)
             throw CError("unresolved opaque graph reference");
         write_node(out, it->second, child, false, spelling, has_separator);

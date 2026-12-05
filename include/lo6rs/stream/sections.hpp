@@ -41,16 +41,16 @@ public:
         // Stable topological ordering, without recursive stack growth.
         memory::Vector<bool> complete(m_sections.size());
         while (m_read.size() < m_sections.size()) {
-            bool progress = false;
+            bool progress_bool = false;
             for (std::size_t i = 0; i < m_sections.size(); ++i) {
                 if (complete[i] || !std::all_of(dependencies[i].begin(), dependencies[i].end(),
                                                 [&](std::size_t d) { return complete[d]; }))
                     continue;
                 complete[i] = true;
                 m_read.push_back(i);
-                progress = true;
+                progress_bool = true;
             }
-            if (!progress)
+            if (!progress_bool)
                 throw CError("cyclic stream section dependencies");
         }
         m_finalize.assign(m_read.rbegin(), m_read.rend());
