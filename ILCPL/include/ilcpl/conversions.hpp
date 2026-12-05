@@ -15,7 +15,7 @@
 
 namespace ilcpl {
 
-/// Lower ranks are better. Overload comparison is a later milestone.
+/// Lower ranks are better. Overload resolution adds per-argument tie-breakers.
 enum class ConversionRank { preferred, promotion, lossless, rounded, lossy, parsed, custom, incompatible };
 enum class ConversionError { none, incompatible, out_of_range, fractional, nonfinite, precision_loss, invalid_text, invalid_enum, invalid_policy };
 

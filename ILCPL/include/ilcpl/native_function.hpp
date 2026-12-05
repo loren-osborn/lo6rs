@@ -4,6 +4,7 @@
 #include <ilcpl/type_catalog.hpp>
 
 #include <array>
+#include <compare>
 #include <tuple>
 #include <utility>
 
@@ -19,7 +20,23 @@ struct CFunctionSignature {
     bool is_noexcept;
 };
 
-enum class InvocationError { none, wrong_arity, argument_conversion, native_exception };
+enum class InvocationError { none, wrong_arity, argument_conversion, native_exception,
+                             no_viable_overload, ambiguous_overload };
+
+/// A smaller score is preferable for one argument. Never sum scores over arguments.
+struct ArgumentScore {
+    ConversionRank rank = ConversionRank::incompatible;
+    unsigned notation_penalty = 0;
+    unsigned narrowing_penalty = 0;
+    unsigned width_distance = 0;
+    auto operator<=>(const ArgumentScore&) const = default;
+};
+
+struct ArgumentMatch {
+    ArgumentScore score;
+    ConversionError error = ConversionError::none;
+    [[nodiscard]] explicit operator bool() const noexcept { return error == ConversionError::none; }
+};
 
 /// A successful void invocation has no value; null is a distinct value.
 struct InvocationResult {
@@ -62,11 +79,55 @@ template <class T> BoundaryValue to_boundary(T value, std::pmr::memory_resource*
     }
 }
 
+template <class T> ArgumentMatch assess(const BoundaryValue& value, ConversionPolicy policy) {
+    const auto converted = convert<T>(value, policy);
+    ArgumentMatch match{{converted.rank}, converted.error};
+    if (!converted)
+        return match;
+    if constexpr (std::is_arithmetic_v<T> && !std::is_same_v<T, bool>) {
+        const auto* number = std::get_if<Number>(&value);
+        const auto* text = std::get_if<std::pmr::string>(&value);
+        // Integer-shaped strings prefer integer destinations if no string overload exists.
+        if constexpr (std::is_floating_point_v<T>) {
+            if (text && conversion_detail::decimal_grammar(conversion_detail::trim(*text), true))
+                match.score.notation_penalty = 1;
+        }
+        std::optional<unsigned> width;
+        if (number) {
+            const auto category = number->preference.category;
+            if (category == NumericCategory::unspecified ||
+                (std::is_floating_point_v<T> && category == NumericCategory::floating_point) ||
+                (std::is_integral_v<T> && category != NumericCategory::floating_point))
+                width = number->preference.width_bits;
+        }
+        // Use a real source width when available, otherwise conventional int width.
+        // There is no default floating width: an exact float/double tie stays ambiguous.
+        if constexpr (std::is_integral_v<T>) {
+            if (!width)
+                width = sizeof(int) * CHAR_BIT;
+        }
+        if (width) {
+            constexpr unsigned target = sizeof(T) * CHAR_BIT;
+            match.score.narrowing_penalty = target < *width ? 1u : 0u;
+            match.score.width_distance = target < *width ? *width - target : target - *width;
+        }
+    }
+    return match;
+}
+
 template <auto Function, class R, bool Noexcept, class... Args> struct Binding {
     static_assert((direct_type<Args> && ...), "B6 supports direct by-value primitive parameters");
     static_assert(std::is_void_v<R> || direct_type<R>, "B6 supports void and direct primitive results");
     static inline constexpr std::array<CParameter, sizeof...(Args)> parameters{{{&native_type<Args>()}...}};
     static inline constexpr CFunctionSignature signature{&native_type<R>(), parameters, Noexcept};
+
+    static ArgumentMatch assess_argument(std::size_t index, const BoundaryValue& value, ConversionPolicy policy) {
+        using Assessor = ArgumentMatch (*)(const BoundaryValue&, ConversionPolicy);
+        constexpr std::array<Assessor, sizeof...(Args)> assessors{&assess<Args>...};
+        if (index >= assessors.size())
+            return {{}, ConversionError::incompatible};
+        return assessors[index](value, policy);
+    }
 
     static void register_types(TypeCatalog& catalog) {
         catalog.register_type<decltype(Function)>();
@@ -132,18 +193,25 @@ public:
         static_assert(Function != nullptr, "A registered function must not be null");
         using B = function_detail::FunctionBinding<Function>;
         B::register_types(catalog);
-        return CFunction{&B::signature, &B::invoke};
+        return CFunction{&B::signature, &B::invoke, &B::assess_argument};
     }
     [[nodiscard]] const CFunctionSignature& signature() const noexcept { return *signature_; }
+    [[nodiscard]] ArgumentMatch assess_argument(std::size_t index, const BoundaryValue& value,
+                                                ConversionPolicy policy = {}) const {
+        return assess_(index, value, policy);
+    }
     [[nodiscard]] InvocationResult invoke(std::span<const BoundaryValue> arguments, ConversionPolicy policy = {},
                                           std::pmr::memory_resource* resource = std::pmr::get_default_resource()) const {
         return invoke_(arguments, policy, resource);
     }
 private:
     using Invoker = InvocationResult (*)(std::span<const BoundaryValue>, ConversionPolicy, std::pmr::memory_resource*);
-    CFunction(const CFunctionSignature* signature, Invoker invoke) noexcept : signature_(signature), invoke_(invoke) {}
+    using Assessor = ArgumentMatch (*)(std::size_t, const BoundaryValue&, ConversionPolicy);
+    CFunction(const CFunctionSignature* signature, Invoker invoke, Assessor assess) noexcept
+        : signature_(signature), invoke_(invoke), assess_(assess) {}
     const CFunctionSignature* signature_;
     Invoker invoke_;
+    Assessor assess_;
 };
 
 } // namespace ilcpl

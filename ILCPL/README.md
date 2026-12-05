@@ -8,9 +8,8 @@ It is currently developed in the LO6RS repository as an in-tree component,
 not a separately distributed dependency. ILCPL does not depend on LO6RS or
 its type system, allocation utilities, reflection, or serialization facilities.
 
-**Status:** project foundation, exact native type identity and structural registration, canonical names, direct boundary values and initial primitive/enum conversions and registered native functions (B6).
-Overload resolution, object handles, reverse calls and scripting bindings are
-not yet implemented. Existing LO6RS
+**Status:** project foundation, exact native type identity and structural registration, canonical names, direct boundary values and initial primitive/enum conversions and registered native functions and primitive overload resolution (B7).
+Object handles, reverse calls and scripting bindings are not yet implemented. Existing LO6RS
 invocation continues to use its existing implementation until migration.
 
 ## Build and test
@@ -80,6 +79,13 @@ with ranks and structured errors. See the [conversion contract](docs/conversions
 
 `CFunction::bind` registers an ordinary free/static function and exposes its
 checked primitive invocation interface. See the [native function contract](docs/native-functions.md).
+
+## Overload resolution
+
+`resolve_overload` and `invoke_overload` compare viable functions without
+executing rejected candidates. `cast_native` allows checked explicit native
+typing, including a type found by normalized name. See the
+[overload resolution contract](docs/overloads.md).
 
 ## Design and development
 

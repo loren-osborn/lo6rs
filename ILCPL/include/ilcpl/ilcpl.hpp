@@ -6,6 +6,7 @@
 #include <ilcpl/boundary_value.hpp>
 #include <ilcpl/conversions.hpp>
 #include <ilcpl/native_function.hpp>
+#include <ilcpl/overload.hpp>
 
 /// Interlanguage Call Portability Layer.
 namespace ilcpl {}

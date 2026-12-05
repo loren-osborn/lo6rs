@@ -44,6 +44,7 @@ if(ILCPL_BUILD_TESTS AND (NOT ilcpl_standalone OR BUILD_TESTING))
   ilcpl_add_contract_test(boundary_values tests/boundary_values.cpp)
   ilcpl_add_contract_test(conversions tests/conversions.cpp)
   ilcpl_add_contract_test(native_functions tests/native_functions.cpp)
+  ilcpl_add_contract_test(overloads tests/overloads.cpp)
   if(ILCPL_BUILD_CONTRACT_TESTS)
     add_test(NAME ilcpl.build_contract
       COMMAND "${CMAKE_COMMAND}"

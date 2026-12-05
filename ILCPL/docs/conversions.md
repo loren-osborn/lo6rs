@@ -15,8 +15,8 @@ if (converted) {
 
 `ConversionResult<T>` contains an optional native value, a conversion rank
 and a structured `ConversionError`. Failure carries no value and has rank
-`incompatible`. Check the result before using its value. These results are
-not yet a complete overload resolver.
+`incompatible`. Check the result before using its value. These results provide the primary ranking for the
+[B7 overload resolver](overloads.md).
 
 ## Numeric policy
 
@@ -38,7 +38,7 @@ not yet a complete overload resolver.
   influence the rank of exact conversions. No preferred category or width
   means equally representable conversions may tie. Non-exact conversions
   receive the rounded or lossy rank even when the target is preferred.
-  Conventional integer-width and finer tie-breaking rules remain for B7.
+  B7 adds conventional integer-width and finer tie-breaking rules when ranking candidates.
 - Boolean is a two-member domain: Boolean values, exact numeric 0/1 and the
   names `True`/`False`, `TRUE`/`FALSE`, `true`/`false` are accepted. Arbitrary
   truthiness and implicit Boolean-to-number conversion are not supported.
@@ -59,8 +59,8 @@ locale and a `long double` intermediate for portability across C++20 libraries.
 Precision policy is applied to that represented value, not an arbitrary-precision
 decimal. It can allocate temporary standard-library stream storage; routing all
 such scratch allocations through the application resource remains open.
-Both integer and floating parsing currently return `parsed` rank; B7 will
-refine ties between parsed numeric candidates.
+Both integer and floating parsing return `parsed` rank; B7 prefers integer
+destinations for integer-shaped strings, when no better string match exists.
 
 ## Enumerations
 

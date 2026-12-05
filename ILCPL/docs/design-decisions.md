@@ -14,15 +14,15 @@ is required. Proposed policies are not silently promoted to requirements.
 | 4 | Automatic registration | Agreed; recursively register constituent types, without implicitly exposing members. |
 | 5 | Boundary values | B4 implements direct primitive and enum values; defer void, undefined and omitted-argument details until required. |
 | 6 | Numeric capabilities | B4 implements binding-provided category, signedness and optional width preferences without engine-specific core logic. |
-| 7 | Numeric width preferences | Iterative; avoid unnecessary narrowing, prefer meaningful source widths, then conventional native widths. Resolve equally viable signedness, integral and floating alternatives in tests. |
+| 7 | Numeric width preferences | Iterative; avoid unnecessary narrowing, prefer meaningful source widths, then conventional native widths. B7 uses source width or conventional int width for integer ties, and no default floating width. Equal rank and width ties remain ambiguous. |
 | 8 | Integer conversion tolerance | Fixed configurable 1/256 agreed; inclusive boundary is the initial proposal. No magnitude scaling. |
 | 9 | Other numeric conversions | Iterative; precision loss, special values, Boolean/enum semantics and range boundaries. |
 | 10 | String grammar | Initial decimal grammar agreed; defer thousands separators and extended syntax. |
 | 11 | Custom implicit conversions | Deferred; exposed constructors address the first use cases. |
-| 12 | Conversion ranking | Initial seven-category ranking agreed; refine interactions and ambiguity through tests. |
+| 12 | Conversion ranking | B7 compares per-argument rank, notation and width preferences without summing costs. Refine additional native types iteratively. |
 | 13 | Inheritance and visibility | One scripting member per overload set agreed. Ordinary C++ hiding is the proposed default; decide explicitly exposed base overloads and qualified calls later. `ClassName__methodName` is a suggested binding spelling, not a shared API mandate. Qualified virtual base calls must preserve their intended nonvirtual semantics. |
 | 14 | Default arguments | Agreed; reject ambiguous calls, not merely the presence of legal declarations. |
-| 15 | Explicit native type selection | Agreed in principle; choose binding syntax and conversion behavior during implementation. |
+| 15 | Explicit native type selection | B7 supports checked explicit primitive casts by template type or runtime TypeId; binding syntax remains deferred. |
 | 16 | Handle identity | Agreed; globally unique non-reused IDs within a running instance; scope visibility separately. |
 | 17 | Ownership and state | Hybrid ownership/execution state agreed; borrowed lifetimes, cycles, shared state scope and destruction scheduling require tests. |
 | 18 | Value/reference semantics | Preserve native semantics internally; advanced smart-pointer and move-only transfer deferred until required. |

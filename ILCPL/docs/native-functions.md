@@ -29,8 +29,8 @@ int main() {
 
 ## Descriptor and call contract
 
-- `CParameter` records the exact native parameter type. Names and default
-  arguments are deferred to B7. `CFunctionSignature` records the result type,
+- `CParameter` records the exact native parameter type. Parameter names are deferred. B7 supplies
+  trailing defaults through overload candidates without changing the static signature. `CFunctionSignature` records the result type,
   ordered parameters and whether the function is `noexcept`.
 - `CFunction::bind<&function>(catalog)` registers the function pointer type
   and all parameter/result types in the supplied catalog. The immutable
@@ -61,7 +61,7 @@ int main() {
 
 B6 supports by-value arithmetic, Boolean, `std::string_view`, and
 `std::nullptr_t` parameters/results, plus void results and zero-argument
-functions. Overload selection, parameter names/defaults, registered enum
+functions. B7 adds [overload selection and trailing defaults](overloads.md). Parameter names, registered enum
 parameter adapters, object/reference arguments, constructors, callable handles,
 reverse invocation and language bindings remain later work. The already selected
 function may itself be an explicitly disambiguated C++ overload.
