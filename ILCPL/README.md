@@ -87,6 +87,11 @@ executing rejected candidates. `cast_native` allows checked explicit native
 typing, including a type found by normalized name. See the
 [overload resolution contract](docs/overloads.md).
 
+## Native object handles
+
+`ObjectRegistry` and `ObjectHandle` support retained native objects, read-only
+views and deferred destruction. See the [object handle contract](docs/object-handles.md).
+
 ## Design and development
 
 - [Design contract](docs/design-contract.md): agreed requirements and boundaries.

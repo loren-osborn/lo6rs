@@ -44,7 +44,7 @@ invocation features in vertical slices as later milestones require them.
 | C6 | Actual scripting bindings | Duktape, Lua and Node/V8 individually pass shared behavioral tests; application bindings remain possible. |
 | C7 | Shared state and advanced argument handling | Cross-language shared values, deferred destruction, mutable references and ownership transfer. |
 
-All Phase C items are pending. Introduce the foundational error contract and
+C1 is implemented locally for exact-type handles and explicit borrowed invalidation. C2–C7 are pending. Introduce the foundational error contract and
 single-threaded execution restriction early, not only when C5 is reached.
 
 ## Phase D — LO6RS integration
