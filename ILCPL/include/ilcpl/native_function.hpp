@@ -308,15 +308,30 @@ template <class T, class D> struct UniqueReturn<std::unique_ptr<T, D>> {
     static constexpr bool supported = std::is_same_v<D, std::default_delete<T>> && std::is_object_v<T> &&
         !std::is_const_v<T> && !std::is_volatile_v<T> && !std::is_array_v<T>;
 };
+template <class T> struct SharedReturn { static constexpr bool supported = false; static constexpr bool shared = false; };
+template <class T> struct SharedReturn<std::shared_ptr<T>> {
+    static constexpr bool shared = true;
+    static constexpr bool supported = std::is_object_v<T> && !std::is_volatile_v<T> && !std::is_array_v<T>;
+};
 template <class R> inline constexpr bool owned_class_return =
     std::is_class_v<R> && !std::is_const_v<R> && std::is_move_constructible_v<R> &&
-    (!UniqueReturn<R>::unique || UniqueReturn<R>::supported);
+    (!UniqueReturn<R>::unique || UniqueReturn<R>::supported) &&
+    (!SharedReturn<R>::shared || SharedReturn<R>::supported);
 
 template <class R> InvocationResult owned_result(ObjectRegistry& objects, R value) {
     if constexpr (UniqueReturn<R>::supported) {
         if (!value)
             return {BoundaryValue{Null{}}, InvocationError::none, {}, ConversionError::none};
         return handle_result(objects.adopt(value));
+    } else if constexpr (SharedReturn<R>::supported) {
+        if (!value)
+            return {BoundaryValue{Null{}}, InvocationError::none, {}, ConversionError::none};
+        if (!value.use_count())
+            return failure(InvocationError::invalid_return_lifetime);
+        auto handle = objects.share(value);
+        if (!handle)
+            return failure(InvocationError::invalid_return_lifetime);
+        return handle_result(std::move(handle));
     } else {
         return handle_result(objects.make<R>(std::move(value)));
     }

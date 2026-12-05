@@ -88,4 +88,5 @@ views and foreign handles. A successful transfer invalidates every view of
 the old identity, including dependent subobjects. A later adoption receives a
 new ID. Applications must not retain untracked native raw references across
 an ownership transfer. Custom deleters, array ownership, transferring into
-native parameters and shared-pointer signature conversions remain extensions.
+native parameters and shared-pointer parameter conversions remain extensions.
+Native shared-pointer factory returns are supported; see [native objects](native-objects.md).

@@ -22,8 +22,14 @@ struct Item {
 static int factory_destroyed = 0;
 static std::unique_ptr<Item> create(int n) { return std::make_unique<Item>(factory_destroyed, n); }
 static std::unique_ptr<Item> empty() { return {}; }
+static std::shared_ptr<Item> create_shared(int n) { return std::make_shared<Item>(factory_destroyed, n); }
+static std::shared_ptr<Item> empty_shared() { return {}; }
+static std::shared_ptr<Item> shared_source;
+static std::shared_ptr<const Item> get_const_shared() { return shared_source; }
+static std::shared_ptr<Item> get_shared() { return shared_source; }
 struct Factory {
     std::unique_ptr<Item> create_item(int n) const { return create(n); }
+    std::shared_ptr<Item> create_shared_item(int n) const { return create_shared(n); }
 };
 static ObjectHandle result_handle(const InvocationResult& result) {
     if (result && result.value)
@@ -99,5 +105,47 @@ int main() {
     CHECK(member_result && member_result.ownership() == ObjectOwnership::exclusive);
     member_result = {}; objects.collect();
     CHECK(factory_destroyed == 2);
+
+    const auto shared_factory = CFunction::bind<&create_shared>(types);
+    const auto shared_nothing = CFunction::bind<&empty_shared>(types);
+    const auto const_factory = CFunction::bind<&get_const_shared>(types);
+    const auto existing_factory = CFunction::bind<&get_shared>(types);
+    const auto shared_method = CMethod::bind<&Factory::create_shared_item>(types);
+    CHECK(shared_factory.invoke(argument).error == InvocationError::missing_object_registry);
+    auto fresh = result_handle(shared_factory.invoke(objects, argument));
+    CHECK(fresh && fresh.ownership() == ObjectOwnership::shared && fresh.get<Item>()->value == 23);
+    CHECK(!objects.take_unique<Item>(fresh));
+    fresh = {}; objects.collect();
+    CHECK(factory_destroyed == 3);
+    auto shared_null = shared_nothing.invoke(objects, {});
+    CHECK(shared_null && shared_null.value && std::holds_alternative<Null>(*shared_null.value));
+    shared_source = create_shared(42);
+    auto original_shared = objects.share(shared_source);
+    auto same = result_handle(existing_factory.invoke(objects, {}));
+    auto readonly = result_handle(const_factory.invoke(objects, {}));
+    CHECK(same && same.id() == original_shared.id());
+    CHECK(readonly && readonly.id() == same.id() && readonly.is_const());
+    CHECK(!readonly.get<Item>() && readonly.get<const Item>()->value == 42);
+    shared_source.reset();
+    same = {}; original_shared = {}; objects.collect();
+    CHECK(factory_destroyed == 3);
+    readonly = {}; objects.collect();
+    CHECK(factory_destroyed == 4);
+    auto shared_member = result_handle(shared_method.invoke(objects, instance, argument));
+    CHECK(shared_member && shared_member.ownership() == ObjectOwnership::shared);
+    shared_member = {}; objects.collect();
+    CHECK(factory_destroyed == 5);
+
+    shared_source = create_shared(9);
+    auto borrowed_conflict = objects.borrow(*shared_source);
+    CHECK(existing_factory.invoke(objects, {}).error == InvocationError::invalid_return_lifetime);
+    CHECK(borrowed_conflict && objects.invalidate(borrowed_conflict));
+    shared_source.reset();
+    CHECK(factory_destroyed == 6);
+    // An alias of an empty shared_ptr has an address but does not own it.
+    Item unmanaged(factory_destroyed, 10);
+    shared_source = std::shared_ptr<Item>(std::shared_ptr<Item>{}, &unmanaged);
+    CHECK(existing_factory.invoke(objects, {}).error == InvocationError::invalid_return_lifetime);
+    shared_source.reset();
     return 0;
 }

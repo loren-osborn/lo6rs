@@ -51,7 +51,18 @@ functions may return `std::unique_ptr<T>` with a default deleter. The result
 adopts the pointee into an exclusive handle (a null pointer becomes `Null`),
 not a handle to the smart-pointer wrapper itself. This supports noncopyable,
 nonmovable pointees. See the [ownership transfer contract](object-handles.md#exclusive-ownership-transfer).
-Implicit consumption of native unique-pointer arguments is deferred.
+Free and member functions can also return `std::shared_ptr<T>` (including
+`std::shared_ptr<const T>`). These expose the pointee with shared ownership,
+not the smart-pointer wrapper. A null result becomes `Null`. A repeated
+return of the same exact pointee and control block preserves its handle
+identity. A const result grants only read-only access. A non-null pointer
+without an owning control block, or a conflicting registry ownership
+contract, produces `invalid_return_lifetime`. The native callable may have
+already run. The originating application must ensure any aliased pointee
+remains valid for the lifetime of its control block. Array, volatile and
+void shared-pointer returns are unsupported. Passing `shared_ptr` as a
+native parameter and implicit consumption of native unique-pointer
+arguments remain deferred.
 
 ## Non-owning native results
 
