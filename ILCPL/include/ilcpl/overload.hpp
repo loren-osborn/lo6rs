@@ -64,9 +64,11 @@ inline BoundaryValue copy_value(const BoundaryValue& value, std::pmr::memory_res
 /// Assess candidates without executing any registered function. The candidate
 /// indices refer to the supplied span. A result with multiple undominated
 /// candidates is ambiguous, regardless of registration order or return type.
-[[nodiscard]] inline OverloadResolution resolve_overload(
-    std::span<const OverloadCandidate> candidates, std::span<const BoundaryValue> arguments,
-    ConversionPolicy policy = {}, std::pmr::memory_resource* resource = std::pmr::get_default_resource()) {
+namespace overload_detail {
+template <class Candidate, class ReceiverMatch>
+[[nodiscard]] OverloadResolution resolve_candidates(
+    std::span<const Candidate> candidates, std::span<const BoundaryValue> arguments,
+    ConversionPolicy policy, std::pmr::memory_resource* resource, ReceiverMatch receiver_match) {
     OverloadResolution result(resource);
     std::pmr::vector<overload_detail::ViableCandidate> viable(resource);
     for (std::size_t c = 0; c < candidates.size(); ++c) {
@@ -79,6 +81,13 @@ inline BoundaryValue copy_value(const BoundaryValue& value, std::pmr::memory_res
         }
         overload_detail::ViableCandidate current{c, std::pmr::vector<ArgumentScore>(resource)};
         current.scores.reserve(arguments.size());
+        if (const auto receiver = receiver_match(candidate)) {
+            if (!*receiver) {
+                result.rejected.push_back({c, InvocationError::invalid_receiver, {}, receiver->error});
+                continue;
+            }
+            current.scores.push_back(receiver->score);
+        }
         bool valid = true;
         for (std::size_t i = 0; i < count; ++i) {
             const auto& value = i < arguments.size() ? arguments[i] : candidate.trailing_defaults[i - (count - defaults)];
@@ -110,6 +119,15 @@ inline BoundaryValue copy_value(const BoundaryValue& value, std::pmr::memory_res
     else if (result.best_candidates.size() != 1)
         result.error = InvocationError::ambiguous_overload;
     return result;
+}
+
+} // namespace overload_detail
+
+[[nodiscard]] inline OverloadResolution resolve_overload(
+    std::span<const OverloadCandidate> candidates, std::span<const BoundaryValue> arguments,
+    ConversionPolicy policy = {}, std::pmr::memory_resource* resource = std::pmr::get_default_resource()) {
+    return overload_detail::resolve_candidates(candidates, arguments, policy, resource,
+        [](const OverloadCandidate&) -> std::optional<ArgumentMatch> { return {}; });
 }
 
 struct OverloadCallResult {

@@ -8,6 +8,7 @@
 #include <ilcpl/native_function.hpp>
 #include <ilcpl/overload.hpp>
 #include <ilcpl/native_objects.hpp>
+#include <ilcpl/native_classes.hpp>
 
 /// Interlanguage Call Portability Layer.
 namespace ilcpl {}

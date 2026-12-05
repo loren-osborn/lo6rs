@@ -97,6 +97,11 @@ views and deferred destruction. See the [object handle contract](docs/object-han
 `CMethod` and `CConstructor` expose checked member calls and native object
 construction. See the [native objects contract](docs/native-objects.md).
 
+## Native class interfaces
+
+`CClass` groups named member overloads, property accessors and constructors
+behind an introspectable native interface. See the [class contract](docs/native-classes.md).
+
 ## Design and development
 
 - [Design contract](docs/design-contract.md): agreed requirements and boundaries.
