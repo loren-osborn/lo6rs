@@ -15,7 +15,7 @@ struct CFundamentalName {
     CTypeId m_id;
 };
 
-inline constexpr CFundamentalName fundamental_names[] = {
+inline constexpr CFundamentalName FUNDAMENTAL_NAMES[] = {
     {"void", type_id<void>()},
     {"bool", type_id<bool>()},
     {"char", type_id<char>()},
@@ -226,7 +226,7 @@ public:
         auto name = detail::normalize_type_name(spelling, m_pResource);
         if (name.empty() || name.find_first_of(" *&") != std::pmr::string::npos)
             return false;
-        for (const auto& entry : detail::fundamental_names)
+        for (const auto& entry : detail::FUNDAMENTAL_NAMES)
             if (entry.m_name == name)
                 return false;
         for (const auto& entry : m_names)
@@ -260,7 +260,7 @@ public:
             }
             return result;
         }
-        for (const auto& entry : detail::fundamental_names)
+        for (const auto& entry : detail::FUNDAMENTAL_NAMES)
             if (entry.m_id == descriptor.id())
                 return std::pmr::string(entry.m_name, m_pResource);
         for (const auto& entry : m_names)

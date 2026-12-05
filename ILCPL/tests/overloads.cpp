@@ -20,66 +20,66 @@
     } while (false)
 
 using namespace ilcpl;
-static int calls = 0;
+static int g_calls = 0;
 static int select_int(int) {
-    ++calls;
+    ++g_calls;
     return 1;
 }
 static int select_short(short) {
-    ++calls;
+    ++g_calls;
     return 2;
 }
 static int select_double(double) {
-    ++calls;
+    ++g_calls;
     return 3;
 }
 static int select_float(float) {
-    ++calls;
+    ++g_calls;
     return 4;
 }
 static int select_string(std::string_view) {
-    ++calls;
+    ++g_calls;
     return 5;
 }
 static int select_long_long(long long) {
-    ++calls;
+    ++g_calls;
     return 6;
 }
 static int select_unsigned(unsigned) {
-    ++calls;
+    ++g_calls;
     return 7;
 }
 static int select_bool(bool) {
-    ++calls;
+    ++g_calls;
     return 8;
 }
 static int sum(int a, int b) {
-    ++calls;
+    ++g_calls;
     return a + b;
 }
 static int left(int, double) {
-    ++calls;
+    ++g_calls;
     return 10;
 }
 static int right(double, int) {
-    ++calls;
+    ++g_calls;
     return 11;
 }
 static double same_parameters(int) {
-    ++calls;
+    ++g_calls;
     return 12;
 }
 static int no_args() {
-    ++calls;
+    ++g_calls;
     return 13;
 }
 static std::string_view echo_default(std::string_view value) {
-    ++calls;
+    ++g_calls;
     return value;
 }
 #if defined(__cpp_exceptions) || defined(_CPPUNWIND)
 static int fails(int) {
-    ++calls;
+    ++g_calls;
     throw 1;
 }
 #endif
@@ -113,7 +113,7 @@ int main() {
     CHECK(ambiguous.m_error == InvocationError::AMBIGUOUS_OVERLOAD);
     CHECK(ambiguous.m_bestCandidates.size() == 2);
     CHECK(invoke_overload(numeric, args).m_invocation.m_error == InvocationError::AMBIGUOUS_OVERLOAD);
-    CHECK(calls == 0);
+    CHECK(g_calls == 0);
     args[0] = number(56.25L);
     CHECK(result_is(invoke_overload(numeric, args), 3));
     args[0] = number(static_cast<long double>(56.001));
@@ -164,14 +164,14 @@ int main() {
     CHECK(no_match.m_rejected[0].m_conversionError == ConversionError::INVALID_TEXT);
     CHECK(resolve_overload({}, args).m_error == InvocationError::NO_VIABLE_OVERLOAD);
     CHECK(resolve_overload(numeric, {}).m_rejected[0].m_error == InvocationError::WRONG_ARITY);
-    const auto before = calls;
+    const auto before = g_calls;
     const std::array<BoundaryValue, 2> two{
         number(std::int64_t{5}, {NumericCategory::INTEGER, {}, {}}),
         number(std::int64_t{6}, {NumericCategory::INTEGER, {}, {}})};
     const std::array crossed{COverloadCandidate{CFunction::bind<&left>(catalog)},
                              COverloadCandidate{CFunction::bind<&right>(catalog)}};
     CHECK(resolve_overload(crossed, two).m_error == InvocationError::AMBIGUOUS_OVERLOAD);
-    CHECK(calls == before);
+    CHECK(g_calls == before);
     const std::array<BoundaryValue, 1> defaults{number(std::int64_t{7})};
     const COverloadCandidate with_default{CFunction::bind<&sum>(catalog), defaults};
     CHECK(resolve_overload(std::array{i, with_default}, std::span{two}.first(1)).m_error ==
@@ -214,13 +214,13 @@ int main() {
     CHECK(cast_string &&
           std::get<std::pmr::string>(*cast_string.m_value).get_allocator().resource() == &resource);
 #if defined(__cpp_exceptions) || defined(_CPPUNWIND)
-    const auto before_throw = calls;
+    const auto before_throw = g_calls;
     const auto thrown =
         invoke_overload(std::array{d, COverloadCandidate{CFunction::bind<&fails>(catalog)}},
                         std::span{two}.first(1));
     CHECK(thrown.m_resolution.selected() == 1 &&
           thrown.m_invocation.m_error == InvocationError::NATIVE_EXCEPTION);
-    CHECK(calls == before_throw + 1);
+    CHECK(g_calls == before_throw + 1);
 #endif
     return 0;
 }

@@ -21,16 +21,16 @@ enum class Other : unsigned { FEEDING = 16 };
 enum class Direction : int { REVERSE = -1, FORWARD = 1 };
 enum class Conflicting : int { FIRST = 0, SECOND = 1 };
 template <> struct ilcpl::CEnumTraits<Behavior> {
-    static constexpr std::array members{CEnumMember{Behavior::IDLE, "IDLE", "Idle"},
+    static constexpr std::array MEMBERS{CEnumMember{Behavior::IDLE, "IDLE", "Idle"},
                                         CEnumMember{Behavior::HUNTING, "HUNTING", "Hunting"},
                                         CEnumMember{Behavior::FEEDING, "FEEDING", "Feeding"}};
 };
 template <> struct ilcpl::CEnumTraits<Direction> {
-    static constexpr std::array members{CEnumMember{Direction::REVERSE, "REVERSE", ""},
+    static constexpr std::array MEMBERS{CEnumMember{Direction::REVERSE, "REVERSE", ""},
                                         CEnumMember{Direction::FORWARD, "FORWARD", "Forward"}};
 };
 template <> struct ilcpl::CEnumTraits<Conflicting> {
-    static constexpr std::array members{CEnumMember{Conflicting::FIRST, "FIRST", "Same"},
+    static constexpr std::array MEMBERS{CEnumMember{Conflicting::FIRST, "FIRST", "Same"},
                                         CEnumMember{Conflicting::SECOND, "SECOND", "Same"}};
 };
 static_assert(!RegisteredEnum<Other>);
@@ -40,9 +40,9 @@ static Direction direction() {
 static Conflicting conflict() {
     return Conflicting::FIRST;
 }
-static unsigned calls = 0;
+static unsigned g_calls = 0;
 static Behavior echo(Behavior b) {
-    ++calls;
+    ++g_calls;
     return b;
 }
 static Behavior invalid() {
@@ -69,7 +69,7 @@ int main() {
     CHECK(types.find(type_id<Behavior>()));
     const std::array<BoundaryValue, 1> text{std::pmr::string("Feeding")};
     const auto result = function.invoke(text);
-    CHECK(result && result.m_value && calls == 1);
+    CHECK(result && result.m_value && g_calls == 1);
     const auto* pE = std::get_if<CEnumerationValue>(&*result.m_value);
     CHECK(pE && pE->m_type == type_id<Behavior>() && std::get<std::uint64_t>(pE->m_value) == 16);
     CHECK(pE->m_name == "Feeding");
@@ -79,7 +79,7 @@ int main() {
     CHECK(!function.invoke(std::array<BoundaryValue, 1>{CNumber{16.001L, {}}}));
     CHECK(!function.invoke(
         std::array<BoundaryValue, 1>{CEnumerationValue{type_id<Other>(), std::uint64_t{16}}}));
-    CHECK(calls == 3);
+    CHECK(g_calls == 3);
     const auto signed_result = CFunction::bind<&direction>(types).invoke({});
     CHECK(signed_result && signed_result.m_value);
     const auto& signed_enum = std::get<CEnumerationValue>(*signed_result.m_value);
@@ -91,10 +91,10 @@ int main() {
     const std::array<COverloadCandidate, 2> candidates{
         {{function}, {CFunction::bind<&integer>(types)}}};
     CHECK(invoke_overload(candidates, std::array<BoundaryValue, 1>{*result.m_value}).m_invocation);
-    CHECK(calls == 4);
+    CHECK(g_calls == 4);
     CHECK(invoke_overload(candidates, std::array<BoundaryValue, 1>{CNumber{std::int64_t{16}, {}}})
               .m_invocation);
-    CHECK(calls == 4);
+    CHECK(g_calls == 4);
     const auto constructed = CConstructor::bind<CCreature, Behavior>(types).invoke(objects, text);
     CHECK(constructed && constructed.m_value);
     const auto handle = std::get<CObjectHandle>(*constructed.m_value);

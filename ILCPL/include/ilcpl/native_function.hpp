@@ -76,7 +76,7 @@ struct CInvocationResult {
 namespace function_detail {
 
 template <class T>
-inline constexpr bool direct_type =
+inline constexpr bool DIRECT_TYPE =
     (std::is_arithmetic_v<T> && std::is_same_v<T, std::remove_cv_t<T>>) ||
     std::is_same_v<T, std::string_view> || std::is_same_v<T, std::nullptr_t> ||
     std::is_same_v<T, CObjectHandle> || std::is_same_v<T, CCallableHandle> || RegisteredEnum<T>;
@@ -88,7 +88,7 @@ template <class T> BoundaryValue to_boundary(T value, std::pmr::memory_resource*
             std::conditional_t<std::is_signed_v<Integer>, std::int64_t, std::uint64_t>;
         static_assert(std::numeric_limits<Integer>::digits <=
                       std::numeric_limits<Transport>::digits);
-        const auto name = CEnumDescriptor<T>(CEnumTraits<T>::members).name(value);
+        const auto name = CEnumDescriptor<T>(CEnumTraits<T>::MEMBERS).name(value);
         return CEnumerationValue{type_id<T>(), static_cast<Transport>(static_cast<Integer>(value)),
                                 name.value_or(std::string_view{})};
     } else if constexpr (std::is_same_v<T, CObjectHandle> || std::is_same_v<T, CCallableHandle>) {
@@ -160,9 +160,9 @@ template <class T> CArgumentMatch assess(const BoundaryValue& value, CConversion
                 width = sizeof(int) * CHAR_BIT;
         }
         if (width) {
-            constexpr unsigned target = sizeof(T) * CHAR_BIT;
-            match.m_score.m_narrowingPenalty = target < *width ? 1u : 0u;
-            match.m_score.m_widthDistance = target < *width ? *width - target : target - *width;
+            constexpr unsigned TARGET = sizeof(T) * CHAR_BIT;
+            match.m_score.m_narrowingPenalty = TARGET < *width ? 1u : 0u;
+            match.m_score.m_widthDistance = TARGET < *width ? *width - TARGET : TARGET - *width;
         }
     }
     return match;
@@ -177,27 +177,27 @@ namespace object_call_detail {
 // No copies of native objects are made while assessing overload candidates.
 template <class T> struct CArgument {
     using U = std::remove_reference_t<T>;
-    static constexpr bool direct = function_detail::direct_type<T>;
-    static constexpr bool pointer = std::is_pointer_v<T>;
-    static constexpr bool reference = std::is_lvalue_reference_v<T>;
-    using Target = std::conditional_t<pointer, std::remove_pointer_t<T>,
-                                      std::conditional_t<reference, U, const U>>;
-    using Storage = std::conditional_t<direct, T, Target*>;
-    static_assert(direct || (!std::is_rvalue_reference_v<T> && std::is_object_v<Target> &&
+    static constexpr bool DIRECT = function_detail::DIRECT_TYPE<T>;
+    static constexpr bool POINTER = std::is_pointer_v<T>;
+    static constexpr bool REFERENCE = std::is_lvalue_reference_v<T>;
+    using Target = std::conditional_t<POINTER, std::remove_pointer_t<T>,
+                                      std::conditional_t<REFERENCE, U, const U>>;
+    using Storage = std::conditional_t<DIRECT, T, Target*>;
+    static_assert(DIRECT || (!std::is_rvalue_reference_v<T> && std::is_object_v<Target> &&
                              !std::is_volatile_v<Target> && !std::is_array_v<Target> &&
-                             (pointer || reference || std::is_copy_constructible_v<T>)),
+                             (POINTER || REFERENCE || std::is_copy_constructible_v<T>)),
                   "unsupported native object argument");
     CConversionResult<Storage> m_converted;
     CObjectHandle m_retained;
 
     static CArgument prepare(const BoundaryValue& value, CConversionPolicy policy) {
         using namespace conversion_detail;
-        if constexpr (direct) {
+        if constexpr (DIRECT) {
             return {convert<T>(value, policy), {}};
         } else {
             if (!valid_policy(policy))
                 return {failure<Storage>(ConversionError::INVALID_POLICY), {}};
-            if constexpr (pointer) {
+            if constexpr (POINTER) {
                 if (std::holds_alternative<CNull>(value))
                     return {success(static_cast<Storage>(nullptr), ConversionRank::LOSSLESS), {}};
             }
@@ -206,7 +206,7 @@ template <class T> struct CArgument {
                     const auto rank =
                         pHandle->type() != type_id<std::remove_const_t<Target>>()
                             ? ConversionRank::LOSSLESS
-                        : (pointer || reference) && std::is_const_v<Target> && !pHandle->isConst()
+                        : (POINTER || REFERENCE) && std::is_const_v<Target> && !pHandle->isConst()
                             ? ConversionRank::PROMOTION
                             : ConversionRank::PREFERRED;
                     return {success(pAddress, rank), *pHandle};
@@ -216,12 +216,12 @@ template <class T> struct CArgument {
         }
     }
     static CArgumentMatch assess(const BoundaryValue& value, CConversionPolicy policy) {
-        if constexpr (direct) {
+        if constexpr (DIRECT) {
             return function_detail::assess<T>(value, policy);
         } else {
             const auto argument = prepare(value, policy);
             CArgumentMatch match{{argument.m_converted.m_rank}, argument.m_converted.m_error};
-            if constexpr ((pointer || reference) && std::is_const_v<Target>) {
+            if constexpr ((POINTER || REFERENCE) && std::is_const_v<Target>) {
                 if (match && argument.m_retained && !argument.m_retained.isConst() &&
                     argument.m_converted.m_rank == ConversionRank::LOSSLESS)
                     match.m_score.m_qualificationPenalty = 1;
@@ -230,9 +230,9 @@ template <class T> struct CArgument {
         }
     }
     decltype(auto) get() {
-        if constexpr (direct || pointer)
+        if constexpr (DIRECT || POINTER)
             return *m_converted.m_value;
-        else if constexpr (reference)
+        else if constexpr (REFERENCE)
             return static_cast<T>(**m_converted.m_value);
         else
             return static_cast<const U&>(**m_converted.m_value);
@@ -282,9 +282,9 @@ template <class T> struct CArgument<std::shared_ptr<T>> {
 };
 
 template <class R, bool Noexcept, class... Args> struct CSignature {
-    static inline constexpr std::array<CParameter, sizeof...(Args)> parameters{
+    static inline constexpr std::array<CParameter, sizeof...(Args)> PARAMETERS{
         {{&native_type<Args>()}...}};
-    static inline constexpr CFunctionSignature signature{&native_type<R>(), parameters, Noexcept};
+    static inline constexpr CFunctionSignature SIGNATURE{&native_type<R>(), PARAMETERS, Noexcept};
     static void registerTypes(CTypeCatalog& catalog) {
         catalog.registerType<R>();
         (catalog.registerType<Args>(), ...);
@@ -292,10 +292,10 @@ template <class R, bool Noexcept, class... Args> struct CSignature {
     static CArgumentMatch assess(std::size_t index, const BoundaryValue& value,
                                 CConversionPolicy policy) {
         using Assessor = CArgumentMatch (*)(const BoundaryValue&, CConversionPolicy);
-        constexpr std::array<Assessor, sizeof...(Args)> assessors{&CArgument<Args>::assess...};
-        if (index >= assessors.size())
+        constexpr std::array<Assessor, sizeof...(Args)> ASSESSORS{&CArgument<Args>::assess...};
+        if (index >= ASSESSORS.size())
             return {{}, ConversionError::INCOMPATIBLE};
-        return assessors[index](value, policy);
+        return ASSESSORS[index](value, policy);
     }
 };
 
@@ -354,14 +354,14 @@ template <class R>
 using ReturnTarget =
     std::remove_reference_t<std::conditional_t<std::is_pointer_v<R>, std::remove_pointer_t<R>, R>>;
 template <class R>
-inline constexpr bool indirect_return =
+inline constexpr bool INDIRECT_RETURN =
     (std::is_pointer_v<R> || std::is_lvalue_reference_v<R>) && std::is_object_v<ReturnTarget<R>> &&
     !std::is_volatile_v<ReturnTarget<R>> && !std::is_array_v<ReturnTarget<R>>;
 
 template <class R, ReturnLifetime Lifetime>
 CInvocationResult reference_result(CObjectRegistry& objects, R value,
                                   const CObjectHandle& receiver = {}) {
-    static_assert(indirect_return<R> && Lifetime != ReturnLifetime::NONE);
+    static_assert(INDIRECT_RETURN<R> && Lifetime != ReturnLifetime::NONE);
     auto* pAddress = [&] {
         if constexpr (std::is_pointer_v<R>)
             return value;
@@ -382,36 +382,36 @@ CInvocationResult reference_result(CObjectRegistry& objects, R value,
 }
 
 template <class T> struct CUniqueReturn {
-    static constexpr bool supported = false;
-    static constexpr bool unique = false;
+    static constexpr bool SUPPORTED = false;
+    static constexpr bool UNIQUE = false;
 };
 template <class T, class D> struct CUniqueReturn<std::unique_ptr<T, D>> {
-    static constexpr bool unique = true;
-    static constexpr bool supported = std::is_same_v<D, std::default_delete<T>> &&
+    static constexpr bool UNIQUE = true;
+    static constexpr bool SUPPORTED = std::is_same_v<D, std::default_delete<T>> &&
                                       std::is_object_v<T> && !std::is_const_v<T> &&
                                       !std::is_volatile_v<T> && !std::is_array_v<T>;
 };
 template <class T> struct CSharedReturn {
-    static constexpr bool supported = false;
-    static constexpr bool shared = false;
+    static constexpr bool SUPPORTED = false;
+    static constexpr bool SHARED = false;
 };
 template <class T> struct CSharedReturn<std::shared_ptr<T>> {
-    static constexpr bool shared = true;
-    static constexpr bool supported =
+    static constexpr bool SHARED = true;
+    static constexpr bool SUPPORTED =
         std::is_object_v<T> && !std::is_volatile_v<T> && !std::is_array_v<T>;
 };
 template <class R>
-inline constexpr bool owned_class_return =
+inline constexpr bool OWNED_CLASS_RETURN =
     std::is_class_v<R> && !std::is_const_v<R> && std::is_move_constructible_v<R> &&
-    (!CUniqueReturn<R>::unique || CUniqueReturn<R>::supported) &&
-    (!CSharedReturn<R>::shared || CSharedReturn<R>::supported);
+    (!CUniqueReturn<R>::UNIQUE || CUniqueReturn<R>::SUPPORTED) &&
+    (!CSharedReturn<R>::SHARED || CSharedReturn<R>::SUPPORTED);
 
 template <class R> CInvocationResult owned_result(CObjectRegistry& objects, R value) {
-    if constexpr (CUniqueReturn<R>::supported) {
+    if constexpr (CUniqueReturn<R>::SUPPORTED) {
         if (!value)
             return {BoundaryValue{CNull{}}, InvocationError::NONE, {}, ConversionError::NONE};
         return handle_result(objects.adopt(value));
-    } else if constexpr (CSharedReturn<R>::supported) {
+    } else if constexpr (CSharedReturn<R>::SUPPORTED) {
         if (!value)
             return {BoundaryValue{CNull{}}, InvocationError::NONE, {}, ConversionError::NONE};
         if (!value.use_count())
@@ -430,12 +430,12 @@ template <auto Function, ReturnLifetime Lifetime, class R, bool Noexcept, class.
 struct CFreeFunctionBinding : CSignature<R, Noexcept, Args...> {
     static_assert(
         (Lifetime == ReturnLifetime::NONE &&
-         (std::is_void_v<R> || function_detail::direct_type<R> || owned_class_return<R>)) ||
-            (Lifetime == ReturnLifetime::REGISTERED_OBJECT && indirect_return<R>),
+         (std::is_void_v<R> || function_detail::DIRECT_TYPE<R> || OWNED_CLASS_RETURN<R>)) ||
+            (Lifetime == ReturnLifetime::REGISTERED_OBJECT && INDIRECT_RETURN<R>),
         "non-owning free-function results require the registered_object lifetime contract");
-    static constexpr bool requires_registry =
-        !(function_detail::direct_type<Args> && ...) ||
-        (!std::is_void_v<R> && !function_detail::direct_type<R>);
+    static constexpr bool REQUIRES_REGISTRY =
+        !(function_detail::DIRECT_TYPE<Args> && ...) ||
+        (!std::is_void_v<R> && !function_detail::DIRECT_TYPE<R>);
     static void registerTypes(CTypeCatalog& catalog) {
         CSignature<R, Noexcept, Args...>::registerTypes(catalog);
         catalog.registerType<decltype(Function)>();
@@ -445,16 +445,16 @@ struct CFreeFunctionBinding : CSignature<R, Noexcept, Args...> {
                                    CConversionPolicy policy, std::pmr::memory_resource* pResource) {
         if (arguments.size() != sizeof...(Args))
             return failure(InvocationError::WRONG_ARITY);
-        if (requires_registry && !pObjects)
+        if (REQUIRES_REGISTRY && !pObjects)
             return failure(InvocationError::MISSING_OBJECT_REGISTRY);
         auto callable = [&](auto&&... args) -> CInvocationResult {
             if constexpr (std::is_void_v<R>) {
                 Function(std::forward<decltype(args)>(args)...);
                 return {};
-            } else if constexpr (function_detail::direct_type<R>) {
+            } else if constexpr (function_detail::DIRECT_TYPE<R>) {
                 return function_detail::return_value<R>(
                     Function(std::forward<decltype(args)>(args)...), pResource);
-            } else if constexpr (indirect_return<R>) {
+            } else if constexpr (INDIRECT_RETURN<R>) {
                 return reference_result<R, Lifetime>(
                     *pObjects, Function(std::forward<decltype(args)>(args)...));
             } else {
@@ -496,7 +496,7 @@ public:
         static_assert(Function != nullptr, "A registered function must not be null");
         using B = object_call_detail::CFunctionBinding<Function, Lifetime>;
         B::registerTypes(catalog);
-        return CFunction{&B::signature, &B::invoke, &B::assess};
+        return CFunction{&B::SIGNATURE, &B::invoke, &B::assess};
     }
     [[nodiscard]] const CFunctionSignature& signature() const noexcept {
         return *m_pSignature;

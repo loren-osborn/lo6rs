@@ -20,14 +20,14 @@
     } while (false)
 
 using namespace ilcpl;
-static unsigned calls = 0;
+static unsigned g_calls = 0;
 static int add(int x, int y) {
-    ++calls;
+    ++g_calls;
     return x + y;
 }
 static void record(bool enabled) noexcept {
     if (enabled)
-        ++calls;
+        ++g_calls;
 }
 static std::uint64_t maximum() {
     return std::numeric_limits<std::uint64_t>::max();
@@ -64,7 +64,7 @@ int main() {
     const auto* pN = std::get_if<CNumber>(&*result.m_value);
     CHECK(pN && std::get<std::int64_t>(pN->m_storage) == 7);
     CHECK(pN->m_preference.m_nativeType == type_id<int>());
-    CHECK(calls == 1);
+    CHECK(g_calls == 1);
     CHECK(sum.invoke(std::span<const BoundaryValue>{args}.first(1)).m_error ==
           InvocationError::WRONG_ARITY);
     auto bad = args;
@@ -73,18 +73,18 @@ int main() {
     CHECK(invalid.m_error == InvocationError::ARGUMENT_CONVERSION);
     CHECK(invalid.m_argumentIndex == 1);
     CHECK(invalid.m_conversionError == ConversionError::INVALID_TEXT);
-    CHECK(calls == 1);
+    CHECK(g_calls == 1);
     const std::array<BoundaryValue, 3> extra{args[0], args[1], args[0]};
     CHECK(sum.invoke(extra).m_error == InvocationError::WRONG_ARITY);
     bad[0] = CNull{};
     CHECK(sum.invoke(bad).m_argumentIndex == 0);
-    CHECK(calls == 1);
+    CHECK(g_calls == 1);
     const auto recorder = CFunction::bind<&record>(catalog);
     CHECK(recorder.signature().m_isNoexcept);
     CHECK(recorder.signature().m_pReturnType->id() == type_id<void>());
     const std::array<BoundaryValue, 1> flag{true};
     const auto recorded = recorder.invoke(flag);
-    CHECK(recorded && !recorded.m_value && calls == 2);
+    CHECK(recorded && !recorded.m_value && g_calls == 2);
     const auto null_result = CFunction::bind<&nothing>(catalog).invoke({});
     CHECK(null_result && null_result.m_value && std::holds_alternative<CNull>(*null_result.m_value));
     const auto max = CFunction::bind<&maximum>(catalog).invoke({});

@@ -95,12 +95,12 @@ public:
 private:
     F m_callable;
 };
-inline CallableId last_id = 0;
+inline CallableId g_lastId = 0;
 struct CAccess {
     static CCallableHandle create(std::shared_ptr<CTarget> pTarget) noexcept {
-        if (last_id == std::numeric_limits<CallableId>::max())
+        if (g_lastId == std::numeric_limits<CallableId>::max())
             return {};
-        return CCallableHandle(std::move(pTarget), ++last_id);
+        return CCallableHandle(std::move(pTarget), ++g_lastId);
     }
     static std::shared_ptr<CTarget> target(const CCallableHandle& handle) noexcept {
         return handle.m_pTarget;
@@ -248,9 +248,9 @@ CNativeCallResult<R> convert_return(CInvocationResult result, CConversionPolicy 
 /// will require an explicitly chosen failure policy.
 template <class Signature> class CScriptFunction;
 template <class R, class... Args> class CScriptFunction<R(Args...)> {
-    static_assert((function_detail::direct_type<Args> && ...));
+    static_assert((function_detail::DIRECT_TYPE<Args> && ...));
     static_assert(std::is_void_v<R> || std::is_same_v<R, std::pmr::string> ||
-                      (function_detail::direct_type<R> && !std::is_same_v<R, std::string_view>),
+                      (function_detail::DIRECT_TYPE<R> && !std::is_same_v<R, std::string_view>),
                   "reverse string results must own their storage");
 
 public:
@@ -269,7 +269,7 @@ public:
         return CScriptFunction({}, &directory, name, policy, pResource);
     }
     [[nodiscard]] const CFunctionSignature& signature() const noexcept {
-        return m_signature;
+        return SIGNATURE;
     }
     [[nodiscard]] CNativeCallResult<R> invoke(Args... arguments) const {
 #if defined(__cpp_exceptions) || defined(_CPPUNWIND)
@@ -306,9 +306,9 @@ private:
                    std::pmr::memory_resource* pResource)
         : m_callable(std::move(callable)), m_pDirectory(pDirectory), m_name(name, pResource),
           m_policy(policy), m_pResource(pResource) {}
-    static inline constexpr std::array<CParameter, sizeof...(Args)> m_parameters{
+    static inline constexpr std::array<CParameter, sizeof...(Args)> PARAMETERS{
         {{&native_type<Args>()}...}};
-    static inline constexpr CFunctionSignature m_signature{&native_type<R>(), m_parameters, false};
+    static inline constexpr CFunctionSignature SIGNATURE{&native_type<R>(), PARAMETERS, false};
     CCallableHandle m_callable;
     const CCallableDirectory* m_pDirectory;
     std::pmr::string m_name;

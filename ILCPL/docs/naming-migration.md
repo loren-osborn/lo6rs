@@ -293,3 +293,7 @@ remain outstanding.
 ## Pointer and parameter tranche
 
 Compiler-resolved declarations and references were used to migrate 270 local and parameter declarations (266 pointer names and four ordinary names) across 25 C++ files. Raw and standard smart pointers, including opaque Node-API pointer typedefs, follow the pointer prefix. Reference types are not treated as pointers. Declarations with an unaccounted-for same-spelled token in their enclosing scope were left for a subsequent review; this is not a complete pointer audit. The full 40-test GCC suite, including Node, no-runtime variants, and both isolated CMake contracts, passed.
+
+## Constant and static storage tranche
+
+Named constants now use uppercase spellings in the native signature, ownership, conversion and Node-tag metadata. The enum specialization contract is `CEnumTraits<E>::MEMBERS` (formerly `members`); explicit symbolic and human-readable names are unchanged. Namespace-scope mutable identity counters use `g_lastId`, and selected test globals use `g_`/`g_p` prefixes. The full GCC 40-test suite passed again after these changes. Other static variables, fixture fields and names that could not be reliably classified still require review.

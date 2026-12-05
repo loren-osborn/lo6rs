@@ -11,9 +11,9 @@ template <auto Method, ReturnLifetime Lifetime, class Receiver, class R, bool No
           class... Args>
 struct CMethodBinding : CSignature<R, Noexcept, Args...> {
     static_assert((Lifetime == ReturnLifetime::NONE &&
-                   (std::is_void_v<R> || function_detail::direct_type<R> ||
-                    owned_class_return<R>)) ||
-                      (Lifetime != ReturnLifetime::NONE && indirect_return<R>),
+                   (std::is_void_v<R> || function_detail::DIRECT_TYPE<R> ||
+                    OWNED_CLASS_RETURN<R>)) ||
+                      (Lifetime != ReturnLifetime::NONE && INDIRECT_RETURN<R>),
                   "reference and pointer returns require an explicit lifetime contract");
     static void registerTypes(CTypeCatalog& catalog) {
         CSignature<R, Noexcept, Args...>::registerTypes(catalog);
@@ -48,11 +48,11 @@ struct CMethodBinding : CSignature<R, Noexcept, Args...> {
                 if constexpr (std::is_void_v<R>) {
                     std::invoke(Method, *pSelf, std::forward<decltype(args)>(args)...);
                     return {};
-                } else if constexpr (function_detail::direct_type<R>) {
+                } else if constexpr (function_detail::DIRECT_TYPE<R>) {
                     return function_detail::return_value<R>(
                         std::invoke(Method, *pSelf, std::forward<decltype(args)>(args)...),
                         pResource);
-                } else if constexpr (indirect_return<R>) {
+                } else if constexpr (INDIRECT_RETURN<R>) {
                     return reference_result<R, Lifetime>(
                         objects, std::invoke(Method, *pSelf, std::forward<decltype(args)>(args)...),
                         retained);
@@ -113,7 +113,7 @@ public:
         static_assert(Method != nullptr);
         using B = object_call_detail::CMethodTraits<Method, Lifetime>;
         B::registerTypes(catalog);
-        return {&native_type<typename B::Receiver>(), &B::signature, &B::assessReceiver,
+        return {&native_type<typename B::Receiver>(), &B::SIGNATURE, &B::assessReceiver,
                 &B::assess, &B::invoke};
     }
     [[nodiscard]] const CNativeType& receiverType() const noexcept {
@@ -160,7 +160,7 @@ public:
     template <class T, class... Args> static CConstructor bind(CTypeCatalog& catalog) {
         using B = object_call_detail::CConstructorBinding<T, Args...>;
         B::registerTypes(catalog);
-        return {&B::signature, &B::assess, &B::invoke};
+        return {&B::SIGNATURE, &B::assess, &B::invoke};
     }
     [[nodiscard]] const CFunctionSignature& signature() const noexcept {
         return *m_pSignature;

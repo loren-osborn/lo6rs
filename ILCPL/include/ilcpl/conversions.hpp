@@ -172,11 +172,11 @@ CConversionResult<T> numeric(S source, const CNumericPreference& preference,
 }
 
 inline std::string_view trim(std::string_view text) noexcept {
-    constexpr std::string_view spaces = " \t\r\n\f\v";
-    const auto first = text.find_first_not_of(spaces);
+    constexpr std::string_view SPACES = " \t\r\n\f\v";
+    const auto first = text.find_first_not_of(SPACES);
     if (first == std::string_view::npos)
         return {};
-    return text.substr(first, text.find_last_not_of(spaces) - first + 1);
+    return text.substr(first, text.find_last_not_of(SPACES) - first + 1);
 }
 
 inline bool digit(char c) noexcept {
@@ -234,10 +234,10 @@ template <class T> CConversionResult<T> parse(std::string_view text, CConversion
         if (parsed.ec != std::errc{} || parsed.ptr != text.data() + text.size())
             return failure<T>(ConversionError::OUT_OF_RANGE);
         if (negative && magnitude != 0) {
-            constexpr auto limit = std::uint64_t{1} << 63;
-            if (magnitude > limit)
+            constexpr auto LIMIT = std::uint64_t{1} << 63;
+            if (magnitude > LIMIT)
                 return failure<T>(ConversionError::OUT_OF_RANGE);
-            const auto signed_value = magnitude == limit ? std::numeric_limits<std::int64_t>::min()
+            const auto signed_value = magnitude == LIMIT ? std::numeric_limits<std::int64_t>::min()
                                                          : -static_cast<std::int64_t>(magnitude);
             result = numeric<T>(signed_value, {}, policy);
         } else {
@@ -271,7 +271,7 @@ template <class T> CConversionResult<T> parse(std::string_view text, CConversion
 template <class E> struct CEnumTraits {};
 template <class E>
 concept RegisteredEnum = std::is_enum_v<E> && std::is_same_v<E, std::remove_cv_t<E>> &&
-                         requires { CEnumTraits<E>::members; };
+                         requires { CEnumTraits<E>::MEMBERS; };
 template <class E> class CEnumDescriptor;
 
 /// Convert a direct boundary value into a native primitive or registered enum. String views
@@ -288,7 +288,7 @@ template <class T>
     if (!valid_policy(policy))
         return failure<T>(ConversionError::INVALID_POLICY);
     if constexpr (RegisteredEnum<T>) {
-        return CEnumDescriptor<T>(CEnumTraits<T>::members).convert(value, policy);
+        return CEnumDescriptor<T>(CEnumTraits<T>::MEMBERS).convert(value, policy);
     } else if constexpr (std::is_same_v<T, CObjectHandle> || std::is_same_v<T, CCallableHandle>) {
         if (const auto* pHandle = std::get_if<T>(&value); pHandle && *pHandle)
             return success(*pHandle, ConversionRank::PREFERRED);

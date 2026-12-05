@@ -10,7 +10,7 @@
 using namespace ilcpl;
 enum class Behavior : unsigned { IDLE = 0, FEEDING = 16 };
 template <> struct ilcpl::CEnumTraits<Behavior> {
-    static constexpr std::array members{CEnumMember{Behavior::IDLE, "IDLE", "Idle"},
+    static constexpr std::array MEMBERS{CEnumMember{Behavior::IDLE, "IDLE", "Idle"},
                                         CEnumMember{Behavior::FEEDING, "FEEDING", "Feeding"}};
 };
 static Behavior echo_behavior(Behavior value) {
@@ -19,9 +19,9 @@ static Behavior echo_behavior(Behavior value) {
 static int increment(int value) {
     return value + 1;
 }
-static int borrowed_value = 21;
+static int g_borrowedValue = 21;
 static int& borrowed_reference() {
-    return borrowed_value;
+    return g_borrowedValue;
 }
 static void increment_reference(int& value) {
     ++value;
@@ -32,15 +32,15 @@ static int integer_choice(int) {
 static int floating_choice(double) {
     return 2;
 }
-static int destroyed = 0;
+static int g_destroyed = 0;
 static int destructions() {
-    return destroyed;
+    return g_destroyed;
 }
 struct CCounter {
     int value;
     explicit CCounter(int n) : value(n) {}
     ~CCounter() {
-        ++destroyed;
+        ++g_destroyed;
     }
     int read() const {
         return value;
@@ -131,7 +131,7 @@ static napi_value initialize(napi_env pEnv, napi_value pExports) {
                  })) ||
         !publish("named", binding->captureNamed(pNamedReceiver, "ilcplNamed")))
         return nullptr;
-    const auto borrowed = pObjects->borrow(borrowed_value);
+    const auto borrowed = pObjects->borrow(g_borrowedValue);
     const auto get_borrowed =
         CFunction::bind<&borrowed_reference, ReturnLifetime::REGISTERED_OBJECT>(types);
     if (!borrowed ||

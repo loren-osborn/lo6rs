@@ -46,7 +46,7 @@ inline bool alive(const CEntry* pEntry) noexcept {
     return true;
 }
 // Single-threaded contract. Zero is reserved; exhaustion never reuses an ID.
-inline ObjectId last_id = 0;
+inline ObjectId g_lastId = 0;
 } // namespace object_detail
 
 /// A retained native identity and access view. No address is exposed to scripts.
@@ -318,11 +318,11 @@ private:
             entry->m_mutableAccess = entry->m_mutableAccess || !std::is_const_v<T>;
             return CObjectHandle(entry, std::is_const_v<T>);
         }
-        if (object_detail::last_id == std::numeric_limits<ObjectId>::max())
+        if (object_detail::g_lastId == std::numeric_limits<ObjectId>::max())
             return {};
         auto entry = std::allocate_shared<object_detail::CEntry>(
             std::pmr::polymorphic_allocator<object_detail::CEntry>(resource()),
-            object_detail::CEntry{++object_detail::last_id, type, pAddress, ownership,
+            object_detail::CEntry{++object_detail::g_lastId, type, pAddress, ownership,
                                  std::move(pOwner), m_pBases, !std::is_const_v<T>, std::move(pAnchor)});
         m_entries.push_back(entry);
         return CObjectHandle(std::move(entry), std::is_const_v<T>);

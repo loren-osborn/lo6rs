@@ -95,7 +95,7 @@ with immutable member metadata of static storage duration:
 
 ```cpp
 template <> struct ilcpl::CEnumTraits<Behavior> {
-    static constexpr std::array members{
+    static constexpr std::array MEMBERS{
         ilcpl::CEnumMember{Behavior::IDLE, "IDLE", "Idle"},
         ilcpl::CEnumMember{Behavior::HUNTING, "HUNTING", "Hunting"},
         ilcpl::CEnumMember{Behavior::FEEDING, "FEEDING", "Feeding"}};

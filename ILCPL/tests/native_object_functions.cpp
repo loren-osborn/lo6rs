@@ -24,30 +24,30 @@ struct CPrefix {
     int prefix = 3;
 };
 struct CDerived : CPrefix, CBase {};
-static int calls = 0;
+static int g_calls = 0;
 static int read_base(const CBase& object) noexcept {
-    ++calls;
+    ++g_calls;
     return object.value;
 }
 static int read_derived(const CDerived& object) {
-    ++calls;
+    ++g_calls;
     return object.value + 1;
 }
 static int pointer(const CBase* pObject) {
-    ++calls;
+    ++g_calls;
     return pObject ? pObject->value : -1;
 }
 static void change(CBase& object, int n) {
-    ++calls;
+    ++g_calls;
     object.value = n;
 }
 static CBase copy(CBase object) {
-    ++calls;
+    ++g_calls;
     ++object.value;
     return object;
 }
 static void output(const CBase& object, int& n) {
-    ++calls;
+    ++g_calls;
     n = object.value;
 }
 static int result_int(const CInvocationResult& result) {
@@ -67,22 +67,22 @@ int main() {
     CHECK(getter.signature().m_isNoexcept &&
           getter.signature().m_parameters[0].m_pType->id() == type_id<const CBase&>());
     const std::array<BoundaryValue, 1> arg{handle};
-    CHECK(getter.invoke(objects, arg).m_error == InvocationError::ARGUMENT_CONVERSION && calls == 0);
+    CHECK(getter.invoke(objects, arg).m_error == InvocationError::ARGUMENT_CONVERSION && g_calls == 0);
     objects.registerBase<CDerived, CBase>();
-    CHECK(getter.invoke(arg).m_error == InvocationError::MISSING_OBJECT_REGISTRY && calls == 0);
-    CHECK(result_int(getter.invoke(objects, arg)) == 7 && calls == 1);
+    CHECK(getter.invoke(arg).m_error == InvocationError::MISSING_OBJECT_REGISTRY && g_calls == 0);
+    CHECK(result_int(getter.invoke(objects, arg)) == 7 && g_calls == 1);
     CHECK(result_int(ptr.invoke(objects, std::array<BoundaryValue, 1>{CNull{}})) == -1);
     CHECK(result_int(ptr.invoke(objects, arg)) == 7);
     const BoundaryValue n = CNumber{std::int64_t{11}, {}};
     CHECK(setter.invoke(objects, std::array<BoundaryValue, 2>{handle, n}));
     CHECK(handle.get<CDerived>()->value == 11);
-    const auto before = calls;
+    const auto before = g_calls;
     CHECK(
         setter.invoke(objects, std::array<BoundaryValue, 2>{handle.asConst(), n}).m_argumentIndex ==
         0);
     CHECK(setter.invoke(objects, std::array<BoundaryValue, 2>{handle, CNull{}}).m_argumentIndex == 1);
     CHECK(setter.invoke(objects, arg).m_error == InvocationError::WRONG_ARITY);
-    CHECK(calls == before);
+    CHECK(g_calls == before);
     auto copied = copier.invoke(objects, arg);
     CHECK(copied && copied.m_value);
     auto result = std::get<CObjectHandle>(*copied.m_value);

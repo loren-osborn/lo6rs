@@ -61,16 +61,16 @@ class CBinding {
                 }};
     }
     template <class... T> static const CCellAccess* findCell(std::optional<CTypeId> type) {
-        static constexpr std::array cells{cellAccess<T>()...};
-        for (const auto& cell : cells)
+        static constexpr std::array CELLS{cellAccess<T>()...};
+        for (const auto& cell : CELLS)
             if (cell.m_type == type)
                 return &cell;
         return nullptr;
     }
-    static inline constexpr napi_type_tag object_tag{0x1c1c9af90d23bc46ULL, 0xb851a96f645120d2ULL};
-    static inline constexpr napi_type_tag typed_number_tag{0x6f131ca1d827468fULL,
+    static inline constexpr napi_type_tag OBJECT_TAG{0x1c1c9af90d23bc46ULL, 0xb851a96f645120d2ULL};
+    static inline constexpr napi_type_tag TYPED_NUMBER_TAG{0x6f131ca1d827468fULL,
                                                            0xb4d86a2510db33e9ULL};
-    static inline constexpr napi_type_tag callable_tag{0x3949d8c26558d861ULL,
+    static inline constexpr napi_type_tag CALLABLE_TAG{0x3949d8c26558d861ULL,
                                                        0x9ad373a2ee251b42ULL};
     struct CScope {
         napi_env m_pEnv;
@@ -403,7 +403,7 @@ struct CBinding::CProxy {
 inline CBinding::CProxy* CBinding::unwrapProxy(napi_env pEnv, napi_value pInput) noexcept {
     bool tagged{};
     void* pPointer{};
-    if (napi_check_object_type_tag(pEnv, pInput, &object_tag, &tagged) != napi_ok || !tagged ||
+    if (napi_check_object_type_tag(pEnv, pInput, &OBJECT_TAG, &tagged) != napi_ok || !tagged ||
         napi_unwrap(pEnv, pInput, &pPointer) != napi_ok)
         return nullptr;
     return static_cast<CProxy*>(pPointer);
@@ -413,7 +413,7 @@ inline CInvocationResult CBinding::readObject(napi_value pInput) const {
     bool tagged{};
     void* pData{};
     const auto pEnv = m_pEnvironment->m_pEnv;
-    if (napi_check_object_type_tag(pEnv, pInput, &typed_number_tag, &tagged) == napi_ok && tagged &&
+    if (napi_check_object_type_tag(pEnv, pInput, &TYPED_NUMBER_TAG, &tagged) == napi_ok && tagged &&
         napi_unwrap(pEnv, pInput, &pData) == napi_ok && pData)
         return success(*static_cast<const CNumber*>(pData));
     if (const auto* pProxy = unwrapProxy(m_pEnvironment->m_pEnv, pInput); pProxy && pProxy->m_handle)
@@ -424,7 +424,7 @@ inline CInvocationResult CBinding::readObject(napi_value pInput) const {
 inline CCallableHandle CBinding::readWrappedCallable(napi_value pInput) const {
     bool tagged{};
     void* pPointer{};
-    if (napi_check_object_type_tag(m_pEnvironment->m_pEnv, pInput, &callable_tag, &tagged) != napi_ok ||
+    if (napi_check_object_type_tag(m_pEnvironment->m_pEnv, pInput, &CALLABLE_TAG, &tagged) != napi_ok ||
         !tagged || napi_unwrap(m_pEnvironment->m_pEnv, pInput, &pPointer) != napi_ok || !pPointer)
         return {};
     return static_cast<CCallback*>(pPointer)->m_callable;
@@ -455,7 +455,7 @@ inline bool CBinding::writeObject(const CObjectHandle& handle, napi_value& outpu
     }
     napi_value proxy{};
     if (napi_create_object(pEnv, &proxy) != napi_ok ||
-        napi_type_tag_object(pEnv, proxy, &object_tag) != napi_ok)
+        napi_type_tag_object(pEnv, proxy, &OBJECT_TAG) != napi_ok)
         return false;
     auto data = std::make_unique<CProxy>(CProxy{*this, handle});
     if (napi_wrap(
@@ -641,12 +641,12 @@ inline bool CBinding::write(const BoundaryValue& input, napi_value& output) cons
                napi_create_string_utf8(pEnv, pMember->m_name.data(), pMember->m_name.size(), &output) ==
                    napi_ok;
     if (const auto* value = std::get_if<CNumber>(&input)) {
-        constexpr std::int64_t safe = 9007199254740991LL;
+        constexpr std::int64_t SAFE = 9007199254740991LL;
         if (const auto* integer = std::get_if<std::int64_t>(&value->m_storage);
-            integer && (*integer < -safe || *integer > safe))
+            integer && (*integer < -SAFE || *integer > SAFE))
             return napi_create_bigint_int64(pEnv, *integer, &output) == napi_ok;
         if (const auto* integer = std::get_if<std::uint64_t>(&value->m_storage);
-            integer && *integer > static_cast<std::uint64_t>(safe))
+            integer && *integer > static_cast<std::uint64_t>(SAFE))
             return napi_create_bigint_uint64(pEnv, *integer, &output) == napi_ok;
         const auto converted =
             convert<double>(input, {.m_allowLossy = false, .m_allowNonfinite = true});
@@ -658,7 +658,7 @@ inline bool CBinding::write(const BoundaryValue& input, napi_value& output) cons
         auto data = std::make_unique<CCallback>(CCallback{*this, *value});
         if (napi_create_function(pEnv, nullptr, 0, &CBinding::callback, data.get(), &output) !=
                 napi_ok ||
-            napi_type_tag_object(pEnv, output, &callable_tag) != napi_ok ||
+            napi_type_tag_object(pEnv, output, &CALLABLE_TAG) != napi_ok ||
             napi_wrap(
                 pEnv, output, data.get(),
                 [](napi_env, void* pPointer, void*) { delete static_cast<CCallback*>(pPointer); },
@@ -767,7 +767,7 @@ inline napi_value CBinding::numericCastCallback(napi_env pEnv, napi_callback_inf
                 pEnv, failure(InvocationError::ARGUMENT_CONVERSION, ConversionError::INCOMPATIBLE));
         const auto normalized =
             ilcpl::detail::normalize_type_name(*pText, std::pmr::get_default_resource());
-        for (const auto& entry : ilcpl::detail::fundamental_names) {
+        for (const auto& entry : ilcpl::detail::FUNDAMENTAL_NAMES) {
             if (entry.m_name != normalized)
                 continue;
             const auto converted = cast_native(entry.m_id, *input.m_value);
@@ -779,7 +779,7 @@ inline napi_value CBinding::numericCastCallback(napi_env pEnv, napi_callback_inf
             auto pRetained = std::make_unique<CNumber>(*pNumber);
             napi_value pResult{};
             if (napi_create_object(pEnv, &pResult) != napi_ok ||
-                napi_type_tag_object(pEnv, pResult, &typed_number_tag) != napi_ok ||
+                napi_type_tag_object(pEnv, pResult, &TYPED_NUMBER_TAG) != napi_ok ||
                 napi_wrap(
                     pEnv, pResult, pRetained.get(),
                     [](napi_env, void* pPointer, void*) { delete static_cast<CNumber*>(pPointer); },
