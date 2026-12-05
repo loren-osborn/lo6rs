@@ -176,7 +176,14 @@ def main():
     parser.add_argument("mode", choices=["format", "check", "staged"])
     args = parser.parse_args()
     try:
-        return staged() if args.mode == "staged" else worktree(args.mode)
+        if args.mode != "staged":
+            return worktree(args.mode)
+        result = staged()
+        embedded = ROOT / "ILCPL/tools/scripts/format.py"
+        if result == 0 and embedded.is_file():
+            result = subprocess.run([sys.executable, "-B", "-S", str(embedded), "staged"],
+                                    cwd=ROOT).returncode
+        return result
     except (OSError, RuntimeError, subprocess.CalledProcessError) as error:
         print(f"LO6RS formatting: {error}", file=sys.stderr)
         return 1

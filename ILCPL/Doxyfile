@@ -1,0 +1,46 @@
+# ILCPL API/source reference configuration.
+#
+# The build target overrides OUTPUT_DIRECTORY so generated files stay in the
+# selected build tree.  Keep this file usable directly with `doxygen Doxyfile`
+# from the repository root as well.
+PROJECT_NAME           = ILCPL
+PROJECT_BRIEF          = Interlanguage Call Portability Layer for C++20
+OUTPUT_DIRECTORY       = build/doxygen
+CREATE_SUBDIRS         = NO
+OUTPUT_LANGUAGE        = English
+INPUT                  = README.md include
+FILE_PATTERNS          = *.hpp *.h *.md
+RECURSIVE              = YES
+EXCLUDE                = docs/research docs/images
+EXCLUDE_PATTERNS       = */build/* */dist/*
+USE_MDFILE_AS_MAINPAGE = README.md
+FULL_SIDEBAR           = YES
+GENERATE_HTML          = YES
+HTML_OUTPUT            = html
+GENERATE_LATEX         = NO
+GENERATE_MAN           = NO
+GENERATE_RTF           = NO
+GENERATE_XML           = YES
+XML_OUTPUT             = xml
+SOURCE_BROWSER         = YES
+INLINE_SOURCES         = NO
+REFERENCES_RELATION    = YES
+REFERENCES_LINK_SOURCE = YES
+WARN_IF_UNDOCUMENTED   = YES
+WARN_IF_DOC_ERROR      = YES
+WARN_NO_PARAMDOC       = NO
+WARN_AS_ERROR          = NO
+QUIET                  = NO
+JAVADOC_AUTOBRIEF      = YES
+MARKDOWN_SUPPORT       = YES
+AUTOLINK_SUPPORT       = YES
+BUILTIN_STL_SUPPORT    = YES
+EXTRACT_ALL            = YES
+EXTRACT_PRIVATE        = NO
+EXTRACT_STATIC         = YES
+MACRO_EXPANSION        = YES
+EXPAND_ONLY_PREDEF     = NO
+GENERATE_TREEVIEW      = YES
+SEARCHENGINE           = YES
+# Generate identical reference identifiers on every platform.
+CASE_SENSE_NAMES        = NO

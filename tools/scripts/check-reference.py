@@ -10,6 +10,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2],
                         help="repository root (defaults to the LO6RS checkout)")
+    parser.add_argument("--path", default="docs/api", choices=["docs/api", "ILCPL/docs/api"],
+                        help="committed reference directory to check")
     args = parser.parse_args()
     try:
         # Unlike git diff alone, status sees both staged/unstaged changes and
@@ -19,11 +21,11 @@ def main():
             raise ValueError("run against the repository root")
         status = subprocess.check_output(
             ["git", "status", "--porcelain=v1", "--untracked-files=all", "--ignored=matching",
-             "--", "docs/api"], cwd=args.root)
-        tracked = subprocess.check_output(["git", "ls-tree", "-r", "--name-only", "HEAD", "--", "docs/api"],
+             "--", args.path], cwd=args.root)
+        tracked = subprocess.check_output(["git", "ls-tree", "-r", "--name-only", "HEAD", "--", args.path],
                                           cwd=args.root)
         if not tracked.strip():
-            raise ValueError("no committed generated reference under docs/api")
+            raise ValueError(f"no committed generated reference under {args.path}")
         if status:
             print("Generated API reference differs from the committed snapshot:", file=sys.stderr)
             print(status.decode(errors="replace"), file=sys.stderr, end="")

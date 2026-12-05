@@ -32,8 +32,8 @@ class ReferenceCheckTests(unittest.TestCase):
         return subprocess.run(["git", *args], cwd=self.root, env=self.env, check=True,
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE)
 
-    def check(self, expected, diagnostic=None):
-        result = subprocess.run([sys.executable, str(SCRIPT), "--root", str(self.root)],
+    def check(self, expected, diagnostic=None, path="docs/api"):
+        result = subprocess.run([sys.executable, str(SCRIPT), "--root", str(self.root), "--path", path],
                                 capture_output=True, text=True, env=self.env)
         self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
         if diagnostic:
@@ -71,6 +71,20 @@ class ReferenceCheckTests(unittest.TestCase):
         self.git("rm", "docs/api/README.md")
         self.git("commit", "-qm", "remove reference")
         self.check(1, "no committed generated reference")
+
+    def test_embedded_reference(self):
+        path = "ILCPL/docs/api"
+        self.check(1, "no committed generated reference", path)
+        embedded = self.root / path
+        embedded.mkdir(parents=True)
+        page = embedded / "README.md"
+        page.write_text("initial\n", encoding="utf-8")
+        self.git("add", path)
+        self.git("commit", "-qm", "embedded reference")
+        self.check(0, path=path)
+        page.write_text("stale\n", encoding="utf-8")
+        self.check(1, path, path)
+        self.check(0)
 
     def test_not_a_checkout(self):
         with tempfile.TemporaryDirectory() as other:

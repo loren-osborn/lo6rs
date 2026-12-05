@@ -124,6 +124,25 @@ done
         self.assertEqual(ignored.read_bytes(), b"BAD\n")
         self.assertEqual(self.script("format", "format").stdout, b"")
 
+    def test_embedded_staged_formatting(self):
+        embedded = self.root / "ILCPL"
+        (embedded / "tools/scripts").mkdir(parents=True)
+        shutil.copy(SOURCE / "ILCPL/tools/scripts/format.py", embedded / "tools/scripts")
+        shutil.copy(SOURCE / "ILCPL/.clang-format", embedded / ".clang-format")
+        source = embedded / "include/ilcpl/test.hpp"
+        source.parent.mkdir(parents=True)
+        source.write_bytes(b"GOOD\n")
+        self.git("add", "ILCPL")
+        self.git("commit", "-qm", "embedded fixture")
+        source.write_bytes(b"BAD\n")
+        self.git("add", "ILCPL")
+        source.write_bytes(b"GOOD changed\n")  # a clean worktree must not conceal bad staged bytes
+        result = self.git("commit", "-qm", "bad embedded", ok=False)
+        self.assertEqual(source.read_bytes(), b"GOOD changed\n")
+        self.run_command(sys.executable, "-S", str(embedded / "tools/scripts/format.py"), "format")
+        self.git("add", "ILCPL")
+        self.git("commit", "-qm", "good embedded")
+
     def use_iterating_formatter(self):
         # Each invocation rewrites exactly one marker, or oscillates forever.
         # Keep the existing fake executable/version/policy discovery contract.

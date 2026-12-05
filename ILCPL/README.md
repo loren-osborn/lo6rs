@@ -45,6 +45,23 @@ build-contract test. The nested test compiles representative targets and
 checks full test registration without rebuilding the entire unit suite twice.
 Set `ILCPL_BUILD_CONTRACT_TESTS=OFF` for a fast unit-only run. No installed package is provided yet.
 
+## Developer maintenance
+
+The core build needs neither clang-format nor Doxygen. To maintain the
+source formatting and generate documentation, install the optional tools
+and use the same target names as LO6RS:
+
+```sh
+cmake --build build --target format
+cmake --build build --target format-check
+cmake --build build --target doxygen
+cmake --build build --target doxygen-markdown
+```
+
+The parent LO6RS targets also invoke these targets, including in builds
+with tests disabled. See [reference generation](docs/reference.md) for
+version settings, output locations and the independent build contract.
+
 ## Native type identity
 
 Include `<ilcpl/type_identity.hpp>` (also available through `<ilcpl/ilcpl.hpp>`):
