@@ -22,7 +22,7 @@ public:
     virtual std::optional<std::string> prompt(const CProperty&, std::string_view) {
         return std::nullopt;
     }
-    virtual std::optional<std::string> prompt_inferred(const CReflectedPropertyView&,
+    virtual std::optional<std::string> promptInferred(const CReflectedPropertyView&,
                                                        std::string_view) {
         return std::nullopt;
     }

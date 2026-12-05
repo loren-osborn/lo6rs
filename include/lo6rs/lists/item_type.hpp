@@ -58,8 +58,8 @@ public:
         auto index = *static_cast<const Index*>(pP);
         std::string name;
         if (!index.is_null()) {
-            auto& n = m_pAccessor().item_name(index.value());
-            name = f.human_readable ? n.human : n.programmatic;
+            auto& n = m_pAccessor().itemName(index.value());
+            name = f.human_readable ? n.m_human : n.m_programmatic;
         }
         if (f.type == typeid(serialization::CBinary) && c.binary_document)
             c.binary_document->write_string(s, name, c,
@@ -77,7 +77,7 @@ public:
                               static_cast<serialization::ConfiguredFormats*>(nullptr), f, s, c);
         Index index;
         if (!name.empty())
-            index = Index{m_pAccessor().find_id(name, f.human_readable)};
+            index = Index{m_pAccessor().findId(name, f.human_readable)};
         validate(&index);
         *static_cast<Index*>(pP) = index;
     }

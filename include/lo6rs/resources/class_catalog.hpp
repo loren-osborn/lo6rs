@@ -30,9 +30,9 @@ class CClassResourceList final : public CResourceList {
         order.reserve(size());
         for (std::size_t i = 0; i < size(); ++i) {
             auto id = static_cast<std::int32_t>(i);
-            auto& n = item_name(id);
-            p.emplace(n.programmatic, id);
-            h.emplace(n.human, id);
+            auto& n = itemName(id);
+            p.emplace(n.m_programmatic, id);
+            h.emplace(n.m_human, id);
             order.push_back(id);
         }
         m_programmatic.swap(p);
@@ -40,7 +40,7 @@ class CClassResourceList final : public CResourceList {
         m_ordered.swap(order);
     }
     void check(std::int32_t i) const {
-        if (!valid_id(i))
+        if (!validId(i))
             throw std::out_of_range("invalid class index");
     }
 
@@ -60,21 +60,21 @@ public:
     std::size_t extent() const noexcept override {
         return size();
     }
-    bool valid_id(std::int32_t i) const noexcept override {
+    bool validId(std::int32_t i) const noexcept override {
         return i >= 0 && static_cast<std::size_t>(i) < size();
     }
-    const CName& item_name(std::int32_t i) const override {
+    const CName& itemName(std::int32_t i) const override {
         check(i);
         return class_registry()[i]->name();
     }
-    const void* item_address(std::int32_t i) const override {
+    const void* itemAddress(std::int32_t i) const override {
         check(i);
         return &class_registry()[i];
     }
     const CType& elementType() const noexcept override {
         return *m_pElement;
     }
-    std::int32_t find_id(std::string_view key, bool human = false) const override {
+    std::int32_t findId(std::string_view key, bool human = false) const override {
         refresh();
         auto& h = human ? m_human : m_programmatic;
         auto i = h.find(key);
@@ -82,7 +82,7 @@ public:
             throw std::out_of_range("unknown class name");
         return i->second;
     }
-    const std::vector<std::int32_t>& ordered_ids() const override {
+    const std::vector<std::int32_t>& orderedIds() const override {
         refresh();
         return m_ordered;
     }

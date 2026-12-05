@@ -11,7 +11,7 @@
 
 namespace lo6rs::serialization::binary_detail {
 inline std::string class_name(const CClassInfo& cls, const CContext& c) {
-    return std::string(detail::graph_class_name(cls, c).programmatic);
+    return std::string(detail::graph_class_name(cls, c).m_programmatic);
 }
 inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f, const CContext& c,
                                  std::size_t depth) {
@@ -45,7 +45,7 @@ inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f,
     case TypeKind::ENUMERATION: {
         CBinaryTypeLayout result{"named-enum", {}, {}};
         for (auto& name : t.choices())
-            result.settings.emplace_back(name.programmatic);
+            result.settings.emplace_back(name.m_programmatic);
         std::sort(result.settings.begin(), result.settings.end());
         return result;
     }
@@ -53,7 +53,7 @@ inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f,
         CBinaryTypeLayout result{"bitfield", {std::to_string(t.size() * 8)}, {}};
         for (auto& m : t.bitfieldMembers()) {
             result.children.push_back({"member",
-                                       {std::string(m.name.programmatic), std::to_string(m.offset),
+                                       {std::string(m.name.m_programmatic), std::to_string(m.offset),
                                         std::to_string(m.width)},
                                        {nested(m.type.get())}});
         }
@@ -90,7 +90,7 @@ inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f,
     case TypeKind::LIST_ITEM:
         if (auto pList = t.targetList())
             return {"resource-name",
-                    {std::string(pList->name().programmatic), t.nullable() ? "nullable" : "nonnull"},
+                    {std::string(pList->name().m_programmatic), t.nullable() ? "nullable" : "nonnull"},
                     {}};
         break;
     case TypeKind::BLOB:

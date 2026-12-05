@@ -126,7 +126,7 @@ struct Probe : std::enable_shared_from_this<Probe> {
         try {
             auto& p = *static_cast<Probe*>(lua_touserdata(s, lua_upvalueindex(1)));
             if constexpr (operation == 0) {
-                auto name = std::string(p.declarations->define(std::get<Array>(read(s, 1))).name().programmatic);
+                auto name = std::string(p.declarations->define(std::get<Array>(read(s, 1))).name().m_programmatic);
                 push(s, CValue(name));
             } else if constexpr (operation == 1) {
                 push(s, p.session->get(token(s), string(s, 2)));
@@ -177,7 +177,7 @@ int main() {
                 {{'threshold','Threshold','bounded',{10},{}}}, {}, {{'decide','decide'}}}))
         )LUA")) == "LuaGrazer");
         const CClassInfo* descriptor = nullptr;
-        for (auto c : class_registry()) if (c->name().programmatic == "LuaGrazer") descriptor = c;
+        for (auto c : class_registry()) if (c->name().m_programmatic == "LuaGrazer") descriptor = c;
         CHECK(descriptor);
         auto object = descriptor->create();
         auto& native = dynamic_cast<LuaDecision&>(*object);

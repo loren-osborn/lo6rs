@@ -19,7 +19,7 @@ public:
     virtual CStreamBoundary boundary_contract() const noexcept {
         return {};
     }
-    virtual StreamPoolRequirement pool_requirement() const noexcept {
+    virtual StreamPoolRequirement poolRequirement() const noexcept {
         return StreamPoolRequirement::NONE;
     }
     // Custom sections consulted by this representation, independent of the
@@ -110,7 +110,7 @@ public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::BINARY_ONLY;
     }
-    StreamPoolRequirement pool_requirement() const noexcept override {
+    StreamPoolRequirement poolRequirement() const noexcept override {
         return StreamPoolRequirement::STRING_POOL;
     }
     void write(std::ostream& out, std::string_view value, const CContext& c,
@@ -140,8 +140,8 @@ public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::TEXT_COMPATIBLE;
     }
-    StreamPoolRequirement pool_requirement() const noexcept override {
-        return m_pInner->pool_requirement();
+    StreamPoolRequirement poolRequirement() const noexcept override {
+        return m_pInner->poolRequirement();
     }
     memory::Vector<std::string> section_dependencies() const override {
         return m_pInner->section_dependencies();

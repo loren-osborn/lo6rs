@@ -82,7 +82,7 @@ LO6RS_BEGIN_CLASS(Derived, "Derived") LO6RS_END_CLASS() int main() {
         session.follow("parent");
         CHECK(&session.inspect() == root.get());
         session.select(*child);
-        session.choose_object("parent", std::string_view("child"));
+        session.chooseObject("parent", std::string_view("child"));
         CHECK(child->parent.lock() == child);
         CHECK(session.undo() && child->parent.lock() == root);
         // Removing ordinary collection membership releases that owner. History
@@ -98,11 +98,11 @@ LO6RS_BEGIN_CLASS(Derived, "Derived") LO6RS_END_CLASS() int main() {
         list_editor.follow("parent");
         CHECK(member.use_count() == 2);
         CHECK(list_editor.back());
-        list_editor.erase_element("children", 0);
+        list_editor.eraseElement("children", 0);
         CHECK(holder->children.empty() && !lifetime.expired());
         CHECK(list_editor.undo() && holder->children[0] == member);
         CHECK(list_editor.redo() && holder->children.empty());
-        list_editor.clear_history();
+        list_editor.clearHistory();
         CHECK(member.use_count() == 1);
         member.reset();
         CHECK(lifetime.expired() && holder->parent.expired());

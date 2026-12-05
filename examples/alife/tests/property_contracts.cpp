@@ -5,8 +5,8 @@
 
 namespace alife {
 void test_prototype_retention() {
-    auto gate = wall_types().find_canonical_id("gate");
-    auto scout = living_types().find_canonical_id("scout");
+    auto gate = wall_types().findCanonicalId("gate");
+    auto scout = living_types().findCanonicalId("scout");
     require(!wall_types().resident(gate) && !living_types().resident(scout),
             "prototypes initially resident");
     {
@@ -29,7 +29,7 @@ void test_dynamic_properties() {
     configure_dynamic_properties({{"wall", resource_index_type<WallRef>()},
                                   {"label", string_type()},
                                   {"priority", integer_type<int>(0, 10)}});
-    auto gate = wall_types().find_canonical_id("gate");
+    auto gate = wall_types().findCanonicalId("gate");
     auto count = wall_types().count(gate);
     {
         Bookmark bookmark;
@@ -91,8 +91,8 @@ void test_packed_status() {
     game.creatures.push_back(c);
     editor::CSession edit;
     edit.select(*c);
-    edit.edit_bitfield_text("status", "behavior", "\"Rest\"");
-    edit.edit_bitfield_text("status", "modifier", "2");
+    edit.editBitfieldText("status", "behavior", "\"Rest\"");
+    edit.editBitfieldText("status", "modifier", "2");
     auto before = c->energy;
     step(game, level, grid(level));
     require(c->x == 3 && c->y == 3 && c->energy == before - 3,

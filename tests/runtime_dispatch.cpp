@@ -234,9 +234,9 @@ static int run() {
         metadata::CSnapshot snapshot;
         bool found = false;
         for (const auto* cls : snapshot.root().children.at(0)->children)
-            if (cls->programmatic == "Behavior")
+            if (cls->m_programmatic == "Behavior")
                 for (const auto* method : cls->children)
-                    if (method->programmatic == "score")
+                    if (method->m_programmatic == "score")
                         found = std::find(method->details.begin(), method->details.end(),
                                           "runtime override: required") != method->details.end();
         CHECK(found);

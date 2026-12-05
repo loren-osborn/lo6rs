@@ -4,7 +4,7 @@ void sections() {
     CStreamSectionPlan plan(
         {{"objects", {"classes", "strings"}}, {"strings", {}}, {"classes", {"strings"}}});
     CHECK(plan.read_order() == (memory::Vector<std::size_t>{1, 2, 0}));
-    CHECK(plan.finalization_order() == (memory::Vector<std::size_t>{0, 2, 1}));
+    CHECK(plan.finalizationOrder() == (memory::Vector<std::size_t>{0, 2, 1}));
     THROWS(CStreamSectionPlan({{"a", {"missing"}}}));
     THROWS(CStreamSectionPlan({{"a", {"b"}}, {"b", {"a"}}}));
     THROWS(CStreamSectionPlan({{"a", {}}, {"a", {}}}));

@@ -97,7 +97,7 @@ static void component_plan_once() {
     std::ostringstream again;
     f.write_graph(again, graph, caller);
     CHECK(envelope->queries == before + 3 && again.str() == out.str());
-    CHECK(!caller.has_representation_services() && !caller.has_traversal_services());
+    CHECK(!caller.hasRepresentationServices() && !caller.hasTraversalServices());
     CHECK(memory::any_cast<int>(caller.format_state) == 123);
     envelope->mode = static_cast<StreamGraphBodyMode>(99);
     std::istringstream invalid(out.str());

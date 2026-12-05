@@ -44,7 +44,7 @@ private:
         !Permanent && same_list_policy<Tag> == SameList::PROHIBITED;
     std::int32_t m_candidateHead = -1;
     std::size_t m_candidates{};
-    void unlink_candidate(std::int32_t i) noexcept {
+    void unlinkCandidate(std::int32_t i) noexcept {
         if constexpr (!Permanent) {
             auto& e = slot(i);
             if (!e.queued)
@@ -60,13 +60,13 @@ private:
             --m_candidates;
         }
     }
-    void update_candidate(std::int32_t i) noexcept {
+    void updateCandidate(std::int32_t i) noexcept {
         if constexpr (!Permanent) {
             auto& e = slot(i);
             // Non-cyclic catalogs track zero-count residents; cyclic catalogs
             // track every resident, regardless of its incoming reference count.
             if (!e.object || (track_candidates && e.count) || e.purging) {
-                unlink_candidate(i);
+                unlinkCandidate(i);
                 return;
             }
             if (e.queued)
@@ -80,7 +80,7 @@ private:
             ++m_candidates;
         }
     }
-    void validate_payload_dependencies(const T& payload) const
+    void validatePayloadDependencies(const T& payload) const
         requires std::derived_from<T, CObject>
     {
         visit_owned_resource_references(payload, [this](const CListBase& list, std::int32_t index) {
@@ -88,11 +88,11 @@ private:
             if (!resource)
                 throw std::logic_error("resource reference visitor reported a non-resource list");
             catalog_detail::check_dependency_between(*this, *resource);
-            if (!resource->valid_id(index) || !resource->count(index))
+            if (!resource->validId(index) || !resource->count(index))
                 throw std::logic_error("invalid retained resource dependency");
         });
     }
-    T& load_resource(std::int32_t i) {
+    T& loadResource(std::int32_t i) {
         catalog_detail::check_dependency(*this);
         auto& e = live(i);
         if (e.purging || m_purging)
@@ -117,9 +117,9 @@ private:
         if (!next)
             throw std::runtime_error("resource loader returned null");
         if constexpr (std::derived_from<T, CObject>)
-            validate_payload_dependencies(*next);
+            validatePayloadDependencies(*next);
         e.object = std::move(next);
-        update_candidate(i);
+        updateCandidate(i);
         return *e.object;
     }
     CEntry& slot(std::int32_t i) const {
@@ -163,7 +163,7 @@ private:
         objects.reserve(doomed.size());
         for (auto i : doomed) {
             auto& e = live(i);
-            unlink_candidate(i);
+            unlinkCandidate(i);
             e.purging = true;
             objects.push_back(std::move(e.object));
         }
@@ -215,12 +215,12 @@ public:
     bool sealed() const noexcept {
         return m_sealed;
     }
-    std::size_t purge_candidate_count() const noexcept
+    std::size_t purgeCandidateCount() const noexcept
         requires(track_candidates)
     {
         return m_candidates;
     }
-    std::size_t resident_count() const noexcept
+    std::size_t residentCount() const noexcept
         requires(!Permanent && !track_candidates)
     {
         return m_candidates;
@@ -231,32 +231,32 @@ public:
     std::size_t extent() const noexcept override {
         return m_entries.size();
     }
-    bool valid_id(std::int32_t i) const noexcept override {
+    bool validId(std::int32_t i) const noexcept override {
         return i >= 0 && static_cast<std::size_t>(i) < m_entries.size() &&
                m_entries[i]->count != deleted_refcount;
     }
     bool deleted(std::int32_t i) const {
         return slot(i).count == deleted_refcount;
     }
-    const CName& item_name(std::int32_t i) const override {
+    const CName& itemName(std::int32_t i) const override {
         return live(i).name;
     }
-    std::int32_t find_id(std::string_view s, bool human = false) const override {
+    std::int32_t findId(std::string_view s, bool human = false) const override {
         auto id = m_names.find(s, human);
-        if (!valid_id(id))
+        if (!validId(id))
             throw std::out_of_range("unknown resource name");
         return id;
     }
-    std::int32_t find_canonical_id(std::string_view name) const {
-        return find_id(name, true);
+    std::int32_t findCanonicalId(std::string_view name) const {
+        return findId(name, true);
     }
-    const std::vector<std::int32_t>& ordered_ids() const noexcept override {
+    const std::vector<std::int32_t>& orderedIds() const noexcept override {
         return m_names.order();
     }
     const CType& elementType() const noexcept override {
         return *m_pElement;
     }
-    const void* item_address(std::int32_t i) const override {
+    const void* itemAddress(std::int32_t i) const override {
         auto& e = live(i);
         if (e.loading)
             throw std::logic_error("resource not published");
@@ -282,8 +282,8 @@ public:
             throw std::logic_error("sealed static resource list");
         if (!load)
             throw std::invalid_argument("empty loader");
-        auto previous = m_names.canonical_slot(n.human);
-        if (m_names.contains_alias(n.programmatic) || (previous && valid_id(*previous)))
+        auto previous = m_names.canonicalSlot(n.m_human);
+        if (m_names.containsAlias(n.m_programmatic) || (previous && validId(*previous)))
             throw std::invalid_argument("duplicate resource name");
         if (!previous && m_entries.size() >= static_cast<std::size_t>(INT32_MAX))
             throw std::overflow_error("resource index exhausted");
@@ -334,15 +334,15 @@ public:
         if (e.purging || m_purging)
             throw std::logic_error("retain during purge");
         e.count = catalog_detail::increment_count(e.count);
-        update_candidate(i);
+        updateCandidate(i);
     }
     void release(std::int32_t i) override {
         auto& e = live(i);
         e.count = catalog_detail::decrement_count(e.count);
-        update_candidate(i);
+        updateCandidate(i);
     }
     T& get(std::int32_t i) {
-        return load_resource(i);
+        return loadResource(i);
     }
     [[nodiscard]] CResourceBorrow<CBasicResourceList> borrow(std::int32_t i) {
         return CResourceBorrow<CBasicResourceList>(*this, i);
@@ -352,12 +352,12 @@ public:
     }
     // Inspect reflected owned references without loading or altering the payload.
     // Useful after native edits made outside the loader's dependency scope.
-    void validate_dependencies(std::int32_t i) const
+    void validateDependencies(std::int32_t i) const
         requires std::derived_from<T, CObject>
     {
         auto& e = live(i);
         if (e.object)
-            validate_payload_dependencies(*e.object);
+            validatePayloadDependencies(*e.object);
     }
     /// Reclaim unreferenced residents, or unreachable resident cycles, without deleting IDs.
     std::size_t purge() override {

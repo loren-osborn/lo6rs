@@ -16,7 +16,7 @@ struct CCommandResult {
 class CCommandModel {
     CSession& m_session;
     CBackend* m_pBackend;
-    static std::size_t index_token(std::string_view token) {
+    static std::size_t indexToken(std::string_view token) {
         std::size_t index{};
         auto r = std::from_chars(token.data(), token.data() + token.size(), index);
         if (r.ec != std::errc{} || r.ptr != token.data() + token.size())
@@ -29,7 +29,7 @@ class CCommandModel {
             return path;
         while (true) {
             auto slash = token.find('/');
-            path.push_back(index_token(token.substr(0, slash)));
+            path.push_back(indexToken(token.substr(0, slash)));
             if (slash == std::string_view::npos)
                 return path;
             token.remove_prefix(slash + 1);
@@ -40,12 +40,12 @@ public:
     explicit CCommandModel(CSession& s, CBackend* pBackend = nullptr)
         : m_session(s), m_pBackend(pBackend) {}
     std::vector<std::string> rows() const {
-        std::vector<std::string> lines{std::string(m_session.inspect().classInfo().name().human)};
+        std::vector<std::string> lines{std::string(m_session.inspect().classInfo().name().m_human)};
         for (auto& f : m_session.fields()) {
             std::string line =
-                std::string(f.name.programmatic) + " (" + std::string(f.name.human) + ") = ";
+                std::string(f.name.m_programmatic) + " (" + std::string(f.name.m_human) + ") = ";
             try {
-                line += m_session.text(f.name.programmatic);
+                line += m_session.text(f.name.m_programmatic);
             } catch (const std::exception&) {
                 line += "<unavailable>";
             }
@@ -57,31 +57,31 @@ public:
         }
         for (auto& c : m_session.composites()) {
             std::string line =
-                std::string(c.name.programmatic) + " (" + std::string(c.name.human) + ") =";
+                std::string(c.name.m_programmatic) + " (" + std::string(c.name.m_human) + ") =";
             try {
-                for (auto& value : m_session.composite_text(c.name.programmatic))
+                for (auto& value : m_session.compositeText(c.name.m_programmatic))
                     line += " " + value;
             } catch (const std::exception&) {
                 line += " <unavailable>";
             }
             lines.push_back(std::move(line));
         }
-        for (auto& field : m_session.generic_fields())
+        for (auto& field : m_session.genericFields())
             if (!field.promoted)
                 lines.push_back("Unknown " + std::string(field.key) + " = " + field.value.render());
         std::string objects = "Objects:";
-        for (auto& id : m_session.object_names())
+        for (auto& id : m_session.objectNames())
             objects += " " + id;
         lines.push_back(std::move(objects));
         for (auto pList : list_registry()) {
-            std::string row = "List " + std::string(pList->name().human) + ":";
+            std::string row = "List " + std::string(pList->name().m_human) + ":";
             for (auto id : pList->ids())
-                row += " " + pList->item_name(id).human;
+                row += " " + pList->itemName(id).m_human;
             lines.push_back(std::move(row));
         }
         std::string methods = "Methods:";
         for (auto pM : m_session.inspect().classInfo().methods())
-            methods += " " + pM->name().programmatic;
+            methods += " " + pM->name().m_programmatic;
         lines.push_back(std::move(methods));
         return lines;
     }
@@ -109,29 +109,29 @@ public:
                 cmd >> n;
                 if (!m_pBackend)
                     throw std::logic_error("no interactive editor backend");
-                m_session.edit_composite_interactively(n, *m_pBackend);
+                m_session.editCompositeInteractively(n, *m_pBackend);
             } else if (op == "set-composite") {
                 cmd >> n;
-                m_session.edit_composite_text(n, cmd);
+                m_session.editCompositeText(n, cmd);
             } else if (op == "set") {
                 read_field_name();
                 std::string value;
                 std::getline(cmd >> std::ws, value);
-                m_session.edit_text(n, value);
+                m_session.editText(n, value);
             } else if (op == "set-generic" || op == "add-generic" || op == "erase-generic") {
                 read_field_name();
                 if (op == "erase-generic") {
                     cmd >> std::ws;
                     if (cmd.peek() != EOF)
                         throw std::invalid_argument("trailing erase input");
-                    m_session.erase_generic(n);
+                    m_session.eraseGeneric(n);
                 } else {
                     std::string value;
                     std::getline(cmd >> std::ws, value);
                     if (op == "add-generic")
                         m_session.add_generic_text(std::move(n), value);
                     else
-                        m_session.edit_generic_text(n, value);
+                        m_session.editGenericText(n, value);
                 }
             } else if (op == "set-at" || op == "insert-at" || op == "erase-at") {
                 std::string path, index, value;
@@ -141,33 +141,33 @@ public:
                 auto indices = path_token(path);
                 if (op == "set-at") {
                     std::getline(cmd >> std::ws, value);
-                    m_session.edit_path_text(n, indices, value);
+                    m_session.editPathText(n, indices, value);
                 } else {
                     if (!(cmd >> index))
                         throw std::invalid_argument("missing collection index");
-                    auto i = index_token(index);
+                    auto i = indexToken(index);
                     if (op == "insert-at") {
                         std::getline(cmd >> std::ws, value);
-                        m_session.insert_path_text(n, indices, i, value);
+                        m_session.insertPathText(n, indices, i, value);
                     } else {
                         cmd >> std::ws;
                         if (cmd.peek() != EOF)
                             throw std::invalid_argument("trailing erase input");
-                        m_session.erase_path(n, indices, i);
+                        m_session.erasePath(n, indices, i);
                     }
                 }
             } else if (op == "edit") {
                 read_field_name();
                 if (!m_pBackend)
                     throw std::logic_error("no interactive editor backend");
-                m_session.edit_interactively(n, *m_pBackend);
+                m_session.editInteractively(n, *m_pBackend);
             } else if (op == "follow") {
                 cmd >> n;
                 std::vector<std::size_t> path;
                 for (std::string token; cmd >> token;) {
-                    path.push_back(index_token(token));
+                    path.push_back(indexToken(token));
                 }
-                m_session.follow_path(n, path);
+                m_session.followPath(n, path);
             } else if (op == "select") {
                 cmd >> n;
                 m_session.select(n);

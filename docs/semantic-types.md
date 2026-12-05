@@ -68,7 +68,7 @@ Three concepts are intentionally independent:
 
 Native C++ constructors and class factories retain their existing initialization
 semantics. `CProperty::reset(object)`, `CType::resetValue(initialized_storage)`,
-`editor::CSession::reset(property)` and `insert_default(collection, index)` are
+`editor::CSession::reset(property)` and `insertDefault(collection, index)` are
 explicit uses of type defaults. The editor records reset and insertion in the
 ordinary undo history. Intentional dynamic properties reset to their registered
 type default with the same undo/redo contract; inferred unknown properties do
@@ -200,8 +200,8 @@ missing or invalid fields are rejected. Binary and Wire encode semantic fields i
 
 Register the native packed member with `LO6RS_PROPERTY` as usual. Existing
 serialized-value editors can display/edit the entire structured value. For a
-field-specific UI use `editor::CSession::bitfield_value`, `edit_bitfield` or
-`edit_bitfield_text`; the packed property is the transaction unit, so undo/redo
+field-specific UI use `editor::CSession::bitfield_value`, `editBitfield` or
+`editBitfieldText`; the packed property is the transaction unit, so undo/redo
 restores the whole prior value. No specific GUI backend is required. Automatic
 checkbox/dropdown widgets in every graphical backend are not yet implemented.
 
@@ -245,7 +245,7 @@ implement its own copy assignment by staging replacement collections (see
 ALife's `Genome`); an implicit container assignment is not portable.
 `CType::entries`, `composeEntries`, `mapSet`, `mapErase` and
 `mapRename` return snapshots or staged values. `editor::CSession` provides
-`set_map_entry`, `erase_map_entry` and `rename_map_key` with normal undo/redo.
+`setMapEntry`, `eraseMapEntry` and `renameMapKey` with normal undo/redo.
 Script values use arrays of `[key, value]` pairs, including nonstring keys.
 Mapped values participate in graph traversal, native-base discovery, embedded
 recovery and resource-reference visits; map keys are not mutable navigation

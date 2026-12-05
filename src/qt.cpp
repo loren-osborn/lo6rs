@@ -17,13 +17,13 @@ QString qtext(std::string_view s) {
 }
 } // namespace
 std::optional<std::string> CQtBackend::prompt(const CProperty& property, std::string_view current) {
-    return prompt_text(property.name().human, current);
+    return promptText(property.name().m_human, current);
 }
-std::optional<std::string> CQtBackend::prompt_inferred(const CReflectedPropertyView& property,
+std::optional<std::string> CQtBackend::promptInferred(const CReflectedPropertyView& property,
                                                       std::string_view current) {
-    return prompt_text(property.name().human, current);
+    return promptText(property.name().m_human, current);
 }
-std::optional<std::string> CQtBackend::prompt_text(std::string_view label,
+std::optional<std::string> CQtBackend::promptText(std::string_view label,
                                                   std::string_view current) {
     bool ok = false;
     auto result = QInputDialog::getText(QApplication::activeModalWidget(), qtext(label),
@@ -62,14 +62,14 @@ void CQtBackend::present(CSession& s) {
         QSignalBlocker block(tree);
         tree->clear();
         graph->clear();
-        title->setText(qtext(s.inspect().classInfo().name().human));
+        title->setText(qtext(s.inspect().classInfo().name().m_human));
         for (auto& f : s.fields()) {
             auto* item = new QTreeWidgetItem(tree);
-            item->setText(0, qtext(f.name.human));
-            item->setData(0, Qt::UserRole, qtext(f.name.programmatic));
+            item->setText(0, qtext(f.name.m_human));
+            item->setData(0, Qt::UserRole, qtext(f.name.m_programmatic));
             try {
-                item->setText(1, qtext(s.text(f.name.programmatic)));
-                if (s.editable(f.name.programmatic))
+                item->setText(1, qtext(s.text(f.name.m_programmatic)));
+                if (s.editable(f.name.m_programmatic))
                     item->setFlags(item->flags() | Qt::ItemIsEditable);
             } catch (const std::exception&) {
                 item->setText(1, "<unavailable>");
@@ -91,12 +91,12 @@ void CQtBackend::present(CSession& s) {
         auto key = item->data(0, Qt::UserRole).toString().toStdString();
         QSignalBlocker block(tree);
         if (col != 1) {
-            item->setText(0, qtext(reflected_property(CObjectView(s.inspect()), key).name().human));
+            item->setText(0, qtext(reflected_property(CObjectView(s.inspect()), key).name().m_human));
             return;
         }
         auto value = item->text(1).toStdString();
         try {
-            s.edit_text(key, value);
+            s.editText(key, value);
             status->clear();
         } catch (const std::exception& e) {
             status->setText(qtext(e.what()));

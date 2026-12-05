@@ -54,7 +54,7 @@ int main(int argc, char** argv) {
         editor.bind("root", root);
         editor.bind("target", target);
         editor.select(root);
-        editor.follow_path("neighbours", {0});
+        editor.followPath("neighbours", {0});
         editor.edit("weight", 9);
         editor.undo();
         if (target.weight != 7)

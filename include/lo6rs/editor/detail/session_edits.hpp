@@ -6,7 +6,7 @@
 
 namespace lo6rs::editor {
 inline void CSession::commit(const CProperty& p, memory::any next, bool composite) {
-    require_editable(p, composite);
+    requireEditable(p, composite);
     auto& o = selected();
     auto before = ::lo6rs::detail::copy_property_value(p, o);
     m_history.record({m_selected, &p, std::move(before), std::move(next)});
@@ -18,10 +18,10 @@ inline void CSession::edit_value(const CReflectedPropertyView& p, memory::any ne
     else if (p.dynamic()) {
         auto before = selected().dynamicSnapshot();
         auto after = before;
-        after.set(p.name().programmatic, next);
+        after.set(p.name().m_programmatic, next);
         commit_dynamic_structure(std::move(before), std::move(after));
     } else
-        edit_promoted(p.name().programmatic, next);
+        editPromoted(p.name().m_programmatic, next);
 }
 
 inline void CSession::commit_generic_structure(GenericSnapshot before, GenericSnapshot after) {
@@ -34,11 +34,11 @@ inline void CSession::commit_dynamic_structure(CDynamicPropertyBag before, CDyna
     m_history.record({m_selected, internal::CDynamicStructure{}, std::move(before), std::move(after)});
 }
 
-inline const auto& CSession::generic_fields() const {
+inline const auto& CSession::genericFields() const {
     return inspect().genericProperties();
 }
 
-inline void CSession::edit_generic_text(std::string_view key, std::string_view value) {
+inline void CSession::editGenericText(std::string_view key, std::string_view value) {
     auto& object = selected();
     auto pData = object.genericData();
     if (!pData)
@@ -56,7 +56,7 @@ inline void CSession::edit_generic_text(std::string_view key, std::string_view v
     m_history.record({m_selected, std::string(key), *item, std::move(next)});
 }
 
-inline void CSession::edit_promoted(std::string_view key, const memory::any& value) {
+inline void CSession::editPromoted(std::string_view key, const memory::any& value) {
     auto& object = selected();
     auto pData = object.genericData();
     if (!pData)
@@ -79,7 +79,7 @@ inline void CSession::add_generic_text(std::string key, std::string_view value) 
     commit_generic_structure(std::move(before), std::move(after));
 }
 
-inline void CSession::erase_generic(std::string_view key) {
+inline void CSession::eraseGeneric(std::string_view key) {
     auto before = serialization::generic_snapshot(selected());
     auto after = serialization::with_generic_erased(selected(), key);
     commit_generic_structure(std::move(before), std::move(after));
@@ -110,7 +110,7 @@ inline void CSession::erase_dynamic(std::string_view key) {
 inline std::string CSession::text(std::string_view n) const {
     auto p = reflected(n);
     std::ostringstream s;
-    p.type().write(s, p.address(), readable_format(), context());
+    p.type().write(s, p.address(), readableFormat(), context());
     return s.str();
 }
 
@@ -118,11 +118,11 @@ inline void CSession::edit(std::string_view n, memory::any next) {
     edit_value(reflected(n), std::move(next));
 }
 
-inline void CSession::edit_text(std::string_view n, std::string_view value) {
+inline void CSession::editText(std::string_view n, std::string_view value) {
     (void)selected();
     auto p = reflected(n);
     std::istringstream s{std::string(value)};
-    auto next = p.type().readValue(s, p.address(), readable_format(), context());
+    auto next = p.type().readValue(s, p.address(), readableFormat(), context());
     require_end(s);
     edit_value(p, std::move(next));
 }

@@ -27,7 +27,7 @@ public:
         auto i = static_cast<const Ref*>(pP)->index();
         if (i == null_resource_index && Ref::nullable)
             return;
-        if (!Ref::accessor().valid_id(i))
+        if (!Ref::accessor().validId(i))
             throw std::out_of_range("invalid resource reference");
     }
     std::int32_t listIndex(const memory::any& a) const override {

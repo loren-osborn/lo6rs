@@ -205,9 +205,9 @@ int main(int argc, char** argv) {
                 return 1;
         }
         if (master.purge() != 2 || demo::models().resident(soldier) ||
-            demo::textures().resident(texture) || !demo::models().valid_id(soldier))
+            demo::textures().resident(texture) || !demo::models().validId(soldier))
             return 1;
-        std::cout << "Payloads purged; model still registered: " << demo::models().valid_id(soldier)
+        std::cout << "Payloads purged; model still registered: " << demo::models().validId(soldier)
                   << '\n';
         return 0;
     } catch (const std::exception& e) {

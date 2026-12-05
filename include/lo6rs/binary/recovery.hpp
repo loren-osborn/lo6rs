@@ -40,7 +40,7 @@ inline bool supports_recovery(const CBinaryConfiguration& f, const CContext& c) 
            !f.resource_names && f.string_offsets == d.string_offsets && f.indices == d.indices &&
            f.collection_counts == d.collection_counts && f.integers == d.integers &&
            f.references == d.references && f.schemas == d.schemas && f.framing == d.framing &&
-           f.evolution == d.evolution && !f.describe_type && !f.custom_components() &&
+           f.evolution == d.evolution && !f.describe_type && !f.customComponents() &&
            f.extra_sections.empty() && f.section_order.empty() && !c.format_state.has_value() &&
            !dynamic_property_schema();
 }

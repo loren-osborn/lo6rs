@@ -90,18 +90,18 @@ public:
                 auto t = token(1);
                 if (command == "keys" && n == 2) {
                     Array keys;
-                    for (auto& key : session.generic_keys(t))
+                    for (auto& key : session.genericKeys(t))
                         keys.emplace_back(std::move(key));
                     return CValue(std::move(keys));
                 }
                 if (command == "get" && n == 3)
-                    return session.generic_get(t, text(2));
+                    return session.genericGet(t, text(2));
                 if (command == "set" && n == 4)
-                    session.generic_set(t, text(2), text(3));
+                    session.genericSet(t, text(2), text(3));
                 else if (command == "add" && n == 4)
-                    session.generic_add(t, text(2), text(3));
+                    session.genericAdd(t, text(2), text(3));
                 else if (command == "erase" && n == 3)
-                    session.generic_erase(t, text(2));
+                    session.genericErase(t, text(2));
                 else
                     break;
                 return CValue{};
@@ -109,9 +109,9 @@ public:
             break;
         case Operation::bitfield:
             if (n == 4 && text(0) == "get")
-                return session.get_bitfield(token(1), text(2), text(3));
+                return session.getBitfield(token(1), text(2), text(3));
             if (n == 6 && text(0) == "set") {
-                session.set_bitfield(token(1), text(2), text(3), value(4));
+                session.setBitfield(token(1), text(2), text(3), value(4));
                 return CValue{};
             }
             break;

@@ -19,7 +19,7 @@ template <class T, class Tag = T> class CList final : public CListBase {
     TypedType<T> m_pElement;
     bool m_genericEdits;
     const CEntry& entry(std::int32_t i) const {
-        if (!valid_id(i))
+        if (!validId(i))
             throw std::out_of_range("invalid list index");
         return *m_entries[static_cast<std::size_t>(i)];
     }
@@ -41,17 +41,17 @@ public:
                 r.push_back(static_cast<std::int32_t>(i));
         return r;
     }
-    bool valid_id(std::int32_t i) const noexcept override {
+    bool validId(std::int32_t i) const noexcept override {
         return i >= 0 && static_cast<std::size_t>(i) < m_entries.size() &&
                bool(m_entries[static_cast<std::size_t>(i)]);
     }
     bool valid(index_type i) const noexcept {
-        return valid_id(i.value());
+        return validId(i.value());
     }
-    const CName& item_name(std::int32_t i) const override {
+    const CName& itemName(std::int32_t i) const override {
         return entry(i).name;
     }
-    const void* item_address(std::int32_t i) const override {
+    const void* itemAddress(std::int32_t i) const override {
         return &entry(i).value;
     }
     const CType& elementType() const noexcept override {
@@ -63,23 +63,23 @@ public:
     T& at(index_type i) {
         return const_cast<T&>(std::as_const(*this).at(i));
     }
-    std::int32_t find_id(std::string_view n, bool human = false) const override {
+    std::int32_t findId(std::string_view n, bool human = false) const override {
         for (std::size_t i = 0; i < m_entries.size(); ++i)
             if (m_entries[i]) {
                 const auto& name = m_entries[i]->name;
-                if ((human ? name.human : name.programmatic) == n)
+                if ((human ? name.m_human : name.m_programmatic) == n)
                     return static_cast<std::int32_t>(i);
             }
         throw std::out_of_range("unknown list item: " + std::string(n));
     }
     index_type find(std::string_view n) const {
-        return index_type{find_id(n)};
+        return index_type{findId(n)};
     }
     index_type insert(CName n, T value) {
         n.validate();
         for (const auto& existing : m_entries)
             if (existing &&
-                (existing->name.programmatic == n.programmatic || existing->name.human == n.human))
+                (existing->name.m_programmatic == n.m_programmatic || existing->name.m_human == n.m_human))
                 throw std::invalid_argument("duplicate item name");
         if (m_entries.size() >= static_cast<std::size_t>(INT32_MAX))
             throw std::overflow_error("list index exhausted");
@@ -92,7 +92,7 @@ public:
     bool editable() const noexcept override {
         return m_genericEdits && std::is_copy_constructible_v<T> && std::is_copy_assignable_v<T>;
     }
-    std::int32_t insert_value(CName n, const memory::any& v) override {
+    std::int32_t insertValue(CName n, const memory::any& v) override {
         if (!editable())
             throw std::logic_error("read-only list");
         if constexpr (std::is_copy_constructible_v<T>)
@@ -100,12 +100,12 @@ public:
         else
             throw std::logic_error("noncopyable list value");
     }
-    void assign_item(std::int32_t id, const memory::any& v) override {
+    void assignItem(std::int32_t id, const memory::any& v) override {
         if (!editable())
             throw std::logic_error("read-only list");
         m_pElement->assignValue(&at(index_type{id}), v);
     }
-    void erase_id(std::int32_t id) override {
+    void eraseId(std::int32_t id) override {
         if (!editable())
             throw std::logic_error("read-only list");
         erase(index_type{id});

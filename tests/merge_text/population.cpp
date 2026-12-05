@@ -34,7 +34,7 @@ void population() {
     CHECK(encode_tree_section(population_views, f, inferred) == forest);
     editor::CSession session;
     session.select(*nested);
-    session.edit_promoted("Label", std::string("changed"));
+    session.editPromoted("Label", std::string("changed"));
     CHECK(nested->genericProperties()[0].promoted->get<std::string>() == "changed");
     CHECK(session.undo());
     CHECK(encode_tree_section(population_views, f, inferred) == forest);

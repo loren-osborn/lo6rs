@@ -52,7 +52,7 @@ session.present(ui);
 
 ### Readable codecs and backend selection
 
-`edit_text` uses the session's configured readable codec to decode a complete
+`editText` uses the session's configured readable codec to decode a complete
 value before validation and assignment. The default is `CText` when configured,
 otherwise the first configured human-readable format. Select another configured
 readable format through the third constructor argument:
@@ -99,13 +99,13 @@ collection commands also accept quoted names. Unpromoted fields remain in
 the generic interface. No default is inferred from samples, so reset and
 default insertion are not available for a promoted field. Native-property
 specialized editors do not receive a fabricated CProperty; a backend may
-implement `prompt_inferred` or use its ordinary inline text control.
+implement `promptInferred` or use its ordinary inline text control.
 See [unknown recovery](unknown-recovery.md#instance-level-typed-reflection).
 
 ### Nested editing and choices
 
-`edit_path("values", {1, 0}, lo6rs::memory::any(5))` edits the first child of the second
-collection element. `insert_element` and `erase_element` reconstruct a collection
+`editPath("values", {1, 0}, lo6rs::memory::any(5))` edits the first child of the second
+collection element. `insertElement` and `eraseElement` reconstruct a collection
 from typed values; fixed arrays reject resizing and optionals permit at most
 one element. Undo/redo stores complete property values rather than pointers into
 a vector that could be invalidated. Failed native assignments attempt restoration
@@ -113,13 +113,13 @@ from the previous snapshot; rollback failure is reported explicitly.
 
 | Operation | Contract |
 |---|---|
-| `list_choices` / `choose_list_item` | Enumerate valid named entries and select an ID (or `-1` when nullable). |
-| `object_choices` / `choose_object` | Enumerate compatible live bound objects and select an identity (or `std::nullopt` when nullable). |
+| `listChoices` / `chooseListItem` | Enumerate valid named entries and select an ID (or `-1` when nullable). |
+| `objectChoices` / `chooseObject` | Enumerate compatible live bound objects and select an identity (or `std::nullopt` when nullable). |
 | `inspect` / `selected` | Request const inspection or mutable access; expired views fail explicitly. |
 | `readOnly` | Report the current view's constness; following a const reference never grants mutable access. |
 
-`set_map_entry`, `erase_map_entry` and `rename_map_key` stage a replacement
-associative value. `bitfield_value`, `edit_bitfield` and `edit_bitfield_text`
+`setMapEntry`, `eraseMapEntry` and `renameMapKey` stage a replacement
+associative value. `bitfield_value`, `editBitfield` and `editBitfieldText`
 operate on a named bitfield member. The descriptor determines validation;
 changes participate in the same whole-property history as collection edits.
 
@@ -152,7 +152,7 @@ A callback receives the session, actual property and backend. It may decline
 when application context (for example a world viewport) is unavailable. The
 registry matches semantic type equality, not just native C++ representation.
 Overrides need not be defined inside native types. Use `CSession::edit` or
-`edit_text` for validation, retention and undo. `tests/editor_overrides.cpp`
+`editText` for validation, retention and undo. `tests/editor_overrides.cpp`
 covers each precedence tier and fallback.
 
 ### Registering an application editor
@@ -166,12 +166,12 @@ lo6rs::editor::CEditorRegistry registry;
 registry.property(actor.classInfo().property("health"),
     [](lo6rs::editor::CSession& edit, lo6rs::editor::CBackend&,
        const lo6rs::CProperty& property) {
-        edit.edit(property.name().programmatic, 100);
+        edit.edit(property.name().m_programmatic, 100);
         return true;
     });
 lo6rs::editor::CSession session(&backend, &registry);
 session.select(actor);
-session.edit_interactively("health", backend);
+session.editInteractively("health", backend);
 ```
 
 Here `backend` is an existing concrete backend. This example deliberately uses a typed edit so it also works without a readable codec. Real controls may ask for values or use application context rather than assign a fixed number. Route changes through the session for validation and undo. See `tests/editor_overrides.cpp` for a complete compiled precedence/fallback example.
@@ -195,10 +195,10 @@ The provider-failure sweep is in `tests/memory/editor_publication.cpp`.
 
 ## Navigating contained and smart-owned objects
 
-`CSession::follow` and `follow_path` can inspect inline reflected objects and
+`CSession::follow` and `followPath` can inspect inline reflected objects and
 `shared_ptr` / `weak_ptr` targets even if they have not been given a separate
 application binding. For example, `session.follow("position")` selects an inline
-reflected object, and `session.follow_path("children", {0})` selects the first
+reflected object, and `session.followPath("children", {0})` selects the first
 object in a collection. The usual property validation and undo apply to edits
 of the selected object. A const source view or const pointee produces a read-only
 selection. Existing explicit read-only bindings also continue to take precedence.
@@ -228,9 +228,9 @@ undo
 redo
 ```
 
-The equivalent typed APIs are `edit_path`, `insert_path` and `erase_path`, with
-`insert_element` / `erase_element` retained as top-level conveniences. The
-text APIs are `edit_path_text` and `insert_path_text`. An edit rebuilds the
+The equivalent typed APIs are `editPath`, `insertPath` and `erasePath`, with
+`insertElement` / `eraseElement` retained as top-level conveniences. The
+text APIs are `editPathText` and `insertPathText`. An edit rebuilds the
 enclosing value and uses the ordinary property setter once, so validation,
 resource retention, and undo/redo operate on the complete property. Fixed arrays
 can contain resizable collections but cannot themselves be resized. Malformed
@@ -270,7 +270,7 @@ inline subobject addresses. No general graph transaction/ownership guarantee is
 implied.
 
 History snapshots of retaining resource indices and shared pointers are actual
-owning values. `session.clear_history()` releases those references without
+owning values. `session.clearHistory()` releases those references without
 changing any live property; it does not purge resources. Call it before a
 level-transition purge if previous editor history should no longer pin assets.
 See `tests/editor_transactions.cpp` and `tests/resource_properties.cpp`.
@@ -308,7 +308,7 @@ session is constructed. A failed single edit still restores its prior value;
 a failed group still rolls back its reflected changes. Successful groups
 release their temporary snapshots, so they do not keep old assets or shared
 object targets alive for undo. Scratch capacity may be reused by later groups.
-`clear_history()` is harmless outside a transaction; undo/redo return `false`
+`clearHistory()` is harmless outside a transaction; undo/redo return `false`
 when nothing was retained. Nested transactions and reentrant mutation remain
 invalid under either policy. The same target lifetime and setter-side-effect
 limitations apply.
@@ -319,7 +319,7 @@ See `tests/editor_transactions.cpp`, `tests/dynamic_properties.cpp`,
 
 ## Explicit generic property membership
 
-In addition to changing an existing generic property's value, a writable object can gain or lose generic properties using `CSession::add_generic_text(key, value)` and `CSession::erase_generic(key)`. The common command model exposes `add-generic "Field Name" VALUE` and `erase-generic "Field Name"`; quoted names can contain spaces. A fresh object uses the session’s selected readable format if it supports generic values, while preserved objects keep their existing opaque format. With no readable format or generic-value support, this operation is rejected. New keys cannot shadow either native name spelling or the recorded serialized schema. Values are parsed and checked before mutation. The last generic field can be removed without allocating empty generic storage on an ordinary object; an unknown-class placeholder retains its original class identity and schema even with no generic fields.
+In addition to changing an existing generic property's value, a writable object can gain or lose generic properties using `CSession::add_generic_text(key, value)` and `CSession::eraseGeneric(key)`. The common command model exposes `add-generic "Field Name" VALUE` and `erase-generic "Field Name"`; quoted names can contain spaces. A fresh object uses the session’s selected readable format if it supports generic values, while preserved objects keep their existing opaque format. With no readable format or generic-value support, this operation is rejected. New keys cannot shadow either native name spelling or the recorded serialized schema. Values are parsed and checked before mutation. The last generic field can be removed without allocating empty generic storage on an ordinary object; an unknown-class placeholder retains its original class identity and schema even with no generic fields.
 
 With retained history enabled, membership operations retain a copy of the generic-data structure in undo history, so ordering, schema, unknown-class identity and header spellings are restored. They participate in existing grouped transactions alongside ordinary property edits. As with other editor history, application-native changes outside the session are not independent transactional operations. Adding/removing opaque fields is explicit and never guesses, rewrites or follows embedded references. A graph with opaque identity tokens must continue using the original graph context. See `tests/unknown.cpp` and `tests/unknown_classes.cpp`.
 
@@ -359,7 +359,7 @@ registry.composite(Creature::staticClassInfo(), {"position", "Position"},
                    {"x", "y"});
 editor::CSession session(nullptr, &registry);
 session.select(creature);
-session.edit_composite("position", {5, 7});
+session.editComposite("position", {5, 7});
 session.undo(); // restores both coordinates
 ```
 
@@ -370,7 +370,7 @@ registry and static class metadata must outlive the session. Base-class
 registrations apply to derived classes; use distinct control names within each
 inheritance family. The original five-tier single-property resolver is unchanged.
 
-`CSession::composites()` and `composite_text(name)` provide discovery and display.
+`CSession::composites()` and `compositeText(name)` provide discovery and display.
 `edit-composite NAME` uses common backend prompts by default; cancelling any
 prompt changes nothing. An optional fourth registration argument is a
 `CompositeControl`, a callable receiving `const CSession&` and `CBackend&` and
@@ -382,7 +382,7 @@ experimental GUI backends; custom graphical widgets remain application/backend
 work.
 
 All boxed values are validated before assignment. An optional final validation
-callback on `edit_composite` or `edit_composite_text` runs after the proposed
+callback on `editComposite` or `editCompositeText` runs after the proposed
 assignments within the same transaction, allowing the application to reject an
 invalid combination. It must not perform untracked mutation. A successful edit
 is one undo operation when history is retained; exceptions trigger existing rollback semantics. Undo and
@@ -393,7 +393,7 @@ See `tests/editor_presentation.cpp` for positive, rejection and cancellation cas
 ## Dynamic properties
 
 For a title with enabled dynamic properties, ordinary instance reflection and
-editor `edit`/`edit_text` include those fields. `reset` uses the registered
+editor `edit`/`editText` include those fields. `reset` uses the registered
 semantic type default and, with retained history, records an undoable dynamic-property edit; no native
 member descriptor is needed. Inferred fields still have no authoritative
 default and cannot be reset. The structural editor methods

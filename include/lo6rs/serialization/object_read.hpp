@@ -39,7 +39,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
         const auto& field_options = scoped ? *scoped : c;
         auto read = [&] {
             if (field.adapter)
-                staged.push_back(field.adapter->custom_stage(source, o, f, field_options));
+                staged.push_back(field.adapter->m_customStage(source, o, f, field_options));
             else {
                 auto pP = field.property;
                 auto v = pP->type().readValue(source, pP->address(o), f, field_options);
@@ -144,7 +144,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
             generic = std::make_unique<CGenericData>();
             generic->format = f.id;
             generic->opaque_context = opaque_context_key(f, c);
-            generic->graph_identity_context = c.has_read_identity_context();
+            generic->graph_identity_context = c.hasReadIdentityContext();
             generic->unknown_class_name = unknown_class;
             generic->unknown_base = unknown_base;
             generic->order = std::move(order);
@@ -172,7 +172,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                         if (!generic) {
                             generic = std::make_unique<CGenericData>();
                             generic->format = binary->opaque_format_id();
-                            generic->graph_identity_context = c.has_read_identity_context();
+                            generic->graph_identity_context = c.hasReadIdentityContext();
                             generic->stream_provenance = std::move(pProvenance);
                             generic->schema = field_schema(fields);
                             for (auto& key : *pBinaryOrder)

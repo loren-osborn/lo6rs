@@ -93,7 +93,7 @@ LO6RS_END_CLASS() LO6RS_BEGIN_CLASS(Other, "Other") LO6RS_END_CLASS() int main()
                   h.classInfo().method("scale_float").invoke(std::as_const(h), {4.0})) == 2.0);
         THROWS(h.classInfo().method("scale_int").invoke(h, {5.0}));
         auto& dmg = h.classInfo().method("damage");
-        CHECK(dmg.name().human == "Damage");
+        CHECK(dmg.name().m_human == "Damage");
         CHECK(dmg.parameters().size() == 1);
         CHECK(memory::any_cast<int>(dmg.invoke(h, {memory::any(5)})) == 70);
         CHECK(h.health == 70);

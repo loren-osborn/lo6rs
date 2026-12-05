@@ -58,7 +58,7 @@ public:
             if (string_boundary.kind == StreamBoundaryKind::SCHEMA_EXTENT)
                 throw CError("stream string requires an extent not supplied by its semantic API");
             m_dependencies[i] = m_strings[i]->section_dependencies();
-            switch (m_strings[i]->pool_requirement()) {
+            switch (m_strings[i]->poolRequirement()) {
             case StreamPoolRequirement::NONE:
                 break;
             case StreamPoolRequirement::STRING_POOL:
@@ -83,7 +83,7 @@ public:
     const CStreamIntegerCodec& integer() const noexcept {
         return *m_integers;
     }
-    bool needs_pool() const noexcept {
+    bool needsPool() const noexcept {
         return m_needsPool;
     }
     const auto& dependencies(StreamStringRole role) const {
@@ -104,7 +104,7 @@ public:
     CStreamValueSession(const CCompiledStreamValues& values, CStreamStringServices services = {},
                        StreamOpaquePolicy opaque = StreamOpaquePolicy::REJECT)
         : m_values(values), m_services(services), m_opaque(opaque) {
-        if (values.needs_pool() && (!services.pool || !services.indices))
+        if (values.needsPool() && (!services.pool || !services.indices))
             throw CError("missing stream session dictionary services");
     }
     const CStreamStringServices& services() const noexcept {

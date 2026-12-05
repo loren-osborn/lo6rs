@@ -75,7 +75,7 @@ public:
         // Reject declarations whose default or any enumerator cannot fit.
         (void)m_encode(type->defaultValue());
         for (auto& choice : type->choices())
-            (void)m_encode(type->enumValue(choice.programmatic));
+            (void)m_encode(type->enumValue(choice.m_programmatic));
     }
 };
 
@@ -95,7 +95,7 @@ class CBitfieldType final : public CNativeType<U> {
     }
     const CBitfieldField& field(std::string_view name) const {
         for (auto& f : m_fields)
-            if (f.m_member.name.programmatic == name)
+            if (f.m_member.name.m_programmatic == name)
                 return f;
         throw std::out_of_range("unknown bitfield member");
     }
@@ -116,8 +116,8 @@ public:
             if (m.offset + m.width > std::numeric_limits<U>::digits || (m_used & mask(f)))
                 throw std::invalid_argument("overlapping or out-of-range bitfield member");
             for (auto& previous : m_members)
-                if (previous.name.programmatic == m.name.programmatic ||
-                    previous.name.human == m.name.human)
+                if (previous.name.m_programmatic == m.name.m_programmatic ||
+                    previous.name.m_human == m.name.m_human)
                     throw std::invalid_argument("duplicate bitfield member name");
             m_used |= mask(f);
             m_default = put(m_default, f, m.type->defaultValue());
@@ -182,7 +182,7 @@ public:
         f.begin_write(s);
         for (auto& field : m_fields) {
             auto& m = field.m_member;
-            f.field_write(s, m.name.human);
+            f.field_write(s, m.name.m_human);
             m.type->writeValue(s, field.m_decode(value >> m.offset), f, child);
             f.field_end_write(s);
         }
@@ -204,7 +204,7 @@ public:
             while (auto name = f.next_field(s, child)) {
                 std::size_t i = 0;
                 while (i < m_fields.size() &&
-                       m_fields[i].m_member.name.human != std::string_view(*name))
+                       m_fields[i].m_member.name.m_human != std::string_view(*name))
                     ++i;
                 if (i == m_fields.size() || seen[i])
                     throw serialization::CError("unknown or duplicate bitfield field");
@@ -217,7 +217,7 @@ public:
                 throw serialization::CError("missing bitfield field");
         } else
             for (auto& field : m_fields) {
-                f.field_read(s, field.m_member.name.human);
+                f.field_read(s, field.m_member.name.m_human);
                 next = put(next, field, field.m_member.type->readDefault(s, f, child));
                 f.field_end_read(s);
             }

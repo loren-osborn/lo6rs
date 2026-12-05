@@ -35,13 +35,13 @@ class CSession {
     using GenericSnapshot = serialization::GenericSnapshot;
     /// Select a configured human-readable codec; prefer Text by default.
     static const serialization::CFormat* select_readable(const serialization::CFormat* pRequested);
-    const serialization::CFormat& readable_format() const;
+    const serialization::CFormat& readableFormat() const;
     /// Rebuild codec context from live identity bindings and caller format state.
     serialization::CContext context() const;
     const CProperty& property(std::string_view n) const;
     CReflectedPropertyView reflected(std::string_view name) const;
-    void require_editable(const CProperty& p, bool composite = false) const;
-    CEditorRegistry::CComposite composite_named(std::string_view name) const;
+    void requireEditable(const CProperty& p, bool composite = false) const;
+    CEditorRegistry::CComposite compositeNamed(std::string_view name) const;
     static void require_end(std::istream& in);
     /// Stage a complete native-property snapshot before assignment.
     void commit(const CProperty& p, memory::any next, bool composite = false);
@@ -52,10 +52,10 @@ class CSession {
     /// Rebuild a boxed nested value and commit the entire reflected property.
     template <class Edit>
     void modify_path(std::string_view name, std::span<const std::size_t> path, const Edit& edit);
-    std::pair<const CType*, const void*> locate_path(std::string_view name,
+    std::pair<const CType*, const void*> locatePath(std::string_view name,
                                                      std::span<const std::size_t> path) const;
     /// Prepare allocation and identity validation before publishing an owned object.
-    CObject& publish_owned(std::string id, std::shared_ptr<CObject> pObject);
+    CObject& publishOwned(std::string id, std::shared_ptr<CObject> pObject);
 
 public:
     explicit CSession(CBackend* pBackend = nullptr, CEditorRegistry* pEditors = nullptr,
@@ -85,8 +85,8 @@ public:
         return m_formatState;
     }
     /// Release all owning history snapshots. Not permitted during an edit.
-    void clear_history() {
-        m_history.clear_history();
+    void clearHistory() {
+        m_history.clearHistory();
     }
     bool undo() {
         return m_history.undo();
@@ -96,82 +96,82 @@ public:
     }
 
     // Native, dynamic and retained opaque property edits.
-    const auto& generic_fields() const;
+    const auto& genericFields() const;
     /// Replace retained opaque evidence using its originating format, dropping its promotion.
-    void edit_generic_text(std::string_view key, std::string_view value);
+    void editGenericText(std::string_view key, std::string_view value);
     /// Encode a typed edit using the originating format and preserve undo evidence.
-    void edit_promoted(std::string_view key, const memory::any& value);
+    void editPromoted(std::string_view key, const memory::any& value);
     /// Explicitly add an opaque field without inferring its type or object references.
     void add_generic_text(std::string key, std::string_view value);
-    void erase_generic(std::string_view key);
+    void eraseGeneric(std::string_view key);
     void add_dynamic(std::string_view key, std::string_view tag, const memory::any& value);
     void rename_dynamic(std::string_view key, std::string_view replacement);
     void erase_dynamic(std::string_view key);
     std::string text(std::string_view n) const;
     void edit(std::string_view n, memory::any next);
     /// Decode one complete property value in the selected readable format, then commit.
-    void edit_text(std::string_view n, std::string_view value);
+    void editText(std::string_view n, std::string_view value);
     /// Restore an authoritative default; inferred fields have no such default.
     void reset(std::string_view n);
     // Structured values and nested collection paths.
     memory::any bitfield_value(std::string_view n, std::string_view member) const;
-    void edit_bitfield(std::string_view n, std::string_view member, const memory::any& next);
-    void edit_bitfield_text(std::string_view n, std::string_view member, std::string_view text);
-    void set_map_entry(std::string_view n, const memory::any& key, const memory::any& value);
-    void erase_map_entry(std::string_view n, const memory::any& key);
-    void rename_map_key(std::string_view n, const memory::any& old_key, const memory::any& new_key);
-    void edit_path(std::string_view n, std::span<const std::size_t> path, const memory::any& next);
-    void edit_path(std::string_view n, std::initializer_list<std::size_t> path,
+    void editBitfield(std::string_view n, std::string_view member, const memory::any& next);
+    void editBitfieldText(std::string_view n, std::string_view member, std::string_view text);
+    void setMapEntry(std::string_view n, const memory::any& key, const memory::any& value);
+    void eraseMapEntry(std::string_view n, const memory::any& key);
+    void renameMapKey(std::string_view n, const memory::any& old_key, const memory::any& new_key);
+    void editPath(std::string_view n, std::span<const std::size_t> path, const memory::any& next);
+    void editPath(std::string_view n, std::initializer_list<std::size_t> path,
                    const memory::any& next);
-    void edit_element(std::string_view n, std::size_t index, const memory::any& next);
-    void insert_path(std::string_view n, std::span<const std::size_t> path, std::size_t index,
+    void editElement(std::string_view n, std::size_t index, const memory::any& next);
+    void insertPath(std::string_view n, std::span<const std::size_t> path, std::size_t index,
                      const memory::any& next);
-    void insert_path(std::string_view n, std::initializer_list<std::size_t> path, std::size_t index,
+    void insertPath(std::string_view n, std::initializer_list<std::size_t> path, std::size_t index,
                      const memory::any& next);
-    void erase_path(std::string_view n, std::span<const std::size_t> path, std::size_t index);
-    void erase_path(std::string_view n, std::initializer_list<std::size_t> path, std::size_t index);
-    void insert_element(std::string_view n, std::size_t index, const memory::any& next);
-    void erase_element(std::string_view n, std::size_t index);
-    void insert_default(std::string_view n, std::size_t index);
-    void edit_path_text(std::string_view n, std::span<const std::size_t> path,
+    void erasePath(std::string_view n, std::span<const std::size_t> path, std::size_t index);
+    void erasePath(std::string_view n, std::initializer_list<std::size_t> path, std::size_t index);
+    void insertElement(std::string_view n, std::size_t index, const memory::any& next);
+    void eraseElement(std::string_view n, std::size_t index);
+    void insertDefault(std::string_view n, std::size_t index);
+    void editPathText(std::string_view n, std::span<const std::size_t> path,
                         std::string_view text);
-    void insert_path_text(std::string_view n, std::span<const std::size_t> path, std::size_t index,
+    void insertPathText(std::string_view n, std::span<const std::size_t> path, std::size_t index,
                           std::string_view text);
     // Field presentation, specialized editors and composite controls.
-    bool try_specialized_editor(std::string_view name, CBackend& backend);
-    bool edit_interactively(std::string_view name, CBackend& backend);
-    bool edit_interactively(std::string_view name);
+    bool trySpecializedEditor(std::string_view name, CBackend& backend);
+    bool editInteractively(std::string_view name, CBackend& backend);
+    bool editInteractively(std::string_view name);
     void present();
     void present(CBackend& backend);
     /// Copy visible fields; snapshots retain provisional type descriptors.
     std::vector<CField> fields() const;
     bool editable(std::string_view name) const;
     std::vector<CEditorRegistry::CComposite> composites() const;
-    std::vector<std::string> composite_text(std::string_view name) const;
+    std::vector<std::string> compositeText(std::string_view name) const;
     /// Validate all values, then apply them as one transaction with optional post-validation.
-    void edit_composite(std::string_view name, const std::vector<memory::any>& values,
+    void editComposite(std::string_view name, const std::vector<memory::any>& values,
                         const std::function<void()>& validate = {});
     /// Decode all composite components before applying any edits.
-    void edit_composite_text(std::string_view name, std::istream& input,
+    void editCompositeText(std::string_view name, std::istream& input,
                              const std::function<void()>& validate = {});
     /// Use the registered control or prompt each component; canceled values are not committed.
-    bool edit_composite_interactively(std::string_view name, CBackend& backend);
+    bool editCompositeInteractively(std::string_view name, CBackend& backend);
     // Object bindings, ownership and navigation.
     /// Bind a live view to a unique identity; an expired binding may be reused.
     void bind_view(std::string id, CObjectView view);
     void bind(std::string id, CObject& o);
     void bind(std::string id, const CObject& o);
-    std::vector<std::string> object_names() const;
+    std::vector<std::string> objectNames() const;
     /// Construct a registered class, bind it, and select it as a session-owned object.
     CObject& create(std::string_view class_name, std::string id);
     /// Copy reflected, dynamic and preserved generic state; do not clone reference targets.
     CObject& duplicate(std::string id);
-    std::vector<std::pair<std::int32_t, CName>> list_choices(std::string_view n) const;
-    void choose_list_item(std::string_view n, std::int32_t id);
-    std::vector<std::string> object_choices(std::string_view n) const;
-    void choose_object(std::string_view n, std::optional<std::string_view> id);
+    std::vector<std::pair<std::int32_t, CName>> listChoices(std::string_view n) const;
+    void chooseListItem(std::string_view n, std::int32_t id);
+    std::vector<std::string> objectChoices(std::string_view n) const;
+    void chooseObject(std::string_view n, std::optional<std::string_view> id);
     /// Select a live view and retain the previous live selection in navigation history.
-    void select_view(CObjectView view);
+    void selectView(CObjectView view);
     void select(CObject& o);
     void select(const CObject& o);
     void select(std::string_view id);
@@ -181,8 +181,8 @@ public:
     /// Return to the most recent still-live selection, if any.
     bool back();
     /// Follow a live native object reference, preserving all read-only restrictions.
-    void follow_path(std::string_view n, std::span<const std::size_t> path);
-    void follow_path(std::string_view n, std::initializer_list<std::size_t> path);
+    void followPath(std::string_view n, std::span<const std::size_t> path);
+    void followPath(std::string_view n, std::initializer_list<std::size_t> path);
     void follow(std::string_view n);
     /// Invoke a reflected method outside grouped edits; arbitrary side effects are not recorded.
     memory::any invoke(std::string_view n, const std::vector<memory::any>& args);

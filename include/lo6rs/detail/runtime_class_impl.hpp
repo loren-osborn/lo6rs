@@ -33,12 +33,12 @@ class CRuntimeDefinedClass final : public CClassInfo {
         if (parent())
             for (const auto* method : parent()->methods())
                 if (method->is_runtime_extensible() &&
-                    &this->method(method->name().programmatic) != method)
+                    &this->method(method->name().m_programmatic) != method)
                     throw std::invalid_argument("runtime class shadows native override contract");
         for (const auto* method : methods())
             if (method->requires_runtime_implementation() && !find_implementation(*method))
                 throw std::invalid_argument("missing required runtime method: " +
-                                            std::string(method->name().programmatic));
+                                            std::string(method->name().m_programmatic));
     }
     void validateRuntimeInstance(CObject& object) const override {
         if (!dynamic_cast<detail::CRuntimePropertyAccess*>(&object))
@@ -237,7 +237,7 @@ void install_method_bridges(CClassInfo& builder, std::initializer_list<std::stri
                   "generated bridge missing a native abstract method");
     // Check the complete effective contract even if construction is unavailable.
     for (auto method : builder.methods()) {
-        const auto& key = method->name().programmatic;
+        const auto& key = method->name().m_programmatic;
         const bool covered = std::find(keys.begin(), keys.end(), key) != keys.end() ||
                              CGeneratedBridgeLayers<Native>::contains(key);
         if (method->is_runtime_extensible() && !covered)

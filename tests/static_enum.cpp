@@ -38,13 +38,13 @@ int main() {
     try {
         auto type = enum_type(labels);
         CHECK(type == enum_type(labels));
-        CHECK(type->choices()[0].programmatic == "patrol" && type->choices()[1].human == "Idle");
+        CHECK(type->choices()[0].m_programmatic == "patrol" && type->choices()[1].m_human == "Idle");
         Actor a;
         editor::CSession edit;
         edit.select(a);
-        edit.edit_text("mode", "\"On Patrol\"");
+        edit.editText("mode", "\"On Patrol\"");
         CHECK(a.mode == Mode::patrol && edit.undo() && a.mode == Mode::idle);
-        THROWS(edit.edit_text("mode", "\"patrol\""));
+        THROWS(edit.editText("mode", "\"patrol\""));
         a.mode = Mode::attack;
         for (auto f : serialization::formats()) {
             std::stringstream out;

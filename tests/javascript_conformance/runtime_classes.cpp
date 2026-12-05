@@ -96,7 +96,7 @@ void script_class_declarations() {
     engine->bind_host_callable("defineClass", [declarations](const Array& args) -> CValue {
         if (args.size() != 1)
             throw std::invalid_argument("expected one declaration");
-        return std::string(declarations->define(std::get<Array>(args.front())).name().programmatic);
+        return std::string(declarations->define(std::get<Array>(args.front())).name().m_programmatic);
     });
     CHECK(std::get<std::string>(engine->evaluate(R"JS(
         function chooseHunt(self, energy) { return self.enabled && energy < self.threshold ? 1 : 2; }
@@ -110,9 +110,9 @@ void script_class_declarations() {
     const CClassInfo* hunter = nullptr;
     const CClassInfo* grazer = nullptr;
     for (auto cls : class_registry()) {
-        if (cls->name().programmatic == "DeclaredHunter")
+        if (cls->name().m_programmatic == "DeclaredHunter")
             hunter = cls;
-        if (cls->name().programmatic == "DeclaredGrazer")
+        if (cls->name().m_programmatic == "DeclaredGrazer")
             grazer = cls;
     }
     CHECK(hunter && grazer);

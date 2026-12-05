@@ -116,7 +116,7 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
         auto write = [&](std::ostream& target) {
             auto value = [&] {
                 if (field.adapter)
-                    field.adapter->custom_write(target, o, f, field_options);
+                    field.adapter->m_customWrite(target, o, f, field_options);
                 else
                     field.property->type().write(target, field.property->address(o), f,
                                                  field_options);

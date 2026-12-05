@@ -19,7 +19,7 @@ std::shared_ptr<Game> cooperative_demo() {
     auto donor = memory::make_shared<CooperativeCreature>();
     auto recipient = memory::make_shared<CooperativeCreature>();
     for (auto& member : {donor, recipient}) {
-        member->set_type(living_types().find_canonical_id("grazer"));
+        member->set_type(living_types().findCanonicalId("grazer"));
         member->id = game->next_id++;
         member->x = member->id + 1;
         member->y = 3;
@@ -46,8 +46,8 @@ std::shared_ptr<Game> genome_demo() {
     place<Food>(*game->level, 6, 6);
     game->baseline = *clone_level(*game->level);
     auto founder = memory::make_shared<GeneticCreature>();
-    founder->set_type(living_types().find_canonical_id("grazer"));
-    founder->genome.preferences["affinity"].emplace_back(living_types().find_canonical_id("scout"));
+    founder->set_type(living_types().findCanonicalId("grazer"));
+    founder->genome.preferences["affinity"].emplace_back(living_types().findCanonicalId("scout"));
     founder->id = game->next_id++;
     founder->x = founder->y = 3;
     founder->energy = 70;

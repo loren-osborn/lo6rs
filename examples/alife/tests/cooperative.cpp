@@ -6,7 +6,7 @@
 namespace alife {
 void test_cooperative_colony() {
     std::cerr << "cooperative acceptance: small colony setup\n";
-    const auto grazer_id = living_types().find_canonical_id("grazer");
+    const auto grazer_id = living_types().findCanonicalId("grazer");
     const auto retained = living_types().count(grazer_id);
     {
         auto game = cooperative_demo();
@@ -17,7 +17,7 @@ void test_cooperative_colony() {
             std::cerr << "cooperative acceptance: editor operations\n";
             editor::CSession edit;
             edit.select(*donor);
-            edit.erase_map_entry("allies", recipient->id);
+            edit.eraseMapEntry("allies", recipient->id);
             require(donor->allies.empty() && edit.undo() &&
                         donor->allies.at(recipient->id).lock() == recipient,
                     "ally editor undo lost identity");

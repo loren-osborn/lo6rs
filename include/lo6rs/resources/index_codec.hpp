@@ -18,7 +18,7 @@ template <auto A, bool N, class O, class F> struct CCodec<resources::CResourceIn
         };
     static_assert(custom_write == custom_read, "resource name mapping requires paired hooks");
     static bool use_human_name(const CContext& c) {
-        if constexpr (requires { A().find_canonical_id(std::string_view{}); })
+        if constexpr (requires { A().findCanonicalId(std::string_view{}); })
             return !c.legacy_resource_name_domain || F::human_readable;
         else
             return !custom_write && F::human_readable; // class descriptors keep dual names
@@ -27,7 +27,7 @@ template <auto A, bool N, class O, class F> struct CCodec<resources::CResourceIn
         std::string n;
         if (r) {
             auto& name = r.name();
-            n = use_human_name(c) ? name.human : name.programmatic;
+            n = use_human_name(c) ? name.m_human : name.m_programmatic;
         } else if constexpr (!N)
             throw CError("empty nonnullable resource reference");
         if constexpr (custom_write) {
@@ -62,7 +62,7 @@ template <auto A, bool N, class O, class F> struct CCodec<resources::CResourceIn
             else
                 return Ref(resources::null_resource_index);
         }
-        return Ref(A().find_id(n, use_human_name(c)));
+        return Ref(A().findId(n, use_human_name(c)));
     }
 };
 } // namespace lo6rs::serialization

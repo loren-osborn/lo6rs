@@ -181,9 +181,9 @@ void check_defaults(const CClassInfo& hunter, const CClassInfo& grazer) {
     metadata::CSnapshot snapshot;
     bool found = false;
     for (const auto* cls : snapshot.root().children.at(0)->children)
-        if (cls->programmatic == "HunterLayout")
+        if (cls->m_programmatic == "HunterLayout")
             for (const auto* prop : cls->children)
-                if (prop->programmatic == "aggression")
+                if (prop->m_programmatic == "aggression")
                     found = std::find(prop->details.begin(), prop->details.end(),
                                       "storage: runtime") != prop->details.end();
     CHECK(found);

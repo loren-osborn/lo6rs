@@ -125,19 +125,19 @@ int main() {
         typed_session.select(typed_copy);
         auto fields = typed_session.fields();
         CHECK(fields.size() == 2);
-        CHECK(fields[0].name.programmatic == "Extra" && fields[0].type->equals(*floating));
-        CHECK(fields[1].name.programmatic == "Nested" && fields[1].type->equals(*collection));
+        CHECK(fields[0].name.m_programmatic == "Extra" && fields[0].type->equals(*floating));
+        CHECK(fields[1].name.m_programmatic == "Nested" && fields[1].type->equals(*collection));
         CHECK(fields[0].inferred && fields[0].type_owner == floating);
         CHECK(typed_session.editable("Extra"));
         auto inferred = reflected_property(CObjectView(typed_copy), "Extra");
         CHECK(inferred.inferred() && !inferred.native_property());
-        CHECK(inferred.inferred_definition() ==
+        CHECK(inferred.inferredDefinition() ==
               typed_copy.genericData()->unknown_definitions->find("Extra"));
         CHECK(memory::any_cast<double>(inferred.boxed()) == 12.0);
         CHECK(reflected_properties(CObjectView(typed.at(2))).empty());
         THROWS(reflected_property(CObjectView(typed_copy), "Mixed"));
         THROWS(typed_session.reset("Extra"));
-        THROWS(typed_session.insert_default("Nested", 0));
+        THROWS(typed_session.insertDefault("Nested", 0));
         auto native = reflected_property(CObjectView(typed.at(4)), "value");
         CHECK(!native.inferred() && native.native_property() &&
               memory::any_cast<int>(native.boxed()) == 1);
@@ -152,10 +152,10 @@ int main() {
         std::istringstream prompt_input("17.5\n");
         std::ostringstream prompt_output;
         editor::CStreamBackend stream(prompt_input, prompt_output);
-        CHECK(typed_session.edit_interactively("Extra", stream));
+        CHECK(typed_session.editInteractively("Extra", stream));
         CHECK(memory::any_cast<double>(inferred.boxed()) == 17.5);
         CHECK(typed_session.undo());
-        typed_session.edit_element("Nested", 1, 7);
+        typed_session.editElement("Nested", 1, 7);
         CHECK(typed_copy.genericProperties()[1].promoted->get<std::vector<int>>()[1] == 7);
         CHECK(typed_session.undo());
         scripting::CSession script;
@@ -168,7 +168,7 @@ int main() {
         CHECK(std::get<double>(script.get(token, "Extra")) == 12.0);
         script.set(token, "Extra", 13.0);
         CHECK(typed_copy.genericProperties()[0].promoted->get<double>() == 13.0);
-        typed_session.edit_text("Extra", "12");
+        typed_session.editText("Extra", "12");
         CHECK(typed_session.undo());
         // Restore exact original spelling before the existing undo checks.
         typed_copy = dynamic_cast<CUnknownObject&>(typed.at(0));
@@ -178,7 +178,7 @@ int main() {
         CHECK(assigned.genericProperties()[0].value.render() == "0012 \t");
         bool invalid_edit = false;
         try {
-            typed_session.edit_promoted("Extra", std::string("wrong type"));
+            typed_session.editPromoted("Extra", std::string("wrong type"));
         } catch (const memory::bad_any_cast&) {
             invalid_edit = true;
         }
@@ -188,7 +188,7 @@ int main() {
         CHECK(typed_copy.genericProperties()[0].promoted->get<double>() == 12.0);
         CHECK(typed_session.redo());
         CHECK(typed_copy.genericProperties()[0].promoted->get<double>() == 42.25);
-        typed_session.edit_generic_text("Extra", "not_a_number");
+        typed_session.editGenericText("Extra", "not_a_number");
         CHECK(!typed_copy.genericProperties()[0].promoted);
         THROWS(inferred.boxed());
         THROWS(inferred.assign(9.0));
@@ -201,7 +201,7 @@ int main() {
         CHECK(typed_session.undo());
         CHECK(memory::any_cast<double>(inferred.boxed()) == 42.25);
         typed_session.select(typed.at(0));
-        typed_session.edit_promoted("Extra", 51.5);
+        typed_session.editPromoted("Extra", 51.5);
         std::ostringstream edited_export;
         write_graph(edited_export, typed, format<CLegacyText>(), promoting);
         auto reconstructed = read_with(edited_export.str(), promoting);
@@ -228,7 +228,7 @@ int main() {
         CHECK(copied.genericData()->unknown_definitions == definition);
         editor::CSession session(nullptr, nullptr, &format<CLegacyText>());
         session.select(copied);
-        session.edit_generic_text("Extra", "42");
+        session.editGenericText("Extra", "42");
         CHECK(copied.genericProperties()[0].value.render() == "42");
         CHECK(survivor->genericProperties()[0].value.render() == "0012 \t");
         CHECK(session.undo());

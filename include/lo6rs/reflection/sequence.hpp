@@ -92,7 +92,7 @@ public:
         auto sequence = serialization::detail::sequence_reader(s, f, c.max_collection, c);
         auto& target = *static_cast<std::vector<T, A>*>(pP);
         std::vector<T, A> next(target.get_allocator());
-        next.reserve(sequence.reserve_hint());
+        next.reserve(sequence.reserveHint());
         while (sequence.next()) {
             sequence.begin_item();
             next.emplace_back(memory::any_cast<T>(m_pElement->readDefault(s, f, child)));

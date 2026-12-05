@@ -31,7 +31,7 @@ CContext context(bool canonical, bool legacy_level) {
 #endif
         if (behavior_host && dynamic_cast<const CRuntimeDefinedClass*>(&t) &&
             t.isA(Creature::staticClassInfo()) &&
-            behavior_definition(t.name().programmatic, false))
+            behavior_definition(t.name().m_programmatic, false))
             return true;
         return &t == &Level::staticClassInfo() || &t == &Wall::staticClassInfo() ||
                &t == &Food::staticClassInfo() || &t == &Hazard::staticClassInfo() ||

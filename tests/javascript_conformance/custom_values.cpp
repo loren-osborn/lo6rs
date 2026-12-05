@@ -38,7 +38,7 @@ void custom_values(TestEngine& js) {
     THROWS(custom.evaluate("lo6rsGeneric.erase(readonly,'Future field')"));
     THROWS(custom.evaluate("lo6rsGeneric.add(readonly,'Extra','5')"));
     THROWS(custom.evaluate("lo6rsGeneric.get({},'Future field')"));
-    CHECK(session.generic_get(session.bind(marker), "Future field") == "[1; 2;]");
+    CHECK(session.genericGet(session.bind(marker), "Future field") == "[1; 2;]");
     CHECK(std::get<std::string>(custom.evaluate("lo6rsGeneric.set(marker,'Future field','42'); "
                                                 "lo6rsGeneric.get(marker,'Future field')")) ==
           "42");

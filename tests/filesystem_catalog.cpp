@@ -55,8 +55,8 @@ int main() {
         StaticResourceList<int, Tag> list({"files", "Files"});
         auto ids = discover_directory(list, root, name, load, true);
         CHECK(ids == std::vector<std::int32_t>({0, 1, 2}) && loads == 0);
-        CHECK(list.find_id("a.res") == 0 && list.find_id("sub/b.res") == 1 &&
-              list.find_id("z.res") == 2);
+        CHECK(list.findId("a.res") == 0 && list.findId("sub/b.res") == 1 &&
+              list.findId("z.res") == 2);
         CHECK(!list.resident(0) && !list.resident(1) && !list.resident(2));
         list.seal();
         CHECK(list.get(1) == 2 && loads == 1);
@@ -76,8 +76,8 @@ int main() {
         };
         auto canonical_ids = discover_directory(canonical, root, canonical_name, load, true);
         CHECK(canonical_ids.size() == 3 && loads == 2);
-        const auto canonical_id = canonical.find_canonical_id("Art/sub/b.res");
-        THROWS(canonical.find_canonical_id("art/sub/b.res"));
+        const auto canonical_id = canonical.findCanonicalId("Art/sub/b.res");
+        THROWS(canonical.findCanonicalId("art/sub/b.res"));
         THROWS(discover_directory(canonical, root, canonical_name, load, true));
         canonical.erase(canonical_id);
         auto only_b = [](const std::filesystem::path& relative) -> std::optional<std::string> {
@@ -101,7 +101,7 @@ int main() {
         CHECK(duplicate.size() == 0);
         auto invalid = [](const std::filesystem::path&) -> std::optional<CName> {
             CName n{"valid", "Valid"};
-            n.human.clear();
+            n.m_human.clear();
             return n;
         };
         THROWS(discover_directory(duplicate, root, invalid, load));
@@ -118,8 +118,8 @@ int main() {
         CHECK(duplicate.size() == 0);
         // File removal after discovery is a load failure, not an identity change.
         std::filesystem::remove(root / "z.res");
-        THROWS(flat.get(flat.find_id("z.res")));
-        CHECK(!flat.resident(flat.find_id("z.res")) && flat.size() == 2);
+        THROWS(flat.get(flat.findId("z.res")));
+        CHECK(!flat.resident(flat.findId("z.res")) && flat.size() == 2);
         // Resource provenance can be attached to an application file loader.
         using namespace lo6rs::localization;
         DynamicResourceList<CLocalizedString, Tag> strings({"localized", "Localized"});

@@ -13,7 +13,7 @@ template <class E>
     requires std::is_enum_v<E>
 struct CEnumLabel {
     E value;
-    std::string_view programmatic, human;
+    std::string_view m_programmatic, m_human;
 };
 
 template <class E, std::size_t N>
@@ -26,11 +26,11 @@ public:
         static_assert(N != 0, "empty static enum labels");
         for (std::size_t i = 0; i < N; ++i) {
             const auto& a = m_entries[i];
-            if (a.programmatic.empty() || a.human.empty())
+            if (a.m_programmatic.empty() || a.m_human.empty())
                 throw "empty static enum name";
             for (std::size_t j = 0; j < i; ++j) {
                 const auto& b = m_entries[j];
-                if (a.value == b.value || a.programmatic == b.programmatic || a.human == b.human)
+                if (a.value == b.value || a.m_programmatic == b.m_programmatic || a.m_human == b.m_human)
                     throw "duplicate static enum label";
             }
         }
@@ -49,14 +49,14 @@ public:
     }
     constexpr std::optional<E> find(std::string_view name, bool human = false) const noexcept {
         for (auto& e : m_entries)
-            if ((human ? e.human : e.programmatic) == name)
+            if ((human ? e.m_human : e.m_programmatic) == name)
                 return e.value;
         return std::nullopt;
     }
     constexpr std::optional<std::string_view> name(E value, bool human = false) const noexcept {
         for (auto& e : m_entries)
             if (e.value == value)
-                return human ? e.human : e.programmatic;
+                return human ? e.m_human : e.m_programmatic;
         return std::nullopt;
     }
 };

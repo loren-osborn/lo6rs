@@ -455,14 +455,14 @@ provider as well. `translate()` still returns an ordinary `std::string`, and
 the serialized key/translation representation is unchanged. See
 [localization.md](localization.md) for the accessor migration note.
 
-Reflection `CName::programmatic` and `CName::human` now own `memory::String`
+Reflection `CName::m_programmatic` and `CName::m_human` now own `memory::String`
 values, constructed from string views; resource/class catalog lookup keys
 use the same allocator. Preserved `CGenericValue::spelling`, `CGenericProperty`
 keys and header spellings, `CGenericData` schema/order/class-name/format text,
 and `CObjectLayout` text and keys also use provider-backed storage. Their
 collections use provider-aware containers. This preserves serialization
 representations while changing source-level member types: use
-`std::string_view(name.human)` for borrowed text, `std::string(name.human)`
+`std::string_view(name.m_human)` for borrowed text, `std::string(name.m_human)`
 for an ordinary owning copy, and `auto` or the documented `memory::Vector`
 for generic field collections. `CGenericProperty` and `CFieldLayout` accept
 string views and copy their text. Native format callbacks and public

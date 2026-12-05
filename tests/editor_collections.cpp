@@ -33,18 +33,18 @@ int main() {
         editor::CSession s;
         s.select(g);
         editor::CCommandModel commands(s);
-        s.insert_path("rows", {1}, 1, 8);
+        s.insertPath("rows", {1}, 1, 8);
         CHECK(g.rows == Matrix({{1, 2}, {3, 8, 4}}));
-        s.erase_path("rows", {0}, 0);
+        s.erasePath("rows", {0}, 0);
         CHECK(g.rows == Matrix({{2}, {3, 8, 4}}));
         CHECK(s.undo() && g.rows[0] == Row({1, 2}));
         CHECK(s.undo() && g.rows[1] == Row({3, 4}));
         CHECK(s.redo() && g.rows[1] == Row({3, 8, 4}));
-        THROWS(s.insert_path("rows", {1}, 1, 11));
-        THROWS(s.erase_path("rows", {9}, 0));
-        THROWS(s.erase_path("fixed", {}, 0));
+        THROWS(s.insertPath("rows", {1}, 1, 11));
+        THROWS(s.erasePath("rows", {9}, 0));
+        THROWS(s.erasePath("fixed", {}, 0));
         CHECK(g.rows == Matrix({{1, 2}, {3, 8, 4}}));
-        s.insert_path("fixed", {0}, 2, 9);
+        s.insertPath("fixed", {0}, 2, 9);
         CHECK(g.fixed[0] == Row({5, 6, 9}));
         CHECK(commands.execute("set-at rows 0/1 7").message.empty() && g.rows[0] == Row({1, 7}));
         CHECK(commands.execute("insert-at rows 1 0 5").message.empty() &&

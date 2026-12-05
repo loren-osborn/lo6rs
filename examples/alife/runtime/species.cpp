@@ -34,7 +34,7 @@ ScriptSpeciesHost::ScriptSpeciesHost(const fs::path& script)
             require(args.size() == 1, "expected one species declaration");
             const auto& cls = active->declarations.define(std::get<Array>(args.front()));
             active->species.push_back(&cls);
-            return std::string(cls.name().programmatic);
+            return std::string(cls.name().m_programmatic);
         });
     require(fs::file_size(script) <= (1u << 20), "species script too large");
     std::ifstream input(script, std::ios::binary);
@@ -55,7 +55,7 @@ bool ScriptSpeciesHost::allows(const CClassInfo& cls) const {
 }
 const CClassInfo& ScriptSpeciesHost::find(std::string_view name) const {
     for (auto cls : registration_->species)
-        if (cls->name().programmatic == name)
+        if (cls->name().m_programmatic == name)
             return *cls;
     throw std::invalid_argument("species not declared by the supplied script");
 }

@@ -51,7 +51,7 @@ int main() {
         CHECK(owner.direct.value == 7);
         CHECK(session.undo() && owner.direct.value == 5);
         CHECK(session.back());
-        session.follow_path("children", {0});
+        session.followPath("children", {0});
         CHECK(&session.inspect() == &owner.children[0]);
         session.edit("value", 8);
         CHECK(owner.children[0].value == 8);

@@ -38,7 +38,7 @@ struct CBinaryConfiguration {
     std::shared_ptr<const CStreamFieldCodec> field_component;
     std::shared_ptr<const CStreamCollectionCodec> collection_component;
     std::shared_ptr<const CStreamGraphEnvelopeCodec> graph_envelope = table_graph_envelope();
-    bool custom_components() const {
+    bool customComponents() const {
         return value_components.has_value() || index_component || count_component ||
                header_component || field_component || collection_component ||
                (graph_envelope && graph_envelope != table_graph_envelope());
@@ -61,7 +61,7 @@ struct CBinaryConfiguration {
             return strings;
         }
     }
-    bool uses_string_dictionary() const noexcept {
+    bool usesStringDictionary() const noexcept {
         if (value_components || !extra_sections.empty())
             return std::find(sections.begin(), sections.end(), BinarySection::STRINGS) !=
                    sections.end();

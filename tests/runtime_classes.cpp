@@ -78,7 +78,7 @@ const CClassInfo& define(const std::string& id) {
 }
 bool registered(std::string_view id) {
     for (auto* cls : class_registry())
-        if (cls->name().programmatic == id)
+        if (cls->name().m_programmatic == id)
             return true;
     return false;
 }
@@ -200,10 +200,10 @@ void related_definitions() {
 
 void consume(const fs::path& dir) {
     auto& list = class_list();
-    const auto native = list.find_id("Behavior");
+    const auto native = list.findId("Behavior");
     for (auto& test : cases()) {
         CHECK(!registered(test.id));
-        rejects<std::out_of_range>([&] { list.find_id(test.id); }, "unknown class name");
+        rejects<std::out_of_range>([&] { list.findId(test.id); }, "unknown class name");
         auto data = bytes(dir / test.id);
         CContext c;
         c.object_identity = test.identity;
@@ -242,7 +242,7 @@ void consume(const fs::path& dir) {
         // Resolution does not bypass authorization. Registration is durable, even on failure.
         if (test.identity == ObjectIdentityEncoding::ADDRESS32) {
             c.allow_graph_class = [&](const CClassInfo& cls) {
-                return std::string_view(cls.name().programmatic) != test.id;
+                return std::string_view(cls.name().m_programmatic) != test.id;
             };
             rejects<CError>([&] { load(data, test.format, c); }, "rejected graph class");
             CHECK(requests == 1 && registered(test.id) && Bridge::constructions == before);
@@ -250,9 +250,9 @@ void consume(const fs::path& dir) {
         }
         auto graph = load(data, test.format, c);
         CHECK(registered(test.id));
-        auto index = list.find_id(test.id);
-        CHECK(index > native && list.find_id("Behavior") == native);
-        CHECK(list.find_id("Behavior " + test.id, true) == index && list.resident(index));
+        auto index = list.findId(test.id);
+        CHECK(index > native && list.findId("Behavior") == native);
+        CHECK(list.findId("Behavior " + test.id, true) == index && list.resident(index));
         auto& world = dynamic_cast<World&>(graph.root());
         CHECK(requests == 1 && Bridge::constructions == before + 2);
         CHECK(world.objects.size() == 3 && world.alias == world.objects[0]);
@@ -301,7 +301,7 @@ void consume(const fs::path& dir) {
         },
         "duplicate class name");
     CHECK(class_registry().size() == size);
-    auto parent_index = list.find_id("futureText");
+    auto parent_index = list.findId("futureText");
     const auto* parent = &list.get(parent_index);
     auto child_definition =
         std::make_unique<CClassInfo>(CName{"futureChild", "Future Child"}, parent);
@@ -309,7 +309,7 @@ void consume(const fs::path& dir) {
         &register_runtime_class(std::move(child_definition),
                                 [](const CClassInfo& c) { return std::make_unique<Bridge>(c); });
     CHECK(child_info->isA(*parent) && child_info->properties().size() == 2);
-    CHECK(list.find_id("futureChild") > parent_index && &list.get(parent_index) == parent);
+    CHECK(list.findId("futureChild") > parent_index && &list.get(parent_index) == parent);
     auto child_object = child_info->create();
     CHECK(dynamic_cast<Behavior&>(*child_object).score() == 4);
     auto* invalid = &register_runtime_class(definition("wrongFactory"), [](const CClassInfo&) {

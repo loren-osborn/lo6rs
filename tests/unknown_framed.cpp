@@ -244,7 +244,7 @@ static void staged_recovery_test() {
     editor::CSession session;
     session.select(*world.broad);
     session.format_state() = schema;
-    session.edit_promoted("Opaque", std::string("new"));
+    session.editPromoted("Opaque", std::string("new"));
     CHECK(output(c) != bytes);
     CHECK(session.undo() && output(c) == bytes);
     CHECK(session.redo() && memory::any_cast<std::string>(property.boxed()) == "new");
@@ -317,7 +317,7 @@ int main() {
         editor::CSession session;
         session.select(typed.at(1));
         const std::string new_value{"\0\xf3new", 5};
-        session.edit_promoted("Opaque", new_value);
+        session.editPromoted("Opaque", new_value);
         CHECK(typed.at(1).genericProperties()[0].promoted->get<std::string>() == new_value);
         auto expected = bytes;
         expected.replace(expected.find(blob(opaque1)), blob(opaque1).size(), blob(new_value));

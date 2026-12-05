@@ -60,12 +60,12 @@ static void copy_and_location() {
     nested.object_ids.clear();
     nested.profiles.clear();
     nested.format_state = std::string("nested");
-    CHECK(c.has_identity_bindings() && c.has_read_identity_context());
+    CHECK(c.hasIdentityBindings() && c.hasReadIdentityContext());
     CHECK(c.objects.at("a") == &a && c.const_objects.at("b") == &b);
     CHECK(c.object_ids.size() == 2 && c.profiles.at(&cls) == "short");
     CHECK(memory::any_cast<std::string>(c.format_state) == "caller");
     CHECK(c.field.owner == nullptr && c.max_depth == 3 && c.requests_unknown_recovery());
-    CHECK(!c.has_traversal_services() && !c.has_representation_services());
+    CHECK(!c.hasTraversalServices() && !c.hasRepresentationServices());
     auto scoped = document_read_context(c);
     CHECK(scoped.defer_unknown_population && !c.defer_unknown_population);
     auto shared = std::make_shared<int>(1);
@@ -182,7 +182,7 @@ static void document_isolation() {
         std::stringstream tree;
         write_tree(tree, root, *f, options);
         CHECK(read_tree(tree, *f, options));
-        CHECK(!options.has_identity_bindings() && !options.has_traversal_services());
+        CHECK(!options.hasIdentityBindings() && !options.hasTraversalServices());
         CHECK(!options.defer_unknown_population && options.max_depth == 16);
         CHECK(memory::any_cast<int>(options.format_state) == 42);
     }

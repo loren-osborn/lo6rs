@@ -37,7 +37,7 @@ builder->addManagedProperty(CName{"value", "Value"}, &Controlled::value, integer
                                   if (next != owner.value && owner.block)
                                       throw std::runtime_error("blocked");
                                   if (next == 7 && owner.reenter)
-                                      owner.reenter->clear_history();
+                                      owner.reenter->clearHistory();
                                   owner.value = next;
                               });
 LO6RS_END_CLASS()
@@ -55,7 +55,7 @@ static void without_history() {
         e.edit("x", 3);
         e.edit("x", 4);
         e.select(b);
-        e.insert_element("values", 1, 8);
+        e.insertElement("values", 1, 8);
     });
     CHECK(a.x == 4 && b.values == std::vector<int>({2, 8, 3}));
     CHECK(!edit.undo() && !edit.redo());
@@ -65,9 +65,9 @@ static void without_history() {
         e.edit("x", 5);
         e.edit("x", 6);
         e.select(b);
-        e.erase_element("values", 1);
+        e.eraseElement("values", 1);
         e.add_generic_text("Future", "42");
-        e.edit_generic_text("Future", "99");
+        e.editGenericText("Future", "99");
         reached_failure = true;
         e.edit("x", 11);
     }));
@@ -76,13 +76,13 @@ static void without_history() {
     CHECK(!b.genericData() && !edit.undo() && !edit.redo());
     edit.transaction([&](CSession& e) {
         e.add_generic_text("Future", "42");
-        e.edit_generic_text("Future", "99");
+        e.editGenericText("Future", "99");
     });
     CHECK(b.genericProperties().front().value.render() == "99");
-    edit.erase_generic("Future");
+    edit.eraseGeneric("Future");
     CHECK(b.genericProperties().empty());
     THROWS(edit.transaction([&](CSession& e) { e.undo(); }));
-    THROWS(edit.transaction([&](CSession& e) { e.clear_history(); }));
+    THROWS(edit.transaction([&](CSession& e) { e.clearHistory(); }));
     CHECK(!edit.undo() && !edit.redo());
     Controlled controlled;
     edit.select(controlled);
@@ -104,7 +104,7 @@ int main() {
         THROWS(s.transaction([&](CSession& e) {
             e.edit("x", 3);
             e.select(b);
-            e.insert_element("values", 1, 5);
+            e.insertElement("values", 1, 5);
             e.edit("x", 11);
         }));
         CHECK(a.x == 1 && b.x == 1 && b.values == std::vector<int>({2, 3}));
@@ -114,7 +114,7 @@ int main() {
             e.edit("x", 4);
             e.edit("x", 5);
             e.select(b);
-            e.insert_element("values", 0, 6);
+            e.insertElement("values", 0, 6);
         });
         CHECK(a.x == 5 && b.values == std::vector<int>({6, 2, 3}));
         CHECK(s.undo() && a.x == 2 && b.values == std::vector<int>({2, 3}));
@@ -157,7 +157,7 @@ int main() {
         other.select(g);
         other.transaction([](CSession& e) {
             e.edit("x", 9);
-            e.edit_generic_text("Future", "99");
+            e.editGenericText("Future", "99");
         });
         CHECK(g.x == 9 && g.genericProperties()[0].value.render() == "99");
         CHECK(other.undo() && g.x == 1 && g.genericProperties()[0].value.render() == "42");

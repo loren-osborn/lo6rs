@@ -30,14 +30,14 @@ inline memory::Vector<CBoundField> fields(const CClassInfo& cls, const CContext&
     auto result = cls.parent() ? fields(*cls.parent(), c) : memory::Vector<CBoundField>{};
     if (auto i = c.profiles.find(&cls); i != c.profiles.end()) {
         for (auto& f : cls.profile(i->second).fields) {
-            if (f.custom_write)
-                result.push_back({nullptr, &f, f.human});
+            if (f.m_customWrite)
+                result.push_back({nullptr, &f, f.m_human});
             else
-                result.push_back({&cls.property(f.property), nullptr, f.human});
+                result.push_back({&cls.property(f.property), nullptr, f.m_human});
         }
     } else
         for (auto& p : cls.ownProperties())
-            result.push_back({&p, nullptr, p.name().human});
+            result.push_back({&p, nullptr, p.name().m_human});
     for (std::size_t i = 0; i < result.size(); ++i)
         for (std::size_t j = 0; j < i; ++j)
             if (result[i].name == result[j].name)
@@ -54,7 +54,7 @@ inline memory::Vector<memory::String> field_schema(const memory::Vector<CBoundFi
 /// Native names are reserved even when a migration profile omits a property.
 inline bool declared_property_name(const CClassInfo& cls, std::string_view name) {
     for (auto pProperty : cls.properties())
-        if (pProperty->name().programmatic == name || pProperty->name().human == name)
+        if (pProperty->name().m_programmatic == name || pProperty->name().m_human == name)
             return true;
     return false;
 }

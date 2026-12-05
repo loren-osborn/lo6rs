@@ -16,7 +16,7 @@ struct CText : CLegacyText {
         static const int slot = std::ios_base::xalloc();
         return slot;
     }
-    static int empty_slot() {
+    static int emptySlot() {
         static const int slot = std::ios_base::xalloc();
         return slot;
     }
@@ -75,22 +75,22 @@ struct CText : CLegacyText {
     static void sequence_begin_write(std::ostream& s, std::size_t) {
         detail::put(s, '[');
         ++s.iword(depth_slot());
-        s.iword(empty_slot()) = 1;
+        s.iword(emptySlot()) = 1;
     }
     static void sequence_item_begin_write(std::ostream& s) {
-        s.iword(empty_slot()) = 0;
+        s.iword(emptySlot()) = 0;
         line(s);
     }
     static void sequence_item_write(std::ostream& s) {
-        s.iword(empty_slot()) = 0;
+        s.iword(emptySlot()) = 0;
         detail::put(s, ';');
     }
     static void sequence_end_write(std::ostream& s) {
         --s.iword(depth_slot());
-        if (!s.iword(empty_slot()))
+        if (!s.iword(emptySlot()))
             line(s);
         detail::put(s, ']');
-        s.iword(empty_slot()) = 0;
+        s.iword(emptySlot()) = 0;
     }
     // The count is unused whenever sequence_has_item is present.
     static std::size_t sequence_begin_read(std::istream& s) {

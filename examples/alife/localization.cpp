@@ -18,7 +18,7 @@ void extract_localization(const fs::path& levels_directory, const fs::path& outp
     for (auto index : levels().ids()) {
         LevelRef ref(index);
         extraction.record(CLocalizedString(ref->data->title, "level title"),
-                          std::string(levels().item_name(index).programmatic));
+                          std::string(levels().itemName(index).m_programmatic));
     }
     extraction.write_files(output);
 }

@@ -9,7 +9,7 @@
 namespace alife {
 std::shared_ptr<Game> new_game(std::string_view name, std::optional<std::uint32_t> seed) {
     auto game = memory::make_shared<Game>();
-    LevelRef source(levels().find_canonical_id(name));
+    LevelRef source(levels().findCanonicalId(name));
     game->baseline = *source->data;
     game->level = clone_level(game->baseline);
     const auto& level = *game->level;
@@ -29,7 +29,7 @@ std::shared_ptr<Game> new_game(std::string_view name, std::optional<std::uint32_
                                   : nullptr;
         auto c = create(h, runtime);
         if (i < level.grazer_start && i % 5 == 0)
-            c->set_type(living_types().find_canonical_id("scout"));
+            c->set_type(living_types().findCanonicalId("scout"));
         auto index = random(game->rng, static_cast<int>(free.size()));
         int position = free[index];
         free[index] = free.back();

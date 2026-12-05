@@ -35,7 +35,7 @@ int main() try {
     auto load = [] { return std::make_unique<int>(3); };
     for (bool human : {false, true}) {
         CName bad{"bad", "Bad"};
-        (human ? bad.human : bad.programmatic).clear();
+        (human ? bad.m_human : bad.m_programmatic).clear();
         rejects([&] { catalog.append(bad, load); });
         rejects([&] { ordinary.insert(bad, 1); });
         rejects([&] { CList<int> list(bad); });
@@ -50,9 +50,9 @@ int main() try {
     }
     CName valid{"valid", "Valid"};
     CHECK(catalog.append(valid, load) == 0);
-    valid.programmatic.clear();
-    CHECK(catalog.item_name(0).programmatic == "valid");
-    CHECK(catalog.find_id("valid") == 0 && !catalog.resident(0));
+    valid.m_programmatic.clear();
+    CHECK(catalog.itemName(0).m_programmatic == "valid");
+    CHECK(catalog.findId("valid") == 0 && !catalog.resident(0));
     std::cout << "name validation PASS\n";
 } catch (const std::exception& e) {
     std::cerr << e.what() << '\n';

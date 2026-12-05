@@ -49,7 +49,7 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
             return;
         }
         const auto& names = detail::graph_class_name(cls, child);
-        auto name = f.human_readable ? names.human : names.programmatic;
+        auto name = f.human_readable ? names.m_human : names.m_programmatic;
         if (cls.recoveryOnly() || name.empty() || detail::graph_class(name, f, child) != &cls ||
             (child.allow_graph_class && !child.allow_graph_class(cls)))
             throw CError("unregistered or rejected tree class");

@@ -40,7 +40,7 @@ void init_prototypes(bool shifted) {
             p->max_hp = hp;
             p->destructible = destructible;
             if (gate)
-                p->passable.emplace_back(living_types().find_canonical_id("scout"));
+                p->passable.emplace_back(living_types().findCanonicalId("scout"));
             return p;
         });
     };

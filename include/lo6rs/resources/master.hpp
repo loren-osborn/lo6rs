@@ -59,7 +59,7 @@ template <class... Lists> class CMasterResourceList : public CListBase {
     std::array<CResourceList*, sizeof...(Lists)> m_order;
     TypedType<CResourceList*> m_pElement = value_type<CResourceList*>();
     void check(std::int32_t i) const {
-        if (!valid_id(i))
+        if (!validId(i))
             throw std::out_of_range("invalid master catalog index");
     }
 
@@ -78,7 +78,7 @@ public:
     std::size_t size() const noexcept override {
         return m_order.size();
     }
-    bool valid_id(std::int32_t i) const noexcept override {
+    bool validId(std::int32_t i) const noexcept override {
         return i >= 0 && static_cast<std::size_t>(i) < size();
     }
     std::vector<std::int32_t> ids() const override {
@@ -88,21 +88,21 @@ public:
             out.push_back(static_cast<std::int32_t>(i));
         return out;
     }
-    const CName& item_name(std::int32_t i) const override {
+    const CName& itemName(std::int32_t i) const override {
         check(i);
         return m_order[i]->name();
     }
-    const void* item_address(std::int32_t i) const override {
+    const void* itemAddress(std::int32_t i) const override {
         check(i);
         return &m_order[i];
     }
     const CType& elementType() const noexcept override {
         return *m_pElement;
     }
-    std::int32_t find_id(std::string_view n, bool human = false) const override {
+    std::int32_t findId(std::string_view n, bool human = false) const override {
         for (auto i : ids()) {
-            auto& name = item_name(i);
-            if ((human ? name.human : name.programmatic) == n)
+            auto& name = itemName(i);
+            if ((human ? name.m_human : name.m_programmatic) == n)
                 return i;
         }
         throw std::out_of_range("unknown master catalog entry");
@@ -122,9 +122,9 @@ public:
     auto rend() const noexcept {
         return m_order.rend();
     }
-    void preload_all() {
+    void preloadAll() {
         for (auto list : m_order)
-            for (auto id : list->ordered_ids())
+            for (auto id : list->orderedIds())
                 list->preload(id);
     }
     std::size_t purge() {

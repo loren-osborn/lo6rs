@@ -138,13 +138,13 @@ void test_reproduction() {
                 "parent aliases did not reconstruct");
         editor::CSession edit;
         edit.select(offspring);
-        edit.edit_path("mating_emission", {0}, 2);
+        edit.editPath("mating_emission", {0}, 2);
         require(offspring.mating_emission[0] == 2 && edit.undo() &&
                     offspring.mating_emission == MatingAlleles{0, 3},
                 "allele edit/undo failed");
         bool rejected = false;
         try {
-            edit.edit_path("mating_emission", {0}, 4);
+            edit.editPath("mating_emission", {0}, 4);
         } catch (const std::exception&) {
             rejected = true;
         }
@@ -152,7 +152,7 @@ void test_reproduction() {
         edit.select(*restored);
         auto image = restored->mating_fields[0];
         image.pixels.bytes[0] = 255;
-        edit.edit_path("mating_fields", {0}, image);
+        edit.editPath("mating_fields", {0}, image);
         require(restored->mating_fields[0] == image && edit.undo(),
                 "mating image edit/undo failed");
         require(encode(*restored, format<CBinary>(), false, true) == canonical,

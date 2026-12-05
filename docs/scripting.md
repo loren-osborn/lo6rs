@@ -135,11 +135,11 @@ value text**, not JavaScript's JSON or implicit type inference.
 
 ```cpp
 auto token = session.bind(hero);
-session.generic_add(token, "Quest state", "[1; 2;]");
-auto keys = session.generic_keys(token);
-auto value = session.generic_get(token, "Quest state");
-session.generic_set(token, "Quest state", "42");
-session.generic_erase(token, "Quest state");
+session.genericAdd(token, "Quest state", "[1; 2;]");
+auto keys = session.genericKeys(token);
+auto value = session.genericGet(token, "Quest state");
+session.genericSet(token, "Quest state", "42");
+session.genericErase(token, "Quest state");
 ```
 
 Both adapters expose these operations through a reserved global,
@@ -196,7 +196,7 @@ Method parameter names and independent defaults are registered in the core
 reflection layer. Trailing optional arguments may be omitted; an explicitly
 passed null/undefined is a value, not omission. See [semantic types](semantic-types.md).
 Packed values are detached arrays in declaration order, with named field access
-through engine-neutral `CSession::get_bitfield` and `set_bitfield`. Both optional
+through engine-neutral `CSession::getBitfield` and `setBitfield`. Both optional
 adapters expose `lo6rsBitfield.get(object, property, member)` and
 `lo6rsBitfield.set(object, property, member, value)`. The adapter never computes
 bit masks or validates enum codes itself. Read-only bindings still apply.
@@ -383,7 +383,7 @@ and returning the published programmatic class name. For example:
 engine.bind_host_callable("defineClass", [definitions](const Array& args) -> CValue {
     if (args.size() != 1)
         throw std::invalid_argument("expected one declaration");
-    return std::string(definitions->define(std::get<Array>(args.front())).name().programmatic);
+    return std::string(definitions->define(std::get<Array>(args.front())).name().m_programmatic);
 });
 ```
 

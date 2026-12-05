@@ -110,11 +110,11 @@ std::uint32_t seed_number(std::string_view value) {
 // Only follow the ownership tree; metadata cross-references can form cycles.
 static void print_metadata(const metadata::CNode& node, std::ostream& out, std::size_t depth = 0) {
     std::string indent(depth * 2, ' ');
-    out << indent << node.kind << ": " << node.programmatic << " (" << node.human << ")\n";
+    out << indent << node.kind << ": " << node.m_programmatic << " (" << node.m_human << ")\n";
     for (const auto& detail : node.details)
         out << indent << "  " << detail << '\n';
     for (const auto* ref : node.references)
-        out << indent << "  -> " << ref->programmatic << '\n';
+        out << indent << "  -> " << ref->m_programmatic << '\n';
     for (const auto* child : node.children)
         print_metadata(*child, out, depth + 1);
 }
@@ -122,7 +122,7 @@ void show_metadata(const fs::path& directory, std::optional<std::string_view> na
     discover(directory);
     std::optional<LevelRef> retained;
     if (name) {
-        retained.emplace(levels().find_canonical_id(*name));
+        retained.emplace(levels().findCanonicalId(*name));
         (void)(*retained)->data; // intentionally load only this level
     }
     metadata::CSnapshot snapshot;

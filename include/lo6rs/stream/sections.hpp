@@ -61,7 +61,7 @@ public:
     const auto& read_order() const noexcept {
         return m_read;
     }
-    const auto& finalization_order() const noexcept {
+    const auto& finalizationOrder() const noexcept {
         return m_finalize;
     }
 };

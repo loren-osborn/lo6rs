@@ -19,7 +19,7 @@ read_tree(std::istream& s, const CFormat& f, const CContext& options = {},
     std::optional<std::string> captured;
     if (detail::tree_discovery_supported(f, options)) {
         detail::CTreeDiscovery discovery(f, options);
-        captured = discovery.capture_root(in, expected);
+        captured = discovery.captureRoot(in, expected);
         discovery.finish(session.unknown_bases());
     }
     session.install(c, captured.has_value());
@@ -65,7 +65,7 @@ read_tree_section(std::istream& s, std::size_t byte_count, const CFormat& f,
             break;
         auto before = bounded.remaining();
         if (discovery)
-            captured.push_back(discovery->capture_root(in, expected));
+            captured.push_back(discovery->captureRoot(in, expected));
         else
             roots.push_back(session.read_root(in, expected, c));
         if (bounded.remaining() >= before)

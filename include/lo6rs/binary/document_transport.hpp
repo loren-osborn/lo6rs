@@ -33,7 +33,7 @@ inline std::uint32_t flags(const CBinaryConfiguration& f, DocumentMode mode, con
            (static_cast<std::uint32_t>(f.representation(BinaryStringRole::SCHEMA)) << 17) |
            (static_cast<std::uint32_t>(f.representation(BinaryStringRole::ENUM_NAME)) << 19) |
            (static_cast<std::uint32_t>(f.representation(BinaryStringRole::RESOURCE_NAME)) << 21) |
-           (std::uint32_t(f.custom_components()) << 23) |
+           (std::uint32_t(f.customComponents()) << 23) |
            (std::uint32_t(!f.extra_sections.empty()) << 24) |
            (mode == DocumentMode::DIRECT_OBJECT ? direct_object_flag : 0u);
 }

@@ -654,3 +654,131 @@ The previous lexical inventory missed declarations whose name was followed by `f
 The CI formatting job checks both public header trees using the new guard. It permits the exact `lo6rs::memory::any` standard-compatible class and ignores preprocessor-generated types and external qualified names. The expanded `.clang-tidy` configuration remains advisory. A zero-result lexical scan is not proof of complete naming compliance; members, methods, locals, fixtures, constants and macro-generated identifiers still need review.
 
 Eight rebuilt GCC regression entries (including metadata, generated bridges, and stream components) passed after these corrections. The six public-type guard tests and four policy synchronization tests also passed. Optional backend SDK builds and the pinned formatter and documentation generator remain unqualified.
+
+## Resource, editor, and reflection-name API families
+
+A compiler-derived sample of 20 LO6RS translation units at `2ebd0e9` found
+1,239 candidate naming violations, including 397 unprefixed fields, one
+incorrectly prefixed pointer field, 553 snake_case methods, 52 static/global
+names and 80 local/parameter pointers in public headers. Some are required
+interop names; this is a triage inventory, not a complete conformance count.
+The sample excluded SDK-dependent and uninstantiated declarations.
+
+This tranche renames the following project-owned method families and the
+listed reflection-name fields. Free-function counterparts, required external
+names and format function-pointer fields need distinct treatment. Explicit
+source string literals were identical across all 184 modified C++ files;
+that comparison alone does not establish macro-derived wire compatibility.
+
+| Previous | Current |
+| --- | --- |
+| `find_id()` | `findId()` |
+| `find_canonical_id()` | `findCanonicalId()` |
+| `valid_id()` | `validId()` |
+| `item_name()` | `itemName()` |
+| `item_address()` | `itemAddress()` |
+| `copy_item()` | `copyItem()` |
+| `assign_item()` | `assignItem()` |
+| `erase_id()` | `eraseId()` |
+| `insert_value()` | `insertValue()` |
+| `ordered_ids()` | `orderedIds()` |
+| `resident_count()` | `residentCount()` |
+| `preload_all()` | `preloadAll()` |
+| `purge_candidate_count()` | `purgeCandidateCount()` |
+| `unlink_candidate()` | `unlinkCandidate()` |
+| `update_candidate()` | `updateCandidate()` |
+| `load_resource()` | `loadResource()` |
+| `pool_requirement()` | `poolRequirement()` |
+| `needs_pool()` | `needsPool()` |
+| `canonical_slot()` | `canonicalSlot()` |
+| `empty_slot()` | `emptySlot()` |
+| `index_token()` | `indexToken()` |
+| `contains_alias()` | `containsAlias()` |
+| `choose_list_item()` | `chooseListItem()` |
+| `choose_object()` | `chooseObject()` |
+| `clear_history()` | `clearHistory()` |
+| `composite_named()` | `compositeNamed()` |
+| `composite_text()` | `compositeText()` |
+| `edit_bitfield()` | `editBitfield()` |
+| `edit_bitfield_text()` | `editBitfieldText()` |
+| `edit_composite()` | `editComposite()` |
+| `edit_composite_interactively()` | `editCompositeInteractively()` |
+| `edit_composite_text()` | `editCompositeText()` |
+| `edit_element()` | `editElement()` |
+| `edit_generic_text()` | `editGenericText()` |
+| `edit_interactively()` | `editInteractively()` |
+| `edit_path()` | `editPath()` |
+| `edit_path_text()` | `editPathText()` |
+| `edit_promoted()` | `editPromoted()` |
+| `edit_text()` | `editText()` |
+| `erase_element()` | `eraseElement()` |
+| `erase_generic()` | `eraseGeneric()` |
+| `erase_map_entry()` | `eraseMapEntry()` |
+| `erase_path()` | `erasePath()` |
+| `follow_path()` | `followPath()` |
+| `generic_add()` | `genericAdd()` |
+| `generic_erase()` | `genericErase()` |
+| `generic_fields()` | `genericFields()` |
+| `generic_get()` | `genericGet()` |
+| `generic_keys()` | `genericKeys()` |
+| `generic_set()` | `genericSet()` |
+| `insert_default()` | `insertDefault()` |
+| `insert_element()` | `insertElement()` |
+| `insert_path()` | `insertPath()` |
+| `insert_path_text()` | `insertPathText()` |
+| `list_choices()` | `listChoices()` |
+| `locate_path()` | `locatePath()` |
+| `object_choices()` | `objectChoices()` |
+| `object_names()` | `objectNames()` |
+| `prompt_inferred()` | `promptInferred()` |
+| `prompt_text()` | `promptText()` |
+| `rename_map_key()` | `renameMapKey()` |
+| `select_view()` | `selectView()` |
+| `set_bitfield()` | `setBitfield()` |
+| `get_bitfield()` | `getBitfield()` |
+| `set_map_entry()` | `setMapEntry()` |
+| `try_specialized_editor()` | `trySpecializedEditor()` |
+| `readable_format()` | `readableFormat()` |
+| `require_editable()` | `requireEditable()` |
+| `require_no_group()` | `requireNoGroup()` |
+| `require_addressable()` | `requireAddressable()` |
+| `reserve_hint()` | `reserveHint()` |
+| `encode_classes()` | `encodeClasses()` |
+| `decode_classes()` | `decodeClasses()` |
+| `validate_dynamic_types()` | `validateDynamicTypes()` |
+| `custom_components()` | `customComponents()` |
+| `uses_string_dictionary()` | `usesStringDictionary()` |
+| `validate_dependencies()` | `validateDependencies()` |
+| `validate_payload_dependencies()` | `validatePayloadDependencies()` |
+| `collect_populations()` | `collectPopulations()` |
+| `collect_fields()` | `collectFields()` |
+| `capture_root()` | `captureRoot()` |
+| `capture_bodies()` | `captureBodies()` |
+| `captured_provenance()` | `capturedProvenance()` |
+| `finish_streamed_body()` | `finishStreamedBody()` |
+| `finalization_order()` | `finalizationOrder()` |
+| `publish_definitions()` | `publishDefinitions()` |
+| `publish_owned()` | `publishOwned()` |
+| `prepare_recovery()` | `prepareRecovery()` |
+| `seed_recovery()` | `seedRecovery()` |
+| `infer_bases()` | `inferBases()` |
+| `infer_properties()` | `inferProperties()` |
+| `inferred_definition()` | `inferredDefinition()` |
+| `install_inline_services()` | `installInlineServices()` |
+| `install_relationship_services()` | `installRelationshipServices()` |
+| `has_identity_bindings()` | `hasIdentityBindings()` |
+| `has_read_identity_context()` | `hasReadIdentityContext()` |
+| `has_representation_services()` | `hasRepresentationServices()` |
+| `has_traversal_services()` | `hasTraversalServices()` |
+| `CName::programmatic`, `CName::human` | `m_programmatic`, `m_human` |
+| `CEnumLabel::programmatic`, `CEnumLabel::human` | `m_programmatic`, `m_human` |
+| `metadata::CNode::programmatic`, `metadata::CNode::human` | `m_programmatic`, `m_human` |
+| `CSerializedField::human`, `custom_write`, `custom_stage` | `m_human`, `m_customWrite`, `m_customStage` |
+| `CCompatibilityProfile::serialized_class_name` | `m_serializedClassName` |
+
+Fourteen rebuilt GCC regression entries passed (including the grouped catalog
+and presentation contracts, metadata, generated bridges, name validation,
+compatibility and static enums). The demo compiled; Clang syntax checks of
+Node and ALife behavior sources passed. Both mandatory public-type and policy
+sync checks passed, as did their ten regression tests. The full parent suite,
+SDK profiles, exact formatting and generated references remain unqualified.

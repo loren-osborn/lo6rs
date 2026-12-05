@@ -79,10 +79,10 @@ struct ImpliedClass : CBinary {
     template <class B> static std::string_view declared_name(const B& base, const CContext& c) {
         if (auto i = c.profiles.find(&base); i != c.profiles.end()) {
             const auto& p = base.profile(i->second);
-            if (p.serialized_class_name)
-                return p.serialized_class_name->programmatic;
+            if (p.m_serializedClassName)
+                return p.m_serializedClassName->m_programmatic;
         }
-        return base.name().programmatic;
+        return base.name().m_programmatic;
     }
     template <class B>
     static void tree_class_context_write(std::ostream& s, std::string_view name, const B* base,

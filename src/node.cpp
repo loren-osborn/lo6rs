@@ -267,10 +267,10 @@ struct CNodeEngine::CImpl : std::enable_shared_from_this<CImpl> {
              methods = array(d.methods.size());
         std::uint32_t i = 0;
         for (auto& p : d.properties)
-            put(fields, i++, str(p.programmatic));
+            put(fields, i++, str(p.m_programmatic));
         i = 0;
         for (auto& m : d.methods)
-            put(methods, i++, str(m.programmatic));
+            put(methods, i++, str(m.m_programmatic));
         put(payload, 0, fields);
         put(payload, 1, methods);
         return pair("description", payload);
@@ -351,7 +351,7 @@ void CNodeEngine::bind(std::string_view name, const CObject& o) {
 void CNodeEngine::bind_list_item(std::string_view name, const CListBase& list, std::int32_t index) {
     m_pImpl->require_active();
     Scope scope(m_pImpl->env);
-    if (!list.valid_id(index))
+    if (!list.validId(index))
         throw std::invalid_argument("invalid list item");
     m_pImpl->bind_global(name, "__lo6rs_list", m_pImpl->bridge.list_id({&list, index}));
 }

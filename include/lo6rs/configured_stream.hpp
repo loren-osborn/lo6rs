@@ -54,7 +54,7 @@ class CCompiledStreamFormat {
 
         static CContext bind(const CCompiledStreamFormat& format, const CContext& options,
                             const CStreamValueSession& session) {
-            if (options.has_representation_services())
+            if (options.hasRepresentationServices())
                 throw CError("nested configured stream session");
             // Never reinterpret opaque values under unqualified encodings.
             if (!format.m_opaqueCompatible && options.requests_unknown_recovery())

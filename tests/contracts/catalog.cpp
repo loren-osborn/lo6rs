@@ -32,39 +32,39 @@ struct Fixture {
 };
 CASE(lookup_is_nonloading) {
     Fixture f;
-    CHECK(f.list.find_id("alpha") == 0 && f.list.find_id("Beta", true) == 1);
-    CHECK(f.list.item_name(0).human == "Alpha" && f.loads == 0 && f.list.count(0) == 0);
+    CHECK(f.list.findId("alpha") == 0 && f.list.findId("Beta", true) == 1);
+    CHECK(f.list.itemName(0).m_human == "Alpha" && f.loads == 0 && f.list.count(0) == 0);
 }
 CASE(duplicate_programmatic_name_does_not_mutate_catalog) {
     Fixture f;
     REJECTS(f.append("alpha", "Different"));
-    CHECK(f.list.size() == 2 && f.list.find_id("alpha") == 0 && f.loads == 0);
-    REJECTS(f.list.find_id("Different", true));
+    CHECK(f.list.size() == 2 && f.list.findId("alpha") == 0 && f.loads == 0);
+    REJECTS(f.list.findId("Different", true));
 }
 CASE(duplicate_human_name_does_not_mutate_catalog) {
     Fixture f;
     REJECTS(f.append("different", "Alpha"));
-    CHECK(f.list.size() == 2 && f.list.find_id("Alpha", true) == 0);
-    REJECTS(f.list.find_id("different"));
+    CHECK(f.list.size() == 2 && f.list.findId("Alpha", true) == 0);
+    REJECTS(f.list.findId("different"));
 }
 CASE(unknown_name_and_case_sensitivity) {
     Fixture f;
-    REJECTS(f.list.find_id("Alpha"));
-    REJECTS(f.list.find_id("alpha", true));
-    REJECTS(f.list.find_id("absent"));
+    REJECTS(f.list.findId("Alpha"));
+    REJECTS(f.list.findId("alpha", true));
+    REJECTS(f.list.findId("absent"));
     CHECK(f.loads == 0);
 }
 CASE(append_does_not_reorder_existing_indices) {
     Fixture f;
     auto i = f.append("aardvark", "Aardvark");
-    CHECK(f.list.find_id("alpha") == 0 && f.list.find_id("beta") == 1 && i != 0 && i != 1);
+    CHECK(f.list.findId("alpha") == 0 && f.list.findId("beta") == 1 && i != 0 && i != 1);
     CHECK(f.list.ids().front() == i);
 }
 CASE(empty_loader_rejected_without_entry) {
     Fixture f;
     REJECTS(f.list.append({"bad", "Bad"}, {}));
     CHECK(f.list.size() == 2);
-    REJECTS(f.list.find_id("bad"));
+    REJECTS(f.list.findId("bad"));
 }
 CASE(nullable_default_retains_nothing) {
     Fixture f;
@@ -149,22 +149,22 @@ CASE(deletion_rejected_while_unloaded_but_retained) {
     Fixture f;
     Ref r(0);
     REJECTS(f.list.erase(0));
-    CHECK(f.list.valid_id(0) && f.list.find_id("alpha") == 0 && f.list.count(0) == 1 &&
+    CHECK(f.list.validId(0) && f.list.findId("alpha") == 0 && f.list.count(0) == 1 &&
           f.loads == 0);
 }
 CASE(deletion_destroys_resident_unreferenced_payload) {
     Fixture f;
     f.list.preload(0);
     f.list.erase(0);
-    CHECK(f.list.deleted(0) && !f.list.valid_id(0) && !f.list.resident(0) && f.list.purge() == 0);
+    CHECK(f.list.deleted(0) && !f.list.validId(0) && !f.list.resident(0) && f.list.purge() == 0);
 }
 CASE(deleted_index_never_reassigned) {
     Fixture f;
     f.list.erase(0);
     auto n = f.append("new", "New");
-    CHECK(n != 0 && n != 1 && !f.list.valid_id(0));
+    CHECK(n != 0 && n != 1 && !f.list.validId(0));
     REJECTS(Ref(0));
-    REJECTS(f.list.find_id("alpha"));
+    REJECTS(f.list.findId("alpha"));
 }
 CASE(null_loader_result_is_not_published) {
     Fixture f;
@@ -229,13 +229,13 @@ CASE(static_seal_preserves_catalog) {
     list.append({"one", "One"}, [] { return std::make_unique<int>(1); });
     list.seal();
     REJECTS(list.append({"two", "Two"}, [] { return std::make_unique<int>(2); }));
-    CHECK(list.size() == 1 && list.find_id("one") == 0);
+    CHECK(list.size() == 1 && list.findId("one") == 0);
 }
 CASE(dynamic_append_after_seal) {
     Fixture f;
     f.list.seal();
     auto n = f.append("new", "New");
-    CHECK(f.list.find_id("new") == n && f.list.size() == 3 && f.loads == 0);
+    CHECK(f.list.findId("new") == n && f.list.size() == 3 && f.loads == 0);
 }
 int main(int argc, char** argv) {
     return contracts::run(argc, argv);

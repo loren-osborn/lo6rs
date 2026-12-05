@@ -102,13 +102,13 @@ void embedded_population(const std::string& known_forest, const CContext& known_
     auto original_value = inline_root.single.genericProperties().front();
     editor::CSession inline_editor;
     inline_editor.select(inline_root.single);
-    inline_editor.edit_promoted("Extra", 3.5);
+    inline_editor.editPromoted("Extra", 3.5);
     CHECK(inline_root.single.genericProperties().front().promoted->get<double>() == 3.5);
     CHECK(inline_editor.undo());
     CHECK(inline_root.single.genericProperties().front() == original_value);
     EmbeddedRoot inline_copy = inline_root;
     CHECK(inline_copy.single.genericData()->unknown_definitions == shared_definitions);
     inline_editor.select(inline_copy.single);
-    inline_editor.edit_promoted("Extra", 4.5);
+    inline_editor.editPromoted("Extra", 4.5);
     CHECK(inline_root.single.genericProperties().front().promoted->get<double>() == 12);
 }

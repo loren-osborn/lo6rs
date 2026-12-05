@@ -43,8 +43,8 @@ void reflection_tests() {
     CHECK(d.parent() == &b);
     CHECK(d.isA(b));
     CHECK(!b.isA(d));
-    CHECK(d.name().programmatic == "Derived");
-    CHECK(d.name().human == "Derived Object");
+    CHECK(d.name().m_programmatic == "Derived");
+    CHECK(d.name().m_human == "Derived Object");
     auto classes = class_registry();
     CHECK(std::find(classes.begin(), classes.end(), &b) <
           std::find(classes.begin(), classes.end(), &d));
@@ -53,7 +53,7 @@ void reflection_tests() {
     CObject& o = obj;
     CHECK(&o.classInfo() == &d);
     auto& p = d.property("health");
-    CHECK(p.name().human == "Current Health");
+    CHECK(p.name().m_human == "Current Health");
     CHECK(p.type().size() == sizeof(int));
     CHECK(p.get<int>(o) == 75);
     p.set<int>(o, 90);

@@ -83,30 +83,30 @@ int main() {
             // A different name means a new entry, not mutation of the old identity.
             auto renamed = original.append({"replacement", "Replacement"}, load);
             CHECK(renamed != old && model.resource.index() == old &&
-                  original.item_name(old).programmatic == "original");
+                  original.itemName(old).m_programmatic == "original");
             THROWS(original.erase(old));
             {
                 editor::CSession edit;
                 edit.select(model);
-                edit.choose_list_item("resource", renamed);
+                edit.chooseListItem("resource", renamed);
                 THROWS(original.erase(old)); // undo retains the former value
                 CHECK(edit.undo() && model.resource.index() == old);
                 CHECK(edit.redo() && model.resource.index() == renamed);
                 THROWS(original.erase(old));
-                edit.clear_history();
+                edit.clearHistory();
             }
             original.erase(old);
             CHECK(original.deleted(old) && model.resource.index() == renamed);
-            THROWS(original.find_id("original"));
-            THROWS(original.find_id("Original", true));
+            THROWS(original.findId("original"));
+            THROWS(original.findId("Original", true));
             const auto extent = original.extent();
             auto revived =
                 original.append({"new_alias", "Original"}, [] { return std::make_unique<int>(7); });
             CHECK(revived == old && original.extent() == extent);
-            CHECK(original.valid_id(old) && original.count(old) == 0 && !original.resident(old));
-            CHECK(original.find_id("Original", true) == old);
-            CHECK(original.find_id("new_alias") == old);
-            THROWS(original.find_id("original"));
+            CHECK(original.validId(old) && original.count(old) == 0 && !original.resident(old));
+            CHECK(original.findId("Original", true) == old);
+            CHECK(original.findId("new_alias") == old);
+            THROWS(original.findId("original"));
             THROWS(original.append({"different", "Original"}, load));
             {
                 Ref reference(old);
@@ -128,8 +128,8 @@ int main() {
             }
             CHECK(original.extent() == extent + 1 && loads == 0);
             auto file = original.append_named("art/GreenGrass.tga", load);
-            CHECK(original.find_canonical_id("art/GreenGrass.tga") == file);
-            THROWS(original.find_canonical_id("Art/Green Grass.tga"));
+            CHECK(original.findCanonicalId("art/GreenGrass.tga") == file);
+            THROWS(original.findCanonicalId("Art/Green Grass.tga"));
             original.erase(file);
             CHECK(original.append_named("art/GreenGrass.tga", load) == file);
         }
@@ -146,7 +146,7 @@ int main() {
                 std::istringstream s(files[n++]);
                 read_object(s, model, *f);
                 CHECK(model.resource.index() == original &&
-                      model.resource.name().human == "Original" && reopened.count(original) == 1 &&
+                      model.resource.name().m_human == "Original" && reopened.count(original) == 1 &&
                       loads == 0);
             }
             CHECK(reopened.count(original) == 0);

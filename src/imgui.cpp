@@ -18,22 +18,22 @@ void CImGuiBackend::present(CSession& s) {
         m_open = result.keep_open;
     };
     if (ImGui::Begin("LO6RS Object Graph", &m_open)) {
-        ImGui::TextUnformatted(s.inspect().classInfo().name().human.c_str());
+        ImGui::TextUnformatted(s.inspect().classInfo().name().m_human.c_str());
         std::string next_active;
         for (auto& f : s.fields()) {
-            ImGui::PushID(f.name.programmatic.c_str());
-            ImGui::TextUnformatted(f.name.human.c_str());
+            ImGui::PushID(f.name.m_programmatic.c_str());
+            ImGui::TextUnformatted(f.name.m_human.c_str());
             ImGui::SameLine();
-            if (s.editable(f.name.programmatic) &&
-                s.try_specialized_editor(f.name.programmatic, *this)) {
+            if (s.editable(f.name.m_programmatic) &&
+                s.trySpecializedEditor(f.name.m_programmatic, *this)) {
                 ImGui::PopID();
                 continue;
             }
-            auto& buffer = m_fields[std::string(f.name.programmatic)];
+            auto& buffer = m_fields[std::string(f.name.m_programmatic)];
             bool available = true;
             try {
-                if (std::string_view(m_active) != f.name.programmatic) {
-                    auto text = s.text(f.name.programmatic);
+                if (std::string_view(m_active) != f.name.m_programmatic) {
+                    auto text = s.text(f.name.m_programmatic);
                     if (text.size() >= buffer.size())
                         available = false;
                     else {
@@ -48,16 +48,16 @@ void CImGuiBackend::present(CSession& s) {
                 if (ImGui::InputText(
                         "##value", buffer.data(), buffer.size(),
                         ImGuiInputTextFlags_EnterReturnsTrue |
-                            (s.editable(f.name.programmatic) ? 0 : ImGuiInputTextFlags_ReadOnly))) {
+                            (s.editable(f.name.m_programmatic) ? 0 : ImGuiInputTextFlags_ReadOnly))) {
                     try {
-                        s.edit_text(f.name.programmatic, buffer.data());
+                        s.editText(f.name.m_programmatic, buffer.data());
                         m_status.clear();
                     } catch (const std::exception& e) {
                         m_status = e.what();
                     }
                 }
                 if (ImGui::IsItemActive())
-                    next_active = f.name.programmatic;
+                    next_active = f.name.m_programmatic;
             } else
                 ImGui::TextUnformatted("<unavailable>");
             ImGui::PopID();

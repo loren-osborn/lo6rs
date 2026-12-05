@@ -219,7 +219,7 @@ int main(int argc, char** argv) try {
         self_test(argv[2], argc == 4 ? std::optional<fs::path>(argv[3]) : std::nullopt);
     } else if (command == "level" && argc == 4) {
         discover(argv[2]);
-        LevelRef reference(levels().find_canonical_id(argv[3]));
+        LevelRef reference(levels().findCanonicalId(argv[3]));
         display(*reference->data);
     } else if (command == "tune" && argc == 6) {
         auto level = load<Level>(argv[2], true);

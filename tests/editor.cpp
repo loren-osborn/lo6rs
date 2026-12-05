@@ -65,7 +65,7 @@ struct TestBackend : CBackend {
     std::vector<std::string> names;
     void present(CSession& s) override {
         for (auto& p : s.fields())
-            names.emplace_back(p.name.human);
+            names.emplace_back(p.name.m_human);
         s.edit("health", memory::any(90));
     }
 };
@@ -88,13 +88,13 @@ int main() {
         CHECK(a.health == 75);
         CHECK(s.redo());
         CHECK(a.health == 90);
-        s.edit_text("health", "80");
+        s.editText("health", "80");
         CHECK(a.health == 80);
-        THROWS(s.edit_text("health", "10 trailing"));
+        THROWS(s.editText("health", "10 trailing"));
         CHECK(a.health == 80);
-        s.edit_element("scores", 1, memory::any(7));
+        s.editElement("scores", 1, memory::any(7));
         CHECK(a.scores[1] == 7);
-        THROWS(s.edit_element("scores", 0, memory::any(11)));
+        THROWS(s.editElement("scores", 0, memory::any(11)));
         CHECK(s.undo());
         CHECK(a.scores[1] == 2);
         s.follow("other");
@@ -111,9 +111,9 @@ int main() {
         CHECK(b.health == 83);
         CHECK(model.execute("list").keep_open);
         CHECK(!model.execute("quit").keep_open);
-        CHECK(s.create("Node", "created").classInfo().name().programmatic == "Node");
-        CHECK(s.selected().classInfo().name().human == "Node");
-        CHECK(s.object_names().size() == 3);
+        CHECK(s.create("Node", "created").classInfo().name().m_programmatic == "Node");
+        CHECK(s.selected().classInfo().name().m_human == "Node");
+        CHECK(s.objectNames().size() == 3);
         std::istringstream input("set health 25\nundo\nredo\nquit\n");
         std::ostringstream output;
         CStreamBackend stream(input, output);

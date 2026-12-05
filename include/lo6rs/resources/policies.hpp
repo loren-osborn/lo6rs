@@ -36,8 +36,8 @@ inline constexpr auto deleted_refcount = std::numeric_limits<std::uint32_t>::max
 inline constexpr std::int32_t null_resource_index = -1;
 struct CAsciibetical {
     bool operator()(const CName& a, const CName& b) const noexcept {
-        return std::lexicographical_compare(a.human.begin(), a.human.end(), b.human.begin(),
-                                            b.human.end(),
+        return std::lexicographical_compare(a.m_human.begin(), a.m_human.end(), b.m_human.begin(),
+                                            b.m_human.end(),
                                             [](unsigned char x, unsigned char y) { return x < y; });
     }
 };

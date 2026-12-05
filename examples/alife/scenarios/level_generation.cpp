@@ -30,7 +30,7 @@ std::shared_ptr<Level> generate(int kind, std::uint32_t seed) {
                         auto wall = place<Wall>(*level, x, y);
                         if (y % 7 == 0 || y % 7 == 1) {
                             wall->set_type(
-                                wall_types().find_canonical_id(y % 7 == 0 ? "brittle" : "gate"));
+                                wall_types().findCanonicalId(y % 7 == 0 ? "brittle" : "gate"));
                             wall->hp = wall->wall_type->max_hp;
                         }
                     }

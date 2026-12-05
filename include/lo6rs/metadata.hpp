@@ -10,7 +10,7 @@
 namespace lo6rs::metadata {
 // Ordinary reflected, inspectable snapshot nodes, not writable registry entries.
 struct CNode final : CObject {
-    std::string programmatic, human, kind;
+    std::string m_programmatic, m_human, kind;
     std::vector<std::string> details;
     std::vector<const CNode*> children, references;
     // Snapshot-only typed payload; not an instance serialization field.
@@ -22,9 +22,9 @@ inline const CClassInfo& CNode::staticClassInfo() {
     static const auto info = []() {
         auto p = std::make_unique<CClassInfo>(CName{"lo6rs::metadata::Node", "Metadata Node"},
                                               &CObject::staticClassInfo());
-        p->addProperty(CName{"programmatic", "Programmatic Name"}, &CNode::programmatic,
+        p->addProperty(CName{"programmatic", "Programmatic Name"}, &CNode::m_programmatic,
                         string_type());
-        p->addProperty(CName{"human", "Human-readable Name"}, &CNode::human, string_type());
+        p->addProperty(CName{"human", "Human-readable Name"}, &CNode::m_human, string_type());
         p->addProperty(CName{"kind", "Kind"}, &CNode::kind, string_type());
         p->addProperty(CName{"details", "Details"}, &CNode::details,
                         sequence_type<std::string>(string_type()));
@@ -46,8 +46,8 @@ class CSnapshot {
     memory::UnorderedMap<const CListBase*, CNode*> m_lists;
     CNode& make(std::string p, std::string h, std::string k, CNode* parent = nullptr) {
         auto n = std::make_unique<CNode>();
-        n->programmatic = std::move(p);
-        n->human = std::move(h);
+        n->m_programmatic = std::move(p);
+        n->m_human = std::move(h);
         n->kind = std::move(k);
         auto& r = *n;
         m_nodes.push_back(std::move(n));
@@ -56,7 +56,7 @@ class CSnapshot {
         return r;
     }
     CNode& make(const CName& n, std::string k, CNode& parent) {
-        return make(std::string(n.programmatic), std::string(n.human), std::move(k), &parent);
+        return make(std::string(n.m_programmatic), std::string(n.m_human), std::move(k), &parent);
     }
     static std::string kind_name(TypeKind k) {
         switch (k) {
@@ -143,7 +143,7 @@ class CSnapshot {
         for (auto& entry : values) {
             auto definition = metadata_schema().find(entry.source.key, target);
             auto key = std::string(entry.source.key);
-            auto& node = make(key, definition ? std::string(definition->name.human) : key,
+            auto& node = make(key, definition ? std::string(definition->name.m_human) : key,
                               "recovered metadata", &parent);
             node.raw_metadata = entry.source;
             switch (entry.status) {
@@ -238,13 +238,13 @@ public:
             }
             for (auto& profile : cls->profiles()) {
                 auto& p = make(profile.name, "compatibility profile", n);
-                if (profile.serialized_class_name)
+                if (profile.m_serializedClassName)
                     p.details.push_back(
-                        "serialized class: " + std::string(profile.serialized_class_name->human) +
-                        " / " + std::string(profile.serialized_class_name->programmatic));
+                        "serialized class: " + std::string(profile.m_serializedClassName->m_human) +
+                        " / " + std::string(profile.m_serializedClassName->m_programmatic));
                 for (auto& field : profile.fields) {
-                    auto& f = make(field.property.empty() ? field.human : field.property,
-                                   field.human, "serialized field", &p);
+                    auto& f = make(field.property.empty() ? field.m_human : field.property,
+                                   field.m_human, "serialized field", &p);
                     if (field.type)
                         type(*field.type, f);
                 }
@@ -254,7 +254,7 @@ public:
             auto& n = *m_lists.at(list);
             type(list->elementType(), n);
             for (auto id : list->ids()) {
-                auto& item = make(list->item_name(id), "list entry", n);
+                auto& item = make(list->itemName(id), "list entry", n);
                 item.details.push_back("index: " + std::to_string(id));
                 if (auto catalog = dynamic_cast<const resources::CResourceList*>(list)) {
                     item.details.push_back("retain count: " + std::to_string(catalog->count(id)));

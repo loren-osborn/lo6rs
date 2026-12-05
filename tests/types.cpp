@@ -84,7 +84,7 @@ int main() {
     try {
         CHECK(class_registry().size() == 7);
         CHECK(std::any_of(class_registry().begin(), class_registry().end(), [](auto p) {
-            return p->name().programmatic == "lo6rs::CUnknownObject";
+            return p->name().m_programmatic == "lo6rs::CUnknownObject";
         }));
         Actor a;
         Sword w;

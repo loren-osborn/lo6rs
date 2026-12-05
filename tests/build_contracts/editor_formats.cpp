@@ -48,11 +48,11 @@ int main() {
         session.select(s);
 #ifndef LO6RS_EDITOR_BINARY_ONLY
         CHECK(session.text("value") == "@2");
-        session.edit_text("value", "@4");
+        session.editText("value", "@4");
         CHECK(s.value == 4);
-        THROWS(session.edit_text("value", "4"));
+        THROWS(session.editText("value", "4"));
         CHECK(s.value == 4);
-        CHECK(session.edit_interactively("value") && s.value == 6 && backend.current == "@4");
+        CHECK(session.editInteractively("value") && s.value == 6 && backend.current == "@4");
         CCommandModel commands(session, &backend);
         CHECK(commands.execute("set-at values 0 @7").message.empty());
         CHECK(commands.execute("insert-at values . 2 @8").message.empty());
@@ -76,47 +76,47 @@ int main() {
         CSession alternate(&backend, nullptr, &format<OtherReadable>());
         alternate.select(s);
         CHECK(alternate.text("value") == "#6");
-        alternate.edit_text("value", "#9");
+        alternate.editText("value", "#9");
         CHECK(s.value == 9);
-        THROWS(alternate.edit_text("value", "@9"));
+        THROWS(alternate.editText("value", "@9"));
         // Opaque fields remain editable using their originating format.
-        alternate.edit_generic_text("Future", "@8");
+        alternate.editGenericText("Future", "@8");
         CHECK(s.genericProperties().front().value.render() == "@8");
         scripting::CSession script(&format<OtherReadable>());
         auto token = script.bind(s);
-        CHECK(script.generic_get(token, "Future") == "@8");
-        script.generic_set(token, "Future", "@6");
+        CHECK(script.genericGet(token, "Future") == "@8");
+        script.genericSet(token, "Future", "@6");
         CHECK(s.genericProperties().front().value.render() == "@6");
-        script.generic_add(token, "Another", "@7");
+        script.genericAdd(token, "Another", "@7");
         CHECK(s.genericData()->format == "alternate");
-        script.generic_erase(token, "Another");
+        script.genericErase(token, "Another");
         Sample fresh;
         auto fresh_token = script.bind(fresh);
-        script.generic_add(fresh_token, "Future", "#9");
+        script.genericAdd(fresh_token, "Future", "#9");
         CHECK(fresh.genericData()->format == format<OtherReadable>().id);
-        CHECK(script.generic_get(fresh_token, "Future") == "#9");
-        THROWS(script.generic_set(token, "Future", "@3; injected"));
-        CHECK(script.generic_get(token, "Future") == "@6");
+        CHECK(script.genericGet(fresh_token, "Future") == "#9");
+        THROWS(script.genericSet(token, "Future", "@3; injected"));
+        CHECK(script.genericGet(token, "Future") == "@6");
 #else
         THROWS(session.text("value"));
-        THROWS(session.edit_text("value", "4"));
+        THROWS(session.editText("value", "4"));
         session.edit("value", 4);
         CHECK(s.value == 4);
         scripting::CSession script;
         auto token = script.bind(s);
         CHECK(std::get<double>(script.get(token, "value")) == 4);
-        THROWS(script.generic_add(token, "Future", "5"));
+        THROWS(script.genericAdd(token, "Future", "5"));
         CHECK(!s.genericData());
         CEditorRegistry registry;
         registry.type(integer_type<int>(0, 10),
                       [](CSession& editor, CBackend&, const CProperty& field) {
-                          editor.edit(field.name().programmatic, 7);
+                          editor.edit(field.name().m_programmatic, 7);
                           return true;
                       });
         CSession specialized(&backend, &registry);
         specialized.select(s);
-        CHECK(specialized.edit_interactively("value") && s.value == 7);
-        THROWS(session.edit_interactively("value"));
+        CHECK(specialized.editInteractively("value") && s.value == 7);
+        THROWS(session.editInteractively("value"));
 #endif
         THROWS(CSession(&backend, nullptr, &format<CBinary>()));
         THROWS(CSession(&backend, nullptr, &format<CText>()));

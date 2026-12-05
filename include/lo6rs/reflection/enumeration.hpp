@@ -28,8 +28,8 @@ public:
         for (std::size_t i = 0; i < m_choices.size(); ++i)
             for (std::size_t j = 0; j < i; ++j)
                 if (m_choices[i].first == m_choices[j].first ||
-                    m_choices[i].second.programmatic == m_choices[j].second.programmatic ||
-                    m_choices[i].second.human == m_choices[j].second.human)
+                    m_choices[i].second.m_programmatic == m_choices[j].second.m_programmatic ||
+                    m_choices[i].second.m_human == m_choices[j].second.m_human)
                     throw std::invalid_argument("duplicate enum choice");
         validate(&m_default);
     }
@@ -46,11 +46,11 @@ public:
         return n;
     }
     std::string enumName(const memory::any& a) const override {
-        return std::string(name_of(memory::any_cast<T>(a)).programmatic);
+        return std::string(name_of(memory::any_cast<T>(a)).m_programmatic);
     }
     memory::any enumValue(std::string_view n) const override {
         for (auto& [v, name] : m_choices)
-            if (name.programmatic == n)
+            if (name.m_programmatic == n)
                 return v;
         throw std::out_of_range("unknown enumeration name");
     }
@@ -66,12 +66,12 @@ public:
         if (f.human_readable || f.named_enumerations) {
             auto& n = name_of(*static_cast<const T*>(pP));
             if (f.type == typeid(serialization::CBinary) && c.binary_document)
-                c.binary_document->write_string(s, n.programmatic, c,
+                c.binary_document->write_string(s, n.m_programmatic, c,
                                                 serialization::BinaryStringRole::ENUM_NAME);
             else
                 serialization::write_dispatch(
                     static_cast<serialization::ConfiguredFormats*>(nullptr), f, s,
-                    f.human_readable ? n.human : n.programmatic, c);
+                    f.human_readable ? n.m_human : n.m_programmatic, c);
         } else
             CNativeType<T>::write(s, pP, f, c);
     }
@@ -87,7 +87,7 @@ public:
                 : serialization::read_dispatch<std::string>(
                       static_cast<serialization::ConfiguredFormats*>(nullptr), f, s, c);
         for (auto& [v, name] : m_choices)
-            if (std::string_view(n) == (f.human_readable ? name.human : name.programmatic)) {
+            if (std::string_view(n) == (f.human_readable ? name.m_human : name.m_programmatic)) {
                 *static_cast<T*>(pP) = v;
                 return;
             }

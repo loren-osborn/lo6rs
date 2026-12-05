@@ -21,7 +21,7 @@ public:
     std::size_t size() const noexcept override {
         return entries().size();
     }
-    bool valid_id(std::int32_t id) const noexcept override {
+    bool validId(std::int32_t id) const noexcept override {
         return id >= 0 && static_cast<std::size_t>(id) < size();
     }
     std::vector<std::int32_t> ids() const override {
@@ -32,23 +32,23 @@ public:
             out.push_back(static_cast<std::int32_t>(i));
         return out;
     }
-    const CName& item_name(std::int32_t id) const override {
-        if (!valid_id(id))
+    const CName& itemName(std::int32_t id) const override {
+        if (!validId(id))
             throw std::out_of_range("registry index");
         return entries()[static_cast<std::size_t>(id)]->name();
     }
-    const void* item_address(std::int32_t id) const override {
-        if (!valid_id(id))
+    const void* itemAddress(std::int32_t id) const override {
+        if (!validId(id))
             throw std::out_of_range("registry index");
         return &entries()[static_cast<std::size_t>(id)];
     }
     const CType& elementType() const noexcept override {
         return *m_pElement;
     }
-    std::int32_t find_id(std::string_view n, bool human = false) const override {
+    std::int32_t findId(std::string_view n, bool human = false) const override {
         for (auto id : ids()) {
-            auto& name = item_name(id);
-            if ((human ? name.human : name.programmatic) == n)
+            auto& name = itemName(id);
+            if ((human ? name.m_human : name.m_programmatic) == n)
                 return id;
         }
         throw std::out_of_range("unknown registry name");

@@ -57,7 +57,7 @@ int main() try {
     registry.composite(
         cls, {"custom"}, {"x", "y"},
         [&](const CSession& session, CBackend&) -> std::optional<std::vector<memory::any>> {
-            CHECK(session.composite_text("custom").size() == 2);
+            CHECK(session.compositeText("custom").size() == 2);
             if (cancel)
                 return std::nullopt;
             return std::vector<memory::any>{3, 4};
@@ -70,45 +70,45 @@ int main() try {
     THROWS(s.reset("x"));
     THROWS(s.edit("id", 8));
     THROWS(s.reset("id"));
-    THROWS(s.edit_text("id", "8"));
-    THROWS(s.insert_element("locked", 0, 3));
-    THROWS(s.erase_element("locked", 0));
-    THROWS(s.edit_path("locked", {0}, 8));
+    THROWS(s.editText("id", "8"));
+    THROWS(s.insertElement("locked", 0, 3));
+    THROWS(s.eraseElement("locked", 0));
+    THROWS(s.editPath("locked", {0}, 8));
     std::istringstream input("5 6");
-    s.edit_composite_text("position", input);
+    s.editCompositeText("position", input);
     CHECK(sample.x == 5 && sample.y == 6 && s.undo() && sample.x == 1 && sample.y == 2);
     CHECK(s.redo() && sample.x == 5 && sample.y == 6);
-    THROWS(s.edit_composite("position", {8, 99}));
+    THROWS(s.editComposite("position", {8, 99}));
     CHECK(sample.x == 5 && sample.y == 6);
-    THROWS(s.edit_composite("position", {8, 9},
+    THROWS(s.editComposite("position", {8, 9},
                             [] { throw std::runtime_error("application rejected"); }));
     CHECK(sample.x == 5 && sample.y == 6);
-    THROWS(s.edit_composite("position", {1}));
+    THROWS(s.editComposite("position", {1}));
     std::istringstream extra("1 2 3");
-    THROWS(s.edit_composite_text("position", extra));
+    THROWS(s.editCompositeText("position", extra));
     CCommandModel commands(s);
     CHECK(commands.execute("set-composite position 2 3").message.empty());
     CHECK(sample.x == 2 && sample.y == 3);
     CHECK(!commands.execute("set x 9").message.empty());
-    CHECK(s.composite_text("position") == std::vector<std::string>({"2", "3"}));
+    CHECK(s.compositeText("position") == std::vector<std::string>({"2", "3"}));
     TestBackend backend;
-    CHECK(!s.edit_composite_interactively("custom", backend) && sample.x == 2 && sample.y == 3);
+    CHECK(!s.editCompositeInteractively("custom", backend) && sample.x == 2 && sample.y == 3);
     cancel = false;
-    CHECK(s.edit_composite_interactively("custom", backend) && sample.x == 3 && sample.y == 4);
+    CHECK(s.editCompositeInteractively("custom", backend) && sample.x == 3 && sample.y == 4);
     CHECK(s.undo() && sample.x == 2 && sample.y == 3);
     backend.inputs = {"5", std::nullopt};
-    CHECK(!s.edit_composite_interactively("position", backend) && sample.x == 2 && sample.y == 3);
+    CHECK(!s.editCompositeInteractively("position", backend) && sample.x == 2 && sample.y == 3);
     backend.inputs = {"5", "6"};
     backend.count = 0;
-    CHECK(s.edit_composite_interactively("position", backend) && sample.x == 5 && sample.y == 6);
+    CHECK(s.editCompositeInteractively("position", backend) && sample.x == 5 && sample.y == 6);
     CHECK(s.undo() && sample.x == 2 && sample.y == 3);
     s.select(std::as_const(sample));
-    THROWS(s.edit_composite("position", {8, 9}));
-    THROWS(s.edit_composite_interactively("custom", backend));
+    THROWS(s.editComposite("position", {8, 9}));
+    THROWS(s.editCompositeInteractively("custom", backend));
     CHECK(!s.editable("normal"));
     Child child;
     s.select(child);
-    s.edit_composite("position", {9, 10});
+    s.editComposite("position", {9, 10});
     CHECK(child.x == 9 && child.y == 10);
     cls.property("id").set(sample, 42);
     cls.property("x").set(sample, 7);
@@ -123,7 +123,7 @@ int main() try {
         CHECK(copy.x == 8 && copy.y == 3 && copy.id == 42 && copy.locked == sample.locked);
     }
     auto e = enum_type<int>({{0, {"seekingFood"}}, {1, {"maxHP", "Maximum HP"}}}, 1);
-    CHECK(e->choices()[0].human == "Seeking Food" && e->choices()[1].human == "Maximum HP");
+    CHECK(e->choices()[0].m_human == "Seeking Food" && e->choices()[1].m_human == "Maximum HP");
     THROWS(enum_type<int>({{0, {"idle"}}, {1, {"other", "Idle"}}}));
     THROWS(CName(""));
     for (auto f : serialization::formats()) {

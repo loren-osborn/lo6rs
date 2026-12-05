@@ -35,7 +35,7 @@ class CUnknownPopulationBuilder {
             auto* pObject = const_cast<CObject*>(type.objectTarget(address));
             if (pObject && seen.insert(pObject).second) {
                 nodes.push_back(pObject);
-                collect_fields(*pObject, c, depth - 1, nodes, seen);
+                collectFields(*pObject, c, depth - 1, nodes, seen);
             }
             return;
         }
@@ -50,7 +50,7 @@ class CUnknownPopulationBuilder {
             collect_value(*type.elementType(), type.elementAddress(address, i), c, depth - 1,
                           nodes, seen);
     }
-    static void collect_fields(CObject& object, const CContext& c, std::size_t depth,
+    static void collectFields(CObject& object, const CContext& c, std::size_t depth,
                                PopulationNodes& nodes, PopulationSeen& seen) {
         if (!depth)
             return;
@@ -89,7 +89,7 @@ class CUnknownPopulationBuilder {
     using ClassDefinitions = memory::Vector<std::shared_ptr<const CUnknownClass>>;
     using PropertyDefinitions = memory::Vector<std::shared_ptr<const CUnknownPropertySet>>;
 
-    static Populations collect_populations(const PopulationNodes& m_nodes, bool infer,
+    static Populations collectPopulations(const PopulationNodes& m_nodes, bool infer,
                                            const memory::Vector<memory::String>& required_property,
                                            PropertyDefinitions& m_unknown_property_sets) {
         memory::Vector<CPopulation> populations;
@@ -116,7 +116,7 @@ class CUnknownPopulationBuilder {
                 auto definitions = memory::make_shared<CUnknownPropertySet>();
                 definitions->class_name = pData->unknown_class_name
                                               ? std::string_view(*pData->unknown_class_name)
-                                              : std::string_view(pNative->name().programmatic);
+                                              : std::string_view(pNative->name().m_programmatic);
                 definitions->native_class = pNative;
                 definitions->unresolved_class = pData->unknown_class_name.has_value();
                 definitions->format = pData->format;
@@ -209,7 +209,7 @@ class CUnknownPopulationBuilder {
             break;
         }
     }
-    static void infer_properties(Populations& populations, const CFormat& f, const CContext& c) {
+    static void inferProperties(Populations& populations, const CFormat& f, const CContext& c) {
         // Probe values without graph identities, resolvers or definition loaders.
         auto probe = detail::value_probe_context(c);
         for (auto& population : populations) {
@@ -219,7 +219,7 @@ class CUnknownPopulationBuilder {
                                probe);
         }
     }
-    static void publish_definitions(const Populations& populations) {
+    static void publishDefinitions(const Populations& populations) {
         // Publish only complete snapshots. The reconstructed population has not escaped its reader.
         for (auto& population : populations)
             for (auto* pData : population.members) {
@@ -246,7 +246,7 @@ public:
             if (seen.insert(root_pointer(node)).second)
                 m_nodes.push_back(root_pointer(node));
         for (auto& node : owned)
-            collect_fields(*root_pointer(node), c, c.max_depth, m_nodes, seen);
+            collectFields(*root_pointer(node), c, c.max_depth, m_nodes, seen);
         if (std::none_of(m_nodes.begin(), m_nodes.end(),
                          [](const auto& node) { return node->genericData(); }))
             return;
@@ -257,16 +257,16 @@ public:
             if (!definition.required)
                 continue;
             if (metadata_applies(definition.target, MetadataTarget::CLASS_DEFINITION))
-                required_class.push_back(definition.name.programmatic);
+                required_class.push_back(definition.name.m_programmatic);
             if (metadata_applies(definition.target, MetadataTarget::PROPERTY))
-                required_property.push_back(definition.name.programmatic);
+                required_property.push_back(definition.name.m_programmatic);
         }
         auto populations =
-            collect_populations(m_nodes, infer, required_property, m_unknown_property_sets);
+            collectPopulations(m_nodes, infer, required_property, m_unknown_property_sets);
         attach_metadata(populations, f, c, required_class, m_unknown_classes);
         if (infer)
-            infer_properties(populations, f, c);
-        publish_definitions(populations);
+            inferProperties(populations, f, c);
+        publishDefinitions(populations);
     }
 };
 } // namespace lo6rs::serialization::detail

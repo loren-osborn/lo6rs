@@ -89,13 +89,13 @@ int main() {
                 CHECK(model.count(i) == (holds[i] ? 1u : 0u));
                 CHECK(model.resident(i) == model_resident[i]);
                 CHECK(model_loads[i] == expected_model_loads[i]);
-                CHECK(model.valid_id(i));
+                CHECK(model.validId(i));
             }
             for (int j = 0; j < nt; ++j) {
                 CHECK(texture.count(j) == expected[j]);
                 CHECK(texture.resident(j) == texture_resident[j]);
                 CHECK(texture_loads[j] == expected_texture_loads[j]);
-                CHECK(texture.valid_id(j));
+                CHECK(texture.validId(j));
             }
         };
         auto purge = [&] {

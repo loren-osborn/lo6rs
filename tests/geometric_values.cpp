@@ -113,15 +113,15 @@ int main() {
         }
         editor::CSession ed;
         ed.select(s);
-        ed.edit_element("origin", 1, 42);
+        ed.editElement("origin", 1, 42);
         CHECK(s.origin == CPoint2<int>{-3, 42} && ed.undo() && s.origin == CPoint2<int>{-3, 4});
-        ed.edit_path("outline", {1, 0}, 9);
+        ed.editPath("outline", {1, 0}, 9);
         CHECK(s.outline[1] == CPoint2<int>{9, 4} && ed.undo());
-        ed.edit_element("color", 3, std::uint8_t(128));
+        ed.editElement("color", 3, std::uint8_t(128));
         CHECK(s.color.a == 128 && ed.undo() && s.color.a == 4);
         ed.edit("label", CString("new"));
         CHECK(s.label == CString("new") && ed.undo() && s.label == CString("polygon"));
-        THROWS(ed.edit_element("origin", 0, 101));
+        THROWS(ed.editElement("origin", 0, 101));
         CHECK(s.origin == CPoint2<int>{-3, 4});
         scripting::CSession js;
         auto token = js.bind(s);

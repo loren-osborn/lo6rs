@@ -185,35 +185,35 @@ struct CLuaEngine::CImpl {
         auto t = std::get<CObjectToken>(read(s, 2));
         if (op == "genericKeys") {
             Array keys;
-            for (auto& key : session.generic_keys(t))
+            for (auto& key : session.genericKeys(t))
                 keys.emplace_back(std::move(key));
             return keys;
         }
         auto key = read_string(s, 3);
         if (op == "getBit")
-            return session.get_bitfield(t, key, read_string(s, 4));
+            return session.getBitfield(t, key, read_string(s, 4));
         if (op == "setBit") {
-            session.set_bitfield(t, key, read_string(s, 4), read(s, 5));
+            session.setBitfield(t, key, read_string(s, 4), read(s, 5));
             return {};
         }
         if (op == "genericGet")
-            return session.generic_get(t, key);
+            return session.genericGet(t, key);
         if (op == "genericSet") {
-            session.generic_set(t, key, read_string(s, 4));
+            session.genericSet(t, key, read_string(s, 4));
             return {};
         }
         if (op == "genericAdd") {
-            session.generic_add(t, key, read_string(s, 4));
+            session.genericAdd(t, key, read_string(s, 4));
             return {};
         }
         if (op == "genericErase") {
-            session.generic_erase(t, key);
+            session.genericErase(t, key);
             return {};
         }
         if (op == "isMethod") {
             auto d = session.describe(t);
             for (const auto& m : d.methods)
-                if (std::string_view(m.programmatic) == key)
+                if (std::string_view(m.m_programmatic) == key)
                     return true;
             return false;
         }
@@ -287,7 +287,7 @@ void CLuaEngine::bind(std::string_view name, const CObject& object) {
     set_global(m_pImpl->state, key);
 }
 void CLuaEngine::bind_list_item(std::string_view name, const CListBase& list, std::int32_t index) {
-    if (!list.valid_id(index))
+    if (!list.validId(index))
         throw std::invalid_argument("invalid list item");
     m_pImpl->on_thread();
     StackRestore restore(m_pImpl->state);

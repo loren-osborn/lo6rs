@@ -31,13 +31,13 @@ int main() {
     try {
         auto& list = class_list();
         static_assert(std::derived_from<std::remove_reference_t<decltype(list)>, CResourceList>);
-        auto root = list.find_id("lo6rs::CObject"), unknown = list.find_id("lo6rs::CUnknownObject");
+        auto root = list.findId("lo6rs::CObject"), unknown = list.findId("lo6rs::CUnknownObject");
         CHECK(root < unknown && list.resident(unknown));
-        auto parent = list.find_id("Parent"), child = list.find_id("Child", true);
+        auto parent = list.findId("Parent"), child = list.findId("Child", true);
         CHECK(parent < child && list.resident(child) && list.count(child) == 0);
         CHECK(list.ids().size() == list.extent());
         CHECK(&list.get(child) == &Child::staticClassInfo());
-        CHECK(list.find_id("Child") == child);
+        CHECK(list.findId("Child") == child);
         CHECK(list.permits(typeid(CClassListTag)));
         {
             CResourceIndex<class_list> ref(child);
@@ -47,7 +47,7 @@ int main() {
         CHECK(list.count(child) == 0 && list.resident(child));
         THROWS(list.release(child));
         THROWS(list.preload(-1));
-        THROWS(list.find_id("not present"));
+        THROWS(list.findId("not present"));
         StaticResourceList<int, OtherTag> other({"other", "Other"});
         other.append({"a", "A"}, [&] {
             CResourceIndex<class_list, false, OtherTag> r(child);
@@ -56,7 +56,7 @@ int main() {
         other.seal();
         CMasterResourceList master(CName{"master", "Master Catalog"}, other, list);
         CHECK(master.order()[0] == &list && master.order()[1] == &other);
-        CHECK(master.find_id("lo6rs.classes") == 0 && master.find_id("Other", true) == 1);
+        CHECK(master.findId("lo6rs.classes") == 0 && master.findId("Other", true) == 1);
         CHECK(master.ids() == std::vector<std::int32_t>({0, 1}));
         CHECK(std::find(list_registry().begin(), list_registry().end(),
                         static_cast<const CListBase*>(&master)) != list_registry().end());

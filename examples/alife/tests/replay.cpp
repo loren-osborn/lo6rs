@@ -40,7 +40,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
     test_local_contracts();
     discover(directory);
     {
-        const auto index = levels().find_canonical_id(filenames[0]);
+        const auto index = levels().findCanonicalId(filenames[0]);
         LevelRef ref(index);
         metadata::CSnapshot snapshot;
         editor::CSession inspector;
@@ -51,7 +51,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 "metadata inspection loaded or retained a level");
     }
     for (const auto* name : filenames) {
-        auto index = levels().find_canonical_id(name);
+        auto index = levels().findCanonicalId(name);
         require(!levels().resident(index), "level should start unloaded");
         {
             LevelRef reference(index);
@@ -297,7 +297,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                     require(copy->image.width == 0 && image_editor.undo() &&
                                 copy->image == preview.image,
                             "terrain image replacement/undo failed");
-                    image_editor.edit_path("boundary", {1, 0}, asset_source.width - 1);
+                    image_editor.editPath("boundary", {1, 0}, asset_source.width - 1);
                     require(copy->boundary[1].x == asset_source.width - 1 && image_editor.undo() &&
                                 copy->boundary == preview.boundary,
                             "terrain polygon coordinate edit/undo failed");

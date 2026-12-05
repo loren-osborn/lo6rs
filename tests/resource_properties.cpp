@@ -83,17 +83,17 @@ int main() {
             {
                 editor::CSession edit;
                 edit.select(c);
-                CHECK(edit.list_choices("model").size() == 2);
-                edit.choose_list_item("model", 0);
+                CHECK(edit.listChoices("model").size() == 2);
+                edit.chooseListItem("model", 0);
                 CHECK(c.index() == 0 && c.calls == 2);
                 CHECK(edit.undo() && c.index() == 1 && c.calls == 3);
                 CHECK(edit.redo() && c.index() == 0 && c.calls == 4);
                 c.reject = true;
-                THROWS(edit.choose_list_item("model", 1));
+                THROWS(edit.chooseListItem("model", 1));
                 CHECK(c.index() == 0 && c.calls == 4);
                 c.reject = false;
                 CHECK(m.count(1) > 0);
-                edit.clear_history();
+                edit.clearHistory();
                 CHECK(!edit.undo() && !edit.redo() && m.count(0) == 1 && m.count(1) == 0);
             }
             CHECK(m.count(0) == 1 && m.count(1) == 0);
@@ -104,13 +104,13 @@ int main() {
             Character c;
             editor::CSession edit(editor::HistoryRetention::DISCARD);
             edit.select(c);
-            edit.choose_list_item("model", 1);
+            edit.chooseListItem("model", 1);
             CHECK(m.count(0) == 0 && m.count(1) == 1 && !edit.undo());
-            edit.transaction([&](editor::CSession& e) { e.choose_list_item("model", 0); });
+            edit.transaction([&](editor::CSession& e) { e.chooseListItem("model", 0); });
             CHECK(m.count(0) == 1 && m.count(1) == 0 && !edit.redo());
             bool reached_abort = false;
             THROWS(edit.transaction([&](editor::CSession& e) {
-                e.choose_list_item("model", 1);
+                e.chooseListItem("model", 1);
                 // The rollback snapshot temporarily retains the old asset.
                 CHECK(m.count(0) > 0 && m.count(1) > 0);
                 reached_abort = true;

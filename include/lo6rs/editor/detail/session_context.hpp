@@ -20,7 +20,7 @@ CSession::select_readable(const serialization::CFormat* pRequested) {
     return pFirst;
 }
 
-inline const serialization::CFormat& CSession::readable_format() const {
+inline const serialization::CFormat& CSession::readableFormat() const {
     if (!m_pReadable)
         throw serialization::CError("no configured human-readable editor format");
     return *m_pReadable;
@@ -53,16 +53,16 @@ inline CReflectedPropertyView CSession::reflected(std::string_view name) const {
     return p;
 }
 
-inline void CSession::require_editable(const CProperty& p, bool composite) const {
+inline void CSession::requireEditable(const CProperty& p, bool composite) const {
     (void)selected();
     if (p.presentation() == PropertyPresentation::NON_EDITABLE ||
         (!composite && p.presentation() == PropertyPresentation::HIDDEN))
         throw std::invalid_argument("non-editable property");
 }
 
-inline CEditorRegistry::CComposite CSession::composite_named(std::string_view name) const {
+inline CEditorRegistry::CComposite CSession::compositeNamed(std::string_view name) const {
     for (auto& c : composites())
-        if (c.name.programmatic == name)
+        if (c.name.m_programmatic == name)
             return c;
     throw std::out_of_range("unknown composite editor");
 }

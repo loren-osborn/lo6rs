@@ -54,14 +54,14 @@ void test_target_graph() {
         session.bind("other", *copy->level->terrain[1]);
         session.select(*x);
         require(session.text("food_target") == "\"food\"", "editor cannot display reference");
-        session.edit_text("food_target", "\"other\"");
+        session.editText("food_target", "\"other\"");
         require(x->food_target.lock() == copy->level->terrain[1] && y->food_target.lock() == patch,
                 "editing one intention modified another");
         session.undo();
         require(x->food_target.lock() == patch, "reference undo failed");
         session.redo();
         require(x->food_target.lock() == copy->level->terrain[1], "reference redo failed");
-        session.edit_text("creature_target", "\"a\"");
+        session.editText("creature_target", "\"a\"");
         bool rejected = false;
         try {
             validate(*copy);

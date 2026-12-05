@@ -24,7 +24,7 @@ inline std::string inline_class_name(const CObject& object, const CFormat& f, co
     if (cls.recoveryOnly() || (c.allow_graph_class && !c.allow_graph_class(cls)))
         throw CError("rejected graph class");
     const auto& names = graph_class_name(cls, c);
-    auto name = f.human_readable ? names.human : names.programmatic;
+    auto name = f.human_readable ? names.m_human : names.m_programmatic;
     if (graph_class(name, f, c) != &cls)
         throw CError("ambiguous or unregistered graph class");
     return std::string(name);
@@ -68,7 +68,7 @@ inline void write_inline_graph(std::ostream& s, const CObject& root, const CForm
             f.inline_graph->write_reference(out, {}, child);
             return;
         }
-        traversal.require_addressable(*pObject);
+        traversal.requireAddressable(*pObject);
         auto name = inline_class_name(*pObject, f, child, original != nullptr);
         auto id = identity(*pObject);
         if (opaque_spelling.empty())

@@ -134,23 +134,23 @@ public:
             throw CError("collection limit exceeded");
         detail::put(out, detail::text_syntax(c).collection_open);
         ++out.iword(CText::depth_slot());
-        out.iword(CText::empty_slot()) = 1;
+        out.iword(CText::emptySlot()) = 1;
     }
     void item_begin_write(std::ostream& out, const CContext& c, std::size_t) const override {
-        out.iword(CText::empty_slot()) = 0;
+        out.iword(CText::emptySlot()) = 0;
         if (m_layout == TextCollectionLayout::INDENTED)
             detail::text_line(out, c);
     }
     void item_end_write(std::ostream& out, const CContext& c) const override {
-        out.iword(CText::empty_slot()) = 0;
+        out.iword(CText::emptySlot()) = 0;
         detail::put(out, detail::text_syntax(c).separator);
     }
     void end_write(std::ostream& out, const CContext& c) const override {
         --out.iword(CText::depth_slot());
-        if (m_layout == TextCollectionLayout::INDENTED && !out.iword(CText::empty_slot()))
+        if (m_layout == TextCollectionLayout::INDENTED && !out.iword(CText::emptySlot()))
             detail::text_line(out, c);
         detail::put(out, detail::text_syntax(c).collection_close);
-        out.iword(CText::empty_slot()) = 0;
+        out.iword(CText::emptySlot()) = 0;
     }
     std::optional<std::size_t> begin_read(std::istream& in, const CContext& c) const override {
         detail::expect(in, detail::text_syntax(c).collection_open);

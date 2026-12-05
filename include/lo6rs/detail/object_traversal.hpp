@@ -54,7 +54,7 @@ public:
             throw;
         }
     }
-    void require_addressable(const CObject& object) const {
+    void requireAddressable(const CObject& object) const {
         if (auto it = m_entries.find(&object);
             it != m_entries.end() && it->second.state == State::embedded)
             throw CError("graph cannot reference an embedded value object");

@@ -43,10 +43,10 @@ private:
     // the definition builder works with named, borrowed fields. Validate each
     // semantic value at the same stage as before, not in an eager parser.
     struct CClassRecord {
-        const CValue &programmatic, &human, &parent, &properties, &metadata, &methods;
+        const CValue &m_programmatic, &m_human, &parent, &properties, &metadata, &methods;
     };
     struct CPropertyRecord {
-        const CValue &programmatic, &human, &type, &initial, &metadata;
+        const CValue &m_programmatic, &m_human, &type, &initial, &metadata;
     };
     struct CMethodRecord {
         const CValue &method, &callable;
@@ -66,7 +66,7 @@ private:
     }
     static const CClassInfo& parent(std::string_view name) {
         for (auto cls : class_registry())
-            if (cls->name().programmatic == name)
+            if (cls->name().m_programmatic == name)
                 return *cls;
         throw std::invalid_argument("unknown declaration parent");
     }
@@ -139,14 +139,14 @@ private:
     void add_properties(CRuntimeDefinedClass& cls, CSession& session, const CValue& properties) {
         for (const auto& entry : array(properties)) {
             const auto property = property_record(entry);
-            const auto& key = name(property.programmatic);
+            const auto& key = name(property.m_programmatic);
             const auto& initial = array(property.initial);
             if (initial.size() > 1)
                 throw std::invalid_argument("expected zero or one property default");
             auto type = m_types.find(name(property.type));
             if (type == m_types.end())
                 throw std::invalid_argument("property type not exposed");
-            type->second(cls, CName{key, name(property.human)}, session,
+            type->second(cls, CName{key, name(property.m_human)}, session,
                          initial.empty() ? std::nullopt : std::optional<CValue>(initial.front()));
             metadata(session, property.metadata, MetadataTarget::PROPERTY,
                      [&](const auto& k, memory::any value) {
@@ -194,7 +194,7 @@ private:
             throw std::invalid_argument("native declaration base not exposed");
         auto bridge = factory->second;
         auto cls = std::make_unique<CRuntimeDefinedClass>(
-            CName{name(declaration.programmatic), name(declaration.human)}, &base);
+            CName{name(declaration.m_programmatic), name(declaration.m_human)}, &base);
         metadata(
             session, declaration.metadata, MetadataTarget::CLASS_DEFINITION,
             [&](const auto& key, memory::any value) { cls->addMetadata(key, std::move(value)); });

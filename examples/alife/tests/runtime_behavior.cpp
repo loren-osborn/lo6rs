@@ -82,8 +82,8 @@ void test_runtime_behavior() {
     Level arena;
     arena.width = arena.height = 8;
     arena.ambient_food = 10;
-    const auto grazer_id = living_types().find_canonical_id("grazer");
-    const auto hunter_id = living_types().find_canonical_id("hunter");
+    const auto grazer_id = living_types().findCanonicalId("grazer");
+    const auto hunter_id = living_types().findCanonicalId("hunter");
     const auto grazer_count = living_types().count(grazer_id);
     const auto hunter_count = living_types().count(hunter_id);
     const auto terrain = grid(arena);

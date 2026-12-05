@@ -58,25 +58,25 @@ int main() {
         for (int i = 2; i < 10000; ++i)
             l.append({std::to_string(i), std::to_string(i)},
                      [] { return std::make_unique<Payload>(); });
-        CHECK(l.resident_count() == 0);
+        CHECK(l.residentCount() == 0);
         l.preload(0);
         l.preload(1);
-        CHECK(l.resident_count() == 2 && !l.resident(2));
+        CHECK(l.residentCount() == 2 && !l.resident(2));
         {
             Ref root(0);
             visits = 0;
-            CHECK(l.purge() == 0 && visits == 2 && l.resident_count() == 2);
+            CHECK(l.purge() == 0 && visits == 2 && l.residentCount() == 2);
         }
         bad_edges = true;
         THROWS(l.purge());
-        CHECK(l.resident_count() == 2 && l.count(0) == 1 && l.count(1) == 1 && l.count(2) == 1);
+        CHECK(l.residentCount() == 2 && l.count(0) == 1 && l.count(1) == 1 && l.count(2) == 1);
         bad_edges = false;
         visits = 0;
-        CHECK(l.purge() == 2 && visits == 2 && l.resident_count() == 0 && l.count(2) == 0);
+        CHECK(l.purge() == 2 && visits == 2 && l.residentCount() == 0 && l.count(2) == 0);
         l.preload(9999);
-        CHECK(l.resident_count() == 1);
+        CHECK(l.residentCount() == 1);
         l.erase(9999);
-        CHECK(l.resident_count() == 0);
+        CHECK(l.residentCount() == 0);
         auto broken = l.append({"broken", "Broken"}, [&] {
             auto p = std::make_unique<Payload>();
             p->refs.emplace_back(2);
@@ -85,7 +85,7 @@ int main() {
             return p;
         });
         THROWS(l.preload(broken));
-        CHECK(l.resident_count() == 1 && l.resident(2) && !l.resident(broken) && l.count(2) == 0);
+        CHECK(l.residentCount() == 1 && l.resident(2) && !l.resident(broken) && l.count(2) == 0);
         CHECK(l.purge() == 1);
         std::cout << "sparse cycles PASS\n";
     } catch (const std::exception& e) {

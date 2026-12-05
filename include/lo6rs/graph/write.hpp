@@ -75,7 +75,7 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const CFormat
             (!cls.constructible() || (c.allow_graph_class && !c.allow_graph_class(cls))))
             throw CError("nonconstructible or rejected graph class");
         auto& names = detail::graph_class_name(cls, c);
-        std::string name(f.human_readable ? names.human : names.programmatic);
+        std::string name(f.human_readable ? names.m_human : names.m_programmatic);
         if (auto pData = node->genericData();
             pData && (!pData->properties.empty() || pData->unknown_class_name)) {
             if (!original)

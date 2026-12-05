@@ -8,15 +8,15 @@
 namespace lo6rs {
 /// A native field or paired migration callbacks; reads stage an assignment.
 struct CSerializedField {
-    std::string property, human;
+    std::string property, m_human;
     TypePtr type;
     std::function<void(std::ostream&, const CObject&, const serialization::CFormat&,
                        const serialization::CContext&)>
-        custom_write;
+        m_customWrite;
     std::function<std::function<void()>(std::istream&, CObject&, const serialization::CFormat&,
                                         const serialization::CContext&)>
-        custom_stage;
-    CSerializedField(std::string p, std::string h) : property(std::move(p)), human(std::move(h)) {}
+        m_customStage;
+    CSerializedField(std::string p, std::string h) : property(std::move(p)), m_human(std::move(h)) {}
     template <class C, class T, class Get, class Set>
         requires std::derived_from<C, CObject> && std::default_initializable<T> &&
                  std::copy_constructible<T>
@@ -29,13 +29,13 @@ struct CSerializedField {
             throw std::invalid_argument("null compatibility field type");
         CSerializedField field{"", std::move(human)};
         field.type = type;
-        field.custom_write = [type, getter](std::ostream& s, const CObject& o,
+        field.m_customWrite = [type, getter](std::ostream& s, const CObject& o,
                                             const serialization::CFormat& f,
                                             const serialization::CContext& c) {
             T v = std::invoke(getter, dynamic_cast<const C&>(o));
             type->write(s, &v, f, c);
         };
-        field.custom_stage = [type,
+        field.m_customStage = [type,
                               setter](std::istream& s, CObject& o, const serialization::CFormat& f,
                                       const serialization::CContext& c) -> std::function<void()> {
             T v{};
@@ -49,7 +49,7 @@ struct CSerializedField {
 struct CCompatibilityProfile {
     CName name;
     std::vector<CSerializedField> fields;
-    std::optional<CName> serialized_class_name;
+    std::optional<CName> m_serializedClassName;
 };
 using RuntimeClassFactory = std::function<std::unique_ptr<CObject>(const CClassInfo&)>;
 } // namespace lo6rs

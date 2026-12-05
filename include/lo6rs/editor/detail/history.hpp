@@ -88,7 +88,7 @@ public:
         } else
             change.apply(change.after, change.before);
     }
-    void require_no_group() const {
+    void requireNoGroup() const {
         if (m_applying)
             throw std::logic_error("reentrant editor mutation");
         if (m_grouping)
@@ -97,7 +97,7 @@ public:
     // Only reflected edits are transactional. User callbacks must not make
     // untracked native changes; selecting other live objects is permitted.
     template <class Edit> void transaction(Edit&& edit) {
-        require_no_group();
+        requireNoGroup();
         if (m_retention == HistoryRetention::RETAIN)
             m_undo.reserve(m_undo.size() + 1);
         m_grouping = true;
@@ -123,13 +123,13 @@ public:
         m_pending.clear();
     }
     // History snapshots are owning values (including retaining resource indices).
-    void clear_history() {
-        require_no_group();
+    void clearHistory() {
+        requireNoGroup();
         m_undo.clear();
         m_redo.clear();
     }
     bool undo() {
-        require_no_group();
+        requireNoGroup();
         CMutationScope scope(m_applying);
         if (m_undo.empty())
             return false;
@@ -140,7 +140,7 @@ public:
         return true;
     }
     bool redo() {
-        require_no_group();
+        requireNoGroup();
         CMutationScope scope(m_applying);
         if (m_redo.empty())
             return false;

@@ -5,8 +5,8 @@
 
 namespace alife {
 void test_experiment() {
-    const auto grazer = living_types().find_canonical_id("grazer");
-    const auto scout = living_types().find_canonical_id("scout");
+    const auto grazer = living_types().findCanonicalId("grazer");
+    const auto scout = living_types().findCanonicalId("scout");
     const auto grazer_count = living_types().count(grazer);
     const auto scout_count = living_types().count(scout);
     {
@@ -38,7 +38,7 @@ void test_experiment() {
         {
             editor::CSession edit;
             edit.select(*experiment);
-            edit.erase_map_entry("archive", std::string("original"));
+            edit.eraseMapEntry("archive", std::string("original"));
             require(experiment->archive.empty(), "archive erase failed");
             require(living_types().count(scout) == scout_count + 4,
                     "archive history lost retained prototype");

@@ -80,10 +80,10 @@ CSerializedField failing_field() {
     auto f = CSerializedField::adapt<FieldRecord, int>(
         "Value", integer_type<int>(), [](const FieldRecord& r) { return r.value; },
         [](FieldRecord& r, int value) { r.value = value; });
-    f.custom_write = [](std::ostream&, const CObject&, const CFormat&, const CContext&) {
+    f.m_customWrite = [](std::ostream&, const CObject&, const CFormat&, const CContext&) {
         throw CError("deliberate property writer failure");
     };
-    f.custom_stage = [](std::istream&, CObject&, const CFormat&,
+    f.m_customStage = [](std::istream&, CObject&, const CFormat&,
                         const CContext&) -> std::function<void()> {
         throw CError("deliberate property reader failure");
     };

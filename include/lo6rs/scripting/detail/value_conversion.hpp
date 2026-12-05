@@ -80,7 +80,7 @@ public:
                 throw std::invalid_argument("expected bitfield component array");
             auto result = t.defaultValue();
             for (std::size_t i = 0; i < fields.size(); ++i)
-                result = t.bitfieldSet(result, fields[i].name.programmatic,
+                result = t.bitfieldSet(result, fields[i].name.m_programmatic,
                                         native(*fields[i].type, (*a)[i], bindings));
             return result;
         }
@@ -160,7 +160,7 @@ public:
             Array result;
             for (auto& field : t.bitfieldMembers())
                 result.push_back(
-                    script(*field.type, t.bitfieldGet(a, field.name.programmatic), bindings));
+                    script(*field.type, t.bitfieldGet(a, field.name.m_programmatic), bindings));
             return result;
         }
         if (t.kind() == TypeKind::ENUMERATION)

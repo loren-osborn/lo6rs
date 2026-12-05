@@ -62,7 +62,7 @@ inline CSectionLayout section_layout(const CBinaryConfiguration& f,
             break;
         case BinarySection::CLASSES: {
             CStreamSectionSpec entry{"classes", {}};
-            if (f.uses_string_dictionary())
+            if (f.usesStringDictionary())
                 entry.read_dependencies.push_back("strings");
             add_dependencies(entry, StreamStringRole::CLASS_NAME);
             add_dependencies(entry, StreamStringRole::SCHEMA);
@@ -72,7 +72,7 @@ inline CSectionLayout section_layout(const CBinaryConfiguration& f,
         }
         case BinarySection::OBJECTS: {
             CStreamSectionSpec entry{"objects", {}};
-            if (f.uses_string_dictionary())
+            if (f.usesStringDictionary())
                 entry.read_dependencies.push_back("strings");
             if (f.schemas == BinarySchemaSource::EMBEDDED)
                 entry.read_dependencies.push_back("classes");
@@ -143,7 +143,7 @@ inline void validate(const CBinaryConfiguration& f) {
             throw CError("duplicate binary section");
         have[i] = true;
     }
-    if (!have[2] || have[0] != f.uses_string_dictionary() ||
+    if (!have[2] || have[0] != f.usesStringDictionary() ||
         have[1] != (f.schemas == BinarySchemaSource::EMBEDDED))
         throw CError("binary configuration has missing or unused sections");
     if ((!f.magic.empty() && f.magic.size() != 4) || (f.magic.empty() && f.sections.size() != 1))
@@ -152,7 +152,7 @@ inline void validate(const CBinaryConfiguration& f) {
         (!f.extra_sections.empty() || !f.section_order.empty() || f.header_component))
         throw CError("bare binary cannot contain additional sections");
     if (!f.magic.empty() &&
-        (f.custom_components() || !f.extra_sections.empty() || !f.section_order.empty()) &&
+        (f.customComponents() || !f.extra_sections.empty() || !f.section_order.empty()) &&
         f.revision <= 1)
         throw CError("custom binary components require a distinct sectioned format revision");
     if (f.schemas == BinarySchemaSource::VERSIONED_EXTERNAL &&

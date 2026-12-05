@@ -214,21 +214,21 @@ CASE(editor_text_trailing_input_rejected) {
     Node a;
     editor::CSession e;
     e.select(a);
-    REJECTS(e.edit_text("value", "5 6"));
+    REJECTS(e.editText("value", "5 6"));
     CHECK(a.value == 3 && !e.undo());
 }
 CASE(editor_failed_nested_edit_is_atomic) {
     Node a;
     editor::CSession e;
     e.select(a);
-    REJECTS(e.edit_path("values", {1}, 11));
+    REJECTS(e.editPath("values", {1}, 11));
     CHECK(a.values == std::vector<int>({1, 2}) && !e.undo());
 }
 CASE(editor_insert_at_end_and_undo) {
     Node a;
     editor::CSession e;
     e.select(a);
-    e.insert_element("values", 2, 9);
+    e.insertElement("values", 2, 9);
     CHECK(a.values == std::vector<int>({1, 2, 9}));
     CHECK(e.undo() && a.values == std::vector<int>({1, 2}));
 }
@@ -237,7 +237,7 @@ CASE(editor_invalid_erase_keeps_history) {
     editor::CSession e;
     e.select(a);
     e.edit("value", 4);
-    REJECTS(e.erase_element("values", 2));
+    REJECTS(e.eraseElement("values", 2));
     CHECK(e.undo() && a.value == 3 && a.values == std::vector<int>({1, 2}));
 }
 CASE(editor_readonly_cannot_add_generic_field) {
@@ -265,7 +265,7 @@ CASE(editor_duplicate_independent_value_collection) {
     editor::CSession e;
     e.select(a);
     auto& b = dynamic_cast<Node&>(e.duplicate("copy"));
-    e.edit_path("values", {0}, 9);
+    e.editPath("values", {0}, 9);
     CHECK(b.values[0] == 9 && a.values[0] == 1);
 }
 CASE(editor_expired_selection_reports_failure) {

@@ -81,7 +81,7 @@ public:
     }
     const CBitfieldMember& bitfieldMember(std::string_view name) const {
         for (auto& member : bitfieldMembers())
-            if (member.name.programmatic == name)
+            if (member.name.m_programmatic == name)
                 return member;
         throw std::out_of_range("unknown bitfield member");
     }

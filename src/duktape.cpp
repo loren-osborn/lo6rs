@@ -201,14 +201,14 @@ struct CDuktapeEngine::CImpl {
             auto fields = duk_push_array(c);
             unsigned j = 0;
             for (auto& p : d.properties) {
-                push_string(c, p.programmatic);
+                push_string(c, p.m_programmatic);
                 duk_put_prop_index(c, fields, j++);
             }
             duk_put_prop_index(c, payload, 0);
             auto methods = duk_push_array(c);
             j = 0;
             for (auto& m : d.methods) {
-                push_string(c, m.programmatic);
+                push_string(c, m.m_programmatic);
                 duk_put_prop_index(c, methods, j++);
             }
             duk_put_prop_index(c, payload, 1);
@@ -316,7 +316,7 @@ void CDuktapeEngine::bind(std::string_view name, const CObject& o) {
 }
 void CDuktapeEngine::bind_list_item(std::string_view name, const CListBase& list,
                                    std::int32_t index) {
-    if (!list.valid_id(index))
+    if (!list.validId(index))
         throw std::invalid_argument("invalid list item");
     m_pImpl->bind_global(name, "__lo6rs_list", m_pImpl->bridge.list_id({&list, index}));
 }

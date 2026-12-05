@@ -70,7 +70,7 @@ void ParameterizedTree::tree_parameters_write(std::ostream& out, const CObject& 
 std::unique_ptr<CObject>
 ParameterizedTree::tree_construct_read(std::istream& in, const CClassInfo& cls, const CContext& c) {
     ++factory_calls;
-    if (wrong_runtime_bridge && cls.name().programmatic == "ParameterizedRuntime")
+    if (wrong_runtime_bridge && cls.name().m_programmatic == "ParameterizedRuntime")
         return std::make_unique<WrongRuntimeBridge>(cls);
     if (&cls != &Sized::staticClassInfo())
         return cls.create();

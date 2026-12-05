@@ -15,11 +15,11 @@ static_assert(native_object_conventions<LivingType, WallType, Terrain, Wall, Foo
                                         CooperativeCreature, Bookmark, TerrainPreview>);
 
 void test_native_object_copy() {
-    const auto grazer = living_types().find_canonical_id("grazer");
-    const auto hunter = living_types().find_canonical_id("hunter");
-    const auto scout = living_types().find_canonical_id("scout");
-    const auto stone = wall_types().find_canonical_id("stone");
-    const auto brittle = wall_types().find_canonical_id("brittle");
+    const auto grazer = living_types().findCanonicalId("grazer");
+    const auto hunter = living_types().findCanonicalId("hunter");
+    const auto scout = living_types().findCanonicalId("scout");
+    const auto stone = wall_types().findCanonicalId("stone");
+    const auto brittle = wall_types().findCanonicalId("brittle");
     const auto g = living_types().count(grazer), h = living_types().count(hunter);
     const auto s = living_types().count(scout), w = wall_types().count(stone);
     const auto b = wall_types().count(brittle);
@@ -39,7 +39,7 @@ void test_native_object_copy() {
         {
             editor::CSession editor;
             editor.select(*source);
-            editor.edit_bitfield_text("status", "behavior", "\"Rest\"");
+            editor.editBitfieldText("status", "behavior", "\"Rest\"");
             editor.add_generic_text("Future field", "42");
         }
         CObjectView source_view(*source);
@@ -75,7 +75,7 @@ void test_native_object_copy() {
         {
             editor::CSession editor;
             editor.select(*source);
-            editor.edit_generic_text("Future field", "99");
+            editor.editGenericText("Future field", "99");
         }
         source->energy = 12;
         require(copy->energy == 34 && destination->energy == 34 &&

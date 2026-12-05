@@ -42,7 +42,7 @@ int main() {
             std::size_t candidates = 0;
             for (std::int32_t i = 0; i < static_cast<std::int32_t>(expected.size()); ++i) {
                 auto& e = expected[i];
-                CHECK(list.valid_id(i) == !e.deleted);
+                CHECK(list.validId(i) == !e.deleted);
                 if (e.deleted) {
                     CHECK(list.count(i) == deleted_refcount && !list.resident(i));
                     continue;
@@ -50,7 +50,7 @@ int main() {
                 CHECK(list.count(i) == e.count && list.resident(i) == e.resident);
                 candidates += e.resident && !e.count;
             }
-            CHECK(list.purge_candidate_count() == candidates);
+            CHECK(list.purgeCandidateCount() == candidates);
         };
         for (int step = 0; step < 3000; ++step) {
             auto i = static_cast<std::int32_t>(rng() % expected.size());
@@ -102,9 +102,9 @@ int main() {
             verify();
         }
         auto bad = list.append({"bad", "Bad"}, [] { return std::unique_ptr<int>{}; });
-        auto before = list.purge_candidate_count();
+        auto before = list.purgeCandidateCount();
         THROWS(list.preload(bad));
-        CHECK(list.purge_candidate_count() == before && !list.resident(bad));
+        CHECK(list.purgeCandidateCount() == before && !list.resident(bad));
         std::cout << "catalog candidates PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

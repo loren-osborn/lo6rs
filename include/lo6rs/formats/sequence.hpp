@@ -43,7 +43,7 @@ public:
         if (!m_probe && m_count > m_limit)
             throw CError("collection limit exceeded");
     }
-    std::size_t reserve_hint() const {
+    std::size_t reserveHint() const {
         return (m_pCollection ? m_probe : m_pHasItem != nullptr) ? 0 : m_count;
     }
     bool next() {

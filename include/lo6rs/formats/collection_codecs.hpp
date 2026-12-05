@@ -70,7 +70,7 @@ struct CCodec<std::vector<T, A>, F> {
             else
                 return std::vector<T, A>{};
         }();
-        v.reserve(sequence.reserve_hint());
+        v.reserve(sequence.reserveHint());
         while (sequence.next()) {
             sequence.begin_item();
             v.push_back(CCodec<T, F>::read(s, child));

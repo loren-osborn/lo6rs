@@ -63,13 +63,13 @@ int main() {
             std::size_t resident = 0;
             for (std::int32_t i = 0; i < static_cast<std::int32_t>(model.size()); ++i) {
                 auto& e = model[i];
-                CHECK(l.valid_id(i) != e.deleted);
+                CHECK(l.validId(i) != e.deleted);
                 CHECK(l.resident(i) == e.resident);
                 CHECK(l.count(i) == (e.deleted ? deleted_refcount : expected[i]));
                 if (e.resident)
                     ++resident;
             }
-            CHECK(l.resident_count() == resident);
+            CHECK(l.residentCount() == resident);
         };
         auto purge = [&] {
             std::vector<bool> marked(model.size());
@@ -167,7 +167,7 @@ int main() {
         }
         purge();
         verify();
-        CHECK(l.resident_count() == 0);
+        CHECK(l.residentCount() == 0);
         std::cout << "catalog mutations PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

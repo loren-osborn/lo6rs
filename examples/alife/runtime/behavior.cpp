@@ -10,7 +10,7 @@
 namespace alife {
 const BehaviorDefinition* behavior_definition(std::string_view name, bool human) {
     for (const auto& definition : behavior_definitions)
-        if (name == (human ? definition.human : definition.programmatic))
+        if (name == (human ? definition.m_pHuman : definition.m_pProgrammatic))
             return &definition;
     return nullptr;
 }
@@ -63,7 +63,7 @@ BehaviorHost::BehaviorHost(bool javascript)
 const CClassInfo& BehaviorHost::ensure(const BehaviorDefinition& definition) {
     using namespace scripting;
     for (auto cls : class_registry())
-        if (cls->name().programmatic == definition.programmatic)
+        if (cls->name().m_programmatic == definition.m_pProgrammatic)
             return *cls;
     Array properties{
         CValue(Array{std::string("threshold"), std::string("Movement threshold"),
@@ -73,8 +73,8 @@ const CClassInfo& BehaviorHost::ensure(const BehaviorDefinition& definition) {
         properties.push_back(Array{std::string("patient"), std::string("Patient"),
                                    std::string("flag"), Array{true}, Array{}});
     return declarations_.define(Array{
-        std::string(definition.programmatic), std::string(definition.human),
-        std::string(Creature::staticClassInfo().name().programmatic), properties,
+        std::string(definition.m_pProgrammatic), std::string(definition.m_pHuman),
+        std::string(Creature::staticClassInfo().name().m_programmatic), properties,
         Array{CValue(Array{std::string("behavior_family"), std::string(definition.callable)})},
         Array{CValue(Array{std::string("permits_movement"), std::string(definition.callable)})}});
 }

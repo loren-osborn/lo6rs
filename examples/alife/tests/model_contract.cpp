@@ -14,8 +14,8 @@ using namespace alife;
 void test_registered_model() {
     const auto& creature = Creature::staticClassInfo();
     const auto& derived = ReproductiveCreature::staticClassInfo();
-    require(creature.name().programmatic == "alife::Creature" &&
-                derived.name().programmatic == "alife::ReproductiveCreature" &&
+    require(creature.name().m_programmatic == "alife::Creature" &&
+                derived.name().m_programmatic == "alife::ReproductiveCreature" &&
                 derived.isA(creature),
             "native class identity changed");
     require(std::count(class_registry().begin(), class_registry().end(), &creature) == 1 &&
@@ -43,8 +43,8 @@ void test_registered_model() {
 }
 
 void test_prototype_and_level() {
-    const auto scout = living_types().find_canonical_id("scout");
-    const auto gate = wall_types().find_canonical_id("gate");
+    const auto scout = living_types().findCanonicalId("scout");
+    const auto gate = wall_types().findCanonicalId("gate");
     const auto retained = wall_types().count(gate);
     {
         Level level(8, 8);
@@ -53,7 +53,7 @@ void test_prototype_and_level() {
         wall->set_type(gate);
         wall->hp = 20;
         LivingRef allowed(scout);
-        LivingRef blocked(living_types().find_canonical_id("grazer"));
+        LivingRef blocked(living_types().findCanonicalId("grazer"));
         require(wall->permits(allowed) && !wall->permits(blocked), "prototype dependency lost");
         require(wall_types().count(gate) == retained + 1 &&
                     grid(level)[cell(level, 2, 3)] == wall.get(),

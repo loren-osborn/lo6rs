@@ -125,7 +125,7 @@ int main() {
         CHECK(rr.str() == roottext);
         editor::CSession edit(nullptr, nullptr, &format<CLegacyText>());
         edit.select(*pP);
-        edit.erase_generic("Label");
+        edit.eraseGeneric("Label");
         CHECK(pP->genericProperties().empty() &&
               pP->genericData()->unknown_class_name == "Future Behavior");
         edit.add_generic_text("New field", "[1; 7;]");

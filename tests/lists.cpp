@@ -47,12 +47,12 @@ int main() {
         CHECK(list.size() == 2);
         CHECK(std::find(list_registry().begin(), list_registry().end(), &list) !=
               list_registry().end());
-        CHECK(class_list().find_id("Entity") >= 0);
-        CHECK(class_list().item_name(class_list().find_id("Entity")).human == "Entity");
-        CHECK(list_list().find_id("models") >= 0);
-        CHECK(list_list().item_name(list_list().find_id("models")).human == "Models");
-        CHECK(list_list().find_id("lo6rs.classes") >= 0);
-        CHECK(list_list().find_id("lo6rs.lists") >= 0);
+        CHECK(class_list().findId("Entity") >= 0);
+        CHECK(class_list().itemName(class_list().findId("Entity")).m_human == "Entity");
+        CHECK(list_list().findId("models") >= 0);
+        CHECK(list_list().itemName(list_list().findId("models")).m_human == "Models");
+        CHECK(list_list().findId("lo6rs.classes") >= 0);
+        CHECK(list_list().findId("lo6rs.lists") >= 0);
         Entity e;
         e.model = rock;
         e.alternatives = {tree, rock};
@@ -86,7 +86,7 @@ int main() {
         std::stringstream ss;
         serialization::write_object(ss, e, serialization::format<serialization::CText>());
         CHECK(ss.str().find("New") != std::string::npos);
-        CHECK(list.item_name(rock.value()).human == "Rock");
+        CHECK(list.itemName(rock.value()).m_human == "Rock");
         std::cout << "lists: PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

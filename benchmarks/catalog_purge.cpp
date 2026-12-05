@@ -40,7 +40,7 @@ int main(int argc, char** argv) {
             auto v = Clock::now();
             purging += std::chrono::duration_cast<std::chrono::nanoseconds>(v - u);
             removed += count;
-            if (count != k || catalog.purge_candidate_count() != 0)
+            if (count != k || catalog.purgeCandidateCount() != 0)
                 throw std::runtime_error("incorrect purge result");
         }
         if (observed != removed)

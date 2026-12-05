@@ -48,11 +48,11 @@ public:
         if (components.empty())
             throw std::invalid_argument("empty composite editor");
         for (auto p : cls.properties())
-            if (p->name().programmatic == name.programmatic)
+            if (p->name().m_programmatic == name.m_programmatic)
                 throw std::invalid_argument("composite name collides with property");
         for (auto& c : m_composites)
             if ((cls.isA(*c.owner) || c.owner->isA(cls)) &&
-                c.name.programmatic == name.programmatic)
+                c.name.m_programmatic == name.m_programmatic)
                 throw std::invalid_argument("duplicate composite editor");
         CComposite c{&cls, std::move(name), {}, std::move(control)};
         for (auto& key : components) {

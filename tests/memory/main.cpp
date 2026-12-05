@@ -51,7 +51,7 @@ int main(int argc, char** argv) {
         std::string_view test = argv[1];
         if (test == "startup") {
             CHECK(probe::initialization_count() == 1 && probe::count() > 0);
-            CHECK(Item::staticClassInfo().name().human == "Item");
+            CHECK(Item::staticClassInfo().name().m_human == "Item");
         } else if (test == "location") {
             auto line = static_cast<unsigned>(__LINE__ + 1);
             auto p = memory::allocate(17, alignof(int));
@@ -223,11 +223,11 @@ int main(int argc, char** argv) {
                 } catch (const std::bad_alloc&) {
                     probe::cancel_failure();
                     failed = true;
-                    CHECK(catalog.size() == 1 && catalog.find_id("old") == first &&
+                    CHECK(catalog.size() == 1 && catalog.findId("old") == first &&
                           catalog.resident(first) && catalog.get(first) == 3);
                     bool absent = false;
                     try {
-                        (void)catalog.find_id("new");
+                        (void)catalog.findId("new");
                     } catch (const std::out_of_range&) {
                         absent = true;
                     }
@@ -260,11 +260,11 @@ int main(int argc, char** argv) {
                 } catch (const std::bad_alloc&) {
                     probe::cancel_failure();
                     CHECK(catalog.extent() == 2 && catalog.size() == 1 && catalog.deleted(first));
-                    CHECK(catalog.find_id("other") == other && catalog.resident(other));
+                    CHECK(catalog.findId("other") == other && catalog.resident(other));
                     for (auto name : {"old", "alias"}) {
                         bool absent = false;
                         try {
-                            (void)catalog.find_id(name);
+                            (void)catalog.findId(name);
                         } catch (const std::out_of_range&) {
                             absent = true;
                         }
@@ -272,14 +272,14 @@ int main(int argc, char** argv) {
                     }
                     bool absent = false;
                     try {
-                        (void)catalog.find_canonical_id("Old");
+                        (void)catalog.findCanonicalId("Old");
                     } catch (const std::out_of_range&) {
                         absent = true;
                     }
                     CHECK(absent);
                     CHECK(catalog.append({"retry", "Old"},
                                          [] { return std::make_unique<int>(4); }) == first);
-                    CHECK(catalog.find_canonical_id("Old") == first && catalog.get(first) == 4);
+                    CHECK(catalog.findCanonicalId("Old") == first && catalog.get(first) == 4);
                     failed = true;
                 }
             }

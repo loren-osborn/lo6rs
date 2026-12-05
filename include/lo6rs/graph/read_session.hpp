@@ -55,7 +55,7 @@ class CGraphReadSession {
                 !m_indices.emplace(m_result.m_identities[i], i).second)
                 throw CError("duplicate or zero graph identity");
     }
-    void install_inline_services() {
+    void installInlineServices() {
         if (!m_plan.inline_definitions())
             return;
         m_context.read_graph_reference = [this](std::istream& stream, const CContext& child) {
@@ -146,7 +146,7 @@ class CGraphReadSession {
         install(i, construct_unknown_object(m_names[i], *base, m_format));
         return m_result.m_nodes[i].get();
     }
-    void install_relationship_services() {
+    void installRelationshipServices() {
         if (m_unresolvedClasses)
             m_context.resolve_object = [this](std::string_view id, const CClassInfo& expected) {
                 return placeholder(graph_index(id, m_indices), expected);
@@ -168,7 +168,7 @@ class CGraphReadSession {
             return m_result.m_nodes[i];
         };
     }
-    void finish_streamed_body(std::istream& in) const {
+    void finishStreamedBody(std::istream& in) const {
         if (m_plan.component_envelope())
             m_context.stream_graph_envelope->finish_body(in, m_format, m_context);
         else
@@ -177,10 +177,10 @@ class CGraphReadSession {
     void read_streamed_bodies(std::istream& in) {
         for (std::size_t i = 0; i < size(); ++i) {
             read_object(in, m_result.at(i), m_format, m_context);
-            finish_streamed_body(in);
+            finishStreamedBody(in);
         }
     }
-    memory::Vector<std::string> capture_bodies(std::istream& in) {
+    memory::Vector<std::string> captureBodies(std::istream& in) {
         memory::Vector<std::string> bodies;
         auto body_context = m_context;
         body_context.max_string = m_context.max_graph_bytes;
@@ -189,12 +189,12 @@ class CGraphReadSession {
                 bodies.push_back(std::move(m_records[i].body));
             else {
                 bodies.push_back(m_format.read_generic(in, body_context).render());
-                finish_streamed_body(in);
+                finishStreamedBody(in);
             }
         }
         return bodies;
     }
-    void infer_bases(const memory::Vector<std::string>& bodies) {
+    void inferBases(const memory::Vector<std::string>& bodies) {
         if (!m_unresolvedClasses || !m_format.generic_reference_scan)
             return;
         if (!m_format.next_field)
@@ -228,8 +228,8 @@ class CGraphReadSession {
         }
     }
     void read_staged_bodies(std::istream& in) {
-        auto bodies = capture_bodies(in);
-        infer_bases(bodies);
+        auto bodies = captureBodies(in);
+        inferBases(bodies);
         if (!m_result.m_nodes[0])
             placeholder(0, m_context.unknown_root_base ? *m_context.unknown_root_base
                                                       : CObject::staticClassInfo());
@@ -308,11 +308,11 @@ class CGraphReadSession {
         std::istream in(&bounded);
         m_records = read_graph_records(in, m_format, m_context, m_plan);
         index_records();
-        install_inline_services();
+        installInlineServices();
         // No serialized body has mutated a native object at this stage.
         const auto classes = authorize_classes();
         construct_known(classes);
-        install_relationship_services();
+        installRelationshipServices();
         try {
             if (!m_unresolvedClasses && !m_plan.staged_bodies())
                 read_streamed_bodies(in);

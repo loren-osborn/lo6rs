@@ -65,7 +65,7 @@ public:
         return m_index != null_resource_index;
     }
     const CName& name() const {
-        return Accessor().item_name(m_index);
+        return Accessor().itemName(m_index);
     }
     decltype(auto) get() const {
         return Accessor().get(m_index);
@@ -91,7 +91,7 @@ public:
                 if (old == null_resource_index) {
                     if constexpr (!Nullable)
                         throw std::invalid_argument("nonnullable resource index");
-                } else if (!Accessor().valid_id(old) || !Accessor().count(old))
+                } else if (!Accessor().validId(old) || !Accessor().count(old))
                     throw std::logic_error("invalid old resource retention");
                 return {old, true, {}};
             }
@@ -99,7 +99,7 @@ public:
                 throw std::logic_error("reentrant resource setter");
             active_indices.push_back(this);
             entered = true;
-            if (old != null_resource_index && (!Accessor().valid_id(old) || !Accessor().count(old)))
+            if (old != null_resource_index && (!Accessor().validId(old) || !Accessor().count(old)))
                 throw std::logic_error("invalid old resource retention");
             retain(next);
             retained = next != null_resource_index;

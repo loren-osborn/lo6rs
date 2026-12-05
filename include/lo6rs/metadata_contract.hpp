@@ -13,27 +13,27 @@
 namespace lo6rs {
 /// Programmatic identifier and canonical human-readable spelling; neither is translated.
 struct CName {
-    memory::String programmatic, human;
+    memory::String m_programmatic, m_human;
     bool operator==(const CName&) const = default;
-    CName(std::string_view p, std::string_view h) : programmatic(p), human(h) {
+    CName(std::string_view p, std::string_view h) : m_programmatic(p), m_human(h) {
         validate();
     }
     // Deterministic ASCII camel-case label; explicit two-name declarations
     // remain unchanged, including acronyms and historical spellings.
-    CName(std::string_view p) : programmatic(p) {
+    CName(std::string_view p) : m_programmatic(p) {
         for (std::size_t i = 0; i < p.size(); ++i) {
             char c = p[i];
             if (i && c >= 'A' && c <= 'Z')
-                human.push_back(' ');
+                m_human.push_back(' ');
             if (!i && c >= 'a' && c <= 'z')
                 c = static_cast<char>(c - 'a' + 'A');
-            human.push_back(c);
+            m_human.push_back(c);
         }
         validate();
     }
     // A Name is a mutable value until published by a registry or descriptor.
     void validate() const {
-        if (programmatic.empty() || human.empty())
+        if (m_programmatic.empty() || m_human.empty())
             throw std::invalid_argument("empty reflection name");
     }
 };
@@ -62,14 +62,14 @@ public:
                                      definition.target != MetadataTarget::PROPERTY &&
                                      definition.target != MetadataTarget::BOTH))
                 throw std::invalid_argument("invalid metadata definition: " +
-                                            std::string(definition.name.programmatic));
+                                            std::string(definition.name.m_programmatic));
             for (const auto& existing : m_definitions)
                 if ((metadata_applies(existing.target, definition.target) ||
                      metadata_applies(definition.target, existing.target)) &&
-                    (existing.name.programmatic == definition.name.programmatic ||
-                     existing.name.human == definition.name.human))
+                    (existing.name.m_programmatic == definition.name.m_programmatic ||
+                     existing.name.m_human == definition.name.m_human))
                     throw std::invalid_argument("duplicate metadata definition: " +
-                                                std::string(definition.name.programmatic));
+                                                std::string(definition.name.m_programmatic));
             m_definitions.push_back(definition);
         }
     }
@@ -78,7 +78,7 @@ public:
     }
     const CMetadataDefinition* find(std::string_view key, MetadataTarget target) const noexcept {
         for (const auto& definition : m_definitions)
-            if (metadata_applies(definition.target, target) && definition.name.programmatic == key)
+            if (metadata_applies(definition.target, target) && definition.name.m_programmatic == key)
                 return &definition;
         return nullptr;
     }

@@ -88,7 +88,7 @@ int main() {
             return [&, level, value, accept](CSession& s, CBackend&, const CProperty& field) {
                 visited.push_back(level);
                 if (accept)
-                    s.edit(field.name().programmatic, value);
+                    s.edit(field.name().m_programmatic, value);
                 return accept;
             };
         };
@@ -99,34 +99,34 @@ int main() {
             visited.push_back(1);
             if (!memory::any_cast<bool>(s.application_context()))
                 return false;
-            s.edit(f.name().programmatic, 9);
+            s.edit(f.name().m_programmatic, 9);
             return true;
         });
         session.application_context() = true;
-        CHECK(session.edit_interactively("x", a) && x.x == 9 && visited == std::vector<int>{1});
+        CHECK(session.editInteractively("x", a) && x.x == 9 && visited == std::vector<int>{1});
         visited.clear();
         session.application_context() = false;
-        CHECK(session.edit_interactively("x", a) && x.x == 2 &&
+        CHECK(session.editInteractively("x", a) && x.x == 2 &&
               visited == std::vector<int>({1, 2}));
         visited.clear();
-        CHECK(session.edit_interactively("x", b) && x.x == 2 && visited == std::vector<int>{2});
+        CHECK(session.editInteractively("x", b) && x.x == 2 && visited == std::vector<int>{2});
         visited.clear();
-        CHECK(session.edit_interactively("y", a) && x.y == 3 && visited == std::vector<int>{3});
+        CHECK(session.editInteractively("y", a) && x.y == 3 && visited == std::vector<int>{3});
         visited.clear();
-        CHECK(session.edit_interactively("y", b) && x.y == 4 && visited == std::vector<int>{4});
+        CHECK(session.editInteractively("y", b) && x.y == 4 && visited == std::vector<int>{4});
         THROWS(registry.property(p, record(2, 2, true)));
         CHECK(session.undo() && x.y == 3);
         CEditorRegistry empty;
         CSession fallback(&a, &empty);
         fallback.select(x);
-        CHECK(fallback.edit_interactively("y", a) && x.y == 5 && a.prompts == 1);
+        CHECK(fallback.editInteractively("y", a) && x.y == 5 && a.prompts == 1);
         a.text = "99";
-        THROWS(fallback.edit_interactively("y", a));
+        THROWS(fallback.editInteractively("y", a));
         CHECK(x.y == 5);
         a.text.reset();
-        CHECK(!fallback.edit_interactively("y", a) && x.y == 5);
+        CHECK(!fallback.editInteractively("y", a) && x.y == 5);
         fallback.select(static_cast<const Sample&>(x));
-        THROWS(fallback.edit_interactively("y", a));
+        THROWS(fallback.editInteractively("y", a));
         std::istringstream commands("edit y\n6\nquit\n");
         std::ostringstream output;
         CStreamBackend stream(commands, output);
@@ -144,32 +144,32 @@ int main() {
             auto picked = memory::any_cast<Point>(&s.application_context());
             if (!picked)
                 return false;
-            s.edit(f.name().programmatic, *picked);
+            s.edit(f.name().m_programmatic, *picked);
             return true;
         });
         points.type(value_type<Point>(), [](CSession& s, CBackend&, const CProperty& f) {
-            s.edit(f.name().programmatic, Point{5, 6});
+            s.edit(f.name().m_programmatic, Point{5, 6});
             return true;
         });
         points.property(contained, [](CSession& s, CBackend&, const CProperty& f) {
             Inline next;
             next.value = 8;
-            s.edit(f.name().programmatic, next);
+            s.edit(f.name().m_programmatic, next);
             return true;
         });
         scene_editor.application_context() = Point{9, 10};
-        CHECK(scene_editor.edit_interactively("world") && scene.world == Point{9, 10});
-        CHECK(scene_editor.edit_interactively("texture") && scene.texture == Point{5, 6});
+        CHECK(scene_editor.editInteractively("world") && scene.world == Point{9, 10});
+        CHECK(scene_editor.editInteractively("texture") && scene.texture == Point{5, 6});
         scene_editor.application_context().reset();
-        CHECK(scene_editor.edit_interactively("world") && scene.world == Point{5, 6});
-        CHECK(scene_editor.edit_interactively("contained") && scene.contained.value == 8);
+        CHECK(scene_editor.editInteractively("world") && scene.world == Point{5, 6});
+        CHECK(scene_editor.editInteractively("contained") && scene.contained.value == 8);
         CHECK(scene_editor.undo() && scene.contained.value == 1);
         CSession point_fallback(&a);
         point_fallback.select(scene);
         a.text = "11,12";
-        CHECK(point_fallback.edit_interactively("world") && scene.world == Point{11, 12});
+        CHECK(point_fallback.editInteractively("world") && scene.world == Point{11, 12});
         a.text = "11;12";
-        THROWS(point_fallback.edit_interactively("world"));
+        THROWS(point_fallback.editInteractively("world"));
         CHECK(scene.world == Point{11, 12});
         (void)q;
         std::cout << "editor overrides PASS\n";

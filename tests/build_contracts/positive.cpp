@@ -8,11 +8,11 @@ int main() {
     auto& all = class_registry();
     // Do not call accessors before checking startup registration.
     auto p = std::find_if(all.begin(), all.end(),
-                          [](auto c) { return c->name().programmatic == "sample::Parent"; });
+                          [](auto c) { return c->name().m_programmatic == "sample::Parent"; });
     auto d = std::find_if(all.begin(), all.end(),
-                          [](auto c) { return c->name().programmatic == "sample::Child"; });
+                          [](auto c) { return c->name().m_programmatic == "sample::Child"; });
     auto a = std::find_if(all.begin(), all.end(),
-                          [](auto c) { return c->name().programmatic == "sample::ArchiveOnly"; });
+                          [](auto c) { return c->name().m_programmatic == "sample::ArchiveOnly"; });
     if (p == all.end() || d == all.end() || a == all.end() || p >= d || (*d)->parent() != *p)
         return 1;
     auto placeholder = detail::make_unknown(**a);

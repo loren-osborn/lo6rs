@@ -144,7 +144,7 @@ int main() {
         top.seal();
         CMasterResourceList master(top, c, l);
         CHECK(master.order()[0] == &l && master.order()[1] == &c && master.order()[2] == &top);
-        master.preload_all();
+        master.preloadAll();
         CHECK(top.resident(0) && c.resident(0) && l.resident(0));
         CHECK(master.purge() == n + 2);
         CHECK(l.count(0) == 0 && !l.resident(0));
@@ -163,7 +163,7 @@ int main() {
         });
         THROWS(c.preload(during_load));
         CHECK(!c.resident(during_load));
-        auto undeclared = top.valid_id(1);
+        auto undeclared = top.validId(1);
         CHECK(!undeclared);
         CHECK(catalog_detail::increment_count(deleted_refcount - 2) == deleted_refcount - 1);
         THROWS(catalog_detail::increment_count(deleted_refcount - 1));

@@ -252,7 +252,7 @@ public:
         (void)inserted;
         return &i->second;
     }
-    std::string encode_classes(const CContext& c) {
+    std::string encodeClasses(const CContext& c) {
         std::stringbuf buffer;
         auto remaining = c.max_graph_bytes;
         detail::CLimitedOutput bounded(&buffer, remaining);
@@ -272,7 +272,7 @@ public:
             throw CError("binary class dictionary byte limit exceeded");
         return std::move(buffer).str();
     }
-    void decode_classes(std::string_view bytes, const CContext& c, bool dynamic_enabled) {
+    void decodeClasses(std::string_view bytes, const CContext& c, bool dynamic_enabled) {
         std::istringstream in{std::string(bytes)};
         auto n = read_dictionary_count(in, m_index, c);
         for (std::size_t i = 0; i < n; ++i) {
@@ -307,7 +307,7 @@ public:
             throw CError("unexpected binary dynamic vocabulary");
         require_end(in);
     }
-    void validate_dynamic_types(const CContext& c) const {
+    void validateDynamicTypes(const CContext& c) const {
         auto pSchema = dynamic_property_schema();
         for (auto& t : m_dynamicTypes) {
             auto pNative = pSchema ? pSchema->find(t.name) : nullptr;

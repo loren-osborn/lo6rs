@@ -52,7 +52,7 @@ void test_trails() {
         {
             editor::CSession edit;
             edit.select(*restored);
-            edit.edit_path("kernel", {1, 1}, 8);
+            edit.editPath("kernel", {1, 1}, 8);
             require(restored->kernel[1][1] == 8 && edit.undo() && restored->kernel == game->kernel,
                     "nested diffusion kernel edit/undo");
             edit.edit("label", CString(""));

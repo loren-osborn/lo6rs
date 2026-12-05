@@ -5,33 +5,33 @@
 #include <lo6rs/editor/detail/session_declaration.hpp>
 
 namespace lo6rs::editor {
-inline bool CSession::try_specialized_editor(std::string_view name, CBackend& backend) {
+inline bool CSession::trySpecializedEditor(std::string_view name, CBackend& backend) {
     auto p = reflected(name);
     (void)selected();
     if (auto native = p.native_property()) {
-        require_editable(*native);
+        requireEditable(*native);
         return m_pEditors && m_pEditors->resolve(*this, backend, *native);
     }
     return false; // a provisional field has no native CProperty
 }
 
-inline bool CSession::edit_interactively(std::string_view name, CBackend& backend) {
-    if (try_specialized_editor(name, backend))
+inline bool CSession::editInteractively(std::string_view name, CBackend& backend) {
+    if (trySpecializedEditor(name, backend))
         return true;
     auto p = reflected(name);
     auto current = text(name);
     auto input = p.native_property() ? backend.prompt(*p.native_property(), current)
-                                     : backend.prompt_inferred(p, current);
+                                     : backend.promptInferred(p, current);
     if (!input)
         return false;
-    edit_text(name, *input);
+    editText(name, *input);
     return true;
 }
 
-inline bool CSession::edit_interactively(std::string_view name) {
+inline bool CSession::editInteractively(std::string_view name) {
     if (!m_pBackend)
         throw std::logic_error("no editor backend");
-    return edit_interactively(name, *m_pBackend);
+    return editInteractively(name, *m_pBackend);
 }
 
 inline void CSession::present() {
@@ -62,19 +62,19 @@ inline std::vector<CEditorRegistry::CComposite> CSession::composites() const {
                     : std::vector<CEditorRegistry::CComposite>{};
 }
 
-inline std::vector<std::string> CSession::composite_text(std::string_view name) const {
+inline std::vector<std::string> CSession::compositeText(std::string_view name) const {
     std::vector<std::string> result;
-    for (auto pP : composite_named(name).components) {
+    for (auto pP : compositeNamed(name).components) {
         std::ostringstream out;
-        pP->type().write(out, pP->address(inspect()), readable_format(), context());
+        pP->type().write(out, pP->address(inspect()), readableFormat(), context());
         result.push_back(out.str());
     }
     return result;
 }
 
-inline void CSession::edit_composite(std::string_view name, const std::vector<memory::any>& values,
+inline void CSession::editComposite(std::string_view name, const std::vector<memory::any>& values,
                                     const std::function<void()>& validate) {
-    auto c = composite_named(name);
+    auto c = compositeNamed(name);
     (void)selected();
     if (values.size() != c.components.size())
         throw std::invalid_argument("wrong composite component count");
@@ -88,29 +88,29 @@ inline void CSession::edit_composite(std::string_view name, const std::vector<me
     });
 }
 
-inline void CSession::edit_composite_text(std::string_view name, std::istream& input,
+inline void CSession::editCompositeText(std::string_view name, std::istream& input,
                                          const std::function<void()>& validate) {
-    auto c = composite_named(name);
+    auto c = compositeNamed(name);
     (void)selected();
     std::vector<memory::any> values;
     for (auto pP : c.components)
         values.push_back(
-            pP->type().readValue(input, pP->address(inspect()), readable_format(), context()));
+            pP->type().readValue(input, pP->address(inspect()), readableFormat(), context()));
     require_end(input);
-    edit_composite(name, values, validate);
+    editComposite(name, values, validate);
 }
 
-inline bool CSession::edit_composite_interactively(std::string_view name, CBackend& backend) {
-    auto c = composite_named(name);
+inline bool CSession::editCompositeInteractively(std::string_view name, CBackend& backend) {
+    auto c = compositeNamed(name);
     (void)selected();
     if (c.control) {
         auto values = c.control(*this, backend);
         if (!values)
             return false;
-        edit_composite(name, *values);
+        editComposite(name, *values);
         return true;
     }
-    auto current = composite_text(name);
+    auto current = compositeText(name);
     std::vector<memory::any> values;
     for (std::size_t i = 0; i < c.components.size(); ++i) {
         auto pP = c.components[i];
@@ -119,10 +119,10 @@ inline bool CSession::edit_composite_interactively(std::string_view name, CBacke
             return false;
         std::istringstream in(*input);
         values.push_back(
-            pP->type().readValue(in, pP->address(inspect()), readable_format(), context()));
+            pP->type().readValue(in, pP->address(inspect()), readableFormat(), context()));
         require_end(in);
     }
-    edit_composite(name, values);
+    editComposite(name, values);
     return true;
 }
 } // namespace lo6rs::editor

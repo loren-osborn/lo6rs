@@ -6,7 +6,7 @@
 
 namespace lo6rs::editor {
 inline memory::any CSession::invoke(std::string_view n, const std::vector<memory::any>& args) {
-    m_history.require_no_group();
+    m_history.requireNoGroup();
     auto& o = inspect();
     auto& m = o.classInfo().method(n);
     return readOnly() ? m.invoke(o, args) : m.invoke(selected(), args);
@@ -16,7 +16,7 @@ inline std::string CSession::invoke_text(std::string_view n, std::istream& input
     auto& m = inspect().classInfo().method(n);
     std::vector<memory::any> args;
     auto c = context();
-    auto& f = readable_format();
+    auto& f = readableFormat();
     for (auto& p : m.parameters()) {
         if (p.passing == Passing::MUTABLE_REFERENCE)
             throw std::invalid_argument(

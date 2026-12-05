@@ -59,7 +59,7 @@ int main() {
             p->value = 20;
             p->refs.emplace_back(0);
             CHECK(!l.resident(0));
-            THROWS(l.item_address(0));
+            THROWS(l.itemAddress(0));
             return p;
         });
         // A failed dependent must not evict a completed prerequisite, even in its own catalog.

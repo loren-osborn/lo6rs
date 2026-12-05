@@ -29,36 +29,36 @@ void inspect_object(Game& game, CObject& object, std::istream& in, std::ostream&
         editor::CSession readonly;
         readonly.select(value);
         for (const auto& field : readonly.fields())
-            out << "  " << field.name.programmatic << " = "
-                << readonly.text(field.name.programmatic) << '\n';
+            out << "  " << field.name.m_programmatic << " = "
+                << readonly.text(field.name.m_programmatic) << '\n';
     };
     auto show = [&] {
-        out << "Editing " << object.classInfo().name().human << '\n';
+        out << "Editing " << object.classInfo().name().m_human << '\n';
         for (const auto& field : session.fields())
-            out << field.name.programmatic << " = " << session.text(field.name.programmatic)
+            out << field.name.m_programmatic << " = " << session.text(field.name.m_programmatic)
                 << (field.presentation == PropertyPresentation::NON_EDITABLE ? " [non-editable]"
                                                                              : "")
                 << '\n';
         for (auto& c : session.composites()) {
-            out << c.name.programmatic << " =";
-            for (auto& value : session.composite_text(c.name.programmatic))
+            out << c.name.m_programmatic << " =";
+            for (auto& value : session.compositeText(c.name.m_programmatic))
                 out << ' ' << value;
             out << '\n';
         }
         if (auto wall = dynamic_cast<Wall*>(&object)) {
-            out << "Prototype " << wall->wall_type.name().programmatic << " (shared, read-only)\n";
+            out << "Prototype " << wall->wall_type.name().m_programmatic << " (shared, read-only)\n";
             prototype(*wall->wall_type);
             out << "Wall type choices:";
             for (auto index : wall_types().ids())
-                out << ' ' << wall_types().item_name(index).human;
+                out << ' ' << wall_types().itemName(index).m_human;
             out << '\n';
         }
         if (auto c = dynamic_cast<Creature*>(&object)) {
-            out << "Prototype " << c->living_type.name().programmatic << " (shared, read-only)\n";
+            out << "Prototype " << c->living_type.name().m_programmatic << " (shared, read-only)\n";
             prototype(*c->living_type);
             out << "Living type choices:";
             for (auto index : living_types().ids())
-                out << ' ' << living_types().item_name(index).human;
+                out << ' ' << living_types().itemName(index).m_human;
             out << '\n';
         }
         out << "set-composite position X Y | set PROPERTY VALUE | set-field PROPERTY FIELD VALUE | "
@@ -75,20 +75,20 @@ void inspect_object(Game& game, CObject& object, std::istream& in, std::ostream&
         try {
             if (op == "set-composite") {
                 require(bool(cmd >> name), "missing composite name");
-                session.edit_composite_text(name, cmd, [&] { validate(game); });
+                session.editCompositeText(name, cmd, [&] { validate(game); });
             } else if (op == "set" || op == "set-field" || op == "reset") {
                 require(bool(cmd >> name), "missing property");
                 if (op == "set-field") {
                     std::string field;
                     require(bool(cmd >> field), "missing field");
                     std::getline(cmd >> std::ws, value);
-                    session.edit_bitfield_text(name, field, value);
+                    session.editBitfieldText(name, field, value);
                 } else if (op == "reset") {
                     require(!(cmd >> value), "unexpected reset argument");
                     session.reset(name);
                 } else {
                     std::getline(cmd >> std::ws, value);
-                    session.edit_text(name, value);
+                    session.editText(name, value);
                 }
                 try {
                     validate(game);

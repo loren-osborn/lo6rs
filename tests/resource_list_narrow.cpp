@@ -39,7 +39,7 @@ int main() try {
     auto two = values.insert({"two", "Two"}, 2);
     values.erase(one);
     reject([&] { (void)values.find("one"); });
-    check(values.find_id("Two", true) == two.value());
+    check(values.findId("Two", true) == two.value());
     auto descriptor = list_item_type(&ordinary, false);
     serialization::CContext context;
     for (auto f : serialization::formats()) {
@@ -67,7 +67,7 @@ int main() try {
     }
     check(assets.purge() == 1 && assets.count(id) == 0);
     assets.erase(id);
-    reject([&] { (void)assets.find_canonical_id("asset"); });
+    reject([&] { (void)assets.findCanonicalId("asset"); });
     check(assets.append_named("asset", load) == id && !assets.resident(id));
     std::cout << "narrow resource/list contract PASS\n";
 } catch (const std::exception& error) {

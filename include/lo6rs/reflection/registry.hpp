@@ -15,14 +15,14 @@ inline void register_class(CClassInfo& info, bool internal) {
     for (auto pP : registry()) {
         if (pP == &info)
             return;
-        if (pP->name().programmatic == info.name().programmatic ||
-            pP->name().human == info.name().human)
+        if (pP->name().m_programmatic == info.name().m_programmatic ||
+            pP->name().m_human == info.name().m_human)
             throw std::invalid_argument("duplicate class name");
     }
     // Even internal-only reflection requires an explicit provider. Internal
     // machinery has no application-defined metadata obligations.
     (void)metadata_schema();
-    validate_metadata(info.m_metadata, MetadataTarget::CLASS_DEFINITION, info.name().programmatic,
+    validate_metadata(info.m_metadata, MetadataTarget::CLASS_DEFINITION, info.name().m_programmatic,
                       !internal);
     info.validatePropertyMetadata(!internal);
     info.validateRuntimeDefinition();
@@ -34,7 +34,7 @@ inline void register_native_class(CClassInfo& info, bool internal = false) {
         register_class(info, internal);
     } catch (const std::exception& e) {
         std::fprintf(stderr, "LO6RS class registration '%s': %s\n",
-                     info.name().programmatic.c_str(), e.what());
+                     info.name().m_programmatic.c_str(), e.what());
         throw;
     }
 }

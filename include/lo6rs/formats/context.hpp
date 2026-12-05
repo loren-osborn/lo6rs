@@ -127,20 +127,20 @@ struct CContext {
                unknown_fields == UnknownFieldPolicy::DELEGATE;
     }
     /// External bindings are values, not shared mutable document state.
-    bool has_identity_bindings() const noexcept {
+    bool hasIdentityBindings() const noexcept {
         return !object_ids.empty() || !objects.empty() || !const_objects.empty();
     }
     /// A borrowed traversal service must not be used to start another graph/tree.
-    bool has_traversal_services() const noexcept {
+    bool hasTraversalServices() const noexcept {
         return discover_object || resolve_object || write_object_edge || read_object_edge ||
                read_object_value || read_graph_reference || write_opaque_graph_reference;
     }
     /// Opaque read evidence can depend on these reference-resolution services.
-    bool has_read_identity_context() const noexcept {
+    bool hasReadIdentityContext() const noexcept {
         return read_graph_reference || !objects.empty() || !const_objects.empty() || resolve_object;
     }
     /// Compiled format services are borrowed for a single synchronous document.
-    bool has_representation_services() const noexcept {
+    bool hasRepresentationServices() const noexcept {
         return binary_document || stream_values || stream_collections || stream_graph_envelope ||
                stream_text_syntax;
     }

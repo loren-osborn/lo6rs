@@ -41,7 +41,7 @@ static void publication_sweep(bool duplicate) {
                 CHECK(&session.inspect() == &object);
                 CHECK(&object != &original);
                 CHECK(static_cast<Node&>(object).value == (duplicate ? 4 : 1));
-                CHECK(session.object_names() == std::vector<std::string>({"new", "original"}));
+                CHECK(session.objectNames() == std::vector<std::string>({"new", "original"}));
                 CHECK(session.back() && &session.inspect() == &original);
                 CHECK(!session.back());
             };
@@ -55,7 +55,7 @@ static void publication_sweep(bool duplicate) {
                 probe::cancel_failure();
                 ++failures;
                 CHECK(&session.inspect() == &original);
-                CHECK(session.object_names() == std::vector<std::string>({"original"}));
+                CHECK(session.objectNames() == std::vector<std::string>({"original"}));
                 CHECK(!session.back());
                 check_success(operation());
             }
@@ -83,7 +83,7 @@ static void publication_validation() {
                 rejected = true;
             }
             CHECK(rejected && &session.inspect() == &original && !session.back());
-            CHECK(session.object_names() == std::vector<std::string>({"original"}));
+            CHECK(session.objectNames() == std::vector<std::string>({"original"}));
         }
     }
     // An expired identity may be reused, including when no object is selected.
@@ -94,7 +94,7 @@ static void publication_validation() {
     }
     auto& created = fresh.create("Node", "reused");
     CHECK(&fresh.inspect() == &created && !fresh.back());
-    CHECK(fresh.object_names() == std::vector<std::string>({"reused"}));
+    CHECK(fresh.objectNames() == std::vector<std::string>({"reused"}));
 }
 
 int main() {

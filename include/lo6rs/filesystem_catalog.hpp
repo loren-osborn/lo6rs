@@ -48,7 +48,7 @@ std::vector<std::int32_t> discover_directory(List& list, const std::filesystem::
     memory::Set<memory::String> programmatic, human;
     auto existing = [&](std::string_view name, bool readable) {
         try {
-            (void)list.find_id(name, readable);
+            (void)list.findId(name, readable);
             return true;
         } catch (const std::out_of_range&) {
             return false;
@@ -67,8 +67,8 @@ std::vector<std::int32_t> discover_directory(List& list, const std::filesystem::
             }
         }();
         name.validate();
-        if (existing(name.programmatic, false) || existing(name.human, true) ||
-            !programmatic.insert(name.programmatic).second || !human.insert(name.human).second)
+        if (existing(name.m_programmatic, false) || existing(name.m_human, true) ||
+            !programmatic.insert(name.m_programmatic).second || !human.insert(name.m_human).second)
             throw std::invalid_argument("duplicate discovered resource name");
         pending.push_back({std::move(name), root / relative});
     }

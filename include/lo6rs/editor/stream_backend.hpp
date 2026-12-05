@@ -12,11 +12,11 @@ class CStreamBackend : public CBackend {
 public:
     CStreamBackend(std::istream& in, std::ostream& out) : m_in(in), m_out(out) {}
     std::optional<std::string> prompt(const CProperty& p, std::string_view current) override {
-        return prompt_text(p.name().human, current);
+        return promptText(p.name().m_human, current);
     }
-    std::optional<std::string> prompt_inferred(const CReflectedPropertyView& p,
+    std::optional<std::string> promptInferred(const CReflectedPropertyView& p,
                                                std::string_view current) override {
-        return prompt_text(p.name().human, current);
+        return promptText(p.name().m_human, current);
     }
     void present(CSession& s) override {
         CCommandModel model(s, this);
@@ -35,7 +35,7 @@ public:
     }
 
 private:
-    std::optional<std::string> prompt_text(std::string_view name, std::string_view current) {
+    std::optional<std::string> promptText(std::string_view name, std::string_view current) {
         m_out << name << " [" << current << "]: ";
         std::string v;
         if (!std::getline(m_in, v))

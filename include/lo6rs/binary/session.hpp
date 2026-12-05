@@ -41,7 +41,7 @@ public:
         : m_configuration(f), m_layout(layout), m_direction(direction), m_index(index), m_collection(collection),
           m_framing(framing), m_strings(f.string_offsets, index),
           m_values(plan,
-                  {f.uses_string_dictionary() ? &m_strings : nullptr, &m_index, &m_extraStates}),
+                  {f.usesStringDictionary() ? &m_strings : nullptr, &m_index, &m_extraStates}),
           m_classes(f, index, framing, m_values, limits) {
         for (std::size_t i = 0; i < f.extra_sections.size(); ++i)
             m_extraStates.add(layout.extra_names[i],
@@ -116,7 +116,7 @@ public:
                                                   const CContext& c) override {
         return m_classes.read_order(cls, c, m_pRecovery.get(), m_direction);
     }
-    void prepare_recovery(const CContext& c, RecoveryDocumentKind kind) {
+    void prepareRecovery(const CContext& c, RecoveryDocumentKind kind) {
         if (!supports_recovery(m_configuration, c))
             throw CError(
                 "configured binary recovery requires the default framed dictionary profile");
@@ -127,7 +127,7 @@ public:
         pState->kind = kind;
         m_pRecovery = std::move(pState);
     }
-    void seed_recovery(std::shared_ptr<const COpaqueStreamProvenance> pState, const CContext& c,
+    void seedRecovery(std::shared_ptr<const COpaqueStreamProvenance> pState, const CContext& c,
                        RecoveryDocumentKind kind) {
         if (!pState)
             return;
@@ -145,7 +145,7 @@ public:
     std::string_view opaque_format_id() const noexcept override {
         return "LO6B:1";
     }
-    std::shared_ptr<const COpaqueStreamProvenance> captured_provenance() const noexcept {
+    std::shared_ptr<const COpaqueStreamProvenance> capturedProvenance() const noexcept {
         return m_capturedOpaque ? m_pRecovery : nullptr;
     }
     bool accepts_opaque(const CGenericData& data) const noexcept override {
@@ -205,13 +205,13 @@ public:
         sections[2] = std::move(objects);
         if (m_configuration.magic.empty())
             return sections;
-        for (auto i : m_layout.plan.finalization_order()) {
+        for (auto i : m_layout.plan.finalizationOrder()) {
             auto slot = m_layout.slots[i];
             switch (slot) {
             case 2:
                 break; // staged by the single traversal
             case 1:
-                sections[1] = m_classes.encode_classes(c);
+                sections[1] = m_classes.encodeClasses(c);
                 break;
             case 0:
                 sections[0] = m_strings.encode_strings(c);
@@ -233,9 +233,9 @@ public:
                 m_strings.decode_strings(sections[0], c);
                 break;
             case 1:
-                m_classes.decode_classes(sections[1], c, dynamic_enabled);
+                m_classes.decodeClasses(sections[1], c, dynamic_enabled);
                 if (mode == SchemaReadMode::RECONCILE_NATIVE)
-                    m_classes.validate_dynamic_types(c);
+                    m_classes.validateDynamicTypes(c);
                 break;
             case 2:
                 break; // reconstruction after schema preparation

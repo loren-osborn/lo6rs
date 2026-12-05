@@ -118,12 +118,12 @@ void move_actor(Actor& actor, Point destination) {
     registry.property_for<MoveBackend>(
         Actor::staticClassInfo().property("position"),
         [](editor::CSession& session, editor::CBackend& ui, const CProperty& property) {
-            session.edit(property.name().programmatic, static_cast<MoveBackend&>(ui).destination);
+            session.edit(property.name().m_programmatic, static_cast<MoveBackend&>(ui).destination);
             return true;
         });
     editor::CSession session(&backend, &registry);
     session.select(actor);
-    if (!session.edit_interactively("position"))
+    if (!session.editInteractively("position"))
         throw std::logic_error("move declined");
 }
 void save(const std::filesystem::path& path, const auto& graph, const CContext& context) {
@@ -147,7 +147,7 @@ void report(const Scene& scene) {
                   << " waypoints=" << actor->waypoints.size() << " focused=" << (actor == focus)
                   << " generic=" << actor->genericProperties().size();
         if (actor->asset) {
-            std::cout << " asset=" << actor->asset.name().programmatic
+            std::cout << " asset=" << actor->asset.name().m_programmatic
                       << " resident-before=" << assets().resident(actor->asset.index())
                       << " payload=" << *actor->asset;
         }
@@ -172,7 +172,7 @@ int main(int argc, char** argv) try {
         auto actor = std::make_shared<Actor>();
         actor->label = "Scout";
         actor->waypoints = {Point{2, 3}, std::nullopt, Point{5, 8}};
-        actor->set_asset(assets().find_canonical_id(argv[4]));
+        actor->set_asset(assets().findCanonicalId(argv[4]));
         document.actors = {actor, actor};
         document.focus = actor;
         save(argv[3], document, context);

@@ -64,7 +64,7 @@ struct Creature : CObject {
     }
     char glyph() const {
         return living_type->predator                                              ? 'H'
-               : living_type.index() == living_types().find_canonical_id("scout") ? 's'
+               : living_type.index() == living_types().findCanonicalId("scout") ? 's'
                                                                                   : 'g';
     }
     LO6RS_DECLARE_CLASS(Creature, CObject);

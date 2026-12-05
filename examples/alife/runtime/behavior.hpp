@@ -9,8 +9,8 @@ namespace alife {
 // Two logical creature layouts, one compiled bridge, and no engine types in
 // the simulation. The optional adapter supplies only a callable resolver.
 struct BehaviorDefinition {
-    const char* programmatic;
-    const char* human;
+    const char* m_pProgrammatic;
+    const char* m_pHuman;
     const char* callable;
     int threshold;
     bool predator;

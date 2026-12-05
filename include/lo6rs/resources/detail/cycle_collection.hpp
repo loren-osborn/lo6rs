@@ -25,7 +25,7 @@ memory::Vector<std::int32_t> unreachable_residents(const CResourceList& list,
         trial.emplace(i, CTrial{list.count(i), {}});
     for (auto i : residents)
         edges(i, [&](auto d) {
-            if (!list.valid_id(d))
+            if (!list.validId(d))
                 throw std::logic_error("inconsistent same-list edge visitor");
             auto& target = trial.try_emplace(d, CTrial{list.count(d), {}}).first->second;
             if (!target.count)

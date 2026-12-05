@@ -6,8 +6,8 @@
 namespace alife {
 // Independent branches exercise nested reflected values, retention and history.
 void test_genome_branches() {
-    const auto grazer = living_types().find_canonical_id("grazer");
-    const auto scout = living_types().find_canonical_id("scout");
+    const auto grazer = living_types().findCanonicalId("grazer");
+    const auto scout = living_types().findCanonicalId("scout");
     const auto grazer_count = living_types().count(grazer);
     const auto scout_count = living_types().count(scout);
     {
@@ -45,11 +45,11 @@ void test_genome_branches() {
                 editor::CSession edit;
                 edit.select(*founder);
                 edit.follow("genome");
-                edit.set_map_entry("loci", std::string("thrift"), Alleles{1, 1});
+                edit.setMapEntry("loci", std::string("thrift"), Alleles{1, 1});
                 require(founder->genome.loci.at("thrift") == Alleles{1, 1}, "nested editor failed");
                 bool rejected = false;
                 try {
-                    edit.set_map_entry("loci", std::string("thrift"), Alleles{2, 1});
+                    edit.setMapEntry("loci", std::string("thrift"), Alleles{2, 1});
                 } catch (const std::exception&) {
                     rejected = true;
                 }
@@ -57,7 +57,7 @@ void test_genome_branches() {
                         "invalid allele changed genome");
                 require(edit.undo() && founder->genome.loci == parent->genome.loci,
                         "nested genome undo failed");
-                edit.erase_map_entry("preferences", std::string("affinity"));
+                edit.eraseMapEntry("preferences", std::string("affinity"));
                 require(founder->genome.preferences.empty() && edit.undo() &&
                             founder->genome.preferences.at("affinity").front().index() == scout,
                         "nested resource map undo failed");

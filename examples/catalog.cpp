@@ -29,7 +29,7 @@ class CCharacter : public CObject {
     CLocalizedString title{"Clown", "character name"};
     // Preflight here; after making changes, this callback must not throw.
     void on_model_changing(const ModelRef&, int, int next) {
-        (void)models().item_name(next);
+        (void)models().itemName(next);
     }
 
 public:

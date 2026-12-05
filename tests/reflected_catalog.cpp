@@ -87,22 +87,22 @@ static void dependency_publication() {
     bad.append({"a", "A"}, [&] { return std::move(prepared); });
     THROWS(bad.preload(0));
     CHECK(!bad.resident(0) && f.count(0) == 0 && !f.resident(0));
-    bad.validate_dependencies(0);
+    bad.validateDependencies(0);
     CHECK(!bad.resident(0));
     bad.append({"b", "B"}, [] { return std::make_unique<Unchecked>(); });
     bad.preload(1);
     bad.get(1).links.emplace_back(0);
-    THROWS(bad.validate_dependencies(1));
+    THROWS(bad.validateDependencies(1));
     CHECK(f.count(0) == 1 && !f.resident(0));
     bad.get(1).links.clear();
-    bad.validate_dependencies(1);
+    bad.validateDependencies(1);
     CHECK(bad.purge() == 1 && f.count(0) == 0);
     DynamicResourceList<Unchecked, AllowedTag> good({"good-owner", "Good owner"});
     auto allowed = std::make_unique<Unchecked>();
     allowed->links.emplace_back(0);
     good.append({"a", "A"}, [&] { return std::move(allowed); });
     good.preload(0);
-    good.validate_dependencies(0);
+    good.validateDependencies(0);
     CHECK(good.resident(0) && f.count(0) == 1 && !f.resident(0));
     CHECK(good.purge() == 1 && f.count(0) == 0);
 }

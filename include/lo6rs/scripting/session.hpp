@@ -107,19 +107,19 @@ public:
                                    std::function<T(const CValue&)> from_script) {
         m_conversions.register_value_conversion<T>(std::move(to_script), std::move(from_script));
     }
-    std::vector<std::string> generic_keys(CObjectToken t) const {
+    std::vector<std::string> genericKeys(CObjectToken t) const {
         std::vector<std::string> keys;
         for (auto& p : m_bindings.object(t).genericProperties())
             keys.emplace_back(p.key);
         return keys;
     }
-    std::string generic_get(CObjectToken t, std::string_view key) const {
+    std::string genericGet(CObjectToken t, std::string_view key) const {
         for (auto& p : m_bindings.object(t).genericProperties())
             if (p.key == key)
                 return p.value.render();
         throw std::out_of_range("unknown generic property");
     }
-    void generic_set(CObjectToken t, std::string_view key, std::string_view value) const {
+    void genericSet(CObjectToken t, std::string_view key, std::string_view value) const {
         auto& o = m_bindings.view(t).get();
         if (!o.genericData())
             throw std::out_of_range("unknown generic property");
@@ -129,13 +129,13 @@ public:
         auto next = serialization::parse_generic_value(value, format, c);
         o.editGenericProperty(key, std::move(next));
     }
-    void generic_add(CObjectToken t, std::string_view key, std::string_view value) const {
+    void genericAdd(CObjectToken t, std::string_view key, std::string_view value) const {
         auto& o = m_bindings.view(t).get();
         serialization::replace_generic_snapshot(
             o,
             serialization::with_generic_added(o, key, value, m_pGenericDefault, format_context()));
     }
-    void generic_erase(CObjectToken t, std::string_view key) const {
+    void genericErase(CObjectToken t, std::string_view key) const {
         auto& o = m_bindings.view(t).get();
         serialization::replace_generic_snapshot(o, serialization::with_generic_erased(o, key));
     }
@@ -157,13 +157,13 @@ public:
         auto p = reflected_property(m_bindings.view(t), n);
         p.assign(native(p.type(), v), format_context());
     }
-    CValue get_bitfield(CObjectToken token, std::string_view property,
+    CValue getBitfield(CObjectToken token, std::string_view property,
                        std::string_view member) const {
         auto p = reflected_property(m_bindings.view(token), property);
         auto& field = p.type().bitfieldMember(member);
         return script(*field.type, p.type().bitfieldGet(p.boxed(), member));
     }
-    void set_bitfield(CObjectToken token, std::string_view property, std::string_view member,
+    void setBitfield(CObjectToken token, std::string_view property, std::string_view member,
                       const CValue& next) const {
         (void)m_bindings.view(token).get();
         auto p = reflected_property(m_bindings.view(token), property);

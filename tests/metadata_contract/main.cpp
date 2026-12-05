@@ -121,12 +121,12 @@ int main() {
         metadata::CSnapshot snapshot;
         const metadata::CNode* native_node = nullptr;
         for (auto node : snapshot.root().children.at(0)->children)
-            if (node->programmatic == "Native")
+            if (node->m_programmatic == "Native")
                 native_node = node;
         CHECK(native_node);
         bool found = false;
         for (auto node : native_node->children)
-            if (node->programmatic == "tag" && node->attribute) {
+            if (node->m_programmatic == "tag" && node->attribute) {
                 CHECK(memory::any_cast<Tag>(node->attribute->value).code == 42);
                 CHECK(node->attribute->type->nativeType() == typeid(Tag));
                 found = true;
@@ -251,9 +251,9 @@ int main() {
         CHECK(recovered_node);
         bool found_version = false, found_foreign = false;
         for (auto child : recovered_node->children) {
-            if (child->programmatic == "version" && child->attribute)
+            if (child->m_programmatic == "version" && child->attribute)
                 found_version = memory::any_cast<int>(child->attribute->value) == 3;
-            if (child->programmatic == "foreign" && child->raw_metadata)
+            if (child->m_programmatic == "foreign" && child->raw_metadata)
                 found_foreign = !child->attribute && child->raw_metadata->bytes == "  opaque  ";
         }
         CHECK(found_version && found_foreign);

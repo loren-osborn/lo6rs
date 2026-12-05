@@ -16,13 +16,13 @@ class CNameDirectory {
 public:
     enum class Publication { new_identity, reinstate };
 
-    std::optional<std::int32_t> canonical_slot(std::string_view name) const {
+    std::optional<std::int32_t> canonicalSlot(std::string_view name) const {
         auto i = m_human.find(name);
         if (i == m_human.end())
             return std::nullopt;
         return i->second;
     }
-    bool contains_alias(std::string_view name) const {
+    bool containsAlias(std::string_view name) const {
         return m_programmatic.contains(name);
     }
     std::int32_t find(std::string_view name, bool human) const {
@@ -40,11 +40,11 @@ public:
     void publish(const CName& name, std::int32_t id, Publication publication, Before before) {
         bool alias_inserted = false, canonical_inserted = false;
         try {
-            alias_inserted = m_programmatic.emplace(name.programmatic, id).second;
+            alias_inserted = m_programmatic.emplace(name.m_programmatic, id).second;
             if (!alias_inserted)
                 throw std::invalid_argument("duplicate resource name");
             if (publication == Publication::new_identity) {
-                canonical_inserted = m_human.emplace(name.human, id).second;
+                canonical_inserted = m_human.emplace(name.m_human, id).second;
                 if (!canonical_inserted)
                     throw std::invalid_argument("duplicate resource name");
             }
@@ -52,15 +52,15 @@ public:
             m_order.insert(position, id);
         } catch (...) {
             if (alias_inserted)
-                m_programmatic.erase(name.programmatic);
+                m_programmatic.erase(name.m_programmatic);
             if (canonical_inserted)
-                m_human.erase(name.human);
+                m_human.erase(name.m_human);
             throw;
         }
     }
     /// Retire live metadata without losing the canonical name's reserved slot.
     void retire(const CName& name, std::int32_t id) {
-        m_programmatic.erase(name.programmatic);
+        m_programmatic.erase(name.m_programmatic);
         m_order.erase(std::find(m_order.begin(), m_order.end(), id));
     }
 };

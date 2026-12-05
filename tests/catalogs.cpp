@@ -29,7 +29,7 @@ struct CycleTag {
 };
 struct Reverse {
     bool operator()(const CName& a, const CName& b) const {
-        return a.human > b.human;
+        return a.m_human > b.m_human;
     }
 };
 struct ThrowingOrder {
@@ -37,7 +37,7 @@ struct ThrowingOrder {
     bool operator()(const CName& a, const CName& b) const {
         if (*fail)
             throw std::runtime_error("ordering failed");
-        return a.human < b.human;
+        return a.m_human < b.m_human;
     }
 };
 using Images = StaticResourceList<int, ImageTag>;
@@ -108,7 +108,7 @@ int main() {
         im.seal();
         THROWS(im.append({"x", "X"}, [] { return std::make_unique<int>(0); }));
         CHECK(im.ids() == std::vector<std::int32_t>({0, 2, 1}));
-        CHECK(im.find_id("a") == 2 && im.find_id("Apple", true) == 2);
+        CHECK(im.findId("a") == 2 && im.findId("Apple", true) == 2);
         {
             ImageRef a;
             CHECK(a.index() == 0 && im.count(0) == 1 && !im.resident(0) && loads == 0);
@@ -156,10 +156,10 @@ int main() {
             CHECK(o.calls == 2);
         }
         m.erase(b);
-        CHECK(!m.valid_id(b) && m.deleted(b) && m.count(b) == deleted_refcount);
+        CHECK(!m.validId(b) && m.deleted(b) && m.count(b) == deleted_refcount);
         THROWS(m.retain(b));
         THROWS(m.release(b));
-        THROWS(m.find_id("b"));
+        THROWS(m.findId("b"));
         auto c = m.append({"b", "Beta"}, [] { return std::make_unique<int>(3); });
         CHECK(c == b && m.ids() == std::vector<std::int32_t>({c, a}));
         auto broken = m.append({"bad", "Bad"}, []() -> std::unique_ptr<int> {
@@ -181,13 +181,13 @@ int main() {
             fail = true;
             THROWS(rollback.append({"fresh", "Fresh"}, loader));
             CHECK(rollback.extent() == 2 && rollback.ids() == std::vector<std::int32_t>{other});
-            THROWS(rollback.find_id("fresh"));
-            THROWS(rollback.find_canonical_id("Fresh"));
+            THROWS(rollback.findId("fresh"));
+            THROWS(rollback.findCanonicalId("Fresh"));
             THROWS(rollback.append({"new_alias", "Old"}, loader));
             CHECK(rollback.deleted(old) && rollback.count(old) == deleted_refcount &&
                   rollback.extent() == 2 && rollback.ids() == std::vector<std::int32_t>{other});
-            THROWS(rollback.find_canonical_id("Old"));
-            THROWS(rollback.find_id("new_alias"));
+            THROWS(rollback.findCanonicalId("Old"));
+            THROWS(rollback.findId("new_alias"));
             fail = false;
             CHECK(rollback.append({"new_alias", "Old"}, loader) == old);
             CHECK(rollback.ids() == std::vector<std::int32_t>({old, other}));

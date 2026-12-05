@@ -38,8 +38,8 @@ int main() {
             &unknown->classInfo() != native)
             return 5;
         auto child = std::make_unique<lo6rs::CRuntimeDefinedClass>(
-            lo6rs::CName{std::string(native->name().programmatic) + "Runtime",
-                        std::string(native->name().human) + " Runtime"},
+            lo6rs::CName{std::string(native->name().m_programmatic) + "Runtime",
+                        std::string(native->name().m_human) + " Runtime"},
             native);
         child->implement_method(
             "action",

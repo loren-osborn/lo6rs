@@ -29,9 +29,9 @@ inline void validate_metadata(MetadataValues& values, MetadataTarget target, std
     }
     for (const auto& definition : schema.definitions())
         if (require_keys && definition.required && metadata_applies(definition.target, target) &&
-            !find_metadata_value(values, definition.name.programmatic))
+            !find_metadata_value(values, definition.name.m_programmatic))
             throw std::invalid_argument(std::string(owner) + " metadata '" +
-                                        std::string(definition.name.programmatic) +
+                                        std::string(definition.name.m_programmatic) +
                                         "': required key missing");
 }
 
@@ -52,8 +52,8 @@ class CClassInfo : public memory::CAllocated {
     void validatePropertyMetadata(bool require_keys) {
         for (auto& property : m_properties)
             validate_metadata(property.m_metadata, MetadataTarget::PROPERTY,
-                              std::string(m_name.programmatic) +
-                                  "::" + std::string(property.name().programmatic),
+                              std::string(m_name.m_programmatic) +
+                                  "::" + std::string(property.name().m_programmatic),
                               require_keys);
     }
     void requireUnpublished() const {
@@ -90,7 +90,7 @@ protected:
                     "nonassignable collection requires compositional descriptor");
         }
         for (auto pP : properties())
-            if (pP->name().programmatic == name.programmatic || pP->name().human == name.human)
+            if (pP->name().m_programmatic == name.m_programmatic || pP->name().m_human == name.m_human)
                 throw std::invalid_argument("duplicate property name");
         m_properties.push_back(CProperty(std::move(name), std::move(type), presentation));
     }
@@ -120,18 +120,18 @@ public:
     }
     void addMetadata(std::string_view key, memory::any value) {
         requireUnpublished();
-        append_metadata(m_metadata, key, std::move(value), m_name.programmatic);
+        append_metadata(m_metadata, key, std::move(value), m_name.m_programmatic);
     }
     void addPropertyMetadata(std::string_view property, std::string_view key, memory::any value) {
         requireUnpublished();
         for (auto& p : m_properties) {
-            if (p.name().programmatic == property) {
+            if (p.name().m_programmatic == property) {
                 append_metadata(p.m_metadata, key, std::move(value),
-                                std::string(m_name.programmatic) + "::" + std::string(property));
+                                std::string(m_name.m_programmatic) + "::" + std::string(property));
                 return;
             }
         }
-        throw std::invalid_argument(std::string(m_name.programmatic) + "::" + std::string(property) +
+        throw std::invalid_argument(std::string(m_name.m_programmatic) + "::" + std::string(property) +
                                     " metadata: no declared property");
     }
     const CName& name() const noexcept {
@@ -200,7 +200,7 @@ public:
     }
     const CProperty& property(std::string_view name) const {
         for (auto pP : properties())
-            if (pP->name().programmatic == name)
+            if (pP->name().m_programmatic == name)
                 return *pP;
         throw std::out_of_range("unknown property: " + std::string(name));
     }
@@ -211,7 +211,7 @@ public:
         auto v = m_pParent ? m_pParent->methods() : std::vector<const CMethod*>{};
         for (auto& m : m_methods) {
             auto it = std::find_if(v.begin(), v.end(), [&](auto p) {
-                return p->name().programmatic == m.name().programmatic;
+                return p->name().m_programmatic == m.name().m_programmatic;
             });
             if (it != v.end())
                 *it = &m;
@@ -222,7 +222,7 @@ public:
     }
     const CMethod& method(std::string_view n) const {
         for (auto pP : methods())
-            if (pP->name().programmatic == n)
+            if (pP->name().m_programmatic == n)
                 return *pP;
         throw std::out_of_range("unknown method");
     }
@@ -233,7 +233,7 @@ public:
         if (policy != RuntimeOverride::REQUIRED && policy != RuntimeOverride::FALLBACK_ALLOWED)
             throw std::invalid_argument("invalid RuntimeOverride policy");
         for (auto& m : m_methods) {
-            if (m.name().programmatic != name)
+            if (m.name().m_programmatic != name)
                 continue;
             if (m.return_passing() != Passing::VALUE)
                 throw std::invalid_argument("runtime methods require value results");
@@ -254,7 +254,7 @@ public:
     template <class Fn, class... D> void addMethod(CName n, Fn fn, D... d) {
         requireUnpublished();
         for (auto& m : m_methods)
-            if (m.name().programmatic == n.programmatic)
+            if (m.name().m_programmatic == n.m_programmatic)
                 throw std::invalid_argument("duplicate method name");
         m_methods.push_back(CMethod::create(std::move(n), fn, std::move(d)...));
     }
@@ -263,7 +263,7 @@ public:
     }
     const CCompatibilityProfile& profile(std::string_view name) const {
         for (auto& p : m_profiles)
-            if (p.name.programmatic == name)
+            if (p.name.m_programmatic == name)
                 return p;
         throw std::out_of_range("unknown compatibility profile");
     }
@@ -274,18 +274,18 @@ public:
         if (serialized_class_name)
             serialized_class_name->validate();
         for (auto& p : m_profiles)
-            if (p.name.programmatic == name.programmatic)
+            if (p.name.m_programmatic == name.m_programmatic)
                 throw std::invalid_argument("duplicate profile");
         for (std::size_t i = 0; i < fields.size(); ++i) {
             auto& f = fields[i];
             bool found = false;
             for (auto& p : m_properties)
-                if (p.name().programmatic == std::string_view(f.property))
+                if (p.name().m_programmatic == std::string_view(f.property))
                     found = true;
-            if ((!found && !(f.custom_write && f.custom_stage && f.type)) || f.human.empty())
+            if ((!found && !(f.m_customWrite && f.m_customStage && f.type)) || f.m_human.empty())
                 throw std::invalid_argument("invalid profile field");
             for (std::size_t j = 0; j < i; ++j)
-                if (fields[j].human == f.human ||
+                if (fields[j].m_human == f.m_human ||
                     (!f.property.empty() && fields[j].property == f.property))
                     throw std::invalid_argument("duplicate profile field");
         }
@@ -309,7 +309,7 @@ public:
                     "nonassignable collection requires compositional descriptor");
         }
         for (auto pP : properties())
-            if (pP->name().programmatic == n.programmatic || pP->name().human == n.human)
+            if (pP->name().m_programmatic == n.m_programmatic || pP->name().m_human == n.m_human)
                 throw std::invalid_argument("duplicate property name");
         m_properties.emplace_back(std::move(n), pMember, std::move(type), presentation);
     }
@@ -323,7 +323,7 @@ public:
         static_assert(std::is_copy_constructible_v<T> && std::is_invocable_v<Setter, C&, const T&>,
                       "managed property requires copy snapshots and a typed setter");
         for (auto pP : properties())
-            if (pP->name().programmatic == n.programmatic || pP->name().human == n.human)
+            if (pP->name().m_programmatic == n.m_programmatic || pP->name().m_human == n.m_human)
                 throw std::invalid_argument("duplicate property name");
         m_properties.emplace_back(std::move(n), pMember, std::move(type), std::move(setter),
                                  presentation);
@@ -334,7 +334,7 @@ inline void CObject::setDynamicProperties(CDynamicPropertyBag next) {
         throw std::logic_error("dynamic property mode disabled");
     for (const auto& entry : next.entries()) {
         for (auto pP : classInfo().properties())
-            if (pP->name().programmatic == entry.key || pP->name().human == entry.key)
+            if (pP->name().m_programmatic == entry.key || pP->name().m_human == entry.key)
                 throw std::invalid_argument("dynamic property collides with declared property");
         for (const auto& field : genericProperties())
             if (field.key == entry.key)

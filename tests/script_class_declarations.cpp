@@ -161,7 +161,7 @@ void produce(Host& host, const std::filesystem::path& dir) {
 }
 void consume(Host& host, const std::filesystem::path& dir) {
     CHECK(std::none_of(class_registry().begin(), class_registry().end(),
-                       [](auto cls) { return cls->name().programmatic == "Hunter"; }));
+                       [](auto cls) { return cls->name().m_programmatic == "Hunter"; }));
     CContext context;
     int loads = 0;
     context.load_graph_class = [&](std::string_view name, const CFormat&) {

@@ -20,7 +20,7 @@ bool narrow_editor_contract() {
     edit.select(actor);
     edit.transaction([](editor::CSession& session) {
         session.edit("value", 4);
-        session.insert_element("items", 1, 7);
+        session.insertElement("items", 1, 7);
     });
     if (actor.value != 4 || actor.items != std::vector<int>({1, 7, 2}) || !edit.undo() ||
         actor.value != 3 || actor.items != std::vector<int>({1, 2}) || !edit.redo())

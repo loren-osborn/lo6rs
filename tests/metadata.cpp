@@ -50,7 +50,7 @@ int main() {
         THROWS(s.edit("health", 5));
         CHECK(s.back());
         CHECK(!s.readOnly());
-        s.edit_text("peer", "\"b\"");
+        s.editText("peer", "\"b\"");
         CHECK(a.peer == &b);
         auto& list = catalog();
         int loads = 0;
@@ -75,15 +75,15 @@ int main() {
               list.count(child) == 0 && list.resident(child));
         const metadata::CNode* resource_nodes = nullptr;
         for (auto p : snapshot.root().children.at(1)->children)
-            if (p->programmatic == "metadata.catalog")
+            if (p->m_programmatic == "metadata.catalog")
                 resource_nodes = p;
         CHECK(resource_nodes && resource_nodes->kind == "list");
         const metadata::CNode* base_node = nullptr;
         const metadata::CNode* child_node = nullptr;
         for (auto p : resource_nodes->children) {
-            if (p->programmatic == "base")
+            if (p->m_programmatic == "base")
                 base_node = p;
-            if (p->programmatic == "child")
+            if (p->m_programmatic == "child")
                 child_node = p;
         }
         CHECK(base_node && child_node);
@@ -95,26 +95,26 @@ int main() {
         metadata::CSnapshot refreshed;
         const metadata::CNode* refreshed_child = nullptr;
         for (auto p : refreshed.root().children.at(1)->children)
-            if (p->programmatic == "metadata.catalog")
+            if (p->m_programmatic == "metadata.catalog")
                 for (auto q : p->children)
-                    if (q->programmatic == "child")
+                    if (q->m_programmatic == "child")
                         refreshed_child = q;
         CHECK(refreshed_child && refreshed_child->details.back() == "not resident" &&
               child_node->details.back() == "resident" && loads == 1 && list.count(base) == 1);
         auto* classes = snapshot.root().children.at(0);
         const metadata::CNode* sample = nullptr;
         for (auto p : classes->children)
-            if (p->programmatic == "Sample")
+            if (p->m_programmatic == "Sample")
                 sample = p;
         CHECK(sample);
         CHECK(sample->children.size() >= 2);
         const metadata::CNode* peer = nullptr;
         for (auto p : sample->children)
-            if (p->programmatic == "peer")
+            if (p->m_programmatic == "peer")
                 peer = p;
         CHECK(peer && peer->children.size() == 1);
         CHECK(peer->children[0]->references.at(0) == sample);
-        m.follow_path("children", {0});
+        m.followPath("children", {0});
         CHECK(&m.inspect() == classes);
         CHECK(m.back());
         THROWS(m.edit("human", std::string("modified")));

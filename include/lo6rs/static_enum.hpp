@@ -11,7 +11,7 @@ TypedType<E> enum_type(const CStaticEnumLabels<E, N>& labels,
     std::vector<std::pair<E, CName>> values;
     values.reserve(N);
     for (auto& e : labels)
-        values.emplace_back(e.value, CName{std::string(e.programmatic), std::string(e.human)});
+        values.emplace_back(e.value, CName{std::string(e.m_programmatic), std::string(e.m_human)});
     return enum_type<E>(std::move(values), initial);
 }
 } // namespace lo6rs

@@ -103,23 +103,23 @@ int main() {
         }
         editor::CSession ed;
         ed.select(h);
-        ed.set_map_entry("ordered", std::string("a"), 8);
+        ed.setMapEntry("ordered", std::string("a"), 8);
         CHECK(h.ordered.at("a") == 8 && ed.undo() && h.ordered.at("a") == 1);
-        ed.set_map_entry("ordered", std::string("new"), 3);
+        ed.setMapEntry("ordered", std::string("new"), 3);
         CHECK(h.ordered.at("new") == 3);
-        ed.erase_map_entry("ordered", std::string("new"));
+        ed.eraseMapEntry("ordered", std::string("new"));
         CHECK(!h.ordered.contains("new") && ed.undo() && h.ordered.at("new") == 3);
-        ed.rename_map_key("ordered", std::string("new"), std::string("renamed"));
+        ed.renameMapKey("ordered", std::string("new"), std::string("renamed"));
         CHECK(!h.ordered.contains("new") && h.ordered.at("renamed") == 3);
         CHECK(ed.undo() && h.ordered.at("new") == 3 && !h.ordered.contains("renamed"));
-        THROWS(ed.rename_map_key("ordered", std::string("new"), std::string("a")));
-        THROWS(ed.rename_map_key("ordered", std::string("missing"), std::string("absent")));
+        THROWS(ed.renameMapKey("ordered", std::string("new"), std::string("a")));
+        THROWS(ed.renameMapKey("ordered", std::string("missing"), std::string("absent")));
         CHECK(h.ordered.at("new") == 3 && h.ordered.at("a") == 1);
-        THROWS(ed.set_map_entry("ordered", std::string("a"), 11));
-        THROWS(ed.erase_map_entry("ordered", std::string("missing")));
+        THROWS(ed.setMapEntry("ordered", std::string("a"), 11));
+        THROWS(ed.eraseMapEntry("ordered", std::string("missing")));
         CHECK(h.ordered.at("a") == 1);
         ed.select(std::as_const(h));
-        THROWS(ed.erase_map_entry("ordered", std::string("a")));
+        THROWS(ed.eraseMapEntry("ordered", std::string("a")));
         scripting::CSession script;
         auto token = script.bind(h);
         // Explicitly wrap the inner vector in Value: a single nested Array in

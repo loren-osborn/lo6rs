@@ -286,14 +286,14 @@ before the read. After the graph has been read:
 assert(graph.at(0).genericProperties().front().promoted->get<double>() == 12);
 editor::CSession session;
 session.select(graph.at(0));
-session.edit_promoted("Weight", 4.5);
+session.editPromoted("Weight", 4.5);
 assert(graph.at(0).genericProperties().front().promoted->get<double>() == 4.5);
 assert(session.undo());
 assert(graph.at(0).genericProperties().front().value.render() == "0012 ");
 assert(session.redo());
 ```
 
-`edit_promoted` requires a present, promoted field on the selected writable
+`editPromoted` requires a present, promoted field on the selected writable
 object. Unknown keys throw `out_of_range`; unpromoted values throw
 `invalid_argument`. A wrong boxed native type or semantic constraint failure
 is rejected. The edit constructs and encodes the requested value with the
@@ -329,7 +329,7 @@ properties and the **present promoted** instance values. Use
 `reflected_property(CObjectView(object), key)` for exact lookup. For native
 properties this uses the programmatic name; for promoted properties the
 original logical serialized key is both names. The view's `inferred()` and
-`inferred_definition()` distinguish provisional evidence from a declared
+`inferredDefinition()` distinguish provisional evidence from a declared
 `CProperty`; `native_property()` is null for inferred fields. The definition
 is a historical shared read snapshot. `typeDescriptor()` retains the type;
 `boxed()` copies the typed value and `address()` is a borrowed const address
@@ -348,7 +348,7 @@ if (field.inferred() && field.type().nativeType() == typeid(double)) {
 }
 ```
 
-`editor::CSession::fields`, `text`, `edit`, `edit_text` and collection path
+`editor::CSession::fields`, `text`, `edit`, `editText` and collection path
 operations and engine-neutral `scripting::CSession::describe/get/set` use
 this typed view. Editor history retains the whole opaque/typed field so undo
 restores original bytes. Raw edits remove the promoted interpretation;

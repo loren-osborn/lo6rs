@@ -75,12 +75,12 @@ int main(int argc, char** argv) {
             },
             true);
         CHECK(ids.size() == 4 && loads == 0);
-        auto id = catalog.find_canonical_id("a.res");
+        auto id = catalog.findCanonicalId("a.res");
         CHECK(catalog.get(id) == 11 && loads == 1);
         CHECK(PHYSFS_unmount(physfs_detail::native_path(patch).c_str()));
         CHECK(catalog.get(id) == 11 && catalog.purge() == 1 && catalog.get(id) == 1 && loads == 2);
-        CHECK(catalog.find_canonical_id("a.res") == id);
-        THROWS(catalog.get(catalog.find_canonical_id("sub/c.res")));
+        CHECK(catalog.findCanonicalId("a.res") == id);
+        THROWS(catalog.get(catalog.findCanonicalId("sub/c.res")));
         CHECK(PHYSFS_unmount(physfs_detail::native_path(base).c_str()));
         mount_physfs_packs({base}, "mounted");
         CHECK(read("mounted/assets/bulk.bin") == std::string(20000, 'x'));

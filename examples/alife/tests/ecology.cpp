@@ -48,12 +48,12 @@ void test_ecology() {
         {
             editor::CSession edit;
             edit.select(region);
-            edit.edit_path("vertices", {0, 0}, 0);
+            edit.editPath("vertices", {0, 0}, 0);
             require(region.vertices[0].x == 0 && edit.undo() && region.vertices == zone.vertices,
                     "polygon coordinate undo failed");
             bool rejected = false;
             try {
-                edit.edit_path("vertices", {0, 0}, 64);
+                edit.editPath("vertices", {0, 0}, 64);
             } catch (const std::exception&) {
                 rejected = true;
             }
@@ -63,7 +63,7 @@ void test_ecology() {
         {
             editor::CSession edit;
             edit.select(h);
-            edit.edit_bitfield("senses", "color", false);
+            edit.editBitfield("senses", "color", false);
             choose_targets(h, *world, *world->level);
             require(h.creature_target.lock().get() == &b,
                     "nearest prey not selected without color");
@@ -73,7 +73,7 @@ void test_ecology() {
             require(h.creature_target.lock().get() == &a,
                     "color-sensitive predator ignored preferred prey");
             h.creature_target.reset();
-            edit.edit_element("preferred_color", 0, std::uint8_t(0));
+            edit.editElement("preferred_color", 0, std::uint8_t(0));
             require(h.preferred_color.r == 0 && edit.undo() &&
                         h.preferred_color == predator.preferred_color,
                     "color component undo failed");
@@ -87,13 +87,13 @@ void test_ecology() {
             edit.edit("companion", static_cast<Creature*>(nullptr));
             require(!a.companion && edit.undo() && a.companion == &b,
                     "entity alias edit/undo failed");
-            edit.edit_bitfield("senses", "waypoint", false);
+            edit.editBitfield("senses", "waypoint", false);
             require(target_bias(a, a.x + 1, a.y) > 0, "companion did not attract creature");
-            edit.edit_bitfield("senses", "companion", false);
+            edit.editBitfield("senses", "companion", false);
             require(target_bias(a, a.x + 1, a.y) == 0,
                     "disabled companion still attracts creature");
             require(edit.undo() && edit.undo(), "packed steering flag undo failed");
-            edit.edit_bitfield("senses", "companion", false);
+            edit.editBitfield("senses", "companion", false);
             edit.edit("waypoint", std::optional<CPoint2<int>>{CPoint2<int>{a.x + 1, a.y}});
             require(target_bias(a, a.x + 1, a.y) > 0 && target_bias(a, a.x - 1, a.y) < 0,
                     "point did not steer creature");

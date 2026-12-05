@@ -61,7 +61,7 @@ int main() {
         list.retain(1);
         CHECK(list.count(1) == 1 && fs->opens == 0);
         list.release(1);
-        CHECK(list.find_canonical_id("sub/b.res") == 1 && list.get(1) == 2 && fs->opens == 1);
+        CHECK(list.findCanonicalId("sub/b.res") == 1 && list.get(1) == 2 && fs->opens == 1);
         fs->contents["assets/sub/b.res"] = "22";
         CHECK(list.get(1) == 2 && list.purge() == 1 && list.get(1) == 22 && fs->opens == 2);
         THROWS(discover_virtual_files(list, fs, "assets", map, load, true));

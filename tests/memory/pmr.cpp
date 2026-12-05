@@ -275,10 +275,10 @@ int main(int argc, char** argv) {
             {
                 auto s = sample();
                 CName n(s, s);
-                CHECK(probe::owns(n.programmatic.data()) && probe::owns(n.human.data()));
+                CHECK(probe::owns(n.m_programmatic.data()) && probe::owns(n.m_human.data()));
                 auto copy = n;
-                CHECK(copy == n && probe::owns(copy.programmatic.data()) &&
-                      probe::owns(copy.human.data()));
+                CHECK(copy == n && probe::owns(copy.m_programmatic.data()) &&
+                      probe::owns(copy.m_human.data()));
             }
             CHECK(probe::outstanding() == before);
         } else if (test == "opaque_spelling") {
@@ -316,7 +316,7 @@ int main(int argc, char** argv) {
                 CHECK(out.str() == document);
                 editor::CSession e(nullptr, nullptr, &format<CLegacyText>());
                 e.select(o);
-                e.erase_generic(key);
+                e.eraseGeneric(key);
                 CHECK(e.undo());
                 std::stringstream restored;
                 write_object(restored, o, format<CLegacyText>());
@@ -339,11 +339,11 @@ int main(int argc, char** argv) {
             }
             editor::CSession e;
             e.select(a);
-            e.edit_element("texts", 0, std::pmr::string(500, 'c', memory::resource()));
+            e.editElement("texts", 0, std::pmr::string(500, 'c', memory::resource()));
             CHECK(a.texts[0].size() == 500 && probe::owns(a.texts[0].data()));
             CHECK(e.undo() && a.texts[0].size() == 300);
             CHECK(e.redo() && a.texts[0].size() == 500);
-            e.insert_element("texts", 1, std::pmr::string(600, 'd', memory::resource()));
+            e.insertElement("texts", 1, std::pmr::string(600, 'd', memory::resource()));
             CHECK(a.texts.size() == 3 && a.texts[1].size() == 600 &&
                   probe::owns(a.texts[1].data()));
             CHECK(e.undo() && a.texts.size() == 2);

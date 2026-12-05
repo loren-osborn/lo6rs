@@ -19,7 +19,7 @@ template <class T> std::shared_ptr<T> place(Level& level, int x, int y) {
     t->x = x;
     t->y = y;
     if constexpr (std::is_same_v<T, Wall>)
-        t->set_type(wall_types().find_canonical_id("stone"));
+        t->set_type(wall_types().findCanonicalId("stone"));
     level.terrain.push_back(t);
     return t;
 }

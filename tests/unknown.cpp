@@ -83,17 +83,17 @@ int main() {
         THROWS(read(R"({"A" = 1; "B" = 2; "Other" = [[[4]]];})", x, limited));
         editor::CSession session(nullptr, nullptr, &format<CLegacyText>());
         session.select(x);
-        CHECK(session.generic_fields().size() == 1);
-        session.edit_generic_text("Other", "[1; 10;]");
+        CHECK(session.genericFields().size() == 1);
+        session.editGenericText("Other", "[1; 10;]");
         CHECK(x.genericProperties()[0].value.render() == "[1; 10;]");
-        THROWS(session.edit_generic_text("Other", "3; injection"));
+        THROWS(session.editGenericText("Other", "3; injection"));
         CHECK(x.genericProperties()[0].value.render() == "[1; 10;]");
         CHECK(session.undo() && x.genericProperties()[0].value.render() == saved);
         CHECK(session.redo() && x.genericProperties()[0].value.render() == "[1; 10;]");
         auto& duplicate = dynamic_cast<Sample&>(session.duplicate("duplicate"));
         CHECK(duplicate.genericProperties().size() == 1 &&
               duplicate.genericProperties()[0].value.render() == "[1; 10;]");
-        session.edit_generic_text("Other", "42");
+        session.editGenericText("Other", "42");
         CHECK(x.genericProperties()[0].value.render() == "[1; 10;]");
         session.select(x);
         const std::string lexical = R"({"A"=4; "Ex\x74ra"  =	 [2;  1; 3;] 	; "B"=5;})";
@@ -118,7 +118,7 @@ int main() {
         CHECK(edited_layout.str() == changed_layout);
         editor::CSession layout_editor(nullptr, nullptr, &format<CLegacyText>());
         layout_editor.select(spaced);
-        layout_editor.erase_generic("Extra");
+        layout_editor.eraseGeneric("Extra");
         layout_editor.undo();
         std::stringstream restored_layout;
         write_object(restored_layout, spaced, format<CLegacyText>());
@@ -172,15 +172,15 @@ int main() {
         membership.transaction([](editor::CSession& e) {
             e.add_generic_text("First", "1");
             e.add_generic_text("Second", "2");
-            e.edit_generic_text("First", "3");
-            e.erase_generic("Second");
+            e.editGenericText("First", "3");
+            e.eraseGeneric("Second");
         });
         CHECK(fresh.genericProperties().size() == 1 &&
               fresh.genericProperties()[0].value.render() == "3");
         CHECK(membership.undo() && !fresh.genericData());
         CHECK(membership.redo() && fresh.genericProperties().size() == 1);
         THROWS(membership.transaction([](editor::CSession& e) {
-            e.erase_generic("First");
+            e.eraseGeneric("First");
             e.add_generic_text("a", "5");
         }));
         CHECK(fresh.genericProperties().size() == 1 &&

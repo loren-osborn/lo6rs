@@ -25,7 +25,7 @@ protected:
     explicit CListBase(CName n) : m_name(std::move(n)) {
         m_name.validate();
         for (auto pP : list_registry())
-            if (pP->name().programmatic == m_name.programmatic || pP->name().human == m_name.human)
+            if (pP->name().m_programmatic == m_name.m_programmatic || pP->name().m_human == m_name.m_human)
                 throw std::invalid_argument("duplicate list name");
         detail::lists().push_back(this);
     }
@@ -42,24 +42,24 @@ public:
     }
     virtual std::size_t size() const noexcept = 0;
     virtual std::vector<std::int32_t> ids() const = 0;
-    virtual bool valid_id(std::int32_t) const noexcept = 0;
-    virtual const CName& item_name(std::int32_t) const = 0;
-    virtual const void* item_address(std::int32_t) const = 0;
+    virtual bool validId(std::int32_t) const noexcept = 0;
+    virtual const CName& itemName(std::int32_t) const = 0;
+    virtual const void* itemAddress(std::int32_t) const = 0;
     virtual const CType& elementType() const noexcept = 0;
-    virtual std::int32_t find_id(std::string_view, bool human = false) const = 0;
+    virtual std::int32_t findId(std::string_view, bool human = false) const = 0;
     virtual bool editable() const noexcept {
         return false;
     }
-    memory::any copy_item(std::int32_t id) const {
-        return elementType().copyValue(item_address(id));
+    memory::any copyItem(std::int32_t id) const {
+        return elementType().copyValue(itemAddress(id));
     }
-    virtual std::int32_t insert_value(CName, const memory::any&) {
+    virtual std::int32_t insertValue(CName, const memory::any&) {
         throw std::logic_error("read-only list");
     }
-    virtual void assign_item(std::int32_t, const memory::any&) {
+    virtual void assignItem(std::int32_t, const memory::any&) {
         throw std::logic_error("read-only list");
     }
-    virtual void erase_id(std::int32_t) {
+    virtual void eraseId(std::int32_t) {
         throw std::logic_error("read-only list");
     }
 };

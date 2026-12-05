@@ -146,7 +146,7 @@ void test_local_contracts() {
         catalog.erase(temporary);
         auto replacement =
             catalog.append_named("Replacement", [] { return std::make_unique<LivingType>(); });
-        require(replacement > temporary && !catalog.valid_id(temporary),
+        require(replacement > temporary && !catalog.validId(temporary),
                 "retired prototype slot reused");
         catalog.erase(replacement);
         const auto extent = catalog.extent();
@@ -181,11 +181,11 @@ void test_local_contracts() {
         edit.select(c);
         edit.reset("energy");
         require(c.energy == 20, "energy reset failed");
-        edit.edit_bitfield_text("status", "behavior", "\"Rest\"");
+        edit.editBitfieldText("status", "behavior", "\"Rest\"");
         require(c.behavior() == Behavior::rest, "packed enum edit failed");
-        edit.edit_bitfield_text("status", "modifier", "-2");
+        edit.editBitfieldText("status", "modifier", "-2");
         require(c.modifier() == -2, "signed packed edit failed");
-        script.set_bitfield(token, "status", "drive", 3.0);
+        script.setBitfield(token, "status", "drive", 3.0);
         require(c.drive() == 3, "script packed edit failed");
         edit.reset("status");
         require(c.movement_enabled() && c.behavior() == Behavior::normal && c.modifier() == 0 &&

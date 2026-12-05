@@ -18,18 +18,18 @@ public:
     virtual bool permits(std::type_index) const noexcept = 0;
     std::size_t size() const noexcept override = 0;
     virtual std::size_t extent() const noexcept = 0;
-    bool valid_id(std::int32_t) const noexcept override = 0;
-    const CName& item_name(std::int32_t) const override = 0;
-    std::int32_t find_id(std::string_view, bool human = false) const override = 0;
-    virtual const std::vector<std::int32_t>& ordered_ids() const = 0;
+    bool validId(std::int32_t) const noexcept override = 0;
+    const CName& itemName(std::int32_t) const override = 0;
+    std::int32_t findId(std::string_view, bool human = false) const override = 0;
+    virtual const std::vector<std::int32_t>& orderedIds() const = 0;
     std::vector<std::int32_t> ids() const override {
-        return ordered_ids();
+        return orderedIds();
     }
     auto begin() const {
-        return ordered_ids().begin();
+        return orderedIds().begin();
     }
     auto end() const {
-        return ordered_ids().end();
+        return orderedIds().end();
     }
     virtual std::uint32_t count(std::int32_t) const = 0;
     virtual bool resident(std::int32_t) const = 0;
