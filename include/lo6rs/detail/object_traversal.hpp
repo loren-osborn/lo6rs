@@ -20,9 +20,9 @@ enum class EmbeddedEncounter { REJECT_REPEAT, ALLOW_REPEAT };
  * are treated in exactly the same way as later aliases.
  */
 class CObjectWriteTraversal {
-    enum class State { discovered, defined, embedded };
+    enum class State { DISCOVERED, DEFINED, EMBEDDED };
     struct CEntry {
-        State state = State::discovered;
+        State state = State::DISCOVERED;
         std::size_t graph_index = 0;
     };
     struct CGraphNode {
@@ -44,7 +44,7 @@ public:
     void retain_identity(const CObject& object, std::string identity) {
         if (m_topology != TraversalTopology::GRAPH)
             throw CError("tree does not allocate graph identities");
-        auto [it, fresh] = m_entries.emplace(&object, CEntry{State::discovered, m_nodes.size()});
+        auto [it, fresh] = m_entries.emplace(&object, CEntry{State::DISCOVERED, m_nodes.size()});
         if (!fresh)
             throw CError("duplicate retained graph identity");
         try {
@@ -56,7 +56,7 @@ public:
     }
     void requireAddressable(const CObject& object) const {
         if (auto it = m_entries.find(&object);
-            it != m_entries.end() && it->second.state == State::embedded)
+            it != m_entries.end() && it->second.state == State::EMBEDDED)
             throw CError("graph cannot reference an embedded value object");
     }
     /// Allocate the physical identity on the first encounter only.
@@ -64,7 +64,7 @@ public:
         if (m_topology != TraversalTopology::GRAPH)
             throw CError("tree does not allocate graph identities");
         if (auto it = m_entries.find(&object); it != m_entries.end()) {
-            if (it->second.state == State::embedded)
+            if (it->second.state == State::EMBEDDED)
                 throw CError("graph cannot reference an embedded value object");
             return m_nodes[it->second.graph_index].identity;
         }
@@ -88,9 +88,9 @@ public:
     bool begin_definition(const CObject& object, std::size_t limit) {
         auto it = m_entries.find(&object);
         if (it != m_entries.end()) {
-            if (it->second.state == State::embedded)
+            if (it->second.state == State::EMBEDDED)
                 throw CError("graph cannot reference an embedded value object");
-            if (it->second.state == State::defined) {
+            if (it->second.state == State::DEFINED) {
                 if (m_topology == TraversalTopology::TREE)
                     throw CError("tree cannot represent repeated object identity");
                 return false;
@@ -102,7 +102,7 @@ public:
                                                              : "graph node limit exceeded");
         if (it == m_entries.end())
             it = m_entries.try_emplace(&object).first;
-        it->second.state = State::defined;
+        it->second.state = State::DEFINED;
         ++m_definitions;
         return true;
     }
@@ -110,9 +110,9 @@ public:
     void remember_embedded(const CObject& object, EmbeddedEncounter repeated) {
         if (m_topology != TraversalTopology::GRAPH)
             throw CError("tree embedded values must claim ordinary definitions");
-        auto [it, fresh] = m_entries.try_emplace(&object, CEntry{State::embedded});
+        auto [it, fresh] = m_entries.try_emplace(&object, CEntry{State::EMBEDDED});
         if (!fresh &&
-            (it->second.state != State::embedded || repeated == EmbeddedEncounter::REJECT_REPEAT))
+            (it->second.state != State::EMBEDDED || repeated == EmbeddedEncounter::REJECT_REPEAT))
             throw CError("graph cannot alias an embedded value object");
     }
 };

@@ -782,3 +782,30 @@ compatibility and static enums). The demo compiled; Clang syntax checks of
 Node and ALife behavior sources passed. Both mandatory public-type and policy
 sync checks passed, as did their ten regression tests. The full parent suite,
 SDK profiles, exact formatting and generated references remain unqualified.
+
+## Nested enumeration completion and audit comparison
+
+Repeating the same 20-translation-unit audit after the resource/editor/name
+API tranche reduced candidate findings from 1,239 to 1,056. The public-header
+subset changed from 397 to 391 unprefixed fields and 553 to 376 snake_case
+methods; the one misprefixed pointer member, 52 static/global names and 80
+local/parameter pointers were unchanged. These are sampled candidate counts,
+not proof that every issue is real or that every declaration was examined.
+
+The public naming guard now checks literal scoped enumerations and enumerator
+capitalization, including nested definitions. It caught thirteen previously
+missed enum values in four LO6RS enumerations: `CObjectWriteTraversal::State`,
+`CHistory::Replay`, `CGenericValue::Kind` and `CNameDirectory::Publication`.
+These values have been uppercased with their qualified C++ references. No
+wire strings were intentionally changed. This guard still does not cover
+macro-generated enumerators or all other identifier categories.
+
+The unchanged ILCPL source was rechecked with its full 40-test CTest suite;
+all tests passed. The extended public naming guard has eight regression tests
+and passes both public-header trees.
+
+After the nested enum corrections, the rebuilt graph, unknown-value, catalog
+and presentation regressions all passed. Explicit string literals remained
+identical in the ten C++ files changed by that tranche. The mandatory lexical
+checks are still narrower than the full shared naming policy. The permanent
+`naming-conventions.md` rename remains gated on migration completion.

@@ -75,7 +75,7 @@ struct Framed : CBinary {
     }
     static CGenericValue read_generic(std::istream& in, const CContext& c) {
         CGenericValue result;
-        result.kind = CGenericValue::Kind::fragment;
+        result.kind = CGenericValue::Kind::FRAGMENT;
         auto take = [&]() -> unsigned char {
             if (result.spelling.size() >= c.max_string)
                 throw CError("framed opaque byte limit");

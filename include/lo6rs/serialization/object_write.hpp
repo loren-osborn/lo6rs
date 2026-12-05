@@ -137,7 +137,7 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
     auto write_generic = [&](const CGenericProperty& p) {
         start_field(p.key, p.header_spelling, true);
         if (binary_opaque) {
-            if (p.value.kind != CGenericValue::Kind::fragment || !p.value.children.empty() ||
+            if (p.value.kind != CGenericValue::Kind::FRAGMENT || !p.value.children.empty() ||
                 p.promoted)
                 throw CError("invalid opaque binary field representation");
             binary->write_payload(s, c, [&](std::ostream& target) {

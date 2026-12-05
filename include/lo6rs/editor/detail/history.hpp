@@ -19,7 +19,7 @@ class CHistory {
     Batch m_pending;
     HistoryRetention m_retention = HistoryRetention::RETAIN;
     bool m_grouping = false, m_applying = false;
-    enum class Replay { undo, redo };
+    enum class Replay { UNDO, REDO };
     struct CMutationScope {
         bool& flag;
         explicit CMutationScope(bool& active) : flag(active) {
@@ -35,7 +35,7 @@ class CHistory {
     // actual pre-operation values if a later change fails (native code may
     // have changed an object since the history entry was recorded).
     static void apply_batch(const Batch& batch, Replay direction) {
-        const bool forward = direction == Replay::redo;
+        const bool forward = direction == Replay::REDO;
         struct CApplied {
             std::size_t index;
             memory::any previous;
@@ -107,7 +107,7 @@ public:
             m_grouping = false;
             try {
                 CMutationScope scope(m_applying);
-                apply_batch(m_pending, Replay::undo);
+                apply_batch(m_pending, Replay::UNDO);
             } catch (...) {
                 m_pending.clear();
                 throw std::runtime_error("editor transaction rollback failed");
@@ -134,7 +134,7 @@ public:
         if (m_undo.empty())
             return false;
         m_redo.reserve(m_redo.size() + 1);
-        apply_batch(m_undo.back(), Replay::undo);
+        apply_batch(m_undo.back(), Replay::UNDO);
         m_redo.push_back(std::move(m_undo.back()));
         m_undo.pop_back();
         return true;
@@ -145,7 +145,7 @@ public:
         if (m_redo.empty())
             return false;
         m_undo.reserve(m_undo.size() + 1);
-        apply_batch(m_redo.back(), Replay::redo);
+        apply_batch(m_redo.back(), Replay::REDO);
         m_undo.push_back(std::move(m_redo.back()));
         m_redo.pop_back();
         return true;

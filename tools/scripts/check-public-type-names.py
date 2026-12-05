@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Check literal project-owned class/struct/union names in public headers.
+"""Check literal project-owned class and scoped-enum names in public headers.
 
 This is a deliberately narrow migration guard, not a C++ parser. It ignores
-preprocessor directives, scoped enums and qualified external declarations.
+preprocessor directives and qualified external declarations.
 Use compiler-aware naming checks for macro expansions and the other rules.
 """
 import argparse
@@ -25,6 +25,8 @@ TOKEN = re.compile(
 )
 IDENTIFIER = re.compile(r'[A-Za-z_]\w*\Z')
 CLASS_NAME = re.compile(r'C[A-Z0-9][A-Za-z0-9]*\Z')
+ENUM_NAME = re.compile(r'[A-Z][A-Za-z0-9]*\Z')
+ENUMERATOR_NAME = re.compile(r'[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*\Z')
 HEADER_ROOTS = ('include/lo6rs', 'ILCPL/include/ilcpl')
 # The temporary Boost.Any replacement intentionally mirrors std::any.
 EXCEPTIONS = {('include/lo6rs/memory/any.hpp', 'any')}
@@ -84,6 +86,88 @@ def violations(source: str) -> list[tuple[int, str]]:
     return errors
 
 
+def enum_violations(source: str) -> list[tuple[int, str, str]]:
+    """Check literal scoped-enum declarations, including nested definitions.
+
+    The lexer ignores comments, literals and preprocessor directives. Skip
+    balanced initializer expressions rather than treating their commas as
+    enumerator separators. Template arguments are recognized conservatively;
+    this is not a replacement for compiler-aware checks of arbitrary C++.
+    """
+    scanned = tokens(source)
+    values = [value for value, _ in scanned]
+    errors = []
+
+    def report(index: int, pattern: re.Pattern, rule: str) -> None:
+        name, offset = scanned[index]
+        if not pattern.fullmatch(name):
+            errors.append((source.count('\n', 0, offset) + 1, name, rule))
+
+    delimiters = {'(': ')', '[': ']', '{': '}', '[[': ']]'}
+    for index, keyword in enumerate(values[:-2]):
+        if keyword != 'enum' or values[index + 1] not in ('class', 'struct'):
+            continue
+        name_at = index + 2
+        while name_at < len(values) and values[name_at] == '[[':
+            name_at = skip_balanced(values, name_at, '[[', ']]')
+        if name_at >= len(values) or not IDENTIFIER.fullmatch(values[name_at]):
+            continue
+        cursor = name_at + 1
+        while cursor < len(values) and values[cursor] == '[[':
+            cursor = skip_balanced(values, cursor, '[[', ']]')
+        if cursor >= len(values) or values[cursor] not in (':', '{', ';'):
+            continue
+        report(name_at, ENUM_NAME, 'PascalCase')
+        while cursor < len(values) and values[cursor] not in ('{', ';'):
+            opening = values[cursor]
+            if opening in delimiters:
+                cursor = skip_balanced(values, cursor, opening, delimiters[opening])
+            else:
+                cursor += 1
+        if cursor >= len(values) or values[cursor] != '{':
+            continue
+        cursor += 1
+        expect_name = True
+        while cursor < len(values) and values[cursor] != '}':
+            value = values[cursor]
+            if value == ',':
+                expect_name = True
+            elif expect_name and IDENTIFIER.fullmatch(value):
+                # A macro invocation is not a literal enumerator declaration.
+                if cursor + 1 < len(values) and values[cursor + 1] != '(':
+                    report(cursor, ENUMERATOR_NAME, 'UPPER_SNAKE_CASE')
+                expect_name = False
+            elif value in delimiters:
+                cursor = skip_balanced(values, cursor, value, delimiters[value])
+                continue
+            elif (value == '<' and cursor > 0 and cursor + 1 < len(values)
+                  and IDENTIFIER.fullmatch(values[cursor - 1])
+                  and values[cursor + 1] != '<'):
+                # A template-id can contain commas. Require a closing angle
+                # bracket with a plausible following token; do not consume an
+                # enum's closing brace when '<' is a comparison.
+                end = cursor + 1
+                depth = 1
+                while end < len(values) and values[end] != '}':
+                    token = values[end]
+                    if token in delimiters:
+                        end = skip_balanced(values, end, token, delimiters[token])
+                        continue
+                    if token == '<':
+                        depth += 1
+                    elif token == '>':
+                        depth -= 1
+                        if depth == 0:
+                            break
+                    end += 1
+                if (depth == 0 and end + 1 < len(values)
+                        and values[end + 1] in ('(', '{', '::', '[', ',', '}', ')')):
+                    cursor = end + 1
+                    continue
+            cursor += 1
+    return errors
+
+
 def check(root: Path) -> list[str]:
     errors = []
     for relative in HEADER_ROOTS:
@@ -96,10 +180,13 @@ def check(root: Path) -> list[str]:
         if not headers:
             errors.append(f'No public headers found: {relative}')
         for path in headers:
-            for line, name in violations(path.read_text(encoding='utf-8')):
-                relative_path = path.relative_to(root).as_posix()
+            source = path.read_text(encoding='utf-8')
+            relative_path = path.relative_to(root).as_posix()
+            for line, name in violations(source):
                 if (relative_path, name) not in EXCEPTIONS:
                     errors.append(f'{relative_path}:{line}: {name} must use C + PascalCase')
+            for line, name, rule in enum_violations(source):
+                errors.append(f'{relative_path}:{line}: {name} must use {rule}')
     return errors
 
 

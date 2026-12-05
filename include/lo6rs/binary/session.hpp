@@ -157,7 +157,7 @@ public:
         if (!m_pRecovery || writing_recovery())
             throw CError("binary opaque capture unavailable");
         CGenericValue value;
-        value.kind = CGenericValue::Kind::fragment;
+        value.kind = CGenericValue::Kind::FRAGMENT;
         read_payload(in, c, [&](std::istream& source) {
             for (auto ch = source.rdbuf()->sbumpc(); ch != EOF; ch = source.rdbuf()->sbumpc()) {
                 if (value.spelling.size() >= c.max_graph_bytes)

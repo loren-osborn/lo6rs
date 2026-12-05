@@ -298,7 +298,7 @@ public:
             m_entries.push_back(std::move(replacement));
         try {
             m_names.publish(slot(id).name, id,
-                           previous ? Publication::reinstate : Publication::new_identity,
+                           previous ? Publication::REINSTATE : Publication::NEW_IDENTITY,
                            [this](auto a, auto b) { return before(a, b); });
         } catch (...) {
             if (previous)

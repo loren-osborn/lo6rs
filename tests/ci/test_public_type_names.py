@@ -26,6 +26,26 @@ class NamingGuardTests(unittest.TestCase):
                   'void f(class External*);')
         self.assertEqual(MODULE.violations(source), [(3, 'Missing')])
 
+    def test_scoped_enum_type_and_value_names(self):
+        source = ("enum class mode { GOOD, bad = 2, BadAlias = bad };\n"
+                  "enum struct Another : unsigned { OK = 1, TWO = (1 << 1) };\n"
+                  "enum class Forward : int;\n"
+                  "enum class Wrong { good [[deprecated]], OTHER };\n")
+        self.assertEqual(MODULE.enum_violations(source),
+                         [(1, 'mode', 'PascalCase'), (1, 'bad', 'UPPER_SNAKE_CASE'),
+                          (1, 'BadAlias', 'UPPER_SNAKE_CASE'),
+                          (4, 'good', 'UPPER_SNAKE_CASE')])
+
+    def test_enum_nested_initializers_and_macros(self):
+        source = ('// enum class Ignore { bad };\n'
+                  '#define EXAMPLE enum class Ignore { bad };\n'
+                  'enum class Good { FIRST = make(1, 2), SECOND = Holder{1, 2}.value,\n'
+                  '  THIRD = foo<A, B, C>(), bad = 4 };\n'
+                  'enum class Comparison { GOOD = (1 < 2), bad };\n')
+        self.assertEqual(MODULE.enum_violations(source),
+                         [(4, 'bad', 'UPPER_SNAKE_CASE'),
+                          (5, 'bad', 'UPPER_SNAKE_CASE')])
+
     def test_comments_strings_macros_and_digit_separators(self):
         source = ('// class Ignore {};\n'
                   '/* struct Ignore; */\n'

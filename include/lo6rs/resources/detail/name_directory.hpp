@@ -14,7 +14,7 @@ class CNameDirectory {
     std::vector<std::int32_t> m_order;
 
 public:
-    enum class Publication { new_identity, reinstate };
+    enum class Publication { NEW_IDENTITY, REINSTATE };
 
     std::optional<std::int32_t> canonicalSlot(std::string_view name) const {
         auto i = m_human.find(name);
@@ -43,7 +43,7 @@ public:
             alias_inserted = m_programmatic.emplace(name.m_programmatic, id).second;
             if (!alias_inserted)
                 throw std::invalid_argument("duplicate resource name");
-            if (publication == Publication::new_identity) {
+            if (publication == Publication::NEW_IDENTITY) {
                 canonical_inserted = m_human.emplace(name.m_human, id).second;
                 if (!canonical_inserted)
                     throw std::invalid_argument("duplicate resource name");

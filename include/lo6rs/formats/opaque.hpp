@@ -14,23 +14,23 @@ namespace lo6rs::serialization {
 // Structural delimiters are represented explicitly; leaf spellings are kept
 // verbatim rather than guessed to be a particular native type.
 struct CGenericValue {
-    enum class Kind { value, fragment, quoted, object, sequence, group };
-    Kind kind = Kind::value;
+    enum class Kind { VALUE, FRAGMENT, QUOTED, OBJECT, SEQUENCE, GROUP };
+    Kind kind = Kind::VALUE;
     memory::String spelling;
     memory::Vector<CGenericValue> children;
     bool operator==(const CGenericValue&) const = default;
     void render_into(std::string& out) const {
         char open = 0, close = 0;
         switch (kind) {
-        case Kind::object:
+        case Kind::OBJECT:
             open = '{';
             close = '}';
             break;
-        case Kind::sequence:
+        case Kind::SEQUENCE:
             open = '[';
             close = ']';
             break;
-        case Kind::group:
+        case Kind::GROUP:
             open = '(';
             close = ')';
             break;

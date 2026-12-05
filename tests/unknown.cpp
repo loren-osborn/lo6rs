@@ -52,7 +52,7 @@ int main() {
         CHECK(x.genericProperties().size() == 1);
         auto& item = x.genericProperties().front();
         CHECK(item.key == "Extra" && item.value.children.size() == 1 &&
-              item.value.children[0].kind == CGenericValue::Kind::sequence);
+              item.value.children[0].kind == CGenericValue::Kind::SEQUENCE);
         CHECK(item.value.render().find("nested") != std::string::npos);
         auto old = item.value.render();
         std::stringstream out;

@@ -97,7 +97,10 @@ The parent CI formatting job also runs `tools/scripts/check-public-type-names.py
 and its regression tests. This narrow lexical guard enforces the C prefix and
 PascalCase for recognized literal class, struct and union declarations in both
 public header trees, including `final` declarations and class specializations.
-It intentionally ignores preprocessor directives, scoped enums and qualified
-external declarations. The exact `lo6rs::memory::any` compatibility class is
+It also checks literal scoped enumeration type names for PascalCase and their
+enumerators for UPPER_SNAKE_CASE, including nested enum definitions. It
+intentionally ignores preprocessor directives and qualified external
+declarations; complex initializer expressions and macro-generated enumerators
+require compiler-aware review. The exact `lo6rs::memory::any` compatibility class is
 exempt because it must mirror `std::any`. This is not a substitute for a
 compiler-aware audit of macro-generated types or all other naming categories.
