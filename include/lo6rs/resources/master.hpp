@@ -54,8 +54,8 @@ template <class... Lists> class CMasterResourceList : public CListBase {
     using Tags = CDependencies<typename Lists::tag...>;
     static_assert(catalog_detail::CUniqueTags<typename Lists::tag...>::value,
                   "duplicate resource list tag");
-    static constexpr auto sorted = catalog_detail::sort_tags(Tags{});
-    static_assert(sorted.second == sizeof...(Lists), "cyclic resource list dependency");
+    static constexpr auto SORTED = catalog_detail::sort_tags(Tags{});
+    static_assert(SORTED.second == sizeof...(Lists), "cyclic resource list dependency");
     std::array<CResourceList*, sizeof...(Lists)> m_order;
     TypedType<CResourceList*> m_pElement = value_type<CResourceList*>();
     void check(std::int32_t i) const {
@@ -72,7 +72,7 @@ public:
             for (std::size_t j = 0; j < i; ++j)
                 if (all[i]->tagType() == all[j]->tagType())
                     throw std::invalid_argument("duplicate resource list tag");
-            m_order[i] = all[sorted.first[i]];
+            m_order[i] = all[SORTED.first[i]];
         }
     }
     std::size_t size() const noexcept override {

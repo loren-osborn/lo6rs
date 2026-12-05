@@ -52,14 +52,14 @@ template <class F> class CIntegerCodec final : public CStreamIntegerCodec {
     template <class U>
     static void put(std::ostream& out, std::uint64_t bits, StreamSignedness sign) {
         if (sign == StreamSignedness::SIGNED_VALUE)
-            F::scalar_write(out, std::bit_cast<std::make_signed_t<U>>(static_cast<U>(bits)));
+            F::scalarWrite(out, std::bit_cast<std::make_signed_t<U>>(static_cast<U>(bits)));
         else
-            F::scalar_write(out, static_cast<U>(bits));
+            F::scalarWrite(out, static_cast<U>(bits));
     }
     template <class U> static std::uint64_t get(std::istream& in, StreamSignedness sign) {
         if (sign == StreamSignedness::SIGNED_VALUE)
-            return std::bit_cast<U>(F::template scalar_read<std::make_signed_t<U>>(in));
-        return F::template scalar_read<U>(in);
+            return std::bit_cast<U>(F::template scalarRead<std::make_signed_t<U>>(in));
+        return F::template scalarRead<U>(in);
     }
 
 public:

@@ -8,7 +8,7 @@ struct Native final : lo6rs::CObject {
 #define NATIVE_METHODS(X)                                                                          \
     X(                                                                                             \
         fallback_allowed, int, action, "action", (), , (), "Action",                               \
-        { return lo6rs_self::action(); }, ::lo6rs::integer_type<int>())
+        { return Lo6rsSelf::action(); }, ::lo6rs::integer_type<int>())
 LO6RS_DECLARE_INHERITABLE_METHODS(Native, NATIVE_METHODS)
 #undef NATIVE_METHODS
 LO6RS_BEGIN_CLASS(Native, "Native")

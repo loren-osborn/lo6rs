@@ -22,7 +22,7 @@ public:
     using Loader = std::function<std::unique_ptr<T>()>;
     using Visit = std::function<void(std::int32_t)>;
     using Edges = std::function<void(const T&, const Visit&)>;
-    static constexpr bool dynamic = Dynamic, permanent = Permanent;
+    static constexpr bool DYNAMIC = Dynamic, PERMANENT = Permanent;
 
 private:
     struct CEntry {
@@ -40,7 +40,7 @@ private:
     Order m_comparator{};
     Edges m_edges;
     bool m_sealed{}, m_purging{};
-    static constexpr bool track_candidates =
+    static constexpr bool TRACK_CANDIDATES =
         !Permanent && same_list_policy<Tag> == SameList::PROHIBITED;
     std::int32_t m_candidateHead = -1;
     std::size_t m_candidates{};
@@ -65,7 +65,7 @@ private:
             auto& e = slot(i);
             // Non-cyclic catalogs track zero-count residents; cyclic catalogs
             // track every resident, regardless of its incoming reference count.
-            if (!e.m_pObject || (track_candidates && e.m_count) || e.m_purging) {
+            if (!e.m_pObject || (TRACK_CANDIDATES && e.m_count) || e.m_purging) {
                 unlinkCandidate(i);
                 return;
             }
@@ -216,12 +216,12 @@ public:
         return m_sealed;
     }
     std::size_t purgeCandidateCount() const noexcept
-        requires(track_candidates)
+        requires(TRACK_CANDIDATES)
     {
         return m_candidates;
     }
     std::size_t residentCount() const noexcept
-        requires(!Permanent && !track_candidates)
+        requires(!Permanent && !TRACK_CANDIDATES)
     {
         return m_candidates;
     }

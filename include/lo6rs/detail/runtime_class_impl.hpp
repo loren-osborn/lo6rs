@@ -205,7 +205,7 @@ R invoke_generated(CObjectView receiver, std::string_view key,
 // The base chain composes each contract once, starting with the least-derived
 // native type. All layers use the final native base for qualified fallback.
 template <class Declaring> struct CGeneratedMethodContract {
-    static constexpr bool present = false;
+    static constexpr bool PRESENT = false;
     static void registerMethods(CClassInfo*) {}
     static bool contains(std::string_view) {
         return false;
@@ -214,9 +214,9 @@ template <class Declaring> struct CGeneratedMethodContract {
     template <class Native, class Parent> using CRuntime = Parent;
 };
 template <class Native, class Current = Native> struct CGeneratedBridgeLayers {
-    using Previous = CGeneratedBridgeLayers<Native, typename Current::lo6rs_parent>;
+    using Previous = CGeneratedBridgeLayers<Native, typename Current::Lo6rsParent>;
     using Contract = CGeneratedMethodContract<Current>;
-    static constexpr bool present = Contract::present || Previous::present;
+    static constexpr bool PRESENT = Contract::PRESENT || Previous::PRESENT;
     using CUnknown = typename Contract::template CUnknown<Native, typename Previous::CUnknown>;
     using CRuntime = typename Contract::template CRuntime<Native, typename Previous::CRuntime>;
     static bool contains(std::string_view key) {
@@ -224,7 +224,7 @@ template <class Native, class Current = Native> struct CGeneratedBridgeLayers {
     }
 };
 template <class Native> struct CGeneratedBridgeLayers<Native, CObject> {
-    static constexpr bool present = false;
+    static constexpr bool PRESENT = false;
     using CUnknown = Native;
     using CRuntime = CRuntimeDefined<Native>;
     static bool contains(std::string_view) {
@@ -260,14 +260,14 @@ void install_method_bridges(CClassInfo& builder, std::initializer_list<std::stri
         });
 }
 template <class Native> void install_default_bridges(CClassInfo& builder) {
-    if constexpr (Native::lo6rs_bridge_contract == NativeBridgeContract::CUSTOM) {
+    if constexpr (Native::LO6RS_BRIDGE_CONTRACT == NativeBridgeContract::CUSTOM) {
         static_assert(!std::is_final_v<Native>, "final class cannot supply derived native bridges");
         // Exceptional factories are registered independently. Strict consumers
         // need not link one; a typed permissive entry point checks its promise.
-    } else if constexpr (Native::lo6rs_bridge_contract == NativeBridgeContract::AUTOMATIC &&
+    } else if constexpr (Native::LO6RS_BRIDGE_CONTRACT == NativeBridgeContract::AUTOMATIC &&
                          !std::is_final_v<Native>) {
         using Layers = CGeneratedBridgeLayers<Native>;
-        if constexpr (Layers::present) {
+        if constexpr (Layers::PRESENT) {
             struct CUnknownInternal final : Layers::CUnknown {};
             using RuntimeParent = typename Layers::CRuntime;
             struct CRuntimeDefinedInternal final : RuntimeParent {

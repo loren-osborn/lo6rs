@@ -148,7 +148,7 @@ void check_format_extensions() {
         limited.m_maxString = 1;
         std::istringstream oversized(bytes);
         rejects([&] { read_object(oversized, decoded, *codec, limited); });
-        if (codec->id == "nul" || codec->id == "combined") {
+        if (codec->m_id == "nul" || codec->m_id == "combined") {
             auto invalid = sample;
             invalid.name = std::string("A\0B", 3);
             std::ostringstream out;
@@ -171,7 +171,7 @@ int main() {
     try {
 #ifdef CUSTOM_CONFIG
         if (serialization::formats().size() != 4 ||
-            serialization::formats().front()->id != "binary" || provider_allocations.load() == 0)
+            serialization::formats().front()->m_id != "binary" || provider_allocations.load() == 0)
             return 1;
         check_format_extensions();
 #else

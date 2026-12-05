@@ -7,7 +7,7 @@ using namespace lo6rs;
 using namespace lo6rs::resources;
 struct Tag {
     using dependencies = CDependencies<>;
-    static constexpr auto same_list = SameList::CYCLIC;
+    static constexpr auto SAME_LIST = SameList::CYCLIC;
 };
 struct Payload;
 using Catalog = StaticResourceList<Payload, Tag>;

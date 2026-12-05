@@ -70,7 +70,7 @@ inline const CListBase& list_list() {
     return list;
 }
 namespace detail {
-inline const auto* const class_list_registration = &class_list();
-inline const auto* const list_list_registration = &list_list();
+inline const auto* const CLASS_LIST_REGISTRATION = &class_list();
+inline const auto* const LIST_LIST_REGISTRATION = &list_list();
 } // namespace detail
 } // namespace lo6rs

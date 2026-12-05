@@ -131,6 +131,6 @@ public:
     }
     virtual const CClassInfo& classInfo() const = 0;
     static const CClassInfo& staticClassInfo();
-    static std::unique_ptr<CObject> lo6rs_make_unknown();
+    static std::unique_ptr<CObject> lo6rsMakeUnknown();
 };
 } // namespace lo6rs

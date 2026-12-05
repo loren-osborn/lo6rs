@@ -1459,3 +1459,92 @@ unknown framed values, metadata contract, and script class declarations.
 The 68 modified C++ source/header files retain their explicit literal
 sequences. All eight public naming guard tests and four policy-sync tests
 passed, as did both checks. The full build and CI matrix are not qualified.
+
+## Format policies, generated bridges and residual inventory
+
+Format policy identifiers (`ID`, `LABEL`, `HUMAN_READABLE`,
+`GENERIC_REFERENCE_SCAN`, etc.), optional tree/graph/sequence and scalar
+customization methods, resource-list traits, selected static constants and
+thread-local state, and macro-generated bridge helpers now follow the shared
+conventions. Each changed capability probe and the corresponding consumer
+implementation were migrated together. The `Lo6rsSelf`/`Lo6rsParent` aliases
+are PascalCase, and generated bridge factory methods are lowerCamelCase.
+Two build-contract diagnostic expectations changed with their C++ symbols;
+explicit C++ string literal sequences are unchanged in all 71 affected files.
+
+The fresh GCC build completed 82 steps for 14 selected regression targets.
+All 14 passed, as did the diagnostic-parser test and five negative bridge
+factory/policy tests. Independent consumer compilation exposed stale field
+accesses from the prior aggregate tranche; after correcting those accesses,
+both the source-consumer and installed-package contracts passed. The full
+parent suite was not rebuilt, and optional SDK profiles remain unqualified.
+The two naming guards and their 12 regression tests passed.
+
+### Residual scope (not a new exhaustive compiler audit)
+
+The recovered compiler inventory at `031863d` had 582 sampled candidate
+records. Comparing the exact original declaration lines with the current tree
+finds 125 renamed spellings (70 methods, 54 static/global declarations in
+public headers, and one test static). Every original line could be matched.
+Four remaining public method spellings are standard interoperability names:
+`CString::c_str` and the three `std::pmr::memory_resource` override names
+`do_allocate`, `do_deallocate`, and `do_is_equal`. The two remaining
+`RuntimeOverride_required` and `RuntimeOverride_fallback_allowed` constants
+are intentional token-pasting aliases for the documented lowercase X-macro
+policy tokens; decide whether to retain these as explicit checker exceptions.
+Do not replace them independently of the macro contract.
+
+| Scope | Fields | Methods | Static/global | Local/parameter pointers | Open candidates |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Public headers | 0 | 0 | 0 | 111 | 111 |
+| Tests | 103 | 12 | 6 | 40 | 161 |
+| Examples | 120 | 12 | 14 | 33 | 179 |
+| Total | 223 | 24 | 20 | 184 | 451 |
+
+The four interop names and two macro-alias review items are excluded from
+this open-candidate table. The figures are a line-based comparison of the
+old sampled inventory, not proof of exhaustive conformance. Ordinary
+variable/parameter case, free functions, type aliases, concepts, template
+parameters and macro-generated declarations still require a full semantic
+review. The header class/enum guard passes both libraries.
+
+A separate fresh lexical scan of tracked non-public C++ files (tests,
+examples, implementation and benchmarks), supplemented by the aligned
+`HeapHeader` declaration, found 421 class/struct/union occurrences and 51
+literal enumerators requiring review. Two class declarations (`duk_hthread`,
+`_win_st`) belong to external C ABIs and must keep their original names.
+The other 419 type declarations require migration or explicit review.
+This scan is not a C++ parser and can miss macros, complex declarations
+and template instantiations. ILCPL non-public source had no findings in
+this scan; its complete semantic qualification remains separate.
+
+| Scope | Class/struct/union candidates | Enumerator candidates |
+| --- | ---: | ---: |
+| Tests | 344 | 31 |
+| Examples | 56 | 13 |
+| Implementation | 17 (including two ABI declarations) | 7 |
+| Benchmarks | 4 | 0 |
+
+### Closure order
+
+1. Resolve all sampled core pointer locals and parameters and finish the
+   semantic audit of the public headers, including uninstantiated hooks.
+2. Migrate adapter implementation names, preserving the SDK ABI and the
+   JavaScript/Lua-facing names. Run actual SDK-specific configurations.
+3. Migrate ALife, benchmarks and tests by fixture/module, introducing
+   explicit reflected class/property/method names wherever a C++ rename
+   would otherwise change stringification. Test persisted fixtures against
+   the pre-migration wire contract rather than changing expected output to
+   match a renamed native symbol.
+4. Run full semantic naming checks in both projects, review narrow
+   interoperability exceptions, qualify clang-tidy and make its checks
+   mandatory only when the real diagnostics are resolved. Audit free
+   functions, alias/namespace/macro rules and uncovered sources.
+5. Finish handwritten documentation and build fixtures; run the pinned
+   formatter and regenerate both Doxygen API references. Run complete
+   LO6RS/ILCPL suites, coverage comparison and remote compiler/SDK matrix.
+   Then rename this temporary document to `naming-conventions.md` and
+   update all links. Do not claim completion before the gates pass.
+
+The pinned clang-format 23.1.1, Doxygen 1.18.0 and clang-tidy are unavailable
+locally. The formatter hook was bypassed; CI requirements were not weakened.

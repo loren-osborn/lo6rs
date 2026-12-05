@@ -89,8 +89,8 @@ template <class F> void sequence_begin(std::ostream& out, std::size_t count, con
             c.m_pBinaryDocument->writeCount(out, count);
             return;
         }
-    if constexpr (requires { F::sequence_begin_context_write(out, count, c); })
-        F::sequence_begin_context_write(out, count, c);
+    if constexpr (requires { F::sequenceBeginContextWrite(out, count, c); })
+        F::sequenceBeginContextWrite(out, count, c);
     else
         F::sequenceBeginWrite(out, count);
 }
@@ -98,8 +98,8 @@ template <class F> std::size_t sequence_count(std::istream& in, const CContext& 
     if constexpr (std::same_as<F, CBinary>)
         if (c.m_pBinaryDocument)
             return c.m_pBinaryDocument->readCount(in);
-    if constexpr (requires { F::sequence_begin_context_read(in, c); })
-        return F::sequence_begin_context_read(in, c);
+    if constexpr (requires { F::sequenceBeginContextRead(in, c); })
+        return F::sequenceBeginContextRead(in, c);
     else
         return F::sequenceBeginRead(in);
 }
@@ -112,10 +112,10 @@ CSequenceReader sequence_reader(std::istream& in, std::size_t limit, const CCont
         pHasItem = &F::sequenceHasItem;
     void (*pPrefix)(std::istream&, const CContext&, std::size_t) = nullptr;
     if constexpr (requires(std::istream& s, const CContext& ctx, std::size_t i) {
-                      F::sequence_item_prefix_read(s, ctx, i);
+                      F::sequenceItemPrefixRead(s, ctx, i);
                   })
         pPrefix = [](std::istream& s, const CContext& ctx, std::size_t i) {
-            F::sequence_item_prefix_read(s, ctx, i);
+            F::sequenceItemPrefixRead(s, ctx, i);
         };
     return {
         in, limit, sequence_count<F>(in, c), pHasItem, F::sequenceItemRead, F::sequenceEndRead,
@@ -129,8 +129,8 @@ void sequence_item_begin(std::ostream& out, const CContext& c, std::size_t index
     }
     if constexpr (requires { &F::sequenceItemBeginWrite; })
         F::sequenceItemBeginWrite(out);
-    if constexpr (requires { F::sequence_item_prefix_write(out, c, index); })
-        F::sequence_item_prefix_write(out, c, index);
+    if constexpr (requires { F::sequenceItemPrefixWrite(out, c, index); })
+        F::sequenceItemPrefixWrite(out, c, index);
 }
 template <class F> void sequence_item_end(std::ostream& out, const CContext& c) {
     if (c.m_pStreamCollections)

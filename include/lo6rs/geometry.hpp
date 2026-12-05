@@ -41,18 +41,18 @@ namespace lo6rs::detail {
 // Named native components with the ordinary fixed-array reflection contract.
 // Use real pointer-to-member access rather than assuming contiguous layout.
 template <class D, class T, T D::*... Members> class CComponentsType final : public CNativeType<D> {
-    static constexpr std::size_t count = sizeof...(Members);
-    static constexpr std::array<T D::*, count> members{Members...};
+    static constexpr std::size_t COUNT = sizeof...(Members);
+    static constexpr std::array<T D::*, COUNT> MEMBERS{Members...};
     TypedType<T> m_pComponent;
-    CArrayType<T, count> m_array;
+    CArrayType<T, COUNT> m_array;
     std::optional<D> m_default;
-    static std::array<T, count> unpack(const D& value) {
+    static std::array<T, COUNT> unpack(const D& value) {
         return {value.*Members...};
     }
-    static D pack(const std::array<T, count>& value) {
+    static D pack(const std::array<T, COUNT>& value) {
         D result{};
-        for (std::size_t i = 0; i < count; ++i)
-            result.*members[i] = value[i];
+        for (std::size_t i = 0; i < COUNT; ++i)
+            result.*MEMBERS[i] = value[i];
         return result;
     }
 
@@ -76,26 +76,26 @@ public:
         return m_default ? memory::any(*m_default) : memory::any(pack(m_array.nativeDefaultValue()));
     }
     std::optional<std::size_t> fixedExtent() const noexcept override {
-        return count;
+        return COUNT;
     }
     std::size_t elementCount(const void*) const override {
-        return count;
+        return COUNT;
     }
     const void* elementAddress(const void* pP, std::size_t i) const override {
-        return &(static_cast<const D*>(pP)->*members.at(i));
+        return &(static_cast<const D*>(pP)->*MEMBERS.at(i));
     }
     void* elementAddress(void* pP, std::size_t i) const override {
-        return &(static_cast<D*>(pP)->*members.at(i));
+        return &(static_cast<D*>(pP)->*MEMBERS.at(i));
     }
     void validate(const void* pP) const override {
-        for (auto member : members)
+        for (auto member : MEMBERS)
             m_pComponent->validate(&(static_cast<const D*>(pP)->*member));
     }
     std::vector<memory::any> elements(const memory::any& value) const override {
         const auto& native = memory::any_cast<const D&>(value);
         std::vector<memory::any> result;
-        result.reserve(count);
-        for (auto member : members)
+        result.reserve(COUNT);
+        for (auto member : MEMBERS)
             result.push_back(m_pComponent->copyValue(&(native.*member)));
         return result;
     }

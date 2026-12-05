@@ -7,13 +7,13 @@ LO6RS_PROPERTY(alias, "Alias", object_pointer_type<SectionNode>());
 LO6RS_END_CLASS()
 LO6RS_DEFINE_UNKNOWN_OBJECT(SectionNode, UnknownSectionNode, "Unknown Section Node")
 static bool duplicate_ids = false;
-std::string SectionedGraph::graph_allocate_identity(const CObject&, std::size_t index,
+std::string SectionedGraph::graphAllocateIdentity(const CObject&, std::size_t index,
                                                     const CContext&) {
     if (index >= 254)
         throw CError("slot limit");
     return "record/" + std::to_string(duplicate_ids ? 1 : index + 1);
 }
-void SectionedGraph::graph_reference_write(std::ostream& s, std::string_view identity,
+void SectionedGraph::graphReferenceWrite(std::ostream& s, std::string_view identity,
                                            const CContext&) {
     if (identity.empty()) {
         detail::put(s, 0);
@@ -28,11 +28,11 @@ void SectionedGraph::graph_reference_write(std::ostream& s, std::string_view ide
         throw CError("invalid record slot");
     detail::put(s, static_cast<char>(n));
 }
-std::string SectionedGraph::graph_reference_read(std::istream& s, const CContext&) {
+std::string SectionedGraph::graphReferenceRead(std::istream& s, const CContext&) {
     unsigned n = static_cast<unsigned char>(detail::get(s));
     return n ? "record/" + std::to_string(n) : std::string{};
 }
-void SectionedGraph::graph_envelope_write(std::ostream& s,
+void SectionedGraph::graphEnvelopeWrite(std::ostream& s,
                                           std::span<const CInlineGraphRecord> records,
                                           const CContext& c) {
     if (records.empty() || records.size() > 254)
@@ -49,11 +49,11 @@ void SectionedGraph::graph_envelope_write(std::ostream& s,
         if (i->m_reference.m_name != "SectionNode")
             throw CError("unknown class tag");
         detail::put(s, static_cast<char>(0xa7));
-        graph_reference_write(s, i->m_reference.m_identity, c);
+        graphReferenceWrite(s, i->m_reference.m_identity, c);
     }
     detail::put(s, 'E');
 }
-memory::Vector<CInlineGraphRecord> SectionedGraph::graph_envelope_read(std::istream& s,
+memory::Vector<CInlineGraphRecord> SectionedGraph::graphEnvelopeRead(std::istream& s,
                                                                       const CContext& c) {
     if (detail::get(s) != 'S')
         throw CError("missing envelope");
@@ -72,7 +72,7 @@ memory::Vector<CInlineGraphRecord> SectionedGraph::graph_envelope_read(std::istr
     for (auto i = result.rbegin(); i != result.rend(); ++i) {
         if (static_cast<unsigned char>(detail::get(s)) != 0xa7)
             throw CError("invalid class tag");
-        i->m_reference = {"SectionNode", graph_reference_read(s, c)};
+        i->m_reference = {"SectionNode", graphReferenceRead(s, c)};
     }
     if (detail::get(s) != 'E')
         throw CError("missing envelope end");

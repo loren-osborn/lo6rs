@@ -315,7 +315,7 @@ int main() {
                      single);
         // Ordinary formatting is unchanged, even for a value that cannot be inferred exactly.
         std::ostringstream ordinary_float;
-        CLegacyText::scalar_write(ordinary_float, 0.1);
+        CLegacyText::scalarWrite(ordinary_float, 0.1);
         CHECK(ordinary_float.str() == "0.1");
         // Exact witnesses are bounded, independently of the source spelling.
         check_direct("1e20", floating);

@@ -78,7 +78,7 @@ public:
         return value;
     }
 };
-bool StagedFramed::candidate_value_equivalent(const CRuntimeValue& value, std::string_view source,
+bool StagedFramed::candidateValueEquivalent(const CRuntimeValue& value, std::string_view source,
                                               std::string_view witness, const CContext& c) {
     if (dynamic_cast<const AlternateStringCandidate*>(&value.type()) && version(c) != 3)
         return false;
@@ -130,23 +130,23 @@ static void candidate_contract_test() {
     *memory::any_cast<std::shared_ptr<std::uint8_t>>(c.m_formatState) = 4;
     test(format<StagedFramed>(), c, "value", false);
 }
-std::string StagedFramed::graph_allocate_identity(const CObject&, std::size_t index,
+std::string StagedFramed::graphAllocateIdentity(const CObject&, std::size_t index,
                                                   const CContext&) {
     if (index > 124)
         throw CError("slot limit");
     return logical_slot(static_cast<std::uint8_t>(7 + 2 * index));
 }
-void StagedFramed::graph_reference_write(std::ostream& s, std::string_view identity,
+void StagedFramed::graphReferenceWrite(std::ostream& s, std::string_view identity,
                                          const CContext&) {
-    scalar_write<std::uint8_t>(s, slot(identity));
+    scalarWrite<std::uint8_t>(s, slot(identity));
 }
-std::string StagedFramed::graph_reference_read(std::istream& s, const CContext&) {
-    return logical_slot(scalar_read<std::uint8_t>(s));
+std::string StagedFramed::graphReferenceRead(std::istream& s, const CContext&) {
+    return logical_slot(scalarRead<std::uint8_t>(s));
 }
-std::string StagedFramed::opaque_context_key(const CContext& c) {
+std::string StagedFramed::opaqueContextKey(const CContext& c) {
     return std::string(1, static_cast<char>(version(c)));
 }
-void StagedFramed::graph_envelope_write(std::ostream& s, std::span<const CInlineGraphRecord> records,
+void StagedFramed::graphEnvelopeWrite(std::ostream& s, std::span<const CInlineGraphRecord> records,
                                         const CContext& c) {
     if (records.empty() || records.size() > 255)
         throw CError("record count");
@@ -160,7 +160,7 @@ void StagedFramed::graph_envelope_write(std::ostream& s, std::span<const CInline
         detail::put(s, static_cast<char>(slot(i->m_reference.m_identity)));
     }
 }
-memory::Vector<CInlineGraphRecord> StagedFramed::graph_envelope_read(std::istream& s,
+memory::Vector<CInlineGraphRecord> StagedFramed::graphEnvelopeRead(std::istream& s,
                                                                     const CContext& c) {
     if (detail::get(s) != 'Q')
         throw CError("bad staged header");

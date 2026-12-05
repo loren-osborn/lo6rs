@@ -8,10 +8,10 @@
 namespace lo6rs::serialization {
 // Explicit old counted grammar for consumers that need to import legacy data.
 struct CLegacyText {
-    static constexpr std::string_view id = "legacy-text", label = "Legacy counted text";
-    static constexpr bool human_readable = true;
+    static constexpr std::string_view ID = "legacy-text", LABEL = "Legacy counted text";
+    static constexpr bool HUMAN_READABLE = true;
     // Generic values can be read at both named-field and sequence-item boundaries.
-    static constexpr bool generic_reference_scan = true;
+    static constexpr bool GENERIC_REFERENCE_SCAN = true;
     static void beginWrite(std::ostream& s) {
         detail::literal(s, "{\n");
     }
@@ -166,13 +166,13 @@ struct CLegacyText {
             throw CError("invalid opaque value");
         detail::literal(s, text);
     }
-    template <class T> static void scalar_write(std::ostream& s, T v) {
+    template <class T> static void scalarWrite(std::ostream& s, T v) {
         if constexpr (std::same_as<T, bool>)
             detail::literal(s, v ? "true" : "false");
         else
             detail::number_write(s, v);
     }
-    template <class T> static T scalar_read(std::istream& s) {
+    template <class T> static T scalarRead(std::istream& s) {
         if constexpr (std::same_as<T, bool>) {
             auto v = detail::token(s);
             if (v == "true")
@@ -186,11 +186,11 @@ struct CLegacyText {
     static void stringWrite(std::ostream& s, std::string_view v) {
         detail::quoted_write(s, v);
     }
-    template <class S> static S string_read_into(std::istream& s, std::size_t max, S v) {
+    template <class S> static S stringReadInto(std::istream& s, std::size_t max, S v) {
         return detail::quoted_read_into(s, max, std::move(v));
     }
     static std::string stringRead(std::istream& s, std::size_t max) {
-        return string_read_into(s, max, std::string{});
+        return stringReadInto(s, max, std::string{});
     }
     static void sequenceBeginWrite(std::ostream& s, std::size_t n) {
         detail::put(s, '[');

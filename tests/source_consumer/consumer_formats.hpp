@@ -3,8 +3,8 @@ namespace lo6rs::serialization {
 // Consumer-side override of one primitive. The inherited count encoding and
 // every other scalar deliberately remain Binary's original encoding.
 struct BigEndian32 : CBinary {
-    static constexpr std::string_view id = "be32", label = "Big endian signed 32-bit values";
-    template <class T> static void scalar_write(std::ostream& out, T value) {
+    static constexpr std::string_view ID = "be32", LABEL = "Big endian signed 32-bit values";
+    template <class T> static void scalarWrite(std::ostream& out, T value) {
         if constexpr (std::same_as<T, std::int32_t>) {
             auto bits = std::bit_cast<std::uint32_t>(value);
             for (int shift = 24; shift >= 0; shift -= 8)
@@ -12,9 +12,9 @@ struct BigEndian32 : CBinary {
             if (!out)
                 throw CError("big-endian output failed");
         } else
-            CBinary::scalar_write(out, value);
+            CBinary::scalarWrite(out, value);
     }
-    template <class T> static T scalar_read(std::istream& in) {
+    template <class T> static T scalarRead(std::istream& in) {
         if constexpr (std::same_as<T, std::int32_t>) {
             std::uint32_t bits = 0;
             for (int i = 0; i < 4; ++i) {
@@ -25,7 +25,7 @@ struct BigEndian32 : CBinary {
             }
             return std::bit_cast<T>(bits);
         } else
-            return CBinary::scalar_read<T>(in);
+            return CBinary::scalarRead<T>(in);
     }
 };
 // An independent encoding component, reusable with either scalar policy.
@@ -53,10 +53,10 @@ template <class Base> struct TerminatedStrings : Base {
     }
 };
 struct NulStrings : TerminatedStrings<CBinary> {
-    static constexpr std::string_view id = "nul", label = "NUL-terminated strings";
+    static constexpr std::string_view ID = "nul", LABEL = "NUL-terminated strings";
 };
 struct Combined : TerminatedStrings<BigEndian32> {
-    static constexpr std::string_view id = "combined", label = "Combined overrides";
+    static constexpr std::string_view ID = "combined", LABEL = "Combined overrides";
 };
 using ConfiguredFormats = std::tuple<CBinary, BigEndian32, NulStrings, Combined>;
 } // namespace lo6rs::serialization

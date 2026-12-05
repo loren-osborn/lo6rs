@@ -23,9 +23,9 @@
 /// Register a managed reflected member that uses the native setter contract.
 #define LO6RS_PRESENTED_RESOURCE_PROPERTY(MEMBER, HUMAN, PRESENTATION)                             \
     builder->addManagedProperty(                                                                 \
-        ::lo6rs::CName{#MEMBER, HUMAN}, &lo6rs_self::MEMBER,                                        \
-        ::lo6rs::resources::resource_index_type<decltype(lo6rs_self::MEMBER)>(),                   \
-        [](lo6rs_self& owner, const auto& next) {                                                  \
+        ::lo6rs::CName{#MEMBER, HUMAN}, &Lo6rsSelf::MEMBER,                                        \
+        ::lo6rs::resources::resource_index_type<decltype(Lo6rsSelf::MEMBER)>(),                   \
+        [](Lo6rsSelf& owner, const auto& next) {                                                  \
             ::lo6rs::resources::require_resource_change(                                           \
                 LO6RS_DETAIL_RESOURCE_SET(&owner, MEMBER, next));                                  \
         },                                                                                         \

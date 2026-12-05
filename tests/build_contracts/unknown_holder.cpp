@@ -7,7 +7,7 @@ LO6RS_BEGIN_CLASS(split::Derived, "Split Derived")
 #define DEFINE_EACH_METHOD_FOR_LO6RS(X)                                                            \
     X(                                                                                             \
         fallback_allowed, int, bonus, "bonus", (), const, (), "Bonus",                             \
-        { return lo6rs_self::bonus(); }, ::lo6rs::integer_type<int>())
+        { return Lo6rsSelf::bonus(); }, ::lo6rs::integer_type<int>())
 LO6RS_END_CLASS()
 #undef DEFINE_EACH_METHOD_FOR_LO6RS
 LO6RS_BEGIN_CLASS(split::InheritedOnly, "Split Inherited Only")

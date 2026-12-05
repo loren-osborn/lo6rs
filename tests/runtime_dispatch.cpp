@@ -51,7 +51,7 @@ LO6RS_METHOD(reference_argument, "Reference argument", void_type(), integer_type
         integer_type<int>(0, 10))                                                                  \
     X(                                                                                             \
         fallback_allowed, int, resting_score, "resting_score", (), const, (), "Resting score",     \
-        { return lo6rs_self::resting_score(); }, integer_type<int>(0, 100))
+        { return Lo6rsSelf::resting_score(); }, integer_type<int>(0, 100))
 LO6RS_END_CLASS()
 #undef DEFINE_EACH_METHOD_FOR_LO6RS
 std::unique_ptr<CRuntimeDefinedClass>

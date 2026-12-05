@@ -1,12 +1,12 @@
 #pragma once
 namespace lo6rs::serialization {
 struct CustomTreeBody : CText {
-    static constexpr std::string_view id = "custom-tree-body", label = "Custom tree body";
-    static void tree_body_write(std::ostream&, const CObject&, const CContext&,
+    static constexpr std::string_view ID = "custom-tree-body", LABEL = "Custom tree body";
+    static void treeBodyWrite(std::ostream&, const CObject&, const CContext&,
                                 const std::function<void()>& next) {
         next();
     }
-    static void tree_body_read(std::istream&, CObject&, const CContext&,
+    static void treeBodyRead(std::istream&, CObject&, const CContext&,
                                const std::function<void()>& next) {
         next();
     }

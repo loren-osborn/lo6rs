@@ -15,8 +15,8 @@ template <class... Tags> struct CDependencies {};
 enum class SameList { PROHIBITED, CYCLIC };
 template <class Tag>
 constexpr SameList same_list_policy = [] {
-    if constexpr (requires { Tag::same_list; })
-        return Tag::same_list;
+    if constexpr (requires { Tag::SAME_LIST; })
+        return Tag::SAME_LIST;
     else
         return SameList::PROHIBITED;
 }();

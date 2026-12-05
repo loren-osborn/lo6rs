@@ -34,13 +34,13 @@ namespace lo6rs::serialization {
 template <class F> struct CCodec<Point, F> {
     static void write(std::ostream& s, const Point& p, const CContext& c) {
         CCodec<int, F>::write(s, p.x, c);
-        if constexpr (F::human_readable)
+        if constexpr (F::HUMAN_READABLE)
             detail::put(s, ',');
         CCodec<int, F>::write(s, p.y, c);
     }
     static Point read(std::istream& s, const CContext& c) {
         auto x = CCodec<int, F>::read(s, c);
-        if constexpr (F::human_readable)
+        if constexpr (F::HUMAN_READABLE)
             detail::expect(s, ',');
         return {x, CCodec<int, F>::read(s, c)};
     }

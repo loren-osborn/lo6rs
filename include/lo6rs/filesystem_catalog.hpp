@@ -72,7 +72,7 @@ std::vector<std::int32_t> discover_directory(List& list, const std::filesystem::
             throw std::invalid_argument("duplicate discovered resource name");
         pending.push_back({std::move(name), root / relative});
     }
-    if constexpr (!List::dynamic)
+    if constexpr (!List::DYNAMIC)
         if (list.sealed() && !pending.empty())
             throw std::logic_error("sealed static resource list");
     // All deferred loader closures share the explicitly supplied callable;

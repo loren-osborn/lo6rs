@@ -93,8 +93,8 @@ template <class F> struct CCodec<localization::CTranslationEntry, F> {
 namespace lo6rs::localization {
 // Scoped provenance is thread-local so nested file loads restore their caller's origin.
 namespace detail {
-inline thread_local std::optional<std::string> origin;
-inline thread_local bool suppress_collection = false;
+inline thread_local std::optional<std::string> g_origin;
+inline thread_local bool g_suppressCollection = false;
 } // namespace detail
 class CResourceOrigin {
     std::optional<std::string> m_previous;
@@ -103,11 +103,11 @@ public:
     explicit CResourceOrigin(std::string name) {
         if (name.empty())
             throw std::invalid_argument("empty resource origin");
-        m_previous = std::move(detail::origin);
-        detail::origin = std::move(name);
+        m_previous = std::move(detail::g_origin);
+        detail::g_origin = std::move(name);
     }
     ~CResourceOrigin() {
-        detail::origin = std::move(m_previous);
+        detail::g_origin = std::move(m_previous);
     }
     CResourceOrigin(const CResourceOrigin&) = delete;
     CResourceOrigin& operator=(const CResourceOrigin&) = delete;
@@ -178,19 +178,19 @@ inline CExtractionCatalog& extraction_catalog() {
 namespace detail {
 inline void collect(const CLocalizedString& key) {
 #ifdef LO6RS_COLLECT_LOCALIZATION
-    if (!suppress_collection)
-        extraction_catalog().record(key, origin);
+    if (!g_suppressCollection)
+        extraction_catalog().record(key, g_origin);
 #else
     (void)key;
 #endif
 }
 struct CSuppressExtraction {
-    bool m_before = suppress_collection;
+    bool m_before = g_suppressCollection;
     CSuppressExtraction() {
-        suppress_collection = true;
+        g_suppressCollection = true;
     }
     ~CSuppressExtraction() {
-        suppress_collection = m_before;
+        g_suppressCollection = m_before;
     }
 };
 } // namespace detail

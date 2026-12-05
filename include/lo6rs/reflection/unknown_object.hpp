@@ -22,13 +22,13 @@ public:
         return staticClassInfo();
     }
 };
-inline std::unique_ptr<CObject> CObject::lo6rs_make_unknown() {
+inline std::unique_ptr<CObject> CObject::lo6rsMakeUnknown() {
     return std::make_unique<CUnknownObject>();
 }
 namespace detail {
 // The built-in placeholder is a native class too, not a lazily appearing
 // exception to the startup-registration contract. Its accessor initializes CObject first.
-[[maybe_unused]] inline const auto* const unknown_object_registration =
+[[maybe_unused]] inline const auto* const UNKNOWN_OBJECT_REGISTRATION =
     &CUnknownObject::staticClassInfo();
 // Strict reflection does not impose a recovery factory dependency. An explicit
 // permissive base pack requires exceptional custom factories at link time.
@@ -36,11 +36,11 @@ template <class Base> void require_unknown_factory() {
     static_assert(std::derived_from<Base, CObject> && !std::is_final_v<Base>,
                   "unknown recovery target must be a non-final CObject class");
     if constexpr (!std::same_as<Base, CObject>) {
-        static_assert(Base::lo6rs_bridge_contract != NativeBridgeContract::DISABLED,
+        static_assert(Base::LO6RS_BRIDGE_CONTRACT != NativeBridgeContract::DISABLED,
                       "nonrecoverable native class cannot be a permissive target");
         const auto& descriptor = Base::staticClassInfo();
-        if constexpr (Base::lo6rs_bridge_contract == NativeBridgeContract::CUSTOM) {
-            const auto maker = &Base::lo6rs_make_custom_unknown;
+        if constexpr (Base::LO6RS_BRIDGE_CONTRACT == NativeBridgeContract::CUSTOM) {
+            const auto maker = &Base::lo6rsMakeCustomUnknown;
             const auto& factories = unknown_factories();
             if (std::none_of(factories.begin(), factories.end(), [&](const auto& entry) {
                     return &entry.first() == &descriptor && entry.second == maker;
@@ -55,7 +55,7 @@ template <class Base> void require_unknown_factory() {
 }
 inline std::unique_ptr<CObject> make_unknown(const CClassInfo& base) {
     if (&base == &CObject::staticClassInfo())
-        return CObject::lo6rs_make_unknown();
+        return CObject::lo6rsMakeUnknown();
     for (auto [accessor, factory] : unknown_factories())
         if (&accessor() == &base)
             return factory();

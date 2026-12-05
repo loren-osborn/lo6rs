@@ -23,7 +23,7 @@ public:
         for (std::string line;;) {
             for (auto& row : model.rows())
                 m_out << row << '\n';
-            m_out << CCommandModel::help << '\n';
+            m_out << CCommandModel::HELP << '\n';
             if (!std::getline(m_in, line))
                 return;
             auto result = model.execute(line);

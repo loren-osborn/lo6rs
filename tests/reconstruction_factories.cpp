@@ -12,13 +12,13 @@ struct RecoveryBase : CObject {
 struct KnownRecovery : RecoveryBase {
     LO6RS_DECLARE_CLASS(KnownRecovery, RecoveryBase);
 };
-std::unique_ptr<CObject> RecoveryBase::lo6rs_make_custom_unknown() {
+std::unique_ptr<CObject> RecoveryBase::lo6rsMakeCustomUnknown() {
     return {};
 }
 namespace {
 const bool registered = [] {
     lo6rs::detail::unknown_factories().emplace_back(&RecoveryBase::staticClassInfo,
-                                                    &RecoveryBase::lo6rs_make_custom_unknown);
+                                                    &RecoveryBase::lo6rsMakeCustomUnknown);
     return true;
 }();
 } // namespace

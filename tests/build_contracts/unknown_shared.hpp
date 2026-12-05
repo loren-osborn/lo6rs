@@ -34,6 +34,6 @@ struct Holder : lo6rs::CObject {
         ::lo6rs::integer_type<int>())                                                              \
     X(                                                                                             \
         fallback_allowed, int, baseline, "baseline", (), const, (), "Baseline",                    \
-        { return lo6rs_self::baseline(); }, ::lo6rs::integer_type<int>())
+        { return Lo6rsSelf::baseline(); }, ::lo6rs::integer_type<int>())
 LO6RS_DECLARE_INHERITABLE_METHODS(split::Base, SPLIT_BASE_METHODS)
 #undef SPLIT_BASE_METHODS

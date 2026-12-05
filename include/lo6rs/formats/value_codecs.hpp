@@ -31,10 +31,10 @@ struct CCodec<T, F> {
         if constexpr (std::same_as<F, CBinary>)
             if (c.m_pBinaryDocument &&
                 c.m_pBinaryDocument->integerEncoding() == BinaryIntegerEncoding::ZIGZAG_VARUINT) {
-                CWire::template scalar_write<T>(s, v);
+                CWire::template scalarWrite<T>(s, v);
                 return;
             }
-        F::template scalar_write<T>(s, v);
+        F::template scalarWrite<T>(s, v);
     }
     static T read(std::istream& s, const CContext& c) {
         if constexpr (stream_value_format<F> && std::integral<T> && !std::same_as<T, bool>) {
@@ -51,8 +51,8 @@ struct CCodec<T, F> {
         if constexpr (std::same_as<F, CBinary>)
             if (c.m_pBinaryDocument &&
                 c.m_pBinaryDocument->integerEncoding() == BinaryIntegerEncoding::ZIGZAG_VARUINT)
-                return CWire::template scalar_read<T>(s);
-        return F::template scalar_read<T>(s);
+                return CWire::template scalarRead<T>(s);
+        return F::template scalarRead<T>(s);
     }
 };
 template <class F> struct CCodec<std::string, F> {
@@ -88,7 +88,7 @@ template <class A, class F>
              std::same_as<A, std::pmr::polymorphic_allocator<char>>)
 struct CCodec<std::basic_string<char, std::char_traits<char>, A>, F> {
     using S = std::basic_string<char, std::char_traits<char>, A>;
-    static constexpr bool builtin = std::same_as<F, CText> || std::same_as<F, CLegacyText> ||
+    static constexpr bool BUILTIN = std::same_as<F, CText> || std::same_as<F, CLegacyText> ||
                                     std::same_as<F, CBinary> || std::same_as<F, CWire>;
     static void write(std::ostream& s, const S& v, const CContext& c) {
         if (v.size() > c.m_maxString)
@@ -103,7 +103,7 @@ struct CCodec<std::basic_string<char, std::char_traits<char>, A>, F> {
                 c.m_pBinaryDocument->writeString(s, v, c);
                 return;
             }
-        if constexpr (builtin)
+        if constexpr (BUILTIN)
             F::stringWrite(s, v);
         else
             CCodec<std::string, F>::write(s, std::string(v), c);
@@ -127,8 +127,8 @@ struct CCodec<std::basic_string<char, std::char_traits<char>, A>, F> {
                 result.assign(v.data(), v.size());
                 return result;
             }
-        if constexpr (builtin)
-            return F::string_read_into(s, c.m_maxString, std::move(result));
+        if constexpr (BUILTIN)
+            return F::stringReadInto(s, c.m_maxString, std::move(result));
         else {
             auto native = CCodec<std::string, F>::read(s, c);
             if (native.size() > c.m_maxString)

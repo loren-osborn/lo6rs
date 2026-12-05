@@ -113,7 +113,7 @@ LO6RS_BEGIN_CLASS(Actor, "Actor")
     LO6RS_PROPERTY(health, "Current Health", lo6rs::integer_type<int>(0, 100));
 #define DEFINE_EACH_METHOD_FOR_LO6RS(X) \
     X(fallback_allowed, int, damage, "damage", (int amount), , (amount), "Take Damage", \
-      { return lo6rs_self::damage(amount); }, \
+      { return Lo6rsSelf::damage(amount); }, \
       lo6rs::integer_type<int>(), lo6rs::integer_type<int>(0, 100))
 LO6RS_END_CLASS()
 #undef DEFINE_EACH_METHOD_FOR_LO6RS

@@ -190,7 +190,7 @@ auto recovered = read_tree_permissive<NativeBase>(input, format<CText>(), recove
 write_tree(output, *recovered, format<CText>(), recovery);
 ```
 
-For Text and ordinary named-field formats opting into `generic_reference_scan`,
+For Text and ordinary named-field formats opting into `GENERIC_REFERENCE_SCAN`,
 the reader performs a bounded structural discovery pass before constructing any
 tree objects. It captures one root (or all roots of a bounded section) without
 seeking or reading past its framing, then examines only declared structural
@@ -601,7 +601,7 @@ byte-identical reproduction of all known values or the entire document.
 
 Every non-final polymorphic class explicitly used as a permissive deserialization target needs a compatible unknown factory. `LO6RS_END_CLASS()` generates one for eligible concrete bases and for abstract bases with a complete scoped method list (see [runtime classes](runtime-classes.md#generated-native-bridges)). The internal subclass uses the native descriptor; unresolved logical identity lives in recovery evidence, not a registered generated class name. Exceptional construction and behavior use `LO6RS_DECLARE_CLASS_CUSTOM_BRIDGES(Base, Parent)` together with `LO6RS_REGISTER_UNKNOWN(Base, Placeholder)` and a compatible concrete type; the missing factory is a link error when explicitly named in a permissive base pack. The legacy convenience macro still supplies an explicit placeholder for eligible bases. Use `LO6RS_DECLARE_CLASS_NO_BRIDGES` and `LO6RS_END_UNKNOWN_CLASS()` for an explicitly recovery-only descriptor, which is exempt from required consumer metadata and not ordinarily constructible through reflection. CObject has a built-in recovery-only placeholder. Final classes cannot have unknown subclasses. The split-TU and archive-anchor tests cover generated factories. The normal terminator rejects unconstructible automatic bridges at compilation. Non-final native opt-outs cannot be named as explicit permissive targets, and missing explicitly required exceptional factories fail linkage. Strict-only pointer reflection does not impose either requirement. Inherited signatures available in a native header compose automatically; hidden scoped-only signatures require explicit composition or a header-visible contract. Dynamically selected root bases and arbitrary manually constructed descriptors still require runtime checks (R04).
 
-The graph reader allocates known classes first. For Text graphs containing unknown classes it then scans the declared structural schemas for incoming reference constraints, before constructing placeholders. It now narrows all unknown instances sharing a serialized class name in the current graph to the most specific compatible base, including constraints found in inherited fields of other unknown objects, and in arrays, sequences, optional values and inline objects. Incompatible sibling requirements, even on different instances of one unknown class, are rejected before placeholder construction. A root without typed incoming references defaults to `CUnknownObject`; `unknown_root_base` supplies a lower bound, and `unknown_base_for(original_name)` supplies an explicit base when application knowledge is needed. The scanner does not execute native getters, setters, migration functions or arbitrary custom codecs, and never guesses that an opaque field is a reference. Custom named formats can opt into this scan with `generic_reference_scan=true` if their generic reader delimits both field and sequence values using the configured format grammar; derived formats that change that contract should explicitly disable it. Formats without this capability use the earlier lazy, expected-base factory selection and may need explicit hints. `allow_graph_class` restricts known factories; when present, unknown factories also require explicit permission through `allow_unknown_graph_class`. These restrictions do not constitute a security sandbox.
+The graph reader allocates known classes first. For Text graphs containing unknown classes it then scans the declared structural schemas for incoming reference constraints, before constructing placeholders. It now narrows all unknown instances sharing a serialized class name in the current graph to the most specific compatible base, including constraints found in inherited fields of other unknown objects, and in arrays, sequences, optional values and inline objects. Incompatible sibling requirements, even on different instances of one unknown class, are rejected before placeholder construction. A root without typed incoming references defaults to `CUnknownObject`; `unknown_root_base` supplies a lower bound, and `unknown_base_for(original_name)` supplies an explicit base when application knowledge is needed. The scanner does not execute native getters, setters, migration functions or arbitrary custom codecs, and never guesses that an opaque field is a reference. Custom named formats can opt into this scan with `GENERIC_REFERENCE_SCAN=true` if their generic reader delimits both field and sequence values using the configured format grammar; derived formats that change that contract should explicitly disable it. Formats without this capability use the earlier lazy, expected-base factory selection and may need explicit hints. `allow_graph_class` restricts known factories; when present, unknown factories also require explicit permission through `allow_unknown_graph_class`. These restrictions do not constitute a security sandbox.
 
 Use `write_graph(stream, original_graph, format, context)` for graphs containing opaque data. It preserves the original record order and local IDs, including records reachable only through opaque fields. A root-only write rejects opaque data, including in inline objects and contained objects reached through the serialized properties, because it cannot reliably discover/rewrite hidden reference identities. The constraint is propagated through the serialization context; custom recursive codecs must forward that context. Do not interpret opaque identifiers as ordinary native pointers. Opaque data cannot automatically change encoding or schema. Unknown named values and classes round-trip with Text and the consumer test-only framed binary codec; no claim is made about actual historical Velocity grammar or Krisztián's editor fixtures.
 
@@ -614,7 +614,7 @@ expose the read-scoped evidence and missing required metadata keys, and instance
 share these descriptors through `CGenericData`. An optional ranked
 `CContext::m_unknownPropertyCandidates` policy tests all present values using the
 originating format's `CType` decoder, complete-value capability and explicit
-`candidate_value_equivalent` proof. Text and LegacyText use exact decimal
+`candidateValueEquivalent` proof. Text and LegacyText use exact decimal
 floating witnesses and lexical equivalence; independent formats must opt in
 to their own equivalence contract.
 See [unknown recovery](unknown-recovery.md) for the current API, working example,
@@ -669,7 +669,7 @@ override, a NUL-terminated string mixin, and their combination. It verifies
 hand-authored bytes, unchanged sequence count and Boolean encoding, nested scalar
 sequences, decoding, truncation, limits and invalid embedded NULs. Neither Text
 nor Wire is required in that consumer. Static tag inheritance is not virtual
-composition: overriding `scalar_write` does not automatically change Binary's
+composition: overriding `scalarWrite` does not automatically change Binary's
 inherited `sequence_begin_write` or `stringWrite`, which call their own
 base implementation. Override those operations explicitly when their framing
 also differs. The test is an intentionally limited known-schema format, not a
@@ -681,8 +681,8 @@ A configured format may supply these optional static hooks (paired for
 round-trip use):
 
 ```cpp
-static void sequence_item_prefix_write(std::ostream&, const CContext&, std::size_t index);
-static void sequence_item_prefix_read(std::istream&, const CContext&, std::size_t index);
+static void sequenceItemPrefixWrite(std::ostream&, const CContext&, std::size_t index);
+static void sequenceItemPrefixRead(std::istream&, const CContext&, std::size_t index);
 ```
 
 They run once per element, after ordinary opening/indentation on write and
@@ -728,8 +728,8 @@ Formats may optionally replace the ordinary collection opening (including its
 count, where applicable) with paired static hooks:
 
 ```cpp
-static void sequence_begin_context_write(std::ostream&, std::size_t count, const CContext&);
-static std::size_t sequence_begin_context_read(std::istream&, const CContext&);
+static void sequenceBeginContextWrite(std::ostream&, std::size_t count, const CContext&);
+static std::size_t sequenceBeginContextRead(std::istream&, const CContext&);
 ```
 
 The hooks receive the same borrowed field scope as item-prefix hooks, even if
@@ -753,9 +753,9 @@ graph reconstruction. It is a synthetic fixture, not a NuVelocity codec.
 A tree-capable configured format can supply paired optional hooks:
 
 ```cpp
-static void tree_class_context_write(std::ostream&, std::string_view actual_name,
+static void treeClassContextWrite(std::ostream&, std::string_view actual_name,
                                     const CClassInfo* declared, const CContext&);
-static std::string tree_class_context_read(std::istream&, const CClassInfo* declared,
+static std::string treeClassContextRead(std::istream&, const CClassInfo* declared,
                                            const CContext&);
 ```
 
@@ -794,10 +794,10 @@ A configured tree format can add a construction header after its non-null
 class name and before its ordinary reflected body. Supply all three hooks:
 
 ```cpp
-static void tree_parameters_write(std::ostream&, const CObject&, const CContext&);
-static std::unique_ptr<CObject> tree_construct_read(std::istream&, const CClassInfo&,
+static void treeParametersWrite(std::ostream&, const CObject&, const CContext&);
+static std::unique_ptr<CObject> treeConstructRead(std::istream&, const CClassInfo&,
                                                     const CContext&);
-static void tree_embedded_parameters_read(std::istream&, CObject&, const CContext&);
+static void treeEmbeddedParametersRead(std::istream&, CObject&, const CContext&);
 ```
 
 The write hook sees the actual object. The owned read hook sees the resolved,
@@ -840,9 +840,9 @@ compatibility claims. Image descriptors and staged graph construction headers we
 A configured format can supply paired hooks:
 
 ```cpp
-static void tree_body_write(std::ostream&, const CObject&, const CContext&,
+static void treeBodyWrite(std::ostream&, const CObject&, const CContext&,
                             const std::function<void()>& reflected);
-static void tree_body_read(std::istream&, CObject&, const CContext&,
+static void treeBodyRead(std::istream&, CObject&, const CContext&,
                            const std::function<void()>& reflected);
 ```
 
@@ -877,8 +877,8 @@ are not authenticated NuVelocity grammars or an image property implementation.
 ### Independent staged graph envelopes
 
 A configured format can replace the default graph envelope by declaring paired
-`graph_envelope_write(std::ostream&, std::span<const CInlineGraphRecord>, const CContext&)`
-and `graph_envelope_read(std::istream&, const CContext&)`. The latter returns a
+`graphEnvelopeWrite(std::ostream&, std::span<const CInlineGraphRecord>, const CContext&)`
+and `graphEnvelopeRead(std::istream&, const CContext&)`. The latter returns a
 `memory::Vector<CInlineGraphRecord>` in logical root-first order. Each record
 contains a serialized class name, a nonempty logical identity and an ordinary
 encoded reflected body. Physical order, section markers, class tags and
@@ -890,9 +890,9 @@ existing graph machinery. Byte, string and node limits apply to staged records
 and physical I/O; trusted consumer callbacks must enforce limits during their
 own allocation and parsing, and cannot rely on post-return validation alone.
 
-An optional `graph_allocate_identity(const CObject&, std::size_t, const CContext&)`
+An optional `graphAllocateIdentity(const CObject&, std::size_t, const CContext&)`
 assigns nonempty unique logical identities, enabling `format_defined` identity
-mode. The paired `graph_reference_write/read` hooks map identities to their
+mode. The paired `graphReferenceWrite/read` hooks map identities to their
 physical representation (empty logical identity means null). Without an
 allocator, normal sequential/address32 identities apply. Original-document
 export of custom identities requires the same registered format ID; a normal
@@ -1030,20 +1030,20 @@ The section is a new LO6RS convention, not authenticated Velocity syntax.
 
 ### Contextual staged graph and field framing
 
-Independent staged graph formats can provide paired `graph_parameters_write` /
-`graph_construct_read` hooks and paired `graph_body_write` / `graph_body_read`
+Independent staged graph formats can provide paired `graphParametersWrite` /
+`graphConstructRead` hooks and paired `graphBodyWrite` / `graphBodyRead`
 hooks. The factory receives the resolved, authorized class and consumes the
 construction prefix of its bounded record before reference binding. The body
 hooks wrap ordinary reflection, whose continuation must complete exactly once.
 Unresolved classes with custom construction/body hooks are rejected rather
-than guessing a constructor or body layout. Paired `field_payload_write` /
-`field_payload_read` hooks similarly wrap a selected reflected value; a format
+than guessing a constructor or body layout. Paired `fieldPayloadWrite` /
+`fieldPayloadRead` hooks similarly wrap a selected reflected value; a format
 using these hooks must not claim the built-in generic structural scan without
 a compatible discovery grammar. These hooks are trusted synchronous code.
 
 `CContext::m_formatState` allows a consumer to pass shared document-specific
-state through nested contexts. Paired codec methods `resource_name_write` /
-`resource_name_read` receive the target catalog and canonical asset name (programmatic name for class descriptors in custom hooks)
+state through nested contexts. Paired codec methods `resourceNameWrite` /
+`resourceNameRead` receive the target catalog and canonical asset name (programmatic name for class descriptors in custom hooks)
 (empty for null); a format can encode file-local dictionary slots and decode
 them to names before normal catalog resolution. They do not serialize native
 execution-local indices. Normal Text/Binary/Wire asset references use canonical names. The explicit `legacy_resource_name_domain` migration flag selects the earlier format-specific domain; class and enum naming are unaffected.

@@ -13,9 +13,9 @@ namespace lo6rs::serialization {
 template <class F> const CFormat& format() {
     static const CFormat descriptor = [] {
         CFormat result{typeid(F),
-                      F::id,
-                      F::label,
-                      F::human_readable,
+                      F::ID,
+                      F::LABEL,
+                      F::HUMAN_READABLE,
                       F::beginWrite,
                       F::endWrite,
                       F::fieldWrite,
@@ -85,80 +85,80 @@ template <class F> const CFormat& format() {
                           &F::readGeneric == &CLegacyText::readGeneric)
                 result.m_pCompleteGenericValue = &F::completeGenericValue;
         }
-        if constexpr (requires { F::generic_reference_scan; })
-            result.m_genericReferenceScan = F::generic_reference_scan;
+        if constexpr (requires { F::GENERIC_REFERENCE_SCAN; })
+            result.m_genericReferenceScan = F::GENERIC_REFERENCE_SCAN;
         if constexpr (requires { &F::sequenceHasItem; })
             result.m_pSequenceHasItem = &F::sequenceHasItem;
         if constexpr (requires { &F::sequenceItemBeginWrite; })
             result.m_pSequenceItemBeginWrite = &F::sequenceItemBeginWrite;
         if constexpr (requires(std::ostream& s, const CContext& c, std::size_t i) {
-                          F::sequence_item_prefix_write(s, c, i);
+                          F::sequenceItemPrefixWrite(s, c, i);
                       })
             result.m_pSequenceItemPrefixWrite = [](std::ostream& s, const CContext& c,
                                                    std::size_t i) {
-                F::sequence_item_prefix_write(s, c, i);
+                F::sequenceItemPrefixWrite(s, c, i);
             };
         if constexpr (requires(std::istream& s, const CContext& c, std::size_t i) {
-                          F::sequence_item_prefix_read(s, c, i);
+                          F::sequenceItemPrefixRead(s, c, i);
                       })
             result.m_pSequenceItemPrefixRead = [](std::istream& s, const CContext& c,
                                                   std::size_t i) {
-                F::sequence_item_prefix_read(s, c, i);
+                F::sequenceItemPrefixRead(s, c, i);
             };
         constexpr bool contextual_begin_write =
             requires(std::ostream& s, std::size_t n, const CContext& c) {
-                F::sequence_begin_context_write(s, n, c);
+                F::sequenceBeginContextWrite(s, n, c);
             };
         constexpr bool contextual_begin_read = requires(std::istream& s, const CContext& c) {
-            { F::sequence_begin_context_read(s, c) } -> std::convertible_to<std::size_t>;
+            { F::sequenceBeginContextRead(s, c) } -> std::convertible_to<std::size_t>;
         };
         static_assert(contextual_begin_write == contextual_begin_read,
                       "contextual sequence opening requires paired read/write hooks");
         if constexpr (contextual_begin_write && contextual_begin_read) {
             result.m_pSequenceBeginContextWrite = [](std::ostream& s, std::size_t n,
                                                      const CContext& c) {
-                F::sequence_begin_context_write(s, n, c);
+                F::sequenceBeginContextWrite(s, n, c);
             };
             result.m_pSequenceBeginContextRead = [](std::istream& s,
                                                     const CContext& c) -> std::size_t {
-                return F::sequence_begin_context_read(s, c);
+                return F::sequenceBeginContextRead(s, c);
             };
         }
         constexpr bool contextual_class_write =
             requires(std::ostream& s, std::string_view name, const CClassInfo* pBase,
-                     const CContext& c) { F::tree_class_context_write(s, name, pBase, c); };
+                     const CContext& c) { F::treeClassContextWrite(s, name, pBase, c); };
         constexpr bool contextual_class_read =
             requires(std::istream& s, const CClassInfo* pBase, const CContext& c) {
-                { F::tree_class_context_read(s, pBase, c) } -> std::convertible_to<std::string>;
+                { F::treeClassContextRead(s, pBase, c) } -> std::convertible_to<std::string>;
             };
         static_assert(contextual_class_write == contextual_class_read,
                       "contextual tree class headers require paired read/write hooks");
         if constexpr (contextual_class_write && contextual_class_read) {
             result.m_pTreeClassContextWrite = [](std::ostream& s, std::string_view name,
                                                  const CClassInfo* pBase, const CContext& c) {
-                F::tree_class_context_write(s, name, pBase, c);
+                F::treeClassContextWrite(s, name, pBase, c);
             };
             result.m_pTreeClassContextRead = [](std::istream& s, const CClassInfo* pBase,
                                                 const CContext& c) -> std::string {
-                return F::tree_class_context_read(s, pBase, c);
+                return F::treeClassContextRead(s, pBase, c);
             };
         }
-        constexpr bool parameters_write = requires { &F::tree_parameters_write; };
-        constexpr bool construct_read = requires { &F::tree_construct_read; };
-        constexpr bool embedded_read = requires { &F::tree_embedded_parameters_read; };
+        constexpr bool parameters_write = requires { &F::treeParametersWrite; };
+        constexpr bool construct_read = requires { &F::treeConstructRead; };
+        constexpr bool embedded_read = requires { &F::treeEmbeddedParametersRead; };
         static_assert(parameters_write == construct_read && construct_read == embedded_read,
                       "tree construction parameters require all three hooks");
         if constexpr (parameters_write && construct_read && embedded_read) {
-            result.m_pTreeParametersWrite = &F::tree_parameters_write;
-            result.m_pTreeConstructRead = &F::tree_construct_read;
-            result.m_pTreeEmbeddedParametersRead = &F::tree_embedded_parameters_read;
+            result.m_pTreeParametersWrite = &F::treeParametersWrite;
+            result.m_pTreeConstructRead = &F::treeConstructRead;
+            result.m_pTreeEmbeddedParametersRead = &F::treeEmbeddedParametersRead;
         }
-        constexpr bool body_write = requires { &F::tree_body_write; };
-        constexpr bool body_read = requires { &F::tree_body_read; };
+        constexpr bool body_write = requires { &F::treeBodyWrite; };
+        constexpr bool body_read = requires { &F::treeBodyRead; };
         static_assert(body_write == body_read, "tree body framing requires paired hooks");
         if constexpr (body_write && body_read) {
-            result.m_pTreeBodyWrite = &F::tree_body_write;
-            result.m_pTreeBodyRead = &F::tree_body_read;
+            result.m_pTreeBodyWrite = &F::treeBodyWrite;
+            result.m_pTreeBodyRead = &F::treeBodyRead;
         }
         if constexpr (requires {
                           &F::treeClassWrite;
@@ -166,8 +166,8 @@ template <class F> const CFormat& format() {
                       }) {
             result.m_pTreeClassWrite = &F::treeClassWrite;
             result.m_pTreeClassRead = &F::treeClassRead;
-        } else if constexpr (requires { F::self_describing_tree; }) {
-            if constexpr (F::self_describing_tree) {
+        } else if constexpr (requires { F::SELF_DESCRIBING_TREE; }) {
+            if constexpr (F::SELF_DESCRIBING_TREE) {
                 result.m_pTreeClassWrite = [](std::ostream& out, std::string_view name,
                                              const CContext& c) {
                     CCodec<std::string, F>::write(out, std::string(name), c);
@@ -181,64 +181,64 @@ template <class F> const CFormat& format() {
             result.m_pTreeFinishWrite = &F::treeFinishWrite;
         if constexpr (requires { &F::treeSectionSeparatorRead; })
             result.m_pTreeSectionSeparatorRead = &F::treeSectionSeparatorRead;
-        if constexpr (requires { F::named_enumerations; })
-            result.m_namedEnumerations = F::named_enumerations;
+        if constexpr (requires { F::NAMED_ENUMERATIONS; })
+            result.m_namedEnumerations = F::NAMED_ENUMERATIONS;
         if constexpr (requires { F::inlineGraphCodec(); })
             result.m_pInlineGraph = &F::inlineGraphCodec();
-        constexpr bool envelope_write = requires { &F::graph_envelope_write; };
-        constexpr bool envelope_read = requires { &F::graph_envelope_read; };
-        constexpr bool reference_write = requires { &F::graph_reference_write; };
-        constexpr bool reference_read = requires { &F::graph_reference_read; };
-        constexpr bool identity_allocate = requires { &F::graph_allocate_identity; };
+        constexpr bool envelope_write = requires { &F::graphEnvelopeWrite; };
+        constexpr bool envelope_read = requires { &F::graphEnvelopeRead; };
+        constexpr bool reference_write = requires { &F::graphReferenceWrite; };
+        constexpr bool reference_read = requires { &F::graphReferenceRead; };
+        constexpr bool identity_allocate = requires { &F::graphAllocateIdentity; };
         static_assert(envelope_write == envelope_read, "graph envelope requires paired hooks");
         static_assert(reference_write == reference_read, "graph references require paired hooks");
         static_assert(envelope_write || (!reference_write && !identity_allocate),
                       "custom graph identities require an independent envelope");
         if constexpr (envelope_write && envelope_read) {
-            result.m_pGraphEnvelopeWrite = &F::graph_envelope_write;
-            result.m_pGraphEnvelopeRead = &F::graph_envelope_read;
+            result.m_pGraphEnvelopeWrite = &F::graphEnvelopeWrite;
+            result.m_pGraphEnvelopeRead = &F::graphEnvelopeRead;
             result.m_pInlineGraph = nullptr;
         }
         if constexpr (identity_allocate)
-            result.m_pGraphAllocateIdentity = &F::graph_allocate_identity;
+            result.m_pGraphAllocateIdentity = &F::graphAllocateIdentity;
         if constexpr (reference_write && reference_read) {
-            result.m_pGraphReferenceWrite = &F::graph_reference_write;
-            result.m_pGraphReferenceRead = &F::graph_reference_read;
+            result.m_pGraphReferenceWrite = &F::graphReferenceWrite;
+            result.m_pGraphReferenceRead = &F::graphReferenceRead;
         }
-        constexpr bool graph_parameters_write = requires { &F::graph_parameters_write; };
-        constexpr bool graph_construct_read = requires { &F::graph_construct_read; };
-        constexpr bool graph_body_write = requires { &F::graph_body_write; };
-        constexpr bool graph_body_read = requires { &F::graph_body_read; };
-        static_assert(graph_parameters_write == graph_construct_read,
+        constexpr bool GRAPH_PARAMETERS_WRITE = requires { &F::graphParametersWrite; };
+        constexpr bool GRAPH_CONSTRUCT_READ = requires { &F::graphConstructRead; };
+        constexpr bool GRAPH_BODY_WRITE = requires { &F::graphBodyWrite; };
+        constexpr bool GRAPH_BODY_READ = requires { &F::graphBodyRead; };
+        static_assert(GRAPH_PARAMETERS_WRITE == GRAPH_CONSTRUCT_READ,
                       "graph construction parameters require paired hooks");
-        static_assert(graph_body_write == graph_body_read,
+        static_assert(GRAPH_BODY_WRITE == GRAPH_BODY_READ,
                       "graph body framing requires paired hooks");
-        static_assert(envelope_write || (!graph_parameters_write && !graph_body_write),
+        static_assert(envelope_write || (!GRAPH_PARAMETERS_WRITE && !GRAPH_BODY_WRITE),
                       "custom graph construction and bodies require a staged envelope");
-        if constexpr (graph_parameters_write && graph_construct_read) {
-            result.m_pGraphParametersWrite = &F::graph_parameters_write;
-            result.m_pGraphConstructRead = &F::graph_construct_read;
+        if constexpr (GRAPH_PARAMETERS_WRITE && GRAPH_CONSTRUCT_READ) {
+            result.m_pGraphParametersWrite = &F::graphParametersWrite;
+            result.m_pGraphConstructRead = &F::graphConstructRead;
         }
-        if constexpr (graph_body_write && graph_body_read) {
-            result.m_pGraphBodyWrite = &F::graph_body_write;
-            result.m_pGraphBodyRead = &F::graph_body_read;
+        if constexpr (GRAPH_BODY_WRITE && GRAPH_BODY_READ) {
+            result.m_pGraphBodyWrite = &F::graphBodyWrite;
+            result.m_pGraphBodyRead = &F::graphBodyRead;
         }
-        constexpr bool field_payload_write = requires { &F::field_payload_write; };
-        constexpr bool field_payload_read = requires { &F::field_payload_read; };
-        static_assert(field_payload_write == field_payload_read,
+        constexpr bool FIELD_PAYLOAD_WRITE = requires { &F::fieldPayloadWrite; };
+        constexpr bool FIELD_PAYLOAD_READ = requires { &F::fieldPayloadRead; };
+        static_assert(FIELD_PAYLOAD_WRITE == FIELD_PAYLOAD_READ,
                       "field payload framing requires paired hooks");
-        if constexpr (field_payload_write && field_payload_read) {
-            if constexpr (requires { F::generic_reference_scan; })
+        if constexpr (FIELD_PAYLOAD_WRITE && FIELD_PAYLOAD_READ) {
+            if constexpr (requires { F::GENERIC_REFERENCE_SCAN; })
                 static_assert(
-                    !F::generic_reference_scan,
+                    !F::GENERIC_REFERENCE_SCAN,
                     "field payload wrappers need a separate structural discovery grammar");
-            result.m_pFieldPayloadWrite = &F::field_payload_write;
-            result.m_pFieldPayloadRead = &F::field_payload_read;
+            result.m_pFieldPayloadWrite = &F::fieldPayloadWrite;
+            result.m_pFieldPayloadRead = &F::fieldPayloadRead;
         }
-        if constexpr (requires { &F::opaque_context_key; })
-            result.m_pOpaqueContextKey = &F::opaque_context_key;
-        if constexpr (requires { &F::candidate_value_equivalent; })
-            result.m_pCandidateValueEquivalent = &F::candidate_value_equivalent;
+        if constexpr (requires { &F::opaqueContextKey; })
+            result.m_pOpaqueContextKey = &F::opaqueContextKey;
+        if constexpr (requires { &F::candidateValueEquivalent; })
+            result.m_pCandidateValueEquivalent = &F::candidateValueEquivalent;
         else if constexpr (std::same_as<F, CText> || std::same_as<F, CLegacyText>)
             result.m_pCandidateValueEquivalent = &detail::text_candidate_equivalent;
         return result;

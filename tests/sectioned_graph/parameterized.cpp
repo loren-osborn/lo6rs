@@ -2,11 +2,11 @@
 
 static int factory_calls = 0;
 static int bodyMode = 0;
-void ParameterizedGraph::graph_parameters_write(std::ostream& s, const CObject& o, const CContext&) {
+void ParameterizedGraph::graphParametersWrite(std::ostream& s, const CObject& o, const CContext&) {
     detail::put(s, static_cast<char>(dynamic_cast<const SectionNode&>(o).width));
 }
 std::unique_ptr<CObject>
-ParameterizedGraph::graph_construct_read(std::istream& s, const CClassInfo& cls, const CContext&) {
+ParameterizedGraph::graphConstructRead(std::istream& s, const CClassInfo& cls, const CContext&) {
     ++factory_calls;
     auto width = static_cast<std::uint8_t>(detail::get(s));
     if (&cls != &SectionNode::staticClassInfo() || !width)
@@ -17,7 +17,7 @@ ParameterizedGraph::graph_construct_read(std::istream& s, const CClassInfo& cls,
         return std::make_unique<SectionNode>(std::uint8_t{0}); // invalid preview below
     return std::make_unique<SectionNode>(width);
 }
-void ParameterizedGraph::graph_body_write(std::ostream& s, const CObject& o, const CContext&,
+void ParameterizedGraph::graphBodyWrite(std::ostream& s, const CObject& o, const CContext&,
                                           const std::function<void()>& next) {
     detail::put(s, static_cast<char>(dynamic_cast<const SectionNode&>(o).width ^ 0x55));
     if (bodyMode != 1)
@@ -30,7 +30,7 @@ void ParameterizedGraph::graph_body_write(std::ostream& s, const CObject& o, con
     }
     detail::put(s, 'T');
 }
-void ParameterizedGraph::graph_body_read(std::istream& s, CObject& o, const CContext&,
+void ParameterizedGraph::graphBodyRead(std::istream& s, CObject& o, const CContext&,
                                          const std::function<void()>& next) {
     if (static_cast<std::uint8_t>(detail::get(s)) != (dynamic_cast<SectionNode&>(o).width ^ 0x55))
         throw CError("invalid preview");
@@ -56,7 +56,7 @@ static char field_tag(const CContext& c) {
         return 'A';
     throw CError("invalid field tag");
 }
-void ParameterizedGraph::field_payload_write(std::ostream& s, const CContext& c,
+void ParameterizedGraph::fieldPayloadWrite(std::ostream& s, const CContext& c,
                                              const std::function<void()>& next) {
     auto tag = field_tag(c);
     detail::put(s, tag);
@@ -70,7 +70,7 @@ void ParameterizedGraph::field_payload_write(std::ostream& s, const CContext& c,
     }
     detail::put(s, static_cast<char>(tag + 32));
 }
-void ParameterizedGraph::field_payload_read(std::istream& s, const CContext& c,
+void ParameterizedGraph::fieldPayloadRead(std::istream& s, const CContext& c,
                                             const std::function<void()>& next) {
     auto tag = field_tag(c);
     if (detail::get(s) != tag)

@@ -12,22 +12,22 @@ public:
                                    const ResourceReferenceVisitor& visit) const override {
         auto& r = *static_cast<const Ref*>(pP);
         if (r)
-            visit(Ref::accessor(), r.index());
+            visit(Ref::ACCESSOR(), r.index());
     }
     TypeKind kind() const noexcept override {
         return TypeKind::LIST_ITEM;
     }
     bool nullable() const noexcept override {
-        return Ref::nullable;
+        return Ref::NULLABLE;
     }
     const CListBase* targetList() const override {
-        return &Ref::accessor();
+        return &Ref::ACCESSOR();
     }
     void validate(const void* pP) const override {
         auto i = static_cast<const Ref*>(pP)->index();
-        if (i == NULL_RESOURCE_INDEX && Ref::nullable)
+        if (i == NULL_RESOURCE_INDEX && Ref::NULLABLE)
             return;
-        if (!Ref::accessor().validId(i))
+        if (!Ref::ACCESSOR().validId(i))
             throw std::out_of_range("invalid resource reference");
     }
     std::int32_t listIndex(const memory::any& a) const override {

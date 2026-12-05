@@ -10,11 +10,11 @@
 
 namespace lo6rs::serialization {
 struct CBinary {
-    static constexpr std::string_view id = "binary", label = "Packed Binary";
-    static constexpr bool human_readable = false;
+    static constexpr std::string_view ID = "binary", LABEL = "Packed Binary";
+    static constexpr bool HUMAN_READABLE = false;
     // Semantic enumeration names, not native ordinal values, are persistent.
-    static constexpr bool named_enumerations = true;
-    static constexpr bool self_describing_tree = true;
+    static constexpr bool NAMED_ENUMERATIONS = true;
+    static constexpr bool SELF_DESCRIBING_TREE = true;
     static void beginWrite(std::ostream&) {}
     static void endWrite(std::ostream&) {}
     static void fieldWrite(std::ostream&, std::string_view) {}
@@ -23,7 +23,7 @@ struct CBinary {
     static void endRead(std::istream&) {}
     static void fieldRead(std::istream&, std::string_view) {}
     static void fieldEndRead(std::istream&) {}
-    template <class T> static void scalar_write(std::ostream& s, T v) {
+    template <class T> static void scalarWrite(std::ostream& s, T v) {
         if constexpr (std::same_as<T, bool>)
             detail::put(s, v ? 1 : 0);
         else if constexpr (std::integral<T>)
@@ -36,7 +36,7 @@ struct CBinary {
             detail::fixed_write(s, std::bit_cast<std::uint64_t>(v));
         }
     }
-    template <class T> static T scalar_read(std::istream& s) {
+    template <class T> static T scalarRead(std::istream& s) {
         if constexpr (std::same_as<T, bool>) {
             auto b = detail::get(s);
             if (b != 0 && b != 1)
@@ -52,10 +52,10 @@ struct CBinary {
     static void sequenceBeginWrite(std::ostream& s, std::size_t n) {
         if (n > UINT32_MAX)
             throw CError("sequence too large");
-        scalar_write(s, static_cast<std::uint32_t>(n));
+        scalarWrite(s, static_cast<std::uint32_t>(n));
     }
     static std::size_t sequenceBeginRead(std::istream& s) {
-        return scalar_read<std::uint32_t>(s);
+        return scalarRead<std::uint32_t>(s);
     }
     static void sequenceItemWrite(std::ostream&) {}
     static void sequenceEndWrite(std::ostream&) {}
@@ -65,16 +65,16 @@ struct CBinary {
         sequenceBeginWrite(s, v.size());
         detail::literal(s, v);
     }
-    template <class S> static S string_read_into(std::istream& s, std::size_t max, S v) {
+    template <class S> static S stringReadInto(std::istream& s, std::size_t max, S v) {
         return detail::sized_string_read(s, sequenceBeginRead(s), max, std::move(v));
     }
     static std::string stringRead(std::istream& s, std::size_t max) {
-        return string_read_into(s, max, std::string{});
+        return stringReadInto(s, max, std::string{});
     }
 };
 struct CWire : CBinary {
-    static constexpr std::string_view id = "wire", label = "Network Wire";
-    template <class T> static void scalar_write(std::ostream& s, T v) {
+    static constexpr std::string_view ID = "wire", LABEL = "Network Wire";
+    template <class T> static void scalarWrite(std::ostream& s, T v) {
         if constexpr (std::integral<T> && !std::same_as<T, bool>) {
             using U = std::make_unsigned_t<T>;
             U u = static_cast<U>(v);
@@ -83,9 +83,9 @@ struct CWire : CBinary {
                                    static_cast<U>(v < 0 ? std::numeric_limits<U>::max() : 0));
             detail::var_write(s, u);
         } else
-            CBinary::scalar_write(s, v);
+            CBinary::scalarWrite(s, v);
     }
-    template <class T> static T scalar_read(std::istream& s) {
+    template <class T> static T scalarRead(std::istream& s) {
         if constexpr (std::integral<T> && !std::same_as<T, bool>) {
             using U = std::make_unsigned_t<T>;
             U u = detail::var_read<U>(s);
@@ -94,25 +94,25 @@ struct CWire : CBinary {
                                    static_cast<U>(u & 1 ? std::numeric_limits<U>::max() : 0));
             return std::bit_cast<T>(u);
         } else
-            return CBinary::scalar_read<T>(s);
+            return CBinary::scalarRead<T>(s);
     }
     static void sequenceBeginWrite(std::ostream& s, std::size_t n) {
         if (n > UINT32_MAX)
             throw CError("sequence too large");
-        scalar_write(s, static_cast<std::uint32_t>(n));
+        scalarWrite(s, static_cast<std::uint32_t>(n));
     }
     static std::size_t sequenceBeginRead(std::istream& s) {
-        return scalar_read<std::uint32_t>(s);
+        return scalarRead<std::uint32_t>(s);
     }
     static void stringWrite(std::ostream& s, std::string_view v) {
         sequenceBeginWrite(s, v.size());
         detail::literal(s, v);
     }
-    template <class S> static S string_read_into(std::istream& s, std::size_t max, S v) {
+    template <class S> static S stringReadInto(std::istream& s, std::size_t max, S v) {
         return detail::sized_string_read(s, sequenceBeginRead(s), max, std::move(v));
     }
     static std::string stringRead(std::istream& s, std::size_t max) {
-        return string_read_into(s, max, std::string{});
+        return stringReadInto(s, max, std::string{});
     }
 };
 } // namespace lo6rs::serialization

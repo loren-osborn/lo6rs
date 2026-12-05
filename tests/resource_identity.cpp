@@ -42,9 +42,9 @@ template <class F> void check_canonical_codec(int index) {
     CCodec<Ref, F>::write(bytes, ref, {});
     CCodec<std::string, F>::write(expected, "Original", {});
     CHECK(bytes.str() == expected.str());
-    CCodec<std::string, F>::write(legacy, F::human_readable ? "Original" : "original", {});
+    CCodec<std::string, F>::write(legacy, F::HUMAN_READABLE ? "Original" : "original", {});
     std::istringstream input(legacy.str());
-    if constexpr (!F::human_readable) {
+    if constexpr (!F::HUMAN_READABLE) {
         THROWS((CCodec<Ref, F>::read(input, {})));
         input.clear();
         input.seekg(0);

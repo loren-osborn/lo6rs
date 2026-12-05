@@ -54,7 +54,7 @@ void CQtBackend::present(CSession& s) {
     auto* status = new QLabel(&dialog);
     layout->addWidget(status);
     auto* command = new QLineEdit(&dialog);
-    command->setPlaceholderText(qtext(CCommandModel::help));
+    command->setPlaceholderText(qtext(CCommandModel::HELP));
     layout->addWidget(command);
     auto* buttons = new QHBoxLayout;
     layout->addLayout(buttons);

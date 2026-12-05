@@ -107,12 +107,12 @@ namespace lo6rs::serialization {
 // physical formats. Generic fallback uses a bounded hex string so even
 // NUL-terminated custom string codecs are safe for arbitrary pixel bytes.
 template <class F> struct CCodec<CByteBuffer, F> {
-    static constexpr bool raw = std::same_as<F, CBinary> || std::same_as<F, CWire>;
+    static constexpr bool RAW = std::same_as<F, CBinary> || std::same_as<F, CWire>;
     static void write(std::ostream& s, const CByteBuffer& v, const CContext& c) {
         auto n = v.m_bytes.size();
         if (n > c.m_maxBlobBytes)
             throw CError("blob byte limit exceeded");
-        if constexpr (raw) {
+        if constexpr (RAW) {
             if (n > UINT32_MAX || n > std::size_t(std::numeric_limits<std::streamsize>::max()))
                 throw CError("blob size exceeds binary encoding");
             CCodec<std::uint32_t, F>::write(s, static_cast<std::uint32_t>(n), c);
@@ -137,7 +137,7 @@ template <class F> struct CCodec<CByteBuffer, F> {
     }
     static CByteBuffer read(std::istream& s, const CContext& c) {
         CByteBuffer v;
-        if constexpr (raw) {
+        if constexpr (RAW) {
             auto n = CCodec<std::uint32_t, F>::read(s, c);
             if (n > c.m_maxBlobBytes ||
                 n > std::size_t(std::numeric_limits<std::streamsize>::max()))

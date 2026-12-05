@@ -42,17 +42,17 @@ struct Behavior : Plain {
         "Score N",                                                                                 \
         {                                                                                          \
             static_assert(!std::derived_from<std::remove_cvref_t<decltype(*this)>,                 \
-                                             CRuntimeDefined<lo6rs_self>>,                         \
+                                             CRuntimeDefined<Lo6rsSelf>>,                         \
                           "required runtime override must not emit its unknown fallback");         \
             throw std::logic_error("unknown behavior");                                            \
         },                                                                                         \
         integer_type<int>(), integer_type<int>())                                                  \
     X(                                                                                             \
         fallback_allowed, void, adjust, "adjust", (int n), , (n), "Adjust",                        \
-        { lo6rs_self::adjust(n); }, void_type(), integer_type<int>())                              \
+        { Lo6rsSelf::adjust(n); }, void_type(), integer_type<int>())                              \
     X(                                                                                             \
         fallback_allowed, int, score, "score", (), const, (), "Score",                             \
-        { return lo6rs_self::score(); }, integer_type<int>())
+        { return Lo6rsSelf::score(); }, integer_type<int>())
 LO6RS_BEGIN_CLASS(Behavior, "Behavior")
 #define DEFINE_EACH_METHOD_FOR_LO6RS(X) BEHAVIOR_METHODS(X)
 LO6RS_END_CLASS()
@@ -68,7 +68,7 @@ LO6RS_BEGIN_CLASS(Derived, "Derived")
     BEHAVIOR_METHODS(X)                                                                            \
     X(                                                                                             \
         TEST_FALLBACK_POLICY, int, bonus, "bonus", (), const, (), "Bonus",                         \
-        { return lo6rs_self::bonus(); }, integer_type<int>())
+        { return Lo6rsSelf::bonus(); }, integer_type<int>())
 LO6RS_END_CLASS()
 #undef DEFINE_EACH_METHOD_FOR_LO6RS
 #undef BEHAVIOR_METHODS
@@ -192,19 +192,19 @@ void recovery(const CClassInfo& runtime_info) {
 int main() {
     try {
         const auto count = class_registry().size();
-        auto plain = Plain::lo6rs_make_unknown();
+        auto plain = Plain::lo6rsMakeUnknown();
         CHECK(dynamic_cast<Plain*>(plain.get()));
         CHECK(&plain->classInfo() == &Plain::staticClassInfo());
-        auto pB = Behavior::lo6rs_make_unknown();
+        auto pB = Behavior::lo6rsMakeUnknown();
         auto& unknown = dynamic_cast<Behavior&>(*pB);
         CHECK(unknown.score() == 4);
         unknown.adjust(2);
         CHECK(unknown.score() == 6);
         rejects([&] { unknown.score(1); });
         CHECK(class_registry().size() == count);
-        rejects([] { Final::lo6rs_make_unknown(); });
-        rejects([] { Unsupported::lo6rs_make_unknown(); });
-        rejects([] { Incomplete::lo6rs_make_unknown(); });
+        rejects([] { Final::lo6rsMakeUnknown(); });
+        rejects([] { Unsupported::lo6rsMakeUnknown(); });
+        rejects([] { Incomplete::lo6rsMakeUnknown(); });
         auto pMissing = std::make_unique<CRuntimeDefinedClass>(CName{"Missing", "Missing"},
                                                               &Behavior::staticClassInfo());
         rejects([&] { register_runtime_class(std::move(pMissing)); });
@@ -222,7 +222,7 @@ int main() {
         CHECK(derived.score(2) == 9 && derived.bonus() == 2);
         derived.adjust(3);
         CHECK(static_cast<Behavior&>(derived).score() == 7);
-        auto pU = Derived::lo6rs_make_unknown();
+        auto pU = Derived::lo6rsMakeUnknown();
         CHECK(dynamic_cast<Derived&>(*pU).bonus() == 2);
         rejects([&] { dynamic_cast<Behavior&>(*pU).score(3); });
         auto pP = std::make_unique<CRuntimeDefinedClass>(CName{"RuntimePlain", "Runtime plain"},

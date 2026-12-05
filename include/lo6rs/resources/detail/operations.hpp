@@ -6,24 +6,24 @@
 #include <utility>
 
 namespace lo6rs::resources::catalog_detail {
-inline thread_local const CResourceList* active_loader = nullptr;
-inline thread_local bool active_purge = false;
+inline thread_local const CResourceList* g_pActiveLoader = nullptr;
+inline thread_local bool g_activePurge = false;
 inline void check_not_purging() {
-    if (active_purge)
+    if (g_activePurge)
         throw std::logic_error("resource operation during purge");
 }
 inline void check_mutation() {
     check_not_purging();
-    if (active_loader)
+    if (g_pActiveLoader)
         throw std::logic_error("resource catalog mutation during loading");
 }
 struct CPurgingScope {
     CPurgingScope() {
         check_mutation();
-        active_purge = true;
+        g_activePurge = true;
     }
     ~CPurgingScope() {
-        active_purge = false;
+        g_activePurge = false;
     }
 };
 inline std::uint32_t increment_count(std::uint32_t count) {
@@ -39,9 +39,9 @@ inline std::uint32_t decrement_count(std::uint32_t count) {
 struct CLoadingScope {
     const CResourceList* m_pPrevious;
     explicit CLoadingScope(const CResourceList* pList)
-        : m_pPrevious(std::exchange(active_loader, pList)) {}
+        : m_pPrevious(std::exchange(g_pActiveLoader, pList)) {}
     ~CLoadingScope() {
-        active_loader = m_pPrevious;
+        g_pActiveLoader = m_pPrevious;
     }
 };
 inline void check_dependency_between(const CResourceList& owner, const CResourceList& target) {
@@ -51,8 +51,8 @@ inline void check_dependency_between(const CResourceList& owner, const CResource
 }
 inline void check_dependency(const CResourceList& target) {
     check_not_purging();
-    if (active_loader)
-        check_dependency_between(*active_loader, target);
+    if (g_pActiveLoader)
+        check_dependency_between(*g_pActiveLoader, target);
 }
 template <class... D> bool permits_tag(std::type_index t, CDependencies<D...>) noexcept {
     (void)t;

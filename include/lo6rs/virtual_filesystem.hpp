@@ -104,7 +104,7 @@ discover_virtual_files(List& list, std::shared_ptr<const CVirtualFilesystem> fil
             throw std::invalid_argument("duplicate discovered resource name");
         pending.push_back({std::move(name), join(directory, relative)});
     }
-    if constexpr (!List::dynamic)
+    if constexpr (!List::DYNAMIC)
         if (list.sealed() && !pending.empty())
             throw std::logic_error("sealed static resource list");
     auto decoder = memory::make_shared<std::decay_t<Load>>(std::forward<Load>(load));

@@ -59,7 +59,7 @@ struct WrongRuntimeBridge : CObject {
 };
 static bool wrong_runtime_bridge = false;
 static int factory_calls = 0;
-void ParameterizedTree::tree_parameters_write(std::ostream& out, const CObject& object,
+void ParameterizedTree::treeParametersWrite(std::ostream& out, const CObject& object,
                                               const CContext& c) {
     if (auto sized = dynamic_cast<const Sized*>(&object)) {
         if (!sized->width || sized->width > c.m_maxCollection)
@@ -68,7 +68,7 @@ void ParameterizedTree::tree_parameters_write(std::ostream& out, const CObject& 
     }
 }
 std::unique_ptr<CObject>
-ParameterizedTree::tree_construct_read(std::istream& in, const CClassInfo& cls, const CContext& c) {
+ParameterizedTree::treeConstructRead(std::istream& in, const CClassInfo& cls, const CContext& c) {
     ++factory_calls;
     if (wrong_runtime_bridge && cls.name().m_programmatic == "ParameterizedRuntime")
         return std::make_unique<WrongRuntimeBridge>(cls);
@@ -83,7 +83,7 @@ ParameterizedTree::tree_construct_read(std::istream& in, const CClassInfo& cls, 
         throw CError("invalid construction width");
     return std::make_unique<Sized>(width);
 }
-void ParameterizedTree::tree_embedded_parameters_read(std::istream& in, CObject& object,
+void ParameterizedTree::treeEmbeddedParametersRead(std::istream& in, CObject& object,
                                                       const CContext& c) {
     if (auto sized = dynamic_cast<Sized*>(&object)) {
         if (c.m_field.m_name != "Embedded" || !c.m_field.m_pProperty)
@@ -96,7 +96,7 @@ void ParameterizedTree::tree_embedded_parameters_read(std::istream& in, CObject&
 }
 // Synthetic body framing: width bytes before reflected fields and a trailer.
 static int bodyMode = 0;
-void SpecializedTree::tree_body_write(std::ostream& out, const CObject& object, const CContext& c,
+void SpecializedTree::treeBodyWrite(std::ostream& out, const CObject& object, const CContext& c,
                                       const std::function<void()>& reflected) {
     auto sized = dynamic_cast<const Sized*>(&object);
     if (sized) {
@@ -125,7 +125,7 @@ void SpecializedTree::tree_body_write(std::ostream& out, const CObject& object, 
     if (sized)
         out.put('!');
 }
-void SpecializedTree::tree_body_read(std::istream& in, CObject& object, const CContext& c,
+void SpecializedTree::treeBodyRead(std::istream& in, CObject& object, const CContext& c,
                                      const std::function<void()>& reflected) {
     auto sized = dynamic_cast<Sized*>(&object);
     if (sized) {

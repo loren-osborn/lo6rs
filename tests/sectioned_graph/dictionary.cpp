@@ -33,7 +33,7 @@ static DictionaryState& dictionary(const CContext& c) {
         throw CError("missing document dictionary");
     return **state;
 }
-void DictionaryGraph::resource_name_write(std::ostream& s, const CListBase& list,
+void DictionaryGraph::resourceNameWrite(std::ostream& s, const CListBase& list,
                                           std::string_view name, const CContext& c) {
     CHECK(&list == active_catalog);
     if (name.empty()) {
@@ -45,7 +45,7 @@ void DictionaryGraph::resource_name_write(std::ostream& s, const CListBase& list
         throw CError("name missing from dictionary");
     detail::put(s, static_cast<char>(it - dictionary(c).names.begin() + 1));
 }
-std::string DictionaryGraph::resource_name_read(std::istream& s, const CListBase& list,
+std::string DictionaryGraph::resourceNameRead(std::istream& s, const CListBase& list,
                                                 const CContext& c) {
     CHECK(&list == active_catalog);
     auto slot = static_cast<unsigned char>(detail::get(s));
@@ -53,7 +53,7 @@ std::string DictionaryGraph::resource_name_read(std::istream& s, const CListBase
         throw CError("unknown resource slot");
     return slot ? dictionary(c).names[slot - 1] : std::string{};
 }
-void DictionaryGraph::graph_envelope_write(std::ostream& s,
+void DictionaryGraph::graphEnvelopeWrite(std::ostream& s,
                                            std::span<const CInlineGraphRecord> records,
                                            const CContext& c) {
     detail::put(s, 'D');
@@ -71,7 +71,7 @@ void DictionaryGraph::graph_envelope_write(std::ostream& s,
     }
     (void)c;
 }
-memory::Vector<CInlineGraphRecord> DictionaryGraph::graph_envelope_read(std::istream& s,
+memory::Vector<CInlineGraphRecord> DictionaryGraph::graphEnvelopeRead(std::istream& s,
                                                                        const CContext& c) {
     if (detail::get(s) != 'D')
         throw CError("invalid dictionary header");

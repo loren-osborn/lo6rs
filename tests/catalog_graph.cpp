@@ -23,7 +23,7 @@ struct LeafTag {
 };
 struct CycleTag {
     using dependencies = CDependencies<LeafTag>;
-    static constexpr auto same_list = SameList::CYCLIC;
+    static constexpr auto SAME_LIST = SameList::CYCLIC;
 };
 struct TopTag {
     using dependencies = CDependencies<CycleTag, LeafTag>;

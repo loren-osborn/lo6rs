@@ -9,19 +9,19 @@
 namespace lo6rs::serialization {
 template <auto A, bool N, class O, class F> struct CCodec<resources::CResourceIndex<A, N, O>, F> {
     using Ref = resources::CResourceIndex<A, N, O>;
-    static constexpr bool custom_write =
+    static constexpr bool CUSTOM_WRITE =
         requires(std::ostream& out, const CListBase& list, std::string_view name,
-                 const CContext& c) { F::resource_name_write(out, list, name, c); };
-    static constexpr bool custom_read =
+                 const CContext& c) { F::resourceNameWrite(out, list, name, c); };
+    static constexpr bool CUSTOM_READ =
         requires(std::istream& in, const CListBase& list, const CContext& c) {
-            { F::resource_name_read(in, list, c) } -> std::convertible_to<std::string>;
+            { F::resourceNameRead(in, list, c) } -> std::convertible_to<std::string>;
         };
-    static_assert(custom_write == custom_read, "resource name mapping requires paired hooks");
+    static_assert(CUSTOM_WRITE == CUSTOM_READ, "resource name mapping requires paired hooks");
     static bool useHumanName(const CContext& c) {
         if constexpr (requires { A().findCanonicalId(std::string_view{}); })
-            return !c.m_legacyResourceNameDomain || F::human_readable;
+            return !c.m_legacyResourceNameDomain || F::HUMAN_READABLE;
         else
-            return !custom_write && F::human_readable; // class descriptors keep dual names
+            return !CUSTOM_WRITE && F::HUMAN_READABLE; // class descriptors keep dual names
     }
     static void write(std::ostream& s, const Ref& r, const CContext& c) {
         std::string n;
@@ -30,10 +30,10 @@ template <auto A, bool N, class O, class F> struct CCodec<resources::CResourceIn
             n = useHumanName(c) ? name.m_human : name.m_programmatic;
         } else if constexpr (!N)
             throw CError("empty nonnullable resource reference");
-        if constexpr (custom_write) {
+        if constexpr (CUSTOM_WRITE) {
             if (n.size() > c.m_maxString)
                 throw CError("resource name limit exceeded");
-            F::resource_name_write(s, A(), n, c);
+            F::resourceNameWrite(s, A(), n, c);
             if (!s)
                 throw CError("resource reference write failed");
         } else if constexpr (std::same_as<F, CBinary>) {
@@ -46,8 +46,8 @@ template <auto A, bool N, class O, class F> struct CCodec<resources::CResourceIn
     }
     static Ref read(std::istream& s, const CContext& c) {
         std::string n;
-        if constexpr (custom_read) {
-            n = F::resource_name_read(s, A(), c);
+        if constexpr (CUSTOM_READ) {
+            n = F::resourceNameRead(s, A(), c);
             if (!s || n.size() > c.m_maxString)
                 throw CError("resource reference read failed or name limit exceeded");
         } else if constexpr (std::same_as<F, CBinary>) {

@@ -3,8 +3,8 @@ namespace lo6rs::serialization {
 // Consumer test format: tagged records and sequences, length-framed leaf
 // payloads. The payload itself need not identify its type. Not a core format.
 struct Framed : CBinary {
-    static constexpr std::string_view id = "framed", label = "Test framed binary";
-    static constexpr bool generic_reference_scan = true;
+    static constexpr std::string_view ID = "framed", LABEL = "Test framed binary";
+    static constexpr bool GENERIC_REFERENCE_SCAN = true;
     static constexpr unsigned char object = 0xf1, field = 0xf2, end = 0xf3, sequence = 0xf4,
                                    leaf = 0xf5;
     static void tag(std::ostream& out, unsigned char value) {
@@ -54,16 +54,16 @@ struct Framed : CBinary {
         expect(in, sequence);
         return CBinary::sequenceBeginRead(in);
     }
-    template <class T> static void scalar_write(std::ostream& out, T value) {
+    template <class T> static void scalarWrite(std::ostream& out, T value) {
         tag(out, leaf);
         CBinary::sequenceBeginWrite(out, sizeof(T));
-        CBinary::scalar_write(out, value);
+        CBinary::scalarWrite(out, value);
     }
-    template <class T> static T scalar_read(std::istream& in) {
+    template <class T> static T scalarRead(std::istream& in) {
         expect(in, leaf);
         if (CBinary::sequenceBeginRead(in) != sizeof(T))
             throw CError("incorrect framed scalar size");
-        return CBinary::scalar_read<T>(in);
+        return CBinary::scalarRead<T>(in);
     }
     static void stringWrite(std::ostream& out, std::string_view value) {
         tag(out, leaf);
@@ -138,7 +138,7 @@ struct Framed : CBinary {
     }
     // This fixture's scalar/collection payloads are fixed-width or length
     // framed and byte round-tripping is its explicit losslessness contract.
-    static bool candidate_value_equivalent(const CRuntimeValue&, std::string_view source,
+    static bool candidateValueEquivalent(const CRuntimeValue&, std::string_view source,
                                            std::string_view witness, const CContext&) {
         return source == witness;
     }
@@ -156,28 +156,28 @@ struct Framed : CBinary {
 // The same framing can preserve opaque values without promising candidate
 // decoding or structural reference discovery.
 struct FramedOpaqueOnly : Framed {
-    static constexpr std::string_view id = "framed-opaque", label = "Opaque-only framed binary";
-    static constexpr bool generic_reference_scan = false;
+    static constexpr std::string_view ID = "framed-opaque", LABEL = "Opaque-only framed binary";
+    static constexpr bool GENERIC_REFERENCE_SCAN = false;
     static bool completeGenericValue(std::istream&) = delete;
 };
 // A complete decoder is not by itself evidence of lossless inference.
 struct FramedCompleteOnly : Framed {
-    static constexpr std::string_view id = "framed-complete", label = "Complete-only framed binary";
-    static bool candidate_value_equivalent(const CRuntimeValue&, std::string_view, std::string_view,
+    static constexpr std::string_view ID = "framed-complete", LABEL = "Complete-only framed binary";
+    static bool candidateValueEquivalent(const CRuntimeValue&, std::string_view, std::string_view,
                                            const CContext&) = delete;
 };
 // Consumer-defined physical table and identity domain, using the same
 // framed field grammar for ordinary core reconstruction and recovery.
 struct StagedFramed : Framed {
-    static constexpr std::string_view id = "staged-framed", label = "Staged framed recovery";
-    static std::string graph_allocate_identity(const CObject&, std::size_t, const CContext&);
-    static void graph_reference_write(std::ostream&, std::string_view, const CContext&);
-    static std::string graph_reference_read(std::istream&, const CContext&);
-    static void graph_envelope_write(std::ostream&, std::span<const CInlineGraphRecord>,
+    static constexpr std::string_view ID = "staged-framed", LABEL = "Staged framed recovery";
+    static std::string graphAllocateIdentity(const CObject&, std::size_t, const CContext&);
+    static void graphReferenceWrite(std::ostream&, std::string_view, const CContext&);
+    static std::string graphReferenceRead(std::istream&, const CContext&);
+    static void graphEnvelopeWrite(std::ostream&, std::span<const CInlineGraphRecord>,
                                      const CContext&);
-    static memory::Vector<CInlineGraphRecord> graph_envelope_read(std::istream&, const CContext&);
-    static std::string opaque_context_key(const CContext&);
-    static bool candidate_value_equivalent(const CRuntimeValue&, std::string_view, std::string_view,
+    static memory::Vector<CInlineGraphRecord> graphEnvelopeRead(std::istream&, const CContext&);
+    static std::string opaqueContextKey(const CContext&);
+    static bool candidateValueEquivalent(const CRuntimeValue&, std::string_view, std::string_view,
                                            const CContext&);
 };
 using ConfiguredFormats =

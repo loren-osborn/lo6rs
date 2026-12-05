@@ -41,8 +41,8 @@ template <auto Accessor, bool Nullable = false, class OwnerTag = void> class CRe
     }
 
 public:
-    static constexpr bool nullable = Nullable;
-    static constexpr auto accessor = Accessor;
+    static constexpr bool NULLABLE = Nullable;
+    static constexpr auto ACCESSOR = Accessor;
     using tag = typename List::tag;
     CResourceIndex() : CResourceIndex(Nullable ? NULL_RESOURCE_INDEX : 0) {}
     explicit CResourceIndex(std::int32_t i) {

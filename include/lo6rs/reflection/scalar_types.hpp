@@ -27,7 +27,7 @@ public:
         this->constructNativeCopy(pP, m_default);
     }
     bool supportsDirectNativeAssignment() const noexcept override {
-        return this->native_assignment_possible;
+        return this->NATIVE_ASSIGNMENT_POSSIBLE;
     }
     TypeKind kind() const noexcept override {
         return TypeKind::INTEGER;
@@ -80,7 +80,7 @@ public:
         this->constructNativeCopy(pP, m_default);
     }
     bool supportsDirectNativeAssignment() const noexcept override {
-        return this->native_assignment_possible;
+        return this->NATIVE_ASSIGNMENT_POSSIBLE;
     }
     TypeKind kind() const noexcept override {
         return TypeKind::FLOATING;
@@ -136,7 +136,7 @@ public:
             this->constructNativeCopy(pP, m_default);
     }
     bool supportsDirectNativeAssignment() const noexcept override {
-        return this->native_assignment_possible;
+        return this->NATIVE_ASSIGNMENT_POSSIBLE;
     }
     bool equals(const CType& other) const noexcept override {
         auto p = dynamic_cast<const CDefaultValueType*>(&other);

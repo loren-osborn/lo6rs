@@ -123,7 +123,7 @@ A trusted consumer can set `CContext::m_unknownPropertyCandidates` to a callback
 returning a provider-backed `memory::Vector<TypePtr>` in preference order. It
 receives the entire class population, one property descriptor, and the actual
 originating `CFormat`. Only a format providing both `complete_generic_value`
-and `candidate_value_equivalent` participates. A candidate must successfully
+and `candidateValueEquivalent` participates. A candidate must successfully
 decode **every present sample** through its normal `CType::readDefault`, pass
 boxed validation and the format's complete-value check, then construct a
 native value and establish equivalence with the observed sample. The first

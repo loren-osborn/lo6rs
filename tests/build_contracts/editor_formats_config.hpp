@@ -3,25 +3,25 @@ namespace lo6rs::serialization {
 // Distinct readable syntax proves that the editor does not just accept a
 // different descriptor while continuing to use Text's native codecs.
 struct Alternate : CText {
-    static constexpr std::string_view id = "alternate", label = "Alternate readable";
-    template <class T> static void scalar_write(std::ostream& out, T value) {
+    static constexpr std::string_view ID = "alternate", LABEL = "Alternate readable";
+    template <class T> static void scalarWrite(std::ostream& out, T value) {
         detail::put(out, '@');
-        CText::scalar_write(out, value);
+        CText::scalarWrite(out, value);
     }
-    template <class T> static T scalar_read(std::istream& in) {
+    template <class T> static T scalarRead(std::istream& in) {
         detail::expect(in, '@');
-        return CText::scalar_read<T>(in);
+        return CText::scalarRead<T>(in);
     }
 };
 struct OtherReadable : CText {
-    static constexpr std::string_view id = "other", label = "Other readable";
-    template <class T> static void scalar_write(std::ostream& out, T value) {
+    static constexpr std::string_view ID = "other", LABEL = "Other readable";
+    template <class T> static void scalarWrite(std::ostream& out, T value) {
         detail::put(out, '#');
-        CText::scalar_write(out, value);
+        CText::scalarWrite(out, value);
     }
-    template <class T> static T scalar_read(std::istream& in) {
+    template <class T> static T scalarRead(std::istream& in) {
         detail::expect(in, '#');
-        return CText::scalar_read<T>(in);
+        return CText::scalarRead<T>(in);
     }
 };
 #ifdef LO6RS_EDITOR_BINARY_ONLY

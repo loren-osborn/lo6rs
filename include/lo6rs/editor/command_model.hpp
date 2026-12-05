@@ -85,7 +85,7 @@ public:
         lines.push_back(std::move(methods));
         return lines;
     }
-    static constexpr std::string_view help =
+    static constexpr std::string_view HELP =
         "edit-composite NAME | set-composite NAME VALUES | set NAME VALUE | set-generic NAME VALUE "
         "| add-generic NAME VALUE | erase-generic NAME | set-at NAME PATH VALUE | insert-at NAME "
         "PATH INDEX VALUE | erase-at NAME PATH INDEX | edit NAME | follow NAME [INDEX ...] | "

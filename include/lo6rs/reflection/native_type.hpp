@@ -45,7 +45,7 @@ template <class T> class CNativeType : public CType {
     }
 
 protected:
-    static constexpr bool native_assignment_possible =
+    static constexpr bool NATIVE_ASSIGNMENT_POSSIBLE =
         std::is_copy_constructible_v<T> && !std::is_same_v<T, memory::any> &&
         (detail::CIsVector<T>::value || detail::CIsAssociativeContainer<T>::value ||
          detail::CSafeCopyAssignment<T>::value);
@@ -208,7 +208,7 @@ public:
         restoreValue(pP, a);
     }
     bool supportsDirectNativeAssignment() const noexcept override {
-        return native_assignment_possible && typeid(*this) == typeid(CNativeType<T>);
+        return NATIVE_ASSIGNMENT_POSSIBLE && typeid(*this) == typeid(CNativeType<T>);
     }
     void restoreNativeValue(void* pP, const void* pSource) const override {
         if (supportsDirectNativeAssignment() && pP != pSource)

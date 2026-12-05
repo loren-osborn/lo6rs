@@ -38,7 +38,7 @@ inline const CClassInfo& CNode::staticClassInfo() {
     return *info;
 }
 namespace detail {
-inline const auto* const node_registration = &CNode::staticClassInfo();
+inline const auto* const NODE_REGISTRATION = &CNode::staticClassInfo();
 }
 class CSnapshot {
     memory::Vector<std::unique_ptr<CNode>> m_nodes;

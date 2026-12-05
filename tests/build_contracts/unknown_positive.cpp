@@ -4,7 +4,7 @@
 #include <iostream>
 using namespace lo6rs::serialization;
 int main() {
-    auto factory = &split::Base::lo6rs_make_unknown;
+    auto factory = &split::Base::lo6rsMakeUnknown;
     if (!factory)
         return 2;
     CContext c;
@@ -81,7 +81,7 @@ int main() {
     if (read_tree_section_permissive<split::Base>(forest, tree.size(), format<CText>()).size() != 1)
         return 3;
     std::istringstream fields(R"({"Extra"=7;})");
-    auto known = split::Base::lo6rs_make_unknown();
+    auto known = split::Base::lo6rsMakeUnknown();
     read_object_permissive<split::Base>(fields, *known, format<CText>());
     if (known->genericProperties().size() != 1)
         return 4;

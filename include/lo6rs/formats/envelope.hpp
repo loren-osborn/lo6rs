@@ -15,8 +15,8 @@ void write_object_identity(std::ostream& s, const std::string& id, const CContex
             c.m_pBinaryDocument->writeReference(s, id, c);
             return;
         }
-    if constexpr (requires { F::graph_reference_write(s, std::string_view(id), c); }) {
-        F::graph_reference_write(s, std::string_view(id), c);
+    if constexpr (requires { F::graphReferenceWrite(s, std::string_view(id), c); }) {
+        F::graphReferenceWrite(s, std::string_view(id), c);
     } else if (c.m_objectIdentity == ObjectIdentityEncoding::ADDRESS32)
         CCodec<std::uint32_t, F>::write(s, address_identity(id), c);
     else
@@ -26,8 +26,8 @@ template <class F> std::string read_object_identity(std::istream& s, const CCont
     if constexpr (std::same_as<F, CBinary>)
         if (c.m_pBinaryDocument)
             return c.m_pBinaryDocument->readReference(s, c);
-    if constexpr (requires { F::graph_reference_read(s, c); })
-        return F::graph_reference_read(s, c);
+    if constexpr (requires { F::graphReferenceRead(s, c); })
+        return F::graphReferenceRead(s, c);
     else if (c.m_objectIdentity == ObjectIdentityEncoding::ADDRESS32) {
         auto n = CCodec<std::uint32_t, F>::read(s, c);
         return n ? std::to_string(n) : std::string{};

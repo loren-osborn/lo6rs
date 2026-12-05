@@ -30,7 +30,7 @@ void test_registered_model() {
                 animal->senses ==
                     lo6rs::memory::any_cast<std::uint8_t>(ecology_senses_type()->defaultValue()),
             "native defaults diverged from semantic descriptors");
-    auto unknown = ReproductiveCreature::lo6rs_make_unknown();
+    auto unknown = ReproductiveCreature::lo6rsMakeUnknown();
     auto* unresolved = dynamic_cast<ReproductiveCreature*>(unknown.get());
     require(unresolved, "generated placeholder lost native base");
     bool rejected = false;

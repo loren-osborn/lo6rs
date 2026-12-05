@@ -96,7 +96,7 @@ LO6RS_BEGIN_CLASS(Behavior, "Behavior")
       { (void)energy; throw std::runtime_error("unknown score"); }, \
       lo6rs::integer_type<int>(), lo6rs::integer_type<int>()) \
     X(fallback_allowed, int, baseline, "baseline", (), const, (), "Baseline", \
-      { return lo6rs_self::baseline(); }, lo6rs::integer_type<int>())
+      { return Lo6rsSelf::baseline(); }, lo6rs::integer_type<int>())
 LO6RS_END_CLASS()
 #undef DEFINE_EACH_METHOD_FOR_LO6RS
 ```
@@ -114,7 +114,7 @@ The fallback body is always used for unknown objects, regardless of policy.
 `RuntimeOverride::FALLBACK_ALLOWED` dispatches to a runtime binding when
 present, otherwise executes the explicit fallback body (which can invoke a
 native implementation or reject the operation). Qualify native calls with
-`lo6rs_self::` to avoid recursively calling the generated override. Raw
+`Lo6rsSelf::` to avoid recursively calling the generated override. Raw
 Boolean arguments, unknown policy tokens and qualified enum expressions are
 not accepted in the macro list. The registration expansion supplies the
 `::lo6rs::RuntimeOverride::` prefix itself. The runtime expansion selects
@@ -144,7 +144,7 @@ the complete native class definition, at global namespace scope:
       { (void)energy; throw std::runtime_error("unknown score"); }, \
       lo6rs::integer_type<int>(), lo6rs::integer_type<int>()) \
     X(fallback_allowed, int, baseline, "baseline", (), const, (), "Baseline", \
-      { return lo6rs_self::baseline(); }, lo6rs::integer_type<int>())
+      { return Lo6rsSelf::baseline(); }, lo6rs::integer_type<int>())
 LO6RS_DECLARE_INHERITABLE_METHODS(Behavior, BEHAVIOR_METHODS)
 #undef BEHAVIOR_METHODS
 ```

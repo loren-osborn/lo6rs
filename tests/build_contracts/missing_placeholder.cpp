@@ -12,7 +12,7 @@ LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(Holder, "Holder") LO6RS_PROPERTY(value, "Value", shared_object_type<Base>());
 LO6RS_END_CLASS()
 int main() {
-    auto placeholder = Base::lo6rs_make_unknown();
+    auto placeholder = Base::lo6rsMakeUnknown();
     return Holder::staticClassInfo().properties().size() != 1 ||
            !dynamic_cast<Base*>(placeholder.get());
 }

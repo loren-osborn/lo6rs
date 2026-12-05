@@ -2,8 +2,8 @@
 namespace lo6rs::serialization {
 // Synthetic independent framing, not a claim about NuVelocity's bytes.
 struct ContextualSequence : CBinary {
-    static constexpr std::string_view id = "contextual-sequence";
-    static constexpr std::string_view label = "Contextual sequence";
+    static constexpr std::string_view ID = "contextual-sequence";
+    static constexpr std::string_view LABEL = "Contextual sequence";
     template <class C> static char tag(const C& c) {
         if (c.m_field.m_name == "Historical First")
             return 'H';
@@ -22,7 +22,7 @@ struct ContextualSequence : CBinary {
         throw CError("unexpected sequence field");
     }
     template <class C>
-    static void sequence_item_prefix_write(std::ostream& s, const C& c, std::size_t index) {
+    static void sequenceItemPrefixWrite(std::ostream& s, const C& c, std::size_t index) {
         if (!c.m_field.m_name.empty() && (!c.m_field.m_pOwner || !c.m_field.m_pType || !c.m_field.m_pProperty))
             throw CError("missing field descriptor");
         detail::put(s, tag(c));
@@ -30,7 +30,7 @@ struct ContextualSequence : CBinary {
         detail::put(s, static_cast<char>(index));
     }
     template <class C>
-    static void sequence_item_prefix_read(std::istream& s, const C& c, std::size_t index) {
+    static void sequenceItemPrefixRead(std::istream& s, const C& c, std::size_t index) {
         if (detail::get(s) != tag(c) ||
             detail::get(s) != static_cast<char>(c.m_field.m_sequenceDepth) ||
             detail::get(s) != static_cast<char>(index))
@@ -41,30 +41,30 @@ struct ContextualSequence : CBinary {
 // custom grammar is deliberately known-schema/tree-only until it has a
 // matching generic scanner and graph envelope.
 struct ContextualText : CText {
-    static constexpr std::string_view id = "contextual-text";
-    static constexpr std::string_view label = "Contextual text";
-    static constexpr bool generic_reference_scan = false;
+    static constexpr std::string_view ID = "contextual-text";
+    static constexpr std::string_view LABEL = "Contextual text";
+    static constexpr bool GENERIC_REFERENCE_SCAN = false;
     static const CInlineGraphFraming& inlineGraphCodec() = delete;
     static CGenericValue readGeneric(std::istream&, const CContext&) = delete;
-    static void sequence_item_prefix_write(std::ostream& s, const CContext& c, std::size_t) {
+    static void sequenceItemPrefixWrite(std::ostream& s, const CContext& c, std::size_t) {
         detail::put(s, ContextualSequence::tag(c));
         detail::put(s, ':');
     }
-    static void sequence_item_prefix_read(std::istream& s, const CContext& c, std::size_t) {
+    static void sequenceItemPrefixRead(std::istream& s, const CContext& c, std::size_t) {
         detail::expect(s, ContextualSequence::tag(c));
         detail::expect(s, ':');
     }
 };
 // Count labels are independent of item prefixes and graph-table framing.
 struct ContextualCount : CBinary {
-    static constexpr std::string_view id = "contextual-count";
-    static constexpr std::string_view label = "Contextual count";
-    static void sequence_begin_context_write(std::ostream& s, std::size_t n, const CContext& c) {
+    static constexpr std::string_view ID = "contextual-count";
+    static constexpr std::string_view LABEL = "Contextual count";
+    static void sequenceBeginContextWrite(std::ostream& s, std::size_t n, const CContext& c) {
         detail::put(s, ContextualSequence::tag(c));
         detail::put(s, static_cast<char>(c.m_field.m_sequenceDepth));
         CBinary::sequenceBeginWrite(s, n);
     }
-    static std::size_t sequence_begin_context_read(std::istream& s, const CContext& c) {
+    static std::size_t sequenceBeginContextRead(std::istream& s, const CContext& c) {
         if (detail::get(s) != ContextualSequence::tag(c) ||
             detail::get(s) != static_cast<char>(c.m_field.m_sequenceDepth))
             throw CError("incorrect contextual count prefix");
@@ -74,8 +74,8 @@ struct ContextualCount : CBinary {
 // A separate grammar: explicit roots, nullable nested objects, and a
 // one-byte marker for an exactly implied declared class.
 struct ImpliedClass : CBinary {
-    static constexpr std::string_view id = "implied-class";
-    static constexpr std::string_view label = "Implied class";
+    static constexpr std::string_view ID = "implied-class";
+    static constexpr std::string_view LABEL = "Implied class";
     template <class B> static std::string_view declared_name(const B& base, const CContext& c) {
         if (auto i = c.m_profiles.find(&base); i != c.m_profiles.end()) {
             const auto& p = base.profile(i->second);
@@ -85,7 +85,7 @@ struct ImpliedClass : CBinary {
         return base.name().m_programmatic;
     }
     template <class B>
-    static void tree_class_context_write(std::ostream& s, std::string_view name, const B* base,
+    static void treeClassContextWrite(std::ostream& s, std::string_view name, const B* base,
                                          const CContext& c) {
         if (!base) {
             CBinary::stringWrite(s, name);
@@ -103,7 +103,7 @@ struct ImpliedClass : CBinary {
         }
     }
     template <class B>
-    static std::string tree_class_context_read(std::istream& s, const B* base, const CContext& c) {
+    static std::string treeClassContextRead(std::istream& s, const B* base, const CContext& c) {
         if (!base)
             return CBinary::stringRead(s, c.m_maxString);
         if (!c.m_field.m_pOwner || !c.m_field.m_pProperty)

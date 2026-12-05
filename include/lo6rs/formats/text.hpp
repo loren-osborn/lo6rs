@@ -9,9 +9,9 @@ namespace lo6rs::serialization {
 // Merge-friendly default text grammar. Count-free sequences
 // are an independent capability; consumers can provide their own framing.
 struct CText : CLegacyText {
-    static constexpr std::string_view id = "text", label = "Readable Text";
-    static constexpr bool named_enumerations = true;
-    static constexpr bool generic_reference_scan = true;
+    static constexpr std::string_view ID = "text", LABEL = "Readable Text";
+    static constexpr bool NAMED_ENUMERATIONS = true;
+    static constexpr bool GENERIC_REFERENCE_SCAN = true;
     static int depthSlot() {
         static const int slot = std::ios_base::xalloc();
         return slot;
