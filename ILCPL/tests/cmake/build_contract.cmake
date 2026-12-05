@@ -51,7 +51,8 @@ function(check_test_registration build_dir expected)
   endif()
   if(expected)
     if(NOT out MATCHES "ilcpl\\.project_smoke" OR NOT out MATCHES "ilcpl\\.type_identity"
-       OR NOT out MATCHES "ilcpl\\.type_catalog" OR NOT out MATCHES "ilcpl\\.type_names")
+       OR NOT out MATCHES "ilcpl\\.type_catalog" OR NOT out MATCHES "ilcpl\\.type_names"
+       OR NOT out MATCHES "ilcpl\\.boundary_values")
       message(FATAL_ERROR "Expected ILCPL tests in ${build_dir}: ${out}")
     endif()
   elseif(out MATCHES "ilcpl\\.")

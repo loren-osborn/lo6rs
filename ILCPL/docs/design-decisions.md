@@ -12,8 +12,8 @@ is required. Proposed policies are not silently promoted to requirements.
 | 2 | Native type coverage | Iterative; extend structural representation through concrete tests. |
 | 3 | Identity and normalized names | B1 implements exact template-based identity within one linked program, independent of RTTI and names. Recursive pointer/reference/cv registration is implemented in B2; B3 implements explicit leaf names and normalized pointer/reference/cv lookup. Cross-shared-library identity, aliases and extended grammar remain. No new dependency; any temporary dependency needs separate approval. |
 | 4 | Automatic registration | Agreed; recursively register constituent types, without implicitly exposing members. |
-| 5 | Boundary values | Basic categories agreed; defer void, undefined and omitted-argument details until required. |
-| 6 | Numeric capabilities | Agreed; bindings describe their values and preferences without engine-specific logic in the core. |
+| 5 | Boundary values | B4 implements direct primitive and enum values; defer void, undefined and omitted-argument details until required. |
+| 6 | Numeric capabilities | B4 implements binding-provided category, signedness and optional width preferences without engine-specific core logic. |
 | 7 | Numeric width preferences | Iterative; avoid unnecessary narrowing, prefer meaningful source widths, then conventional native widths. Resolve equally viable signedness, integral and floating alternatives in tests. |
 | 8 | Integer conversion tolerance | Fixed configurable 1/256 agreed; inclusive boundary is the initial proposal. No magnitude scaling. |
 | 9 | Other numeric conversions | Iterative; precision loss, special values, Boolean/enum semantics and range boundaries. |

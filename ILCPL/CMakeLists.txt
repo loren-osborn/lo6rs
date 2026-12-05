@@ -41,6 +41,7 @@ if(ILCPL_BUILD_TESTS AND (NOT ilcpl_standalone OR BUILD_TESTING))
   ilcpl_add_contract_test(type_identity tests/type_identity.cpp tests/type_identity_other.cpp)
   ilcpl_add_contract_test(type_catalog tests/type_catalog.cpp)
   ilcpl_add_contract_test(type_names tests/type_names.cpp)
+  ilcpl_add_contract_test(boundary_values tests/boundary_values.cpp)
   if(ILCPL_BUILD_CONTRACT_TESTS)
     add_test(NAME ilcpl.build_contract
       COMMAND "${CMAKE_COMMAND}"

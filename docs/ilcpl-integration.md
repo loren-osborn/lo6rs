@@ -61,3 +61,11 @@ For languages without enumerated types, the initial conversion policy accepts
 declared symbolic names (both human-readable and internal names) and valid
 native numeric values, preferring the human-readable name on output. ILCPL
 can carry that metadata without depending on LO6RS wire conventions.
+
+## Test integration
+
+When LO6RS tests are enabled, its CMake project builds ILCPL test targets and
+registers the ILCPL suites with the same CTest run (`make test` and CI).
+The isolated build-contract test is included. Ordinary LO6RS consumers with
+tests disabled do not configure ILCPL yet; the production dependency will
+be introduced during Phase D.
