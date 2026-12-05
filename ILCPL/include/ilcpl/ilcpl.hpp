@@ -10,6 +10,7 @@
 #include <ilcpl/native_objects.hpp>
 #include <ilcpl/native_classes.hpp>
 #include <ilcpl/callables.hpp>
+#include <ilcpl/shared_state.hpp>
 
 /// Interlanguage Call Portability Layer.
 namespace ilcpl {}

@@ -108,6 +108,11 @@ behind an introspectable native interface. See the [class contract](docs/native-
 callables, named lookup and checked native-to-script calls. See the
 [callable and error contract](docs/callables.md).
 
+## Shared application state
+
+`SharedState` lets cooperating bindings exchange retained native objects,
+callables and primitive values. See the [shared state contract](docs/shared-state.md).
+
 ## Design and development
 
 - [Design contract](docs/design-contract.md): agreed requirements and boundaries.

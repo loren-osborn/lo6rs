@@ -24,10 +24,10 @@ is required. Proposed policies are not silently promoted to requirements.
 | 14 | Default arguments | Agreed; reject ambiguous calls, not merely the presence of legal declarations. |
 | 15 | Explicit native type selection | B7 supports checked explicit primitive casts by template type or runtime TypeId; binding syntax remains deferred. |
 | 16 | Handle identity | Agreed; globally unique non-reused IDs within a running instance; scope visibility separately. |
-| 17 | Ownership and state | Hybrid ownership/execution state agreed; borrowed lifetimes, cycles, shared state scope and destruction scheduling require tests. |
+| 17 | Ownership and state | C1 implements owned/shared/explicitly invalidated borrowed handles and outermost-call collection. C7 provides opt-in shared values; real engine finalizers, cross-engine qualification and cycles remain. |
 | 18 | Value/reference semantics | Preserve native semantics internally; advanced smart-pointer and move-only transfer deferred until required. |
-| 19 | Mutable primitive references | Wrapper/storage approach agreed in principle; detailed binding behavior deferred. |
-| 20 | Proxy reflection | Agreed; native representation opaque, exposed structure visible, read-only class information, automatic lifetime management. Reserved name collisions and reflection conventions remain. |
+| 19 | Mutable primitive references | C2 accepts native cell handles for mutable references; real binding syntax and advanced ownership transfer remain. |
+| 20 | Proxy reflection | C3 exposes exact-type class metadata, one method per overload group, properties and reserved read-only class fallback. Binding-specific reflection and inheritance remain. |
 | 21 | Callable identity | C4 implements named directory lookup on every call and retained callable identities; actual engine lookup and rooting remain C6. |
 | 22 | First-class callables | Agreed; distinguish callable wrappers from raw native function pointers. |
 | 23 | Returns | Agreed; same general conversion policies as arguments; no return-type overload selection. |

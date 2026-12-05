@@ -49,6 +49,7 @@ if(ILCPL_BUILD_TESTS AND (NOT ilcpl_standalone OR BUILD_TESTING))
   ilcpl_add_contract_test(native_objects tests/native_objects.cpp)
   ilcpl_add_contract_test(native_classes tests/native_classes.cpp)
   ilcpl_add_contract_test(callables tests/callables.cpp)
+  ilcpl_add_contract_test(shared_state tests/shared_state.cpp)
   if(ILCPL_BUILD_CONTRACT_TESTS)
     add_test(NAME ilcpl.build_contract
       COMMAND "${CMAKE_COMMAND}"
