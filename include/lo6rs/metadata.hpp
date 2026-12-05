@@ -58,7 +58,7 @@ class CSnapshot {
     CNode& make(const CName& n, std::string k, CNode& parent) {
         return make(std::string(n.m_programmatic), std::string(n.m_human), std::move(k), &parent);
     }
-    static std::string kind_name(TypeKind k) {
+    static std::string kindName(TypeKind k) {
         switch (k) {
         case TypeKind::VALUE:
             return "value";
@@ -96,7 +96,7 @@ class CSnapshot {
         return "unknown";
     }
     void type(const CType& t, CNode& parent) {
-        auto& n = make("type", kind_name(t.kind()), "type", &parent);
+        auto& n = make("type", kindName(t.kind()), "type", &parent);
         n.m_details = {"native size: " + std::to_string(t.size()),
                      "alignment: " + std::to_string(t.alignment()),
                      "nullable: " + std::string(t.nullable() ? "yes" : "no"),
@@ -138,7 +138,7 @@ class CSnapshot {
         }
     }
 
-    void recovered_attributes(const RecoveredMetadata& values, MetadataTarget target,
+    void recoveredAttributes(const RecoveredMetadata& values, MetadataTarget target,
                               CNode& parent) {
         for (auto& entry : values) {
             auto definition = metadata_schema().find(entry.m_source.m_key, target);
@@ -279,7 +279,7 @@ public:
         if (auto cls = data->m_pUnknownClass) {
             for (auto& key : cls->m_missingRequiredMetadata)
                 node.m_details.push_back("missing required metadata: " + std::string(key));
-            recovered_attributes(cls->m_metadata, MetadataTarget::CLASS_DEFINITION, node);
+            recoveredAttributes(cls->m_metadata, MetadataTarget::CLASS_DEFINITION, node);
         }
         for (auto& property : set.m_properties) {
             auto property_name = std::string(property.m_name);
@@ -288,7 +288,7 @@ public:
                                     std::to_string(property.m_observedInstances));
             for (auto& key : property.m_missingRequiredMetadata)
                 field.m_details.push_back("missing required metadata: " + std::string(key));
-            recovered_attributes(property.m_metadata, MetadataTarget::PROPERTY, field);
+            recoveredAttributes(property.m_metadata, MetadataTarget::PROPERTY, field);
             if (property.m_pSuggestedType)
                 type(*property.m_pSuggestedType, field);
         }

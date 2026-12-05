@@ -96,7 +96,7 @@ inline void CSession::editCompositeText(std::string_view name, std::istream& inp
     for (auto pP : c.m_components)
         values.push_back(
             pP->type().readValue(input, pP->address(inspect()), readableFormat(), context()));
-    require_end(input);
+    requireEnd(input);
     editComposite(name, values, validate);
 }
 
@@ -120,7 +120,7 @@ inline bool CSession::editCompositeInteractively(std::string_view name, CBackend
         std::istringstream in(*input);
         values.push_back(
             pP->type().readValue(in, pP->address(inspect()), readableFormat(), context()));
-        require_end(in);
+        requireEnd(in);
     }
     editComposite(name, values);
     return true;

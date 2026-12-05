@@ -120,10 +120,10 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
             if (i != fields.end()) {
                 seen[static_cast<std::size_t>(i - fields.begin())] = true;
                 stage(*i, s);
-            } else if (*key == dynamic_section_name && dynamic_property_schema()) {
+            } else if (*key == DYNAMIC_SECTION_NAME && dynamic_property_schema()) {
                 dynamic = detail::read_dynamic_section(s, f, c);
             } else {
-                if (*key == dynamic_section_name && field_policy != UnknownFieldPolicy::PRESERVE)
+                if (*key == DYNAMIC_SECTION_NAME && field_policy != UnknownFieldPolicy::PRESERVE)
                     throw CError("dynamic property section requires enabled title mode or explicit "
                                 "opaque preservation");
                 if (field_policy == UnknownFieldPolicy::REJECT)
@@ -155,7 +155,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
         auto read_field = [&](const detail::CBoundField& field) {
             f.m_pFieldRead(s, field.m_name);
             if (binary)
-                binary->read_payload(s, c, [&](std::istream& source) { stage(field, source); });
+                binary->readPayload(s, c, [&](std::istream& source) { stage(field, source); });
             else
                 stage(field, s);
             f.m_pFieldEndRead(s);
@@ -180,7 +180,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                         }
                         unknown.emplace_back(name, binary->captureOpaque(s, c));
                     } else
-                        binary->skip_payload(s, c);
+                        binary->skipPayload(s, c);
                 } else
                     read_field(*it);
             }
@@ -188,9 +188,9 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
             for (auto& field : fields)
                 read_field(field);
         if (dynamic_property_schema()) {
-            f.m_pFieldRead(s, dynamic_section_name);
+            f.m_pFieldRead(s, DYNAMIC_SECTION_NAME);
             if (binary)
-                binary->read_payload(s, c, [&](std::istream& source) {
+                binary->readPayload(s, c, [&](std::istream& source) {
                     dynamic = detail::read_dynamic_section(source, f, c);
                 });
             else

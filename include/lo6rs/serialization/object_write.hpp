@@ -38,7 +38,7 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
         }
         memory::UnorderedSet<std::string_view> keys;
         for (auto& p : generic->m_properties) {
-            if (dynamic_property_schema() && p.m_key == dynamic_section_name)
+            if (dynamic_property_schema() && p.m_key == DYNAMIC_SECTION_NAME)
                 throw CError("opaque field uses reserved dynamic section name");
             for (auto& entry : o.dynamicProperties())
                 if (entry.m_key == p.m_key)
@@ -77,7 +77,7 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
         for (auto& p : generic->m_properties)
             count_field(p.m_key);
     if (dynamic_section)
-        count_field(dynamic_section_name);
+        count_field(DYNAMIC_SECTION_NAME);
     const auto* layout = generic && generic->m_format == f.m_id && generic->m_schema == schema &&
                                  generic->m_layout && f.m_pFieldLayout
                              ? &*generic->m_layout
@@ -205,7 +205,7 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
             if (!opaque_emitted[i])
                 write_generic(generic->m_properties[i]);
     if (dynamic_section) {
-        start_field(dynamic_section_name, {}, false);
+        start_field(DYNAMIC_SECTION_NAME, {}, false);
         if (binary)
             binary->writePayload(s, c, [&](std::ostream& target) {
                 detail::write_dynamic_section(target, o, f, c);

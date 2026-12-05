@@ -38,7 +38,7 @@ inline void CSession::editBitfieldText(std::string_view n, std::string_view memb
     auto& field = p.type().bitfieldMember(member);
     std::istringstream in{std::string(text)};
     auto next = field.m_pType->readDefault(in, readableFormat(), context());
-    require_end(in);
+    requireEnd(in);
     editBitfield(n, member, next);
 }
 
@@ -134,7 +134,7 @@ inline void CSession::editPathText(std::string_view n, std::span<const std::size
     auto [type, value] = locatePath(n, path);
     std::istringstream in{std::string(text)};
     auto next = type->readValue(in, value, readableFormat(), context());
-    require_end(in);
+    requireEnd(in);
     editPath(n, path, next);
 }
 
@@ -148,7 +148,7 @@ inline void CSession::insertPathText(std::string_view n, std::span<const std::si
         throw std::invalid_argument("not a collection");
     std::istringstream in{std::string(text)};
     auto next = pElement->readDefault(in, readableFormat(), context());
-    require_end(in);
+    requireEnd(in);
     insertPath(n, path, index, next);
 }
 } // namespace lo6rs::editor

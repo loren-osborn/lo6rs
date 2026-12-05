@@ -55,7 +55,7 @@ inline void configure_dynamic_properties(CDynamicPropertySchema schema) {
         throw std::logic_error("dynamic property mode already configured");
     storage.emplace(std::move(schema));
 }
-inline constexpr std::string_view dynamic_section_name = "Dynamic Properties";
+inline constexpr std::string_view DYNAMIC_SECTION_NAME = "Dynamic Properties";
 struct CDynamicProperty {
     memory::String m_key, m_tag;
     CRuntimeValue m_value;
@@ -85,7 +85,7 @@ public:
         auto pSchema = dynamic_property_schema();
         if (!pSchema)
             throw std::logic_error("dynamic property mode disabled");
-        if (key.empty() || key == dynamic_section_name || locate(key) != m_entries.end())
+        if (key.empty() || key == DYNAMIC_SECTION_NAME || locate(key) != m_entries.end())
             throw std::invalid_argument("empty, reserved or duplicate dynamic property name");
         auto& type = pSchema->require(tag);
         m_entries.push_back({memory::String(key), type.m_tag, CRuntimeValue(type.m_pType, value)});
@@ -108,7 +108,7 @@ public:
             throw std::out_of_range("unknown dynamic property");
         if (key == replacement)
             return;
-        if (replacement.empty() || replacement == dynamic_section_name ||
+        if (replacement.empty() || replacement == DYNAMIC_SECTION_NAME ||
             locate(replacement) != m_entries.end())
             throw std::invalid_argument("empty, reserved or duplicate dynamic property name");
         p->m_key = memory::String(replacement);

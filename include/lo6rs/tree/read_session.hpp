@@ -108,7 +108,7 @@ public:
     CTreeReadSession(const CTreeReadSession&) = delete;
     CTreeReadSession& operator=(const CTreeReadSession&) = delete;
 
-    TreeUnknownBases& unknown_bases() noexcept {
+    TreeUnknownBases& unknownBases() noexcept {
         return m_unknownBases;
     }
     void install(CContext& c, bool discovered = false) {

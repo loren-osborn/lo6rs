@@ -65,7 +65,7 @@ int main() {
                 auto& e = model[i];
                 CHECK(l.validId(i) != e.deleted);
                 CHECK(l.resident(i) == e.resident);
-                CHECK(l.count(i) == (e.deleted ? deleted_refcount : expected[i]));
+                CHECK(l.count(i) == (e.deleted ? DELETED_REFCOUNT : expected[i]));
                 if (e.resident)
                     ++resident;
             }

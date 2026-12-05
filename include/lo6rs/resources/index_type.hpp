@@ -25,7 +25,7 @@ public:
     }
     void validate(const void* pP) const override {
         auto i = static_cast<const Ref*>(pP)->index();
-        if (i == null_resource_index && Ref::nullable)
+        if (i == NULL_RESOURCE_INDEX && Ref::nullable)
             return;
         if (!Ref::accessor().validId(i))
             throw std::out_of_range("invalid resource reference");

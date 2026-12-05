@@ -9,25 +9,25 @@
 
 namespace lo6rs::serialization::binary_detail {
 enum class DocumentMode { GRAPH, TREE, FOREST, DIRECT_OBJECT };
-inline constexpr std::uint32_t graph_flag = 1u << 7;
-inline constexpr std::uint32_t dynamic_vocabulary_flag = 1u << 8;
-inline constexpr std::uint32_t address_identity_flag = 1u << 12;
-inline constexpr std::uint32_t legacy_resource_flag = 1u << 13;
-inline constexpr std::uint32_t direct_object_flag = 1u << 25;
+inline constexpr std::uint32_t GRAPH_FLAG = 1u << 7;
+inline constexpr std::uint32_t DYNAMIC_VOCABULARY_FLAG = 1u << 8;
+inline constexpr std::uint32_t ADDRESS_IDENTITY_FLAG = 1u << 12;
+inline constexpr std::uint32_t LEGACY_RESOURCE_FLAG = 1u << 13;
+inline constexpr std::uint32_t DIRECT_OBJECT_FLAG = 1u << 25;
 inline std::uint32_t flags(const CBinaryConfiguration& f, DocumentMode mode, const CContext& c,
                            bool has_dynamic_vocabulary) {
     const bool graph = mode == DocumentMode::GRAPH;
     // Stable bit assignments within revision 1. Evolution policy is reader-local.
     return static_cast<std::uint32_t>(f.m_strings) | (static_cast<std::uint32_t>(f.m_indices) << 3) |
            (static_cast<std::uint32_t>(f.m_schemas) << 4) |
-           (static_cast<std::uint32_t>(f.m_framing) << 6) | (graph ? graph_flag : 0u) |
-           (has_dynamic_vocabulary ? dynamic_vocabulary_flag : 0u) |
+           (static_cast<std::uint32_t>(f.m_framing) << 6) | (graph ? GRAPH_FLAG : 0u) |
+           (has_dynamic_vocabulary ? DYNAMIC_VOCABULARY_FLAG : 0u) |
            (static_cast<std::uint32_t>(f.m_collectionCounts) << 9) |
            (static_cast<std::uint32_t>(f.m_integers) << 10) |
            (static_cast<std::uint32_t>(f.m_references) << 11) |
-           (graph && c.m_objectIdentity == ObjectIdentityEncoding::ADDRESS32 ? address_identity_flag
+           (graph && c.m_objectIdentity == ObjectIdentityEncoding::ADDRESS32 ? ADDRESS_IDENTITY_FLAG
                                                                             : 0u) |
-           (c.m_legacyResourceNameDomain ? legacy_resource_flag : 0u) |
+           (c.m_legacyResourceNameDomain ? LEGACY_RESOURCE_FLAG : 0u) |
            (static_cast<std::uint32_t>(f.m_stringOffsets) << 14) |
            (static_cast<std::uint32_t>(f.representation(BinaryStringRole::CLASS_NAME)) << 15) |
            (static_cast<std::uint32_t>(f.representation(BinaryStringRole::SCHEMA)) << 17) |
@@ -35,7 +35,7 @@ inline std::uint32_t flags(const CBinaryConfiguration& f, DocumentMode mode, con
            (static_cast<std::uint32_t>(f.representation(BinaryStringRole::RESOURCE_NAME)) << 21) |
            (std::uint32_t(f.customComponents()) << 23) |
            (std::uint32_t(!f.m_extraSections.empty()) << 24) |
-           (mode == DocumentMode::DIRECT_OBJECT ? direct_object_flag : 0u);
+           (mode == DocumentMode::DIRECT_OBJECT ? DIRECT_OBJECT_FLAG : 0u);
 }
 /// Borrowed compiled section layout; does not own native object reconstruction.
 struct CDocumentTransport {
@@ -102,12 +102,12 @@ struct CDocumentTransport {
         if (header.m_offsets.size() != 3 + m_configuration.m_extraSections.size())
             throw CError("binary header offset inventory mismatch");
         const auto flags = header.m_flags;
-        if ((flags & graph_flag) && (flags & direct_object_flag))
+        if ((flags & GRAPH_FLAG) && (flags & DIRECT_OBJECT_FLAG))
             throw CError("invalid binary document mode");
         // Inspection has no native graph/identity/schema context. All other
         // representation bits are still checked against the compiled profile.
-        constexpr auto inspect_bits = graph_flag | direct_object_flag | dynamic_vocabulary_flag |
-                                      address_identity_flag | legacy_resource_flag;
+        constexpr auto inspect_bits = GRAPH_FLAG | DIRECT_OBJECT_FLAG | DYNAMIC_VOCABULARY_FLAG |
+                                      ADDRESS_IDENTITY_FLAG | LEGACY_RESOURCE_FLAG;
         if ((flags ^ expected_flags) & ~(inspect ? inspect_bits : 0u))
             throw CError("binary document configuration or mode mismatch");
         const auto& offsets = header.m_offsets;
@@ -122,7 +122,7 @@ struct CDocumentTransport {
             auto end = j + 1 == m_layout.m_slots.size() ? total : offsets[m_layout.m_slots[j + 1]];
             if (offsets[i] != cursor || end < cursor || end > total ||
                 (end == cursor && i < 3 &&
-                 !(allow_empty_objects && i == 2 && !(flags & graph_flag))))
+                 !(allow_empty_objects && i == 2 && !(flags & GRAPH_FLAG))))
                 throw CError("invalid binary section offsets");
             sizes[i] = static_cast<std::size_t>(end - cursor);
             cursor = end;

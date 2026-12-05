@@ -18,16 +18,16 @@ template <auto Accessor, bool Nullable = false, class OwnerTag = void> class CRe
     using List = std::remove_reference_t<decltype(Accessor())>;
     static_assert(dependency_allowed<OwnerTag, typename List::tag>,
                   "undeclared resource list dependency");
-    std::int32_t m_index = null_resource_index;
+    std::int32_t m_index = NULL_RESOURCE_INDEX;
     static void retain(std::int32_t i) {
-        if (i == null_resource_index) {
+        if (i == NULL_RESOURCE_INDEX) {
             if constexpr (!Nullable)
                 throw std::invalid_argument("nonnullable resource index");
         } else
             Accessor().retain(i);
     }
     void release() noexcept {
-        if (m_index != null_resource_index) {
+        if (m_index != NULL_RESOURCE_INDEX) {
             try {
                 Accessor().release(m_index);
             } catch (...) {
@@ -44,14 +44,14 @@ public:
     static constexpr bool nullable = Nullable;
     static constexpr auto accessor = Accessor;
     using tag = typename List::tag;
-    CResourceIndex() : CResourceIndex(Nullable ? null_resource_index : 0) {}
+    CResourceIndex() : CResourceIndex(Nullable ? NULL_RESOURCE_INDEX : 0) {}
     explicit CResourceIndex(std::int32_t i) {
         retain(i);
         m_index = i;
     }
     CResourceIndex(const CResourceIndex& other) : CResourceIndex(other.m_index) {}
     CResourceIndex(CResourceIndex&& other) noexcept
-        : m_index(std::exchange(other.m_index, null_resource_index)) {}
+        : m_index(std::exchange(other.m_index, NULL_RESOURCE_INDEX)) {}
     ~CResourceIndex() {
         release();
     }
@@ -62,7 +62,7 @@ public:
         return m_index;
     }
     explicit operator bool() const noexcept {
-        return m_index != null_resource_index;
+        return m_index != NULL_RESOURCE_INDEX;
     }
     const CName& name() const {
         return Accessor().itemName(m_index);
@@ -88,7 +88,7 @@ public:
         bool retained = false, entered = false;
         try {
             if (old == next) {
-                if (old == null_resource_index) {
+                if (old == NULL_RESOURCE_INDEX) {
                     if constexpr (!Nullable)
                         throw std::invalid_argument("nonnullable resource index");
                 } else if (!Accessor().validId(old) || !Accessor().count(old))
@@ -99,12 +99,12 @@ public:
                 throw std::logic_error("reentrant resource setter");
             active_indices.push_back(this);
             entered = true;
-            if (old != null_resource_index && (!Accessor().validId(old) || !Accessor().count(old)))
+            if (old != NULL_RESOURCE_INDEX && (!Accessor().validId(old) || !Accessor().count(old)))
                 throw std::logic_error("invalid old resource retention");
             retain(next);
-            retained = next != null_resource_index;
+            retained = next != NULL_RESOURCE_INDEX;
             std::invoke(std::forward<Callback>(callback), std::as_const(*this), old, next);
-            if (old != null_resource_index)
+            if (old != NULL_RESOURCE_INDEX)
                 Accessor().release(old);
             m_index = next;
             active_indices.pop_back();

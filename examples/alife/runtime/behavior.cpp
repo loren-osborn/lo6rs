@@ -57,7 +57,7 @@ void allow_behavior_types(scripting::CClassDeclarations& declarations) {
 BehaviorHost::BehaviorHost(bool javascript)
     : declarations_(m_pSession, resolver(javascript, m_pSession)) {
     using namespace scripting;
-    declarations_.allow_base(Creature::staticClassInfo());
+    declarations_.allowBase(Creature::staticClassInfo());
     allow_behavior_types(declarations_);
 }
 const CClassInfo& BehaviorHost::ensure(const BehaviorDefinition& definition) {

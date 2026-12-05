@@ -129,7 +129,7 @@ private:
     }
     CEntry& live(std::int32_t i) const {
         auto& e = slot(i);
-        if (e.m_count == deleted_refcount)
+        if (e.m_count == DELETED_REFCOUNT)
             throw std::out_of_range("deleted resource index");
         return e;
     }
@@ -142,7 +142,7 @@ private:
             return false;
         return a < b;
     }
-    void check_mutation() const {
+    void checkMutation() const {
         catalog_detail::check_mutation();
         if (m_purging)
             throw std::logic_error("resource catalog mutation during purge");
@@ -209,7 +209,7 @@ public:
                                 : catalog_detail::permits_tag(t, typename Tag::dependencies{});
     }
     void seal() {
-        check_mutation();
+        checkMutation();
         m_sealed = true;
     }
     bool sealed() const noexcept {
@@ -233,10 +233,10 @@ public:
     }
     bool validId(std::int32_t i) const noexcept override {
         return i >= 0 && static_cast<std::size_t>(i) < m_entries.size() &&
-               m_entries[i]->m_count != deleted_refcount;
+               m_entries[i]->m_count != DELETED_REFCOUNT;
     }
     bool deleted(std::int32_t i) const {
-        return slot(i).m_count == deleted_refcount;
+        return slot(i).m_count == DELETED_REFCOUNT;
     }
     const CName& itemName(std::int32_t i) const override {
         return live(i).m_name;
@@ -277,7 +277,7 @@ public:
     /// A failed registration leaves live names and reserved slots unchanged.
     std::int32_t append(CName n, Loader load) {
         n.validate();
-        check_mutation();
+        checkMutation();
         if (m_sealed && !Dynamic)
             throw std::logic_error("sealed static resource list");
         if (!load)
@@ -312,7 +312,7 @@ public:
     void erase(std::int32_t i)
         requires Dynamic
     {
-        check_mutation();
+        checkMutation();
         auto& e = live(i);
         if (e.m_count || e.m_loading)
             throw std::logic_error("resource still referenced or loading");
@@ -326,7 +326,7 @@ public:
         }
         m_names.retire(e.m_name, i);
         e.m_load = {};
-        e.m_count = deleted_refcount;
+        e.m_count = DELETED_REFCOUNT;
     }
     void retain(std::int32_t i) override {
         catalog_detail::check_dependency(*this);

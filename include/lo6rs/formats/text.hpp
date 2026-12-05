@@ -120,7 +120,7 @@ struct CText : CLegacyText {
         s >> std::ws;
     }
     static const CInlineGraphFraming& inlineGraphCodec();
-    static void write_generic(std::ostream&, const CGenericValue&, const CContext&);
+    static void writeGeneric(std::ostream&, const CGenericValue&, const CContext&);
 };
 namespace detail {
 inline const CTextSyntax& text_syntax(const CContext& c) {

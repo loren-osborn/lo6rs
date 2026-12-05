@@ -1440,3 +1440,22 @@ Remaining work, in dependency order:
 
 The formatter, Doxygen, and clang-tidy were not installed in this environment.
 The current commit is a development checkpoint, not a CI-qualified release.
+
+## Compiled-document methods and shared constants
+
+The compiled binary, stream and document format methods now use lowerCamelCase
+(including strict/permissive template variants). Namespace serialization free
+functions retain lower_snake_case. Binary session string/payload methods,
+resource mutation guards, editor stream completion, metadata snapshot methods,
+script class declarations and the format `writeGeneric` customization and its
+capability probe were migrated together. The distinctive binary flag, resource
+sentinel, exact-integer and dynamic-section constants now use UPPER_SNAKE_CASE.
+Explicit registered strings and integer flag/sentinel values are unchanged.
+
+A fresh GCC 14 CMake build (core, optional LO6RS SDKs disabled) completed all
+117 steps for the eight selected targets. All eight CTest entries passed:
+configured binary, stream components, stream profiles, editor, catalogs,
+unknown framed values, metadata contract, and script class declarations.
+The 68 modified C++ source/header files retain their explicit literal
+sequences. All eight public naming guard tests and four policy-sync tests
+passed, as did both checks. The full build and CI matrix are not qualified.

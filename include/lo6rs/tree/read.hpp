@@ -20,7 +20,7 @@ read_tree(std::istream& s, const CFormat& f, const CContext& options = {},
     if (detail::tree_discovery_supported(f, options)) {
         detail::CTreeDiscovery discovery(f, options);
         captured = discovery.captureRoot(in, expected);
-        discovery.finish(session.unknown_bases());
+        discovery.finish(session.unknownBases());
     }
     session.install(c, captured.has_value());
     std::shared_ptr<CObject> pRoot;
@@ -72,7 +72,7 @@ read_tree_section(std::istream& s, std::size_t byte_count, const CFormat& f,
             throw CError("tree section reader made no progress");
     }
     if (discovery) {
-        discovery->finish(session.unknown_bases());
+        discovery->finish(session.unknownBases());
         discovery.reset();
         session.install(c, true);
         for (auto& bytes : captured) {

@@ -31,8 +31,8 @@ void empty_auxiliary_sections() {
         config.m_sectionOrder = order;
         CCompiledBinaryFormat f(config);
         std::stringstream out;
-        f.write_graph(out, a);
-        auto graph = f.read_graph_strict(out);
+        f.writeGraph(out, a);
+        auto graph = f.readGraphStrict(out);
         check(dynamic_cast<CRecord&>(graph.root()));
         std::istringstream metadata(out.str());
         CHECK(f.inspect(metadata).m_extraSectionOffsets.contains("empty"));

@@ -27,12 +27,12 @@ struct CPurgingScope {
     }
 };
 inline std::uint32_t increment_count(std::uint32_t count) {
-    if (count >= deleted_refcount - 1)
+    if (count >= DELETED_REFCOUNT - 1)
         throw std::overflow_error("resource reference overflow or deleted entry");
     return count + 1;
 }
 inline std::uint32_t decrement_count(std::uint32_t count) {
-    if (!count || count == deleted_refcount)
+    if (!count || count == DELETED_REFCOUNT)
         throw std::logic_error("resource reference underflow or deleted entry");
     return count - 1;
 }

@@ -165,11 +165,11 @@ int main() {
         CHECK(!c.resident(during_load));
         auto undeclared = top.validId(1);
         CHECK(!undeclared);
-        CHECK(catalog_detail::increment_count(deleted_refcount - 2) == deleted_refcount - 1);
-        THROWS(catalog_detail::increment_count(deleted_refcount - 1));
-        THROWS(catalog_detail::increment_count(deleted_refcount));
+        CHECK(catalog_detail::increment_count(DELETED_REFCOUNT - 2) == DELETED_REFCOUNT - 1);
+        THROWS(catalog_detail::increment_count(DELETED_REFCOUNT - 1));
+        THROWS(catalog_detail::increment_count(DELETED_REFCOUNT));
         THROWS(catalog_detail::decrement_count(0));
-        THROWS(catalog_detail::decrement_count(deleted_refcount));
+        THROWS(catalog_detail::decrement_count(DELETED_REFCOUNT));
         std::cout << "catalog graph model PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

@@ -7,26 +7,26 @@ void tree_and_errors() {
     tree.embedded.name = "embedded";
     auto& f = default_binary_format();
     std::ostringstream out;
-    f.write_tree(out, tree);
+    f.writeTree(out, tree);
     auto bytes = out.str();
     std::istringstream in(bytes);
-    auto root = std::dynamic_pointer_cast<TreeRoot>(f.read_tree(in));
+    auto root = std::dynamic_pointer_cast<TreeRoot>(f.readTree(in));
     CHECK(root && root->embedded.name == "embedded" &&
           root->child->classInfo().name().m_programmatic == "Entry");
     CHECK(root->child->number == -1234 && !root->empty);
     THROWS(load_graph(f, bytes)); // tree/graph mode mismatch
     tree.empty = tree.child;
     std::ostringstream rejected;
-    THROWS(f.write_tree(rejected, tree));
+    THROWS(f.writeTree(rejected, tree));
     CHECK(rejected.str().empty());
     tree.empty.reset();
     tree.embedded.next = dynamic_cast<CEntry*>(tree.child.get());
-    THROWS(f.write_tree(rejected, tree));
+    THROWS(f.writeTree(rejected, tree));
     CHECK(rejected.str().empty());
     tree.embedded.next = nullptr;
     auto packed = CCompiledBinaryFormat(CBinaryConfiguration::packed());
     std::ostringstream packed_out, old_out;
-    packed.write_tree(packed_out, tree);
+    packed.writeTree(packed_out, tree);
     write_tree(old_out, tree, format<CBinary>());
     CHECK(packed_out.str() == old_out.str());
     CEntry a;
@@ -61,7 +61,7 @@ void tree_and_errors() {
     CContext low;
     low.m_maxGraphBytes = graph.size() - 1;
     THROWS(load_graph(f, graph, low));
-    THROWS(f.write_graph(rejected, a, low));
+    THROWS(f.writeGraph(rejected, a, low));
     CHECK(rejected.str().empty());
     low = {};
     low.m_maxString = 2;

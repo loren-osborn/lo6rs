@@ -217,15 +217,15 @@ inline const CInlineGraphFraming& CText::inlineGraphCodec() {
         }};
     return codec;
 }
-inline void CText::write_generic(std::ostream& out, const CGenericValue& value, const CContext& c) {
+inline void CText::writeGeneric(std::ostream& out, const CGenericValue& value, const CContext& c) {
     if (!c.m_writeOpaqueGraphReference) {
-        CLegacyText::write_generic(out, value, c);
+        CLegacyText::writeGeneric(out, value, c);
         return;
     }
     // Retain existing generic-value validation, then expand only reserved
     // class/address pairs through the graph's identity-aware writer.
     std::ostringstream checked;
-    CLegacyText::write_generic(checked, value, c);
+    CLegacyText::writeGeneric(checked, value, c);
     std::istringstream in(checked.str());
     detail::CMergeGraphScanner(in, c, false).opaque(out);
 }

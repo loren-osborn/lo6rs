@@ -152,8 +152,8 @@ void boundaries() {
     a.next = &b;
     b.next = &a;
     std::stringstream document;
-    custom.write_graph(document, a);
-    auto graph = custom.read_graph_strict(document);
+    custom.writeGraph(document, a);
+    auto graph = custom.readGraphStrict(document);
     auto& r = dynamic_cast<CRecord&>(graph.root());
     CHECK(r.words == a.words && r.samples == a.samples && r.number == a.number &&
           r.next->next == &r);

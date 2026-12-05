@@ -6,14 +6,14 @@ bool binary_document_roundtrip(const lo6rs::CObject& object) {
     using namespace lo6rs::serialization;
     const auto& format = default_binary_format();
     std::stringstream stream;
-    format.write_tree(stream, object);
+    format.writeTree(stream, object);
     const auto bytes = stream.str();
     auto info = format.inspect(stream);
     if (info.size != bytes.size() || info.classes.empty() || stream.rdbuf()->sgetc() != EOF)
         return false;
     std::istringstream input(bytes);
-    auto copy = format.read_tree_strict(input, {}, object.classInfo());
+    auto copy = format.readTreeStrict(input, {}, object.classInfo());
     std::ostringstream output;
-    format.write_tree(output, *copy);
+    format.writeTree(output, *copy);
     return output.str() == bytes && input.rdbuf()->sgetc() == EOF;
 }

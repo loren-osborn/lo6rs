@@ -139,7 +139,7 @@ public:
                 auto found = std::find_if(schema.begin(), schema.end(),
                                           [&](const auto& item) { return item.m_name == field.m_key; });
                 if (found == schema.end()) {
-                    if (field.m_key == dynamic_section_name && dynamic_property_schema()) {
+                    if (field.m_key == DYNAMIC_SECTION_NAME && dynamic_property_schema()) {
                         field.m_scanned = true;
                         scan_dynamic_references(
                             field.m_value, m_format, c,

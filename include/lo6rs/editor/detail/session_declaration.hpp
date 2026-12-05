@@ -42,7 +42,7 @@ class CSession {
     CReflectedPropertyView reflected(std::string_view name) const;
     void requireEditable(const CProperty& p, bool composite = false) const;
     CEditorRegistry::CComposite compositeNamed(std::string_view name) const;
-    static void require_end(std::istream& in);
+    static void requireEnd(std::istream& in);
     /// Stage a complete native-property snapshot before assignment.
     void commit(const CProperty& p, memory::any next, bool composite = false);
     /// Dispatch a reflected edit to native, dynamic or inferred storage.

@@ -55,8 +55,8 @@ void graph_and_schema() {
     // Multiple documents on a non-seekable stream, no session state leaking.
     Nonseekable buf(bytes + old_bytes);
     std::istream stream(&buf);
-    check_graph(g = f.read_graph(stream), a, b);
-    CHECK(f.read_graph(stream).size() == 2 && stream.rdbuf()->sgetc() == EOF);
+    check_graph(g = f.readGraph(stream), a, b);
+    CHECK(f.readGraph(stream).size() == 2 && stream.rdbuf()->sgetc() == EOF);
     CContext addresses;
     addresses.m_objectIdentity = ObjectIdentityEncoding::ADDRESS32;
     auto address_bytes = graph_bytes(f, a, addresses);

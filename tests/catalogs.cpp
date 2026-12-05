@@ -156,7 +156,7 @@ int main() {
             CHECK(o.calls == 2);
         }
         m.erase(b);
-        CHECK(!m.validId(b) && m.deleted(b) && m.count(b) == deleted_refcount);
+        CHECK(!m.validId(b) && m.deleted(b) && m.count(b) == DELETED_REFCOUNT);
         THROWS(m.retain(b));
         THROWS(m.release(b));
         THROWS(m.findId("b"));
@@ -184,7 +184,7 @@ int main() {
             THROWS(rollback.findId("fresh"));
             THROWS(rollback.findCanonicalId("Fresh"));
             THROWS(rollback.append({"new_alias", "Old"}, loader));
-            CHECK(rollback.deleted(old) && rollback.count(old) == deleted_refcount &&
+            CHECK(rollback.deleted(old) && rollback.count(old) == DELETED_REFCOUNT &&
                   rollback.extent() == 2 && rollback.ids() == std::vector<std::int32_t>{other});
             THROWS(rollback.findCanonicalId("Old"));
             THROWS(rollback.findId("new_alias"));

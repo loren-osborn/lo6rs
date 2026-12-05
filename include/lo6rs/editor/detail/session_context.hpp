@@ -67,7 +67,7 @@ inline CEditorRegistry::CComposite CSession::compositeNamed(std::string_view nam
     throw std::out_of_range("unknown composite editor");
 }
 
-inline void CSession::require_end(std::istream& in) {
+inline void CSession::requireEnd(std::istream& in) {
     in >> std::ws;
     if (in.peek() != EOF)
         throw serialization::CError("trailing edit input");

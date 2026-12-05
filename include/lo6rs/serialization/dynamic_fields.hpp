@@ -60,7 +60,7 @@ void read_dynamic_entries(std::istream& in, const CFormat& f, const CContext& c,
         };
         auto key = string_item();
         auto tag = string_item();
-        if (key.empty() || key == dynamic_section_name || !keys.insert(memory::String(key)).second)
+        if (key.empty() || key == DYNAMIC_SECTION_NAME || !keys.insert(memory::String(key)).second)
             throw CError("invalid or duplicate dynamic property name");
         auto type = pSchema->find(tag);
         if (!type)
@@ -88,9 +88,9 @@ inline void check_dynamic_schema(const CClassInfo& cls, const memory::Vector<CBo
     if (!dynamic_property_schema())
         return;
     for (auto& field : fields)
-        if (field.m_name == dynamic_section_name)
+        if (field.m_name == DYNAMIC_SECTION_NAME)
             throw CError("declared field uses reserved dynamic section name");
-    if (declared_property_name(cls, dynamic_section_name))
+    if (declared_property_name(cls, DYNAMIC_SECTION_NAME))
         throw CError("declared property uses reserved dynamic section name");
 }
 } // namespace lo6rs::serialization::detail

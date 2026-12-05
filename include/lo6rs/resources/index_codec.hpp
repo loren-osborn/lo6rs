@@ -38,7 +38,7 @@ template <auto A, bool N, class O, class F> struct CCodec<resources::CResourceIn
                 throw CError("resource reference write failed");
         } else if constexpr (std::same_as<F, CBinary>) {
             if (c.m_pBinaryDocument)
-                c.m_pBinaryDocument->write_string(s, n, c, BinaryStringRole::RESOURCE_NAME);
+                c.m_pBinaryDocument->writeString(s, n, c, BinaryStringRole::RESOURCE_NAME);
             else
                 CCodec<std::string, F>::write(s, n, c);
         } else
@@ -52,7 +52,7 @@ template <auto A, bool N, class O, class F> struct CCodec<resources::CResourceIn
                 throw CError("resource reference read failed or name limit exceeded");
         } else if constexpr (std::same_as<F, CBinary>) {
             n = c.m_pBinaryDocument
-                    ? c.m_pBinaryDocument->read_string(s, c, BinaryStringRole::RESOURCE_NAME)
+                    ? c.m_pBinaryDocument->readString(s, c, BinaryStringRole::RESOURCE_NAME)
                     : CCodec<std::string, F>::read(s, c);
         } else
             n = CCodec<std::string, F>::read(s, c);
@@ -60,7 +60,7 @@ template <auto A, bool N, class O, class F> struct CCodec<resources::CResourceIn
             if constexpr (!N)
                 throw CError("empty nonnullable resource reference");
             else
-                return Ref(resources::null_resource_index);
+                return Ref(resources::NULL_RESOURCE_INDEX);
         }
         return Ref(A().findId(n, useHumanName(c)));
     }

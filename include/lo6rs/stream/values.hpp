@@ -128,7 +128,7 @@ public:
             throw CError("invalid stream integer");
         return bits;
     }
-    void write_string(std::ostream& out, std::string_view value, const CContext& c,
+    void writeString(std::ostream& out, std::string_view value, const CContext& c,
                       StreamStringRole role = StreamStringRole::VALUE) const override {
         if (value.size() > c.m_maxString)
             throw CError("stream string limit exceeded");
@@ -136,7 +136,7 @@ public:
         if (!out)
             throw CError("stream string write failed");
     }
-    std::string read_string(std::istream& in, const CContext& c,
+    std::string readString(std::istream& in, const CContext& c,
                             StreamStringRole role = StreamStringRole::VALUE) const override {
         auto value = m_values.string(role).read(in, c, m_services);
         if (value.size() > c.m_maxString || in.bad() || in.fail())

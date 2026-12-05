@@ -38,7 +38,7 @@ int main(int argc, char** argv) {
             auto name = std::to_string(1000000 + i);
             list.append({name, name}, [i, k] {
                 return std::make_unique<Payload>(i < k ? static_cast<std::int32_t>((i + 1) % k)
-                                                       : null_resource_index);
+                                                       : NULL_RESOURCE_INDEX);
             });
         }
         list.seal();

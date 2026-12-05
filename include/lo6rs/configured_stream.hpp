@@ -129,54 +129,54 @@ public:
     const CStreamConfiguration& configuration() const noexcept {
         return m_configuration;
     }
-    void write_graph(std::ostream& out, const CObject& root, const CContext& c = {}) const {
+    void writeGraph(std::ostream& out, const CObject& root, const CContext& c = {}) const {
         COperation operation(*this, c);
         serialization::write_graph(out, root, *m_pGrammar, operation.m_context);
     }
-    void write_graph(std::ostream& out, const CObjectGraph& root, const CContext& c = {}) const {
+    void writeGraph(std::ostream& out, const CObjectGraph& root, const CContext& c = {}) const {
         COperation operation(*this, c);
         serialization::write_graph(out, root, *m_pGrammar, operation.m_context);
     }
-    CObjectGraph read_graph_strict(std::istream& in, const CContext& c = {}) const {
+    CObjectGraph readGraphStrict(std::istream& in, const CContext& c = {}) const {
         COperation operation(*this, c);
         return serialization::read_graph_strict(in, *m_pGrammar, operation.m_context);
     }
     template <class... Bases>
-    CObjectGraph read_graph_permissive(std::istream& in, const CContext& c = {}) const {
+    CObjectGraph readGraphPermissive(std::istream& in, const CContext& c = {}) const {
         COperation operation(*this, detail::permissive_read_options<Bases...>(c));
         return serialization::read_graph(in, *m_pGrammar, operation.m_context);
     }
-    void write_tree(std::ostream& out, const CObject& root, const CContext& c = {}) const {
+    void writeTree(std::ostream& out, const CObject& root, const CContext& c = {}) const {
         COperation operation(*this, c);
         serialization::write_tree(out, root, *m_pGrammar, operation.m_context);
     }
     std::shared_ptr<CObject>
-    read_tree_strict(std::istream& in, const CContext& c = {},
+    readTreeStrict(std::istream& in, const CContext& c = {},
                      const CClassInfo& expected = CObject::staticClassInfo()) const {
         COperation operation(*this, c);
         return serialization::read_tree_strict(in, *m_pGrammar, operation.m_context, expected);
     }
     template <class... Bases>
     std::shared_ptr<CObject>
-    read_tree_permissive(std::istream& in, const CContext& c = {},
+    readTreePermissive(std::istream& in, const CContext& c = {},
                          const CClassInfo& expected = CObject::staticClassInfo()) const {
         COperation operation(*this, detail::permissive_read_options<Bases...>(c));
         return serialization::read_tree(in, *m_pGrammar, operation.m_context, expected);
     }
-    std::string encode_tree_section(std::span<const CObject* const> roots,
+    std::string encodeTreeSection(std::span<const CObject* const> roots,
                                     const CContext& c = {}) const {
         COperation operation(*this, c);
         return serialization::encode_tree_section(roots, *m_pGrammar, operation.m_context);
     }
     memory::Vector<std::shared_ptr<CObject>>
-    read_tree_section_strict(std::istream& in, std::size_t size, const CContext& c = {},
+    readTreeSectionStrict(std::istream& in, std::size_t size, const CContext& c = {},
                              const CClassInfo& expected = CObject::staticClassInfo()) const {
         COperation operation(*this, detail::strict_read_options(c));
         return serialization::read_tree_section(in, size, *m_pGrammar, operation.m_context, expected);
     }
     template <class... Bases>
     memory::Vector<std::shared_ptr<CObject>>
-    read_tree_section_permissive(std::istream& in, std::size_t size, const CContext& c = {},
+    readTreeSectionPermissive(std::istream& in, std::size_t size, const CContext& c = {},
                                  const CClassInfo& expected = CObject::staticClassInfo()) const {
         COperation operation(*this, detail::permissive_read_options<Bases...>(c));
         return serialization::read_tree_section(in, size, *m_pGrammar, operation.m_context, expected);
@@ -211,7 +211,7 @@ private:
     }
 
 public:
-    void read_object_strict(std::istream& in, std::size_t size, CObject& object,
+    void readObjectStrict(std::istream& in, std::size_t size, CObject& object,
                             const CContext& c = {}) const {
         if (object.classInfo().recoveryOnly() ||
             (object.genericData() && object.genericData()->m_unknownClassName))
@@ -219,7 +219,7 @@ public:
         readObjectBounded(in, size, object, detail::strict_read_options(c));
     }
     template <class... Bases>
-    void read_object_permissive(std::istream& in, std::size_t size, CObject& object,
+    void readObjectPermissive(std::istream& in, std::size_t size, CObject& object,
                                 const CContext& c = {}) const {
         readObjectBounded(in, size, object, detail::permissive_read_options<Bases...>(c));
     }
@@ -264,74 +264,74 @@ public:
         return std::visit(
             [](const auto& p) -> CDocumentConfiguration { return {p.configuration()}; }, m_plan);
     }
-    void write_graph(std::ostream& out, const CObject& root, const CContext& c = {}) const {
-        std::visit([&](const auto& p) { p.write_graph(out, root, c); }, m_plan);
+    void writeGraph(std::ostream& out, const CObject& root, const CContext& c = {}) const {
+        std::visit([&](const auto& p) { p.writeGraph(out, root, c); }, m_plan);
     }
-    void write_graph(std::ostream& out, const CObjectGraph& graph, const CContext& c = {}) const {
-        std::visit([&](const auto& p) { p.write_graph(out, graph, c); }, m_plan);
+    void writeGraph(std::ostream& out, const CObjectGraph& graph, const CContext& c = {}) const {
+        std::visit([&](const auto& p) { p.writeGraph(out, graph, c); }, m_plan);
     }
-    CObjectGraph read_graph_strict(std::istream& in, const CContext& c = {}) const {
-        return std::visit([&](const auto& p) { return p.read_graph_strict(in, c); }, m_plan);
+    CObjectGraph readGraphStrict(std::istream& in, const CContext& c = {}) const {
+        return std::visit([&](const auto& p) { return p.readGraphStrict(in, c); }, m_plan);
     }
-    void write_tree(std::ostream& out, const CObject& root, const CContext& c = {}) const {
-        std::visit([&](const auto& p) { p.write_tree(out, root, c); }, m_plan);
+    void writeTree(std::ostream& out, const CObject& root, const CContext& c = {}) const {
+        std::visit([&](const auto& p) { p.writeTree(out, root, c); }, m_plan);
     }
     std::shared_ptr<CObject>
-    read_tree_strict(std::istream& in, const CContext& c = {},
+    readTreeStrict(std::istream& in, const CContext& c = {},
                      const CClassInfo& expected = CObject::staticClassInfo()) const {
-        return std::visit([&](const auto& p) { return p.read_tree_strict(in, c, expected); },
+        return std::visit([&](const auto& p) { return p.readTreeStrict(in, c, expected); },
                           m_plan);
     }
     template <class... Bases>
-    CObjectGraph read_graph_permissive(std::istream& in, const CContext& c = {}) const {
+    CObjectGraph readGraphPermissive(std::istream& in, const CContext& c = {}) const {
         if (auto pP = std::get_if<CCompiledStreamFormat>(&m_plan))
-            return pP->template read_graph_permissive<Bases...>(in, c);
-        return std::get<CCompiledBinaryFormat>(m_plan).read_graph(
+            return pP->template readGraphPermissive<Bases...>(in, c);
+        return std::get<CCompiledBinaryFormat>(m_plan).readGraph(
             in, detail::permissive_read_options<Bases...>(c));
     }
     template <class... Bases>
     std::shared_ptr<CObject>
-    read_tree_permissive(std::istream& in, const CContext& c = {},
+    readTreePermissive(std::istream& in, const CContext& c = {},
                          const CClassInfo& expected = CObject::staticClassInfo()) const {
         if (auto pP = std::get_if<CCompiledStreamFormat>(&m_plan))
-            return pP->template read_tree_permissive<Bases...>(in, c, expected);
-        return std::get<CCompiledBinaryFormat>(m_plan).read_tree(
+            return pP->template readTreePermissive<Bases...>(in, c, expected);
+        return std::get<CCompiledBinaryFormat>(m_plan).readTree(
             in, detail::permissive_read_options<Bases...>(c), expected);
     }
-    std::string encode_tree_section(std::span<const CObject* const> roots,
+    std::string encodeTreeSection(std::span<const CObject* const> roots,
                                     const CContext& c = {}) const {
-        return std::visit([&](const auto& p) { return p.encode_tree_section(roots, c); }, m_plan);
+        return std::visit([&](const auto& p) { return p.encodeTreeSection(roots, c); }, m_plan);
     }
     memory::Vector<std::shared_ptr<CObject>>
-    read_tree_section_strict(std::istream& in, std::size_t size, const CContext& c = {},
+    readTreeSectionStrict(std::istream& in, std::size_t size, const CContext& c = {},
                              const CClassInfo& expected = CObject::staticClassInfo()) const {
         return std::visit(
-            [&](const auto& p) { return p.read_tree_section_strict(in, size, c, expected); },
+            [&](const auto& p) { return p.readTreeSectionStrict(in, size, c, expected); },
             m_plan);
     }
     template <class... Bases>
     memory::Vector<std::shared_ptr<CObject>>
-    read_tree_section_permissive(std::istream& in, std::size_t size, const CContext& c = {},
+    readTreeSectionPermissive(std::istream& in, std::size_t size, const CContext& c = {},
                                  const CClassInfo& expected = CObject::staticClassInfo()) const {
         if (auto pP = std::get_if<CCompiledStreamFormat>(&m_plan))
-            return pP->template read_tree_section_permissive<Bases...>(in, size, c, expected);
-        return std::get<CCompiledBinaryFormat>(m_plan).read_tree_section(
+            return pP->template readTreeSectionPermissive<Bases...>(in, size, c, expected);
+        return std::get<CCompiledBinaryFormat>(m_plan).readTreeSection(
             in, size, detail::permissive_read_options<Bases...>(c), expected);
     }
 
     std::string encodeObject(const CObject& object, const CContext& c = {}) const {
         return std::visit([&](const auto& p) { return p.encodeObject(object, c); }, m_plan);
     }
-    void read_object_strict(std::istream& in, std::size_t size, CObject& object,
+    void readObjectStrict(std::istream& in, std::size_t size, CObject& object,
                             const CContext& c = {}) const {
-        std::visit([&](const auto& p) { p.read_object_strict(in, size, object, c); }, m_plan);
+        std::visit([&](const auto& p) { p.readObjectStrict(in, size, object, c); }, m_plan);
     }
     template <class... Bases>
-    void read_object_permissive(std::istream& in, std::size_t size, CObject& object,
+    void readObjectPermissive(std::istream& in, std::size_t size, CObject& object,
                                 const CContext& c = {}) const {
         if (auto pP = std::get_if<CCompiledStreamFormat>(&m_plan))
-            return pP->template read_object_permissive<Bases...>(in, size, object, c);
-        std::get<CCompiledBinaryFormat>(m_plan).read_object(
+            return pP->template readObjectPermissive<Bases...>(in, size, object, c);
+        std::get<CCompiledBinaryFormat>(m_plan).readObject(
             in, size, object, detail::permissive_read_options<Bases...>(c));
     }
 };

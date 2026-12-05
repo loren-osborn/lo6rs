@@ -114,7 +114,7 @@ int main() {
         auto good = profile(Invocation::once);
         const auto document = good.encodeObject(source);
         std::istringstream input(document);
-        good.read_object_strict(input, document.size(), destination);
+        good.readObjectStrict(input, document.size(), destination);
         check(destination.value == source.value, "valid Binary frame did not roundtrip");
         for (auto invocation :
              {Invocation::omitted, Invocation::repeated, Invocation::suppress_repetition}) {
@@ -127,7 +127,7 @@ int main() {
             rejects([&] { bad.encodeObject(source); }, "invalid Binary write accepted");
             destination.value = -1;
             std::istringstream malformed(document);
-            rejects([&] { bad.read_object_strict(malformed, document.size(), destination); },
+            rejects([&] { bad.readObjectStrict(malformed, document.size(), destination); },
                     "invalid Binary read accepted");
             check(destination.value == -1, "failed Binary read published a value");
         }
@@ -136,7 +136,7 @@ int main() {
         failing.select(FieldRecord::staticClassInfo(), "failing");
         rejects([&] { bad.encodeObject(source, failing); }, "suppressed Binary write accepted");
         std::istringstream empty(std::string(1, '\0'));
-        rejects([&] { bad.read_object_strict(empty, 1, destination, failing); },
+        rejects([&] { bad.readObjectStrict(empty, 1, destination, failing); },
                 "suppressed Binary read accepted");
         check(destination.value == -1, "suppressed failure published a value");
         auto frame = std::make_shared<TestFrame>(Invocation::suppress_failure);

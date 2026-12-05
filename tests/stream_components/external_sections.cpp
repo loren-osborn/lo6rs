@@ -99,27 +99,27 @@ void external_sections() {
     config.m_pFieldComponent = length_framed_field(network_index32());
     CCompiledBinaryFormat format(config);
     std::stringstream out;
-    format.write_graph(out, a);
+    format.writeGraph(out, a);
     auto bytes = out.str();
-    auto graph = format.read_graph_strict(out);
+    auto graph = format.readGraphStrict(out);
     check(dynamic_cast<CRecord&>(graph.root()));
     std::istringstream metadata(bytes);
     auto info = format.inspect(metadata);
     CHECK(info.m_sectionOffsets[2] < info.m_extraSectionOffsets.at("extra"));
     CHECK(info.m_extraSectionOffsets.at("extra") < info.m_sectionOffsets[1]);
     std::stringstream again;
-    format.write_graph(again, a);
+    format.writeGraph(again, a);
     CHECK(bytes == again.str()); // no stale dictionary state
     for (std::size_t n = 0; n < bytes.size(); ++n) {
         std::istringstream truncated(bytes.substr(0, n));
-        THROWS(format.read_graph_strict(truncated));
+        THROWS(format.readGraphStrict(truncated));
     }
     auto corrupt = bytes;
     // First custom section offset is at byte 48. Make it point into the header.
     for (std::size_t i = 48; i < 56; ++i)
         corrupt[i] = 0;
     std::istringstream invalid_offset(corrupt);
-    THROWS(format.read_graph_strict(invalid_offset));
+    THROWS(format.readGraphStrict(invalid_offset));
     // A dictionary cannot depend on the very objects that require it.
     config.m_extraSections[0] =
         std::make_shared<ExtraDictionary>("extra", memory::Vector<std::string>{"objects"});

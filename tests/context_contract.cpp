@@ -211,8 +211,8 @@ static void document_isolation() {
     rejects([&] { (void)read_graph(input, format<CBinary>(), active); });
     rejects([&] { write_graph(output, root, format<CBinary>(), active); });
     CHECK(input.tellg() == 0 && output.str().empty());
-    rejects([&] { default_stream_binary().write_graph(output, root, active); });
-    rejects([&] { default_stream_wire().write_graph(output, root, active); });
+    rejects([&] { default_stream_binary().writeGraph(output, root, active); });
+    rejects([&] { default_stream_wire().writeGraph(output, root, active); });
     CHECK(output.str().empty());
 }
 
@@ -222,10 +222,10 @@ static void compiled_document_reentry() {
     ContextNode root;
     auto& f = default_stream_binary();
     std::ostringstream graph, tree;
-    f.write_graph(graph, root);
-    f.write_tree(tree, root);
+    f.writeGraph(graph, root);
+    f.writeTree(tree, root);
     const CObject* roots[]{&root};
-    const auto forest = f.encode_tree_section(roots);
+    const auto forest = f.encodeTreeSection(roots);
     CContext c;
     c.bind("1", root);
     auto check = [&](const std::string& bytes, auto read) {
@@ -233,13 +233,13 @@ static void compiled_document_reentry() {
         rejects([&] { read(in); });
         CHECK(in.tellg() == 0);
     };
-    check(graph.str(), [&](auto& in) { (void)f.read_graph_strict(in, c); });
-    check(tree.str(), [&](auto& in) { (void)f.read_tree_strict(in, c); });
-    check(forest, [&](auto& in) { (void)f.read_tree_section_strict(in, forest.size(), c); });
+    check(graph.str(), [&](auto& in) { (void)f.readGraphStrict(in, c); });
+    check(tree.str(), [&](auto& in) { (void)f.readTreeStrict(in, c); });
+    check(forest, [&](auto& in) { (void)f.readTreeSectionStrict(in, forest.size(), c); });
     std::ostringstream out;
-    rejects([&] { f.write_graph(out, root, c); });
-    rejects([&] { f.write_tree(out, root, c); });
-    rejects([&] { (void)f.encode_tree_section(roots, c); });
+    rejects([&] { f.writeGraph(out, root, c); });
+    rejects([&] { f.writeTree(out, root, c); });
+    rejects([&] { (void)f.encodeTreeSection(roots, c); });
     CHECK(out.str().empty());
     // Direct object operations still accept external identity bindings.
     root.child = memory::make_shared<ContextNode>();
@@ -247,7 +247,7 @@ static void compiled_document_reentry() {
     const auto bytes = f.encodeObject(root, c);
     ContextNode copy;
     std::istringstream input(bytes);
-    f.read_object_strict(input, bytes.size(), copy, c);
+    f.readObjectStrict(input, bytes.size(), copy, c);
     CHECK(copy.child == root.child && copy.value == root.value);
 }
 

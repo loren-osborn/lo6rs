@@ -81,7 +81,7 @@ void script_class_declarations() {
                 throw std::invalid_argument("unavailable script engine");
             return active->retain_global_callable(name);
         });
-    declarations->allow_base(NativeDecision::staticClassInfo());
+    declarations->allowBase(NativeDecision::staticClassInfo());
     declarations->allow_type<int>("threshold", [](CSession& s, const std::optional<CValue>& initial) {
         auto type = integer_type<int>(0, 100);
         return initial ? integer_type<int>(

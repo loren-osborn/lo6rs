@@ -107,26 +107,26 @@ bool exercise(const std::uint8_t* data, std::size_t size, std::string* failure =
                 c.m_profiles.clear();
                 const auto& binary = default_stream_binary();
                 if (mode & forest_mode)
-                    (void)binary.read_tree_section_permissive<FuzzNode, FuzzRoot>(in, size - 1, c);
+                    (void)binary.readTreeSectionPermissive<FuzzNode, FuzzRoot>(in, size - 1, c);
                 else if (mode & tree_mode)
-                    (void)binary.read_tree_permissive<FuzzNode, FuzzRoot>(in, c);
+                    (void)binary.readTreePermissive<FuzzNode, FuzzRoot>(in, c);
                 else if (mode & 1)
-                    (void)binary.read_graph_permissive<FuzzNode, FuzzRoot>(in, c);
+                    (void)binary.readGraphPermissive<FuzzNode, FuzzRoot>(in, c);
                 else {
                     FuzzNode node;
-                    binary.read_object_permissive<FuzzNode>(in, size - 1, node, c);
+                    binary.readObjectPermissive<FuzzNode>(in, size - 1, node, c);
                 }
             } else if (mode & 32) {
                 (void)default_binary_format().inspect(in, c);
             } else if (mode & forest_mode) {
-                (void)default_stream_binary().read_tree_section_strict(in, size - 1, c);
+                (void)default_stream_binary().readTreeSectionStrict(in, size - 1, c);
             } else if (mode & tree_mode) {
-                (void)default_stream_binary().read_tree_strict(in, c);
+                (void)default_stream_binary().readTreeStrict(in, c);
             } else if (mode & 1) {
-                (void)default_stream_binary().read_graph_strict(in, c);
+                (void)default_stream_binary().readGraphStrict(in, c);
             } else {
                 FuzzNode node;
-                default_stream_binary().read_object_strict(in, size - 1, node, c);
+                default_stream_binary().readObjectStrict(in, size - 1, node, c);
             }
             return true;
         }
@@ -277,17 +277,17 @@ std::vector<std::string> seeds(std::vector<std::string>& conflicting,
             if (addressed)
                 options.m_objectIdentity = ObjectIdentityEncoding::ADDRESS32;
             std::ostringstream out;
-            f.write_graph(out, root, options);
+            f.writeGraph(out, root, options);
             result.push_back(std::string(1, char(selector | 1 | addressed)) + out.str());
         }
         a->link.reset();
         b->link.reset();
         root.nodes = {a, b};
         std::ostringstream tree;
-        f.write_tree(tree, root, c);
+        f.writeTree(tree, root, c);
         result.push_back(std::string(1, char(selector | tree_mode)) + tree.str());
         const std::array<const CObject*, 2> roots{&root, &node};
-        auto forest = f.encode_tree_section(roots, c);
+        auto forest = f.encodeTreeSection(roots, c);
         result.push_back(std::string(1, char(selector | forest_mode)) + forest);
         truncated_forests.push_back(std::string(1, char(selector | forest_mode)) +
                                     forest.substr(0, forest.size() - 1));
@@ -297,9 +297,9 @@ std::vector<std::string> seeds(std::vector<std::string>& conflicting,
         constexpr unsigned recover = selector | binary_recovery_mode;
         result.push_back(std::string(1, char(recover)) + f.encodeObject(node, future));
         std::ostringstream future_tree;
-        f.write_tree(future_tree, root, future);
+        f.writeTree(future_tree, root, future);
         result.push_back(std::string(1, char(recover | tree_mode)) + future_tree.str());
-        auto future_forest = f.encode_tree_section(roots, future);
+        auto future_forest = f.encodeTreeSection(roots, future);
         result.push_back(std::string(1, char(recover | forest_mode)) + future_forest);
         truncated_forests.push_back(std::string(1, char(recover | forest_mode)) +
                                     future_forest.substr(0, future_forest.size() - 1));
@@ -309,7 +309,7 @@ std::vector<std::string> seeds(std::vector<std::string>& conflicting,
              {ObjectIdentityEncoding::SEQUENTIAL, ObjectIdentityEncoding::ADDRESS32}) {
             future.m_objectIdentity = identity;
             std::ostringstream future_graph;
-            f.write_graph(future_graph, root, future);
+            f.writeGraph(future_graph, root, future);
             result.push_back(
                 std::string(1, char(recover | 1 |
                                     (identity == ObjectIdentityEncoding::ADDRESS32 ? 8 : 0))) +

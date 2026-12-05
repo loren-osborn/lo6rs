@@ -28,18 +28,18 @@ void format_cases() {
         std::ostringstream expected;
         write_graph(expected, a, grammar == StreamGrammar::TEXT ? format<CText>() : format<CWire>());
         std::stringstream actual;
-        f.write_graph(actual, a);
+        f.writeGraph(actual, a);
         CHECK(actual.str() == expected.str());
-        auto graph = f.read_graph_strict(actual);
+        auto graph = f.readGraphStrict(actual);
         check(dynamic_cast<CRecord&>(graph.root()));
     }
     auto config = CStreamConfiguration::native(StreamGrammar::TEXT);
     config.m_values.m_pStrings = std::make_shared<ReversedQuoted>();
     CCompiledStreamFormat custom(config);
     std::stringstream text;
-    custom.write_graph(text, a);
+    custom.writeGraph(text, a);
     CHECK(text.str().find("detaeper") != std::string::npos);
-    auto graph = custom.read_graph_strict(text);
+    auto graph = custom.readGraphStrict(text);
     check(dynamic_cast<CRecord&>(graph.root()));
     // Binary grammar can use the very same consumer-defined textual piece.
     auto bin = CBinaryConfiguration::dictionary();
@@ -55,9 +55,9 @@ void format_cases() {
     bin.m_valueComponents->m_pIntegers = delimited_decimal_integer();
     CCompiledBinaryFormat hybrid(bin);
     std::stringstream data;
-    hybrid.write_graph(data, a);
+    hybrid.writeGraph(data, a);
     CHECK(data.str().find("detaeper") != std::string::npos);
-    auto h = hybrid.read_graph_strict(data);
+    auto h = hybrid.readGraphStrict(data);
     check(dynamic_cast<CRecord&>(h.root()));
     // Externally identified bare streams may also use custom representations.
     auto bare = CBinaryConfiguration::packed();
@@ -66,8 +66,8 @@ void format_cases() {
     bare.m_pCountComponent = network_index32();
     CCompiledBinaryFormat external(bare);
     std::stringstream bare_data;
-    external.write_graph(bare_data, a);
-    auto bare_graph = external.read_graph_strict(bare_data);
+    external.writeGraph(bare_data, a);
+    auto bare_graph = external.readGraphStrict(bare_data);
     check(dynamic_cast<CRecord&>(bare_graph.root()));
     auto bad = CBinaryConfiguration::dictionary();
     bad.m_valueComponents = config.m_values;

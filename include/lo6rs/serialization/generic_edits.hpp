@@ -20,7 +20,7 @@ inline GenericSnapshot with_generic_added(const CObject& object, std::string_vie
         throw std::invalid_argument("invalid generic property name");
     if (detail::declared_property_name(object.classInfo(), key))
         throw std::invalid_argument("generic property collides with declared property");
-    if (dynamic_property_schema() && key == dynamic_section_name)
+    if (dynamic_property_schema() && key == DYNAMIC_SECTION_NAME)
         throw std::invalid_argument("reserved dynamic property section");
     for (auto& p : object.dynamicProperties())
         if (p.m_key == key)

@@ -62,7 +62,7 @@ public:
             name = f.m_humanReadable ? n.m_human : n.m_programmatic;
         }
         if (f.m_type == typeid(serialization::CBinary) && c.m_pBinaryDocument)
-            c.m_pBinaryDocument->write_string(s, name, c,
+            c.m_pBinaryDocument->writeString(s, name, c,
                                             serialization::BinaryStringRole::RESOURCE_NAME);
         else
             serialization::write_dispatch(static_cast<serialization::ConfiguredFormats*>(nullptr),
@@ -71,7 +71,7 @@ public:
     void read(std::istream& s, void* pP, const serialization::CFormat& f,
               const serialization::CContext& c) const override {
         auto name = f.m_type == typeid(serialization::CBinary) && c.m_pBinaryDocument
-                        ? c.m_pBinaryDocument->read_string(
+                        ? c.m_pBinaryDocument->readString(
                               s, c, serialization::BinaryStringRole::RESOURCE_NAME)
                         : serialization::read_dispatch<std::string>(
                               static_cast<serialization::ConfiguredFormats*>(nullptr), f, s, c);

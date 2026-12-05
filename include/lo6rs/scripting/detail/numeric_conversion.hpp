@@ -12,7 +12,7 @@
 
 namespace lo6rs::scripting::detail {
 // The shared numeric algebra uses double; integral values must round-trip exactly.
-inline constexpr double max_exact_integer = 9007199254740991.0;
+inline constexpr double MAX_EXACT_INTEGER = 9007199254740991.0;
 template <class T> std::optional<memory::any> number_in(const CType& type, const CValue& value) {
     if (type.nativeType() != typeid(T))
         return std::nullopt;
@@ -20,7 +20,7 @@ template <class T> std::optional<memory::any> number_in(const CType& type, const
     if (!pP || !std::isfinite(*pP))
         throw std::invalid_argument("expected finite JavaScript number");
     if constexpr (std::integral<T>) {
-        if (std::trunc(*pP) != *pP || std::abs(*pP) > max_exact_integer ||
+        if (std::trunc(*pP) != *pP || std::abs(*pP) > MAX_EXACT_INTEGER ||
             static_cast<long double>(*pP) <
                 static_cast<long double>(std::numeric_limits<T>::lowest()) ||
             static_cast<long double>(*pP) > static_cast<long double>(std::numeric_limits<T>::max()))
@@ -36,7 +36,7 @@ template <class T> std::optional<CValue> number_out(const CType& type, const mem
         return std::nullopt;
     auto v = memory::any_cast<T>(a);
     auto d = static_cast<double>(v);
-    if (!std::isfinite(d) || (std::integral<T> && std::abs(d) > max_exact_integer))
+    if (!std::isfinite(d) || (std::integral<T> && std::abs(d) > MAX_EXACT_INTEGER))
         throw std::out_of_range("value not representable as a JavaScript number");
     return CValue(d);
 }

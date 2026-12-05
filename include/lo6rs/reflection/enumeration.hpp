@@ -66,7 +66,7 @@ public:
         if (f.m_humanReadable || f.m_namedEnumerations) {
             auto& n = nameOf(*static_cast<const T*>(pP));
             if (f.m_type == typeid(serialization::CBinary) && c.m_pBinaryDocument)
-                c.m_pBinaryDocument->write_string(s, n.m_programmatic, c,
+                c.m_pBinaryDocument->writeString(s, n.m_programmatic, c,
                                                 serialization::BinaryStringRole::ENUM_NAME);
             else
                 serialization::write_dispatch(
@@ -83,7 +83,7 @@ public:
         }
         auto n =
             f.m_type == typeid(serialization::CBinary) && c.m_pBinaryDocument
-                ? c.m_pBinaryDocument->read_string(s, c, serialization::BinaryStringRole::ENUM_NAME)
+                ? c.m_pBinaryDocument->readString(s, c, serialization::BinaryStringRole::ENUM_NAME)
                 : serialization::read_dispatch<std::string>(
                       static_cast<serialization::ConfiguredFormats*>(nullptr), f, s, c);
         for (auto& [v, name] : m_choices)

@@ -75,9 +75,9 @@ void test_reproduction() {
         for (const auto* profile : {&default_binary_format(), &alternative}) {
             const auto& composed = *profile;
             std::ostringstream bytes;
-            composed.write_graph(bytes, *world, context(true));
+            composed.writeGraph(bytes, *world, context(true));
             std::istringstream input(bytes.str());
-            auto graph = composed.read_graph(input, context(true));
+            auto graph = composed.readGraph(input, context(true));
             auto restored = std::dynamic_pointer_cast<ReproductiveGame>(graph.sharedRoot());
             require(restored && input.rdbuf()->sgetc() == EOF, "configured binary root mismatch");
             validate(*restored);
@@ -99,10 +99,10 @@ void test_reproduction() {
                         encode(*control, format<CBinary>(), false, true),
                     "configured binary replay diverged");
             std::ostringstream level_bytes;
-            composed.write_tree(level_bytes, *world->level, context());
+            composed.writeTree(level_bytes, *world->level, context());
             std::istringstream level_input(level_bytes.str());
             auto restored_level = std::dynamic_pointer_cast<Level>(
-                composed.read_tree(level_input, context(), Level::staticClassInfo()));
+                composed.readTree(level_input, context(), Level::staticClassInfo()));
             require(restored_level && encode(*restored_level, format<CText>(), true) ==
                                           encode(*world->level, format<CText>(), true),
                     "configured binary level changed");
@@ -114,9 +114,9 @@ void test_reproduction() {
     for (const auto* profile :
          {&default_stream_text(), &default_stream_binary(), &default_stream_wire()}) {
         std::ostringstream bytes;
-        profile->write_graph(bytes, *world, context(true));
+        profile->writeGraph(bytes, *world, context(true));
         std::istringstream input(bytes.str());
-        auto graph = profile->read_graph_strict(input, context(true));
+        auto graph = profile->readGraphStrict(input, context(true));
         auto restored = std::dynamic_pointer_cast<ReproductiveGame>(graph.sharedRoot());
         require(restored && encode(*restored, format<CBinary>(), false, true) == canonical,
                 "default stream profile reproductive checkpoint changed");

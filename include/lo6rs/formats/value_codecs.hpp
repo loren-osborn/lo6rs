@@ -61,12 +61,12 @@ template <class F> struct CCodec<std::string, F> {
             throw CError("string limit exceeded");
         if constexpr (stream_value_format<F>)
             if (c.m_pStreamValues) {
-                c.m_pStreamValues->write_string(s, v, c);
+                c.m_pStreamValues->writeString(s, v, c);
                 return;
             }
         if constexpr (std::same_as<F, CBinary>)
             if (c.m_pBinaryDocument) {
-                c.m_pBinaryDocument->write_string(s, v, c);
+                c.m_pBinaryDocument->writeString(s, v, c);
                 return;
             }
         F::stringWrite(s, v);
@@ -74,10 +74,10 @@ template <class F> struct CCodec<std::string, F> {
     static std::string read(std::istream& s, const CContext& c) {
         if constexpr (stream_value_format<F>)
             if (c.m_pStreamValues)
-                return c.m_pStreamValues->read_string(s, c);
+                return c.m_pStreamValues->readString(s, c);
         if constexpr (std::same_as<F, CBinary>)
             if (c.m_pBinaryDocument)
-                return c.m_pBinaryDocument->read_string(s, c);
+                return c.m_pBinaryDocument->readString(s, c);
         return F::stringRead(s, c.m_maxString);
     }
 };
@@ -95,12 +95,12 @@ struct CCodec<std::basic_string<char, std::char_traits<char>, A>, F> {
             throw CError("string limit exceeded");
         if constexpr (stream_value_format<F>)
             if (c.m_pStreamValues) {
-                c.m_pStreamValues->write_string(s, v, c);
+                c.m_pStreamValues->writeString(s, v, c);
                 return;
             }
         if constexpr (std::same_as<F, CBinary>)
             if (c.m_pBinaryDocument) {
-                c.m_pBinaryDocument->write_string(s, v, c);
+                c.m_pBinaryDocument->writeString(s, v, c);
                 return;
             }
         if constexpr (builtin)
@@ -117,13 +117,13 @@ struct CCodec<std::basic_string<char, std::char_traits<char>, A>, F> {
         }();
         if constexpr (stream_value_format<F>)
             if (c.m_pStreamValues) {
-                auto v = c.m_pStreamValues->read_string(s, c);
+                auto v = c.m_pStreamValues->readString(s, c);
                 result.assign(v.data(), v.size());
                 return result;
             }
         if constexpr (std::same_as<F, CBinary>)
             if (c.m_pBinaryDocument) {
-                auto v = c.m_pBinaryDocument->read_string(s, c);
+                auto v = c.m_pBinaryDocument->readString(s, c);
                 result.assign(v.data(), v.size());
                 return result;
             }

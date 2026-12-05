@@ -72,8 +72,8 @@ void independent_header() {
     bad[31] = 0;
     THROWS(load_graph(custom, bad));
     std::istringstream concatenated(bytes + bytes);
-    auto first = custom.read_graph_strict(concatenated);
-    auto second = custom.read_graph_strict(concatenated);
+    auto first = custom.readGraphStrict(concatenated);
+    auto second = custom.readGraphStrict(concatenated);
     check_graph(first, a, b);
     check_graph(second, a, b);
     cfg.m_revision = 1;
@@ -82,7 +82,7 @@ void independent_header() {
     cfg.m_pHeaderComponent = std::make_shared<ShortHeader>();
     CCompiledBinaryFormat broken(cfg);
     std::ostringstream out;
-    THROWS(broken.write_graph(out, a));
+    THROWS(broken.writeGraph(out, a));
     CHECK(out.str().empty());
     THROWS(load_graph(broken, bytes));
     auto bare = CBinaryConfiguration::packed();

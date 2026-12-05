@@ -51,16 +51,16 @@ private:
     struct CMethodRecord {
         const CValue &m_method, &m_callable;
     };
-    static CClassRecord class_record(const Array& fields) {
+    static CClassRecord classRecord(const Array& fields) {
         if (fields.size() != 6)
             throw std::invalid_argument("invalid class declaration length");
         return {fields[0], fields[1], fields[2], fields[3], fields[4], fields[5]};
     }
-    static CPropertyRecord property_record(const CValue& entry) {
+    static CPropertyRecord propertyRecord(const CValue& entry) {
         const auto& fields = record(entry, 5);
         return {fields[0], fields[1], fields[2], fields[3], fields[4]};
     }
-    static CMethodRecord method_record(const CValue& entry) {
+    static CMethodRecord methodRecord(const CValue& entry) {
         const auto& fields = record(entry, 2);
         return {fields[0], fields[1]};
     }
@@ -89,20 +89,20 @@ public:
             throw std::invalid_argument(
                 "class declarations require a session and callable resolver");
     }
-    void allow_base(const CClassInfo& base, RuntimeClassFactory factory) {
+    void allowBase(const CClassInfo& base, RuntimeClassFactory factory) {
         if (!base.isPublished() || base.recoveryOnly() ||
             dynamic_cast<const CRuntimeDefinedClass*>(&base) || !factory)
             throw std::invalid_argument("expected published native base and bridge factory");
         if (!m_bases.emplace(&base, std::move(factory)).second)
             throw std::invalid_argument("duplicate declaration base");
     }
-    void allow_base(const CClassInfo& base) {
+    void allowBase(const CClassInfo& base) {
         auto factory = base.generatedRuntimeFactory();
         if (!factory && &base == &CObject::staticClassInfo())
             factory = [](const CClassInfo& cls) {
                 return std::make_unique<CRuntimeDefinedObject>(cls);
             };
-        allow_base(base, std::move(factory));
+        allowBase(base, std::move(factory));
     }
     // The consumer controls which semantic types and default overrides are
     // permitted. The factory must return a descriptor encoding the requested
@@ -132,13 +132,13 @@ public:
         auto session = m_pSession.lock();
         if (!session)
             throw std::runtime_error("class declaration session expired");
-        return define_record(*session, declaration);
+        return defineRecord(*session, declaration);
     }
 
 private:
-    void add_properties(CRuntimeDefinedClass& cls, CSession& session, const CValue& properties) {
+    void addProperties(CRuntimeDefinedClass& cls, CSession& session, const CValue& properties) {
         for (const auto& entry : array(properties)) {
-            const auto property = property_record(entry);
+            const auto property = propertyRecord(entry);
             const auto& key = name(property.m_programmatic);
             const auto& initial = array(property.m_initial);
             if (initial.size() > 1)
@@ -154,9 +154,9 @@ private:
                      });
         }
     }
-    void add_methods(CRuntimeDefinedClass& cls, const CClassInfo& base, const CValue& methods) {
+    void addMethods(CRuntimeDefinedClass& cls, const CClassInfo& base, const CValue& methods) {
         for (const auto& entry : array(methods)) {
-            const auto method = method_record(entry);
+            const auto method = methodRecord(entry);
             auto key = name(method.m_method);
             const auto& signature = base.method(key);
             if (!signature.isRuntimeExtensible())
@@ -183,8 +183,8 @@ private:
                 });
         }
     }
-    const CClassInfo& define_record(CSession& session, const Array& fields) {
-        const auto declaration = class_record(fields);
+    const CClassInfo& defineRecord(CSession& session, const Array& fields) {
+        const auto declaration = classRecord(fields);
         auto& base = parent(name(declaration.m_parent));
         auto native = &base;
         while (dynamic_cast<const CRuntimeDefinedClass*>(native))
@@ -198,8 +198,8 @@ private:
         metadata(
             session, declaration.m_metadata, MetadataTarget::CLASS_DEFINITION,
             [&](const auto& key, memory::any value) { cls->addMetadata(key, std::move(value)); });
-        add_properties(*cls, session, declaration.m_properties);
-        add_methods(*cls, base, declaration.m_methods);
+        addProperties(*cls, session, declaration.m_properties);
+        addMethods(*cls, base, declaration.m_methods);
         return register_runtime_class(std::move(cls), std::move(bridge));
     }
 };

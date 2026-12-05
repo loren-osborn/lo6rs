@@ -123,7 +123,7 @@ class CCompiledBinaryFormat {
         auto parsed = transport().read(in, c.m_maxGraphBytes, mode, expected_flags);
         const bool inspect = !mode;
         session.decodeSections(parsed.m_sections, c,
-                                bool(parsed.m_header.m_flags & binary_detail::dynamic_vocabulary_flag),
+                                bool(parsed.m_header.m_flags & binary_detail::DYNAMIC_VOCABULARY_FLAG),
                                 inspect ? binary_detail::SchemaReadMode::INSPECT_ONLY
                                         : binary_detail::SchemaReadMode::RECONCILE_NATIVE);
         CBinaryDocumentInfo info;
@@ -190,12 +190,12 @@ public:
     const CBinaryConfiguration& configuration() const noexcept {
         return m_configuration;
     }
-    void write_graph(std::ostream& out, const CObject& root, const CContext& c = {}) const {
+    void writeGraph(std::ostream& out, const CObject& root, const CContext& c = {}) const {
         write_document(out, c, DocumentMode::GRAPH, [&](auto& body, auto& options) {
             serialization::write_graph(body, root, format<CBinary>(), options);
         });
     }
-    void write_graph(std::ostream& out, const CObjectGraph& graph, const CContext& c = {}) const {
+    void writeGraph(std::ostream& out, const CObjectGraph& graph, const CContext& c = {}) const {
         write_document(
             out, c, DocumentMode::GRAPH,
             [&](auto& body, auto& options) {
@@ -205,7 +205,7 @@ public:
     }
     /// Reconstruct an owning graph with the supplied unknown-field policy.
     /// Preserved opaque graph identities are retained by the returned graph.
-    CObjectGraph read_graph(std::istream& in, const CContext& options = {}) const {
+    CObjectGraph readGraph(std::istream& in, const CContext& options = {}) const {
         fresh(options);
         detail::graph_context(options);
         COperation operation(*this, StreamDirection::READ, options, DocumentMode::GRAPH);
@@ -223,11 +223,11 @@ public:
         result.m_pStreamProvenance = session.capturedProvenance();
         return result;
     }
-    CObjectGraph read_graph_strict(std::istream& in, const CContext& options = {}) const {
-        return read_graph(in, detail::strict_read_options(options));
+    CObjectGraph readGraphStrict(std::istream& in, const CContext& options = {}) const {
+        return readGraph(in, detail::strict_read_options(options));
     }
     /// Encode an owning tree, rejecting graph sharing through the tree engine.
-    void write_tree(std::ostream& out, const CObject& root, const CContext& c = {}) const {
+    void writeTree(std::ostream& out, const CObject& root, const CContext& c = {}) const {
         write_document(
             out, c, DocumentMode::TREE,
             [&](auto& body, auto& options) {
@@ -236,7 +236,7 @@ public:
             root.genericData() ? root.genericData()->m_pStreamProvenance : nullptr);
     }
     std::shared_ptr<CObject>
-    read_tree(std::istream& in, const CContext& options = {},
+    readTree(std::istream& in, const CContext& options = {},
               const CClassInfo& expected = CObject::staticClassInfo()) const {
         fresh(options);
         detail::graph_context(options);
@@ -255,12 +255,12 @@ public:
         return pResult;
     }
     std::shared_ptr<CObject>
-    read_tree_strict(std::istream& in, const CContext& options = {},
+    readTreeStrict(std::istream& in, const CContext& options = {},
                      const CClassInfo& expected = CObject::staticClassInfo()) const {
-        return read_tree(in, detail::strict_read_options(options), expected);
+        return readTree(in, detail::strict_read_options(options), expected);
     }
     /// Encode a forest as one document with shared dictionaries. Empty forests are valid.
-    std::string encode_tree_section(std::span<const CObject* const> roots,
+    std::string encodeTreeSection(std::span<const CObject* const> roots,
                                     const CContext& c = {}) const {
         std::ostringstream out;
         write_document(
@@ -273,7 +273,7 @@ public:
         return std::move(out).str();
     }
     memory::Vector<std::shared_ptr<CObject>>
-    read_tree_section(std::istream& in, std::size_t size, const CContext& options = {},
+    readTreeSection(std::istream& in, std::size_t size, const CContext& options = {},
                       const CClassInfo& expected = CObject::staticClassInfo()) const {
         fresh(options);
         detail::graph_context(options);
@@ -300,9 +300,9 @@ public:
         return roots;
     }
     memory::Vector<std::shared_ptr<CObject>>
-    read_tree_section_strict(std::istream& in, std::size_t size, const CContext& options = {},
+    readTreeSectionStrict(std::istream& in, std::size_t size, const CContext& options = {},
                              const CClassInfo& expected = CObject::staticClassInfo()) const {
-        return read_tree_section(in, size, detail::strict_read_options(options), expected);
+        return readTreeSection(in, size, detail::strict_read_options(options), expected);
     }
     /// Encode a direct native object body; external identity bindings are caller-owned.
     std::string encodeObject(const CObject& object, const CContext& c = {}) const {
@@ -320,7 +320,7 @@ public:
     }
     /// Restore an authoritative destination from exactly size bytes.
     /// Malformed bodies or failed assignments must not publish partial object changes.
-    void read_object(std::istream& in, std::size_t size, CObject& object,
+    void readObject(std::istream& in, std::size_t size, CObject& object,
                      const CContext& options = {}) const {
         fresh(options);
         if (size > options.m_maxGraphBytes)
@@ -358,9 +358,9 @@ public:
             body, object, format<CBinary>(), c, [&] { binary_detail::require_end(body); },
             [&] { session.attachRootProvenance(object); });
     }
-    void read_object_strict(std::istream& in, std::size_t size, CObject& object,
+    void readObjectStrict(std::istream& in, std::size_t size, CObject& object,
                             const CContext& options = {}) const {
-        read_object(in, size, object, detail::strict_read_options(options));
+        readObject(in, size, object, detail::strict_read_options(options));
     }
     /// Read section metadata and dictionaries without constructing native objects.
     /// Consumes one sectioned document; bare packed documents have no header to inspect.

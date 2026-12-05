@@ -29,7 +29,7 @@ class CSession final : public CBinaryDocumentSession {
     std::size_t getIndex(std::istream& s) const {
         return m_index.read(s);
     }
-    const CRecoveryProvenance* writing_recovery() const noexcept {
+    const CRecoveryProvenance* writingRecovery() const noexcept {
         return m_direction == StreamDirection::WRITE ? m_pRecovery.get() : nullptr;
     }
 
@@ -83,7 +83,7 @@ public:
         else if (c.m_objectIdentity == ObjectIdentityEncoding::ADDRESS32)
             CCodec<std::uint32_t, CBinary>::write(out, detail::address_identity(id), c);
         else
-            write_string(out, id, c);
+            writeString(out, id, c);
     }
     std::string readReference(std::istream& in, const CContext& c) override {
         if (m_configuration.m_references == BinaryReferenceEncoding::NUMERIC ||
@@ -93,24 +93,24 @@ public:
                          : CCodec<std::uint32_t, CBinary>::read(in, c);
             return n ? std::to_string(n) : std::string{};
         }
-        return read_string(in, c);
+        return readString(in, c);
     }
-    void write_string(std::ostream& out, std::string_view value, const CContext& c,
+    void writeString(std::ostream& out, std::string_view value, const CContext& c,
                       BinaryStringRole role = BinaryStringRole::VALUE) override {
-        m_values.write_string(out, value, c, role);
+        m_values.writeString(out, value, c, role);
     }
-    std::string read_string(std::istream& in, const CContext& c,
+    std::string readString(std::istream& in, const CContext& c,
                             BinaryStringRole role = BinaryStringRole::VALUE) override {
-        return m_values.read_string(in, c, role);
+        return m_values.readString(in, c, role);
     }
     void writeClass(std::ostream& out, std::string_view name, const CContext& c) override {
-        m_classes.writeClass(out, name, c, writing_recovery());
+        m_classes.writeClass(out, name, c, writingRecovery());
     }
     std::string readClass(std::istream& in, const CContext& c) override {
         return m_classes.readClass(in, c);
     }
     void registerObject(const CClassInfo& cls, const CContext& c) override {
-        m_classes.registerObject(cls, c, writing_recovery());
+        m_classes.registerObject(cls, c, writingRecovery());
     }
     const memory::Vector<std::string>* readOrder(const CClassInfo& cls,
                                                   const CContext& c) override {
@@ -149,16 +149,16 @@ public:
         return m_capturedOpaque ? m_pRecovery : nullptr;
     }
     bool acceptsOpaque(const CGenericData& data) const noexcept override {
-        return writing_recovery() && data.m_pStreamProvenance == m_pRecovery &&
+        return writingRecovery() && data.m_pStreamProvenance == m_pRecovery &&
                data.m_format == opaqueFormatId() && !data.m_unknownClassName &&
                data.m_graphIdentityContext == (m_pRecovery->m_kind == RecoveryDocumentKind::GRAPH);
     }
     CGenericValue captureOpaque(std::istream& in, const CContext& c) override {
-        if (!m_pRecovery || writing_recovery())
+        if (!m_pRecovery || writingRecovery())
             throw CError("binary opaque capture unavailable");
         CGenericValue value;
         value.m_kind = CGenericValue::Kind::FRAGMENT;
-        read_payload(in, c, [&](std::istream& source) {
+        readPayload(in, c, [&](std::istream& source) {
             for (auto ch = source.rdbuf()->sbumpc(); ch != EOF; ch = source.rdbuf()->sbumpc()) {
                 if (value.m_spelling.size() >= c.m_maxGraphBytes)
                     throw CError("opaque binary field byte limit exceeded");
@@ -170,7 +170,7 @@ public:
     }
     const memory::Vector<std::string>* writeOrder(const CObject& object,
                                                    const CContext& c) override {
-        if (!writing_recovery())
+        if (!writingRecovery())
             return nullptr;
         if (!m_classes.retained(class_name(object.classInfo(), c), *m_pRecovery))
             return nullptr;
@@ -188,11 +188,11 @@ public:
                        const std::function<void(std::ostream&)>& value) override {
         stream_detail::write_framed_value(m_framing, out, c, value);
     }
-    void read_payload(std::istream& in, const CContext& c,
+    void readPayload(std::istream& in, const CContext& c,
                       const std::function<void(std::istream&)>& value) override {
         stream_detail::read_framed_value(m_framing, in, c, value);
     }
-    void skip_payload(std::istream& in, const CContext& c) override {
+    void skipPayload(std::istream& in, const CContext& c) override {
         if (m_framing.skipping() != StreamFieldSkipping::SUPPORTED)
             throw CError("cannot skip unframed binary field");
         m_framing.skip(in, c);

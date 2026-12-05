@@ -37,13 +37,13 @@ void primitive_validation() {
     CStreamValueSession session(compiled);
     CContext c;
     std::stringstream out;
-    session.write_string(out, "a", c);
+    session.writeString(out, "a", c);
     CHECK(out.str() == "\"0000000161\"");
-    CHECK(session.read_string(out, c) == "a");
+    CHECK(session.readString(out, c) == "a");
     std::istringstream bad("\"000000016161\"");
-    THROWS(session.read_string(bad, c));
+    THROWS(session.readString(bad, c));
     std::istringstream invalid("\"0g\"");
-    THROWS(session.read_string(invalid, c));
+    THROWS(session.readString(invalid, c));
     auto n = network_index32();
     std::stringstream index;
     n->write(index, 0x01020304);
@@ -59,9 +59,9 @@ void primitive_validation() {
     auto limits = c;
     limits.m_maxString = 1;
     std::ostringstream too_long;
-    THROWS(session.write_string(too_long, "ab", limits));
+    THROWS(session.writeString(too_long, "ab", limits));
     std::istringstream too_long_input("\"000000026162\"");
-    THROWS(session.read_string(too_long_input, limits));
+    THROWS(session.readString(too_long_input, limits));
     THROWS(session.writeInteger(too_long, 256, {1, StreamSignedness::UNSIGNED_VALUE}));
     THROWS(session.writeInteger(too_long, 0, {3, StreamSignedness::UNSIGNED_VALUE}));
 }

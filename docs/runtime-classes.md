@@ -189,7 +189,7 @@ checks cannot validate arbitrary runtime descriptor selections.
 
 Publish an authoritative definition with
 `register_runtime_class(std::move(definition))` (or authorize its native base
-with `CClassDeclarations::allow_base(base)`). The factory comes from the nearest
+with `CClassDeclarations::allowBase(base)`). The factory comes from the nearest
 native ancestor. No application-level name, cast or registration of a generated
 subclass is needed. Runtime registration and recovery authorization remain
 independent. See `tests/generated_bridges.cpp`, `tests/runtime_dispatch.cpp`,

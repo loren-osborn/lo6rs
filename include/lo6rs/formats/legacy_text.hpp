@@ -155,7 +155,7 @@ struct CLegacyText {
             s >> std::ws;
         return !s.bad() && s.rdbuf()->sgetc() == EOF;
     }
-    static void write_generic(std::ostream& s, const CGenericValue& value, const CContext& c) {
+    static void writeGeneric(std::ostream& s, const CGenericValue& value, const CContext& c) {
         auto text = value.render();
         if (text.size() > c.m_maxString)
             throw CError("opaque value byte limit exceeded");

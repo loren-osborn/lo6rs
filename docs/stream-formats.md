@@ -73,8 +73,8 @@ int main() {
                                 &default_stream_binary(),
                                 &default_stream_wire()}) {
         std::stringstream data;
-        profile->write_graph(data, actor);
-        auto graph = profile->read_graph_strict(data);
+        profile->writeGraph(data, actor);
+        auto graph = profile->readGraphStrict(data);
         assert(dynamic_cast<Actor&>(graph.root()).steps == actor.steps);
     }
     auto config = CDocumentConfiguration::text();
@@ -83,32 +83,32 @@ int main() {
     text.m_pCollections = text_collection(TextCollectionLayout::COMPACT);
     CCompiledDocumentFormat custom(config);
     std::stringstream data;
-    custom.write_tree(data, actor);
-    auto restored = custom.read_tree_strict(data);
+    custom.writeTree(data, actor);
+    auto restored = custom.readTreeStrict(data);
     assert(dynamic_cast<Actor&>(*restored).name == actor.name);
     // A direct object updates an existing instance, with no graph traversal.
     auto body = custom.encodeObject(actor);
     std::istringstream body_input(body);
     Actor destination;
     destination.name = "Before";
-    custom.read_object_strict(body_input, body.size(), destination);
+    custom.readObjectStrict(body_input, body.size(), destination);
     assert(destination.name == actor.name);
     // A forest shares a single session and identity set across its roots.
     Actor other;
     other.name = "Second";
     const CObject* roots[] = {&actor, &other};
-    auto forest = default_stream_binary().encode_tree_section(roots);
+    auto forest = default_stream_binary().encodeTreeSection(roots);
     std::istringstream forest_input(forest + "tail");
-    auto loaded = default_stream_binary().read_tree_section_strict(
+    auto loaded = default_stream_binary().readTreeSectionStrict(
         forest_input, forest.size());
     assert(loaded.size() == 2 && forest_input.peek() == 't');
     // For known-class opaque Binary recovery, retain the original graph.
     std::stringstream archive;
-    default_stream_binary().write_graph(archive, actor);
+    default_stream_binary().writeGraph(archive, actor);
     const auto original = archive.str();
-    auto recovered = default_stream_binary().read_graph_permissive<Actor>(archive);
+    auto recovered = default_stream_binary().readGraphPermissive<Actor>(archive);
     std::ostringstream replay;
-    default_stream_binary().write_graph(replay, recovered);
+    default_stream_binary().writeGraph(replay, recovered);
     assert(replay.str() == original);
     // A later profile adds a field not present in the ordinary profile.
     CContext future;
@@ -116,21 +116,21 @@ int main() {
     const auto& binary = default_stream_binary();
     auto future_body = binary.encodeObject(actor, future);
     std::istringstream future_input(future_body);
-    binary.read_object_permissive<Actor>(future_input, future_body.size(), destination);
+    binary.readObjectPermissive<Actor>(future_input, future_body.size(), destination);
     assert(destination.genericProperties().size() == 1);
     assert(binary.encodeObject(destination) == future_body);
     destination.name = "Edited Scout";
     auto changed_body = binary.encodeObject(destination);
     std::istringstream changed_input(changed_body);
     Actor authoritative;
-    binary.read_object_strict(changed_input, changed_body.size(), authoritative, future);
+    binary.readObjectStrict(changed_input, changed_body.size(), authoritative, future);
     assert(authoritative.name == destination.name && authoritative.future == actor.future);
-    auto future_forest = binary.encode_tree_section(roots, future);
+    auto future_forest = binary.encodeTreeSection(roots, future);
     std::istringstream recovery_input(future_forest);
-    auto recovered_roots = binary.read_tree_section_permissive<Actor>(
+    auto recovered_roots = binary.readTreeSectionPermissive<Actor>(
         recovery_input, future_forest.size());
     const CObject* recovered_forest[] = {recovered_roots[0].get(), recovered_roots[1].get()};
-    assert(binary.encode_tree_section(recovered_forest) == future_forest);
+    assert(binary.encodeTreeSection(recovered_forest) == future_forest);
 }
 ```
 
@@ -406,14 +406,14 @@ Low-level calls without a session retain their old behavior.
 using namespace lo6rs::serialization;
 
 CCompiledStreamFormat text(CStreamConfiguration::native(StreamGrammar::TEXT));
-text.write_graph(output, root, context);
-auto result = text.read_graph_strict(input, context);
+text.writeGraph(output, root, context);
+auto result = text.readGraphStrict(input, context);
 
 // A binary string representation wrapped in textual hexadecimal.
 auto c = CStreamConfiguration::native(StreamGrammar::TEXT);
 c.values.strings = hex_text_string(length_prefixed_string(network_index32()));
 CCompiledStreamFormat adapted(c);
-adapted.write_tree(output, root, context);
+adapted.writeTree(output, root, context);
 ```
 
 The default value configurations reproduce the existing Text/Wire grammar
@@ -443,8 +443,8 @@ c.index_component = network_index32();
 c.m_pCountComponent = varuint_index();
 c.m_pFieldComponent = length_framed_field(network_index32());
 CCompiledBinaryFormat hybrid(c);
-hybrid.write_graph(output, root, context);
-auto result = hybrid.read_graph_strict(input, context);
+hybrid.writeGraph(output, root, context);
+auto result = hybrid.readGraphStrict(input, context);
 ```
 
 The three original section types and revision-1 header remain byte-compatible.
@@ -488,8 +488,8 @@ config.m_revision = 2;
 config.m_pCollectionComponent = marked_collection('[', '+', ']');
 config.m_pFieldComponent = escaped_terminator_field(';', '\\');
 CCompiledBinaryFormat custom(config);
-custom.write_graph(output, root, context);
-auto graph = custom.read_graph_strict(input, context);
+custom.writeGraph(output, root, context);
+auto graph = custom.readGraphStrict(input, context);
 
 // Same collection component in the retained Wire grammar.
 auto wire = CStreamConfiguration::native(StreamGrammar::WIRE);

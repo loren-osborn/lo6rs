@@ -32,8 +32,8 @@ constexpr bool dependency_allowed = [] {
     else
         return contains_dependency<To>(typename From::dependencies{});
 }();
-inline constexpr auto deleted_refcount = std::numeric_limits<std::uint32_t>::max();
-inline constexpr std::int32_t null_resource_index = -1;
+inline constexpr auto DELETED_REFCOUNT = std::numeric_limits<std::uint32_t>::max();
+inline constexpr std::int32_t NULL_RESOURCE_INDEX = -1;
 struct CAsciibetical {
     bool operator()(const CName& a, const CName& b) const noexcept {
         return std::lexicographical_compare(a.m_human.begin(), a.m_human.end(), b.m_human.begin(),

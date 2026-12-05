@@ -32,7 +32,7 @@ inline void scan_reference_fields(std::istream& in, const CClassInfo& cls, const
         auto field = std::find_if(schema.begin(), schema.end(),
                                   [&](const auto& item) { return item.m_name == *key; });
         if (field == schema.end()) {
-            if (*key == dynamic_section_name && dynamic_property_schema())
+            if (*key == DYNAMIC_SECTION_NAME && dynamic_property_schema())
                 scan_dynamic_references(
                     value, f, c, [&](std::istream& body, const CType& type, const CContext& item) {
                         scan_reference_value(body, type, f, item, visit);

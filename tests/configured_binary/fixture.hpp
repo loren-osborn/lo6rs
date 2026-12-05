@@ -50,13 +50,13 @@ public:
 inline std::string graph_bytes(const CCompiledBinaryFormat& f, const CObject& root,
                                const CContext& c = {}) {
     std::ostringstream out;
-    f.write_graph(out, root, c);
+    f.writeGraph(out, root, c);
     return out.str();
 }
 inline CObjectGraph load_graph(const CCompiledBinaryFormat& f, const std::string& bytes,
                               const CContext& c = {}) {
     std::istringstream in(bytes);
-    auto g = f.read_graph(in, c);
+    auto g = f.readGraph(in, c);
     CHECK(in.rdbuf()->sgetc() == EOF);
     return g;
 }

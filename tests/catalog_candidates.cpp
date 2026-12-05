@@ -44,7 +44,7 @@ int main() {
                 auto& e = expected[i];
                 CHECK(list.validId(i) == !e.deleted);
                 if (e.deleted) {
-                    CHECK(list.count(i) == deleted_refcount && !list.resident(i));
+                    CHECK(list.count(i) == DELETED_REFCOUNT && !list.resident(i));
                     continue;
                 }
                 CHECK(list.count(i) == e.count && list.resident(i) == e.resident);

@@ -70,7 +70,7 @@ struct Host {
                                                                                : (hunt ? 2.0 : 4.0);
                            };
                        }) {
-        declarations.allow_base(Actor::staticClassInfo(), [](const CClassInfo& info) {
+        declarations.allowBase(Actor::staticClassInfo(), [](const CClassInfo& info) {
             return std::make_unique<Bridge>(info);
         });
         declarations.allow_type<int>(

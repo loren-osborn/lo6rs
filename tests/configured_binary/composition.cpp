@@ -41,7 +41,7 @@ void composition() {
         CCompiledBinaryFormat f(cfg);
         if (mode == StringRepresentation::TERMINATED) {
             std::ostringstream destination;
-            THROWS(f.write_graph(destination, a)); // embedded NUL isn't representable
+            THROWS(f.writeGraph(destination, a)); // embedded NUL isn't representable
             CHECK(destination.str().empty());
             a.words.pop_back();
             b.words.pop_back();

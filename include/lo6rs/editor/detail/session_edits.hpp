@@ -123,7 +123,7 @@ inline void CSession::editText(std::string_view n, std::string_view value) {
     auto p = reflected(n);
     std::istringstream s{std::string(value)};
     auto next = p.type().readValue(s, p.address(), readableFormat(), context());
-    require_end(s);
+    requireEnd(s);
     editValue(p, std::move(next));
 }
 

@@ -33,9 +33,9 @@ using namespace lo6rs::serialization;
 
 // root is a registered reflected CObject; use the application's ordinary Context.
 const auto& binary = default_binary_format();
-binary.write_graph(output, root, context);
-auto graph = binary.read_graph_strict(input, context);
-// For owning trees use write_tree and read_tree_strict instead.
+binary.writeGraph(output, root, context);
+auto graph = binary.readGraphStrict(input, context);
+// For owning trees use writeTree and readTreeStrict instead.
 // Inspect a fresh stream without constructing application objects:
 auto layout = binary.inspect(metadata_input);
 ```
@@ -53,7 +53,7 @@ configuration.m_integers = BinaryIntegerEncoding::ZIGZAG_VARUINT;
 configuration.m_collectionCounts = BinaryIndexEncoding::FIXED32;
 configuration.m_stringOffsets = BinaryOffsetEncoding::FIXED64;
 CCompiledBinaryFormat custom(configuration);
-custom.write_graph(output, root, context);
+custom.writeGraph(output, root, context);
 ```
 
 This is not a separate handwritten serializer. The configuration chooses
@@ -272,7 +272,7 @@ Consecutive framed documents work on a non-seekable input stream.
 
 **Implemented recovery:** default revision-1 framed dictionary documents can
 retain unknown fields of known native classes in trees and graphs. Use
-`read_tree_permissive<Bases...>` or `read_graph_permissive<Bases...>` on
+`readTreePermissive<Bases...>` or `readGraphPermissive<Bases...>` on
 `default_stream_binary()` (include `<lo6rs/configured_stream.hpp>`). The
 lower-level configured Binary API accepts `UnknownFieldPolicy::PRESERVE`.
 Use the original `CObjectGraph` overload for graph export. See the recovery
@@ -335,9 +335,9 @@ retained by the originating `CObjectGraph`, including opaque-only targets.
 ```cpp
 // With registered native Base and a stream of default dictionary Binary:
 const auto& binary = default_stream_binary();
-auto graph = binary.read_graph_permissive<Base>(input);
+auto graph = binary.readGraphPermissive<Base>(input);
 // Edit understood native properties normally.
-binary.write_graph(output, graph); // NOT graph.root()
+binary.writeGraph(output, graph); // NOT graph.root()
 ```
 
 Unknown opaque Binary payloads cannot be edited through the generic editor,

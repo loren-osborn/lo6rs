@@ -142,7 +142,7 @@ struct Framed : CBinary {
                                            std::string_view witness, const CContext&) {
         return source == witness;
     }
-    static void write_generic(std::ostream& out, const CGenericValue& value, const CContext& c) {
+    static void writeGeneric(std::ostream& out, const CGenericValue& value, const CContext& c) {
         auto bytes = value.render();
         std::istringstream check(bytes);
         (void)readGeneric(check, c);

@@ -43,9 +43,9 @@ public:
     virtual ~CStreamValueAccess() = default;
     virtual void writeInteger(std::ostream&, std::uint64_t, CStreamIntegerShape) const = 0;
     virtual std::uint64_t readInteger(std::istream&, CStreamIntegerShape) const = 0;
-    virtual void write_string(std::ostream&, std::string_view, const CContext&,
+    virtual void writeString(std::ostream&, std::string_view, const CContext&,
                               StreamStringRole = StreamStringRole::VALUE) const = 0;
-    virtual std::string read_string(std::istream&, const CContext&,
+    virtual std::string readString(std::istream&, const CContext&,
                                     StreamStringRole = StreamStringRole::VALUE) const = 0;
     virtual bool preservesOpaqueValues() const noexcept = 0;
 };
@@ -99,9 +99,9 @@ public:
     virtual void writeReference(std::ostream&, std::string_view, const CContext&) = 0;
     virtual std::string readReference(std::istream&, const CContext&) = 0;
     virtual bool requiresDocumentEnd() const noexcept = 0;
-    virtual void write_string(std::ostream&, std::string_view, const CContext&,
+    virtual void writeString(std::ostream&, std::string_view, const CContext&,
                               BinaryStringRole = BinaryStringRole::VALUE) = 0;
-    virtual std::string read_string(std::istream&, const CContext&,
+    virtual std::string readString(std::istream&, const CContext&,
                                     BinaryStringRole = BinaryStringRole::VALUE) = 0;
     virtual void writeClass(std::ostream&, std::string_view, const CContext&) = 0;
     virtual std::string readClass(std::istream&, const CContext&) = 0;
@@ -109,9 +109,9 @@ public:
     virtual const memory::Vector<std::string>* readOrder(const CClassInfo&, const CContext&) = 0;
     virtual void writePayload(std::ostream&, const CContext&,
                                const std::function<void(std::ostream&)>&) = 0;
-    virtual void read_payload(std::istream&, const CContext&,
+    virtual void readPayload(std::istream&, const CContext&,
                               const std::function<void(std::istream&)>&) = 0;
-    virtual void skip_payload(std::istream&, const CContext&) = 0;
+    virtual void skipPayload(std::istream&, const CContext&) = 0;
     // Default implementations retain the fail-closed behavior for existing
     // consumer sessions; only proven document profiles opt into recovery.
     virtual std::shared_ptr<const COpaqueStreamProvenance> opaqueProvenance() const {

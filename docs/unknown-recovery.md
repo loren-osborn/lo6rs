@@ -236,7 +236,7 @@ repository root (no additional provider source files for this standalone example
 Opaque capture and re-emission are separate from reference scanning and
 candidate decoding. `CGenericValue::render()` is a byte string; a format may
 use a `fragment` node containing arbitrary binary bytes, including NUL.
-The format supplies `read_generic`/`write_generic` and field discovery; it
+The format supplies `readGeneric`/`writeGeneric` and field discovery; it
 need not use Text's token tree or syntax. For candidate decoding, a format
 may expose `static bool complete_generic_value(std::istream&)` to judge whether
 the decoder consumed the entire captured value. Text permits trailing

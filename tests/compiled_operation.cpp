@@ -64,13 +64,13 @@ static void invalid_plan_before_transport() {
     OperationNode root;
     const auto& f = default_binary_format();
     std::ostringstream out;
-    f.write_graph(out, root);
+    f.writeGraph(out, root);
     std::istringstream in(out.str() + "next document");
     CContext bad;
     bad.m_objectIdentity = ObjectIdentityEncoding::FORMAT_DEFINED;
-    rejects([&] { (void)f.read_graph_strict(in, bad); });
+    rejects([&] { (void)f.readGraphStrict(in, bad); });
     CHECK(in.tellg() == 0);
-    auto graph = f.read_graph_strict(in);
+    auto graph = f.readGraphStrict(in);
     CHECK(graph.size() == 1 && static_cast<OperationNode&>(graph.root()).value == 12);
     std::string suffix;
     std::getline(in, suffix);
@@ -89,22 +89,22 @@ static void component_plan_once() {
     CContext caller;
     caller.m_formatState = 123;
     std::ostringstream out;
-    f.write_graph(out, root, caller);
+    f.writeGraph(out, root, caller);
     CHECK(envelope->queries == before + 1);
     std::istringstream in(out.str());
-    auto graph = f.read_graph_strict(in, caller);
+    auto graph = f.readGraphStrict(in, caller);
     CHECK(envelope->queries == before + 2 && graph.size() == 2);
     std::ostringstream again;
-    f.write_graph(again, graph, caller);
+    f.writeGraph(again, graph, caller);
     CHECK(envelope->queries == before + 3 && again.str() == out.str());
     CHECK(!caller.hasRepresentationServices() && !caller.hasTraversalServices());
     CHECK(memory::any_cast<int>(caller.m_formatState) == 123);
     envelope->mode = static_cast<StreamGraphBodyMode>(99);
     std::istringstream invalid(out.str());
-    rejects([&] { (void)f.read_graph_strict(invalid, caller); });
+    rejects([&] { (void)f.readGraphStrict(invalid, caller); });
     CHECK(invalid.tellg() == 0 && envelope->queries == before + 4);
     std::ostringstream rejected;
-    rejects([&] { f.write_graph(rejected, root, caller); });
+    rejects([&] { f.writeGraph(rejected, root, caller); });
     CHECK(rejected.str().empty() && envelope->queries == before + 5);
 }
 int main() try {

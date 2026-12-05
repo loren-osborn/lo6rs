@@ -33,11 +33,11 @@ template <class F> const CFormat& format() {
         if constexpr (requires {
                           &F::nextField;
                           &F::readGeneric;
-                          &F::write_generic;
+                          &F::writeGeneric;
                       }) {
             result.m_pNextField = &F::nextField;
             result.m_pReadGeneric = &F::readGeneric;
-            result.m_pWriteGeneric = &F::write_generic;
+            result.m_pWriteGeneric = &F::writeGeneric;
         }
         if constexpr (requires {
                           &F::nextField;
