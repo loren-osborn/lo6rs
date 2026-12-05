@@ -21,7 +21,7 @@ struct CFunctionSignature {
 };
 
 enum class InvocationError { none, wrong_arity, argument_conversion, native_exception,
-                             no_viable_overload, ambiguous_overload };
+                             no_viable_overload, ambiguous_overload, invalid_receiver, handle_exhausted };
 
 /// A smaller score is preferable for one argument. Never sum scores over arguments.
 struct ArgumentScore {

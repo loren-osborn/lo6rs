@@ -92,6 +92,11 @@ typing, including a type found by normalized name. See the
 `ObjectRegistry` and `ObjectHandle` support retained native objects, read-only
 views and deferred destruction. See the [object handle contract](docs/object-handles.md).
 
+## Native methods and constructors
+
+`CMethod` and `CConstructor` expose checked member calls and native object
+construction. See the [native objects contract](docs/native-objects.md).
+
 ## Design and development
 
 - [Design contract](docs/design-contract.md): agreed requirements and boundaries.

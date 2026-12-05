@@ -3,6 +3,12 @@
 #include <memory>
 #include <utility>
 
+#if defined(ILCPL_TEST_NO_RUNTIME)
+#if defined(__cpp_rtti) || defined(_CPPRTTI) || defined(__cpp_exceptions) || defined(_CPPUNWIND)
+#error The no-runtime test must be compiled without RTTI or C++ exceptions.
+#endif
+#endif
+
 #define CHECK(...) do { if (!(__VA_ARGS__)) { std::fprintf(stderr, "handle check failed at %d: %s\n", __LINE__, #__VA_ARGS__); return 1; } } while (false)
 using namespace ilcpl;
 struct Item {
