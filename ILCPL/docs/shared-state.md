@@ -1,6 +1,6 @@
 # Shared application state
 
-`SharedState` is an opt-in neutral variable store. Cooperating bindings can
+`CSharedState` is an opt-in neutral variable store. Cooperating bindings can
 publish and retrieve the same boundary values using one shared object registry.
 Engine-private closures and execution state are not copied into this store;
 callable handles retain their original engine lease instead.
@@ -14,9 +14,9 @@ an entry and transfers its retained value, preserving its string allocator;
 The store and its memory resource must outlive values that retain that resource.
 
 ```cpp
-ilcpl::ObjectRegistry objects;
-ilcpl::SharedState shared;
-auto point = objects.make<Point>(2, 3);
+ilcpl::CObjectRegistry objects;
+ilcpl::CSharedState shared;
+auto point = objects.make<CPoint>(2, 3);
 shared.set("position", point);
 // Two bindings can retrieve the same native identity, without copying Point.
 auto first = shared.get("position");

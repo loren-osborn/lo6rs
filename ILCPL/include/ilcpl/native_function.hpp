@@ -21,55 +21,55 @@ struct CFunctionSignature {
 };
 
 enum class InvocationError {
-    none,
-    wrong_arity,
-    argument_conversion,
-    native_exception,
-    no_viable_overload,
-    ambiguous_overload,
-    invalid_receiver,
-    handle_exhausted,
-    unknown_member,
-    read_only_member,
-    invalid_callable,
-    script_exception,
-    return_conversion,
-    missing_result,
-    unexpected_result,
-    missing_object_registry,
-    invalid_return_lifetime
+    NONE,
+    WRONG_ARITY,
+    ARGUMENT_CONVERSION,
+    NATIVE_EXCEPTION,
+    NO_VIABLE_OVERLOAD,
+    AMBIGUOUS_OVERLOAD,
+    INVALID_RECEIVER,
+    HANDLE_EXHAUSTED,
+    UNKNOWN_MEMBER,
+    READ_ONLY_MEMBER,
+    INVALID_CALLABLE,
+    SCRIPT_EXCEPTION,
+    RETURN_CONVERSION,
+    MISSING_RESULT,
+    UNEXPECTED_RESULT,
+    MISSING_OBJECT_REGISTRY,
+    INVALID_RETURN_LIFETIME
 };
 
 /// Explicit contract for non-owning pointer and reference results.
-enum class ReturnLifetime { none, registered_object, receiver };
+enum class ReturnLifetime { NONE, REGISTERED_OBJECT, RECEIVER };
 
 /// A smaller score is preferable for one argument. Never sum scores over arguments.
-struct ArgumentScore {
-    ConversionRank rank = ConversionRank::incompatible;
+struct CArgumentScore {
+    ConversionRank rank = ConversionRank::INCOMPATIBLE;
     unsigned notation_penalty = 0;
     unsigned narrowing_penalty = 0;
     unsigned width_distance = 0;
     unsigned qualification_penalty = 0;
-    auto operator<=>(const ArgumentScore&) const = default;
+    auto operator<=>(const CArgumentScore&) const = default;
 };
 
-struct ArgumentMatch {
-    ArgumentScore score;
-    ConversionError error = ConversionError::none;
+struct CArgumentMatch {
+    CArgumentScore score;
+    ConversionError error = ConversionError::NONE;
     [[nodiscard]] explicit operator bool() const noexcept {
-        return error == ConversionError::none;
+        return error == ConversionError::NONE;
     }
 };
 
 /// A successful void invocation has no value; null is a distinct value.
-struct InvocationResult {
+struct CInvocationResult {
     std::optional<BoundaryValue> value;
-    InvocationError error = InvocationError::none;
+    InvocationError error = InvocationError::NONE;
     std::optional<std::size_t> argument_index;
-    ConversionError conversion_error = ConversionError::none;
+    ConversionError conversion_error = ConversionError::NONE;
     std::optional<std::pmr::string> message = {};
     [[nodiscard]] explicit operator bool() const noexcept {
-        return error == InvocationError::none;
+        return error == InvocationError::NONE;
     }
 };
 
@@ -79,7 +79,7 @@ template <class T>
 inline constexpr bool direct_type =
     (std::is_arithmetic_v<T> && std::is_same_v<T, std::remove_cv_t<T>>) ||
     std::is_same_v<T, std::string_view> || std::is_same_v<T, std::nullptr_t> ||
-    std::is_same_v<T, ObjectHandle> || std::is_same_v<T, CallableHandle> || RegisteredEnum<T>;
+    std::is_same_v<T, CObjectHandle> || std::is_same_v<T, CCallableHandle> || RegisteredEnum<T>;
 
 template <class T> BoundaryValue to_boundary(T value, std::pmr::memory_resource* resource) {
     if constexpr (RegisteredEnum<T>) {
@@ -88,32 +88,32 @@ template <class T> BoundaryValue to_boundary(T value, std::pmr::memory_resource*
             std::conditional_t<std::is_signed_v<Integer>, std::int64_t, std::uint64_t>;
         static_assert(std::numeric_limits<Integer>::digits <=
                       std::numeric_limits<Transport>::digits);
-        const auto name = EnumDescriptor<T>(EnumTraits<T>::members).name(value);
-        return EnumerationValue{type_id<T>(), static_cast<Transport>(static_cast<Integer>(value)),
+        const auto name = CEnumDescriptor<T>(CEnumTraits<T>::members).name(value);
+        return CEnumerationValue{type_id<T>(), static_cast<Transport>(static_cast<Integer>(value)),
                                 name.value_or(std::string_view{})};
-    } else if constexpr (std::is_same_v<T, ObjectHandle> || std::is_same_v<T, CallableHandle>) {
+    } else if constexpr (std::is_same_v<T, CObjectHandle> || std::is_same_v<T, CCallableHandle>) {
         return value;
     } else if constexpr (std::is_same_v<T, std::string_view>) {
         return std::pmr::string(value, resource);
     } else if constexpr (std::is_same_v<T, std::nullptr_t>) {
-        return Null{};
+        return CNull{};
     } else if constexpr (std::is_same_v<T, bool>) {
         return value;
     } else {
-        NumericPreference preference;
+        CNumericPreference preference;
         preference.width_bits = sizeof(T) * CHAR_BIT;
         preference.native_type = type_id<T>();
         if constexpr (std::is_floating_point_v<T>) {
-            preference.category = NumericCategory::floating_point;
-            return Number{static_cast<long double>(value), preference};
+            preference.category = NumericCategory::FLOATING_POINT;
+            return CNumber{static_cast<long double>(value), preference};
         } else if constexpr (std::is_signed_v<T>) {
             static_assert(std::numeric_limits<T>::digits <= 63);
-            preference.category = NumericCategory::signed_integer;
-            return Number{static_cast<std::int64_t>(value), preference};
+            preference.category = NumericCategory::SIGNED_INTEGER;
+            return CNumber{static_cast<std::int64_t>(value), preference};
         } else {
             static_assert(std::numeric_limits<T>::digits <= 64);
-            preference.category = NumericCategory::unsigned_integer;
-            return Number{static_cast<std::uint64_t>(value), preference};
+            preference.category = NumericCategory::UNSIGNED_INTEGER;
+            return CNumber{static_cast<std::uint64_t>(value), preference};
         }
     }
 }
@@ -121,24 +121,24 @@ template <class T> BoundaryValue to_boundary(T value, std::pmr::memory_resource*
 // Native enum results must denote an actual declared member. Keep the typed
 // value until the destination binding chooses its own representation.
 inline bool valid_boundary_enum(const BoundaryValue& value) noexcept {
-    const auto* member = std::get_if<EnumerationValue>(&value);
+    const auto* member = std::get_if<CEnumerationValue>(&value);
     return !member || !member->name.empty();
 }
 
-template <class T> InvocationResult return_value(T value, std::pmr::memory_resource* resource) {
+template <class T> CInvocationResult return_value(T value, std::pmr::memory_resource* resource) {
     auto boundary = to_boundary<T>(value, resource);
     if (!valid_boundary_enum(boundary))
-        return {{}, InvocationError::return_conversion, {}, ConversionError::invalid_enum};
-    return {std::move(boundary), InvocationError::none, {}, ConversionError::none};
+        return {{}, InvocationError::RETURN_CONVERSION, {}, ConversionError::INVALID_ENUM};
+    return {std::move(boundary), InvocationError::NONE, {}, ConversionError::NONE};
 }
 
-template <class T> ArgumentMatch assess(const BoundaryValue& value, ConversionPolicy policy) {
+template <class T> CArgumentMatch assess(const BoundaryValue& value, CConversionPolicy policy) {
     const auto converted = convert<T>(value, policy);
-    ArgumentMatch match{{converted.rank}, converted.error};
+    CArgumentMatch match{{converted.rank}, converted.error};
     if (!converted)
         return match;
     if constexpr (std::is_arithmetic_v<T> && !std::is_same_v<T, bool>) {
-        const auto* number = std::get_if<Number>(&value);
+        const auto* number = std::get_if<CNumber>(&value);
         const auto* text = std::get_if<std::pmr::string>(&value);
         // Integer-shaped strings prefer integer destinations if no string overload exists.
         if constexpr (std::is_floating_point_v<T>) {
@@ -148,9 +148,9 @@ template <class T> ArgumentMatch assess(const BoundaryValue& value, ConversionPo
         std::optional<unsigned> width;
         if (number) {
             const auto category = number->preference.category;
-            if (category == NumericCategory::unspecified ||
-                (std::is_floating_point_v<T> && category == NumericCategory::floating_point) ||
-                (std::is_integral_v<T> && category != NumericCategory::floating_point))
+            if (category == NumericCategory::UNSPECIFIED ||
+                (std::is_floating_point_v<T> && category == NumericCategory::FLOATING_POINT) ||
+                (std::is_integral_v<T> && category != NumericCategory::FLOATING_POINT))
                 width = number->preference.width_bits;
         }
         // Use a real source width when available, otherwise conventional int width.
@@ -175,7 +175,7 @@ namespace object_call_detail {
 // Direct primitives use the existing conversion machinery. Native references,
 // pointers and copyable class values bind a compatible retained handle instead.
 // No copies of native objects are made while assessing overload candidates.
-template <class T> struct Argument {
+template <class T> struct CArgument {
     using U = std::remove_reference_t<T>;
     static constexpr bool direct = function_detail::direct_type<T>;
     static constexpr bool pointer = std::is_pointer_v<T>;
@@ -187,43 +187,43 @@ template <class T> struct Argument {
                              !std::is_volatile_v<Target> && !std::is_array_v<Target> &&
                              (pointer || reference || std::is_copy_constructible_v<T>)),
                   "unsupported native object argument");
-    ConversionResult<Storage> converted;
-    ObjectHandle retained;
+    CConversionResult<Storage> converted;
+    CObjectHandle retained;
 
-    static Argument prepare(const BoundaryValue& value, ConversionPolicy policy) {
+    static CArgument prepare(const BoundaryValue& value, CConversionPolicy policy) {
         using namespace conversion_detail;
         if constexpr (direct) {
             return {convert<T>(value, policy), {}};
         } else {
             if (!valid_policy(policy))
-                return {failure<Storage>(ConversionError::invalid_policy), {}};
+                return {failure<Storage>(ConversionError::INVALID_POLICY), {}};
             if constexpr (pointer) {
-                if (std::holds_alternative<Null>(value))
-                    return {success(static_cast<Storage>(nullptr), ConversionRank::lossless), {}};
+                if (std::holds_alternative<CNull>(value))
+                    return {success(static_cast<Storage>(nullptr), ConversionRank::LOSSLESS), {}};
             }
-            if (const auto* handle = std::get_if<ObjectHandle>(&value)) {
-                if (auto* address = handle->template get_compatible<Target>()) {
+            if (const auto* handle = std::get_if<CObjectHandle>(&value)) {
+                if (auto* address = handle->template getCompatible<Target>()) {
                     const auto rank =
                         handle->type() != type_id<std::remove_const_t<Target>>()
-                            ? ConversionRank::lossless
-                        : (pointer || reference) && std::is_const_v<Target> && !handle->is_const()
-                            ? ConversionRank::promotion
-                            : ConversionRank::preferred;
+                            ? ConversionRank::LOSSLESS
+                        : (pointer || reference) && std::is_const_v<Target> && !handle->isConst()
+                            ? ConversionRank::PROMOTION
+                            : ConversionRank::PREFERRED;
                     return {success(address, rank), *handle};
                 }
             }
-            return {failure<Storage>(ConversionError::incompatible), {}};
+            return {failure<Storage>(ConversionError::INCOMPATIBLE), {}};
         }
     }
-    static ArgumentMatch assess(const BoundaryValue& value, ConversionPolicy policy) {
+    static CArgumentMatch assess(const BoundaryValue& value, CConversionPolicy policy) {
         if constexpr (direct) {
             return function_detail::assess<T>(value, policy);
         } else {
             const auto argument = prepare(value, policy);
-            ArgumentMatch match{{argument.converted.rank}, argument.converted.error};
+            CArgumentMatch match{{argument.converted.rank}, argument.converted.error};
             if constexpr ((pointer || reference) && std::is_const_v<Target>) {
-                if (match && argument.retained && !argument.retained.is_const() &&
-                    argument.converted.rank == ConversionRank::lossless)
+                if (match && argument.retained && !argument.retained.isConst() &&
+                    argument.converted.rank == ConversionRank::LOSSLESS)
                     match.score.qualification_penalty = 1;
             }
             return match;
@@ -241,37 +241,37 @@ template <class T> struct Argument {
 
 // A shared-pointer value uses the pointee handle, not an exposed smart-pointer
 // object. Preserve the original control block rather than inventing ownership.
-template <class T> struct Argument<std::shared_ptr<T>> {
+template <class T> struct CArgument<std::shared_ptr<T>> {
     using Storage = std::shared_ptr<T>;
     static_assert(std::is_object_v<T> && !std::is_volatile_v<T> && !std::is_array_v<T>,
                   "unsupported shared pointer argument");
-    ConversionResult<Storage> converted;
-    ObjectHandle retained;
+    CConversionResult<Storage> converted;
+    CObjectHandle retained;
 
-    static Argument prepare(const BoundaryValue& value, ConversionPolicy policy) {
+    static CArgument prepare(const BoundaryValue& value, CConversionPolicy policy) {
         using namespace conversion_detail;
         if (!valid_policy(policy))
-            return {failure<Storage>(ConversionError::invalid_policy), {}};
-        if (std::holds_alternative<Null>(value))
-            return {success(Storage{}, ConversionRank::lossless), {}};
-        if (const auto* handle = std::get_if<ObjectHandle>(&value)) {
-            if (auto object = handle->template get_shared<T>()) {
+            return {failure<Storage>(ConversionError::INVALID_POLICY), {}};
+        if (std::holds_alternative<CNull>(value))
+            return {success(Storage{}, ConversionRank::LOSSLESS), {}};
+        if (const auto* handle = std::get_if<CObjectHandle>(&value)) {
+            if (auto object = handle->template getShared<T>()) {
                 const auto rank = handle->type() != type_id<std::remove_const_t<T>>()
-                                      ? ConversionRank::lossless
-                                  : std::is_const_v<T> && !handle->is_const()
-                                      ? ConversionRank::promotion
-                                      : ConversionRank::preferred;
+                                      ? ConversionRank::LOSSLESS
+                                  : std::is_const_v<T> && !handle->isConst()
+                                      ? ConversionRank::PROMOTION
+                                      : ConversionRank::PREFERRED;
                 return {success(std::move(object), rank), *handle};
             }
         }
-        return {failure<Storage>(ConversionError::incompatible), {}};
+        return {failure<Storage>(ConversionError::INCOMPATIBLE), {}};
     }
-    static ArgumentMatch assess(const BoundaryValue& value, ConversionPolicy policy) {
+    static CArgumentMatch assess(const BoundaryValue& value, CConversionPolicy policy) {
         const auto argument = prepare(value, policy);
-        ArgumentMatch match{{argument.converted.rank}, argument.converted.error};
+        CArgumentMatch match{{argument.converted.rank}, argument.converted.error};
         if constexpr (std::is_const_v<T>) {
-            if (match && argument.retained && !argument.retained.is_const() &&
-                argument.converted.rank == ConversionRank::lossless)
+            if (match && argument.retained && !argument.retained.isConst() &&
+                argument.converted.rank == ConversionRank::LOSSLESS)
                 match.score.qualification_penalty = 1;
         }
         return match;
@@ -281,40 +281,40 @@ template <class T> struct Argument<std::shared_ptr<T>> {
     }
 };
 
-template <class R, bool Noexcept, class... Args> struct Signature {
+template <class R, bool Noexcept, class... Args> struct CSignature {
     static inline constexpr std::array<CParameter, sizeof...(Args)> parameters{
         {{&native_type<Args>()}...}};
     static inline constexpr CFunctionSignature signature{&native_type<R>(), parameters, Noexcept};
-    static void register_types(CTypeCatalog& catalog) {
+    static void registerTypes(CTypeCatalog& catalog) {
         catalog.registerType<R>();
         (catalog.registerType<Args>(), ...);
     }
-    static ArgumentMatch assess(std::size_t index, const BoundaryValue& value,
-                                ConversionPolicy policy) {
-        using Assessor = ArgumentMatch (*)(const BoundaryValue&, ConversionPolicy);
-        constexpr std::array<Assessor, sizeof...(Args)> assessors{&Argument<Args>::assess...};
+    static CArgumentMatch assess(std::size_t index, const BoundaryValue& value,
+                                CConversionPolicy policy) {
+        using Assessor = CArgumentMatch (*)(const BoundaryValue&, CConversionPolicy);
+        constexpr std::array<Assessor, sizeof...(Args)> assessors{&CArgument<Args>::assess...};
         if (index >= assessors.size())
-            return {{}, ConversionError::incompatible};
+            return {{}, ConversionError::INCOMPATIBLE};
         return assessors[index](value, policy);
     }
 };
 
-inline InvocationResult failure(InvocationError error) {
-    return {{}, error, {}, ConversionError::none};
+inline CInvocationResult failure(InvocationError error) {
+    return {{}, error, {}, ConversionError::NONE};
 }
 
 // Prepare all arguments before executing user code. The callable returns a
 // neutral invocation result, allowing constructors to use the same path.
 template <class... Args, class Callable, std::size_t... I>
-InvocationResult call(Callable&& callable, [[maybe_unused]] std::span<const BoundaryValue> values,
-                      [[maybe_unused]] ConversionPolicy policy, std::index_sequence<I...>) {
-    [[maybe_unused]] auto prepared = std::tuple{Argument<Args>::prepare(values[I], policy)...};
-    InvocationResult result;
+CInvocationResult call(Callable&& callable, [[maybe_unused]] std::span<const BoundaryValue> values,
+                      [[maybe_unused]] CConversionPolicy policy, std::index_sequence<I...>) {
+    [[maybe_unused]] auto prepared = std::tuple{CArgument<Args>::prepare(values[I], policy)...};
+    CInvocationResult result;
     (
         [&] {
             const auto& converted = std::get<I>(prepared).converted;
             if (!converted && result) {
-                result.error = InvocationError::argument_conversion;
+                result.error = InvocationError::ARGUMENT_CONVERSION;
                 result.argument_index = I;
                 result.conversion_error = converted.error;
             }
@@ -326,17 +326,17 @@ InvocationResult call(Callable&& callable, [[maybe_unused]] std::span<const Boun
 }
 
 template <class... Args, class Callable>
-InvocationResult invoke(ObjectRegistry& objects, Callable&& callable,
-                        std::span<const BoundaryValue> values, ConversionPolicy policy) {
+CInvocationResult invoke(CObjectRegistry& objects, Callable&& callable,
+                        std::span<const BoundaryValue> values, CConversionPolicy policy) {
     if (values.size() != sizeof...(Args))
-        return failure(InvocationError::wrong_arity);
+        return failure(InvocationError::WRONG_ARITY);
     auto execution = objects.execution();
 #if defined(__cpp_exceptions) || defined(_CPPUNWIND)
     try {
         return call<Args...>(std::forward<Callable>(callable), values, policy,
                              std::index_sequence_for<Args...>{});
     } catch (...) {
-        return failure(InvocationError::native_exception);
+        return failure(InvocationError::NATIVE_EXCEPTION);
     }
 #else
     return call<Args...>(std::forward<Callable>(callable), values, policy,
@@ -344,10 +344,10 @@ InvocationResult invoke(ObjectRegistry& objects, Callable&& callable,
 #endif
 }
 
-inline InvocationResult handle_result(ObjectHandle handle) {
+inline CInvocationResult handle_result(CObjectHandle handle) {
     if (!handle)
-        return failure(InvocationError::handle_exhausted);
-    return {BoundaryValue{std::move(handle)}, InvocationError::none, {}, ConversionError::none};
+        return failure(InvocationError::HANDLE_EXHAUSTED);
+    return {BoundaryValue{std::move(handle)}, InvocationError::NONE, {}, ConversionError::NONE};
 }
 
 template <class R>
@@ -359,9 +359,9 @@ inline constexpr bool indirect_return =
     !std::is_volatile_v<ReturnTarget<R>> && !std::is_array_v<ReturnTarget<R>>;
 
 template <class R, ReturnLifetime Lifetime>
-InvocationResult reference_result(ObjectRegistry& objects, R value,
-                                  const ObjectHandle& receiver = {}) {
-    static_assert(indirect_return<R> && Lifetime != ReturnLifetime::none);
+CInvocationResult reference_result(CObjectRegistry& objects, R value,
+                                  const CObjectHandle& receiver = {}) {
+    static_assert(indirect_return<R> && Lifetime != ReturnLifetime::NONE);
     auto* address = [&] {
         if constexpr (std::is_pointer_v<R>)
             return value;
@@ -369,33 +369,33 @@ InvocationResult reference_result(ObjectRegistry& objects, R value,
             return std::addressof(value);
     }();
     if (!address)
-        return {BoundaryValue{Null{}}, InvocationError::none, {}, ConversionError::none};
+        return {BoundaryValue{CNull{}}, InvocationError::NONE, {}, ConversionError::NONE};
     auto handle = [&] {
-        if constexpr (Lifetime == ReturnLifetime::receiver)
+        if constexpr (Lifetime == ReturnLifetime::RECEIVER)
             return objects.alias(receiver, *address);
         else
-            return objects.find_registered(*address);
+            return objects.findRegistered(*address);
     }();
     if (!handle)
-        return failure(InvocationError::invalid_return_lifetime);
+        return failure(InvocationError::INVALID_RETURN_LIFETIME);
     return handle_result(std::move(handle));
 }
 
-template <class T> struct UniqueReturn {
+template <class T> struct CUniqueReturn {
     static constexpr bool supported = false;
     static constexpr bool unique = false;
 };
-template <class T, class D> struct UniqueReturn<std::unique_ptr<T, D>> {
+template <class T, class D> struct CUniqueReturn<std::unique_ptr<T, D>> {
     static constexpr bool unique = true;
     static constexpr bool supported = std::is_same_v<D, std::default_delete<T>> &&
                                       std::is_object_v<T> && !std::is_const_v<T> &&
                                       !std::is_volatile_v<T> && !std::is_array_v<T>;
 };
-template <class T> struct SharedReturn {
+template <class T> struct CSharedReturn {
     static constexpr bool supported = false;
     static constexpr bool shared = false;
 };
-template <class T> struct SharedReturn<std::shared_ptr<T>> {
+template <class T> struct CSharedReturn<std::shared_ptr<T>> {
     static constexpr bool shared = true;
     static constexpr bool supported =
         std::is_object_v<T> && !std::is_volatile_v<T> && !std::is_array_v<T>;
@@ -403,22 +403,22 @@ template <class T> struct SharedReturn<std::shared_ptr<T>> {
 template <class R>
 inline constexpr bool owned_class_return =
     std::is_class_v<R> && !std::is_const_v<R> && std::is_move_constructible_v<R> &&
-    (!UniqueReturn<R>::unique || UniqueReturn<R>::supported) &&
-    (!SharedReturn<R>::shared || SharedReturn<R>::supported);
+    (!CUniqueReturn<R>::unique || CUniqueReturn<R>::supported) &&
+    (!CSharedReturn<R>::shared || CSharedReturn<R>::supported);
 
-template <class R> InvocationResult owned_result(ObjectRegistry& objects, R value) {
-    if constexpr (UniqueReturn<R>::supported) {
+template <class R> CInvocationResult owned_result(CObjectRegistry& objects, R value) {
+    if constexpr (CUniqueReturn<R>::supported) {
         if (!value)
-            return {BoundaryValue{Null{}}, InvocationError::none, {}, ConversionError::none};
+            return {BoundaryValue{CNull{}}, InvocationError::NONE, {}, ConversionError::NONE};
         return handle_result(objects.adopt(value));
-    } else if constexpr (SharedReturn<R>::supported) {
+    } else if constexpr (CSharedReturn<R>::supported) {
         if (!value)
-            return {BoundaryValue{Null{}}, InvocationError::none, {}, ConversionError::none};
+            return {BoundaryValue{CNull{}}, InvocationError::NONE, {}, ConversionError::NONE};
         if (!value.use_count())
-            return failure(InvocationError::invalid_return_lifetime);
+            return failure(InvocationError::INVALID_RETURN_LIFETIME);
         auto handle = objects.share(value);
         if (!handle)
-            return failure(InvocationError::invalid_return_lifetime);
+            return failure(InvocationError::INVALID_RETURN_LIFETIME);
         return handle_result(std::move(handle));
     } else {
         return handle_result(objects.make<R>(std::move(value)));
@@ -427,27 +427,27 @@ template <class R> InvocationResult owned_result(ObjectRegistry& objects, R valu
 
 // Free and member functions share argument preparation and ranking.
 template <auto Function, ReturnLifetime Lifetime, class R, bool Noexcept, class... Args>
-struct FreeFunctionBinding : Signature<R, Noexcept, Args...> {
+struct CFreeFunctionBinding : CSignature<R, Noexcept, Args...> {
     static_assert(
-        (Lifetime == ReturnLifetime::none &&
+        (Lifetime == ReturnLifetime::NONE &&
          (std::is_void_v<R> || function_detail::direct_type<R> || owned_class_return<R>)) ||
-            (Lifetime == ReturnLifetime::registered_object && indirect_return<R>),
+            (Lifetime == ReturnLifetime::REGISTERED_OBJECT && indirect_return<R>),
         "non-owning free-function results require the registered_object lifetime contract");
     static constexpr bool requires_registry =
         !(function_detail::direct_type<Args> && ...) ||
         (!std::is_void_v<R> && !function_detail::direct_type<R>);
-    static void register_types(CTypeCatalog& catalog) {
-        Signature<R, Noexcept, Args...>::register_types(catalog);
+    static void registerTypes(CTypeCatalog& catalog) {
+        CSignature<R, Noexcept, Args...>::registerTypes(catalog);
         catalog.registerType<decltype(Function)>();
     }
-    static InvocationResult invoke(ObjectRegistry* objects,
+    static CInvocationResult invoke(CObjectRegistry* objects,
                                    std::span<const BoundaryValue> arguments,
-                                   ConversionPolicy policy, std::pmr::memory_resource* resource) {
+                                   CConversionPolicy policy, std::pmr::memory_resource* resource) {
         if (arguments.size() != sizeof...(Args))
-            return failure(InvocationError::wrong_arity);
+            return failure(InvocationError::WRONG_ARITY);
         if (requires_registry && !objects)
-            return failure(InvocationError::missing_object_registry);
-        auto callable = [&](auto&&... args) -> InvocationResult {
+            return failure(InvocationError::MISSING_OBJECT_REGISTRY);
+        auto callable = [&](auto&&... args) -> CInvocationResult {
             if constexpr (std::is_void_v<R>) {
                 Function(std::forward<decltype(args)>(args)...);
                 return {};
@@ -467,7 +467,7 @@ struct FreeFunctionBinding : Signature<R, Noexcept, Args...> {
         try {
             return call<Args...>(callable, arguments, policy, std::index_sequence_for<Args...>{});
         } catch (...) {
-            return failure(InvocationError::native_exception);
+            return failure(InvocationError::NATIVE_EXCEPTION);
         }
 #else
         return call<Args...>(callable, arguments, policy, std::index_sequence_for<Args...>{});
@@ -476,13 +476,13 @@ struct FreeFunctionBinding : Signature<R, Noexcept, Args...> {
 };
 
 template <auto Function, ReturnLifetime Lifetime, class Pointer = decltype(Function)>
-struct FunctionBinding;
+struct CFunctionBinding;
 template <auto Function, ReturnLifetime Lifetime, class R, class... Args>
-struct FunctionBinding<Function, Lifetime, R (*)(Args...)>
-    : FreeFunctionBinding<Function, Lifetime, R, false, Args...> {};
+struct CFunctionBinding<Function, Lifetime, R (*)(Args...)>
+    : CFreeFunctionBinding<Function, Lifetime, R, false, Args...> {};
 template <auto Function, ReturnLifetime Lifetime, class R, class... Args>
-struct FunctionBinding<Function, Lifetime, R (*)(Args...) noexcept>
-    : FreeFunctionBinding<Function, Lifetime, R, true, Args...> {};
+struct CFunctionBinding<Function, Lifetime, R (*)(Args...) noexcept>
+    : CFreeFunctionBinding<Function, Lifetime, R, true, Args...> {};
 
 } // namespace object_call_detail
 
@@ -491,41 +491,41 @@ struct FunctionBinding<Function, Lifetime, R (*)(Args...) noexcept>
 /// Signature metadata has static storage and does not borrow the catalog.
 class CFunction {
 public:
-    template <auto Function, ReturnLifetime Lifetime = ReturnLifetime::none>
+    template <auto Function, ReturnLifetime Lifetime = ReturnLifetime::NONE>
     [[nodiscard]] static CFunction bind(CTypeCatalog& catalog) {
         static_assert(Function != nullptr, "A registered function must not be null");
-        using B = object_call_detail::FunctionBinding<Function, Lifetime>;
-        B::register_types(catalog);
+        using B = object_call_detail::CFunctionBinding<Function, Lifetime>;
+        B::registerTypes(catalog);
         return CFunction{&B::signature, &B::invoke, &B::assess};
     }
     [[nodiscard]] const CFunctionSignature& signature() const noexcept {
-        return *signature_;
+        return *m_pSignature;
     }
-    [[nodiscard]] ArgumentMatch assess_argument(std::size_t index, const BoundaryValue& value,
-                                                ConversionPolicy policy = {}) const {
-        return assess_(index, value, policy);
+    [[nodiscard]] CArgumentMatch assessArgument(std::size_t index, const BoundaryValue& value,
+                                                CConversionPolicy policy = {}) const {
+        return m_pAssess(index, value, policy);
     }
-    [[nodiscard]] InvocationResult
-    invoke(std::span<const BoundaryValue> arguments, ConversionPolicy policy = {},
+    [[nodiscard]] CInvocationResult
+    invoke(std::span<const BoundaryValue> arguments, CConversionPolicy policy = {},
            std::pmr::memory_resource* resource = std::pmr::get_default_resource()) const {
-        return invoke_(nullptr, arguments, policy, resource);
+        return m_pInvoke(nullptr, arguments, policy, resource);
     }
-    [[nodiscard]] InvocationResult
-    invoke(ObjectRegistry& objects, std::span<const BoundaryValue> arguments,
-           ConversionPolicy policy = {},
+    [[nodiscard]] CInvocationResult
+    invoke(CObjectRegistry& objects, std::span<const BoundaryValue> arguments,
+           CConversionPolicy policy = {},
            std::pmr::memory_resource* resource = std::pmr::get_default_resource()) const {
-        return invoke_(&objects, arguments, policy, resource);
+        return m_pInvoke(&objects, arguments, policy, resource);
     }
 
 private:
-    using Invoker = InvocationResult (*)(ObjectRegistry*, std::span<const BoundaryValue>,
-                                         ConversionPolicy, std::pmr::memory_resource*);
-    using Assessor = ArgumentMatch (*)(std::size_t, const BoundaryValue&, ConversionPolicy);
+    using Invoker = CInvocationResult (*)(CObjectRegistry*, std::span<const BoundaryValue>,
+                                         CConversionPolicy, std::pmr::memory_resource*);
+    using Assessor = CArgumentMatch (*)(std::size_t, const BoundaryValue&, CConversionPolicy);
     CFunction(const CFunctionSignature* signature, Invoker invoke, Assessor assess) noexcept
-        : signature_(signature), invoke_(invoke), assess_(assess) {}
-    const CFunctionSignature* signature_;
-    Invoker invoke_;
-    Assessor assess_;
+        : m_pSignature(signature), m_pInvoke(invoke), m_pAssess(assess) {}
+    const CFunctionSignature* m_pSignature;
+    Invoker m_pInvoke;
+    Assessor m_pAssess;
 };
 
 } // namespace ilcpl

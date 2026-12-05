@@ -17,89 +17,89 @@
         }                                                                                          \
     } while (false)
 using namespace ilcpl;
-struct Base {
+struct CBase {
     int value = 7;
 };
-struct Prefix {
+struct CPrefix {
     int prefix = 3;
 };
-struct Derived : Prefix, Base {};
+struct CDerived : CPrefix, CBase {};
 static int calls = 0;
-static int read_base(const Base& object) noexcept {
+static int read_base(const CBase& object) noexcept {
     ++calls;
     return object.value;
 }
-static int read_derived(const Derived& object) {
+static int read_derived(const CDerived& object) {
     ++calls;
     return object.value + 1;
 }
-static int pointer(const Base* object) {
+static int pointer(const CBase* object) {
     ++calls;
     return object ? object->value : -1;
 }
-static void change(Base& object, int n) {
+static void change(CBase& object, int n) {
     ++calls;
     object.value = n;
 }
-static Base copy(Base object) {
+static CBase copy(CBase object) {
     ++calls;
     ++object.value;
     return object;
 }
-static void output(const Base& object, int& n) {
+static void output(const CBase& object, int& n) {
     ++calls;
     n = object.value;
 }
-static int result_int(const InvocationResult& result) {
+static int result_int(const CInvocationResult& result) {
     if (!result || !result.value)
         return -999;
-    return static_cast<int>(std::get<std::int64_t>(std::get<Number>(*result.value).storage));
+    return static_cast<int>(std::get<std::int64_t>(std::get<CNumber>(*result.value).storage));
 }
 int main() {
-    ObjectRegistry objects;
+    CObjectRegistry objects;
     CTypeCatalog types;
-    auto handle = objects.make<Derived>();
+    auto handle = objects.make<CDerived>();
     const auto getter = CFunction::bind<&read_base>(types);
     const auto setter = CFunction::bind<&change>(types);
     const auto ptr = CFunction::bind<&pointer>(types);
     const auto copier = CFunction::bind<&copy>(types);
     const auto writer = CFunction::bind<&output>(types);
     CHECK(getter.signature().is_noexcept &&
-          getter.signature().parameters[0].type->id() == type_id<const Base&>());
+          getter.signature().parameters[0].type->id() == type_id<const CBase&>());
     const std::array<BoundaryValue, 1> arg{handle};
-    CHECK(getter.invoke(objects, arg).error == InvocationError::argument_conversion && calls == 0);
-    objects.register_base<Derived, Base>();
-    CHECK(getter.invoke(arg).error == InvocationError::missing_object_registry && calls == 0);
+    CHECK(getter.invoke(objects, arg).error == InvocationError::ARGUMENT_CONVERSION && calls == 0);
+    objects.registerBase<CDerived, CBase>();
+    CHECK(getter.invoke(arg).error == InvocationError::MISSING_OBJECT_REGISTRY && calls == 0);
     CHECK(result_int(getter.invoke(objects, arg)) == 7 && calls == 1);
-    CHECK(result_int(ptr.invoke(objects, std::array<BoundaryValue, 1>{Null{}})) == -1);
+    CHECK(result_int(ptr.invoke(objects, std::array<BoundaryValue, 1>{CNull{}})) == -1);
     CHECK(result_int(ptr.invoke(objects, arg)) == 7);
-    const BoundaryValue n = Number{std::int64_t{11}, {}};
+    const BoundaryValue n = CNumber{std::int64_t{11}, {}};
     CHECK(setter.invoke(objects, std::array<BoundaryValue, 2>{handle, n}));
-    CHECK(handle.get<Derived>()->value == 11);
+    CHECK(handle.get<CDerived>()->value == 11);
     const auto before = calls;
     CHECK(
-        setter.invoke(objects, std::array<BoundaryValue, 2>{handle.as_const(), n}).argument_index ==
+        setter.invoke(objects, std::array<BoundaryValue, 2>{handle.asConst(), n}).argument_index ==
         0);
-    CHECK(setter.invoke(objects, std::array<BoundaryValue, 2>{handle, Null{}}).argument_index == 1);
-    CHECK(setter.invoke(objects, arg).error == InvocationError::wrong_arity);
+    CHECK(setter.invoke(objects, std::array<BoundaryValue, 2>{handle, CNull{}}).argument_index == 1);
+    CHECK(setter.invoke(objects, arg).error == InvocationError::WRONG_ARITY);
     CHECK(calls == before);
     auto copied = copier.invoke(objects, arg);
     CHECK(copied && copied.value);
-    auto result = std::get<ObjectHandle>(*copied.value);
-    CHECK(result.id() != handle.id() && result.get<Base>()->value == 12 &&
-          handle.get<Derived>()->value == 11);
+    auto result = std::get<CObjectHandle>(*copied.value);
+    CHECK(result.id() != handle.id() && result.get<CBase>()->value == 12 &&
+          handle.get<CDerived>()->value == 11);
     auto cell = objects.make<int>(0);
     CHECK(writer.invoke(objects, std::array<BoundaryValue, 2>{handle, cell}));
     CHECK(*cell.get<int>() == 11);
-    const std::array<OverloadCandidate, 2> candidates{
+    const std::array<COverloadCandidate, 2> candidates{
         {{getter}, {CFunction::bind<&read_derived>(types)}}};
     CHECK(result_int(invoke_overload(objects, candidates, arg).invocation) == 12);
-    const std::array<OverloadCandidate, 1> defaults{
+    const std::array<COverloadCandidate, 1> defaults{
         {{setter, std::span<const BoundaryValue>(&n, 1)}}};
-    handle.get<Derived>()->value = 0;
+    handle.get<CDerived>()->value = 0;
     CHECK(invoke_overload(objects, defaults, arg));
-    CHECK(handle.get<Derived>()->value == 11);
-    Base external;
+    CHECK(handle.get<CDerived>()->value == 11);
+    CBase external;
     auto borrowed = objects.borrow(external);
     CHECK(objects.invalidate(borrowed));
     CHECK(!getter.invoke(objects, std::array<BoundaryValue, 1>{borrowed}));

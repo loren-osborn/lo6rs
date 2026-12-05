@@ -10,35 +10,35 @@ namespace ilcpl {
 /// Opt-in shared application variables. Cooperating bindings share this store
 /// and an ObjectRegistry; engine-private variables and closures stay private.
 /// The memory resource outlives the store and any values moved out of it.
-class SharedState {
+class CSharedState {
 public:
-    explicit SharedState(std::pmr::memory_resource* resource = std::pmr::get_default_resource())
-        : entries_(resource) {}
-    SharedState(const SharedState&) = delete;
-    SharedState& operator=(const SharedState&) = delete;
+    explicit CSharedState(std::pmr::memory_resource* resource = std::pmr::get_default_resource())
+        : m_entries(resource) {}
+    CSharedState(const CSharedState&) = delete;
+    CSharedState& operator=(const CSharedState&) = delete;
 
     [[nodiscard]] std::size_t size() const noexcept {
-        return entries_.size();
+        return m_entries.size();
     }
     bool set(std::string_view name, const BoundaryValue& value) {
         if (name.empty() || !valid(value))
             return false;
-        auto replacement = copy(value, entries_.get_allocator().resource());
-        for (auto& entry : entries_) {
+        auto replacement = copy(value, m_entries.get_allocator().resource());
+        for (auto& entry : m_entries) {
             if (entry.name == name) {
                 auto old = std::move(entry.value);
                 entry.value = std::move(replacement);
                 return true;
             }
         }
-        entries_.push_back(
-            {std::pmr::string(name, entries_.get_allocator().resource()), std::move(replacement)});
+        m_entries.push_back(
+            {std::pmr::string(name, m_entries.get_allocator().resource()), std::move(replacement)});
         return true;
     }
     [[nodiscard]] std::optional<BoundaryValue>
     get(std::string_view name,
         std::pmr::memory_resource* resource = std::pmr::get_default_resource()) const {
-        for (const auto& entry : entries_)
+        for (const auto& entry : m_entries)
             if (entry.name == name)
                 return copy(entry.value, resource);
         return {};
@@ -46,10 +46,10 @@ public:
     /// Remove the name and transfer its retained value to the caller. A moved
     /// string keeps the store's allocator; this does not move a native object.
     [[nodiscard]] std::optional<BoundaryValue> take(std::string_view name) {
-        for (auto it = entries_.begin(); it != entries_.end(); ++it) {
+        for (auto it = m_entries.begin(); it != m_entries.end(); ++it) {
             if (it->name == name) {
                 auto result = std::move(it->value);
-                entries_.erase(it);
+                m_entries.erase(it);
                 return result;
             }
         }
@@ -61,9 +61,9 @@ public:
 
 private:
     static bool valid(const BoundaryValue& value) noexcept {
-        if (const auto* object = std::get_if<ObjectHandle>(&value))
+        if (const auto* object = std::get_if<CObjectHandle>(&value))
             return static_cast<bool>(*object);
-        if (const auto* callable = std::get_if<CallableHandle>(&value))
+        if (const auto* callable = std::get_if<CCallableHandle>(&value))
             return static_cast<bool>(*callable);
         return !value.valueless_by_exception();
     }
@@ -72,11 +72,11 @@ private:
             return std::pmr::string(*text, resource);
         return value;
     }
-    struct Entry {
+    struct CEntry {
         std::pmr::string name;
         BoundaryValue value;
     };
-    std::pmr::vector<Entry> entries_;
+    std::pmr::vector<CEntry> m_entries;
 };
 
 } // namespace ilcpl

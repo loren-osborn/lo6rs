@@ -17,26 +17,26 @@
         }                                                                                          \
     } while (false)
 using namespace ilcpl;
-struct Item {
+struct CItem {
     int* destroyed;
     int value;
-    Item(int& count, int n) : destroyed(&count), value(n) {}
-    ~Item() {
+    CItem(int& count, int n) : destroyed(&count), value(n) {}
+    ~CItem() {
         ++*destroyed;
     }
 };
 int main() {
     int destroyed = 0;
-    ObjectRegistry registry;
-    ObjectRegistry second;
-    auto owned = registry.make<Item>(destroyed, 7);
-    CHECK(owned && owned.type() == type_id<Item>());
-    CHECK(owned.get<Item>()->value == 7 && !owned.get<int>());
-    auto readonly = owned.as_const();
-    CHECK(readonly.id() == owned.id() && !readonly.get<Item>());
-    CHECK(readonly.get<const Item>()->value == 7);
+    CObjectRegistry registry;
+    CObjectRegistry second;
+    auto owned = registry.make<CItem>(destroyed, 7);
+    CHECK(owned && owned.type() == type_id<CItem>());
+    CHECK(owned.get<CItem>()->value == 7 && !owned.get<int>());
+    auto readonly = owned.asConst();
+    CHECK(readonly.id() == owned.id() && !readonly.get<CItem>());
+    CHECK(readonly.get<const CItem>()->value == 7);
     BoundaryValue boundary = owned;
-    CHECK(std::get<ObjectHandle>(boundary).id() == owned.id());
+    CHECK(std::get<CObjectHandle>(boundary).id() == owned.id());
     CHECK(!convert<int>(boundary));
     auto id = owned.id();
     {
@@ -45,28 +45,28 @@ int main() {
             auto inner = registry.execution();
             owned = {};
             readonly = {};
-            boundary = Null{};
+            boundary = CNull{};
             registry.collect();
             CHECK(destroyed == 0);
         }
         CHECK(destroyed == 0);
     }
     CHECK(destroyed == 1);
-    auto next = second.make<Item>(destroyed, 8);
+    auto next = second.make<CItem>(destroyed, 8);
     CHECK(next.id() > id);
     next = {};
     second.collect();
     CHECK(destroyed == 2);
     {
-        Item item(destroyed, 9);
+        CItem item(destroyed, 9);
         auto a = registry.borrow(item);
         auto b = registry.borrow(std::as_const(item));
-        CHECK(a.id() == b.id() && b.get<const Item>() == &item && !b.get<Item>());
-        CHECK(a.get<Item>() == &item);
+        CHECK(a.id() == b.id() && b.get<const CItem>() == &item && !b.get<CItem>());
+        CHECK(a.get<CItem>() == &item);
         CHECK(!second.invalidate(a));
-        CHECK(!registry.share(std::shared_ptr<Item>(&item, [](Item*) {})));
+        CHECK(!registry.share(std::shared_ptr<CItem>(&item, [](CItem*) {})));
         CHECK(registry.invalidate(a));
-        CHECK(!a && !b && !a.get<Item>());
+        CHECK(!a && !b && !a.get<CItem>());
         CHECK(!registry.invalidate(a));
         auto fresh = registry.borrow(item);
         CHECK(fresh.id() != a.id());
@@ -75,7 +75,7 @@ int main() {
     }
     CHECK(destroyed == 3);
     {
-        auto shared = std::make_shared<Item>(destroyed, 10);
+        auto shared = std::make_shared<CItem>(destroyed, 10);
         auto handle = registry.share(shared);
         auto again = registry.share(shared);
         CHECK(handle.id() == again.id());
@@ -83,22 +83,22 @@ int main() {
         shared.reset();
         handle = {};
         registry.collect();
-        CHECK(destroyed == 3 && again.get<Item>()->value == 10);
+        CHECK(destroyed == 3 && again.get<CItem>()->value == 10);
         again = {};
         registry.collect();
         CHECK(destroyed == 4);
     }
-    CHECK(!registry.share(std::shared_ptr<Item>{}));
-    CHECK(!second.invalidate(ObjectHandle{}));
-    ObjectHandle expired;
-    ObjectHandle retained;
+    CHECK(!registry.share(std::shared_ptr<CItem>{}));
+    CHECK(!second.invalidate(CObjectHandle{}));
+    CObjectHandle expired;
+    CObjectHandle retained;
     {
-        Item item(destroyed, 11);
-        ObjectRegistry temporary;
+        CItem item(destroyed, 11);
+        CObjectRegistry temporary;
         expired = temporary.borrow(item);
-        retained = temporary.make<Item>(destroyed, 12);
+        retained = temporary.make<CItem>(destroyed, 12);
     }
-    CHECK(!expired && retained.get<Item>()->value == 12);
+    CHECK(!expired && retained.get<CItem>()->value == 12);
     CHECK(destroyed == 5);
     retained = {};
     CHECK(destroyed == 6);

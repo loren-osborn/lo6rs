@@ -15,35 +15,35 @@
         }                                                                                          \
     } while (false)
 using namespace ilcpl;
-struct Tracked {
+struct CTracked {
     int* destroyed;
     int value;
-    Tracked(int& d, int v) : destroyed(&d), value(v) {}
-    ~Tracked() {
+    CTracked(int& d, int v) : destroyed(&d), value(v) {}
+    ~CTracked() {
         ++*destroyed;
     }
 };
 int main() {
     int destroyed = 0;
-    ObjectRegistry objects;
+    CObjectRegistry objects;
     std::pmr::monotonic_buffer_resource storage;
-    SharedState state(&storage);
+    CSharedState state(&storage);
     CHECK(!state.get("missing") && !state.erase("missing"));
-    CHECK(!state.set("", Null{}));
-    CHECK(!state.set("invalid", ObjectHandle{}));
-    CHECK(!state.set("invalid", CallableHandle{}));
-    CHECK(state.set("nil", Null{}) && state.get("nil") &&
-          std::holds_alternative<Null>(*state.get("nil")));
+    CHECK(!state.set("", CNull{}));
+    CHECK(!state.set("invalid", CObjectHandle{}));
+    CHECK(!state.set("invalid", CCallableHandle{}));
+    CHECK(state.set("nil", CNull{}) && state.get("nil") &&
+          std::holds_alternative<CNull>(*state.get("nil")));
     CHECK(state.set("text", std::pmr::string("hello world with a long string")));
     auto text = state.get("text", &storage);
     CHECK(text && std::get<std::pmr::string>(*text) == "hello world with a long string");
     CHECK(std::get<std::pmr::string>(*text).get_allocator().resource() == &storage);
-    CHECK(state.set("number", Number{std::uint64_t{18446744073709551615ull},
-                                     {NumericCategory::unsigned_integer, 64, {}}}));
+    CHECK(state.set("number", CNumber{std::uint64_t{18446744073709551615ull},
+                                     {NumericCategory::UNSIGNED_INTEGER, 64, {}}}));
     auto n = state.get("number");
     CHECK(n && convert<std::uint64_t>(*n).value == std::numeric_limits<std::uint64_t>::max());
-    CHECK(std::get<Number>(*n).preference.width_bits == 64);
-    auto handle = objects.make<Tracked>(destroyed, 12);
+    CHECK(std::get<CNumber>(*n).preference.width_bits == 64);
+    auto handle = objects.make<CTracked>(destroyed, 12);
     const auto id = handle.id();
     CHECK(state.set("object", handle));
     handle = {};
@@ -52,10 +52,10 @@ int main() {
         auto language_a = state.get("object");
         auto language_b = state.get("object");
         CHECK(language_a && language_b);
-        CHECK(std::get<ObjectHandle>(*language_a).id() == id);
-        CHECK(std::get<ObjectHandle>(*language_b).id() == id);
-        std::get<ObjectHandle>(*language_a).get<Tracked>()->value = 19;
-        CHECK(std::get<ObjectHandle>(*language_b).get<Tracked>()->value == 19);
+        CHECK(std::get<CObjectHandle>(*language_a).id() == id);
+        CHECK(std::get<CObjectHandle>(*language_b).id() == id);
+        std::get<CObjectHandle>(*language_a).get<CTracked>()->value = 19;
+        CHECK(std::get<CObjectHandle>(*language_b).get<CTracked>()->value == 19);
         CHECK(state.erase("object"));
         language_a.reset();
         language_b.reset();
@@ -63,19 +63,19 @@ int main() {
     }
     CHECK(destroyed == 1);
     auto callable = make_callable([](std::span<const BoundaryValue>, std::pmr::memory_resource*) {
-        return InvocationResult{
-            BoundaryValue{true}, InvocationError::none, {}, ConversionError::none};
+        return CInvocationResult{
+            BoundaryValue{true}, InvocationError::NONE, {}, ConversionError::NONE};
     });
     const auto callable_id = callable.id();
     CHECK(state.set("call", callable));
     callable = {};
     auto moved = state.take("call");
     CHECK(moved && !state.get("call"));
-    CHECK(std::get<CallableHandle>(*moved).id() == callable_id);
-    CHECK(std::get<bool>(*invoke_callable(std::get<CallableHandle>(*moved), {}).value));
+    CHECK(std::get<CCallableHandle>(*moved).id() == callable_id);
+    CHECK(std::get<bool>(*invoke_callable(std::get<CCallableHandle>(*moved), {}).value));
     CHECK(!state.take("call"));
-    CHECK(state.set("text", Null{}));
-    CHECK(std::holds_alternative<Null>(*state.get("text")));
+    CHECK(state.set("text", CNull{}));
+    CHECK(std::holds_alternative<CNull>(*state.get("text")));
     CHECK(state.size() == 3);
     return 0;
 }

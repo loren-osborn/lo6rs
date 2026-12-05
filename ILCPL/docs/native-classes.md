@@ -6,9 +6,9 @@ CObject or CType dependency. The descriptor borrows the supplied names, arrays
 of methods/properties/constructors, overload arrays and trailing default values.
 Keep them alive and immutable for the descriptor and all uses of it.
 
-`NamedMethod` groups one or more `MethodCandidate` descriptors under a single
+`CNamedMethod` groups one or more `CMethodCandidate` descriptors under a single
 name. A binding enumerates `methods()` once per group and may inspect the
-candidate signatures separately. `NamedProperty` describes a getter and an
+candidate signatures separately. `CNamedProperty` describes a getter and an
 optional setter. The getter takes no arguments and returns a value; the setter
 is a mutable member taking one argument and returning void. Property names
 cannot conflict with method names. The class interface rejects empty names,
@@ -34,7 +34,7 @@ invocation result alone. All names are matched exactly.
 Inherited members may now be exposed explicitly. For a derived class `T`,
 use `CClass::bind<T, Base1, Base2>(...)` and include the desired inherited
 method/property descriptors in the supplied member arrays. Also register each
-base relationship on the object registry with `register_base<T, Base1>()`,
+base relationship on the object registry with `registerBase<T, Base1>()`,
 etc. A class descriptor still matches the exact exposed native type; it may
 invoke the registered base members on that type's handles. No implicit merge
 of inherited overload sets or C++ name lookup/hiding is attempted. This lets

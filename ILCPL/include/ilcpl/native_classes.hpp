@@ -5,38 +5,38 @@
 
 namespace ilcpl {
 
-struct MethodCandidate {
+struct CMethodCandidate {
     CMethod function;
     std::span<const BoundaryValue> trailing_defaults{};
 };
-struct ConstructorCandidate {
+struct CConstructorCandidate {
     CConstructor function;
     std::span<const BoundaryValue> trailing_defaults{};
 };
 
-[[nodiscard]] inline OverloadResolution
-resolve_method(std::span<const MethodCandidate> candidates, const ObjectHandle& receiver,
-               std::span<const BoundaryValue> arguments, ConversionPolicy policy = {},
+[[nodiscard]] inline COverloadResolution
+resolve_method(std::span<const CMethodCandidate> candidates, const CObjectHandle& receiver,
+               std::span<const BoundaryValue> arguments, CConversionPolicy policy = {},
                std::pmr::memory_resource* resource = std::pmr::get_default_resource()) {
     return overload_detail::resolve_candidates(
         candidates, arguments, policy, resource,
-        [&](const MethodCandidate& candidate) -> std::optional<ArgumentMatch> {
-            return candidate.function.assess_receiver(receiver);
+        [&](const CMethodCandidate& candidate) -> std::optional<CArgumentMatch> {
+            return candidate.function.assessReceiver(receiver);
         });
 }
 
-[[nodiscard]] inline OverloadResolution
-resolve_constructor(std::span<const ConstructorCandidate> candidates,
-                    std::span<const BoundaryValue> arguments, ConversionPolicy policy = {},
+[[nodiscard]] inline COverloadResolution
+resolve_constructor(std::span<const CConstructorCandidate> candidates,
+                    std::span<const BoundaryValue> arguments, CConversionPolicy policy = {},
                     std::pmr::memory_resource* resource = std::pmr::get_default_resource()) {
     return overload_detail::resolve_candidates(
         candidates, arguments, policy, resource,
-        [](const ConstructorCandidate&) -> std::optional<ArgumentMatch> { return {}; });
+        [](const CConstructorCandidate&) -> std::optional<CArgumentMatch> { return {}; });
 }
 
 namespace class_detail {
 template <class Candidate, class Invoke>
-InvocationResult invoke_selected(const OverloadResolution& resolution,
+CInvocationResult invoke_selected(const COverloadResolution& resolution,
                                  std::span<const Candidate> candidates,
                                  std::span<const BoundaryValue> arguments,
                                  std::pmr::memory_resource* resource, Invoke&& invoke) {
@@ -58,10 +58,10 @@ InvocationResult invoke_selected(const OverloadResolution& resolution,
 }
 } // namespace class_detail
 
-[[nodiscard]] inline OverloadCallResult
-invoke_method(ObjectRegistry& objects, const ObjectHandle& receiver,
-              std::span<const MethodCandidate> candidates, std::span<const BoundaryValue> arguments,
-              ConversionPolicy policy = {},
+[[nodiscard]] inline COverloadCallResult
+invoke_method(CObjectRegistry& objects, const CObjectHandle& receiver,
+              std::span<const CMethodCandidate> candidates, std::span<const BoundaryValue> arguments,
+              CConversionPolicy policy = {},
               std::pmr::memory_resource* resource = std::pmr::get_default_resource()) {
     auto resolution = resolve_method(candidates, receiver, arguments, policy, resource);
     auto result = class_detail::invoke_selected(
@@ -72,9 +72,9 @@ invoke_method(ObjectRegistry& objects, const ObjectHandle& receiver,
     return {std::move(resolution), std::move(result)};
 }
 
-[[nodiscard]] inline OverloadCallResult
-invoke_constructor(ObjectRegistry& objects, std::span<const ConstructorCandidate> candidates,
-                   std::span<const BoundaryValue> arguments, ConversionPolicy policy = {},
+[[nodiscard]] inline COverloadCallResult
+invoke_constructor(CObjectRegistry& objects, std::span<const CConstructorCandidate> candidates,
+                   std::span<const BoundaryValue> arguments, CConversionPolicy policy = {},
                    std::pmr::memory_resource* resource = std::pmr::get_default_resource()) {
     auto resolution = resolve_constructor(candidates, arguments, policy, resource);
     auto result = class_detail::invoke_selected(
@@ -85,11 +85,11 @@ invoke_constructor(ObjectRegistry& objects, std::span<const ConstructorCandidate
     return {std::move(resolution), std::move(result)};
 }
 
-struct NamedMethod {
+struct CNamedMethod {
     std::string_view name;
-    std::span<const MethodCandidate> overloads;
+    std::span<const CMethodCandidate> overloads;
 };
-struct NamedProperty {
+struct CNamedProperty {
     std::string_view name;
     CMethod getter;
     std::optional<CMethod> setter;
@@ -103,45 +103,45 @@ public:
     template <class T, class... Bases>
         requires(object_detail::PublicBase<T, Bases> && ...)
     [[nodiscard]] static std::optional<CClass>
-    bind(CTypeCatalog& types, std::string_view name, std::span<const NamedMethod> methods,
-         std::span<const NamedProperty> properties,
-         std::span<const ConstructorCandidate> constructors = {}) {
+    bind(CTypeCatalog& types, std::string_view name, std::span<const CNamedMethod> methods,
+         std::span<const CNamedProperty> properties,
+         std::span<const CConstructorCandidate> constructors = {}) {
         static_assert(std::is_class_v<T> && std::is_same_v<T, std::remove_cv_t<T>>);
         if (name.empty())
             return {};
-        const auto valid_method = [](const CMethod& method) {
-            const auto receiver = method.receiver_type().id();
+        const auto validMethod = [](const CMethod& method) {
+            const auto receiver = method.receiverType().id();
             return receiver == type_id<T>() || receiver == type_id<const T>() ||
                    ((receiver == type_id<Bases>() || receiver == type_id<const Bases>()) || ...);
         };
-        const auto mutable_method = [](const CMethod& method) {
-            const auto receiver = method.receiver_type().id();
+        const auto mutableMethod = [](const CMethod& method) {
+            const auto receiver = method.receiverType().id();
             return receiver == type_id<T>() || ((receiver == type_id<Bases>()) || ...);
         };
-        const auto valid_name = [](std::string_view member) {
+        const auto validName = [](std::string_view member) {
             return !member.empty() && member != "class";
         };
         for (std::size_t i = 0; i < methods.size(); ++i) {
             const auto& group = methods[i];
-            if (!valid_name(group.name) || group.overloads.empty())
+            if (!validName(group.name) || group.overloads.empty())
                 return {};
             for (std::size_t j = 0; j < i; ++j)
                 if (methods[j].name == group.name)
                     return {};
             for (const auto& candidate : group.overloads)
-                if (!valid_method(candidate.function) ||
+                if (!validMethod(candidate.function) ||
                     candidate.trailing_defaults.size() >
                         candidate.function.signature().parameters.size())
                     return {};
         }
         for (std::size_t i = 0; i < properties.size(); ++i) {
             const auto& property = properties[i];
-            if (!valid_name(property.name) || !valid_method(property.getter) ||
+            if (!validName(property.name) || !validMethod(property.getter) ||
                 !property.getter.signature().parameters.empty() ||
                 property.getter.signature().return_type->id() == type_id<void>())
                 return {};
             if (property.setter &&
-                (!mutable_method(*property.setter) ||
+                (!mutableMethod(*property.setter) ||
                  property.setter->signature().parameters.size() != 1 ||
                  property.setter->signature().return_type->id() != type_id<void>()))
                 return {};
@@ -161,94 +161,94 @@ public:
         return CClass(types.registerType<T>(), name, methods, properties, constructors);
     }
     [[nodiscard]] std::string_view name() const noexcept {
-        return name_;
+        return m_name;
     }
     [[nodiscard]] const CNativeType& type() const noexcept {
-        return *type_;
+        return *m_type;
     }
-    [[nodiscard]] std::span<const NamedMethod> methods() const noexcept {
-        return methods_;
+    [[nodiscard]] std::span<const CNamedMethod> methods() const noexcept {
+        return m_methods;
     }
-    [[nodiscard]] std::span<const NamedProperty> properties() const noexcept {
-        return properties_;
+    [[nodiscard]] std::span<const CNamedProperty> properties() const noexcept {
+        return m_properties;
     }
-    [[nodiscard]] std::span<const ConstructorCandidate> constructors() const noexcept {
-        return constructors_;
+    [[nodiscard]] std::span<const CConstructorCandidate> constructors() const noexcept {
+        return m_constructors;
     }
-    [[nodiscard]] bool matches(const ObjectHandle& handle) const noexcept {
-        return handle && handle.type() == type_->id();
+    [[nodiscard]] bool matches(const CObjectHandle& handle) const noexcept {
+        return handle && handle.type() == m_type->id();
     }
-    [[nodiscard]] const NamedMethod* find_method(std::string_view name) const noexcept {
-        for (const auto& group : methods_)
+    [[nodiscard]] const CNamedMethod* findMethod(std::string_view name) const noexcept {
+        for (const auto& group : m_methods)
             if (group.name == name)
                 return &group;
         return nullptr;
     }
-    [[nodiscard]] const NamedProperty* find_property(std::string_view name) const noexcept {
-        for (const auto& property : properties_)
+    [[nodiscard]] const CNamedProperty* findProperty(std::string_view name) const noexcept {
+        for (const auto& property : m_properties)
             if (property.name == name)
                 return &property;
         return nullptr;
     }
-    [[nodiscard]] InvocationResult
-    construct(ObjectRegistry& objects, std::span<const BoundaryValue> arguments,
-              ConversionPolicy policy = {},
+    [[nodiscard]] CInvocationResult
+    construct(CObjectRegistry& objects, std::span<const BoundaryValue> arguments,
+              CConversionPolicy policy = {},
               std::pmr::memory_resource* resource = std::pmr::get_default_resource()) const {
-        return invoke_constructor(objects, constructors_, arguments, policy, resource).invocation;
+        return invoke_constructor(objects, m_constructors, arguments, policy, resource).invocation;
     }
-    [[nodiscard]] InvocationResult
-    invoke(ObjectRegistry& objects, const ObjectHandle& receiver, std::string_view member,
-           std::span<const BoundaryValue> arguments, ConversionPolicy policy = {},
+    [[nodiscard]] CInvocationResult
+    invoke(CObjectRegistry& objects, const CObjectHandle& receiver, std::string_view member,
+           std::span<const BoundaryValue> arguments, CConversionPolicy policy = {},
            std::pmr::memory_resource* resource = std::pmr::get_default_resource()) const {
         if (!matches(receiver))
-            return object_call_detail::failure(InvocationError::invalid_receiver);
-        if (const auto* method = find_method(member))
+            return object_call_detail::failure(InvocationError::INVALID_RECEIVER);
+        if (const auto* method = findMethod(member))
             return invoke_method(objects, receiver, method->overloads, arguments, policy, resource)
                 .invocation;
-        return object_call_detail::failure(InvocationError::unknown_member);
+        return object_call_detail::failure(InvocationError::UNKNOWN_MEMBER);
     }
-    [[nodiscard]] InvocationResult
-    read(ObjectRegistry& objects, const ObjectHandle& receiver, std::string_view member,
-         ConversionPolicy policy = {},
+    [[nodiscard]] CInvocationResult
+    read(CObjectRegistry& objects, const CObjectHandle& receiver, std::string_view member,
+         CConversionPolicy policy = {},
          std::pmr::memory_resource* resource = std::pmr::get_default_resource()) const {
         if (!matches(receiver))
-            return object_call_detail::failure(InvocationError::invalid_receiver);
+            return object_call_detail::failure(InvocationError::INVALID_RECEIVER);
         if (member == "class")
-            return {BoundaryValue{std::pmr::string(name_, resource)},
-                    InvocationError::none,
+            return {BoundaryValue{std::pmr::string(m_name, resource)},
+                    InvocationError::NONE,
                     {},
-                    ConversionError::none};
-        if (const auto* property = find_property(member))
+                    ConversionError::NONE};
+        if (const auto* property = findProperty(member))
             return property->getter.invoke(objects, receiver, {}, policy, resource);
-        return object_call_detail::failure(InvocationError::unknown_member);
+        return object_call_detail::failure(InvocationError::UNKNOWN_MEMBER);
     }
-    [[nodiscard]] InvocationResult
-    write(ObjectRegistry& objects, const ObjectHandle& receiver, std::string_view member,
-          const BoundaryValue& value, ConversionPolicy policy = {},
+    [[nodiscard]] CInvocationResult
+    write(CObjectRegistry& objects, const CObjectHandle& receiver, std::string_view member,
+          const BoundaryValue& value, CConversionPolicy policy = {},
           std::pmr::memory_resource* resource = std::pmr::get_default_resource()) const {
         if (!matches(receiver))
-            return object_call_detail::failure(InvocationError::invalid_receiver);
+            return object_call_detail::failure(InvocationError::INVALID_RECEIVER);
         if (member == "class")
-            return object_call_detail::failure(InvocationError::read_only_member);
-        if (const auto* property = find_property(member)) {
+            return object_call_detail::failure(InvocationError::READ_ONLY_MEMBER);
+        if (const auto* property = findProperty(member)) {
             if (property->setter)
                 return property->setter->invoke(
                     objects, receiver, std::span<const BoundaryValue>(&value, 1), policy, resource);
-            return object_call_detail::failure(InvocationError::read_only_member);
+            return object_call_detail::failure(InvocationError::READ_ONLY_MEMBER);
         }
-        return object_call_detail::failure(InvocationError::unknown_member);
+        return object_call_detail::failure(InvocationError::UNKNOWN_MEMBER);
     }
 
 private:
-    CClass(const CNativeType& type, std::string_view name, std::span<const NamedMethod> methods,
-           std::span<const NamedProperty> properties,
-           std::span<const ConstructorCandidate> constructors) noexcept
-        : type_(&type), name_(name), methods_(methods), properties_(properties),
-          constructors_(constructors) {}
-    const CNativeType* type_;
-    std::string_view name_;
-    std::span<const NamedMethod> methods_;
-    std::span<const NamedProperty> properties_;
-    std::span<const ConstructorCandidate> constructors_;
+    CClass(const CNativeType& type, std::string_view name, std::span<const CNamedMethod> methods,
+           std::span<const CNamedProperty> properties,
+           std::span<const CConstructorCandidate> constructors) noexcept
+        : m_type(&type), m_name(name), m_methods(methods), m_properties(properties),
+          m_constructors(constructors) {}
+    const CNativeType* m_type;
+    std::string_view m_name;
+    std::span<const CNamedMethod> m_methods;
+    std::span<const CNamedProperty> m_properties;
+    std::span<const CConstructorCandidate> m_constructors;
 };
 } // namespace ilcpl

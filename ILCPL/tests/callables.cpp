@@ -15,14 +15,14 @@
         }                                                                                          \
     } while (false)
 using namespace ilcpl;
-static InvocationResult number(int n) {
-    return {BoundaryValue{Number{std::int64_t{n}, {}}},
-            InvocationError::none,
+static CInvocationResult number(int n) {
+    return {BoundaryValue{CNumber{std::int64_t{n}, {}}},
+            InvocationError::NONE,
             {},
-            ConversionError::none};
+            ConversionError::NONE};
 }
-static int run_callback(CallableHandle callback, int n) {
-    const std::array<BoundaryValue, 1> args{Number{std::int64_t{n}, {}}};
+static int run_callback(CCallableHandle callback, int n) {
+    const std::array<BoundaryValue, 1> args{CNumber{std::int64_t{n}, {}}};
     auto result = invoke_callable(callback, args);
     if (!result || !result.value)
         return -1;
@@ -31,24 +31,24 @@ static int run_callback(CallableHandle callback, int n) {
 }
 int main() {
     CTypeCatalog types;
-    CallableDirectory functions;
+    CCallableDirectory functions;
     int calls = 0;
     auto first = make_callable([&](std::span<const BoundaryValue> args,
                                    std::pmr::memory_resource*) {
         ++calls;
         if (args.size() != 1)
-            return InvocationResult{{}, InvocationError::wrong_arity, {}, ConversionError::none};
+            return CInvocationResult{{}, InvocationError::WRONG_ARITY, {}, ConversionError::NONE};
         auto n = convert<int>(args[0]);
         if (!n)
-            return InvocationResult{{}, InvocationError::argument_conversion, 0, n.error};
+            return CInvocationResult{{}, InvocationError::ARGUMENT_CONVERSION, 0, n.error};
         return number(*n.value + 1);
     });
     CHECK(first && first.id() != 0);
     CHECK(functions.set("step", first));
     CHECK(!functions.set("", first));
     CHECK(!functions.set("invalid", {}));
-    auto retained = ScriptFunction<int(int)>::bind(types, first);
-    auto named = ScriptFunction<int(int)>::bind_named(types, functions, "step");
+    auto retained = CScriptFunction<int(int)>::bind(types, first);
+    auto named = CScriptFunction<int(int)>::bind_named(types, functions, "step");
     CHECK(retained.signature().parameters[0].type->id() == type_id<int>());
     CHECK(retained.signature().return_type->id() == type_id<int>());
     CHECK(retained.invoke(5).value == 6);
@@ -60,64 +60,64 @@ int main() {
     CHECK(named.invoke(5).value == 9);
     CHECK(retained.invoke(5).value == 6 && calls == 3);
     CHECK(functions.remove("step") && !functions.remove("step"));
-    CHECK(named.invoke(5).error == InvocationError::invalid_callable);
+    CHECK(named.invoke(5).error == InvocationError::INVALID_CALLABLE);
     CHECK(retained.invoke(5).value == 6);
     const auto callback = CFunction::bind<&run_callback>(types);
-    const std::array<BoundaryValue, 2> arguments{first, Number{std::int64_t{7}, {}}};
+    const std::array<BoundaryValue, 2> arguments{first, CNumber{std::int64_t{7}, {}}};
     const auto result = callback.invoke(arguments);
     CHECK(result && convert<int>(*result.value).value == 8);
-    CHECK(callback.invoke(std::array<BoundaryValue, 2>{Null{}, arguments[1]}).argument_index == 0);
-    CHECK(invoke_callable({}, {}).error == InvocationError::invalid_callable);
+    CHECK(callback.invoke(std::array<BoundaryValue, 2>{CNull{}, arguments[1]}).argument_index == 0);
+    CHECK(invoke_callable({}, {}).error == InvocationError::INVALID_CALLABLE);
     auto text =
         make_callable([](std::span<const BoundaryValue>, std::pmr::memory_resource* resource) {
-            return InvocationResult{BoundaryValue{std::pmr::string("56.0", resource)},
-                                    InvocationError::none,
+            return CInvocationResult{BoundaryValue{std::pmr::string("56.0", resource)},
+                                    InvocationError::NONE,
                                     {},
-                                    ConversionError::none};
+                                    ConversionError::NONE};
         });
-    CHECK(ScriptFunction<int()>::bind(types, text).invoke().error ==
-          InvocationError::return_conversion);
-    CHECK(ScriptFunction<double()>::bind(types, text).invoke().value == 56.0);
-    CHECK(ScriptFunction<std::pmr::string()>::bind(types, text).invoke().value ==
+    CHECK(CScriptFunction<int()>::bind(types, text).invoke().error ==
+          InvocationError::RETURN_CONVERSION);
+    CHECK(CScriptFunction<double()>::bind(types, text).invoke().value == 56.0);
+    CHECK(CScriptFunction<std::pmr::string()>::bind(types, text).invoke().value ==
           std::pmr::string("56.0"));
     auto empty = make_callable([](std::span<const BoundaryValue>, std::pmr::memory_resource*) {
-        return InvocationResult{};
+        return CInvocationResult{};
     });
-    CHECK(ScriptFunction<void()>::bind(types, empty).invoke());
-    CHECK(ScriptFunction<int()>::bind(types, empty).invoke().error ==
-          InvocationError::missing_result);
-    CHECK(ScriptFunction<void()>::bind(types, text).invoke().error ==
-          InvocationError::unexpected_result);
+    CHECK(CScriptFunction<void()>::bind(types, empty).invoke());
+    CHECK(CScriptFunction<int()>::bind(types, empty).invoke().error ==
+          InvocationError::MISSING_RESULT);
+    CHECK(CScriptFunction<void()>::bind(types, text).invoke().error ==
+          InvocationError::UNEXPECTED_RESULT);
     auto failed =
         make_callable([](std::span<const BoundaryValue>, std::pmr::memory_resource* resource) {
-            InvocationResult result;
-            result.error = InvocationError::script_exception;
+            CInvocationResult result;
+            result.error = InvocationError::SCRIPT_EXCEPTION;
             result.message.emplace("script failed", resource);
             return result;
         });
-    auto error = ScriptFunction<int()>::bind(types, failed).invoke();
-    CHECK(!error && error.error == InvocationError::script_exception &&
+    auto error = CScriptFunction<int()>::bind(types, failed).invoke();
+    CHECK(!error && error.error == InvocationError::SCRIPT_EXCEPTION &&
           error.message == std::pmr::string("script failed"));
-    CHECK(script_error_category(error.error) == ScriptErrorCategory::runtime_error);
-    CHECK(script_error_category(InvocationError::argument_conversion) ==
-          ScriptErrorCategory::type_error);
-    CHECK(script_error_category(InvocationError::invalid_receiver) ==
-          ScriptErrorCategory::reference_error);
-    CHECK(script_error_category(InvocationError::ambiguous_overload) ==
-          ScriptErrorCategory::type_error);
-    CHECK(script_error_category(InvocationError::none) == ScriptErrorCategory::none);
-    CHECK(error.conversion_error == ConversionError::none);
-    CHECK(ScriptFunction<int()>::bind(types, text).invoke().conversion_error ==
-          ConversionError::invalid_text);
-    ObjectRegistry objects;
+    CHECK(script_error_category(error.error) == ScriptErrorCategory::RUNTIME_ERROR);
+    CHECK(script_error_category(InvocationError::ARGUMENT_CONVERSION) ==
+          ScriptErrorCategory::TYPE_ERROR);
+    CHECK(script_error_category(InvocationError::INVALID_RECEIVER) ==
+          ScriptErrorCategory::REFERENCE_ERROR);
+    CHECK(script_error_category(InvocationError::AMBIGUOUS_OVERLOAD) ==
+          ScriptErrorCategory::TYPE_ERROR);
+    CHECK(script_error_category(InvocationError::NONE) == ScriptErrorCategory::NONE);
+    CHECK(error.conversion_error == ConversionError::NONE);
+    CHECK(CScriptFunction<int()>::bind(types, text).invoke().conversion_error ==
+          ConversionError::INVALID_TEXT);
+    CObjectRegistry objects;
     auto cell = objects.make<int>(42);
     auto echo_handle =
         make_callable([](std::span<const BoundaryValue> args, std::pmr::memory_resource*) {
-            return InvocationResult{args.front(), InvocationError::none, {}, ConversionError::none};
+            return CInvocationResult{args.front(), InvocationError::NONE, {}, ConversionError::NONE};
         });
-    auto echo = ScriptFunction<ObjectHandle(ObjectHandle)>::bind(types, echo_handle);
+    auto echo = CScriptFunction<CObjectHandle(CObjectHandle)>::bind(types, echo_handle);
     CHECK(echo.invoke(cell).value->id() == cell.id());
-    auto echo_callback = ScriptFunction<CallableHandle(CallableHandle)>::bind(types, echo_handle);
+    auto echo_callback = CScriptFunction<CCallableHandle(CCallableHandle)>::bind(types, echo_handle);
     CHECK(echo_callback.invoke(first).value->id() == first.id());
     auto state = std::make_shared<int>(0);
     std::weak_ptr<int> lifetime = state;
@@ -144,13 +144,13 @@ int main() {
     });
     CHECK(functions.set("self", rebind));
     rebind = {};
-    auto self = ScriptFunction<int()>::bind_named(types, functions, "self");
+    auto self = CScriptFunction<int()>::bind_named(types, functions, "self");
     CHECK(self.invoke().value == 1 && self.invoke().value == 9);
 #if defined(__cpp_exceptions) || defined(_CPPUNWIND)
     auto throws = make_callable([](std::span<const BoundaryValue>,
-                                   std::pmr::memory_resource*) -> InvocationResult { throw 7; });
-    CHECK(ScriptFunction<int()>::bind(types, throws).invoke().error ==
-          InvocationError::native_exception);
+                                   std::pmr::memory_resource*) -> CInvocationResult { throw 7; });
+    CHECK(CScriptFunction<int()>::bind(types, throws).invoke().error ==
+          InvocationError::NATIVE_EXCEPTION);
 #endif
     return 0;
 }

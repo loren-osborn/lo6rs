@@ -1,14 +1,14 @@
 # Canonical type names
 
-Native type identity is independent of its spelling. `TypeNames` is a
+Native type identity is independent of its spelling. `CTypeNames` is a
 catalog-scoped name service; it does not determine `CTypeId` equality.
 
 ```cpp
 ilcpl::CTypeCatalog catalog;
-ilcpl::TypeNames names(catalog);
-names.bind<world::Enemy>("world::Enemy");
-const auto& descriptor = catalog.registerType<const world::Enemy*>();
-// names.canonical_name(descriptor) == "world::Enemy const*"
+ilcpl::CTypeNames names(catalog);
+names.bind<world::CEnemy>("world::Enemy");
+const auto& descriptor = catalog.registerType<const world::CEnemy*>();
+// names.canonicalName(descriptor) == "world::Enemy const*"
 // names.find("const world :: Enemy *") == &descriptor
 ```
 
@@ -31,7 +31,7 @@ Template argument lists, arrays, function declarators, member pointers,
 qualified-name aliases and compiler-specific names are deferred. This is
 not a full C++ parser or a platform ABI mangler.
 
-`TypeNames` uses an optional polymorphic memory resource for name storage
+`CTypeNames` uses an optional polymorphic memory resource for name storage
 and temporary normalization. Its resource and associated catalog must
 outlive it; the resource must also outlive any returned name string. The
 initial lookup scans the registered types; an index can be added when tests

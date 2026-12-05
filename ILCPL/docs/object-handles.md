@@ -1,16 +1,16 @@
 # Native object handles
 
-`ObjectRegistry` registers ordinary native objects without RTTI or LO6RS.
-`ObjectHandle` is a copyable retained view; its nonzero `ObjectId` is an
+`CObjectRegistry` registers ordinary native objects without RTTI or LO6RS.
+`CObjectHandle` is a copyable retained view; its nonzero `ObjectId` is an
 identity, not an address. IDs are allocated monotonically across registries in
 one linked program and are never reused. Exhaustion returns an empty handle.
 Cooperating bindings use the same registry; separate registries do not
 deduplicate one another.
 
 ```cpp
-ilcpl::ObjectRegistry objects;
-auto handle = objects.make<Point>(1, 2);
-auto readonly = handle.as_const();
+ilcpl::CObjectRegistry objects;
+auto handle = objects.make<CPoint>(1, 2);
+auto readonly = handle.asConst();
 // handle.get<Point>() permits mutation, readonly.get<Point>() does not.
 ```
 
@@ -24,7 +24,7 @@ registrations are rejected. `alias` creates a dependent view with a retained anc
 separate ownership of a subobject. A stable subobject must remain valid while
 its anchor is alive; this is an explicit application promise, not automatic
 lifetime analysis. Dependent views are invalidated when a borrowed anchor is
-invalidated, and preserve constness. `find_registered` recovers an already
+invalidated, and preserve constness. `findRegistered` recovers an already
 registered exact type/address without creating a new ownership policy.
 The application must call `invalidate` on a
 borrowed object before its lifetime ends. Borrowed entries remain registered
@@ -39,12 +39,12 @@ using the returned pointer.
 ## Registered base conversions
 
 ```cpp
-objects.register_base<Derived, Base>();
-auto derived = objects.make<Derived>();
-auto* base = derived.get_compatible<Base>();
+objects.registerBase<CDerived, CBase>();
+auto derived = objects.make<CDerived>();
+auto* base = derived.getCompatible<CBase>();
 ```
 
-`get_compatible<T>()` additionally accepts explicitly registered public,
+`getCompatible<T>()` additionally accepts explicitly registered public,
 unambiguous base conversions. The C++ compiler performs the pointer adjustment,
 including multiple and virtual inheritance. Already exposed objects see newly
 registered conversions; repeated registration is harmless. Register each exact
@@ -72,7 +72,7 @@ and automatic transfer into native `unique_ptr` parameters remain later work.
 auto native = std::make_unique<Widget>();
 auto handle = objects.adopt(native); // native is empty on success
 // ... use handle in one or more cooperating language bindings ...
-auto restored = objects.take_unique<Widget>(handle);
+auto restored = objects.takeUnique<Widget>(handle);
 // On success, all copies of handle and dependent views have expired.
 ```
 
@@ -80,7 +80,7 @@ auto restored = objects.take_unique<Widget>(handle);
 not consume the input on a rejected registration. Registry metadata uses the
 configured memory resource; the pointee keeps its original allocation and
 native deletion policy. An exclusive entry is destroyed normally if all
-handles are released without extraction. `take_unique` requires the exact
+handles are released without extraction. `takeUnique` requires the exact
 native type, a mutable live handle belonging to this registry, and a quiescent
 execution boundary (no active guard or collection). It rejects ordinary
 registry allocations, shared or borrowed objects, const views, dependent
@@ -89,7 +89,7 @@ the old identity, including dependent subobjects. A later adoption receives a
 new ID. Applications must not retain untracked native raw references across
 an ownership transfer. Custom deleters, array ownership, transferring into
 native parameters remain extensions.
-`get_shared<T>()` recovers the original control block from a live shared handle
+`getShared<T>()` recovers the original control block from a live shared handle
 with exact or registered public base access. It rejects incompatible access,
 non-shared handles and a non-owning alias of an empty shared pointer. The
 returned smart pointer can retain the pointee independently of the registry.

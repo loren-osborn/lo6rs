@@ -15,10 +15,10 @@
         }                                                                                          \
     } while (false)
 using namespace ilcpl;
-struct Prefix {
+struct CPrefix {
     int prefix = 3;
 };
-struct Base {
+struct CBase {
     int value = 7;
     int read() const {
         return value;
@@ -33,149 +33,149 @@ struct Base {
         return 2;
     }
 };
-struct Derived : Prefix, Base {};
-struct VirtualDerived : virtual Base {};
-struct Further : Derived {};
-struct Constructed {
+struct CDerived : CPrefix, CBase {};
+struct CVirtualDerived : virtual CBase {};
+struct CFurther : CDerived {};
+struct CConstructed {
     int value;
-    explicit Constructed(const Base& b) : value(b.value) {}
+    explicit CConstructed(const CBase& b) : value(b.value) {}
 };
-struct PrivateDerived : private Base {};
-struct Left : Base {};
-struct Right : Base {};
-struct Ambiguous : Left, Right {};
-struct Consumer {
-    int read(const Base& b) const {
+struct CPrivateDerived : private CBase {};
+struct CLeft : CBase {};
+struct CRight : CBase {};
+struct CAmbiguous : CLeft, CRight {};
+struct CConsumer {
+    int read(const CBase& b) const {
         return b.read();
     }
-    int ptr(const Base* b) const {
+    int ptr(const CBase* b) const {
         return b ? b->read() : -1;
     }
-    void change(Base& b) const {
+    void change(CBase& b) const {
         b.write(14);
     }
-    int by_value(Base b) const {
+    int by_value(CBase b) const {
         b.write(99);
         return b.read();
     }
-    int choose(const Base&) const {
+    int choose(const CBase&) const {
         return 1;
     }
-    int choose(const Derived&) const {
+    int choose(const CDerived&) const {
         return 2;
     }
-    int qualify(Base&) const {
+    int qualify(CBase&) const {
         return 3;
     }
-    int qualify(const Base&) const {
+    int qualify(const CBase&) const {
         return 4;
     }
 };
 template <class D, class B>
-concept CanRegisterBase = requires(ObjectRegistry& r) { r.template register_base<D, B>(); };
-static_assert(CanRegisterBase<Derived, Base>);
-static_assert(!CanRegisterBase<PrivateDerived, Base>);
-static_assert(!CanRegisterBase<Ambiguous, Base>);
-static_assert(!CanRegisterBase<Base, Derived>);
-static_assert(!CanRegisterBase<Base, Base>);
-static_assert(!CanRegisterBase<Derived, int>);
-static int result_int(const InvocationResult& result) {
+concept CanRegisterBase = requires(CObjectRegistry& r) { r.template registerBase<D, B>(); };
+static_assert(CanRegisterBase<CDerived, CBase>);
+static_assert(!CanRegisterBase<CPrivateDerived, CBase>);
+static_assert(!CanRegisterBase<CAmbiguous, CBase>);
+static_assert(!CanRegisterBase<CBase, CDerived>);
+static_assert(!CanRegisterBase<CBase, CBase>);
+static_assert(!CanRegisterBase<CDerived, int>);
+static int result_int(const CInvocationResult& result) {
     if (!result || !result.value)
         return -999;
-    return static_cast<int>(std::get<std::int64_t>(std::get<Number>(*result.value).storage));
+    return static_cast<int>(std::get<std::int64_t>(std::get<CNumber>(*result.value).storage));
 }
 int main() {
-    ObjectRegistry objects;
+    CObjectRegistry objects;
     CTypeCatalog types;
-    auto derived = objects.make<Derived>();
-    auto consumer = objects.make<Consumer>();
-    CHECK(!derived.get<Base>() && !derived.get_compatible<Base>());
-    const auto getter = CMethod::bind<&Base::read>(types);
-    const auto setter = CMethod::bind<&Base::write>(types);
-    CHECK(getter.invoke(objects, derived, {}).error == InvocationError::invalid_receiver);
-    objects.register_base<Derived, Base>();
-    objects.register_base<Derived, Base>();
-    CHECK(!derived.get<Base>() &&
-          derived.get_compatible<Base>() == static_cast<Base*>(derived.get<Derived>()));
-    CHECK(derived.as_const().get_compatible<const Base>() ==
-          static_cast<const Base*>(derived.get<Derived>()));
-    CHECK(!derived.as_const().get_compatible<Base>());
+    auto derived = objects.make<CDerived>();
+    auto consumer = objects.make<CConsumer>();
+    CHECK(!derived.get<CBase>() && !derived.getCompatible<CBase>());
+    const auto getter = CMethod::bind<&CBase::read>(types);
+    const auto setter = CMethod::bind<&CBase::write>(types);
+    CHECK(getter.invoke(objects, derived, {}).error == InvocationError::INVALID_RECEIVER);
+    objects.registerBase<CDerived, CBase>();
+    objects.registerBase<CDerived, CBase>();
+    CHECK(!derived.get<CBase>() &&
+          derived.getCompatible<CBase>() == static_cast<CBase*>(derived.get<CDerived>()));
+    CHECK(derived.asConst().getCompatible<const CBase>() ==
+          static_cast<const CBase*>(derived.get<CDerived>()));
+    CHECK(!derived.asConst().getCompatible<CBase>());
     CHECK(result_int(getter.invoke(objects, derived, {})) == 7);
-    const std::array<BoundaryValue, 1> arg{Number{std::int64_t{9}, {}}};
+    const std::array<BoundaryValue, 1> arg{CNumber{std::int64_t{9}, {}}};
     CHECK(setter.invoke(objects, derived, arg));
-    CHECK(derived.get<Derived>()->value == 9 && derived.get<Derived>()->prefix == 3);
-    CHECK(setter.invoke(objects, derived.as_const(), arg).error ==
-          InvocationError::invalid_receiver);
-    const auto read = CMethod::bind<&Consumer::read>(types);
-    const auto ptr = CMethod::bind<&Consumer::ptr>(types);
-    const auto change = CMethod::bind<&Consumer::change>(types);
-    const auto by_value = CMethod::bind<&Consumer::by_value>(types);
+    CHECK(derived.get<CDerived>()->value == 9 && derived.get<CDerived>()->prefix == 3);
+    CHECK(setter.invoke(objects, derived.asConst(), arg).error ==
+          InvocationError::INVALID_RECEIVER);
+    const auto read = CMethod::bind<&CConsumer::read>(types);
+    const auto ptr = CMethod::bind<&CConsumer::ptr>(types);
+    const auto change = CMethod::bind<&CConsumer::change>(types);
+    const auto by_value = CMethod::bind<&CConsumer::by_value>(types);
     const std::array<BoundaryValue, 1> object_arg{derived};
     CHECK(result_int(read.invoke(objects, consumer, object_arg)) == 9);
     CHECK(result_int(ptr.invoke(objects, consumer, object_arg)) == 9);
-    CHECK(result_int(ptr.invoke(objects, consumer, std::array<BoundaryValue, 1>{Null{}})) == -1);
+    CHECK(result_int(ptr.invoke(objects, consumer, std::array<BoundaryValue, 1>{CNull{}})) == -1);
     CHECK(change.invoke(objects, consumer, object_arg));
-    CHECK(derived.get<Derived>()->value == 14);
-    CHECK(!change.invoke(objects, consumer, std::array<BoundaryValue, 1>{derived.as_const()}));
+    CHECK(derived.get<CDerived>()->value == 14);
+    CHECK(!change.invoke(objects, consumer, std::array<BoundaryValue, 1>{derived.asConst()}));
     CHECK(result_int(by_value.invoke(objects, consumer, object_arg)) == 99);
-    CHECK(derived.get<Derived>()->value == 14);
-    const std::array<MethodCandidate, 2> overloads{
-        {{CMethod::bind<static_cast<int (Consumer::*)(const Base&) const>(&Consumer::choose)>(
+    CHECK(derived.get<CDerived>()->value == 14);
+    const std::array<CMethodCandidate, 2> overloads{
+        {{CMethod::bind<static_cast<int (CConsumer::*)(const CBase&) const>(&CConsumer::choose)>(
              types)},
-         {CMethod::bind<static_cast<int (Consumer::*)(const Derived&) const>(&Consumer::choose)>(
+         {CMethod::bind<static_cast<int (CConsumer::*)(const CDerived&) const>(&CConsumer::choose)>(
              types)}}};
     CHECK(result_int(invoke_method(objects, consumer, overloads, object_arg).invocation) == 2);
-    const std::array<MethodCandidate, 2> qualification{
-        {{CMethod::bind<static_cast<int (Consumer::*)(Base&) const>(&Consumer::qualify)>(types)},
-         {CMethod::bind<static_cast<int (Consumer::*)(const Base&) const>(&Consumer::qualify)>(
+    const std::array<CMethodCandidate, 2> qualification{
+        {{CMethod::bind<static_cast<int (CConsumer::*)(CBase&) const>(&CConsumer::qualify)>(types)},
+         {CMethod::bind<static_cast<int (CConsumer::*)(const CBase&) const>(&CConsumer::qualify)>(
              types)}}};
     CHECK(result_int(invoke_method(objects, consumer, qualification, object_arg).invocation) == 3);
     CHECK(result_int(invoke_method(objects, consumer, qualification,
-                                   std::array<BoundaryValue, 1>{derived.as_const()})
+                                   std::array<BoundaryValue, 1>{derived.asConst()})
                          .invocation) == 4);
-    const std::array<MethodCandidate, 2> receivers{
-        {{CMethod::bind<static_cast<int (Base::*)()>(&Base::access)>(types)},
-         {CMethod::bind<static_cast<int (Base::*)() const>(&Base::access)>(types)}}};
+    const std::array<CMethodCandidate, 2> receivers{
+        {{CMethod::bind<static_cast<int (CBase::*)()>(&CBase::access)>(types)},
+         {CMethod::bind<static_cast<int (CBase::*)() const>(&CBase::access)>(types)}}};
     CHECK(result_int(invoke_method(objects, derived, receivers, {}).invocation) == 1);
-    CHECK(result_int(invoke_method(objects, derived.as_const(), receivers, {}).invocation) == 2);
+    CHECK(result_int(invoke_method(objects, derived.asConst(), receivers, {}).invocation) == 2);
     const auto constructed =
-        CConstructor::bind<Constructed, const Base&>(types).invoke(objects, object_arg);
+        CConstructor::bind<CConstructed, const CBase&>(types).invoke(objects, object_arg);
     CHECK(constructed &&
-          std::get<ObjectHandle>(*constructed.value).get<Constructed>()->value == 14);
-    auto base = objects.make<Base>();
-    CHECK(!base.get_compatible<Derived>());
+          std::get<CObjectHandle>(*constructed.value).get<CConstructed>()->value == 14);
+    auto base = objects.make<CBase>();
+    CHECK(!base.getCompatible<CDerived>());
     CHECK(result_int(invoke_method(objects, consumer, overloads, std::array<BoundaryValue, 1>{base})
                          .invocation) == 1);
-    const std::array<NamedProperty, 1> properties{{{"value", getter, setter}}};
-    const std::array<MethodCandidate, 1> methods{{{getter}}};
-    const std::array<NamedMethod, 1> groups{{{"read", methods}}};
-    CHECK(!CClass::bind<Derived>(types, "Derived", groups, properties));
-    const auto descriptor = CClass::bind<Derived, Base>(types, "Derived", groups, properties);
+    const std::array<CNamedProperty, 1> properties{{{"value", getter, setter}}};
+    const std::array<CMethodCandidate, 1> methods{{{getter}}};
+    const std::array<CNamedMethod, 1> groups{{{"read", methods}}};
+    CHECK(!CClass::bind<CDerived>(types, "Derived", groups, properties));
+    const auto descriptor = CClass::bind<CDerived, CBase>(types, "Derived", groups, properties);
     CHECK(descriptor && result_int(descriptor->read(objects, derived, "value")) == 14);
     CHECK(descriptor->write(objects, derived, "value", arg[0]));
     CHECK(result_int(descriptor->invoke(objects, derived, "read", {})) == 9);
-    auto virt = objects.make<VirtualDerived>();
-    objects.register_base<VirtualDerived, Base>();
-    CHECK(virt.get_compatible<Base>() == static_cast<Base*>(virt.get<VirtualDerived>()));
+    auto virt = objects.make<CVirtualDerived>();
+    objects.registerBase<CVirtualDerived, CBase>();
+    CHECK(virt.getCompatible<CBase>() == static_cast<CBase*>(virt.get<CVirtualDerived>()));
     CHECK(result_int(getter.invoke(objects, virt, {})) == 7);
-    auto further = objects.make<Further>();
-    objects.register_base<Further, Derived>();
-    CHECK(further.get_compatible<Derived>() && !further.get_compatible<Base>());
-    objects.register_base<Further, Base>();
-    CHECK(further.get_compatible<Base>() == static_cast<Base*>(further.get<Further>()));
-    ObjectRegistry separate;
-    auto foreign = separate.make<Derived>();
-    CHECK(!foreign.get_compatible<Base>());
-    Derived external;
+    auto further = objects.make<CFurther>();
+    objects.registerBase<CFurther, CDerived>();
+    CHECK(further.getCompatible<CDerived>() && !further.getCompatible<CBase>());
+    objects.registerBase<CFurther, CBase>();
+    CHECK(further.getCompatible<CBase>() == static_cast<CBase*>(further.get<CFurther>()));
+    CObjectRegistry separate;
+    auto foreign = separate.make<CDerived>();
+    CHECK(!foreign.getCompatible<CBase>());
+    CDerived external;
     auto borrowed = objects.borrow(external);
-    CHECK(borrowed.get_compatible<Base>() == static_cast<Base*>(&external));
-    CHECK(objects.invalidate(borrowed) && !borrowed.get_compatible<Base>());
-    ObjectHandle retained;
+    CHECK(borrowed.getCompatible<CBase>() == static_cast<CBase*>(&external));
+    CHECK(objects.invalidate(borrowed) && !borrowed.getCompatible<CBase>());
+    CObjectHandle retained;
     {
-        ObjectRegistry short_lived;
-        short_lived.register_base<Derived, Base>();
-        retained = short_lived.make<Derived>();
+        CObjectRegistry short_lived;
+        short_lived.registerBase<CDerived, CBase>();
+        retained = short_lived.make<CDerived>();
     }
-    CHECK(retained.get_compatible<Base>()->value == 7);
+    CHECK(retained.getCompatible<CBase>()->value == 7);
     return 0;
 }

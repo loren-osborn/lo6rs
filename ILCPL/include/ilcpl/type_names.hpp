@@ -10,12 +10,12 @@ namespace ilcpl {
 
 namespace detail {
 
-struct FundamentalName {
+struct CFundamentalName {
     std::string_view name;
     CTypeId id;
 };
 
-inline constexpr FundamentalName fundamental_names[] = {
+inline constexpr CFundamentalName fundamental_names[] = {
     {"void", type_id<void>()},
     {"bool", type_id<bool>()},
     {"char", type_id<char>()},
@@ -101,12 +101,12 @@ inline std::string_view fundamental_spelling(std::string_view key) noexcept {
     return {};
 }
 
-struct Qualifiers {
-    bool is_const = false;
+struct CQualifiers {
+    bool isConst = false;
     bool is_volatile = false;
 
     bool add(std::string_view word) noexcept {
-        bool& flag = word == "const" ? is_const : is_volatile;
+        bool& flag = word == "const" ? isConst : is_volatile;
         if (flag)
             return false;
         flag = true;
@@ -114,7 +114,7 @@ struct Qualifiers {
     }
 
     void append(std::pmr::string& result) const {
-        if (is_const)
+        if (isConst)
             result += " const";
         if (is_volatile)
             result += " volatile";
@@ -149,7 +149,7 @@ inline std::pmr::string normalize_type_name(std::string_view input,
     while (end < tokens.size() && tokens[end] != "*" && tokens[end] != "&" && tokens[end] != "&&")
         ++end;
     std::size_t last = end;
-    Qualifiers base_cv;
+    CQualifiers base_cv;
     while (first < last && cv_word(tokens[first]))
         if (!base_cv.add(tokens[first++]))
             return result;
@@ -194,7 +194,7 @@ inline std::pmr::string normalize_type_name(std::string_view input,
         const auto token = tokens[i++];
         if (token == "*" && !result.empty()) {
             result += '*';
-            Qualifiers pointer_cv;
+            CQualifiers pointer_cv;
             while (i < tokens.size() && cv_word(tokens[i]))
                 if (!pointer_cv.add(tokens[i++]))
                     return std::pmr::string(resource);
@@ -212,34 +212,34 @@ inline std::pmr::string normalize_type_name(std::string_view input,
 
 /// Textual names are a separate, catalog-scoped service, not native identities.
 /// Application-defined leaf names are supplied explicitly. Lookup never adds types.
-class TypeNames {
+class CTypeNames {
 public:
-    explicit TypeNames(CTypeCatalog& catalog,
+    explicit CTypeNames(CTypeCatalog& catalog,
                        std::pmr::memory_resource* resource = std::pmr::get_default_resource())
-        : catalog_(catalog), resource_(resource), names_(resource) {}
+        : m_catalog(catalog), m_pResource(resource), m_names(resource) {}
 
     template <class T> bool bind(std::string_view spelling) {
         const auto& descriptor = native_type<T>();
         if (descriptor.kind() != TypeKind::CLASS_TYPE &&
             descriptor.kind() != TypeKind::UNION_TYPE && descriptor.kind() != TypeKind::ENUMERATION)
             return false;
-        auto name = detail::normalize_type_name(spelling, resource_);
+        auto name = detail::normalize_type_name(spelling, m_pResource);
         if (name.empty() || name.find_first_of(" *&") != std::pmr::string::npos)
             return false;
         for (const auto& entry : detail::fundamental_names)
             if (entry.name == name)
                 return false;
-        for (const auto& entry : names_)
+        for (const auto& entry : m_names)
             if (entry.id == descriptor.id() || entry.name == name)
                 return entry.id == descriptor.id() && entry.name == name;
-        catalog_.registerType<T>();
-        names_.push_back({descriptor.id(), std::move(name)});
+        m_catalog.registerType<T>();
+        m_names.push_back({descriptor.id(), std::move(name)});
         return true;
     }
 
-    [[nodiscard]] std::pmr::string canonical_name(const CNativeType& descriptor) const {
+    [[nodiscard]] std::pmr::string canonicalName(const CNativeType& descriptor) const {
         if (const auto* component = descriptor.component()) {
-            auto result = canonical_name(*component);
+            auto result = canonicalName(*component);
             if (result.empty())
                 return result;
             switch (descriptor.kind()) {
@@ -253,41 +253,41 @@ public:
                 result += "&&";
                 break;
             case TypeKind::QUALIFIED:
-                detail::Qualifiers{descriptor.isConst(), descriptor.isVolatile()}.append(result);
+                detail::CQualifiers{descriptor.isConst(), descriptor.isVolatile()}.append(result);
                 break;
             default:
-                return std::pmr::string(resource_);
+                return std::pmr::string(m_pResource);
             }
             return result;
         }
         for (const auto& entry : detail::fundamental_names)
             if (entry.id == descriptor.id())
-                return std::pmr::string(entry.name, resource_);
-        for (const auto& entry : names_)
+                return std::pmr::string(entry.name, m_pResource);
+        for (const auto& entry : m_names)
             if (entry.id == descriptor.id())
-                return std::pmr::string(entry.name, resource_);
-        return std::pmr::string(resource_);
+                return std::pmr::string(entry.name, m_pResource);
+        return std::pmr::string(m_pResource);
     }
 
     [[nodiscard]] const CNativeType* find(std::string_view spelling) const {
-        const auto normalized = detail::normalize_type_name(spelling, resource_);
+        const auto normalized = detail::normalize_type_name(spelling, m_pResource);
         if (normalized.empty())
             return nullptr;
-        for (const auto* descriptor : catalog_.types())
-            if (canonical_name(*descriptor) == normalized)
+        for (const auto* descriptor : m_catalog.types())
+            if (canonicalName(*descriptor) == normalized)
                 return descriptor;
         return nullptr;
     }
 
 private:
-    struct Name {
+    struct CName {
         CTypeId id;
         std::pmr::string name;
     };
 
-    CTypeCatalog& catalog_;
-    std::pmr::memory_resource* resource_;
-    std::pmr::vector<Name> names_;
+    CTypeCatalog& m_catalog;
+    std::pmr::memory_resource* m_pResource;
+    std::pmr::vector<CName> m_names;
 };
 
 } // namespace ilcpl

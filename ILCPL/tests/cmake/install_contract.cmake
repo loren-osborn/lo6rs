@@ -104,7 +104,7 @@ int twice(int n) noexcept { return 2 * n; }
 int main() {
     ilcpl::CTypeCatalog catalog;
     auto function = ilcpl::CFunction::bind<&twice>(catalog);
-    const std::array<ilcpl::BoundaryValue, 1> args{ilcpl::Number{std::int64_t{21}, {}}};
+    const std::array<ilcpl::BoundaryValue, 1> args{ilcpl::CNumber{std::int64_t{21}, {}}};
     auto result = function.invoke(args);
     return result && ilcpl::convert<int>(*result.value).value == 42 ? 0 : 1;
 }

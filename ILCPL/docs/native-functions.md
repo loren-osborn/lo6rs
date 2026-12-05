@@ -16,13 +16,13 @@ int main() {
     ilcpl::CTypeCatalog types;
     const auto function = ilcpl::CFunction::bind<&add>(types);
     const std::array<ilcpl::BoundaryValue, 2> arguments{
-        ilcpl::Number{std::int64_t{3}, {}},
-        ilcpl::Number{4.0L, {}},
+        ilcpl::CNumber{std::int64_t{3}, {}},
+        ilcpl::CNumber{4.0L, {}},
     };
     const auto result = function.invoke(arguments);
     if (!result || !result.value)
         return 1;
-    const auto* number = std::get_if<ilcpl::Number>(&*result.value);
+    const auto* number = std::get_if<ilcpl::CNumber>(&*result.value);
     return number && std::get<std::int64_t>(number->storage) == 7 ? 0 : 1;
 }
 ```
@@ -44,7 +44,7 @@ int main() {
   conversion reports the first invalid zero-based argument index and the
   underlying conversion error.
 - A successful invocation returning `void` has no result value; a function
-  returning `std::nullptr_t` produces a distinct `Null` boundary value.
+  returning `std::nullptr_t` produces a distinct `CNull` boundary value.
 - Native numeric results retain exact integer transport and native type,
   category and width preferences. String-view results are copied into owned
   boundary string storage before return. Native string-view parameters borrow
@@ -61,7 +61,7 @@ int main() {
 
 B6 supports by-value arithmetic, Boolean, `std::string_view`, and
 `std::nullptr_t` parameters/results, plus void results and zero-argument
-functions. B7 adds [overload selection and trailing defaults](overloads.md). Registered enum adapters are now supported through [`EnumTraits`](conversions.md).
+functions. B7 adds [overload selection and trailing defaults](overloads.md). Registered enum adapters are now supported through [`CEnumTraits`](conversions.md).
 Parameter names remain later work.
 
 ## Typed object signatures
@@ -71,7 +71,7 @@ methods and constructors. For signatures containing native objects, pointers
 or references (rather than direct boundary values), use
 `function.invoke(objects, arguments)` or
 `invoke_overload(objects, candidates, arguments)` with the cooperating bindings'
-`ObjectRegistry`. A missing registry produces `missing_object_registry` before
+`CObjectRegistry`. A missing registry produces `missing_object_registry` before
 executing user code. Primitive-only calls retain the original overloads.
 
 Handles can bind exact types or explicitly registered public base conversions.
@@ -80,10 +80,10 @@ but not references. By-value copyable objects are copied only after all
 arguments have been validated. A movable class result becomes a new owned
 handle. A mutable primitive reference accepts a handle to a native cell.
 The registry defers collection during the native invocation; callers should
-use a common registry for cooperating handles. Non-owning native returns use the explicit `ReturnLifetime::registered_object`
+use a common registry for cooperating handles. Non-owning native returns use the explicit `ReturnLifetime::REGISTERED_OBJECT`
 policy described in [native member functions](native-objects.md). A default-deleter
 `std::unique_ptr<T>` return adopts the pointee as an exclusive handle, or returns
-`Null` if empty. Ownership-transfer arguments require a separate contract.
+`CNull` if empty. Ownership-transfer arguments require a separate contract.
 See the separate member, constructor, callable and language-binding contracts for
 subsequent extensions. The already selected
 function may itself be an explicitly disambiguated C++ overload.

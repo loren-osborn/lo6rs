@@ -19,8 +19,8 @@ whenever its Node integration is enabled. Core-only builds do not need Node.
 ## Binding API
 
 Include `<ilcpl/bindings/node.hpp>` in a native Node addon. Create a binding for
-its `napi_env` using `ilcpl::node::Binding::create(env)`, optionally supplying a
-shared `ObjectRegistry` for cooperating bindings. `read(napi_value)` returns a
+its `napi_env` using `ilcpl::node::CBinding::create(env)`, optionally supplying a
+shared `CObjectRegistry` for cooperating bindings. `read(napi_value)` returns a
 neutral invocation result and `write(BoundaryValue, napi_value&)` creates a
 JavaScript value. Failed writes return false; callers embedding the binding
 should propagate the failure through Node's exception/error mechanism.
@@ -51,10 +51,10 @@ binding. Ordinary JavaScript objects are not implicitly interpreted as native
 objects.
 
 `capture` retains a particular JavaScript function through a Node reference and
-returns a first-class `CallableHandle`. Native calls can invoke this handle via
-`ScriptFunction`. Exported native callables can round-trip without losing their
+returns a first-class `CCallableHandle`. Native calls can invoke this handle via
+`CScriptFunction`. Exported native callables can round-trip without losing their
 native callable identity. Separate captures of an ordinary JavaScript function
-may produce distinct handles. `capture_named(receiver, name)` instead retains
+may produce distinct handles. `captureNamed(receiver, name)` instead retains
 an object or function receiver and looks up its property by name on every
 invocation. This includes global-name lookup when the receiver is the Node
 global object. The property is invoked with the retained receiver as `this`;
@@ -69,7 +69,7 @@ callables at teardown. The API is single-threaded.
 
 ## Registered enumerations
 
-Native by-value enum signatures registered with `EnumTraits<E>` accept exact
+Native by-value enum signatures registered with `CEnumTraits<E>` accept exact
 member numbers and registered display or symbol names. Enum results and
 arguments supplied to JavaScript callbacks are emitted as the registered
 display name (symbol fallback). The adapter does not invent JavaScript enum
@@ -81,7 +81,7 @@ not in the ordinary JavaScript string representation.
 ## Explicit native numeric casts
 
 An embedding application can publish a casting function with
-`binding->expose_numeric_cast(function)`, for example as `asNative`:
+`binding->exposeNumericCast(function)`, for example as `asNative`:
 
 ```javascript
 binding.choose(binding.asNative('int', 56));
@@ -103,7 +103,7 @@ does not preserve its JavaScript wrapper or explicit type intent.
 ## Mutable primitive reference cells
 
 An application can publish a typed cell factory using
-`binding->expose_reference_cell<int>(factory)` (for example as `intReference`).
+`binding->exposeReferenceCell<int>(factory)` (for example as `intReference`).
 The factory accepts one initial value and uses the ordinary checked conversion
 rules. It creates an owned native arithmetic object in the binding's registry.
 For a registered native function `void increment(int& value)`, the script can
@@ -130,8 +130,8 @@ by this initial arithmetic interface.
 
 ## Explicit shared state
 
-An application may expose a shared `std::shared_ptr<ilcpl::SharedState>`
-using `binding->expose_shared_state(state, object)`. The application chooses
+An application may expose a shared `std::shared_ptr<ilcpl::CSharedState>`
+using `binding->exposeSharedState(state, object)`. The application chooses
 which scripts receive the object. Cooperating binding instances should use
 the same native object registry. The exposed object's four methods are
 read-only:
@@ -160,7 +160,7 @@ cross-language integration test.
 
 ## Object proxies
 
-`expose_class(descriptor, constructor)` publishes a native construction
+`exposeClass(descriptor, constructor)` publishes a native construction
 function. It can be called using JavaScript's `new` syntax; returned proxies
 expose one callable member per overload group, named enumerable properties,
 and read-only `class` metadata. The initial implementation uses this metadata

@@ -18,44 +18,44 @@ namespace ilcpl {
 using NumericStorage = std::variant<std::int64_t, std::uint64_t, long double>;
 
 enum class NumericCategory {
-    unspecified,
-    integer,
-    signed_integer,
-    unsigned_integer,
-    floating_point
+    UNSPECIFIED,
+    INTEGER,
+    SIGNED_INTEGER,
+    UNSIGNED_INTEGER,
+    FLOATING_POINT
 };
 
-struct NumericPreference {
-    NumericCategory category = NumericCategory::unspecified;
+struct CNumericPreference {
+    NumericCategory category = NumericCategory::UNSPECIFIED;
     std::optional<unsigned> width_bits;
     // Explicit native intent, not a guarantee of representability.
     std::optional<CTypeId> native_type;
 };
 
-struct Number {
+struct CNumber {
     NumericStorage storage;
-    NumericPreference preference;
+    CNumericPreference preference;
 };
 
 /// Bindings select a profile and supply a semantic width only when meaningful.
 /// A floating transport can represent a language's untyped numeric category.
-struct NumericCapabilities {
+struct CNumericCapabilities {
     bool distinguishes_integer_and_floating = false;
     bool distinguishes_integer_signedness = false;
     bool prefers_integer_width = false;
     bool prefers_floating_width = false;
 
-    [[nodiscard]] Number describe(NumericStorage storage, NumericCategory source_category,
+    [[nodiscard]] CNumber describe(NumericStorage storage, NumericCategory source_category,
                                   std::optional<unsigned> source_width_bits = {}) const noexcept {
-        NumericPreference preference;
+        CNumericPreference preference;
         if (distinguishes_integer_and_floating) {
-            if (source_category == NumericCategory::floating_point) {
+            if (source_category == NumericCategory::FLOATING_POINT) {
                 preference.category = source_category;
                 if (prefers_floating_width)
                     preference.width_bits = source_width_bits;
-            } else if (source_category != NumericCategory::unspecified) {
+            } else if (source_category != NumericCategory::UNSPECIFIED) {
                 preference.category =
-                    distinguishes_integer_signedness ? source_category : NumericCategory::integer;
+                    distinguishes_integer_signedness ? source_category : NumericCategory::INTEGER;
                 if (prefers_integer_width)
                     preference.width_bits = source_width_bits;
             }
@@ -64,11 +64,11 @@ struct NumericCapabilities {
     }
 };
 
-struct Null {};
+struct CNull {};
 
 /// Preserve the enum's actual native integer value, including positioned values.
 /// Declared member validation and symbolic conversion belong to B5.
-struct EnumerationValue {
+struct CEnumerationValue {
     CTypeId type;
     std::variant<std::int64_t, std::uint64_t> value;
     // Optional symbolic name from static, application-registered metadata.
@@ -78,7 +78,7 @@ struct EnumerationValue {
 
 /// Direct boundary values and retained native object/callable handles. Omitted
 /// arguments and undefined remain separate decisions.
-using BoundaryValue = std::variant<Null, bool, Number, std::pmr::string, EnumerationValue,
-                                   ObjectHandle, CallableHandle>;
+using BoundaryValue = std::variant<CNull, bool, CNumber, std::pmr::string, CEnumerationValue,
+                                   CObjectHandle, CCallableHandle>;
 
 } // namespace ilcpl

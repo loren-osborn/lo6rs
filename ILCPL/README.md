@@ -88,6 +88,8 @@ The parent LO6RS targets also invoke these targets, including in builds
 with tests disabled. See [reference generation](docs/reference.md) for
 version settings, output locations and the independent build contract.
 
+See the [C++ naming migration guide](docs/naming-migration.md) for the ongoing API renaming.
+
 ## Native type identity
 
 Include `<ilcpl/type_identity.hpp>` (also available through `<ilcpl/ilcpl.hpp>`):
@@ -136,7 +138,7 @@ typing, including a type found by normalized name. See the
 
 ## Native object handles
 
-`ObjectRegistry` and `ObjectHandle` support retained native objects, read-only
+`CObjectRegistry` and `CObjectHandle` support retained native objects, read-only
 views and deferred destruction. See the [object handle contract](docs/object-handles.md).
 
 ## Native methods and constructors
@@ -151,13 +153,13 @@ behind an introspectable native interface. See the [class contract](docs/native-
 
 ## Reverse calls and callbacks
 
-`CallableHandle`, `CallableDirectory` and `ScriptFunction` provide retained
+`CCallableHandle`, `CCallableDirectory` and `CScriptFunction` provide retained
 callables, named lookup and checked native-to-script calls. See the
 [callable and error contract](docs/callables.md).
 
 ## Shared application state
 
-`SharedState` lets cooperating bindings exchange retained native objects,
+`CSharedState` lets cooperating bindings exchange retained native objects,
 callables and primitive values. See the [shared state contract](docs/shared-state.md).
 
 ## Optional Node/V8 binding

@@ -6,14 +6,14 @@ No CType, engine SDK, RTTI or native exception handling is needed to report
 ordinary invalid conversions.
 
 ```cpp
-ilcpl::BoundaryValue value = ilcpl::Number{56.003L, {}};
+ilcpl::BoundaryValue value = ilcpl::CNumber{56.003L, {}};
 const auto converted = ilcpl::convert<int>(value);
 if (converted) {
     // *converted.value == 56; rank == ConversionRank::rounded
 }
 ```
 
-`ConversionResult<T>` contains an optional native value, a conversion rank
+`CConversionResult<T>` contains an optional native value, a conversion rank
 and a structured `ConversionError`. Failure carries no value and has rank
 `incompatible`. Check the result before using its value. These results provide the primary ranking for the
 [B7 overload resolver](overloads.md).
@@ -47,7 +47,7 @@ and a structured `ConversionError`. Failure carries no value and has rank
 
 An actual string is preferred over a parsed numeric value. `convert<std::string_view>`
 borrows the string's storage; the input must outlive the result and remain
-unchanged. `convert<std::nullptr_t>` accepts only `Null`.
+unchanged. `convert<std::nullptr_t>` accepts only `CNull`.
 
 Decimal parsing consumes the whole input after trimming ASCII whitespace.
 Optional leading signs are accepted. Integer destinations accept `56` and
@@ -67,12 +67,12 @@ destinations for integer-shaped strings, when no better string match exists.
 ```cpp
 using namespace ilcpl;
 enum class Behavior : unsigned { Idle = 0, Hunting = 8, Feeding = 16 };
-constexpr EnumMember<Behavior> members[] = {
+constexpr CEnumMember<Behavior> members[] = {
     {Behavior::Idle, "IDLE", "Idle"},
     {Behavior::Hunting, "HUNTING", "Hunting"},
     {Behavior::Feeding, "FEEDING", "Feeding"},
 };
-const EnumDescriptor<Behavior> descriptor{members};
+const CEnumDescriptor<Behavior> descriptor{members};
 const BoundaryValue input = std::pmr::string("Feeding");
 const auto result = descriptor.convert(input);
 // result.value == Behavior::Feeding; descriptor.name(*result.value) == "Feeding"
@@ -90,21 +90,21 @@ Automatic numbering, flag-combination validation and packed-field composition
 are deferred. Name strings are supplied by the application and not localized
 by ILCPL.
 
-For enum types used by the invocation templates, specialize `EnumTraits<E>`
+For enum types used by the invocation templates, specialize `CEnumTraits<E>`
 with immutable member metadata of static storage duration:
 
 ```cpp
-template <> struct ilcpl::EnumTraits<Behavior> {
+template <> struct ilcpl::CEnumTraits<Behavior> {
     static constexpr std::array members{
-        ilcpl::EnumMember{Behavior::Idle, "IDLE", "Idle"},
-        ilcpl::EnumMember{Behavior::Hunting, "HUNTING", "Hunting"},
-        ilcpl::EnumMember{Behavior::Feeding, "FEEDING", "Feeding"}};
+        ilcpl::CEnumMember{Behavior::Idle, "IDLE", "Idle"},
+        ilcpl::CEnumMember{Behavior::Hunting, "HUNTING", "Hunting"},
+        ilcpl::CEnumMember{Behavior::Feeding, "FEEDING", "Feeding"}};
 };
 ```
 
 Define the specialization before binding signatures that use the enum. Then
 `convert<Behavior>`, free/static functions, member functions, constructors and
-`ScriptFunction` support the enum as a direct by-value type. A typed enum
+`CScriptFunction` support the enum as a direct by-value type. A typed enum
 result carries its actual signed/unsigned integer and native type identity,
 plus a borrowed display name (or symbol fallback) from the static metadata.
 Bindings without native enums, such as Node, emit that stable name as a string.

@@ -9,27 +9,27 @@ namespace ilcpl {
 /// A candidate in one exposed overload set. Defaults correspond to the trailing
 /// parameters. Their storage must remain alive and unchanged through resolution
 /// and invocation. C++ default expressions are not automatically discoverable.
-struct OverloadCandidate {
+struct COverloadCandidate {
     CFunction function;
     std::span<const BoundaryValue> trailing_defaults{};
 };
 
-struct CandidateRejection {
+struct CCandidateRejection {
     std::size_t candidate_index;
     InvocationError error;
     std::optional<std::size_t> argument_index;
-    ConversionError conversion_error = ConversionError::none;
+    ConversionError conversion_error = ConversionError::NONE;
 };
 
-struct OverloadResolution {
+struct COverloadResolution {
     std::pmr::vector<std::size_t> best_candidates;
-    std::pmr::vector<CandidateRejection> rejected;
-    InvocationError error = InvocationError::none;
+    std::pmr::vector<CCandidateRejection> rejected;
+    InvocationError error = InvocationError::NONE;
 
-    explicit OverloadResolution(std::pmr::memory_resource* resource)
+    explicit COverloadResolution(std::pmr::memory_resource* resource)
         : best_candidates(resource), rejected(resource) {}
     [[nodiscard]] explicit operator bool() const noexcept {
-        return error == InvocationError::none;
+        return error == InvocationError::NONE;
     }
     [[nodiscard]] std::optional<std::size_t> selected() const noexcept {
         if (*this && best_candidates.size() == 1)
@@ -39,14 +39,14 @@ struct OverloadResolution {
 };
 
 namespace overload_detail {
-struct ViableCandidate {
+struct CViableCandidate {
     std::size_t index;
-    std::pmr::vector<ArgumentScore> scores;
+    std::pmr::vector<CArgumentScore> scores;
 };
 
 // A better overload is no worse for every supplied argument and strictly
 // better for at least one. Defaults are checked, but do not break ties.
-inline bool dominates(const ViableCandidate& left, const ViableCandidate& right) noexcept {
+inline bool dominates(const CViableCandidate& left, const CViableCandidate& right) noexcept {
     bool better = false;
     for (std::size_t i = 0; i < left.scores.size(); ++i) {
         if (left.scores[i] > right.scores[i])
@@ -68,26 +68,26 @@ inline BoundaryValue copy_value(const BoundaryValue& value, std::pmr::memory_res
 /// candidates is ambiguous, regardless of registration order or return type.
 namespace overload_detail {
 template <class Candidate, class ReceiverMatch>
-[[nodiscard]] OverloadResolution
+[[nodiscard]] COverloadResolution
 resolve_candidates(std::span<const Candidate> candidates, std::span<const BoundaryValue> arguments,
-                   ConversionPolicy policy, std::pmr::memory_resource* resource,
+                   CConversionPolicy policy, std::pmr::memory_resource* resource,
                    ReceiverMatch receiver_match) {
-    OverloadResolution result(resource);
-    std::pmr::vector<overload_detail::ViableCandidate> viable(resource);
+    COverloadResolution result(resource);
+    std::pmr::vector<overload_detail::CViableCandidate> viable(resource);
     for (std::size_t c = 0; c < candidates.size(); ++c) {
         const auto& candidate = candidates[c];
         const auto count = candidate.function.signature().parameters.size();
         const auto defaults = candidate.trailing_defaults.size();
         if (defaults > count || arguments.size() > count || arguments.size() < count - defaults) {
-            result.rejected.push_back({c, InvocationError::wrong_arity, {}});
+            result.rejected.push_back({c, InvocationError::WRONG_ARITY, {}});
             continue;
         }
-        overload_detail::ViableCandidate current{c, std::pmr::vector<ArgumentScore>(resource)};
+        overload_detail::CViableCandidate current{c, std::pmr::vector<CArgumentScore>(resource)};
         current.scores.reserve(arguments.size());
         if (const auto receiver = receiver_match(candidate)) {
             if (!*receiver) {
                 result.rejected.push_back(
-                    {c, InvocationError::invalid_receiver, {}, receiver->error});
+                    {c, InvocationError::INVALID_RECEIVER, {}, receiver->error});
                 continue;
             }
             current.scores.push_back(receiver->score);
@@ -97,10 +97,10 @@ resolve_candidates(std::span<const Candidate> candidates, std::span<const Bounda
             const auto& value = i < arguments.size()
                                     ? arguments[i]
                                     : candidate.trailing_defaults[i - (count - defaults)];
-            const auto match = candidate.function.assess_argument(i, value, policy);
+            const auto match = candidate.function.assessArgument(i, value, policy);
             if (!match) {
                 result.rejected.push_back(
-                    {c, InvocationError::argument_conversion, i, match.error});
+                    {c, InvocationError::ARGUMENT_CONVERSION, i, match.error});
                 valid = false;
                 break;
             }
@@ -122,26 +122,26 @@ resolve_candidates(std::span<const Candidate> candidates, std::span<const Bounda
             result.best_candidates.push_back(candidate.index);
     }
     if (result.best_candidates.empty())
-        result.error = InvocationError::no_viable_overload;
+        result.error = InvocationError::NO_VIABLE_OVERLOAD;
     else if (result.best_candidates.size() != 1)
-        result.error = InvocationError::ambiguous_overload;
+        result.error = InvocationError::AMBIGUOUS_OVERLOAD;
     return result;
 }
 
 } // namespace overload_detail
 
-[[nodiscard]] inline OverloadResolution
-resolve_overload(std::span<const OverloadCandidate> candidates,
-                 std::span<const BoundaryValue> arguments, ConversionPolicy policy = {},
+[[nodiscard]] inline COverloadResolution
+resolve_overload(std::span<const COverloadCandidate> candidates,
+                 std::span<const BoundaryValue> arguments, CConversionPolicy policy = {},
                  std::pmr::memory_resource* resource = std::pmr::get_default_resource()) {
     return overload_detail::resolve_candidates(
         candidates, arguments, policy, resource,
-        [](const OverloadCandidate&) -> std::optional<ArgumentMatch> { return {}; });
+        [](const COverloadCandidate&) -> std::optional<CArgumentMatch> { return {}; });
 }
 
-struct OverloadCallResult {
-    OverloadResolution resolution;
-    InvocationResult invocation;
+struct COverloadCallResult {
+    COverloadResolution resolution;
+    CInvocationResult invocation;
     [[nodiscard]] explicit operator bool() const noexcept {
         return static_cast<bool>(invocation);
     }
@@ -151,14 +151,14 @@ struct OverloadCallResult {
 /// not cause a retry with another overload. Default values are copied only for
 /// the selected candidate, using the supplied resource for string storage.
 namespace overload_detail {
-[[nodiscard]] inline OverloadCallResult
-invoke_overload_impl(ObjectRegistry* objects, std::span<const OverloadCandidate> candidates,
-                     std::span<const BoundaryValue> arguments, ConversionPolicy policy,
+[[nodiscard]] inline COverloadCallResult
+invoke_overload_impl(CObjectRegistry* objects, std::span<const COverloadCandidate> candidates,
+                     std::span<const BoundaryValue> arguments, CConversionPolicy policy,
                      std::pmr::memory_resource* resource) {
     auto resolution = resolve_overload(candidates, arguments, policy, resource);
     if (!resolution) {
         const auto error = resolution.error;
-        return {std::move(resolution), {{}, error, {}, ConversionError::none}};
+        return {std::move(resolution), {{}, error, {}, ConversionError::NONE}};
     }
     const auto& candidate = candidates[*resolution.selected()];
     const auto count = candidate.function.signature().parameters.size();
@@ -181,15 +181,15 @@ invoke_overload_impl(ObjectRegistry* objects, std::span<const OverloadCandidate>
 
 } // namespace overload_detail
 
-[[nodiscard]] inline OverloadCallResult
-invoke_overload(std::span<const OverloadCandidate> candidates,
-                std::span<const BoundaryValue> arguments, ConversionPolicy policy = {},
+[[nodiscard]] inline COverloadCallResult
+invoke_overload(std::span<const COverloadCandidate> candidates,
+                std::span<const BoundaryValue> arguments, CConversionPolicy policy = {},
                 std::pmr::memory_resource* resource = std::pmr::get_default_resource()) {
     return overload_detail::invoke_overload_impl(nullptr, candidates, arguments, policy, resource);
 }
-[[nodiscard]] inline OverloadCallResult
-invoke_overload(ObjectRegistry& objects, std::span<const OverloadCandidate> candidates,
-                std::span<const BoundaryValue> arguments, ConversionPolicy policy = {},
+[[nodiscard]] inline COverloadCallResult
+invoke_overload(CObjectRegistry& objects, std::span<const COverloadCandidate> candidates,
+                std::span<const BoundaryValue> arguments, CConversionPolicy policy = {},
                 std::pmr::memory_resource* resource = std::pmr::get_default_resource()) {
     return overload_detail::invoke_overload_impl(&objects, candidates, arguments, policy, resource);
 }
@@ -197,22 +197,22 @@ invoke_overload(ObjectRegistry& objects, std::span<const OverloadCandidate> cand
 /// Explicit native typing performs a real checked conversion first, then
 /// preserves the exact native type preference of the resulting numeric value.
 template <class T>
-[[nodiscard]] ConversionResult<BoundaryValue>
-cast_native(const BoundaryValue& value, ConversionPolicy policy = {},
+[[nodiscard]] CConversionResult<BoundaryValue>
+cast_native(const BoundaryValue& value, CConversionPolicy policy = {},
             std::pmr::memory_resource* resource = std::pmr::get_default_resource()) {
     const auto converted = convert<T>(value, policy);
     if (!converted)
         return conversion_detail::failure<BoundaryValue>(converted.error);
     return {function_detail::to_boundary<T>(*converted.value, resource), converted.rank,
-            ConversionError::none};
+            ConversionError::NONE};
 }
 
 namespace overload_detail {
 template <class... T>
-ConversionResult<BoundaryValue> cast_direct_type(CTypeId target, const BoundaryValue& value,
-                                                 ConversionPolicy policy,
+CConversionResult<BoundaryValue> cast_direct_type(CTypeId target, const BoundaryValue& value,
+                                                 CConversionPolicy policy,
                                                  std::pmr::memory_resource* resource) {
-    auto result = conversion_detail::failure<BoundaryValue>(ConversionError::incompatible);
+    auto result = conversion_detail::failure<BoundaryValue>(ConversionError::INCOMPATIBLE);
     // The identity of a type is not an instruction to construct arbitrary storage.
     // Only the supported direct boundary types participate in this operation.
     (void)((target == type_id<T>() ? (result = cast_native<T>(value, policy, resource), true)
@@ -224,8 +224,8 @@ ConversionResult<BoundaryValue> cast_direct_type(CTypeId target, const BoundaryV
 
 /// Runtime counterpart of cast_native<T>, e.g. after resolving a textual name
 /// through TypeNames. Unsupported native types return incompatible.
-[[nodiscard]] inline ConversionResult<BoundaryValue>
-cast_native(CTypeId target, const BoundaryValue& value, ConversionPolicy policy = {},
+[[nodiscard]] inline CConversionResult<BoundaryValue>
+cast_native(CTypeId target, const BoundaryValue& value, CConversionPolicy policy = {},
             std::pmr::memory_resource* resource = std::pmr::get_default_resource()) {
     return overload_detail::cast_direct_type<
         bool, char, signed char, unsigned char, wchar_t, char8_t, char16_t, char32_t, short,

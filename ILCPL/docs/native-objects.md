@@ -4,21 +4,21 @@ Native objects do not have to derive from a library base class. The application
 explicitly registers the native constructor and member function signatures:
 
 ```cpp
-struct Point {
+struct CPoint {
     int x, y;
-    Point(int a, int b) : x(a), y(b) {}
+    CPoint(int a, int b) : x(a), y(b) {}
     int sum() const noexcept { return x + y; }
 };
 
 ilcpl::CTypeCatalog types;
-ilcpl::ObjectRegistry objects;
-const auto construct = ilcpl::CConstructor::bind<Point, int, int>(types);
-const auto sum = ilcpl::CMethod::bind<&Point::sum>(types);
+ilcpl::CObjectRegistry objects;
+const auto construct = ilcpl::CConstructor::bind<CPoint, int, int>(types);
+const auto sum = ilcpl::CMethod::bind<&CPoint::sum>(types);
 const std::array<ilcpl::BoundaryValue, 2> args{
-    ilcpl::Number{std::int64_t{2}, {}}, ilcpl::Number{3.0L, {}}};
+    ilcpl::CNumber{std::int64_t{2}, {}}, ilcpl::CNumber{3.0L, {}}};
 const auto instance = construct.invoke(objects, args);
 if (instance) {
-    const auto& handle = std::get<ilcpl::ObjectHandle>(*instance.value);
+    const auto& handle = std::get<ilcpl::CObjectHandle>(*instance.value);
     const auto result = sum.invoke(objects, handle, {});
     // result contains the native integer 5.
 }
@@ -48,12 +48,12 @@ conversions prefer an otherwise equivalent non-const match for mutable handles;
 more-specific base ranking remains later work. Qualified (nonvirtual) base
 calls and rvalue references remain unsupported. Ordinary free and member
 functions may return `std::unique_ptr<T>` with a default deleter. The result
-adopts the pointee into an exclusive handle (a null pointer becomes `Null`),
+adopts the pointee into an exclusive handle (a null pointer becomes `CNull`),
 not a handle to the smart-pointer wrapper itself. This supports noncopyable,
 nonmovable pointees. See the [ownership transfer contract](object-handles.md#exclusive-ownership-transfer).
 Free and member functions can also return `std::shared_ptr<T>` (including
 `std::shared_ptr<const T>`). These expose the pointee with shared ownership,
-not the smart-pointer wrapper. A null result becomes `Null`. A repeated
+not the smart-pointer wrapper. A null result becomes `CNull`. A repeated
 return of the same exact pointee and control block preserves its handle
 identity. A const result grants only read-only access. A non-null pointer
 without an owning control block, or a conflicting registry ownership
@@ -82,9 +82,9 @@ Register a reference or pointer result with a compile-time lifetime policy:
 
 ```cpp
 const auto child = ilcpl::CMethod::bind<&Parent::child,
-    ilcpl::ReturnLifetime::receiver>(types);
+    ilcpl::ReturnLifetime::RECEIVER>(types);
 const auto lookup = ilcpl::CFunction::bind<&lookup_object,
-    ilcpl::ReturnLifetime::registered_object>(types);
+    ilcpl::ReturnLifetime::REGISTERED_OBJECT>(types);
 ```
 
 `registered_object` works for free or member functions and requires an already

@@ -8,30 +8,30 @@ namespace ilcpl {
 
 using CallableId = std::uint64_t;
 namespace callable_detail {
-class Target;
-struct Access;
+class CTarget;
+struct CAccess;
 } // namespace callable_detail
 
 /// A retained callable identity. The target owns its closure or engine lease.
-class CallableHandle {
+class CCallableHandle {
 public:
-    CallableHandle() = default;
+    CCallableHandle() = default;
     [[nodiscard]] explicit operator bool() const noexcept {
-        return static_cast<bool>(target_);
+        return static_cast<bool>(m_pTarget);
     }
     [[nodiscard]] CallableId id() const noexcept {
-        return target_ ? id_ : 0;
+        return m_pTarget ? m_id : 0;
     }
-    bool operator==(const CallableHandle& other) const noexcept {
-        return target_ == other.target_;
+    bool operator==(const CCallableHandle& other) const noexcept {
+        return m_pTarget == other.m_pTarget;
     }
 
 private:
-    friend struct callable_detail::Access;
-    CallableHandle(std::shared_ptr<callable_detail::Target> target, CallableId id) noexcept
-        : target_(std::move(target)), id_(id) {}
-    std::shared_ptr<callable_detail::Target> target_;
-    CallableId id_ = 0;
+    friend struct callable_detail::CAccess;
+    CCallableHandle(std::shared_ptr<callable_detail::CTarget> target, CallableId id) noexcept
+        : m_pTarget(std::move(target)), m_id(id) {}
+    std::shared_ptr<callable_detail::CTarget> m_pTarget;
+    CallableId m_id = 0;
 };
 
 } // namespace ilcpl

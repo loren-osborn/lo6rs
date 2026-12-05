@@ -16,7 +16,7 @@ reflect constructors, members or inheritance automatically.
 
 ```cpp
 ilcpl::CTypeCatalog catalog;
-const auto& reference = catalog.registerType<Enemy*&>();
+const auto& reference = catalog.registerType<CEnemy*&>();
 // reference.component() describes Enemy*; its component describes Enemy.
 ```
 

@@ -8,106 +8,106 @@ namespace ilcpl {
 
 /// Binding-neutral categories. A real engine binding translates these to its
 /// native error mechanism, regardless of native C++ exception configuration.
-enum class ScriptErrorCategory { none, type_error, reference_error, runtime_error };
+enum class ScriptErrorCategory { NONE, TYPE_ERROR, REFERENCE_ERROR, RUNTIME_ERROR };
 [[nodiscard]] constexpr ScriptErrorCategory script_error_category(InvocationError error) noexcept {
     switch (error) {
-    case InvocationError::none:
-        return ScriptErrorCategory::none;
-    case InvocationError::wrong_arity:
-    case InvocationError::argument_conversion:
-    case InvocationError::no_viable_overload:
-    case InvocationError::ambiguous_overload:
-    case InvocationError::read_only_member:
-    case InvocationError::return_conversion:
-    case InvocationError::missing_result:
-    case InvocationError::unexpected_result:
-        return ScriptErrorCategory::type_error;
-    case InvocationError::invalid_receiver:
-    case InvocationError::unknown_member:
-    case InvocationError::invalid_callable:
-    case InvocationError::invalid_return_lifetime:
-        return ScriptErrorCategory::reference_error;
-    case InvocationError::native_exception:
-    case InvocationError::script_exception:
-    case InvocationError::handle_exhausted:
-    case InvocationError::missing_object_registry:
-        return ScriptErrorCategory::runtime_error;
+    case InvocationError::NONE:
+        return ScriptErrorCategory::NONE;
+    case InvocationError::WRONG_ARITY:
+    case InvocationError::ARGUMENT_CONVERSION:
+    case InvocationError::NO_VIABLE_OVERLOAD:
+    case InvocationError::AMBIGUOUS_OVERLOAD:
+    case InvocationError::READ_ONLY_MEMBER:
+    case InvocationError::RETURN_CONVERSION:
+    case InvocationError::MISSING_RESULT:
+    case InvocationError::UNEXPECTED_RESULT:
+        return ScriptErrorCategory::TYPE_ERROR;
+    case InvocationError::INVALID_RECEIVER:
+    case InvocationError::UNKNOWN_MEMBER:
+    case InvocationError::INVALID_CALLABLE:
+    case InvocationError::INVALID_RETURN_LIFETIME:
+        return ScriptErrorCategory::REFERENCE_ERROR;
+    case InvocationError::NATIVE_EXCEPTION:
+    case InvocationError::SCRIPT_EXCEPTION:
+    case InvocationError::HANDLE_EXHAUSTED:
+    case InvocationError::MISSING_OBJECT_REGISTRY:
+        return ScriptErrorCategory::RUNTIME_ERROR;
     }
-    return ScriptErrorCategory::runtime_error;
+    return ScriptErrorCategory::RUNTIME_ERROR;
 }
 
 /// Stable, engine-independent descriptions for bindings that do not have a
 /// richer diagnostic message from the invocation itself.
 [[nodiscard]] constexpr const char* invocation_error_message(InvocationError error) noexcept {
     switch (error) {
-    case InvocationError::none:
+    case InvocationError::NONE:
         return "No invocation error";
-    case InvocationError::wrong_arity:
+    case InvocationError::WRONG_ARITY:
         return "Incorrect number of arguments";
-    case InvocationError::argument_conversion:
+    case InvocationError::ARGUMENT_CONVERSION:
         return "Argument cannot be converted to the native parameter type";
-    case InvocationError::native_exception:
+    case InvocationError::NATIVE_EXCEPTION:
         return "Native invocation failed";
-    case InvocationError::no_viable_overload:
+    case InvocationError::NO_VIABLE_OVERLOAD:
         return "No viable native overload";
-    case InvocationError::ambiguous_overload:
+    case InvocationError::AMBIGUOUS_OVERLOAD:
         return "Ambiguous native overload";
-    case InvocationError::invalid_receiver:
+    case InvocationError::INVALID_RECEIVER:
         return "Invalid or incompatible native receiver";
-    case InvocationError::handle_exhausted:
+    case InvocationError::HANDLE_EXHAUSTED:
         return "Native handle identities exhausted";
-    case InvocationError::missing_object_registry:
+    case InvocationError::MISSING_OBJECT_REGISTRY:
         return "Native signature requires an object registry";
-    case InvocationError::unknown_member:
+    case InvocationError::UNKNOWN_MEMBER:
         return "Unknown native member";
-    case InvocationError::read_only_member:
+    case InvocationError::READ_ONLY_MEMBER:
         return "Native member is read-only";
-    case InvocationError::invalid_callable:
+    case InvocationError::INVALID_CALLABLE:
         return "Invalid or expired callable";
-    case InvocationError::invalid_return_lifetime:
+    case InvocationError::INVALID_RETURN_LIFETIME:
         return "Native return does not satisfy its registered lifetime contract";
-    case InvocationError::script_exception:
+    case InvocationError::SCRIPT_EXCEPTION:
         return "Scripting invocation failed";
-    case InvocationError::return_conversion:
+    case InvocationError::RETURN_CONVERSION:
         return "Result cannot be converted to the destination type";
-    case InvocationError::missing_result:
+    case InvocationError::MISSING_RESULT:
         return "Expected a result but the callable returned none";
-    case InvocationError::unexpected_result:
+    case InvocationError::UNEXPECTED_RESULT:
         return "Unexpected result from a void callable";
     }
     return "ILCPL invocation failed";
 }
 
 namespace callable_detail {
-class Target {
+class CTarget {
 public:
-    virtual ~Target() = default;
-    virtual InvocationResult invoke(std::span<const BoundaryValue>, std::pmr::memory_resource*) = 0;
+    virtual ~CTarget() = default;
+    virtual CInvocationResult invoke(std::span<const BoundaryValue>, std::pmr::memory_resource*) = 0;
 };
-template <class F> class TargetModel final : public Target {
+template <class F> class CTargetModel final : public CTarget {
 public:
-    template <class U> explicit TargetModel(U&& callable) : callable_(std::forward<U>(callable)) {}
-    InvocationResult invoke(std::span<const BoundaryValue> arguments,
+    template <class U> explicit CTargetModel(U&& callable) : m_callable(std::forward<U>(callable)) {}
+    CInvocationResult invoke(std::span<const BoundaryValue> arguments,
                             std::pmr::memory_resource* resource) override {
-        return std::invoke(callable_, arguments, resource);
+        return std::invoke(m_callable, arguments, resource);
     }
 
 private:
-    F callable_;
+    F m_callable;
 };
 inline CallableId last_id = 0;
-struct Access {
-    static CallableHandle create(std::shared_ptr<Target> target) noexcept {
+struct CAccess {
+    static CCallableHandle create(std::shared_ptr<CTarget> target) noexcept {
         if (last_id == std::numeric_limits<CallableId>::max())
             return {};
-        return CallableHandle(std::move(target), ++last_id);
+        return CCallableHandle(std::move(target), ++last_id);
     }
-    static std::shared_ptr<Target> target(const CallableHandle& handle) noexcept {
-        return handle.target_;
+    static std::shared_ptr<CTarget> target(const CCallableHandle& handle) noexcept {
+        return handle.m_pTarget;
     }
 };
-inline InvocationResult failure(InvocationError error) {
-    return {{}, error, {}, ConversionError::none};
+inline CInvocationResult failure(InvocationError error) {
+    return {{}, error, {}, ConversionError::NONE};
 }
 } // namespace callable_detail
 
@@ -115,26 +115,26 @@ inline InvocationResult failure(InvocationError error) {
 /// accept neutral arguments and a result memory resource. A language exception
 /// must be returned as script_exception by the binding, not escape as a C++ exception.
 template <class F>
-[[nodiscard]] CallableHandle
+[[nodiscard]] CCallableHandle
 make_callable(F&& callable,
               std::pmr::memory_resource* resource = std::pmr::get_default_resource()) {
-    using Model = callable_detail::TargetModel<std::decay_t<F>>;
-    return callable_detail::Access::create(std::allocate_shared<Model>(
+    using Model = callable_detail::CTargetModel<std::decay_t<F>>;
+    return callable_detail::CAccess::create(std::allocate_shared<Model>(
         std::pmr::polymorphic_allocator<Model>(resource), std::forward<F>(callable)));
 }
 
-[[nodiscard]] inline InvocationResult
-invoke_callable(const CallableHandle& callable, std::span<const BoundaryValue> arguments,
+[[nodiscard]] inline CInvocationResult
+invoke_callable(const CCallableHandle& callable, std::span<const BoundaryValue> arguments,
                 std::pmr::memory_resource* resource = std::pmr::get_default_resource()) {
     // A named call may rebind itself while running. Retain the selected target.
-    auto target = callable_detail::Access::target(callable);
+    auto target = callable_detail::CAccess::target(callable);
     if (!target)
-        return callable_detail::failure(InvocationError::invalid_callable);
+        return callable_detail::failure(InvocationError::INVALID_CALLABLE);
 #if defined(__cpp_exceptions) || defined(_CPPUNWIND)
     try {
         return target->invoke(arguments, resource);
     } catch (...) {
-        return callable_detail::failure(InvocationError::native_exception);
+        return callable_detail::failure(InvocationError::NATIVE_EXCEPTION);
     }
 #else
     return target->invoke(arguments, resource);
@@ -143,35 +143,35 @@ invoke_callable(const CallableHandle& callable, std::span<const BoundaryValue> a
 
 /// Binding-owned name table. Lookup is late-bound and collision-safe; retained
 /// references continue to invoke the original closure after replacement.
-class CallableDirectory {
+class CCallableDirectory {
 public:
-    explicit CallableDirectory(
+    explicit CCallableDirectory(
         std::pmr::memory_resource* resource = std::pmr::get_default_resource())
-        : entries_(resource) {}
-    bool set(std::string_view name, CallableHandle handle) {
+        : m_entries(resource) {}
+    bool set(std::string_view name, CCallableHandle handle) {
         if (name.empty() || !handle)
             return false;
-        for (auto& entry : entries_) {
+        for (auto& entry : m_entries) {
             if (entry.name == name) {
                 entry.handle = std::move(handle);
                 return true;
             }
         }
-        entries_.push_back(
-            {std::pmr::string(name, entries_.get_allocator().resource()), std::move(handle)});
+        m_entries.push_back(
+            {std::pmr::string(name, m_entries.get_allocator().resource()), std::move(handle)});
         return true;
     }
-    [[nodiscard]] CallableHandle find(std::string_view name) const noexcept {
-        for (const auto& entry : entries_)
+    [[nodiscard]] CCallableHandle find(std::string_view name) const noexcept {
+        for (const auto& entry : m_entries)
             if (entry.name == name)
                 return entry.handle;
         return {};
     }
     bool remove(std::string_view name) {
-        for (auto it = entries_.begin(); it != entries_.end(); ++it) {
+        for (auto it = m_entries.begin(); it != m_entries.end(); ++it) {
             if (it->name == name) {
                 auto retained = std::move(it->handle);
-                entries_.erase(it);
+                m_entries.erase(it);
                 return true;
             }
         }
@@ -179,46 +179,46 @@ public:
     }
 
 private:
-    struct Entry {
+    struct CEntry {
         std::pmr::string name;
-        CallableHandle handle;
+        CCallableHandle handle;
     };
-    std::pmr::vector<Entry> entries_;
+    std::pmr::vector<CEntry> m_entries;
 };
 
-struct NativeCallStatus {
-    InvocationError error = InvocationError::none;
+struct CNativeCallStatus {
+    InvocationError error = InvocationError::NONE;
     std::optional<std::size_t> argument_index;
-    ConversionError conversion_error = ConversionError::none;
+    ConversionError conversion_error = ConversionError::NONE;
     std::optional<std::pmr::string> message;
     [[nodiscard]] explicit operator bool() const noexcept {
-        return error == InvocationError::none;
+        return error == InvocationError::NONE;
     }
 };
-template <class R> struct NativeCallResult : NativeCallStatus {
+template <class R> struct CNativeCallResult : CNativeCallStatus {
     std::optional<R> value;
 };
-template <> struct NativeCallResult<void> : NativeCallStatus {};
+template <> struct CNativeCallResult<void> : CNativeCallStatus {};
 
 namespace callable_detail {
-inline NativeCallStatus status(InvocationResult&& result) {
+inline CNativeCallStatus status(CInvocationResult&& result) {
     return {result.error, result.argument_index, result.conversion_error,
             std::move(result.message)};
 }
 
 template <class R>
-NativeCallResult<R> convert_return(InvocationResult result, ConversionPolicy policy,
+CNativeCallResult<R> convert_return(CInvocationResult result, CConversionPolicy policy,
                                    [[maybe_unused]] std::pmr::memory_resource* resource) {
-    NativeCallResult<R> native;
-    static_cast<NativeCallStatus&>(native) = status(std::move(result));
+    CNativeCallResult<R> native;
+    static_cast<CNativeCallStatus&>(native) = status(std::move(result));
     if (!native)
         return native;
     if constexpr (std::is_void_v<R>) {
         if (result.value)
-            native.error = InvocationError::unexpected_result;
+            native.error = InvocationError::UNEXPECTED_RESULT;
     } else {
         if (!result.value) {
-            native.error = InvocationError::missing_result;
+            native.error = InvocationError::MISSING_RESULT;
             return native;
         }
         if constexpr (std::is_same_v<R, std::pmr::string>) {
@@ -226,7 +226,7 @@ NativeCallResult<R> convert_return(InvocationResult result, ConversionPolicy pol
             if (converted)
                 native.value.emplace(*converted.value, resource);
             else {
-                native.error = InvocationError::return_conversion;
+                native.error = InvocationError::RETURN_CONVERSION;
                 native.conversion_error = converted.error;
             }
         } else {
@@ -234,7 +234,7 @@ NativeCallResult<R> convert_return(InvocationResult result, ConversionPolicy pol
             if (converted)
                 native.value = std::move(converted.value);
             else {
-                native.error = InvocationError::return_conversion;
+                native.error = InvocationError::RETURN_CONVERSION;
                 native.conversion_error = converted.error;
             }
         }
@@ -246,73 +246,73 @@ NativeCallResult<R> convert_return(InvocationResult result, ConversionPolicy pol
 /// A typed reverse call always returns an explicit status; it never invents a
 /// fallback native value. Native virtual adapters with fixed return signatures
 /// will require an explicitly chosen failure policy.
-template <class Signature> class ScriptFunction;
-template <class R, class... Args> class ScriptFunction<R(Args...)> {
+template <class Signature> class CScriptFunction;
+template <class R, class... Args> class CScriptFunction<R(Args...)> {
     static_assert((function_detail::direct_type<Args> && ...));
     static_assert(std::is_void_v<R> || std::is_same_v<R, std::pmr::string> ||
                       (function_detail::direct_type<R> && !std::is_same_v<R, std::string_view>),
                   "reverse string results must own their storage");
 
 public:
-    static ScriptFunction
-    bind(CTypeCatalog& types, CallableHandle callable, ConversionPolicy policy = {},
+    static CScriptFunction
+    bind(CTypeCatalog& types, CCallableHandle callable, CConversionPolicy policy = {},
          std::pmr::memory_resource* resource = std::pmr::get_default_resource()) {
-        register_types(types);
-        return ScriptFunction(std::move(callable), nullptr, {}, policy, resource);
+        registerTypes(types);
+        return CScriptFunction(std::move(callable), nullptr, {}, policy, resource);
     }
     /// The directory must outlive this wrapper. Names are resolved on every call.
-    static ScriptFunction
-    bind_named(CTypeCatalog& types, const CallableDirectory& directory, std::string_view name,
-               ConversionPolicy policy = {},
+    static CScriptFunction
+    bind_named(CTypeCatalog& types, const CCallableDirectory& directory, std::string_view name,
+               CConversionPolicy policy = {},
                std::pmr::memory_resource* resource = std::pmr::get_default_resource()) {
-        register_types(types);
-        return ScriptFunction({}, &directory, name, policy, resource);
+        registerTypes(types);
+        return CScriptFunction({}, &directory, name, policy, resource);
     }
     [[nodiscard]] const CFunctionSignature& signature() const noexcept {
-        return signature_;
+        return m_signature;
     }
-    [[nodiscard]] NativeCallResult<R> invoke(Args... arguments) const {
+    [[nodiscard]] CNativeCallResult<R> invoke(Args... arguments) const {
 #if defined(__cpp_exceptions) || defined(_CPPUNWIND)
         try {
 #endif
-            const auto callable = directory_ ? directory_->find(name_) : callable_;
+            const auto callable = m_directory ? m_directory->find(m_name) : m_callable;
             const std::array<BoundaryValue, sizeof...(Args)> values{
-                function_detail::to_boundary<Args>(arguments, resource_)...};
+                function_detail::to_boundary<Args>(arguments, m_pResource)...};
             for (std::size_t i = 0; i < values.size(); ++i)
                 if (!function_detail::valid_boundary_enum(values[i]))
                     return callable_detail::convert_return<R>({{},
-                                                               InvocationError::argument_conversion,
+                                                               InvocationError::ARGUMENT_CONVERSION,
                                                                i,
-                                                               ConversionError::invalid_enum},
-                                                              policy_, resource_);
-            return callable_detail::convert_return<R>(invoke_callable(callable, values, resource_),
-                                                      policy_, resource_);
+                                                               ConversionError::INVALID_ENUM},
+                                                              m_policy, m_pResource);
+            return callable_detail::convert_return<R>(invoke_callable(callable, values, m_pResource),
+                                                      m_policy, m_pResource);
 #if defined(__cpp_exceptions) || defined(_CPPUNWIND)
         } catch (...) {
             return callable_detail::convert_return<R>(
-                callable_detail::failure(InvocationError::native_exception), policy_, resource_);
+                callable_detail::failure(InvocationError::NATIVE_EXCEPTION), m_policy, m_pResource);
         }
 #endif
     }
 
 private:
-    static void register_types(CTypeCatalog& types) {
+    static void registerTypes(CTypeCatalog& types) {
         types.registerType<R(Args...)>();
         types.registerType<R>();
         (types.registerType<Args>(), ...);
     }
-    ScriptFunction(CallableHandle callable, const CallableDirectory* directory,
-                   std::string_view name, ConversionPolicy policy,
+    CScriptFunction(CCallableHandle callable, const CCallableDirectory* directory,
+                   std::string_view name, CConversionPolicy policy,
                    std::pmr::memory_resource* resource)
-        : callable_(std::move(callable)), directory_(directory), name_(name, resource),
-          policy_(policy), resource_(resource) {}
-    static inline constexpr std::array<CParameter, sizeof...(Args)> parameters_{
+        : m_callable(std::move(callable)), m_directory(directory), m_name(name, resource),
+          m_policy(policy), m_pResource(resource) {}
+    static inline constexpr std::array<CParameter, sizeof...(Args)> m_parameters{
         {{&native_type<Args>()}...}};
-    static inline constexpr CFunctionSignature signature_{&native_type<R>(), parameters_, false};
-    CallableHandle callable_;
-    const CallableDirectory* directory_;
-    std::pmr::string name_;
-    ConversionPolicy policy_;
-    std::pmr::memory_resource* resource_;
+    static inline constexpr CFunctionSignature m_signature{&native_type<R>(), m_parameters, false};
+    CCallableHandle m_callable;
+    const CCallableDirectory* m_directory;
+    std::pmr::string m_name;
+    CConversionPolicy m_policy;
+    std::pmr::memory_resource* m_pResource;
 };
 } // namespace ilcpl

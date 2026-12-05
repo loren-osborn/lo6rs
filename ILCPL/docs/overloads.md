@@ -16,11 +16,11 @@ int main() {
     using namespace ilcpl;
     CTypeCatalog types;
     const std::array candidates{
-        OverloadCandidate{CFunction::bind<static_cast<int (*)(int)>(&scale)>(types)},
-        OverloadCandidate{CFunction::bind<static_cast<double (*)(double)>(&scale)>(types)},
+        COverloadCandidate{CFunction::bind<static_cast<int (*)(int)>(&scale)>(types)},
+        COverloadCandidate{CFunction::bind<static_cast<double (*)(double)>(&scale)>(types)},
     };
-    const std::array<BoundaryValue, 1> arguments{Number{56.0L, {}}};
-    if (resolve_overload(candidates, arguments).error != InvocationError::ambiguous_overload)
+    const std::array<BoundaryValue, 1> arguments{CNumber{56.0L, {}}};
+    if (resolve_overload(candidates, arguments).error != InvocationError::AMBIGUOUS_OVERLOAD)
         return 1;
     const auto typed = cast_native<int>(arguments[0]);
     if (!typed)
@@ -65,7 +65,7 @@ int main() {
 
 ## Defaults, casts and errors
 
-`OverloadCandidate{function, trailing_defaults}` borrows a span of boundary
+`COverloadCandidate{function, trailing_defaults}` borrows a span of boundary
 values corresponding to the last N parameters of the function. The span and
 its values must remain valid and unchanged until the operation returns. More
 defaults than parameters are invalid. Defaults are used only for omitted
@@ -77,20 +77,20 @@ default expressions are not supported yet.
 `cast_native<T>(value)` performs a checked conversion and converts the result
 back into a boundary value. Numeric results carry the exact native type,
 category and width. `cast_native(type_id, value)` does the same for the initial
-primitive types, so a binding can look up a registered type using `TypeNames`
+primitive types, so a binding can look up a registered type using `CTypeNames`
 and pass its identity to the runtime overload. Unknown or unsupported types
-return `ConversionError::incompatible`. A cast is not an instruction to ignore
+return `ConversionError::INCOMPATIBLE`. A cast is not an instruction to ignore
 conversion checks. The subsequent resolver can still consider valid conversions
 from the explicitly typed value if the exact overload does not exist.
 
-`OverloadResolution::selected()` returns a candidate index only on successful
+`COverloadResolution::selected()` returns a candidate index only on successful
 unique resolution. `best_candidates` contains the undominated indices, including
 all tied candidates on ambiguity. `rejected` records the first arity or conversion
 failure per rejected candidate, with candidate index, argument index (if any)
 and conversion error. The caller can format signatures from the original span.
 An empty set or no viable candidate yields `no_viable_overload`; a tie yields
 `ambiguous_overload`. `invoke_overload` returns both the resolution and the
-ordinary `InvocationResult`; only the selected function is called, and failure
+ordinary `CInvocationResult`; only the selected function is called, and failure
 of that call does not cause another candidate to be tried.
 
 The optional PMR resource controls resolver storage, assembled default argument
