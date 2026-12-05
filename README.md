@@ -62,14 +62,16 @@ LO6RS aims to have **no required third-party library dependencies** for its
 header-only core beyond the C++20 standard library. The build tools listed
 above are separate from library dependencies.
 
-### In-tree component under development
+### Bundled component: ILCPL
 
-[ILCPL (Interlanguage Call Portability Layer)](ILCPL/README.md) is an
-independently buildable library developed in this repository for native
-type resolution and bidirectional calls. It does not depend on LO6RS.
-LO6RS will use it after its invocation machinery is implemented and tested;
-it is not currently required by the LO6RS build and needs no separate
-installation. See the [ILCPL roadmap](ILCPL/docs/roadmap.md).
+[ILCPL (Interlanguage Call Portability Layer)](ILCPL/README.md) is a bundled,
+independently buildable library for native type resolution and bidirectional
+function calls. It is developed in this repository under
+[the same MIT license](ILCPL/LICENSE) and does not depend on LO6RS. It needs
+no separate download or installation and adds no required third-party library
+for its core. Its tests run as part of the LO6RS test suite; LO6RS's production
+invocation code continues to use its existing implementation until migration
+to ILCPL is complete. See the [ILCPL roadmap](ILCPL/docs/roadmap.md).
 
 ### Temporary MSVC exception
 
