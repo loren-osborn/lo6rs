@@ -17,12 +17,16 @@ clang-format configuration governs layout; naming is a separate concern.
 | Local variable or parameter | lower_snake_case | `object_count` |
 | Instance data member (any visibility) | `m_` + lowerCamelCase | `m_objectCount` |
 | Static data member | `sm_` + lowerCamelCase | `sm_objectCount` |
-| Pointer variable or parameter | `p` + PascalCase | `pObject` |
+| Pointer local variable or parameter | lower_snake_case + `_ptr` | `source_object_ptr` |
+| Boolean local variable or parameter | lower_snake_case + `_bool` | `is_valid_bool` |
 | Pointer instance member | `m_p` + PascalCase | `m_pObject` |
 | Pointer static member | `sm_p` + PascalCase | `sm_pObject` |
+| Boolean instance member | `m_b` + PascalCase | `m_bIsValid` |
+| Boolean static member | `sm_b` + PascalCase | `sm_bIsValid` |
 | Named constant | UPPER_SNAKE_CASE | `MAX_COUNT` |
 | Mutable namespace/global variable | `g_` + lowerCamelCase | `g_registry` |
 | Mutable namespace/global pointer | `g_p` + PascalCase | `g_pRegistry` |
+| Mutable namespace/global Boolean | `g_b` + PascalCase | `g_bIsValid` |
 | Type alias, concept, template type parameter | PascalCase | `ObjectList`, `Serializable`, `ValueType` |
 | Namespace, C++ filename | lower_snake_case | `object_registry.hpp` |
 | Macro | Project-prefixed UPPER_SNAKE_CASE | `ILCPL_ENABLE_EXCEPTIONS` |
@@ -32,10 +36,24 @@ Use `C` on aggregate and encapsulated class types alike, independent of the
 short template parameters such as `T` are fine. Avoid naming aliases after
 implementation types unless that is their purpose. Avoid mutable globals when
 possible. Named constants take precedence over scope and pointer prefixes;
-ordinary static data members are not necessarily constants. The pointer rule
-covers raw pointers, function pointers and standard unique/shared/weak smart
-pointers. It does not cover references, iterators, handles, `std::function`,
-or containers of pointers. Do not encode other native types in identifiers.
+ordinary static data members are not necessarily constants. A runtime local
+`const bool` or pointer is still an ordinary local, not automatically a named
+constant. The only type markers are `C` for class/struct/union names, `p` for
+pointers and `b` for Booleans in the camelCase variable conventions. In
+snake_case local and parameter names use `_ptr` or `_bool` instead of a type
+prefix. Retain the scope prefixes `m_`, `sm_` and `g_` for members and globals.
+
+The pointer rule covers raw pointers, function pointers and standard
+unique/shared/weak smart pointers (including aliases and deduced types). The
+Boolean rule covers `bool`, including cv-qualified values and Boolean
+references. Apply only one type marker, for the outermost meaningful type:
+`bool* flag_ptr`, `bool& flag_bool`, `std::shared_ptr<bool> flag_ptr` and
+`bool* m_pFlag`, never `flag_bool_ptr` or `m_pbFlag`. Non-Boolean references,
+iterators, handles, `std::function`, optional values and containers (including
+`std::vector<bool>`) do not acquire type markers from their contents. Functions
+and methods never acquire Hungarian notation, regardless of their result type.
+Named constants and enumerators use UPPER_SNAKE_CASE without type markers.
+Do not add string markers (`s`/`_str`) or markers for other native types.
 
 Required names and standard interoperability conventions override these rules:
 `begin`, `end`, `size`, `value_type`, operators, allocator interfaces,
@@ -81,10 +99,11 @@ complete compiler matrix before declaring the migration finished. Coverage is
 informational, not an arbitrary percentage gate.
 
 `.clang-tidy` provides an expanded advisory subset of the naming rules,
-including instance/static members, constants, raw pointer parameters and
-locals. It is not yet a complete policy checker: smart pointers, compound
-member prefixes, standard-library interoperability exceptions, and actual
-compiler-aware qualification require review and refinement. Never run blanket
+including instance/static members, constants, and raw pointer parameters and
+locals with the `_ptr` suffix. It is not yet a complete policy checker:
+Boolean markers, smart pointers, compound member prefixes, standard-library
+interoperability exceptions, and actual compiler-aware qualification require
+review and refinement. Never run blanket
 auto-fixes on externally visible or stringified identifiers. Run the check with
 an appropriate CMake compilation database, review the diagnostics, and migrate
 by subsystem. No broad naming exceptions should silently exempt legacy code.
