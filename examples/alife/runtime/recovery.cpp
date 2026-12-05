@@ -12,7 +12,7 @@ namespace alife {
 // Recovery is deliberately a separate non-simulating command. Keep the
 // original ObjectGraph so opaque fields retain their original identity context.
 void recover_game(const fs::path& input, const fs::path& output) {
-    require(!behavior_host, "recovery requires definitions to be withheld");
+    require(!g_pBehaviorHost, "recovery requires definitions to be withheld");
     require(&file_format(input) == &format<CText>() && &file_format(output) == &format<CText>(),
             "recovery requires Text input and output");
     std::ifstream in(input, std::ios::binary);

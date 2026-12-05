@@ -51,7 +51,7 @@ void step(CGame& game, const CLevel& level, const Grid& terrain) {
             int p = cell(level, x, y);
             if (!open(terrain, p, &c->m_livingType)) {
                 auto wall = dynamic_cast<CWall*>(terrain[p]);
-                if (h && !attacked && wall && wall->m_wallType->m_destructible) {
+                if (h && !attacked && wall && wall->m_wallType->m_bDestructible) {
                     --wall->m_hp;
                     attacked = true;
                 }

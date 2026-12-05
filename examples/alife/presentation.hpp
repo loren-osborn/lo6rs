@@ -7,7 +7,7 @@
 #include <lo6rs/localization.hpp>
 
 namespace alife {
-void display(const CLevel& level, const CGame* game = nullptr);
+void display(const CLevel& level, const CGame* game_ptr = nullptr);
 int number(std::string_view value, int min, int max);
 std::uint32_t seed_number(std::string_view value);
 void show_metadata(const fs::path& directory, std::optional<std::string_view> name = {});
@@ -21,7 +21,7 @@ class CLanguageSelection {
     localization::CLanguagePack m_pack;
 
 public:
-    explicit CLanguageSelection(const char* path);
+    explicit CLanguageSelection(const char* path_ptr);
     ~CLanguageSelection();
     CLanguageSelection(const CLanguageSelection&) = delete;
     CLanguageSelection& operator=(const CLanguageSelection&) = delete;

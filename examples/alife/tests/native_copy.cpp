@@ -117,12 +117,12 @@ void test_native_object_copy() {
     {
         CWallType source;
         source.m_maxHp = 20;
-        source.m_destructible = true;
+        source.m_bDestructible = true;
         source.m_passable.emplace_back(scout);
         CWallType copy(source), destination;
         destination.m_passable.emplace_back(hunter);
         destination = source; // Instantiate the actual assignment, not just a type trait.
-        require(destination.m_maxHp == 20 && destination.m_destructible &&
+        require(destination.m_maxHp == 20 && destination.m_bDestructible &&
                     destination.m_passable.size() == 1 && destination.m_passable[0].index() == scout &&
                     copy.m_passable[0].index() == scout && living_types().count(scout) == s + 3 &&
                     living_types().count(hunter) == h,

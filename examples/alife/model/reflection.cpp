@@ -9,14 +9,14 @@
 
 using namespace lo6rs;
 LO6RS_BEGIN_CLASS_NAMED(alife::CLivingType, "alife::LivingType", "Living type")
-LO6RS_PROPERTY_NAMED(m_predator, "predator", "Predator", boolean_type());
+LO6RS_PROPERTY_NAMED(m_bPredator, "predator", "Predator", boolean_type());
 LO6RS_PROPERTY_NAMED(m_metabolism, "metabolism", "Metabolism", integer_type<int>(1, 20));
 LO6RS_PROPERTY_NAMED(m_reproduction, "reproduction", "Reproduction threshold", integer_type<int>(12, 80));
 LO6RS_PROPERTY_NAMED(m_lifespan, "lifespan", "Lifespan", integer_type<int>(1, 1000));
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS_NAMED(alife::CWallType, "alife::WallType", "Wall type")
 LO6RS_PROPERTY_NAMED(m_maxHp, "max_hp", "Maximum HP", integer_type<int>(1, 100));
-LO6RS_PROPERTY_NAMED(m_destructible, "destructible", "Destructible", boolean_type());
+LO6RS_PROPERTY_NAMED(m_bDestructible, "destructible", "Destructible", boolean_type());
 LO6RS_PROPERTY_NAMED(m_passable, "passable", "Passable living types",
                sequence_type<alife::PassRef>(resources::resource_index_type<alife::PassRef>()));
 LO6RS_END_CLASS()

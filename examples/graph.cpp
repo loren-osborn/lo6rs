@@ -24,7 +24,7 @@ LO6RS_BEGIN_CLASS_NAMED(demo::CWeightedNode, "demo::WeightedNode", "Weighted Nod
 LO6RS_PROPERTY(weight, "Weight", integer_type<int>(1, 100));
 LO6RS_PROFILE_NAMED("old", "Historical Node", "old::Vertex", "Vertex", {{"weight", "Cost"}});
 LO6RS_END_CLASS()
-int main(int argc, char** argv) {
+int main(int argc, char** argv_ptr) {
     try {
         demo::CTestNode a;
         demo::CWeightedNode b;
@@ -59,7 +59,7 @@ int main(int argc, char** argv) {
         editor.undo();
         if (target.weight != 7)
             throw std::runtime_error("undo failed");
-        if (argc > 1 && std::string_view(argv[1]) == "--inspect") {
+        if (argc > 1 && std::string_view(argv_ptr[1]) == "--inspect") {
             metadata::CSnapshot snapshot;
             snapshot.attach(editor);
             editor::CStreamBackend backend(std::cin, std::cout);

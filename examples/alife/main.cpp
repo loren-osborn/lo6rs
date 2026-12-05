@@ -23,8 +23,8 @@
 #pragma warning(push)
 #pragma warning(disable : 4996)
 #endif
-static const char* read_environment(const char* name) {
-    return std::getenv(name);
+static const char* read_environment(const char* name_ptr) {
+    return std::getenv(name_ptr);
 }
 #ifdef _MSC_VER
 #pragma warning(pop)
@@ -40,8 +40,8 @@ int main(int argc, char** argv) try {
     // before process-wide registries are torn down. Never change saved bytes.
     struct CReportAllocations {
         ~CReportAllocations() {
-            const auto* enabled = read_environment("LO6RS_ALIFE_ALLOCATIONS");
-            if (enabled && std::string_view(enabled) == "1")
+            const auto* enabled_ptr = read_environment("LO6RS_ALIFE_ALLOCATIONS");
+            if (enabled_ptr && std::string_view(enabled_ptr) == "1")
                 alife::allocation_profile::write(std::cerr, alife::allocation_profile::snapshot());
         }
     } report_allocations;
@@ -49,12 +49,12 @@ int main(int argc, char** argv) try {
     init_prototypes(read_environment("ALIFE_SHIFT_PROTOTYPES") != nullptr);
     if (argc < 2)
         throw std::invalid_argument("expected command; see examples/alife/README.md");
-    std::unique_ptr<CBehaviorHost> host;
+    std::unique_ptr<CBehaviorHost> host_ptr;
     const std::string_view option = argv[1];
     if (option == "--runtime" || option == "--js") {
         require(argc >= 3, "expected command after behavior option");
-        host = std::make_unique<CBehaviorHost>(option == "--js");
-        behavior_host = host.get();
+        host_ptr = std::make_unique<CBehaviorHost>(option == "--js");
+        g_pBehaviorHost = host_ptr.get();
         --argc;
         ++argv;
     }
@@ -158,7 +158,7 @@ int main(int argc, char** argv) try {
     } else if (command == "recover" && argc == 4) {
         recover_game(argv[2], argv[3]);
     } else if (command == "behavior-edit" && argc == 6) {
-        require(behavior_host, "behavior-edit requires runtime provider");
+        require(g_pBehaviorHost, "behavior-edit requires runtime provider");
         auto game = load<CGame>(argv[2], false);
         validate(*game);
         const int id = number(argv[4], 1, std::numeric_limits<int>::max());
@@ -183,12 +183,12 @@ int main(int argc, char** argv) try {
         write_language_pack(argv[2]);
     } else if ((command == "export-legacy-level" || command == "import-legacy-level") &&
                argc == 4) {
-        const bool importing = command == "import-legacy-level";
-        const fs::path legacy_path = importing ? argv[2] : argv[3];
+        const bool importing_bool = command == "import-legacy-level";
+        const fs::path legacy_path = importing_bool ? argv[2] : argv[3];
         const auto& legacy_format = legacy_path.extension() == ".bin"    ? format<CBinary>()
                                     : legacy_path.extension() == ".wire" ? format<CWire>()
                                                                          : format<CLegacyText>();
-        if (importing) {
+        if (importing_bool) {
             std::ifstream in(argv[2], std::ios::binary);
             require(bool(in), "cannot open legacy level");
             auto old = decode<CBaseline>(in, legacy_format, true, true);

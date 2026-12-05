@@ -24,8 +24,8 @@ std::shared_ptr<CGame> new_game(std::string_view name, std::optional<std::uint32
     for (int i = 0; i < level.m_grazerStart + level.m_hunterStart; ++i) {
         const bool h = i >= level.m_grazerStart;
         const int role_index = h ? i - level.m_grazerStart : i;
-        const auto* runtime = behavior_host && role_index % 2 == 1
-                                  ? &behavior_host->ensure(behavior_definitions[h ? 1 : 0])
+        const auto* runtime = g_pBehaviorHost && role_index % 2 == 1
+                                  ? &g_pBehaviorHost->ensure(behavior_definitions[h ? 1 : 0])
                                   : nullptr;
         auto c = create(h, runtime);
         if (i < level.m_grazerStart && i % 5 == 0)

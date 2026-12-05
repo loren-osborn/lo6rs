@@ -63,7 +63,7 @@ struct CCreature : CObject {
         LO6RS_SET_RESOURCE(m_livingType, index);
     }
     char glyph() const {
-        return m_livingType->m_predator                                              ? 'H'
+        return m_livingType->m_bPredator                                              ? 'H'
                : m_livingType.index() == living_types().findCanonicalId("scout") ? 's'
                                                                                   : 'g';
     }

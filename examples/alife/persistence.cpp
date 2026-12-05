@@ -14,15 +14,15 @@ const CFormat& file_format(const fs::path& path) {
         return format<CWire>();
     return format<CText>();
 }
-std::string encode(const CObject& object, const CFormat& f, bool level, bool canonical,
-                   bool legacy_level) {
+std::string encode(const CObject& object, const CFormat& f, bool level_bool, bool canonical_bool,
+                   bool legacy_level_bool) {
     std::ostringstream out(std::ios::binary);
-    if (level && !legacy_level && f.m_pTreeClassWrite)
-        write_tree(out, object, f, context(false, legacy_level));
-    else if (level)
-        write_object(out, object, f, context(false, legacy_level));
+    if (level_bool && !legacy_level_bool && f.m_pTreeClassWrite)
+        write_tree(out, object, f, context(false, legacy_level_bool));
+    else if (level_bool)
+        write_object(out, object, f, context(false, legacy_level_bool));
     else
-        write_graph(out, object, f, context(canonical));
+        write_graph(out, object, f, context(canonical_bool));
     return out.str();
 }
 void write_new(const fs::path& path, std::string_view bytes) {
@@ -52,9 +52,9 @@ void discover(const fs::path& directory) {
             return name;
         },
         [](const fs::path& path) {
-            auto level = load<CLevel>(path, true);
-            validate(*level);
-            return std::make_unique<CLevelAsset>(CLevelAsset{level});
+            auto level_ptr = load<CLevel>(path, true);
+            validate(*level_ptr);
+            return std::make_unique<CLevelAsset>(CLevelAsset{level_ptr});
         });
     levels().seal();
 }

@@ -8,9 +8,9 @@
 #endif
 
 namespace alife {
-const CBehaviorDefinition* behavior_definition(std::string_view name, bool human) {
+const CBehaviorDefinition* behavior_definition(std::string_view name, bool human_bool) {
     for (const auto& definition : behavior_definitions)
-        if (name == (human ? definition.m_pHuman : definition.m_pProgrammatic))
+        if (name == (human_bool ? definition.m_pHuman : definition.m_pProgrammatic))
             return &definition;
     return nullptr;
 }
@@ -30,8 +30,8 @@ CBehaviorHost::native_resolver(const std::shared_ptr<scripting::CSession>& sessi
     };
 }
 CBehaviorHost::Declarations::CallableResolver
-CBehaviorHost::resolver(bool javascript, const std::shared_ptr<scripting::CSession>& session) {
-    if (!javascript)
+CBehaviorHost::resolver(bool javascript_bool, const std::shared_ptr<scripting::CSession>& session) {
+    if (!javascript_bool)
         return native_resolver(session);
 #ifdef LO6RS_ALIFE_JS
     return javascript_behavior_resolver(session);
@@ -42,11 +42,11 @@ CBehaviorHost::resolver(bool javascript, const std::shared_ptr<scripting::CSessi
 void allow_behavior_types(scripting::CClassDeclarations& declarations) {
     using namespace scripting;
     declarations.allow_type<int>("energy", [](CSession& session, const std::optional<CValue>& value) {
-        auto type = integer_type<int>(0, 100);
+        auto type_ptr = integer_type<int>(0, 100);
         return value
                    ? integer_type<int>(
-                         0, 100, lo6rs::memory::any_cast<int>(session.decodeValue(*type, *value)))
-                   : type;
+                         0, 100, lo6rs::memory::any_cast<int>(session.decodeValue(*type_ptr, *value)))
+                   : type_ptr;
     });
     declarations.allow_type<bool>("flag", [](CSession& session, const std::optional<CValue>& value) {
         return value ? boolean_type(lo6rs::memory::any_cast<bool>(
@@ -54,22 +54,22 @@ void allow_behavior_types(scripting::CClassDeclarations& declarations) {
                      : boolean_type();
     });
 }
-CBehaviorHost::CBehaviorHost(bool javascript)
-    : m_declarations(m_pSession, resolver(javascript, m_pSession)) {
+CBehaviorHost::CBehaviorHost(bool javascript_bool)
+    : m_declarations(m_pSession, resolver(javascript_bool, m_pSession)) {
     using namespace scripting;
     m_declarations.allowBase(CCreature::staticClassInfo());
     allow_behavior_types(m_declarations);
 }
 const CClassInfo& CBehaviorHost::ensure(const CBehaviorDefinition& definition) {
     using namespace scripting;
-    for (auto cls : class_registry())
-        if (cls->name().m_programmatic == definition.m_pProgrammatic)
-            return *cls;
+    for (auto cls_ptr : class_registry())
+        if (cls_ptr->name().m_programmatic == definition.m_pProgrammatic)
+            return *cls_ptr;
     Array properties{
         CValue(Array{std::string("threshold"), std::string("Movement threshold"),
                     std::string("energy"), Array{double(definition.m_threshold)},
                     Array{CValue(Array{std::string("units"), std::string("energy")})}})};
-    if (definition.m_predator)
+    if (definition.m_bPredator)
         properties.push_back(Array{std::string("patient"), std::string("Patient"),
                                    std::string("flag"), Array{true}, Array{}});
     return m_declarations.define(Array{
@@ -79,5 +79,5 @@ const CClassInfo& CBehaviorHost::ensure(const CBehaviorDefinition& definition) {
         Array{CValue(Array{std::string("permits_movement"), std::string(definition.m_pCallable)})}});
 }
 // Command-scoped, non-owning pointer. No provider is required for native play.
-CBehaviorHost* behavior_host = nullptr;
+CBehaviorHost* g_pBehaviorHost = nullptr;
 } // namespace alife

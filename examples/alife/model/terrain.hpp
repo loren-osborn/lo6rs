@@ -36,7 +36,7 @@ struct CWall : CTerrain {
         LO6RS_SET_RESOURCE(m_wallType, index);
     }
     bool solid() const override {
-        return !m_wallType || !m_wallType->m_destructible || m_hp > 0;
+        return !m_wallType || !m_wallType->m_bDestructible || m_hp > 0;
     }
     bool permits(const LivingRef& type) const {
         return !solid() ||
@@ -46,7 +46,7 @@ struct CWall : CTerrain {
     }
     char glyph() const override {
         return !solid()                                    ? '.'
-               : m_wallType && m_wallType->m_destructible      ? '%'
+               : m_wallType && m_wallType->m_bDestructible      ? '%'
                : m_wallType && !m_wallType->m_passable.empty() ? '='
                                                            : '#';
     }
@@ -70,7 +70,7 @@ struct CFertilityZone : CTerrain {
     bool contains(CPoint2<int> point) const {
         if (m_vertices.size() < 3)
             return false;
-        bool inside = false;
+        bool inside_bool = false;
         for (std::size_t i = 0, j = m_vertices.size() - 1; i < m_vertices.size(); j = i++) {
             const auto& a = m_vertices[j];
             const auto& b = m_vertices[i];
@@ -79,9 +79,9 @@ struct CFertilityZone : CTerrain {
                 point.m_y >= std::min(a.m_y, b.m_y) && point.m_y <= std::max(a.m_y, b.m_y))
                 return true;
             if ((a.m_y > point.m_y) != (b.m_y > point.m_y) && ((cross > 0) == (b.m_y > a.m_y)))
-                inside = !inside;
+                inside_bool = !inside_bool;
         }
-        return inside;
+        return inside_bool;
     }
     LO6RS_DECLARE_CLASS(CFertilityZone, CTerrain);
 };

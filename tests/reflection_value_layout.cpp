@@ -4,25 +4,25 @@
 
 using namespace lo6rs;
 namespace {
-void check(bool value, const char* message) {
-    if (!value)
-        throw std::runtime_error(message);
+void check(bool value_bool, const char* message_ptr) {
+    if (!value_bool)
+        throw std::runtime_error(message_ptr);
 }
-template <class Action> void rejects(Action action, const char* message) {
+template <class Action> void rejects(Action action, const char* message_ptr) {
     try {
         action();
     } catch (const std::invalid_argument&) {
         return;
     }
-    throw std::runtime_error(message);
+    throw std::runtime_error(message_ptr);
 }
 class CInvalidLayout final : public CNativeType<int> {
     std::size_t size_, alignment_;
-    bool m_owned;
+    bool m_bOwned;
 
 public:
-    CInvalidLayout(std::size_t size, std::size_t alignment, bool owned)
-        : size_(size), alignment_(alignment), m_owned(owned) {}
+    CInvalidLayout(std::size_t size, std::size_t alignment, bool owned_bool)
+        : size_(size), alignment_(alignment), m_bOwned(owned_bool) {}
     std::size_t size() const noexcept override {
         return size_;
     }
@@ -30,7 +30,7 @@ public:
         return alignment_;
     }
     bool supportsOwnedValue() const noexcept override {
-        return m_owned;
+        return m_bOwned;
     }
 };
 void exercise(const TypedType<int>& type) {

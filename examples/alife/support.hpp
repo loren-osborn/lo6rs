@@ -14,8 +14,8 @@ inline constexpr int max_population = 140;
 inline constexpr int max_generation = 1000000;
 inline constexpr std::size_t max_save_bytes = 8u << 20;
 
-inline void require(bool condition, std::string_view message) {
-    if (!condition)
+inline void require(bool condition_bool, std::string_view message) {
+    if (!condition_bool)
         throw std::runtime_error(std::string(message));
 }
 } // namespace alife

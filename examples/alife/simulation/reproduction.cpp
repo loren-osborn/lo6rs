@@ -43,9 +43,9 @@ void reproduce(CReproductiveGame& game, const CLevel& level, const Grid& terrain
         }
         if (!b && a->m_reproductionMode == ReproductionMode::SEXUAL)
             continue;
-        const bool brood_transition = dynamic_cast<CFounderBroodGame*>(&game) &&
+        const bool brood_transition_bool = dynamic_cast<CFounderBroodGame*>(&game) &&
                                       a->m_reproductionMode == ReproductionMode::CLONAL;
-        if (brood_transition && random(game.m_rng, 1000000) < game.m_transitionPerMillion &&
+        if (brood_transition_bool && random(game.m_rng, 1000000) < game.m_transitionPerMillion &&
             founder_brood(game, level, terrain, occupied, a, live))
             continue;
         int position = -1;
@@ -112,7 +112,7 @@ void reproduce(CReproductiveGame& game, const CLevel& level, const Grid& terrain
             child->m_thrift = random(game.m_rng, 3) - 1;
         }
         // Explicit stepwise model; not a claim about real evolutionary mechanisms.
-        if (!brood_transition && child->m_reproductionMode != ReproductionMode::SEXUAL &&
+        if (!brood_transition_bool && child->m_reproductionMode != ReproductionMode::SEXUAL &&
             random(game.m_rng, 1000000) < game.m_transitionPerMillion) {
             child->m_reproductionMode = child->m_reproductionMode == ReproductionMode::CLONAL
                                            ? ReproductionMode::FACULTATIVE

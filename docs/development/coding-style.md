@@ -49,7 +49,8 @@ Boolean rule covers `bool`, including cv-qualified values and Boolean
 references. Apply only one type marker, for the outermost meaningful type:
 `bool* flag_ptr`, `bool& flag_bool`, `std::shared_ptr<bool> flag_ptr` and
 `bool* m_pFlag`, never `flag_bool_ptr` or `m_pbFlag`. Non-Boolean references,
-iterators, handles, `std::function`, optional values and containers (including
+iterators, non-pointer handle wrappers, `std::function`, optional values and
+containers (including
 `std::vector<bool>`) do not acquire type markers from their contents. Functions
 and methods never acquire Hungarian notation, regardless of their result type.
 Named constants and enumerators use UPPER_SNAKE_CASE without type markers.

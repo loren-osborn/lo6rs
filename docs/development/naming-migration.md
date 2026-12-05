@@ -1973,3 +1973,23 @@ and `CField::name` references. The three editor backends now refer to
 temporaries follow the new marker policy. The ncurses syntax check passed using
 the existing Debian ABI mode. Qt and ImGui SDKs are not available locally;
 their corresponding changes need qualification on the full SDK CI profile.
+
+### Fixture and example follow-up
+
+A fresh 33-translation-unit sample identified 180 candidate pointer/Boolean
+names under the revised policy (including newly sampled examples and fixtures).
+The follow-up migrated 41 pointer locals/parameters, 34 Boolean locals/parameters,
+three ALife Boolean members, one layout-test Boolean member, the mutable
+runtime test Boolean static member, and ALife's borrowed behavior-host global.
+The explicit `predator` and `destructible` property keys are preserved.
+Both ALife contracts and the application and demonstration targets compiled;
+27 of 35 selected regression entries passed and eight optional-engine tests
+were skipped, with no failures. A repeated scan of the same translation units
+found 98 remaining candidates (63 pointer locals/parameters, 28 Boolean
+locals/parameters, four pointer fields and three Boolean fields). These are
+sampled candidates, not an exhaustive conformance result. The complete
+final-tree matrix, pinned formatting and generated references remain pending.
+
+Both independent LO6RS source-consumer and installed-package contracts passed
+on the final source tree. The repository-wide naming guard and policy-sync
+checks also passed, including all fifteen regression tests for those checks.

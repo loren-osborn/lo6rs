@@ -79,9 +79,9 @@ int main() {
         select_language(&language);
         {
             CLevel level;
-            auto character = std::make_shared<CCharacter>();
-            level.characters = {character, character};
-            character->set_model(clown);
+            auto character_ptr = std::make_shared<CCharacter>();
+            level.characters = {character_ptr, character_ptr};
+            character_ptr->set_model(clown);
             if (model.count(clown) != 1 || model.resident(clown) || image.resident(0))
                 return 1;
             std::stringstream stream;

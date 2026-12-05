@@ -128,15 +128,15 @@ int main() {
         {
             editor::CSession transient(editor::HistoryRetention::DISCARD);
             transient.select(r);
-            bool reached_failure = false;
+            bool reached_failure_bool = false;
             THROWS(transient.transaction([&](editor::CSession& e) {
                 e.renameDynamic("Extra", "Temporary");
                 e.edit("Count", 7);
                 e.eraseDynamic("Label");
-                reached_failure = true;
+                reached_failure_bool = true;
                 e.edit("Count", 99);
             }));
-            CHECK(reached_failure);
+            CHECK(reached_failure_bool);
             CHECK(r.dynamicProperty("Extra").m_value.get<int>() == 7);
             CHECK(r.dynamicProperty("Count").m_value.get<int>() == 5);
             CHECK(r.dynamicProperty("Label").m_value.get<std::string>() == "view");
@@ -182,8 +182,8 @@ int main() {
         for (auto f : formats()) {
             std::stringstream out;
             write_tree(out, r, *f);
-            auto tree = read_tree(out, *f);
-            auto& root = dynamic_cast<CRoot&>(*tree);
+            auto tree_ptr = read_tree(out, *f);
+            auto& root = dynamic_cast<CRoot&>(*tree_ptr);
             CHECK(root.dynamicProperty("Object").m_value.get<std::shared_ptr<CLeaf>>()->m_n == 7);
             CHECK(root.dynamicProperty("Label").m_value.get<std::string>() == "view");
         }
@@ -245,15 +245,15 @@ int main() {
         }
         // A failed graph read must not leak an installed dynamic owning cycle.
         {
-            auto a = std::make_shared<CRoot>();
+            auto a_ptr = std::make_shared<CRoot>();
             auto b_ptr = std::make_shared<CRoot>();
-            a->addDynamicProperty("Next", "root", b_ptr);
-            b_ptr->addDynamicProperty("Next", "root", a);
+            a_ptr->addDynamicProperty("Next", "root", b_ptr);
+            b_ptr->addDynamicProperty("Next", "root", a_ptr);
             std::ostringstream out;
-            write_graph(out, *a, format<CText>());
-            a->eraseDynamicProperty("Next");
+            write_graph(out, *a_ptr, format<CText>());
+            a_ptr->eraseDynamicProperty("Next");
             b_ptr->eraseDynamicProperty("Next");
-            a.reset();
+            a_ptr.reset();
             b_ptr.reset();
             auto prior = CRoot::live;
             auto cycle_bytes = out.str();

@@ -156,28 +156,28 @@ void report(const CScene& scene) {
 }
 } // namespace scene
 
-int main(int argc, char** argv) try {
+int main(int argc, char** argv_ptr) try {
     using namespace scene;
     if (argc < 4)
         throw std::invalid_argument("usage: lo6rs_scene_tool new ASSETS OUTPUT ASSET | inspect "
                                     "ASSETS INPUT | move ASSETS INPUT OUTPUT X Y");
-    std::string_view command = argv[1];
+    std::string_view command = argv_ptr[1];
     if (!((command == "new" && argc == 5) || (command == "inspect" && argc == 4) ||
           (command == "move" && argc == 7)))
         throw std::invalid_argument("invalid command or arguments");
-    discover(argv[2]);
+    discover(argv_ptr[2]);
     auto context = scene_context();
     if (command == "new") {
         CScene document;
         auto actor = std::make_shared<CActor>();
         actor->label = "Scout";
         actor->waypoints = {CPoint{2, 3}, std::nullopt, CPoint{5, 8}};
-        actor->set_asset(assets().findCanonicalId(argv[4]));
+        actor->set_asset(assets().findCanonicalId(argv_ptr[4]));
         document.actors = {actor, actor};
         document.focus = actor;
-        save(argv[3], document, context);
+        save(argv_ptr[3], document, context);
     } else {
-        std::ifstream in(argv[3], std::ios::binary);
+        std::ifstream in(argv_ptr[3], std::ios::binary);
         auto graph = read_graph(in, format<CText>(), context);
         in >> std::ws;
         if (in.peek() != EOF)
@@ -189,8 +189,8 @@ int main(int argc, char** argv) try {
             auto actor = document.focus.lock();
             if (!actor)
                 throw std::runtime_error("no focused actor");
-            move_actor(*actor, {coordinate(argv[5]), coordinate(argv[6])});
-            save(argv[4], graph, context); // Preserve opaque nodes and their identity order.
+            move_actor(*actor, {coordinate(argv_ptr[5]), coordinate(argv_ptr[6])});
+            save(argv_ptr[4], graph, context); // Preserve opaque nodes and their identity order.
         }
     }
     auto purged = assets().purge();

@@ -59,7 +59,7 @@ static void without_history() {
     });
     CHECK(a.x == 4 && b.values == std::vector<int>({2, 8, 3}));
     CHECK(!edit.undo() && !edit.redo());
-    bool reached_failure = false;
+    bool reached_failure_bool = false;
     THROWS(edit.transaction([&](CSession& e) {
         e.select(a);
         e.edit("x", 5);
@@ -68,10 +68,10 @@ static void without_history() {
         e.eraseElement("values", 1);
         e.addGenericText("Future", "42");
         e.editGenericText("Future", "99");
-        reached_failure = true;
+        reached_failure_bool = true;
         e.edit("x", 11);
     }));
-    CHECK(reached_failure);
+    CHECK(reached_failure_bool);
     CHECK(a.x == 4 && b.values == std::vector<int>({2, 8, 3}));
     CHECK(!b.genericData() && !edit.undo() && !edit.redo());
     edit.transaction([&](CSession& e) {
@@ -137,14 +137,14 @@ int main() {
             e.undo();
         }));
         CHECK(a.x == 5);
-        auto dying = std::make_unique<CTestNode>();
+        auto dying_ptr = std::make_unique<CTestNode>();
         s.transaction([&](CSession& e) {
             e.select(a);
             e.edit("x", 7);
-            e.select(*dying);
+            e.select(*dying_ptr);
             e.edit("x", 8);
         });
-        dying.reset();
+        dying_ptr.reset();
         THROWS(s.undo());
         CHECK(a.x == 7);
         // Generic values and native fields participate in the same history entry.

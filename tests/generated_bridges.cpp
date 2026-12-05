@@ -192,9 +192,9 @@ void recovery(const CClassInfo& runtime_info) {
 int main() {
     try {
         const auto count = class_registry().size();
-        auto plain = CPlain::lo6rsMakeUnknown();
-        CHECK(dynamic_cast<CPlain*>(plain.get()));
-        CHECK(&plain->classInfo() == &CPlain::staticClassInfo());
+        auto plain_ptr = CPlain::lo6rsMakeUnknown();
+        CHECK(dynamic_cast<CPlain*>(plain_ptr.get()));
+        CHECK(&plain_ptr->classInfo() == &CPlain::staticClassInfo());
         auto b_ptr = CBehavior::lo6rsMakeUnknown();
         auto& unknown = dynamic_cast<CBehavior&>(*b_ptr);
         CHECK(unknown.score() == 4);
@@ -232,9 +232,9 @@ int main() {
         for (const auto* base_ptr :
              {&CFinal::staticClassInfo(), &CUnsupported::staticClassInfo(),
               &CIncomplete::staticClassInfo(), &CUnknownObject::staticClassInfo()}) {
-            auto forbidden = std::make_unique<CRuntimeDefinedClass>(
+            auto forbidden_ptr = std::make_unique<CRuntimeDefinedClass>(
                 CName{"RuntimeForbidden", "Runtime forbidden"}, base_ptr);
-            rejects([&] { register_runtime_class(std::move(forbidden)); });
+            rejects([&] { register_runtime_class(std::move(forbidden_ptr)); });
         }
         CHECK(CUnknownObject::staticClassInfo().recoveryOnly());
         rejects([] { CUnknownObject::staticClassInfo().create(); });

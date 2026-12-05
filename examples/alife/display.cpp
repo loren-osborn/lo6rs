@@ -10,7 +10,7 @@
 #include <iostream>
 
 namespace alife {
-void display(const CLevel& level, const CGame* game) {
+void display(const CLevel& level, const CGame* game_ptr) {
     auto terrain = grid(level);
     std::string cells(terrain.size(), '.');
     const auto nutrients = fertility(level);
@@ -20,12 +20,12 @@ void display(const CLevel& level, const CGame* game) {
         else if (!nutrients.empty() && nutrients[i] > 0)
             cells[i] = ':';
     int grazers = 0, hunters = 0;
-    if (game)
-        for (const auto& c : game->m_creatures) {
+    if (game_ptr)
+        for (const auto& c : game_ptr->m_creatures) {
             char glyph = dynamic_cast<const CCooperativeCreature*>(c.get()) ? 'C' : c->glyph();
-            if (auto ecological = dynamic_cast<const CEcologicalCreature*>(c.get());
-                ecological && !hunter(*c)) {
-                const auto& color = ecological->m_color;
+            if (auto ecological_ptr = dynamic_cast<const CEcologicalCreature*>(c.get());
+                ecological_ptr && !hunter(*c)) {
+                const auto& color = ecological_ptr->m_color;
                 if (color.m_r > color.m_g && color.m_r > color.m_b)
                     glyph = 'r';
                 else if (color.m_b > color.m_r && color.m_b > color.m_g)
@@ -35,34 +35,34 @@ void display(const CLevel& level, const CGame* game) {
             (hunter(*c) ? hunters : grazers)++;
         }
     std::cout << localization::translate(localization::CLocalizedString(level.m_title, "level title"));
-    if (game)
-        std::cout << " generation=" << game->m_generation << " grazers=" << grazers
+    if (game_ptr)
+        std::cout << " generation=" << game_ptr->m_generation << " grazers=" << grazers
                   << " hunters=" << hunters
-                  << " births=" << game->m_nextId - 1 - level.m_grazerStart - level.m_hunterStart
-                  << " rng=" << game->m_rng;
+                  << " births=" << game_ptr->m_nextId - 1 - level.m_grazerStart - level.m_hunterStart
+                  << " rng=" << game_ptr->m_rng;
     std::cout << '\n';
-    if (game) {
-        if (auto reproductive = dynamic_cast<const CReproductiveGame*>(game)) {
+    if (game_ptr) {
+        if (auto reproductive_ptr = dynamic_cast<const CReproductiveGame*>(game_ptr)) {
             std::array<int, 3> strategies{};
-            for (const auto& c : game->m_creatures)
-                if (auto individual = dynamic_cast<const CReproductiveCreature*>(c.get()))
-                    ++strategies.at(static_cast<std::size_t>(individual->m_reproductionMode));
+            for (const auto& c : game_ptr->m_creatures)
+                if (auto individual_ptr = dynamic_cast<const CReproductiveCreature*>(c.get()))
+                    ++strategies.at(static_cast<std::size_t>(individual_ptr->m_reproductionMode));
             std::cout << "Grazer strategies (clonal facultative sexual): " << strategies[0] << ' '
                       << strategies[1] << ' ' << strategies[2]
-                      << " | clonal births=" << reproductive->m_clonalBirths
-                      << " sexual births=" << reproductive->m_sexualBirths
-                      << " strategy mutations=" << reproductive->m_strategyMutations << '\n';
+                      << " | clonal births=" << reproductive_ptr->m_clonalBirths
+                      << " sexual births=" << reproductive_ptr->m_sexualBirths
+                      << " strategy mutations=" << reproductive_ptr->m_strategyMutations << '\n';
         }
         std::array<int, 7> grazer_response{}, hunter_response{};
         std::array<int, 4> emission{};
         int count = 0;
-        for (const auto& c : game->m_creatures)
-            if (auto evolving = dynamic_cast<const CEvolvingTrailCreature*>(c.get())) {
+        for (const auto& c : game_ptr->m_creatures)
+            if (auto evolving_ptr = dynamic_cast<const CEvolvingTrailCreature*>(c.get())) {
                 ++count;
                 auto& response = hunter(*c) ? hunter_response : grazer_response;
-                ++response.at(static_cast<std::size_t>(evolving->m_trailResponse + 3));
+                ++response.at(static_cast<std::size_t>(evolving_ptr->m_trailResponse + 3));
                 if (!hunter(*c))
-                    ++emission.at(static_cast<std::size_t>(evolving->m_emission));
+                    ++emission.at(static_cast<std::size_t>(evolving_ptr->m_emission));
             }
         if (count) {
             auto print_counts = [](std::string_view label, const auto& bins) {
@@ -87,9 +87,9 @@ void display(const CLevel& level, const CGame* game) {
         std::cout << (y < 10 ? " " : "") << y << ' ' << cells.substr(y * level.m_width, level.m_width)
                   << '\n';
     for (std::size_t i = 0; i < level.m_terrain.size(); ++i)
-        if (auto zone = dynamic_cast<const CFertilityZone*>(level.m_terrain[i].get()))
-            std::cout << "zone " << i << ": bonus=" << zone->m_bonus
-                      << " vertices=" << zone->m_vertices.size() << '\n';
+        if (auto zone_ptr = dynamic_cast<const CFertilityZone*>(level.m_terrain[i].get()))
+            std::cout << "zone " << i << ": bonus=" << zone_ptr->m_bonus
+                      << " vertices=" << zone_ptr->m_vertices.size() << '\n';
     std::cout << std::flush;
 }
 int number(std::string_view value, int min, int max) {
@@ -113,10 +113,10 @@ static void print_metadata(const metadata::CNode& node, std::ostream& out, std::
     out << indent << node.m_kind << ": " << node.m_programmatic << " (" << node.m_human << ")\n";
     for (const auto& detail : node.m_details)
         out << indent << "  " << detail << '\n';
-    for (const auto* ref : node.m_references)
-        out << indent << "  -> " << ref->m_programmatic << '\n';
-    for (const auto* child : node.m_children)
-        print_metadata(*child, out, depth + 1);
+    for (const auto* ref_ptr : node.m_references)
+        out << indent << "  -> " << ref_ptr->m_programmatic << '\n';
+    for (const auto* child_ptr : node.m_children)
+        print_metadata(*child_ptr, out, depth + 1);
 }
 void show_metadata(const fs::path& directory, std::optional<std::string_view> name) {
     discover(directory);

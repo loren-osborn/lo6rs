@@ -12,7 +12,7 @@ int cell(const CLevel& level, int x, int y);
 bool inside(const CLevel& level, int x, int y);
 std::vector<int> fertility(const CLevel& level);
 Grid grid(const CLevel& level);
-bool open(const Grid& terrain, int index, const LivingRef* type = nullptr);
+bool open(const Grid& terrain, int index, const LivingRef* type_ptr = nullptr);
 void validate(const CLevel& level);
 template <class T> std::shared_ptr<T> place(CLevel& level, int x, int y) {
     auto t = memory::make_shared<T>();

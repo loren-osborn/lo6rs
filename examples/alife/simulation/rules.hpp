@@ -8,7 +8,7 @@
 #include <cstdlib>
 
 namespace alife {
-std::shared_ptr<CCreature> create(bool hunter, const CClassInfo* runtime = nullptr);
+std::shared_ptr<CCreature> create(bool hunter_bool, const CClassInfo* runtime_ptr = nullptr);
 template <class T> int distance(int x, int y, const T& target) {
     return std::abs(x - target.m_x) + std::abs(y - target.m_y);
 }
@@ -35,7 +35,7 @@ bool founder_brood(CReproductiveGame& game, const CLevel& level, const Grid& ter
 void reproduce(CReproductiveGame& game, const CLevel& level, const Grid& terrain,
                std::vector<CCreature*>& occupied, std::size_t initial, std::size_t& live);
 bool clonal_birth(CGame& game, const CLevel& level, const Grid& terrain,
-                  std::vector<CCreature*>& occupied, CCreature& parent, bool hunter_role);
+                  std::vector<CCreature*>& occupied, CCreature& parent, bool hunter_role_bool);
 void remove_dead(CGame& game);
 // Low-level single turn: caller supplies a valid live world and grid.
 // The checked application entry point is advance().

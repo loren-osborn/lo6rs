@@ -6,9 +6,9 @@
 
 namespace alife {
 void test_runtime_behavior() {
-    require(behavior_host, "behavior-test requires runtime provider");
-    auto& grazer = behavior_host->ensure(behavior_definitions[0]);
-    auto& hunter = behavior_host->ensure(behavior_definitions[1]);
+    require(g_pBehaviorHost, "behavior-test requires runtime provider");
+    auto& grazer = g_pBehaviorHost->ensure(behavior_definitions[0]);
+    auto& hunter = g_pBehaviorHost->ensure(behavior_definitions[1]);
     auto active_context = context();
     require(active_context.m_loadGraphClass && active_context.m_allowGraphClass(grazer) &&
                 active_context.m_allowGraphClass(hunter) &&

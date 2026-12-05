@@ -19,17 +19,17 @@ CContext context(bool canonical, bool legacy_level) {
     c.m_maxGraphBytes = max_save_bytes;
     c.m_objectIdentity =
         canonical ? ObjectIdentityEncoding::SEQUENTIAL : ObjectIdentityEncoding::ADDRESS32;
-    if (behavior_host)
+    if (g_pBehaviorHost)
         c.m_loadGraphClass = [](std::string_view name, const CFormat& f) {
             if (auto definition = behavior_definition(name, f.m_bHumanReadable))
-                behavior_host->ensure(*definition);
+                g_pBehaviorHost->ensure(*definition);
         };
     c.m_allowGraphClass = [](const CClassInfo& t) {
 #ifdef LO6RS_ALIFE_JS
         if (script_species_host && script_species_host->allows(t))
             return true;
 #endif
-        if (behavior_host && dynamic_cast<const CRuntimeDefinedClass*>(&t) &&
+        if (g_pBehaviorHost && dynamic_cast<const CRuntimeDefinedClass*>(&t) &&
             t.isA(CCreature::staticClassInfo()) &&
             behavior_definition(t.name().m_programmatic, false))
             return true;

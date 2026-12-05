@@ -31,7 +31,7 @@ template <class E, class F> void rejects(F f) {
 }
 struct alignas(128) CTracked {
     static inline int live = 0;
-    static inline bool fail = false;
+    static inline bool sm_bFail = false;
     int m_value = 3;
     // Make the intentionally over-aligned test object's padding explicit.
     std::byte m_padding[128 - sizeof(int)]{};
@@ -39,7 +39,7 @@ struct alignas(128) CTracked {
         ++live;
     }
     CTracked(const CTracked& r) : m_value(r.m_value) {
-        if (fail)
+        if (sm_bFail)
             throw std::runtime_error("copy failure");
         ++live;
     }
@@ -56,7 +56,7 @@ static int native_probe() {
             CTracked sample;
             std::any boxed(sample);
             CHECK(CTracked::live == 2);
-            CTracked::fail = true;
+            CTracked::sm_bFail = true;
             std::cerr << "native probe: throwing aligned new\n";
             rejects<std::runtime_error>([&] { auto copy_ptr = std::make_unique<CTracked>(sample); });
             CHECK(CTracked::live == 2);
@@ -73,7 +73,7 @@ static int native_probe() {
                 std::destroy_at(copy_ptr);
             });
             CHECK(CTracked::live == 2);
-            CTracked::fail = false;
+            CTracked::sm_bFail = false;
             std::cerr << "native probe: destroying original objects\n";
         }
         CHECK(CTracked::live == 0);
@@ -193,7 +193,7 @@ static int run() {
             memory::any boxed(sample);
             auto count = probe::outstanding();
             std::cerr << "runtime values: expect copy failure during value copy\n";
-            CTracked::fail = true;
+            CTracked::sm_bFail = true;
             rejects<std::runtime_error>([&] { b = a; });
             CHECK(CTracked::live == 4 && b.get<CTracked>().m_value == 3);
             CHECK(probe::outstanding() == count);
@@ -201,7 +201,7 @@ static int run() {
             rejects<std::runtime_error>([&] { b.assign(boxed); });
             CHECK(CTracked::live == 4 && b.get<CTracked>().m_value == 3);
             CHECK(probe::outstanding() == count);
-            CTracked::fail = false;
+            CTracked::sm_bFail = false;
             std::cerr << "runtime values: destroying over-aligned values\n";
         }
         CHECK(CTracked::live == 0 && probe::outstanding() == before);

@@ -17,18 +17,18 @@ Levels& levels() {
     static Levels catalog({"alife.levels", "ALife levels"});
     return catalog;
 }
-void init_prototypes(bool shifted) {
+void init_prototypes(bool shifted_bool) {
     auto living = [](const char* name, bool predator, int metabolism, int birth, int life) {
         living_types().appendNamed(name, [=] {
-            auto p = std::make_unique<CLivingType>();
-            p->m_predator = predator;
-            p->m_metabolism = metabolism;
-            p->m_reproduction = birth;
-            p->m_lifespan = life;
-            return p;
+            auto p_ptr = std::make_unique<CLivingType>();
+            p_ptr->m_bPredator = predator;
+            p_ptr->m_metabolism = metabolism;
+            p_ptr->m_reproduction = birth;
+            p_ptr->m_lifespan = life;
+            return p_ptr;
         });
     };
-    if (shifted)
+    if (shifted_bool)
         living("unused", false, 1, 32, 65);
     living("grazer", false, 1, 32, 65);
     living("hunter", true, 1, 45, 85);
@@ -36,15 +36,15 @@ void init_prototypes(bool shifted) {
     // Built-in entries remain stable by application convention.
     auto wall = [](const char* name, int hp, bool destructible, bool gate) {
         wall_types().appendNamed(name, [=] {
-            auto p = std::make_unique<CWallType>();
-            p->m_maxHp = hp;
-            p->m_destructible = destructible;
+            auto p_ptr = std::make_unique<CWallType>();
+            p_ptr->m_maxHp = hp;
+            p_ptr->m_bDestructible = destructible;
             if (gate)
-                p->m_passable.emplace_back(living_types().findCanonicalId("scout"));
-            return p;
+                p_ptr->m_passable.emplace_back(living_types().findCanonicalId("scout"));
+            return p_ptr;
         });
     };
-    if (shifted)
+    if (shifted_bool)
         wall("unused", 100, false, false);
     wall("stone", 100, false, false);
     wall("brittle", 4, true, false);
