@@ -22,7 +22,7 @@ struct CFunctionSignature {
 
 enum class InvocationError { none, wrong_arity, argument_conversion, native_exception,
                              no_viable_overload, ambiguous_overload, invalid_receiver, handle_exhausted, unknown_member, read_only_member, invalid_callable, script_exception,
-                             return_conversion, missing_result, unexpected_result };
+                             return_conversion, missing_result, unexpected_result, missing_object_registry };
 
 /// A smaller score is preferable for one argument. Never sum scores over arguments.
 struct ArgumentScore {
@@ -141,74 +141,186 @@ template <class T> ArgumentMatch assess(const BoundaryValue& value, ConversionPo
     return match;
 }
 
-template <auto Function, class R, bool Noexcept, class... Args> struct Binding {
-    static_assert((direct_type<Args> && ...), "B6 supports direct by-value primitive parameters");
-    static_assert(std::is_void_v<R> || direct_type<R>, "B6 supports void and direct primitive results");
+} // namespace function_detail
+
+namespace object_call_detail {
+
+// Direct primitives use the existing conversion machinery. Native references,
+// pointers and copyable class values bind a compatible retained handle instead.
+// No copies of native objects are made while assessing overload candidates.
+template <class T> struct Argument {
+    using U = std::remove_reference_t<T>;
+    static constexpr bool direct = function_detail::direct_type<T>;
+    static constexpr bool pointer = std::is_pointer_v<T>;
+    static constexpr bool reference = std::is_lvalue_reference_v<T>;
+    using Target = std::conditional_t<pointer, std::remove_pointer_t<T>,
+        std::conditional_t<reference, U, const U>>;
+    using Storage = std::conditional_t<direct, T, Target*>;
+    static_assert(direct || (!std::is_rvalue_reference_v<T> && std::is_object_v<Target> &&
+        !std::is_volatile_v<Target> && !std::is_array_v<Target> &&
+        (pointer || reference || std::is_copy_constructible_v<T>)), "unsupported native object argument");
+    ConversionResult<Storage> converted;
+    ObjectHandle retained;
+
+    static Argument prepare(const BoundaryValue& value, ConversionPolicy policy) {
+        using namespace conversion_detail;
+        if constexpr (direct) {
+            return {convert<T>(value, policy), {}};
+        } else {
+            if (!valid_policy(policy))
+                return {failure<Storage>(ConversionError::invalid_policy), {}};
+            if constexpr (pointer) {
+                if (std::holds_alternative<Null>(value))
+                    return {success(static_cast<Storage>(nullptr), ConversionRank::lossless), {}};
+            }
+            if (const auto* handle = std::get_if<ObjectHandle>(&value)) {
+                if (auto* address = handle->template get_compatible<Target>()) {
+                    const auto rank = handle->type() != type_id<std::remove_const_t<Target>>()
+                        ? ConversionRank::lossless
+                        : (pointer || reference) && std::is_const_v<Target> && !handle->is_const()
+                            ? ConversionRank::promotion : ConversionRank::preferred;
+                    return {success(address, rank), *handle};
+                }
+            }
+            return {failure<Storage>(ConversionError::incompatible), {}};
+        }
+    }
+    static ArgumentMatch assess(const BoundaryValue& value, ConversionPolicy policy) {
+        if constexpr (direct) {
+            return function_detail::assess<T>(value, policy);
+        } else {
+            const auto argument = prepare(value, policy);
+            ArgumentMatch match{{argument.converted.rank}, argument.converted.error};
+            if constexpr ((pointer || reference) && std::is_const_v<Target>) {
+                if (match && argument.retained && !argument.retained.is_const() &&
+                    argument.converted.rank == ConversionRank::lossless)
+                    match.score.qualification_penalty = 1;
+            }
+            return match;
+        }
+    }
+    decltype(auto) get() {
+        if constexpr (direct || pointer)
+            return *converted.value;
+        else if constexpr (reference)
+            return static_cast<T>(**converted.value);
+        else
+            return static_cast<const U&>(**converted.value);
+    }
+};
+
+template <class R, bool Noexcept, class... Args> struct Signature {
     static inline constexpr std::array<CParameter, sizeof...(Args)> parameters{{{&native_type<Args>()}...}};
     static inline constexpr CFunctionSignature signature{&native_type<R>(), parameters, Noexcept};
-
-    static ArgumentMatch assess_argument(std::size_t index, const BoundaryValue& value, ConversionPolicy policy) {
+    static void register_types(TypeCatalog& catalog) {
+        catalog.register_type<R>();
+        (catalog.register_type<Args>(), ...);
+    }
+    static ArgumentMatch assess(std::size_t index, const BoundaryValue& value, ConversionPolicy policy) {
         using Assessor = ArgumentMatch (*)(const BoundaryValue&, ConversionPolicy);
-        constexpr std::array<Assessor, sizeof...(Args)> assessors{&assess<Args>...};
+        constexpr std::array<Assessor, sizeof...(Args)> assessors{&Argument<Args>::assess...};
         if (index >= assessors.size())
             return {{}, ConversionError::incompatible};
         return assessors[index](value, policy);
     }
+};
 
-    static void register_types(TypeCatalog& catalog) {
-        catalog.register_type<decltype(Function)>();
-        catalog.register_type<R>();
-        (catalog.register_type<Args>(), ...);
-    }
+inline InvocationResult failure(InvocationError error) {
+    return {{}, error, {}, ConversionError::none};
+}
 
-    template <std::size_t... I>
-    static InvocationResult call([[maybe_unused]] std::span<const BoundaryValue> arguments,
-                                 [[maybe_unused]] ConversionPolicy policy,
-                                 [[maybe_unused]] std::pmr::memory_resource* resource, std::index_sequence<I...>) {
-        // Convert every argument before executing any user function.
-        [[maybe_unused]] auto converted = std::tuple{convert<Args>(arguments[I], policy)...};
-        InvocationResult result;
-        ([&] {
-            const auto& item = std::get<I>(converted);
-            if (!item && result) {
-                result.error = InvocationError::argument_conversion;
-                result.argument_index = I;
-                result.conversion_error = item.error;
-            }
-        }(), ...);
-        if (!result)
-            return result;
-        if constexpr (std::is_void_v<R>) {
-            Function(*std::get<I>(converted).value...);
-        } else {
-            return return_value<R>(Function(*std::get<I>(converted).value...), resource);
+// Prepare all arguments before executing user code. The callable returns a
+// neutral invocation result, allowing constructors to use the same path.
+template <class... Args, class Callable, std::size_t... I>
+InvocationResult call(Callable&& callable, [[maybe_unused]] std::span<const BoundaryValue> values,
+                      [[maybe_unused]] ConversionPolicy policy, std::index_sequence<I...>) {
+    [[maybe_unused]] auto prepared = std::tuple{Argument<Args>::prepare(values[I], policy)...};
+    InvocationResult result;
+    ([&] {
+        const auto& converted = std::get<I>(prepared).converted;
+        if (!converted && result) {
+            result.error = InvocationError::argument_conversion;
+            result.argument_index = I;
+            result.conversion_error = converted.error;
         }
+    }(), ...);
+    if (!result)
         return result;
-    }
+    return std::forward<Callable>(callable)(std::get<I>(prepared).get()...);
+}
 
-    static InvocationResult invoke(std::span<const BoundaryValue> arguments, ConversionPolicy policy,
-                                   std::pmr::memory_resource* resource) {
+template <class... Args, class Callable>
+InvocationResult invoke(ObjectRegistry& objects, Callable&& callable, std::span<const BoundaryValue> values,
+                        ConversionPolicy policy) {
+    if (values.size() != sizeof...(Args))
+        return failure(InvocationError::wrong_arity);
+    auto execution = objects.execution();
+#if defined(__cpp_exceptions) || defined(_CPPUNWIND)
+    try {
+        return call<Args...>(std::forward<Callable>(callable), values, policy, std::index_sequence_for<Args...>{});
+    } catch (...) {
+        return failure(InvocationError::native_exception);
+    }
+#else
+    return call<Args...>(std::forward<Callable>(callable), values, policy, std::index_sequence_for<Args...>{});
+#endif
+}
+
+inline InvocationResult handle_result(ObjectHandle handle) {
+    if (!handle)
+        return failure(InvocationError::handle_exhausted);
+    return {BoundaryValue{std::move(handle)}, InvocationError::none, {}, ConversionError::none};
+}
+
+// Free and member functions share argument preparation and ranking.
+template <auto Function, class R, bool Noexcept, class... Args>
+struct FreeFunctionBinding : Signature<R, Noexcept, Args...> {
+    static_assert(std::is_void_v<R> || function_detail::direct_type<R> ||
+        (std::is_class_v<R> && !std::is_const_v<R> && std::is_move_constructible_v<R>),
+        "reference, pointer and other native returns require an explicit lifetime contract");
+    static constexpr bool requires_registry = !(function_detail::direct_type<Args> && ...) ||
+        (!std::is_void_v<R> && !function_detail::direct_type<R>);
+    static void register_types(TypeCatalog& catalog) {
+        Signature<R, Noexcept, Args...>::register_types(catalog);
+        catalog.register_type<decltype(Function)>();
+    }
+    static InvocationResult invoke(ObjectRegistry* objects, std::span<const BoundaryValue> arguments,
+                                   ConversionPolicy policy, std::pmr::memory_resource* resource) {
         if (arguments.size() != sizeof...(Args))
-            return {{}, InvocationError::wrong_arity, {}, ConversionError::none};
+            return failure(InvocationError::wrong_arity);
+        if (requires_registry && !objects)
+            return failure(InvocationError::missing_object_registry);
+        auto callable = [&](auto&&... args) -> InvocationResult {
+            if constexpr (std::is_void_v<R>) {
+                Function(std::forward<decltype(args)>(args)...);
+                return {};
+            } else if constexpr (function_detail::direct_type<R>) {
+                return function_detail::return_value<R>(Function(std::forward<decltype(args)>(args)...), resource);
+            } else {
+                return handle_result(objects->make<R>(Function(std::forward<decltype(args)>(args)...)));
+            }
+        };
+        if (objects)
+            return object_call_detail::invoke<Args...>(*objects, callable, arguments, policy);
 #if defined(__cpp_exceptions) || defined(_CPPUNWIND)
         try {
-            return call(arguments, policy, resource, std::index_sequence_for<Args...>{});
+            return call<Args...>(callable, arguments, policy, std::index_sequence_for<Args...>{});
         } catch (...) {
-            return {{}, InvocationError::native_exception, {}, ConversionError::none};
+            return failure(InvocationError::native_exception);
         }
 #else
-        return call(arguments, policy, resource, std::index_sequence_for<Args...>{});
+        return call<Args...>(callable, arguments, policy, std::index_sequence_for<Args...>{});
 #endif
     }
 };
 
 template <auto Function, class Pointer = decltype(Function)> struct FunctionBinding;
 template <auto Function, class R, class... Args>
-struct FunctionBinding<Function, R (*)(Args...)> : Binding<Function, R, false, Args...> {};
+struct FunctionBinding<Function, R (*)(Args...)> : FreeFunctionBinding<Function, R, false, Args...> {};
 template <auto Function, class R, class... Args>
-struct FunctionBinding<Function, R (*)(Args...) noexcept> : Binding<Function, R, true, Args...> {};
+struct FunctionBinding<Function, R (*)(Args...) noexcept> : FreeFunctionBinding<Function, R, true, Args...> {};
 
-} // namespace function_detail
+} // namespace object_call_detail
 
 /// Descriptor of an explicitly registered ordinary C++ free/static function.
 /// The exact typed function is selected by the application at compile time.
@@ -217,9 +329,9 @@ class CFunction {
 public:
     template <auto Function> [[nodiscard]] static CFunction bind(TypeCatalog& catalog) {
         static_assert(Function != nullptr, "A registered function must not be null");
-        using B = function_detail::FunctionBinding<Function>;
+        using B = object_call_detail::FunctionBinding<Function>;
         B::register_types(catalog);
-        return CFunction{&B::signature, &B::invoke, &B::assess_argument};
+        return CFunction{&B::signature, &B::invoke, &B::assess};
     }
     [[nodiscard]] const CFunctionSignature& signature() const noexcept { return *signature_; }
     [[nodiscard]] ArgumentMatch assess_argument(std::size_t index, const BoundaryValue& value,
@@ -228,10 +340,15 @@ public:
     }
     [[nodiscard]] InvocationResult invoke(std::span<const BoundaryValue> arguments, ConversionPolicy policy = {},
                                           std::pmr::memory_resource* resource = std::pmr::get_default_resource()) const {
-        return invoke_(arguments, policy, resource);
+        return invoke_(nullptr, arguments, policy, resource);
+    }
+    [[nodiscard]] InvocationResult invoke(ObjectRegistry& objects, std::span<const BoundaryValue> arguments,
+                                          ConversionPolicy policy = {},
+                                          std::pmr::memory_resource* resource = std::pmr::get_default_resource()) const {
+        return invoke_(&objects, arguments, policy, resource);
     }
 private:
-    using Invoker = InvocationResult (*)(std::span<const BoundaryValue>, ConversionPolicy, std::pmr::memory_resource*);
+    using Invoker = InvocationResult (*)(ObjectRegistry*, std::span<const BoundaryValue>, ConversionPolicy, std::pmr::memory_resource*);
     using Assessor = ArgumentMatch (*)(std::size_t, const BoundaryValue&, ConversionPolicy);
     CFunction(const CFunctionSignature* signature, Invoker invoke, Assessor assess) noexcept
         : signature_(signature), invoke_(invoke), assess_(assess) {}

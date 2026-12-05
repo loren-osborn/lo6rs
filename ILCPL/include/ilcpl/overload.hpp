@@ -139,9 +139,10 @@ struct OverloadCallResult {
 /// Resolve once and execute only the unique winner. A native call failure does
 /// not cause a retry with another overload. Default values are copied only for
 /// the selected candidate, using the supplied resource for string storage.
-[[nodiscard]] inline OverloadCallResult invoke_overload(
+namespace overload_detail {
+[[nodiscard]] inline OverloadCallResult invoke_overload_impl(ObjectRegistry* objects,
     std::span<const OverloadCandidate> candidates, std::span<const BoundaryValue> arguments,
-    ConversionPolicy policy = {}, std::pmr::memory_resource* resource = std::pmr::get_default_resource()) {
+    ConversionPolicy policy, std::pmr::memory_resource* resource) {
     auto resolution = resolve_overload(candidates, arguments, policy, resource);
     if (!resolution) {
         const auto error = resolution.error;
@@ -150,14 +151,27 @@ struct OverloadCallResult {
     const auto& candidate = candidates[*resolution.selected()];
     const auto count = candidate.function.signature().parameters.size();
     if (count == arguments.size())
-        return {std::move(resolution), candidate.function.invoke(arguments, policy, resource)};
+        return {std::move(resolution), objects ? candidate.function.invoke(*objects, arguments, policy, resource) : candidate.function.invoke(arguments, policy, resource)};
     std::pmr::vector<BoundaryValue> complete(resource);
     complete.reserve(count);
     for (const auto& value : arguments)
         complete.push_back(overload_detail::copy_value(value, resource));
     for (auto i = arguments.size(); i < count; ++i)
         complete.push_back(overload_detail::copy_value(candidate.trailing_defaults[i - (count - candidate.trailing_defaults.size())], resource));
-    return {std::move(resolution), candidate.function.invoke(complete, policy, resource)};
+    return {std::move(resolution), objects ? candidate.function.invoke(*objects, complete, policy, resource) : candidate.function.invoke(complete, policy, resource)};
+}
+
+} // namespace overload_detail
+
+[[nodiscard]] inline OverloadCallResult invoke_overload(
+    std::span<const OverloadCandidate> candidates, std::span<const BoundaryValue> arguments,
+    ConversionPolicy policy = {}, std::pmr::memory_resource* resource = std::pmr::get_default_resource()) {
+    return overload_detail::invoke_overload_impl(nullptr, candidates, arguments, policy, resource);
+}
+[[nodiscard]] inline OverloadCallResult invoke_overload(ObjectRegistry& objects,
+    std::span<const OverloadCandidate> candidates, std::span<const BoundaryValue> arguments,
+    ConversionPolicy policy = {}, std::pmr::memory_resource* resource = std::pmr::get_default_resource()) {
+    return overload_detail::invoke_overload_impl(&objects, candidates, arguments, policy, resource);
 }
 
 /// Explicit native typing performs a real checked conversion first, then

@@ -62,7 +62,26 @@ int main() {
 B6 supports by-value arithmetic, Boolean, `std::string_view`, and
 `std::nullptr_t` parameters/results, plus void results and zero-argument
 functions. B7 adds [overload selection and trailing defaults](overloads.md). Registered enum adapters are now supported through [`EnumTraits`](conversions.md).
-Parameter names and typed object/reference free-function arguments remain later work.
+Parameter names remain later work.
+
+## Typed object signatures
+
+The same argument preparation and ranking machinery is used by free functions,
+methods and constructors. For signatures containing native objects, pointers
+or references (rather than direct boundary values), use
+`function.invoke(objects, arguments)` or
+`invoke_overload(objects, candidates, arguments)` with the cooperating bindings'
+`ObjectRegistry`. A missing registry produces `missing_object_registry` before
+executing user code. Primitive-only calls retain the original overloads.
+
+Handles can bind exact types or explicitly registered public base conversions.
+Const handles cannot bind mutable references or pointers; null binds pointers
+but not references. By-value copyable objects are copied only after all
+arguments have been validated. A movable class result becomes a new owned
+handle. A mutable primitive reference accepts a handle to a native cell.
+The registry defers collection during the native invocation; callers should
+use a common registry for cooperating handles. Non-owning native returns and
+ownership-transfer arguments require their own explicit lifetime contracts.
 See the separate member, constructor, callable and language-binding contracts for
 subsequent extensions. The already selected
 function may itself be an explicitly disambiguated C++ overload.

@@ -28,6 +28,7 @@ enum class ScriptErrorCategory { none, type_error, reference_error, runtime_erro
     case InvocationError::native_exception:
     case InvocationError::script_exception:
     case InvocationError::handle_exhausted:
+    case InvocationError::missing_object_registry:
         return ScriptErrorCategory::runtime_error;
     }
     return ScriptErrorCategory::runtime_error;
@@ -45,6 +46,7 @@ enum class ScriptErrorCategory { none, type_error, reference_error, runtime_erro
     case InvocationError::ambiguous_overload: return "Ambiguous native overload";
     case InvocationError::invalid_receiver: return "Invalid or incompatible native receiver";
     case InvocationError::handle_exhausted: return "Native handle identities exhausted";
+    case InvocationError::missing_object_registry: return "Native signature requires an object registry";
     case InvocationError::unknown_member: return "Unknown native member";
     case InvocationError::read_only_member: return "Native member is read-only";
     case InvocationError::invalid_callable: return "Invalid or expired callable";

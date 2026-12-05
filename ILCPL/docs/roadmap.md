@@ -25,7 +25,7 @@ The [design contract](design-contract.md) defines the intended behavior;
 | B3 | Canonical names and lookup | Equivalent spellings resolve to the same type; structurally different types and namespaced types remain distinct. | Complete: fundamental and named leaf types, pointer/reference/cv grammar |
 | B4 | Neutral values and binding capabilities | Simulated bindings express different numeric categories and widths without engine-specific core branches. | Complete: direct values and simulated binding profiles |
 | B5 | Primitive and enum conversions | Tests cover conversion eligibility, rounding tolerance, numeric limits, parsing and actual enum values. | Complete: initial primitive and registered enum conversions |
-| B6 | Native function descriptors and calls | Register and invoke a simple global/static function with a typed signature, independently of CType. | Complete: direct primitive signatures and structured call errors |
+| B6 | Native function descriptors and calls | Register and invoke a simple global/static function with a typed signature, independently of CType. | Complete: direct primitive and typed object signatures, registered enum calls and structured errors |
 | B7 | Overload resolution | Viability, ranking, defaults, ambiguous calls and explicit native typing are verified. | Complete: direct primitive overload sets, defaults, diagnostics and checked runtime casts |
 
 B1–B7 are complete locally for the initial primitive invocation scope; native

@@ -48,7 +48,7 @@ conversions prefer an otherwise equivalent non-const match for mutable handles;
 more-specific base ranking remains later work. Qualified (nonvirtual) base
 calls, rvalue references, explicit ownership transfer and
 reference/pointer returns requiring lifetime annotations remain unsupported.
-The free-function API supports direct primitives and registered enums, but not typed object arguments yet.
+The [free-function API](native-functions.md) uses the same typed argument and ranking machinery.
 Constructor and member overload sets are covered by the subsequent member
 lookup milestone. Native exceptions, when enabled, use the same structured
 error contract as ordinary function calls.

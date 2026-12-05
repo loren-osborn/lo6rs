@@ -73,6 +73,14 @@ const constGauge = binding.asConst(gauge);
 assert.equal(constGauge.read(), 12);
 assert.throws(() => { constGauge.value = 4; }, TypeError);
 assert.equal(binding.echo(gauge), gauge);
+assert.equal(binding.readGauge(gauge), 12);
+assert.equal(binding.readGauge(constGauge), 12);
+assert.throws(() => binding.writeGauge(constGauge, 4), TypeError);
+assert.throws(() => binding.writeGauge(gauge, 'invalid'), TypeError);
+assert.equal(binding.readGauge(gauge), 12);
+binding.writeGauge(gauge, 17);
+assert.equal(gauge.value, 17);
+assert.throws(() => binding.readGauge(null), TypeError);
 
 const counter = new binding.Counter(5);
 assert.equal(counter.class, 'Counter');

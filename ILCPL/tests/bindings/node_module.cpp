@@ -36,6 +36,8 @@ struct GaugeBase {
     int read() const { return value; }
     void write(int n) { value = n; }
 };
+static int read_gauge(const GaugeBase& gauge) { return gauge.read(); }
+static void write_gauge(GaugeBase& gauge, int n) { gauge.write(n); }
 struct GaugePrefix { int prefix = 3; };
 struct Gauge : GaugePrefix, GaugeBase {};
 
@@ -124,6 +126,13 @@ static napi_value initialize(napi_env env, napi_value exports) {
     napi_value gauge_constructor{};
     if (!gauge || !binding->expose_class(*gauge, gauge_constructor) ||
         napi_set_named_property(env, exports, "Gauge", gauge_constructor) != napi_ok) return nullptr;
+    const auto read_free = CFunction::bind<&read_gauge>(types);
+    const auto write_free = CFunction::bind<&write_gauge>(types);
+    if (!publish("readGauge", make_callable([objects, read_free](std::span<const BoundaryValue> args, std::pmr::memory_resource* resource) {
+            return read_free.invoke(*objects, args, {}, resource);
+        })) || !publish("writeGauge", make_callable([objects, write_free](std::span<const BoundaryValue> args, std::pmr::memory_resource* resource) {
+            return write_free.invoke(*objects, args, {}, resource);
+        }))) return nullptr;
     auto second = node::Binding::create(env, objects);
     auto state = std::make_shared<SharedState>();
     napi_value second_constructor{}, shared_a{}, shared_b{};
