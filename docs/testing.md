@@ -360,7 +360,8 @@ C++ output. The normalization commit needs real formatter and regression runs.
 
 The independent **GCC / Debug / code coverage** CI job uses the full Linux SDK
 profile and the entire parent CTest suite, including ILCPL and its Node binding.
-It publishes separate LO6RS and ILCPL line and branch-record percentages in the
+It publishes separate LO6RS and ILCPL line, raw branch-record and non-throw
+branch-record percentages in the
 GitHub Actions job summary. Download the `code-coverage-gcc-debug` artifact for
 raw counts, per-file totals and uncovered line numbers (`report.json`), the
 Markdown summary and test diagnostics. The separate `code-coverage-html`
@@ -369,7 +370,8 @@ ZIP, then open its `index.html` locally (the Actions artifact UI does not
 host the HTML as a website). Choose LO6RS or ILCPL, then a source file. Green
 lines are covered, red lines are uncovered, and neutral lines are not measured
 (e.g. comments or uninstantiated code). Each numbered line has a linkable anchor;
-branch columns show taken/total branch records, with partial coverage underlined.
+branch columns show both raw and non-throw taken/total branch records, with
+incomplete non-throw coverage underlined and linked from the source page.
 All pages use relative links and local CSS; no server or network is required.
 Both artifacts are retained for 14 days. Coverage is informational: a low
 percentage alone does not fail CI. Missing executed coverage data for either
@@ -400,7 +402,13 @@ normal builds.
 
 A source line counts as covered if any compiled translation unit reports a hit
 on it. Branch counts are per translation-unit/instantiation record, so branch
-percentages are not unique source-level decision coverage. The report includes
+percentages are not unique source-level decision coverage. The non-throw metric
+excludes only records explicitly tagged `throw: true` by gcov. Records without
+a Boolean classification are retained, and the JSON separately reports throw
+and unclassified counts so the reduction can be audited. Non-throw records
+can still include compiler-generated control flow and repeated template
+instantiations. Do not use this metric as a substitute for source-level
+decision coverage or as a minimum coverage gate. The report includes
 public library headers, adapter sources and examples for each project, but not
 test code, benchmarks, SDK or system headers. Compiled objects without `.gcda`
 execution data contribute zero counts, including deliberately unexecuted

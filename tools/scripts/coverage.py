@@ -25,6 +25,24 @@ def hit_total(hit, total):
     return {'hit': hit, 'total': total}
 
 
+BRANCH_METRICS = ('branch_records', 'non_throw_branch_records',
+                  'throw_branch_records', 'unclassified_branch_records')
+
+
+def branch_counts(branches):
+    """Exclude only explicit gcov throw edges; retain unclassified records."""
+    groups = (branches, [b for b in branches if b.get('throw') is not True],
+              [b for b in branches if b.get('throw') is True],
+              [b for b in branches if not isinstance(b.get('throw'), bool)])
+    return {key: hit_total(sum(b['count'] > 0 for b in group), len(group))
+            for key, group in zip(BRANCH_METRICS, groups)}
+
+
+def add_counts(target, counts):
+    for key in ('hit', 'total'):
+        target[key] += counts[key]
+
+
 def collect(root, build, gcov, projects):
     root = root.resolve()
     build = build.resolve()
@@ -57,18 +75,23 @@ def collect(root, build, gcov, projects):
                     if project is None or not source['lines']:
                         continue
                     seen.add(project)
-                    entry = stats[project]['files'].setdefault(name, {'lines': {}, 'branch_hit': 0, 'branch_total': 0, 'line_branches': {}})
+                    entry = stats[project]['files'].setdefault(name, {
+                        'lines': {}, 'line_branches': {}, 'line_non_throw_branches': {},
+                        **{key: hit_total(0, 0) for key in BRANCH_METRICS},
+                    })
                     for line in source['lines']:
                         n = line['line_number']
                         entry['lines'][n] = entry['lines'].get(n, False) or line['count'] > 0
                         branches = line.get('branches', [])
-                        taken = sum(branch['count'] > 0 for branch in branches)
-                        entry['branch_total'] += len(branches)
-                        entry['branch_hit'] += taken
-                        if branches:
-                            counts = entry['line_branches'].setdefault(n, hit_total(0, 0))
-                            counts['hit'] += taken
-                            counts['total'] += len(branches)
+                        if not branches:
+                            continue
+                        counts = branch_counts(branches)
+                        for key, count in counts.items():
+                            add_counts(entry[key], count)
+                        for metric, key in (('branch_records', 'line_branches'),
+                                            ('non_throw_branch_records', 'line_non_throw_branches')):
+                            if counts[metric]['total']:
+                                add_counts(entry[key].setdefault(n, hit_total(0, 0)), counts[metric])
                 for project in seen:
                     stats[project]['object_reports'] += 1
                     stats[project]['executed_object_reports'] += int(data_exists)
@@ -81,7 +104,8 @@ def collect(root, build, gcov, projects):
                            'uncovered_lines': sorted(n for n, hit in counts.items() if not hit),
                            'covered_lines': sorted(n for n, hit in counts.items() if hit),
                            'line_branches': dict(sorted(entry['line_branches'].items())),
-                           'branch_records': hit_total(entry['branch_hit'], entry['branch_total'])}
+                           'line_non_throw_branches': dict(sorted(entry['line_non_throw_branches'].items())),
+                           **{key: entry[key] for key in BRANCH_METRICS}}
         lines = hit_total(sum(x['hit'] for x in files.values()), sum(x['total'] for x in files.values()))
         if not lines['total'] or not lines['hit'] or not stat['executed_object_reports']:
             raise RuntimeError(f'no executed {project.upper()} coverage data; build and execute instrumented tests first')
@@ -89,8 +113,8 @@ def collect(root, build, gcov, projects):
             'object_reports': stat['object_reports'],
             'executed_object_reports': stat['executed_object_reports'],
             'lines': lines,
-            'branch_records': hit_total(sum(x['branch_records']['hit'] for x in files.values()),
-                                        sum(x['branch_records']['total'] for x in files.values())),
+            **{key: hit_total(sum(x[key]['hit'] for x in files.values()),
+                              sum(x[key]['total'] for x in files.values())) for key in BRANCH_METRICS},
             'files': files,
         }
     return result
@@ -108,10 +132,13 @@ def fraction(counts):
 
 def markdown(reports):
     rows = ['## C++ code coverage (GCC Debug)', '',
-            '| Project | Source lines hit | Branch records taken |', '| --- | ---: | ---: |']
+            '| Project | Source lines hit | Branch records taken | Non-throw records taken |',
+            '| --- | ---: | ---: | ---: |']
     for project, report in reports.items():
-        rows.append(f"| {project.upper()} | {fraction(report['lines'])} | {fraction(report['branch_records'])} |")
+        rows.append(f"| {project.upper()} | {fraction(report['lines'])} | {fraction(report['branch_records'])} | {fraction(report['non_throw_branch_records'])} |")
     rows += ['', 'Lines are merged across translation units; branches are per-record, including template instances.',
+             'Non-throw counts exclude only explicit gcov throw edges; unclassified records remain included.',
+             'Neither branch measure is source-level decision coverage.',
              'Compiled objects without execution data count as uncovered. Uncompiled code is not measured.',
              'Library headers, adapter sources and examples are included; test and external sources are excluded.', '']
     return '\n'.join(rows)
@@ -146,7 +173,9 @@ tr:target { outline: 2px solid #b57500; outline-offset: -2px; }
 """
 
 HTML_NOTE = ('Lines are merged across translation units; branch records are not deduplicated '
-             'across template instantiations. Uncompiled code is not measured.')
+             'across template instantiations. Non-throw counts exclude only explicit gcov throw edges; '
+             'unclassified records remain included. Neither metric is source-level decision coverage. '
+             'Uncompiled code is not measured.')
 
 
 def html_page(path, title, body, stylesheet):
@@ -175,15 +204,19 @@ def source_html(root, project_dir, name, entry):
     up = '../' * len(path.parent.relative_to(project_dir).parts)
     body = [f'<p><a href="{up}index.html">Project index</a> | '
             f'<a href="{up}../index.html">All projects</a></p>',
-            f'<p>Lines: {fraction(entry)} | Branch records: {fraction(entry["branch_records"])}</p>',
+            f'<p>Lines: {fraction(entry)} | Branch records: {fraction(entry["branch_records"])} | Non-throw records: {fraction(entry["non_throw_branch_records"])}</p>',
             '<p class="legend"><span class="covered">Covered</span>'
             '<span class="uncovered">Uncovered</span><span>Not measured</span> '
-            'Underlined branch counts indicate partially covered branches.</p>']
+            'Underlined raw counts indicate partial coverage; underlined non-throw counts indicate incomplete coverage.</p>']
     if uncovered:
         body.append(f'<p><a href="#L{min(uncovered)}">First uncovered line</a></p>')
+    incomplete = [n for n, counts in entry['line_non_throw_branches'].items()
+                  if counts['hit'] < counts['total']]
+    if incomplete:
+        body.append(f'<p><a href="#L{min(incomplete)}">First incomplete non-throw branch line</a></p>')
     body.append('<div class="scroll"><table class="source"><thead><tr>'
                 '<th scope="col">Line</th><th scope="col">Status</th>'
-                '<th scope="col">Branches taken</th><th scope="col">Source</th>'
+                '<th scope="col">Branches taken</th><th scope="col">Non-throw branches</th><th scope="col">Source</th>'
                 '</tr></thead><tbody>')
     for number, line in enumerate(lines, 1):
         state = 'covered' if number in covered else 'uncovered' if number in uncovered else 'unmeasured'
@@ -191,9 +224,13 @@ def source_html(root, project_dir, name, entry):
         branches = entry['line_branches'].get(number)
         branch_text = fraction(branches) if branches else '—'
         partial = ' partial' if branches and 0 < branches['hit'] < branches['total'] else ''
+        filtered = entry['line_non_throw_branches'].get(number)
+        filtered_text = fraction(filtered) if filtered else '—'
+        incomplete_class = ' partial' if filtered and filtered['hit'] < filtered['total'] else ''
         body.append(f'<tr id="L{number}" class="{state}"><td class="number">'
                     f'<a href="#L{number}">{number}</a></td><td class="state">{status}</td>'
                     f'<td class="branches{partial}">{branch_text}</td>'
+                    f'<td class="branches{incomplete_class}">{filtered_text}</td>'
                     f'<td class="code">{escape(line)}</td></tr>')
     body.append('</tbody></table></div>')
     html_page(path, name, '\n'.join(body), up + '../style.css')
@@ -205,22 +242,22 @@ def write_html(root, output, reports):
     output.mkdir(parents=True, exist_ok=True)
     (output / 'style.css').write_text(HTML_STYLE, encoding='utf-8')
     table_header = '<table><thead><tr><th scope="col">Name</th><th scope="col">Lines hit</th>' \
-                   '<th scope="col">Branch records taken</th></tr></thead><tbody>'
+                   '<th scope="col">Branch records taken</th><th scope="col">Non-throw records taken</th></tr></thead><tbody>'
     rows = [table_header]
     for project, report in reports.items():
         project_dir = output / project
         rows.append(f'<tr><td><a href="{project}/index.html">{project.upper()}</a></td>'
-                    f'<td>{fraction(report["lines"])}</td><td>{fraction(report["branch_records"])}</td></tr>')
+                    f'<td>{fraction(report["lines"])}</td><td>{fraction(report["branch_records"])}</td><td>{fraction(report["non_throw_branch_records"])}</td></tr>')
         files = [table_header]
         for name, entry in report['files'].items():
             source_html(root, project_dir, name, entry)
             link = quote('source/' + name + '.html')
             files.append(f'<tr><td><a href="{link}">{escape(name)}</a></td>'
-                         f'<td>{fraction(entry)}</td><td>{fraction(entry["branch_records"])}</td></tr>')
+                         f'<td>{fraction(entry)}</td><td>{fraction(entry["branch_records"])}</td><td>{fraction(entry["non_throw_branch_records"])}</td></tr>')
         files.append('</tbody></table>')
         html_page(project_dir / 'index.html', f'{project.upper()} code coverage',
                   '<p><a href="../index.html">All projects</a></p>'
-                  f'<p>Lines: {fraction(report["lines"])} | Branch records: {fraction(report["branch_records"])}</p>'
+                  f'<p>Lines: {fraction(report["lines"])} | Branch records: {fraction(report["branch_records"])} | Non-throw records: {fraction(report["non_throw_branch_records"])}</p>'
                   f'<p>{HTML_NOTE}</p>' + '\n'.join(files), '../style.css')
     rows.append('</tbody></table>')
     html_page(output / 'index.html', 'LO6RS / ILCPL code coverage',

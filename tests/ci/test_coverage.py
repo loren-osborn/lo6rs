@@ -68,7 +68,35 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(ilcpl['executed_object_reports'], 1)
         self.assertEqual(set(lo6rs['files']), {'include/lo6rs/x.hpp', 'src/adapter.cpp'})
         self.assertEqual(set(ilcpl['files']), {'ILCPL/include/ilcpl/x.hpp', 'ILCPL/include/ilcpl/y.hpp'})
-        self.assertIn('| ILCPL | 1/2 (50.00%) | 2/2 (100.00%) |', coverage.markdown(reports))
+        self.assertIn('| ILCPL | 1/2 (50.00%) | 2/2 (100.00%) | 2/2 (100.00%) |', coverage.markdown(reports))
+
+    def test_exception_branch_filter_preserves_raw_counts(self):
+        name = 'src/fixture.cpp'
+        path = self.root / name
+        path.parent.mkdir()
+        path.write_text('call();\nif (x) {}\n')
+        first = source(name, [(1, 1, []), (2, 1, [])])
+        first['lines'][0]['branches'] = [
+            {'count': 1, 'throw': False}, {'count': 0, 'throw': True},
+            {'count': 1, 'throw': True}, {'count': 0}]
+        first['lines'][1]['branches'] = [{'count': 0, 'throw': False}]
+        self.add_object('one', [first])
+        self.add_object('two', [source(name, [(2, 0, [0, 1])])], executed=False)
+        report = self.collect(('lo6rs',))['lo6rs']
+        entry = report['files'][name]
+        self.assertEqual(report['branch_records'], {'hit': 3, 'total': 7})
+        self.assertEqual(report['non_throw_branch_records'], {'hit': 2, 'total': 5})
+        self.assertEqual(report['throw_branch_records'], {'hit': 1, 'total': 2})
+        self.assertEqual(report['unclassified_branch_records'], {'hit': 1, 'total': 3})
+        self.assertEqual(entry['line_non_throw_branches'][1], {'hit': 1, 'total': 2})
+        self.assertEqual(entry['line_non_throw_branches'][2], {'hit': 1, 'total': 3})
+        self.assertIn('2/5 (40.00%)', coverage.markdown({'lo6rs': report}))
+        output = self.build / 'html'
+        coverage.write_html(self.root, output, {'lo6rs': report})
+        for page in ('index.html', 'lo6rs/index.html', 'lo6rs/source/src/fixture.cpp.html'):
+            html = (output / page).read_text()
+            self.assertIn('2/5 (40.00%)', html)
+        self.assertIn('href="#L1"', (output / 'lo6rs/source/src/fixture.cpp.html').read_text())
 
     def test_html_browsable_source_and_consistent_totals(self):
         name = 'include/lo6rs/a & b.hpp'
