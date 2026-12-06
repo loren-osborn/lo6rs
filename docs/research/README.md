@@ -45,3 +45,8 @@ The subsequent native-bridge conformance checkpoint adds header-visible method
 contracts for automatic inherited bridge generation across translation units,
 and adds compile/link enforcement for native bridge declarations. The subsequent two-parent reconciliation restores R03: exceptional unknown-factory obligations belong to explicit permissive base packs, not ordinary reflection or strict loading. These are LO6RS implementation findings, not new
 Velocity-format evidence. See the continuation prompt and Gate A–D audit.
+
+The standalone files in `experiments/` are archived research source evidence,
+not current API examples or production build targets. Their original native
+identifiers are retained; use the [current naming conventions](../development/naming-conventions.md)
+for new code.

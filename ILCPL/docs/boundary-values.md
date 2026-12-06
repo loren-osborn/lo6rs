@@ -21,7 +21,7 @@ An untyped language may transport a number using a double without thereby
 preferring C++ `double`. A typed language can prefer its actual category and
 width, even when its transport type differs. Neither preference implies
 representability. Explicit native intent can be recorded in
-`CNumericPreference::native_type`; B5/B7 must validate it before conversion
+`CNumericPreference::m_nativeType`; B5/B7 must validate it before conversion
 or invocation. An unknown width is represented by an empty optional.
 
 ```cpp
@@ -29,8 +29,8 @@ ilcpl::CNumericCapabilities untyped;
 const auto a = untyped.describe(56.0L, ilcpl::NumericCategory::UNSPECIFIED);
 
 ilcpl::CNumericCapabilities typed;
-typed.distinguishes_integer_and_floating = true;
-typed.prefers_integer_width = true;
+typed.m_bDistinguishesIntegerAndFloating = true;
+typed.m_bPrefersIntegerWidth = true;
 const auto b = typed.describe(56.0L, ilcpl::NumericCategory::INTEGER, 32);
 // Same numeric transport; different overload preference metadata.
 ```

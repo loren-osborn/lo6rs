@@ -1,5 +1,7 @@
 # Gates A–D evidence audit (2026-11-28)
 
+> Historical record: native identifiers in older examples and quoted findings refer to the source revision being discussed. For current C++ spellings, see the [shared coding standard](development/coding-style.md) and current API guides. Persistent file and script names are unchanged by the C++ naming migration.
+
 Scope: generic LO6RS release requirements in `release-plan.md` and the agreed
 `design-decisions-2026-11-25.md`. This is a traceability record, not permission
 to remove a requirement. Gate E, final publication policies, and authenticated

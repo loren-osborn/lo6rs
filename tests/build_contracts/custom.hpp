@@ -1,7 +1,7 @@
 #pragma once
 #include <lo6rs/serialization.hpp>
 struct CCustom {
-    int value{};
+    int m_value{};
 };
 namespace lo6rs::serialization {
 template <> struct CCodec<CCustom, CText> {

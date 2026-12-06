@@ -2,12 +2,12 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::editor;
-#define CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                                 \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                                \
     do {                                                                                           \
         bool caught_bool = false;                                                                  \
         try {                                                                                      \
@@ -15,7 +15,7 @@ using namespace lo6rs::editor;
         } catch (const std::exception&) {                                                          \
             caught_bool = true;                                                                    \
         }                                                                                          \
-        CHECK(caught_bool);                                                                        \
+        LO6RS_TEST_CHECK(caught_bool);                                                                        \
     } while (false)
 struct CSample : CObject {
     int m_x = 1, m_y = 2;
@@ -103,36 +103,36 @@ int main() {
             return true;
         });
         session.applicationContext() = true;
-        CHECK(session.editInteractively("x", a) && x.m_x == 9 && visited == std::vector<int>{1});
+        LO6RS_TEST_CHECK(session.editInteractively("x", a) && x.m_x == 9 && visited == std::vector<int>{1});
         visited.clear();
         session.applicationContext() = false;
-        CHECK(session.editInteractively("x", a) && x.m_x == 2 &&
+        LO6RS_TEST_CHECK(session.editInteractively("x", a) && x.m_x == 2 &&
               visited == std::vector<int>({1, 2}));
         visited.clear();
-        CHECK(session.editInteractively("x", b) && x.m_x == 2 && visited == std::vector<int>{2});
+        LO6RS_TEST_CHECK(session.editInteractively("x", b) && x.m_x == 2 && visited == std::vector<int>{2});
         visited.clear();
-        CHECK(session.editInteractively("y", a) && x.m_y == 3 && visited == std::vector<int>{3});
+        LO6RS_TEST_CHECK(session.editInteractively("y", a) && x.m_y == 3 && visited == std::vector<int>{3});
         visited.clear();
-        CHECK(session.editInteractively("y", b) && x.m_y == 4 && visited == std::vector<int>{4});
-        THROWS(registry.property(p, record(2, 2, true)));
-        CHECK(session.undo() && x.m_y == 3);
+        LO6RS_TEST_CHECK(session.editInteractively("y", b) && x.m_y == 4 && visited == std::vector<int>{4});
+        LO6RS_TEST_THROWS(registry.property(p, record(2, 2, true)));
+        LO6RS_TEST_CHECK(session.undo() && x.m_y == 3);
         CEditorRegistry empty;
         CSession fallback(&a, &empty);
         fallback.select(x);
-        CHECK(fallback.editInteractively("y", a) && x.m_y == 5 && a.m_prompts == 1);
+        LO6RS_TEST_CHECK(fallback.editInteractively("y", a) && x.m_y == 5 && a.m_prompts == 1);
         a.m_text = "99";
-        THROWS(fallback.editInteractively("y", a));
-        CHECK(x.m_y == 5);
+        LO6RS_TEST_THROWS(fallback.editInteractively("y", a));
+        LO6RS_TEST_CHECK(x.m_y == 5);
         a.m_text.reset();
-        CHECK(!fallback.editInteractively("y", a) && x.m_y == 5);
+        LO6RS_TEST_CHECK(!fallback.editInteractively("y", a) && x.m_y == 5);
         fallback.select(static_cast<const CSample&>(x));
-        THROWS(fallback.editInteractively("y", a));
+        LO6RS_TEST_THROWS(fallback.editInteractively("y", a));
         std::istringstream commands("edit y\n6\nquit\n");
         std::ostringstream output;
         CStreamBackend stream(commands, output);
         fallback.select(x);
         fallback.present(stream);
-        CHECK(x.m_y == 6 && output.str().find("Y [5]") != std::string::npos);
+        LO6RS_TEST_CHECK(x.m_y == 6 && output.str().find("Y [5]") != std::string::npos);
         // The same custom value type has different property-specific controls.
         CScene scene;
         CEditorRegistry points;
@@ -158,19 +158,19 @@ int main() {
             return true;
         });
         scene_editor.applicationContext() = CPoint{9, 10};
-        CHECK(scene_editor.editInteractively("world") && scene.m_world == CPoint{9, 10});
-        CHECK(scene_editor.editInteractively("texture") && scene.m_texture == CPoint{5, 6});
+        LO6RS_TEST_CHECK(scene_editor.editInteractively("world") && scene.m_world == CPoint{9, 10});
+        LO6RS_TEST_CHECK(scene_editor.editInteractively("texture") && scene.m_texture == CPoint{5, 6});
         scene_editor.applicationContext().reset();
-        CHECK(scene_editor.editInteractively("world") && scene.m_world == CPoint{5, 6});
-        CHECK(scene_editor.editInteractively("contained") && scene.m_contained.m_value == 8);
-        CHECK(scene_editor.undo() && scene.m_contained.m_value == 1);
+        LO6RS_TEST_CHECK(scene_editor.editInteractively("world") && scene.m_world == CPoint{5, 6});
+        LO6RS_TEST_CHECK(scene_editor.editInteractively("contained") && scene.m_contained.m_value == 8);
+        LO6RS_TEST_CHECK(scene_editor.undo() && scene.m_contained.m_value == 1);
         CSession point_fallback(&a);
         point_fallback.select(scene);
         a.m_text = "11,12";
-        CHECK(point_fallback.editInteractively("world") && scene.m_world == CPoint{11, 12});
+        LO6RS_TEST_CHECK(point_fallback.editInteractively("world") && scene.m_world == CPoint{11, 12});
         a.m_text = "11;12";
-        THROWS(point_fallback.editInteractively("world"));
-        CHECK(scene.m_world == CPoint{11, 12});
+        LO6RS_TEST_THROWS(point_fallback.editInteractively("world"));
+        LO6RS_TEST_CHECK(scene.m_world == CPoint{11, 12});
         (void)q;
         std::cout << "editor overrides PASS\n";
     } catch (const std::exception& e) {

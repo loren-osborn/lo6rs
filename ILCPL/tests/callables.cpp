@@ -7,7 +7,7 @@
 #error The no-runtime test must be compiled without RTTI or C++ exceptions.
 #endif
 #endif
-#define CHECK(...)                                                                                 \
+#define ILCPL_TEST_CHECK(...)                                                                                 \
     do {                                                                                           \
         if (!(__VA_ARGS__)) {                                                                      \
             std::fprintf(stderr, "callable check failed at %d: %s\n", __LINE__, #__VA_ARGS__);     \
@@ -43,31 +43,31 @@ int main() {
             return CInvocationResult{{}, InvocationError::ARGUMENT_CONVERSION, 0, n.m_error};
         return number(*n.m_value + 1);
     });
-    CHECK(first && first.id() != 0);
-    CHECK(functions.set("step", first));
-    CHECK(!functions.set("", first));
-    CHECK(!functions.set("invalid", {}));
+    ILCPL_TEST_CHECK(first && first.id() != 0);
+    ILCPL_TEST_CHECK(functions.set("step", first));
+    ILCPL_TEST_CHECK(!functions.set("", first));
+    ILCPL_TEST_CHECK(!functions.set("invalid", {}));
     auto retained = CScriptFunction<int(int)>::bind(types, first);
     auto named = CScriptFunction<int(int)>::bindNamed(types, functions, "step");
-    CHECK(retained.signature().m_parameters[0].m_pType->id() == type_id<int>());
-    CHECK(retained.signature().m_pReturnType->id() == type_id<int>());
-    CHECK(retained.invoke(5).m_value == 6);
-    CHECK(named.invoke(5).m_value == 6 && calls == 2);
+    ILCPL_TEST_CHECK(retained.signature().m_parameters[0].m_pType->id() == type_id<int>());
+    ILCPL_TEST_CHECK(retained.signature().m_pReturnType->id() == type_id<int>());
+    ILCPL_TEST_CHECK(retained.invoke(5).m_value == 6);
+    ILCPL_TEST_CHECK(named.invoke(5).m_value == 6 && calls == 2);
     auto replacement = make_callable(
         [](std::span<const BoundaryValue>, std::pmr::memory_resource*) { return number(9); });
-    CHECK(replacement.id() != first.id());
-    CHECK(functions.set("step", replacement));
-    CHECK(named.invoke(5).m_value == 9);
-    CHECK(retained.invoke(5).m_value == 6 && calls == 3);
-    CHECK(functions.remove("step") && !functions.remove("step"));
-    CHECK(named.invoke(5).m_error == InvocationError::INVALID_CALLABLE);
-    CHECK(retained.invoke(5).m_value == 6);
+    ILCPL_TEST_CHECK(replacement.id() != first.id());
+    ILCPL_TEST_CHECK(functions.set("step", replacement));
+    ILCPL_TEST_CHECK(named.invoke(5).m_value == 9);
+    ILCPL_TEST_CHECK(retained.invoke(5).m_value == 6 && calls == 3);
+    ILCPL_TEST_CHECK(functions.remove("step") && !functions.remove("step"));
+    ILCPL_TEST_CHECK(named.invoke(5).m_error == InvocationError::INVALID_CALLABLE);
+    ILCPL_TEST_CHECK(retained.invoke(5).m_value == 6);
     const auto callback = CFunction::bind<&run_callback>(types);
     const std::array<BoundaryValue, 2> arguments{first, CNumber{std::int64_t{7}, {}}};
     const auto result = callback.invoke(arguments);
-    CHECK(result && convert<int>(*result.m_value).m_value == 8);
-    CHECK(callback.invoke(std::array<BoundaryValue, 2>{CNull{}, arguments[1]}).m_argumentIndex == 0);
-    CHECK(invoke_callable({}, {}).m_error == InvocationError::INVALID_CALLABLE);
+    ILCPL_TEST_CHECK(result && convert<int>(*result.m_value).m_value == 8);
+    ILCPL_TEST_CHECK(callback.invoke(std::array<BoundaryValue, 2>{CNull{}, arguments[1]}).m_argumentIndex == 0);
+    ILCPL_TEST_CHECK(invoke_callable({}, {}).m_error == InvocationError::INVALID_CALLABLE);
     auto text =
         make_callable([](std::span<const BoundaryValue>, std::pmr::memory_resource* resource_ptr) {
             return CInvocationResult{BoundaryValue{std::pmr::string("56.0", resource_ptr)},
@@ -75,18 +75,18 @@ int main() {
                                     {},
                                     ConversionError::NONE};
         });
-    CHECK(CScriptFunction<int()>::bind(types, text).invoke().m_error ==
+    ILCPL_TEST_CHECK(CScriptFunction<int()>::bind(types, text).invoke().m_error ==
           InvocationError::RETURN_CONVERSION);
-    CHECK(CScriptFunction<double()>::bind(types, text).invoke().m_value == 56.0);
-    CHECK(CScriptFunction<std::pmr::string()>::bind(types, text).invoke().m_value ==
+    ILCPL_TEST_CHECK(CScriptFunction<double()>::bind(types, text).invoke().m_value == 56.0);
+    ILCPL_TEST_CHECK(CScriptFunction<std::pmr::string()>::bind(types, text).invoke().m_value ==
           std::pmr::string("56.0"));
     auto empty = make_callable([](std::span<const BoundaryValue>, std::pmr::memory_resource*) {
         return CInvocationResult{};
     });
-    CHECK(CScriptFunction<void()>::bind(types, empty).invoke());
-    CHECK(CScriptFunction<int()>::bind(types, empty).invoke().m_error ==
+    ILCPL_TEST_CHECK(CScriptFunction<void()>::bind(types, empty).invoke());
+    ILCPL_TEST_CHECK(CScriptFunction<int()>::bind(types, empty).invoke().m_error ==
           InvocationError::MISSING_RESULT);
-    CHECK(CScriptFunction<void()>::bind(types, text).invoke().m_error ==
+    ILCPL_TEST_CHECK(CScriptFunction<void()>::bind(types, text).invoke().m_error ==
           InvocationError::UNEXPECTED_RESULT);
     auto failed =
         make_callable([](std::span<const BoundaryValue>, std::pmr::memory_resource* resource_ptr) {
@@ -96,18 +96,18 @@ int main() {
             return result;
         });
     auto error = CScriptFunction<int()>::bind(types, failed).invoke();
-    CHECK(!error && error.m_error == InvocationError::SCRIPT_EXCEPTION &&
+    ILCPL_TEST_CHECK(!error && error.m_error == InvocationError::SCRIPT_EXCEPTION &&
           error.m_message == std::pmr::string("script failed"));
-    CHECK(script_error_category(error.m_error) == ScriptErrorCategory::RUNTIME_ERROR);
-    CHECK(script_error_category(InvocationError::ARGUMENT_CONVERSION) ==
+    ILCPL_TEST_CHECK(script_error_category(error.m_error) == ScriptErrorCategory::RUNTIME_ERROR);
+    ILCPL_TEST_CHECK(script_error_category(InvocationError::ARGUMENT_CONVERSION) ==
           ScriptErrorCategory::TYPE_ERROR);
-    CHECK(script_error_category(InvocationError::INVALID_RECEIVER) ==
+    ILCPL_TEST_CHECK(script_error_category(InvocationError::INVALID_RECEIVER) ==
           ScriptErrorCategory::REFERENCE_ERROR);
-    CHECK(script_error_category(InvocationError::AMBIGUOUS_OVERLOAD) ==
+    ILCPL_TEST_CHECK(script_error_category(InvocationError::AMBIGUOUS_OVERLOAD) ==
           ScriptErrorCategory::TYPE_ERROR);
-    CHECK(script_error_category(InvocationError::NONE) == ScriptErrorCategory::NONE);
-    CHECK(error.m_conversionError == ConversionError::NONE);
-    CHECK(CScriptFunction<int()>::bind(types, text).invoke().m_conversionError ==
+    ILCPL_TEST_CHECK(script_error_category(InvocationError::NONE) == ScriptErrorCategory::NONE);
+    ILCPL_TEST_CHECK(error.m_conversionError == ConversionError::NONE);
+    ILCPL_TEST_CHECK(CScriptFunction<int()>::bind(types, text).invoke().m_conversionError ==
           ConversionError::INVALID_TEXT);
     CObjectRegistry objects;
     auto cell = objects.make<int>(42);
@@ -116,40 +116,40 @@ int main() {
             return CInvocationResult{args.front(), InvocationError::NONE, {}, ConversionError::NONE};
         });
     auto echo = CScriptFunction<CObjectHandle(CObjectHandle)>::bind(types, echo_handle);
-    CHECK(echo.invoke(cell).m_value->id() == cell.id());
+    ILCPL_TEST_CHECK(echo.invoke(cell).m_value->id() == cell.id());
     auto echo_callback = CScriptFunction<CCallableHandle(CCallableHandle)>::bind(types, echo_handle);
-    CHECK(echo_callback.invoke(first).m_value->id() == first.id());
+    ILCPL_TEST_CHECK(echo_callback.invoke(first).m_value->id() == first.id());
     auto state_ptr = std::make_shared<int>(0);
     std::weak_ptr<int> lifetime_ptr = state_ptr;
     auto counter = make_callable([state_ptr](std::span<const BoundaryValue>,
                                          std::pmr::memory_resource*) { return number(++*state_ptr); });
     state_ptr.reset();
-    CHECK(functions.set("counter", counter));
+    ILCPL_TEST_CHECK(functions.set("counter", counter));
     auto counter_copy = counter;
     counter = {};
-    CHECK(!lifetime_ptr.expired() && convert<int>(*invoke_callable(counter_copy, {}).m_value).m_value == 1);
-    CHECK(functions.remove("counter"));
-    CHECK(convert<int>(*invoke_callable(counter_copy, {}).m_value).m_value == 2);
+    ILCPL_TEST_CHECK(!lifetime_ptr.expired() && convert<int>(*invoke_callable(counter_copy, {}).m_value).m_value == 1);
+    ILCPL_TEST_CHECK(functions.remove("counter"));
+    ILCPL_TEST_CHECK(convert<int>(*invoke_callable(counter_copy, {}).m_value).m_value == 2);
     counter_copy = {};
-    CHECK(lifetime_ptr.expired());
+    ILCPL_TEST_CHECK(lifetime_ptr.expired());
     auto move_only = make_callable([count_ptr = std::make_unique<int>(0)](
                                        std::span<const BoundaryValue>, std::pmr::memory_resource*) {
         return number(++*count_ptr);
     });
-    CHECK(convert<int>(*invoke_callable(move_only, {}).m_value).m_value == 1);
-    CHECK(convert<int>(*invoke_callable(move_only, {}).m_value).m_value == 2);
+    ILCPL_TEST_CHECK(convert<int>(*invoke_callable(move_only, {}).m_value).m_value == 1);
+    ILCPL_TEST_CHECK(convert<int>(*invoke_callable(move_only, {}).m_value).m_value == 2);
     auto rebind = make_callable([&](std::span<const BoundaryValue>, std::pmr::memory_resource*) {
         (void)functions.set("self", replacement);
         return number(1);
     });
-    CHECK(functions.set("self", rebind));
+    ILCPL_TEST_CHECK(functions.set("self", rebind));
     rebind = {};
     auto self = CScriptFunction<int()>::bindNamed(types, functions, "self");
-    CHECK(self.invoke().m_value == 1 && self.invoke().m_value == 9);
+    ILCPL_TEST_CHECK(self.invoke().m_value == 1 && self.invoke().m_value == 9);
 #if defined(__cpp_exceptions) || defined(_CPPUNWIND)
     auto throws = make_callable([](std::span<const BoundaryValue>,
                                    std::pmr::memory_resource*) -> CInvocationResult { throw 7; });
-    CHECK(CScriptFunction<int()>::bind(types, throws).invoke().m_error ==
+    ILCPL_TEST_CHECK(CScriptFunction<int()>::bind(types, throws).invoke().m_error ==
           InvocationError::NATIVE_EXCEPTION);
 #endif
     return 0;

@@ -8,25 +8,25 @@ void fail_after(std::size_t n);
 void cancel_failure();
 } // namespace probe
 using namespace lo6rs;
-#define CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                                 \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
 struct CTestNode : CObject {
-    int value = 1;
+    int m_value = 1;
     LO6RS_DECLARE_CLASS(CTestNode, CObject);
 };
 LO6RS_BEGIN_CLASS_NAMED(CTestNode, "Node", "Publication Node")
-LO6RS_PROPERTY(value, "Value", integer_type<int>(0, 10));
+LO6RS_PROPERTY_NAMED(m_value, "value", "Value", integer_type<int>(0, 10));
 LO6RS_END_CLASS()
 
 // Allocation failure must not publish an object that the operation reports as
 // failed. Sweep every provider allocation rather than depending on order.
-static void publication_sweep(bool duplicate) {
-    bool succeeded = false;
+static void publication_sweep(bool duplicate_bool) {
+    bool succeeded_bool = false;
     std::size_t failures = 0;
-    for (std::size_t n = 0; n < 64 && !succeeded; ++n) {
+    for (std::size_t n = 0; n < 64 && !succeeded_bool; ++n) {
         auto before = probe::outstanding();
         {
             CTestNode original;
@@ -35,36 +35,36 @@ static void publication_sweep(bool duplicate) {
             session.bind("original", original);
             session.edit("value", 4);
             auto operation = [&]() -> CObject& {
-                return duplicate ? session.duplicate("new") : session.create("Node", "new");
+                return duplicate_bool ? session.duplicate("new") : session.create("Node", "new");
             };
             auto check_success = [&](CObject& object) {
-                CHECK(&session.inspect() == &object);
-                CHECK(&object != &original);
-                CHECK(static_cast<CTestNode&>(object).value == (duplicate ? 4 : 1));
-                CHECK(session.objectNames() == std::vector<std::string>({"new", "original"}));
-                CHECK(session.back() && &session.inspect() == &original);
-                CHECK(!session.back());
+                LO6RS_TEST_CHECK(&session.inspect() == &object);
+                LO6RS_TEST_CHECK(&object != &original);
+                LO6RS_TEST_CHECK(static_cast<CTestNode&>(object).m_value == (duplicate_bool ? 4 : 1));
+                LO6RS_TEST_CHECK(session.objectNames() == std::vector<std::string>({"new", "original"}));
+                LO6RS_TEST_CHECK(session.back() && &session.inspect() == &original);
+                LO6RS_TEST_CHECK(!session.back());
             };
             probe::fail_after(n);
             try {
                 auto& object = operation();
                 probe::cancel_failure();
                 check_success(object);
-                succeeded = true;
+                succeeded_bool = true;
             } catch (const std::bad_alloc&) {
                 probe::cancel_failure();
                 ++failures;
-                CHECK(&session.inspect() == &original);
-                CHECK(session.objectNames() == std::vector<std::string>({"original"}));
-                CHECK(!session.back());
+                LO6RS_TEST_CHECK(&session.inspect() == &original);
+                LO6RS_TEST_CHECK(session.objectNames() == std::vector<std::string>({"original"}));
+                LO6RS_TEST_CHECK(!session.back());
                 check_success(operation());
             }
-            CHECK(session.undo() && original.value == 1);
-            CHECK(session.redo() && original.value == 4);
+            LO6RS_TEST_CHECK(session.undo() && original.m_value == 1);
+            LO6RS_TEST_CHECK(session.redo() && original.m_value == 4);
         }
-        CHECK(probe::outstanding() == before);
+        LO6RS_TEST_CHECK(probe::outstanding() == before);
     }
-    CHECK(succeeded && failures > 0);
+    LO6RS_TEST_CHECK(succeeded_bool && failures > 0);
 }
 static void publication_validation() {
     CTestNode original;
@@ -72,18 +72,18 @@ static void publication_validation() {
     session.select(original);
     session.bind("original", original);
     for (const std::string& id : {std::string{}, std::string{"original"}}) {
-        for (bool duplicate : {false, true}) {
-            bool rejected = false;
+        for (bool duplicate_bool : {false, true}) {
+            bool rejected_bool = false;
             try {
-                if (duplicate)
+                if (duplicate_bool)
                     session.duplicate(id);
                 else
                     session.create("Node", id);
             } catch (const std::invalid_argument&) {
-                rejected = true;
+                rejected_bool = true;
             }
-            CHECK(rejected && &session.inspect() == &original && !session.back());
-            CHECK(session.objectNames() == std::vector<std::string>({"original"}));
+            LO6RS_TEST_CHECK(rejected_bool && &session.inspect() == &original && !session.back());
+            LO6RS_TEST_CHECK(session.objectNames() == std::vector<std::string>({"original"}));
         }
     }
     // An expired identity may be reused, including when no object is selected.
@@ -93,8 +93,8 @@ static void publication_validation() {
         fresh.bind("reused", dying);
     }
     auto& created = fresh.create("Node", "reused");
-    CHECK(&fresh.inspect() == &created && !fresh.back());
-    CHECK(fresh.objectNames() == std::vector<std::string>({"reused"}));
+    LO6RS_TEST_CHECK(&fresh.inspect() == &created && !fresh.back());
+    LO6RS_TEST_CHECK(fresh.objectNames() == std::vector<std::string>({"reused"}));
 }
 
 int main() {

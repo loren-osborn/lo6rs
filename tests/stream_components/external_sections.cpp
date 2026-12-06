@@ -19,20 +19,20 @@ public:
         return m_entries[id];
     }
     void write(std::ostream& out, const CContext& c, const CStreamStringServices&) override {
-        auto count = network_index32();
-        auto codec = length_prefixed_string(count);
-        count->write(out, m_entries.size());
+        auto count_ptr = network_index32();
+        auto codec_ptr = length_prefixed_string(count_ptr);
+        count_ptr->write(out, m_entries.size());
         for (const auto& entry : m_entries)
-            codec->write(out, entry, c, {});
+            codec_ptr->write(out, entry, c, {});
     }
     void read(std::istream& in, const CContext& c, const CStreamStringServices&) override {
-        auto count = network_index32();
-        auto codec = length_prefixed_string(count);
-        auto n = count->read(in);
+        auto count_ptr = network_index32();
+        auto codec_ptr = length_prefixed_string(count_ptr);
+        auto n = count_ptr->read(in);
         if (n > c.m_maxCollection)
             throw CError("extra dictionary limit");
         for (std::size_t i = 0; i < n; ++i) {
-            auto value = codec->read(in, c, {});
+            auto value = codec_ptr->read(in, c, {});
             if (m_ids.find(value))
                 throw CError("duplicate extra dictionary value");
             (void)intern(value, c);
@@ -58,10 +58,10 @@ public:
 };
 class CExtraDictionaryCodec final : public CStreamStringCodec {
     static CExtraDictionaryState& state(const CStreamStringServices& s) {
-        auto* result = dynamic_cast<CExtraDictionaryState*>(&s.section("extra"));
-        if (!result)
+        auto* result_ptr = dynamic_cast<CExtraDictionaryState*>(&s.section("extra"));
+        if (!result_ptr)
             throw CError("wrong extra dictionary state type");
-        return *result;
+        return *result_ptr;
     }
 
 public:
@@ -93,7 +93,7 @@ void external_sections() {
     config.m_valueComponents = values;
     config.m_pIndexComponent = network_index32();
     config.m_pCountComponent = network_index32();
-    THROWS(CCompiledBinaryFormat(config));
+    LO6RS_TEST_THROWS(CCompiledBinaryFormat(config));
     config.m_extraSections.push_back(std::make_shared<CExtraDictionary>());
     config.m_sectionOrder = {"objects", "extra", "classes", "strings"};
     config.m_pFieldComponent = length_framed_field(network_index32());
@@ -105,25 +105,25 @@ void external_sections() {
     check(dynamic_cast<CRecord&>(graph.root()));
     std::istringstream metadata(bytes);
     auto info = format.inspect(metadata);
-    CHECK(info.m_sectionOffsets[2] < info.m_extraSectionOffsets.at("extra"));
-    CHECK(info.m_extraSectionOffsets.at("extra") < info.m_sectionOffsets[1]);
+    LO6RS_TEST_CHECK(info.m_sectionOffsets[2] < info.m_extraSectionOffsets.at("extra"));
+    LO6RS_TEST_CHECK(info.m_extraSectionOffsets.at("extra") < info.m_sectionOffsets[1]);
     std::stringstream again;
     format.writeGraph(again, a);
-    CHECK(bytes == again.str()); // no stale dictionary state
+    LO6RS_TEST_CHECK(bytes == again.str()); // no stale dictionary state
     for (std::size_t n = 0; n < bytes.size(); ++n) {
         std::istringstream truncated(bytes.substr(0, n));
-        THROWS(format.readGraphStrict(truncated));
+        LO6RS_TEST_THROWS(format.readGraphStrict(truncated));
     }
     auto corrupt = bytes;
     // First custom section offset is at byte 48. Make it point into the header.
     for (std::size_t i = 48; i < 56; ++i)
         corrupt[i] = 0;
     std::istringstream invalid_offset(corrupt);
-    THROWS(format.readGraphStrict(invalid_offset));
+    LO6RS_TEST_THROWS(format.readGraphStrict(invalid_offset));
     // A dictionary cannot depend on the very objects that require it.
     config.m_extraSections[0] =
         std::make_shared<CExtraDictionary>("extra", memory::Vector<std::string>{"objects"});
-    THROWS(CCompiledBinaryFormat(config));
+    LO6RS_TEST_THROWS(CCompiledBinaryFormat(config));
     config.m_extraSections[0] = std::make_shared<CExtraDictionary>("strings");
-    THROWS(CCompiledBinaryFormat(config));
+    LO6RS_TEST_THROWS(CCompiledBinaryFormat(config));
 }

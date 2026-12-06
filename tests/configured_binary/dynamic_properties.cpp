@@ -8,15 +8,15 @@ void dynamic_properties() {
     auto& f = default_binary_format();
     auto bytes = graph_bytes(f, entry);
     auto info = inspect(f, bytes);
-    CHECK(info.m_dynamicTypes.size() == 2);
+    LO6RS_TEST_CHECK(info.m_dynamicTypes.size() == 2);
     auto g = load_graph(f, bytes);
-    CHECK(g.root().dynamicProperty("Learned").m_value.get<int>() == 12);
-    CHECK(g.root().dynamicProperty("Label").m_value.get<std::string>() == "repeat");
+    LO6RS_TEST_CHECK(g.root().dynamicProperty("Learned").m_value.get<int>() == 12);
+    LO6RS_TEST_CHECK(g.root().dynamicProperty("Label").m_value.get<std::string>() == "repeat");
     auto cfg = CBinaryConfiguration::dictionary();
     cfg.m_describeType = [](const CType& t) -> std::optional<CBinaryTypeLayout> {
         if (t.nativeType() == typeid(int))
             return CBinaryTypeLayout{"incompatible-custom-int", {}, {}};
         return std::nullopt;
     };
-    THROWS(load_graph(CCompiledBinaryFormat(cfg), bytes));
+    LO6RS_TEST_THROWS(load_graph(CCompiledBinaryFormat(cfg), bytes));
 }

@@ -11,17 +11,17 @@ void test_genome_branches() {
     const auto grazer_count = living_types().count(grazer);
     const auto scout_count = living_types().count(scout);
     {
-        auto game = genome_demo();
-        auto parent = std::dynamic_pointer_cast<CGeneticCreature>(game->m_creatures.front());
-        require(parent && parent->m_genome.m_loci.at("thrift") == Alleles{0, 0},
+        auto game_ptr = genome_demo();
+        auto parent_ptr = std::dynamic_pointer_cast<CGeneticCreature>(game_ptr->m_creatures.front());
+        require(parent_ptr && parent_ptr->m_genome.m_loci.at("thrift") == Alleles{0, 0},
                 "missing founder genome");
         {
             const auto retained = living_types().count(scout);
             const auto old_retained = living_types().count(grazer);
             CGenome destination;
             destination.m_preferences["old"].emplace_back(grazer);
-            destination = parent->m_genome;
-            require(destination.m_loci == parent->m_genome.m_loci &&
+            destination = parent_ptr->m_genome;
+            require(destination.m_loci == parent_ptr->m_genome.m_loci &&
                         !destination.m_preferences.contains("old") &&
                         destination.m_preferences.at("affinity").front().index() == scout &&
                         living_types().count(scout) == retained + 1 &&
@@ -32,61 +32,61 @@ void test_genome_branches() {
             require(living_types().count(scout) == retained + 1,
                     "genome self-assignment leaked retention");
         }
-        const auto initial = encode(*game, format<CBinary>(), false, true);
-        for (auto f : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
-            std::istringstream in(encode(*game, *f, false));
-            auto branch = decode<CGame>(in, *f, false);
-            auto founder = std::dynamic_pointer_cast<CGeneticCreature>(branch->m_creatures.front());
-            require(founder && founder.get() != parent.get(), "branch lost native class");
-            require(founder->m_genome.m_loci == parent->m_genome.m_loci &&
-                        founder->m_genome.m_preferences.at("affinity").front().index() == scout,
+        const auto initial = encode(*game_ptr, format<CBinary>(), false, true);
+        for (auto f_ptr : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
+            std::istringstream in(encode(*game_ptr, *f_ptr, false));
+            auto branch_ptr = decode<CGame>(in, *f_ptr, false);
+            auto founder_ptr = std::dynamic_pointer_cast<CGeneticCreature>(branch_ptr->m_creatures.front());
+            require(founder_ptr && founder_ptr.get() != parent_ptr.get(), "branch lost native class");
+            require(founder_ptr->m_genome.m_loci == parent_ptr->m_genome.m_loci &&
+                        founder_ptr->m_genome.m_preferences.at("affinity").front().index() == scout,
                     "nested genome values lost");
             {
                 editor::CSession edit;
-                edit.select(*founder);
+                edit.select(*founder_ptr);
                 edit.follow("genome");
                 edit.setMapEntry("loci", std::string("thrift"), Alleles{1, 1});
-                require(founder->m_genome.m_loci.at("thrift") == Alleles{1, 1}, "nested editor failed");
-                bool rejected = false;
+                require(founder_ptr->m_genome.m_loci.at("thrift") == Alleles{1, 1}, "nested editor failed");
+                bool rejected_bool = false;
                 try {
                     edit.setMapEntry("loci", std::string("thrift"), Alleles{2, 1});
                 } catch (const std::exception&) {
-                    rejected = true;
+                    rejected_bool = true;
                 }
-                require(rejected && founder->m_genome.m_loci.at("thrift") == Alleles{1, 1},
+                require(rejected_bool && founder_ptr->m_genome.m_loci.at("thrift") == Alleles{1, 1},
                         "invalid allele changed genome");
-                require(edit.undo() && founder->m_genome.m_loci == parent->m_genome.m_loci,
+                require(edit.undo() && founder_ptr->m_genome.m_loci == parent_ptr->m_genome.m_loci,
                         "nested genome undo failed");
                 edit.eraseMapEntry("preferences", std::string("affinity"));
-                require(founder->m_genome.m_preferences.empty() && edit.undo() &&
-                            founder->m_genome.m_preferences.at("affinity").front().index() == scout,
+                require(founder_ptr->m_genome.m_preferences.empty() && edit.undo() &&
+                            founder_ptr->m_genome.m_preferences.at("affinity").front().index() == scout,
                         "nested resource map undo failed");
             }
-            branch->m_pLevel->m_mutationRate = 0;
-            advance(*branch, 1);
-            require(branch->m_creatures.size() == 2, "genetic founder failed to reproduce");
-            auto child = std::dynamic_pointer_cast<CGeneticCreature>(branch->m_creatures.back());
-            require(child && child->m_genome.m_loci == founder->m_genome.m_loci &&
-                        child->m_genome.m_preferences.at("affinity").front().index() == scout,
+            branch_ptr->m_pLevel->m_mutationRate = 0;
+            advance(*branch_ptr, 1);
+            require(branch_ptr->m_creatures.size() == 2, "genetic founder failed to reproduce");
+            auto child_ptr = std::dynamic_pointer_cast<CGeneticCreature>(branch_ptr->m_creatures.back());
+            require(child_ptr && child_ptr->m_genome.m_loci == founder_ptr->m_genome.m_loci &&
+                        child_ptr->m_genome.m_preferences.at("affinity").front().index() == scout,
                     "offspring lost inherited genome");
-            child->m_genome.m_loci.at("thrift")[0] = 1;
-            require(founder->m_genome.m_loci.at("thrift") == Alleles{0, 0},
+            child_ptr->m_genome.m_loci.at("thrift")[0] = 1;
+            require(founder_ptr->m_genome.m_loci.at("thrift") == Alleles{0, 0},
                     "child aliases parent genome");
-            require(encode(*game, format<CBinary>(), false, true) == initial,
+            require(encode(*game_ptr, format<CBinary>(), false, true) == initial,
                     "branch mutation changed original world");
-            for (auto next_format : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
-                std::istringstream next(encode(*branch, *next_format, false));
-                auto restored = decode<CGame>(next, *next_format, false);
-                auto restored_child =
-                    std::dynamic_pointer_cast<CGeneticCreature>(restored->m_creatures.back());
-                require(restored_child && restored_child->m_genome.m_loci.at("thrift") == Alleles{1, 0},
+            for (auto next_format_ptr : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
+                std::istringstream next(encode(*branch_ptr, *next_format_ptr, false));
+                auto restored_ptr = decode<CGame>(next, *next_format_ptr, false);
+                auto restored_child_ptr =
+                    std::dynamic_pointer_cast<CGeneticCreature>(restored_ptr->m_creatures.back());
+                require(restored_child_ptr && restored_child_ptr->m_genome.m_loci.at("thrift") == Alleles{1, 0},
                         "edited genotype failed cross-format reconstruction");
-                advance(*restored, 4);
-                std::istringstream control_input(encode(*branch, format<CBinary>(), false));
-                auto control = decode<CGame>(control_input, format<CBinary>(), false);
-                advance(*control, 4);
-                require(encode(*restored, format<CBinary>(), false, true) ==
-                            encode(*control, format<CBinary>(), false, true),
+                advance(*restored_ptr, 4);
+                std::istringstream control_input(encode(*branch_ptr, format<CBinary>(), false));
+                auto control_ptr = decode<CGame>(control_input, format<CBinary>(), false);
+                advance(*control_ptr, 4);
+                require(encode(*restored_ptr, format<CBinary>(), false, true) ==
+                            encode(*control_ptr, format<CBinary>(), false, true),
                         "genome replay diverged");
             }
         }

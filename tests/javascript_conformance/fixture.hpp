@@ -3,20 +3,20 @@
 #include "engine.hpp"
 
 struct CActor : CObject {
-    int health = 75;
-    std::uint8_t status = 1;
-    CActor* target = nullptr;
-    std::string name = "Guard";
-    std::vector<std::optional<int>> values{1, 2};
-    std::vector<CActor*> targets;
+    int m_health = 75;
+    std::uint8_t m_status = 1;
+    CActor* m_pTarget = nullptr;
+    std::string m_name = "Guard";
+    std::vector<std::optional<int>> m_values{1, 2};
+    std::vector<CActor*> m_targets;
     int damage(int n) {
-        return health -= n;
+        return m_health -= n;
     }
     int heal(int n) {
-        return health += n;
+        return m_health += n;
     }
-    CActor* get_target() const {
-        return target;
+    CActor* getTarget() const {
+        return m_pTarget;
     }
     LO6RS_DECLARE_CLASS(CActor, CObject);
 };
@@ -28,12 +28,12 @@ struct COther : CObject {
 };
 
 struct CPoint {
-    int x{}, y{};
+    int m_x{}, m_y{};
 };
 namespace lo6rs::serialization {
 template <class F> struct CCodec<CPoint, F> {
     static void write(std::ostream& out, const CPoint& p, const CContext& c) {
-        CCodec<std::array<int, 2>, F>::write(out, {p.x, p.y}, c);
+        CCodec<std::array<int, 2>, F>::write(out, {p.m_x, p.m_y}, c);
     }
     static CPoint read(std::istream& in, const CContext& c) {
         auto p = CCodec<std::array<int, 2>, F>::read(in, c);
@@ -42,7 +42,7 @@ template <class F> struct CCodec<CPoint, F> {
 };
 } // namespace lo6rs::serialization
 struct CMarker : CObject {
-    CPoint point{3, 4};
+    CPoint m_point{3, 4};
     LO6RS_DECLARE_CLASS(CMarker, CObject);
 };
 // A host-supplied native trampoline exercises genuine virtual dispatch without
@@ -52,12 +52,12 @@ struct CNativeDecision : CObject {
     LO6RS_DECLARE_CLASS(CNativeDecision, CObject);
 };
 struct CScriptDecision final : CNativeDecision {
-    CSession& session;
-    CTestEngine& engine;
-    CScriptDecision(CSession& s, CTestEngine& e) : session(s), engine(e) {}
+    CSession& m_session;
+    CTestEngine& m_engine;
+    CScriptDecision(CSession& s, CTestEngine& e) : m_session(s), m_engine(e) {}
     int decide(int energy) const override {
-        return lo6rs::memory::any_cast<int>(session.invokeCallable(
-            [&](const Array& args) { return engine.callGlobal("decision", args); },
+        return lo6rs::memory::any_cast<int>(m_session.invokeCallable(
+            [&](const Array& args) { return m_engine.callGlobal("decision", args); },
             *integer_type<int>(0, 10), {{integer_type<int>(0, 100), Passing::VALUE, "energy", {}}},
             {energy}));
     }

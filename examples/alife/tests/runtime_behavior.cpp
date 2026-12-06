@@ -19,50 +19,50 @@ void test_runtime_behavior() {
                 behavior_definition("ALifePatientHunter", false) == &BEHAVIOR_DEFINITIONS[1] &&
                 !behavior_definition("untrusted script.js", true),
             "runtime class lookup changed");
-    auto a = create(false, &grazer), b = create(true, &hunter);
-    const CCreature& native_a = *a;
-    const CCreature& native_b = *b;
-    require(typeid(native_a) == typeid(native_b) && &a->classInfo() != &b->classInfo(),
+    auto a_ptr = create(false, &grazer), b_ptr = create(true, &hunter);
+    const CCreature& native_a = *a_ptr;
+    const CCreature& native_b = *b_ptr;
+    require(typeid(native_a) == typeid(native_b) && &a_ptr->classInfo() != &b_ptr->classInfo(),
             "runtime layouts must share one compiled bridge");
-    a->m_energy = b->m_energy = 25;
-    require(a->permitsMovement() && !b->permitsMovement(), "runtime dispatch mismatch");
+    a_ptr->m_energy = b_ptr->m_energy = 25;
+    require(a_ptr->permitsMovement() && !b_ptr->permitsMovement(), "runtime dispatch mismatch");
     require(lo6rs::memory::any_cast<std::string>(grazer.metadata("behavior_family").m_value) ==
                     "graze" &&
                 lo6rs::memory::any_cast<std::string>(
                     grazer.property("threshold").metadata("units").m_value) == "energy",
             "runtime metadata missing");
     editor::CSession editor;
-    editor.select(*a);
+    editor.select(*a_ptr);
     editor.edit("threshold", 50);
-    require(!a->permitsMovement(), "runtime edit did not affect virtual behavior");
-    require(editor.undo() && a->permitsMovement(), "runtime edit undo failed");
-    require(editor.redo() && !a->permitsMovement(), "runtime edit redo failed");
+    require(!a_ptr->permitsMovement(), "runtime edit did not affect virtual behavior");
+    require(editor.undo() && a_ptr->permitsMovement(), "runtime edit undo failed");
+    require(editor.redo() && !a_ptr->permitsMovement(), "runtime edit redo failed");
     editor.reset("threshold");
-    require(a->permitsMovement(), "runtime reset failed");
-    bool rejected = false;
+    require(a_ptr->permitsMovement(), "runtime reset failed");
+    bool rejected_bool = false;
     try {
         editor.edit("threshold", 101);
     } catch (const std::exception&) {
-        rejected = true;
+        rejected_bool = true;
     }
-    require(rejected && grazer.property("threshold").get<int>(*a) == 24 && a->permitsMovement(),
+    require(rejected_bool && grazer.property("threshold").get<int>(*a_ptr) == 24 && a_ptr->permitsMovement(),
             "invalid runtime edit changed behavior");
-    hunter.property("patient").set(*b, false);
-    b->m_energy = 100;
-    require(!b->permitsMovement(), "second runtime layout did not affect behavior");
+    hunter.property("patient").set(*b_ptr, false);
+    b_ptr->m_energy = 100;
+    require(!b_ptr->permitsMovement(), "second runtime layout did not affect behavior");
     // An edited high threshold prevents movement; birth still uses the same
     // logical class with fresh defaults. Test the actual simulation kernel.
     CGame game;
     CLevel level;
     level.m_width = level.m_height = 8;
     level.m_ambientFood = 0;
-    a->m_id = game.m_nextId++;
-    a->m_x = a->m_y = 3;
-    a->m_energy = 40;
-    grazer.property("threshold").set(*a, 100);
-    game.m_creatures.push_back(a);
+    a_ptr->m_id = game.m_nextId++;
+    a_ptr->m_x = a_ptr->m_y = 3;
+    a_ptr->m_energy = 40;
+    grazer.property("threshold").set(*a_ptr, 100);
+    game.m_creatures.push_back(a_ptr);
     step(game, level, grid(level));
-    require(a->m_x == 3 && a->m_y == 3 && game.m_creatures.size() == 2,
+    require(a_ptr->m_x == 3 && a_ptr->m_y == 3 && game.m_creatures.size() == 2,
             "runtime movement or reproduction failed");
     const auto& child = *game.m_creatures.back();
     require(&child.classInfo() == &grazer && child.m_age == 0 &&
@@ -70,11 +70,11 @@ void test_runtime_behavior() {
             "newborn runtime class or default lost");
     // A UI or script may retain a shared owner of a dead creature. Its weak
     // world references must still be cleared, even before the owner releases it.
-    game.m_pTracked = a;
-    a->m_energy = 0;
+    game.m_pTracked = a_ptr;
+    a_ptr->m_energy = 0;
     step(game, level, grid(level));
-    require(game.m_pTracked.lock() != a, "tracked creature remained after death");
-    require(std::find(game.m_creatures.begin(), game.m_creatures.end(), a) == game.m_creatures.end(),
+    require(game.m_pTracked.lock() != a_ptr, "tracked creature remained after death");
+    require(std::find(game.m_creatures.begin(), game.m_creatures.end(), a_ptr) == game.m_creatures.end(),
             "dead runtime creature remained in population");
     // Force repeated actual kernel turnover with both logical runtime classes.
     // Holding external owners deliberately tests removal independently of death.
@@ -88,23 +88,23 @@ void test_runtime_behavior() {
     const auto hunter_count = living_types().count(hunter_id);
     const auto terrain = grid(arena);
     for (int wave = 0; wave < 128; ++wave) {
-        auto parent = create(false, &grazer);
-        auto predator = create(true, &hunter);
-        parent->m_id = turnover.m_nextId++;
-        predator->m_id = turnover.m_nextId++;
-        parent->m_x = parent->m_y = 2;
-        predator->m_x = predator->m_y = 6;
-        parent->m_energy = 80;
-        predator->m_energy = 25;
-        grazer.property("threshold").set(*parent, 100);
-        turnover.m_creatures = {parent, predator};
-        turnover.m_pTracked = parent;
+        auto parent_ptr = create(false, &grazer);
+        auto predator_ptr = create(true, &hunter);
+        parent_ptr->m_id = turnover.m_nextId++;
+        predator_ptr->m_id = turnover.m_nextId++;
+        parent_ptr->m_x = parent_ptr->m_y = 2;
+        predator_ptr->m_x = predator_ptr->m_y = 6;
+        parent_ptr->m_energy = 80;
+        predator_ptr->m_energy = 25;
+        grazer.property("threshold").set(*parent_ptr, 100);
+        turnover.m_creatures = {parent_ptr, predator_ptr};
+        turnover.m_pTracked = parent_ptr;
         step(turnover, arena, terrain);
         require(turnover.m_creatures.size() >= 3, "runtime turnover did not reproduce");
         std::vector<std::weak_ptr<CCreature>> observed;
         for (const auto& member : turnover.m_creatures) {
             observed.push_back(member);
-            if (member != parent && member != predator)
+            if (member != parent_ptr && member != predator_ptr)
                 require(&member->classInfo() == &grazer &&
                             grazer.property("threshold").get<int>(*member) == 24,
                         "runtime turnover lost newborn class/defaults");
@@ -113,8 +113,8 @@ void test_runtime_behavior() {
         step(turnover, arena, terrain);
         require(turnover.m_creatures.empty() && turnover.m_pTracked.expired(),
                 "runtime turnover left dead world members");
-        parent.reset();
-        predator.reset();
+        parent_ptr.reset();
+        predator_ptr.reset();
         for (const auto& observer : observed)
             require(observer.expired(), "runtime turnover leaked a creature");
         require(living_types().count(grazer_id) == grazer_count &&

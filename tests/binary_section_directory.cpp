@@ -7,11 +7,11 @@ using namespace lo6rs::serialization;
 
 namespace {
 struct CRecord : CObject {
-    int value = 42;
+    int m_value = 42;
     LO6RS_DECLARE_CLASS(CRecord, CObject);
 };
 LO6RS_BEGIN_CLASS_NAMED(CRecord, "Record", "Record")
-LO6RS_PROPERTY(value, "Value", integer_type<int>());
+LO6RS_PROPERTY_NAMED(m_value, "value", "Value", integer_type<int>());
 LO6RS_END_CLASS()
 class CNonseekable : public std::streambuf {
     std::string m_bytes;
@@ -28,13 +28,13 @@ void patch_offset(std::string& bytes, std::size_t pos, std::uint64_t value) {
 void reject_before_payload(const CCompiledBinaryFormat& format, const std::string& bytes) {
     CNonseekable buffer(bytes + "tail");
     std::istream in(&buffer);
-    bool rejected = false;
+    bool rejected_bool = false;
     try {
         (void)format.inspect(in);
     } catch (const CError&) {
-        rejected = true;
+        rejected_bool = true;
     }
-    if (!rejected)
+    if (!rejected_bool)
         throw std::runtime_error("invalid section directory accepted");
     std::string unread{std::istreambuf_iterator<char>(in), {}};
     if (unread != bytes.substr(44) + "tail")

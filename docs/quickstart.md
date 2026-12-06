@@ -26,41 +26,41 @@ complete program as `door.cpp`.
 LO6RS_DEFINE_DEFAULT_ALLOCATOR()
 LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
 
-struct Door : lo6rs::CObject {
-    int strength = 40;
-    bool locked = false;
-    LO6RS_DECLARE_CLASS(Door, lo6rs::CObject);
+struct CDoor : lo6rs::CObject {
+    int m_strength = 40;
+    bool m_bLocked = false;
+    LO6RS_DECLARE_CLASS(CDoor, lo6rs::CObject);
 };
-LO6RS_BEGIN_CLASS(Door, "Door")
-    LO6RS_PROPERTY(strength, "Strength", lo6rs::integer_type<int>(0, 100));
-    LO6RS_PROPERTY(locked, "Locked", lo6rs::boolean_type());
+LO6RS_BEGIN_CLASS_NAMED(CDoor, "Door", "Door")
+    LO6RS_PROPERTY_NAMED(m_strength, "strength", "Strength", lo6rs::integer_type<int>(0, 100));
+    LO6RS_PROPERTY_NAMED(m_bLocked, "locked", "Locked", lo6rs::boolean_type());
 LO6RS_END_CLASS()
 
 int main() {
     using namespace lo6rs::serialization;
-    Door door;
-    door.locked = true; // ordinary native C++ access
+    CDoor door;
+    door.m_bLocked = true; // ordinary native C++ access
 
     std::stringstream stream;
     write_tree(stream, door, format<CText>());
     std::cout << stream.str();
 
     // The stream identifies the class; LO6RS constructs the instance.
-    auto restored = read_tree_strict(stream, format<CText>(), {}, Door::staticClassInfo());
-    auto& copy = dynamic_cast<Door&>(*restored);
-    if (copy.strength != 40 || !copy.locked) return 1;
+    auto restored_ptr = read_tree_strict(stream, format<CText>(), {}, CDoor::staticClassInfo());
+    auto& copy = dynamic_cast<CDoor&>(*restored_ptr);
+    if (copy.m_strength != 40 || !copy.m_bLocked) return 1;
 
     lo6rs::editor::CSession editor;
     editor.select(copy);
     editor.edit("strength", 75);
-    if (copy.strength != 75) return 2;
+    if (copy.m_strength != 75) return 2;
     try {
         editor.edit("strength", 101);
         return 3;
     } catch (const std::exception&) {
-        if (copy.strength != 75) return 4;
+        if (copy.m_strength != 75) return 4;
     }
-    if (!editor.undo() || copy.strength != 40) return 5;
+    if (!editor.undo() || copy.m_strength != 40) return 5;
 }
 ```
 
@@ -76,7 +76,7 @@ translation unit in a larger application. `LO6RS_DECLARE_CLASS` belongs in
 the class definition (normally a header); the `BEGIN`/`END` block belongs in
 one implementation file. The block registers a class descriptor and two
 property descriptors. The integer descriptor limits reflected edits to 0–100;
-it does not intercept arbitrary C++ assignments to `door.strength`.
+it does not intercept arbitrary C++ assignments to `door.m_strength`.
 
 The readable tree contains the class name and the canonical field names
 `Strength` and `Locked`. The programmatic name `strength` is used by the
@@ -104,13 +104,13 @@ Save as `actor.cpp`:
 LO6RS_DEFINE_DEFAULT_ALLOCATOR()
 LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
 
-struct Actor : lo6rs::CObject {
-    int health = 75;
-    virtual int damage(int amount) { return health -= amount; }
-    LO6RS_DECLARE_CLASS(Actor, lo6rs::CObject);
+struct CActor : lo6rs::CObject {
+    int m_health = 75;
+    virtual int damage(int amount) { return m_health -= amount; }
+    LO6RS_DECLARE_CLASS(CActor, lo6rs::CObject);
 };
-LO6RS_BEGIN_CLASS(Actor, "Actor")
-    LO6RS_PROPERTY(health, "Current Health", lo6rs::integer_type<int>(0, 100));
+LO6RS_BEGIN_CLASS_NAMED(CActor, "Actor", "Actor")
+    LO6RS_PROPERTY_NAMED(m_health, "health", "Current Health", lo6rs::integer_type<int>(0, 100));
 #define DEFINE_EACH_METHOD_FOR_LO6RS(X) \
     X(fallback_allowed, int, damage, "damage", (int amount), , (amount), "Take Damage", \
       { return Lo6rsSelf::damage(amount); }, \
@@ -120,34 +120,34 @@ LO6RS_END_CLASS()
 
 int main() {
     using namespace lo6rs::serialization;
-    Actor original;
+    CActor original;
     std::stringstream bytes;
     write_object(bytes, original, format<CText>());
-    Actor restored;
-    restored.health = 0;
+    CActor restored;
+    restored.m_health = 0;
     read_object_strict(bytes, restored, format<CText>());
-    if (restored.health != 75) return 1;
+    if (restored.m_health != 75) return 1;
 
     lo6rs::editor::CSession session;
     session.select(restored);
     session.edit("health", 90);
-    if (restored.health != 90) return 2;
+    if (restored.m_health != 90) return 2;
     try {
         session.edit("health", 101);
         return 3; // validation should reject this
     } catch (const std::exception&) {
-        if (restored.health != 90) return 4;
+        if (restored.m_health != 90) return 4;
     }
-    if (!session.undo() || restored.health != 75) return 5;
+    if (!session.undo() || restored.m_health != 75) return 5;
     if (restored.damage(5) != 70) return 6;
     // The generated native runtime bridge uses the explicit fallback
     // when no runtime override is installed.
-    auto definition = std::make_unique<lo6rs::CRuntimeDefinedClass>(
-        lo6rs::CName{"hero", "Hero"}, &Actor::staticClassInfo());
-    const auto* hero = definition.get();
-    lo6rs::register_runtime_class(std::move(definition));
-    auto instance = hero->create();
-    if (dynamic_cast<Actor&>(*instance).damage(5) != 70) return 7;
+    auto definition_ptr = std::make_unique<lo6rs::CRuntimeDefinedClass>(
+        lo6rs::CName{"hero", "Hero"}, &CActor::staticClassInfo());
+    const auto* hero_ptr = definition_ptr.get();
+    lo6rs::register_runtime_class(std::move(definition_ptr));
+    auto instance_ptr = hero_ptr->create();
+    if (dynamic_cast<CActor&>(*instance_ptr).damage(5) != 70) return 7;
     std::cout << bytes.str();
 }
 ```
@@ -159,7 +159,7 @@ c++ -std=c++20 -Iinclude actor.cpp -o actor
 ./actor
 ```
 
-The output contains the canonical human-readable field name `Current Health` with value `75`. The program exits successfully only if reading, editing, validation failure and undo all behave as intended. `health` is an ordinary `int`; bounds are enforced at reflected boundaries, not on arbitrary native assignments. `health` is the stable programmatic property identifier used by the editor API; `Current Health` is the canonical human name used by the readable format. Neither is translated. The default built-in readable encoding is not JSON and is not a historical Velocity format.
+The output contains the canonical human-readable field name `Current Health` with value `75`. The program exits successfully only if reading, editing, validation failure and undo all behave as intended. `m_health` is an ordinary `int`; bounds are enforced at reflected boundaries, not on arbitrary native assignments. `health` is the stable programmatic property identifier used by the editor API; `Current Health` is the canonical human name used by the readable format. Neither is translated. The default built-in readable encoding is not JSON and is not a historical Velocity format.
 
 The scoped X-macro defines a virtual extension point once for reflected invocation and both generated native derivatives. Its bare `fallback_allowed` token permits a runtime class to use the native fallback when no override is installed; `required` instead requires a binding before publication. Unknown objects always use the explicit fallback body. Ordinary non-extensible methods still use `LO6RS_METHOD`; no empty X-macro is necessary. For separately compiled native descendants, use the header-visible contract in [runtime classes](runtime-classes.md#inherited-native-methods-and-exceptional-definitions).
 

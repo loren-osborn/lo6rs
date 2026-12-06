@@ -7,7 +7,7 @@
 using namespace lo6rs;
 using namespace lo6rs::scripting;
 using namespace lo6rs::serialization;
-#define CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                                 \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
@@ -60,12 +60,12 @@ struct CHost {
                            if (name != "hunt" && name != "graze")
                                throw std::invalid_argument("unknown callable");
                            return [weak, hunt = name == "hunt"](const Array& args) -> CValue {
-                               auto active = weak.lock();
-                               if (!active)
+                               auto active_ptr = weak.lock();
+                               if (!active_ptr)
                                    throw std::runtime_error("expired");
                                auto token = std::get<CObjectToken>(args.at(0));
-                               rejects([&] { active->set(token, "threshold", 0.0); });
-                               auto threshold = std::get<double>(active->get(token, "threshold"));
+                               rejects([&] { active_ptr->set(token, "threshold", 0.0); });
+                               auto threshold = std::get<double>(active_ptr->get(token, "threshold"));
                                return std::get<double>(args.at(1)) < threshold ? (hunt ? 1.0 : 3.0)
                                                                                : (hunt ? 2.0 : 4.0);
                            };
@@ -75,10 +75,10 @@ struct CHost {
         });
         m_declarations.allowType<int>(
             "bounded", [](CSession& s, const std::optional<CValue>& initial) {
-                auto type = integer_type<int>(0, 100);
+                auto type_ptr = integer_type<int>(0, 100);
                 return initial ? integer_type<int>(
-                                     0, 100, memory::any_cast<int>(s.decodeValue(*type, *initial)))
-                               : type;
+                                     0, 100, memory::any_cast<int>(s.decodeValue(*type_ptr, *initial)))
+                               : type_ptr;
             });
         m_pSession->registerValueConversion<CTag>(
             [](const CTag& t) -> CValue { return static_cast<double>(t.m_code); },
@@ -89,30 +89,30 @@ struct CHost {
             });
     }
 };
-const CFormat* formats_to_test[] = {&format<CText>(), &format<CBinary>(), &format<CWire>()};
+const CFormat* g_formatsToTest[] = {&format<CText>(), &format<CBinary>(), &format<CWire>()};
 void produce(CHost& host, const std::filesystem::path& dir) {
     auto& declarations = host.m_declarations;
     auto& session = host.m_pSession;
     auto& hunter = declarations.define(declaration("Hunter", "Actor", 10, "hunt"));
     auto& grazer = declarations.define(declaration("Grazer", "Actor", 20, "graze"));
-    auto a = hunter.create(), b = grazer.create();
-    const auto& native_a = *a;
-    const auto& native_b = *b;
-    CHECK(typeid(native_a) == typeid(native_b));
-    CHECK(dynamic_cast<CActor&>(*a).decide(15) == 2 && dynamic_cast<CActor&>(*b).decide(15) == 3);
-    CHECK(memory::any_cast<int>(hunter.metadata("version").m_value) == 3);
-    CHECK(memory::any_cast<CTag>(hunter.metadata("tag").m_value).m_code == 42);
-    CHECK(memory::any_cast<int>(hunter.property("threshold").metadata("priority").m_value) == 2);
-    session->set(session->bind(*a), "threshold", 30.0);
-    CHECK(dynamic_cast<CActor&>(*a).decide(15) == 1);
+    auto a_ptr = hunter.create(), b_ptr = grazer.create();
+    const auto& native_a = *a_ptr;
+    const auto& native_b = *b_ptr;
+    LO6RS_TEST_CHECK(typeid(native_a) == typeid(native_b));
+    LO6RS_TEST_CHECK(dynamic_cast<CActor&>(*a_ptr).decide(15) == 2 && dynamic_cast<CActor&>(*b_ptr).decide(15) == 3);
+    LO6RS_TEST_CHECK(memory::any_cast<int>(hunter.metadata("version").m_value) == 3);
+    LO6RS_TEST_CHECK(memory::any_cast<CTag>(hunter.metadata("tag").m_value).m_code == 42);
+    LO6RS_TEST_CHECK(memory::any_cast<int>(hunter.property("threshold").metadata("priority").m_value) == 2);
+    session->set(session->bind(*a_ptr), "threshold", 30.0);
+    LO6RS_TEST_CHECK(dynamic_cast<CActor&>(*a_ptr).decide(15) == 1);
     auto& child = declarations.define(
         Array{std::string("Child"), std::string("Child"), std::string("Hunter"), Array{},
               Array{CValue(Array{std::string("version"), 1.0})}, Array{}});
-    CHECK(dynamic_cast<CActor&>(*child.create()).decide(15) == 2);
-    for (std::size_t i = 0; i < std::size(formats_to_test); ++i) {
+    LO6RS_TEST_CHECK(dynamic_cast<CActor&>(*child.create()).decide(15) == 2);
+    for (std::size_t i = 0; i < std::size(g_formatsToTest); ++i) {
         std::ofstream out(dir / std::to_string(i), std::ios::binary);
-        write_graph(out, *a, *formats_to_test[i]);
-        CHECK(out);
+        write_graph(out, *a_ptr, *g_formatsToTest[i]);
+        LO6RS_TEST_CHECK(out);
     }
     auto n = class_registry().size();
     rejects([&] { declarations.define(declaration("BadDefault", "Actor", 101, "hunt")); });
@@ -154,60 +154,60 @@ void produce(CHost& host, const std::filesystem::path& dir) {
     std::get<Array>(std::get<Array>(bad[3])[0])[3] = Array{1.0, 2.0};
     rejects([&] { declarations.define(bad); });
     rejects([&] { declarations.define(Array{}); });
-    CHECK(class_registry().size() == n);
+    LO6RS_TEST_CHECK(class_registry().size() == n);
     session.reset();
-    rejects([&] { dynamic_cast<CActor&>(*a).decide(15); });
+    rejects([&] { dynamic_cast<CActor&>(*a_ptr).decide(15); });
     rejects([&] { declarations.define(declaration("Expired", "Actor", 10, "hunt")); });
 }
 void consume(CHost& host, const std::filesystem::path& dir) {
-    CHECK(std::none_of(class_registry().begin(), class_registry().end(),
+    LO6RS_TEST_CHECK(std::none_of(class_registry().begin(), class_registry().end(),
                        [](auto cls) { return cls->name().m_programmatic == "Hunter"; }));
     CContext context;
     int loads = 0;
     context.m_loadGraphClass = [&](std::string_view name, const CFormat&) {
-        CHECK(name == "Hunter");
+        LO6RS_TEST_CHECK(name == "Hunter");
         ++loads;
         host.m_declarations.define(declaration("Hunter", "Actor", 10, "hunt"));
     };
-    for (std::size_t i = 0; i < std::size(formats_to_test); ++i) {
+    for (std::size_t i = 0; i < std::size(g_formatsToTest); ++i) {
         std::ifstream in(dir / std::to_string(i), std::ios::binary);
-        CHECK(in);
+        LO6RS_TEST_CHECK(in);
         std::string bytes{std::istreambuf_iterator<char>(in), {}};
         if (i == 0) {
             std::istringstream strict(bytes);
-            rejects([&] { read_graph(strict, *formats_to_test[i]); });
+            rejects([&] { read_graph(strict, *g_formatsToTest[i]); });
             CContext recovery;
             recovery.m_unknownClasses = UnknownClassPolicy::PRESERVE;
             recovery.m_unknownFields = UnknownFieldPolicy::PRESERVE;
             std::istringstream unresolved(bytes);
-            auto unknown = read_graph(unresolved, *formats_to_test[i], recovery);
-            CHECK(unknown.unknownClasses().size() == 1);
+            auto unknown = read_graph(unresolved, *g_formatsToTest[i], recovery);
+            LO6RS_TEST_CHECK(unknown.unknownClasses().size() == 1);
             std::ostringstream replay;
-            write_graph(replay, unknown, *formats_to_test[i], recovery);
-            CHECK(replay.str() == bytes);
+            write_graph(replay, unknown, *g_formatsToTest[i], recovery);
+            LO6RS_TEST_CHECK(replay.str() == bytes);
         }
         std::istringstream data(bytes);
-        auto graph = read_graph(data, *formats_to_test[i], context);
+        auto graph = read_graph(data, *g_formatsToTest[i], context);
         auto& actor = dynamic_cast<CActor&>(graph.root());
-        CHECK(actor.decide(15) == 1);
-        CHECK(actor.classInfo().property("threshold").get<int>(actor) == 30);
-        CHECK(graph.unknownClasses().empty() && loads == 1);
+        LO6RS_TEST_CHECK(actor.decide(15) == 1);
+        LO6RS_TEST_CHECK(actor.classInfo().property("threshold").get<int>(actor) == 30);
+        LO6RS_TEST_CHECK(graph.unknownClasses().empty() && loads == 1);
         std::ostringstream replay;
-        write_graph(replay, graph, *formats_to_test[i], context);
-        CHECK(replay.str() == bytes);
+        write_graph(replay, graph, *g_formatsToTest[i], context);
+        LO6RS_TEST_CHECK(replay.str() == bytes);
     }
 }
-int main(int argc, char** argv) {
+int main(int argc, char** argv_ptr) {
     try {
-        CHECK(argc == 3);
+        LO6RS_TEST_CHECK(argc == 3);
         CHost host;
-        if (std::string_view(argv[1]) == "produce")
-            produce(host, argv[2]);
-        else if (std::string_view(argv[1]) == "consume")
-            consume(host, argv[2]);
+        if (std::string_view(argv_ptr[1]) == "produce")
+            produce(host, argv_ptr[2]);
+        else if (std::string_view(argv_ptr[1]) == "consume")
+            consume(host, argv_ptr[2]);
         else
             throw std::invalid_argument("unknown test mode");
-        std::cout << "engine-neutral declarations " << argv[1] << ": PASS\n";
+        std::cout << "engine-neutral declarations " << argv_ptr[1] << ": PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
         return 1;

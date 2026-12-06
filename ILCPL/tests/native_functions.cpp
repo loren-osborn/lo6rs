@@ -10,7 +10,7 @@
 #endif
 #endif
 
-#define CHECK(...)                                                                                 \
+#define ILCPL_TEST_CHECK(...)                                                                                 \
     do {                                                                                           \
         if (!(__VA_ARGS__)) {                                                                      \
             std::fprintf(stderr, "native function check failed at %d: %s\n", __LINE__,             \
@@ -52,58 +52,58 @@ static int throws() {
 int main() {
     CTypeCatalog catalog;
     const auto sum = CFunction::bind<&add>(catalog);
-    CHECK(sum.signature().m_pReturnType->id() == type_id<int>());
-    CHECK(sum.signature().m_parameters.size() == 2);
-    CHECK(sum.signature().m_parameters[0].m_pType->id() == type_id<int>());
-    CHECK(sum.signature().m_parameters[1].m_pType->id() == type_id<int>());
-    CHECK(catalog.find(type_id<int>()));
-    CHECK(catalog.find(type_id<decltype(&add)>()));
+    ILCPL_TEST_CHECK(sum.signature().m_pReturnType->id() == type_id<int>());
+    ILCPL_TEST_CHECK(sum.signature().m_parameters.size() == 2);
+    ILCPL_TEST_CHECK(sum.signature().m_parameters[0].m_pType->id() == type_id<int>());
+    ILCPL_TEST_CHECK(sum.signature().m_parameters[1].m_pType->id() == type_id<int>());
+    ILCPL_TEST_CHECK(catalog.find(type_id<int>()));
+    ILCPL_TEST_CHECK(catalog.find(type_id<decltype(&add)>()));
     const std::array<BoundaryValue, 2> args{CNumber{std::int64_t{3}, {}}, CNumber{4.0L, {}}};
     const auto result = sum.invoke(args);
-    CHECK(result && result.m_value);
+    ILCPL_TEST_CHECK(result && result.m_value);
     const auto* n_ptr = std::get_if<CNumber>(&*result.m_value);
-    CHECK(n_ptr && std::get<std::int64_t>(n_ptr->m_storage) == 7);
-    CHECK(n_ptr->m_preference.m_nativeType == type_id<int>());
-    CHECK(g_calls == 1);
-    CHECK(sum.invoke(std::span<const BoundaryValue>{args}.first(1)).m_error ==
+    ILCPL_TEST_CHECK(n_ptr && std::get<std::int64_t>(n_ptr->m_storage) == 7);
+    ILCPL_TEST_CHECK(n_ptr->m_preference.m_nativeType == type_id<int>());
+    ILCPL_TEST_CHECK(g_calls == 1);
+    ILCPL_TEST_CHECK(sum.invoke(std::span<const BoundaryValue>{args}.first(1)).m_error ==
           InvocationError::WRONG_ARITY);
     auto bad = args;
     bad[1] = std::pmr::string("not a number");
     const auto invalid = sum.invoke(bad);
-    CHECK(invalid.m_error == InvocationError::ARGUMENT_CONVERSION);
-    CHECK(invalid.m_argumentIndex == 1);
-    CHECK(invalid.m_conversionError == ConversionError::INVALID_TEXT);
-    CHECK(g_calls == 1);
+    ILCPL_TEST_CHECK(invalid.m_error == InvocationError::ARGUMENT_CONVERSION);
+    ILCPL_TEST_CHECK(invalid.m_argumentIndex == 1);
+    ILCPL_TEST_CHECK(invalid.m_conversionError == ConversionError::INVALID_TEXT);
+    ILCPL_TEST_CHECK(g_calls == 1);
     const std::array<BoundaryValue, 3> extra{args[0], args[1], args[0]};
-    CHECK(sum.invoke(extra).m_error == InvocationError::WRONG_ARITY);
+    ILCPL_TEST_CHECK(sum.invoke(extra).m_error == InvocationError::WRONG_ARITY);
     bad[0] = CNull{};
-    CHECK(sum.invoke(bad).m_argumentIndex == 0);
-    CHECK(g_calls == 1);
+    ILCPL_TEST_CHECK(sum.invoke(bad).m_argumentIndex == 0);
+    ILCPL_TEST_CHECK(g_calls == 1);
     const auto recorder = CFunction::bind<&record>(catalog);
-    CHECK(recorder.signature().m_bIsNoexcept);
-    CHECK(recorder.signature().m_pReturnType->id() == type_id<void>());
+    ILCPL_TEST_CHECK(recorder.signature().m_bIsNoexcept);
+    ILCPL_TEST_CHECK(recorder.signature().m_pReturnType->id() == type_id<void>());
     const std::array<BoundaryValue, 1> flag{true};
     const auto recorded = recorder.invoke(flag);
-    CHECK(recorded && !recorded.m_value && g_calls == 2);
+    ILCPL_TEST_CHECK(recorded && !recorded.m_value && g_calls == 2);
     const auto null_result = CFunction::bind<&nothing>(catalog).invoke({});
-    CHECK(null_result && null_result.m_value && std::holds_alternative<CNull>(*null_result.m_value));
+    ILCPL_TEST_CHECK(null_result && null_result.m_value && std::holds_alternative<CNull>(*null_result.m_value));
     const auto max = CFunction::bind<&maximum>(catalog).invoke({});
-    CHECK(max && std::get<std::uint64_t>(std::get<CNumber>(*max.m_value).m_storage) ==
+    ILCPL_TEST_CHECK(max && std::get<std::uint64_t>(std::get<CNumber>(*max.m_value).m_storage) ==
                      std::numeric_limits<std::uint64_t>::max());
     const auto twice = CFunction::bind<&CMath::twice>(catalog);
     const std::array<BoundaryValue, 1> fraction{CNumber{1.5L, {}}};
     const auto doubled = twice.invoke(fraction);
-    CHECK(doubled && std::get<long double>(std::get<CNumber>(*doubled.m_value).m_storage) == 3.0L);
+    ILCPL_TEST_CHECK(doubled && std::get<long double>(std::get<CNumber>(*doubled.m_value).m_storage) == 3.0L);
     std::pmr::monotonic_buffer_resource resource;
     CInvocationResult echoed;
     {
         const std::array<BoundaryValue, 1> input{std::pmr::string("hello\0world", 11)};
         echoed = CFunction::bind<&echo>(catalog).invoke(input, {}, &resource);
     }
-    CHECK(echoed && std::get<std::pmr::string>(*echoed.m_value).size() == 11);
-    CHECK(std::get<std::pmr::string>(*echoed.m_value).get_allocator().resource() == &resource);
+    ILCPL_TEST_CHECK(echoed && std::get<std::pmr::string>(*echoed.m_value).size() == 11);
+    ILCPL_TEST_CHECK(std::get<std::pmr::string>(*echoed.m_value).get_allocator().resource() == &resource);
 #if defined(__cpp_exceptions) || defined(_CPPUNWIND)
-    CHECK(CFunction::bind<&throws>(catalog).invoke({}).m_error == InvocationError::NATIVE_EXCEPTION);
+    ILCPL_TEST_CHECK(CFunction::bind<&throws>(catalog).invoke({}).m_error == InvocationError::NATIVE_EXCEPTION);
 #endif
     return 0;
 }

@@ -2,12 +2,12 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::resources;
-#define CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                                 \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                                \
     do {                                                                                           \
         bool caught_bool = false;                                                                  \
         try {                                                                                      \
@@ -15,7 +15,7 @@ using namespace lo6rs::resources;
         } catch (const std::exception&) {                                                          \
             caught_bool = true;                                                                    \
         }                                                                                          \
-        CHECK(caught_bool);                                                                        \
+        LO6RS_TEST_CHECK(caught_bool);                                                                        \
     } while (false)
 struct CImageTag {
     using Dependencies = CDependencies<>;
@@ -80,8 +80,8 @@ struct COwner {
     bool m_bFail = false;
     // Compatibility contract: the historical macro still finds its token-pasted hook.
     void on_m_model_changing(const ModelRef& property, int old, int next) {
-        CHECK(property.index() == old);
-        CHECK(models().count(next) > 0);
+        LO6RS_TEST_CHECK(property.index() == old);
+        LO6RS_TEST_CHECK(models().count(next) > 0);
         if (m_bFail)
             throw std::runtime_error("veto");
         ++m_calls;
@@ -100,76 +100,76 @@ int main() {
     try {
         int loads = 0;
         auto& im = images();
-        CHECK(im.append({"none", "!None"}, [&] {
+        LO6RS_TEST_CHECK(im.append({"none", "!None"}, [&] {
             ++loads;
             return std::make_unique<int>(0);
         }) == 0);
-        CHECK(im.append({"z", "Zebra"}, [] { return std::make_unique<int>(7); }) == 1);
-        CHECK(im.append({"a", "Apple"}, [] { return std::make_unique<int>(8); }) == 2);
+        LO6RS_TEST_CHECK(im.append({"z", "Zebra"}, [] { return std::make_unique<int>(7); }) == 1);
+        LO6RS_TEST_CHECK(im.append({"a", "Apple"}, [] { return std::make_unique<int>(8); }) == 2);
         im.seal();
-        THROWS(im.append({"x", "X"}, [] { return std::make_unique<int>(0); }));
-        CHECK(im.ids() == std::vector<std::int32_t>({0, 2, 1}));
-        CHECK(im.findId("a") == 2 && im.findId("Apple", true) == 2);
+        LO6RS_TEST_THROWS(im.append({"x", "X"}, [] { return std::make_unique<int>(0); }));
+        LO6RS_TEST_CHECK(im.ids() == std::vector<std::int32_t>({0, 2, 1}));
+        LO6RS_TEST_CHECK(im.findId("a") == 2 && im.findId("Apple", true) == 2);
         {
             ImageRef a;
-            CHECK(a.index() == 0 && im.count(0) == 1 && !im.resident(0) && loads == 0);
+            LO6RS_TEST_CHECK(a.index() == 0 && im.count(0) == 1 && !im.resident(0) && loads == 0);
             {
                 auto b = a;
-                CHECK(im.count(0) == 2);
+                LO6RS_TEST_CHECK(im.count(0) == 2);
                 auto c = std::move(b);
-                CHECK(im.count(0) == 2);
+                LO6RS_TEST_CHECK(im.count(0) == 2);
                 auto invalid = b.trySet(-1, [](auto&, int, int) {});
-                CHECK(!invalid.m_bSuccess && invalid.m_error && invalid.m_index == -1);
-                CHECK(*c == 0 && loads == 1);
+                LO6RS_TEST_CHECK(!invalid.m_bSuccess && invalid.m_error && invalid.m_index == -1);
+                LO6RS_TEST_CHECK(*c == 0 && loads == 1);
             }
-            CHECK(im.count(0) == 1 && im.purge() == 0);
+            LO6RS_TEST_CHECK(im.count(0) == 1 && im.purge() == 0);
         }
-        CHECK(im.count(0) == 0 && im.resident(0) && im.purge() == 1 && !im.resident(0));
-        THROWS(im.release(0));
-        CHECK(im.count(0) == 0);
+        LO6RS_TEST_CHECK(im.count(0) == 0 && im.resident(0) && im.purge() == 1 && !im.resident(0));
+        LO6RS_TEST_THROWS(im.release(0));
+        LO6RS_TEST_CHECK(im.count(0) == 0);
         im.preload(0);
-        CHECK(im.count(0) == 0 && loads == 2);
+        LO6RS_TEST_CHECK(im.count(0) == 0 && loads == 2);
         im.purge();
         auto& m = models();
         auto a = m.append({"a", "Alpha"}, [] { return std::make_unique<int>(1); });
         auto b = m.append({"b", "Beta"}, [] { return std::make_unique<int>(2); });
         m.seal();
-        CHECK(m.ids() == std::vector<std::int32_t>({b, a}));
-        THROWS(m.append({"a", "Other"}, [] { return std::make_unique<int>(); }));
+        LO6RS_TEST_CHECK(m.ids() == std::vector<std::int32_t>({b, a}));
+        LO6RS_TEST_THROWS(m.append({"a", "Other"}, [] { return std::make_unique<int>(); }));
         {
             COwner o;
-            CHECK(!o.m_model);
+            LO6RS_TEST_CHECK(!o.m_model);
             o.set(a);
-            CHECK(o.m_model.index() == a && m.count(a) == 1 && !m.resident(a) && o.m_calls == 1);
+            LO6RS_TEST_CHECK(o.m_model.index() == a && m.count(a) == 1 && !m.resident(a) && o.m_calls == 1);
             o.m_bFail = true;
             auto r = o.change(b);
-            CHECK(!r.m_bSuccess && r.m_index == a && r.m_error && m.count(a) == 1 && m.count(b) == 0);
-            THROWS(o.set(b));
+            LO6RS_TEST_CHECK(!r.m_bSuccess && r.m_index == a && r.m_error && m.count(a) == 1 && m.count(b) == 0);
+            LO6RS_TEST_THROWS(o.set(b));
             o.m_bFail = false;
             {
                 ModelRef other(b);
                 o.copyFrom(other);
-                CHECK(m.count(b) == 2 && m.count(a) == 0);
+                LO6RS_TEST_CHECK(m.count(b) == 2 && m.count(a) == 0);
             }
-            CHECK(m.count(b) == 1);
-            THROWS(m.erase(b));
+            LO6RS_TEST_CHECK(m.count(b) == 1);
+            LO6RS_TEST_THROWS(m.erase(b));
             o.set(b);
-            CHECK(o.m_calls == 2);
+            LO6RS_TEST_CHECK(o.m_calls == 2);
         }
         m.erase(b);
-        CHECK(!m.validId(b) && m.deleted(b) && m.count(b) == DELETED_REFCOUNT);
-        THROWS(m.retain(b));
-        THROWS(m.release(b));
-        THROWS(m.findId("b"));
+        LO6RS_TEST_CHECK(!m.validId(b) && m.deleted(b) && m.count(b) == DELETED_REFCOUNT);
+        LO6RS_TEST_THROWS(m.retain(b));
+        LO6RS_TEST_THROWS(m.release(b));
+        LO6RS_TEST_THROWS(m.findId("b"));
         auto c = m.append({"b", "Beta"}, [] { return std::make_unique<int>(3); });
-        CHECK(c == b && m.ids() == std::vector<std::int32_t>({c, a}));
+        LO6RS_TEST_CHECK(c == b && m.ids() == std::vector<std::int32_t>({c, a}));
         auto broken = m.append({"bad", "Bad"}, []() -> std::unique_ptr<int> {
             throw std::runtime_error("load error");
         });
         {
             ModelRef r(broken);
-            THROWS(*r);
-            CHECK(m.count(broken) == 1 && !m.resident(broken));
+            LO6RS_TEST_THROWS(*r);
+            LO6RS_TEST_CHECK(m.count(broken) == 1 && !m.resident(broken));
         }
         {
             bool fail_bool = false;
@@ -180,52 +180,52 @@ int main() {
             auto other = rollback.append({"other", "Other"}, loader);
             rollback.erase(old);
             fail_bool = true;
-            THROWS(rollback.append({"fresh", "Fresh"}, loader));
-            CHECK(rollback.extent() == 2 && rollback.ids() == std::vector<std::int32_t>{other});
-            THROWS(rollback.findId("fresh"));
-            THROWS(rollback.findCanonicalId("Fresh"));
-            THROWS(rollback.append({"new_alias", "Old"}, loader));
-            CHECK(rollback.deleted(old) && rollback.count(old) == DELETED_REFCOUNT &&
+            LO6RS_TEST_THROWS(rollback.append({"fresh", "Fresh"}, loader));
+            LO6RS_TEST_CHECK(rollback.extent() == 2 && rollback.ids() == std::vector<std::int32_t>{other});
+            LO6RS_TEST_THROWS(rollback.findId("fresh"));
+            LO6RS_TEST_THROWS(rollback.findCanonicalId("Fresh"));
+            LO6RS_TEST_THROWS(rollback.append({"new_alias", "Old"}, loader));
+            LO6RS_TEST_CHECK(rollback.deleted(old) && rollback.count(old) == DELETED_REFCOUNT &&
                   rollback.extent() == 2 && rollback.ids() == std::vector<std::int32_t>{other});
-            THROWS(rollback.findCanonicalId("Old"));
-            THROWS(rollback.findId("new_alias"));
+            LO6RS_TEST_THROWS(rollback.findCanonicalId("Old"));
+            LO6RS_TEST_THROWS(rollback.findId("new_alias"));
             fail_bool = false;
-            CHECK(rollback.append({"new_alias", "Old"}, loader) == old);
-            CHECK(rollback.ids() == std::vector<std::int32_t>({old, other}));
-            CHECK(rollback.append({"fresh", "Fresh"}, loader) == 2);
-            CHECK(rollback.ids() == std::vector<std::int32_t>({2, old, other}));
+            LO6RS_TEST_CHECK(rollback.append({"new_alias", "Old"}, loader) == old);
+            LO6RS_TEST_CHECK(rollback.ids() == std::vector<std::int32_t>({old, other}));
+            LO6RS_TEST_CHECK(rollback.append({"fresh", "Fresh"}, loader) == 2);
+            LO6RS_TEST_CHECK(rollback.ids() == std::vector<std::int32_t>({2, old, other}));
         }
         // A borrow retains the slot, not shared ownership of the payload.
         // It is independent of a ResourceIndex that can subsequently change.
         {
             ModelRef source(a);
             auto hold = source.borrow();
-            CHECK(m.count(a) == 2 && *hold == 1);
-            CHECK(source.trySet(c, [](auto&, int, int) {}).m_bSuccess);
-            CHECK(m.count(a) == 1 && m.count(c) == 1);
-            CHECK(m.purge() == 0 && *hold == 1);
-            THROWS(m.erase(a));
+            LO6RS_TEST_CHECK(m.count(a) == 2 && *hold == 1);
+            LO6RS_TEST_CHECK(source.trySet(c, [](auto&, int, int) {}).m_bSuccess);
+            LO6RS_TEST_CHECK(m.count(a) == 1 && m.count(c) == 1);
+            LO6RS_TEST_CHECK(m.purge() == 0 && *hold == 1);
+            LO6RS_TEST_THROWS(m.erase(a));
             auto moved = std::move(hold);
-            CHECK(!hold && moved && *moved == 1 && m.count(a) == 1);
-            THROWS(hold.get());
+            LO6RS_TEST_CHECK(!hold && moved && *moved == 1 && m.count(a) == 1);
+            LO6RS_TEST_THROWS(hold.get());
         }
-        CHECK(m.count(a) == 0 && m.purge() == 1 && !m.resident(a));
+        LO6RS_TEST_CHECK(m.count(a) == 0 && m.purge() == 1 && !m.resident(a));
         {
             auto hold = m.borrow(a);
-            CHECK(m.count(a) == 1 && *hold == 1);
-            CHECK(m.purge() == 0);
+            LO6RS_TEST_CHECK(m.count(a) == 1 && *hold == 1);
+            LO6RS_TEST_CHECK(m.purge() == 0);
             static_assert(!std::is_copy_constructible_v<decltype(hold)>);
         }
-        CHECK(m.count(a) == 0 && m.purge() == 1);
-        THROWS(m.borrow(broken));
-        CHECK(m.count(broken) == 0 && !m.resident(broken));
-        THROWS(m.borrow(-1));
+        LO6RS_TEST_CHECK(m.count(a) == 0 && m.purge() == 1);
+        LO6RS_TEST_THROWS(m.borrow(broken));
+        LO6RS_TEST_CHECK(m.count(broken) == 0 && !m.resident(broken));
+        LO6RS_TEST_THROWS(m.borrow(-1));
         {
             ModelRef empty;
-            THROWS(empty.borrow());
+            LO6RS_TEST_THROWS(empty.borrow());
         }
         CMasterResourceList master(m, im);
-        CHECK(master.order()[0] == &im && master.order()[1] == &m);
+        LO6RS_TEST_CHECK(master.order()[0] == &im && master.order()[1] == &m);
         auto& cy = cycles();
         cy.append({"zero", "Zero"}, [] {
             auto p_ptr = std::make_unique<CCycle>();
@@ -242,15 +242,15 @@ int main() {
             CycleRef root(0);
             cy.preload(0);
             cy.preload(1);
-            CHECK(cy.count(0) == 2 && cy.count(1) == 1 && cy.purge() == 0);
+            LO6RS_TEST_CHECK(cy.count(0) == 2 && cy.count(1) == 1 && cy.purge() == 0);
         }
         {
             auto hold = cy.borrow(0);
-            CHECK(cy.count(0) == 2 && cy.purge() == 0);
-            CHECK(hold->m_links.size() == 1);
+            LO6RS_TEST_CHECK(cy.count(0) == 2 && cy.purge() == 0);
+            LO6RS_TEST_CHECK(hold->m_links.size() == 1);
         }
-        CHECK(cy.count(0) == 1 && cy.count(1) == 1);
-        CHECK(cy.purge() == 2 && cy.count(0) == 0 && cy.count(1) == 0 && !cy.resident(0) &&
+        LO6RS_TEST_CHECK(cy.count(0) == 1 && cy.count(1) == 1);
+        LO6RS_TEST_CHECK(cy.purge() == 2 && cy.count(0) == 0 && cy.count(1) == 0 && !cy.resident(0) &&
               !cy.resident(1));
         // Matching tags do not make two distinct catalog instances a single list.
         Cycles impostor({"impostor", "Impostor"}, [](const CCycle&, const Cycles::Visit&) {});
@@ -259,8 +259,8 @@ int main() {
             impostor.preload(0);
             return std::make_unique<CCycle>();
         });
-        THROWS(cy.preload(cross));
-        CHECK(!cy.resident(cross) && !impostor.resident(0));
+        LO6RS_TEST_THROWS(cy.preload(cross));
+        LO6RS_TEST_CHECK(!cy.resident(cross) && !impostor.resident(0));
         std::cout << "catalogs PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

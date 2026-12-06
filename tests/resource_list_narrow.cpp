@@ -20,8 +20,8 @@ CList<int>& ordinary() {
     static CList<int> list({"ordinary", "Ordinary"});
     return list;
 }
-void check(bool condition) {
-    if (!condition)
+void check(bool condition_bool) {
+    if (!condition_bool)
         throw std::runtime_error("narrow resource/list contract failed");
 }
 template <class F> void reject(F action) {
@@ -40,13 +40,13 @@ int main() try {
     values.erase(one);
     reject([&] { (void)values.find("one"); });
     check(values.findId("Two", true) == two.value());
-    auto descriptor = list_item_type(&ordinary, false);
+    auto descriptor_ptr = list_item_type(&ordinary, false);
     serialization::CContext context;
-    for (auto f : serialization::formats()) {
+    for (auto f_ptr : serialization::formats()) {
         std::stringstream bytes;
-        descriptor->write(bytes, &two, *f, context);
+        descriptor_ptr->write(bytes, &two, *f_ptr, context);
         decltype(two) decoded;
-        descriptor->read(bytes, &decoded, *f, context);
+        descriptor_ptr->read(bytes, &decoded, *f_ptr, context);
         check(decoded == two);
     }
     auto& assets = catalog();

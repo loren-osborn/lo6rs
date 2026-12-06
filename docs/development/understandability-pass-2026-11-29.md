@@ -1,5 +1,7 @@
 # Understandability pass: findings and verification
 
+> Historical record: native identifiers in older examples and quoted findings refer to the source revision being discussed. For current C++ spellings, see the [shared coding standard](coding-style.md) and current API guides. Persistent file and script names are unchanged by the C++ naming migration.
+
 This record summarizes the repository-wide understandability work performed on
 2026-11-29. Read it when reviewing the structural decisions, source-size
 exceptions, or verification evidence for this pass.

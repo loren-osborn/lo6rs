@@ -8,7 +8,7 @@
 #endif
 #endif
 
-#define CHECK(...)                                                                                 \
+#define ILCPL_TEST_CHECK(...)                                                                                 \
     do {                                                                                           \
         if (!(__VA_ARGS__)) {                                                                      \
             std::fprintf(stderr, "native object function check failed at %d: %s\n", __LINE__,      \
@@ -64,44 +64,44 @@ int main() {
     const auto ptr = CFunction::bind<&pointer>(types);
     const auto copier = CFunction::bind<&copy>(types);
     const auto writer = CFunction::bind<&output>(types);
-    CHECK(getter.signature().m_bIsNoexcept &&
+    ILCPL_TEST_CHECK(getter.signature().m_bIsNoexcept &&
           getter.signature().m_parameters[0].m_pType->id() == type_id<const CBase&>());
     const std::array<BoundaryValue, 1> arg{handle};
-    CHECK(getter.invoke(objects, arg).m_error == InvocationError::ARGUMENT_CONVERSION && g_calls == 0);
+    ILCPL_TEST_CHECK(getter.invoke(objects, arg).m_error == InvocationError::ARGUMENT_CONVERSION && g_calls == 0);
     objects.registerBase<CDerived, CBase>();
-    CHECK(getter.invoke(arg).m_error == InvocationError::MISSING_OBJECT_REGISTRY && g_calls == 0);
-    CHECK(result_int(getter.invoke(objects, arg)) == 7 && g_calls == 1);
-    CHECK(result_int(ptr.invoke(objects, std::array<BoundaryValue, 1>{CNull{}})) == -1);
-    CHECK(result_int(ptr.invoke(objects, arg)) == 7);
+    ILCPL_TEST_CHECK(getter.invoke(arg).m_error == InvocationError::MISSING_OBJECT_REGISTRY && g_calls == 0);
+    ILCPL_TEST_CHECK(result_int(getter.invoke(objects, arg)) == 7 && g_calls == 1);
+    ILCPL_TEST_CHECK(result_int(ptr.invoke(objects, std::array<BoundaryValue, 1>{CNull{}})) == -1);
+    ILCPL_TEST_CHECK(result_int(ptr.invoke(objects, arg)) == 7);
     const BoundaryValue n = CNumber{std::int64_t{11}, {}};
-    CHECK(setter.invoke(objects, std::array<BoundaryValue, 2>{handle, n}));
-    CHECK(handle.get<CDerived>()->m_value == 11);
+    ILCPL_TEST_CHECK(setter.invoke(objects, std::array<BoundaryValue, 2>{handle, n}));
+    ILCPL_TEST_CHECK(handle.get<CDerived>()->m_value == 11);
     const auto before = g_calls;
-    CHECK(
+    ILCPL_TEST_CHECK(
         setter.invoke(objects, std::array<BoundaryValue, 2>{handle.asConst(), n}).m_argumentIndex ==
         0);
-    CHECK(setter.invoke(objects, std::array<BoundaryValue, 2>{handle, CNull{}}).m_argumentIndex == 1);
-    CHECK(setter.invoke(objects, arg).m_error == InvocationError::WRONG_ARITY);
-    CHECK(g_calls == before);
+    ILCPL_TEST_CHECK(setter.invoke(objects, std::array<BoundaryValue, 2>{handle, CNull{}}).m_argumentIndex == 1);
+    ILCPL_TEST_CHECK(setter.invoke(objects, arg).m_error == InvocationError::WRONG_ARITY);
+    ILCPL_TEST_CHECK(g_calls == before);
     auto copied = copier.invoke(objects, arg);
-    CHECK(copied && copied.m_value);
+    ILCPL_TEST_CHECK(copied && copied.m_value);
     auto result = std::get<CObjectHandle>(*copied.m_value);
-    CHECK(result.id() != handle.id() && result.get<CBase>()->m_value == 12 &&
+    ILCPL_TEST_CHECK(result.id() != handle.id() && result.get<CBase>()->m_value == 12 &&
           handle.get<CDerived>()->m_value == 11);
     auto cell = objects.make<int>(0);
-    CHECK(writer.invoke(objects, std::array<BoundaryValue, 2>{handle, cell}));
-    CHECK(*cell.get<int>() == 11);
+    ILCPL_TEST_CHECK(writer.invoke(objects, std::array<BoundaryValue, 2>{handle, cell}));
+    ILCPL_TEST_CHECK(*cell.get<int>() == 11);
     const std::array<COverloadCandidate, 2> candidates{
         {{getter}, {CFunction::bind<&read_derived>(types)}}};
-    CHECK(result_int(invoke_overload(objects, candidates, arg).m_invocation) == 12);
+    ILCPL_TEST_CHECK(result_int(invoke_overload(objects, candidates, arg).m_invocation) == 12);
     const std::array<COverloadCandidate, 1> defaults{
         {{setter, std::span<const BoundaryValue>(&n, 1)}}};
     handle.get<CDerived>()->m_value = 0;
-    CHECK(invoke_overload(objects, defaults, arg));
-    CHECK(handle.get<CDerived>()->m_value == 11);
+    ILCPL_TEST_CHECK(invoke_overload(objects, defaults, arg));
+    ILCPL_TEST_CHECK(handle.get<CDerived>()->m_value == 11);
     CBase external;
     auto borrowed = objects.borrow(external);
-    CHECK(objects.invalidate(borrowed));
-    CHECK(!getter.invoke(objects, std::array<BoundaryValue, 1>{borrowed}));
+    ILCPL_TEST_CHECK(objects.invalidate(borrowed));
+    ILCPL_TEST_CHECK(!getter.invoke(objects, std::array<BoundaryValue, 1>{borrowed}));
     return 0;
 }

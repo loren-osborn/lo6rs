@@ -682,11 +682,11 @@ inline bool CBinding::exposeSharedState(std::shared_ptr<CSharedState> state_ptr,
     if (napi_create_object(env_ptr, &object_ptr) != napi_ok)
         return false;
     enum class Operation { GET, SET, ERASE, TAKE };
-    constexpr std::pair<const char*, Operation> operations[] = {{"get", Operation::GET},
+    constexpr std::pair<const char*, Operation> OPERATIONS[] = {{"get", Operation::GET},
                                                                 {"set", Operation::SET},
                                                                 {"erase", Operation::ERASE},
                                                                 {"take", Operation::TAKE}};
-    for (const auto& [name, operation] : operations) {
+    for (const auto& [name, operation] : OPERATIONS) {
         auto callable = make_callable([state_ptr, operation](
                                           std::span<const BoundaryValue> args,
                                           std::pmr::memory_resource* resource_ptr) -> CInvocationResult {

@@ -47,24 +47,24 @@ LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
 int main() {
     using namespace lo6rs;
     using namespace lo6rs::serialization;
-    auto builder = std::make_unique<CRuntimeDefinedClass>(
+    auto builder_ptr = std::make_unique<CRuntimeDefinedClass>(
         CName{"hunter", "Hunter"}, &CObject::staticClassInfo());
-    builder->addRuntimeProperty(CName{"aggression", "Aggression"},
+    builder_ptr->addRuntimeProperty(CName{"aggression", "Aggression"},
                                   integer_type<int>(1, 9, 4));
-    const auto* cls = builder.get();
-    register_runtime_class(std::move(builder));
-    auto original = cls->create();
-    const auto& prop = cls->property("aggression");
-    assert(prop.isRuntime() && prop.get<int>(*original) == 4);
+    const auto* cls_ptr = builder_ptr.get();
+    register_runtime_class(std::move(builder_ptr));
+    auto original_ptr = cls_ptr->create();
+    const auto& prop = cls_ptr->property("aggression");
+    assert(prop.isRuntime() && prop.get<int>(*original_ptr) == 4);
     editor::CSession edit;
-    edit.select(*original);
+    edit.select(*original_ptr);
     edit.edit("aggression", 7);
-    assert(prop.get<int>(*original) == 7);
+    assert(prop.get<int>(*original_ptr) == 7);
     assert(edit.undo());
-    assert(prop.get<int>(*original) == 4);
-    auto copy = dynamic_cast<const CRuntimeDefinedObject&>(*original);
+    assert(prop.get<int>(*original_ptr) == 4);
+    auto copy = dynamic_cast<const CRuntimeDefinedObject&>(*original_ptr);
     prop.set(copy, 6);
-    assert(prop.get<int>(*original) == 4);
+    assert(prop.get<int>(*original_ptr) == 4);
     std::stringstream stream;
     write_graph(stream, copy, format<CText>());
     auto graph = read_graph_strict(stream, format<CText>());
@@ -85,12 +85,12 @@ For virtual extension points, declare their signatures once after the ordinary
 properties and non-extensible methods:
 
 ```cpp
-struct Behavior : lo6rs::CObject {
+struct CBehavior : lo6rs::CObject {
     virtual int score(int energy) const = 0;
     virtual int baseline() const { return 2; }
-    LO6RS_DECLARE_CLASS(Behavior, lo6rs::CObject);
+    LO6RS_DECLARE_CLASS(CBehavior, lo6rs::CObject);
 };
-LO6RS_BEGIN_CLASS(Behavior, "Behavior")
+LO6RS_BEGIN_CLASS_NAMED(CBehavior, "Behavior", "Behavior")
 #define DEFINE_EACH_METHOD_FOR_LO6RS(X) \
     X(required, int, score, "score", (int energy), const, (energy), "Score", \
       { (void)energy; throw std::runtime_error("unknown score"); }, \
@@ -139,17 +139,17 @@ translation unit**, make the signature list header-visible **once**, after
 the complete native class definition, at global namespace scope:
 
 ```cpp
-#define BEHAVIOR_METHODS(X) \
+#define LO6RS_BEHAVIOR_METHODS(X) \
     X(required, int, score, "score", (int energy), const, (energy), "Score", \
       { (void)energy; throw std::runtime_error("unknown score"); }, \
       lo6rs::integer_type<int>(), lo6rs::integer_type<int>()) \
     X(fallback_allowed, int, baseline, "baseline", (), const, (), "Baseline", \
       { return Lo6rsSelf::baseline(); }, lo6rs::integer_type<int>())
-LO6RS_DECLARE_INHERITABLE_METHODS(Behavior, BEHAVIOR_METHODS)
-#undef BEHAVIOR_METHODS
+LO6RS_DECLARE_INHERITABLE_METHODS(CBehavior, LO6RS_BEHAVIOR_METHODS)
+#undef LO6RS_BEHAVIOR_METHODS
 ```
 
-This is an **alternative** to the scoped list for `Behavior`, not a second
+This is an **alternative** to the scoped list for `CBehavior`, not a second
 registration. Use the usual `LO6RS_BEGIN_CLASS`/`LO6RS_END_CLASS()` pair in its
 implementation file, without repeating those methods. The specialization macro
 must appear at global namespace scope, after the complete class (a qualified
@@ -296,11 +296,11 @@ LO6RS_DEFINE_DEFAULT_ALLOCATOR()
 LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
 using namespace lo6rs;
 
-struct Behavior : CObject {
+struct CBehavior : CObject {
     virtual int decide(int energy) const = 0;
-    LO6RS_DECLARE_CLASS(Behavior, CObject);
+    LO6RS_DECLARE_CLASS(CBehavior, CObject);
 };
-LO6RS_BEGIN_CLASS(Behavior, "Behavior")
+LO6RS_BEGIN_CLASS_NAMED(CBehavior, "Behavior", "Behavior")
 #define DEFINE_EACH_METHOD_FOR_LO6RS(X) \
     X(required, int, decide, "decide", (int energy), const, (energy), "Decide", \
       { (void)energy; throw std::runtime_error("unresolved behavior"); }, \
@@ -309,18 +309,18 @@ LO6RS_END_CLASS()
 #undef DEFINE_EACH_METHOD_FOR_LO6RS
 
 int main() {
-    auto cls = std::make_unique<CRuntimeDefinedClass>(
-        CName{"hunter", "Hunter"}, &Behavior::staticClassInfo());
-    cls->addRuntimeProperty(CName{"factor", "Factor"}, integer_type<int>(1, 10, 3));
-    cls->implementMethod("decide", [](CObjectView self, const std::vector<lo6rs::memory::any>& args) {
+    auto cls_ptr = std::make_unique<CRuntimeDefinedClass>(
+        CName{"hunter", "Hunter"}, &CBehavior::staticClassInfo());
+    cls_ptr->addRuntimeProperty(CName{"factor", "Factor"}, integer_type<int>(1, 10, 3));
+    cls_ptr->implementMethod("decide", [](CObjectView self, const std::vector<lo6rs::memory::any>& args) {
         const auto& obj = self.read();
         return lo6rs::memory::any(obj.classInfo().property("factor").get<int>(obj) *
                         lo6rs::memory::any_cast<int>(args.at(0)));
     });
-    const auto* descriptor = cls.get();
-    register_runtime_class(std::move(cls));
-    auto object = descriptor->create();
-    const auto& behavior = dynamic_cast<const Behavior&>(*object);
+    const auto* descriptor_ptr = cls_ptr.get();
+    register_runtime_class(std::move(cls_ptr));
+    auto object_ptr = descriptor_ptr->create();
+    const auto& behavior = dynamic_cast<const CBehavior&>(*object_ptr);
     assert(behavior.decide(4) == 12);
 }
 ```
@@ -376,7 +376,7 @@ semantic type, allowed range, default, virtual behavior or resource dependencies
 The application chooses how to locate **trusted definitions**. LO6RS does not
 execute code, load a library, or interpret a filename supplied by a save file.
 
-The following **exceptional, low-level** example illustrates explicitly supplied compiled storage, not the normal generated bridge workflow. It assumes a reflected native `Behavior` base and a compiled
+The following **exceptional, low-level** example illustrates explicitly supplied compiled storage, not the normal generated bridge workflow. It assumes a reflected native `CBehavior` base and a compiled
 concrete `Bridge : Behavior` that contains an `int weight` member, accepts a
 `const CClassInfo&` in its constructor, and overrides `classInfo()` to return
 that exact descriptor. See `tests/runtime_classes.cpp` for complete compilable
@@ -387,13 +387,13 @@ using namespace lo6rs;
 using namespace lo6rs::serialization;
 
 const CClassInfo& define_weighted_behavior() {
-    auto info = std::make_unique<CClassInfo>(
+    auto info_ptr = std::make_unique<CClassInfo>(
         CName{"weightedBehavior", "Weighted Behavior"},
-        &Behavior::staticClassInfo());
-    info->addProperty(CName{"weight", "Weight"}, &Bridge::weight,
+        &CBehavior::staticClassInfo());
+    info_ptr->addProperty(CName{"weight", "Weight"}, &CBridge::m_weight,
                        integer_type<int>(1, 9, 4));
-    return register_runtime_class(std::move(info), [](const CClassInfo& cls) {
-        return std::make_unique<Bridge>(cls);
+    return register_runtime_class(std::move(info_ptr), [](const CClassInfo& cls) {
+        return std::make_unique<CBridge>(cls);
     });
 }
 
@@ -446,8 +446,8 @@ auto graph = read_graph_strict(input, format<CText>(), options);
    human-readable from programmatic names. It can register classes, including
    required parent classes, or decline. It must not assume the input is trusted.
 3. The reader resolves the staged classes again and checks constructibility and
-   `allow_graph_class` for known classes before constructing any graph instance.
-   The callback is not called during writing. `allow_graph_class` authorizes
+   `m_allowGraphClass` for known classes before constructing any graph instance.
+   The callback is not called during writing. `m_allowGraphClass` authorizes
    instance construction, **not** execution of the definition-loading callback;
    the application must independently restrict what the callback will load.
 4. Still-unresolved names follow the existing strict rejection or compatible

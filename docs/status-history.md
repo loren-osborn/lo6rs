@@ -1,5 +1,7 @@
 # Historical implementation status snapshots
 
+> Historical record: native identifiers in older examples and quoted findings refer to the source revision being discussed. For current C++ spellings, see the [shared coding standard](development/coding-style.md) and current API guides. Persistent file and script names are unchanged by the C++ naming migration.
+
 This archive preserves the full implementation-status document from checkpoint
 17 (`d632c0b`). Statements such as “current”, “latest” and “outstanding” below
 refer to the time each original entry was written, not the current repository.

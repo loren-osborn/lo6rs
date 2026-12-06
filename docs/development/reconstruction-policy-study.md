@@ -1,5 +1,7 @@
 # Reconstruction policies: streaming, identities and ownership
 
+> Historical record: native identifiers in older examples and quoted findings refer to the source revision being discussed. For current C++ spellings, see the [shared coding standard](coding-style.md) and current API guides. Persistent file and script names are unchanged by the C++ naming migration.
+
 This note records the design investigation following checkpoints 09–10. Read
 it before changing the graph/tree scheduling or identity mechanisms. The goal
 is to preserve existing formats and safety contracts while permitting historical

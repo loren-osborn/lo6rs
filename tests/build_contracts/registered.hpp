@@ -2,11 +2,11 @@
 #include "custom.hpp"
 namespace sample {
 struct CParent : lo6rs::CObject {
-    CCustom value{17};
+    CCustom m_value{17};
     LO6RS_DECLARE_CLASS(CParent, lo6rs::CObject);
 };
 struct CChild : CParent {
-    int member = 9;
+    int m_member = 9;
     LO6RS_DECLARE_CLASS(CChild, CParent);
 };
 struct CArchiveOnly : lo6rs::CObject {

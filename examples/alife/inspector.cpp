@@ -45,17 +45,17 @@ void inspect_object(CGame& game, CObject& object, std::istream& in, std::ostream
                 out << ' ' << value;
             out << '\n';
         }
-        if (auto wall = dynamic_cast<CWall*>(&object)) {
-            out << "Prototype " << wall->m_wallType.name().m_programmatic << " (shared, read-only)\n";
-            prototype(*wall->m_wallType);
+        if (auto wall_ptr = dynamic_cast<CWall*>(&object)) {
+            out << "Prototype " << wall_ptr->m_wallType.name().m_programmatic << " (shared, read-only)\n";
+            prototype(*wall_ptr->m_wallType);
             out << "Wall type choices:";
             for (auto index : wall_types().ids())
                 out << ' ' << wall_types().itemName(index).m_human;
             out << '\n';
         }
-        if (auto c = dynamic_cast<CCreature*>(&object)) {
-            out << "Prototype " << c->m_livingType.name().m_programmatic << " (shared, read-only)\n";
-            prototype(*c->m_livingType);
+        if (auto c_ptr = dynamic_cast<CCreature*>(&object)) {
+            out << "Prototype " << c_ptr->m_livingType.name().m_programmatic << " (shared, read-only)\n";
+            prototype(*c_ptr->m_livingType);
             out << "Living type choices:";
             for (auto index : living_types().ids())
                 out << ' ' << living_types().itemName(index).m_human;

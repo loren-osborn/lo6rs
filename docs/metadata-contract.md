@@ -45,19 +45,19 @@ const CMetadataSchema& lo6rs::application_metadata_schema() {
     return schema;
 }
 
-struct Example : CObject {
-    int length = 7;
-    LO6RS_DECLARE_CLASS(Example, CObject);
+struct CExample : CObject {
+    int m_length = 7;
+    LO6RS_DECLARE_CLASS(CExample, CObject);
 };
-LO6RS_BEGIN_CLASS(Example, "Example")
+LO6RS_BEGIN_CLASS_NAMED(CExample, "Example", "Example")
     LO6RS_CLASS_METADATA("version", 1);
-    LO6RS_PROPERTY(length, "Length", integer_type<int>(0, 100));
-    LO6RS_PROPERTY_METADATA(length, "priority", 4);
-    LO6RS_PROPERTY_METADATA(length, "units", std::string("cm"));
+    LO6RS_PROPERTY_NAMED(m_length, "length", "Length", integer_type<int>(0, 100));
+    LO6RS_PROPERTY_METADATA_NAMED("length", "priority", 4);
+    LO6RS_PROPERTY_METADATA_NAMED("length", "units", std::string("cm"));
 LO6RS_END_CLASS()
 
 int main() {
-    const auto& cls = Example::staticClassInfo();
+    const auto& cls = CExample::staticClassInfo();
     const auto& length = cls.property("length");
     std::cout << lo6rs::memory::any_cast<int>(cls.metadata("version").m_value) << '\n';
     std::cout << lo6rs::memory::any_cast<std::string>(length.metadata("units").m_value) << '\n';

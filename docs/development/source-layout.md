@@ -144,7 +144,7 @@ incompatible recovery factories fail before dereference or publication.
 class-wide base constraints and retained recovery instances. Its Context
 callbacks borrow the session, so copies of Context must not outlive it.
 `graph/read.hpp` is the public entry and validated-plan dispatch boundary.
-`graph/read_session.hpp` owns the single-use `GraphReadSession`: its private
+`graph/read_session.hpp` owns the single-use `CGraphReadSession`: its private
 Context, record directory, logical identity index, unpublished population,
 unknown-base constraints and native rollback snapshots. Its callbacks capture
 that session rather than a collection of unrelated local variables. Its
@@ -168,18 +168,18 @@ ID-bearing trees without changing the topology rules.
 
 ### Context lifetimes and graph representation selection
 
-The public `Context` is still an aggregate with the same value members. The
+The public `CContext` is still an aggregate with the same value members. The
 initial architectural separation is behavioral: caller options remain on the
 compatibility facade; `detail/reconstruction_context.hpp` creates a private
 read copy for population finalization and rejects active traversal at document
-entry; `Context::at_field`, `nested` and `sequence_element` scope location.
+entry; `CContext::atField`, `nested` and `sequenceElement` scope location.
 Named predicates distinguish external bindings, traversal services, borrowed
 physical representation services, and the request for recovery. In particular,
-opaque read provenance uses `has_read_identity_context()`, not the broader
+opaque read provenance uses `hasReadIdentityContext()`, not the broader
 independent-document guard. A write-side binding alone does not mark opaque
 read evidence as graph-dependent.
 
-`graph/options.hpp` resolves a `GraphOperationPlan` exactly once before graph
+`graph/options.hpp` resolves a `CGraphOperationPlan` exactly once before graph
 envelope I/O or class construction. Configured Binary resolves it before
 reading the outer transport and passes the same plan to `read_graph_with_plan`;
 no component mode is queried again after section parsing. The plan owns only a
@@ -191,16 +191,16 @@ rules are:
 
 | Envelope | Selector | Read bodies | Explicit table-ID staging budget |
 |---|---|---|---|
-| Inline definitions | `Format::inline_graph` | Staged | Separate inline-header budget, not table-ID budget |
+| Inline definitions | `CFormat::m_pInlineGraph` | Staged | Separate inline-header budget, not table-ID budget |
 | Positional table | Ordinary count-bearing grammar | Streamed | Existing positional encoding |
-| Format records | Paired `graph_envelope_read/write` | Staged | Yes |
-| Component records | `stream_graph_envelope`, staged mode | Staged | Yes |
-| Component streamed | `stream_graph_envelope`, streamed mode | Streamed | Existing streamed encoding |
+| Format records | Paired `graphEnvelopeRead/graphEnvelopeWrite` | Staged | Yes |
+| Component records | `m_pStreamGraphEnvelope`, staged mode | Staged | Yes |
+| Component streamed | `m_pStreamGraphEnvelope`, streamed mode | Streamed | Existing streamed encoding |
 
 A compiled envelope component conflicts with an inline or format-defined
 record envelope; reject it rather than silently choose a winner. A count-free
 grammar without a compatible envelope is rejected. A format-defined identity
-allocator selects `format_defined`; selecting it without an allocator is
+allocator selects `FORMAT_DEFINED`; selecting it without an allocator is
 invalid. The plan does not choose pointer ownership, change class preflight,
 or remove the existing staged reader's forward-reference support. Record
 acquisition and staged byte validation stay in `graph/records.hpp`; physical
@@ -209,10 +209,10 @@ normalization of the existing graph execution path, not a new general-purpose
 format hierarchy.
 
 The compiled stream and Binary format classes each have a private, non-movable
-`Operation` that owns the physical session and its borrowing Context copy.
+`COperation` that owns the physical session and its borrowing `CContext` copy.
 The copy is destroyed before its services. Binary inspection intentionally
 uses a separate unbound context because it does not reconstruct native objects.
-Native `GraphReadSession` owns its traversal state; the tree reader already has
+Native `CGraphReadSession` owns its traversal state; the tree reader already has
 its own scoped session. Context maps remain value members for consumers and
 nested copies: do not replace them by shared mutable maps merely to reduce
 allocations. No allocation improvement is claimed. Continue the bounded
@@ -254,7 +254,7 @@ borrowed object bindings, semantic conversions and reflected operations;
 structural conversion and the numeric type inventory are separate internal
 components. The value header and numeric helper compile without native class
 publication or a selected format inventory. There is no SDK requirement.
-`Session` owns its registries; copying it does not leave conversions bound to
+`CSession` owns its registries; copying it does not leave conversions bound to
 the original session's object table. Adapters borrow or own a Session without
 transferring native object ownership. `script_class_declarations.hpp`
 interprets positional protocol records in one place and separately assembles
@@ -273,10 +273,10 @@ when changing one.
 
 Duktape and Node/V8 share the wrapper script in `src/script_bootstrap.hpp`
 and the native side of that protocol in `src/script/javascript_bridge.hpp`.
-The private `JavaScriptBridge` owns or borrows a `Session`, assigns list wrapper
+The private `CJavaScriptBridge` owns or borrows a `CSession`, assigns list wrapper
 IDs, validates names and numeric tokens, and dispatches
 reflected operations with common arity checks. It receives SDK-specific argument
-readers and returns either a `Value` or a `Description`; no JavaScript engine
+readers and returns either a `CValue` or a `CDescription`; no JavaScript engine
 handle crosses the shared bridge. `src/script/host_callables.hpp` owns the
 append-only registration and lazy argument decoding/invocation contract for
 all three adapters. Registered callables are invoked in place; references
@@ -294,7 +294,7 @@ inside a callback.
 - `src/lua.cpp`: Lua userdata marshaling, dispatch and retained roots.
   `src/script/lua_api.hpp` owns Lua stack/protected-call and raw-global
   primitives; `lua_bootstrap.hpp` contains the Lua wrapper script. The
-  language-neutral `Session` remains the common semantic interface; the
+  language-neutral `CSession` remains the common semantic interface; the
   JavaScript wire protocol is not imposed on Lua.
 
 The bridge is source-private, not part of the installed core API. Use

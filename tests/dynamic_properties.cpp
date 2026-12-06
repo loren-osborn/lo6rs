@@ -2,12 +2,12 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-#define CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                                 \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                                \
     do {                                                                                           \
         bool caught_bool = false;                                                                       \
         try {                                                                                      \
@@ -15,7 +15,7 @@ using namespace lo6rs::serialization;
         } catch (const std::exception&) {                                                          \
             caught_bool = true;                                                                         \
         }                                                                                          \
-        CHECK(caught_bool);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                                             \
     } while (false)
 struct CLeaf : CObject {
     int m_n = 0;
@@ -48,9 +48,9 @@ LO6RS_END_CLASS()
 int main() {
     try {
         CRoot r;
-        CHECK(!dynamic_property_schema());
-        THROWS(r.addDynamicProperty("Label", "string", std::string("disabled")));
-        CHECK(r.dynamicProperties().empty());
+        LO6RS_TEST_CHECK(!dynamic_property_schema());
+        LO6RS_TEST_THROWS(r.addDynamicProperty("Label", "string", std::string("disabled")));
+        LO6RS_TEST_CHECK(r.dynamicProperties().empty());
         {
             std::ostringstream normal;
             write_object(normal, r, format<CText>());
@@ -59,12 +59,12 @@ int main() {
             CContext ignoring;
             ignoring.m_unknownFields = UnknownFieldPolicy::IGNORE;
             std::istringstream disabled(bytes);
-            THROWS(read_object(disabled, r, format<CText>(), ignoring));
+            LO6RS_TEST_THROWS(read_object(disabled, r, format<CText>(), ignoring));
             CContext preserving;
             preserving.m_unknownFields = UnknownFieldPolicy::PRESERVE;
             std::istringstream captured(bytes);
             read_object(captured, r, format<CText>(), preserving);
-            CHECK(r.genericData() && r.genericProperties().size() == 1);
+            LO6RS_TEST_CHECK(r.genericData() && r.genericProperties().size() == 1);
             r.replaceGenericData(nullptr);
         }
         configure_dynamic_properties({{"string", string_type()},
@@ -72,97 +72,97 @@ int main() {
                                       {"leaf", shared_object_type<CLeaf>()},
                                       {"embedded", object_type<CLeaf>()},
                                       {"root", shared_object_type<CRoot>()}});
-        THROWS(configure_dynamic_properties({{"string", string_type()}}));
+        LO6RS_TEST_THROWS(configure_dynamic_properties({{"string", string_type()}}));
         r.addDynamicProperty("Label", "string", std::string("hello"));
         r.addDynamicProperty("Count", "int", 3);
-        THROWS(r.addDynamicProperty("Child", "string", std::string("collision")));
-        THROWS(r.addDynamicProperty("child", "string", std::string("collision")));
-        THROWS(r.addDynamicProperty("Label", "string", std::string("duplicate")));
-        THROWS(r.addDynamicProperty("Bad", "int", 11));
-        THROWS(r.addDynamicProperty("Bad", "missing", 1));
-        CHECK(r.dynamicProperties().size() == 2);
+        LO6RS_TEST_THROWS(r.addDynamicProperty("Child", "string", std::string("collision")));
+        LO6RS_TEST_THROWS(r.addDynamicProperty("child", "string", std::string("collision")));
+        LO6RS_TEST_THROWS(r.addDynamicProperty("Label", "string", std::string("duplicate")));
+        LO6RS_TEST_THROWS(r.addDynamicProperty("Bad", "int", 11));
+        LO6RS_TEST_THROWS(r.addDynamicProperty("Bad", "missing", 1));
+        LO6RS_TEST_CHECK(r.dynamicProperties().size() == 2);
         CRoot copy = r;
         copy.setDynamicProperty("Label", std::string("copy"));
-        CHECK(r.dynamicProperty("Label").m_value.get<std::string>() == "hello");
-        CHECK(copy.dynamicProperty("Label").m_value.get<std::string>() == "copy");
+        LO6RS_TEST_CHECK(r.dynamicProperty("Label").m_value.get<std::string>() == "hello");
+        LO6RS_TEST_CHECK(copy.dynamicProperty("Label").m_value.get<std::string>() == "copy");
         CLeaf l;
         l.addDynamicProperty("Label", "int", 2);
-        CHECK(l.dynamicProperty("Label").m_value.get<int>() == 2);
+        LO6RS_TEST_CHECK(l.dynamicProperty("Label").m_value.get<int>() == 2);
         auto view = reflected_property(CObjectView(r), "Label");
-        CHECK(view.dynamic() && !view.inferred() && !view.nativeProperty());
+        LO6RS_TEST_CHECK(view.dynamic() && !view.inferred() && !view.nativeProperty());
         view.assign(std::string("view"));
-        CHECK(r.dynamicProperty("Label").m_value.get<std::string>() == "view");
+        LO6RS_TEST_CHECK(r.dynamicProperty("Label").m_value.get<std::string>() == "view");
         editor::CSession ed;
         ed.select(r);
         ed.edit("Label", std::string("edit"));
-        CHECK(r.dynamicProperty("Label").m_value.get<std::string>() == "edit" && ed.undo());
-        CHECK(r.dynamicProperty("Label").m_value.get<std::string>() == "view");
+        LO6RS_TEST_CHECK(r.dynamicProperty("Label").m_value.get<std::string>() == "edit" && ed.undo());
+        LO6RS_TEST_CHECK(r.dynamicProperty("Label").m_value.get<std::string>() == "view");
         ed.addDynamic("Extra", "int", 7);
         ed.renameDynamic("Extra", "Renamed");
-        CHECK(r.dynamicProperty("Renamed").m_value.get<int>() == 7 && ed.undo());
-        CHECK(r.dynamicProperty("Extra").m_value.get<int>() == 7);
+        LO6RS_TEST_CHECK(r.dynamicProperty("Renamed").m_value.get<int>() == 7 && ed.undo());
+        LO6RS_TEST_CHECK(r.dynamicProperty("Extra").m_value.get<int>() == 7);
         ed.eraseDynamic("Extra");
-        THROWS(r.dynamicProperty("Extra"));
-        CHECK(ed.undo() && r.dynamicProperty("Extra").m_value.get<int>() == 7);
-        THROWS(ed.renameDynamic("Extra", "Label"));
-        THROWS(ed.edit("Count", 99));
+        LO6RS_TEST_THROWS(r.dynamicProperty("Extra"));
+        LO6RS_TEST_CHECK(ed.undo() && r.dynamicProperty("Extra").m_value.get<int>() == 7);
+        LO6RS_TEST_THROWS(ed.renameDynamic("Extra", "Label"));
+        LO6RS_TEST_THROWS(ed.edit("Count", 99));
         scripting::CSession js;
         auto token = js.bind(r);
         js.set(token, "Count", 5.0);
-        CHECK(r.dynamicProperty("Count").m_value.get<int>() == 5);
+        LO6RS_TEST_CHECK(r.dynamicProperty("Count").m_value.get<int>() == 5);
         // Dynamic fields have authoritative type defaults, even though they
         // have no native CProperty. Reset uses ordinary undo/redo semantics.
         ed.reset("Count");
-        CHECK(r.dynamicProperty("Count").m_value.get<int>() == 0);
-        CHECK(ed.undo() && r.dynamicProperty("Count").m_value.get<int>() == 5);
-        CHECK(ed.redo() && r.dynamicProperty("Count").m_value.get<int>() == 0);
-        CHECK(ed.undo() && r.dynamicProperty("Count").m_value.get<int>() == 5);
-        THROWS(ed.reset("Missing"));
+        LO6RS_TEST_CHECK(r.dynamicProperty("Count").m_value.get<int>() == 0);
+        LO6RS_TEST_CHECK(ed.undo() && r.dynamicProperty("Count").m_value.get<int>() == 5);
+        LO6RS_TEST_CHECK(ed.redo() && r.dynamicProperty("Count").m_value.get<int>() == 0);
+        LO6RS_TEST_CHECK(ed.undo() && r.dynamicProperty("Count").m_value.get<int>() == 5);
+        LO6RS_TEST_THROWS(ed.reset("Missing"));
         {
             editor::CSession read_only;
             read_only.select(std::as_const(r));
-            THROWS(read_only.reset("Count"));
-            CHECK(r.dynamicProperty("Count").m_value.get<int>() == 5);
+            LO6RS_TEST_THROWS(read_only.reset("Count"));
+            LO6RS_TEST_CHECK(r.dynamicProperty("Count").m_value.get<int>() == 5);
         }
-        CHECK(!r.genericData());
+        LO6RS_TEST_CHECK(!r.genericData());
         {
             editor::CSession transient(editor::HistoryRetention::DISCARD);
             transient.select(r);
             bool reached_failure_bool = false;
-            THROWS(transient.transaction([&](editor::CSession& e) {
+            LO6RS_TEST_THROWS(transient.transaction([&](editor::CSession& e) {
                 e.renameDynamic("Extra", "Temporary");
                 e.edit("Count", 7);
                 e.eraseDynamic("Label");
                 reached_failure_bool = true;
                 e.edit("Count", 99);
             }));
-            CHECK(reached_failure_bool);
-            CHECK(r.dynamicProperty("Extra").m_value.get<int>() == 7);
-            CHECK(r.dynamicProperty("Count").m_value.get<int>() == 5);
-            CHECK(r.dynamicProperty("Label").m_value.get<std::string>() == "view");
+            LO6RS_TEST_CHECK(reached_failure_bool);
+            LO6RS_TEST_CHECK(r.dynamicProperty("Extra").m_value.get<int>() == 7);
+            LO6RS_TEST_CHECK(r.dynamicProperty("Count").m_value.get<int>() == 5);
+            LO6RS_TEST_CHECK(r.dynamicProperty("Label").m_value.get<std::string>() == "view");
             transient.transaction([&](editor::CSession& e) {
                 e.addDynamic("Temporary", "int", 3);
                 e.edit("Temporary", 4);
             });
-            CHECK(r.dynamicProperty("Temporary").m_value.get<int>() == 4);
+            LO6RS_TEST_CHECK(r.dynamicProperty("Temporary").m_value.get<int>() == 4);
             transient.eraseDynamic("Temporary");
-            CHECK(!transient.undo() && !transient.redo());
+            LO6RS_TEST_CHECK(!transient.undo() && !transient.redo());
         }
         {
             editor::CSession duplicate;
             duplicate.select(r);
             auto& cloned = duplicate.duplicate("clone");
-            CHECK(cloned.dynamicProperty("Count").m_value.get<int>() == 5);
+            LO6RS_TEST_CHECK(cloned.dynamicProperty("Count").m_value.get<int>() == 5);
             cloned.setDynamicProperty("Count", 6);
-            CHECK(r.dynamicProperty("Count").m_value.get<int>() == 5);
+            LO6RS_TEST_CHECK(r.dynamicProperty("Count").m_value.get<int>() == 5);
         }
         auto stale = reflected_property(CObjectView(r), "Extra");
         r.renameDynamicProperty("Extra", "Renamed");
-        THROWS(stale.boxed());
+        LO6RS_TEST_THROWS(stale.boxed());
         r.renameDynamicProperty("Renamed", "Extra");
         auto read_only = reflected_property(CObjectView(static_cast<const CRoot&>(r)), "Count");
-        THROWS(read_only.assign(2));
-        THROWS(with_generic_added(r, "Count", "9", &format<CText>()));
+        LO6RS_TEST_THROWS(read_only.assign(2));
+        LO6RS_TEST_THROWS(with_generic_added(r, "Count", "9", &format<CText>()));
         r.m_pChild = std::make_shared<CLeaf>();
         r.m_pChild->m_n = 7;
         r.addDynamicProperty("Object", "leaf", r.m_pChild);
@@ -171,11 +171,11 @@ int main() {
             write_graph(out, r, *f_ptr);
             auto graph = read_graph(out, *f_ptr);
             auto& root = dynamic_cast<CRoot&>(graph.root());
-            CHECK(root.dynamicProperty("Object").m_value.get<std::shared_ptr<CLeaf>>() == root.m_pChild);
-            CHECK(root.dynamicProperty("Count").m_value.get<int>() == 5);
-            CHECK(!root.genericData());
+            LO6RS_TEST_CHECK(root.dynamicProperty("Object").m_value.get<std::shared_ptr<CLeaf>>() == root.m_pChild);
+            LO6RS_TEST_CHECK(root.dynamicProperty("Count").m_value.get<int>() == 5);
+            LO6RS_TEST_CHECK(!root.genericData());
             std::ostringstream denied;
-            THROWS(write_tree(denied, r, *f_ptr));
+            LO6RS_TEST_THROWS(write_tree(denied, r, *f_ptr));
         }
         r.m_pChild.reset();
         r.m_pBroad = std::make_shared<CLeaf>();
@@ -184,8 +184,8 @@ int main() {
             write_tree(out, r, *f_ptr);
             auto tree_ptr = read_tree(out, *f_ptr);
             auto& root = dynamic_cast<CRoot&>(*tree_ptr);
-            CHECK(root.dynamicProperty("Object").m_value.get<std::shared_ptr<CLeaf>>()->m_n == 7);
-            CHECK(root.dynamicProperty("Label").m_value.get<std::string>() == "view");
+            LO6RS_TEST_CHECK(root.dynamicProperty("Object").m_value.get<std::shared_ptr<CLeaf>>()->m_n == 7);
+            LO6RS_TEST_CHECK(root.dynamicProperty("Label").m_value.get<std::string>() == "view");
         }
         // The dynamic object's narrower declared type participates in population-wide
         // discovery even when a different instance of the same unknown class is broad.
@@ -201,8 +201,8 @@ int main() {
         std::istringstream unknown(bytes);
         auto recovered_ptr = read_tree(unknown, format<CText>(), recover);
         auto& unknown_root = dynamic_cast<CRoot&>(*recovered_ptr);
-        CHECK(dynamic_cast<CLeaf*>(unknown_root.m_pBroad.get()));
-        CHECK(unknown_root.dynamicProperty("Object")
+        LO6RS_TEST_CHECK(dynamic_cast<CLeaf*>(unknown_root.m_pBroad.get()));
+        LO6RS_TEST_CHECK(unknown_root.dynamicProperty("Object")
                   .m_value.get<std::shared_ptr<CLeaf>>()
                   ->genericData());
         r.m_pBroad.reset();
@@ -211,13 +211,13 @@ int main() {
         write_object(direct, r, format<CText>());
         auto bad = direct.str();
         auto at = bad.find("\"string\"");
-        CHECK(at != std::string::npos);
+        LO6RS_TEST_CHECK(at != std::string::npos);
         bad.replace(at, 8, "\"unregistered\"");
         CRoot unchanged = r;
         std::istringstream malformed(bad);
-        THROWS(read_object(malformed, unchanged, format<CText>(), recover));
-        CHECK(unchanged.dynamicProperty("Count").m_value.get<int>() == 5);
-        CHECK(unchanged.dynamicProperty("Label").m_value.get<std::string>() == "view");
+        LO6RS_TEST_THROWS(read_object(malformed, unchanged, format<CText>(), recover));
+        LO6RS_TEST_CHECK(unchanged.dynamicProperty("Count").m_value.get<int>() == 5);
+        LO6RS_TEST_CHECK(unchanged.dynamicProperty("Label").m_value.get<std::string>() == "view");
         // Both ordinary graph and tree code must collect final embedded dynamic values.
         r.addDynamicProperty("Embedded", "embedded", CLeaf{});
         for (bool graph_bool : {false, true}) {
@@ -228,19 +228,19 @@ int main() {
                 write_tree(encoded, r, format<CText>());
             auto embedded_bytes = encoded.str();
             auto field = embedded_bytes.find("\"N\" =");
-            CHECK(field != std::string::npos);
+            LO6RS_TEST_CHECK(field != std::string::npos);
             auto end = embedded_bytes.find('\n', field);
-            CHECK(end != std::string::npos);
+            LO6RS_TEST_CHECK(end != std::string::npos);
             embedded_bytes.insert(end, "\n\"Extra Sample\" = 17;");
             std::istringstream input(embedded_bytes);
             if (graph_bool) {
                 auto loaded = read_graph(input, format<CText>(), recover);
                 const auto& embedded = loaded.root().dynamicProperty("Embedded").m_value.get<CLeaf>();
-                CHECK(embedded.genericData() && embedded.genericData()->m_pUnknownDefinitions);
+                LO6RS_TEST_CHECK(embedded.genericData() && embedded.genericData()->m_pUnknownDefinitions);
             } else {
                 auto loaded_ptr = read_tree(input, format<CText>(), recover);
                 const auto& embedded = loaded_ptr->dynamicProperty("Embedded").m_value.get<CLeaf>();
-                CHECK(embedded.genericData() && embedded.genericData()->m_pUnknownDefinitions);
+                LO6RS_TEST_CHECK(embedded.genericData() && embedded.genericData()->m_pUnknownDefinitions);
             }
         }
         // A failed graph read must not leak an installed dynamic owning cycle.
@@ -258,11 +258,11 @@ int main() {
             auto prior = CRoot::sm_live;
             auto cycle_bytes = out.str();
             auto end = cycle_bytes.find_last_not_of(" \t\r\n");
-            CHECK(end != std::string::npos && cycle_bytes[end] == '}');
+            LO6RS_TEST_CHECK(end != std::string::npos && cycle_bytes[end] == '}');
             cycle_bytes.erase(end);
             std::istringstream truncated_cycle(cycle_bytes);
-            THROWS(read_graph(truncated_cycle, format<CText>()));
-            CHECK(CRoot::sm_live == prior);
+            LO6RS_TEST_THROWS(read_graph(truncated_cycle, format<CText>()));
+            LO6RS_TEST_CHECK(CRoot::sm_live == prior);
         }
         std::cout << "intentional dynamic properties: pass\n";
     } catch (const std::exception& e) {

@@ -2,12 +2,12 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::editor;
-#define CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                                 \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                                \
     do {                                                                                           \
         bool caught_bool = false;                                                                       \
         try {                                                                                      \
@@ -15,7 +15,7 @@ using namespace lo6rs::editor;
         } catch (const std::exception&) {                                                          \
             caught_bool = true;                                                                         \
         }                                                                                          \
-        CHECK(caught_bool);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                                             \
     } while (false)
 struct CFragile {
     int m_value = 1;
@@ -80,62 +80,62 @@ int main() {
         s.bind("b", b);
         CTestBackend backend;
         s.present(backend);
-        CHECK(backend.m_names == std::vector<std::string>({"Health", "Other", "Scores"}));
-        CHECK(a.m_health == 90);
-        THROWS(s.edit("health", memory::any(101)));
-        CHECK(a.m_health == 90);
-        CHECK(s.undo());
-        CHECK(a.m_health == 75);
-        CHECK(s.redo());
-        CHECK(a.m_health == 90);
+        LO6RS_TEST_CHECK(backend.m_names == std::vector<std::string>({"Health", "Other", "Scores"}));
+        LO6RS_TEST_CHECK(a.m_health == 90);
+        LO6RS_TEST_THROWS(s.edit("health", memory::any(101)));
+        LO6RS_TEST_CHECK(a.m_health == 90);
+        LO6RS_TEST_CHECK(s.undo());
+        LO6RS_TEST_CHECK(a.m_health == 75);
+        LO6RS_TEST_CHECK(s.redo());
+        LO6RS_TEST_CHECK(a.m_health == 90);
         s.editText("health", "80");
-        CHECK(a.m_health == 80);
-        THROWS(s.editText("health", "10 trailing"));
-        CHECK(a.m_health == 80);
+        LO6RS_TEST_CHECK(a.m_health == 80);
+        LO6RS_TEST_THROWS(s.editText("health", "10 trailing"));
+        LO6RS_TEST_CHECK(a.m_health == 80);
         s.editElement("scores", 1, memory::any(7));
-        CHECK(a.m_scores[1] == 7);
-        THROWS(s.editElement("scores", 0, memory::any(11)));
-        CHECK(s.undo());
-        CHECK(a.m_scores[1] == 2);
+        LO6RS_TEST_CHECK(a.m_scores[1] == 7);
+        LO6RS_TEST_THROWS(s.editElement("scores", 0, memory::any(11)));
+        LO6RS_TEST_CHECK(s.undo());
+        LO6RS_TEST_CHECK(a.m_scores[1] == 2);
         s.follow("other");
-        CHECK(&s.selected() == &b);
+        LO6RS_TEST_CHECK(&s.selected() == &b);
         s.follow("other");
-        CHECK(&s.selected() == &a);
-        CHECK(s.back());
-        CHECK(&s.selected() == &b);
-        CHECK(memory::any_cast<int>(s.invoke("increment", {5})) == 80);
+        LO6RS_TEST_CHECK(&s.selected() == &a);
+        LO6RS_TEST_CHECK(s.back());
+        LO6RS_TEST_CHECK(&s.selected() == &b);
+        LO6RS_TEST_CHECK(memory::any_cast<int>(s.invoke("increment", {5})) == 80);
         CCommandModel model(s);
-        CHECK(model.execute("set health 81").m_bKeepOpen);
-        CHECK(b.m_health == 81);
-        CHECK(model.execute("call increment 2").m_message == "83");
-        CHECK(b.m_health == 83);
-        CHECK(model.execute("list").m_bKeepOpen);
-        CHECK(!model.execute("quit").m_bKeepOpen);
-        CHECK(s.create("Node", "created").classInfo().name().m_programmatic == "Node");
-        CHECK(s.selected().classInfo().name().m_human == "Node");
-        CHECK(s.objectNames().size() == 3);
+        LO6RS_TEST_CHECK(model.execute("set health 81").m_bKeepOpen);
+        LO6RS_TEST_CHECK(b.m_health == 81);
+        LO6RS_TEST_CHECK(model.execute("call increment 2").m_message == "83");
+        LO6RS_TEST_CHECK(b.m_health == 83);
+        LO6RS_TEST_CHECK(model.execute("list").m_bKeepOpen);
+        LO6RS_TEST_CHECK(!model.execute("quit").m_bKeepOpen);
+        LO6RS_TEST_CHECK(s.create("Node", "created").classInfo().name().m_programmatic == "Node");
+        LO6RS_TEST_CHECK(s.selected().classInfo().name().m_human == "Node");
+        LO6RS_TEST_CHECK(s.objectNames().size() == 3);
         std::istringstream input("set health 25\nundo\nredo\nquit\n");
         std::ostringstream output;
         CStreamBackend stream(input, output);
         s.present(stream);
-        CHECK(static_cast<CTestNode&>(s.selected()).m_health == 25);
-        CHECK(output.str().find("Health") != std::string::npos);
+        LO6RS_TEST_CHECK(static_cast<CTestNode&>(s.selected()).m_health == 25);
+        LO6RS_TEST_CHECK(output.str().find("Health") != std::string::npos);
         auto dying_ptr = std::make_unique<CTestNode>();
         s.select(*dying_ptr);
         s.edit("health", memory::any(10));
         dying_ptr.reset();
-        THROWS(s.selected());
-        THROWS(s.undo());
+        LO6RS_TEST_THROWS(s.selected());
+        LO6RS_TEST_THROWS(s.undo());
         CFragileNode fragile;
         CSession fs;
         fs.select(fragile);
-        THROWS(fs.edit("data", CFragile{13}));
-        CHECK(fragile.m_data.m_value == 1);
-        CHECK(!fs.undo());
+        LO6RS_TEST_THROWS(fs.edit("data", CFragile{13}));
+        LO6RS_TEST_CHECK(fragile.m_data.m_value == 1);
+        LO6RS_TEST_CHECK(!fs.undo());
         fs.edit("data", CFragile{4});
-        CHECK(fragile.m_data.m_value == 4);
-        CHECK(fs.undo());
-        CHECK(fragile.m_data.m_value == 1);
+        LO6RS_TEST_CHECK(fragile.m_data.m_value == 4);
+        LO6RS_TEST_CHECK(fs.undo());
+        LO6RS_TEST_CHECK(fragile.m_data.m_value == 1);
         std::cout << "editor: PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

@@ -1,5 +1,7 @@
 # Cognitive clarity refactor: completion and closeout
 
+> Historical record: native identifiers in older examples and quoted findings refer to the source revision being discussed. For current C++ spellings, see the [shared coding standard](coding-style.md) and current API guides. Persistent file and script names are unchanged by the C++ naming migration.
+
 This records the bounded finish plan for the existing implementation, starting
 from checkpoint 19 (`d533229`), and its final implementation/documentation
 closeout. The principal clarity work is complete within the agreed scope;

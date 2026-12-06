@@ -35,6 +35,6 @@ void empty_auxiliary_sections() {
         auto graph = f.readGraphStrict(out);
         check(dynamic_cast<CRecord&>(graph.root()));
         std::istringstream metadata(out.str());
-        CHECK(f.inspect(metadata).m_extraSectionOffsets.contains("empty"));
+        LO6RS_TEST_CHECK(f.inspect(metadata).m_extraSectionOffsets.contains("empty"));
     }
 }

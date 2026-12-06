@@ -16,7 +16,7 @@ std::unique_ptr<CObject> CRecoveryBase::lo6rsMakeCustomUnknown() {
     return {};
 }
 namespace {
-const bool registered = [] {
+const bool REGISTERED = [] {
     lo6rs::detail::unknown_factories().emplace_back(&CRecoveryBase::staticClassInfo,
                                                     &CRecoveryBase::lo6rsMakeCustomUnknown);
     return true;
@@ -27,11 +27,11 @@ LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS_NAMED(CKnownRecovery, "KnownRecovery", "Known Recovery")
 LO6RS_END_CLASS()
 
-static void check_null_factory(bool graph) {
+static void check_null_factory(bool graph_bool) {
     CKnownRecovery original;
     const auto& f = format<CText>();
     std::ostringstream out;
-    if (graph)
+    if (graph_bool)
         write_graph(out, original, f);
     else
         write_tree(out, original, f);
@@ -44,7 +44,7 @@ static void check_null_factory(bool graph) {
     c.m_pUnknownRootBase = &CRecoveryBase::staticClassInfo();
     std::istringstream in(bytes);
     try {
-        if (graph)
+        if (graph_bool)
             (void)read_graph_permissive<CRecoveryBase>(in, f, c);
         else
             (void)read_tree_permissive<CRecoveryBase>(in, f, c);
@@ -53,11 +53,11 @@ static void check_null_factory(bool graph) {
     }
     throw std::runtime_error("null recovery factory was accepted");
 }
-int main(int argc, char** argv) {
+int main(int argc, char** argv_ptr) {
     try {
-        if (argc == 1 || std::string_view(argv[1]) == "graph")
+        if (argc == 1 || std::string_view(argv_ptr[1]) == "graph")
             check_null_factory(true);
-        if (argc == 1 || std::string_view(argv[1]) == "tree")
+        if (argc == 1 || std::string_view(argv_ptr[1]) == "tree")
             check_null_factory(false);
         std::cout << "reconstruction factory rejection PASS\n";
     } catch (const std::exception& e) {

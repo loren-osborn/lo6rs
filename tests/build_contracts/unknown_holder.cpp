@@ -1,6 +1,6 @@
 #include "unknown_shared.hpp"
 LO6RS_BEGIN_CLASS_NAMED(split::CHolder, "split::Holder", "Split Holder")
-LO6RS_PROPERTY(target, "Target", lo6rs::shared_object_type<split::CBase>());
+LO6RS_PROPERTY_NAMED(m_pTarget, "target", "Target", lo6rs::shared_object_type<split::CBase>());
 LO6RS_END_CLASS()
 
 LO6RS_BEGIN_CLASS_NAMED(split::CDerived, "split::Derived", "Split Derived")

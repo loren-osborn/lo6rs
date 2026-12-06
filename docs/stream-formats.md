@@ -51,31 +51,31 @@ using namespace lo6rs::serialization;
 LO6RS_DEFINE_DEFAULT_ALLOCATOR()
 LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
 
-struct Actor : CObject {
-    std::string name = "Scout";
-    std::string future = "retained note";
-    std::vector<int> steps{12, 34};
-    LO6RS_DECLARE_CLASS(Actor, CObject);
+struct CActor : CObject {
+    std::string m_name = "Scout";
+    std::string m_future = "retained note";
+    std::vector<int> m_steps{12, 34};
+    LO6RS_DECLARE_CLASS(CActor, CObject);
 };
-LO6RS_BEGIN_CLASS(Actor, "Actor")
-LO6RS_PROPERTY(name, "Name", string_type());
-LO6RS_PROPERTY(steps, "Steps", sequence_type<int>(integer_type<int>()));
+LO6RS_BEGIN_CLASS_NAMED(CActor, "Actor", "Actor")
+LO6RS_PROPERTY_NAMED(m_name, "name", "Name", string_type());
+LO6RS_PROPERTY_NAMED(m_steps, "steps", "Steps", sequence_type<int>(integer_type<int>()));
 LO6RS_PROFILE("future", "Future",
               {{"name", "Name"}, {"steps", "Steps"},
-               CSerializedField::adapt<Actor, std::string>(
-                   "Future Note", string_type(), [](const Actor& a) { return a.future; },
-                   [](Actor& a, std::string v) { a.future = std::move(v); })});
+               CSerializedField::adapt<CActor, std::string>(
+                   "Future Note", string_type(), [](const CActor& a) { return a.m_future; },
+                   [](CActor& a, std::string v) { a.m_future = std::move(v); })});
 LO6RS_END_CLASS()
 
 int main() {
-    Actor actor;
-    for (const auto* profile : {&default_stream_text(),
+    CActor actor;
+    for (const auto* profile_ptr : {&default_stream_text(),
                                 &default_stream_binary(),
                                 &default_stream_wire()}) {
         std::stringstream data;
-        profile->writeGraph(data, actor);
-        auto graph = profile->readGraphStrict(data);
-        assert(dynamic_cast<Actor&>(graph.root()).steps == actor.steps);
+        profile_ptr->writeGraph(data, actor);
+        auto graph = profile_ptr->readGraphStrict(data);
+        assert(dynamic_cast<CActor&>(graph.root()).m_steps == actor.m_steps);
     }
     auto config = CDocumentConfiguration::text();
     auto& text = std::get<CStreamConfiguration>(config.m_profile);
@@ -84,18 +84,18 @@ int main() {
     CCompiledDocumentFormat custom(config);
     std::stringstream data;
     custom.writeTree(data, actor);
-    auto restored = custom.readTreeStrict(data);
-    assert(dynamic_cast<Actor&>(*restored).name == actor.name);
+    auto restored_ptr = custom.readTreeStrict(data);
+    assert(dynamic_cast<CActor&>(*restored_ptr).m_name == actor.m_name);
     // A direct object updates an existing instance, with no graph traversal.
     auto body = custom.encodeObject(actor);
     std::istringstream body_input(body);
-    Actor destination;
-    destination.name = "Before";
+    CActor destination;
+    destination.m_name = "Before";
     custom.readObjectStrict(body_input, body.size(), destination);
-    assert(destination.name == actor.name);
+    assert(destination.m_name == actor.m_name);
     // A forest shares a single session and identity set across its roots.
-    Actor other;
-    other.name = "Second";
+    CActor other;
+    other.m_name = "Second";
     const CObject* roots[] = {&actor, &other};
     auto forest = default_stream_binary().encodeTreeSection(roots);
     std::istringstream forest_input(forest + "tail");
@@ -106,28 +106,28 @@ int main() {
     std::stringstream archive;
     default_stream_binary().writeGraph(archive, actor);
     const auto original = archive.str();
-    auto recovered = default_stream_binary().readGraphPermissive<Actor>(archive);
+    auto recovered = default_stream_binary().readGraphPermissive<CActor>(archive);
     std::ostringstream replay;
     default_stream_binary().writeGraph(replay, recovered);
     assert(replay.str() == original);
     // A later profile adds a field not present in the ordinary profile.
     CContext future;
-    future.select(Actor::staticClassInfo(), "future");
+    future.select(CActor::staticClassInfo(), "future");
     const auto& binary = default_stream_binary();
     auto future_body = binary.encodeObject(actor, future);
     std::istringstream future_input(future_body);
-    binary.readObjectPermissive<Actor>(future_input, future_body.size(), destination);
+    binary.readObjectPermissive<CActor>(future_input, future_body.size(), destination);
     assert(destination.genericProperties().size() == 1);
     assert(binary.encodeObject(destination) == future_body);
-    destination.name = "Edited Scout";
+    destination.m_name = "Edited Scout";
     auto changed_body = binary.encodeObject(destination);
     std::istringstream changed_input(changed_body);
-    Actor authoritative;
+    CActor authoritative;
     binary.readObjectStrict(changed_input, changed_body.size(), authoritative, future);
-    assert(authoritative.name == destination.name && authoritative.future == actor.future);
+    assert(authoritative.m_name == destination.m_name && authoritative.m_future == actor.m_future);
     auto future_forest = binary.encodeTreeSection(roots, future);
     std::istringstream recovery_input(future_forest);
-    auto recovered_roots = binary.readTreeSectionPermissive<Actor>(
+    auto recovered_roots = binary.readTreeSectionPermissive<CActor>(
         recovery_input, future_forest.size());
     const CObject* recovered_forest[] = {recovered_roots[0].get(), recovered_roots[1].get()};
     assert(binary.encodeTreeSection(recovered_forest) == future_forest);
@@ -139,23 +139,23 @@ int main() {
 `encodeObject` encodes one existing object's reflected body; it does not
 traverse borrowed or shared graph references. As with legacy direct-object
 I/O, externally identified references require the caller's reference context.
-`read_object_strict(in, size, target, context)` reconstructs into an existing
+`readObjectStrict(in, size, target, context)` reconstructs into an existing
 authoritative object. The complete caller-supplied extent must be consumed
 before staged fields are committed, including for nonseekable streams. A
 truncated or overlong extent rejects without publishing native assignments.
 The normal rollback limits for trusted custom callbacks still apply.
 
-`encode_tree_section(span, context)` encodes an ordered forest in one session.
+`encodeTreeSection(span, context)` encodes an ordered forest in one session.
 An empty forest is legal. Shared identity across roots, null roots and non-null
 borrowed references are rejected by the existing tree contract. The corresponding
-`read_tree_section_strict(in, size, context, expected)` reads exactly the supplied
+`readTreeSectionStrict(in, size, context, expected)` reads exactly the supplied
 extent and does not read into the next enclosing record. A single-root forest
 has the same bytes as `write_tree`. Text, Wire and packed Binary preserve the
 legacy body/forest encodings; dictionary Binary shares the dictionaries across
 all roots. Sectioned Binary direct-object documents use header flag 25 and a
 root class reference, so tree/graph readers reject them. Native lexical Text
-also supports `read_object_permissive<Bases...>` and
-`read_tree_section_permissive<Bases...>`; changed lexical/value profiles and
+also supports `readObjectPermissive<Bases...>` and
+`readTreeSectionPermissive<Bases...>`; changed lexical/value profiles and
 Wire recovery fail closed. Default framed dictionary Binary supports
 known-class opaque recovery for all four document operations via the facade.
 Direct-object recovery disallows external reference contexts and opaque
@@ -314,21 +314,21 @@ of `StreamRepresentation` and the semantic type.
 
 | `StreamBoundaryKind` | Contract | Implemented example |
 | --- | --- | --- |
-| `fixed_bytes` | Nonzero constant byte extent in `fixed_bytes` | `network_index32`, `fixed_byte_field` |
-| `schema_extent` | Extent known from semantic shape/context | native-width little-endian integer |
-| `byte_length_prefix` | Independent byte count before payload | length-prefixed strings and fields |
-| `terminator` | End marker, with collision rejection or escaping | terminated strings, escaped field, delimited decimal |
-| `enclosure` | Opening/closing grammar or markers | quoted field, marked collection |
-| `intrinsic` | Encoding supplies its own completion rule | varuint, dictionary reference with validated index service |
-| `grammar_separator` | Caller must supply the separator | decimal integer token |
-| `remaining_extent` | Caller must establish a bounded remaining region | custom payload codec inside an explicit frame |
-| `elementCount` | Number of items, not number of bytes | counted collection |
-| `delegated` | Wrapper contributes no independent extent | positional field |
+| `FIXED_BYTES` | Nonzero constant byte extent in `m_fixedBytes` | `network_index32`, `fixed_byte_field` |
+| `SCHEMA_EXTENT` | Extent known from semantic shape/context | native-width little-endian integer |
+| `BYTE_LENGTH_PREFIX` | Independent byte count before payload | length-prefixed strings and fields |
+| `TERMINATOR` | End marker, with collision rejection or escaping | terminated strings, escaped field, delimited decimal |
+| `ENCLOSURE` | Opening/closing grammar or markers | quoted field, marked collection |
+| `INTRINSIC` | Encoding supplies its own completion rule | varuint, dictionary reference with validated index service |
+| `GRAMMAR_SEPARATOR` | Caller must supply the separator | decimal integer token |
+| `REMAINING_EXTENT` | Caller must establish a bounded remaining region | custom payload codec inside an explicit frame |
+| `ELEMENT_COUNT` | Number of items, not number of bytes | counted collection |
+| `DELEGATED` | Wrapper contributes no independent extent | positional field |
 
 The compiler checks contracts against the enclosing grammar. Consecutive
 value/index slots cannot depend on a grammar separator or consume an unbounded
 remainder. Index codecs cannot depend on semantic schema extent or collection
-cardinality. `remaining_extent` is rejected as a global value binding even in
+cardinality. `REMAINING_EXTENT` is rejected as a global value binding even in
 Text: a specific final field may be safe, but that context is not modeled yet.
 `StreamTokenBoundary` remains a compatibility hook for integer extensions;
 new codecs should override `boundaryContract()`. Existing custom codecs that
@@ -368,26 +368,26 @@ LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
 
 int main() {
     using namespace lo6rs::serialization;
-    const auto frame = escaped_terminator_field(';', '\\');
-    const auto text = framed_string(frame);
-    const auto number = framed_integer(decimal_integer(), frame);
+    const auto frame_ptr = escaped_terminator_field(';', '\\');
+    const auto text_ptr = framed_string(frame_ptr);
+    const auto number_ptr = framed_integer(decimal_integer(), frame_ptr);
     const CStreamIntegerShape shape{4, StreamSignedness::UNSIGNED_VALUE};
     CContext context;
     std::stringstream stream;
     const std::string value("a;\\b\0", 5);
-    text->write(stream, value, context, {});
-    number->write(stream, 12, shape);
-    number->write(stream, 34, shape);
-    assert(text->read(stream, context, {}) == value);
-    frame->skip(stream, context); // skip 12 without knowing it is an integer
-    assert(number->read(stream, shape) == 34);
+    text_ptr->write(stream, value, context, {});
+    number_ptr->write(stream, 12, shape);
+    number_ptr->write(stream, 34, shape);
+    assert(text_ptr->read(stream, context, {}) == value);
+    frame_ptr->skip(stream, context); // skip 12 without knowing it is an integer
+    assert(number_ptr->read(stream, shape) == 34);
     assert(stream.rdbuf()->sgetc() == EOF);
 
     std::istringstream malformed("bad\\q;");
-    bool rejected = false;
-    try { frame->skip(malformed, context); }
-    catch (const CError&) { rejected = true; }
-    assert(rejected);
+    bool rejected_bool = false;
+    try { frame_ptr->skip(malformed, context); }
+    catch (const CError&) { rejected_bool = true; }
+    assert(rejected_bool);
 }
 ```
 
@@ -411,7 +411,7 @@ auto result = text.readGraphStrict(input, context);
 
 // A binary string representation wrapped in textual hexadecimal.
 auto c = CStreamConfiguration::native(StreamGrammar::TEXT);
-c.values.strings = hex_text_string(length_prefixed_string(network_index32()));
+c.m_values.m_pStrings = hex_text_string(length_prefixed_string(network_index32()));
 CCompiledStreamFormat adapted(c);
 adapted.writeTree(output, root, context);
 ```
@@ -421,7 +421,7 @@ and value encodings for known objects. Configured Wire uses the shared counted
 property-collection component by default. Configured Text supports its native
 indented and compact count-free layouts and the bounded `CTextSyntax` vocabulary
 above. The existing Text/Wire entry points remain unchanged. Native lexical
-Text with the original value codecs permits explicit `read_*_permissive<Bases...>`
+Text with the original value codecs permits explicit `read*Permissive<Bases...>`
 recovery; other configurations reject opaque preservation. Structural string
 role overrides remain unsupported in configured Text/Wire. Custom value codecs
 must be valid within the chosen lexical grammar.
@@ -435,11 +435,11 @@ using namespace lo6rs::serialization;
 auto c = CBinaryConfiguration::dictionary();
 c.m_revision = 2; // a consumer-owned format identity, agreed with the reader
 c.m_valueComponents = CStreamValueConfiguration::packed();
-c.m_valueComponents->strings = quoted_string();
-c.m_valueComponents->integers = delimited_decimal_integer();
+c.m_valueComponents->m_pStrings = quoted_string();
+c.m_valueComponents->m_pIntegers = delimited_decimal_integer();
 c.m_valueComponents->bindString(StreamStringRole::CLASS_NAME, dictionary_string());
 c.m_valueComponents->bindString(StreamStringRole::SCHEMA, dictionary_string());
-c.index_component = network_index32();
+c.m_pIndexComponent = network_index32();
 c.m_pCountComponent = varuint_index();
 c.m_pFieldComponent = length_framed_field(network_index32());
 CCompiledBinaryFormat hybrid(c);
@@ -494,10 +494,10 @@ auto graph = custom.readGraphStrict(input, context);
 // Same collection component in the retained Wire grammar.
 auto wire = CStreamConfiguration::native(StreamGrammar::WIRE);
 wire.m_pCollections = config.m_pCollectionComponent;
-CCompiledStreamFormat customWire(wire);
+CCompiledStreamFormat custom_wire(wire);
 ```
 
-Graph class/identity/body tables are not property collections: `count_component`
+Graph class/identity/body tables are not property collections: `m_pCountComponent`
 still controls their cardinalities in configured Binary. Without an override,
 property counts retain the previous encoding. Configured Text uses a shared
 count-free collection component with indented or compact layouts. Arbitrary
@@ -509,8 +509,8 @@ element encodings are unknown.
 
 ## Consumer-defined dictionary sections
 
-The test implementation `tests/stream_components/external_sections.cpp` contains `ExtraDictionary`,
-`ExtraDictionaryState` and `ExtraDictionaryCodec`, a complete independent
+The test implementation `tests/stream_components/external_sections.cpp` contains `CExtraDictionary`,
+`CExtraDictionaryState` and `CExtraDictionaryCodec`, a complete independent
 example with a second string dictionary and network-order entry lengths and
 indices. The application defines the piece outside the library and binds it:
 
@@ -518,10 +518,10 @@ indices. The application defines the piece outside the library and binds it:
 auto c = CBinaryConfiguration::dictionary();
 c.m_revision = 2;
 c.m_valueComponents = CStreamValueConfiguration::packed();
-c.m_valueComponents->strings = std::make_shared<ExtraDictionaryCodec>();
+c.m_valueComponents->m_pStrings = std::make_shared<CExtraDictionaryCodec>();
 c.m_valueComponents->bindString(StreamStringRole::CLASS_NAME, dictionary_string());
 c.m_valueComponents->bindString(StreamStringRole::SCHEMA, dictionary_string());
-c.m_extraSections.push_back(std::make_shared<ExtraDictionary>());
+c.m_extraSections.push_back(std::make_shared<CExtraDictionary>());
 c.m_sectionOrder = {"objects", "extra", "classes", "strings"};
 CCompiledBinaryFormat custom(c);
 ```

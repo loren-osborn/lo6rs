@@ -1,5 +1,7 @@
 # Merge-friendly serialization and ALife migration plan
 
+> Historical record: native identifiers in older examples and quoted findings refer to the source revision being discussed. For current C++ spellings, see the [shared coding standard](development/coding-style.md) and current API guides. Persistent file and script names are unchanged by the C++ naming migration.
+
 **Status:** default-format migration checkpoint, 2026-11-27. [Design §7](design-decisions-2026-11-25.md#merge-friendly-default-text-and-polymorphic-persistence-2026-11-27) remains normative. `CText` now uses the revised count-free tree/inline graph grammar; `MergeText` is a source alias for the same type and format identity (`text`). The distinct `CLegacyText` (`legacy-text`) can be configured explicitly for counted files; it is not part of the ordinary default tuple. ALife uses Text for all six normal assets, and LegacyText for explicit migration. Full regression qualification is still required.
 
 ## Goals and boundaries

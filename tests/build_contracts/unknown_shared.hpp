@@ -21,19 +21,19 @@ struct CInheritedOnly : CBase {
     LO6RS_DECLARE_CLASS(CInheritedOnly, CBase);
 };
 struct CHolder : lo6rs::CObject {
-    std::shared_ptr<CBase> target;
+    std::shared_ptr<CBase> m_pTarget;
     LO6RS_DECLARE_CLASS(CHolder, lo6rs::CObject);
 };
 } // namespace split
 
 // The native signature list is declared once in a shared header, so derived
 // definitions in other translation units need not repeat the inherited list.
-#define SPLIT_BASE_METHODS(X)                                                                      \
+#define LO6RS_TEST_SPLIT_BASE_METHODS(X)                                                                      \
     X(                                                                                             \
         required, int, action, "action", (), , (), "Action", { return -1; },                       \
         ::lo6rs::integer_type<int>())                                                              \
     X(                                                                                             \
         fallback_allowed, int, baseline, "baseline", (), const, (), "Baseline",                    \
         { return Lo6rsSelf::baseline(); }, ::lo6rs::integer_type<int>())
-LO6RS_DECLARE_INHERITABLE_METHODS(split::CBase, SPLIT_BASE_METHODS)
-#undef SPLIT_BASE_METHODS
+LO6RS_DECLARE_INHERITABLE_METHODS(split::CBase, LO6RS_TEST_SPLIT_BASE_METHODS)
+#undef LO6RS_TEST_SPLIT_BASE_METHODS

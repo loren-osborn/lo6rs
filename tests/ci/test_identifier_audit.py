@@ -114,6 +114,9 @@ void sample(bool& condition, int* raw) {
     constexpr bool local_constant = true; bool ordinary_bool = false;
     (void)valid_bool; (void)item_ptr; (void)local_constant; (void)ordinary_bool;
     (void)multiline_constant;
+    constexpr int FIRST = 1, SECOND = 2;
+    int ordinary = [] { constexpr int INSIDE = 1; return INSIDE; }(), other = 2;
+    (void)FIRST; (void)SECOND; (void)ordinary; (void)other;
 }
 """)
             db.write_text(json.dumps([{"directory": directory, "file": str(source),

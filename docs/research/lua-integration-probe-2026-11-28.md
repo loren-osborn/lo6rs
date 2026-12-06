@@ -1,5 +1,7 @@
 # Lua as an independent scripting language — 2026-11-28
 
+> Historical record: native identifiers in older examples and quoted findings refer to the source revision being discussed. For current C++ spellings, see the [shared coding standard](../development/coding-style.md) and current API guides. Persistent file and script names are unchanged by the C++ naming migration.
+
 This is the original research checkpoint. A subsequent experimental adapter
 and Lua ALife species acceptance are documented in [scripting](../scripting.md#lua-54-experimental).
 The historical probe evidence and limitations below remain unchanged.

@@ -37,7 +37,7 @@ static_assert(type_id<Function>() != type_id<int(double) noexcept>());
 static_assert(type_id<Member>() != type_id<int CDistinct::*>());
 static_assert(type_id<void>() != type_id<CIncomplete>());
 
-#define CHECK(condition)                                                                           \
+#define ILCPL_TEST_CHECK(condition)                                                                           \
     do {                                                                                           \
         if (!(condition)) {                                                                        \
             std::fprintf(stderr, "type identity check failed: %s\n", #condition);                  \
@@ -46,15 +46,15 @@ static_assert(type_id<void>() != type_id<CIncomplete>());
     } while (false)
 
 int main() {
-    CHECK(type_id<CObject>() == other_object());
-    CHECK(type_id<const CObject*&>() == other_reference());
-    CHECK(type_id<CIncomplete>() == other_incomplete());
-    CHECK(type_id<Function>() == other_function());
-    CHECK(type_id<CLocal>() != other_private_type());
-    CHECK(type_id<CObject>() != other_reference());
+    ILCPL_TEST_CHECK(type_id<CObject>() == other_object());
+    ILCPL_TEST_CHECK(type_id<const CObject*&>() == other_reference());
+    ILCPL_TEST_CHECK(type_id<CIncomplete>() == other_incomplete());
+    ILCPL_TEST_CHECK(type_id<Function>() == other_function());
+    ILCPL_TEST_CHECK(type_id<CLocal>() != other_private_type());
+    ILCPL_TEST_CHECK(type_id<CObject>() != other_reference());
     auto id = type_id<CObject>();
-    CHECK(id == type_id<Alias>());
+    ILCPL_TEST_CHECK(id == type_id<Alias>());
     id = type_id<CDistinct>();
-    CHECK(id != other_object());
+    ILCPL_TEST_CHECK(id != other_object());
     return 0;
 }

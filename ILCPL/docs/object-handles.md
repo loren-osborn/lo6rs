@@ -11,7 +11,7 @@ deduplicate one another.
 ilcpl::CObjectRegistry objects;
 auto handle = objects.make<CPoint>(1, 2);
 auto readonly = handle.asConst();
-// handle.get<Point>() permits mutation, readonly.get<Point>() does not.
+// handle.get<CPoint>() permits mutation, readonly.get<CPoint>() does not.
 ```
 
 `make<T>` owns a newly constructed object; `share` retains an existing
@@ -69,10 +69,10 @@ and automatic transfer into native `unique_ptr` parameters remain later work.
 ## Exclusive ownership transfer
 
 ```cpp
-auto native = std::make_unique<Widget>();
-auto handle = objects.adopt(native); // native is empty on success
+auto native_ptr = std::make_unique<CWidget>();
+auto handle = objects.adopt(native_ptr); // native is empty on success
 // ... use handle in one or more cooperating language bindings ...
-auto restored = objects.takeUnique<Widget>(handle);
+auto restored_ptr = objects.takeUnique<CWidget>(handle);
 // On success, all copies of handle and dependent views have expired.
 ```
 

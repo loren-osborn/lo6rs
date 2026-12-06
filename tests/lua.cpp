@@ -4,12 +4,12 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::scripting;
-#define CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                                 \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                                \
     do {                                                                                           \
         bool caught = false;                                                                       \
         try {                                                                                      \
@@ -17,7 +17,7 @@ using namespace lo6rs::scripting;
         } catch (const std::exception&) {                                                          \
             caught = true;                                                                         \
         }                                                                                          \
-        CHECK(caught);                                                                             \
+        LO6RS_TEST_CHECK(caught);                                                                             \
     } while (false)
 struct CActor : CObject {
     int energy = 75;
@@ -50,48 +50,48 @@ int main() {
             engine.bind("a", a);
             engine.bind("b", b);
             engine.bind("constant", static_cast<const CActor&>(a));
-            THROWS(engine.bind("lo6rsNull", a));
+            LO6RS_TEST_THROWS(engine.bind("lo6rsNull", a));
             engine.evaluate("lo6rsBitfield.set(a, 'status', 'bias', -2)");
-            CHECK(std::get<double>(
+            LO6RS_TEST_CHECK(std::get<double>(
                       engine.evaluate("return lo6rsBitfield.get(a, 'status', 'bias')")) == -2);
-            THROWS(engine.evaluate("lo6rsBitfield.set(a, 'status', 'bias', 4)"));
-            THROWS(engine.evaluate("lo6rsBitfield.set(constant, 'status', 'enabled', false)"));
-            CHECK(std::get<bool>(
+            LO6RS_TEST_THROWS(engine.evaluate("lo6rsBitfield.set(a, 'status', 'bias', 4)"));
+            LO6RS_TEST_THROWS(engine.evaluate("lo6rsBitfield.set(constant, 'status', 'enabled', false)"));
+            LO6RS_TEST_CHECK(std::get<bool>(
                 engine.evaluate("return lo6rsBitfield.get(a, 'status', 'enabled')")));
             engine.evaluate("lo6rsGeneric.add(a, 'Future field', '42')");
-            CHECK(std::get<std::string>(engine.evaluate(
+            LO6RS_TEST_CHECK(std::get<std::string>(engine.evaluate(
                       "return lo6rsGeneric.get(constant, 'Future field')")) == "42");
-            THROWS(engine.evaluate("lo6rsGeneric.set(constant, 'Future field', '43')"));
+            LO6RS_TEST_THROWS(engine.evaluate("lo6rsGeneric.set(constant, 'Future field', '43')"));
             engine.evaluate("lo6rsGeneric.erase(a, 'Future field')");
-            CHECK(std::get<bool>(engine.evaluate("return #lo6rsGeneric.keys(a) == 0")));
-            CHECK(std::get<bool>(engine.evaluate("return a.target == b")));
-            CHECK(std::get<double>(engine.evaluate("a.energy = 20; return a:gain(3)")) == 23);
-            THROWS(engine.evaluate("a.energy = 101"));
-            THROWS(engine.evaluate("constant.energy = 4"));
-            THROWS(engine.evaluate("constant:gain(1)"));
-            CHECK(a.energy == 23);
-            CHECK(std::get<bool>(
+            LO6RS_TEST_CHECK(std::get<bool>(engine.evaluate("return #lo6rsGeneric.keys(a) == 0")));
+            LO6RS_TEST_CHECK(std::get<bool>(engine.evaluate("return a.target == b")));
+            LO6RS_TEST_CHECK(std::get<double>(engine.evaluate("a.energy = 20; return a:gain(3)")) == 23);
+            LO6RS_TEST_THROWS(engine.evaluate("a.energy = 101"));
+            LO6RS_TEST_THROWS(engine.evaluate("constant.energy = 4"));
+            LO6RS_TEST_THROWS(engine.evaluate("constant:gain(1)"));
+            LO6RS_TEST_CHECK(a.energy == 23);
+            LO6RS_TEST_CHECK(std::get<bool>(
                 engine.evaluate("return a.values[2] == lo6rsNull and #a.values == 3")));
             engine.evaluate("a.values = {4, lo6rsNull, 2}; a.target = nil");
-            CHECK(a.values == (std::vector<std::optional<int>>{4, std::nullopt, 2}) && !a.target);
-            THROWS(engine.evaluate("a.values = {[1]=1, [3]=2}"));
-            THROWS(engine.evaluate("a.values = {1, extra=2}"));
-            THROWS(engine.evaluate("local t={}; t[1]=t; return t"));
-            THROWS(engine.evaluate("return 9007199254740993"));
-            THROWS(engine.evaluate("return setmetatable({1}, {})"));
+            LO6RS_TEST_CHECK(a.values == (std::vector<std::optional<int>>{4, std::nullopt, 2}) && !a.target);
+            LO6RS_TEST_THROWS(engine.evaluate("a.values = {[1]=1, [3]=2}"));
+            LO6RS_TEST_THROWS(engine.evaluate("a.values = {1, extra=2}"));
+            LO6RS_TEST_THROWS(engine.evaluate("local t={}; t[1]=t; return t"));
+            LO6RS_TEST_THROWS(engine.evaluate("return 9007199254740993"));
+            LO6RS_TEST_THROWS(engine.evaluate("return setmetatable({1}, {})"));
             engine.bindHostCallable("sum", [](const Array& a) -> CValue {
                 return std::get<double>(a.at(0)) + std::get<double>(a.at(1));
             });
-            CHECK(std::get<double>(engine.evaluate("return lo6rsHost.call('sum', 4, 5)")) == 9);
-            THROWS(engine.evaluate("return lo6rsHost.call('missing')"));
+            LO6RS_TEST_CHECK(std::get<double>(engine.evaluate("return lo6rsHost.call('sum', 4, 5)")) == 9);
+            LO6RS_TEST_THROWS(engine.evaluate("return lo6rsHost.call('missing')"));
             engine.bindHostCallable("nativeCounter", [n = 0](const Array&) mutable -> CValue {
                 return static_cast<double>(++n);
             });
-            CHECK(std::get<double>(engine.evaluate("return lo6rsHost.call('nativeCounter')")) == 1);
-            CHECK(std::get<double>(engine.evaluate("return lo6rsHost.call('nativeCounter')")) == 2);
-            THROWS(engine.bindHostCallable("nativeCounter",
+            LO6RS_TEST_CHECK(std::get<double>(engine.evaluate("return lo6rsHost.call('nativeCounter')")) == 1);
+            LO6RS_TEST_CHECK(std::get<double>(engine.evaluate("return lo6rsHost.call('nativeCounter')")) == 2);
+            LO6RS_TEST_THROWS(engine.bindHostCallable("nativeCounter",
                                              [](const Array&) -> CValue { return {}; }));
-            CHECK(std::get<double>(engine.evaluate("return lo6rsHost.call('nativeCounter')")) == 3);
+            LO6RS_TEST_CHECK(std::get<double>(engine.evaluate("return lo6rsHost.call('nativeCounter')")) == 3);
             engine.bindHostCallable("registerMore", [&engine](const Array&) -> CValue {
                 for (int i = 0; i < 256; ++i)
                     engine.bindHostCallable("extra" + std::to_string(i),
@@ -99,17 +99,17 @@ int main() {
                 return {};
             });
             engine.evaluate("lo6rsHost.call('registerMore')");
-            CHECK(std::get<double>(engine.evaluate("return lo6rsHost.call('nativeCounter')")) == 4);
+            LO6RS_TEST_CHECK(std::get<double>(engine.evaluate("return lo6rsHost.call('nativeCounter')")) == 4);
             engine.evaluate("local n=0; function counter() n=n+1; return n end");
-            CHECK(engine.hasGlobalCallable("counter"));
+            LO6RS_TEST_CHECK(engine.hasGlobalCallable("counter"));
             retained = engine.retainGlobalCallable("counter");
-            CHECK(std::get<double>(retained({})) == 1);
+            LO6RS_TEST_CHECK(std::get<double>(retained({})) == 1);
             engine.evaluate("counter=nil; collectgarbage()");
-            CHECK(std::get<double>(retained({})) == 2);
-            THROWS(engine.retainGlobalCallable("counter"));
-            CHECK(!engine.hasGlobalCallable("counter"));
+            LO6RS_TEST_CHECK(std::get<double>(retained({})) == 2);
+            LO6RS_TEST_THROWS(engine.retainGlobalCallable("counter"));
+            LO6RS_TEST_CHECK(!engine.hasGlobalCallable("counter"));
             engine.evaluate("function add(x,y) return x+y end");
-            CHECK(std::get<double>(engine.callGlobal("add", {2.0, 3.0})) == 5);
+            LO6RS_TEST_CHECK(std::get<double>(engine.callGlobal("add", {2.0, 3.0})) == 5);
             // Weak table observes the engine root without itself retaining it.
             engine.evaluate(
                 "function rooted() return 1 end; weak=setmetatable({rooted},{__mode='v'})");
@@ -117,26 +117,26 @@ int main() {
             auto copy = root;
             engine.evaluate("rooted=nil; collectgarbage()");
             root = {};
-            CHECK(std::get<bool>(engine.evaluate("return weak[1] ~= nil")));
+            LO6RS_TEST_CHECK(std::get<bool>(engine.evaluate("return weak[1] ~= nil")));
             copy = {};
-            CHECK(std::get<bool>(engine.evaluate("collectgarbage(); return weak[1] == nil")));
+            LO6RS_TEST_CHECK(std::get<bool>(engine.evaluate("collectgarbage(); return weak[1] == nil")));
             // A script's global metatable must not execute outside pcall.
             engine.evaluate("setmetatable(_G,{__index=function() error('unexpected global lookup') "
                             "end, __newindex=function() error('unexpected global write') end})");
-            CHECK(!engine.hasGlobalCallable("absent"));
-            THROWS(engine.callGlobal("absent", {}));
+            LO6RS_TEST_CHECK(!engine.hasGlobalCallable("absent"));
+            LO6RS_TEST_THROWS(engine.callGlobal("absent", {}));
             engine.bind("another", a);
-            CHECK(std::get<bool>(engine.evaluate("return another == a")));
+            LO6RS_TEST_CHECK(std::get<bool>(engine.evaluate("return another == a")));
             engine.evaluate("setmetatable(_G,nil)");
-            THROWS(engine.evaluate("error('deliberate')"));
+            LO6RS_TEST_THROWS(engine.evaluate("error('deliberate')"));
             {
                 CActor temporary;
                 engine.bind("expired", temporary);
             }
-            THROWS(engine.evaluate("return expired.energy"));
-            CHECK(std::get<double>(engine.evaluate("return a.energy")) == 23);
+            LO6RS_TEST_THROWS(engine.evaluate("return expired.energy"));
+            LO6RS_TEST_CHECK(std::get<double>(engine.evaluate("return a.energy")) == 23);
         }
-        THROWS(retained({}));
+        LO6RS_TEST_THROWS(retained({}));
         std::cout
             << "Lua adapter reflection, validation, dense arrays, callbacks and lifetime: PASS\n";
     } catch (const std::exception& e) {

@@ -196,7 +196,7 @@ each of the three built-in codecs. These produce 193 scenario executions:
 | `object` | 29 | 51 | Graph identity, ownership, inheritance, rollback of malformed reads, method validation, editor history and lifetime |
 | `presentation` | 17 | 23 | Translation keys and pack replacement, JavaScript numeric and object-token safety |
 
-Each `CASE(name)` or `FORMAT_CASE(name)` begins on its own line in its suite
+Each `LO6RS_TEST_CASE(name, REGISTER_NAME)` or `LO6RS_TEST_FORMAT_CASE(name, CCaseType, REGISTER_NAME)` begins on its own line in its suite
 source (horizontal whitespace around the macro invocation is permitted). CMake
 collects every scenario, including `.text`, `.binary`, and `.wire` variants.
 By default it runs each suite in one process with fresh local fixtures. This

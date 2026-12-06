@@ -3,12 +3,12 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::scripting;
-#define CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                                 \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                                \
     do {                                                                                           \
         bool caught_bool = false;                                                                       \
         try {                                                                                      \
@@ -16,7 +16,7 @@ using namespace lo6rs::scripting;
         } catch (const std::exception&) {                                                          \
             caught_bool = true;                                                                         \
         }                                                                                          \
-        CHECK(caught_bool);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                                             \
     } while (false)
 struct CActor : CObject {
     int m_health = 75;
@@ -68,9 +68,9 @@ LO6RS_END_CLASS()
 template <class T> void numeric_roundtrip(CSession& s, TypedType<T> descriptor, T native) {
     const std::vector<CParameter> parameters{{descriptor, Passing::VALUE, "number", {}}};
     auto echo = [](const Array& args) -> CValue { return args.at(0); };
-    CHECK(memory::any_cast<T>(s.invokeCallable(echo, *descriptor, parameters, {native})) ==
+    LO6RS_TEST_CHECK(memory::any_cast<T>(s.invokeCallable(echo, *descriptor, parameters, {native})) ==
           native);
-    CHECK(memory::any_cast<T>(s.decodeValue(*descriptor, static_cast<double>(native))) == native);
+    LO6RS_TEST_CHECK(memory::any_cast<T>(s.decodeValue(*descriptor, static_cast<double>(native))) == native);
 }
 
 static void check_numeric_contract(CSession& s) {
@@ -87,16 +87,16 @@ static void check_numeric_contract(CSession& s) {
     numeric_roundtrip(s, integer_type<unsigned long long>(), 9007199254740991ULL);
     numeric_roundtrip(s, float_type<float>(), 1.25F);
     numeric_roundtrip(s, float_type<double>(), -1.25);
-    THROWS(s.decodeValue(*integer_type<int>(), 1.5));
-    THROWS(s.decodeValue(*integer_type<unsigned int>(), -1.0));
-    THROWS(s.decodeValue(*integer_type<unsigned long long>(), 9007199254740992.0));
-    THROWS(s.decodeValue(*integer_type<int>(0, 9), 10.0));
-    THROWS(s.decodeValue(*float_type<double>(), std::numeric_limits<double>::infinity()));
-    THROWS(s.decodeValue(*float_type<double>(), std::numeric_limits<double>::quiet_NaN()));
-    THROWS(s.decodeValue(*float_type<float>(), std::numeric_limits<double>::max()));
+    LO6RS_TEST_THROWS(s.decodeValue(*integer_type<int>(), 1.5));
+    LO6RS_TEST_THROWS(s.decodeValue(*integer_type<unsigned int>(), -1.0));
+    LO6RS_TEST_THROWS(s.decodeValue(*integer_type<unsigned long long>(), 9007199254740992.0));
+    LO6RS_TEST_THROWS(s.decodeValue(*integer_type<int>(0, 9), 10.0));
+    LO6RS_TEST_THROWS(s.decodeValue(*float_type<double>(), std::numeric_limits<double>::infinity()));
+    LO6RS_TEST_THROWS(s.decodeValue(*float_type<double>(), std::numeric_limits<double>::quiet_NaN()));
+    LO6RS_TEST_THROWS(s.decodeValue(*float_type<float>(), std::numeric_limits<double>::max()));
     auto wide_ptr = integer_type<unsigned long long>();
     const std::vector<CParameter> signature{{wide_ptr, Passing::VALUE, "number", {}}};
-    THROWS(s.invokeCallable([](const Array& a) { return a.at(0); }, *wide_ptr, signature,
+    LO6RS_TEST_THROWS(s.invokeCallable([](const Array& a) { return a.at(0); }, *wide_ptr, signature,
                              {9007199254740992ULL}));
 }
 
@@ -110,46 +110,46 @@ int main() {
         auto ta = s.bind(a);
         auto tb = s.bind(b);
         auto to = s.bind(o);
-        CHECK(s.bind(a) == ta);
+        LO6RS_TEST_CHECK(s.bind(a) == ta);
         // Copying a session copies its registry, not a reference to the original.
         CSession copied = s;
         CActor extra;
         const auto new_token = copied.bind(extra);
-        CHECK(std::get<double>(copied.get(new_token, "health")) == 75);
-        THROWS(s.get(new_token, "health"));
-        CHECK(copied.bind(a) == ta);
-        CHECK(std::get<double>(s.get(ta, "health")) == 75);
+        LO6RS_TEST_CHECK(std::get<double>(copied.get(new_token, "health")) == 75);
+        LO6RS_TEST_THROWS(s.get(new_token, "health"));
+        LO6RS_TEST_CHECK(copied.bind(a) == ta);
+        LO6RS_TEST_CHECK(std::get<double>(s.get(ta, "health")) == 75);
         s.set(ta, "health", 80.0);
-        CHECK(a.m_health == 80);
-        THROWS(s.set(ta, "health", 80.2));
-        THROWS(s.set(ta, "health", 101.0));
-        THROWS(s.set(ta, "health", std::string("80")));
-        CHECK(a.m_health == 80);
-        CHECK(std::get<double>(s.invoke(ta, "damage", {5.0})) == 75);
+        LO6RS_TEST_CHECK(a.m_health == 80);
+        LO6RS_TEST_THROWS(s.set(ta, "health", 80.2));
+        LO6RS_TEST_THROWS(s.set(ta, "health", 101.0));
+        LO6RS_TEST_THROWS(s.set(ta, "health", std::string("80")));
+        LO6RS_TEST_CHECK(a.m_health == 80);
+        LO6RS_TEST_CHECK(std::get<double>(s.invoke(ta, "damage", {5.0})) == 75);
         s.invoke(ta, "target_actor", {tb});
-        CHECK(a.m_pTarget == &b);
-        CHECK(std::get<CObjectToken>(s.invoke(ta, "get_target", {})) == tb);
-        THROWS(s.invoke(ta, "target_actor", {to}));
+        LO6RS_TEST_CHECK(a.m_pTarget == &b);
+        LO6RS_TEST_CHECK(std::get<CObjectToken>(s.invoke(ta, "get_target", {})) == tb);
+        LO6RS_TEST_THROWS(s.invoke(ta, "target_actor", {to}));
         s.set(ta, "target", tb);
-        CHECK(std::get<CObjectToken>(s.get(ta, "target")) == tb);
+        LO6RS_TEST_CHECK(std::get<CObjectToken>(s.get(ta, "target")) == tb);
         s.set(ta, "target", std::monostate{});
-        CHECK(a.m_pTarget == nullptr);
+        LO6RS_TEST_CHECK(a.m_pTarget == nullptr);
         auto dying_ptr = std::make_unique<CActor>();
         auto td = s.bind(*dying_ptr);
         dying_ptr.reset();
-        THROWS(s.get(td, "health"));
-        THROWS(s.invoke(td, "damage", {1.0}));
-        CHECK(s.describe(ta).m_properties.size() == 3);
-        CHECK(s.describe(ta).m_methods.size() == 6);
+        LO6RS_TEST_THROWS(s.get(td, "health"));
+        LO6RS_TEST_THROWS(s.invoke(td, "damage", {1.0}));
+        LO6RS_TEST_CHECK(s.describe(ta).m_properties.size() == 3);
+        LO6RS_TEST_CHECK(s.describe(ta).m_methods.size() == 6);
         s.set(ta, "target", tb);
         auto readonly = std::get<CObjectToken>(s.invoke(ta, "const_target", {}));
-        CHECK(readonly != tb);
-        CHECK(std::get<double>(s.get(readonly, "health")) == 75);
-        THROWS(s.set(readonly, "health", 10.0));
-        THROWS(s.invoke(readonly, "damage", {5.0}));
-        THROWS(s.set(ta, "target", readonly));
-        CHECK(std::get<double>(s.invoke(ta, "see", {readonly})) == 75);
-        CHECK(std::get<CObjectToken>(s.invoke(tb, "self", {})) == tb);
+        LO6RS_TEST_CHECK(readonly != tb);
+        LO6RS_TEST_CHECK(std::get<double>(s.get(readonly, "health")) == 75);
+        LO6RS_TEST_THROWS(s.set(readonly, "health", 10.0));
+        LO6RS_TEST_THROWS(s.invoke(readonly, "damage", {5.0}));
+        LO6RS_TEST_THROWS(s.set(ta, "target", readonly));
+        LO6RS_TEST_CHECK(std::get<double>(s.invoke(ta, "see", {readonly})) == 75);
+        LO6RS_TEST_CHECK(std::get<CObjectToken>(s.invoke(tb, "self", {})) == tb);
         std::cout << "scripting: PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

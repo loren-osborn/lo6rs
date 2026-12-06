@@ -56,7 +56,7 @@ Start with the smallest relevant path, then follow its cross-references.
 | [Historical status snapshots](status-history.md) | Archived implementation milestones; statements of current capability are historical |
 | [Verification history](verification-history.md) | Historical checkpoint evidence; older behavior and test counts are not current guarantees |
 | [Shared C++ coding standard](development/coding-style.md) | Identifier conventions, portability and staged migration |
-| [C++ naming migration](development/naming-migration.md) | Old-to-new type and enumerator mappings; migration status |
+| [C++ naming conventions](development/naming-conventions.md) | Shared conventions, historical identifier mappings and qualification status |
 | [Source layout](development/source-layout.md) | Where subsystem contracts, adapters, tests and examples live |
 | [ALife developer guide](../examples/alife/DEVELOPMENT.md) | Persistent model, source map, build and verification boundaries |
 | [Reconstruction policy study](development/reconstruction-policy-study.md) | First-encounter construction, explicit tree IDs, ownership and compatibility decisions |

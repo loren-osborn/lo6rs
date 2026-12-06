@@ -40,8 +40,8 @@ int trail_bias(const CTrailGame& game, const CCreature& creature, int from, int 
     for (const auto& entry : creature.dynamicProperties())
         if (entry.m_key == "Trail response" && entry.m_tag == "trail-response")
             return bias * entry.m_value.get<int>();
-    if (auto evolving = dynamic_cast<const CEvolvingTrailCreature*>(&creature))
-        return bias * evolving->m_trailResponse / 3;
+    if (auto evolving_ptr = dynamic_cast<const CEvolvingTrailCreature*>(&creature))
+        return bias * evolving_ptr->m_trailResponse / 3;
     if (policy == TrailPolicy::IGNORE)
         return 0;
     return policy == TrailPolicy::AVOID ? -bias : bias;
@@ -51,8 +51,8 @@ void record_trails(CTrailGame& game, const CLevel& level) {
     for (const auto& c : game.m_creatures)
         if (!hunter(*c)) {
             auto& v = bytes[cell(level, c->m_x, c->m_y)];
-            auto evolving = dynamic_cast<const CEvolvingTrailCreature*>(c.get());
-            const int deposit = evolving ? game.m_deposit * evolving->m_emission / 3 : game.m_deposit;
+            auto evolving_ptr = dynamic_cast<const CEvolvingTrailCreature*>(c.get());
+            const int deposit = evolving_ptr ? game.m_deposit * evolving_ptr->m_emission / 3 : game.m_deposit;
             v = static_cast<std::uint8_t>(std::min(255, int(v) + deposit));
         }
     auto& history = game.m_history.m_bytes;
@@ -62,11 +62,11 @@ void record_trails(CTrailGame& game, const CLevel& level) {
 }
 // Strong sensory processing and secretion have energetic costs.
 int trail_cost(const CCreature& creature) {
-    auto evolving = dynamic_cast<const CEvolvingTrailCreature*>(&creature);
-    if (!evolving)
+    auto evolving_ptr = dynamic_cast<const CEvolvingTrailCreature*>(&creature);
+    if (!evolving_ptr)
         return 0;
-    return (std::abs(evolving->m_trailResponse) == 3) +
-           (!hunter(creature) && evolving->m_emission == 3);
+    return (std::abs(evolving_ptr->m_trailResponse) == 3) +
+           (!hunter(creature) && evolving_ptr->m_emission == 3);
 }
 // Reflect a one-step mutation at its boundary so it always changes the trait.
 int mutate_trail_trait(int value, int low, int high, std::uint32_t& rng) {
@@ -82,21 +82,21 @@ int mating_bias(const CReproductiveGame& game, const CCreature& c, int from, int
             sum += int(field.m_pixels.m_bytes[to]) - int(field.m_pixels.m_bytes[from]);
         return sum / 8; // predators eavesdrop on both mating channels
     }
-    const auto* individual = dynamic_cast<const CReproductiveCreature*>(&c);
-    if (!individual || !mating_ready(*individual))
+    const auto* individual_ptr = dynamic_cast<const CReproductiveCreature*>(&c);
+    if (!individual_ptr || !mating_ready(*individual_ptr))
         return 0;
-    const auto& bytes = game.m_matingFields[1 - mating_index(individual->m_matingType)].m_pixels.m_bytes;
-    return (int(bytes[to]) - int(bytes[from])) * expression(individual->m_matingResponse) / 8;
+    const auto& bytes = game.m_matingFields[1 - mating_index(individual_ptr->m_matingType)].m_pixels.m_bytes;
+    return (int(bytes[to]) - int(bytes[from])) * expression(individual_ptr->m_matingResponse) / 8;
 }
 void record_mating_fields(CReproductiveGame& game, const CLevel& level) {
     for (const auto& c : game.m_creatures) {
-        auto individual = dynamic_cast<const CReproductiveCreature*>(c.get());
-        if (!individual || !mating_ready(*individual))
+        auto individual_ptr = dynamic_cast<const CReproductiveCreature*>(c.get());
+        if (!individual_ptr || !mating_ready(*individual_ptr))
             continue;
-        auto& v = game.m_matingFields[mating_index(individual->m_matingType)]
+        auto& v = game.m_matingFields[mating_index(individual_ptr->m_matingType)]
                       .m_pixels.m_bytes[cell(level, c->m_x, c->m_y)];
         v = static_cast<std::uint8_t>(
-            std::min(255, int(v) + 32 * expression(individual->m_matingEmission)));
+            std::min(255, int(v) + 32 * expression(individual_ptr->m_matingEmission)));
     }
 }
 } // namespace alife

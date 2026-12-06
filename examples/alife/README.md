@@ -60,7 +60,7 @@ ALife from building. Prefix a command with
 `--runtime` to opt into the engine-neutral declaration and native callable
 provider. A new game uses a mixture of ordinary creatures and two logical
 runtime classes, **Cautious grazer** and **Patient hunter**, alternating within
-each role. Both use the same internally generated native `Creature` runtime bridge; neither
+each role. Both use the same internally generated native `CCreature` runtime bridge; neither
 threshold nor patient flag is a compiled member. Their reflected, bounded
 `threshold` property is the minimum energy for movement (defaults 24 and 30).
 The hunter also has a `patient` Boolean (default true); false disallows
@@ -107,7 +107,7 @@ classes. Long-lived callable/session scaling remains future work.
 Without a provider, normal `resume`/`play` rejects a save with unresolved
 classes. `recover INPUT.save OUTPUT.save` is an explicit recovery-only command:
 only the two known demo behavior names may be unresolved, and their inferred
-native base must be `Creature`. It prints shared-class sample counts and
+native base must be `CCreature`. It prints shared-class sample counts and
 provisional promoted property diagnostics. It retains the original graph
 identity context, validates the native world, and writes the original Text
 representations unchanged for these generated checkpoints. It rejects unknown
@@ -207,7 +207,7 @@ for limitations, including the outstanding official SDK qualification.
 
 ## Cooperative colonies (opt-in stress scenario)
 
-A native `CooperativeCreature` subtype introduces social relationships rather
+A native `CCooperativeCreature` subtype introduces social relationships rather
 than ownership: an ordered map keyed by the ally's stable in-world creature ID
 contains reflected weak object references. Those keys are application data, not
 serialized graph identities. Adjacent living same-role allies below the donor's
@@ -241,14 +241,14 @@ budget, without committing a partial output. It exercises the existing headless 
 not a new GUI relationship editor. The model deliberately has no alliance
 formation AI or genealogy inheritance yet.
 
-Creating a compiled descendant of `Creature` required moving its extensible
+Creating a compiled descendant of `CCreature` required moving its extensible
 method signatures to the header-visible `LO6RS_DECLARE_INHERITABLE_METHODS`
 contract, even in the same translation unit. The generated bridges still use
 the single signature list; no native bridge implementations are hand-written.
 
 ## Genetic creatures and branching evolution experiments (opt-in)
 
-A `GeneticCreature` contains an ordinary embedded reflected `Genome`. Each
+A `CGeneticCreature` contains an ordinary embedded reflected `CGenome`. Each
 named locus is a pair of bounded integer alleles (-1, 0, 1). The sign of the
 sum of the `thrift` locus determines expressed thrift (and thus metabolism,
 subject to the existing minimum metabolic cost). Reproduction copies the
@@ -258,7 +258,7 @@ their original thrift mutation and runtime-default behavior. The genome
 also carries a map of vectors of retaining prototype references as archived
 affinity data; the current simulation does not interpret these affinities.
 
-An `EvolutionExperiment` owns a map of independent complete `Game` worlds,
+An `CEvolutionExperiment` owns a map of independent complete `CGame` worlds,
 an archive of embedded genomes, and a weak reference to the selected world.
 The demo forks one founder checkpoint into control (0% mutation), mutation
 (100% mutation), and selected (negative thrift alleles, 0% mutation) worlds.
@@ -285,7 +285,7 @@ mkdir -p build/alife-data
 Experiment continuation validates every world's generation bounds before
 stepping and displays the independent worlds. It is not a general transactional
 multi-world simulation API. Use `experiment-resume` with experiment files;
-ordinary `resume` expects a single `Game`. The experiment tests verify
+ordinary `resume` expects a single `CGame`. The experiment tests verify
 cross-format reconstruction and replay, invalid allele rejection, nested
 map editing and undo, retained archived resources, mutation at both extreme
 rates, offspring independence, graph alias safety and clean release. In
@@ -299,8 +299,8 @@ No existing saved-class layouts changed.
 
 ## Habitat polygons and color-sensitive creatures (opt-in)
 
-`ecology-demo` creates a world with a concave `FertilityZone` and red and blue
-`EcologicalCreature` grazers plus a color-sensitive hunter. The ordinary
+`ecology-demo` creates a world with a concave `CFertilityZone` and red and blue
+`CEcologicalCreature` grazers plus a color-sensitive hunter. The ordinary
 reflected properties have actual simulation effects:
 
 | Property | Descriptor | Behavior |
@@ -323,7 +323,7 @@ the new waypoint and vertices use the actual semantic Point2 descriptor.
 
 The raw companion alias is deliberately different from existing weak gameplay
 targets. It is valid only inside its owning world. Before releasing the temporary
-ObjectGraph ownership on load, ALife checks that every companion is a different
+`CObjectGraph` ownership on load, ALife checks that every companion is a different
 member of the same world. It clears aliases before removing dead creatures,
 even if an external owner retains the deceased object. Native code must not keep
 or dereference this borrowed pointer outside the world's lifetime. Offspring
@@ -352,8 +352,8 @@ The legacy counted terrain migration deliberately cannot represent area zones.
 
 `evolving-trail-demo OUTPUT [SEED [abundant|lean]]` creates a 24×18
 world with 30 grazers, five hunters, scattered sheltering food cells and
-fertile polygons. It uses the existing `TrailGame` root and a new
-`EvolvingTrailCreature` subtype of `EcologicalCreature`. The two reflected
+fertile polygons. It uses the existing `CTrailGame` root and a new
+`CEvolvingTrailCreature` subtype of `CEcologicalCreature`. The two reflected
 integer traits are inherited trail response (−3 to +3, negative avoids) and
 scent emission (0–3; grazers deposit a proportional amount). Extreme sensory
 response and maximal grazer emission each cost an additional energy unit
@@ -438,7 +438,7 @@ brood shares its normal half-energy contribution, conserving total energy.
 A brood must fit in unoccupied passable cells reachable within two steps and
 within the population limit; otherwise the attempted transition falls back to
 ordinary clonal reproduction, if feasible. No additional resource or energy
-subsidy is provided. The `FounderBroodGame` reflected subtype persists the
+subsidy is provided. The `CFounderBroodGame` reflected subtype persists the
 policy without modifying earlier save layouts. `strategy mutations` counts
 successful brood events, while `clonal births` counts all one-parent newborns
 (including sexual founders); `sexual births` counts actual two-parent births.
@@ -467,7 +467,7 @@ provided; extinction remains possible.
 
 ## Mutable pheromone fields and acquired preferences (opt-in)
 
-`trail-demo` starts the ecological world with a derived `TrailGame` save root.
+`trail-demo` starts the ecological world with a derived `CTrailGame` save root.
 The indexed8 `CImage` contains one concentration byte per cell and an inline
 256-entry RGBA palette. It is persistent simulation state, not a renderer
 cache. Each turn diffuses the old field through a bounded, reflected 3×3
@@ -477,7 +477,7 @@ sensitivity is quantized to sixteenths for movement scoring; the actual diffusio
 uses integer arithmetic. Hunters follow trails, while grazers have a named
 follow/avoid/ignore policy. The `CByteBuffer` history records the last 256
 peak concentrations. A nullable `CString` label distinguishes absent and empty.
-Existing `Game` save layouts and ordinary simulation behavior are unchanged.
+Existing `CGame` save layouts and ordinary simulation behavior are unchanged.
 
 ```sh
 ./build/lo6rs_alife trail-demo build/alife-data/trails.save
@@ -764,12 +764,12 @@ retaining indices with the owner tag enforcing that dependency.
 | `scout` | No | 1 | 35 | 75 |
 | `hunter` | Yes | 1 | 45 | 85 |
 
-`Wall` owns a `WallRef` (`CResourceIndex`) plus position and current HP. Every wall
+`CWall` owns a `WallRef` (`CResourceIndex`) plus position and current HP. Every wall
 of the same type resolves to the same prototype; damage changes the instance,
-not the prototype or another wall. A `Creature` similarly owns a `LivingRef` and
+not the prototype or another wall. A `CCreature` similarly owns a `LivingRef` and
 its independent ID, position, energy, age and thrift. Living behaviors use the
 prototype's parameters instead of duplicated per-instance settings or C++
-Grazer/Hunter subclasses. Polymorphic `Terrain` subclasses remain in the runtime
+Grazer/Hunter subclasses. Polymorphic `CTerrain` subclasses remain in the runtime
 graph. Nullable instance reference descriptors allow default construction before
 graph reconstruction; application validation requires a real named prototype.
 
@@ -792,11 +792,11 @@ command syntax.
 
 ALife's normal files now use the library's `CText` format and self-describing polymorphic persistence, as described in the [format revision](../../docs/text-format-revision.md). The old Maze level/save pair is isolated under [legacy migration fixtures](../../tests/fixtures/alife-legacy/README.md); normal loading does not auto-detect or import it. The configured `CLegacyText` codec is used explicitly for legacy operations; normal editor and scripting operations select `CText`.
 
-- **Baseline** (`samples/levels/*.level`): a reflected `Level` with a heterogeneous `vector<shared_ptr<Terrain>>`, serialized by `write_tree` / `read_tree`. Each actual terrain class supplies its own meaningful properties. There are no graph IDs, counts, artificial kind discriminators or living creatures. Named prototype references remain separate from object identity.
-- **Checkpoint** (`samples/saves/*-400.save`): a reflected `Game` owns an inline
-  copy of the original baseline, a shared mutable `Level` materialized from
-  it, ordered shared `Creature` objects, generation, next ID and RNG state.
-  The current `Level` contains polymorphic terrain instances, including their
+- **Baseline** (`samples/levels/*.level`): a reflected `CLevel` with a heterogeneous `vector<shared_ptr<CTerrain>>`, serialized by `write_tree` / `read_tree`. Each actual terrain class supplies its own meaningful properties. There are no graph IDs, counts, artificial kind discriminators or living creatures. Named prototype references remain separate from object identity.
+- **Checkpoint** (`samples/saves/*-400.save`): a reflected `CGame` owns an inline
+  copy of the original baseline, a shared mutable `CLevel` materialized from
+  it, ordered shared `CCreature` objects, generation, next ID and RNG state.
+  The current `CLevel` contains polymorphic terrain instances, including their
   current HP and edits; removed walls disappear from the live world but remain
   in the original tree. The original level file can be moved, deleted or
   modified without affecting the save. `extract-level` exports the original
@@ -815,7 +815,7 @@ ALife's normal files now use the library's `CText` format and self-describing po
   Movement and energy updates are ordinary C++; reflection is not used for
   every operation in the simulation kernel.
 
-The human-readable `CText` codec writes class-named, count-free nested trees and inline graph definitions. In graph mode the first encounter of an independently addressable object emits its class, `0x` plus eight hexadecimal digits and its body. Later encounters emit just the class/address pair. The embedded original `Level` value has its own class header but no separate graph identity. The three parallel graph tables are no longer present in normal text saves. Binary and Wire retain their compact counted graph envelopes and now write semantic enum names.
+The human-readable `CText` codec writes class-named, count-free nested trees and inline graph definitions. In graph mode the first encounter of an independently addressable object emits its class, `0x` plus eight hexadecimal digits and its body. Later encounters emit just the class/address pair. The embedded original `CLevel` value has its own class header but no separate graph identity. The three parallel graph tables are no longer present in normal text saves. Binary and Wire retain their compact counted graph envelopes and now write semantic enum names.
 
 Normal saves use `ObjectIdentityEncoding::ADDRESS32`: current native addresses on a 32-bit host (subject to nonzero/collision handling), folded address-derived tokens on wider hosts. IDs are document-local opaque read-time lookup keys, never dereferenced memory addresses. ALife retains no input identity history; even a zero-generation resume may change all tokens. `canonical` uses fresh sequential IDs for deterministic semantic comparisons. Only tree `.level` files are intended for ordinary text merging. The explicit `recover` command preserves the original graph identity context because opaque values can contain references to those IDs.
 
@@ -838,7 +838,7 @@ security audit or a stable cross-version game protocol.
 
 ### Illustrative parameterized asset header
 
-The integrated self-test uses `AssetHeaderBinary`, an independent configured
+The integrated self-test uses `CAssetHeaderBinary`, an independent configured
 format, with the explicitly selected `asset-header` LevelSettings profile.
 A copy of an actual level is enlarged to non-default dimensions; its width
 and height are encoded as two checked one-byte parameters
@@ -885,7 +885,7 @@ mkdir -p build/alife-data
 cmp examples/alife/samples/levels/maze.level build/alife-data/maze-current.level
 ```
 
-The migration-only `TerrainSpec` has a reflected `legacy` profile that changes field order and
+The migration-only `CTerrainSpec` has a reflected `legacy` profile that changes field order and
 maps `X`/`Y`/`CParameter` to `Column`/`Row`/`Strength`. The native values and
 resource names are unchanged. The application selects the profile through
 `CContext::select`; it does not implement a separate parser. Text, Binary and
@@ -1000,11 +1000,11 @@ all 14 concrete application classes; `self-test` also executes native assignment
 rather than relying on type traits alone (a vector of nonassignable elements can
 appear copy-assignable to a trait even when its assignment body fails).
 
-- `Creature`, `Wall` and `TerrainSpec` use their checked resource setter when
+- `CCreature`, `CWall` and `CTerrainSpec` use their checked resource setter when
   assigning a prototype reference. Copy construction retains references normally.
-- `WallType` copies its vector of retaining passage-type indices into replacement
+- `CWallType` copies its vector of retaining passage-type indices into replacement
   storage and swaps it into place, instead of assigning individual indices.
-- `Baseline` copies its inline terrain records independently. `Game` copies its
+- `CBaseline` copies its inline terrain records independently. `CGame` copies its
   inline baseline but shares the world, creatures and landmark through ordinary
   shared pointers; its tracked target remains weak. Native copying is **not** a
   deep world clone.
@@ -1082,10 +1082,10 @@ or another extension for the Text format. Paths in these two commands must
 not contain spaces. The bookmark is a coordinate, not a persistent object ID
 or a level identity: if the world changes, it selects whatever is at that cell.
 
-`CellPosition` is an ordinary two-integer native value, not a CObject or
+`CCellPosition` is an ordinary two-integer native value, not a CObject or
 resource. A custom `CCodec<CellPosition,F>` uses the active codec's fixed-size
 array representation and rejects out-of-range coordinates during reads and
-writes. `Bookmark` reflects the entire value as a single property. The live
+writes. `CBookmark` reflects the entire value as a single property. The live
 editor also checks that the coordinate is inside the current level. The
 self-test and CLI acceptance test cover all three formats. No level or save
 schema changes are needed.

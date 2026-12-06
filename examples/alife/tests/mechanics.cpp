@@ -15,14 +15,14 @@ void test_mechanics() {
                 if (y != 3 || x < first || x > last)
                     place<CWall>(level, x, y);
     };
-    auto spawn = [](CGame& game, bool h, int x, int energy, int age = 0) {
-        auto c = create(h);
-        c->m_id = game.m_nextId++;
-        c->m_x = x;
-        c->m_y = 3;
-        c->m_energy = energy;
-        c->m_age = age;
-        game.m_creatures.push_back(c);
+    auto spawn = [](CGame& game, bool h_bool, int x, int energy, int age = 0) {
+        auto c_ptr = create(h_bool);
+        c_ptr->m_id = game.m_nextId++;
+        c_ptr->m_x = x;
+        c_ptr->m_y = 3;
+        c_ptr->m_energy = energy;
+        c_ptr->m_age = age;
+        game.m_creatures.push_back(c_ptr);
     };
     {
         CLevel level;

@@ -16,21 +16,21 @@ namespace alife {
 void play(CGame& game) {
     validate(game);
     std::mutex mutex;
-    bool running = false;
+    bool running_bool = false;
     // All world, catalog, and terminal-output access occurs under this lock.
     // The worker never blocks on stdin, so EOF and quit join safely.
     std::jthread worker([&](std::stop_token stop) {
         while (!stop.stop_requested()) {
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
             std::lock_guard lock(mutex);
-            if (!running || stop.stop_requested())
+            if (!running_bool || stop.stop_requested())
                 continue;
             try {
                 advance(game, 1);
                 if (game.m_generation % 10 == 0)
                     display(*game.m_pLevel, &game);
             } catch (const std::exception& e) {
-                running = false;
+                running_bool = false;
                 std::cout << "Error: " << e.what() << '\n';
             }
         }
@@ -52,12 +52,12 @@ void play(CGame& game) {
             if (op == "quit")
                 break;
             if (op == "run") {
-                running = true;
+                running_bool = true;
                 std::cout << localization::translate(
                                  localization::CLocalizedString("Running", "simulation status"))
                           << '\n';
             } else if (op == "pause") {
-                running = false;
+                running_bool = false;
                 std::cout << localization::translate(
                                  localization::CLocalizedString("Paused", "simulation status"))
                           << '\n';
@@ -65,7 +65,7 @@ void play(CGame& game) {
             } else if (op == "show")
                 display(*game.m_pLevel, &game);
             else {
-                require(!running, "pause before editing, stepping or saving");
+                require(!running_bool, "pause before editing, stepping or saving");
                 if (op == "step") {
                     std::string n;
                     cmd >> n;
@@ -84,9 +84,9 @@ void play(CGame& game) {
                     require(bool(cmd >> index) && !(cmd >> extra) && !game.m_pLevel->m_terrain.empty(),
                             "expected edit-zone INDEX");
                     auto i = number(index, 0, static_cast<int>(game.m_pLevel->m_terrain.size()) - 1);
-                    auto* zone = dynamic_cast<CFertilityZone*>(game.m_pLevel->m_terrain[i].get());
-                    require(zone, "terrain index is not a fertility zone");
-                    inspect_object(game, *zone, std::cin, std::cout);
+                    auto* zone_ptr = dynamic_cast<CFertilityZone*>(game.m_pLevel->m_terrain[i].get());
+                    require(zone_ptr, "terrain index is not a fertility zone");
+                    inspect_object(game, *zone_ptr, std::cin, std::cout);
                     display(*game.m_pLevel, &game);
                 } else if (op == "edit" || op == "edit-bookmark") {
                     std::string kind, extra;
@@ -95,9 +95,9 @@ void play(CGame& game) {
                         std::string path;
                         cmd >> path >> kind;
                         require(!path.empty(), "missing bookmark path");
-                        auto bookmark = load<CBookmark>(path, true);
-                        x = bookmark->m_position.m_x;
-                        y = bookmark->m_position.m_y;
+                        auto bookmark_ptr = load<CBookmark>(path, true);
+                        x = bookmark_ptr->m_position.m_x;
+                        y = bookmark_ptr->m_position.m_y;
                         require(inside(*game.m_pLevel, x, y), "bookmark outside current level");
                     } else {
                         std::string xs, ys;
@@ -108,17 +108,17 @@ void play(CGame& game) {
                     require(!(cmd >> extra), "unexpected edit argument");
                     require(kind.empty() || kind == "terrain" || kind == "creature",
                             "unknown object layer");
-                    CObject* target = nullptr;
+                    CObject* target_ptr = nullptr;
                     if (kind != "terrain")
                         for (const auto& c : game.m_creatures)
                             if (c->m_x == x && c->m_y == y)
-                                target = c.get();
-                    if (!target && kind != "creature")
+                                target_ptr = c.get();
+                    if (!target_ptr && kind != "creature")
                         for (const auto& t : game.m_pLevel->m_terrain)
                             if (!dynamic_cast<CFertilityZone*>(t.get()) && t->m_x == x && t->m_y == y)
-                                target = t.get();
-                    require(target, "no object at cell");
-                    inspect_object(game, *target, std::cin, std::cout);
+                                target_ptr = t.get();
+                    require(target_ptr, "no object at cell");
+                    inspect_object(game, *target_ptr, std::cin, std::cout);
                     display(*game.m_pLevel, &game);
                 } else if (op == "save") {
                     std::string path;

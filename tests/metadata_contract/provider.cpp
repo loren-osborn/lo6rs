@@ -1,11 +1,11 @@
 #include "custom.hpp"
 using namespace lo6rs;
 namespace {
-constinit int calls = 0;
+constinit int g_calls = 0;
 }
 namespace lo6rs {
 const CMetadataSchema& application_metadata_schema() {
-    ++calls;
+    ++g_calls;
     static const CMetadataSchema schema{
         {{"version", "Version"}, MetadataTarget::CLASS_DEFINITION, integer_type<int>(1, 9), true},
         {{"tag", "Tag"}, MetadataTarget::CLASS_DEFINITION, make_type<CTagType>(), false},
@@ -17,5 +17,5 @@ const CMetadataSchema& application_metadata_schema() {
 }
 } // namespace lo6rs
 int provider_calls() {
-    return calls;
+    return g_calls;
 }

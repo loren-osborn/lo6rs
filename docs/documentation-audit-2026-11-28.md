@@ -1,5 +1,7 @@
 # Documentation consistency and requirements audit — 2026-11-28
 
+> Historical record: native identifiers in older examples and quoted findings refer to the source revision being discussed. For current C++ spellings, see the [shared coding standard](development/coding-style.md) and current API guides. Persistent file and script names are unchanged by the C++ naming migration.
+
 Baseline: reconciled source `e5eaf4b` (both divergent histories retained).
 Scope: every tracked Markdown file at that baseline, including usage guides,
 planning, historical evidence, research, ALife and legacy fixtures. Compare API

@@ -67,12 +67,12 @@ destinations for integer-shaped strings, when no better string match exists.
 ```cpp
 using namespace ilcpl;
 enum class Behavior : unsigned { IDLE = 0, HUNTING = 8, FEEDING = 16 };
-constexpr CEnumMember<Behavior> members[] = {
+constexpr CEnumMember<Behavior> MEMBERS[] = {
     {Behavior::IDLE, "IDLE", "Idle"},
     {Behavior::HUNTING, "HUNTING", "Hunting"},
     {Behavior::FEEDING, "FEEDING", "Feeding"},
 };
-const CEnumDescriptor<Behavior> descriptor{members};
+const CEnumDescriptor<Behavior> descriptor{MEMBERS};
 const BoundaryValue input = std::pmr::string("Feeding");
 const auto result = descriptor.convert(input);
 // result.m_value == Behavior::FEEDING; descriptor.name(*result.m_value) == "Feeding"

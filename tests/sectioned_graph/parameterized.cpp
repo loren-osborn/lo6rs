@@ -1,13 +1,13 @@
 #include "fixture.hpp"
 
-static int factory_calls = 0;
-static int bodyMode = 0;
+static int g_factoryCalls = 0;
+static int g_bodyMode = 0;
 void CParameterizedGraph::graphParametersWrite(std::ostream& s, const CObject& o, const CContext&) {
-    detail::put(s, static_cast<char>(dynamic_cast<const CSectionNode&>(o).width));
+    detail::put(s, static_cast<char>(dynamic_cast<const CSectionNode&>(o).m_width));
 }
 std::unique_ptr<CObject>
 CParameterizedGraph::graphConstructRead(std::istream& s, const CClassInfo& cls, const CContext&) {
-    ++factory_calls;
+    ++g_factoryCalls;
     auto width = static_cast<std::uint8_t>(detail::get(s));
     if (&cls != &CSectionNode::staticClassInfo() || !width)
         throw CError("invalid width or class");
@@ -19,10 +19,10 @@ CParameterizedGraph::graphConstructRead(std::istream& s, const CClassInfo& cls, 
 }
 void CParameterizedGraph::graphBodyWrite(std::ostream& s, const CObject& o, const CContext&,
                                           const std::function<void()>& next) {
-    detail::put(s, static_cast<char>(dynamic_cast<const CSectionNode&>(o).width ^ 0x55));
-    if (bodyMode != 1)
+    detail::put(s, static_cast<char>(dynamic_cast<const CSectionNode&>(o).m_width ^ 0x55));
+    if (g_bodyMode != 1)
         next();
-    if (bodyMode == 2) {
+    if (g_bodyMode == 2) {
         try {
             next();
         } catch (const CError&) {
@@ -32,11 +32,11 @@ void CParameterizedGraph::graphBodyWrite(std::ostream& s, const CObject& o, cons
 }
 void CParameterizedGraph::graphBodyRead(std::istream& s, CObject& o, const CContext&,
                                          const std::function<void()>& next) {
-    if (static_cast<std::uint8_t>(detail::get(s)) != (dynamic_cast<CSectionNode&>(o).width ^ 0x55))
+    if (static_cast<std::uint8_t>(detail::get(s)) != (dynamic_cast<CSectionNode&>(o).m_width ^ 0x55))
         throw CError("invalid preview");
-    if (bodyMode != 1)
+    if (g_bodyMode != 1)
         next();
-    if (bodyMode == 2) {
+    if (g_bodyMode == 2) {
         try {
             next();
         } catch (const CError&) {
@@ -45,9 +45,9 @@ void CParameterizedGraph::graphBodyRead(std::istream& s, CObject& o, const CCont
     if (detail::get(s) != 'T')
         throw CError("invalid trailer");
 }
-static int field_mode = 0;
+static int g_fieldMode = 0;
 static char field_tag(const CContext& c) {
-    CHECK(c.m_field.m_pOwner == &CSectionNode::staticClassInfo() && c.m_field.m_pProperty && c.m_field.m_pType);
+    LO6RS_TEST_CHECK(c.m_field.m_pOwner == &CSectionNode::staticClassInfo() && c.m_field.m_pProperty && c.m_field.m_pType);
     if (c.m_field.m_name == "Value")
         return 'V';
     if (c.m_field.m_name == "Next")
@@ -60,9 +60,9 @@ void CParameterizedGraph::fieldPayloadWrite(std::ostream& s, const CContext& c,
                                              const std::function<void()>& next) {
     auto tag = field_tag(c);
     detail::put(s, tag);
-    if (field_mode != 1)
+    if (g_fieldMode != 1)
         next();
-    if (field_mode == 2) {
+    if (g_fieldMode == 2) {
         try {
             next();
         } catch (const CError&) {
@@ -75,9 +75,9 @@ void CParameterizedGraph::fieldPayloadRead(std::istream& s, const CContext& c,
     auto tag = field_tag(c);
     if (detail::get(s) != tag)
         throw CError("invalid field prefix");
-    if (field_mode != 1)
+    if (g_fieldMode != 1)
         next();
-    if (field_mode == 2) {
+    if (g_fieldMode == 2) {
         try {
             next();
         } catch (const CError&) {
@@ -94,50 +94,50 @@ void parameterized_test() {
                    2,    0x6e, 0x41, 2,    0x61, 0x54, 0xa7, 2,    0xa7, 1,    0x45})
         expected.push_back(static_cast<char>(ch));
     {
-        auto a = std::make_shared<CSectionNode>(std::uint8_t{7}),
-             b = std::make_shared<CSectionNode>(std::uint8_t{9});
-        a->value = 11;
-        b->value = 22;
-        a->next = b;
-        a->alias = b.get();
-        b->next = a;
-        b->alias = a.get();
+        auto a_ptr = std::make_shared<CSectionNode>(std::uint8_t{7}),
+             b_ptr = std::make_shared<CSectionNode>(std::uint8_t{9});
+        a_ptr->m_value = 11;
+        b_ptr->m_value = 22;
+        a_ptr->m_pNext = b_ptr;
+        a_ptr->m_pAlias = b_ptr.get();
+        b_ptr->m_pNext = a_ptr;
+        b_ptr->m_pAlias = a_ptr.get();
         std::ostringstream out;
-        write_graph(out, *a, f);
-        CHECK(out.str() == expected);
+        write_graph(out, *a_ptr, f);
+        LO6RS_TEST_CHECK(out.str() == expected);
         for (int mode : {1, 2}) {
-            bodyMode = mode;
+            g_bodyMode = mode;
             std::ostringstream invalid;
-            THROWS(write_graph(invalid, *a, f));
+            LO6RS_TEST_THROWS(write_graph(invalid, *a_ptr, f));
         }
-        bodyMode = 0;
+        g_bodyMode = 0;
         for (int mode : {1, 2}) {
-            field_mode = mode;
+            g_fieldMode = mode;
             std::ostringstream invalid;
-            THROWS(write_graph(invalid, *a, f));
+            LO6RS_TEST_THROWS(write_graph(invalid, *a_ptr, f));
         }
-        field_mode = 0;
-        a->next.reset();
-        b->next.reset();
+        g_fieldMode = 0;
+        a_ptr->m_pNext.reset();
+        b_ptr->m_pNext.reset();
     }
-    CHECK(CSectionNode::live == 0);
+    LO6RS_TEST_CHECK(CSectionNode::sm_live == 0);
     {
         std::istringstream in(expected + "tail");
         auto graph = read_graph(in, f);
         auto& a = dynamic_cast<CSectionNode&>(graph.root());
-        CHECK(a.width == 7 && a.next->width == 9 && a.next->next.get() == &a);
-        CHECK(a.value == 11 && a.next->value == 22 && a.alias == a.next.get());
-        CHECK(in.get() == 't');
+        LO6RS_TEST_CHECK(a.m_width == 7 && a.m_pNext->m_width == 9 && a.m_pNext->m_pNext.get() == &a);
+        LO6RS_TEST_CHECK(a.m_value == 11 && a.m_pNext->m_value == 22 && a.m_pAlias == a.m_pNext.get());
+        LO6RS_TEST_CHECK(in.get() == 't');
         std::ostringstream out;
         write_graph(out, graph, f);
-        CHECK(out.str() == expected);
-        a.next->next.reset();
+        LO6RS_TEST_CHECK(out.str() == expected);
+        a.m_pNext->m_pNext.reset();
     }
-    CHECK(CSectionNode::live == 0);
+    LO6RS_TEST_CHECK(CSectionNode::sm_live == 0);
     for (std::size_t len = 0; len < expected.size(); ++len) {
         std::istringstream in(expected.substr(0, len));
-        THROWS(read_graph(in, f));
-        CHECK(CSectionNode::live == 0);
+        LO6RS_TEST_THROWS(read_graph(in, f));
+        LO6RS_TEST_CHECK(CSectionNode::sm_live == 0);
     }
     for (auto [position, byte] :
          {std::pair{3, 0}, std::pair{3, 99}, std::pair{3, 98}, std::pair{4, 0}, std::pair{5, 0},
@@ -145,36 +145,36 @@ void parameterized_test() {
         auto bad = expected;
         bad[position] = static_cast<char>(byte);
         std::istringstream in(bad);
-        THROWS(read_graph(in, f));
-        CHECK(CSectionNode::live == 0);
+        LO6RS_TEST_THROWS(read_graph(in, f));
+        LO6RS_TEST_CHECK(CSectionNode::sm_live == 0);
     }
     for (int mode : {1, 2}) {
-        bodyMode = mode;
+        g_bodyMode = mode;
         std::istringstream in(expected);
-        THROWS(read_graph(in, f));
-        CHECK(CSectionNode::live == 0);
+        LO6RS_TEST_THROWS(read_graph(in, f));
+        LO6RS_TEST_CHECK(CSectionNode::sm_live == 0);
     }
-    bodyMode = 0;
+    g_bodyMode = 0;
     for (int mode : {1, 2}) {
-        field_mode = mode;
+        g_fieldMode = mode;
         std::istringstream in(expected);
-        THROWS(read_graph(in, f));
-        CHECK(CSectionNode::live == 0);
+        LO6RS_TEST_THROWS(read_graph(in, f));
+        LO6RS_TEST_CHECK(CSectionNode::sm_live == 0);
     }
-    field_mode = 0;
+    g_fieldMode = 0;
     // Direct-object failure after a successfully staged field must not commit.
     {
         CSectionNode destination;
-        destination.value = 42;
+        destination.m_value = 42;
         const char invalid[] = {'V', 1, 'v', 'N', 0, 'n', 'A', 0, '!'};
         std::istringstream in(std::string(invalid, sizeof invalid));
-        THROWS(read_object(in, destination, f));
-        CHECK(destination.value == 42 && !destination.next && !destination.alias);
+        LO6RS_TEST_THROWS(read_object(in, destination, f));
+        LO6RS_TEST_CHECK(destination.m_value == 42 && !destination.m_pNext && !destination.m_pAlias);
     }
     CContext denied;
     denied.m_allowGraphClass = [](const CClassInfo&) { return false; };
-    factory_calls = 0;
+    g_factoryCalls = 0;
     std::istringstream in(expected);
-    THROWS(read_graph(in, f, denied));
-    CHECK(factory_calls == 0);
+    LO6RS_TEST_THROWS(read_graph(in, f, denied));
+    LO6RS_TEST_CHECK(g_factoryCalls == 0);
 }

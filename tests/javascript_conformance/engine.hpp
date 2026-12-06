@@ -15,27 +15,27 @@ using namespace lo6rs::scripting;
 #ifdef LO6RS_TEST_NODE
 // All engines run the same tests in independent realms. The Node runner
 // supplies a fresh context/evaluator pair for each adapter instance.
-extern thread_local napi_env test_env;
-extern thread_local napi_value realm_factory;
+extern thread_local napi_env g_pTestEnv;
+extern thread_local napi_value g_pRealmFactory;
 inline void node_check(napi_status status) {
     if (status != napi_ok)
         throw std::runtime_error("Node conformance harness operation failed");
 }
 class CTestEngine : public CNodeEngine {
     struct CRealm {
-        napi_value global, evaluator;
+        napi_value m_pGlobal, m_pEvaluator;
     };
     static CRealm fresh() {
-        napi_value global{}, pair{};
-        node_check(napi_get_global(test_env, &global));
-        node_check(napi_call_function(test_env, global, realm_factory, 0, nullptr, &pair));
+        napi_value global_ptr{}, pair_ptr{};
+        node_check(napi_get_global(g_pTestEnv, &global_ptr));
+        node_check(napi_call_function(g_pTestEnv, global_ptr, g_pRealmFactory, 0, nullptr, &pair_ptr));
         CRealm r{};
-        node_check(napi_get_element(test_env, pair, 0, &r.global));
-        node_check(napi_get_element(test_env, pair, 1, &r.evaluator));
+        node_check(napi_get_element(g_pTestEnv, pair_ptr, 0, &r.m_pGlobal));
+        node_check(napi_get_element(g_pTestEnv, pair_ptr, 1, &r.m_pEvaluator));
         return r;
     }
-    explicit CTestEngine(CRealm r) : CNodeEngine(test_env, r.global, r.evaluator) {}
-    CTestEngine(CRealm r, CSession& s) : CNodeEngine(test_env, r.global, r.evaluator, s) {}
+    explicit CTestEngine(CRealm r) : CNodeEngine(g_pTestEnv, r.m_pGlobal, r.m_pEvaluator) {}
+    CTestEngine(CRealm r, CSession& s) : CNodeEngine(g_pTestEnv, r.m_pGlobal, r.m_pEvaluator, s) {}
 
 public:
     CTestEngine() : CTestEngine(fresh()) {}
@@ -45,18 +45,18 @@ public:
 using CTestEngine = CDuktapeEngine;
 #endif
 
-#define CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                                 \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                                \
     do {                                                                                           \
-        bool caught = false;                                                                       \
+        bool caught_bool = false;                                                                       \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught = true;                                                                         \
+            caught_bool = true;                                                                         \
         }                                                                                          \
-        CHECK(caught);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                                             \
     } while (false)

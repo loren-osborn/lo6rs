@@ -4,8 +4,8 @@ struct CTag {
     int m_code;
 };
 struct CTagType : lo6rs::CNativeType<CTag> {
-    void validate(const void* value) const override {
-        if (static_cast<const CTag*>(value)->m_code != 42)
+    void validate(const void* value_ptr) const override {
+        if (static_cast<const CTag*>(value_ptr)->m_code != 42)
             throw std::invalid_argument("invalid tag");
     }
 };

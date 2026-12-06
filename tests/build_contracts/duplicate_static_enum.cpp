@@ -2,19 +2,19 @@
 using namespace lo6rs;
 enum class Mode { A, B };
 #if defined(LO6RS_STATIC_ENUM_DUPLICATE_VALUE)
-constexpr CStaticEnumLabels bad(std::array{CEnumLabel{Mode::A, "a", "A"},
+constexpr CStaticEnumLabels BAD(std::array{CEnumLabel{Mode::A, "a", "A"},
                                           CEnumLabel{Mode::A, "b", "B"}});
 #elif defined(LO6RS_STATIC_ENUM_DUPLICATE_HUMAN)
-constexpr CStaticEnumLabels bad(std::array{CEnumLabel{Mode::A, "a", "A"},
+constexpr CStaticEnumLabels BAD(std::array{CEnumLabel{Mode::A, "a", "A"},
                                           CEnumLabel{Mode::B, "b", "A"}});
 #elif defined(LO6RS_STATIC_ENUM_EMPTY_NAME)
-constexpr CStaticEnumLabels bad(std::array{CEnumLabel{Mode::A, "", "A"}});
+constexpr CStaticEnumLabels BAD(std::array{CEnumLabel{Mode::A, "", "A"}});
 #elif defined(LO6RS_STATIC_ENUM_EMPTY_LIST)
-constexpr CStaticEnumLabels bad(std::array<CEnumLabel<Mode>, 0>{});
+constexpr CStaticEnumLabels BAD(std::array<CEnumLabel<Mode>, 0>{});
 #else
-constexpr CStaticEnumLabels bad(std::array{CEnumLabel{Mode::A, "same", "A"},
+constexpr CStaticEnumLabels BAD(std::array{CEnumLabel{Mode::A, "same", "A"},
                                           CEnumLabel{Mode::B, "same", "B"}});
 #endif
 int main() {
-    return static_cast<int>(bad.size());
+    return static_cast<int>(BAD.size());
 }

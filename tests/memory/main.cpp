@@ -16,19 +16,19 @@ void cancel_failure();
 unsigned line();
 const char* file();
 } // namespace probe
-#define CHECK(x)                                                                                   \
+#define LO6RS_TEST_CHECK(x)                                                                                   \
     do {                                                                                           \
         if (!(x))                                                                                  \
             throw std::runtime_error(#x);                                                          \
     } while (false)
 using namespace lo6rs;
 struct alignas(128) CItem final : CObject {
-    int value = 7;
-    memory::Vector<int> numbers{1, 2, 3};
+    int m_value = 7;
+    memory::Vector<int> m_numbers{1, 2, 3};
     LO6RS_DECLARE_CLASS(CItem, CObject);
 };
-LO6RS_BEGIN_CLASS_NAMED(CItem, "Item", "Item") LO6RS_PROPERTY(value, "Value", integer_type<int>());
-LO6RS_PROPERTY(numbers, "Numbers",
+LO6RS_BEGIN_CLASS_NAMED(CItem, "Item", "Item") LO6RS_PROPERTY_NAMED(m_value, "value", "Value", integer_type<int>());
+LO6RS_PROPERTY_NAMED(m_numbers, "numbers", "Numbers",
                sequence_type<int, memory::CAllocator<int>>(integer_type<int>(0, 10)));
 LO6RS_END_CLASS()
 struct alignas(128) CThrowing : memory::CAllocated {
@@ -42,134 +42,134 @@ struct COrdinaryThrowing : memory::CAllocated {
     }
 };
 struct alignas(128) CAligned {
-    int value = 42;
+    int m_value = 42;
 };
-int main(int argc, char** argv) {
+int main(int argc, char** argv_ptr) {
     configure_noninteractive_test_errors();
     try {
-        CHECK(argc == 2);
-        std::string_view test = argv[1];
+        LO6RS_TEST_CHECK(argc == 2);
+        std::string_view test = argv_ptr[1];
         if (test == "startup") {
-            CHECK(probe::initialization_count() == 1 && probe::count() > 0);
-            CHECK(CItem::staticClassInfo().name().m_human == "Item");
+            LO6RS_TEST_CHECK(probe::initialization_count() == 1 && probe::count() > 0);
+            LO6RS_TEST_CHECK(CItem::staticClassInfo().name().m_human == "Item");
         } else if (test == "location") {
             auto line = static_cast<unsigned>(__LINE__ + 1);
-            auto p = memory::allocate(17, alignof(int));
-            CHECK(probe::line() == line);
-            CHECK(std::strstr(probe::file(), "main.cpp"));
-            memory::deallocate(p, 17, alignof(int));
+            auto p_ptr = memory::allocate(17, alignof(int));
+            LO6RS_TEST_CHECK(probe::line() == line);
+            LO6RS_TEST_CHECK(std::strstr(probe::file(), "main.cpp"));
+            memory::deallocate(p_ptr, 17, alignof(int));
         } else if (test == "containers") {
             auto baseline = probe::outstanding();
             auto count = probe::count();
             {
                 memory::Vector<CAligned> v;
                 v.resize(9);
-                CHECK(reinterpret_cast<std::uintptr_t>(v.data()) % alignof(CAligned) == 0);
+                LO6RS_TEST_CHECK(reinterpret_cast<std::uintptr_t>(v.data()) % alignof(CAligned) == 0);
                 std::list<int, memory::CAllocator<int>> l{1, 2, 3};
                 auto copy = l;
-                CHECK(copy == l);
+                LO6RS_TEST_CHECK(copy == l);
                 memory::UnorderedMap<int, int> map;
                 map.emplace(4, 5);
-                CHECK(map.at(4) == 5);
-                CHECK(probe::count() > count);
+                LO6RS_TEST_CHECK(map.at(4) == 5);
+                LO6RS_TEST_CHECK(probe::count() > count);
             }
-            CHECK(probe::outstanding() == baseline);
+            LO6RS_TEST_CHECK(probe::outstanding() == baseline);
         } else if (test == "shared") {
             auto baseline = probe::outstanding();
-            std::weak_ptr<CAligned> weak;
+            std::weak_ptr<CAligned> weak_ptr;
             {
-                auto p = memory::make_shared<CAligned>();
-                weak = p;
-                CHECK(p->value == 42);
-                CHECK(reinterpret_cast<std::uintptr_t>(p.get()) % alignof(CAligned) == 0);
+                auto p_ptr = memory::make_shared<CAligned>();
+                weak_ptr = p_ptr;
+                LO6RS_TEST_CHECK(p_ptr->m_value == 42);
+                LO6RS_TEST_CHECK(reinterpret_cast<std::uintptr_t>(p_ptr.get()) % alignof(CAligned) == 0);
             }
-            CHECK(weak.expired());
-            CHECK(probe::outstanding() > baseline);
-            weak.reset();
-            CHECK(probe::outstanding() == baseline);
+            LO6RS_TEST_CHECK(weak_ptr.expired());
+            LO6RS_TEST_CHECK(probe::outstanding() > baseline);
+            weak_ptr.reset();
+            LO6RS_TEST_CHECK(probe::outstanding() == baseline);
         } else if (test == "overflow") {
             memory::CAllocator<CAligned> a;
             auto count = probe::count();
-            bool threw = false;
+            bool threw_bool = false;
             try {
                 (void)a.allocate(std::numeric_limits<std::size_t>::max() / sizeof(CAligned) + 1);
             } catch (const std::bad_array_new_length&) {
-                threw = true;
+                threw_bool = true;
             }
-            CHECK(threw && probe::count() == count);
+            LO6RS_TEST_CHECK(threw_bool && probe::count() == count);
         } else if (test == "failure") {
             memory::Vector<int> v{1, 2, 3};
             auto count = probe::outstanding();
             probe::fail();
-            bool threw = false;
+            bool threw_bool = false;
             try {
                 v.reserve(v.capacity() + 100);
             } catch (const std::bad_alloc&) {
-                threw = true;
+                threw_bool = true;
             }
-            CHECK(threw && v.size() == 3 && v[2] == 3 && probe::outstanding() == count);
+            LO6RS_TEST_CHECK(threw_bool && v.size() == 3 && v[2] == 3 && probe::outstanding() == count);
         } else if (test == "objects") {
             auto baseline = probe::outstanding();
             auto count = probe::count();
             {
-                auto p = CItem::staticClassInfo().create();
-                CHECK(dynamic_cast<CItem&>(*p).value == 7);
-                CHECK(reinterpret_cast<std::uintptr_t>(p.get()) % alignof(CItem) == 0);
-                CHECK(probe::count() > count);
+                auto p_ptr = CItem::staticClassInfo().create();
+                LO6RS_TEST_CHECK(dynamic_cast<CItem&>(*p_ptr).m_value == 7);
+                LO6RS_TEST_CHECK(reinterpret_cast<std::uintptr_t>(p_ptr.get()) % alignof(CItem) == 0);
+                LO6RS_TEST_CHECK(probe::count() > count);
             }
-            CHECK(probe::outstanding() == baseline);
+            LO6RS_TEST_CHECK(probe::outstanding() == baseline);
         } else if (test == "constructor_failure") {
             auto baseline = probe::outstanding();
-            bool threw = false;
+            bool threw_bool = false;
             try {
                 (void)new CThrowing;
             } catch (int) {
-                threw = true;
+                threw_bool = true;
             }
-            CHECK(threw && probe::outstanding() == baseline);
+            LO6RS_TEST_CHECK(threw_bool && probe::outstanding() == baseline);
         } else if (test == "ordinary_constructor_failure") {
             auto baseline = probe::outstanding();
-            bool threw = false;
+            bool threw_bool = false;
             try {
                 (void)new COrdinaryThrowing;
             } catch (int) {
-                threw = true;
+                threw_bool = true;
             }
-            CHECK(threw && probe::outstanding() == baseline);
+            LO6RS_TEST_CHECK(threw_bool && probe::outstanding() == baseline);
         } else if (test == "unique") {
             auto baseline = probe::outstanding();
             {
-                auto p = memory::make_unique<CAligned>();
-                CHECK(p->value == 42);
-                CHECK(reinterpret_cast<std::uintptr_t>(p.get()) % alignof(CAligned) == 0);
+                auto p_ptr = memory::make_unique<CAligned>();
+                LO6RS_TEST_CHECK(p_ptr->m_value == 42);
+                LO6RS_TEST_CHECK(reinterpret_cast<std::uintptr_t>(p_ptr.get()) % alignof(CAligned) == 0);
             }
-            CHECK(probe::outstanding() == baseline);
-            bool threw = false;
+            LO6RS_TEST_CHECK(probe::outstanding() == baseline);
+            bool threw_bool = false;
             try {
                 (void)memory::make_unique<CThrowing>();
             } catch (int) {
-                threw = true;
+                threw_bool = true;
             }
-            CHECK(threw && probe::outstanding() == baseline);
+            LO6RS_TEST_CHECK(threw_bool && probe::outstanding() == baseline);
         } else if (test == "adoption") {
             auto baseline = probe::outstanding();
             {
-                auto p = memory::share(CItem::staticClassInfo().create());
-                CHECK(p->shared_from_this() == p);
+                auto p_ptr = memory::share(CItem::staticClassInfo().create());
+                LO6RS_TEST_CHECK(p_ptr->shared_from_this() == p_ptr);
             }
-            CHECK(probe::outstanding() == baseline);
-            CHECK(!memory::share(std::unique_ptr<CItem>{}));
+            LO6RS_TEST_CHECK(probe::outstanding() == baseline);
+            LO6RS_TEST_CHECK(!memory::share(std::unique_ptr<CItem>{}));
         } else if (test == "adoption_failure") {
             auto baseline = probe::outstanding();
-            auto p = CItem::staticClassInfo().create();
+            auto p_ptr = CItem::staticClassInfo().create();
             probe::fail();
-            bool threw = false;
+            bool threw_bool = false;
             try {
-                (void)memory::share(std::move(p));
+                (void)memory::share(std::move(p_ptr));
             } catch (const std::bad_alloc&) {
-                threw = true;
+                threw_bool = true;
             }
-            CHECK(threw && !p && probe::outstanding() == baseline);
+            LO6RS_TEST_CHECK(threw_bool && !p_ptr && probe::outstanding() == baseline);
         } else if (test == "catalog") {
             struct CTag {
                 using Dependencies = resources::CDependencies<>;
@@ -177,12 +177,12 @@ int main(int argc, char** argv) {
             {
                 resources::DynamicResourceList<CItem, CTag> catalog({"items", "Items"});
                 auto id = catalog.append({"one", "One"}, [] { return std::make_unique<CItem>(); });
-                CHECK(!catalog.resident(id));
+                LO6RS_TEST_CHECK(!catalog.resident(id));
                 auto baseline = probe::outstanding();
                 auto count = probe::count();
                 catalog.preload(id);
-                CHECK(catalog.resident(id) && probe::count() > count);
-                CHECK(catalog.purge() == 1 && !catalog.resident(id) &&
+                LO6RS_TEST_CHECK(catalog.resident(id) && probe::count() > count);
+                LO6RS_TEST_CHECK(catalog.purge() == 1 && !catalog.resident(id) &&
                       probe::outstanding() == baseline);
             }
         } else if (test == "reflected_sequence") {
@@ -190,22 +190,22 @@ int main(int argc, char** argv) {
             editor::CSession session;
             session.select(obj);
             session.edit("numbers", memory::Vector<int>{4, 5});
-            CHECK(obj.numbers.size() == 2 && obj.numbers[0] == 4);
-            CHECK(session.undo() && obj.numbers.size() == 3);
-            for (auto f : serialization::formats()) {
+            LO6RS_TEST_CHECK(obj.m_numbers.size() == 2 && obj.m_numbers[0] == 4);
+            LO6RS_TEST_CHECK(session.undo() && obj.m_numbers.size() == 3);
+            for (auto f_ptr : serialization::formats()) {
                 std::stringstream out;
-                serialization::write_object(out, obj, *f);
+                serialization::write_object(out, obj, *f_ptr);
                 CItem restored;
-                restored.numbers.clear();
-                serialization::read_object(out, restored, *f);
-                CHECK(restored.numbers == obj.numbers);
+                restored.m_numbers.clear();
+                serialization::read_object(out, restored, *f_ptr);
+                LO6RS_TEST_CHECK(restored.m_numbers == obj.m_numbers);
             }
         } else if (test == "catalog_failure") {
             std::cerr << "catalog failure: append rollback\n";
             struct CTag {
                 using Dependencies = resources::CDependencies<>;
             };
-            bool failed = false, completed = false;
+            bool failed_bool = false, completed_bool = false;
             for (std::size_t n = 0; n < 64; ++n) {
                 resources::DynamicResourceList<int, CTag> catalog({"faults", "Faults"});
                 auto first =
@@ -217,28 +217,28 @@ int main(int argc, char** argv) {
                     auto next =
                         catalog.append({"new", "New"}, [] { return std::make_unique<int>(4); });
                     probe::cancel_failure();
-                    CHECK(next != first && catalog.size() == 2);
-                    completed = true;
+                    LO6RS_TEST_CHECK(next != first && catalog.size() == 2);
+                    completed_bool = true;
                     break;
                 } catch (const std::bad_alloc&) {
                     probe::cancel_failure();
-                    failed = true;
-                    CHECK(catalog.size() == 1 && catalog.findId("old") == first &&
+                    failed_bool = true;
+                    LO6RS_TEST_CHECK(catalog.size() == 1 && catalog.findId("old") == first &&
                           catalog.resident(first) && catalog.get(first) == 3);
-                    bool absent = false;
+                    bool absent_bool = false;
                     try {
                         (void)catalog.findId("new");
                     } catch (const std::out_of_range&) {
-                        absent = true;
+                        absent_bool = true;
                     }
-                    CHECK(absent);
+                    LO6RS_TEST_CHECK(absent_bool);
                 }
             }
-            CHECK(failed && completed);
+            LO6RS_TEST_CHECK(failed_bool && completed_bool);
             std::cerr << "catalog failure: append contract passed\n";
             // Failed reinstatement must preserve the canonical tombstone.
             std::cerr << "catalog failure: reinstatement contract\n";
-            failed = completed = false;
+            failed_bool = completed_bool = false;
             for (std::size_t n = 0; n < 64; ++n) {
                 resources::DynamicResourceList<int, CTag> catalog({"faults", "Faults"});
                 auto first =
@@ -253,60 +253,60 @@ int main(int argc, char** argv) {
                     auto restored =
                         catalog.append({"alias", "Old"}, [] { return std::make_unique<int>(4); });
                     probe::cancel_failure();
-                    CHECK(restored == first && catalog.extent() == 2 && catalog.size() == 2);
-                    CHECK(!catalog.resident(restored) && catalog.count(restored) == 0);
-                    completed = true;
+                    LO6RS_TEST_CHECK(restored == first && catalog.extent() == 2 && catalog.size() == 2);
+                    LO6RS_TEST_CHECK(!catalog.resident(restored) && catalog.count(restored) == 0);
+                    completed_bool = true;
                     break;
                 } catch (const std::bad_alloc&) {
                     probe::cancel_failure();
-                    CHECK(catalog.extent() == 2 && catalog.size() == 1 && catalog.deleted(first));
-                    CHECK(catalog.findId("other") == other && catalog.resident(other));
-                    for (auto name : {"old", "alias"}) {
-                        bool absent = false;
+                    LO6RS_TEST_CHECK(catalog.extent() == 2 && catalog.size() == 1 && catalog.deleted(first));
+                    LO6RS_TEST_CHECK(catalog.findId("other") == other && catalog.resident(other));
+                    for (auto name_ptr : {"old", "alias"}) {
+                        bool absent_bool = false;
                         try {
-                            (void)catalog.findId(name);
+                            (void)catalog.findId(name_ptr);
                         } catch (const std::out_of_range&) {
-                            absent = true;
+                            absent_bool = true;
                         }
-                        CHECK(absent);
+                        LO6RS_TEST_CHECK(absent_bool);
                     }
-                    bool absent = false;
+                    bool absent_bool = false;
                     try {
                         (void)catalog.findCanonicalId("Old");
                     } catch (const std::out_of_range&) {
-                        absent = true;
+                        absent_bool = true;
                     }
-                    CHECK(absent);
-                    CHECK(catalog.append({"retry", "Old"},
+                    LO6RS_TEST_CHECK(absent_bool);
+                    LO6RS_TEST_CHECK(catalog.append({"retry", "Old"},
                                          [] { return std::make_unique<int>(4); }) == first);
-                    CHECK(catalog.findCanonicalId("Old") == first && catalog.get(first) == 4);
-                    failed = true;
+                    LO6RS_TEST_CHECK(catalog.findCanonicalId("Old") == first && catalog.get(first) == 4);
+                    failed_bool = true;
                 }
             }
-            CHECK(failed && completed);
+            LO6RS_TEST_CHECK(failed_bool && completed_bool);
         } else if (test == "editor_failure") {
             std::cerr << "editor failure: undo and redo rollback\n";
             CItem item;
             editor::CSession session;
             session.select(item);
             session.edit("value", 9);
-            CHECK(session.undo() && item.value == 7);
+            LO6RS_TEST_CHECK(session.undo() && item.m_value == 7);
             probe::fail();
-            bool failed = false;
+            bool failed_bool = false;
             try {
                 session.edit("value", 8);
             } catch (const std::bad_alloc&) {
-                failed = true;
+                failed_bool = true;
             }
-            CHECK(failed && item.value == 7);
-            CHECK(session.redo() && item.value == 9);
+            LO6RS_TEST_CHECK(failed_bool && item.m_value == 7);
+            LO6RS_TEST_CHECK(session.redo() && item.m_value == 9);
             std::cerr << "editor failure: undo and redo contract passed\n";
             // Discard mode never keeps a successful scalar edit's snapshots.
             // A failed allocation in a grouped edit must still roll back.
             std::cerr << "editor failure: grouped edit contract\n";
-            bool completed = false;
+            bool completed_bool = false;
             std::size_t failures = 0;
-            for (std::size_t n = 0; n < 64 && !completed; ++n) {
+            for (std::size_t n = 0; n < 64 && !completed_bool; ++n) {
                 const auto baseline = probe::outstanding();
                 {
                     CItem transient;
@@ -314,7 +314,7 @@ int main(int argc, char** argv) {
                     edit.select(transient);
                     const auto before = probe::outstanding();
                     edit.edit("value", 10);
-                    CHECK(probe::outstanding() == before && !edit.undo());
+                    LO6RS_TEST_CHECK(probe::outstanding() == before && !edit.undo());
                     std::cerr << "editor failure: grouped edit allocation " << n << '\n';
                     probe::fail_after(n);
                     try {
@@ -323,26 +323,26 @@ int main(int argc, char** argv) {
                             e.edit("value", 12);
                         });
                         probe::cancel_failure();
-                        CHECK(transient.value == 12);
-                        completed = true;
+                        LO6RS_TEST_CHECK(transient.m_value == 12);
+                        completed_bool = true;
                     } catch (const std::bad_alloc&) {
                         probe::cancel_failure();
                         ++failures;
-                        CHECK(transient.value == 10);
+                        LO6RS_TEST_CHECK(transient.m_value == 10);
                         edit.edit("value", 13);
-                        CHECK(transient.value == 13);
+                        LO6RS_TEST_CHECK(transient.m_value == 13);
                     }
-                    CHECK(!edit.undo() && !edit.redo());
+                    LO6RS_TEST_CHECK(!edit.undo() && !edit.redo());
                 }
-                CHECK(probe::outstanding() == baseline);
+                LO6RS_TEST_CHECK(probe::outstanding() == baseline);
             }
-            CHECK(completed && failures > 0);
+            LO6RS_TEST_CHECK(completed_bool && failures > 0);
         } else if (test == "zero") {
             auto baseline = probe::outstanding();
             memory::CAllocator<int> a;
-            auto p = a.allocate(0);
-            a.deallocate(p, 0);
-            CHECK(probe::outstanding() == baseline);
+            auto p_ptr = a.allocate(0);
+            a.deallocate(p_ptr, 0);
+            LO6RS_TEST_CHECK(probe::outstanding() == baseline);
         } else
             return 2;
         return 0;

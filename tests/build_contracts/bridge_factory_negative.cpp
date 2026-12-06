@@ -15,11 +15,11 @@ struct CBase : CObject {
 LO6RS_BEGIN_CLASS_NAMED(CBase, "Base", "Base")
 LO6RS_END_CLASS()
 struct CHolder : CObject {
-    std::map<int, std::optional<std::shared_ptr<CBase>>> values;
+    std::map<int, std::optional<std::shared_ptr<CBase>>> m_values;
     LO6RS_DECLARE_CLASS(CHolder, CObject);
 };
 LO6RS_BEGIN_CLASS_NAMED(CHolder, "Holder", "Holder")
-LO6RS_PROPERTY(values, "Values",
+LO6RS_PROPERTY_NAMED(m_values, "values", "Values",
                map_type<int, std::optional<std::shared_ptr<CBase>>>(
                    integer_type<int>(),
                    optional_type<std::shared_ptr<CBase>>(shared_object_type<CBase>())));

@@ -15,19 +15,19 @@ int main() {
                           [](auto c) { return c->name().m_programmatic == "sample::ArchiveOnly"; });
     if (p == all.end() || d == all.end() || a == all.end() || p >= d || (*d)->parent() != *p)
         return 1;
-    auto placeholder = detail::make_unknown(**a);
-    if (!placeholder || &placeholder->classInfo() != *a)
+    auto placeholder_ptr = detail::make_unknown(**a);
+    if (!placeholder_ptr || &placeholder_ptr->classInfo() != *a)
         return 4;
     sample::CChild source, dest;
-    source.value.value = 123;
-    dest.value.value = 0;
+    source.m_value.m_value = 123;
+    dest.m_value.m_value = 0;
     if (serialization::formats().size() != 4)
         return 2;
-    for (auto f : serialization::formats()) {
+    for (auto f_ptr : serialization::formats()) {
         std::stringstream ss;
-        serialization::write_object(ss, source, *f);
-        serialization::read_object(ss, dest, *f);
-        if (dest.value.value != 123)
+        serialization::write_object(ss, source, *f_ptr);
+        serialization::read_object(ss, dest, *f_ptr);
+        if (dest.m_value.m_value != 123)
             return 3;
     }
     std::cout << "multi-TU, archive anchor and fourth format: PASS\n";

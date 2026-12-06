@@ -1,6 +1,49 @@
-# C++ naming migration
+# C++ naming conventions and compatibility mappings
 
-This development checkpoint renames C++ identifiers only. Explicit string-valued scripting names, canonical names, and enum metadata are retained. Generated API references require regeneration using the pinned tools.
+The [shared coding standard](coding-style.md) is normative; see also the [LO6RS conventions](../../docs/development/naming-conventions.md).
+Use C-prefixed class, struct and union names, PascalCase scoped enum types,
+UPPER_SNAKE_CASE enumerators and named constants, lowerCamelCase methods,
+and lower_snake_case free functions, ordinary locals and parameters.
+Runtime pointer and Boolean locals/parameters use `_ptr` and `_bool`.
+Members and mutable globals use `m_`, `sm_` or `g_`, followed by the
+appropriate `p` or `b` marker for pointers or Booleans; do not combine markers.
+No Hungarian marker is required on a function name. See the shared policy for
+standard-library and SDK interoperability exceptions.
+
+Native spelling changes must not alter wire, reflection, resource or scripting
+identities. Use explicit named registrations and explicit owner callbacks
+where native spelling would otherwise determine an external name.
+
+## Qualification boundary
+
+The naming audit of the available core compilation database examined 298
+configurations, including 23 intentional negative-compilation cases. The
+remaining four candidates were subsequently resolved or corrected in the
+checker; the affected ten-configuration recheck was clean. The configured
+core regression suite recorded 268 passes and 12 optional-integration skips
+with no failures. The 16 generated documentation compilation units returned
+zero naming candidates, and all 15 executable documentation contracts passed.
+Subsequent contract, SDK and consumer edits received targeted qualification:
+all five rebuilt contract tests, the four Node/Duktape/ncurses tests and both
+independent LO6RS consumer contracts passed. The follow-up compiler inventories
+of 24 SDK-enabled and 15 independent-consumer configurations were clean. All
+74 Python CI utility regression tests passed. The full 280-entry run preceded
+these final targeted edits; it is not a second full run on the final tree.
+The Lua, Qt, Dear ImGui and PhysicsFS SDK profiles still require qualification.
+The source and handwritten-documentation migration is qualified for the
+examined configurations, not a proof for every uninstantiated template or
+unavailable SDK. Full cross-platform CI, final-tree coverage comparison,
+pinned formatting, and generated API reference regeneration remain separate
+qualification tasks. Doxygen-generated trees were intentionally left unchanged
+in this pass.
+
+## Historical migration ledger
+
+The following sections record the successive renaming checkpoints and their
+verification evidence, including superseded names, counts and outstanding
+items as they were recorded at each checkpoint. They are not the current
+normative naming policy. Consult the current headers and shared standard
+rather than copying old examples verbatim.
 
 ## Identifier mappings
 

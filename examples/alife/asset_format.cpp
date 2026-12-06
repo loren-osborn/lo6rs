@@ -23,12 +23,12 @@ static std::pair<int, int> read_asset_dimensions(std::istream& in, const CContex
 }
 void CAssetHeaderBinary::treeParametersWrite(std::ostream& out, const CObject& object,
                                               const CContext& c) {
-    if (auto level = dynamic_cast<const alife::CLevel*>(&object)) {
+    if (auto level_ptr = dynamic_cast<const alife::CLevel*>(&object)) {
         if (!asset_header_profile(c))
             throw CError("ALife asset header profile required");
-        check_asset_dimensions(level->m_width, level->m_height);
-        CCodec<std::uint8_t, CBinary>::write(out, static_cast<std::uint8_t>(level->m_width), c);
-        CCodec<std::uint8_t, CBinary>::write(out, static_cast<std::uint8_t>(level->m_height), c);
+        check_asset_dimensions(level_ptr->m_width, level_ptr->m_height);
+        CCodec<std::uint8_t, CBinary>::write(out, static_cast<std::uint8_t>(level_ptr->m_width), c);
+        CCodec<std::uint8_t, CBinary>::write(out, static_cast<std::uint8_t>(level_ptr->m_height), c);
     }
 }
 std::unique_ptr<CObject>
@@ -42,12 +42,12 @@ CAssetHeaderBinary::treeConstructRead(std::istream& in, const CClassInfo& cls, c
 }
 void CAssetHeaderBinary::treeEmbeddedParametersRead(std::istream& in, CObject& object,
                                                       const CContext& c) {
-    if (auto level = dynamic_cast<alife::CLevel*>(&object)) {
+    if (auto level_ptr = dynamic_cast<alife::CLevel*>(&object)) {
         if (!asset_header_profile(c))
             throw CError("ALife asset header profile required");
         auto [w, h] = read_asset_dimensions(in, c);
-        level->m_width = w;
-        level->m_height = h;
+        level_ptr->m_width = w;
+        level_ptr->m_height = h;
     }
 }
 // Illustrative external asset has a raw occupancy preview before the ordinary
@@ -71,8 +71,8 @@ static std::string asset_preview(const alife::CLevel& level, const CContext& c) 
 }
 void CAssetHeaderBinary::treeBodyWrite(std::ostream& out, const CObject& object, const CContext& c,
                                         const std::function<void()>& reflected) {
-    if (auto level = dynamic_cast<const alife::CLevel*>(&object)) {
-        auto pixels = asset_preview(*level, c);
+    if (auto level_ptr = dynamic_cast<const alife::CLevel*>(&object)) {
+        auto pixels = asset_preview(*level_ptr, c);
         out.write(pixels.data(), pixels.size());
         if (!out)
             throw CError("ALife asset preview write failed");
@@ -81,12 +81,12 @@ void CAssetHeaderBinary::treeBodyWrite(std::ostream& out, const CObject& object,
 }
 void CAssetHeaderBinary::treeBodyRead(std::istream& in, CObject& object, const CContext& c,
                                        const std::function<void()>& reflected) {
-    if (auto level = dynamic_cast<alife::CLevel*>(&object)) {
-        std::string pixels(asset_preview_size(*level, c), '\0');
+    if (auto level_ptr = dynamic_cast<alife::CLevel*>(&object)) {
+        std::string pixels(asset_preview_size(*level_ptr, c), '\0');
         if (!in.read(pixels.data(), pixels.size()))
             throw CError("truncated ALife asset preview");
         reflected();
-        if (pixels != asset_preview(*level, c))
+        if (pixels != asset_preview(*level_ptr, c))
             throw CError("inconsistent ALife asset preview");
     } else
         reflected();

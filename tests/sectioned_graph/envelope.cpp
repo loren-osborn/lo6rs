@@ -1,17 +1,17 @@
 #include "fixture.hpp"
 
 LO6RS_BEGIN_CLASS_NAMED(CSectionNode, "SectionNode", "Section Node")
-LO6RS_PROPERTY(value, "Value", integer_type<std::uint8_t>());
-LO6RS_PROPERTY(next, "Next", shared_object_type<CSectionNode>());
-LO6RS_PROPERTY(alias, "Alias", object_pointer_type<CSectionNode>());
+LO6RS_PROPERTY_NAMED(m_value, "value", "Value", integer_type<std::uint8_t>());
+LO6RS_PROPERTY_NAMED(m_pNext, "next", "Next", shared_object_type<CSectionNode>());
+LO6RS_PROPERTY_NAMED(m_pAlias, "alias", "Alias", object_pointer_type<CSectionNode>());
 LO6RS_END_CLASS()
 LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(CSectionNode, CUnknownSectionNode, "UnknownSectionNode", "Unknown Section Node")
-static bool duplicate_ids = false;
+static bool g_bDuplicateIds = false;
 std::string CSectionedGraph::graphAllocateIdentity(const CObject&, std::size_t index,
                                                     const CContext&) {
     if (index >= 254)
         throw CError("slot limit");
-    return "record/" + std::to_string(duplicate_ids ? 1 : index + 1);
+    return "record/" + std::to_string(g_bDuplicateIds ? 1 : index + 1);
 }
 void CSectionedGraph::graphReferenceWrite(std::ostream& s, std::string_view identity,
                                            const CContext&) {
@@ -81,82 +81,82 @@ memory::Vector<CInlineGraphRecord> CSectionedGraph::graphEnvelopeRead(std::istre
 
 void sectioned_test() {
     const auto& f = format<CSectionedGraph>();
-    CHECK(f.m_pGraphEnvelopeWrite && f.m_pGraphEnvelopeRead);
+    LO6RS_TEST_CHECK(f.m_pGraphEnvelopeWrite && f.m_pGraphEnvelopeRead);
     const auto plan = lo6rs::serialization::detail::graph_plan(f, {});
-    CHECK(plan.m_envelope == lo6rs::serialization::detail::GraphEnvelope::FORMAT_RECORDS &&
+    LO6RS_TEST_CHECK(plan.m_envelope == lo6rs::serialization::detail::GraphEnvelope::FORMAT_RECORDS &&
           plan.stagedBodies());
-    CHECK(plan.m_identity == ObjectIdentityEncoding::FORMAT_DEFINED &&
+    LO6RS_TEST_CHECK(plan.m_identity == ObjectIdentityEncoding::FORMAT_DEFINED &&
           plan.budgetsExplicitTableIds());
     std::string expected;
     for (int ch :
          {0x53, 0x02, 0x03, 0x16, 0x01, 0x01, 0x03, 0x0b, 0x02, 0x02, 0xa7, 0x02, 0xa7, 0x01, 0x45})
         expected.push_back(static_cast<char>(ch));
     {
-        auto a = std::make_shared<CSectionNode>();
-        auto b = std::make_shared<CSectionNode>();
-        a->value = 11;
-        b->value = 22;
-        a->next = b;
-        a->alias = b.get();
-        b->next = a;
-        b->alias = a.get();
+        auto a_ptr = std::make_shared<CSectionNode>();
+        auto b_ptr = std::make_shared<CSectionNode>();
+        a_ptr->m_value = 11;
+        b_ptr->m_value = 22;
+        a_ptr->m_pNext = b_ptr;
+        a_ptr->m_pAlias = b_ptr.get();
+        b_ptr->m_pNext = a_ptr;
+        b_ptr->m_pAlias = a_ptr.get();
         std::ostringstream out;
-        write_graph(out, *a, f);
-        CHECK(out.str() == expected);
-        duplicate_ids = true;
+        write_graph(out, *a_ptr, f);
+        LO6RS_TEST_CHECK(out.str() == expected);
+        g_bDuplicateIds = true;
         std::ostringstream invalid;
-        THROWS(write_graph(invalid, *a, f));
-        duplicate_ids = false;
-        a->next.reset();
-        b->next.reset();
+        LO6RS_TEST_THROWS(write_graph(invalid, *a_ptr, f));
+        g_bDuplicateIds = false;
+        a_ptr->m_pNext.reset();
+        b_ptr->m_pNext.reset();
     }
-    CHECK(CSectionNode::live == 0);
+    LO6RS_TEST_CHECK(CSectionNode::sm_live == 0);
     {
         std::istringstream in(expected + "tail");
         auto graph = read_graph(in, f);
-        CHECK(graph.identityEncoding() == ObjectIdentityEncoding::FORMAT_DEFINED);
-        CHECK(graph.identityFormat() == f.m_id);
+        LO6RS_TEST_CHECK(graph.identityEncoding() == ObjectIdentityEncoding::FORMAT_DEFINED);
+        LO6RS_TEST_CHECK(graph.identityFormat() == f.m_id);
         std::ostringstream wrong_format;
-        THROWS(write_graph(wrong_format, graph, format<CBinary>()));
-        CHECK(graph.identity(0) == "record/1" && graph.identity(1) == "record/2");
+        LO6RS_TEST_THROWS(write_graph(wrong_format, graph, format<CBinary>()));
+        LO6RS_TEST_CHECK(graph.identity(0) == "record/1" && graph.identity(1) == "record/2");
         auto& a = dynamic_cast<CSectionNode&>(graph.root());
-        CHECK(a.value == 11 && a.next->value == 22 && a.alias == a.next.get());
-        CHECK(a.next->next.get() == &a && a.next->alias == &a);
+        LO6RS_TEST_CHECK(a.m_value == 11 && a.m_pNext->m_value == 22 && a.m_pAlias == a.m_pNext.get());
+        LO6RS_TEST_CHECK(a.m_pNext->m_pNext.get() == &a && a.m_pNext->m_pAlias == &a);
         std::ostringstream roundtrip;
         write_graph(roundtrip, graph, f);
-        CHECK(roundtrip.str() == expected);
-        CHECK(in.get() == 't');
-        a.next->next.reset();
+        LO6RS_TEST_CHECK(roundtrip.str() == expected);
+        LO6RS_TEST_CHECK(in.get() == 't');
+        a.m_pNext->m_pNext.reset();
     }
-    CHECK(CSectionNode::live == 0);
+    LO6RS_TEST_CHECK(CSectionNode::sm_live == 0);
     for (std::size_t len = 0; len < expected.size(); ++len) {
         std::istringstream truncated(expected.substr(0, len));
-        THROWS(read_graph(truncated, f));
-        CHECK(CSectionNode::live == 0);
+        LO6RS_TEST_THROWS(read_graph(truncated, f));
+        LO6RS_TEST_CHECK(CSectionNode::sm_live == 0);
     }
     for (auto [position, byte] :
          {std::pair{13, 2}, std::pair{11, 0}, std::pair{5, 9}, std::pair{10, 0}}) {
         auto bad = expected;
         bad[position] = static_cast<char>(byte);
         std::istringstream in(bad);
-        THROWS(read_graph(in, f));
-        CHECK(CSectionNode::live == 0);
+        LO6RS_TEST_THROWS(read_graph(in, f));
+        LO6RS_TEST_CHECK(CSectionNode::sm_live == 0);
     }
     for (auto limit : {std::size_t(0), std::size_t(1)}) {
         CContext limited;
         limited.m_maxCollection = limit;
         std::istringstream in(expected);
-        THROWS(read_graph(in, f, limited));
-        CHECK(CSectionNode::live == 0);
+        LO6RS_TEST_THROWS(read_graph(in, f, limited));
+        LO6RS_TEST_CHECK(CSectionNode::sm_live == 0);
     }
     CContext limited;
     limited.m_maxGraphBytes = expected.size() - 1;
     std::istringstream oversized(expected);
-    THROWS(read_graph(oversized, f, limited));
-    CHECK(CSectionNode::live == 0);
+    LO6RS_TEST_THROWS(read_graph(oversized, f, limited));
+    LO6RS_TEST_CHECK(CSectionNode::sm_live == 0);
     CContext denied;
     denied.m_allowGraphClass = [](const CClassInfo&) { return false; };
     std::istringstream unauthorized(expected);
-    THROWS(read_graph(unauthorized, f, denied));
-    CHECK(CSectionNode::live == 0);
+    LO6RS_TEST_THROWS(read_graph(unauthorized, f, denied));
+    LO6RS_TEST_CHECK(CSectionNode::sm_live == 0);
 }

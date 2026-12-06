@@ -22,13 +22,13 @@ static_assert(std::is_nothrow_move_assignable_v<mem::any>);
 static_assert(!std::is_constructible_v<mem::any, std::unique_ptr<int>>);
 
 namespace {
-void check(bool result) {
-    if (!result)
+void check(bool result_bool) {
+    if (!result_bool)
         throw std::runtime_error("any backend contract failed");
 }
 struct CCopyOnly {
-    int value;
-    explicit CCopyOnly(int n) : value(n) {}
+    int m_value;
+    explicit CCopyOnly(int n) : m_value(n) {}
     CCopyOnly(const CCopyOnly&) = default;
     CCopyOnly(CCopyOnly&&) = delete;
 };
@@ -84,9 +84,9 @@ int main() try {
     auto list = mem::make_any<std::vector<int>>({6, 7});
     check(mem::any_cast<std::vector<int>>(std::move(list)).at(0) == 6);
     auto copy_only = mem::make_any<CCopyOnly>(9);
-    check(mem::any_cast<const CCopyOnly&>(copy_only).value == 9);
+    check(mem::any_cast<const CCopyOnly&>(copy_only).m_value == 9);
     auto copied = copy_only;
-    check(mem::any_cast<const CCopyOnly&>(copied).value == 9);
+    check(mem::any_cast<const CCopyOnly&>(copied).m_value == 9);
     try {
         copied.emplace<CThrows>(0);
         throw std::logic_error("throwing constructor accepted");

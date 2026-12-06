@@ -4,22 +4,22 @@
 using namespace lo6rs;
 using namespace lo6rs::localization;
 using namespace lo6rs::serialization;
-#define CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                                 \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                                \
     do {                                                                                           \
-        bool caught = false;                                                                       \
+        bool caught_bool = false;                                                                       \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught = true;                                                                         \
+            caught_bool = true;                                                                         \
         }                                                                                          \
-        CHECK(caught);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                                             \
     } while (false)
-static const CLocalizedString built_in{"Play", "button"};
+static const CLocalizedString BUILT_IN{"Play", "button"};
 struct CMenu : CObject {
     CLocalizedString m_label{"Play", "button"};
     LO6RS_DECLARE_CLASS(CMenu, CObject);
@@ -34,48 +34,48 @@ int main() {
         pack.add(verb, "Jouer");
         pack.add(noun, "Pièce");
         pack.add(empty_context, "Context Empty");
-        CHECK(pack.translate(noun) == "Pièce" && pack.translate(verb) == "Jouer" &&
+        LO6RS_TEST_CHECK(pack.translate(noun) == "Pièce" && pack.translate(verb) == "Jouer" &&
               pack.translate(plain) == "Play");
-        CHECK(pack.translate(empty_context) == "Context Empty");
-        THROWS(pack.add(verb, "duplicate"));
+        LO6RS_TEST_CHECK(pack.translate(empty_context) == "Context Empty");
+        LO6RS_TEST_THROWS(pack.add(verb, "duplicate"));
         for (auto f_ptr : formats()) {
             std::stringstream file;
             pack.write(file, *f_ptr);
             CLanguagePack loaded;
             loaded.read(file, *f_ptr);
-            CHECK(loaded.translate(noun) == "Pièce" && loaded.translate(plain) == "Play");
+            LO6RS_TEST_CHECK(loaded.translate(noun) == "Pièce" && loaded.translate(plain) == "Play");
             CMenu m;
             std::stringstream before, after;
             write_object(before, m, *f_ptr);
             select_language(&loaded);
-            CHECK(translate(m.m_label) == "Jouer");
+            LO6RS_TEST_CHECK(translate(m.m_label) == "Jouer");
             write_object(after, m, *f_ptr);
-            CHECK(before.str() == after.str());
+            LO6RS_TEST_CHECK(before.str() == after.str());
             CMenu result;
             read_object(after, result, *f_ptr);
-            CHECK(result.m_label == verb);
+            LO6RS_TEST_CHECK(result.m_label == verb);
             select_language(nullptr);
-            CHECK(translate(m.m_label) == "Play");
+            LO6RS_TEST_CHECK(translate(m.m_label) == "Play");
         }
         auto& catalog = extraction_catalog();
-        CHECK(catalog.executable().contains(built_in));
+        LO6RS_TEST_CHECK(catalog.executable().contains(BUILT_IN));
         {
             CResourceOrigin origin("levels/test.map");
             CLocalizedString a{"Open", "door"};
             CLocalizedString b{"Open", "door"};
-            CHECK(catalog.resource("levels/test.map").size() == 1);
+            LO6RS_TEST_CHECK(catalog.resource("levels/test.map").size() == 1);
             {
                 CResourceOrigin nested("../other.map");
                 CLocalizedString c{"Close"};
-                CHECK(catalog.resource("../other.map").contains(c));
+                LO6RS_TEST_CHECK(catalog.resource("../other.map").contains(c));
             }
             CLocalizedString d{"Exit"};
-            CHECK(catalog.resource("levels/test.map").size() == 2);
+            LO6RS_TEST_CHECK(catalog.resource("levels/test.map").size() == 2);
         }
         std::stringstream malformed(
             "[ {\"Source\" = \"x\"; \"Context\" = []; \"Translation\" = \"y\";};");
-        THROWS(pack.read(malformed, format<CText>()));
-        CHECK(pack.translate(verb) == "Jouer");
+        LO6RS_TEST_THROWS(pack.read(malformed, format<CText>()));
+        LO6RS_TEST_CHECK(pack.translate(verb) == "Jouer");
         {
             CResourceOrigin origin("menus/loaded.menu");
             CMenu m;
@@ -83,19 +83,19 @@ int main() {
                 R"({"Label" = {"Source" = "New Game"; "Context" = true;};})"); // invalid context
                                                                                // must not yield a
                                                                                // new key
-            THROWS(read_object(input, m, format<CText>()));
+            LO6RS_TEST_THROWS(read_object(input, m, format<CText>()));
             std::stringstream data;
             CMenu source;
             source.m_label = CLocalizedString("Resume", "menu");
             write_object(data, source, format<CText>());
             read_object(data, m, format<CText>());
-            CHECK(catalog.resource("menus/loaded.menu").contains(m.m_label));
+            LO6RS_TEST_CHECK(catalog.resource("menus/loaded.menu").contains(m.m_label));
         }
         auto files = catalog.sourceFiles();
-        CHECK(files.contains("executable.l10n"));
-        CHECK(files.size() >= 4);
+        LO6RS_TEST_CHECK(files.contains("executable.l10n"));
+        LO6RS_TEST_CHECK(files.size() >= 4);
         for (auto& [name, contents] : files) {
-            CHECK(name.find('/') == std::string::npos && name.find("..") == std::string::npos &&
+            LO6RS_TEST_CHECK(name.find('/') == std::string::npos && name.find("..") == std::string::npos &&
                   !contents.empty());
         }
         CTestDirectory temporary("lo6rs-localization-test");
@@ -104,7 +104,7 @@ int main() {
         for (auto& [name, contents] : files) {
             std::ifstream in(directory / name, std::ios::binary);
             std::string actual((std::istreambuf_iterator<char>(in)), {});
-            CHECK(actual == contents);
+            LO6RS_TEST_CHECK(actual == contents);
         }
         std::cout << "localization PASS\n";
     } catch (const std::exception& e) {

@@ -7,11 +7,11 @@
 namespace alife {
 void test_allocation_profile() {
     const auto before = allocation_profile::snapshot();
-    auto* p = memory::allocate(128, 64);
-    auto* zero = memory::allocate(0, alignof(int));
+    auto* p_ptr = memory::allocate(128, 64);
+    auto* zero_ptr = memory::allocate(0, alignof(int));
     const auto during = allocation_profile::snapshot();
-    memory::deallocate(zero, 0, alignof(int));
-    memory::deallocate(p, 128, 64);
+    memory::deallocate(zero_ptr, 0, alignof(int));
+    memory::deallocate(p_ptr, 128, 64);
     const auto after = allocation_profile::snapshot();
     require(during.m_allocations == before.m_allocations + 2 &&
                 during.m_liveBytes == before.m_liveBytes + 128,
@@ -22,7 +22,7 @@ void test_allocation_profile() {
             after.m_freedBytes == before.m_freedBytes + 128 && after.m_peakBytes >= during.m_liveBytes,
         "provider deallocation accounting mismatch");
     {
-        auto object = memory::make_shared<int>(42);
+        auto object_ptr = memory::make_shared<int>(42);
         std::pmr::vector<int> values(memory::resource());
         values.resize(100);
         require(allocation_profile::snapshot().m_liveBytes > after.m_liveBytes,
@@ -61,19 +61,19 @@ void test_local_contracts() {
     {
         CBookmark bookmark;
         bookmark.m_position = {7, 12};
-        for (auto f : formats()) {
-            std::istringstream in(encode(bookmark, *f, true));
-            auto copy = decode<CBookmark>(in, *f, true);
-            require(copy->m_position.m_x == 7 && copy->m_position.m_y == 12,
+        for (auto f_ptr : formats()) {
+            std::istringstream in(encode(bookmark, *f_ptr, true));
+            auto copy_ptr = decode<CBookmark>(in, *f_ptr, true);
+            require(copy_ptr->m_position.m_x == 7 && copy_ptr->m_position.m_y == 12,
                     "custom bookmark codec round trip");
             bookmark.m_position = {64, 0};
-            bool rejected = false;
+            bool rejected_bool = false;
             try {
-                (void)encode(bookmark, *f, true);
+                (void)encode(bookmark, *f_ptr, true);
             } catch (const CError&) {
-                rejected = true;
+                rejected_bool = true;
             }
-            require(rejected, "invalid bookmark coordinate written");
+            require(rejected_bool, "invalid bookmark coordinate written");
             bookmark.m_position = {7, 12};
         }
     }
@@ -81,50 +81,50 @@ void test_local_contracts() {
         // Recovery is an inspection-only path. An unavailable terrain class
         // retains its coordinates and original fields; do not simulate it.
         CLevel level;
-        auto food = std::make_shared<CFood>();
-        food->m_x = 3;
-        food->m_y = 4;
-        food->m_nutrition = 17;
-        level.m_terrain.push_back(food);
+        auto food_ptr = std::make_shared<CFood>();
+        food_ptr->m_x = 3;
+        food_ptr->m_y = 4;
+        food_ptr->m_nutrition = 17;
+        level.m_terrain.push_back(food_ptr);
         auto bytes = encode(level, format<CText>(), true);
         const std::string known = "\"Food patch\"";
         const auto offset = bytes.find(known);
         require(offset != std::string::npos, "missing native terrain class header");
         bytes.replace(offset, known.size(), "\"Unavailable terrain\"");
-        bool rejected = false;
+        bool rejected_bool = false;
         try {
             std::istringstream strict(bytes);
             (void)read_tree_strict(strict, format<CText>(), context(), CLevel::staticClassInfo());
         } catch (const CError&) {
-            rejected = true;
+            rejected_bool = true;
         }
-        require(rejected, "strict level load accepted missing terrain");
+        require(rejected_bool, "strict level load accepted missing terrain");
         auto recovery = context();
         recovery.m_allowUnknownGraphClass = [](std::string_view name, const CClassInfo& base) {
             return name == "Unavailable terrain" && &base == &CTerrain::staticClassInfo();
         };
         recovery.m_unknownClasses = UnknownClassPolicy::PRESERVE;
         std::istringstream input(bytes);
-        auto restored = std::dynamic_pointer_cast<CLevel>(read_tree_permissive<CTerrain>(
+        auto restored_ptr = std::dynamic_pointer_cast<CLevel>(read_tree_permissive<CTerrain>(
             input, format<CText>(), recovery, CLevel::staticClassInfo()));
-        require(restored && restored->m_terrain.size() == 1, "missing terrain recovery failed");
-        auto unknown = restored->m_terrain.front();
-        require(unknown && unknown->m_x == 3 && unknown->m_y == 4 && unknown->genericData() &&
-                    unknown->genericData()->m_pUnknownClass &&
-                    unknown->genericData()->m_pUnknownClass->name() == "Unavailable terrain" &&
-                    unknown->genericProperties().size() == 1 &&
-                    unknown->genericProperties().front().m_key == "Nutrition",
+        require(restored_ptr && restored_ptr->m_terrain.size() == 1, "missing terrain recovery failed");
+        auto unknown_ptr = restored_ptr->m_terrain.front();
+        require(unknown_ptr && unknown_ptr->m_x == 3 && unknown_ptr->m_y == 4 && unknown_ptr->genericData() &&
+                    unknown_ptr->genericData()->m_pUnknownClass &&
+                    unknown_ptr->genericData()->m_pUnknownClass->name() == "Unavailable terrain" &&
+                    unknown_ptr->genericProperties().size() == 1 &&
+                    unknown_ptr->genericProperties().front().m_key == "Nutrition",
                 "terrain recovery evidence lost");
         std::ostringstream output;
-        write_tree(output, *restored, format<CText>(), recovery);
+        write_tree(output, *restored_ptr, format<CText>(), recovery);
         require(output.str() == bytes, "recovered terrain changed original bytes");
     }
     {
         auto& catalog = living_types();
         auto temporary = catalog.appendNamed("Temporary", [] {
-            auto p = std::make_unique<CLivingType>();
-            p->m_metabolism = 3;
-            return p;
+            auto p_ptr = std::make_unique<CLivingType>();
+            p_ptr->m_metabolism = 3;
+            return p_ptr;
         });
         {
             CCreature creature;
@@ -132,13 +132,13 @@ void test_local_contracts() {
             require(!catalog.resident(temporary) && catalog.count(temporary) == 1,
                     "temporary prototype eagerly loaded");
             require(creature.m_livingType->m_metabolism == 3, "temporary prototype value");
-            bool refused = false;
+            bool refused_bool = false;
             try {
                 catalog.erase(temporary);
             } catch (const std::logic_error&) {
-                refused = true;
+                refused_bool = true;
             }
-            require(refused, "retained prototype deletion allowed");
+            require(refused_bool, "retained prototype deletion allowed");
             CCreature duplicate = creature;
             require(catalog.count(temporary) == 2, "copy did not retain temporary prototype");
         }
@@ -151,9 +151,9 @@ void test_local_contracts() {
         catalog.erase(replacement);
         const auto extent = catalog.extent();
         auto reinstated = catalog.appendNamed("Temporary", [] {
-            auto p = std::make_unique<CLivingType>();
-            p->m_metabolism = 7;
-            return p;
+            auto p_ptr = std::make_unique<CLivingType>();
+            p_ptr->m_metabolism = 7;
+            return p_ptr;
         });
         require(reinstated == temporary && catalog.extent() == extent &&
                     !catalog.resident(reinstated) && catalog.count(reinstated) == 0,
@@ -200,13 +200,13 @@ void test_local_contracts() {
     }
     for (auto invalid : {0u, 1u}) {
         auto value = invalid;
-        bool rejected = false;
+        bool rejected_bool = false;
         try {
             (void)random(value, invalid ? 0 : 1);
         } catch (const std::exception&) {
-            rejected = true;
+            rejected_bool = true;
         }
-        require(rejected && value == invalid, "invalid PRNG arguments changed state");
+        require(rejected_bool && value == invalid, "invalid PRNG arguments changed state");
     }
     test_prototype_retention();
     test_native_object_copy();

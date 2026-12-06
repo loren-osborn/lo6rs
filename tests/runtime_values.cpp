@@ -16,7 +16,7 @@ void fail();
 } // namespace probe
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-#define CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                                 \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
@@ -55,28 +55,28 @@ static int native_probe() {
         {
             CTracked sample;
             std::any boxed(sample);
-            CHECK(CTracked::sm_live == 2);
+            LO6RS_TEST_CHECK(CTracked::sm_live == 2);
             CTracked::sm_bFail = true;
             std::cerr << "native probe: throwing aligned new\n";
             rejects<std::runtime_error>([&] { auto copy_ptr = std::make_unique<CTracked>(sample); });
-            CHECK(CTracked::sm_live == 2);
+            LO6RS_TEST_CHECK(CTracked::sm_live == 2);
             std::cerr << "native probe: throwing std::any construction\n";
             rejects<std::runtime_error>([&] { std::any copy(std::as_const(sample)); });
-            CHECK(CTracked::sm_live == 2);
+            LO6RS_TEST_CHECK(CTracked::sm_live == 2);
             std::cerr << "native probe: throwing std::any copy\n";
             rejects<std::runtime_error>([&] { std::any copy(boxed); });
-            CHECK(CTracked::sm_live == 2);
+            LO6RS_TEST_CHECK(CTracked::sm_live == 2);
             std::cerr << "native probe: throwing placement construction\n";
             alignas(CTracked) std::byte storage[sizeof(CTracked)];
             rejects<std::runtime_error>([&] {
                 auto* copy_ptr = std::construct_at(reinterpret_cast<CTracked*>(storage), sample);
                 std::destroy_at(copy_ptr);
             });
-            CHECK(CTracked::sm_live == 2);
+            LO6RS_TEST_CHECK(CTracked::sm_live == 2);
             CTracked::sm_bFail = false;
             std::cerr << "native probe: destroying original objects\n";
         }
-        CHECK(CTracked::sm_live == 0);
+        LO6RS_TEST_CHECK(CTracked::sm_live == 0);
         std::cout << "native probe PASS" << std::endl;
         return 0;
     } catch (const std::exception& e) {
@@ -128,66 +128,66 @@ static int run() {
         std::cerr << "runtime values: integer lifetime and assignment\n";
         auto integer_ptr = integer_type<int>(1, 100, 7);
         CRuntimeValue value(integer_ptr);
-        CHECK(value.get<int>() == 7 && probe::owns(value.address()));
+        LO6RS_TEST_CHECK(value.get<int>() == 7 && probe::owns(value.address()));
         auto copy = value;
-        CHECK(copy.address() != value.address());
+        LO6RS_TEST_CHECK(copy.address() != value.address());
         copy.assign(12);
-        CHECK(copy.get<int>() == 12 && value.get<int>() == 7);
+        LO6RS_TEST_CHECK(copy.get<int>() == 12 && value.get<int>() == 7);
         rejects<std::out_of_range>([&] { copy.assign(101); });
         rejects<memory::bad_any_cast>([&] { copy.assign(std::string("bad")); });
-        CHECK(copy.get<int>() == 12);
+        LO6RS_TEST_CHECK(copy.get<int>() == 12);
         auto before = probe::outstanding();
         auto address_ptr = copy.address();
         probe::fail();
         rejects<std::bad_alloc>([&] { copy.assign(13); });
-        CHECK(copy.address() == address_ptr && copy.get<int>() == 12 && probe::outstanding() == before);
+        LO6RS_TEST_CHECK(copy.address() == address_ptr && copy.get<int>() == 12 && probe::outstanding() == before);
         rejects<std::invalid_argument>([&] { (void)copy.get<double>(); });
         copy.reset();
-        CHECK(copy.get<int>() == 7);
+        LO6RS_TEST_CHECK(copy.get<int>() == 7);
         auto moved = std::move(copy);
-        CHECK(!copy && moved.get<int>() == 7);
+        LO6RS_TEST_CHECK(!copy && moved.get<int>() == 7);
         rejects<std::logic_error>([&] { (void)copy.type(); });
         copy = moved;
-        CHECK(copy.get<int>() == 7);
+        LO6RS_TEST_CHECK(copy.get<int>() == 7);
         rejects<std::invalid_argument>([] { CRuntimeValue bad(TypePtr{}); });
         rejects<std::invalid_argument>([] { CRuntimeValue bad(void_type()); });
         std::cerr << "runtime values: explicit construction without a default\n";
         auto no_default_ptr = make_type<CNativeType<CNoDefault>>();
         rejects<std::logic_error>([&] { CRuntimeValue bad(no_default_ptr); });
         CRuntimeValue explicit_value(no_default_ptr, CNoDefault(18));
-        CHECK(explicit_value.get<CNoDefault>().m_number == 18);
+        LO6RS_TEST_CHECK(explicit_value.get<CNoDefault>().m_number == 18);
         auto counted_ptr = make_type<CNativeType<CCopyCounted>>();
         CRuntimeValue original(counted_ptr, CCopyCounted(24));
         CCopyCounted::sm_copies = 0;
         CRuntimeValue duplicate(original);
-        CHECK(CCopyCounted::sm_copies == 1 && duplicate.get<CCopyCounted>().m_number == 24);
-        CHECK(duplicate.address() != original.address());
+        LO6RS_TEST_CHECK(CCopyCounted::sm_copies == 1 && duplicate.get<CCopyCounted>().m_number == 24);
+        LO6RS_TEST_CHECK(duplicate.address() != original.address());
         CCopyCounted::sm_copies = 0;
         duplicate = original;
-        CHECK(CCopyCounted::sm_copies == 1 && duplicate.get<CCopyCounted>().m_number == 24);
+        LO6RS_TEST_CHECK(CCopyCounted::sm_copies == 1 && duplicate.get<CCopyCounted>().m_number == 24);
         auto custom_ptr = memory::make_shared<CCustomCopyDescriptor>();
         CRuntimeValue custom_original(custom_ptr, CCopyCounted(42));
         CRuntimeValue custom_copy(custom_original);
-        CHECK(custom_ptr->m_constructions == 2 && custom_copy.get<CCopyCounted>().m_number == 42);
+        LO6RS_TEST_CHECK(custom_ptr->m_constructions == 2 && custom_copy.get<CCopyCounted>().m_number == 42);
         std::cerr << "runtime values: allocator-aware string copies\n";
         auto text_ptr = make_type<CNativeType<std::pmr::string>>();
         std::pmr::string source(300, 'x');
         CRuntimeValue pmr(text_ptr, memory::any(source));
-        CHECK(pmr.get<std::pmr::string>().get_allocator().resource() == memory::resource());
-        CHECK(probe::owns(pmr.get<std::pmr::string>().data()));
+        LO6RS_TEST_CHECK(pmr.get<std::pmr::string>().get_allocator().resource() == memory::resource());
+        LO6RS_TEST_CHECK(probe::owns(pmr.get<std::pmr::string>().data()));
         auto pmr_copy = pmr;
-        CHECK(pmr_copy.get<std::pmr::string>().get_allocator().resource() == memory::resource());
-        CHECK(pmr_copy.get<std::pmr::string>() == source);
-        CHECK(pmr_copy.get<std::pmr::string>().data() != pmr.get<std::pmr::string>().data());
+        LO6RS_TEST_CHECK(pmr_copy.get<std::pmr::string>().get_allocator().resource() == memory::resource());
+        LO6RS_TEST_CHECK(pmr_copy.get<std::pmr::string>() == source);
+        LO6RS_TEST_CHECK(pmr_copy.get<std::pmr::string>().data() != pmr.get<std::pmr::string>().data());
         std::cerr << "runtime values: over-aligned storage and throwing copies\n";
         auto tracked_ptr = make_type<CNativeType<CTracked>>();
         before = probe::outstanding();
         {
             CRuntimeValue a(tracked_ptr);
-            CHECK(CTracked::sm_live == 1);
-            CHECK(reinterpret_cast<std::uintptr_t>(a.address()) % alignof(CTracked) == 0);
+            LO6RS_TEST_CHECK(CTracked::sm_live == 1);
+            LO6RS_TEST_CHECK(reinterpret_cast<std::uintptr_t>(a.address()) % alignof(CTracked) == 0);
             CRuntimeValue b(a);
-            CHECK(CTracked::sm_live == 2);
+            LO6RS_TEST_CHECK(CTracked::sm_live == 2);
             // Explicit boxed assignment and independent owned copies both preserve the old value.
             CTracked sample;
             memory::any boxed(sample);
@@ -195,16 +195,16 @@ static int run() {
             std::cerr << "runtime values: expect copy failure during value copy\n";
             CTracked::sm_bFail = true;
             rejects<std::runtime_error>([&] { b = a; });
-            CHECK(CTracked::sm_live == 4 && b.get<CTracked>().m_value == 3);
-            CHECK(probe::outstanding() == count);
+            LO6RS_TEST_CHECK(CTracked::sm_live == 4 && b.get<CTracked>().m_value == 3);
+            LO6RS_TEST_CHECK(probe::outstanding() == count);
             std::cerr << "runtime values: expect failure during owned construction\n";
             rejects<std::runtime_error>([&] { b.assign(boxed); });
-            CHECK(CTracked::sm_live == 4 && b.get<CTracked>().m_value == 3);
-            CHECK(probe::outstanding() == count);
+            LO6RS_TEST_CHECK(CTracked::sm_live == 4 && b.get<CTracked>().m_value == 3);
+            LO6RS_TEST_CHECK(probe::outstanding() == count);
             CTracked::sm_bFail = false;
             std::cerr << "runtime values: destroying over-aligned values\n";
         }
-        CHECK(CTracked::sm_live == 0 && probe::outstanding() == before);
+        LO6RS_TEST_CHECK(CTracked::sm_live == 0 && probe::outstanding() == before);
         std::cerr << "runtime values: graph population rollback\n";
         // Warm the lazy descriptors before checking the population rollback.
         (void)CUnknownObject::staticClassInfo();
@@ -225,8 +225,8 @@ static int run() {
         });
         std::cerr << "runtime values: rollback constructed=" << candidate_ptr->m_constructed
                   << " destroyed=" << candidate_ptr->m_destroyed << '\n';
-        CHECK(candidate_ptr->m_constructed == 1 && candidate_ptr->m_destroyed == 1);
-        CHECK(probe::outstanding() == before);
+        LO6RS_TEST_CHECK(candidate_ptr->m_constructed == 1 && candidate_ptr->m_destroyed == 1);
+        LO6RS_TEST_CHECK(probe::outstanding() == before);
         std::cerr << "runtime values: assertions complete; destroying local values\n";
         return 0;
     } catch (const std::exception& e) {

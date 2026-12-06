@@ -9,7 +9,7 @@
 #endif
 #endif
 
-#define CHECK(...)                                                                                 \
+#define ILCPL_TEST_CHECK(...)                                                                                 \
     do {                                                                                           \
         if (!(__VA_ARGS__)) {                                                                      \
             std::fprintf(stderr, "handle check failed at %d: %s\n", __LINE__, #__VA_ARGS__);       \
@@ -30,14 +30,14 @@ int main() {
     CObjectRegistry registry;
     CObjectRegistry second;
     auto owned = registry.make<CItem>(destroyed, 7);
-    CHECK(owned && owned.type() == type_id<CItem>());
-    CHECK(owned.get<CItem>()->m_value == 7 && !owned.get<int>());
+    ILCPL_TEST_CHECK(owned && owned.type() == type_id<CItem>());
+    ILCPL_TEST_CHECK(owned.get<CItem>()->m_value == 7 && !owned.get<int>());
     auto readonly = owned.asConst();
-    CHECK(readonly.id() == owned.id() && !readonly.get<CItem>());
-    CHECK(readonly.get<const CItem>()->m_value == 7);
+    ILCPL_TEST_CHECK(readonly.id() == owned.id() && !readonly.get<CItem>());
+    ILCPL_TEST_CHECK(readonly.get<const CItem>()->m_value == 7);
     BoundaryValue boundary = owned;
-    CHECK(std::get<CObjectHandle>(boundary).id() == owned.id());
-    CHECK(!convert<int>(boundary));
+    ILCPL_TEST_CHECK(std::get<CObjectHandle>(boundary).id() == owned.id());
+    ILCPL_TEST_CHECK(!convert<int>(boundary));
     auto id = owned.id();
     {
         auto outer = registry.execution();
@@ -47,49 +47,49 @@ int main() {
             readonly = {};
             boundary = CNull{};
             registry.collect();
-            CHECK(destroyed == 0);
+            ILCPL_TEST_CHECK(destroyed == 0);
         }
-        CHECK(destroyed == 0);
+        ILCPL_TEST_CHECK(destroyed == 0);
     }
-    CHECK(destroyed == 1);
+    ILCPL_TEST_CHECK(destroyed == 1);
     auto next = second.make<CItem>(destroyed, 8);
-    CHECK(next.id() > id);
+    ILCPL_TEST_CHECK(next.id() > id);
     next = {};
     second.collect();
-    CHECK(destroyed == 2);
+    ILCPL_TEST_CHECK(destroyed == 2);
     {
         CItem item(destroyed, 9);
         auto a = registry.borrow(item);
         auto b = registry.borrow(std::as_const(item));
-        CHECK(a.id() == b.id() && b.get<const CItem>() == &item && !b.get<CItem>());
-        CHECK(a.get<CItem>() == &item);
-        CHECK(!second.invalidate(a));
-        CHECK(!registry.share(std::shared_ptr<CItem>(&item, [](CItem*) {})));
-        CHECK(registry.invalidate(a));
-        CHECK(!a && !b && !a.get<CItem>());
-        CHECK(!registry.invalidate(a));
+        ILCPL_TEST_CHECK(a.id() == b.id() && b.get<const CItem>() == &item && !b.get<CItem>());
+        ILCPL_TEST_CHECK(a.get<CItem>() == &item);
+        ILCPL_TEST_CHECK(!second.invalidate(a));
+        ILCPL_TEST_CHECK(!registry.share(std::shared_ptr<CItem>(&item, [](CItem*) {})));
+        ILCPL_TEST_CHECK(registry.invalidate(a));
+        ILCPL_TEST_CHECK(!a && !b && !a.get<CItem>());
+        ILCPL_TEST_CHECK(!registry.invalidate(a));
         auto fresh = registry.borrow(item);
-        CHECK(fresh.id() != a.id());
-        CHECK(registry.invalidate(fresh));
-        CHECK(destroyed == 2);
+        ILCPL_TEST_CHECK(fresh.id() != a.id());
+        ILCPL_TEST_CHECK(registry.invalidate(fresh));
+        ILCPL_TEST_CHECK(destroyed == 2);
     }
-    CHECK(destroyed == 3);
+    ILCPL_TEST_CHECK(destroyed == 3);
     {
         auto shared_ptr = std::make_shared<CItem>(destroyed, 10);
         auto handle = registry.share(shared_ptr);
         auto again = registry.share(shared_ptr);
-        CHECK(handle.id() == again.id());
-        CHECK(!registry.invalidate(handle));
+        ILCPL_TEST_CHECK(handle.id() == again.id());
+        ILCPL_TEST_CHECK(!registry.invalidate(handle));
         shared_ptr.reset();
         handle = {};
         registry.collect();
-        CHECK(destroyed == 3 && again.get<CItem>()->m_value == 10);
+        ILCPL_TEST_CHECK(destroyed == 3 && again.get<CItem>()->m_value == 10);
         again = {};
         registry.collect();
-        CHECK(destroyed == 4);
+        ILCPL_TEST_CHECK(destroyed == 4);
     }
-    CHECK(!registry.share(std::shared_ptr<CItem>{}));
-    CHECK(!second.invalidate(CObjectHandle{}));
+    ILCPL_TEST_CHECK(!registry.share(std::shared_ptr<CItem>{}));
+    ILCPL_TEST_CHECK(!second.invalidate(CObjectHandle{}));
     CObjectHandle expired;
     CObjectHandle retained;
     {
@@ -98,9 +98,9 @@ int main() {
         expired = temporary.borrow(item);
         retained = temporary.make<CItem>(destroyed, 12);
     }
-    CHECK(!expired && retained.get<CItem>()->m_value == 12);
-    CHECK(destroyed == 5);
+    ILCPL_TEST_CHECK(!expired && retained.get<CItem>()->m_value == 12);
+    ILCPL_TEST_CHECK(destroyed == 5);
     retained = {};
-    CHECK(destroyed == 6);
+    ILCPL_TEST_CHECK(destroyed == 6);
     return 0;
 }

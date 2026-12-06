@@ -3,20 +3,20 @@
 #include <random>
 using namespace lo6rs;
 using namespace lo6rs::resources;
-#define CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                                 \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                                \
     do {                                                                                           \
-        bool caught = false;                                                                       \
+        bool caught_bool = false;                                                                       \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught = true;                                                                         \
+            caught_bool = true;                                                                         \
         }                                                                                          \
-        CHECK(caught);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                                             \
     } while (false)
 struct CTag {
     using Dependencies = CDependencies<>;
@@ -25,14 +25,14 @@ int main() {
     try {
         DynamicResourceList<int, CTag> list({"candidates", "Candidates"});
         struct CEntry {
-            unsigned count{};
-            bool resident{}, deleted{};
+            unsigned m_count{};
+            bool m_bResident{}, m_bDeleted{};
         };
         std::vector<CEntry> expected;
         std::mt19937 rng(723);
         auto add = [&] {
             auto n = std::to_string(expected.size());
-            CHECK(list.append({n, n}, [] { return std::make_unique<int>(42); }) ==
+            LO6RS_TEST_CHECK(list.append({n, n}, [] { return std::make_unique<int>(42); }) ==
                   static_cast<int>(expected.size()));
             expected.push_back({});
         };
@@ -42,15 +42,15 @@ int main() {
             std::size_t candidates = 0;
             for (std::int32_t i = 0; i < static_cast<std::int32_t>(expected.size()); ++i) {
                 auto& e = expected[i];
-                CHECK(list.validId(i) == !e.deleted);
-                if (e.deleted) {
-                    CHECK(list.count(i) == DELETED_REFCOUNT && !list.resident(i));
+                LO6RS_TEST_CHECK(list.validId(i) == !e.m_bDeleted);
+                if (e.m_bDeleted) {
+                    LO6RS_TEST_CHECK(list.count(i) == DELETED_REFCOUNT && !list.resident(i));
                     continue;
                 }
-                CHECK(list.count(i) == e.count && list.resident(i) == e.resident);
-                candidates += e.resident && !e.count;
+                LO6RS_TEST_CHECK(list.count(i) == e.m_count && list.resident(i) == e.m_bResident);
+                candidates += e.m_bResident && !e.m_count;
             }
-            CHECK(list.purgeCandidateCount() == candidates);
+            LO6RS_TEST_CHECK(list.purgeCandidateCount() == candidates);
         };
         for (int step = 0; step < 3000; ++step) {
             auto i = static_cast<std::int32_t>(rng() % expected.size());
@@ -63,48 +63,48 @@ int main() {
             if (action == 4) {
                 std::size_t n = 0;
                 for (auto& e : expected)
-                    if (!e.deleted && e.resident && !e.count) {
-                        e.resident = false;
+                    if (!e.m_bDeleted && e.m_bResident && !e.m_count) {
+                        e.m_bResident = false;
                         ++n;
                     }
-                CHECK(list.purge() == n);
+                LO6RS_TEST_CHECK(list.purge() == n);
                 verify();
                 continue;
             }
             auto& e = expected[i];
-            if (e.deleted)
+            if (e.m_bDeleted)
                 continue;
             switch (action) {
             case 0:
                 list.retain(i);
-                ++e.count;
+                ++e.m_count;
                 break;
             case 1:
-                if (e.count) {
+                if (e.m_count) {
                     list.release(i);
-                    --e.count;
+                    --e.m_count;
                 } else
-                    THROWS(list.release(i));
+                    LO6RS_TEST_THROWS(list.release(i));
                 break;
             case 2:
                 list.preload(i);
-                e.resident = true;
+                e.m_bResident = true;
                 break;
             case 3:
-                if (!e.count) {
+                if (!e.m_count) {
                     list.erase(i);
-                    e.resident = false;
-                    e.deleted = true;
+                    e.m_bResident = false;
+                    e.m_bDeleted = true;
                 } else
-                    THROWS(list.erase(i));
+                    LO6RS_TEST_THROWS(list.erase(i));
                 break;
             }
             verify();
         }
         auto bad = list.append({"bad", "Bad"}, [] { return std::unique_ptr<int>{}; });
         auto before = list.purgeCandidateCount();
-        THROWS(list.preload(bad));
-        CHECK(list.purgeCandidateCount() == before && !list.resident(bad));
+        LO6RS_TEST_THROWS(list.preload(bad));
+        LO6RS_TEST_CHECK(list.purgeCandidateCount() == before && !list.resident(bad));
         std::cout << "catalog candidates PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

@@ -44,11 +44,11 @@ void test_dynamic_properties() {
             ++edges;
         });
         require(edges == 1, "missing dynamic resource edge");
-        for (auto f : formats()) {
+        for (auto f_ptr : formats()) {
             std::stringstream out;
-            write_object(out, bookmark, *f, context());
+            write_object(out, bookmark, *f_ptr, context());
             CBookmark restored;
-            read_object(out, restored, *f, context());
+            read_object(out, restored, *f_ptr, context());
             require(restored.m_position.m_x == 7 && restored.m_position.m_y == 12 &&
                         restored.dynamicProperty("Suggested wall").m_value.get<WallRef>().index() ==
                             gate &&
@@ -83,22 +83,22 @@ void test_packed_status() {
     level.m_width = level.m_height = 8;
     level.m_ambientFood = 0;
     CGame game;
-    auto c = create(false);
-    c->m_x = 3;
-    c->m_y = 3;
-    c->m_energy = 20;
-    c->m_id = game.m_nextId++;
-    game.m_creatures.push_back(c);
+    auto c_ptr = create(false);
+    c_ptr->m_x = 3;
+    c_ptr->m_y = 3;
+    c_ptr->m_energy = 20;
+    c_ptr->m_id = game.m_nextId++;
+    game.m_creatures.push_back(c_ptr);
     editor::CSession edit;
-    edit.select(*c);
+    edit.select(*c_ptr);
     edit.editBitfieldText("status", "behavior", "\"Rest\"");
     edit.editBitfieldText("status", "modifier", "2");
-    auto before = c->m_energy;
+    auto before = c_ptr->m_energy;
     step(game, level, grid(level));
-    require(c->m_x == 3 && c->m_y == 3 && c->m_energy == before - 3,
+    require(c_ptr->m_x == 3 && c_ptr->m_y == 3 && c_ptr->m_energy == before - 3,
             "packed rest or metabolism did not affect gameplay");
     edit.reset("status");
-    require(c->behavior() == Behavior::NORMAL && c->modifier() == 0,
+    require(c_ptr->behavior() == Behavior::NORMAL && c_ptr->modifier() == 0,
             "packed reset did not restore gameplay defaults");
 }
 } // namespace alife

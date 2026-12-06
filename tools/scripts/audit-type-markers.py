@@ -271,6 +271,29 @@ def audit(clang, index, root, command, source, args, include_exceptions=False):
                                                     ct.byref(sc), ct.byref(so))
                             if sf.value == f.value and so.value <= offset.value:
                                 decl_prefix = contents[path][so.value:offset.value]
+                        # A multi-declarator statement shares its declaration
+                        # specifiers. For a later VarDecl, inspect the prefix of
+                        # the first declaration, not any previous initializer.
+                        if k == 9 and _parent.kind == 231:  # CXCursor_DeclStmt
+                            first_prefix = []
+
+                            @Visitor
+                            def first_variable(child, _owner, _state):
+                                if child.kind != 9:
+                                    return 1
+                                begin = clang.range_start(clang.extent(child))
+                                end = clang.location(child)
+                                bf, bl, bc, bo = (ct.c_void_p(), ct.c_uint(), ct.c_uint(), ct.c_uint())
+                                ef, el, ec, eo = (ct.c_void_p(), ct.c_uint(), ct.c_uint(), ct.c_uint())
+                                clang.spelling_location(begin, ct.byref(bf), ct.byref(bl), ct.byref(bc), ct.byref(bo))
+                                clang.spelling_location(end, ct.byref(ef), ct.byref(el), ct.byref(ec), ct.byref(eo))
+                                if bf.value == ef.value == f.value and bo.value <= eo.value:
+                                    first_prefix.append(contents[path][bo.value:eo.value])
+                                return 0
+
+                            clang.visit(_parent, first_variable, None)
+                            if first_prefix:
+                                decl_prefix = first_prefix[0]
                         # A local const value is not automatically a named constant.
                         constant = k == 9 and (bool(re.search(rb"\bconstexpr\b", decl_prefix)) or
                                                (scope in ("static", "global") and

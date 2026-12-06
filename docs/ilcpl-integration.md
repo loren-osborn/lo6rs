@@ -71,5 +71,5 @@ tests disabled do not configure ILCPL yet; the production dependency will
 be introduced during Phase D.
 
 Both components follow the [shared coding standard](development/coding-style.md).
-See the [migration guide](development/naming-migration.md) and [ILCPL
-mappings](../ILCPL/docs/naming-migration.md) for staged C++ API changes.
+See the [naming conventions](development/naming-conventions.md) and [ILCPL
+mappings](../ILCPL/docs/naming-conventions.md) for C++ API compatibility mappings and qualification evidence.

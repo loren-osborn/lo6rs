@@ -27,8 +27,8 @@ LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
 
 int main() {
     using namespace lo6rs;
-    auto percent = integer_type<int>(0, 100, 50);
-    CRuntimeValue a(percent);
+    auto percent_ptr = integer_type<int>(0, 100, 50);
+    CRuntimeValue a(percent_ptr);
     assert(a.get<int>() == 50);
     auto b = a;
     b.assign(75);

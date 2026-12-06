@@ -94,6 +94,38 @@ class NamingGuardTests(unittest.TestCase):
             self.assertEqual(result.returncode, 1)
             self.assertIn('ILCPL/include/ilcpl/types.hpp:1: any', result.stderr)
 
+    def test_macro_names_and_compatibility_exceptions(self):
+        source = ('// #define CHECK(x) x\n'
+                  '#define CHECK(x) x\n'
+                  '#define LO6RS_TEST_CHECK(x) x\n'
+                  '#define DEFINE_EACH_METHOD_FOR_LO6RS(X) X\n'
+                  '#define LO6RS_DETAIL_RUNTIME_METHOD_required(X) X\n')
+        self.assertEqual(MODULE.macro_violations(source, 'tests/sample.cpp'),
+                         [(2, 'CHECK'), (5, 'LO6RS_DETAIL_RUNTIME_METHOD_required')])
+        self.assertEqual(MODULE.macro_violations(source, 'include/lo6rs/reflection/macros.hpp'),
+                         [(2, 'CHECK')])
+
+    def test_handwritten_documentation_and_generated_exclusion(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for name, content in (
+                ('include/lo6rs/types.hpp', 'class CThing {};'),
+                ('ILCPL/include/ilcpl/types.hpp', 'class CThing {};'),
+                ('README.md', 'Prose: class Old;\n```cpp\nclass Old {};\n```\n'),
+                ('docs/example.md', '```text\nclass Old;\n```\n```c++\nenum class Mode { bad };\n```\n'),
+                ('ILCPL/docs/example.md', '```cpp\nLO6RS_DEFINE_UNKNOWN_OBJECT(CBase, Old, "Old")\n```\n'),
+                ('docs/api/generated.md', '```cpp\nclass Old;\n```\n'),
+                ('ILCPL/docs/api/generated.md', '```cpp\nclass Old;\n```\n'),
+            ):
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(content)
+            self.assertEqual(sorted(MODULE.check(root)), sorted([
+                'README.md:3: Old must use C + PascalCase',
+                'docs/example.md:5: bad must use UPPER_SNAKE_CASE',
+                'ILCPL/docs/example.md:2: Old must use C + PascalCase',
+            ]))
+
     def test_missing_or_empty_header_tree(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

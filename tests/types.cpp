@@ -3,12 +3,12 @@
 #include <sstream>
 #include <stdexcept>
 using namespace lo6rs;
-#define CHECK(x)                                                                                   \
+#define LO6RS_TEST_CHECK(x)                                                                                   \
     do {                                                                                           \
         if (!(x))                                                                                  \
             throw std::runtime_error(#x);                                                          \
     } while (false)
-#define THROWS(x)                                                                                  \
+#define LO6RS_TEST_THROWS(x)                                                                                  \
     do {                                                                                           \
         bool caught_bool = false;                                                                       \
         try {                                                                                      \
@@ -16,7 +16,7 @@ using namespace lo6rs;
         } catch (const std::exception&) {                                                          \
             caught_bool = true;                                                                         \
         }                                                                                          \
-        CHECK(caught_bool);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                                             \
     } while (false)
 struct CPoint {
     int m_x{}, m_y{};
@@ -82,8 +82,8 @@ LO6RS_BEGIN_CLASS_NAMED(CSword, "Sword", "Sword")
 LO6RS_END_CLASS()
 int main() {
     try {
-        CHECK(class_registry().size() == 7);
-        CHECK(std::any_of(class_registry().begin(), class_registry().end(), [](auto p) {
+        LO6RS_TEST_CHECK(class_registry().size() == 7);
+        LO6RS_TEST_CHECK(std::any_of(class_registry().begin(), class_registry().end(), [](auto p) {
             return p->name().m_programmatic == "lo6rs::CUnknownObject";
         }));
         CActor a;
@@ -91,24 +91,24 @@ int main() {
         a.m_pWeapon = &w;
         w.m_pOwner = &a;
         auto& p = a.classInfo().property("weapon");
-        CHECK(p.type().kind() == TypeKind::POINTER);
-        CHECK(p.type().classAccessor() == &CWeapon::staticClassInfo);
-        CHECK(p.type().referencedClass()->isA(CWeapon::staticClassInfo()));
+        LO6RS_TEST_CHECK(p.type().kind() == TypeKind::POINTER);
+        LO6RS_TEST_CHECK(p.type().classAccessor() == &CWeapon::staticClassInfo);
+        LO6RS_TEST_CHECK(p.type().referencedClass()->isA(CWeapon::staticClassInfo()));
         auto& ratings = a.classInfo().property("ratings");
-        CHECK(ratings.type().kind() == TypeKind::ARRAY);
-        CHECK(ratings.type().elementType()->equals(*integer_type<int>(0, 10)));
-        THROWS(ratings.set(a, std::array<int, 2>{1, 11}));
-        CHECK(a.m_ratings[1] == 4);
-        CHECK((!array_type<int, 2>(integer_type<int>(0, 10))
+        LO6RS_TEST_CHECK(ratings.type().kind() == TypeKind::ARRAY);
+        LO6RS_TEST_CHECK(ratings.type().elementType()->equals(*integer_type<int>(0, 10)));
+        LO6RS_TEST_THROWS(ratings.set(a, std::array<int, 2>{1, 11}));
+        LO6RS_TEST_CHECK(a.m_ratings[1] == 4);
+        LO6RS_TEST_CHECK((!array_type<int, 2>(integer_type<int>(0, 10))
                     ->equals(*array_type<int, 2>(integer_type<int>(0, 20)))));
         auto& bonus = a.classInfo().property("bonus");
-        CHECK(bonus.type().kind() == TypeKind::OPTIONAL);
-        THROWS(bonus.set(a, std::optional<int>{8}));
-        CHECK(a.m_bonus == 3);
+        LO6RS_TEST_CHECK(bonus.type().kind() == TypeKind::OPTIONAL);
+        LO6RS_TEST_THROWS(bonus.set(a, std::optional<int>{8}));
+        LO6RS_TEST_CHECK(a.m_bonus == 3);
         auto& mood = a.classInfo().property("mood");
-        CHECK(mood.type().kind() == TypeKind::ENUMERATION);
-        THROWS(mood.set(a, static_cast<Mood>(2)));
-        CHECK(a.m_mood == Mood::ALERT);
+        LO6RS_TEST_CHECK(mood.type().kind() == TypeKind::ENUMERATION);
+        LO6RS_TEST_THROWS(mood.set(a, static_cast<Mood>(2)));
+        LO6RS_TEST_CHECK(a.m_mood == Mood::ALERT);
         for (auto f_ptr : serialization::formats()) {
             serialization::CContext write;
             write.bind("actor", a);
@@ -124,48 +124,48 @@ int main() {
             read.bind("sword", dw);
             serialization::read_object(ss, dst, *f_ptr, read);
             serialization::read_object(ss, dw, *f_ptr, read);
-            CHECK(dst.m_pWeapon == &dw);
-            CHECK(dw.m_pOwner == &dst);
-            CHECK(dst.m_point == a.m_point);
-            CHECK(dst.m_ratings == a.m_ratings);
-            CHECK(dst.m_bonus == a.m_bonus);
-            CHECK(dst.m_mood == a.m_mood);
+            LO6RS_TEST_CHECK(dst.m_pWeapon == &dw);
+            LO6RS_TEST_CHECK(dw.m_pOwner == &dst);
+            LO6RS_TEST_CHECK(dst.m_point == a.m_point);
+            LO6RS_TEST_CHECK(dst.m_ratings == a.m_ratings);
+            LO6RS_TEST_CHECK(dst.m_bonus == a.m_bonus);
+            LO6RS_TEST_CHECK(dst.m_mood == a.m_mood);
             if (f_ptr->m_id == "text")
-                CHECK(ss.str().find("Alert") != std::string::npos);
+                LO6RS_TEST_CHECK(ss.str().find("Alert") != std::string::npos);
             std::stringstream invalid;
             serialization::write_object(invalid, a, *f_ptr, write);
             CActor wrong;
             serialization::CContext wrong_ctx;
             wrong_ctx.bind("sword", wrong);
-            THROWS(serialization::read_object(invalid, wrong, *f_ptr, wrong_ctx));
-            CHECK(wrong.m_pWeapon == nullptr);
+            LO6RS_TEST_THROWS(serialization::read_object(invalid, wrong, *f_ptr, wrong_ctx));
+            LO6RS_TEST_CHECK(wrong.m_pWeapon == nullptr);
             std::stringstream missing;
-            THROWS(serialization::write_object(missing, a, *f_ptr, {}));
+            LO6RS_TEST_THROWS(serialization::write_object(missing, a, *f_ptr, {}));
         }
         auto canonical_ptr = integer_type<int>(0, 10);
-        CHECK(canonical_ptr == integer_type<int>(0, 10));
-        CHECK(canonical_ptr != integer_type<int>(0, 20));
+        LO6RS_TEST_CHECK(canonical_ptr == integer_type<int>(0, 10));
+        LO6RS_TEST_CHECK(canonical_ptr != integer_type<int>(0, 20));
         auto nested_ptr = sequence_type<std::optional<int>>(optional_type<int>(canonical_ptr));
-        CHECK(nested_ptr ==
+        LO6RS_TEST_CHECK(nested_ptr ==
               sequence_type<std::optional<int>>(optional_type<int>(integer_type<int>(0, 10))));
         auto ptype_ptr = native_pointer_type<int>(canonical_ptr);
         auto cptype_ptr = native_pointer_type<const int>(canonical_ptr);
-        CHECK(ptype_ptr->kind() == TypeKind::POINTER && ptype_ptr->elementType() == canonical_ptr.get());
-        CHECK(!ptype_ptr->pointeeConst() && cptype_ptr->pointeeConst());
-        CHECK(!ptype_ptr->equals(*cptype_ptr));
+        LO6RS_TEST_CHECK(ptype_ptr->kind() == TypeKind::POINTER && ptype_ptr->elementType() == canonical_ptr.get());
+        LO6RS_TEST_CHECK(!ptype_ptr->pointeeConst() && cptype_ptr->pointeeConst());
+        LO6RS_TEST_CHECK(!ptype_ptr->equals(*cptype_ptr));
         int v = 4;
         int* ptr_ptr = &v;
         auto pp_ptr = native_pointer_type<int*>(ptype_ptr, false);
         int** pptr_ptr = &ptr_ptr;
-        CHECK(pp_ptr->dereference(&pptr_ptr) == &ptr_ptr);
-        CHECK(pp_ptr->elementType() == ptype_ptr.get());
+        LO6RS_TEST_CHECK(pp_ptr->dereference(&pptr_ptr) == &ptr_ptr);
+        LO6RS_TEST_CHECK(pp_ptr->elementType() == ptype_ptr.get());
         pptr_ptr = nullptr;
-        THROWS(pp_ptr->validate(&pptr_ptr));
+        LO6RS_TEST_THROWS(pp_ptr->validate(&pptr_ptr));
         auto nullable_ptr = object_pointer_type<CWeapon>();
         auto nonnull_ptr = object_pointer_type<CWeapon>(false);
-        CHECK(!nullable_ptr->equals(*nonnull_ptr));
+        LO6RS_TEST_CHECK(!nullable_ptr->equals(*nonnull_ptr));
         CWeapon* null_ptr = nullptr;
-        THROWS(nonnull_ptr->validate(&null_ptr));
+        LO6RS_TEST_THROWS(nonnull_ptr->validate(&null_ptr));
         std::cout << "compositional types: PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

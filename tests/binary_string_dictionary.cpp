@@ -7,17 +7,17 @@ using namespace lo6rs::serialization;
 using binary_detail::CStringDictionary;
 
 namespace {
-void check(bool condition, const char* message) {
-    if (!condition)
-        throw std::runtime_error(message);
+void check(bool condition_bool, const char* message_ptr) {
+    if (!condition_bool)
+        throw std::runtime_error(message_ptr);
 }
-template <class Action> void rejects(Action action, const char* message) {
+template <class Action> void rejects(Action action, const char* message_ptr) {
     try {
         action();
     } catch (const CError&) {
         return;
     }
-    throw std::runtime_error(message);
+    throw std::runtime_error(message_ptr);
 }
 // Independent construction of the standard offset directory: no production
 // offset encoder is used to compute the expected bytes.

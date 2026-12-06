@@ -3,38 +3,38 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-#define CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                                 \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                                \
     do {                                                                                           \
-        bool caught = false;                                                                       \
+        bool caught_bool = false;                                                                       \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const CError&) {                                                                   \
-            caught = true;                                                                         \
+            caught_bool = true;                                                                         \
         }                                                                                          \
-        CHECK(caught);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                                             \
     } while (false)
 using Data = std::vector<std::optional<std::array<int, 2>>>;
 struct CValues : CObject {
-    Data data{std::array<int, 2>{1, 2}};
+    Data m_data{std::array<int, 2>{1, 2}};
     LO6RS_DECLARE_CLASS(CValues, CObject);
 };
 LO6RS_BEGIN_CLASS_NAMED(CValues, "Values", "Values")
-LO6RS_PROPERTY(data, "Data",
+LO6RS_PROPERTY_NAMED(m_data, "data", "Data",
                sequence_type<std::optional<std::array<int, 2>>>(
                    optional_type(array_type<int, 2>(integer_type<int>()))));
 LO6RS_END_CLASS()
 struct CFields : CObject {
-    int a = 1, b = 2, c = 3;
+    int m_a = 1, m_b = 2, m_c = 3;
     LO6RS_DECLARE_CLASS(CFields, CObject);
 };
-LO6RS_BEGIN_CLASS_NAMED(CFields, "Fields", "Fields") LO6RS_PROPERTY(a, "Alpha", integer_type<int>());
-LO6RS_PROPERTY(b, "Beta", integer_type<int>());
-LO6RS_PROPERTY(c, "Gamma", integer_type<int>());
+LO6RS_BEGIN_CLASS_NAMED(CFields, "Fields", "Fields") LO6RS_PROPERTY_NAMED(m_a, "a", "Alpha", integer_type<int>());
+LO6RS_PROPERTY_NAMED(m_b, "b", "Beta", integer_type<int>());
+LO6RS_PROPERTY_NAMED(m_c, "c", "Gamma", integer_type<int>());
 LO6RS_END_CLASS()
 template <class F> void direct() {
     CContext normal;
@@ -43,17 +43,17 @@ template <class F> void direct() {
     CCodec<Data, F>::write(stream, v, normal);
     CContext shallow;
     shallow.m_maxDepth = 2;
-    THROWS(CCodec<Data, F>::read(stream, shallow));
+    LO6RS_TEST_THROWS(CCodec<Data, F>::read(stream, shallow));
     std::ostringstream out;
-    THROWS(CCodec<Data, F>::write(out, v, shallow));
+    LO6RS_TEST_THROWS(CCodec<Data, F>::write(out, v, shallow));
     CContext zero;
     zero.m_maxCollection = 0;
     std::optional<int> value = 4;
     std::stringstream opt;
     CCodec<std::optional<int>, F>::write(opt, value, normal);
-    THROWS(CCodec<std::optional<int>, F>::read(opt, zero));
+    LO6RS_TEST_THROWS(CCodec<std::optional<int>, F>::read(opt, zero));
     std::ostringstream optout;
-    THROWS(CCodec<std::optional<int>, F>::write(optout, value, zero));
+    LO6RS_TEST_THROWS(CCodec<std::optional<int>, F>::write(optout, value, zero));
 }
 // Short reads and writes must charge only the bytes actually transferred.
 class CShortOutput final : public std::streambuf {
@@ -69,31 +69,31 @@ void byte_budget() {
     std::stringbuf destination;
     std::size_t budget = 3;
     CLimitedOutput output(&destination, budget);
-    CHECK(output.sputn("abcd", 4) == 0 && budget == 3 && destination.str().empty());
-    CHECK(output.sputc('a') == Traits::to_int_type('a') && budget == 2);
-    CHECK(output.sputn("bc", 2) == 2 && budget == 0);
-    CHECK(output.sputc('d') == Traits::eof());
-    CHECK(output.sputn("d", 1) == 0 && destination.str() == "abc");
+    LO6RS_TEST_CHECK(output.sputn("abcd", 4) == 0 && budget == 3 && destination.str().empty());
+    LO6RS_TEST_CHECK(output.sputc('a') == Traits::to_int_type('a') && budget == 2);
+    LO6RS_TEST_CHECK(output.sputn("bc", 2) == 2 && budget == 0);
+    LO6RS_TEST_CHECK(output.sputc('d') == Traits::eof());
+    LO6RS_TEST_CHECK(output.sputn("d", 1) == 0 && destination.str() == "abc");
     CShortOutput short_output;
     budget = 3;
     CLimitedOutput partial(&short_output, budget);
-    CHECK(partial.sputn("abc", 3) == 1 && budget == 2);
-    CHECK(partial.sputc('x') == Traits::eof() && budget == 2);
+    LO6RS_TEST_CHECK(partial.sputn("abc", 3) == 1 && budget == 2);
+    LO6RS_TEST_CHECK(partial.sputc('x') == Traits::eof() && budget == 2);
 
     std::stringbuf source("abcd");
     CLimitedInput input(&source, 3);
-    CHECK(input.sgetc() == Traits::to_int_type('a') && input.remaining() == 3);
-    CHECK(input.sbumpc() == Traits::to_int_type('a') && input.remaining() == 2);
+    LO6RS_TEST_CHECK(input.sgetc() == Traits::to_int_type('a') && input.remaining() == 3);
+    LO6RS_TEST_CHECK(input.sbumpc() == Traits::to_int_type('a') && input.remaining() == 2);
     char buffer[4]{};
-    CHECK(input.sgetn(buffer, 0) == 0 && input.remaining() == 2);
-    CHECK(input.sgetn(buffer, 4) == 2 && std::string_view(buffer, 2) == "bc");
-    CHECK(input.remaining() == 0 && input.sgetc() == Traits::eof());
-    CHECK(input.sbumpc() == Traits::eof() && input.sgetn(buffer, 1) == 0);
-    CHECK(source.sgetc() == Traits::to_int_type('d'));
+    LO6RS_TEST_CHECK(input.sgetn(buffer, 0) == 0 && input.remaining() == 2);
+    LO6RS_TEST_CHECK(input.sgetn(buffer, 4) == 2 && std::string_view(buffer, 2) == "bc");
+    LO6RS_TEST_CHECK(input.remaining() == 0 && input.sgetc() == Traits::eof());
+    LO6RS_TEST_CHECK(input.sbumpc() == Traits::eof() && input.sgetn(buffer, 1) == 0);
+    LO6RS_TEST_CHECK(source.sgetc() == Traits::to_int_type('d'));
     CLimitedInput short_input(&source, 3);
-    CHECK(short_input.sgetn(buffer, 3) == 1 && buffer[0] == 'd');
-    CHECK(short_input.remaining() == 2 && short_input.sbumpc() == Traits::eof());
-    CHECK(short_input.remaining() == 2);
+    LO6RS_TEST_CHECK(short_input.sgetn(buffer, 3) == 1 && buffer[0] == 'd');
+    LO6RS_TEST_CHECK(short_input.remaining() == 2 && short_input.sbumpc() == Traits::eof());
+    LO6RS_TEST_CHECK(short_input.remaining() == 2);
 }
 int main() {
     try {
@@ -102,44 +102,44 @@ int main() {
         direct<CBinary>();
         direct<CWire>();
         CValues x;
-        for (auto f : formats()) {
+        for (auto f_ptr : formats()) {
             CContext full;
             full.m_maxDepth = 4;
             std::stringstream s;
-            write_object(s, x, *f, full);
+            write_object(s, x, *f_ptr, full);
             CValues y;
-            y.data.clear();
-            read_object(s, y, *f, full);
-            CHECK(y.data == x.data);
+            y.m_data.clear();
+            read_object(s, y, *f_ptr, full);
+            LO6RS_TEST_CHECK(y.m_data == x.m_data);
             CContext shallow;
             shallow.m_maxDepth = 3;
             std::stringstream out;
-            THROWS(write_object(out, x, *f, shallow));
+            LO6RS_TEST_THROWS(write_object(out, x, *f_ptr, shallow));
             std::stringstream valid;
-            write_object(valid, x, *f, full);
-            y.data.clear();
-            THROWS(read_object(valid, y, *f, shallow));
-            CHECK(y.data.empty());
+            write_object(valid, x, *f_ptr, full);
+            y.m_data.clear();
+            LO6RS_TEST_THROWS(read_object(valid, y, *f_ptr, shallow));
+            LO6RS_TEST_CHECK(y.m_data.empty());
         }
         CFields fields;
-        for (auto f : formats()) {
+        for (auto f_ptr : formats()) {
             std::stringstream good;
-            write_object(good, fields, *f);
+            write_object(good, fields, *f_ptr);
             CContext small;
             small.m_maxCollection = 2;
             std::stringstream bad;
-            THROWS(write_object(bad, fields, *f, small));
-            CHECK(bad.str().empty());
+            LO6RS_TEST_THROWS(write_object(bad, fields, *f_ptr, small));
+            LO6RS_TEST_CHECK(bad.str().empty());
             CFields unchanged;
-            unchanged.a = 9;
-            THROWS(read_object(good, unchanged, *f, small));
-            CHECK(unchanged.a == 9);
+            unchanged.m_a = 9;
+            LO6RS_TEST_THROWS(read_object(good, unchanged, *f_ptr, small));
+            LO6RS_TEST_CHECK(unchanged.m_a == 9);
         }
         CContext short_name;
         short_name.m_maxString = 4;
         std::stringstream short_out;
-        THROWS(write_object(short_out, fields, format<CText>(), short_name));
-        CHECK(short_out.str().empty());
+        LO6RS_TEST_THROWS(write_object(short_out, fields, format<CText>(), short_name));
+        LO6RS_TEST_CHECK(short_out.str().empty());
         CContext preserve;
         preserve.m_unknownFields = UnknownFieldPolicy::PRESERVE;
         std::istringstream extended(R"({"Alpha"=1;"Beta"=2;"Gamma"=3;"Future"=4;})");
@@ -147,14 +147,14 @@ int main() {
         CContext three;
         three.m_maxCollection = 3;
         std::stringstream too_many;
-        THROWS(write_object(too_many, fields, format<CText>(), three));
-        CHECK(too_many.str().empty());
-        auto invalid = std::make_unique<CGenericData>(*fields.genericData());
-        invalid->m_properties.push_back(invalid->m_properties.front());
-        fields.replaceGenericData(std::move(invalid));
+        LO6RS_TEST_THROWS(write_object(too_many, fields, format<CText>(), three));
+        LO6RS_TEST_CHECK(too_many.str().empty());
+        auto invalid_ptr = std::make_unique<CGenericData>(*fields.genericData());
+        invalid_ptr->m_properties.push_back(invalid_ptr->m_properties.front());
+        fields.replaceGenericData(std::move(invalid_ptr));
         std::stringstream duplicate;
-        THROWS(write_object(duplicate, fields, format<CText>()));
-        CHECK(duplicate.str().empty());
+        LO6RS_TEST_THROWS(write_object(duplicate, fields, format<CText>()));
+        LO6RS_TEST_CHECK(duplicate.str().empty());
         std::cout << "serialization nesting limits PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

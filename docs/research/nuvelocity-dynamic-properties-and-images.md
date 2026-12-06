@@ -1,5 +1,7 @@
 # Research: dynamic properties, image properties and class-level framing
 
+> Historical record: native identifiers in older examples and quoted findings refer to the source revision being discussed. For current C++ spellings, see the [shared coding standard](../development/coding-style.md) and current API guides. Persistent file and script names are unchanged by the C++ naming migration.
+
 **Non-normative research, 2026-11-27.** See the [compatibility survey](nuvelocity-compatibility-2026-11-27.md) for source citations and scope. This file records the project owner's latest interpretation separately from our established design and from candidate implementation choices. No code or approved roadmap changes accompany it.
 
 ## 1. Three different notions of runtime property

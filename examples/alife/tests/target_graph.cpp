@@ -9,75 +9,75 @@ void test_target_graph() {
     game.m_pLevel = memory::make_shared<CLevel>();
     game.m_pLevel->m_title = "Target test";
     game.m_pLevel->m_grazerStart = game.m_pLevel->m_hunterStart = 0;
-    auto food = place<CFood>(*game.m_pLevel, 5, 2);
-    auto other_food = place<CFood>(*game.m_pLevel, 1, 1);
+    auto food_ptr = place<CFood>(*game.m_pLevel, 5, 2);
+    auto other_food_ptr = place<CFood>(*game.m_pLevel, 1, 1);
     game.m_baseline = *clone_level(*game.m_pLevel);
-    auto spawn = [&](bool predator, int x, int y) {
-        auto c = create(predator);
-        c->m_id = game.m_nextId++;
-        c->m_x = x;
-        c->m_y = y;
-        game.m_creatures.push_back(c);
-        return c;
+    auto spawn = [&](bool predator_bool, int x, int y) {
+        auto c_ptr = create(predator_bool);
+        c_ptr->m_id = game.m_nextId++;
+        c_ptr->m_x = x;
+        c_ptr->m_y = y;
+        game.m_creatures.push_back(c_ptr);
+        return c_ptr;
     };
-    auto a = spawn(false, 2, 2), b = spawn(false, 2, 3), h = spawn(true, 1, 2);
-    a->m_pCreatureTarget = h;
-    b->m_pCreatureTarget = h;
-    h->m_pCreatureTarget = a;
-    a->m_pFoodTarget = food;
-    b->m_pFoodTarget = food;
+    auto a_ptr = spawn(false, 2, 2), b_ptr = spawn(false, 2, 3), h_ptr = spawn(true, 1, 2);
+    a_ptr->m_pCreatureTarget = h_ptr;
+    b_ptr->m_pCreatureTarget = h_ptr;
+    h_ptr->m_pCreatureTarget = a_ptr;
+    a_ptr->m_pFoodTarget = food_ptr;
+    b_ptr->m_pFoodTarget = food_ptr;
     validate(game);
-    choose_targets(*a, game, *game.m_pLevel);
-    require(a->m_pFoodTarget.lock() == food, "existing food intention replaced by nearer food");
-    require(target_bias(*a, 3, 2) > target_bias(*a, 2, 2), "food/threat steering ignored");
-    require(target_bias(*h, 2, 2) > target_bias(*h, 1, 2), "pursuit steering ignored");
-    for (auto f : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
-        auto bytes = encode(game, *f, false);
+    choose_targets(*a_ptr, game, *game.m_pLevel);
+    require(a_ptr->m_pFoodTarget.lock() == food_ptr, "existing food intention replaced by nearer food");
+    require(target_bias(*a_ptr, 3, 2) > target_bias(*a_ptr, 2, 2), "food/threat steering ignored");
+    require(target_bias(*h_ptr, 2, 2) > target_bias(*h_ptr, 1, 2), "pursuit steering ignored");
+    for (auto f_ptr : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
+        auto bytes = encode(game, *f_ptr, false);
         std::istringstream in(bytes, std::ios::binary);
-        auto copy = decode<CGame>(in, *f, false);
-        validate(*copy);
-        auto x = copy->m_creatures[0], y = copy->m_creatures[1], predator = copy->m_creatures[2];
-        auto patch = std::dynamic_pointer_cast<CFood>(copy->m_pLevel->m_terrain[0]);
-        require(x->m_pCreatureTarget.lock() == predator && y->m_pCreatureTarget.lock() == predator &&
-                    predator->m_pCreatureTarget.lock() == x && x->m_pFoodTarget.lock() == patch &&
-                    y->m_pFoodTarget.lock() == patch && patch != food && predator != h,
+        auto copy_ptr = decode<CGame>(in, *f_ptr, false);
+        validate(*copy_ptr);
+        auto x_ptr = copy_ptr->m_creatures[0], y_ptr = copy_ptr->m_creatures[1], predator_ptr = copy_ptr->m_creatures[2];
+        auto patch_ptr = std::dynamic_pointer_cast<CFood>(copy_ptr->m_pLevel->m_terrain[0]);
+        require(x_ptr->m_pCreatureTarget.lock() == predator_ptr && y_ptr->m_pCreatureTarget.lock() == predator_ptr &&
+                    predator_ptr->m_pCreatureTarget.lock() == x_ptr && x_ptr->m_pFoodTarget.lock() == patch_ptr &&
+                    y_ptr->m_pFoodTarget.lock() == patch_ptr && patch_ptr != food_ptr && predator_ptr != h_ptr,
                 "creature/food aliases did not resolve to reconstructed objects");
-        patch->m_nutrition = 17;
-        require(x->m_pFoodTarget.lock()->m_nutrition == 17 && y->m_pFoodTarget.lock()->m_nutrition == 17,
+        patch_ptr->m_nutrition = 17;
+        require(x_ptr->m_pFoodTarget.lock()->m_nutrition == 17 && y_ptr->m_pFoodTarget.lock()->m_nutrition == 17,
                 "shared food mutation invisible through alias");
         // Use the actual LO6RS editor to select another existing object.
         editor::CSession session;
-        session.bind("a", *x);
-        session.bind("b", *y);
-        session.bind("h", *predator);
-        session.bind("food", *patch);
-        session.bind("other", *copy->m_pLevel->m_terrain[1]);
-        session.select(*x);
+        session.bind("a", *x_ptr);
+        session.bind("b", *y_ptr);
+        session.bind("h", *predator_ptr);
+        session.bind("food", *patch_ptr);
+        session.bind("other", *copy_ptr->m_pLevel->m_terrain[1]);
+        session.select(*x_ptr);
         require(session.text("food_target") == "\"food\"", "editor cannot display reference");
         session.editText("food_target", "\"other\"");
-        require(x->m_pFoodTarget.lock() == copy->m_pLevel->m_terrain[1] && y->m_pFoodTarget.lock() == patch,
+        require(x_ptr->m_pFoodTarget.lock() == copy_ptr->m_pLevel->m_terrain[1] && y_ptr->m_pFoodTarget.lock() == patch_ptr,
                 "editing one intention modified another");
         session.undo();
-        require(x->m_pFoodTarget.lock() == patch, "reference undo failed");
+        require(x_ptr->m_pFoodTarget.lock() == patch_ptr, "reference undo failed");
         session.redo();
-        require(x->m_pFoodTarget.lock() == copy->m_pLevel->m_terrain[1], "reference redo failed");
+        require(x_ptr->m_pFoodTarget.lock() == copy_ptr->m_pLevel->m_terrain[1], "reference redo failed");
         session.editText("creature_target", "\"a\"");
-        bool rejected = false;
+        bool rejected_bool = false;
         try {
-            validate(*copy);
+            validate(*copy_ptr);
         } catch (const std::runtime_error&) {
-            rejected = true;
+            rejected_bool = true;
         }
-        require(rejected, "self target accepted");
+        require(rejected_bool, "self target accepted");
         session.undo();
-        validate(*copy);
+        validate(*copy_ptr);
         // Neither a mutual weak reference nor editor bindings keep a dead target alive.
-        std::weak_ptr<CCreature> dead = predator;
-        predator.reset();
-        copy->m_creatures.pop_back();
-        require(dead.expired() && x->m_pCreatureTarget.expired() && y->m_pCreatureTarget.expired(),
+        std::weak_ptr<CCreature> dead_ptr = predator_ptr;
+        predator_ptr.reset();
+        copy_ptr->m_creatures.pop_back();
+        require(dead_ptr.expired() && x_ptr->m_pCreatureTarget.expired() && y_ptr->m_pCreatureTarget.expired(),
                 "target references prevented destruction");
     }
-    (void)other_food;
+    (void)other_food_ptr;
 }
 } // namespace alife

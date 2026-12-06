@@ -36,14 +36,14 @@ void write_language_pack(const fs::path& path) {
 }
 // Keep the selected pack alive until after play's worker joins. No language
 // selection or pack mutation occurs while the simulation is running.
-CLanguageSelection::CLanguageSelection(const char* path) {
-    if (!path)
+CLanguageSelection::CLanguageSelection(const char* path_ptr) {
+    if (!path_ptr)
         return;
-    std::ifstream in(path, std::ios::binary);
+    std::ifstream in(path_ptr, std::ios::binary);
     require(bool(in), "cannot open language pack");
-    require(fs::file_size(path) <= (8u << 20), "language pack too large");
-    m_pack.read(in, file_format(path), context());
-    if (file_format(path).m_bHumanReadable)
+    require(fs::file_size(path_ptr) <= (8u << 20), "language pack too large");
+    m_pack.read(in, file_format(path_ptr), context());
+    if (file_format(path_ptr).m_bHumanReadable)
         in >> std::ws;
     require(in.peek() == EOF, "trailing language pack data");
     localization::select_language(&m_pack);

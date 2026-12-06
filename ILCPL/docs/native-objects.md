@@ -81,7 +81,7 @@ of native unique-pointer arguments remain deferred.
 Register a reference or pointer result with a compile-time lifetime policy:
 
 ```cpp
-const auto child = ilcpl::CMethod::bind<&Parent::child,
+const auto child = ilcpl::CMethod::bind<&CParent::child,
     ilcpl::ReturnLifetime::RECEIVER>(types);
 const auto lookup = ilcpl::CFunction::bind<&lookup_object,
     ilcpl::ReturnLifetime::REGISTERED_OBJECT>(types);

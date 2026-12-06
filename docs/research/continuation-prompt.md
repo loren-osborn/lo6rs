@@ -2,6 +2,11 @@
 
 Copy the text below into a new ChatGPT thread and attach the latest full LO6RS Git bundle (including subsequent owner commits if available). The bundle contains the actual project history and docs; this prompt is a handoff, not a replacement for reading them.
 
+**Naming-policy update:** this handoff records an earlier development state. The current
+shared [coding standard](../development/coding-style.md) and the current source
+supersede any older C++ spellings below; use the bundle's actual HEAD and release
+status, not the historical checkpoint IDs in the prompt.
+
 ---
 
 I want to resume development of **LO6RS — The List Oriented Rich Resource Reflection Retention Revision and Reconstruction System for C++** (six R words; `lo6rs` namespace/package, `LO6RS_` macros). I am the project owner. Please inspect the attached Git bundle, confirm its branch/HEAD and cleanliness, and treat it as the authoritative starting repository rather than guessing at the state from this prompt. Preserve all history and my commits. If I supply a newer bundle, integrate it before development. The histories were reconciled in merge `7ff3b8c` (parents `4f182a1` and `b531985`); subsequent code checkpoint `3f8c500` hardens the strict reader. Check for newer owner commits before working.

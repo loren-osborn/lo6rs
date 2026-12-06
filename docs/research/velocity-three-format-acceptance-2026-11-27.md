@@ -1,5 +1,7 @@
 # Original Velocity Text, Binary and Wire — FreeRS42 cross-check
 
+> Historical record: native identifiers in older examples and quoted findings refer to the source revision being discussed. For current C++ spellings, see the [shared coding standard](../development/coding-style.md) and current API guides. Persistent file and script names are unchanged by the C++ naming migration.
+
 **Date:** 2026-11-27 (Pacific). **LO6RS baseline:** `e4ed07b`.
 **Status:** source research and owner-stated compatibility direction; not an
 implemented codec, verified historical specification, or upstream defect report.

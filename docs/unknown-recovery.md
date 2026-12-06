@@ -32,7 +32,7 @@ loading, start with [serialization](serialization.md).
 
 Use the strict or permissive entry point for the desired operation. For example,
 `read_tree_strict(in, format<CText>())` or
-`read_tree_permissive<Creature, Terrain>(in, format<CText>())`. The latter
+`read_tree_permissive<CCreature, CTerrain>(in, format<CText>())`. The latter
 establishes the explicitly named recovery factory contracts before reading.
 Ordinary reflected pointers do not impose these factory dependencies. The
 Context-based APIs below are retained during migration; the underlying
@@ -41,21 +41,21 @@ base enumeration remain pending. Automatic native derivative generation is imple
 
 ## Inspecting the original population
 
-`read_graph` returns an `CObjectGraph` with two additional read-only views:
+`read_graph` returns a `CObjectGraph` with two additional read-only views:
 
-- `unknown_classes()` lists shared `CUnknownClass` descriptors for unresolved
+- `unknownClasses()` lists shared `CUnknownClass` descriptors for unresolved
   serialized class names, including classes with no extra properties. The
-  descriptor exposes `name()`, `nativeBase()`, `definitions`, and
-  `missing_required_metadata`.
+  descriptor exposes `name()`, `nativeBase()`, `m_pDefinitions`, and
+  `m_missingRequiredMetadata`.
 - `unknownPropertySets()` lists `CUnknownPropertySet` populations for both
   unresolved classes and recognized classes with retained unknown properties.
-  A set has a `class_name`, originating `format`, `native_class`,
-  `unresolved_class`, `instance_count`, and `properties`. In the unresolved case `class_name` is
-  the serialized key and `native_class` is the inferred native base; in the
-  recognized case the name is the programmatic class name and `native_class`
+  A set has a `m_className`, originating `m_format`, `m_pNativeClass`,
+  `m_bUnresolvedClass`, `m_instanceCount`, and `m_properties`. In the unresolved case `m_className` is
+  the serialized key and `m_pNativeClass` is the inferred native base; in the
+  recognized case the name is the programmatic class name and `m_pNativeClass`
   is the authoritative descriptor. `find(key)` returns a property descriptor
-  or null. Each `CUnknownProperty` has `name`, `observed_instances`,
-  `missing_required_metadata`, and `suggested_type` (possibly null).
+  or null. Each `CUnknownProperty` has `m_name`, `m_observedInstances`,
+  `m_missingRequiredMetadata`, and `m_pSuggestedType` (possibly null).
 
 The scopes are **one successful graph, tree or bounded forest read** and one
 logical class within that document. Recognized classes are keyed by authoritative descriptor; unresolved
@@ -68,7 +68,7 @@ population denominator without acquiring a `CGenericData` allocation. Property
 names are exact logical serialized keys returned by the codec. Absent values
 are not samples. Order is first encounter in the allocated population and within the fields.
 
-For each object, `genericData()->m_pUnknownClass` and `unknown_definitions`
+For each object, `genericData()->m_pUnknownClass` and `genericData()->m_pUnknownDefinitions`
 provide access to the shared evidence. `genericProperties()` remains the
 instance's independent preserved values. The descriptor owns no instances;
 copying an object copies the opaque values but shares the read snapshot and
@@ -122,12 +122,12 @@ For native snapshot responsibilities, see [serialization](serialization.md#refle
 A trusted consumer can set `CContext::m_unknownPropertyCandidates` to a callback
 returning a provider-backed `memory::Vector<TypePtr>` in preference order. It
 receives the entire class population, one property descriptor, and the actual
-originating `CFormat`. Only a format providing both `complete_generic_value`
-and `candidateValueEquivalent` participates. A candidate must successfully
+originating `CFormat`. Only a format providing both `m_pCompleteGenericValue`
+and `m_pCandidateValueEquivalent` participates. A candidate must successfully
 decode **every present sample** through its normal `CType::readDefault`, pass
 boxed validation and the format's complete-value check, then construct a
 native value and establish equivalence with the observed sample. The first
-matching candidate is stored as `suggested_type`. No candidates or no matches
+matching candidate is stored as `m_pSuggestedType`. No candidates or no matches
 leaves the field opaque. The callback is not called for ordinary known graphs
 with no preserved unknown properties, or formats lacking either capability.
 Candidates are not synthesized from values; the consumer supplies ranking.
@@ -149,8 +149,8 @@ use the normal rounded output spelling; a fresh recovery read of that file
 may therefore no longer infer the same type without an authoritative schema.
 
 Independent formats opt in with the static function
-`bool candidate_value_equivalent(const RuntimeValue&, std::string_view source,
-std::string_view witness, const Context&)`. It is invoked for every successfully
+`bool candidateValueEquivalent(const CRuntimeValue&, std::string_view source,
+std::string_view witness, const CContext&)`. It is invoked for every successfully
 decoded, bounded candidate, even when the two byte strings match. The witness is
 the ordinary value-only encoding for independent formats; a trusted consumer
 may inspect the native value to establish a stronger proof. A format whose
@@ -173,9 +173,9 @@ external side effects. The probe context has the original resource limits
 and identity encoding, but no graph objects, resolver, profiles or class loader.
 Exposed object, pointer, reference, list-item and void descriptors (including
 collection elements) are not valid candidates. The reader rejects null or
-unsupported candidates and candidate lists exceeding `max_collection`.
+unsupported candidates and candidate lists exceeding `m_maxCollection`.
 Candidates without an owned-value contract cannot be proved and are skipped.
-The witness is bounded by the smaller of `max_string` and `max_graph_bytes`;
+The witness is bounded by the smaller of `m_maxString` and `m_maxGraphBytes`;
 a witness exceeding that budget is a conservative nonmatch. Ordinary codec or
 proof `CError`, `std::invalid_argument` and `std::out_of_range` indicate a
 nonmatch; candidate-list callback exceptions, native lifetime failures,
@@ -201,11 +201,11 @@ int main() {
     using namespace lo6rs::serialization;
     CContext c;
     c.m_unknownClasses = UnknownClassPolicy::PRESERVE;
-    auto integer = integer_type<int>();
-    auto floating = float_type<double>();
+    auto integer_ptr = integer_type<int>();
+    auto floating_ptr = float_type<double>();
     c.m_unknownPropertyCandidates = [=](const CUnknownPropertySet&,
                                         const CUnknownProperty&, const CFormat&) {
-        return memory::Vector<TypePtr>{integer, floating};
+        return memory::Vector<TypePtr>{integer_ptr, floating_ptr};
     };
     std::istringstream in(R"("Missing" 0x00000001 {
         "Weight" = 0012 ;
@@ -215,12 +215,12 @@ int main() {
     })");
     auto graph = read_graph_permissive<CObject>(in, format<CText>(), c);
     assert(graph.unknownClasses().size() == 1);
-    auto definition = graph.unknownClasses().front();
-    assert(definition->m_pDefinitions->m_instanceCount == 2);
-    auto property = definition->m_pDefinitions->find("Weight");
-    assert(property && property->m_observedInstances == 2);
-    assert(property->m_pSuggestedType == floating);
-    assert(graph.at(0).genericData()->m_pUnknownClass == definition);
+    auto definition_ptr = graph.unknownClasses().front();
+    assert(definition_ptr->m_pDefinitions->m_instanceCount == 2);
+    auto property_ptr = definition_ptr->m_pDefinitions->find("Weight");
+    assert(property_ptr && property_ptr->m_observedInstances == 2);
+    assert(property_ptr->m_pSuggestedType == floating_ptr);
+    assert(graph.at(0).genericData()->m_pUnknownClass == definition_ptr);
     assert(graph.at(0).genericProperties().front().m_value.render() == "0012 ");
     std::ostringstream out;
     write_graph(out, graph, format<CText>(), c);
@@ -299,8 +299,8 @@ object. Unknown keys throw `out_of_range`; unpromoted values throw
 is rejected. The edit constructs and encodes the requested value with the
 originating format, captures that value with the generic codec, then decodes
 and validates the captured value before committing. The newly encoded value
-(excluding field framing) must fit the smaller of `max_string` and
-`max_graph_bytes`, including quotes and escapes. A codec that reports an output
+(excluding field framing) must fit the smaller of `m_maxString` and
+`m_maxGraphBytes`, including quotes and escapes. A codec that reports an output
 stream failure is rejected even if it emitted a complete-looking token. A lossy codec therefore
 exposes its actual decoded representation, not a stale requested value. All
 changes to the current bytes and typed interpretation commit together. The
@@ -310,7 +310,7 @@ A failed edit changes neither state nor history. Explicit raw edits clear the
 interpretation instead of making an unchecked typed value; editor undo of a
 raw edit restores the previous interpretation. Direct raw edits have no undo
 history. Erase/add and native copying retain the existing snapshot semantics.
-The original read-wide `suggested_type` and observed counts are historical
+The original read-wide `m_pSuggestedType` and observed counts are historical
 and do not change after edits. Reread to infer a new population.
 
 `serialization::edited_promoted_property` is the lower-level staging helper;

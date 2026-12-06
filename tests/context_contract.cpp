@@ -7,7 +7,7 @@
 using namespace lo6rs;
 using namespace lo6rs::serialization;
 using namespace lo6rs::serialization::detail;
-#define CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                                 \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
@@ -47,31 +47,31 @@ static void copy_and_location() {
     auto& cls = CContextNode::staticClassInfo();
     auto& property = cls.property("value");
     auto field = c.atField({&cls, &property, &property.type(), "V", 0});
-    CHECK(field.m_maxDepth == 3 && field.m_field.m_pOwner == &cls && field.m_field.m_name == "V");
-    CHECK(field.m_field.m_pProperty == &property && field.m_field.m_pType == &property.type());
+    LO6RS_TEST_CHECK(field.m_maxDepth == 3 && field.m_field.m_pOwner == &cls && field.m_field.m_name == "V");
+    LO6RS_TEST_CHECK(field.m_field.m_pProperty == &property && field.m_field.m_pType == &property.type());
     auto element = field.sequenceElement();
-    CHECK(element.m_maxDepth == 2 && element.m_field.m_sequenceDepth == 1);
-    CHECK(element.m_field.m_pProperty == &property && field.m_field.m_sequenceDepth == 0);
+    LO6RS_TEST_CHECK(element.m_maxDepth == 2 && element.m_field.m_sequenceDepth == 1);
+    LO6RS_TEST_CHECK(element.m_field.m_pProperty == &property && field.m_field.m_sequenceDepth == 0);
     auto nested = element.nested();
-    CHECK(nested.m_maxDepth == 1 && nested.m_field.m_sequenceDepth == 1);
+    LO6RS_TEST_CHECK(nested.m_maxDepth == 1 && nested.m_field.m_sequenceDepth == 1);
     rejects([&] { (void)nested.nested(); });
     nested.m_objects.clear();
     nested.m_constObjects.clear();
     nested.m_objectIds.clear();
     nested.m_profiles.clear();
     nested.m_formatState = std::string("nested");
-    CHECK(c.hasIdentityBindings() && c.hasReadIdentityContext());
-    CHECK(c.m_objects.at("a") == &a && c.m_constObjects.at("b") == &b);
-    CHECK(c.m_objectIds.size() == 2 && c.m_profiles.at(&cls) == "short");
-    CHECK(memory::any_cast<std::string>(c.m_formatState) == "caller");
-    CHECK(c.m_field.m_pOwner == nullptr && c.m_maxDepth == 3 && c.requestsUnknownRecovery());
-    CHECK(!c.hasTraversalServices() && !c.hasRepresentationServices());
+    LO6RS_TEST_CHECK(c.hasIdentityBindings() && c.hasReadIdentityContext());
+    LO6RS_TEST_CHECK(c.m_objects.at("a") == &a && c.m_constObjects.at("b") == &b);
+    LO6RS_TEST_CHECK(c.m_objectIds.size() == 2 && c.m_profiles.at(&cls) == "short");
+    LO6RS_TEST_CHECK(memory::any_cast<std::string>(c.m_formatState) == "caller");
+    LO6RS_TEST_CHECK(c.m_field.m_pOwner == nullptr && c.m_maxDepth == 3 && c.requestsUnknownRecovery());
+    LO6RS_TEST_CHECK(!c.hasTraversalServices() && !c.hasRepresentationServices());
     auto scoped = document_read_context(c);
-    CHECK(scoped.m_bDeferUnknownPopulation && !c.m_bDeferUnknownPopulation);
+    LO6RS_TEST_CHECK(scoped.m_bDeferUnknownPopulation && !c.m_bDeferUnknownPopulation);
     auto shared_ptr = std::make_shared<int>(1);
     c.m_formatState = shared_ptr;
     ++*memory::any_cast<std::shared_ptr<int>>(c.nested().m_formatState);
-    CHECK(*shared_ptr == 2);
+    LO6RS_TEST_CHECK(*shared_ptr == 2);
 }
 
 struct CInvalidEnvelope : CStreamGraphEnvelopeAccess {
@@ -91,25 +91,25 @@ struct CInvalidEnvelope : CStreamGraphEnvelopeAccess {
 static void graph_plans() {
     CContext c;
     auto text = graph_plan(format<CText>(), c);
-    CHECK(text.inlineDefinitions() && text.stagedBodies() && !text.budgetsExplicitTableIds());
+    LO6RS_TEST_CHECK(text.inlineDefinitions() && text.stagedBodies() && !text.budgetsExplicitTableIds());
     for (auto f_ptr : {&format<CBinary>(), &format<CWire>()}) {
         auto plan = graph_plan(*f_ptr, c);
-        CHECK(plan.m_envelope == GraphEnvelope::POSITIONAL_TABLE && !plan.stagedBodies());
-        CHECK(plan.m_identity == ObjectIdentityEncoding::SEQUENTIAL);
+        LO6RS_TEST_CHECK(plan.m_envelope == GraphEnvelope::POSITIONAL_TABLE && !plan.stagedBodies());
+        LO6RS_TEST_CHECK(plan.m_identity == ObjectIdentityEncoding::SEQUENTIAL);
     }
     c.m_objectIdentity = ObjectIdentityEncoding::ADDRESS32;
-    CHECK(graph_plan(format<CBinary>(), c).m_identity == ObjectIdentityEncoding::ADDRESS32);
+    LO6RS_TEST_CHECK(graph_plan(format<CBinary>(), c).m_identity == ObjectIdentityEncoding::ADDRESS32);
     auto table_ptr = table_graph_envelope();
     c.m_pStreamGraphEnvelope = table_ptr.get();
     auto streamed = graph_plan(format<CWire>(), c);
-    CHECK(streamed.componentEnvelope() && !streamed.stagedBodies());
-    CHECK(streamed.m_envelope == GraphEnvelope::COMPONENT_STREAMED);
-    CHECK(!streamed.budgetsExplicitTableIds());
+    LO6RS_TEST_CHECK(streamed.componentEnvelope() && !streamed.stagedBodies());
+    LO6RS_TEST_CHECK(streamed.m_envelope == GraphEnvelope::COMPONENT_STREAMED);
+    LO6RS_TEST_CHECK(!streamed.budgetsExplicitTableIds());
     auto records_ptr = framed_graph_envelope(network_index32(), length_framed_field(varuint_index()));
     c.m_pStreamGraphEnvelope = records_ptr.get();
     auto staged = graph_plan(format<CBinary>(), c);
-    CHECK(staged.m_envelope == GraphEnvelope::COMPONENT_RECORDS && staged.stagedBodies());
-    CHECK(staged.budgetsExplicitTableIds());
+    LO6RS_TEST_CHECK(staged.m_envelope == GraphEnvelope::COMPONENT_RECORDS && staged.stagedBodies());
+    LO6RS_TEST_CHECK(staged.budgetsExplicitTableIds());
     rejects([&] { (void)graph_plan(format<CText>(), c); });
     CInvalidEnvelope bad;
     c.m_pStreamGraphEnvelope = &bad;
@@ -156,12 +156,12 @@ static void component_mode_once() {
         c.m_pStreamGraphEnvelope = &counted;
         std::stringstream out;
         write_graph(out, root, format<CBinary>(), c);
-        CHECK(counted.m_modeQueries == 1);
+        LO6RS_TEST_CHECK(counted.m_modeQueries == 1);
         auto graph = read_graph(out, format<CBinary>(), c);
-        CHECK(counted.m_modeQueries == 2 && graph.size() == 2);
+        LO6RS_TEST_CHECK(counted.m_modeQueries == 2 && graph.size() == 2);
         std::ostringstream again;
         write_graph(again, graph, format<CBinary>(), c);
-        CHECK(counted.m_modeQueries == 3 && again.str() == out.str());
+        LO6RS_TEST_CHECK(counted.m_modeQueries == 3 && again.str() == out.str());
     }
 }
 
@@ -175,16 +175,16 @@ static void document_isolation() {
         std::stringstream bytes;
         write_graph(bytes, root, *f_ptr, options);
         auto graph = read_graph(bytes, *f_ptr, options);
-        CHECK(graph.size() == 2);
+        LO6RS_TEST_CHECK(graph.size() == 2);
         std::ostringstream replay;
         write_graph(replay, graph, *f_ptr, options);
-        CHECK(replay.str() == bytes.str());
+        LO6RS_TEST_CHECK(replay.str() == bytes.str());
         std::stringstream tree;
         write_tree(tree, root, *f_ptr, options);
-        CHECK(read_tree(tree, *f_ptr, options));
-        CHECK(!options.hasIdentityBindings() && !options.hasTraversalServices());
-        CHECK(!options.m_bDeferUnknownPopulation && options.m_maxDepth == 16);
-        CHECK(memory::any_cast<int>(options.m_formatState) == 42);
+        LO6RS_TEST_CHECK(read_tree(tree, *f_ptr, options));
+        LO6RS_TEST_CHECK(!options.hasIdentityBindings() && !options.hasTraversalServices());
+        LO6RS_TEST_CHECK(!options.m_bDeferUnknownPopulation && options.m_maxDepth == 16);
+        LO6RS_TEST_CHECK(memory::any_cast<int>(options.m_formatState) == 42);
     }
     auto check_reentry = [&](const CContext& active) {
         std::istringstream in("unread");
@@ -193,7 +193,7 @@ static void document_isolation() {
         rejects([&] { write_graph(out, root, format<CBinary>(), active); });
         rejects([&] { (void)read_tree(in, format<CBinary>(), active); });
         rejects([&] { write_tree(out, root, format<CBinary>(), active); });
-        CHECK(in.tellg() == 0 && out.str().empty());
+        LO6RS_TEST_CHECK(in.tellg() == 0 && out.str().empty());
     };
     auto active = options;
     active.bind("root", root);
@@ -210,10 +210,10 @@ static void document_isolation() {
     std::ostringstream output;
     rejects([&] { (void)read_graph(input, format<CBinary>(), active); });
     rejects([&] { write_graph(output, root, format<CBinary>(), active); });
-    CHECK(input.tellg() == 0 && output.str().empty());
+    LO6RS_TEST_CHECK(input.tellg() == 0 && output.str().empty());
     rejects([&] { default_stream_binary().writeGraph(output, root, active); });
     rejects([&] { default_stream_wire().writeGraph(output, root, active); });
-    CHECK(output.str().empty());
+    LO6RS_TEST_CHECK(output.str().empty());
 }
 
 // Configured Binary has an outer physical transport. Reentry must fail
@@ -231,7 +231,7 @@ static void compiled_document_reentry() {
     auto check = [&](const std::string& bytes, auto read) {
         std::istringstream in(bytes);
         rejects([&] { read(in); });
-        CHECK(in.tellg() == 0);
+        LO6RS_TEST_CHECK(in.tellg() == 0);
     };
     check(graph.str(), [&](auto& in) { (void)f.readGraphStrict(in, c); });
     check(tree.str(), [&](auto& in) { (void)f.readTreeStrict(in, c); });
@@ -240,7 +240,7 @@ static void compiled_document_reentry() {
     rejects([&] { f.writeGraph(out, root, c); });
     rejects([&] { f.writeTree(out, root, c); });
     rejects([&] { (void)f.encodeTreeSection(roots, c); });
-    CHECK(out.str().empty());
+    LO6RS_TEST_CHECK(out.str().empty());
     // Direct object operations still accept external identity bindings.
     root.m_pChild = memory::make_shared<CContextNode>();
     c.bind("2", *root.m_pChild);
@@ -248,7 +248,7 @@ static void compiled_document_reentry() {
     CContextNode copy;
     std::istringstream input(bytes);
     f.readObjectStrict(input, bytes.size(), copy, c);
-    CHECK(copy.m_pChild == root.m_pChild && copy.m_value == root.m_value);
+    LO6RS_TEST_CHECK(copy.m_pChild == root.m_pChild && copy.m_value == root.m_value);
 }
 
 int main() try {

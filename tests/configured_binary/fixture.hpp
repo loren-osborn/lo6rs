@@ -5,12 +5,12 @@
 #include <sstream>
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-#define CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                                 \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                                \
     do {                                                                                           \
         bool caught_bool = false;                                                                  \
         try {                                                                                      \
@@ -18,7 +18,7 @@ using namespace lo6rs::serialization;
         } catch (const CError&) {                                                                   \
             caught_bool = true;                                                                    \
         }                                                                                          \
-        CHECK(caught_bool);                                                                        \
+        LO6RS_TEST_CHECK(caught_bool);                                                                        \
     } while (false)
 struct CBase : CObject {
     int m_number = 5;
@@ -57,14 +57,14 @@ inline CObjectGraph load_graph(const CCompiledBinaryFormat& f, const std::string
                               const CContext& c = {}) {
     std::istringstream in(bytes);
     auto g = f.readGraph(in, c);
-    CHECK(in.rdbuf()->sgetc() == EOF);
+    LO6RS_TEST_CHECK(in.rdbuf()->sgetc() == EOF);
     return g;
 }
 inline CBinaryDocumentInfo inspect(const CCompiledBinaryFormat& f, const std::string& bytes,
                                   const CContext& c = {}) {
     std::istringstream in(bytes);
     auto info = f.inspect(in, c);
-    CHECK(in.rdbuf()->sgetc() == EOF);
+    LO6RS_TEST_CHECK(in.rdbuf()->sgetc() == EOF);
     return info;
 }
 inline void patch64(std::string& bytes, std::size_t pos, std::uint64_t value) {
@@ -73,8 +73,8 @@ inline void patch64(std::string& bytes, std::size_t pos, std::uint64_t value) {
 }
 inline void check_graph(CObjectGraph& g, const CEntry& a, const CEntry& b) {
     auto& root = dynamic_cast<CEntry&>(g.root());
-    CHECK(g.size() == 2 && root.m_pNext->m_pNext == &root && root.m_pNext->m_number == b.m_number);
-    CHECK(root.m_name == a.m_name && root.m_words == a.m_words && root.m_number == a.m_number);
+    LO6RS_TEST_CHECK(g.size() == 2 && root.m_pNext->m_pNext == &root && root.m_pNext->m_number == b.m_number);
+    LO6RS_TEST_CHECK(root.m_name == a.m_name && root.m_words == a.m_words && root.m_number == a.m_number);
 }
 
 void graph_and_schema();

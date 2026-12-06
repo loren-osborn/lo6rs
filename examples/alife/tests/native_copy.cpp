@@ -24,72 +24,72 @@ void test_native_object_copy() {
     const auto s = living_types().count(scout), w = wall_types().count(stone);
     const auto b = wall_types().count(brittle);
     {
-        auto source = memory::make_shared<CCreature>();
-        source->setType(grazer);
-        source->m_id = 7;
-        source->m_x = 3;
-        source->m_y = 4;
-        source->m_energy = 34;
-        source->m_age = 8;
-        source->m_thrift = 1;
-        auto prey = memory::make_shared<CCreature>();
-        auto food = memory::make_shared<CFood>();
-        source->m_pCreatureTarget = prey;
-        source->m_pFoodTarget = food;
+        auto source_ptr = memory::make_shared<CCreature>();
+        source_ptr->setType(grazer);
+        source_ptr->m_id = 7;
+        source_ptr->m_x = 3;
+        source_ptr->m_y = 4;
+        source_ptr->m_energy = 34;
+        source_ptr->m_age = 8;
+        source_ptr->m_thrift = 1;
+        auto prey_ptr = memory::make_shared<CCreature>();
+        auto food_ptr = memory::make_shared<CFood>();
+        source_ptr->m_pCreatureTarget = prey_ptr;
+        source_ptr->m_pFoodTarget = food_ptr;
         {
             editor::CSession editor;
-            editor.select(*source);
+            editor.select(*source_ptr);
             editor.editBitfieldText("status", "behavior", "\"Rest\"");
             editor.addGenericText("Future field", "42");
         }
-        CObjectView source_view(*source);
-        auto copy = memory::make_shared<CCreature>(*source);
-        CObjectView copy_view(*copy);
-        require(copy.get() != source.get() && copy->shared_from_this().get() == copy.get() &&
+        CObjectView source_view(*source_ptr);
+        auto copy_ptr = memory::make_shared<CCreature>(*source_ptr);
+        CObjectView copy_view(*copy_ptr);
+        require(copy_ptr.get() != source_ptr.get() && copy_ptr->shared_from_this().get() == copy_ptr.get() &&
                     living_types().count(grazer) == g + 2,
                 "copy identity or retention failed");
-        auto destination = memory::make_shared<CCreature>();
-        destination->setType(hunter);
-        CObjectView destination_view(*destination);
-        std::weak_ptr<CCreature> observer = destination;
-        *destination = *source;
+        auto destination_ptr = memory::make_shared<CCreature>();
+        destination_ptr->setType(hunter);
+        CObjectView destination_view(*destination_ptr);
+        std::weak_ptr<CCreature> observer_ptr = destination_ptr;
+        *destination_ptr = *source_ptr;
         require(living_types().count(grazer) == g + 3 && living_types().count(hunter) == h,
                 "assignment did not transfer prototype retention");
-        require(destination_view.alive() && &destination_view.get() == destination.get() &&
-                    observer.lock() == destination &&
-                    destination->shared_from_this().get() == destination.get(),
+        require(destination_view.alive() && &destination_view.get() == destination_ptr.get() &&
+                    observer_ptr.lock() == destination_ptr &&
+                    destination_ptr->shared_from_this().get() == destination_ptr.get(),
                 "assignment invalidated destination identity");
-        for (const auto& value : {copy, destination}) {
+        for (const auto& value : {copy_ptr, destination_ptr}) {
             require(
                 value->m_id == 7 && value->m_x == 3 && value->m_y == 4 && value->m_energy == 34 &&
-                    value->m_age == 8 && value->m_thrift == 1 && value->m_status == source->m_status &&
-                    value->m_livingType.index() == grazer && value->m_pCreatureTarget.lock() == prey &&
-                    value->m_pFoodTarget.lock() == food && value->genericProperties().size() == 1 &&
+                    value->m_age == 8 && value->m_thrift == 1 && value->m_status == source_ptr->m_status &&
+                    value->m_livingType.index() == grazer && value->m_pCreatureTarget.lock() == prey_ptr &&
+                    value->m_pFoodTarget.lock() == food_ptr && value->genericProperties().size() == 1 &&
                     value->genericProperties().front().m_value.render() == "42",
                 "native copy lost state");
         }
-        const auto& same = *destination;
-        *destination = same;
+        const auto& same = *destination_ptr;
+        *destination_ptr = same;
         require(living_types().count(grazer) == g + 3 && destination_view.alive(),
                 "self assignment failed");
         {
             editor::CSession editor;
-            editor.select(*source);
+            editor.select(*source_ptr);
             editor.editGenericText("Future field", "99");
         }
-        source->m_energy = 12;
-        require(copy->m_energy == 34 && destination->m_energy == 34 &&
-                    copy->genericProperties().front().m_value.render() == "42" &&
-                    destination->genericProperties().front().m_value.render() == "42",
+        source_ptr->m_energy = 12;
+        require(copy_ptr->m_energy == 34 && destination_ptr->m_energy == 34 &&
+                    copy_ptr->genericProperties().front().m_value.render() == "42" &&
+                    destination_ptr->genericProperties().front().m_value.render() == "42",
                 "copied state was not independent");
-        source.reset();
+        source_ptr.reset();
         require(!source_view.alive() && copy_view.alive() && destination_view.alive() &&
                     living_types().count(grazer) == g + 2,
                 "source destruction affected copies");
         CCreature empty;
-        *destination = empty;
-        require(!destination->m_livingType && destination->genericProperties().empty() &&
-                    destination->m_pCreatureTarget.expired() && destination->m_pFoodTarget.expired() &&
+        *destination_ptr = empty;
+        require(!destination_ptr->m_livingType && destination_ptr->genericProperties().empty() &&
+                    destination_ptr->m_pCreatureTarget.expired() && destination_ptr->m_pFoodTarget.expired() &&
                     destination_view.alive() && living_types().count(grazer) == g + 1,
                 "default assignment failed");
     }
@@ -137,9 +137,9 @@ void test_native_object_copy() {
     {
         CGame source;
         source.m_baseline.m_title = "Original";
-        auto original_wall = memory::make_shared<CWall>();
-        original_wall->setType(brittle);
-        source.m_baseline.m_terrain.push_back(original_wall);
+        auto original_wall_ptr = memory::make_shared<CWall>();
+        original_wall_ptr->setType(brittle);
+        source.m_baseline.m_terrain.push_back(original_wall_ptr);
         source.m_pLevel = memory::make_shared<CLevel>();
         source.m_pLandmark = memory::make_shared<CWall>();
         source.m_pLevel->m_terrain.push_back(source.m_pLandmark);
@@ -149,8 +149,8 @@ void test_native_object_copy() {
         destination.m_baseline.m_terrain.push_back(memory::make_shared<CWall>());
         static_cast<CWall&>(*destination.m_baseline.m_terrain.front()).setType(stone);
         destination = source;
-        require(copy.m_baseline.m_terrain.front() == original_wall &&
-                    destination.m_baseline.m_terrain.front() == original_wall &&
+        require(copy.m_baseline.m_terrain.front() == original_wall_ptr &&
+                    destination.m_baseline.m_terrain.front() == original_wall_ptr &&
                     wall_types().count(brittle) == b + 1 && wall_types().count(stone) == w,
                 "baseline assignment failed");
         require(copy.m_pLevel == source.m_pLevel && destination.m_pLevel == source.m_pLevel &&

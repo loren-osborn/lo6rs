@@ -3,20 +3,20 @@
 #include <iostream>
 #include <sstream>
 using namespace lo6rs;
-#define CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                                 \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                                \
     do {                                                                                           \
-        bool caught = false;                                                                       \
+        bool caught_bool = false;                                                                       \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught = true;                                                                         \
+            caught_bool = true;                                                                         \
         }                                                                                          \
-        CHECK(caught);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                                             \
     } while (false)
 struct CModelTag {};
 struct CSoundTag {};
@@ -29,64 +29,64 @@ CList<std::string, CModelTag>& models() {
     return list;
 }
 struct CEntity : CObject {
-    ModelId model;
-    std::array<ModelId, 2> alternatives{};
+    ModelId m_model;
+    std::array<ModelId, 2> m_alternatives{};
     LO6RS_DECLARE_CLASS(CEntity, CObject);
 };
 LO6RS_BEGIN_CLASS_NAMED(CEntity, "Entity", "Entity")
-LO6RS_PROPERTY(model, "Model", list_item_type(&models, true));
-LO6RS_PROPERTY(alternatives, "Alternatives", array_type<ModelId, 2>(list_item_type(&models, true)));
+LO6RS_PROPERTY_NAMED(m_model, "model", "Model", list_item_type(&models, true));
+LO6RS_PROPERTY_NAMED(m_alternatives, "alternatives", "Alternatives", array_type<ModelId, 2>(list_item_type(&models, true)));
 LO6RS_END_CLASS()
 int main() {
     try {
         auto& list = models();
         auto tree = list.insert({"tree", "Tree"}, "mesh-tree");
         auto rock = list.insert({"rock", "Rock"}, "mesh-rock");
-        CHECK(list.at(rock) == "mesh-rock");
-        CHECK(list.find("tree") == tree);
-        CHECK(list.size() == 2);
-        CHECK(std::find(list_registry().begin(), list_registry().end(), &list) !=
+        LO6RS_TEST_CHECK(list.at(rock) == "mesh-rock");
+        LO6RS_TEST_CHECK(list.find("tree") == tree);
+        LO6RS_TEST_CHECK(list.size() == 2);
+        LO6RS_TEST_CHECK(std::find(list_registry().begin(), list_registry().end(), &list) !=
               list_registry().end());
-        CHECK(class_list().findId("Entity") >= 0);
-        CHECK(class_list().itemName(class_list().findId("Entity")).m_human == "Entity");
-        CHECK(list_list().findId("models") >= 0);
-        CHECK(list_list().itemName(list_list().findId("models")).m_human == "Models");
-        CHECK(list_list().findId("lo6rs.classes") >= 0);
-        CHECK(list_list().findId("lo6rs.lists") >= 0);
+        LO6RS_TEST_CHECK(class_list().findId("Entity") >= 0);
+        LO6RS_TEST_CHECK(class_list().itemName(class_list().findId("Entity")).m_human == "Entity");
+        LO6RS_TEST_CHECK(list_list().findId("models") >= 0);
+        LO6RS_TEST_CHECK(list_list().itemName(list_list().findId("models")).m_human == "Models");
+        LO6RS_TEST_CHECK(list_list().findId("lo6rs.classes") >= 0);
+        LO6RS_TEST_CHECK(list_list().findId("lo6rs.lists") >= 0);
         CEntity e;
-        e.model = rock;
-        e.alternatives = {tree, rock};
+        e.m_model = rock;
+        e.m_alternatives = {tree, rock};
         auto& p = e.classInfo().property("model");
-        CHECK(p.type().kind() == TypeKind::LIST_ITEM);
-        CHECK(p.type().nullable());
-        CHECK(p.type().targetList() == &list);
-        CHECK(p.type().dereference(&e.model) == &list.at(rock));
-        for (auto f : serialization::formats()) {
+        LO6RS_TEST_CHECK(p.type().kind() == TypeKind::LIST_ITEM);
+        LO6RS_TEST_CHECK(p.type().nullable());
+        LO6RS_TEST_CHECK(p.type().targetList() == &list);
+        LO6RS_TEST_CHECK(p.type().dereference(&e.m_model) == &list.at(rock));
+        for (auto f_ptr : serialization::formats()) {
             std::stringstream ss;
-            serialization::write_object(ss, e, *f);
+            serialization::write_object(ss, e, *f_ptr);
             CEntity dst;
-            serialization::read_object(ss, dst, *f);
-            CHECK(dst.model == rock);
-            CHECK(dst.alternatives == e.alternatives);
-            if (f->m_id == "text") {
-                CHECK(ss.str().find("Rock") != std::string::npos);
-                CHECK(ss.str().find("Tree") != std::string::npos);
+            serialization::read_object(ss, dst, *f_ptr);
+            LO6RS_TEST_CHECK(dst.m_model == rock);
+            LO6RS_TEST_CHECK(dst.m_alternatives == e.m_alternatives);
+            if (f_ptr->m_id == "text") {
+                LO6RS_TEST_CHECK(ss.str().find("Rock") != std::string::npos);
+                LO6RS_TEST_CHECK(ss.str().find("Tree") != std::string::npos);
             }
         }
         list.erase(tree);
-        CHECK(!list.valid(tree));
-        CHECK(list.at(rock) == "mesh-rock");
+        LO6RS_TEST_CHECK(!list.valid(tree));
+        LO6RS_TEST_CHECK(list.at(rock) == "mesh-rock");
         auto next = list.insert({"new", "New"}, "mesh-new");
-        CHECK(next != tree);
-        CHECK(!list.valid(tree));
-        THROWS(p.set(e, tree));
-        THROWS(list.at(tree));
-        THROWS(list.insert({"rock", "Duplicate"}, "x"));
-        e.alternatives = {next, rock};
+        LO6RS_TEST_CHECK(next != tree);
+        LO6RS_TEST_CHECK(!list.valid(tree));
+        LO6RS_TEST_THROWS(p.set(e, tree));
+        LO6RS_TEST_THROWS(list.at(tree));
+        LO6RS_TEST_THROWS(list.insert({"rock", "Duplicate"}, "x"));
+        e.m_alternatives = {next, rock};
         std::stringstream ss;
         serialization::write_object(ss, e, serialization::format<serialization::CText>());
-        CHECK(ss.str().find("New") != std::string::npos);
-        CHECK(list.itemName(rock.value()).m_human == "Rock");
+        LO6RS_TEST_CHECK(ss.str().find("New") != std::string::npos);
+        LO6RS_TEST_CHECK(list.itemName(rock.value()).m_human == "Rock");
         std::cout << "lists: PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

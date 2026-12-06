@@ -198,6 +198,68 @@ def generated_type_violations(source: str) -> list[tuple[int, str]]:
     return errors
 
 
+def macro_violations(source: str, relative: str) -> list[tuple[int, str]]:
+    """Check literal macro definitions, not external build-supplied tokens."""
+    errors = []
+    for match in TOKEN.finditer(source):
+        definition = re.match(r"^[ \t]*#\s*define[ \t]+([A-Za-z_]\w*)", match.group())
+        if not definition:
+            continue
+        name = definition[1]
+        if name == 'DEFINE_EACH_METHOD_FOR_LO6RS':
+            continue  # The documented, scoped consumer method-list protocol.
+        if (relative == 'include/lo6rs/reflection/macros.hpp' and name in
+                ('LO6RS_DETAIL_RUNTIME_METHOD_required',
+                 'LO6RS_DETAIL_RUNTIME_METHOD_fallback_allowed')):
+            continue  # Token-pasted from the documented bare policy tokens.
+        if not re.fullmatch(r'(?:LO6RS|ILCPL|ALIFE)_[A-Z0-9]+(?:_[A-Z0-9]+)*', name):
+            errors.append((source.count('\n', 0, match.start()) + 1, name))
+    return errors
+
+
+def documentation_blocks(source: str):
+    """Yield the source and zero-based line offset of fenced C++ examples."""
+    fence = None
+    block = []
+    start = 0
+    cpp = False
+    for index, line in enumerate(source.splitlines(keepends=True)):
+        if fence is None:
+            match = re.match(r'^ {0,3}(`{3,}|~{3,})\s*([^\s`~]*)[^\n]*$', line)
+            if match:
+                fence = match[1]
+                cpp = match[2].lower() in ('cpp', 'c++', 'cxx', 'cc')
+                start = index + 1
+                block = []
+        elif re.fullmatch(r' {0,3}' + re.escape(fence[0]) +
+                          r'{%d,}\s*' % len(fence), line):
+            if cpp:
+                yield ''.join(block), start
+            fence = None
+        elif cpp:
+            block.append(line)
+
+
+def check_documentation(root: Path) -> list[str]:
+    errors = []
+    paths = {root / 'README.md', root / 'ILCPL/README.md'}
+    for relative in ('docs', 'ILCPL/docs', 'examples', 'tests', 'ILCPL/examples', 'ILCPL/tests'):
+        paths.update((root / relative).rglob('*.md'))
+    for path in sorted(paths):
+        if not path.is_file() or any(path.is_relative_to(root / generated)
+                                     for generated in ('docs/api', 'ILCPL/docs/api')):
+            continue
+        relative = path.relative_to(root).as_posix()
+        for source, offset in documentation_blocks(path.read_text(encoding='utf-8')):
+            for line, name in violations(source) + generated_type_violations(source):
+                errors.append(f'{relative}:{offset + line}: {name} must use C + PascalCase')
+            for line, name, rule in enum_violations(source):
+                errors.append(f'{relative}:{offset + line}: {name} must use {rule}')
+            for line, name in macro_violations(source, relative):
+                errors.append(f'{relative}:{offset + line}: {name} must use a project-prefixed uppercase macro name')
+    return errors
+
+
 def check(root: Path) -> list[str]:
     errors = []
     for relative in (*HEADER_ROOTS, *SOURCE_ROOTS):
@@ -218,7 +280,9 @@ def check(root: Path) -> list[str]:
                     errors.append(f'{relative_path}:{line}: {name} must use C + PascalCase')
             for line, name, rule in enum_violations(source):
                 errors.append(f'{relative_path}:{line}: {name} must use {rule}')
-    return errors
+            for line, name in macro_violations(source, relative_path):
+                errors.append(f'{relative_path}:{line}: {name} must use a project-prefixed uppercase macro name')
+    return errors + check_documentation(root)
 
 
 def main() -> int:

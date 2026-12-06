@@ -32,13 +32,13 @@ For implementation and narrow include paths, see the
 #include <lo6rs/lo6rs.hpp>
 using namespace lo6rs;
 
-auto opacity = integer_type<int>(0, 100, 100);
-auto probability = integer_type<int>(0, 100, 50);
-auto visible = boolean_type(true);
-auto label = value_type(std::string("Untitled"));
-auto scale = float_type<double>(0.0, 10.0, 1.0);
-int value = lo6rs::memory::any_cast<int>(opacity->defaultValue()); // 100
-opacity->resetValue(&value); // already-constructed native storage only
+auto opacity_ptr = integer_type<int>(0, 100, 100);
+auto probability_ptr = integer_type<int>(0, 100, 50);
+auto visible_ptr = boolean_type(true);
+auto label_ptr = value_type(std::string("Untitled"));
+auto scale_ptr = float_type<double>(0.0, 10.0, 1.0);
+int value = lo6rs::memory::any_cast<int>(opacity_ptr->defaultValue()); // 100
+opacity_ptr->resetValue(&value); // already-constructed native storage only
 ```
 
 Defaults participate in semantic descriptor equality, so `opacity` and
@@ -87,18 +87,18 @@ complete live native object; it is a diagnostic, not a persistent offset or ABI
 contract. It is calculated from the actual addresses, including inherited
 members, rather than assuming C++ `offsetof` is valid on polymorphic classes.
 
-Each `CParameter` has `type`, `passing`, `internal_name` and an optional boxed
-`defaultValue`; it has no human-readable name or storage offset. Register
+Each `CParameter` has `m_pType`, `m_passing`, `m_internalName` and an optional boxed
+`m_defaultValue`; it has no human-readable name or storage offset. Register
 actual parameter names explicitly using `parameter`:
 
 ```cpp
-struct Actor : CObject {
-    int energy = 20;
-    int heal(int amount) { energy = std::min(100, energy + amount); return energy; }
-    LO6RS_DECLARE_CLASS(Actor, CObject);
+struct CActor : CObject {
+    int m_energy = 20;
+    int heal(int amount) { m_energy = std::min(100, m_energy + amount); return m_energy; }
+    LO6RS_DECLARE_CLASS(CActor, CObject);
 };
-LO6RS_BEGIN_CLASS(Actor, "Actor")
-    LO6RS_PROPERTY(energy, "Energy", integer_type<int>(1, 100, 20));
+LO6RS_BEGIN_CLASS_NAMED(CActor, "Actor", "Actor")
+    LO6RS_PROPERTY_NAMED(m_energy, "energy", "Energy", integer_type<int>(1, 100, 20));
     LO6RS_METHOD(heal, "Heal", integer_type<int>(1, 100),
                  parameter("amount", integer_type<int>(1, 30, 5), 10));
 LO6RS_END_CLASS()
@@ -124,12 +124,12 @@ named discrete values over a C++ enum or ordinary non-Boolean integral storage.
 For example:
 
 ```cpp
-enum class Behavior : std::uint8_t { idle = 0, foraging = 2, fleeing = 7 };
-auto behavior = enum_type<Behavior>({
-    {Behavior::idle, {"idle", "Idle"}},
-    {Behavior::foraging, {"foraging", "Foraging"}},
-    {Behavior::fleeing, {"fleeing", "Fleeing"}}
-}, Behavior::foraging);
+enum class Behavior : std::uint8_t { IDLE = 0, FORAGING = 2, FLEEING = 7 };
+auto behavior_ptr = enum_type<Behavior>({
+    {Behavior::IDLE, {"idle", "Idle"}},
+    {Behavior::FORAGING, {"foraging", "Foraging"}},
+    {Behavior::FLEEING, {"fleeing", "Fleeing"}}
+}, Behavior::FORAGING);
 ```
 
 Names and codes must be unique, and the configured default must be a legal
@@ -150,15 +150,15 @@ has both names, its bit offset and width, and its semantic `CType`. A field's
 boxed native type can be wider than its bit width.
 
 ```cpp
-auto status = bitfield_type<std::uint16_t>({
+auto status_ptr = bitfield_type<std::uint16_t>({
     {{"visible", "Visible"}, 0, 1, boolean_type(true)},
-    {{"behavior", "Behavior"}, 1, 3, behavior},
+    {{"behavior", "Behavior"}, 1, 3, behavior_ptr},
     {{"bias", "Bias"}, 4, 4, integer_type<int>(-8, 7, -3)},
     {{"energy", "Energy"}, 8, 7, integer_type<unsigned>(0, 127, 85)}
 });
-auto packed = status->defaultValue();
-packed = status->bitfieldSet(packed, "bias", -8);
-int bias = lo6rs::memory::any_cast<int>(status->bitfieldGet(packed, "bias"));
+auto packed = status_ptr->defaultValue();
+packed = status_ptr->bitfieldSet(packed, "bias", -8);
+int bias = lo6rs::memory::any_cast<int>(status_ptr->bitfieldGet(packed, "bias"));
 ```
 
 `CBitfieldType<U>` validates a declaration, composes its default from its
@@ -205,8 +205,8 @@ field-specific UI use `editor::CSession::bitfieldValue`, `editBitfield` or
 restores the whole prior value. No specific GUI backend is required. Automatic
 checkbox/dropdown widgets in every graphical backend are not yet implemented.
 
-The engine-independent scripting session exposes `get_bitfield(token, property,
-member)` and `set_bitfield(...)`. The complete packed value is a detached array
+The engine-independent scripting session exposes `getBitfield(token, property,
+member)` and `setBitfield(...)`. The complete packed value is a detached array
 of semantic values in declaration order, not a live JavaScript proxy. Assigning
 an entire array validates shape, types and values; modifying a returned array
 in place does not mutate the native object until it is reassigned. The optional
@@ -242,7 +242,7 @@ copy-constructible but deliberately nonassignable mapped values, such as
 `CResourceIndex` and vectors of indices, without relying on a standard library's
 map node-reuse strategy. A native `CObject` with such members must likewise
 implement its own copy assignment by staging replacement collections (see
-ALife's `Genome`); an implicit container assignment is not portable.
+ALife's `CGenome`); an implicit container assignment is not portable.
 `CType::entries`, `composeEntries`, `mapSet`, `mapErase` and
 `mapRename` return snapshots or staged values. `editor::CSession` provides
 `setMapEntry`, `eraseMapEntry` and `renameMapKey` with normal undo/redo.
@@ -262,7 +262,7 @@ semantic descriptors; typed replacement participates in ordinary editor undo.
 ```cpp
 const std::array<std::uint8_t, 8> rows{1, 2, 3, 0, 4, 5, 6, 0};
 auto image = lo6rs::CImage::fromRows(1, 2, lo6rs::PixelFormat::RGB8, rows, 4);
-// image.pixels.bytes == {1, 2, 3, 4, 5, 6}; padding is not persistent.
+// image.m_pixels.m_bytes == {1, 2, 3, 4, 5, 6}; padding is not persistent.
 ```
 
 Images use packed top-to-bottom rows, left-to-right pixels. Supported layouts
@@ -275,7 +275,7 @@ renderer or SDK handle is part of persistent data.
 
 `CContext::m_maxBlobBytes` (default 16 MiB) bounds bulk values and the combined
 image pixels/palette, independently of ordinary sequence counts. Hex fallback
-also respects `max_string` (two characters per byte). Reads check dimensional
+also respects `m_maxString` (two characters per byte). Reads check dimensional
 arithmetic and byte limits before allocating and validate exact payload size,
 palette size and indices before replacing a destination. The optional editor
 can replace an image with a validated owned value; image preview/crop widgets

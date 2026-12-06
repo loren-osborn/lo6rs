@@ -1,5 +1,7 @@
 # Agreed design direction — 2026-11-25 (revised 2026-11-27)
 
+> Historical record: native identifiers in older examples and quoted findings refer to the source revision being discussed. For current C++ spellings, see the [shared coding standard](development/coding-style.md) and current API guides. Persistent file and script names are unchanged by the C++ naming migration.
+
 **Status:** accepted requirements and deferred decisions from the design discussion following the 34-commit delivery (`830aa18`), with subsequent decisions incorporated. See [current status](status.md) and [development roadmap](roadmap.md) for implementation progress. This is a forward-looking specification, not a claim that the baseline implements it. Where this document conflicts with a description of current behavior in another guide, this document governs future development; the other guide describes the existing implementation. Names, pseudocode, data structures and algorithms labeled *candidate* are proposals to be validated through TDD, not frozen APIs.
 
 **Owner review R01–R03 (2026-11-27):** Tree writes reject non-tree relationships rather than clone shared objects or preserve cycles. Resource identity uses one canonical asset name and same-name tombstone reinstatement. Strict and permissive reconstruction have distinct entry points and dependency contracts; generate native runtime and unknown derivatives from the class declaration with reusable method metadata. These are accepted directions, not claims of completed implementation. See release plan for current state.

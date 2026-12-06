@@ -14,133 +14,133 @@ template <class F, class T> T decode(const std::string& bytes, const CContext& c
     return CCodec<T, F>::read(in, c);
 }
 template <class F, class T> void roundtrip(const T& v) {
-    CHECK(decode<F, T>(encode<F>(v)) == v);
+    LO6RS_TEST_CHECK(decode<F, T>(encode<F>(v)) == v);
 }
 template <class F, class T> void integer_extremes() {
     for (T v : {std::numeric_limits<T>::lowest(), T(0), T(1), std::numeric_limits<T>::max()})
         roundtrip<F>(v);
 }
-FORMAT_CASE(signed_byte_extremes) {
+LO6RS_TEST_FORMAT_CASE(signed_byte_extremes, CSignedByteExtremes, REGISTER_SIGNED_BYTE_EXTREMES) {
     integer_extremes<F, std::int8_t>();
 }
-FORMAT_CASE(unsigned_byte_extremes) {
+LO6RS_TEST_FORMAT_CASE(unsigned_byte_extremes, CUnsignedByteExtremes, REGISTER_UNSIGNED_BYTE_EXTREMES) {
     integer_extremes<F, std::uint8_t>();
 }
-FORMAT_CASE(signed_64_extremes) {
+LO6RS_TEST_FORMAT_CASE(signed_64_extremes, CSigned64Extremes, REGISTER_SIGNED_64_EXTREMES) {
     integer_extremes<F, std::int64_t>();
 }
-FORMAT_CASE(unsigned_64_extremes) {
+LO6RS_TEST_FORMAT_CASE(unsigned_64_extremes, CUnsigned64Extremes, REGISTER_UNSIGNED_64_EXTREMES) {
     integer_extremes<F, std::uint64_t>();
 }
-FORMAT_CASE(integer_encoding_transitions) {
+LO6RS_TEST_FORMAT_CASE(integer_encoding_transitions, CIntegerEncodingTransitions, REGISTER_INTEGER_ENCODING_TRANSITIONS) {
     for (std::int32_t n :
          {-8193, -8192, -65, -64, -1, 0, 63, 64, 127, 128, 8191, 8192, 16383, 16384})
         roundtrip<F>(n);
 }
-FORMAT_CASE(float_subnormal_and_extreme) {
+LO6RS_TEST_FORMAT_CASE(float_subnormal_and_extreme, CFloatSubnormalAndExtreme, REGISTER_FLOAT_SUBNORMAL_AND_EXTREME) {
     for (float x : {std::numeric_limits<float>::denorm_min(), std::numeric_limits<float>::min(),
                     std::numeric_limits<float>::max(), -std::numeric_limits<float>::max()})
         roundtrip<F>(x);
 }
-FORMAT_CASE(double_neighboring_values) {
+LO6RS_TEST_FORMAT_CASE(double_neighboring_values, CDoubleNeighboringValues, REGISTER_DOUBLE_NEIGHBORING_VALUES) {
     for (double x : {std::nextafter(1., 0.), 1., std::nextafter(1., 2.),
                      std::numeric_limits<double>::denorm_min(), std::numeric_limits<double>::max()})
         roundtrip<F>(x);
 }
-FORMAT_CASE(negative_zero_sign) {
+LO6RS_TEST_FORMAT_CASE(negative_zero_sign, CNegativeZeroSign, REGISTER_NEGATIVE_ZERO_SIGN) {
     auto x = decode<F, double>(encode<F>(-0.0));
-    CHECK(x == 0 && std::signbit(x));
+    LO6RS_TEST_CHECK(x == 0 && std::signbit(x));
 }
-FORMAT_CASE(boolean_invalid_representation) {
+LO6RS_TEST_FORMAT_CASE(boolean_invalid_representation, CBooleanInvalidRepresentation, REGISTER_BOOLEAN_INVALID_REPRESENTATION) {
     std::string bytes;
     if constexpr (std::same_as<F, CText>)
         bytes = "TRUE";
     else
         bytes = std::string(1, '\x02');
-    REJECTS_AS(CError, decode<F, bool>(bytes));
+    LO6RS_TEST_REJECTS_AS(CError, decode<F, bool>(bytes));
 }
-FORMAT_CASE(all_byte_values_in_string) {
+LO6RS_TEST_FORMAT_CASE(all_byte_values_in_string, CAllByteValuesInString, REGISTER_ALL_BYTE_VALUES_IN_STRING) {
     std::string s;
     for (unsigned i = 0; i < 256; ++i)
         s.push_back(static_cast<char>(i));
     roundtrip<F>(s);
 }
-FORMAT_CASE(utf8_and_delimiters) {
+LO6RS_TEST_FORMAT_CASE(utf8_and_delimiters, CUtf8AndDelimiters, REGISTER_UTF8_AND_DELIMITERS) {
     roundtrip<F>(std::string("\xe2\x98\x83 \xf0\x9f\x98\x80 { ] ; \" \\ \r\n\t"));
 }
-FORMAT_CASE(empty_string_zero_budget) {
+LO6RS_TEST_FORMAT_CASE(empty_string_zero_budget, CEmptyStringZeroBudget, REGISTER_EMPTY_STRING_ZERO_BUDGET) {
     CContext c;
     c.m_maxString = 0;
-    CHECK(decode<F, std::string>(encode<F>(std::string{}, c), c).empty());
+    LO6RS_TEST_CHECK(decode<F, std::string>(encode<F>(std::string{}, c), c).empty());
 }
-FORMAT_CASE(string_exact_budget) {
+LO6RS_TEST_FORMAT_CASE(string_exact_budget, CStringExactBudget, REGISTER_STRING_EXACT_BUDGET) {
     CContext c;
     c.m_maxString = 3;
     std::string s = "abc";
-    CHECK(decode<F, std::string>(encode<F>(s, c), c) == s);
+    LO6RS_TEST_CHECK(decode<F, std::string>(encode<F>(s, c), c) == s);
 }
-FORMAT_CASE(string_write_exceeds_budget) {
+LO6RS_TEST_FORMAT_CASE(string_write_exceeds_budget, CStringWriteExceedsBudget, REGISTER_STRING_WRITE_EXCEEDS_BUDGET) {
     CContext c;
     c.m_maxString = 2;
-    REJECTS_AS(CError, encode<F>(std::string("abc"), c));
+    LO6RS_TEST_REJECTS_AS(CError, encode<F>(std::string("abc"), c));
 }
-FORMAT_CASE(string_read_exceeds_budget) {
+LO6RS_TEST_FORMAT_CASE(string_read_exceeds_budget, CStringReadExceedsBudget, REGISTER_STRING_READ_EXCEEDS_BUDGET) {
     CContext c;
     c.m_maxString = 2;
-    REJECTS_AS(CError, decode<F, std::string>(encode<F>(std::string("abc")), c));
+    LO6RS_TEST_REJECTS_AS(CError, decode<F, std::string>(encode<F>(std::string("abc")), c));
 }
-FORMAT_CASE(string_truncation_at_each_byte) {
+LO6RS_TEST_FORMAT_CASE(string_truncation_at_each_byte, CStringTruncationAtEachByte, REGISTER_STRING_TRUNCATION_AT_EACH_BYTE) {
     auto s = encode<F>(std::string("abc\n\""));
     for (std::size_t i = 0; i < s.size(); ++i)
-        REJECTS_AS(CError, decode<F, std::string>(s.substr(0, i)));
+        LO6RS_TEST_REJECTS_AS(CError, decode<F, std::string>(s.substr(0, i)));
 }
-FORMAT_CASE(empty_collection_zero_budget) {
+LO6RS_TEST_FORMAT_CASE(empty_collection_zero_budget, CEmptyCollectionZeroBudget, REGISTER_EMPTY_COLLECTION_ZERO_BUDGET) {
     CContext c;
     c.m_maxCollection = 0;
     std::vector<int> v;
-    CHECK(decode<F, decltype(v)>(encode<F>(v, c), c).empty());
+    LO6RS_TEST_CHECK(decode<F, decltype(v)>(encode<F>(v, c), c).empty());
 }
-FORMAT_CASE(collection_exact_budget) {
+LO6RS_TEST_FORMAT_CASE(collection_exact_budget, CCollectionExactBudget, REGISTER_COLLECTION_EXACT_BUDGET) {
     CContext c;
     c.m_maxCollection = 3;
     std::vector<int> v{3, 1, 3};
-    CHECK(decode<F, decltype(v)>(encode<F>(v, c), c) == v);
+    LO6RS_TEST_CHECK(decode<F, decltype(v)>(encode<F>(v, c), c) == v);
 }
-FORMAT_CASE(collection_write_exceeds_budget) {
+LO6RS_TEST_FORMAT_CASE(collection_write_exceeds_budget, CCollectionWriteExceedsBudget, REGISTER_COLLECTION_WRITE_EXCEEDS_BUDGET) {
     CContext c;
     c.m_maxCollection = 2;
-    REJECTS_AS(CError, encode<F>(std::vector<int>{1, 2, 3}, c));
+    LO6RS_TEST_REJECTS_AS(CError, encode<F>(std::vector<int>{1, 2, 3}, c));
 }
-FORMAT_CASE(collection_read_exceeds_budget) {
+LO6RS_TEST_FORMAT_CASE(collection_read_exceeds_budget, CCollectionReadExceedsBudget, REGISTER_COLLECTION_READ_EXCEEDS_BUDGET) {
     CContext c;
     c.m_maxCollection = 2;
-    REJECTS_AS(CError, decode<F, std::vector<int>>(encode<F>(std::vector<int>{1, 2, 3}), c));
+    LO6RS_TEST_REJECTS_AS(CError, decode<F, std::vector<int>>(encode<F>(std::vector<int>{1, 2, 3}), c));
 }
-FORMAT_CASE(fixed_array_wrong_cardinality) {
+LO6RS_TEST_FORMAT_CASE(fixed_array_wrong_cardinality, CFixedArrayWrongCardinality, REGISTER_FIXED_ARRAY_WRONG_CARDINALITY) {
     for (auto v : {std::vector<int>{1}, std::vector<int>{1, 2, 3}})
-        REJECTS_AS(CError, decode<F, std::array<int, 2>>(encode<F>(v)));
+        LO6RS_TEST_REJECTS_AS(CError, decode<F, std::array<int, 2>>(encode<F>(v)));
 }
-FORMAT_CASE(optional_rejects_multiple_elements) {
-    REJECTS_AS(CError, decode<F, std::optional<int>>(encode<F>(std::vector<int>{1, 2})));
+LO6RS_TEST_FORMAT_CASE(optional_rejects_multiple_elements, COptionalRejectsMultipleElements, REGISTER_OPTIONAL_REJECTS_MULTIPLE_ELEMENTS) {
+    LO6RS_TEST_REJECTS_AS(CError, decode<F, std::optional<int>>(encode<F>(std::vector<int>{1, 2})));
 }
-FORMAT_CASE(absent_optional_zero_budget) {
+LO6RS_TEST_FORMAT_CASE(absent_optional_zero_budget, CAbsentOptionalZeroBudget, REGISTER_ABSENT_OPTIONAL_ZERO_BUDGET) {
     CContext c;
     c.m_maxCollection = 0;
     std::optional<int> x;
-    CHECK(!decode<F, decltype(x)>(encode<F>(x, c), c));
+    LO6RS_TEST_CHECK(!decode<F, decltype(x)>(encode<F>(x, c), c));
 }
-FORMAT_CASE(nested_empty_and_present_values) {
+LO6RS_TEST_FORMAT_CASE(nested_empty_and_present_values, CNestedEmptyAndPresentValues, REGISTER_NESTED_EMPTY_AND_PRESENT_VALUES) {
     using T = std::vector<std::optional<std::vector<std::string>>>;
     T v{std::nullopt, std::vector<std::string>{}, std::vector<std::string>{"", "a"}};
     roundtrip<F>(v);
 }
-FORMAT_CASE(collection_truncation_at_each_byte) {
+LO6RS_TEST_FORMAT_CASE(collection_truncation_at_each_byte, CCollectionTruncationAtEachByte, REGISTER_COLLECTION_TRUNCATION_AT_EACH_BYTE) {
     using T = std::vector<std::string>;
     auto s = encode<F>(T{"abc", "", "xyz"});
     for (std::size_t i = 0; i < s.size(); ++i)
-        REJECTS_AS(CError, decode<F, T>(s.substr(0, i)));
+        LO6RS_TEST_REJECTS_AS(CError, decode<F, T>(s.substr(0, i)));
 }
-FORMAT_CASE(nonseekable_input) {
+LO6RS_TEST_FORMAT_CASE(nonseekable_input, CNonseekableInput, REGISTER_NONSEEKABLE_INPUT) {
     struct CBuffer : std::stringbuf {
         using std::stringbuf::stringbuf;
         pos_type seekoff(off_type, std::ios_base::seekdir, std::ios_base::openmode) override {
@@ -154,46 +154,46 @@ FORMAT_CASE(nonseekable_input) {
     T x{"foo", "bar"};
     CBuffer b(encode<F>(x));
     std::istream in(&b);
-    CHECK(CCodec<T, F>::read(in, {}) == x);
+    LO6RS_TEST_CHECK(CCodec<T, F>::read(in, {}) == x);
 }
-FORMAT_CASE(failed_output_is_reported) {
+LO6RS_TEST_FORMAT_CASE(failed_output_is_reported, CFailedOutputIsReported, REGISTER_FAILED_OUTPUT_IS_REPORTED) {
     struct CSink : std::streambuf {
         int_type overflow(int_type) override {
             return traits_type::eof();
         }
     } sink;
     std::ostream out(&sink);
-    REJECTS_AS(CError, CCodec<std::string, F>::write(out, "data", {}));
+    LO6RS_TEST_REJECTS_AS(CError, CCodec<std::string, F>::write(out, "data", {}));
 }
-CASE(text_rejects_numeric_overflow) {
-    REJECTS_AS(CError, decode<CText, std::int32_t>("2147483648"));
-    REJECTS_AS(CError, decode<CText, std::int32_t>("-2147483649"));
+LO6RS_TEST_CASE(text_rejects_numeric_overflow, REGISTER_TEXT_REJECTS_NUMERIC_OVERFLOW) {
+    LO6RS_TEST_REJECTS_AS(CError, decode<CText, std::int32_t>("2147483648"));
+    LO6RS_TEST_REJECTS_AS(CError, decode<CText, std::int32_t>("-2147483649"));
 }
-CASE(text_rejects_unsigned_negative) {
-    REJECTS_AS(CError, decode<CText, std::uint32_t>("-1"));
+LO6RS_TEST_CASE(text_rejects_unsigned_negative, REGISTER_TEXT_REJECTS_UNSIGNED_NEGATIVE) {
+    LO6RS_TEST_REJECTS_AS(CError, decode<CText, std::uint32_t>("-1"));
 }
-CASE(text_rejects_partial_numeric_tokens) {
+LO6RS_TEST_CASE(text_rejects_partial_numeric_tokens, REGISTER_TEXT_REJECTS_PARTIAL_NUMERIC_TOKENS) {
     for (std::string s : {"10x", "1.5", "--1", "1e"})
-        REJECTS_AS(CError, decode<CText, int>(s));
+        LO6RS_TEST_REJECTS_AS(CError, decode<CText, int>(s));
 }
-CASE(text_rejects_invalid_escapes) {
+LO6RS_TEST_CASE(text_rejects_invalid_escapes, REGISTER_TEXT_REJECTS_INVALID_ESCAPES) {
     for (std::string s : {R"("\q")", R"("\xG0")", R"("\x0")"})
-        REJECTS_AS(CError, decode<CText, std::string>(s));
+        LO6RS_TEST_REJECTS_AS(CError, decode<CText, std::string>(s));
 }
-CASE(text_rejects_unescaped_control) {
-    REJECTS_AS(CError, decode<CText, std::string>("\"a\nb\""));
+LO6RS_TEST_CASE(text_rejects_unescaped_control, REGISTER_TEXT_REJECTS_UNESCAPED_CONTROL) {
+    LO6RS_TEST_REJECTS_AS(CError, decode<CText, std::string>("\"a\nb\""));
 }
-CASE(wire_rejects_noncanonical_varint) {
-    REJECTS_AS(CError, decode<CWire, std::uint32_t>(std::string("\x80\x00", 2)));
+LO6RS_TEST_CASE(wire_rejects_noncanonical_varint, REGISTER_WIRE_REJECTS_NONCANONICAL_VARINT) {
+    LO6RS_TEST_REJECTS_AS(CError, decode<CWire, std::uint32_t>(std::string("\x80\x00", 2)));
 }
-CASE(wire_rejects_overflowing_varint) {
-    REJECTS_AS(CError, decode<CWire, std::uint32_t>(std::string("\xff\xff\xff\xff\x10", 5)));
+LO6RS_TEST_CASE(wire_rejects_overflowing_varint, REGISTER_WIRE_REJECTS_OVERFLOWING_VARINT) {
+    LO6RS_TEST_REJECTS_AS(CError, decode<CWire, std::uint32_t>(std::string("\xff\xff\xff\xff\x10", 5)));
 }
-CASE(wire_rejects_unterminated_varint) {
-    REJECTS_AS(CError, decode<CWire, std::uint64_t>(std::string(10, '\x80')));
+LO6RS_TEST_CASE(wire_rejects_unterminated_varint, REGISTER_WIRE_REJECTS_UNTERMINATED_VARINT) {
+    LO6RS_TEST_REJECTS_AS(CError, decode<CWire, std::uint64_t>(std::string(10, '\x80')));
 }
-CASE(binary_rejects_short_scalar) {
-    REJECTS_AS(CError, decode<CBinary, std::uint64_t>(std::string(7, '\0')));
+LO6RS_TEST_CASE(binary_rejects_short_scalar, REGISTER_BINARY_REJECTS_SHORT_SCALAR) {
+    LO6RS_TEST_REJECTS_AS(CError, decode<CBinary, std::uint64_t>(std::string(7, '\0')));
 }
 int main(int argc, char** argv_ptr) {
     return contracts::run(argc, argv_ptr);

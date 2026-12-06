@@ -1,8 +1,8 @@
 #include "javascript_conformance/fixture.hpp"
 
 #ifdef LO6RS_TEST_NODE
-thread_local napi_env test_env;
-thread_local napi_value realm_factory;
+thread_local napi_env g_pTestEnv;
+thread_local napi_value g_pRealmFactory;
 #endif
 
 static int run_conformance() {
@@ -22,63 +22,63 @@ static int run_conformance() {
 }
 #ifdef LO6RS_TEST_NODE
 static void node_realm_lifetime() {
-    napi_value global{}, pair{}, realm{}, evaluator{};
-    node_check(napi_get_global(test_env, &global));
-    node_check(napi_call_function(test_env, global, realm_factory, 0, nullptr, &pair));
-    node_check(napi_get_element(test_env, pair, 0, &realm));
-    node_check(napi_get_element(test_env, pair, 1, &evaluator));
+    napi_value global_ptr{}, pair_ptr{}, realm_ptr{}, evaluator_ptr{};
+    node_check(napi_get_global(g_pTestEnv, &global_ptr));
+    node_check(napi_call_function(g_pTestEnv, global_ptr, g_pRealmFactory, 0, nullptr, &pair_ptr));
+    node_check(napi_get_element(g_pTestEnv, pair_ptr, 0, &realm_ptr));
+    node_check(napi_get_element(g_pTestEnv, pair_ptr, 1, &evaluator_ptr));
     CSession::Callable saved;
     {
-        CNodeEngine engine(test_env, realm, evaluator);
-        THROWS(CNodeEngine(test_env, realm, evaluator));
+        CNodeEngine engine(g_pTestEnv, realm_ptr, evaluator_ptr);
+        LO6RS_TEST_THROWS(CNodeEngine(g_pTestEnv, realm_ptr, evaluator_ptr));
         engine.bindHostCallable("sample", [](const Array&) -> CValue { return 9.0; });
-        CHECK(std::get<double>(engine.evaluate("lo6rsHost.call('sample')")) == 9);
+        LO6RS_TEST_CHECK(std::get<double>(engine.evaluate("lo6rsHost.call('sample')")) == 9);
         engine.evaluate("var held=function(){return 19;}; void 0;");
         saved = engine.retainGlobalCallable("held");
-        CHECK(std::get<double>(saved({})) == 19);
-        CHECK(std::get<double>(engine.evaluate("__lo6rs_call_retained(1,['array',[]])[1]")) == 19);
+        LO6RS_TEST_CHECK(std::get<double>(saved({})) == 19);
+        LO6RS_TEST_CHECK(std::get<double>(engine.evaluate("__lo6rs_call_retained(1,['array',[]])[1]")) == 19);
     }
-    THROWS(saved({}));
-    auto reject = [&](const char* source) {
-        napi_value text{}, result{}, exception{};
-        node_check(napi_create_string_utf8(test_env, source, NAPI_AUTO_LENGTH, &text));
-        CHECK(napi_call_function(test_env, global, evaluator, 1, &text, &result) ==
+    LO6RS_TEST_THROWS(saved({}));
+    auto reject = [&](const char* source_ptr) {
+        napi_value text_ptr{}, result_ptr{}, exception_ptr{};
+        node_check(napi_create_string_utf8(g_pTestEnv, source_ptr, NAPI_AUTO_LENGTH, &text_ptr));
+        LO6RS_TEST_CHECK(napi_call_function(g_pTestEnv, global_ptr, evaluator_ptr, 1, &text_ptr, &result_ptr) ==
               napi_pending_exception);
-        node_check(napi_get_and_clear_last_exception(test_env, &exception));
+        node_check(napi_get_and_clear_last_exception(g_pTestEnv, &exception_ptr));
     };
     reject("lo6rsHost.call('sample')");
     reject("__lo6rs_call_retained(1,['array',[]])");
 }
-static napi_value run_node(napi_env env, napi_callback_info info) noexcept {
+static napi_value run_node(napi_env env_ptr, napi_callback_info info_ptr) noexcept {
     try {
         std::size_t argc = 1;
-        napi_value factory{};
-        node_check(napi_get_cb_info(env, info, &argc, &factory, nullptr, nullptr));
-        if (argc != 1 || test_env)
+        napi_value factory_ptr{};
+        node_check(napi_get_cb_info(env_ptr, info_ptr, &argc, &factory_ptr, nullptr, nullptr));
+        if (argc != 1 || g_pTestEnv)
             throw std::invalid_argument("expected one realm factory and one test invocation");
-        test_env = env;
-        realm_factory = factory;
+        g_pTestEnv = env_ptr;
+        g_pRealmFactory = factory_ptr;
         node_realm_lifetime();
         auto result = run_conformance();
-        test_env = nullptr;
-        realm_factory = nullptr;
+        g_pTestEnv = nullptr;
+        g_pRealmFactory = nullptr;
         if (result)
             throw std::runtime_error("Node adapter conformance failed");
-        napi_value undefined{};
-        node_check(napi_get_undefined(env, &undefined));
-        return undefined;
+        napi_value undefined_ptr{};
+        node_check(napi_get_undefined(env_ptr, &undefined_ptr));
+        return undefined_ptr;
     } catch (const std::exception& e) {
-        napi_throw_error(env, nullptr, e.what());
+        napi_throw_error(env_ptr, nullptr, e.what());
         return nullptr;
     } catch (...) {
-        napi_throw_error(env, nullptr, "native exception");
+        napi_throw_error(env_ptr, nullptr, "native exception");
         return nullptr;
     }
 }
 NAPI_MODULE_INIT() {
-    napi_value fn{};
-    if (napi_create_function(env, "run", NAPI_AUTO_LENGTH, run_node, nullptr, &fn) != napi_ok ||
-        napi_set_named_property(env, exports, "run", fn) != napi_ok)
+    napi_value fn_ptr{};
+    if (napi_create_function(env, "run", NAPI_AUTO_LENGTH, run_node, nullptr, &fn_ptr) != napi_ok ||
+        napi_set_named_property(env, exports, "run", fn_ptr) != napi_ok)
         return nullptr;
     return exports;
 }

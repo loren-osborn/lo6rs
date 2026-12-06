@@ -4,53 +4,53 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-#define CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                                 \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                                \
     do {                                                                                           \
-        bool caught = false;                                                                       \
+        bool caught_bool = false;                                                                       \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught = true;                                                                         \
+            caught_bool = true;                                                                         \
         }                                                                                          \
-        CHECK(caught);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                                             \
     } while (false)
 struct CLeaf : CObject {
-    int value = 1;
+    int m_value = 1;
     LO6RS_DECLARE_CLASS(CLeaf, CObject);
 };
 struct COther : CLeaf {
-    std::string label = "a";
+    std::string m_label = "a";
     LO6RS_DECLARE_CLASS(COther, CLeaf);
 };
 struct CUnknownLeaf : CLeaf {
     LO6RS_DECLARE_CLASS_NO_BRIDGES(CUnknownLeaf, CLeaf);
 };
 struct CRoot : CObject {
-    std::vector<std::shared_ptr<CLeaf>> children;
-    std::vector<std::optional<std::array<int, 2>>> values;
+    std::vector<std::shared_ptr<CLeaf>> m_children;
+    std::vector<std::optional<std::array<int, 2>>> m_values;
     LO6RS_DECLARE_CLASS(CRoot, CObject);
 };
 struct CEmbeddedRoot : CObject {
-    CLeaf single;
-    std::vector<std::optional<CLeaf>> nested;
-    CLeaf omitted;
+    CLeaf m_single;
+    std::vector<std::optional<CLeaf>> m_nested;
+    CLeaf m_omitted;
     LO6RS_DECLARE_CLASS(CEmbeddedRoot, CObject);
 };
 struct CBranch : CObject {
-    std::shared_ptr<CLeaf> link;
+    std::shared_ptr<CLeaf> m_pLink;
     LO6RS_DECLARE_CLASS(CBranch, CObject);
 };
 struct CUnknownBranch : CBranch {
     LO6RS_DECLARE_CLASS_NO_BRIDGES(CUnknownBranch, CBranch);
 };
 struct CNarrowRoot : CObject {
-    std::shared_ptr<CObject> broad_leaf, broad_branch;
-    std::shared_ptr<CBranch> narrow_branch;
+    std::shared_ptr<CObject> m_pBroadLeaf, m_pBroadBranch;
+    std::shared_ptr<CBranch> m_pNarrowBranch;
     LO6RS_DECLARE_CLASS(CNarrowRoot, CObject);
 };
 class CNonseekable : public std::streambuf {
@@ -64,15 +64,15 @@ public:
 
 inline CRoot make_root() {
     CRoot root;
-    auto a = std::make_shared<CLeaf>();
-    auto b = std::make_shared<COther>();
-    b->value = 2;
-    root.children = {a, b, nullptr};
-    root.values = {std::array<int, 2>{3, 4}, std::nullopt};
+    auto a_ptr = std::make_shared<CLeaf>();
+    auto b_ptr = std::make_shared<COther>();
+    b_ptr->m_value = 2;
+    root.m_children = {a_ptr, b_ptr, nullptr};
+    root.m_values = {std::array<int, 2>{3, 4}, std::nullopt};
     return root;
 }
 
-inline const std::string expected = R"("Root" {
+inline const std::string EXPECTED = R"("Root" {
     "Children" = [
         "Leaf" {
             "Value" = 1;
@@ -95,11 +95,11 @@ inline const std::string expected = R"("Root" {
 }
 )";
 inline std::string missing_document() {
-    auto missing = expected;
+    auto missing = EXPECTED;
     missing.replace(missing.find("\"Other\""), 7, "\"Missing\"");
     return missing;
 }
-inline const std::string unknown_root = "\"Missing\" {\n    \"Value\" = 4;\n}\n";
+inline const std::string UNKNOWN_ROOT = "\"Missing\" {\n    \"Value\" = 4;\n}\n";
 inline std::shared_ptr<CObject> read(std::string text, CContext c = {}) {
     std::istringstream s(std::move(text));
     return read_tree(s, format<MergeText>(), c);
@@ -112,7 +112,7 @@ inline CContext preserve_classes() {
 void roundtrip();
 void opaque_layout();
 void independent_edits();
-void unknownClasses();
+void unknown_classes();
 void narrowing();
 void population();
 void embedded_population(const std::string& known_forest, const CContext& known_recovery,

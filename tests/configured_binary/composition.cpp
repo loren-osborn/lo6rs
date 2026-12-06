@@ -9,7 +9,7 @@ void composition() {
     auto packed = CCompiledBinaryFormat(CBinaryConfiguration::packed());
     std::ostringstream old;
     write_graph(old, a, format<CBinary>());
-    CHECK(old.str() == graph_bytes(packed, a));
+    LO6RS_TEST_CHECK(old.str() == graph_bytes(packed, a));
     auto legacy = load_graph(packed, old.str());
     check_graph(legacy, a, b);
     for (auto order : {memory::Vector<BinarySection>{BinarySection::OBJECTS, BinarySection::STRINGS,
@@ -27,11 +27,11 @@ void composition() {
         auto bytes = graph_bytes(f, a);
         auto g = load_graph(f, bytes);
         check_graph(g, a, b);
-        CHECK(inspect(f, bytes).m_sectionOffsets[binary_detail::slot(order.front())] == 44);
+        LO6RS_TEST_CHECK(inspect(f, bytes).m_sectionOffsets[binary_detail::slot(order.front())] == 44);
         CContext old_schema;
         old_schema.select(CEntry::staticClassInfo(), "old");
         old_schema.m_unknownFields = UnknownFieldPolicy::IGNORE;
-        THROWS(load_graph(f, bytes, old_schema)); // cannot skip unknown positional payload
+        LO6RS_TEST_THROWS(load_graph(f, bytes, old_schema)); // cannot skip unknown positional payload
     }
     for (auto mode : {StringRepresentation::LENGTH32, StringRepresentation::LENGTH_VARUINT,
                       StringRepresentation::TERMINATED}) {
@@ -41,8 +41,8 @@ void composition() {
         CCompiledBinaryFormat f(cfg);
         if (mode == StringRepresentation::TERMINATED) {
             std::ostringstream destination;
-            THROWS(f.writeGraph(destination, a)); // embedded NUL isn't representable
-            CHECK(destination.str().empty());
+            LO6RS_TEST_THROWS(f.writeGraph(destination, a)); // embedded NUL isn't representable
+            LO6RS_TEST_CHECK(destination.str().empty());
             a.m_words.pop_back();
             b.m_words.pop_back();
         }
@@ -56,7 +56,7 @@ void composition() {
     CCompiledBinaryFormat mixed(mixed_config);
     auto mixed_bytes = graph_bytes(mixed, a);
     auto mixed_info = inspect(mixed, mixed_bytes);
-    CHECK(mixed_info.m_strings.size() == 3 && mixed_info.m_strings.back() == "Entry");
+    LO6RS_TEST_CHECK(mixed_info.m_strings.size() == 3 && mixed_info.m_strings.back() == "Entry");
     auto mixed_graph = load_graph(mixed, mixed_bytes);
     check_graph(mixed_graph, a, b);
     auto version_config = CBinaryConfiguration::packed();
@@ -67,7 +67,7 @@ void composition() {
     auto version_graph = load_graph(versioned, version_bytes);
     check_graph(version_graph, a, b);
     version_config.m_classVersions["Entry"] = 43;
-    THROWS(load_graph(CCompiledBinaryFormat(version_config), version_bytes));
+    LO6RS_TEST_THROWS(load_graph(CCompiledBinaryFormat(version_config), version_bytes));
     version_config.m_classVersions.clear();
     version_config.m_classVersion = [](const CClassInfo&) { return 42; };
     auto supplied = load_graph(CCompiledBinaryFormat(version_config), version_bytes);
@@ -77,9 +77,9 @@ void composition() {
     repetitive.m_words.assign(1000, "Repeated persistent resource or application name");
     const auto dense = graph_bytes(default_binary_format(), repetitive);
     const auto positional = graph_bytes(packed, repetitive);
-    CHECK(dense.size() < positional.size() / 4);
+    LO6RS_TEST_CHECK(dense.size() < positional.size() / 4);
     auto dense_roundtrip = load_graph(default_binary_format(), dense);
-    CHECK(dynamic_cast<CEntry&>(dense_roundtrip.root()).m_words == repetitive.m_words);
+    LO6RS_TEST_CHECK(dynamic_cast<CEntry&>(dense_roundtrip.root()).m_words == repetitive.m_words);
     std::cout << "Repeated string fixture: " << dense.size() << " bytes vs " << positional.size()
               << " packed\n";
 }

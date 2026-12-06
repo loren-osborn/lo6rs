@@ -1,5 +1,7 @@
 # LO6RS — Design review for readability and clarity
 
+> Historical record: native identifiers in older examples and quoted findings refer to the source revision being discussed. For current C++ spellings, see the [shared coding standard](coding-style.md) and current API guides. Persistent file and script names are unchanged by the C++ naming migration.
+
 Reviewed revision: `c1c6a50ffddf103c3400bddde82fc64135cdc9bf` (cognitive optimization checkpoint 18).
 
 This is an architectural/source review, not a new implementation checkpoint, a performance benchmark, a security audit, or a release qualification. It focuses on what an experienced C++ developer must know to understand, use, and safely extend LO6RS. Recommendations below preserve the intended C++20 header-only core, optional engines, existing formats, extensibility, recovery evidence, and ownership contracts. No production source or Git history was modified. Source paths refer to this exact revision; proposed interfaces are conceptual, not existing APIs.

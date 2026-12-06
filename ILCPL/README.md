@@ -88,7 +88,7 @@ The parent LO6RS targets also invoke these targets, including in builds
 with tests disabled. See [reference generation](docs/reference.md) for
 version settings, output locations and the independent build contract.
 
-See the [C++ naming migration guide](docs/naming-migration.md) for the ongoing API renaming.
+See the [C++ naming conventions](docs/naming-conventions.md) for the shared rules, compatibility mappings and qualification evidence.
 
 ## Native type identity
 
@@ -115,13 +115,13 @@ are enabled; this does not link ILCPL into the LO6RS production target.
 
 ## Boundary values
 
-`BoundaryValue` and `NumericCapabilities` let bindings retain the source value
+`BoundaryValue` and `CNumericCapabilities` let bindings retain the source value
 and describe type preferences independently of the numeric transport type.
 See the [boundary values contract](docs/boundary-values.md).
 
 ## Primitive conversions
 
-`convert<T>()` and `EnumDescriptor<E>` provide checked conversion results
+`convert<T>()` and `CEnumDescriptor<E>` provide checked conversion results
 with ranks and structured errors. See the [conversion contract](docs/conversions.md).
 
 ## Native functions

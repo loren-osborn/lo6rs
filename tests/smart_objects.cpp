@@ -2,25 +2,25 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-#define CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                                 \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                                \
     do {                                                                                           \
-        bool caught = false;                                                                       \
+        bool caught_bool = false;                                                                       \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught = true;                                                                         \
+            caught_bool = true;                                                                         \
         }                                                                                          \
-        CHECK(caught);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                                             \
     } while (false)
 struct CTestNode : CObject {
-    int value = 0;
-    std::vector<std::shared_ptr<CTestNode>> children;
-    std::weak_ptr<CTestNode> parent;
+    int m_value = 0;
+    std::vector<std::shared_ptr<CTestNode>> m_children;
+    std::weak_ptr<CTestNode> m_pParent;
     LO6RS_DECLARE_CLASS(CTestNode, CObject);
 };
 struct CDerived : CTestNode {
@@ -28,85 +28,85 @@ struct CDerived : CTestNode {
 };
 LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(CTestNode, CUnknownNode, "UnknownNode", "Unknown Node")
 LO6RS_BEGIN_CLASS_NAMED(CTestNode, "Node", "Node")
-LO6RS_PROPERTY(value, "Value", integer_type<int>());
-LO6RS_PROPERTY(children, "Children",
+LO6RS_PROPERTY_NAMED(m_value, "value", "Value", integer_type<int>());
+LO6RS_PROPERTY_NAMED(m_children, "children", "Children",
                sequence_type<std::shared_ptr<CTestNode>>(shared_object_type<CTestNode>()));
-LO6RS_PROPERTY(parent, "Parent", weak_object_type<CTestNode>());
+LO6RS_PROPERTY_NAMED(m_pParent, "parent", "Parent", weak_object_type<CTestNode>());
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS_NAMED(CDerived, "Derived", "Derived") LO6RS_END_CLASS() int main() {
     try {
-        auto root = std::make_shared<CTestNode>();
-        auto child = std::make_shared<CDerived>();
-        child->value = 7;
-        root->children = {child, child};
-        child->parent = root;
-        for (auto f : formats()) {
+        auto root_ptr = std::make_shared<CTestNode>();
+        auto child_ptr = std::make_shared<CDerived>();
+        child_ptr->m_value = 7;
+        root_ptr->m_children = {child_ptr, child_ptr};
+        child_ptr->m_pParent = root_ptr;
+        for (auto f_ptr : formats()) {
             std::stringstream s;
-            write_graph(s, *root, *f);
-            auto graph = read_graph(s, *f);
-            auto r = std::dynamic_pointer_cast<CTestNode>(graph.sharedRoot());
-            CHECK(r && r->children.size() == 2 && r->children[0] == r->children[1]);
-            CHECK(dynamic_cast<CDerived*>(r->children[0].get()) && r->children[0]->value == 7 &&
-                  r->children[0]->parent.lock() == r);
+            write_graph(s, *root_ptr, *f_ptr);
+            auto graph = read_graph(s, *f_ptr);
+            auto r_ptr = std::dynamic_pointer_cast<CTestNode>(graph.sharedRoot());
+            LO6RS_TEST_CHECK(r_ptr && r_ptr->m_children.size() == 2 && r_ptr->m_children[0] == r_ptr->m_children[1]);
+            LO6RS_TEST_CHECK(dynamic_cast<CDerived*>(r_ptr->m_children[0].get()) && r_ptr->m_children[0]->m_value == 7 &&
+                  r_ptr->m_children[0]->m_pParent.lock() == r_ptr);
             std::stringstream ss;
-            write_graph(ss, *r, *f);
-            CHECK(ss.str() == s.str());
-            auto hold = r->children[0];
-            r->children.clear();
-            CHECK(hold->value == 7);
+            write_graph(ss, *r_ptr, *f_ptr);
+            LO6RS_TEST_CHECK(ss.str() == s.str());
+            auto hold_ptr = r_ptr->m_children[0];
+            r_ptr->m_children.clear();
+            LO6RS_TEST_CHECK(hold_ptr->m_value == 7);
         }
-        std::weak_ptr<CTestNode> observed;
+        std::weak_ptr<CTestNode> observed_ptr;
         {
-            auto owned = std::make_shared<CTestNode>();
-            observed = owned;
-            std::vector<std::shared_ptr<CTestNode>> list{owned};
-            owned.reset();
-            CHECK(!observed.expired());
+            auto owned_ptr = std::make_shared<CTestNode>();
+            observed_ptr = owned_ptr;
+            std::vector<std::shared_ptr<CTestNode>> list{owned_ptr};
+            owned_ptr.reset();
+            LO6RS_TEST_CHECK(!observed_ptr.expired());
             list.clear();
-            CHECK(observed.expired());
+            LO6RS_TEST_CHECK(observed_ptr.expired());
         }
-        auto strong = shared_object_type<CTestNode>();
-        auto weak = weak_object_type<CTestNode>();
-        auto a = strong->objectValue(child.get());
-        CHECK(memory::any_cast<std::shared_ptr<CTestNode>>(a) == child);
-        auto old = child.use_count();
-        auto w = weak->objectValue(child.get());
-        CHECK(child.use_count() == old && memory::any_cast<std::weak_ptr<CTestNode>>(w).lock() == child);
+        auto strong_ptr = shared_object_type<CTestNode>();
+        auto weak_ptr = weak_object_type<CTestNode>();
+        auto a = strong_ptr->objectValue(child_ptr.get());
+        LO6RS_TEST_CHECK(memory::any_cast<std::shared_ptr<CTestNode>>(a) == child_ptr);
+        auto old = child_ptr.use_count();
+        auto w = weak_ptr->objectValue(child_ptr.get());
+        LO6RS_TEST_CHECK(child_ptr.use_count() == old && memory::any_cast<std::weak_ptr<CTestNode>>(w).lock() == child_ptr);
         CTestNode stack;
-        THROWS(strong->objectValue(&stack));
-        THROWS(weak->objectValue(&stack));
+        LO6RS_TEST_THROWS(strong_ptr->objectValue(&stack));
+        LO6RS_TEST_THROWS(weak_ptr->objectValue(&stack));
         editor::CSession session;
-        session.bind("root", *root);
-        session.bind("child", *child);
-        session.select(*child);
+        session.bind("root", *root_ptr);
+        session.bind("child", *child_ptr);
+        session.select(*child_ptr);
         session.follow("parent");
-        CHECK(&session.inspect() == root.get());
-        session.select(*child);
+        LO6RS_TEST_CHECK(&session.inspect() == root_ptr.get());
+        session.select(*child_ptr);
         session.chooseObject("parent", std::string_view("child"));
-        CHECK(child->parent.lock() == child);
-        CHECK(session.undo() && child->parent.lock() == root);
+        LO6RS_TEST_CHECK(child_ptr->m_pParent.lock() == child_ptr);
+        LO6RS_TEST_CHECK(session.undo() && child_ptr->m_pParent.lock() == root_ptr);
         // Removing ordinary collection membership releases that owner. History
         // deliberately retains snapshots until explicitly discarded; weak values
         // and a navigation view must not add ownership themselves.
-        auto holder = std::make_shared<CTestNode>();
-        auto member = std::make_shared<CTestNode>();
-        std::weak_ptr<CTestNode> lifetime = member;
-        holder->children = {member};
-        holder->parent = member;
+        auto holder_ptr = std::make_shared<CTestNode>();
+        auto member_ptr = std::make_shared<CTestNode>();
+        std::weak_ptr<CTestNode> lifetime_ptr = member_ptr;
+        holder_ptr->m_children = {member_ptr};
+        holder_ptr->m_pParent = member_ptr;
         editor::CSession list_editor;
-        list_editor.select(*holder);
+        list_editor.select(*holder_ptr);
         list_editor.follow("parent");
-        CHECK(member.use_count() == 2);
-        CHECK(list_editor.back());
+        LO6RS_TEST_CHECK(member_ptr.use_count() == 2);
+        LO6RS_TEST_CHECK(list_editor.back());
         list_editor.eraseElement("children", 0);
-        CHECK(holder->children.empty() && !lifetime.expired());
-        CHECK(list_editor.undo() && holder->children[0] == member);
-        CHECK(list_editor.redo() && holder->children.empty());
+        LO6RS_TEST_CHECK(holder_ptr->m_children.empty() && !lifetime_ptr.expired());
+        LO6RS_TEST_CHECK(list_editor.undo() && holder_ptr->m_children[0] == member_ptr);
+        LO6RS_TEST_CHECK(list_editor.redo() && holder_ptr->m_children.empty());
         list_editor.clearHistory();
-        CHECK(member.use_count() == 1);
-        member.reset();
-        CHECK(lifetime.expired() && holder->parent.expired());
-        THROWS(list_editor.follow("parent"));
+        LO6RS_TEST_CHECK(member_ptr.use_count() == 1);
+        member_ptr.reset();
+        LO6RS_TEST_CHECK(lifetime_ptr.expired() && holder_ptr->m_pParent.expired());
+        LO6RS_TEST_THROWS(list_editor.follow("parent"));
         std::cout << "smart objects PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

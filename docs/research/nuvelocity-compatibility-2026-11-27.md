@@ -1,5 +1,7 @@
 # Research: NuVelocity reflection and persistence compatibility survey
 
+> Historical record: native identifiers in older examples and quoted findings refer to the source revision being discussed. For current C++ spellings, see the [shared coding standard](../development/coding-style.md) and current API guides. Persistent file and script names are unchanged by the C++ naming migration.
+
 **Date:** 2026-11-27 (Pacific). **LO6RS comparison base:** `0aee08b` (release gates and incremental design review), including `b00fb53` (write-time graph identity) and `c93f7e1` (polymorphic persistence). **Status:** static research, not accepted development direction. No external source code imported or modified.
 
 ## Purpose and provenance

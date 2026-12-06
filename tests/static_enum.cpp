@@ -4,12 +4,12 @@
 #include <lo6rs/bitfield.hpp>
 #include <iostream>
 using namespace lo6rs;
-#define CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                                 \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                                \
     do {                                                                                           \
         bool caught_bool = false;                                                                       \
         try {                                                                                      \
@@ -17,7 +17,7 @@ using namespace lo6rs;
         } catch (const std::exception&) {                                                          \
             caught_bool = true;                                                                         \
         }                                                                                          \
-        CHECK(caught_bool);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                                             \
     } while (false)
 enum class Mode : int { IDLE = 4, PATROL = -3, ATTACK = 20 };
 inline constexpr CStaticEnumLabels LABELS(std::array{CEnumLabel{Mode::PATROL, "patrol", "On Patrol"},
@@ -37,23 +37,23 @@ LO6RS_END_CLASS()
 int main() {
     try {
         auto type_ptr = enum_type(LABELS);
-        CHECK(type_ptr == enum_type(LABELS));
-        CHECK(type_ptr->choices()[0].m_programmatic == "patrol" && type_ptr->choices()[1].m_human == "Idle");
+        LO6RS_TEST_CHECK(type_ptr == enum_type(LABELS));
+        LO6RS_TEST_CHECK(type_ptr->choices()[0].m_programmatic == "patrol" && type_ptr->choices()[1].m_human == "Idle");
         CActor a;
         editor::CSession edit;
         edit.select(a);
         edit.editText("mode", "\"On Patrol\"");
-        CHECK(a.m_mode == Mode::PATROL && edit.undo() && a.m_mode == Mode::IDLE);
-        THROWS(edit.editText("mode", "\"patrol\""));
+        LO6RS_TEST_CHECK(a.m_mode == Mode::PATROL && edit.undo() && a.m_mode == Mode::IDLE);
+        LO6RS_TEST_THROWS(edit.editText("mode", "\"patrol\""));
         a.m_mode = Mode::ATTACK;
         for (auto f_ptr : serialization::formats()) {
             std::stringstream out;
             serialization::write_object(out, a, *f_ptr);
             CActor b;
             serialization::read_object(out, b, *f_ptr);
-            CHECK(b.m_mode == a.m_mode);
+            LO6RS_TEST_CHECK(b.m_mode == a.m_mode);
             if (f_ptr->m_bHumanReadable)
-                CHECK(out.str().find("Attack") != std::string::npos);
+                LO6RS_TEST_CHECK(out.str().find("Attack") != std::string::npos);
         }
         // Same persistent choice names, different native codes and declaration order.
         auto revised_ptr = enum_type<RevisedMode>({{RevisedMode::ATTACK, {"attack", "Attack"}},
@@ -64,23 +64,23 @@ int main() {
         for (auto f_ptr : serialization::formats()) {
             std::stringstream encoded;
             type_ptr->writeValue(encoded, Mode::ATTACK, *f_ptr, {});
-            CHECK(encoded.str().find(f_ptr->m_bHumanReadable ? "Attack" : "attack") != std::string::npos);
-            CHECK(memory::any_cast<RevisedMode>(revised_ptr->readDefault(encoded, *f_ptr, {})) ==
+            LO6RS_TEST_CHECK(encoded.str().find(f_ptr->m_bHumanReadable ? "Attack" : "attack") != std::string::npos);
+            LO6RS_TEST_CHECK(memory::any_cast<RevisedMode>(revised_ptr->readDefault(encoded, *f_ptr, {})) ==
                   RevisedMode::ATTACK);
             std::stringstream packed;
             auto old_value =
                 old_packed_ptr->bitfieldSet(old_packed_ptr->defaultValue(), "mode", Mode::ATTACK);
             old_packed_ptr->writeValue(packed, old_value, *f_ptr, {});
             auto new_value = new_packed_ptr->readDefault(packed, *f_ptr, {});
-            CHECK(memory::any_cast<RevisedMode>(new_packed_ptr->bitfieldGet(new_value, "mode")) ==
+            LO6RS_TEST_CHECK(memory::any_cast<RevisedMode>(new_packed_ptr->bitfieldGet(new_value, "mode")) ==
                   RevisedMode::ATTACK);
             std::stringstream invalid;
             serialization::write_dispatch(static_cast<serialization::ConfiguredFormats*>(nullptr),
                                           *f_ptr, invalid, std::string("unknown"), {});
-            THROWS(revised_ptr->readDefault(invalid, *f_ptr, {}));
+            LO6RS_TEST_THROWS(revised_ptr->readDefault(invalid, *f_ptr, {}));
         }
-        THROWS(edit.edit("mode", static_cast<Mode>(0)));
-        CHECK(a.m_mode == Mode::ATTACK);
+        LO6RS_TEST_THROWS(edit.edit("mode", static_cast<Mode>(0)));
+        LO6RS_TEST_CHECK(a.m_mode == Mode::ATTACK);
         std::cout << "static enum PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

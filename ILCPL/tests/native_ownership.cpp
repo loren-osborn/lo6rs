@@ -8,7 +8,7 @@
 #error The no-runtime test must be compiled without RTTI or C++ exceptions.
 #endif
 #endif
-#define CHECK(...)                                                                                 \
+#define ILCPL_TEST_CHECK(...)                                                                                 \
     do {                                                                                           \
         if (!(__VA_ARGS__)) {                                                                      \
             std::fprintf(stderr, "native ownership check failed at %d: %s\n", __LINE__,            \
@@ -103,120 +103,120 @@ int main() {
     std::unique_ptr<CItem> source_ptr = std::make_unique<CItem>(destroyed, 7);
     auto* address_ptr = source_ptr.get();
     auto handle = objects.adopt(source_ptr);
-    CHECK(handle && !source_ptr && handle.get<CItem>() == address_ptr &&
+    ILCPL_TEST_CHECK(handle && !source_ptr && handle.get<CItem>() == address_ptr &&
           handle.ownership() == ObjectOwnership::EXCLUSIVE);
     auto view = handle.asConst();
     const auto cell = CMethod::bind<&CItem::cell, ReturnLifetime::RECEIVER>(types);
     auto alias = result_handle(cell.invoke(objects, handle, {}));
-    CHECK(alias && *alias.get<int>() == 7);
-    CHECK(!objects.takeUnique<CItem>(view));
-    CHECK(!objects.takeUnique<int>(handle));
-    CHECK(!objects.takeUnique<int>(alias));
+    ILCPL_TEST_CHECK(alias && *alias.get<int>() == 7);
+    ILCPL_TEST_CHECK(!objects.takeUnique<CItem>(view));
+    ILCPL_TEST_CHECK(!objects.takeUnique<int>(handle));
+    ILCPL_TEST_CHECK(!objects.takeUnique<int>(alias));
     CObjectRegistry separate;
-    CHECK(!separate.takeUnique<CItem>(handle));
+    ILCPL_TEST_CHECK(!separate.takeUnique<CItem>(handle));
     {
         auto execution = objects.execution();
-        CHECK(!objects.takeUnique<CItem>(handle));
-        CHECK(handle && alias);
+        ILCPL_TEST_CHECK(!objects.takeUnique<CItem>(handle));
+        ILCPL_TEST_CHECK(handle && alias);
     }
     auto result_ptr = objects.takeUnique<CItem>(handle);
-    CHECK(result_ptr.get() == address_ptr && !handle && !view && !alias && destroyed == 0);
-    CHECK(!objects.takeUnique<CItem>(handle));
+    ILCPL_TEST_CHECK(result_ptr.get() == address_ptr && !handle && !view && !alias && destroyed == 0);
+    ILCPL_TEST_CHECK(!objects.takeUnique<CItem>(handle));
     auto moved_back = objects.adopt(result_ptr);
-    CHECK(moved_back && moved_back.id() != handle.id() && !result_ptr);
-    CHECK(!handle && !alias);
+    ILCPL_TEST_CHECK(moved_back && moved_back.id() != handle.id() && !result_ptr);
+    ILCPL_TEST_CHECK(!handle && !alias);
     moved_back = {};
     objects.collect();
-    CHECK(destroyed == 1);
-    CHECK(!objects.adopt(result_ptr));
+    ILCPL_TEST_CHECK(destroyed == 1);
+    ILCPL_TEST_CHECK(!objects.adopt(result_ptr));
     {
         auto unique_ptr = std::make_unique<CItem>(destroyed, 9);
         auto borrowed = objects.borrow(*unique_ptr);
-        CHECK(!objects.adopt(unique_ptr) && unique_ptr && borrowed);
-        CHECK(objects.invalidate(borrowed));
-        CHECK(!objects.takeUnique<CItem>(borrowed));
+        ILCPL_TEST_CHECK(!objects.adopt(unique_ptr) && unique_ptr && borrowed);
+        ILCPL_TEST_CHECK(objects.invalidate(borrowed));
+        ILCPL_TEST_CHECK(!objects.takeUnique<CItem>(borrowed));
     }
-    CHECK(destroyed == 2);
+    ILCPL_TEST_CHECK(destroyed == 2);
     auto ordinary = objects.make<CItem>(destroyed, 10);
-    CHECK(!objects.takeUnique<CItem>(ordinary));
+    ILCPL_TEST_CHECK(!objects.takeUnique<CItem>(ordinary));
     ordinary = {};
     objects.collect();
-    CHECK(destroyed == 3);
+    ILCPL_TEST_CHECK(destroyed == 3);
     auto shared_ptr = std::make_shared<CItem>(destroyed, 11);
     auto shared_handle = objects.share(shared_ptr);
-    CHECK(!objects.takeUnique<CItem>(shared_handle));
+    ILCPL_TEST_CHECK(!objects.takeUnique<CItem>(shared_handle));
     shared_handle = {};
     shared_ptr.reset();
     objects.collect();
-    CHECK(destroyed == 4);
+    ILCPL_TEST_CHECK(destroyed == 4);
     const auto factory = CFunction::bind<&create>(types);
     const auto nothing = CFunction::bind<&empty>(types);
     const auto method = CMethod::bind<&CFactory::createItem>(types);
     const std::array<BoundaryValue, 1> argument{CNumber{std::int64_t{23}, {}}};
-    CHECK(factory.invoke(argument).m_error == InvocationError::MISSING_OBJECT_REGISTRY);
-    CHECK(!factory.invoke(objects, std::array<BoundaryValue, 1>{CNull{}}));
-    CHECK(g_factoryDestroyed == 0);
+    ILCPL_TEST_CHECK(factory.invoke(argument).m_error == InvocationError::MISSING_OBJECT_REGISTRY);
+    ILCPL_TEST_CHECK(!factory.invoke(objects, std::array<BoundaryValue, 1>{CNull{}}));
+    ILCPL_TEST_CHECK(g_factoryDestroyed == 0);
     auto returned = result_handle(factory.invoke(objects, argument));
-    CHECK(returned && returned.ownership() == ObjectOwnership::EXCLUSIVE &&
+    ILCPL_TEST_CHECK(returned && returned.ownership() == ObjectOwnership::EXCLUSIVE &&
           returned.get<CItem>()->m_value == 23);
     auto extracted_ptr = objects.takeUnique<CItem>(returned);
-    CHECK(extracted_ptr && !returned && g_factoryDestroyed == 0);
+    ILCPL_TEST_CHECK(extracted_ptr && !returned && g_factoryDestroyed == 0);
     extracted_ptr.reset();
-    CHECK(g_factoryDestroyed == 1);
+    ILCPL_TEST_CHECK(g_factoryDestroyed == 1);
     auto null_result = nothing.invoke(objects, {});
-    CHECK(null_result && null_result.m_value && std::holds_alternative<CNull>(*null_result.m_value));
+    ILCPL_TEST_CHECK(null_result && null_result.m_value && std::holds_alternative<CNull>(*null_result.m_value));
     auto instance = objects.make<CFactory>();
     auto member_result = result_handle(method.invoke(objects, instance, argument));
-    CHECK(member_result && member_result.ownership() == ObjectOwnership::EXCLUSIVE);
+    ILCPL_TEST_CHECK(member_result && member_result.ownership() == ObjectOwnership::EXCLUSIVE);
     member_result = {};
     objects.collect();
-    CHECK(g_factoryDestroyed == 2);
+    ILCPL_TEST_CHECK(g_factoryDestroyed == 2);
 
     const auto shared_factory = CFunction::bind<&create_shared>(types);
     const auto shared_nothing = CFunction::bind<&empty_shared>(types);
     const auto const_factory = CFunction::bind<&get_const_shared>(types);
     const auto existing_factory = CFunction::bind<&get_shared>(types);
     const auto shared_method = CMethod::bind<&CFactory::createSharedItem>(types);
-    CHECK(shared_factory.invoke(argument).m_error == InvocationError::MISSING_OBJECT_REGISTRY);
+    ILCPL_TEST_CHECK(shared_factory.invoke(argument).m_error == InvocationError::MISSING_OBJECT_REGISTRY);
     auto fresh = result_handle(shared_factory.invoke(objects, argument));
-    CHECK(fresh && fresh.ownership() == ObjectOwnership::SHARED && fresh.get<CItem>()->m_value == 23);
-    CHECK(!objects.takeUnique<CItem>(fresh));
+    ILCPL_TEST_CHECK(fresh && fresh.ownership() == ObjectOwnership::SHARED && fresh.get<CItem>()->m_value == 23);
+    ILCPL_TEST_CHECK(!objects.takeUnique<CItem>(fresh));
     fresh = {};
     objects.collect();
-    CHECK(g_factoryDestroyed == 3);
+    ILCPL_TEST_CHECK(g_factoryDestroyed == 3);
     auto shared_null = shared_nothing.invoke(objects, {});
-    CHECK(shared_null && shared_null.m_value && std::holds_alternative<CNull>(*shared_null.m_value));
+    ILCPL_TEST_CHECK(shared_null && shared_null.m_value && std::holds_alternative<CNull>(*shared_null.m_value));
     g_pSharedSource = create_shared(42);
     auto original_shared = objects.share(g_pSharedSource);
     auto same = result_handle(existing_factory.invoke(objects, {}));
     auto readonly = result_handle(const_factory.invoke(objects, {}));
-    CHECK(same && same.id() == original_shared.id());
-    CHECK(readonly && readonly.id() == same.id() && readonly.isConst());
-    CHECK(!readonly.get<CItem>() && readonly.get<const CItem>()->m_value == 42);
+    ILCPL_TEST_CHECK(same && same.id() == original_shared.id());
+    ILCPL_TEST_CHECK(readonly && readonly.id() == same.id() && readonly.isConst());
+    ILCPL_TEST_CHECK(!readonly.get<CItem>() && readonly.get<const CItem>()->m_value == 42);
     g_pSharedSource.reset();
     same = {};
     original_shared = {};
     objects.collect();
-    CHECK(g_factoryDestroyed == 3);
+    ILCPL_TEST_CHECK(g_factoryDestroyed == 3);
     readonly = {};
     objects.collect();
-    CHECK(g_factoryDestroyed == 4);
+    ILCPL_TEST_CHECK(g_factoryDestroyed == 4);
     auto shared_member = result_handle(shared_method.invoke(objects, instance, argument));
-    CHECK(shared_member && shared_member.ownership() == ObjectOwnership::SHARED);
+    ILCPL_TEST_CHECK(shared_member && shared_member.ownership() == ObjectOwnership::SHARED);
     shared_member = {};
     objects.collect();
-    CHECK(g_factoryDestroyed == 5);
+    ILCPL_TEST_CHECK(g_factoryDestroyed == 5);
 
     g_pSharedSource = create_shared(9);
     auto borrowed_conflict = objects.borrow(*g_pSharedSource);
-    CHECK(existing_factory.invoke(objects, {}).m_error == InvocationError::INVALID_RETURN_LIFETIME);
-    CHECK(borrowed_conflict && objects.invalidate(borrowed_conflict));
+    ILCPL_TEST_CHECK(existing_factory.invoke(objects, {}).m_error == InvocationError::INVALID_RETURN_LIFETIME);
+    ILCPL_TEST_CHECK(borrowed_conflict && objects.invalidate(borrowed_conflict));
     g_pSharedSource.reset();
-    CHECK(g_factoryDestroyed == 6);
+    ILCPL_TEST_CHECK(g_factoryDestroyed == 6);
     // An alias of an empty shared_ptr has an address but does not own it.
     CItem unmanaged(g_factoryDestroyed, 10);
     g_pSharedSource = std::shared_ptr<CItem>(std::shared_ptr<CItem>{}, &unmanaged);
-    CHECK(existing_factory.invoke(objects, {}).m_error == InvocationError::INVALID_RETURN_LIFETIME);
+    ILCPL_TEST_CHECK(existing_factory.invoke(objects, {}).m_error == InvocationError::INVALID_RETURN_LIFETIME);
     g_pSharedSource.reset();
     const auto retain = CFunction::bind<&retain_shared>(types);
     const auto read = CFunction::bind<&read_const_shared>(types);
@@ -228,26 +228,26 @@ int main() {
     std::weak_ptr<CSharedDerived> weak_ptr = native_shared_ptr;
     auto shared_derived = objects.share(native_shared_ptr);
     std::array<BoundaryValue, 1> shared_arg{shared_derived};
-    CHECK(!retain.invoke(objects, shared_arg) && g_sharedCalls == 0);
+    ILCPL_TEST_CHECK(!retain.invoke(objects, shared_arg) && g_sharedCalls == 0);
     objects.registerBase<CSharedDerived, CSharedBase>();
-    CHECK(retain.invoke(shared_arg).m_error == InvocationError::MISSING_OBJECT_REGISTRY);
-    CHECK(retain.invoke(objects, shared_arg) && g_sharedCalls == 1);
-    CHECK(g_pSavedBase.get() == static_cast<CSharedBase*>(native_shared_ptr.get()));
-    CHECK(!g_pSavedBase.owner_before(native_shared_ptr) && !native_shared_ptr.owner_before(g_pSavedBase));
-    CHECK(result_handle(echo.invoke(objects, shared_arg)).id() == shared_derived.id());
-    CHECK(read.invoke(objects, std::array<BoundaryValue, 1>{shared_derived.asConst()}));
-    CHECK(!retain.invoke(objects, std::array<BoundaryValue, 1>{shared_derived.asConst()}));
+    ILCPL_TEST_CHECK(retain.invoke(shared_arg).m_error == InvocationError::MISSING_OBJECT_REGISTRY);
+    ILCPL_TEST_CHECK(retain.invoke(objects, shared_arg) && g_sharedCalls == 1);
+    ILCPL_TEST_CHECK(g_pSavedBase.get() == static_cast<CSharedBase*>(native_shared_ptr.get()));
+    ILCPL_TEST_CHECK(!g_pSavedBase.owner_before(native_shared_ptr) && !native_shared_ptr.owner_before(g_pSavedBase));
+    ILCPL_TEST_CHECK(result_handle(echo.invoke(objects, shared_arg)).id() == shared_derived.id());
+    ILCPL_TEST_CHECK(read.invoke(objects, std::array<BoundaryValue, 1>{shared_derived.asConst()}));
+    ILCPL_TEST_CHECK(!retain.invoke(objects, std::array<BoundaryValue, 1>{shared_derived.asConst()}));
     const std::array<COverloadCandidate, 2> shared_overloads{{{retain}, {exact}}};
     const auto selected = invoke_overload(objects, shared_overloads, shared_arg).m_invocation;
-    CHECK(selected && selected.m_value &&
+    ILCPL_TEST_CHECK(selected && selected.m_value &&
           std::get<std::int64_t>(std::get<CNumber>(*selected.m_value).m_storage) == 9);
     const std::array<COverloadCandidate, 2> qualified_overloads{{{retain}, {read}}};
     const auto qualified = invoke_overload(objects, qualified_overloads, shared_arg).m_invocation;
-    CHECK(qualified && qualified.m_value &&
+    ILCPL_TEST_CHECK(qualified && qualified.m_value &&
           std::get<std::int64_t>(std::get<CNumber>(*qualified.m_value).m_storage) == 8);
     auto constructed = result_handle(construct.invoke(objects, shared_arg));
-    CHECK(constructed && constructed.get<CSharedConsumer>()->m_pValue == g_pSavedBase);
-    CHECK(read_method.invoke(objects, constructed, shared_arg));
+    ILCPL_TEST_CHECK(constructed && constructed.get<CSharedConsumer>()->m_pValue == g_pSavedBase);
+    ILCPL_TEST_CHECK(read_method.invoke(objects, constructed, shared_arg));
     auto owned = objects.make<CSharedDerived>();
     CSharedDerived external;
     auto borrowed = objects.borrow(external);
@@ -256,18 +256,18 @@ int main() {
     auto dependent = objects.alias(shared_derived, native_shared_ptr->m_prefix);
     const auto before = g_sharedCalls;
     for (auto bad : {owned, borrowed, exclusive, dependent, CObjectHandle{}})
-        CHECK(!retain.invoke(objects, std::array<BoundaryValue, 1>{bad}));
-    CHECK(g_sharedCalls == before);
-    CHECK(objects.invalidate(borrowed));
-    CHECK(!retain.invoke(objects, shared_arg, CConversionPolicy{-1}));
+        ILCPL_TEST_CHECK(!retain.invoke(objects, std::array<BoundaryValue, 1>{bad}));
+    ILCPL_TEST_CHECK(g_sharedCalls == before);
+    ILCPL_TEST_CHECK(objects.invalidate(borrowed));
+    ILCPL_TEST_CHECK(!retain.invoke(objects, shared_arg, CConversionPolicy{-1}));
     native_shared_ptr.reset();
     shared_arg[0] = CNull{};
     shared_derived = {};
     dependent = {};
     constructed = {};
     objects.collect();
-    CHECK(!weak_ptr.expired() && g_pSavedBase);
-    CHECK(retain.invoke(objects, std::array<BoundaryValue, 1>{CNull{}}) && !g_pSavedBase);
-    CHECK(weak_ptr.expired());
+    ILCPL_TEST_CHECK(!weak_ptr.expired() && g_pSavedBase);
+    ILCPL_TEST_CHECK(retain.invoke(objects, std::array<BoundaryValue, 1>{CNull{}}) && !g_pSavedBase);
+    ILCPL_TEST_CHECK(weak_ptr.expired());
     return 0;
 }

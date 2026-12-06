@@ -82,13 +82,13 @@ tracking implementation. This example does not replace global `new`/`delete`.
 namespace lo6rs::memory {
 void* allocate(std::size_t bytes, std::size_t alignment,
                std::source_location location) {
-    auto* p = default_allocate(bytes, alignment);
+    auto* allocation_ptr = default_allocate(bytes, alignment);
     std::fprintf(stderr, "%s:%u allocated %zu bytes\n",
                  location.file_name(), static_cast<unsigned>(location.line()), bytes);
-    return p;
+    return allocation_ptr;
 }
-void deallocate(void* p, std::size_t bytes, std::size_t alignment) noexcept {
-    default_deallocate(p, bytes, alignment);
+void deallocate(void* allocation_ptr, std::size_t bytes, std::size_t alignment) noexcept {
+    default_deallocate(allocation_ptr, bytes, alignment);
 }
 }
 ```
@@ -102,22 +102,22 @@ void deallocate(void* p, std::size_t bytes, std::size_t alignment) noexcept {
 #include <iostream>
 LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
 
-struct Actor : lo6rs::CObject {
-    lo6rs::memory::Vector<int> scores{1, 2};
-    LO6RS_DECLARE_CLASS(Actor, lo6rs::CObject);
+struct CActor : lo6rs::CObject {
+    lo6rs::memory::Vector<int> m_scores{1, 2};
+    LO6RS_DECLARE_CLASS(CActor, lo6rs::CObject);
 };
-LO6RS_BEGIN_CLASS(Actor, "Actor")
-    LO6RS_PROPERTY(scores, "Scores",
+LO6RS_BEGIN_CLASS_NAMED(CActor, "Actor", "Actor")
+    LO6RS_PROPERTY_NAMED(m_scores, "scores", "Scores",
         lo6rs::sequence_type<int, lo6rs::memory::CAllocator<int>>(
             lo6rs::integer_type<int>()));
 LO6RS_END_CLASS()
 
 int main() {
     // Class registration has already used the selected provider.
-    auto actor = lo6rs::memory::make_shared<Actor>();
-    actor->scores.push_back(3);
-    std::cout << actor->scores.size() << '\n';
-    return actor->scores.size() == 3 ? 0 : 1;
+    auto actor_ptr = lo6rs::memory::make_shared<CActor>();
+    actor_ptr->m_scores.push_back(3);
+    std::cout << actor_ptr->m_scores.size() << '\n';
+    return actor_ptr->m_scores.size() == 3 ? 0 : 1;
 }
 ```
 
@@ -386,25 +386,25 @@ resource. For example:
 LO6RS_DEFINE_DEFAULT_ALLOCATOR()
 LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
 
-struct Caption : lo6rs::CObject {
-    lo6rs::memory::String title;
-    std::pmr::string body{lo6rs::memory::resource()};
-    LO6RS_DECLARE_CLASS(Caption, lo6rs::CObject);
+struct CCaption : lo6rs::CObject {
+    lo6rs::memory::String m_title;
+    std::pmr::string m_body{lo6rs::memory::resource()};
+    LO6RS_DECLARE_CLASS(CCaption, lo6rs::CObject);
 };
-LO6RS_BEGIN_CLASS(Caption, "Caption")
-    LO6RS_PROPERTY(title, "Title", lo6rs::value_type<lo6rs::memory::String>());
-    LO6RS_PROPERTY(body, "Body", lo6rs::value_type<std::pmr::string>());
+LO6RS_BEGIN_CLASS_NAMED(CCaption, "Caption", "Caption")
+    LO6RS_PROPERTY_NAMED(m_title, "title", "Title", lo6rs::value_type<lo6rs::memory::String>());
+    LO6RS_PROPERTY_NAMED(m_body, "body", "Body", lo6rs::value_type<std::pmr::string>());
 LO6RS_END_CLASS()
 
 int main() {
-    Caption a, b;
-    a.title.assign(256, 't');
-    a.body.assign(256, 'b');
+    CCaption a, b;
+    a.m_title.assign(256, 't');
+    a.m_body.assign(256, 'b');
     std::stringstream bytes;
     auto& format = lo6rs::serialization::format<lo6rs::serialization::CText>();
     lo6rs::serialization::write_object(bytes, a, format);
     lo6rs::serialization::read_object_strict(bytes, b, format);
-    return a.title == b.title && a.body == b.body ? 0 : 1;
+    return a.m_title == b.m_title && a.m_body == b.m_body ? 0 : 1;
 }
 ```
 

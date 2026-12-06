@@ -33,7 +33,7 @@ LO6RS_PROFILE("future-graph", "Future graph",
                CSerializedField::adapt<CEntry, std::shared_ptr<CEntry>>(
                    "Future Link", shared_object_type<CEntry>(),
                    [](const CEntry& e) { return e.m_pFutureLink; },
-                   [](CEntry& e, std::shared_ptr<CEntry> v) { e.m_pFutureLink = std::move(v); })});
+                   [](CEntry& e, std::shared_ptr<CEntry> v_ptr) { e.m_pFutureLink = std::move(v_ptr); })});
 LO6RS_PROFILE("wrong", "Wrong",
               {CSerializedField::adapt<CEntry, int>(
                    "Name", integer_type<int>(), [](const CEntry& e) { return e.m_number; },

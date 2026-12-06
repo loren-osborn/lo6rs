@@ -6,15 +6,15 @@
 namespace {
 using namespace lo6rs;
 struct CNarrowActor : CObject {
-    int health = 5;
+    int m_health = 5;
     int increment(int amount) {
-        health += amount;
-        return health;
+        m_health += amount;
+        return m_health;
     }
     LO6RS_DECLARE_CLASS(CNarrowActor, CObject);
 };
 LO6RS_BEGIN_CLASS_NAMED(CNarrowActor, "NarrowActor", "Narrow Actor")
-LO6RS_PROPERTY(health, "Health", integer_type<int>(0, 10));
+LO6RS_PROPERTY_NAMED(m_health, "health", "Health", integer_type<int>(0, 10));
 LO6RS_METHOD(increment, "Increment", integer_type<int>(),
              parameter("amount", integer_type<int>(0, 5), 2));
 LO6RS_END_CLASS()
@@ -22,23 +22,23 @@ LO6RS_END_CLASS()
 
 bool narrow_reflection_contract() {
     const auto& cls = CNarrowActor::staticClassInfo();
-    auto object = cls.create();
+    auto object_ptr = cls.create();
     const auto& health = cls.property("health");
     const auto& increment = cls.method("increment");
-    CObjectView view(*object);
+    CObjectView view(*object_ptr);
     if (!cls.isPublished() || cls.parent() != &CObject::staticClassInfo() ||
-        health.get<int>(*object) != 5 || !view.alive())
+        health.get<int>(*object_ptr) != 5 || !view.alive())
         return false;
-    health.set(*object, 6);
-    if (memory::any_cast<int>(increment.invoke(*object, {})) != 8)
+    health.set(*object_ptr, 6);
+    if (memory::any_cast<int>(increment.invoke(*object_ptr, {})) != 8)
         return false;
     try {
-        health.set(*object, 11);
+        health.set(*object_ptr, 11);
         return false;
     } catch (const std::out_of_range&) {
-        if (health.get<int>(*object) != 8)
+        if (health.get<int>(*object_ptr) != 8)
             return false;
     }
-    object.reset();
+    object_ptr.reset();
     return !view.alive();
 }

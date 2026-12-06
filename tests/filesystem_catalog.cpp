@@ -5,12 +5,12 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::resources;
-#define CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                                 \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                                \
     do {                                                                                           \
         bool caught_bool = false;                                                                  \
         try {                                                                                      \
@@ -18,7 +18,7 @@ using namespace lo6rs::resources;
         } catch (const std::exception&) {                                                          \
             caught_bool = true;                                                                    \
         }                                                                                          \
-        CHECK(caught_bool);                                                                        \
+        LO6RS_TEST_CHECK(caught_bool);                                                                        \
     } while (false)
 struct CTag {
     using Dependencies = CDependencies<>;
@@ -31,7 +31,7 @@ int main() {
         auto file = [&](const auto& path, int number) {
             std::ofstream out(root / path);
             out << number;
-            CHECK(bool(out));
+            LO6RS_TEST_CHECK(bool(out));
         };
         file("z.res", 3);
         file("a.res", 1);
@@ -54,19 +54,19 @@ int main() {
         };
         StaticResourceList<int, CTag> list({"files", "Files"});
         auto ids = discover_directory(list, root, name, load, true);
-        CHECK(ids == std::vector<std::int32_t>({0, 1, 2}) && loads == 0);
-        CHECK(list.findId("a.res") == 0 && list.findId("sub/b.res") == 1 &&
+        LO6RS_TEST_CHECK(ids == std::vector<std::int32_t>({0, 1, 2}) && loads == 0);
+        LO6RS_TEST_CHECK(list.findId("a.res") == 0 && list.findId("sub/b.res") == 1 &&
               list.findId("z.res") == 2);
-        CHECK(!list.resident(0) && !list.resident(1) && !list.resident(2));
+        LO6RS_TEST_CHECK(!list.resident(0) && !list.resident(1) && !list.resident(2));
         list.seal();
-        CHECK(list.get(1) == 2 && loads == 1);
-        CHECK(list.purge() == 1);
-        CHECK(list.get(1) == 2 && loads == 2);
-        THROWS(discover_directory(list, root, name, load, true));
+        LO6RS_TEST_CHECK(list.get(1) == 2 && loads == 1);
+        LO6RS_TEST_CHECK(list.purge() == 1);
+        LO6RS_TEST_CHECK(list.get(1) == 2 && loads == 2);
+        LO6RS_TEST_THROWS(discover_directory(list, root, name, load, true));
         DynamicResourceList<int, CTag> flat({"flat", "Flat"});
-        CHECK(discover_directory(flat, root, name, load).size() == 2 && loads == 2);
-        THROWS(discover_directory(flat, root, name, load));
-        CHECK(flat.size() == 2);
+        LO6RS_TEST_CHECK(discover_directory(flat, root, name, load).size() == 2 && loads == 2);
+        LO6RS_TEST_THROWS(discover_directory(flat, root, name, load));
+        LO6RS_TEST_CHECK(flat.size() == 2);
         DynamicResourceList<int, CTag> canonical({"canonical", "Canonical"});
         auto canonical_name =
             [](const std::filesystem::path& relative) -> std::optional<std::string> {
@@ -75,51 +75,51 @@ int main() {
             return "Art/" + relative.generic_string();
         };
         auto canonical_ids = discover_directory(canonical, root, canonical_name, load, true);
-        CHECK(canonical_ids.size() == 3 && loads == 2);
+        LO6RS_TEST_CHECK(canonical_ids.size() == 3 && loads == 2);
         const auto canonical_id = canonical.findCanonicalId("Art/sub/b.res");
-        THROWS(canonical.findCanonicalId("art/sub/b.res"));
-        THROWS(discover_directory(canonical, root, canonical_name, load, true));
+        LO6RS_TEST_THROWS(canonical.findCanonicalId("art/sub/b.res"));
+        LO6RS_TEST_THROWS(discover_directory(canonical, root, canonical_name, load, true));
         canonical.erase(canonical_id);
         auto only_b = [](const std::filesystem::path& relative) -> std::optional<std::string> {
             if (relative.generic_string() == "sub/b.res")
                 return "Art/sub/b.res";
             return {};
         };
-        CHECK(discover_directory(canonical, root, only_b, load, true) ==
+        LO6RS_TEST_CHECK(discover_directory(canonical, root, only_b, load, true) ==
               std::vector<std::int32_t>{canonical_id});
-        CHECK(canonical.extent() == 3 && !canonical.resident(canonical_id) && loads == 2);
+        LO6RS_TEST_CHECK(canonical.extent() == 3 && !canonical.resident(canonical_id) && loads == 2);
         DynamicResourceList<int, CTag> duplicate({"duplicates", "Duplicates"});
         auto collision = [](const std::filesystem::path&) -> std::optional<CName> {
             return CName{"same", "Same"};
         };
-        THROWS(discover_directory(duplicate, root, collision, load, true));
-        CHECK(duplicate.size() == 0 && loads == 2);
+        LO6RS_TEST_THROWS(discover_directory(duplicate, root, collision, load, true));
+        LO6RS_TEST_CHECK(duplicate.size() == 0 && loads == 2);
         auto human_collision = [](const std::filesystem::path& path) -> std::optional<CName> {
             return CName{path.generic_string(), "Same"};
         };
-        THROWS(discover_directory(duplicate, root, human_collision, load, true));
-        CHECK(duplicate.size() == 0);
+        LO6RS_TEST_THROWS(discover_directory(duplicate, root, human_collision, load, true));
+        LO6RS_TEST_CHECK(duplicate.size() == 0);
         auto invalid = [](const std::filesystem::path&) -> std::optional<CName> {
             CName n{"valid", "Valid"};
             n.m_human.clear();
             return n;
         };
-        THROWS(discover_directory(duplicate, root, invalid, load));
-        CHECK(duplicate.size() == 0);
+        LO6RS_TEST_THROWS(discover_directory(duplicate, root, invalid, load));
+        LO6RS_TEST_CHECK(duplicate.size() == 0);
         // Move-only decoder state is shared by all lazy loader closures.
         DynamicResourceList<int, CTag> move_only({"move-only", "Move only"});
         auto decoder = [n = std::make_unique<int>(0)](const std::filesystem::path&) mutable {
             return std::make_unique<int>(++*n);
         };
-        CHECK(discover_directory(move_only, root, name, std::move(decoder)).size() == 2);
-        CHECK(move_only.get(0) == 1 && move_only.get(1) == 2);
-        THROWS(discover_directory(duplicate, root / "missing", name, load));
-        THROWS(discover_directory(duplicate, root / "a.res", name, load));
-        CHECK(duplicate.size() == 0);
+        LO6RS_TEST_CHECK(discover_directory(move_only, root, name, std::move(decoder)).size() == 2);
+        LO6RS_TEST_CHECK(move_only.get(0) == 1 && move_only.get(1) == 2);
+        LO6RS_TEST_THROWS(discover_directory(duplicate, root / "missing", name, load));
+        LO6RS_TEST_THROWS(discover_directory(duplicate, root / "a.res", name, load));
+        LO6RS_TEST_CHECK(duplicate.size() == 0);
         // File removal after discovery is a load failure, not an identity change.
         std::filesystem::remove(root / "z.res");
-        THROWS(flat.get(flat.findId("z.res")));
-        CHECK(!flat.resident(flat.findId("z.res")) && flat.size() == 2);
+        LO6RS_TEST_THROWS(flat.get(flat.findId("z.res")));
+        LO6RS_TEST_CHECK(!flat.resident(flat.findId("z.res")) && flat.size() == 2);
         // Resource provenance can be attached to an application file loader.
         using namespace lo6rs::localization;
         DynamicResourceList<CLocalizedString, CTag> strings({"localized", "Localized"});
@@ -136,12 +136,12 @@ int main() {
                 throw std::runtime_error("missing source string");
             return std::make_unique<CLocalizedString>(value, "resource");
         });
-        THROWS(extraction_catalog().resource("sub/b.res"));
-        CHECK(!strings.resident(0) && strings.count(0) == 0);
+        LO6RS_TEST_THROWS(extraction_catalog().resource("sub/b.res"));
+        LO6RS_TEST_CHECK(!strings.resident(0) && strings.count(0) == 0);
         strings.preload(0);
-        CHECK(extraction_catalog().resource("sub/b.res").contains(strings.get(0)));
-        CHECK(strings.count(0) == 0);
-        CHECK(strings.purge() == 1);
+        LO6RS_TEST_CHECK(extraction_catalog().resource("sub/b.res").contains(strings.get(0)));
+        LO6RS_TEST_CHECK(strings.count(0) == 0);
+        LO6RS_TEST_CHECK(strings.purge() == 1);
         std::cout << "filesystem discovery PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

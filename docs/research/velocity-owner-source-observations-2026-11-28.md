@@ -1,5 +1,7 @@
 # Original Velocity source observations — owner report, 2026-11-28
 
+> Historical record: native identifiers in older examples and quoted findings refer to the source revision being discussed. For current C++ spellings, see the [shared coding standard](../development/coding-style.md) and current API guides. Persistent file and script names are unchanged by the C++ naming migration.
+
 **Non-normative evidence.** These observations were reported by the project owner
 while inspecting original Velocity source, not obtained by inspecting that
 source in this development environment. The public NuVelocity decoder survey

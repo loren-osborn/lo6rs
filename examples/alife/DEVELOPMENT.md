@@ -64,9 +64,9 @@ installed LO6RS APIs.
 The `model/` headers define native storage and class declarations. Keep
 `LO6RS_BEGIN_CLASS` / `LO6RS_END_CLASS` definitions in `model/reflection.cpp`;
 these are out-of-line definitions with startup registration. The inherited
-`Creature` virtual-method contract is header-visible, so generated bridge
+`CCreature` virtual-method contract is header-visible, so generated bridge
 instantiations in different translation units see the same specialization.
-`CellPosition`'s codec specialization is likewise header-visible in
+`CCellPosition`'s codec specialization is likewise header-visible in
 `model/bookmark.hpp`. Do not put non-inline class registration definitions
 into headers. Retaining resource accessors are defined once in
 `model/prototypes.cpp`, so the native resource-index type and catalog identity
@@ -124,7 +124,7 @@ not part of the persistent schema.
 
 ## Runtime hosts and document policy
 
-`BehaviorHost` owns a scripting session and a declaration registry even when
+`CBehaviorHost` owns a scripting session and a declaration registry even when
 the built-in movement callables are native. `--runtime` selects those native
 callables; `--js` selects the configured optional adapter. Both built-in and
 explicit script species declarations use the same bounded energy and flag
@@ -152,7 +152,7 @@ changed by these application-specific choices.
 The scenario builders return native world objects; the command dispatcher
 selects a builder, applies the simulation or document operation, and presents
 the result. `reproductive_demo` has two supported explicit instantiations,
-for `ReproductiveGame` and `FounderBroodGame`, sharing one factory algorithm.
+for `CReproductiveGame` and `CFounderBroodGame`, sharing one factory algorithm.
 Multi-world experiment operations use the checked `advance()` entry point.
 
 The `tests/` command-invoked checks are linked into the CLI deliberately: the

@@ -108,7 +108,7 @@ component kinds, not an unrestricted format-description language. Custom
 value, index, framing, property collection and auxiliary section components are now supported
 through the shared [stream component API](stream-formats.md). Built-in class
 schema and envelope mechanisms remain specialized pending migration.
-The `describe_type` hook allows a consumer to supply a stable recursive wire
+The `m_describeType` hook allows a consumer to supply a stable recursive wire
 shape for a custom `CType` codec; existing custom codecs remain trusted code.
 A custom codec that changes the standard representation must supply its own
 shape even if it uses the same native storage type as a built-in.

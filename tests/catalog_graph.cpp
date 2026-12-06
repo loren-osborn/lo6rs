@@ -3,20 +3,20 @@
 #include <random>
 using namespace lo6rs;
 using namespace lo6rs::resources;
-#define CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                                 \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                                \
     do {                                                                                           \
-        bool caught = false;                                                                       \
+        bool caught_bool = false;                                                                       \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught = true;                                                                         \
+            caught_bool = true;                                                                         \
         }                                                                                          \
-        CHECK(caught);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                                             \
     } while (false)
 struct CLeafTag {
     using Dependencies = CDependencies<>;
@@ -39,12 +39,12 @@ Cycles& cycles();
 using Link = CResourceIndex<cycles, true, CCycleTag>;
 using LeafRef = CResourceIndex<leaves, false, CCycleTag>;
 struct CPayload {
-    std::vector<Link> links;
-    LeafRef leaf;
+    std::vector<Link> m_links;
+    LeafRef m_leaf;
 };
 Cycles& cycles() {
     static Cycles l({"cycle", "Cycle"}, [](const CPayload& p, const Cycles::Visit& visit) {
-        for (auto& link : p.links)
+        for (auto& link : p.m_links)
             if (link)
                 visit(link.index());
     });
@@ -58,40 +58,40 @@ int main() {
         l.append({"zero", "Zero"}, [] { return std::make_unique<int>(0); });
         l.seal();
         auto& c = cycles();
-        constexpr int n = 16;
+        constexpr int N = 16;
         std::mt19937 rng(42);
-        std::vector<std::vector<int>> edges(n);
+        std::vector<std::vector<int>> edges(N);
         for (auto& row : edges) {
             for (int k = 0; k < 3; ++k)
-                row.push_back(rng() % n);
+                row.push_back(rng() % N);
         }
-        for (int i = 0; i < n; ++i) {
+        for (int i = 0; i < N; ++i) {
             c.append({std::to_string(i), std::to_string(i)}, [&, i] {
-                auto p = std::make_unique<CPayload>();
+                auto p_ptr = std::make_unique<CPayload>();
                 for (auto d : edges[i])
-                    p->links.emplace_back(d);
-                return p;
+                    p_ptr->m_links.emplace_back(d);
+                return p_ptr;
             });
         }
         c.seal();
-        std::vector<bool> resident(n);
-        std::vector<unsigned> external(n);
-        std::vector<std::vector<Link>> holds(n);
+        std::vector<bool> resident(N);
+        std::vector<unsigned> external(N);
+        std::vector<std::vector<Link>> holds(N);
         auto verify = [&] {
             std::vector<unsigned> counts = external;
             unsigned leaf_count = 0;
-            for (int i = 0; i < n; ++i)
+            for (int i = 0; i < N; ++i)
                 if (resident[i]) {
                     ++leaf_count;
                     for (int j : edges[i])
                         ++counts[j];
                 }
-            for (int i = 0; i < n; ++i)
-                CHECK(c.count(i) == counts[i] && c.resident(i) == resident[i]);
-            CHECK(l.count(0) == leaf_count);
+            for (int i = 0; i < N; ++i)
+                LO6RS_TEST_CHECK(c.count(i) == counts[i] && c.resident(i) == resident[i]);
+            LO6RS_TEST_CHECK(l.count(0) == leaf_count);
         };
         auto expected_purge = [&] {
-            std::vector<bool> live(n);
+            std::vector<bool> live(N);
             auto visit = [&](auto&& self, int i) -> void {
                 if (live[i])
                     return;
@@ -100,11 +100,11 @@ int main() {
                     for (auto d : edges[i])
                         self(self, d);
             };
-            for (int i = 0; i < n; ++i)
+            for (int i = 0; i < N; ++i)
                 if (external[i])
                     visit(visit, i);
             std::size_t removed = 0;
-            for (int i = 0; i < n; ++i)
+            for (int i = 0; i < N; ++i)
                 if (resident[i] && !live[i]) {
                     resident[i] = false;
                     ++removed;
@@ -112,7 +112,7 @@ int main() {
             return removed;
         };
         for (int step = 0; step < 1000; ++step) {
-            int i = rng() % n;
+            int i = rng() % N;
             switch (rng() % 4) {
             case 0:
                 holds[i].emplace_back(i);
@@ -129,47 +129,47 @@ int main() {
                 resident[i] = true;
                 break;
             default:
-                CHECK(c.purge() == expected_purge());
+                LO6RS_TEST_CHECK(c.purge() == expected_purge());
             }
             verify();
         }
-        for (int i = 0; i < n; ++i) {
+        for (int i = 0; i < N; ++i) {
             holds[i].clear();
             external[i] = 0;
         }
-        CHECK(c.purge() == expected_purge());
+        LO6RS_TEST_CHECK(c.purge() == expected_purge());
         verify();
         Top top({"top", "Top"});
         top.append({"root", "Root"}, [] { return std::make_unique<TopLink>(0); });
         top.seal();
         CMasterResourceList master(top, c, l);
-        CHECK(master.order()[0] == &l && master.order()[1] == &c && master.order()[2] == &top);
+        LO6RS_TEST_CHECK(master.order()[0] == &l && master.order()[1] == &c && master.order()[2] == &top);
         master.preloadAll();
-        CHECK(top.resident(0) && c.resident(0) && l.resident(0));
-        CHECK(master.purge() == n + 2);
-        CHECK(l.count(0) == 0 && !l.resident(0));
-        for (int i = 0; i < n; ++i)
-            CHECK(c.count(i) == 0 && !c.resident(i));
+        LO6RS_TEST_CHECK(top.resident(0) && c.resident(0) && l.resident(0));
+        LO6RS_TEST_CHECK(master.purge() == N + 2);
+        LO6RS_TEST_CHECK(l.count(0) == 0 && !l.resident(0));
+        for (int i = 0; i < N; ++i)
+            LO6RS_TEST_CHECK(c.count(i) == 0 && !c.resident(i));
         auto recursive = c.append({"recursive", "Recursive"}, [&] {
-            c.preload(n);
+            c.preload(N);
             return std::make_unique<CPayload>();
         });
-        CHECK(recursive == n);
-        THROWS(c.preload(recursive));
-        CHECK(!c.resident(recursive) && !c.count(recursive) && !l.count(0));
+        LO6RS_TEST_CHECK(recursive == N);
+        LO6RS_TEST_THROWS(c.preload(recursive));
+        LO6RS_TEST_CHECK(!c.resident(recursive) && !c.count(recursive) && !l.count(0));
         auto during_load = c.append({"bad-purge", "Bad Purge"}, [&] {
             l.purge();
             return std::make_unique<CPayload>();
         });
-        THROWS(c.preload(during_load));
-        CHECK(!c.resident(during_load));
-        auto undeclared = top.validId(1);
-        CHECK(!undeclared);
-        CHECK(catalog_detail::increment_count(DELETED_REFCOUNT - 2) == DELETED_REFCOUNT - 1);
-        THROWS(catalog_detail::increment_count(DELETED_REFCOUNT - 1));
-        THROWS(catalog_detail::increment_count(DELETED_REFCOUNT));
-        THROWS(catalog_detail::decrement_count(0));
-        THROWS(catalog_detail::decrement_count(DELETED_REFCOUNT));
+        LO6RS_TEST_THROWS(c.preload(during_load));
+        LO6RS_TEST_CHECK(!c.resident(during_load));
+        auto undeclared_bool = top.validId(1);
+        LO6RS_TEST_CHECK(!undeclared_bool);
+        LO6RS_TEST_CHECK(catalog_detail::increment_count(DELETED_REFCOUNT - 2) == DELETED_REFCOUNT - 1);
+        LO6RS_TEST_THROWS(catalog_detail::increment_count(DELETED_REFCOUNT - 1));
+        LO6RS_TEST_THROWS(catalog_detail::increment_count(DELETED_REFCOUNT));
+        LO6RS_TEST_THROWS(catalog_detail::decrement_count(0));
+        LO6RS_TEST_THROWS(catalog_detail::decrement_count(DELETED_REFCOUNT));
         std::cout << "catalog graph model PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

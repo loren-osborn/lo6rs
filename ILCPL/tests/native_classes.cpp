@@ -7,7 +7,7 @@
 #error The no-runtime test must be compiled without RTTI or C++ exceptions.
 #endif
 #endif
-#define CHECK(...)                                                                                 \
+#define ILCPL_TEST_CHECK(...)                                                                                 \
     do {                                                                                           \
         if (!(__VA_ARGS__)) {                                                                      \
             std::fprintf(stderr, "native class check failed at %d: %s\n", __LINE__, #__VA_ARGS__); \
@@ -61,57 +61,57 @@ int main() {
         {{CConstructor::bind<CCounter, int>(types)},
          {CConstructor::bind<CCounter, int, int>(types), defaults}}};
     const auto descriptor = CClass::bind<CCounter>(types, "Counter", methods, props, ctors);
-    CHECK(descriptor && descriptor->name() == "Counter");
-    CHECK(descriptor->methods().size() == 2 && descriptor->methods()[0].m_overloads.size() == 2);
-    CHECK(descriptor->properties().size() == 2);
+    ILCPL_TEST_CHECK(descriptor && descriptor->name() == "Counter");
+    ILCPL_TEST_CHECK(descriptor->methods().size() == 2 && descriptor->methods()[0].m_overloads.size() == 2);
+    ILCPL_TEST_CHECK(descriptor->properties().size() == 2);
     std::array<BoundaryValue, 1> args{CNumber{std::int64_t{2}, {NumericCategory::INTEGER, {}, {}}}};
-    CHECK(descriptor->construct(objects, args).m_error == InvocationError::AMBIGUOUS_OVERLOAD);
+    ILCPL_TEST_CHECK(descriptor->construct(objects, args).m_error == InvocationError::AMBIGUOUS_OVERLOAD);
     const auto with_default =
         invoke_constructor(objects, std::span<const CConstructorCandidate>{ctors}.last(1), args);
-    CHECK(with_default &&
+    ILCPL_TEST_CHECK(with_default &&
           std::get<CObjectHandle>(*with_default.m_invocation.m_value).get<CCounter>()->m_n == 12);
     const std::array<BoundaryValue, 2> two{args[0], args[0]};
     const auto instance = descriptor->construct(objects, two);
-    CHECK(instance && instance.m_value);
+    ILCPL_TEST_CHECK(instance && instance.m_value);
     auto handle = std::get<CObjectHandle>(*instance.m_value);
-    CHECK(descriptor->matches(handle));
-    CHECK(result_int(descriptor->read(objects, handle, "value")) == 4);
-    CHECK(descriptor->write(objects, handle, "value", args[0]));
-    CHECK(descriptor->write(objects, handle, "value", CNull{}).m_error ==
+    ILCPL_TEST_CHECK(descriptor->matches(handle));
+    ILCPL_TEST_CHECK(result_int(descriptor->read(objects, handle, "value")) == 4);
+    ILCPL_TEST_CHECK(descriptor->write(objects, handle, "value", args[0]));
+    ILCPL_TEST_CHECK(descriptor->write(objects, handle, "value", CNull{}).m_error ==
           InvocationError::ARGUMENT_CONVERSION);
-    CHECK(result_int(descriptor->read(objects, handle, "readonly")) == 2);
-    CHECK(descriptor->write(objects, handle, "readonly", args[0]).m_error ==
+    ILCPL_TEST_CHECK(result_int(descriptor->read(objects, handle, "readonly")) == 2);
+    ILCPL_TEST_CHECK(descriptor->write(objects, handle, "readonly", args[0]).m_error ==
           InvocationError::READ_ONLY_MEMBER);
-    CHECK(descriptor->write(objects, handle.asConst(), "value", args[0]).m_error ==
+    ILCPL_TEST_CHECK(descriptor->write(objects, handle.asConst(), "value", args[0]).m_error ==
           InvocationError::INVALID_RECEIVER);
-    CHECK(descriptor->write(objects, handle, "class", args[0]).m_error ==
+    ILCPL_TEST_CHECK(descriptor->write(objects, handle, "class", args[0]).m_error ==
           InvocationError::READ_ONLY_MEMBER);
     const auto class_value = descriptor->read(objects, handle, "class");
-    CHECK(class_value && std::get<std::pmr::string>(*class_value.m_value) == "Counter");
-    CHECK(result_int(descriptor->invoke(objects, handle, "select", args)) == 1);
+    ILCPL_TEST_CHECK(class_value && std::get<std::pmr::string>(*class_value.m_value) == "Counter");
+    ILCPL_TEST_CHECK(result_int(descriptor->invoke(objects, handle, "select", args)) == 1);
     args[0] = CNumber{2.0L, {}};
-    CHECK(descriptor->invoke(objects, handle, "select", args).m_error ==
+    ILCPL_TEST_CHECK(descriptor->invoke(objects, handle, "select", args).m_error ==
           InvocationError::AMBIGUOUS_OVERLOAD);
     args[0] = CNumber{2.25L, {}};
-    CHECK(result_int(descriptor->invoke(objects, handle, "select", args)) == 2);
-    CHECK(result_int(descriptor->invoke(objects, handle, "access", {})) == 3);
-    CHECK(result_int(descriptor->invoke(objects, handle.asConst(), "access", {})) == 4);
-    CHECK(descriptor->invoke(objects, handle.asConst(), "select", args).m_error ==
+    ILCPL_TEST_CHECK(result_int(descriptor->invoke(objects, handle, "select", args)) == 2);
+    ILCPL_TEST_CHECK(result_int(descriptor->invoke(objects, handle, "access", {})) == 3);
+    ILCPL_TEST_CHECK(result_int(descriptor->invoke(objects, handle.asConst(), "access", {})) == 4);
+    ILCPL_TEST_CHECK(descriptor->invoke(objects, handle.asConst(), "select", args).m_error ==
           InvocationError::NO_VIABLE_OVERLOAD);
-    CHECK(descriptor->invoke(objects, handle, "absent", {}).m_error ==
+    ILCPL_TEST_CHECK(descriptor->invoke(objects, handle, "absent", {}).m_error ==
           InvocationError::UNKNOWN_MEMBER);
-    CHECK(descriptor->read(objects, objects.make<int>(0), "value").m_error ==
+    ILCPL_TEST_CHECK(descriptor->read(objects, objects.make<int>(0), "value").m_error ==
           InvocationError::INVALID_RECEIVER);
     const std::array<CNamedMethod, 2> duplicate{{methods[0], methods[0]}};
-    CHECK(!CClass::bind<CCounter>(types, "Counter", duplicate, props, ctors));
+    ILCPL_TEST_CHECK(!CClass::bind<CCounter>(types, "Counter", duplicate, props, ctors));
     const std::array<CNamedProperty, 1> reserved{{{"class", getter, {}}}};
-    CHECK(!CClass::bind<CCounter>(types, "Counter", methods, reserved, ctors));
+    ILCPL_TEST_CHECK(!CClass::bind<CCounter>(types, "Counter", methods, reserved, ctors));
     const std::array<CNamedProperty, 1> conflicting{{{"access", getter, {}}}};
-    CHECK(!CClass::bind<CCounter>(types, "Counter", methods, conflicting, ctors));
+    ILCPL_TEST_CHECK(!CClass::bind<CCounter>(types, "Counter", methods, conflicting, ctors));
     const std::array<CNamedProperty, 1> bad_getter{{{"bad", setter, {}}}};
-    CHECK(!CClass::bind<CCounter>(types, "Counter", methods, bad_getter, ctors));
+    ILCPL_TEST_CHECK(!CClass::bind<CCounter>(types, "Counter", methods, bad_getter, ctors));
     const std::array<CNamedProperty, 1> bad_setter{{{"bad", getter, getter}}};
-    CHECK(!CClass::bind<CCounter>(types, "Counter", methods, bad_setter, ctors));
-    CHECK(!CClass::bind<CCounter>(types, "", methods, props, ctors));
+    ILCPL_TEST_CHECK(!CClass::bind<CCounter>(types, "Counter", methods, bad_setter, ctors));
+    ILCPL_TEST_CHECK(!CClass::bind<CCounter>(types, "", methods, props, ctors));
     return 0;
 }

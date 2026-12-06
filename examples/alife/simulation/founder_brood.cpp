@@ -19,12 +19,12 @@ bool founder_brood(CReproductiveGame& game, const CLevel& level, const Grid& ter
     // Expand through available cells to distance two, never through a wall
     // or another creature. This permits a six-child brood on a square grid.
     std::vector<int> frontier{cell(level, parent->m_x, parent->m_y)};
-    constexpr int dx[] = {1, 0, -1, 0}, dy[] = {0, 1, 0, -1};
+    constexpr int DX[] = {1, 0, -1, 0}, DY[] = {0, 1, 0, -1};
     for (int depth = 0; depth < 2; ++depth) {
         std::vector<int> next;
         for (int origin : frontier) {
             for (int d = 0; d < 4; ++d) {
-                const int x = origin % level.m_width + dx[d], y = origin / level.m_width + dy[d];
+                const int x = origin % level.m_width + DX[d], y = origin / level.m_width + DY[d];
                 if (!inside(level, x, y))
                     continue;
                 const int p = cell(level, x, y);
@@ -46,32 +46,32 @@ bool founder_brood(CReproductiveGame& game, const CLevel& level, const Grid& ter
     for (int i = 0; i < count; ++i) {
         const auto j = i + random(game.m_rng, static_cast<int>(positions.size()) - i);
         std::swap(positions[i], positions[j]);
-        auto child =
+        auto child_ptr =
             std::dynamic_pointer_cast<CReproductiveCreature>(create(false, &parent->classInfo()));
-        require(bool(child), "invalid reproductive creature factory");
-        child->setType(parent->m_livingType.index());
-        child->m_id = game.m_nextId + i;
-        child->m_x = positions[i] % level.m_width;
-        child->m_y = positions[i] / level.m_width;
-        child->m_energy = budget / count + (i < budget % count ? 1 : 0);
-        child->m_parentIds = {parent->m_id, 0};
-        child->m_parents = {parent, {}};
-        child->m_reproductionMode = ReproductionMode::SEXUAL;
+        require(bool(child_ptr), "invalid reproductive creature factory");
+        child_ptr->setType(parent->m_livingType.index());
+        child_ptr->m_id = game.m_nextId + i;
+        child_ptr->m_x = positions[i] % level.m_width;
+        child_ptr->m_y = positions[i] / level.m_width;
+        child_ptr->m_energy = budget / count + (i < budget % count ? 1 : 0);
+        child_ptr->m_parentIds = {parent->m_id, 0};
+        child_ptr->m_parents = {parent, {}};
+        child_ptr->m_reproductionMode = ReproductionMode::SEXUAL;
         // Guarantee complementary types, then independently choose the rest.
-        child->m_matingType =
+        child_ptr->m_matingType =
             (i < 2 ? (first_type + i) % 2 : random(game.m_rng, 2)) ? MatingType::B : MatingType::A;
-        for (auto& allele : child->m_matingEmission)
+        for (auto& allele : child_ptr->m_matingEmission)
             allele = random(game.m_rng, 4);
-        for (auto& allele : child->m_matingResponse)
+        for (auto& allele : child_ptr->m_matingResponse)
             allele = random(game.m_rng, 4);
-        child->m_thrift = random(game.m_rng, 3) - 1;
-        child->m_trailResponse = random(game.m_rng, 7) - 3;
-        child->m_emission = random(game.m_rng, 4);
+        child_ptr->m_thrift = random(game.m_rng, 3) - 1;
+        child_ptr->m_trailResponse = random(game.m_rng, 7) - 3;
+        child_ptr->m_emission = random(game.m_rng, 4);
         // These presentation and control values are not genetic loci.
-        child->m_color = parent->m_color;
-        child->m_preferredColor = parent->m_preferredColor;
-        child->m_senses = parent->m_senses;
-        children.push_back(std::move(child));
+        child_ptr->m_color = parent->m_color;
+        child_ptr->m_preferredColor = parent->m_preferredColor;
+        child_ptr->m_senses = parent->m_senses;
+        children.push_back(std::move(child_ptr));
     }
     game.m_creatures.reserve(game.m_creatures.size() + children.size());
     parent->m_energy -= budget;

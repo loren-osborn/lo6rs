@@ -2,7 +2,7 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-#define CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                                 \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
@@ -106,21 +106,21 @@ static void candidate_contract_test() {
         std::istringstream in(bytes);
         read_object(in, target, f, options);
         const auto& property = target.genericProperties()[0];
-        CHECK(static_cast<bool>(property.m_pPromoted) == promoted_bool);
-        CHECK(static_cast<bool>(
+        LO6RS_TEST_CHECK(static_cast<bool>(property.m_pPromoted) == promoted_bool);
+        LO6RS_TEST_CHECK(static_cast<bool>(
                   target.genericData()->m_pUnknownDefinitions->find("Extra")->m_pSuggestedType) ==
               promoted_bool);
-        CHECK(property.m_value.render() == blob(input));
+        LO6RS_TEST_CHECK(property.m_value.render() == blob(input));
         if (promoted_bool)
-            CHECK(property.m_pPromoted->get<std::string>() == "value");
+            LO6RS_TEST_CHECK(property.m_pPromoted->get<std::string>() == "value");
         std::ostringstream out;
         write_object(out, target, f, options);
-        CHECK(out.str() == bytes);
+        LO6RS_TEST_CHECK(out.str() == bytes);
     };
     const auto& incomplete = format<CFramedCompleteOnly>();
-    CHECK(incomplete.m_pCompleteGenericValue && !incomplete.m_pCandidateValueEquivalent);
+    LO6RS_TEST_CHECK(incomplete.m_pCompleteGenericValue && !incomplete.m_pCandidateValueEquivalent);
     test(incomplete, c, "value", false);
-    CHECK(calls == 0);
+    LO6RS_TEST_CHECK(calls == 0);
     test(format<CFramed>(), c, "value", true);
     test(format<CFramed>(), c, "~value", false);
     c.m_formatState = std::make_shared<std::uint8_t>(std::uint8_t{3});
@@ -207,20 +207,20 @@ static void staged_recovery_test() {
         return read_graph(in, f, options);
     };
     auto graph = load(bytes, c);
-    CHECK(*schema_ptr == 3 && graph.size() == 4 && graph.identity(3) == "slot/13");
+    LO6RS_TEST_CHECK(*schema_ptr == 3 && graph.size() == 4 && graph.identity(3) == "slot/13");
     auto& world = dynamic_cast<CWorld&>(graph.root());
-    CHECK(dynamic_cast<CUnknownSample&>(*world.m_pBroad).m_value == 1 && world.m_pNarrow->m_value == 2);
-    CHECK(graph.unknownClasses().size() == 1);
-    CHECK(graph.unknownClasses()[0]->m_pDefinitions->m_instanceCount == 2);
-    CHECK(dynamic_cast<CSample&>(graph.at(3)).m_value == 15);
-    CHECK(world.genericProperties()[0].m_value.render() == ref(13));
-    CHECK(world.m_pBroad->genericProperties()[0].m_pPromoted->get<std::string>() == "abc");
+    LO6RS_TEST_CHECK(dynamic_cast<CUnknownSample&>(*world.m_pBroad).m_value == 1 && world.m_pNarrow->m_value == 2);
+    LO6RS_TEST_CHECK(graph.unknownClasses().size() == 1);
+    LO6RS_TEST_CHECK(graph.unknownClasses()[0]->m_pDefinitions->m_instanceCount == 2);
+    LO6RS_TEST_CHECK(dynamic_cast<CSample&>(graph.at(3)).m_value == 15);
+    LO6RS_TEST_CHECK(world.genericProperties()[0].m_value.render() == ref(13));
+    LO6RS_TEST_CHECK(world.m_pBroad->genericProperties()[0].m_pPromoted->get<std::string>() == "abc");
     auto output = [&](const CContext& options) {
         std::ostringstream out;
         write_graph(out, graph, f, options);
         return out.str();
     };
-    CHECK(output(c) == bytes);
+    LO6RS_TEST_CHECK(output(c) == bytes);
     // Original graph identity context is mandatory, as is the physical schema
     // context in which the opaque bytes were captured.
     auto rejects = [](auto action) {
@@ -239,16 +239,16 @@ static void staged_recovery_test() {
     rejects([&] { (void)output(c); });
     auto property = reflected_property(CObjectView(*world.m_pBroad), "Opaque");
     rejects([&] { property.assign(std::string("changed"), c); });
-    CHECK(memory::any_cast<std::string>(property.boxed()) == "abc");
+    LO6RS_TEST_CHECK(memory::any_cast<std::string>(property.boxed()) == "abc");
     *schema_ptr = 3;
     editor::CSession session;
     session.select(*world.m_pBroad);
     session.formatState() = schema_ptr;
     session.editPromoted("Opaque", std::string("new"));
-    CHECK(output(c) != bytes);
-    CHECK(session.undo() && output(c) == bytes);
-    CHECK(session.redo() && memory::any_cast<std::string>(property.boxed()) == "new");
-    CHECK(session.undo() && output(c) == bytes);
+    LO6RS_TEST_CHECK(output(c) != bytes);
+    LO6RS_TEST_CHECK(session.undo() && output(c) == bytes);
+    LO6RS_TEST_CHECK(session.redo() && memory::any_cast<std::string>(property.boxed()) == "new");
+    LO6RS_TEST_CHECK(session.undo() && output(c) == bytes);
     CContext absent = c;
     absent.m_formatState.reset();
     rejects([&] { (void)output(absent); });
@@ -292,47 +292,47 @@ int main() {
         };
         auto graph = load(bytes, c);
         auto& world = dynamic_cast<CWorld&>(graph.root());
-        CHECK(dynamic_cast<CUnknownSample&>(*world.m_pBroad).m_value == 4);
-        CHECK(dynamic_cast<CUnknownSample&>(*world.m_pNarrow).m_value == 9);
-        CHECK(graph.unknownClasses().size() == 1);
+        LO6RS_TEST_CHECK(dynamic_cast<CUnknownSample&>(*world.m_pBroad).m_value == 4);
+        LO6RS_TEST_CHECK(dynamic_cast<CUnknownSample&>(*world.m_pNarrow).m_value == 9);
+        LO6RS_TEST_CHECK(graph.unknownClasses().size() == 1);
         auto a_ptr = world.m_pBroad->genericData(), b_ptr = world.m_pNarrow->genericData();
-        CHECK(a_ptr->m_pUnknownClass == b_ptr->m_pUnknownClass);
-        CHECK(&a_ptr->m_pUnknownClass->nativeBase() == &CSample::staticClassInfo());
-        CHECK(a_ptr->m_pUnknownDefinitions->find("Opaque")->m_observedInstances == 2);
-        CHECK(a_ptr->m_pUnknownDefinitions->find("Opaque")->m_pSuggestedType == string_ptr);
-        CHECK(a_ptr->m_properties[0].m_value.render() == blob(opaque1));
-        CHECK(b_ptr->m_properties[0].m_value.render() == blob(opaque2));
-        CHECK(graph.at(3).genericData()->m_pUnknownDefinitions != a_ptr->m_pUnknownDefinitions);
+        LO6RS_TEST_CHECK(a_ptr->m_pUnknownClass == b_ptr->m_pUnknownClass);
+        LO6RS_TEST_CHECK(&a_ptr->m_pUnknownClass->nativeBase() == &CSample::staticClassInfo());
+        LO6RS_TEST_CHECK(a_ptr->m_pUnknownDefinitions->find("Opaque")->m_observedInstances == 2);
+        LO6RS_TEST_CHECK(a_ptr->m_pUnknownDefinitions->find("Opaque")->m_pSuggestedType == string_ptr);
+        LO6RS_TEST_CHECK(a_ptr->m_properties[0].m_value.render() == blob(opaque1));
+        LO6RS_TEST_CHECK(b_ptr->m_properties[0].m_value.render() == blob(opaque2));
+        LO6RS_TEST_CHECK(graph.at(3).genericData()->m_pUnknownDefinitions != a_ptr->m_pUnknownDefinitions);
         std::ostringstream out;
         write_graph(out, graph, format<CFramed>(), c);
-        CHECK(out.str() == bytes);
+        LO6RS_TEST_CHECK(out.str() == bytes);
         auto promoting = c;
         promoting.m_bPromoteUnknownProperties = true;
         auto typed = load(bytes, promoting);
-        CHECK(typed.at(1).genericProperties()[0].m_pPromoted->get<std::string>() == opaque1);
-        CHECK(typed.at(2).genericProperties()[0].m_pPromoted->get<std::string>() == opaque2);
+        LO6RS_TEST_CHECK(typed.at(1).genericProperties()[0].m_pPromoted->get<std::string>() == opaque1);
+        LO6RS_TEST_CHECK(typed.at(2).genericProperties()[0].m_pPromoted->get<std::string>() == opaque2);
         std::ostringstream original;
         write_graph(original, typed, format<CFramed>(), promoting);
-        CHECK(original.str() == bytes);
+        LO6RS_TEST_CHECK(original.str() == bytes);
         editor::CSession session;
         session.select(typed.at(1));
         const std::string new_value{"\0\xf3new", 5};
         session.editPromoted("Opaque", new_value);
-        CHECK(typed.at(1).genericProperties()[0].m_pPromoted->get<std::string>() == new_value);
+        LO6RS_TEST_CHECK(typed.at(1).genericProperties()[0].m_pPromoted->get<std::string>() == new_value);
         auto expected = bytes;
         expected.replace(expected.find(blob(opaque1)), blob(opaque1).size(), blob(new_value));
         std::ostringstream edited;
         write_graph(edited, typed, format<CFramed>(), promoting);
-        CHECK(edited.str() == expected);
+        LO6RS_TEST_CHECK(edited.str() == expected);
         auto reconstructed = load(edited.str(), promoting);
-        CHECK(reconstructed.at(1).genericProperties()[0].m_pPromoted->get<std::string>() ==
+        LO6RS_TEST_CHECK(reconstructed.at(1).genericProperties()[0].m_pPromoted->get<std::string>() ==
               new_value);
-        CHECK(session.undo());
+        LO6RS_TEST_CHECK(session.undo());
         std::ostringstream undone;
         write_graph(undone, typed, format<CFramed>(), promoting);
-        CHECK(undone.str() == bytes);
-        CHECK(session.redo());
-        CHECK(typed.at(1).genericProperties()[0].m_pPromoted->get<std::string>() == new_value);
+        LO6RS_TEST_CHECK(undone.str() == bytes);
+        LO6RS_TEST_CHECK(session.redo());
+        LO6RS_TEST_CHECK(typed.at(1).genericProperties()[0].m_pPromoted->get<std::string>() == new_value);
         auto rejects = [&](const std::string& input, const CContext& options) {
             try {
                 (void)load(input, options);
@@ -345,7 +345,7 @@ int main() {
         rejects(bytes.substr(0, bytes.size() - 1), c);
         auto poisoned = bytes;
         auto at = poisoned.find(blob(opaque1));
-        CHECK(at != std::string::npos);
+        LO6RS_TEST_CHECK(at != std::string::npos);
         poisoned.replace(at + 1, 4, le32(UINT32_MAX));
         rejects(poisoned, c);
         auto limited = c;
@@ -358,11 +358,11 @@ int main() {
         } catch (const CError&) {
             rejected_bool = true;
         }
-        CHECK(rejected_bool && unsupported.str().empty());
+        LO6RS_TEST_CHECK(rejected_bool && unsupported.str().empty());
         // No complete-value contract means no inference callbacks. Without a
         // structural scan, conflicting placeholder populations are rejected;
         // an explicit common base hint enables safe preservation.
-        CHECK(!format<CFramedOpaqueOnly>().m_pCompleteGenericValue);
+        LO6RS_TEST_CHECK(!format<CFramedOpaqueOnly>().m_pCompleteGenericValue);
         auto opaque = c;
         opaque.m_unknownPropertyCandidates = [](const CUnknownPropertySet&, const CUnknownProperty&,
                                                 const CFormat&) -> memory::Vector<TypePtr> {
@@ -376,16 +376,16 @@ int main() {
                 std::string_view(error.what()).find("inconsistent unknown class population") !=
                 std::string_view::npos;
         }
-        CHECK(rejected_bool);
+        LO6RS_TEST_CHECK(rejected_bool);
         opaque.m_unknownBaseFor = [](std::string_view name) -> const CClassInfo* {
             return name == "Missing" ? &CSample::staticClassInfo() : nullptr;
         };
         auto opaque_graph = load(bytes, opaque, format<CFramedOpaqueOnly>());
-        CHECK(opaque_graph.unknownClasses().size() == 1);
-        CHECK(!opaque_graph.unknownClasses()[0]->m_pDefinitions->find("Opaque")->m_pSuggestedType);
+        LO6RS_TEST_CHECK(opaque_graph.unknownClasses().size() == 1);
+        LO6RS_TEST_CHECK(!opaque_graph.unknownClasses()[0]->m_pDefinitions->find("Opaque")->m_pSuggestedType);
         std::ostringstream opaque_out;
         write_graph(opaque_out, opaque_graph, format<CFramedOpaqueOnly>(), opaque);
-        CHECK(opaque_out.str() == bytes);
+        LO6RS_TEST_CHECK(opaque_out.str() == bytes);
         std::cout << "consumer framed binary recovery PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

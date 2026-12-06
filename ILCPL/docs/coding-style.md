@@ -92,7 +92,7 @@ invariants and intent. Document public interfaces and failure conditions.
 Use test-driven development and keep behavioral changes separate from naming
 changes. Maintain the pinned formatting and API reference generation checks.
 
-The initial rename migration is staged by subsystem. Audit identifier uses,
+For naming changes, audit identifier uses,
 macro stringification, fixtures and external names before each tranche. Update
 handwritten documentation and regenerate both API reference trees using the
 pinned tools. Run affected tests before and after each tranche, followed by the
@@ -114,11 +114,13 @@ The parent CI formatting job requires the two copies of this policy and the
 remains advisory until the remaining identifier migration is qualified.
 
 The parent CI formatting job also runs `tools/scripts/check-public-type-names.py`
-and its regression tests. The lexical guard checks literal class, struct and
+and its regression tests. The lexical guard checks project-prefixed macro definitions, literal class, struct and
 union declarations and scoped enum names and values in the public headers,
-implementation sources, examples, benchmarks and tests of both libraries. It
+implementation sources, examples, benchmarks and tests of both libraries, as
+well as fenced C++ examples in handwritten Markdown documentation. Generated
+API reference trees are excluded from the Markdown scan. It
 recognizes aligned declarations, `final`, specializations and explicit
-unknown-object generation macro calls. It intentionally ignores preprocessor
+unknown-object generation macro calls. Its declaration scan intentionally ignores preprocessor
 directives and qualified external declarations; complex initializer expressions
 and other macro-generated identifiers require compiler-aware review. The
 `lo6rs::memory::any` compatibility type mirrors `std::any`. Two exact external
@@ -149,7 +151,7 @@ translation-unit parses or no selected commands). `--fail-on-findings` makes
 candidate findings exit 1. The audit checks canonical pointer/Boolean types,
 scope names, ordinary local names, method/free-function names and aliases.
 It is advisory: compile-time constant classification uses the declaration
-extent and source context, including multiline declarations. File-scope
+extent and source context, including multiline and shared declarations. File-scope
 variables use the global naming rules. The narrowly reviewed standard traits,
 external ABI names, compatibility callbacks and macro aliases are suppressed
 by exact source path, semantic owner, spelling and declaration category;

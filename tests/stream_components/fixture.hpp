@@ -5,12 +5,12 @@
 #include <sstream>
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-#define CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                                 \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                                \
     do {                                                                                           \
         bool caught_bool = false;                                                                  \
         try {                                                                                      \
@@ -18,7 +18,7 @@ using namespace lo6rs::serialization;
         } catch (const CError&) {                                                                   \
             caught_bool = true;                                                                    \
         }                                                                                          \
-        CHECK(caught_bool);                                                                        \
+        LO6RS_TEST_CHECK(caught_bool);                                                                        \
     } while (false)
 struct CRecord : CObject {
     std::string m_name = "repeated";
@@ -30,10 +30,10 @@ struct CRecord : CObject {
     LO6RS_DECLARE_CLASS(CRecord, CObject);
 };
 inline void check(CRecord& r) {
-    CHECK(r.m_name == "repeated" && r.m_number == -123 && r.m_wide == UINT64_MAX);
-    CHECK(r.m_words == (std::vector<std::string>{"repeated", std::string("a\0b", 3)}));
-    CHECK(r.m_samples == (std::vector<int>{12, -34, 56, INT32_MIN, INT32_MAX}));
-    CHECK(r.m_pNext && r.m_pNext->m_pNext == &r);
+    LO6RS_TEST_CHECK(r.m_name == "repeated" && r.m_number == -123 && r.m_wide == UINT64_MAX);
+    LO6RS_TEST_CHECK(r.m_words == (std::vector<std::string>{"repeated", std::string("a\0b", 3)}));
+    LO6RS_TEST_CHECK(r.m_samples == (std::vector<int>{12, -34, 56, INT32_MIN, INT32_MAX}));
+    LO6RS_TEST_CHECK(r.m_pNext && r.m_pNext->m_pNext == &r);
 }
 
 void sections();

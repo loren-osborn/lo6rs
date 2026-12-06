@@ -2,20 +2,20 @@
 #include <sstream>
 #include <iostream>
 using namespace lo6rs;
-#define CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                                 \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                                \
     do {                                                                                           \
-        bool caught = false;                                                                       \
+        bool caught_bool = false;                                                                       \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught = true;                                                                         \
+            caught_bool = true;                                                                         \
         }                                                                                          \
-        CHECK(caught);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                                             \
     } while (false)
 struct CPosition : CObject {
     int m_x = 1, m_y = 2;
@@ -64,51 +64,51 @@ int main() {
         serialization::CContext old;
         old.select(src.classInfo(), "old");
         old.select(src.m_pos.classInfo(), "old");
-        for (auto f : serialization::formats()) {
+        for (auto f_ptr : serialization::formats()) {
             std::stringstream ss;
-            serialization::write_object(ss, src, *f, old);
+            serialization::write_object(ss, src, *f_ptr, old);
             CCharacter dst;
             dst.m_max = 15;
             dst.m_pos.m_x = 90;
-            serialization::read_object(ss, dst, *f, old);
-            CHECK(dst.m_health == 42);
-            CHECK(dst.m_max == 100);
-            CHECK(dst.m_pos.m_x == 3 && dst.m_pos.m_y == 4);
-            if (f->m_id == "text") {
-                CHECK(ss.str().find("Hit Points") != std::string::npos);
-                CHECK(ss.str().find("Old Y") < ss.str().find("Old X"));
-                CHECK(ss.str().find("Maximum") == std::string::npos);
+            serialization::read_object(ss, dst, *f_ptr, old);
+            LO6RS_TEST_CHECK(dst.m_health == 42);
+            LO6RS_TEST_CHECK(dst.m_max == 100);
+            LO6RS_TEST_CHECK(dst.m_pos.m_x == 3 && dst.m_pos.m_y == 4);
+            if (f_ptr->m_id == "text") {
+                LO6RS_TEST_CHECK(ss.str().find("Hit Points") != std::string::npos);
+                LO6RS_TEST_CHECK(ss.str().find("Old Y") < ss.str().find("Old X"));
+                LO6RS_TEST_CHECK(ss.str().find("Maximum") == std::string::npos);
             }
             std::stringstream current;
-            serialization::write_object(current, src, *f);
-            serialization::read_object(current, dst, *f);
-            CHECK(dst.m_max == 90);
+            serialization::write_object(current, src, *f_ptr);
+            serialization::read_object(current, dst, *f_ptr);
+            LO6RS_TEST_CHECK(dst.m_max == 90);
         }
         CPosition invalid_position;
         invalid_position.m_x = 101;
         CCharacter checked;
-        THROWS(checked.classInfo().property("pos").set(checked, invalid_position));
-        CHECK(checked.m_pos.m_x == 1);
+        LO6RS_TEST_THROWS(checked.classInfo().property("pos").set(checked, invalid_position));
+        LO6RS_TEST_CHECK(checked.m_pos.m_x == 1);
         CCharacter dst;
         dst.m_health = 60;
         dst.m_max = 50;
         dst.m_pos.m_x = 11;
         std::istringstream invalid(
             "{\"Health\" = 20; \"Maximum\" = 40; \"Location\" = {\"X\" = 1; \"Y\" = oops;};}");
-        THROWS(
+        LO6RS_TEST_THROWS(
             serialization::read_object(invalid, dst, serialization::format<serialization::CText>()));
-        CHECK(dst.m_health == 60 && dst.m_max == 50 && dst.m_pos.m_x == 11);
+        LO6RS_TEST_CHECK(dst.m_health == 60 && dst.m_max == 50 && dst.m_pos.m_x == 11);
         serialization::CContext bad;
         bad.select(CCharacter::staticClassInfo(), "invalid");
         std::stringstream invalid_setter;
         serialization::write_object(invalid_setter, src,
                                     serialization::format<serialization::CText>(), bad);
-        THROWS(serialization::read_object(invalid_setter, dst,
+        LO6RS_TEST_THROWS(serialization::read_object(invalid_setter, dst,
                                           serialization::format<serialization::CText>(), bad));
-        CHECK(dst.m_max == 50 && dst.m_health == 60);
+        LO6RS_TEST_CHECK(dst.m_max == 50 && dst.m_health == 60);
         src.m_health = 42.5f;
         std::stringstream ss;
-        THROWS(serialization::write_object(ss, src, serialization::format<serialization::CText>(),
+        LO6RS_TEST_THROWS(serialization::write_object(ss, src, serialization::format<serialization::CText>(),
                                            old));
         std::cout << "compatibility: PASS\n";
     } catch (const std::exception& e) {

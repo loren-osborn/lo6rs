@@ -29,7 +29,7 @@ void format_cases() {
         write_graph(expected, a, grammar == StreamGrammar::TEXT ? format<CText>() : format<CWire>());
         std::stringstream actual;
         f.writeGraph(actual, a);
-        CHECK(actual.str() == expected.str());
+        LO6RS_TEST_CHECK(actual.str() == expected.str());
         auto graph = f.readGraphStrict(actual);
         check(dynamic_cast<CRecord&>(graph.root()));
     }
@@ -38,7 +38,7 @@ void format_cases() {
     CCompiledStreamFormat custom(config);
     std::stringstream text;
     custom.writeGraph(text, a);
-    CHECK(text.str().find("detaeper") != std::string::npos);
+    LO6RS_TEST_CHECK(text.str().find("detaeper") != std::string::npos);
     auto graph = custom.readGraphStrict(text);
     check(dynamic_cast<CRecord&>(graph.root()));
     // Binary grammar can use the very same consumer-defined textual piece.
@@ -50,13 +50,13 @@ void format_cases() {
         dictionary_string();
     bin.m_valueComponents->m_roles[static_cast<std::size_t>(StreamStringRole::SCHEMA)] =
         dictionary_string();
-    THROWS(
+    LO6RS_TEST_THROWS(
         CCompiledBinaryFormat(bin)); // decimal tokens cannot be concatenated in a positional stream
     bin.m_valueComponents->m_pIntegers = delimited_decimal_integer();
     CCompiledBinaryFormat hybrid(bin);
     std::stringstream data;
     hybrid.writeGraph(data, a);
-    CHECK(data.str().find("detaeper") != std::string::npos);
+    LO6RS_TEST_CHECK(data.str().find("detaeper") != std::string::npos);
     auto h = hybrid.readGraphStrict(data);
     check(dynamic_cast<CRecord&>(h.root()));
     // Externally identified bare streams may also use custom representations.
@@ -71,5 +71,5 @@ void format_cases() {
     check(dynamic_cast<CRecord&>(bare_graph.root()));
     auto bad = CBinaryConfiguration::dictionary();
     bad.m_valueComponents = config.m_values;
-    THROWS(CCompiledBinaryFormat(bad)); // never mislabel a custom layout as revision 1
+    LO6RS_TEST_THROWS(CCompiledBinaryFormat(bad)); // never mislabel a custom layout as revision 1
 }

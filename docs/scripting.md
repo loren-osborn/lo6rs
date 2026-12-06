@@ -80,15 +80,15 @@ references resolve to already exposed objects with compatible access; list
 references are typed tokens, not arbitrary integers. Raw pointer lifetime
 remains the application's responsibility.
 
-For a custom copyable native value (e.g. a `Point` with `x` and `y`), register
+For a custom copyable native value (e.g. a `CPoint` with `m_x` and `m_y`), register
 paired conversions in the engine-neutral session. The following assumes Point
 has the usual reflected descriptor and paired serialization codecs:
 
 ```cpp
 using namespace lo6rs::scripting;
-session.registerValueConversion<Point>(
-    [](const Point& p) -> CValue { return Array{double(p.x), double(p.y)}; },
-    [](const CValue& v) -> Point {
+session.registerValueConversion<CPoint>(
+    [](const CPoint& p) -> CValue { return Array{double(p.m_x), double(p.m_y)}; },
+    [](const CValue& v) -> CPoint {
         const auto& a = std::get<Array>(v);
         if (a.size() != 2) throw std::invalid_argument("expected two coordinates");
         auto coordinate = [](const CValue& v) {
@@ -101,7 +101,7 @@ session.registerValueConversion<Point>(
     });
 ```
 
-Then `marker.point = [5, 6]` can update a reflected `Point` member in JavaScript.
+Then `marker.point = [5, 6]` can update a reflected `CPoint` member in JavaScript.
 The same pair works in native method arguments and results, and nested supported
 collections. This is a fallback for unsupported `TypeKind::VALUE` types; it
 never replaces built-in numeric, collection, enum, or reference semantics.
@@ -315,21 +315,21 @@ a partial definition; arbitrary callback side effects are not transactional.
 
 The host owns a `std::shared_ptr<CSession>`, supplies a callable resolver, and
 explicitly authorizes native bases and exposes semantic type factories. For
-example, assuming `NativeDecision` is a published native base with a generated
+example, assuming `CNativeDecision` is a published native base with a generated
 extensible `decide` method:
 
 ```cpp
 using namespace lo6rs;
 using namespace lo6rs::scripting;
 
-// session is a shared_ptr<Session>; resolve is a host-supplied
-// ClassDeclarations::CallableResolver, returning a checked Session::Callable.
-CClassDeclarations definitions(session, resolve);
-definitions.allowBase(NativeDecision::staticClassInfo());
+// session_ptr is a shared_ptr<CSession>; resolve is a host-supplied
+// CClassDeclarations::CallableResolver, returning a checked CSession::Callable.
+CClassDeclarations definitions(session_ptr, resolve);
+definitions.allowBase(CNativeDecision::staticClassInfo());
 definitions.allowType<int>("threshold", [](CSession& s, const std::optional<CValue>& initial) {
-    auto type = integer_type<int>(0, 100);
+    auto type_ptr = integer_type<int>(0, 100);
     return initial ? integer_type<int>(0, 100,
-                        lo6rs::memory::any_cast<int>(s.decodeValue(*type, *initial))) : type;
+                        lo6rs::memory::any_cast<int>(s.decodeValue(*type_ptr, *initial))) : type_ptr;
 });
 ```
 
@@ -378,12 +378,12 @@ reentrancy or thread safety. A host may bind a callback accepting a single decla
 and returning the published programmatic class name. For example:
 
 ```cpp
-// definitions is a shared_ptr<ClassDeclarations> configured as above;
-// engine is a DuktapeEngine or NodeEngine using the same session.
-engine.bindHostCallable("defineClass", [definitions](const Array& args) -> CValue {
+// definitions_ptr is a shared_ptr<CClassDeclarations> configured as above;
+// engine is a CDuktapeEngine or CNodeEngine using the same session.
+engine.bindHostCallable("defineClass", [definitions_ptr](const Array& args) -> CValue {
     if (args.size() != 1)
         throw std::invalid_argument("expected one declaration");
-    return std::string(definitions->define(std::get<Array>(args.front())).name().m_programmatic);
+    return std::string(definitions_ptr->define(std::get<Array>(args.front())).name().m_programmatic);
 });
 ```
 
@@ -413,9 +413,9 @@ For example, a trusted class resolver can capture a weak engine reference:
 
 ```cpp
 [weak = std::weak_ptr(engine)](std::string_view name) -> scripting::CSession::Callable {
-    auto active = weak.lock();
-    if (!active) throw std::runtime_error("script engine expired");
-    return active->retainGlobalCallable(name);
+    auto active_ptr = weak.lock();
+    if (!active_ptr) throw std::runtime_error("script engine expired");
+    return active_ptr->retainGlobalCallable(name);
 }
 ```
 
@@ -530,7 +530,7 @@ borrows an engine-neutral `CSession` or owns a private one. `CLuaEngine` has
 explicitly; no return means null. This is trusted, synchronous execution on
 the owning thread, not a sandbox or a coroutine/multithread API.
 
-Example (with a previously reflected `Actor` and live `actor` instance):
+Example (with a previously reflected `CActor` and live `actor` instance):
 
 ```cpp
 lo6rs::scripting::CSession session;

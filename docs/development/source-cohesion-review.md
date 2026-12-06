@@ -1,5 +1,7 @@
 # Cohesion review of sources above 200 lines
 
+> Historical record: native identifiers in older examples and quoted findings refer to the source revision being discussed. For current C++ spellings, see the [shared coding standard](coding-style.md) and current API guides. Persistent file and script names are unchanged by the C++ naming migration.
+
 This is the checkpoint 21 targeted review of the existing source inventory. It
 records a decision for each file above the preferred size, based on its declaration
 and responsibility boundaries, fixture relationships and relevant implementation

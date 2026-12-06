@@ -7,10 +7,10 @@ acceptance evidence exists, not that all subsequent features are implemented.
 The [design contract](design-contract.md) defines the intended behavior;
 [design decisions](design-decisions.md) records unresolved policies.
 
-The [shared naming migration](naming-migration.md) is in progress before
-additional Phase C feature development. The class and enum changes are
-separate from behavioral work; remaining member and pointer names and
-reference generation still require qualification.
+The [shared naming conventions](naming-conventions.md) and historical mappings
+record the source/API refactor separately from Phase C behavioral work.
+Complete external CI, pinned formatting and reference generation as described
+in the qualification boundary.
 
 ## Phase A — Establish ILCPL
 

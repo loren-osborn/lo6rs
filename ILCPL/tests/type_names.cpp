@@ -8,7 +8,7 @@
 #endif
 #endif
 
-#define CHECK(condition)                                                                           \
+#define ILCPL_TEST_CHECK(condition)                                                                           \
     do {                                                                                           \
         if (!(condition)) {                                                                        \
             std::fprintf(stderr, "type name check failed: %s\n", #condition);                      \
@@ -30,40 +30,40 @@ int main() {
     const auto& left = catalog.registerType<const world::CEnemy*>();
     const auto& right = catalog.registerType<world::CEnemy* const>();
     const auto& reference = catalog.registerType<world::CEnemy*&>();
-    CHECK(names.canonicalName(left).empty());
-    CHECK(names.bind<world::CEnemy>("world::Enemy"));
-    CHECK(names.bind<world::CEnemy>(" ::world :: Enemy "));
-    CHECK(!names.bind<world::CEnemy>("other::Enemy"));
-    CHECK(!names.bind<game::CEnemy>("world::Enemy"));
-    CHECK(!names.bind<game::CEnemy>("int"));
-    CHECK(!names.bind<game::CEnemy>("const X"));
-    CHECK(!names.bind<game::CEnemy>("game:::Enemy"));
-    CHECK(names.bind<game::CEnemy>("game::Enemy"));
-    CHECK(names.find("Enemy") == nullptr);
-    CHECK(names.find("game::Enemy")->id() == type_id<game::CEnemy>());
-    CHECK(names.find(" const ::world :: Enemy * ") == &left);
-    CHECK(names.find("world::Enemy const*") == &left);
-    CHECK(names.find("world::Enemy * const") == &right);
-    CHECK(names.find("world::Enemy * &") == &reference);
-    CHECK(names.canonicalName(left) == "world::Enemy const*");
-    CHECK(names.canonicalName(right) == "world::Enemy* const");
-    CHECK(names.find("world::Enemy&&") == nullptr);
-    CHECK(names.find("world::Enemy & *") == nullptr);
-    CHECK(names.find("world::Enemy const const*") == nullptr);
-    CHECK(names.find("world::Enemy garbage") == nullptr);
-    CHECK(names.find("") == nullptr);
+    ILCPL_TEST_CHECK(names.canonicalName(left).empty());
+    ILCPL_TEST_CHECK(names.bind<world::CEnemy>("world::Enemy"));
+    ILCPL_TEST_CHECK(names.bind<world::CEnemy>(" ::world :: Enemy "));
+    ILCPL_TEST_CHECK(!names.bind<world::CEnemy>("other::Enemy"));
+    ILCPL_TEST_CHECK(!names.bind<game::CEnemy>("world::Enemy"));
+    ILCPL_TEST_CHECK(!names.bind<game::CEnemy>("int"));
+    ILCPL_TEST_CHECK(!names.bind<game::CEnemy>("const X"));
+    ILCPL_TEST_CHECK(!names.bind<game::CEnemy>("game:::Enemy"));
+    ILCPL_TEST_CHECK(names.bind<game::CEnemy>("game::Enemy"));
+    ILCPL_TEST_CHECK(names.find("Enemy") == nullptr);
+    ILCPL_TEST_CHECK(names.find("game::Enemy")->id() == type_id<game::CEnemy>());
+    ILCPL_TEST_CHECK(names.find(" const ::world :: Enemy * ") == &left);
+    ILCPL_TEST_CHECK(names.find("world::Enemy const*") == &left);
+    ILCPL_TEST_CHECK(names.find("world::Enemy * const") == &right);
+    ILCPL_TEST_CHECK(names.find("world::Enemy * &") == &reference);
+    ILCPL_TEST_CHECK(names.canonicalName(left) == "world::Enemy const*");
+    ILCPL_TEST_CHECK(names.canonicalName(right) == "world::Enemy* const");
+    ILCPL_TEST_CHECK(names.find("world::Enemy&&") == nullptr);
+    ILCPL_TEST_CHECK(names.find("world::Enemy & *") == nullptr);
+    ILCPL_TEST_CHECK(names.find("world::Enemy const const*") == nullptr);
+    ILCPL_TEST_CHECK(names.find("world::Enemy garbage") == nullptr);
+    ILCPL_TEST_CHECK(names.find("") == nullptr);
     const auto& number = catalog.registerType<unsigned long long>();
-    CHECK(names.find("long unsigned long int") == &number);
-    CHECK(names.canonicalName(number) == "unsigned long long");
+    ILCPL_TEST_CHECK(names.find("long unsigned long int") == &number);
+    ILCPL_TEST_CHECK(names.canonicalName(number) == "unsigned long long");
     const auto& integer = catalog.registerType<int>();
-    CHECK(names.find("signed") == &integer);
-    CHECK(names.find("int signed") == &integer);
-    CHECK(names.find("unsigned unsigned int") == nullptr);
+    ILCPL_TEST_CHECK(names.find("signed") == &integer);
+    ILCPL_TEST_CHECK(names.find("int signed") == &integer);
+    ILCPL_TEST_CHECK(names.find("unsigned unsigned int") == nullptr);
     const auto& cv = catalog.registerType<volatile const int* volatile&>();
-    CHECK(names.find("volatile int const * volatile &") == &cv);
-    CHECK(names.canonicalName(cv) == "int const volatile* volatile&");
-    CHECK(names.find("double") == nullptr);
-    CHECK(!names.bind<int>("Integer"));
-    CHECK(!names.bind<world::CEnemy*>("Pointer"));
+    ILCPL_TEST_CHECK(names.find("volatile int const * volatile &") == &cv);
+    ILCPL_TEST_CHECK(names.canonicalName(cv) == "int const volatile* volatile&");
+    ILCPL_TEST_CHECK(names.find("double") == nullptr);
+    ILCPL_TEST_CHECK(!names.bind<int>("Integer"));
+    ILCPL_TEST_CHECK(!names.bind<world::CEnemy*>("Pointer"));
     return 0;
 }

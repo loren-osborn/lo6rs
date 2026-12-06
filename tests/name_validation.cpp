@@ -4,7 +4,7 @@
 using namespace lo6rs;
 using namespace lo6rs::resources;
 
-#define CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                                 \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
@@ -21,9 +21,9 @@ struct CTag {
     using Dependencies = CDependencies<>;
 };
 struct CTestObject : CObject {
-    int number = 0;
+    int m_number = 0;
     int method() const {
-        return number;
+        return m_number;
     }
 };
 enum class Choice { ONE };
@@ -33,26 +33,26 @@ int main() try {
     CList<int> ordinary({"ordinary", "Ordinary"});
     CClassInfo info({"test", "Test"}, nullptr);
     auto load = [] { return std::make_unique<int>(3); };
-    for (bool human : {false, true}) {
+    for (bool human_bool : {false, true}) {
         CName bad{"bad", "Bad"};
-        (human ? bad.m_human : bad.m_programmatic).clear();
+        (human_bool ? bad.m_human : bad.m_programmatic).clear();
         rejects([&] { catalog.append(bad, load); });
         rejects([&] { ordinary.insert(bad, 1); });
         rejects([&] { CList<int> list(bad); });
         rejects([&] { CClassInfo cls(bad, nullptr); });
-        rejects([&] { CProperty p(bad, &CTestObject::number, integer_type<int>()); });
+        rejects([&] { CProperty p(bad, &CTestObject::m_number, integer_type<int>()); });
         rejects([&] { info.addMethod(bad, &CTestObject::method, integer_type<int>()); });
         rejects([&] { info.addProfile(bad, {}); });
         rejects([&] { info.addProfile({"profile", "Profile"}, {}, bad); });
         rejects([&] { enum_type<Choice>({{Choice::ONE, bad}}); });
-        CHECK(catalog.size() == 0 && ordinary.size() == 0);
-        CHECK(info.profiles().empty() && info.ownMethods().empty());
+        LO6RS_TEST_CHECK(catalog.size() == 0 && ordinary.size() == 0);
+        LO6RS_TEST_CHECK(info.profiles().empty() && info.ownMethods().empty());
     }
     CName valid{"valid", "Valid"};
-    CHECK(catalog.append(valid, load) == 0);
+    LO6RS_TEST_CHECK(catalog.append(valid, load) == 0);
     valid.m_programmatic.clear();
-    CHECK(catalog.itemName(0).m_programmatic == "valid");
-    CHECK(catalog.findId("valid") == 0 && !catalog.resident(0));
+    LO6RS_TEST_CHECK(catalog.itemName(0).m_programmatic == "valid");
+    LO6RS_TEST_CHECK(catalog.findId("valid") == 0 && !catalog.resident(0));
     std::cout << "name validation PASS\n";
 } catch (const std::exception& e) {
     std::cerr << e.what() << '\n';

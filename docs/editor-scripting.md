@@ -332,11 +332,11 @@ With retained history enabled, membership operations retain a copy of the generi
 member needs a different presentation policy:
 
 ```cpp
-LO6RS_PRESENTED_PROPERTY(id, "ID", PropertyPresentation::NON_EDITABLE,
+LO6RS_PRESENTED_PROPERTY_NAMED(m_id, "id", "ID", PropertyPresentation::NON_EDITABLE,
                          integer_type<int>(1));
-LO6RS_PRESENTED_PROPERTY(x, "X", PropertyPresentation::HIDDEN,
+LO6RS_PRESENTED_PROPERTY_NAMED(m_x, "x", "X", PropertyPresentation::HIDDEN,
                          integer_type<int>(0, 63));
-LO6RS_PRESENTED_PROPERTY(y, "Y", PropertyPresentation::HIDDEN,
+LO6RS_PRESENTED_PROPERTY_NAMED(m_y, "y", "Y", PropertyPresentation::HIDDEN,
                          integer_type<int>(0, 63));
 ```
 
@@ -355,7 +355,7 @@ serialized names or representation. Register it before presenting the object:
 
 ```cpp
 editor::CEditorRegistry registry;
-registry.composite(Creature::staticClassInfo(), {"position", "Position"},
+registry.composite(CCreature::staticClassInfo(), {"position", "Position"},
                    {"x", "y"});
 editor::CSession session(nullptr, &registry);
 session.select(creature);

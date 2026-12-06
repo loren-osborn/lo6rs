@@ -30,16 +30,16 @@ void validate_zone(const CLevel& level, const CFertilityZone& zone) {
 std::vector<int> fertility(const CLevel& level) {
     std::vector<int> result;
     for (const auto& t : level.m_terrain) {
-        auto zone = dynamic_cast<const CFertilityZone*>(t.get());
-        if (!zone)
+        auto zone_ptr = dynamic_cast<const CFertilityZone*>(t.get());
+        if (!zone_ptr)
             continue;
         if (result.empty())
             result.resize(static_cast<std::size_t>(level.m_width * level.m_height));
         for (int y = 0; y < level.m_height; ++y)
             for (int x = 0; x < level.m_width; ++x)
-                if (zone->contains({x, y})) {
+                if (zone_ptr->contains({x, y})) {
                     auto& value = result[cell(level, x, y)];
-                    value = std::min(24, value + zone->m_bonus);
+                    value = std::min(24, value + zone_ptr->m_bonus);
                 }
     }
     return result;
@@ -51,14 +51,14 @@ Grid grid(const CLevel& level) {
     std::unordered_set<const CFertilityZone*> zones;
     for (const auto& t : level.m_terrain) {
         require(t && inside(level, t->m_x, t->m_y), "invalid terrain coordinate");
-        if (auto zone = dynamic_cast<const CFertilityZone*>(t.get())) {
-            validate_zone(level, *zone);
-            require(zones.insert(zone).second && zones.size() <= 32,
+        if (auto zone_ptr = dynamic_cast<const CFertilityZone*>(t.get())) {
+            validate_zone(level, *zone_ptr);
+            require(zones.insert(zone_ptr).second && zones.size() <= 32,
                     "duplicate or too many fertility zones");
             continue;
         }
-        if (auto wall = dynamic_cast<CWall*>(t.get()))
-            require(wall->m_wallType && wall->m_hp > 0 && wall->m_hp <= wall->m_wallType->m_maxHp,
+        if (auto wall_ptr = dynamic_cast<CWall*>(t.get()))
+            require(wall_ptr->m_wallType && wall_ptr->m_hp > 0 && wall_ptr->m_hp <= wall_ptr->m_wallType->m_maxHp,
                     "invalid wall type or HP");
         auto& slot = result[cell(level, t->m_x, t->m_y)];
         require(!slot, "duplicate terrain cell");
@@ -66,9 +66,9 @@ Grid grid(const CLevel& level) {
     }
     return result;
 }
-bool open(const Grid& terrain, int index, const LivingRef* type) {
-    if (auto wall = dynamic_cast<CWall*>(terrain[index]); wall && type)
-        return wall->permits(*type);
+bool open(const Grid& terrain, int index, const LivingRef* type_ptr) {
+    if (auto wall_ptr = dynamic_cast<CWall*>(terrain[index]); wall_ptr && type_ptr)
+        return wall_ptr->permits(*type_ptr);
     return !terrain[index] || !terrain[index]->solid();
 }
 void validate(const CLevel& level) {
@@ -88,19 +88,19 @@ CBaseline baseline_from(const CLevel& level) {
         CTerrainSpec record;
         record.m_x = t->m_x;
         record.m_y = t->m_y;
-        if (auto wall = dynamic_cast<const CWall*>(t.get())) {
+        if (auto wall_ptr = dynamic_cast<const CWall*>(t.get())) {
             record.m_kind = 0;
-            record.m_parameter = wall->m_hp;
-            record.setType(wall->m_wallType.index());
-        } else if (auto food = dynamic_cast<const CFood*>(t.get())) {
+            record.m_parameter = wall_ptr->m_hp;
+            record.setType(wall_ptr->m_wallType.index());
+        } else if (auto food_ptr = dynamic_cast<const CFood*>(t.get())) {
             record.m_kind = 1;
-            record.m_parameter = food->m_nutrition;
-        } else if (auto hazard = dynamic_cast<const CHazard*>(t.get())) {
+            record.m_parameter = food_ptr->m_nutrition;
+        } else if (auto hazard_ptr = dynamic_cast<const CHazard*>(t.get())) {
             record.m_kind = 2;
-            record.m_parameter = hazard->m_damage;
-        } else if (auto spring = dynamic_cast<const CSpring*>(t.get())) {
+            record.m_parameter = hazard_ptr->m_damage;
+        } else if (auto spring_ptr = dynamic_cast<const CSpring*>(t.get())) {
             record.m_kind = 3;
-            record.m_parameter = spring->m_healing;
+            record.m_parameter = spring_ptr->m_healing;
         } else
             throw std::runtime_error("unknown terrain kind");
         result.m_terrain.push_back(record);
@@ -108,27 +108,27 @@ CBaseline baseline_from(const CLevel& level) {
     return result;
 }
 std::shared_ptr<CLevel> materialize(const CBaseline& baseline) {
-    auto level = memory::make_shared<CLevel>();
-    static_cast<CLevelSettings&>(*level) = baseline;
+    auto level_ptr = memory::make_shared<CLevel>();
+    static_cast<CLevelSettings&>(*level_ptr) = baseline;
     for (const auto& record : baseline.m_terrain) {
         require(record.m_kind >= 0 && record.m_kind <= 3, "invalid terrain kind");
         if (record.m_kind == 0) {
             require(bool(record.m_wallType), "wall requires a prototype");
-            auto wall = place<CWall>(*level, record.m_x, record.m_y);
-            wall->setType(record.m_wallType.index());
-            wall->m_hp = record.m_parameter;
+            auto wall_ptr = place<CWall>(*level_ptr, record.m_x, record.m_y);
+            wall_ptr->setType(record.m_wallType.index());
+            wall_ptr->m_hp = record.m_parameter;
         } else {
             require(!record.m_wallType && record.m_parameter >= 1 && record.m_parameter <= 30,
                     "invalid non-wall terrain parameter");
             if (record.m_kind == 1)
-                place<CFood>(*level, record.m_x, record.m_y)->m_nutrition = record.m_parameter;
+                place<CFood>(*level_ptr, record.m_x, record.m_y)->m_nutrition = record.m_parameter;
             if (record.m_kind == 2)
-                place<CHazard>(*level, record.m_x, record.m_y)->m_damage = record.m_parameter;
+                place<CHazard>(*level_ptr, record.m_x, record.m_y)->m_damage = record.m_parameter;
             if (record.m_kind == 3)
-                place<CSpring>(*level, record.m_x, record.m_y)->m_healing = record.m_parameter;
+                place<CSpring>(*level_ptr, record.m_x, record.m_y)->m_healing = record.m_parameter;
         }
     }
-    validate(*level);
-    return level;
+    validate(*level_ptr);
+    return level_ptr;
 }
 } // namespace alife

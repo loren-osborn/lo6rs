@@ -13,20 +13,20 @@ namespace alife {
 using JavaScriptEngine = lo6rs::scripting::CNodeEngine;
 // Each Node CLI process executes exactly one ALife command. The launcher
 // supplies a fresh realm for every adapter; no engine is stored globally.
-extern thread_local napi_env command_env;
-extern thread_local napi_value realm_factory;
+extern thread_local napi_env g_pCommandEnv;
+extern thread_local napi_value g_pRealmFactory;
 inline std::shared_ptr<JavaScriptEngine>
 make_javascript_engine(lo6rs::scripting::CSession& session) {
     auto check = [](napi_status status) {
         if (status != napi_ok)
             throw std::runtime_error("Node realm factory failed");
     };
-    napi_value global{}, pair{}, realm{}, evaluator{};
-    check(napi_get_global(command_env, &global));
-    check(napi_call_function(command_env, global, realm_factory, 0, nullptr, &pair));
-    check(napi_get_element(command_env, pair, 0, &realm));
-    check(napi_get_element(command_env, pair, 1, &evaluator));
-    return std::make_shared<JavaScriptEngine>(command_env, realm, evaluator, session);
+    napi_value global_ptr{}, pair_ptr{}, realm_ptr{}, evaluator_ptr{};
+    check(napi_get_global(g_pCommandEnv, &global_ptr));
+    check(napi_call_function(g_pCommandEnv, global_ptr, g_pRealmFactory, 0, nullptr, &pair_ptr));
+    check(napi_get_element(g_pCommandEnv, pair_ptr, 0, &realm_ptr));
+    check(napi_get_element(g_pCommandEnv, pair_ptr, 1, &evaluator_ptr));
+    return std::make_shared<JavaScriptEngine>(g_pCommandEnv, realm_ptr, evaluator_ptr, session);
 }
 #else
 #ifdef LO6RS_ALIFE_LUA

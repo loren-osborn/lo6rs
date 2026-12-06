@@ -10,9 +10,9 @@ namespace alife {
 template <typename World>
 std::shared_ptr<World> reproductive_demo(std::uint32_t seed, ReproductionMode mode,
                                          int transition_rate) {
-    auto base = evolving_trail_demo(seed);
+    auto base_ptr = evolving_trail_demo(seed);
     auto game = memory::make_shared<World>();
-    static_cast<CTrailGame&>(*game) = *base;
+    static_cast<CTrailGame&>(*game) = *base_ptr;
     game->m_pLevel->m_title = "Reproductive ecology";
     game->m_baseline.m_title = game->m_pLevel->m_title;
     game->m_transitionPerMillion = transition_rate;
@@ -20,17 +20,17 @@ std::shared_ptr<World> reproductive_demo(std::uint32_t seed, ReproductionMode mo
     for (auto& c : game->m_creatures) {
         if (hunter(*c))
             continue;
-        auto individual = std::dynamic_pointer_cast<CReproductiveCreature>(
+        auto individual_ptr = std::dynamic_pointer_cast<CReproductiveCreature>(
             create(false, &CReproductiveCreature::staticClassInfo()));
-        static_cast<CEvolvingTrailCreature&>(*individual) =
+        static_cast<CEvolvingTrailCreature&>(*individual_ptr) =
             dynamic_cast<const CEvolvingTrailCreature&>(*c);
-        individual->m_reproductionMode = mode;
-        individual->m_matingType = individual->m_id % 2 ? MatingType::A : MatingType::B;
-        for (auto& allele : individual->m_matingResponse)
+        individual_ptr->m_reproductionMode = mode;
+        individual_ptr->m_matingType = individual_ptr->m_id % 2 ? MatingType::A : MatingType::B;
+        for (auto& allele : individual_ptr->m_matingResponse)
             allele = random(game->m_rng, 4);
-        for (auto& allele : individual->m_matingEmission)
+        for (auto& allele : individual_ptr->m_matingEmission)
             allele = random(game->m_rng, 4);
-        c = std::move(individual);
+        c = std::move(individual_ptr);
     }
     game->m_pTracked = game->m_creatures.front();
     validate(*game);

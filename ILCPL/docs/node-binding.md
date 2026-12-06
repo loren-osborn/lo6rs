@@ -29,11 +29,11 @@ should propagate the failure through Node's exception/error mechanism.
 // Within an addon initialization function, after checking binding creation:
 auto function = ilcpl::CFunction::bind<&add>(types);
 auto callable = ilcpl::make_callable([function](std::span<const ilcpl::BoundaryValue> args,
-                                              std::pmr::memory_resource* resource) {
-    return function.invoke(args, {}, resource);
+                                              std::pmr::memory_resource* resource_ptr) {
+    return function.invoke(args, {}, resource_ptr);
 });
-napi_value exported{};
-if (!binding->write(ilcpl::BoundaryValue{callable}, exported)) {
+napi_value exported_ptr{};
+if (!binding_ptr->write(ilcpl::BoundaryValue{callable}, exported_ptr)) {
     // Report the binding failure instead of publishing an invalid value.
     return nullptr;
 }

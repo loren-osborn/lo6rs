@@ -4,12 +4,12 @@
 #include <random>
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-#define CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                                 \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                                \
     do {                                                                                           \
         bool caught_bool = false;                                                                       \
         try {                                                                                      \
@@ -17,7 +17,7 @@ using namespace lo6rs::serialization;
         } catch (const std::exception&) {                                                          \
             caught_bool = true;                                                                         \
         }                                                                                          \
-        CHECK(caught_bool);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                                             \
     } while (false)
 struct CRecord : CObject {
     std::int32_t m_number = 0x12345678;
@@ -41,20 +41,20 @@ public:
 };
 int main() {
     try {
-        CHECK(formats().front() == &format<CText>());
-        CHECK(format<CText>().m_pSequenceHasItem && format<CText>().m_pTreeClassRead &&
+        LO6RS_TEST_CHECK(formats().front() == &format<CText>());
+        LO6RS_TEST_CHECK(format<CText>().m_pSequenceHasItem && format<CText>().m_pTreeClassRead &&
               format<CText>().m_pInlineGraph && format<CText>().m_bNamedEnumerations);
         CRecord r;
         std::ostringstream text, bin, wire;
         write_object(text, r, format<CText>());
         write_object(bin, r, format<CBinary>());
         write_object(wire, r, format<CWire>());
-        CHECK(text.str() == "{\n    \"Number\" = 305419896;\n    \"Flag\" = true;\n    \"Name\" = "
+        LO6RS_TEST_CHECK(text.str() == "{\n    \"Number\" = 305419896;\n    \"Flag\" = true;\n    \"Name\" = "
                             "\"A\\n\\\"B\";\n}");
-        CHECK(bin.str() == std::string("\x78\x56\x34\x12\x01\x04\x00\x00\x00"
+        LO6RS_TEST_CHECK(bin.str() == std::string("\x78\x56\x34\x12\x01\x04\x00\x00\x00"
                                        "A\n\"B",
                                        13));
-        CHECK(wire.str() == std::string("\xf0\xd9\xa2\xa3\x02\x01\x04"
+        LO6RS_TEST_CHECK(wire.str() == std::string("\xf0\xd9\xa2\xa3\x02\x01\x04"
                                         "A\n\"B",
                                         11));
         for (auto f_ptr : formats()) {
@@ -65,7 +65,7 @@ int main() {
             CRecord d;
             d.m_number = 0;
             read_object(in, d, *f_ptr);
-            CHECK(d.m_number == r.m_number && d.m_name == r.m_name && d.m_bFlag);
+            LO6RS_TEST_CHECK(d.m_number == r.m_number && d.m_name == r.m_name && d.m_bFlag);
         }
         CContext c;
         std::mt19937_64 rng(82);
@@ -75,32 +75,32 @@ int main() {
             CCodec<std::int64_t, CBinary>::write(b, n, c);
             CCodec<std::int64_t, CWire>::write(w, n, c);
             CCodec<std::int64_t, CText>::write(t, n, c);
-            CHECK(CCodec<std::int64_t, CBinary>::read(b, c) == n);
-            CHECK(CCodec<std::int64_t, CWire>::read(w, c) == n);
-            CHECK(CCodec<std::int64_t, CText>::read(t, c) == n);
+            LO6RS_TEST_CHECK(CCodec<std::int64_t, CBinary>::read(b, c) == n);
+            LO6RS_TEST_CHECK(CCodec<std::int64_t, CWire>::read(w, c) == n);
+            LO6RS_TEST_CHECK(CCodec<std::int64_t, CText>::read(t, c) == n);
         }
         for (auto n : {INT64_MIN, INT64_MAX, std::int64_t(-1), std::int64_t(0), std::int64_t(1)}) {
             std::stringstream w;
             CCodec<std::int64_t, CWire>::write(w, n, c);
-            CHECK(CCodec<std::int64_t, CWire>::read(w, c) == n);
+            LO6RS_TEST_CHECK(CCodec<std::int64_t, CWire>::read(w, c) == n);
         }
         std::istringstream bad_var(std::string("\x80\x00", 2));
-        THROWS(CCodec<std::uint32_t, CWire>::read(bad_var, c));
+        LO6RS_TEST_THROWS(CCodec<std::uint32_t, CWire>::read(bad_var, c));
         std::istringstream overflow(std::string("\xff\xff\xff\xff\x1f", 5));
-        THROWS(CCodec<std::uint32_t, CWire>::read(overflow, c));
+        LO6RS_TEST_THROWS(CCodec<std::uint32_t, CWire>::read(overflow, c));
         std::istringstream truncated(std::string("\x80", 1));
-        THROWS(CCodec<std::uint32_t, CWire>::read(truncated, c));
+        LO6RS_TEST_THROWS(CCodec<std::uint32_t, CWire>::read(truncated, c));
         std::istringstream bad_bool(std::string("\x02", 1));
-        THROWS(CCodec<bool, CBinary>::read(bad_bool, c));
+        LO6RS_TEST_THROWS(CCodec<bool, CBinary>::read(bad_bool, c));
         CContext limited;
         limited.m_maxString = 2;
         std::stringstream big;
         CCodec<std::string, CWire>::write(big, "abc", c);
-        THROWS(CCodec<std::string, CWire>::read(big, limited));
+        LO6RS_TEST_THROWS(CCodec<std::string, CWire>::read(big, limited));
         std::istringstream bad_escape("\"a\\q\"");
-        THROWS(CCodec<std::string, CText>::read(bad_escape, c));
+        LO6RS_TEST_THROWS(CCodec<std::string, CText>::read(bad_escape, c));
         std::istringstream bad_number("9223372036854775808");
-        THROWS(CCodec<std::int64_t, CText>::read(bad_number, c));
+        LO6RS_TEST_THROWS(CCodec<std::int64_t, CText>::read(bad_number, c));
         std::cout << "formats: PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

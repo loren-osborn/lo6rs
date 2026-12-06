@@ -11,7 +11,7 @@ void cancel_failure();
 
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-#define CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                                 \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
@@ -28,29 +28,29 @@ struct CTestNode : CObject {
 // Sweep every allocation, not a particular implementation's node/bucket order.
 template <class Object> void binding_failure_sweep(Object& target) {
     CTestNode existing, observer;
-    bool succeeded = false;
+    bool succeeded_bool = false;
     std::size_t failures = 0;
-    for (std::size_t n = 0; n < 32 && !succeeded; ++n) {
+    for (std::size_t n = 0; n < 32 && !succeeded_bool; ++n) {
         const auto before = probe::outstanding();
         {
             CContext c;
             c.bind("existing", existing);
             c.bind("observer", std::as_const(observer));
             auto check_existing = [&] {
-                CHECK(c.m_objects.at("existing") == &existing);
-                CHECK(c.m_constObjects.at("observer") == &observer);
-                CHECK(c.m_objectIds.at(&existing) == "existing");
-                CHECK(c.m_objectIds.at(&observer) == "observer");
+                LO6RS_TEST_CHECK(c.m_objects.at("existing") == &existing);
+                LO6RS_TEST_CHECK(c.m_constObjects.at("observer") == &observer);
+                LO6RS_TEST_CHECK(c.m_objectIds.at(&existing) == "existing");
+                LO6RS_TEST_CHECK(c.m_objectIds.at(&observer) == "observer");
             };
             auto check_target = [&] {
                 check_existing();
-                CHECK(c.m_objectIds.size() == 3 && c.m_objectIds.at(&target) == "target");
+                LO6RS_TEST_CHECK(c.m_objectIds.size() == 3 && c.m_objectIds.at(&target) == "target");
                 if constexpr (std::is_const_v<Object>) {
-                    CHECK(c.m_objects.size() == 1 && c.m_constObjects.size() == 2);
-                    CHECK(c.m_constObjects.at("target") == &target);
+                    LO6RS_TEST_CHECK(c.m_objects.size() == 1 && c.m_constObjects.size() == 2);
+                    LO6RS_TEST_CHECK(c.m_constObjects.at("target") == &target);
                 } else {
-                    CHECK(c.m_objects.size() == 2 && c.m_constObjects.size() == 1);
-                    CHECK(c.m_objects.at("target") == &target);
+                    LO6RS_TEST_CHECK(c.m_objects.size() == 2 && c.m_constObjects.size() == 1);
+                    LO6RS_TEST_CHECK(c.m_objects.at("target") == &target);
                 }
             };
             probe::fail_after(n);
@@ -58,23 +58,23 @@ template <class Object> void binding_failure_sweep(Object& target) {
                 c.bind("target", target);
                 probe::cancel_failure();
                 check_target();
-                succeeded = true;
+                succeeded_bool = true;
             } catch (const std::bad_alloc&) {
                 probe::cancel_failure();
                 ++failures;
                 check_existing();
-                CHECK(c.m_objects.size() == 1 && c.m_constObjects.size() == 1 &&
+                LO6RS_TEST_CHECK(c.m_objects.size() == 1 && c.m_constObjects.size() == 1 &&
                       c.m_objectIds.size() == 2);
-                CHECK(!c.m_objects.contains("target") && !c.m_constObjects.contains("target") &&
+                LO6RS_TEST_CHECK(!c.m_objects.contains("target") && !c.m_constObjects.contains("target") &&
                       !c.m_objectIds.contains(&target));
                 // In particular, a failure must not poison a later retry.
                 c.bind("target", target);
                 check_target();
             }
         }
-        CHECK(probe::outstanding() == before);
+        LO6RS_TEST_CHECK(probe::outstanding() == before);
     }
-    CHECK(succeeded && failures > 0);
+    LO6RS_TEST_CHECK(succeeded_bool && failures > 0);
 }
 
 static void invalid_bindings() {
@@ -82,15 +82,15 @@ static void invalid_bindings() {
     CContext c;
     c.bind("a", a);
     auto reject = [&](std::string id, auto& obj) {
-        bool rejected = false;
+        bool rejected_bool = false;
         try {
             c.bind(std::move(id), obj);
         } catch (const CError&) {
-            rejected = true;
+            rejected_bool = true;
         }
-        CHECK(rejected);
-        CHECK(c.m_objects.size() == 1 && c.m_constObjects.empty() && c.m_objectIds.size() == 1);
-        CHECK(c.m_objects.at("a") == &a && c.m_objectIds.at(&a) == "a");
+        LO6RS_TEST_CHECK(rejected_bool);
+        LO6RS_TEST_CHECK(c.m_objects.size() == 1 && c.m_constObjects.empty() && c.m_objectIds.size() == 1);
+        LO6RS_TEST_CHECK(c.m_objects.at("a") == &a && c.m_objectIds.at(&a) == "a");
     };
     reject("", b);
     reject("", std::as_const(b));
@@ -105,33 +105,33 @@ static void invalid_bindings() {
 static void traversal_failure_sweep() {
     using namespace lo6rs::serialization::detail;
     CTestNode existing, target;
-    bool succeeded = false;
+    bool succeeded_bool = false;
     std::size_t failures = 0;
-    for (std::size_t n = 0; n < 32 && !succeeded; ++n) {
+    for (std::size_t n = 0; n < 32 && !succeeded_bool; ++n) {
         const auto before = probe::outstanding();
         {
             CObjectWriteTraversal graph(TraversalTopology::GRAPH);
             graph.retainIdentity(existing, "existing");
-            CHECK(graph.beginDefinition(existing, 2));
+            LO6RS_TEST_CHECK(graph.beginDefinition(existing, 2));
             probe::fail_after(n);
             try {
                 graph.retainIdentity(target, "target");
                 probe::cancel_failure();
-                succeeded = true;
+                succeeded_bool = true;
             } catch (const std::bad_alloc&) {
                 probe::cancel_failure();
                 ++failures;
-                CHECK(graph.nodeCount() == 1 && &graph.node(0) == &existing);
-                CHECK(graph.identity(0) == "existing");
+                LO6RS_TEST_CHECK(graph.nodeCount() == 1 && &graph.node(0) == &existing);
+                LO6RS_TEST_CHECK(graph.identity(0) == "existing");
                 graph.retainIdentity(target, "target");
             }
-            CHECK(graph.nodeCount() == 2 && &graph.node(1) == &target);
-            CHECK(graph.identity(1) == "target" && graph.beginDefinition(target, 2));
-            CHECK(!graph.beginDefinition(existing, 2));
+            LO6RS_TEST_CHECK(graph.nodeCount() == 2 && &graph.node(1) == &target);
+            LO6RS_TEST_CHECK(graph.identity(1) == "target" && graph.beginDefinition(target, 2));
+            LO6RS_TEST_CHECK(!graph.beginDefinition(existing, 2));
         }
-        CHECK(probe::outstanding() == before);
+        LO6RS_TEST_CHECK(probe::outstanding() == before);
     }
-    CHECK(succeeded && failures > 0);
+    LO6RS_TEST_CHECK(succeeded_bool && failures > 0);
 }
 
 int main() {

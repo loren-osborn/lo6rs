@@ -8,27 +8,27 @@
 
 namespace alife {
 std::shared_ptr<CEvolutionExperiment> experiment_demo() {
-    auto experiment = memory::make_shared<CEvolutionExperiment>();
-    auto seed = genome_demo();
-    const auto checkpoint = encode(*seed, format<CBinary>(), false);
-    const auto& founder = dynamic_cast<const CGeneticCreature&>(*seed->m_creatures.front());
-    experiment->m_archive.emplace("original", founder.m_genome);
+    auto experiment_ptr = memory::make_shared<CEvolutionExperiment>();
+    auto seed_ptr = genome_demo();
+    const auto checkpoint = encode(*seed_ptr, format<CBinary>(), false);
+    const auto& founder = dynamic_cast<const CGeneticCreature&>(*seed_ptr->m_creatures.front());
+    experiment_ptr->m_archive.emplace("original", founder.m_genome);
     for (const auto& name : {"control", "mutation", "selected"}) {
         std::istringstream input(checkpoint);
-        auto world = decode<CGame>(input, format<CBinary>(), false);
-        world->m_pLevel->m_mutationRate = std::string_view(name) == "mutation" ? 100 : 0;
+        auto world_ptr = decode<CGame>(input, format<CBinary>(), false);
+        world_ptr->m_pLevel->m_mutationRate = std::string_view(name) == "mutation" ? 100 : 0;
         if (std::string_view(name) == "selected") {
-            auto& genetic = dynamic_cast<CGeneticCreature&>(*world->m_creatures.front());
+            auto& genetic = dynamic_cast<CGeneticCreature&>(*world_ptr->m_creatures.front());
             genetic.m_genome.m_loci.at("thrift") = {-1, -1};
-            experiment->m_pSelected = world;
+            experiment_ptr->m_pSelected = world_ptr;
         }
-        experiment->m_worlds.emplace(name, std::move(world));
+        experiment_ptr->m_worlds.emplace(name, std::move(world_ptr));
     }
-    return experiment;
+    return experiment_ptr;
 }
 void validate_experiment(const CEvolutionExperiment& experiment) {
     std::unordered_set<const CObject*> identities;
-    bool selected_found = false;
+    bool selected_found_bool = false;
     for (const auto& [name, world] : experiment.m_worlds) {
         require(!name.empty() && world, "invalid experiment branch");
         validate(*world);
@@ -44,14 +44,14 @@ void validate_experiment(const CEvolutionExperiment& experiment) {
         for (const auto& terrain : world->m_baseline.m_terrain)
             require(identities.insert(terrain.get()).second, "shared baseline across branches");
         if (world == experiment.m_pSelected.lock())
-            selected_found = true;
+            selected_found_bool = true;
     }
-    require(selected_found && !experiment.m_archive.empty(),
+    require(selected_found_bool && !experiment.m_archive.empty(),
             "missing experiment selection or archive");
     for (const auto& [name, genome] : experiment.m_archive) {
         require(!name.empty() && genome.m_loci.contains("thrift"), "invalid archived genome");
-        for (auto p : CGenome::staticClassInfo().properties())
-            p->type().validate(p->address(genome));
+        for (auto p_ptr : CGenome::staticClassInfo().properties())
+            p_ptr->type().validate(p_ptr->address(genome));
     }
 }
 void advance_experiment(CEvolutionExperiment& experiment, int generations) {

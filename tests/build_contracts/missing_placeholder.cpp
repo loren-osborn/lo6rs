@@ -4,15 +4,15 @@ struct CBase : CObject {
     LO6RS_DECLARE_CLASS(CBase, CObject);
 };
 struct CHolder : CObject {
-    std::shared_ptr<CBase> value;
+    std::shared_ptr<CBase> m_pValue;
     LO6RS_DECLARE_CLASS(CHolder, CObject);
 };
 LO6RS_BEGIN_CLASS_NAMED(CBase, "Base", "Base")
 LO6RS_END_CLASS()
-LO6RS_BEGIN_CLASS_NAMED(CHolder, "Holder", "Holder") LO6RS_PROPERTY(value, "Value", shared_object_type<CBase>());
+LO6RS_BEGIN_CLASS_NAMED(CHolder, "Holder", "Holder") LO6RS_PROPERTY_NAMED(m_pValue, "value", "Value", shared_object_type<CBase>());
 LO6RS_END_CLASS()
 int main() {
-    auto placeholder = CBase::lo6rsMakeUnknown();
+    auto placeholder_ptr = CBase::lo6rsMakeUnknown();
     return CHolder::staticClassInfo().properties().size() != 1 ||
-           !dynamic_cast<CBase*>(placeholder.get());
+           !dynamic_cast<CBase*>(placeholder_ptr.get());
 }

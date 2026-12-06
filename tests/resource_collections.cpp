@@ -2,12 +2,12 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::resources;
-#define CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                                 \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                                \
     do {                                                                                           \
         bool caught_bool = false;                                                                  \
         try {                                                                                      \
@@ -15,7 +15,7 @@ using namespace lo6rs::resources;
         } catch (const std::exception&) {                                                          \
             caught_bool = true;                                                                    \
         }                                                                                          \
-        CHECK(caught_bool);                                                                        \
+        LO6RS_TEST_CHECK(caught_bool);                                                                        \
     } while (false)
 struct CTag {
     using Dependencies = CDependencies<>;
@@ -66,13 +66,13 @@ static void associative_replacement() {
         auto type_ptr = value_type<NestedRefs>();
         auto snapshot = type_ptr->copyValue(&source);
         type_ptr->restoreValue(&target, snapshot);
-        CHECK(target.size() == 1 && target.at("source").front().index() == 0);
-        CHECK(c.count(0) == 3 && c.count(1) == 0);
+        LO6RS_TEST_CHECK(target.size() == 1 && target.at("source").front().index() == 0);
+        LO6RS_TEST_CHECK(c.count(0) == 3 && c.count(1) == 0);
         auto self = type_ptr->copyValue(&target);
         type_ptr->assignValue(&target, self);
-        CHECK(c.count(0) == 4 && c.count(1) == 0);
+        LO6RS_TEST_CHECK(c.count(0) == 4 && c.count(1) == 0);
     }
-    CHECK(c.count(0) == 0 && c.count(1) == 0);
+    LO6RS_TEST_CHECK(c.count(0) == 0 && c.count(1) == 0);
     {
         NamedRefs source, target;
         source.emplace("new", Ref(0));
@@ -80,14 +80,14 @@ static void associative_replacement() {
         auto type_ptr = unordered_map_type<std::string, Ref>(string_type(), resource_index_type<Ref>());
         auto snapshot = type_ptr->copyValue(&source);
         type_ptr->assignValue(&target, snapshot);
-        CHECK(target.size() == 1 && target.at("new").index() == 0);
-        CHECK(c.count(0) == 3 && c.count(1) == 0);
+        LO6RS_TEST_CHECK(target.size() == 1 && target.at("new").index() == 0);
+        LO6RS_TEST_CHECK(c.count(0) == 3 && c.count(1) == 0);
         // Exercise the instantiated base path as well as the descriptor override.
         const auto& native = dynamic_cast<const CNativeType<NamedRefs>&>(*type_ptr);
         native.CNativeType<NamedRefs>::restoreValue(&target, snapshot);
-        CHECK(c.count(0) == 3 && c.count(1) == 0);
+        LO6RS_TEST_CHECK(c.count(0) == 3 && c.count(1) == 0);
     }
-    CHECK(c.count(0) == 0 && c.count(1) == 0);
+    LO6RS_TEST_CHECK(c.count(0) == 0 && c.count(1) == 0);
     {
         std::pmr::monotonic_buffer_resource first;
         CFailingResource second;
@@ -97,17 +97,17 @@ static void associative_replacement() {
         auto type_ptr = value_type<PmrNamedRefs>();
         auto snapshot = type_ptr->copyValue(&source);
         type_ptr->restoreValue(&target, snapshot);
-        CHECK(target.get_allocator().resource() == &second && target.at(7).index() == 0);
-        CHECK(c.count(0) == 3 && c.count(1) == 0);
+        LO6RS_TEST_CHECK(target.get_allocator().resource() == &second && target.at(7).index() == 0);
+        LO6RS_TEST_CHECK(c.count(0) == 3 && c.count(1) == 0);
         for (auto f_ptr : serialization::formats()) {
             std::stringstream bytes;
             type_ptr->write(bytes, &source, *f_ptr, {});
             type_ptr->read(bytes, &target, *f_ptr, {});
-            CHECK(target.get_allocator().resource() == &second && target.at(7).index() == 0);
-            CHECK(c.count(0) == 3 && c.count(1) == 0);
+            LO6RS_TEST_CHECK(target.get_allocator().resource() == &second && target.at(7).index() == 0);
+            LO6RS_TEST_CHECK(c.count(0) == 3 && c.count(1) == 0);
         }
-        THROWS(type_ptr->restoreValue(&target, memory::any(42)));
-        CHECK(target.at(7).index() == 0 && c.count(0) == 3);
+        LO6RS_TEST_THROWS(type_ptr->restoreValue(&target, memory::any(42)));
+        LO6RS_TEST_CHECK(target.at(7).index() == 0 && c.count(0) == 3);
         target.clear();
         target.emplace(8, Ref(1));
         second.m_bFail = true;
@@ -117,8 +117,8 @@ static void associative_replacement() {
         } catch (const std::bad_alloc&) {
             rejected_bool = true;
         }
-        CHECK(rejected_bool && target.size() == 1 && target.at(8).index() == 1);
-        CHECK(c.count(0) == 2 && c.count(1) == 1);
+        LO6RS_TEST_CHECK(rejected_bool && target.size() == 1 && target.at(8).index() == 1);
+        LO6RS_TEST_CHECK(c.count(0) == 2 && c.count(1) == 1);
         std::stringstream bytes;
         type_ptr->write(bytes, &source, serialization::format<serialization::CBinary>(), {});
         rejected_bool = false;
@@ -127,13 +127,13 @@ static void associative_replacement() {
         } catch (const std::bad_alloc&) {
             rejected_bool = true;
         }
-        CHECK(rejected_bool && target.size() == 1 && target.at(8).index() == 1);
-        CHECK(c.count(0) == 2 && c.count(1) == 1);
+        LO6RS_TEST_CHECK(rejected_bool && target.size() == 1 && target.at(8).index() == 1);
+        LO6RS_TEST_CHECK(c.count(0) == 2 && c.count(1) == 1);
         second.m_bFail = false;
         type_ptr->restoreValue(&target, snapshot);
-        CHECK(target.at(7).index() == 0 && c.count(0) == 3 && c.count(1) == 0);
+        LO6RS_TEST_CHECK(target.at(7).index() == 0 && c.count(0) == 3 && c.count(1) == 0);
     }
-    CHECK(c.count(0) == 0 && c.count(1) == 0);
+    LO6RS_TEST_CHECK(c.count(0) == 0 && c.count(1) == 0);
 }
 
 struct CTestObject : CObject {
@@ -161,41 +161,41 @@ int main() {
         });
         c.seal();
         associative_replacement();
-        CHECK(loads == 0);
+        LO6RS_TEST_CHECK(loads == 0);
         {
             CTestObject a;
             a.m_refs.emplace_back(0);
             a.m_refs.emplace_back(1);
             a.m_pair[0].trySet(0, [](auto&, int, int) {});
             a.m_maybe.emplace(1);
-            CHECK(c.count(0) == 2 && c.count(1) == 2 && loads == 0);
+            LO6RS_TEST_CHECK(c.count(0) == 2 && c.count(1) == 2 && loads == 0);
             for (auto f_ptr : serialization::formats()) {
                 std::stringstream stream;
                 serialization::write_object(stream, a, *f_ptr);
                 CTestObject b;
                 serialization::read_object(stream, b, *f_ptr);
-                CHECK(b.m_refs[0].index() == 0 && b.m_refs[1].index() == 1 && b.m_pair[0].index() == 0 &&
+                LO6RS_TEST_CHECK(b.m_refs[0].index() == 0 && b.m_refs[1].index() == 1 && b.m_pair[0].index() == 0 &&
                       b.m_maybe->index() == 1);
-                CHECK(c.count(0) == 4 && c.count(1) == 4 && loads == 0);
+                LO6RS_TEST_CHECK(c.count(0) == 4 && c.count(1) == 4 && loads == 0);
             }
             {
                 editor::CSession s;
                 s.select(a);
                 s.editText("refs", R"(["B";"B";])");
-                CHECK(a.m_refs[0].index() == 1 && a.m_refs[1].index() == 1);
-                CHECK(s.undo() && a.m_refs[0].index() == 0);
+                LO6RS_TEST_CHECK(a.m_refs[0].index() == 1 && a.m_refs[1].index() == 1);
+                LO6RS_TEST_CHECK(s.undo() && a.m_refs[0].index() == 0);
                 s.editText("pair", R"(["B";"A";])");
-                CHECK(a.m_pair[0].index() == 1 && a.m_pair[1].index() == 0);
-                CHECK(s.undo() && !a.m_pair[1]);
+                LO6RS_TEST_CHECK(a.m_pair[0].index() == 1 && a.m_pair[1].index() == 0);
+                LO6RS_TEST_CHECK(s.undo() && !a.m_pair[1]);
                 s.editText("maybe", "[]");
-                CHECK(!a.m_maybe);
-                CHECK(s.undo() && a.m_maybe->index() == 1);
-                THROWS(s.editText("refs", R"(["missing";])"));
-                CHECK(a.m_refs[0].index() == 0);
+                LO6RS_TEST_CHECK(!a.m_maybe);
+                LO6RS_TEST_CHECK(s.undo() && a.m_maybe->index() == 1);
+                LO6RS_TEST_THROWS(s.editText("refs", R"(["missing";])"));
+                LO6RS_TEST_CHECK(a.m_refs[0].index() == 0);
             }
-            CHECK(c.count(0) == 2 && c.count(1) == 2 && loads == 0);
+            LO6RS_TEST_CHECK(c.count(0) == 2 && c.count(1) == 2 && loads == 0);
         }
-        CHECK(c.count(0) == 0 && c.count(1) == 0 && loads == 0);
+        LO6RS_TEST_CHECK(c.count(0) == 0 && c.count(1) == 0 && loads == 0);
         std::cout << "resource collections PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

@@ -1,5 +1,7 @@
 # Understandability continuation ledger
 
+> Historical record: native identifiers in older examples and quoted findings refer to the source revision being discussed. For current C++ spellings, see the [shared coding standard](coding-style.md) and current API guides. Persistent file and script names are unchanged by the C++ naming migration.
+
 This is the active progress record for the owner-authorized, incremental
 understandability pass. Read it before continuing the work. The earlier
 [Codex checkpoint](understandability-pass-2026-11-29.md) is historical evidence,

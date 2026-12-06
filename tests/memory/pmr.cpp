@@ -11,7 +11,7 @@ bool owns(const void*);
 unsigned line();
 const char* file();
 } // namespace probe
-#define CHECK(x)                                                                                   \
+#define LO6RS_TEST_CHECK(x)                                                                                   \
     do {                                                                                           \
         if (!(x))                                                                                  \
             throw std::runtime_error(#x);                                                          \
@@ -27,14 +27,14 @@ struct CLateAllocation {
             std::abort();
     }
 };
-static CLateAllocation late;
+static CLateAllocation g_late;
 // This object's allocation and destruction occur outside main().
-static std::pmr::string startup(300, 's', memory::resource());
+static std::pmr::string g_startup(300, 's', memory::resource());
 struct CDefaultGuard {
-    std::pmr::memory_resource* previous =
+    std::pmr::memory_resource* m_pPrevious =
         std::pmr::set_default_resource(std::pmr::null_memory_resource());
     ~CDefaultGuard() {
-        std::pmr::set_default_resource(previous);
+        std::pmr::set_default_resource(m_pPrevious);
     }
 };
 struct CAlternateString : CText {
@@ -63,33 +63,33 @@ template <> struct CCodec<std::string, CSpecializedString> {
 };
 } // namespace lo6rs::serialization
 struct CLimitedString : CNativeType<std::pmr::string> {
-    void validate(const void* p) const override {
-        if (static_cast<const std::pmr::string*>(p)->size() > 20)
+    void validate(const void* p_ptr) const override {
+        if (static_cast<const std::pmr::string*>(p_ptr)->size() > 20)
             throw std::out_of_range("string too long");
     }
 };
 struct alignas(128) CAligned {
-    int value = 9;
+    int m_value = 9;
 };
 struct CPmrSequence : CObject {
-    std::pmr::vector<std::pmr::string> texts{memory::resource()};
+    std::pmr::vector<std::pmr::string> m_texts{memory::resource()};
     LO6RS_DECLARE_CLASS(CPmrSequence, CObject);
 };
 LO6RS_BEGIN_CLASS_NAMED(CPmrSequence, "PmrSequence", "PMR sequence")
-LO6RS_PROPERTY(texts, "Texts",
+LO6RS_PROPERTY_NAMED(m_texts, "texts", "Texts",
                (sequence_type<std::pmr::string, std::pmr::polymorphic_allocator<std::pmr::string>>(
                    value_type<std::pmr::string>())));
 LO6RS_END_CLASS()
 struct CTextObject : CObject {
-    memory::String text;
-    std::pmr::string pmr{memory::resource()};
-    std::string ordinary;
+    memory::String m_text;
+    std::pmr::string m_pmr{memory::resource()};
+    std::string m_ordinary;
     LO6RS_DECLARE_CLASS(CTextObject, CObject);
 };
 LO6RS_BEGIN_CLASS_NAMED(CTextObject, "TextObject", "Text object")
-LO6RS_PROPERTY(text, "Text", value_type<memory::String>());
-LO6RS_PROPERTY(pmr, "PMR", value_type<std::pmr::string>());
-LO6RS_PROPERTY(ordinary, "Ordinary", string_type());
+LO6RS_PROPERTY_NAMED(m_text, "text", "Text", value_type<memory::String>());
+LO6RS_PROPERTY_NAMED(m_pmr, "pmr", "PMR", value_type<std::pmr::string>());
+LO6RS_PROPERTY_NAMED(m_ordinary, "ordinary", "Ordinary", string_type());
 LO6RS_END_CLASS()
 static std::string sample() {
     std::string s(300, 'x');
@@ -107,84 +107,84 @@ template <class F> void codec_case(std::string_view test) {
     CCodec<std::string, F>::write(ordinary, s, {});
     CCodec<memory::String, F>::write(managed, text, {});
     CCodec<std::pmr::string, F>::write(pmr, p, {});
-    CHECK(ordinary.str() == managed.str() && managed.str() == pmr.str());
+    LO6RS_TEST_CHECK(ordinary.str() == managed.str() && managed.str() == pmr.str());
     if (test == "roundtrip") {
         CDefaultGuard guard;
         auto a = CCodec<memory::String, F>::read(managed, {});
         auto b = CCodec<std::pmr::string, F>::read(pmr, {});
-        CHECK(std::string_view(a) == s && std::string_view(b) == s && probe::owns(a.data()) &&
+        LO6RS_TEST_CHECK(std::string_view(a) == s && std::string_view(b) == s && probe::owns(a.data()) &&
               probe::owns(b.data()));
-        CHECK(b.get_allocator().resource() == memory::resource());
+        LO6RS_TEST_CHECK(b.get_allocator().resource() == memory::resource());
     } else if (test == "limit") {
         CContext c;
         c.m_maxString = s.size() - 1;
-        bool a = false, b = false;
+        bool a_bool = false, b_bool = false;
         try {
             (void)CCodec<memory::String, F>::read(managed, c);
         } catch (const CError&) {
-            a = true;
+            a_bool = true;
         }
         try {
             (void)CCodec<std::pmr::string, F>::read(pmr, c);
         } catch (const CError&) {
-            b = true;
+            b_bool = true;
         }
-        CHECK(a && b);
+        LO6RS_TEST_CHECK(a_bool && b_bool);
     } else if (test == "truncated") {
         auto data = pmr.str();
         data.pop_back();
         std::stringstream input(data);
         auto before = probe::outstanding();
-        bool rejected = false;
+        bool rejected_bool = false;
         try {
             (void)CCodec<std::pmr::string, F>::read(input, {});
         } catch (const CError&) {
-            rejected = true;
+            rejected_bool = true;
         }
-        CHECK(rejected && probe::outstanding() == before);
+        LO6RS_TEST_CHECK(rejected_bool && probe::outstanding() == before);
     } else if (test == "failure") {
         auto before = probe::outstanding();
         probe::fail();
-        bool a = false;
+        bool a_bool = false;
         try {
             (void)CCodec<std::pmr::string, F>::read(pmr, {});
         } catch (const std::bad_alloc&) {
-            a = true;
+            a_bool = true;
         }
-        CHECK(a && probe::outstanding() == before);
+        LO6RS_TEST_CHECK(a_bool && probe::outstanding() == before);
     } else
         throw std::runtime_error("unknown format test");
 }
-int main(int argc, char** argv) {
+int main(int argc, char** argv_ptr) {
     try {
-        CHECK(argc == 2);
-        std::string_view test = argv[1];
+        LO6RS_TEST_CHECK(argc == 2);
+        std::string_view test = argv_ptr[1];
         if (test == "startup") {
-            CHECK(startup.size() == 300 && probe::owns(startup.data()));
-            CHECK(startup.get_allocator().resource() == memory::resource());
+            LO6RS_TEST_CHECK(g_startup.size() == 300 && probe::owns(g_startup.data()));
+            LO6RS_TEST_CHECK(g_startup.get_allocator().resource() == memory::resource());
         } else if (test == "default_unchanged") {
             CDefaultGuard guard;
-            CHECK(std::pmr::get_default_resource() == std::pmr::null_memory_resource());
+            LO6RS_TEST_CHECK(std::pmr::get_default_resource() == std::pmr::null_memory_resource());
             std::pmr::string s(300, 'x', memory::resource());
-            CHECK(probe::owns(s.data()));
-            CHECK(std::pmr::get_default_resource() == std::pmr::null_memory_resource());
+            LO6RS_TEST_CHECK(probe::owns(s.data()));
+            LO6RS_TEST_CHECK(std::pmr::get_default_resource() == std::pmr::null_memory_resource());
         } else if (test == "alignment") {
             auto before = probe::outstanding();
             {
                 std::pmr::vector<CAligned> v(memory::resource());
                 v.resize(10);
-                CHECK(probe::owns(v.data()) &&
+                LO6RS_TEST_CHECK(probe::owns(v.data()) &&
                       reinterpret_cast<std::uintptr_t>(v.data()) % alignof(CAligned) == 0 &&
-                      v[9].value == 9);
+                      v[9].m_value == 9);
             }
-            CHECK(probe::outstanding() == before);
+            LO6RS_TEST_CHECK(probe::outstanding() == before);
         } else if (test == "zero") {
             auto before = probe::outstanding();
-            auto* r = memory::resource();
-            auto p = r->allocate(0, 128);
-            CHECK(p && reinterpret_cast<std::uintptr_t>(p) % 128 == 0);
-            r->deallocate(p, 0, 128);
-            CHECK(probe::outstanding() == before);
+            auto* r_ptr = memory::resource();
+            auto p_ptr = r_ptr->allocate(0, 128);
+            LO6RS_TEST_CHECK(p_ptr && reinterpret_cast<std::uintptr_t>(p_ptr) % 128 == 0);
+            r_ptr->deallocate(p_ptr, 0, 128);
+            LO6RS_TEST_CHECK(probe::outstanding() == before);
         } else if (test == "nested") {
             auto before = probe::outstanding();
             {
@@ -192,107 +192,107 @@ int main(int argc, char** argv) {
                 std::pmr::vector<std::pmr::string> v(memory::resource());
                 v.emplace_back(300, 'a');
                 v.emplace_back(500, 'b');
-                CHECK(probe::owns(v.data()) && probe::owns(v[0].data()) &&
+                LO6RS_TEST_CHECK(probe::owns(v.data()) && probe::owns(v[0].data()) &&
                       probe::owns(v[1].data()));
-                CHECK(v[0].get_allocator().resource() == memory::resource());
+                LO6RS_TEST_CHECK(v[0].get_allocator().resource() == memory::resource());
             }
-            CHECK(probe::outstanding() == before);
+            LO6RS_TEST_CHECK(probe::outstanding() == before);
         } else if (test == "equality") {
-            auto* r = memory::resource();
-            CHECK(r->is_equal(*memory::resource()));
-            CHECK(!r->is_equal(*std::pmr::new_delete_resource()));
+            auto* r_ptr = memory::resource();
+            LO6RS_TEST_CHECK(r_ptr->is_equal(*memory::resource()));
+            LO6RS_TEST_CHECK(!r_ptr->is_equal(*std::pmr::new_delete_resource()));
         } else if (test == "pool") {
             auto before = probe::outstanding();
             {
                 std::pmr::monotonic_buffer_resource pool(memory::resource());
                 std::pmr::string s(10000, 'p', &pool);
-                CHECK(s.size() == 10000 && probe::outstanding() > before);
+                LO6RS_TEST_CHECK(s.size() == 10000 && probe::outstanding() > before);
             }
-            CHECK(probe::outstanding() == before);
+            LO6RS_TEST_CHECK(probe::outstanding() == before);
         } else if (test == "failure") {
             std::pmr::string s(300, 'x', memory::resource());
             auto before = probe::outstanding();
             probe::fail();
-            bool failed = false;
+            bool failed_bool = false;
             try {
                 s.reserve(s.capacity() + 500);
             } catch (const std::bad_alloc&) {
-                failed = true;
+                failed_bool = true;
             }
-            CHECK(failed && s.size() == 300 && s.front() == 'x' && probe::outstanding() == before);
+            LO6RS_TEST_CHECK(failed_bool && s.size() == 300 && s.front() == 'x' && probe::outstanding() == before);
         } else if (test == "reflected") {
             CDefaultGuard guard;
             auto s = sample();
             CTextObject a;
-            a.text.assign(s);
-            a.pmr.assign(s);
-            a.ordinary = s;
-            for (auto f : formats()) {
+            a.m_text.assign(s);
+            a.m_pmr.assign(s);
+            a.m_ordinary = s;
+            for (auto f_ptr : formats()) {
                 std::stringstream out;
-                write_object(out, a, *f);
+                write_object(out, a, *f_ptr);
                 CTextObject b;
-                read_object(out, b, *f);
-                CHECK(std::string_view(b.text) == s && std::string_view(b.pmr) == s &&
-                      b.ordinary == s);
-                CHECK(probe::owns(b.text.data()) && probe::owns(b.pmr.data()));
-                CHECK(b.pmr.get_allocator().resource() == memory::resource());
+                read_object(out, b, *f_ptr);
+                LO6RS_TEST_CHECK(std::string_view(b.m_text) == s && std::string_view(b.m_pmr) == s &&
+                      b.m_ordinary == s);
+                LO6RS_TEST_CHECK(probe::owns(b.m_text.data()) && probe::owns(b.m_pmr.data()));
+                LO6RS_TEST_CHECK(b.m_pmr.get_allocator().resource() == memory::resource());
             }
         } else if (test == "editor") {
             CDefaultGuard guard;
             CTextObject a;
-            a.text.assign(400, 'a');
-            a.pmr.assign(400, 'a');
+            a.m_text.assign(400, 'a');
+            a.m_pmr.assign(400, 'a');
             editor::CSession e;
             e.select(a);
             e.edit("text", memory::String(500, 'b'));
-            CHECK(a.text.size() == 500 && probe::owns(a.text.data()));
-            CHECK(e.undo() && a.text.size() == 400 && probe::owns(a.text.data()));
-            CHECK(e.redo() && a.text.size() == 500);
+            LO6RS_TEST_CHECK(a.m_text.size() == 500 && probe::owns(a.m_text.data()));
+            LO6RS_TEST_CHECK(e.undo() && a.m_text.size() == 400 && probe::owns(a.m_text.data()));
+            LO6RS_TEST_CHECK(e.redo() && a.m_text.size() == 500);
             e.edit("pmr", std::pmr::string(500, 'b', memory::resource()));
-            CHECK(a.pmr.size() == 500 && probe::owns(a.pmr.data()));
-            CHECK(e.undo() && a.pmr.size() == 400 && probe::owns(a.pmr.data()));
-            CHECK(e.redo() && a.pmr.size() == 500);
+            LO6RS_TEST_CHECK(a.m_pmr.size() == 500 && probe::owns(a.m_pmr.data()));
+            LO6RS_TEST_CHECK(e.undo() && a.m_pmr.size() == 400 && probe::owns(a.m_pmr.data()));
+            LO6RS_TEST_CHECK(e.redo() && a.m_pmr.size() == 500);
         } else if (test == "validation") {
             CDefaultGuard guard;
-            auto t = make_type<CLimitedString>();
+            auto t_ptr = make_type<CLimitedString>();
             std::pmr::string current(15, 'c', memory::resource());
-            for (bool with_current : {false, true}) {
+            for (bool with_current_bool : {false, true}) {
                 std::stringstream in;
                 CCodec<std::string, CText>::write(in, std::string(100, 'a'), {});
-                bool failed = false;
+                bool failed_bool = false;
                 try {
-                    if (with_current)
-                        (void)t->readValue(in, &current, format<CText>(), {});
+                    if (with_current_bool)
+                        (void)t_ptr->readValue(in, &current, format<CText>(), {});
                     else
-                        (void)t->readDefault(in, format<CText>(), {});
+                        (void)t_ptr->readDefault(in, format<CText>(), {});
                 } catch (const std::out_of_range&) {
-                    failed = true;
+                    failed_bool = true;
                 }
-                CHECK(failed && current.size() == 15);
+                LO6RS_TEST_CHECK(failed_bool && current.size() == 15);
             }
         } else if (test == "owned_names") {
             auto before = probe::outstanding();
             {
                 auto s = sample();
                 CName n(s, s);
-                CHECK(probe::owns(n.m_programmatic.data()) && probe::owns(n.m_human.data()));
+                LO6RS_TEST_CHECK(probe::owns(n.m_programmatic.data()) && probe::owns(n.m_human.data()));
                 auto copy = n;
-                CHECK(copy == n && probe::owns(copy.m_programmatic.data()) &&
+                LO6RS_TEST_CHECK(copy == n && probe::owns(copy.m_programmatic.data()) &&
                       probe::owns(copy.m_human.data()));
             }
-            CHECK(probe::outstanding() == before);
+            LO6RS_TEST_CHECK(probe::outstanding() == before);
         } else if (test == "opaque_spelling") {
             auto before = probe::outstanding();
             {
                 std::string raw(500, 'q');
                 std::stringstream in("\"" + raw + "\";");
                 auto value = CText::readGeneric(in, {});
-                CHECK(value.m_children.size() == 1 && probe::owns(value.m_children[0].m_spelling.data()));
-                CHECK(value.render() == "\"" + raw + "\"");
+                LO6RS_TEST_CHECK(value.m_children.size() == 1 && probe::owns(value.m_children[0].m_spelling.data()));
+                LO6RS_TEST_CHECK(value.render() == "\"" + raw + "\"");
                 auto copy = value;
-                CHECK(copy == value && probe::owns(copy.m_children[0].m_spelling.data()));
+                LO6RS_TEST_CHECK(copy == value && probe::owns(copy.m_children[0].m_spelling.data()));
             }
-            CHECK(probe::outstanding() == before);
+            LO6RS_TEST_CHECK(probe::outstanding() == before);
         } else if (test == "opaque_metadata") {
             auto before = probe::outstanding();
             {
@@ -305,75 +305,75 @@ int main(int argc, char** argv) {
                 CTextObject o;
                 read_object(in, o, format<CLegacyText>(), c);
                 auto& g = *o.genericData();
-                CHECK(probe::owns(g.m_properties[0].m_key.data()) &&
+                LO6RS_TEST_CHECK(probe::owns(g.m_properties[0].m_key.data()) &&
                       probe::owns(g.m_properties[0].m_headerSpelling.data()) &&
                       probe::owns(g.m_order.back().data()));
                 auto& layout = g.m_layout->m_fields.at(memory::String(key));
-                CHECK(probe::owns(layout.m_prefix.data()) && probe::owns(layout.m_header.data()) &&
+                LO6RS_TEST_CHECK(probe::owns(layout.m_prefix.data()) && probe::owns(layout.m_header.data()) &&
                       probe::owns(g.m_layout->m_closing.data()));
                 std::stringstream out;
                 write_object(out, o, format<CLegacyText>());
-                CHECK(out.str() == document);
+                LO6RS_TEST_CHECK(out.str() == document);
                 editor::CSession e(nullptr, nullptr, &format<CLegacyText>());
                 e.select(o);
                 e.eraseGeneric(key);
-                CHECK(e.undo());
+                LO6RS_TEST_CHECK(e.undo());
                 std::stringstream restored;
                 write_object(restored, o, format<CLegacyText>());
-                CHECK(restored.str() == document);
+                LO6RS_TEST_CHECK(restored.str() == document);
             }
-            CHECK(probe::outstanding() == before);
+            LO6RS_TEST_CHECK(probe::outstanding() == before);
         } else if (test == "pmr_sequence") {
             CDefaultGuard guard;
             CPmrSequence a;
-            a.texts.emplace_back(300, 'a');
-            a.texts.emplace_back(400, 'b');
-            for (auto f : formats()) {
+            a.m_texts.emplace_back(300, 'a');
+            a.m_texts.emplace_back(400, 'b');
+            for (auto f_ptr : formats()) {
                 std::stringstream in;
-                write_object(in, a, *f);
+                write_object(in, a, *f_ptr);
                 CPmrSequence b;
-                read_object(in, b, *f);
-                CHECK(b.texts == a.texts && probe::owns(b.texts.data()) &&
-                      probe::owns(b.texts[1].data()));
-                CHECK(b.texts.get_allocator().resource() == memory::resource());
+                read_object(in, b, *f_ptr);
+                LO6RS_TEST_CHECK(b.m_texts == a.m_texts && probe::owns(b.m_texts.data()) &&
+                      probe::owns(b.m_texts[1].data()));
+                LO6RS_TEST_CHECK(b.m_texts.get_allocator().resource() == memory::resource());
             }
             editor::CSession e;
             e.select(a);
             e.editElement("texts", 0, std::pmr::string(500, 'c', memory::resource()));
-            CHECK(a.texts[0].size() == 500 && probe::owns(a.texts[0].data()));
-            CHECK(e.undo() && a.texts[0].size() == 300);
-            CHECK(e.redo() && a.texts[0].size() == 500);
+            LO6RS_TEST_CHECK(a.m_texts[0].size() == 500 && probe::owns(a.m_texts[0].data()));
+            LO6RS_TEST_CHECK(e.undo() && a.m_texts[0].size() == 300);
+            LO6RS_TEST_CHECK(e.redo() && a.m_texts[0].size() == 500);
             e.insertElement("texts", 1, std::pmr::string(600, 'd', memory::resource()));
-            CHECK(a.texts.size() == 3 && a.texts[1].size() == 600 &&
-                  probe::owns(a.texts[1].data()));
-            CHECK(e.undo() && a.texts.size() == 2);
+            LO6RS_TEST_CHECK(a.m_texts.size() == 3 && a.m_texts[1].size() == 600 &&
+                  probe::owns(a.m_texts[1].data()));
+            LO6RS_TEST_CHECK(e.undo() && a.m_texts.size() == 2);
         } else if (test == "pmr_sequence_destination") {
             CDefaultGuard guard;
             std::pmr::monotonic_buffer_resource pool(memory::resource());
             using V = std::pmr::vector<std::pmr::string>;
-            auto t =
+            auto t_ptr =
                 sequence_type<std::pmr::string, std::pmr::polymorphic_allocator<std::pmr::string>>(
                     value_type<std::pmr::string>());
             V a(memory::resource()), b(&pool);
             a.emplace_back(300, 'a');
-            for (auto f : formats()) {
+            for (auto f_ptr : formats()) {
                 std::stringstream in;
-                t->write(in, &a, *f, {});
-                t->read(in, &b, *f, {});
-                CHECK(a == b && b.get_allocator().resource() == &pool &&
+                t_ptr->write(in, &a, *f_ptr, {});
+                t_ptr->read(in, &b, *f_ptr, {});
+                LO6RS_TEST_CHECK(a == b && b.get_allocator().resource() == &pool &&
                       b[0].get_allocator().resource() == &pool);
                 std::stringstream direct;
-                write_dispatch(static_cast<ConfiguredFormats*>(nullptr), *f, direct, a, {});
+                write_dispatch(static_cast<ConfiguredFormats*>(nullptr), *f_ptr, direct, a, {});
                 auto decoded =
-                    read_dispatch<V>(static_cast<ConfiguredFormats*>(nullptr), *f, direct, {});
-                CHECK(decoded == a && decoded.get_allocator().resource() == memory::resource() &&
+                    read_dispatch<V>(static_cast<ConfiguredFormats*>(nullptr), *f_ptr, direct, {});
+                LO6RS_TEST_CHECK(decoded == a && decoded.get_allocator().resource() == memory::resource() &&
                       probe::owns(decoded[0].data()));
             }
         } else if (test == "location") {
-            auto* r = memory::resource();
-            auto p = r->allocate(64, alignof(int));
-            CHECK(probe::line() > 0 && std::string_view(probe::file()).size() > 0);
-            r->deallocate(p, 64, alignof(int));
+            auto* r_ptr = memory::resource();
+            auto p_ptr = r_ptr->allocate(64, alignof(int));
+            LO6RS_TEST_CHECK(probe::line() > 0 && std::string_view(probe::file()).size() > 0);
+            r_ptr->deallocate(p_ptr, 64, alignof(int));
         } else if (test == "custom_format")
             codec_case<CAlternateString>("roundtrip");
         else if (test == "custom_specialization")
@@ -386,41 +386,41 @@ int main(int argc, char** argv) {
             auto s = sample();
             session.set(id, "text", s);
             session.set(id, "pmr", s);
-            CHECK(std::get<std::string>(session.get(id, "text")) == s &&
+            LO6RS_TEST_CHECK(std::get<std::string>(session.get(id, "text")) == s &&
                   std::get<std::string>(session.get(id, "pmr")) == s);
-            CHECK(probe::owns(a.text.data()) && probe::owns(a.pmr.data()));
+            LO6RS_TEST_CHECK(probe::owns(a.m_text.data()) && probe::owns(a.m_pmr.data()));
         } else if (test == "localization") {
             auto before = probe::outstanding();
             {
                 auto s = sample();
                 localization::CLocalizedString key(s, s);
-                CHECK(probe::owns(key.source().data()) && probe::owns(key.context()->data()));
+                LO6RS_TEST_CHECK(probe::owns(key.source().data()) && probe::owns(key.context()->data()));
                 auto copy = key;
-                CHECK(copy == key && probe::owns(copy.source().data()) &&
+                LO6RS_TEST_CHECK(copy == key && probe::owns(copy.source().data()) &&
                       probe::owns(copy.context()->data()));
                 localization::CLanguagePack pack;
                 pack.add(key, s);
-                CHECK(pack.translate(key) == s);
-                for (auto f : formats()) {
+                LO6RS_TEST_CHECK(pack.translate(key) == s);
+                for (auto f_ptr : formats()) {
                     std::stringstream out;
-                    pack.write(out, *f);
+                    pack.write(out, *f_ptr);
                     localization::CLanguagePack next;
-                    next.read(out, *f);
-                    CHECK(next.translate(key) == s);
+                    next.read(out, *f_ptr);
+                    LO6RS_TEST_CHECK(next.translate(key) == s);
                 }
             }
-            CHECK(probe::outstanding() == before);
+            LO6RS_TEST_CHECK(probe::outstanding() == before);
         } else if (test == "destination_resource") {
             std::pmr::monotonic_buffer_resource pool(memory::resource());
             CTextObject a;
-            a.pmr.assign(300,
+            a.m_pmr.assign(300,
                          'a'); // direct descriptor read must preserve a caller-selected resource
             std::pmr::string target(100, 'b', &pool);
-            auto t = value_type<std::pmr::string>();
+            auto t_ptr = value_type<std::pmr::string>();
             std::stringstream in;
-            CCodec<std::pmr::string, CText>::write(in, a.pmr, {});
-            t->read(in, &target, format<CText>(), {});
-            CHECK(target == a.pmr && target.get_allocator().resource() == &pool);
+            CCodec<std::pmr::string, CText>::write(in, a.m_pmr, {});
+            t_ptr->read(in, &target, format<CText>(), {});
+            LO6RS_TEST_CHECK(target == a.m_pmr && target.get_allocator().resource() == &pool);
         } else if (test.starts_with("text."))
             codec_case<CText>(test.substr(5));
         else if (test.starts_with("binary."))

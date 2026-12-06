@@ -5,45 +5,45 @@
 
 namespace alife {
 void test_ecology() {
-    auto game = ecology_demo();
-    auto& zone = dynamic_cast<CFertilityZone&>(*game->m_pLevel->m_terrain.front());
-    auto& red = dynamic_cast<CEcologicalCreature&>(*game->m_creatures[0]);
-    auto& blue = dynamic_cast<CEcologicalCreature&>(*game->m_creatures[1]);
-    auto& predator = dynamic_cast<CEcologicalCreature&>(*game->m_creatures[2]);
-    const auto initial = encode(*game, format<CBinary>(), false, true);
+    auto game_ptr = ecology_demo();
+    auto& zone = dynamic_cast<CFertilityZone&>(*game_ptr->m_pLevel->m_terrain.front());
+    auto& red = dynamic_cast<CEcologicalCreature&>(*game_ptr->m_creatures[0]);
+    auto& blue = dynamic_cast<CEcologicalCreature&>(*game_ptr->m_creatures[1]);
+    auto& predator = dynamic_cast<CEcologicalCreature&>(*game_ptr->m_creatures[2]);
+    const auto initial = encode(*game_ptr, format<CBinary>(), false, true);
     require(zone.contains({2, 2}) && zone.contains({1, 1}) && !zone.contains({8, 8}) &&
                 !zone.contains({0, 0}),
             "concave polygon or boundary classification failed");
     require(red.m_pCompanion == &blue && red.m_waypoint == CPoint2<int>{2, 2},
             "missing ecological traits");
     // Two independent area records may overlap without occupying a cell twice.
-    auto overlap = memory::make_shared<CFertilityZone>(zone);
-    overlap->m_bonus = 12;
-    game->m_pLevel->m_terrain.push_back(overlap);
-    (void)grid(*game->m_pLevel);
-    require(fertility(*game->m_pLevel)[cell(*game->m_pLevel, 2, 2)] == 15,
+    auto overlap_ptr = memory::make_shared<CFertilityZone>(zone);
+    overlap_ptr->m_bonus = 12;
+    game_ptr->m_pLevel->m_terrain.push_back(overlap_ptr);
+    (void)grid(*game_ptr->m_pLevel);
+    require(fertility(*game_ptr->m_pLevel)[cell(*game_ptr->m_pLevel, 2, 2)] == 15,
             "overlapping fertility regions not added");
-    game->m_pLevel->m_terrain.pop_back();
-    for (auto f : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
-        std::istringstream tree(encode(game->m_baseline, *f, true));
-        auto original_level = decode<CLevel>(tree, *f, true);
-        validate(*original_level);
-        auto* original_zone = dynamic_cast<CFertilityZone*>(original_level->m_terrain.front().get());
-        require(original_zone && original_zone->m_vertices == zone.m_vertices,
+    game_ptr->m_pLevel->m_terrain.pop_back();
+    for (auto f_ptr : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
+        std::istringstream tree(encode(game_ptr->m_baseline, *f_ptr, true));
+        auto original_level_ptr = decode<CLevel>(tree, *f_ptr, true);
+        validate(*original_level_ptr);
+        auto* original_zone_ptr = dynamic_cast<CFertilityZone*>(original_level_ptr->m_terrain.front().get());
+        require(original_zone_ptr && original_zone_ptr->m_vertices == zone.m_vertices,
                 "fertility polygon lost in standalone level");
-        std::istringstream in(encode(*game, *f, false));
-        auto world = decode<CGame>(in, *f, false);
-        validate(*world);
-        auto& region = dynamic_cast<CFertilityZone&>(*world->m_pLevel->m_terrain.front());
-        auto& a = dynamic_cast<CEcologicalCreature&>(*world->m_creatures[0]);
-        auto& b = dynamic_cast<CEcologicalCreature&>(*world->m_creatures[1]);
-        auto& h = dynamic_cast<CEcologicalCreature&>(*world->m_creatures[2]);
+        std::istringstream in(encode(*game_ptr, *f_ptr, false));
+        auto world_ptr = decode<CGame>(in, *f_ptr, false);
+        validate(*world_ptr);
+        auto& region = dynamic_cast<CFertilityZone&>(*world_ptr->m_pLevel->m_terrain.front());
+        auto& a = dynamic_cast<CEcologicalCreature&>(*world_ptr->m_creatures[0]);
+        auto& b = dynamic_cast<CEcologicalCreature&>(*world_ptr->m_creatures[1]);
+        auto& h = dynamic_cast<CEcologicalCreature&>(*world_ptr->m_creatures[2]);
         require(a.m_pCompanion == &b && a.m_pCompanion != &blue && a.m_waypoint == red.m_waypoint &&
                     a.m_color == red.m_color && h.m_preferredColor == predator.m_preferredColor &&
                     h.m_senses == predator.m_senses && region.m_vertices == zone.m_vertices &&
                     region.m_bonus == zone.m_bonus,
                 "ecological property round trip failed");
-        require(encode(*world, format<CBinary>(), false, true) == initial,
+        require(encode(*world_ptr, format<CBinary>(), false, true) == initial,
                 "ecology reconstruction changed canonical state");
         {
             editor::CSession edit;
@@ -51,25 +51,25 @@ void test_ecology() {
             edit.editPath("vertices", {0, 0}, 0);
             require(region.m_vertices[0].m_x == 0 && edit.undo() && region.m_vertices == zone.m_vertices,
                     "polygon coordinate undo failed");
-            bool rejected = false;
+            bool rejected_bool = false;
             try {
                 edit.editPath("vertices", {0, 0}, 64);
             } catch (const std::exception&) {
-                rejected = true;
+                rejected_bool = true;
             }
-            require(rejected && region.m_vertices == zone.m_vertices,
+            require(rejected_bool && region.m_vertices == zone.m_vertices,
                     "invalid polygon coordinate accepted");
         }
         {
             editor::CSession edit;
             edit.select(h);
             edit.editBitfield("senses", "color", false);
-            choose_targets(h, *world, *world->m_pLevel);
+            choose_targets(h, *world_ptr, *world_ptr->m_pLevel);
             require(h.m_pCreatureTarget.lock().get() == &b,
                     "nearest prey not selected without color");
             h.m_pCreatureTarget.reset();
             require(edit.undo(), "sense flag undo failed");
-            choose_targets(h, *world, *world->m_pLevel);
+            choose_targets(h, *world_ptr, *world_ptr->m_pLevel);
             require(h.m_pCreatureTarget.lock().get() == &a,
                     "color-sensitive predator ignored preferred prey");
             h.m_pCreatureTarget.reset();
@@ -101,75 +101,75 @@ void test_ecology() {
         }
         const auto original = region.m_vertices;
         region.m_vertices = {{1, 1}, {2, 2}, {3, 3}};
-        bool rejected = false;
+        bool rejected_bool = false;
         try {
-            validate(*world);
+            validate(*world_ptr);
         } catch (const std::exception&) {
-            rejected = true;
+            rejected_bool = true;
         }
-        require(rejected, "degenerate habitat accepted");
+        require(rejected_bool, "degenerate habitat accepted");
         region.m_vertices = original;
         a.m_pCompanion = &blue;
-        rejected = false;
+        rejected_bool = false;
         try {
-            validate(*world);
+            validate(*world_ptr);
         } catch (const std::exception&) {
-            rejected = true;
+            rejected_bool = true;
         }
-        require(rejected, "cross-world raw alias accepted");
+        require(rejected_bool, "cross-world raw alias accepted");
         // A raw edge can cause a graph to contain an extra node, but that
         // node would be freed when the temporary ObjectGraph is detached.
         // Reject such a document while the graph still owns it.
-        rejected = false;
+        rejected_bool = false;
         try {
-            std::istringstream invalid(encode(*world, *f, false));
-            (void)decode<CGame>(invalid, *f, false);
+            std::istringstream invalid(encode(*world_ptr, *f_ptr, false));
+            (void)decode<CGame>(invalid, *f_ptr, false);
         } catch (const std::exception& error) {
-            rejected = std::string_view(error.what()).find("companion must belong") !=
+            rejected_bool = std::string_view(error.what()).find("companion must belong") !=
                        std::string_view::npos;
         }
-        require(rejected, "raw-only external creature not rejected on reconstruction");
+        require(rejected_bool, "raw-only external creature not rejected on reconstruction");
         a.m_pCompanion = &b;
         // Actual metabolism: the grazer inside the polygon receives extra food.
-        for (auto& c : world->m_creatures)
+        for (auto& c : world_ptr->m_creatures)
             c->m_status &= ~(1u << ENABLED_BIT);
         const int energy_a = a.m_energy, energy_b = b.m_energy;
-        advance(*world, 1);
+        advance(*world_ptr, 1);
         require(a.m_energy - energy_a == region.m_bonus && b.m_energy == energy_b,
                 "polygon did not affect actual food supply");
         // Death invalidates a borrowed alias before the owner leaves the population.
-        auto retained = world->m_creatures[1];
-        retained->m_energy = 1;
-        retained->m_age = retained->m_livingType->m_lifespan - 1;
+        auto retained_ptr = world_ptr->m_creatures[1];
+        retained_ptr->m_energy = 1;
+        retained_ptr->m_age = retained_ptr->m_livingType->m_lifespan - 1;
         // Controlled step: age is deliberately accelerated for this test.
-        step(*world, *world->m_pLevel, grid(*world->m_pLevel));
-        require(!a.m_pCompanion && retained->m_energy == 0 &&
-                    std::find(world->m_creatures.begin(), world->m_creatures.end(), retained) ==
-                        world->m_creatures.end(),
+        step(*world_ptr, *world_ptr->m_pLevel, grid(*world_ptr->m_pLevel));
+        require(!a.m_pCompanion && retained_ptr->m_energy == 0 &&
+                    std::find(world_ptr->m_creatures.begin(), world_ptr->m_creatures.end(), retained_ptr) ==
+                        world_ptr->m_creatures.end(),
                 "dead companion alias was not cleared");
-        validate(*world);
-        std::istringstream seed_input(encode(*game, *f, false));
-        auto breeding = decode<CGame>(seed_input, *f, false);
-        auto& parent = dynamic_cast<CEcologicalCreature&>(*breeding->m_creatures.front());
+        validate(*world_ptr);
+        std::istringstream seed_input(encode(*game_ptr, *f_ptr, false));
+        auto breeding_ptr = decode<CGame>(seed_input, *f_ptr, false);
+        auto& parent = dynamic_cast<CEcologicalCreature&>(*breeding_ptr->m_creatures.front());
         parent.m_energy = 40;
-        for (auto& c : breeding->m_creatures)
+        for (auto& c : breeding_ptr->m_creatures)
             c->m_status &= ~(1u << ENABLED_BIT);
-        advance(*breeding, 1);
-        require(breeding->m_creatures.size() == 4, "ecological creature did not reproduce");
-        auto& child = dynamic_cast<CEcologicalCreature&>(*breeding->m_creatures.back());
+        advance(*breeding_ptr, 1);
+        require(breeding_ptr->m_creatures.size() == 4, "ecological creature did not reproduce");
+        auto& child = dynamic_cast<CEcologicalCreature&>(*breeding_ptr->m_creatures.back());
         require(child.m_color == parent.m_color && child.m_preferredColor == parent.m_preferredColor &&
                     child.m_waypoint == parent.m_waypoint && child.m_senses == parent.m_senses &&
                     !child.m_pCompanion,
                 "offspring lost ecological traits or inherited a live alias");
-        std::istringstream next(encode(*breeding, *f, false));
-        auto resumed = decode<CGame>(next, *f, false);
-        advance(*breeding, 20);
-        advance(*resumed, 20);
-        require(encode(*breeding, format<CBinary>(), false, true) ==
-                    encode(*resumed, format<CBinary>(), false, true),
+        std::istringstream next(encode(*breeding_ptr, *f_ptr, false));
+        auto resumed_ptr = decode<CGame>(next, *f_ptr, false);
+        advance(*breeding_ptr, 20);
+        advance(*resumed_ptr, 20);
+        require(encode(*breeding_ptr, format<CBinary>(), false, true) ==
+                    encode(*resumed_ptr, format<CBinary>(), false, true),
                 "ecological replay diverged");
     }
-    require(encode(*game, format<CBinary>(), false, true) == initial,
+    require(encode(*game_ptr, format<CBinary>(), false, true) == initial,
             "ecology branch mutated original");
     std::cout << "ALife ecology properties PASS\n";
 }

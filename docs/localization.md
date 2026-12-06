@@ -39,13 +39,13 @@ int main() {
     assert(translate(action) == "Play"); // context is part of the key
     select_language(nullptr); // deselect before destroying the borrowed pack
     assert(translate(play) == "Play");
-    bool rejected = false;
+    bool rejected_bool = false;
     try {
         french.add(play, "Another translation");
     } catch (const std::exception&) {
-        rejected = true;
+        rejected_bool = true;
     }
-    assert(rejected);
+    assert(rejected_bool);
 }
 ```
 

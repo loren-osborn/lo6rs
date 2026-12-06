@@ -32,13 +32,13 @@ void recover_game(const fs::path& input, const fs::path& output) {
     auto graph = read_graph_permissive<CCreature>(in, format<CText>(), c);
     in >> std::ws;
     require(in.peek() == EOF, "trailing file data");
-    auto* game = dynamic_cast<CGame*>(&graph.root());
-    require(game != nullptr, "wrong document root");
-    validate(*game);
+    auto* game_ptr = dynamic_cast<CGame*>(&graph.root());
+    require(game_ptr != nullptr, "wrong document root");
+    validate(*game_ptr);
     require(!graph.unknownClasses().empty(), "no unresolved behavior classes");
     for (std::size_t i = 0; i < graph.size(); ++i) {
         const auto& object = graph.at(i);
-        if (auto data = object.genericData(); data && data->m_unknownClassName)
+        if (auto data_ptr = object.genericData(); data_ptr && data_ptr->m_unknownClassName)
             require(object.genericData() && object.genericData()->m_unknownClassName,
                     "unexpected directly serialized placeholder");
     }
