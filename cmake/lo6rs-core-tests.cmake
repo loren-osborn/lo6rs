@@ -119,10 +119,10 @@ if(lo6rs_testing)
   endforeach()
   # Engine-neutral value vocabulary and numeric conversion do not need the
   # configured format inventory; other scripting components are standalone too.
-  foreach(component value detail/object_bindings detail/numeric_conversion detail/value_conversion session)
+  foreach(component value detail/object_bindings detail/numeric_conversion detail/value_conversion detail/method_resolution session)
     set(probe "${CMAKE_CURRENT_BINARY_DIR}/scripting-header-tests/${component}.cpp")
     set(guard "")
-    if(NOT component STREQUAL "session")
+    if(NOT component STREQUAL "session" AND NOT component STREQUAL "detail/method_resolution")
       set(guard "#undef LO6RS_FORMAT_CONFIG\n#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n")
     endif()
     set(check "")

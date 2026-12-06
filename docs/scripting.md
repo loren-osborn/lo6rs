@@ -93,8 +93,48 @@ strict numeric input rules and do not acquire these coercions. The legacy
 rejects integer-shaped numeric inputs outside its safe-integer range. Numeric
 strings can carry exact larger native integers, but returning them through
 this legacy numeric transport may fail. Engine-specific numeric category and
-width metadata, overload resolution and the complete ILCPL handle vocabulary
-remain subsequent integration work.
+width metadata and the complete neutral ILCPL handle vocabulary are not
+exposed by this transport. Overload ranking itself now uses ILCPL.
+
+### Overloaded and invocation-only methods
+
+Give each candidate an explicit native member pointer, with the same stable
+script name and display name. For example, for a class `CExample` with
+`int choose(int) const` and `int choose(double) const`:
+
+```cpp
+LO6RS_NATIVE_METHOD_NAMED("choose", "Choose",
+    static_cast<int (CExample::*)(int) const>(&CExample::choose));
+LO6RS_NATIVE_METHOD_NAMED("choose", "Choose",
+    static_cast<int (CExample::*)(double) const>(&CExample::choose));
+```
+
+Place these rows in its class registration block. Ordinary `LO6RS_METHOD_NAMED`
+rows with semantic descriptors can participate in the same group. A call with
+`"56."` selects the integer candidate, `"56.0"` or `56.25` selects the floating
+candidate, and a plain `56` is ambiguous in the existing untyped-double
+protocol. The unique best candidate must be no worse in every supplied argument
+and better in at least one; defaults and result types do not resolve ties.
+No losing candidate's custom converter or method is executed. Semantic
+validation is performed on the winner and failure is not a fallback.
+
+A native-only method does not need serialization support for its types. Use
+`LO6RS_NATIVE_METHOD(method, "Display name")`, optionally with one
+`native_parameter<T>(name[, default])` per argument, for the non-overloaded
+case. Built-in primitive and CObject conversions and session-local custom
+converters support this route. Mutable scalar reference cells and arbitrary
+native pointer/ownership representations are not added to the legacy engine
+protocol. Native string-view arguments borrow the string during the call;
+a reverse call's returned string must be owning. See [the integration
+contract](ilcpl-integration.md#native-signatures-and-registration).
+
+`session.nativeHandle(token)` exposes the retained ILCPL identity to native
+code, with the registered C++ type and public base conversions. Pass
+`session.nativeObjectRegistry()` and that handle to a native ILCPL member
+binder when the caller needs native invocation outside the LO6RS semantic
+adapter. The registry reference is borrowed from the session; do not replace
+an object's lifetime policy. Const and mutable views have one ILCPL identity,
+not one ID per script token. Expiry remains observable after address reuse.
 
 For a custom copyable native value (e.g. a `CPoint` with `m_x` and `m_y`), register
 paired conversions in the engine-neutral session. The following assumes Point
@@ -118,8 +158,9 @@ session.registerValueConversion<CPoint>(
 ```
 
 Then `marker.point = [5, 6]` can update a reflected `CPoint` member in JavaScript.
-The same pair works in native method arguments and results, and nested supported
-collections. This is a fallback for unsupported `TypeKind::VALUE` types; it
+The same pair works in native method arguments and results (including
+invocation-only types), and nested supported collections. For semantic types
+this is a fallback for unsupported `TypeKind::VALUE` types; it
 never replaces built-in numeric, collection, enum, or reference semantics.
 Registration is keyed by native C++ type within the session, not a global
 registry. Both functions are required; duplicate registrations are rejected.
@@ -291,7 +332,8 @@ The engine-independent `RuntimeMethod` and `dispatch_runtime_method` APIs in
 opted-in native virtual method select its implementation from an authoritative
 runtime class. A host callback can adapt that signature using the existing
 `CSession::invokeCallable`, passing the current instance as a bound token and
-its validated parameters to `CDuktapeEngine::callGlobal`. The engine is not
+its validated parameters to `CDuktapeEngine::callGlobal`. The overload taking
+a `CMethod` works for both semantic and native-only generated signatures. The engine is not
 part of the runtime class descriptor's core type system.
 
 `tests/javascript_conformance/runtime_classes.cpp` contains a complete working example: one compiled
@@ -374,7 +416,8 @@ Metadata is decoded through the linked consumer contract, including custom
 conversions, and ordinary class publication enforces required keys. Methods
 must correspond to explicitly extensible native signatures. The resolver
 returns an engine-neutral callable accepting the receiver token followed by
-validated parameters; result conversion uses the native signature. Inheritance,
+validated parameters; result conversion uses the native signature and any
+optional semantic constraints. Inheritance,
 required method checks, read-only const receivers and native runtime defaults
 use existing core contracts. Failed declarations do not publish their class;
 external side effects of consumer callbacks are not rolled back.
@@ -612,7 +655,8 @@ object definitions or a configured serialization inventory.
 | `scripting/session.hpp` | Public Session: property access, method invocation, generic edits and format context. |
 | `scripting/detail/object_bindings.hpp` | Session-local non-owning object views, access checks and stable token indices. |
 | `scripting/detail/numeric_conversion.hpp` | Checked native numeric conversion in both directions, using the same fundamental-type inventory. |
-| `scripting/detail/value_conversion.hpp` | Recursive conversions using `CType` and the session-local custom converter registry. |
+| `scripting/detail/value_conversion.hpp` | Recursive semantic and native-only conversions, session-local custom converters. |
+| `scripting/detail/method_resolution.hpp` | Adapter candidate assessment for ILCPL overload ranking. |
 
 Session owns both the bindings and converter registry. Conversion receives
 the relevant bindings for object pointers; it does not store a reference to

@@ -1,42 +1,64 @@
 /** @file
- * @brief Borrowed object identity and access checks for one scripting session.
+ * @brief Session-local script tokens backed by ILCPL guarded object handles.
  */
 #pragma once
 #include <lo6rs/scripting/value.hpp>
 #include <lo6rs/reflection/object_view.hpp>
+#include <ilcpl/object_handles.hpp>
 
 namespace lo6rs::scripting::detail {
-/// Keeps stable token indices and never recycles an expired entry.
+/// The ILCPL registry owns identity records, not the CObjects. A session copy
+/// shares the backing registry but copies its token table, so new tokens in
+/// either copy remain private to that table. Expired indices are never reused.
 class CObjectBindings {
-    mutable memory::Vector<CObjectView> m_objects;
+    std::shared_ptr<ilcpl::CObjectRegistry> m_pRegistry =
+        memory::make_shared<ilcpl::CObjectRegistry>(memory::resource());
+    mutable memory::Vector<ilcpl::CObjectHandle> m_objects;
 
 public:
-    CObjectToken bind(CObjectView view) {
+    // The application supplies the reflected native exposure callback so
+    // this token table stays independent of configured format headers.
+    template <class Borrow> CObjectToken bind(CObjectView view, Borrow&& borrow) {
+        auto handle = borrow(*m_pRegistry, view);
+        if (!handle)
+            throw std::runtime_error("unable to register script object identity");
         for (std::size_t i = 0; i < m_objects.size(); ++i)
-            if (m_objects[i].alive() && m_objects[i].identity() == view.identity() &&
-                m_objects[i].readOnly() == view.readOnly())
+            if (m_objects[i] && m_objects[i].id() == handle.id() &&
+                m_objects[i].isConst() == handle.isConst())
                 return {i};
-        m_objects.push_back(std::move(view));
+        m_objects.push_back(std::move(handle));
         return {m_objects.size() - 1};
     }
-    const CObjectView& view(CObjectToken t) const {
-        if (t.m_id >= m_objects.size())
+    ilcpl::CObjectRegistry& registry() noexcept { return *m_pRegistry; }
+    ilcpl::CObjectHandle nativeHandle(CObjectToken token) const {
+        if (token.m_id >= m_objects.size())
             throw std::out_of_range("invalid script object token");
-        return m_objects[t.m_id];
+        const auto& handle = m_objects[token.m_id];
+        if (!handle)
+            throw std::runtime_error("object no longer alive");
+        return handle;
     }
-    const CObject& object(CObjectToken t) const {
-        return view(t).read();
+    CObjectView view(CObjectToken token) const {
+        const auto handle = nativeHandle(token);
+        if (auto* object_ptr = handle.getCompatible<CObject>())
+            return CObjectView(*object_ptr);
+        return CObjectView(*handle.getCompatible<const CObject>());
     }
-    CObjectToken find(const CObject* o_ptr, bool read_only_bool = false) const {
-        bool exposed_bool = false;
-        for (std::size_t i = 0; i < m_objects.size(); ++i)
-            if (m_objects[i].alive() && m_objects[i].identity() == o_ptr) {
-                exposed_bool = true;
-                if (m_objects[i].readOnly() == read_only_bool)
+    const CObject& object(CObjectToken token) const {
+        return *nativeHandle(token).getCompatible<const CObject>();
+    }
+    CObjectToken find(const CObject* object_ptr, bool read_only_bool = false) const {
+        ilcpl::CObjectHandle exposed;
+        for (std::size_t i = 0; i < m_objects.size(); ++i) {
+            const auto& handle = m_objects[i];
+            if (handle && handle.getCompatible<const CObject>() == object_ptr) {
+                exposed = handle;
+                if (handle.isConst() == read_only_bool)
                     return {i};
             }
-        if (exposed_bool && read_only_bool) {
-            m_objects.emplace_back(*o_ptr);
+        }
+        if (exposed && read_only_bool) {
+            m_objects.push_back(exposed.asConst());
             return {m_objects.size() - 1};
         }
         throw std::invalid_argument("object is not exposed with requested access");

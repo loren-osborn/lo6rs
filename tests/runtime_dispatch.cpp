@@ -23,6 +23,7 @@ struct CBehavior : CObject {
     virtual int restingScore() const {
         return m_rank;
     }
+    virtual int nativeScore(int energy) const { return energy + 1; }
     int ordinary() const {
         return m_rank;
     }
@@ -51,7 +52,9 @@ LO6RS_METHOD_NAMED("reference_argument", "Reference argument", &Lo6rsSelf::refer
         integer_type<int>(0, 10))                                                                  \
     X(                                                                                             \
         fallback_allowed, int, restingScore, "resting_score", (), const, (), "Resting score",     \
-        { return Lo6rsSelf::restingScore(); }, integer_type<int>(0, 100))
+        { return Lo6rsSelf::restingScore(); }, integer_type<int>(0, 100))                             \
+    X(fallback_allowed, int, nativeScore, "native_score", (int energy), const, (energy), "Native score", \
+        { return Lo6rsSelf::nativeScore(energy); }, NATIVE_METHOD_SIGNATURE, native_parameter<int>("energy"))
 LO6RS_END_CLASS()
 #undef DEFINE_EACH_METHOD_FOR_LO6RS
 std::unique_ptr<CRuntimeDefinedClass>
@@ -89,6 +92,10 @@ static int run() {
                                                               memory::any_cast<int>(args.at(0)));
                 return {};
             });
+        a_ptr->implementMethod("native_score", [](CObjectView self, const std::vector<memory::any>& args) -> memory::any {
+            LO6RS_TEST_CHECK(self.readOnly());
+            return memory::any_cast<int>(args.at(0)) + 20;
+        });
         auto noop = [](CObjectView, const std::vector<memory::any>&) -> memory::any { return 0; };
         rejects([&] { a_ptr->implementMethod("score", noop); });
         rejects([&] { a_ptr->implementMethod("adjust", {}); });
@@ -119,6 +126,9 @@ static int run() {
         LO6RS_TEST_CHECK(typeid(hx) == typeid(gy));
         LO6RS_TEST_CHECK(hx.score(4) == 14 && gy.score(4) == 4);
         LO6RS_TEST_CHECK(hx.restingScore() == 2 && gy.restingScore() == 15);
+        LO6RS_TEST_CHECK(!hunter.method("native_score").semanticReturnType());
+        LO6RS_TEST_CHECK(hx.nativeScore(4) == 24 && gy.nativeScore(4) == 5);
+        rejects([&] { dispatch_runtime_method(CObjectView(hx), "native_score", {4.0}); });
         LO6RS_TEST_CHECK(memory::any_cast<int>(hunter.method("score").invoke(hx, {4})) == 14);
         LO6RS_TEST_CHECK(memory::any_cast<int>(dispatch_runtime_method(CObjectView(hx), "score", {4})) == 14);
         // The generated entry point must verify the registered native ABI,
@@ -169,8 +179,10 @@ static int run() {
             "score",
             [](CObjectView, const std::vector<memory::any>&) -> memory::any { return 101; });
         bad_ptr->implementMethod("adjust", noop);
+        bad_ptr->implementMethod("native_score", [](CObjectView, const std::vector<memory::any>&) -> memory::any { return 1.0; });
         auto v_ptr = publish(std::move(bad_ptr))->create();
         rejects([&] { dynamic_cast<CBehavior&>(*v_ptr).score(1); });
+        rejects([&] { dynamic_cast<CBehavior&>(*v_ptr).nativeScore(1); });
         rejects([&] { dynamic_cast<CBehavior&>(*v_ptr).adjust(1); });
         auto wrong_ptr = definition("WrongReturn");
         wrong_ptr->implementMethod(
@@ -209,8 +221,16 @@ static int run() {
                     },
                     m.returnType(), m.parameters(), args);
             });
+        scripted_ptr->implementMethod("native_score", [weak_ptr = std::weak_ptr(session_ptr)](CObjectView self, const std::vector<memory::any>& args) -> memory::any {
+            auto active_ptr = weak_ptr.lock();
+            if (!active_ptr) throw std::runtime_error("session expired");
+            return active_ptr->invokeCallable([](const scripting::Array& values) -> scripting::CValue {
+                return std::to_string(static_cast<int>(std::get<double>(values.at(0))) + 1) + ".";
+            }, self.read().classInfo().method("native_score"), args);
+        });
         auto s_ptr = publish(std::move(scripted_ptr))->create();
         LO6RS_TEST_CHECK(dynamic_cast<CBehavior&>(*s_ptr).score(4) == 8);
+        LO6RS_TEST_CHECK(dynamic_cast<CBehavior&>(*s_ptr).nativeScore(4) == 5);
         auto token = session_ptr->bind(*s_ptr);
         LO6RS_TEST_CHECK(std::get<double>(session_ptr->invoke(token, "score", {4.0})) == 8);
         session_ptr.reset();

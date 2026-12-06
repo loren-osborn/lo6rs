@@ -311,7 +311,8 @@ struct CNodeEngine::CImpl : std::enable_shared_from_this<CImpl> {
         auto handle_ptr = memory::make_shared<CRetained>();
         handle_ptr->m_pEngine = weak_from_this();
         handle_ptr->m_owner = m_owner;
-        CSession::Callable result = [handle_ptr](const Array& args) { return handle_ptr->invoke(args); };
+        CSession::Callable result = CSession::retainCallable(
+            [handle_ptr](const Array& args) { return handle_ptr->invoke(args); });
         auto id = static_cast<std::uint32_t>(m_nextRetained++);
         (void)helper("__lo6rs_capture", {str(name), num(id)});
         handle_ptr->m_id = id;

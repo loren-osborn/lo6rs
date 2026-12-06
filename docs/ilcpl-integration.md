@@ -6,9 +6,9 @@ is an independently buildable, in-tree component, with its own tests,
 license and [design contract](../ILCPL/docs/design-contract.md). No separate
 repository or separately installed dependency is planned. ILCPL cannot depend
 on LO6RS. LO6RS now uses its native type descriptors and signature metadata,
-and delegates direct numeric call coercion to ILCPL. Existing semantic
-validation, native call thunks and engine-specific bridges remain active
-while the integration proceeds. Follow the [ILCPL roadmap](../ILCPL/docs/roadmap.md).
+and delegates native invocation, overload ranking, object and callable
+identities, and numeric call coercion to ILCPL. Existing semantic validation
+and engine-specific value transports remain application adapters. Follow the [ILCPL roadmap](../ILCPL/docs/roadmap.md).
 
 ## Semantic types and construction
 
@@ -73,46 +73,115 @@ Node binding or developer targets. An installed LO6RS package includes the
 ILCPL headers and relocatable sibling CMake package. No separate installation
 is required. The independent ILCPL package still does not include LO6RS.
 
-## Phase D integration checkpoint
+## Phase D integration
 
-The first vertical slice introduces production package composition, native
-identity and direct numeric call conversion without changing persistent names.
+The production dependency and application-adapter integration are implemented
+without changing persistent identifiers or requiring an engine SDK in core.
+The independent ILCPL library does not include LO6RS headers.
 
-- `CType::nativeDescriptor()` provides an optional ILCPL native identity for
-  the underlying storage. All standard `CNativeType<T>` descriptors (including
-  `void`) supply it. External CType implementations may leave it absent. Two
-  semantic descriptors can share native identity while having different
-  constraints and defaults. The native descriptor does not replace CType.
-- `CMethod::nativeSignature()`, `nativeReceiverType()`, and
-  `nativeMemberPointerType()` describe exact C++ types independently of the
-  semantic parameter/result descriptors, including references, const receiver
-  and `noexcept`. A method registered through an explicitly converted member
-  pointer describes that pointer type. `registerNativeTypes(catalog)` adds
-  these descriptors and their constituent types to a caller-owned ILCPL
-  catalog. Their static lifetime does not depend on the catalog's lifetime.
-- `CSession::invoke()` and `invokeCallable()` now delegate direct numeric
-  script-to-native argument and result conversions to ILCPL. Numeric bounds
-  and validation remain LO6RS responsibilities. Semantic property assignment,
-  explicit `decodeValue()`, structural values, enums, and object/list tokens
-  retain the original rules. A rejected argument does not execute the method.
-- Generated runtime virtual entry points now verify the exact declaring
-  member-pointer identity before checking an optional fallback or invoking
-  a runtime implementation. The declaring class is distinct from the ultimate
-  native class in an inherited bridge layer. The script key still selects the
-  published method; a mismatched signature, receiver type or const qualification
-  cannot silently dispatch to another callback.
-- The session exposes `callConversionPolicy()` and `setCallConversionPolicy()`.
-  The default is ILCPL's absolute `1/256` integer tolerance, with no relative
-  scaling. See [scripting](scripting.md#native-properties-methods-and-custom-values)
-  for the numeric string grammar and remaining transport limits.
+| Responsibility | Owner and contract |
+| --- | --- |
+| Native type and exact signature identity | ILCPL static descriptors; LO6RS semantic types may expose an optional native descriptor. |
+| Native call execution | ILCPL `invoke_prepared_member` and `CAdaptedCallable`; LO6RS supplies checked native argument holders and optional semantic validators. |
+| Overload selection | ILCPL `rank_assessed_overloads`; LO6RS assesses its existing structural values, semantic enums and object/list tokens without executing losing candidates. |
+| Object identity | Session-owned ILCPL registry; reflected native types and public base adjustments are installed on exposure. The script token table preserves existing numbering and access. |
+| Retained callables | ILCPL handle/directory for native method adapters, engine leases, host functions and runtime callbacks. Engine-specific root cleanup and error translation remain in the adapter. |
+| Persistence and semantics | LO6RS CType, property descriptors, construction and validation. No invocation-only type needs a codec. |
 
-Remaining Phase D work: typed overload groups and candidate ranking; the
-actual ILCPL invocation/handle and callable registries for CObject-backed
-receivers; migrating the generated override call transport and callback
-lifetime to ILCPL; separating all method registration and invocation contracts from CType;
-optional engine migration and full compiler/SDK qualification. The existing
-native thunk and generated virtual callback transport are not yet replaced. This slice does not mark Phase C's missing Duktape/Lua reference
-bindings complete.
+### Native signatures and registration
+
+`CMethod::nativeSignature()`, `nativeReceiverType()` and
+`nativeMemberPointerType()` record the exact C++ types, including constness,
+references and `noexcept`. `registerNativeTypes(catalog)` registers their
+constituents in a caller-owned ILCPL catalog. `CType::nativeDescriptor()` is
+optional and describes underlying storage, not the semantics of the type.
+
+Existing `LO6RS_METHOD` and `LO6RS_METHOD_NAMED` rows supply semantic descriptors
+for each parameter and result. These are optional **constraints** on a call,
+not the native signature. `LO6RS_NATIVE_METHOD` and `LO6RS_NATIVE_METHOD_NAMED`
+register a native method without any CType. Its parameters are inferred from
+the member pointer; optionally supply `native_parameter<T>(name[, default])`
+for each parameter. Defaults are trailing, exact-type, copyable values and
+cannot supply mutable references. Non-owning default values must remain valid
+for the descriptor's lifetime. The native result accessor is
+`nativeSignature().m_pReturnType`; `semanticReturnType()` returns null for a
+native-only method. `returnType()` is the legacy semantic accessor and rejects
+native-only methods. The metadata snapshot marks native-only parameters/results
+without constructing fictional semantic descriptors. The text method editor
+requires semantic descriptors; native callers can use boxed invocation.
+
+Use an explicit member pointer and the same programmatic/display name for each
+signature in an overload group. `methodOverloads(name)` lists the visible
+candidates; `method(name)` requires a unique signature. Derived declarations
+hide the inherited group of the same name. Default arguments, registration
+order and result type do not break ranking ties. A read-only receiver excludes
+mutable methods; a mutable receiver prefers the nonconst overload when the
+other scores are equal. Duplicate signatures or inconsistent group display
+names are rejected. Existing generated virtual rows still have unique keys.
+
+`CSession` ranks supplied arguments without executing native methods, custom
+converters or semantic validators. Only the unique winner is prepared and
+invoked. If its semantic validation fails, the call fails rather than falling
+back to another signature. Structural/optional/enum/list scoring is the LO6RS
+adapter's policy, not a promise of arbitrary C++ implicit conversion. Numeric
+scoring and conversion use ILCPL; the `1/256` default absolute tolerance remains
+configurable. Property assignment and explicit `decodeValue()` remain strict.
+
+### Objects and retained calls
+
+`CSession::nativeHandle(token)` returns the same guarded native identity as
+its script token. Native class registration installs the exact object type and
+public base adjustments; a runtime-defined class exposes its nearest declared
+native ancestor, not a new compiled C++ type. Mutable and const tokens retain
+the same ID. Expired identities cannot be revived by address reuse. Borrowed
+CObjects are not kept alive by the session. `nativeObjectRegistry()` exposes a
+borrowed reference to the session's registry for typed ILCPL invocations; do
+not replace its lifetime policy or re-register the same object under an
+incompatible type/ownership. A copied session shares the registry and copies
+the token table; new token indices in either copy are local to that copy.
+
+The rich `CValue`/boxed transport remains a checked application adapter. ILCPL
+`CAdaptedCallable<Signature>` uses retained ILCPL identities while preserving
+exact native transport types. It rejects reconstruction with another signature
+and rejects neutral `BoundaryValue` invocation of that adapted identity. Existing
+engine roots, thread checks, expiry diagnostics and LO6RS exception conventions
+remain intact. This is not an implicit conversion from all ILCPL neutral values
+to LO6RS values. An ordinary native-only method can use supported primitive
+numbers, booleans, owning/borrowed strings, guarded CObject pointers/references,
+and session-registered custom converters. Other types require an explicit
+adapter; arbitrary native pointers and mutable non-object reference cells are
+not silently converted into script values. Reference results of copyable scalar
+values are snapshots in the legacy engine protocol. String views borrow their
+input for the synchronous call; a reverse script call requires an owning string
+result. Native-only C++ calls retain exact reference results.
+
+### Generated virtual overrides
+
+The generated entry verifies the exact declaring member-pointer type before
+fallback selection or invocation. A generated method row can opt into native-only
+value signatures by replacing its result/argument descriptor list with
+`NATIVE_METHOD_SIGNATURE` and optional typed `native_parameter` rows. Dispatch
+copies/checks the exact native boxes, invokes the retained ILCPL callback and
+checks its result; semantic rows retain CType validation. `CSession::invokeCallable`
+can consume a `CMethod` descriptor in either case. Required implementations,
+optional explicit fallbacks and unique stable runtime keys remain unchanged.
+Generated reference-qualified, reference-parameter/result and noexcept virtual
+bridges remain outside the existing generated value-signature contract.
+
+### Qualification boundary and next work
+
+This completes the engine-independent Phase D1–D4 application-adapter path.
+Phase D5 remains full build/compiler/SDK qualification. The older `CValue`
+protocol still carries double numbers, arrays and LO6RS-specific resource and
+object tokens; it does not expose every neutral ILCPL value (for example exact
+numeric width metadata, arbitrary native references, or callable handles as
+script values). These extensions, and the standalone ILCPL Duktape/Lua binding
+and cross-engine shared-state contracts, are not prerequisites for using the
+integrated LO6RS reflection and virtual-call path. They remain separate
+capability/qualification work, not evidence that all Phase C features are done.
+LO6RS's existing exception/RTTI requirements are not changed by this slice;
+ILCPL itself remains buildable without either. Preserve existing tests and wire
+names during the subsequent semantic CType redesign.
 
 Both components follow the [shared coding standard](development/coding-style.md).
 See the [naming conventions](development/naming-conventions.md) and [ILCPL

@@ -1,4 +1,5 @@
 #pragma once
+#include <ilcpl/callables.hpp>
 
 namespace lo6rs {
 // A synchronous, engine-neutral implementation of a reflected value signature.
@@ -7,13 +8,15 @@ using RuntimeMethod = std::function<memory::any(CObjectView, const std::vector<m
 
 // Authoritative class layout, distinct from graph-scoped inferred definitions.
 class CRuntimeDefinedClass final : public CClassInfo {
+    using RetainedRuntimeMethod = ilcpl::CAdaptedCallable<memory::any(CObjectView,
+                                                           const std::vector<memory::any>&)>;
     struct CMethodBinding {
         const CMethod* m_pSignature;
-        RuntimeMethod m_implementation;
+        RetainedRuntimeMethod m_implementation;
     };
     memory::Vector<CMethodBinding> m_implementations;
 
-    const RuntimeMethod* findImplementation(const CMethod& signature) const noexcept {
+    const RetainedRuntimeMethod* findImplementation(const CMethod& signature) const noexcept {
         for (const CClassInfo* cls_ptr = this; cls_ptr; cls_ptr = cls_ptr->parent()) {
             auto* runtime_ptr = dynamic_cast<const CRuntimeDefinedClass*>(cls_ptr);
             if (!runtime_ptr)
@@ -73,7 +76,10 @@ public:
         for (const auto& binding : m_implementations)
             if (binding.m_pSignature == &signature)
                 throw std::invalid_argument("duplicate runtime method implementation");
-        m_implementations.push_back({&signature, std::move(implementation)});
+        auto retained = RetainedRuntimeMethod::bind(std::move(implementation), memory::resource());
+        if (!retained)
+            throw std::overflow_error("runtime callable identity exhausted");
+        m_implementations.push_back({&signature, std::move(*retained)});
     }
 };
 
@@ -100,10 +106,15 @@ inline memory::any dispatch_runtime_method(CObjectView receiver, std::string_vie
     values.reserve(params.size());
     for (std::size_t i = 0; i < params.size(); ++i) {
         const auto& value = i < arguments.size() ? arguments[i] : *params[i].m_defaultValue;
-        params[i].m_pType->validateBoxed(value);
-        values.push_back(params[i].m_pType->copyBoxed(value));
+        if (params[i].m_pType) {
+            params[i].m_pType->validateBoxed(value);
+            values.push_back(params[i].m_pType->copyBoxed(value));
+        } else
+            values.push_back(params[i].m_pNativeValue->m_pCopyBoxed(value));
     }
     auto result = (*implementation_ptr)(signature.isConst() ? CObjectView(object) : receiver, values);
+    if (!signature.semanticReturnType())
+        return signature.nativeResult().m_pCopyBoxed(result);
     if (signature.returnType().kind() == TypeKind::VOID_TYPE) {
         if (result.has_value())
             throw std::invalid_argument("void runtime method returned a value");

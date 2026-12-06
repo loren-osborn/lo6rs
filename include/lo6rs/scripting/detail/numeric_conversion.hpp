@@ -4,7 +4,7 @@
 #pragma once
 #include <lo6rs/scripting/value.hpp>
 #include <lo6rs/reflection/type.hpp>
-#include <ilcpl/conversions.hpp>
+#include <ilcpl/native_function.hpp>
 #include <ilcpl/type_catalog.hpp>
 #include <cmath>
 #include <concepts>
@@ -35,39 +35,59 @@ template <class T> std::optional<memory::any> number_in(const CType& type, const
 }
 // Call arguments/results may use ILCPL's numeric coercions. Properties keep
 // the exact conversion above: a semantic edit must not silently round or parse.
+// Shared transport for conversion and overload assessment. A double does
+// not imply an explicit floating-point preference in the current script algebra.
+inline std::optional<ilcpl::BoundaryValue> numeric_boundary(const CValue& value) {
+    if (const auto* number_ptr = std::get_if<double>(&value))
+        return ilcpl::CNumber{static_cast<long double>(*number_ptr), {}};
+    if (const auto* text_ptr = std::get_if<std::string>(&value))
+        return std::pmr::string(*text_ptr, memory::resource());
+    return {};
+}
+
 template <class T>
-std::optional<memory::any> call_number_in(const CType& type, const CValue& value,
+std::optional<ilcpl::CArgumentScore> assess_call_number(const ilcpl::CNativeType* descriptor_ptr, const CValue& value,
+                                                        ilcpl::CConversionPolicy policy) {
+    if (!descriptor_ptr || descriptor_ptr->id() != ilcpl::type_id<T>())
+        return {};
+    if constexpr (std::integral<T>)
+        if (const auto* number_ptr = std::get_if<double>(&value);
+            number_ptr && std::abs(*number_ptr) > MAX_EXACT_INTEGER)
+            return ilcpl::CArgumentScore{};
+    const auto boundary = numeric_boundary(value);
+    if (!boundary)
+        return ilcpl::CArgumentScore{};
+    const auto match = ilcpl::assess_direct_argument<T>(*boundary, policy);
+    return match ? match.m_score : ilcpl::CArgumentScore{};
+}
+template <class T>
+std::optional<memory::any> call_number_in(const ilcpl::CNativeType* descriptor_ptr, const CValue& value,
                                          ilcpl::CConversionPolicy policy) {
-    const auto* descriptor_ptr = type.nativeDescriptor();
     if (!descriptor_ptr || descriptor_ptr->id() != ilcpl::type_id<T>())
         return std::nullopt;
-    ilcpl::BoundaryValue boundary;
-    if (const auto* number_ptr = std::get_if<double>(&value)) {
-        // This legacy transport cannot distinguish Lua integers from floats.
-        // In particular, do not pretend a large double is an exact integer.
-        if constexpr (std::integral<T>)
-            if (std::abs(*number_ptr) > MAX_EXACT_INTEGER)
-                throw std::out_of_range("script integer exceeds exact transport range");
-        boundary = ilcpl::CNumber{static_cast<long double>(*number_ptr), {}};
-    } else if (const auto* text_ptr = std::get_if<std::string>(&value)) {
-        boundary = std::pmr::string(*text_ptr, memory::resource());
-    } else {
+    if constexpr (std::integral<T>)
+        if (const auto* number_ptr = std::get_if<double>(&value);
+            number_ptr && std::abs(*number_ptr) > MAX_EXACT_INTEGER)
+            throw std::out_of_range("script integer exceeds exact transport range");
+    const auto boundary = numeric_boundary(value);
+    if (!boundary)
         throw std::invalid_argument("expected a number or numeric string");
-    }
-    const auto converted = ilcpl::convert<T>(boundary, policy);
+    const auto converted = ilcpl::convert<T>(*boundary, policy);
     if (!converted)
         throw std::invalid_argument("native numeric call conversion failed");
-    type.validate(&*converted.m_value);
     return memory::any(*converted.m_value);
 }
-template <class T> std::optional<CValue> number_out(const CType& type, const memory::any& a) {
-    if (type.nativeType() != typeid(T))
-        return std::nullopt;
+template <class T> CValue number_out(const memory::any& a) {
     auto v = memory::any_cast<T>(a);
     auto d = static_cast<double>(v);
     if (!std::isfinite(d) || (std::integral<T> && std::abs(d) > MAX_EXACT_INTEGER))
         throw std::out_of_range("value not representable as a JavaScript number");
     return CValue(d);
+}
+template <class T> std::optional<CValue> number_out(const CType& type, const memory::any& a) {
+    if (type.nativeType() != typeid(T))
+        return {};
+    return number_out<T>(a);
 }
 
 // Fundamental types, not aliases such as int32_t: preserve native type identity

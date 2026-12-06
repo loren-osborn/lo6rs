@@ -14,6 +14,8 @@ inline memory::any CSession::invoke(std::string_view n, const std::vector<memory
 
 inline std::string CSession::invokeText(std::string_view n, std::istream& input) {
     auto& m = inspect().classInfo().method(n);
+    if (!m.semanticReturnType())
+        throw std::invalid_argument("text method editor requires semantic descriptors");
     std::vector<memory::any> args;
     auto c = context();
     auto& f = readableFormat();

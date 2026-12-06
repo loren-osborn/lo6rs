@@ -22,6 +22,7 @@ inline const CClassInfo& CNode::staticClassInfo() {
     static const auto info_ptr = []() {
         auto class_ptr = std::make_unique<CClassInfo>(CName{"lo6rs::metadata::Node", "Metadata Node"},
                                               &CObject::staticClassInfo());
+        class_ptr->setNativeObjectType<CNode>();
         class_ptr->addProperty(CName{"programmatic", "Programmatic Name"}, &CNode::m_programmatic,
                         string_type());
         class_ptr->addProperty(CName{"human", "Human-readable Name"}, &CNode::m_human, string_type());
@@ -190,9 +191,11 @@ public:
             for (auto& p : class_ptr->ownProperties())
                 prepare(prepare, p.type());
             for (auto& m : class_ptr->ownMethods()) {
-                prepare(prepare, m.returnType());
+                if (m.semanticReturnType())
+                    prepare(prepare, m.returnType());
                 for (auto& a : m.parameters())
-                    prepare(prepare, *a.m_pType);
+                    if (a.m_pType)
+                        prepare(prepare, *a.m_pType);
             }
             for (auto& p : class_ptr->profiles())
                 for (auto& f : p.m_fields)
@@ -228,12 +231,18 @@ public:
                                             ? "runtime override: required"
                                             : "runtime override: optional");
                 auto& r = make("return", "Return", "result", &m);
-                type(method.returnType(), r);
+                if (method.semanticReturnType())
+                    type(method.returnType(), r);
+                else
+                    r.m_details.push_back("native-only result");
                 for (auto& arg : method.parameters()) {
                     auto name = std::string(arg.m_internalName);
                     auto& a = make(name, name, "parameter", &m);
                     a.m_details.push_back(arg.m_defaultValue ? "optional" : "required");
-                    type(*arg.m_pType, a);
+                    if (arg.m_pType)
+                        type(*arg.m_pType, a);
+                    else
+                        a.m_details.push_back("native-only parameter");
                 }
             }
             for (auto& profile : class_ptr->profiles()) {

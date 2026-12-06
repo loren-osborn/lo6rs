@@ -99,11 +99,12 @@ void script_class_declarations() {
         return std::string(declarations_ptr->define(std::get<Array>(args.front())).name().m_programmatic);
     });
     LO6RS_TEST_CHECK(std::get<std::string>(engine_ptr->evaluate(R"JS(
+        function chooseNative(self, energy) { return (energy+2)+"."; }
         function chooseHunt(self, energy) { return self.enabled && energy < self.threshold ? 1 : 2; }
         function chooseGraze(self, energy) { return energy < self.caution ? 3 : 4; }
         lo6rsHost.call('defineClass', ['DeclaredHunter', 'Declared hunter', 'NativeDecision',
             [['threshold', 'Threshold', 'threshold', [10], []],
-             ['enabled', 'Enabled', 'boolean', [true], []]], [], [['decide', 'chooseHunt']]]);
+             ['enabled', 'Enabled', 'boolean', [true], []]], [], [['decide', 'chooseHunt'], ['native_decision', 'chooseNative']]]);
         lo6rsHost.call('defineClass', ['DeclaredGrazer', 'Declared grazer', 'NativeDecision',
             [['caution', 'Caution', 'threshold', [20], []]], [], [['decide', 'chooseGraze']]]);
     )JS")) == "DeclaredGrazer");
@@ -122,6 +123,8 @@ void script_class_declarations() {
     LO6RS_TEST_CHECK(typeid(native_a) == typeid(native_b));
     LO6RS_TEST_CHECK(dynamic_cast<CNativeDecision&>(*a_ptr).decide(15) == 2);
     LO6RS_TEST_CHECK(dynamic_cast<CNativeDecision&>(*b_ptr).decide(15) == 3);
+    LO6RS_TEST_CHECK(dynamic_cast<CNativeDecision&>(*a_ptr).nativeDecision(15) == 17);
+    LO6RS_TEST_CHECK(dynamic_cast<CNativeDecision&>(*b_ptr).nativeDecision(15) == 16);
     hunter_ptr->property("threshold").set(*a_ptr, 30);
     LO6RS_TEST_CHECK(dynamic_cast<CNativeDecision&>(*a_ptr).decide(15) == 1);
     engine_ptr->evaluate("chooseHunt=function(){return 9;}; chooseGraze=null; void 0;");
@@ -147,4 +150,5 @@ void script_class_declarations() {
     LO6RS_TEST_CHECK(class_registry().size() == count);
     engine_ptr.reset();
     LO6RS_TEST_THROWS(dynamic_cast<CNativeDecision&>(*a_ptr).decide(15));
+    LO6RS_TEST_THROWS(dynamic_cast<CNativeDecision&>(*a_ptr).nativeDecision(15));
 }

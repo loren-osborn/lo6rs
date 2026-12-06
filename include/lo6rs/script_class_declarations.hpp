@@ -179,7 +179,7 @@ private:
                             with_receiver.insert(with_receiver.end(), values.begin(), values.end());
                             return callable(with_receiver);
                         },
-                        signature.returnType(), signature.parameters(), args);
+                        signature, args);
                 });
         }
     }

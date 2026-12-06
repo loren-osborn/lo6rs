@@ -322,7 +322,7 @@ CSession::Callable CLuaEngine::retainGlobalCallable(std::string_view name) {
     auto root_ptr = memory::make_shared<CImpl::CRoot>();
     root_ptr->m_pOwner = m_pImpl;
     root_ptr->m_ref = luaL_ref(m_pImpl->m_pState, LUA_REGISTRYINDEX);
-    return [root_ptr](const Array& args) -> CValue {
+    return CSession::retainCallable([root_ptr](const Array& args) -> CValue {
         auto p_ptr = root_ptr->m_pOwner.lock();
         if (!p_ptr)
             throw std::runtime_error("Lua engine expired");
@@ -330,7 +330,7 @@ CSession::Callable CLuaEngine::retainGlobalCallable(std::string_view name) {
         CStackRestore restore(p_ptr->m_pState);
         lua_rawgeti(p_ptr->m_pState, LUA_REGISTRYINDEX, root_ptr->m_ref);
         return p_ptr->invoke(args);
-    };
+    });
 }
 void CLuaEngine::bindHostCallable(std::string name, CSession::Callable callable) {
     m_pImpl->onThread();

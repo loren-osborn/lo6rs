@@ -3,7 +3,7 @@
  */
 #pragma once
 #include <lo6rs/reflection/method_parameters.hpp>
-#include <ilcpl/function_signature.hpp>
+#include <ilcpl/callables.hpp>
 
 namespace lo6rs {
 /// Native method signature plus checked argument conversion and invocation.
@@ -14,14 +14,15 @@ class CMethod {
     CName m_name;
     TypePtr m_pResult;
     Passing m_resultPassing;
+    const CNativeCallValue* m_pNativeResult;
     std::vector<CParameter> m_params;
     bool m_bIsConst;
     const ilcpl::CNativeType* m_pNativeReceiver;
     const ilcpl::CNativeType* m_pNativeMemberPointer;
     const ilcpl::CFunctionSignature* m_pNativeSignature;
-    std::function<memory::any(const CObject&, std::span<const memory::any>,
-                              const std::vector<CParameter>&)>
-        m_invoke;
+    using NativeInvoker = ilcpl::CAdaptedCallable<memory::any(const CObject&, std::span<const memory::any>,
+                              const std::vector<CParameter>&)>;
+    NativeInvoker m_invoke;
     template <class C, class R, bool Const, class... A, class Fn, std::size_t... I>
     static memory::any call(Fn fn, const CObject& obj, std::span<const memory::any> args,
                             const TypePtr& result, const std::vector<CParameter>& params,
@@ -31,38 +32,39 @@ class CMethod {
         (void)args;
         (void)params;
         auto holders = std::tuple<detail::CArgumentHolder<A>...>{detail::CArgumentHolder<A>(
-            I < args.size() ? args[I] : *params[I].m_defaultValue, *params[I].m_pType)...};
-        auto run = [&](auto&... h) -> decltype(auto) {
-            if constexpr (Const)
-                return std::invoke(fn, static_cast<Receiver&>(receiver), h.get()...);
-            else
-                return std::invoke(fn, const_cast<Receiver&>(receiver), h.get()...);
-        };
+            I < args.size() ? args[I] : *params[I].m_defaultValue, params[I].m_pType.get())...};
+        // Preserve the semantic holders and native result category while
+        // delegating the actual member invocation to ILCPL.
+        auto& target = const_cast<Receiver&>(receiver);
         if constexpr (std::is_void_v<R>) {
-            std::apply(run, holders);
+            ilcpl::invoke_prepared_member(fn, target, holders);
             return {};
         } else if constexpr (std::is_lvalue_reference_v<R>) {
-            auto& r = std::apply(run, holders);
+            auto& r = ilcpl::invoke_prepared_member(fn, target, holders);
             if constexpr (!std::derived_from<detail::StorageType<R>, CObject>)
-                result->validate(&r);
+                if (result)
+                    result->validate(&r);
             return std::ref(r);
         } else {
             static_assert(!std::is_rvalue_reference_v<R>);
-            auto r = std::apply(run, holders);
-            result->validate(&r);
+            auto r = ilcpl::invoke_prepared_member(fn, target, holders);
+            if (result)
+                result->validate(&r);
             return memory::any(std::move(r));
         }
     }
     template <class C, class R, bool Const, class... A, class Fn>
     static CMethod buildParameters(CName n, Fn fn, TypedType<detail::StorageType<R>> r,
-                                    std::vector<CParameter> params) {
+                                    std::vector<CParameter> params, const CNativeCallValue* native_result_ptr = nullptr) {
         static_assert(std::derived_from<C, CObject>);
-        if (!r)
+        if (!fn)
+            throw std::invalid_argument("null native method pointer");
+        if (!r && !native_result_ptr)
             throw std::invalid_argument("null method return type descriptor");
         bool optional_bool = false;
         for (std::size_t i = 0; i < params.size(); ++i) {
             auto& p = params[i];
-            if (!p.m_pType || p.m_internalName.empty())
+            if ((!p.m_pType && !p.m_pNativeValue) || p.m_internalName.empty())
                 throw std::invalid_argument("invalid method parameter");
             for (std::size_t j = 0; j < i; ++j)
                 if (params[j].m_internalName == p.m_internalName)
@@ -70,9 +72,14 @@ class CMethod {
             if (p.m_defaultValue) {
                 if (p.m_passing == Passing::MUTABLE_REFERENCE)
                     throw std::invalid_argument("default cannot supply a mutable reference");
-                p.m_pType->validateBoxed(*p.m_defaultValue);
-                // Keep allocator-aware defaults in descriptor-controlled storage.
-                p.m_defaultValue = p.m_pType->copyBoxed(*p.m_defaultValue);
+                if (p.m_pType) {
+                    p.m_pType->validateBoxed(*p.m_defaultValue);
+                    p.m_defaultValue = p.m_pType->copyBoxed(*p.m_defaultValue);
+                } else {
+                    if (!p.m_pNativeValue->m_pCopyBoxed)
+                        throw std::invalid_argument("native default must be copyable");
+                    p.m_defaultValue = p.m_pNativeValue->m_pCopyBoxed(*p.m_defaultValue);
+                }
                 optional_bool = true;
             } else if (optional_bool)
                 throw std::invalid_argument("required parameter after optional parameter");
@@ -85,9 +92,12 @@ class CMethod {
         using Receiver = std::conditional_t<Const, const C, C>;
         constexpr bool NOEXCEPT = std::is_same_v<Fn, std::conditional_t<Const,
             R (C::*)(A...) const noexcept, R (C::*)(A...) noexcept>>;
-        return {std::move(n), std::move(r), detail::passing<R>, std::move(params), Const,
+        auto retained = NativeInvoker::bind(std::move(invoke), memory::resource());
+        if (!retained)
+            throw std::overflow_error("native callable identity exhausted");
+        return {std::move(n), std::move(r), detail::passing<R>, native_result_ptr, std::move(params), Const,
                 &ilcpl::native_type<Receiver>(), &ilcpl::native_type<Fn>(),
-                &ilcpl::function_signature<R, NOEXCEPT, A...>(), std::move(invoke)};
+                &ilcpl::function_signature<R, NOEXCEPT, A...>(), std::move(*retained)};
     }
     template <class C, class R, bool Const, class... A, class Fn>
     static CMethod build(CName n, Fn fn, TypedType<detail::StorageType<R>> r,
@@ -107,15 +117,30 @@ class CMethod {
         return buildParameters<C, R, Const, A...>(std::move(n), fn, std::move(r),
                                                    std::move(params));
     }
+    template <class C, class R, bool Const, class... A, class Fn, class... D>
+    static CMethod buildNative(CName n, Fn fn, D... descriptors) {
+        std::vector<CParameter> params;
+        if constexpr (sizeof...(D) == 0) {
+            std::size_t i = 0;
+            params = {{nullptr, detail::passing<A>, memory::String("arg" + std::to_string(i++)), {}, &detail::native_call_value<A>()}...};
+            (void)i;
+        } else {
+            static_assert(std::is_same_v<std::tuple<D...>, std::tuple<CNativeNamedParameter<detail::StorageType<A>>...>>,
+                          "native parameter descriptors must match the exact storage types");
+            params = {{nullptr, detail::passing<A>, std::move(descriptors.m_internalName),
+                       std::move(descriptors.m_defaultValue), &detail::native_call_value<A>()}...};
+        }
+        return buildParameters<C, R, Const, A...>(std::move(n), fn, {}, std::move(params), &detail::native_call_value<R>());
+    }
     memory::any invokeDefaults(const CObject& obj, const std::vector<memory::any>& args) const {
         if (args.size() < requiredParameters() || args.size() > m_params.size())
             throw std::invalid_argument("wrong method argument count");
         return m_invoke(obj, args, m_params);
     }
-    CMethod(CName n, TypePtr r_ptr, Passing rp, std::vector<CParameter> p, bool c_bool,
+    CMethod(CName n, TypePtr r_ptr, Passing rp, const CNativeCallValue* native_result_ptr, std::vector<CParameter> p, bool c_bool,
             const ilcpl::CNativeType* receiver_ptr, const ilcpl::CNativeType* member_pointer_ptr,
             const ilcpl::CFunctionSignature* signature_ptr, decltype(m_invoke) fn)
-        : m_name(std::move(n)), m_pResult(std::move(r_ptr)), m_resultPassing(rp), m_params(std::move(p)),
+        : m_name(std::move(n)), m_pResult(std::move(r_ptr)), m_resultPassing(rp), m_pNativeResult(native_result_ptr), m_params(std::move(p)),
           m_bIsConst(c_bool), m_pNativeReceiver(receiver_ptr), m_pNativeMemberPointer(member_pointer_ptr),
           m_pNativeSignature(signature_ptr), m_invoke(std::move(fn)) {
         m_name.validate();
@@ -174,6 +199,22 @@ public:
                           std::type_identity_t<CNamedParameter<detail::StorageType<A>>>... a) {
         return buildNamed<C, R, true, A...>(std::move(n), fn_ptr, std::move(r), std::move(a)...);
     }
+    template <class C, class R, class... A, class... D>
+    static CMethod createNative(CName n, R (C::*fn_ptr)(A...), D... descriptors) {
+        return buildNative<C, R, false, A...>(std::move(n), fn_ptr, std::move(descriptors)...);
+    }
+    template <class C, class R, class... A, class... D>
+    static CMethod createNative(CName n, R (C::*fn_ptr)(A...) const, D... descriptors) {
+        return buildNative<C, R, true, A...>(std::move(n), fn_ptr, std::move(descriptors)...);
+    }
+    template <class C, class R, class... A, class... D>
+    static CMethod createNative(CName n, R (C::*fn_ptr)(A...) noexcept, D... descriptors) {
+        return buildNative<C, R, false, A...>(std::move(n), fn_ptr, std::move(descriptors)...);
+    }
+    template <class C, class R, class... A, class... D>
+    static CMethod createNative(CName n, R (C::*fn_ptr)(A...) const noexcept, D... descriptors) {
+        return buildNative<C, R, true, A...>(std::move(n), fn_ptr, std::move(descriptors)...);
+    }
     /// Exact native signature, independent of the semantic CType descriptors.
     const ilcpl::CFunctionSignature& nativeSignature() const noexcept {
         return *m_pNativeSignature;
@@ -192,7 +233,16 @@ public:
     const CName& name() const noexcept {
         return m_name;
     }
-    const CType& returnType() const noexcept {
+    const CType* semanticReturnType() const noexcept { return m_pResult.get(); }
+    /// Transport operations for a descriptor-free result.
+    const CNativeCallValue& nativeResult() const {
+        if (!m_pNativeResult)
+            throw std::logic_error("semantic method has no native-only result transport");
+        return *m_pNativeResult;
+    }
+    const CType& returnType() const {
+        if (!m_pResult)
+            throw std::logic_error("native-only method has no semantic return descriptor");
         return *m_pResult;
     }
     Passing returnPassing() const noexcept {

@@ -268,7 +268,8 @@ struct CDuktapeEngine::CImpl {
         handle_ptr->m_owner = m_pLifetime->m_owner;
         const auto id = static_cast<std::uint32_t>(m_nextRetained++);
         // Allocate the native callable before rooting the engine function.
-        CSession::Callable callable = [handle_ptr](const Array& args) { return handle_ptr->invoke(args); };
+        CSession::Callable callable = CSession::retainCallable(
+            [handle_ptr](const Array& args) { return handle_ptr->invoke(args); });
         CStackRestore restore{m_pCtx, duk_get_top(m_pCtx)};
         duk_get_global_string(m_pCtx, "__lo6rs_capture");
         push_string(m_pCtx, name);

@@ -285,6 +285,26 @@ and unknown recovery. No new physical format
 assumptions are introduced by the runtime layout mechanism.
 
 
+### Invocation-only generated rows
+
+For generated value signatures that do not need a semantic descriptor, use
+`NATIVE_METHOD_SIGNATURE` in place of the result descriptor, followed by
+optional typed `native_parameter` rows. For example, inside the existing
+`DEFINE_EACH_METHOD_FOR_LO6RS(X)` list, a method row can be written as:
+
+```cpp
+X(fallback_allowed, int, score, "score", (int energy), const, (energy), "Score",
+  { return Lo6rsSelf::score(energy); }, NATIVE_METHOD_SIGNATURE,
+  native_parameter<int>("energy"))
+```
+
+The existing ABI and fallback rules still apply: stable unique method keys,
+copyable value parameters/results (or void), and no generated `noexcept` or
+reference-signature overrides. The callback receives exact checked native boxes;
+`CSession::invokeCallable(callable, method, arguments)` handles reverse calls
+with or without semantic descriptors. The generated bridge retains an ILCPL
+callable identity, not an engine-dependent C++ type or synthesized vtable.
+
 ## Runtime method dispatch
 
 Use the generated method X-macro above for ordinary native virtual extension points. It registers the method and generates both compiled overrides from one declaration, preserving the reflected signature, semantic bounds and constness. For an exceptional manually supplied bridge, the lower-level descriptor API is `CClassInfo::markRuntimeExtensible(name, RuntimeOverride::REQUIRED)` (or `fallback_allowed`), after declaring the method and before publishing the native definition. Missing required implementations reject publication of an
@@ -348,7 +368,8 @@ runtime override contracts.
 `dispatch_runtime_method` accepts a live `CObjectView`, a programmatic method
 name and boxed value arguments. It checks argument count, fills omitted trailing
 parameters with the native descriptor's independent defaults, validates and
-copies each value using its `CType`, invokes the implementation, and validates
+copies each value using its optional `CType` or exact native-only transport,
+invokes the retained ILCPL implementation, and validates
 the result (a void implementation must return an empty `lo6rs::memory::any`). A const
 method always receives a read-only view, even when the original view was mutable;
 this is shallow C++ constness, not transitive immutability. Expired receivers,

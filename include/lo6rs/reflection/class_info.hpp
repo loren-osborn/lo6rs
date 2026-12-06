@@ -6,6 +6,8 @@
 #include <lo6rs/reflection/method.hpp>
 #include <lo6rs/reflection/compatibility.hpp>
 #include <lo6rs/reflection/bridge_contract.hpp>
+#include <lo6rs/reflection/object_view.hpp>
+#include <ilcpl/object_handles.hpp>
 
 namespace lo6rs {
 // Validate only completed descriptors; values remain distinguishable from absence.
@@ -66,6 +68,23 @@ class CClassInfo : public memory::CAllocated {
     memory::Vector<CCompatibilityProfile> m_profiles;
     memory::Vector<CMethod> m_methods;
     std::function<std::unique_ptr<CObject>()> m_factory;
+    const ilcpl::CNativeType* m_pNativeObjectType{};
+    ilcpl::CObjectHandle (*m_pBorrowNative)(ilcpl::CObjectRegistry&, CObjectView){};
+    // Register direct adjustments from the exact exposed native type to each
+    // declared C++ ancestor. No engine or semantic class layout is involved.
+    template <class Concrete, class Base>
+    static void registerNativeBases(ilcpl::CObjectRegistry& registry) {
+        if constexpr (!std::same_as<Concrete, Base>)
+            registry.template registerBase<Concrete, Base>();
+        if constexpr (!std::same_as<Base, CObject>) {
+            if constexpr (requires { typename Base::Lo6rsParent; }) {
+                using Parent = typename Base::Lo6rsParent;
+                static_assert(!std::same_as<Base, Parent> && std::derived_from<Base, Parent>);
+                registerNativeBases<Concrete, Parent>(registry);
+            } else
+                registerNativeBases<Concrete, CObject>(registry);
+        }
+    }
     detail::UnknownMaker m_pGeneratedUnknown = nullptr;
     RuntimeClassFactory m_generatedRuntime;
     virtual void validateRuntimeInstance(CObject&) const {}
@@ -137,8 +156,38 @@ public:
     const CName& name() const noexcept {
         return m_name;
     }
+    /// Register the native C++ object identity independently of constructibility.
+    /// Runtime-only descriptors inherit the nearest native exposure contract.
+    template <class C> void setNativeObjectType() {
+        requireUnpublished();
+        static_assert(std::derived_from<C, CObject>);
+        m_pNativeObjectType = &ilcpl::native_type<C>();
+        m_pBorrowNative = [](ilcpl::CObjectRegistry& registry, CObjectView view) {
+            registerNativeBases<C, C>(registry);
+            auto& object = dynamic_cast<const C&>(view.read());
+            return view.readOnly() ? registry.borrowGuarded(object, view.lifetimeToken())
+                                   : registry.borrowGuarded(const_cast<C&>(object), view.lifetimeToken());
+        };
+    }
+    const ilcpl::CNativeType& nativeObjectType() const noexcept {
+        for (auto class_ptr = this; class_ptr; class_ptr = class_ptr->parent())
+            if (class_ptr->m_pNativeObjectType)
+                return *class_ptr->m_pNativeObjectType;
+        return ilcpl::native_type<CObject>();
+    }
+    ilcpl::CObjectHandle borrowNativeObject(ilcpl::CObjectRegistry& registry, CObjectView view) const {
+        if (&view.read().classInfo() != this)
+            throw std::invalid_argument("native object exposure requires its authoritative descriptor");
+        for (auto class_ptr = this; class_ptr; class_ptr = class_ptr->parent())
+            if (class_ptr->m_pBorrowNative)
+                return class_ptr->m_pBorrowNative(registry, view);
+        return view.readOnly() ? registry.borrowGuarded(view.read(), view.lifetimeToken())
+                               : registry.borrowGuarded(view.get(), view.lifetimeToken());
+    }
     template <class C> void setFactory() {
         requireUnpublished();
+        if constexpr (std::derived_from<C, CObject>)
+            setNativeObjectType<C>();
         if constexpr (std::derived_from<C, CObject> && std::default_initializable<C> &&
                       !std::is_abstract_v<C>)
             m_factory = []() -> std::unique_ptr<CObject> { return std::make_unique<C>(); };
@@ -209,22 +258,38 @@ public:
     }
     std::vector<const CMethod*> methods() const {
         auto v = m_pParent ? m_pParent->methods() : std::vector<const CMethod*>{};
+        // A derived declaration hides the entire inherited name group, as
+        // before overload support. Own overloads remain individually visible.
         for (auto& m : m_methods) {
-            auto it = std::find_if(v.begin(), v.end(), [&](auto p) {
-                return p->name().m_programmatic == m.name().m_programmatic;
+            auto it = std::find_if(v.begin(), v.end(), [&](auto p_ptr) {
+                return p_ptr->name().m_programmatic == m.name().m_programmatic;
             });
-            if (it != v.end())
-                *it = &m;
-            else
+            if (it != v.end() && std::none_of(m_methods.begin(), m_methods.end(),
+                    [&](const CMethod& own) { return &own == *it; })) {
+                const auto position = it - v.begin();
+                std::erase_if(v, [&](auto p_ptr) {
+                    return p_ptr->name().m_programmatic == m.name().m_programmatic;
+                });
+                v.insert(v.begin() + position, &m);
+            } else
                 v.push_back(&m);
         }
         return v;
     }
+    /// All visible signatures under one programmatic method name.
+    std::vector<const CMethod*> methodOverloads(std::string_view n) const {
+        auto group = methods();
+        std::erase_if(group, [&](auto p_ptr) { return p_ptr->name().m_programmatic != n; });
+        return group;
+    }
+    /// Legacy descriptor lookup requires an unambiguous single signature.
     const CMethod& method(std::string_view n) const {
-        for (auto p_ptr : methods())
-            if (p_ptr->name().m_programmatic == n)
-                return *p_ptr;
-        throw std::out_of_range("unknown method");
+        const auto group = methodOverloads(n);
+        if (group.empty())
+            throw std::out_of_range("unknown method");
+        if (group.size() != 1)
+            throw std::invalid_argument("ambiguous method name; inspect methodOverloads");
+        return *group.front();
     }
     // Method descriptor addresses are stable once published; runtime bindings
     // refer to these exact descriptors rather than duplicating their signatures.
@@ -232,14 +297,19 @@ public:
         requireUnpublished();
         if (policy != RuntimeOverride::REQUIRED && policy != RuntimeOverride::FALLBACK_ALLOWED)
             throw std::invalid_argument("invalid RuntimeOverride policy");
+        if (methodOverloads(name).size() > 1)
+            throw std::invalid_argument("runtime override requires a unique method name");
         for (auto& m : m_methods) {
             if (m.name().m_programmatic != name)
                 continue;
             if (m.returnPassing() != Passing::VALUE)
                 throw std::invalid_argument("runtime methods require value results");
             for (const auto& p : m.parameters())
-                if (p.m_passing != Passing::VALUE || p.m_pType->kind() == TypeKind::VOID_TYPE)
+                if (p.m_passing != Passing::VALUE || (p.m_pType && p.m_pType->kind() == TypeKind::VOID_TYPE) ||
+                    (!p.m_pType && !p.m_pNativeValue->m_pCopyBoxed))
                     throw std::invalid_argument("runtime methods require value parameters");
+            if (!m.semanticReturnType() && !m.nativeResult().m_pCopyBoxed)
+                throw std::invalid_argument("native runtime result must be copyable or void");
             m.m_bRuntimeExtensible = true;
             m.m_bRuntimeImplementationRequired = policy == RuntimeOverride::REQUIRED;
             return;
@@ -253,11 +323,41 @@ public:
     }
     template <class Fn, class... D> void addMethod(CName n, Fn fn, D... d) {
         requireUnpublished();
-        for (auto& m : m_methods)
-            if (m.name().m_programmatic == n.m_programmatic)
-                throw std::invalid_argument("duplicate method name");
-        m_methods.push_back(CMethod::create(std::move(n), fn, std::move(d)...));
+        addMethodDescriptor(CMethod::create(std::move(n), fn, std::move(d)...));
     }
+    template <class Fn, class... D> void addNativeMethod(CName n, Fn fn, D... d) {
+        requireUnpublished();
+        addMethodDescriptor(CMethod::createNative(std::move(n), fn, std::move(d)...));
+    }
+    // The generated method list uses the ordinary semantic registration by
+    // default; an explicit marker selects the descriptor-free alternative.
+    template <class Fn, class... D> void addGeneratedMethod(CName n, Fn fn, D... d) {
+        addMethod(std::move(n), fn, std::move(d)...);
+    }
+    template <class Fn, class... D>
+    void addGeneratedMethod(CName n, Fn fn, CNativeMethodSignature, D... d) {
+        addNativeMethod(std::move(n), fn, std::move(d)...);
+    }
+private:
+    void addMethodDescriptor(CMethod method) {
+        for (const auto& existing : m_methods) {
+            if (existing.name().m_programmatic != method.name().m_programmatic)
+                continue;
+            if (existing.isRuntimeExtensible())
+                throw std::invalid_argument("runtime override requires a unique method name");
+            if (existing.name().m_human != method.name().m_human)
+                throw std::invalid_argument("overload group requires one display name");
+            const auto a = existing.nativeSignature().m_parameters;
+            const auto b = method.nativeSignature().m_parameters;
+            if (existing.isConst() == method.isConst() && a.size() == b.size() &&
+                std::equal(a.begin(), a.end(), b.begin(), [](const auto& left, const auto& right) {
+                    return left.m_pType->id() == right.m_pType->id();
+                }))
+                throw std::invalid_argument("duplicate method signature");
+        }
+        m_methods.push_back(std::move(method));
+    }
+public:
     const auto& profiles() const noexcept {
         return m_profiles;
     }

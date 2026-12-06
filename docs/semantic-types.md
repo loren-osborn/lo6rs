@@ -115,7 +115,10 @@ boxed default: they require an actual mutable native reference. Default metadata
 is validated before publication; explicit arguments are validated before invocation.
 The legacy method registration form still works with required parameters named
 `arg0`, `arg1`, etc. Supply all names using `parameter(...)` when using the new
-form. Named metadata does not imply named-call syntax or overloaded dispatch.
+form. Named metadata does not imply named-call syntax. Script overload groups
+are selected by ILCPL native scoring; semantic descriptors add validation to
+the selected signature. Invocation-only methods do not require a CType; see
+[the integration contract](ilcpl-integration.md#native-signatures-and-registration).
 
 ## Enumerations
 

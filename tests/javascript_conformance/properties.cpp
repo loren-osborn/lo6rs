@@ -70,6 +70,13 @@ void native_properties() {
     LO6RS_TEST_CHECK(a.m_name == "Captain");
     LO6RS_TEST_THROWS(js.evaluate("actor.health=200"));
     LO6RS_TEST_THROWS(js.evaluate("actor.damage(0.5)"));
+    LO6RS_TEST_CHECK(std::get<double>(js.evaluate("actor.pick('56.')")) == 1);
+    LO6RS_TEST_CHECK(std::get<double>(js.evaluate("actor.pick('56.0')")) == 2);
+    LO6RS_TEST_CHECK(std::get<double>(js.evaluate("actor.pick(56.25)")) == 2);
+    LO6RS_TEST_THROWS(js.evaluate("actor.pick(56)"));
+    LO6RS_TEST_CHECK(std::get<double>(js.evaluate("actor.native_add()")) == 5);
+    LO6RS_TEST_CHECK(std::get<double>(js.evaluate("actor.native_add('4.')")) == 6);
+    LO6RS_TEST_THROWS(js.evaluate("actor.native_add('4.0')"));
     // Calls use ILCPL coercions; edits still use exact semantic conversion.
     LO6RS_TEST_CHECK(std::get<double>(js.evaluate("actor.damage('0.')")) == 83);
     LO6RS_TEST_CHECK(std::get<double>(js.evaluate("actor.damage(0.00390625)")) == 83);

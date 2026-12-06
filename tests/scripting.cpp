@@ -1,5 +1,6 @@
 #include <lo6rs/scripting.hpp>
 #include <lo6rs/serialization.hpp>
+#include <ilcpl/native_objects.hpp>
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::scripting;
@@ -64,6 +65,141 @@ LO6RS_BEGIN_CLASS_NAMED(CHero, "Hero", "Hero")
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS_NAMED(COther, "Other", "Other")
 LO6RS_END_CLASS()
+
+// A separate fixture keeps the established Actor script surface unchanged.
+struct COverloadProbe : CObject {
+    int m_calls = 0;
+    int pick(int) const { return 1; }
+    int pick(double) const { return 2; }
+    int choose(int) { return ++m_calls; }
+    int choose(int) const { return 42; }
+    int pair(int, double) { return ++m_calls; }
+    int pair(double, int) { return ++m_calls; }
+    int text(const std::string&) const { return 3; }
+    int withDefault(int n, int extra) const { return n + extra; }
+    int withDefault(const std::string&) const { return 4; }
+    int constrained(int n) { ++m_calls; return n; }
+    int constrained(double n) { ++m_calls; return static_cast<int>(n); }
+    LO6RS_DECLARE_CLASS(COverloadProbe, CObject);
+};
+struct COverloadChild : COverloadProbe {
+    int pick(bool) const { return 7; }
+    LO6RS_DECLARE_CLASS(COverloadChild, COverloadProbe);
+};
+LO6RS_BEGIN_CLASS_NAMED(COverloadProbe, "OverloadProbe", "Overload Probe")
+LO6RS_METHOD_NAMED("pick", "Pick", static_cast<int (COverloadProbe::*)(int) const>(&COverloadProbe::pick), integer_type<int>(), integer_type<int>());
+LO6RS_METHOD_NAMED("pick", "Pick", static_cast<int (COverloadProbe::*)(double) const>(&COverloadProbe::pick), integer_type<int>(), float_type<double>());
+LO6RS_METHOD_NAMED("choose", "Choose", static_cast<int (COverloadProbe::*)(int)>(&COverloadProbe::choose), integer_type<int>(), integer_type<int>());
+LO6RS_METHOD_NAMED("choose", "Choose", static_cast<int (COverloadProbe::*)(int) const>(&COverloadProbe::choose), integer_type<int>(), integer_type<int>());
+LO6RS_METHOD_NAMED("pair", "Pair", static_cast<int (COverloadProbe::*)(int, double)>(&COverloadProbe::pair), integer_type<int>(), integer_type<int>(), float_type<double>());
+LO6RS_METHOD_NAMED("pair", "Pair", static_cast<int (COverloadProbe::*)(double, int)>(&COverloadProbe::pair), integer_type<int>(), float_type<double>(), integer_type<int>());
+LO6RS_METHOD_NAMED("text", "Text", &COverloadProbe::text, integer_type<int>(), string_type());
+LO6RS_METHOD_NAMED("text", "Text", static_cast<int (COverloadProbe::*)(int) const>(&COverloadProbe::pick), integer_type<int>(), integer_type<int>());
+LO6RS_METHOD_NAMED("default", "Default", static_cast<int (COverloadProbe::*)(int, int) const>(&COverloadProbe::withDefault), integer_type<int>(), parameter("n", integer_type<int>()), parameter("extra", integer_type<int>(), 5));
+LO6RS_METHOD_NAMED("default", "Default", static_cast<int (COverloadProbe::*)(const std::string&) const>(&COverloadProbe::withDefault), integer_type<int>(), string_type());
+LO6RS_METHOD_NAMED("constrained", "Constrained", static_cast<int (COverloadProbe::*)(int)>(&COverloadProbe::constrained), integer_type<int>(), integer_type<int>(0, 9));
+LO6RS_METHOD_NAMED("constrained", "Constrained", static_cast<int (COverloadProbe::*)(double)>(&COverloadProbe::constrained), integer_type<int>(), float_type<double>());
+LO6RS_END_CLASS()
+LO6RS_BEGIN_CLASS_NAMED(COverloadChild, "OverloadChild", "Overload Child")
+LO6RS_METHOD(pick, "Pick", integer_type<int>(), boolean_type());
+LO6RS_END_CLASS()
+
+static void check_overloads() {
+    CSession session;
+    COverloadProbe probe;
+    auto token = session.bind(probe);
+    auto readonly = session.bind(std::as_const(probe));
+    const auto& cls = probe.classInfo();
+    LO6RS_TEST_CHECK(cls.methodOverloads("pick").size() == 2);
+    CClassInfo builder(CName{"OverloadBuilder", "Overload Builder"}, &CObject::staticClassInfo());
+    builder.addNativeMethod(CName{"pick", "Pick"}, static_cast<int(COverloadProbe::*)(int) const>(&COverloadProbe::pick));
+    LO6RS_TEST_THROWS(builder.addNativeMethod(CName{"pick", "Pick"}, static_cast<int(COverloadProbe::*)(int) const>(&COverloadProbe::pick)));
+    LO6RS_TEST_THROWS(builder.addNativeMethod(CName{"pick", "Another"}, static_cast<int(COverloadProbe::*)(double) const>(&COverloadProbe::pick)));
+    builder.addNativeMethod(CName{"pick", "Pick"}, static_cast<int(COverloadProbe::*)(double) const>(&COverloadProbe::pick));
+    LO6RS_TEST_THROWS(builder.markRuntimeExtensible("pick", RuntimeOverride::REQUIRED));
+    LO6RS_TEST_CHECK(builder.methodOverloads("pick").size() == 2);
+    LO6RS_TEST_THROWS(cls.method("pick"));
+    LO6RS_TEST_CHECK(session.describe(token).m_methods.size() == 6);
+    LO6RS_TEST_CHECK(std::get<double>(session.invoke(token, "pick", {std::string("56.")})) == 1);
+    LO6RS_TEST_CHECK(std::get<double>(session.invoke(token, "pick", {std::string("56.0")})) == 2);
+    LO6RS_TEST_CHECK(std::get<double>(session.invoke(token, "pick", {56.25})) == 2);
+    LO6RS_TEST_THROWS(session.invoke(token, "pick", {56.0}));
+    LO6RS_TEST_THROWS(session.invoke(token, "pick", {true}));
+    LO6RS_TEST_THROWS(session.invoke(token, "pick", {}));
+    LO6RS_TEST_THROWS(session.invoke(token, "pair", {1.0, 2.0}));
+    LO6RS_TEST_CHECK(probe.m_calls == 0);
+    LO6RS_TEST_CHECK(std::get<double>(session.invoke(token, "choose", {1.0})) == 1);
+    LO6RS_TEST_CHECK(std::get<double>(session.invoke(readonly, "choose", {1.0})) == 42);
+    LO6RS_TEST_CHECK(std::get<double>(session.invoke(token, "text", {std::string("56")})) == 3);
+    LO6RS_TEST_CHECK(std::get<double>(session.invoke(token, "default", {2.0})) == 7);
+    LO6RS_TEST_CHECK(std::get<double>(session.invoke(token, "default", {2.0, 3.0})) == 5);
+    LO6RS_TEST_CHECK(std::get<double>(session.invoke(token, "default", {std::string("2")})) == 4);
+    // Semantic ranges validate the selected native overload, never cause a retry.
+    LO6RS_TEST_THROWS(session.invoke(token, "constrained", {std::string("12")}));
+    LO6RS_TEST_CHECK(probe.m_calls == 1);
+    COverloadChild child;
+    auto child_token = session.bind(child);
+    LO6RS_TEST_CHECK(child.classInfo().methodOverloads("pick").size() == 1);
+    LO6RS_TEST_CHECK(std::get<double>(session.invoke(child_token, "pick", {true})) == 7);
+    LO6RS_TEST_THROWS(session.invoke(child_token, "pick", {56.25}));
+}
+
+// No serialization codec or CType is needed to register this native payload.
+struct CInvocationPayload { int m_value; };
+struct CNativeProbe : CObject {
+    int m_counter = 9;
+    int add(int n) const { return n + 2; }
+    CInvocationPayload bump(CInvocationPayload value) const { return {value.m_value + 1}; }
+    CActor* target(CActor* target_ptr) const { return target_ptr; }
+    const CActor& observe(const CActor& actor) const { return actor; }
+    int& counter() { return m_counter; }
+    std::string_view echo(std::string_view text) const { return text; }
+    void setCounter(int n) { m_counter = n; }
+    LO6RS_DECLARE_CLASS(CNativeProbe, CObject);
+};
+LO6RS_BEGIN_CLASS_NAMED(CNativeProbe, "NativeProbe", "Native Probe")
+LO6RS_NATIVE_METHOD(add, "Add", native_parameter<int>("n", 3));
+LO6RS_NATIVE_METHOD(bump, "Bump");
+LO6RS_NATIVE_METHOD(target, "Target");
+LO6RS_NATIVE_METHOD(observe, "Observe");
+LO6RS_NATIVE_METHOD(counter, "Counter");
+LO6RS_NATIVE_METHOD(echo, "Echo");
+LO6RS_NATIVE_METHOD_NAMED("set_counter", "Set Counter", &CNativeProbe::setCounter);
+LO6RS_END_CLASS()
+
+static void check_native_only_methods() {
+    CNativeProbe probe;
+    const auto& method = probe.classInfo().method("bump");
+    LO6RS_TEST_CHECK(!method.semanticReturnType() && !method.parameters()[0].m_pType);
+    LO6RS_TEST_CHECK(method.nativeSignature().m_pReturnType->id() == ilcpl::type_id<CInvocationPayload>());
+    LO6RS_TEST_CHECK(memory::any_cast<CInvocationPayload>(method.invoke(probe, {CInvocationPayload{4}})).m_value == 5);
+    LO6RS_TEST_THROWS(method.invoke(probe, {4}));
+    LO6RS_TEST_THROWS(method.returnType());
+    LO6RS_TEST_THROWS(CMethod::createNative(CName{"bad", "Bad"}, &CNativeProbe::add,
+        CNativeNamedParameter<int>{"n", memory::any(std::string("bad"))}));
+    LO6RS_TEST_THROWS(CMethod::createNative(CName{"bad", "Bad"}, static_cast<int(CNativeProbe::*)(int) const>(nullptr)));
+    CSession session;
+    auto token = session.bind(probe);
+    CActor actor;
+    auto target = session.bind(actor);
+    auto readonly = session.bind(std::as_const(actor));
+    LO6RS_TEST_CHECK(std::get<double>(session.invoke(token, "add", {})) == 5);
+    LO6RS_TEST_CHECK(std::get<double>(session.invoke(token, "add", {std::string("4.")})) == 6);
+    LO6RS_TEST_THROWS(session.invoke(token, "add", {std::string("4.0")}));
+    LO6RS_TEST_CHECK(std::get<std::string>(session.invoke(token, "echo", {std::string("hello")})) == "hello");
+    LO6RS_TEST_CHECK(std::get<CObjectToken>(session.invoke(token, "target", {target})) == target);
+    LO6RS_TEST_CHECK(std::holds_alternative<std::monostate>(session.invoke(token, "target", {std::monostate{}})));
+    LO6RS_TEST_THROWS(session.invoke(token, "target", {readonly}));
+    LO6RS_TEST_CHECK(std::get<CObjectToken>(session.invoke(token, "observe", {target})) == readonly);
+    LO6RS_TEST_CHECK(std::get<double>(session.invoke(token, "counter", {})) == 9);
+    LO6RS_TEST_CHECK(std::holds_alternative<std::monostate>(session.invoke(token, "set_counter", {12.0})));
+    LO6RS_TEST_CHECK(probe.m_counter == 12);
+    LO6RS_TEST_THROWS(session.invoke(token, "bump", {4.0}));
+    session.registerValueConversion<CInvocationPayload>(
+        [](const CInvocationPayload& value) -> CValue { return static_cast<double>(value.m_value); },
+        [](const CValue& value) { return CInvocationPayload{static_cast<int>(std::get<double>(value))}; });
+    LO6RS_TEST_CHECK(std::get<double>(session.invoke(token, "bump", {4.0})) == 5);
+}
 
 template <class T> void numeric_roundtrip(CSession& s, TypedType<T> descriptor, T native) {
     const std::vector<CParameter> parameters{{descriptor, Passing::VALUE, "number", {}}};
@@ -163,6 +299,8 @@ int main() {
     try {
         CSession s;
         check_native_signatures();
+        check_overloads();
+        check_native_only_methods();
         check_numeric_contract(s);
         check_call_numeric_contract(s);
         CActor a;
@@ -172,13 +310,29 @@ int main() {
         auto tb = s.bind(b);
         auto to = s.bind(o);
         LO6RS_TEST_CHECK(s.bind(a) == ta);
-        // Copying a session copies its registry, not a reference to the original.
+        auto native_handle = s.nativeHandle(ta);
+        LO6RS_TEST_CHECK(native_handle.get<CActor>() == &a);
+        LO6RS_TEST_CHECK(native_handle.getCompatible<CObject>() == &a);
+        auto hero_handle = s.nativeHandle(tb);
+        LO6RS_TEST_CHECK(hero_handle.get<CHero>() == &b);
+        LO6RS_TEST_CHECK(hero_handle.getCompatible<CActor>() == &b);
+        ilcpl::CTypeCatalog native_types;
+        const auto native_see = ilcpl::CMethod::bind<&CActor::see>(native_types);
+        const std::array<ilcpl::BoundaryValue, 1> native_args{native_handle};
+        const auto native_result = native_see.invoke(s.nativeObjectRegistry(), hero_handle, native_args);
+        LO6RS_TEST_CHECK(native_result && ilcpl::convert<int>(*native_result.m_value).m_value == 75);
+        const auto readonly_token = s.bind(std::as_const(a));
+        auto constant_handle = s.nativeHandle(readonly_token);
+        LO6RS_TEST_CHECK(constant_handle.id() == native_handle.id());
+        LO6RS_TEST_CHECK(!constant_handle.get<CActor>() && constant_handle.getCompatible<const CObject>() == &a);
+        // Copying a session copies its token table, retaining the underlying handles.
         CSession copied = s;
         CActor extra;
         const auto new_token = copied.bind(extra);
         LO6RS_TEST_CHECK(std::get<double>(copied.get(new_token, "health")) == 75);
         LO6RS_TEST_THROWS(s.get(new_token, "health"));
         LO6RS_TEST_CHECK(copied.bind(a) == ta);
+        LO6RS_TEST_CHECK(copied.nativeHandle(ta).id() == native_handle.id());
         LO6RS_TEST_CHECK(std::get<double>(s.get(ta, "health")) == 75);
         s.set(ta, "health", 80.0);
         LO6RS_TEST_CHECK(a.m_health == 80);
@@ -197,7 +351,10 @@ int main() {
         LO6RS_TEST_CHECK(a.m_pTarget == nullptr);
         auto dying_ptr = std::make_unique<CActor>();
         auto td = s.bind(*dying_ptr);
+        auto expired_handle = s.nativeHandle(td);
         dying_ptr.reset();
+        LO6RS_TEST_CHECK(!expired_handle);
+        LO6RS_TEST_THROWS(s.nativeHandle(td));
         LO6RS_TEST_THROWS(s.get(td, "health"));
         LO6RS_TEST_THROWS(s.invoke(td, "damage", {1.0}));
         LO6RS_TEST_CHECK(s.describe(ta).m_properties.size() == 3);

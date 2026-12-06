@@ -3,7 +3,8 @@
  */
 #pragma once
 #include <lo6rs/property_view.hpp>
-#include <lo6rs/scripting/detail/value_conversion.hpp>
+#include <lo6rs/scripting/detail/method_resolution.hpp>
+#include <ilcpl/callables.hpp>
 
 namespace lo6rs::scripting {
 /// Session-scoped bindings, conversions and opaque-field context; no engine ownership.
@@ -23,6 +24,40 @@ class CSession {
     }
     CValue script(const CType& type, const memory::any& value) const {
         return m_conversions.script(type, value, m_bindings);
+    }
+
+    const CMethod& selectMethod(const CObjectView& receiver, std::string_view name,
+                                const Array& arguments) const {
+        const auto group = receiver.read().classInfo().methodOverloads(name);
+        if (group.empty())
+            throw std::out_of_range("unknown method");
+        if (group.size() == 1)
+            return *group.front();
+        std::pmr::vector<ilcpl::CAssessedCandidate> candidates(memory::resource());
+        for (std::size_t i = 0; i < group.size(); ++i) {
+            const auto& method = *group[i];
+            if ((receiver.readOnly() && !method.isConst()) ||
+                arguments.size() < method.requiredParameters() ||
+                arguments.size() > method.parameters().size())
+                continue;
+            ilcpl::CAssessedCandidate candidate{i,
+                std::pmr::vector<ilcpl::CArgumentScore>(memory::resource())};
+            candidate.m_scores.push_back({method.isConst() && !receiver.readOnly()
+                ? ilcpl::ConversionRank::PROMOTION : ilcpl::ConversionRank::PREFERRED});
+            for (std::size_t j = 0; j < arguments.size(); ++j) {
+                const auto& parameter = method.parameters()[j];
+                candidate.m_scores.push_back(parameter.m_pType ? detail::assess_call(m_conversions, *parameter.m_pType,
+                    arguments[j], m_bindings, parameter.m_passing, m_callConversionPolicy)
+                    : detail::assess_native_call(m_conversions, *parameter.m_pNativeValue,
+                    arguments[j], m_bindings, parameter.m_passing, m_callConversionPolicy));
+            }
+            candidates.push_back(std::move(candidate));
+        }
+        const auto resolution = ilcpl::rank_assessed_overloads(candidates, memory::resource());
+        if (!resolution)
+            throw std::invalid_argument(resolution.m_error == ilcpl::InvocationError::AMBIGUOUS_OVERLOAD
+                ? "ambiguous native overload" : "no viable native overload");
+        return *group[*resolution.selected()];
     }
 
 public:
@@ -59,6 +94,17 @@ public:
     // A synchronous, borrowed callable boundary. The engine adapter and its
     // session must remain alive for the call; no engine handle is retained here.
     using Callable = std::function<CValue(const Array&)>;
+    using RetainedCallable = ilcpl::CAdaptedCallable<CValue(const Array&)>;
+    /// Preserve the existing callable facade while sharing an ILCPL-owned
+    /// target identity and engine lease across all copies of the facade.
+    static Callable retainCallable(Callable callable) {
+        if (!callable)
+            throw std::invalid_argument("empty script callable");
+        auto retained = RetainedCallable::bind(std::move(callable), memory::resource());
+        if (!retained)
+            throw std::overflow_error("callable identity exhausted");
+        return [retained = std::move(*retained)](const Array& args) { return retained(args); };
+    }
     memory::any invokeCallable(const Callable& callable, const CType& result,
                                 const std::vector<CParameter>& parameters,
                                 const std::vector<memory::any>& arguments) const {
@@ -96,6 +142,43 @@ public:
         result.validateBoxed(boxed);
         return boxed;
     }
+    /// Invoke a script implementation of a reflected method. Semantic signatures
+    /// keep the established validation rules; native-only signatures use exact
+    /// native boxes and the same ILCPL callable conversion policy.
+    memory::any invokeCallable(const Callable& callable, const CMethod& signature,
+                                const std::vector<memory::any>& arguments) const {
+        if (signature.semanticReturnType())
+            return invokeCallable(callable, signature.returnType(), signature.parameters(), arguments);
+        if (!callable || arguments.size() < signature.requiredParameters() ||
+            arguments.size() > signature.parameters().size() || signature.returnPassing() != Passing::VALUE)
+            throw std::invalid_argument("invalid native script callable signature or argument count");
+        const auto& result = signature.nativeResult();
+        // A borrowed view into the returned script string would dangle when
+        // this function returns. Require an owning string for reverse calls.
+        if (result.m_pStorage->id() == ilcpl::type_id<std::string_view>())
+            throw std::invalid_argument("script result requires an owning string type");
+        Array converted;
+        for (std::size_t i = 0; i < signature.parameters().size(); ++i) {
+            const auto& parameter = signature.parameters()[i];
+            if (parameter.m_passing != Passing::VALUE || !parameter.m_pNativeValue->m_pCopyBoxed)
+                throw std::invalid_argument("script callable requires copyable value parameters");
+            const auto& boxed = i < arguments.size() ? arguments[i] : *parameter.m_defaultValue;
+            converted.push_back(m_conversions.scriptNativeOnly(*parameter.m_pNativeValue, Passing::VALUE,
+                parameter.m_pNativeValue->m_pCopyBoxed(boxed), m_bindings));
+        }
+        auto value = callable(converted);
+        if (result.m_pStorage->id() == ilcpl::type_id<void>()) {
+            if (!std::holds_alternative<std::monostate>(value))
+                throw std::invalid_argument("void callable returned a value");
+            return {};
+        }
+        auto boxed = m_conversions.nativeOnly(result, Passing::VALUE, value, m_bindings, m_callConversionPolicy);
+        if (result.m_pBoxObject)
+            boxed = result.m_pBoxObject(memory::any_cast<CObjectRef>(boxed));
+        if (!result.m_pCopyBoxed)
+            throw std::invalid_argument("script result requires a copyable native value");
+        return result.m_pCopyBoxed(boxed);
+    }
     // Convert using the same semantic checks as reflected property access.
     memory::any decodeValue(const CType& type, const CValue& value) const {
         auto result = native(type, value);
@@ -103,13 +186,24 @@ public:
         return result;
     }
     CObjectToken bindReceiver(CObjectView receiver) {
-        return m_bindings.bind(std::move(receiver));
+        return m_bindings.bind(std::move(receiver), [](ilcpl::CObjectRegistry& registry, CObjectView view) {
+            return view.read().classInfo().borrowNativeObject(registry, view);
+        });
     }
     CObjectToken bind(CObject& o) {
-        return m_bindings.bind(CObjectView(o));
+        return bindReceiver(CObjectView(o));
     }
     CObjectToken bind(const CObject& o) {
-        return m_bindings.bind(CObjectView(o));
+        return bindReceiver(CObjectView(o));
+    }
+    /// Retain an ILCPL view of a script identity without retaining the object.
+    /// Its native type is the actual registered C++ class (or the nearest
+    /// native ancestor of a runtime definition). Base views share the identity.
+    /// The registry is borrowed from this session; the application must keep
+    /// the session alive while using it and must obey ILCPL's lifetime contract.
+    ilcpl::CObjectRegistry& nativeObjectRegistry() noexcept { return m_bindings.registry(); }
+    ilcpl::CObjectHandle nativeHandle(CObjectToken token) const {
+        return m_bindings.nativeHandle(token);
     }
     /// Register paired converters for otherwise unsupported native value types.
     template <class T>
@@ -156,7 +250,10 @@ public:
         for (auto& p : reflected_properties(m_bindings.view(t)))
             d.m_properties.push_back(p.name());
         for (auto m_ptr : cls.methods())
-            d.m_methods.push_back(m_ptr->name());
+            if (std::none_of(d.m_methods.begin(), d.m_methods.end(), [&](const CName& name) {
+                    return name.m_programmatic == m_ptr->name().m_programmatic;
+                }))
+                d.m_methods.push_back(m_ptr->name());
         return d;
     }
     CValue get(CObjectToken t, std::string_view n) const {
@@ -184,13 +281,15 @@ public:
     }
     CValue invoke(CObjectToken t, std::string_view n, const std::vector<CValue>& args) const {
         auto& o = m_bindings.object(t);
-        auto& m = o.classInfo().method(n);
+        auto& m = selectMethod(m_bindings.view(t), n, args);
         if (args.size() < m.requiredParameters() || args.size() > m.parameters().size())
             throw std::invalid_argument("wrong script argument count");
         std::vector<memory::any> a;
         for (std::size_t i = 0; i < args.size(); ++i) {
             auto& p = m.parameters()[i];
-            if (p.m_passing != Passing::VALUE && p.m_pType->kind() == TypeKind::OBJECT) {
+            if (!p.m_pType) {
+                a.push_back(m_conversions.nativeOnly(*p.m_pNativeValue, p.m_passing, args[i], m_bindings, m_callConversionPolicy));
+            } else if (p.m_passing != Passing::VALUE && p.m_pType->kind() == TypeKind::OBJECT) {
                 auto token_ptr = std::get_if<CObjectToken>(&args[i]);
                 if (!token_ptr)
                     throw std::invalid_argument("expected object reference");
@@ -206,6 +305,8 @@ public:
         }
         auto result =
             m_bindings.view(t).readOnly() ? m.invoke(o, a) : m.invoke(m_bindings.view(t).get(), a);
+        if (!m.semanticReturnType())
+            return m_conversions.scriptNativeOnly(m.nativeResult(), m.returnPassing(), result, m_bindings);
         if (m.returnPassing() != Passing::VALUE) {
             bool constant_bool = m.returnPassing() == Passing::CONST_REFERENCE;
             if (m.returnType().kind() == TypeKind::OBJECT)

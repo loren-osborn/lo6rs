@@ -63,6 +63,11 @@ public:                                                                         
     builder_ptr->addMethod(::lo6rs::CName{#MEMBER, HUMAN}, &Lo6rsSelf::MEMBER, __VA_ARGS__)
 #define LO6RS_METHOD_NAMED(PROGRAMMATIC, HUMAN, POINTER, ...)                                      \
     builder_ptr->addMethod(::lo6rs::CName{PROGRAMMATIC, HUMAN}, (POINTER), __VA_ARGS__)
+/// Register an invocation-only member without manufacturing a serialization type.
+#define LO6RS_NATIVE_METHOD(MEMBER, HUMAN, ...) \
+    LO6RS_NATIVE_METHOD_NAMED(#MEMBER, HUMAN, &Lo6rsSelf::MEMBER __VA_OPT__(,) __VA_ARGS__)
+#define LO6RS_NATIVE_METHOD_NAMED(PROGRAMMATIC, HUMAN, POINTER, ...) \
+    builder_ptr->addNativeMethod(::lo6rs::CName{PROGRAMMATIC, HUMAN}, (POINTER) __VA_OPT__(,) __VA_ARGS__)
 /// Register an explicit historical field profile; it does not replace the native schema.
 #define LO6RS_PROFILE(PROGRAMMATIC, HUMAN, ...)                                                    \
     builder_ptr->addProfile(::lo6rs::CName{PROGRAMMATIC, HUMAN}, __VA_ARGS__)
@@ -86,7 +91,7 @@ public:                                                                         
                                      FALLBACK, ...)                                                \
     static_assert(::lo6rs::detail::CGeneratedSignature<RESULT(Lo6rsSelf::*) PARAMS QUAL>::value,   \
                   "generated methods require non-noexcept const or nonconst value signatures");    \
-    builder_ptr->addMethod(::lo6rs::CName{KEY, HUMAN},                                                 \
+    builder_ptr->addGeneratedMethod(::lo6rs::CName{KEY, HUMAN},                                                 \
                         static_cast<RESULT(Lo6rsSelf::*) PARAMS QUAL>(&Lo6rsSelf::METHOD),       \
                         __VA_ARGS__);                                                              \
     builder_ptr->markRuntimeExtensible(                                                              \

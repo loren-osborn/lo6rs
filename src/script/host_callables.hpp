@@ -7,23 +7,24 @@
 namespace lo6rs::scripting::detail {
 /// A registry belongs to an engine instance, even when it borrows a Session.
 class CHostCallables {
-    memory::UnorderedMap<std::string, CSession::Callable> m_callables;
+    ilcpl::CCallableDirectory m_callables{memory::resource()};
 
 public:
     void bind(std::string name, CSession::Callable callable) {
-        if (!callable || !m_callables.emplace(std::move(name), std::move(callable)).second)
+        if (!callable || name.empty() || m_callables.find(name))
             throw std::invalid_argument("empty or duplicate host callable");
+        auto retained = CSession::RetainedCallable::bind(std::move(callable), memory::resource());
+        if (!retained || !m_callables.set(name, retained->handle()))
+            throw std::overflow_error("unable to register host callable");
     }
-    /// The append-only map preserves the selected callable's reference across
-    /// insertions, including during argument decoding. Never copy the callable:
-    /// a mutable capture belongs to the registered function instance.
+    /// Retain the selected identity before decoding arguments. Insertions
+    /// cannot invalidate the active target; mutable captures remain shared.
     template <class ReadArguments>
     CValue invoke(const std::string& name, ReadArguments&& read_arguments) {
-        auto it = m_callables.find(name);
-        if (it == m_callables.end())
+        auto callable = CSession::RetainedCallable::fromHandle(m_callables.find(name));
+        if (!callable)
             throw std::invalid_argument("host callable not exposed");
-        auto& callable = it->second;
-        return callable(read_arguments());
+        return (*callable)(read_arguments());
     }
 };
 } // namespace lo6rs::scripting::detail
