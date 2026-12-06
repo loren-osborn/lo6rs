@@ -2,6 +2,7 @@
 """Converter contract using small synthetic Doxygen XML, not actual API output."""
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -211,6 +212,97 @@ class ReferenceTests(unittest.TestCase):
         stale.write_bytes((self.out / "README.md").read_bytes())
         self.generate()
         self.assertFalse(stale.exists())
+
+    @unittest.skipUnless(shutil.which("cmake"), "CMake is required for target integration")
+    def test_rebuild_cleans_doxygen_output_and_preserves_handwritten_files(self):
+        # Exercise the actual developer CMake targets in an isolated source/build
+        # tree. Python acts as a stand-in generator that deliberately leaves old
+        # files in place; no installed Doxygen or Git checkout is needed.
+        project = SCRIPT.parents[2]
+        module = project / "cmake/lo6rs-doxygen.cmake"
+        shutil.copytree(SCRIPT.parent, self.root / "tools/scripts")
+        (self.root / "Doxyfile").write_text('''from atexit import register
+from pathlib import Path
+import shutil
+import sys
+
+if Path("fail-generation").exists():
+    sys.exit(1)
+
+# The production CMake module appends OUTPUT_DIRECTORY and STRIP_FROM_PATH
+# assignments. Read those values after the generated file has executed.
+@register
+def generate():
+    output = Path(OUTPUT_DIRECTORY)
+    (output / "html").mkdir(parents=True, exist_ok=True)
+    (output / "html/index.html").write_text("new HTML", encoding="utf-8")
+    shutil.copytree("xml", output / "xml", dirs_exist_ok=True)
+''', encoding="utf-8")
+        (self.root / "FindDoxygen.cmake").write_text(
+            f'set(DOXYGEN_FOUND TRUE)\nset(DOXYGEN_EXECUTABLE "{Path(sys.executable).as_posix()}")\n',
+            encoding="utf-8")
+        (self.root / "FindPython3.cmake").write_text(
+            f'set(Python3_Interpreter_FOUND TRUE)\nset(Python3_EXECUTABLE "{Path(sys.executable).as_posix()}")\n',
+            encoding="utf-8")
+        (self.root / "CMakeLists.txt").write_text(
+            'cmake_minimum_required(VERSION 3.20)\nproject(reference_fixture LANGUAGES NONE)\n'
+            'list(PREPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}")\n'
+            'set(ilcpl_standalone ON)\nset(lo6rs_testing OFF)\n'
+            f'include("{module.as_posix()}")\n', encoding="utf-8")
+        build = self.root / "build with spaces"
+        output = build / "doxygen"
+        configured = subprocess.run(["cmake", "-S", str(self.root), "-B", str(build)],
+                                    capture_output=True, text=True)
+        self.assertEqual(configured.returncode, 0, configured.stdout + configured.stderr)
+
+        def rebuild(target, success=True):
+            result = subprocess.run(["cmake", "--build", str(build), "--target", target],
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode == 0, success, result.stdout + result.stderr)
+
+        def add_stale_files():
+            stale = [output / "obsolete.txt", output / "html/removed.html",
+                     output / "html/search/removed.js", output / "xml/removed.xml"]
+            for path in stale:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("stale", encoding="utf-8")
+            return stale
+
+        rebuild("doxygen-markdown")
+        self.assertTrue((output / "html/index.html").is_file())
+        self.assertTrue((output / "xml/index.xml").is_file())
+        before = self.snapshot()
+        self.assertIn("README.md", before)
+        guide = self.root / "docs/index.md"
+        manual = guide.read_bytes()
+        neighbor = build / "unrelated.txt"
+        neighbor.write_text("keep", encoding="utf-8")
+
+        stale = add_stale_files()
+        rebuild("doxygen")
+        self.assertTrue(all(not path.exists() for path in stale))
+        self.assertEqual(before, self.snapshot())
+        self.assertTrue((output / "html/index.html").is_file())
+        self.assertTrue((output / "xml/index.xml").is_file())
+
+        stale = add_stale_files()
+        (self.out / "removed.md").write_bytes(before["README.md"])
+        rebuild("doxygen-markdown")
+        self.assertTrue(all(not path.exists() for path in stale))
+        self.assertEqual(before, self.snapshot())
+        self.assertEqual(manual, guide.read_bytes())
+        self.assertEqual("keep", neighbor.read_text(encoding="utf-8"))
+
+        # A failed extraction must not feed stale XML to the converter or
+        # destroy the last successfully generated Markdown reference.
+        stale = add_stale_files()
+        (self.root / "fail-generation").touch()
+        rebuild("doxygen-markdown", success=False)
+        self.assertTrue(all(not path.exists() for path in stale))
+        self.assertFalse((output / "xml/index.xml").exists())
+        self.assertEqual(before, self.snapshot())
+        self.assertEqual(manual, guide.read_bytes())
+        self.assertEqual("keep", neighbor.read_text(encoding="utf-8"))
 
     def test_refuse_manual_file_and_preserve_reference(self):
         self.generate()

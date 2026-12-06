@@ -87,12 +87,18 @@ make doxygen-markdown
 cmake --build build --target doxygen-markdown
 ```
 
-This explicit developer command runs Doxygen into the selected build tree
-and writes the generated Markdown to `docs/api/`. Inspect and commit those
-changes with the corresponding API changes. The converter renders the entire
-reference before replacing pages, removes obsolete generated pages and refuses
-an output directory containing handwritten files or symlinks. Do not place
-handwritten guides inside `docs/api/`.
+This explicit developer command first removes and recreates the dedicated
+`doxygen/` output directory in the selected build tree, then runs Doxygen and
+writes the generated Markdown to `docs/api/`. Both `doxygen` and
+`doxygen-markdown` perform the clean extraction on every invocation, including
+for the embedded ILCPL project in its own build directory. This removes stale
+HTML, XML and auxiliary files from earlier API revisions. The converter renders
+the entire reference before replacing pages, removes obsolete generated pages
+and refuses an output directory containing handwritten files or symlinks.
+Failed Doxygen extraction does not run the converter or remove the previous
+Markdown reference. Inspect and commit all generated additions, changes and
+deletions with the corresponding API changes. Do not place handwritten guides
+inside `docs/api/`.
 
 To convert already available Doxygen XML, or preview into a separate directory:
 
@@ -130,7 +136,8 @@ Both documentation targets are optional and never participate in the normal
 compile, install or engine-detection paths. Missing tools cause actionable
 errors only when their corresponding generation target is requested. The
 HTML and XML artifacts remain in the selected build tree and are not checked
-in.
+in. The clean-rebuild guarantee applies to the CMake/Make targets; direct
+`doxygen Doxyfile` invocation does not perform the CMake cleanup step.
 
 ## Coverage and limitations
 

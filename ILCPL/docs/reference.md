@@ -12,10 +12,17 @@ From the ILCPL directory, configure with `cmake -S . -B build`, then run
 
 - `format`: format C++ sources, iterating up to five rewrite passes.
 - `format-check`: check the working tree without modifying files.
-- `doxygen`: generate HTML and XML under `build/doxygen` (or the selected
-  CMake binary directory).
-- `doxygen-markdown`: regenerate `docs/api` from the XML. Commit all generated
+- `doxygen`: remove and recreate the dedicated `doxygen/` output directory
+  under the selected CMake binary directory, then generate fresh HTML and XML.
+- `doxygen-markdown`: perform the same clean extraction and regenerate
+  `docs/api` from the fresh XML, removing obsolete generated pages while
+  refusing handwritten files or symlinks in that directory. If extraction
+  fails, the previous Markdown reference is retained. Commit all generated
   changes, additions and deletions along with source changes.
+
+Both targets clean stale HTML, XML and auxiliary files on every invocation.
+Handwritten guides and other build artifacts are not removed. Direct
+`doxygen Doxyfile` invocation does not perform the CMake cleanup step.
 
 Formatting requires clang-format 18 or newer and Python 3. Use
 `ILCPL_CLANG_FORMAT` to specify the executable and

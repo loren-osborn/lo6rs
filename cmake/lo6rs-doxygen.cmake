@@ -7,7 +7,11 @@ if(DOXYGEN_FOUND)
   file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/Doxyfile.lo6rs" CONTENT
     "${lo6rs_doxygen_config}\nOUTPUT_DIRECTORY = \"${CMAKE_CURRENT_BINARY_DIR}/doxygen\"\nSTRIP_FROM_PATH = \"${CMAKE_CURRENT_SOURCE_DIR}\"\n")
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile")
+  # Doxygen can leave files for removed/renamed declarations behind. Clean only
+  # this project's generated build-tree output, not the checked-in Markdown.
   add_custom_target(doxygen
+    COMMAND "${CMAKE_COMMAND}" -E rm -rf "${CMAKE_CURRENT_BINARY_DIR}/doxygen"
+    COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/doxygen"
     COMMAND "${DOXYGEN_EXECUTABLE}" "${CMAKE_CURRENT_BINARY_DIR}/Doxyfile.lo6rs"
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
     COMMENT "Generating LO6RS API and source reference documentation"

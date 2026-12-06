@@ -125,7 +125,9 @@ published SHA-256. Both tool contracts are tested, then the real tools run.
 Do not change the pins independently of their resulting source/reference changes.
 
 - `make format-check` checks the working tree without modifying C++ files.
-- `make doxygen-markdown` generates the actual Doxygen XML and Markdown; then
+- `make doxygen-markdown` removes each project's previous build-tree Doxygen
+  output, generates fresh XML and HTML, and regenerates Markdown while removing
+  obsolete generated pages; then
   `python3 -B -S tools/scripts/check-reference.py` fails if the generated tree
   differs from the Git snapshot, including new, deleted, staged or ignored
   pages. It also rejects a missing committed reference. This checker expects
