@@ -47,6 +47,11 @@ inline void register_class(CClassInfo&, bool internal_bool = false);
  */
 class CClassInfo : public memory::CAllocated {
     friend void detail::register_class(CClassInfo&, bool);
+    friend class serialization::CAssetContext;
+    // Context-local class descriptors are retained by their instances and
+    // by their derived descriptors. The factory itself must not form a cycle.
+    std::weak_ptr<const CClassInfo> m_pLocalOwner;
+    std::shared_ptr<const CClassInfo> m_pLocalParent;
     friend const CClassInfo& register_runtime_class(std::unique_ptr<CClassInfo>,
                                                     RuntimeClassFactory);
     MetadataValues m_metadata;
@@ -128,6 +133,8 @@ public:
     CClassInfo(CClassInfo&&) = delete;
     CClassInfo& operator=(CClassInfo&&) = delete;
     virtual ~CClassInfo() = default;
+    std::shared_ptr<const CClassInfo> contextOwner() const noexcept { return m_pLocalOwner.lock(); }
+    bool nativeDefinition() const noexcept { return m_pNativeObjectType != nullptr; }
     bool isPublished() const noexcept {
         return m_bPublished;
     }
@@ -234,6 +241,8 @@ public:
         if (&object.classInfo() != this)
             throw std::logic_error("factory returned an incompatible object");
         validateRuntimeInstance(object);
+        if (auto owner_ptr = m_pLocalOwner.lock())
+            object.m_pContextClass = std::move(owner_ptr);
     }
     const CClassInfo* parent() const noexcept {
         return m_pParent;
@@ -376,15 +385,11 @@ public:
                 return p;
         throw std::out_of_range("unknown compatibility profile");
     }
-    void addProfile(CName name, std::vector<CSerializedField> fields,
-                    std::optional<CName> serialized_class_name = {}) {
-        requireUnpublished();
-        name.validate();
-        if (serialized_class_name)
-            serialized_class_name->validate();
-        for (auto& p : m_profiles)
-            if (p.m_name.m_programmatic == name.m_programmatic)
-                throw std::invalid_argument("duplicate profile");
+    void validateProfile(const CCompatibilityProfile& profile) const {
+        profile.m_name.validate();
+        if (profile.m_serializedClassName)
+            profile.m_serializedClassName->validate();
+        const auto& fields = profile.m_fields;
         for (std::size_t i = 0; i < fields.size(); ++i) {
             auto& f = fields[i];
             bool found_bool = false;
@@ -399,8 +404,16 @@ public:
                     (!f.m_property.empty() && fields[j].m_property == f.m_property))
                     throw std::invalid_argument("duplicate profile field");
         }
-        m_profiles.push_back(
-            {std::move(name), std::move(fields), std::move(serialized_class_name)});
+    }
+    void addProfile(CName name, std::vector<CSerializedField> fields,
+                    std::optional<CName> serialized_class_name = {}) {
+        requireUnpublished();
+        CCompatibilityProfile profile{std::move(name), std::move(fields), std::move(serialized_class_name)};
+        for (auto& p : m_profiles)
+            if (p.m_name.m_programmatic == profile.m_name.m_programmatic)
+                throw std::invalid_argument("duplicate profile");
+        validateProfile(profile);
+        m_profiles.push_back(std::move(profile));
     }
     template <class C, class T>
     void addProperty(CName n, T C::* member_ptr, TypedType<T> type,

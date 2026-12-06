@@ -56,6 +56,8 @@ inline GenericSnapshot with_generic_erased(const CObject& object, std::string_vi
                              [&](auto& p) { return p.m_key == key; });
     if (item == after->m_properties.end())
         throw std::out_of_range("unknown generic property");
+    if (item->m_pOverrideNative)
+        throw std::invalid_argument("native property override cannot be erased as an unknown field");
     after->m_properties.erase(item);
     std::erase_if(after->m_order, [&](auto& name) { return name == key; });
     if (after->m_layout)

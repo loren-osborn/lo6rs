@@ -13,6 +13,8 @@ inline void CSession::commit(const CProperty& p, memory::any next, bool composit
 }
 
 inline void CSession::editValue(const CReflectedPropertyView& p, memory::any next) {
+    if (p.overridden() && p.presentation() != PropertyPresentation::NORMAL)
+        throw std::invalid_argument("non-editable property override");
     if (auto native_ptr = p.nativeProperty())
         commit(*native_ptr, std::move(next));
     else if (p.dynamic()) {
@@ -21,7 +23,7 @@ inline void CSession::editValue(const CReflectedPropertyView& p, memory::any nex
         after.set(p.name().m_programmatic, next);
         commitDynamicStructure(std::move(before), std::move(after));
     } else
-        editPromoted(p.name().m_programmatic, next);
+        editPromoted(p.wireName(), next);
 }
 
 inline void CSession::commitGenericStructure(GenericSnapshot before, GenericSnapshot after) {
@@ -53,6 +55,8 @@ inline void CSession::editGenericText(std::string_view key, std::string_view val
                              [&](auto& p) { return p.m_key == std::string_view(key); });
     if (item == data_ptr->m_properties.end())
         throw std::out_of_range("unknown generic property");
+    if (item->m_pOverrideNative)
+        throw std::invalid_argument("use typed editing for a native property override");
     auto next = *item;
     next.m_value = serialization::parse_generic_value(value, f, options);
     next.m_pPromoted.reset();

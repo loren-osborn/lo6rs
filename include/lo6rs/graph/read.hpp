@@ -10,7 +10,10 @@ namespace detail {
 // than resolving the same physical representation again after consuming input.
 inline CObjectGraph read_graph_with_plan(std::istream& s, const CFormat& f, const CContext& options,
                                          const CGraphOperationPlan& plan) {
-    return CGraphReadSession::reconstruct(s, f, options, plan);
+    CAssetReadScope asset_scope(options);
+    auto result = CGraphReadSession::reconstruct(s, f, asset_scope.options(), plan);
+    asset_scope.commit();
+    return result;
 }
 } // namespace detail
 /// Reconstruct an owning graph, validating record identities before native factories.

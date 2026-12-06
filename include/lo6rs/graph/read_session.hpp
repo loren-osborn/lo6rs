@@ -92,7 +92,7 @@ class CGraphReadSession {
                     (m_context.m_allowGraphClass && !m_context.m_allowGraphClass(*cls_ptr)))
                     throw CError("nonconstructible or rejected graph class: " + m_names[i]);
             } else {
-                if (m_context.m_unknownClasses != UnknownClassPolicy::PRESERVE ||
+                if (m_context.unknownClasses() != UnknownClassPolicy::PRESERVE ||
                     !m_format.m_pReadGeneric || m_format.m_pGraphConstructRead ||
                     m_format.m_pGraphBodyRead)
                     throw CError("unknown graph class: " + m_names[i]);

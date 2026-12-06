@@ -48,7 +48,7 @@ class CTreeReadSession {
             return {};
         auto known_ptr = resolve(name, child);
         if (!known_ptr) {
-            if (child.m_unknownClasses != UnknownClassPolicy::PRESERVE ||
+            if (child.unknownClasses() != UnknownClassPolicy::PRESERVE ||
                 !recoverable_tree_class(m_format))
                 throw CError("unknown tree class: " + name);
             auto prior = m_unknownBases.find(name);
@@ -114,7 +114,7 @@ public:
     }
     void install(CContext& c, bool discovered_bool = false) {
         m_bDiscovered = discovered_bool;
-        m_bRecover = c.requestsUnknownRecovery();
+        m_bRecover = c.m_pAssetContext || c.requestsUnknownRecovery();
         c.m_readObjectEdge = [this](std::istream& in, CObjectReadEdge edge, const CContext& child) {
             return readEdge(in, edge, child);
         };

@@ -11,6 +11,10 @@ namespace lo6rs {
  */
 class CObject : public std::enable_shared_from_this<CObject>, public memory::CAllocated {
     friend class CObjectView;
+    friend class CClassInfo;
+    // Declared before the owned values so their descriptors remain valid
+    // through destruction. Native instances leave this empty.
+    std::shared_ptr<const CClassInfo> m_pContextClass;
     friend class serialization::detail::CUnknownPopulationBuilder;
     mutable std::shared_ptr<int> m_pLife;
     std::unique_ptr<serialization::CGenericData> m_pGeneric;
@@ -21,16 +25,23 @@ class CObject : public std::enable_shared_from_this<CObject>, public memory::CAl
         return m_pLife;
     }
 
+protected:
+    void retainContextClass(std::shared_ptr<const CClassInfo> owner_ptr) noexcept {
+        m_pContextClass = std::move(owner_ptr);
+    }
+
 public:
     CObject() = default;
     CObject(const CObject& other)
         : std::enable_shared_from_this<CObject>(),
+          m_pContextClass(other.m_pContextClass),
           m_pGeneric(other.m_pGeneric
                          ? std::make_unique<serialization::CGenericData>(*other.m_pGeneric)
                          : nullptr),
           m_pDynamic(other.copyDynamicData()) {}
     CObject(CObject&& other) noexcept
-        : m_pGeneric(std::move(other.m_pGeneric)), m_pDynamic(std::move(other.m_pDynamic)) {}
+        : m_pContextClass(other.m_pContextClass), m_pGeneric(std::move(other.m_pGeneric)),
+          m_pDynamic(std::move(other.m_pDynamic)) {}
     CObject& operator=(const CObject& other) {
         if (this != &other) {
             auto next_generic_ptr =
@@ -106,6 +117,8 @@ public:
         if (m_pGeneric)
             for (auto& p : m_pGeneric->m_properties)
                 if (p.m_key == key) {
+                    if (p.m_pOverrideNative)
+                        throw std::invalid_argument("use typed editing for a native property override");
                     p.m_value = std::move(value);
                     p.m_pPromoted.reset();
                     return;

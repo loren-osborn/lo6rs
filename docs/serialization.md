@@ -76,6 +76,13 @@ use the [stream format example](stream-formats.md#default-document-profiles).
 
 ## Context options, document services and location
 
+For a reusable compatibility environment that outlives an individual document,
+attach `CAssetContext` to the operation's `CContext`. See
+[Asset contexts and compatibility environments](asset-contexts.md) for the
+three modes, contextual profiles/classes, transactional transitions, learned
+supplemental storage and frozen snapshots. Existing unattached options remain
+supported.
+
 An ordinary caller creates a `CContext`, selects the required profiles and
 limits, and passes it to a read or write operation. A format extension may
 inspect the current reflected field or supply a physical encoding service.

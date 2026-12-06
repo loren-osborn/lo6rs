@@ -39,7 +39,7 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
         if (auto data_ptr = object_ptr->genericData(); data_ptr && data_ptr->m_unknownClassName) {
             auto& name = *data_ptr->m_unknownClassName;
             auto base_ptr = data_ptr->m_pUnknownBase;
-            if (child.m_unknownClasses != UnknownClassPolicy::PRESERVE ||
+            if (child.unknownClasses() != UnknownClassPolicy::PRESERVE ||
                 !detail::recoverable_tree_class(f) || data_ptr->m_format != f.m_id || !base_ptr ||
                 !cls.isA(*base_ptr) || (declared_ptr && !base_ptr->isA(*declared_ptr)) ||
                 !detail::allow_unknown_class(name, *base_ptr, child))

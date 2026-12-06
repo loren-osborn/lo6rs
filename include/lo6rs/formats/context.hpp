@@ -3,6 +3,7 @@
  */
 #pragma once
 #include <lo6rs/formats/sessions.hpp>
+#include <lo6rs/formats/asset_context.hpp>
 #include <lo6rs/memory/any.hpp>
 
 namespace lo6rs::serialization {
@@ -121,11 +122,62 @@ struct CContext {
         nullptr;                                      // synchronous document grammar
     const CTextSyntax* m_pStreamTextSyntax = nullptr; // synchronous lexical vocabulary
 
+    /// Optional long-lived asset environment. Null preserves the legacy policy API.
+    std::shared_ptr<CAssetContext> m_pAssetContext;
+    /// Trusted read-start callback, after the transaction begins. A format can
+    /// also call transitionCompatibility/selectCompatibility in its header hooks.
+    std::function<void(const CContext&)> m_prepareAssetRead;
+
+    CompatibilityMode compatibilityMode() const noexcept {
+        return m_pAssetRead ? m_pAssetRead->m_mode
+                            : m_pAssetContext ? m_pAssetContext->mode()
+                                              : CompatibilityMode::STRICT;
+    }
+    bool acceptsDiscoveredFields() const noexcept {
+        return m_pAssetContext && (m_pAssetContext->frozen() ||
+               compatibilityMode() == CompatibilityMode::PERMISSIVE);
+    }
+    UnknownFieldPolicy unknownFields() const noexcept {
+        return m_pAssetContext ? (acceptsDiscoveredFields()
+                                      ? UnknownFieldPolicy::PRESERVE : UnknownFieldPolicy::REJECT)
+                               : m_unknownFields;
+    }
+    UnknownClassPolicy unknownClasses() const noexcept {
+        return m_pAssetContext ? (acceptsDiscoveredFields()
+                                      ? UnknownClassPolicy::PRESERVE : UnknownClassPolicy::REJECT)
+                               : m_unknownClasses;
+    }
+    void transitionCompatibility(CompatibilityMode mode) const {
+        requireAssetRead();
+        m_pAssetContext->requireMutable();
+        if (mode == CompatibilityMode::PERMISSIVE && m_pStreamValues && !m_pBinaryDocument &&
+            !m_pStreamValues->preservesOpaqueValues())
+            throw CError("configured representation cannot preserve unknown values");
+        CAssetContext::transition(*m_pAssetRead, m_pAssetContext->ceiling(), mode);
+    }
+    void selectCompatibility(const CClassInfo& cls, std::string profile) const {
+        requireAssetRead();
+        m_pAssetContext->requireMutable();
+        CAssetContext::selectProfile(*m_pAssetRead, cls, std::move(profile));
+    }
+    void selectCompatibility(const CClassInfo&, CCompatibilityProfile) const;
+    const CClassInfo& addCompatibilityClass(std::unique_ptr<CClassInfo>,
+        std::function<std::unique_ptr<CObject>(const CClassInfo&)>) const;
+    const CCompatibilityProfile* selectedProfile(const CClassInfo&) const;
+    bool classVisible(const CClassInfo&) const;
+    std::span<const std::shared_ptr<const CClassInfo>> contextualClasses() const noexcept {
+        if (!m_pAssetContext)
+            return {};
+        return m_pAssetRead ? std::span<const std::shared_ptr<const CClassInfo>>(m_pAssetRead->m_classes)
+                            : std::span<const std::shared_ptr<const CClassInfo>>(m_pAssetContext->m_pState->m_classes);
+    }
+    void retainObservation(std::shared_ptr<const CUnknownPropertySet>) const;
+    void validateObservation(const CUnknownPropertySet&) const;
     /// Does the caller request class/field recovery (as opposed to ignoring fields)?
     bool requestsUnknownRecovery() const noexcept {
-        return m_unknownClasses == UnknownClassPolicy::PRESERVE ||
-               m_unknownFields == UnknownFieldPolicy::PRESERVE ||
-               m_unknownFields == UnknownFieldPolicy::DELEGATE;
+        return unknownClasses() == UnknownClassPolicy::PRESERVE ||
+               unknownFields() == UnknownFieldPolicy::PRESERVE ||
+               unknownFields() == UnknownFieldPolicy::DELEGATE;
     }
     /// External bindings are values, not shared mutable document state.
     bool hasIdentityBindings() const noexcept {
@@ -178,6 +230,14 @@ struct CContext {
     }
 
 private:
+    friend class detail::CAssetReadScope;
+    std::shared_ptr<CAssetContext::CState> m_pAssetRead;
+    // Escaped copies of a synchronous context must not mutate committed state.
+    std::shared_ptr<bool> m_pAssetReadActive;
+    void requireAssetRead() const {
+        if (!m_pAssetContext || !m_pAssetRead || !m_pAssetReadActive || !*m_pAssetReadActive)
+            throw CError("compatibility changes require an active asset read");
+    }
     template <class Object, class Map>
     void bindIdentity(std::string id, Object& obj, Map& identities) {
         if (id.empty() || m_objects.contains(id) || m_constObjects.contains(id) ||
@@ -192,4 +252,55 @@ private:
         }
     }
 };
+namespace detail {
+/// The outermost operation owns one working state; nested reads borrow it.
+class CAssetReadScope {
+    const CContext& m_original;
+    std::optional<CContext> m_context;
+    bool m_bOwner = false;
+public:
+    explicit CAssetReadScope(const CContext& options) : m_original(options) {
+        if (!options.m_pAssetContext)
+            return;
+        if (options.m_pAssetRead) {
+            options.requireAssetRead();
+            return;
+        }
+        auto& bubble = *options.m_pAssetContext;
+        bubble.requireIdle();
+        if (!options.m_profiles.empty() || options.m_unknownFields != UnknownFieldPolicy::REJECT ||
+            options.m_unknownClasses != UnknownClassPolicy::REJECT ||
+            options.m_unknownFallback != UnknownFieldPolicy::REJECT || options.m_loadGraphClass)
+            throw CError("legacy global recovery/profile policy conflicts with asset context");
+        m_context = options;
+        m_context->m_pAssetRead = memory::make_shared<CAssetContext::CState>(*bubble.m_pState);
+        m_context->m_pAssetReadActive = memory::make_shared<bool>(true);
+        bubble.m_bReading = true;
+        m_bOwner = true;
+        try {
+            if (options.m_prepareAssetRead)
+                options.m_prepareAssetRead(*m_context);
+        } catch (...) {
+            close();
+            throw;
+        }
+    }
+    CAssetReadScope(const CAssetReadScope&) = delete;
+    CAssetReadScope& operator=(const CAssetReadScope&) = delete;
+    ~CAssetReadScope() { close(); }
+    const CContext& options() const noexcept { return m_context ? *m_context : m_original; }
+    void commit() noexcept {
+        if (m_bOwner)
+            m_context->m_pAssetContext->m_pState = m_context->m_pAssetRead;
+    }
+private:
+    void close() noexcept {
+        if (m_bOwner) {
+            *m_context->m_pAssetReadActive = false;
+            m_context->m_pAssetContext->m_bReading = false;
+            m_bOwner = false;
+        }
+    }
+};
+} // namespace detail
 } // namespace lo6rs::serialization

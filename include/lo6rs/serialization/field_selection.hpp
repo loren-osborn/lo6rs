@@ -6,7 +6,103 @@
 #include <lo6rs/detail/checked_continuation.hpp>
 
 namespace lo6rs::serialization {
+inline bool CAssetContext::visible(const CState& state, const CClassInfo& cls) {
+    if (cls.nativeDefinition() && cls.isPublished())
+        return true;
+    return std::any_of(state.m_classes.begin(), state.m_classes.end(),
+                       [&](const auto& candidate_ptr) { return candidate_ptr.get() == &cls; });
+}
+inline void CAssetContext::selectProfile(CState& state, const CClassInfo& cls,
+                                         CCompatibilityProfile profile) {
+    if (state.m_mode == CompatibilityMode::STRICT || !visible(state, cls))
+        throw CError("strict asset context or invisible class cannot select compatibility profiles");
+    cls.validateProfile(profile);
+    if (state.m_profiles.contains(&cls))
+        throw CError("asset context already has a class profile");
+    state.m_profiles.emplace(&cls, memory::make_shared<CCompatibilityProfile>(std::move(profile)));
+}
+inline void CAssetContext::selectProfile(CState& state, const CClassInfo& cls, std::string name) {
+    if (auto it = state.m_profiles.find(&cls); it != state.m_profiles.end()) {
+        if (it->second->m_name.m_programmatic == std::string_view(name))
+            return;
+        throw CError("asset context already has a different class profile");
+    }
+    selectProfile(state, cls, cls.profile(name));
+}
+inline void CAssetContext::select(const CClassInfo& cls, CCompatibilityProfile profile) {
+    requireIdle();
+    requireMutable();
+    selectProfile(*m_pState, cls, std::move(profile));
+}
+inline const CClassInfo& CAssetContext::addClass(CState& state, std::unique_ptr<CClassInfo> info_ptr,
+        std::function<std::unique_ptr<CObject>(const CClassInfo&)> factory) {
+    if (state.m_mode == CompatibilityMode::STRICT || !info_ptr || !factory ||
+        info_ptr->isPublished() || info_ptr->nativeDefinition() || info_ptr->recoveryOnly() ||
+        !info_ptr->parent() || info_ptr->parent()->recoveryOnly() || !visible(state, *info_ptr->parent()))
+        throw CError("invalid contextual runtime definition or parent");
+    for (const auto& other_ptr : state.m_classes)
+        if (other_ptr->name().m_programmatic == info_ptr->name().m_programmatic ||
+            other_ptr->name().m_human == info_ptr->name().m_human)
+            throw CError("duplicate contextual class name");
+    validate_metadata(info_ptr->m_metadata, MetadataTarget::CLASS_DEFINITION,
+                      info_ptr->name().m_programmatic, true);
+    info_ptr->validatePropertyMetadata(true);
+    info_ptr->validateRuntimeDefinition();
+    auto owner_ptr = memory::share(std::move(info_ptr));
+    owner_ptr->m_pLocalOwner = owner_ptr;
+    for (const auto& parent_ptr : state.m_classes)
+        if (parent_ptr.get() == owner_ptr->parent())
+            owner_ptr->m_pLocalParent = parent_ptr;
+    auto* descriptor_ptr = owner_ptr.get();
+    owner_ptr->m_factory = [descriptor_ptr, factory = std::move(factory)] { return factory(*descriptor_ptr); };
+    state.m_classes.push_back(owner_ptr);
+    owner_ptr->m_bPublished = true;
+    return *owner_ptr;
+}
+inline const CClassInfo& CAssetContext::addClass(std::unique_ptr<CClassInfo> info_ptr,
+        std::function<std::unique_ptr<CObject>(const CClassInfo&)> factory) {
+    requireIdle();
+    requireMutable();
+    return addClass(*m_pState, std::move(info_ptr), std::move(factory));
+}
+inline void CContext::selectCompatibility(const CClassInfo& cls, CCompatibilityProfile profile) const {
+    requireAssetRead();
+    m_pAssetContext->requireMutable();
+    CAssetContext::selectProfile(*m_pAssetRead, cls, std::move(profile));
+}
+inline const CClassInfo& CContext::addCompatibilityClass(std::unique_ptr<CClassInfo> info_ptr,
+        std::function<std::unique_ptr<CObject>(const CClassInfo&)> factory) const {
+    requireAssetRead();
+    m_pAssetContext->requireMutable();
+    return CAssetContext::addClass(*m_pAssetRead, std::move(info_ptr), std::move(factory));
+}
+inline bool CContext::classVisible(const CClassInfo& cls) const {
+    if (!m_pAssetContext)
+        return true;
+    return CAssetContext::visible(m_pAssetRead ? *m_pAssetRead : *m_pAssetContext->m_pState, cls);
+}
+inline const CCompatibilityProfile* CContext::selectedProfile(const CClassInfo& cls) const {
+    if (m_pAssetContext) {
+        if (compatibilityMode() == CompatibilityMode::STRICT)
+            return nullptr;
+        const auto& profiles = m_pAssetRead ? m_pAssetRead->m_profiles
+                                           : m_pAssetContext->m_pState->m_profiles;
+        if (auto i = profiles.find(&cls); i != profiles.end())
+            return i->second.get();
+        return nullptr;
+    }
+    if (auto i = m_profiles.find(&cls); i != m_profiles.end())
+        return &cls.profile(i->second);
+    return nullptr;
+}
 inline void CContext::select(const CClassInfo& cls, std::string name) {
+    if (m_pAssetContext) {
+        if (m_pAssetRead)
+            selectCompatibility(cls, std::move(name));
+        else
+            m_pAssetContext->select(cls, std::move(name));
+        return;
+    }
     (void)cls.profile(name);
     m_profiles[&cls] = std::move(name);
 }
@@ -28,8 +124,8 @@ struct CBoundField {
 };
 inline memory::Vector<CBoundField> fields(const CClassInfo& cls, const CContext& c) {
     auto result = cls.parent() ? fields(*cls.parent(), c) : memory::Vector<CBoundField>{};
-    if (auto i = c.m_profiles.find(&cls); i != c.m_profiles.end()) {
-        for (auto& f : cls.profile(i->second).m_fields) {
+    if (auto profile_ptr = c.selectedProfile(cls)) {
+        for (auto& f : profile_ptr->m_fields) {
             if (f.m_customWrite)
                 result.push_back({nullptr, &f, f.m_human});
             else

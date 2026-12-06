@@ -6,20 +6,23 @@
 #include <lo6rs/detail/property_snapshot.hpp>
 #include <lo6rs/serialization/dynamic_fields.hpp>
 #include <lo6rs/serialization/read_options.hpp>
+#include <lo6rs/serialization/asset_values.hpp>
 
 namespace lo6rs::serialization {
 namespace detail {
 // Optional outer extent validation runs before native values are committed.
 inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
-                                const CContext& options, const std::function<void()>& check_end,
+                                const CContext& input_options, const std::function<void()>& check_end,
                                 const std::function<void()>& finalize = {}) {
+    CAssetReadScope asset_scope(input_options);
+    const auto& options = asset_scope.options();
     detail::check_format(f);
     // The outer transaction aggregates final native locations only after all
     // nested temporary values have been assigned. Graph/tree readers defer
     // this step until their complete population is available.
     std::optional<CContext> deferred;
     if (!options.m_bDeferUnknownPopulation &&
-        (options.requestsUnknownRecovery() ||
+        (options.m_pAssetContext || options.requestsUnknownRecovery() ||
          (o.genericData() && o.genericData()->m_unknownClassName))) {
         deferred = options;
         deferred->m_bDeferUnknownPopulation = true;
@@ -27,6 +30,10 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
     const CContext& c = deferred ? *deferred : options;
     if (!c.m_maxDepth)
         throw CError("object depth limit exceeded");
+    if (!c.classVisible(o.classInfo()) ||
+        (c.m_pAssetContext && o.genericData() && o.genericData()->m_unknownClassName &&
+         !c.acceptsDiscoveredFields()))
+        throw CError("object class is not available in this asset context");
     auto fields = detail::fields(o.classInfo(), c);
     auto* binary_ptr = f.m_type == typeid(CBinary) ? c.m_pBinaryDocument : nullptr;
     const auto* binary_order_ptr = binary_ptr ? binary_ptr->readOrder(o.classInfo(), c) : nullptr;
@@ -61,7 +68,9 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
     if (!f.m_pNextField && (fields.size() > c.m_maxCollection ||
                             (dynamic_property_schema() && fields.size() == c.m_maxCollection)))
         throw CError("object field limit exceeded");
-    auto field_policy = unknown_class ? UnknownFieldPolicy::PRESERVE : c.m_unknownFields;
+    auto field_policy = [&] {
+        return unknown_class ? UnknownFieldPolicy::PRESERVE : c.unknownFields();
+    };
     if (unknown_class && !f.m_pNextField)
         throw CError("unknown object requires a named-field format");
     std::unique_ptr<CGenericData> generic_ptr;
@@ -87,8 +96,8 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
         };
         std::optional<CObjectLayout> layout;
         if (f.m_pFieldLayout && f.m_pNextFieldHeader &&
-            (field_policy == UnknownFieldPolicy::PRESERVE ||
-             field_policy == UnknownFieldPolicy::DELEGATE))
+            (field_policy() == UnknownFieldPolicy::PRESERVE ||
+             field_policy() == UnknownFieldPolicy::DELEGATE))
             layout.emplace();
         auto layout_budget = c.m_maxGraphBytes;
         for (;;) {
@@ -120,19 +129,48 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                                   [&](auto& field) { return field.m_name == *key_ptr; });
             if (i != fields.end()) {
                 seen[static_cast<std::size_t>(i - fields.begin())] = true;
-                stage(*i, s);
+                if (asset_scalar_field(*i, f, c)) {
+                    auto raw = f.m_pReadGeneric(s, c);
+                    auto probe = value_probe_context(c);
+                    std::optional<memory::any> native;
+                    try {
+                        native = decode_generic_candidate(i->type(), raw, f, probe);
+                    } catch (const CError&) {
+                    } catch (const std::out_of_range&) {
+                    } catch (const std::invalid_argument&) {
+                    }
+                    if (native) {
+                        auto* property_ptr = i->m_pProperty;
+                        staged.push_back([property_ptr, &o, value = std::move(*native)] {
+                            property_ptr->assign(o, value);
+                        });
+                    } else {
+                        auto alternate_ptr = asset_scalar_alternative(raw, f, c);
+                        if (!alternate_ptr)
+                            throw CError("no lossless scalar override for field: " + *key_ptr);
+                        CGenericProperty override_field(*key_ptr, std::move(raw), header->m_spelling);
+                        override_field.m_pOverrideNative = i->m_pProperty;
+                        override_field.m_pPromoted = std::move(alternate_ptr);
+                        unknown.push_back(std::move(override_field));
+                    }
+                } else
+                    stage(*i, s);
             } else if (*key_ptr == DYNAMIC_SECTION_NAME && dynamic_property_schema()) {
                 dynamic = detail::read_dynamic_section(s, f, c);
             } else {
                 if (*key_ptr == DYNAMIC_SECTION_NAME &&
-                    field_policy != UnknownFieldPolicy::PRESERVE)
+                    field_policy() != UnknownFieldPolicy::PRESERVE)
                     throw CError("dynamic property section requires enabled title mode or explicit "
                                  "opaque preservation");
-                if (field_policy == UnknownFieldPolicy::REJECT)
+                if (field_policy() == UnknownFieldPolicy::REJECT)
                     throw CError("unknown serialized field: " + *key_ptr);
                 auto value = f.m_pReadGeneric(s, c);
-                if (field_policy != UnknownFieldPolicy::IGNORE)
-                    unknown.push_back({*key_ptr, std::move(value), std::move(header->m_spelling)});
+                if (field_policy() != UnknownFieldPolicy::IGNORE) {
+                    CGenericProperty retained(*key_ptr, std::move(value), std::move(header->m_spelling));
+                    if (asset_scalar_recovery(f, c))
+                        retained.m_pPromoted = asset_scalar_alternative(retained.m_value, f, c);
+                    unknown.push_back(std::move(retained));
+                }
             }
             if (configured_text_bool)
                 detail::expect(s, detail::text_syntax(c).m_separator);
@@ -167,7 +205,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                 auto it = std::find_if(fields.begin(), fields.end(),
                                        [&](const auto& field) { return field.m_name == name; });
                 if (it == fields.end()) {
-                    if (field_policy == UnknownFieldPolicy::PRESERVE) {
+                    if (field_policy() == UnknownFieldPolicy::PRESERVE) {
                         auto provenance_ptr = binary_ptr->opaqueProvenance();
                         if (!provenance_ptr)
                             throw CError("binary opaque recovery is unavailable");
@@ -218,14 +256,14 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
         for (auto& apply : staged)
             apply();
         for (auto& p : unknown) {
-            auto policy = field_policy;
+            auto policy = field_policy();
             if (policy == UnknownFieldPolicy::DELEGATE) {
                 if (o.handleUnknownProperty(p.m_key, p.m_value))
                     continue;
                 policy = c.m_unknownFallback;
             }
             if (policy == UnknownFieldPolicy::PRESERVE) {
-                if (declared_property_name(o.classInfo(), p.m_key))
+                if (!p.m_pOverrideNative && declared_property_name(o.classInfo(), p.m_key))
                     throw CError("generic property collides with declared property");
                 generic_ptr->m_properties.push_back(std::move(p));
             } else if (policy != UnknownFieldPolicy::IGNORE)
@@ -246,6 +284,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
         }
         if (finalize)
             finalize();
+        asset_scope.commit();
     } catch (...) {
         try {
             for (const auto& snapshot : snapshots)

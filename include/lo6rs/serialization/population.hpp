@@ -5,6 +5,8 @@
 #include <lo6rs/serialization/recovered_metadata.hpp>
 #include <lo6rs/serialization/field_selection.hpp>
 
+#include <lo6rs/serialization/asset_evidence.hpp>
+
 namespace lo6rs::serialization::detail {
 /// Builds shared immutable recovery definitions from final native storage.
 /// Its access to private object state is limited to recovery population discovery.
@@ -90,6 +92,7 @@ class CUnknownPopulationBuilder {
     using PropertyDefinitions = memory::Vector<std::shared_ptr<const CUnknownPropertySet>>;
 
     static Populations collectPopulations(const PopulationNodes& m_nodes, bool infer_bool,
+                                          bool asset_bool,
                                           const memory::Vector<memory::String>& required_property,
                                           PropertyDefinitions& m_unknown_property_sets) {
         memory::Vector<CPopulation> populations;
@@ -119,6 +122,7 @@ class CUnknownPopulationBuilder {
                         ? std::string_view(*data_ptr->m_unknownClassName)
                         : std::string_view(native_ptr->name().m_programmatic);
                 definitions_ptr->m_pNativeClass = native_ptr;
+                definitions_ptr->m_pContextClassOwner = native_ptr->contextOwner();
                 definitions_ptr->m_bUnresolvedClass = data_ptr->m_unknownClassName.has_value();
                 definitions_ptr->m_format = data_ptr->m_format;
                 populations.push_back({definitions_ptr, nullptr, {}, {}, {}});
@@ -138,7 +142,10 @@ class CUnknownPopulationBuilder {
                     if (infer_bool)
                         population.m_samples.emplace_back();
                 }
-                ++definitions.m_properties[it->second].m_observedInstances;
+                auto& description = definitions.m_properties[it->second];
+                ++description.m_observedInstances;
+                if (asset_bool)
+                    observe_field(description, property);
                 if (infer_bool)
                     population.m_samples[it->second].push_back(&property);
             }
@@ -181,6 +188,10 @@ class CUnknownPopulationBuilder {
     static void proveProperty(CUnknownPropertySet& definitions, CUnknownProperty& property,
                               const memory::Vector<CGenericProperty*>& samples, const CFormat& f,
                               const CContext& c, const CContext& probe) {
+        if (std::any_of(samples.begin(), samples.end(), [](const auto* sample_ptr) {
+                return sample_ptr->m_pOverrideNative != nullptr;
+            }))
+            return;
         auto candidates = c.m_unknownPropertyCandidates(definitions, property, f);
         if (candidates.size() > c.m_maxCollection)
             throw CError("unknown property candidate limit exceeded");
@@ -237,9 +248,9 @@ public:
     finalize(const Roots& owned, const CFormat& f, const CContext& c,
              memory::Vector<std::shared_ptr<const CUnknownClass>>& m_unknown_classes,
              memory::Vector<std::shared_ptr<const CUnknownPropertySet>>& m_unknown_property_sets) {
-        if (c.m_unknownClasses != UnknownClassPolicy::PRESERVE &&
-            c.m_unknownFields != UnknownFieldPolicy::PRESERVE &&
-            c.m_unknownFields != UnknownFieldPolicy::DELEGATE &&
+        if (c.unknownClasses() != UnknownClassPolicy::PRESERVE &&
+            c.unknownFields() != UnknownFieldPolicy::PRESERVE &&
+            c.unknownFields() != UnknownFieldPolicy::DELEGATE &&
             std::none_of(owned.begin(), owned.end(),
                          [](const auto& node) { return rootPointer(node)->genericData(); }))
             return;
@@ -265,10 +276,23 @@ public:
                 required_property.push_back(definition.m_name.m_programmatic);
         }
         auto populations =
-            collectPopulations(m_nodes, infer_bool, required_property, m_unknown_property_sets);
+            collectPopulations(m_nodes, infer_bool, bool(c.m_pAssetContext), required_property, m_unknown_property_sets);
         attachMetadata(populations, f, c, required_class, m_unknown_classes);
         if (infer_bool)
             inferProperties(populations, f, c);
+        if (c.m_pAssetContext && infer_bool) {
+            for (auto& population : populations) {
+                for (std::size_t i = 0; i < population.m_pDefinitions->m_properties.size(); ++i) {
+                    auto& property = population.m_pDefinitions->m_properties[i];
+                    property.m_alternateTypes.clear();
+                    property.m_bOpaqueObserved = false;
+                    for (const auto* sample_ptr : population.m_samples[i])
+                        observe_field(property, *sample_ptr);
+                }
+            }
+        }
+        for (const auto& population : populations)
+            c.retainObservation(population.m_pDefinitions);
         publishDefinitions(populations);
     }
 };

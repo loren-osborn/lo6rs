@@ -1,0 +1,254 @@
+# Asset contexts and compatibility environments
+
+A `serialization::CAssetContext` is a reusable, independently owned environment
+for loading assets from a particular source or version. It is distinct from
+`serialization::CContext`, which still carries one operation's limits, physical
+format services, external identity bindings and traversal callbacks. Attach an
+asset context to a `CContext` through `m_pAssetContext`. The default, unattached
+`CContext` retains the existing serialization API and its default strict policy.
+
+This implementation deliberately does not redesign `CType`, change the native
+wire formats, or introduce new ILCPL dependencies.
+
+## Three modes and an explicit permission ceiling
+
+| Mode | Class definitions | Compatibility profiles | Discovery |
+| --- | --- | --- | --- |
+| `STRICT` | Published compiled native definitions | None | Reject |
+| `TRANSLATED` | Native plus explicitly supplied local classes | Bidirectional field and class-name mappings | Reject |
+| `PERMISSIVE` | Native plus explicitly supplied local classes and recovered logical classes | As in translated | Retain unknown fields/classes and supported alternate values |
+
+A context constructed with just a mode has that mode as its ceiling. To start
+strict but permit relaxation, specify a separate ceiling. Transitions are
+monotonic (`STRICT` to `TRANSLATED` to `PERMISSIVE`, or directly to
+`PERMISSIVE`), and require application authorization. The format or application
+may transition after reading a version number; a parse error does not by itself
+authorize a mode change. Bounds, duplicate keys, depth and byte limits,
+construction checks, graph identity checks, and safe native assignment remain
+mandatory in every mode.
+
+```cpp
+#include <lo6rs/serialization.hpp>
+#include <lo6rs/tree.hpp>
+
+using namespace lo6rs::serialization;
+
+CContext options;
+options.m_pAssetContext = std::make_shared<CAssetContext>(
+    CompatibilityMode::STRICT, CompatibilityMode::PERMISSIVE);
+
+// Reuse options with the same environment for additional assets.
+// Unlike the explicit read_tree_strict() wrapper, the ordinary read_tree()
+// entry point allows an authorized transition in the associated environment.
+```
+
+The `read_object`, `read_tree`, `read_tree_section` and `read_graph` operations
+accept attached environments. The compiled document facade also provides
+`readObject`, `readTree`, `readTreeSection`, and `readGraph` without a fixed
+strict/permissive suffix. Explicit `*Strict` entry points require a strict-only
+context; `*Permissive` entry points require a permissive context if attached.
+Legacy unattached options continue to behave as before. Do not combine an
+attached context with the old `m_profiles`, explicit unknown-recovery flags or
+the process-global `m_loadGraphClass` registration hook.
+
+## Version discovery during a read
+
+Use `read_asset_document` to include an application-specific document header
+and its payload in the same compatibility transaction. For example, after
+reading the version in the supplied reader, select the historical profile and
+read the remaining tree:
+
+```cpp
+// The application has registered CCharacter's "v1" compatibility profile.
+auto root = read_asset_document(input, options,
+    [](std::istream& stream, const CContext& active) {
+        unsigned version = 0;
+        if (!(stream >> version))
+            throw CError("missing document version");
+        if (version == 1) {
+            active.transitionCompatibility(CompatibilityMode::TRANSLATED);
+            active.selectCompatibility(CCharacter::staticClassInfo(), "v1");
+        } else if (version != 2) {
+            throw CError("unsupported document version");
+        }
+        return read_tree(stream, format<CText>(), active);
+    });
+```
+
+An optional `m_prepareAssetRead` callback is invoked once at the beginning of
+the outer transaction. Format-specific header hooks with a `const CContext&`
+can also request a transition, select a profile, or install a local class.
+Choose the relevant profile before class-name resolution and field binding.
+A profile is fixed once selected within an environment; use a separate context
+for a different source schema. A transition affects subsequent processing; it
+does not retroactively reinterpret bytes already consumed or class records
+already authorized by a graph discovery pass.
+
+Nested readers share the transaction. A successful outermost read commits its
+mode, selections, classes and observations together. A failed read discards
+all staged context changes, including a failed outer framing or extent check.
+The ordinary object reader retains its native-property rollback contract.
+`read_asset_document` bounds input by `m_maxGraphBytes`; its callback must not
+publish a constructed graph or perform irrevocable external mutations before
+success. It cannot roll back arbitrary application callback effects. The
+context is single-threaded, and reentrant independent reads or external
+mutations of the same environment while a read is active are rejected.
+
+## Translation and contextual class definitions
+
+Use `CAssetContext::select(classInfo, profileName)` for an existing compiled
+profile, or `select(classInfo, CCompatibilityProfile{...})` for a profile
+owned by this environment. The latter can supply an alternate serialized class
+name and `CSerializedField::adapt` pairs for reading and writing old fields.
+`CContext::selectCompatibility` supplies the same functionality within a read
+transaction. The profile's field mappings are validated before publication.
+Application callbacks retain their existing staged assignment and validation
+contracts. Native graph identity is preserved by the ordinary reconstruction
+session; a migration callback does not create separate copies of shared graph
+objects. General whole-class intermediate-object translation is not yet a
+separate serialization component.
+
+`CAssetContext::addClass` publishes an owned `CClassInfo` or
+`CRuntimeDefinedClass` with a compatible factory in this context only;
+`CContext::addCompatibilityClass` stages the same operation inside a read.
+The parent must be a published native class or another class owned by this
+environment. Local classes are not appended to the global registry. Two
+contexts may have distinct definitions under the same name; a deliberately
+installed local name takes precedence over a native name only in its context.
+Factory results must implement the declared descriptor and storage contract.
+Local objects retain the descriptor, and local child descriptors retain their
+parent, so destroying an environment does not invalidate retained instances.
+Generated runtime bridges also retain their local descriptor when constructed
+directly. Do not store borrowed metadata pointers past their owner lifetime.
+
+## Permissive storage and contextual evidence
+
+An ordinary, named, self-delimiting Text field is first decoded and checked
+against its native scalar descriptor. If that fails, the reader can retain a
+losslessly proved scalar alternate value. The initial built-in candidates are
+signed 32-bit and 64-bit integers, unsigned 64-bit integers, double, Boolean
+and string. Only types supported by the application's configured format
+inventory are instantiated as candidates. No speculative native setter is
+executed. Malformed or unrepresentable scalar inputs are rejected if no
+lossless candidate exists.
+
+For a byte property with a native default of 50 and an allowed range of 1–100:
+
+| Input | Native member | Effective reflected property |
+| --- | --- | --- |
+| 75 | 75 | native byte 75 |
+| 300 | 50 (or existing valid value) | supplemental int32 300 |
+| `"unlimited"` | unchanged | supplemental string |
+
+A valid subsequent load removes that object's supplemental override and uses
+the native field again. No sentinel is required: supplemental storage is
+present only on objects that need it. Native storage is deliberately left
+unchanged when the native semantic descriptor rejects a value, even if its
+machine representation has enough bits. Automatically bypassing native
+range constraints could violate application invariants; a future relaxed
+native-storage binding needs an explicit safe contract.
+
+The supplemental value is owned `CRuntimeValue` storage in the object's
+retained generic-property data. It is associated with the original native
+property descriptor, not a second public property name. The effective
+`reflected_property` / `reflected_properties` interfaces expose the original
+programmatic and display names, alternate type, value and presentation policy.
+`CReflectedPropertyView::overridden()` distinguishes this storage. The native
+`CProperty` APIs and compiled C++ members still expose actual native storage.
+The editor and scripting session use the effective property view; typed
+edits and editor undo/redo work without truncation. Raw generic replacement
+or erasure of a known override is rejected. Editing an override does not yet
+automatically collapse it into native storage; a valid reload does.
+
+Unknown named scalar fields in supported Text are also promoted when lossless
+inference succeeds. Other unknown values and classes retain the existing
+opaque-token and compatible-placeholder mechanisms. Unknown classes still
+require an appropriate native base and available placeholder factory. A
+context retains immutable `CUnknownPropertySet` observations, including
+class/format identity, optional per-instance fields, associated native property
+when applicable, and alternate type/range evidence. Previously read objects
+retain their own values and descriptors. This is a contextual overlay, not
+mutation or cloning of the compiled `CClassInfo`/`CType` hierarchy. Observation
+references returned by `observations()` are borrowed until context mutation;
+copy the shared owners if they need to survive a later read. The constructor's
+third argument caps retained population/field records (default 4096), in
+addition to per-document parser limits.
+
+The writer preserves the original wire field, selecting the supplemental
+representation instead of emitting the native fallback or an extra field.
+The same source schema and compatible opaque representation are required.
+Strict and ordinary translated environments reject recovered fields on write;
+permissive and compatible frozen environments can preserve them. Unsupported
+conversion to a different physical format fails rather than truncating data.
+
+## Freeze a learned environment
+
+```cpp
+CContext compatibility;
+compatibility.m_pAssetContext = options.m_pAssetContext->freeze();
+auto inspected = read_tree(otherInput, format<CText>(), compatibility);
+```
+
+`freeze()` creates an independent, non-learning translated context sharing the
+immutable definitions, profiles and observations known at that point. The
+frozen reader rejects previously unknown recovered classes, field names,
+typed alternatives, and numeric values outside its observed alternate ranges.
+It cannot add classes, select new profiles or transition to permissive mode.
+For previously opaque values, only the existing field identity and structural
+parser constraints are known; freezing cannot invent semantic constraints for
+an uninterpreted value. Numeric evidence for the initial scalar candidates
+uses exact native bounds rather than a potentially lossy long-double
+conversion. Neither successful nor failed reads teach the original context.
+Frozen writes are checked against the same observed class/field/type/range
+contract. Application code must review learned schema evidence before trusting
+it for a new data source; permissiveness is not authentication of input.
+
+## Scope of this implementation and remaining work
+
+- Native catalog access is still selected by compiled resource accessor
+  functions. Fully independent resource-list identities and refcounted
+  catalogs need an owner-aware resource-index redesign; this change does not
+  claim to isolate existing title-wide resource catalogs.
+- The pre-existing title-wide dynamic-property tag schema remains global.
+  Discovered overrides and unknown scalar properties use independent
+  per-object supplemental storage instead of registering tags globally.
+- Automatic incompatible-value recovery is currently qualified for native
+  named Text scalar fields (including the equivalent configured Text
+  encoding). Incompatible binary dictionary schema types, positional fields,
+  custom codecs, enums, bitfields and compound values need format-specific
+  capture/conversion or explicit translation profiles. Opaque recovery of
+  supported binary fields continues to use the existing provenance contract.
+- Unknown logical classes remain compatible native placeholders with retained
+  contextual evidence, not automatically generated executable native classes.
+  Class-wide semantic type replacement, full self-reflection, arbitrary
+  intermediate-object shims and durable serialization of context definitions
+  themselves remain part of the semantic/serialization refactors. Supported
+  Text values already round-trip into a fresh permissive context without
+  relying on the original process-local observation objects.
+- Native behavior directly accessing a member sees its native representation;
+  it does not automatically dispatch through supplemental storage. Resource
+  ownership, additional semantic constraints and editor presentation must
+  remain explicit when that behavior is extended.
+
+The next context work should target the actual resource and binary-schema
+requirements of representative Zax levels, models and frames, not broaden
+this initial recovery mechanism speculatively.
+
+
+## Verification
+
+This change is based on the last recoverable user-supplied bundle (`ca74f64`).
+The later generated strict-CI bundle (`fe01612`) was not mounted in this
+session; keep the context commit separate and cherry-pick it onto the latest
+owner branch instead of replacing its history. The context regression passed
+with GCC 14.2 Debug (`-O0 -g0 -Wall -Wextra -Wpedantic -Werror`), including
+frozen range checks, context-owned class lifetime and effective editor/script
+values. The selected core Clang Debug `-Werror` build accounted for 15 CTest
+suites, all passing, including configured Binary/header contracts, unknown
+classes/inference/definitions/framed recovery, graph/rollback, serialization
+limits, runtime classes, compatibility, promoted edits, editor and scripting.
+Optional scripting SDKs, graphical adapters, PhysicsFS, native MSVC, Apple
+Clang and the complete external strict CI matrix were not qualified in this
+pass. Both handwritten and generated reference boundaries are documented in
+[Asset contexts](asset-contexts.md). The pinned formatter and Doxygen were
+not available; generated references are unchanged.

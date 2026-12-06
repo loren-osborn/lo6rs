@@ -166,6 +166,7 @@ template <class Base> class CRuntimeDefined : public Base, public detail::CRunti
 
 public:
     explicit CRuntimeDefined(const CClassInfo& info) : m_pDescriptor(&checkDefinition(info)) {
+        this->retainContextClass(m_pDescriptor->contextOwner());
         auto layout = m_pDescriptor->properties();
         m_slots.reserve(static_cast<std::size_t>(
             std::count_if(layout.begin(), layout.end(), [](auto p) { return p->isRuntime(); })));

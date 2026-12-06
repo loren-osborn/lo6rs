@@ -53,7 +53,7 @@ class CCompiledBinaryFormat {
         COperation& operator=(const COperation&) = delete;
     };
     void requireRecoveryProfile(const CContext& c) const {
-        if (c.m_unknownFields == UnknownFieldPolicy::PRESERVE &&
+        if (c.unknownFields() == UnknownFieldPolicy::PRESERVE &&
             !binary_detail::supports_recovery(m_configuration, c))
             throw CError(
                 "configured binary recovery requires the default framed dictionary profile");
@@ -216,22 +216,28 @@ public:
     }
     /// Reconstruct an owning graph with the supplied unknown-field policy.
     /// Preserved opaque graph identities are retained by the returned graph.
-    CObjectGraph readGraph(std::istream& in, const CContext& options = {}) const {
+    CObjectGraph readGraph(std::istream& in, const CContext& input_options = {}) const {
+        detail::CAssetReadScope asset_scope(input_options);
+        const auto& options = asset_scope.options();
         fresh(options);
         detail::graph_context(options);
         COperation operation(*this, StreamDirection::READ, options, DocumentMode::GRAPH);
         auto& [session, c] = operation;
         requireRecoveryProfile(c);
         const auto plan = detail::graph_plan(format<CBinary>(), c);
-        if (m_configuration.m_magic.empty())
-            return detail::read_graph_with_plan(in, format<CBinary>(), c, plan);
+        if (m_configuration.m_magic.empty()) {
+            auto result = detail::read_graph_with_plan(in, format<CBinary>(), c, plan);
+            asset_scope.commit();
+            return result;
+        }
         auto document = parseDocument(in, session, c, DocumentMode::GRAPH);
-        if (c.m_unknownFields == UnknownFieldPolicy::PRESERVE)
+        if (c.unknownFields() == UnknownFieldPolicy::PRESERVE)
             session.prepareRecovery(c, binary_detail::RecoveryDocumentKind::GRAPH);
         std::istringstream body(std::move(document.m_objects));
         auto result = detail::read_graph_with_plan(body, format<CBinary>(), c, plan);
         binary_detail::require_end(body);
         result.m_pStreamProvenance = session.capturedProvenance();
+        asset_scope.commit();
         return result;
     }
     CObjectGraph readGraphStrict(std::istream& in, const CContext& options = {}) const {
@@ -247,22 +253,28 @@ public:
             root.genericData() ? root.genericData()->m_pStreamProvenance : nullptr);
     }
     std::shared_ptr<CObject>
-    readTree(std::istream& in, const CContext& options = {},
+    readTree(std::istream& in, const CContext& input_options = {},
              const CClassInfo& expected = CObject::staticClassInfo()) const {
+        detail::CAssetReadScope asset_scope(input_options);
+        const auto& options = asset_scope.options();
         fresh(options);
         detail::graph_context(options);
         COperation operation(*this, StreamDirection::READ, options, DocumentMode::TREE);
         auto& [session, c] = operation;
         requireRecoveryProfile(c);
-        if (m_configuration.m_magic.empty())
-            return serialization::read_tree(in, format<CBinary>(), c, expected);
+        if (m_configuration.m_magic.empty()) {
+            auto result_ptr = serialization::read_tree(in, format<CBinary>(), c, expected);
+            asset_scope.commit();
+            return result_ptr;
+        }
         auto document = parseDocument(in, session, c, DocumentMode::TREE);
-        if (c.m_unknownFields == UnknownFieldPolicy::PRESERVE)
+        if (c.unknownFields() == UnknownFieldPolicy::PRESERVE)
             session.prepareRecovery(c, binary_detail::RecoveryDocumentKind::TREE);
         std::istringstream body(std::move(document.m_objects));
         auto result_ptr = serialization::read_tree(body, format<CBinary>(), c, expected);
         binary_detail::require_end(body);
         session.attachRootProvenance(*result_ptr);
+        asset_scope.commit();
         return result_ptr;
     }
     std::shared_ptr<CObject>
@@ -284,8 +296,10 @@ public:
         return std::move(out).str();
     }
     memory::Vector<std::shared_ptr<CObject>>
-    readTreeSection(std::istream& in, std::size_t size, const CContext& options = {},
+    readTreeSection(std::istream& in, std::size_t size, const CContext& input_options = {},
                     const CClassInfo& expected = CObject::staticClassInfo()) const {
+        detail::CAssetReadScope asset_scope(input_options);
+        const auto& options = asset_scope.options();
         fresh(options);
         detail::graph_context(options);
         if (size > options.m_maxGraphBytes)
@@ -293,14 +307,17 @@ public:
         COperation operation(*this, StreamDirection::READ, options, DocumentMode::FOREST);
         auto& [session, c] = operation;
         requireRecoveryProfile(c);
-        if (m_configuration.m_magic.empty())
-            return serialization::read_tree_section(in, size, format<CBinary>(), c, expected);
+        if (m_configuration.m_magic.empty()) {
+            auto roots = serialization::read_tree_section(in, size, format<CBinary>(), c, expected);
+            asset_scope.commit();
+            return roots;
+        }
         detail::CLimitedInput limited(in.rdbuf(), size);
         std::istream bounded(&limited);
         auto document = parseDocument(bounded, session, c, DocumentMode::FOREST);
         if (limited.remaining())
             throw CError("configured binary section extent mismatch");
-        if (c.m_unknownFields == UnknownFieldPolicy::PRESERVE)
+        if (c.unknownFields() == UnknownFieldPolicy::PRESERVE)
             session.prepareRecovery(c, binary_detail::RecoveryDocumentKind::TREE);
         auto body_size = document.m_objects.size();
         std::istringstream body(std::move(document.m_objects));
@@ -308,6 +325,7 @@ public:
             serialization::read_tree_section(body, body_size, format<CBinary>(), c, expected);
         for (auto& root : roots)
             session.attachRootProvenance(*root);
+        asset_scope.commit();
         return roots;
     }
     memory::Vector<std::shared_ptr<CObject>>
@@ -332,7 +350,9 @@ public:
     /// Restore an authoritative destination from exactly size bytes.
     /// Malformed bodies or failed assignments must not publish partial object changes.
     void readObject(std::istream& in, std::size_t size, CObject& object,
-                    const CContext& options = {}) const {
+                    const CContext& input_options = {}) const {
+        detail::CAssetReadScope asset_scope(input_options);
+        const auto& options = asset_scope.options();
         fresh(options);
         if (size > options.m_maxGraphBytes)
             throw CError("object byte limit exceeded");
@@ -341,7 +361,7 @@ public:
             throw CError(
                 "configured binary direct reconstruction requires an authoritative object class");
         CContext prepared = options;
-        if (prepared.m_unknownFields == UnknownFieldPolicy::PRESERVE) {
+        if (prepared.unknownFields() == UnknownFieldPolicy::PRESERVE) {
             detail::graph_context(prepared);
             requireRecoveryProfile(prepared);
         }
@@ -355,12 +375,13 @@ public:
                 if (limited.remaining())
                     throw CError("direct object extent mismatch");
             });
+            asset_scope.commit();
             return;
         }
         auto document = parseDocument(bounded, session, c, DocumentMode::DIRECT_OBJECT);
         if (limited.remaining())
             throw CError("configured binary object extent mismatch");
-        if (c.m_unknownFields == UnknownFieldPolicy::PRESERVE)
+        if (c.unknownFields() == UnknownFieldPolicy::PRESERVE)
             session.prepareRecovery(c, binary_detail::RecoveryDocumentKind::DIRECT_OBJECT);
         std::istringstream body(std::move(document.m_objects));
         if (session.readClass(body, c) != binary_detail::class_name(object.classInfo(), c))
@@ -368,6 +389,7 @@ public:
         detail::read_object_checked(
             body, object, format<CBinary>(), c, [&] { binary_detail::require_end(body); },
             [&] { session.attachRootProvenance(object); });
+        asset_scope.commit();
     }
     void readObjectStrict(std::istream& in, std::size_t size, CObject& object,
                           const CContext& options = {}) const {

@@ -12,7 +12,7 @@ namespace lo6rs::serialization::detail {
 inline bool tree_discovery_supported(const CFormat& f, const CContext& c) {
     // This capability describes generic field/item delimitation. Contextual
     // headers/prefixes require their own discovery contract and are not guessed.
-    return c.m_unknownClasses == UnknownClassPolicy::PRESERVE && f.m_bGenericReferenceScan &&
+    return c.unknownClasses() == UnknownClassPolicy::PRESERVE && f.m_bGenericReferenceScan &&
            recoverable_tree_class(f) && f.m_pTreeClassRead && !f.m_pTreeClassContextRead &&
            !f.m_pSequenceBeginContextRead && !f.m_pSequenceItemPrefixRead;
 }
