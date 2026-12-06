@@ -27,6 +27,15 @@ struct CActor : CObject {
     int gain(int n) {
         return energy += n;
     }
+    int pick(int) const {
+        return 1;
+    }
+    int pick(double) const {
+        return 2;
+    }
+    int nativeAdd(int n) const {
+        return n + 2;
+    }
     LO6RS_DECLARE_CLASS(CActor, CObject);
 };
 LO6RS_BEGIN_CLASS_NAMED(CActor, "Actor", "Actor")
@@ -38,6 +47,12 @@ LO6RS_PROPERTY(status, "Status",
 LO6RS_PROPERTY(values, "Values",
                sequence_type<std::optional<int>>(optional_type<int>(integer_type<int>(0, 10))));
 LO6RS_METHOD(gain, "Gain", integer_type<int>(), integer_type<int>(0, 10));
+LO6RS_METHOD_NAMED("pick", "Pick", static_cast<int (CActor::*)(int) const>(&CActor::pick),
+                   integer_type<int>(), integer_type<int>());
+LO6RS_NATIVE_METHOD_NAMED("pick", "Pick",
+                          static_cast<int (CActor::*)(double) const>(&CActor::pick));
+LO6RS_NATIVE_METHOD_NAMED("native_add", "Native add", &CActor::nativeAdd,
+                          native_parameter<int>("n", 3));
 LO6RS_END_CLASS()
 int main() {
     try {
@@ -71,6 +86,18 @@ int main() {
             LO6RS_TEST_THROWS(engine.evaluate("a.energy = 101"));
             LO6RS_TEST_THROWS(engine.evaluate("constant.energy = 4"));
             LO6RS_TEST_THROWS(engine.evaluate("constant:gain(1)"));
+            // Qualify ILCPL dispatch even in a Lua-only configuration.
+            LO6RS_TEST_CHECK(std::get<double>(engine.evaluate("return a:pick('56.')")) == 1);
+            LO6RS_TEST_CHECK(std::get<double>(engine.evaluate("return a:pick('56.0')")) == 2);
+            LO6RS_TEST_CHECK(std::get<double>(engine.evaluate("return a:pick(56.25)")) == 2);
+            LO6RS_TEST_THROWS(engine.evaluate("return a:pick(56)"));
+            LO6RS_TEST_CHECK(std::get<double>(engine.evaluate("return a:native_add()")) == 5);
+            LO6RS_TEST_CHECK(std::get<double>(engine.evaluate("return a:native_add('4.')")) == 6);
+            LO6RS_TEST_THROWS(engine.evaluate("return a:native_add('4.0')"));
+            LO6RS_TEST_CHECK(std::get<double>(engine.evaluate("return a:gain('0.')")) == 23);
+            LO6RS_TEST_CHECK(std::get<double>(engine.evaluate("return a:gain(1/256)")) == 23);
+            LO6RS_TEST_THROWS(engine.evaluate("return a:gain('0.0')"));
+            LO6RS_TEST_THROWS(engine.evaluate("a.energy='23'"));
             LO6RS_TEST_CHECK(a.energy == 23);
             LO6RS_TEST_CHECK(std::get<bool>(
                 engine.evaluate("return a.values[2] == lo6rsNull and #a.values == 3")));

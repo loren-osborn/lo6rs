@@ -107,7 +107,7 @@ if(lo6rs_testing)
   lo6rs_test(lo6rs_serialization_fuzz_smoke tests/serialization_fuzz.cpp)
   # Small independent regression families follow a one-file/one-test convention.
   foreach(area types associative images geometric_values dynamic_properties methods
-      semantic_defaults lists catalog_retention editor scripting scripting_extensions compatibility
+      semantic_defaults lists catalog_retention editor scripting scripting_extensions native_boundary compatibility
       formats graph composition metadata list_editing catalogs resource_properties smart_objects
       editor_overrides editor_presentation unknown unknown_classes localization class_catalog
       catalog_graph resource_collections reflected_catalog catalog_loading catalog_candidates
@@ -119,10 +119,11 @@ if(lo6rs_testing)
   endforeach()
   # Engine-neutral value vocabulary and numeric conversion do not need the
   # configured format inventory; other scripting components are standalone too.
-  foreach(component value detail/object_bindings detail/numeric_conversion detail/value_conversion detail/method_resolution session)
+  foreach(component value detail/object_bindings detail/numeric_conversion detail/value_conversion detail/method_resolution session native_boundary)
     set(probe "${CMAKE_CURRENT_BINARY_DIR}/scripting-header-tests/${component}.cpp")
     set(guard "")
-    if(NOT component STREQUAL "session" AND NOT component STREQUAL "detail/method_resolution")
+    if(NOT component STREQUAL "session" AND NOT component STREQUAL "native_boundary"
+        AND NOT component STREQUAL "detail/method_resolution")
       set(guard "#undef LO6RS_FORMAT_CONFIG\n#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n")
     endif()
     set(check "")

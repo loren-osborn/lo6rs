@@ -18,10 +18,10 @@ void test_script_species() {
     require(cls.parent() == &parent && parent.parent() == &CGeneticCreature::staticClassInfo(),
             "script class hierarchy lost");
     require(&cls.property("threshold") == &parent.property("threshold") &&
-                lo6rs::memory::any_cast<std::string>(cls.metadata("behavior_family").value) ==
+                lo6rs::memory::any_cast<std::string>(cls.metadata("behavior_family").m_value) ==
                     "scout" &&
                 lo6rs::memory::any_cast<std::string>(
-                    parent.property("threshold").metadata("units").value) == "energy",
+                    parent.property("threshold").metadata("units").m_value) == "energy",
             "script property identity or metadata lost");
     auto native_parent = create(false, &parent);
     auto game = species_demo("AlertScout");

@@ -73,6 +73,10 @@ native values or newly assigned graph identities.
 
 The scripting adapters support retained named callable snapshots and checked
 engine expiry; mutable registered host callable state persists across calls.
+The explicit [ILCPL neutral bridge](ilcpl-integration.md#explicit-neutral-interoperability)
+shares existing guarded object identities and retained callbacks with independent
+ILCPL bindings. Real Node/Duktape/Lua shared-session and independent ILCPL Node
+interop regressions pass locally, including rejected conversions and expiry.
 They remain trusted synchronous integrations, not a sandbox. No adapter is
 required for native reflection or runtime class definitions. See
 [build options](build.md#options-and-optional-adapters) and
@@ -105,6 +109,17 @@ runtime hosts, scenarios and acceptance checks. The application is not a
 separate game engine or proof of historical compatibility.
 
 ## Verification scope
+
+The ILCPL integration closeout (based on `de5713c3`) passed the full configured
+Linux Clang Debug build and 284-entry regression inventory: 283 passes, one
+PhysicsFS skip, zero failures. This includes all 40 ILCPL tests, actual Node,
+Duktape and Lua adapters, three-engine ALife acceptance, and both independent
+LO6RS consumer contracts. Duktape and Lua used the documented local runtime
+ABI paths. The neutral boundary passed an installed-header GCC 14.2 check and
+an installed-header Clang ASan/UBSan check. The Python CI utilities recorded
+81 passes and two environment-dependent skips. Cross-platform CI, actual
+unavailable SDKs, coverage and regenerated references remain to be verified.
+See [the integration contract](ilcpl-integration.md#qualification-boundary-and-next-work).
 
 Checkpoint 17 (`d632c0b`) records 36 selected passes in a Linux Clang Debug
 configuration with Duktape, Node and the explicit local Lua runtime ABI probe,

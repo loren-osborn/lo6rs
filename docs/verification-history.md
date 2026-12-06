@@ -4,6 +4,26 @@
 
 > **Archive, not current instructions or current behavior.** These records describe the configurations and implementation at the named historical checkpoints. Later decisions supersede earlier behavior (notably eager leases and coordinated loading rollback). See [current testing instructions](testing.md), [current status](status.md), and [development direction](roadmap.md).
 
+## ILCPL integration local closeout (2026-12-05)
+
+Starting from the owner-formatted and Doxygen-regenerated `de5713c3`, the
+neutral boundary and shared-engine regressions qualify LO6RS's ILCPL
+application-adapter path. The full Linux Clang 17 Debug (`-O0 -g0`) build
+included examples, benchmarks, Node 22.16.0, Duktape Debian 2.7 ABI mode,
+Lua 5.4.7 runtime (temporary local ABI declarations), and ncurses Debian
+ABI mode. Qt, ImGui and PhysicsFS were not enabled. Full CTest: 283 passes,
+one PhysicsFS skip, zero failures across 284 entries (316.18 seconds).
+All 40 ILCPL tests passed, including no-exceptions/no-RTTI and independent
+build/install contracts. LO6RS source/install consumers, ALife three-engine
+replay and the new neutral boundary tests passed. The additional installed-
+header GCC 14.2 and Clang ASan/UBSan checks passed; 81 Python CI utility tests
+passed with two skips. Two stale ALife metadata accesses from the naming
+migration were corrected to compile the engine-enabled examples. Both naming
+guards passed. No generated reference files changed in this checkpoint.
+The standalone ILCPL Duktape/Lua reference bindings, full external SDK/compiler
+matrix, coverage and pinned formatting/reference regeneration are separate
+remaining tasks.
+
 ## Initial green checkpoints
 
 Representative green checkpoints (see `git log --oneline`):

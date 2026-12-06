@@ -136,6 +136,32 @@ adapter. The registry reference is borrowed from the session; do not replace
 an object's lifetime policy. Const and mutable views have one ILCPL identity,
 not one ID per script token. Expiry remains observable after address reuse.
 
+To exchange identities and retained callbacks with an independent ILCPL
+binding, include `<lo6rs/scripting/native_boundary.hpp>`. Share the registry
+via `session.nativeObjectRegistryOwner()`; use `session.nativeToken(handle)`
+for an already exposed object. These operations preserve borrowing, access
+and identity, and do not register arbitrary native objects as CObjects.
+`to_native_boundary` and `from_native_boundary` explicitly project the common
+value subset; unsupported values and numeric precision loss are rejected.
+For a shared session `session_ptr`, a retained engine callable can be exported
+and an independent neutral callable imported:
+
+```cpp
+// session_ptr is the shared CSession used by engine.
+auto native = lo6rs::scripting::export_native_callable(
+    session_ptr, engine.retainGlobalCallable("behavior"));
+// Supply native to an ILCPL binding or ilcpl::invoke_callable.
+engine.bindHostCallable("peerBehavior",
+    lo6rs::scripting::import_native_callable(session_ptr, native));
+```
+
+The wrappers do not own the session; keep it and the original engine alive
+for successful calls. They retain the callable lease and translate failures at
+the adapter boundary. See [neutral interoperability](ilcpl-integration.md#explicit-neutral-interoperability)
+for the precise common subset, numeric limits, error and lifetime rules.
+Actual Node/Duktape, Node/Lua and Duktape/Lua shared-session tests exercise
+this integration alongside an independent ILCPL Node binding.
+
 For a custom copyable native value (e.g. a `CPoint` with `m_x` and `m_y`), register
 paired conversions in the engine-neutral session. The following assumes Point
 has the usual reflected descriptor and paired serialization codecs:
@@ -636,9 +662,10 @@ and verification history. The local Lua 5.4.7 runtime tests used temporary
 ABI declarations (not shipped); a normal official SDK build remains to be
 verified. The ordinary SDK detection is unchanged: see the
 [explicit local verification override](build.md#local-runtime-only-lua-verification).
-The Lua adapter now uses the same private append-only host-callable registry
-as both JavaScript adapters, so mutable native callable captures also persist
-across Lua invocations.
+The Lua adapter uses the same ILCPL-backed retained callable identities as
+both JavaScript adapters, so mutable native callable captures persist across
+Lua invocations. Shared-session tests also cover direct cross-engine callback
+invocation and mixed semantic/native overloads without relying on serialization.
 
 
 ## Engine-neutral implementation map
@@ -653,6 +680,7 @@ object definitions or a configured serialization inventory.
 |---|---|
 | `scripting/value.hpp` | Null, booleans, numbers, strings, borrowed identity tokens, arrays and reflected descriptions. |
 | `scripting/session.hpp` | Public Session: property access, method invocation, generic edits and format context. |
+| `scripting/native_boundary.hpp` | Explicit neutral value and callable interoperability with independent ILCPL bindings. |
 | `scripting/detail/object_bindings.hpp` | Session-local non-owning object views, access checks and stable token indices. |
 | `scripting/detail/numeric_conversion.hpp` | Checked native numeric conversion in both directions, using the same fundamental-type inventory. |
 | `scripting/detail/value_conversion.hpp` | Recursive semantic and native-only conversions, session-local custom converters. |

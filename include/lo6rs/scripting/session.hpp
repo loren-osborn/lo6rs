@@ -217,6 +217,17 @@ public:
     ilcpl::CObjectRegistry& nativeObjectRegistry() noexcept {
         return m_bindings.registry();
     }
+    /// Share the registry with a cooperating native binding. Retaining it
+    /// does not extend the lifetime of borrowed LO6RS objects or this session.
+    std::shared_ptr<ilcpl::CObjectRegistry> nativeObjectRegistryOwner() const noexcept {
+        return m_bindings.registryOwner();
+    }
+    /// Recover a local script token from an already exposed native identity.
+    /// A const alias may be created; foreign, expired and unexposed handles
+    /// are rejected. No new ownership or mutable privilege is granted.
+    CObjectToken nativeToken(const ilcpl::CObjectHandle& handle) const {
+        return m_bindings.nativeToken(handle);
+    }
     ilcpl::CObjectHandle nativeHandle(CObjectToken token) const {
         return m_bindings.nativeHandle(token);
     }

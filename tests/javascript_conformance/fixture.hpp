@@ -83,3 +83,7 @@ void native_properties();
 void custom_values(CTestEngine& js);
 void runtime_script_dispatch();
 void script_class_declarations();
+
+#if defined(LO6RS_TEST_NODE) || defined(LO6RS_TEST_SHARED_DUKTAPE) || defined(LO6RS_TEST_SHARED_LUA)
+void shared_engine_calls();
+#endif

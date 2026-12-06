@@ -63,13 +63,15 @@ slice's limits.
 | D2 | Migrate invocation | Implemented: prepared native member invocation, shared overload ranking, guarded object handles and retained callable identities for the LO6RS transport. |
 | D3 | Migrate generated virtual overrides | Implemented: exact declaring ABI checks and ILCPL-retained callbacks, with native-only or semantic value signatures and existing fallback policy. |
 | D4 | Separate CType | Implemented: invocation-only registration requires no CType or codec; semantic constraints and construction remain LO6RS responsibilities. |
-| D5 | Qualification | Targeted regression evidence; full current compiler/SDK CI and generated reference qualification pending. |
+| D5 | Qualification | Local qualification complete: 283 passes, one PhysicsFS skip, zero failures in the full Linux Clang Debug parent/child inventory, including all 40 ILCPL tests, three real engine pairs and independent ILCPL Node interoperability. Full compiler/SDK CI, coverage and generated references pending. |
 
 LO6RS production targets use the in-tree core interface and install both
 SDK-independent packages together. The rich LO6RS script transport remains
-an explicit application adapter; it does not yet expose every neutral ILCPL
-value or reference-cell capability. The independent Duktape/Lua reference
-bindings and real shared-state cross-engine tests remain Phase C work. See the
+an explicit application adapter; it exchanges the supported neutral subset
+and retained callbacks with independent bindings, without promising every
+neutral ILCPL value or reference-cell capability. The independent Duktape/Lua
+reference bindings and cross-engine `CSharedState` tests using those standalone
+bindings remain Phase C work. See the
 [parent integration contract](../../docs/ilcpl-integration.md) for the precise
 supported path and qualification boundary.
 

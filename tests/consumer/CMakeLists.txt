@@ -26,3 +26,10 @@ add_test(NAME consumer_roundtrip COMMAND consumer)
 add_executable(consumer_any ../memory/any.cpp)
 target_link_libraries(consumer_any PRIVATE lo6rs::core)
 add_test(NAME consumer_any COMMAND consumer_any)
+
+# Reuse the neutral-boundary contract against installed headers only. The
+# application supplies its allocator and schema just like a source consumer.
+add_executable(consumer_native_boundary ../native_boundary.cpp
+  ../memory/default.cpp ../metadata_contract/empty.cpp)
+target_link_libraries(consumer_native_boundary PRIVATE lo6rs::core)
+add_test(NAME consumer_native_boundary COMMAND consumer_native_boundary)

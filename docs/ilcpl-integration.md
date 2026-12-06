@@ -155,6 +155,50 @@ values are snapshots in the legacy engine protocol. String views borrow their
 input for the synchronous call; a reverse script call requires an owning string
 result. Native-only C++ calls retain exact reference results.
 
+### Explicit neutral interoperability
+
+Include `<lo6rs/scripting/native_boundary.hpp>` when an independent ILCPL
+binding and LO6RS need to exchange values. `nativeObjectRegistryOwner()`
+returns the shared registry owner suitable for a cooperating binding, such
+as `ilcpl::node::CBinding::create(env, session.nativeObjectRegistryOwner())`.
+Keeping that owner alive does not keep the session or its borrowed CObjects
+alive. `nativeToken(handle)` resolves an already-exposed identity in the local
+session's token table; it may add a const alias but never a mutable privilege.
+Foreign, expired, unexposed and incompatible handles are rejected. Do not
+pass raw script token indices between different session token tables.
+
+The two explicit projections `to_native_boundary(session, value)` and
+`from_native_boundary(session, value)` cover null, Boolean values, owning
+strings, finite numbers and already-exposed guarded objects. Text is copied
+into the destination allocator. The numeric projection into the legacy
+protocol discards category/width preferences explicitly; integers outside
+±(2^53 − 1), nonfinite numbers and floating values that cannot be represented
+exactly as a double are rejected. Arrays and resource-list tokens remain
+LO6RS-specific; neutral enumeration values and callable identities require
+explicit adapters. Unsupported values are not flattened or silently rounded.
+
+Use `export_native_callable(session_ptr, callable)` to expose a retained
+LO6RS callable to ordinary ILCPL `invoke_callable` or a neutral binding.
+`import_native_callable(session_ptr, handle)` converts in the other direction
+and can be passed to an engine's `bindHostCallable`. Both require a shared
+`CSession` owner and a valid callable, and retain the callable while holding
+only a weak reference to the session. The original engine's root, thread
+and expiry rules still apply. The registry execution scope encloses argument
+conversion, invocation and result conversion. An exported callable reports
+argument conversion (including index), script exception, result conversion
+and expired-session errors through `CInvocationResult`; an imported callable
+translates a failed result into the existing LO6RS exception contract. A
+successful void result imports as legacy null. Neither wrapper changes the
+exact-signature contract of `CAdaptedCallable`.
+
+Real Node/V8, Duktape and Lua realm pairs exercise a single session's reflected
+object identity, access, overloads, retained closures, generated native-only
+virtual implementations and expiry. In addition, the independent ILCPL Node
+binding and the LO6RS Node host exchange guarded object handles and callables
+through these projections. Neither adapter needs a duplicate object registry.
+This verifies LO6RS application-level interoperability, not independent
+ILCPL Duktape/Lua reference bindings or general neutral-value parity.
+
 ### Generated virtual overrides
 
 The generated entry verifies the exact declaring member-pointer type before
@@ -171,12 +215,20 @@ bridges remain outside the existing generated value-signature contract.
 ### Qualification boundary and next work
 
 This completes the engine-independent Phase D1–D4 application-adapter path.
-Phase D5 remains full build/compiler/SDK qualification. The older `CValue`
+Phase D5 local qualification is complete: the full configured Linux Clang
+Debug build and all 284 CTest entries were accounted for (283 passes, one
+PhysicsFS skip, no failures), including all 40 independent ILCPL tests, all
+three scripting engines and ALife cross-language replay. The neutral bridge
+also passed an independent GCC installed-header regression and an installed-
+header Clang ASan/UBSan regression. Duktape used the explicit Debian ABI mode;
+Lua used the actual 5.4.7 runtime with temporary local declarations, not
+shipped SDK headers. Full compiler/SDK CI, coverage comparison and
+generated-reference qualification remain external checks. The older `CValue`
 protocol still carries double numbers, arrays and LO6RS-specific resource and
 object tokens; it does not expose every neutral ILCPL value (for example exact
 numeric width metadata, arbitrary native references, or callable handles as
 script values). These extensions, and the standalone ILCPL Duktape/Lua binding
-and cross-engine shared-state contracts, are not prerequisites for using the
+and independent `CSharedState` cross-engine contracts, are not prerequisites for using the
 integrated LO6RS reflection and virtual-call path. They remain separate
 capability/qualification work, not evidence that all Phase C features are done.
 LO6RS's existing exception/RTTI requirements are not changed by this slice;

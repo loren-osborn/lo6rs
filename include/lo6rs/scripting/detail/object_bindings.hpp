@@ -32,6 +32,31 @@ public:
     ilcpl::CObjectRegistry& registry() noexcept {
         return *m_pRegistry;
     }
+    // Cooperating ILCPL bindings can retain the registry independently of
+    // this token table. The guarded entries still never own a CObject.
+    std::shared_ptr<ilcpl::CObjectRegistry> registryOwner() const noexcept {
+        return m_pRegistry;
+    }
+    CObjectToken nativeToken(const ilcpl::CObjectHandle& handle) const {
+        if (!m_pRegistry->contains(handle))
+            throw std::invalid_argument("expired or foreign native object handle");
+        // Never import an arbitrary ILCPL object or unguarded borrowed handle:
+        // only previously exposed CObjects have the LO6RS lifetime contract.
+        bool known_bool = false;
+        for (std::size_t i = 0; i < m_objects.size(); ++i) {
+            const auto& existing = m_objects[i];
+            if (!existing || existing.id() != handle.id())
+                continue;
+            if (existing.isConst() == handle.isConst())
+                return {i};
+            known_bool = true;
+        }
+        if (known_bool && handle.isConst()) {
+            m_objects.push_back(handle);
+            return {m_objects.size() - 1};
+        }
+        throw std::invalid_argument("native object is not exposed with requested access");
+    }
     ilcpl::CObjectHandle nativeHandle(CObjectToken token) const {
         if (token.m_id >= m_objects.size())
             throw std::out_of_range("invalid script object token");

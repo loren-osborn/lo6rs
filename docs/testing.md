@@ -118,6 +118,18 @@ This comparison assumes the full Linux adapter configuration and examples enable
 | Authoritative runtime layouts | `tests/runtime_layouts.cpp`, `tests/runtime_classes.cmake` | Fresh producer/consumer processes, distinct reflected slots on one bridge, metadata requirements, tracked allocation, inherited slots, editor and script property access, default-format persistence and recovery |
 | SDK-gated | `tests/qt.cpp`, `tests/imgui.cpp` | Real GUI adapter smoke tests; unverified in the recorded environment |
 
+`lo6rs_native_boundary_tests` exercises explicit conversion, identity, const
+access, foreign/expired handle rejection, numeric precision and callback
+errors without an engine SDK. The Node conformance executable also tests a
+cooperating independent ILCPL Node binding against the same LO6RS session.
+When the peer SDKs are present, the JavaScript conformance suites include
+real Node/Duktape, Node/Lua and Duktape/Lua shared-session scenarios (see
+`tests/javascript_conformance/shared_engines.cpp`). These pair-specific cases
+are compiled only when both targets are available; a passing individual
+engine suite alone is not evidence that every pair ran. `lo6rs_lua_tests`
+also covers native-only methods, mixed overloads and strict property edits
+when no JavaScript SDK is enabled.
+
 ### Publication and document-context boundaries
 
 `lo6rs_class_publication_tests` exercises all ordinary descriptor builder

@@ -32,9 +32,15 @@ layer via native cell handles. Native unique ownership can be adopted and extrac
 (see [object handles](object-handles.md#exclusive-ownership-transfer)). A
 successful extraction expires all retained handles, even those in shared state.
 Automatic ownership consumption by a native argument, synchronization of
-engine globals, actual cross-engine tests and cycle collection remain future work.
+engine globals, independent cross-engine store tests and cycle collection
+remain future work.
 
 The [Node binding](node-binding.md#explicit-shared-state) provides a tested
 explicit script interface to this store. Two cooperating Node binding
-instances can exchange values through it; tests with distinct scripting
-engines remain pending.
+instances can exchange values through it; tests with distinct standalone
+ILCPL scripting bindings remain pending. LO6RS separately exercises actual
+Node, Duktape and Lua pairs through its application-owned session and uses
+an independent ILCPL Node binding with the same guarded object registry.
+See [neutral interoperability](../../docs/ilcpl-integration.md#explicit-neutral-interoperability).
+Those tests qualify the application adapter, not a standalone cross-engine
+`CSharedState` implementation.

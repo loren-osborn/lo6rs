@@ -13,6 +13,9 @@ static int run_conformance() {
         native_properties();
         runtime_script_dispatch();
         script_class_declarations();
+#if defined(LO6RS_TEST_NODE) || defined(LO6RS_TEST_SHARED_DUKTAPE) || defined(LO6RS_TEST_SHARED_LUA)
+        shared_engine_calls();
+#endif
         std::cout << "JavaScript adapter conformance: PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
