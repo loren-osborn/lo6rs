@@ -1,12 +1,7 @@
 #include <lo6rs/backends/ncurses.hpp>
 #include <iostream>
-struct CSample : lo6rs::CObject {
-    int m_value = 10;
-    LO6RS_DECLARE_CLASS(CSample, lo6rs::CObject);
-};
-LO6RS_BEGIN_CLASS_NAMED(CSample, "Sample", "Sample")
-LO6RS_PROPERTY_NAMED(m_value, "value", "Value", lo6rs::integer_type<int>(0, 100));
-LO6RS_END_CLASS()
+#include "editor_backend_fixture.hpp"
+
 int main() {
     try {
         CSample s;

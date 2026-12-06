@@ -1,12 +1,7 @@
 #include <lo6rs/backends/imgui.hpp>
 #include <imgui.h>
-struct CSample : lo6rs::CObject {
-    int value = 10;
-    LO6RS_DECLARE_CLASS(CSample, lo6rs::CObject);
-};
-LO6RS_BEGIN_CLASS_NAMED(CSample, "Sample", "Sample")
-LO6RS_PROPERTY_NAMED(m_value, "value", "Value", lo6rs::integer_type<int>(0, 100));
-LO6RS_END_CLASS()
+#include "editor_backend_fixture.hpp"
+
 int main() {
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
@@ -14,9 +9,9 @@ int main() {
     io.DisplaySize = ImVec2(800, 600);
     io.DeltaTime = 1.0f / 60;
     io.IniFilename = nullptr;
-    unsigned char* pixels;
+    unsigned char* pixels_ptr;
     int w, h;
-    io.Fonts->GetTexDataAsRGBA32(&pixels, &w, &h);
+    io.Fonts->GetTexDataAsRGBA32(&pixels_ptr, &w, &h);
     CSample s;
     lo6rs::editor::CSession session;
     session.select(s);
@@ -31,5 +26,5 @@ int main() {
         }
     }
     ImGui::DestroyContext();
-    return s.value == 10 && backend.open() ? 0 : 1;
+    return s.m_value == 10 && backend.open() ? 0 : 1;
 }

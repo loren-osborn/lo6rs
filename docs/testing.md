@@ -514,6 +514,15 @@ state. The original ALife acceptance suite remains separate and unchanged.
 The first `MergeText` acceptance targets are `lo6rs_merge_text_tests` and `lo6rs_merge_graph_tests`; `lo6rs_alife_tree_acceptance` compares regenerated levels and migration of the frozen Maze level/save pair. The original ALife and runtime acceptance targets now use the new grammar. The default now uses revised Text. Counted-format fixtures that intentionally test the older envelope or exact legacy layout opt into LegacyText; ordinary editor and collection inputs use the count-free grammar. The ALife tree suite also performs an actual Git three-way merge when Git is installed, then reads and reserializes the result. The full engine-free Linux Debug migration regression passed at `baa6943`;
 see the verification history. Final release-matrix qualification is outstanding.
 
+## Optional editor fixture contract
+
+`lo6rs_editor_backend_fixture_tests` compiles and exercises the reflected
+sample shared by the Qt, Dear ImGui and ncurses smoke tests even in a
+core-only configuration. It checks the persistent `value` key, native
+assignment, invalid range rejection, undo and redo. This catches stale
+reflection registrations before an optional graphical SDK build is needed;
+the actual editor smoke tests remain necessary to qualify the adapters.
+
 ## Executable documentation examples
 
 Complete C++ examples in the quick start, runtime classes/values, metadata,

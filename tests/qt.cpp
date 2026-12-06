@@ -3,32 +3,27 @@
 #include <QDialog>
 #include <QTimer>
 #include <QTreeWidget>
-struct CSample : lo6rs::CObject {
-    int value = 10;
-    LO6RS_DECLARE_CLASS(CSample, lo6rs::CObject);
-};
-LO6RS_BEGIN_CLASS_NAMED(CSample, "Sample", "Sample")
-LO6RS_PROPERTY_NAMED(m_value, "value", "Value", lo6rs::integer_type<int>(0, 100));
-LO6RS_END_CLASS()
-int main(int argc, char** argv) {
-    QApplication app(argc, argv);
+#include "editor_backend_fixture.hpp"
+
+int main(int argc, char** argv_ptr) {
+    QApplication app(argc, argv_ptr);
     CSample s;
     lo6rs::editor::CSession session;
     session.select(s);
     lo6rs::editor::CQtBackend backend;
-    bool edited = false;
+    bool edited_bool = false;
     QTimer::singleShot(0, [&] {
-        auto* dialog = qobject_cast<QDialog*>(QApplication::activeModalWidget());
-        if (!dialog)
+        auto* dialog_ptr = qobject_cast<QDialog*>(QApplication::activeModalWidget());
+        if (!dialog_ptr)
             return;
-        auto* tree = dialog->findChild<QTreeWidget*>("lo6rsProperties");
-        if (tree && tree->topLevelItemCount() == 1) {
-            tree->topLevelItem(0)->setText(1, "42");
-            edited = s.value == 42;
+        auto* tree_ptr = dialog_ptr->findChild<QTreeWidget*>("lo6rsProperties");
+        if (tree_ptr && tree_ptr->topLevelItemCount() == 1) {
+            tree_ptr->topLevelItem(0)->setText(1, "42");
+            edited_bool = s.m_value == 42;
         }
-        dialog->accept();
+        dialog_ptr->accept();
     });
     QTimer::singleShot(2000, &app, &QApplication::closeAllWindows);
     session.present(backend);
-    return edited && s.value == 42 ? 0 : 1;
+    return edited_bool && s.m_value == 42 ? 0 : 1;
 }
