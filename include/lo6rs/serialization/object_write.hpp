@@ -4,6 +4,7 @@
 #pragma once
 #include <lo6rs/serialization/dynamic_fields.hpp>
 #include <lo6rs/serialization/generic_values.hpp>
+#include <lo6rs/serialization/asset_evidence.hpp>
 
 namespace lo6rs::serialization {
 /// Emit an object body; reference identities and outer framing belong to its caller.
@@ -12,6 +13,8 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
     detail::check_format(f);
     if (!c.m_maxDepth)
         throw CError("object depth limit exceeded");
+    if (!c.classVisible(o.classInfo()))
+        throw CError("object class is not available in this asset context");
     auto fields = detail::fields(o.classInfo(), c);
     auto* binary_ptr = f.m_type == typeid(CBinary) ? c.m_pBinaryDocument : nullptr;
     if (binary_ptr)
@@ -28,6 +31,10 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
     if (binary_opaque_bool && !binary_order_ptr && !generic_ptr->m_properties.empty())
         throw CError("opaque binary fields require their retained class layout");
     if (generic_ptr && (!generic_ptr->m_properties.empty() || generic_ptr->m_unknownClassName)) {
+        if (c.m_pAssetContext && !c.acceptsDiscoveredFields())
+            throw CError("asset context does not allow recovered fields");
+        if (c.m_pAssetContext && c.m_pAssetContext->frozen())
+            c.validateObservation(detail::object_observation(o));
         if (!binary_opaque_bool && c.m_pStreamValues && !c.m_pStreamValues->preservesOpaqueValues())
             throw CError("opaque values require their original stream components");
         if (c.m_bRequireOriginalGraphForOpaque)
@@ -48,14 +55,31 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
                 throw CError("empty generic property name");
             if (!keys.insert(p.m_key).second)
                 throw CError("duplicate generic property: " + std::string(p.m_key));
-            for (auto& field : fields)
-                if (field.m_name == p.m_key)
-                    throw CError("generic property collides with declared schema");
-            if (detail::declared_property_name(o.classInfo(), p.m_key))
-                throw CError("generic property collides with declared property");
+            if (p.m_pOverrideNative) {
+                if (!p.m_pPromoted || binary_opaque_bool || !f.m_pNextField ||
+                    (c.m_pAssetContext && !c.acceptsDiscoveredFields()) ||
+                    std::none_of(fields.begin(), fields.end(), [&](const auto& field) {
+                        return field.m_pProperty == p.m_pOverrideNative && field.m_name == p.m_key;
+                    }))
+                    throw CError("property override requires its compatible source schema");
+            } else {
+                for (auto& field : fields)
+                    if (field.m_name == p.m_key)
+                        throw CError("generic property collides with declared schema");
+                if (detail::declared_property_name(o.classInfo(), p.m_key))
+                    throw CError("generic property collides with declared property");
+            }
         }
     }
     auto schema = detail::field_schema(fields);
+    // An override occupies the original serialized slot, not a second property.
+    if (generic_ptr)
+        std::erase_if(fields, [&](const auto& field) {
+            return std::any_of(generic_ptr->m_properties.begin(), generic_ptr->m_properties.end(),
+                               [&](const auto& p) {
+                                   return p.m_pOverrideNative && p.m_pOverrideNative == field.m_pProperty;
+                               });
+        });
     if (generic_ptr && generic_ptr->m_unknownClassName && generic_ptr->m_schema != schema)
         throw CError("unknown object cannot change its original schema");
     // Validate the exact number of emitted fields before touching the stream.

@@ -9,8 +9,10 @@
 namespace lo6rs::serialization {
 /// Reconstruct one owning tree; repeated identities and borrowed links are not representable.
 inline std::shared_ptr<CObject> read_tree(std::istream& s, const CFormat& f,
-                                          const CContext& options = {},
+                                          const CContext& input_options = {},
                                           const CClassInfo& expected = CObject::staticClassInfo()) {
+    detail::CAssetReadScope asset_scope(input_options);
+    const auto& options = asset_scope.options();
     detail::check_tree_read(s, f, options);
     detail::CTreeReadSession session(f);
     auto c = detail::document_read_context(options);
@@ -32,6 +34,7 @@ inline std::shared_ptr<CObject> read_tree(std::istream& s, const CFormat& f,
     } else
         root_ptr = session.readRoot(in, expected, c);
     session.finalize(c);
+    asset_scope.commit();
     return root_ptr;
 }
 /// Read exactly the externally framed byte count, with no seeking or reads
@@ -39,8 +42,10 @@ inline std::shared_ptr<CObject> read_tree(std::istream& s, const CFormat& f,
 // enforce its own exact root count/types before publishing the result.
 inline memory::Vector<std::shared_ptr<CObject>>
 read_tree_section(std::istream& s, std::size_t byte_count, const CFormat& f,
-                  const CContext& options = {},
+                  const CContext& input_options = {},
                   const CClassInfo& expected = CObject::staticClassInfo()) {
+    detail::CAssetReadScope asset_scope(input_options);
+    const auto& options = asset_scope.options();
     detail::check_tree_read(s, f, options);
     if (byte_count > options.m_maxGraphBytes)
         throw CError("tree section byte limit exceeded");
@@ -83,6 +88,7 @@ read_tree_section(std::istream& s, std::size_t byte_count, const CFormat& f,
         }
     }
     session.finalize(c);
+    asset_scope.commit();
     return roots;
 }
 inline std::shared_ptr<CObject>

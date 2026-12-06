@@ -64,9 +64,13 @@ struct CGenericProperty {
         : m_key(k), m_value(std::move(v)), m_headerSpelling(header) {}
     // Immutable typed interpretation of the current bytes, if promoted.
     std::shared_ptr<const CRuntimeValue> m_pPromoted;
+    // Supplemental storage for a known property whose native contract cannot
+    // accept the encountered value. The descriptor has program lifetime.
+    const CProperty* m_pOverrideNative = nullptr;
     bool operator==(const CGenericProperty& other) const {
         return m_key == other.m_key && m_value == other.m_value &&
-               m_headerSpelling == other.m_headerSpelling;
+               m_headerSpelling == other.m_headerSpelling &&
+               m_pOverrideNative == other.m_pOverrideNative;
     }
 };
 struct CFieldLayout {

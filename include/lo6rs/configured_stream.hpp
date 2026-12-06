@@ -141,6 +141,30 @@ public:
         COperation operation(*this, c);
         serialization::write_graph(out, root, *m_pGrammar, operation.m_context);
     }
+    CObjectGraph readGraph(std::istream& in, const CContext& c = {}) const {
+        detail::CAssetReadScope scope(c);
+        COperation operation(*this, scope.options());
+        auto result = serialization::read_graph(in, *m_pGrammar, operation.m_context);
+        scope.commit();
+        return result;
+    }
+    std::shared_ptr<CObject> readTree(std::istream& in, const CContext& c = {},
+            const CClassInfo& expected = CObject::staticClassInfo()) const {
+        detail::CAssetReadScope scope(c);
+        COperation operation(*this, scope.options());
+        auto result_ptr = serialization::read_tree(in, *m_pGrammar, operation.m_context, expected);
+        scope.commit();
+        return result_ptr;
+    }
+    memory::Vector<std::shared_ptr<CObject>> readTreeSection(
+            std::istream& in, std::size_t size, const CContext& c = {},
+            const CClassInfo& expected = CObject::staticClassInfo()) const {
+        detail::CAssetReadScope scope(c);
+        COperation operation(*this, scope.options());
+        auto result = serialization::read_tree_section(in, size, *m_pGrammar, operation.m_context, expected);
+        scope.commit();
+        return result;
+    }
     CObjectGraph readGraphStrict(std::istream& in, const CContext& c = {}) const {
         COperation operation(*this, c);
         return serialization::read_graph_strict(in, *m_pGrammar, operation.m_context);
@@ -217,6 +241,12 @@ private:
     }
 
 public:
+    void readObject(std::istream& in, std::size_t size, CObject& object,
+                    const CContext& c = {}) const {
+        detail::CAssetReadScope scope(c);
+        readObjectBounded(in, size, object, scope.options());
+        scope.commit();
+    }
     void readObjectStrict(std::istream& in, std::size_t size, CObject& object,
                           const CContext& c = {}) const {
         if (object.classInfo().recoveryOnly() ||
@@ -275,6 +305,22 @@ public:
     }
     void writeGraph(std::ostream& out, const CObjectGraph& graph, const CContext& c = {}) const {
         std::visit([&](const auto& p) { p.writeGraph(out, graph, c); }, m_plan);
+    }
+    CObjectGraph readGraph(std::istream& in, const CContext& c = {}) const {
+        return std::visit([&](const auto& p) { return p.readGraph(in, c); }, m_plan);
+    }
+    std::shared_ptr<CObject> readTree(std::istream& in, const CContext& c = {},
+            const CClassInfo& expected = CObject::staticClassInfo()) const {
+        return std::visit([&](const auto& p) { return p.readTree(in, c, expected); }, m_plan);
+    }
+    memory::Vector<std::shared_ptr<CObject>> readTreeSection(
+            std::istream& in, std::size_t size, const CContext& c = {},
+            const CClassInfo& expected = CObject::staticClassInfo()) const {
+        return std::visit([&](const auto& p) { return p.readTreeSection(in, size, c, expected); }, m_plan);
+    }
+    void readObject(std::istream& in, std::size_t size, CObject& object,
+                    const CContext& c = {}) const {
+        std::visit([&](const auto& p) { p.readObject(in, size, object, c); }, m_plan);
     }
     CObjectGraph readGraphStrict(std::istream& in, const CContext& c = {}) const {
         return std::visit([&](const auto& p) { return p.readGraphStrict(in, c); }, m_plan);

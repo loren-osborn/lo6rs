@@ -535,3 +535,15 @@ these examples. Run `ctest --test-dir build -R '^lo6rs_doc_' --output-on-failure
 after the ordinary build. Add a marker and register new standalone examples in
 `tests/documentation/examples.cmake`; illustrative fragments remain identified
 as such and are checked against their corresponding implementation tests.
+
+
+### Asset environment regression
+
+`lo6rs_asset_context_tests` exercises strict and translated isolation, versioned
+mode transitions, failed-read rollback, alternate scalar storage and durable
+Text round trips, effective reflected editor/scripting access and history,
+context-owned classes with identical names and independent constraints,
+descriptor lifetime after context destruction, learned-range enforcement in a
+frozen snapshot, resource bounds on retained evidence, unknown classes, and
+configured Text/Binary and graph entry points. See [the asset-context
+contract](asset-contexts.md) for the deliberately limited recovery scope.

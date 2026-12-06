@@ -9,6 +9,7 @@
 namespace lo6rs {
 class CClassInfo;
 class CType;
+class CProperty;
 // Raw metadata capture belongs to the consumer/format's physical grammar.
 // An optional already interpreted value is allowed for a distinct metadata codec;
 // its semantic type and constraints still come from the linked schema.
@@ -44,6 +45,11 @@ struct CUnknownProperty {
     // A provisional representation candidate, not promoted instance storage.
     std::shared_ptr<const CType> m_pSuggestedType;
     RecoveredMetadata m_metadata{};
+    // Contextual discoveries are optional by instance. These alternatives
+    // describe only observed representations, not a new native member layout.
+    const CProperty* m_pOverriddenNative = nullptr;
+    memory::Vector<std::shared_ptr<const CType>> m_alternateTypes{};
+    bool m_bOpaqueObserved = false;
     const CMetadataValue* findMetadata(std::string_view key) const noexcept {
         return find_recovered_metadata(m_metadata, key);
     }
@@ -52,6 +58,7 @@ struct CUnknownProperty {
 struct CUnknownPropertySet {
     memory::String m_className, m_format;
     const CClassInfo* m_pNativeClass = nullptr;
+    std::shared_ptr<const CClassInfo> m_pContextClassOwner{};
     bool m_bUnresolvedClass = false;
     std::size_t m_instanceCount = 0;
     memory::Vector<CUnknownProperty> m_properties;

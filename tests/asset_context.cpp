@@ -1,0 +1,312 @@
+#include <lo6rs/graph.hpp>
+#include <lo6rs/tree.hpp>
+#include <lo6rs/property_view.hpp>
+#include <lo6rs/configured_stream.hpp>
+#include <lo6rs/editor.hpp>
+#include <lo6rs/scripting.hpp>
+#include <iostream>
+#include <sstream>
+using namespace lo6rs;
+using namespace lo6rs::serialization;
+
+namespace {
+void check(bool condition_bool, const char* message_ptr) {
+    if (!condition_bool)
+        throw std::runtime_error(message_ptr);
+}
+template <class F> void rejects(F&& action) {
+    try {
+        action();
+    } catch (const std::exception&) {
+        return;
+    }
+    throw std::runtime_error("expected rejection");
+}
+struct CHealth : CObject {
+    std::uint8_t m_health = 50;
+    std::string m_label = "native";
+    LO6RS_DECLARE_CLASS(CHealth, CObject);
+};
+LO6RS_BEGIN_CLASS(CHealth, "Health Object")
+LO6RS_PROPERTY_NAMED(m_health, "health", "Health", integer_type<std::uint8_t>(1, 100));
+LO6RS_PROPERTY_NAMED(m_label, "label", "Label", string_type());
+LO6RS_PROFILE("old", "Old", {{"health", "Old Health"}, {"label", "Old Label"}});
+LO6RS_END_CLASS()
+const CFormat& text_format() { return format<CText>(); }
+void load(CHealth& object, std::string_view body, const CContext& options) {
+    std::istringstream input{std::string(body)};
+    read_object(input, object, text_format(), options);
+}
+std::string save(const CHealth& object, const CContext& options) {
+    std::ostringstream output;
+    write_object(output, object, text_format(), options);
+    return output.str();
+}
+void modes() {
+    auto strict_ptr = std::make_shared<CAssetContext>();
+    auto translated_ptr = std::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
+    translated_ptr->select(CHealth::staticClassInfo(), "old");
+    CContext strict, translated;
+    strict.m_pAssetContext = strict_ptr;
+    translated.m_pAssetContext = translated_ptr;
+    CHealth object;
+    rejects([&] { load(object, R"({"Old Health"=42;"Old Label"="old";})", strict); });
+    load(object, R"({"Old Health"=42;"Old Label"="old";})", translated);
+    check(object.m_health == 42 && object.m_label == "old", "translated read");
+    check(save(object, translated).find("Old Health") != std::string::npos, "translated write");
+    check(save(object, strict).find("Old Health") == std::string::npos, "profile isolation");
+    rejects([&] { strict_ptr->select(CHealth::staticClassInfo(), "old"); });
+    rejects([&] { strict_ptr->transitionTo(CompatibilityMode::PERMISSIVE); });
+    rejects([&] { translated_ptr->transitionTo(CompatibilityMode::STRICT); });
+    rejects([&] { load(object, R"({"Old Health"=42;"Old Label"="old";"Unknown"=9;})", translated); });
+}
+void overrides() {
+    CContext options;
+    options.m_pAssetContext = std::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+    CHealth earlier, object;
+    load(earlier, R"({"Health"=75;"Label"="native";})", options);
+    load(object, R"({"Health"=300;"Label"="native";})", options);
+    check(object.m_health == 50, "native fallback changed");
+    auto view = reflected_property(CObjectView(object), "health");
+    check(view.overridden(), "missing override");
+    check(memory::any_cast<std::int32_t>(view.boxed()) == 300, "effective value lost");
+    check(memory::any_cast<std::uint8_t>(reflected_property(CObjectView(earlier), "health").boxed()) == 75,
+          "earlier native value invalidated");
+    editor::CSession editor_session;
+    editor_session.select(object);
+    check(editor_session.text("health") == "300", "editor sees native fallback");
+    editor_session.editText("health", "350");
+    check(editor_session.text("health") == "350" && object.m_health == 50, "editor override assignment");
+    check(editor_session.undo() && editor_session.text("health") == "300", "override undo");
+    check(editor_session.redo() && editor_session.text("health") == "350", "override redo");
+    rejects([&] { editor_session.editGenericText("Health", "oops"); });
+    scripting::CSession scripting_session;
+    auto token = scripting_session.bind(object);
+    check(std::get<double>(scripting_session.get(token, "health")) == 350, "scripting override read");
+    scripting_session.set(token, "health", 300.0);
+    check(editor_session.text("health") == "300", "scripting override assignment");
+    auto encoded = save(object, options);
+    check(encoded.find("300") != std::string::npos, "override not serialized");
+    CContext fresh;
+    fresh.m_pAssetContext = std::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+    CHealth decoded;
+    load(decoded, encoded, fresh);
+    check(memory::any_cast<std::int32_t>(reflected_property(CObjectView(decoded), "health").boxed()) == 300,
+          "override not reconstructed");
+    load(object, R"({"Health"="infinite";"Label"=19;})", options);
+    check(memory::any_cast<std::string>(reflected_property(CObjectView(object), "health").boxed()) == "infinite",
+          "alternate string not retained");
+    check(memory::any_cast<std::int32_t>(reflected_property(CObjectView(object), "label").boxed()) == 19,
+          "alternate number not retained");
+    const auto count = options.m_pAssetContext->observations().size();
+    rejects([&] { load(object, R"({"Health"=500;"Label"=oops;})", options); });
+    check(options.m_pAssetContext->observations().size() == count, "failed override was published");
+    check(memory::any_cast<std::string>(reflected_property(CObjectView(object), "health").boxed()) == "infinite",
+          "failed load destroyed override");
+    std::ostringstream binary;
+    rejects([&] { write_object(binary, object, format<CBinary>(), options); });
+    load(object, R"({"Health"=23;"Label"="restored";})", options);
+    check(object.m_health == 23 && !reflected_property(CObjectView(object), "health").overridden(),
+          "valid native value did not clear override");
+}
+void local_definitions() {
+    CContext first, second, strict;
+    first.m_pAssetContext = std::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
+    second.m_pAssetContext = std::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
+    strict.m_pAssetContext = std::make_shared<CAssetContext>();
+    auto define = [](CAssetContext& context, int min, int max) -> const CClassInfo& {
+        auto definition_ptr = std::make_unique<CRuntimeDefinedClass>(
+            CName{"LocalAsset", "Local Asset"}, &CHealth::staticClassInfo());
+        definition_ptr->addRuntimeProperty(CName{"extra", "Extra"}, integer_type<int>(min, max, min));
+        return context.addClass(std::move(definition_ptr), [](const CClassInfo& cls) {
+            return std::make_unique<CRuntimeDefined<CHealth>>(cls);
+        });
+    };
+    auto& a = define(*first.m_pAssetContext, 1, 10);
+    auto& b = define(*second.m_pAssetContext, 100, 200);
+    check(&a != &b, "local definitions share identity");
+    check(std::none_of(class_registry().begin(), class_registry().end(), [&](const auto* cls_ptr) {
+        return cls_ptr == &a || cls_ptr == &b;
+    }), "local definitions polluted global registry");
+    auto sample_ptr = a.create();
+    a.property("extra").set(*sample_ptr, 7);
+    std::ostringstream tree;
+    write_tree(tree, *sample_ptr, text_format(), first);
+    auto load_tree = [&](const CContext& c) {
+        std::istringstream input(tree.str());
+        return read_tree(input, text_format(), c);
+    };
+    rejects([&] { load_tree(strict); });
+    rejects([&] { load_tree(second); });
+    auto result_ptr = load_tree(first);
+    check(&result_ptr->classInfo() == &a, "wrong contextual descriptor");
+    sample_ptr.reset();
+    auto owner = a.contextOwner();
+    std::weak_ptr<const CClassInfo> weak = owner;
+    owner.reset();
+    first.m_pAssetContext.reset();
+    check(result_ptr->classInfo().property("extra").get<int>(*result_ptr) == 7,
+          "context destruction invalidated retained object");
+    check(!weak.expired(), "descriptor lost with context");
+    result_ptr.reset();
+    check(weak.expired(), "contextual descriptor leaked");
+}
+void versioned_read() {
+    CContext writer;
+    writer.m_pAssetContext = std::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
+    auto profile = [] {
+        return CCompatibilityProfile{CName{"v1", "Version 1"},
+            {CSerializedField::adapt<CHealth, int>("Hit points", integer_type<int>(1, 100),
+                [](const CHealth& o) { return static_cast<int>(o.m_health); },
+                [](CHealth& o, int value) { o.m_health = static_cast<std::uint8_t>(value); }),
+             {"label", "Legacy label"}}, CName{"OldHealth", "Old Health Object"}};
+    };
+    writer.m_pAssetContext->select(CHealth::staticClassInfo(), profile());
+    CHealth sample;
+    sample.m_health = 33;
+    std::ostringstream data;
+    data << "1\n";
+    write_tree(data, sample, text_format(), writer);
+    CContext reader;
+    reader.m_pAssetContext = std::make_shared<CAssetContext>(CompatibilityMode::STRICT, CompatibilityMode::TRANSLATED);
+    auto read = [&](std::istream& source) {
+        return read_asset_document(source, reader, [&](std::istream& input, const CContext& c) {
+            int version = 0;
+            input >> version;
+            if (version != 1)
+                throw CError("unsupported version");
+            c.transitionCompatibility(CompatibilityMode::TRANSLATED);
+            if (!c.selectedProfile(CHealth::staticClassInfo()))
+                c.selectCompatibility(CHealth::staticClassInfo(), profile());
+            return read_tree(input, text_format(), c);
+        });
+    };
+    std::istringstream malformed("1\ninvalid body");
+    rejects([&] { read(malformed); });
+    check(reader.m_pAssetContext->mode() == CompatibilityMode::STRICT, "version transition leaked");
+    std::istringstream input(data.str());
+    auto object_ptr = read(input);
+    check(dynamic_cast<CHealth&>(*object_ptr).m_health == 33, "versioned translation failed");
+    check(reader.m_pAssetContext->mode() == CompatibilityMode::TRANSLATED, "version mode not retained");
+    std::istringstream again(data.str());
+    check(dynamic_cast<CHealth&>(*read(again)).m_health == 33, "reusable versioned reader failed");
+}
+void frozen_context() {
+    CContext learning;
+    learning.m_pAssetContext = std::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+    CHealth object;
+    load(object, R"({"Health"=300;"Label"="native";"Extra"=5;})", learning);
+    load(object, R"({"Health"=500;"Label"="native";"Extra"=10;})", learning);
+    CContext frozen;
+    frozen.m_pAssetContext = learning.m_pAssetContext->freeze();
+    check(frozen.m_pAssetContext->frozen(), "not frozen");
+    const auto count = frozen.m_pAssetContext->observations().size();
+    load(object, R"({"Health"=400;"Label"="native";"Extra"=7;})", frozen);
+    check(memory::any_cast<std::int32_t>(reflected_property(CObjectView(object), "Extra").boxed()) == 7,
+          "discovered field not promoted");
+    rejects([&] { load(object, R"({"Health"=501;"Label"="native";"Extra"=7;})", frozen); });
+    rejects([&] { load(object, R"({"Health"="invalid";"Label"="native";"Extra"=7;})", frozen); });
+    rejects([&] { load(object, R"({"Health"=400;"Label"="native";"New"=7;})", frozen); });
+    check(frozen.m_pAssetContext->observations().size() == count, "frozen context learned");
+    check(learning.m_pAssetContext->observations().size() == count, "original context changed");
+    check(memory::any_cast<std::int32_t>(reflected_property(CObjectView(object), "health").boxed()) == 400,
+          "frozen rollback failed");
+    rejects([&] { frozen.m_pAssetContext->transitionTo(CompatibilityMode::PERMISSIVE); });
+    CContext limited;
+    limited.m_pAssetContext = std::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE,
+        CompatibilityMode::PERMISSIVE, 0);
+    rejects([&] { load(object, R"({"Health"=700;"Label"="native";})", limited); });
+    check(limited.m_pAssetContext->observations().empty(), "failed observation limit published schema");
+    check(memory::any_cast<std::int32_t>(reflected_property(CObjectView(object), "health").boxed()) == 400,
+          "observation limit did not roll back object");
+    auto encoded = save(object, frozen);
+    check(encoded.find("400") != std::string::npos, "frozen write lost override");
+    load(object, R"({"Health"=600;"Label"="native";"Extra"=7;})", learning);
+    rejects([&] { save(object, frozen); });
+    rejects([&] { load(object, R"({"Health"=600;"Label"="native";})", frozen); });
+}
+void document_modes() {
+    CHealth sample;
+    CContext options;
+    options.m_pAssetContext = std::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+    std::ostringstream tree;
+    write_tree(tree, sample, text_format());
+    auto unknown = tree.str();
+    auto start = unknown.find("Health Object");
+    check(start != std::string::npos, "tree class spelling");
+    unknown.replace(start, std::string_view("Health Object").size(), "Future Asset");
+    std::istringstream input(unknown);
+    auto root_ptr = read_tree(input, text_format(), options);
+    check(root_ptr->genericData() && root_ptr->genericData()->m_unknownClassName == "Future Asset",
+          "unknown class not retained");
+    CContext frozen;
+    frozen.m_pAssetContext = options.m_pAssetContext->freeze();
+    std::istringstream replay(unknown);
+    check(read_tree(replay, text_format(), frozen)->genericData()->m_unknownClassName == "Future Asset",
+          "frozen known class rejected");
+    auto other = unknown;
+    other.replace(other.find("Future Asset"), std::string_view("Future Asset").size(), "Another Asset");
+    std::istringstream invalid(other);
+    rejects([&] { read_tree(invalid, text_format(), frozen); });
+    std::ostringstream graph;
+    write_graph(graph, sample, text_format());
+    auto graph_bytes = graph.str();
+    auto health = graph_bytes.find("50");
+    check(health != std::string::npos, "graph numeric spelling");
+    graph_bytes.replace(health, 2, "300");
+    std::istringstream graph_input(graph_bytes);
+    auto recovered = read_graph(graph_input, text_format(), options);
+    check(memory::any_cast<std::int32_t>(reflected_property(CObjectView(recovered.root()), "health").boxed()) == 300,
+          "graph override failed");
+    std::ostringstream graph_output;
+    write_graph(graph_output, recovered, text_format(), options);
+    check(graph_output.str().find("300") != std::string::npos, "graph override lost");
+    const std::string body = R"({"Health"=300;"Label"="native";})";
+    std::istringstream compiled_input(body);
+    default_stream_text().readObject(compiled_input, body.size(), sample, options);
+    check(reflected_property(CObjectView(sample), "health").overridden(), "compiled text override failed");
+    std::istringstream binary_input(default_binary_format().encodeObject(CHealth{}));
+    CHealth binary;
+    const auto bytes = binary_input.str();
+    CContext strict;
+    strict.m_pAssetContext = std::make_shared<CAssetContext>();
+    default_binary_format().readObject(binary_input, bytes.size(), binary, strict);
+    check(binary.m_health == 50, "compiled binary native read failed");
+}
+void transitions() {
+    auto bubble_ptr = std::make_shared<CAssetContext>(CompatibilityMode::STRICT, CompatibilityMode::PERMISSIVE);
+    CContext options;
+    options.m_pAssetContext = bubble_ptr;
+    // Trusted format/version hooks receive the same read transaction in child copies.
+    options.m_prepareAssetRead = [](const CContext& c) {
+        auto child = c.nested();
+        child.transitionCompatibility(CompatibilityMode::TRANSLATED);
+        child.selectCompatibility(CHealth::staticClassInfo(), "old");
+        child.transitionCompatibility(CompatibilityMode::PERMISSIVE);
+    };
+    CHealth object;
+    rejects([&] { load(object, R"({"Old Health"=42;"Old Label"="old";"Extra"=[;})", options); });
+    check(bubble_ptr->mode() == CompatibilityMode::STRICT, "failed read changed mode");
+    check(bubble_ptr->observations().empty(), "failed read published discoveries");
+    load(object, R"({"Old Health"=42;"Old Label"="old";"Extra"=9;})", options);
+    check(bubble_ptr->mode() == CompatibilityMode::PERMISSIVE, "transition not committed");
+    check(!bubble_ptr->observations().empty(), "discovery not retained");
+    options.m_prepareAssetRead = {};
+    check(save(object, options).find("Extra") != std::string::npos, "extra field lost");
+    check(save(object, options).find("Old Health") != std::string::npos, "profile not committed");
+}
+}
+int main() try {
+    modes();
+    transitions();
+    overrides();
+    local_definitions();
+    versioned_read();
+    frozen_context();
+    document_modes();
+    std::cout << "asset context PASS\n";
+    return 0;
+} catch (const std::exception& error) {
+    std::cerr << error.what() << '\n';
+    return 1;
+}

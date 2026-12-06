@@ -231,8 +231,8 @@ public:
             if (i == native.end()) {
                 if (m_configuration.m_evolution != BinarySchemaEvolution::COMPATIBLE ||
                     m_framing.skipping() != StreamFieldSkipping::SUPPORTED ||
-                    (c.m_unknownFields != UnknownFieldPolicy::IGNORE && !writing_recovery_bool &&
-                     !(recovery_ptr && c.m_unknownFields == UnknownFieldPolicy::PRESERVE)))
+                    (c.unknownFields() != UnknownFieldPolicy::IGNORE && !writing_recovery_bool &&
+                     !(recovery_ptr && c.unknownFields() == UnknownFieldPolicy::PRESERVE)))
                     throw CError("unrecognized binary property: " + p_ptr->m_name);
                 if (recovery_ptr && recovery_ptr->m_kind == RecoveryDocumentKind::DIRECT_OBJECT &&
                     !direct_opaque_shape(p_ptr->m_type, c.m_maxDepth))
