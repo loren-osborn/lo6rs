@@ -9,11 +9,11 @@ struct CBenchTag {
     using Dependencies = CDependencies<>;
 };
 using Clock = std::chrono::steady_clock;
-int main(int argc, char** argv) {
+int main(int argc, char** argv_ptr) {
     try {
-        std::size_t n = argc > 1 ? std::stoull(argv[1]) : 100000;
-        std::size_t k = argc > 2 ? std::stoull(argv[2]) : 32;
-        std::size_t repetitions = argc > 3 ? std::stoull(argv[3]) : 200;
+        std::size_t n = argc > 1 ? std::stoull(argv_ptr[1]) : 100000;
+        std::size_t k = argc > 2 ? std::stoull(argv_ptr[2]) : 32;
+        std::size_t repetitions = argc > 3 ? std::stoull(argv_ptr[3]) : 200;
         if (!n || n > 1000000 || k > n || !repetitions || repetitions > 100000)
             throw std::invalid_argument(
                 "use 1..1000000 entries, 0..entries candidates, 1..100000 repetitions");

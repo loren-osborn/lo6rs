@@ -108,7 +108,7 @@ public:
     // permitted. The factory must return a descriptor encoding the requested
     // default (or reject it); ordinary CProperty validation remains in force.
     template <class T>
-    void allow_type(std::string key,
+    void allowType(std::string key,
                     std::function<TypedType<T>(CSession&, const std::optional<CValue>&)> factory) {
         if (key.empty() || key.find('\0') != std::string::npos || !factory)
             throw std::invalid_argument("invalid declaration type factory");

@@ -72,9 +72,9 @@ inline void merge_reference_write(std::ostream& out, const CInlineGraphReference
     quoted_write(out, ref.m_name);
     literal(out, " 0x");
     auto id = address_identity(ref.m_identity);
-    constexpr char hex[] = "0123456789ABCDEF";
+    constexpr char HEX[] = "0123456789ABCDEF";
     for (int shift = 28; shift >= 0; shift -= 4)
-        put(out, hex[(id >> shift) & 15]);
+        put(out, HEX[(id >> shift) & 15]);
 }
 // This is the physical format's structural discovery pass, not a reflected
 // property parser. Typed class/address pairs are reserved grammar. Quoted

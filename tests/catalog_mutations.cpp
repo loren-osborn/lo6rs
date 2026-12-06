@@ -133,7 +133,7 @@ int main() {
                 if (e.resident) {
                     auto edge = rng() % 2;
                     int next = static_cast<int>(rng() % (model.size() + 1)) - 1;
-                    auto outcome = l.get(i).refs[edge].try_set(next, [](auto&, auto, auto) {});
+                    auto outcome = l.get(i).refs[edge].trySet(next, [](auto&, auto, auto) {});
                     if (next >= 0 && model[next].deleted)
                         CHECK(!outcome.m_bSuccess && outcome.m_index == e.edges[edge]);
                     else {

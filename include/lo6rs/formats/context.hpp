@@ -168,16 +168,16 @@ struct CContext {
     /// Bind a borrowed mutable object under a unique, nonempty identity.
     /// Both maps are updated atomically with respect to exceptions.
     void bind(std::string id, CObject& obj) {
-        bind_identity(std::move(id), obj, m_objects);
+        bindIdentity(std::move(id), obj, m_objects);
     }
     /// Bind a borrowed read-only object; mutable references cannot resolve to it.
     void bind(std::string id, const CObject& obj) {
-        bind_identity(std::move(id), obj, m_constObjects);
+        bindIdentity(std::move(id), obj, m_constObjects);
     }
 
 private:
     template <class Object, class Map>
-    void bind_identity(std::string id, Object& obj, Map& identities) {
+    void bindIdentity(std::string id, Object& obj, Map& identities) {
         if (id.empty() || m_objects.contains(id) || m_constObjects.contains(id) ||
             m_objectIds.contains(&obj))
             throw CError("duplicate or empty object identity");

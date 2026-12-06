@@ -1,6 +1,6 @@
 #include "fixture.hpp"
 
-void dynamicProperties() {
+void dynamic_properties() {
     configure_dynamic_properties({{"int", integer_type<int>()}, {"text", string_type()}});
     CEntry entry;
     entry.addDynamicProperty("Learned", "int", 12);

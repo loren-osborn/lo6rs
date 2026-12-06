@@ -55,8 +55,8 @@ void independent_header() {
     cfg.m_sections = {BinarySection::OBJECTS, BinarySection::STRINGS, BinarySection::CLASSES};
     CCompiledBinaryFormat custom(cfg);
     CEntry a, b;
-    a.next = &b;
-    b.next = &a;
+    a.m_pNext = &b;
+    b.m_pNext = &a;
     auto bytes = graph_bytes(custom, a);
     CHECK(bytes.substr(0, 4) == "TEST");
     auto info = inspect(custom, bytes);

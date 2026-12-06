@@ -92,7 +92,7 @@ class CCompiledBinaryFormat {
         return state_ptr;
     }
     template <class Write>
-    void write_document(std::ostream& out, const CContext& options, DocumentMode mode, Write write,
+    void writeDocument(std::ostream& out, const CContext& options, DocumentMode mode, Write write,
                         std::shared_ptr<const COpaqueStreamProvenance> provenance_ptr = {}) const {
         fresh(options);
         if (mode != DocumentMode::DIRECT_OBJECT)
@@ -191,12 +191,12 @@ public:
         return m_configuration;
     }
     void writeGraph(std::ostream& out, const CObject& root, const CContext& c = {}) const {
-        write_document(out, c, DocumentMode::GRAPH, [&](auto& body, auto& options) {
+        writeDocument(out, c, DocumentMode::GRAPH, [&](auto& body, auto& options) {
             serialization::write_graph(body, root, format<CBinary>(), options);
         });
     }
     void writeGraph(std::ostream& out, const CObjectGraph& graph, const CContext& c = {}) const {
-        write_document(
+        writeDocument(
             out, c, DocumentMode::GRAPH,
             [&](auto& body, auto& options) {
                 serialization::write_graph(body, graph, format<CBinary>(), options);
@@ -228,7 +228,7 @@ public:
     }
     /// Encode an owning tree, rejecting graph sharing through the tree engine.
     void writeTree(std::ostream& out, const CObject& root, const CContext& c = {}) const {
-        write_document(
+        writeDocument(
             out, c, DocumentMode::TREE,
             [&](auto& body, auto& options) {
                 serialization::write_tree(body, root, format<CBinary>(), options);
@@ -263,7 +263,7 @@ public:
     std::string encodeTreeSection(std::span<const CObject* const> roots,
                                     const CContext& c = {}) const {
         std::ostringstream out;
-        write_document(
+        writeDocument(
             out, c, DocumentMode::FOREST,
             [&](auto& body, auto& options) {
                 detail::literal(
@@ -307,7 +307,7 @@ public:
     /// Encode a direct native object body; external identity bindings are caller-owned.
     std::string encodeObject(const CObject& object, const CContext& c = {}) const {
         std::ostringstream out;
-        write_document(
+        writeDocument(
             out, c, DocumentMode::DIRECT_OBJECT,
             [&](auto& body, auto& options) {
                 if (!m_configuration.m_magic.empty())

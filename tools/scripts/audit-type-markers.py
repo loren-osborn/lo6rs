@@ -27,6 +27,32 @@ PASCAL = re.compile(r"[A-Z][A-Za-z0-9]*\Z")
 SMART = re.compile(r"^(?:(?:const|volatile) )*std::(?:unique_ptr|shared_ptr|weak_ptr)<")
 
 
+# Narrow, reviewed exceptions only. Keep the source path, semantic owner,
+# spelling and declaration category together; a coincidentally named member
+# elsewhere must still be audited. These are compatibility requirements, not
+# a blanket exemption for standard-looking or macro-generated names.
+REVIEWED_EXCEPTIONS = {
+    ("include/lo6rs/cstring.hpp", "CString", "c_str", "method"),
+    ("include/lo6rs/memory.hpp", "CAllocator", "value_type", "alias"),
+    ("include/lo6rs/memory.hpp", "CAllocator", "is_always_equal", "alias"),
+    ("include/lo6rs/memory.hpp", "CStringHash", "is_transparent", "alias"),
+    ("include/lo6rs/resources/policies.hpp", "CStringHash", "is_transparent", "alias"),
+    ("include/lo6rs/memory/any.hpp", "memory", "any", "alias"),
+    ("include/lo6rs/reflection/method_parameters.hpp", "detail", "RuntimeOverride_required", "global"),
+    ("include/lo6rs/reflection/method_parameters.hpp", "detail", "RuntimeOverride_fallback_allowed", "global"),
+    ("tests/catalogs.cpp", "COwner", "on_m_model_changing", "method"),
+} | {
+    (file, owner, name, "method")
+    for file, owner in (("include/lo6rs/memory.hpp", "CProviderResource"),
+                        ("tests/resource_collections.cpp", "CFailingResource"))
+    for name in ("do_allocate", "do_deallocate", "do_is_equal")
+}
+
+
+def reviewed_exception(file, owner, name, scope):
+    return (file, owner, name, scope) in REVIEWED_EXCEPTIONS
+
+
 def type_marker(kind, spelling, reference=False):
     """kind/spelling describe the canonical referred-to type for references."""
     if kind == 3:  # CXType_Bool, including cv-qualified and referenced bool
@@ -86,6 +112,11 @@ class Location(ct.Structure):
     _fields_ = [("ptr_data", ct.c_void_p * 2), ("int_data", ct.c_uint)]
 
 
+class SourceRange(ct.Structure):
+    _fields_ = [("ptr_data", ct.c_void_p * 2), ("begin_int_data", ct.c_uint),
+                ("end_int_data", ct.c_uint)]
+
+
 Visitor = ct.CFUNCTYPE(ct.c_uint, Cursor, Cursor, ct.c_void_p)
 
 
@@ -103,6 +134,8 @@ class Clang:
         self.dispose_string = bind("disposeString", None, CXString)
         self.spelling = bind("getCursorSpelling", CXString, Cursor)
         self.location = bind("getCursorLocation", Location, Cursor)
+        self.extent = bind("getCursorExtent", SourceRange, Cursor)
+        self.range_start = bind("getRangeStart", Location, SourceRange)
         self.type = bind("getCursorType", Type, Cursor)
         self.canonical = bind("getCanonicalType", Type, Type)
         self.type_spelling = bind("getTypeSpelling", CXString, Type)
@@ -156,10 +189,11 @@ def compiler_args(command, source, resource_dir=None):
     return result
 
 
-def audit(clang, index, root, command, source, args):
+def audit(clang, index, root, command, source, args, include_exceptions=False):
     findings = set()
     file_cache = {}
     lines = {}
+    contents = {}
     errors = []
     old_cwd = Path.cwd()
     array = (ct.c_char_p * len(args))(*(os.fsencode(arg) for arg in args))
@@ -205,7 +239,8 @@ def audit(clang, index, root, command, source, args):
                     native = clang.type(cursor)
                     spelling = clang.string(clang.type_spelling(native))
                     if path not in lines:
-                        lines[path] = path.read_text(encoding="utf-8").splitlines()
+                        contents[path] = path.read_bytes()
+                        lines[path] = contents[path].decode("utf-8").splitlines()
                     source_line = lines[path][line.value - 1] if 0 < line.value <= len(lines[path]) else ""
                     marker = ""
                     constant = False
@@ -218,10 +253,22 @@ def audit(clang, index, root, command, source, args):
                         scope = "field" if k == 6 else "local"
                         if k == 9 and pk in (2, 3, 4, 5, 31, 32):
                             scope = "static"
-                        elif k == 9 and pk in (22, 300):
+                        elif k == 9 and pk in (22, 300, 350):
                             scope = "global"
+                        # Examine the declaration prefix, not the entire source line.
+                        # This handles multiline declarations and avoids treating the
+                        # next variable on a shared line as constexpr. Macro spelling
+                        # locations can differ; only inspect a contiguous same-file range.
+                        decl_prefix = b""
+                        if k == 9:
+                            start = clang.range_start(clang.extent(cursor))
+                            sf, sl, sc, so = (ct.c_void_p(), ct.c_uint(), ct.c_uint(), ct.c_uint())
+                            clang.spelling_location(start, ct.byref(sf), ct.byref(sl),
+                                                    ct.byref(sc), ct.byref(so))
+                            if sf.value == f.value and so.value <= offset.value:
+                                decl_prefix = contents[path][so.value:offset.value]
                         # A local const value is not automatically a named constant.
-                        constant = k == 9 and (bool(re.search(r"\bconstexpr\b", source_line)) or
+                        constant = k == 9 and (bool(re.search(rb"\bconstexpr\b", decl_prefix)) or
                                                (scope in ("static", "global") and
                                                 bool(clang.const_qualified(native))))
                     elif k == 21 or (k == 30 and pk in (2, 3, 4, 5, 31, 32)):
@@ -230,7 +277,7 @@ def audit(clang, index, root, command, source, args):
                         if k == 30 and name == clang.string(clang.spelling(parent)):
                             return 2
                         scope = "method"
-                    elif k in (8, 30) and pk in (22, 300):
+                    elif k in (8, 30) and pk in (22, 300, 350):
                         scope = "free_function"
                     elif k in (20, 36):
                         scope = "alias"
@@ -238,10 +285,12 @@ def audit(clang, index, root, command, source, args):
                         scope = "namespace"
                     else:
                         return 2
-                    if not conforms(name, scope, marker, constant):
-                        findings.add((path.relative_to(root).as_posix(), line.value, col.value,
-                                      name, scope, marker, spelling,
-                                      clang.string(clang.spelling(parent)), source_line.strip()))
+                    rel = path.relative_to(root).as_posix()
+                    owner = clang.string(clang.spelling(parent))
+                    if (not conforms(name, scope, marker, constant) and
+                            (include_exceptions or not reviewed_exception(rel, owner, name, scope))):
+                        findings.add((rel, line.value, col.value, name, scope, marker, spelling,
+                                      owner, source_line.strip()))
                     return 2
                 except Exception as exc:  # Never hide a failed traversal.
                     errors.append(f"visitor failed: {exc}")
@@ -264,6 +313,8 @@ def main(argv=None):
     parser.add_argument("--resource-dir", type=Path)
     parser.add_argument("--match", action="append", default=[], help="source-file glob (repeatable)")
     parser.add_argument("--fail-on-findings", action="store_true")
+    parser.add_argument("--include-exceptions", action="store_true",
+                        help="also list narrowly reviewed interoperability exceptions")
     opts = parser.parse_args(argv)
     try:
         if not opts.libclang:
@@ -290,7 +341,8 @@ def main(argv=None):
                 if key in attempted:
                     continue
                 attempted.add(key)
-                findings, errors = audit(clang, index, root, command, source, args)
+                findings, errors = audit(clang, index, root, command, source, args,
+                                         opts.include_exceptions)
                 records.update(findings)
                 if errors:
                     failed += 1

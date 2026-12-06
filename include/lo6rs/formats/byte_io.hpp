@@ -52,10 +52,10 @@ inline void quoted_write(std::ostream& s, std::string_view v) {
         default: {
             auto u = static_cast<unsigned char>(c);
             if (u < 32 || u == 127) {
-                constexpr char hex[] = "0123456789abcdef";
+                constexpr char HEX[] = "0123456789abcdef";
                 literal(s, "\\x");
-                put(s, hex[u >> 4]);
-                put(s, hex[u & 15]);
+                put(s, HEX[u >> 4]);
+                put(s, HEX[u & 15]);
             } else
                 put(s, c);
         }

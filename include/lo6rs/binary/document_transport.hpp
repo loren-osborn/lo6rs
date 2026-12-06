@@ -106,9 +106,9 @@ struct CDocumentTransport {
             throw CError("invalid binary document mode");
         // Inspection has no native graph/identity/schema context. All other
         // representation bits are still checked against the compiled profile.
-        constexpr auto inspect_bits = GRAPH_FLAG | DIRECT_OBJECT_FLAG | DYNAMIC_VOCABULARY_FLAG |
+        constexpr auto INSPECT_BITS = GRAPH_FLAG | DIRECT_OBJECT_FLAG | DYNAMIC_VOCABULARY_FLAG |
                                       ADDRESS_IDENTITY_FLAG | LEGACY_RESOURCE_FLAG;
-        if ((flags ^ expected_flags) & ~(inspect_bool ? inspect_bits : 0u))
+        if ((flags ^ expected_flags) & ~(inspect_bool ? INSPECT_BITS : 0u))
             throw CError("binary document configuration or mode mismatch");
         const auto& offsets = header.m_offsets;
         const auto total = header.m_total;

@@ -9,55 +9,55 @@ using namespace lo6rs::serialization;
     } while (false)
 #define THROWS(...)                                                                                \
     do {                                                                                           \
-        bool caught = false;                                                                       \
+        bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const CError&) {                                                                   \
-            caught = true;                                                                         \
+            caught_bool = true;                                                                    \
         }                                                                                          \
-        CHECK(caught);                                                                             \
+        CHECK(caught_bool);                                                                        \
     } while (false)
 struct CItem : CObject {
-    std::vector<int> first{8};
+    std::vector<int> m_first{8};
     LO6RS_DECLARE_CLASS(CItem, CObject);
 };
 LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(CItem, CUnknownItem, "UnknownItem", "Unknown Item")
 struct CRecord : CObject {
-    std::vector<int> first{1, 2}, second{3};
-    std::vector<std::array<int, 2>> nested{{4, 5}};
-    std::optional<int> maybe{6};
-    std::vector<std::shared_ptr<CItem>> children{std::make_shared<CItem>()};
+    std::vector<int> m_first{1, 2}, m_second{3};
+    std::vector<std::array<int, 2>> m_nested{{4, 5}};
+    std::optional<int> m_maybe{6};
+    std::vector<std::shared_ptr<CItem>> m_children{std::make_shared<CItem>()};
     LO6RS_DECLARE_CLASS(CRecord, CObject);
 };
 LO6RS_BEGIN_CLASS_NAMED(CItem, "Item", "Item")
-LO6RS_PROPERTY(first, "First", sequence_type(integer_type<int>()));
+LO6RS_PROPERTY_NAMED(m_first, "first", "First", sequence_type(integer_type<int>()));
 LO6RS_PROFILE("old", "Old Item", {{"first", "Historical First"}});
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS_NAMED(CRecord, "Record", "Record")
-LO6RS_PROPERTY(first, "First", sequence_type(integer_type<int>()));
-LO6RS_PROPERTY(second, "Second", sequence_type(integer_type<int>()));
-LO6RS_PROPERTY(nested, "Nested", sequence_type(array_type<int, 2>(integer_type<int>())));
-LO6RS_PROPERTY(maybe, "Maybe", optional_type(integer_type<int>()));
-LO6RS_PROPERTY(children, "Children", sequence_type(shared_object_type<CItem>()));
+LO6RS_PROPERTY_NAMED(m_first, "first", "First", sequence_type(integer_type<int>()));
+LO6RS_PROPERTY_NAMED(m_second, "second", "Second", sequence_type(integer_type<int>()));
+LO6RS_PROPERTY_NAMED(m_nested, "nested", "Nested", sequence_type(array_type<int, 2>(integer_type<int>())));
+LO6RS_PROPERTY_NAMED(m_maybe, "maybe", "Maybe", optional_type(integer_type<int>()));
+LO6RS_PROPERTY_NAMED(m_children, "children", "Children", sequence_type(shared_object_type<CItem>()));
 LO6RS_END_CLASS()
 struct CDerivedItem : CItem {
-    int extra{13};
+    int m_extra{13};
     LO6RS_DECLARE_CLASS(CDerivedItem, CItem);
 };
 struct CHeaderRecord : CObject {
-    std::vector<std::shared_ptr<CItem>> children{std::make_shared<CItem>(),
+    std::vector<std::shared_ptr<CItem>> m_children{std::make_shared<CItem>(),
                                                 std::make_shared<CDerivedItem>(), nullptr};
-    CItem embedded;
-    CItem* borrowed{};
+    CItem m_embedded;
+    CItem* m_pBorrowed{};
     LO6RS_DECLARE_CLASS(CHeaderRecord, CObject);
 };
 LO6RS_BEGIN_CLASS_NAMED(CDerivedItem, "DerivedItem", "Derived Item")
-LO6RS_PROPERTY(extra, "Extra", integer_type<int>());
+LO6RS_PROPERTY_NAMED(m_extra, "extra", "Extra", integer_type<int>());
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS_NAMED(CHeaderRecord, "HeaderRecord", "Header Record")
-LO6RS_PROPERTY(children, "Children", sequence_type(shared_object_type<CItem>()));
-LO6RS_PROPERTY(embedded, "Embedded", object_type<CItem>());
-LO6RS_PROPERTY(borrowed, "Borrowed", object_pointer_type<CItem>());
+LO6RS_PROPERTY_NAMED(m_children, "children", "Children", sequence_type(shared_object_type<CItem>()));
+LO6RS_PROPERTY_NAMED(m_embedded, "embedded", "Embedded", object_type<CItem>());
+LO6RS_PROPERTY_NAMED(m_pBorrowed, "borrowed", "Borrowed", object_pointer_type<CItem>());
 LO6RS_END_CLASS()
 int main() {
     try {
@@ -107,10 +107,10 @@ int main() {
         u32(8);
         CHECK(bytes == expected);
         std::istringstream in(expected);
-        auto copy = std::dynamic_pointer_cast<CRecord>(read_tree(in, f));
-        CHECK(copy && copy->first == source.first && copy->second == source.second &&
-              copy->nested == source.nested && copy->maybe == source.maybe &&
-              copy->children[0]->first == source.children[0]->first);
+        auto copy_ptr = std::dynamic_pointer_cast<CRecord>(read_tree(in, f));
+        CHECK(copy_ptr && copy_ptr->m_first == source.m_first && copy_ptr->m_second == source.m_second &&
+              copy_ptr->m_nested == source.m_nested && copy_ptr->m_maybe == source.m_maybe &&
+              copy_ptr->m_children[0]->m_first == source.m_children[0]->m_first);
         for (char tag : {'A', 'B', 'N', 'M', 'C'}) {
             auto bad = expected;
             const auto pos = bad.find(std::string{tag, '\0', '\0'});
@@ -130,14 +130,14 @@ int main() {
         write_object(historical, item, f, legacy);
         CHECK(historical.str() == std::string("\1\0\0\0H\0\0\10\0\0\0", 11));
         CItem target;
-        target.first = {99};
+        target.m_first = {99};
         auto broken_item = historical.str();
         broken_item[4] = 'A';
         std::istringstream wrong_alias(broken_item);
         THROWS(read_object(wrong_alias, target, f, legacy));
-        CHECK(target.first == std::vector<int>{99});
+        CHECK(target.m_first == std::vector<int>{99});
         read_object(historical, target, f, legacy);
-        CHECK(target.first == std::vector<int>{8});
+        CHECK(target.m_first == std::vector<int>{8});
         CContext limited;
         limited.m_maxCollection = 1;
         std::istringstream too_many(expected);
@@ -152,7 +152,7 @@ int main() {
         std::stringstream graph;
         write_graph(graph, source, f);
         auto restored = read_graph(graph, f);
-        CHECK(dynamic_cast<CRecord&>(restored.at(0)).children[0]->first == std::vector<int>{8});
+        CHECK(dynamic_cast<CRecord&>(restored.at(0)).m_children[0]->m_first == std::vector<int>{8});
         const auto& text = format<CContextualText>();
         std::ostringstream labelled;
         write_tree(labelled, item, text);
@@ -160,8 +160,8 @@ int main() {
             "\"Item\" {\n    \"First\" = [\n        A:8;\n    ];\n}\n";
         CHECK(labelled.str() == expected_text);
         std::istringstream text_in(expected_text);
-        auto text_copy = std::dynamic_pointer_cast<CItem>(read_tree(text_in, text));
-        CHECK(text_copy && text_copy->first == std::vector<int>{8});
+        auto text_copy_ptr = std::dynamic_pointer_cast<CItem>(read_tree(text_in, text));
+        CHECK(text_copy_ptr && text_copy_ptr->m_first == std::vector<int>{8});
         auto bad_text = expected_text;
         bad_text[bad_text.find("A:")] = 'B';
         std::istringstream wrong_text(bad_text);
@@ -194,11 +194,11 @@ int main() {
         write_tree(counted_out, source, counted);
         CHECK(counted_out.str() == expected);
         std::istringstream counted_in(expected);
-        auto counted_copy = std::dynamic_pointer_cast<CRecord>(read_tree(counted_in, counted));
-        CHECK(counted_copy && counted_copy->first == source.first &&
-              counted_copy->second == source.second && counted_copy->nested == source.nested &&
-              counted_copy->maybe == source.maybe &&
-              counted_copy->children[0]->first == source.children[0]->first);
+        auto counted_copy_ptr = std::dynamic_pointer_cast<CRecord>(read_tree(counted_in, counted));
+        CHECK(counted_copy_ptr && counted_copy_ptr->m_first == source.m_first &&
+              counted_copy_ptr->m_second == source.m_second && counted_copy_ptr->m_nested == source.m_nested &&
+              counted_copy_ptr->m_maybe == source.m_maybe &&
+              counted_copy_ptr->m_children[0]->m_first == source.m_children[0]->m_first);
         for (std::size_t i = 0; i < expected.size(); ++i) {
             std::istringstream truncated(expected.substr(0, i));
             THROWS(read_tree(truncated, counted));
@@ -215,14 +215,14 @@ int main() {
         write_object(counted_alias, item, counted, legacy);
         CHECK(counted_alias.str() == std::string("H\0\1\0\0\0\10\0\0\0", 10));
         CItem count_target;
-        count_target.first = {99};
+        count_target.m_first = {99};
         auto wrong_count_alias = counted_alias.str();
         wrong_count_alias[0] = 'A';
         std::istringstream wrong_count_alias_in(wrong_count_alias);
         THROWS(read_object(wrong_count_alias_in, count_target, counted, legacy));
-        CHECK(count_target.first == std::vector<int>{99});
+        CHECK(count_target.m_first == std::vector<int>{99});
         read_object(counted_alias, count_target, counted, legacy);
-        CHECK(count_target.first == std::vector<int>{8});
+        CHECK(count_target.m_first == std::vector<int>{8});
         std::stringstream raw_count;
         CCodec<std::vector<int>, CContextualCount>::write(raw_count, {7}, {});
         CHECK(raw_count.str() == std::string("U\0\1\0\0\0\7\0\0\0", 10));
@@ -231,7 +231,7 @@ int main() {
         std::stringstream counted_graph;
         write_graph(counted_graph, source, counted);
         auto counted_restored = read_graph(counted_graph, counted);
-        CHECK(dynamic_cast<CRecord&>(counted_restored.at(0)).children[0]->first ==
+        CHECK(dynamic_cast<CRecord&>(counted_restored.at(0)).m_children[0]->m_first ==
               std::vector<int>{8});
         // Implied class names must not erase actual polymorphism, nullness,
         // or the distinction between owned, embedded and borrowed objects.
@@ -263,12 +263,12 @@ int main() {
             std::istringstream input(std::move(bytes));
             return std::dynamic_pointer_cast<CHeaderRecord>(read_tree(input, implied, options));
         };
-        auto header_copy = read_header(expected);
-        CHECK(header_copy && header_copy->children.size() == 3 &&
-              header_copy->children[0]->first == std::vector<int>{8} &&
-              dynamic_cast<CDerivedItem&>(*header_copy->children[1]).extra == 13 &&
-              !header_copy->children[2] && header_copy->embedded.first == std::vector<int>{8} &&
-              !header_copy->borrowed);
+        auto header_copy_ptr = read_header(expected);
+        CHECK(header_copy_ptr && header_copy_ptr->m_children.size() == 3 &&
+              header_copy_ptr->m_children[0]->m_first == std::vector<int>{8} &&
+              dynamic_cast<CDerivedItem&>(*header_copy_ptr->m_children[1]).m_extra == 13 &&
+              !header_copy_ptr->m_children[2] && header_copy_ptr->m_embedded.m_first == std::vector<int>{8} &&
+              !header_copy_ptr->m_pBorrowed);
         for (std::size_t i = 0; i < expected.size(); ++i)
             THROWS(read_header(expected.substr(0, i)));
         auto malformed = expected;
@@ -294,9 +294,9 @@ int main() {
         CHECK(denied_out.str().empty());
         std::stringstream alias_header;
         write_tree(alias_header, headers, implied, legacy);
-        auto alias_copy = read_header(alias_header.str(), legacy);
-        CHECK(alias_copy && alias_copy->children[0]->first == std::vector<int>{8});
-        headers.borrowed = &headers.embedded;
+        auto alias_copy_ptr = read_header(alias_header.str(), legacy);
+        CHECK(alias_copy_ptr && alias_copy_ptr->m_children[0]->m_first == std::vector<int>{8});
+        headers.m_pBorrowed = &headers.m_embedded;
         std::ostringstream borrowed_out;
         THROWS(write_tree(borrowed_out, headers, implied));
         CHECK(borrowed_out.str().empty());

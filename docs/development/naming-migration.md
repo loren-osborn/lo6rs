@@ -2055,3 +2055,27 @@ repository conformance result; optional adapters and additional build profiles,
 handwritten documentation, the original wire-name baseline, the full final
 regression suite and coverage comparison, pinned formatting and generated
 API documentation still require qualification.
+
+### Residual inventory and optional integration review
+
+All 172 entries in the preceding sampled inventory were individually reviewed:
+157 actionable declarations were migrated using compiler-resolved references
+and targeted dependent/macro reference updates. Fifteen standard-library,
+compatibility and token-pasting names were retained as exact reviewed
+exceptions. The existing persistent property names were made explicit where
+native member identifiers changed. The auditor now recognizes translation-unit
+scope and multiline constant declarations; `--include-exceptions` lists
+otherwise suppressed reviewed exceptions. Nine auditor regression tests pass,
+including the live compiler integration tests for those fixes.
+
+The complete configured core Clang build succeeded. A wider read-only audit
+examined 298 distinct compile commands: 275 parsed successfully, while 23
+were intentional negative compilation configurations. The deduplicated raw
+inventory contains 1,160 candidates (823 in tests, 317 in examples, ten in
+LO6RS public headers, nine in implementation headers and one in ILCPL). It
+was collected before the subsequent optional-integration and virtual-filesystem
+cleanup, using the earlier constant-classification rule for part of the run;
+it is a work inventory rather than a final conformance measurement. Most of
+these findings were outside the preceding 46-command sample. A further
+source-wide review of test and example names is still required, with special
+attention to reflected property keys and macro-derived callbacks.

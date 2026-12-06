@@ -20,8 +20,8 @@ public:
 };
 void format_cases() {
     CRecord a, b;
-    a.next = &b;
-    b.next = &a;
+    a.m_pNext = &b;
+    b.m_pNext = &a;
     for (auto grammar : {StreamGrammar::TEXT, StreamGrammar::WIRE}) {
         auto config = CStreamConfiguration::native(grammar);
         CCompiledStreamFormat f(config);

@@ -25,7 +25,7 @@ bool compatible(const CReproductiveCreature& a, const CReproductiveCreature& b) 
 // mate in this phase, and cooldown prevents either parent from being reused.
 void reproduce(CReproductiveGame& game, const CLevel& level, const Grid& terrain,
                std::vector<CCreature*>& occupied, std::size_t initial, std::size_t& live) {
-    constexpr int dx[] = {1, 0, -1, 0}, dy[] = {0, 1, 0, -1};
+    constexpr int DX[] = {1, 0, -1, 0}, DY[] = {0, 1, 0, -1};
     for (std::size_t i = 0; i < initial && live < MAX_POPULATION; ++i) {
         auto a_ptr = std::dynamic_pointer_cast<CReproductiveCreature>(game.m_creatures[i]);
         if (!a_ptr || !reproductive_ready(*a_ptr))
@@ -51,7 +51,7 @@ void reproduce(CReproductiveGame& game, const CLevel& level, const Grid& terrain
         int position = -1;
         const int start = random(game.m_rng, 4);
         for (int j = 0; j < 4; ++j) {
-            int d = (start + j) % 4, x = a_ptr->m_x + dx[d], y = a_ptr->m_y + dy[d];
+            int d = (start + j) % 4, x = a_ptr->m_x + DX[d], y = a_ptr->m_y + DY[d];
             if (!inside(level, x, y))
                 continue;
             int p = cell(level, x, y);

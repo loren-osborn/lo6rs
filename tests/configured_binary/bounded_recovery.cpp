@@ -5,16 +5,16 @@ void recover_bounded_objects_and_forests() {
     CContext future;
     future.select(CEntry::staticClassInfo(), "future");
     CEntry a, b;
-    a.name = "first known";
-    a.future = "first hidden";
-    b.future = "second hidden";
+    a.m_name = "first known";
+    a.m_future = "first hidden";
+    b.m_future = "second hidden";
     const auto bytes = f.encodeObject(a, future);
     CEntry target;
     CNonseekable source(bytes + "tail");
     std::istream input(&source);
     f.readObjectPermissive<CEntry>(input, bytes.size(), target);
     CHECK(input.peek() == 't');
-    CHECK(target.name == a.name && target.genericProperties().size() == 1);
+    CHECK(target.m_name == a.m_name && target.genericProperties().size() == 1);
     CHECK(f.encodeObject(target) == bytes);
     // Failed loads must preserve both native and retained opaque data.
     for (std::size_t n = 0; n < bytes.size(); ++n) {
@@ -33,12 +33,12 @@ void recover_bounded_objects_and_forests() {
     std::istringstream rejected(bytes);
     THROWS(f.readObjectPermissive<CEntry>(rejected, bytes.size(), target, reject_metadata));
     CHECK(f.encodeObject(target) == bytes);
-    target.name = "new understood value";
+    target.m_name = "new understood value";
     auto edited = f.encodeObject(target);
     CEntry authoritative;
     std::istringstream edited_input(edited);
     f.readObjectStrict(edited_input, edited.size(), authoritative, future);
-    CHECK(authoritative.name == target.name && authoritative.future == a.future);
+    CHECK(authoritative.m_name == target.m_name && authoritative.m_future == a.m_future);
     CContext external;
     external.bind("external", b);
     std::istringstream external_input(bytes);
@@ -48,10 +48,10 @@ void recover_bounded_objects_and_forests() {
     // An unknown reference must not become an unvalidated external ID merely
     // because the caller omitted the original reference context on recovery.
     CEntry referencing;
-    referencing.future_link = memory::make_shared<CEntry>();
+    referencing.m_pFutureLink = memory::make_shared<CEntry>();
     CContext reference_profile;
     reference_profile.select(CEntry::staticClassInfo(), "future-graph");
-    reference_profile.bind("1", *referencing.future_link);
+    reference_profile.bind("1", *referencing.m_pFutureLink);
     auto reference_bytes = f.encodeObject(referencing, reference_profile);
     std::istringstream reference_input(reference_bytes);
     THROWS(f.readObjectPermissive<CEntry>(reference_input, reference_bytes.size(), target));
@@ -59,7 +59,7 @@ void recover_bounded_objects_and_forests() {
     CEntry resolved;
     std::istringstream reference_strict(reference_bytes);
     f.readObjectStrict(reference_strict, reference_bytes.size(), resolved, reference_profile);
-    CHECK(resolved.future_link == referencing.future_link);
+    CHECK(resolved.m_pFutureLink == referencing.m_pFutureLink);
 
     std::ostringstream cross_mode;
     THROWS(f.writeTree(cross_mode, target));
@@ -68,7 +68,7 @@ void recover_bounded_objects_and_forests() {
     // Even if only an embedded object captured a field, the direct root must
     // own provenance. Attach it within the destination rollback boundary.
     CTreeRoot parent, restored_parent;
-    parent.embedded.future = "embedded hidden value";
+    parent.m_embedded.m_future = "embedded hidden value";
     auto embedded = f.encodeObject(parent, future);
     std::istringstream embedded_input(embedded);
     f.readObjectPermissive<CEntry, CTreeRoot>(embedded_input, embedded.size(), restored_parent);
@@ -87,13 +87,13 @@ void recover_bounded_objects_and_forests() {
     CHECK(recovered[0]->genericData() && recovered[0]->genericData()->m_pStreamProvenance);
     CHECK(recovered[0]->genericData()->m_pStreamProvenance ==
           recovered[2]->genericData()->m_pStreamProvenance);
-    dynamic_cast<CEntry&>(*recovered[2]).name = "new forest value";
+    dynamic_cast<CEntry&>(*recovered[2]).m_name = "new forest value";
     auto forest_edited = f.encodeTreeSection(replay);
     std::istringstream forest_read(forest_edited);
     auto real = f.readTreeSectionStrict(forest_read, forest_edited.size(), future);
-    CHECK(dynamic_cast<CEntry&>(*real[1]).future == a.future);
-    CHECK(dynamic_cast<CEntry&>(*real[2]).future == b.future);
-    CHECK(dynamic_cast<CEntry&>(*real[2]).name == "new forest value");
+    CHECK(dynamic_cast<CEntry&>(*real[1]).m_future == a.m_future);
+    CHECK(dynamic_cast<CEntry&>(*real[2]).m_future == b.m_future);
+    CHECK(dynamic_cast<CEntry&>(*real[2]).m_name == "new forest value");
     std::istringstream independent(forest);
     auto other = f.readTreeSectionPermissive<CEntry, CBase>(independent, forest.size());
     replay[0] = other[0].get(); // even an opaque-free root has provenance

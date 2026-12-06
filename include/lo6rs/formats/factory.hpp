@@ -58,7 +58,7 @@ template <class F> const CFormat& format() {
                           &F::nextField;
                       }) {
             // Inherited layout hooks must not replace a custom framing grammar.
-            constexpr auto same_layout_grammar = []<class Base>() {
+            constexpr auto SAME_LAYOUT_GRAMMAR = []<class Base>() {
                 return &F::beginWrite == &Base::beginWrite && &F::endWrite == &Base::endWrite &&
                        &F::fieldWrite == &Base::fieldWrite &&
                        &F::fieldEndWrite == &Base::fieldEndWrite &&
@@ -71,9 +71,9 @@ template <class F> const CFormat& format() {
             if constexpr ((&F::layoutCodec != &CLegacyText::layoutCodec &&
                            &F::layoutCodec != &CText::layoutCodec) ||
                           (&F::layoutCodec == &CLegacyText::layoutCodec &&
-                           same_layout_grammar.template operator()<CLegacyText>()) ||
+                           SAME_LAYOUT_GRAMMAR.template operator()<CLegacyText>()) ||
                           (&F::layoutCodec == &CText::layoutCodec &&
-                           same_layout_grammar.template operator()<CText>()))
+                           SAME_LAYOUT_GRAMMAR.template operator()<CText>()))
                 result.m_pFieldLayout = &F::layoutCodec();
         }
         if constexpr (requires {

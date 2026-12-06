@@ -21,25 +21,25 @@ void test_registered_model() {
     require(std::count(class_registry().begin(), class_registry().end(), &creature) == 1 &&
                 std::count(class_registry().begin(), class_registry().end(), &derived) == 1,
             "model class registered more than once");
-    auto created = derived.create();
-    auto* animal = dynamic_cast<CReproductiveCreature*>(created.get());
-    require(animal && animal->permitsMovement() && &animal->classInfo() == &derived,
+    auto created_ptr = derived.create();
+    auto* animal_ptr = dynamic_cast<CReproductiveCreature*>(created_ptr.get());
+    require(animal_ptr && animal_ptr->permitsMovement() && &animal_ptr->classInfo() == &derived,
             "native class factory or inherited method missing");
-    require(animal->m_status == lo6rs::memory::any_cast<std::uint16_t>(
+    require(animal_ptr->m_status == lo6rs::memory::any_cast<std::uint16_t>(
                                   creature_status_type()->defaultValue()) &&
-                animal->m_senses ==
+                animal_ptr->m_senses ==
                     lo6rs::memory::any_cast<std::uint8_t>(ecology_senses_type()->defaultValue()),
             "native defaults diverged from semantic descriptors");
-    auto unknown = CReproductiveCreature::lo6rsMakeUnknown();
-    auto* unresolved = dynamic_cast<CReproductiveCreature*>(unknown.get());
-    require(unresolved, "generated placeholder lost native base");
-    bool rejected = false;
+    auto unknown_ptr = CReproductiveCreature::lo6rsMakeUnknown();
+    auto* unresolved_ptr = dynamic_cast<CReproductiveCreature*>(unknown_ptr.get());
+    require(unresolved_ptr, "generated placeholder lost native base");
+    bool rejected_bool = false;
     try {
-        (void)unresolved->permitsMovement();
+        (void)unresolved_ptr->permitsMovement();
     } catch (const std::logic_error&) {
-        rejected = true;
+        rejected_bool = true;
     }
-    require(rejected, "generated unresolved behavior did not reject movement");
+    require(rejected_bool, "generated unresolved behavior did not reject movement");
 }
 
 void test_prototype_and_level() {
@@ -49,45 +49,45 @@ void test_prototype_and_level() {
     {
         CLevel level(8, 8);
         level.m_title = "Model contract";
-        auto wall = place<CWall>(level, 2, 3);
-        wall->setType(gate);
-        wall->m_hp = 20;
+        auto wall_ptr = place<CWall>(level, 2, 3);
+        wall_ptr->setType(gate);
+        wall_ptr->m_hp = 20;
         LivingRef allowed(scout);
         LivingRef blocked(living_types().findCanonicalId("grazer"));
-        require(wall->permits(allowed) && !wall->permits(blocked), "prototype dependency lost");
+        require(wall_ptr->permits(allowed) && !wall_ptr->permits(blocked), "prototype dependency lost");
         require(wall_types().count(gate) == retained + 1 &&
-                    grid(level)[cell(level, 2, 3)] == wall.get(),
+                    grid(level)[cell(level, 2, 3)] == wall_ptr.get(),
                 "catalog or transient grid identity mismatch");
         auto legacy = baseline_from(level);
-        auto restored = materialize(legacy);
-        auto copy = dynamic_cast<CWall*>(grid(*restored)[cell(*restored, 2, 3)]);
-        require(copy && copy != wall.get() && copy->m_wallType.index() == gate &&
-                    copy->m_hp == wall->m_hp,
+        auto restored_ptr = materialize(legacy);
+        auto copy_ptr = dynamic_cast<CWall*>(grid(*restored_ptr)[cell(*restored_ptr, 2, 3)]);
+        require(copy_ptr && copy_ptr != wall_ptr.get() && copy_ptr->m_wallType.index() == gate &&
+                    copy_ptr->m_hp == wall_ptr->m_hp,
                 "legacy model conversion changed values or ownership");
         CContext profile;
         profile.select(CLevelSettings::staticClassInfo(), "asset-header");
         std::stringstream bytes;
         write_tree(bytes, level, format<CAssetHeaderBinary>(), profile);
-        auto asset = read_tree_strict(bytes, format<CAssetHeaderBinary>(), profile,
+        auto asset_ptr = read_tree_strict(bytes, format<CAssetHeaderBinary>(), profile,
                                       CLevel::staticClassInfo());
-        auto& loaded = dynamic_cast<CLevel&>(*asset);
+        auto& loaded = dynamic_cast<CLevel&>(*asset_ptr);
         require(loaded.m_width == 8 && loaded.m_height == 8 && grid(loaded)[cell(loaded, 2, 3)],
                 "asset format hook lost dimensions or terrain");
-        bool rejected = false;
+        bool rejected_bool = false;
         try {
             (void)write_tree(bytes, level, format<CAssetHeaderBinary>());
         } catch (const CError&) {
-            rejected = true;
+            rejected_bool = true;
         }
-        require(rejected, "asset format accepted missing header profile");
+        require(rejected_bool, "asset format accepted missing header profile");
         place<CFood>(level, 2, 3);
-        rejected = false;
+        rejected_bool = false;
         try {
             (void)grid(level);
         } catch (const std::runtime_error&) {
-            rejected = true;
+            rejected_bool = true;
         }
-        require(rejected, "duplicate terrain cell accepted");
+        require(rejected_bool, "duplicate terrain cell accepted");
     }
     require(wall_types().count(gate) == retained, "model contract leaked retaining references");
 }
@@ -95,32 +95,32 @@ void test_prototype_and_level() {
 void test_bookmark_codec() {
     CBookmark bookmark;
     bookmark.m_position = {7, 12};
-    for (auto f : formats()) {
+    for (auto f_ptr : formats()) {
         std::stringstream bytes;
         // LegacyText has only direct-object framing. Exercise the same
         // capability distinction as the application's document helpers.
         auto write = [&] {
-            if (f->m_pTreeClassWrite)
-                write_tree(bytes, bookmark, *f);
+            if (f_ptr->m_pTreeClassWrite)
+                write_tree(bytes, bookmark, *f_ptr);
             else
-                write_object(bytes, bookmark, *f);
+                write_object(bytes, bookmark, *f_ptr);
         };
         write();
         CBookmark copy;
-        if (f->m_pTreeClassRead) {
-            auto loaded = read_tree_strict(bytes, *f, {}, CBookmark::staticClassInfo());
-            copy = dynamic_cast<const CBookmark&>(*loaded);
+        if (f_ptr->m_pTreeClassRead) {
+            auto loaded_ptr = read_tree_strict(bytes, *f_ptr, {}, CBookmark::staticClassInfo());
+            copy = dynamic_cast<const CBookmark&>(*loaded_ptr);
         } else
-            read_object_strict(bytes, copy, *f);
+            read_object_strict(bytes, copy, *f_ptr);
         require(copy.m_position.m_x == 7 && copy.m_position.m_y == 12, "custom native codec not linked");
         bookmark.m_position.m_x = 64;
-        bool rejected = false;
+        bool rejected_bool = false;
         try {
             write();
         } catch (const CError&) {
-            rejected = true;
+            rejected_bool = true;
         }
-        require(rejected, "bookmark codec accepted invalid coordinate");
+        require(rejected_bool, "bookmark codec accepted invalid coordinate");
         bookmark.m_position.m_x = 7;
     }
 }

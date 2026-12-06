@@ -10,31 +10,31 @@ using namespace lo6rs::serialization;
     } while (false)
 #define THROWS(...)                                                                                \
     do {                                                                                           \
-        bool caught = false;                                                                       \
+        bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught = true;                                                                         \
+            caught_bool = true;                                                                    \
         }                                                                                          \
-        CHECK(caught);                                                                             \
+        CHECK(caught_bool);                                                                        \
     } while (false)
 struct CTag {
     using Dependencies = CDependencies<>;
 };
 using Catalog = DynamicResourceList<int, CTag>;
-Catalog* current = nullptr;
+Catalog* g_pCurrent = nullptr;
 Catalog& catalog() {
-    return *current;
+    return *g_pCurrent;
 }
 using Ref = CResourceIndex<catalog, true>;
 struct CModel : CObject {
-    Ref resource;
+    Ref m_resource;
     void set(int i) {
-        LO6RS_SET_RESOURCE(resource, i);
+        LO6RS_SET_RESOURCE(m_resource, i);
     }
     LO6RS_DECLARE_CLASS(CModel, CObject);
 };
-LO6RS_BEGIN_CLASS_NAMED(CModel, "Model", "Identity Model") LO6RS_RESOURCE_PROPERTY(resource, "Resource");
+LO6RS_BEGIN_CLASS_NAMED(CModel, "Model", "Identity Model") LO6RS_RESOURCE_PROPERTY_NAMED(m_resource, "resource", "Resource");
 LO6RS_END_CLASS()
 template <class F> void check_canonical_codec(int index) {
     Ref ref(index);
@@ -66,7 +66,7 @@ int main() {
         };
         {
             Catalog original({"catalog", "Catalog"});
-            current = &original;
+            g_pCurrent = &original;
             auto old = original.append({"original", "Original"}, load);
             original.append({"other", "Other"}, load);
             CModel model;
@@ -75,14 +75,14 @@ int main() {
             check_canonical_codec<CText>(old);
             check_canonical_codec<CBinary>(old);
             check_canonical_codec<CWire>(old);
-            for (auto f : formats()) {
+            for (auto f_ptr : formats()) {
                 std::stringstream s;
-                write_object(s, model, *f);
+                write_object(s, model, *f_ptr);
                 files.push_back(s.str());
             }
             // A different name means a new entry, not mutation of the old identity.
             auto renamed = original.append({"replacement", "Replacement"}, load);
-            CHECK(renamed != old && model.resource.index() == old &&
+            CHECK(renamed != old && model.m_resource.index() == old &&
                   original.itemName(old).m_programmatic == "original");
             THROWS(original.erase(old));
             {
@@ -90,13 +90,13 @@ int main() {
                 edit.select(model);
                 edit.chooseListItem("resource", renamed);
                 THROWS(original.erase(old)); // undo retains the former value
-                CHECK(edit.undo() && model.resource.index() == old);
-                CHECK(edit.redo() && model.resource.index() == renamed);
+                CHECK(edit.undo() && model.m_resource.index() == old);
+                CHECK(edit.redo() && model.m_resource.index() == renamed);
                 THROWS(original.erase(old));
                 edit.clearHistory();
             }
             original.erase(old);
-            CHECK(original.deleted(old) && model.resource.index() == renamed);
+            CHECK(original.deleted(old) && model.m_resource.index() == renamed);
             THROWS(original.findId("original"));
             THROWS(original.findId("Original", true));
             const auto extent = original.extent();
@@ -136,30 +136,30 @@ int main() {
         // Simulate a new execution where discovery order and local indices change.
         {
             Catalog reopened({"catalog", "Catalog"});
-            current = &reopened;
+            g_pCurrent = &reopened;
             reopened.append({"other", "Other"}, load);
             auto original = reopened.append({"other_alias", "Original"}, load);
             CHECK(original == 1);
             std::size_t n = 0;
-            for (auto f : formats()) {
+            for (auto f_ptr : formats()) {
                 CModel model;
                 std::istringstream s(files[n++]);
-                read_object(s, model, *f);
-                CHECK(model.resource.index() == original &&
-                      model.resource.name().m_human == "Original" && reopened.count(original) == 1 &&
+                read_object(s, model, *f_ptr);
+                CHECK(model.m_resource.index() == original &&
+                      model.m_resource.name().m_human == "Original" && reopened.count(original) == 1 &&
                       loads == 0);
             }
             CHECK(reopened.count(original) == 0);
             reopened.erase(original);
             n = 0;
-            for (auto f : formats()) {
+            for (auto f_ptr : formats()) {
                 CModel model;
                 std::istringstream s(files[n++]);
-                THROWS(read_object(s, model, *f));
-                CHECK(!model.resource && loads == 0);
+                THROWS(read_object(s, model, *f_ptr));
+                CHECK(!model.m_resource && loads == 0);
             }
         }
-        current = nullptr;
+        g_pCurrent = nullptr;
         CHECK(loads == 0);
         std::cout << "resource name identity PASS\n";
     } catch (const std::exception& e) {

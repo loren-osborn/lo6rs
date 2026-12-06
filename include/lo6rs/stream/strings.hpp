@@ -156,10 +156,10 @@ public:
         if (!raw)
             throw CError("hex adapter payload limit exceeded");
         detail::put(out, '"');
-        constexpr char digits[] = "0123456789abcdef";
+        constexpr char DIGITS[] = "0123456789abcdef";
         for (unsigned char b : buffer.view()) {
-            detail::put(out, digits[b >> 4]);
-            detail::put(out, digits[b & 15]);
+            detail::put(out, DIGITS[b >> 4]);
+            detail::put(out, DIGITS[b & 15]);
         }
         detail::put(out, '"');
     }

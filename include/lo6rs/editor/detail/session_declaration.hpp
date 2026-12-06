@@ -51,7 +51,7 @@ class CSession {
     void commitDynamicStructure(CDynamicPropertyBag before, CDynamicPropertyBag after);
     /// Rebuild a boxed nested value and commit the entire reflected property.
     template <class Edit>
-    void modify_path(std::string_view name, std::span<const std::size_t> path, const Edit& edit);
+    void modifyPath(std::string_view name, std::span<const std::size_t> path, const Edit& edit);
     std::pair<const CType*, const void*> locatePath(std::string_view name,
                                                      std::span<const std::size_t> path) const;
     /// Prepare allocation and identity validation before publishing an owned object.

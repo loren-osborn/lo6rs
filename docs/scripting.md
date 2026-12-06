@@ -86,7 +86,7 @@ has the usual reflected descriptor and paired serialization codecs:
 
 ```cpp
 using namespace lo6rs::scripting;
-session.register_value_conversion<Point>(
+session.registerValueConversion<Point>(
     [](const Point& p) -> CValue { return Array{double(p.x), double(p.y)}; },
     [](const CValue& v) -> Point {
         const auto& a = std::get<Array>(v);
@@ -326,7 +326,7 @@ using namespace lo6rs::scripting;
 // ClassDeclarations::CallableResolver, returning a checked Session::Callable.
 CClassDeclarations definitions(session, resolve);
 definitions.allowBase(NativeDecision::staticClassInfo());
-definitions.allow_type<int>("threshold", [](CSession& s, const std::optional<CValue>& initial) {
+definitions.allowType<int>("threshold", [](CSession& s, const std::optional<CValue>& initial) {
     auto type = integer_type<int>(0, 100);
     return initial ? integer_type<int>(0, 100,
                         lo6rs::memory::any_cast<int>(s.decodeValue(*type, *initial))) : type;

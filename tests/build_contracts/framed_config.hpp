@@ -5,8 +5,8 @@ namespace lo6rs::serialization {
 struct CFramed : CBinary {
     static constexpr std::string_view ID = "framed", LABEL = "Test framed binary";
     static constexpr bool GENERIC_REFERENCE_SCAN = true;
-    static constexpr unsigned char object = 0xf1, field = 0xf2, end = 0xf3, sequence = 0xf4,
-                                   leaf = 0xf5;
+    static constexpr unsigned char OBJECT = 0xf1, FIELD = 0xf2, END = 0xf3, SEQUENCE = 0xf4,
+                                   LEAF = 0xf5;
     static void tag(std::ostream& out, unsigned char value) {
         out.put(static_cast<char>(value));
         if (!out)
@@ -17,25 +17,25 @@ struct CFramed : CBinary {
             throw CError("unexpected framed tag");
     }
     static void beginWrite(std::ostream& out) {
-        tag(out, object);
+        tag(out, OBJECT);
     }
     static void endWrite(std::ostream& out) {
-        tag(out, end);
+        tag(out, END);
     }
     static void fieldWrite(std::ostream& out, std::string_view name) {
-        tag(out, field);
+        tag(out, FIELD);
         CBinary::stringWrite(out, name);
     }
     static void beginRead(std::istream& in) {
-        expect(in, object);
+        expect(in, OBJECT);
     }
     static void endRead(std::istream& in) {
-        expect(in, end);
+        expect(in, END);
     }
     static std::optional<std::string> nextField(std::istream& in, const CContext& c) {
-        if (in.peek() == end)
+        if (in.peek() == END)
             return std::nullopt;
-        expect(in, field);
+        expect(in, FIELD);
         auto key = CBinary::stringRead(in, c.m_maxString);
         if (key.empty())
             throw CError("empty framed key");
@@ -47,30 +47,30 @@ struct CFramed : CBinary {
             throw CError("unexpected framed field");
     }
     static void sequenceBeginWrite(std::ostream& out, std::size_t n) {
-        tag(out, sequence);
+        tag(out, SEQUENCE);
         CBinary::sequenceBeginWrite(out, n);
     }
     static std::size_t sequenceBeginRead(std::istream& in) {
-        expect(in, sequence);
+        expect(in, SEQUENCE);
         return CBinary::sequenceBeginRead(in);
     }
     template <class T> static void scalarWrite(std::ostream& out, T value) {
-        tag(out, leaf);
+        tag(out, LEAF);
         CBinary::sequenceBeginWrite(out, sizeof(T));
         CBinary::scalarWrite(out, value);
     }
     template <class T> static T scalarRead(std::istream& in) {
-        expect(in, leaf);
+        expect(in, LEAF);
         if (CBinary::sequenceBeginRead(in) != sizeof(T))
             throw CError("incorrect framed scalar size");
         return CBinary::scalarRead<T>(in);
     }
     static void stringWrite(std::ostream& out, std::string_view value) {
-        tag(out, leaf);
+        tag(out, LEAF);
         CBinary::stringWrite(out, value);
     }
     static std::string stringRead(std::istream& in, std::size_t max) {
-        expect(in, leaf);
+        expect(in, LEAF);
         return CBinary::stringRead(in, max);
     }
     static CGenericValue readGeneric(std::istream& in, const CContext& c) {
@@ -101,10 +101,10 @@ struct CFramed : CBinary {
             if (depth >= c.m_maxDepth)
                 throw CError("framed opaque depth limit");
             switch (take()) {
-            case leaf:
+            case LEAF:
                 payload(length());
                 break;
-            case sequence: {
+            case SEQUENCE: {
                 auto n = length();
                 if (n > c.m_maxCollection)
                     throw CError("framed sequence limit");
@@ -112,10 +112,10 @@ struct CFramed : CBinary {
                     self(self, depth + 1);
                 break;
             }
-            case object: {
+            case OBJECT: {
                 std::size_t n = 0;
-                while (in.peek() != end) {
-                    if (n++ >= c.m_maxCollection || take() != field)
+                while (in.peek() != END) {
+                    if (n++ >= c.m_maxCollection || take() != FIELD)
                         throw CError("invalid framed object");
                     auto size = length();
                     if (!size)

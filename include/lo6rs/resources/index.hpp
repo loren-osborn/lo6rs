@@ -82,7 +82,7 @@ public:
     /// Retain the new index before invoking the callback; keep the old index on failure.
     /// The callback may reject by throwing; its own external side effects are not rolled back.
     template <class Callback>
-    CSetResourceResult try_set(std::int32_t next, Callback&& callback) noexcept {
+    CSetResourceResult trySet(std::int32_t next, Callback&& callback) noexcept {
         auto old = m_index;
         auto& active_indices = activeSetters();
         bool retained_bool = false, entered_bool = false;
@@ -125,8 +125,8 @@ public:
     }
     template <auto A, bool N, class O, class Callback>
         requires(A == Accessor)
-    CSetResourceResult try_set(const CResourceIndex<A, N, O>& next, Callback&& callback) noexcept {
-        return try_set(next.index(), std::forward<Callback>(callback));
+    CSetResourceResult trySet(const CResourceIndex<A, N, O>& next, Callback&& callback) noexcept {
+        return trySet(next.index(), std::forward<Callback>(callback));
     }
 };
 inline std::int32_t require_resource_change(CSetResourceResult result) {

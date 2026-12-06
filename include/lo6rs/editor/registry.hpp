@@ -84,7 +84,7 @@ public:
     }
     template <class UI>
         requires std::derived_from<UI, CBackend>
-    void type_for(TypePtr t_ptr, Editor e) {
+    void typeFor(TypePtr t_ptr, Editor e) {
         add(nullptr, std::move(t_ptr), typeid(UI), std::move(e));
     }
     bool resolve(CSession& s, CBackend& b, const CProperty& p) const {

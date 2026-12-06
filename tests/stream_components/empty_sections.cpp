@@ -19,8 +19,8 @@ public:
 };
 void empty_auxiliary_sections() {
     CRecord a, b;
-    a.next = &b;
-    b.next = &a;
+    a.m_pNext = &b;
+    b.m_pNext = &a;
     auto config = CBinaryConfiguration::dictionary();
     config.m_revision = 2;
     config.m_extraSections.push_back(std::make_shared<CEmptySection>());

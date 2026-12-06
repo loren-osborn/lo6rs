@@ -7,8 +7,8 @@ void collection_boundaries() {
           StreamBoundaryKind::ELEMENT_COUNT);
     THROWS(marked_collection('[', ']', ']'));
     CRecord a, b;
-    a.next = &b;
-    b.next = &a;
+    a.m_pNext = &b;
+    b.m_pNext = &a;
     auto bin = CBinaryConfiguration::dictionary();
     bin.m_revision = 2;
     bin.m_pCollectionComponent = marked;

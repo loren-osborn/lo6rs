@@ -226,9 +226,9 @@ int main(int argc, char** argv_ptr) try {
         validate(*level_ptr);
         std::string_view property = argv_ptr[4];
         // Limit this simple CLI to settings that have native int semantics.
-        constexpr std::string_view settings[] = {"grazer_start", "hunter_start", "hunter_limit",
+        constexpr std::string_view SETTINGS[] = {"grazer_start", "hunter_start", "hunter_limit",
                                                  "ambient_food", "prey_reward",  "mutation_rate"};
-        require(std::find(std::begin(settings), std::end(settings), property) != std::end(settings),
+        require(std::find(std::begin(SETTINGS), std::end(SETTINGS), property) != std::end(SETTINGS),
                 "unknown or unsupported setting");
         editor::CSession editor;
         editor.select(*level_ptr);

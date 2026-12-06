@@ -41,14 +41,14 @@ CBehaviorHost::resolver(bool javascript_bool, const std::shared_ptr<scripting::C
 }
 void allow_behavior_types(scripting::CClassDeclarations& declarations) {
     using namespace scripting;
-    declarations.allow_type<int>("energy", [](CSession& session, const std::optional<CValue>& value) {
+    declarations.allowType<int>("energy", [](CSession& session, const std::optional<CValue>& value) {
         auto type_ptr = integer_type<int>(0, 100);
         return value
                    ? integer_type<int>(
                          0, 100, lo6rs::memory::any_cast<int>(session.decodeValue(*type_ptr, *value)))
                    : type_ptr;
     });
-    declarations.allow_type<bool>("flag", [](CSession& session, const std::optional<CValue>& value) {
+    declarations.allowType<bool>("flag", [](CSession& session, const std::optional<CValue>& value) {
         return value ? boolean_type(lo6rs::memory::any_cast<bool>(
                            session.decodeValue(*boolean_type(), *value)))
                      : boolean_type();

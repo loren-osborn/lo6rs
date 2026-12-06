@@ -9,13 +9,13 @@ using namespace lo6rs::resources;
     } while (false)
 #define THROWS(...)                                                                                \
     do {                                                                                           \
-        bool caught = false;                                                                       \
+        bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught = true;                                                                         \
+            caught_bool = true;                                                                    \
         }                                                                                          \
-        CHECK(caught);                                                                             \
+        CHECK(caught_bool);                                                                        \
     } while (false)
 struct CTag {
     using Dependencies = CDependencies<>;
@@ -41,16 +41,16 @@ static_assert(lo6rs::detail::CSafeCopyAssignment<std::map<int, int>>::value);
 
 class CFailingResource final : public std::pmr::memory_resource {
 public:
-    bool fail = false;
+    bool m_bFail = false;
 
 private:
     void* do_allocate(std::size_t size, std::size_t alignment) override {
-        if (fail)
+        if (m_bFail)
             throw std::bad_alloc();
         return std::pmr::new_delete_resource()->allocate(size, alignment);
     }
-    void do_deallocate(void* p, std::size_t size, std::size_t alignment) override {
-        std::pmr::new_delete_resource()->deallocate(p, size, alignment);
+    void do_deallocate(void* allocation_ptr, std::size_t size, std::size_t alignment) override {
+        std::pmr::new_delete_resource()->deallocate(allocation_ptr, size, alignment);
     }
     bool do_is_equal(const std::pmr::memory_resource& other) const noexcept override {
         return this == &other;
@@ -63,13 +63,13 @@ static void associative_replacement() {
         NestedRefs source, target;
         source["source"].emplace_back(0);
         target["old"].emplace_back(1);
-        auto type = value_type<NestedRefs>();
-        auto snapshot = type->copyValue(&source);
-        type->restoreValue(&target, snapshot);
+        auto type_ptr = value_type<NestedRefs>();
+        auto snapshot = type_ptr->copyValue(&source);
+        type_ptr->restoreValue(&target, snapshot);
         CHECK(target.size() == 1 && target.at("source").front().index() == 0);
         CHECK(c.count(0) == 3 && c.count(1) == 0);
-        auto self = type->copyValue(&target);
-        type->assignValue(&target, self);
+        auto self = type_ptr->copyValue(&target);
+        type_ptr->assignValue(&target, self);
         CHECK(c.count(0) == 4 && c.count(1) == 0);
     }
     CHECK(c.count(0) == 0 && c.count(1) == 0);
@@ -77,13 +77,13 @@ static void associative_replacement() {
         NamedRefs source, target;
         source.emplace("new", Ref(0));
         target.emplace("old", Ref(1));
-        auto type = unordered_map_type<std::string, Ref>(string_type(), resource_index_type<Ref>());
-        auto snapshot = type->copyValue(&source);
-        type->assignValue(&target, snapshot);
+        auto type_ptr = unordered_map_type<std::string, Ref>(string_type(), resource_index_type<Ref>());
+        auto snapshot = type_ptr->copyValue(&source);
+        type_ptr->assignValue(&target, snapshot);
         CHECK(target.size() == 1 && target.at("new").index() == 0);
         CHECK(c.count(0) == 3 && c.count(1) == 0);
         // Exercise the instantiated base path as well as the descriptor override.
-        const auto& native = dynamic_cast<const CNativeType<NamedRefs>&>(*type);
+        const auto& native = dynamic_cast<const CNativeType<NamedRefs>&>(*type_ptr);
         native.CNativeType<NamedRefs>::restoreValue(&target, snapshot);
         CHECK(c.count(0) == 3 && c.count(1) == 0);
     }
@@ -94,58 +94,58 @@ static void associative_replacement() {
         PmrNamedRefs source(&first), target(&second);
         source.emplace(7, Ref(0));
         target.emplace(8, Ref(1));
-        auto type = value_type<PmrNamedRefs>();
-        auto snapshot = type->copyValue(&source);
-        type->restoreValue(&target, snapshot);
+        auto type_ptr = value_type<PmrNamedRefs>();
+        auto snapshot = type_ptr->copyValue(&source);
+        type_ptr->restoreValue(&target, snapshot);
         CHECK(target.get_allocator().resource() == &second && target.at(7).index() == 0);
         CHECK(c.count(0) == 3 && c.count(1) == 0);
-        for (auto f : serialization::formats()) {
+        for (auto f_ptr : serialization::formats()) {
             std::stringstream bytes;
-            type->write(bytes, &source, *f, {});
-            type->read(bytes, &target, *f, {});
+            type_ptr->write(bytes, &source, *f_ptr, {});
+            type_ptr->read(bytes, &target, *f_ptr, {});
             CHECK(target.get_allocator().resource() == &second && target.at(7).index() == 0);
             CHECK(c.count(0) == 3 && c.count(1) == 0);
         }
-        THROWS(type->restoreValue(&target, memory::any(42)));
+        THROWS(type_ptr->restoreValue(&target, memory::any(42)));
         CHECK(target.at(7).index() == 0 && c.count(0) == 3);
         target.clear();
         target.emplace(8, Ref(1));
-        second.fail = true;
-        bool rejected = false;
+        second.m_bFail = true;
+        bool rejected_bool = false;
         try {
-            type->restoreValue(&target, snapshot);
+            type_ptr->restoreValue(&target, snapshot);
         } catch (const std::bad_alloc&) {
-            rejected = true;
+            rejected_bool = true;
         }
-        CHECK(rejected && target.size() == 1 && target.at(8).index() == 1);
+        CHECK(rejected_bool && target.size() == 1 && target.at(8).index() == 1);
         CHECK(c.count(0) == 2 && c.count(1) == 1);
         std::stringstream bytes;
-        type->write(bytes, &source, serialization::format<serialization::CBinary>(), {});
-        rejected = false;
+        type_ptr->write(bytes, &source, serialization::format<serialization::CBinary>(), {});
+        rejected_bool = false;
         try {
-            type->read(bytes, &target, serialization::format<serialization::CBinary>(), {});
+            type_ptr->read(bytes, &target, serialization::format<serialization::CBinary>(), {});
         } catch (const std::bad_alloc&) {
-            rejected = true;
+            rejected_bool = true;
         }
-        CHECK(rejected && target.size() == 1 && target.at(8).index() == 1);
+        CHECK(rejected_bool && target.size() == 1 && target.at(8).index() == 1);
         CHECK(c.count(0) == 2 && c.count(1) == 1);
-        second.fail = false;
-        type->restoreValue(&target, snapshot);
+        second.m_bFail = false;
+        type_ptr->restoreValue(&target, snapshot);
         CHECK(target.at(7).index() == 0 && c.count(0) == 3 && c.count(1) == 0);
     }
     CHECK(c.count(0) == 0 && c.count(1) == 0);
 }
 
 struct CTestObject : CObject {
-    std::vector<Ref> refs;
-    std::array<Ref, 2> pair;
-    std::optional<Ref> maybe;
+    std::vector<Ref> m_refs;
+    std::array<Ref, 2> m_pair;
+    std::optional<Ref> m_maybe;
     LO6RS_DECLARE_CLASS(CTestObject, CObject);
 };
 LO6RS_BEGIN_CLASS_NAMED(CTestObject, "Object", "Object With Resources")
-LO6RS_PROPERTY(refs, "References", sequence_type<Ref>(resource_index_type<Ref>()));
-LO6RS_PROPERTY(pair, "Pair", array_type<Ref, 2>(resource_index_type<Ref>()));
-LO6RS_PROPERTY(maybe, "Maybe", optional_type<Ref>(resource_index_type<Ref>()));
+LO6RS_PROPERTY_NAMED(m_refs, "refs", "References", sequence_type<Ref>(resource_index_type<Ref>()));
+LO6RS_PROPERTY_NAMED(m_pair, "pair", "Pair", array_type<Ref, 2>(resource_index_type<Ref>()));
+LO6RS_PROPERTY_NAMED(m_maybe, "maybe", "Maybe", optional_type<Ref>(resource_index_type<Ref>()));
 LO6RS_END_CLASS()
 int main() {
     try {
@@ -164,34 +164,34 @@ int main() {
         CHECK(loads == 0);
         {
             CTestObject a;
-            a.refs.emplace_back(0);
-            a.refs.emplace_back(1);
-            a.pair[0].try_set(0, [](auto&, int, int) {});
-            a.maybe.emplace(1);
+            a.m_refs.emplace_back(0);
+            a.m_refs.emplace_back(1);
+            a.m_pair[0].trySet(0, [](auto&, int, int) {});
+            a.m_maybe.emplace(1);
             CHECK(c.count(0) == 2 && c.count(1) == 2 && loads == 0);
-            for (auto f : serialization::formats()) {
+            for (auto f_ptr : serialization::formats()) {
                 std::stringstream stream;
-                serialization::write_object(stream, a, *f);
+                serialization::write_object(stream, a, *f_ptr);
                 CTestObject b;
-                serialization::read_object(stream, b, *f);
-                CHECK(b.refs[0].index() == 0 && b.refs[1].index() == 1 && b.pair[0].index() == 0 &&
-                      b.maybe->index() == 1);
+                serialization::read_object(stream, b, *f_ptr);
+                CHECK(b.m_refs[0].index() == 0 && b.m_refs[1].index() == 1 && b.m_pair[0].index() == 0 &&
+                      b.m_maybe->index() == 1);
                 CHECK(c.count(0) == 4 && c.count(1) == 4 && loads == 0);
             }
             {
                 editor::CSession s;
                 s.select(a);
                 s.editText("refs", R"(["B";"B";])");
-                CHECK(a.refs[0].index() == 1 && a.refs[1].index() == 1);
-                CHECK(s.undo() && a.refs[0].index() == 0);
+                CHECK(a.m_refs[0].index() == 1 && a.m_refs[1].index() == 1);
+                CHECK(s.undo() && a.m_refs[0].index() == 0);
                 s.editText("pair", R"(["B";"A";])");
-                CHECK(a.pair[0].index() == 1 && a.pair[1].index() == 0);
-                CHECK(s.undo() && !a.pair[1]);
+                CHECK(a.m_pair[0].index() == 1 && a.m_pair[1].index() == 0);
+                CHECK(s.undo() && !a.m_pair[1]);
                 s.editText("maybe", "[]");
-                CHECK(!a.maybe);
-                CHECK(s.undo() && a.maybe->index() == 1);
+                CHECK(!a.m_maybe);
+                CHECK(s.undo() && a.m_maybe->index() == 1);
                 THROWS(s.editText("refs", R"(["missing";])"));
-                CHECK(a.refs[0].index() == 0);
+                CHECK(a.m_refs[0].index() == 0);
             }
             CHECK(c.count(0) == 2 && c.count(1) == 2 && loads == 0);
         }

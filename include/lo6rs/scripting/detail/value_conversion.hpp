@@ -25,7 +25,7 @@ public:
     // types, and never replace built-in pointer, collection or numeric semantics.
     template <class T>
         requires std::copy_constructible<T>
-    void register_value_conversion(std::function<CValue(const T&)> to_script,
+    void registerValueConversion(std::function<CValue(const T&)> to_script,
                                    std::function<T(const CValue&)> from_script) {
         if (!to_script || !from_script)
             throw std::invalid_argument("empty native value converter");

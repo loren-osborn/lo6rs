@@ -12,31 +12,31 @@ using namespace lo6rs::serialization;
     } while (false)
 #define THROWS(...)                                                                                \
     do {                                                                                           \
-        bool caught = false;                                                                       \
+        bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const CError&) {                                                                   \
-            caught = true;                                                                         \
+            caught_bool = true;                                                                    \
         }                                                                                          \
-        CHECK(caught);                                                                             \
+        CHECK(caught_bool);                                                                        \
     } while (false)
 struct CBase : CObject {
-    int number = 5;
+    int m_number = 5;
     LO6RS_DECLARE_CLASS(CBase, CObject);
 };
 struct CEntry : CBase {
-    static inline int getter_calls = 0;
-    std::string name = "repeat";
-    std::string future = "future-default";
-    std::shared_ptr<CEntry> future_link;
-    std::vector<std::string> words{"repeat", "", std::string("a\0b", 3)};
-    CEntry* next = nullptr;
+    static inline int sm_getterCalls = 0;
+    std::string m_name = "repeat";
+    std::string m_future = "future-default";
+    std::shared_ptr<CEntry> m_pFutureLink;
+    std::vector<std::string> m_words{"repeat", "", std::string("a\0b", 3)};
+    CEntry* m_pNext = nullptr;
     LO6RS_DECLARE_CLASS(CEntry, CBase);
 };
 struct CTreeRoot : CObject {
-    CEntry embedded;
-    std::shared_ptr<CBase> child;
-    std::shared_ptr<CBase> empty;
+    CEntry m_embedded;
+    std::shared_ptr<CBase> m_pChild;
+    std::shared_ptr<CBase> m_pEmpty;
     LO6RS_DECLARE_CLASS(CTreeRoot, CObject);
 };
 class CNonseekable : public std::streambuf {
@@ -73,8 +73,8 @@ inline void patch64(std::string& bytes, std::size_t pos, std::uint64_t value) {
 }
 inline void check_graph(CObjectGraph& g, const CEntry& a, const CEntry& b) {
     auto& root = dynamic_cast<CEntry&>(g.root());
-    CHECK(g.size() == 2 && root.next->next == &root && root.next->number == b.number);
-    CHECK(root.name == a.name && root.words == a.words && root.number == a.number);
+    CHECK(g.size() == 2 && root.m_pNext->m_pNext == &root && root.m_pNext->m_number == b.m_number);
+    CHECK(root.m_name == a.m_name && root.m_words == a.m_words && root.m_number == a.m_number);
 }
 
 void graph_and_schema();
@@ -85,4 +85,4 @@ void independent_header();
 void recover_known_tree_fields();
 void recover_known_graph_fields();
 void recover_bounded_objects_and_forests();
-void dynamicProperties();
+void dynamic_properties();

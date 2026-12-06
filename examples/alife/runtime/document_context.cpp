@@ -21,8 +21,8 @@ CContext context(bool canonical_bool, bool legacy_level_bool) {
         canonical_bool ? ObjectIdentityEncoding::SEQUENTIAL : ObjectIdentityEncoding::ADDRESS32;
     if (g_pBehaviorHost)
         c.m_loadGraphClass = [](std::string_view name, const CFormat& f) {
-            if (auto definition = behavior_definition(name, f.m_bHumanReadable))
-                g_pBehaviorHost->ensure(*definition);
+            if (auto definition_ptr = behavior_definition(name, f.m_bHumanReadable))
+                g_pBehaviorHost->ensure(*definition_ptr);
         };
     c.m_allowGraphClass = [](const CClassInfo& t) {
 #ifdef LO6RS_ALIFE_JS

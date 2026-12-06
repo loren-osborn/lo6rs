@@ -88,9 +88,9 @@ int main() {
         CHECK(token != ro && s.bind(sample) == token && s.bind(std::as_const(sample)) == ro);
         THROWS(s.get(token, "position"));
         THROWS(s.set(token, "position", Array{2.0, 3.0}));
-        s.register_value_conversion<CPoint>(encode, decode);
-        THROWS(s.register_value_conversion<CPoint>(encode, decode));
-        THROWS(s.register_value_conversion<int>({}, [](const CValue&) { return 1; }));
+        s.registerValueConversion<CPoint>(encode, decode);
+        THROWS(s.registerValueConversion<CPoint>(encode, decode));
+        THROWS(s.registerValueConversion<int>({}, [](const CValue&) { return 1; }));
         CHECK(decode(s.get(token, "position")) == CPoint{1, 2});
         s.set(token, "position", Array{5.0, 6.0});
         CHECK(sample.position == CPoint{5, 6});

@@ -2,10 +2,10 @@
 
 void composition() {
     CEntry a, b;
-    a.next = &b;
-    b.next = &a;
-    a.number = INT32_MIN;
-    b.number = INT32_MAX;
+    a.m_pNext = &b;
+    b.m_pNext = &a;
+    a.m_number = INT32_MIN;
+    b.m_number = INT32_MAX;
     auto packed = CCompiledBinaryFormat(CBinaryConfiguration::packed());
     std::ostringstream old;
     write_graph(old, a, format<CBinary>());
@@ -43,8 +43,8 @@ void composition() {
             std::ostringstream destination;
             THROWS(f.writeGraph(destination, a)); // embedded NUL isn't representable
             CHECK(destination.str().empty());
-            a.words.pop_back();
-            b.words.pop_back();
+            a.m_words.pop_back();
+            b.m_words.pop_back();
         }
         auto g = load_graph(f, graph_bytes(f, a));
         check_graph(g, a, b);
@@ -74,12 +74,12 @@ void composition() {
     check_graph(supplied, a, b);
     // Dictionary overhead is amortized with repeated strings.
     CEntry repetitive;
-    repetitive.words.assign(1000, "Repeated persistent resource or application name");
+    repetitive.m_words.assign(1000, "Repeated persistent resource or application name");
     const auto dense = graph_bytes(default_binary_format(), repetitive);
     const auto positional = graph_bytes(packed, repetitive);
     CHECK(dense.size() < positional.size() / 4);
     auto dense_roundtrip = load_graph(default_binary_format(), dense);
-    CHECK(dynamic_cast<CEntry&>(dense_roundtrip.root()).words == repetitive.words);
+    CHECK(dynamic_cast<CEntry&>(dense_roundtrip.root()).m_words == repetitive.m_words);
     std::cout << "Repeated string fixture: " << dense.size() << " bytes vs " << positional.size()
               << " packed\n";
 }

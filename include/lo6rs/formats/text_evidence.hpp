@@ -101,8 +101,8 @@ inline std::optional<CDecimalEvidence> decimal_evidence(std::string_view token) 
     bool point_bool = false;
     std::int64_t fraction = 0;
     // Keep exponent arithmetic bounded even for consumer-supplied large limits.
-    constexpr std::int64_t bound = 1000000000;
-    if (token.size() > static_cast<std::size_t>(bound))
+    constexpr std::int64_t BOUND = 1000000000;
+    if (token.size() > static_cast<std::size_t>(BOUND))
         return std::nullopt;
     while (!token.empty()) {
         char ch = token.front();
@@ -132,8 +132,8 @@ inline std::optional<CDecimalEvidence> decimal_evidence(std::string_view token) 
             return std::nullopt;
         auto end_ptr = token.data() + token.size();
         auto r = std::from_chars(token.data(), end_ptr, result.m_exponent);
-        if (r.ec != std::errc{} || r.ptr != end_ptr || result.m_exponent < -bound ||
-            result.m_exponent > bound)
+        if (r.ec != std::errc{} || r.ptr != end_ptr || result.m_exponent < -BOUND ||
+            result.m_exponent > BOUND)
             return std::nullopt;
     }
     auto first = result.m_digits.find_first_not_of('0');

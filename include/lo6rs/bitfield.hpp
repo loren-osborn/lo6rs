@@ -6,10 +6,10 @@ namespace lo6rs {
 namespace detail {
 // Avoid instantiating underlying_type_t for a non-enum.
 template <class T, bool = std::is_enum_v<T>> struct CBitfieldInteger {
-    using type = T;
+    using Type = T;
 };
 template <class T> struct CBitfieldInteger<T, true> {
-    using type = std::underlying_type_t<T>;
+    using Type = std::underlying_type_t<T>;
 };
 constexpr std::uint64_t bitfield_mask(std::size_t width) {
     return width == 64 ? UINT64_MAX : (std::uint64_t{1} << width) - 1;
@@ -30,10 +30,10 @@ public:
         requires(std::integral<T> || std::is_enum_v<T>)
     CBitfieldField(CName name, std::size_t offset, std::size_t width, TypedType<T> type)
         : m_member{std::move(name), offset, width, type} {
-        using I = typename detail::CBitfieldInteger<T>::type;
-        constexpr auto bits = std::numeric_limits<I>::digits + std::is_signed_v<I>;
+        using I = typename detail::CBitfieldInteger<T>::Type;
+        constexpr auto BITS = std::numeric_limits<I>::digits + std::is_signed_v<I>;
         m_member.m_name.validate();
-        if (!type || width == 0 || width > bits || width > 64 || offset >= 64 ||
+        if (!type || width == 0 || width > BITS || width > 64 || offset >= 64 ||
             width > 64 - offset)
             throw std::invalid_argument("invalid bitfield width or offset");
         if constexpr (std::is_enum_v<T>) {

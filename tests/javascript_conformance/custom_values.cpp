@@ -2,7 +2,7 @@
 
 void custom_values(CTestEngine& js) {
     CSession session;
-    session.register_value_conversion<CPoint>(
+    session.registerValueConversion<CPoint>(
         [](const CPoint& p) -> CValue { return Array{double(p.x), double(p.y)}; },
         [](const CValue& v) {
             auto& a = std::get<Array>(v);

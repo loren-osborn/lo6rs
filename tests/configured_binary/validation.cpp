@@ -2,28 +2,28 @@
 
 void tree_and_errors() {
     CTreeRoot tree;
-    tree.child = memory::make_shared<CEntry>();
-    dynamic_cast<CEntry&>(*tree.child).number = -1234;
-    tree.embedded.name = "embedded";
+    tree.m_pChild = memory::make_shared<CEntry>();
+    dynamic_cast<CEntry&>(*tree.m_pChild).m_number = -1234;
+    tree.m_embedded.m_name = "embedded";
     auto& f = default_binary_format();
     std::ostringstream out;
     f.writeTree(out, tree);
     auto bytes = out.str();
     std::istringstream in(bytes);
     auto root = std::dynamic_pointer_cast<CTreeRoot>(f.readTree(in));
-    CHECK(root && root->embedded.name == "embedded" &&
-          root->child->classInfo().name().m_programmatic == "Entry");
-    CHECK(root->child->number == -1234 && !root->empty);
+    CHECK(root && root->m_embedded.m_name == "embedded" &&
+          root->m_pChild->classInfo().name().m_programmatic == "Entry");
+    CHECK(root->m_pChild->m_number == -1234 && !root->m_pEmpty);
     THROWS(load_graph(f, bytes)); // tree/graph mode mismatch
-    tree.empty = tree.child;
+    tree.m_pEmpty = tree.m_pChild;
     std::ostringstream rejected;
     THROWS(f.writeTree(rejected, tree));
     CHECK(rejected.str().empty());
-    tree.empty.reset();
-    tree.embedded.next = dynamic_cast<CEntry*>(tree.child.get());
+    tree.m_pEmpty.reset();
+    tree.m_embedded.m_pNext = dynamic_cast<CEntry*>(tree.m_pChild.get());
     THROWS(f.writeTree(rejected, tree));
     CHECK(rejected.str().empty());
-    tree.embedded.next = nullptr;
+    tree.m_embedded.m_pNext = nullptr;
     auto packed = CCompiledBinaryFormat(CBinaryConfiguration::packed());
     std::ostringstream packed_out, old_out;
     packed.writeTree(packed_out, tree);

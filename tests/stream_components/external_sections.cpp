@@ -82,8 +82,8 @@ public:
 };
 void external_sections() {
     CRecord a, b;
-    a.next = &b;
-    b.next = &a;
+    a.m_pNext = &b;
+    b.m_pNext = &a;
     auto config = CBinaryConfiguration::dictionary();
     config.m_revision = 2;
     auto values = CStreamValueConfiguration::packed();

@@ -76,7 +76,7 @@ struct CContextualCount : CBinary {
 struct CImpliedClass : CBinary {
     static constexpr std::string_view ID = "implied-class";
     static constexpr std::string_view LABEL = "Implied class";
-    template <class B> static std::string_view declared_name(const B& base, const CContext& c) {
+    template <class B> static std::string_view declaredName(const B& base, const CContext& c) {
         if (auto i = c.m_profiles.find(&base); i != c.m_profiles.end()) {
             const auto& p = base.profile(i->second);
             if (p.m_serializedClassName)
@@ -85,9 +85,9 @@ struct CImpliedClass : CBinary {
         return base.name().m_programmatic;
     }
     template <class B>
-    static void treeClassContextWrite(std::ostream& s, std::string_view name, const B* base,
+    static void treeClassContextWrite(std::ostream& s, std::string_view name, const B* base_ptr,
                                          const CContext& c) {
-        if (!base) {
+        if (!base_ptr) {
             CBinary::stringWrite(s, name);
             return;
         }
@@ -95,7 +95,7 @@ struct CImpliedClass : CBinary {
             throw CError("missing header field scope");
         if (name.empty())
             detail::put(s, 0);
-        else if (name == declared_name(*base, c))
+        else if (name == declaredName(*base_ptr, c))
             detail::put(s, 1);
         else {
             detail::put(s, 2);
@@ -103,8 +103,8 @@ struct CImpliedClass : CBinary {
         }
     }
     template <class B>
-    static std::string treeClassContextRead(std::istream& s, const B* base, const CContext& c) {
-        if (!base)
+    static std::string treeClassContextRead(std::istream& s, const B* base_ptr, const CContext& c) {
+        if (!base_ptr)
             return CBinary::stringRead(s, c.m_maxString);
         if (!c.m_field.m_pOwner || !c.m_field.m_pProperty)
             throw CError("missing header field scope");
@@ -112,7 +112,7 @@ struct CImpliedClass : CBinary {
         case 0:
             return {};
         case 1:
-            return std::string(declared_name(*base, c));
+            return std::string(declaredName(*base_ptr, c));
         case 2:
             return CBinary::stringRead(s, c.m_maxString);
         default:

@@ -125,12 +125,12 @@ template <class F> struct CCodec<CByteBuffer, F> {
         } else {
             if (n > c.m_maxString / 2)
                 throw CError("hex blob string limit exceeded");
-            constexpr char digits[] = "0123456789abcdef";
+            constexpr char DIGITS[] = "0123456789abcdef";
             memory::String hex;
             hex.reserve(n * 2);
             for (auto b : v.m_bytes) {
-                hex.push_back(digits[b >> 4]);
-                hex.push_back(digits[b & 15]);
+                hex.push_back(DIGITS[b >> 4]);
+                hex.push_back(DIGITS[b & 15]);
             }
             CCodec<memory::String, F>::write(s, hex, c);
         }

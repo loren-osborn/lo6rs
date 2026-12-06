@@ -9,13 +9,13 @@ using namespace lo6rs::resources;
     } while (false)
 #define THROWS(...)                                                                                \
     do {                                                                                           \
-        bool caught_bool = false;                                                                       \
+        bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught_bool = true;                                                                         \
+            caught_bool = true;                                                                    \
         }                                                                                          \
-        CHECK(caught_bool);                                                                             \
+        CHECK(caught_bool);                                                                        \
     } while (false)
 struct CImageTag {
     using Dependencies = CDependencies<>;
@@ -118,7 +118,7 @@ int main() {
                 CHECK(im.count(0) == 2);
                 auto c = std::move(b);
                 CHECK(im.count(0) == 2);
-                auto invalid = b.try_set(-1, [](auto&, int, int) {});
+                auto invalid = b.trySet(-1, [](auto&, int, int) {});
                 CHECK(!invalid.m_bSuccess && invalid.m_error && invalid.m_index == -1);
                 CHECK(*c == 0 && loads == 1);
             }
@@ -201,7 +201,7 @@ int main() {
             ModelRef source(a);
             auto hold = source.borrow();
             CHECK(m.count(a) == 2 && *hold == 1);
-            CHECK(source.try_set(c, [](auto&, int, int) {}).m_bSuccess);
+            CHECK(source.trySet(c, [](auto&, int, int) {}).m_bSuccess);
             CHECK(m.count(a) == 1 && m.count(c) == 1);
             CHECK(m.purge() == 0 && *hold == 1);
             THROWS(m.erase(a));

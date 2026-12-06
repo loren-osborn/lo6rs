@@ -22,26 +22,26 @@ template <class From, class... All> consteval auto row(CDependencies<All...>) {
         contains_dependency<All>(typename From::Dependencies{})...};
 }
 template <class... Tags> consteval auto sort_tags(CDependencies<Tags...> all) {
-    constexpr auto n = sizeof...(Tags);
+    constexpr auto TAG_COUNT = sizeof...(Tags);
     static_assert((known_dependencies(all, typename Tags::Dependencies{}) && ...),
                   "missing resource list prerequisite");
-    std::array<std::array<bool, n>, n> edges{row<Tags>(all)...};
-    std::array<std::size_t, n> order{};
-    std::array<bool, n> done{};
+    std::array<std::array<bool, TAG_COUNT>, TAG_COUNT> edges{row<Tags>(all)...};
+    std::array<std::size_t, TAG_COUNT> order{};
+    std::array<bool, TAG_COUNT> done{};
     std::size_t k = 0;
-    for (; k < n; ++k) {
+    for (; k < TAG_COUNT; ++k) {
         std::size_t i = 0;
-        for (; i < n; ++i) {
+        for (; i < TAG_COUNT; ++i) {
             if (done[i])
                 continue;
             bool ready_bool = true;
-            for (std::size_t j = 0; j < n; ++j)
+            for (std::size_t j = 0; j < TAG_COUNT; ++j)
                 if (edges[i][j] && !done[j])
                     ready_bool = false;
             if (ready_bool)
                 break;
         }
-        if (i == n)
+        if (i == TAG_COUNT)
             break;
         done[i] = true;
         order[k] = i;

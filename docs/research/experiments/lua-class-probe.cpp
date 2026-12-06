@@ -153,7 +153,7 @@ struct Probe : std::enable_shared_from_this<Probe> {
             return p->retain(n);
         });
         declarations->allow_base(LuaDecision::staticClassInfo());
-        declarations->allow_type<int>("bounded", [](CSession& s, const std::optional<CValue>& v) {
+        declarations->allowType<int>("bounded", [](CSession& s, const std::optional<CValue>& v) {
             auto type = integer_type<int>(0, 100);
             return v ? integer_type<int>(0, 100, lo6rs::memory::any_cast<int>(s.decodeValue(*type, *v))) : type;
         });

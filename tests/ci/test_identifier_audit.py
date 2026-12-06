@@ -60,6 +60,18 @@ class IdentifierRules(unittest.TestCase):
         self.assertTrue(MODULE.conforms("TypeAlias", "alias"))
         self.assertFalse(MODULE.conforms("type_alias", "alias"))
 
+    def test_reviewed_exceptions_are_exact(self):
+        self.assertTrue(MODULE.reviewed_exception(
+            "include/lo6rs/memory.hpp", "CAllocator", "value_type", "alias"))
+        self.assertTrue(MODULE.reviewed_exception(
+            "tests/catalogs.cpp", "COwner", "on_m_model_changing", "method"))
+        self.assertFalse(MODULE.reviewed_exception(
+            "include/lo6rs/memory.hpp", "COther", "value_type", "alias"))
+        self.assertFalse(MODULE.reviewed_exception(
+            "tests/another.cpp", "COwner", "on_m_model_changing", "method"))
+        self.assertFalse(MODULE.reviewed_exception(
+            "include/lo6rs/memory.hpp", "CAllocator", "value_type", "field"))
+
     def test_compile_arguments(self):
         command = {"directory": "/tmp", "file": "demo.cpp",
                    "arguments": ["clang++", "-Iinclude", "-DTEST=1", "-MD", "-MF", "a.d",
@@ -85,7 +97,10 @@ class IdentifierRules(unittest.TestCase):
             root = Path(directory)
             source = root / "sample.cpp"
             db = root / "compile_commands.json"
-            source.write_text("""struct CProbe {
+            source.write_text("""static int* g_pActive;
+int* invalid_global;
+int freeFunction() { return 0; }
+struct CProbe {
     bool ready;
     bool* m_pFlag;
     static constexpr bool DEFAULT_ENABLED = true;
@@ -94,8 +109,11 @@ class IdentifierRules(unittest.TestCase):
 void sample(bool& condition, int* raw) {
     bool valid_bool = condition;
     auto* item_ptr = raw;
-    constexpr bool local_constant = true;
-    (void)valid_bool; (void)item_ptr; (void)local_constant;
+    constexpr bool
+        multiline_constant = true;
+    constexpr bool local_constant = true; bool ordinary_bool = false;
+    (void)valid_bool; (void)item_ptr; (void)local_constant; (void)ordinary_bool;
+    (void)multiline_constant;
 }
 """)
             db.write_text(json.dumps([{"directory": directory, "file": str(source),
@@ -105,11 +123,32 @@ void sample(bool& condition, int* raw) {
             with contextlib.redirect_stdout(io.StringIO()) as output, contextlib.redirect_stderr(io.StringIO()):
                 self.assertEqual(MODULE.main(args), 1)
             self.assertEqual({r["identifier"] for r in csv.DictReader(io.StringIO(output.getvalue()), delimiter="\t")},
-                             {"ready", "condition", "raw", "local_constant"})
+                             {"ready", "condition", "raw", "local_constant", "multiline_constant", "invalid_global", "freeFunction"})
             source.write_text("this is not valid C++;\n")
             with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as errors:
                 self.assertEqual(MODULE.main(args), 2)
             self.assertIn("INCOMPLETE", errors.getvalue())
+
+
+    @unittest.skipUnless(os.environ.get("LIBCLANG_PATH"), "optional libclang integration")
+    def test_reviewed_exceptions_can_be_included(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "include/lo6rs/memory.hpp"
+            source.parent.mkdir(parents=True)
+            source.write_text("struct CAllocator { using value_type = int; };\n"
+                              "struct COther { using value_type = int; };\n")
+            db = root / "compile_commands.json"
+            db.write_text(json.dumps([{"directory": directory, "file": str(source),
+                                      "arguments": ["clang++", "-std=c++20", "-x", "c++", "-c", str(source)]}]))
+            args = ["--compile-commands", str(db), "--root", directory,
+                    "--libclang", os.environ["LIBCLANG_PATH"]]
+            for include, expected in (([], {"COther"}),
+                                      (["--include-exceptions"], {"CAllocator", "COther"})):
+                with contextlib.redirect_stdout(io.StringIO()) as output, contextlib.redirect_stderr(io.StringIO()):
+                    self.assertEqual(MODULE.main(args + include), 0)
+                rows = csv.DictReader(io.StringIO(output.getvalue()), delimiter="\t")
+                self.assertEqual({r["enclosing_declaration"] for r in rows}, expected)
 
 
 if __name__ == "__main__":

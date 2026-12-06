@@ -148,9 +148,14 @@ are combined. Exit status 2 means an incomplete audit (including failed
 translation-unit parses or no selected commands). `--fail-on-findings` makes
 candidate findings exit 1. The audit checks canonical pointer/Boolean types,
 scope names, ordinary local names, method/free-function names and aliases.
-It is advisory: compile-time constant classification uses source context;
-required standard traits, external overrides, dependent templates, macro
-expansions and absent SDK configurations still need review. It never rewrites
+It is advisory: compile-time constant classification uses the declaration
+extent and source context, including multiline declarations. File-scope
+variables use the global naming rules. The narrowly reviewed standard traits,
+external ABI names, compatibility callbacks and macro aliases are suppressed
+by exact source path, semantic owner, spelling and declaration category;
+`--include-exceptions` includes those findings for review. Additional external
+overrides, dependent templates, macro expansions and absent SDK configurations
+still need review. It never rewrites
 source. The pure rule tests run in CI; set `LIBCLANG_PATH` to exercise the
 optional live compiler integration test as well.
 

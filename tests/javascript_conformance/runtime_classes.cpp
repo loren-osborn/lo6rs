@@ -82,13 +82,13 @@ void script_class_declarations() {
             return active->retain_global_callable(name);
         });
     declarations->allowBase(CNativeDecision::staticClassInfo());
-    declarations->allow_type<int>("threshold", [](CSession& s, const std::optional<CValue>& initial) {
+    declarations->allowType<int>("threshold", [](CSession& s, const std::optional<CValue>& initial) {
         auto type = integer_type<int>(0, 100);
         return initial ? integer_type<int>(
                              0, 100, lo6rs::memory::any_cast<int>(s.decodeValue(*type, *initial)))
                        : type;
     });
-    declarations->allow_type<bool>("boolean", [](CSession& s, const std::optional<CValue>& initial) {
+    declarations->allowType<bool>("boolean", [](CSession& s, const std::optional<CValue>& initial) {
         return initial ? boolean_type(lo6rs::memory::any_cast<bool>(
                              s.decodeValue(*boolean_type(), *initial)))
                        : boolean_type();

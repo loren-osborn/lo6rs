@@ -9,7 +9,7 @@
 // OPTIONAL is an internal dispatch choice: explicit callbacks must exist;
 // the historical token-pasted callback is optional.
 #define LO6RS_DETAIL_RESOURCE_SET_HOOK(OWNER, MEMBER, VALUE, CALLBACK, OPTIONAL) \
-    ((OWNER)->MEMBER.try_set((VALUE), [owner_ptr = (OWNER)]<class R>( \
+    ((OWNER)->MEMBER.trySet((VALUE), [owner_ptr = (OWNER)]<class R>( \
                                           const R& ref, std::int32_t old, std::int32_t next) { \
         [&]<class Owner>(Owner* target_ptr) { \
             if constexpr (OPTIONAL) { \

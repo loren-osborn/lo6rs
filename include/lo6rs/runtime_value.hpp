@@ -16,7 +16,7 @@ class CRuntimeValue {
         if (!detail::valid_owned_value_layout(type))
             throw std::invalid_argument("unsupported runtime value type");
     }
-    template <class Construct> void initialize_with(Construct construct) {
+    template <class Construct> void initializeWith(Construct construct) {
         m_pStorage = memory::allocate(m_pType->size(), m_pType->alignment());
         try {
             construct(m_pStorage);
@@ -27,7 +27,7 @@ class CRuntimeValue {
         }
     }
     void initialize(const memory::any& value) {
-        initialize_with([&](void* p_ptr) { m_pType->constructOwnedValue(p_ptr, value); });
+        initializeWith([&](void* p_ptr) { m_pType->constructOwnedValue(p_ptr, value); });
     }
     void clear() noexcept {
         if (m_pStorage) {
@@ -39,7 +39,7 @@ class CRuntimeValue {
 public:
     explicit CRuntimeValue(TypePtr type_ptr) : m_pType(std::move(type_ptr)) {
         check(m_pType);
-        initialize_with([&](void* p_ptr) { m_pType->constructDefaultOwnedValue(p_ptr); });
+        initializeWith([&](void* p_ptr) { m_pType->constructDefaultOwnedValue(p_ptr); });
     }
     CRuntimeValue(TypePtr type_ptr, const memory::any& value) : m_pType(std::move(type_ptr)) {
         check(m_pType);
@@ -47,7 +47,7 @@ public:
     }
     CRuntimeValue(const CRuntimeValue& other) : m_pType(other.m_pType) {
         if (other)
-            initialize_with(
+            initializeWith(
                 [&](void* p_ptr) { m_pType->copyConstructOwnedValue(p_ptr, other.address()); });
     }
     CRuntimeValue(CRuntimeValue&& other) noexcept

@@ -127,7 +127,7 @@ int main() {
         auto token = js.bind(s);
         js.set(token, "origin", scripting::Array{7.0, 8.0});
         CHECK(s.origin == CPoint2<int>{7, 8});
-        js.register_value_conversion<CString>(
+        js.registerValueConversion<CString>(
             [](const CString& v) -> scripting::CValue {
                 return v.c_str() ? scripting::CValue(std::string(v.c_str()))
                                  : scripting::CValue(std::monostate{});

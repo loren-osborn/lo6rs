@@ -103,9 +103,9 @@ public:
     /// Register paired converters for otherwise unsupported native value types.
     template <class T>
         requires std::copy_constructible<T>
-    void register_value_conversion(std::function<CValue(const T&)> to_script,
+    void registerValueConversion(std::function<CValue(const T&)> to_script,
                                    std::function<T(const CValue&)> from_script) {
-        m_conversions.register_value_conversion<T>(std::move(to_script), std::move(from_script));
+        m_conversions.registerValueConversion<T>(std::move(to_script), std::move(from_script));
     }
     std::vector<std::string> genericKeys(CObjectToken t) const {
         std::vector<std::string> keys;

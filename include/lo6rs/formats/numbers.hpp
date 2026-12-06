@@ -99,8 +99,8 @@ template <std::unsigned_integral U> void var_write(std::ostream& s, U v) {
 }
 template <std::unsigned_integral U> U var_read(std::istream& s) {
     U v{};
-    constexpr unsigned bits = std::numeric_limits<U>::digits;
-    for (unsigned shift = 0; shift < bits; shift += 7) {
+    constexpr unsigned BITS = std::numeric_limits<U>::digits;
+    for (unsigned shift = 0; shift < BITS; shift += 7) {
         auto b = static_cast<unsigned char>(get(s));
         auto chunk = static_cast<U>(b & 127);
         if (chunk > (std::numeric_limits<U>::max() >> shift))

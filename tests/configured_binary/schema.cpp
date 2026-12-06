@@ -2,16 +2,16 @@
 
 void graph_and_schema() {
     CEntry a, b;
-    a.next = &b;
-    b.next = &a;
-    b.number = -8;
-    a.words.push_back("last");
+    a.m_pNext = &b;
+    b.m_pNext = &a;
+    b.m_number = -8;
+    a.m_words.push_back("last");
     const auto& f = default_binary_format();
     CContext counted;
     counted.select(CEntry::staticClassInfo(), "counted");
-    CEntry::getter_calls = 0;
+    CEntry::sm_getterCalls = 0;
     auto bytes = graph_bytes(f, a, counted);
-    CHECK(CEntry::getter_calls == 2); // exactly once per object's selected property
+    CHECK(CEntry::sm_getterCalls == 2); // exactly once per object's selected property
     auto info = inspect(f, bytes);
     CHECK(info.m_classes.size() == 3);
     CHECK(info.m_classes[1].m_name == "Base" && info.m_classes[2].m_name == "Entry");
@@ -40,15 +40,15 @@ void graph_and_schema() {
     old.select(CEntry::staticClassInfo(), "old");
     auto old_bytes = graph_bytes(f, a, old);
     auto new_graph = load_graph(f, old_bytes);
-    CHECK(dynamic_cast<CEntry&>(new_graph.root()).words ==
-          CEntry{}.words); // new field retains default
+    CHECK(dynamic_cast<CEntry&>(new_graph.root()).m_words ==
+          CEntry{}.m_words); // new field retains default
     THROWS(load_graph(exact, old_bytes));
     THROWS(load_graph(f, bytes, old));
     old.m_unknownFields = UnknownFieldPolicy::PRESERVE;
     THROWS(load_graph(f, bytes, old)); // this omitted-field profile is not recoverable
     old.m_unknownFields = UnknownFieldPolicy::IGNORE;
     auto ignored = load_graph(f, bytes, old);
-    CHECK(dynamic_cast<CEntry&>(ignored.root()).words == CEntry{}.words);
+    CHECK(dynamic_cast<CEntry&>(ignored.root()).m_words == CEntry{}.m_words);
     CContext wrong;
     wrong.select(CEntry::staticClassInfo(), "wrong");
     THROWS(load_graph(f, bytes, wrong));
@@ -67,9 +67,9 @@ void graph_and_schema() {
 }
 void independent_field_boundaries() {
     CEntry a, b;
-    a.next = &b;
-    b.next = &a;
-    a.words = {"semi;colon", "back\\slash", std::string("a\0b", 3)};
+    a.m_pNext = &b;
+    b.m_pNext = &a;
+    a.m_words = {"semi;colon", "back\\slash", std::string("a\0b", 3)};
     auto cfg = CBinaryConfiguration::dictionary();
     cfg.m_revision = 2;
     cfg.m_pCollectionComponent = marked_collection('[', '+', ']');
@@ -84,8 +84,8 @@ void independent_field_boundaries() {
     old.m_unknownFields = UnknownFieldPolicy::IGNORE;
     g = load_graph(f, bytes, old);
     auto& restored = dynamic_cast<CEntry&>(g.root());
-    CHECK(restored.words == CEntry{}.words && restored.name == a.name &&
-          restored.next->next == &restored);
+    CHECK(restored.m_words == CEntry{}.m_words && restored.m_name == a.m_name &&
+          restored.m_pNext->m_pNext == &restored);
     THROWS(load_graph(default_binary_format(), bytes));
     cfg.m_revision = 1;
     THROWS(CCompiledBinaryFormat(cfg));

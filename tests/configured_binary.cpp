@@ -10,7 +10,7 @@ int main() {
         recover_known_tree_fields();
         recover_known_graph_fields();
         recover_bounded_objects_and_forests();
-        dynamicProperties();
+        dynamic_properties();
         std::cout << "configured binary: PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

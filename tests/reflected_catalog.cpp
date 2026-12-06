@@ -112,14 +112,14 @@ int main() {
         auto& c = catalog();
         c.append({"a", "A"}, [] {
             auto n = std::make_unique<CTestNode>();
-            n->direct.try_set(1, [](auto&, auto, auto) {});
+            n->direct.trySet(1, [](auto&, auto, auto) {});
             n->more.emplace_back(1);
             n->nested.link.emplace(1);
             return n;
         });
         c.append({"b", "B"}, [] {
             auto n = std::make_unique<CTestNode>();
-            n->direct.try_set(0, [](auto&, auto, auto) {});
+            n->direct.trySet(0, [](auto&, auto, auto) {});
             return n;
         });
         c.seal();

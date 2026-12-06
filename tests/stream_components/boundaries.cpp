@@ -149,12 +149,12 @@ void boundaries() {
     bin.m_valueComponents = config;
     CCompiledBinaryFormat custom(bin);
     CRecord a, b;
-    a.next = &b;
-    b.next = &a;
+    a.m_pNext = &b;
+    b.m_pNext = &a;
     std::stringstream document;
     custom.writeGraph(document, a);
     auto graph = custom.readGraphStrict(document);
     auto& r = dynamic_cast<CRecord&>(graph.root());
-    CHECK(r.words == a.words && r.samples == a.samples && r.number == a.number &&
-          r.next->next == &r);
+    CHECK(r.m_words == a.m_words && r.m_samples == a.m_samples && r.m_number == a.m_number &&
+          r.m_pNext->m_pNext == &r);
 }

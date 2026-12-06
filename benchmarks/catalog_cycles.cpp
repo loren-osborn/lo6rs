@@ -14,22 +14,22 @@ using Catalog = StaticResourceList<CPayload, CTag>;
 Catalog& catalog();
 using Ref = CResourceIndex<catalog, true, CTag>;
 struct CPayload {
-    Ref next;
-    explicit CPayload(std::int32_t i) : next(i) {}
+    Ref m_next;
+    explicit CPayload(std::int32_t i) : m_next(i) {}
 };
 Catalog& catalog() {
     static Catalog c({"bench_cycles", "Cycle Benchmark"},
                      [](const CPayload& p, const Catalog::Visit& visit) {
-                         if (p.next)
-                             visit(p.next.index());
+                         if (p.m_next)
+                             visit(p.m_next.index());
                      });
     return c;
 }
-int main(int argc, char** argv) {
+int main(int argc, char** argv_ptr) {
     try {
-        auto n = argc > 1 ? std::stoull(argv[1]) : 100000;
-        auto k = argc > 2 ? std::stoull(argv[2]) : 32;
-        auto repetitions = argc > 3 ? std::stoull(argv[3]) : 200;
+        auto n = argc > 1 ? std::stoull(argv_ptr[1]) : 100000;
+        auto k = argc > 2 ? std::stoull(argv_ptr[2]) : 32;
+        auto repetitions = argc > 3 ? std::stoull(argv_ptr[3]) : 200;
         if (!n || n > 1000000 || k > n || !repetitions || repetitions > 100000)
             throw std::invalid_argument(
                 "use 1..1000000 entries, 0..entries residents, 1..100000 repetitions");

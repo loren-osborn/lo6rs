@@ -73,14 +73,14 @@ struct CHost {
         m_declarations.allowBase(CActor::staticClassInfo(), [](const CClassInfo& info) {
             return std::make_unique<CBridge>(info);
         });
-        m_declarations.allow_type<int>(
+        m_declarations.allowType<int>(
             "bounded", [](CSession& s, const std::optional<CValue>& initial) {
                 auto type = integer_type<int>(0, 100);
                 return initial ? integer_type<int>(
                                      0, 100, memory::any_cast<int>(s.decodeValue(*type, *initial)))
                                : type;
             });
-        m_pSession->register_value_conversion<CTag>(
+        m_pSession->registerValueConversion<CTag>(
             [](const CTag& t) -> CValue { return static_cast<double>(t.m_code); },
             [](const CValue& v) -> CTag {
                 if (std::get<double>(v) != 42.0)

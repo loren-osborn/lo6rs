@@ -7,7 +7,7 @@
 
 namespace lo6rs::editor {
 template <class Edit>
-inline void CSession::modify_path(std::string_view name, std::span<const std::size_t> path,
+inline void CSession::modifyPath(std::string_view name, std::span<const std::size_t> path,
                                  const Edit& edit) {
     (void)selected();
     auto p = reflected(name);
@@ -64,7 +64,7 @@ inline void CSession::renameMapKey(std::string_view n, const memory::any& old_ke
 
 inline void CSession::editPath(std::string_view n, std::span<const std::size_t> path,
                                const memory::any& next) {
-    modify_path(n, path,
+    modifyPath(n, path,
                 [&](const CType& type, const memory::any&) { return type.copyBoxed(next); });
 }
 
@@ -79,7 +79,7 @@ inline void CSession::editElement(std::string_view n, std::size_t index, const m
 
 inline void CSession::insertPath(std::string_view n, std::span<const std::size_t> path,
                                  std::size_t index, const memory::any& next) {
-    modify_path(n, path, [&](const CType& type, const memory::any& value) {
+    modifyPath(n, path, [&](const CType& type, const memory::any& value) {
         auto items = type.elements(value);
         if (index > items.size())
             throw std::out_of_range("collection index");
@@ -95,7 +95,7 @@ inline void CSession::insertPath(std::string_view n, std::initializer_list<std::
 
 inline void CSession::erasePath(std::string_view n, std::span<const std::size_t> path,
                                 std::size_t index) {
-    modify_path(n, path, [&](const CType& type, const memory::any& value) {
+    modifyPath(n, path, [&](const CType& type, const memory::any& value) {
         auto items = type.elements(value);
         if (index >= items.size())
             throw std::out_of_range("collection index");

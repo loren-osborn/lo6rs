@@ -47,7 +47,7 @@ public:
     // members still require LO6RS_RESOURCE_PROPERTY's owner-aware setter.
     void restoreValue(void* p_ptr, const memory::any& a) const override {
         auto& value = memory::any_cast<const Ref&>(a);
-        require_resource_change(static_cast<Ref*>(p_ptr)->try_set(value, [](auto&, auto, auto) {}));
+        require_resource_change(static_cast<Ref*>(p_ptr)->trySet(value, [](auto&, auto, auto) {}));
     }
     void assignValue(void* p_ptr, const memory::any& a) const override {
         validate(&memory::any_cast<const Ref&>(a));
