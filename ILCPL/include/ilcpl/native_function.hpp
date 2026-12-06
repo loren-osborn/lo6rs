@@ -5,6 +5,7 @@
 
 #include <array>
 #include <compare>
+#include <functional>
 #include <tuple>
 #include <utility>
 
@@ -160,6 +161,37 @@ template <class T> CArgumentMatch assess(const BoundaryValue& value, CConversion
 
 } // namespace function_detail
 
+/// Assess a direct native value without executing a callable. External
+/// transports use the identical scoring policy as ILCPL's native binders.
+template <class T>
+[[nodiscard]] CArgumentMatch assess_direct_argument(const BoundaryValue& value,
+                                                      CConversionPolicy policy = {}) {
+    static_assert(function_detail::DIRECT_TYPE<T>);
+    return function_detail::assess<T>(value, policy);
+}
+
+/// Invoke an already-prepared native callable. Holders expose get() and own
+/// or borrow the exact native arguments for the duration of the invocation.
+/// Application adapters may retain their own storage and validation rules.
+/// Unlike the neutral BoundaryValue API, this typed seam preserves native
+/// reference results and propagates exceptions to the calling adapter.
+template <class Callable, class Tuple>
+decltype(auto) invoke_prepared(Callable&& callable, Tuple& prepared) {
+    return std::apply([&](auto&... holders) -> decltype(auto) {
+        return std::invoke(std::forward<Callable>(callable), holders.get()...);
+    }, prepared);
+}
+
+/// Runtime-selected member pointers use the same prepared-call path, without
+/// requiring a compile-time non-type template argument or an owning handle.
+template <class Method, class Receiver, class Tuple>
+decltype(auto) invoke_prepared_member(Method method, Receiver& receiver, Tuple& prepared) {
+    static_assert(std::is_member_function_pointer_v<Method>);
+    return invoke_prepared([&](auto&&... args) -> decltype(auto) {
+        return std::invoke(method, receiver, std::forward<decltype(args)>(args)...);
+    }, prepared);
+}
+
 namespace object_call_detail {
 
 // Direct primitives use the existing conversion machinery. Native references,
@@ -310,7 +342,7 @@ CInvocationResult call(Callable&& callable, [[maybe_unused]] std::span<const Bou
         ...);
     if (!result)
         return result;
-    return std::forward<Callable>(callable)(std::get<I>(prepared).get()...);
+    return invoke_prepared(std::forward<Callable>(callable), prepared);
 }
 
 template <class... Args, class Callable>

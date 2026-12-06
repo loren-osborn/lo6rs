@@ -3,6 +3,7 @@
 #include <ilcpl/native_function.hpp>
 
 #include <functional>
+#include <exception>
 
 namespace ilcpl {
 
@@ -82,6 +83,8 @@ namespace callable_detail {
 class CTarget {
 public:
     virtual ~CTarget() = default;
+    // BoundaryValue targets have no application-specific transport signature.
+    virtual std::optional<CTypeId> adaptedSignature() const noexcept { return {}; }
     virtual CInvocationResult invoke(std::span<const BoundaryValue>, std::pmr::memory_resource*) = 0;
 };
 template <class F> class CTargetModel final : public CTarget {
@@ -92,6 +95,34 @@ public:
         return std::invoke(m_callable, arguments, resource_ptr);
     }
 
+private:
+    F m_callable;
+};
+// Exact typed transport extension: an adapter is still a retained callable
+// identity, but is deliberately not callable via the BoundaryValue ABI.
+template <class Signature> class CAdaptedTarget;
+template <class R, class... Args> class CAdaptedTarget<R(Args...)> : public CTarget {
+public:
+    std::optional<CTypeId> adaptedSignature() const noexcept final {
+        return type_id<R(Args...)>();
+    }
+    CInvocationResult invoke(std::span<const BoundaryValue>, std::pmr::memory_resource*) final {
+        return {{}, InvocationError::INVALID_CALLABLE, {}, ConversionError::NONE};
+    }
+    virtual R invokeAdapted(Args... args) = 0;
+};
+template <class Signature, class F> class CAdaptedTargetModel;
+template <class R, class... Args, class F>
+class CAdaptedTargetModel<R(Args...), F> final : public CAdaptedTarget<R(Args...)> {
+public:
+    template <class U> explicit CAdaptedTargetModel(U&& callable)
+        : m_callable(std::forward<U>(callable)) {}
+    R invokeAdapted(Args... args) override {
+        if constexpr (std::is_void_v<R>)
+            (void)std::invoke(m_callable, std::forward<Args>(args)...);
+        else
+            return std::invoke(m_callable, std::forward<Args>(args)...);
+    }
 private:
     F m_callable;
 };
@@ -140,6 +171,60 @@ invoke_callable(const CCallableHandle& callable, std::span<const BoundaryValue> 
     return target_ptr->invoke(arguments, resource_ptr);
 #endif
 }
+
+/// Exact typed transport for application adapters with their own argument,
+/// result and error conventions. Uses the same retained CCallableHandle and
+/// directory as BoundaryValue callables, without exposing an unchecked cast.
+/// A neutral call to this handle returns INVALID_CALLABLE. A mismatched
+/// signature cannot be reconstructed. Adapter exceptions propagate unchanged;
+/// the adapter owns error translation at its language boundary.
+template <class Signature> class CAdaptedCallable;
+template <class R, class... Args> class CAdaptedCallable<R(Args...)> {
+public:
+    template <class F>
+        requires (std::is_invocable_r_v<R, F&, Args...> &&
+                  (!std::is_reference_v<R> ||
+                   (std::is_reference_v<std::invoke_result_t<F&, Args...>> &&
+                    std::is_convertible_v<std::add_pointer_t<std::remove_reference_t<std::invoke_result_t<F&, Args...>>>,
+                                          std::add_pointer_t<std::remove_reference_t<R>>>)))
+    [[nodiscard]] static std::optional<CAdaptedCallable>
+    bind(F&& callable, std::pmr::memory_resource* resource_ptr = std::pmr::get_default_resource()) {
+        using Stored = std::decay_t<F>;
+        if constexpr (std::is_pointer_v<Stored> || std::is_member_pointer_v<Stored> ||
+                      std::same_as<Stored, std::function<R(Args...)>>)
+            if (!callable)
+                return {};
+        using Model = callable_detail::CAdaptedTargetModel<R(Args...), Stored>;
+        auto handle = callable_detail::CAccess::create(std::allocate_shared<Model>(
+            std::pmr::polymorphic_allocator<Model>(resource_ptr), std::forward<F>(callable)));
+        return fromHandle(std::move(handle));
+    }
+    [[nodiscard]] static std::optional<CAdaptedCallable> fromHandle(CCallableHandle handle) noexcept {
+        const auto target_ptr = callable_detail::CAccess::target(handle);
+        if (!target_ptr || target_ptr->adaptedSignature() != type_id<R(Args...)>())
+            return {};
+        return CAdaptedCallable(std::move(handle));
+    }
+    [[nodiscard]] const CCallableHandle& handle() const noexcept { return m_handle; }
+    /// Invoke a successfully bound/reconstructed, non-moved-from adapter.
+    /// The local target retains the closure even if its directory entry changes.
+    R operator()(Args... args) const {
+        auto target_ptr = callable_detail::CAccess::target(m_handle);
+        if (!target_ptr) {
+#if defined(__cpp_exceptions) || defined(_CPPUNWIND)
+            throw std::bad_function_call();
+#else
+            std::terminate();
+#endif
+        }
+        using Target = callable_detail::CAdaptedTarget<R(Args...)>;
+        // fromHandle checked this exact signature before constructing the wrapper.
+        return static_cast<Target&>(*target_ptr).invokeAdapted(std::forward<Args>(args)...);
+    }
+private:
+    explicit CAdaptedCallable(CCallableHandle handle) noexcept : m_handle(std::move(handle)) {}
+    CCallableHandle m_handle;
+};
 
 /// Binding-owned name table. Lookup is late-bound and collision-safe; retained
 /// references continue to invoke the original closure after replacement.

@@ -29,6 +29,10 @@ static int run_callback(CCallableHandle callback, int n) {
     const auto converted = convert<int>(*result.m_value);
     return converted ? *converted.m_value : -2;
 }
+template <class F>
+concept SafeAdaptedReference = requires(F fn) { CAdaptedCallable<const int&()>::bind(fn); };
+static_assert(!SafeAdaptedReference<decltype([] { return 1; })>);
+static_assert(SafeAdaptedReference<decltype([]() -> const int& { static const int VALUE = 1; return VALUE; })>);
 int main() {
     CTypeCatalog types;
     CCallableDirectory functions;
@@ -146,7 +150,42 @@ int main() {
     rebind = {};
     auto self = CScriptFunction<int()>::bindNamed(types, functions, "self");
     ILCPL_TEST_CHECK(self.invoke().m_value == 1 && self.invoke().m_value == 9);
+    // The same callable registry can retain exact, application-owned argument
+    // and result transports without requiring those types in BoundaryValue.
+    using Adapted = CAdaptedCallable<int(int&)>;
+    auto adapted = Adapted::bind([count_ptr = std::make_unique<int>(0)](int& value) {
+        value += ++*count_ptr;
+        return value;
+    });
+    ILCPL_TEST_CHECK(adapted);
+    ILCPL_TEST_CHECK(functions.set("adapted", adapted->handle()));
+    auto copy = Adapted::fromHandle(functions.find("adapted"));
+    ILCPL_TEST_CHECK(copy && copy->handle().id() == adapted->handle().id());
+    ILCPL_TEST_CHECK(!CAdaptedCallable<int(int)>::fromHandle(adapted->handle()));
+    ILCPL_TEST_CHECK(!Adapted::fromHandle(first) && !Adapted::fromHandle({}));
+    ILCPL_TEST_CHECK(invoke_callable(adapted->handle(), {}).m_error == InvocationError::INVALID_CALLABLE);
+    int value = 3;
+    ILCPL_TEST_CHECK((*adapted)(value) == 4 && value == 4);
+    adapted.reset();
+    ILCPL_TEST_CHECK(functions.remove("adapted"));
+    ILCPL_TEST_CHECK((*copy)(value) == 6 && value == 6);
+    auto reference = CAdaptedCallable<int&(int&)>::bind([](int& item) -> int& { return item; });
+    ILCPL_TEST_CHECK(reference && &(*reference)(value) == &value);
+    auto nothing = CAdaptedCallable<void(int&)>::bind([](int& item) { ++item; });
+    ILCPL_TEST_CHECK(nothing);
+    (*nothing)(value);
+    ILCPL_TEST_CHECK(value == 7);
+    auto discarded = CAdaptedCallable<void()>::bind([&] { return ++value; });
+    ILCPL_TEST_CHECK(discarded);
+    (*discarded)();
+    ILCPL_TEST_CHECK(value == 8);
+    ILCPL_TEST_CHECK(!CAdaptedCallable<int()>::bind(static_cast<int(*)()>(nullptr)));
+    ILCPL_TEST_CHECK(!CAdaptedCallable<int()>::bind(std::function<int()>{}));
 #if defined(__cpp_exceptions) || defined(_CPPUNWIND)
+    auto adapted_throw = CAdaptedCallable<void()>::bind([] { throw 7; });
+    bool caught_bool = false;
+    try { (*adapted_throw)(); } catch (int error) { caught_bool = error == 7; }
+    ILCPL_TEST_CHECK(caught_bool);
     auto throws = make_callable([](std::span<const BoundaryValue>,
                                    std::pmr::memory_resource*) -> CInvocationResult { throw 7; });
     ILCPL_TEST_CHECK(CScriptFunction<int()>::bind(types, throws).invoke().m_error ==

@@ -38,15 +38,17 @@ struct COverloadResolution {
     }
 };
 
-namespace overload_detail {
-struct CViableCandidate {
+/// A viable candidate assessed by a language/application adapter. Scores
+/// correspond to the same supplied arguments (and optional receiver) in order.
+struct CAssessedCandidate {
     std::size_t m_index;
     std::pmr::vector<CArgumentScore> m_scores;
 };
 
+namespace overload_detail {
 // A better overload is no worse for every supplied argument and strictly
 // better for at least one. Defaults are checked, but do not break ties.
-inline bool dominates(const CViableCandidate& left, const CViableCandidate& right) noexcept {
+inline bool dominates(const CAssessedCandidate& left, const CAssessedCandidate& right) noexcept {
     bool better_bool = false;
     for (std::size_t i = 0; i < left.m_scores.size(); ++i) {
         if (left.m_scores[i] > right.m_scores[i])
@@ -63,6 +65,49 @@ inline BoundaryValue copy_value(const BoundaryValue& value, std::pmr::memory_res
 }
 } // namespace overload_detail
 
+/// Rank already-assessed candidates using the same Pareto rule as native
+/// function and member overloads. Application-specific transports can assess
+/// their own values without duplicating the resolution policy. All candidates
+/// must have the same score count; an incompatible score rejects that candidate.
+[[nodiscard]] inline COverloadResolution
+rank_assessed_overloads(std::span<const CAssessedCandidate> candidates,
+                        std::pmr::memory_resource* resource_ptr = std::pmr::get_default_resource()) {
+    COverloadResolution result(resource_ptr);
+    std::pmr::vector<const CAssessedCandidate*> viable(resource_ptr);
+    for (const auto& candidate : candidates) {
+        if (candidate.m_scores.size() != candidates.front().m_scores.size()) {
+            result.m_rejected.push_back({candidate.m_index, InvocationError::WRONG_ARITY, {}});
+            continue;
+        }
+        bool valid_bool = true;
+        for (const auto& score : candidate.m_scores)
+            if (score.m_rank == ConversionRank::INCOMPATIBLE) {
+                valid_bool = false;
+                break;
+            }
+        if (valid_bool)
+            viable.push_back(&candidate);
+        else
+            result.m_rejected.push_back({candidate.m_index, InvocationError::ARGUMENT_CONVERSION, {}});
+    }
+    for (const auto* candidate_ptr : viable) {
+        bool dominated_bool = false;
+        for (const auto* other_ptr : viable) {
+            if (overload_detail::dominates(*other_ptr, *candidate_ptr)) {
+                dominated_bool = true;
+                break;
+            }
+        }
+        if (!dominated_bool)
+            result.m_bestCandidates.push_back(candidate_ptr->m_index);
+    }
+    if (result.m_bestCandidates.empty())
+        result.m_error = InvocationError::NO_VIABLE_OVERLOAD;
+    else if (result.m_bestCandidates.size() != 1)
+        result.m_error = InvocationError::AMBIGUOUS_OVERLOAD;
+    return result;
+}
+
 /// Assess candidates without executing any registered function. The candidate
 /// indices refer to the supplied span. A result with multiple undominated
 /// candidates is ambiguous, regardless of registration order or return type.
@@ -73,7 +118,7 @@ resolve_candidates(std::span<const Candidate> candidates, std::span<const Bounda
                    CConversionPolicy policy, std::pmr::memory_resource* resource_ptr,
                    ReceiverMatch receiver_match) {
     COverloadResolution result(resource_ptr);
-    std::pmr::vector<overload_detail::CViableCandidate> viable(resource_ptr);
+    std::pmr::vector<CAssessedCandidate> viable(resource_ptr);
     for (std::size_t c = 0; c < candidates.size(); ++c) {
         const auto& candidate = candidates[c];
         const auto count = candidate.m_function.signature().m_parameters.size();
@@ -82,7 +127,7 @@ resolve_candidates(std::span<const Candidate> candidates, std::span<const Bounda
             result.m_rejected.push_back({c, InvocationError::WRONG_ARITY, {}});
             continue;
         }
-        overload_detail::CViableCandidate current{c, std::pmr::vector<CArgumentScore>(resource_ptr)};
+        CAssessedCandidate current{c, std::pmr::vector<CArgumentScore>(resource_ptr)};
         current.m_scores.reserve(arguments.size());
         if (const auto receiver = receiver_match(candidate)) {
             if (!*receiver) {
@@ -110,21 +155,9 @@ resolve_candidates(std::span<const Candidate> candidates, std::span<const Bounda
         if (valid_bool)
             viable.push_back(std::move(current));
     }
-    for (const auto& candidate : viable) {
-        bool dominated_bool = false;
-        for (const auto& other : viable) {
-            if (overload_detail::dominates(other, candidate)) {
-                dominated_bool = true;
-                break;
-            }
-        }
-        if (!dominated_bool)
-            result.m_bestCandidates.push_back(candidate.m_index);
-    }
-    if (result.m_bestCandidates.empty())
-        result.m_error = InvocationError::NO_VIABLE_OVERLOAD;
-    else if (result.m_bestCandidates.size() != 1)
-        result.m_error = InvocationError::AMBIGUOUS_OVERLOAD;
+    auto ranked = rank_assessed_overloads(viable, resource_ptr);
+    result.m_bestCandidates = std::move(ranked.m_bestCandidates);
+    result.m_error = ranked.m_error;
     return result;
 }
 

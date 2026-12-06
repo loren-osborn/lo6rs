@@ -106,3 +106,18 @@ The API is intentionally incremental; no attempt has been made to dynamically
 construct arbitrary function signatures or to expose arbitrary unregistered
 functions. The initial test suite uses only application-provided functions
 compiled into the test executable.
+
+## Prepared application-adapter calls
+
+An application with its own checked argument holders can use
+`invoke_prepared(callable, tuple)` or
+`invoke_prepared_member(member_pointer, receiver, tuple)`. Every holder must
+provide `get()` yielding the exact native argument and keep its storage valid
+through the call. The member pointer may be selected at registration time;
+compile-time NTTP binding is not required for this path. These operations
+preserve the native return category (including references and void). They do
+not translate errors or validate unprepared inputs: those responsibilities
+belong to the adapter. Native exceptions propagate to its boundary. The standard
+native binders also use the prepared-call path. `assess_direct_argument<T>`
+exposes the same direct-value score calculation used by those binders, without
+executing a native method. LO6RS uses these APIs for its application transport.

@@ -88,6 +88,31 @@ int main() {
         registry.collect();
         ILCPL_TEST_CHECK(destroyed == 4);
     }
+    // Guarded borrowed objects expire without a manual invalidation call.
+    // The guard never owns the object, and an address reused by a new lifetime
+    // receives a fresh identity rather than reviving expired handles.
+    {
+        int item = 9;
+        auto lifetime_ptr = std::make_shared<int>(0);
+        auto guarded = registry.borrowGuarded(item, lifetime_ptr);
+        auto constant = registry.borrowGuarded(std::as_const(item), lifetime_ptr);
+        ILCPL_TEST_CHECK(guarded && constant && guarded.id() == constant.id());
+        ILCPL_TEST_CHECK(guarded.get<int>() == &item && !constant.get<int>());
+        auto unrelated_ptr = std::make_shared<int>(0);
+        ILCPL_TEST_CHECK(!registry.borrowGuarded(item, unrelated_ptr));
+        ILCPL_TEST_CHECK(!registry.borrow(item));
+        auto dependent = registry.alias(guarded, destroyed);
+        ILCPL_TEST_CHECK(dependent && dependent.get<int>() == &destroyed);
+        std::weak_ptr<const void> expired_lifetime = lifetime_ptr;
+        lifetime_ptr.reset();
+        ILCPL_TEST_CHECK(!guarded && !constant && !dependent);
+        ILCPL_TEST_CHECK(!registry.findRegistered(item));
+        ILCPL_TEST_CHECK(!registry.borrowGuarded(item, expired_lifetime));
+        auto fresh = registry.borrowGuarded(item, unrelated_ptr);
+        ILCPL_TEST_CHECK(fresh && fresh.id() != guarded.id());
+        registry.collect();
+        ILCPL_TEST_CHECK(fresh.get<int>() == &item && !guarded.get<int>());
+    }
     ILCPL_TEST_CHECK(!registry.share(std::shared_ptr<CItem>{}));
     ILCPL_TEST_CHECK(!second.invalidate(CObjectHandle{}));
     CObjectHandle expired;

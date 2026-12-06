@@ -105,3 +105,17 @@ Enum descriptors, object/reference arguments, member receivers, named argument
 metadata, user-defined conversions and language-level proxies will be integrated
 as later milestones require them. Duplicate parameter signatures in a supplied
 candidate span are ambiguous rather than distinguished by their return types.
+
+## Application-adapter candidates
+
+`CAssessedCandidate` holds a caller-defined candidate index and scores for the
+same supplied arguments, including the receiver if applicable. The adapter
+checks arity/defaults and assesses its own transport. Pass the rows to
+`rank_assessed_overloads` for the same Pareto comparison used by ILCPL's own
+binders. Incompatible scores reject that candidate; unequal score counts are
+rejected as wrong arity relative to the first row. Candidate indices are
+returned unchanged; they should uniquely identify the adapter's candidates.
+The function does not execute a candidate or assess semantic constraints.
+Empty candidate sets fail, ties are ambiguous, and default arguments do not
+supply extra ranking scores. The adapter must prepare and invoke only the
+unique winner; a subsequent failure must not retry a losing candidate.

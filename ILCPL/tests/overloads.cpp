@@ -98,6 +98,21 @@ static bool result_is(const COverloadCallResult& result, int value) {
 }
 
 int main() {
+    // Adapter candidates share the same dominance policy, including ties,
+    // independent candidate identities and rejection of malformed score rows.
+    using enum ConversionRank;
+    std::array assessed{
+        CAssessedCandidate{42, {{PREFERRED}, {LOSSLESS}}},
+        CAssessedCandidate{17, {{LOSSLESS}, {PREFERRED}}},
+        CAssessedCandidate{19, {{INCOMPATIBLE}, {PREFERRED}}},
+        CAssessedCandidate{20, {{PREFERRED}}}};
+    auto ranked = rank_assessed_overloads(assessed);
+    ILCPL_TEST_CHECK(ranked.m_error == InvocationError::AMBIGUOUS_OVERLOAD);
+    ILCPL_TEST_CHECK(ranked.m_bestCandidates.size() == 2 && ranked.m_rejected.size() == 2);
+    assessed[1].m_scores[0] = {PREFERRED};
+    ranked = rank_assessed_overloads(assessed);
+    ILCPL_TEST_CHECK(ranked.selected() == 17);
+    ILCPL_TEST_CHECK(rank_assessed_overloads({}).m_error == InvocationError::NO_VIABLE_OVERLOAD);
     CTypeCatalog catalog;
     const COverloadCandidate i{CFunction::bind<&select_int>(catalog)};
     const COverloadCandidate s{CFunction::bind<&select_short>(catalog)};

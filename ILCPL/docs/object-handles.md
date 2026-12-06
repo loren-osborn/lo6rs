@@ -94,3 +94,18 @@ with exact or registered public base access. It rejects incompatible access,
 non-shared handles and a non-owning alias of an empty shared pointer. The
 returned smart pointer can retain the pointee independently of the registry.
 Native shared-pointer factory returns and by-value parameters are supported; see [native objects](native-objects.md).
+
+## Application-guarded borrowed objects
+
+`registry.borrowGuarded(object, weak_lifetime)` registers a borrowed object
+with an externally owned weak lifetime sentinel. Its owner must expire no
+later than object access becomes invalid. The registry never retains that
+owner, and all views and dependent subobjects fail after expiry. A caller must
+not artificially extend the lifetime sentinel beyond the underlying object.
+The same live object/type can be exposed with both mutable and const access
+under the same sentinel; a different sentinel or incompatible ownership for
+a still-live record is rejected. Reusing an expired object's address creates
+a new identity. The registry's normal invalidation, collection and
+single-threaded contract still apply. This is how LO6RS shares its reflected
+object lifetimes with ILCPL rather than maintaining an independent identity
+registry.
