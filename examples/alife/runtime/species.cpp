@@ -15,7 +15,7 @@ CScriptSpeciesHost::CScriptSpeciesHost(const fs::path& script)
                                     [weak = std::weak_ptr(engine_)](std::string_view name) {
                                         auto active = weak.lock();
                                         require(bool(active), "expired species engine");
-                                        return active->retain_global_callable(name);
+                                        return active->retainGlobalCallable(name);
                                     }),
                        {},
                        true})) {
@@ -27,7 +27,7 @@ CScriptSpeciesHost::CScriptSpeciesHost(const fs::path& script)
         require(!v, "alleles use the semantic default [0, 0]");
         return array_type<int, 2>(integer_type<int>(-1, 1));
     });
-    engine_->bind_host_callable(
+    engine_->bindHostCallable(
         "defineSpecies", [weak = std::weak_ptr(registration_)](const Array& args) -> CValue {
             auto active = weak.lock();
             require(active && active->accepting, "species declarations are closed");

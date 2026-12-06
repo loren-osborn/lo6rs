@@ -23,14 +23,14 @@ namespace lo6rs::resources {
 class CVirtualFilesystem {
 public:
     virtual ~CVirtualFilesystem() = default;
-    virtual std::vector<std::string> list_files(std::string_view directory,
-                                                bool recursive) const = 0;
-    virtual std::unique_ptr<std::istream> open_read(std::string_view path) const = 0;
+    virtual std::vector<std::string> listFiles(std::string_view directory,
+                                                bool recursive_bool) const = 0;
+    virtual std::unique_ptr<std::istream> openRead(std::string_view path) const = 0;
 };
 
 namespace virtual_filesystem_detail {
-inline void validate_path(std::string_view path, bool allow_root = false) {
-    if (path.empty() && allow_root)
+inline void validate_path(std::string_view path, bool allow_root_bool = false) {
+    if (path.empty() && allow_root_bool)
         return;
     if (path.empty() || path.find_first_of("\\:") != std::string_view::npos ||
         path.find('\0') != std::string_view::npos)
@@ -58,29 +58,29 @@ inline std::string join(std::string_view directory, std::string_view path) {
 /// before mapping; distinct paths mapping to the same catalog name are errors.
 template <class List, class Map, class Load>
 std::vector<std::int32_t>
-discover_virtual_files(List& list, std::shared_ptr<const CVirtualFilesystem> filesystem,
-                       std::string_view directory, Map&& map, Load&& load, bool recursive = false) {
+discover_virtual_files(List& list, std::shared_ptr<const CVirtualFilesystem> filesystem_ptr,
+                       std::string_view directory, Map&& map, Load&& load, bool recursive_bool = false) {
     using namespace virtual_filesystem_detail;
-    if (!filesystem)
+    if (!filesystem_ptr)
         throw std::invalid_argument("null virtual filesystem");
     validate_path(directory, true);
-    auto files = filesystem->list_files(directory, recursive);
+    auto files = filesystem_ptr->listFiles(directory, recursive_bool);
     for (const auto& path : files) {
         validate_path(path);
-        if (!recursive && path.find('/') != std::string::npos)
+        if (!recursive_bool && path.find('/') != std::string::npos)
             throw std::invalid_argument("nonrecursive virtual listing returned a nested path");
     }
     std::sort(files.begin(), files.end());
     files.erase(std::unique(files.begin(), files.end()), files.end());
     struct CPending {
-        CName name;
-        std::string path;
+        CName m_name;
+        std::string m_path;
     };
     memory::Vector<CPending> pending;
     memory::Set<memory::String> programmatic, human;
-    auto existing = [&](std::string_view name, bool readable) {
+    auto existing = [&](std::string_view name, bool readable_bool) {
         try {
-            (void)list.findId(name, readable);
+            (void)list.findId(name, readable_bool);
             return true;
         } catch (const std::out_of_range&) {
             return false;
@@ -107,17 +107,17 @@ discover_virtual_files(List& list, std::shared_ptr<const CVirtualFilesystem> fil
     if constexpr (!List::DYNAMIC)
         if (list.sealed() && !pending.empty())
             throw std::logic_error("sealed static resource list");
-    auto decoder = memory::make_shared<std::decay_t<Load>>(std::forward<Load>(load));
+    auto decoder_ptr = memory::make_shared<std::decay_t<Load>>(std::forward<Load>(load));
     std::vector<std::int32_t> ids;
     ids.reserve(pending.size());
     for (auto& item : pending)
         ids.push_back(
-            list.append(std::move(item.name), [filesystem, decoder, path = std::move(item.path)] {
-                auto stream = filesystem->open_read(path);
-                if (!stream || !*stream)
+            list.append(std::move(item.m_name), [filesystem_ptr, decoder_ptr, path = std::move(item.m_path)] {
+                auto stream_ptr = filesystem_ptr->openRead(path);
+                if (!stream_ptr || !*stream_ptr)
                     throw std::runtime_error("cannot open virtual resource: " + path);
-                auto value = std::invoke(*decoder, std::string_view(path), *stream);
-                if (stream->bad())
+                auto value = std::invoke(*decoder_ptr, std::string_view(path), *stream_ptr);
+                if (stream_ptr->bad())
                     throw std::runtime_error("virtual resource read failed: " + path);
                 return value;
             }));

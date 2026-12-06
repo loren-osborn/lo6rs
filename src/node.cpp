@@ -10,103 +10,103 @@ using detail::Operation;
 using detail::validate_name;
 
 struct CNodeEngine::CImpl : std::enable_shared_from_this<CImpl> {
-    napi_env env;
-    const std::thread::id owner = std::this_thread::get_id();
-    detail::CJavaScriptBridge bridge;
-    CRoot realm, evaluator;
-    std::uint64_t next_retained = 1;
-    bool active = true;
+    napi_env m_pEnv;
+    const std::thread::id m_owner = std::this_thread::get_id();
+    detail::CJavaScriptBridge m_bridge;
+    CRoot m_realm, m_evaluator;
+    std::uint64_t m_nextRetained = 1;
+    bool m_bActive = true;
 
-    CImpl(napi_env e, napi_value r, napi_value eval, CSession* s)
-        : env(e), bridge(s), realm(e), evaluator(e) {
-        if (type(r) != napi_object || type(eval) != napi_function)
+    CImpl(napi_env e_ptr, napi_value r_ptr, napi_value eval_ptr, CSession* s_ptr)
+        : m_pEnv(e_ptr), m_bridge(s_ptr), m_realm(e_ptr), m_evaluator(e_ptr) {
+        if (type(r_ptr) != napi_object || type(eval_ptr) != napi_function)
             throw std::invalid_argument("expected realm object and evaluator function");
-        realm.set(r);
-        evaluator.set(eval);
+        m_realm.set(r_ptr);
+        m_evaluator.set(eval_ptr);
     }
-    void require_active() const {
-        if (std::this_thread::get_id() != owner)
+    void requireActive() const {
+        if (std::this_thread::get_id() != m_owner)
             throw std::logic_error("Node adapter used on another thread");
-        if (!active)
+        if (!m_bActive)
             throw std::runtime_error("Node script engine expired");
     }
-    napi_valuetype type(napi_value v) const {
+    napi_valuetype type(napi_value v_ptr) const {
         napi_valuetype result{};
-        check(env, napi_typeof(env, v, &result));
+        check(m_pEnv, napi_typeof(m_pEnv, v_ptr, &result));
         return result;
     }
     napi_value str(std::string_view s) const {
-        napi_value v{};
-        check(env, napi_create_string_utf8(env, s.empty() ? "" : s.data(), s.size(), &v));
-        return v;
+        napi_value v_ptr{};
+        check(m_pEnv, napi_create_string_utf8(m_pEnv, s.empty() ? "" : s.data(), s.size(), &v_ptr));
+        return v_ptr;
     }
     napi_value num(double d) const {
-        napi_value v{};
-        check(env, napi_create_double(env, d, &v));
-        return v;
+        napi_value v_ptr{};
+        check(m_pEnv, napi_create_double(m_pEnv, d, &v_ptr));
+        return v_ptr;
     }
-    napi_value boolean(bool b) const {
-        napi_value v{};
-        check(env, napi_get_boolean(env, b, &v));
-        return v;
+    napi_value boolean(bool b_bool) const {
+        napi_value v_ptr{};
+        check(m_pEnv, napi_get_boolean(m_pEnv, b_bool, &v_ptr));
+        return v_ptr;
     }
     napi_value null() const {
-        napi_value v{};
-        check(env, napi_get_null(env, &v));
-        return v;
+        napi_value v_ptr{};
+        check(m_pEnv, napi_get_null(m_pEnv, &v_ptr));
+        return v_ptr;
     }
     napi_value undefined() const {
-        napi_value v{};
-        check(env, napi_get_undefined(env, &v));
-        return v;
+        napi_value v_ptr{};
+        check(m_pEnv, napi_get_undefined(m_pEnv, &v_ptr));
+        return v_ptr;
     }
-    std::string string(napi_value v) const {
-        if (type(v) != napi_string)
+    std::string string(napi_value v_ptr) const {
+        if (type(v_ptr) != napi_string)
             throw std::invalid_argument("expected string");
         std::size_t n{};
-        check(env, napi_get_value_string_utf8(env, v, nullptr, 0, &n));
+        check(m_pEnv, napi_get_value_string_utf8(m_pEnv, v_ptr, nullptr, 0, &n));
         std::string result(n + 1, '\0');
-        check(env, napi_get_value_string_utf8(env, v, result.data(), result.size(), &n));
+        check(m_pEnv, napi_get_value_string_utf8(m_pEnv, v_ptr, result.data(), result.size(), &n));
         result.resize(n);
         return result;
     }
-    double number(napi_value v) const {
-        if (type(v) != napi_number)
+    double number(napi_value v_ptr) const {
+        if (type(v_ptr) != napi_number)
             throw std::invalid_argument("expected number");
         double n{};
-        check(env, napi_get_value_double(env, v, &n));
+        check(m_pEnv, napi_get_value_double(m_pEnv, v_ptr, &n));
         return n;
     }
-    std::size_t id(napi_value v) const {
-        return detail::checked_token(number(v));
+    std::size_t id(napi_value v_ptr) const {
+        return detail::checked_token(number(v_ptr));
     }
     napi_value array(std::size_t n) const {
-        napi_value v{};
-        check(env, napi_create_array_with_length(env, n, &v));
-        return v;
+        napi_value v_ptr{};
+        check(m_pEnv, napi_create_array_with_length(m_pEnv, n, &v_ptr));
+        return v_ptr;
     }
-    std::uint32_t length(napi_value v) const {
-        bool a{};
-        check(env, napi_is_array(env, v, &a));
-        if (!a)
+    std::uint32_t length(napi_value v_ptr) const {
+        bool a_bool{};
+        check(m_pEnv, napi_is_array(m_pEnv, v_ptr, &a_bool));
+        if (!a_bool)
             throw std::invalid_argument("expected array");
         std::uint32_t n{};
-        check(env, napi_get_array_length(env, v, &n));
+        check(m_pEnv, napi_get_array_length(m_pEnv, v_ptr, &n));
         return n;
     }
-    napi_value at(napi_value v, std::uint32_t i) const {
-        napi_value r{};
-        check(env, napi_get_element(env, v, i, &r));
-        return r;
+    napi_value at(napi_value v_ptr, std::uint32_t i) const {
+        napi_value r_ptr{};
+        check(m_pEnv, napi_get_element(m_pEnv, v_ptr, i, &r_ptr));
+        return r_ptr;
     }
-    void put(napi_value v, std::uint32_t i, napi_value item) const {
-        check(env, napi_set_element(env, v, i, item));
+    void put(napi_value v_ptr, std::uint32_t i, napi_value item_ptr) const {
+        check(m_pEnv, napi_set_element(m_pEnv, v_ptr, i, item_ptr));
     }
-    napi_value pair(std::string_view tag, napi_value v) const {
-        auto a = array(2);
-        put(a, 0, str(tag));
-        put(a, 1, v);
-        return a;
+    napi_value pair(std::string_view tag, napi_value v_ptr) const {
+        auto a_ptr = array(2);
+        put(a_ptr, 0, str(tag));
+        put(a_ptr, 1, v_ptr);
+        return a_ptr;
     }
     napi_value pack(const CValue& v, std::size_t depth = 0) {
         if (depth >= 64)
@@ -125,7 +125,7 @@ struct CNodeEngine::CImpl : std::enable_shared_from_this<CImpl> {
                 else if constexpr (std::same_as<T, CObjectToken>)
                     return pair("object", num(static_cast<double>(x.m_id)));
                 else if constexpr (std::same_as<T, CListToken>)
-                    return pair("list", num(static_cast<double>(bridge.list_id(x))));
+                    return pair("list", num(static_cast<double>(m_bridge.listId(x))));
                 else {
                     if (x.size() > 65536)
                         throw std::invalid_argument("array length limit");
@@ -138,113 +138,113 @@ struct CNodeEngine::CImpl : std::enable_shared_from_this<CImpl> {
             },
             v);
     }
-    CValue primitive(napi_value v) const {
-        switch (type(v)) {
+    CValue primitive(napi_value v_ptr) const {
+        switch (type(v_ptr)) {
         case napi_null:
         case napi_undefined:
             return std::monostate{};
         case napi_number:
-            return number(v);
+            return number(v_ptr);
         case napi_string:
-            return string(v);
+            return string(v_ptr);
         case napi_boolean: {
-            bool b{};
-            check(env, napi_get_value_bool(env, v, &b));
-            return b;
+            bool b_bool{};
+            check(m_pEnv, napi_get_value_bool(m_pEnv, v_ptr, &b_bool));
+            return b_bool;
         }
         default:
             throw std::invalid_argument("evaluation result is not a primitive");
         }
     }
-    CValue unpack(napi_value tag, napi_value v, std::size_t depth = 0) {
+    CValue unpack(napi_value tag_ptr, napi_value v_ptr, std::size_t depth = 0) {
         if (depth >= 64)
             throw std::invalid_argument("array nesting limit");
-        auto t = string(tag);
+        auto t = string(tag_ptr);
         if (t == "null")
             return std::monostate{};
-        if (t == "boolean" && type(v) == napi_boolean)
-            return primitive(v);
-        if (t == "number" && type(v) == napi_number)
-            return number(v);
+        if (t == "boolean" && type(v_ptr) == napi_boolean)
+            return primitive(v_ptr);
+        if (t == "number" && type(v_ptr) == napi_number)
+            return number(v_ptr);
         if (t == "string")
-            return string(v);
+            return string(v_ptr);
         if (t == "object")
-            return CObjectToken{id(v)};
+            return CObjectToken{id(v_ptr)};
         if (t == "list")
-            return bridge.list_token(id(v));
+            return m_bridge.listToken(id(v_ptr));
         if (t == "array") {
-            auto n = length(v);
+            auto n = length(v_ptr);
             if (n > 65536)
                 throw std::invalid_argument("array length limit");
             Array result;
             result.reserve(n);
             for (std::uint32_t i = 0; i < n; ++i)
-                result.push_back(unpack_pair(at(v, i), depth + 1));
+                result.push_back(unpackPair(at(v_ptr, i), depth + 1));
             return result;
         }
         throw std::invalid_argument("invalid script value");
     }
-    CValue unpack_pair(napi_value v, std::size_t depth = 0) {
-        if (length(v) != 2)
+    CValue unpackPair(napi_value v_ptr, std::size_t depth = 0) {
+        if (length(v_ptr) != 2)
             throw std::invalid_argument("invalid script value pair");
-        return unpack(at(v, 0), at(v, 1), depth);
+        return unpack(at(v_ptr, 0), at(v_ptr, 1), depth);
     }
-    napi_value call(napi_value fn, const std::vector<napi_value>& args) const {
-        napi_value result{};
-        check(env, napi_call_function(env, realm.get(), fn, args.size(), args.data(), &result));
-        return result;
+    napi_value call(napi_value fn_ptr, const std::vector<napi_value>& args) const {
+        napi_value result_ptr{};
+        check(m_pEnv, napi_call_function(m_pEnv, m_realm.get(), fn_ptr, args.size(), args.data(), &result_ptr));
+        return result_ptr;
     }
-    napi_value helper(const char* name, const std::vector<napi_value>& args) const {
-        napi_value fn{};
-        check(env, napi_get_named_property(env, realm.get(), name, &fn));
-        return call(fn, args);
+    napi_value helper(const char* name_ptr, const std::vector<napi_value>& args) const {
+        napi_value fn_ptr{};
+        check(m_pEnv, napi_get_named_property(m_pEnv, m_realm.get(), name_ptr, &fn_ptr));
+        return call(fn_ptr, args);
     }
-    void set_global(std::string_view name, napi_value value) const {
-        check(env, napi_set_property(env, realm.get(), str(name), value));
+    void setGlobal(std::string_view name, napi_value value_ptr) const {
+        check(m_pEnv, napi_set_property(m_pEnv, m_realm.get(), str(name), value_ptr));
     }
     struct CCallback {
-        std::weak_ptr<CImpl> engine;
-        Operation op;
+        std::weak_ptr<CImpl> m_pEngine;
+        Operation m_op;
     };
-    static void finalize(napi_env, void* p, void*) noexcept {
-        memory::CDeleter<CCallback>{}(static_cast<CCallback*>(p));
+    static void finalize(napi_env, void* p_ptr, void*) noexcept {
+        memory::CDeleter<CCallback>{}(static_cast<CCallback*>(p_ptr));
     }
-    static napi_value dispatch(napi_env env, napi_callback_info info) noexcept {
+    static napi_value dispatch(napi_env env_ptr, napi_callback_info info_ptr) noexcept {
         try {
-            void* p{};
+            void* p_ptr{};
             std::size_t n = 0;
-            check(env, napi_get_cb_info(env, info, &n, nullptr, nullptr, &p));
+            check(env_ptr, napi_get_cb_info(env_ptr, info_ptr, &n, nullptr, nullptr, &p_ptr));
             if (n > 131074)
                 throw std::invalid_argument("argument count limit");
             std::vector<napi_value> args(n);
-            check(env, napi_get_cb_info(env, info, &n, args.data(), nullptr, &p));
-            auto* callback = static_cast<CCallback*>(p);
-            auto engine = callback->engine.lock();
-            if (!engine)
+            check(env_ptr, napi_get_cb_info(env_ptr, info_ptr, &n, args.data(), nullptr, &p_ptr));
+            auto* callback_ptr = static_cast<CCallback*>(p_ptr);
+            auto engine_ptr = callback_ptr->m_pEngine.lock();
+            if (!engine_ptr)
                 throw std::runtime_error("Node script engine expired");
-            engine->require_active();
-            return engine->operation(callback->op, args);
+            engine_ptr->requireActive();
+            return engine_ptr->operation(callback_ptr->m_op, args);
         } catch (const std::exception& e) {
-            napi_throw_error(env, nullptr, e.what());
+            napi_throw_error(env_ptr, nullptr, e.what());
         } catch (...) {
-            napi_throw_error(env, nullptr, "native exception");
+            napi_throw_error(env_ptr, nullptr, "native exception");
         }
         return nullptr;
     }
-    void install(const char* name, Operation op) {
-        auto data = memory::make_unique<CCallback>(CCallback{weak_from_this(), op});
-        napi_value fn{};
-        check(env, napi_create_function(env, name, NAPI_AUTO_LENGTH, dispatch, data.get(), &fn));
-        check(env, napi_add_finalizer(env, fn, data.get(), finalize, nullptr, nullptr));
-        data.release(); // JS function now owns callback data, even if publishing throws.
-        set_global(name, fn);
+    void install(const char* name_ptr, Operation op) {
+        auto data_ptr = memory::make_unique<CCallback>(CCallback{weak_from_this(), op});
+        napi_value fn_ptr{};
+        check(m_pEnv, napi_create_function(m_pEnv, name_ptr, NAPI_AUTO_LENGTH, dispatch, data_ptr.get(), &fn_ptr));
+        check(m_pEnv, napi_add_finalizer(m_pEnv, fn_ptr, data_ptr.get(), finalize, nullptr, nullptr));
+        data_ptr.release(); // JS function now owns callback data, even if publishing throws.
+        setGlobal(name_ptr, fn_ptr);
     }
     void initialize() {
-        CScope scope(env);
+        CScope scope(m_pEnv);
         // Never overwrite a previous adapter's callbacks in the same realm.
-        bool present{};
-        check(env, napi_has_named_property(env, realm.get(), "__lo6rs_describe", &present));
-        if (present)
+        bool present_bool{};
+        check(m_pEnv, napi_has_named_property(m_pEnv, m_realm.get(), "__lo6rs_describe", &present_bool));
+        if (present_bool)
             throw std::invalid_argument("realm already initialized");
         install("__lo6rs_describe", Operation::DESCRIBE);
         install("__lo6rs_get", Operation::GET);
@@ -253,134 +253,134 @@ struct CNodeEngine::CImpl : std::enable_shared_from_this<CImpl> {
         install("__lo6rs_generic", Operation::GENERIC);
         install("__lo6rs_bitfield", Operation::BITFIELD);
         install("__lo6rs_host_call", Operation::HOST_CALL);
-        (void)call(evaluator.get(), {str(detail::bootstrap)});
+        (void)call(m_evaluator.get(), {str(detail::BOOTSTRAP)});
     }
     napi_value operation(Operation op, const std::vector<napi_value>& a) {
-        auto result = bridge.operation(
+        auto result = m_bridge.operation(
             op, a.size(), [&](std::size_t i) { return CObjectToken{id(a.at(i))}; },
             [&](std::size_t i) { return string(a.at(i)); },
             [&](std::size_t i) { return unpack(a.at(i), a.at(i + 1)); });
-        if (auto* value = std::get_if<CValue>(&result))
-            return pack(*value);
+        if (auto* value_ptr = std::get_if<CValue>(&result))
+            return pack(*value_ptr);
         const auto& d = std::get<CDescription>(result);
-        auto payload = array(2), fields = array(d.m_properties.size()),
-             methods = array(d.m_methods.size());
+        auto payload_ptr = array(2), fields_ptr = array(d.m_properties.size()),
+             methods_ptr = array(d.m_methods.size());
         std::uint32_t i = 0;
         for (auto& p : d.m_properties)
-            put(fields, i++, str(p.m_programmatic));
+            put(fields_ptr, i++, str(p.m_programmatic));
         i = 0;
         for (auto& m : d.m_methods)
-            put(methods, i++, str(m.m_programmatic));
-        put(payload, 0, fields);
-        put(payload, 1, methods);
-        return pair("description", payload);
+            put(methods_ptr, i++, str(m.m_programmatic));
+        put(payload_ptr, 0, fields_ptr);
+        put(payload_ptr, 1, methods_ptr);
+        return pair("description", payload_ptr);
     }
-    void bind_global(std::string_view name, const char* fn, std::size_t index) {
+    void bindGlobal(std::string_view name, const char* fn_ptr, std::size_t index) {
         detail::validate_binding_name(name);
-        set_global(name, helper(fn, {num(static_cast<double>(index))}));
+        setGlobal(name, helper(fn_ptr, {num(static_cast<double>(index))}));
     }
     struct CRetained {
-        std::weak_ptr<CImpl> engine;
-        std::thread::id owner;
-        std::uint32_t id = 0;
+        std::weak_ptr<CImpl> m_pEngine;
+        std::thread::id m_owner;
+        std::uint32_t m_id = 0;
         ~CRetained() {
-            if (!id || std::this_thread::get_id() != owner)
+            if (!m_id || std::this_thread::get_id() != m_owner)
                 return;
-            if (auto e = engine.lock(); e && e->active) {
+            if (auto e_ptr = m_pEngine.lock(); e_ptr && e_ptr->m_bActive) {
                 try {
-                    CScope scope(e->env);
-                    (void)e->helper("__lo6rs_release", {e->num(id)});
+                    CScope scope(e_ptr->m_pEnv);
+                    (void)e_ptr->helper("__lo6rs_release", {e_ptr->num(m_id)});
                 } catch (...) {
                 }
             }
         }
         CValue invoke(const Array& args) const {
-            if (std::this_thread::get_id() != owner)
+            if (std::this_thread::get_id() != m_owner)
                 throw std::logic_error("retained callable used on another thread");
-            auto e = engine.lock();
-            if (!e)
+            auto e_ptr = m_pEngine.lock();
+            if (!e_ptr)
                 throw std::runtime_error("retained script engine expired");
-            e->require_active();
-            CScope scope(e->env);
-            return e->unpack_pair(e->helper("__lo6rs_call_retained", {e->num(id), e->pack(args)}));
+            e_ptr->requireActive();
+            CScope scope(e_ptr->m_pEnv);
+            return e_ptr->unpackPair(e_ptr->helper("__lo6rs_call_retained", {e_ptr->num(m_id), e_ptr->pack(args)}));
         }
     };
     CSession::Callable retain(std::string_view name) {
-        if (next_retained > std::numeric_limits<std::uint32_t>::max())
+        if (m_nextRetained > std::numeric_limits<std::uint32_t>::max())
             throw std::overflow_error("retained callable identity exhausted");
-        auto handle = memory::make_shared<CRetained>();
-        handle->engine = weak_from_this();
-        handle->owner = owner;
-        CSession::Callable result = [handle](const Array& args) { return handle->invoke(args); };
-        auto id = static_cast<std::uint32_t>(next_retained++);
+        auto handle_ptr = memory::make_shared<CRetained>();
+        handle_ptr->m_pEngine = weak_from_this();
+        handle_ptr->m_owner = m_owner;
+        CSession::Callable result = [handle_ptr](const Array& args) { return handle_ptr->invoke(args); };
+        auto id = static_cast<std::uint32_t>(m_nextRetained++);
         (void)helper("__lo6rs_capture", {str(name), num(id)});
-        handle->id = id;
+        handle_ptr->m_id = id;
         return result;
     }
 };
-CNodeEngine::CNodeEngine(napi_env env, napi_value realm, napi_value evaluator)
-    : m_pImpl(memory::make_shared<CImpl>(env, realm, evaluator, nullptr)) {
+CNodeEngine::CNodeEngine(napi_env env_ptr, napi_value realm_ptr, napi_value evaluator_ptr)
+    : m_pImpl(memory::make_shared<CImpl>(env_ptr, realm_ptr, evaluator_ptr, nullptr)) {
     m_pImpl->initialize();
 }
-CNodeEngine::CNodeEngine(napi_env env, napi_value realm, napi_value evaluator, CSession& session)
-    : m_pImpl(memory::make_shared<CImpl>(env, realm, evaluator, &session)) {
+CNodeEngine::CNodeEngine(napi_env env_ptr, napi_value realm_ptr, napi_value evaluator_ptr, CSession& session)
+    : m_pImpl(memory::make_shared<CImpl>(env_ptr, realm_ptr, evaluator_ptr, &session)) {
     m_pImpl->initialize();
 }
 CNodeEngine::~CNodeEngine() {
     // The host can retain the realm after this adapter dies. Clear native
     // function roots even in that case, and invalidate native callbacks.
     try {
-        m_pImpl->require_active();
-        CScope scope(m_pImpl->env);
+        m_pImpl->requireActive();
+        CScope scope(m_pImpl->m_pEnv);
         (void)m_pImpl->helper("__lo6rs_clear_retained", {});
     } catch (...) {
         // Teardown cannot propagate a script exception.
     }
-    m_pImpl->active = false;
+    m_pImpl->m_bActive = false;
 }
 void CNodeEngine::bind(std::string_view name, CObject& o) {
-    m_pImpl->require_active();
-    CScope scope(m_pImpl->env);
-    m_pImpl->bind_global(name, "__lo6rs_wrap", m_pImpl->bridge.session.bind(o).m_id);
+    m_pImpl->requireActive();
+    CScope scope(m_pImpl->m_pEnv);
+    m_pImpl->bindGlobal(name, "__lo6rs_wrap", m_pImpl->m_bridge.m_session.bind(o).m_id);
 }
 void CNodeEngine::bind(std::string_view name, const CObject& o) {
-    m_pImpl->require_active();
-    CScope scope(m_pImpl->env);
-    m_pImpl->bind_global(name, "__lo6rs_wrap", m_pImpl->bridge.session.bind(o).m_id);
+    m_pImpl->requireActive();
+    CScope scope(m_pImpl->m_pEnv);
+    m_pImpl->bindGlobal(name, "__lo6rs_wrap", m_pImpl->m_bridge.m_session.bind(o).m_id);
 }
-void CNodeEngine::bind_list_item(std::string_view name, const CListBase& list, std::int32_t index) {
-    m_pImpl->require_active();
-    CScope scope(m_pImpl->env);
+void CNodeEngine::bindListItem(std::string_view name, const CListBase& list, std::int32_t index) {
+    m_pImpl->requireActive();
+    CScope scope(m_pImpl->m_pEnv);
     if (!list.validId(index))
         throw std::invalid_argument("invalid list item");
-    m_pImpl->bind_global(name, "__lo6rs_list", m_pImpl->bridge.list_id({&list, index}));
+    m_pImpl->bindGlobal(name, "__lo6rs_list", m_pImpl->m_bridge.listId({&list, index}));
 }
 CValue CNodeEngine::evaluate(std::string_view source) {
-    m_pImpl->require_active();
-    CScope scope(m_pImpl->env);
-    return m_pImpl->primitive(m_pImpl->call(m_pImpl->evaluator.get(), {m_pImpl->str(source)}));
+    m_pImpl->requireActive();
+    CScope scope(m_pImpl->m_pEnv);
+    return m_pImpl->primitive(m_pImpl->call(m_pImpl->m_evaluator.get(), {m_pImpl->str(source)}));
 }
-CValue CNodeEngine::call_global(std::string_view name, const Array& args) {
-    m_pImpl->require_active();
+CValue CNodeEngine::callGlobal(std::string_view name, const Array& args) {
+    m_pImpl->requireActive();
     validate_name(name);
-    CScope scope(m_pImpl->env);
-    return m_pImpl->unpack_pair(m_pImpl->helper("__lo6rs_call", {m_pImpl->str(name), m_pImpl->pack(args)}));
+    CScope scope(m_pImpl->m_pEnv);
+    return m_pImpl->unpackPair(m_pImpl->helper("__lo6rs_call", {m_pImpl->str(name), m_pImpl->pack(args)}));
 }
-bool CNodeEngine::has_global_callable(std::string_view name) {
-    m_pImpl->require_active();
+bool CNodeEngine::hasGlobalCallable(std::string_view name) {
+    m_pImpl->requireActive();
     validate_name(name);
-    CScope scope(m_pImpl->env);
+    CScope scope(m_pImpl->m_pEnv);
     return std::get<bool>(
         m_pImpl->primitive(m_pImpl->helper("__lo6rs_has_callable", {m_pImpl->str(name)})));
 }
-CSession::Callable CNodeEngine::retain_global_callable(std::string_view name) {
-    m_pImpl->require_active();
+CSession::Callable CNodeEngine::retainGlobalCallable(std::string_view name) {
+    m_pImpl->requireActive();
     validate_name(name);
-    CScope scope(m_pImpl->env);
+    CScope scope(m_pImpl->m_pEnv);
     return m_pImpl->retain(name);
 }
-void CNodeEngine::bind_host_callable(std::string name, CSession::Callable fn) {
-    m_pImpl->require_active();
-    m_pImpl->bridge.bind_host_callable(std::move(name), std::move(fn));
+void CNodeEngine::bindHostCallable(std::string name, CSession::Callable fn) {
+    m_pImpl->requireActive();
+    m_pImpl->m_bridge.bindHostCallable(std::move(name), std::move(fn));
 }
 } // namespace lo6rs::scripting

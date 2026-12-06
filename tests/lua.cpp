@@ -79,41 +79,41 @@ int main() {
             THROWS(engine.evaluate("local t={}; t[1]=t; return t"));
             THROWS(engine.evaluate("return 9007199254740993"));
             THROWS(engine.evaluate("return setmetatable({1}, {})"));
-            engine.bind_host_callable("sum", [](const Array& a) -> CValue {
+            engine.bindHostCallable("sum", [](const Array& a) -> CValue {
                 return std::get<double>(a.at(0)) + std::get<double>(a.at(1));
             });
             CHECK(std::get<double>(engine.evaluate("return lo6rsHost.call('sum', 4, 5)")) == 9);
             THROWS(engine.evaluate("return lo6rsHost.call('missing')"));
-            engine.bind_host_callable("nativeCounter", [n = 0](const Array&) mutable -> CValue {
+            engine.bindHostCallable("nativeCounter", [n = 0](const Array&) mutable -> CValue {
                 return static_cast<double>(++n);
             });
             CHECK(std::get<double>(engine.evaluate("return lo6rsHost.call('nativeCounter')")) == 1);
             CHECK(std::get<double>(engine.evaluate("return lo6rsHost.call('nativeCounter')")) == 2);
-            THROWS(engine.bind_host_callable("nativeCounter",
+            THROWS(engine.bindHostCallable("nativeCounter",
                                              [](const Array&) -> CValue { return {}; }));
             CHECK(std::get<double>(engine.evaluate("return lo6rsHost.call('nativeCounter')")) == 3);
-            engine.bind_host_callable("registerMore", [&engine](const Array&) -> CValue {
+            engine.bindHostCallable("registerMore", [&engine](const Array&) -> CValue {
                 for (int i = 0; i < 256; ++i)
-                    engine.bind_host_callable("extra" + std::to_string(i),
+                    engine.bindHostCallable("extra" + std::to_string(i),
                                               [](const Array&) -> CValue { return {}; });
                 return {};
             });
             engine.evaluate("lo6rsHost.call('registerMore')");
             CHECK(std::get<double>(engine.evaluate("return lo6rsHost.call('nativeCounter')")) == 4);
             engine.evaluate("local n=0; function counter() n=n+1; return n end");
-            CHECK(engine.has_global_callable("counter"));
-            retained = engine.retain_global_callable("counter");
+            CHECK(engine.hasGlobalCallable("counter"));
+            retained = engine.retainGlobalCallable("counter");
             CHECK(std::get<double>(retained({})) == 1);
             engine.evaluate("counter=nil; collectgarbage()");
             CHECK(std::get<double>(retained({})) == 2);
-            THROWS(engine.retain_global_callable("counter"));
-            CHECK(!engine.has_global_callable("counter"));
+            THROWS(engine.retainGlobalCallable("counter"));
+            CHECK(!engine.hasGlobalCallable("counter"));
             engine.evaluate("function add(x,y) return x+y end");
-            CHECK(std::get<double>(engine.call_global("add", {2.0, 3.0})) == 5);
+            CHECK(std::get<double>(engine.callGlobal("add", {2.0, 3.0})) == 5);
             // Weak table observes the engine root without itself retaining it.
             engine.evaluate(
                 "function rooted() return 1 end; weak=setmetatable({rooted},{__mode='v'})");
-            auto root = engine.retain_global_callable("rooted");
+            auto root = engine.retainGlobalCallable("rooted");
             auto copy = root;
             engine.evaluate("rooted=nil; collectgarbage()");
             root = {};
@@ -123,8 +123,8 @@ int main() {
             // A script's global metatable must not execute outside pcall.
             engine.evaluate("setmetatable(_G,{__index=function() error('unexpected global lookup') "
                             "end, __newindex=function() error('unexpected global write') end})");
-            CHECK(!engine.has_global_callable("absent"));
-            THROWS(engine.call_global("absent", {}));
+            CHECK(!engine.hasGlobalCallable("absent"));
+            THROWS(engine.callGlobal("absent", {}));
             engine.bind("another", a);
             CHECK(std::get<bool>(engine.evaluate("return another == a")));
             engine.evaluate("setmetatable(_G,nil)");

@@ -42,6 +42,10 @@ REVIEWED_EXCEPTIONS = {
     ("include/lo6rs/reflection/method_parameters.hpp", "detail", "RuntimeOverride_fallback_allowed", "global"),
     ("tests/catalogs.cpp", "COwner", "on_m_model_changing", "method"),
 } | {
+    ("src/script/duktape_api.hpp", "", name, "alias")
+    for name in ("duk_context", "duk_ret_t", "duk_idx_t", "duk_c_function",
+                 "duk_alloc_function", "duk_realloc_function", "duk_free_function", "duk_fatal_function")
+} | {
     (file, owner, name, "method")
     for file, owner in (("include/lo6rs/memory.hpp", "CProviderResource"),
                         ("tests/resource_collections.cpp", "CFailingResource"))

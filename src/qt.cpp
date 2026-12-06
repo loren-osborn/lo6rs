@@ -39,87 +39,87 @@ void CQtBackend::present(CSession& s) {
     QDialog dialog;
     dialog.setWindowTitle("LO6RS Object Graph");
     dialog.resize(700, 460);
-    auto* layout = new QVBoxLayout(&dialog);
-    auto* title = new QLabel(&dialog);
-    layout->addWidget(title);
-    auto* panes = new QHBoxLayout;
-    layout->addLayout(panes);
-    auto* graph = new QListWidget(&dialog);
-    panes->addWidget(graph, 1);
-    auto* tree = new QTreeWidget(&dialog);
-    tree->setObjectName("lo6rsProperties");
-    tree->setColumnCount(2);
-    tree->setHeaderLabels({"Property", "Value"});
-    panes->addWidget(tree, 2);
-    auto* status = new QLabel(&dialog);
-    layout->addWidget(status);
-    auto* command = new QLineEdit(&dialog);
-    command->setPlaceholderText(qtext(CCommandModel::HELP));
-    layout->addWidget(command);
-    auto* buttons = new QHBoxLayout;
-    layout->addLayout(buttons);
+    auto* layout_ptr = new QVBoxLayout(&dialog);
+    auto* title_ptr = new QLabel(&dialog);
+    layout_ptr->addWidget(title_ptr);
+    auto* panes_ptr = new QHBoxLayout;
+    layout_ptr->addLayout(panes_ptr);
+    auto* graph_ptr = new QListWidget(&dialog);
+    panes_ptr->addWidget(graph_ptr, 1);
+    auto* tree_ptr = new QTreeWidget(&dialog);
+    tree_ptr->setObjectName("lo6rsProperties");
+    tree_ptr->setColumnCount(2);
+    tree_ptr->setHeaderLabels({"Property", "Value"});
+    panes_ptr->addWidget(tree_ptr, 2);
+    auto* status_ptr = new QLabel(&dialog);
+    layout_ptr->addWidget(status_ptr);
+    auto* command_ptr = new QLineEdit(&dialog);
+    command_ptr->setPlaceholderText(qtext(CCommandModel::HELP));
+    layout_ptr->addWidget(command_ptr);
+    auto* buttons_ptr = new QHBoxLayout;
+    layout_ptr->addLayout(buttons_ptr);
     auto refresh = [&] {
-        QSignalBlocker block(tree);
-        tree->clear();
-        graph->clear();
-        title->setText(qtext(s.inspect().classInfo().name().m_human));
+        QSignalBlocker block(tree_ptr);
+        tree_ptr->clear();
+        graph_ptr->clear();
+        title_ptr->setText(qtext(s.inspect().classInfo().name().m_human));
         for (auto& f : s.fields()) {
-            auto* item = new QTreeWidgetItem(tree);
-            item->setText(0, qtext(f.m_name.m_human));
-            item->setData(0, Qt::UserRole, qtext(f.m_name.m_programmatic));
+            auto* item_ptr = new QTreeWidgetItem(tree_ptr);
+            item_ptr->setText(0, qtext(f.m_name.m_human));
+            item_ptr->setData(0, Qt::UserRole, qtext(f.m_name.m_programmatic));
             try {
-                item->setText(1, qtext(s.text(f.m_name.m_programmatic)));
+                item_ptr->setText(1, qtext(s.text(f.m_name.m_programmatic)));
                 if (s.editable(f.m_name.m_programmatic))
-                    item->setFlags(item->flags() | Qt::ItemIsEditable);
+                    item_ptr->setFlags(item_ptr->flags() | Qt::ItemIsEditable);
             } catch (const std::exception&) {
-                item->setText(1, "<unavailable>");
+                item_ptr->setText(1, "<unavailable>");
             }
         }
         for (auto& row : model.rows())
-            graph->addItem(qtext(row));
+            graph_ptr->addItem(qtext(row));
     };
     auto execute = [&](std::string text) {
         auto result = model.execute(text);
-        status->setText(qtext(result.m_message));
+        status_ptr->setText(qtext(result.m_message));
         if (!result.m_bKeepOpen) {
             dialog.accept();
             return;
         }
         refresh();
     };
-    QObject::connect(tree, &QTreeWidget::itemChanged, &dialog, [&](QTreeWidgetItem* item, int col) {
-        auto key = item->data(0, Qt::UserRole).toString().toStdString();
-        QSignalBlocker block(tree);
+    QObject::connect(tree_ptr, &QTreeWidget::itemChanged, &dialog, [&](QTreeWidgetItem* item_ptr, int col) {
+        auto key = item_ptr->data(0, Qt::UserRole).toString().toStdString();
+        QSignalBlocker block(tree_ptr);
         if (col != 1) {
-            item->setText(0, qtext(reflected_property(CObjectView(s.inspect()), key).name().m_human));
+            item_ptr->setText(0, qtext(reflected_property(CObjectView(s.inspect()), key).name().m_human));
             return;
         }
-        auto value = item->text(1).toStdString();
+        auto value = item_ptr->text(1).toStdString();
         try {
             s.editText(key, value);
-            status->clear();
+            status_ptr->clear();
         } catch (const std::exception& e) {
-            status->setText(qtext(e.what()));
+            status_ptr->setText(qtext(e.what()));
         }
         try {
-            item->setText(1, qtext(s.text(key)));
+            item_ptr->setText(1, qtext(s.text(key)));
         } catch (const std::exception&) {
-            item->setText(1, "<unavailable>");
+            item_ptr->setText(1, "<unavailable>");
         }
-        graph->clear();
+        graph_ptr->clear();
         for (auto& row : model.rows())
-            graph->addItem(qtext(row));
+            graph_ptr->addItem(qtext(row));
     });
-    QObject::connect(command, &QLineEdit::returnPressed, &dialog, [&] {
-        auto text = command->text().toStdString();
-        command->clear();
+    QObject::connect(command_ptr, &QLineEdit::returnPressed, &dialog, [&] {
+        auto text = command_ptr->text().toStdString();
+        command_ptr->clear();
         execute(std::move(text));
     });
-    for (auto [label, cmd] : {std::pair{"Back", "back"}, std::pair{"Undo", "undo"},
+    for (auto [label_ptr, cmd_ptr] : {std::pair{"Back", "back"}, std::pair{"Undo", "undo"},
                               std::pair{"Redo", "redo"}, std::pair{"Close", "quit"}}) {
-        auto* button = new QPushButton(label, &dialog);
-        buttons->addWidget(button);
-        QObject::connect(button, &QPushButton::clicked, &dialog, [&, cmd] { execute(cmd); });
+        auto* button_ptr = new QPushButton(label_ptr, &dialog);
+        buttons_ptr->addWidget(button_ptr);
+        QObject::connect(button_ptr, &QPushButton::clicked, &dialog, [&, cmd_ptr] { execute(cmd_ptr); });
     }
     refresh();
     dialog.exec();

@@ -32,7 +32,7 @@ define_script_decision(const std::shared_ptr<CRuntimeScriptHost>& host, const ch
                 [&](const Array& values) {
                     Array with_receiver{token};
                     with_receiver.insert(with_receiver.end(), values.begin(), values.end());
-                    return active->engine.call_global(function, with_receiver);
+                    return active->engine.callGlobal(function, with_receiver);
                 },
                 signature.returnType(), signature.parameters(), args);
         });
@@ -79,7 +79,7 @@ void script_class_declarations() {
             auto active = weak.lock();
             if (!active)
                 throw std::invalid_argument("unavailable script engine");
-            return active->retain_global_callable(name);
+            return active->retainGlobalCallable(name);
         });
     declarations->allowBase(CNativeDecision::staticClassInfo());
     declarations->allowType<int>("threshold", [](CSession& s, const std::optional<CValue>& initial) {
@@ -93,7 +93,7 @@ void script_class_declarations() {
                              s.decodeValue(*boolean_type(), *initial)))
                        : boolean_type();
     });
-    engine->bind_host_callable("defineClass", [declarations](const Array& args) -> CValue {
+    engine->bindHostCallable("defineClass", [declarations](const Array& args) -> CValue {
         if (args.size() != 1)
             throw std::invalid_argument("expected one declaration");
         return std::string(declarations->define(std::get<Array>(args.front())).name().m_programmatic);
@@ -142,7 +142,7 @@ void script_class_declarations() {
         "lo6rsHost.call('defineClass', ['BadScript','Bad script','NativeDecision',[],[],[]])"));
     THROWS(engine->evaluate("lo6rsHost.call('unexposed')"));
     THROWS(engine->evaluate("lo6rsHost.call('defineClass', [])"));
-    THROWS(engine->bind_host_callable("defineClass", [](const Array&) -> CValue { return {}; }));
+    THROWS(engine->bindHostCallable("defineClass", [](const Array&) -> CValue { return {}; }));
     THROWS(engine->bind("lo6rsHost", *a));
     CHECK(class_registry().size() == count);
     engine.reset();

@@ -33,7 +33,7 @@ int main(int argc, char** argv) {
     try {
         CHECK(argc == 2);
         auto fs = std::make_shared<CPhysFSFilesystem>();
-        THROWS(fs->open_read("assets/a.res"));
+        THROWS(fs->openRead("assets/a.res"));
         CSession session(argv[0]);
         const auto root = std::filesystem::path(argv[1]);
         const auto base = root / "000-base.zip", patch = root / "020-patch.zip";
@@ -42,22 +42,22 @@ int main(int argc, char** argv) {
         CHECK(!PHYSFS_getMountPoint(physfs_detail::native_path(base).c_str()));
         mount_physfs_packs({patch, base}); // intentionally reverse argument order
         THROWS(mount_physfs_packs({base}));
-        CHECK(fs->list_files("assets", false) ==
+        CHECK(fs->listFiles("assets", false) ==
               std::vector<std::string>({"a.res", "bulk.bin", "empty.res", "extra.txt", "z.res"}));
-        CHECK(fs->list_files("assets", true) ==
+        CHECK(fs->listFiles("assets", true) ==
               std::vector<std::string>({"a.res", "bulk.bin", "empty.res", "extra.txt", "sub/b.res",
                                         "sub/c.res", "z.res"}));
         auto read = [&](std::string_view path) {
-            auto in = fs->open_read(path);
+            auto in = fs->openRead(path);
             return std::string(std::istreambuf_iterator<char>(*in), {});
         };
         CHECK(read("assets/a.res") == "11" && read("assets/sub/b.res") == "2");
         CHECK(read("assets/bulk.bin") == std::string(20000, 'y'));
         CHECK(read("assets/empty.res").empty());
-        THROWS(fs->open_read("assets/missing"));
-        THROWS(fs->open_read("../outside"));
-        THROWS(fs->list_files("assets/a.res", true));
-        THROWS(fs->list_files("absent", true));
+        THROWS(fs->openRead("assets/missing"));
+        THROWS(fs->openRead("../outside"));
+        THROWS(fs->listFiles("assets/a.res", true));
+        THROWS(fs->listFiles("absent", true));
         DynamicResourceList<int, CTag> catalog({"packs", "Packs"});
         int loads = 0;
         auto ids = discover_virtual_files(
@@ -86,7 +86,7 @@ int main(int argc, char** argv) {
         CHECK(read("mounted/assets/bulk.bin") == std::string(20000, 'x'));
         CHECK(PHYSFS_unmount(physfs_detail::native_path(base).c_str()));
         CHECK(PHYSFS_deinit());
-        THROWS(fs->list_files("", true));
+        THROWS(fs->listFiles("", true));
         std::cout << "PhysicsFS archive overlay PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

@@ -155,7 +155,7 @@ See `tests/filesystem_catalog.cpp` and `tests/reflected_catalog.cpp` for directo
 ## Virtual files and optional PhysicsFS archives
 
 `<lo6rs/virtual_filesystem.hpp>` is SDK-independent. Implement `CVirtualFilesystem`
-with `list_files(directory, recursive)` and `open_read(path)` for any application
+with `listFiles(directory, recursive_bool)` and `openRead(path)` for any application
 storage system. Paths are case-sensitive, slash-separated logical names, with
 no empty, dot or parent components, leading/trailing slash, backslash, colon or
 NUL. An empty directory denotes the root. Listings contain regular file paths

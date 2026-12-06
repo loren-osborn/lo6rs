@@ -65,7 +65,7 @@ inline bool fundamental_word(std::string_view word) noexcept {
 // The keys are sorted specifier sequences; the values are canonical spellings.
 // Sorting handles all legal reorderings without accepting duplicate specifiers.
 inline std::string_view fundamental_spelling(std::string_view key) noexcept {
-    constexpr std::pair<std::string_view, std::string_view> aliases[] = {
+    constexpr std::pair<std::string_view, std::string_view> ALIASES[] = {
         {"signed", "int"},
         {"int signed", "int"},
         {"unsigned", "unsigned int"},
@@ -92,7 +92,7 @@ inline std::string_view fundamental_spelling(std::string_view key) noexcept {
         {"int long long unsigned", "unsigned long long"},
         {"double long", "long double"},
     };
-    for (const auto& [alias, name] : aliases)
+    for (const auto& [alias, name] : ALIASES)
         if (alias == key)
             return name;
     if (key.find(' ') == std::string_view::npos && key != "signed" && key != "unsigned" &&

@@ -1,7 +1,7 @@
 #pragma once
 #include <string_view>
 namespace lo6rs::scripting::detail {
-inline constexpr std::string_view bootstrap = R"JS(
+inline constexpr std::string_view BOOTSTRAP = R"JS(
 (function(global, describe, get, set, invoke, generic, bitfield, hostCall) {
     'use strict';
     var objects=[], lists=[];

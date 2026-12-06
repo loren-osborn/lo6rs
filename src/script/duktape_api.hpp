@@ -60,76 +60,76 @@ namespace lo6rs::scripting::detail::duktape_api {
 // Duktape's C callbacks do not report allocation sizes when freeing. Keep
 // the size in an aligned prefix; never let a C++ exception cross the C ABI.
 struct alignas(std::max_align_t) CHeapHeader {
-    std::size_t size;
+    std::size_t m_size;
 };
 inline void* heap_allocate(void*, std::size_t n) noexcept {
     if (!n || n > std::numeric_limits<std::size_t>::max() - sizeof(CHeapHeader))
         return nullptr;
     try {
-        auto raw =
+        auto raw_ptr =
             static_cast<std::byte*>(memory::allocate(n + sizeof(CHeapHeader), alignof(CHeapHeader)));
-        std::memcpy(raw, &n, sizeof(n));
-        return raw + sizeof(CHeapHeader);
+        std::memcpy(raw_ptr, &n, sizeof(n));
+        return raw_ptr + sizeof(CHeapHeader);
     } catch (...) {
         return nullptr;
     }
 }
-inline void heap_free(void*, void* p) noexcept {
-    if (!p)
+inline void heap_free(void*, void* p_ptr) noexcept {
+    if (!p_ptr)
         return;
-    auto raw = static_cast<std::byte*>(p) - sizeof(CHeapHeader);
+    auto raw_ptr = static_cast<std::byte*>(p_ptr) - sizeof(CHeapHeader);
     std::size_t n;
-    std::memcpy(&n, raw, sizeof(n));
-    memory::deallocate(raw, n + sizeof(CHeapHeader), alignof(CHeapHeader));
+    std::memcpy(&n, raw_ptr, sizeof(n));
+    memory::deallocate(raw_ptr, n + sizeof(CHeapHeader), alignof(CHeapHeader));
 }
-inline void* heap_reallocate(void* user, void* p, std::size_t n) noexcept {
-    if (!p)
-        return heap_allocate(user, n);
+inline void* heap_reallocate(void* user_ptr, void* p_ptr, std::size_t n) noexcept {
+    if (!p_ptr)
+        return heap_allocate(user_ptr, n);
     if (!n) {
-        heap_free(user, p);
+        heap_free(user_ptr, p_ptr);
         return nullptr;
     }
     std::size_t old;
-    std::memcpy(&old, static_cast<std::byte*>(p) - sizeof(CHeapHeader), sizeof(old));
+    std::memcpy(&old, static_cast<std::byte*>(p_ptr) - sizeof(CHeapHeader), sizeof(old));
     if (n == old)
-        return p;
-    auto next = heap_allocate(user, n);
-    if (!next)
+        return p_ptr;
+    auto next_ptr = heap_allocate(user_ptr, n);
+    if (!next_ptr)
         return nullptr;
-    std::memcpy(next, p, std::min(n, old));
-    heap_free(user, p);
-    return next;
+    std::memcpy(next_ptr, p_ptr, std::min(n, old));
+    heap_free(user_ptr, p_ptr);
+    return next_ptr;
 }
 
-inline void push_string(duk_context* c, std::string_view s) {
-    duk_push_lstring(c, s.data(), s.size());
+inline void push_string(duk_context* c_ptr, std::string_view s) {
+    duk_push_lstring(c_ptr, s.data(), s.size());
 }
-inline std::string get_string(duk_context* c, int i) {
-    if (!duk_is_string(c, i))
+inline std::string get_string(duk_context* c_ptr, int i) {
+    if (!duk_is_string(c_ptr, i))
         throw std::invalid_argument("expected string");
     std::size_t n{};
-    auto p = duk_get_lstring(c, i, &n);
-    return {p, n};
+    auto p_ptr = duk_get_lstring(c_ptr, i, &n);
+    return {p_ptr, n};
 }
-inline void push_pair(duk_context* c, std::string_view tag, std::string_view text) {
-    auto a = duk_push_array(c);
-    push_string(c, tag);
-    duk_put_prop_index(c, a, 0);
-    push_string(c, text);
-    duk_put_prop_index(c, a, 1);
+inline void push_pair(duk_context* c_ptr, std::string_view tag, std::string_view text) {
+    auto a = duk_push_array(c_ptr);
+    push_string(c_ptr, tag);
+    duk_put_prop_index(c_ptr, a, 0);
+    push_string(c_ptr, text);
+    duk_put_prop_index(c_ptr, a, 1);
 }
 struct CStackRestore {
-    duk_context* c;
-    int top;
+    duk_context* m_pC;
+    int m_top;
     ~CStackRestore() {
-        duk_set_top(c, top);
+        duk_set_top(m_pC, m_top);
     }
 };
-inline void check_call(duk_context* c, int n) {
-    if (duk_pcall(c, n)) {
+inline void check_call(duk_context* c_ptr, int n) {
+    if (duk_pcall(c_ptr, n)) {
         std::size_t len{};
-        auto p = duk_safe_to_lstring(c, -1, &len);
-        throw std::runtime_error(std::string(p, len));
+        auto p_ptr = duk_safe_to_lstring(c_ptr, -1, &len);
+        throw std::runtime_error(std::string(p_ptr, len));
     }
 }
 } // namespace lo6rs::scripting::detail::duktape_api

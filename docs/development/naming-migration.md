@@ -2079,3 +2079,29 @@ it is a work inventory rather than a final conformance measurement. Most of
 these findings were outside the preceding 46-command sample. A further
 source-wide review of test and example names is still required, with special
 attention to reflected property keys and macro-derived callbacks.
+
+The full configured core CTest run completed with 268 passes, twelve expected
+optional-integration skips and no failures (280 entries). This verifies the
+core migration checkpoint before the optional-adapter delta.
+
+The Node, Duktape and ncurses audit identified 180 candidates. Of those,
+172 were migrated and eight exact Duktape ABI aliases retained. A repeat of
+those three adapter compile commands reports zero candidates and no incomplete
+parses. The SDK-enabled demo and both Node/Duktape ALife consumer source
+configurations pass syntax checks. The virtual filesystem API family was
+migrated together with its PhysicsFS override and consumer fixture. The
+allocator-provider macro and ILCPL local type-name constant were also fixed.
+Eight rebuilt tests pass in the SDK-enabled checkout: Node, Duktape, JavaScript
+bridge, both ncurses terminal contracts, virtual filesystem, and both ILCPL
+type-name configurations (including no exceptions/no RTTI). The subsequent
+virtual-filesystem loop-variable correction passed its rebuilt regression.
+
+Lua, Qt and PhysicsFS source corrections were reviewed but cannot be compiled
+against their actual SDKs in this environment. ImGui also remains unqualified.
+The full core suite was not repeated after these adapter and two core-header
+corrections. The existing explicit C++ string literals were retained across
+98 changed C++ files, with 41 additional explicit persistent-name literals.
+Pinned formatting, generated Doxygen references, the final coverage comparison
+and cross-platform GitHub Actions qualification remain outstanding. The
+migration document is not finalized while the expanded test/example inventory
+and these checks remain outstanding.

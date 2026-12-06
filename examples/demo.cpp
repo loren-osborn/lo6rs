@@ -170,7 +170,7 @@ int main(int argc, char** argv_ptr) {
                 scripting::CDuktapeEngine js;
                 js.bind("hero", hero);
                 js.bind("guard", guard);
-                js.bind_list_item("soldier", demo::models(), soldier);
+                js.bindListItem("soldier", demo::models(), soldier);
                 auto result = js.evaluate("hero.model = null; hero.model = soldier; hero.target = "
                                           "guard; hero.damage(12)");
                 std::cout << "JavaScript returned " << std::get<double>(result) << '\n';

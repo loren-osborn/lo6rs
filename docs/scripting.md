@@ -227,7 +227,7 @@ return types. Argument checks occur before invocation; a callback may have side
 effects before a return validation error. Exceptions propagate. It does not
 own script functions, create a security sandbox or provide asynchronous calls.
 
-Both optional adapters implement `call_global(name, args)` using the
+Both optional adapters implement `callGlobal(name, args)` using the
 same value algebra, including arrays and already-bound object/list tokens. The
 name is resolved at invocation time, not a persisted function identity. Example:
 
@@ -235,7 +235,7 @@ name is resolved at invocation time, not a persisted function identity. Example:
 scripting::CDuktapeEngine engine(session);
 engine.evaluate("function decision(energy,bias){return energy+bias;}");
 auto value = session.invokeCallable(
-    [&](const scripting::Array& args){return engine.call_global("decision", args);},
+    [&](const scripting::Array& args){return engine.callGlobal("decision", args);},
     *integer_type<int>(0, 110), parameters, {20});
 ```
 
@@ -275,7 +275,7 @@ The engine-independent `RuntimeMethod` and `dispatch_runtime_method` APIs in
 opted-in native virtual method select its implementation from an authoritative
 runtime class. A host callback can adapt that signature using the existing
 `CSession::invokeCallable`, passing the current instance as a bound token and
-its validated parameters to `CDuktapeEngine::call_global`. The engine is not
+its validated parameters to `CDuktapeEngine::callGlobal`. The engine is not
 part of the runtime class descriptor's core type system.
 
 `tests/javascript_conformance/runtime_classes.cpp` contains a complete working example: one compiled
@@ -365,7 +365,7 @@ external side effects of consumer callbacks are not rolled back.
 
 ### Optional engine binding
 
-The adapter now provides a generic `bind_host_callable(name, callable)` API,
+The adapter now provides a generic `bindHostCallable(name, callable)` API,
 exposed as `lo6rsHost.call(name, ...args)`. It has no special knowledge of class
 registration. Each Duktape, Node or Lua adapter owns its own registry even if
 several adapters borrow the same `CSession`. A registered host callable is
@@ -380,7 +380,7 @@ and returning the published programmatic class name. For example:
 ```cpp
 // definitions is a shared_ptr<ClassDeclarations> configured as above;
 // engine is a DuktapeEngine or NodeEngine using the same session.
-engine.bind_host_callable("defineClass", [definitions](const Array& args) -> CValue {
+engine.bindHostCallable("defineClass", [definitions](const Array& args) -> CValue {
     if (args.size() != 1)
         throw std::invalid_argument("expected one declaration");
     return std::string(definitions->define(std::get<Array>(args.front())).name().m_programmatic);
@@ -404,7 +404,7 @@ lo6rsHost.call('defineClass', [
 
 ### Persistent callables and generated dispatch
 
-The optional adapter's `retain_global_callable(name)` returns an engine-neutral
+The optional adapter's `retainGlobalCallable(name)` returns an engine-neutral
 `CSession::Callable` which roots the **current function object**, including its
 closure, independently of subsequent global rebinding. Copies share a root;
 the last handle removes the root on the owning thread. The handle does not own
@@ -415,7 +415,7 @@ For example, a trusted class resolver can capture a weak engine reference:
 [weak = std::weak_ptr(engine)](std::string_view name) -> scripting::CSession::Callable {
     auto active = weak.lock();
     if (!active) throw std::runtime_error("script engine expired");
-    return active->retain_global_callable(name);
+    return active->retainGlobalCallable(name);
 }
 ```
 
@@ -423,7 +423,7 @@ For example, a trusted class resolver can capture a weak engine reference:
 `allowBase(NativeDecision::staticClassInfo())` to exercise the generated
 native derivative, class-specific dispatch and strict tree reconstruction in
 all ordinary formats. A separate test verifies closure state, copies, errors,
-heap finalization after the last handle, and engine expiry. `call_global`
+heap finalization after the last handle, and engine expiry. `callGlobal`
 remains deliberately late-bound for callers wanting that behavior.
 
 Avoid retaining the engine through permanent descriptors. `CClassDeclarations`
@@ -492,9 +492,9 @@ V8's own heap remains engine-managed; provider-controlled native storage is
 separate. See the shared conformance fixture and the ALife Node entry point
 for complete host examples.
 
-The same methods are available on both adapters: `bind`, `bind_list_item`,
-`evaluate`, `call_global`, `has_global_callable`, `retain_global_callable`, and
-`bind_host_callable`. `evaluate` returns only a primitive/null/undefined;
+The same methods are available on both adapters: `bind`, `bindListItem`,
+`evaluate`, `callGlobal`, `hasGlobalCallable`, `retainGlobalCallable`, and
+`bindHostCallable`. `evaluate` returns only a primitive/null/undefined;
 ordinary calls use the shared tagged `CValue` algebra (including arrays and
 bound tokens). Node preserves retained functions using private realm roots;
 last-handle release on the owning thread drops the root. Adapter destruction
@@ -525,8 +525,8 @@ The probe itself is not a production adapter.
 matching public Lua 5.4 headers and library through CMake FindLua. No Lua SDK
 or implementation is required by `lo6rs::core`. Like the other adapters, it
 borrows an engine-neutral `CSession` or owns a private one. `CLuaEngine` has
-`bind`, `bind_list_item`, `evaluate`, `call_global`, `has_global_callable`,
-`retain_global_callable` and `bind_host_callable`. Lua chunks return a value
+`bind`, `bindListItem`, `evaluate`, `callGlobal`, `hasGlobalCallable`,
+`retainGlobalCallable` and `bindHostCallable`. Lua chunks return a value
 explicitly; no return means null. This is trusted, synchronous execution on
 the owning thread, not a sandbox or a coroutine/multithread API.
 
@@ -537,7 +537,7 @@ lo6rs::scripting::CSession session;
 lo6rs::scripting::CLuaEngine lua(session);
 lua.bind("actor", actor);
 lua.evaluate("function behavior(self) return self.energy >= 25 end");
-auto behavior = lua.retain_global_callable("behavior");
+auto behavior = lua.retainGlobalCallable("behavior");
 auto result = behavior({session.bind(actor)});
 ```
 

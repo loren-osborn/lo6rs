@@ -53,15 +53,15 @@ void custom_values(CTestEngine& js) {
         {integer_type<int>(0, 10), Passing::VALUE, "a", {}},
         {integer_type<int>(0, 10), Passing::VALUE, "b", lo6rs::memory::any(3)}};
     CHECK(lo6rs::memory::any_cast<int>(
-              session.invokeCallable([&](const Array& a) { return custom.call_global("add", a); },
+              session.invokeCallable([&](const Array& a) { return custom.callGlobal("add", a); },
                                       *integer_type<int>(0, 20), signature, {4})) == 7);
-    CHECK(std::get<Array>(custom.call_global("vector", {3.0})).size() == 2);
-    CHECK(std::get<CObjectToken>(custom.call_global("identity", {session.bind(marker)})) ==
+    CHECK(std::get<Array>(custom.callGlobal("vector", {3.0})).size() == 2);
+    CHECK(std::get<CObjectToken>(custom.callGlobal("identity", {session.bind(marker)})) ==
           session.bind(marker));
-    THROWS(custom.call_global("fail", {}));
-    THROWS(custom.call_global("absent", {}));
-    THROWS(custom.call_global("__lo6rs_call", {}));
-    CHECK(std::get<double>(custom.call_global("add", {2.0, 3.0})) == 5);
+    THROWS(custom.callGlobal("fail", {}));
+    THROWS(custom.callGlobal("absent", {}));
+    THROWS(custom.callGlobal("__lo6rs_call", {}));
+    CHECK(std::get<double>(custom.callGlobal("add", {2.0, 3.0})) == 5);
     custom.evaluate("function decision(energy){return energy<10?1:2;}");
     CScriptDecision scripted(session, custom);
     const CNativeDecision& native = scripted;

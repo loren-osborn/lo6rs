@@ -30,35 +30,35 @@ std::optional<std::string> CNcursesBackend::promptInferred(const CReflectedPrope
 }
 std::optional<std::string> CNcursesBackend::promptText(std::string_view label,
                                                        std::string_view current) {
-    auto* window = static_cast<WINDOW*>(m_pActiveWindow);
-    if (!window)
+    auto* window_ptr = static_cast<WINDOW*>(m_pActiveWindow);
+    if (!window_ptr)
         return std::nullopt;
-    werase(window);
+    werase(window_ptr);
     std::string heading = std::string(label) + " [" + std::string(current) + "]:";
     for (char& ch : heading)
         if (static_cast<unsigned char>(ch) < 32 || ch == 127)
             ch = ' ';
-    wmove(window, 0, 0);
-    waddnstr(window, heading.c_str(), getmaxx(window) - 1);
-    wmove(window, 1, 0);
-    wrefresh(window);
+    wmove(window_ptr, 0, 0);
+    waddnstr(window_ptr, heading.c_str(), getmaxx(window_ptr) - 1);
+    wmove(window_ptr, 1, 0);
+    wrefresh(window_ptr);
     std::array<char, 4096> buffer{};
     echo();
-    int result = wgetnstr(window, buffer.data(), static_cast<int>(buffer.size() - 1));
+    int result = wgetnstr(window_ptr, buffer.data(), static_cast<int>(buffer.size() - 1));
     noecho();
     if (result == -1)
         return std::nullopt;
     return std::string(buffer.data());
 }
 void CNcursesBackend::present(CSession& s) {
-    auto window = initscr();
-    if (!window)
+    auto window_ptr = initscr();
+    if (!window_ptr)
         throw std::runtime_error("cannot initialize terminal");
-    m_pActiveWindow = window;
+    m_pActiveWindow = window_ptr;
     struct CEnd {
-        void*& window;
+        void*& m_window;
         ~CEnd() {
-            window = nullptr;
+            m_window = nullptr;
             endwin();
         }
     } end{m_pActiveWindow};
@@ -66,8 +66,8 @@ void CNcursesBackend::present(CSession& s) {
     std::string status;
     std::size_t offset = 0;
     for (;;) {
-        werase(window);
-        int height = getmaxy(window), width = getmaxx(window);
+        werase(window_ptr);
+        int height = getmaxy(window_ptr), width = getmaxx(window_ptr);
         if (height < 4 || width < 12)
             throw std::runtime_error("terminal too small");
         auto rows = model.rows();
@@ -80,8 +80,8 @@ void CNcursesBackend::present(CSession& s) {
             for (char& ch : safe)
                 if (static_cast<unsigned char>(ch) < 32 || ch == 127)
                     ch = ' ';
-            wmove(window, y, 0);
-            waddnstr(window, safe.c_str(), width - 1);
+            wmove(window_ptr, y, 0);
+            waddnstr(window_ptr, safe.c_str(), width - 1);
         };
         for (int y = 0; y < height - 3 && offset + static_cast<std::size_t>(y) < rows.size(); ++y)
             line(y, rows[offset + static_cast<std::size_t>(y)]);
@@ -89,11 +89,11 @@ void CNcursesBackend::present(CSession& s) {
         line(height - 2,
              "set / edit / follow / select / create / call / undo / redo / next / prev / quit");
         line(height - 1, "Command> ");
-        wmove(window, height - 1, 9);
-        wrefresh(window);
+        wmove(window_ptr, height - 1, 9);
+        wrefresh(window_ptr);
         std::array<char, 4096> input{};
         echo();
-        int result = wgetnstr(window, input.data(), static_cast<int>(input.size() - 1));
+        int result = wgetnstr(window_ptr, input.data(), static_cast<int>(input.size() - 1));
         noecho();
         if (result == -1)
             return;

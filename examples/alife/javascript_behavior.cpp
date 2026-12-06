@@ -20,7 +20,7 @@ javascript_behavior_resolver(const std::shared_ptr<lo6rs::scripting::CSession>& 
     // The resolver owns the adapter for the command's duration. Published class
     // implementations use weak handles, not an engine owned by the registry.
     return [engine](std::string_view name) -> CSession::Callable {
-        return engine->retain_global_callable(name);
+        return engine->retainGlobalCallable(name);
     };
 }
 } // namespace alife

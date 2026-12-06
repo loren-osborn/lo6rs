@@ -6,266 +6,266 @@
 namespace lo6rs::scripting {
 using namespace lua_detail;
 namespace {
-constexpr auto object_type = "lo6rs.object";
-constexpr auto list_type = "lo6rs.list";
-constexpr std::size_t max_array = 65536;
-constexpr unsigned max_depth = 32;
+constexpr auto OBJECT_TYPE = "lo6rs.object";
+constexpr auto LIST_TYPE = "lo6rs.list";
+constexpr std::size_t MAX_ARRAY = 65536;
+constexpr unsigned MAX_DEPTH = 32;
 } // namespace
 struct CLuaEngine::CImpl {
-    CSession owned;
-    CSession& session;
-    lua_State* state{};
-    std::thread::id thread = std::this_thread::get_id();
-    detail::CHostCallables host_callables;
-    char null_marker{};
+    CSession m_owned;
+    CSession& m_session;
+    lua_State* m_pState{};
+    std::thread::id m_thread = std::this_thread::get_id();
+    detail::CHostCallables m_hostCallables;
+    char m_nullMarker{};
     struct CObjectBox {
-        CImpl* owner;
-        CObjectToken token;
+        CImpl* m_pOwner;
+        CObjectToken m_token;
     };
     struct CListBox {
-        CImpl* owner;
-        CListToken token;
+        CImpl* m_pOwner;
+        CListToken m_token;
     };
-    explicit CImpl(CSession* borrowed) : session(borrowed ? *borrowed : owned) {
-        state = luaL_newstate();
-        if (!state)
+    explicit CImpl(CSession* borrowed_ptr) : m_session(borrowed_ptr ? *borrowed_ptr : m_owned) {
+        m_pState = luaL_newstate();
+        if (!m_pState)
             throw std::bad_alloc();
         try {
-            luaL_openlibs(state);
-            lua_pushlightuserdata(state, this);
-            lua_pushcclosure(state, callback, 1);
-            lua_setglobal(state, "__lo6rs_native");
-            luaL_newmetatable(state, object_type);
-            lua_setglobal(state, "__lo6rs_object");
-            luaL_newmetatable(state, list_type);
-            lua_setglobal(state, "__lo6rs_list");
-            lua_pushlightuserdata(state, &null_marker);
-            lua_setglobal(state, "lo6rsNull");
-            check(state,
-                  luaL_loadbuffer(state, bootstrap, sizeof(bootstrap) - 1, "lo6rs bootstrap"));
-            check(state, lua_pcall(state, 0, 0, 0));
+            luaL_openlibs(m_pState);
+            lua_pushlightuserdata(m_pState, this);
+            lua_pushcclosure(m_pState, callback, 1);
+            lua_setglobal(m_pState, "__lo6rs_native");
+            luaL_newmetatable(m_pState, OBJECT_TYPE);
+            lua_setglobal(m_pState, "__lo6rs_object");
+            luaL_newmetatable(m_pState, LIST_TYPE);
+            lua_setglobal(m_pState, "__lo6rs_list");
+            lua_pushlightuserdata(m_pState, &m_nullMarker);
+            lua_setglobal(m_pState, "lo6rsNull");
+            check(m_pState,
+                  luaL_loadbuffer(m_pState, BOOTSTRAP, sizeof(BOOTSTRAP) - 1, "lo6rs bootstrap"));
+            check(m_pState, lua_pcall(m_pState, 0, 0, 0));
         } catch (...) {
-            lua_close(state);
+            lua_close(m_pState);
             throw;
         }
     }
     ~CImpl() {
-        lua_close(state);
+        lua_close(m_pState);
     }
-    void on_thread() const {
-        if (thread != std::this_thread::get_id())
+    void onThread() const {
+        if (m_thread != std::this_thread::get_id())
             throw std::logic_error("Lua engine used on another thread");
     }
-    template <class Box, class Token> void push_token(lua_State* s, const char* type, Token token) {
-        auto* box = lua_newuserdatauv(s, sizeof(Box), 0);
-        new (box) Box{this, token};
-        luaL_setmetatable(s, type);
+    template <class Box, class Token> void pushToken(lua_State* s_ptr, const char* type_ptr, Token token) {
+        auto* box_ptr = lua_newuserdatauv(s_ptr, sizeof(Box), 0);
+        new (box_ptr) Box{this, token};
+        luaL_setmetatable(s_ptr, type_ptr);
     }
-    template <class Box> Box* token(lua_State* s, int i, const char* type) {
-        auto* b = static_cast<Box*>(luaL_testudata(s, i, type));
-        if (!b)
+    template <class Box> Box* token(lua_State* s_ptr, int i, const char* type_ptr) {
+        auto* b_ptr = static_cast<Box*>(luaL_testudata(s_ptr, i, type_ptr));
+        if (!b_ptr)
             return nullptr;
-        if (lua_rawlen(s, i) != sizeof(Box) || b->owner != this)
+        if (lua_rawlen(s_ptr, i) != sizeof(Box) || b_ptr->m_pOwner != this)
             throw std::invalid_argument("invalid Lua reflected token");
-        return b;
+        return b_ptr;
     }
-    void push(lua_State* s, const CValue& v, unsigned depth = 0, bool nested = false) {
-        if (depth > max_depth)
+    void push(lua_State* s_ptr, const CValue& v, unsigned depth = 0, bool nested_bool = false) {
+        if (depth > MAX_DEPTH)
             throw std::invalid_argument("Lua value nesting limit");
-        check_stack(s, 8);
+        check_stack(s_ptr, 8);
         if (std::holds_alternative<std::monostate>(v)) {
-            if (nested)
-                lua_pushlightuserdata(s, &null_marker);
+            if (nested_bool)
+                lua_pushlightuserdata(s_ptr, &m_nullMarker);
             else
-                lua_pushnil(s);
-        } else if (auto b = std::get_if<bool>(&v))
-            lua_pushboolean(s, *b);
-        else if (auto n = std::get_if<double>(&v))
-            lua_pushnumber(s, *n);
-        else if (auto text = std::get_if<std::string>(&v))
-            lua_pushlstring(s, text->data(), text->size());
-        else if (auto t = std::get_if<CObjectToken>(&v))
-            push_token<CObjectBox>(s, object_type, *t);
-        else if (auto l = std::get_if<CListToken>(&v))
-            push_token<CListBox>(s, list_type, *l);
+                lua_pushnil(s_ptr);
+        } else if (auto b_ptr = std::get_if<bool>(&v))
+            lua_pushboolean(s_ptr, *b_ptr);
+        else if (auto n_ptr = std::get_if<double>(&v))
+            lua_pushnumber(s_ptr, *n_ptr);
+        else if (auto text_ptr = std::get_if<std::string>(&v))
+            lua_pushlstring(s_ptr, text_ptr->data(), text_ptr->size());
+        else if (auto t_ptr = std::get_if<CObjectToken>(&v))
+            pushToken<CObjectBox>(s_ptr, OBJECT_TYPE, *t_ptr);
+        else if (auto l_ptr = std::get_if<CListToken>(&v))
+            pushToken<CListBox>(s_ptr, LIST_TYPE, *l_ptr);
         else {
             const auto& array = std::get<Array>(v);
-            if (array.size() > max_array)
+            if (array.size() > MAX_ARRAY)
                 throw std::invalid_argument("Lua array limit");
-            lua_createtable(s, static_cast<int>(array.size()), 0);
+            lua_createtable(s_ptr, static_cast<int>(array.size()), 0);
             for (std::size_t i = 0; i < array.size(); ++i) {
-                push(s, array[i], depth + 1, true);
-                lua_rawseti(s, -2, static_cast<lua_Integer>(i + 1));
+                push(s_ptr, array[i], depth + 1, true);
+                lua_rawseti(s_ptr, -2, static_cast<lua_Integer>(i + 1));
             }
         }
     }
-    CValue read(lua_State* s, int i, unsigned depth = 0) {
-        if (depth > max_depth)
+    CValue read(lua_State* s_ptr, int i, unsigned depth = 0) {
+        if (depth > MAX_DEPTH)
             throw std::invalid_argument("Lua value nesting limit");
-        check_stack(s, 8);
-        switch (lua_type(s, i)) {
+        check_stack(s_ptr, 8);
+        switch (lua_type(s_ptr, i)) {
         case LUA_TNIL:
             return {};
         case LUA_TBOOLEAN:
-            return lua_toboolean(s, i) != 0;
+            return lua_toboolean(s_ptr, i) != 0;
         case LUA_TNUMBER:
-            if (lua_isinteger(s, i)) {
-                auto n = lua_tointeger(s, i);
+            if (lua_isinteger(s_ptr, i)) {
+                auto n = lua_tointeger(s_ptr, i);
                 if (n < -9007199254740991LL || n > 9007199254740991LL)
                     throw std::out_of_range("Lua integer outside shared safe-number range");
             }
-            return static_cast<double>(lua_tonumber(s, i));
+            return static_cast<double>(lua_tonumber(s_ptr, i));
         case LUA_TSTRING:
-            return read_string(s, i);
+            return read_string(s_ptr, i);
         case LUA_TLIGHTUSERDATA:
-            if (lua_touserdata(s, i) == &null_marker)
+            if (lua_touserdata(s_ptr, i) == &m_nullMarker)
                 return {};
             break;
         case LUA_TUSERDATA:
-            if (auto* b = token<CObjectBox>(s, i, object_type))
-                return b->token;
-            if (auto* b = token<CListBox>(s, i, list_type))
-                return b->token;
+            if (auto* b_ptr = token<CObjectBox>(s_ptr, i, OBJECT_TYPE))
+                return b_ptr->m_token;
+            if (auto* b_ptr = token<CListBox>(s_ptr, i, LIST_TYPE))
+                return b_ptr->m_token;
             break;
         case LUA_TTABLE: {
-            CStackRestore restore(s);
-            int absolute = lua_absindex(s, i);
-            if (lua_getmetatable(s, absolute))
+            CStackRestore restore(s_ptr);
+            int absolute = lua_absindex(s_ptr, i);
+            if (lua_getmetatable(s_ptr, absolute))
                 throw std::invalid_argument("Lua array must be a plain table");
-            auto size = lua_rawlen(s, absolute);
-            if (size > max_array)
+            auto size = lua_rawlen(s_ptr, absolute);
+            if (size > MAX_ARRAY)
                 throw std::invalid_argument("Lua array limit");
             std::size_t count = 0;
-            lua_pushnil(s);
-            while (lua_next(s, absolute)) {
-                if (!lua_isinteger(s, -2))
+            lua_pushnil(s_ptr);
+            while (lua_next(s_ptr, absolute)) {
+                if (!lua_isinteger(s_ptr, -2))
                     throw std::invalid_argument("Lua array keys must be integers");
-                auto key = lua_tointeger(s, -2);
+                auto key = lua_tointeger(s_ptr, -2);
                 if (key < 1 || static_cast<lua_Unsigned>(key) > size)
                     throw std::invalid_argument("Lua array must be dense");
                 ++count;
-                lua_pop(s, 1);
+                lua_pop(s_ptr, 1);
             }
             if (count != size)
                 throw std::invalid_argument("Lua array must be dense");
             Array result;
             result.reserve(size);
             for (decltype(size) n = 1; n <= size; ++n) {
-                lua_rawgeti(s, absolute, static_cast<lua_Integer>(n));
-                result.push_back(read(s, -1, depth + 1));
-                lua_pop(s, 1);
+                lua_rawgeti(s_ptr, absolute, static_cast<lua_Integer>(n));
+                result.push_back(read(s_ptr, -1, depth + 1));
+                lua_pop(s_ptr, 1);
             }
             return result;
         }
         }
         throw std::invalid_argument("unsupported Lua value");
     }
-    Array arguments(lua_State* s, int first) {
+    Array arguments(lua_State* s_ptr, int first) {
         Array values;
-        for (int i = first, n = lua_gettop(s); i <= n; ++i)
-            values.push_back(read(s, i));
+        for (int i = first, n = lua_gettop(s_ptr); i <= n; ++i)
+            values.push_back(read(s_ptr, i));
         return values;
     }
-    CValue dispatch(lua_State* s) {
-        auto op = read_string(s, 1);
+    CValue dispatch(lua_State* s_ptr) {
+        auto op = read_string(s_ptr, 1);
         if (op == "host")
-            return host_callables.invoke(read_string(s, 2), [&] { return arguments(s, 3); });
+            return m_hostCallables.invoke(read_string(s_ptr, 2), [&] { return arguments(s_ptr, 3); });
         if (op == "equal") {
-            auto a = read(s, 2), b = read(s, 3);
-            if (auto t = std::get_if<CObjectToken>(&a)) {
-                auto q = std::get_if<CObjectToken>(&b);
-                return q && *q == *t;
+            auto a = read(s_ptr, 2), b = read(s_ptr, 3);
+            if (auto t_ptr = std::get_if<CObjectToken>(&a)) {
+                auto q_ptr = std::get_if<CObjectToken>(&b);
+                return q_ptr && *q_ptr == *t_ptr;
             }
-            if (auto t = std::get_if<CListToken>(&a)) {
-                auto q = std::get_if<CListToken>(&b);
-                return q && *q == *t;
+            if (auto t_ptr = std::get_if<CListToken>(&a)) {
+                auto q_ptr = std::get_if<CListToken>(&b);
+                return q_ptr && *q_ptr == *t_ptr;
             }
             return false;
         }
-        auto t = std::get<CObjectToken>(read(s, 2));
+        auto t = std::get<CObjectToken>(read(s_ptr, 2));
         if (op == "genericKeys") {
             Array keys;
-            for (auto& key : session.genericKeys(t))
+            for (auto& key : m_session.genericKeys(t))
                 keys.emplace_back(std::move(key));
             return keys;
         }
-        auto key = read_string(s, 3);
+        auto key = read_string(s_ptr, 3);
         if (op == "getBit")
-            return session.getBitfield(t, key, read_string(s, 4));
+            return m_session.getBitfield(t, key, read_string(s_ptr, 4));
         if (op == "setBit") {
-            session.setBitfield(t, key, read_string(s, 4), read(s, 5));
+            m_session.setBitfield(t, key, read_string(s_ptr, 4), read(s_ptr, 5));
             return {};
         }
         if (op == "genericGet")
-            return session.genericGet(t, key);
+            return m_session.genericGet(t, key);
         if (op == "genericSet") {
-            session.genericSet(t, key, read_string(s, 4));
+            m_session.genericSet(t, key, read_string(s_ptr, 4));
             return {};
         }
         if (op == "genericAdd") {
-            session.genericAdd(t, key, read_string(s, 4));
+            m_session.genericAdd(t, key, read_string(s_ptr, 4));
             return {};
         }
         if (op == "genericErase") {
-            session.genericErase(t, key);
+            m_session.genericErase(t, key);
             return {};
         }
         if (op == "isMethod") {
-            auto d = session.describe(t);
+            auto d = m_session.describe(t);
             for (const auto& m : d.m_methods)
                 if (std::string_view(m.m_programmatic) == key)
                     return true;
             return false;
         }
         if (op == "get")
-            return session.get(t, key);
+            return m_session.get(t, key);
         if (op == "set") {
-            session.set(t, key, read(s, 4));
+            m_session.set(t, key, read(s_ptr, 4));
             return {};
         }
         if (op == "invoke")
-            return session.invoke(t, key, arguments(s, 4));
+            return m_session.invoke(t, key, arguments(s_ptr, 4));
         throw std::invalid_argument("unknown Lua host operation");
     }
-    static int callback(lua_State* s) {
-        auto* self = static_cast<CImpl*>(lua_touserdata(s, lua_upvalueindex(1)));
+    static int callback(lua_State* s_ptr) {
+        auto* self_ptr = static_cast<CImpl*>(lua_touserdata(s_ptr, lua_upvalueindex(1)));
         try {
-            if (self->state != s)
+            if (self_ptr->m_pState != s_ptr)
                 throw std::logic_error("Lua coroutine host calls are unsupported");
-            auto result = self->dispatch(s);
-            lua_pushboolean(s, 1);
-            self->push(s, result);
+            auto result = self_ptr->dispatch(s_ptr);
+            lua_pushboolean(s_ptr, 1);
+            self_ptr->push(s_ptr, result);
             return 2;
         } catch (const std::exception& e) {
-            lua_pushboolean(s, 0);
-            lua_pushstring(s, e.what());
+            lua_pushboolean(s_ptr, 0);
+            lua_pushstring(s_ptr, e.what());
             return 2;
         } catch (...) {
-            lua_pushboolean(s, 0);
-            lua_pushstring(s, "unknown native error");
+            lua_pushboolean(s_ptr, 0);
+            lua_pushstring(s_ptr, "unknown native error");
             return 2;
         }
     }
     CValue invoke(const Array& args) {
-        if (args.size() > max_array)
+        if (args.size() > MAX_ARRAY)
             throw std::invalid_argument("Lua argument limit");
-        check_stack(state, static_cast<int>(args.size()) + 8);
+        check_stack(m_pState, static_cast<int>(args.size()) + 8);
         for (const auto& v : args)
-            push(state, v);
-        check(state, lua_pcall(state, static_cast<int>(args.size()), 1, 0));
-        return read(state, -1);
+            push(m_pState, v);
+        check(m_pState, lua_pcall(m_pState, static_cast<int>(args.size()), 1, 0));
+        return read(m_pState, -1);
     }
-    void get_callable(std::string_view name) {
-        get_global(state, global_name(name));
-        if (!lua_isfunction(state, -1))
+    void getCallable(std::string_view name) {
+        get_global(m_pState, global_name(name));
+        if (!lua_isfunction(m_pState, -1))
             throw std::invalid_argument("expected Lua function");
     }
     struct CRoot {
-        std::weak_ptr<CImpl> owner;
-        int ref = LUA_NOREF;
+        std::weak_ptr<CImpl> m_pOwner;
+        int m_ref = LUA_NOREF;
         ~CRoot() {
-            if (auto p = owner.lock(); p && p->thread == std::this_thread::get_id())
-                luaL_unref(p->state, LUA_REGISTRYINDEX, ref);
+            if (auto p_ptr = m_pOwner.lock(); p_ptr && p_ptr->m_thread == std::this_thread::get_id())
+                luaL_unref(p_ptr->m_pState, LUA_REGISTRYINDEX, m_ref);
         }
     };
 };
@@ -273,68 +273,68 @@ CLuaEngine::CLuaEngine() : m_pImpl(memory::make_shared<CImpl>(nullptr)) {}
 CLuaEngine::CLuaEngine(CSession& session) : m_pImpl(memory::make_shared<CImpl>(&session)) {}
 CLuaEngine::~CLuaEngine() = default;
 void CLuaEngine::bind(std::string_view name, CObject& object) {
-    m_pImpl->on_thread();
-    CStackRestore restore(m_pImpl->state);
+    m_pImpl->onThread();
+    CStackRestore restore(m_pImpl->m_pState);
     auto key = binding_name(name);
-    m_pImpl->push(m_pImpl->state, m_pImpl->session.bind(object));
-    set_global(m_pImpl->state, key);
+    m_pImpl->push(m_pImpl->m_pState, m_pImpl->m_session.bind(object));
+    set_global(m_pImpl->m_pState, key);
 }
 void CLuaEngine::bind(std::string_view name, const CObject& object) {
-    m_pImpl->on_thread();
-    CStackRestore restore(m_pImpl->state);
+    m_pImpl->onThread();
+    CStackRestore restore(m_pImpl->m_pState);
     auto key = binding_name(name);
-    m_pImpl->push(m_pImpl->state, m_pImpl->session.bind(object));
-    set_global(m_pImpl->state, key);
+    m_pImpl->push(m_pImpl->m_pState, m_pImpl->m_session.bind(object));
+    set_global(m_pImpl->m_pState, key);
 }
-void CLuaEngine::bind_list_item(std::string_view name, const CListBase& list, std::int32_t index) {
+void CLuaEngine::bindListItem(std::string_view name, const CListBase& list, std::int32_t index) {
     if (!list.validId(index))
         throw std::invalid_argument("invalid list item");
-    m_pImpl->on_thread();
-    CStackRestore restore(m_pImpl->state);
+    m_pImpl->onThread();
+    CStackRestore restore(m_pImpl->m_pState);
     auto key = binding_name(name);
-    m_pImpl->push(m_pImpl->state, CListToken{&list, index});
-    set_global(m_pImpl->state, key);
+    m_pImpl->push(m_pImpl->m_pState, CListToken{&list, index});
+    set_global(m_pImpl->m_pState, key);
 }
 CValue CLuaEngine::evaluate(std::string_view source) {
-    m_pImpl->on_thread();
-    auto* s = m_pImpl->state;
-    CStackRestore restore(s);
-    check(s, luaL_loadbufferx(s, source.data(), source.size(), "lo6rs script", "t"));
-    check(s, lua_pcall(s, 0, 1, 0));
-    return m_pImpl->read(s, -1);
+    m_pImpl->onThread();
+    auto* s_ptr = m_pImpl->m_pState;
+    CStackRestore restore(s_ptr);
+    check(s_ptr, luaL_loadbufferx(s_ptr, source.data(), source.size(), "lo6rs script", "t"));
+    check(s_ptr, lua_pcall(s_ptr, 0, 1, 0));
+    return m_pImpl->read(s_ptr, -1);
 }
-CValue CLuaEngine::call_global(std::string_view name, const Array& args) {
-    m_pImpl->on_thread();
-    CStackRestore restore(m_pImpl->state);
-    m_pImpl->get_callable(name);
+CValue CLuaEngine::callGlobal(std::string_view name, const Array& args) {
+    m_pImpl->onThread();
+    CStackRestore restore(m_pImpl->m_pState);
+    m_pImpl->getCallable(name);
     return m_pImpl->invoke(args);
 }
-bool CLuaEngine::has_global_callable(std::string_view name) {
-    m_pImpl->on_thread();
-    CStackRestore restore(m_pImpl->state);
-    get_global(m_pImpl->state, global_name(name));
-    return lua_isfunction(m_pImpl->state, -1);
+bool CLuaEngine::hasGlobalCallable(std::string_view name) {
+    m_pImpl->onThread();
+    CStackRestore restore(m_pImpl->m_pState);
+    get_global(m_pImpl->m_pState, global_name(name));
+    return lua_isfunction(m_pImpl->m_pState, -1);
 }
-CSession::Callable CLuaEngine::retain_global_callable(std::string_view name) {
-    m_pImpl->on_thread();
-    CStackRestore restore(m_pImpl->state);
-    m_pImpl->get_callable(name);
-    auto root = memory::make_shared<CImpl::CRoot>();
-    root->owner = m_pImpl;
-    root->ref = luaL_ref(m_pImpl->state, LUA_REGISTRYINDEX);
-    return [root](const Array& args) -> CValue {
-        auto p = root->owner.lock();
-        if (!p)
+CSession::Callable CLuaEngine::retainGlobalCallable(std::string_view name) {
+    m_pImpl->onThread();
+    CStackRestore restore(m_pImpl->m_pState);
+    m_pImpl->getCallable(name);
+    auto root_ptr = memory::make_shared<CImpl::CRoot>();
+    root_ptr->m_pOwner = m_pImpl;
+    root_ptr->m_ref = luaL_ref(m_pImpl->m_pState, LUA_REGISTRYINDEX);
+    return [root_ptr](const Array& args) -> CValue {
+        auto p_ptr = root_ptr->m_pOwner.lock();
+        if (!p_ptr)
             throw std::runtime_error("Lua engine expired");
-        p->on_thread();
-        CStackRestore restore(p->state);
-        lua_rawgeti(p->state, LUA_REGISTRYINDEX, root->ref);
-        return p->invoke(args);
+        p_ptr->onThread();
+        CStackRestore restore(p_ptr->m_pState);
+        lua_rawgeti(p_ptr->m_pState, LUA_REGISTRYINDEX, root_ptr->m_ref);
+        return p_ptr->invoke(args);
     };
 }
-void CLuaEngine::bind_host_callable(std::string name, CSession::Callable callable) {
-    m_pImpl->on_thread();
+void CLuaEngine::bindHostCallable(std::string name, CSession::Callable callable) {
+    m_pImpl->onThread();
     (void)global_name(name);
-    m_pImpl->host_callables.bind(std::move(name), std::move(callable));
+    m_pImpl->m_hostCallables.bind(std::move(name), std::move(callable));
 }
 } // namespace lo6rs::scripting

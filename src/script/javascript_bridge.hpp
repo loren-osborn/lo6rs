@@ -32,28 +32,28 @@ using OperationResult = std::variant<CValue, CDescription>;
 /// State scoped to one adapter/realm. Session may be borrowed; list wrapper
 /// identities and host operations are local to this bridge, not the Session.
 class CJavaScriptBridge {
-    CSession owned_session_;
+    CSession m_ownedSession;
     memory::Vector<CListToken> m_lists;
-    CHostCallables host_callables_;
+    CHostCallables m_hostCallables;
 
 public:
-    CSession& session;
-    explicit CJavaScriptBridge(CSession* external) : session(external ? *external : owned_session_) {}
+    CSession& m_session;
+    explicit CJavaScriptBridge(CSession* external_ptr) : m_session(external_ptr ? *external_ptr : m_ownedSession) {}
     CJavaScriptBridge(const CJavaScriptBridge&) = delete;
     CJavaScriptBridge& operator=(const CJavaScriptBridge&) = delete;
-    std::size_t list_id(CListToken t) {
+    std::size_t listId(CListToken t) {
         auto i = std::find(m_lists.begin(), m_lists.end(), t);
         if (i != m_lists.end())
             return static_cast<std::size_t>(i - m_lists.begin());
         m_lists.push_back(t);
         return m_lists.size() - 1;
     }
-    CListToken list_token(std::size_t id) const {
+    CListToken listToken(std::size_t id) const {
         return m_lists.at(id);
     }
-    void bind_host_callable(std::string name, CSession::Callable callable) {
+    void bindHostCallable(std::string name, CSession::Callable callable) {
         validate_name(name);
-        host_callables_.bind(std::move(name), std::move(callable));
+        m_hostCallables.bind(std::move(name), std::move(callable));
     }
     /// Decode arguments lazily with SDK-specific readers. Dispatch and arity
     /// checks are shared; the caller encodes the value/description or reports
@@ -64,15 +64,15 @@ public:
         switch (op) {
         case Operation::DESCRIBE:
             if (n == 1)
-                return session.describe(token(0));
+                return m_session.describe(token(0));
             break;
         case Operation::GET:
             if (n == 2)
-                return session.get(token(0), text(1));
+                return m_session.get(token(0), text(1));
             break;
         case Operation::SET:
             if (n == 4) {
-                session.set(token(0), text(1), value(2));
+                m_session.set(token(0), text(1), value(2));
                 return CValue{};
             }
             break;
@@ -81,7 +81,7 @@ public:
                 Array args;
                 for (std::size_t i = 2; i < n; i += 2)
                     args.push_back(value(i));
-                return session.invoke(token(0), text(1), args);
+                return m_session.invoke(token(0), text(1), args);
             }
             break;
         case Operation::GENERIC:
@@ -90,18 +90,18 @@ public:
                 auto t = token(1);
                 if (command == "keys" && n == 2) {
                     Array keys;
-                    for (auto& key : session.genericKeys(t))
+                    for (auto& key : m_session.genericKeys(t))
                         keys.emplace_back(std::move(key));
                     return CValue(std::move(keys));
                 }
                 if (command == "get" && n == 3)
-                    return session.genericGet(t, text(2));
+                    return m_session.genericGet(t, text(2));
                 if (command == "set" && n == 4)
-                    session.genericSet(t, text(2), text(3));
+                    m_session.genericSet(t, text(2), text(3));
                 else if (command == "add" && n == 4)
-                    session.genericAdd(t, text(2), text(3));
+                    m_session.genericAdd(t, text(2), text(3));
                 else if (command == "erase" && n == 3)
-                    session.genericErase(t, text(2));
+                    m_session.genericErase(t, text(2));
                 else
                     break;
                 return CValue{};
@@ -109,20 +109,20 @@ public:
             break;
         case Operation::BITFIELD:
             if (n == 4 && text(0) == "get")
-                return session.getBitfield(token(1), text(2), text(3));
+                return m_session.getBitfield(token(1), text(2), text(3));
             if (n == 6 && text(0) == "set") {
-                session.setBitfield(token(1), text(2), text(3), value(4));
+                m_session.setBitfield(token(1), text(2), text(3), value(4));
                 return CValue{};
             }
             break;
         case Operation::HOST_CALL:
             if (n == 3) {
-                return host_callables_.invoke(text(0), [&] {
+                return m_hostCallables.invoke(text(0), [&] {
                     auto args = value(1);
-                    auto* items = std::get_if<Array>(&args);
-                    if (!items)
+                    auto* items_ptr = std::get_if<Array>(&args);
+                    if (!items_ptr)
                         throw std::invalid_argument("expected host call array");
-                    return std::move(*items);
+                    return std::move(*items_ptr);
                 });
             }
             break;

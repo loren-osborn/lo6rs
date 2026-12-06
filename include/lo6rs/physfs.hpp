@@ -12,39 +12,39 @@
 namespace lo6rs::resources {
 namespace physfs_detail {
 inline std::runtime_error failure(std::string_view operation, std::string_view path = {}) {
-    const auto* reason = PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode());
+    const auto* reason_ptr = PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode());
     return std::runtime_error(std::string(operation) + " " + std::string(path) + ": " +
-                              (reason ? reason : "PhysicsFS error"));
+                              (reason_ptr ? reason_ptr : "PhysicsFS error"));
 }
 inline void require_initialized() {
     if (!PHYSFS_isInit())
         throw std::logic_error("PhysicsFS must be initialized by the application");
 }
 struct CCloseFile {
-    void operator()(PHYSFS_File* file) const noexcept {
-        if (file)
-            (void)PHYSFS_close(file);
+    void operator()(PHYSFS_File* file_ptr) const noexcept {
+        if (file_ptr)
+            (void)PHYSFS_close(file_ptr);
     }
 };
 using File = std::unique_ptr<PHYSFS_File, CCloseFile>;
 struct CFreeList {
-    void operator()(char** list) const noexcept {
-        if (list)
-            PHYSFS_freeList(list);
+    void operator()(char** list_ptr) const noexcept {
+        if (list_ptr)
+            PHYSFS_freeList(list_ptr);
     }
 };
 using List = std::unique_ptr<char*, CFreeList>;
 // Bounded buffering; no whole-archive or whole-file materialization. A negative
 // read is an I/O error, not EOF. Seeking is deliberately not supported.
 class CInputBuffer final : public std::streambuf {
-    File m_file;
+    File m_pFile;
     std::array<char, 8192> m_buffer{};
 
 protected:
     int_type underflow() override {
         if (gptr() && gptr() < egptr())
             return traits_type::to_int_type(*gptr());
-        auto count = PHYSFS_readBytes(m_file.get(), m_buffer.data(), m_buffer.size());
+        auto count = PHYSFS_readBytes(m_pFile.get(), m_buffer.data(), m_buffer.size());
         if (count < 0)
             throw failure("read virtual file");
         if (!count)
@@ -54,13 +54,13 @@ protected:
     }
 
 public:
-    explicit CInputBuffer(File file) : m_file(std::move(file)) {}
+    explicit CInputBuffer(File file_ptr) : m_pFile(std::move(file_ptr)) {}
 };
 class CInput final : public std::istream {
     CInputBuffer m_buffer;
 
 public:
-    explicit CInput(File file) : std::istream(nullptr), m_buffer(std::move(file)) {
+    explicit CInput(File file_ptr) : std::istream(nullptr), m_buffer(std::move(file_ptr)) {
         rdbuf(&m_buffer);
         exceptions(std::ios::badbit);
     }
@@ -74,15 +74,15 @@ inline std::string native_path(const std::filesystem::path& path) {
 // Borrows the application-managed global PhysicsFS search path. Keep PhysicsFS
 // initialized until all streams have closed and deferred catalog loaders cease.
 class CPhysFSFilesystem final : public CVirtualFilesystem {
-    static void collect(std::string_view directory, std::string_view relative, bool recursive,
+    static void collect(std::string_view directory, std::string_view relative, bool recursive_bool,
                         std::vector<std::string>& files) {
         using namespace virtual_filesystem_detail;
         const auto query = relative.empty() ? std::string(directory) : join(directory, relative);
-        physfs_detail::List entries(PHYSFS_enumerateFiles(query.c_str()));
-        if (!entries)
+        physfs_detail::List entries_ptr(PHYSFS_enumerateFiles(query.c_str()));
+        if (!entries_ptr)
             throw physfs_detail::failure("enumerate", query);
-        for (auto p = entries.get(); *p; ++p) {
-            std::string_view name(*p);
+        for (auto p_ptr = entries_ptr.get(); *p_ptr; ++p_ptr) {
+            std::string_view name(*p_ptr);
             validate_path(name);
             if (name.find('/') != std::string_view::npos)
                 throw std::runtime_error("invalid PhysicsFS directory entry");
@@ -93,13 +93,13 @@ class CPhysFSFilesystem final : public CVirtualFilesystem {
                 throw physfs_detail::failure("stat", full);
             if (status.filetype == PHYSFS_FILETYPE_REGULAR)
                 files.push_back(std::move(child));
-            else if (recursive && status.filetype == PHYSFS_FILETYPE_DIRECTORY)
+            else if (recursive_bool && status.filetype == PHYSFS_FILETYPE_DIRECTORY)
                 collect(directory, child, true, files);
         }
     }
 
 public:
-    std::vector<std::string> list_files(std::string_view directory, bool recursive) const override {
+    std::vector<std::string> listFiles(std::string_view directory, bool recursive_bool) const override {
         physfs_detail::require_initialized();
         virtual_filesystem_detail::validate_path(directory, true);
         if (!directory.empty()) {
@@ -111,19 +111,19 @@ public:
                 throw std::invalid_argument("virtual discovery requires a directory");
         }
         std::vector<std::string> files;
-        collect(directory, {}, recursive, files);
+        collect(directory, {}, recursive_bool, files);
         std::sort(files.begin(), files.end());
         files.erase(std::unique(files.begin(), files.end()), files.end());
         return files;
     }
-    std::unique_ptr<std::istream> open_read(std::string_view path) const override {
+    std::unique_ptr<std::istream> openRead(std::string_view path) const override {
         physfs_detail::require_initialized();
         virtual_filesystem_detail::validate_path(path);
         const std::string name(path);
-        physfs_detail::File file(PHYSFS_openRead(name.c_str()));
-        if (!file)
+        physfs_detail::File file_ptr(PHYSFS_openRead(name.c_str()));
+        if (!file_ptr)
             throw physfs_detail::failure("open", name);
-        return std::make_unique<physfs_detail::CInput>(std::move(file));
+        return std::make_unique<physfs_detail::CInput>(std::move(file_ptr));
     }
 };
 
@@ -157,11 +157,11 @@ inline void mount_physfs_packs(std::vector<std::filesystem::path> packs,
             ++mounted;
         }
     } catch (...) {
-        bool restored = true;
+        bool restored_bool = true;
         while (mounted)
             if (!PHYSFS_unmount(paths[--mounted].c_str()))
-                restored = false;
-        if (!restored)
+                restored_bool = false;
+        if (!restored_bool)
             throw std::runtime_error("PhysicsFS mount failed and rollback was incomplete");
         throw;
     }

@@ -36,14 +36,14 @@ int main() try {
 
     CSession session;
     CJavaScriptBridge bridge(&session), other(&session);
-    CHECK(&bridge.session == &session && &other.session == &session);
+    CHECK(&bridge.m_session == &session && &other.m_session == &session);
     CListToken a{nullptr, 1}, b{nullptr, 2};
-    CHECK(bridge.list_id(a) == 0 && bridge.list_id(b) == 1 && bridge.list_id(a) == 0);
-    CHECK(bridge.list_token(0) == a && bridge.list_token(1) == b);
-    CHECK(other.list_id(b) == 0 && other.list_token(0) == b);
+    CHECK(bridge.listId(a) == 0 && bridge.listId(b) == 1 && bridge.listId(a) == 0);
+    CHECK(bridge.listToken(0) == a && bridge.listToken(1) == b);
+    CHECK(other.listId(b) == 0 && other.listToken(0) == b);
     bool out_of_range = false;
     try {
-        (void)bridge.list_token(2);
+        (void)bridge.listToken(2);
     } catch (const std::out_of_range&) {
         out_of_range = true;
     }
@@ -52,7 +52,7 @@ int main() try {
     auto token = [](std::size_t) -> CObjectToken { throw std::logic_error("unexpected token"); };
     auto text = [](std::size_t) { return std::string("counter"); };
     auto empty_args = [](std::size_t) -> CValue { return Array{}; };
-    bridge.bind_host_callable("counter", [count = 0](const Array&) mutable -> CValue {
+    bridge.bindHostCallable("counter", [count = 0](const Array&) mutable -> CValue {
         return static_cast<double>(++count);
     });
     auto call = [&](auto read) {
@@ -64,15 +64,15 @@ int main() try {
     // registry. The selected callable must remain valid and retain its state.
     CHECK(call([&](std::size_t) -> CValue {
               for (int i = 0; i < 256; ++i)
-                  bridge.bind_host_callable("extra" + std::to_string(i),
+                  bridge.bindHostCallable("extra" + std::to_string(i),
                                             [](const Array&) -> CValue { return {}; });
               return Array{};
           }) == 2);
     rejects([&] { (void)call([](std::size_t) -> CValue { return 0.; }); });
     CHECK(call(empty_args) == 3);
     rejects(
-        [&] { bridge.bind_host_callable("counter", [](const Array&) -> CValue { return {}; }); });
-    rejects([&] { bridge.bind_host_callable("empty", {}); });
+        [&] { bridge.bindHostCallable("counter", [](const Array&) -> CValue { return {}; }); });
+    rejects([&] { bridge.bindHostCallable("empty", {}); });
     rejects([&] { (void)other.operation(Operation::HOST_CALL, 3, token, text, empty_args); });
     // Invalid arities must not attempt to decode any arguments.
     auto unexpected = [](std::size_t) -> CValue { throw std::logic_error("unexpected value"); };

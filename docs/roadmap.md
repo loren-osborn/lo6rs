@@ -188,7 +188,7 @@ and source-index mutation; load failure rolls back its count. Legacy raw native
 references and catalog shutdown retain explicit caller preconditions. Ordinary
 applications and filesystem discovery now use canonical name registration and
 lookup; internal `CName`/legacy alias storage remains transitional. Duktape
-`retain_global_callable` roots the actual closure, releases the last native
+`retainGlobalCallable` roots the actual closure, releases the last native
 handle's root on the owning thread, and rejects invocation after engine expiry.
 The JavaScript class-declaration fixture uses the generated native derivative and
 strict reconstruction in all ordinary formats; optional ALife uses retained

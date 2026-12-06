@@ -5,7 +5,7 @@
 namespace lo6rs::scripting::lua_detail {
 // Return native errors before raising them in Lua. Do not lua_error through
 // C++ callbacks. Allocation failures in the Lua C API remain unqualified.
-inline constexpr char bootstrap[] = R"LUA(
+inline constexpr char BOOTSTRAP[] = R"LUA(
 local native, object, list = __lo6rs_native, __lo6rs_object, __lo6rs_list
 __lo6rs_native, __lo6rs_object, __lo6rs_list = nil, nil, nil
 local function checked(...)

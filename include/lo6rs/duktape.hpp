@@ -18,18 +18,18 @@ public:
     CDuktapeEngine& operator=(const CDuktapeEngine&) = delete;
     void bind(std::string_view global, CObject& object);
     void bind(std::string_view global, const CObject& object);
-    void bind_list_item(std::string_view global, const CListBase& list, std::int32_t index);
+    void bindListItem(std::string_view global, const CListBase& list, std::int32_t index);
     // Primitive result or undefined/null. Object wrappers are used inside scripts.
     CValue evaluate(std::string_view source);
     // Late-bound named global, invoked synchronously with reflected values.
-    CValue call_global(std::string_view name, const Array& args);
-    bool has_global_callable(std::string_view name);
+    CValue callGlobal(std::string_view name, const Array& args);
+    bool hasGlobalCallable(std::string_view name);
     /// Snapshot the current function (including its closure), not its global
     /// name. Copies share one engine root; invocation after engine destruction
     /// fails. Like other adapter operations, use on the owning thread only.
-    CSession::Callable retain_global_callable(std::string_view name);
+    CSession::Callable retainGlobalCallable(std::string_view name);
     // Expose an explicitly named engine-neutral host operation to trusted
     // scripts through lo6rsHost.call(name, ...args).
-    void bind_host_callable(std::string name, CSession::Callable callable);
+    void bindHostCallable(std::string name, CSession::Callable callable);
 };
 } // namespace lo6rs::scripting
