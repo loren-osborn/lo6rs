@@ -141,13 +141,14 @@ int main() {
     ILCPL_TEST_CHECK(result_is(invoke_overload(std::array{i, ll, s}, args), 1));
     ILCPL_TEST_CHECK(resolve_overload(std::array{i, u}, args).m_error ==
                      InvocationError::AMBIGUOUS_OVERLOAD);
-    args[0] =
-        number(std::int64_t{56}, {NumericCategory::SIGNED_INTEGER, sizeof(short) * CHAR_BIT, {}});
+    args[0] = number(std::int64_t{56}, {NumericCategory::SIGNED_INTEGER,
+                                        static_cast<unsigned>(sizeof(short) * CHAR_BIT), {}});
     ILCPL_TEST_CHECK(result_is(invoke_overload(std::array{i, s}, args), 2));
-    args[0] =
-        number(std::int64_t{56}, {NumericCategory::SIGNED_INTEGER, sizeof(int) * CHAR_BIT, {}});
+    args[0] = number(std::int64_t{56}, {NumericCategory::SIGNED_INTEGER,
+                                        static_cast<unsigned>(sizeof(int) * CHAR_BIT), {}});
     ILCPL_TEST_CHECK(result_is(invoke_overload(std::array{ll, s}, args), 6));
-    args[0] = number(56.0L, {NumericCategory::FLOATING_POINT, sizeof(double) * CHAR_BIT, {}});
+    args[0] = number(56.0L, {NumericCategory::FLOATING_POINT,
+                            static_cast<unsigned>(sizeof(double) * CHAR_BIT), {}});
     ILCPL_TEST_CHECK(result_is(invoke_overload(std::array{f, d, i}, args), 3));
     args[0] = number(56.0L, {NumericCategory::FLOATING_POINT, {}, {}});
     ILCPL_TEST_CHECK(resolve_overload(std::array{f, d}, args).m_error ==

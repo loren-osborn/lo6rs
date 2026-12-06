@@ -48,8 +48,11 @@ static void check_publication(std::string_view mode) {
     auto* alias_ptr = pending_ptr.get();
     // The compatibility profile is legal before publication.
     alias_ptr->addProfile({"original", "Original"}, {});
-    const auto& cls = register_runtime_class(
+    // Registration transfers the descriptor into the permanent registry. The
+    // result is not a reference to the temporary ownership or factory argument.
+    const auto* cls_ptr = &register_runtime_class(
         std::move(pending_ptr), [](const CClassInfo& d) { return std::make_unique<CBridge>(d); });
+    const auto& cls = *cls_ptr;
     LO6RS_TEST_CHECK(alias_ptr == &cls && cls.isPublished());
     const auto* profile_ptr = &cls.profile("original");
     const auto* property_ptr = &cls.property("value");

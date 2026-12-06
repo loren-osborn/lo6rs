@@ -64,6 +64,7 @@ int main() {
     const auto* n_ptr = std::get_if<CNumber>(&*result.m_value);
     ILCPL_TEST_CHECK(n_ptr && std::get<std::int64_t>(n_ptr->m_storage) == 7);
     ILCPL_TEST_CHECK(n_ptr->m_preference.m_nativeType == type_id<int>());
+    ILCPL_TEST_CHECK(n_ptr->m_preference.m_widthBits == sizeof(int) * CHAR_BIT);
     ILCPL_TEST_CHECK(g_calls == 1);
     ILCPL_TEST_CHECK(sum.invoke(std::span<const BoundaryValue>{args}.first(1)).m_error ==
                      InvocationError::WRONG_ARITY);
@@ -91,11 +92,15 @@ int main() {
     const auto max = CFunction::bind<&maximum>(catalog).invoke({});
     ILCPL_TEST_CHECK(max && std::get<std::uint64_t>(std::get<CNumber>(*max.m_value).m_storage) ==
                                 std::numeric_limits<std::uint64_t>::max());
+    ILCPL_TEST_CHECK(std::get<CNumber>(*max.m_value).m_preference.m_widthBits ==
+                     sizeof(std::uint64_t) * CHAR_BIT);
     const auto twice = CFunction::bind<&CMath::twice>(catalog);
     const std::array<BoundaryValue, 1> fraction{CNumber{1.5L, {}}};
     const auto doubled = twice.invoke(fraction);
     ILCPL_TEST_CHECK(doubled &&
                      std::get<long double>(std::get<CNumber>(*doubled.m_value).m_storage) == 3.0L);
+    ILCPL_TEST_CHECK(std::get<CNumber>(*doubled.m_value).m_preference.m_widthBits ==
+                     sizeof(double) * CHAR_BIT);
     std::pmr::monotonic_buffer_resource resource;
     CInvocationResult echoed;
     {

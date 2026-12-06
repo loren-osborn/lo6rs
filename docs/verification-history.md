@@ -2424,3 +2424,52 @@ was interrupted at the local execution limit. No native MSVC execution, full
 regression run or pinned formatting verification is claimed. The heap corruption
 remains unresolved pending Windows evidence; the sanitizer rollback assertion
 must be rechecked with correct unwinding before diagnosing it separately.
+
+
+## CI repair following the ILCPL integration
+
+The supplied GitHub Actions archive `logs_128734146421.zip` tested
+`de5713c3`. All four failed configurations were present and stopped at
+compilation, before CTest: GCC Debug and Release with all SDKs and GCC
+coverage encountered an obsolete Qt fixture member declaration; Apple Clang
+ARM64 Debug with scripting and PhysicsFS encountered two obsolete ALife
+metadata field accesses. The latter were already corrected by `dc2dad5b`,
+which is the base of this repair. The ImGui fixture had the same member-name
+mismatch as Qt, even though its compile had not yet been reached. The shared
+SDK-independent editor fixture reproduces the original error before correction
+and now checks reflection, constrained editing and history.
+
+The MSVC Debug/Release logs contained 550 narrowing diagnostics each
+(C4244/C4267), predominantly `sizeof(T) * CHAR_BIT` assignments into
+`optional<unsigned>` in ILCPL, plus 35 Release C4702 diagnostics at the native
+boxed assignment continuation. The width helper checks representability at
+compile time, and boxed assignment now rejects a non-copyable native value
+before attempting an impossible cast, preserving `bad_any_cast`. The
+class-publication test takes a pointer to the permanently owned descriptor to
+avoid GCC's conservative dangling-reference diagnostic. No warning options
+were weakened. The LO6RS Doxyfile's obsolete one-argument macro stub was
+corrected to declare the two-argument macro's `staticClassInfo()` member for
+Doxygen; actual pinned reference generation remains unverified.
+
+Local GCC 14.2 Debug selected regression: 13/13 passed, including actual
+Node, Duktape, Lua, both ncurses tests, neutral boundary, new editor fixture,
+class publication, reflection layout, and native ILCPL invocation/overloads
+with and without RTTI/exceptions. The corrected ALife script-species source
+passed all six strict syntax checks (GCC and Linux Clang, each with Duktape,
+Node and Lua). The Duktape, Lua 5.4.7 and ncurses runs use
+locally available runtimes with compatibility/temporary ABI declarations.
+Focused GCC optimized Release, gcov instrumentation and Boost.Any runs each
+passed eight native tests, with no compiler warnings. The instrumented sample
+produced both project-specific HTML source reports; these are a limited test
+workload, not publishable full CI coverage scores. The historical GCC 4.4
+long-double ABI note is informational. All 83 CI utility tests completed with
+81 passes and two environment-dependent skips, and both 11-test documentation
+tooling suites passed. Qt, Dear ImGui and PhysicsFS development SDKs, native
+MSVC and Apple Clang, and the complete Release/coverage matrix remain external
+qualification requirements. Do not interpret the local Boost.Any run as an
+MSVC compiler warning check. The 40 Doxygen README-link diagnostics refer to
+handwritten pages outside the API input inventory; retain the relative links
+for local/branch navigation rather than suppress diagnostics or duplicate the
+guides. Homebrew's Lua 5.4 formula deprecation requires future SDK policy
+review, not an unverified version upgrade. Pinned clang-format/Doxygen are
+unavailable here; generated API reference trees remain unchanged.

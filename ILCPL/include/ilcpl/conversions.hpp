@@ -55,6 +55,13 @@ template <class T> struct CConversionResult {
 
 namespace conversion_detail {
 
+// Numeric preferences encode a width as unsigned, whereas sizeof yields
+// size_t. Prove representability before converting to the transport type.
+template <class T> constexpr unsigned native_width_bits() noexcept {
+    static_assert(sizeof(T) <= std::numeric_limits<unsigned>::max() / CHAR_BIT);
+    return static_cast<unsigned>(sizeof(T) * CHAR_BIT);
+}
+
 template <class T> CConversionResult<T> failure(ConversionError error) {
     return {{}, ConversionRank::INCOMPATIBLE, error};
 }
@@ -80,8 +87,8 @@ template <class T> ConversionRank preference_rank(const CNumericPreference& pref
           (!std::is_signed_v<T> && category == NumericCategory::UNSIGNED_INTEGER)));
     if (!matches_bool)
         return ConversionRank::LOSSLESS;
-    if (preference.m_widthBits && *preference.m_widthBits != sizeof(T) * CHAR_BIT)
-        return *preference.m_widthBits < sizeof(T) * CHAR_BIT ? ConversionRank::PROMOTION
+    if (preference.m_widthBits && *preference.m_widthBits != native_width_bits<T>())
+        return *preference.m_widthBits < native_width_bits<T>() ? ConversionRank::PROMOTION
                                                               : ConversionRank::LOSSLESS;
     return ConversionRank::PREFERRED;
 }

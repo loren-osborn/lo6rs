@@ -208,9 +208,15 @@ public:
             throw std::logic_error("value is not copy assignable");
     }
     void assignValue(void* p_ptr, const memory::any& a) const override {
-        auto& v = memory::any_cast<const T&>(a);
-        validate(&v);
-        restoreValue(p_ptr, a);
+        if constexpr (std::is_copy_constructible_v<T>) {
+            auto& v = memory::any_cast<const T&>(a);
+            validate(&v);
+            restoreValue(p_ptr, a);
+        } else {
+            // An any cannot contain a non-copyable T. In particular the Boost
+            // compatibility cast always throws, making the continuation dead.
+            throw memory::bad_any_cast();
+        }
     }
     bool supportsDirectNativeAssignment() const noexcept override {
         return NATIVE_ASSIGNMENT_POSSIBLE && typeid(*this) == typeid(CNativeType<T>);

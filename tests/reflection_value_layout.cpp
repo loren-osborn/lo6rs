@@ -16,6 +16,28 @@ template <class Action> void rejects(Action action, const char* message_ptr) {
     }
     throw std::runtime_error(message_ptr);
 }
+struct CMoveOnly {
+    int m_value = 3;
+    CMoveOnly() = default;
+    CMoveOnly(const CMoveOnly&) = delete;
+    CMoveOnly& operator=(const CMoveOnly&) = delete;
+    CMoveOnly(CMoveOnly&&) = default;
+    CMoveOnly& operator=(CMoveOnly&&) = default;
+};
+void check_unboxable_assignment() {
+    CNativeType<CMoveOnly> descriptor;
+    CMoveOnly value;
+    // Neither std::any nor the Boost compatibility backend can box this type.
+    for (const auto& boxed : {memory::any{}, memory::any(42)}) {
+        bool rejected_bool = false;
+        try {
+            descriptor.assignValue(&value, boxed);
+        } catch (const memory::bad_any_cast&) {
+            rejected_bool = true;
+        }
+        check(rejected_bool && value.m_value == 3, "unboxable assignment changed native value");
+    }
+}
 class CInvalidLayout final : public CNativeType<int> {
     std::size_t m_size, m_alignment;
     bool m_bOwned;
@@ -44,6 +66,7 @@ void exercise(const TypedType<int>& type) {
 }
 } // namespace
 int main() try {
+    check_unboxable_assignment();
     for (const auto& type : {memory::make_shared<CInvalidLayout>(0, alignof(int), true),
                              memory::make_shared<CInvalidLayout>(sizeof(int), 0, true),
                              memory::make_shared<CInvalidLayout>(sizeof(int), 3, true),

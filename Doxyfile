@@ -40,7 +40,9 @@ EXTRACT_PRIVATE        = NO
 EXTRACT_STATIC         = YES
 MACRO_EXPANSION        = YES
 EXPAND_ONLY_PREDEF     = NO
-PREDEFINED             = LO6RS_DECLARE_CLASS(x)= \
+# Keep the declaration that matches metadata.hpp's out-of-line definition.
+# LO6RS_DECLARE_CLASS takes the native class and its parent, not one argument.
+PREDEFINED             = "LO6RS_DECLARE_CLASS(x,y)=static const ::lo6rs::CClassInfo& staticClassInfo();" \
                          LO6RS_PROPERTY(x,...)= \
                          LO6RS_METHOD(x,...)=
 GENERATE_TREEVIEW      = YES

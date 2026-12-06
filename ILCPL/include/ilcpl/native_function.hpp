@@ -92,7 +92,7 @@ template <class T> BoundaryValue to_boundary(T value, std::pmr::memory_resource*
         return value;
     } else {
         CNumericPreference preference;
-        preference.m_widthBits = sizeof(T) * CHAR_BIT;
+        preference.m_widthBits = conversion_detail::native_width_bits<T>();
         preference.m_nativeType = type_id<T>();
         if constexpr (std::is_floating_point_v<T>) {
             preference.m_category = NumericCategory::FLOATING_POINT;
@@ -150,10 +150,10 @@ template <class T> CArgumentMatch assess(const BoundaryValue& value, CConversion
         // There is no default floating width: an exact float/double tie stays ambiguous.
         if constexpr (std::is_integral_v<T>) {
             if (!width)
-                width = sizeof(int) * CHAR_BIT;
+                width = conversion_detail::native_width_bits<int>();
         }
         if (width) {
-            constexpr unsigned TARGET = sizeof(T) * CHAR_BIT;
+            constexpr unsigned TARGET = conversion_detail::native_width_bits<T>();
             match.m_score.m_narrowingPenalty = TARGET < *width ? 1u : 0u;
             match.m_score.m_widthDistance = TARGET < *width ? *width - TARGET : TARGET - *width;
         }
