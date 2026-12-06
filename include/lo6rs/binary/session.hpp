@@ -35,13 +35,13 @@ class CSession final : public CBinaryDocumentSession {
 
 public:
     CSession(const CBinaryConfiguration& f, const CCompiledStreamValues& plan,
-            const CSectionLayout& layout, const CStreamIndexCodec& index,
-            const CStreamIndexCodec& collection, const CStreamFieldCodec& framing,
-            StreamDirection direction, const CContext& limits)
-        : m_configuration(f), m_layout(layout), m_direction(direction), m_index(index), m_collection(collection),
-          m_framing(framing), m_strings(f.m_stringOffsets, index),
+             const CSectionLayout& layout, const CStreamIndexCodec& index,
+             const CStreamIndexCodec& collection, const CStreamFieldCodec& framing,
+             StreamDirection direction, const CContext& limits)
+        : m_configuration(f), m_layout(layout), m_direction(direction), m_index(index),
+          m_collection(collection), m_framing(framing), m_strings(f.m_stringOffsets, index),
           m_values(plan,
-                  {f.usesStringDictionary() ? &m_strings : nullptr, &m_index, &m_extraStates}),
+                   {f.usesStringDictionary() ? &m_strings : nullptr, &m_index, &m_extraStates}),
           m_classes(f, index, framing, m_values, limits) {
         for (std::size_t i = 0; i < f.m_extraSections.size(); ++i)
             m_extraStates.add(layout.m_extraNames[i],
@@ -96,11 +96,11 @@ public:
         return readString(in, c);
     }
     void writeString(std::ostream& out, std::string_view value, const CContext& c,
-                      BinaryStringRole role = BinaryStringRole::VALUE) override {
+                     BinaryStringRole role = BinaryStringRole::VALUE) override {
         m_values.writeString(out, value, c, role);
     }
     std::string readString(std::istream& in, const CContext& c,
-                            BinaryStringRole role = BinaryStringRole::VALUE) override {
+                           BinaryStringRole role = BinaryStringRole::VALUE) override {
         return m_values.readString(in, c, role);
     }
     void writeClass(std::ostream& out, std::string_view name, const CContext& c) override {
@@ -113,7 +113,7 @@ public:
         m_classes.registerObject(cls, c, writingRecovery());
     }
     const memory::Vector<std::string>* readOrder(const CClassInfo& cls,
-                                                  const CContext& c) override {
+                                                 const CContext& c) override {
         return m_classes.readOrder(cls, c, m_pRecovery.get(), m_direction);
     }
     void prepareRecovery(const CContext& c, RecoveryDocumentKind kind) {
@@ -128,7 +128,7 @@ public:
         m_pRecovery = std::move(state_ptr);
     }
     void seedRecovery(std::shared_ptr<const COpaqueStreamProvenance> state_ptr, const CContext& c,
-                       RecoveryDocumentKind kind) {
+                      RecoveryDocumentKind kind) {
         if (!state_ptr)
             return;
         m_pRecovery = std::dynamic_pointer_cast<const CRecoveryProvenance>(std::move(state_ptr));
@@ -169,7 +169,7 @@ public:
         return value;
     }
     const memory::Vector<std::string>* writeOrder(const CObject& object,
-                                                   const CContext& c) override {
+                                                  const CContext& c) override {
         if (!writingRecovery())
             return nullptr;
         if (!m_classes.retained(class_name(object.classInfo(), c), *m_pRecovery))
@@ -185,11 +185,11 @@ public:
         root.replaceGenericData(std::move(data_ptr));
     }
     void writePayload(std::ostream& out, const CContext& c,
-                       const std::function<void(std::ostream&)>& value) override {
+                      const std::function<void(std::ostream&)>& value) override {
         stream_detail::write_framed_value(m_framing, out, c, value);
     }
     void readPayload(std::istream& in, const CContext& c,
-                      const std::function<void(std::istream&)>& value) override {
+                     const std::function<void(std::istream&)>& value) override {
         stream_detail::read_framed_value(m_framing, in, c, value);
     }
     void skipPayload(std::istream& in, const CContext& c) override {
@@ -225,7 +225,7 @@ public:
     }
     /// Populate section services in dependency order before object reconstruction.
     void decodeSections(const memory::Vector<std::string>& sections, const CContext& c,
-                         bool dynamic_enabled_bool, SchemaReadMode mode) {
+                        bool dynamic_enabled_bool, SchemaReadMode mode) {
         for (auto i : m_layout.m_plan.readOrder()) {
             auto slot = m_layout.m_slots[i];
             switch (slot) {

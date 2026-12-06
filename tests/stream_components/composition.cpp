@@ -26,7 +26,8 @@ void format_cases() {
         auto config = CStreamConfiguration::native(grammar);
         CCompiledStreamFormat f(config);
         std::ostringstream expected;
-        write_graph(expected, a, grammar == StreamGrammar::TEXT ? format<CText>() : format<CWire>());
+        write_graph(expected, a,
+                    grammar == StreamGrammar::TEXT ? format<CText>() : format<CWire>());
         std::stringstream actual;
         f.writeGraph(actual, a);
         LO6RS_TEST_CHECK(actual.str() == expected.str());

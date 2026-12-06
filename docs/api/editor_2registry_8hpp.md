@@ -12,8 +12,8 @@ Specialized and composite editor registration and precedence.
 
 ## Related declarations
 
-- Class: [`lo6rs::editor::EditorRegistry`](classlo6rs_1_1editor_1_1_editor_registry.md)
-- Class: [`lo6rs::editor::EditorRegistry::Composite`](structlo6rs_1_1editor_1_1_editor_registry_1_1_composite.md)
-- Class: [`lo6rs::editor::EditorRegistry::Entry`](structlo6rs_1_1editor_1_1_editor_registry_1_1_entry.md)
+- Class: [`lo6rs::editor::CEditorRegistry`](classlo6rs_1_1editor_1_1_c_editor_registry.md)
+- Class: [`lo6rs::editor::CEditorRegistry::CComposite`](structlo6rs_1_1editor_1_1_c_editor_registry_1_1_c_composite.md)
+- Class: [`lo6rs::editor::CEditorRegistry::CEntry`](structlo6rs_1_1editor_1_1_c_editor_registry_1_1_c_entry.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::editor`](namespacelo6rs_1_1editor.md)

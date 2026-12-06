@@ -12,13 +12,13 @@ namespace alife {
 CScriptSpeciesHost::CScriptSpeciesHost(const fs::path& script)
     : registration_(std::make_shared<CRegistration>(
           CRegistration{Declarations(m_pSession,
-                                    [weak = std::weak_ptr(engine_)](std::string_view name) {
-                                        auto active = weak.lock();
-                                        require(bool(active), "expired species engine");
-                                        return active->retainGlobalCallable(name);
-                                    }),
-                       {},
-                       true})) {
+                                     [weak = std::weak_ptr(engine_)](std::string_view name) {
+                                         auto active = weak.lock();
+                                         require(bool(active), "expired species engine");
+                                         return active->retainGlobalCallable(name);
+                                     }),
+                        {},
+                        true})) {
     using namespace scripting;
     auto& declarations = registration_->declarations;
     declarations.allowBase(CGeneticCreature::staticClassInfo());

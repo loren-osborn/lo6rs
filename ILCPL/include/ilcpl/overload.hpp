@@ -58,7 +58,8 @@ inline bool dominates(const CAssessedCandidate& left, const CAssessedCandidate& 
     return better_bool;
 }
 
-inline BoundaryValue copy_value(const BoundaryValue& value, std::pmr::memory_resource* resource_ptr) {
+inline BoundaryValue copy_value(const BoundaryValue& value,
+                                std::pmr::memory_resource* resource_ptr) {
     if (const auto* text_ptr = std::get_if<std::pmr::string>(&value))
         return std::pmr::string(*text_ptr, resource_ptr);
     return value;
@@ -69,9 +70,9 @@ inline BoundaryValue copy_value(const BoundaryValue& value, std::pmr::memory_res
 /// function and member overloads. Application-specific transports can assess
 /// their own values without duplicating the resolution policy. All candidates
 /// must have the same score count; an incompatible score rejects that candidate.
-[[nodiscard]] inline COverloadResolution
-rank_assessed_overloads(std::span<const CAssessedCandidate> candidates,
-                        std::pmr::memory_resource* resource_ptr = std::pmr::get_default_resource()) {
+[[nodiscard]] inline COverloadResolution rank_assessed_overloads(
+    std::span<const CAssessedCandidate> candidates,
+    std::pmr::memory_resource* resource_ptr = std::pmr::get_default_resource()) {
     COverloadResolution result(resource_ptr);
     std::pmr::vector<const CAssessedCandidate*> viable(resource_ptr);
     for (const auto& candidate : candidates) {
@@ -88,7 +89,8 @@ rank_assessed_overloads(std::span<const CAssessedCandidate> candidates,
         if (valid_bool)
             viable.push_back(&candidate);
         else
-            result.m_rejected.push_back({candidate.m_index, InvocationError::ARGUMENT_CONVERSION, {}});
+            result.m_rejected.push_back(
+                {candidate.m_index, InvocationError::ARGUMENT_CONVERSION, {}});
     }
     for (const auto* candidate_ptr : viable) {
         bool dominated_bool = false;
@@ -197,8 +199,9 @@ invoke_overload_impl(CObjectRegistry* objects_ptr, std::span<const COverloadCand
     const auto count = candidate.m_function.signature().m_parameters.size();
     if (count == arguments.size())
         return {std::move(resolution),
-                objects_ptr ? candidate.m_function.invoke(*objects_ptr, arguments, policy, resource_ptr)
-                        : candidate.m_function.invoke(arguments, policy, resource_ptr)};
+                objects_ptr
+                    ? candidate.m_function.invoke(*objects_ptr, arguments, policy, resource_ptr)
+                    : candidate.m_function.invoke(arguments, policy, resource_ptr)};
     std::pmr::vector<BoundaryValue> complete(resource_ptr);
     complete.reserve(count);
     for (const auto& value : arguments)
@@ -209,7 +212,7 @@ invoke_overload_impl(CObjectRegistry* objects_ptr, std::span<const COverloadCand
             resource_ptr));
     return {std::move(resolution),
             objects_ptr ? candidate.m_function.invoke(*objects_ptr, complete, policy, resource_ptr)
-                    : candidate.m_function.invoke(complete, policy, resource_ptr)};
+                        : candidate.m_function.invoke(complete, policy, resource_ptr)};
 }
 
 } // namespace overload_detail
@@ -218,13 +221,15 @@ invoke_overload_impl(CObjectRegistry* objects_ptr, std::span<const COverloadCand
 invoke_overload(std::span<const COverloadCandidate> candidates,
                 std::span<const BoundaryValue> arguments, CConversionPolicy policy = {},
                 std::pmr::memory_resource* resource_ptr = std::pmr::get_default_resource()) {
-    return overload_detail::invoke_overload_impl(nullptr, candidates, arguments, policy, resource_ptr);
+    return overload_detail::invoke_overload_impl(nullptr, candidates, arguments, policy,
+                                                 resource_ptr);
 }
 [[nodiscard]] inline COverloadCallResult
 invoke_overload(CObjectRegistry& objects, std::span<const COverloadCandidate> candidates,
                 std::span<const BoundaryValue> arguments, CConversionPolicy policy = {},
                 std::pmr::memory_resource* resource_ptr = std::pmr::get_default_resource()) {
-    return overload_detail::invoke_overload_impl(&objects, candidates, arguments, policy, resource_ptr);
+    return overload_detail::invoke_overload_impl(&objects, candidates, arguments, policy,
+                                                 resource_ptr);
 }
 
 /// Explicit native typing performs a real checked conversion first, then
@@ -243,8 +248,8 @@ cast_native(const BoundaryValue& value, CConversionPolicy policy = {},
 namespace overload_detail {
 template <class... T>
 CConversionResult<BoundaryValue> cast_direct_type(CTypeId target, const BoundaryValue& value,
-                                                 CConversionPolicy policy,
-                                                 std::pmr::memory_resource* resource_ptr) {
+                                                  CConversionPolicy policy,
+                                                  std::pmr::memory_resource* resource_ptr) {
     auto result = conversion_detail::failure<BoundaryValue>(ConversionError::INCOMPATIBLE);
     // The identity of a type is not an instruction to construct arbitrary storage.
     // Only the supported direct boundary types participate in this operation.

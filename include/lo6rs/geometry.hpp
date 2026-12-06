@@ -73,7 +73,8 @@ public:
         return p && m_pComponent->equals(*p->m_pComponent) && m_default == p->m_default;
     }
     memory::any defaultValue() const override {
-        return m_default ? memory::any(*m_default) : memory::any(pack(m_array.nativeDefaultValue()));
+        return m_default ? memory::any(*m_default)
+                         : memory::any(pack(m_array.nativeDefaultValue()));
     }
     std::optional<std::size_t> fixedExtent() const noexcept override {
         return COUNT;
@@ -108,11 +109,11 @@ public:
         m_array.write(out, &values, f, c);
     }
     memory::any readDefault(std::istream& in, const serialization::CFormat& f,
-                             const serialization::CContext& c) const override {
+                            const serialization::CContext& c) const override {
         return pack(m_array.nativeReadDefault(in, f, c));
     }
     memory::any readValue(std::istream& in, const void*, const serialization::CFormat& f,
-                           const serialization::CContext& c) const override {
+                          const serialization::CContext& c) const override {
         return readDefault(in, f, c);
     }
     void read(std::istream& in, void* p_ptr, const serialization::CFormat& f,
@@ -129,8 +130,8 @@ template <Coordinate T> TypedType<CPoint2<T>> point_type(TypedType<T> coordinate
         std::move(coordinate));
 }
 inline TypedType<CRgba8> rgba8_type() {
-    return make_type<
-        detail::CComponentsType<CRgba8, std::uint8_t, &CRgba8::m_r, &CRgba8::m_g, &CRgba8::m_b, &CRgba8::m_a>>(
+    return make_type<detail::CComponentsType<CRgba8, std::uint8_t, &CRgba8::m_r, &CRgba8::m_g,
+                                             &CRgba8::m_b, &CRgba8::m_a>>(
         integer_type<std::uint8_t>(), CRgba8{});
 }
 // Polygon is an ordinary ordered vertex sequence. Closure, winding and

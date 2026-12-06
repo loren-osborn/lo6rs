@@ -9,7 +9,7 @@ namespace lo6rs::resources {
 template <class Ref> class CResourceIndexType final : public CNativeType<Ref> {
 public:
     void visitResourceReferences(const void* p_ptr,
-                                   const ResourceReferenceVisitor& visit) const override {
+                                 const ResourceReferenceVisitor& visit) const override {
         auto& r = *static_cast<const Ref*>(p_ptr);
         if (r)
             visit(Ref::ACCESSOR(), r.index());
@@ -58,12 +58,12 @@ public:
         assignValue(p_ptr, readDefault(s, f, c));
     }
     memory::any readDefault(std::istream& s, const serialization::CFormat& f,
-                             const serialization::CContext& c) const override {
+                            const serialization::CContext& c) const override {
         return serialization::read_dispatch<Ref>(
             static_cast<serialization::ConfiguredFormats*>(nullptr), f, s, c);
     }
     memory::any readValue(std::istream& s, const void*, const serialization::CFormat& f,
-                           const serialization::CContext& c) const override {
+                          const serialization::CContext& c) const override {
         return readDefault(s, f, c);
     }
 };

@@ -12,9 +12,10 @@ Semantic type descriptor and type-erased value/lifetime contract.
 
 ## Related declarations
 
-- Class: [`lo6rs::NumericBounds`](structlo6rs_1_1_numeric_bounds.md)
-- Class: [`lo6rs::BitfieldMember`](structlo6rs_1_1_bitfield_member.md)
+- Class: [`lo6rs::CNumericBounds`](structlo6rs_1_1_c_numeric_bounds.md)
+- Class: [`lo6rs::CBitfieldMember`](structlo6rs_1_1_c_bitfield_member.md)
 - Class: [`lo6rs::CType`](classlo6rs_1_1_c_type.md)
+- Namespace: `ilcpl`
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
 - Namespace: [`lo6rs::detail`](namespacelo6rs_1_1detail.md)

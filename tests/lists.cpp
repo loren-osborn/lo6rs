@@ -3,20 +3,20 @@
 #include <iostream>
 #include <sstream>
 using namespace lo6rs;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define LO6RS_TEST_THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                     \
     do {                                                                                           \
-        bool caught_bool = false;                                                                       \
+        bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught_bool = true;                                                                         \
+            caught_bool = true;                                                                    \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught_bool);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
 struct CModelTag {};
 struct CSoundTag {};
@@ -35,7 +35,8 @@ struct CEntity : CObject {
 };
 LO6RS_BEGIN_CLASS_NAMED(CEntity, "Entity", "Entity")
 LO6RS_PROPERTY_NAMED(m_model, "model", "Model", list_item_type(&models, true));
-LO6RS_PROPERTY_NAMED(m_alternatives, "alternatives", "Alternatives", array_type<ModelId, 2>(list_item_type(&models, true)));
+LO6RS_PROPERTY_NAMED(m_alternatives, "alternatives", "Alternatives",
+                     array_type<ModelId, 2>(list_item_type(&models, true)));
 LO6RS_END_CLASS()
 int main() {
     try {
@@ -46,7 +47,7 @@ int main() {
         LO6RS_TEST_CHECK(list.find("tree") == tree);
         LO6RS_TEST_CHECK(list.size() == 2);
         LO6RS_TEST_CHECK(std::find(list_registry().begin(), list_registry().end(), &list) !=
-              list_registry().end());
+                         list_registry().end());
         LO6RS_TEST_CHECK(class_list().findId("Entity") >= 0);
         LO6RS_TEST_CHECK(class_list().itemName(class_list().findId("Entity")).m_human == "Entity");
         LO6RS_TEST_CHECK(list_list().findId("models") >= 0);

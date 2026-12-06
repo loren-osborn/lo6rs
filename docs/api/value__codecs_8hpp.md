@@ -12,8 +12,8 @@ Native scalar, string and enum Codec specializations.
 
 ## Related declarations
 
-- Class: [`lo6rs::serialization::Codec< T, F >`](structlo6rs_1_1serialization_1_1_codec_3_01_t_00_01_f_01_4.md)
-- Class: [`lo6rs::serialization::Codec< std::string, F >`](structlo6rs_1_1serialization_1_1_codec_3_01std_1_1string_00_01_f_01_4.md)
-- Class: [`lo6rs::serialization::Codec< std::basic_string< char, std::char_traits< char >, A >, F >`](structlo6rs_1_1serialization_1_1_codec_3_01std_1_1basic__string_3_01char_00_01std_1_1char__trait33bcefb4b902eeb8000dba4ecfc6739f.md)
+- Class: [`lo6rs::serialization::CCodec< T, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01_t_00_01_f_01_4.md)
+- Class: [`lo6rs::serialization::CCodec< std::string, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1string_00_01_f_01_4.md)
+- Class: [`lo6rs::serialization::CCodec< std::basic_string< char, std::char_traits< char >, A >, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1basic__string_3_01char_00_01std_1_1char__traf7f90083601d98ff717b1094b9ba1c0e.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)

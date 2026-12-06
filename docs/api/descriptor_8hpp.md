@@ -12,6 +12,6 @@ Type-erased physical format descriptor and extension hooks.
 
 ## Related declarations
 
-- Class: [`lo6rs::serialization::Format`](structlo6rs_1_1serialization_1_1_format.md)
+- Class: [`lo6rs::serialization::CFormat`](structlo6rs_1_1serialization_1_1_c_format.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)

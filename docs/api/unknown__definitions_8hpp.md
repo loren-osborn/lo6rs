@@ -12,7 +12,7 @@ Lossless evidence and metadata for classes/properties unknown at read time.
 
 ## Related declarations
 
-- Class: [`lo6rs::SerializedMetadata`](structlo6rs_1_1_serialized_metadata.md)
+- Class: [`lo6rs::CSerializedMetadata`](structlo6rs_1_1_c_serialized_metadata.md)
 - Class: [`lo6rs::CRecoveredMetadata`](structlo6rs_1_1_c_recovered_metadata.md)
 - Class: [`lo6rs::CUnknownProperty`](structlo6rs_1_1_c_unknown_property.md)
 - Class: [`lo6rs::CUnknownPropertySet`](structlo6rs_1_1_c_unknown_property_set.md)

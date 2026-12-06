@@ -7,7 +7,7 @@
 #error The no-runtime test must be compiled without RTTI or C++ exceptions.
 #endif
 #endif
-#define ILCPL_TEST_CHECK(...)                                                                                 \
+#define ILCPL_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__)) {                                                                      \
             std::fprintf(stderr, "reference return check failed at %d: %s\n", __LINE__,            \
@@ -72,7 +72,7 @@ int main() {
     auto read_only = result_handle(view.invoke(objects, owner.asConst(), {}));
     ILCPL_TEST_CHECK(member && read_only && member.id() == read_only.id());
     ILCPL_TEST_CHECK(member.ownership() == ObjectOwnership::DEPENDENT &&
-          member.get<CValue>() == &owner.get<CContainer>()->m_member);
+                     member.get<CValue>() == &owner.get<CContainer>()->m_member);
     ILCPL_TEST_CHECK(!read_only.get<CValue>() && read_only.get<const CValue>()->m_n == 7);
     ILCPL_TEST_CHECK(!field.invoke(objects, owner.asConst(), {}));
     ILCPL_TEST_CHECK(result_handle(self.invoke(objects, owner, {})).id() == owner.id());
@@ -80,17 +80,18 @@ int main() {
     auto separately_registered = objects.make<CContainer>(destroyed);
     auto separate_field = objects.borrow(separately_registered.get<CContainer>()->m_member);
     ILCPL_TEST_CHECK(field.invoke(objects, separately_registered, {}).m_error ==
-          InvocationError::INVALID_RETURN_LIFETIME);
+                     InvocationError::INVALID_RETURN_LIFETIME);
     ILCPL_TEST_CHECK(objects.invalidate(separate_field));
     const auto nil = absent.invoke(objects, owner, {});
     ILCPL_TEST_CHECK(nil && nil.m_value && std::holds_alternative<CNull>(*nil.m_value));
-    ILCPL_TEST_CHECK(result_handle(same.invoke(objects, std::array<BoundaryValue, 1>{member})).id() ==
-          member.id());
+    ILCPL_TEST_CHECK(
+        result_handle(same.invoke(objects, std::array<BoundaryValue, 1>{member})).id() ==
+        member.id());
     auto const_result = result_handle(ptr.invoke(objects, std::array<BoundaryValue, 1>{member}));
     ILCPL_TEST_CHECK(const_result && const_result.isConst() && const_result.id() == member.id());
     ILCPL_TEST_CHECK(ptr.invoke(objects, std::array<BoundaryValue, 1>{CNull{}}).m_value &&
-          std::holds_alternative<CNull>(
-              *ptr.invoke(objects, std::array<BoundaryValue, 1>{CNull{}}).m_value));
+                     std::holds_alternative<CNull>(
+                         *ptr.invoke(objects, std::array<BoundaryValue, 1>{CNull{}}).m_value));
     ILCPL_TEST_CHECK(other.invoke(objects, {}).m_error == InvocationError::INVALID_RETURN_LIFETIME);
     auto external_handle = objects.borrow(external());
     ILCPL_TEST_CHECK(result_handle(other.invoke(objects, {})).id() == external_handle.id());
@@ -140,7 +141,7 @@ int main() {
     CObjectRegistry foreign;
     auto foreign_owner = foreign.make<CContainer>(destroyed);
     ILCPL_TEST_CHECK(field.invoke(objects, foreign_owner, {}).m_error ==
-          InvocationError::INVALID_RETURN_LIFETIME);
+                     InvocationError::INVALID_RETURN_LIFETIME);
     // A const-only registration cannot be used to grant mutable access.
     auto const_external = objects.borrow(std::as_const(external()));
     ILCPL_TEST_CHECK(other.invoke(objects, {}).m_error == InvocationError::INVALID_RETURN_LIFETIME);

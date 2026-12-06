@@ -49,8 +49,8 @@ inline void tree_header_write(std::ostream& out, const CFormat& f, std::string_v
     else
         f.m_pTreeClassWrite(out, name, c);
 }
-inline std::string tree_header_read(std::istream& in, const CFormat& f, const CClassInfo* declared_ptr,
-                                    const CContext& c) {
+inline std::string tree_header_read(std::istream& in, const CFormat& f,
+                                    const CClassInfo* declared_ptr, const CContext& c) {
     if (f.m_type == typeid(CBinary) && c.m_pBinaryDocument)
         return c.m_pBinaryDocument->readClass(in, c);
     if (f.m_pTreeClassContextRead)
@@ -66,7 +66,7 @@ inline void table_count_write(std::ostream& out, const CFormat& f, std::size_t c
 }
 inline std::size_t table_count_read(std::istream& in, const CFormat& f, const CContext& c) {
     return f.m_type == typeid(CBinary) && c.m_pBinaryDocument ? c.m_pBinaryDocument->readCount(in)
-                                                         : f.m_pSequenceBeginRead(in);
+                                                              : f.m_pSequenceBeginRead(in);
 }
 } // namespace detail
 } // namespace lo6rs::serialization

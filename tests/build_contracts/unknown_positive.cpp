@@ -39,7 +39,7 @@ int main() {
             return 5;
         auto child_ptr = std::make_unique<lo6rs::CRuntimeDefinedClass>(
             lo6rs::CName{std::string(native_ptr->name().m_programmatic) + "Runtime",
-                        std::string(native_ptr->name().m_human) + " Runtime"},
+                         std::string(native_ptr->name().m_human) + " Runtime"},
             native_ptr);
         child_ptr->implementMethod(
             "action",
@@ -47,9 +47,10 @@ int main() {
                 return 27;
             });
         if (native_ptr == &split::CDerived::staticClassInfo())
-            child_ptr->implementMethod("bonus",
-                                    [](lo6rs::CObjectView, const std::vector<lo6rs::memory::any>&)
-                                        -> lo6rs::memory::any { return 11; });
+            child_ptr->implementMethod(
+                "bonus",
+                [](lo6rs::CObjectView,
+                   const std::vector<lo6rs::memory::any>&) -> lo6rs::memory::any { return 11; });
         auto object_ptr = lo6rs::register_runtime_class(std::move(child_ptr)).create();
         if (dynamic_cast<split::CBase&>(*object_ptr).action() != 27 ||
             dynamic_cast<const split::CBase&>(*object_ptr).baseline() != expected_baseline)
@@ -62,7 +63,7 @@ int main() {
     // with an ordinary reflected method of the same key.
     lo6rs::CClassInfo shadow(lo6rs::CName{"Shadow", "Shadow"}, &split::CBase::staticClassInfo());
     shadow.addMethod(lo6rs::CName{"baseline", "Shadow baseline"}, &split::CDerived::baseline,
-                      lo6rs::integer_type<int>());
+                     lo6rs::integer_type<int>());
     bool rejected_bool = false;
     try {
         lo6rs::detail::install_default_bridges<split::CDerived>(shadow);
@@ -78,7 +79,8 @@ int main() {
     if (target.action() != -1 || target.genericProperties().size() != 1)
         return 2;
     std::istringstream forest(tree);
-    if (read_tree_section_permissive<split::CBase>(forest, tree.size(), format<CText>()).size() != 1)
+    if (read_tree_section_permissive<split::CBase>(forest, tree.size(), format<CText>()).size() !=
+        1)
         return 3;
     std::istringstream fields(R"({"Extra"=7;})");
     auto known_ptr = split::CBase::lo6rsMakeUnknown();

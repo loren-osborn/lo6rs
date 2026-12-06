@@ -11,4 +11,4 @@ Source: [`include/ilcpl/bindings/node.hpp:11`](../../include/ilcpl/bindings/node
 
 ## Related declarations
 
-- Class: [`ilcpl::node::Binding`](classilcpl_1_1node_1_1_binding.md)
+- Class: [`ilcpl::node::CBinding`](classilcpl_1_1node_1_1_c_binding.md)

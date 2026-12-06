@@ -2,20 +2,20 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::resources;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define LO6RS_TEST_THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                     \
     do {                                                                                           \
-        bool caught_bool = false;                                                                       \
+        bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught_bool = true;                                                                         \
+            caught_bool = true;                                                                    \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught_bool);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
 struct CTag {
     using Dependencies = CDependencies<>;
@@ -93,7 +93,8 @@ int main() {
             root.get();
             LO6RS_TEST_CHECK(cyclic_loads == 1 && l.resident(2) && !l.resident(3));
             l.preload(3);
-            LO6RS_TEST_CHECK(cyclic_loads == 2 && l.count(2) == 2 && l.count(3) == 1 && l.purge() == 0);
+            LO6RS_TEST_CHECK(cyclic_loads == 2 && l.count(2) == 2 && l.count(3) == 1 &&
+                             l.purge() == 0);
         }
         LO6RS_TEST_CHECK(l.purge() == 2);
         // Recursive dereferencing is an error, not access to an unfinished object.

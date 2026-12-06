@@ -8,7 +8,8 @@ struct CSample : CObject {
     LO6RS_DECLARE_CLASS(CSample, CObject);
 };
 LO6RS_BEGIN_CLASS_NAMED(CSample, "Sample", "Sample")
-LO6RS_PROPERTY_NAMED(m_rows, "rows", "Rows", sequence_type<Row>(sequence_type<int>(integer_type<int>(0, 10))));
+LO6RS_PROPERTY_NAMED(m_rows, "rows", "Rows",
+                     sequence_type<Row>(sequence_type<int>(integer_type<int>(0, 10))));
 LO6RS_END_CLASS()
 int main() {
     try {

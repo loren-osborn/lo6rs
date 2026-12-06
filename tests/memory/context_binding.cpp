@@ -11,7 +11,7 @@ void cancel_failure();
 
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
@@ -44,7 +44,8 @@ template <class Object> void binding_failure_sweep(Object& target) {
             };
             auto check_target = [&] {
                 check_existing();
-                LO6RS_TEST_CHECK(c.m_objectIds.size() == 3 && c.m_objectIds.at(&target) == "target");
+                LO6RS_TEST_CHECK(c.m_objectIds.size() == 3 &&
+                                 c.m_objectIds.at(&target) == "target");
                 if constexpr (std::is_const_v<Object>) {
                     LO6RS_TEST_CHECK(c.m_objects.size() == 1 && c.m_constObjects.size() == 2);
                     LO6RS_TEST_CHECK(c.m_constObjects.at("target") == &target);
@@ -64,9 +65,10 @@ template <class Object> void binding_failure_sweep(Object& target) {
                 ++failures;
                 check_existing();
                 LO6RS_TEST_CHECK(c.m_objects.size() == 1 && c.m_constObjects.size() == 1 &&
-                      c.m_objectIds.size() == 2);
-                LO6RS_TEST_CHECK(!c.m_objects.contains("target") && !c.m_constObjects.contains("target") &&
-                      !c.m_objectIds.contains(&target));
+                                 c.m_objectIds.size() == 2);
+                LO6RS_TEST_CHECK(!c.m_objects.contains("target") &&
+                                 !c.m_constObjects.contains("target") &&
+                                 !c.m_objectIds.contains(&target));
                 // In particular, a failure must not poison a later retry.
                 c.bind("target", target);
                 check_target();
@@ -89,7 +91,8 @@ static void invalid_bindings() {
             rejected_bool = true;
         }
         LO6RS_TEST_CHECK(rejected_bool);
-        LO6RS_TEST_CHECK(c.m_objects.size() == 1 && c.m_constObjects.empty() && c.m_objectIds.size() == 1);
+        LO6RS_TEST_CHECK(c.m_objects.size() == 1 && c.m_constObjects.empty() &&
+                         c.m_objectIds.size() == 1);
         LO6RS_TEST_CHECK(c.m_objects.at("a") == &a && c.m_objectIds.at(&a) == "a");
     };
     reject("", b);

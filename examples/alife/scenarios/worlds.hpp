@@ -17,7 +17,7 @@ std::shared_ptr<CGame> ecology_demo();
 std::shared_ptr<CTrailGame> trail_demo();
 enum class TrailHabitat { ABUNDANT, LEAN };
 std::shared_ptr<CTrailGame> evolving_trail_demo(std::uint32_t seed = 1,
-                                               TrailHabitat habitat = TrailHabitat::ABUNDANT);
+                                                TrailHabitat habitat = TrailHabitat::ABUNDANT);
 template <typename World = CReproductiveGame>
 std::shared_ptr<World> reproductive_demo(std::uint32_t seed = 1,
                                          ReproductionMode mode = ReproductionMode::FACULTATIVE,

@@ -11,6 +11,6 @@ Source: [`include/lo6rs/backends/ncurses.hpp`](../../include/lo6rs/backends/ncur
 
 ## Related declarations
 
-- Class: [`lo6rs::editor::NcursesBackend`](classlo6rs_1_1editor_1_1_ncurses_backend.md)
+- Class: [`lo6rs::editor::CNcursesBackend`](classlo6rs_1_1editor_1_1_c_ncurses_backend.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::editor`](namespacelo6rs_1_1editor.md)

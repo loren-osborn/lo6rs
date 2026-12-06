@@ -38,7 +38,8 @@ class CJavaScriptBridge {
 
 public:
     CSession& m_session;
-    explicit CJavaScriptBridge(CSession* external_ptr) : m_session(external_ptr ? *external_ptr : m_ownedSession) {}
+    explicit CJavaScriptBridge(CSession* external_ptr)
+        : m_session(external_ptr ? *external_ptr : m_ownedSession) {}
     CJavaScriptBridge(const CJavaScriptBridge&) = delete;
     CJavaScriptBridge& operator=(const CJavaScriptBridge&) = delete;
     std::size_t listId(CListToken t) {

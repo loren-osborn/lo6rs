@@ -26,7 +26,7 @@ void test_registered_model() {
     require(animal_ptr && animal_ptr->permitsMovement() && &animal_ptr->classInfo() == &derived,
             "native class factory or inherited method missing");
     require(animal_ptr->m_status == lo6rs::memory::any_cast<std::uint16_t>(
-                                  creature_status_type()->defaultValue()) &&
+                                        creature_status_type()->defaultValue()) &&
                 animal_ptr->m_senses ==
                     lo6rs::memory::any_cast<std::uint8_t>(ecology_senses_type()->defaultValue()),
             "native defaults diverged from semantic descriptors");
@@ -54,7 +54,8 @@ void test_prototype_and_level() {
         wall_ptr->m_hp = 20;
         LivingRef allowed(scout);
         LivingRef blocked(living_types().findCanonicalId("grazer"));
-        require(wall_ptr->permits(allowed) && !wall_ptr->permits(blocked), "prototype dependency lost");
+        require(wall_ptr->permits(allowed) && !wall_ptr->permits(blocked),
+                "prototype dependency lost");
         require(wall_types().count(gate) == retained + 1 &&
                     grid(level)[cell(level, 2, 3)] == wall_ptr.get(),
                 "catalog or transient grid identity mismatch");
@@ -69,7 +70,7 @@ void test_prototype_and_level() {
         std::stringstream bytes;
         write_tree(bytes, level, format<CAssetHeaderBinary>(), profile);
         auto asset_ptr = read_tree_strict(bytes, format<CAssetHeaderBinary>(), profile,
-                                      CLevel::staticClassInfo());
+                                          CLevel::staticClassInfo());
         auto& loaded = dynamic_cast<CLevel&>(*asset_ptr);
         require(loaded.m_width == 8 && loaded.m_height == 8 && grid(loaded)[cell(loaded, 2, 3)],
                 "asset format hook lost dimensions or terrain");
@@ -112,7 +113,8 @@ void test_bookmark_codec() {
             copy = dynamic_cast<const CBookmark&>(*loaded_ptr);
         } else
             read_object_strict(bytes, copy, *f_ptr);
-        require(copy.m_position.m_x == 7 && copy.m_position.m_y == 12, "custom native codec not linked");
+        require(copy.m_position.m_x == 7 && copy.m_position.m_y == 12,
+                "custom native codec not linked");
         bookmark.m_position.m_x = 64;
         bool rejected_bool = false;
         try {

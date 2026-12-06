@@ -15,7 +15,7 @@ public:
         return promptText(p.name().m_human, current);
     }
     std::optional<std::string> promptInferred(const CReflectedPropertyView& p,
-                                               std::string_view current) override {
+                                              std::string_view current) override {
         return promptText(p.name().m_human, current);
     }
     void present(CSession& s) override {

@@ -26,17 +26,17 @@ class CSequenceReader {
 
 public:
     CSequenceReader(std::istream& in, std::size_t limit, std::size_t count,
-                   bool (*has_item_ptr)(std::istream&), void (*item_ptr)(std::istream&),
-                   void (*end_ptr)(std::istream&), const CContext* context_ptr = nullptr,
-                   void (*prefix_ptr)(std::istream&, const CContext&, std::size_t) = nullptr)
-        : m_in(in), m_count(count), m_limit(limit), m_pHasItem(has_item_ptr), m_pItem(item_ptr), m_pEnd(end_ptr),
-          m_pContext(context_ptr), m_pPrefix(prefix_ptr) {
+                    bool (*has_item_ptr)(std::istream&), void (*item_ptr)(std::istream&),
+                    void (*end_ptr)(std::istream&), const CContext* context_ptr = nullptr,
+                    void (*prefix_ptr)(std::istream&, const CContext&, std::size_t) = nullptr)
+        : m_in(in), m_count(count), m_limit(limit), m_pHasItem(has_item_ptr), m_pItem(item_ptr),
+          m_pEnd(end_ptr), m_pContext(context_ptr), m_pPrefix(prefix_ptr) {
         if (!m_pHasItem && m_count > m_limit)
             throw CError("collection limit exceeded");
     }
     CSequenceReader(std::istream& in, std::size_t limit, const CContext& context)
-        : m_in(in), m_count(0), m_limit(limit), m_pHasItem(nullptr), m_pItem(nullptr), m_pEnd(nullptr),
-          m_pContext(&context), m_pCollection(context.m_pStreamCollections) {
+        : m_in(in), m_count(0), m_limit(limit), m_pHasItem(nullptr), m_pItem(nullptr),
+          m_pEnd(nullptr), m_pContext(&context), m_pCollection(context.m_pStreamCollections) {
         auto count = m_pCollection->beginRead(in, context);
         m_bProbe = !count;
         m_count = count.value_or(0);
@@ -48,8 +48,9 @@ public:
     }
     bool next() {
         const bool more_bool =
-            m_pCollection ? (m_bProbe ? m_pCollection->hasItem(m_in, *m_pContext) : m_consumed < m_count)
-                        : (m_pHasItem ? m_pHasItem(m_in) : m_consumed < m_count);
+            m_pCollection
+                ? (m_bProbe ? m_pCollection->hasItem(m_in, *m_pContext) : m_consumed < m_count)
+                : (m_pHasItem ? m_pHasItem(m_in) : m_consumed < m_count);
         if (!more_bool)
             return false;
         if (m_consumed >= m_limit)
@@ -117,9 +118,14 @@ CSequenceReader sequence_reader(std::istream& in, std::size_t limit, const CCont
         prefix_ptr = [](std::istream& s, const CContext& ctx, std::size_t i) {
             F::sequenceItemPrefixRead(s, ctx, i);
         };
-    return {
-        in, limit, sequence_count<F>(in, c), has_item_ptr, F::sequenceItemRead, F::sequenceEndRead,
-        &c, prefix_ptr};
+    return {in,
+            limit,
+            sequence_count<F>(in, c),
+            has_item_ptr,
+            F::sequenceItemRead,
+            F::sequenceEndRead,
+            &c,
+            prefix_ptr};
 }
 template <class F>
 void sequence_item_begin(std::ostream& out, const CContext& c, std::size_t index) {
@@ -147,14 +153,14 @@ template <class F> void sequence_end(std::ostream& out, const CContext& c) {
 } // namespace detail
 namespace detail {
 inline CSequenceReader sequence_reader(std::istream& in, const CFormat& f, std::size_t limit,
-                                      const CContext& c) {
+                                       const CContext& c) {
     if (c.m_pStreamCollections)
         return {in, limit, c};
     return {in,
             limit,
             f.m_type == typeid(CBinary) && c.m_pBinaryDocument ? c.m_pBinaryDocument->readCount(in)
-            : f.m_pSequenceBeginContextRead               ? f.m_pSequenceBeginContextRead(in, c)
-                                                          : f.m_pSequenceBeginRead(in),
+            : f.m_pSequenceBeginContextRead ? f.m_pSequenceBeginContextRead(in, c)
+                                            : f.m_pSequenceBeginRead(in),
             f.m_pSequenceHasItem,
             f.m_pSequenceItemRead,
             f.m_pSequenceEndRead,

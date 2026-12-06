@@ -7,7 +7,7 @@
 #error The no-runtime test must be compiled without RTTI or C++ exceptions.
 #endif
 #endif
-#define ILCPL_TEST_CHECK(...)                                                                                 \
+#define ILCPL_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__)) {                                                                      \
             std::fprintf(stderr, "callable check failed at %d: %s\n", __LINE__, #__VA_ARGS__);     \
@@ -32,7 +32,10 @@ static int run_callback(CCallableHandle callback, int n) {
 template <class F>
 concept SafeAdaptedReference = requires(F fn) { CAdaptedCallable<const int&()>::bind(fn); };
 static_assert(!SafeAdaptedReference<decltype([] { return 1; })>);
-static_assert(SafeAdaptedReference<decltype([]() -> const int& { static const int VALUE = 1; return VALUE; })>);
+static_assert(SafeAdaptedReference<decltype([]() -> const int& {
+    static const int VALUE = 1;
+    return VALUE;
+})>);
 int main() {
     CTypeCatalog types;
     CCallableDirectory functions;
@@ -70,28 +73,29 @@ int main() {
     const std::array<BoundaryValue, 2> arguments{first, CNumber{std::int64_t{7}, {}}};
     const auto result = callback.invoke(arguments);
     ILCPL_TEST_CHECK(result && convert<int>(*result.m_value).m_value == 8);
-    ILCPL_TEST_CHECK(callback.invoke(std::array<BoundaryValue, 2>{CNull{}, arguments[1]}).m_argumentIndex == 0);
+    ILCPL_TEST_CHECK(
+        callback.invoke(std::array<BoundaryValue, 2>{CNull{}, arguments[1]}).m_argumentIndex == 0);
     ILCPL_TEST_CHECK(invoke_callable({}, {}).m_error == InvocationError::INVALID_CALLABLE);
     auto text =
         make_callable([](std::span<const BoundaryValue>, std::pmr::memory_resource* resource_ptr) {
             return CInvocationResult{BoundaryValue{std::pmr::string("56.0", resource_ptr)},
-                                    InvocationError::NONE,
-                                    {},
-                                    ConversionError::NONE};
+                                     InvocationError::NONE,
+                                     {},
+                                     ConversionError::NONE};
         });
     ILCPL_TEST_CHECK(CScriptFunction<int()>::bind(types, text).invoke().m_error ==
-          InvocationError::RETURN_CONVERSION);
+                     InvocationError::RETURN_CONVERSION);
     ILCPL_TEST_CHECK(CScriptFunction<double()>::bind(types, text).invoke().m_value == 56.0);
     ILCPL_TEST_CHECK(CScriptFunction<std::pmr::string()>::bind(types, text).invoke().m_value ==
-          std::pmr::string("56.0"));
+                     std::pmr::string("56.0"));
     auto empty = make_callable([](std::span<const BoundaryValue>, std::pmr::memory_resource*) {
         return CInvocationResult{};
     });
     ILCPL_TEST_CHECK(CScriptFunction<void()>::bind(types, empty).invoke());
     ILCPL_TEST_CHECK(CScriptFunction<int()>::bind(types, empty).invoke().m_error ==
-          InvocationError::MISSING_RESULT);
+                     InvocationError::MISSING_RESULT);
     ILCPL_TEST_CHECK(CScriptFunction<void()>::bind(types, text).invoke().m_error ==
-          InvocationError::UNEXPECTED_RESULT);
+                     InvocationError::UNEXPECTED_RESULT);
     auto failed =
         make_callable([](std::span<const BoundaryValue>, std::pmr::memory_resource* resource_ptr) {
             CInvocationResult result;
@@ -101,37 +105,41 @@ int main() {
         });
     auto error = CScriptFunction<int()>::bind(types, failed).invoke();
     ILCPL_TEST_CHECK(!error && error.m_error == InvocationError::SCRIPT_EXCEPTION &&
-          error.m_message == std::pmr::string("script failed"));
+                     error.m_message == std::pmr::string("script failed"));
     ILCPL_TEST_CHECK(script_error_category(error.m_error) == ScriptErrorCategory::RUNTIME_ERROR);
     ILCPL_TEST_CHECK(script_error_category(InvocationError::ARGUMENT_CONVERSION) ==
-          ScriptErrorCategory::TYPE_ERROR);
+                     ScriptErrorCategory::TYPE_ERROR);
     ILCPL_TEST_CHECK(script_error_category(InvocationError::INVALID_RECEIVER) ==
-          ScriptErrorCategory::REFERENCE_ERROR);
+                     ScriptErrorCategory::REFERENCE_ERROR);
     ILCPL_TEST_CHECK(script_error_category(InvocationError::AMBIGUOUS_OVERLOAD) ==
-          ScriptErrorCategory::TYPE_ERROR);
+                     ScriptErrorCategory::TYPE_ERROR);
     ILCPL_TEST_CHECK(script_error_category(InvocationError::NONE) == ScriptErrorCategory::NONE);
     ILCPL_TEST_CHECK(error.m_conversionError == ConversionError::NONE);
     ILCPL_TEST_CHECK(CScriptFunction<int()>::bind(types, text).invoke().m_conversionError ==
-          ConversionError::INVALID_TEXT);
+                     ConversionError::INVALID_TEXT);
     CObjectRegistry objects;
     auto cell = objects.make<int>(42);
-    auto echo_handle =
-        make_callable([](std::span<const BoundaryValue> args, std::pmr::memory_resource*) {
-            return CInvocationResult{args.front(), InvocationError::NONE, {}, ConversionError::NONE};
-        });
+    auto echo_handle = make_callable([](std::span<const BoundaryValue> args,
+                                        std::pmr::memory_resource*) {
+        return CInvocationResult{args.front(), InvocationError::NONE, {}, ConversionError::NONE};
+    });
     auto echo = CScriptFunction<CObjectHandle(CObjectHandle)>::bind(types, echo_handle);
     ILCPL_TEST_CHECK(echo.invoke(cell).m_value->id() == cell.id());
-    auto echo_callback = CScriptFunction<CCallableHandle(CCallableHandle)>::bind(types, echo_handle);
+    auto echo_callback =
+        CScriptFunction<CCallableHandle(CCallableHandle)>::bind(types, echo_handle);
     ILCPL_TEST_CHECK(echo_callback.invoke(first).m_value->id() == first.id());
     auto state_ptr = std::make_shared<int>(0);
     std::weak_ptr<int> lifetime_ptr = state_ptr;
-    auto counter = make_callable([state_ptr](std::span<const BoundaryValue>,
-                                         std::pmr::memory_resource*) { return number(++*state_ptr); });
+    auto counter =
+        make_callable([state_ptr](std::span<const BoundaryValue>, std::pmr::memory_resource*) {
+            return number(++*state_ptr);
+        });
     state_ptr.reset();
     ILCPL_TEST_CHECK(functions.set("counter", counter));
     auto counter_copy = counter;
     counter = {};
-    ILCPL_TEST_CHECK(!lifetime_ptr.expired() && convert<int>(*invoke_callable(counter_copy, {}).m_value).m_value == 1);
+    ILCPL_TEST_CHECK(!lifetime_ptr.expired() &&
+                     convert<int>(*invoke_callable(counter_copy, {}).m_value).m_value == 1);
     ILCPL_TEST_CHECK(functions.remove("counter"));
     ILCPL_TEST_CHECK(convert<int>(*invoke_callable(counter_copy, {}).m_value).m_value == 2);
     counter_copy = {};
@@ -163,7 +171,8 @@ int main() {
     ILCPL_TEST_CHECK(copy && copy->handle().id() == adapted->handle().id());
     ILCPL_TEST_CHECK(!CAdaptedCallable<int(int)>::fromHandle(adapted->handle()));
     ILCPL_TEST_CHECK(!Adapted::fromHandle(first) && !Adapted::fromHandle({}));
-    ILCPL_TEST_CHECK(invoke_callable(adapted->handle(), {}).m_error == InvocationError::INVALID_CALLABLE);
+    ILCPL_TEST_CHECK(invoke_callable(adapted->handle(), {}).m_error ==
+                     InvocationError::INVALID_CALLABLE);
     int value = 3;
     ILCPL_TEST_CHECK((*adapted)(value) == 4 && value == 4);
     adapted.reset();
@@ -179,17 +188,21 @@ int main() {
     ILCPL_TEST_CHECK(discarded);
     (*discarded)();
     ILCPL_TEST_CHECK(value == 8);
-    ILCPL_TEST_CHECK(!CAdaptedCallable<int()>::bind(static_cast<int(*)()>(nullptr)));
+    ILCPL_TEST_CHECK(!CAdaptedCallable<int()>::bind(static_cast<int (*)()>(nullptr)));
     ILCPL_TEST_CHECK(!CAdaptedCallable<int()>::bind(std::function<int()>{}));
 #if defined(__cpp_exceptions) || defined(_CPPUNWIND)
     auto adapted_throw = CAdaptedCallable<void()>::bind([] { throw 7; });
     bool caught_bool = false;
-    try { (*adapted_throw)(); } catch (int error) { caught_bool = error == 7; }
+    try {
+        (*adapted_throw)();
+    } catch (int error) {
+        caught_bool = error == 7;
+    }
     ILCPL_TEST_CHECK(caught_bool);
     auto throws = make_callable([](std::span<const BoundaryValue>,
                                    std::pmr::memory_resource*) -> CInvocationResult { throw 7; });
     ILCPL_TEST_CHECK(CScriptFunction<int()>::bind(types, throws).invoke().m_error ==
-          InvocationError::NATIVE_EXCEPTION);
+                     InvocationError::NATIVE_EXCEPTION);
 #endif
     return 0;
 }

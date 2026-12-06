@@ -12,8 +12,8 @@ Recursive structural and custom conversions using reflected CType semantics.
 
 ## Related declarations
 
-- Class: [`lo6rs::scripting::detail::ValueConversions`](classlo6rs_1_1scripting_1_1detail_1_1_value_conversions.md)
-- Class: [`lo6rs::scripting::detail::ValueConversions::Conversion`](structlo6rs_1_1scripting_1_1detail_1_1_value_conversions_1_1_conversion.md)
+- Class: [`lo6rs::scripting::detail::CValueConversions`](classlo6rs_1_1scripting_1_1detail_1_1_c_value_conversions.md)
+- Class: [`lo6rs::scripting::detail::CValueConversions::CConversion`](structlo6rs_1_1scripting_1_1detail_1_1_c_value_conversions_1_1_c_conversion.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::scripting`](namespacelo6rs_1_1scripting.md)
 - Namespace: [`lo6rs::scripting::detail`](namespacelo6rs_1_1scripting_1_1detail.md)

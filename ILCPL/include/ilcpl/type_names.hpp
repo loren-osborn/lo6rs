@@ -215,7 +215,7 @@ inline std::pmr::string normalize_type_name(std::string_view input,
 class CTypeNames {
 public:
     explicit CTypeNames(CTypeCatalog& catalog,
-                       std::pmr::memory_resource* resource_ptr = std::pmr::get_default_resource())
+                        std::pmr::memory_resource* resource_ptr = std::pmr::get_default_resource())
         : m_catalog(catalog), m_pResource(resource_ptr), m_names(resource_ptr) {}
 
     template <class T> bool bind(std::string_view spelling) {

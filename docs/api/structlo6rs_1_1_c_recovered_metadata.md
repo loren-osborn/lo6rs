@@ -11,32 +11,32 @@ Source: [`include/lo6rs/unknown_definitions.hpp:26`](../../include/lo6rs/unknown
 
 ## Members
 
-<a name="structlo6rs_1_1_c_recovered_metadata_1a492f733f909a7300eb55e5bfc437f984"></a>
+<a name="structlo6rs_1_1_c_recovered_metadata_1ad26e744b6ef41a11d45f52270a60df8d"></a>
 
-### source
+### m\_source
 
 ```cpp
-SerializedMetadata lo6rs::CRecoveredMetadata::source
+CSerializedMetadata lo6rs::CRecoveredMetadata::m_source
 ```
 
 Source: [`include/lo6rs/unknown_definitions.hpp:27`](../../include/lo6rs/unknown_definitions.hpp#L27)
 
-<a name="structlo6rs_1_1_c_recovered_metadata_1a2892b55fea49750793905006c37a0a74"></a>
+<a name="structlo6rs_1_1_c_recovered_metadata_1a187ea9f62ef9a27dc063580e680b57ea"></a>
 
-### status
+### m\_status
 
 ```cpp
-RecoveredMetadataStatus lo6rs::CRecoveredMetadata::status = RecoveredMetadataStatus::unsupported_encoding
+RecoveredMetadataStatus lo6rs::CRecoveredMetadata::m_status = RecoveredMetadataStatus::UNSUPPORTED_ENCODING
 ```
 
 Source: [`include/lo6rs/unknown_definitions.hpp:28`](../../include/lo6rs/unknown_definitions.hpp#L28)
 
-<a name="structlo6rs_1_1_c_recovered_metadata_1a3aad3d40a2cbfc218bcade0209a61802"></a>
+<a name="structlo6rs_1_1_c_recovered_metadata_1ab8a77f87d170e7e6fee6f7d1e7987625"></a>
 
-### validated
+### m\_validated
 
 ```cpp
-std::optional<MetadataValue> lo6rs::CRecoveredMetadata::validated
+std::optional<CMetadataValue> lo6rs::CRecoveredMetadata::m_validated
 ```
 
 Source: [`include/lo6rs/unknown_definitions.hpp:29`](../../include/lo6rs/unknown_definitions.hpp#L29)

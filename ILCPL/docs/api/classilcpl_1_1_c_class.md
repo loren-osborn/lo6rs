@@ -13,13 +13,13 @@ The application must retain its names, member arrays, overload arrays and defaul
 
 ## Members
 
-<a name="classilcpl_1_1_c_class_1a690dfcd5e6020fbd2fcab10c16e29465"></a>
+<a name="classilcpl_1_1_c_class_1ae00013d51da8d8fb3f31fd1b9004dae3"></a>
 
 ### bind
 
 ```cpp
 template <class T, class... Bases>
-static std::optional< CClass > ilcpl::CClass::bind(TypeCatalog &types, std::string_view name, std::span< const NamedMethod > methods, std::span< const NamedProperty > properties, std::span< const ConstructorCandidate > constructors={})
+static std::optional< CClass > ilcpl::CClass::bind(CTypeCatalog &types, std::string_view name, std::span< const CNamedMethod > methods, std::span< const CNamedProperty > properties, std::span< const CConstructorCandidate > constructors={})
 requires (object_detail::PublicBase<T, Bases> && ...)
 ```
 
@@ -45,102 +45,102 @@ const CNativeType & ilcpl::CClass::type() const noexcept
 
 Source: [`include/ilcpl/native_classes.hpp:166`](../../include/ilcpl/native_classes.hpp#L166)
 
-<a name="classilcpl_1_1_c_class_1a3b0fca57b46357d71e2e4f35b5ea546a"></a>
+<a name="classilcpl_1_1_c_class_1a0f06003d07d9096b638011661cdf2225"></a>
 
 ### methods
 
 ```cpp
-std::span< const NamedMethod > ilcpl::CClass::methods() const noexcept
+std::span< const CNamedMethod > ilcpl::CClass::methods() const noexcept
 ```
 
 Source: [`include/ilcpl/native_classes.hpp:169`](../../include/ilcpl/native_classes.hpp#L169)
 
-<a name="classilcpl_1_1_c_class_1a5432c272fdd3d6706cbe64bbe74a958e"></a>
+<a name="classilcpl_1_1_c_class_1a8ad8a7b0bcfa8113ce13370630f3a165"></a>
 
 ### properties
 
 ```cpp
-std::span< const NamedProperty > ilcpl::CClass::properties() const noexcept
+std::span< const CNamedProperty > ilcpl::CClass::properties() const noexcept
 ```
 
 Source: [`include/ilcpl/native_classes.hpp:172`](../../include/ilcpl/native_classes.hpp#L172)
 
-<a name="classilcpl_1_1_c_class_1a1b4acc1a329f8bc47638261167d4648e"></a>
+<a name="classilcpl_1_1_c_class_1a43ab17b5f1aad7638ce6bc2e0d8e82b7"></a>
 
 ### constructors
 
 ```cpp
-std::span< const ConstructorCandidate > ilcpl::CClass::constructors() const noexcept
+std::span< const CConstructorCandidate > ilcpl::CClass::constructors() const noexcept
 ```
 
 Source: [`include/ilcpl/native_classes.hpp:175`](../../include/ilcpl/native_classes.hpp#L175)
 
-<a name="classilcpl_1_1_c_class_1ac094effb52d7b2ddbefa929f77510efb"></a>
+<a name="classilcpl_1_1_c_class_1a536c7b86d50c5e0f15d2cec67d656116"></a>
 
 ### matches
 
 ```cpp
-bool ilcpl::CClass::matches(const ObjectHandle &handle) const noexcept
+bool ilcpl::CClass::matches(const CObjectHandle &handle) const noexcept
 ```
 
 Source: [`include/ilcpl/native_classes.hpp:178`](../../include/ilcpl/native_classes.hpp#L178)
 
-<a name="classilcpl_1_1_c_class_1ab04d0d3e79826e5a7ee415dcdd52be45"></a>
+<a name="classilcpl_1_1_c_class_1a019d2f4f375e75f44309a644fa6835e8"></a>
 
-### find\_method
+### findMethod
 
 ```cpp
-const NamedMethod * ilcpl::CClass::find_method(std::string_view name) const noexcept
+const CNamedMethod * ilcpl::CClass::findMethod(std::string_view name) const noexcept
 ```
 
 Source: [`include/ilcpl/native_classes.hpp:181`](../../include/ilcpl/native_classes.hpp#L181)
 
-<a name="classilcpl_1_1_c_class_1ad489881d35b88fcf162b231f44c75504"></a>
+<a name="classilcpl_1_1_c_class_1a6cefe0df8b414468731b2f0e9368b1d9"></a>
 
-### find\_property
+### findProperty
 
 ```cpp
-const NamedProperty * ilcpl::CClass::find_property(std::string_view name) const noexcept
+const CNamedProperty * ilcpl::CClass::findProperty(std::string_view name) const noexcept
 ```
 
 Source: [`include/ilcpl/native_classes.hpp:187`](../../include/ilcpl/native_classes.hpp#L187)
 
-<a name="classilcpl_1_1_c_class_1af78e62daa64a189f4337ce8b5e8ffa4d"></a>
+<a name="classilcpl_1_1_c_class_1a0d1e4a54412abecc72bebb7076224987"></a>
 
 ### construct
 
 ```cpp
-InvocationResult ilcpl::CClass::construct(ObjectRegistry &objects, std::span< const BoundaryValue > arguments, ConversionPolicy policy={}, std::pmr::memory_resource *resource=std::pmr::get_default_resource()) const
+CInvocationResult ilcpl::CClass::construct(CObjectRegistry &objects, std::span< const BoundaryValue > arguments, CConversionPolicy policy={}, std::pmr::memory_resource *resource_ptr=std::pmr::get_default_resource()) const
 ```
 
 Source: [`include/ilcpl/native_classes.hpp:194`](../../include/ilcpl/native_classes.hpp#L194)
 
-<a name="classilcpl_1_1_c_class_1a12d9b95a73e632396359f68a7aeddd4c"></a>
+<a name="classilcpl_1_1_c_class_1a47a3d0915da5d1466a5bca5ce595cbbd"></a>
 
 ### invoke
 
 ```cpp
-InvocationResult ilcpl::CClass::invoke(ObjectRegistry &objects, const ObjectHandle &receiver, std::string_view member, std::span< const BoundaryValue > arguments, ConversionPolicy policy={}, std::pmr::memory_resource *resource=std::pmr::get_default_resource()) const
+CInvocationResult ilcpl::CClass::invoke(CObjectRegistry &objects, const CObjectHandle &receiver, std::string_view member, std::span< const BoundaryValue > arguments, CConversionPolicy policy={}, std::pmr::memory_resource *resource_ptr=std::pmr::get_default_resource()) const
 ```
 
-Source: [`include/ilcpl/native_classes.hpp:200`](../../include/ilcpl/native_classes.hpp#L200)
+Source: [`include/ilcpl/native_classes.hpp:201`](../../include/ilcpl/native_classes.hpp#L201)
 
-<a name="classilcpl_1_1_c_class_1aa783653e33031058785242571dc97a2f"></a>
+<a name="classilcpl_1_1_c_class_1a6b4361ad61d52149c5164f42e9727d62"></a>
 
 ### read
 
 ```cpp
-InvocationResult ilcpl::CClass::read(ObjectRegistry &objects, const ObjectHandle &receiver, std::string_view member, ConversionPolicy policy={}, std::pmr::memory_resource *resource=std::pmr::get_default_resource()) const
+CInvocationResult ilcpl::CClass::read(CObjectRegistry &objects, const CObjectHandle &receiver, std::string_view member, CConversionPolicy policy={}, std::pmr::memory_resource *resource_ptr=std::pmr::get_default_resource()) const
 ```
 
-Source: [`include/ilcpl/native_classes.hpp:211`](../../include/ilcpl/native_classes.hpp#L211)
+Source: [`include/ilcpl/native_classes.hpp:213`](../../include/ilcpl/native_classes.hpp#L213)
 
-<a name="classilcpl_1_1_c_class_1a48e4e5fd4a0fda5b08e7d0edfbb9aa15"></a>
+<a name="classilcpl_1_1_c_class_1a49aab3fe4f088f55a2f956e468540b4a"></a>
 
 ### write
 
 ```cpp
-InvocationResult ilcpl::CClass::write(ObjectRegistry &objects, const ObjectHandle &receiver, std::string_view member, const BoundaryValue &value, ConversionPolicy policy={}, std::pmr::memory_resource *resource=std::pmr::get_default_resource()) const
+CInvocationResult ilcpl::CClass::write(CObjectRegistry &objects, const CObjectHandle &receiver, std::string_view member, const BoundaryValue &value, CConversionPolicy policy={}, std::pmr::memory_resource *resource_ptr=std::pmr::get_default_resource()) const
 ```
 
-Source: [`include/ilcpl/native_classes.hpp:226`](../../include/ilcpl/native_classes.hpp#L226)
+Source: [`include/ilcpl/native_classes.hpp:228`](../../include/ilcpl/native_classes.hpp#L228)

@@ -29,7 +29,9 @@ public:
         m_objects.push_back(std::move(handle));
         return {m_objects.size() - 1};
     }
-    ilcpl::CObjectRegistry& registry() noexcept { return *m_pRegistry; }
+    ilcpl::CObjectRegistry& registry() noexcept {
+        return *m_pRegistry;
+    }
     ilcpl::CObjectHandle nativeHandle(CObjectToken token) const {
         if (token.m_id >= m_objects.size())
             throw std::out_of_range("invalid script object token");

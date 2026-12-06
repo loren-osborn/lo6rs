@@ -40,7 +40,8 @@ public:
     }
     bool equals(const CType& other) const noexcept override {
         auto* map_ptr = dynamic_cast<const CAssociativeType*>(&other);
-        return map_ptr && m_pKey->equals(*map_ptr->m_pKey) && m_pMapped->equals(*map_ptr->m_pMapped);
+        return map_ptr && m_pKey->equals(*map_ptr->m_pKey) &&
+               m_pMapped->equals(*map_ptr->m_pMapped);
     }
     void validate(const void* p_ptr) const override {
         for (const auto& [key, value] : *static_cast<const M*>(p_ptr)) {
@@ -49,7 +50,7 @@ public:
         }
     }
     void visitResourceReferences(const void* p_ptr,
-                                   const ResourceReferenceVisitor& visit) const override {
+                                 const ResourceReferenceVisitor& visit) const override {
         for (const auto& [key, value] : *static_cast<const M*>(p_ptr))
             m_pMapped->visitResourceReferences(&value, visit);
     }
@@ -78,7 +79,7 @@ public:
         return memory::any(std::move(result));
     }
     memory::any mapSet(const memory::any& current, const memory::any& key,
-                        const memory::any& value) const override {
+                       const memory::any& value) const override {
         m_pKey->validateBoxed(key);
         m_pMapped->validateBoxed(value);
         auto result = snapshot(current);
@@ -98,7 +99,7 @@ public:
         return memory::any(std::move(result));
     }
     memory::any mapRename(const memory::any& current, const memory::any& old_key,
-                           const memory::any& new_key) const override {
+                          const memory::any& new_key) const override {
         m_pKey->validateBoxed(old_key);
         m_pKey->validateBoxed(new_key);
         auto result = snapshot(current);
@@ -133,7 +134,9 @@ public:
         M next(target.get_allocator());
         serialization::detail::read_associative(
             s, f, c,
-            [&](const auto& child) { return memory::any_cast<K>(m_pKey->readDefault(s, f, child)); },
+            [&](const auto& child) {
+                return memory::any_cast<K>(m_pKey->readDefault(s, f, child));
+            },
             [&](const auto& child) {
                 return memory::any_cast<V>(m_pMapped->readDefault(s, f, child));
             },

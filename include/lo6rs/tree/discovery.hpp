@@ -52,7 +52,7 @@ class CTreeDiscovery {
             m_work.push_back(index);
     }
     void captureRecord(std::istream& in, std::string name, const CClassInfo& expected,
-                        const CContext& c, bool root_bool, bool embedded_bool) {
+                       const CContext& c, bool root_bool, bool embedded_bool) {
         if (name.empty() || !c.m_maxDepth || m_records.size() >= c.m_maxCollection)
             throw CError("invalid tree class or object limit exceeded during discovery");
         auto cls_ptr = graph_class(name, m_format, c);
@@ -61,7 +61,8 @@ class CTreeDiscovery {
             cls_ptr = graph_class(name, m_format, c);
         }
         if (cls_ptr) {
-            if (m_groups.contains(name) || !cls_ptr->isA(expected) || (embedded_bool && cls_ptr != &expected))
+            if (m_groups.contains(name) || !cls_ptr->isA(expected) ||
+                (embedded_bool && cls_ptr != &expected))
                 throw CError("incompatible tree class during discovery: " + name);
         } else if (embedded_bool) {
             throw CError("incompatible embedded tree class");
@@ -103,7 +104,7 @@ class CTreeDiscovery {
             if (name.empty() && type.kind() == TypeKind::POINTER)
                 return;
             captureRecord(in, std::move(name), *type.referencedClass(), c.nested(), false,
-                           type.kind() == TypeKind::OBJECT);
+                          type.kind() == TypeKind::OBJECT);
         } else {
             scan_collection_children(in, type, m_format, c,
                                      [&](std::istream& body, const CType& child,
@@ -136,8 +137,9 @@ public:
             for (auto& field : record.m_fields) {
                 if (field.m_bScanned)
                     continue;
-                auto found = std::find_if(schema.begin(), schema.end(),
-                                          [&](const auto& item) { return item.m_name == field.m_key; });
+                auto found = std::find_if(schema.begin(), schema.end(), [&](const auto& item) {
+                    return item.m_name == field.m_key;
+                });
                 if (found == schema.end()) {
                     if (field.m_key == DYNAMIC_SECTION_NAME && dynamic_property_schema()) {
                         field.m_bScanned = true;

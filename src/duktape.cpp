@@ -316,7 +316,7 @@ void CDuktapeEngine::bind(std::string_view name, const CObject& o) {
     m_pImpl->bindGlobal(name, "__lo6rs_wrap", m_pImpl->m_bridge.m_session.bind(o).m_id);
 }
 void CDuktapeEngine::bindListItem(std::string_view name, const CListBase& list,
-                                   std::int32_t index) {
+                                  std::int32_t index) {
     if (!list.validId(index))
         throw std::invalid_argument("invalid list item");
     m_pImpl->bindGlobal(name, "__lo6rs_list", m_pImpl->m_bridge.listId({&list, index}));

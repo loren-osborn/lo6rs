@@ -4,7 +4,7 @@ void collection_boundaries() {
     auto marked_ptr = marked_collection('[', '+', ']');
     LO6RS_TEST_CHECK(marked_ptr->boundaryContract().m_kind == StreamBoundaryKind::ENCLOSURE);
     LO6RS_TEST_CHECK(counted_collection(varuint_index())->boundaryContract().m_kind ==
-          StreamBoundaryKind::ELEMENT_COUNT);
+                     StreamBoundaryKind::ELEMENT_COUNT);
     LO6RS_TEST_THROWS(marked_collection('[', ']', ']'));
     CRecord a, b;
     a.m_pNext = &b;

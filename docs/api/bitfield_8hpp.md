@@ -11,9 +11,9 @@ Source: [`include/lo6rs/bitfield.hpp`](../../include/lo6rs/bitfield.hpp)
 
 ## Related declarations
 
-- Class: [`lo6rs::detail::BitfieldInteger`](structlo6rs_1_1detail_1_1_bitfield_integer.md)
-- Class: [`lo6rs::detail::BitfieldInteger< T, true >`](structlo6rs_1_1detail_1_1_bitfield_integer_3_01_t_00_01true_01_4.md)
-- Class: [`lo6rs::BitfieldField`](classlo6rs_1_1_bitfield_field.md)
+- Class: [`lo6rs::detail::CBitfieldInteger`](structlo6rs_1_1detail_1_1_c_bitfield_integer.md)
+- Class: [`lo6rs::detail::CBitfieldInteger< T, true >`](structlo6rs_1_1detail_1_1_c_bitfield_integer_3_01_t_00_01true_01_4.md)
+- Class: [`lo6rs::CBitfieldField`](classlo6rs_1_1_c_bitfield_field.md)
 - Class: [`lo6rs::CBitfieldType`](classlo6rs_1_1_c_bitfield_type.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::detail`](namespacelo6rs_1_1detail.md)

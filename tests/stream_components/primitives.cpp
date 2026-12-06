@@ -29,9 +29,11 @@ void primitive_validation() {
     }
     auto text = CStreamValueConfiguration::text();
     text.m_pStrings = length_prefixed_string(network_index32());
-    LO6RS_TEST_THROWS(CCompiledStreamValues(text, StreamDocumentKind::TEXT, StreamPoolAvailability::ABSENT));
+    LO6RS_TEST_THROWS(
+        CCompiledStreamValues(text, StreamDocumentKind::TEXT, StreamPoolAvailability::ABSENT));
     text.m_pStrings = dictionary_string();
-    LO6RS_TEST_THROWS(CCompiledStreamValues(text, StreamDocumentKind::TEXT, StreamPoolAvailability::ABSENT));
+    LO6RS_TEST_THROWS(
+        CCompiledStreamValues(text, StreamDocumentKind::TEXT, StreamPoolAvailability::ABSENT));
     text.m_pStrings = hex_text_string(length_prefixed_string(network_index32()));
     CCompiledStreamValues compiled(text, StreamDocumentKind::TEXT, StreamPoolAvailability::ABSENT);
     CStreamValueSession session(compiled);

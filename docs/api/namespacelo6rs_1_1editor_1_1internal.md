@@ -11,10 +11,10 @@ Source: [`include/lo6rs/editor/detail/change.hpp:10`](../../include/lo6rs/editor
 
 ## Related declarations
 
-- Class: [`lo6rs::editor::internal::Change`](structlo6rs_1_1editor_1_1internal_1_1_change.md)
-- Class: [`lo6rs::editor::internal::DynamicStructure`](structlo6rs_1_1editor_1_1internal_1_1_dynamic_structure.md)
-- Class: [`lo6rs::editor::internal::GenericStructure`](structlo6rs_1_1editor_1_1internal_1_1_generic_structure.md)
-- Class: [`lo6rs::editor::internal::History`](classlo6rs_1_1editor_1_1internal_1_1_history.md)
+- Class: [`lo6rs::editor::internal::CChange`](structlo6rs_1_1editor_1_1internal_1_1_c_change.md)
+- Class: [`lo6rs::editor::internal::CDynamicStructure`](structlo6rs_1_1editor_1_1internal_1_1_c_dynamic_structure.md)
+- Class: [`lo6rs::editor::internal::CGenericStructure`](structlo6rs_1_1editor_1_1internal_1_1_c_generic_structure.md)
+- Class: [`lo6rs::editor::internal::CHistory`](classlo6rs_1_1editor_1_1internal_1_1_c_history.md)
 
 ## Members
 
@@ -28,15 +28,15 @@ void lo6rs::editor::internal::assign_transaction(const CProperty &p, CObject &o,
 
 Source: [`include/lo6rs/editor/detail/change.hpp:25`](../../include/lo6rs/editor/detail/change.hpp#L25)
 
-<a name="namespacelo6rs_1_1editor_1_1internal_1a95b386dded574928e44fbdbd57541e8f"></a>
+<a name="namespacelo6rs_1_1editor_1_1internal_1aa69c74768916c231a7a9b6fc702c39fc"></a>
 
 ### locate\_value
 
 ```cpp
-std::pair< const CType *, const void * > lo6rs::editor::internal::locate_value(const CType &root_type, const void *value, std::span< const std::size_t > path)
+std::pair< const CType *, const void * > lo6rs::editor::internal::locate_value(const CType &root_type, const void *value_ptr, std::span< const std::size_t > path)
 ```
 
-Source: [`include/lo6rs/editor/detail/collection_path.hpp:9`](../../include/lo6rs/editor/detail/collection_path.hpp#L9)
+Source: [`include/lo6rs/editor/detail/collection_path.hpp:10`](../../include/lo6rs/editor/detail/collection_path.hpp#L10)
 
 Follow a reflected collection path without retaining a borrowed address.
 

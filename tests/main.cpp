@@ -5,21 +5,21 @@
 #include <string>
 #include <vector>
 using namespace lo6rs;
-#define LO6RS_TEST_CHECK(x)                                                                                   \
+#define LO6RS_TEST_CHECK(x)                                                                        \
     do {                                                                                           \
         if (!(x))                                                                                  \
             throw std::runtime_error(std::string(__FILE__) + ":" + std::to_string(__LINE__) +      \
                                      ": " #x);                                                     \
     } while (false)
-#define LO6RS_TEST_THROWS(x)                                                                                  \
+#define LO6RS_TEST_THROWS(x)                                                                       \
     do {                                                                                           \
-        bool caught_bool = false;                                                                       \
+        bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(x);                                                                             \
         } catch (const std::exception&) {                                                          \
-            caught_bool = true;                                                                         \
+            caught_bool = true;                                                                    \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught_bool);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
 struct CBase : CObject {
     int m_health = 75;
@@ -47,7 +47,7 @@ void reflection_tests() {
     LO6RS_TEST_CHECK(d.name().m_human == "Derived Object");
     auto classes = class_registry();
     LO6RS_TEST_CHECK(std::find(classes.begin(), classes.end(), &b) <
-          std::find(classes.begin(), classes.end(), &d));
+                     std::find(classes.begin(), classes.end(), &d));
     LO6RS_TEST_CHECK(&d == &CDerived::staticClassInfo());
     CDerived obj;
     CObject& o = obj;
@@ -101,7 +101,8 @@ void serialization_tests() {
     serialization::read_object(ss, dst, serialization::format<serialization::CText>(), legacy);
     LO6RS_TEST_CHECK(dst.m_health == 42);
     std::istringstream bad("{ \"Current Health\" = 999; \"Display Name\" = \"x\"; }");
-    LO6RS_TEST_THROWS(serialization::read_object(bad, dst, serialization::format<serialization::CText>(), {}));
+    LO6RS_TEST_THROWS(
+        serialization::read_object(bad, dst, serialization::format<serialization::CText>(), {}));
     LO6RS_TEST_CHECK(dst.m_health == 42);
     LO6RS_TEST_THROWS(legacy.select(CBase::staticClassInfo(), "missing"));
 }

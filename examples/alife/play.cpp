@@ -77,14 +77,17 @@ void play(CGame& game) {
                     require(!path.empty() && !(cmd >> extra), "expected bookmark X Y FILE");
                     CBookmark bookmark;
                     bookmark.m_position = {number(xs, 0, game.m_pLevel->m_width - 1),
-                                         number(ys, 0, game.m_pLevel->m_height - 1)};
+                                           number(ys, 0, game.m_pLevel->m_height - 1)};
                     save(path, bookmark, true);
                 } else if (op == "edit-zone") {
                     std::string index, extra;
-                    require(bool(cmd >> index) && !(cmd >> extra) && !game.m_pLevel->m_terrain.empty(),
+                    require(bool(cmd >> index) && !(cmd >> extra) &&
+                                !game.m_pLevel->m_terrain.empty(),
                             "expected edit-zone INDEX");
-                    auto i = number(index, 0, static_cast<int>(game.m_pLevel->m_terrain.size()) - 1);
-                    auto* zone_ptr = dynamic_cast<CFertilityZone*>(game.m_pLevel->m_terrain[i].get());
+                    auto i =
+                        number(index, 0, static_cast<int>(game.m_pLevel->m_terrain.size()) - 1);
+                    auto* zone_ptr =
+                        dynamic_cast<CFertilityZone*>(game.m_pLevel->m_terrain[i].get());
                     require(zone_ptr, "terrain index is not a fertility zone");
                     inspect_object(game, *zone_ptr, std::cin, std::cout);
                     display(*game.m_pLevel, &game);
@@ -115,7 +118,8 @@ void play(CGame& game) {
                                 target_ptr = c.get();
                     if (!target_ptr && kind != "creature")
                         for (const auto& t : game.m_pLevel->m_terrain)
-                            if (!dynamic_cast<CFertilityZone*>(t.get()) && t->m_x == x && t->m_y == y)
+                            if (!dynamic_cast<CFertilityZone*>(t.get()) && t->m_x == x &&
+                                t->m_y == y)
                                 target_ptr = t.get();
                     require(target_ptr, "no object at cell");
                     inspect_object(game, *target_ptr, std::cin, std::cout);

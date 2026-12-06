@@ -6,37 +6,37 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/reflection/compatibility.hpp:49`](../../include/lo6rs/reflection/compatibility.hpp#L49)
+Source: [`include/lo6rs/reflection/compatibility.hpp:50`](../../include/lo6rs/reflection/compatibility.hpp#L50)
 
 
 ## Members
 
-<a name="structlo6rs_1_1_c_compatibility_profile_1a8cad560995cacbbd6043dead5625c3e0"></a>
+<a name="structlo6rs_1_1_c_compatibility_profile_1a76e456727d7da5b670c87e82f2604ba7"></a>
 
-### name
-
-```cpp
-Name lo6rs::CCompatibilityProfile::name
-```
-
-Source: [`include/lo6rs/reflection/compatibility.hpp:50`](../../include/lo6rs/reflection/compatibility.hpp#L50)
-
-<a name="structlo6rs_1_1_c_compatibility_profile_1a0d98a3da9396d8a1377c03ca99c9b99b"></a>
-
-### fields
+### m\_name
 
 ```cpp
-std::vector<CSerializedField> lo6rs::CCompatibilityProfile::fields
+CName lo6rs::CCompatibilityProfile::m_name
 ```
 
 Source: [`include/lo6rs/reflection/compatibility.hpp:51`](../../include/lo6rs/reflection/compatibility.hpp#L51)
 
-<a name="structlo6rs_1_1_c_compatibility_profile_1a7348ff69e45af73c26ce98dd2c9715fb"></a>
+<a name="structlo6rs_1_1_c_compatibility_profile_1a76ec0fb5a2d8ad8c9b1b028aaebc6a6c"></a>
 
-### serialized\_class\_name
+### m\_fields
 
 ```cpp
-std::optional<Name> lo6rs::CCompatibilityProfile::serialized_class_name
+std::vector<CSerializedField> lo6rs::CCompatibilityProfile::m_fields
 ```
 
 Source: [`include/lo6rs/reflection/compatibility.hpp:52`](../../include/lo6rs/reflection/compatibility.hpp#L52)
+
+<a name="structlo6rs_1_1_c_compatibility_profile_1aadb61f1ff77025907b2691544d2f432a"></a>
+
+### m\_serializedClassName
+
+```cpp
+std::optional<CName> lo6rs::CCompatibilityProfile::m_serializedClassName
+```
+
+Source: [`include/lo6rs/reflection/compatibility.hpp:53`](../../include/lo6rs/reflection/compatibility.hpp#L53)

@@ -4,7 +4,7 @@
 #include <unordered_set>
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
@@ -20,8 +20,10 @@ LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(CTestNode, CUnknownNode, "UnknownNode", "Unkno
 LO6RS_BEGIN_CLASS_NAMED(CTestNode, "Node", "Node")
 LO6RS_PROPERTY_NAMED(m_number, "number", "Number", integer_type<int>(0, 100));
 LO6RS_PROPERTY_NAMED(m_label, "label", "Label", string_type());
-LO6RS_PROPERTY_NAMED(m_links, "links", "Links", sequence_type<CTestNode*>(object_pointer_type<CTestNode>()));
-LO6RS_PROPERTY_NAMED(m_values, "values", "Values", optional_type(sequence_type<int>(integer_type<int>(0, 10))));
+LO6RS_PROPERTY_NAMED(m_links, "links", "Links",
+                     sequence_type<CTestNode*>(object_pointer_type<CTestNode>()));
+LO6RS_PROPERTY_NAMED(m_values, "values", "Values",
+                     optional_type(sequence_type<int>(integer_type<int>(0, 10))));
 LO6RS_END_CLASS()
 int main() {
     try {

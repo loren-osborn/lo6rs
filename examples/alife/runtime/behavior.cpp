@@ -25,7 +25,8 @@ CBehaviorHost::nativeResolver(const std::shared_ptr<scripting::CSession>& sessio
             auto self = std::get<CObjectToken>(args.at(0));
             const auto energy = std::get<double>(active_ptr->get(self, "energy"));
             const auto threshold = std::get<double>(active_ptr->get(self, "threshold"));
-            return energy >= threshold && (!hunter_bool || std::get<bool>(active_ptr->get(self, "patient")));
+            return energy >= threshold &&
+                   (!hunter_bool || std::get<bool>(active_ptr->get(self, "patient")));
         };
     };
 }
@@ -41,13 +42,14 @@ CBehaviorHost::resolver(bool javascript_bool, const std::shared_ptr<scripting::C
 }
 void allow_behavior_types(scripting::CClassDeclarations& declarations) {
     using namespace scripting;
-    declarations.allowType<int>("energy", [](CSession& session, const std::optional<CValue>& value) {
-        auto type_ptr = integer_type<int>(0, 100);
-        return value
-                   ? integer_type<int>(
-                         0, 100, lo6rs::memory::any_cast<int>(session.decodeValue(*type_ptr, *value)))
-                   : type_ptr;
-    });
+    declarations.allowType<int>(
+        "energy", [](CSession& session, const std::optional<CValue>& value) {
+            auto type_ptr = integer_type<int>(0, 100);
+            return value ? integer_type<int>(
+                               0, 100,
+                               lo6rs::memory::any_cast<int>(session.decodeValue(*type_ptr, *value)))
+                         : type_ptr;
+        });
     declarations.allowType<bool>("flag", [](CSession& session, const std::optional<CValue>& value) {
         return value ? boolean_type(lo6rs::memory::any_cast<bool>(
                            session.decodeValue(*boolean_type(), *value)))
@@ -67,8 +69,8 @@ const CClassInfo& CBehaviorHost::ensure(const CBehaviorDefinition& definition) {
             return *cls_ptr;
     Array properties{
         CValue(Array{std::string("threshold"), std::string("Movement threshold"),
-                    std::string("energy"), Array{double(definition.m_threshold)},
-                    Array{CValue(Array{std::string("units"), std::string("energy")})}})};
+                     std::string("energy"), Array{double(definition.m_threshold)},
+                     Array{CValue(Array{std::string("units"), std::string("energy")})}})};
     if (definition.m_bPredator)
         properties.push_back(Array{std::string("patient"), std::string("Patient"),
                                    std::string("flag"), Array{true}, Array{}});
@@ -76,7 +78,8 @@ const CClassInfo& CBehaviorHost::ensure(const CBehaviorDefinition& definition) {
         std::string(definition.m_pProgrammatic), std::string(definition.m_pHuman),
         std::string(CCreature::staticClassInfo().name().m_programmatic), properties,
         Array{CValue(Array{std::string("behavior_family"), std::string(definition.m_pCallable)})},
-        Array{CValue(Array{std::string("permits_movement"), std::string(definition.m_pCallable)})}});
+        Array{
+            CValue(Array{std::string("permits_movement"), std::string(definition.m_pCallable)})}});
 }
 // Command-scoped, non-owning pointer. No provider is required for native play.
 CBehaviorHost* g_pBehaviorHost = nullptr;

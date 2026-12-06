@@ -18,7 +18,8 @@ Levels& levels() {
     return catalog;
 }
 void init_prototypes(bool shifted_bool) {
-    auto living = [](const char* name_ptr, bool predator_bool, int metabolism, int birth, int life) {
+    auto living = [](const char* name_ptr, bool predator_bool, int metabolism, int birth,
+                     int life) {
         living_types().appendNamed(name_ptr, [=] {
             auto p_ptr = std::make_unique<CLivingType>();
             p_ptr->m_bPredator = predator_bool;

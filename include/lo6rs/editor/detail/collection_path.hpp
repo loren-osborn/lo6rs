@@ -6,8 +6,8 @@
 
 namespace lo6rs::editor::internal {
 /// Follow a reflected collection path without retaining a borrowed address.
-inline std::pair<const CType*, const void*> locate_value(const CType& root_type, const void* value_ptr,
-                                                         std::span<const std::size_t> path) {
+inline std::pair<const CType*, const void*>
+locate_value(const CType& root_type, const void* value_ptr, std::span<const std::size_t> path) {
     auto type_ptr = &root_type;
     for (auto i : path) {
         auto element_ptr = type_ptr->elementType();

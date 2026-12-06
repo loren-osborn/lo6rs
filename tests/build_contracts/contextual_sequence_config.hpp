@@ -23,7 +23,8 @@ struct CContextualSequence : CBinary {
     }
     template <class C>
     static void sequenceItemPrefixWrite(std::ostream& s, const C& c, std::size_t index) {
-        if (!c.m_field.m_name.empty() && (!c.m_field.m_pOwner || !c.m_field.m_pType || !c.m_field.m_pProperty))
+        if (!c.m_field.m_name.empty() &&
+            (!c.m_field.m_pOwner || !c.m_field.m_pType || !c.m_field.m_pProperty))
             throw CError("missing field descriptor");
         detail::put(s, tag(c));
         detail::put(s, static_cast<char>(c.m_field.m_sequenceDepth));
@@ -86,7 +87,7 @@ struct CImpliedClass : CBinary {
     }
     template <class B>
     static void treeClassContextWrite(std::ostream& s, std::string_view name, const B* base_ptr,
-                                         const CContext& c) {
+                                      const CContext& c) {
         if (!base_ptr) {
             CBinary::stringWrite(s, name);
             return;

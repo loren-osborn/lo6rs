@@ -28,7 +28,7 @@ struct CHolder : lo6rs::CObject {
 
 // The native signature list is declared once in a shared header, so derived
 // definitions in other translation units need not repeat the inherited list.
-#define LO6RS_TEST_SPLIT_BASE_METHODS(X)                                                                      \
+#define LO6RS_TEST_SPLIT_BASE_METHODS(X)                                                           \
     X(                                                                                             \
         required, int, action, "action", (), , (), "Action", { return -1; },                       \
         ::lo6rs::integer_type<int>())                                                              \

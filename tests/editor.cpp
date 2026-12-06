@@ -2,20 +2,20 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::editor;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define LO6RS_TEST_THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                     \
     do {                                                                                           \
-        bool caught_bool = false;                                                                       \
+        bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught_bool = true;                                                                         \
+            caught_bool = true;                                                                    \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught_bool);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
 struct CFragile {
     int m_value = 1;
@@ -43,7 +43,8 @@ struct CFragileNode : CObject {
     CFragile m_data;
     LO6RS_DECLARE_CLASS(CFragileNode, CObject);
 };
-LO6RS_BEGIN_CLASS_NAMED(CFragileNode, "FragileNode", "Fragile Node") LO6RS_PROPERTY_NAMED(m_data, "data", "Data", value_type<CFragile>());
+LO6RS_BEGIN_CLASS_NAMED(CFragileNode, "FragileNode", "Fragile Node")
+LO6RS_PROPERTY_NAMED(m_data, "data", "Data", value_type<CFragile>());
 LO6RS_END_CLASS()
 struct CTestNode : CObject {
     int m_health = 75;
@@ -80,7 +81,8 @@ int main() {
         s.bind("b", b);
         CTestBackend backend;
         s.present(backend);
-        LO6RS_TEST_CHECK(backend.m_names == std::vector<std::string>({"Health", "Other", "Scores"}));
+        LO6RS_TEST_CHECK(backend.m_names ==
+                         std::vector<std::string>({"Health", "Other", "Scores"}));
         LO6RS_TEST_CHECK(a.m_health == 90);
         LO6RS_TEST_THROWS(s.edit("health", memory::any(101)));
         LO6RS_TEST_CHECK(a.m_health == 90);

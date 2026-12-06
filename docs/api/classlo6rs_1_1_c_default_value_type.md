@@ -16,7 +16,7 @@ class lo6rs::CDefaultValueType
 
 ## Related declarations
 
-- Base class: [`lo6rs::NativeType< T >`](classlo6rs_1_1_native_type.md)
+- Base class: [`lo6rs::CNativeType< T >`](classlo6rs_1_1_c_native_type.md)
 
 ## Members
 
@@ -30,32 +30,32 @@ lo6rs::CDefaultValueType< T >::CDefaultValueType(T value)
 
 Source: [`include/lo6rs/reflection/scalar_types.hpp:128`](../../include/lo6rs/reflection/scalar_types.hpp#L128)
 
-<a name="classlo6rs_1_1_c_default_value_type_1a265160dd7634ea12b98fa61742f82282"></a>
+<a name="classlo6rs_1_1_c_default_value_type_1a7511e9fe6338933abfd1a8fa9e7d3d78"></a>
 
-### default\_value
+### defaultValue
 
 ```cpp
-memory::any lo6rs::CDefaultValueType< T >::default_value() const override
+memory::any lo6rs::CDefaultValueType< T >::defaultValue() const override
 ```
 
 Source: [`include/lo6rs/reflection/scalar_types.hpp:129`](../../include/lo6rs/reflection/scalar_types.hpp#L129)
 
-<a name="classlo6rs_1_1_c_default_value_type_1a13f792148d2cf9e16587da390f8358bf"></a>
+<a name="classlo6rs_1_1_c_default_value_type_1a10e0df24dbec76a89211e9716a66270c"></a>
 
-### construct\_default\_owned\_value
+### constructDefaultOwnedValue
 
 ```cpp
-void lo6rs::CDefaultValueType< T >::construct_default_owned_value(void *p) const override
+void lo6rs::CDefaultValueType< T >::constructDefaultOwnedValue(void *p_ptr) const override
 ```
 
 Source: [`include/lo6rs/reflection/scalar_types.hpp:132`](../../include/lo6rs/reflection/scalar_types.hpp#L132)
 
-<a name="classlo6rs_1_1_c_default_value_type_1a8cc51706a6bfb3ffa4c319074918911a"></a>
+<a name="classlo6rs_1_1_c_default_value_type_1a1b942583ea3089b48e3c92e95228e8cb"></a>
 
-### supports\_direct\_native\_assignment
+### supportsDirectNativeAssignment
 
 ```cpp
-bool lo6rs::CDefaultValueType< T >::supports_direct_native_assignment() const noexcept override
+bool lo6rs::CDefaultValueType< T >::supportsDirectNativeAssignment() const noexcept override
 ```
 
 Source: [`include/lo6rs/reflection/scalar_types.hpp:138`](../../include/lo6rs/reflection/scalar_types.hpp#L138)

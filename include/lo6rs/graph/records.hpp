@@ -11,8 +11,8 @@ namespace lo6rs::serialization::detail {
 /// budget each separately because child headers are already present in their
 /// parent's staged body. Physical input has its own bound in either case.
 inline memory::Vector<CInlineGraphRecord> read_graph_records(std::istream& in, const CFormat& f,
-                                                            const CContext& c,
-                                                            const CGraphOperationPlan& plan) {
+                                                             const CContext& c,
+                                                             const CGraphOperationPlan& plan) {
     auto records = [&]() -> memory::Vector<CInlineGraphRecord> {
         switch (plan.m_envelope) {
         case GraphEnvelope::INLINE_DEFINITIONS:

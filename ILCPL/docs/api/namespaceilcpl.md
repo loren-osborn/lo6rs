@@ -12,48 +12,51 @@ Interlanguage Call Portability Layer.
 
 ## Related declarations
 
-- Class: [`ilcpl::ArgumentMatch`](structilcpl_1_1_argument_match.md)
-- Class: [`ilcpl::ArgumentScore`](structilcpl_1_1_argument_score.md)
-- Class: [`ilcpl::CallableDirectory`](classilcpl_1_1_callable_directory.md)
-- Class: [`ilcpl::CallableHandle`](classilcpl_1_1_callable_handle.md)
-- Class: [`ilcpl::CandidateRejection`](structilcpl_1_1_candidate_rejection.md)
+- Class: [`ilcpl::CAdaptedCallable`](classilcpl_1_1_c_adapted_callable.md)
+- Class: [`ilcpl::CAdaptedCallable< R(Args...)>`](classilcpl_1_1_c_adapted_callable_3_01_r_07_args_8_8_8_08_4.md)
+- Class: [`ilcpl::CArgumentMatch`](structilcpl_1_1_c_argument_match.md)
+- Class: [`ilcpl::CArgumentScore`](structilcpl_1_1_c_argument_score.md)
+- Class: [`ilcpl::CAssessedCandidate`](structilcpl_1_1_c_assessed_candidate.md)
+- Class: [`ilcpl::CCallableDirectory`](classilcpl_1_1_c_callable_directory.md)
+- Class: [`ilcpl::CCallableHandle`](classilcpl_1_1_c_callable_handle.md)
+- Class: [`ilcpl::CCandidateRejection`](structilcpl_1_1_c_candidate_rejection.md)
 - Class: [`ilcpl::CClass`](classilcpl_1_1_c_class.md)
 - Class: [`ilcpl::CConstructor`](classilcpl_1_1_c_constructor.md)
+- Class: [`ilcpl::CConstructorCandidate`](structilcpl_1_1_c_constructor_candidate.md)
+- Class: [`ilcpl::CConversionPolicy`](structilcpl_1_1_c_conversion_policy.md)
+- Class: [`ilcpl::CConversionResult`](structilcpl_1_1_c_conversion_result.md)
+- Class: [`ilcpl::CEnumDescriptor`](classilcpl_1_1_c_enum_descriptor.md)
+- Class: [`ilcpl::CEnumerationValue`](structilcpl_1_1_c_enumeration_value.md)
+- Class: [`ilcpl::CEnumMember`](structilcpl_1_1_c_enum_member.md)
+- Class: [`ilcpl::CEnumTraits`](structilcpl_1_1_c_enum_traits.md)
 - Class: [`ilcpl::CFunction`](classilcpl_1_1_c_function.md)
 - Class: [`ilcpl::CFunctionSignature`](structilcpl_1_1_c_function_signature.md)
+- Class: [`ilcpl::CInvocationResult`](structilcpl_1_1_c_invocation_result.md)
 - Class: [`ilcpl::CMethod`](classilcpl_1_1_c_method.md)
+- Class: [`ilcpl::CMethodCandidate`](structilcpl_1_1_c_method_candidate.md)
+- Class: [`ilcpl::CNamedMethod`](structilcpl_1_1_c_named_method.md)
+- Class: [`ilcpl::CNamedProperty`](structilcpl_1_1_c_named_property.md)
+- Class: [`ilcpl::CNativeCallResult`](structilcpl_1_1_c_native_call_result.md)
+- Class: [`ilcpl::CNativeCallResult< void >`](structilcpl_1_1_c_native_call_result_3_01void_01_4.md)
+- Class: [`ilcpl::CNativeCallStatus`](structilcpl_1_1_c_native_call_status.md)
+- Class: [`ilcpl::CNativeDescriptor`](structilcpl_1_1_c_native_descriptor.md)
 - Class: [`ilcpl::CNativeType`](classilcpl_1_1_c_native_type.md)
-- Class: [`ilcpl::ConstructorCandidate`](structilcpl_1_1_constructor_candidate.md)
-- Class: [`ilcpl::ConversionPolicy`](structilcpl_1_1_conversion_policy.md)
-- Class: [`ilcpl::ConversionResult`](structilcpl_1_1_conversion_result.md)
+- Class: [`ilcpl::CNull`](structilcpl_1_1_c_null.md)
+- Class: [`ilcpl::CNumber`](structilcpl_1_1_c_number.md)
+- Class: [`ilcpl::CNumericCapabilities`](structilcpl_1_1_c_numeric_capabilities.md)
+- Class: [`ilcpl::CNumericPreference`](structilcpl_1_1_c_numeric_preference.md)
+- Class: [`ilcpl::CObjectHandle`](classilcpl_1_1_c_object_handle.md)
+- Class: [`ilcpl::CObjectRegistry`](classilcpl_1_1_c_object_registry.md)
+- Class: [`ilcpl::COverloadCallResult`](structilcpl_1_1_c_overload_call_result.md)
+- Class: [`ilcpl::COverloadCandidate`](structilcpl_1_1_c_overload_candidate.md)
+- Class: [`ilcpl::COverloadResolution`](structilcpl_1_1_c_overload_resolution.md)
 - Class: [`ilcpl::CParameter`](structilcpl_1_1_c_parameter.md)
-- Class: [`ilcpl::EnumDescriptor`](classilcpl_1_1_enum_descriptor.md)
-- Class: [`ilcpl::EnumerationValue`](structilcpl_1_1_enumeration_value.md)
-- Class: [`ilcpl::EnumMember`](structilcpl_1_1_enum_member.md)
-- Class: [`ilcpl::EnumTraits`](structilcpl_1_1_enum_traits.md)
-- Class: [`ilcpl::InvocationResult`](structilcpl_1_1_invocation_result.md)
-- Class: [`ilcpl::MethodCandidate`](structilcpl_1_1_method_candidate.md)
-- Class: [`ilcpl::NamedMethod`](structilcpl_1_1_named_method.md)
-- Class: [`ilcpl::NamedProperty`](structilcpl_1_1_named_property.md)
-- Class: [`ilcpl::NativeCallResult`](structilcpl_1_1_native_call_result.md)
-- Class: [`ilcpl::NativeCallResult< void >`](structilcpl_1_1_native_call_result_3_01void_01_4.md)
-- Class: [`ilcpl::NativeCallStatus`](structilcpl_1_1_native_call_status.md)
-- Class: [`ilcpl::NativeDescriptor`](structilcpl_1_1_native_descriptor.md)
-- Class: [`ilcpl::Null`](structilcpl_1_1_null.md)
-- Class: [`ilcpl::Number`](structilcpl_1_1_number.md)
-- Class: [`ilcpl::NumericCapabilities`](structilcpl_1_1_numeric_capabilities.md)
-- Class: [`ilcpl::NumericPreference`](structilcpl_1_1_numeric_preference.md)
-- Class: [`ilcpl::ObjectHandle`](classilcpl_1_1_object_handle.md)
-- Class: [`ilcpl::ObjectRegistry`](classilcpl_1_1_object_registry.md)
-- Class: [`ilcpl::OverloadCallResult`](structilcpl_1_1_overload_call_result.md)
-- Class: [`ilcpl::OverloadCandidate`](structilcpl_1_1_overload_candidate.md)
-- Class: [`ilcpl::OverloadResolution`](structilcpl_1_1_overload_resolution.md)
-- Class: [`ilcpl::ScriptFunction`](classilcpl_1_1_script_function.md)
-- Class: [`ilcpl::ScriptFunction< R(Args...)>`](classilcpl_1_1_script_function_3_01_r_07_args_8_8_8_08_4.md)
-- Class: [`ilcpl::SharedState`](classilcpl_1_1_shared_state.md)
-- Class: [`ilcpl::TypeCatalog`](classilcpl_1_1_type_catalog.md)
-- Class: [`ilcpl::TypeId`](classilcpl_1_1_type_id.md)
-- Class: [`ilcpl::TypeNames`](classilcpl_1_1_type_names.md)
+- Class: [`ilcpl::CScriptFunction`](classilcpl_1_1_c_script_function.md)
+- Class: [`ilcpl::CScriptFunction< R(Args...)>`](classilcpl_1_1_c_script_function_3_01_r_07_args_8_8_8_08_4.md)
+- Class: [`ilcpl::CSharedState`](classilcpl_1_1_c_shared_state.md)
+- Class: [`ilcpl::CTypeCatalog`](classilcpl_1_1_c_type_catalog.md)
+- Class: [`ilcpl::CTypeId`](classilcpl_1_1_c_type_id.md)
+- Class: [`ilcpl::CTypeNames`](classilcpl_1_1_c_type_names.md)
 - Namespace: [`ilcpl::callable_detail`](namespaceilcpl_1_1callable__detail.md)
 - Namespace: [`ilcpl::class_detail`](namespaceilcpl_1_1class__detail.md)
 - Namespace: [`ilcpl::conversion_detail`](namespaceilcpl_1_1conversion__detail.md)
@@ -71,34 +74,34 @@ Interlanguage Call Portability Layer.
 ### NumericCategory
 
 ```cpp
-enum class NumericCategory { unspecified, integer, signed_integer, unsigned_integer, floating_point }
+enum class NumericCategory { UNSPECIFIED, INTEGER, SIGNED_INTEGER, UNSIGNED_INTEGER, FLOATING_POINT }
 ```
 
 Source: [`include/ilcpl/boundary_value.hpp:20`](../../include/ilcpl/boundary_value.hpp#L20)
 
-<a name="namespaceilcpl_1a30c3c714a1c14d3030906107f6f009b3ad415f0e30c471dfdd9bc4f827329ef48"></a>
+<a name="namespaceilcpl_1a30c3c714a1c14d3030906107f6f009b3a1c04cc3823d476c3017238679a0fdf52"></a>
 
-**`unspecified`**
-
-
-<a name="namespaceilcpl_1a30c3c714a1c14d3030906107f6f009b3a157db7df530023575515d366c9b672e8"></a>
-
-**`integer`**
+**`UNSPECIFIED`**
 
 
-<a name="namespaceilcpl_1a30c3c714a1c14d3030906107f6f009b3aa14b6141855cd58c670ca6559c75c941"></a>
+<a name="namespaceilcpl_1a30c3c714a1c14d3030906107f6f009b3a5d5cd46919fa987731fb2edefe0f2a0c"></a>
 
-**`signed_integer`**
-
-
-<a name="namespaceilcpl_1a30c3c714a1c14d3030906107f6f009b3a7383104b83254a99f5991d0ac77a6666"></a>
-
-**`unsigned_integer`**
+**`INTEGER`**
 
 
-<a name="namespaceilcpl_1a30c3c714a1c14d3030906107f6f009b3a387f7c620a256fdffcec74c1e7181a2a"></a>
+<a name="namespaceilcpl_1a30c3c714a1c14d3030906107f6f009b3a9379a43b79e415c3a8da3613077b6b34"></a>
 
-**`floating_point`**
+**`SIGNED_INTEGER`**
+
+
+<a name="namespaceilcpl_1a30c3c714a1c14d3030906107f6f009b3a0d43f06f739ff6d3482b2ca04f46f6bd"></a>
+
+**`UNSIGNED_INTEGER`**
+
+
+<a name="namespaceilcpl_1a30c3c714a1c14d3030906107f6f009b3a30ccd51223e55d0a8ce2bd253733f579"></a>
+
+**`FLOATING_POINT`**
 
 
 <a name="namespaceilcpl_1a5f72f08fe561f377f0717588acb8303a"></a>
@@ -106,33 +109,33 @@ Source: [`include/ilcpl/boundary_value.hpp:20`](../../include/ilcpl/boundary_val
 ### ScriptErrorCategory
 
 ```cpp
-enum class ScriptErrorCategory { none, type_error, reference_error, runtime_error }
+enum class ScriptErrorCategory { NONE, TYPE_ERROR, REFERENCE_ERROR, RUNTIME_ERROR }
 ```
 
-Source: [`include/ilcpl/callables.hpp:11`](../../include/ilcpl/callables.hpp#L11)
+Source: [`include/ilcpl/callables.hpp:12`](../../include/ilcpl/callables.hpp#L12)
 
 Binding-neutral categories.
 
 A real engine binding translates these to its native error mechanism, regardless of native C++ exception configuration.
 
-<a name="namespaceilcpl_1a5f72f08fe561f377f0717588acb8303aa334c4a4c42fdb79d7ebc3e73b517e6f8"></a>
+<a name="namespaceilcpl_1a5f72f08fe561f377f0717588acb8303aab50339a10e1de285ac99d4c3990b8693"></a>
 
-**`none`**
-
-
-<a name="namespaceilcpl_1a5f72f08fe561f377f0717588acb8303aa63d90030105a2579466d8531df2336c9"></a>
-
-**`type_error`**
+**`NONE`**
 
 
-<a name="namespaceilcpl_1a5f72f08fe561f377f0717588acb8303aaf35ba1e5c9eda4ecb69069eeecdf6768"></a>
+<a name="namespaceilcpl_1a5f72f08fe561f377f0717588acb8303aa4475981c19e574f849ccfb52636fc37c"></a>
 
-**`reference_error`**
+**`TYPE_ERROR`**
 
 
-<a name="namespaceilcpl_1a5f72f08fe561f377f0717588acb8303aa5b32065884bcc1f2ed126c47e6410808"></a>
+<a name="namespaceilcpl_1a5f72f08fe561f377f0717588acb8303aafe17185d4382761d5cf3807f18e55c0e"></a>
 
-**`runtime_error`**
+**`REFERENCE_ERROR`**
+
+
+<a name="namespaceilcpl_1a5f72f08fe561f377f0717588acb8303aa62be47fdd89da032cf78dfce82239579"></a>
+
+**`RUNTIME_ERROR`**
 
 
 <a name="namespaceilcpl_1a33aeb050fc290a5b6beedf8c20ce2f0f"></a>
@@ -140,51 +143,51 @@ A real engine binding translates these to its native error mechanism, regardless
 ### ConversionRank
 
 ```cpp
-enum class ConversionRank { preferred, promotion, lossless, rounded, lossy, parsed, custom, incompatible }
+enum class ConversionRank { PREFERRED, PROMOTION, LOSSLESS, ROUNDED, LOSSY, PARSED, CUSTOM, INCOMPATIBLE }
 ```
 
 Source: [`include/ilcpl/conversions.hpp:19`](../../include/ilcpl/conversions.hpp#L19)
 
 Lower ranks are better. Overload resolution adds per-argument tie-breakers.
 
-<a name="namespaceilcpl_1a33aeb050fc290a5b6beedf8c20ce2f0fae4e5ef276d7ffb582d6c44f837a1e11e"></a>
+<a name="namespaceilcpl_1a33aeb050fc290a5b6beedf8c20ce2f0faf37c7f4beba43e875b6bf5453dd0d0f7"></a>
 
-**`preferred`**
-
-
-<a name="namespaceilcpl_1a33aeb050fc290a5b6beedf8c20ce2f0faf8dcad058c9c44fdb6ffcb22d2d4c31f"></a>
-
-**`promotion`**
+**`PREFERRED`**
 
 
-<a name="namespaceilcpl_1a33aeb050fc290a5b6beedf8c20ce2f0fa90ac1172c9ea271784a5efb8fa7aa101"></a>
+<a name="namespaceilcpl_1a33aeb050fc290a5b6beedf8c20ce2f0fa3ba600b22d9bdd208addfc7e734daa56"></a>
 
-**`lossless`**
-
-
-<a name="namespaceilcpl_1a33aeb050fc290a5b6beedf8c20ce2f0fa990fcd0ba3c5c9e322c930c83a93be48"></a>
-
-**`rounded`**
+**`PROMOTION`**
 
 
-<a name="namespaceilcpl_1a33aeb050fc290a5b6beedf8c20ce2f0fa2645226e2ce8d79a577b5e8136141ca6"></a>
+<a name="namespaceilcpl_1a33aeb050fc290a5b6beedf8c20ce2f0fa2ddbad59e7b20a654735c2d8b4f480c3"></a>
 
-**`lossy`**
-
-
-<a name="namespaceilcpl_1a33aeb050fc290a5b6beedf8c20ce2f0fac3732cbf21875cb12763787c984dd68d"></a>
-
-**`parsed`**
+**`LOSSLESS`**
 
 
-<a name="namespaceilcpl_1a33aeb050fc290a5b6beedf8c20ce2f0fa8b9035807842a4e4dbe009f3f1478127"></a>
+<a name="namespaceilcpl_1a33aeb050fc290a5b6beedf8c20ce2f0fafd9e798f53b8d49963ac2758a21fd6a4"></a>
 
-**`custom`**
+**`ROUNDED`**
 
 
-<a name="namespaceilcpl_1a33aeb050fc290a5b6beedf8c20ce2f0fa751528fe0c20cde5ffe1fa15d503a222"></a>
+<a name="namespaceilcpl_1a33aeb050fc290a5b6beedf8c20ce2f0fa4ee1df19b27eef4e8466fbe11e5020b4"></a>
 
-**`incompatible`**
+**`LOSSY`**
+
+
+<a name="namespaceilcpl_1a33aeb050fc290a5b6beedf8c20ce2f0fae7130bf3ae87dcce0608e92e1a1c69f3"></a>
+
+**`PARSED`**
+
+
+<a name="namespaceilcpl_1a33aeb050fc290a5b6beedf8c20ce2f0fa72baef04098f035e8a320b03ad197818"></a>
+
+**`CUSTOM`**
+
+
+<a name="namespaceilcpl_1a33aeb050fc290a5b6beedf8c20ce2f0fa424d6b8018e601e0f5e1532db1741b91"></a>
+
+**`INCOMPATIBLE`**
 
 
 <a name="namespaceilcpl_1ac605f1048853c5e516baccf1212ff10c"></a>
@@ -192,54 +195,54 @@ Lower ranks are better. Overload resolution adds per-argument tie-breakers.
 ### ConversionError
 
 ```cpp
-enum class ConversionError { none, incompatible, out_of_range, fractional, nonfinite, precision_loss, invalid_text, invalid_enum, invalid_policy }
+enum class ConversionError { NONE, INCOMPATIBLE, OUT_OF_RANGE, FRACTIONAL, NONFINITE, PRECISION_LOSS, INVALID_TEXT, INVALID_ENUM, INVALID_POLICY }
 ```
 
 Source: [`include/ilcpl/conversions.hpp:29`](../../include/ilcpl/conversions.hpp#L29)
 
-<a name="namespaceilcpl_1ac605f1048853c5e516baccf1212ff10ca334c4a4c42fdb79d7ebc3e73b517e6f8"></a>
+<a name="namespaceilcpl_1ac605f1048853c5e516baccf1212ff10cab50339a10e1de285ac99d4c3990b8693"></a>
 
-**`none`**
-
-
-<a name="namespaceilcpl_1ac605f1048853c5e516baccf1212ff10ca751528fe0c20cde5ffe1fa15d503a222"></a>
-
-**`incompatible`**
+**`NONE`**
 
 
-<a name="namespaceilcpl_1ac605f1048853c5e516baccf1212ff10ca4fb901c70a0fdc05b55d95985f3300b0"></a>
+<a name="namespaceilcpl_1ac605f1048853c5e516baccf1212ff10ca424d6b8018e601e0f5e1532db1741b91"></a>
 
-**`out_of_range`**
-
-
-<a name="namespaceilcpl_1ac605f1048853c5e516baccf1212ff10caca17f48991b922b0b45d18ac40b449a5"></a>
-
-**`fractional`**
+**`INCOMPATIBLE`**
 
 
-<a name="namespaceilcpl_1ac605f1048853c5e516baccf1212ff10ca59d5c4375fb29f8a3e79f6f4ce74d4a8"></a>
+<a name="namespaceilcpl_1ac605f1048853c5e516baccf1212ff10ca6feaf66704b269610cff9431d5519cad"></a>
 
-**`nonfinite`**
-
-
-<a name="namespaceilcpl_1ac605f1048853c5e516baccf1212ff10ca28032f21cf8676574c9e055c0e7583c1"></a>
-
-**`precision_loss`**
+**`OUT_OF_RANGE`**
 
 
-<a name="namespaceilcpl_1ac605f1048853c5e516baccf1212ff10cafa5c42135790f6b719725ca5edb2f196"></a>
+<a name="namespaceilcpl_1ac605f1048853c5e516baccf1212ff10ca47c986b48afc264b6eb5a55524a41092"></a>
 
-**`invalid_text`**
-
-
-<a name="namespaceilcpl_1ac605f1048853c5e516baccf1212ff10ca8090da4572de52836978df278fca97cd"></a>
-
-**`invalid_enum`**
+**`FRACTIONAL`**
 
 
-<a name="namespaceilcpl_1ac605f1048853c5e516baccf1212ff10ca1715293699ab902da03374aa9b6d4da1"></a>
+<a name="namespaceilcpl_1ac605f1048853c5e516baccf1212ff10cadabe18bae03e8040820ee299ba3c42f8"></a>
 
-**`invalid_policy`**
+**`NONFINITE`**
+
+
+<a name="namespaceilcpl_1ac605f1048853c5e516baccf1212ff10cad3175a674a7f8f5a564461ddb19e96b9"></a>
+
+**`PRECISION_LOSS`**
+
+
+<a name="namespaceilcpl_1ac605f1048853c5e516baccf1212ff10caecdaa9b16de28c1df9bf403a23ceb45f"></a>
+
+**`INVALID_TEXT`**
+
+
+<a name="namespaceilcpl_1ac605f1048853c5e516baccf1212ff10ca9164aca5dd48cdf8784d25ba15863214"></a>
+
+**`INVALID_ENUM`**
+
+
+<a name="namespaceilcpl_1ac605f1048853c5e516baccf1212ff10cab114ddee33a1137cc81bf5106a2ad029"></a>
+
+**`INVALID_POLICY`**
 
 
 <a name="namespaceilcpl_1a973a2cc9cdfb2fa7b4ca0f9b77990b0e"></a>
@@ -247,94 +250,94 @@ Source: [`include/ilcpl/conversions.hpp:29`](../../include/ilcpl/conversions.hpp
 ### InvocationError
 
 ```cpp
-enum class InvocationError { none, wrong_arity, argument_conversion, native_exception, no_viable_overload, ambiguous_overload, invalid_receiver, handle_exhausted, unknown_member, read_only_member, invalid_callable, script_exception, return_conversion, missing_result, unexpected_result, missing_object_registry, invalid_return_lifetime }
+enum class InvocationError { NONE, WRONG_ARITY, ARGUMENT_CONVERSION, NATIVE_EXCEPTION, NO_VIABLE_OVERLOAD, AMBIGUOUS_OVERLOAD, INVALID_RECEIVER, HANDLE_EXHAUSTED, UNKNOWN_MEMBER, READ_ONLY_MEMBER, INVALID_CALLABLE, SCRIPT_EXCEPTION, RETURN_CONVERSION, MISSING_RESULT, UNEXPECTED_RESULT, MISSING_OBJECT_REGISTRY, INVALID_RETURN_LIFETIME }
 ```
 
-Source: [`include/ilcpl/native_function.hpp:23`](../../include/ilcpl/native_function.hpp#L23)
+Source: [`include/ilcpl/native_function.hpp:14`](../../include/ilcpl/native_function.hpp#L14)
 
-<a name="namespaceilcpl_1a973a2cc9cdfb2fa7b4ca0f9b77990b0ea334c4a4c42fdb79d7ebc3e73b517e6f8"></a>
+<a name="namespaceilcpl_1a973a2cc9cdfb2fa7b4ca0f9b77990b0eab50339a10e1de285ac99d4c3990b8693"></a>
 
-**`none`**
-
-
-<a name="namespaceilcpl_1a973a2cc9cdfb2fa7b4ca0f9b77990b0eafa2e77d998ea5544bd86e8264ac3f1cb"></a>
-
-**`wrong_arity`**
+**`NONE`**
 
 
-<a name="namespaceilcpl_1a973a2cc9cdfb2fa7b4ca0f9b77990b0ea55b11aa62b455541bd5fd31dddbf9301"></a>
+<a name="namespaceilcpl_1a973a2cc9cdfb2fa7b4ca0f9b77990b0eaf7ffe5df813ddf1a0ce359fa672ab931"></a>
 
-**`argument_conversion`**
-
-
-<a name="namespaceilcpl_1a973a2cc9cdfb2fa7b4ca0f9b77990b0eaec7be272c6099460c44758da4c87c702"></a>
-
-**`native_exception`**
+**`WRONG_ARITY`**
 
 
-<a name="namespaceilcpl_1a973a2cc9cdfb2fa7b4ca0f9b77990b0ea5bc786e061dd1d1299277ec3eed10c0f"></a>
+<a name="namespaceilcpl_1a973a2cc9cdfb2fa7b4ca0f9b77990b0ea4912cfeada7d809aa5379eb0ba65d430"></a>
 
-**`no_viable_overload`**
-
-
-<a name="namespaceilcpl_1a973a2cc9cdfb2fa7b4ca0f9b77990b0ea2f438a987689aaebb3716f3d8cd12bc1"></a>
-
-**`ambiguous_overload`**
+**`ARGUMENT_CONVERSION`**
 
 
-<a name="namespaceilcpl_1a973a2cc9cdfb2fa7b4ca0f9b77990b0ea39eafd422fa3cc4b80dc2d46ea91263c"></a>
+<a name="namespaceilcpl_1a973a2cc9cdfb2fa7b4ca0f9b77990b0ea7dbbad60037e9fa8bc84e79202f699f3"></a>
 
-**`invalid_receiver`**
-
-
-<a name="namespaceilcpl_1a973a2cc9cdfb2fa7b4ca0f9b77990b0ea9f7ad6c148b117c17acb79dee3ffff0f"></a>
-
-**`handle_exhausted`**
+**`NATIVE_EXCEPTION`**
 
 
-<a name="namespaceilcpl_1a973a2cc9cdfb2fa7b4ca0f9b77990b0ea8bd1bb323f7360306ebaaba03af04c71"></a>
+<a name="namespaceilcpl_1a973a2cc9cdfb2fa7b4ca0f9b77990b0eaa6f0210168ee0581e0eb95cbd2624b49"></a>
 
-**`unknown_member`**
-
-
-<a name="namespaceilcpl_1a973a2cc9cdfb2fa7b4ca0f9b77990b0ea9beabab7aea06d6d212b8d8dc512583d"></a>
-
-**`read_only_member`**
+**`NO_VIABLE_OVERLOAD`**
 
 
-<a name="namespaceilcpl_1a973a2cc9cdfb2fa7b4ca0f9b77990b0ea73172f177c2b1f01bc99b16713d27d11"></a>
+<a name="namespaceilcpl_1a973a2cc9cdfb2fa7b4ca0f9b77990b0eafcae5cf32a8df09323332069e9a0716b"></a>
 
-**`invalid_callable`**
-
-
-<a name="namespaceilcpl_1a973a2cc9cdfb2fa7b4ca0f9b77990b0ea7e4282cee36bc483a94c995a15fa02c4"></a>
-
-**`script_exception`**
+**`AMBIGUOUS_OVERLOAD`**
 
 
-<a name="namespaceilcpl_1a973a2cc9cdfb2fa7b4ca0f9b77990b0ea1e0df9ef6a1b144c83663c128e612767"></a>
+<a name="namespaceilcpl_1a973a2cc9cdfb2fa7b4ca0f9b77990b0ea8bab6c86d3b84396e89ba80825c059c4"></a>
 
-**`return_conversion`**
-
-
-<a name="namespaceilcpl_1a973a2cc9cdfb2fa7b4ca0f9b77990b0eacb294b2a3053333d3d39365b52aa24dd"></a>
-
-**`missing_result`**
+**`INVALID_RECEIVER`**
 
 
-<a name="namespaceilcpl_1a973a2cc9cdfb2fa7b4ca0f9b77990b0ea27c908db061e3a38b5735113f7f4eb1d"></a>
+<a name="namespaceilcpl_1a973a2cc9cdfb2fa7b4ca0f9b77990b0eac72bd8513184b4ae7d6d90328354e481"></a>
 
-**`unexpected_result`**
-
-
-<a name="namespaceilcpl_1a973a2cc9cdfb2fa7b4ca0f9b77990b0ea86b748724324d87b0820e07fd854ae67"></a>
-
-**`missing_object_registry`**
+**`HANDLE_EXHAUSTED`**
 
 
-<a name="namespaceilcpl_1a973a2cc9cdfb2fa7b4ca0f9b77990b0ea4c13d2fd2cd2466d70f957b135411afa"></a>
+<a name="namespaceilcpl_1a973a2cc9cdfb2fa7b4ca0f9b77990b0eaffa4f622285140b8a782d30c177351af"></a>
 
-**`invalid_return_lifetime`**
+**`UNKNOWN_MEMBER`**
+
+
+<a name="namespaceilcpl_1a973a2cc9cdfb2fa7b4ca0f9b77990b0ea69f6b9bf13e6bdbd3a96aa480b342322"></a>
+
+**`READ_ONLY_MEMBER`**
+
+
+<a name="namespaceilcpl_1a973a2cc9cdfb2fa7b4ca0f9b77990b0ea0a176f46164311611e63be347c4dff40"></a>
+
+**`INVALID_CALLABLE`**
+
+
+<a name="namespaceilcpl_1a973a2cc9cdfb2fa7b4ca0f9b77990b0eaed92cea7217ea081d2a28446676baee3"></a>
+
+**`SCRIPT_EXCEPTION`**
+
+
+<a name="namespaceilcpl_1a973a2cc9cdfb2fa7b4ca0f9b77990b0ea6503fa883b64b93225be11fec3f614c4"></a>
+
+**`RETURN_CONVERSION`**
+
+
+<a name="namespaceilcpl_1a973a2cc9cdfb2fa7b4ca0f9b77990b0ea5d43dcceef4ce9d773729c447f44fcea"></a>
+
+**`MISSING_RESULT`**
+
+
+<a name="namespaceilcpl_1a973a2cc9cdfb2fa7b4ca0f9b77990b0ea87206a3a3609ea2ad8b2ee552bce14b0"></a>
+
+**`UNEXPECTED_RESULT`**
+
+
+<a name="namespaceilcpl_1a973a2cc9cdfb2fa7b4ca0f9b77990b0ead94704338eb29df7dda4fa6295a55560"></a>
+
+**`MISSING_OBJECT_REGISTRY`**
+
+
+<a name="namespaceilcpl_1a973a2cc9cdfb2fa7b4ca0f9b77990b0ea66bf5ff6514a97f39986dfc70cd3af54"></a>
+
+**`INVALID_RETURN_LIFETIME`**
 
 
 <a name="namespaceilcpl_1a406fc8ae8a87d37181059937e525bcb8"></a>
@@ -342,26 +345,26 @@ Source: [`include/ilcpl/native_function.hpp:23`](../../include/ilcpl/native_func
 ### ReturnLifetime
 
 ```cpp
-enum class ReturnLifetime { none, registered_object, receiver }
+enum class ReturnLifetime { NONE, REGISTERED_OBJECT, RECEIVER }
 ```
 
-Source: [`include/ilcpl/native_function.hpp:44`](../../include/ilcpl/native_function.hpp#L44)
+Source: [`include/ilcpl/native_function.hpp:35`](../../include/ilcpl/native_function.hpp#L35)
 
 Explicit contract for non-owning pointer and reference results.
 
-<a name="namespaceilcpl_1a406fc8ae8a87d37181059937e525bcb8a334c4a4c42fdb79d7ebc3e73b517e6f8"></a>
+<a name="namespaceilcpl_1a406fc8ae8a87d37181059937e525bcb8ab50339a10e1de285ac99d4c3990b8693"></a>
 
-**`none`**
-
-
-<a name="namespaceilcpl_1a406fc8ae8a87d37181059937e525bcb8acc93f0ec8ec9da993392bf93a6013863"></a>
-
-**`registered_object`**
+**`NONE`**
 
 
-<a name="namespaceilcpl_1a406fc8ae8a87d37181059937e525bcb8aa2ae6cc9a7acfff494422585a43459c2"></a>
+<a name="namespaceilcpl_1a406fc8ae8a87d37181059937e525bcb8aecd802d1f7f7ec317961b3b81e40cae2"></a>
 
-**`receiver`**
+**`REGISTERED_OBJECT`**
+
+
+<a name="namespaceilcpl_1a406fc8ae8a87d37181059937e525bcb8ac2e1283bad3ce85398a1c20af44a289d"></a>
+
+**`RECEIVER`**
 
 
 <a name="namespaceilcpl_1a06c25f5032d3cf57f08f39349aeec7f7"></a>
@@ -369,34 +372,34 @@ Explicit contract for non-owning pointer and reference results.
 ### ObjectOwnership
 
 ```cpp
-enum class ObjectOwnership { owned, borrowed, shared, dependent, exclusive }
+enum class ObjectOwnership { OWNED, BORROWED, SHARED, DEPENDENT, EXCLUSIVE }
 ```
 
 Source: [`include/ilcpl/object_handles.hpp:16`](../../include/ilcpl/object_handles.hpp#L16)
 
-<a name="namespaceilcpl_1a06c25f5032d3cf57f08f39349aeec7f7a8f9a4c5fe0824547590a3fc568f5c7c7"></a>
+<a name="namespaceilcpl_1a06c25f5032d3cf57f08f39349aeec7f7a93964512ba6191b671f19f34ddfd51ca"></a>
 
-**`owned`**
-
-
-<a name="namespaceilcpl_1a06c25f5032d3cf57f08f39349aeec7f7a352d46f45140be8dd8a7af1dc223736b"></a>
-
-**`borrowed`**
+**`OWNED`**
 
 
-<a name="namespaceilcpl_1a06c25f5032d3cf57f08f39349aeec7f7a9e81e7b963c71363e2fb3eefcfecfc0e"></a>
+<a name="namespaceilcpl_1a06c25f5032d3cf57f08f39349aeec7f7a993976e1ca48f6d964ef65a72c0291fb"></a>
 
-**`shared`**
-
-
-<a name="namespaceilcpl_1a06c25f5032d3cf57f08f39349aeec7f7a0aeb87dfc59607ef95459d79b98264f0"></a>
-
-**`dependent`**
+**`BORROWED`**
 
 
-<a name="namespaceilcpl_1a06c25f5032d3cf57f08f39349aeec7f7aa4293995cfbfa9ce60ce71ade2ff75f7"></a>
+<a name="namespaceilcpl_1a06c25f5032d3cf57f08f39349aeec7f7a049518eb4dc1859c7cebbe15876cfd63"></a>
 
-**`exclusive`**
+**`SHARED`**
+
+
+<a name="namespaceilcpl_1a06c25f5032d3cf57f08f39349aeec7f7a8147a79e9aeb2df4786f4e4b0a94b028"></a>
+
+**`DEPENDENT`**
+
+
+<a name="namespaceilcpl_1a06c25f5032d3cf57f08f39349aeec7f7af45c3a0bb3687ed8e221253b3fd4a2ce"></a>
+
+**`EXCLUSIVE`**
 
 
 <a name="namespaceilcpl_1a4e051cf606832f868df03cd945f2a54b"></a>
@@ -404,59 +407,59 @@ Source: [`include/ilcpl/object_handles.hpp:16`](../../include/ilcpl/object_handl
 ### TypeKind
 
 ```cpp
-enum class TypeKind { void_type, fundamental, enumeration, class_type, union_type, pointer, lvalue_reference, rvalue_reference, qualified, opaque }
+enum class TypeKind { VOID_TYPE, FUNDAMENTAL, ENUMERATION, CLASS_TYPE, UNION_TYPE, POINTER, LVALUE_REFERENCE, RVALUE_REFERENCE, QUALIFIED, OPAQUE }
 ```
 
 Source: [`include/ilcpl/type_catalog.hpp:12`](../../include/ilcpl/type_catalog.hpp#L12)
 
-<a name="namespaceilcpl_1a4e051cf606832f868df03cd945f2a54ba06abf6c4260540f9da693611f8c30a2c"></a>
+<a name="namespaceilcpl_1a4e051cf606832f868df03cd945f2a54baa04b36ac6d01ae36a433830dff03be38"></a>
 
-**`void_type`**
-
-
-<a name="namespaceilcpl_1a4e051cf606832f868df03cd945f2a54bae01ac89f09c553a7b7bf0d7dec58a21c"></a>
-
-**`fundamental`**
+**`VOID_TYPE`**
 
 
-<a name="namespaceilcpl_1a4e051cf606832f868df03cd945f2a54ba3f49fe61d5812612c53377049e3c86d6"></a>
+<a name="namespaceilcpl_1a4e051cf606832f868df03cd945f2a54ba805b054182c05bace3a038e89409be29"></a>
 
-**`enumeration`**
-
-
-<a name="namespaceilcpl_1a4e051cf606832f868df03cd945f2a54ba335a222dd59f73eb23b073e8803238f6"></a>
-
-**`class_type`**
+**`FUNDAMENTAL`**
 
 
-<a name="namespaceilcpl_1a4e051cf606832f868df03cd945f2a54ba55c6d99af82eff224dd229b78f2c4a36"></a>
+<a name="namespaceilcpl_1a4e051cf606832f868df03cd945f2a54ba02418210219d7b823547fad3f65f2de4"></a>
 
-**`union_type`**
-
-
-<a name="namespaceilcpl_1a4e051cf606832f868df03cd945f2a54baccac8a66d468e2522611be86933cc0d9"></a>
-
-**`pointer`**
+**`ENUMERATION`**
 
 
-<a name="namespaceilcpl_1a4e051cf606832f868df03cd945f2a54babc14dd9d67a321d999bd4c38a0ad49f9"></a>
+<a name="namespaceilcpl_1a4e051cf606832f868df03cd945f2a54ba591b8bd1799d86f9171143fdcb0d61cf"></a>
 
-**`lvalue_reference`**
-
-
-<a name="namespaceilcpl_1a4e051cf606832f868df03cd945f2a54ba09cff9bda0e09b2f4b7be9b54febc4ee"></a>
-
-**`rvalue_reference`**
+**`CLASS_TYPE`**
 
 
-<a name="namespaceilcpl_1a4e051cf606832f868df03cd945f2a54ba4003642ceae88aacbb03d7c5ccdbe820"></a>
+<a name="namespaceilcpl_1a4e051cf606832f868df03cd945f2a54ba9baf088f1409d29fd8d8997504458b2a"></a>
 
-**`qualified`**
+**`UNION_TYPE`**
 
 
-<a name="namespaceilcpl_1a4e051cf606832f868df03cd945f2a54ba94619f8a70068b2591c2eed622525b0e"></a>
+<a name="namespaceilcpl_1a4e051cf606832f868df03cd945f2a54baa5f41c79d3f86121f0f658eba49128d5"></a>
 
-**`opaque`**
+**`POINTER`**
+
+
+<a name="namespaceilcpl_1a4e051cf606832f868df03cd945f2a54ba68b974563ba3757b26d953ca502b292a"></a>
+
+**`LVALUE_REFERENCE`**
+
+
+<a name="namespaceilcpl_1a4e051cf606832f868df03cd945f2a54ba8acb39d7e77b1546df48c0dd80d8d71e"></a>
+
+**`RVALUE_REFERENCE`**
+
+
+<a name="namespaceilcpl_1a4e051cf606832f868df03cd945f2a54ba71c58c44dc4d895da373b0badc992de3"></a>
+
+**`QUALIFIED`**
+
+
+<a name="namespaceilcpl_1a4e051cf606832f868df03cd945f2a54baf05b252996befbe2cb461cc80c9ccbed"></a>
+
+**`OPAQUE`**
 
 
 <a name="namespaceilcpl_1a052ce8494bdcaf72551fa8751fef0433"></a>
@@ -473,13 +476,13 @@ The transport representation is independent of the originating language's semant
 
 No integral value is forced through a float.
 
-<a name="namespaceilcpl_1a9bd391b15c0905737e1ca770a6b2cf73"></a>
+<a name="namespaceilcpl_1a939257005cfbddad8742e1d86aed94ab"></a>
 
 ### BoundaryValue
 
 ```cpp
-using ilcpl::BoundaryValue = std::variant<Null, bool, Number, std::pmr::string, EnumerationValue,
-                                  ObjectHandle, CallableHandle>
+using ilcpl::BoundaryValue = std::variant<CNull, bool, CNumber, std::pmr::string, CEnumerationValue,
+                                  CObjectHandle, CCallableHandle>
 ```
 
 Source: [`include/ilcpl/boundary_value.hpp:81`](../../include/ilcpl/boundary_value.hpp#L81)
@@ -516,7 +519,7 @@ Source: [`include/ilcpl/object_handles.hpp:17`](../../include/ilcpl/object_handl
 ScriptErrorCategory ilcpl::script_error_category(InvocationError error) noexcept
 ```
 
-Source: [`include/ilcpl/callables.hpp:12`](../../include/ilcpl/callables.hpp#L12)
+Source: [`include/ilcpl/callables.hpp:13`](../../include/ilcpl/callables.hpp#L13)
 
 <a name="namespaceilcpl_1a7268874bee534d11886a347f56fc9e73"></a>
 
@@ -526,42 +529,42 @@ Source: [`include/ilcpl/callables.hpp:12`](../../include/ilcpl/callables.hpp#L12
 const char * ilcpl::invocation_error_message(InvocationError error) noexcept
 ```
 
-Source: [`include/ilcpl/callables.hpp:41`](../../include/ilcpl/callables.hpp#L41)
+Source: [`include/ilcpl/callables.hpp:42`](../../include/ilcpl/callables.hpp#L42)
 
 Stable, engine-independent descriptions for bindings that do not have a richer diagnostic message from the invocation itself.
 
-<a name="namespaceilcpl_1a5993bac3399eebaad94057af5794eb6e"></a>
+<a name="namespaceilcpl_1a95017c42688ed391baa2aa12fa65792c"></a>
 
 ### make\_callable
 
 ```cpp
 template <class F>
-CallableHandle ilcpl::make_callable(F &&callable, std::pmr::memory_resource *resource=std::pmr::get_default_resource())
+CCallableHandle ilcpl::make_callable(F &&callable, std::pmr::memory_resource *resource_ptr=std::pmr::get_default_resource())
 ```
 
-Source: [`include/ilcpl/callables.hpp:119`](../../include/ilcpl/callables.hpp#L119)
+Source: [`include/ilcpl/callables.hpp:155`](../../include/ilcpl/callables.hpp#L155)
 
 Retain a callable (including a move-only engine lease).
 
 The closure must accept neutral arguments and a result memory resource. A language exception must be returned as script\_exception by the binding, not escape as a C++ exception.
 
-<a name="namespaceilcpl_1aea996f52810ac6485db201be235e7503"></a>
+<a name="namespaceilcpl_1a7d03de4b99a438e1d64dc4a5194e3084"></a>
 
 ### invoke\_callable
 
 ```cpp
-InvocationResult ilcpl::invoke_callable(const CallableHandle &callable, std::span< const BoundaryValue > arguments, std::pmr::memory_resource *resource=std::pmr::get_default_resource())
+CInvocationResult ilcpl::invoke_callable(const CCallableHandle &callable, std::span< const BoundaryValue > arguments, std::pmr::memory_resource *resource_ptr=std::pmr::get_default_resource())
 ```
 
-Source: [`include/ilcpl/callables.hpp:127`](../../include/ilcpl/callables.hpp#L127)
+Source: [`include/ilcpl/callables.hpp:163`](../../include/ilcpl/callables.hpp#L163)
 
-<a name="namespaceilcpl_1aa1b75e347d2f75d72b84799e0f7612e4"></a>
+<a name="namespaceilcpl_1a7b5163943e17b5a3484ed95ba2459116"></a>
 
 ### convert
 
 ```cpp
 template <class T>
-ConversionResult< T > ilcpl::convert(const BoundaryValue &value, ConversionPolicy policy={})
+CConversionResult< T > ilcpl::convert(const BoundaryValue &value, CConversionPolicy policy={})
 ```
 
 Source: [`include/ilcpl/conversions.hpp:281`](../../include/ilcpl/conversions.hpp#L281)
@@ -570,102 +573,186 @@ Convert a direct boundary value into a native primitive or registered enum.
 
 String views borrow storage from the input, which must remain alive and unchanged. Boolean conversion follows a two-member symbolic domain; no truthiness.
 
-<a name="namespaceilcpl_1a773be1874754944276d6eb35bdc02a7d"></a>
+<a name="namespaceilcpl_1a483009d74b6fdb3c675e07994976fc5d"></a>
+
+### function\_signature
+
+```cpp
+template <class R, bool Noexcept, class... Args>
+const CFunctionSignature & ilcpl::function_signature() noexcept
+```
+
+Source: [`include/ilcpl/function_signature.hpp:33`](../../include/ilcpl/function_signature.hpp#L33)
+
+Exact native parameter and result types, with program-lifetime storage.
+
+No callable, allocation, conversion, or RTTI is required to inspect them.
+
+<a name="namespaceilcpl_1a0966994bc90b80fcd1e08bd2a76f45af"></a>
+
+### register\_signature
+
+```cpp
+void ilcpl::register_signature(CTypeCatalog &catalog, const CFunctionSignature &signature)
+```
+
+Source: [`include/ilcpl/function_signature.hpp:38`](../../include/ilcpl/function_signature.hpp#L38)
+
+Register a signature's component types in an application-owned catalog.
+
+<a name="namespaceilcpl_1ad56597350be12ee7eaadf97b0c3fa62e"></a>
 
 ### resolve\_method
 
 ```cpp
-OverloadResolution ilcpl::resolve_method(std::span< const MethodCandidate > candidates, const ObjectHandle &receiver, std::span< const BoundaryValue > arguments, ConversionPolicy policy={}, std::pmr::memory_resource *resource=std::pmr::get_default_resource())
+COverloadResolution ilcpl::resolve_method(std::span< const CMethodCandidate > candidates, const CObjectHandle &receiver, std::span< const BoundaryValue > arguments, CConversionPolicy policy={}, std::pmr::memory_resource *resource_ptr=std::pmr::get_default_resource())
 ```
 
 Source: [`include/ilcpl/native_classes.hpp:18`](../../include/ilcpl/native_classes.hpp#L18)
 
-<a name="namespaceilcpl_1afc8c82471481996bae1df0983bb2dad7"></a>
+<a name="namespaceilcpl_1a50814a0f12313b30d7fdfb30c59a45d5"></a>
 
 ### resolve\_constructor
 
 ```cpp
-OverloadResolution ilcpl::resolve_constructor(std::span< const ConstructorCandidate > candidates, std::span< const BoundaryValue > arguments, ConversionPolicy policy={}, std::pmr::memory_resource *resource=std::pmr::get_default_resource())
+COverloadResolution ilcpl::resolve_constructor(std::span< const CConstructorCandidate > candidates, std::span< const BoundaryValue > arguments, CConversionPolicy policy={}, std::pmr::memory_resource *resource_ptr=std::pmr::get_default_resource())
 ```
 
 Source: [`include/ilcpl/native_classes.hpp:29`](../../include/ilcpl/native_classes.hpp#L29)
 
-<a name="namespaceilcpl_1ae66a0917234890b3219a570110a0cac7"></a>
+<a name="namespaceilcpl_1af222d93360dcced1b708820a86ba2eda"></a>
 
 ### invoke\_method
 
 ```cpp
-OverloadCallResult ilcpl::invoke_method(ObjectRegistry &objects, const ObjectHandle &receiver, std::span< const MethodCandidate > candidates, std::span< const BoundaryValue > arguments, ConversionPolicy policy={}, std::pmr::memory_resource *resource=std::pmr::get_default_resource())
+COverloadCallResult ilcpl::invoke_method(CObjectRegistry &objects, const CObjectHandle &receiver, std::span< const CMethodCandidate > candidates, std::span< const BoundaryValue > arguments, CConversionPolicy policy={}, std::pmr::memory_resource *resource_ptr=std::pmr::get_default_resource())
 ```
 
 Source: [`include/ilcpl/native_classes.hpp:62`](../../include/ilcpl/native_classes.hpp#L62)
 
-<a name="namespaceilcpl_1a1a4b64f5a4e67e470a4d8d55837a1223"></a>
+<a name="namespaceilcpl_1a8481644cd714f27060eb36c1eb760bed"></a>
 
 ### invoke\_constructor
 
 ```cpp
-OverloadCallResult ilcpl::invoke_constructor(ObjectRegistry &objects, std::span< const ConstructorCandidate > candidates, std::span< const BoundaryValue > arguments, ConversionPolicy policy={}, std::pmr::memory_resource *resource=std::pmr::get_default_resource())
+COverloadCallResult ilcpl::invoke_constructor(CObjectRegistry &objects, std::span< const CConstructorCandidate > candidates, std::span< const BoundaryValue > arguments, CConversionPolicy policy={}, std::pmr::memory_resource *resource_ptr=std::pmr::get_default_resource())
 ```
 
 Source: [`include/ilcpl/native_classes.hpp:76`](../../include/ilcpl/native_classes.hpp#L76)
 
-<a name="namespaceilcpl_1ab330808f20cfa826ba436b94d2b5190d"></a>
+<a name="namespaceilcpl_1a95efd44ea571ed677f76c8cec1c1b651"></a>
+
+### assess\_direct\_argument
+
+```cpp
+template <class T>
+CArgumentMatch ilcpl::assess_direct_argument(const BoundaryValue &value, CConversionPolicy policy={})
+```
+
+Source: [`include/ilcpl/native_function.hpp:169`](../../include/ilcpl/native_function.hpp#L169)
+
+Assess a direct native value without executing a callable.
+
+External transports use the identical scoring policy as ILCPL's native binders.
+
+<a name="namespaceilcpl_1a9c5dc3f5f248d1e79d8fb0cd9a292123"></a>
+
+### invoke\_prepared
+
+```cpp
+template <class Callable, class Tuple>
+decltype(auto) ilcpl::invoke_prepared(Callable &&callable, Tuple &prepared)
+```
+
+Source: [`include/ilcpl/native_function.hpp:181`](../../include/ilcpl/native_function.hpp#L181)
+
+Invoke an already-prepared native callable.
+
+Holders expose get() and own or borrow the exact native arguments for the duration of the invocation. Application adapters may retain their own storage and validation rules. Unlike the neutral [BoundaryValue](namespaceilcpl.md#namespaceilcpl_1a939257005cfbddad8742e1d86aed94ab) API, this typed seam preserves native reference results and propagates exceptions to the calling adapter.
+
+<a name="namespaceilcpl_1a0539b6f80e57cbdd0874b46df5b366ce"></a>
+
+### invoke\_prepared\_member
+
+```cpp
+template <class Method, class Receiver, class Tuple>
+decltype(auto) ilcpl::invoke_prepared_member(Method method, Receiver &receiver, Tuple &prepared)
+```
+
+Source: [`include/ilcpl/native_function.hpp:192`](../../include/ilcpl/native_function.hpp#L192)
+
+Runtime-selected member pointers use the same prepared-call path, without requiring a compile-time non-type template argument or an owning handle.
+
+<a name="namespaceilcpl_1a449196f979fda31bc32e0ea718929cd7"></a>
+
+### rank\_assessed\_overloads
+
+```cpp
+COverloadResolution ilcpl::rank_assessed_overloads(std::span< const CAssessedCandidate > candidates, std::pmr::memory_resource *resource_ptr=std::pmr::get_default_resource())
+```
+
+Source: [`include/ilcpl/overload.hpp:73`](../../include/ilcpl/overload.hpp#L73)
+
+Rank already-assessed candidates using the same Pareto rule as native function and member overloads.
+
+Application-specific transports can assess their own values without duplicating the resolution policy. All candidates must have the same score count; an incompatible score rejects that candidate.
+
+<a name="namespaceilcpl_1adec3ccb7da46e625c28207ccab4c1275"></a>
 
 ### resolve\_overload
 
 ```cpp
-OverloadResolution ilcpl::resolve_overload(std::span< const OverloadCandidate > candidates, std::span< const BoundaryValue > arguments, ConversionPolicy policy={}, std::pmr::memory_resource *resource=std::pmr::get_default_resource())
+COverloadResolution ilcpl::resolve_overload(std::span< const COverloadCandidate > candidates, std::span< const BoundaryValue > arguments, CConversionPolicy policy={}, std::pmr::memory_resource *resource_ptr=std::pmr::get_default_resource())
 ```
 
-Source: [`include/ilcpl/overload.hpp:134`](../../include/ilcpl/overload.hpp#L134)
+Source: [`include/ilcpl/overload.hpp:169`](../../include/ilcpl/overload.hpp#L169)
 
-<a name="namespaceilcpl_1abcd1bd8b6f9a387c9df6893ac319525a"></a>
+<a name="namespaceilcpl_1a07c016c064ba991038680dbc0bac9624"></a>
 
 ### invoke\_overload
 
 ```cpp
-OverloadCallResult ilcpl::invoke_overload(std::span< const OverloadCandidate > candidates, std::span< const BoundaryValue > arguments, ConversionPolicy policy={}, std::pmr::memory_resource *resource=std::pmr::get_default_resource())
+COverloadCallResult ilcpl::invoke_overload(std::span< const COverloadCandidate > candidates, std::span< const BoundaryValue > arguments, CConversionPolicy policy={}, std::pmr::memory_resource *resource_ptr=std::pmr::get_default_resource())
 ```
 
-Source: [`include/ilcpl/overload.hpp:185`](../../include/ilcpl/overload.hpp#L185)
+Source: [`include/ilcpl/overload.hpp:221`](../../include/ilcpl/overload.hpp#L221)
 
-<a name="namespaceilcpl_1a1e1d2e5d6cc24021444161a55bb29aa5"></a>
+<a name="namespaceilcpl_1a9ea063a9e5ad4a6b64ceb0fb59796b39"></a>
 
 ### invoke\_overload
 
 ```cpp
-OverloadCallResult ilcpl::invoke_overload(ObjectRegistry &objects, std::span< const OverloadCandidate > candidates, std::span< const BoundaryValue > arguments, ConversionPolicy policy={}, std::pmr::memory_resource *resource=std::pmr::get_default_resource())
+COverloadCallResult ilcpl::invoke_overload(CObjectRegistry &objects, std::span< const COverloadCandidate > candidates, std::span< const BoundaryValue > arguments, CConversionPolicy policy={}, std::pmr::memory_resource *resource_ptr=std::pmr::get_default_resource())
 ```
 
-Source: [`include/ilcpl/overload.hpp:191`](../../include/ilcpl/overload.hpp#L191)
+Source: [`include/ilcpl/overload.hpp:228`](../../include/ilcpl/overload.hpp#L228)
 
-<a name="namespaceilcpl_1a46a721d7463ddb079102e0bf52c06bd3"></a>
+<a name="namespaceilcpl_1aa075d91ab7bf4183a106f022e40347ff"></a>
 
 ### cast\_native
 
 ```cpp
 template <class T>
-ConversionResult< BoundaryValue > ilcpl::cast_native(const BoundaryValue &value, ConversionPolicy policy={}, std::pmr::memory_resource *resource=std::pmr::get_default_resource())
+CConversionResult< BoundaryValue > ilcpl::cast_native(const BoundaryValue &value, CConversionPolicy policy={}, std::pmr::memory_resource *resource_ptr=std::pmr::get_default_resource())
 ```
 
-Source: [`include/ilcpl/overload.hpp:201`](../../include/ilcpl/overload.hpp#L201)
+Source: [`include/ilcpl/overload.hpp:239`](../../include/ilcpl/overload.hpp#L239)
 
 Explicit native typing performs a real checked conversion first, then preserves the exact native type preference of the resulting numeric value.
 
-<a name="namespaceilcpl_1a6c6f0da338d05fd3941d56f3b47f1ffe"></a>
+<a name="namespaceilcpl_1ac35d8b1eb3fd231598acd0550b611d1f"></a>
 
 ### cast\_native
 
 ```cpp
-ConversionResult< BoundaryValue > ilcpl::cast_native(TypeId target, const BoundaryValue &value, ConversionPolicy policy={}, std::pmr::memory_resource *resource=std::pmr::get_default_resource())
+CConversionResult< BoundaryValue > ilcpl::cast_native(CTypeId target, const BoundaryValue &value, CConversionPolicy policy={}, std::pmr::memory_resource *resource_ptr=std::pmr::get_default_resource())
 ```
 
-Source: [`include/ilcpl/overload.hpp:228`](../../include/ilcpl/overload.hpp#L228)
+Source: [`include/ilcpl/overload.hpp:266`](../../include/ilcpl/overload.hpp#L266)
 
 Runtime counterpart of cast\_native&lt;T&gt;, e.g.
 
-after resolving a textual name through [TypeNames](classilcpl_1_1_type_names.md). Unsupported native types return incompatible.
+after resolving a textual name through TypeNames. Unsupported native types return incompatible.
 
 <a name="namespaceilcpl_1ab4cf7205d821628c641bee1afba57360"></a>
 
@@ -676,15 +763,15 @@ template <class T>
 const CNativeType & ilcpl::native_type()
 ```
 
-Source: [`include/ilcpl/type_catalog.hpp:94`](../../include/ilcpl/type_catalog.hpp#L94)
+Source: [`include/ilcpl/type_catalog.hpp:95`](../../include/ilcpl/type_catalog.hpp#L95)
 
-<a name="namespaceilcpl_1af43ea3fdad7fac27add1ef2129b3124f"></a>
+<a name="namespaceilcpl_1a83a26305415a3ff6f21c9b1ea27e6ca8"></a>
 
 ### type\_id
 
 ```cpp
 template <class T>
-TypeId ilcpl::type_id()
+CTypeId ilcpl::type_id()
 ```
 
 Source: [`include/ilcpl/type_identity.hpp:29`](../../include/ilcpl/type_identity.hpp#L29)

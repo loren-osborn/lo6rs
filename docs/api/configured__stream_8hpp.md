@@ -12,10 +12,10 @@ Composed Text/Wire profiles and common compiled document facade.
 
 ## Related declarations
 
-- Class: [`lo6rs::serialization::StreamConfiguration`](structlo6rs_1_1serialization_1_1_stream_configuration.md)
-- Class: [`lo6rs::serialization::CompiledStreamFormat`](classlo6rs_1_1serialization_1_1_compiled_stream_format.md)
-- Class: [`lo6rs::serialization::CompiledStreamFormat::Operation`](structlo6rs_1_1serialization_1_1_compiled_stream_format_1_1_operation.md)
-- Class: [`lo6rs::serialization::DocumentConfiguration`](structlo6rs_1_1serialization_1_1_document_configuration.md)
-- Class: [`lo6rs::serialization::CompiledDocumentFormat`](classlo6rs_1_1serialization_1_1_compiled_document_format.md)
+- Class: [`lo6rs::serialization::CStreamConfiguration`](structlo6rs_1_1serialization_1_1_c_stream_configuration.md)
+- Class: [`lo6rs::serialization::CCompiledStreamFormat`](classlo6rs_1_1serialization_1_1_c_compiled_stream_format.md)
+- Class: [`lo6rs::serialization::CCompiledStreamFormat::COperation`](structlo6rs_1_1serialization_1_1_c_compiled_stream_format_1_1_c_operation.md)
+- Class: [`lo6rs::serialization::CDocumentConfiguration`](structlo6rs_1_1serialization_1_1_c_document_configuration.md)
+- Class: [`lo6rs::serialization::CCompiledDocumentFormat`](classlo6rs_1_1serialization_1_1_c_compiled_document_format.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)

@@ -31,7 +31,8 @@ void test_experiment() {
         } catch (const std::exception&) {
             rejected_count_bool = true;
         }
-        require(rejected_count_bool && encode(*experiment_ptr, format<CBinary>(), false, true) == expected,
+        require(rejected_count_bool &&
+                    encode(*experiment_ptr, format<CBinary>(), false, true) == expected,
                 "invalid continuation changed source");
         // Editor snapshots must retain every nested resource, even while the
         // archived entry is absent. Undo restores the exact copy, not a live alias.
@@ -42,8 +43,8 @@ void test_experiment() {
             require(experiment_ptr->m_archive.empty(), "archive erase failed");
             require(living_types().count(scout) == scout_count + 4,
                     "archive history lost retained prototype");
-            require(edit.undo() &&
-                        experiment_ptr->m_archive.at("original").m_loci.at("thrift") == Alleles{0, 0},
+            require(edit.undo() && experiment_ptr->m_archive.at("original").m_loci.at("thrift") ==
+                                       Alleles{0, 0},
                     "archive undo failed");
             // An embedded archive item cannot be a persistent graph identity.
             CArchiveAliasProbe probe;
@@ -96,7 +97,8 @@ void test_experiment() {
             advance_experiment(*restored_ptr, 10);
             const auto continued = encode(*restored_ptr, format<CBinary>(), false, true);
             std::istringstream control_input(encode(*experiment_ptr, format<CBinary>(), false));
-            auto control_ptr = decode<CEvolutionExperiment>(control_input, format<CBinary>(), false);
+            auto control_ptr =
+                decode<CEvolutionExperiment>(control_input, format<CBinary>(), false);
             advance_experiment(*control_ptr, 11);
             require(encode(*control_ptr, format<CBinary>(), false, true) == continued,
                     "multi-world replay diverged");

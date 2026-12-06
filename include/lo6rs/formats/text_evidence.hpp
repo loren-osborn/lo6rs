@@ -41,12 +41,12 @@ class CGenericParser {
             if (ch == '{' || ch == '[' || ch == '(') {
                 take();
                 result.m_children.push_back(group(ch == '{'   ? CGenericValue::Kind::OBJECT
-                                                : ch == '[' ? CGenericValue::Kind::SEQUENCE
-                                                            : CGenericValue::Kind::GROUP,
-                                                ch == '{'   ? '}'
-                                                : ch == '[' ? ']'
-                                                            : ')',
-                                                depth + 1));
+                                                  : ch == '[' ? CGenericValue::Kind::SEQUENCE
+                                                              : CGenericValue::Kind::GROUP,
+                                                  ch == '{'   ? '}'
+                                                  : ch == '[' ? ']'
+                                                              : ')',
+                                                  depth + 1));
             } else if (ch == '"') {
                 auto q = node(CGenericValue::Kind::QUOTED);
                 q.m_spelling += take();

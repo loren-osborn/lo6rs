@@ -13,8 +13,8 @@ A snapshot is a point-in-time inspection projection, not a mutable registry and 
 
 ## Related declarations
 
-- Class: [`lo6rs::metadata::Node`](structlo6rs_1_1metadata_1_1_node.md)
-- Class: [`lo6rs::metadata::Snapshot`](classlo6rs_1_1metadata_1_1_snapshot.md)
+- Class: [`lo6rs::metadata::CNode`](structlo6rs_1_1metadata_1_1_c_node.md)
+- Class: [`lo6rs::metadata::CSnapshot`](classlo6rs_1_1metadata_1_1_c_snapshot.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::metadata`](namespacelo6rs_1_1metadata.md)
 - Namespace: [`lo6rs::metadata::detail`](namespacelo6rs_1_1metadata_1_1detail.md)

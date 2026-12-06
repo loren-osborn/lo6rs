@@ -2,20 +2,20 @@
 #include <lo6rs/catalogs.hpp>
 #include <iostream>
 using namespace lo6rs;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define LO6RS_TEST_THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                     \
     do {                                                                                           \
-        bool caught_bool = false;                                                                       \
+        bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught_bool = true;                                                                         \
+            caught_bool = true;                                                                    \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught_bool);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
 struct CSample : CObject {
     int m_health = 4;
@@ -72,7 +72,7 @@ int main() {
         LO6RS_TEST_CHECK(m.text("human").find("LO6RS Metadata") != std::string::npos);
         LO6RS_TEST_CHECK(snapshot.root().m_children.size() == 3);
         LO6RS_TEST_CHECK(loads == 1 && list.count(base) == 1 && !list.resident(base) &&
-              list.count(child) == 0 && list.resident(child));
+                         list.count(child) == 0 && list.resident(child));
         const metadata::CNode* resource_nodes_ptr = nullptr;
         for (auto p_ptr : snapshot.root().m_children.at(1)->m_children)
             if (p_ptr->m_programmatic == "metadata.catalog")
@@ -88,9 +88,9 @@ int main() {
         }
         LO6RS_TEST_CHECK(base_node_ptr && child_node_ptr);
         LO6RS_TEST_CHECK(base_node_ptr->m_details ==
-              std::vector<std::string>({"index: 0", "retain count: 1", "not resident"}));
+                         std::vector<std::string>({"index: 0", "retain count: 1", "not resident"}));
         LO6RS_TEST_CHECK(child_node_ptr->m_details ==
-              std::vector<std::string>({"index: 1", "retain count: 0", "resident"}));
+                         std::vector<std::string>({"index: 1", "retain count: 0", "resident"}));
         LO6RS_TEST_CHECK(list.purge() == 1);
         metadata::CSnapshot refreshed;
         const metadata::CNode* refreshed_child_ptr = nullptr;
@@ -99,8 +99,9 @@ int main() {
                 for (auto q_ptr : p_ptr->m_children)
                     if (q_ptr->m_programmatic == "child")
                         refreshed_child_ptr = q_ptr;
-        LO6RS_TEST_CHECK(refreshed_child_ptr && refreshed_child_ptr->m_details.back() == "not resident" &&
-              child_node_ptr->m_details.back() == "resident" && loads == 1 && list.count(base) == 1);
+        LO6RS_TEST_CHECK(
+            refreshed_child_ptr && refreshed_child_ptr->m_details.back() == "not resident" &&
+            child_node_ptr->m_details.back() == "resident" && loads == 1 && list.count(base) == 1);
         auto* classes_ptr = snapshot.root().m_children.at(0);
         const metadata::CNode* sample_ptr = nullptr;
         for (auto p_ptr : classes_ptr->m_children)
@@ -120,7 +121,8 @@ int main() {
         LO6RS_TEST_THROWS(m.edit("human", std::string("modified")));
         editor::CCommandModel command(m);
         LO6RS_TEST_CHECK(!command.rows().empty());
-        LO6RS_TEST_CHECK(command.execute("set human \"changed\"").m_message.find("Error") != std::string::npos);
+        LO6RS_TEST_CHECK(command.execute("set human \"changed\"").m_message.find("Error") !=
+                         std::string::npos);
         std::cout << "metadata: PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

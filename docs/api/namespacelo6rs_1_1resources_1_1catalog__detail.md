@@ -11,31 +11,31 @@ Source: [`include/lo6rs/resources/detail/cycle_collection.hpp:7`](../../include/
 
 ## Related declarations
 
-- Class: [`lo6rs::resources::catalog_detail::LoadingScope`](structlo6rs_1_1resources_1_1catalog__detail_1_1_loading_scope.md)
-- Class: [`lo6rs::resources::catalog_detail::NameDirectory`](classlo6rs_1_1resources_1_1catalog__detail_1_1_name_directory.md)
-- Class: [`lo6rs::resources::catalog_detail::PurgingScope`](structlo6rs_1_1resources_1_1catalog__detail_1_1_purging_scope.md)
-- Class: [`lo6rs::resources::catalog_detail::UniqueTags`](structlo6rs_1_1resources_1_1catalog__detail_1_1_unique_tags.md)
-- Class: [`lo6rs::resources::catalog_detail::UniqueTags< T, U... >`](structlo6rs_1_1resources_1_1catalog__detail_1_1_unique_tags_3_01_t_00_01_u_8_8_8_01_4.md)
-- Class: [`lo6rs::resources::catalog_detail::UniqueTags<>`](structlo6rs_1_1resources_1_1catalog__detail_1_1_unique_tags_3_4.md)
+- Class: [`lo6rs::resources::catalog_detail::CLoadingScope`](structlo6rs_1_1resources_1_1catalog__detail_1_1_c_loading_scope.md)
+- Class: [`lo6rs::resources::catalog_detail::CNameDirectory`](classlo6rs_1_1resources_1_1catalog__detail_1_1_c_name_directory.md)
+- Class: [`lo6rs::resources::catalog_detail::CPurgingScope`](structlo6rs_1_1resources_1_1catalog__detail_1_1_c_purging_scope.md)
+- Class: [`lo6rs::resources::catalog_detail::CUniqueTags`](structlo6rs_1_1resources_1_1catalog__detail_1_1_c_unique_tags.md)
+- Class: [`lo6rs::resources::catalog_detail::CUniqueTags< T, U... >`](structlo6rs_1_1resources_1_1catalog__detail_1_1_c_unique_tags_3_01_t_00_01_u_8_8_8_01_4.md)
+- Class: [`lo6rs::resources::catalog_detail::CUniqueTags<>`](structlo6rs_1_1resources_1_1catalog__detail_1_1_c_unique_tags_3_4.md)
 
 ## Members
 
-<a name="namespacelo6rs_1_1resources_1_1catalog__detail_1af0633e3653a5eda2af5035ef93cbf3fd"></a>
+<a name="namespacelo6rs_1_1resources_1_1catalog__detail_1aa049e8c161bc8bbb65f669ffb812f73d"></a>
 
-### active\_loader
+### g\_pActiveLoader
 
 ```cpp
-const CResourceList* lo6rs::resources::catalog_detail::active_loader = nullptr
+const CResourceList* lo6rs::resources::catalog_detail::g_pActiveLoader = nullptr
 ```
 
 Source: [`include/lo6rs/resources/detail/operations.hpp:9`](../../include/lo6rs/resources/detail/operations.hpp#L9)
 
-<a name="namespacelo6rs_1_1resources_1_1catalog__detail_1aace74267bd0f86005a2091c9a296094a"></a>
+<a name="namespacelo6rs_1_1resources_1_1catalog__detail_1a331d23b729659e49fb7d9cc77c443d6c"></a>
 
-### active\_purge
+### g\_bActivePurge
 
 ```cpp
-bool lo6rs::resources::catalog_detail::active_purge = false
+bool lo6rs::resources::catalog_detail::g_bActivePurge = false
 ```
 
 Source: [`include/lo6rs/resources/detail/operations.hpp:10`](../../include/lo6rs/resources/detail/operations.hpp#L10)
@@ -115,46 +115,46 @@ void lo6rs::resources::catalog_detail::check_dependency(const CResourceList &tar
 
 Source: [`include/lo6rs/resources/detail/operations.hpp:52`](../../include/lo6rs/resources/detail/operations.hpp#L52)
 
-<a name="namespacelo6rs_1_1resources_1_1catalog__detail_1af5def45f4d950b7a31b32988d524877a"></a>
+<a name="namespacelo6rs_1_1resources_1_1catalog__detail_1a6683563aabdf86a6b8b71c07f2196b94"></a>
 
 ### permits\_tag
 
 ```cpp
 template <class... D>
-bool lo6rs::resources::catalog_detail::permits_tag(std::type_index t, Dependencies< D... >) noexcept
+bool lo6rs::resources::catalog_detail::permits_tag(std::type_index t, CDependencies< D... >) noexcept
 ```
 
 Source: [`include/lo6rs/resources/detail/operations.hpp:57`](../../include/lo6rs/resources/detail/operations.hpp#L57)
 
-<a name="namespacelo6rs_1_1resources_1_1catalog__detail_1aaf69b70bf7c2c38ef246730b6a9b3188"></a>
+<a name="namespacelo6rs_1_1resources_1_1catalog__detail_1a7f8c4652f0fab62b6f881c3312740162"></a>
 
 ### known\_dependencies
 
 ```cpp
 template <class... All, class... D>
-bool lo6rs::resources::catalog_detail::known_dependencies(Dependencies< All... >, Dependencies< D... >)
+bool lo6rs::resources::catalog_detail::known_dependencies(CDependencies< All... >, CDependencies< D... >)
 ```
 
 Source: [`include/lo6rs/resources/master.hpp:12`](../../include/lo6rs/resources/master.hpp#L12)
 
-<a name="namespacelo6rs_1_1resources_1_1catalog__detail_1a6f53c1fae2800c3b6209dedde9dd36b0"></a>
+<a name="namespacelo6rs_1_1resources_1_1catalog__detail_1ad8bec3eaabc4a68f0b2d913c4e4906a2"></a>
 
 ### row
 
 ```cpp
 template <class From, class... All>
-auto lo6rs::resources::catalog_detail::row(Dependencies< All... >)
+auto lo6rs::resources::catalog_detail::row(CDependencies< All... >)
 ```
 
 Source: [`include/lo6rs/resources/master.hpp:20`](../../include/lo6rs/resources/master.hpp#L20)
 
-<a name="namespacelo6rs_1_1resources_1_1catalog__detail_1a38d8ac791c644a12baa2c1934ca5bf6d"></a>
+<a name="namespacelo6rs_1_1resources_1_1catalog__detail_1aae5856823d01e06b668529c5fed4ee8a"></a>
 
 ### sort\_tags
 
 ```cpp
 template <class... Tags>
-auto lo6rs::resources::catalog_detail::sort_tags(Dependencies< Tags... > all)
+auto lo6rs::resources::catalog_detail::sort_tags(CDependencies< Tags... > all)
 ```
 
 Source: [`include/lo6rs/resources/master.hpp:24`](../../include/lo6rs/resources/master.hpp#L24)

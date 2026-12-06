@@ -12,9 +12,9 @@ Wire identities and ownership-aware native object-reference codecs.
 
 ## Related declarations
 
-- Class: [`lo6rs::serialization::Codec< T *, F >`](structlo6rs_1_1serialization_1_1_codec_3_01_t_01_5_00_01_f_01_4.md)
-- Class: [`lo6rs::serialization::Codec< std::shared_ptr< T >, F >`](structlo6rs_1_1serialization_1_1_codec_3_01std_1_1shared__ptr_3_01_t_01_4_00_01_f_01_4.md)
-- Class: [`lo6rs::serialization::Codec< std::weak_ptr< T >, F >`](structlo6rs_1_1serialization_1_1_codec_3_01std_1_1weak__ptr_3_01_t_01_4_00_01_f_01_4.md)
+- Class: [`lo6rs::serialization::CCodec< T *, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01_t_01_5_00_01_f_01_4.md)
+- Class: [`lo6rs::serialization::CCodec< std::shared_ptr< T >, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1shared__ptr_3_01_t_01_4_00_01_f_01_4.md)
+- Class: [`lo6rs::serialization::CCodec< std::weak_ptr< T >, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1weak__ptr_3_01_t_01_4_00_01_f_01_4.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
 - Namespace: [`lo6rs::serialization::detail`](namespacelo6rs_1_1serialization_1_1detail.md)

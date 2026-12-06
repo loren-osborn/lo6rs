@@ -7,7 +7,7 @@
 using namespace lo6rs;
 using namespace lo6rs::serialization;
 using namespace lo6rs::serialization::detail;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
@@ -47,11 +47,14 @@ static void copy_and_location() {
     auto& cls = CContextNode::staticClassInfo();
     auto& property = cls.property("value");
     auto field = c.atField({&cls, &property, &property.type(), "V", 0});
-    LO6RS_TEST_CHECK(field.m_maxDepth == 3 && field.m_field.m_pOwner == &cls && field.m_field.m_name == "V");
-    LO6RS_TEST_CHECK(field.m_field.m_pProperty == &property && field.m_field.m_pType == &property.type());
+    LO6RS_TEST_CHECK(field.m_maxDepth == 3 && field.m_field.m_pOwner == &cls &&
+                     field.m_field.m_name == "V");
+    LO6RS_TEST_CHECK(field.m_field.m_pProperty == &property &&
+                     field.m_field.m_pType == &property.type());
     auto element = field.sequenceElement();
     LO6RS_TEST_CHECK(element.m_maxDepth == 2 && element.m_field.m_sequenceDepth == 1);
-    LO6RS_TEST_CHECK(element.m_field.m_pProperty == &property && field.m_field.m_sequenceDepth == 0);
+    LO6RS_TEST_CHECK(element.m_field.m_pProperty == &property &&
+                     field.m_field.m_sequenceDepth == 0);
     auto nested = element.nested();
     LO6RS_TEST_CHECK(nested.m_maxDepth == 1 && nested.m_field.m_sequenceDepth == 1);
     rejects([&] { (void)nested.nested(); });
@@ -64,7 +67,8 @@ static void copy_and_location() {
     LO6RS_TEST_CHECK(c.m_objects.at("a") == &a && c.m_constObjects.at("b") == &b);
     LO6RS_TEST_CHECK(c.m_objectIds.size() == 2 && c.m_profiles.at(&cls) == "short");
     LO6RS_TEST_CHECK(memory::any_cast<std::string>(c.m_formatState) == "caller");
-    LO6RS_TEST_CHECK(c.m_field.m_pOwner == nullptr && c.m_maxDepth == 3 && c.requestsUnknownRecovery());
+    LO6RS_TEST_CHECK(c.m_field.m_pOwner == nullptr && c.m_maxDepth == 3 &&
+                     c.requestsUnknownRecovery());
     LO6RS_TEST_CHECK(!c.hasTraversalServices() && !c.hasRepresentationServices());
     auto scoped = document_read_context(c);
     LO6RS_TEST_CHECK(scoped.m_bDeferUnknownPopulation && !c.m_bDeferUnknownPopulation);
@@ -83,7 +87,7 @@ struct CInvalidEnvelope : CStreamGraphEnvelopeAccess {
         throw std::logic_error("unexpected envelope write");
     }
     memory::Vector<CInlineGraphRecord> read(std::istream&, const CFormat&,
-                                           const CContext&) const override {
+                                            const CContext&) const override {
         throw std::logic_error("unexpected envelope read");
     }
 };
@@ -91,24 +95,29 @@ struct CInvalidEnvelope : CStreamGraphEnvelopeAccess {
 static void graph_plans() {
     CContext c;
     auto text = graph_plan(format<CText>(), c);
-    LO6RS_TEST_CHECK(text.inlineDefinitions() && text.stagedBodies() && !text.budgetsExplicitTableIds());
+    LO6RS_TEST_CHECK(text.inlineDefinitions() && text.stagedBodies() &&
+                     !text.budgetsExplicitTableIds());
     for (auto f_ptr : {&format<CBinary>(), &format<CWire>()}) {
         auto plan = graph_plan(*f_ptr, c);
-        LO6RS_TEST_CHECK(plan.m_envelope == GraphEnvelope::POSITIONAL_TABLE && !plan.stagedBodies());
+        LO6RS_TEST_CHECK(plan.m_envelope == GraphEnvelope::POSITIONAL_TABLE &&
+                         !plan.stagedBodies());
         LO6RS_TEST_CHECK(plan.m_identity == ObjectIdentityEncoding::SEQUENTIAL);
     }
     c.m_objectIdentity = ObjectIdentityEncoding::ADDRESS32;
-    LO6RS_TEST_CHECK(graph_plan(format<CBinary>(), c).m_identity == ObjectIdentityEncoding::ADDRESS32);
+    LO6RS_TEST_CHECK(graph_plan(format<CBinary>(), c).m_identity ==
+                     ObjectIdentityEncoding::ADDRESS32);
     auto table_ptr = table_graph_envelope();
     c.m_pStreamGraphEnvelope = table_ptr.get();
     auto streamed = graph_plan(format<CWire>(), c);
     LO6RS_TEST_CHECK(streamed.componentEnvelope() && !streamed.stagedBodies());
     LO6RS_TEST_CHECK(streamed.m_envelope == GraphEnvelope::COMPONENT_STREAMED);
     LO6RS_TEST_CHECK(!streamed.budgetsExplicitTableIds());
-    auto records_ptr = framed_graph_envelope(network_index32(), length_framed_field(varuint_index()));
+    auto records_ptr =
+        framed_graph_envelope(network_index32(), length_framed_field(varuint_index()));
     c.m_pStreamGraphEnvelope = records_ptr.get();
     auto staged = graph_plan(format<CBinary>(), c);
-    LO6RS_TEST_CHECK(staged.m_envelope == GraphEnvelope::COMPONENT_RECORDS && staged.stagedBodies());
+    LO6RS_TEST_CHECK(staged.m_envelope == GraphEnvelope::COMPONENT_RECORDS &&
+                     staged.stagedBodies());
     LO6RS_TEST_CHECK(staged.budgetsExplicitTableIds());
     rejects([&] { (void)graph_plan(format<CText>(), c); });
     CInvalidEnvelope bad;
@@ -134,7 +143,7 @@ struct CCountingEnvelope : CStreamGraphEnvelopeAccess {
         m_implementation.write(out, records, f, c);
     }
     memory::Vector<CInlineGraphRecord> read(std::istream& in, const CFormat& f,
-                                           const CContext& c) const override {
+                                            const CContext& c) const override {
         return m_implementation.read(in, f, c);
     }
     void finishBody(std::istream& in, const CFormat& f, const CContext& c) const override {

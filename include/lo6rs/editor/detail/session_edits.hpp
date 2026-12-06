@@ -26,12 +26,15 @@ inline void CSession::editValue(const CReflectedPropertyView& p, memory::any nex
 
 inline void CSession::commitGenericStructure(GenericSnapshot before, GenericSnapshot after) {
     (void)selected();
-    m_history.record({m_selected, internal::CGenericStructure{}, std::move(before), std::move(after)});
+    m_history.record(
+        {m_selected, internal::CGenericStructure{}, std::move(before), std::move(after)});
 }
 
-inline void CSession::commitDynamicStructure(CDynamicPropertyBag before, CDynamicPropertyBag after) {
+inline void CSession::commitDynamicStructure(CDynamicPropertyBag before,
+                                             CDynamicPropertyBag after) {
     (void)selected();
-    m_history.record({m_selected, internal::CDynamicStructure{}, std::move(before), std::move(after)});
+    m_history.record(
+        {m_selected, internal::CDynamicStructure{}, std::move(before), std::move(after)});
 }
 
 inline const auto& CSession::genericFields() const {

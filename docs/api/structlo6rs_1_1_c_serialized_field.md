@@ -12,52 +12,52 @@ A native field or paired migration callbacks; reads stage an assignment.
 
 ## Members
 
-<a name="structlo6rs_1_1_c_serialized_field_1a2b69c1a0388ac0452927e9a09f0741ce"></a>
+<a name="structlo6rs_1_1_c_serialized_field_1a78e91b3ee67ad3f231b3fd108df0dd97"></a>
 
-### property
+### m\_property
 
 ```cpp
-std::string lo6rs::CSerializedField::property
+std::string lo6rs::CSerializedField::m_property
 ```
 
 Source: [`include/lo6rs/reflection/compatibility.hpp:11`](../../include/lo6rs/reflection/compatibility.hpp#L11)
 
-<a name="structlo6rs_1_1_c_serialized_field_1a2d2612314d48b87fe93cc29984fcc5ee"></a>
+<a name="structlo6rs_1_1_c_serialized_field_1a3049134f1c26198ca79742aa1f8d282f"></a>
 
-### human
+### m\_human
 
 ```cpp
-std::string lo6rs::CSerializedField::human
+std::string lo6rs::CSerializedField::m_human
 ```
 
 Source: [`include/lo6rs/reflection/compatibility.hpp:11`](../../include/lo6rs/reflection/compatibility.hpp#L11)
 
-<a name="structlo6rs_1_1_c_serialized_field_1add7537f77a56bee4d99d78429931470f"></a>
+<a name="structlo6rs_1_1_c_serialized_field_1a5ee40634fc8ab66dd5b5a63527f397f6"></a>
 
-### type
+### m\_pType
 
 ```cpp
-TypePtr lo6rs::CSerializedField::type
+TypePtr lo6rs::CSerializedField::m_pType
 ```
 
 Source: [`include/lo6rs/reflection/compatibility.hpp:12`](../../include/lo6rs/reflection/compatibility.hpp#L12)
 
-<a name="structlo6rs_1_1_c_serialized_field_1a98007c2a6ef6fde8e69541208ec49458"></a>
+<a name="structlo6rs_1_1_c_serialized_field_1a3f19f58c87217bb71c918c85ed899b55"></a>
 
-### custom\_write
+### m\_customWrite
 
 ```cpp
-std::function<void(std::ostream&, const CObject&, const serialization::Format&, const serialization::Context&)> lo6rs::CSerializedField::custom_write
+std::function<void(std::ostream&, const CObject&, const serialization::CFormat&, const serialization::CContext&)> lo6rs::CSerializedField::m_customWrite
 ```
 
 Source: [`include/lo6rs/reflection/compatibility.hpp:15`](../../include/lo6rs/reflection/compatibility.hpp#L15)
 
-<a name="structlo6rs_1_1_c_serialized_field_1afd9fddf8ddefd57091fe2ad67627ef43"></a>
+<a name="structlo6rs_1_1_c_serialized_field_1a7517866a48eb502a29b900ece5275262"></a>
 
-### custom\_stage
+### m\_customStage
 
 ```cpp
-std::function<std::function<void()>(std::istream&, CObject&, const serialization::Format&, const serialization::Context&)> lo6rs::CSerializedField::custom_stage
+std::function<std::function<void()>(std::istream&, CObject&, const serialization::CFormat&, const serialization::CContext&)> lo6rs::CSerializedField::m_customStage
 ```
 
 Source: [`include/lo6rs/reflection/compatibility.hpp:18`](../../include/lo6rs/reflection/compatibility.hpp#L18)
@@ -82,4 +82,4 @@ static CSerializedField lo6rs::CSerializedField::adapt(std::string human, TypedT
 requires std::derived_from<C, CObject> && std::default_initializable<T> && std::copy_constructible<T>
 ```
 
-Source: [`include/lo6rs/reflection/compatibility.hpp:23`](../../include/lo6rs/reflection/compatibility.hpp#L23)
+Source: [`include/lo6rs/reflection/compatibility.hpp:24`](../../include/lo6rs/reflection/compatibility.hpp#L24)

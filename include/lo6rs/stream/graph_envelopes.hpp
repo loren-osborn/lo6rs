@@ -29,7 +29,7 @@ public:
         detail::write_graph_table(out, records, f, c);
     }
     memory::Vector<CInlineGraphRecord> read(std::istream& in, const CFormat& f,
-                                           const CContext& c) const override {
+                                            const CContext& c) const override {
         return detail::read_graph_table(in, f, c);
     }
     void finishBody(std::istream& in, const CFormat& f, const CContext&) const override {
@@ -45,7 +45,7 @@ class CFramedGraphEnvelope final : public CStreamGraphEnvelopeCodec {
 
 public:
     CFramedGraphEnvelope(std::shared_ptr<const CStreamIndexCodec> count_ptr,
-                        std::shared_ptr<const CStreamFieldCodec> body_ptr)
+                         std::shared_ptr<const CStreamFieldCodec> body_ptr)
         : m_pCount(std::move(count_ptr)), m_pBody(std::move(body_ptr)) {
         if (!m_pCount)
             throw CError("missing graph record count codec");
@@ -74,7 +74,7 @@ public:
         }
     }
     memory::Vector<CInlineGraphRecord> read(std::istream& in, const CFormat& f,
-                                           const CContext& c) const override {
+                                            const CContext& c) const override {
         const auto n = m_pCount->read(in);
         if (!n || n > c.m_maxCollection)
             throw CError("invalid graph record count");
@@ -83,9 +83,10 @@ public:
         for (std::size_t i = 0; i < n; ++i) {
             CInlineGraphRecord record;
             record.m_reference.m_name = c.m_pBinaryDocument ? c.m_pBinaryDocument->readClass(in, c)
-                                                      : detail::graph_string(in, f, c);
+                                                            : detail::graph_string(in, f, c);
             record.m_reference.m_identity = detail::graph_identity_read(in, f, c);
-            for (auto size : {record.m_reference.m_name.size(), record.m_reference.m_identity.size()}) {
+            for (auto size :
+                 {record.m_reference.m_name.size(), record.m_reference.m_identity.size()}) {
                 if (size > remaining)
                     throw CError("graph envelope staging limit exceeded");
                 remaining -= size;
@@ -113,6 +114,7 @@ inline std::shared_ptr<const CStreamGraphEnvelopeCodec> table_graph_envelope() {
 inline std::shared_ptr<const CStreamGraphEnvelopeCodec>
 framed_graph_envelope(std::shared_ptr<const CStreamIndexCodec> count_ptr,
                       std::shared_ptr<const CStreamFieldCodec> body_ptr) {
-    return std::make_shared<stream_detail::CFramedGraphEnvelope>(std::move(count_ptr), std::move(body_ptr));
+    return std::make_shared<stream_detail::CFramedGraphEnvelope>(std::move(count_ptr),
+                                                                 std::move(body_ptr));
 }
 } // namespace lo6rs::serialization

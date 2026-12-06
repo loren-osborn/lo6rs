@@ -11,16 +11,16 @@ Source: [`include/lo6rs/backends/imgui.hpp:3`](../../include/lo6rs/backends/imgu
 
 ## Related declarations
 
-- Class: [`lo6rs::editor::Backend`](classlo6rs_1_1editor_1_1_backend.md)
-- Class: [`lo6rs::editor::CommandModel`](classlo6rs_1_1editor_1_1_command_model.md)
-- Class: [`lo6rs::editor::CommandResult`](structlo6rs_1_1editor_1_1_command_result.md)
-- Class: [`lo6rs::editor::EditorRegistry`](classlo6rs_1_1editor_1_1_editor_registry.md)
-- Class: [`lo6rs::editor::Field`](structlo6rs_1_1editor_1_1_field.md)
-- Class: [`lo6rs::editor::ImGuiBackend`](classlo6rs_1_1editor_1_1_im_gui_backend.md)
-- Class: [`lo6rs::editor::NcursesBackend`](classlo6rs_1_1editor_1_1_ncurses_backend.md)
-- Class: [`lo6rs::editor::QtBackend`](classlo6rs_1_1editor_1_1_qt_backend.md)
-- Class: [`lo6rs::editor::Session`](classlo6rs_1_1editor_1_1_session.md)
-- Class: [`lo6rs::editor::StreamBackend`](classlo6rs_1_1editor_1_1_stream_backend.md)
+- Class: [`lo6rs::editor::CBackend`](classlo6rs_1_1editor_1_1_c_backend.md)
+- Class: [`lo6rs::editor::CCommandModel`](classlo6rs_1_1editor_1_1_c_command_model.md)
+- Class: [`lo6rs::editor::CCommandResult`](structlo6rs_1_1editor_1_1_c_command_result.md)
+- Class: [`lo6rs::editor::CEditorRegistry`](classlo6rs_1_1editor_1_1_c_editor_registry.md)
+- Class: [`lo6rs::editor::CField`](structlo6rs_1_1editor_1_1_c_field.md)
+- Class: [`lo6rs::editor::CImGuiBackend`](classlo6rs_1_1editor_1_1_c_im_gui_backend.md)
+- Class: [`lo6rs::editor::CNcursesBackend`](classlo6rs_1_1editor_1_1_c_ncurses_backend.md)
+- Class: [`lo6rs::editor::CQtBackend`](classlo6rs_1_1editor_1_1_c_qt_backend.md)
+- Class: [`lo6rs::editor::CSession`](classlo6rs_1_1editor_1_1_c_session.md)
+- Class: [`lo6rs::editor::CStreamBackend`](classlo6rs_1_1editor_1_1_c_stream_backend.md)
 - Namespace: [`lo6rs::editor::internal`](namespacelo6rs_1_1editor_1_1internal.md)
 
 ## Members
@@ -30,7 +30,7 @@ Source: [`include/lo6rs/backends/imgui.hpp:3`](../../include/lo6rs/backends/imgu
 ### HistoryRetention
 
 ```cpp
-enum class HistoryRetention { retain, discard }
+enum class HistoryRetention { RETAIN, DISCARD }
 ```
 
 Source: [`include/lo6rs/editor/detail/history.hpp:10`](../../include/lo6rs/editor/detail/history.hpp#L10)
@@ -39,11 +39,11 @@ Whether successful reflected edits keep snapshots for later undo/redo.
 
 Both policies retain temporary snapshots needed for transactional rollback.
 
-<a name="namespacelo6rs_1_1editor_1ad53668c5c3fa0a9b1d30834b777548ffa16d79ff80feadcf2f52096f073f2b94a"></a>
+<a name="namespacelo6rs_1_1editor_1ad53668c5c3fa0a9b1d30834b777548ffa47e9136fa770199f6a8a9727b6173eb4"></a>
 
-**`retain`**
+**`RETAIN`**
 
 
-<a name="namespacelo6rs_1_1editor_1ad53668c5c3fa0a9b1d30834b777548ffa70f68bb2f748b85de6526bfe236ea1e9"></a>
+<a name="namespacelo6rs_1_1editor_1ad53668c5c3fa0a9b1d30834b777548ffaecd1d945f3cac918744bcc5766e0ae2d"></a>
 
-**`discard`**
+**`DISCARD`**

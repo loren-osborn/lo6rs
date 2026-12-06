@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:119`](../../include/lo6rs/detail/runtime_class_impl.hpp#L119)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:131`](../../include/lo6rs/detail/runtime_class_impl.hpp#L131)
 
 ```cpp
 template <class Base>
@@ -17,8 +17,8 @@ class lo6rs::CRuntimeDefined
 ## Related declarations
 
 - Base class: `Base`
-- Base class: [`lo6rs::detail::RuntimePropertyAccess`](classlo6rs_1_1detail_1_1_runtime_property_access.md)
-- Class: [`lo6rs::CRuntimeDefined::Slot`](structlo6rs_1_1_c_runtime_defined_1_1_slot.md)
+- Base class: [`lo6rs::detail::CRuntimePropertyAccess`](classlo6rs_1_1detail_1_1_c_runtime_property_access.md)
+- Class: [`lo6rs::CRuntimeDefined::CSlot`](structlo6rs_1_1_c_runtime_defined_1_1_c_slot.md)
 
 ## Members
 
@@ -30,7 +30,7 @@ class lo6rs::CRuntimeDefined
 lo6rs::CRuntimeDefined< Base >::CRuntimeDefined(const CClassInfo &info)
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:156`](../../include/lo6rs/detail/runtime_class_impl.hpp#L156)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:168`](../../include/lo6rs/detail/runtime_class_impl.hpp#L168)
 
 <a name="classlo6rs_1_1_c_runtime_defined_1a0bd9dd0481ba218bb840d388f3c0651f"></a>
 
@@ -40,7 +40,7 @@ Source: [`include/lo6rs/detail/runtime_class_impl.hpp:156`](../../include/lo6rs/
 lo6rs::CRuntimeDefined< Base >::CRuntimeDefined(const CRuntimeDefined &other)
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:164`](../../include/lo6rs/detail/runtime_class_impl.hpp#L164)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:176`](../../include/lo6rs/detail/runtime_class_impl.hpp#L176)
 
 <a name="classlo6rs_1_1_c_runtime_defined_1aa98d58ebf268bead711737ca09e48b60"></a>
 
@@ -50,14 +50,14 @@ Source: [`include/lo6rs/detail/runtime_class_impl.hpp:164`](../../include/lo6rs/
 CRuntimeDefined & lo6rs::CRuntimeDefined< Base >::operator=(const CRuntimeDefined &other)
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:166`](../../include/lo6rs/detail/runtime_class_impl.hpp#L166)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:178`](../../include/lo6rs/detail/runtime_class_impl.hpp#L178)
 
-<a name="classlo6rs_1_1_c_runtime_defined_1af4bc2b01ea3c2be376218a84b931d596"></a>
+<a name="classlo6rs_1_1_c_runtime_defined_1add887625ac79761d5605602fb3a5cd43"></a>
 
-### class\_info
+### classInfo
 
 ```cpp
-const CClassInfo & lo6rs::CRuntimeDefined< Base >::class_info() const final
+const CClassInfo & lo6rs::CRuntimeDefined< Base >::classInfo() const final
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:176`](../../include/lo6rs/detail/runtime_class_impl.hpp#L176)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:188`](../../include/lo6rs/detail/runtime_class_impl.hpp#L188)

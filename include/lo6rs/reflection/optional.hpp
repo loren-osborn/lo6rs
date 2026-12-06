@@ -18,7 +18,7 @@ public:
         return TypeKind::OPTIONAL;
     }
     void visitResourceReferences(const void* p_ptr,
-                                   const ResourceReferenceVisitor& visit) const override {
+                                 const ResourceReferenceVisitor& visit) const override {
         for (std::size_t i = 0; i < elementCount(p_ptr); ++i)
             m_pElement->visitResourceReferences(elementAddress(p_ptr, i), visit);
     }
@@ -86,7 +86,7 @@ public:
         serialization::detail::sequence_end(s, f, c);
     }
     memory::any readDefault(std::istream& s, const serialization::CFormat& f,
-                             const serialization::CContext& c) const override {
+                            const serialization::CContext& c) const override {
         auto child = c.sequenceElement();
         auto sequence = serialization::detail::sequence_reader(s, f, c.m_maxCollection ? 1 : 0, c);
         Value next;
@@ -100,7 +100,7 @@ public:
         return next;
     }
     memory::any readValue(std::istream& s, const void*, const serialization::CFormat& f,
-                           const serialization::CContext& c) const override {
+                          const serialization::CContext& c) const override {
         return readDefault(s, f, c);
     }
     void restoreValue(void* p_ptr, const memory::any& a) const override {

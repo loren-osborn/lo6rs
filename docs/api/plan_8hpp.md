@@ -12,7 +12,7 @@ Compile Binary representation choices and physical/dependency section order.
 
 ## Related declarations
 
-- Class: [`lo6rs::serialization::binary_detail::SectionLayout`](structlo6rs_1_1serialization_1_1binary__detail_1_1_section_layout.md)
+- Class: [`lo6rs::serialization::binary_detail::CSectionLayout`](structlo6rs_1_1serialization_1_1binary__detail_1_1_c_section_layout.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
 - Namespace: [`lo6rs::serialization::binary_detail`](namespacelo6rs_1_1serialization_1_1binary__detail.md)

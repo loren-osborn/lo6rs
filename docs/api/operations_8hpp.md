@@ -12,8 +12,8 @@ Checked retention arithmetic and resource operation scopes.
 
 ## Related declarations
 
-- Class: [`lo6rs::resources::catalog_detail::PurgingScope`](structlo6rs_1_1resources_1_1catalog__detail_1_1_purging_scope.md)
-- Class: [`lo6rs::resources::catalog_detail::LoadingScope`](structlo6rs_1_1resources_1_1catalog__detail_1_1_loading_scope.md)
+- Class: [`lo6rs::resources::catalog_detail::CPurgingScope`](structlo6rs_1_1resources_1_1catalog__detail_1_1_c_purging_scope.md)
+- Class: [`lo6rs::resources::catalog_detail::CLoadingScope`](structlo6rs_1_1resources_1_1catalog__detail_1_1_c_loading_scope.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::resources`](namespacelo6rs_1_1resources.md)
 - Namespace: [`lo6rs::resources::catalog_detail`](namespacelo6rs_1_1resources_1_1catalog__detail.md)

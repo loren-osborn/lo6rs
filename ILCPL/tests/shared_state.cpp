@@ -7,7 +7,7 @@
 #error The no-runtime test must be compiled without RTTI or C++ exceptions.
 #endif
 #endif
-#define ILCPL_TEST_CHECK(...)                                                                                 \
+#define ILCPL_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__)) {                                                                      \
             std::fprintf(stderr, "shared state check failed at %d: %s\n", __LINE__, #__VA_ARGS__); \
@@ -33,15 +33,16 @@ int main() {
     ILCPL_TEST_CHECK(!state.set("invalid", CObjectHandle{}));
     ILCPL_TEST_CHECK(!state.set("invalid", CCallableHandle{}));
     ILCPL_TEST_CHECK(state.set("nil", CNull{}) && state.get("nil") &&
-          std::holds_alternative<CNull>(*state.get("nil")));
+                     std::holds_alternative<CNull>(*state.get("nil")));
     ILCPL_TEST_CHECK(state.set("text", std::pmr::string("hello world with a long string")));
     auto text = state.get("text", &storage);
     ILCPL_TEST_CHECK(text && std::get<std::pmr::string>(*text) == "hello world with a long string");
     ILCPL_TEST_CHECK(std::get<std::pmr::string>(*text).get_allocator().resource() == &storage);
     ILCPL_TEST_CHECK(state.set("number", CNumber{std::uint64_t{18446744073709551615ull},
-                                     {NumericCategory::UNSIGNED_INTEGER, 64, {}}}));
+                                                 {NumericCategory::UNSIGNED_INTEGER, 64, {}}}));
     auto n = state.get("number");
-    ILCPL_TEST_CHECK(n && convert<std::uint64_t>(*n).m_value == std::numeric_limits<std::uint64_t>::max());
+    ILCPL_TEST_CHECK(n && convert<std::uint64_t>(*n).m_value ==
+                              std::numeric_limits<std::uint64_t>::max());
     ILCPL_TEST_CHECK(std::get<CNumber>(*n).m_preference.m_widthBits == 64);
     auto handle = objects.make<CTracked>(destroyed, 12);
     const auto id = handle.id();
@@ -72,7 +73,8 @@ int main() {
     auto moved = state.take("call");
     ILCPL_TEST_CHECK(moved && !state.get("call"));
     ILCPL_TEST_CHECK(std::get<CCallableHandle>(*moved).id() == callable_id);
-    ILCPL_TEST_CHECK(std::get<bool>(*invoke_callable(std::get<CCallableHandle>(*moved), {}).m_value));
+    ILCPL_TEST_CHECK(
+        std::get<bool>(*invoke_callable(std::get<CCallableHandle>(*moved), {}).m_value));
     ILCPL_TEST_CHECK(!state.take("call"));
     ILCPL_TEST_CHECK(state.set("text", CNull{}));
     ILCPL_TEST_CHECK(std::holds_alternative<CNull>(*state.get("text")));

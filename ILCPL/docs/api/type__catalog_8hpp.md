@@ -12,6 +12,6 @@ Source: [`include/ilcpl/type_catalog.hpp`](../../include/ilcpl/type_catalog.hpp)
 ## Related declarations
 
 - Class: [`ilcpl::CNativeType`](classilcpl_1_1_c_native_type.md)
-- Class: [`ilcpl::NativeDescriptor`](structilcpl_1_1_native_descriptor.md)
-- Class: [`ilcpl::TypeCatalog`](classilcpl_1_1_type_catalog.md)
+- Class: [`ilcpl::CNativeDescriptor`](structilcpl_1_1_c_native_descriptor.md)
+- Class: [`ilcpl::CTypeCatalog`](classilcpl_1_1_c_type_catalog.md)
 - Namespace: [`ilcpl`](namespaceilcpl.md)

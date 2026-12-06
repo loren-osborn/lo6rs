@@ -12,5 +12,5 @@ Checked instance-level reflection of native, dynamic and promoted values.
 
 ## Related declarations
 
-- Class: [`lo6rs::ReflectedPropertyView`](classlo6rs_1_1_reflected_property_view.md)
+- Class: [`lo6rs::CReflectedPropertyView`](classlo6rs_1_1_c_reflected_property_view.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)

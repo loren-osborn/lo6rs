@@ -2,20 +2,20 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define LO6RS_TEST_THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                     \
     do {                                                                                           \
         bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
-        } catch (const CError&) {                                                                   \
+        } catch (const CError&) {                                                                  \
             caught_bool = true;                                                                    \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught_bool);                                                                        \
+        LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
 struct CItem : CObject {
     std::vector<int> m_first{8};
@@ -36,9 +36,11 @@ LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS_NAMED(CRecord, "Record", "Record")
 LO6RS_PROPERTY_NAMED(m_first, "first", "First", sequence_type(integer_type<int>()));
 LO6RS_PROPERTY_NAMED(m_second, "second", "Second", sequence_type(integer_type<int>()));
-LO6RS_PROPERTY_NAMED(m_nested, "nested", "Nested", sequence_type(array_type<int, 2>(integer_type<int>())));
+LO6RS_PROPERTY_NAMED(m_nested, "nested", "Nested",
+                     sequence_type(array_type<int, 2>(integer_type<int>())));
 LO6RS_PROPERTY_NAMED(m_maybe, "maybe", "Maybe", optional_type(integer_type<int>()));
-LO6RS_PROPERTY_NAMED(m_children, "children", "Children", sequence_type(shared_object_type<CItem>()));
+LO6RS_PROPERTY_NAMED(m_children, "children", "Children",
+                     sequence_type(shared_object_type<CItem>()));
 LO6RS_END_CLASS()
 struct CDerivedItem : CItem {
     int m_extra{13};
@@ -46,7 +48,7 @@ struct CDerivedItem : CItem {
 };
 struct CHeaderRecord : CObject {
     std::vector<std::shared_ptr<CItem>> m_children{std::make_shared<CItem>(),
-                                                std::make_shared<CDerivedItem>(), nullptr};
+                                                   std::make_shared<CDerivedItem>(), nullptr};
     CItem m_embedded;
     CItem* m_pBorrowed{};
     LO6RS_DECLARE_CLASS(CHeaderRecord, CObject);
@@ -55,7 +57,8 @@ LO6RS_BEGIN_CLASS_NAMED(CDerivedItem, "DerivedItem", "Derived Item")
 LO6RS_PROPERTY_NAMED(m_extra, "extra", "Extra", integer_type<int>());
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS_NAMED(CHeaderRecord, "HeaderRecord", "Header Record")
-LO6RS_PROPERTY_NAMED(m_children, "children", "Children", sequence_type(shared_object_type<CItem>()));
+LO6RS_PROPERTY_NAMED(m_children, "children", "Children",
+                     sequence_type(shared_object_type<CItem>()));
 LO6RS_PROPERTY_NAMED(m_embedded, "embedded", "Embedded", object_type<CItem>());
 LO6RS_PROPERTY_NAMED(m_pBorrowed, "borrowed", "Borrowed", object_pointer_type<CItem>());
 LO6RS_END_CLASS()
@@ -108,9 +111,11 @@ int main() {
         LO6RS_TEST_CHECK(bytes == expected);
         std::istringstream in(expected);
         auto copy_ptr = std::dynamic_pointer_cast<CRecord>(read_tree(in, f));
-        LO6RS_TEST_CHECK(copy_ptr && copy_ptr->m_first == source.m_first && copy_ptr->m_second == source.m_second &&
-              copy_ptr->m_nested == source.m_nested && copy_ptr->m_maybe == source.m_maybe &&
-              copy_ptr->m_children[0]->m_first == source.m_children[0]->m_first);
+        LO6RS_TEST_CHECK(copy_ptr && copy_ptr->m_first == source.m_first &&
+                         copy_ptr->m_second == source.m_second &&
+                         copy_ptr->m_nested == source.m_nested &&
+                         copy_ptr->m_maybe == source.m_maybe &&
+                         copy_ptr->m_children[0]->m_first == source.m_children[0]->m_first);
         for (char tag : {'A', 'B', 'N', 'M', 'C'}) {
             auto bad = expected;
             const auto pos = bad.find(std::string{tag, '\0', '\0'});
@@ -148,11 +153,13 @@ int main() {
         std::stringstream raw;
         CCodec<std::vector<int>, CContextualSequence>::write(raw, {7}, {});
         LO6RS_TEST_CHECK(raw.str() == std::string("\1\0\0\0U\0\0\7\0\0\0", 11));
-        LO6RS_TEST_CHECK((CCodec<std::vector<int>, CContextualSequence>::read(raw, {}) == std::vector<int>{7}));
+        LO6RS_TEST_CHECK(
+            (CCodec<std::vector<int>, CContextualSequence>::read(raw, {}) == std::vector<int>{7}));
         std::stringstream graph;
         write_graph(graph, source, f);
         auto restored = read_graph(graph, f);
-        LO6RS_TEST_CHECK(dynamic_cast<CRecord&>(restored.at(0)).m_children[0]->m_first == std::vector<int>{8});
+        LO6RS_TEST_CHECK(dynamic_cast<CRecord&>(restored.at(0)).m_children[0]->m_first ==
+                         std::vector<int>{8});
         const auto& text = format<CContextualText>();
         std::ostringstream labelled;
         write_tree(labelled, item, text);
@@ -196,9 +203,10 @@ int main() {
         std::istringstream counted_in(expected);
         auto counted_copy_ptr = std::dynamic_pointer_cast<CRecord>(read_tree(counted_in, counted));
         LO6RS_TEST_CHECK(counted_copy_ptr && counted_copy_ptr->m_first == source.m_first &&
-              counted_copy_ptr->m_second == source.m_second && counted_copy_ptr->m_nested == source.m_nested &&
-              counted_copy_ptr->m_maybe == source.m_maybe &&
-              counted_copy_ptr->m_children[0]->m_first == source.m_children[0]->m_first);
+                         counted_copy_ptr->m_second == source.m_second &&
+                         counted_copy_ptr->m_nested == source.m_nested &&
+                         counted_copy_ptr->m_maybe == source.m_maybe &&
+                         counted_copy_ptr->m_children[0]->m_first == source.m_children[0]->m_first);
         for (std::size_t i = 0; i < expected.size(); ++i) {
             std::istringstream truncated(expected.substr(0, i));
             LO6RS_TEST_THROWS(read_tree(truncated, counted));
@@ -226,13 +234,13 @@ int main() {
         std::stringstream raw_count;
         CCodec<std::vector<int>, CContextualCount>::write(raw_count, {7}, {});
         LO6RS_TEST_CHECK(raw_count.str() == std::string("U\0\1\0\0\0\7\0\0\0", 10));
-        LO6RS_TEST_CHECK(
-            (CCodec<std::vector<int>, CContextualCount>::read(raw_count, {}) == std::vector<int>{7}));
+        LO6RS_TEST_CHECK((CCodec<std::vector<int>, CContextualCount>::read(raw_count, {}) ==
+                          std::vector<int>{7}));
         std::stringstream counted_graph;
         write_graph(counted_graph, source, counted);
         auto counted_restored = read_graph(counted_graph, counted);
         LO6RS_TEST_CHECK(dynamic_cast<CRecord&>(counted_restored.at(0)).m_children[0]->m_first ==
-              std::vector<int>{8});
+                         std::vector<int>{8});
         // Implied class names must not erase actual polymorphism, nullness,
         // or the distinction between owned, embedded and borrowed objects.
         const auto& implied = format<CImpliedClass>();
@@ -265,10 +273,12 @@ int main() {
         };
         auto header_copy_ptr = read_header(expected);
         LO6RS_TEST_CHECK(header_copy_ptr && header_copy_ptr->m_children.size() == 3 &&
-              header_copy_ptr->m_children[0]->m_first == std::vector<int>{8} &&
-              dynamic_cast<CDerivedItem&>(*header_copy_ptr->m_children[1]).m_extra == 13 &&
-              !header_copy_ptr->m_children[2] && header_copy_ptr->m_embedded.m_first == std::vector<int>{8} &&
-              !header_copy_ptr->m_pBorrowed);
+                         header_copy_ptr->m_children[0]->m_first == std::vector<int>{8} &&
+                         dynamic_cast<CDerivedItem&>(*header_copy_ptr->m_children[1]).m_extra ==
+                             13 &&
+                         !header_copy_ptr->m_children[2] &&
+                         header_copy_ptr->m_embedded.m_first == std::vector<int>{8} &&
+                         !header_copy_ptr->m_pBorrowed);
         for (std::size_t i = 0; i < expected.size(); ++i)
             LO6RS_TEST_THROWS(read_header(expected.substr(0, i)));
         auto malformed = expected;
@@ -295,7 +305,8 @@ int main() {
         std::stringstream alias_header;
         write_tree(alias_header, headers, implied, legacy);
         auto alias_copy_ptr = read_header(alias_header.str(), legacy);
-        LO6RS_TEST_CHECK(alias_copy_ptr && alias_copy_ptr->m_children[0]->m_first == std::vector<int>{8});
+        LO6RS_TEST_CHECK(alias_copy_ptr &&
+                         alias_copy_ptr->m_children[0]->m_first == std::vector<int>{8});
         headers.m_pBorrowed = &headers.m_embedded;
         std::ostringstream borrowed_out;
         LO6RS_TEST_THROWS(write_tree(borrowed_out, headers, implied));

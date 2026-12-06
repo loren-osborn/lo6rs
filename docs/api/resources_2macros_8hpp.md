@@ -12,21 +12,35 @@ Native and reflected owner-aware resource assignment macros.
 
 ## Members
 
+<a name="resources_2macros_8hpp_1ad61184ffc649ee2641007e525590184b"></a>
+
+### LO6RS\_DETAIL\_RESOURCE\_SET\_HOOK
+
+```cpp
+#define LO6RS_DETAIL_RESOURCE_SET_HOOK(OWNER, MEMBER, VALUE, CALLBACK, OPTIONAL) ((OWNER)->MEMBER.trySet((VALUE), [owner_ptr = (OWNER)]<class R>(                               \
+                                     const R& ref, std::int32_t old, std::int32_t next) {      \
+    [&]<class Owner>(Owner* target_ptr) {                                                      \
+        if constexpr (OPTIONAL) {                                                              \
+            if constexpr (requires { target_ptr->CALLBACK(ref, old, next); })                  \
+                target_ptr->CALLBACK(ref, old, next);                                          \
+        } else {                                                                               \
+            target_ptr->CALLBACK(ref, old, next);                                              \
+        }                                                                                      \
+    }(owner_ptr);                                                                              \
+}))
+```
+
+Source: [`include/lo6rs/resources/macros.hpp:11`](../../include/lo6rs/resources/macros.hpp#L11)
+
 <a name="resources_2macros_8hpp_1a232ba69198b9401f2f192565ca307d22"></a>
 
 ### LO6RS\_DETAIL\_RESOURCE\_SET
 
 ```cpp
-#define LO6RS_DETAIL_RESOURCE_SET(OWNER, MEMBER, VALUE) ((OWNER)->MEMBER.try_set((VALUE), [lo6rs_owner = (OWNER)]<class R>(                            \
-                                      const R& ref, std::int32_t old, std::int32_t next) {     \
-    [&]<class Owner>(Owner* owner) {                                                           \
-        if constexpr (requires { owner->on_##MEMBER##_changing(ref, old, next); })             \
-            owner->on_##MEMBER##_changing(ref, old, next);                                     \
-    }(lo6rs_owner);                                                                            \
-}))
+#define LO6RS_DETAIL_RESOURCE_SET(OWNER, MEMBER, VALUE) LO6RS_DETAIL_RESOURCE_SET_HOOK(OWNER, MEMBER, VALUE, on_##MEMBER##_changing, true)
 ```
 
-Source: [`include/lo6rs/resources/macros.hpp:9`](../../include/lo6rs/resources/macros.hpp#L9)
+Source: [`include/lo6rs/resources/macros.hpp:23`](../../include/lo6rs/resources/macros.hpp#L23)
 
 <a name="resources_2macros_8hpp_1ace91aa4eef02908b4e5ef797a0cbfcc4"></a>
 
@@ -36,7 +50,7 @@ Source: [`include/lo6rs/resources/macros.hpp:9`](../../include/lo6rs/resources/m
 #define LO6RS_TRY_SET_RESOURCE(MEMBER, VALUE) LO6RS_DETAIL_RESOURCE_SET(this, MEMBER, VALUE)
 ```
 
-Source: [`include/lo6rs/resources/macros.hpp:18`](../../include/lo6rs/resources/macros.hpp#L18)
+Source: [`include/lo6rs/resources/macros.hpp:26`](../../include/lo6rs/resources/macros.hpp#L26)
 
 Try changing MEMBER using its optional owner callback; returns SetResourceResult.
 
@@ -48,37 +62,117 @@ Try changing MEMBER using its optional owner callback; returns SetResourceResult
 #define LO6RS_SET_RESOURCE(MEMBER, VALUE) (::lo6rs::resources::require_resource_change(LO6RS_TRY_SET_RESOURCE(MEMBER, VALUE)))
 ```
 
-Source: [`include/lo6rs/resources/macros.hpp:20`](../../include/lo6rs/resources/macros.hpp#L20)
+Source: [`include/lo6rs/resources/macros.hpp:28`](../../include/lo6rs/resources/macros.hpp#L28)
 
 Change MEMBER through the same callback, throwing on failure.
 
-<a name="resources_2macros_8hpp_1a66a75366fe4eeb739d9aaa72b2957a68"></a>
+<a name="resources_2macros_8hpp_1a9b612ba6599a273ab4d7b9989a127918"></a>
 
-### LO6RS\_PRESENTED\_RESOURCE\_PROPERTY
+### LO6RS\_TRY\_SET\_RESOURCE\_WITH\_CALLBACK
 
 ```cpp
-#define LO6RS_PRESENTED_RESOURCE_PROPERTY(MEMBER, HUMAN, PRESENTATION) builder->add_managed_property(                                                                 \
-    ::lo6rs::Name{#MEMBER, HUMAN}, &lo6rs_self::MEMBER,                                        \
-    ::lo6rs::resources::resource_index_type<decltype(lo6rs_self::MEMBER)>(),                   \
-    [](lo6rs_self& owner, const auto& next) {                                                  \
+#define LO6RS_TRY_SET_RESOURCE_WITH_CALLBACK(MEMBER, VALUE, CALLBACK) LO6RS_DETAIL_RESOURCE_SET_HOOK(this, MEMBER, VALUE, CALLBACK, false)
+```
+
+Source: [`include/lo6rs/resources/macros.hpp:33`](../../include/lo6rs/resources/macros.hpp#L33)
+
+Try a change with an explicitly named native callback; a missing or incompatible callback is a compile-time error, not a silent opt-out.
+
+<a name="resources_2macros_8hpp_1a4fec2f4c3d736b25f4a51bc1f9165827"></a>
+
+### LO6RS\_SET\_RESOURCE\_WITH\_CALLBACK
+
+```cpp
+#define LO6RS_SET_RESOURCE_WITH_CALLBACK(MEMBER, VALUE, CALLBACK) (::lo6rs::resources::require_resource_change(                                                  \
+    LO6RS_TRY_SET_RESOURCE_WITH_CALLBACK(MEMBER, VALUE, CALLBACK)))
+```
+
+Source: [`include/lo6rs/resources/macros.hpp:36`](../../include/lo6rs/resources/macros.hpp#L36)
+
+Use the explicit callback and throw on unsuccessful resource assignment.
+
+<a name="resources_2macros_8hpp_1a874a1b7ace4016d6ffe763e6104d6495"></a>
+
+### LO6RS\_PRESENTED\_RESOURCE\_PROPERTY\_NAMED\_WITH\_CALLBACK
+
+```cpp
+#define LO6RS_PRESENTED_RESOURCE_PROPERTY_NAMED_WITH_CALLBACK(MEMBER, PROGRAMMATIC, HUMAN, PRESENTATION, CALLBACK) builder_ptr->addManagedProperty(                                                               \
+    ::lo6rs::CName{PROGRAMMATIC, HUMAN}, &Lo6rsSelf::MEMBER,                                   \
+    ::lo6rs::resources::resource_index_type<decltype(Lo6rsSelf::MEMBER)>(),                    \
+    [](Lo6rsSelf& owner, const auto& next) {                                                   \
+        ::lo6rs::resources::require_resource_change(                                           \
+            LO6RS_DETAIL_RESOURCE_SET_HOOK(&owner, MEMBER, next, CALLBACK, false));            \
+    },                                                                                         \
+    (PRESENTATION))
+```
+
+Source: [`include/lo6rs/resources/macros.hpp:42`](../../include/lo6rs/resources/macros.hpp#L42)
+
+Register a managed member with an explicit persistent name and callback.
+
+<a name="resources_2macros_8hpp_1a1e10884f108cf14c8cae17099d9846af"></a>
+
+### LO6RS\_RESOURCE\_PROPERTY\_NAMED\_WITH\_CALLBACK
+
+```cpp
+#define LO6RS_RESOURCE_PROPERTY_NAMED_WITH_CALLBACK(MEMBER, PROGRAMMATIC, HUMAN, CALLBACK) LO6RS_PRESENTED_RESOURCE_PROPERTY_NAMED_WITH_CALLBACK(                                         \
+    MEMBER, PROGRAMMATIC, HUMAN, ::lo6rs::PropertyPresentation::NORMAL, CALLBACK)
+```
+
+Source: [`include/lo6rs/resources/macros.hpp:51`](../../include/lo6rs/resources/macros.hpp#L51)
+
+<a name="resources_2macros_8hpp_1aedd545cde37e4c4675469aa87daabab8"></a>
+
+### LO6RS\_PRESENTED\_RESOURCE\_PROPERTY\_NAMED
+
+```cpp
+#define LO6RS_PRESENTED_RESOURCE_PROPERTY_NAMED(MEMBER, PROGRAMMATIC, HUMAN, PRESENTATION) builder_ptr->addManagedProperty(                                                               \
+    ::lo6rs::CName{PROGRAMMATIC, HUMAN}, &Lo6rsSelf::MEMBER,                                   \
+    ::lo6rs::resources::resource_index_type<decltype(Lo6rsSelf::MEMBER)>(),                    \
+    [](Lo6rsSelf& owner, const auto& next) {                                                   \
         ::lo6rs::resources::require_resource_change(                                           \
             LO6RS_DETAIL_RESOURCE_SET(&owner, MEMBER, next));                                  \
     },                                                                                         \
     (PRESENTATION))
 ```
 
-Source: [`include/lo6rs/resources/macros.hpp:24`](../../include/lo6rs/resources/macros.hpp#L24)
+Source: [`include/lo6rs/resources/macros.hpp:56`](../../include/lo6rs/resources/macros.hpp#L56)
+
+Register a managed member with a wire name independent of its C++ identifier.
+
+<a name="resources_2macros_8hpp_1a66a75366fe4eeb739d9aaa72b2957a68"></a>
+
+### LO6RS\_PRESENTED\_RESOURCE\_PROPERTY
+
+```cpp
+#define LO6RS_PRESENTED_RESOURCE_PROPERTY(MEMBER, HUMAN, PRESENTATION) LO6RS_PRESENTED_RESOURCE_PROPERTY_NAMED(MEMBER, #MEMBER, HUMAN, PRESENTATION)
+```
+
+Source: [`include/lo6rs/resources/macros.hpp:66`](../../include/lo6rs/resources/macros.hpp#L66)
 
 Register a managed reflected member that uses the native setter contract.
+
+<a name="resources_2macros_8hpp_1a1a079a72db56ca57115abdf5761ff752"></a>
+
+### LO6RS\_RESOURCE\_PROPERTY\_NAMED
+
+```cpp
+#define LO6RS_RESOURCE_PROPERTY_NAMED(MEMBER, PROGRAMMATIC, HUMAN) LO6RS_PRESENTED_RESOURCE_PROPERTY_NAMED(MEMBER, PROGRAMMATIC, HUMAN,                           \
+                                        ::lo6rs::PropertyPresentation::NORMAL)
+```
+
+Source: [`include/lo6rs/resources/macros.hpp:69`](../../include/lo6rs/resources/macros.hpp#L69)
+
+Register an ordinary editable retaining resource member with an explicit name.
 
 <a name="resources_2macros_8hpp_1a09b6029af58718e49e5b47533d4d5816"></a>
 
 ### LO6RS\_RESOURCE\_PROPERTY
 
 ```cpp
-#define LO6RS_RESOURCE_PROPERTY(MEMBER, HUMAN) LO6RS_PRESENTED_RESOURCE_PROPERTY(MEMBER, HUMAN, ::lo6rs::PropertyPresentation::normal)
+#define LO6RS_RESOURCE_PROPERTY(MEMBER, HUMAN) LO6RS_RESOURCE_PROPERTY_NAMED(MEMBER, #MEMBER, HUMAN)
 ```
 
-Source: [`include/lo6rs/resources/macros.hpp:34`](../../include/lo6rs/resources/macros.hpp#L34)
+Source: [`include/lo6rs/resources/macros.hpp:73`](../../include/lo6rs/resources/macros.hpp#L73)
 
 Register an ordinary editable retaining resource member.

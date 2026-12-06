@@ -16,7 +16,7 @@ class lo6rs::CFloatType
 
 ## Related declarations
 
-- Base class: [`lo6rs::NativeType< T >`](classlo6rs_1_1_native_type.md)
+- Base class: [`lo6rs::CNativeType< T >`](classlo6rs_1_1_c_native_type.md)
 
 ## Members
 
@@ -30,32 +30,32 @@ lo6rs::CFloatType< T >::CFloatType(T min, T max, std::optional< T > initial={})
 
 Source: [`include/lo6rs/reflection/scalar_types.hpp:68`](../../include/lo6rs/reflection/scalar_types.hpp#L68)
 
-<a name="classlo6rs_1_1_c_float_type_1adfbcd3627c8c0230031e16b13b81c5b4"></a>
+<a name="classlo6rs_1_1_c_float_type_1ac1778077e6ea08dce68c3bbe77efbb31"></a>
 
-### default\_value
+### defaultValue
 
 ```cpp
-memory::any lo6rs::CFloatType< T >::default_value() const override
+memory::any lo6rs::CFloatType< T >::defaultValue() const override
 ```
 
 Source: [`include/lo6rs/reflection/scalar_types.hpp:76`](../../include/lo6rs/reflection/scalar_types.hpp#L76)
 
-<a name="classlo6rs_1_1_c_float_type_1a8f3e1cd92e40b2c83bace814501034f2"></a>
+<a name="classlo6rs_1_1_c_float_type_1af802134b27d7ef95506a3a1401fabd60"></a>
 
-### construct\_default\_owned\_value
+### constructDefaultOwnedValue
 
 ```cpp
-void lo6rs::CFloatType< T >::construct_default_owned_value(void *p) const override
+void lo6rs::CFloatType< T >::constructDefaultOwnedValue(void *p_ptr) const override
 ```
 
 Source: [`include/lo6rs/reflection/scalar_types.hpp:79`](../../include/lo6rs/reflection/scalar_types.hpp#L79)
 
-<a name="classlo6rs_1_1_c_float_type_1a3e9b57cd779d9879ab89eae2628624fc"></a>
+<a name="classlo6rs_1_1_c_float_type_1a6869fbccbd6d4326b2a14ab947627d09"></a>
 
-### supports\_direct\_native\_assignment
+### supportsDirectNativeAssignment
 
 ```cpp
-bool lo6rs::CFloatType< T >::supports_direct_native_assignment() const noexcept override
+bool lo6rs::CFloatType< T >::supportsDirectNativeAssignment() const noexcept override
 ```
 
 Source: [`include/lo6rs/reflection/scalar_types.hpp:82`](../../include/lo6rs/reflection/scalar_types.hpp#L82)
@@ -70,12 +70,12 @@ TypeKind lo6rs::CFloatType< T >::kind() const noexcept override
 
 Source: [`include/lo6rs/reflection/scalar_types.hpp:85`](../../include/lo6rs/reflection/scalar_types.hpp#L85)
 
-<a name="classlo6rs_1_1_c_float_type_1a438dab609e1c65c2751f4f6daa159283"></a>
+<a name="classlo6rs_1_1_c_float_type_1a23993dba3ff3ac4caa15c92ad5b8e432"></a>
 
-### numeric\_bounds
+### numericBounds
 
 ```cpp
-std::optional< NumericBounds > lo6rs::CFloatType< T >::numeric_bounds() const noexcept override
+std::optional< CNumericBounds > lo6rs::CFloatType< T >::numericBounds() const noexcept override
 ```
 
 Source: [`include/lo6rs/reflection/scalar_types.hpp:88`](../../include/lo6rs/reflection/scalar_types.hpp#L88)
@@ -110,12 +110,12 @@ bool lo6rs::CFloatType< T >::equals(const CType &r) const noexcept override
 
 Source: [`include/lo6rs/reflection/scalar_types.hpp:97`](../../include/lo6rs/reflection/scalar_types.hpp#L97)
 
-<a name="classlo6rs_1_1_c_float_type_1a6b0d1a88781ec8e97ec10368a50157d8"></a>
+<a name="classlo6rs_1_1_c_float_type_1a4d563592051bfc8d864c324963a72d3e"></a>
 
 ### validate
 
 ```cpp
-void lo6rs::CFloatType< T >::validate(const void *v) const override
+void lo6rs::CFloatType< T >::validate(const void *v_ptr) const override
 ```
 
 Source: [`include/lo6rs/reflection/scalar_types.hpp:101`](../../include/lo6rs/reflection/scalar_types.hpp#L101)

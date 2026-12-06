@@ -13,7 +13,8 @@ template <class T, class Tag> class CListItemType final : public CNativeType<CLi
     bool m_bNullable;
 
 public:
-    CListItemType(List& (*accessor_ptr)(), bool nullable_bool) : m_pAccessor(accessor_ptr), m_bNullable(nullable_bool) {
+    CListItemType(List& (*accessor_ptr)(), bool nullable_bool)
+        : m_pAccessor(accessor_ptr), m_bNullable(nullable_bool) {
         if (!m_pAccessor)
             throw std::invalid_argument("null list accessor");
     }
@@ -63,7 +64,7 @@ public:
         }
         if (f.m_type == typeid(serialization::CBinary) && c.m_pBinaryDocument)
             c.m_pBinaryDocument->writeString(s, name, c,
-                                            serialization::BinaryStringRole::RESOURCE_NAME);
+                                             serialization::BinaryStringRole::RESOURCE_NAME);
         else
             serialization::write_dispatch(static_cast<serialization::ConfiguredFormats*>(nullptr),
                                           f, s, name, c);
@@ -83,7 +84,8 @@ public:
     }
 };
 template <class T, class Tag>
-TypedType<CListIndex<Tag>> list_item_type(CList<T, Tag>& (*accessor_ptr)(), bool nullable_bool = true) {
+TypedType<CListIndex<Tag>> list_item_type(CList<T, Tag>& (*accessor_ptr)(),
+                                          bool nullable_bool = true) {
     return make_type<CListItemType<T, Tag>>(accessor_ptr, nullable_bool);
 }
 } // namespace lo6rs

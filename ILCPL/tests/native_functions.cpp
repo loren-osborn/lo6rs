@@ -10,7 +10,7 @@
 #endif
 #endif
 
-#define ILCPL_TEST_CHECK(...)                                                                                 \
+#define ILCPL_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__)) {                                                                      \
             std::fprintf(stderr, "native function check failed at %d: %s\n", __LINE__,             \
@@ -66,7 +66,7 @@ int main() {
     ILCPL_TEST_CHECK(n_ptr->m_preference.m_nativeType == type_id<int>());
     ILCPL_TEST_CHECK(g_calls == 1);
     ILCPL_TEST_CHECK(sum.invoke(std::span<const BoundaryValue>{args}.first(1)).m_error ==
-          InvocationError::WRONG_ARITY);
+                     InvocationError::WRONG_ARITY);
     auto bad = args;
     bad[1] = std::pmr::string("not a number");
     const auto invalid = sum.invoke(bad);
@@ -86,14 +86,16 @@ int main() {
     const auto recorded = recorder.invoke(flag);
     ILCPL_TEST_CHECK(recorded && !recorded.m_value && g_calls == 2);
     const auto null_result = CFunction::bind<&nothing>(catalog).invoke({});
-    ILCPL_TEST_CHECK(null_result && null_result.m_value && std::holds_alternative<CNull>(*null_result.m_value));
+    ILCPL_TEST_CHECK(null_result && null_result.m_value &&
+                     std::holds_alternative<CNull>(*null_result.m_value));
     const auto max = CFunction::bind<&maximum>(catalog).invoke({});
     ILCPL_TEST_CHECK(max && std::get<std::uint64_t>(std::get<CNumber>(*max.m_value).m_storage) ==
-                     std::numeric_limits<std::uint64_t>::max());
+                                std::numeric_limits<std::uint64_t>::max());
     const auto twice = CFunction::bind<&CMath::twice>(catalog);
     const std::array<BoundaryValue, 1> fraction{CNumber{1.5L, {}}};
     const auto doubled = twice.invoke(fraction);
-    ILCPL_TEST_CHECK(doubled && std::get<long double>(std::get<CNumber>(*doubled.m_value).m_storage) == 3.0L);
+    ILCPL_TEST_CHECK(doubled &&
+                     std::get<long double>(std::get<CNumber>(*doubled.m_value).m_storage) == 3.0L);
     std::pmr::monotonic_buffer_resource resource;
     CInvocationResult echoed;
     {
@@ -101,9 +103,11 @@ int main() {
         echoed = CFunction::bind<&echo>(catalog).invoke(input, {}, &resource);
     }
     ILCPL_TEST_CHECK(echoed && std::get<std::pmr::string>(*echoed.m_value).size() == 11);
-    ILCPL_TEST_CHECK(std::get<std::pmr::string>(*echoed.m_value).get_allocator().resource() == &resource);
+    ILCPL_TEST_CHECK(std::get<std::pmr::string>(*echoed.m_value).get_allocator().resource() ==
+                     &resource);
 #if defined(__cpp_exceptions) || defined(_CPPUNWIND)
-    ILCPL_TEST_CHECK(CFunction::bind<&throws>(catalog).invoke({}).m_error == InvocationError::NATIVE_EXCEPTION);
+    ILCPL_TEST_CHECK(CFunction::bind<&throws>(catalog).invoke({}).m_error ==
+                     InvocationError::NATIVE_EXCEPTION);
 #endif
     return 0;
 }

@@ -26,8 +26,8 @@ class CUnknownPopulationBuilder {
     }
     using PopulationNodes = memory::Vector<CObject*>;
     using PopulationSeen = memory::UnorderedSet<const CObject*>;
-    static void collectValue(const CType& type, void* address_ptr, const CContext& c, std::size_t depth,
-                              PopulationNodes& nodes, PopulationSeen& seen) {
+    static void collectValue(const CType& type, void* address_ptr, const CContext& c,
+                             std::size_t depth, PopulationNodes& nodes, PopulationSeen& seen) {
         if (!containsInline(type, depth))
             return;
         if (type.kind() == TypeKind::OBJECT) {
@@ -48,10 +48,10 @@ class CUnknownPopulationBuilder {
         auto n = type.elementCount(address_ptr);
         for (std::size_t i = 0; i < n; ++i)
             collectValue(*type.elementType(), type.elementAddress(address_ptr, i), c, depth - 1,
-                          nodes, seen);
+                         nodes, seen);
     }
     static void collectFields(CObject& object, const CContext& c, std::size_t depth,
-                               PopulationNodes& nodes, PopulationSeen& seen) {
+                              PopulationNodes& nodes, PopulationSeen& seen) {
         if (!depth)
             return;
         auto data_ptr = object.genericData();
@@ -59,8 +59,8 @@ class CUnknownPopulationBuilder {
             // Custom adapters need not represent a native member. Omitted fields
             // of a placeholder are defaults, not instances from the document.
             if (!field.m_pProperty || (data_ptr && data_ptr->m_unknownClassName &&
-                                    std::find(data_ptr->m_order.begin(), data_ptr->m_order.end(), field.m_name) ==
-                                        data_ptr->m_order.end()))
+                                       std::find(data_ptr->m_order.begin(), data_ptr->m_order.end(),
+                                                 field.m_name) == data_ptr->m_order.end()))
                 continue;
             auto& type = field.m_pProperty->type();
             if (containsInline(type, depth))
@@ -69,7 +69,7 @@ class CUnknownPopulationBuilder {
         if (object.m_pDynamic)
             for (auto& entry : object.m_pDynamic->m_entries)
                 collectValue(entry.m_value.type(), const_cast<void*>(entry.m_value.address()), c,
-                              depth, nodes, seen);
+                             depth, nodes, seen);
     }
     static CObject* rootPointer(CObject* node_ptr) noexcept {
         return node_ptr;
@@ -90,8 +90,8 @@ class CUnknownPopulationBuilder {
     using PropertyDefinitions = memory::Vector<std::shared_ptr<const CUnknownPropertySet>>;
 
     static Populations collectPopulations(const PopulationNodes& m_nodes, bool infer_bool,
-                                           const memory::Vector<memory::String>& required_property,
-                                           PropertyDefinitions& m_unknown_property_sets) {
+                                          const memory::Vector<memory::String>& required_property,
+                                          PropertyDefinitions& m_unknown_property_sets) {
         memory::Vector<CPopulation> populations;
         memory::UnorderedMap<std::string_view, std::size_t> unresolved;
         memory::UnorderedMap<const CClassInfo*, std::size_t> authoritative;
@@ -114,9 +114,10 @@ class CUnknownPopulationBuilder {
             }();
             if (inserted) {
                 auto definitions_ptr = memory::make_shared<CUnknownPropertySet>();
-                definitions_ptr->m_className = data_ptr->m_unknownClassName
-                                              ? std::string_view(*data_ptr->m_unknownClassName)
-                                              : std::string_view(native_ptr->name().m_programmatic);
+                definitions_ptr->m_className =
+                    data_ptr->m_unknownClassName
+                        ? std::string_view(*data_ptr->m_unknownClassName)
+                        : std::string_view(native_ptr->name().m_programmatic);
                 definitions_ptr->m_pNativeClass = native_ptr;
                 definitions_ptr->m_bUnresolvedClass = data_ptr->m_unknownClassName.has_value();
                 definitions_ptr->m_format = data_ptr->m_format;
@@ -125,9 +126,10 @@ class CUnknownPopulationBuilder {
             }
             auto& population = populations[index];
             auto& definitions = *population.m_pDefinitions;
-            if (definitions.m_pNativeClass != native_ptr || definitions.m_format != data_ptr->m_format)
+            if (definitions.m_pNativeClass != native_ptr ||
+                definitions.m_format != data_ptr->m_format)
                 throw CError("inconsistent unknown class population: " +
-                            std::string(definitions.m_className));
+                             std::string(definitions.m_className));
             for (auto& property : data_ptr->m_properties) {
                 auto [it, fresh] =
                     population.m_fields.emplace(property.m_key, definitions.m_properties.size());
@@ -153,8 +155,8 @@ class CUnknownPopulationBuilder {
         return populations;
     }
     static void attachMetadata(Populations& populations, const CFormat& f, const CContext& c,
-                                const memory::Vector<memory::String>& required_class,
-                                ClassDefinitions& m_unknown_classes) {
+                               const memory::Vector<memory::String>& required_class,
+                               ClassDefinitions& m_unknown_classes) {
         // A format may have captured its descriptor metadata separately from
         // object bodies. Retain raw samples and validate the known keys without
         // publishing authoritative definitions or inventing absent defaults.
@@ -170,14 +172,15 @@ class CUnknownPopulationBuilder {
                 m_unknown_classes.push_back(population.m_pUnknown);
             }
             for (auto& property : definition.m_properties) {
-                property.m_metadata = recover_metadata(definition, &property, f, c, metadata_budget);
+                property.m_metadata =
+                    recover_metadata(definition, &property, f, c, metadata_budget);
                 account_metadata(property.m_missingRequiredMetadata, property.m_metadata);
             }
         }
     }
     static void proveProperty(CUnknownPropertySet& definitions, CUnknownProperty& property,
-                               const memory::Vector<CGenericProperty*>& samples, const CFormat& f,
-                               const CContext& c, const CContext& probe) {
+                              const memory::Vector<CGenericProperty*>& samples, const CFormat& f,
+                              const CContext& c, const CContext& probe) {
         auto candidates = c.m_unknownPropertyCandidates(definitions, property, f);
         if (candidates.size() > c.m_maxCollection)
             throw CError("unknown property candidate limit exceeded");
@@ -215,8 +218,8 @@ class CUnknownPopulationBuilder {
         for (auto& population : populations) {
             auto& definitions = *population.m_pDefinitions;
             for (std::size_t i = 0; i < definitions.m_properties.size(); ++i)
-                proveProperty(definitions, definitions.m_properties[i], population.m_samples[i], f, c,
-                               probe);
+                proveProperty(definitions, definitions.m_properties[i], population.m_samples[i], f,
+                              c, probe);
         }
     }
     static void publishDefinitions(const Populations& populations) {
@@ -251,7 +254,7 @@ public:
                          [](const auto& node) { return node->genericData(); }))
             return;
         const bool infer_bool = c.m_unknownPropertyCandidates && f.m_pCompleteGenericValue &&
-                           f.m_pCandidateValueEquivalent;
+                                f.m_pCandidateValueEquivalent;
         memory::Vector<memory::String> required_class, required_property;
         for (auto& definition : metadata_schema().definitions()) {
             if (!definition.m_bRequired)

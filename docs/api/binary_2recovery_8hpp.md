@@ -12,7 +12,7 @@ Retained dictionary evidence and conservative opaque-replay eligibility.
 
 ## Related declarations
 
-- Class: [`lo6rs::serialization::binary_detail::RecoveryProvenance`](structlo6rs_1_1serialization_1_1binary__detail_1_1_recovery_provenance.md)
+- Class: [`lo6rs::serialization::binary_detail::CRecoveryProvenance`](structlo6rs_1_1serialization_1_1binary__detail_1_1_c_recovery_provenance.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
 - Namespace: [`lo6rs::serialization::binary_detail`](namespacelo6rs_1_1serialization_1_1binary__detail.md)

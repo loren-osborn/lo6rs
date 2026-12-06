@@ -21,12 +21,12 @@ lo6rs::CString::CString()=default
 
 Source: [`include/lo6rs/cstring.hpp:11`](../../include/lo6rs/cstring.hpp#L11)
 
-<a name="classlo6rs_1_1_c_string_1a1478aa3da9359c3d4a6f3927e2430e24"></a>
+<a name="classlo6rs_1_1_c_string_1a6b9ab11f47d05b884914371b38f512d6"></a>
 
 ### CString
 
 ```cpp
-lo6rs::CString::CString(const char *value)
+lo6rs::CString::CString(const char *value_ptr)
 ```
 
 Source: [`include/lo6rs/cstring.hpp:12`](../../include/lo6rs/cstring.hpp#L12)

@@ -2,20 +2,20 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define LO6RS_TEST_THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                     \
     do {                                                                                           \
-        bool caught_bool = false;                                                                       \
+        bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught_bool = true;                                                                         \
+            caught_bool = true;                                                                    \
         }                                                                                          \
-        if (!caught_bool)                                                                               \
+        if (!caught_bool)                                                                          \
             throw std::runtime_error("expected exception: " #__VA_ARGS__);                         \
     } while (false)
 struct CBehavior : CObject {
@@ -47,15 +47,17 @@ struct CMixedWorld : CObject {
     LO6RS_DECLARE_CLASS(CMixedWorld, CObject);
 };
 LO6RS_REGISTER_UNKNOWN(CBehavior, CUnknownBehavior)
-LO6RS_BEGIN_CLASS_NAMED(CBehavior, "Behavior", "Behavior") LO6RS_PROPERTY_NAMED(m_rank, "rank", "Rank", integer_type<int>());
+LO6RS_BEGIN_CLASS_NAMED(CBehavior, "Behavior", "Behavior")
+LO6RS_PROPERTY_NAMED(m_rank, "rank", "Rank", integer_type<int>());
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS_NAMED(CUnknownBehavior, "UnknownBehavior", "Unknown Behavior")
 LO6RS_END_CLASS()
-LO6RS_BEGIN_CLASS_NAMED(CKnownBehavior, "KnownBehavior", "Known Behavior") LO6RS_PROPERTY_NAMED(m_label, "label", "Label", string_type());
+LO6RS_BEGIN_CLASS_NAMED(CKnownBehavior, "KnownBehavior", "Known Behavior")
+LO6RS_PROPERTY_NAMED(m_label, "label", "Label", string_type());
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS_NAMED(CWorld, "World", "World")
 LO6RS_PROPERTY_NAMED(m_behaviors, "behaviors", "Behaviors",
-               sequence_type<std::shared_ptr<CBehavior>>(shared_object_type<CBehavior>()));
+                     sequence_type<std::shared_ptr<CBehavior>>(shared_object_type<CBehavior>()));
 LO6RS_PROPERTY_NAMED(m_pAlias, "alias", "Alias", shared_object_type<CBehavior>());
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS_NAMED(CMixedWorld, "MixedWorld", "Mixed world")
@@ -86,7 +88,8 @@ int main() {
         auto p_ptr = std::dynamic_pointer_cast<CUnknownBehavior>(world.m_pAlias);
         LO6RS_TEST_CHECK(p_ptr && p_ptr->m_rank == 7 && p_ptr->score() == -1);
         LO6RS_TEST_CHECK(world.m_behaviors[0] == p_ptr && world.m_behaviors[1] == p_ptr);
-        LO6RS_TEST_CHECK(p_ptr->genericProperties().size() == 1 && p_ptr->genericProperties()[0].m_key == "Label");
+        LO6RS_TEST_CHECK(p_ptr->genericProperties().size() == 1 &&
+                         p_ptr->genericProperties()[0].m_key == "Label");
         LO6RS_TEST_CHECK(p_ptr->genericData()->m_unknownClassName == "Future Behavior");
         std::stringstream round;
         write_graph(round, graph, format<CLegacyText>(), preserve);
@@ -127,15 +130,16 @@ int main() {
         edit.select(*p_ptr);
         edit.eraseGeneric("Label");
         LO6RS_TEST_CHECK(p_ptr->genericProperties().empty() &&
-              p_ptr->genericData()->m_unknownClassName == "Future Behavior");
+                         p_ptr->genericData()->m_unknownClassName == "Future Behavior");
         edit.addGenericText("New field", "[1; 7;]");
         std::stringstream changed;
         write_graph(changed, graph, format<CLegacyText>(), specific);
         auto changed_graph = read_graph(changed, format<CLegacyText>(), specific);
         auto changed_p_ptr = dynamic_cast<CWorld&>(changed_graph.root()).m_pAlias;
         LO6RS_TEST_CHECK(changed_p_ptr->genericProperties().size() == 1 &&
-              changed_p_ptr->genericProperties()[0].m_key == "New field");
-        LO6RS_TEST_CHECK(edit.undo() && edit.undo() && p_ptr->genericProperties()[0].m_key == "Label");
+                         changed_p_ptr->genericProperties()[0].m_key == "New field");
+        LO6RS_TEST_CHECK(edit.undo() && edit.undo() &&
+                         p_ptr->genericProperties()[0].m_key == "Label");
         // A missing specialization in an owning tree has no graph identities.
         const std::string tree_text = R"("World" {
     "Behaviors" = [
@@ -176,19 +180,23 @@ int main() {
         LO6RS_TEST_CHECK(calls == 1 && recovered.m_behaviors.size() == 2 && !recovered.m_pAlias);
         auto first_ptr = std::dynamic_pointer_cast<CUnknownBehavior>(recovered.m_behaviors[0]);
         auto second_ptr = std::dynamic_pointer_cast<CUnknownBehavior>(recovered.m_behaviors[1]);
-        LO6RS_TEST_CHECK(first_ptr && second_ptr && first_ptr->m_rank == 7 && second_ptr->m_rank == 1);
+        LO6RS_TEST_CHECK(first_ptr && second_ptr && first_ptr->m_rank == 7 &&
+                         second_ptr->m_rank == 1);
         auto data_ptr = first_ptr->genericData();
         LO6RS_TEST_CHECK(data_ptr && data_ptr->m_unknownClassName == "Missing" &&
-              data_ptr->m_pUnknownBase == &CBehavior::staticClassInfo());
-        LO6RS_TEST_CHECK(data_ptr->m_pUnknownClass && data_ptr->m_pUnknownClass == second_ptr->genericData()->m_pUnknownClass);
+                         data_ptr->m_pUnknownBase == &CBehavior::staticClassInfo());
+        LO6RS_TEST_CHECK(data_ptr->m_pUnknownClass &&
+                         data_ptr->m_pUnknownClass == second_ptr->genericData()->m_pUnknownClass);
         LO6RS_TEST_CHECK(data_ptr->m_pUnknownDefinitions->m_instanceCount == 2);
         LO6RS_TEST_CHECK(data_ptr->m_pUnknownDefinitions->find("Weight")->m_observedInstances == 2);
-        LO6RS_TEST_CHECK(first_ptr->genericProperties()[0].m_pPromoted && second_ptr->genericProperties()[0].m_pPromoted);
+        LO6RS_TEST_CHECK(first_ptr->genericProperties()[0].m_pPromoted &&
+                         second_ptr->genericProperties()[0].m_pPromoted);
         LO6RS_TEST_CHECK(write_nested(*tree_ptr, tree_policy) == tree_text);
         LO6RS_TEST_THROWS(write_nested(*tree_ptr, strict));
         auto next_ptr = read_nested(tree_policy, tree_text);
-        LO6RS_TEST_CHECK(dynamic_cast<CWorld&>(*next_ptr).m_behaviors[0]->genericData()->m_pUnknownClass !=
-              data_ptr->m_pUnknownClass);
+        LO6RS_TEST_CHECK(
+            dynamic_cast<CWorld&>(*next_ptr).m_behaviors[0]->genericData()->m_pUnknownClass !=
+            data_ptr->m_pUnknownClass);
         CContext tree_denied = tree_policy;
         tree_denied.m_allowGraphClass = [](auto&) { return true; };
         LO6RS_TEST_THROWS(read_nested(tree_denied, tree_text));
@@ -198,7 +206,8 @@ int main() {
         tree_denied.m_allowUnknownGraphClass = [](auto name, auto& base) {
             return name == "Missing" && &base == &CBehavior::staticClassInfo();
         };
-        LO6RS_TEST_CHECK(write_nested(*read_nested(tree_denied, tree_text), tree_denied) == tree_text);
+        LO6RS_TEST_CHECK(write_nested(*read_nested(tree_denied, tree_text), tree_denied) ==
+                         tree_text);
         std::istringstream tree_root(R"("Missing" { "Rank" = 5; })");
         auto recovered_root_ptr =
             read_tree(tree_root, format<CText>(), tree_policy, CBehavior::staticClassInfo());
@@ -208,7 +217,8 @@ int main() {
         LO6RS_TEST_CHECK(cross.str().empty());
         for (std::size_t prefix_length = 0; prefix_length <= tree_text.find_last_of('}');
              ++prefix_length)
-            LO6RS_TEST_THROWS(read_nested(tree_policy, std::string_view(tree_text).substr(0, prefix_length)));
+            LO6RS_TEST_THROWS(
+                read_nested(tree_policy, std::string_view(tree_text).substr(0, prefix_length)));
         const std::string mixed = R"("Mixed world" {
     "Broad" = "Missing" {
         "Weight" = 3;
@@ -218,7 +228,8 @@ int main() {
     };
 }
 )";
-        LO6RS_TEST_CHECK(dynamic_cast<CMixedWorld&>(*read_nested(tree_policy, mixed)).m_pNarrow->m_rank == 8);
+        LO6RS_TEST_CHECK(
+            dynamic_cast<CMixedWorld&>(*read_nested(tree_policy, mixed)).m_pNarrow->m_rank == 8);
         CContext hint = tree_policy;
         hint.m_unknownBaseFor = [](auto) { return &CBehavior::staticClassInfo(); };
         auto mixed_owner_ptr = read_nested(hint, mixed);
@@ -226,7 +237,7 @@ int main() {
         LO6RS_TEST_CHECK(dynamic_cast<CUnknownBehavior*>(mixed_world.m_pBroad.get()));
         LO6RS_TEST_CHECK(mixed_world.m_pNarrow->m_rank == 8);
         LO6RS_TEST_CHECK(mixed_world.m_pBroad->genericData()->m_pUnknownClass ==
-              mixed_world.m_pNarrow->genericData()->m_pUnknownClass);
+                         mixed_world.m_pNarrow->genericData()->m_pUnknownClass);
         LO6RS_TEST_CHECK(write_nested(mixed_world, hint) == mixed);
         hint.m_unknownBaseFor = [](auto) { return &CObject::staticClassInfo(); };
         LO6RS_TEST_THROWS(read_nested(hint, mixed));
@@ -240,8 +251,8 @@ int main() {
         std::istringstream bounded(forest + "tail");
         auto roots = read_tree_section(bounded, forest.size(), format<CText>(), tree_policy,
                                        CBehavior::staticClassInfo());
-        LO6RS_TEST_CHECK(roots.size() == 2 &&
-              roots[0]->genericData()->m_pUnknownClass == roots[1]->genericData()->m_pUnknownClass);
+        LO6RS_TEST_CHECK(roots.size() == 2 && roots[0]->genericData()->m_pUnknownClass ==
+                                                  roots[1]->genericData()->m_pUnknownClass);
         LO6RS_TEST_CHECK(roots[0]->genericData()->m_pUnknownDefinitions->m_instanceCount == 2);
         LO6RS_TEST_CHECK(std::string(std::istreambuf_iterator<char>(bounded), {}) == "tail");
         const CObject* root_ptrs[] = {roots[0].get(), roots[1].get()};
@@ -266,7 +277,9 @@ int main() {
         auto known_recovered_ptr = read_nested(field_policy, known_tree);
         LO6RS_TEST_CHECK(dynamic_cast<CKnownBehavior&>(*known_recovered_ptr).m_rank == 7);
         LO6RS_TEST_CHECK(!known_recovered_ptr->genericData()->m_pUnknownClass);
-        LO6RS_TEST_CHECK(known_recovered_ptr->genericData()->m_pUnknownDefinitions->find("Extra")->m_pSuggestedType);
+        LO6RS_TEST_CHECK(known_recovered_ptr->genericData()
+                             ->m_pUnknownDefinitions->find("Extra")
+                             ->m_pSuggestedType);
         LO6RS_TEST_CHECK(write_nested(*known_recovered_ptr, field_policy) == known_tree);
         std::istringstream known_graph(R"("Known Behavior" 0x00000001 {
             "Rank" = 7; "Label" = "future"; "Extra" = 0012;

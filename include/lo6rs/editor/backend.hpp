@@ -23,7 +23,7 @@ public:
         return std::nullopt;
     }
     virtual std::optional<std::string> promptInferred(const CReflectedPropertyView&,
-                                                       std::string_view) {
+                                                      std::string_view) {
         return std::nullopt;
     }
 };

@@ -5,7 +5,7 @@
 
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
@@ -20,8 +20,9 @@ struct CTraversalNode : CObject {
 };
 LO6RS_BEGIN_CLASS_NAMED(CTraversalNode, "TraversalNode", "Traversal Node")
 LO6RS_PROPERTY_NAMED(m_value, "value", "Value", integer_type<int>());
-LO6RS_PROPERTY_NAMED(m_children, "children", "Children",
-               sequence_type<std::shared_ptr<CTraversalNode>>(shared_object_type<CTraversalNode>()));
+LO6RS_PROPERTY_NAMED(
+    m_children, "children", "Children",
+    sequence_type<std::shared_ptr<CTraversalNode>>(shared_object_type<CTraversalNode>()));
 LO6RS_PROPERTY_NAMED(m_pBorrowed, "borrowed", "Borrowed", object_pointer_type<CTraversalNode>());
 LO6RS_PROPERTY_NAMED(m_pWeak, "weak", "Weak", weak_object_type<CTraversalNode>());
 LO6RS_END_CLASS()
@@ -103,7 +104,8 @@ void check_topologies(const CFormat& f) {
     LO6RS_TEST_CHECK(r.m_children[0]->m_value == r.m_children[2]->m_value);
     LO6RS_TEST_CHECK(r.m_pBorrowed == r.m_children[2].get() && r.m_pWeak.lock() == r.m_children[0]);
     LO6RS_TEST_CHECK(r.m_children[0]->m_pBorrowed == &r);
-    LO6RS_TEST_CHECK(graph.identity(0) != graph.identity(1) && graph.identity(1) != graph.identity(2));
+    LO6RS_TEST_CHECK(graph.identity(0) != graph.identity(1) &&
+                     graph.identity(1) != graph.identity(2));
     std::ostringstream again;
     write_graph(again, graph, f);
     LO6RS_TEST_CHECK(again.str() == out.str());
@@ -130,7 +132,8 @@ void check_topologies(const CFormat& f) {
     write_tree(tree, root, f);
     auto copy_ptr = read_tree(tree, f);
     auto& t = dynamic_cast<CTraversalNode&>(*copy_ptr);
-    LO6RS_TEST_CHECK(t.m_children.size() == 3 && t.m_children[0] != t.m_children[1] && !t.m_children[2]);
+    LO6RS_TEST_CHECK(t.m_children.size() == 3 && t.m_children[0] != t.m_children[1] &&
+                     !t.m_children[2]);
     LO6RS_TEST_CHECK(t.m_children[0]->m_value == t.m_children[1]->m_value && t.m_pWeak.expired());
     const CObject* roots[]{&root, a_ptr.get()};
     bool rejected_bool = false;
@@ -172,13 +175,17 @@ template <class F> void check_direct_bindings() {
     auto raw = token("stack");
     LO6RS_TEST_CHECK((CCodec<CTraversalNode*, F>::read(raw, context) == &stack));
     auto shared = token("shared");
-    LO6RS_TEST_CHECK((CCodec<std::shared_ptr<CTraversalNode>, F>::read(shared, context) == target_ptr));
+    LO6RS_TEST_CHECK(
+        (CCodec<std::shared_ptr<CTraversalNode>, F>::read(shared, context) == target_ptr));
     auto weak = token("shared");
-    LO6RS_TEST_CHECK((CCodec<std::weak_ptr<CTraversalNode>, F>::read(weak, context).lock() == target_ptr));
+    LO6RS_TEST_CHECK(
+        (CCodec<std::weak_ptr<CTraversalNode>, F>::read(weak, context).lock() == target_ptr));
     auto const_raw = token("const");
-    LO6RS_TEST_CHECK((CCodec<const CTraversalNode*, F>::read(const_raw, readonly) == target_ptr.get()));
+    LO6RS_TEST_CHECK(
+        (CCodec<const CTraversalNode*, F>::read(const_raw, readonly) == target_ptr.get()));
     auto const_shared = token("const");
-    LO6RS_TEST_CHECK((CCodec<std::shared_ptr<const CTraversalNode>, F>::read(const_shared, readonly) == target_ptr));
+    LO6RS_TEST_CHECK((CCodec<std::shared_ptr<const CTraversalNode>, F>::read(
+                          const_shared, readonly) == target_ptr));
     auto wrong_const = token("const");
     rejects([&] { (void)CCodec<CTraversalNode*, F>::read(wrong_const, readonly); });
     auto wrong_owner = token("stack");
@@ -203,11 +210,14 @@ void check_nonowning_first(const CFormat& f) {
             auto graph = read_graph(bytes, f);
             LO6RS_TEST_CHECK(graph.size() == 2);
             copy_ptr = std::dynamic_pointer_cast<CNonOwningFirst>(graph.sharedRoot());
-            LO6RS_TEST_CHECK(copy_ptr && copy_ptr->m_pOwned && copy_ptr->m_pWeak.lock() == copy_ptr->m_pOwned);
-            LO6RS_TEST_CHECK(copy_ptr->m_pBorrowed == (root.m_pBorrowed ? copy_ptr->m_pOwned.get() : nullptr));
+            LO6RS_TEST_CHECK(copy_ptr && copy_ptr->m_pOwned &&
+                             copy_ptr->m_pWeak.lock() == copy_ptr->m_pOwned);
+            LO6RS_TEST_CHECK(copy_ptr->m_pBorrowed ==
+                             (root.m_pBorrowed ? copy_ptr->m_pOwned.get() : nullptr));
             LO6RS_TEST_CHECK(copy_ptr->m_pOwned == graph.sharedAt(1));
         }
-        LO6RS_TEST_CHECK(copy_ptr->m_pWeak.lock() == copy_ptr->m_pOwned); // ownership survives the document
+        LO6RS_TEST_CHECK(copy_ptr->m_pWeak.lock() ==
+                         copy_ptr->m_pOwned); // ownership survives the document
         copy_ptr->m_pBorrowed = nullptr;
         copy_ptr->m_pOwned.reset();
         LO6RS_TEST_CHECK(copy_ptr->m_pWeak.expired());
@@ -220,7 +230,8 @@ void check_nonowning_first(const CFormat& f) {
     {
         auto graph = read_graph(bytes, f);
         copy_ptr = std::dynamic_pointer_cast<CNonOwningFirst>(graph.sharedRoot());
-        LO6RS_TEST_CHECK(copy_ptr && !copy_ptr->m_pOwned && copy_ptr->m_pWeak.lock() == graph.sharedAt(1));
+        LO6RS_TEST_CHECK(copy_ptr && !copy_ptr->m_pOwned &&
+                         copy_ptr->m_pWeak.lock() == graph.sharedAt(1));
     }
     LO6RS_TEST_CHECK(copy_ptr->m_pWeak.expired()); // the graph population was its only owner
 }

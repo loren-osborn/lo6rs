@@ -12,9 +12,9 @@ Engine-neutral values and session-local borrowed identity tokens.
 
 ## Related declarations
 
-- Class: [`lo6rs::scripting::ObjectToken`](structlo6rs_1_1scripting_1_1_object_token.md)
-- Class: [`lo6rs::scripting::ListToken`](structlo6rs_1_1scripting_1_1_list_token.md)
-- Class: [`lo6rs::scripting::Value`](structlo6rs_1_1scripting_1_1_value.md)
-- Class: [`lo6rs::scripting::Description`](structlo6rs_1_1scripting_1_1_description.md)
+- Class: [`lo6rs::scripting::CObjectToken`](structlo6rs_1_1scripting_1_1_c_object_token.md)
+- Class: [`lo6rs::scripting::CListToken`](structlo6rs_1_1scripting_1_1_c_list_token.md)
+- Class: [`lo6rs::scripting::CValue`](structlo6rs_1_1scripting_1_1_c_value.md)
+- Class: [`lo6rs::scripting::CDescription`](structlo6rs_1_1scripting_1_1_c_description.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::scripting`](namespacelo6rs_1_1scripting.md)

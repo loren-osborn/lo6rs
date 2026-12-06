@@ -11,6 +11,6 @@ Source: [`include/ilcpl/type_identity.hpp`](../../include/ilcpl/type_identity.hp
 
 ## Related declarations
 
-- Class: [`ilcpl::TypeId`](classilcpl_1_1_type_id.md)
+- Class: [`ilcpl::CTypeId`](classilcpl_1_1_c_type_id.md)
 - Namespace: [`ilcpl`](namespaceilcpl.md)
 - Namespace: [`ilcpl::detail`](namespaceilcpl_1_1detail.md)

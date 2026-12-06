@@ -18,10 +18,11 @@ inline void check(napi_env env_ptr, napi_status status) {
             // Error conversion may itself run trusted JavaScript. Never leave
             // a second pending exception crossing a native API boundary.
             if (napi_coerce_to_string(env_ptr, exception_ptr, &message_ptr) == napi_ok &&
-                napi_get_value_string_utf8(env_ptr, message_ptr, nullptr, 0, &n) == napi_ok && n <= 65536) {
+                napi_get_value_string_utf8(env_ptr, message_ptr, nullptr, 0, &n) == napi_ok &&
+                n <= 65536) {
                 std::string text(n + 1, '\0');
-                if (napi_get_value_string_utf8(env_ptr, message_ptr, text.data(), text.size(), &n) ==
-                    napi_ok) {
+                if (napi_get_value_string_utf8(env_ptr, message_ptr, text.data(), text.size(),
+                                               &n) == napi_ok) {
                     text.resize(n);
                     throw std::runtime_error(text);
                 }

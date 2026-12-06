@@ -45,10 +45,10 @@ struct CWall : CTerrain {
                             [&](const auto& ref) { return ref.index() == type.index(); }));
     }
     char glyph() const override {
-        return !solid()                                    ? '.'
-               : m_wallType && m_wallType->m_bDestructible      ? '%'
+        return !solid()                                        ? '.'
+               : m_wallType && m_wallType->m_bDestructible     ? '%'
                : m_wallType && !m_wallType->m_passable.empty() ? '='
-                                                           : '#';
+                                                               : '#';
     }
     LO6RS_DECLARE_CLASS(CWall, CTerrain);
 };
@@ -74,9 +74,11 @@ struct CFertilityZone : CTerrain {
         for (std::size_t i = 0, j = m_vertices.size() - 1; i < m_vertices.size(); j = i++) {
             const auto& a = m_vertices[j];
             const auto& b = m_vertices[i];
-            const auto cross = (b.m_x - a.m_x) * (point.m_y - a.m_y) - (b.m_y - a.m_y) * (point.m_x - a.m_x);
-            if (cross == 0 && point.m_x >= std::min(a.m_x, b.m_x) && point.m_x <= std::max(a.m_x, b.m_x) &&
-                point.m_y >= std::min(a.m_y, b.m_y) && point.m_y <= std::max(a.m_y, b.m_y))
+            const auto cross =
+                (b.m_x - a.m_x) * (point.m_y - a.m_y) - (b.m_y - a.m_y) * (point.m_x - a.m_x);
+            if (cross == 0 && point.m_x >= std::min(a.m_x, b.m_x) &&
+                point.m_x <= std::max(a.m_x, b.m_x) && point.m_y >= std::min(a.m_y, b.m_y) &&
+                point.m_y <= std::max(a.m_y, b.m_y))
                 return true;
             if ((a.m_y > point.m_y) != (b.m_y > point.m_y) && ((cross > 0) == (b.m_y > a.m_y)))
                 inside_bool = !inside_bool;

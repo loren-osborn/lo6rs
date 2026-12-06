@@ -3,20 +3,20 @@
 #include <random>
 using namespace lo6rs;
 using namespace lo6rs::resources;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define LO6RS_TEST_THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                     \
     do {                                                                                           \
-        bool caught_bool = false;                                                                       \
+        bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught_bool = true;                                                                         \
+            caught_bool = true;                                                                    \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught_bool);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
 struct CTag {
     using Dependencies = CDependencies<>;
@@ -33,7 +33,7 @@ int main() {
         auto add = [&] {
             auto n = std::to_string(expected.size());
             LO6RS_TEST_CHECK(list.append({n, n}, [] { return std::make_unique<int>(42); }) ==
-                  static_cast<int>(expected.size()));
+                             static_cast<int>(expected.size()));
             expected.push_back({});
         };
         for (int i = 0; i < 25; ++i)

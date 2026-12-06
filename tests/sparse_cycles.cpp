@@ -2,20 +2,20 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::resources;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define LO6RS_TEST_THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                     \
     do {                                                                                           \
-        bool caught_bool = false;                                                                       \
+        bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught_bool = true;                                                                         \
+            caught_bool = true;                                                                    \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught_bool);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
 struct CTag {
     using Dependencies = CDependencies<>;
@@ -69,10 +69,12 @@ int main() {
         }
         g_bBadEdges = true;
         LO6RS_TEST_THROWS(l.purge());
-        LO6RS_TEST_CHECK(l.residentCount() == 2 && l.count(0) == 1 && l.count(1) == 1 && l.count(2) == 1);
+        LO6RS_TEST_CHECK(l.residentCount() == 2 && l.count(0) == 1 && l.count(1) == 1 &&
+                         l.count(2) == 1);
         g_bBadEdges = false;
         g_visits = 0;
-        LO6RS_TEST_CHECK(l.purge() == 2 && g_visits == 2 && l.residentCount() == 0 && l.count(2) == 0);
+        LO6RS_TEST_CHECK(l.purge() == 2 && g_visits == 2 && l.residentCount() == 0 &&
+                         l.count(2) == 0);
         l.preload(9999);
         LO6RS_TEST_CHECK(l.residentCount() == 1);
         l.erase(9999);
@@ -85,7 +87,8 @@ int main() {
             return p_ptr;
         });
         LO6RS_TEST_THROWS(l.preload(broken));
-        LO6RS_TEST_CHECK(l.residentCount() == 1 && l.resident(2) && !l.resident(broken) && l.count(2) == 0);
+        LO6RS_TEST_CHECK(l.residentCount() == 1 && l.resident(2) && !l.resident(broken) &&
+                         l.count(2) == 0);
         LO6RS_TEST_CHECK(l.purge() == 1);
         std::cout << "sparse cycles PASS\n";
     } catch (const std::exception& e) {

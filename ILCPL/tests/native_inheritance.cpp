@@ -7,7 +7,7 @@
 #error The no-runtime test must be compiled without RTTI or C++ exceptions.
 #endif
 #endif
-#define ILCPL_TEST_CHECK(...)                                                                                 \
+#define ILCPL_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__)) {                                                                      \
             std::fprintf(stderr, "inheritance check failed at %d: %s\n", __LINE__, #__VA_ARGS__);  \
@@ -92,20 +92,22 @@ int main() {
     ILCPL_TEST_CHECK(!derived.get<CBase>() && !derived.getCompatible<CBase>());
     const auto getter = CMethod::bind<&CBase::read>(types);
     const auto setter = CMethod::bind<&CBase::write>(types);
-    ILCPL_TEST_CHECK(getter.invoke(objects, derived, {}).m_error == InvocationError::INVALID_RECEIVER);
+    ILCPL_TEST_CHECK(getter.invoke(objects, derived, {}).m_error ==
+                     InvocationError::INVALID_RECEIVER);
     objects.registerBase<CDerived, CBase>();
     objects.registerBase<CDerived, CBase>();
-    ILCPL_TEST_CHECK(!derived.get<CBase>() &&
-          derived.getCompatible<CBase>() == static_cast<CBase*>(derived.get<CDerived>()));
+    ILCPL_TEST_CHECK(!derived.get<CBase>() && derived.getCompatible<CBase>() ==
+                                                  static_cast<CBase*>(derived.get<CDerived>()));
     ILCPL_TEST_CHECK(derived.asConst().getCompatible<const CBase>() ==
-          static_cast<const CBase*>(derived.get<CDerived>()));
+                     static_cast<const CBase*>(derived.get<CDerived>()));
     ILCPL_TEST_CHECK(!derived.asConst().getCompatible<CBase>());
     ILCPL_TEST_CHECK(result_int(getter.invoke(objects, derived, {})) == 7);
     const std::array<BoundaryValue, 1> arg{CNumber{std::int64_t{9}, {}}};
     ILCPL_TEST_CHECK(setter.invoke(objects, derived, arg));
-    ILCPL_TEST_CHECK(derived.get<CDerived>()->m_value == 9 && derived.get<CDerived>()->m_prefix == 3);
+    ILCPL_TEST_CHECK(derived.get<CDerived>()->m_value == 9 &&
+                     derived.get<CDerived>()->m_prefix == 3);
     ILCPL_TEST_CHECK(setter.invoke(objects, derived.asConst(), arg).m_error ==
-          InvocationError::INVALID_RECEIVER);
+                     InvocationError::INVALID_RECEIVER);
     const auto read = CMethod::bind<&CConsumer::read>(types);
     const auto ptr = CMethod::bind<&CConsumer::ptr>(types);
     const auto change = CMethod::bind<&CConsumer::change>(types);
@@ -113,10 +115,12 @@ int main() {
     const std::array<BoundaryValue, 1> object_arg{derived};
     ILCPL_TEST_CHECK(result_int(read.invoke(objects, consumer, object_arg)) == 9);
     ILCPL_TEST_CHECK(result_int(ptr.invoke(objects, consumer, object_arg)) == 9);
-    ILCPL_TEST_CHECK(result_int(ptr.invoke(objects, consumer, std::array<BoundaryValue, 1>{CNull{}})) == -1);
+    ILCPL_TEST_CHECK(
+        result_int(ptr.invoke(objects, consumer, std::array<BoundaryValue, 1>{CNull{}})) == -1);
     ILCPL_TEST_CHECK(change.invoke(objects, consumer, object_arg));
     ILCPL_TEST_CHECK(derived.get<CDerived>()->m_value == 14);
-    ILCPL_TEST_CHECK(!change.invoke(objects, consumer, std::array<BoundaryValue, 1>{derived.asConst()}));
+    ILCPL_TEST_CHECK(
+        !change.invoke(objects, consumer, std::array<BoundaryValue, 1>{derived.asConst()}));
     ILCPL_TEST_CHECK(result_int(by_value.invoke(objects, consumer, object_arg)) == 99);
     ILCPL_TEST_CHECK(derived.get<CDerived>()->m_value == 14);
     const std::array<CMethodCandidate, 2> overloads{
@@ -124,28 +128,33 @@ int main() {
              types)},
          {CMethod::bind<static_cast<int (CConsumer::*)(const CDerived&) const>(&CConsumer::choose)>(
              types)}}};
-    ILCPL_TEST_CHECK(result_int(invoke_method(objects, consumer, overloads, object_arg).m_invocation) == 2);
+    ILCPL_TEST_CHECK(
+        result_int(invoke_method(objects, consumer, overloads, object_arg).m_invocation) == 2);
     const std::array<CMethodCandidate, 2> qualification{
         {{CMethod::bind<static_cast<int (CConsumer::*)(CBase&) const>(&CConsumer::qualify)>(types)},
          {CMethod::bind<static_cast<int (CConsumer::*)(const CBase&) const>(&CConsumer::qualify)>(
              types)}}};
-    ILCPL_TEST_CHECK(result_int(invoke_method(objects, consumer, qualification, object_arg).m_invocation) == 3);
+    ILCPL_TEST_CHECK(
+        result_int(invoke_method(objects, consumer, qualification, object_arg).m_invocation) == 3);
     ILCPL_TEST_CHECK(result_int(invoke_method(objects, consumer, qualification,
-                                   std::array<BoundaryValue, 1>{derived.asConst()})
-                         .m_invocation) == 4);
+                                              std::array<BoundaryValue, 1>{derived.asConst()})
+                                    .m_invocation) == 4);
     const std::array<CMethodCandidate, 2> receivers{
         {{CMethod::bind<static_cast<int (CBase::*)()>(&CBase::access)>(types)},
          {CMethod::bind<static_cast<int (CBase::*)() const>(&CBase::access)>(types)}}};
     ILCPL_TEST_CHECK(result_int(invoke_method(objects, derived, receivers, {}).m_invocation) == 1);
-    ILCPL_TEST_CHECK(result_int(invoke_method(objects, derived.asConst(), receivers, {}).m_invocation) == 2);
+    ILCPL_TEST_CHECK(
+        result_int(invoke_method(objects, derived.asConst(), receivers, {}).m_invocation) == 2);
     const auto constructed =
         CConstructor::bind<CConstructed, const CBase&>(types).invoke(objects, object_arg);
     ILCPL_TEST_CHECK(constructed &&
-          std::get<CObjectHandle>(*constructed.m_value).get<CConstructed>()->m_value == 14);
+                     std::get<CObjectHandle>(*constructed.m_value).get<CConstructed>()->m_value ==
+                         14);
     auto base = objects.make<CBase>();
     ILCPL_TEST_CHECK(!base.getCompatible<CDerived>());
-    ILCPL_TEST_CHECK(result_int(invoke_method(objects, consumer, overloads, std::array<BoundaryValue, 1>{base})
-                         .m_invocation) == 1);
+    ILCPL_TEST_CHECK(
+        result_int(invoke_method(objects, consumer, overloads, std::array<BoundaryValue, 1>{base})
+                       .m_invocation) == 1);
     const std::array<CNamedProperty, 1> properties{{{"value", getter, setter}}};
     const std::array<CMethodCandidate, 1> methods{{{getter}}};
     const std::array<CNamedMethod, 1> groups{{{"read", methods}}};
@@ -156,13 +165,15 @@ int main() {
     ILCPL_TEST_CHECK(result_int(descriptor->invoke(objects, derived, "read", {})) == 9);
     auto virt = objects.make<CVirtualDerived>();
     objects.registerBase<CVirtualDerived, CBase>();
-    ILCPL_TEST_CHECK(virt.getCompatible<CBase>() == static_cast<CBase*>(virt.get<CVirtualDerived>()));
+    ILCPL_TEST_CHECK(virt.getCompatible<CBase>() ==
+                     static_cast<CBase*>(virt.get<CVirtualDerived>()));
     ILCPL_TEST_CHECK(result_int(getter.invoke(objects, virt, {})) == 7);
     auto further = objects.make<CFurther>();
     objects.registerBase<CFurther, CDerived>();
     ILCPL_TEST_CHECK(further.getCompatible<CDerived>() && !further.getCompatible<CBase>());
     objects.registerBase<CFurther, CBase>();
-    ILCPL_TEST_CHECK(further.getCompatible<CBase>() == static_cast<CBase*>(further.get<CFurther>()));
+    ILCPL_TEST_CHECK(further.getCompatible<CBase>() ==
+                     static_cast<CBase*>(further.get<CFurther>()));
     CObjectRegistry separate;
     auto foreign = separate.make<CDerived>();
     ILCPL_TEST_CHECK(!foreign.getCompatible<CBase>());

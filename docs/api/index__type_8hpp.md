@@ -12,6 +12,6 @@ Reflected retaining resource-index descriptor.
 
 ## Related declarations
 
-- Class: [`lo6rs::resources::ResourceIndexType`](classlo6rs_1_1resources_1_1_resource_index_type.md)
+- Class: [`lo6rs::resources::CResourceIndexType`](classlo6rs_1_1resources_1_1_c_resource_index_type.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::resources`](namespacelo6rs_1_1resources.md)

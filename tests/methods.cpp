@@ -1,20 +1,20 @@
 #include <lo6rs/serialization.hpp>
 #include <iostream>
 using namespace lo6rs;
-#define LO6RS_TEST_CHECK(x)                                                                                   \
+#define LO6RS_TEST_CHECK(x)                                                                        \
     do {                                                                                           \
         if (!(x))                                                                                  \
             throw std::runtime_error(#x);                                                          \
     } while (false)
-#define LO6RS_TEST_THROWS(x)                                                                                  \
+#define LO6RS_TEST_THROWS(x)                                                                       \
     do {                                                                                           \
-        bool caught_bool = false;                                                                       \
+        bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(x);                                                                             \
         } catch (const std::exception&) {                                                          \
-            caught_bool = true;                                                                         \
+            caught_bool = true;                                                                    \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught_bool);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
 struct CActor : CObject {
     int m_health = 75;
@@ -73,11 +73,13 @@ LO6RS_METHOD_NAMED("scale_float", "Scale Float",
                    float_type<double>(), float_type<double>());
 LO6RS_METHOD(damage, "Damage", integer_type<int>(), integer_type<int>(0, 100));
 LO6RS_METHOD_NAMED("get_health", "Get Health", &CActor::getHealth, integer_type<int>());
-LO6RS_METHOD_NAMED("set_target", "Set Target", &CActor::setTarget, void_type(), object_pointer_type<CActor>());
+LO6RS_METHOD_NAMED("set_target", "Set Target", &CActor::setTarget, void_type(),
+                   object_pointer_type<CActor>());
 LO6RS_METHOD_NAMED("get_target", "Get Target", &CActor::getTarget, object_pointer_type<CActor>());
 LO6RS_METHOD(increase, "Increase", void_type(), integer_type<int>());
 LO6RS_METHOD_NAMED("health_ref", "Health Ref", &CActor::healthRef, integer_type<int>());
-LO6RS_METHOD_NAMED("const_target", "Const Target", &CActor::constTarget, object_pointer_type<const CActor>());
+LO6RS_METHOD_NAMED("const_target", "Const Target", &CActor::constTarget,
+                   object_pointer_type<const CActor>());
 LO6RS_METHOD(see, "See", integer_type<int>(), object_type<CActor>());
 LO6RS_METHOD(self, "Self", object_type<CActor>());
 LO6RS_METHOD_NAMED("root_ref", "Root Ref", &CActor::rootRef, object_type<CObject>());
@@ -88,9 +90,11 @@ LO6RS_END_CLASS() LO6RS_BEGIN_CLASS_NAMED(COther, "Other", "Other") LO6RS_END_CL
         CHero h;
         CActor a;
         COther other;
-        LO6RS_TEST_CHECK(memory::any_cast<int>(h.classInfo().method("scale_int").invoke(h, {5})) == 10);
+        LO6RS_TEST_CHECK(memory::any_cast<int>(h.classInfo().method("scale_int").invoke(h, {5})) ==
+                         10);
         LO6RS_TEST_CHECK(memory::any_cast<double>(
-                  h.classInfo().method("scale_float").invoke(std::as_const(h), {4.0})) == 2.0);
+                             h.classInfo().method("scale_float").invoke(std::as_const(h), {4.0})) ==
+                         2.0);
         LO6RS_TEST_THROWS(h.classInfo().method("scale_int").invoke(h, {5.0}));
         auto& dmg = h.classInfo().method("damage");
         LO6RS_TEST_CHECK(dmg.name().m_human == "Damage");
@@ -104,7 +108,8 @@ LO6RS_END_CLASS() LO6RS_BEGIN_CLASS_NAMED(COther, "Other", "Other") LO6RS_END_CL
         LO6RS_TEST_CHECK(h.m_health == 70);
         const CHero& ch = h;
         LO6RS_TEST_THROWS(dmg.invoke(ch, {memory::any(1)}));
-        LO6RS_TEST_CHECK(memory::any_cast<int>(h.classInfo().method("get_health").invoke(ch, {})) == 70);
+        LO6RS_TEST_CHECK(memory::any_cast<int>(h.classInfo().method("get_health").invoke(ch, {})) ==
+                         70);
         auto& set = h.classInfo().method("set_target");
         set.invoke(a, {CObjectRef{&h, false}});
         LO6RS_TEST_CHECK(a.m_pTarget == &h);
@@ -119,19 +124,20 @@ LO6RS_END_CLASS() LO6RS_BEGIN_CLASS_NAMED(COther, "Other", "Other") LO6RS_END_CL
         LO6RS_TEST_THROWS(inc.invoke(h, {memory::any(4)}));
         auto& ref = h.classInfo().method("health_ref");
         LO6RS_TEST_CHECK(ref.returnPassing() == Passing::CONST_REFERENCE);
-        LO6RS_TEST_CHECK(&memory::any_cast<std::reference_wrapper<const int>>(ref.invoke(ch, {})).get() ==
-              &h.m_health);
+        LO6RS_TEST_CHECK(
+            &memory::any_cast<std::reference_wrapper<const int>>(ref.invoke(ch, {})).get() ==
+            &h.m_health);
         LO6RS_TEST_CHECK(h.classInfo().method("const_target").returnType().pointeeConst());
-        LO6RS_TEST_CHECK(memory::any_cast<const CActor*>(h.classInfo().method("const_target").invoke(a, {})) ==
-              &h);
+        LO6RS_TEST_CHECK(memory::any_cast<const CActor*>(
+                             h.classInfo().method("const_target").invoke(a, {})) == &h);
         LO6RS_TEST_CHECK(memory::any_cast<int>(
-                  h.classInfo().method("see").invoke(ch, {CObjectRef{&h, true}})) == 70);
+                             h.classInfo().method("see").invoke(ch, {CObjectRef{&h, true}})) == 70);
         LO6RS_TEST_CHECK(&memory::any_cast<std::reference_wrapper<CActor>>(
-                   h.classInfo().method("self").invoke(h, {}))
-                   .get() == &h);
+                              h.classInfo().method("self").invoke(h, {}))
+                              .get() == &h);
         LO6RS_TEST_CHECK(&memory::any_cast<std::reference_wrapper<const CObject>>(
-                   h.classInfo().method("root_ref").invoke(h, {}))
-                   .get() == &h);
+                              h.classInfo().method("root_ref").invoke(h, {}))
+                              .get() == &h);
         auto exact_ptr = object_type<CActor>();
         LO6RS_TEST_THROWS(exact_ptr->validate(static_cast<CActor*>(&h)));
         std::cout << "methods: PASS\n";

@@ -69,7 +69,7 @@ inline bool valid_policy(CConversionPolicy policy) noexcept {
 template <class T> ConversionRank preference_rank(const CNumericPreference& preference) noexcept {
     if (preference.m_nativeType)
         return *preference.m_nativeType == type_id<T>() ? ConversionRank::PREFERRED
-                                                       : ConversionRank::LOSSLESS;
+                                                        : ConversionRank::LOSSLESS;
     const auto category = preference.m_category;
     const bool matches_bool =
         category == NumericCategory::UNSPECIFIED ||
@@ -82,7 +82,7 @@ template <class T> ConversionRank preference_rank(const CNumericPreference& pref
         return ConversionRank::LOSSLESS;
     if (preference.m_widthBits && *preference.m_widthBits != sizeof(T) * CHAR_BIT)
         return *preference.m_widthBits < sizeof(T) * CHAR_BIT ? ConversionRank::PROMOTION
-                                                             : ConversionRank::LOSSLESS;
+                                                              : ConversionRank::LOSSLESS;
     return ConversionRank::PREFERRED;
 }
 
@@ -116,7 +116,7 @@ template <class T, class S> bool exact_integer_float(S value) noexcept {
 
 template <class T, class S>
 CConversionResult<T> numeric(S source, const CNumericPreference& preference,
-                            CConversionPolicy policy) {
+                             CConversionPolicy policy) {
     auto rank = preference_rank<T>(preference);
     if constexpr (std::is_integral_v<T>) {
         if constexpr (std::is_integral_v<S>) {
@@ -279,7 +279,7 @@ template <class E> class CEnumDescriptor;
 /// Boolean conversion follows a two-member symbolic domain; no truthiness.
 template <class T>
 [[nodiscard]] CConversionResult<T> convert(const BoundaryValue& value,
-                                          CConversionPolicy policy = {}) {
+                                           CConversionPolicy policy = {}) {
     static_assert((std::is_arithmetic_v<T> && std::is_same_v<T, std::remove_cv_t<T>>) ||
                   std::is_same_v<T, std::string_view> || std::is_same_v<T, std::nullptr_t> ||
                   std::is_same_v<T, CObjectHandle> || std::is_same_v<T, CCallableHandle> ||
@@ -311,15 +311,17 @@ template <class T>
         if (const auto* number_ptr = std::get_if<CNumber>(&value)) {
             policy.m_integerTolerance = 0;
             auto integer = std::visit(
-                [&](auto v) { return numeric<unsigned>(v, number_ptr->m_preference, policy); }, number_ptr->m_storage);
+                [&](auto v) { return numeric<unsigned>(v, number_ptr->m_preference, policy); },
+                number_ptr->m_storage);
             if (integer && *integer.m_value <= 1)
                 return success(*integer.m_value != 0, ConversionRank::LOSSLESS);
             return failure<T>(ConversionError::INVALID_ENUM);
         }
     } else {
         if (const auto* number_ptr = std::get_if<CNumber>(&value))
-            return std::visit([&](auto v) { return numeric<T>(v, number_ptr->m_preference, policy); },
-                              number_ptr->m_storage);
+            return std::visit(
+                [&](auto v) { return numeric<T>(v, number_ptr->m_preference, policy); },
+                number_ptr->m_storage);
         if (const auto* text_ptr = std::get_if<std::pmr::string>(&value))
             return parse<T>(*text_ptr, policy);
     }
@@ -340,7 +342,8 @@ template <class E> class CEnumDescriptor {
     std::span<const CEnumMember<E>> m_members;
 
 public:
-    explicit CEnumDescriptor(std::span<const CEnumMember<E>> members) noexcept : m_members(members) {}
+    explicit CEnumDescriptor(std::span<const CEnumMember<E>> members) noexcept
+        : m_members(members) {}
     [[nodiscard]] bool valid() const noexcept {
         for (std::size_t i = 0; i < m_members.size(); ++i) {
             const auto& a = m_members[i];
@@ -366,7 +369,7 @@ public:
         return {};
     }
     [[nodiscard]] CConversionResult<E> convert(const BoundaryValue& value,
-                                              CConversionPolicy policy = {}) const {
+                                               CConversionPolicy policy = {}) const {
         using namespace conversion_detail;
         if (!valid_policy(policy))
             return failure<E>(ConversionError::INVALID_POLICY);
@@ -374,7 +377,8 @@ public:
             return failure<E>(ConversionError::INVALID_ENUM);
         if (const auto* s_ptr = std::get_if<std::pmr::string>(&value)) {
             for (const auto& member : m_members)
-                if (!s_ptr->empty() && (*s_ptr == member.m_symbol || *s_ptr == member.m_displayName))
+                if (!s_ptr->empty() &&
+                    (*s_ptr == member.m_symbol || *s_ptr == member.m_displayName))
                     return success(member.m_value, ConversionRank::PARSED);
             return failure<E>(ConversionError::INVALID_ENUM);
         }
@@ -384,7 +388,8 @@ public:
         if (const auto* e_ptr = std::get_if<CEnumerationValue>(&value)) {
             if (e_ptr->m_type != type_id<E>())
                 return failure<E>(ConversionError::INCOMPATIBLE);
-            integer = std::visit([&](auto v) { return numeric<Integer>(v, {}, policy); }, e_ptr->m_value);
+            integer =
+                std::visit([&](auto v) { return numeric<Integer>(v, {}, policy); }, e_ptr->m_value);
             rank = ConversionRank::PREFERRED;
         } else if (std::holds_alternative<CNumber>(value)) {
             integer = ilcpl::convert<Integer>(value, policy);

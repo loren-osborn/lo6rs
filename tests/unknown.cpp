@@ -2,20 +2,20 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define LO6RS_TEST_THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                     \
     do {                                                                                           \
-        bool caught_bool = false;                                                                       \
+        bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught_bool = true;                                                                         \
+            caught_bool = true;                                                                    \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught_bool);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
 struct CSample : CObject {
     int m_a = 1, m_b = 2;
@@ -28,7 +28,8 @@ struct CSample : CObject {
     }
     LO6RS_DECLARE_CLASS(CSample, CObject);
 };
-LO6RS_BEGIN_CLASS_NAMED(CSample, "Sample", "Sample") LO6RS_PROPERTY_NAMED(m_a, "a", "A", integer_type<int>());
+LO6RS_BEGIN_CLASS_NAMED(CSample, "Sample", "Sample")
+LO6RS_PROPERTY_NAMED(m_a, "a", "A", integer_type<int>());
 LO6RS_PROPERTY_NAMED(m_b, "b", "B", integer_type<int>());
 LO6RS_END_CLASS()
 static void read(std::string_view text, CSample& x, CContext c = {}) {
@@ -52,7 +53,7 @@ int main() {
         LO6RS_TEST_CHECK(x.genericProperties().size() == 1);
         auto& item = x.genericProperties().front();
         LO6RS_TEST_CHECK(item.m_key == "Extra" && item.m_value.m_children.size() == 1 &&
-              item.m_value.m_children[0].m_kind == CGenericValue::Kind::SEQUENCE);
+                         item.m_value.m_children[0].m_kind == CGenericValue::Kind::SEQUENCE);
         LO6RS_TEST_CHECK(item.m_value.render().find("nested") != std::string::npos);
         auto old = item.m_value.render();
         std::stringstream out;
@@ -72,10 +73,11 @@ int main() {
         delegate.m_unknownFallback = UnknownFieldPolicy::PRESERVE;
         read(R"({"A" = 7; "B" = 8; "Magic" = 9; "Other" = "value";})", x, delegate);
         LO6RS_TEST_CHECK(x.m_a == 7 && x.m_b == 9 && x.genericProperties().size() == 1 &&
-              x.genericProperties()[0].m_key == "Other");
+                         x.genericProperties()[0].m_key == "Other");
         auto saved = x.genericProperties()[0].m_value.render();
         LO6RS_TEST_THROWS(read(R"({"A" = 0; "B" = 0; "Other" = [1; "unterminated;})", x, preserve));
-        LO6RS_TEST_CHECK(x.m_a == 7 && x.m_b == 9 && x.genericProperties()[0].m_value.render() == saved);
+        LO6RS_TEST_CHECK(x.m_a == 7 && x.m_b == 9 &&
+                         x.genericProperties()[0].m_value.render() == saved);
         LO6RS_TEST_THROWS(read(R"({"A" = 1; "B" = 2; "Other" = 3; "Other" = 4;})", x, preserve));
         LO6RS_TEST_THROWS(read(R"({"A" = 1; "Other" = 3;})", x, preserve));
         auto limited = preserve;
@@ -92,7 +94,7 @@ int main() {
         LO6RS_TEST_CHECK(session.redo() && x.genericProperties()[0].m_value.render() == "[1; 10;]");
         auto& duplicate = dynamic_cast<CSample&>(session.duplicate("duplicate"));
         LO6RS_TEST_CHECK(duplicate.genericProperties().size() == 1 &&
-              duplicate.genericProperties()[0].m_value.render() == "[1; 10;]");
+                         duplicate.genericProperties()[0].m_value.render() == "[1; 10;]");
         session.editGenericText("Other", "42");
         LO6RS_TEST_CHECK(x.genericProperties()[0].m_value.render() == "[1; 10;]");
         session.select(x);
@@ -101,7 +103,8 @@ int main() {
         read(lexical, lex, preserve);
         std::stringstream lexical_out;
         write_object(lexical_out, lex, format<CLegacyText>());
-        LO6RS_TEST_CHECK(lexical_out.str().find(R"("Ex\x74ra"  =	 [2;  1; 3;] 	;)") != std::string::npos);
+        LO6RS_TEST_CHECK(lexical_out.str().find(R"("Ex\x74ra"  =	 [2;  1; 3;] 	;)") !=
+                         std::string::npos);
         // Preserve field layout, including noncanonical whitespace surrounding opaque fields.
         const std::string layout =
             "{\t\"A\"=4;\r\n\t\t\"Ex\\x74ra\"  =\t [2;  1; 3;] \t;\n  \n\"B\" = 5;\r\n\t}\n";
@@ -147,27 +150,32 @@ int main() {
         editor::CSession membership(nullptr, nullptr, &format<CLegacyText>());
         membership.select(fresh);
         editor::CCommandModel commands(membership);
-        LO6RS_TEST_CHECK(commands.execute("add-generic \"Future field\" [1; 2;]").m_message.empty());
+        LO6RS_TEST_CHECK(
+            commands.execute("add-generic \"Future field\" [1; 2;]").m_message.empty());
         LO6RS_TEST_CHECK(fresh.genericProperties().size() == 1 &&
-              fresh.genericProperties()[0].m_key == "Future field");
+                         fresh.genericProperties()[0].m_key == "Future field");
         LO6RS_TEST_CHECK(commands.execute("add-generic A 7").m_message.starts_with("Error:"));
         LO6RS_TEST_CHECK(commands.execute("add-generic a 7").m_message.starts_with("Error:"));
-        LO6RS_TEST_CHECK(commands.execute("add-generic \"Future field\" 7").m_message.starts_with("Error:"));
-        LO6RS_TEST_CHECK(commands.execute("add-generic Inject 3; injected").m_message.starts_with("Error:"));
+        LO6RS_TEST_CHECK(
+            commands.execute("add-generic \"Future field\" 7").m_message.starts_with("Error:"));
+        LO6RS_TEST_CHECK(
+            commands.execute("add-generic Inject 3; injected").m_message.starts_with("Error:"));
         LO6RS_TEST_CHECK(commands.execute("erase-generic \"Future field\" trailing")
-                  .m_message.starts_with("Error:"));
+                             .m_message.starts_with("Error:"));
         LO6RS_TEST_CHECK(commands.execute("erase-generic \"Future field\"").m_message.empty());
         LO6RS_TEST_CHECK(fresh.genericProperties().empty());
         LO6RS_TEST_CHECK(membership.undo() && fresh.genericProperties().size() == 1);
         LO6RS_TEST_CHECK(membership.undo() && !fresh.genericData());
-        LO6RS_TEST_CHECK(membership.redo() && fresh.genericProperties()[0].m_value.render() == "[1; 2;]");
+        LO6RS_TEST_CHECK(membership.redo() &&
+                         fresh.genericProperties()[0].m_value.render() == "[1; 2;]");
         std::stringstream new_field;
         write_object(new_field, fresh, format<CLegacyText>());
         CSample reopened;
         read(new_field.str(), reopened, preserve);
         LO6RS_TEST_CHECK(reopened.genericProperties().size() == 1 &&
-              reopened.genericProperties()[0].m_key == "Future field" &&
-              reopened.genericProperties()[0].m_value == fresh.genericProperties()[0].m_value);
+                         reopened.genericProperties()[0].m_key == "Future field" &&
+                         reopened.genericProperties()[0].m_value ==
+                             fresh.genericProperties()[0].m_value);
         LO6RS_TEST_CHECK(membership.redo() && fresh.genericProperties().empty());
         membership.transaction([](editor::CSession& e) {
             e.addGenericText("First", "1");
@@ -176,7 +184,7 @@ int main() {
             e.eraseGeneric("Second");
         });
         LO6RS_TEST_CHECK(fresh.genericProperties().size() == 1 &&
-              fresh.genericProperties()[0].m_value.render() == "3");
+                         fresh.genericProperties()[0].m_value.render() == "3");
         LO6RS_TEST_CHECK(membership.undo() && !fresh.genericData());
         LO6RS_TEST_CHECK(membership.redo() && fresh.genericProperties().size() == 1);
         LO6RS_TEST_THROWS(membership.transaction([](editor::CSession& e) {
@@ -184,7 +192,7 @@ int main() {
             e.addGenericText("a", "5");
         }));
         LO6RS_TEST_CHECK(fresh.genericProperties().size() == 1 &&
-              fresh.genericProperties()[0].m_key == "First");
+                         fresh.genericProperties()[0].m_key == "First");
         membership.select(std::as_const(fresh));
         LO6RS_TEST_CHECK(commands.execute("add-generic X 1").m_message.starts_with("Error:"));
         std::cout << "unknown fields PASS\n";

@@ -11,9 +11,9 @@ Source: [`include/ilcpl/type_names.hpp`](../../include/ilcpl/type_names.hpp)
 
 ## Related declarations
 
-- Class: [`ilcpl::detail::FundamentalName`](structilcpl_1_1detail_1_1_fundamental_name.md)
-- Class: [`ilcpl::detail::Qualifiers`](structilcpl_1_1detail_1_1_qualifiers.md)
-- Class: [`ilcpl::TypeNames`](classilcpl_1_1_type_names.md)
-- Class: [`ilcpl::TypeNames::Name`](structilcpl_1_1_type_names_1_1_name.md)
+- Class: [`ilcpl::detail::CFundamentalName`](structilcpl_1_1detail_1_1_c_fundamental_name.md)
+- Class: [`ilcpl::detail::CQualifiers`](structilcpl_1_1detail_1_1_c_qualifiers.md)
+- Class: [`ilcpl::CTypeNames`](classilcpl_1_1_c_type_names.md)
+- Class: [`ilcpl::CTypeNames::CName`](structilcpl_1_1_c_type_names_1_1_c_name.md)
 - Namespace: [`ilcpl`](namespaceilcpl.md)
 - Namespace: [`ilcpl::detail`](namespaceilcpl_1_1detail.md)

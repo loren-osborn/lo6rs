@@ -50,19 +50,22 @@ void test_turn_order() {
     auto other_ptr = fixture();
     advance(*game_ptr, 1);
     advance(*other_ptr, 1);
-    require(game_ptr->m_generation == 1 && game_ptr->m_creatures.size() == 2 && game_ptr->m_nextId == 3,
+    require(game_ptr->m_generation == 1 && game_ptr->m_creatures.size() == 2 &&
+                game_ptr->m_nextId == 3,
             "newborn not published exactly once");
     const auto& parent = *game_ptr->m_creatures[0];
     const auto& child = *game_ptr->m_creatures[1];
     require(parent.m_age == 1 && child.m_age == 0 && parent.m_energy + child.m_energy == 35 &&
                 parent.m_x != child.m_x && child.m_id == 2 && parent.m_id == 1,
             "birth or turn ordering changed");
-    require(game_ptr->m_rng == other_ptr->m_rng && game_ptr->m_creatures.size() == other_ptr->m_creatures.size(),
+    require(game_ptr->m_rng == other_ptr->m_rng &&
+                game_ptr->m_creatures.size() == other_ptr->m_creatures.size(),
             "seeded generation diverged");
     for (std::size_t i = 0; i < game_ptr->m_creatures.size(); ++i) {
         const auto& a = *game_ptr->m_creatures[i];
         const auto& b = *other_ptr->m_creatures[i];
-        require(a.m_x == b.m_x && a.m_y == b.m_y && a.m_energy == b.m_energy && a.m_thrift == b.m_thrift,
+        require(a.m_x == b.m_x && a.m_y == b.m_y && a.m_energy == b.m_energy &&
+                    a.m_thrift == b.m_thrift,
                 "native rule replay diverged");
     }
     require(game_ptr->m_baseline.m_terrain.front() != game_ptr->m_pLevel->m_terrain.front(),
@@ -73,7 +76,8 @@ void test_rejected_advance() {
     const auto before = game_ptr->m_rng;
     rejects([&] { advance(*game_ptr, -1); });
     rejects([&] { advance(*game_ptr, MAX_GENERATION + 1); });
-    require(game_ptr->m_generation == 0 && game_ptr->m_rng == before && game_ptr->m_creatures[0]->m_energy == 36,
+    require(game_ptr->m_generation == 0 && game_ptr->m_rng == before &&
+                game_ptr->m_creatures[0]->m_energy == 36,
             "invalid generation count mutated world");
     game_ptr->m_creatures[0]->m_x = 0;
     rejects([&] { advance(*game_ptr, 1); });
@@ -92,8 +96,9 @@ void test_dead_membership() {
     companion_ptr->m_pCompanion = dead_ptr.get();
     game_ptr->m_creatures.push_back(companion_ptr);
     advance(*game_ptr, 1);
-    require(dead_ptr->m_energy <= 0 && game_ptr->m_creatures.size() == 1 && game_ptr->m_creatures[0] == companion_ptr &&
-                !companion_ptr->m_pCompanion && game_ptr->m_pTracked.lock() == companion_ptr,
+    require(dead_ptr->m_energy <= 0 && game_ptr->m_creatures.size() == 1 &&
+                game_ptr->m_creatures[0] == companion_ptr && !companion_ptr->m_pCompanion &&
+                game_ptr->m_pTracked.lock() == companion_ptr,
             "dead native relationship survived removal");
 }
 } // namespace

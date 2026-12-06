@@ -12,7 +12,7 @@ Default count-free Text grammar and configurable lexical helpers.
 
 ## Related declarations
 
-- Class: [`lo6rs::serialization::Text`](structlo6rs_1_1serialization_1_1_text.md)
+- Class: [`lo6rs::serialization::CText`](structlo6rs_1_1serialization_1_1_c_text.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
 - Namespace: [`lo6rs::serialization::detail`](namespacelo6rs_1_1serialization_1_1detail.md)

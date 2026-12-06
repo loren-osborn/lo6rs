@@ -12,7 +12,7 @@ SDK-independent virtual file access and lazy resource discovery.
 
 ## Related declarations
 
-- Class: [`lo6rs::resources::VirtualFilesystem`](classlo6rs_1_1resources_1_1_virtual_filesystem.md)
+- Class: [`lo6rs::resources::CVirtualFilesystem`](classlo6rs_1_1resources_1_1_c_virtual_filesystem.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::resources`](namespacelo6rs_1_1resources.md)
 - Namespace: [`lo6rs::resources::virtual_filesystem_detail`](namespacelo6rs_1_1resources_1_1virtual__filesystem__detail.md)

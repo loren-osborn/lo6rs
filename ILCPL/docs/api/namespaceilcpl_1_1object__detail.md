@@ -11,37 +11,37 @@ Source: [`include/ilcpl/object_handles.hpp:19`](../../include/ilcpl/object_handl
 
 ## Related declarations
 
-- Class: [`ilcpl::object_detail::BaseConversion`](structilcpl_1_1object__detail_1_1_base_conversion.md)
-- Class: [`ilcpl::object_detail::Entry`](structilcpl_1_1object__detail_1_1_entry.md)
+- Class: [`ilcpl::object_detail::CBaseConversion`](structilcpl_1_1object__detail_1_1_c_base_conversion.md)
+- Class: [`ilcpl::object_detail::CEntry`](structilcpl_1_1object__detail_1_1_c_entry.md)
 
 ## Members
 
-<a name="namespaceilcpl_1_1object__detail_1af5c5fd72e82841b11296c28decc41b0c"></a>
+<a name="namespaceilcpl_1_1object__detail_1ac1490913dd8c6ccfb0c797e3ad07d99e"></a>
 
 ### BaseConversions
 
 ```cpp
-using ilcpl::object_detail::BaseConversions = std::pmr::vector<BaseConversion>
+using ilcpl::object_detail::BaseConversions = std::pmr::vector<CBaseConversion>
 ```
 
 Source: [`include/ilcpl/object_handles.hpp:31`](../../include/ilcpl/object_handles.hpp#L31)
 
-<a name="namespaceilcpl_1_1object__detail_1a725931c0431191753d9e4fdd5d606839"></a>
+<a name="namespaceilcpl_1_1object__detail_1a7d39bde6543e83c173db8caf670d7911"></a>
 
-### last\_id
+### g\_lastId
 
 ```cpp
-ObjectId ilcpl::object_detail::last_id = 0
+ObjectId ilcpl::object_detail::g_lastId = 0
 ```
 
-Source: [`include/ilcpl/object_handles.hpp:49`](../../include/ilcpl/object_handles.hpp#L49)
+Source: [`include/ilcpl/object_handles.hpp:51`](../../include/ilcpl/object_handles.hpp#L51)
 
-<a name="namespaceilcpl_1_1object__detail_1af91d9b6ed597f3db02b704316287938e"></a>
+<a name="namespaceilcpl_1_1object__detail_1ae849c11dfd45b94fc9e080f6ebf0c4dc"></a>
 
 ### alive
 
 ```cpp
-bool ilcpl::object_detail::alive(const Entry *entry) noexcept
+bool ilcpl::object_detail::alive(const CEntry *entry_ptr) noexcept
 ```
 
-Source: [`include/ilcpl/object_handles.hpp:42`](../../include/ilcpl/object_handles.hpp#L42)
+Source: [`include/ilcpl/object_handles.hpp:44`](../../include/ilcpl/object_handles.hpp#L44)

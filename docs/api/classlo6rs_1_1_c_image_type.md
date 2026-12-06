@@ -6,12 +6,12 @@
 
 Kind: class
 
-Source: [`include/lo6rs/image.hpp:245`](../../include/lo6rs/image.hpp#L245)
+Source: [`include/lo6rs/image.hpp:246`](../../include/lo6rs/image.hpp#L246)
 
 
 ## Related declarations
 
-- Base class: [`lo6rs::NativeType< Image >`](classlo6rs_1_1_native_type.md)
+- Base class: [`lo6rs::CNativeType< CImage >`](classlo6rs_1_1_c_native_type.md)
 
 ## Members
 
@@ -23,24 +23,24 @@ Source: [`include/lo6rs/image.hpp:245`](../../include/lo6rs/image.hpp#L245)
 TypeKind lo6rs::CImageType::kind() const noexcept override
 ```
 
-Source: [`include/lo6rs/image.hpp:247`](../../include/lo6rs/image.hpp#L247)
+Source: [`include/lo6rs/image.hpp:248`](../../include/lo6rs/image.hpp#L248)
 
-<a name="classlo6rs_1_1_c_image_type_1ab520b3f06c6b7b16b5cb12567ebc5d11"></a>
+<a name="classlo6rs_1_1_c_image_type_1a52f2cf35bfac35e4797f91c9e7c65ab2"></a>
 
 ### validate
 
 ```cpp
-void lo6rs::CImageType::validate(const void *p) const override
+void lo6rs::CImageType::validate(const void *p_ptr) const override
 ```
 
-Source: [`include/lo6rs/image.hpp:250`](../../include/lo6rs/image.hpp#L250)
+Source: [`include/lo6rs/image.hpp:251`](../../include/lo6rs/image.hpp#L251)
 
-<a name="classlo6rs_1_1_c_image_type_1a5644ef8965e976106633a14ec2ac6de3"></a>
+<a name="classlo6rs_1_1_c_image_type_1aa1038fe6993871a2797b57df4851b644"></a>
 
-### restore\_value
+### restoreValue
 
 ```cpp
-void lo6rs::CImageType::restore_value(void *p, const memory::any &value) const override
+void lo6rs::CImageType::restoreValue(void *p_ptr, const memory::any &value) const override
 ```
 
-Source: [`include/lo6rs/image.hpp:253`](../../include/lo6rs/image.hpp#L253)
+Source: [`include/lo6rs/image.hpp:254`](../../include/lo6rs/image.hpp#L254)

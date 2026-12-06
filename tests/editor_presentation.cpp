@@ -3,20 +3,20 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::editor;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define LO6RS_TEST_THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                     \
     do {                                                                                           \
-        bool caught_bool = false;                                                                       \
+        bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught_bool = true;                                                                         \
+            caught_bool = true;                                                                    \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught_bool);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
 struct CSample : CObject {
     int m_x = 1, m_y = 2, m_id = 7, m_normal = 4;
@@ -24,11 +24,14 @@ struct CSample : CObject {
     LO6RS_DECLARE_CLASS(CSample, CObject);
 };
 LO6RS_BEGIN_CLASS_NAMED(CSample, "Sample", "Sample")
-LO6RS_PRESENTED_PROPERTY_NAMED(m_x, "x", "X", PropertyPresentation::HIDDEN, integer_type<int>(0, 10));
-LO6RS_PRESENTED_PROPERTY_NAMED(m_y, "y", "Y", PropertyPresentation::HIDDEN, integer_type<int>(0, 10));
-LO6RS_PRESENTED_PROPERTY_NAMED(m_id, "id", "ID", PropertyPresentation::NON_EDITABLE, integer_type<int>());
+LO6RS_PRESENTED_PROPERTY_NAMED(m_x, "x", "X", PropertyPresentation::HIDDEN,
+                               integer_type<int>(0, 10));
+LO6RS_PRESENTED_PROPERTY_NAMED(m_y, "y", "Y", PropertyPresentation::HIDDEN,
+                               integer_type<int>(0, 10));
+LO6RS_PRESENTED_PROPERTY_NAMED(m_id, "id", "ID", PropertyPresentation::NON_EDITABLE,
+                               integer_type<int>());
 LO6RS_PRESENTED_PROPERTY_NAMED(m_locked, "locked", "Locked", PropertyPresentation::NON_EDITABLE,
-                         sequence_type<int>(integer_type<int>()));
+                               sequence_type<int>(integer_type<int>()));
 LO6RS_PROPERTY_NAMED(m_normal, "normal", "Normal", integer_type<int>());
 LO6RS_END_CLASS()
 struct CChild : CSample {
@@ -76,12 +79,13 @@ int main() try {
     LO6RS_TEST_THROWS(s.editPath("locked", {0}, 8));
     std::istringstream input("5 6");
     s.editCompositeText("position", input);
-    LO6RS_TEST_CHECK(sample.m_x == 5 && sample.m_y == 6 && s.undo() && sample.m_x == 1 && sample.m_y == 2);
+    LO6RS_TEST_CHECK(sample.m_x == 5 && sample.m_y == 6 && s.undo() && sample.m_x == 1 &&
+                     sample.m_y == 2);
     LO6RS_TEST_CHECK(s.redo() && sample.m_x == 5 && sample.m_y == 6);
     LO6RS_TEST_THROWS(s.editComposite("position", {8, 99}));
     LO6RS_TEST_CHECK(sample.m_x == 5 && sample.m_y == 6);
     LO6RS_TEST_THROWS(s.editComposite("position", {8, 9},
-                            [] { throw std::runtime_error("application rejected"); }));
+                                      [] { throw std::runtime_error("application rejected"); }));
     LO6RS_TEST_CHECK(sample.m_x == 5 && sample.m_y == 6);
     LO6RS_TEST_THROWS(s.editComposite("position", {1}));
     std::istringstream extra("1 2 3");
@@ -92,15 +96,19 @@ int main() try {
     LO6RS_TEST_CHECK(!commands.execute("set x 9").m_message.empty());
     LO6RS_TEST_CHECK(s.compositeText("position") == std::vector<std::string>({"2", "3"}));
     CTestBackend backend;
-    LO6RS_TEST_CHECK(!s.editCompositeInteractively("custom", backend) && sample.m_x == 2 && sample.m_y == 3);
+    LO6RS_TEST_CHECK(!s.editCompositeInteractively("custom", backend) && sample.m_x == 2 &&
+                     sample.m_y == 3);
     cancel_bool = false;
-    LO6RS_TEST_CHECK(s.editCompositeInteractively("custom", backend) && sample.m_x == 3 && sample.m_y == 4);
+    LO6RS_TEST_CHECK(s.editCompositeInteractively("custom", backend) && sample.m_x == 3 &&
+                     sample.m_y == 4);
     LO6RS_TEST_CHECK(s.undo() && sample.m_x == 2 && sample.m_y == 3);
     backend.m_inputs = {"5", std::nullopt};
-    LO6RS_TEST_CHECK(!s.editCompositeInteractively("position", backend) && sample.m_x == 2 && sample.m_y == 3);
+    LO6RS_TEST_CHECK(!s.editCompositeInteractively("position", backend) && sample.m_x == 2 &&
+                     sample.m_y == 3);
     backend.m_inputs = {"5", "6"};
     backend.m_count = 0;
-    LO6RS_TEST_CHECK(s.editCompositeInteractively("position", backend) && sample.m_x == 5 && sample.m_y == 6);
+    LO6RS_TEST_CHECK(s.editCompositeInteractively("position", backend) && sample.m_x == 5 &&
+                     sample.m_y == 6);
     LO6RS_TEST_CHECK(s.undo() && sample.m_x == 2 && sample.m_y == 3);
     s.select(std::as_const(sample));
     LO6RS_TEST_THROWS(s.editComposite("position", {8, 9}));
@@ -120,10 +128,12 @@ int main() try {
         serialization::write_object(bytes, sample, *f_ptr);
         CSample copy;
         serialization::read_object(bytes, copy, *f_ptr);
-        LO6RS_TEST_CHECK(copy.m_x == 8 && copy.m_y == 3 && copy.m_id == 42 && copy.m_locked == sample.m_locked);
+        LO6RS_TEST_CHECK(copy.m_x == 8 && copy.m_y == 3 && copy.m_id == 42 &&
+                         copy.m_locked == sample.m_locked);
     }
     auto e_ptr = enum_type<int>({{0, {"seekingFood"}}, {1, {"maxHP", "Maximum HP"}}}, 1);
-    LO6RS_TEST_CHECK(e_ptr->choices()[0].m_human == "Seeking Food" && e_ptr->choices()[1].m_human == "Maximum HP");
+    LO6RS_TEST_CHECK(e_ptr->choices()[0].m_human == "Seeking Food" &&
+                     e_ptr->choices()[1].m_human == "Maximum HP");
     LO6RS_TEST_THROWS(enum_type<int>({{0, {"idle"}}, {1, {"other", "Idle"}}}));
     LO6RS_TEST_THROWS(CName(""));
     for (auto f_ptr : serialization::formats()) {
@@ -142,19 +152,20 @@ int main() try {
         ++called;
         return std::get<double>(a[0]) + std::get<double>(a[1]);
     };
-    LO6RS_TEST_CHECK(memory::any_cast<int>(
-              script.invokeCallable(callback, *integer_type<int>(0, 20), signature, {4})) == 7);
+    LO6RS_TEST_CHECK(memory::any_cast<int>(script.invokeCallable(
+                         callback, *integer_type<int>(0, 20), signature, {4})) == 7);
     LO6RS_TEST_THROWS(script.invokeCallable(callback, *integer_type<int>(), signature, {}));
     LO6RS_TEST_THROWS(script.invokeCallable(callback, *integer_type<int>(), signature, {11}));
     LO6RS_TEST_CHECK(called == 1);
     LO6RS_TEST_THROWS(script.invokeCallable(callback, *integer_type<int>(0, 5), signature, {4}));
     LO6RS_TEST_THROWS(script.invokeCallable({}, *integer_type<int>(), signature, {4}));
     LO6RS_TEST_THROWS(script.invokeCallable(callback, *void_type(), signature, {4}));
-    LO6RS_TEST_CHECK(!script
-               .invokeCallable(
-                   [](const scripting::Array&) -> scripting::CValue { return std::monostate{}; },
-                   *void_type(), {}, {})
-               .has_value());
+    LO6RS_TEST_CHECK(
+        !script
+             .invokeCallable(
+                 [](const scripting::Array&) -> scripting::CValue { return std::monostate{}; },
+                 *void_type(), {}, {})
+             .has_value());
     auto broken = signature;
     broken[1].m_passing = Passing::MUTABLE_REFERENCE;
     LO6RS_TEST_THROWS(script.invokeCallable(callback, *integer_type<int>(), broken, {4}));

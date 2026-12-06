@@ -12,12 +12,12 @@ Payload framing, independent skipping and checked continuations.
 
 ## Related declarations
 
-- Class: [`lo6rs::serialization::StreamFieldCodec`](classlo6rs_1_1serialization_1_1_stream_field_codec.md)
-- Class: [`lo6rs::serialization::stream_detail::PositionalField`](classlo6rs_1_1serialization_1_1stream__detail_1_1_positional_field.md)
-- Class: [`lo6rs::serialization::stream_detail::LengthField`](classlo6rs_1_1serialization_1_1stream__detail_1_1_length_field.md)
-- Class: [`lo6rs::serialization::stream_detail::FixedField`](classlo6rs_1_1serialization_1_1stream__detail_1_1_fixed_field.md)
-- Class: [`lo6rs::serialization::stream_detail::TerminatorField`](classlo6rs_1_1serialization_1_1stream__detail_1_1_terminator_field.md)
-- Class: [`lo6rs::serialization::stream_detail::QuotedField`](classlo6rs_1_1serialization_1_1stream__detail_1_1_quoted_field.md)
+- Class: [`lo6rs::serialization::CStreamFieldCodec`](classlo6rs_1_1serialization_1_1_c_stream_field_codec.md)
+- Class: [`lo6rs::serialization::stream_detail::CPositionalField`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_positional_field.md)
+- Class: [`lo6rs::serialization::stream_detail::CLengthField`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_length_field.md)
+- Class: [`lo6rs::serialization::stream_detail::CFixedField`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_fixed_field.md)
+- Class: [`lo6rs::serialization::stream_detail::CTerminatorField`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_terminator_field.md)
+- Class: [`lo6rs::serialization::stream_detail::CQuotedField`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_quoted_field.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
 - Namespace: [`lo6rs::serialization::stream_detail`](namespacelo6rs_1_1serialization_1_1stream__detail.md)

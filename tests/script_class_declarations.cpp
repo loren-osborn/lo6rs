@@ -7,7 +7,7 @@
 using namespace lo6rs;
 using namespace lo6rs::scripting;
 using namespace lo6rs::serialization;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
@@ -47,7 +47,7 @@ Array declaration(std::string name, std::string parent, double initial, std::str
         parent,
         Array{
             CValue(Array{std::string("threshold"), std::string("Threshold"), std::string("bounded"),
-                        Array{initial}, Array{CValue(Array{std::string("priority"), 2.0})}})},
+                         Array{initial}, Array{CValue(Array{std::string("priority"), 2.0})}})},
         Array{CValue(Array{std::string("version"), 3.0}), CValue(Array{std::string("tag"), 42.0})},
         Array{CValue(Array{std::string("decide"), function})}};
 }
@@ -55,31 +55,32 @@ struct CHost {
     std::shared_ptr<CSession> m_pSession = std::make_shared<CSession>();
     CClassDeclarations m_declarations;
     CHost()
-        : m_declarations(m_pSession,
-                       [weak = std::weak_ptr(m_pSession)](std::string_view name) -> CSession::Callable {
-                           if (name != "hunt" && name != "graze")
-                               throw std::invalid_argument("unknown callable");
-                           return [weak, hunt = name == "hunt"](const Array& args) -> CValue {
-                               auto active_ptr = weak.lock();
-                               if (!active_ptr)
-                                   throw std::runtime_error("expired");
-                               auto token = std::get<CObjectToken>(args.at(0));
-                               rejects([&] { active_ptr->set(token, "threshold", 0.0); });
-                               auto threshold = std::get<double>(active_ptr->get(token, "threshold"));
-                               return std::get<double>(args.at(1)) < threshold ? (hunt ? 1.0 : 3.0)
-                                                                               : (hunt ? 2.0 : 4.0);
-                           };
-                       }) {
+        : m_declarations(
+              m_pSession,
+              [weak = std::weak_ptr(m_pSession)](std::string_view name) -> CSession::Callable {
+                  if (name != "hunt" && name != "graze")
+                      throw std::invalid_argument("unknown callable");
+                  return [weak, hunt = name == "hunt"](const Array& args) -> CValue {
+                      auto active_ptr = weak.lock();
+                      if (!active_ptr)
+                          throw std::runtime_error("expired");
+                      auto token = std::get<CObjectToken>(args.at(0));
+                      rejects([&] { active_ptr->set(token, "threshold", 0.0); });
+                      auto threshold = std::get<double>(active_ptr->get(token, "threshold"));
+                      return std::get<double>(args.at(1)) < threshold ? (hunt ? 1.0 : 3.0)
+                                                                      : (hunt ? 2.0 : 4.0);
+                  };
+              }) {
         m_declarations.allowBase(CActor::staticClassInfo(), [](const CClassInfo& info) {
             return std::make_unique<CBridge>(info);
         });
-        m_declarations.allowType<int>(
-            "bounded", [](CSession& s, const std::optional<CValue>& initial) {
-                auto type_ptr = integer_type<int>(0, 100);
-                return initial ? integer_type<int>(
-                                     0, 100, memory::any_cast<int>(s.decodeValue(*type_ptr, *initial)))
-                               : type_ptr;
-            });
+        m_declarations.allowType<int>("bounded", [](CSession& s,
+                                                    const std::optional<CValue>& initial) {
+            auto type_ptr = integer_type<int>(0, 100);
+            return initial ? integer_type<int>(
+                                 0, 100, memory::any_cast<int>(s.decodeValue(*type_ptr, *initial)))
+                           : type_ptr;
+        });
         m_pSession->registerValueConversion<CTag>(
             [](const CTag& t) -> CValue { return static_cast<double>(t.m_code); },
             [](const CValue& v) -> CTag {
@@ -99,10 +100,12 @@ void produce(CHost& host, const std::filesystem::path& dir) {
     const auto& native_a = *a_ptr;
     const auto& native_b = *b_ptr;
     LO6RS_TEST_CHECK(typeid(native_a) == typeid(native_b));
-    LO6RS_TEST_CHECK(dynamic_cast<CActor&>(*a_ptr).decide(15) == 2 && dynamic_cast<CActor&>(*b_ptr).decide(15) == 3);
+    LO6RS_TEST_CHECK(dynamic_cast<CActor&>(*a_ptr).decide(15) == 2 &&
+                     dynamic_cast<CActor&>(*b_ptr).decide(15) == 3);
     LO6RS_TEST_CHECK(memory::any_cast<int>(hunter.metadata("version").m_value) == 3);
     LO6RS_TEST_CHECK(memory::any_cast<CTag>(hunter.metadata("tag").m_value).m_code == 42);
-    LO6RS_TEST_CHECK(memory::any_cast<int>(hunter.property("threshold").metadata("priority").m_value) == 2);
+    LO6RS_TEST_CHECK(
+        memory::any_cast<int>(hunter.property("threshold").metadata("priority").m_value) == 2);
     session->set(session->bind(*a_ptr), "threshold", 30.0);
     LO6RS_TEST_CHECK(dynamic_cast<CActor&>(*a_ptr).decide(15) == 1);
     auto& child = declarations.define(
@@ -161,7 +164,7 @@ void produce(CHost& host, const std::filesystem::path& dir) {
 }
 void consume(CHost& host, const std::filesystem::path& dir) {
     LO6RS_TEST_CHECK(std::none_of(class_registry().begin(), class_registry().end(),
-                       [](auto cls) { return cls->name().m_programmatic == "Hunter"; }));
+                                  [](auto cls) { return cls->name().m_programmatic == "Hunter"; }));
     CContext context;
     int loads = 0;
     context.m_loadGraphClass = [&](std::string_view name, const CFormat&) {

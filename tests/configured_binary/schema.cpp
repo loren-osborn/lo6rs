@@ -16,14 +16,18 @@ void graph_and_schema() {
     LO6RS_TEST_CHECK(info.m_classes.size() == 3);
     LO6RS_TEST_CHECK(info.m_classes[1].m_name == "Base" && info.m_classes[2].m_name == "Entry");
     LO6RS_TEST_CHECK(info.m_classes[1].m_parent == 0 && info.m_classes[2].m_parent == 1);
-    LO6RS_TEST_CHECK(info.m_classes[1].m_properties.size() == 1 && info.m_classes[2].m_properties.size() == 3);
+    LO6RS_TEST_CHECK(info.m_classes[1].m_properties.size() == 1 &&
+                     info.m_classes[2].m_properties.size() == 3);
     LO6RS_TEST_CHECK(info.m_classes[2].m_properties[1].m_type.m_tag == "sequence");
     LO6RS_TEST_CHECK(info.m_classes[2].m_properties[1].m_type.m_children.at(0).m_tag == "string");
     LO6RS_TEST_CHECK(std::count(info.m_strings.begin(), info.m_strings.end(), "repeat") == 1);
-    LO6RS_TEST_CHECK(std::count(info.m_strings.begin(), info.m_strings.end(), std::string("a\0b", 3)) == 1);
-    LO6RS_TEST_CHECK(std::find(info.m_strings.begin(), info.m_strings.end(), "1") == info.m_strings.end());
-    LO6RS_TEST_CHECK(info.m_sectionOffsets[0] == 44 && info.m_sectionOffsets[0] < info.m_sectionOffsets[1] &&
-          info.m_sectionOffsets[1] < info.m_sectionOffsets[2]);
+    LO6RS_TEST_CHECK(
+        std::count(info.m_strings.begin(), info.m_strings.end(), std::string("a\0b", 3)) == 1);
+    LO6RS_TEST_CHECK(std::find(info.m_strings.begin(), info.m_strings.end(), "1") ==
+                     info.m_strings.end());
+    LO6RS_TEST_CHECK(info.m_sectionOffsets[0] == 44 &&
+                     info.m_sectionOffsets[0] < info.m_sectionOffsets[1] &&
+                     info.m_sectionOffsets[1] < info.m_sectionOffsets[2]);
     LO6RS_TEST_CHECK(info.m_size == bytes.size());
     auto g = load_graph(f, bytes);
     check_graph(g, a, b);
@@ -41,7 +45,7 @@ void graph_and_schema() {
     auto old_bytes = graph_bytes(f, a, old);
     auto new_graph = load_graph(f, old_bytes);
     LO6RS_TEST_CHECK(dynamic_cast<CEntry&>(new_graph.root()).m_words ==
-          CEntry{}.m_words); // new field retains default
+                     CEntry{}.m_words); // new field retains default
     LO6RS_TEST_THROWS(load_graph(exact, old_bytes));
     LO6RS_TEST_THROWS(load_graph(f, bytes, old));
     old.m_unknownFields = UnknownFieldPolicy::PRESERVE;
@@ -63,7 +67,8 @@ void graph_and_schema() {
     auto addressed = load_graph(f, address_bytes, addresses);
     check_graph(addressed, a, b);
     LO6RS_TEST_THROWS(load_graph(f, address_bytes));
-    LO6RS_TEST_CHECK(inspect(f, address_bytes).m_classes.size() == 3); // no identity context needed to inspect
+    LO6RS_TEST_CHECK(inspect(f, address_bytes).m_classes.size() ==
+                     3); // no identity context needed to inspect
 }
 void independent_field_boundaries() {
     CEntry a, b;
@@ -85,7 +90,7 @@ void independent_field_boundaries() {
     g = load_graph(f, bytes, old);
     auto& restored = dynamic_cast<CEntry&>(g.root());
     LO6RS_TEST_CHECK(restored.m_words == CEntry{}.m_words && restored.m_name == a.m_name &&
-          restored.m_pNext->m_pNext == &restored);
+                     restored.m_pNext->m_pNext == &restored);
     LO6RS_TEST_THROWS(load_graph(default_binary_format(), bytes));
     cfg.m_revision = 1;
     LO6RS_TEST_THROWS(CCompiledBinaryFormat(cfg));

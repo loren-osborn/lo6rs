@@ -39,7 +39,8 @@ void test_learned_trails() {
             } catch (const std::exception&) {
                 rejected_bool = true;
             }
-            require(rejected_bool && learner.dynamicProperty("Trail response").m_value.get<int>() == 0,
+            require(rejected_bool &&
+                        learner.dynamicProperty("Trail response").m_value.get<int>() == 0,
                     "invalid learned response accepted");
         }
         alife::advance(*branch_ptr, 1);

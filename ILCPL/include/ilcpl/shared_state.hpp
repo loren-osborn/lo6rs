@@ -12,7 +12,8 @@ namespace ilcpl {
 /// The memory resource outlives the store and any values moved out of it.
 class CSharedState {
 public:
-    explicit CSharedState(std::pmr::memory_resource* resource_ptr = std::pmr::get_default_resource())
+    explicit CSharedState(
+        std::pmr::memory_resource* resource_ptr = std::pmr::get_default_resource())
         : m_entries(resource_ptr) {}
     CSharedState(const CSharedState&) = delete;
     CSharedState& operator=(const CSharedState&) = delete;

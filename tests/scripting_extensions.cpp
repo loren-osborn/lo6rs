@@ -2,20 +2,20 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::scripting;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define LO6RS_TEST_THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                     \
     do {                                                                                           \
-        bool caught_bool = false;                                                                       \
+        bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught_bool = true;                                                                         \
+            caught_bool = true;                                                                    \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught_bool);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
 struct CPoint {
     int m_x{}, m_y{};
@@ -62,7 +62,8 @@ struct CRecord : CObject {
     int m_health = 7;
     LO6RS_DECLARE_CLASS(CRecord, CObject);
 };
-LO6RS_BEGIN_CLASS_NAMED(CRecord, "Record", "Record") LO6RS_PROPERTY_NAMED(m_health, "health", "Health", integer_type<int>(0, 10));
+LO6RS_BEGIN_CLASS_NAMED(CRecord, "Record", "Record")
+LO6RS_PROPERTY_NAMED(m_health, "health", "Health", integer_type<int>(0, 10));
 LO6RS_END_CLASS()
 static CPoint decode(const CValue& v) {
     const auto& a = std::get<Array>(v);
@@ -85,7 +86,8 @@ int main() {
         CSample sample;
         auto token = s.bind(sample);
         auto ro = s.bind(std::as_const(sample));
-        LO6RS_TEST_CHECK(token != ro && s.bind(sample) == token && s.bind(std::as_const(sample)) == ro);
+        LO6RS_TEST_CHECK(token != ro && s.bind(sample) == token &&
+                         s.bind(std::as_const(sample)) == ro);
         LO6RS_TEST_THROWS(s.get(token, "position"));
         LO6RS_TEST_THROWS(s.set(token, "position", Array{2.0, 3.0}));
         s.registerValueConversion<CPoint>(encode, decode);
@@ -102,7 +104,8 @@ int main() {
         LO6RS_TEST_CHECK(sample.m_path == std::vector<CPoint>({{7, 8}, {9, 10}}));
         LO6RS_TEST_THROWS(s.set(token, "path", Array{Array{2.0, 3.0}, Array{0.0, 11.0}}));
         LO6RS_TEST_CHECK(sample.m_path.size() == 2 && sample.m_path[0] == CPoint{7, 8});
-        LO6RS_TEST_CHECK(decode(s.invoke(token, "echo", {CValue(Array{2.0, 3.0})})) == CPoint{2, 3});
+        LO6RS_TEST_CHECK(decode(s.invoke(token, "echo", {CValue(Array{2.0, 3.0})})) ==
+                         CPoint{2, 3});
         LO6RS_TEST_THROWS(s.invoke(token, "echo", {CValue(Array{20.0, 3.0})}));
         LO6RS_TEST_CHECK(decode(s.get(ro, "position")) == CPoint{5, 6});
         LO6RS_TEST_THROWS(s.set(ro, "position", Array{0.0, 0.0}));

@@ -12,6 +12,6 @@ Scoped retaining access to a catalog-owned payload.
 
 ## Related declarations
 
-- Class: [`lo6rs::resources::ResourceBorrow`](classlo6rs_1_1resources_1_1_resource_borrow.md)
+- Class: [`lo6rs::resources::CResourceBorrow`](classlo6rs_1_1resources_1_1_c_resource_borrow.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::resources`](namespacelo6rs_1_1resources.md)

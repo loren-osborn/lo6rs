@@ -12,7 +12,7 @@ Capture exactly the consumed bytes of a nonseekable tree stream.
 
 ## Related declarations
 
-- Class: [`lo6rs::serialization::detail::TreeCaptureInput`](classlo6rs_1_1serialization_1_1detail_1_1_tree_capture_input.md)
+- Class: [`lo6rs::serialization::detail::CTreeCaptureInput`](classlo6rs_1_1serialization_1_1detail_1_1_c_tree_capture_input.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
 - Namespace: [`lo6rs::serialization::detail`](namespacelo6rs_1_1serialization_1_1detail.md)

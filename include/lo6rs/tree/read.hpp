@@ -8,9 +8,9 @@
 
 namespace lo6rs::serialization {
 /// Reconstruct one owning tree; repeated identities and borrowed links are not representable.
-inline std::shared_ptr<CObject>
-read_tree(std::istream& s, const CFormat& f, const CContext& options = {},
-          const CClassInfo& expected = CObject::staticClassInfo()) {
+inline std::shared_ptr<CObject> read_tree(std::istream& s, const CFormat& f,
+                                          const CContext& options = {},
+                                          const CClassInfo& expected = CObject::staticClassInfo()) {
     detail::check_tree_read(s, f, options);
     detail::CTreeReadSession session(f);
     auto c = detail::document_read_context(options);

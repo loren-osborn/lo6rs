@@ -3,7 +3,7 @@
 
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
@@ -23,18 +23,19 @@ struct CRollbackNode : CObject {
     }
     LO6RS_DECLARE_CLASS(CRollbackNode, CObject);
 };
-LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(CRollbackNode, CUnknownRollbackNode, "UnknownRollbackNode", "Unknown Rollback Node")
+LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(CRollbackNode, CUnknownRollbackNode, "UnknownRollbackNode",
+                                  "Unknown Rollback Node")
 LO6RS_BEGIN_CLASS_NAMED(CRollbackNode, "RollbackNode", "Rollback Node")
 LO6RS_PROPERTY_NAMED(m_pNext, "next", "Next", shared_object_type<CRollbackNode>());
-builder_ptr->addManagedProperty(CName{"marker", "Marker"}, &CRollbackNode::m_marker, integer_type<int>(),
-                              [](CRollbackNode& node, const int& value) {
-                                  if (CRollbackNode::sm_bBlockRestore && node.m_marker == 1 &&
-                                      value == 0) {
-                                      ++CRollbackNode::sm_failedRestores;
-                                      throw std::runtime_error("injected restoration failure");
-                                  }
-                                  node.m_marker = value;
-                              });
+builder_ptr->addManagedProperty(CName{"marker", "Marker"}, &CRollbackNode::m_marker,
+                                integer_type<int>(), [](CRollbackNode& node, const int& value) {
+                                    if (CRollbackNode::sm_bBlockRestore && node.m_marker == 1 &&
+                                        value == 0) {
+                                        ++CRollbackNode::sm_failedRestores;
+                                        throw std::runtime_error("injected restoration failure");
+                                    }
+                                    node.m_marker = value;
+                                });
 LO6RS_END_CLASS()
 
 int main() try {
@@ -55,7 +56,8 @@ int main() try {
         std::istringstream in(bytes);
         auto graph = read_graph(in, format<CLegacyText>());
         auto& a = dynamic_cast<CRollbackNode&>(graph.root());
-        LO6RS_TEST_CHECK(a.m_pNext->m_pNext.get() == &a && a.m_marker == 1 && a.m_pNext->m_marker == 1);
+        LO6RS_TEST_CHECK(a.m_pNext->m_pNext.get() == &a && a.m_marker == 1 &&
+                         a.m_pNext->m_marker == 1);
         a.m_pNext->m_pNext.reset();
     }
     LO6RS_TEST_CHECK(CRollbackNode::sm_living == 0);
@@ -73,7 +75,7 @@ int main() try {
             rejected_bool = true;
             if (fail_restore_bool) {
                 LO6RS_TEST_CHECK(std::string_view(e.what()).find("graph rollback failed") !=
-                      std::string_view::npos);
+                                 std::string_view::npos);
                 bool nested_bool = false;
                 try {
                     std::rethrow_if_nested(e);

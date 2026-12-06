@@ -48,7 +48,8 @@ bool clonal_birth(CGame& game, const CLevel& level, const Grid& terrain,
                     offspring.m_trailResponse =
                         mutate_trail_trait(offspring.m_trailResponse, -3, 3, game.m_rng);
                 else
-                    offspring.m_emission = mutate_trail_trait(offspring.m_emission, 0, 3, game.m_rng);
+                    offspring.m_emission =
+                        mutate_trail_trait(offspring.m_emission, 0, 3, game.m_rng);
             }
         }
         if (auto genetic_ptr = dynamic_cast<CGeneticCreature*>(&parent)) {

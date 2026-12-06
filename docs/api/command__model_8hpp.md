@@ -12,7 +12,7 @@ Toolkit-independent command parsing and textual presentation.
 
 ## Related declarations
 
-- Class: [`lo6rs::editor::CommandResult`](structlo6rs_1_1editor_1_1_command_result.md)
-- Class: [`lo6rs::editor::CommandModel`](classlo6rs_1_1editor_1_1_command_model.md)
+- Class: [`lo6rs::editor::CCommandResult`](structlo6rs_1_1editor_1_1_c_command_result.md)
+- Class: [`lo6rs::editor::CCommandModel`](classlo6rs_1_1editor_1_1_c_command_model.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::editor`](namespacelo6rs_1_1editor.md)

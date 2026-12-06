@@ -11,10 +11,10 @@ Source: [`include/lo6rs/image.hpp`](../../include/lo6rs/image.hpp)
 
 ## Related declarations
 
-- Class: [`lo6rs::ByteBuffer`](structlo6rs_1_1_byte_buffer.md)
-- Class: [`lo6rs::Image`](structlo6rs_1_1_image.md)
-- Class: [`lo6rs::serialization::Codec< ByteBuffer, F >`](structlo6rs_1_1serialization_1_1_codec_3_01_byte_buffer_00_01_f_01_4.md)
-- Class: [`lo6rs::serialization::Codec< Image, F >`](structlo6rs_1_1serialization_1_1_codec_3_01_image_00_01_f_01_4.md)
+- Class: [`lo6rs::CByteBuffer`](structlo6rs_1_1_c_byte_buffer.md)
+- Class: [`lo6rs::CImage`](structlo6rs_1_1_c_image.md)
+- Class: [`lo6rs::serialization::CCodec< CByteBuffer, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01_c_byte_buffer_00_01_f_01_4.md)
+- Class: [`lo6rs::serialization::CCodec< CImage, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01_c_image_00_01_f_01_4.md)
 - Class: [`lo6rs::CByteBufferType`](classlo6rs_1_1_c_byte_buffer_type.md)
 - Class: [`lo6rs::CImageType`](classlo6rs_1_1_c_image_type.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)

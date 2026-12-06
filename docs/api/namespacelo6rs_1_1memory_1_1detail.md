@@ -11,4 +11,4 @@ Source: [`include/lo6rs/memory.hpp:51`](../../include/lo6rs/memory.hpp#L51)
 
 ## Related declarations
 
-- Class: [`lo6rs::memory::detail::ProviderResource`](classlo6rs_1_1memory_1_1detail_1_1_provider_resource.md)
+- Class: [`lo6rs::memory::detail::CProviderResource`](classlo6rs_1_1memory_1_1detail_1_1_c_provider_resource.md)

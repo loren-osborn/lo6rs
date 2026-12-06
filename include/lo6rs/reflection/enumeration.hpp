@@ -67,7 +67,7 @@ public:
             auto& n = nameOf(*static_cast<const T*>(p_ptr));
             if (f.m_type == typeid(serialization::CBinary) && c.m_pBinaryDocument)
                 c.m_pBinaryDocument->writeString(s, n.m_programmatic, c,
-                                                serialization::BinaryStringRole::ENUM_NAME);
+                                                 serialization::BinaryStringRole::ENUM_NAME);
             else
                 serialization::write_dispatch(
                     static_cast<serialization::ConfiguredFormats*>(nullptr), f, s,

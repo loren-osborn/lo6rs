@@ -13,7 +13,8 @@ namespace detail {
 template <class F, class T>
 void write_reference(std::ostream& s, T* p_ptr, ObjectEdgeKind kind, const CContext& c) {
     if (c.m_writeObjectEdge) {
-        auto id = c.m_writeObjectEdge(s, {p_ptr, kind, &std::remove_const_t<T>::staticClassInfo}, c);
+        auto id =
+            c.m_writeObjectEdge(s, {p_ptr, kind, &std::remove_const_t<T>::staticClassInfo}, c);
         if (id) {
             if (p_ptr && id->empty())
                 throw CError("empty nonnull object identity");
@@ -40,7 +41,8 @@ void write_reference(std::ostream& s, T* p_ptr, ObjectEdgeKind kind, const CCont
 // control block unless the destination is a smart pointer. Document readers
 // provide their own scoped reconstruction service.
 template <class T>
-T* resolve_reference(const std::string& id, const CContext& c, const CClassInfo& (*expected_ptr)()) {
+T* resolve_reference(const std::string& id, const CContext& c,
+                     const CClassInfo& (*expected_ptr)()) {
     if (id.empty())
         return nullptr;
     auto checked = [](auto* object_ptr) {

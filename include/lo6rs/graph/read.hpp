@@ -9,7 +9,7 @@ namespace detail {
 // A compiled transport passes the validated plan into reconstruction rather
 // than resolving the same physical representation again after consuming input.
 inline CObjectGraph read_graph_with_plan(std::istream& s, const CFormat& f, const CContext& options,
-                                        const CGraphOperationPlan& plan) {
+                                         const CGraphOperationPlan& plan) {
     return CGraphReadSession::reconstruct(s, f, options, plan);
 }
 } // namespace detail
@@ -20,11 +20,12 @@ inline CObjectGraph read_graph(std::istream& s, const CFormat& f, const CContext
     return detail::read_graph_with_plan(s, f, options, plan);
 }
 inline CObjectGraph read_graph_strict(std::istream& s, const CFormat& f,
-                                     const CContext& options = {}) {
+                                      const CContext& options = {}) {
     return read_graph(s, f, detail::strict_read_options(options));
 }
 template <class... Bases>
-CObjectGraph read_graph_permissive(std::istream& s, const CFormat& f, const CContext& options = {}) {
+CObjectGraph read_graph_permissive(std::istream& s, const CFormat& f,
+                                   const CContext& options = {}) {
     return read_graph(s, f, detail::permissive_read_options<Bases...>(options));
 }
 } // namespace lo6rs::serialization

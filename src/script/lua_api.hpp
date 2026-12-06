@@ -60,7 +60,8 @@ inline void set_global(lua_State* s_ptr, std::string_view key) {
 }
 inline void check(lua_State* s_ptr, int status) {
     if (status != LUA_OK) {
-        const char* message_ptr = lua_type(s_ptr, -1) == LUA_TSTRING ? lua_tostring(s_ptr, -1) : nullptr;
+        const char* message_ptr =
+            lua_type(s_ptr, -1) == LUA_TSTRING ? lua_tostring(s_ptr, -1) : nullptr;
         throw std::runtime_error(message_ptr ? message_ptr : "Lua error (non-string error object)");
     }
 }

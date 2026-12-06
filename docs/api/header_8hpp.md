@@ -12,9 +12,9 @@ Fixed-extent Binary header contract and the standard LO6B encoding.
 
 ## Related declarations
 
-- Class: [`lo6rs::serialization::StreamBinaryHeader`](structlo6rs_1_1serialization_1_1_stream_binary_header.md)
-- Class: [`lo6rs::serialization::StreamBinaryHeaderCodec`](classlo6rs_1_1serialization_1_1_stream_binary_header_codec.md)
-- Class: [`lo6rs::serialization::binary_detail::DefaultHeader`](classlo6rs_1_1serialization_1_1binary__detail_1_1_default_header.md)
+- Class: [`lo6rs::serialization::CStreamBinaryHeader`](structlo6rs_1_1serialization_1_1_c_stream_binary_header.md)
+- Class: [`lo6rs::serialization::CStreamBinaryHeaderCodec`](classlo6rs_1_1serialization_1_1_c_stream_binary_header_codec.md)
+- Class: [`lo6rs::serialization::binary_detail::CDefaultHeader`](classlo6rs_1_1serialization_1_1binary__detail_1_1_c_default_header.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
 - Namespace: [`lo6rs::serialization::binary_detail`](namespacelo6rs_1_1serialization_1_1binary__detail.md)

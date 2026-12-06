@@ -6,17 +6,17 @@
 
 Kind: struct
 
-Source: [`include/ilcpl/native_function.hpp:13`](../../include/ilcpl/native_function.hpp#L13)
+Source: [`include/ilcpl/function_signature.hpp:9`](../../include/ilcpl/function_signature.hpp#L9)
 
 
 ## Members
 
-<a name="structilcpl_1_1_c_parameter_1aa9e2c3592c497d9f3eabfb689eb140d8"></a>
+<a name="structilcpl_1_1_c_parameter_1ad398f8e1e024d9f5118d32277f7c4389"></a>
 
-### type
+### m\_pType
 
 ```cpp
-const CNativeType* ilcpl::CParameter::type
+const CNativeType* ilcpl::CParameter::m_pType
 ```
 
-Source: [`include/ilcpl/native_function.hpp:14`](../../include/ilcpl/native_function.hpp#L14)
+Source: [`include/ilcpl/function_signature.hpp:10`](../../include/ilcpl/function_signature.hpp#L10)

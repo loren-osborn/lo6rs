@@ -139,7 +139,7 @@ struct CFramed : CBinary {
     // This fixture's scalar/collection payloads are fixed-width or length
     // framed and byte round-tripping is its explicit losslessness contract.
     static bool candidateValueEquivalent(const CRuntimeValue&, std::string_view source,
-                                           std::string_view witness, const CContext&) {
+                                         std::string_view witness, const CContext&) {
         return source == witness;
     }
     static void writeGeneric(std::ostream& out, const CGenericValue& value, const CContext& c) {
@@ -164,7 +164,7 @@ struct CFramedOpaqueOnly : CFramed {
 struct CFramedCompleteOnly : CFramed {
     static constexpr std::string_view ID = "framed-complete", LABEL = "Complete-only framed binary";
     static bool candidateValueEquivalent(const CRuntimeValue&, std::string_view, std::string_view,
-                                           const CContext&) = delete;
+                                         const CContext&) = delete;
 };
 // Consumer-defined physical table and identity domain, using the same
 // framed field grammar for ordinary core reconstruction and recovery.
@@ -174,12 +174,12 @@ struct CStagedFramed : CFramed {
     static void graphReferenceWrite(std::ostream&, std::string_view, const CContext&);
     static std::string graphReferenceRead(std::istream&, const CContext&);
     static void graphEnvelopeWrite(std::ostream&, std::span<const CInlineGraphRecord>,
-                                     const CContext&);
+                                   const CContext&);
     static memory::Vector<CInlineGraphRecord> graphEnvelopeRead(std::istream&, const CContext&);
     static std::string opaqueContextKey(const CContext&);
     static bool candidateValueEquivalent(const CRuntimeValue&, std::string_view, std::string_view,
-                                           const CContext&);
+                                         const CContext&);
 };
-using ConfiguredFormats =
-    std::tuple<CText, CBinary, CWire, CFramed, CFramedOpaqueOnly, CFramedCompleteOnly, CStagedFramed>;
+using ConfiguredFormats = std::tuple<CText, CBinary, CWire, CFramed, CFramedOpaqueOnly,
+                                     CFramedCompleteOnly, CStagedFramed>;
 } // namespace lo6rs::serialization

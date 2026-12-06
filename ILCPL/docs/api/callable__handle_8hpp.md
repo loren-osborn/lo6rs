@@ -11,6 +11,6 @@ Source: [`include/ilcpl/callable_handle.hpp`](../../include/ilcpl/callable_handl
 
 ## Related declarations
 
-- Class: [`ilcpl::CallableHandle`](classilcpl_1_1_callable_handle.md)
+- Class: [`ilcpl::CCallableHandle`](classilcpl_1_1_c_callable_handle.md)
 - Namespace: [`ilcpl`](namespaceilcpl.md)
 - Namespace: [`ilcpl::callable_detail`](namespaceilcpl_1_1callable__detail.md)

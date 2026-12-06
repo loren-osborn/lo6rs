@@ -2,20 +2,20 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define LO6RS_TEST_THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                     \
     do {                                                                                           \
-        bool caught_bool = false;                                                                       \
+        bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
-        } catch (const CError&) {                                                                   \
-            caught_bool = true;                                                                         \
+        } catch (const CError&) {                                                                  \
+            caught_bool = true;                                                                    \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught_bool);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
 struct CSized : CObject {
     static inline int sm_live = 0;
@@ -60,7 +60,7 @@ struct CWrongRuntimeBridge : CObject {
 static bool g_bWrongRuntimeBridge = false;
 static int g_factoryCalls = 0;
 void CParameterizedTree::treeParametersWrite(std::ostream& out, const CObject& object,
-                                              const CContext& c) {
+                                             const CContext& c) {
     if (auto sized_ptr = dynamic_cast<const CSized*>(&object)) {
         if (!sized_ptr->m_width || sized_ptr->m_width > c.m_maxCollection)
             throw CError("invalid construction width");
@@ -84,7 +84,7 @@ CParameterizedTree::treeConstructRead(std::istream& in, const CClassInfo& cls, c
     return std::make_unique<CSized>(width);
 }
 void CParameterizedTree::treeEmbeddedParametersRead(std::istream& in, CObject& object,
-                                                      const CContext& c) {
+                                                    const CContext& c) {
     if (auto sized_ptr = dynamic_cast<CSized*>(&object)) {
         if (c.m_field.m_name != "Embedded" || !c.m_field.m_pProperty)
             throw CError("missing embedded field context");
@@ -97,10 +97,11 @@ void CParameterizedTree::treeEmbeddedParametersRead(std::istream& in, CObject& o
 // Synthetic body framing: width bytes before reflected fields and a trailer.
 static int g_bodyMode = 0;
 void CSpecializedTree::treeBodyWrite(std::ostream& out, const CObject& object, const CContext& c,
-                                      const std::function<void()>& reflected) {
+                                     const std::function<void()>& reflected) {
     auto sized_ptr = dynamic_cast<const CSized*>(&object);
     if (sized_ptr) {
-        if (sized_ptr->m_pixels.size() != sized_ptr->m_width || sized_ptr->m_width > c.m_maxCollection)
+        if (sized_ptr->m_pixels.size() != sized_ptr->m_width ||
+            sized_ptr->m_width > c.m_maxCollection)
             throw CError("invalid pixel payload");
         out.write(sized_ptr->m_pixels.data(), sized_ptr->m_pixels.size());
     }
@@ -126,7 +127,7 @@ void CSpecializedTree::treeBodyWrite(std::ostream& out, const CObject& object, c
         out.put('!');
 }
 void CSpecializedTree::treeBodyRead(std::istream& in, CObject& object, const CContext& c,
-                                     const std::function<void()>& reflected) {
+                                    const std::function<void()>& reflected) {
     auto sized_ptr = dynamic_cast<CSized*>(&object);
     if (sized_ptr) {
         if (sized_ptr->m_width > c.m_maxCollection)
@@ -170,7 +171,8 @@ static void specialized_body_tests() {
         return read_tree(in, f, c);
     };
     auto copy_ptr = std::dynamic_pointer_cast<CSized>(read(expected));
-    LO6RS_TEST_CHECK(copy_ptr && copy_ptr->m_width == 4 && copy_ptr->m_pixels == source.m_pixels && copy_ptr->m_value == 7);
+    LO6RS_TEST_CHECK(copy_ptr && copy_ptr->m_width == 4 && copy_ptr->m_pixels == source.m_pixels &&
+                     copy_ptr->m_value == 7);
     auto live = CSized::sm_live;
     for (std::size_t i = 0; i < expected.size(); ++i) {
         LO6RS_TEST_THROWS(read(expected.substr(0, i)));
@@ -206,8 +208,8 @@ static void specialized_body_tests() {
     std::ostringstream nested;
     write_tree(nested, holder, f);
     auto roundtrip_ptr = std::dynamic_pointer_cast<CHolder>(read(nested.str()));
-    LO6RS_TEST_CHECK(roundtrip_ptr && roundtrip_ptr->m_pChild->m_pixels == "abc" && roundtrip_ptr->m_embedded.m_pixels == "z" &&
-          !roundtrip_ptr->m_pAbsent);
+    LO6RS_TEST_CHECK(roundtrip_ptr && roundtrip_ptr->m_pChild->m_pixels == "abc" &&
+                     roundtrip_ptr->m_embedded.m_pixels == "z" && !roundtrip_ptr->m_pAbsent);
     const CObject* roots[] = {&source, &holder};
     auto bytes = encode_tree_section(roots, f);
     LO6RS_TEST_CHECK(bytes == expected + nested.str());
@@ -278,7 +280,8 @@ int main() {
         LO6RS_TEST_CHECK(over_budget.str().empty());
         std::stringstream regular;
         write_tree(regular, source, format<CBinary>());
-        auto ordinary_ptr = std::dynamic_pointer_cast<CSized>(read_tree(regular, format<CBinary>()));
+        auto ordinary_ptr =
+            std::dynamic_pointer_cast<CSized>(read_tree(regular, format<CBinary>()));
         LO6RS_TEST_CHECK(ordinary_ptr && ordinary_ptr->m_width == 1 && ordinary_ptr->m_value == 7);
         CHolder holder;
         holder.m_embedded.m_width = 6;
@@ -289,9 +292,11 @@ int main() {
         LO6RS_TEST_CHECK(nested.str() == expected_holder);
         const auto nested_calls = g_factoryCalls;
         auto nested_copy_ptr = std::dynamic_pointer_cast<CHolder>(read(expected_holder));
-        LO6RS_TEST_CHECK(g_factoryCalls == nested_calls + 2); // root + owned child, not embedded/null
-        LO6RS_TEST_CHECK(nested_copy_ptr && nested_copy_ptr->m_pChild->m_width == 3 && nested_copy_ptr->m_pChild->m_value == 7 &&
-              nested_copy_ptr->m_embedded.m_width == 6 && !nested_copy_ptr->m_pAbsent);
+        LO6RS_TEST_CHECK(g_factoryCalls ==
+                         nested_calls + 2); // root + owned child, not embedded/null
+        LO6RS_TEST_CHECK(nested_copy_ptr && nested_copy_ptr->m_pChild->m_width == 3 &&
+                         nested_copy_ptr->m_pChild->m_value == 7 &&
+                         nested_copy_ptr->m_embedded.m_width == 6 && !nested_copy_ptr->m_pAbsent);
         const auto live = CSized::sm_live;
         for (std::size_t i = 0; i < expected_holder.size(); ++i) {
             LO6RS_TEST_THROWS(read(expected_holder.substr(0, i)));
@@ -319,7 +324,7 @@ int main() {
         write_tree(runtime_out, *runtime_ptr, f);
         auto runtime_copy_ptr = read(runtime_out.str());
         LO6RS_TEST_CHECK(&runtime_copy_ptr->classInfo() == &runtime_class &&
-              runtime_class.property("value").get<int>(*runtime_copy_ptr) == 42);
+                         runtime_class.property("value").get<int>(*runtime_copy_ptr) == 42);
         g_bWrongRuntimeBridge = true;
         bool bad_bridge_bool = false;
         try {

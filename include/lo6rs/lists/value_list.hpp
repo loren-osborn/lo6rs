@@ -27,7 +27,8 @@ template <class T, class Tag = T> class CList final : public CListBase {
 public:
     using IndexType = CListIndex<Tag>;
     explicit CList(CName n, TypedType<T> element = value_type<T>(), bool generic_edits_bool = true)
-        : CListBase(std::move(n)), m_pElement(std::move(element)), m_bGenericEdits(generic_edits_bool) {
+        : CListBase(std::move(n)), m_pElement(std::move(element)),
+          m_bGenericEdits(generic_edits_bool) {
         if (!m_pElement)
             throw std::invalid_argument("null list element descriptor");
     }
@@ -78,8 +79,8 @@ public:
     IndexType insert(CName n, T value) {
         n.validate();
         for (const auto& existing : m_entries)
-            if (existing &&
-                (existing->m_name.m_programmatic == n.m_programmatic || existing->m_name.m_human == n.m_human))
+            if (existing && (existing->m_name.m_programmatic == n.m_programmatic ||
+                             existing->m_name.m_human == n.m_human))
                 throw std::invalid_argument("duplicate item name");
         if (m_entries.size() >= static_cast<std::size_t>(INT32_MAX))
             throw std::overflow_error("list index exhausted");

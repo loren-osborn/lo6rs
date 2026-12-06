@@ -2,12 +2,12 @@
 #include <iostream>
 #include <iterator>
 using namespace lo6rs::resources;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define LO6RS_TEST_THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                     \
     do {                                                                                           \
         bool caught = false;                                                                       \
         try {                                                                                      \
@@ -15,7 +15,7 @@ using namespace lo6rs::resources;
         } catch (const std::exception&) {                                                          \
             caught = true;                                                                         \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught);                                                                             \
+        LO6RS_TEST_CHECK(caught);                                                                  \
     } while (false)
 struct CTag {
     using Dependencies = CDependencies<>;
@@ -42,11 +42,12 @@ int main(int argc, char** argv) {
         LO6RS_TEST_CHECK(!PHYSFS_getMountPoint(physfs_detail::native_path(base).c_str()));
         mount_physfs_packs({patch, base}); // intentionally reverse argument order
         LO6RS_TEST_THROWS(mount_physfs_packs({base}));
-        LO6RS_TEST_CHECK(fs->listFiles("assets", false) ==
-              std::vector<std::string>({"a.res", "bulk.bin", "empty.res", "extra.txt", "z.res"}));
+        LO6RS_TEST_CHECK(
+            fs->listFiles("assets", false) ==
+            std::vector<std::string>({"a.res", "bulk.bin", "empty.res", "extra.txt", "z.res"}));
         LO6RS_TEST_CHECK(fs->listFiles("assets", true) ==
-              std::vector<std::string>({"a.res", "bulk.bin", "empty.res", "extra.txt", "sub/b.res",
-                                        "sub/c.res", "z.res"}));
+                         std::vector<std::string>({"a.res", "bulk.bin", "empty.res", "extra.txt",
+                                                   "sub/b.res", "sub/c.res", "z.res"}));
         auto read = [&](std::string_view path) {
             auto in = fs->openRead(path);
             return std::string(std::istreambuf_iterator<char>(*in), {});
@@ -78,7 +79,8 @@ int main(int argc, char** argv) {
         auto id = catalog.findCanonicalId("a.res");
         LO6RS_TEST_CHECK(catalog.get(id) == 11 && loads == 1);
         LO6RS_TEST_CHECK(PHYSFS_unmount(physfs_detail::native_path(patch).c_str()));
-        LO6RS_TEST_CHECK(catalog.get(id) == 11 && catalog.purge() == 1 && catalog.get(id) == 1 && loads == 2);
+        LO6RS_TEST_CHECK(catalog.get(id) == 11 && catalog.purge() == 1 && catalog.get(id) == 1 &&
+                         loads == 2);
         LO6RS_TEST_CHECK(catalog.findCanonicalId("a.res") == id);
         LO6RS_TEST_THROWS(catalog.get(catalog.findCanonicalId("sub/c.res")));
         LO6RS_TEST_CHECK(PHYSFS_unmount(physfs_detail::native_path(base).c_str()));

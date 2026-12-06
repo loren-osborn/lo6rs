@@ -10,8 +10,10 @@ void test_cooperative_colony() {
     const auto retained = living_types().count(grazer_id);
     {
         auto game_ptr = cooperative_demo();
-        auto donor_ptr = std::dynamic_pointer_cast<CCooperativeCreature>(game_ptr->m_creatures.at(0));
-        auto recipient_ptr = std::dynamic_pointer_cast<CCooperativeCreature>(game_ptr->m_creatures.at(1));
+        auto donor_ptr =
+            std::dynamic_pointer_cast<CCooperativeCreature>(game_ptr->m_creatures.at(0));
+        auto recipient_ptr =
+            std::dynamic_pointer_cast<CCooperativeCreature>(game_ptr->m_creatures.at(1));
         require(donor_ptr && recipient_ptr, "cooperative class lost");
         {
             std::cerr << "cooperative acceptance: editor operations\n";
@@ -51,9 +53,12 @@ void test_cooperative_colony() {
             std::istringstream in(encode(*game_ptr, *f_ptr, false));
             auto resumed_ptr = decode<CGame>(in, *f_ptr, false);
             validate(*resumed_ptr);
-            auto a_ptr = std::dynamic_pointer_cast<CCooperativeCreature>(resumed_ptr->m_creatures.at(0));
-            auto b_ptr = std::dynamic_pointer_cast<CCooperativeCreature>(resumed_ptr->m_creatures.at(1));
-            require(a_ptr && b_ptr && a_ptr->m_allies.at(b_ptr->m_id).lock() == b_ptr && b_ptr->m_allies.at(a_ptr->m_id).lock() == a_ptr,
+            auto a_ptr =
+                std::dynamic_pointer_cast<CCooperativeCreature>(resumed_ptr->m_creatures.at(0));
+            auto b_ptr =
+                std::dynamic_pointer_cast<CCooperativeCreature>(resumed_ptr->m_creatures.at(1));
+            require(a_ptr && b_ptr && a_ptr->m_allies.at(b_ptr->m_id).lock() == b_ptr &&
+                        b_ptr->m_allies.at(a_ptr->m_id).lock() == a_ptr,
                     "alliance graph identity lost");
             advance(*resumed_ptr, 1);
             require(a_ptr->m_energy == 21 && b_ptr->m_energy == 9, "mutual aid transfer failed");
@@ -68,7 +73,8 @@ void test_cooperative_colony() {
         donor_ptr->m_energy = 70;
         advance(*game_ptr, 1);
         require(game_ptr->m_creatures.size() == 3, "cooperative creature did not reproduce");
-        auto child_ptr = std::dynamic_pointer_cast<CCooperativeCreature>(game_ptr->m_creatures.back());
+        auto child_ptr =
+            std::dynamic_pointer_cast<CCooperativeCreature>(game_ptr->m_creatures.back());
         require(child_ptr && child_ptr->m_allies.empty() && child_ptr->m_reserve == 12,
                 "cooperative offspring lost class or inherited live alliances");
         donor_ptr->m_reserve = 100; // withhold aid to exercise actual death
@@ -116,7 +122,8 @@ void test_cooperative_colony() {
             try {
                 write_graph(output, *game_ptr, format<CText>(), limits);
             } catch (const serialization::CError& error) {
-                rejected_bool = std::string_view(error.what()).find(message) != std::string_view::npos;
+                rejected_bool =
+                    std::string_view(error.what()).find(message) != std::string_view::npos;
             }
             require(rejected_bool && output.str().empty(),
                     "bounded Text graph did not reject atomically");

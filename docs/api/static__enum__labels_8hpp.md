@@ -11,8 +11,8 @@ Source: [`include/lo6rs/static_enum_labels.hpp`](../../include/lo6rs/static_enum
 
 ## Related declarations
 
-- Class: [`lo6rs::EnumLabel`](structlo6rs_1_1_enum_label.md)
-- Class: [`lo6rs::StaticEnumLabels`](classlo6rs_1_1_static_enum_labels.md)
+- Class: [`lo6rs::CEnumLabel`](structlo6rs_1_1_c_enum_label.md)
+- Class: [`lo6rs::CStaticEnumLabels`](classlo6rs_1_1_c_static_enum_labels.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 
 ## Members
@@ -22,9 +22,9 @@ Source: [`include/lo6rs/static_enum_labels.hpp`](../../include/lo6rs/static_enum
 ### LO6RS\_ENUM\_LABEL
 
 ```cpp
-#define LO6RS_ENUM_LABEL(TYPE, MEMBER, HUMAN) ::lo6rs::EnumLabel {                                                                           \
+#define LO6RS_ENUM_LABEL(TYPE, MEMBER, HUMAN) ::lo6rs::CEnumLabel {                                                                          \
     TYPE::MEMBER, #MEMBER, HUMAN                                                               \
 }
 ```
 
-Source: [`include/lo6rs/static_enum_labels.hpp:66`](../../include/lo6rs/static_enum_labels.hpp#L66)
+Source: [`include/lo6rs/static_enum_labels.hpp:69`](../../include/lo6rs/static_enum_labels.hpp#L69)

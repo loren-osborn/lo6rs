@@ -38,7 +38,8 @@ inline void check_format(const CFormat& f) {
 template <class T, class... F>
 void write_dispatch(std::tuple<F...>*, const CFormat& f, std::ostream& s, const T& v,
                     const CContext& c) {
-    bool matched_bool = ((f.m_type == typeid(F) ? (CCodec<T, F>::write(s, v, c), true) : false) || ...);
+    bool matched_bool =
+        ((f.m_type == typeid(F) ? (CCodec<T, F>::write(s, v, c), true) : false) || ...);
     if (!matched_bool)
         throw CError("format not configured");
 }

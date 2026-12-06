@@ -15,22 +15,22 @@ Source: [`include/lo6rs/reflection/unknown_object.hpp:8`](../../include/lo6rs/re
 
 ## Members
 
-<a name="classlo6rs_1_1_c_unknown_object_1a5520b26421bdffe60f3a752681fcc22f"></a>
+<a name="classlo6rs_1_1_c_unknown_object_1a151bde0cfe275aa8e6665d7d6dd28735"></a>
 
-### static\_class\_info
+### staticClassInfo
 
 ```cpp
-static const CClassInfo & lo6rs::CUnknownObject::static_class_info()
+static const CClassInfo & lo6rs::CUnknownObject::staticClassInfo()
 ```
 
 Source: [`include/lo6rs/reflection/unknown_object.hpp:10`](../../include/lo6rs/reflection/unknown_object.hpp#L10)
 
-<a name="classlo6rs_1_1_c_unknown_object_1aff50827bb0b539e2f13bc03941a55373"></a>
+<a name="classlo6rs_1_1_c_unknown_object_1a94bf176f5801ea41a21713ec3a4b45aa"></a>
 
-### class\_info
+### classInfo
 
 ```cpp
-const CClassInfo & lo6rs::CUnknownObject::class_info() const override
+const CClassInfo & lo6rs::CUnknownObject::classInfo() const override
 ```
 
 Source: [`include/lo6rs/reflection/unknown_object.hpp:21`](../../include/lo6rs/reflection/unknown_object.hpp#L21)

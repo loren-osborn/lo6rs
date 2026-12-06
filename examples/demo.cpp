@@ -190,8 +190,8 @@ int main(int argc, char** argv_ptr) {
                 serialization::CContext reader;
                 reader.bind("guard", guard);
                 serialization::read_object(data, copy, *format_ptr, reader);
-                if (copy.m_health != hero.m_health || copy.m_model.index() != hero.m_model.index() ||
-                    copy.m_pTarget != &guard)
+                if (copy.m_health != hero.m_health ||
+                    copy.m_model.index() != hero.m_model.index() || copy.m_pTarget != &guard)
                     return 1;
                 std::cout << format_ptr->m_label << ": " << data.str().size() << " bytes\n";
                 if (format_ptr->m_bHumanReadable)
@@ -199,7 +199,8 @@ int main(int argc, char** argv_ptr) {
             }
             if (demo::models().resident(soldier) || demo::textures().resident(texture))
                 return 1;
-            std::cout << "Loaded " << hero.m_model->m_mesh << " with " << *hero.m_model->m_texture << '\n';
+            std::cout << "Loaded " << hero.m_model->m_mesh << " with " << *hero.m_model->m_texture
+                      << '\n';
             if (!demo::models().resident(soldier) || !demo::textures().resident(texture) ||
                 master.purge() != 0)
                 return 1;

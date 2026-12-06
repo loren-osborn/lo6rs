@@ -159,7 +159,7 @@ public:
         return out;
     }
     void writeFiles(const std::filesystem::path& directory,
-                     const serialization::CContext& c = {}) const {
+                    const serialization::CContext& c = {}) const {
         auto files = sourceFiles(c);
         std::filesystem::create_directories(directory);
         for (auto& [name, contents] : files) {

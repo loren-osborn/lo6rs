@@ -20,7 +20,7 @@ public:
         return TypeKind::SEQUENCE;
     }
     void visitResourceReferences(const void* p_ptr,
-                                   const ResourceReferenceVisitor& visit) const override {
+                                 const ResourceReferenceVisitor& visit) const override {
         for (std::size_t i = 0; i < elementCount(p_ptr); ++i)
             m_pElement->visitResourceReferences(elementAddress(p_ptr, i), visit);
     }

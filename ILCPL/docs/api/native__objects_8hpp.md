@@ -11,12 +11,12 @@ Source: [`include/ilcpl/native_objects.hpp`](../../include/ilcpl/native_objects.
 
 ## Related declarations
 
-- Class: [`ilcpl::object_call_detail::MethodBinding`](structilcpl_1_1object__call__detail_1_1_method_binding.md)
-- Class: [`ilcpl::object_call_detail::MethodTraits< Method, Lifetime, R(C::*)(Args...)>`](structilcpl_1_1object__call__detail_1_1_method_traits_3_01_method_00_01_lifetime_00_01_r_07_c_1_1_5_08_07_args_8_8_8_08_4.md)
-- Class: [`ilcpl::object_call_detail::MethodTraits< Method, Lifetime, R(C::*)(Args...) const >`](structilcpl_1_1object__call__detail_1_1_method_traits_3_01_method_00_01_lifetime_00_01_r_07_c_1_1513d3717e73eabba7f6b4998e6c2148.md)
-- Class: [`ilcpl::object_call_detail::MethodTraits< Method, Lifetime, R(C::*)(Args...) noexcept >`](structilcpl_1_1object__call__detail_1_1_method_traits_3_01_method_00_01_lifetime_00_01_r_07_c_1_c88f4fda962490ad9046cabf51629f08.md)
-- Class: [`ilcpl::object_call_detail::MethodTraits< Method, Lifetime, R(C::*)(Args...) const noexcept >`](structilcpl_1_1object__call__detail_1_1_method_traits_3_01_method_00_01_lifetime_00_01_r_07_c_1_9eb81230c23497c08fbf9e37236c3665.md)
-- Class: [`ilcpl::object_call_detail::ConstructorBinding`](structilcpl_1_1object__call__detail_1_1_constructor_binding.md)
+- Class: [`ilcpl::object_call_detail::CMethodBinding`](structilcpl_1_1object__call__detail_1_1_c_method_binding.md)
+- Class: [`ilcpl::object_call_detail::CMethodTraits< Method, Lifetime, R(C::*)(Args...)>`](structilcpl_1_1object__call__detail_1_1_c_method_traits_3_01_method_00_01_lifetime_00_01_r_07_c_1_1_5_08_07_args_8_8_8_08_4.md)
+- Class: [`ilcpl::object_call_detail::CMethodTraits< Method, Lifetime, R(C::*)(Args...) const >`](structilcpl_1_1object__call__detail_1_1_c_method_traits_3_01_method_00_01_lifetime_00_01_r_07_c_aab80ffac55b0c8ccef92f03df109eb5.md)
+- Class: [`ilcpl::object_call_detail::CMethodTraits< Method, Lifetime, R(C::*)(Args...) noexcept >`](structilcpl_1_1object__call__detail_1_1_c_method_traits_3_01_method_00_01_lifetime_00_01_r_07_c_b5d53b4c5c8074ac130a1c1d93823f64.md)
+- Class: [`ilcpl::object_call_detail::CMethodTraits< Method, Lifetime, R(C::*)(Args...) const noexcept >`](structilcpl_1_1object__call__detail_1_1_c_method_traits_3_01_method_00_01_lifetime_00_01_r_07_c_a9536896901e912ff3c6b9284740601d.md)
+- Class: [`ilcpl::object_call_detail::CConstructorBinding`](structilcpl_1_1object__call__detail_1_1_c_constructor_binding.md)
 - Class: [`ilcpl::CMethod`](classilcpl_1_1_c_method.md)
 - Class: [`ilcpl::CConstructor`](classilcpl_1_1_c_constructor.md)
 - Namespace: [`ilcpl`](namespaceilcpl.md)

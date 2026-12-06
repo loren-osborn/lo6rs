@@ -7,8 +7,9 @@
 namespace lo6rs::serialization::detail {
 /// A population may narrow to a more specific compatible native base. An explicit
 /// hint is authoritative: an incompatible constraint is an error, not a new guess.
-inline bool narrow_unknown_base(const CClassInfo*& base, bool hinted_bool, const CClassInfo& expected,
-                                std::string_view error, std::string_view name) {
+inline bool narrow_unknown_base(const CClassInfo*& base, bool hinted_bool,
+                                const CClassInfo& expected, std::string_view error,
+                                std::string_view name) {
     if (base && base->isA(expected))
         return false;
     if (hinted_bool || (base && !expected.isA(*base)))

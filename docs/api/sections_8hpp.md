@@ -12,12 +12,12 @@ Section dependency planning and borrowed per-document services.
 
 ## Related declarations
 
-- Class: [`lo6rs::serialization::StreamSectionSpec`](structlo6rs_1_1serialization_1_1_stream_section_spec.md)
-- Class: [`lo6rs::serialization::StreamSectionPlan`](classlo6rs_1_1serialization_1_1_stream_section_plan.md)
-- Class: [`lo6rs::serialization::StreamStringPool`](classlo6rs_1_1serialization_1_1_stream_string_pool.md)
-- Class: [`lo6rs::serialization::StreamSectionState`](classlo6rs_1_1serialization_1_1_stream_section_state.md)
-- Class: [`lo6rs::serialization::StreamSectionComponent`](classlo6rs_1_1serialization_1_1_stream_section_component.md)
-- Class: [`lo6rs::serialization::StreamSectionStates`](classlo6rs_1_1serialization_1_1_stream_section_states.md)
-- Class: [`lo6rs::serialization::StreamStringServices`](structlo6rs_1_1serialization_1_1_stream_string_services.md)
+- Class: [`lo6rs::serialization::CStreamSectionSpec`](structlo6rs_1_1serialization_1_1_c_stream_section_spec.md)
+- Class: [`lo6rs::serialization::CStreamSectionPlan`](classlo6rs_1_1serialization_1_1_c_stream_section_plan.md)
+- Class: [`lo6rs::serialization::CStreamStringPool`](classlo6rs_1_1serialization_1_1_c_stream_string_pool.md)
+- Class: [`lo6rs::serialization::CStreamSectionState`](classlo6rs_1_1serialization_1_1_c_stream_section_state.md)
+- Class: [`lo6rs::serialization::CStreamSectionComponent`](classlo6rs_1_1serialization_1_1_c_stream_section_component.md)
+- Class: [`lo6rs::serialization::CStreamSectionStates`](classlo6rs_1_1serialization_1_1_c_stream_section_states.md)
+- Class: [`lo6rs::serialization::CStreamStringServices`](structlo6rs_1_1serialization_1_1_c_stream_string_services.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)

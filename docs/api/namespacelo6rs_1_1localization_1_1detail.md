@@ -11,36 +11,36 @@ Source: [`include/lo6rs/localization.hpp:10`](../../include/lo6rs/localization.h
 
 ## Related declarations
 
-- Class: [`lo6rs::localization::detail::SuppressExtraction`](structlo6rs_1_1localization_1_1detail_1_1_suppress_extraction.md)
+- Class: [`lo6rs::localization::detail::CSuppressExtraction`](structlo6rs_1_1localization_1_1detail_1_1_c_suppress_extraction.md)
 
 ## Members
 
-<a name="namespacelo6rs_1_1localization_1_1detail_1ada2b16a50fd00e9d658305078087406d"></a>
+<a name="namespacelo6rs_1_1localization_1_1detail_1a6fd0aceddc8ee0afe0ef69fc7db16d2b"></a>
 
-### origin
+### g\_origin
 
 ```cpp
-std::optional<std::string> lo6rs::localization::detail::origin
+std::optional<std::string> lo6rs::localization::detail::g_origin
 ```
 
 Source: [`include/lo6rs/localization.hpp:96`](../../include/lo6rs/localization.hpp#L96)
 
-<a name="namespacelo6rs_1_1localization_1_1detail_1a3ae40ee864c8c58d25d193b62bf5406f"></a>
+<a name="namespacelo6rs_1_1localization_1_1detail_1a44a361443a273061d463af6fde215036"></a>
 
-### suppress\_collection
+### g\_bSuppressCollection
 
 ```cpp
-bool lo6rs::localization::detail::suppress_collection = false
+bool lo6rs::localization::detail::g_bSuppressCollection = false
 ```
 
 Source: [`include/lo6rs/localization.hpp:97`](../../include/lo6rs/localization.hpp#L97)
 
-<a name="namespacelo6rs_1_1localization_1_1detail_1ae59ac0110aaaf0342792436ce249f4a5"></a>
+<a name="namespacelo6rs_1_1localization_1_1detail_1a16e509000ddb815f7054b874524f7031"></a>
 
 ### collect
 
 ```cpp
-void lo6rs::localization::detail::collect(const LocalizedString &)
+void lo6rs::localization::detail::collect(const CLocalizedString &)
 ```
 
 Source: [`include/lo6rs/localization.hpp:179`](../../include/lo6rs/localization.hpp#L179)

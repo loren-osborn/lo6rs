@@ -13,7 +13,8 @@ public:
                const CStreamStringServices&) const override {
         out << v;
     }
-    std::string read(std::istream& in, const CContext&, const CStreamStringServices&) const override {
+    std::string read(std::istream& in, const CContext&,
+                     const CStreamStringServices&) const override {
         return {std::istreambuf_iterator<char>(in), {}};
     }
 };
@@ -51,15 +52,19 @@ public:
 void boundaries() {
     LO6RS_TEST_CHECK(network_index32()->boundaryContract().m_fixedBytes == 4);
     LO6RS_TEST_CHECK(varuint_index()->boundaryContract().m_kind == StreamBoundaryKind::INTRINSIC);
-    LO6RS_TEST_CHECK(decimal_integer()->boundaryContract().m_kind == StreamBoundaryKind::GRAMMAR_SEPARATOR);
-    LO6RS_TEST_CHECK(little_endian_integer()->boundaryContract().m_kind == StreamBoundaryKind::SCHEMA_EXTENT);
+    LO6RS_TEST_CHECK(decimal_integer()->boundaryContract().m_kind ==
+                     StreamBoundaryKind::GRAMMAR_SEPARATOR);
+    LO6RS_TEST_CHECK(little_endian_integer()->boundaryContract().m_kind ==
+                     StreamBoundaryKind::SCHEMA_EXTENT);
     LO6RS_TEST_CHECK(quoted_string()->boundaryContract().m_kind == StreamBoundaryKind::ENCLOSURE);
-    LO6RS_TEST_CHECK(terminated_string()->boundaryContract().m_kind == StreamBoundaryKind::TERMINATOR);
+    LO6RS_TEST_CHECK(terminated_string()->boundaryContract().m_kind ==
+                     StreamBoundaryKind::TERMINATOR);
     LO6RS_TEST_CHECK(length_prefixed_string(network_index32())->boundaryContract().m_kind ==
-          StreamBoundaryKind::BYTE_LENGTH_PREFIX);
-    LO6RS_TEST_CHECK(positional_field()->boundaryContract().m_kind == StreamBoundaryKind::DELEGATED);
+                     StreamBoundaryKind::BYTE_LENGTH_PREFIX);
+    LO6RS_TEST_CHECK(positional_field()->boundaryContract().m_kind ==
+                     StreamBoundaryKind::DELEGATED);
     LO6RS_TEST_CHECK(length_framed_field(network_index32())->boundaryContract().m_kind ==
-          StreamBoundaryKind::BYTE_LENGTH_PREFIX);
+                     StreamBoundaryKind::BYTE_LENGTH_PREFIX);
     CContext c;
     auto config = CStreamValueConfiguration::packed();
     config.m_pStrings = std::make_shared<CUnboundedString>();
@@ -67,7 +72,8 @@ void boundaries() {
         CCompiledStreamValues(config, StreamDocumentKind::BINARY, StreamPoolAvailability::ABSENT));
     config = CStreamValueConfiguration::text();
     config.m_pStrings = std::make_shared<CUnboundedString>();
-    LO6RS_TEST_THROWS(CCompiledStreamValues(config, StreamDocumentKind::TEXT, StreamPoolAvailability::ABSENT));
+    LO6RS_TEST_THROWS(
+        CCompiledStreamValues(config, StreamDocumentKind::TEXT, StreamPoolAvailability::ABSENT));
     // The same frame can delimit a raw string, integer, or arbitrary payload.
     auto frame_ptr = escaped_terminator_field(';', '\\');
     auto strings_ptr = framed_string(frame_ptr);
@@ -79,7 +85,8 @@ void boundaries() {
     integers_ptr->write(stream, 12, shape);
     integers_ptr->write(stream, 34, shape);
     LO6RS_TEST_CHECK(strings_ptr->read(stream, c, {}) == original);
-    LO6RS_TEST_CHECK(integers_ptr->read(stream, shape) == 12 && integers_ptr->read(stream, shape) == 34);
+    LO6RS_TEST_CHECK(integers_ptr->read(stream, shape) == 12 &&
+                     integers_ptr->read(stream, shape) == 34);
     LO6RS_TEST_CHECK(stream.rdbuf()->sgetc() == EOF);
     std::stringstream skip;
     strings_ptr->write(skip, original, c, {});
@@ -155,6 +162,6 @@ void boundaries() {
     custom.writeGraph(document, a);
     auto graph = custom.readGraphStrict(document);
     auto& r = dynamic_cast<CRecord&>(graph.root());
-    LO6RS_TEST_CHECK(r.m_words == a.m_words && r.m_samples == a.m_samples && r.m_number == a.m_number &&
-          r.m_pNext->m_pNext == &r);
+    LO6RS_TEST_CHECK(r.m_words == a.m_words && r.m_samples == a.m_samples &&
+                     r.m_number == a.m_number && r.m_pNext->m_pNext == &r);
 }

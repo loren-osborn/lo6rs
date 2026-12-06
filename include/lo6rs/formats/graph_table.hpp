@@ -73,7 +73,7 @@ inline void write_graph_table(std::ostream& out, std::span<const CInlineGraphRec
 /// Read record headers only, leaving the stream at the first reflected body.
 /// The caller consumes every body and its item delimiter, then finishes the table.
 inline memory::Vector<CInlineGraphRecord> read_graph_table(std::istream& in, const CFormat& f,
-                                                          const CContext& c) {
+                                                           const CContext& c) {
     f.m_pBeginRead(in);
     f.m_pFieldRead(in, "Classes");
     const auto n = table_count_read(in, f, c);
@@ -82,8 +82,8 @@ inline memory::Vector<CInlineGraphRecord> read_graph_table(std::istream& in, con
     memory::Vector<CInlineGraphRecord> records(n);
     for (auto& record : records) {
         record.m_reference.m_name = f.m_type == typeid(CBinary) && c.m_pBinaryDocument
-                                    ? c.m_pBinaryDocument->readClass(in, c)
-                                    : graph_string(in, f, c);
+                                        ? c.m_pBinaryDocument->readClass(in, c)
+                                        : graph_string(in, f, c);
         f.m_pSequenceItemRead(in);
     }
     f.m_pSequenceEndRead(in);

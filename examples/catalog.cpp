@@ -92,8 +92,8 @@ int main() {
             if (restored.m_characters.size() != 2 ||
                 restored.m_characters[0] != restored.m_characters[1] || model.resident(clown))
                 return 2;
-            std::cout << "Translated display: " << translate(restored.m_characters[0]->displayName())
-                      << '\n';
+            std::cout << "Translated display: "
+                      << translate(restored.m_characters[0]->displayName()) << '\n';
             std::cout << "Demand-loaded texture: " << restored.m_characters[0]->texture() << '\n';
             if (!model.resident(clown) || !image.resident(0) || master.purge() != 0)
                 return 3;

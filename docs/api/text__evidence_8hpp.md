@@ -12,8 +12,8 @@ Bounded opaque text parsing and lossless candidate comparison.
 
 ## Related declarations
 
-- Class: [`lo6rs::serialization::detail::GenericParser`](classlo6rs_1_1serialization_1_1detail_1_1_generic_parser.md)
-- Class: [`lo6rs::serialization::detail::DecimalEvidence`](structlo6rs_1_1serialization_1_1detail_1_1_decimal_evidence.md)
+- Class: [`lo6rs::serialization::detail::CGenericParser`](classlo6rs_1_1serialization_1_1detail_1_1_c_generic_parser.md)
+- Class: [`lo6rs::serialization::detail::CDecimalEvidence`](structlo6rs_1_1serialization_1_1detail_1_1_c_decimal_evidence.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
 - Namespace: [`lo6rs::serialization::detail`](namespacelo6rs_1_1serialization_1_1detail.md)

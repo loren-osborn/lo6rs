@@ -6,7 +6,7 @@
 using namespace lo6rs;
 using namespace lo6rs::serialization;
 namespace fs = std::filesystem;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
@@ -61,7 +61,7 @@ LO6RS_BEGIN_CLASS_NAMED(CUnknownBehavior, "UnknownBehavior", "Unknown Behavior")
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS_NAMED(CWorld, "World", "World")
 LO6RS_PROPERTY_NAMED(m_objects, "objects", "Objects",
-               sequence_type<std::shared_ptr<CBehavior>>(shared_object_type<CBehavior>()));
+                     sequence_type<std::shared_ptr<CBehavior>>(shared_object_type<CBehavior>()));
 LO6RS_PROPERTY_NAMED(m_pAlias, "alias", "Alias", shared_object_type<CBehavior>());
 LO6RS_PROPERTY_NAMED(m_pWeak, "weak", "Weak", weak_object_type<CBehavior>());
 LO6RS_END_CLASS()
@@ -190,7 +190,8 @@ void related_definitions() {
         }
     };
     auto graph = load(data, format<CLegacyText>(), c);
-    LO6RS_TEST_CHECK(requests == std::vector<std::string>({"Behavior futureParent", "Future Derived"}));
+    LO6RS_TEST_CHECK(requests ==
+                     std::vector<std::string>({"Behavior futureParent", "Future Derived"}));
     auto& world = dynamic_cast<CWorld&>(graph.root());
     LO6RS_TEST_CHECK(world.m_objects.size() == 2 && world.m_pAlias == world.m_objects[0]);
     LO6RS_TEST_CHECK(world.m_pWeak.lock() == world.m_objects[1]);
@@ -225,7 +226,8 @@ void consume(const fs::path& dir) {
             auto opaque = load(data, test.m_format, c);
             auto& world = dynamic_cast<CWorld&>(opaque.root());
             LO6RS_TEST_CHECK(requests == 1 && world.m_pAlias->score() == -1);
-            LO6RS_TEST_CHECK(world.m_pAlias == world.m_objects[0] && world.m_objects[0] == world.m_objects[2]);
+            LO6RS_TEST_CHECK(world.m_pAlias == world.m_objects[0] &&
+                             world.m_objects[0] == world.m_objects[2]);
             LO6RS_TEST_CHECK(world.m_pAlias->genericProperties().size() == 1);
             LO6RS_TEST_CHECK(!registered(test.m_id));
         } else {
@@ -245,18 +247,21 @@ void consume(const fs::path& dir) {
                 return std::string_view(cls.name().m_programmatic) != test.m_id;
             };
             rejects<CError>([&] { load(data, test.m_format, c); }, "rejected graph class");
-            LO6RS_TEST_CHECK(requests == 1 && registered(test.m_id) && CBridge::sm_constructions == before);
+            LO6RS_TEST_CHECK(requests == 1 && registered(test.m_id) &&
+                             CBridge::sm_constructions == before);
             c.m_allowGraphClass = {};
         }
         auto graph = load(data, test.m_format, c);
         LO6RS_TEST_CHECK(registered(test.m_id));
         auto index = list.findId(test.m_id);
         LO6RS_TEST_CHECK(index > native && list.findId("Behavior") == native);
-        LO6RS_TEST_CHECK(list.findId("Behavior " + test.m_id, true) == index && list.resident(index));
+        LO6RS_TEST_CHECK(list.findId("Behavior " + test.m_id, true) == index &&
+                         list.resident(index));
         auto& world = dynamic_cast<CWorld&>(graph.root());
         LO6RS_TEST_CHECK(requests == 1 && CBridge::sm_constructions == before + 2);
         LO6RS_TEST_CHECK(world.m_objects.size() == 3 && world.m_pAlias == world.m_objects[0]);
-        LO6RS_TEST_CHECK(world.m_objects[0] == world.m_objects[2] && world.m_objects[0] != world.m_objects[1]);
+        LO6RS_TEST_CHECK(world.m_objects[0] == world.m_objects[2] &&
+                         world.m_objects[0] != world.m_objects[1]);
         LO6RS_TEST_CHECK(world.m_pWeak.lock() == world.m_objects[1]);
         LO6RS_TEST_CHECK(world.m_pAlias->score() == 21 && world.m_objects[1]->score() == 12);
         LO6RS_TEST_CHECK(&world.m_pAlias->classInfo() == &list.get(index));
@@ -268,7 +273,8 @@ void consume(const fs::path& dir) {
         editor::CSession edit;
         edit.select(*world.m_pAlias);
         edit.edit("weight", 8);
-        LO6RS_TEST_CHECK(world.m_pAlias->score() == 24 && edit.undo() && world.m_pAlias->score() == 21);
+        LO6RS_TEST_CHECK(world.m_pAlias->score() == 24 && edit.undo() &&
+                         world.m_pAlias->score() == 21);
         rejects([&] { edit.edit("weight", 10); }, "");
         LO6RS_TEST_CHECK(world.m_pAlias->score() == 21);
         auto& bridge = dynamic_cast<CBridge&>(*world.m_pAlias);
@@ -285,19 +291,22 @@ void consume(const fs::path& dir) {
     rejects<std::invalid_argument>([] { register_runtime_class(definition("noFactory"), {}); },
                                    "factory");
     auto unregistered_ptr = definition("parent");
-    auto child_ptr = std::make_unique<CClassInfo>(CName{"orphan", "Orphan"}, unregistered_ptr.get());
+    auto child_ptr =
+        std::make_unique<CClassInfo>(CName{"orphan", "Orphan"}, unregistered_ptr.get());
     rejects<std::invalid_argument>(
         [&] {
-            register_runtime_class(std::move(child_ptr),
-                                   [](const CClassInfo& c) { return std::make_unique<CBridge>(c); });
+            register_runtime_class(std::move(child_ptr), [](const CClassInfo& c) {
+                return std::make_unique<CBridge>(c);
+            });
         },
         "registered parent");
     auto duplicate_ptr = std::make_unique<CClassInfo>(CName{"different", "Behavior futureText"},
-                                                  &CBehavior::staticClassInfo());
+                                                      &CBehavior::staticClassInfo());
     rejects<std::invalid_argument>(
         [&] {
-            register_runtime_class(std::move(duplicate_ptr),
-                                   [](const CClassInfo& c) { return std::make_unique<CBridge>(c); });
+            register_runtime_class(std::move(duplicate_ptr), [](const CClassInfo& c) {
+                return std::make_unique<CBridge>(c);
+            });
         },
         "duplicate class name");
     LO6RS_TEST_CHECK(class_registry().size() == size);
@@ -309,7 +318,8 @@ void consume(const fs::path& dir) {
         &register_runtime_class(std::move(child_definition_ptr),
                                 [](const CClassInfo& c) { return std::make_unique<CBridge>(c); });
     LO6RS_TEST_CHECK(child_info_ptr->isA(*parent_ptr) && child_info_ptr->properties().size() == 2);
-    LO6RS_TEST_CHECK(list.findId("futureChild") > parent_index && &list.get(parent_index) == parent_ptr);
+    LO6RS_TEST_CHECK(list.findId("futureChild") > parent_index &&
+                     &list.get(parent_index) == parent_ptr);
     auto child_object_ptr = child_info_ptr->create();
     LO6RS_TEST_CHECK(dynamic_cast<CBehavior&>(*child_object_ptr).score() == 4);
     auto* invalid_ptr = &register_runtime_class(definition("wrongFactory"), [](const CClassInfo&) {

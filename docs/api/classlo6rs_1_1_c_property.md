@@ -13,25 +13,25 @@ Address access borrows live native storage; assign/restore respect a managed set
 
 ## Members
 
-<a name="classlo6rs_1_1_c_property_1a0a078dbf6e18529979db7eae70f6be00"></a>
+<a name="classlo6rs_1_1_c_property_1ad137de6e9feeee7bceea359081d49082"></a>
 
 ### CProperty
 
 ```cpp
 template <class C, class T>
-lo6rs::CProperty::CProperty(Name name, T C::*member, TypedType< T > type, PropertyPresentation presentation=PropertyPresentation::normal)
+lo6rs::CProperty::CProperty(CName name, T C::*member_ptr, TypedType< T > type, PropertyPresentation presentation=PropertyPresentation::NORMAL)
 requires std::derived_from<C, CObject> && (!std::is_const_v<T>)
 ```
 
 Source: [`include/lo6rs/reflection/property.hpp:52`](../../include/lo6rs/reflection/property.hpp#L52)
 
-<a name="classlo6rs_1_1_c_property_1ade58e9edb21613606e24c96198365a08"></a>
+<a name="classlo6rs_1_1_c_property_1a03cfc10bc300ea44cda817efe36cf6a3"></a>
 
 ### CProperty
 
 ```cpp
 template <class C, class T, class Setter>
-lo6rs::CProperty::CProperty(Name name, T C::*member, TypedType< T > type, Setter setter, PropertyPresentation presentation=PropertyPresentation::normal)
+lo6rs::CProperty::CProperty(CName name, T C::*member_ptr, TypedType< T > type, Setter setter, PropertyPresentation presentation=PropertyPresentation::NORMAL)
 ```
 
 Source: [`include/lo6rs/reflection/property.hpp:70`](../../include/lo6rs/reflection/property.hpp#L70)
@@ -56,32 +56,32 @@ void lo6rs::CProperty::restore(CObject &obj, const memory::any &value) const
 
 Source: [`include/lo6rs/reflection/property.hpp:83`](../../include/lo6rs/reflection/property.hpp#L83)
 
-<a name="classlo6rs_1_1_c_property_1a7dd076597e1fbbe387b4562afd7c8240"></a>
+<a name="classlo6rs_1_1_c_property_1adc416927247c36dbb5c74d3f7ff2a9db"></a>
 
-### metadata\_values
+### metadataValues
 
 ```cpp
-const MetadataValues & lo6rs::CProperty::metadata_values() const noexcept
+const MetadataValues & lo6rs::CProperty::metadataValues() const noexcept
 ```
 
 Source: [`include/lo6rs/reflection/property.hpp:89`](../../include/lo6rs/reflection/property.hpp#L89)
 
-<a name="classlo6rs_1_1_c_property_1a0af59c9fd0339431df64fb4ec1668d0d"></a>
+<a name="classlo6rs_1_1_c_property_1a6ec24c66f7c6fc0cb2409ab96ef7db22"></a>
 
-### find\_metadata
+### findMetadata
 
 ```cpp
-const MetadataValue * lo6rs::CProperty::find_metadata(std::string_view key) const noexcept
+const CMetadataValue * lo6rs::CProperty::findMetadata(std::string_view key) const noexcept
 ```
 
 Source: [`include/lo6rs/reflection/property.hpp:92`](../../include/lo6rs/reflection/property.hpp#L92)
 
-<a name="classlo6rs_1_1_c_property_1ad6000c6040a94e62b8b7a864c7d590bc"></a>
+<a name="classlo6rs_1_1_c_property_1a86dec1817d34f67981c70d5556b49618"></a>
 
 ### metadata
 
 ```cpp
-const MetadataValue & lo6rs::CProperty::metadata(std::string_view key) const
+const CMetadataValue & lo6rs::CProperty::metadata(std::string_view key) const
 ```
 
 Source: [`include/lo6rs/reflection/property.hpp:95`](../../include/lo6rs/reflection/property.hpp#L95)
@@ -96,12 +96,12 @@ PropertyPresentation lo6rs::CProperty::presentation() const noexcept
 
 Source: [`include/lo6rs/reflection/property.hpp:98`](../../include/lo6rs/reflection/property.hpp#L98)
 
-<a name="classlo6rs_1_1_c_property_1ab88a774d012c48819d89cccfc243bd9b"></a>
+<a name="classlo6rs_1_1_c_property_1acdd1d9ffb61dc90e685dd6bff1836cb5"></a>
 
 ### name
 
 ```cpp
-const Name & lo6rs::CProperty::name() const noexcept
+const CName & lo6rs::CProperty::name() const noexcept
 ```
 
 Source: [`include/lo6rs/reflection/property.hpp:101`](../../include/lo6rs/reflection/property.hpp#L101)
@@ -116,22 +116,22 @@ const CType & lo6rs::CProperty::type() const noexcept
 
 Source: [`include/lo6rs/reflection/property.hpp:104`](../../include/lo6rs/reflection/property.hpp#L104)
 
-<a name="classlo6rs_1_1_c_property_1a31e6efaec81b77c56af25f854f43840e"></a>
+<a name="classlo6rs_1_1_c_property_1a24f8acb9d33bc14f13064acb407e4970"></a>
 
-### is\_runtime
+### isRuntime
 
 ```cpp
-bool lo6rs::CProperty::is_runtime() const noexcept
+bool lo6rs::CProperty::isRuntime() const noexcept
 ```
 
 Source: [`include/lo6rs/reflection/property.hpp:107`](../../include/lo6rs/reflection/property.hpp#L107)
 
-<a name="classlo6rs_1_1_c_property_1af4a76a731da8767c4c8e07df85e1b3a9"></a>
+<a name="classlo6rs_1_1_c_property_1aa1203b508104b5e159e6dd2db14eaa9d"></a>
 
-### type\_descriptor
+### typeDescriptor
 
 ```cpp
-TypePtr lo6rs::CProperty::type_descriptor() const noexcept
+TypePtr lo6rs::CProperty::typeDescriptor() const noexcept
 ```
 
 Source: [`include/lo6rs/reflection/property.hpp:110`](../../include/lo6rs/reflection/property.hpp#L110)

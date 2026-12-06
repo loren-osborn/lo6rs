@@ -3,20 +3,20 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define LO6RS_TEST_THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                     \
     do {                                                                                           \
-        bool caught_bool = false;                                                                       \
+        bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
-        } catch (const CError&) {                                                                   \
-            caught_bool = true;                                                                         \
+        } catch (const CError&) {                                                                  \
+            caught_bool = true;                                                                    \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught_bool);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
 using Data = std::vector<std::optional<std::array<int, 2>>>;
 struct CValues : CObject {
@@ -25,14 +25,15 @@ struct CValues : CObject {
 };
 LO6RS_BEGIN_CLASS_NAMED(CValues, "Values", "Values")
 LO6RS_PROPERTY_NAMED(m_data, "data", "Data",
-               sequence_type<std::optional<std::array<int, 2>>>(
-                   optional_type(array_type<int, 2>(integer_type<int>()))));
+                     sequence_type<std::optional<std::array<int, 2>>>(
+                         optional_type(array_type<int, 2>(integer_type<int>()))));
 LO6RS_END_CLASS()
 struct CFields : CObject {
     int m_a = 1, m_b = 2, m_c = 3;
     LO6RS_DECLARE_CLASS(CFields, CObject);
 };
-LO6RS_BEGIN_CLASS_NAMED(CFields, "Fields", "Fields") LO6RS_PROPERTY_NAMED(m_a, "a", "Alpha", integer_type<int>());
+LO6RS_BEGIN_CLASS_NAMED(CFields, "Fields", "Fields")
+LO6RS_PROPERTY_NAMED(m_a, "a", "Alpha", integer_type<int>());
 LO6RS_PROPERTY_NAMED(m_b, "b", "Beta", integer_type<int>());
 LO6RS_PROPERTY_NAMED(m_c, "c", "Gamma", integer_type<int>());
 LO6RS_END_CLASS()

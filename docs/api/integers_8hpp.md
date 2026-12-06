@@ -12,9 +12,9 @@ Width- and signedness-aware integer representation codecs.
 
 ## Related declarations
 
-- Class: [`lo6rs::serialization::StreamIntegerCodec`](classlo6rs_1_1serialization_1_1_stream_integer_codec.md)
-- Class: [`lo6rs::serialization::stream_detail::IntegerCodec`](classlo6rs_1_1serialization_1_1stream__detail_1_1_integer_codec.md)
-- Class: [`lo6rs::serialization::stream_detail::DelimitedDecimalInteger`](classlo6rs_1_1serialization_1_1stream__detail_1_1_delimited_decimal_integer.md)
+- Class: [`lo6rs::serialization::CStreamIntegerCodec`](classlo6rs_1_1serialization_1_1_c_stream_integer_codec.md)
+- Class: [`lo6rs::serialization::stream_detail::CIntegerCodec`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_integer_codec.md)
+- Class: [`lo6rs::serialization::stream_detail::CDelimitedDecimalInteger`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_delimited_decimal_integer.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
 - Namespace: [`lo6rs::serialization::stream_detail`](namespacelo6rs_1_1serialization_1_1stream__detail.md)

@@ -12,6 +12,6 @@ Named resource reference encoding and custom format hooks.
 
 ## Related declarations
 
-- Class: [`lo6rs::serialization::Codec< resources::ResourceIndex< A, N, O >, F >`](structlo6rs_1_1serialization_1_1_codec_3_01resources_1_1_resource_index_3_01_a_00_01_n_00_01_o_01_4_00_01_f_01_4.md)
+- Class: [`lo6rs::serialization::CCodec< resources::CResourceIndex< A, N, O >, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01resources_1_1_c_resource_index_3_01_a_00_01_n_00_01_o_01_4_00_01_f_01_4.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)

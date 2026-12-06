@@ -28,7 +28,7 @@ public:
     template <class T>
         requires std::copy_constructible<T>
     void registerValueConversion(std::function<CValue(const T&)> to_script,
-                                   std::function<T(const CValue&)> from_script) {
+                                 std::function<T(const CValue&)> from_script) {
         if (!to_script || !from_script)
             throw std::invalid_argument("empty native value converter");
         CConversion conversion{
@@ -40,7 +40,8 @@ public:
                 if (type_ptr)
                     type_ptr->validate(&result);
                 return memory::any(std::move(result));
-            }, ilcpl::type_id<T>()};
+            },
+            ilcpl::type_id<T>()};
         if (!m_conversions.emplace(typeid(T), std::move(conversion)).second)
             throw std::invalid_argument("duplicate native value converter");
     }
@@ -84,7 +85,7 @@ public:
             auto result = t.defaultValue();
             for (std::size_t i = 0; i < fields.size(); ++i)
                 result = t.bitfieldSet(result, fields[i].m_name.m_programmatic,
-                                        native(*fields[i].m_pType, (*array_ptr)[i], bindings));
+                                       native(*fields[i].m_pType, (*array_ptr)[i], bindings));
             return result;
         }
         if (t.kind() == TypeKind::ENUMERATION) {
@@ -101,7 +102,8 @@ public:
             auto token_ptr = std::get_if<CObjectToken>(&value);
             if (!token_ptr)
                 throw std::invalid_argument("expected object token");
-            return t.objectValue(&bindings.object(*token_ptr), bindings.view(*token_ptr).readOnly());
+            return t.objectValue(&bindings.object(*token_ptr),
+                                 bindings.view(*token_ptr).readOnly());
         }
         if (t.kind() == TypeKind::LIST_ITEM) {
             if (std::holds_alternative<std::monostate>(value))
@@ -140,8 +142,8 @@ public:
     bool hasCustomConversion(const CType& type) const {
         return allows_custom_conversion(type.kind()) && m_conversions.contains(type.nativeType());
     }
-    memory::any nativeCall(const CType& type, const CValue& value,
-                           const CObjectBindings& bindings, ilcpl::CConversionPolicy policy) const {
+    memory::any nativeCall(const CType& type, const CValue& value, const CObjectBindings& bindings,
+                           ilcpl::CConversionPolicy policy) const {
         // Do not bypass the structural or semantic enum/bitfield conversions.
         if (type.kind() == TypeKind::INTEGER || type.kind() == TypeKind::FLOATING) {
             auto result = convert_number<memory::any>(
@@ -156,10 +158,10 @@ public:
     }
     bool hasNativeConversion(ilcpl::CTypeId id) const {
         return std::any_of(m_conversions.begin(), m_conversions.end(),
-            [&](const auto& entry) { return entry.second.m_nativeId == id; });
+                           [&](const auto& entry) { return entry.second.m_nativeId == id; });
     }
     memory::any nativeOnly(const CNativeCallValue& type, Passing passing, const CValue& value,
-                            const CObjectBindings& bindings, ilcpl::CConversionPolicy policy) const {
+                           const CObjectBindings& bindings, ilcpl::CConversionPolicy policy) const {
         if (type.m_pObjectClass) {
             if (type.m_bObjectPointer && std::holds_alternative<std::monostate>(value))
                 return CObjectRef{};
@@ -190,9 +192,9 @@ public:
                 return std::pmr::string(*text_ptr, memory::resource());
             return *text_ptr;
         }
-        auto result = convert_number<memory::any>([&]<class T> {
-            return call_number_in<T>(type.m_pStorage, value, policy);
-        }, static_cast<ScriptNumbers*>(nullptr));
+        auto result = convert_number<memory::any>(
+            [&]<class T> { return call_number_in<T>(type.m_pStorage, value, policy); },
+            static_cast<ScriptNumbers*>(nullptr));
         if (result)
             return std::move(*result);
         for (const auto& [key, conversion] : m_conversions)
@@ -204,7 +206,8 @@ public:
                             const CObjectBindings& bindings) const {
         if (type.m_pObjectResult) {
             auto object_ptr = type.m_pObjectResult(boxed);
-            return object_ptr ? CValue(bindings.find(object_ptr, type.m_bObjectConst)) : CValue(std::monostate{});
+            return object_ptr ? CValue(bindings.find(object_ptr, type.m_bObjectConst))
+                              : CValue(std::monostate{});
         }
         if (passing != Passing::VALUE) {
             if (!type.m_pCopyReference)
@@ -212,17 +215,27 @@ public:
             return scriptNativeOnly(type, Passing::VALUE, type.m_pCopyReference(boxed), bindings);
         }
         const auto id = type.m_pStorage->id();
-        if (id == ilcpl::type_id<void>()) return std::monostate{};
-        if (id == ilcpl::type_id<bool>()) return memory::any_cast<bool>(boxed);
-        if (id == ilcpl::type_id<std::string>()) return memory::any_cast<std::string>(boxed);
-        if (id == ilcpl::type_id<std::string_view>()) return std::string(memory::any_cast<std::string_view>(boxed));
-        if (id == ilcpl::type_id<memory::String>()) return std::string(memory::any_cast<const memory::String&>(boxed));
-        if (id == ilcpl::type_id<std::pmr::string>()) return std::string(memory::any_cast<const std::pmr::string&>(boxed));
-        auto result = convert_number<CValue>([&]<class T>() -> std::optional<CValue> {
-            if (id != ilcpl::type_id<T>()) return {};
-            return number_out<T>(boxed);
-        }, static_cast<ScriptNumbers*>(nullptr));
-        if (result) return std::move(*result);
+        if (id == ilcpl::type_id<void>())
+            return std::monostate{};
+        if (id == ilcpl::type_id<bool>())
+            return memory::any_cast<bool>(boxed);
+        if (id == ilcpl::type_id<std::string>())
+            return memory::any_cast<std::string>(boxed);
+        if (id == ilcpl::type_id<std::string_view>())
+            return std::string(memory::any_cast<std::string_view>(boxed));
+        if (id == ilcpl::type_id<memory::String>())
+            return std::string(memory::any_cast<const memory::String&>(boxed));
+        if (id == ilcpl::type_id<std::pmr::string>())
+            return std::string(memory::any_cast<const std::pmr::string&>(boxed));
+        auto result = convert_number<CValue>(
+            [&]<class T>() -> std::optional<CValue> {
+                if (id != ilcpl::type_id<T>())
+                    return {};
+                return number_out<T>(boxed);
+            },
+            static_cast<ScriptNumbers*>(nullptr));
+        if (result)
+            return std::move(*result);
         for (const auto& [key, conversion] : m_conversions)
             if (conversion.m_nativeId == id)
                 return conversion.m_toScript(boxed);
@@ -253,8 +266,8 @@ public:
         if (t.kind() == TypeKind::BITFIELD) {
             Array result;
             for (auto& field : t.bitfieldMembers())
-                result.push_back(
-                    script(*field.m_pType, t.bitfieldGet(a, field.m_name.m_programmatic), bindings));
+                result.push_back(script(*field.m_pType,
+                                        t.bitfieldGet(a, field.m_name.m_programmatic), bindings));
             return result;
         }
         if (t.kind() == TypeKind::ENUMERATION)
@@ -263,7 +276,8 @@ public:
             if (!t.classAccessor())
                 throw std::invalid_argument("native pointer is not scriptable");
             auto o_ptr = t.objectFromValue(a);
-            return o_ptr ? CValue(bindings.find(o_ptr, t.pointeeConst())) : CValue(std::monostate{});
+            return o_ptr ? CValue(bindings.find(o_ptr, t.pointeeConst()))
+                         : CValue(std::monostate{});
         }
         if (t.kind() == TypeKind::LIST_ITEM) {
             auto id = t.listIndex(a);
@@ -278,7 +292,7 @@ public:
         if (t.nativeType() == typeid(std::pmr::string))
             return std::string(memory::any_cast<const std::pmr::string&>(a));
         auto v = convert_number<CValue>([&]<class T> { return number_out<T>(t, a); },
-                                       static_cast<ScriptNumbers*>(nullptr));
+                                        static_cast<ScriptNumbers*>(nullptr));
         if (v)
             return std::move(*v);
         if (allows_custom_conversion(t.kind()))

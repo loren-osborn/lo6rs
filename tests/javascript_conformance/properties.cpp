@@ -22,12 +22,12 @@ void promoted_fields() {
     recovery_js.bind("recovered", *recovered_ptr);
     recovery_js.bind("observer", std::as_const(*recovered_ptr));
     LO6RS_TEST_CHECK(std::get<double>(recovery_js.evaluate("recovered['Future rating']")) == 12);
-    LO6RS_TEST_CHECK(std::get<double>(recovery_js.evaluate(
-              "recovered['Future rating']=17; lo6rsProperties.get(observer,'Future rating')")) ==
-          17);
+    LO6RS_TEST_CHECK(
+        std::get<double>(recovery_js.evaluate(
+            "recovered['Future rating']=17; lo6rsProperties.get(observer,'Future rating')")) == 17);
     LO6RS_TEST_THROWS(recovery_js.evaluate("observer['Future rating']=19"));
-    LO6RS_TEST_CHECK(std::get<std::string>(
-              recovery_js.evaluate("lo6rsGeneric.get(recovered,'Future rating')")) == "17");
+    LO6RS_TEST_CHECK(std::get<std::string>(recovery_js.evaluate(
+                         "lo6rsGeneric.get(recovered,'Future rating')")) == "17");
     LO6RS_TEST_THROWS(recovery_js.evaluate("lo6rsProperties.set(observer,'Future rating',19)"));
     LO6RS_TEST_THROWS(recovery_js.bind("lo6rsProperties", *recovered_ptr));
     // The method name is legal as an unknown serialized field, but must
@@ -43,11 +43,11 @@ void promoted_fields() {
         actor_input, serialization::format<serialization::CText>(), recovery);
     recovery_js.bind("futureActor", *actor_recovered_ptr);
     LO6RS_TEST_CHECK(std::get<double>(recovery_js.evaluate("futureActor.damage(5)")) == 70);
-    LO6RS_TEST_CHECK(std::get<double>(recovery_js.evaluate("lo6rsProperties.get(futureActor,'damage')")) ==
-          12);
-    LO6RS_TEST_CHECK(std::get<double>(recovery_js.evaluate("lo6rsProperties.set(futureActor,'damage',13); "
-                                                "lo6rsProperties.get(futureActor,'damage')")) ==
-          13);
+    LO6RS_TEST_CHECK(
+        std::get<double>(recovery_js.evaluate("lo6rsProperties.get(futureActor,'damage')")) == 12);
+    LO6RS_TEST_CHECK(
+        std::get<double>(recovery_js.evaluate("lo6rsProperties.set(futureActor,'damage',13); "
+                                              "lo6rsProperties.get(futureActor,'damage')")) == 13);
     LO6RS_TEST_CHECK(std::get<double>(recovery_js.evaluate("futureActor.damage(1)")) == 69);
     recovery_js.evaluate("lo6rsGeneric.set(futureActor,'damage','opaque')");
     LO6RS_TEST_THROWS(recovery_js.evaluate("lo6rsProperties.get(futureActor,'damage')"));
@@ -66,7 +66,8 @@ void native_properties() {
     LO6RS_TEST_CHECK(a.m_health == 83);
     LO6RS_TEST_CHECK(std::get<bool>(js.evaluate("actor.target=hero; actor.get_target()===hero")));
     LO6RS_TEST_CHECK(a.m_pTarget == &b);
-    LO6RS_TEST_CHECK(std::get<std::string>(js.evaluate("actor.name='Captain'; actor.name")) == "Captain");
+    LO6RS_TEST_CHECK(std::get<std::string>(js.evaluate("actor.name='Captain'; actor.name")) ==
+                     "Captain");
     LO6RS_TEST_CHECK(a.m_name == "Captain");
     LO6RS_TEST_THROWS(js.evaluate("actor.health=200"));
     LO6RS_TEST_THROWS(js.evaluate("actor.damage(0.5)"));
@@ -87,10 +88,11 @@ void native_properties() {
     LO6RS_TEST_CHECK(a.m_health == 83);
     LO6RS_TEST_CHECK(a.m_pTarget == &b);
     LO6RS_TEST_CHECK(std::get<bool>(js.evaluate("actor.values=[3,null,7]; actor.values[0]===3 && "
-                                     "actor.values[1]===null && actor.values[2]===7")));
+                                                "actor.values[1]===null && actor.values[2]===7")));
     LO6RS_TEST_CHECK(a.m_values[1] == std::nullopt);
-    LO6RS_TEST_CHECK(std::get<bool>(js.evaluate("actor.targets=[hero,actor,null]; actor.targets[0]===hero "
-                                     "&& actor.targets[1]===actor && actor.targets[2]===null")));
+    LO6RS_TEST_CHECK(
+        std::get<bool>(js.evaluate("actor.targets=[hero,actor,null]; actor.targets[0]===hero "
+                                   "&& actor.targets[1]===actor && actor.targets[2]===null")));
     LO6RS_TEST_CHECK(a.m_targets[0] == &b);
     LO6RS_TEST_THROWS(js.evaluate("actor.values=[11]"));
     LO6RS_TEST_THROWS(js.evaluate("actor.targets=[other]"));
@@ -103,7 +105,8 @@ void native_properties() {
     LO6RS_TEST_CHECK(std::get<double>(js.evaluate("actor.health")) == 83);
     LO6RS_TEST_CHECK(std::get<bool>(js.evaluate("actor.status[0]===true && actor.status[1]===0")));
     LO6RS_TEST_CHECK(std::get<double>(js.evaluate("lo6rsBitfield.set(actor,'status','bias',-4); "
-                                       "lo6rsBitfield.get(actor,'status','bias')")) == -4);
+                                                  "lo6rsBitfield.get(actor,'status','bias')")) ==
+                     -4);
     LO6RS_TEST_CHECK(a.m_status == 9);
     LO6RS_TEST_THROWS(js.evaluate("lo6rsBitfield.set(actor,'status','bias',4)"));
     LO6RS_TEST_CHECK(a.m_status == 9);

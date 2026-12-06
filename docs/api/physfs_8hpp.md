@@ -11,11 +11,11 @@ Source: [`include/lo6rs/physfs.hpp`](../../include/lo6rs/physfs.hpp)
 
 ## Related declarations
 
-- Class: [`lo6rs::resources::physfs_detail::CloseFile`](structlo6rs_1_1resources_1_1physfs__detail_1_1_close_file.md)
-- Class: [`lo6rs::resources::physfs_detail::FreeList`](structlo6rs_1_1resources_1_1physfs__detail_1_1_free_list.md)
-- Class: [`lo6rs::resources::physfs_detail::InputBuffer`](classlo6rs_1_1resources_1_1physfs__detail_1_1_input_buffer.md)
-- Class: [`lo6rs::resources::physfs_detail::Input`](classlo6rs_1_1resources_1_1physfs__detail_1_1_input.md)
-- Class: [`lo6rs::resources::PhysFSFilesystem`](classlo6rs_1_1resources_1_1_phys_f_s_filesystem.md)
+- Class: [`lo6rs::resources::physfs_detail::CCloseFile`](structlo6rs_1_1resources_1_1physfs__detail_1_1_c_close_file.md)
+- Class: [`lo6rs::resources::physfs_detail::CFreeList`](structlo6rs_1_1resources_1_1physfs__detail_1_1_c_free_list.md)
+- Class: [`lo6rs::resources::physfs_detail::CInputBuffer`](classlo6rs_1_1resources_1_1physfs__detail_1_1_c_input_buffer.md)
+- Class: [`lo6rs::resources::physfs_detail::CInput`](classlo6rs_1_1resources_1_1physfs__detail_1_1_c_input.md)
+- Class: [`lo6rs::resources::CPhysFSFilesystem`](classlo6rs_1_1resources_1_1_c_phys_f_s_filesystem.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::resources`](namespacelo6rs_1_1resources.md)
 - Namespace: [`lo6rs::resources::physfs_detail`](namespacelo6rs_1_1resources_1_1physfs__detail.md)

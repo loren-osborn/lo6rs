@@ -29,7 +29,8 @@ public:
     }
     virtual void write(std::ostream&, std::string_view, const CContext&,
                        const CStreamStringServices&) const = 0;
-    virtual std::string read(std::istream&, const CContext&, const CStreamStringServices&) const = 0;
+    virtual std::string read(std::istream&, const CContext&,
+                             const CStreamStringServices&) const = 0;
 };
 namespace stream_detail {
 class CQuotedString final : public CStreamStringCodec {
@@ -130,7 +131,8 @@ class CHexString final : public CStreamStringCodec {
     std::shared_ptr<const CStreamStringCodec> m_pInner;
 
 public:
-    explicit CHexString(std::shared_ptr<const CStreamStringCodec> inner_ptr) : m_pInner(std::move(inner_ptr)) {
+    explicit CHexString(std::shared_ptr<const CStreamStringCodec> inner_ptr)
+        : m_pInner(std::move(inner_ptr)) {
         if (!m_pInner)
             throw CError("missing inner stream string codec");
     }

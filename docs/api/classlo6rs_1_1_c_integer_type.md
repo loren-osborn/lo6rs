@@ -16,7 +16,7 @@ class lo6rs::CIntegerType
 
 ## Related declarations
 
-- Base class: [`lo6rs::NativeType< T >`](classlo6rs_1_1_native_type.md)
+- Base class: [`lo6rs::CNativeType< T >`](classlo6rs_1_1_c_native_type.md)
 
 ## Members
 
@@ -30,32 +30,32 @@ lo6rs::CIntegerType< T >::CIntegerType(T min, T max, std::optional< T > initial=
 
 Source: [`include/lo6rs/reflection/scalar_types.hpp:15`](../../include/lo6rs/reflection/scalar_types.hpp#L15)
 
-<a name="classlo6rs_1_1_c_integer_type_1a2f68868a9bd06db4fac7983992460b7f"></a>
+<a name="classlo6rs_1_1_c_integer_type_1a67bdbea1dcb0ef72e333be3abc13126f"></a>
 
-### default\_value
+### defaultValue
 
 ```cpp
-memory::any lo6rs::CIntegerType< T >::default_value() const override
+memory::any lo6rs::CIntegerType< T >::defaultValue() const override
 ```
 
 Source: [`include/lo6rs/reflection/scalar_types.hpp:23`](../../include/lo6rs/reflection/scalar_types.hpp#L23)
 
-<a name="classlo6rs_1_1_c_integer_type_1a002336da71be0bab189b7bf9d58b20f7"></a>
+<a name="classlo6rs_1_1_c_integer_type_1aa758612d47a78f5835920e38744b04a3"></a>
 
-### construct\_default\_owned\_value
+### constructDefaultOwnedValue
 
 ```cpp
-void lo6rs::CIntegerType< T >::construct_default_owned_value(void *p) const override
+void lo6rs::CIntegerType< T >::constructDefaultOwnedValue(void *p_ptr) const override
 ```
 
 Source: [`include/lo6rs/reflection/scalar_types.hpp:26`](../../include/lo6rs/reflection/scalar_types.hpp#L26)
 
-<a name="classlo6rs_1_1_c_integer_type_1a05c69b37e1238293b924f658ee998d2c"></a>
+<a name="classlo6rs_1_1_c_integer_type_1a9c2652894c1ffb43493914f8be2a28e9"></a>
 
-### supports\_direct\_native\_assignment
+### supportsDirectNativeAssignment
 
 ```cpp
-bool lo6rs::CIntegerType< T >::supports_direct_native_assignment() const noexcept override
+bool lo6rs::CIntegerType< T >::supportsDirectNativeAssignment() const noexcept override
 ```
 
 Source: [`include/lo6rs/reflection/scalar_types.hpp:29`](../../include/lo6rs/reflection/scalar_types.hpp#L29)
@@ -70,12 +70,12 @@ TypeKind lo6rs::CIntegerType< T >::kind() const noexcept override
 
 Source: [`include/lo6rs/reflection/scalar_types.hpp:32`](../../include/lo6rs/reflection/scalar_types.hpp#L32)
 
-<a name="classlo6rs_1_1_c_integer_type_1a3209f7a99710a527da0125dac89f851a"></a>
+<a name="classlo6rs_1_1_c_integer_type_1aafa47662462e12e76af86b99d4f32b14"></a>
 
-### numeric\_bounds
+### numericBounds
 
 ```cpp
-std::optional< NumericBounds > lo6rs::CIntegerType< T >::numeric_bounds() const noexcept override
+std::optional< CNumericBounds > lo6rs::CIntegerType< T >::numericBounds() const noexcept override
 ```
 
 Source: [`include/lo6rs/reflection/scalar_types.hpp:35`](../../include/lo6rs/reflection/scalar_types.hpp#L35)
@@ -110,12 +110,12 @@ bool lo6rs::CIntegerType< T >::equals(const CType &rhs) const noexcept override
 
 Source: [`include/lo6rs/reflection/scalar_types.hpp:44`](../../include/lo6rs/reflection/scalar_types.hpp#L44)
 
-<a name="classlo6rs_1_1_c_integer_type_1ae5bbd64346cb6db9d65820c8a55ebaf0"></a>
+<a name="classlo6rs_1_1_c_integer_type_1afb04ee61c5521488cb572a32557614af"></a>
 
 ### validate
 
 ```cpp
-void lo6rs::CIntegerType< T >::validate(const void *value) const override
+void lo6rs::CIntegerType< T >::validate(const void *value_ptr) const override
 ```
 
 Source: [`include/lo6rs/reflection/scalar_types.hpp:48`](../../include/lo6rs/reflection/scalar_types.hpp#L48)

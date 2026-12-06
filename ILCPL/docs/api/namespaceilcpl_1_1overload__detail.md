@@ -6,7 +6,7 @@
 
 Kind: namespace
 
-Source: [`include/ilcpl/overload.hpp:41`](../../include/ilcpl/overload.hpp#L41)
+Source: [`include/ilcpl/overload.hpp:48`](../../include/ilcpl/overload.hpp#L48)
 
 Assess candidates without executing any registered function.
 Resolve once and execute only the unique winner.
@@ -17,60 +17,56 @@ The candidate indices refer to the supplied span. A result with multiple undomin
 
 A native call failure does not cause a retry with another overload. Default values are copied only for the selected candidate, using the supplied resource for string storage.
 
-## Related declarations
-
-- Class: [`ilcpl::overload_detail::ViableCandidate`](structilcpl_1_1overload__detail_1_1_viable_candidate.md)
-
 ## Members
 
-<a name="namespaceilcpl_1_1overload__detail_1ab69178a64fbd5f46138adc969c572444"></a>
+<a name="namespaceilcpl_1_1overload__detail_1a927a89525d0ba7298209cc74cb803967"></a>
 
 ### dominates
 
 ```cpp
-bool ilcpl::overload_detail::dominates(const ViableCandidate &left, const ViableCandidate &right) noexcept
+bool ilcpl::overload_detail::dominates(const CAssessedCandidate &left, const CAssessedCandidate &right) noexcept
 ```
 
-Source: [`include/ilcpl/overload.hpp:49`](../../include/ilcpl/overload.hpp#L49)
+Source: [`include/ilcpl/overload.hpp:51`](../../include/ilcpl/overload.hpp#L51)
 
-<a name="namespaceilcpl_1_1overload__detail_1a4c589912d8f0035baf6143a87c30ce72"></a>
+<a name="namespaceilcpl_1_1overload__detail_1afc31b0d9fe0b3298c0f138413d6dd96e"></a>
 
 ### copy\_value
 
 ```cpp
-BoundaryValue ilcpl::overload_detail::copy_value(const BoundaryValue &value, std::pmr::memory_resource *resource)
+BoundaryValue ilcpl::overload_detail::copy_value(const BoundaryValue &value, std::pmr::memory_resource *resource_ptr)
 ```
 
-Source: [`include/ilcpl/overload.hpp:59`](../../include/ilcpl/overload.hpp#L59)
+Source: [`include/ilcpl/overload.hpp:61`](../../include/ilcpl/overload.hpp#L61)
 
-<a name="namespaceilcpl_1_1overload__detail_1ad229923cc7845cfb2a4a49ab1a22ada5"></a>
+<a name="namespaceilcpl_1_1overload__detail_1a689a75ccc0aa8a3aafa8057631d47975"></a>
 
 ### resolve\_candidates
 
 ```cpp
 template <class Candidate, class ReceiverMatch>
-OverloadResolution ilcpl::overload_detail::resolve_candidates(std::span< const Candidate > candidates, std::span< const BoundaryValue > arguments, ConversionPolicy policy, std::pmr::memory_resource *resource, ReceiverMatch receiver_match)
+COverloadResolution ilcpl::overload_detail::resolve_candidates(std::span< const Candidate > candidates, std::span< const BoundaryValue > arguments, CConversionPolicy policy, std::pmr::memory_resource *resource_ptr, ReceiverMatch receiver_match)
 ```
 
-Source: [`include/ilcpl/overload.hpp:72`](../../include/ilcpl/overload.hpp#L72)
+Source: [`include/ilcpl/overload.hpp:119`](../../include/ilcpl/overload.hpp#L119)
 
-<a name="namespaceilcpl_1_1overload__detail_1ad1e43991e0d25ffd9860cea9aca2fa2e"></a>
+<a name="namespaceilcpl_1_1overload__detail_1ae8c5574d2c5ba9f703b854dcdb10cd03"></a>
 
 ### invoke\_overload\_impl
 
 ```cpp
-OverloadCallResult ilcpl::overload_detail::invoke_overload_impl(ObjectRegistry *objects, std::span< const OverloadCandidate > candidates, std::span< const BoundaryValue > arguments, ConversionPolicy policy, std::pmr::memory_resource *resource)
+COverloadCallResult ilcpl::overload_detail::invoke_overload_impl(CObjectRegistry *objects_ptr, std::span< const COverloadCandidate > candidates, std::span< const BoundaryValue > arguments, CConversionPolicy policy, std::pmr::memory_resource *resource_ptr)
 ```
 
-Source: [`include/ilcpl/overload.hpp:155`](../../include/ilcpl/overload.hpp#L155)
+Source: [`include/ilcpl/overload.hpp:190`](../../include/ilcpl/overload.hpp#L190)
 
-<a name="namespaceilcpl_1_1overload__detail_1a36200ff38ac0365efdd919e5f7a0490e"></a>
+<a name="namespaceilcpl_1_1overload__detail_1a3b70128b7d376fc1ce57244329e2e701"></a>
 
 ### cast\_direct\_type
 
 ```cpp
 template <class... T>
-ConversionResult< BoundaryValue > ilcpl::overload_detail::cast_direct_type(TypeId target, const BoundaryValue &value, ConversionPolicy policy, std::pmr::memory_resource *resource)
+CConversionResult< BoundaryValue > ilcpl::overload_detail::cast_direct_type(CTypeId target, const BoundaryValue &value, CConversionPolicy policy, std::pmr::memory_resource *resource_ptr)
 ```
 
-Source: [`include/ilcpl/overload.hpp:212`](../../include/ilcpl/overload.hpp#L212)
+Source: [`include/ilcpl/overload.hpp:250`](../../include/ilcpl/overload.hpp#L250)

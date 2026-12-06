@@ -62,9 +62,10 @@ inline CObject& CSession::duplicate(std::string id) {
     m_history.requireNoGroup();
     auto& source = inspect();
     const auto* recovered_ptr = source.genericData();
-    auto obj_ptr = memory::share(recovered_ptr && recovered_ptr->m_unknownClassName && recovered_ptr->m_pUnknownBase
-                                 ? ::lo6rs::detail::make_unknown(*recovered_ptr->m_pUnknownBase)
-                                 : source.classInfo().create());
+    auto obj_ptr = memory::share(recovered_ptr && recovered_ptr->m_unknownClassName &&
+                                         recovered_ptr->m_pUnknownBase
+                                     ? ::lo6rs::detail::make_unknown(*recovered_ptr->m_pUnknownBase)
+                                     : source.classInfo().create());
     for (auto p_ptr : source.classInfo().properties()) {
         auto v = p_ptr->type().copyValue(p_ptr->address(source));
         p_ptr->assign(*obj_ptr, v);
@@ -173,8 +174,7 @@ inline void CSession::followPath(std::string_view n, std::span<const std::size_t
             return;
         }
     if (type->canFollowUnboundObject()) {
-        if (readOnly() || p.presentation() != PropertyPresentation::NORMAL ||
-            type->pointeeConst())
+        if (readOnly() || p.presentation() != PropertyPresentation::NORMAL || type->pointeeConst())
             select(*target_ptr);
         else
             select(*const_cast<CObject*>(target_ptr));

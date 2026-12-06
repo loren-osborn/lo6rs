@@ -4,20 +4,20 @@
 using namespace lo6rs;
 using namespace lo6rs::serialization;
 using namespace lo6rs::editor;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define LO6RS_TEST_THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                     \
     do {                                                                                           \
-        bool caught_bool = false;                                                                       \
+        bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught_bool = true;                                                                         \
+            caught_bool = true;                                                                    \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught_bool);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
 struct CSample : CObject {
     int m_value = 2;
@@ -52,7 +52,8 @@ int main() {
         LO6RS_TEST_CHECK(s.m_value == 4);
         LO6RS_TEST_THROWS(session.editText("value", "4"));
         LO6RS_TEST_CHECK(s.m_value == 4);
-        LO6RS_TEST_CHECK(session.editInteractively("value") && s.m_value == 6 && backend.m_current == "@4");
+        LO6RS_TEST_CHECK(session.editInteractively("value") && s.m_value == 6 &&
+                         backend.m_current == "@4");
         CCommandModel commands(session, &backend);
         LO6RS_TEST_CHECK(commands.execute("set-at values 0 @7").m_message.empty());
         LO6RS_TEST_CHECK(commands.execute("insert-at values . 2 @8").m_message.empty());
@@ -64,7 +65,8 @@ int main() {
         LO6RS_TEST_CHECK(s.genericData()->m_format == "alternate");
         LO6RS_TEST_CHECK(commands.execute("set-generic Future @9").m_message.empty());
         LO6RS_TEST_CHECK(s.genericProperties().front().m_value.render() == "@9");
-        LO6RS_TEST_CHECK(commands.execute("set-generic Future @3; injected").m_message.starts_with("Error:"));
+        LO6RS_TEST_CHECK(
+            commands.execute("set-generic Future @3; injected").m_message.starts_with("Error:"));
         std::stringstream file;
         write_object(file, s, format<CAlternate>());
         CSample copy;
@@ -72,7 +74,7 @@ int main() {
         preserve.m_unknownFields = UnknownFieldPolicy::PRESERVE;
         read_object(file, copy, format<CAlternate>(), preserve);
         LO6RS_TEST_CHECK(copy.m_value == 6 && copy.m_values == s.m_values &&
-              copy.genericProperties().front().m_value.render() == "@9");
+                         copy.genericProperties().front().m_value.render() == "@9");
         CSession alternate(&backend, nullptr, &format<COtherReadable>());
         alternate.select(s);
         LO6RS_TEST_CHECK(alternate.text("value") == "#6");

@@ -31,7 +31,8 @@ void recover_bounded_objects_and_forests() {
         throw CError("injected metadata failure");
     };
     std::istringstream rejected(bytes);
-    LO6RS_TEST_THROWS(f.readObjectPermissive<CEntry>(rejected, bytes.size(), target, reject_metadata));
+    LO6RS_TEST_THROWS(
+        f.readObjectPermissive<CEntry>(rejected, bytes.size(), target, reject_metadata));
     LO6RS_TEST_CHECK(f.encodeObject(target) == bytes);
     target.m_name = "new understood value";
     auto edited = f.encodeObject(target);
@@ -42,7 +43,8 @@ void recover_bounded_objects_and_forests() {
     CContext external;
     external.bind("external", b);
     std::istringstream external_input(bytes);
-    LO6RS_TEST_THROWS(f.readObjectPermissive<CEntry>(external_input, bytes.size(), target, external));
+    LO6RS_TEST_THROWS(
+        f.readObjectPermissive<CEntry>(external_input, bytes.size(), target, external));
     LO6RS_TEST_CHECK(f.encodeObject(target) == edited);
     LO6RS_TEST_THROWS(f.encodeObject(target, external));
     // An unknown reference must not become an unvalidated external ID merely
@@ -54,7 +56,8 @@ void recover_bounded_objects_and_forests() {
     reference_profile.bind("1", *referencing.m_pFutureLink);
     auto reference_bytes = f.encodeObject(referencing, reference_profile);
     std::istringstream reference_input(reference_bytes);
-    LO6RS_TEST_THROWS(f.readObjectPermissive<CEntry>(reference_input, reference_bytes.size(), target));
+    LO6RS_TEST_THROWS(
+        f.readObjectPermissive<CEntry>(reference_input, reference_bytes.size(), target));
     LO6RS_TEST_CHECK(f.encodeObject(target) == edited);
     CEntry resolved;
     std::istringstream reference_strict(reference_bytes);
@@ -72,7 +75,8 @@ void recover_bounded_objects_and_forests() {
     auto embedded = f.encodeObject(parent, future);
     std::istringstream embedded_input(embedded);
     f.readObjectPermissive<CEntry, CTreeRoot>(embedded_input, embedded.size(), restored_parent);
-    LO6RS_TEST_CHECK(restored_parent.genericData() && restored_parent.genericData()->m_pStreamProvenance);
+    LO6RS_TEST_CHECK(restored_parent.genericData() &&
+                     restored_parent.genericData()->m_pStreamProvenance);
     LO6RS_TEST_CHECK(f.encodeObject(restored_parent) == embedded);
 
     CBase ordinary;
@@ -84,9 +88,10 @@ void recover_bounded_objects_and_forests() {
     LO6RS_TEST_CHECK(forest_input.peek() == 't' && recovered.size() == 3);
     const CObject* replay[] = {recovered[0].get(), recovered[1].get(), recovered[2].get()};
     LO6RS_TEST_CHECK(f.encodeTreeSection(replay) == forest);
-    LO6RS_TEST_CHECK(recovered[0]->genericData() && recovered[0]->genericData()->m_pStreamProvenance);
+    LO6RS_TEST_CHECK(recovered[0]->genericData() &&
+                     recovered[0]->genericData()->m_pStreamProvenance);
     LO6RS_TEST_CHECK(recovered[0]->genericData()->m_pStreamProvenance ==
-          recovered[2]->genericData()->m_pStreamProvenance);
+                     recovered[2]->genericData()->m_pStreamProvenance);
     dynamic_cast<CEntry&>(*recovered[2]).m_name = "new forest value";
     auto forest_edited = f.encodeTreeSection(replay);
     std::istringstream forest_read(forest_edited);

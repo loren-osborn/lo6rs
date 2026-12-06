@@ -109,7 +109,7 @@ public:
     // default (or reject it); ordinary CProperty validation remains in force.
     template <class T>
     void allowType(std::string key,
-                    std::function<TypedType<T>(CSession&, const std::optional<CValue>&)> factory) {
+                   std::function<TypedType<T>(CSession&, const std::optional<CValue>&)> factory) {
         if (key.empty() || key.find('\0') != std::string::npos || !factory)
             throw std::invalid_argument("invalid declaration type factory");
         if (!m_types
@@ -195,9 +195,10 @@ private:
         auto bridge = factory->second;
         auto class_ptr = std::make_unique<CRuntimeDefinedClass>(
             CName{name(declaration.m_programmatic), name(declaration.m_human)}, &base);
-        metadata(
-            session, declaration.m_metadata, MetadataTarget::CLASS_DEFINITION,
-            [&](const auto& key, memory::any value) { class_ptr->addMetadata(key, std::move(value)); });
+        metadata(session, declaration.m_metadata, MetadataTarget::CLASS_DEFINITION,
+                 [&](const auto& key, memory::any value) {
+                     class_ptr->addMetadata(key, std::move(value));
+                 });
         addProperties(*class_ptr, session, declaration.m_properties);
         addMethods(*class_ptr, base, declaration.m_methods);
         return register_runtime_class(std::move(class_ptr), std::move(bridge));

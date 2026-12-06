@@ -6,13 +6,13 @@
 
 Kind: namespace
 
-Source: [`include/lo6rs/scripting/detail/numeric_conversion.hpp:13`](../../include/lo6rs/scripting/detail/numeric_conversion.hpp#L13)
+Source: [`include/lo6rs/scripting/detail/method_resolution.hpp:9`](../../include/lo6rs/scripting/detail/method_resolution.hpp#L9)
 
 
 ## Related declarations
 
-- Class: [`lo6rs::scripting::detail::ObjectBindings`](classlo6rs_1_1scripting_1_1detail_1_1_object_bindings.md)
-- Class: [`lo6rs::scripting::detail::ValueConversions`](classlo6rs_1_1scripting_1_1detail_1_1_value_conversions.md)
+- Class: [`lo6rs::scripting::detail::CObjectBindings`](classlo6rs_1_1scripting_1_1detail_1_1_c_object_bindings.md)
+- Class: [`lo6rs::scripting::detail::CValueConversions`](classlo6rs_1_1scripting_1_1detail_1_1_c_value_conversions.md)
 
 ## Members
 
@@ -26,39 +26,102 @@ std::tuple<signed char, unsigned char, char, short, unsigned short, int, unsigne
            unsigned long, long long, unsigned long long, float, double>
 ```
 
-Source: [`include/lo6rs/scripting/detail/numeric_conversion.hpp:46`](../../include/lo6rs/scripting/detail/numeric_conversion.hpp#L46)
+Source: [`include/lo6rs/scripting/detail/numeric_conversion.hpp:97`](../../include/lo6rs/scripting/detail/numeric_conversion.hpp#L97)
 
-<a name="namespacelo6rs_1_1scripting_1_1detail_1afd4069c0d9c022e20057abb36c81d6e9"></a>
+<a name="namespacelo6rs_1_1scripting_1_1detail_1a0fb4b2b8b81644e6f6d74abde604c926"></a>
 
-### max\_exact\_integer
+### MAX\_EXACT\_INTEGER
 
 ```cpp
-double lo6rs::scripting::detail::max_exact_integer = 9007199254740991.0
+double lo6rs::scripting::detail::MAX_EXACT_INTEGER = 9007199254740991.0
 ```
 
-Source: [`include/lo6rs/scripting/detail/numeric_conversion.hpp:15`](../../include/lo6rs/scripting/detail/numeric_conversion.hpp#L15)
+Source: [`include/lo6rs/scripting/detail/numeric_conversion.hpp:17`](../../include/lo6rs/scripting/detail/numeric_conversion.hpp#L17)
 
-<a name="namespacelo6rs_1_1scripting_1_1detail_1aa03e1276124e01f412963f38fdf6a4b2"></a>
+<a name="namespacelo6rs_1_1scripting_1_1detail_1a5e1c9612cb435abdb8917b31d2076726"></a>
+
+### assess\_call
+
+```cpp
+ilcpl::CArgumentScore lo6rs::scripting::detail::assess_call(const CValueConversions &conversions, const CType &type, const CValue &value, const CObjectBindings &bindings, Passing passing, ilcpl::CConversionPolicy policy)
+```
+
+Source: [`include/lo6rs/scripting/detail/method_resolution.hpp:13`](../../include/lo6rs/scripting/detail/method_resolution.hpp#L13)
+
+<a name="namespacelo6rs_1_1scripting_1_1detail_1afbc0bc96aabac5e32b996671575863cd"></a>
+
+### assess\_native\_call
+
+```cpp
+ilcpl::CArgumentScore lo6rs::scripting::detail::assess_native_call(const CValueConversions &conversions, const CNativeCallValue &type, const CValue &value, const CObjectBindings &bindings, Passing passing, ilcpl::CConversionPolicy policy)
+```
+
+Source: [`include/lo6rs/scripting/detail/method_resolution.hpp:88`](../../include/lo6rs/scripting/detail/method_resolution.hpp#L88)
+
+<a name="namespacelo6rs_1_1scripting_1_1detail_1a4b2204994da8c884509a6005d11339b3"></a>
 
 ### number\_in
 
 ```cpp
 template <class T>
-std::optional< memory::any > lo6rs::scripting::detail::number_in(const CType &type, const Value &value)
+std::optional< memory::any > lo6rs::scripting::detail::number_in(const CType &type, const CValue &value)
 ```
 
-Source: [`include/lo6rs/scripting/detail/numeric_conversion.hpp:16`](../../include/lo6rs/scripting/detail/numeric_conversion.hpp#L16)
+Source: [`include/lo6rs/scripting/detail/numeric_conversion.hpp:18`](../../include/lo6rs/scripting/detail/numeric_conversion.hpp#L18)
 
-<a name="namespacelo6rs_1_1scripting_1_1detail_1a1255c3ff3463394c6efcf67bbd4fa666"></a>
+<a name="namespacelo6rs_1_1scripting_1_1detail_1a67e3cd9b883c9ebe0743e0bc97b3ab4e"></a>
+
+### numeric\_boundary
+
+```cpp
+std::optional< ilcpl::BoundaryValue > lo6rs::scripting::detail::numeric_boundary(const CValue &value)
+```
+
+Source: [`include/lo6rs/scripting/detail/numeric_conversion.hpp:41`](../../include/lo6rs/scripting/detail/numeric_conversion.hpp#L41)
+
+<a name="namespacelo6rs_1_1scripting_1_1detail_1a593579594776c61042076ce87bbba026"></a>
+
+### assess\_call\_number
+
+```cpp
+template <class T>
+std::optional< ilcpl::CArgumentScore > lo6rs::scripting::detail::assess_call_number(const ilcpl::CNativeType *descriptor_ptr, const CValue &value, ilcpl::CConversionPolicy policy)
+```
+
+Source: [`include/lo6rs/scripting/detail/numeric_conversion.hpp:50`](../../include/lo6rs/scripting/detail/numeric_conversion.hpp#L50)
+
+<a name="namespacelo6rs_1_1scripting_1_1detail_1adf4f4b3a3d379de489be25cd7001292e"></a>
+
+### call\_number\_in
+
+```cpp
+template <class T>
+std::optional< memory::any > lo6rs::scripting::detail::call_number_in(const ilcpl::CNativeType *descriptor_ptr, const CValue &value, ilcpl::CConversionPolicy policy)
+```
+
+Source: [`include/lo6rs/scripting/detail/numeric_conversion.hpp:66`](../../include/lo6rs/scripting/detail/numeric_conversion.hpp#L66)
+
+<a name="namespacelo6rs_1_1scripting_1_1detail_1a42ac8647e6fbf97b633e43d0316617ea"></a>
 
 ### number\_out
 
 ```cpp
 template <class T>
-std::optional< Value > lo6rs::scripting::detail::number_out(const CType &type, const memory::any &a)
+CValue lo6rs::scripting::detail::number_out(const memory::any &a)
 ```
 
-Source: [`include/lo6rs/scripting/detail/numeric_conversion.hpp:34`](../../include/lo6rs/scripting/detail/numeric_conversion.hpp#L34)
+Source: [`include/lo6rs/scripting/detail/numeric_conversion.hpp:82`](../../include/lo6rs/scripting/detail/numeric_conversion.hpp#L82)
+
+<a name="namespacelo6rs_1_1scripting_1_1detail_1ade94feb6169cef85fb23b8e54bab0ab7"></a>
+
+### number\_out
+
+```cpp
+template <class T>
+std::optional< CValue > lo6rs::scripting::detail::number_out(const CType &type, const memory::any &a)
+```
+
+Source: [`include/lo6rs/scripting/detail/numeric_conversion.hpp:89`](../../include/lo6rs/scripting/detail/numeric_conversion.hpp#L89)
 
 <a name="namespacelo6rs_1_1scripting_1_1detail_1af023a12578a86450675d367b662d263f"></a>
 
@@ -69,7 +132,7 @@ template <class Result, class Convert, class... T>
 std::optional< Result > lo6rs::scripting::detail::convert_number(Convert &&convert, std::tuple< T... > *)
 ```
 
-Source: [`include/lo6rs/scripting/detail/numeric_conversion.hpp:51`](../../include/lo6rs/scripting/detail/numeric_conversion.hpp#L51)
+Source: [`include/lo6rs/scripting/detail/numeric_conversion.hpp:102`](../../include/lo6rs/scripting/detail/numeric_conversion.hpp#L102)
 
 <a name="namespacelo6rs_1_1scripting_1_1detail_1aed740aed6908cc5c1aa0a8b10a0d2af4"></a>
 
@@ -79,6 +142,6 @@ Source: [`include/lo6rs/scripting/detail/numeric_conversion.hpp:51`](../../inclu
 bool lo6rs::scripting::detail::allows_custom_conversion(TypeKind kind)
 ```
 
-Source: [`include/lo6rs/scripting/detail/value_conversion.hpp:12`](../../include/lo6rs/scripting/detail/value_conversion.hpp#L12)
+Source: [`include/lo6rs/scripting/detail/value_conversion.hpp:13`](../../include/lo6rs/scripting/detail/value_conversion.hpp#L13)
 
 Only value families without built-in conversions may use custom converters.

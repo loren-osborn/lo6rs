@@ -89,7 +89,7 @@ public:
     const void* address() const {
         return m_pNative    ? m_pNative->address(object())
                : m_bDynamic ? dynamicEntry().m_value.address()
-                          : inferredField().m_pPromoted->address();
+                            : inferredField().m_pPromoted->address();
     }
     memory::any boxed() const {
         return type().copyValue(address());

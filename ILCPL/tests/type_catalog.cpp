@@ -8,7 +8,7 @@
 #endif
 #endif
 
-#define ILCPL_TEST_CHECK(condition)                                                                           \
+#define ILCPL_TEST_CHECK(condition)                                                                \
     do {                                                                                           \
         if (!(condition)) {                                                                        \
             std::fprintf(stderr, "catalog check failed: %s\n", #condition);                        \

@@ -34,11 +34,12 @@ void display(const CLevel& level, const CGame* game_ptr) {
             cells[cell(level, c->m_x, c->m_y)] = glyph;
             (hunter(*c) ? hunters : grazers)++;
         }
-    std::cout << localization::translate(localization::CLocalizedString(level.m_title, "level title"));
+    std::cout << localization::translate(
+        localization::CLocalizedString(level.m_title, "level title"));
     if (game_ptr)
         std::cout << " generation=" << game_ptr->m_generation << " grazers=" << grazers
-                  << " hunters=" << hunters
-                  << " births=" << game_ptr->m_nextId - 1 - level.m_grazerStart - level.m_hunterStart
+                  << " hunters=" << hunters << " births="
+                  << game_ptr->m_nextId - 1 - level.m_grazerStart - level.m_hunterStart
                   << " rng=" << game_ptr->m_rng;
     std::cout << '\n';
     if (game_ptr) {
@@ -84,8 +85,8 @@ void display(const CLevel& level, const CGame* game_ptr) {
         std::cout << x % 10;
     std::cout << '\n';
     for (int y = 0; y < level.m_height; ++y)
-        std::cout << (y < 10 ? " " : "") << y << ' ' << cells.substr(y * level.m_width, level.m_width)
-                  << '\n';
+        std::cout << (y < 10 ? " " : "") << y << ' '
+                  << cells.substr(y * level.m_width, level.m_width) << '\n';
     for (std::size_t i = 0; i < level.m_terrain.size(); ++i)
         if (auto zone_ptr = dynamic_cast<const CFertilityZone*>(level.m_terrain[i].get()))
             std::cout << "zone " << i << ": bonus=" << zone_ptr->m_bonus

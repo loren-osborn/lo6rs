@@ -12,52 +12,52 @@ Unresolved logical class with a compatible native base; not a registry definitio
 
 ## Members
 
-<a name="structlo6rs_1_1_c_unknown_class_1a91338a61d5982cd1c8a478a74db1be18"></a>
+<a name="structlo6rs_1_1_c_unknown_class_1ac4d27cd18b101ceb8f1b88d3fd7a7f83"></a>
 
-### definitions
+### m\_pDefinitions
 
 ```cpp
-const std::shared_ptr<const CUnknownPropertySet> lo6rs::CUnknownClass::definitions
+const std::shared_ptr<const CUnknownPropertySet> lo6rs::CUnknownClass::m_pDefinitions
 ```
 
 Source: [`include/lo6rs/unknown_definitions.hpp:67`](../../include/lo6rs/unknown_definitions.hpp#L67)
 
-<a name="structlo6rs_1_1_c_unknown_class_1ad579c27bc6d3638ad29af02a31851e40"></a>
+<a name="structlo6rs_1_1_c_unknown_class_1a12d3faedd138d730ad10f3c28ffdfab6"></a>
 
-### missing\_required\_metadata
+### m\_missingRequiredMetadata
 
 ```cpp
-const memory::Vector<memory::String> lo6rs::CUnknownClass::missing_required_metadata
+const memory::Vector<memory::String> lo6rs::CUnknownClass::m_missingRequiredMetadata
 ```
 
 Source: [`include/lo6rs/unknown_definitions.hpp:68`](../../include/lo6rs/unknown_definitions.hpp#L68)
 
-<a name="structlo6rs_1_1_c_unknown_class_1ae12e010c6e2348e981959722d11f6af4"></a>
+<a name="structlo6rs_1_1_c_unknown_class_1a5b2c3be529d008034e1c53511ba575c3"></a>
 
-### metadata
+### m\_metadata
 
 ```cpp
-const RecoveredMetadata lo6rs::CUnknownClass::metadata
+const RecoveredMetadata lo6rs::CUnknownClass::m_metadata
 ```
 
 Source: [`include/lo6rs/unknown_definitions.hpp:69`](../../include/lo6rs/unknown_definitions.hpp#L69)
 
-<a name="structlo6rs_1_1_c_unknown_class_1a61dfcd42c9f7791173c4231504b00f92"></a>
+<a name="structlo6rs_1_1_c_unknown_class_1a3f8f59bca5ae1775761596e612964f19"></a>
 
 ### CUnknownClass
 
 ```cpp
-lo6rs::CUnknownClass::CUnknownClass(std::shared_ptr< const CUnknownPropertySet > properties, memory::Vector< memory::String > missing, RecoveredMetadata captured={})
+lo6rs::CUnknownClass::CUnknownClass(std::shared_ptr< const CUnknownPropertySet > properties_ptr, memory::Vector< memory::String > missing, RecoveredMetadata captured={})
 ```
 
 Source: [`include/lo6rs/unknown_definitions.hpp:70`](../../include/lo6rs/unknown_definitions.hpp#L70)
 
-<a name="structlo6rs_1_1_c_unknown_class_1a91b3111a6e3ad33760314cc855de8c43"></a>
+<a name="structlo6rs_1_1_c_unknown_class_1a535a2271a969792f3e420843a5eb64a8"></a>
 
-### find\_metadata
+### findMetadata
 
 ```cpp
-const MetadataValue * lo6rs::CUnknownClass::find_metadata(std::string_view key) const noexcept
+const CMetadataValue * lo6rs::CUnknownClass::findMetadata(std::string_view key) const noexcept
 ```
 
 Source: [`include/lo6rs/unknown_definitions.hpp:78`](../../include/lo6rs/unknown_definitions.hpp#L78)
@@ -72,12 +72,12 @@ std::string_view lo6rs::CUnknownClass::name() const noexcept
 
 Source: [`include/lo6rs/unknown_definitions.hpp:81`](../../include/lo6rs/unknown_definitions.hpp#L81)
 
-<a name="structlo6rs_1_1_c_unknown_class_1ad29397aa27ab99732ce2266f149fbfaf"></a>
+<a name="structlo6rs_1_1_c_unknown_class_1a1d5db977b9cb3bfc1148ef9b5aab1644"></a>
 
-### native\_base
+### nativeBase
 
 ```cpp
-const CClassInfo & lo6rs::CUnknownClass::native_base() const noexcept
+const CClassInfo & lo6rs::CUnknownClass::nativeBase() const noexcept
 ```
 
 Source: [`include/lo6rs/unknown_definitions.hpp:84`](../../include/lo6rs/unknown_definitions.hpp#L84)

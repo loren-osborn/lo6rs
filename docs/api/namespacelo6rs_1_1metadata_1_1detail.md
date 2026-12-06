@@ -6,17 +6,17 @@
 
 Kind: namespace
 
-Source: [`include/lo6rs/metadata.hpp:40`](../../include/lo6rs/metadata.hpp#L40)
+Source: [`include/lo6rs/metadata.hpp:44`](../../include/lo6rs/metadata.hpp#L44)
 
 
 ## Members
 
-<a name="namespacelo6rs_1_1metadata_1_1detail_1a0e1b09094b6073049f7f570a2128a3ba"></a>
+<a name="namespacelo6rs_1_1metadata_1_1detail_1ad7a0793d9384f2c3887895806def2c69"></a>
 
-### node\_registration
+### NODE\_REGISTRATION
 
 ```cpp
-const auto* const lo6rs::metadata::detail::node_registration = &Node::static_class_info()
+const auto* const lo6rs::metadata::detail::NODE_REGISTRATION = &CNode::staticClassInfo()
 ```
 
-Source: [`include/lo6rs/metadata.hpp:41`](../../include/lo6rs/metadata.hpp#L41)
+Source: [`include/lo6rs/metadata.hpp:45`](../../include/lo6rs/metadata.hpp#L45)

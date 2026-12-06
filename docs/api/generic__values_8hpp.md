@@ -12,7 +12,7 @@ Opaque field parsing, independent value evidence and typed edit staging.
 
 ## Related declarations
 
-- Class: [`lo6rs::serialization::detail::EvidenceOutput`](classlo6rs_1_1serialization_1_1detail_1_1_evidence_output.md)
+- Class: [`lo6rs::serialization::detail::CEvidenceOutput`](classlo6rs_1_1serialization_1_1detail_1_1_c_evidence_output.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
 - Namespace: [`lo6rs::serialization::detail`](namespacelo6rs_1_1serialization_1_1detail.md)

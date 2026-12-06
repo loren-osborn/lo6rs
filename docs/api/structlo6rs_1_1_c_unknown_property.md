@@ -12,62 +12,62 @@ Read-scoped property evidence, not an authoritative reflected definition.
 
 ## Members
 
-<a name="structlo6rs_1_1_c_unknown_property_1aa06b0b47bd04e145ba343ea69cc2edcc"></a>
+<a name="structlo6rs_1_1_c_unknown_property_1a610fb0b4845781e92b6bfbf9be8ae449"></a>
 
-### name
+### m\_name
 
 ```cpp
-memory::String lo6rs::CUnknownProperty::name
+memory::String lo6rs::CUnknownProperty::m_name
 ```
 
 Source: [`include/lo6rs/unknown_definitions.hpp:41`](../../include/lo6rs/unknown_definitions.hpp#L41)
 
-<a name="structlo6rs_1_1_c_unknown_property_1a470b9a00d3d102cec82965b25a1d8409"></a>
+<a name="structlo6rs_1_1_c_unknown_property_1ace9ea85bdebf076ede2c53253195353e"></a>
 
-### observed\_instances
+### m\_observedInstances
 
 ```cpp
-std::size_t lo6rs::CUnknownProperty::observed_instances = 0
+std::size_t lo6rs::CUnknownProperty::m_observedInstances = 0
 ```
 
 Source: [`include/lo6rs/unknown_definitions.hpp:42`](../../include/lo6rs/unknown_definitions.hpp#L42)
 
-<a name="structlo6rs_1_1_c_unknown_property_1a104894586e0f04963303496e73053802"></a>
+<a name="structlo6rs_1_1_c_unknown_property_1a624727e5363d113f5df2a9cfbeeda576"></a>
 
-### missing\_required\_metadata
+### m\_missingRequiredMetadata
 
 ```cpp
-memory::Vector<memory::String> lo6rs::CUnknownProperty::missing_required_metadata
+memory::Vector<memory::String> lo6rs::CUnknownProperty::m_missingRequiredMetadata
 ```
 
 Source: [`include/lo6rs/unknown_definitions.hpp:43`](../../include/lo6rs/unknown_definitions.hpp#L43)
 
-<a name="structlo6rs_1_1_c_unknown_property_1a0181419c5ba4ef29b335f92d6a69591b"></a>
+<a name="structlo6rs_1_1_c_unknown_property_1af7c69f928a94dbf3508ccc6afecd6ddb"></a>
 
-### suggested\_type
+### m\_pSuggestedType
 
 ```cpp
-std::shared_ptr<const CType> lo6rs::CUnknownProperty::suggested_type
+std::shared_ptr<const CType> lo6rs::CUnknownProperty::m_pSuggestedType
 ```
 
 Source: [`include/lo6rs/unknown_definitions.hpp:45`](../../include/lo6rs/unknown_definitions.hpp#L45)
 
-<a name="structlo6rs_1_1_c_unknown_property_1acd88112e89af1111defb7c91b8659214"></a>
+<a name="structlo6rs_1_1_c_unknown_property_1a809ace0e2c510fecc4ca5e69a470633e"></a>
 
-### metadata
+### m\_metadata
 
 ```cpp
-RecoveredMetadata lo6rs::CUnknownProperty::metadata {}
+RecoveredMetadata lo6rs::CUnknownProperty::m_metadata {}
 ```
 
 Source: [`include/lo6rs/unknown_definitions.hpp:46`](../../include/lo6rs/unknown_definitions.hpp#L46)
 
-<a name="structlo6rs_1_1_c_unknown_property_1acbafcf02f075f98243aff7ebdd1f7487"></a>
+<a name="structlo6rs_1_1_c_unknown_property_1aa3ef4cfd5ebd772d2d344aad2a406bdc"></a>
 
-### find\_metadata
+### findMetadata
 
 ```cpp
-const MetadataValue * lo6rs::CUnknownProperty::find_metadata(std::string_view key) const noexcept
+const CMetadataValue * lo6rs::CUnknownProperty::findMetadata(std::string_view key) const noexcept
 ```
 
 Source: [`include/lo6rs/unknown_definitions.hpp:47`](../../include/lo6rs/unknown_definitions.hpp#L47)

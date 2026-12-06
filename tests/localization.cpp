@@ -4,27 +4,28 @@
 using namespace lo6rs;
 using namespace lo6rs::localization;
 using namespace lo6rs::serialization;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define LO6RS_TEST_THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                     \
     do {                                                                                           \
-        bool caught_bool = false;                                                                       \
+        bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught_bool = true;                                                                         \
+            caught_bool = true;                                                                    \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught_bool);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
 static const CLocalizedString BUILT_IN{"Play", "button"};
 struct CMenu : CObject {
     CLocalizedString m_label{"Play", "button"};
     LO6RS_DECLARE_CLASS(CMenu, CObject);
 };
-LO6RS_BEGIN_CLASS_NAMED(CMenu, "Menu", "Menu") LO6RS_PROPERTY_NAMED(m_label, "label", "Label", value_type<CLocalizedString>());
+LO6RS_BEGIN_CLASS_NAMED(CMenu, "Menu", "Menu")
+LO6RS_PROPERTY_NAMED(m_label, "label", "Label", value_type<CLocalizedString>());
 LO6RS_END_CLASS()
 int main() {
     try {
@@ -35,7 +36,7 @@ int main() {
         pack.add(noun, "Pièce");
         pack.add(empty_context, "Context Empty");
         LO6RS_TEST_CHECK(pack.translate(noun) == "Pièce" && pack.translate(verb) == "Jouer" &&
-              pack.translate(plain) == "Play");
+                         pack.translate(plain) == "Play");
         LO6RS_TEST_CHECK(pack.translate(empty_context) == "Context Empty");
         LO6RS_TEST_THROWS(pack.add(verb, "duplicate"));
         for (auto f_ptr : formats()) {
@@ -43,7 +44,8 @@ int main() {
             pack.write(file, *f_ptr);
             CLanguagePack loaded;
             loaded.read(file, *f_ptr);
-            LO6RS_TEST_CHECK(loaded.translate(noun) == "Pièce" && loaded.translate(plain) == "Play");
+            LO6RS_TEST_CHECK(loaded.translate(noun) == "Pièce" &&
+                             loaded.translate(plain) == "Play");
             CMenu m;
             std::stringstream before, after;
             write_object(before, m, *f_ptr);
@@ -95,8 +97,8 @@ int main() {
         LO6RS_TEST_CHECK(files.contains("executable.l10n"));
         LO6RS_TEST_CHECK(files.size() >= 4);
         for (auto& [name, contents] : files) {
-            LO6RS_TEST_CHECK(name.find('/') == std::string::npos && name.find("..") == std::string::npos &&
-                  !contents.empty());
+            LO6RS_TEST_CHECK(name.find('/') == std::string::npos &&
+                             name.find("..") == std::string::npos && !contents.empty());
         }
         CTestDirectory temporary("lo6rs-localization-test");
         auto directory = temporary.path();

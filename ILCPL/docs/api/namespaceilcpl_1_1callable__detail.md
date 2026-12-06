@@ -11,49 +11,53 @@ Source: [`include/ilcpl/callable_handle.hpp:10`](../../include/ilcpl/callable_ha
 
 ## Related declarations
 
-- Class: [`ilcpl::callable_detail::Target`](classilcpl_1_1callable__detail_1_1_target.md)
-- Class: [`ilcpl::callable_detail::TargetModel`](classilcpl_1_1callable__detail_1_1_target_model.md)
-- Class: [`ilcpl::callable_detail::Access`](structilcpl_1_1callable__detail_1_1_access.md)
+- Class: [`ilcpl::callable_detail::CTarget`](classilcpl_1_1callable__detail_1_1_c_target.md)
+- Class: [`ilcpl::callable_detail::CTargetModel`](classilcpl_1_1callable__detail_1_1_c_target_model.md)
+- Class: [`ilcpl::callable_detail::CAdaptedTarget`](classilcpl_1_1callable__detail_1_1_c_adapted_target.md)
+- Class: [`ilcpl::callable_detail::CAdaptedTarget< R(Args...)>`](classilcpl_1_1callable__detail_1_1_c_adapted_target_3_01_r_07_args_8_8_8_08_4.md)
+- Class: [`ilcpl::callable_detail::CAdaptedTargetModel`](classilcpl_1_1callable__detail_1_1_c_adapted_target_model.md)
+- Class: [`ilcpl::callable_detail::CAdaptedTargetModel< R(Args...), F >`](classilcpl_1_1callable__detail_1_1_c_adapted_target_model_3_01_r_07_args_8_8_8_08_00_01_f_01_4.md)
+- Class: [`ilcpl::callable_detail::CAccess`](structilcpl_1_1callable__detail_1_1_c_access.md)
 
 ## Members
 
-<a name="namespaceilcpl_1_1callable__detail_1a06af6be51c2a112ba80fae195c7911ef"></a>
+<a name="namespaceilcpl_1_1callable__detail_1ae904bc22e278351e07a34c4b102b1ca9"></a>
 
-### last\_id
+### g\_lastId
 
 ```cpp
-CallableId ilcpl::callable_detail::last_id = 0
+CallableId ilcpl::callable_detail::g_lastId = 0
 ```
 
-Source: [`include/ilcpl/callables.hpp:98`](../../include/ilcpl/callables.hpp#L98)
+Source: [`include/ilcpl/callables.hpp:134`](../../include/ilcpl/callables.hpp#L134)
 
-<a name="namespaceilcpl_1_1callable__detail_1ae1c1ba61441f6785644da2cccefa1d79"></a>
+<a name="namespaceilcpl_1_1callable__detail_1af5b3ea8043d2e2fecb46f686e4dd0612"></a>
 
 ### failure
 
 ```cpp
-InvocationResult ilcpl::callable_detail::failure(InvocationError error)
+CInvocationResult ilcpl::callable_detail::failure(InvocationError error)
 ```
 
-Source: [`include/ilcpl/callables.hpp:109`](../../include/ilcpl/callables.hpp#L109)
+Source: [`include/ilcpl/callables.hpp:145`](../../include/ilcpl/callables.hpp#L145)
 
-<a name="namespaceilcpl_1_1callable__detail_1a7f8f03b72a8b261e9af264e78b89e072"></a>
+<a name="namespaceilcpl_1_1callable__detail_1a56dd50155f1d214bc08acf33f4f142ac"></a>
 
 ### status
 
 ```cpp
-NativeCallStatus ilcpl::callable_detail::status(InvocationResult &&result)
+CNativeCallStatus ilcpl::callable_detail::status(CInvocationResult &&result)
 ```
 
-Source: [`include/ilcpl/callables.hpp:204`](../../include/ilcpl/callables.hpp#L204)
+Source: [`include/ilcpl/callables.hpp:300`](../../include/ilcpl/callables.hpp#L300)
 
-<a name="namespaceilcpl_1_1callable__detail_1a1f083df7f8e6fb76d44317a3e0c905de"></a>
+<a name="namespaceilcpl_1_1callable__detail_1ad02f1a384e61e746a23a813886c7ee41"></a>
 
 ### convert\_return
 
 ```cpp
 template <class R>
-NativeCallResult< R > ilcpl::callable_detail::convert_return(InvocationResult result, ConversionPolicy policy, std::pmr::memory_resource *resource)
+CNativeCallResult< R > ilcpl::callable_detail::convert_return(CInvocationResult result, CConversionPolicy policy, std::pmr::memory_resource *resource_ptr)
 ```
 
-Source: [`include/ilcpl/callables.hpp:210`](../../include/ilcpl/callables.hpp#L210)
+Source: [`include/ilcpl/callables.hpp:306`](../../include/ilcpl/callables.hpp#L306)

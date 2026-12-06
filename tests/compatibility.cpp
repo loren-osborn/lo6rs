@@ -2,20 +2,20 @@
 #include <sstream>
 #include <iostream>
 using namespace lo6rs;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define LO6RS_TEST_THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                     \
     do {                                                                                           \
-        bool caught_bool = false;                                                                       \
+        bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught_bool = true;                                                                         \
+            caught_bool = true;                                                                    \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught_bool);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
 struct CPosition : CObject {
     int m_x = 1, m_y = 2;
@@ -95,21 +95,21 @@ int main() {
         dst.m_pos.m_x = 11;
         std::istringstream invalid(
             "{\"Health\" = 20; \"Maximum\" = 40; \"Location\" = {\"X\" = 1; \"Y\" = oops;};}");
-        LO6RS_TEST_THROWS(
-            serialization::read_object(invalid, dst, serialization::format<serialization::CText>()));
+        LO6RS_TEST_THROWS(serialization::read_object(
+            invalid, dst, serialization::format<serialization::CText>()));
         LO6RS_TEST_CHECK(dst.m_health == 60 && dst.m_max == 50 && dst.m_pos.m_x == 11);
         serialization::CContext bad;
         bad.select(CCharacter::staticClassInfo(), "invalid");
         std::stringstream invalid_setter;
         serialization::write_object(invalid_setter, src,
                                     serialization::format<serialization::CText>(), bad);
-        LO6RS_TEST_THROWS(serialization::read_object(invalid_setter, dst,
-                                          serialization::format<serialization::CText>(), bad));
+        LO6RS_TEST_THROWS(serialization::read_object(
+            invalid_setter, dst, serialization::format<serialization::CText>(), bad));
         LO6RS_TEST_CHECK(dst.m_max == 50 && dst.m_health == 60);
         src.m_health = 42.5f;
         std::stringstream ss;
-        LO6RS_TEST_THROWS(serialization::write_object(ss, src, serialization::format<serialization::CText>(),
-                                           old));
+        LO6RS_TEST_THROWS(serialization::write_object(
+            ss, src, serialization::format<serialization::CText>(), old));
         std::cout << "compatibility: PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

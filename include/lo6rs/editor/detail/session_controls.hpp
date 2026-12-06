@@ -21,7 +21,7 @@ inline bool CSession::editInteractively(std::string_view name, CBackend& backend
     auto p = reflected(name);
     auto current = text(name);
     auto input = p.nativeProperty() ? backend.prompt(*p.nativeProperty(), current)
-                                     : backend.promptInferred(p, current);
+                                    : backend.promptInferred(p, current);
     if (!input)
         return false;
     editText(name, *input);
@@ -59,7 +59,7 @@ inline bool CSession::editable(std::string_view name) const {
 
 inline std::vector<CEditorRegistry::CComposite> CSession::composites() const {
     return m_pEditors ? m_pEditors->composites(inspect().classInfo())
-                    : std::vector<CEditorRegistry::CComposite>{};
+                      : std::vector<CEditorRegistry::CComposite>{};
 }
 
 inline std::vector<std::string> CSession::compositeText(std::string_view name) const {
@@ -89,7 +89,7 @@ inline void CSession::editComposite(std::string_view name, const std::vector<mem
 }
 
 inline void CSession::editCompositeText(std::string_view name, std::istream& input,
-                                         const std::function<void()>& validate) {
+                                        const std::function<void()>& validate) {
     auto c = compositeNamed(name);
     (void)selected();
     std::vector<memory::any> values;

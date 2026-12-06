@@ -5,7 +5,7 @@
 using namespace lo6rs;
 using namespace lo6rs::scripting;
 using namespace lo6rs::scripting::detail;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
@@ -63,15 +63,14 @@ int main() try {
     // Decoding can enter trusted script and insert operations, rehashing the
     // registry. The selected callable must remain valid and retain its state.
     LO6RS_TEST_CHECK(call([&](std::size_t) -> CValue {
-              for (int i = 0; i < 256; ++i)
-                  bridge.bindHostCallable("extra" + std::to_string(i),
-                                            [](const Array&) -> CValue { return {}; });
-              return Array{};
-          }) == 2);
+                         for (int i = 0; i < 256; ++i)
+                             bridge.bindHostCallable("extra" + std::to_string(i),
+                                                     [](const Array&) -> CValue { return {}; });
+                         return Array{};
+                     }) == 2);
     rejects([&] { (void)call([](std::size_t) -> CValue { return 0.; }); });
     LO6RS_TEST_CHECK(call(empty_args) == 3);
-    rejects(
-        [&] { bridge.bindHostCallable("counter", [](const Array&) -> CValue { return {}; }); });
+    rejects([&] { bridge.bindHostCallable("counter", [](const Array&) -> CValue { return {}; }); });
     rejects([&] { bridge.bindHostCallable("empty", {}); });
     rejects([&] { (void)other.operation(Operation::HOST_CALL, 3, token, text, empty_args); });
     // Invalid arities must not attempt to decode any arguments.

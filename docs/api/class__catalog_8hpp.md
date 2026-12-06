@@ -12,7 +12,7 @@ Permanent native class descriptor catalog.
 
 ## Related declarations
 
-- Class: [`lo6rs::resources::ClassListTag`](structlo6rs_1_1resources_1_1_class_list_tag.md)
-- Class: [`lo6rs::resources::ClassResourceList`](classlo6rs_1_1resources_1_1_class_resource_list.md)
+- Class: [`lo6rs::resources::CClassListTag`](structlo6rs_1_1resources_1_1_c_class_list_tag.md)
+- Class: [`lo6rs::resources::CClassResourceList`](classlo6rs_1_1resources_1_1_c_class_resource_list.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::resources`](namespacelo6rs_1_1resources.md)

@@ -20,10 +20,11 @@ struct CTextSyntax {
     }
     void validate() const {
         const bool native_pairs_bool = m_objectOpen == '{' && m_objectClose == '}' &&
-                                  m_collectionOpen == '[' && m_collectionClose == ']';
+                                       m_collectionOpen == '[' && m_collectionClose == ']';
         const bool exchanged_pairs_bool = m_objectOpen == '[' && m_objectClose == ']' &&
-                                     m_collectionOpen == '{' && m_collectionClose == '}';
-        if ((!native_pairs_bool && !exchanged_pairs_bool) || (m_assignment != '=' && m_assignment != ':') ||
+                                          m_collectionOpen == '{' && m_collectionClose == '}';
+        if ((!native_pairs_bool && !exchanged_pairs_bool) ||
+            (m_assignment != '=' && m_assignment != ':') ||
             (m_separator != ';' && m_separator != ',') || m_indentation.size() > 32 ||
             m_indentation.find_first_not_of(" \t") != std::string::npos)
             throw CError("invalid text syntax");
@@ -83,7 +84,7 @@ struct CContext {
     // its own physical schema/metadata placement, once per inferred definition.
     // Null property denotes the unresolved class itself.
     std::function<memory::Vector<CSerializedMetadata>(const CUnknownPropertySet&,
-                                                     const CUnknownProperty*, const CFormat&)>
+                                                      const CUnknownProperty*, const CFormat&)>
         m_captureUnknownMetadata;
     // Internal read transaction: defer population finalization to the outer
     // direct object, tree or graph reader, not temporary embedded values.
@@ -117,7 +118,7 @@ struct CContext {
     const CStreamValueAccess* m_pStreamValues = nullptr; // synchronous borrowed document session
     const CStreamCollectionAccess* m_pStreamCollections = nullptr; // synchronous property grammar
     const CStreamGraphEnvelopeAccess* m_pStreamGraphEnvelope =
-        nullptr;                                    // synchronous document grammar
+        nullptr;                                      // synchronous document grammar
     const CTextSyntax* m_pStreamTextSyntax = nullptr; // synchronous lexical vocabulary
 
     /// Does the caller request class/field recovery (as opposed to ignoring fields)?
@@ -137,12 +138,13 @@ struct CContext {
     }
     /// Opaque read evidence can depend on these reference-resolution services.
     bool hasReadIdentityContext() const noexcept {
-        return m_readGraphReference || !m_objects.empty() || !m_constObjects.empty() || m_resolveObject;
+        return m_readGraphReference || !m_objects.empty() || !m_constObjects.empty() ||
+               m_resolveObject;
     }
     /// Compiled format services are borrowed for a single synchronous document.
     bool hasRepresentationServices() const noexcept {
-        return m_pBinaryDocument || m_pStreamValues || m_pStreamCollections || m_pStreamGraphEnvelope ||
-               m_pStreamTextSyntax;
+        return m_pBinaryDocument || m_pStreamValues || m_pStreamCollections ||
+               m_pStreamGraphEnvelope || m_pStreamTextSyntax;
     }
     /// Enter a reflected field without consuming a structural depth level.
     CContext atField(CSerializationFieldContext location) const {

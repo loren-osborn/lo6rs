@@ -19,11 +19,13 @@ void test_prototypes() {
     gate_ptr->m_hp = gate_ptr->m_wallType->m_maxHp;
     auto c_ptr = create(false), d_ptr = create(false);
     d_ptr->setType(living_types().findCanonicalId("scout"));
-    require(!gate_ptr->permits(c_ptr->m_livingType) && gate_ptr->permits(d_ptr->m_livingType), "typed wall passage");
+    require(!gate_ptr->permits(c_ptr->m_livingType) && gate_ptr->permits(d_ptr->m_livingType),
+            "typed wall passage");
     auto another_ptr = create(false);
     c_ptr->m_energy = 14;
     another_ptr->m_energy = 40;
-    require(&c_ptr->m_livingType.get() == &another_ptr->m_livingType.get() && c_ptr->m_energy != another_ptr->m_energy &&
+    require(&c_ptr->m_livingType.get() == &another_ptr->m_livingType.get() &&
+                c_ptr->m_energy != another_ptr->m_energy &&
                 c_ptr->m_livingType->m_lifespan != d_ptr->m_livingType->m_lifespan,
             "living prototype sharing or independent state lost");
     // Exercise the actual movement kernel, not just the passage predicate.
@@ -72,7 +74,8 @@ void test_prototypes() {
     h_ptr->m_y = 1;
     game.m_creatures.push_back(h_ptr);
     advance(game, 1);
-    require(game.m_pLevel->m_terrain.empty() && !game.m_pLandmark && game.m_baseline.m_terrain.size() == 1,
+    require(game.m_pLevel->m_terrain.empty() && !game.m_pLandmark &&
+                game.m_baseline.m_terrain.size() == 1,
             "destroyed wall or original baseline not retained correctly");
 }
 // A deliberately shared target graph, independent of random ecology.

@@ -22,12 +22,14 @@ void population() {
     auto* first_ptr = population[0]->genericData();
     auto nested_ptr = std::dynamic_pointer_cast<CRoot>(population[1])->m_children[1];
     auto* second_ptr = nested_ptr->genericData();
-    LO6RS_TEST_CHECK(first_ptr && second_ptr && first_ptr->m_pUnknownClass && first_ptr->m_pUnknownDefinitions);
+    LO6RS_TEST_CHECK(first_ptr && second_ptr && first_ptr->m_pUnknownClass &&
+                     first_ptr->m_pUnknownDefinitions);
     LO6RS_TEST_CHECK(first_ptr->m_pUnknownClass == second_ptr->m_pUnknownClass);
     LO6RS_TEST_CHECK(first_ptr->m_pUnknownDefinitions == second_ptr->m_pUnknownDefinitions);
     LO6RS_TEST_CHECK(first_ptr->m_pUnknownDefinitions->m_instanceCount == 2);
     auto label_ptr = first_ptr->m_pUnknownDefinitions->find("Label");
-    LO6RS_TEST_CHECK(label_ptr && label_ptr->m_observedInstances == 1 && label_ptr->m_pSuggestedType == text_type_ptr);
+    LO6RS_TEST_CHECK(label_ptr && label_ptr->m_observedInstances == 1 &&
+                     label_ptr->m_pSuggestedType == text_type_ptr);
     LO6RS_TEST_CHECK(second_ptr->m_properties.front().m_pPromoted->get<std::string>() == "a");
     LO6RS_TEST_CHECK(first_ptr->m_properties.empty());
     const CObject* population_views[] = {population[0].get(), population[1].get()};
@@ -35,7 +37,8 @@ void population() {
     editor::CSession session;
     session.select(*nested_ptr);
     session.editPromoted("Label", std::string("changed"));
-    LO6RS_TEST_CHECK(nested_ptr->genericProperties()[0].m_pPromoted->get<std::string>() == "changed");
+    LO6RS_TEST_CHECK(nested_ptr->genericProperties()[0].m_pPromoted->get<std::string>() ==
+                     "changed");
     LO6RS_TEST_CHECK(session.undo());
     LO6RS_TEST_CHECK(encode_tree_section(population_views, f, inferred) == forest);
     auto rejected = inferred;
@@ -63,10 +66,12 @@ void population() {
     auto* known_first_ptr = known_roots[0]->genericData();
     auto* known_second_ptr = known_roots[1]->genericData();
     LO6RS_TEST_CHECK(known_first_ptr && known_second_ptr && !known_first_ptr->m_pUnknownClass);
-    LO6RS_TEST_CHECK(known_first_ptr->m_pUnknownDefinitions == known_second_ptr->m_pUnknownDefinitions);
+    LO6RS_TEST_CHECK(known_first_ptr->m_pUnknownDefinitions ==
+                     known_second_ptr->m_pUnknownDefinitions);
     LO6RS_TEST_CHECK(known_first_ptr->m_pUnknownDefinitions->m_instanceCount == 3);
     auto extra_ptr = known_first_ptr->m_pUnknownDefinitions->find("Extra");
-    LO6RS_TEST_CHECK(extra_ptr && extra_ptr->m_observedInstances == 2 && extra_ptr->m_pSuggestedType == floating_ptr);
+    LO6RS_TEST_CHECK(extra_ptr && extra_ptr->m_observedInstances == 2 &&
+                     extra_ptr->m_pSuggestedType == floating_ptr);
     LO6RS_TEST_CHECK(known_first_ptr->m_properties.front().m_pPromoted->get<double>() == 12);
     LO6RS_TEST_CHECK(known_second_ptr->m_properties.front().m_pPromoted->get<double>() == 2.5);
     LO6RS_TEST_CHECK(!known_roots[2]->genericData());
@@ -78,11 +83,13 @@ void population() {
     suggestion_only.m_bPromoteUnknownProperties = false;
     std::istringstream suggested_input(known_forest);
     auto suggested = read_tree_section(suggested_input, known_forest.size(), f, suggestion_only);
-    LO6RS_TEST_CHECK(suggested[0]->genericData()->m_pUnknownDefinitions->find("Extra")->m_pSuggestedType ==
-          floating_ptr);
+    LO6RS_TEST_CHECK(
+        suggested[0]->genericData()->m_pUnknownDefinitions->find("Extra")->m_pSuggestedType ==
+        floating_ptr);
     LO6RS_TEST_CHECK(!suggested[0]->genericProperties().front().m_pPromoted);
     auto single_ptr = read(missing, inferred);
     auto single_child_ptr = std::dynamic_pointer_cast<CRoot>(single_ptr)->m_children[1];
     LO6RS_TEST_CHECK(single_child_ptr->genericData()->m_pUnknownClass->name() == "Missing");
-    LO6RS_TEST_CHECK(single_child_ptr->genericProperties().front().m_pPromoted->get<std::string>() == "a");
+    LO6RS_TEST_CHECK(
+        single_child_ptr->genericProperties().front().m_pPromoted->get<std::string>() == "a");
 }

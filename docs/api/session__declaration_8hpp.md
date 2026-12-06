@@ -12,7 +12,7 @@ Session state and interface; use [editor/session.hpp](editor_2session_8hpp.md) f
 
 ## Related declarations
 
-- Class: [`lo6rs::editor::Field`](structlo6rs_1_1editor_1_1_field.md)
-- Class: [`lo6rs::editor::Session`](classlo6rs_1_1editor_1_1_session.md)
+- Class: [`lo6rs::editor::CField`](structlo6rs_1_1editor_1_1_c_field.md)
+- Class: [`lo6rs::editor::CSession`](classlo6rs_1_1editor_1_1_c_session.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::editor`](namespacelo6rs_1_1editor.md)

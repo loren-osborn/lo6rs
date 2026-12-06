@@ -3,20 +3,20 @@
 #include <sstream>
 #include <stdexcept>
 using namespace lo6rs;
-#define LO6RS_TEST_CHECK(x)                                                                                   \
+#define LO6RS_TEST_CHECK(x)                                                                        \
     do {                                                                                           \
         if (!(x))                                                                                  \
             throw std::runtime_error(#x);                                                          \
     } while (false)
-#define LO6RS_TEST_THROWS(x)                                                                                  \
+#define LO6RS_TEST_THROWS(x)                                                                       \
     do {                                                                                           \
-        bool caught_bool = false;                                                                       \
+        bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(x);                                                                             \
         } catch (const std::exception&) {                                                          \
-            caught_bool = true;                                                                         \
+            caught_bool = true;                                                                    \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught_bool);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
 struct CPoint {
     int m_x{}, m_y{};
@@ -72,8 +72,8 @@ LO6RS_PROPERTY_NAMED(m_point, "point", "Location", value_type<CPoint>());
 LO6RS_PROPERTY_NAMED(m_ratings, "ratings", "Ratings", array_type<int, 2>(integer_type<int>(0, 10)));
 LO6RS_PROPERTY_NAMED(m_bonus, "bonus", "Bonus", optional_type<int>(integer_type<int>(0, 5)));
 LO6RS_PROPERTY_NAMED(m_mood, "mood", "Mood",
-               enum_type<Mood>({{Mood::CALM, {"calm", "Calm"}},
-                                {Mood::ALERT, {"alert", "Alert"}}}));
+                     enum_type<Mood>({{Mood::CALM, {"calm", "Calm"}},
+                                      {Mood::ALERT, {"alert", "Alert"}}}));
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS_NAMED(CWeapon, "Weapon", "Weapon")
 LO6RS_PROPERTY_NAMED(m_pOwner, "owner", "Owner", object_pointer_type<CActor>());
@@ -100,7 +100,7 @@ int main() {
         LO6RS_TEST_THROWS(ratings.set(a, std::array<int, 2>{1, 11}));
         LO6RS_TEST_CHECK(a.m_ratings[1] == 4);
         LO6RS_TEST_CHECK((!array_type<int, 2>(integer_type<int>(0, 10))
-                    ->equals(*array_type<int, 2>(integer_type<int>(0, 20)))));
+                               ->equals(*array_type<int, 2>(integer_type<int>(0, 20)))));
         auto& bonus = a.classInfo().property("bonus");
         LO6RS_TEST_CHECK(bonus.type().kind() == TypeKind::OPTIONAL);
         LO6RS_TEST_THROWS(bonus.set(a, std::optional<int>{8}));
@@ -146,11 +146,12 @@ int main() {
         LO6RS_TEST_CHECK(canonical_ptr == integer_type<int>(0, 10));
         LO6RS_TEST_CHECK(canonical_ptr != integer_type<int>(0, 20));
         auto nested_ptr = sequence_type<std::optional<int>>(optional_type<int>(canonical_ptr));
-        LO6RS_TEST_CHECK(nested_ptr ==
-              sequence_type<std::optional<int>>(optional_type<int>(integer_type<int>(0, 10))));
+        LO6RS_TEST_CHECK(nested_ptr == sequence_type<std::optional<int>>(
+                                           optional_type<int>(integer_type<int>(0, 10))));
         auto ptype_ptr = native_pointer_type<int>(canonical_ptr);
         auto cptype_ptr = native_pointer_type<const int>(canonical_ptr);
-        LO6RS_TEST_CHECK(ptype_ptr->kind() == TypeKind::POINTER && ptype_ptr->elementType() == canonical_ptr.get());
+        LO6RS_TEST_CHECK(ptype_ptr->kind() == TypeKind::POINTER &&
+                         ptype_ptr->elementType() == canonical_ptr.get());
         LO6RS_TEST_CHECK(!ptype_ptr->pointeeConst() && cptype_ptr->pointeeConst());
         LO6RS_TEST_CHECK(!ptype_ptr->equals(*cptype_ptr));
         int v = 4;

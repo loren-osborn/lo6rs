@@ -12,6 +12,6 @@ Representation capabilities and local stream boundary validation.
 
 ## Related declarations
 
-- Class: [`lo6rs::serialization::StreamBoundary`](structlo6rs_1_1serialization_1_1_stream_boundary.md)
+- Class: [`lo6rs::serialization::CStreamBoundary`](structlo6rs_1_1serialization_1_1_c_stream_boundary.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)

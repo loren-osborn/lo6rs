@@ -12,9 +12,9 @@ Per-title dynamic-property vocabulary and owned property bags.
 
 ## Related declarations
 
-- Class: [`lo6rs::DynamicPropertyType`](structlo6rs_1_1_dynamic_property_type.md)
-- Class: [`lo6rs::DynamicPropertySchema`](classlo6rs_1_1_dynamic_property_schema.md)
-- Class: [`lo6rs::DynamicProperty`](structlo6rs_1_1_dynamic_property.md)
-- Class: [`lo6rs::DynamicPropertyBag`](classlo6rs_1_1_dynamic_property_bag.md)
+- Class: [`lo6rs::CDynamicPropertyType`](structlo6rs_1_1_c_dynamic_property_type.md)
+- Class: [`lo6rs::CDynamicPropertySchema`](classlo6rs_1_1_c_dynamic_property_schema.md)
+- Class: [`lo6rs::CDynamicProperty`](structlo6rs_1_1_c_dynamic_property.md)
+- Class: [`lo6rs::CDynamicPropertyBag`](classlo6rs_1_1_c_dynamic_property_bag.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::detail`](namespacelo6rs_1_1detail.md)

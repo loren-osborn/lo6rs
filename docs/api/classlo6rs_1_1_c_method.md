@@ -6,87 +6,241 @@
 
 Kind: class
 
-Source: [`include/lo6rs/reflection/method.hpp:9`](../../include/lo6rs/reflection/method.hpp#L9)
+Source: [`include/lo6rs/reflection/method.hpp:10`](../../include/lo6rs/reflection/method.hpp#L10)
 
 Native method signature plus checked argument conversion and invocation.
 
 ## Members
 
-<a name="classlo6rs_1_1_c_method_1a263304ccbb3a600636459c05e5d287ad"></a>
+<a name="classlo6rs_1_1_c_method_1a083f2b3f703a9484afe16bdc6babe951"></a>
 
 ### create
 
 ```cpp
 template <class C, class R, class... A>
-static CMethod lo6rs::CMethod::create(Name n, R(C::*fn)(A...), std::type_identity_t< TypedType< detail::storage_t< R > > > r, std::type_identity_t< TypedType< detail::storage_t< A > > >... a)
+static CMethod lo6rs::CMethod::create(CName n, R(C::*fn_ptr)(A...), std::type_identity_t< TypedType< detail::StorageType< R > > > r, std::type_identity_t< TypedType< detail::StorageType< A > > >... a)
 ```
 
-Source: [`include/lo6rs/reflection/method.hpp:115`](../../include/lo6rs/reflection/method.hpp#L115)
+Source: [`include/lo6rs/reflection/method.hpp:169`](../../include/lo6rs/reflection/method.hpp#L169)
 
-<a name="classlo6rs_1_1_c_method_1a6c852b12dc5f888343ebb1c7522afa35"></a>
+<a name="classlo6rs_1_1_c_method_1ad2ef40533ff2c16f8003ee69dd33e7ef"></a>
 
 ### create
 
 ```cpp
 template <class C, class R, class... A>
-static CMethod lo6rs::CMethod::create(Name n, R(C::*fn)(A...) const, std::type_identity_t< TypedType< detail::storage_t< R > > > r, std::type_identity_t< TypedType< detail::storage_t< A > > >... a)
+static CMethod lo6rs::CMethod::create(CName n, R(C::*fn_ptr)(A...) const, std::type_identity_t< TypedType< detail::StorageType< R > > > r, std::type_identity_t< TypedType< detail::StorageType< A > > >... a)
 ```
 
-Source: [`include/lo6rs/reflection/method.hpp:121`](../../include/lo6rs/reflection/method.hpp#L121)
+Source: [`include/lo6rs/reflection/method.hpp:175`](../../include/lo6rs/reflection/method.hpp#L175)
 
-<a name="classlo6rs_1_1_c_method_1a0edf7ba330699c1cc6383552cb8244fc"></a>
+<a name="classlo6rs_1_1_c_method_1ab150701c0fcc9d6e3bd664de0ba39c9d"></a>
 
 ### create
 
 ```cpp
 template <class C, class R, class... A>
-static CMethod lo6rs::CMethod::create(Name n, R(C::*fn)(A...), std::type_identity_t< TypedType< detail::storage_t< R > > > r, std::type_identity_t< NamedParameter< detail::storage_t< A > > >... a)
+static CMethod lo6rs::CMethod::create(CName n, R(C::*fn_ptr)(A...), std::type_identity_t< TypedType< detail::StorageType< R > > > r, std::type_identity_t< CNamedParameter< detail::StorageType< A > > >... a)
 requires (sizeof...(A) > 0)
 ```
 
-Source: [`include/lo6rs/reflection/method.hpp:128`](../../include/lo6rs/reflection/method.hpp#L128)
+Source: [`include/lo6rs/reflection/method.hpp:182`](../../include/lo6rs/reflection/method.hpp#L182)
 
-<a name="classlo6rs_1_1_c_method_1a90577ab4e6c32dba1654f0898e7687fe"></a>
+<a name="classlo6rs_1_1_c_method_1a04a8b2da9375575ededeb53120565a1b"></a>
 
 ### create
 
 ```cpp
 template <class C, class R, class... A>
-static CMethod lo6rs::CMethod::create(Name n, R(C::*fn)(A...) const, std::type_identity_t< TypedType< detail::storage_t< R > > > r, std::type_identity_t< NamedParameter< detail::storage_t< A > > >... a)
+static CMethod lo6rs::CMethod::create(CName n, R(C::*fn_ptr)(A...) const, std::type_identity_t< TypedType< detail::StorageType< R > > > r, std::type_identity_t< CNamedParameter< detail::StorageType< A > > >... a)
 requires (sizeof...(A) > 0)
 ```
 
-Source: [`include/lo6rs/reflection/method.hpp:135`](../../include/lo6rs/reflection/method.hpp#L135)
+Source: [`include/lo6rs/reflection/method.hpp:189`](../../include/lo6rs/reflection/method.hpp#L189)
 
-<a name="classlo6rs_1_1_c_method_1ad38962f0780ff8a7eda58d87fe56564f"></a>
+<a name="classlo6rs_1_1_c_method_1ac4514ebf9ba6426fc6a8f8395c39bca6"></a>
+
+### create
+
+```cpp
+template <class C, class R, class... A>
+static CMethod lo6rs::CMethod::create(CName n, R(C::*fn_ptr)(A...) noexcept, std::type_identity_t< TypedType< detail::StorageType< R > > > r, std::type_identity_t< TypedType< detail::StorageType< A > > >... a)
+```
+
+Source: [`include/lo6rs/reflection/method.hpp:195`](../../include/lo6rs/reflection/method.hpp#L195)
+
+<a name="classlo6rs_1_1_c_method_1af7c50d3105069d46563fe74ef62fc1ae"></a>
+
+### create
+
+```cpp
+template <class C, class R, class... A>
+static CMethod lo6rs::CMethod::create(CName n, R(C::*fn_ptr)(A...) const noexcept, std::type_identity_t< TypedType< detail::StorageType< R > > > r, std::type_identity_t< TypedType< detail::StorageType< A > > >... a)
+```
+
+Source: [`include/lo6rs/reflection/method.hpp:201`](../../include/lo6rs/reflection/method.hpp#L201)
+
+<a name="classlo6rs_1_1_c_method_1a175549684a222c19cabe66d3b7770ec3"></a>
+
+### create
+
+```cpp
+template <class C, class R, class... A>
+static CMethod lo6rs::CMethod::create(CName n, R(C::*fn_ptr)(A...) noexcept, std::type_identity_t< TypedType< detail::StorageType< R > > > r, std::type_identity_t< CNamedParameter< detail::StorageType< A > > >... a)
+requires (sizeof...(A) > 0)
+```
+
+Source: [`include/lo6rs/reflection/method.hpp:208`](../../include/lo6rs/reflection/method.hpp#L208)
+
+<a name="classlo6rs_1_1_c_method_1a415a15697265f678b1a0652808fd4c9a"></a>
+
+### create
+
+```cpp
+template <class C, class R, class... A>
+static CMethod lo6rs::CMethod::create(CName n, R(C::*fn_ptr)(A...) const noexcept, std::type_identity_t< TypedType< detail::StorageType< R > > > r, std::type_identity_t< CNamedParameter< detail::StorageType< A > > >... a)
+requires (sizeof...(A) > 0)
+```
+
+Source: [`include/lo6rs/reflection/method.hpp:215`](../../include/lo6rs/reflection/method.hpp#L215)
+
+<a name="classlo6rs_1_1_c_method_1ab37ecb6f5cfd6a640463a4f9b169542d"></a>
+
+### createNative
+
+```cpp
+template <class C, class R, class... A, class... D>
+static CMethod lo6rs::CMethod::createNative(CName n, R(C::*fn_ptr)(A...), D... descriptors)
+```
+
+Source: [`include/lo6rs/reflection/method.hpp:221`](../../include/lo6rs/reflection/method.hpp#L221)
+
+<a name="classlo6rs_1_1_c_method_1a91996d4040658cd827185b118d4244da"></a>
+
+### createNative
+
+```cpp
+template <class C, class R, class... A, class... D>
+static CMethod lo6rs::CMethod::createNative(CName n, R(C::*fn_ptr)(A...) const, D... descriptors)
+```
+
+Source: [`include/lo6rs/reflection/method.hpp:225`](../../include/lo6rs/reflection/method.hpp#L225)
+
+<a name="classlo6rs_1_1_c_method_1a7f761a619f246797d1f30c70bad2b1f2"></a>
+
+### createNative
+
+```cpp
+template <class C, class R, class... A, class... D>
+static CMethod lo6rs::CMethod::createNative(CName n, R(C::*fn_ptr)(A...) noexcept, D... descriptors)
+```
+
+Source: [`include/lo6rs/reflection/method.hpp:229`](../../include/lo6rs/reflection/method.hpp#L229)
+
+<a name="classlo6rs_1_1_c_method_1a94920e924409ba27547df2e1cee6513e"></a>
+
+### createNative
+
+```cpp
+template <class C, class R, class... A, class... D>
+static CMethod lo6rs::CMethod::createNative(CName n, R(C::*fn_ptr)(A...) const noexcept, D... descriptors)
+```
+
+Source: [`include/lo6rs/reflection/method.hpp:233`](../../include/lo6rs/reflection/method.hpp#L233)
+
+<a name="classlo6rs_1_1_c_method_1a1eb11cee73e62e3d03183413c93e42b6"></a>
+
+### nativeSignature
+
+```cpp
+const ilcpl::CFunctionSignature & lo6rs::CMethod::nativeSignature() const noexcept
+```
+
+Source: [`include/lo6rs/reflection/method.hpp:237`](../../include/lo6rs/reflection/method.hpp#L237)
+
+Exact native signature, independent of the semantic [CType](classlo6rs_1_1_c_type.md) descriptors.
+
+<a name="classlo6rs_1_1_c_method_1a24a0387173f576ce79971a3ff7eca4f3"></a>
+
+### nativeReceiverType
+
+```cpp
+const ilcpl::CNativeType & lo6rs::CMethod::nativeReceiverType() const noexcept
+```
+
+Source: [`include/lo6rs/reflection/method.hpp:240`](../../include/lo6rs/reflection/method.hpp#L240)
+
+<a name="classlo6rs_1_1_c_method_1a206a613101bfca5e1f8691db5cebb918"></a>
+
+### nativeMemberPointerType
+
+```cpp
+const ilcpl::CNativeType & lo6rs::CMethod::nativeMemberPointerType() const noexcept
+```
+
+Source: [`include/lo6rs/reflection/method.hpp:243`](../../include/lo6rs/reflection/method.hpp#L243)
+
+<a name="classlo6rs_1_1_c_method_1a66f7295d03c125a47b22d5baa65e801f"></a>
+
+### registerNativeTypes
+
+```cpp
+void lo6rs::CMethod::registerNativeTypes(ilcpl::CTypeCatalog &catalog) const
+```
+
+Source: [`include/lo6rs/reflection/method.hpp:246`](../../include/lo6rs/reflection/method.hpp#L246)
+
+<a name="classlo6rs_1_1_c_method_1a5211248d82f1c3266f8aa58ffd91bd74"></a>
 
 ### name
 
 ```cpp
-const Name & lo6rs::CMethod::name() const noexcept
+const CName & lo6rs::CMethod::name() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/method.hpp:140`](../../include/lo6rs/reflection/method.hpp#L140)
+Source: [`include/lo6rs/reflection/method.hpp:251`](../../include/lo6rs/reflection/method.hpp#L251)
 
-<a name="classlo6rs_1_1_c_method_1a541e3da96510f9b13ac37c55f8137f5b"></a>
+<a name="classlo6rs_1_1_c_method_1a603ab5ab5f2bcf5240cf5f33a74f8af7"></a>
 
-### return\_type
+### semanticReturnType
 
 ```cpp
-const CType & lo6rs::CMethod::return_type() const noexcept
+const CType * lo6rs::CMethod::semanticReturnType() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/method.hpp:143`](../../include/lo6rs/reflection/method.hpp#L143)
+Source: [`include/lo6rs/reflection/method.hpp:254`](../../include/lo6rs/reflection/method.hpp#L254)
 
-<a name="classlo6rs_1_1_c_method_1a0fab58c263c6c2de9c16d32f190ab8a5"></a>
+<a name="classlo6rs_1_1_c_method_1a7c9c8f6ce0dad3ee02861375275a45da"></a>
 
-### return\_passing
+### nativeResult
 
 ```cpp
-Passing lo6rs::CMethod::return_passing() const noexcept
+const CNativeCallValue & lo6rs::CMethod::nativeResult() const
 ```
 
-Source: [`include/lo6rs/reflection/method.hpp:146`](../../include/lo6rs/reflection/method.hpp#L146)
+Source: [`include/lo6rs/reflection/method.hpp:258`](../../include/lo6rs/reflection/method.hpp#L258)
+
+Transport operations for a descriptor-free result.
+
+<a name="classlo6rs_1_1_c_method_1a37489f2fcf94d4020dc5043c1f5f2842"></a>
+
+### returnType
+
+```cpp
+const CType & lo6rs::CMethod::returnType() const
+```
+
+Source: [`include/lo6rs/reflection/method.hpp:263`](../../include/lo6rs/reflection/method.hpp#L263)
+
+<a name="classlo6rs_1_1_c_method_1a066d33b2c963ec34c7b98a26a796ccb2"></a>
+
+### returnPassing
+
+```cpp
+Passing lo6rs::CMethod::returnPassing() const noexcept
+```
+
+Source: [`include/lo6rs/reflection/method.hpp:268`](../../include/lo6rs/reflection/method.hpp#L268)
 
 <a name="classlo6rs_1_1_c_method_1afceca3351e906142d898d57ae0b3fbf6"></a>
 
@@ -96,47 +250,47 @@ Source: [`include/lo6rs/reflection/method.hpp:146`](../../include/lo6rs/reflecti
 const auto & lo6rs::CMethod::parameters() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/method.hpp:149`](../../include/lo6rs/reflection/method.hpp#L149)
+Source: [`include/lo6rs/reflection/method.hpp:271`](../../include/lo6rs/reflection/method.hpp#L271)
 
-<a name="classlo6rs_1_1_c_method_1a0f0065cb6b8ae13c6a71eb10db4fcc26"></a>
+<a name="classlo6rs_1_1_c_method_1af664fc0ecabecfed4276c43bc04ee660"></a>
 
-### is\_const
-
-```cpp
-bool lo6rs::CMethod::is_const() const noexcept
-```
-
-Source: [`include/lo6rs/reflection/method.hpp:152`](../../include/lo6rs/reflection/method.hpp#L152)
-
-<a name="classlo6rs_1_1_c_method_1a90ca5026ec66a1ac6f926ae5fa40d4a7"></a>
-
-### is\_runtime\_extensible
+### isConst
 
 ```cpp
-bool lo6rs::CMethod::is_runtime_extensible() const noexcept
+bool lo6rs::CMethod::isConst() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/method.hpp:155`](../../include/lo6rs/reflection/method.hpp#L155)
+Source: [`include/lo6rs/reflection/method.hpp:274`](../../include/lo6rs/reflection/method.hpp#L274)
 
-<a name="classlo6rs_1_1_c_method_1aabcd6105285a698eb7373006858ea85a"></a>
+<a name="classlo6rs_1_1_c_method_1a7858512fbce73a1e4289f41646810060"></a>
 
-### requires\_runtime\_implementation
+### isRuntimeExtensible
 
 ```cpp
-bool lo6rs::CMethod::requires_runtime_implementation() const noexcept
+bool lo6rs::CMethod::isRuntimeExtensible() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/method.hpp:158`](../../include/lo6rs/reflection/method.hpp#L158)
+Source: [`include/lo6rs/reflection/method.hpp:277`](../../include/lo6rs/reflection/method.hpp#L277)
 
-<a name="classlo6rs_1_1_c_method_1aafde545c9bb0d65900404d2bc4f3ce7f"></a>
+<a name="classlo6rs_1_1_c_method_1a338487f42cedf4bf032f39bc4c4daa03"></a>
 
-### required\_parameters
+### requiresRuntimeImplementation
 
 ```cpp
-std::size_t lo6rs::CMethod::required_parameters() const noexcept
+bool lo6rs::CMethod::requiresRuntimeImplementation() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/method.hpp:161`](../../include/lo6rs/reflection/method.hpp#L161)
+Source: [`include/lo6rs/reflection/method.hpp:280`](../../include/lo6rs/reflection/method.hpp#L280)
+
+<a name="classlo6rs_1_1_c_method_1a85b7f9fa9c5ce57e4b542485de954d86"></a>
+
+### requiredParameters
+
+```cpp
+std::size_t lo6rs::CMethod::requiredParameters() const noexcept
+```
+
+Source: [`include/lo6rs/reflection/method.hpp:283`](../../include/lo6rs/reflection/method.hpp#L283)
 
 <a name="classlo6rs_1_1_c_method_1af97921505ed00a2e039007cd8cf4960a"></a>
 
@@ -146,7 +300,7 @@ Source: [`include/lo6rs/reflection/method.hpp:161`](../../include/lo6rs/reflecti
 memory::any lo6rs::CMethod::invoke(CObject &obj, const std::vector< memory::any > &args) const
 ```
 
-Source: [`include/lo6rs/reflection/method.hpp:168`](../../include/lo6rs/reflection/method.hpp#L168)
+Source: [`include/lo6rs/reflection/method.hpp:290`](../../include/lo6rs/reflection/method.hpp#L290)
 
 <a name="classlo6rs_1_1_c_method_1a5a65251d802068777bf1b818604a64a8"></a>
 
@@ -156,4 +310,4 @@ Source: [`include/lo6rs/reflection/method.hpp:168`](../../include/lo6rs/reflecti
 memory::any lo6rs::CMethod::invoke(const CObject &obj, const std::vector< memory::any > &args) const
 ```
 
-Source: [`include/lo6rs/reflection/method.hpp:171`](../../include/lo6rs/reflection/method.hpp#L171)
+Source: [`include/lo6rs/reflection/method.hpp:293`](../../include/lo6rs/reflection/method.hpp#L293)

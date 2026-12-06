@@ -12,6 +12,6 @@ Engine-independent reflected property, method and callable access.
 
 ## Related declarations
 
-- Class: [`lo6rs::scripting::Session`](classlo6rs_1_1scripting_1_1_session.md)
+- Class: [`lo6rs::scripting::CSession`](classlo6rs_1_1scripting_1_1_c_session.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::scripting`](namespacelo6rs_1_1scripting.md)

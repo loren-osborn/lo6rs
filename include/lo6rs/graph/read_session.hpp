@@ -60,14 +60,15 @@ class CGraphReadSession {
             return;
         m_context.m_readGraphReference = [this](std::istream& stream, const CContext& child) {
             auto ref = m_format.m_pInlineGraph->m_pReadReference(stream, child);
-            if (!ref.m_identity.empty() && m_names[graph_index(ref.m_identity, m_indices)] != ref.m_name)
+            if (!ref.m_identity.empty() &&
+                m_names[graph_index(ref.m_identity, m_indices)] != ref.m_name)
                 throw CError("conflicting class labels for graph identity");
             return ref.m_identity;
         };
         m_context.m_readObjectValue = [this](std::istream& stream, CObject& value,
-                                            const CContext& child) {
+                                             const CContext& child) {
             if (!m_format.m_pTreeClassRead || graph_class(m_format.m_pTreeClassRead(stream, child),
-                                                        m_format, child) != &value.classInfo())
+                                                          m_format, child) != &value.classInfo())
                 throw CError("incompatible embedded graph class");
             read_object(stream, value, m_format, child);
         };
@@ -119,7 +120,7 @@ class CGraphReadSession {
             // are decoded. Retain only the unread suffix for the reflected body.
             std::istringstream parameters(m_records[i].m_body);
             auto object_ptr = construct_document_object(parameters, *classes[i],
-                                                    m_format.m_pGraphConstructRead, m_context);
+                                                        m_format.m_pGraphConstructRead, m_context);
             const auto position = parameters.tellg();
             if (position < 0 || static_cast<std::size_t>(position) > m_records[i].m_body.size())
                 throw CError("invalid graph construction parameter boundary");
@@ -154,7 +155,7 @@ class CGraphReadSession {
         // Resolve through the owning population, not through the destination
         // pointer kind. The codec supplies the physical identity decoder.
         m_context.m_readObjectEdge = [this](std::istream& stream, CObjectReadEdge edge,
-                                           const CContext& child) -> std::shared_ptr<CObject> {
+                                            const CContext& child) -> std::shared_ptr<CObject> {
             auto id = child.m_readGraphReference ? child.m_readGraphReference(stream, child)
                                                  : edge.m_pReadIdentity(stream, child);
             if (id.empty())
@@ -232,7 +233,7 @@ class CGraphReadSession {
         inferBases(bodies);
         if (!m_result.m_nodes[0])
             placeholder(0, m_context.m_pUnknownRootBase ? *m_context.m_pUnknownRootBase
-                                                      : CObject::staticClassInfo());
+                                                        : CObject::staticClassInfo());
         memory::Vector<bool> done(size());
         auto parse = [&](std::size_t i) {
             parseBody(i, bodies[i]);
@@ -329,7 +330,7 @@ class CGraphReadSession {
 public:
     /// A session is single-use and cannot be retained by the caller.
     static CObjectGraph reconstruct(std::istream& source, const CFormat& format,
-                                   const CContext& options, CGraphOperationPlan plan) {
+                                    const CContext& options, CGraphOperationPlan plan) {
         CGraphReadSession session(format, options, plan);
         return session.read(source);
     }

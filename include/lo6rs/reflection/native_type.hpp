@@ -19,7 +19,8 @@ struct CIsAssociativeContainer<std::unordered_map<K, V, H, E, A>> : std::true_ty
 // Container assignment traits check declarations, not the element operations
 // instantiated by a particular standard library implementation.
 template <class T> struct CSafeCopyAssignment : std::bool_constant<std::is_copy_assignable_v<T>> {};
-template <class T, class A> struct CSafeCopyAssignment<std::vector<T, A>> : CSafeCopyAssignment<T> {};
+template <class T, class A>
+struct CSafeCopyAssignment<std::vector<T, A>> : CSafeCopyAssignment<T> {};
 template <class T, std::size_t N>
 struct CSafeCopyAssignment<std::array<T, N>> : CSafeCopyAssignment<T> {};
 template <class T> struct CSafeCopyAssignment<std::optional<T>> : CSafeCopyAssignment<T> {};
@@ -97,7 +98,7 @@ public:
             throw std::logic_error("type has no boxed value");
     }
     memory::any readDefault(std::istream& s, const serialization::CFormat& f,
-                             const serialization::CContext& c) const override {
+                            const serialization::CContext& c) const override {
         if constexpr (memory::is_pmr_value<T>) {
             T next(memory::resource());
             read(s, &next, f, c);
@@ -110,15 +111,15 @@ public:
             throw std::logic_error("type has no default value");
     }
     void writeValue(std::ostream& s, const memory::any& a, const serialization::CFormat& f,
-                     const serialization::CContext& c) const override {
+                    const serialization::CContext& c) const override {
         if constexpr (std::is_copy_constructible_v<T>)
             write(s, &memory::any_cast<const T&>(a), f, c);
         else
             throw std::logic_error("type has no copyable value");
     }
     memory::any readValue(std::istream& s, const void* current_value_ptr,
-                           const serialization::CFormat& f,
-                           const serialization::CContext& c) const override {
+                          const serialization::CFormat& f,
+                          const serialization::CContext& c) const override {
         if constexpr (memory::is_pmr_value<T>) {
             T next(*static_cast<const T*>(current_value_ptr), memory::resource());
             read(s, &next, f, c);
@@ -242,7 +243,8 @@ public:
             auto v = serialization::read_dispatch<T>(
                 static_cast<serialization::ConfiguredFormats*>(nullptr), f, s, c);
             validate(&v);
-            if constexpr (detail::CIsVector<T>::value || detail::CIsAssociativeContainer<T>::value) {
+            if constexpr (detail::CIsVector<T>::value ||
+                          detail::CIsAssociativeContainer<T>::value) {
                 auto& target = *static_cast<T*>(p_ptr);
                 T next(std::move(v), target.get_allocator());
                 target.swap(next);
@@ -275,13 +277,13 @@ public:
     }
     void validate(const void*) const override {}
     memory::any readDefault(std::istream&, const serialization::CFormat&,
-                             const serialization::CContext&) const override {
+                            const serialization::CContext&) const override {
         throw std::logic_error("void cannot be read");
     }
     void writeValue(std::ostream&, const memory::any&, const serialization::CFormat&,
-                     const serialization::CContext&) const override {}
+                    const serialization::CContext&) const override {}
     memory::any readValue(std::istream&, const void*, const serialization::CFormat&,
-                           const serialization::CContext&) const override {
+                          const serialization::CContext&) const override {
         throw std::logic_error("void cannot be read");
     }
     memory::any copyReference(const memory::any&, bool) const override {

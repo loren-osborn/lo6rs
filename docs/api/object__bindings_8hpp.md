@@ -8,11 +8,11 @@ Kind: file
 
 Source: [`include/lo6rs/scripting/detail/object_bindings.hpp`](../../include/lo6rs/scripting/detail/object_bindings.hpp)
 
-Borrowed object identity and access checks for one scripting session.
+Session-local script tokens backed by ILCPL guarded object handles.
 
 ## Related declarations
 
-- Class: [`lo6rs::scripting::detail::ObjectBindings`](classlo6rs_1_1scripting_1_1detail_1_1_object_bindings.md)
+- Class: [`lo6rs::scripting::detail::CObjectBindings`](classlo6rs_1_1scripting_1_1detail_1_1_c_object_bindings.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::scripting`](namespacelo6rs_1_1scripting.md)
 - Namespace: [`lo6rs::scripting::detail`](namespacelo6rs_1_1scripting_1_1detail.md)

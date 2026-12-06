@@ -94,7 +94,8 @@ struct CImage {
         result.m_pixels.m_bytes.reserve(size);
         for (std::size_t y = 0; y < h; ++y) {
             auto bytes = source.subspan(y * stride, row);
-            result.m_pixels.m_bytes.insert(result.m_pixels.m_bytes.end(), bytes.begin(), bytes.end());
+            result.m_pixels.m_bytes.insert(result.m_pixels.m_bytes.end(), bytes.begin(),
+                                           bytes.end());
         }
         result.validate();
         return result;

@@ -13,23 +13,23 @@ namespace lo6rs::serialization {
 template <class F> const CFormat& format() {
     static const CFormat descriptor = [] {
         CFormat result{typeid(F),
-                      F::ID,
-                      F::LABEL,
-                      F::HUMAN_READABLE,
-                      F::beginWrite,
-                      F::endWrite,
-                      F::fieldWrite,
-                      F::fieldEndWrite,
-                      F::beginRead,
-                      F::endRead,
-                      F::fieldRead,
-                      F::fieldEndRead,
-                      F::sequenceBeginWrite,
-                      F::sequenceItemWrite,
-                      F::sequenceEndWrite,
-                      F::sequenceBeginRead,
-                      F::sequenceItemRead,
-                      F::sequenceEndRead};
+                       F::ID,
+                       F::LABEL,
+                       F::HUMAN_READABLE,
+                       F::beginWrite,
+                       F::endWrite,
+                       F::fieldWrite,
+                       F::fieldEndWrite,
+                       F::beginRead,
+                       F::endRead,
+                       F::fieldRead,
+                       F::fieldEndRead,
+                       F::sequenceBeginWrite,
+                       F::sequenceItemWrite,
+                       F::sequenceEndWrite,
+                       F::sequenceBeginRead,
+                       F::sequenceItemRead,
+                       F::sequenceEndRead};
         if constexpr (requires {
                           &F::nextField;
                           &F::readGeneric;
@@ -169,7 +169,7 @@ template <class F> const CFormat& format() {
         } else if constexpr (requires { F::SELF_DESCRIBING_TREE; }) {
             if constexpr (F::SELF_DESCRIBING_TREE) {
                 result.m_pTreeClassWrite = [](std::ostream& out, std::string_view name,
-                                             const CContext& c) {
+                                              const CContext& c) {
                     CCodec<std::string, F>::write(out, std::string(name), c);
                 };
                 result.m_pTreeClassRead = [](std::istream& in, const CContext& c) {

@@ -1,20 +1,20 @@
 #include <lo6rs/lo6rs.hpp>
 #include <iostream>
 using namespace lo6rs;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define LO6RS_TEST_THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                     \
     do {                                                                                           \
-        bool caught_bool = false;                                                                       \
+        bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught_bool = true;                                                                         \
+            caught_bool = true;                                                                    \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught_bool);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
 struct CTag {};
 using Index = CListIndex<CTag>;
@@ -86,7 +86,8 @@ LO6RS_END_CLASS() LO6RS_BEGIN_CLASS_NAMED(COther, "Other", "Other") LO6RS_END_CL
         s.chooseObject("readonly", "c");
         LO6RS_TEST_CHECK(a.m_pReadonly == &c);
         auto& copy = dynamic_cast<CActor&>(s.duplicate("copy"));
-        LO6RS_TEST_CHECK(&copy != &a && copy.m_item == a.m_item && copy.m_pPeer == &d && copy.m_pReadonly == &c);
+        LO6RS_TEST_CHECK(&copy != &a && copy.m_item == a.m_item && copy.m_pPeer == &d &&
+                         copy.m_pReadonly == &c);
         LO6RS_TEST_THROWS(s.duplicate("copy"));
         LO6RS_TEST_CHECK(s.objectNames().size() == 5);
         std::cout << "list editing: PASS\n";

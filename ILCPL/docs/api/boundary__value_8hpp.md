@@ -11,9 +11,9 @@ Source: [`include/ilcpl/boundary_value.hpp`](../../include/ilcpl/boundary_value.
 
 ## Related declarations
 
-- Class: [`ilcpl::NumericPreference`](structilcpl_1_1_numeric_preference.md)
-- Class: [`ilcpl::Number`](structilcpl_1_1_number.md)
-- Class: [`ilcpl::NumericCapabilities`](structilcpl_1_1_numeric_capabilities.md)
-- Class: [`ilcpl::Null`](structilcpl_1_1_null.md)
-- Class: [`ilcpl::EnumerationValue`](structilcpl_1_1_enumeration_value.md)
+- Class: [`ilcpl::CNumericPreference`](structilcpl_1_1_c_numeric_preference.md)
+- Class: [`ilcpl::CNumber`](structilcpl_1_1_c_number.md)
+- Class: [`ilcpl::CNumericCapabilities`](structilcpl_1_1_c_numeric_capabilities.md)
+- Class: [`ilcpl::CNull`](structilcpl_1_1_c_null.md)
+- Class: [`ilcpl::CEnumerationValue`](structilcpl_1_1_c_enumeration_value.md)
 - Namespace: [`ilcpl`](namespaceilcpl.md)

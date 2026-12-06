@@ -38,8 +38,7 @@ CContext context(bool canonical_bool, bool legacy_level_bool) {
                &t == &CFertilityZone::staticClassInfo() || &t == &CSpring::staticClassInfo() ||
                &t == &CGame::staticClassInfo() || &t == &CTrailGame::staticClassInfo() ||
                &t == &CReproductiveGame::staticClassInfo() ||
-               &t == &CFounderBroodGame::staticClassInfo() ||
-               &t == &CCreature::staticClassInfo() ||
+               &t == &CFounderBroodGame::staticClassInfo() || &t == &CCreature::staticClassInfo() ||
                &t == &CCooperativeCreature::staticClassInfo() ||
                &t == &CEcologicalCreature::staticClassInfo() ||
                &t == &CEvolvingTrailCreature::staticClassInfo() ||

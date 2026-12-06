@@ -84,14 +84,18 @@ class CTarget {
 public:
     virtual ~CTarget() = default;
     // BoundaryValue targets have no application-specific transport signature.
-    virtual std::optional<CTypeId> adaptedSignature() const noexcept { return {}; }
-    virtual CInvocationResult invoke(std::span<const BoundaryValue>, std::pmr::memory_resource*) = 0;
+    virtual std::optional<CTypeId> adaptedSignature() const noexcept {
+        return {};
+    }
+    virtual CInvocationResult invoke(std::span<const BoundaryValue>,
+                                     std::pmr::memory_resource*) = 0;
 };
 template <class F> class CTargetModel final : public CTarget {
 public:
-    template <class U> explicit CTargetModel(U&& callable) : m_callable(std::forward<U>(callable)) {}
+    template <class U>
+    explicit CTargetModel(U&& callable) : m_callable(std::forward<U>(callable)) {}
     CInvocationResult invoke(std::span<const BoundaryValue> arguments,
-                            std::pmr::memory_resource* resource_ptr) override {
+                             std::pmr::memory_resource* resource_ptr) override {
         return std::invoke(m_callable, arguments, resource_ptr);
     }
 
@@ -115,14 +119,15 @@ template <class Signature, class F> class CAdaptedTargetModel;
 template <class R, class... Args, class F>
 class CAdaptedTargetModel<R(Args...), F> final : public CAdaptedTarget<R(Args...)> {
 public:
-    template <class U> explicit CAdaptedTargetModel(U&& callable)
-        : m_callable(std::forward<U>(callable)) {}
+    template <class U>
+    explicit CAdaptedTargetModel(U&& callable) : m_callable(std::forward<U>(callable)) {}
     R invokeAdapted(Args... args) override {
         if constexpr (std::is_void_v<R>)
             (void)std::invoke(m_callable, std::forward<Args>(args)...);
         else
             return std::invoke(m_callable, std::forward<Args>(args)...);
     }
+
 private:
     F m_callable;
 };
@@ -182,11 +187,13 @@ template <class Signature> class CAdaptedCallable;
 template <class R, class... Args> class CAdaptedCallable<R(Args...)> {
 public:
     template <class F>
-        requires (std::is_invocable_r_v<R, F&, Args...> &&
-                  (!std::is_reference_v<R> ||
-                   (std::is_reference_v<std::invoke_result_t<F&, Args...>> &&
-                    std::is_convertible_v<std::add_pointer_t<std::remove_reference_t<std::invoke_result_t<F&, Args...>>>,
-                                          std::add_pointer_t<std::remove_reference_t<R>>>)))
+        requires(
+            std::is_invocable_r_v<R, F&, Args...> &&
+            (!std::is_reference_v<R> ||
+             (std::is_reference_v<std::invoke_result_t<F&, Args...>> &&
+              std::is_convertible_v<
+                  std::add_pointer_t<std::remove_reference_t<std::invoke_result_t<F&, Args...>>>,
+                  std::add_pointer_t<std::remove_reference_t<R>>>)))
     [[nodiscard]] static std::optional<CAdaptedCallable>
     bind(F&& callable, std::pmr::memory_resource* resource_ptr = std::pmr::get_default_resource()) {
         using Stored = std::decay_t<F>;
@@ -199,13 +206,16 @@ public:
             std::pmr::polymorphic_allocator<Model>(resource_ptr), std::forward<F>(callable)));
         return fromHandle(std::move(handle));
     }
-    [[nodiscard]] static std::optional<CAdaptedCallable> fromHandle(CCallableHandle handle) noexcept {
+    [[nodiscard]] static std::optional<CAdaptedCallable>
+    fromHandle(CCallableHandle handle) noexcept {
         const auto target_ptr = callable_detail::CAccess::target(handle);
         if (!target_ptr || target_ptr->adaptedSignature() != type_id<R(Args...)>())
             return {};
         return CAdaptedCallable(std::move(handle));
     }
-    [[nodiscard]] const CCallableHandle& handle() const noexcept { return m_handle; }
+    [[nodiscard]] const CCallableHandle& handle() const noexcept {
+        return m_handle;
+    }
     /// Invoke a successfully bound/reconstructed, non-moved-from adapter.
     /// The local target retains the closure even if its directory entry changes.
     R operator()(Args... args) const {
@@ -221,6 +231,7 @@ public:
         // fromHandle checked this exact signature before constructing the wrapper.
         return static_cast<Target&>(*target_ptr).invokeAdapted(std::forward<Args>(args)...);
     }
+
 private:
     explicit CAdaptedCallable(CCallableHandle handle) noexcept : m_handle(std::move(handle)) {}
     CCallableHandle m_handle;
@@ -293,7 +304,7 @@ inline CNativeCallStatus status(CInvocationResult&& result) {
 
 template <class R>
 CNativeCallResult<R> convert_return(CInvocationResult result, CConversionPolicy policy,
-                                   [[maybe_unused]] std::pmr::memory_resource* resource_ptr) {
+                                    [[maybe_unused]] std::pmr::memory_resource* resource_ptr) {
     CNativeCallResult<R> native;
     static_cast<CNativeCallStatus&>(native) = status(std::move(result));
     if (!native)
@@ -348,8 +359,8 @@ public:
     /// The directory must outlive this wrapper. Names are resolved on every call.
     static CScriptFunction
     bindNamed(CTypeCatalog& types, const CCallableDirectory& directory, std::string_view name,
-               CConversionPolicy policy = {},
-               std::pmr::memory_resource* resource_ptr = std::pmr::get_default_resource()) {
+              CConversionPolicy policy = {},
+              std::pmr::memory_resource* resource_ptr = std::pmr::get_default_resource()) {
         registerTypes(types);
         return CScriptFunction({}, &directory, name, policy, resource_ptr);
     }
@@ -370,8 +381,8 @@ public:
                                                                i,
                                                                ConversionError::INVALID_ENUM},
                                                               m_policy, m_pResource);
-            return callable_detail::convert_return<R>(invoke_callable(callable, values, m_pResource),
-                                                      m_policy, m_pResource);
+            return callable_detail::convert_return<R>(
+                invoke_callable(callable, values, m_pResource), m_policy, m_pResource);
 #if defined(__cpp_exceptions) || defined(_CPPUNWIND)
         } catch (...) {
             return callable_detail::convert_return<R>(
@@ -387,8 +398,8 @@ private:
         (types.registerType<Args>(), ...);
     }
     CScriptFunction(CCallableHandle callable, const CCallableDirectory* directory_ptr,
-                   std::string_view name, CConversionPolicy policy,
-                   std::pmr::memory_resource* resource_ptr)
+                    std::string_view name, CConversionPolicy policy,
+                    std::pmr::memory_resource* resource_ptr)
         : m_callable(std::move(callable)), m_pDirectory(directory_ptr), m_name(name, resource_ptr),
           m_policy(policy), m_pResource(resource_ptr) {}
     static inline constexpr std::array<CParameter, sizeof...(Args)> PARAMETERS{

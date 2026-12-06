@@ -11,29 +11,29 @@ Source: [`include/lo6rs/physfs.hpp:13`](../../include/lo6rs/physfs.hpp#L13)
 
 ## Related declarations
 
-- Class: [`lo6rs::resources::physfs_detail::CloseFile`](structlo6rs_1_1resources_1_1physfs__detail_1_1_close_file.md)
-- Class: [`lo6rs::resources::physfs_detail::FreeList`](structlo6rs_1_1resources_1_1physfs__detail_1_1_free_list.md)
-- Class: [`lo6rs::resources::physfs_detail::InputBuffer`](classlo6rs_1_1resources_1_1physfs__detail_1_1_input_buffer.md)
-- Class: [`lo6rs::resources::physfs_detail::Input`](classlo6rs_1_1resources_1_1physfs__detail_1_1_input.md)
+- Class: [`lo6rs::resources::physfs_detail::CCloseFile`](structlo6rs_1_1resources_1_1physfs__detail_1_1_c_close_file.md)
+- Class: [`lo6rs::resources::physfs_detail::CFreeList`](structlo6rs_1_1resources_1_1physfs__detail_1_1_c_free_list.md)
+- Class: [`lo6rs::resources::physfs_detail::CInputBuffer`](classlo6rs_1_1resources_1_1physfs__detail_1_1_c_input_buffer.md)
+- Class: [`lo6rs::resources::physfs_detail::CInput`](classlo6rs_1_1resources_1_1physfs__detail_1_1_c_input.md)
 
 ## Members
 
-<a name="namespacelo6rs_1_1resources_1_1physfs__detail_1a133301130b9e866734a3d279381fe517"></a>
+<a name="namespacelo6rs_1_1resources_1_1physfs__detail_1af99f803d36691c77a9bcf165b193150f"></a>
 
 ### File
 
 ```cpp
-using lo6rs::resources::physfs_detail::File = std::unique_ptr<PHYSFS_File, CloseFile>
+using lo6rs::resources::physfs_detail::File = std::unique_ptr<PHYSFS_File, CCloseFile>
 ```
 
 Source: [`include/lo6rs/physfs.hpp:29`](../../include/lo6rs/physfs.hpp#L29)
 
-<a name="namespacelo6rs_1_1resources_1_1physfs__detail_1a5281796b2c563e283f46c9196e5dbda5"></a>
+<a name="namespacelo6rs_1_1resources_1_1physfs__detail_1a8911931b71684d7e87f3651884cddd6d"></a>
 
 ### List
 
 ```cpp
-using lo6rs::resources::physfs_detail::List = std::unique_ptr<char*, FreeList>
+using lo6rs::resources::physfs_detail::List = std::unique_ptr<char*, CFreeList>
 ```
 
 Source: [`include/lo6rs/physfs.hpp:36`](../../include/lo6rs/physfs.hpp#L36)

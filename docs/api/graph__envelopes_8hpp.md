@@ -12,9 +12,9 @@ Physical graph record layout, separate from graph reconstruction.
 
 ## Related declarations
 
-- Class: [`lo6rs::serialization::StreamGraphEnvelopeCodec`](classlo6rs_1_1serialization_1_1_stream_graph_envelope_codec.md)
-- Class: [`lo6rs::serialization::stream_detail::TableGraphEnvelope`](classlo6rs_1_1serialization_1_1stream__detail_1_1_table_graph_envelope.md)
-- Class: [`lo6rs::serialization::stream_detail::FramedGraphEnvelope`](classlo6rs_1_1serialization_1_1stream__detail_1_1_framed_graph_envelope.md)
+- Class: [`lo6rs::serialization::CStreamGraphEnvelopeCodec`](classlo6rs_1_1serialization_1_1_c_stream_graph_envelope_codec.md)
+- Class: [`lo6rs::serialization::stream_detail::CTableGraphEnvelope`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_table_graph_envelope.md)
+- Class: [`lo6rs::serialization::stream_detail::CFramedGraphEnvelope`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_framed_graph_envelope.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
 - Namespace: [`lo6rs::serialization::stream_detail`](namespacelo6rs_1_1serialization_1_1stream__detail.md)

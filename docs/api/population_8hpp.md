@@ -12,8 +12,8 @@ Recovery populations, inline storage discovery and immutable definition snapshot
 
 ## Related declarations
 
-- Class: [`lo6rs::serialization::detail::UnknownPopulationBuilder`](classlo6rs_1_1serialization_1_1detail_1_1_unknown_population_builder.md)
-- Class: [`lo6rs::serialization::detail::UnknownPopulationBuilder::Population`](structlo6rs_1_1serialization_1_1detail_1_1_unknown_population_builder_1_1_population.md)
+- Class: [`lo6rs::serialization::detail::CUnknownPopulationBuilder`](classlo6rs_1_1serialization_1_1detail_1_1_c_unknown_population_builder.md)
+- Class: [`lo6rs::serialization::detail::CUnknownPopulationBuilder::CPopulation`](structlo6rs_1_1serialization_1_1detail_1_1_c_unknown_population_builder_1_1_c_population.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
 - Namespace: [`lo6rs::serialization::detail`](namespacelo6rs_1_1serialization_1_1detail.md)

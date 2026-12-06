@@ -43,11 +43,12 @@ inline RecoveredMetadata recover_metadata(const CUnknownPropertySet& definition,
                 auto interpreted =
                     value.m_interpreted.has_value()
                         ? value.m_interpreted
-                        : decode_generic_candidate(
-                              *type_ptr->m_pType, parse_generic_value(value.m_bytes, f, probe), f, probe);
+                        : decode_generic_candidate(*type_ptr->m_pType,
+                                                   parse_generic_value(value.m_bytes, f, probe), f,
+                                                   probe);
                 type_ptr->m_pType->validateBoxed(interpreted);
-                entry.m_validated =
-                    CMetadataValue{value.m_key, type_ptr->m_pType->copyBoxed(interpreted), type_ptr->m_pType};
+                entry.m_validated = CMetadataValue{
+                    value.m_key, type_ptr->m_pType->copyBoxed(interpreted), type_ptr->m_pType};
                 entry.m_status = RecoveredMetadataStatus::VALID;
             } catch (const CError&) {
                 entry.m_status = RecoveredMetadataStatus::INVALID_VALUE;

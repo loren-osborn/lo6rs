@@ -12,9 +12,9 @@ Read/write policies, limits, identity bindings and traversal context.
 
 ## Related declarations
 
-- Class: [`lo6rs::serialization::TextSyntax`](structlo6rs_1_1serialization_1_1_text_syntax.md)
-- Class: [`lo6rs::serialization::ObjectWriteEdge`](structlo6rs_1_1serialization_1_1_object_write_edge.md)
-- Class: [`lo6rs::serialization::ObjectReadEdge`](structlo6rs_1_1serialization_1_1_object_read_edge.md)
-- Class: [`lo6rs::serialization::Context`](structlo6rs_1_1serialization_1_1_context.md)
+- Class: [`lo6rs::serialization::CTextSyntax`](structlo6rs_1_1serialization_1_1_c_text_syntax.md)
+- Class: [`lo6rs::serialization::CObjectWriteEdge`](structlo6rs_1_1serialization_1_1_c_object_write_edge.md)
+- Class: [`lo6rs::serialization::CObjectReadEdge`](structlo6rs_1_1serialization_1_1_c_object_read_edge.md)
+- Class: [`lo6rs::serialization::CContext`](structlo6rs_1_1serialization_1_1_c_context.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)

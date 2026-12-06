@@ -14,8 +14,8 @@ class CIntegerType final : public CNativeType<T> {
 public:
     CIntegerType(T min, T max, std::optional<T> initial = {})
         : m_min(min), m_max(max), m_default(initial.value_or(min > 0   ? min
-                                                          : max < 0 ? max
-                                                                    : T{})) {
+                                                             : max < 0 ? max
+                                                                       : T{})) {
         if (max < min)
             throw std::invalid_argument("inverted bounds");
         validate(&m_default);
@@ -67,8 +67,8 @@ template <std::floating_point T> class CFloatType final : public CNativeType<T> 
 public:
     CFloatType(T min, T max, std::optional<T> initial = {})
         : m_min(min), m_max(max), m_default(initial.value_or(min > 0   ? min
-                                                          : max < 0 ? max
-                                                                    : T{})) {
+                                                             : max < 0 ? max
+                                                                       : T{})) {
         if (!(min <= max))
             throw std::invalid_argument("invalid floating bounds");
         validate(&m_default);

@@ -6,12 +6,12 @@
 
 Kind: class
 
-Source: [`include/lo6rs/image.hpp:234`](../../include/lo6rs/image.hpp#L234)
+Source: [`include/lo6rs/image.hpp:235`](../../include/lo6rs/image.hpp#L235)
 
 
 ## Related declarations
 
-- Base class: [`lo6rs::NativeType< ByteBuffer >`](classlo6rs_1_1_native_type.md)
+- Base class: [`lo6rs::CNativeType< CByteBuffer >`](classlo6rs_1_1_c_native_type.md)
 
 ## Members
 
@@ -23,14 +23,14 @@ Source: [`include/lo6rs/image.hpp:234`](../../include/lo6rs/image.hpp#L234)
 TypeKind lo6rs::CByteBufferType::kind() const noexcept override
 ```
 
-Source: [`include/lo6rs/image.hpp:236`](../../include/lo6rs/image.hpp#L236)
+Source: [`include/lo6rs/image.hpp:237`](../../include/lo6rs/image.hpp#L237)
 
-<a name="classlo6rs_1_1_c_byte_buffer_type_1ab687f06ec35a87ba132c71b787c6fd73"></a>
+<a name="classlo6rs_1_1_c_byte_buffer_type_1a485ff739f3b6d029ca4a439d49fe0998"></a>
 
-### restore\_value
+### restoreValue
 
 ```cpp
-void lo6rs::CByteBufferType::restore_value(void *p, const memory::any &value) const override
+void lo6rs::CByteBufferType::restoreValue(void *p_ptr, const memory::any &value) const override
 ```
 
-Source: [`include/lo6rs/image.hpp:240`](../../include/lo6rs/image.hpp#L240)
+Source: [`include/lo6rs/image.hpp:241`](../../include/lo6rs/image.hpp#L241)

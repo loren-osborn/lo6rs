@@ -34,14 +34,14 @@ class CClassDictionary {
     }
 
     void writeString(std::ostream& out, std::string_view value, const CContext& c,
-                      BinaryStringRole role) {
+                     BinaryStringRole role) {
         m_values.writeString(out, value, c, role);
     }
     std::string readString(std::istream& in, const CContext& c, BinaryStringRole role) {
         return m_values.readString(in, c, role);
     }
     void shapeWrite(std::ostream& out, const CBinaryTypeLayout& t, const CContext& c,
-                     std::size_t depth) {
+                    std::size_t depth) {
         if (!depth || t.m_tag.empty() || t.m_settings.size() > c.m_maxCollection ||
             t.m_children.size() > c.m_maxCollection)
             throw CError("invalid binary type description");
@@ -76,7 +76,8 @@ class CClassDictionary {
         for (std::size_t i = inherited; i < selected.size(); ++i) {
             auto& field = selected[i];
             auto& type = field.type();
-            result.push_back({std::string(field.m_name), describe(type, m_configuration, c, c.m_maxDepth)});
+            result.push_back(
+                {std::string(field.m_name), describe(type, m_configuration, c, c.m_maxDepth)});
         }
         return result;
     }
@@ -92,7 +93,7 @@ class CClassDictionary {
             throw CError("binary class dictionary byte limit exceeded");
     }
     std::size_t registerClass(const CClassInfo& cls, const CContext& c, std::size_t depth,
-                               const CRecoveryProvenance* recovery_ptr) {
+                              const CRecoveryProvenance* recovery_ptr) {
         if (!depth)
             throw CError("binary class inheritance depth exceeded");
         if (auto i = m_registered.find(&cls); i != m_registered.end())
@@ -133,8 +134,8 @@ class CClassDictionary {
         return *p_ptr;
     }
     void flattenImpl(std::size_t id, memory::Vector<const CBinaryPropertyLayout*>& fields,
-                      memory::UnorderedSet<std::string_view>& names, const CContext& c,
-                      std::size_t depth) const {
+                     memory::UnorderedSet<std::string_view>& names, const CContext& c,
+                     std::size_t depth) const {
         if (!depth)
             throw CError("binary class inheritance depth exceeded");
         auto& cls = m_classes.at(id);
@@ -156,21 +157,22 @@ class CClassDictionary {
 
 public:
     CClassDictionary(const CBinaryConfiguration& f, const CStreamIndexCodec& index,
-                    const CStreamFieldCodec& framing, const CStreamValueSession& values,
-                    const CContext& limits)
+                     const CStreamFieldCodec& framing, const CStreamValueSession& values,
+                     const CContext& limits)
         : m_configuration(f), m_index(index), m_framing(framing), m_values(values),
           m_classRemaining(limits.m_maxGraphBytes), m_classLimit(&m_classBuffer, m_classRemaining),
           m_classOut(&m_classLimit) {}
     void writeClass(std::ostream& out, std::string_view name, const CContext& c,
-                     const CRecoveryProvenance* recovery_ptr) {
+                    const CRecoveryProvenance* recovery_ptr) {
         if (m_configuration.m_schemas == BinarySchemaSource::EMBEDDED) {
             putIndex(out,
-                      name.empty()
-                          ? 0
-                          : registerClass(knownClass(name, c), c, c.m_maxDepth, recovery_ptr) + 1);
+                     name.empty()
+                         ? 0
+                         : registerClass(knownClass(name, c), c, c.m_maxDepth, recovery_ptr) + 1);
         } else {
             writeString(out, name, c, BinaryStringRole::CLASS_NAME);
-            if (!name.empty() && m_configuration.m_schemas == BinarySchemaSource::VERSIONED_EXTERNAL)
+            if (!name.empty() &&
+                m_configuration.m_schemas == BinarySchemaSource::VERSIONED_EXTERNAL)
                 putIndex(out, version(name, c));
         }
     }
@@ -190,14 +192,14 @@ public:
         return name;
     }
     void registerObject(const CClassInfo& cls, const CContext& c,
-                         const CRecoveryProvenance* recovery_ptr) {
+                        const CRecoveryProvenance* recovery_ptr) {
         if (m_configuration.m_schemas == BinarySchemaSource::EMBEDDED)
             (void)registerClass(cls, c, c.m_maxDepth, recovery_ptr);
     }
     /// Cache a profile-specific native field plan only after full reconciliation.
     const memory::Vector<std::string>* readOrder(const CClassInfo& cls, const CContext& c,
-                                                  const CRecoveryProvenance* recovery_ptr,
-                                                  StreamDirection direction) {
+                                                 const CRecoveryProvenance* recovery_ptr,
+                                                 StreamDirection direction) {
         const bool writing_recovery_bool = recovery_ptr && direction == StreamDirection::WRITE;
         if (m_configuration.m_schemas != BinarySchemaSource::EMBEDDED)
             return nullptr;
@@ -235,7 +237,7 @@ public:
                 if (recovery_ptr && recovery_ptr->m_kind == RecoveryDocumentKind::DIRECT_OBJECT &&
                     !direct_opaque_shape(p_ptr->m_type, c.m_maxDepth))
                     throw CError("opaque direct-object field may depend on external identities: " +
-                                p_ptr->m_name);
+                                 p_ptr->m_name);
             } else {
                 auto& type = i->m_pAdapter ? *i->m_pAdapter->m_pType : i->m_pProperty->type();
                 if (p_ptr->m_type != describe(type, m_configuration, c, c.m_maxDepth))
@@ -266,7 +268,8 @@ public:
         putIndex(out, types.size());
         for (auto& t : types) {
             writeString(out, t.m_tag, c, BinaryStringRole::SCHEMA);
-            shapeWrite(out, describe(*t.m_pType, m_configuration, c, c.m_maxDepth), c, c.m_maxDepth);
+            shapeWrite(out, describe(*t.m_pType, m_configuration, c, c.m_maxDepth), c,
+                       c.m_maxDepth);
         }
         if (!out)
             throw CError("binary class dictionary byte limit exceeded");
@@ -282,8 +285,8 @@ public:
                 throw CError("invalid binary class definition");
             (void)m_classIds.append(name, c.m_maxCollection);
             CBinaryClassLayout cls{std::move(name),
-                                  parent ? std::optional<std::size_t>(parent - 1) : std::nullopt,
-                                  {}};
+                                   parent ? std::optional<std::size_t>(parent - 1) : std::nullopt,
+                                   {}};
             auto size = read_dictionary_count(in, m_index, c);
             for (std::size_t j = 0; j < size; ++j) {
                 auto field = readString(in, c, BinaryStringRole::SCHEMA);
@@ -311,7 +314,8 @@ public:
         auto schema_ptr = dynamic_property_schema();
         for (auto& t : m_dynamicTypes) {
             auto native_ptr = schema_ptr ? schema_ptr->find(t.m_name) : nullptr;
-            if (!native_ptr || t.m_type != describe(*native_ptr->m_pType, m_configuration, c, c.m_maxDepth))
+            if (!native_ptr ||
+                t.m_type != describe(*native_ptr->m_pType, m_configuration, c, c.m_maxDepth))
                 throw CError("incompatible binary dynamic property type: " + t.m_name);
         }
         if (m_configuration.m_evolution == BinarySchemaEvolution::EXACT && schema_ptr &&

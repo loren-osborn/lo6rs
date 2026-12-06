@@ -12,8 +12,8 @@ Nonnegative index and count codecs.
 
 ## Related declarations
 
-- Class: [`lo6rs::serialization::StreamIndexCodec`](classlo6rs_1_1serialization_1_1_stream_index_codec.md)
-- Class: [`lo6rs::serialization::stream_detail::IndexCodec`](classlo6rs_1_1serialization_1_1stream__detail_1_1_index_codec.md)
+- Class: [`lo6rs::serialization::CStreamIndexCodec`](classlo6rs_1_1serialization_1_1_c_stream_index_codec.md)
+- Class: [`lo6rs::serialization::stream_detail::CIndexCodec`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_index_codec.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
 - Namespace: [`lo6rs::serialization::stream_detail`](namespacelo6rs_1_1serialization_1_1stream__detail.md)

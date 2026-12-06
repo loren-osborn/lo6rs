@@ -192,7 +192,7 @@ struct CAllocated {
     void* allocate(std::size_t bytes, std::size_t alignment, std::source_location) {               \
         return default_allocate(bytes, alignment);                                                 \
     }                                                                                              \
-    void deallocate(void* p_ptr, std::size_t bytes, std::size_t alignment) noexcept {                  \
-        default_deallocate(p_ptr, bytes, alignment);                                                   \
+    void deallocate(void* p_ptr, std::size_t bytes, std::size_t alignment) noexcept {              \
+        default_deallocate(p_ptr, bytes, alignment);                                               \
     }                                                                                              \
     }

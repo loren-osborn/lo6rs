@@ -95,7 +95,8 @@ public:
                     throw std::logic_error("invalid old resource retention");
                 return {old, true, {}};
             }
-            if (std::find(active_indices.begin(), active_indices.end(), this) != active_indices.end())
+            if (std::find(active_indices.begin(), active_indices.end(), this) !=
+                active_indices.end())
                 throw std::logic_error("reentrant resource setter");
             active_indices.push_back(this);
             entered_bool = true;

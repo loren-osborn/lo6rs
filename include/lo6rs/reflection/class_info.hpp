@@ -30,7 +30,8 @@ inline void validate_metadata(MetadataValues& values, MetadataTarget target, std
         }
     }
     for (const auto& definition : schema.definitions())
-        if (require_keys_bool && definition.m_bRequired && metadata_applies(definition.m_target, target) &&
+        if (require_keys_bool && definition.m_bRequired &&
+            metadata_applies(definition.m_target, target) &&
             !find_metadata_value(values, definition.m_name.m_programmatic))
             throw std::invalid_argument(std::string(owner) + " metadata '" +
                                         std::string(definition.m_name.m_programmatic) +
@@ -93,7 +94,7 @@ class CClassInfo : public memory::CAllocated {
 protected:
     template <class T>
     void addRuntimeProperty(CName name, TypedType<T> type,
-                              PropertyPresentation presentation = PropertyPresentation::NORMAL) {
+                            PropertyPresentation presentation = PropertyPresentation::NORMAL) {
         requireUnpublished();
         static_assert(
             serialization::FullySerializable<T>,
@@ -109,13 +110,15 @@ protected:
                     "nonassignable collection requires compositional descriptor");
         }
         for (auto p_ptr : properties())
-            if (p_ptr->name().m_programmatic == name.m_programmatic || p_ptr->name().m_human == name.m_human)
+            if (p_ptr->name().m_programmatic == name.m_programmatic ||
+                p_ptr->name().m_human == name.m_human)
                 throw std::invalid_argument("duplicate property name");
         m_properties.push_back(CProperty(std::move(name), std::move(type), presentation));
     }
 
 public:
-    CClassInfo(CName name, const CClassInfo* parent_ptr) : m_name(std::move(name)), m_pParent(parent_ptr) {
+    CClassInfo(CName name, const CClassInfo* parent_ptr)
+        : m_name(std::move(name)), m_pParent(parent_ptr) {
         m_name.validate();
     }
     // Descriptor identity is its address. The registry, inherited layouts and
@@ -150,8 +153,8 @@ public:
                 return;
             }
         }
-        throw std::invalid_argument(std::string(m_name.m_programmatic) + "::" + std::string(property) +
-                                    " metadata: no declared property");
+        throw std::invalid_argument(std::string(m_name.m_programmatic) + "::" +
+                                    std::string(property) + " metadata: no declared property");
     }
     const CName& name() const noexcept {
         return m_name;
@@ -165,8 +168,9 @@ public:
         m_pBorrowNative = [](ilcpl::CObjectRegistry& registry, CObjectView view) {
             registerNativeBases<C, C>(registry);
             auto& object = dynamic_cast<const C&>(view.read());
-            return view.readOnly() ? registry.borrowGuarded(object, view.lifetimeToken())
-                                   : registry.borrowGuarded(const_cast<C&>(object), view.lifetimeToken());
+            return view.readOnly()
+                       ? registry.borrowGuarded(object, view.lifetimeToken())
+                       : registry.borrowGuarded(const_cast<C&>(object), view.lifetimeToken());
         };
     }
     const ilcpl::CNativeType& nativeObjectType() const noexcept {
@@ -175,9 +179,11 @@ public:
                 return *class_ptr->m_pNativeObjectType;
         return ilcpl::native_type<CObject>();
     }
-    ilcpl::CObjectHandle borrowNativeObject(ilcpl::CObjectRegistry& registry, CObjectView view) const {
+    ilcpl::CObjectHandle borrowNativeObject(ilcpl::CObjectRegistry& registry,
+                                            CObjectView view) const {
         if (&view.read().classInfo() != this)
-            throw std::invalid_argument("native object exposure requires its authoritative descriptor");
+            throw std::invalid_argument(
+                "native object exposure requires its authoritative descriptor");
         for (auto class_ptr = this; class_ptr; class_ptr = class_ptr->parent())
             if (class_ptr->m_pBorrowNative)
                 return class_ptr->m_pBorrowNative(registry, view);
@@ -265,7 +271,7 @@ public:
                 return p_ptr->name().m_programmatic == m.name().m_programmatic;
             });
             if (it != v.end() && std::none_of(m_methods.begin(), m_methods.end(),
-                    [&](const CMethod& own) { return &own == *it; })) {
+                                              [&](const CMethod& own) { return &own == *it; })) {
                 const auto position = it - v.begin();
                 std::erase_if(v, [&](auto p_ptr) {
                     return p_ptr->name().m_programmatic == m.name().m_programmatic;
@@ -305,7 +311,8 @@ public:
             if (m.returnPassing() != Passing::VALUE)
                 throw std::invalid_argument("runtime methods require value results");
             for (const auto& p : m.parameters())
-                if (p.m_passing != Passing::VALUE || (p.m_pType && p.m_pType->kind() == TypeKind::VOID_TYPE) ||
+                if (p.m_passing != Passing::VALUE ||
+                    (p.m_pType && p.m_pType->kind() == TypeKind::VOID_TYPE) ||
                     (!p.m_pType && !p.m_pNativeValue->m_pCopyBoxed))
                     throw std::invalid_argument("runtime methods require value parameters");
             if (!m.semanticReturnType() && !m.nativeResult().m_pCopyBoxed)
@@ -319,7 +326,7 @@ public:
     // Preserve the original direct-registration API for existing consumers.
     void markRuntimeExtensible(std::string_view name, bool required_bool = false) {
         markRuntimeExtensible(name, required_bool ? RuntimeOverride::REQUIRED
-                                               : RuntimeOverride::FALLBACK_ALLOWED);
+                                                  : RuntimeOverride::FALLBACK_ALLOWED);
     }
     template <class Fn, class... D> void addMethod(CName n, Fn fn, D... d) {
         requireUnpublished();
@@ -338,6 +345,7 @@ public:
     void addGeneratedMethod(CName n, Fn fn, CNativeMethodSignature, D... d) {
         addNativeMethod(std::move(n), fn, std::move(d)...);
     }
+
 private:
     void addMethodDescriptor(CMethod method) {
         for (const auto& existing : m_methods) {
@@ -357,6 +365,7 @@ private:
         }
         m_methods.push_back(std::move(method));
     }
+
 public:
     const auto& profiles() const noexcept {
         return m_profiles;
@@ -368,7 +377,7 @@ public:
         throw std::out_of_range("unknown compatibility profile");
     }
     void addProfile(CName name, std::vector<CSerializedField> fields,
-                     std::optional<CName> serialized_class_name = {}) {
+                    std::optional<CName> serialized_class_name = {}) {
         requireUnpublished();
         name.validate();
         if (serialized_class_name)
@@ -382,18 +391,20 @@ public:
             for (auto& p : m_properties)
                 if (p.name().m_programmatic == std::string_view(f.m_property))
                     found_bool = true;
-            if ((!found_bool && !(f.m_customWrite && f.m_customStage && f.m_pType)) || f.m_human.empty())
+            if ((!found_bool && !(f.m_customWrite && f.m_customStage && f.m_pType)) ||
+                f.m_human.empty())
                 throw std::invalid_argument("invalid profile field");
             for (std::size_t j = 0; j < i; ++j)
                 if (fields[j].m_human == f.m_human ||
                     (!f.m_property.empty() && fields[j].m_property == f.m_property))
                     throw std::invalid_argument("duplicate profile field");
         }
-        m_profiles.push_back({std::move(name), std::move(fields), std::move(serialized_class_name)});
+        m_profiles.push_back(
+            {std::move(name), std::move(fields), std::move(serialized_class_name)});
     }
     template <class C, class T>
     void addProperty(CName n, T C::* member_ptr, TypedType<T> type,
-                      PropertyPresentation presentation = PropertyPresentation::NORMAL) {
+                     PropertyPresentation presentation = PropertyPresentation::NORMAL) {
         requireUnpublished();
         static_assert(
             serialization::FullySerializable<T>,
@@ -409,13 +420,14 @@ public:
                     "nonassignable collection requires compositional descriptor");
         }
         for (auto p_ptr : properties())
-            if (p_ptr->name().m_programmatic == n.m_programmatic || p_ptr->name().m_human == n.m_human)
+            if (p_ptr->name().m_programmatic == n.m_programmatic ||
+                p_ptr->name().m_human == n.m_human)
                 throw std::invalid_argument("duplicate property name");
         m_properties.emplace_back(std::move(n), member_ptr, std::move(type), presentation);
     }
     template <class C, class T, class Setter>
     void addManagedProperty(CName n, T C::* member_ptr, TypedType<T> type, Setter setter,
-                              PropertyPresentation presentation = PropertyPresentation::NORMAL) {
+                            PropertyPresentation presentation = PropertyPresentation::NORMAL) {
         requireUnpublished();
         static_assert(
             serialization::FullySerializable<T>,
@@ -423,10 +435,11 @@ public:
         static_assert(std::is_copy_constructible_v<T> && std::is_invocable_v<Setter, C&, const T&>,
                       "managed property requires copy snapshots and a typed setter");
         for (auto p_ptr : properties())
-            if (p_ptr->name().m_programmatic == n.m_programmatic || p_ptr->name().m_human == n.m_human)
+            if (p_ptr->name().m_programmatic == n.m_programmatic ||
+                p_ptr->name().m_human == n.m_human)
                 throw std::invalid_argument("duplicate property name");
         m_properties.emplace_back(std::move(n), member_ptr, std::move(type), std::move(setter),
-                                 presentation);
+                                  presentation);
     }
 };
 inline void CObject::setDynamicProperties(CDynamicPropertyBag next) {
@@ -441,7 +454,8 @@ inline void CObject::setDynamicProperties(CDynamicPropertyBag next) {
                 throw std::invalid_argument("dynamic property collides with recovered property");
         entry.m_value.type().validate(entry.m_value.address());
     }
-    auto staged_ptr = next.empty() ? nullptr : std::make_unique<CDynamicPropertyBag>(std::move(next));
+    auto staged_ptr =
+        next.empty() ? nullptr : std::make_unique<CDynamicPropertyBag>(std::move(next));
     replaceDynamicData(std::move(staged_ptr));
 }
 

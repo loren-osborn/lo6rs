@@ -28,7 +28,8 @@ void test_ecology() {
         std::istringstream tree(encode(game_ptr->m_baseline, *f_ptr, true));
         auto original_level_ptr = decode<CLevel>(tree, *f_ptr, true);
         validate(*original_level_ptr);
-        auto* original_zone_ptr = dynamic_cast<CFertilityZone*>(original_level_ptr->m_terrain.front().get());
+        auto* original_zone_ptr =
+            dynamic_cast<CFertilityZone*>(original_level_ptr->m_terrain.front().get());
         require(original_zone_ptr && original_zone_ptr->m_vertices == zone.m_vertices,
                 "fertility polygon lost in standalone level");
         std::istringstream in(encode(*game_ptr, *f_ptr, false));
@@ -49,7 +50,8 @@ void test_ecology() {
             editor::CSession edit;
             edit.select(region);
             edit.editPath("vertices", {0, 0}, 0);
-            require(region.m_vertices[0].m_x == 0 && edit.undo() && region.m_vertices == zone.m_vertices,
+            require(region.m_vertices[0].m_x == 0 && edit.undo() &&
+                        region.m_vertices == zone.m_vertices,
                     "polygon coordinate undo failed");
             bool rejected_bool = false;
             try {
@@ -82,7 +84,8 @@ void test_ecology() {
             editor::CSession edit;
             edit.select(a);
             edit.edit("waypoint", std::optional<CPoint2<int>>{CPoint2<int>{4, 4}});
-            require(a.m_waypoint == CPoint2<int>{4, 4} && edit.undo() && a.m_waypoint == red.m_waypoint,
+            require(a.m_waypoint == CPoint2<int>{4, 4} && edit.undo() &&
+                        a.m_waypoint == red.m_waypoint,
                     "point edit/undo failed");
             edit.edit("companion", static_cast<CCreature*>(nullptr));
             require(!a.m_pCompanion && edit.undo() && a.m_pCompanion == &b,
@@ -126,7 +129,7 @@ void test_ecology() {
             (void)decode<CGame>(invalid, *f_ptr, false);
         } catch (const std::exception& error) {
             rejected_bool = std::string_view(error.what()).find("companion must belong") !=
-                       std::string_view::npos;
+                            std::string_view::npos;
         }
         require(rejected_bool, "raw-only external creature not rejected on reconstruction");
         a.m_pCompanion = &b;
@@ -144,8 +147,8 @@ void test_ecology() {
         // Controlled step: age is deliberately accelerated for this test.
         step(*world_ptr, *world_ptr->m_pLevel, grid(*world_ptr->m_pLevel));
         require(!a.m_pCompanion && retained_ptr->m_energy == 0 &&
-                    std::find(world_ptr->m_creatures.begin(), world_ptr->m_creatures.end(), retained_ptr) ==
-                        world_ptr->m_creatures.end(),
+                    std::find(world_ptr->m_creatures.begin(), world_ptr->m_creatures.end(),
+                              retained_ptr) == world_ptr->m_creatures.end(),
                 "dead companion alias was not cleared");
         validate(*world_ptr);
         std::istringstream seed_input(encode(*game_ptr, *f_ptr, false));
@@ -157,7 +160,8 @@ void test_ecology() {
         advance(*breeding_ptr, 1);
         require(breeding_ptr->m_creatures.size() == 4, "ecological creature did not reproduce");
         auto& child = dynamic_cast<CEcologicalCreature&>(*breeding_ptr->m_creatures.back());
-        require(child.m_color == parent.m_color && child.m_preferredColor == parent.m_preferredColor &&
+        require(child.m_color == parent.m_color &&
+                    child.m_preferredColor == parent.m_preferredColor &&
                     child.m_waypoint == parent.m_waypoint && child.m_senses == parent.m_senses &&
                     !child.m_pCompanion,
                 "offspring lost ecological traits or inherited a live alias");

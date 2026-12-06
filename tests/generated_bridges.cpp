@@ -2,7 +2,7 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
@@ -36,20 +36,20 @@ struct CBehavior : CPlain {
 // Policy aliases must expand before the runtime-specific token-paste pass.
 #define LO6RS_TEST_FALLBACK_POLICY fallback_allowed
 #define LO6RS_TEST_REQUIRED_POLICY required
-#define LO6RS_TEST_BEHAVIOR_METHODS(X)                                                                        \
+#define LO6RS_TEST_BEHAVIOR_METHODS(X)                                                             \
     X(                                                                                             \
-        LO6RS_TEST_REQUIRED_POLICY, int, score, "score_n", ([[maybe_unused]] int n), const, (n),         \
+        LO6RS_TEST_REQUIRED_POLICY, int, score, "score_n", ([[maybe_unused]] int n), const, (n),   \
         "Score N",                                                                                 \
         {                                                                                          \
             static_assert(!std::derived_from<std::remove_cvref_t<decltype(*this)>,                 \
-                                             CRuntimeDefined<Lo6rsSelf>>,                         \
+                                             CRuntimeDefined<Lo6rsSelf>>,                          \
                           "required runtime override must not emit its unknown fallback");         \
             throw std::logic_error("unknown behavior");                                            \
         },                                                                                         \
         integer_type<int>(), integer_type<int>())                                                  \
     X(                                                                                             \
         fallback_allowed, void, adjust, "adjust", (int n), , (n), "Adjust",                        \
-        { Lo6rsSelf::adjust(n); }, void_type(), integer_type<int>())                              \
+        { Lo6rsSelf::adjust(n); }, void_type(), integer_type<int>())                               \
     X(                                                                                             \
         fallback_allowed, int, score, "score", (), const, (), "Score",                             \
         { return Lo6rsSelf::score(); }, integer_type<int>())
@@ -65,9 +65,9 @@ struct CDerived : CBehavior {
 };
 LO6RS_BEGIN_CLASS_NAMED(CDerived, "Derived", "Derived")
 #define DEFINE_EACH_METHOD_FOR_LO6RS(X)                                                            \
-    LO6RS_TEST_BEHAVIOR_METHODS(X)                                                                            \
+    LO6RS_TEST_BEHAVIOR_METHODS(X)                                                                 \
     X(                                                                                             \
-        LO6RS_TEST_FALLBACK_POLICY, int, bonus, "bonus", (), const, (), "Bonus",                         \
+        LO6RS_TEST_FALLBACK_POLICY, int, bonus, "bonus", (), const, (), "Bonus",                   \
         { return Lo6rsSelf::bonus(); }, integer_type<int>())
 LO6RS_END_CLASS()
 #undef DEFINE_EACH_METHOD_FOR_LO6RS
@@ -148,11 +148,13 @@ void recovery(const CClassInfo& runtime_info) {
         std::istringstream input(text);
         auto graph = read_graph(input, *f_ptr, c);
         auto& holder = dynamic_cast<CHolder&>(graph.root());
-        LO6RS_TEST_CHECK(holder.m_pPlain && holder.m_pBehavior && holder.m_pBehavior->m_value == 12);
-        LO6RS_TEST_CHECK(holder.m_pBehavior->genericData()->m_unknownClassName == "Missing behavior");
+        LO6RS_TEST_CHECK(holder.m_pPlain && holder.m_pBehavior &&
+                         holder.m_pBehavior->m_value == 12);
+        LO6RS_TEST_CHECK(holder.m_pBehavior->genericData()->m_unknownClassName ==
+                         "Missing behavior");
         LO6RS_TEST_CHECK(holder.m_pPlain->genericData()->m_unknownClassName == "Missing plain");
         LO6RS_TEST_CHECK(holder.m_pPlain->genericData()->m_pUnknownClass !=
-              holder.m_pBehavior->genericData()->m_pUnknownClass);
+                         holder.m_pBehavior->genericData()->m_pUnknownClass);
         LO6RS_TEST_CHECK(holder.m_pBehavior->genericProperties().size() == 1);
         rejects([&] { holder.m_pBehavior->score(1); });
         LO6RS_TEST_CHECK(holder.m_pBehavior->score() == 12);
@@ -169,8 +171,9 @@ void recovery(const CClassInfo& runtime_info) {
         editor::CSession session;
         session.select(*holder.m_pBehavior);
         auto& duplicate = dynamic_cast<CBehavior&>(session.duplicate("copy"));
-        LO6RS_TEST_CHECK(duplicate.m_value == 12 && duplicate.genericData()->m_pUnknownClass ==
-                                           holder.m_pBehavior->genericData()->m_pUnknownClass);
+        LO6RS_TEST_CHECK(duplicate.m_value == 12 &&
+                         duplicate.genericData()->m_pUnknownClass ==
+                             holder.m_pBehavior->genericData()->m_pUnknownClass);
         rejects([&] { duplicate.score(1); });
         LO6RS_TEST_CHECK(duplicate.genericProperties().size() == 1);
         LO6RS_TEST_CHECK(class_registry().size() == count);
@@ -206,7 +209,7 @@ int main() {
         rejects([] { CUnsupported::lo6rsMakeUnknown(); });
         rejects([] { CIncomplete::lo6rsMakeUnknown(); });
         auto missing_ptr = std::make_unique<CRuntimeDefinedClass>(CName{"Missing", "Missing"},
-                                                              &CBehavior::staticClassInfo());
+                                                                  &CBehavior::staticClassInfo());
         rejects([&] { register_runtime_class(std::move(missing_ptr)); });
         const auto& info = define_runtime("RuntimeBehavior", CBehavior::staticClassInfo());
         auto obj_ptr = info.create();
@@ -226,7 +229,7 @@ int main() {
         LO6RS_TEST_CHECK(dynamic_cast<CDerived&>(*u_ptr).bonus() == 2);
         rejects([&] { dynamic_cast<CBehavior&>(*u_ptr).score(3); });
         auto p_ptr = std::make_unique<CRuntimeDefinedClass>(CName{"RuntimePlain", "Runtime plain"},
-                                                        &CPlain::staticClassInfo());
+                                                            &CPlain::staticClassInfo());
         const auto* pinfo_ptr = &register_runtime_class(std::move(p_ptr));
         LO6RS_TEST_CHECK(dynamic_cast<CPlain*>(pinfo_ptr->create().get()));
         for (const auto* base_ptr :

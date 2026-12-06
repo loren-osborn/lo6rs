@@ -2,17 +2,17 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::resources;
-#define LO6RS_TEST_THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                     \
     do {                                                                                           \
-        bool caught_bool = false;                                                                       \
+        bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::logic_error&) {                                                        \
-            caught_bool = true;                                                                         \
+            caught_bool = true;                                                                    \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught_bool);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
@@ -47,7 +47,8 @@ struct CTestNode : CObject {
 LO6RS_BEGIN_CLASS_NAMED(CNested, "Nested", "Nested")
 LO6RS_PROPERTY_NAMED(m_link, "link", "Link", optional_type<Ref>(resource_index_type<Ref>()));
 LO6RS_END_CLASS()
-LO6RS_BEGIN_CLASS_NAMED(CTestNode, "Node", "Node") LO6RS_RESOURCE_PROPERTY_NAMED(m_direct, "direct", "Direct");
+LO6RS_BEGIN_CLASS_NAMED(CTestNode, "Node", "Node")
+LO6RS_RESOURCE_PROPERTY_NAMED(m_direct, "direct", "Direct");
 LO6RS_PROPERTY_NAMED(m_more, "more", "More", sequence_type<Ref>(resource_index_type<Ref>()));
 LO6RS_PROPERTY_NAMED(m_nested, "nested", "Nested", object_type<CNested>());
 LO6RS_END_CLASS()
@@ -69,7 +70,8 @@ struct CUnchecked : CObject {
     LO6RS_DECLARE_CLASS(CUnchecked, CObject);
 };
 LO6RS_BEGIN_CLASS_NAMED(CUnchecked, "Unchecked", "Unchecked")
-LO6RS_PROPERTY_NAMED(m_links, "links", "Links", sequence_type<ForeignRef>(resource_index_type<ForeignRef>()));
+LO6RS_PROPERTY_NAMED(m_links, "links", "Links",
+                     sequence_type<ForeignRef>(resource_index_type<ForeignRef>()));
 LO6RS_END_CLASS()
 struct COwnerTag {
     using Dependencies = CDependencies<>;
@@ -130,7 +132,8 @@ int main() {
             Ref external(0);
             LO6RS_TEST_CHECK(c.purge() == 0);
         }
-        LO6RS_TEST_CHECK(c.purge() == 2 && !c.resident(0) && !c.resident(1) && !c.count(0) && !c.count(1));
+        LO6RS_TEST_CHECK(c.purge() == 2 && !c.resident(0) && !c.resident(1) && !c.count(0) &&
+                         !c.count(1));
         std::cout << "reflected edge visitor PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

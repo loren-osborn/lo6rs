@@ -36,14 +36,15 @@ static void node_realm_lifetime() {
         engine.evaluate("var held=function(){return 19;}; void 0;");
         saved = engine.retainGlobalCallable("held");
         LO6RS_TEST_CHECK(std::get<double>(saved({})) == 19);
-        LO6RS_TEST_CHECK(std::get<double>(engine.evaluate("__lo6rs_call_retained(1,['array',[]])[1]")) == 19);
+        LO6RS_TEST_CHECK(
+            std::get<double>(engine.evaluate("__lo6rs_call_retained(1,['array',[]])[1]")) == 19);
     }
     LO6RS_TEST_THROWS(saved({}));
     auto reject = [&](const char* source_ptr) {
         napi_value text_ptr{}, result_ptr{}, exception_ptr{};
         node_check(napi_create_string_utf8(g_pTestEnv, source_ptr, NAPI_AUTO_LENGTH, &text_ptr));
-        LO6RS_TEST_CHECK(napi_call_function(g_pTestEnv, global_ptr, evaluator_ptr, 1, &text_ptr, &result_ptr) ==
-              napi_pending_exception);
+        LO6RS_TEST_CHECK(napi_call_function(g_pTestEnv, global_ptr, evaluator_ptr, 1, &text_ptr,
+                                            &result_ptr) == napi_pending_exception);
         node_check(napi_get_and_clear_last_exception(g_pTestEnv, &exception_ptr));
     };
     reject("lo6rsHost.call('sample')");

@@ -11,10 +11,10 @@ Source: [`include/ilcpl/object_handles.hpp`](../../include/ilcpl/object_handles.
 
 ## Related declarations
 
-- Class: [`ilcpl::object_detail::BaseConversion`](structilcpl_1_1object__detail_1_1_base_conversion.md)
-- Class: [`ilcpl::object_detail::Entry`](structilcpl_1_1object__detail_1_1_entry.md)
-- Class: [`ilcpl::ObjectHandle`](classilcpl_1_1_object_handle.md)
-- Class: [`ilcpl::ObjectRegistry`](classilcpl_1_1_object_registry.md)
-- Class: [`ilcpl::ObjectRegistry::Execution`](classilcpl_1_1_object_registry_1_1_execution.md)
+- Class: [`ilcpl::object_detail::CBaseConversion`](structilcpl_1_1object__detail_1_1_c_base_conversion.md)
+- Class: [`ilcpl::object_detail::CEntry`](structilcpl_1_1object__detail_1_1_c_entry.md)
+- Class: [`ilcpl::CObjectHandle`](classilcpl_1_1_c_object_handle.md)
+- Class: [`ilcpl::CObjectRegistry`](classilcpl_1_1_c_object_registry.md)
+- Class: [`ilcpl::CObjectRegistry::CExecution`](classilcpl_1_1_c_object_registry_1_1_c_execution.md)
 - Namespace: [`ilcpl`](namespaceilcpl.md)
 - Namespace: [`ilcpl::object_detail`](namespaceilcpl_1_1object__detail.md)

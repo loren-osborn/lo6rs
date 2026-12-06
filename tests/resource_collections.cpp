@@ -2,12 +2,12 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::resources;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define LO6RS_TEST_THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                     \
     do {                                                                                           \
         bool caught_bool = false;                                                                  \
         try {                                                                                      \
@@ -15,7 +15,7 @@ using namespace lo6rs::resources;
         } catch (const std::exception&) {                                                          \
             caught_bool = true;                                                                    \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught_bool);                                                                        \
+        LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
 struct CTag {
     using Dependencies = CDependencies<>;
@@ -77,7 +77,8 @@ static void associative_replacement() {
         NamedRefs source, target;
         source.emplace("new", Ref(0));
         target.emplace("old", Ref(1));
-        auto type_ptr = unordered_map_type<std::string, Ref>(string_type(), resource_index_type<Ref>());
+        auto type_ptr =
+            unordered_map_type<std::string, Ref>(string_type(), resource_index_type<Ref>());
         auto snapshot = type_ptr->copyValue(&source);
         type_ptr->assignValue(&target, snapshot);
         LO6RS_TEST_CHECK(target.size() == 1 && target.at("new").index() == 0);
@@ -103,7 +104,8 @@ static void associative_replacement() {
             std::stringstream bytes;
             type_ptr->write(bytes, &source, *f_ptr, {});
             type_ptr->read(bytes, &target, *f_ptr, {});
-            LO6RS_TEST_CHECK(target.get_allocator().resource() == &second && target.at(7).index() == 0);
+            LO6RS_TEST_CHECK(target.get_allocator().resource() == &second &&
+                             target.at(7).index() == 0);
             LO6RS_TEST_CHECK(c.count(0) == 3 && c.count(1) == 0);
         }
         LO6RS_TEST_THROWS(type_ptr->restoreValue(&target, memory::any(42)));
@@ -174,8 +176,8 @@ int main() {
                 serialization::write_object(stream, a, *f_ptr);
                 CTestObject b;
                 serialization::read_object(stream, b, *f_ptr);
-                LO6RS_TEST_CHECK(b.m_refs[0].index() == 0 && b.m_refs[1].index() == 1 && b.m_pair[0].index() == 0 &&
-                      b.m_maybe->index() == 1);
+                LO6RS_TEST_CHECK(b.m_refs[0].index() == 0 && b.m_refs[1].index() == 1 &&
+                                 b.m_pair[0].index() == 0 && b.m_maybe->index() == 1);
                 LO6RS_TEST_CHECK(c.count(0) == 4 && c.count(1) == 4 && loads == 0);
             }
             {

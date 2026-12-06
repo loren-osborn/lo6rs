@@ -66,8 +66,8 @@ inline void* heap_allocate(void*, std::size_t n) noexcept {
     if (!n || n > std::numeric_limits<std::size_t>::max() - sizeof(CHeapHeader))
         return nullptr;
     try {
-        auto raw_ptr =
-            static_cast<std::byte*>(memory::allocate(n + sizeof(CHeapHeader), alignof(CHeapHeader)));
+        auto raw_ptr = static_cast<std::byte*>(
+            memory::allocate(n + sizeof(CHeapHeader), alignof(CHeapHeader)));
         std::memcpy(raw_ptr, &n, sizeof(n));
         return raw_ptr + sizeof(CHeapHeader);
     } catch (...) {

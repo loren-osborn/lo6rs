@@ -4,20 +4,20 @@
 #include <random>
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define LO6RS_TEST_THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                     \
     do {                                                                                           \
-        bool caught_bool = false;                                                                       \
+        bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught_bool = true;                                                                         \
+            caught_bool = true;                                                                    \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught_bool);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
 struct CRecord : CObject {
     std::int32_t m_number = 0x12345678;
@@ -43,20 +43,21 @@ int main() {
     try {
         LO6RS_TEST_CHECK(formats().front() == &format<CText>());
         LO6RS_TEST_CHECK(format<CText>().m_pSequenceHasItem && format<CText>().m_pTreeClassRead &&
-              format<CText>().m_pInlineGraph && format<CText>().m_bNamedEnumerations);
+                         format<CText>().m_pInlineGraph && format<CText>().m_bNamedEnumerations);
         CRecord r;
         std::ostringstream text, bin, wire;
         write_object(text, r, format<CText>());
         write_object(bin, r, format<CBinary>());
         write_object(wire, r, format<CWire>());
-        LO6RS_TEST_CHECK(text.str() == "{\n    \"Number\" = 305419896;\n    \"Flag\" = true;\n    \"Name\" = "
-                            "\"A\\n\\\"B\";\n}");
+        LO6RS_TEST_CHECK(text.str() ==
+                         "{\n    \"Number\" = 305419896;\n    \"Flag\" = true;\n    \"Name\" = "
+                         "\"A\\n\\\"B\";\n}");
         LO6RS_TEST_CHECK(bin.str() == std::string("\x78\x56\x34\x12\x01\x04\x00\x00\x00"
-                                       "A\n\"B",
-                                       13));
+                                                  "A\n\"B",
+                                                  13));
         LO6RS_TEST_CHECK(wire.str() == std::string("\xf0\xd9\xa2\xa3\x02\x01\x04"
-                                        "A\n\"B",
-                                        11));
+                                                   "A\n\"B",
+                                                   11));
         for (auto f_ptr : formats()) {
             std::ostringstream s;
             write_object(s, r, *f_ptr);

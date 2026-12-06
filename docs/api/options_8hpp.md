@@ -12,7 +12,7 @@ Validate and resolve the physical graph representation before I/O.
 
 ## Related declarations
 
-- Class: [`lo6rs::serialization::detail::GraphOperationPlan`](structlo6rs_1_1serialization_1_1detail_1_1_graph_operation_plan.md)
+- Class: [`lo6rs::serialization::detail::CGraphOperationPlan`](structlo6rs_1_1serialization_1_1detail_1_1_c_graph_operation_plan.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
 - Namespace: [`lo6rs::serialization::detail`](namespacelo6rs_1_1serialization_1_1detail.md)

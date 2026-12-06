@@ -13,19 +13,19 @@ Retaining list contract. Identity, reference count, and payload residency are di
 ## Related declarations
 
 - Base class: [`lo6rs::CListBase`](classlo6rs_1_1_c_list_base.md)
-- Derived class: [`lo6rs::resources::BasicResourceList< T, Tag, false, Order, Permanent >`](classlo6rs_1_1resources_1_1_basic_resource_list.md)
-- Derived class: [`lo6rs::resources::BasicResourceList< T, Tag, true, Order, Permanent >`](classlo6rs_1_1resources_1_1_basic_resource_list.md)
-- Derived class: [`lo6rs::resources::BasicResourceList< T, Tag, Dynamic, Order, Permanent >`](classlo6rs_1_1resources_1_1_basic_resource_list.md)
-- Derived class: [`lo6rs::resources::ClassResourceList`](classlo6rs_1_1resources_1_1_class_resource_list.md)
+- Derived class: [`lo6rs::resources::CBasicResourceList< T, Tag, false, Order, Permanent >`](classlo6rs_1_1resources_1_1_c_basic_resource_list.md)
+- Derived class: [`lo6rs::resources::CBasicResourceList< T, Tag, true, Order, Permanent >`](classlo6rs_1_1resources_1_1_c_basic_resource_list.md)
+- Derived class: [`lo6rs::resources::CBasicResourceList< T, Tag, Dynamic, Order, Permanent >`](classlo6rs_1_1resources_1_1_c_basic_resource_list.md)
+- Derived class: [`lo6rs::resources::CClassResourceList`](classlo6rs_1_1resources_1_1_c_class_resource_list.md)
 
 ## Members
 
-<a name="classlo6rs_1_1resources_1_1_c_resource_list_1a306903c2db8a226127c8bbc48350ff2e"></a>
+<a name="classlo6rs_1_1resources_1_1_c_resource_list_1af7df324546409f3a4dcd65df23094835"></a>
 
 ### CResourceList
 
 ```cpp
-lo6rs::resources::CResourceList::CResourceList(Name n)
+lo6rs::resources::CResourceList::CResourceList(CName n)
 ```
 
 Source: [`include/lo6rs/resources/list.hpp:13`](../../include/lo6rs/resources/list.hpp#L13)
@@ -60,12 +60,12 @@ CResourceList & lo6rs::resources::CResourceList::operator=(const CResourceList &
 
 Source: [`include/lo6rs/resources/list.hpp:16`](../../include/lo6rs/resources/list.hpp#L16)
 
-<a name="classlo6rs_1_1resources_1_1_c_resource_list_1afdd53a89e3f2763d3ea30f41ea67233a"></a>
+<a name="classlo6rs_1_1resources_1_1_c_resource_list_1a4a9d0874ff7ff7c8cef4af604a9fadc5"></a>
 
-### tag\_type
+### tagType
 
 ```cpp
-virtual std::type_index lo6rs::resources::CResourceList::tag_type() const noexcept=0
+virtual std::type_index lo6rs::resources::CResourceList::tagType() const noexcept=0
 ```
 
 Source: [`include/lo6rs/resources/list.hpp:17`](../../include/lo6rs/resources/list.hpp#L17)
@@ -100,42 +100,42 @@ virtual std::size_t lo6rs::resources::CResourceList::extent() const noexcept=0
 
 Source: [`include/lo6rs/resources/list.hpp:20`](../../include/lo6rs/resources/list.hpp#L20)
 
-<a name="classlo6rs_1_1resources_1_1_c_resource_list_1a9b4049e74629d297f4d1ad605c257ccc"></a>
+<a name="classlo6rs_1_1resources_1_1_c_resource_list_1a12f0c86f860f09e1465b41f6e5ccc70b"></a>
 
-### valid\_id
+### validId
 
 ```cpp
-bool lo6rs::resources::CResourceList::valid_id(std::int32_t) const noexcept override=0
+bool lo6rs::resources::CResourceList::validId(std::int32_t) const noexcept override=0
 ```
 
 Source: [`include/lo6rs/resources/list.hpp:21`](../../include/lo6rs/resources/list.hpp#L21)
 
-<a name="classlo6rs_1_1resources_1_1_c_resource_list_1a34c4bbfac4a5717cd83c70b66ae47e29"></a>
+<a name="classlo6rs_1_1resources_1_1_c_resource_list_1aeed56ec7e834d63d76b873f7d414ecfa"></a>
 
-### item\_name
+### itemName
 
 ```cpp
-const Name & lo6rs::resources::CResourceList::item_name(std::int32_t) const override=0
+const CName & lo6rs::resources::CResourceList::itemName(std::int32_t) const override=0
 ```
 
 Source: [`include/lo6rs/resources/list.hpp:22`](../../include/lo6rs/resources/list.hpp#L22)
 
-<a name="classlo6rs_1_1resources_1_1_c_resource_list_1acd914b0f781e008cc9e6d09b8f920c67"></a>
+<a name="classlo6rs_1_1resources_1_1_c_resource_list_1ac42a9dabf4517e527c6b408e69c827bf"></a>
 
-### find\_id
+### findId
 
 ```cpp
-std::int32_t lo6rs::resources::CResourceList::find_id(std::string_view, bool human=false) const override=0
+std::int32_t lo6rs::resources::CResourceList::findId(std::string_view, bool human_bool=false) const override=0
 ```
 
 Source: [`include/lo6rs/resources/list.hpp:23`](../../include/lo6rs/resources/list.hpp#L23)
 
-<a name="classlo6rs_1_1resources_1_1_c_resource_list_1a89cb82c7b9bbb096bd1bccad9ce5f1c9"></a>
+<a name="classlo6rs_1_1resources_1_1_c_resource_list_1ae9b920d675469a011e32a6377b03c732"></a>
 
-### ordered\_ids
+### orderedIds
 
 ```cpp
-virtual const std::vector< std::int32_t > & lo6rs::resources::CResourceList::ordered_ids() const =0
+virtual const std::vector< std::int32_t > & lo6rs::resources::CResourceList::orderedIds() const =0
 ```
 
 Source: [`include/lo6rs/resources/list.hpp:24`](../../include/lo6rs/resources/list.hpp#L24)

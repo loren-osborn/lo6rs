@@ -19,9 +19,9 @@ LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS_NAMED(CHolder, "Holder", "Holder")
 LO6RS_PROPERTY_NAMED(m_pValue, "value", "Value", shared_object_type<CBase>());
 LO6RS_PROPERTY_NAMED(m_nativeOnly, "native_only", "Native only",
-               (map_type<int, std::optional<std::shared_ptr<CNativeOnly>>>(
-                   integer_type<int>(),
-                   optional_type<std::shared_ptr<CNativeOnly>>(shared_object_type<CNativeOnly>()))));
+                     (map_type<int, std::optional<std::shared_ptr<CNativeOnly>>>(
+                         integer_type<int>(), optional_type<std::shared_ptr<CNativeOnly>>(
+                                                  shared_object_type<CNativeOnly>()))));
 LO6RS_END_CLASS()
 int main() {
     using namespace serialization;
@@ -41,8 +41,8 @@ int main() {
             return 1;
     }
     // Authoritative runtime classes must work without an unknown factory.
-    auto definition_ptr = std::make_unique<CRuntimeDefinedClass>(CName{"RuntimeBase", "Runtime Base"},
-                                                             &CBase::staticClassInfo());
+    auto definition_ptr = std::make_unique<CRuntimeDefinedClass>(
+        CName{"RuntimeBase", "Runtime Base"}, &CBase::staticClassInfo());
     definition_ptr->addRuntimeProperty(CName{"value", "Value"}, integer_type<int>());
     const auto* runtime_ptr =
         &register_runtime_class(std::move(definition_ptr), [](const CClassInfo& info) {
@@ -53,9 +53,10 @@ int main() {
         std::stringstream tree, graph;
         write_tree(tree, source, *f_ptr);
         write_graph(graph, source, *f_ptr);
-        if (&dynamic_cast<CHolder&>(*read_tree_strict(tree, *f_ptr)).m_pValue->classInfo() != runtime_ptr ||
-            &dynamic_cast<CHolder&>(read_graph_strict(graph, *f_ptr).root()).m_pValue->classInfo() !=
-                runtime_ptr)
+        if (&dynamic_cast<CHolder&>(*read_tree_strict(tree, *f_ptr)).m_pValue->classInfo() !=
+                runtime_ptr ||
+            &dynamic_cast<CHolder&>(read_graph_strict(graph, *f_ptr).root())
+                    .m_pValue->classInfo() != runtime_ptr)
             return 2;
     }
     auto rejects = [](auto action, std::string_view message) {

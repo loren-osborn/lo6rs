@@ -28,7 +28,7 @@ public:
     explicit CIndexCodec(IndexMode mode) : m_mode(mode) {}
     StreamRepresentation representation() const noexcept override {
         return m_mode == IndexMode::DECIMAL ? StreamRepresentation::TEXT_COMPATIBLE
-                                           : StreamRepresentation::BINARY_ONLY;
+                                            : StreamRepresentation::BINARY_ONLY;
     }
     CStreamBoundary boundaryContract() const noexcept override {
         switch (m_mode) {

@@ -33,7 +33,7 @@ struct CFormat {
     void (*m_pWriteGeneric)(std::ostream&, const CGenericValue&, const CContext&){};
     std::optional<CFieldHeader> (*m_pNextFieldHeader)(std::istream&, const CContext&){};
     void (*m_pWritePreservedHeader)(std::ostream&, std::string_view, std::string_view,
-                                   const CContext&){};
+                                    const CContext&){};
     bool m_bGenericReferenceScan{};
     const CNamedFieldLayoutCodec* m_pFieldLayout{};
     // The candidate decoder receives the captured value alone. The format
@@ -67,17 +67,18 @@ struct CFormat {
     // the staged native value. All three hooks are required together.
     void (*m_pTreeParametersWrite)(std::ostream&, const CObject&, const CContext&){};
     std::unique_ptr<CObject> (*m_pTreeConstructRead)(std::istream&, const CClassInfo&,
-                                                    const CContext&){};
+                                                     const CContext&){};
     void (*m_pTreeEmbeddedParametersRead)(std::istream&, CObject&, const CContext&){};
     // Optional tree body framing around the ordinary reflected body. The
     // synchronous continuation must be invoked exactly once on success.
     void (*m_pTreeBodyWrite)(std::ostream&, const CObject&, const CContext&,
+                             const std::function<void()>&){};
+    void (*m_pTreeBodyRead)(std::istream&, CObject&, const CContext&,
                             const std::function<void()>&){};
-    void (*m_pTreeBodyRead)(std::istream&, CObject&, const CContext&, const std::function<void()>&){};
     // Independent staged graph envelopes exchange bounded root-first records.
     // The consumer determines physical order and class/identity representation.
     void (*m_pGraphEnvelopeWrite)(std::ostream&, std::span<const CInlineGraphRecord>,
-                                 const CContext&){};
+                                  const CContext&){};
     memory::Vector<CInlineGraphRecord> (*m_pGraphEnvelopeRead)(std::istream&, const CContext&){};
     std::string (*m_pGraphAllocateIdentity)(const CObject&, std::size_t, const CContext&){};
     void (*m_pGraphReferenceWrite)(std::ostream&, std::string_view, const CContext&){};
@@ -86,11 +87,11 @@ struct CFormat {
     // parameters, then wrap it with format-specific payloads.
     void (*m_pGraphParametersWrite)(std::ostream&, const CObject&, const CContext&){};
     std::unique_ptr<CObject> (*m_pGraphConstructRead)(std::istream&, const CClassInfo&,
-                                                     const CContext&){};
+                                                      const CContext&){};
     void (*m_pGraphBodyWrite)(std::ostream&, const CObject&, const CContext&,
-                             const std::function<void()>&){};
+                              const std::function<void()>&){};
     void (*m_pGraphBodyRead)(std::istream&, CObject&, const CContext&,
-                            const std::function<void()>&){};
+                             const std::function<void()>&){};
     // Interleave format-specific data around each selected reflected field.
     // Unknown-field capture is separate and must delimit the entire payload.
     void (*m_pFieldPayloadWrite)(std::ostream&, const CContext&, const std::function<void()>&){};
@@ -101,6 +102,6 @@ struct CFormat {
     // staged candidate. A format may use the witness encoding or inspect the
     // native value directly. Without this opt-in, inference is unavailable.
     bool (*m_pCandidateValueEquivalent)(const CRuntimeValue&, std::string_view, std::string_view,
-                                       const CContext&){};
+                                        const CContext&){};
 };
 } // namespace lo6rs::serialization

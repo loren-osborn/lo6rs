@@ -16,7 +16,7 @@ class lo6rs::CSequenceType
 
 ## Related declarations
 
-- Base class: [`lo6rs::NativeType< std::vector< T, std::allocator< T > > >`](classlo6rs_1_1_native_type.md)
+- Base class: [`lo6rs::CNativeType< std::vector< T, std::allocator< T > > >`](classlo6rs_1_1_c_native_type.md)
 
 ## Members
 
@@ -40,22 +40,22 @@ TypeKind lo6rs::CSequenceType< T, A >::kind() const noexcept override
 
 Source: [`include/lo6rs/reflection/sequence.hpp:19`](../../include/lo6rs/reflection/sequence.hpp#L19)
 
-<a name="classlo6rs_1_1_c_sequence_type_1a93fb00514b6fa746100e12418398d1f1"></a>
+<a name="classlo6rs_1_1_c_sequence_type_1af56abe2e87ea45413efb67851e348f9f"></a>
 
-### visit\_resource\_references
+### visitResourceReferences
 
 ```cpp
-void lo6rs::CSequenceType< T, A >::visit_resource_references(const void *p, const ResourceReferenceVisitor &visit) const override
+void lo6rs::CSequenceType< T, A >::visitResourceReferences(const void *p_ptr, const ResourceReferenceVisitor &visit) const override
 ```
 
 Source: [`include/lo6rs/reflection/sequence.hpp:22`](../../include/lo6rs/reflection/sequence.hpp#L22)
 
-<a name="classlo6rs_1_1_c_sequence_type_1a2a9cd64f62242a0f89047a9246494ec1"></a>
+<a name="classlo6rs_1_1_c_sequence_type_1aa7a04533e1df309cd71457e9717b9260"></a>
 
-### element\_type
+### elementType
 
 ```cpp
-const CType * lo6rs::CSequenceType< T, A >::element_type() const noexcept override
+const CType * lo6rs::CSequenceType< T, A >::elementType() const noexcept override
 ```
 
 Source: [`include/lo6rs/reflection/sequence.hpp:27`](../../include/lo6rs/reflection/sequence.hpp#L27)
@@ -90,62 +90,62 @@ memory::any lo6rs::CSequenceType< T, A >::compose(const std::vector< memory::any
 
 Source: [`include/lo6rs/reflection/sequence.hpp:44`](../../include/lo6rs/reflection/sequence.hpp#L44)
 
-<a name="classlo6rs_1_1_c_sequence_type_1a02d59bd8c79504464615f1f49fcc10f6"></a>
+<a name="classlo6rs_1_1_c_sequence_type_1aae3bd209dfd1a60a3bf32217fc08bdfb"></a>
 
-### element\_count
+### elementCount
 
 ```cpp
-std::size_t lo6rs::CSequenceType< T, A >::element_count(const void *p) const override
+std::size_t lo6rs::CSequenceType< T, A >::elementCount(const void *p_ptr) const override
 ```
 
 Source: [`include/lo6rs/reflection/sequence.hpp:60`](../../include/lo6rs/reflection/sequence.hpp#L60)
 
-<a name="classlo6rs_1_1_c_sequence_type_1aeecf9a54c57ed428ba65231ff978dfc4"></a>
+<a name="classlo6rs_1_1_c_sequence_type_1aa8a0ee800d7fcc57af538de1d34b258f"></a>
 
-### element\_address
+### elementAddress
 
 ```cpp
-const void * lo6rs::CSequenceType< T, A >::element_address(const void *p, std::size_t i) const override
+const void * lo6rs::CSequenceType< T, A >::elementAddress(const void *p_ptr, std::size_t i) const override
 ```
 
 Source: [`include/lo6rs/reflection/sequence.hpp:63`](../../include/lo6rs/reflection/sequence.hpp#L63)
 
-<a name="classlo6rs_1_1_c_sequence_type_1ac5e0107e673bb9710a8cb9c47f853432"></a>
+<a name="classlo6rs_1_1_c_sequence_type_1a068e0491d3e3322bf4cb633be4dd5e6f"></a>
 
-### element\_address
+### elementAddress
 
 ```cpp
-void * lo6rs::CSequenceType< T, A >::element_address(void *p, std::size_t i) const override
+void * lo6rs::CSequenceType< T, A >::elementAddress(void *p_ptr, std::size_t i) const override
 ```
 
 Source: [`include/lo6rs/reflection/sequence.hpp:66`](../../include/lo6rs/reflection/sequence.hpp#L66)
 
-<a name="classlo6rs_1_1_c_sequence_type_1a948184d925f4648113d08d943eabbb33"></a>
+<a name="classlo6rs_1_1_c_sequence_type_1a038fbc04b89c1f4a61779f98ea7ca3f5"></a>
 
 ### validate
 
 ```cpp
-void lo6rs::CSequenceType< T, A >::validate(const void *p) const override
+void lo6rs::CSequenceType< T, A >::validate(const void *p_ptr) const override
 ```
 
 Source: [`include/lo6rs/reflection/sequence.hpp:69`](../../include/lo6rs/reflection/sequence.hpp#L69)
 
-<a name="classlo6rs_1_1_c_sequence_type_1aca425fb693cf564a624bdec6e0a0b2b3"></a>
+<a name="classlo6rs_1_1_c_sequence_type_1a49422619863e092f8c6df9dc0507dab1"></a>
 
 ### write
 
 ```cpp
-void lo6rs::CSequenceType< T, A >::write(std::ostream &s, const void *p, const serialization::Format &f, const serialization::Context &c) const override
+void lo6rs::CSequenceType< T, A >::write(std::ostream &s, const void *p_ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
 ```
 
 Source: [`include/lo6rs/reflection/sequence.hpp:73`](../../include/lo6rs/reflection/sequence.hpp#L73)
 
-<a name="classlo6rs_1_1_c_sequence_type_1a47960df254c811eee43092c838aaa27e"></a>
+<a name="classlo6rs_1_1_c_sequence_type_1a75370abcf47819d53be49333b99fdeee"></a>
 
 ### read
 
 ```cpp
-void lo6rs::CSequenceType< T, A >::read(std::istream &s, void *p, const serialization::Format &f, const serialization::Context &c) const override
+void lo6rs::CSequenceType< T, A >::read(std::istream &s, void *p_ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
 ```
 
 Source: [`include/lo6rs/reflection/sequence.hpp:89`](../../include/lo6rs/reflection/sequence.hpp#L89)

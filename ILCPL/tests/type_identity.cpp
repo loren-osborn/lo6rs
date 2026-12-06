@@ -37,7 +37,7 @@ static_assert(type_id<Function>() != type_id<int(double) noexcept>());
 static_assert(type_id<Member>() != type_id<int CDistinct::*>());
 static_assert(type_id<void>() != type_id<CIncomplete>());
 
-#define ILCPL_TEST_CHECK(condition)                                                                           \
+#define ILCPL_TEST_CHECK(condition)                                                                \
     do {                                                                                           \
         if (!(condition)) {                                                                        \
             std::fprintf(stderr, "type identity check failed: %s\n", #condition);                  \

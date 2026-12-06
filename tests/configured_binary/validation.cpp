@@ -12,7 +12,7 @@ void tree_and_errors() {
     std::istringstream in(bytes);
     auto root_ptr = std::dynamic_pointer_cast<CTreeRoot>(f.readTree(in));
     LO6RS_TEST_CHECK(root_ptr && root_ptr->m_embedded.m_name == "embedded" &&
-          root_ptr->m_pChild->classInfo().name().m_programmatic == "Entry");
+                     root_ptr->m_pChild->classInfo().name().m_programmatic == "Entry");
     LO6RS_TEST_CHECK(root_ptr->m_pChild->m_number == -1234 && !root_ptr->m_pEmpty);
     LO6RS_TEST_THROWS(load_graph(f, bytes)); // tree/graph mode mismatch
     tree.m_pEmpty = tree.m_pChild;

@@ -91,16 +91,17 @@ struct CLegacyText {
         return result;
     }
     static void validatePreservedHeader(std::string_view key, std::string_view spelling,
-                                          const CContext& c) {
+                                        const CContext& c) {
         // Re-parse before emitting so arbitrary GenericData cannot inject a
         // field or change the identity encoded in the preserved header.
         std::istringstream check{std::string(spelling)};
         auto header = nextFieldHeader(check, c);
-        if (!header || header->m_key != key || header->m_spelling != spelling || check.peek() != EOF)
+        if (!header || header->m_key != key || header->m_spelling != spelling ||
+            check.peek() != EOF)
             throw CError("invalid preserved field header");
     }
     static void writePreservedHeader(std::ostream& s, std::string_view key,
-                                       std::string_view spelling, const CContext& c) {
+                                     std::string_view spelling, const CContext& c) {
         validatePreservedHeader(key, spelling, c);
         detail::literal(s, "  ");
         detail::literal(s, spelling);

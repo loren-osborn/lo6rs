@@ -11,12 +11,13 @@ Source: [`include/ilcpl/bindings/node.hpp`](../../include/ilcpl/bindings/node.hp
 
 ## Related declarations
 
-- Class: [`ilcpl::node::Binding`](classilcpl_1_1node_1_1_binding.md)
-- Class: [`ilcpl::node::Binding::ProxyCache`](structilcpl_1_1node_1_1_binding_1_1_proxy_cache.md)
-- Class: [`ilcpl::node::Binding::Environment`](structilcpl_1_1node_1_1_binding_1_1_environment.md)
-- Class: [`ilcpl::node::Binding::Root`](structilcpl_1_1node_1_1_binding_1_1_root.md)
-- Class: [`ilcpl::node::Binding::Scope`](structilcpl_1_1node_1_1_binding_1_1_scope.md)
-- Class: [`ilcpl::node::Binding::Callback`](structilcpl_1_1node_1_1_binding_1_1_callback.md)
-- Class: [`ilcpl::node::Binding::Proxy`](structilcpl_1_1node_1_1_binding_1_1_proxy.md)
+- Class: [`ilcpl::node::CBinding`](classilcpl_1_1node_1_1_c_binding.md)
+- Class: [`ilcpl::node::CBinding::CProxyCache`](structilcpl_1_1node_1_1_c_binding_1_1_c_proxy_cache.md)
+- Class: [`ilcpl::node::CBinding::CEnvironment`](structilcpl_1_1node_1_1_c_binding_1_1_c_environment.md)
+- Class: [`ilcpl::node::CBinding::CRoot`](structilcpl_1_1node_1_1_c_binding_1_1_c_root.md)
+- Class: [`ilcpl::node::CBinding::CCellAccess`](structilcpl_1_1node_1_1_c_binding_1_1_c_cell_access.md)
+- Class: [`ilcpl::node::CBinding::CScope`](structilcpl_1_1node_1_1_c_binding_1_1_c_scope.md)
+- Class: [`ilcpl::node::CBinding::CCallback`](structilcpl_1_1node_1_1_c_binding_1_1_c_callback.md)
+- Class: [`ilcpl::node::CBinding::CProxy`](structilcpl_1_1node_1_1_c_binding_1_1_c_proxy.md)
 - Namespace: [`ilcpl`](namespaceilcpl.md)
 - Namespace: [`ilcpl::node`](namespaceilcpl_1_1node.md)

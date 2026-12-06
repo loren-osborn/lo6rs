@@ -12,7 +12,7 @@ Native and runtime property descriptors, address and setter contracts.
 
 ## Related declarations
 
-- Class: [`lo6rs::detail::RuntimePropertyAccess`](classlo6rs_1_1detail_1_1_runtime_property_access.md)
+- Class: [`lo6rs::detail::CRuntimePropertyAccess`](classlo6rs_1_1detail_1_1_c_runtime_property_access.md)
 - Class: [`lo6rs::CProperty`](classlo6rs_1_1_c_property.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::detail`](namespacelo6rs_1_1detail.md)

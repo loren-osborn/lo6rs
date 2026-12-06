@@ -17,7 +17,7 @@ void validate(const CGame& game) {
     for (const auto& t : level.m_terrain)
         require(!original_terrain.contains(t.get()), "original level aliases mutable terrain");
     require(!game.m_pLandmark || std::find(level.m_terrain.begin(), level.m_terrain.end(),
-                                        game.m_pLandmark) != level.m_terrain.end(),
+                                           game.m_pLandmark) != level.m_terrain.end(),
             "landmark not in world");
     auto terrain = grid(level);
     if (auto trails_ptr = dynamic_cast<const CTrailGame*>(&game)) {
@@ -27,7 +27,8 @@ void validate(const CGame& game) {
                     trails_ptr->m_trails.m_height == static_cast<unsigned>(level.m_height) &&
                     trails_ptr->m_trails.m_palette.m_bytes.size() == 1024 &&
                     trails_ptr->m_history.m_bytes.size() <= 256 &&
-                    trails_ptr->m_history.m_bytes.size() <= static_cast<std::size_t>(game.m_generation),
+                    trails_ptr->m_history.m_bytes.size() <=
+                        static_cast<std::size_t>(game.m_generation),
                 "invalid trail world raster or history");
         for (auto p_ptr : CTrailGame::staticClassInfo().properties())
             p_ptr->type().validate(p_ptr->address(*trails_ptr));
@@ -48,8 +49,8 @@ void validate(const CGame& game) {
         }
         for (auto p_ptr : CReproductiveGame::staticClassInfo().properties())
             p_ptr->type().validate(p_ptr->address(*reproductive_ptr));
-        const auto births =
-            static_cast<std::int64_t>(reproductive_ptr->m_clonalBirths) + reproductive_ptr->m_sexualBirths;
+        const auto births = static_cast<std::int64_t>(reproductive_ptr->m_clonalBirths) +
+                            reproductive_ptr->m_sexualBirths;
         require(births < game.m_nextId && reproductive_ptr->m_strategyMutations <= births,
                 "invalid reproductive counters");
     }
@@ -93,8 +94,8 @@ void validate(const CGame& game) {
         }
         if (auto ecological_ptr = dynamic_cast<const CEcologicalCreature*>(c.get())) {
             ecology_senses_type()->validate(&ecological_ptr->m_senses);
-            require(!ecological_ptr->m_waypoint ||
-                        inside(level, ecological_ptr->m_waypoint->m_x, ecological_ptr->m_waypoint->m_y),
+            require(!ecological_ptr->m_waypoint || inside(level, ecological_ptr->m_waypoint->m_x,
+                                                          ecological_ptr->m_waypoint->m_y),
                     "waypoint outside level");
         }
         if (auto evolving_ptr = dynamic_cast<const CEvolvingTrailCreature*>(c.get())) {

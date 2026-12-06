@@ -11,25 +11,25 @@ Source: [`include/lo6rs/duktape.hpp:6`](../../include/lo6rs/duktape.hpp#L6)
 
 ## Related declarations
 
-- Class: [`lo6rs::scripting::ClassDeclarations`](classlo6rs_1_1scripting_1_1_class_declarations.md)
-- Class: [`lo6rs::scripting::Description`](structlo6rs_1_1scripting_1_1_description.md)
-- Class: [`lo6rs::scripting::DuktapeEngine`](classlo6rs_1_1scripting_1_1_duktape_engine.md)
-- Class: [`lo6rs::scripting::ListToken`](structlo6rs_1_1scripting_1_1_list_token.md)
-- Class: [`lo6rs::scripting::LuaEngine`](classlo6rs_1_1scripting_1_1_lua_engine.md)
-- Class: [`lo6rs::scripting::NodeEngine`](classlo6rs_1_1scripting_1_1_node_engine.md)
-- Class: [`lo6rs::scripting::ObjectToken`](structlo6rs_1_1scripting_1_1_object_token.md)
-- Class: [`lo6rs::scripting::Session`](classlo6rs_1_1scripting_1_1_session.md)
-- Class: [`lo6rs::scripting::Value`](structlo6rs_1_1scripting_1_1_value.md)
+- Class: [`lo6rs::scripting::CClassDeclarations`](classlo6rs_1_1scripting_1_1_c_class_declarations.md)
+- Class: [`lo6rs::scripting::CDescription`](structlo6rs_1_1scripting_1_1_c_description.md)
+- Class: [`lo6rs::scripting::CDuktapeEngine`](classlo6rs_1_1scripting_1_1_c_duktape_engine.md)
+- Class: [`lo6rs::scripting::CListToken`](structlo6rs_1_1scripting_1_1_c_list_token.md)
+- Class: [`lo6rs::scripting::CLuaEngine`](classlo6rs_1_1scripting_1_1_c_lua_engine.md)
+- Class: [`lo6rs::scripting::CNodeEngine`](classlo6rs_1_1scripting_1_1_c_node_engine.md)
+- Class: [`lo6rs::scripting::CObjectToken`](structlo6rs_1_1scripting_1_1_c_object_token.md)
+- Class: [`lo6rs::scripting::CSession`](classlo6rs_1_1scripting_1_1_c_session.md)
+- Class: [`lo6rs::scripting::CValue`](structlo6rs_1_1scripting_1_1_c_value.md)
 - Namespace: [`lo6rs::scripting::detail`](namespacelo6rs_1_1scripting_1_1detail.md)
 
 ## Members
 
-<a name="namespacelo6rs_1_1scripting_1a7549d520c288c04a5f5dbe4ff8d26e0e"></a>
+<a name="namespacelo6rs_1_1scripting_1a0ca90161777b3f02a4cded3641a0a010"></a>
 
 ### Array
 
 ```cpp
-using lo6rs::scripting::Array = std::vector<Value>
+using lo6rs::scripting::Array = std::vector<CValue>
 ```
 
 Source: [`include/lo6rs/scripting/value.hpp:29`](../../include/lo6rs/scripting/value.hpp#L29)

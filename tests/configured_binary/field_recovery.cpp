@@ -21,10 +21,11 @@ void recover_known_tree_fields() {
     auto& child = dynamic_cast<CEntry&>(*recovered_ptr->m_pChild);
     LO6RS_TEST_CHECK(child.genericProperties().size() == 1);
     LO6RS_TEST_CHECK(recovered_ptr->m_embedded.genericProperties()[0].m_key == "Future Value");
-    LO6RS_TEST_THROWS(recovered_ptr->m_embedded.editGenericProperty("Future Value",
-                                                     parse_generic_value("42", format<CText>())));
+    LO6RS_TEST_THROWS(recovered_ptr->m_embedded.editGenericProperty(
+        "Future Value", parse_generic_value("42", format<CText>())));
     std::istringstream facade_input(original_bytes);
-    auto facade_tree_ptr = default_stream_binary().readTreePermissive<CEntry, CTreeRoot>(facade_input);
+    auto facade_tree_ptr =
+        default_stream_binary().readTreePermissive<CEntry, CTreeRoot>(facade_input);
     std::ostringstream facade_output;
     default_stream_binary().writeTree(facade_output, *facade_tree_ptr);
     LO6RS_TEST_CHECK(facade_output.str() == original_bytes);
@@ -38,12 +39,13 @@ void recover_known_tree_fields() {
     auto changed_info = inspect(f, changed.str());
     LO6RS_TEST_CHECK(changed_info.m_strings.size() == original_info.m_strings.size() + 1);
     LO6RS_TEST_CHECK(std::equal(original_info.m_strings.begin(), original_info.m_strings.end(),
-                     changed_info.m_strings.begin()));
-    auto authoritative_ptr = std::dynamic_pointer_cast<CTreeRoot>(f.readTreeStrict(changed, future));
+                                changed_info.m_strings.begin()));
+    auto authoritative_ptr =
+        std::dynamic_pointer_cast<CTreeRoot>(f.readTreeStrict(changed, future));
     LO6RS_TEST_CHECK(authoritative_ptr->m_embedded.m_name == "new pooled string" &&
-          authoritative_ptr->m_embedded.m_future == root.m_embedded.m_future);
+                     authoritative_ptr->m_embedded.m_future == root.m_embedded.m_future);
     LO6RS_TEST_CHECK(dynamic_cast<CEntry&>(*authoritative_ptr->m_pChild).m_future ==
-          dynamic_cast<CEntry&>(*root.m_pChild).m_future);
+                     dynamic_cast<CEntry&>(*root.m_pChild).m_future);
     // A newly created native instance cannot synthesize an absent opaque field.
     recovered_ptr->m_pChild = memory::make_shared<CEntry>();
     std::ostringstream missing;
@@ -100,7 +102,7 @@ void recover_known_graph_fields() {
         auto authoritative = f.readGraphStrict(edited, future);
         auto& restored = dynamic_cast<CEntry&>(authoritative.root());
         LO6RS_TEST_CHECK(restored.m_name == "new graph name" &&
-              restored.m_pFutureLink.get() == &authoritative.at(1));
+                         restored.m_pFutureLink.get() == &authoritative.at(1));
         LO6RS_TEST_CHECK(authoritative.identity(1) == graph.identity(1));
     }
 }

@@ -1,20 +1,20 @@
 #include <lo6rs/lo6rs.hpp>
 #include <iostream>
 using namespace lo6rs;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define LO6RS_TEST_THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                     \
     do {                                                                                           \
-        bool caught_bool = false;                                                                       \
+        bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught_bool = true;                                                                         \
+            caught_bool = true;                                                                    \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught_bool);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
 using Row = std::vector<int>;
 using Matrix = std::vector<Row>;
@@ -24,8 +24,10 @@ struct CGrid : CObject {
     LO6RS_DECLARE_CLASS(CGrid, CObject);
 };
 LO6RS_BEGIN_CLASS_NAMED(CGrid, "Grid", "Grid")
-LO6RS_PROPERTY_NAMED(m_rows, "rows", "Rows", sequence_type<Row>(sequence_type<int>(integer_type<int>(0, 10))));
-LO6RS_PROPERTY_NAMED(m_fixed, "fixed", "Fixed", array_type<Row, 1>(sequence_type<int>(integer_type<int>(0, 10))));
+LO6RS_PROPERTY_NAMED(m_rows, "rows", "Rows",
+                     sequence_type<Row>(sequence_type<int>(integer_type<int>(0, 10))));
+LO6RS_PROPERTY_NAMED(m_fixed, "fixed", "Fixed",
+                     array_type<Row, 1>(sequence_type<int>(integer_type<int>(0, 10))));
 LO6RS_END_CLASS()
 int main() {
     try {
@@ -46,16 +48,19 @@ int main() {
         LO6RS_TEST_CHECK(g.m_rows == Matrix({{1, 2}, {3, 8, 4}}));
         s.insertPath("fixed", {0}, 2, 9);
         LO6RS_TEST_CHECK(g.m_fixed[0] == Row({5, 6, 9}));
-        LO6RS_TEST_CHECK(commands.execute("set-at rows 0/1 7").m_message.empty() && g.m_rows[0] == Row({1, 7}));
+        LO6RS_TEST_CHECK(commands.execute("set-at rows 0/1 7").m_message.empty() &&
+                         g.m_rows[0] == Row({1, 7}));
         LO6RS_TEST_CHECK(commands.execute("insert-at rows 1 0 5").m_message.empty() &&
-              g.m_rows[1] == Row({5, 3, 8, 4}));
-        LO6RS_TEST_CHECK(commands.execute("erase-at rows 1 2").m_message.empty() && g.m_rows[1] == Row({5, 3, 4}));
+                         g.m_rows[1] == Row({5, 3, 8, 4}));
+        LO6RS_TEST_CHECK(commands.execute("erase-at rows 1 2").m_message.empty() &&
+                         g.m_rows[1] == Row({5, 3, 4}));
         LO6RS_TEST_CHECK(commands.execute("insert-at rows . 2 [9;10;]").m_message.empty() &&
-              g.m_rows[2] == Row({9, 10}));
+                         g.m_rows[2] == Row({9, 10}));
         auto before = g.m_rows;
-        for (auto bad_ptr : {"set-at rows 0//1 5", "set-at rows 0/1 6 trailing",
-                         "insert-at rows 1 -1 4", "erase-at rows 0 9", "erase-at rows 0 0 trailing",
-                         "insert-at rows 0 0 12", "set-at rows 0/0/0 4"}) {
+        for (auto bad_ptr :
+             {"set-at rows 0//1 5", "set-at rows 0/1 6 trailing", "insert-at rows 1 -1 4",
+              "erase-at rows 0 9", "erase-at rows 0 0 trailing", "insert-at rows 0 0 12",
+              "set-at rows 0/0/0 4"}) {
             LO6RS_TEST_CHECK(commands.execute(bad_ptr).m_message.starts_with("Error:"));
             LO6RS_TEST_CHECK(g.m_rows == before);
         }
@@ -63,7 +68,7 @@ int main() {
         LO6RS_TEST_CHECK(s.redo() && g.m_rows == before);
         s.select(std::as_const(g));
         LO6RS_TEST_CHECK(commands.execute("erase-at rows . 0").m_message.starts_with("Error:") &&
-              g.m_rows == before);
+                         g.m_rows == before);
         std::cout << "editor collections PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

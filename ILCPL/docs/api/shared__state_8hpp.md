@@ -11,6 +11,6 @@ Source: [`include/ilcpl/shared_state.hpp`](../../include/ilcpl/shared_state.hpp)
 
 ## Related declarations
 
-- Class: [`ilcpl::SharedState`](classilcpl_1_1_shared_state.md)
-- Class: [`ilcpl::SharedState::Entry`](structilcpl_1_1_shared_state_1_1_entry.md)
+- Class: [`ilcpl::CSharedState`](classilcpl_1_1_c_shared_state.md)
+- Class: [`ilcpl::CSharedState::CEntry`](structilcpl_1_1_c_shared_state_1_1_c_entry.md)
 - Namespace: [`ilcpl`](namespaceilcpl.md)

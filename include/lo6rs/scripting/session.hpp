@@ -40,23 +40,30 @@ class CSession {
                 arguments.size() < method.requiredParameters() ||
                 arguments.size() > method.parameters().size())
                 continue;
-            ilcpl::CAssessedCandidate candidate{i,
-                std::pmr::vector<ilcpl::CArgumentScore>(memory::resource())};
+            ilcpl::CAssessedCandidate candidate{
+                i, std::pmr::vector<ilcpl::CArgumentScore>(memory::resource())};
             candidate.m_scores.push_back({method.isConst() && !receiver.readOnly()
-                ? ilcpl::ConversionRank::PROMOTION : ilcpl::ConversionRank::PREFERRED});
+                                              ? ilcpl::ConversionRank::PROMOTION
+                                              : ilcpl::ConversionRank::PREFERRED});
             for (std::size_t j = 0; j < arguments.size(); ++j) {
                 const auto& parameter = method.parameters()[j];
-                candidate.m_scores.push_back(parameter.m_pType ? detail::assess_call(m_conversions, *parameter.m_pType,
-                    arguments[j], m_bindings, parameter.m_passing, m_callConversionPolicy)
-                    : detail::assess_native_call(m_conversions, *parameter.m_pNativeValue,
-                    arguments[j], m_bindings, parameter.m_passing, m_callConversionPolicy));
+                candidate.m_scores.push_back(
+                    parameter.m_pType
+                        ? detail::assess_call(m_conversions, *parameter.m_pType, arguments[j],
+                                              m_bindings, parameter.m_passing,
+                                              m_callConversionPolicy)
+                        : detail::assess_native_call(m_conversions, *parameter.m_pNativeValue,
+                                                     arguments[j], m_bindings, parameter.m_passing,
+                                                     m_callConversionPolicy));
             }
             candidates.push_back(std::move(candidate));
         }
         const auto resolution = ilcpl::rank_assessed_overloads(candidates, memory::resource());
         if (!resolution)
-            throw std::invalid_argument(resolution.m_error == ilcpl::InvocationError::AMBIGUOUS_OVERLOAD
-                ? "ambiguous native overload" : "no viable native overload");
+            throw std::invalid_argument(resolution.m_error ==
+                                                ilcpl::InvocationError::AMBIGUOUS_OVERLOAD
+                                            ? "ambiguous native overload"
+                                            : "no viable native overload");
         return *group[*resolution.selected()];
     }
 
@@ -106,8 +113,8 @@ public:
         return [retained = std::move(*retained)](const Array& args) { return retained(args); };
     }
     memory::any invokeCallable(const Callable& callable, const CType& result,
-                                const std::vector<CParameter>& parameters,
-                                const std::vector<memory::any>& arguments) const {
+                               const std::vector<CParameter>& parameters,
+                               const std::vector<memory::any>& arguments) const {
         if (!callable || arguments.size() > parameters.size())
             throw std::invalid_argument("invalid script callable or argument count");
         bool optional_bool = false;
@@ -146,12 +153,15 @@ public:
     /// keep the established validation rules; native-only signatures use exact
     /// native boxes and the same ILCPL callable conversion policy.
     memory::any invokeCallable(const Callable& callable, const CMethod& signature,
-                                const std::vector<memory::any>& arguments) const {
+                               const std::vector<memory::any>& arguments) const {
         if (signature.semanticReturnType())
-            return invokeCallable(callable, signature.returnType(), signature.parameters(), arguments);
+            return invokeCallable(callable, signature.returnType(), signature.parameters(),
+                                  arguments);
         if (!callable || arguments.size() < signature.requiredParameters() ||
-            arguments.size() > signature.parameters().size() || signature.returnPassing() != Passing::VALUE)
-            throw std::invalid_argument("invalid native script callable signature or argument count");
+            arguments.size() > signature.parameters().size() ||
+            signature.returnPassing() != Passing::VALUE)
+            throw std::invalid_argument(
+                "invalid native script callable signature or argument count");
         const auto& result = signature.nativeResult();
         // A borrowed view into the returned script string would dangle when
         // this function returns. Require an owning string for reverse calls.
@@ -163,7 +173,8 @@ public:
             if (parameter.m_passing != Passing::VALUE || !parameter.m_pNativeValue->m_pCopyBoxed)
                 throw std::invalid_argument("script callable requires copyable value parameters");
             const auto& boxed = i < arguments.size() ? arguments[i] : *parameter.m_defaultValue;
-            converted.push_back(m_conversions.scriptNativeOnly(*parameter.m_pNativeValue, Passing::VALUE,
+            converted.push_back(m_conversions.scriptNativeOnly(
+                *parameter.m_pNativeValue, Passing::VALUE,
                 parameter.m_pNativeValue->m_pCopyBoxed(boxed), m_bindings));
         }
         auto value = callable(converted);
@@ -172,7 +183,8 @@ public:
                 throw std::invalid_argument("void callable returned a value");
             return {};
         }
-        auto boxed = m_conversions.nativeOnly(result, Passing::VALUE, value, m_bindings, m_callConversionPolicy);
+        auto boxed = m_conversions.nativeOnly(result, Passing::VALUE, value, m_bindings,
+                                              m_callConversionPolicy);
         if (result.m_pBoxObject)
             boxed = result.m_pBoxObject(memory::any_cast<CObjectRef>(boxed));
         if (!result.m_pCopyBoxed)
@@ -186,9 +198,10 @@ public:
         return result;
     }
     CObjectToken bindReceiver(CObjectView receiver) {
-        return m_bindings.bind(std::move(receiver), [](ilcpl::CObjectRegistry& registry, CObjectView view) {
-            return view.read().classInfo().borrowNativeObject(registry, view);
-        });
+        return m_bindings.bind(
+            std::move(receiver), [](ilcpl::CObjectRegistry& registry, CObjectView view) {
+                return view.read().classInfo().borrowNativeObject(registry, view);
+            });
     }
     CObjectToken bind(CObject& o) {
         return bindReceiver(CObjectView(o));
@@ -201,7 +214,9 @@ public:
     /// native ancestor of a runtime definition). Base views share the identity.
     /// The registry is borrowed from this session; the application must keep
     /// the session alive while using it and must obey ILCPL's lifetime contract.
-    ilcpl::CObjectRegistry& nativeObjectRegistry() noexcept { return m_bindings.registry(); }
+    ilcpl::CObjectRegistry& nativeObjectRegistry() noexcept {
+        return m_bindings.registry();
+    }
     ilcpl::CObjectHandle nativeHandle(CObjectToken token) const {
         return m_bindings.nativeHandle(token);
     }
@@ -209,7 +224,7 @@ public:
     template <class T>
         requires std::copy_constructible<T>
     void registerValueConversion(std::function<CValue(const T&)> to_script,
-                                   std::function<T(const CValue&)> from_script) {
+                                 std::function<T(const CValue&)> from_script) {
         m_conversions.registerValueConversion<T>(std::move(to_script), std::move(from_script));
     }
     std::vector<std::string> genericKeys(CObjectToken t) const {
@@ -272,7 +287,7 @@ public:
         return script(*field.m_pType, p.type().bitfieldGet(p.boxed(), member));
     }
     void setBitfield(CObjectToken token, std::string_view property, std::string_view member,
-                      const CValue& next) const {
+                     const CValue& next) const {
         (void)m_bindings.view(token).get();
         auto p = reflected_property(m_bindings.view(token), property);
         auto& field = p.type().bitfieldMember(member);
@@ -288,30 +303,32 @@ public:
         for (std::size_t i = 0; i < args.size(); ++i) {
             auto& p = m.parameters()[i];
             if (!p.m_pType) {
-                a.push_back(m_conversions.nativeOnly(*p.m_pNativeValue, p.m_passing, args[i], m_bindings, m_callConversionPolicy));
+                a.push_back(m_conversions.nativeOnly(*p.m_pNativeValue, p.m_passing, args[i],
+                                                     m_bindings, m_callConversionPolicy));
             } else if (p.m_passing != Passing::VALUE && p.m_pType->kind() == TypeKind::OBJECT) {
                 auto token_ptr = std::get_if<CObjectToken>(&args[i]);
                 if (!token_ptr)
                     throw std::invalid_argument("expected object reference");
-                a.emplace_back(
-                    CObjectRef{&m_bindings.object(*token_ptr), m_bindings.view(*token_ptr).readOnly()});
+                a.emplace_back(CObjectRef{&m_bindings.object(*token_ptr),
+                                          m_bindings.view(*token_ptr).readOnly()});
             } else {
                 if (p.m_passing == Passing::MUTABLE_REFERENCE)
                     throw std::invalid_argument(
                         "mutable native value references cannot be passed by JavaScript");
                 a.push_back(m_conversions.nativeCall(*p.m_pType, args[i], m_bindings,
-                                                       m_callConversionPolicy));
+                                                     m_callConversionPolicy));
             }
         }
         auto result =
             m_bindings.view(t).readOnly() ? m.invoke(o, a) : m.invoke(m_bindings.view(t).get(), a);
         if (!m.semanticReturnType())
-            return m_conversions.scriptNativeOnly(m.nativeResult(), m.returnPassing(), result, m_bindings);
+            return m_conversions.scriptNativeOnly(m.nativeResult(), m.returnPassing(), result,
+                                                  m_bindings);
         if (m.returnPassing() != Passing::VALUE) {
             bool constant_bool = m.returnPassing() == Passing::CONST_REFERENCE;
             if (m.returnType().kind() == TypeKind::OBJECT)
-                return m_bindings.find(m.returnType().objectReferenceFromValue(result, constant_bool),
-                                      constant_bool);
+                return m_bindings.find(
+                    m.returnType().objectReferenceFromValue(result, constant_bool), constant_bool);
             result = m.returnType().copyReference(result, constant_bool);
         }
         return script(m.returnType(), result);

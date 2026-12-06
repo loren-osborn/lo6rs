@@ -37,9 +37,9 @@ resolve_constructor(std::span<const CConstructorCandidate> candidates,
 namespace class_detail {
 template <class Candidate, class Invoke>
 CInvocationResult invoke_selected(const COverloadResolution& resolution,
-                                 std::span<const Candidate> candidates,
-                                 std::span<const BoundaryValue> arguments,
-                                 std::pmr::memory_resource* resource_ptr, Invoke&& invoke) {
+                                  std::span<const Candidate> candidates,
+                                  std::span<const BoundaryValue> arguments,
+                                  std::pmr::memory_resource* resource_ptr, Invoke&& invoke) {
     if (!resolution)
         return object_call_detail::failure(resolution.m_error);
     const auto& candidate = candidates[*resolution.selected()];
@@ -60,8 +60,8 @@ CInvocationResult invoke_selected(const COverloadResolution& resolution,
 
 [[nodiscard]] inline COverloadCallResult
 invoke_method(CObjectRegistry& objects, const CObjectHandle& receiver,
-              std::span<const CMethodCandidate> candidates, std::span<const BoundaryValue> arguments,
-              CConversionPolicy policy = {},
+              std::span<const CMethodCandidate> candidates,
+              std::span<const BoundaryValue> arguments, CConversionPolicy policy = {},
               std::pmr::memory_resource* resource_ptr = std::pmr::get_default_resource()) {
     auto resolution = resolve_method(candidates, receiver, arguments, policy, resource_ptr);
     auto result = class_detail::invoke_selected(
@@ -194,7 +194,8 @@ public:
     construct(CObjectRegistry& objects, std::span<const BoundaryValue> arguments,
               CConversionPolicy policy = {},
               std::pmr::memory_resource* resource_ptr = std::pmr::get_default_resource()) const {
-        return invoke_constructor(objects, m_constructors, arguments, policy, resource_ptr).m_invocation;
+        return invoke_constructor(objects, m_constructors, arguments, policy, resource_ptr)
+            .m_invocation;
     }
     [[nodiscard]] CInvocationResult
     invoke(CObjectRegistry& objects, const CObjectHandle& receiver, std::string_view member,
@@ -203,7 +204,8 @@ public:
         if (!matches(receiver))
             return object_call_detail::failure(InvocationError::INVALID_RECEIVER);
         if (const auto* method_ptr = findMethod(member))
-            return invoke_method(objects, receiver, method_ptr->m_overloads, arguments, policy, resource_ptr)
+            return invoke_method(objects, receiver, method_ptr->m_overloads, arguments, policy,
+                                 resource_ptr)
                 .m_invocation;
         return object_call_detail::failure(InvocationError::UNKNOWN_MEMBER);
     }
@@ -232,8 +234,9 @@ public:
             return object_call_detail::failure(InvocationError::READ_ONLY_MEMBER);
         if (const auto* property_ptr = findProperty(member)) {
             if (property_ptr->m_setter)
-                return property_ptr->m_setter->invoke(
-                    objects, receiver, std::span<const BoundaryValue>(&value, 1), policy, resource_ptr);
+                return property_ptr->m_setter->invoke(objects, receiver,
+                                                      std::span<const BoundaryValue>(&value, 1),
+                                                      policy, resource_ptr);
             return object_call_detail::failure(InvocationError::READ_ONLY_MEMBER);
         }
         return object_call_detail::failure(InvocationError::UNKNOWN_MEMBER);

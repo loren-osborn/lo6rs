@@ -12,7 +12,7 @@ Selected class profiles and resolved reflected field descriptors.
 
 ## Related declarations
 
-- Class: [`lo6rs::serialization::detail::BoundField`](structlo6rs_1_1serialization_1_1detail_1_1_bound_field.md)
+- Class: [`lo6rs::serialization::detail::CBoundField`](structlo6rs_1_1serialization_1_1detail_1_1_c_bound_field.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
 - Namespace: [`lo6rs::serialization::detail`](namespacelo6rs_1_1serialization_1_1detail.md)

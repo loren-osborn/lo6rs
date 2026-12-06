@@ -12,10 +12,10 @@ Capture and narrow class-wide constraints before tree construction.
 
 ## Related declarations
 
-- Class: [`lo6rs::serialization::detail::TreeDiscovery`](classlo6rs_1_1serialization_1_1detail_1_1_tree_discovery.md)
-- Class: [`lo6rs::serialization::detail::TreeDiscovery::Field`](structlo6rs_1_1serialization_1_1detail_1_1_tree_discovery_1_1_field.md)
-- Class: [`lo6rs::serialization::detail::TreeDiscovery::Record`](structlo6rs_1_1serialization_1_1detail_1_1_tree_discovery_1_1_record.md)
-- Class: [`lo6rs::serialization::detail::TreeDiscovery::Population`](structlo6rs_1_1serialization_1_1detail_1_1_tree_discovery_1_1_population.md)
+- Class: [`lo6rs::serialization::detail::CTreeDiscovery`](classlo6rs_1_1serialization_1_1detail_1_1_c_tree_discovery.md)
+- Class: [`lo6rs::serialization::detail::CTreeDiscovery::CField`](structlo6rs_1_1serialization_1_1detail_1_1_c_tree_discovery_1_1_c_field.md)
+- Class: [`lo6rs::serialization::detail::CTreeDiscovery::CRecord`](structlo6rs_1_1serialization_1_1detail_1_1_c_tree_discovery_1_1_c_record.md)
+- Class: [`lo6rs::serialization::detail::CTreeDiscovery::CPopulation`](structlo6rs_1_1serialization_1_1detail_1_1_c_tree_discovery_1_1_c_population.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
 - Namespace: [`lo6rs::serialization::detail`](namespacelo6rs_1_1serialization_1_1detail.md)

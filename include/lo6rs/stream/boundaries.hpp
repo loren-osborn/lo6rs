@@ -79,7 +79,8 @@ inline void require_stream_boundary(CStreamBoundary b, StreamBoundaryContext sco
 }
 inline void require_stream_index_boundary(CStreamBoundary b) {
     require_stream_boundary(b, StreamBoundaryContext::CONSECUTIVE_VALUES);
-    if (b.m_kind == StreamBoundaryKind::SCHEMA_EXTENT || b.m_kind == StreamBoundaryKind::ELEMENT_COUNT)
+    if (b.m_kind == StreamBoundaryKind::SCHEMA_EXTENT ||
+        b.m_kind == StreamBoundaryKind::ELEMENT_COUNT)
         throw CError("stream index requires an independent scalar extent");
 }
 } // namespace lo6rs::serialization

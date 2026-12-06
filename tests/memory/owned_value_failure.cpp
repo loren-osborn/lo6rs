@@ -8,7 +8,7 @@ void cancel_failure();
 } // namespace probe
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
@@ -26,8 +26,8 @@ LO6RS_PROPERTY_NAMED(m_image, "image", "Image", image_type());
 LO6RS_PROPERTY_NAMED(m_bytes, "bytes", "Bytes", byte_buffer_type());
 LO6RS_PROPERTY_NAMED(m_label, "label", "Label", cstring_type(4096, true));
 LO6RS_PROPERTY_NAMED(m_values, "values", "Values",
-               (map_type<int, int, std::less<int>, PairAllocator>(integer_type<int>(),
-                                                                  integer_type<int>())));
+                     (map_type<int, int, std::less<int>, PairAllocator>(integer_type<int>(),
+                                                                        integer_type<int>())));
 LO6RS_END_CLASS()
 std::string encode(const COwnedValues& obj, const CFormat& fmt) {
     std::ostringstream out;
@@ -39,7 +39,8 @@ int main() {
     try {
         std::cerr << "owned value failure: fixture setup\n";
         COwnedValues source;
-        source.m_image = CImage{2, 1, PixelFormat::INDEXED8, {{0, 1}}, {{1, 2, 3, 255, 4, 5, 6, 128}}};
+        source.m_image =
+            CImage{2, 1, PixelFormat::INDEXED8, {{0, 1}}, {{1, 2, 3, 255, 4, 5, 6, 128}}};
         source.m_bytes.m_bytes.assign(256, 42);
         source.m_label = CString(std::string(180, 'a'));
         source.m_values = {{1, 2}, {3, 4}, {5, 6}};

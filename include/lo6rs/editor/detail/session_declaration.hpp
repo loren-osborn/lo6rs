@@ -34,7 +34,8 @@ class CSession {
     memory::any m_formatState;
     using GenericSnapshot = serialization::GenericSnapshot;
     /// Select a configured human-readable codec; prefer Text by default.
-    static const serialization::CFormat* selectReadable(const serialization::CFormat* requested_ptr);
+    static const serialization::CFormat*
+    selectReadable(const serialization::CFormat* requested_ptr);
     const serialization::CFormat& readableFormat() const;
     /// Rebuild codec context from live identity bindings and caller format state.
     serialization::CContext context() const;
@@ -53,19 +54,20 @@ class CSession {
     template <class Edit>
     void modifyPath(std::string_view name, std::span<const std::size_t> path, const Edit& edit);
     std::pair<const CType*, const void*> locatePath(std::string_view name,
-                                                     std::span<const std::size_t> path) const;
+                                                    std::span<const std::size_t> path) const;
     /// Prepare allocation and identity validation before publishing an owned object.
     CObject& publishOwned(std::string id, std::shared_ptr<CObject> object_ptr);
 
 public:
     explicit CSession(CBackend* backend_ptr = nullptr, CEditorRegistry* editors_ptr = nullptr,
-                     const serialization::CFormat* readable_ptr = nullptr,
-                     HistoryRetention retention = HistoryRetention::RETAIN)
+                      const serialization::CFormat* readable_ptr = nullptr,
+                      HistoryRetention retention = HistoryRetention::RETAIN)
         : m_history(retention), m_pBackend(backend_ptr), m_pEditors(editors_ptr),
           m_pReadable(selectReadable(readable_ptr)) {}
     /// Edit without retaining successful snapshots, if requested. Failed edits
     /// and transactions retain the same rollback guarantees in either mode.
-    explicit CSession(HistoryRetention retention) : CSession(nullptr, nullptr, nullptr, retention) {}
+    explicit CSession(HistoryRetention retention)
+        : CSession(nullptr, nullptr, nullptr, retention) {}
     /// Group reflected edits; roll them back on failure. Untracked native
     /// changes and arbitrary method side effects are outside this contract.
     template <class Edit> void transaction(Edit&& edit) {
@@ -122,21 +124,20 @@ public:
     void renameMapKey(std::string_view n, const memory::any& old_key, const memory::any& new_key);
     void editPath(std::string_view n, std::span<const std::size_t> path, const memory::any& next);
     void editPath(std::string_view n, std::initializer_list<std::size_t> path,
-                   const memory::any& next);
+                  const memory::any& next);
     void editElement(std::string_view n, std::size_t index, const memory::any& next);
     void insertPath(std::string_view n, std::span<const std::size_t> path, std::size_t index,
-                     const memory::any& next);
+                    const memory::any& next);
     void insertPath(std::string_view n, std::initializer_list<std::size_t> path, std::size_t index,
-                     const memory::any& next);
+                    const memory::any& next);
     void erasePath(std::string_view n, std::span<const std::size_t> path, std::size_t index);
     void erasePath(std::string_view n, std::initializer_list<std::size_t> path, std::size_t index);
     void insertElement(std::string_view n, std::size_t index, const memory::any& next);
     void eraseElement(std::string_view n, std::size_t index);
     void insertDefault(std::string_view n, std::size_t index);
-    void editPathText(std::string_view n, std::span<const std::size_t> path,
-                        std::string_view text);
+    void editPathText(std::string_view n, std::span<const std::size_t> path, std::string_view text);
     void insertPathText(std::string_view n, std::span<const std::size_t> path, std::size_t index,
-                          std::string_view text);
+                        std::string_view text);
     // Field presentation, specialized editors and composite controls.
     bool trySpecializedEditor(std::string_view name, CBackend& backend);
     bool editInteractively(std::string_view name, CBackend& backend);
@@ -150,10 +151,10 @@ public:
     std::vector<std::string> compositeText(std::string_view name) const;
     /// Validate all values, then apply them as one transaction with optional post-validation.
     void editComposite(std::string_view name, const std::vector<memory::any>& values,
-                        const std::function<void()>& validate = {});
+                       const std::function<void()>& validate = {});
     /// Decode all composite components before applying any edits.
     void editCompositeText(std::string_view name, std::istream& input,
-                             const std::function<void()>& validate = {});
+                           const std::function<void()>& validate = {});
     /// Use the registered control or prompt each component; canceled values are not committed.
     bool editCompositeInteractively(std::string_view name, CBackend& backend);
     // Object bindings, ownership and navigation.

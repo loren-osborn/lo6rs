@@ -2,20 +2,20 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define LO6RS_TEST_THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                     \
     do {                                                                                           \
-        bool caught_bool = false;                                                                       \
+        bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught_bool = true;                                                                         \
+            caught_bool = true;                                                                    \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught_bool);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
 using Scores = std::map<std::string, int>;
 using HashScores = std::unordered_map<std::string, int>;
@@ -39,14 +39,15 @@ struct CHolder : CObject {
 };
 LO6RS_BEGIN_CLASS_NAMED(CHolder, "Holder", "Holder")
 LO6RS_PROPERTY_NAMED(m_ordered, "ordered", "Ordered",
-               map_type<std::string, int>(string_type(), integer_type<int>(0, 10)));
+                     map_type<std::string, int>(string_type(), integer_type<int>(0, 10)));
 LO6RS_PROPERTY_NAMED(m_hashed, "hashed", "Hashed",
-               unordered_map_type<std::string, int>(string_type(), integer_type<int>(0, 10)));
+                     unordered_map_type<std::string, int>(string_type(), integer_type<int>(0, 10)));
 LO6RS_PROPERTY_NAMED(m_pBroad, "broad", "Broad", shared_object_type<CObject>());
 LO6RS_PROPERTY_NAMED(m_children, "children", "Children",
-               map_type<std::string, std::shared_ptr<CLeaf>>(string_type(),
-                                                            shared_object_type<CLeaf>()));
-LO6RS_PROPERTY_NAMED(m_embedded, "embedded", "Embedded", map_type<int, CLeaf>(integer_type<int>(), object_type<CLeaf>()));
+                     map_type<std::string, std::shared_ptr<CLeaf>>(string_type(),
+                                                                   shared_object_type<CLeaf>()));
+LO6RS_PROPERTY_NAMED(m_embedded, "embedded", "Embedded",
+                     map_type<int, CLeaf>(integer_type<int>(), object_type<CLeaf>()));
 LO6RS_END_CLASS()
 int main() {
     try {
@@ -55,11 +56,14 @@ int main() {
         h.m_hashed = {{"z", 2}, {"a", 1}};
         auto type_ptr = map_type<std::string, int>(string_type(), integer_type<int>(0, 10));
         LO6RS_TEST_CHECK(type_ptr->kind() == TypeKind::ASSOCIATIVE);
-        LO6RS_TEST_CHECK(type_ptr->orderedKeys() && type_ptr->keyType()->nativeType() == typeid(std::string));
+        LO6RS_TEST_CHECK(type_ptr->orderedKeys() &&
+                         type_ptr->keyType()->nativeType() == typeid(std::string));
         LO6RS_TEST_CHECK(type_ptr->mappedType()->nativeType() == typeid(int));
         auto entries = type_ptr->entries(h.m_ordered);
-        LO6RS_TEST_CHECK(entries.size() == 2 && memory::any_cast<std::string>(entries[0].first) == "a");
-        LO6RS_TEST_CHECK(memory::any_cast<Scores>(type_ptr->composeEntries(entries)) == h.m_ordered);
+        LO6RS_TEST_CHECK(entries.size() == 2 &&
+                         memory::any_cast<std::string>(entries[0].first) == "a");
+        LO6RS_TEST_CHECK(memory::any_cast<Scores>(type_ptr->composeEntries(entries)) ==
+                         h.m_ordered);
         entries.push_back(entries.front());
         LO6RS_TEST_THROWS(type_ptr->composeEntries(entries));
         auto* property_ptr = CHolder::staticClassInfo().properties()[0];
@@ -85,8 +89,8 @@ int main() {
             std::ostringstream raw;
             write_dispatch(static_cast<ConfiguredFormats*>(nullptr), *f_ptr, raw, h.m_ordered, {});
             std::istringstream raw_in(raw.str());
-            LO6RS_TEST_CHECK(read_dispatch<Scores>(static_cast<ConfiguredFormats*>(nullptr), *f_ptr, raw_in, {}) ==
-                  h.m_ordered);
+            LO6RS_TEST_CHECK(read_dispatch<Scores>(static_cast<ConfiguredFormats*>(nullptr), *f_ptr,
+                                                   raw_in, {}) == h.m_ordered);
             for (std::size_t i = 0; i < raw.str().size(); ++i) {
                 std::istringstream truncated(raw.str().substr(0, i));
                 Scores unchanged{{"unchanged", 3}};
@@ -111,9 +115,11 @@ int main() {
         LO6RS_TEST_CHECK(!h.m_ordered.contains("new") && ed.undo() && h.m_ordered.at("new") == 3);
         ed.renameMapKey("ordered", std::string("new"), std::string("renamed"));
         LO6RS_TEST_CHECK(!h.m_ordered.contains("new") && h.m_ordered.at("renamed") == 3);
-        LO6RS_TEST_CHECK(ed.undo() && h.m_ordered.at("new") == 3 && !h.m_ordered.contains("renamed"));
+        LO6RS_TEST_CHECK(ed.undo() && h.m_ordered.at("new") == 3 &&
+                         !h.m_ordered.contains("renamed"));
         LO6RS_TEST_THROWS(ed.renameMapKey("ordered", std::string("new"), std::string("a")));
-        LO6RS_TEST_THROWS(ed.renameMapKey("ordered", std::string("missing"), std::string("absent")));
+        LO6RS_TEST_THROWS(
+            ed.renameMapKey("ordered", std::string("missing"), std::string("absent")));
         LO6RS_TEST_CHECK(h.m_ordered.at("new") == 3 && h.m_ordered.at("a") == 1);
         LO6RS_TEST_THROWS(ed.setMapEntry("ordered", std::string("a"), 11));
         LO6RS_TEST_THROWS(ed.eraseMapEntry("ordered", std::string("missing")));
@@ -130,10 +136,11 @@ int main() {
                    scripting::Array{scripting::CValue{scripting::Array{std::string("b"), 7.0}}});
         LO6RS_TEST_CHECK(h.m_hashed == HashScores({{"b", 7}}));
         auto out = std::get<scripting::Array>(script.get(token, "hashed"));
-        LO6RS_TEST_CHECK(out.size() == 1 && std::get<double>(std::get<scripting::Array>(out[0])[1]) == 7);
+        LO6RS_TEST_CHECK(out.size() == 1 &&
+                         std::get<double>(std::get<scripting::Array>(out[0])[1]) == 7);
         LO6RS_TEST_THROWS(script.set(token, "hashed",
-                          scripting::Array{scripting::Array{std::string("b"), 1.0},
-                                           scripting::Array{std::string("b"), 2.0}}));
+                                     scripting::Array{scripting::Array{std::string("b"), 1.0},
+                                                      scripting::Array{std::string("b"), 2.0}}));
         LO6RS_TEST_CHECK(h.m_hashed == HashScores({{"b", 7}}));
         h.m_children["one"] = std::make_shared<CLeaf>();
         h.m_children["one"]->m_n = 6;
@@ -144,7 +151,7 @@ int main() {
             auto graph = read_graph(graph_bytes, *f_ptr);
             auto& root = dynamic_cast<CHolder&>(graph.root());
             LO6RS_TEST_CHECK(root.m_children.at("one") == root.m_children.at("two") &&
-                  root.m_children.at("one")->m_n == 6);
+                             root.m_children.at("one")->m_n == 6);
             std::ostringstream tree_bytes;
             LO6RS_TEST_THROWS(write_tree(tree_bytes, h, *f_ptr));
         }
@@ -168,10 +175,10 @@ int main() {
         auto recovered_ptr = read_tree(unknown_in, format<CText>(), recover);
         auto& recovered_holder = dynamic_cast<CHolder&>(*recovered_ptr);
         LO6RS_TEST_CHECK(recovered_holder.m_children.at("one")->genericData()->m_unknownClassName ==
-              "Missing Leaf");
+                         "Missing Leaf");
         LO6RS_TEST_CHECK(dynamic_cast<CLeaf*>(recovered_holder.m_pBroad.get()));
         LO6RS_TEST_CHECK(recovered_holder.m_pBroad->genericData()->m_pUnknownClass ==
-              recovered_holder.m_children.at("one")->genericData()->m_pUnknownClass);
+                         recovered_holder.m_children.at("one")->genericData()->m_pUnknownClass);
         // Graph scanning must find the same constraint in map values, even
         // when the first encounter is through a broad property.
         h.m_pBroad = h.m_children.at("one");
@@ -184,7 +191,8 @@ int main() {
         std::istringstream graph_in(graph_unknown);
         auto recovered_graph = read_graph(graph_in, format<CText>(), recover);
         auto& g = dynamic_cast<CHolder&>(recovered_graph.root());
-        LO6RS_TEST_CHECK(g.m_pBroad == g.m_children.at("one") && dynamic_cast<CLeaf*>(g.m_pBroad.get()));
+        LO6RS_TEST_CHECK(g.m_pBroad == g.m_children.at("one") &&
+                         dynamic_cast<CLeaf*>(g.m_pBroad.get()));
         h.m_pBroad.reset();
         h.m_children.clear();
         h.m_embedded[1].m_n = 3;
@@ -208,7 +216,7 @@ int main() {
         auto first_ptr = values.at(1).genericData();
         auto second_ptr = values.at(2).genericData();
         LO6RS_TEST_CHECK(first_ptr && second_ptr && first_ptr->m_pUnknownDefinitions &&
-              first_ptr->m_pUnknownDefinitions == second_ptr->m_pUnknownDefinitions);
+                         first_ptr->m_pUnknownDefinitions == second_ptr->m_pUnknownDefinitions);
         LO6RS_TEST_CHECK(first_ptr->m_pUnknownDefinitions->m_instanceCount == 2);
         LO6RS_TEST_CHECK(first_ptr->m_properties[0].m_pPromoted->get<double>() == 8.0);
         LO6RS_TEST_CHECK(second_ptr->m_properties[0].m_pPromoted->get<double>() == 2.5);
@@ -216,13 +224,13 @@ int main() {
         using PairAllocator = std::pmr::polymorphic_allocator<std::pair<const int, int>>;
         using PmrMap = std::pmr::map<int, int>;
         auto pmr_type_ptr = map_type<int, int, std::less<int>, PairAllocator>(integer_type<int>(),
-                                                                          integer_type<int>());
+                                                                              integer_type<int>());
         std::pmr::monotonic_buffer_resource local;
         PmrMap pmr(&local);
         pmr.emplace(8, 9);
         auto pmr_box = pmr_type_ptr->copyValue(&pmr);
         LO6RS_TEST_CHECK(memory::any_cast<const PmrMap&>(pmr_box).get_allocator().resource() ==
-              memory::resource());
+                         memory::resource());
         auto pmr_next = pmr_type_ptr->mapSet(pmr_box, 7, 6);
         pmr_type_ptr->assignValue(&pmr, pmr_next);
         LO6RS_TEST_CHECK(pmr.get_allocator().resource() == &local && pmr.at(7) == 6);
@@ -242,7 +250,7 @@ int main() {
         auto hash_box = hash_type_ptr->readDefault(hash_bytes, format<CWire>(), {});
         LO6RS_TEST_CHECK(memory::any_cast<const PmrHash&>(hash_box) == pmr_hash);
         LO6RS_TEST_CHECK(memory::any_cast<const PmrHash&>(hash_box).get_allocator().resource() ==
-              memory::resource());
+                         memory::resource());
         std::cout << "associative types PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

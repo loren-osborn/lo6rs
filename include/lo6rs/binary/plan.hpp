@@ -35,7 +35,7 @@ inline CStreamValueConfiguration value_configuration(const CBinaryConfiguration&
     for (std::size_t i = 1; i < c.m_roles.size(); ++i)
         c.m_roles[i] = string_component(f.representation(static_cast<StreamStringRole>(i)));
     c.m_pIntegers = f.m_integers == BinaryIntegerEncoding::ZIGZAG_VARUINT ? zigzag_integer()
-                                                                     : little_endian_integer();
+                                                                          : little_endian_integer();
     return c;
 }
 struct CSectionLayout {
@@ -44,7 +44,7 @@ struct CSectionLayout {
     memory::Vector<std::string> m_extraNames;
 };
 inline CSectionLayout section_layout(const CBinaryConfiguration& f,
-                                    const CCompiledStreamValues& values) {
+                                     const CCompiledStreamValues& values) {
     memory::Vector<CStreamSectionSpec> specs;
     memory::Vector<std::size_t> slots;
     memory::Vector<std::string> extra_names;
@@ -146,7 +146,8 @@ inline void validate(const CBinaryConfiguration& f) {
     if (!have[2] || have[0] != f.usesStringDictionary() ||
         have[1] != (f.m_schemas == BinarySchemaSource::EMBEDDED))
         throw CError("binary configuration has missing or unused sections");
-    if ((!f.m_magic.empty() && f.m_magic.size() != 4) || (f.m_magic.empty() && f.m_sections.size() != 1))
+    if ((!f.m_magic.empty() && f.m_magic.size() != 4) ||
+        (f.m_magic.empty() && f.m_sections.size() != 1))
         throw CError("binary dictionaries require a four-byte magic and section header");
     if (f.m_magic.empty() &&
         (!f.m_extraSections.empty() || !f.m_sectionOrder.empty() || f.m_pHeaderComponent))
@@ -161,7 +162,8 @@ inline void validate(const CBinaryConfiguration& f) {
     if (f.m_schemas != BinarySchemaSource::VERSIONED_EXTERNAL &&
         (!f.m_classVersions.empty() || f.m_classVersion))
         throw CError("unused external class-version configuration");
-    if (f.m_schemas != BinarySchemaSource::EMBEDDED && f.m_evolution != BinarySchemaEvolution::EXACT)
+    if (f.m_schemas != BinarySchemaSource::EMBEDDED &&
+        f.m_evolution != BinarySchemaEvolution::EXACT)
         throw CError("external schema requires exact positional layout");
     for (auto mode :
          {f.m_strings, f.representation(BinaryStringRole::CLASS_NAME),

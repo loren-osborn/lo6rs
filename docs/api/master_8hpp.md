@@ -12,9 +12,9 @@ Dependency-ordered catalog enumeration, preload and purge.
 
 ## Related declarations
 
-- Class: [`lo6rs::resources::catalog_detail::UniqueTags<>`](structlo6rs_1_1resources_1_1catalog__detail_1_1_unique_tags_3_4.md)
-- Class: [`lo6rs::resources::catalog_detail::UniqueTags< T, U... >`](structlo6rs_1_1resources_1_1catalog__detail_1_1_unique_tags_3_01_t_00_01_u_8_8_8_01_4.md)
-- Class: [`lo6rs::resources::MasterResourceList`](classlo6rs_1_1resources_1_1_master_resource_list.md)
+- Class: [`lo6rs::resources::catalog_detail::CUniqueTags<>`](structlo6rs_1_1resources_1_1catalog__detail_1_1_c_unique_tags_3_4.md)
+- Class: [`lo6rs::resources::catalog_detail::CUniqueTags< T, U... >`](structlo6rs_1_1resources_1_1catalog__detail_1_1_c_unique_tags_3_01_t_00_01_u_8_8_8_01_4.md)
+- Class: [`lo6rs::resources::CMasterResourceList`](classlo6rs_1_1resources_1_1_c_master_resource_list.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::resources`](namespacelo6rs_1_1resources.md)
 - Namespace: [`lo6rs::resources::catalog_detail`](namespacelo6rs_1_1resources_1_1catalog__detail.md)

@@ -3,7 +3,7 @@
 #include <random>
 using namespace lo6rs;
 using namespace lo6rs::resources;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
@@ -41,7 +41,7 @@ int main() {
         auto append = [&] {
             auto name = std::to_string(model.size());
             LO6RS_TEST_CHECK(l.append({name, name}, [] { return std::make_unique<CPayload>(); }) ==
-                  static_cast<int>(model.size()));
+                             static_cast<int>(model.size()));
             model.emplace_back();
             roots.emplace_back();
         };

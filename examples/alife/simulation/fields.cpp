@@ -52,7 +52,8 @@ void record_trails(CTrailGame& game, const CLevel& level) {
         if (!hunter(*c)) {
             auto& v = bytes[cell(level, c->m_x, c->m_y)];
             auto evolving_ptr = dynamic_cast<const CEvolvingTrailCreature*>(c.get());
-            const int deposit = evolving_ptr ? game.m_deposit * evolving_ptr->m_emission / 3 : game.m_deposit;
+            const int deposit =
+                evolving_ptr ? game.m_deposit * evolving_ptr->m_emission / 3 : game.m_deposit;
             v = static_cast<std::uint8_t>(std::min(255, int(v) + deposit));
         }
     auto& history = game.m_history.m_bytes;
@@ -85,7 +86,8 @@ int mating_bias(const CReproductiveGame& game, const CCreature& c, int from, int
     const auto* individual_ptr = dynamic_cast<const CReproductiveCreature*>(&c);
     if (!individual_ptr || !mating_ready(*individual_ptr))
         return 0;
-    const auto& bytes = game.m_matingFields[1 - mating_index(individual_ptr->m_matingType)].m_pixels.m_bytes;
+    const auto& bytes =
+        game.m_matingFields[1 - mating_index(individual_ptr->m_matingType)].m_pixels.m_bytes;
     return (int(bytes[to]) - int(bytes[from])) * expression(individual_ptr->m_matingResponse) / 8;
 }
 void record_mating_fields(CReproductiveGame& game, const CLevel& level) {

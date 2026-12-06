@@ -11,20 +11,20 @@ Source: [`include/lo6rs/filesystem_catalog.hpp:16`](../../include/lo6rs/filesyst
 
 ## Related declarations
 
-- Class: [`lo6rs::resources::Asciibetical`](structlo6rs_1_1resources_1_1_asciibetical.md)
-- Class: [`lo6rs::resources::BasicResourceList`](classlo6rs_1_1resources_1_1_basic_resource_list.md)
-- Class: [`lo6rs::resources::ClassListTag`](structlo6rs_1_1resources_1_1_class_list_tag.md)
-- Class: [`lo6rs::resources::ClassResourceList`](classlo6rs_1_1resources_1_1_class_resource_list.md)
+- Class: [`lo6rs::resources::CAsciibetical`](structlo6rs_1_1resources_1_1_c_asciibetical.md)
+- Class: [`lo6rs::resources::CBasicResourceList`](classlo6rs_1_1resources_1_1_c_basic_resource_list.md)
+- Class: [`lo6rs::resources::CClassListTag`](structlo6rs_1_1resources_1_1_c_class_list_tag.md)
+- Class: [`lo6rs::resources::CClassResourceList`](classlo6rs_1_1resources_1_1_c_class_resource_list.md)
+- Class: [`lo6rs::resources::CDependencies`](structlo6rs_1_1resources_1_1_c_dependencies.md)
+- Class: [`lo6rs::resources::CMasterResourceList`](classlo6rs_1_1resources_1_1_c_master_resource_list.md)
+- Class: [`lo6rs::resources::CPhysFSFilesystem`](classlo6rs_1_1resources_1_1_c_phys_f_s_filesystem.md)
+- Class: [`lo6rs::resources::CResourceBorrow`](classlo6rs_1_1resources_1_1_c_resource_borrow.md)
+- Class: [`lo6rs::resources::CResourceIndex`](classlo6rs_1_1resources_1_1_c_resource_index.md)
+- Class: [`lo6rs::resources::CResourceIndexType`](classlo6rs_1_1resources_1_1_c_resource_index_type.md)
 - Class: [`lo6rs::resources::CResourceList`](classlo6rs_1_1resources_1_1_c_resource_list.md)
-- Class: [`lo6rs::resources::Dependencies`](structlo6rs_1_1resources_1_1_dependencies.md)
-- Class: [`lo6rs::resources::MasterResourceList`](classlo6rs_1_1resources_1_1_master_resource_list.md)
-- Class: [`lo6rs::resources::PhysFSFilesystem`](classlo6rs_1_1resources_1_1_phys_f_s_filesystem.md)
-- Class: [`lo6rs::resources::ResourceBorrow`](classlo6rs_1_1resources_1_1_resource_borrow.md)
-- Class: [`lo6rs::resources::ResourceIndex`](classlo6rs_1_1resources_1_1_resource_index.md)
-- Class: [`lo6rs::resources::ResourceIndexType`](classlo6rs_1_1resources_1_1_resource_index_type.md)
-- Class: [`lo6rs::resources::SetResourceResult`](structlo6rs_1_1resources_1_1_set_resource_result.md)
-- Class: [`lo6rs::resources::StringHash`](structlo6rs_1_1resources_1_1_string_hash.md)
-- Class: [`lo6rs::resources::VirtualFilesystem`](classlo6rs_1_1resources_1_1_virtual_filesystem.md)
+- Class: [`lo6rs::resources::CSetResourceResult`](structlo6rs_1_1resources_1_1_c_set_resource_result.md)
+- Class: [`lo6rs::resources::CStringHash`](structlo6rs_1_1resources_1_1_c_string_hash.md)
+- Class: [`lo6rs::resources::CVirtualFilesystem`](classlo6rs_1_1resources_1_1_c_virtual_filesystem.md)
 - Namespace: [`lo6rs::resources::catalog_detail`](namespacelo6rs_1_1resources_1_1catalog__detail.md)
 - Namespace: [`lo6rs::resources::physfs_detail`](namespacelo6rs_1_1resources_1_1physfs__detail.md)
 - Namespace: [`lo6rs::resources::virtual_filesystem_detail`](namespacelo6rs_1_1resources_1_1virtual__filesystem__detail.md)
@@ -36,42 +36,42 @@ Source: [`include/lo6rs/filesystem_catalog.hpp:16`](../../include/lo6rs/filesyst
 ### SameList
 
 ```cpp
-enum class SameList { prohibited, cyclic }
+enum class SameList { PROHIBITED, CYCLIC }
 ```
 
 Source: [`include/lo6rs/resources/policies.hpp:15`](../../include/lo6rs/resources/policies.hpp#L15)
 
-<a name="namespacelo6rs_1_1resources_1a9b6928f5b8f1545cc64ce8ae916f7daca607f49f78497214a42e1057468550fff"></a>
+<a name="namespacelo6rs_1_1resources_1a9b6928f5b8f1545cc64ce8ae916f7daca9c97cc48e1af96b435ac506f909e084c"></a>
 
-**`prohibited`**
-
-
-<a name="namespacelo6rs_1_1resources_1a9b6928f5b8f1545cc64ce8ae916f7daca0c3d06230722a86df2ff614ba26e44ba"></a>
-
-**`cyclic`**
+**`PROHIBITED`**
 
 
-<a name="namespacelo6rs_1_1resources_1a3833b543c9ac95acb72ce695aeb5274a"></a>
+<a name="namespacelo6rs_1_1resources_1a9b6928f5b8f1545cc64ce8ae916f7dacab970fa647bc2f4761a80276428780061"></a>
+
+**`CYCLIC`**
+
+
+<a name="namespacelo6rs_1_1resources_1acb4df84d672090de22bf796c97614dfc"></a>
 
 ### StaticResourceList
 
 ```cpp
-template <class T, class Tag, class Order = Asciibetical, bool Permanent = false>
-using lo6rs::resources::StaticResourceList = BasicResourceList<T, Tag, false, Order, Permanent>
+template <class T, class Tag, class Order = CAsciibetical, bool Permanent = false>
+using lo6rs::resources::StaticResourceList = CBasicResourceList<T, Tag, false, Order, Permanent>
 ```
 
-Source: [`include/lo6rs/resources/basic_list.hpp:387`](../../include/lo6rs/resources/basic_list.hpp#L387)
+Source: [`include/lo6rs/resources/basic_list.hpp:388`](../../include/lo6rs/resources/basic_list.hpp#L388)
 
-<a name="namespacelo6rs_1_1resources_1a7aebc85e5008e8acc6d7ba3ebb1dfc6f"></a>
+<a name="namespacelo6rs_1_1resources_1a032bd9bfe11cf89e765a7218fe01d014"></a>
 
 ### DynamicResourceList
 
 ```cpp
-template <class T, class Tag, class Order = Asciibetical, bool Permanent = false>
-using lo6rs::resources::DynamicResourceList = BasicResourceList<T, Tag, true, Order, Permanent>
+template <class T, class Tag, class Order = CAsciibetical, bool Permanent = false>
+using lo6rs::resources::DynamicResourceList = CBasicResourceList<T, Tag, true, Order, Permanent>
 ```
 
-Source: [`include/lo6rs/resources/basic_list.hpp:389`](../../include/lo6rs/resources/basic_list.hpp#L389)
+Source: [`include/lo6rs/resources/basic_list.hpp:390`](../../include/lo6rs/resources/basic_list.hpp#L390)
 
 <a name="namespacelo6rs_1_1resources_1ace9b4be84d86d1c9035cb0c085234dbe"></a>
 
@@ -80,10 +80,10 @@ Source: [`include/lo6rs/resources/basic_list.hpp:389`](../../include/lo6rs/resou
 ```cpp
 template <class Tag>
 SameList lo6rs::resources::same_list_policy = [] {
-    if constexpr (requires { Tag::same_list; })
-        return Tag::same_list;
+    if constexpr (requires { Tag::SAME_LIST; })
+        return Tag::SAME_LIST;
     else
-        return SameList::prohibited;
+        return SameList::PROHIBITED;
 }()
 ```
 
@@ -99,41 +99,41 @@ bool lo6rs::resources::dependency_allowed = [] {
     if constexpr (std::same_as<From, void>)
         return true;
     else if constexpr (std::same_as<From, To>)
-        return same_list_policy<From> != SameList::prohibited;
+        return same_list_policy<From> != SameList::PROHIBITED;
     else
-        return contains_dependency<To>(typename From::dependencies{});
+        return contains_dependency<To>(typename From::Dependencies{});
 }()
 ```
 
 Source: [`include/lo6rs/resources/policies.hpp:27`](../../include/lo6rs/resources/policies.hpp#L27)
 
-<a name="namespacelo6rs_1_1resources_1a87f5440c0d84fdb1bfce6c55a0c187a5"></a>
+<a name="namespacelo6rs_1_1resources_1a68f0d84553e4be6c9034ee7d72f92f6b"></a>
 
-### deleted\_refcount
+### DELETED\_REFCOUNT
 
 ```cpp
-auto lo6rs::resources::deleted_refcount = std::numeric_limits<std::uint32_t>::max()
+auto lo6rs::resources::DELETED_REFCOUNT = std::numeric_limits<std::uint32_t>::max()
 ```
 
 Source: [`include/lo6rs/resources/policies.hpp:35`](../../include/lo6rs/resources/policies.hpp#L35)
 
-<a name="namespacelo6rs_1_1resources_1ae67daf31aae27ca0d8919b639be8a3d1"></a>
+<a name="namespacelo6rs_1_1resources_1a13b7cf6a599dcdf3e7729130942ba512"></a>
 
-### null\_resource\_index
+### NULL\_RESOURCE\_INDEX
 
 ```cpp
-std::int32_t lo6rs::resources::null_resource_index = -1
+std::int32_t lo6rs::resources::NULL_RESOURCE_INDEX = -1
 ```
 
 Source: [`include/lo6rs/resources/policies.hpp:36`](../../include/lo6rs/resources/policies.hpp#L36)
 
-<a name="namespacelo6rs_1_1resources_1ade012134af7b62b84e7c32ed301443af"></a>
+<a name="namespacelo6rs_1_1resources_1ac02366cd5095a21bf65116558ca48301"></a>
 
 ### discover\_directory
 
 ```cpp
 template <class List, class Map, class Load>
-std::vector< std::int32_t > lo6rs::resources::discover_directory(List &list, const std::filesystem::path &directory, Map &&map, Load &&load, bool recursive=false)
+std::vector< std::int32_t > lo6rs::resources::discover_directory(List &list, const std::filesystem::path &directory, Map &&map, Load &&load, bool recursive_bool=false)
 ```
 
 Source: [`include/lo6rs/filesystem_catalog.hpp:23`](../../include/lo6rs/filesystem_catalog.hpp#L23)
@@ -150,17 +150,17 @@ Map receives a relative path and returns optional&lt;string&gt; (canonical name)
 void lo6rs::resources::mount_physfs_packs(std::vector< std::filesystem::path > packs, std::string_view mount_point={})
 ```
 
-Source: [`include/lo6rs/physfs.hpp:134`](../../include/lo6rs/physfs.hpp#L134)
+Source: [`include/lo6rs/physfs.hpp:135`](../../include/lo6rs/physfs.hpp#L135)
 
-<a name="namespacelo6rs_1_1resources_1a23c9ce701d3a6ca336af89ce8fff7645"></a>
+<a name="namespacelo6rs_1_1resources_1adc219d0c6d64fed39f28d4a95bec8903"></a>
 
 ### require\_resource\_change
 
 ```cpp
-std::int32_t lo6rs::resources::require_resource_change(SetResourceResult result)
+std::int32_t lo6rs::resources::require_resource_change(CSetResourceResult result)
 ```
 
-Source: [`include/lo6rs/resources/index.hpp:132`](../../include/lo6rs/resources/index.hpp#L132)
+Source: [`include/lo6rs/resources/index.hpp:133`](../../include/lo6rs/resources/index.hpp#L133)
 
 <a name="namespacelo6rs_1_1resources_1aa759872cdbdff75b47a026dab88eacb1"></a>
 
@@ -173,35 +173,35 @@ TypedType< Ref > lo6rs::resources::resource_index_type()
 
 Source: [`include/lo6rs/resources/index_type.hpp:70`](../../include/lo6rs/resources/index_type.hpp#L70)
 
-<a name="namespacelo6rs_1_1resources_1a46ddd147fbc47ac399a84dedbd006b96"></a>
+<a name="namespacelo6rs_1_1resources_1a3123cb6d8cc940cc483ffd53d863bdd6"></a>
 
-### MasterResourceList
+### CMasterResourceList
 
 ```cpp
 template <class... L>
-lo6rs::resources::MasterResourceList(Name, L &...) -> MasterResourceList< L... >
+lo6rs::resources::CMasterResourceList(CName, L &...) -> CMasterResourceList< L... >
 ```
 
 Source: [`include/lo6rs/resources/master.hpp:137`](../../include/lo6rs/resources/master.hpp#L137)
 
-<a name="namespacelo6rs_1_1resources_1a1d0f07036da8c7813b8ad5aebfc72874"></a>
+<a name="namespacelo6rs_1_1resources_1a47802204381978c99b1a228a32f43573"></a>
 
 ### contains\_dependency
 
 ```cpp
 template <class T, class... U>
-bool lo6rs::resources::contains_dependency(Dependencies< U... >)
+bool lo6rs::resources::contains_dependency(CDependencies< U... >)
 ```
 
 Source: [`include/lo6rs/resources/policies.hpp:23`](../../include/lo6rs/resources/policies.hpp#L23)
 
-<a name="namespacelo6rs_1_1resources_1ad69255018472be66c32b72cd1b97016e"></a>
+<a name="namespacelo6rs_1_1resources_1ac480b3d17d9af578263de84bdf500196"></a>
 
 ### discover\_virtual\_files
 
 ```cpp
 template <class List, class Map, class Load>
-std::vector< std::int32_t > lo6rs::resources::discover_virtual_files(List &list, std::shared_ptr< const VirtualFilesystem > filesystem, std::string_view directory, Map &&map, Load &&load, bool recursive=false)
+std::vector< std::int32_t > lo6rs::resources::discover_virtual_files(List &list, std::shared_ptr< const CVirtualFilesystem > filesystem_ptr, std::string_view directory, Map &&map, Load &&load, bool recursive_bool=false)
 ```
 
 Source: [`include/lo6rs/virtual_filesystem.hpp:61`](../../include/lo6rs/virtual_filesystem.hpp#L61)

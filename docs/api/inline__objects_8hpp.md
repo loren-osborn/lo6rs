@@ -12,7 +12,7 @@ Exact native inline-object codec and reflected object type descriptor.
 
 ## Related declarations
 
-- Class: [`lo6rs::serialization::Codec< T, F >`](structlo6rs_1_1serialization_1_1_codec_3_01_t_00_01_f_01_4.md)
+- Class: [`lo6rs::serialization::CCodec< T, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01_t_00_01_f_01_4.md)
 - Class: [`lo6rs::CObjectType`](classlo6rs_1_1_c_object_type.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)

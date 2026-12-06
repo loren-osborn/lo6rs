@@ -37,9 +37,10 @@ inline bool supports_recovery(const CBinaryConfiguration& f, const CContext& c) 
     const auto d = CBinaryConfiguration::dictionary();
     return f.m_magic == d.m_magic && f.m_revision == d.m_revision && f.m_sections == d.m_sections &&
            f.m_strings == d.m_strings && !f.m_classNames && !f.m_schemaStrings && !f.m_enumNames &&
-           !f.m_resourceNames && f.m_stringOffsets == d.m_stringOffsets && f.m_indices == d.m_indices &&
-           f.m_collectionCounts == d.m_collectionCounts && f.m_integers == d.m_integers &&
-           f.m_references == d.m_references && f.m_schemas == d.m_schemas && f.m_framing == d.m_framing &&
+           !f.m_resourceNames && f.m_stringOffsets == d.m_stringOffsets &&
+           f.m_indices == d.m_indices && f.m_collectionCounts == d.m_collectionCounts &&
+           f.m_integers == d.m_integers && f.m_references == d.m_references &&
+           f.m_schemas == d.m_schemas && f.m_framing == d.m_framing &&
            f.m_evolution == d.m_evolution && !f.m_describeType && !f.customComponents() &&
            f.m_extraSections.empty() && f.m_sectionOrder.empty() && !c.m_formatState.has_value() &&
            !dynamic_property_schema();

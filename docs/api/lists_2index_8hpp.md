@@ -12,7 +12,7 @@ Strongly typed positional list indices and their bare codec.
 
 ## Related declarations
 
-- Class: [`lo6rs::ListIndex`](classlo6rs_1_1_list_index.md)
-- Class: [`lo6rs::serialization::Codec< ListIndex< Tag >, F >`](structlo6rs_1_1serialization_1_1_codec_3_01_list_index_3_01_tag_01_4_00_01_f_01_4.md)
+- Class: [`lo6rs::CListIndex`](classlo6rs_1_1_c_list_index.md)
+- Class: [`lo6rs::serialization::CCodec< CListIndex< Tag >, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01_c_list_index_3_01_tag_01_4_00_01_f_01_4.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)

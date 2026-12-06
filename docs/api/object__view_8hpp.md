@@ -12,5 +12,5 @@ Non-owning lifetime-checked native object views.
 
 ## Related declarations
 
-- Class: [`lo6rs::ObjectView`](classlo6rs_1_1_object_view.md)
+- Class: [`lo6rs::CObjectView`](classlo6rs_1_1_c_object_view.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)

@@ -9,9 +9,15 @@ struct CActor : CObject {
     std::string m_name = "Guard";
     std::vector<std::optional<int>> m_values{1, 2};
     std::vector<CActor*> m_targets;
-    int pick(int) const { return 1; }
-    int pick(double) const { return 2; }
-    int nativeAdd(int n) const { return n + 2; }
+    int pick(int) const {
+        return 1;
+    }
+    int pick(double) const {
+        return 2;
+    }
+    int nativeAdd(int n) const {
+        return n + 2;
+    }
     int damage(int n) {
         return m_health -= n;
     }
@@ -52,7 +58,9 @@ struct CMarker : CObject {
 // claiming that an engine can synthesize arbitrary C++ vtables at runtime.
 struct CNativeDecision : CObject {
     virtual int decide(int energy) const = 0;
-    virtual int nativeDecision(int energy) const { return energy + 1; }
+    virtual int nativeDecision(int energy) const {
+        return energy + 1;
+    }
     LO6RS_DECLARE_CLASS(CNativeDecision, CObject);
 };
 struct CScriptDecision final : CNativeDecision {

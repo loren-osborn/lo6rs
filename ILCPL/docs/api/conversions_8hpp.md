@@ -11,10 +11,10 @@ Source: [`include/ilcpl/conversions.hpp`](../../include/ilcpl/conversions.hpp)
 
 ## Related declarations
 
-- Class: [`ilcpl::ConversionPolicy`](structilcpl_1_1_conversion_policy.md)
-- Class: [`ilcpl::ConversionResult`](structilcpl_1_1_conversion_result.md)
-- Class: [`ilcpl::EnumTraits`](structilcpl_1_1_enum_traits.md)
-- Class: [`ilcpl::EnumMember`](structilcpl_1_1_enum_member.md)
-- Class: [`ilcpl::EnumDescriptor`](classilcpl_1_1_enum_descriptor.md)
+- Class: [`ilcpl::CConversionPolicy`](structilcpl_1_1_c_conversion_policy.md)
+- Class: [`ilcpl::CConversionResult`](structilcpl_1_1_c_conversion_result.md)
+- Class: [`ilcpl::CEnumTraits`](structilcpl_1_1_c_enum_traits.md)
+- Class: [`ilcpl::CEnumMember`](structilcpl_1_1_c_enum_member.md)
+- Class: [`ilcpl::CEnumDescriptor`](classilcpl_1_1_c_enum_descriptor.md)
 - Namespace: [`ilcpl`](namespaceilcpl.md)
 - Namespace: [`ilcpl::conversion_detail`](namespaceilcpl_1_1conversion__detail.md)

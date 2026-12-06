@@ -12,7 +12,7 @@ Scoped tree construction, embedded values and final population ownership.
 
 ## Related declarations
 
-- Class: [`lo6rs::serialization::detail::TreeReadSession`](classlo6rs_1_1serialization_1_1detail_1_1_tree_read_session.md)
+- Class: [`lo6rs::serialization::detail::CTreeReadSession`](classlo6rs_1_1serialization_1_1detail_1_1_c_tree_read_session.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
 - Namespace: [`lo6rs::serialization::detail`](namespacelo6rs_1_1serialization_1_1detail.md)

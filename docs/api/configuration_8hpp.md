@@ -12,6 +12,6 @@ User-selectable composed Binary document configuration.
 
 ## Related declarations
 
-- Class: [`lo6rs::serialization::BinaryConfiguration`](structlo6rs_1_1serialization_1_1_binary_configuration.md)
+- Class: [`lo6rs::serialization::CBinaryConfiguration`](structlo6rs_1_1serialization_1_1_c_binary_configuration.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)

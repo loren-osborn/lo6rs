@@ -6,35 +6,35 @@
 
 Kind: namespace
 
-Source: [`include/ilcpl/native_function.hpp:76`](../../include/ilcpl/native_function.hpp#L76)
+Source: [`include/ilcpl/native_function.hpp:67`](../../include/ilcpl/native_function.hpp#L67)
 
 
 ## Members
 
-<a name="namespaceilcpl_1_1function__detail_1a886d05dc14e82d2814ba207ce84b7430"></a>
+<a name="namespaceilcpl_1_1function__detail_1a19ba3fdf50eb7081a14ca8fda2254ea9"></a>
 
-### direct\_type
+### DIRECT\_TYPE
 
 ```cpp
 template <class T>
-bool ilcpl::function_detail::direct_type =
+bool ilcpl::function_detail::DIRECT_TYPE =
 (std::is_arithmetic_v<T> && std::is_same_v<T, std::remove_cv_t<T>>) ||
 std::is_same_v<T, std::string_view> || std::is_same_v<T, std::nullptr_t> ||
-std::is_same_v<T, ObjectHandle> || std::is_same_v<T, CallableHandle> || RegisteredEnum<T>
+std::is_same_v<T, CObjectHandle> || std::is_same_v<T, CCallableHandle> || RegisteredEnum<T>
 ```
 
-Source: [`include/ilcpl/native_function.hpp:79`](../../include/ilcpl/native_function.hpp#L79)
+Source: [`include/ilcpl/native_function.hpp:70`](../../include/ilcpl/native_function.hpp#L70)
 
-<a name="namespaceilcpl_1_1function__detail_1a1d66b1864d7f9c9e960c456711dd8ba8"></a>
+<a name="namespaceilcpl_1_1function__detail_1a7d703b9a51eb225db8c9dd6283f017d7"></a>
 
 ### to\_boundary
 
 ```cpp
 template <class T>
-BoundaryValue ilcpl::function_detail::to_boundary(T value, std::pmr::memory_resource *resource)
+BoundaryValue ilcpl::function_detail::to_boundary(T value, std::pmr::memory_resource *resource_ptr)
 ```
 
-Source: [`include/ilcpl/native_function.hpp:84`](../../include/ilcpl/native_function.hpp#L84)
+Source: [`include/ilcpl/native_function.hpp:75`](../../include/ilcpl/native_function.hpp#L75)
 
 <a name="namespaceilcpl_1_1function__detail_1a2c0c9439ce4892e8ba199c4efab26358"></a>
 
@@ -44,26 +44,26 @@ Source: [`include/ilcpl/native_function.hpp:84`](../../include/ilcpl/native_func
 bool ilcpl::function_detail::valid_boundary_enum(const BoundaryValue &value) noexcept
 ```
 
-Source: [`include/ilcpl/native_function.hpp:123`](../../include/ilcpl/native_function.hpp#L123)
+Source: [`include/ilcpl/native_function.hpp:114`](../../include/ilcpl/native_function.hpp#L114)
 
-<a name="namespaceilcpl_1_1function__detail_1aedc278023aeea909fda5abeab54bb6c6"></a>
+<a name="namespaceilcpl_1_1function__detail_1aafd0f349fb653f6521d8f3d523919021"></a>
 
 ### return\_value
 
 ```cpp
 template <class T>
-InvocationResult ilcpl::function_detail::return_value(T value, std::pmr::memory_resource *resource)
+CInvocationResult ilcpl::function_detail::return_value(T value, std::pmr::memory_resource *resource_ptr)
 ```
 
-Source: [`include/ilcpl/native_function.hpp:128`](../../include/ilcpl/native_function.hpp#L128)
+Source: [`include/ilcpl/native_function.hpp:120`](../../include/ilcpl/native_function.hpp#L120)
 
-<a name="namespaceilcpl_1_1function__detail_1a3d0989209e70c96b157d565e2ea170c5"></a>
+<a name="namespaceilcpl_1_1function__detail_1ae671f21a6ef07599450d9d753f1ed021"></a>
 
 ### assess
 
 ```cpp
 template <class T>
-ArgumentMatch ilcpl::function_detail::assess(const BoundaryValue &value, ConversionPolicy policy)
+CArgumentMatch ilcpl::function_detail::assess(const BoundaryValue &value, CConversionPolicy policy)
 ```
 
-Source: [`include/ilcpl/native_function.hpp:135`](../../include/ilcpl/native_function.hpp#L135)
+Source: [`include/ilcpl/native_function.hpp:127`](../../include/ilcpl/native_function.hpp#L127)

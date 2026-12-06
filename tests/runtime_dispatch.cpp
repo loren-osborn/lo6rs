@@ -3,7 +3,7 @@
 #include <lo6rs/metadata.hpp>
 #include <iostream>
 using namespace lo6rs;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
@@ -23,7 +23,9 @@ struct CBehavior : CObject {
     virtual int restingScore() const {
         return m_rank;
     }
-    virtual int nativeScore(int energy) const { return energy + 1; }
+    virtual int nativeScore(int energy) const {
+        return energy + 1;
+    }
     int ordinary() const {
         return m_rank;
     }
@@ -39,7 +41,8 @@ LO6RS_BEGIN_CLASS_NAMED(CBehavior, "Behavior", "Dispatch Behavior")
 LO6RS_PROPERTY_NAMED(m_rank, "rank", "Rank", integer_type<int>(0, 10, 2));
 LO6RS_METHOD(ordinary, "Ordinary", integer_type<int>());
 LO6RS_METHOD(reference, "Reference", integer_type<int>());
-LO6RS_METHOD_NAMED("reference_argument", "Reference argument", &Lo6rsSelf::referenceArgument, void_type(), integer_type<int>());
+LO6RS_METHOD_NAMED("reference_argument", "Reference argument", &Lo6rsSelf::referenceArgument,
+                   void_type(), integer_type<int>());
 #define DEFINE_EACH_METHOD_FOR_LO6RS(X)                                                            \
     X(                                                                                             \
         required, int, score, "score", ([[maybe_unused]] int energy, [[maybe_unused]] int bias),   \
@@ -51,10 +54,12 @@ LO6RS_METHOD_NAMED("reference_argument", "Reference argument", &Lo6rsSelf::refer
         "Adjust", { throw std::runtime_error("missing adjust"); }, void_type(),                    \
         integer_type<int>(0, 10))                                                                  \
     X(                                                                                             \
-        fallback_allowed, int, restingScore, "resting_score", (), const, (), "Resting score",     \
-        { return Lo6rsSelf::restingScore(); }, integer_type<int>(0, 100))                             \
-    X(fallback_allowed, int, nativeScore, "native_score", (int energy), const, (energy), "Native score", \
-        { return Lo6rsSelf::nativeScore(energy); }, NATIVE_METHOD_SIGNATURE, native_parameter<int>("energy"))
+        fallback_allowed, int, restingScore, "resting_score", (), const, (), "Resting score",      \
+        { return Lo6rsSelf::restingScore(); }, integer_type<int>(0, 100))                          \
+    X(                                                                                             \
+        fallback_allowed, int, nativeScore, "native_score", (int energy), const, (energy),         \
+        "Native score", { return Lo6rsSelf::nativeScore(energy); }, NATIVE_METHOD_SIGNATURE,       \
+        native_parameter<int>("energy"))
 LO6RS_END_CLASS()
 #undef DEFINE_EACH_METHOD_FOR_LO6RS
 std::unique_ptr<CRuntimeDefinedClass>
@@ -78,7 +83,8 @@ static int run() {
         auto a_ptr = definition("HunterDispatch");
         a_ptr->addRuntimeProperty(CName{"factor", "Factor"}, integer_type<int>(1, 5, 3));
         a_ptr->implementMethod(
-            "score", [calls_ptr](CObjectView self, const std::vector<memory::any>& args) -> memory::any {
+            "score",
+            [calls_ptr](CObjectView self, const std::vector<memory::any>& args) -> memory::any {
                 ++*calls_ptr;
                 LO6RS_TEST_CHECK(self.readOnly());
                 rejects([&] { self.get(); });
@@ -89,13 +95,15 @@ static int run() {
         a_ptr->implementMethod(
             "adjust", [](CObjectView self, const std::vector<memory::any>& args) -> memory::any {
                 self.read().classInfo().property("rank").set(self.get(),
-                                                              memory::any_cast<int>(args.at(0)));
+                                                             memory::any_cast<int>(args.at(0)));
                 return {};
             });
-        a_ptr->implementMethod("native_score", [](CObjectView self, const std::vector<memory::any>& args) -> memory::any {
-            LO6RS_TEST_CHECK(self.readOnly());
-            return memory::any_cast<int>(args.at(0)) + 20;
-        });
+        a_ptr->implementMethod(
+            "native_score",
+            [](CObjectView self, const std::vector<memory::any>& args) -> memory::any {
+                LO6RS_TEST_CHECK(self.readOnly());
+                return memory::any_cast<int>(args.at(0)) + 20;
+            });
         auto noop = [](CObjectView, const std::vector<memory::any>&) -> memory::any { return 0; };
         rejects([&] { a_ptr->implementMethod("score", noop); });
         rejects([&] { a_ptr->implementMethod("adjust", {}); });
@@ -105,7 +113,8 @@ static int run() {
         const auto& hunter = *publish(std::move(a_ptr));
         rejects([&] { builder_ptr->implementMethod("score", noop); });
         auto shadow_ptr = definition("ShadowDispatch", hunter);
-        shadow_ptr->addMethod(CName{"score", "Shadow score"}, &CBehavior::ordinary, integer_type<int>());
+        shadow_ptr->addMethod(CName{"score", "Shadow score"}, &CBehavior::ordinary,
+                              integer_type<int>());
         const auto prior = class_registry().size();
         rejects([&] { publish(std::move(shadow_ptr)); });
         LO6RS_TEST_CHECK(class_registry().size() == prior);
@@ -130,19 +139,23 @@ static int run() {
         LO6RS_TEST_CHECK(hx.nativeScore(4) == 24 && gy.nativeScore(4) == 5);
         rejects([&] { dispatch_runtime_method(CObjectView(hx), "native_score", {4.0}); });
         LO6RS_TEST_CHECK(memory::any_cast<int>(hunter.method("score").invoke(hx, {4})) == 14);
-        LO6RS_TEST_CHECK(memory::any_cast<int>(dispatch_runtime_method(CObjectView(hx), "score", {4})) == 14);
+        LO6RS_TEST_CHECK(
+            memory::any_cast<int>(dispatch_runtime_method(CObjectView(hx), "score", {4})) == 14);
         // The generated entry point must verify the registered native ABI,
         // not merely match a script name or the boxed storage types.
         using ScorePointer = int (CBehavior::*)(int, int) const;
         LO6RS_TEST_CHECK(hunter.method("score").nativeMemberPointerType().id() ==
                          ilcpl::type_id<ScorePointer>());
-        LO6RS_TEST_CHECK(detail::invoke_generated<int, ScorePointer>(CObjectView(hx), "score", {4}) == 14);
+        LO6RS_TEST_CHECK(
+            detail::invoke_generated<int, ScorePointer>(CObjectView(hx), "score", {4}) == 14);
         auto before = *calls_ptr;
         rejects([&] {
-            detail::invoke_generated<int, int (CBehavior::*)(int) const>(CObjectView(hx), "score", {4});
+            detail::invoke_generated<int, int (CBehavior::*)(int) const>(CObjectView(hx), "score",
+                                                                         {4});
         });
         rejects([&] {
-            detail::invoke_generated<int, int (CBehavior::*)(int, int)>(CObjectView(hx), "score", {4});
+            detail::invoke_generated<int, int (CBehavior::*)(int, int)>(CObjectView(hx), "score",
+                                                                        {4});
         });
         rejects([&] {
             detail::has_generated_implementation<int (CObject::*)(int, int) const>(hx, "score");
@@ -168,7 +181,8 @@ static int run() {
         LO6RS_TEST_CHECK(!inherited_runtime.hasRuntimeImplementation("resting_score"));
         auto override_ptr = definition("OverrideDispatch", inherited);
         override_ptr->implementMethod(
-            "score", [](CObjectView, const std::vector<memory::any>&) -> memory::any { return 42; });
+            "score",
+            [](CObjectView, const std::vector<memory::any>&) -> memory::any { return 42; });
         auto& derived = *publish(std::move(override_ptr));
         auto q_ptr = derived.create();
         LO6RS_TEST_CHECK(dynamic_cast<CBehavior&>(*q_ptr).score(4) == 42);
@@ -179,7 +193,9 @@ static int run() {
             "score",
             [](CObjectView, const std::vector<memory::any>&) -> memory::any { return 101; });
         bad_ptr->implementMethod("adjust", noop);
-        bad_ptr->implementMethod("native_score", [](CObjectView, const std::vector<memory::any>&) -> memory::any { return 1.0; });
+        bad_ptr->implementMethod(
+            "native_score",
+            [](CObjectView, const std::vector<memory::any>&) -> memory::any { return 1.0; });
         auto v_ptr = publish(std::move(bad_ptr))->create();
         rejects([&] { dynamic_cast<CBehavior&>(*v_ptr).score(1); });
         rejects([&] { dynamic_cast<CBehavior&>(*v_ptr).nativeScore(1); });
@@ -191,10 +207,10 @@ static int run() {
         auto w_ptr = publish(std::move(wrong_ptr))->create();
         rejects([&] { dynamic_cast<CBehavior&>(*w_ptr).score(1); });
         auto throwing_ptr = definition("ThrowingDispatch");
-        throwing_ptr->implementMethod("score",
-                                   [](CObjectView, const std::vector<memory::any>&) -> memory::any {
-                                       throw std::runtime_error("callback failure");
-                                   });
+        throwing_ptr->implementMethod(
+            "score", [](CObjectView, const std::vector<memory::any>&) -> memory::any {
+                throw std::runtime_error("callback failure");
+            });
         auto t_ptr = publish(std::move(throwing_ptr))->create();
         try {
             dynamic_cast<CBehavior&>(*t_ptr).score(1);
@@ -207,8 +223,8 @@ static int run() {
         auto scripted_ptr = definition("EngineNeutralDispatch");
         scripted_ptr->implementMethod(
             "score",
-            [weak = std::weak_ptr(session_ptr)](CObjectView self,
-                                            const std::vector<memory::any>& args) -> memory::any {
+            [weak = std::weak_ptr(session_ptr)](
+                CObjectView self, const std::vector<memory::any>& args) -> memory::any {
                 auto engine_ptr = weak.lock();
                 if (!engine_ptr)
                     throw std::runtime_error("session expired");
@@ -221,13 +237,21 @@ static int run() {
                     },
                     m.returnType(), m.parameters(), args);
             });
-        scripted_ptr->implementMethod("native_score", [weak_ptr = std::weak_ptr(session_ptr)](CObjectView self, const std::vector<memory::any>& args) -> memory::any {
-            auto active_ptr = weak_ptr.lock();
-            if (!active_ptr) throw std::runtime_error("session expired");
-            return active_ptr->invokeCallable([](const scripting::Array& values) -> scripting::CValue {
-                return std::to_string(static_cast<int>(std::get<double>(values.at(0))) + 1) + ".";
-            }, self.read().classInfo().method("native_score"), args);
-        });
+        scripted_ptr->implementMethod(
+            "native_score",
+            [weak_ptr = std::weak_ptr(session_ptr)](
+                CObjectView self, const std::vector<memory::any>& args) -> memory::any {
+                auto active_ptr = weak_ptr.lock();
+                if (!active_ptr)
+                    throw std::runtime_error("session expired");
+                return active_ptr->invokeCallable(
+                    [](const scripting::Array& values) -> scripting::CValue {
+                        return std::to_string(static_cast<int>(std::get<double>(values.at(0))) +
+                                              1) +
+                               ".";
+                    },
+                    self.read().classInfo().method("native_score"), args);
+            });
         auto s_ptr = publish(std::move(scripted_ptr))->create();
         LO6RS_TEST_CHECK(dynamic_cast<CBehavior&>(*s_ptr).score(4) == 8);
         LO6RS_TEST_CHECK(dynamic_cast<CBehavior&>(*s_ptr).nativeScore(4) == 5);
@@ -242,10 +266,10 @@ static int run() {
         auto malformed =
             CClassInfo(CName{"Unpublished", "Unpublished"}, &CBehavior::staticClassInfo());
         malformed.addMethod(CName{"reference", "Reference"}, &CBehavior::reference,
-                             integer_type<int>());
+                            integer_type<int>());
         rejects([&] { malformed.markRuntimeExtensible("reference"); });
         malformed.addMethod(CName{"reference_argument", "Reference argument"},
-                             &CBehavior::referenceArgument, void_type(), integer_type<int>());
+                            &CBehavior::referenceArgument, void_type(), integer_type<int>());
         rejects([&] { malformed.markRuntimeExtensible("reference_argument"); });
         rejects([&] { malformed.markRuntimeExtensible("missing"); });
         // Direct C++ registration uses the same strongly typed policies as
@@ -264,7 +288,8 @@ static int run() {
         rejects([&] { unpublished_ptr->implementMethod("score", noop); });
         rejects([&] { builder_ptr->markRuntimeExtensible("score"); });
         rejects([&] {
-            builder_ptr->addMethod(CName{"late", "Late"}, &CBehavior::ordinary, integer_type<int>());
+            builder_ptr->addMethod(CName{"late", "Late"}, &CBehavior::ordinary,
+                                   integer_type<int>());
         });
         metadata::CSnapshot snapshot;
         bool found_bool = false;
@@ -272,8 +297,9 @@ static int run() {
             if (cls_ptr->m_programmatic == "Behavior")
                 for (const auto* method_ptr : cls_ptr->m_children)
                     if (method_ptr->m_programmatic == "score")
-                        found_bool = std::find(method_ptr->m_details.begin(), method_ptr->m_details.end(),
-                                          "runtime override: required") != method_ptr->m_details.end();
+                        found_bool =
+                            std::find(method_ptr->m_details.begin(), method_ptr->m_details.end(),
+                                      "runtime override: required") != method_ptr->m_details.end();
         LO6RS_TEST_CHECK(found_bool);
         std::cerr << "runtime dispatch: assertions complete; destroying local values\n";
         return 0;

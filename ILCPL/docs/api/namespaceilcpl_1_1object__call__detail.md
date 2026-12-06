@@ -6,28 +6,29 @@
 
 Kind: namespace
 
-Source: [`include/ilcpl/native_function.hpp:173`](../../include/ilcpl/native_function.hpp#L173)
+Source: [`include/ilcpl/native_function.hpp:201`](../../include/ilcpl/native_function.hpp#L201)
 
 
 ## Related declarations
 
-- Class: [`ilcpl::object_call_detail::Argument`](structilcpl_1_1object__call__detail_1_1_argument.md)
-- Class: [`ilcpl::object_call_detail::ConstructorBinding`](structilcpl_1_1object__call__detail_1_1_constructor_binding.md)
-- Class: [`ilcpl::object_call_detail::FreeFunctionBinding`](structilcpl_1_1object__call__detail_1_1_free_function_binding.md)
-- Class: [`ilcpl::object_call_detail::FunctionBinding`](structilcpl_1_1object__call__detail_1_1_function_binding.md)
-- Class: [`ilcpl::object_call_detail::FunctionBinding< Function, Lifetime, R(*)(Args...) noexcept >`](structilcpl_1_1object__call__detail_1_1_function_binding_3_01_function_00_01_lifetime_00_01_r_079d7f2f4c93f3a82f47146ff8616aa920.md)
-- Class: [`ilcpl::object_call_detail::FunctionBinding< Function, Lifetime, R(*)(Args...)>`](structilcpl_1_1object__call__detail_1_1_function_binding_3_01_function_00_01_lifetime_00_01_r_07_5_08_07_args_8_8_8_08_4.md)
-- Class: [`ilcpl::object_call_detail::MethodBinding`](structilcpl_1_1object__call__detail_1_1_method_binding.md)
-- Class: [`ilcpl::object_call_detail::MethodTraits`](structilcpl_1_1object__call__detail_1_1_method_traits.md)
-- Class: [`ilcpl::object_call_detail::MethodTraits< Method, Lifetime, R(C::*)(Args...) const >`](structilcpl_1_1object__call__detail_1_1_method_traits_3_01_method_00_01_lifetime_00_01_r_07_c_1_1513d3717e73eabba7f6b4998e6c2148.md)
-- Class: [`ilcpl::object_call_detail::MethodTraits< Method, Lifetime, R(C::*)(Args...) const noexcept >`](structilcpl_1_1object__call__detail_1_1_method_traits_3_01_method_00_01_lifetime_00_01_r_07_c_1_9eb81230c23497c08fbf9e37236c3665.md)
-- Class: [`ilcpl::object_call_detail::MethodTraits< Method, Lifetime, R(C::*)(Args...) noexcept >`](structilcpl_1_1object__call__detail_1_1_method_traits_3_01_method_00_01_lifetime_00_01_r_07_c_1_c88f4fda962490ad9046cabf51629f08.md)
-- Class: [`ilcpl::object_call_detail::MethodTraits< Method, Lifetime, R(C::*)(Args...)>`](structilcpl_1_1object__call__detail_1_1_method_traits_3_01_method_00_01_lifetime_00_01_r_07_c_1_1_5_08_07_args_8_8_8_08_4.md)
-- Class: [`ilcpl::object_call_detail::SharedReturn`](structilcpl_1_1object__call__detail_1_1_shared_return.md)
-- Class: [`ilcpl::object_call_detail::SharedReturn< std::shared_ptr< T > >`](structilcpl_1_1object__call__detail_1_1_shared_return_3_01std_1_1shared__ptr_3_01_t_01_4_01_4.md)
-- Class: [`ilcpl::object_call_detail::Signature`](structilcpl_1_1object__call__detail_1_1_signature.md)
-- Class: [`ilcpl::object_call_detail::UniqueReturn`](structilcpl_1_1object__call__detail_1_1_unique_return.md)
-- Class: [`ilcpl::object_call_detail::UniqueReturn< std::unique_ptr< T, D > >`](structilcpl_1_1object__call__detail_1_1_unique_return_3_01std_1_1unique__ptr_3_01_t_00_01_d_01_4_01_4.md)
+- Class: [`ilcpl::object_call_detail::CArgument`](structilcpl_1_1object__call__detail_1_1_c_argument.md)
+- Class: [`ilcpl::object_call_detail::CArgument< std::shared_ptr< T > >`](structilcpl_1_1object__call__detail_1_1_c_argument_3_01std_1_1shared__ptr_3_01_t_01_4_01_4.md)
+- Class: [`ilcpl::object_call_detail::CConstructorBinding`](structilcpl_1_1object__call__detail_1_1_c_constructor_binding.md)
+- Class: [`ilcpl::object_call_detail::CFreeFunctionBinding`](structilcpl_1_1object__call__detail_1_1_c_free_function_binding.md)
+- Class: [`ilcpl::object_call_detail::CFunctionBinding`](structilcpl_1_1object__call__detail_1_1_c_function_binding.md)
+- Class: [`ilcpl::object_call_detail::CFunctionBinding< Function, Lifetime, R(*)(Args...) noexcept >`](structilcpl_1_1object__call__detail_1_1_c_function_binding_3_01_function_00_01_lifetime_00_01_r_b59ff9e99b5c63d57dd48ec244949804.md)
+- Class: [`ilcpl::object_call_detail::CFunctionBinding< Function, Lifetime, R(*)(Args...)>`](structilcpl_1_1object__call__detail_1_1_c_function_binding_3_01_function_00_01_lifetime_00_01_r_07_5_08_07_args_8_8_8_08_4.md)
+- Class: [`ilcpl::object_call_detail::CMethodBinding`](structilcpl_1_1object__call__detail_1_1_c_method_binding.md)
+- Class: [`ilcpl::object_call_detail::CMethodTraits`](structilcpl_1_1object__call__detail_1_1_c_method_traits.md)
+- Class: [`ilcpl::object_call_detail::CMethodTraits< Method, Lifetime, R(C::*)(Args...) const >`](structilcpl_1_1object__call__detail_1_1_c_method_traits_3_01_method_00_01_lifetime_00_01_r_07_c_aab80ffac55b0c8ccef92f03df109eb5.md)
+- Class: [`ilcpl::object_call_detail::CMethodTraits< Method, Lifetime, R(C::*)(Args...) const noexcept >`](structilcpl_1_1object__call__detail_1_1_c_method_traits_3_01_method_00_01_lifetime_00_01_r_07_c_a9536896901e912ff3c6b9284740601d.md)
+- Class: [`ilcpl::object_call_detail::CMethodTraits< Method, Lifetime, R(C::*)(Args...) noexcept >`](structilcpl_1_1object__call__detail_1_1_c_method_traits_3_01_method_00_01_lifetime_00_01_r_07_c_b5d53b4c5c8074ac130a1c1d93823f64.md)
+- Class: [`ilcpl::object_call_detail::CMethodTraits< Method, Lifetime, R(C::*)(Args...)>`](structilcpl_1_1object__call__detail_1_1_c_method_traits_3_01_method_00_01_lifetime_00_01_r_07_c_1_1_5_08_07_args_8_8_8_08_4.md)
+- Class: [`ilcpl::object_call_detail::CSharedReturn`](structilcpl_1_1object__call__detail_1_1_c_shared_return.md)
+- Class: [`ilcpl::object_call_detail::CSharedReturn< std::shared_ptr< T > >`](structilcpl_1_1object__call__detail_1_1_c_shared_return_3_01std_1_1shared__ptr_3_01_t_01_4_01_4.md)
+- Class: [`ilcpl::object_call_detail::CSignature`](structilcpl_1_1object__call__detail_1_1_c_signature.md)
+- Class: [`ilcpl::object_call_detail::CUniqueReturn`](structilcpl_1_1object__call__detail_1_1_c_unique_return.md)
+- Class: [`ilcpl::object_call_detail::CUniqueReturn< std::unique_ptr< T, D > >`](structilcpl_1_1object__call__detail_1_1_c_unique_return_3_01std_1_1unique__ptr_3_01_t_00_01_d_01_4_01_4.md)
 
 ## Members
 
@@ -41,95 +42,95 @@ using ilcpl::object_call_detail::ReturnTarget =
 std::remove_reference_t<std::conditional_t<std::is_pointer_v<R>, std::remove_pointer_t<R>, R>>
 ```
 
-Source: [`include/ilcpl/native_function.hpp:312`](../../include/ilcpl/native_function.hpp#L312)
+Source: [`include/ilcpl/native_function.hpp:380`](../../include/ilcpl/native_function.hpp#L380)
 
-<a name="namespaceilcpl_1_1object__call__detail_1a401b0683f2763dd4fb9bde48e8a0175f"></a>
+<a name="namespaceilcpl_1_1object__call__detail_1a286f0f0317a4b3257d25186886dc8359"></a>
 
-### indirect\_return
+### INDIRECT\_RETURN
 
 ```cpp
 template <class R>
-bool ilcpl::object_call_detail::indirect_return =
+bool ilcpl::object_call_detail::INDIRECT_RETURN =
 (std::is_pointer_v<R> || std::is_lvalue_reference_v<R>) && std::is_object_v<ReturnTarget<R>> &&
 !std::is_volatile_v<ReturnTarget<R>> && !std::is_array_v<ReturnTarget<R>>
 ```
 
-Source: [`include/ilcpl/native_function.hpp:315`](../../include/ilcpl/native_function.hpp#L315)
+Source: [`include/ilcpl/native_function.hpp:383`](../../include/ilcpl/native_function.hpp#L383)
 
-<a name="namespaceilcpl_1_1object__call__detail_1aec32b22bb45ab85733f9dc2e6ce8cb3d"></a>
+<a name="namespaceilcpl_1_1object__call__detail_1a6792b150574943df070f3dd36ff02f60"></a>
 
-### owned\_class\_return
+### OWNED\_CLASS\_RETURN
 
 ```cpp
 template <class R>
-bool ilcpl::object_call_detail::owned_class_return =
+bool ilcpl::object_call_detail::OWNED_CLASS_RETURN =
 std::is_class_v<R> && !std::is_const_v<R> && std::is_move_constructible_v<R> &&
-(!UniqueReturn<R>::unique || UniqueReturn<R>::supported) &&
-(!SharedReturn<R>::shared || SharedReturn<R>::supported)
+(!CUniqueReturn<R>::UNIQUE || CUniqueReturn<R>::SUPPORTED) &&
+(!CSharedReturn<R>::SHARED || CSharedReturn<R>::SUPPORTED)
 ```
 
-Source: [`include/ilcpl/native_function.hpp:362`](../../include/ilcpl/native_function.hpp#L362)
+Source: [`include/ilcpl/native_function.hpp:430`](../../include/ilcpl/native_function.hpp#L430)
 
-<a name="namespaceilcpl_1_1object__call__detail_1a7f545ba189ac5c90e3c2d8ae1d55d203"></a>
+<a name="namespaceilcpl_1_1object__call__detail_1afefa42790cd4c8fdd99a5dd59f15d27e"></a>
 
 ### failure
 
 ```cpp
-InvocationResult ilcpl::object_call_detail::failure(InvocationError error)
+CInvocationResult ilcpl::object_call_detail::failure(InvocationError error)
 ```
 
-Source: [`include/ilcpl/native_function.hpp:260`](../../include/ilcpl/native_function.hpp#L260)
+Source: [`include/ilcpl/native_function.hpp:328`](../../include/ilcpl/native_function.hpp#L328)
 
-<a name="namespaceilcpl_1_1object__call__detail_1a9351a9dfb69348d23d73e39bbba222a4"></a>
+<a name="namespaceilcpl_1_1object__call__detail_1a460d8790271863f8fa0173e36e0e9d65"></a>
 
 ### call
 
 ```cpp
 template <class... Args, class Callable, std::size_t... I>
-InvocationResult ilcpl::object_call_detail::call(Callable &&callable, std::span< const BoundaryValue > values, ConversionPolicy policy, std::index_sequence< I... >)
+CInvocationResult ilcpl::object_call_detail::call(Callable &&callable, std::span< const BoundaryValue > values, CConversionPolicy policy, std::index_sequence< I... >)
 ```
 
-Source: [`include/ilcpl/native_function.hpp:267`](../../include/ilcpl/native_function.hpp#L267)
+Source: [`include/ilcpl/native_function.hpp:335`](../../include/ilcpl/native_function.hpp#L335)
 
-<a name="namespaceilcpl_1_1object__call__detail_1aba984a3e764813d5eaea2badb666f875"></a>
+<a name="namespaceilcpl_1_1object__call__detail_1aa090ade508836b6d22ee76c4f1d2bb49"></a>
 
 ### invoke
 
 ```cpp
 template <class... Args, class Callable>
-InvocationResult ilcpl::object_call_detail::invoke(ObjectRegistry &objects, Callable &&callable, std::span< const BoundaryValue > values, ConversionPolicy policy)
+CInvocationResult ilcpl::object_call_detail::invoke(CObjectRegistry &objects, Callable &&callable, std::span< const BoundaryValue > values, CConversionPolicy policy)
 ```
 
-Source: [`include/ilcpl/native_function.hpp:287`](../../include/ilcpl/native_function.hpp#L287)
+Source: [`include/ilcpl/native_function.hpp:355`](../../include/ilcpl/native_function.hpp#L355)
 
-<a name="namespaceilcpl_1_1object__call__detail_1a90c1fcdc94181eb973b27bc9707d5a22"></a>
+<a name="namespaceilcpl_1_1object__call__detail_1a80d36ca7e4e1471a24411c15dfd1ac1e"></a>
 
 ### handle\_result
 
 ```cpp
-InvocationResult ilcpl::object_call_detail::handle_result(ObjectHandle handle)
+CInvocationResult ilcpl::object_call_detail::handle_result(CObjectHandle handle)
 ```
 
-Source: [`include/ilcpl/native_function.hpp:305`](../../include/ilcpl/native_function.hpp#L305)
+Source: [`include/ilcpl/native_function.hpp:373`](../../include/ilcpl/native_function.hpp#L373)
 
-<a name="namespaceilcpl_1_1object__call__detail_1af73e55c8bb03e527fd48d17be57226f8"></a>
+<a name="namespaceilcpl_1_1object__call__detail_1af40591e7960eb991eb770adbecd9cecd"></a>
 
 ### reference\_result
 
 ```cpp
 template <class R, ReturnLifetime Lifetime>
-InvocationResult ilcpl::object_call_detail::reference_result(ObjectRegistry &objects, R value, const ObjectHandle &receiver={})
+CInvocationResult ilcpl::object_call_detail::reference_result(CObjectRegistry &objects, R value, const CObjectHandle &receiver={})
 ```
 
-Source: [`include/ilcpl/native_function.hpp:320`](../../include/ilcpl/native_function.hpp#L320)
+Source: [`include/ilcpl/native_function.hpp:388`](../../include/ilcpl/native_function.hpp#L388)
 
-<a name="namespaceilcpl_1_1object__call__detail_1ac6f5e45d52f5968d5b3ed895f4a1d824"></a>
+<a name="namespaceilcpl_1_1object__call__detail_1a8087f3d7ea669acb64a637f3190e6259"></a>
 
 ### owned\_result
 
 ```cpp
 template <class R>
-InvocationResult ilcpl::object_call_detail::owned_result(ObjectRegistry &objects, R value)
+CInvocationResult ilcpl::object_call_detail::owned_result(CObjectRegistry &objects, R value)
 ```
 
-Source: [`include/ilcpl/native_function.hpp:367`](../../include/ilcpl/native_function.hpp#L367)
+Source: [`include/ilcpl/native_function.hpp:435`](../../include/ilcpl/native_function.hpp#L435)

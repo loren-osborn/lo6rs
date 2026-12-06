@@ -3,12 +3,12 @@
 using namespace lo6rs;
 using namespace lo6rs::resources;
 using namespace lo6rs::serialization;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define LO6RS_TEST_THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                     \
     do {                                                                                           \
         bool caught_bool = false;                                                                  \
         try {                                                                                      \
@@ -16,7 +16,7 @@ using namespace lo6rs::serialization;
         } catch (const std::exception&) {                                                          \
             caught_bool = true;                                                                    \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught_bool);                                                                        \
+        LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
 struct CTag {
     using Dependencies = CDependencies<>;
@@ -34,7 +34,8 @@ struct CModel : CObject {
     }
     LO6RS_DECLARE_CLASS(CModel, CObject);
 };
-LO6RS_BEGIN_CLASS_NAMED(CModel, "Model", "Identity Model") LO6RS_RESOURCE_PROPERTY_NAMED(m_resource, "resource", "Resource");
+LO6RS_BEGIN_CLASS_NAMED(CModel, "Model", "Identity Model")
+LO6RS_RESOURCE_PROPERTY_NAMED(m_resource, "resource", "Resource");
 LO6RS_END_CLASS()
 template <class F> void check_canonical_codec(int index) {
     Ref ref(index);
@@ -83,7 +84,7 @@ int main() {
             // A different name means a new entry, not mutation of the old identity.
             auto renamed = original.append({"replacement", "Replacement"}, load);
             LO6RS_TEST_CHECK(renamed != old && model.m_resource.index() == old &&
-                  original.itemName(old).m_programmatic == "original");
+                             original.itemName(old).m_programmatic == "original");
             LO6RS_TEST_THROWS(original.erase(old));
             {
                 editor::CSession edit;
@@ -103,7 +104,8 @@ int main() {
             auto revived =
                 original.append({"new_alias", "Original"}, [] { return std::make_unique<int>(7); });
             LO6RS_TEST_CHECK(revived == old && original.extent() == extent);
-            LO6RS_TEST_CHECK(original.validId(old) && original.count(old) == 0 && !original.resident(old));
+            LO6RS_TEST_CHECK(original.validId(old) && original.count(old) == 0 &&
+                             !original.resident(old));
             LO6RS_TEST_CHECK(original.findId("Original", true) == old);
             LO6RS_TEST_CHECK(original.findId("new_alias") == old);
             LO6RS_TEST_THROWS(original.findId("original"));
@@ -146,8 +148,8 @@ int main() {
                 std::istringstream s(files[n++]);
                 read_object(s, model, *f_ptr);
                 LO6RS_TEST_CHECK(model.m_resource.index() == original &&
-                      model.m_resource.name().m_human == "Original" && reopened.count(original) == 1 &&
-                      loads == 0);
+                                 model.m_resource.name().m_human == "Original" &&
+                                 reopened.count(original) == 1 && loads == 0);
             }
             LO6RS_TEST_CHECK(reopened.count(original) == 0);
             reopened.erase(original);

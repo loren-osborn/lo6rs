@@ -18,26 +18,26 @@ Owns values at stable slots; deleting a value never recycles its index.
 ## Related declarations
 
 - Base class: [`lo6rs::CListBase`](classlo6rs_1_1_c_list_base.md)
-- Class: [`lo6rs::CList::Entry`](structlo6rs_1_1_c_list_1_1_entry.md)
+- Class: [`lo6rs::CList::CEntry`](structlo6rs_1_1_c_list_1_1_c_entry.md)
 
 ## Members
 
-<a name="classlo6rs_1_1_c_list_1a7d9a5aa8a72daf41186d485c32989612"></a>
+<a name="classlo6rs_1_1_c_list_1a5cacc1e8802b4fa256d3baa0e41c4888"></a>
 
-### index\_type
+### IndexType
 
 ```cpp
-using lo6rs::CList< T, Tag >::index_type = ListIndex<Tag>
+using lo6rs::CList< T, Tag >::IndexType = CListIndex<Tag>
 ```
 
 Source: [`include/lo6rs/lists/value_list.hpp:28`](../../include/lo6rs/lists/value_list.hpp#L28)
 
-<a name="classlo6rs_1_1_c_list_1aadeb49b97960adcd669fc97fbad0287d"></a>
+<a name="classlo6rs_1_1_c_list_1a7b7f2135713307b43e475e0953cace0f"></a>
 
 ### CList
 
 ```cpp
-lo6rs::CList< T, Tag >::CList(Name n, TypedType< T > element=value_type< T >(), bool generic_edits=true)
+lo6rs::CList< T, Tag >::CList(CName n, TypedType< T > element=value_type< T >(), bool generic_edits_bool=true)
 ```
 
 Source: [`include/lo6rs/lists/value_list.hpp:29`](../../include/lo6rs/lists/value_list.hpp#L29)
@@ -50,7 +50,7 @@ Source: [`include/lo6rs/lists/value_list.hpp:29`](../../include/lo6rs/lists/valu
 std::size_t lo6rs::CList< T, Tag >::size() const noexcept override
 ```
 
-Source: [`include/lo6rs/lists/value_list.hpp:34`](../../include/lo6rs/lists/value_list.hpp#L34)
+Source: [`include/lo6rs/lists/value_list.hpp:35`](../../include/lo6rs/lists/value_list.hpp#L35)
 
 <a name="classlo6rs_1_1_c_list_1ad7be1b0ba50c3a5d6d17aaf4dedd5f88"></a>
 
@@ -60,107 +60,107 @@ Source: [`include/lo6rs/lists/value_list.hpp:34`](../../include/lo6rs/lists/valu
 std::vector< std::int32_t > lo6rs::CList< T, Tag >::ids() const override
 ```
 
-Source: [`include/lo6rs/lists/value_list.hpp:37`](../../include/lo6rs/lists/value_list.hpp#L37)
+Source: [`include/lo6rs/lists/value_list.hpp:38`](../../include/lo6rs/lists/value_list.hpp#L38)
 
-<a name="classlo6rs_1_1_c_list_1a3181fe2254e3236370b142870bc9c3cf"></a>
+<a name="classlo6rs_1_1_c_list_1aa3a8e0d781caa526af85e7738fbc3fd8"></a>
 
-### valid\_id
+### validId
 
 ```cpp
-bool lo6rs::CList< T, Tag >::valid_id(std::int32_t i) const noexcept override
+bool lo6rs::CList< T, Tag >::validId(std::int32_t i) const noexcept override
 ```
 
-Source: [`include/lo6rs/lists/value_list.hpp:44`](../../include/lo6rs/lists/value_list.hpp#L44)
+Source: [`include/lo6rs/lists/value_list.hpp:45`](../../include/lo6rs/lists/value_list.hpp#L45)
 
-<a name="classlo6rs_1_1_c_list_1a9943fbab694967bf70ca5f7e23c7e976"></a>
+<a name="classlo6rs_1_1_c_list_1aa5b344671e3b0d9bb94ab97ab132fb91"></a>
 
 ### valid
 
 ```cpp
-bool lo6rs::CList< T, Tag >::valid(index_type i) const noexcept
+bool lo6rs::CList< T, Tag >::valid(IndexType i) const noexcept
 ```
 
-Source: [`include/lo6rs/lists/value_list.hpp:48`](../../include/lo6rs/lists/value_list.hpp#L48)
+Source: [`include/lo6rs/lists/value_list.hpp:49`](../../include/lo6rs/lists/value_list.hpp#L49)
 
-<a name="classlo6rs_1_1_c_list_1a17644ef8ab0dd1be9f4c3d5e513deba9"></a>
+<a name="classlo6rs_1_1_c_list_1a37127ab480a170df11b496dbfc6ceba9"></a>
 
-### item\_name
+### itemName
 
 ```cpp
-const Name & lo6rs::CList< T, Tag >::item_name(std::int32_t i) const override
+const CName & lo6rs::CList< T, Tag >::itemName(std::int32_t i) const override
 ```
 
-Source: [`include/lo6rs/lists/value_list.hpp:51`](../../include/lo6rs/lists/value_list.hpp#L51)
+Source: [`include/lo6rs/lists/value_list.hpp:52`](../../include/lo6rs/lists/value_list.hpp#L52)
 
-<a name="classlo6rs_1_1_c_list_1a3e5896d0dae8938f97132481de8f43c1"></a>
+<a name="classlo6rs_1_1_c_list_1adf899c8e860c9a2f7ce342819b64112a"></a>
 
-### item\_address
+### itemAddress
 
 ```cpp
-const void * lo6rs::CList< T, Tag >::item_address(std::int32_t i) const override
+const void * lo6rs::CList< T, Tag >::itemAddress(std::int32_t i) const override
 ```
 
-Source: [`include/lo6rs/lists/value_list.hpp:54`](../../include/lo6rs/lists/value_list.hpp#L54)
+Source: [`include/lo6rs/lists/value_list.hpp:55`](../../include/lo6rs/lists/value_list.hpp#L55)
 
-<a name="classlo6rs_1_1_c_list_1a9a7b08b41a9c81f940cf1e155af599ca"></a>
+<a name="classlo6rs_1_1_c_list_1a74004130045ffff7ad63694000dca0aa"></a>
 
-### element\_type
+### elementType
 
 ```cpp
-const CType & lo6rs::CList< T, Tag >::element_type() const noexcept override
+const CType & lo6rs::CList< T, Tag >::elementType() const noexcept override
 ```
 
-Source: [`include/lo6rs/lists/value_list.hpp:57`](../../include/lo6rs/lists/value_list.hpp#L57)
+Source: [`include/lo6rs/lists/value_list.hpp:58`](../../include/lo6rs/lists/value_list.hpp#L58)
 
-<a name="classlo6rs_1_1_c_list_1af116a327ce7b369aad01d9f74752c3dc"></a>
+<a name="classlo6rs_1_1_c_list_1a70f4682b8acbabc6e19a864b9631a7e7"></a>
 
 ### at
 
 ```cpp
-const T & lo6rs::CList< T, Tag >::at(index_type i) const
+const T & lo6rs::CList< T, Tag >::at(IndexType i) const
 ```
 
-Source: [`include/lo6rs/lists/value_list.hpp:60`](../../include/lo6rs/lists/value_list.hpp#L60)
+Source: [`include/lo6rs/lists/value_list.hpp:61`](../../include/lo6rs/lists/value_list.hpp#L61)
 
-<a name="classlo6rs_1_1_c_list_1a78e452ebe662855b715ed716070c695a"></a>
+<a name="classlo6rs_1_1_c_list_1a59e40ae9b4c32f47f7f08b1ea93cf6f5"></a>
 
 ### at
 
 ```cpp
-T & lo6rs::CList< T, Tag >::at(index_type i)
+T & lo6rs::CList< T, Tag >::at(IndexType i)
 ```
 
-Source: [`include/lo6rs/lists/value_list.hpp:63`](../../include/lo6rs/lists/value_list.hpp#L63)
+Source: [`include/lo6rs/lists/value_list.hpp:64`](../../include/lo6rs/lists/value_list.hpp#L64)
 
-<a name="classlo6rs_1_1_c_list_1a710360aff29ce8b47bfd56b7d5125625"></a>
+<a name="classlo6rs_1_1_c_list_1aa4eb4371d66c20762f18af7d35a6c09c"></a>
 
-### find\_id
+### findId
 
 ```cpp
-std::int32_t lo6rs::CList< T, Tag >::find_id(std::string_view n, bool human=false) const override
+std::int32_t lo6rs::CList< T, Tag >::findId(std::string_view n, bool human_bool=false) const override
 ```
 
-Source: [`include/lo6rs/lists/value_list.hpp:66`](../../include/lo6rs/lists/value_list.hpp#L66)
+Source: [`include/lo6rs/lists/value_list.hpp:67`](../../include/lo6rs/lists/value_list.hpp#L67)
 
-<a name="classlo6rs_1_1_c_list_1ab4f92b592cc5cfe6370cffd291a29924"></a>
+<a name="classlo6rs_1_1_c_list_1ad78ee215812488f7456c26651de75506"></a>
 
 ### find
 
 ```cpp
-index_type lo6rs::CList< T, Tag >::find(std::string_view n) const
+IndexType lo6rs::CList< T, Tag >::find(std::string_view n) const
 ```
 
-Source: [`include/lo6rs/lists/value_list.hpp:75`](../../include/lo6rs/lists/value_list.hpp#L75)
+Source: [`include/lo6rs/lists/value_list.hpp:76`](../../include/lo6rs/lists/value_list.hpp#L76)
 
-<a name="classlo6rs_1_1_c_list_1aec0a64c0f9a875c75f983de0fbec0b01"></a>
+<a name="classlo6rs_1_1_c_list_1a7f050c2f726df7c7c83ba2146d6d38cd"></a>
 
 ### insert
 
 ```cpp
-index_type lo6rs::CList< T, Tag >::insert(Name n, T value)
+IndexType lo6rs::CList< T, Tag >::insert(CName n, T value)
 ```
 
-Source: [`include/lo6rs/lists/value_list.hpp:78`](../../include/lo6rs/lists/value_list.hpp#L78)
+Source: [`include/lo6rs/lists/value_list.hpp:79`](../../include/lo6rs/lists/value_list.hpp#L79)
 
 <a name="classlo6rs_1_1_c_list_1a3730dd86b2fddff44e434757edfed2a4"></a>
 
@@ -170,44 +170,44 @@ Source: [`include/lo6rs/lists/value_list.hpp:78`](../../include/lo6rs/lists/valu
 bool lo6rs::CList< T, Tag >::editable() const noexcept override
 ```
 
-Source: [`include/lo6rs/lists/value_list.hpp:92`](../../include/lo6rs/lists/value_list.hpp#L92)
+Source: [`include/lo6rs/lists/value_list.hpp:93`](../../include/lo6rs/lists/value_list.hpp#L93)
 
-<a name="classlo6rs_1_1_c_list_1a577f2ffd7b8729174a2c0a3beccf6718"></a>
+<a name="classlo6rs_1_1_c_list_1ad231bd739dfd14d57157cb66a33ecad8"></a>
 
-### insert\_value
-
-```cpp
-std::int32_t lo6rs::CList< T, Tag >::insert_value(Name n, const memory::any &v) override
-```
-
-Source: [`include/lo6rs/lists/value_list.hpp:95`](../../include/lo6rs/lists/value_list.hpp#L95)
-
-<a name="classlo6rs_1_1_c_list_1a2d6e2a9e1941c4fe9230e8ea5b367ae7"></a>
-
-### assign\_item
+### insertValue
 
 ```cpp
-void lo6rs::CList< T, Tag >::assign_item(std::int32_t id, const memory::any &v) override
+std::int32_t lo6rs::CList< T, Tag >::insertValue(CName n, const memory::any &v) override
 ```
 
-Source: [`include/lo6rs/lists/value_list.hpp:103`](../../include/lo6rs/lists/value_list.hpp#L103)
+Source: [`include/lo6rs/lists/value_list.hpp:96`](../../include/lo6rs/lists/value_list.hpp#L96)
 
-<a name="classlo6rs_1_1_c_list_1ae2dca5981bf3b997ea65490bc57570a1"></a>
+<a name="classlo6rs_1_1_c_list_1a2e2c71e172f9b714e36a09360b7ac2d6"></a>
 
-### erase\_id
+### assignItem
 
 ```cpp
-void lo6rs::CList< T, Tag >::erase_id(std::int32_t id) override
+void lo6rs::CList< T, Tag >::assignItem(std::int32_t id, const memory::any &v) override
 ```
 
-Source: [`include/lo6rs/lists/value_list.hpp:108`](../../include/lo6rs/lists/value_list.hpp#L108)
+Source: [`include/lo6rs/lists/value_list.hpp:104`](../../include/lo6rs/lists/value_list.hpp#L104)
 
-<a name="classlo6rs_1_1_c_list_1a40d9b4b3a2591bdd0e2225a8d7297a5f"></a>
+<a name="classlo6rs_1_1_c_list_1ad132fd1f81cf776e167b7484327f30f4"></a>
+
+### eraseId
+
+```cpp
+void lo6rs::CList< T, Tag >::eraseId(std::int32_t id) override
+```
+
+Source: [`include/lo6rs/lists/value_list.hpp:109`](../../include/lo6rs/lists/value_list.hpp#L109)
+
+<a name="classlo6rs_1_1_c_list_1a748f6d5dda6a1bcf0f6f3af73e06efa2"></a>
 
 ### erase
 
 ```cpp
-void lo6rs::CList< T, Tag >::erase(index_type i)
+void lo6rs::CList< T, Tag >::erase(IndexType i)
 ```
 
-Source: [`include/lo6rs/lists/value_list.hpp:113`](../../include/lo6rs/lists/value_list.hpp#L113)
+Source: [`include/lo6rs/lists/value_list.hpp:114`](../../include/lo6rs/lists/value_list.hpp#L114)

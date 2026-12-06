@@ -3,20 +3,20 @@
 #include <sstream>
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define LO6RS_TEST_THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                     \
     do {                                                                                           \
-        bool caught_bool = false;                                                                       \
+        bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
-        } catch (const CError&) {                                                                   \
-            caught_bool = true;                                                                         \
+        } catch (const CError&) {                                                                  \
+            caught_bool = true;                                                                    \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught_bool);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
 struct CProfileNode : CObject {
     std::string m_label = "a;[b]{c}";
@@ -27,7 +27,7 @@ struct CProfileNode : CObject {
 LO6RS_BEGIN_CLASS_NAMED(CProfileNode, "ProfileNode", "ProfileNode")
 LO6RS_PROPERTY_NAMED(m_label, "label", "Label", string_type());
 LO6RS_PROPERTY_NAMED(m_numbers, "numbers", "Numbers",
-               sequence_type<std::vector<int>>(sequence_type<int>(integer_type<int>())));
+                     sequence_type<std::vector<int>>(sequence_type<int>(integer_type<int>())));
 LO6RS_PROPERTY_NAMED(m_pLink, "link", "Link", object_pointer_type<CProfileNode>());
 LO6RS_END_CLASS()
 struct COtherProfile : CObject {
@@ -45,18 +45,21 @@ static void defaults() {
         f_ptr->writeGraph(out, a);
         auto graph = f_ptr->readGraphStrict(out);
         auto& r = dynamic_cast<CProfileNode&>(graph.root());
-        LO6RS_TEST_CHECK(r.m_label == a.m_label && r.m_numbers == a.m_numbers && r.m_pLink->m_pLink == &r);
+        LO6RS_TEST_CHECK(r.m_label == a.m_label && r.m_numbers == a.m_numbers &&
+                         r.m_pLink->m_pLink == &r);
         std::stringstream old;
         if (f_ptr == &default_stream_binary())
             default_binary_format().writeGraph(old, a);
         else
-            write_graph(old, a, f_ptr == &default_stream_text() ? format<CText>() : format<CWire>());
+            write_graph(old, a,
+                        f_ptr == &default_stream_text() ? format<CText>() : format<CWire>());
         LO6RS_TEST_CHECK(out.str() == old.str());
         CProfileNode tree;
         std::stringstream bytes;
         f_ptr->writeTree(bytes, tree);
         auto result_ptr = std::dynamic_pointer_cast<CProfileNode>(f_ptr->readTreeStrict(bytes));
-        LO6RS_TEST_CHECK(result_ptr && result_ptr->m_numbers == tree.m_numbers && !result_ptr->m_pLink);
+        LO6RS_TEST_CHECK(result_ptr && result_ptr->m_numbers == tree.m_numbers &&
+                         !result_ptr->m_pLink);
     }
     CCompiledDocumentFormat packed(CDocumentConfiguration::packed());
     std::stringstream out, old;
@@ -86,8 +89,9 @@ static void forest_sections() {
     const CObject* duplicate[] = {&a, &a};
     const CObject* null_root[] = {nullptr};
     CCompiledDocumentFormat packed(CDocumentConfiguration::packed());
-    for (const auto* f_ptr : {&default_stream_text(), &default_stream_binary(), &default_stream_wire(),
-                          static_cast<const CCompiledDocumentFormat*>(&packed)}) {
+    for (const auto* f_ptr :
+         {&default_stream_text(), &default_stream_binary(), &default_stream_wire(),
+          static_cast<const CCompiledDocumentFormat*>(&packed)}) {
         auto bytes = f_ptr->encodeTreeSection(roots);
         CNonseekableInput source(bytes + "sentinel");
         std::istream in(&source);
@@ -125,8 +129,7 @@ static void forest_sections() {
     LO6RS_TEST_CHECK(at != std::string::npos);
     text.insert(at, "\"Future\" = 99;\n    ");
     std::istringstream in(text);
-    auto recovered =
-        default_stream_text().readTreeSectionPermissive<CProfileNode>(in, text.size());
+    auto recovered = default_stream_text().readTreeSectionPermissive<CProfileNode>(in, text.size());
     LO6RS_TEST_CHECK(recovered.size() == 2 && recovered[0]->genericProperties().size() == 1);
 }
 static void direct_objects() {
@@ -134,8 +137,9 @@ static void direct_objects() {
     a.m_label = "new";
     a.m_numbers = {{123}};
     CCompiledDocumentFormat packed(CDocumentConfiguration::packed());
-    for (const auto* f_ptr : {&default_stream_text(), &default_stream_binary(), &default_stream_wire(),
-                          static_cast<const CCompiledDocumentFormat*>(&packed)}) {
+    for (const auto* f_ptr :
+         {&default_stream_text(), &default_stream_binary(), &default_stream_wire(),
+          static_cast<const CCompiledDocumentFormat*>(&packed)}) {
         auto bytes = f_ptr->encodeObject(a);
         CProfileNode target;
         auto original = target.m_label;
@@ -148,13 +152,14 @@ static void direct_objects() {
         CNonseekableInput source(bytes + "sentinel");
         std::istream in(&source);
         f_ptr->readObjectStrict(in, bytes.size(), target);
-        LO6RS_TEST_CHECK(target.m_label == a.m_label && target.m_numbers == a.m_numbers && in.peek() == 's');
+        LO6RS_TEST_CHECK(target.m_label == a.m_label && target.m_numbers == a.m_numbers &&
+                         in.peek() == 's');
         if (f_ptr != &default_stream_binary()) {
             std::ostringstream legacy;
             write_object(legacy, a,
                          f_ptr == &default_stream_text()   ? format<CText>()
                          : f_ptr == &default_stream_wire() ? format<CWire>()
-                                                       : format<CBinary>());
+                                                           : format<CBinary>());
             LO6RS_TEST_CHECK(legacy.str() == bytes);
         } else {
             std::istringstream wrong(bytes);
@@ -206,7 +211,8 @@ static void text_layout_and_recovery() {
     compact.writeGraph(saved, preserved);
     auto again = default_stream_text().readGraphPermissive<CProfileNode>(saved);
     LO6RS_TEST_CHECK(again.root().genericProperties().size() == 1 &&
-          again.root().genericProperties()[0] == preserved.root().genericProperties()[0]);
+                     again.root().genericProperties()[0] ==
+                         preserved.root().genericProperties()[0]);
     // A missing root class can also be reconstructed under an explicit base.
     CProfileNode leaf;
     std::stringstream known;
@@ -220,7 +226,7 @@ static void text_layout_and_recovery() {
     std::istringstream absent(missing);
     auto unknown_graph = compact.readGraphPermissive<CProfileNode>(absent, recovery);
     LO6RS_TEST_CHECK(dynamic_cast<CProfileNode*>(&unknown_graph.root()) &&
-          unknown_graph.root().genericData()->m_unknownClassName == "FutureNode");
+                     unknown_graph.root().genericData()->m_unknownClassName == "FutureNode");
     recovery.m_unknownClasses = UnknownClassPolicy::PRESERVE;
     std::stringstream reexport;
     compact.writeGraph(reexport, unknown_graph, recovery);
@@ -251,7 +257,8 @@ static void text_syntax() {
     LO6RS_TEST_CHECK(bytes.find("a;[b]{c}") != std::string::npos);
     auto graph = alternative.readGraphStrict(out);
     auto& root = dynamic_cast<CProfileNode&>(graph.root());
-    LO6RS_TEST_CHECK(root.m_pLink->m_pLink == &root && root.m_numbers == a.m_numbers && root.m_label == a.m_label);
+    LO6RS_TEST_CHECK(root.m_pLink->m_pLink == &root && root.m_numbers == a.m_numbers &&
+                     root.m_label == a.m_label);
     std::istringstream wrong(bytes);
     LO6RS_TEST_THROWS(default_stream_text().readGraphStrict(wrong));
     std::istringstream opaque(bytes);
@@ -279,9 +286,11 @@ static void graph_envelopes() {
     a.m_pLink = &b;
     b.m_pLink = &a;
     LO6RS_TEST_CHECK(table_graph_envelope()->bodyMode() == StreamGraphBodyMode::STREAMED);
-    LO6RS_TEST_CHECK(std::get<CStreamConfiguration>(CDocumentConfiguration::wire().m_profile).m_pGraphEnvelope ==
-          table_graph_envelope());
-    auto envelope_ptr = framed_graph_envelope(network_index32(), length_framed_field(varuint_index()));
+    LO6RS_TEST_CHECK(
+        std::get<CStreamConfiguration>(CDocumentConfiguration::wire().m_profile).m_pGraphEnvelope ==
+        table_graph_envelope());
+    auto envelope_ptr =
+        framed_graph_envelope(network_index32(), length_framed_field(varuint_index()));
     auto wire = CDocumentConfiguration::wire();
     std::get<CStreamConfiguration>(wire.m_profile).m_pGraphEnvelope = envelope_ptr;
     auto binary = CDocumentConfiguration::binary();
@@ -296,7 +305,8 @@ static void graph_envelopes() {
         auto bytes = out.str();
         auto graph = custom.readGraphStrict(out);
         auto& root = dynamic_cast<CProfileNode&>(graph.root());
-        LO6RS_TEST_CHECK(root.m_pLink && root.m_pLink->m_pLink == &root && root.m_numbers == a.m_numbers);
+        LO6RS_TEST_CHECK(root.m_pLink && root.m_pLink->m_pLink == &root &&
+                         root.m_numbers == a.m_numbers);
         for (std::size_t n = 0; n < bytes.size(); ++n) {
             std::istringstream truncated(bytes.substr(0, n));
             LO6RS_TEST_THROWS(custom.readGraphStrict(truncated));

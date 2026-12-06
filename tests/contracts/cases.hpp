@@ -64,7 +64,7 @@ template <class E, class Fn> void rejects(Fn&& fn) {
     throw std::runtime_error("expected exception was not thrown");
 }
 } // namespace contracts
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(std::string(__FILE__) + ":" + std::to_string(__LINE__) +      \
@@ -72,13 +72,13 @@ template <class E, class Fn> void rejects(Fn&& fn) {
     } while (false)
 #define LO6RS_TEST_REJECTS_AS(E, ...) ::contracts::rejects<E>([&] { (void)(__VA_ARGS__); })
 #define LO6RS_TEST_REJECTS(...) LO6RS_TEST_REJECTS_AS(std::exception, __VA_ARGS__)
-#define LO6RS_TEST_CASE(name, registration)                                                                                 \
+#define LO6RS_TEST_CASE(name, registration)                                                        \
     static void name();                                                                            \
-    static const ::contracts::CRegister registration(#name, &name);                                   \
+    static const ::contracts::CRegister registration(#name, &name);                                \
     static void name()
-#define LO6RS_TEST_FORMAT_CASE(name, CaseType, registration)                                                                          \
-    template <class F> struct CaseType {                                                               \
+#define LO6RS_TEST_FORMAT_CASE(name, CaseType, registration)                                       \
+    template <class F> struct CaseType {                                                           \
         static void run();                                                                         \
     };                                                                                             \
-    static const ::contracts::CRegisterFormats<CaseType> registration(#name);                             \
+    static const ::contracts::CRegisterFormats<CaseType> registration(#name);                      \
     template <class F> void CaseType<F>::run()

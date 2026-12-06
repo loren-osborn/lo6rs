@@ -81,7 +81,8 @@ struct CItem : CObject {
     int m_value = 7;
     LO6RS_DECLARE_CLASS(CItem, CObject);
 };
-LO6RS_BEGIN_CLASS_NAMED(CItem, "Item", "Item") LO6RS_PROPERTY_NAMED(m_value, "value", "Value", integer_type<int>(0, 10));
+LO6RS_BEGIN_CLASS_NAMED(CItem, "Item", "Item")
+LO6RS_PROPERTY_NAMED(m_value, "value", "Value", integer_type<int>(0, 10));
 LO6RS_END_CLASS()
 #ifdef CUSTOM_CONFIG
 struct CFormatSample : CObject {
@@ -93,7 +94,8 @@ struct CFormatSample : CObject {
 };
 LO6RS_BEGIN_CLASS_NAMED(CFormatSample, "FormatSample", "Format Sample")
 LO6RS_PROPERTY_NAMED(m_number, "number", "Number", integer_type<std::int32_t>());
-LO6RS_PROPERTY_NAMED(m_numbers, "numbers", "Numbers", sequence_type<std::int32_t>(integer_type<std::int32_t>()));
+LO6RS_PROPERTY_NAMED(m_numbers, "numbers", "Numbers",
+                     sequence_type<std::int32_t>(integer_type<std::int32_t>()));
 LO6RS_PROPERTY_NAMED(m_name, "name", "Name", string_type());
 LO6RS_PROPERTY_NAMED(m_bFlag, "flag", "Flag", boolean_type());
 LO6RS_END_CLASS()

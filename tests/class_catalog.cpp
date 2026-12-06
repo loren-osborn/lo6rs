@@ -2,12 +2,12 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::resources;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define LO6RS_TEST_THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                     \
     do {                                                                                           \
         bool caught_bool = false;                                                                  \
         try {                                                                                      \
@@ -15,7 +15,7 @@ using namespace lo6rs::resources;
         } catch (const std::exception&) {                                                          \
             caught_bool = true;                                                                    \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught_bool);                                                                        \
+        LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
 struct CParent : CObject {
     LO6RS_DECLARE_CLASS(CParent, CObject);
@@ -24,7 +24,8 @@ struct CChild : CParent {
     LO6RS_DECLARE_CLASS(CChild, CParent);
 };
 LO6RS_BEGIN_CLASS_NAMED(CChild, "Child", "Child")
-LO6RS_END_CLASS() LO6RS_BEGIN_CLASS_NAMED(CParent, "Parent", "Parent") LO6RS_END_CLASS() struct COtherTag {
+LO6RS_END_CLASS()
+LO6RS_BEGIN_CLASS_NAMED(CParent, "Parent", "Parent") LO6RS_END_CLASS() struct COtherTag {
     using Dependencies = CDependencies<CClassListTag>;
 };
 int main() {
@@ -59,7 +60,8 @@ int main() {
         LO6RS_TEST_CHECK(master.findId("lo6rs.classes") == 0 && master.findId("Other", true) == 1);
         LO6RS_TEST_CHECK(master.ids() == std::vector<std::int32_t>({0, 1}));
         LO6RS_TEST_CHECK(std::find(list_registry().begin(), list_registry().end(),
-                        static_cast<const CListBase*>(&master)) != list_registry().end());
+                                   static_cast<const CListBase*>(&master)) !=
+                         list_registry().end());
         other.preload(0);
         LO6RS_TEST_CHECK(master.purge() == 1 && list.resident(child));
         std::cout << "class catalog PASS\n";

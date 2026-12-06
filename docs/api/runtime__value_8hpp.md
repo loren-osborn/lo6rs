@@ -12,5 +12,5 @@ Independently allocated native values with type-directed lifetime management.
 
 ## Related declarations
 
-- Class: [`lo6rs::RuntimeValue`](classlo6rs_1_1_runtime_value.md)
+- Class: [`lo6rs::CRuntimeValue`](classlo6rs_1_1_c_runtime_value.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)

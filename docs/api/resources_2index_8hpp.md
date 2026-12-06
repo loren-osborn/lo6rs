@@ -12,7 +12,7 @@ Retaining typed index and transactional owner-aware assignment.
 
 ## Related declarations
 
-- Class: [`lo6rs::resources::SetResourceResult`](structlo6rs_1_1resources_1_1_set_resource_result.md)
-- Class: [`lo6rs::resources::ResourceIndex`](classlo6rs_1_1resources_1_1_resource_index.md)
+- Class: [`lo6rs::resources::CSetResourceResult`](structlo6rs_1_1resources_1_1_c_set_resource_result.md)
+- Class: [`lo6rs::resources::CResourceIndex`](classlo6rs_1_1resources_1_1_c_resource_index.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::resources`](namespacelo6rs_1_1resources.md)

@@ -19,7 +19,8 @@ class CDynamicPropertySchema {
 public:
     CDynamicPropertySchema(std::initializer_list<CDynamicPropertyType> types) {
         for (const auto& type : types) {
-            if (type.m_tag.empty() || !detail::valid_owned_value_layout(type.m_pType) || find(type.m_tag))
+            if (type.m_tag.empty() || !detail::valid_owned_value_layout(type.m_pType) ||
+                find(type.m_tag))
                 throw std::invalid_argument("invalid or duplicate dynamic type tag");
             m_types.push_back(type);
         }

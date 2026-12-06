@@ -30,7 +30,7 @@ struct CRecoveredMetadata {
 };
 using RecoveredMetadata = memory::Vector<CRecoveredMetadata>;
 inline const CMetadataValue* find_recovered_metadata(const RecoveredMetadata& entries,
-                                                    std::string_view key) noexcept {
+                                                     std::string_view key) noexcept {
     for (auto& entry : entries)
         if (entry.m_source.m_key == key && entry.m_validated)
             return &*entry.m_validated;
@@ -71,8 +71,8 @@ struct CUnknownClass {
                   memory::Vector<memory::String> missing, RecoveredMetadata captured = {})
         : m_pDefinitions(std::move(properties_ptr)), m_missingRequiredMetadata(std::move(missing)),
           m_metadata(std::move(captured)) {
-        if (!m_pDefinitions || !m_pDefinitions->m_pNativeClass || !m_pDefinitions->m_bUnresolvedClass ||
-            m_pDefinitions->m_className.empty())
+        if (!m_pDefinitions || !m_pDefinitions->m_pNativeClass ||
+            !m_pDefinitions->m_bUnresolvedClass || m_pDefinitions->m_className.empty())
             throw std::invalid_argument("invalid unknown class definition");
     }
     const CMetadataValue* findMetadata(std::string_view key) const noexcept {

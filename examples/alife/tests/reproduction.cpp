@@ -32,19 +32,21 @@ void test_reproduction() {
             occupied[cell(*g_ptr->m_pLevel, member->m_x, member->m_y)] = member.get();
         std::size_t live = g_ptr->m_creatures.size();
         reproduce(*g_ptr, *g_ptr->m_pLevel, terrain, occupied, 2, live);
-        require(live == 3 && g_ptr->m_creatures[0]->m_energy == 60 && g_ptr->m_creatures[1]->m_energy == 60 &&
-                    g_ptr->m_creatures[2]->m_energy == 40,
+        require(live == 3 && g_ptr->m_creatures[0]->m_energy == 60 &&
+                    g_ptr->m_creatures[1]->m_energy == 60 && g_ptr->m_creatures[2]->m_energy == 40,
                 "sexual reproduction failed to conserve parental energy");
         reproduce(*g_ptr, *g_ptr->m_pLevel, terrain, occupied, 2, live);
         require(live == 3, "parents reproduced again during cooldown");
     }
     auto world_ptr = pair(ReproductionMode::SEXUAL);
     auto a_ptr = world_ptr->m_creatures[0], b_ptr = world_ptr->m_creatures[1];
-    const auto p = cell(*world_ptr->m_pLevel, a_ptr->m_x, a_ptr->m_y), q = cell(*world_ptr->m_pLevel, b_ptr->m_x, b_ptr->m_y);
+    const auto p = cell(*world_ptr->m_pLevel, a_ptr->m_x, a_ptr->m_y),
+               q = cell(*world_ptr->m_pLevel, b_ptr->m_x, b_ptr->m_y);
     auto& first = dynamic_cast<CReproductiveCreature&>(*a_ptr);
     first.m_matingResponse = {2, 2};
     world_ptr->m_matingFields[1].m_pixels.m_bytes[q] = 80;
-    require(mating_bias(*world_ptr, *a_ptr, p, q) == 20 && mating_bias(*world_ptr, *b_ptr, q, p) == 0,
+    require(mating_bias(*world_ptr, *a_ptr, p, q) == 20 &&
+                mating_bias(*world_ptr, *b_ptr, q, p) == 0,
             "wrong mating channel response");
     first.m_matingResponse = {0, 0};
     record_mating_fields(*world_ptr, *world_ptr->m_pLevel);
@@ -52,9 +54,11 @@ void test_reproduction() {
                 world_ptr->m_matingFields[1].m_pixels.m_bytes[q] == 176,
             "mating signal not deposited");
     alife::advance(*world_ptr, 1);
-    require(world_ptr->m_creatures.size() == 3 && world_ptr->m_sexualBirths == 1 && world_ptr->m_clonalBirths == 0,
+    require(world_ptr->m_creatures.size() == 3 && world_ptr->m_sexualBirths == 1 &&
+                world_ptr->m_clonalBirths == 0,
             "compatible mature pair did not reproduce exactly once");
-    auto child_ptr = std::dynamic_pointer_cast<CReproductiveCreature>(world_ptr->m_creatures.back());
+    auto child_ptr =
+        std::dynamic_pointer_cast<CReproductiveCreature>(world_ptr->m_creatures.back());
     require(child_ptr && child_ptr->m_matingEmission == MatingAlleles{0, 3} &&
                 child_ptr->m_matingResponse == MatingAlleles{0, 3} &&
                 child_ptr->m_parentIds == std::array<int, 2>{a_ptr->m_id, b_ptr->m_id} &&
@@ -79,7 +83,8 @@ void test_reproduction() {
             std::istringstream input(bytes.str());
             auto graph = composed.readGraph(input, context(true));
             auto restored_ptr = std::dynamic_pointer_cast<CReproductiveGame>(graph.sharedRoot());
-            require(restored_ptr && input.rdbuf()->sgetc() == EOF, "configured binary root mismatch");
+            require(restored_ptr && input.rdbuf()->sgetc() == EOF,
+                    "configured binary root mismatch");
             validate(*restored_ptr);
             validate_companions(*restored_ptr);
             require(encode(*restored_ptr, format<CBinary>(), false, true) == canonical,
@@ -91,7 +96,8 @@ void test_reproduction() {
                     "configured binary parent alias lost");
             std::istringstream control_input(canonical);
             auto control_graph = read_graph_strict(control_input, format<CBinary>(), context(true));
-            auto control_ptr = std::dynamic_pointer_cast<CReproductiveGame>(control_graph.sharedRoot());
+            auto control_ptr =
+                std::dynamic_pointer_cast<CReproductiveGame>(control_graph.sharedRoot());
             require(control_ptr != nullptr, "configured binary replay control root mismatch");
             alife::advance(*restored_ptr, 40);
             alife::advance(*control_ptr, 40);
@@ -104,7 +110,7 @@ void test_reproduction() {
             auto restored_level_ptr = std::dynamic_pointer_cast<CLevel>(
                 composed.readTree(level_input, context(), CLevel::staticClassInfo()));
             require(restored_level_ptr && encode(*restored_level_ptr, format<CText>(), true) ==
-                                          encode(*world_ptr->m_pLevel, format<CText>(), true),
+                                              encode(*world_ptr->m_pLevel, format<CText>(), true),
                     "configured binary level changed");
             std::cout << "Configured binary reproductive checkpoint (revision "
                       << composed.configuration().m_revision << "): " << bytes.str().size()
@@ -190,7 +196,8 @@ void test_reproduction() {
     a_ptr->m_age = a_ptr->m_livingType->m_lifespan - 1;
     world_ptr->m_generation = a_ptr->m_age;
     alife::advance(*world_ptr, 1);
-    require(a_ptr->m_energy == 0 && child_ptr->m_parents[0].expired() && child_ptr->m_parentIds[0] == a_ptr->m_id,
+    require(a_ptr->m_energy == 0 && child_ptr->m_parents[0].expired() &&
+                child_ptr->m_parentIds[0] == a_ptr->m_id,
             "dead parent alias was retained or historical ID lost");
     {
         auto g_ptr = pair(ReproductionMode::SEXUAL);
@@ -209,10 +216,11 @@ void test_reproduction() {
         g_ptr->m_transitionPerMillion = 1000000; // forced boundary, not default rate
         alife::advance(*g_ptr, 1);
         auto& c = dynamic_cast<CReproductiveCreature&>(*g_ptr->m_creatures.back());
-        require(g_ptr->m_creatures.size() == 2 && g_ptr->m_clonalBirths == 1 && g_ptr->m_strategyMutations == 1 &&
+        require(g_ptr->m_creatures.size() == 2 && g_ptr->m_clonalBirths == 1 &&
+                    g_ptr->m_strategyMutations == 1 &&
                     c.m_reproductionMode == (mode == ReproductionMode::CLONAL
-                                                ? ReproductionMode::FACULTATIVE
-                                                : ReproductionMode::SEXUAL) &&
+                                                 ? ReproductionMode::FACULTATIVE
+                                                 : ReproductionMode::SEXUAL) &&
                     c.m_parentIds[1] == 0 && c.m_parents[1].expired(),
                 "strategy mutation or clonal fallback failed");
     }
@@ -240,21 +248,24 @@ void test_reproduction() {
             int energy = parent_ptr->m_energy, types = 0;
             std::set<int> cells;
             for (std::size_t i = 1; i < live; ++i) {
-                const auto& offspring = dynamic_cast<const CReproductiveCreature&>(*g_ptr->m_creatures[i]);
+                const auto& offspring =
+                    dynamic_cast<const CReproductiveCreature&>(*g_ptr->m_creatures[i]);
                 energy += offspring.m_energy;
                 types |= offspring.m_matingType == MatingType::A ? 1 : 2;
                 scrambled_bool |= offspring.m_matingEmission != founder.m_matingEmission ||
-                             offspring.m_matingResponse != founder.m_matingResponse;
-                require(offspring.m_reproductionMode == ReproductionMode::SEXUAL &&
-                            offspring.m_energy > 0 && offspring.m_age == 0 &&
-                            offspring.m_parents[0].lock() == parent_ptr &&
-                            offspring.m_parents[1].expired() &&
-                            offspring.m_parentIds == std::array<int, 2>{parent_ptr->m_id, 0} &&
-                            distance(parent_ptr->m_x, parent_ptr->m_y, offspring) <= 2 &&
-                            cells.insert(cell(*g_ptr->m_pLevel, offspring.m_x, offspring.m_y)).second,
-                        "invalid sexual founder or placement");
+                                  offspring.m_matingResponse != founder.m_matingResponse;
+                require(
+                    offspring.m_reproductionMode == ReproductionMode::SEXUAL &&
+                        offspring.m_energy > 0 && offspring.m_age == 0 &&
+                        offspring.m_parents[0].lock() == parent_ptr &&
+                        offspring.m_parents[1].expired() &&
+                        offspring.m_parentIds == std::array<int, 2>{parent_ptr->m_id, 0} &&
+                        distance(parent_ptr->m_x, parent_ptr->m_y, offspring) <= 2 &&
+                        cells.insert(cell(*g_ptr->m_pLevel, offspring.m_x, offspring.m_y)).second,
+                    "invalid sexual founder or placement");
             }
-            require(types == 3 && energy == 80 && parent_ptr->m_energy == 40 && founder.m_cooldown == 4 &&
+            require(types == 3 && energy == 80 && parent_ptr->m_energy == 40 &&
+                        founder.m_cooldown == 4 &&
                         founder.m_reproductionMode == ReproductionMode::CLONAL &&
                         g_ptr->m_sexualBirths == 0,
                     "founder brood mating types, energy or parent strategy invalid");
@@ -265,7 +276,8 @@ void test_reproduction() {
                     std::istringstream in(encode(*g_ptr, *f_ptr, false));
                     auto restored_ptr = decode<CFounderBroodGame>(in, *f_ptr, false);
                     validate(*restored_ptr);
-                    require(encode(*restored_ptr, format<CBinary>(), false, true) == brood_canonical,
+                    require(encode(*restored_ptr, format<CBinary>(), false, true) ==
+                                brood_canonical,
                             "founder brood persistence diverged");
                 }
             }
@@ -286,8 +298,8 @@ void test_reproduction() {
         std::size_t live = 1;
         reproduce(*g_ptr, *g_ptr->m_pLevel, terrain, occupied, 1, live);
         require(live == 2 && g_ptr->m_strategyMutations == 0 && g_ptr->m_clonalBirths == 1 &&
-                    dynamic_cast<CReproductiveCreature&>(*g_ptr->m_creatures.back()).m_reproductionMode ==
-                        ReproductionMode::CLONAL,
+                    dynamic_cast<CReproductiveCreature&>(*g_ptr->m_creatures.back())
+                            .m_reproductionMode == ReproductionMode::CLONAL,
                 "space-limited founder event did not fall back to ordinary clonal birth");
     }
     auto direct_ptr = reproductive_demo(2);

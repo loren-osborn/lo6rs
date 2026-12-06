@@ -33,7 +33,8 @@ void reproduce(CReproductiveGame& game, const CLevel& level, const Grid& terrain
         std::shared_ptr<CReproductiveCreature> b_ptr;
         if (mating_ready(*a_ptr)) {
             for (std::size_t j = 0; j < initial; ++j) {
-                auto candidate_ptr = std::dynamic_pointer_cast<CReproductiveCreature>(game.m_creatures[j]);
+                auto candidate_ptr =
+                    std::dynamic_pointer_cast<CReproductiveCreature>(game.m_creatures[j]);
                 if (candidate_ptr && compatible(*a_ptr, *candidate_ptr) &&
                     distance(a_ptr->m_x, a_ptr->m_y, *candidate_ptr) == 1) {
                     b_ptr = std::move(candidate_ptr);
@@ -44,7 +45,7 @@ void reproduce(CReproductiveGame& game, const CLevel& level, const Grid& terrain
         if (!b_ptr && a_ptr->m_reproductionMode == ReproductionMode::SEXUAL)
             continue;
         const bool brood_transition_bool = dynamic_cast<CFounderBroodGame*>(&game) &&
-                                      a_ptr->m_reproductionMode == ReproductionMode::CLONAL;
+                                           a_ptr->m_reproductionMode == ReproductionMode::CLONAL;
         if (brood_transition_bool && random(game.m_rng, 1000000) < game.m_transitionPerMillion &&
             founder_brood(game, level, terrain, occupied, a_ptr, live))
             continue;
@@ -95,28 +96,31 @@ void reproduce(CReproductiveGame& game, const CLevel& level, const Grid& terrain
         auto inherit = [&](const MatingAlleles& x, const MatingAlleles& y) {
             return b_ptr ? MatingAlleles{x[random(game.m_rng, 2)], y[random(game.m_rng, 2)]} : x;
         };
-        child_ptr->m_matingEmission =
-            inherit(a_ptr->m_matingEmission, b_ptr ? b_ptr->m_matingEmission : a_ptr->m_matingEmission);
-        child_ptr->m_matingResponse =
-            inherit(a_ptr->m_matingResponse, b_ptr ? b_ptr->m_matingResponse : a_ptr->m_matingResponse);
+        child_ptr->m_matingEmission = inherit(
+            a_ptr->m_matingEmission, b_ptr ? b_ptr->m_matingEmission : a_ptr->m_matingEmission);
+        child_ptr->m_matingResponse = inherit(
+            a_ptr->m_matingResponse, b_ptr ? b_ptr->m_matingResponse : a_ptr->m_matingResponse);
         if (random(game.m_rng, 100) < level.m_mutationRate) {
-            auto& locus = random(game.m_rng, 2) ? child_ptr->m_matingEmission : child_ptr->m_matingResponse;
+            auto& locus =
+                random(game.m_rng, 2) ? child_ptr->m_matingEmission : child_ptr->m_matingResponse;
             auto& allele = locus[random(game.m_rng, 2)];
             allele = mutate_trail_trait(allele, 0, 3, game.m_rng);
             // A facultative clonal lineage can eventually produce a compatible mate.
             if (random(game.m_rng, 4) == 0)
                 child_ptr->m_matingType =
                     child_ptr->m_matingType == MatingType::A ? MatingType::B : MatingType::A;
-            child_ptr->m_trailResponse = mutate_trail_trait(child_ptr->m_trailResponse, -3, 3, game.m_rng);
+            child_ptr->m_trailResponse =
+                mutate_trail_trait(child_ptr->m_trailResponse, -3, 3, game.m_rng);
             child_ptr->m_emission = mutate_trail_trait(child_ptr->m_emission, 0, 3, game.m_rng);
             child_ptr->m_thrift = random(game.m_rng, 3) - 1;
         }
         // Explicit stepwise model; not a claim about real evolutionary mechanisms.
         if (!brood_transition_bool && child_ptr->m_reproductionMode != ReproductionMode::SEXUAL &&
             random(game.m_rng, 1000000) < game.m_transitionPerMillion) {
-            child_ptr->m_reproductionMode = child_ptr->m_reproductionMode == ReproductionMode::CLONAL
-                                           ? ReproductionMode::FACULTATIVE
-                                           : ReproductionMode::SEXUAL;
+            child_ptr->m_reproductionMode =
+                child_ptr->m_reproductionMode == ReproductionMode::CLONAL
+                    ? ReproductionMode::FACULTATIVE
+                    : ReproductionMode::SEXUAL;
             ++game.m_strategyMutations;
         }
         if (b_ptr)

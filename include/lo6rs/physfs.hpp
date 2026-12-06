@@ -99,7 +99,8 @@ class CPhysFSFilesystem final : public CVirtualFilesystem {
     }
 
 public:
-    std::vector<std::string> listFiles(std::string_view directory, bool recursive_bool) const override {
+    std::vector<std::string> listFiles(std::string_view directory,
+                                       bool recursive_bool) const override {
         physfs_detail::require_initialized();
         virtual_filesystem_detail::validate_path(directory, true);
         if (!directory.empty()) {

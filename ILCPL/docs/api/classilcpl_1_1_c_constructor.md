@@ -6,23 +6,23 @@
 
 Kind: class
 
-Source: [`include/ilcpl/native_objects.hpp:158`](../../include/ilcpl/native_objects.hpp#L158)
+Source: [`include/ilcpl/native_objects.hpp:163`](../../include/ilcpl/native_objects.hpp#L163)
 
 An explicitly exposed native construction signature.
 The result is an owned handle. Construction occurs only after every argument has been validated.
 
 ## Members
 
-<a name="classilcpl_1_1_c_constructor_1a821170b2203c4caf31bd7cf92cf3efae"></a>
+<a name="classilcpl_1_1_c_constructor_1aa522a051ec49155bd760dd97d471df9f"></a>
 
 ### bind
 
 ```cpp
 template <class T, class... Args>
-static CConstructor ilcpl::CConstructor::bind(TypeCatalog &catalog)
+static CConstructor ilcpl::CConstructor::bind(CTypeCatalog &catalog)
 ```
 
-Source: [`include/ilcpl/native_objects.hpp:160`](../../include/ilcpl/native_objects.hpp#L160)
+Source: [`include/ilcpl/native_objects.hpp:165`](../../include/ilcpl/native_objects.hpp#L165)
 
 <a name="classilcpl_1_1_c_constructor_1a6a6bee91a99f8a0dabb9cb12cf483389"></a>
 
@@ -32,24 +32,24 @@ Source: [`include/ilcpl/native_objects.hpp:160`](../../include/ilcpl/native_obje
 const CFunctionSignature & ilcpl::CConstructor::signature() const noexcept
 ```
 
-Source: [`include/ilcpl/native_objects.hpp:165`](../../include/ilcpl/native_objects.hpp#L165)
+Source: [`include/ilcpl/native_objects.hpp:170`](../../include/ilcpl/native_objects.hpp#L170)
 
-<a name="classilcpl_1_1_c_constructor_1ad5411659a72e5c21edf03e6ef07798f2"></a>
+<a name="classilcpl_1_1_c_constructor_1a9f0dcc264d5de86837a7423b5af7cc6e"></a>
 
-### assess\_argument
+### assessArgument
 
 ```cpp
-ArgumentMatch ilcpl::CConstructor::assess_argument(std::size_t index, const BoundaryValue &value, ConversionPolicy policy={}) const
+CArgumentMatch ilcpl::CConstructor::assessArgument(std::size_t index, const BoundaryValue &value, CConversionPolicy policy={}) const
 ```
 
-Source: [`include/ilcpl/native_objects.hpp:168`](../../include/ilcpl/native_objects.hpp#L168)
+Source: [`include/ilcpl/native_objects.hpp:173`](../../include/ilcpl/native_objects.hpp#L173)
 
-<a name="classilcpl_1_1_c_constructor_1a569593c818dc03de782549ca8643ddbf"></a>
+<a name="classilcpl_1_1_c_constructor_1aead94773557c364d59be5c27dd89e276"></a>
 
 ### invoke
 
 ```cpp
-InvocationResult ilcpl::CConstructor::invoke(ObjectRegistry &objects, std::span< const BoundaryValue > arguments, ConversionPolicy policy={}) const
+CInvocationResult ilcpl::CConstructor::invoke(CObjectRegistry &objects, std::span< const BoundaryValue > arguments, CConversionPolicy policy={}) const
 ```
 
-Source: [`include/ilcpl/native_objects.hpp:172`](../../include/ilcpl/native_objects.hpp#L172)
+Source: [`include/ilcpl/native_objects.hpp:177`](../../include/ilcpl/native_objects.hpp#L177)

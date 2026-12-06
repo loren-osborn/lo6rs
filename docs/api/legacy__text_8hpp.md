@@ -12,6 +12,6 @@ Legacy counted Text grammar, preserved field spelling and scalar encoding.
 
 ## Related declarations
 
-- Class: [`lo6rs::serialization::LegacyText`](structlo6rs_1_1serialization_1_1_legacy_text.md)
+- Class: [`lo6rs::serialization::CLegacyText`](structlo6rs_1_1serialization_1_1_c_legacy_text.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)

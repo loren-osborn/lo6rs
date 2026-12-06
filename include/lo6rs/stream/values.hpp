@@ -39,7 +39,7 @@ class CCompiledStreamValues {
 
 public:
     CCompiledStreamValues(const CStreamValueConfiguration& c, StreamDocumentKind kind,
-                         StreamPoolAvailability pool_available)
+                          StreamPoolAvailability pool_available)
         : m_pIntegers(c.m_pIntegers) {
         if (kind != StreamDocumentKind::TEXT && kind != StreamDocumentKind::BINARY)
             throw CError("invalid stream document kind");
@@ -102,7 +102,7 @@ class CStreamValueSession final : public CStreamValueAccess {
 
 public:
     CStreamValueSession(const CCompiledStreamValues& values, CStreamStringServices services = {},
-                       StreamOpaquePolicy opaque = StreamOpaquePolicy::REJECT)
+                        StreamOpaquePolicy opaque = StreamOpaquePolicy::REJECT)
         : m_values(values), m_services(services), m_opaque(opaque) {
         if (values.needsPool() && (!services.m_pPool || !services.m_pIndices))
             throw CError("missing stream session dictionary services");
@@ -114,7 +114,7 @@ public:
         return m_opaque == StreamOpaquePolicy::PRESERVE_COMPATIBLE;
     }
     void writeInteger(std::ostream& out, std::uint64_t bits,
-                       CStreamIntegerShape shape) const override {
+                      CStreamIntegerShape shape) const override {
         if (bits > stream_detail::integer_max(shape))
             throw CError("stream integer width exceeded");
         m_values.integer().write(out, bits, shape);
@@ -129,7 +129,7 @@ public:
         return bits;
     }
     void writeString(std::ostream& out, std::string_view value, const CContext& c,
-                      StreamStringRole role = StreamStringRole::VALUE) const override {
+                     StreamStringRole role = StreamStringRole::VALUE) const override {
         if (value.size() > c.m_maxString)
             throw CError("stream string limit exceeded");
         m_values.string(role).write(out, value, c, m_services);
@@ -137,7 +137,7 @@ public:
             throw CError("stream string write failed");
     }
     std::string readString(std::istream& in, const CContext& c,
-                            StreamStringRole role = StreamStringRole::VALUE) const override {
+                           StreamStringRole role = StreamStringRole::VALUE) const override {
         auto value = m_values.string(role).read(in, c, m_services);
         if (value.size() > c.m_maxString || in.bad() || in.fail())
             throw CError("invalid or excessive stream string");

@@ -40,8 +40,8 @@ void step(CGame& game, const CLevel& level, const Grid& terrain) {
         int old = cell(level, c_ptr->m_x, c_ptr->m_y), best = old, best_score = -10000;
         int rotation = random(game.m_rng, 5);
         bool attacked_bool = false;
-        const bool can_move_bool =
-            c_ptr->movementEnabled() && c_ptr->behavior() != Behavior::REST && c_ptr->permitsMovement();
+        const bool can_move_bool = c_ptr->movementEnabled() &&
+                                   c_ptr->behavior() != Behavior::REST && c_ptr->permitsMovement();
         for (int j = 0; j < 5; ++j) {
             int d = (j + rotation) % 5, x = c_ptr->m_x + DX[d], y = c_ptr->m_y + DY[d];
             if (d && !can_move_bool)
@@ -61,8 +61,8 @@ void step(CGame& game, const CLevel& level, const Grid& terrain) {
             auto other_ptr = occupied[p];
             // Food patches shelter grazers from predation. Hunters may
             // cross an unoccupied patch but cannot attack a grazer there.
-            bool prey_bool = other_ptr && other_ptr != c_ptr.get() && h_bool && !hunter(*other_ptr) &&
-                        !dynamic_cast<const CFood*>(terrain[p]);
+            bool prey_bool = other_ptr && other_ptr != c_ptr.get() && h_bool &&
+                             !hunter(*other_ptr) && !dynamic_cast<const CFood*>(terrain[p]);
             if (other_ptr && other_ptr != c_ptr.get() && !prey_bool)
                 continue;
             int effect = terrain[p] ? terrain[p]->effect() : 0;
@@ -71,8 +71,8 @@ void step(CGame& game, const CLevel& level, const Grid& terrain) {
             if (h_bool && dynamic_cast<const CFood*>(terrain[p]))
                 effect = 0;
             // Small exploration term avoids completely stationary agents.
-            int score = effect + (prey_bool ? 20 : 0) + random(game.m_rng, 13) - (p == old ? 2 : 0) +
-                        target_bias(*c_ptr, x, y);
+            int score = effect + (prey_bool ? 20 : 0) + random(game.m_rng, 13) -
+                        (p == old ? 2 : 0) + target_bias(*c_ptr, x, y);
             if (trails_ptr)
                 score += trail_bias(*trails_ptr, *c_ptr, old, p);
             if (reproductive_ptr)
@@ -100,10 +100,12 @@ void step(CGame& game, const CLevel& level, const Grid& terrain) {
             effect = 0;
         c_ptr->m_energy =
             std::min(100, c_ptr->m_energy + effect + (h_bool ? 0 : level.m_ambientFood) -
-                              std::max(1, c_ptr->m_livingType->m_metabolism - c_ptr->m_thrift + c_ptr->modifier()) -
+                              std::max(1, c_ptr->m_livingType->m_metabolism - c_ptr->m_thrift +
+                                              c_ptr->modifier()) -
                               (trails_ptr ? trail_cost(*c_ptr) : 0));
         if (auto individual_ptr = dynamic_cast<CReproductiveCreature*>(c_ptr.get());
-            individual_ptr && mating_ready(*individual_ptr) && expression(individual_ptr->m_matingEmission) == 3)
+            individual_ptr && mating_ready(*individual_ptr) &&
+            expression(individual_ptr->m_matingEmission) == 3)
             --c_ptr->m_energy;
         ++c_ptr->m_age;
         // Finite lifespan ensures turnover, including in abundant environments.
@@ -134,10 +136,11 @@ void step(CGame& game, const CLevel& level, const Grid& terrain) {
         if (auto cooperative_ptr = dynamic_cast<CCooperativeCreature*>(c_ptr.get())) {
             for (const auto& entry : cooperative_ptr->m_allies) {
                 auto ally_ptr = entry.second.lock();
-                if (!ally_ptr || ally_ptr->m_energy <= 0 || distance(c_ptr->m_x, c_ptr->m_y, *ally_ptr) > 1)
+                if (!ally_ptr || ally_ptr->m_energy <= 0 ||
+                    distance(c_ptr->m_x, c_ptr->m_y, *ally_ptr) > 1)
                     continue;
-                const int amount = std::min(
-                    {4, c_ptr->m_energy - cooperative_ptr->m_reserve, cooperative_ptr->m_reserve - ally_ptr->m_energy});
+                const int amount = std::min({4, c_ptr->m_energy - cooperative_ptr->m_reserve,
+                                             cooperative_ptr->m_reserve - ally_ptr->m_energy});
                 if (amount > 0) {
                     c_ptr->m_energy -= amount;
                     ally_ptr->m_energy += amount;

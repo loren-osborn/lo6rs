@@ -8,7 +8,7 @@
 #endif
 #endif
 
-#define ILCPL_TEST_CHECK(...)                                                                                 \
+#define ILCPL_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__)) {                                                                      \
             std::fprintf(stderr, "native object check failed at %d: %s\n", __LINE__,               \
@@ -64,12 +64,14 @@ int main() {
     const auto output = CMethod::bind<&CPoint::output>(types);
     const auto shifted = CMethod::bind<&CPoint::shifted>(types);
     ILCPL_TEST_CHECK(ctor.signature().m_pReturnType->id() == type_id<CPoint>());
-    ILCPL_TEST_CHECK(sum.signature().m_bIsNoexcept && sum.receiverType().id() == type_id<const CPoint>());
+    ILCPL_TEST_CHECK(sum.signature().m_bIsNoexcept &&
+                     sum.receiverType().id() == type_id<const CPoint>());
     ILCPL_TEST_CHECK(move.receiverType().id() == type_id<CPoint>());
     ILCPL_TEST_CHECK(types.find(type_id<CPoint>()) && types.find(type_id<const CPoint&>()));
     std::array<BoundaryValue, 2> values{CNumber{std::int64_t{2}, {}}, CNumber{3.0L, {}}};
-    ILCPL_TEST_CHECK(ctor.invoke(objects, std::span<const BoundaryValue>{values}.first(1)).m_error ==
-          InvocationError::WRONG_ARITY);
+    ILCPL_TEST_CHECK(
+        ctor.invoke(objects, std::span<const BoundaryValue>{values}.first(1)).m_error ==
+        InvocationError::WRONG_ARITY);
     auto invalid = values;
     invalid[1] = CNull{};
     ILCPL_TEST_CHECK(ctor.invoke(objects, invalid).m_argumentIndex == 1);
@@ -81,9 +83,11 @@ int main() {
     auto read = point.asConst();
     ILCPL_TEST_CHECK(result_int(sum.invoke(objects, read, {})) == 5);
     ILCPL_TEST_CHECK(move.invoke(objects, read, {}).m_error == InvocationError::INVALID_RECEIVER);
-    ILCPL_TEST_CHECK(sum.invoke(objects, objects.make<int>(7), {}).m_error == InvocationError::INVALID_RECEIVER);
+    ILCPL_TEST_CHECK(sum.invoke(objects, objects.make<int>(7), {}).m_error ==
+                     InvocationError::INVALID_RECEIVER);
     ILCPL_TEST_CHECK(sum.invoke(objects, {}, {}).m_error == InvocationError::INVALID_RECEIVER);
-    ILCPL_TEST_CHECK(move.invoke(objects, point, std::array<BoundaryValue, 1>{CNull{}}).m_argumentIndex == 0);
+    ILCPL_TEST_CHECK(
+        move.invoke(objects, point, std::array<BoundaryValue, 1>{CNull{}}).m_argumentIndex == 0);
     ILCPL_TEST_CHECK(result_int(sum.invoke(objects, point, {})) == 5);
     const std::array<BoundaryValue, 1> increment{CNumber{std::int64_t{4}, {}}};
     ILCPL_TEST_CHECK(move.invoke(objects, point, increment));
@@ -94,22 +98,25 @@ int main() {
     auto other = objects.make<CPoint>(7, 8);
     ILCPL_TEST_CHECK(copy.invoke(objects, point, std::array<BoundaryValue, 1>{other.asConst()}));
     ILCPL_TEST_CHECK(result_int(sum.invoke(objects, point, {})) == 15);
-    ILCPL_TEST_CHECK(copy.invoke(objects, point, increment).m_error == InvocationError::ARGUMENT_CONVERSION);
+    ILCPL_TEST_CHECK(copy.invoke(objects, point, increment).m_error ==
+                     InvocationError::ARGUMENT_CONVERSION);
     auto cell = objects.make<int>(0);
     ILCPL_TEST_CHECK(output.invoke(objects, point, std::array<BoundaryValue, 1>{cell}));
     ILCPL_TEST_CHECK(*cell.get<int>() == 15);
     ILCPL_TEST_CHECK(!output.invoke(objects, point, std::array<BoundaryValue, 1>{cell.asConst()}));
     ILCPL_TEST_CHECK(!output.invoke(objects, point, increment));
     auto ptr = CMethod::bind<&CPoint::pointerSum>(types);
-    ILCPL_TEST_CHECK(result_int(ptr.invoke(objects, point, std::array<BoundaryValue, 1>{CNull{}})) == -1);
-    ILCPL_TEST_CHECK(result_int(ptr.invoke(objects, point, std::array<BoundaryValue, 1>{other.asConst()})) ==
-          15);
+    ILCPL_TEST_CHECK(
+        result_int(ptr.invoke(objects, point, std::array<BoundaryValue, 1>{CNull{}})) == -1);
+    ILCPL_TEST_CHECK(result_int(ptr.invoke(objects, point,
+                                           std::array<BoundaryValue, 1>{other.asConst()})) == 15);
     auto byvalue = CMethod::bind<&CPoint::copySum>(types);
-    ILCPL_TEST_CHECK(result_int(byvalue.invoke(objects, point, std::array<BoundaryValue, 1>{other})) == 16);
+    ILCPL_TEST_CHECK(
+        result_int(byvalue.invoke(objects, point, std::array<BoundaryValue, 1>{other})) == 16);
     ILCPL_TEST_CHECK(other.get<CPoint>()->sum() == 15);
 #if defined(__cpp_exceptions) || defined(_CPPUNWIND)
     ILCPL_TEST_CHECK(CMethod::bind<&CPoint::fail>(types).invoke(objects, point, {}).m_error ==
-          InvocationError::NATIVE_EXCEPTION);
+                     InvocationError::NATIVE_EXCEPTION);
 #endif
     return 0;
 }

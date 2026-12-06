@@ -47,7 +47,8 @@ public:
 private:
     constexpr CNativeType(CTypeId id, TypeKind kind, const CNativeType* component_ptr = nullptr,
                           bool is_const_bool = false, bool is_volatile_bool = false) noexcept
-        : m_id(id), m_kind(kind), m_pComponent(component_ptr), m_bConst(is_const_bool), m_bVolatile(is_volatile_bool) {}
+        : m_id(id), m_kind(kind), m_pComponent(component_ptr), m_bConst(is_const_bool),
+          m_bVolatile(is_volatile_bool) {}
 
     CTypeId m_id;
     TypeKind m_kind;
@@ -99,7 +100,8 @@ template <class T> constexpr const CNativeType& native_type() noexcept {
 /// The optional resource controls the catalog's dynamic storage.
 class CTypeCatalog {
 public:
-    explicit CTypeCatalog(std::pmr::memory_resource* resource_ptr = std::pmr::get_default_resource())
+    explicit CTypeCatalog(
+        std::pmr::memory_resource* resource_ptr = std::pmr::get_default_resource())
         : m_types(resource_ptr) {}
 
     template <class T> const CNativeType& registerType() {

@@ -2,20 +2,20 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define LO6RS_TEST_THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                     \
     do {                                                                                           \
-        bool caught_bool = false;                                                                       \
+        bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught_bool = true;                                                                         \
+            caught_bool = true;                                                                    \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught_bool);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
 struct CSample : CObject {
     int m_value = 0;
@@ -52,7 +52,8 @@ int main() {
         c.m_unknownPropertyCandidates = [&](const CUnknownPropertySet& population,
                                             const CUnknownProperty&, const CFormat& format) {
             LO6RS_TEST_CHECK(population.m_instanceCount > 0 && format.m_id == "legacy-text");
-            return memory::Vector<TypePtr>{integer_ptr, floating_ptr, boolean_ptr, string_ptr, collection_ptr};
+            return memory::Vector<TypePtr>{integer_ptr, floating_ptr, boolean_ptr, string_ptr,
+                                           collection_ptr};
         };
         auto read_with = [](const std::string& text, const CContext& options) {
             std::istringstream stream(text);
@@ -70,32 +71,39 @@ int main() {
         LO6RS_TEST_CHECK(first_ptr && second_ptr && empty_ptr && different_ptr && known_ptr);
         LO6RS_TEST_CHECK(first_ptr->m_pUnknownClass && first_ptr->m_pUnknownDefinitions);
         LO6RS_TEST_CHECK(first_ptr->m_pUnknownClass == second_ptr->m_pUnknownClass &&
-              first_ptr->m_pUnknownClass == empty_ptr->m_pUnknownClass);
+                         first_ptr->m_pUnknownClass == empty_ptr->m_pUnknownClass);
         LO6RS_TEST_CHECK(first_ptr->m_pUnknownClass != different_ptr->m_pUnknownClass);
         LO6RS_TEST_CHECK(first_ptr->m_pUnknownClass->name() == "Missing A");
         LO6RS_TEST_CHECK(&first_ptr->m_pUnknownClass->nativeBase() == &CObject::staticClassInfo());
         auto definition_ptr = first_ptr->m_pUnknownDefinitions;
         LO6RS_TEST_CHECK(definition_ptr == second_ptr->m_pUnknownDefinitions &&
-              definition_ptr == empty_ptr->m_pUnknownDefinitions);
+                         definition_ptr == empty_ptr->m_pUnknownDefinitions);
         LO6RS_TEST_CHECK(definition_ptr == first_ptr->m_pUnknownClass->m_pDefinitions);
-        LO6RS_TEST_CHECK(definition_ptr->m_instanceCount == 3 && definition_ptr->m_format == "legacy-text");
+        LO6RS_TEST_CHECK(definition_ptr->m_instanceCount == 3 &&
+                         definition_ptr->m_format == "legacy-text");
         LO6RS_TEST_CHECK(definition_ptr->m_properties.size() == 4);
         LO6RS_TEST_CHECK(definition_ptr->find("Extra")->m_pSuggestedType == floating_ptr);
         LO6RS_TEST_CHECK(definition_ptr->find("Nested")->m_pSuggestedType == collection_ptr);
         LO6RS_TEST_CHECK(!definition_ptr->find("Mixed")->m_pSuggestedType);
         LO6RS_TEST_CHECK(!definition_ptr->find("Prefix")->m_pSuggestedType);
-        LO6RS_TEST_CHECK(different_ptr->m_pUnknownDefinitions->find("Extra")->m_pSuggestedType == string_ptr);
-        LO6RS_TEST_CHECK(known_ptr->m_pUnknownDefinitions->find("Extra")->m_pSuggestedType == boolean_ptr);
+        LO6RS_TEST_CHECK(different_ptr->m_pUnknownDefinitions->find("Extra")->m_pSuggestedType ==
+                         string_ptr);
+        LO6RS_TEST_CHECK(known_ptr->m_pUnknownDefinitions->find("Extra")->m_pSuggestedType ==
+                         boolean_ptr);
         LO6RS_TEST_CHECK(definition_ptr->find("Extra")->m_observedInstances == 2);
         LO6RS_TEST_CHECK(definition_ptr->find("Nested")->m_observedInstances == 1);
         LO6RS_TEST_CHECK(!definition_ptr->find("Absent"));
-        LO6RS_TEST_CHECK(definition_ptr->find("Extra") != different_ptr->m_pUnknownDefinitions->find("Extra"));
+        LO6RS_TEST_CHECK(definition_ptr->find("Extra") !=
+                         different_ptr->m_pUnknownDefinitions->find("Extra"));
         LO6RS_TEST_CHECK(!known_ptr->m_pUnknownClass && known_ptr->m_pUnknownDefinitions);
-        LO6RS_TEST_CHECK(known_ptr->m_pUnknownDefinitions == graph.at(5).genericData()->m_pUnknownDefinitions);
-        LO6RS_TEST_CHECK(known_ptr->m_pUnknownDefinitions->m_pNativeClass == &CSample::staticClassInfo());
+        LO6RS_TEST_CHECK(known_ptr->m_pUnknownDefinitions ==
+                         graph.at(5).genericData()->m_pUnknownDefinitions);
+        LO6RS_TEST_CHECK(known_ptr->m_pUnknownDefinitions->m_pNativeClass ==
+                         &CSample::staticClassInfo());
         // A serialized unknown human name can equal a known programmatic name.
         // The two logical key domains remain independently identifiable.
-        LO6RS_TEST_CHECK(different_ptr->m_pUnknownDefinitions->m_className == known_ptr->m_pUnknownDefinitions->m_className);
+        LO6RS_TEST_CHECK(different_ptr->m_pUnknownDefinitions->m_className ==
+                         known_ptr->m_pUnknownDefinitions->m_className);
         LO6RS_TEST_CHECK(different_ptr->m_pUnknownDefinitions->m_bUnresolvedClass);
         LO6RS_TEST_CHECK(!known_ptr->m_pUnknownDefinitions->m_bUnresolvedClass);
         LO6RS_TEST_CHECK(known_ptr->m_pUnknownDefinitions->m_instanceCount == 3);
@@ -125,14 +133,16 @@ int main() {
         typed_session.select(typed_copy);
         auto fields = typed_session.fields();
         LO6RS_TEST_CHECK(fields.size() == 2);
-        LO6RS_TEST_CHECK(fields[0].m_name.m_programmatic == "Extra" && fields[0].m_pType->equals(*floating_ptr));
-        LO6RS_TEST_CHECK(fields[1].m_name.m_programmatic == "Nested" && fields[1].m_pType->equals(*collection_ptr));
+        LO6RS_TEST_CHECK(fields[0].m_name.m_programmatic == "Extra" &&
+                         fields[0].m_pType->equals(*floating_ptr));
+        LO6RS_TEST_CHECK(fields[1].m_name.m_programmatic == "Nested" &&
+                         fields[1].m_pType->equals(*collection_ptr));
         LO6RS_TEST_CHECK(fields[0].m_bInferred && fields[0].m_pTypeOwner == floating_ptr);
         LO6RS_TEST_CHECK(typed_session.editable("Extra"));
         auto inferred = reflected_property(CObjectView(typed_copy), "Extra");
         LO6RS_TEST_CHECK(inferred.inferred() && !inferred.nativeProperty());
         LO6RS_TEST_CHECK(inferred.inferredDefinition() ==
-              typed_copy.genericData()->m_pUnknownDefinitions->find("Extra"));
+                         typed_copy.genericData()->m_pUnknownDefinitions->find("Extra"));
         LO6RS_TEST_CHECK(memory::any_cast<double>(inferred.boxed()) == 12.0);
         LO6RS_TEST_CHECK(reflected_properties(CObjectView(typed.at(2))).empty());
         LO6RS_TEST_THROWS(reflected_property(CObjectView(typed_copy), "Mixed"));
@@ -140,7 +150,7 @@ int main() {
         LO6RS_TEST_THROWS(typed_session.insertDefault("Nested", 0));
         auto native = reflected_property(CObjectView(typed.at(4)), "value");
         LO6RS_TEST_CHECK(!native.inferred() && native.nativeProperty() &&
-              memory::any_cast<int>(native.boxed()) == 1);
+                         memory::any_cast<int>(native.boxed()) == 1);
         LO6RS_TEST_CHECK(reflected_properties(CObjectView(typed.at(4))).size() == 2);
         auto readonly = reflected_property(CObjectView(std::as_const(typed_copy)), "Extra");
         LO6RS_TEST_CHECK(readonly.readOnly());
@@ -156,7 +166,8 @@ int main() {
         LO6RS_TEST_CHECK(memory::any_cast<double>(inferred.boxed()) == 17.5);
         LO6RS_TEST_CHECK(typed_session.undo());
         typed_session.editElement("Nested", 1, 7);
-        LO6RS_TEST_CHECK(typed_copy.genericProperties()[1].m_pPromoted->get<std::vector<int>>()[1] == 7);
+        LO6RS_TEST_CHECK(
+            typed_copy.genericProperties()[1].m_pPromoted->get<std::vector<int>>()[1] == 7);
         LO6RS_TEST_CHECK(typed_session.undo());
         scripting::CSession script;
         auto token = script.bind(typed_copy);
@@ -182,7 +193,8 @@ int main() {
         } catch (const memory::bad_any_cast&) {
             invalid_edit_bool = true;
         }
-        LO6RS_TEST_CHECK(invalid_edit_bool && typed_copy.genericProperties()[0].m_pPromoted->get<double>() == 42.25);
+        LO6RS_TEST_CHECK(invalid_edit_bool &&
+                         typed_copy.genericProperties()[0].m_pPromoted->get<double>() == 42.25);
         LO6RS_TEST_CHECK(typed_session.undo());
         LO6RS_TEST_CHECK(typed_copy.genericProperties()[0].m_value.render() == "0012 \t");
         LO6RS_TEST_CHECK(typed_copy.genericProperties()[0].m_pPromoted->get<double>() == 12.0);
@@ -205,8 +217,10 @@ int main() {
         std::ostringstream edited_export;
         write_graph(edited_export, typed, format<CLegacyText>(), promoting);
         auto reconstructed = read_with(edited_export.str(), promoting);
-        LO6RS_TEST_CHECK(reconstructed.at(0).genericProperties()[0].m_pPromoted->get<double>() == 51.5);
-        LO6RS_TEST_CHECK(reconstructed.at(1).genericProperties()[0].m_pPromoted->get<double>() == 2.5);
+        LO6RS_TEST_CHECK(reconstructed.at(0).genericProperties()[0].m_pPromoted->get<double>() ==
+                         51.5);
+        LO6RS_TEST_CHECK(reconstructed.at(1).genericProperties()[0].m_pPromoted->get<double>() ==
+                         2.5);
         LO6RS_TEST_CHECK(typed_session.undo());
         std::ostringstream undone_export;
         write_graph(undone_export, typed, format<CLegacyText>(), promoting);
@@ -235,8 +249,9 @@ int main() {
         LO6RS_TEST_CHECK(copied.genericData()->m_pUnknownDefinitions == definition_ptr);
         graph = {};
         LO6RS_TEST_CHECK(survivor_ptr->genericData()->m_pUnknownClass->name() == "Missing A");
-        LO6RS_TEST_CHECK(survivor_ptr->genericData()->m_pUnknownDefinitions->find("Extra")->m_observedInstances ==
-              2);
+        LO6RS_TEST_CHECK(survivor_ptr->genericData()
+                             ->m_pUnknownDefinitions->find("Extra")
+                             ->m_observedInstances == 2);
         auto malformed = input;
         const std::string needle = "\"Extra\" = 2.5;";
         malformed.replace(malformed.find(needle), needle.size(), "\"Extra\" = 2.5;\"Extra\" = 3;");
@@ -263,9 +278,9 @@ int main() {
         auto no_candidates = c;
         no_candidates.m_unknownPropertyCandidates = {};
         LO6RS_TEST_CHECK(!read_with(input, no_candidates)
-                   .unknownClasses()[0]
-                   ->m_pDefinitions->find("Extra")
-                   ->m_pSuggestedType);
+                              .unknownClasses()[0]
+                              ->m_pDefinitions->find("Extra")
+                              ->m_pSuggestedType);
         // The callback's ordering is a policy, and semantic bounds reject a
         // candidate even when its primitive decoder accepts the spelling.
         auto ranked = c;
@@ -275,9 +290,9 @@ int main() {
             return memory::Vector<TypePtr>{bounded_ptr, floating_ptr, integer_ptr};
         };
         LO6RS_TEST_CHECK(read_with(known_only, ranked)
-                  .unknownPropertySets()[0]
-                  ->find("Extra")
-                  ->m_pSuggestedType == floating_ptr);
+                             .unknownPropertySets()[0]
+                             ->find("Extra")
+                             ->m_pSuggestedType == floating_ptr);
         // The second sample disqualifies float for the whole population.
         const std::string precision = R"({"Classes" = [2;"Sample";"Sample";];
             "Objects" = [2;{"Value" = 1;"Extra" = 1.25;};{"Value" = 2;"Extra" = 16777217;};];})";
@@ -288,17 +303,23 @@ int main() {
             return memory::Vector<TypePtr>{single_ptr, floating_ptr, wide_integer_ptr};
         };
         auto precise_graph = read_with(precision, precise);
-        LO6RS_TEST_CHECK(precise_graph.unknownPropertySets()[0]->find("Extra")->m_pSuggestedType == floating_ptr);
-        LO6RS_TEST_CHECK(precise_graph.at(0).genericProperties()[0].m_pPromoted->get<double>() == 1.25);
-        LO6RS_TEST_CHECK(precise_graph.at(1).genericProperties()[0].m_pPromoted->get<double>() == 16777217.0);
+        LO6RS_TEST_CHECK(precise_graph.unknownPropertySets()[0]->find("Extra")->m_pSuggestedType ==
+                         floating_ptr);
+        LO6RS_TEST_CHECK(precise_graph.at(0).genericProperties()[0].m_pPromoted->get<double>() ==
+                         1.25);
+        LO6RS_TEST_CHECK(precise_graph.at(1).genericProperties()[0].m_pPromoted->get<double>() ==
+                         16777217.0);
         // A shortest floating spelling can conceal rounding. Require exact value evidence.
         auto check_direct = [&](std::string_view sample, TypePtr expected_ptr) {
             CSample target;
             std::istringstream stream("{\"Value\" = 0;\"Extra\" = " + std::string(sample) + ";}");
             read_object(stream, target, format<CText>(), precise);
             auto data_ptr = target.genericData();
-            LO6RS_TEST_CHECK(data_ptr && data_ptr->m_pUnknownDefinitions->find("Extra")->m_pSuggestedType == expected_ptr);
-            LO6RS_TEST_CHECK(static_cast<bool>(data_ptr->m_properties[0].m_pPromoted) == static_cast<bool>(expected_ptr));
+            LO6RS_TEST_CHECK(data_ptr &&
+                             data_ptr->m_pUnknownDefinitions->find("Extra")->m_pSuggestedType ==
+                                 expected_ptr);
+            LO6RS_TEST_CHECK(static_cast<bool>(data_ptr->m_properties[0].m_pPromoted) ==
+                             static_cast<bool>(expected_ptr));
             LO6RS_TEST_CHECK(data_ptr->m_properties[0].m_value.render() == sample);
         };
         check_direct("9007199254740993", wide_integer_ptr);
@@ -324,7 +345,8 @@ int main() {
         CSample limited_target;
         std::istringstream short_source(R"({"Value" = 0;"Extra" = 1e20;})");
         read_object(short_source, limited_target, format<CText>(), limited);
-        LO6RS_TEST_CHECK(!limited_target.genericData()->m_pUnknownDefinitions->find("Extra")->m_pSuggestedType);
+        LO6RS_TEST_CHECK(
+            !limited_target.genericData()->m_pUnknownDefinitions->find("Extra")->m_pSuggestedType);
         LO6RS_TEST_CHECK(!limited_target.genericProperties()[0].m_pPromoted);
         LO6RS_TEST_CHECK(limited_target.genericProperties()[0].m_value.render() == "1e20");
         // Equivalent escaped string spelling does not require byte equality.
@@ -335,7 +357,8 @@ int main() {
         CSample quoted_target;
         std::istringstream quoted_source(R"({"Value" = 0;"Extra" = "\x41\x09";})");
         read_object(quoted_source, quoted_target, format<CText>(), quoted);
-        LO6RS_TEST_CHECK(quoted_target.genericProperties()[0].m_pPromoted->get<std::string>() == "A\t");
+        LO6RS_TEST_CHECK(quoted_target.genericProperties()[0].m_pPromoted->get<std::string>() ==
+                         "A\t");
         LO6RS_TEST_CHECK(quoted_target.genericProperties()[0].m_value.render() == R"("\x41\x09")");
         auto narrow_list_ptr = sequence_type<float>(single_ptr);
         auto wide_list_ptr = sequence_type<double>(floating_ptr);
@@ -344,14 +367,18 @@ int main() {
         };
         std::istringstream nested(R"("Sample" {"Value" = 0;"Extra" = [ 1.25; 16777217; ];})");
         auto precise_tree_ptr = read_tree(nested, format<CText>(), precise);
-        LO6RS_TEST_CHECK(precise_tree_ptr->genericData()->m_pUnknownDefinitions->find("Extra")->m_pSuggestedType ==
-              wide_list_ptr);
-        LO6RS_TEST_CHECK(precise_tree_ptr->genericProperties()[0].m_pPromoted->get<std::vector<double>>()[1] ==
-              16777217.0);
+        LO6RS_TEST_CHECK(precise_tree_ptr->genericData()
+                             ->m_pUnknownDefinitions->find("Extra")
+                             ->m_pSuggestedType == wide_list_ptr);
+        LO6RS_TEST_CHECK(
+            precise_tree_ptr->genericProperties()[0].m_pPromoted->get<std::vector<double>>()[1] ==
+            16777217.0);
         precise.m_bPromoteUnknownProperties = false;
         std::istringstream lossy(R"("Sample" {"Value" = 0;"Extra" = [1.25; 0.1;];})");
         auto opaque_tree_ptr = read_tree(lossy, format<CText>(), precise);
-        LO6RS_TEST_CHECK(!opaque_tree_ptr->genericData()->m_pUnknownDefinitions->find("Extra")->m_pSuggestedType);
+        LO6RS_TEST_CHECK(!opaque_tree_ptr->genericData()
+                              ->m_pUnknownDefinitions->find("Extra")
+                              ->m_pSuggestedType);
         LO6RS_TEST_CHECK(!opaque_tree_ptr->genericProperties()[0].m_pPromoted);
         auto invalid = c;
         invalid.m_unknownPropertyCandidates = [&](const CUnknownPropertySet&,
@@ -378,7 +405,8 @@ int main() {
         const std::string fully_known = R"({"Classes" = [1;"Sample";];
             "Objects" = [1;{"Value" = 5;};];})";
         auto ordinary = read_with(fully_known, invalid);
-        LO6RS_TEST_CHECK(ordinary.unknownPropertySets().empty() && ordinary.unknownClasses().empty());
+        LO6RS_TEST_CHECK(ordinary.unknownPropertySets().empty() &&
+                         ordinary.unknownClasses().empty());
         std::cout << "unknown definition populations PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

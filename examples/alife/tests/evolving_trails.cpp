@@ -24,8 +24,8 @@ void test_evolving_trails() {
         auto& second = dynamic_cast<CEvolvingTrailCreature&>(*world_ptr->m_creatures[1]);
         second.m_emission = 3;
         const int other = cell(*world_ptr->m_pLevel, second.m_x, second.m_y);
-        std::fill(world_ptr->m_trails.m_pixels.m_bytes.begin(), world_ptr->m_trails.m_pixels.m_bytes.end(),
-                  std::uint8_t{0});
+        std::fill(world_ptr->m_trails.m_pixels.m_bytes.begin(),
+                  world_ptr->m_trails.m_pixels.m_bytes.end(), std::uint8_t{0});
         record_trails(*world_ptr, *world_ptr->m_pLevel);
         require(world_ptr->m_trails.m_pixels.m_bytes[p] == 0 &&
                     world_ptr->m_trails.m_pixels.m_bytes[other] == world_ptr->m_deposit,
@@ -62,7 +62,8 @@ void test_evolving_trails() {
     for (auto f_ptr : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
         std::istringstream input(original);
         auto restored_ptr = decode<CTrailGame>(input, format<CBinary>(), false);
-        auto& individual = dynamic_cast<CEvolvingTrailCreature&>(*restored_ptr->m_creatures.front());
+        auto& individual =
+            dynamic_cast<CEvolvingTrailCreature&>(*restored_ptr->m_creatures.front());
         auto saved = individual.m_trailResponse;
         editor::CSession edit;
         edit.select(individual);
@@ -83,8 +84,9 @@ void test_evolving_trails() {
                     encode(*direct_ptr, format<CBinary>(), false, true),
                 "evolving trail replay diverged");
     }
-    const auto grazers = std::count_if(direct_ptr->m_creatures.begin(), direct_ptr->m_creatures.end(),
-                                       [](const auto& c) { return !hunter(*c); });
+    const auto grazers =
+        std::count_if(direct_ptr->m_creatures.begin(), direct_ptr->m_creatures.end(),
+                      [](const auto& c) { return !hunter(*c); });
     require(grazers > 0 && direct_ptr->m_nextId > 36, "no surviving descendants at generation 120");
     // A lean environment allows survival but does not artificially prevent extinction.
     auto lean_ptr = evolving_trail_demo(2, TrailHabitat::LEAN);

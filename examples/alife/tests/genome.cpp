@@ -12,7 +12,8 @@ void test_genome_branches() {
     const auto scout_count = living_types().count(scout);
     {
         auto game_ptr = genome_demo();
-        auto parent_ptr = std::dynamic_pointer_cast<CGeneticCreature>(game_ptr->m_creatures.front());
+        auto parent_ptr =
+            std::dynamic_pointer_cast<CGeneticCreature>(game_ptr->m_creatures.front());
         require(parent_ptr && parent_ptr->m_genome.m_loci.at("thrift") == Alleles{0, 0},
                 "missing founder genome");
         {
@@ -36,8 +37,10 @@ void test_genome_branches() {
         for (auto f_ptr : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
             std::istringstream in(encode(*game_ptr, *f_ptr, false));
             auto branch_ptr = decode<CGame>(in, *f_ptr, false);
-            auto founder_ptr = std::dynamic_pointer_cast<CGeneticCreature>(branch_ptr->m_creatures.front());
-            require(founder_ptr && founder_ptr.get() != parent_ptr.get(), "branch lost native class");
+            auto founder_ptr =
+                std::dynamic_pointer_cast<CGeneticCreature>(branch_ptr->m_creatures.front());
+            require(founder_ptr && founder_ptr.get() != parent_ptr.get(),
+                    "branch lost native class");
             require(founder_ptr->m_genome.m_loci == parent_ptr->m_genome.m_loci &&
                         founder_ptr->m_genome.m_preferences.at("affinity").front().index() == scout,
                     "nested genome values lost");
@@ -46,7 +49,8 @@ void test_genome_branches() {
                 edit.select(*founder_ptr);
                 edit.follow("genome");
                 edit.setMapEntry("loci", std::string("thrift"), Alleles{1, 1});
-                require(founder_ptr->m_genome.m_loci.at("thrift") == Alleles{1, 1}, "nested editor failed");
+                require(founder_ptr->m_genome.m_loci.at("thrift") == Alleles{1, 1},
+                        "nested editor failed");
                 bool rejected_bool = false;
                 try {
                     edit.setMapEntry("loci", std::string("thrift"), Alleles{2, 1});
@@ -59,13 +63,15 @@ void test_genome_branches() {
                         "nested genome undo failed");
                 edit.eraseMapEntry("preferences", std::string("affinity"));
                 require(founder_ptr->m_genome.m_preferences.empty() && edit.undo() &&
-                            founder_ptr->m_genome.m_preferences.at("affinity").front().index() == scout,
+                            founder_ptr->m_genome.m_preferences.at("affinity").front().index() ==
+                                scout,
                         "nested resource map undo failed");
             }
             branch_ptr->m_pLevel->m_mutationRate = 0;
             advance(*branch_ptr, 1);
             require(branch_ptr->m_creatures.size() == 2, "genetic founder failed to reproduce");
-            auto child_ptr = std::dynamic_pointer_cast<CGeneticCreature>(branch_ptr->m_creatures.back());
+            auto child_ptr =
+                std::dynamic_pointer_cast<CGeneticCreature>(branch_ptr->m_creatures.back());
             require(child_ptr && child_ptr->m_genome.m_loci == founder_ptr->m_genome.m_loci &&
                         child_ptr->m_genome.m_preferences.at("affinity").front().index() == scout,
                     "offspring lost inherited genome");
@@ -79,7 +85,8 @@ void test_genome_branches() {
                 auto restored_ptr = decode<CGame>(next, *next_format_ptr, false);
                 auto restored_child_ptr =
                     std::dynamic_pointer_cast<CGeneticCreature>(restored_ptr->m_creatures.back());
-                require(restored_child_ptr && restored_child_ptr->m_genome.m_loci.at("thrift") == Alleles{1, 0},
+                require(restored_child_ptr &&
+                            restored_child_ptr->m_genome.m_loci.at("thrift") == Alleles{1, 0},
                         "edited genotype failed cross-format reconstruction");
                 advance(*restored_ptr, 4);
                 std::istringstream control_input(encode(*branch_ptr, format<CBinary>(), false));

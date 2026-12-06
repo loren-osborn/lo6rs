@@ -3,7 +3,7 @@
 
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
@@ -25,7 +25,8 @@ struct CLongNamedNode : CObject {
     std::shared_ptr<CLongNamedNode> m_pChild;
     LO6RS_DECLARE_CLASS(CLongNamedNode, CObject);
 };
-LO6RS_BEGIN_CLASS_NAMED(CLongNamedNode, "LongNamedNode", "Very long class name used to expose duplicate staging charge")
+LO6RS_BEGIN_CLASS_NAMED(CLongNamedNode, "LongNamedNode",
+                        "Very long class name used to expose duplicate staging charge")
 LO6RS_PROPERTY_NAMED(m_pChild, "child", "Child", shared_object_type<CLongNamedNode>());
 LO6RS_END_CLASS()
 
@@ -127,7 +128,7 @@ int main(int argc, char** argv_ptr) try {
         auto nested_graph = read_graph(replay, format<CText>(), c);
         LO6RS_TEST_CHECK(nested_graph.size() == 2);
         LO6RS_TEST_CHECK(dynamic_cast<const CLongNamedNode&>(nested_graph.root()).m_pChild.get() ==
-              &nested_graph.at(1));
+                         &nested_graph.at(1));
     }
     std::cout << "graph envelope preflight PASS\n";
 } catch (const std::exception& e) {

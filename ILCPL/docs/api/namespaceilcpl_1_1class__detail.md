@@ -11,13 +11,13 @@ Source: [`include/ilcpl/native_classes.hpp:37`](../../include/ilcpl/native_class
 
 ## Members
 
-<a name="namespaceilcpl_1_1class__detail_1a5059eeb95b2955d61e27e5054976eb24"></a>
+<a name="namespaceilcpl_1_1class__detail_1a1d62ec895a4163875805cd95aee440ab"></a>
 
 ### invoke\_selected
 
 ```cpp
 template <class Candidate, class Invoke>
-InvocationResult ilcpl::class_detail::invoke_selected(const OverloadResolution &resolution, std::span< const Candidate > candidates, std::span< const BoundaryValue > arguments, std::pmr::memory_resource *resource, Invoke &&invoke)
+CInvocationResult ilcpl::class_detail::invoke_selected(const COverloadResolution &resolution, std::span< const Candidate > candidates, std::span< const BoundaryValue > arguments, std::pmr::memory_resource *resource_ptr, Invoke &&invoke)
 ```
 
 Source: [`include/ilcpl/native_classes.hpp:39`](../../include/ilcpl/native_classes.hpp#L39)

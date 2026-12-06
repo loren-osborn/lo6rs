@@ -2,27 +2,28 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::editor;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define LO6RS_TEST_THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                     \
     do {                                                                                           \
-        bool caught_bool = false;                                                                       \
+        bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught_bool = true;                                                                         \
+            caught_bool = true;                                                                    \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught_bool);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
 struct CTestNode : CObject {
     int m_x = 1;
     std::vector<int> m_values{2, 3};
     LO6RS_DECLARE_CLASS(CTestNode, CObject);
 };
-LO6RS_BEGIN_CLASS_NAMED(CTestNode, "Node", "Transaction Node") LO6RS_PROPERTY_NAMED(m_x, "x", "X", integer_type<int>(0, 10));
+LO6RS_BEGIN_CLASS_NAMED(CTestNode, "Node", "Transaction Node")
+LO6RS_PROPERTY_NAMED(m_x, "x", "X", integer_type<int>(0, 10));
 LO6RS_PROPERTY_NAMED(m_values, "values", "Values", sequence_type<int>(integer_type<int>(0, 10)));
 LO6RS_END_CLASS()
 struct CControlled : CObject {
@@ -32,14 +33,14 @@ struct CControlled : CObject {
     LO6RS_DECLARE_CLASS(CControlled, CObject);
 };
 LO6RS_BEGIN_CLASS_NAMED(CControlled, "Controlled", "Controlled")
-builder_ptr->addManagedProperty(CName{"value", "Value"}, &CControlled::m_value, integer_type<int>(0, 10),
-                              [](CControlled& owner, const int& next) {
-                                  if (next != owner.m_value && owner.m_bBlock)
-                                      throw std::runtime_error("blocked");
-                                  if (next == 7 && owner.m_pReenter)
-                                      owner.m_pReenter->clearHistory();
-                                  owner.m_value = next;
-                              });
+builder_ptr->addManagedProperty(CName{"value", "Value"}, &CControlled::m_value,
+                                integer_type<int>(0, 10), [](CControlled& owner, const int& next) {
+                                    if (next != owner.m_value && owner.m_bBlock)
+                                        throw std::runtime_error("blocked");
+                                    if (next == 7 && owner.m_pReenter)
+                                        owner.m_pReenter->clearHistory();
+                                    owner.m_value = next;
+                                });
 LO6RS_END_CLASS()
 // An editor can discard successful edits while still rolling back a failed
 // group, including mixed native and opaque changes and repeated targets.
@@ -160,8 +161,10 @@ int main() {
             e.editGenericText("Future", "99");
         });
         LO6RS_TEST_CHECK(g.m_x == 9 && g.genericProperties()[0].m_value.render() == "99");
-        LO6RS_TEST_CHECK(other.undo() && g.m_x == 1 && g.genericProperties()[0].m_value.render() == "42");
-        LO6RS_TEST_CHECK(other.redo() && g.m_x == 9 && g.genericProperties()[0].m_value.render() == "99");
+        LO6RS_TEST_CHECK(other.undo() && g.m_x == 1 &&
+                         g.genericProperties()[0].m_value.render() == "42");
+        LO6RS_TEST_CHECK(other.redo() && g.m_x == 9 &&
+                         g.genericProperties()[0].m_value.render() == "99");
         // A failing history replay must restore actual pre-replay values, not
         // necessarily the recorded values (native code may have changed them).
         CControlled first, second;

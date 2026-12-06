@@ -6,33 +6,34 @@
 
 Kind: namespace
 
-Source: [`include/ilcpl/type_identity.hpp:5`](../../include/ilcpl/type_identity.hpp#L5)
+Source: [`include/ilcpl/function_signature.hpp:19`](../../include/ilcpl/function_signature.hpp#L19)
 
 
 ## Related declarations
 
-- Class: [`ilcpl::detail::FundamentalName`](structilcpl_1_1detail_1_1_fundamental_name.md)
-- Class: [`ilcpl::detail::Qualifiers`](structilcpl_1_1detail_1_1_qualifiers.md)
+- Class: [`ilcpl::detail::CFunctionSignatureStorage`](structilcpl_1_1detail_1_1_c_function_signature_storage.md)
+- Class: [`ilcpl::detail::CFundamentalName`](structilcpl_1_1detail_1_1_c_fundamental_name.md)
+- Class: [`ilcpl::detail::CQualifiers`](structilcpl_1_1detail_1_1_c_qualifiers.md)
 
 ## Members
 
-<a name="namespaceilcpl_1_1detail_1a6cb88b158b9482dc9fdfe94267b801f7"></a>
+<a name="namespaceilcpl_1_1detail_1a85e5486d0b14ccf67b96e00f2ff4f2d2"></a>
 
-### type\_identity\_token
+### g\_typeIdentityToken
 
 ```cpp
 template <class T>
-unsigned char ilcpl::detail::type_identity_token {}
+unsigned char ilcpl::detail::g_typeIdentityToken {}
 ```
 
 Source: [`include/ilcpl/type_identity.hpp:9`](../../include/ilcpl/type_identity.hpp#L9)
 
-<a name="namespaceilcpl_1_1detail_1a2c1f983f60b9b9a94bec29b0ca360680"></a>
+<a name="namespaceilcpl_1_1detail_1a40c67594f0687e5030c57c491316a356"></a>
 
-### fundamental\_names
+### FUNDAMENTAL\_NAMES
 
 ```cpp
-FundamentalName ilcpl::detail::fundamental_names[][] = {
+CFundamentalName ilcpl::detail::FUNDAMENTAL_NAMES[][] = {
     {"void", type_id<void>()},
     {"bool", type_id<bool>()},
     {"char", type_id<char>()},
@@ -119,12 +120,12 @@ std::string_view ilcpl::detail::fundamental_spelling(std::string_view key) noexc
 
 Source: [`include/ilcpl/type_names.hpp:67`](../../include/ilcpl/type_names.hpp#L67)
 
-<a name="namespaceilcpl_1_1detail_1a23b3d0252369a51cf419fea46869d1b1"></a>
+<a name="namespaceilcpl_1_1detail_1ac1309a2a9cc7fc8c100cb8f9692049fd"></a>
 
 ### normalize\_type\_name
 
 ```cpp
-std::pmr::string ilcpl::detail::normalize_type_name(std::string_view input, std::pmr::memory_resource *resource)
+std::pmr::string ilcpl::detail::normalize_type_name(std::string_view input, std::pmr::memory_resource *resource_ptr)
 ```
 
 Source: [`include/ilcpl/type_names.hpp:125`](../../include/ilcpl/type_names.hpp#L125)

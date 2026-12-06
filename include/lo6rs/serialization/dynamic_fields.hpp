@@ -22,10 +22,12 @@ inline void write_dynamic_section(std::ostream& out, const CObject& object, cons
         sequence_item_begin(out, f, c, i++);
         sequence_begin(out, f, 3, entry);
         sequence_item_begin(out, f, entry, 0);
-        write_dispatch(static_cast<ConfiguredFormats*>(nullptr), f, out, std::string(property_ptr->m_key), item);
+        write_dispatch(static_cast<ConfiguredFormats*>(nullptr), f, out,
+                       std::string(property_ptr->m_key), item);
         sequence_item_end(out, f, entry);
         sequence_item_begin(out, f, entry, 1);
-        write_dispatch(static_cast<ConfiguredFormats*>(nullptr), f, out, std::string(property_ptr->m_tag), item);
+        write_dispatch(static_cast<ConfiguredFormats*>(nullptr), f, out,
+                       std::string(property_ptr->m_tag), item);
         sequence_item_end(out, f, entry);
         sequence_item_begin(out, f, entry, 2);
         property_ptr->m_value.type().write(out, property_ptr->m_value.address(), f, item);
@@ -76,7 +78,7 @@ void read_dynamic_entries(std::istream& in, const CFormat& f, const CContext& c,
     outer.finish();
 }
 inline CDynamicPropertyBag read_dynamic_section(std::istream& in, const CFormat& f,
-                                               const CContext& c) {
+                                                const CContext& c) {
     CDynamicPropertyBag bag;
     read_dynamic_entries(in, f, c,
                          [&](auto& key, auto& tag, const CType& type, const CContext& item) {

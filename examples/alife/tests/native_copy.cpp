@@ -10,9 +10,10 @@ constexpr bool native_object_conventions =
     ((std::is_default_constructible_v<T> && std::is_copy_constructible_v<T> &&
       std::is_copy_assignable_v<T>) &&
      ...);
-static_assert(native_object_conventions<CLivingType, CWallType, CTerrain, CWall, CFood, CHazard, CSpring,
-                                        CLevelSettings, CTerrainSpec, CBaseline, CLevel, CCreature, CGame,
-                                        CCooperativeCreature, CBookmark, CTerrainPreview>);
+static_assert(
+    native_object_conventions<CLivingType, CWallType, CTerrain, CWall, CFood, CHazard, CSpring,
+                              CLevelSettings, CTerrainSpec, CBaseline, CLevel, CCreature, CGame,
+                              CCooperativeCreature, CBookmark, CTerrainPreview>);
 
 void test_native_object_copy() {
     const auto grazer = living_types().findCanonicalId("grazer");
@@ -45,7 +46,8 @@ void test_native_object_copy() {
         CObjectView source_view(*source_ptr);
         auto copy_ptr = memory::make_shared<CCreature>(*source_ptr);
         CObjectView copy_view(*copy_ptr);
-        require(copy_ptr.get() != source_ptr.get() && copy_ptr->shared_from_this().get() == copy_ptr.get() &&
+        require(copy_ptr.get() != source_ptr.get() &&
+                    copy_ptr->shared_from_this().get() == copy_ptr.get() &&
                     living_types().count(grazer) == g + 2,
                 "copy identity or retention failed");
         auto destination_ptr = memory::make_shared<CCreature>();
@@ -60,13 +62,15 @@ void test_native_object_copy() {
                     destination_ptr->shared_from_this().get() == destination_ptr.get(),
                 "assignment invalidated destination identity");
         for (const auto& value : {copy_ptr, destination_ptr}) {
-            require(
-                value->m_id == 7 && value->m_x == 3 && value->m_y == 4 && value->m_energy == 34 &&
-                    value->m_age == 8 && value->m_thrift == 1 && value->m_status == source_ptr->m_status &&
-                    value->m_livingType.index() == grazer && value->m_pCreatureTarget.lock() == prey_ptr &&
-                    value->m_pFoodTarget.lock() == food_ptr && value->genericProperties().size() == 1 &&
-                    value->genericProperties().front().m_value.render() == "42",
-                "native copy lost state");
+            require(value->m_id == 7 && value->m_x == 3 && value->m_y == 4 &&
+                        value->m_energy == 34 && value->m_age == 8 && value->m_thrift == 1 &&
+                        value->m_status == source_ptr->m_status &&
+                        value->m_livingType.index() == grazer &&
+                        value->m_pCreatureTarget.lock() == prey_ptr &&
+                        value->m_pFoodTarget.lock() == food_ptr &&
+                        value->genericProperties().size() == 1 &&
+                        value->genericProperties().front().m_value.render() == "42",
+                    "native copy lost state");
         }
         const auto& same = *destination_ptr;
         *destination_ptr = same;
@@ -89,8 +93,9 @@ void test_native_object_copy() {
         CCreature empty;
         *destination_ptr = empty;
         require(!destination_ptr->m_livingType && destination_ptr->genericProperties().empty() &&
-                    destination_ptr->m_pCreatureTarget.expired() && destination_ptr->m_pFoodTarget.expired() &&
-                    destination_view.alive() && living_types().count(grazer) == g + 1,
+                    destination_ptr->m_pCreatureTarget.expired() &&
+                    destination_ptr->m_pFoodTarget.expired() && destination_view.alive() &&
+                    living_types().count(grazer) == g + 1,
                 "default assignment failed");
     }
     {
@@ -123,7 +128,8 @@ void test_native_object_copy() {
         destination.m_passable.emplace_back(hunter);
         destination = source; // Instantiate the actual assignment, not just a type trait.
         require(destination.m_maxHp == 20 && destination.m_bDestructible &&
-                    destination.m_passable.size() == 1 && destination.m_passable[0].index() == scout &&
+                    destination.m_passable.size() == 1 &&
+                    destination.m_passable[0].index() == scout &&
                     copy.m_passable[0].index() == scout && living_types().count(scout) == s + 3 &&
                     living_types().count(hunter) == h,
                 "prototype assignment failed");
@@ -162,7 +168,8 @@ void test_native_object_copy() {
         destination.m_baseline.m_terrain.clear();
         destination.m_baseline.m_title = "Changed";
         require(source.m_baseline.m_terrain.size() == 1 && copy.m_baseline.m_terrain.size() == 1 &&
-                    copy.m_baseline.m_title == "Original" && source.m_baseline.m_title == "Original",
+                    copy.m_baseline.m_title == "Original" &&
+                    source.m_baseline.m_title == "Original",
                 "baseline container/scalar copy was not independent");
     }
     require(living_types().count(grazer) == g && living_types().count(hunter) == h &&

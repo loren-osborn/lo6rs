@@ -12,9 +12,10 @@ Method signature policies, parameters and native argument conversion.
 
 ## Related declarations
 
-- Class: [`lo6rs::ObjectRef`](structlo6rs_1_1_object_ref.md)
-- Class: [`lo6rs::Parameter`](structlo6rs_1_1_parameter.md)
-- Class: [`lo6rs::NamedParameter`](structlo6rs_1_1_named_parameter.md)
-- Class: [`lo6rs::detail::ArgumentHolder`](classlo6rs_1_1detail_1_1_argument_holder.md)
+- Class: [`lo6rs::CNativeMethodSignature`](structlo6rs_1_1_c_native_method_signature.md)
+- Class: [`lo6rs::CParameter`](structlo6rs_1_1_c_parameter.md)
+- Class: [`lo6rs::CNamedParameter`](structlo6rs_1_1_c_named_parameter.md)
+- Class: [`lo6rs::CNativeNamedParameter`](structlo6rs_1_1_c_native_named_parameter.md)
+- Class: [`lo6rs::detail::CArgumentHolder`](classlo6rs_1_1detail_1_1_c_argument_holder.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::detail`](namespacelo6rs_1_1detail.md)

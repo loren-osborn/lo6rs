@@ -12,7 +12,7 @@ Read-only registry adapters and built-in list publication.
 
 ## Related declarations
 
-- Class: [`lo6rs::RegistryList`](classlo6rs_1_1_registry_list.md)
-- Class: [`lo6rs::detail::ListSource`](structlo6rs_1_1detail_1_1_list_source.md)
+- Class: [`lo6rs::CRegistryList`](classlo6rs_1_1_c_registry_list.md)
+- Class: [`lo6rs::detail::CListSource`](structlo6rs_1_1detail_1_1_c_list_source.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::detail`](namespacelo6rs_1_1detail.md)

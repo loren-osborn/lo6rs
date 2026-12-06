@@ -11,33 +11,33 @@ Source: [`include/lo6rs/bitfield.hpp:6`](../../include/lo6rs/bitfield.hpp#L6)
 
 ## Related declarations
 
-- Class: [`lo6rs::detail::ArgumentHolder`](classlo6rs_1_1detail_1_1_argument_holder.md)
-- Class: [`lo6rs::detail::BitfieldInteger`](structlo6rs_1_1detail_1_1_bitfield_integer.md)
-- Class: [`lo6rs::detail::BitfieldInteger< T, true >`](structlo6rs_1_1detail_1_1_bitfield_integer_3_01_t_00_01true_01_4.md)
+- Class: [`lo6rs::detail::CArgumentHolder`](classlo6rs_1_1detail_1_1_c_argument_holder.md)
+- Class: [`lo6rs::detail::CBitfieldInteger`](structlo6rs_1_1detail_1_1_c_bitfield_integer.md)
+- Class: [`lo6rs::detail::CBitfieldInteger< T, true >`](structlo6rs_1_1detail_1_1_c_bitfield_integer_3_01_t_00_01true_01_4.md)
 - Class: [`lo6rs::detail::CComponentsType`](classlo6rs_1_1detail_1_1_c_components_type.md)
-- Class: [`lo6rs::detail::GeneratedBridgeLayers`](structlo6rs_1_1detail_1_1_generated_bridge_layers.md)
-- Class: [`lo6rs::detail::GeneratedBridgeLayers< Native, CObject >`](structlo6rs_1_1detail_1_1_generated_bridge_layers_3_01_native_00_01_c_object_01_4.md)
-- Class: [`lo6rs::detail::GeneratedMethodContract`](structlo6rs_1_1detail_1_1_generated_method_contract.md)
-- Class: [`lo6rs::detail::GeneratedSignature`](structlo6rs_1_1detail_1_1_generated_signature.md)
-- Class: [`lo6rs::detail::GeneratedSignature< R(C::*)(A...) const >`](structlo6rs_1_1detail_1_1_generated_signature_3_01_r_07_c_1_1_5_08_07_a_8_8_8_08_01const_01_4.md)
-- Class: [`lo6rs::detail::GeneratedSignature< R(C::*)(A...)>`](structlo6rs_1_1detail_1_1_generated_signature_3_01_r_07_c_1_1_5_08_07_a_8_8_8_08_4.md)
-- Class: [`lo6rs::detail::IsAssociativeContainer`](structlo6rs_1_1detail_1_1_is_associative_container.md)
-- Class: [`lo6rs::detail::IsAssociativeContainer< std::map< K, V, C, A > >`](structlo6rs_1_1detail_1_1_is_associative_container_3_01std_1_1map_3_01_k_00_01_v_00_01_c_00_01_a_01_4_01_4.md)
-- Class: [`lo6rs::detail::IsAssociativeContainer< std::unordered_map< K, V, H, E, A > >`](structlo6rs_1_1detail_1_1_is_associative_container_3_01std_1_1unordered__map_3_01_k_00_01_v_00_01_h_00_01_e_00_01_a_01_4_01_4.md)
-- Class: [`lo6rs::detail::IsStructuredCollection`](structlo6rs_1_1detail_1_1_is_structured_collection.md)
-- Class: [`lo6rs::detail::IsStructuredCollection< std::array< T, N > >`](structlo6rs_1_1detail_1_1_is_structured_collection_3_01std_1_1array_3_01_t_00_01_n_01_4_01_4.md)
-- Class: [`lo6rs::detail::IsStructuredCollection< std::optional< T > >`](structlo6rs_1_1detail_1_1_is_structured_collection_3_01std_1_1optional_3_01_t_01_4_01_4.md)
-- Class: [`lo6rs::detail::IsVector`](structlo6rs_1_1detail_1_1_is_vector.md)
-- Class: [`lo6rs::detail::IsVector< std::vector< T, A > >`](structlo6rs_1_1detail_1_1_is_vector_3_01std_1_1vector_3_01_t_00_01_a_01_4_01_4.md)
-- Class: [`lo6rs::detail::ListSource`](structlo6rs_1_1detail_1_1_list_source.md)
-- Class: [`lo6rs::detail::PropertySnapshot`](structlo6rs_1_1detail_1_1_property_snapshot.md)
-- Class: [`lo6rs::detail::RuntimePropertyAccess`](classlo6rs_1_1detail_1_1_runtime_property_access.md)
-- Class: [`lo6rs::detail::SafeCopyAssignment`](structlo6rs_1_1detail_1_1_safe_copy_assignment.md)
-- Class: [`lo6rs::detail::SafeCopyAssignment< std::array< T, N > >`](structlo6rs_1_1detail_1_1_safe_copy_assignment_3_01std_1_1array_3_01_t_00_01_n_01_4_01_4.md)
-- Class: [`lo6rs::detail::SafeCopyAssignment< std::map< K, V, C, A > >`](structlo6rs_1_1detail_1_1_safe_copy_assignment_3_01std_1_1map_3_01_k_00_01_v_00_01_c_00_01_a_01_4_01_4.md)
-- Class: [`lo6rs::detail::SafeCopyAssignment< std::optional< T > >`](structlo6rs_1_1detail_1_1_safe_copy_assignment_3_01std_1_1optional_3_01_t_01_4_01_4.md)
-- Class: [`lo6rs::detail::SafeCopyAssignment< std::unordered_map< K, V, H, E, A > >`](structlo6rs_1_1detail_1_1_safe_copy_assignment_3_01std_1_1unordered__map_3_01_k_00_01_v_00_01_h_00_01_e_00_01_a_01_4_01_4.md)
-- Class: [`lo6rs::detail::SafeCopyAssignment< std::vector< T, A > >`](structlo6rs_1_1detail_1_1_safe_copy_assignment_3_01std_1_1vector_3_01_t_00_01_a_01_4_01_4.md)
+- Class: [`lo6rs::detail::CGeneratedBridgeLayers`](structlo6rs_1_1detail_1_1_c_generated_bridge_layers.md)
+- Class: [`lo6rs::detail::CGeneratedBridgeLayers< Native, CObject >`](structlo6rs_1_1detail_1_1_c_generated_bridge_layers_3_01_native_00_01_c_object_01_4.md)
+- Class: [`lo6rs::detail::CGeneratedMethodContract`](structlo6rs_1_1detail_1_1_c_generated_method_contract.md)
+- Class: [`lo6rs::detail::CGeneratedSignature`](structlo6rs_1_1detail_1_1_c_generated_signature.md)
+- Class: [`lo6rs::detail::CGeneratedSignature< R(C::*)(A...) const >`](structlo6rs_1_1detail_1_1_c_generated_signature_3_01_r_07_c_1_1_5_08_07_a_8_8_8_08_01const_01_4.md)
+- Class: [`lo6rs::detail::CGeneratedSignature< R(C::*)(A...)>`](structlo6rs_1_1detail_1_1_c_generated_signature_3_01_r_07_c_1_1_5_08_07_a_8_8_8_08_4.md)
+- Class: [`lo6rs::detail::CIsAssociativeContainer`](structlo6rs_1_1detail_1_1_c_is_associative_container.md)
+- Class: [`lo6rs::detail::CIsAssociativeContainer< std::map< K, V, C, A > >`](structlo6rs_1_1detail_1_1_c_is_associative_container_3_01std_1_1map_3_01_k_00_01_v_00_01_c_00_01_a_01_4_01_4.md)
+- Class: [`lo6rs::detail::CIsAssociativeContainer< std::unordered_map< K, V, H, E, A > >`](structlo6rs_1_1detail_1_1_c_is_associative_container_3_01std_1_1unordered__map_3_01_k_00_01_v_00_01_h_00_01_e_00_01_a_01_4_01_4.md)
+- Class: [`lo6rs::detail::CIsStructuredCollection`](structlo6rs_1_1detail_1_1_c_is_structured_collection.md)
+- Class: [`lo6rs::detail::CIsStructuredCollection< std::array< T, N > >`](structlo6rs_1_1detail_1_1_c_is_structured_collection_3_01std_1_1array_3_01_t_00_01_n_01_4_01_4.md)
+- Class: [`lo6rs::detail::CIsStructuredCollection< std::optional< T > >`](structlo6rs_1_1detail_1_1_c_is_structured_collection_3_01std_1_1optional_3_01_t_01_4_01_4.md)
+- Class: [`lo6rs::detail::CIsVector`](structlo6rs_1_1detail_1_1_c_is_vector.md)
+- Class: [`lo6rs::detail::CIsVector< std::vector< T, A > >`](structlo6rs_1_1detail_1_1_c_is_vector_3_01std_1_1vector_3_01_t_00_01_a_01_4_01_4.md)
+- Class: [`lo6rs::detail::CListSource`](structlo6rs_1_1detail_1_1_c_list_source.md)
+- Class: [`lo6rs::detail::CPropertySnapshot`](structlo6rs_1_1detail_1_1_c_property_snapshot.md)
+- Class: [`lo6rs::detail::CRuntimePropertyAccess`](classlo6rs_1_1detail_1_1_c_runtime_property_access.md)
+- Class: [`lo6rs::detail::CSafeCopyAssignment`](structlo6rs_1_1detail_1_1_c_safe_copy_assignment.md)
+- Class: [`lo6rs::detail::CSafeCopyAssignment< std::array< T, N > >`](structlo6rs_1_1detail_1_1_c_safe_copy_assignment_3_01std_1_1array_3_01_t_00_01_n_01_4_01_4.md)
+- Class: [`lo6rs::detail::CSafeCopyAssignment< std::map< K, V, C, A > >`](structlo6rs_1_1detail_1_1_c_safe_copy_assignment_3_01std_1_1map_3_01_k_00_01_v_00_01_c_00_01_a_01_4_01_4.md)
+- Class: [`lo6rs::detail::CSafeCopyAssignment< std::optional< T > >`](structlo6rs_1_1detail_1_1_c_safe_copy_assignment_3_01std_1_1optional_3_01_t_01_4_01_4.md)
+- Class: [`lo6rs::detail::CSafeCopyAssignment< std::unordered_map< K, V, H, E, A > >`](structlo6rs_1_1detail_1_1_c_safe_copy_assignment_3_01std_1_1unordered__map_3_01_k_00_01_v_00_01_h_00_01_e_00_01_a_01_4_01_4.md)
+- Class: [`lo6rs::detail::CSafeCopyAssignment< std::vector< T, A > >`](structlo6rs_1_1detail_1_1_c_safe_copy_assignment_3_01std_1_1vector_3_01_t_00_01_a_01_4_01_4.md)
 
 ## Members
 
@@ -46,24 +46,24 @@ Source: [`include/lo6rs/bitfield.hpp:6`](../../include/lo6rs/bitfield.hpp#L6)
 ### NativeBridgeContract
 
 ```cpp
-enum class NativeBridgeContract { automatic, custom, disabled }
+enum class NativeBridgeContract { AUTOMATIC, CUSTOM, DISABLED }
 ```
 
 Source: [`include/lo6rs/reflection/bridge_contract.hpp:13`](../../include/lo6rs/reflection/bridge_contract.hpp#L13)
 
-<a name="namespacelo6rs_1_1detail_1a484a949e7327ae723070ce30c9fb87a5a2bd9c0ed00116be1258e0cc66617d7c8"></a>
+<a name="namespacelo6rs_1_1detail_1a484a949e7327ae723070ce30c9fb87a5a008f6cdd0c190839e9885cf9f9e2a652"></a>
 
-**`automatic`**
-
-
-<a name="namespacelo6rs_1_1detail_1a484a949e7327ae723070ce30c9fb87a5a8b9035807842a4e4dbe009f3f1478127"></a>
-
-**`custom`**
+**`AUTOMATIC`**
 
 
-<a name="namespacelo6rs_1_1detail_1a484a949e7327ae723070ce30c9fb87a5a075ae3d2fc31640504f814f60e5ef713"></a>
+<a name="namespacelo6rs_1_1detail_1a484a949e7327ae723070ce30c9fb87a5a72baef04098f035e8a320b03ad197818"></a>
 
-**`disabled`**
+**`CUSTOM`**
+
+
+<a name="namespacelo6rs_1_1detail_1a484a949e7327ae723070ce30c9fb87a5a055c1a591abb0e8cd86dc969727bcc0b"></a>
+
+**`DISABLED`**
 
 
 <a name="namespacelo6rs_1_1detail_1addbc944428deb23605aac025ad1cc8ba"></a>
@@ -76,33 +76,33 @@ using lo6rs::detail::UnknownMaker = std::unique_ptr<CObject> (*)()
 
 Source: [`include/lo6rs/reflection/bridge_contract.hpp:9`](../../include/lo6rs/reflection/bridge_contract.hpp#L9)
 
-<a name="namespacelo6rs_1_1detail_1a096788a8d123e88c1956c81ef988282d"></a>
+<a name="namespacelo6rs_1_1detail_1ad0f17bc4adf3b92e86e0759caa363b7c"></a>
 
-### storage\_t
+### StorageType
 
 ```cpp
 template <class T>
-using lo6rs::detail::storage_t = std::remove_cvref_t<T>
+using lo6rs::detail::StorageType = std::remove_cvref_t<T>
 ```
 
-Source: [`include/lo6rs/reflection/method_parameters.hpp:53`](../../include/lo6rs/reflection/method_parameters.hpp#L53)
+Source: [`include/lo6rs/reflection/method_parameters.hpp:63`](../../include/lo6rs/reflection/method_parameters.hpp#L63)
 
-<a name="namespacelo6rs_1_1detail_1ac0528b0f4d163a58ab2e178366062c7c"></a>
+<a name="namespacelo6rs_1_1detail_1a9f643b937b8b4f6df4cd98aba0484281"></a>
 
-### class\_list\_registration
+### CLASS\_LIST\_REGISTRATION
 
 ```cpp
-const auto* const lo6rs::detail::class_list_registration = &class_list()
+const auto* const lo6rs::detail::CLASS_LIST_REGISTRATION = &class_list()
 ```
 
 Source: [`include/lo6rs/lists/registry.hpp:73`](../../include/lo6rs/lists/registry.hpp#L73)
 
-<a name="namespacelo6rs_1_1detail_1af39c53f2c23135efd309461d559448da"></a>
+<a name="namespacelo6rs_1_1detail_1a0b39667d681943fde1fd00bb5e807c35"></a>
 
-### list\_list\_registration
+### LIST\_LIST\_REGISTRATION
 
 ```cpp
-const auto* const lo6rs::detail::list_list_registration = &list_list()
+const auto* const lo6rs::detail::LIST_LIST_REGISTRATION = &list_list()
 ```
 
 Source: [`include/lo6rs/lists/registry.hpp:74`](../../include/lo6rs/lists/registry.hpp#L74)
@@ -112,20 +112,20 @@ Source: [`include/lo6rs/lists/registry.hpp:74`](../../include/lo6rs/lists/regist
 ### RuntimeOverride\_required
 
 ```cpp
-auto lo6rs::detail::RuntimeOverride_required = RuntimeOverride::required
+auto lo6rs::detail::RuntimeOverride_required = RuntimeOverride::REQUIRED
 ```
 
-Source: [`include/lo6rs/reflection/method_parameters.hpp:18`](../../include/lo6rs/reflection/method_parameters.hpp#L18)
+Source: [`include/lo6rs/reflection/method_parameters.hpp:16`](../../include/lo6rs/reflection/method_parameters.hpp#L16)
 
 <a name="namespacelo6rs_1_1detail_1ab0e6778e67adccd69c5332b14c6dbe67"></a>
 
 ### RuntimeOverride\_fallback\_allowed
 
 ```cpp
-auto lo6rs::detail::RuntimeOverride_fallback_allowed = RuntimeOverride::fallback_allowed
+auto lo6rs::detail::RuntimeOverride_fallback_allowed = RuntimeOverride::FALLBACK_ALLOWED
 ```
 
-Source: [`include/lo6rs/reflection/method_parameters.hpp:19`](../../include/lo6rs/reflection/method_parameters.hpp#L19)
+Source: [`include/lo6rs/reflection/method_parameters.hpp:17`](../../include/lo6rs/reflection/method_parameters.hpp#L17)
 
 <a name="namespacelo6rs_1_1detail_1a4a98c3f66d9c37a8fcad27d57601f7f2"></a>
 
@@ -135,20 +135,20 @@ Source: [`include/lo6rs/reflection/method_parameters.hpp:19`](../../include/lo6r
 template <class T>
 Passing lo6rs::detail::passing =
 std::is_lvalue_reference_v<T>
-    ? (std::is_const_v<std::remove_reference_t<T>> ? Passing::const_reference
-                                                   : Passing::mutable_reference)
-    : Passing::value
+    ? (std::is_const_v<std::remove_reference_t<T>> ? Passing::CONST_REFERENCE
+                                                   : Passing::MUTABLE_REFERENCE)
+    : Passing::VALUE
 ```
 
-Source: [`include/lo6rs/reflection/method_parameters.hpp:48`](../../include/lo6rs/reflection/method_parameters.hpp#L48)
+Source: [`include/lo6rs/reflection/method_parameters.hpp:58`](../../include/lo6rs/reflection/method_parameters.hpp#L58)
 
-<a name="namespacelo6rs_1_1detail_1a3dc3d2e14e09f1be4af95727fe0ca37d"></a>
+<a name="namespacelo6rs_1_1detail_1a595fb9a76d8ac5a5100a471d8a5c233a"></a>
 
-### unknown\_object\_registration
+### UNKNOWN\_OBJECT\_REGISTRATION
 
 ```cpp
-const auto* const lo6rs::detail::unknown_object_registration =
-&CUnknownObject::static_class_info()
+const auto* const lo6rs::detail::UNKNOWN_OBJECT_REGISTRATION =
+&CUnknownObject::staticClassInfo()
 ```
 
 Source: [`include/lo6rs/reflection/unknown_object.hpp:31`](../../include/lo6rs/reflection/unknown_object.hpp#L31)
@@ -177,26 +177,38 @@ Capture the actual native value, including owning resource or object handles.
 
 The descriptor and source object are borrowed only for the copy operation.
 
-<a name="namespacelo6rs_1_1detail_1a5c78af6a7617dd0c8dc5778a668da002"></a>
+<a name="namespacelo6rs_1_1detail_1a6f53e5ab3f9592d47b520dac00eee9a0"></a>
+
+### require\_generated\_signature
+
+```cpp
+template <class MethodPointer>
+void lo6rs::detail::require_generated_signature(const CObject &object, std::string_view key)
+```
+
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:208`](../../include/lo6rs/detail/runtime_class_impl.hpp#L208)
+
+<a name="namespacelo6rs_1_1detail_1a5136204977c851492441144d5c28ccc1"></a>
 
 ### has\_generated\_implementation
 
 ```cpp
+template <class MethodPointer>
 bool lo6rs::detail::has_generated_implementation(const CObject &object, std::string_view key)
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:190`](../../include/lo6rs/detail/runtime_class_impl.hpp#L190)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:215`](../../include/lo6rs/detail/runtime_class_impl.hpp#L215)
 
-<a name="namespacelo6rs_1_1detail_1a3c5a4fd57b75846db9ad02e3076312a0"></a>
+<a name="namespacelo6rs_1_1detail_1a7971fd914e4dc8d148e2439d899590b3"></a>
 
 ### invoke\_generated
 
 ```cpp
-template <class R>
-R lo6rs::detail::invoke_generated(ObjectView receiver, std::string_view key, const std::vector< memory::any > &args)
+template <class R, class MethodPointer>
+R lo6rs::detail::invoke_generated(CObjectView receiver, std::string_view key, const std::vector< memory::any > &args)
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:195`](../../include/lo6rs/detail/runtime_class_impl.hpp#L195)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:221`](../../include/lo6rs/detail/runtime_class_impl.hpp#L221)
 
 <a name="namespacelo6rs_1_1detail_1adc88b4dea1a2a7348004d759043ad761"></a>
 
@@ -207,7 +219,7 @@ template <class Unknown, class Runtime, class Native>
 void lo6rs::detail::install_method_bridges(CClassInfo &builder, std::initializer_list< std::string_view > keys)
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:235`](../../include/lo6rs/detail/runtime_class_impl.hpp#L235)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:263`](../../include/lo6rs/detail/runtime_class_impl.hpp#L263)
 
 <a name="namespacelo6rs_1_1detail_1a6ff8837263da0a7beb3efd9dee7acbaf"></a>
 
@@ -218,7 +230,7 @@ template <class Native>
 void lo6rs::detail::install_default_bridges(CClassInfo &builder)
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:262`](../../include/lo6rs/detail/runtime_class_impl.hpp#L262)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:290`](../../include/lo6rs/detail/runtime_class_impl.hpp#L290)
 
 <a name="namespacelo6rs_1_1detail_1ae8227bc9e76349e4a21f6a32109d5234"></a>
 
@@ -228,7 +240,7 @@ Source: [`include/lo6rs/detail/runtime_class_impl.hpp:262`](../../include/lo6rs/
 const CClassInfo & lo6rs::detail::native_runtime_base(const CClassInfo &cls)
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:290`](../../include/lo6rs/detail/runtime_class_impl.hpp#L290)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:317`](../../include/lo6rs/detail/runtime_class_impl.hpp#L317)
 
 <a name="namespacelo6rs_1_1detail_1aebfa565ed3342e20ed9319d6c0fdd97d"></a>
 
@@ -250,25 +262,36 @@ auto & lo6rs::detail::unknown_factories()
 
 Source: [`include/lo6rs/reflection/bridge_contract.hpp:14`](../../include/lo6rs/reflection/bridge_contract.hpp#L14)
 
-<a name="namespacelo6rs_1_1detail_1afe97b5ea9a4a234eb83d3daad592dd46"></a>
+<a name="namespacelo6rs_1_1detail_1a121e76fd47278c9a92a57a8d3da31552"></a>
 
 ### register\_class
 
 ```cpp
-void lo6rs::detail::register_class(CClassInfo &, bool internal=false)
+void lo6rs::detail::register_class(CClassInfo &, bool internal_bool=false)
 ```
 
 Source: [`include/lo6rs/reflection/registry.hpp:14`](../../include/lo6rs/reflection/registry.hpp#L14)
 
-<a name="namespacelo6rs_1_1detail_1a14283a27b2eed2fbefd131ecab4202ff"></a>
+<a name="namespacelo6rs_1_1detail_1af5d3a0414e6e7a0d259bb1483db7719d"></a>
 
 ### dynamic\_schema\_storage
 
 ```cpp
-std::optional< DynamicPropertySchema > & lo6rs::detail::dynamic_schema_storage()
+std::optional< CDynamicPropertySchema > & lo6rs::detail::dynamic_schema_storage()
 ```
 
-Source: [`include/lo6rs/reflection/dynamic_properties.hpp:43`](../../include/lo6rs/reflection/dynamic_properties.hpp#L43)
+Source: [`include/lo6rs/reflection/dynamic_properties.hpp:44`](../../include/lo6rs/reflection/dynamic_properties.hpp#L44)
+
+<a name="namespacelo6rs_1_1detail_1ab305338d41f42218ce2e9de418c40a75"></a>
+
+### native\_call\_value
+
+```cpp
+template <class A>
+const CNativeCallValue & lo6rs::detail::native_call_value()
+```
+
+Source: [`include/lo6rs/reflection/method_parameters.hpp:64`](../../include/lo6rs/reflection/method_parameters.hpp#L64)
 
 <a name="namespacelo6rs_1_1detail_1a6c92dc2531b83797b01013a29f453f26"></a>
 
@@ -280,12 +303,12 @@ memory::Vector< const CClassInfo * > & lo6rs::detail::registry()
 
 Source: [`include/lo6rs/reflection/registry.hpp:10`](../../include/lo6rs/reflection/registry.hpp#L10)
 
-<a name="namespacelo6rs_1_1detail_1aa4d14a3444d07aefcd8ccdcb3da62ef9"></a>
+<a name="namespacelo6rs_1_1detail_1a85fceb532f1cca373223cc7a47030a3d"></a>
 
 ### register\_native\_class
 
 ```cpp
-void lo6rs::detail::register_native_class(CClassInfo &info, bool internal=false)
+void lo6rs::detail::register_native_class(CClassInfo &info, bool internal_bool=false)
 ```
 
 Source: [`include/lo6rs/reflection/registry.hpp:32`](../../include/lo6rs/reflection/registry.hpp#L32)
@@ -308,7 +331,7 @@ Source: [`include/lo6rs/reflection/unknown_object.hpp:56`](../../include/lo6rs/r
 bool lo6rs::detail::valid_owned_value_layout(const TypePtr &type) noexcept
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:263`](../../include/lo6rs/reflection/type.hpp#L263)
+Source: [`include/lo6rs/reflection/type.hpp:272`](../../include/lo6rs/reflection/type.hpp#L272)
 
 Validate the common layout preconditions before accepting an owned value type.
 

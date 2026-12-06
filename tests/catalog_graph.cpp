@@ -3,20 +3,20 @@
 #include <random>
 using namespace lo6rs;
 using namespace lo6rs::resources;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define LO6RS_TEST_THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                     \
     do {                                                                                           \
-        bool caught_bool = false;                                                                       \
+        bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught_bool = true;                                                                         \
+            caught_bool = true;                                                                    \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught_bool);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
 struct CLeafTag {
     using Dependencies = CDependencies<>;
@@ -143,7 +143,8 @@ int main() {
         top.append({"root", "Root"}, [] { return std::make_unique<TopLink>(0); });
         top.seal();
         CMasterResourceList master(top, c, l);
-        LO6RS_TEST_CHECK(master.order()[0] == &l && master.order()[1] == &c && master.order()[2] == &top);
+        LO6RS_TEST_CHECK(master.order()[0] == &l && master.order()[1] == &c &&
+                         master.order()[2] == &top);
         master.preloadAll();
         LO6RS_TEST_CHECK(top.resident(0) && c.resident(0) && l.resident(0));
         LO6RS_TEST_CHECK(master.purge() == N + 2);
@@ -165,7 +166,8 @@ int main() {
         LO6RS_TEST_CHECK(!c.resident(during_load));
         auto undeclared_bool = top.validId(1);
         LO6RS_TEST_CHECK(!undeclared_bool);
-        LO6RS_TEST_CHECK(catalog_detail::increment_count(DELETED_REFCOUNT - 2) == DELETED_REFCOUNT - 1);
+        LO6RS_TEST_CHECK(catalog_detail::increment_count(DELETED_REFCOUNT - 2) ==
+                         DELETED_REFCOUNT - 1);
         LO6RS_TEST_THROWS(catalog_detail::increment_count(DELETED_REFCOUNT - 1));
         LO6RS_TEST_THROWS(catalog_detail::increment_count(DELETED_REFCOUNT));
         LO6RS_TEST_THROWS(catalog_detail::decrement_count(0));

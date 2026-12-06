@@ -45,7 +45,8 @@ void test_runtime_behavior() {
     } catch (const std::exception&) {
         rejected_bool = true;
     }
-    require(rejected_bool && grazer.property("threshold").get<int>(*a_ptr) == 24 && a_ptr->permitsMovement(),
+    require(rejected_bool && grazer.property("threshold").get<int>(*a_ptr) == 24 &&
+                a_ptr->permitsMovement(),
             "invalid runtime edit changed behavior");
     hunter.property("patient").set(*b_ptr, false);
     b_ptr->m_energy = 100;
@@ -74,7 +75,8 @@ void test_runtime_behavior() {
     a_ptr->m_energy = 0;
     step(game, level, grid(level));
     require(game.m_pTracked.lock() != a_ptr, "tracked creature remained after death");
-    require(std::find(game.m_creatures.begin(), game.m_creatures.end(), a_ptr) == game.m_creatures.end(),
+    require(std::find(game.m_creatures.begin(), game.m_creatures.end(), a_ptr) ==
+                game.m_creatures.end(),
             "dead runtime creature remained in population");
     // Force repeated actual kernel turnover with both logical runtime classes.
     // Holding external owners deliberately tests removal independently of death.

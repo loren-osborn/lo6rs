@@ -13,11 +13,11 @@ Every consuming program provides exactly one allocation provider. The provider i
 
 ## Related declarations
 
-- Class: [`lo6rs::memory::detail::ProviderResource`](classlo6rs_1_1memory_1_1detail_1_1_provider_resource.md)
-- Class: [`lo6rs::memory::Allocator`](structlo6rs_1_1memory_1_1_allocator.md)
-- Class: [`lo6rs::memory::StringHash`](structlo6rs_1_1memory_1_1_string_hash.md)
-- Class: [`lo6rs::memory::Deleter`](structlo6rs_1_1memory_1_1_deleter.md)
-- Class: [`lo6rs::memory::Allocated`](structlo6rs_1_1memory_1_1_allocated.md)
+- Class: [`lo6rs::memory::detail::CProviderResource`](classlo6rs_1_1memory_1_1detail_1_1_c_provider_resource.md)
+- Class: [`lo6rs::memory::CAllocator`](structlo6rs_1_1memory_1_1_c_allocator.md)
+- Class: [`lo6rs::memory::CStringHash`](structlo6rs_1_1memory_1_1_c_string_hash.md)
+- Class: [`lo6rs::memory::CDeleter`](structlo6rs_1_1memory_1_1_c_deleter.md)
+- Class: [`lo6rs::memory::CAllocated`](structlo6rs_1_1memory_1_1_c_allocated.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::memory`](namespacelo6rs_1_1memory.md)
 - Namespace: [`lo6rs::memory::detail`](namespacelo6rs_1_1memory_1_1detail.md)
@@ -33,8 +33,8 @@ Every consuming program provides exactly one allocation provider. The provider i
 void* allocate(std::size_t bytes, std::size_t alignment, std::source_location) {               \
     return default_allocate(bytes, alignment);                                                 \
 }                                                                                              \
-void deallocate(void* p, std::size_t bytes, std::size_t alignment) noexcept {                  \
-    default_deallocate(p, bytes, alignment);                                                   \
+void deallocate(void* p_ptr, std::size_t bytes, std::size_t alignment) noexcept {              \
+    default_deallocate(p_ptr, bytes, alignment);                                               \
 }                                                                                              \
 }
 ```

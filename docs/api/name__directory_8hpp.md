@@ -12,7 +12,7 @@ Transactional live names, canonical tombstones and ordered catalog IDs.
 
 ## Related declarations
 
-- Class: [`lo6rs::resources::catalog_detail::NameDirectory`](classlo6rs_1_1resources_1_1catalog__detail_1_1_name_directory.md)
+- Class: [`lo6rs::resources::catalog_detail::CNameDirectory`](classlo6rs_1_1resources_1_1catalog__detail_1_1_c_name_directory.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::resources`](namespacelo6rs_1_1resources.md)
 - Namespace: [`lo6rs::resources::catalog_detail`](namespacelo6rs_1_1resources_1_1catalog__detail.md)

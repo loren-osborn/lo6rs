@@ -13,13 +13,12 @@ struct CIdentifiedTree : CBinary {
         return ++**state_ptr;
     }
     static void treeClassContextWrite(std::ostream& s, std::string_view name, const CClassInfo*,
-                                         const CContext& c) {
+                                      const CContext& c) {
         CBinary::stringWrite(s, name);
         if (!name.empty())
             CBinary::scalarWrite(s, next(c));
     }
-    static std::string treeClassContextRead(std::istream& s, const CClassInfo*,
-                                               const CContext& c) {
+    static std::string treeClassContextRead(std::istream& s, const CClassInfo*, const CContext& c) {
         auto name = CBinary::stringRead(s, c.m_maxString);
         if (!name.empty() && CBinary::scalarRead<std::uint32_t>(s) != next(c))
             throw CError("noncanonical tree definition identity");

@@ -46,7 +46,7 @@ struct CNumericCapabilities {
     bool m_bPrefersFloatingWidth = false;
 
     [[nodiscard]] CNumber describe(NumericStorage storage, NumericCategory source_category,
-                                  std::optional<unsigned> source_width_bits = {}) const noexcept {
+                                   std::optional<unsigned> source_width_bits = {}) const noexcept {
         CNumericPreference preference;
         if (m_bDistinguishesIntegerAndFloating) {
             if (source_category == NumericCategory::FLOATING_POINT) {

@@ -81,7 +81,7 @@ template <class T> BoundaryValue to_boundary(T value, std::pmr::memory_resource*
                       std::numeric_limits<Transport>::digits);
         const auto name = CEnumDescriptor<T>(CEnumTraits<T>::MEMBERS).name(value);
         return CEnumerationValue{type_id<T>(), static_cast<Transport>(static_cast<Integer>(value)),
-                                name.value_or(std::string_view{})};
+                                 name.value_or(std::string_view{})};
     } else if constexpr (std::is_same_v<T, CObjectHandle> || std::is_same_v<T, CCallableHandle>) {
         return value;
     } else if constexpr (std::is_same_v<T, std::string_view>) {
@@ -116,7 +116,8 @@ inline bool valid_boundary_enum(const BoundaryValue& value) noexcept {
     return !member_ptr || !member_ptr->m_name.empty();
 }
 
-template <class T> CInvocationResult return_value(T value, std::pmr::memory_resource* resource_ptr) {
+template <class T>
+CInvocationResult return_value(T value, std::pmr::memory_resource* resource_ptr) {
     auto boundary = to_boundary<T>(value, resource_ptr);
     if (!valid_boundary_enum(boundary))
         return {{}, InvocationError::RETURN_CONVERSION, {}, ConversionError::INVALID_ENUM};
@@ -133,7 +134,8 @@ template <class T> CArgumentMatch assess(const BoundaryValue& value, CConversion
         const auto* text_ptr = std::get_if<std::pmr::string>(&value);
         // Integer-shaped strings prefer integer destinations if no string overload exists.
         if constexpr (std::is_floating_point_v<T>) {
-            if (text_ptr && conversion_detail::decimal_grammar(conversion_detail::trim(*text_ptr), true))
+            if (text_ptr &&
+                conversion_detail::decimal_grammar(conversion_detail::trim(*text_ptr), true))
                 match.m_score.m_notationPenalty = 1;
         }
         std::optional<unsigned> width;
@@ -165,7 +167,7 @@ template <class T> CArgumentMatch assess(const BoundaryValue& value, CConversion
 /// transports use the identical scoring policy as ILCPL's native binders.
 template <class T>
 [[nodiscard]] CArgumentMatch assess_direct_argument(const BoundaryValue& value,
-                                                      CConversionPolicy policy = {}) {
+                                                    CConversionPolicy policy = {}) {
     static_assert(function_detail::DIRECT_TYPE<T>);
     return function_detail::assess<T>(value, policy);
 }
@@ -177,9 +179,11 @@ template <class T>
 /// reference results and propagates exceptions to the calling adapter.
 template <class Callable, class Tuple>
 decltype(auto) invoke_prepared(Callable&& callable, Tuple& prepared) {
-    return std::apply([&](auto&... holders) -> decltype(auto) {
-        return std::invoke(std::forward<Callable>(callable), holders.get()...);
-    }, prepared);
+    return std::apply(
+        [&](auto&... holders) -> decltype(auto) {
+            return std::invoke(std::forward<Callable>(callable), holders.get()...);
+        },
+        prepared);
 }
 
 /// Runtime-selected member pointers use the same prepared-call path, without
@@ -187,9 +191,11 @@ decltype(auto) invoke_prepared(Callable&& callable, Tuple& prepared) {
 template <class Method, class Receiver, class Tuple>
 decltype(auto) invoke_prepared_member(Method method, Receiver& receiver, Tuple& prepared) {
     static_assert(std::is_member_function_pointer_v<Method>);
-    return invoke_prepared([&](auto&&... args) -> decltype(auto) {
-        return std::invoke(method, receiver, std::forward<decltype(args)>(args)...);
-    }, prepared);
+    return invoke_prepared(
+        [&](auto&&... args) -> decltype(auto) {
+            return std::invoke(method, receiver, std::forward<decltype(args)>(args)...);
+        },
+        prepared);
 }
 
 namespace object_call_detail {
@@ -225,12 +231,12 @@ template <class T> struct CArgument {
             }
             if (const auto* handle_ptr = std::get_if<CObjectHandle>(&value)) {
                 if (auto* address_ptr = handle_ptr->template getCompatible<Target>()) {
-                    const auto rank =
-                        handle_ptr->type() != type_id<std::remove_const_t<Target>>()
-                            ? ConversionRank::LOSSLESS
-                        : (POINTER || REFERENCE) && std::is_const_v<Target> && !handle_ptr->isConst()
-                            ? ConversionRank::PROMOTION
-                            : ConversionRank::PREFERRED;
+                    const auto rank = handle_ptr->type() != type_id<std::remove_const_t<Target>>()
+                                          ? ConversionRank::LOSSLESS
+                                      : (POINTER || REFERENCE) && std::is_const_v<Target> &&
+                                              !handle_ptr->isConst()
+                                          ? ConversionRank::PROMOTION
+                                          : ConversionRank::PREFERRED;
                     return {success(address_ptr, rank), *handle_ptr};
                 }
             }
@@ -310,7 +316,7 @@ template <class R, bool Noexcept, class... Args> struct CSignature {
         register_signature(catalog, SIGNATURE);
     }
     static CArgumentMatch assess(std::size_t index, const BoundaryValue& value,
-                                CConversionPolicy policy) {
+                                 CConversionPolicy policy) {
         using Assessor = CArgumentMatch (*)(const BoundaryValue&, CConversionPolicy);
         constexpr std::array<Assessor, sizeof...(Args)> ASSESSORS{&CArgument<Args>::assess...};
         if (index >= ASSESSORS.size())
@@ -327,7 +333,7 @@ inline CInvocationResult failure(InvocationError error) {
 // neutral invocation result, allowing constructors to use the same path.
 template <class... Args, class Callable, std::size_t... I>
 CInvocationResult call(Callable&& callable, [[maybe_unused]] std::span<const BoundaryValue> values,
-                      [[maybe_unused]] CConversionPolicy policy, std::index_sequence<I...>) {
+                       [[maybe_unused]] CConversionPolicy policy, std::index_sequence<I...>) {
     [[maybe_unused]] auto prepared = std::tuple{CArgument<Args>::prepare(values[I], policy)...};
     CInvocationResult result;
     (
@@ -347,7 +353,7 @@ CInvocationResult call(Callable&& callable, [[maybe_unused]] std::span<const Bou
 
 template <class... Args, class Callable>
 CInvocationResult invoke(CObjectRegistry& objects, Callable&& callable,
-                        std::span<const BoundaryValue> values, CConversionPolicy policy) {
+                         std::span<const BoundaryValue> values, CConversionPolicy policy) {
     if (values.size() != sizeof...(Args))
         return failure(InvocationError::WRONG_ARITY);
     auto execution = objects.execution();
@@ -380,7 +386,7 @@ inline constexpr bool INDIRECT_RETURN =
 
 template <class R, ReturnLifetime Lifetime>
 CInvocationResult reference_result(CObjectRegistry& objects, R value,
-                                  const CObjectHandle& receiver = {}) {
+                                   const CObjectHandle& receiver = {}) {
     static_assert(INDIRECT_RETURN<R> && Lifetime != ReturnLifetime::NONE);
     auto* address_ptr = [&] {
         if constexpr (std::is_pointer_v<R>)
@@ -461,8 +467,9 @@ struct CFreeFunctionBinding : CSignature<R, Noexcept, Args...> {
         catalog.registerType<decltype(Function)>();
     }
     static CInvocationResult invoke(CObjectRegistry* objects_ptr,
-                                   std::span<const BoundaryValue> arguments,
-                                   CConversionPolicy policy, std::pmr::memory_resource* resource_ptr) {
+                                    std::span<const BoundaryValue> arguments,
+                                    CConversionPolicy policy,
+                                    std::pmr::memory_resource* resource_ptr) {
         if (arguments.size() != sizeof...(Args))
             return failure(InvocationError::WRONG_ARITY);
         if (REQUIRES_REGISTRY && !objects_ptr)
@@ -478,7 +485,8 @@ struct CFreeFunctionBinding : CSignature<R, Noexcept, Args...> {
                 return reference_result<R, Lifetime>(
                     *objects_ptr, Function(std::forward<decltype(args)>(args)...));
             } else {
-                return owned_result<R>(*objects_ptr, Function(std::forward<decltype(args)>(args)...));
+                return owned_result<R>(*objects_ptr,
+                                       Function(std::forward<decltype(args)>(args)...));
             }
         };
         if (objects_ptr)
@@ -539,9 +547,10 @@ public:
 
 private:
     using Invoker = CInvocationResult (*)(CObjectRegistry*, std::span<const BoundaryValue>,
-                                         CConversionPolicy, std::pmr::memory_resource*);
+                                          CConversionPolicy, std::pmr::memory_resource*);
     using Assessor = CArgumentMatch (*)(std::size_t, const BoundaryValue&, CConversionPolicy);
-    CFunction(const CFunctionSignature* signature_ptr, Invoker invoke_ptr, Assessor assess_ptr) noexcept
+    CFunction(const CFunctionSignature* signature_ptr, Invoker invoke_ptr,
+              Assessor assess_ptr) noexcept
         : m_pSignature(signature_ptr), m_pInvoke(invoke_ptr), m_pAssess(assess_ptr) {}
     const CFunctionSignature* m_pSignature;
     Invoker m_pInvoke;

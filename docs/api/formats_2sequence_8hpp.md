@@ -12,7 +12,7 @@ Collection cursor and static/runtime framing dispatch.
 
 ## Related declarations
 
-- Class: [`lo6rs::serialization::detail::SequenceReader`](classlo6rs_1_1serialization_1_1detail_1_1_sequence_reader.md)
+- Class: [`lo6rs::serialization::detail::CSequenceReader`](classlo6rs_1_1serialization_1_1detail_1_1_c_sequence_reader.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
 - Namespace: [`lo6rs::serialization::detail`](namespacelo6rs_1_1serialization_1_1detail.md)

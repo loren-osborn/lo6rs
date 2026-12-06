@@ -11,10 +11,10 @@ Source: [`include/ilcpl/overload.hpp`](../../include/ilcpl/overload.hpp)
 
 ## Related declarations
 
-- Class: [`ilcpl::OverloadCandidate`](structilcpl_1_1_overload_candidate.md)
-- Class: [`ilcpl::CandidateRejection`](structilcpl_1_1_candidate_rejection.md)
-- Class: [`ilcpl::OverloadResolution`](structilcpl_1_1_overload_resolution.md)
-- Class: [`ilcpl::overload_detail::ViableCandidate`](structilcpl_1_1overload__detail_1_1_viable_candidate.md)
-- Class: [`ilcpl::OverloadCallResult`](structilcpl_1_1_overload_call_result.md)
+- Class: [`ilcpl::COverloadCandidate`](structilcpl_1_1_c_overload_candidate.md)
+- Class: [`ilcpl::CCandidateRejection`](structilcpl_1_1_c_candidate_rejection.md)
+- Class: [`ilcpl::COverloadResolution`](structilcpl_1_1_c_overload_resolution.md)
+- Class: [`ilcpl::CAssessedCandidate`](structilcpl_1_1_c_assessed_candidate.md)
+- Class: [`ilcpl::COverloadCallResult`](structilcpl_1_1_c_overload_call_result.md)
 - Namespace: [`ilcpl`](namespaceilcpl.md)
 - Namespace: [`ilcpl::overload_detail`](namespaceilcpl_1_1overload__detail.md)

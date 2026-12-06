@@ -24,7 +24,8 @@ void test_trails() {
         probe_ptr->m_policy = TrailPolicy::AVOID;
         require(trail_bias(*probe_ptr, creature, q, p) == -15, "trail avoidance not applied");
         probe_ptr->m_policy = TrailPolicy::IGNORE;
-        require(trail_bias(*probe_ptr, creature, q, p) == 0, "ignored trail still affects movement");
+        require(trail_bias(*probe_ptr, creature, q, p) == 0,
+                "ignored trail still affects movement");
         probe_ptr->m_kernel = {};
         bool rejected_bool = false;
         try {
@@ -53,14 +54,16 @@ void test_trails() {
             editor::CSession edit;
             edit.select(*restored_ptr);
             edit.editPath("kernel", {1, 1}, 8);
-            require(restored_ptr->m_kernel[1][1] == 8 && edit.undo() && restored_ptr->m_kernel == game_ptr->m_kernel,
+            require(restored_ptr->m_kernel[1][1] == 8 && edit.undo() &&
+                        restored_ptr->m_kernel == game_ptr->m_kernel,
                     "nested diffusion kernel edit/undo");
             edit.edit("label", CString(""));
-            require(restored_ptr->m_label.c_str() && *restored_ptr->m_label.c_str() == '\0' && edit.undo() &&
-                        !restored_ptr->m_label.c_str(),
+            require(restored_ptr->m_label.c_str() && *restored_ptr->m_label.c_str() == '\0' &&
+                        edit.undo() && !restored_ptr->m_label.c_str(),
                     "null versus empty label undo");
             edit.edit("sensitivity", 0.25);
-            require(restored_ptr->m_sensitivity == 0.25 && edit.undo() && restored_ptr->m_sensitivity == 0.5,
+            require(restored_ptr->m_sensitivity == 0.25 && edit.undo() &&
+                        restored_ptr->m_sensitivity == 0.5,
                     "floating-point edit/undo");
             edit.edit("policy", TrailPolicy::AVOID);
             require(restored_ptr->m_policy == TrailPolicy::AVOID && edit.undo() &&
@@ -69,7 +72,8 @@ void test_trails() {
             auto changed = field;
             changed.m_pixels.m_bytes[0] = 255;
             edit.edit("trails", changed);
-            require(restored_ptr->m_trails == changed && edit.undo() && restored_ptr->m_trails == field,
+            require(restored_ptr->m_trails == changed && edit.undo() &&
+                        restored_ptr->m_trails == field,
                     "raster snapshot undo");
             changed.m_palette.m_bytes.clear();
             bool rejected_bool = false;
@@ -78,7 +82,8 @@ void test_trails() {
             } catch (const std::exception&) {
                 rejected_bool = true;
             }
-            require(rejected_bool && restored_ptr->m_trails == field, "invalid raster edit mutated field");
+            require(rejected_bool && restored_ptr->m_trails == field,
+                    "invalid raster edit mutated field");
         }
         require(encode(*restored_ptr, format<CBinary>(), false, true) == original,
                 "editor changed checkpoint");

@@ -13,5 +13,5 @@ Ordinary owned lists with stable positional indices.
 ## Related declarations
 
 - Class: [`lo6rs::CList`](classlo6rs_1_1_c_list.md)
-- Class: [`lo6rs::CList::Entry`](structlo6rs_1_1_c_list_1_1_entry.md)
+- Class: [`lo6rs::CList::CEntry`](structlo6rs_1_1_c_list_1_1_c_entry.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)

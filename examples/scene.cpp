@@ -56,13 +56,15 @@ using namespace lo6rs::serialization;
 LO6RS_BEGIN_CLASS_NAMED(scene::CActor, "scene::Actor", "Scene Actor")
 LO6RS_PROPERTY_NAMED(m_label, "label", "Label", string_type());
 LO6RS_PROPERTY_NAMED(m_position, "position", "Position", value_type<scene::CPoint>());
-LO6RS_PROPERTY_NAMED(m_waypoints, "waypoints", "Waypoints",
+LO6RS_PROPERTY_NAMED(
+    m_waypoints, "waypoints", "Waypoints",
     sequence_type<std::optional<scene::CPoint>>(optional_type(value_type<scene::CPoint>())));
 LO6RS_RESOURCE_PROPERTY_NAMED(m_asset, "asset", "Asset");
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS_NAMED(scene::CScene, "scene::Scene", "Scene")
-LO6RS_PROPERTY_NAMED(m_actors, "actors", "Actors",
-               sequence_type<std::shared_ptr<scene::CActor>>(shared_object_type<scene::CActor>()));
+LO6RS_PROPERTY_NAMED(
+    m_actors, "actors", "Actors",
+    sequence_type<std::shared_ptr<scene::CActor>>(shared_object_type<scene::CActor>()));
 LO6RS_PROPERTY_NAMED(m_pFocus, "focus", "Focus", weak_object_type<scene::CActor>());
 LO6RS_END_CLASS()
 
@@ -117,7 +119,8 @@ void move_actor(CActor& actor, CPoint destination) {
     registry.propertyFor<CMoveBackend>(
         CActor::staticClassInfo().property("position"),
         [](editor::CSession& session, editor::CBackend& ui, const CProperty& property) {
-            session.edit(property.name().m_programmatic, static_cast<CMoveBackend&>(ui).m_destination);
+            session.edit(property.name().m_programmatic,
+                         static_cast<CMoveBackend&>(ui).m_destination);
             return true;
         });
     editor::CSession session(&backend, &registry);
@@ -142,8 +145,9 @@ void report(const CScene& scene) {
     for (const auto& actor : scene.m_actors) {
         if (!actor)
             throw std::runtime_error("null actor in scene");
-        std::cout << actor->m_label << " position=" << actor->m_position.m_x << ',' << actor->m_position.m_y
-                  << " waypoints=" << actor->m_waypoints.size() << " focused=" << (actor == focus_ptr)
+        std::cout << actor->m_label << " position=" << actor->m_position.m_x << ','
+                  << actor->m_position.m_y << " waypoints=" << actor->m_waypoints.size()
+                  << " focused=" << (actor == focus_ptr)
                   << " generic=" << actor->genericProperties().size();
         if (actor->m_asset) {
             std::cout << " asset=" << actor->m_asset.name().m_programmatic

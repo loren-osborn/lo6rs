@@ -63,7 +63,7 @@ template <class T>
 class CObjectType final : public CNativeType<T> {
 public:
     void visitResourceReferences(const void* p_ptr,
-                                   const ResourceReferenceVisitor& visit) const override {
+                                 const ResourceReferenceVisitor& visit) const override {
         visit_owned_resource_references(*static_cast<const T*>(p_ptr), visit);
     }
     TypeKind kind() const noexcept override {
@@ -78,7 +78,8 @@ public:
     ClassAccessor classAccessor() const noexcept override {
         return &T::staticClassInfo;
     }
-    const CObject* objectReferenceFromValue(const memory::any& a, bool constant_bool) const override {
+    const CObject* objectReferenceFromValue(const memory::any& a,
+                                            bool constant_bool) const override {
         if (constant_bool)
             return &memory::any_cast<std::reference_wrapper<const T>>(a).get();
         return &memory::any_cast<std::reference_wrapper<T>>(a).get();

@@ -12,6 +12,6 @@ Encounter-ordered stream dictionary identity allocation.
 
 ## Related declarations
 
-- Class: [`lo6rs::serialization::StreamDictionary`](classlo6rs_1_1serialization_1_1_stream_dictionary.md)
+- Class: [`lo6rs::serialization::CStreamDictionary`](classlo6rs_1_1serialization_1_1_c_stream_dictionary.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)

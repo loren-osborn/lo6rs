@@ -12,6 +12,6 @@ Optional Node-API/V8 adapter for a consumer-owned JavaScript realm.
 
 ## Related declarations
 
-- Class: [`lo6rs::scripting::NodeEngine`](classlo6rs_1_1scripting_1_1_node_engine.md)
+- Class: [`lo6rs::scripting::CNodeEngine`](classlo6rs_1_1scripting_1_1_c_node_engine.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::scripting`](namespacelo6rs_1_1scripting.md)

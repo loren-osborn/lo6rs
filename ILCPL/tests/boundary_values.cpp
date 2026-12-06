@@ -10,7 +10,7 @@
 #endif
 #endif
 
-#define ILCPL_TEST_CHECK(condition)                                                                           \
+#define ILCPL_TEST_CHECK(condition)                                                                \
     do {                                                                                           \
         if (!(condition)) {                                                                        \
             std::fprintf(stderr, "boundary value check failed: %s\n", #condition);                 \
@@ -23,7 +23,7 @@ struct CSingleCategoryBinding {
     ilcpl::CNumericCapabilities m_capabilities{};
     ilcpl::CNumber number(double value) const {
         return m_capabilities.describe(ilcpl::NumericStorage{static_cast<long double>(value)},
-                                     ilcpl::NumericCategory::UNSPECIFIED, 64);
+                                       ilcpl::NumericCategory::UNSPECIFIED, 64);
     }
 };
 
@@ -31,11 +31,11 @@ struct CDistinctCategoryBinding {
     ilcpl::CNumericCapabilities m_capabilities{true, true, true, true};
     ilcpl::CNumber number(double value) const {
         return m_capabilities.describe(ilcpl::NumericStorage{static_cast<long double>(value)},
-                                     ilcpl::NumericCategory::FLOATING_POINT, 64);
+                                       ilcpl::NumericCategory::FLOATING_POINT, 64);
     }
     ilcpl::CNumber integer(std::int64_t value) const {
         return m_capabilities.describe(ilcpl::NumericStorage{value},
-                                     ilcpl::NumericCategory::SIGNED_INTEGER, 64);
+                                       ilcpl::NumericCategory::SIGNED_INTEGER, 64);
     }
 };
 
@@ -57,28 +57,33 @@ int main() {
     ILCPL_TEST_CHECK(transported_integer.m_storage == a.m_storage);
     ILCPL_TEST_CHECK(transported_integer.m_preference.m_category == NumericCategory::INTEGER);
     ILCPL_TEST_CHECK(transported_integer.m_preference.m_widthBits == 32);
-    ILCPL_TEST_CHECK(single.m_capabilities
-              .describe(NumericStorage{std::int64_t{56}}, NumericCategory::SIGNED_INTEGER, 64)
-              .m_preference.m_category == NumericCategory::UNSPECIFIED);
+    ILCPL_TEST_CHECK(
+        single.m_capabilities
+            .describe(NumericStorage{std::int64_t{56}}, NumericCategory::SIGNED_INTEGER, 64)
+            .m_preference.m_category == NumericCategory::UNSPECIFIED);
     const auto c = distinct.integer(std::numeric_limits<std::int64_t>::min());
     ILCPL_TEST_CHECK(c.m_preference.m_category == NumericCategory::SIGNED_INTEGER);
     ILCPL_TEST_CHECK(c.m_preference.m_widthBits == 64);
     ILCPL_TEST_CHECK(std::get_if<std::int64_t>(&c.m_storage));
-    ILCPL_TEST_CHECK(*std::get_if<std::int64_t>(&c.m_storage) == std::numeric_limits<std::int64_t>::min());
+    ILCPL_TEST_CHECK(*std::get_if<std::int64_t>(&c.m_storage) ==
+                     std::numeric_limits<std::int64_t>::min());
     const auto u =
         distinct.m_capabilities.describe(NumericStorage{std::numeric_limits<std::uint64_t>::max()},
-                                       NumericCategory::UNSIGNED_INTEGER, 64);
+                                         NumericCategory::UNSIGNED_INTEGER, 64);
     ILCPL_TEST_CHECK(u.m_preference.m_category == NumericCategory::UNSIGNED_INTEGER);
-    ILCPL_TEST_CHECK(*std::get_if<std::uint64_t>(&u.m_storage) == std::numeric_limits<std::uint64_t>::max());
+    ILCPL_TEST_CHECK(*std::get_if<std::uint64_t>(&u.m_storage) ==
+                     std::numeric_limits<std::uint64_t>::max());
     CNumericCapabilities no_width{true, false, false, false};
     const auto integral =
         no_width.describe(NumericStorage{std::int64_t{5}}, NumericCategory::SIGNED_INTEGER, 16);
     ILCPL_TEST_CHECK(integral.m_preference.m_category == NumericCategory::INTEGER);
     ILCPL_TEST_CHECK(!integral.m_preference.m_widthBits);
-    ILCPL_TEST_CHECK(no_width.describe(NumericStorage{std::uint64_t{5}}, NumericCategory::UNSIGNED_INTEGER, 32)
-              .m_preference.m_category == NumericCategory::INTEGER);
-    ILCPL_TEST_CHECK(!distinct.m_capabilities.describe(NumericStorage{1.25L}, NumericCategory::FLOATING_POINT)
-               .m_preference.m_widthBits);
+    ILCPL_TEST_CHECK(
+        no_width.describe(NumericStorage{std::uint64_t{5}}, NumericCategory::UNSIGNED_INTEGER, 32)
+            .m_preference.m_category == NumericCategory::INTEGER);
+    ILCPL_TEST_CHECK(
+        !distinct.m_capabilities.describe(NumericStorage{1.25L}, NumericCategory::FLOATING_POINT)
+             .m_preference.m_widthBits);
     const auto negative_zero = single.number(-0.0);
     ILCPL_TEST_CHECK(std::signbit(*std::get_if<long double>(&negative_zero.m_storage)));
     const auto inf = single.number(std::numeric_limits<double>::infinity());

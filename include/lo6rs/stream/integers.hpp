@@ -65,11 +65,11 @@ template <class F> class CIntegerCodec final : public CStreamIntegerCodec {
 public:
     StreamRepresentation representation() const noexcept override {
         return std::same_as<F, CText> ? StreamRepresentation::TEXT_COMPATIBLE
-                                     : StreamRepresentation::BINARY_ONLY;
+                                      : StreamRepresentation::BINARY_ONLY;
     }
     StreamTokenBoundary boundary() const noexcept override {
         return std::same_as<F, CText> ? StreamTokenBoundary::GRAMMAR_SEPARATOR
-                                     : StreamTokenBoundary::SELF_DELIMITING;
+                                      : StreamTokenBoundary::SELF_DELIMITING;
     }
     CStreamBoundary boundaryContract() const noexcept override {
         if constexpr (std::same_as<F, CText>)

@@ -47,8 +47,8 @@ inline CGraphOperationPlan graph_plan(const CFormat& f, const CContext& options)
         !f.m_pGraphAllocateIdentity)
         throw CError("format does not allocate custom graph identities");
     CGraphOperationPlan plan{GraphEnvelope::POSITIONAL_TABLE,
-                            f.m_pGraphAllocateIdentity ? ObjectIdentityEncoding::FORMAT_DEFINED
-                                                      : options.m_objectIdentity};
+                             f.m_pGraphAllocateIdentity ? ObjectIdentityEncoding::FORMAT_DEFINED
+                                                        : options.m_objectIdentity};
     if (options.m_pStreamGraphEnvelope) {
         if (f.m_pInlineGraph || f.m_pGraphEnvelopeWrite || f.m_pGraphEnvelopeRead)
             throw CError("conflicting graph envelope components");

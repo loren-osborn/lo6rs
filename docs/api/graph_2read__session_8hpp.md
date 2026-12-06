@@ -12,8 +12,8 @@ Owns a single graph reconstruction: directory, population, bindings and rollback
 
 ## Related declarations
 
-- Class: [`lo6rs::serialization::detail::GraphReadSession`](classlo6rs_1_1serialization_1_1detail_1_1_graph_read_session.md)
-- Class: [`lo6rs::serialization::detail::GraphReadSession::Snapshot`](structlo6rs_1_1serialization_1_1detail_1_1_graph_read_session_1_1_snapshot.md)
+- Class: [`lo6rs::serialization::detail::CGraphReadSession`](classlo6rs_1_1serialization_1_1detail_1_1_c_graph_read_session.md)
+- Class: [`lo6rs::serialization::detail::CGraphReadSession::CSnapshot`](structlo6rs_1_1serialization_1_1detail_1_1_c_graph_read_session_1_1_c_snapshot.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
 - Namespace: [`lo6rs::serialization::detail`](namespacelo6rs_1_1serialization_1_1detail.md)

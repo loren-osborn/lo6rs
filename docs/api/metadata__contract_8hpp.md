@@ -12,10 +12,10 @@ Application-linked typed metadata vocabulary and immutable schema.
 
 ## Related declarations
 
-- Class: [`lo6rs::Name`](structlo6rs_1_1_name.md)
-- Class: [`lo6rs::MetadataDefinition`](structlo6rs_1_1_metadata_definition.md)
-- Class: [`lo6rs::MetadataSchema`](classlo6rs_1_1_metadata_schema.md)
-- Class: [`lo6rs::MetadataValue`](structlo6rs_1_1_metadata_value.md)
+- Class: [`lo6rs::CName`](structlo6rs_1_1_c_name.md)
+- Class: [`lo6rs::CMetadataDefinition`](structlo6rs_1_1_c_metadata_definition.md)
+- Class: [`lo6rs::CMetadataSchema`](classlo6rs_1_1_c_metadata_schema.md)
+- Class: [`lo6rs::CMetadataValue`](structlo6rs_1_1_c_metadata_value.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 
 ## Members
@@ -25,10 +25,10 @@ Application-linked typed metadata vocabulary and immutable schema.
 ### LO6RS\_DEFINE\_EMPTY\_METADATA\_SCHEMA
 
 ```cpp
-#define LO6RS_DEFINE_EMPTY_METADATA_SCHEMA() const ::lo6rs::MetadataSchema& lo6rs::application_metadata_schema() {                          \
-    static const ::lo6rs::MetadataSchema schema;                                               \
+#define LO6RS_DEFINE_EMPTY_METADATA_SCHEMA() const ::lo6rs::CMetadataSchema& lo6rs::application_metadata_schema() {                         \
+    static const ::lo6rs::CMetadataSchema schema;                                              \
     return schema;                                                                             \
 }
 ```
 
-Source: [`include/lo6rs/metadata_contract.hpp:120`](../../include/lo6rs/metadata_contract.hpp#L120)
+Source: [`include/lo6rs/metadata_contract.hpp:121`](../../include/lo6rs/metadata_contract.hpp#L121)

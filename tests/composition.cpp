@@ -1,20 +1,20 @@
 #include <lo6rs/lo6rs.hpp>
 #include <iostream>
 using namespace lo6rs;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define LO6RS_TEST_THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                     \
     do {                                                                                           \
-        bool caught_bool = false;                                                                       \
+        bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught_bool = true;                                                                         \
+            caught_bool = true;                                                                    \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught_bool);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
 enum class State { IDLE, ACTIVE };
 struct CValues : CObject {
@@ -25,11 +25,12 @@ struct CValues : CObject {
 };
 LO6RS_BEGIN_CLASS_NAMED(CValues, "Values", "Values")
 LO6RS_PROPERTY_NAMED(m_data, "data", "Data",
-               sequence_type<std::optional<int>>(optional_type<int>(integer_type<int>(0, 10))));
+                     sequence_type<std::optional<int>>(optional_type<int>(integer_type<int>(0,
+                                                                                            10))));
 LO6RS_PROPERTY_NAMED(m_fixed, "fixed", "Fixed", array_type<int, 2>(integer_type<int>(0, 10)));
 LO6RS_PROPERTY_NAMED(m_state, "state", "State",
-               enum_type<State>({{State::IDLE, {"idle", "Idle"}},
-                                 {State::ACTIVE, {"active", "Active"}}}));
+                     enum_type<State>({{State::IDLE, {"idle", "Idle"}},
+                                       {State::ACTIVE, {"active", "Active"}}}));
 LO6RS_END_CLASS()
 int main() {
     try {
@@ -61,8 +62,9 @@ int main() {
         s.set(id, "data", Array{CValue(4.0), CValue(std::monostate{}), CValue(7.0)});
         LO6RS_TEST_CHECK(v.m_data == std::vector<std::optional<int>>({4, std::nullopt, 7}));
         auto a = std::get<Array>(s.get(id, "data"));
-        LO6RS_TEST_CHECK(std::get<double>(a[0]) == 4 && std::holds_alternative<std::monostate>(a[1]) &&
-              std::get<double>(a[2]) == 7);
+        LO6RS_TEST_CHECK(std::get<double>(a[0]) == 4 &&
+                         std::holds_alternative<std::monostate>(a[1]) &&
+                         std::get<double>(a[2]) == 7);
         LO6RS_TEST_THROWS(s.set(id, "data", Array{CValue(11.0)}));
         LO6RS_TEST_CHECK(v.m_data.size() == 3);
         LO6RS_TEST_THROWS(s.set(id, "fixed", Array{CValue(1.0)}));

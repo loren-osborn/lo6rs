@@ -12,9 +12,9 @@ Semantic class/type layouts and inspected document metadata.
 
 ## Related declarations
 
-- Class: [`lo6rs::serialization::BinaryTypeLayout`](structlo6rs_1_1serialization_1_1_binary_type_layout.md)
-- Class: [`lo6rs::serialization::BinaryPropertyLayout`](structlo6rs_1_1serialization_1_1_binary_property_layout.md)
-- Class: [`lo6rs::serialization::BinaryClassLayout`](structlo6rs_1_1serialization_1_1_binary_class_layout.md)
-- Class: [`lo6rs::serialization::BinaryDocumentInfo`](structlo6rs_1_1serialization_1_1_binary_document_info.md)
+- Class: [`lo6rs::serialization::CBinaryTypeLayout`](structlo6rs_1_1serialization_1_1_c_binary_type_layout.md)
+- Class: [`lo6rs::serialization::CBinaryPropertyLayout`](structlo6rs_1_1serialization_1_1_c_binary_property_layout.md)
+- Class: [`lo6rs::serialization::CBinaryClassLayout`](structlo6rs_1_1serialization_1_1_c_binary_class_layout.md)
+- Class: [`lo6rs::serialization::CBinaryDocumentInfo`](structlo6rs_1_1serialization_1_1_c_binary_document_info.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)

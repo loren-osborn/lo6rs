@@ -12,9 +12,9 @@ Document-local encounter state shared by graph and tree writers.
 
 ## Related declarations
 
-- Class: [`lo6rs::serialization::detail::ObjectWriteTraversal`](classlo6rs_1_1serialization_1_1detail_1_1_object_write_traversal.md)
-- Class: [`lo6rs::serialization::detail::ObjectWriteTraversal::Entry`](structlo6rs_1_1serialization_1_1detail_1_1_object_write_traversal_1_1_entry.md)
-- Class: [`lo6rs::serialization::detail::ObjectWriteTraversal::GraphNode`](structlo6rs_1_1serialization_1_1detail_1_1_object_write_traversal_1_1_graph_node.md)
+- Class: [`lo6rs::serialization::detail::CObjectWriteTraversal`](classlo6rs_1_1serialization_1_1detail_1_1_c_object_write_traversal.md)
+- Class: [`lo6rs::serialization::detail::CObjectWriteTraversal::CEntry`](structlo6rs_1_1serialization_1_1detail_1_1_c_object_write_traversal_1_1_c_entry.md)
+- Class: [`lo6rs::serialization::detail::CObjectWriteTraversal::CGraphNode`](structlo6rs_1_1serialization_1_1detail_1_1_c_object_write_traversal_1_1_c_graph_node.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
 - Namespace: [`lo6rs::serialization::detail`](namespacelo6rs_1_1serialization_1_1detail.md)

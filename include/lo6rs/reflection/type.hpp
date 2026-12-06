@@ -80,7 +80,7 @@ public:
         throw std::logic_error("not a bitfield");
     }
     virtual memory::any bitfieldSet(const memory::any&, std::string_view,
-                                     const memory::any&) const {
+                                    const memory::any&) const {
         throw std::logic_error("not a bitfield");
     }
     const CBitfieldMember& bitfieldMember(std::string_view name) const {
@@ -123,7 +123,7 @@ public:
         throw std::logic_error("not an associative collection");
     }
     virtual memory::any mapRename(const memory::any&, const memory::any&,
-                                   const memory::any&) const {
+                                  const memory::any&) const {
         throw std::logic_error("not an associative collection");
     }
     // Visit only mutable mapped storage, never immutable native keys.
@@ -168,11 +168,11 @@ public:
     }
     virtual memory::any copyReference(const memory::any&, bool) const = 0;
     virtual memory::any readDefault(std::istream&, const serialization::CFormat&,
-                                     const serialization::CContext&) const = 0;
+                                    const serialization::CContext&) const = 0;
     virtual void writeValue(std::ostream&, const memory::any&, const serialization::CFormat&,
-                             const serialization::CContext&) const = 0;
+                            const serialization::CContext&) const = 0;
     virtual memory::any readValue(std::istream&, const void*, const serialization::CFormat&,
-                                   const serialization::CContext&) const = 0;
+                                  const serialization::CContext&) const = 0;
     virtual const void* dereference(const void*) const {
         throw std::logic_error("not dereferenceable");
     }

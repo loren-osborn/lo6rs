@@ -16,7 +16,7 @@ void cancel_failure();
 unsigned line();
 const char* file();
 } // namespace probe
-#define LO6RS_TEST_CHECK(x)                                                                                   \
+#define LO6RS_TEST_CHECK(x)                                                                        \
     do {                                                                                           \
         if (!(x))                                                                                  \
             throw std::runtime_error(#x);                                                          \
@@ -27,9 +27,10 @@ struct alignas(128) CItem final : CObject {
     memory::Vector<int> m_numbers{1, 2, 3};
     LO6RS_DECLARE_CLASS(CItem, CObject);
 };
-LO6RS_BEGIN_CLASS_NAMED(CItem, "Item", "Item") LO6RS_PROPERTY_NAMED(m_value, "value", "Value", integer_type<int>());
+LO6RS_BEGIN_CLASS_NAMED(CItem, "Item", "Item")
+LO6RS_PROPERTY_NAMED(m_value, "value", "Value", integer_type<int>());
 LO6RS_PROPERTY_NAMED(m_numbers, "numbers", "Numbers",
-               sequence_type<int, memory::CAllocator<int>>(integer_type<int>(0, 10)));
+                     sequence_type<int, memory::CAllocator<int>>(integer_type<int>(0, 10)));
 LO6RS_END_CLASS()
 struct alignas(128) CThrowing : memory::CAllocated {
     CThrowing() {
@@ -64,7 +65,8 @@ int main(int argc, char** argv_ptr) {
             {
                 memory::Vector<CAligned> v;
                 v.resize(9);
-                LO6RS_TEST_CHECK(reinterpret_cast<std::uintptr_t>(v.data()) % alignof(CAligned) == 0);
+                LO6RS_TEST_CHECK(reinterpret_cast<std::uintptr_t>(v.data()) % alignof(CAligned) ==
+                                 0);
                 std::list<int, memory::CAllocator<int>> l{1, 2, 3};
                 auto copy = l;
                 LO6RS_TEST_CHECK(copy == l);
@@ -81,7 +83,8 @@ int main(int argc, char** argv_ptr) {
                 auto p_ptr = memory::make_shared<CAligned>();
                 weak_ptr = p_ptr;
                 LO6RS_TEST_CHECK(p_ptr->m_value == 42);
-                LO6RS_TEST_CHECK(reinterpret_cast<std::uintptr_t>(p_ptr.get()) % alignof(CAligned) == 0);
+                LO6RS_TEST_CHECK(
+                    reinterpret_cast<std::uintptr_t>(p_ptr.get()) % alignof(CAligned) == 0);
             }
             LO6RS_TEST_CHECK(weak_ptr.expired());
             LO6RS_TEST_CHECK(probe::outstanding() > baseline);
@@ -107,14 +110,16 @@ int main(int argc, char** argv_ptr) {
             } catch (const std::bad_alloc&) {
                 threw_bool = true;
             }
-            LO6RS_TEST_CHECK(threw_bool && v.size() == 3 && v[2] == 3 && probe::outstanding() == count);
+            LO6RS_TEST_CHECK(threw_bool && v.size() == 3 && v[2] == 3 &&
+                             probe::outstanding() == count);
         } else if (test == "objects") {
             auto baseline = probe::outstanding();
             auto count = probe::count();
             {
                 auto p_ptr = CItem::staticClassInfo().create();
                 LO6RS_TEST_CHECK(dynamic_cast<CItem&>(*p_ptr).m_value == 7);
-                LO6RS_TEST_CHECK(reinterpret_cast<std::uintptr_t>(p_ptr.get()) % alignof(CItem) == 0);
+                LO6RS_TEST_CHECK(reinterpret_cast<std::uintptr_t>(p_ptr.get()) % alignof(CItem) ==
+                                 0);
                 LO6RS_TEST_CHECK(probe::count() > count);
             }
             LO6RS_TEST_CHECK(probe::outstanding() == baseline);
@@ -141,7 +146,8 @@ int main(int argc, char** argv_ptr) {
             {
                 auto p_ptr = memory::make_unique<CAligned>();
                 LO6RS_TEST_CHECK(p_ptr->m_value == 42);
-                LO6RS_TEST_CHECK(reinterpret_cast<std::uintptr_t>(p_ptr.get()) % alignof(CAligned) == 0);
+                LO6RS_TEST_CHECK(
+                    reinterpret_cast<std::uintptr_t>(p_ptr.get()) % alignof(CAligned) == 0);
             }
             LO6RS_TEST_CHECK(probe::outstanding() == baseline);
             bool threw_bool = false;
@@ -183,7 +189,7 @@ int main(int argc, char** argv_ptr) {
                 catalog.preload(id);
                 LO6RS_TEST_CHECK(catalog.resident(id) && probe::count() > count);
                 LO6RS_TEST_CHECK(catalog.purge() == 1 && !catalog.resident(id) &&
-                      probe::outstanding() == baseline);
+                                 probe::outstanding() == baseline);
             }
         } else if (test == "reflected_sequence") {
             CItem obj;
@@ -224,7 +230,7 @@ int main(int argc, char** argv_ptr) {
                     probe::cancel_failure();
                     failed_bool = true;
                     LO6RS_TEST_CHECK(catalog.size() == 1 && catalog.findId("old") == first &&
-                          catalog.resident(first) && catalog.get(first) == 3);
+                                     catalog.resident(first) && catalog.get(first) == 3);
                     bool absent_bool = false;
                     try {
                         (void)catalog.findId("new");
@@ -253,13 +259,15 @@ int main(int argc, char** argv_ptr) {
                     auto restored =
                         catalog.append({"alias", "Old"}, [] { return std::make_unique<int>(4); });
                     probe::cancel_failure();
-                    LO6RS_TEST_CHECK(restored == first && catalog.extent() == 2 && catalog.size() == 2);
+                    LO6RS_TEST_CHECK(restored == first && catalog.extent() == 2 &&
+                                     catalog.size() == 2);
                     LO6RS_TEST_CHECK(!catalog.resident(restored) && catalog.count(restored) == 0);
                     completed_bool = true;
                     break;
                 } catch (const std::bad_alloc&) {
                     probe::cancel_failure();
-                    LO6RS_TEST_CHECK(catalog.extent() == 2 && catalog.size() == 1 && catalog.deleted(first));
+                    LO6RS_TEST_CHECK(catalog.extent() == 2 && catalog.size() == 1 &&
+                                     catalog.deleted(first));
                     LO6RS_TEST_CHECK(catalog.findId("other") == other && catalog.resident(other));
                     for (auto name_ptr : {"old", "alias"}) {
                         bool absent_bool = false;
@@ -277,9 +285,11 @@ int main(int argc, char** argv_ptr) {
                         absent_bool = true;
                     }
                     LO6RS_TEST_CHECK(absent_bool);
-                    LO6RS_TEST_CHECK(catalog.append({"retry", "Old"},
-                                         [] { return std::make_unique<int>(4); }) == first);
-                    LO6RS_TEST_CHECK(catalog.findCanonicalId("Old") == first && catalog.get(first) == 4);
+                    LO6RS_TEST_CHECK(catalog.append({"retry", "Old"}, [] {
+                        return std::make_unique<int>(4);
+                    }) == first);
+                    LO6RS_TEST_CHECK(catalog.findCanonicalId("Old") == first &&
+                                     catalog.get(first) == 4);
                     failed_bool = true;
                 }
             }

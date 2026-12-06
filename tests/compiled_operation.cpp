@@ -8,7 +8,7 @@
 
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
@@ -40,7 +40,7 @@ struct CCountingEnvelope final : CStreamGraphEnvelopeCodec {
         m_pInner->write(out, records, f, c);
     }
     memory::Vector<CInlineGraphRecord> read(std::istream& in, const CFormat& f,
-                                           const CContext& c) const override {
+                                            const CContext& c) const override {
         return m_pInner->read(in, f, c);
     }
     void finishBody(std::istream& in, const CFormat& f, const CContext& c) const override {

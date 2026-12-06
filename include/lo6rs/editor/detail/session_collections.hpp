@@ -33,7 +33,7 @@ inline void CSession::editBitfield(std::string_view n, std::string_view member,
 }
 
 inline void CSession::editBitfieldText(std::string_view n, std::string_view member,
-                                        std::string_view text) {
+                                       std::string_view text) {
     auto p = reflected(n);
     auto& field = p.type().bitfieldMember(member);
     std::istringstream in{std::string(text)};
@@ -43,7 +43,7 @@ inline void CSession::editBitfieldText(std::string_view n, std::string_view memb
 }
 
 inline void CSession::setMapEntry(std::string_view n, const memory::any& key,
-                                   const memory::any& value) {
+                                  const memory::any& value) {
     (void)selected();
     auto p = reflected(n);
     editValue(p, p.type().mapSet(p.boxed(), key, value));
@@ -56,7 +56,7 @@ inline void CSession::eraseMapEntry(std::string_view n, const memory::any& key) 
 }
 
 inline void CSession::renameMapKey(std::string_view n, const memory::any& old_key,
-                                    const memory::any& new_key) {
+                                   const memory::any& new_key) {
     (void)selected();
     auto p = reflected(n);
     editValue(p, p.type().mapRename(p.boxed(), old_key, new_key));
@@ -65,7 +65,7 @@ inline void CSession::renameMapKey(std::string_view n, const memory::any& old_ke
 inline void CSession::editPath(std::string_view n, std::span<const std::size_t> path,
                                const memory::any& next) {
     modifyPath(n, path,
-                [&](const CType& type, const memory::any&) { return type.copyBoxed(next); });
+               [&](const CType& type, const memory::any&) { return type.copyBoxed(next); });
 }
 
 inline void CSession::editPath(std::string_view n, std::initializer_list<std::size_t> path,
@@ -129,7 +129,7 @@ inline void CSession::insertDefault(std::string_view n, std::size_t index) {
 }
 
 inline void CSession::editPathText(std::string_view n, std::span<const std::size_t> path,
-                                    std::string_view text) {
+                                   std::string_view text) {
     (void)selected();
     auto [type, value] = locatePath(n, path);
     std::istringstream in{std::string(text)};
@@ -139,7 +139,7 @@ inline void CSession::editPathText(std::string_view n, std::span<const std::size
 }
 
 inline void CSession::insertPathText(std::string_view n, std::span<const std::size_t> path,
-                                      std::size_t index, std::string_view text) {
+                                     std::size_t index, std::string_view text) {
     (void)selected();
     auto [type, value] = locatePath(n, path);
     (void)value;

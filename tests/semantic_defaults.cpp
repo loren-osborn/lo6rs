@@ -2,20 +2,20 @@
 #include <lo6rs/metadata.hpp>
 #include <iostream>
 using namespace lo6rs;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define LO6RS_TEST_THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                     \
     do {                                                                                           \
-        bool caught_bool = false;                                                                       \
+        bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught_bool = true;                                                                         \
+            caught_bool = true;                                                                    \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught_bool);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
 enum class Mode : std::uint8_t { IDLE = 0, ACTIVE = 3, SLEEPING = 7 };
 auto mode_type() {
@@ -82,13 +82,14 @@ struct CSample final : CObject {
 LO6RS_BEGIN_CLASS_NAMED(CSample, "Sample", "Sample")
 LO6RS_PROPERTY_NAMED(m_energy, "energy", "Energy", integer_type<int>(1, 100, 20));
 LO6RS_PROPERTY_NAMED(m_packed, "packed", "Packed", packed_type());
-LO6RS_PROPERTY_NAMED(m_ratings, "ratings", "Ratings", sequence_type<int>(integer_type<int>(1, 10, 7)));
+LO6RS_PROPERTY_NAMED(m_ratings, "ratings", "Ratings",
+                     sequence_type<int>(integer_type<int>(1, 10, 7)));
 LO6RS_METHOD(heal, "Heal", integer_type<int>(),
              parameter("amount", integer_type<int>(1, 30, 5), 10));
 LO6RS_METHOD(total, "Total", integer_type<int>(), parameter("first", integer_type<int>()),
              parameter("second", integer_type<int>(), 4));
 LO6RS_METHOD_NAMED("label_size", "Label size", &Lo6rsSelf::labelSize, integer_type<int>(),
-             parameter("label", string_type(), std::string("preset")));
+                   parameter("label", string_type(), std::string("preset")));
 LO6RS_METHOD(echo, "Echo", integer_type<int>(), parameter("value", integer_type<int>()),
              parameter("unused", integer_type<int>(), 0));
 LO6RS_END_CLASS()
@@ -99,8 +100,9 @@ int main() {
         std::pmr::string label(100, 'x');
         auto pmr_type_ptr = value_type(label);
         auto pmr_default = pmr_type_ptr->defaultValue();
-        LO6RS_TEST_CHECK(memory::any_cast<const std::pmr::string&>(pmr_default).get_allocator().resource() ==
-              pmr_ptr);
+        LO6RS_TEST_CHECK(
+            memory::any_cast<const std::pmr::string&>(pmr_default).get_allocator().resource() ==
+            pmr_ptr);
         LO6RS_TEST_CHECK(memory::any_cast<const std::pmr::string&>(pmr_default) == label);
         LO6RS_TEST_CHECK(memory::any_cast<int>(percent_ptr->defaultValue()) == 100);
         LO6RS_TEST_CHECK(percent_ptr == integer_type<int>(0, 100, 100));
@@ -109,13 +111,16 @@ int main() {
         LO6RS_TEST_CHECK(memory::any_cast<int>(integer_type<int>(-10, -5)->defaultValue()) == -5);
         LO6RS_TEST_THROWS(integer_type<int>(1, 10, 0));
         LO6RS_TEST_THROWS(float_type<double>(0, 1, 2));
-        LO6RS_TEST_CHECK(memory::any_cast<double>(float_type<double>(0, 1, 1)->defaultValue()) == 1);
+        LO6RS_TEST_CHECK(memory::any_cast<double>(float_type<double>(0, 1, 1)->defaultValue()) ==
+                         1);
         LO6RS_TEST_CHECK(memory::any_cast<bool>(boolean_type(true)->defaultValue()));
-        LO6RS_TEST_CHECK(memory::any_cast<std::string>(value_type(std::string("Untitled"))->defaultValue()) ==
-              "Untitled");
-        LO6RS_TEST_CHECK(memory::any_cast<std::array<int, 2>>(array_type<int, 2>(percent_ptr)->defaultValue()) ==
-              std::array<int, 2>{100, 100});
-        LO6RS_TEST_CHECK(!memory::any_cast<std::optional<int>>(optional_type<int>(percent_ptr)->defaultValue()));
+        LO6RS_TEST_CHECK(memory::any_cast<std::string>(
+                             value_type(std::string("Untitled"))->defaultValue()) == "Untitled");
+        LO6RS_TEST_CHECK(
+            memory::any_cast<std::array<int, 2>>(array_type<int, 2>(percent_ptr)->defaultValue()) ==
+            std::array<int, 2>{100, 100});
+        LO6RS_TEST_CHECK(
+            !memory::any_cast<std::optional<int>>(optional_type<int>(percent_ptr)->defaultValue()));
         LO6RS_TEST_CHECK(memory::any_cast<Mode>(mode_type()->defaultValue()) == Mode::ACTIVE);
         auto plain_ptr = enum_type<int>({{3, {"three", "Three"}}, {9, {"nine", "Nine"}}}, 9);
         LO6RS_TEST_CHECK(memory::any_cast<int>(plain_ptr->defaultValue()) == 9);
@@ -146,15 +151,19 @@ int main() {
         LO6RS_TEST_CHECK(observed_ptr->m_assignments == 1 && obj.m_counted.m_number == 34);
         CCountedValue::sm_copies = 0;
         CRuntimeValue runtime(counted_ptr);
-        LO6RS_TEST_CHECK(runtime.get<CCountedValue>().m_number == 17 && CCountedValue::sm_copies == 0);
+        LO6RS_TEST_CHECK(runtime.get<CCountedValue>().m_number == 17 &&
+                         CCountedValue::sm_copies == 0);
         runtime.assign(supplied);
         CCountedValue::sm_copies = 0;
         runtime.reset();
-        LO6RS_TEST_CHECK(runtime.get<CCountedValue>().m_number == 17 && CCountedValue::sm_copies == 0);
+        LO6RS_TEST_CHECK(runtime.get<CCountedValue>().m_number == 17 &&
+                         CCountedValue::sm_copies == 0);
         CRuntimeValue custom_runtime(observed_ptr);
-        LO6RS_TEST_CHECK(custom_runtime.get<CCountedValue>().m_number == 73 && observed_ptr->m_constructions == 1);
+        LO6RS_TEST_CHECK(custom_runtime.get<CCountedValue>().m_number == 73 &&
+                         observed_ptr->m_constructions == 1);
         custom_runtime.reset();
-        LO6RS_TEST_CHECK(custom_runtime.get<CCountedValue>().m_number == 73 && observed_ptr->m_constructions == 2);
+        LO6RS_TEST_CHECK(custom_runtime.get<CCountedValue>().m_number == 73 &&
+                         observed_ptr->m_constructions == 2);
         auto counted_array_ptr = array_type<CCountedValue, 2>(counted_ptr);
         std::array<CCountedValue, 2> destination{CCountedValue(1), CCountedValue(2)};
         memory::any replacement = std::array<CCountedValue, 2>{CCountedValue(3), CCountedValue(4)};
@@ -173,17 +182,20 @@ int main() {
         auto explicit_default_ptr = value_type(CCountedValue(81));
         CCountedValue::sm_copies = 0;
         CRuntimeValue explicit_runtime(explicit_default_ptr);
-        LO6RS_TEST_CHECK(explicit_runtime.get<CCountedValue>().m_number == 81 && CCountedValue::sm_copies == 1);
+        LO6RS_TEST_CHECK(explicit_runtime.get<CCountedValue>().m_number == 81 &&
+                         CCountedValue::sm_copies == 1);
         auto& p = obj.classInfo().property("energy");
-        LO6RS_TEST_CHECK(reinterpret_cast<std::uintptr_t>(dynamic_cast<const void*>(&obj)) + p.offset(obj) ==
-              reinterpret_cast<std::uintptr_t>(p.address(obj)));
+        LO6RS_TEST_CHECK(reinterpret_cast<std::uintptr_t>(dynamic_cast<const void*>(&obj)) +
+                             p.offset(obj) ==
+                         reinterpret_cast<std::uintptr_t>(p.address(obj)));
         p.set(obj, 42);
         LO6RS_TEST_THROWS(p.set(obj, 101));
         LO6RS_TEST_CHECK(obj.m_energy == 42);
         p.reset(obj);
         LO6RS_TEST_CHECK(obj.m_energy == 20);
         auto& heal = obj.classInfo().method("heal");
-        LO6RS_TEST_CHECK(heal.parameters()[0].m_internalName == "amount" && heal.requiredParameters() == 0);
+        LO6RS_TEST_CHECK(heal.parameters()[0].m_internalName == "amount" &&
+                         heal.requiredParameters() == 0);
         LO6RS_TEST_CHECK(memory::any_cast<int>(heal.parameters()[0].m_pType->defaultValue()) == 5);
         LO6RS_TEST_CHECK(memory::any_cast<int>(*heal.parameters()[0].m_defaultValue) == 10);
         LO6RS_TEST_CHECK(memory::any_cast<int>(heal.invoke(obj, {})) == 30);
@@ -191,33 +203,36 @@ int main() {
         LO6RS_TEST_THROWS(heal.invoke(obj, {0}));
         LO6RS_TEST_THROWS(heal.invoke(obj, {1, 2}));
         auto& total = obj.classInfo().method("total");
-        LO6RS_TEST_CHECK(memory::any_cast<int>(obj.classInfo().method("label_size").invoke(obj, {})) == 6);
+        LO6RS_TEST_CHECK(
+            memory::any_cast<int>(obj.classInfo().method("label_size").invoke(obj, {})) == 6);
         std::vector<memory::any> argument{42};
         auto echoed = obj.classInfo().method("echo").invoke(obj, argument);
         LO6RS_TEST_CHECK(&memory::any_cast<std::reference_wrapper<const int>>(echoed).get() ==
-              &memory::any_cast<const int&>(argument[0]));
+                         &memory::any_cast<const int&>(argument[0]));
         LO6RS_TEST_CHECK(memory::any_cast<int>(total.invoke(std::as_const(obj), {2})) == 6);
         LO6RS_TEST_THROWS(total.invoke(obj, {}));
         LO6RS_TEST_THROWS(CMethod::create({"bad", "Bad"}, &CSample::total, integer_type<int>(),
-                               parameter("a", integer_type<int>(), 1),
-                               parameter("b", integer_type<int>())));
+                                          parameter("a", integer_type<int>(), 1),
+                                          parameter("b", integer_type<int>())));
         LO6RS_TEST_THROWS(CMethod::create({"bad", "Bad"}, &CSample::total, integer_type<int>(),
-                               parameter("a", integer_type<int>()),
-                               parameter("a", integer_type<int>())));
+                                          parameter("a", integer_type<int>()),
+                                          parameter("a", integer_type<int>())));
         LO6RS_TEST_THROWS(CMethod::create({"bad", "Bad"}, &CSample::heal, integer_type<int>(),
-                               parameter("", integer_type<int>())));
+                                          parameter("", integer_type<int>())));
         LO6RS_TEST_THROWS(CMethod::create({"bad", "Bad"}, &CSample::heal, integer_type<int>(),
-                               parameter("amount", integer_type<int>(1, 2), 3)));
+                                          parameter("amount", integer_type<int>(1, 2), 3)));
         LO6RS_TEST_THROWS(CMethod::create({"bad", "Bad"}, &CSample::change, void_type(),
-                               parameter("value", integer_type<int>(), 1)));
+                                          parameter("value", integer_type<int>(), 1)));
         auto packed_ptr = packed_type();
         auto initial = obj.m_packed;
         LO6RS_TEST_CHECK(packed_ptr == packed_type());
         LO6RS_TEST_CHECK(packed_ptr->size() == 2);
         LO6RS_TEST_CHECK(initial == 0x55d7);
         LO6RS_TEST_CHECK(memory::any_cast<int>(packed_ptr->bitfieldGet(initial, "bias")) == -3);
-        LO6RS_TEST_CHECK(memory::any_cast<Mode>(packed_ptr->bitfieldGet(initial, "mode")) == Mode::ACTIVE);
-        auto changed = memory::any_cast<std::uint16_t>(packed_ptr->bitfieldSet(initial, "bias", -8));
+        LO6RS_TEST_CHECK(memory::any_cast<Mode>(packed_ptr->bitfieldGet(initial, "mode")) ==
+                         Mode::ACTIVE);
+        auto changed =
+            memory::any_cast<std::uint16_t>(packed_ptr->bitfieldSet(initial, "bias", -8));
         LO6RS_TEST_CHECK((changed & 0xff0f) == (initial & 0xff0f));
         LO6RS_TEST_CHECK(memory::any_cast<int>(packed_ptr->bitfieldGet(changed, "bias")) == -8);
         LO6RS_TEST_THROWS(packed_ptr->bitfieldSet(initial, "bias", -9));
@@ -242,17 +257,17 @@ int main() {
         LO6RS_TEST_THROWS(narrower_ptr->bitfieldSet(std::uint8_t{0}, "signed", -9));
         LO6RS_TEST_THROWS(narrower_ptr->bitfieldSet(std::uint8_t{0}, "unsigned", 16u));
         LO6RS_TEST_CHECK(memory::any_cast<std::uint8_t>(
-                  narrower_ptr->bitfieldSet(std::uint8_t{0}, "unsigned", 15u)) == 0xf0);
+                             narrower_ptr->bitfieldSet(std::uint8_t{0}, "unsigned", 15u)) == 0xf0);
         auto wide_ptr = bitfield_type<std::uint64_t>(
             {{{"signed", "Signed"}, 0, 64, integer_type<std::int64_t>()}});
         auto min = wide_ptr->bitfieldSet(std::uint64_t{0}, "signed",
-                                      std::numeric_limits<std::int64_t>::min());
+                                         std::numeric_limits<std::int64_t>::min());
         LO6RS_TEST_CHECK(memory::any_cast<std::int64_t>(wide_ptr->bitfieldGet(min, "signed")) ==
-              std::numeric_limits<std::int64_t>::min());
+                         std::numeric_limits<std::int64_t>::min());
         auto uwide_ptr = bitfield_type<std::uint64_t>(
             {{{"unsigned", "Unsigned"}, 0, 64, integer_type<std::uint64_t>()}});
-        LO6RS_TEST_CHECK(memory::any_cast<std::uint64_t>(
-                  uwide_ptr->bitfieldGet(std::uint64_t{UINT64_MAX}, "unsigned")) == UINT64_MAX);
+        LO6RS_TEST_CHECK(memory::any_cast<std::uint64_t>(uwide_ptr->bitfieldGet(
+                             std::uint64_t{UINT64_MAX}, "unsigned")) == UINT64_MAX);
         for (auto f_ptr : serialization::formats()) {
             std::stringstream ss;
             serialization::write_object(ss, obj, *f_ptr, {});
@@ -266,23 +281,24 @@ int main() {
                 LO6RS_TEST_CHECK(field.str().find("\"Mode\" = \"Active\"") != std::string::npos);
             if (f_ptr->m_id == "binary")
                 LO6RS_TEST_CHECK(field.str().find("active") != std::string::npos);
-            LO6RS_TEST_CHECK(memory::any_cast<std::uint16_t>(packed_ptr->readDefault(field, *f_ptr, {})) == initial);
+            LO6RS_TEST_CHECK(memory::any_cast<std::uint16_t>(
+                                 packed_ptr->readDefault(field, *f_ptr, {})) == initial);
         }
         std::istringstream malformed("{\"Enabled\" = true; \"Mode\" = \"Active\";}");
-        LO6RS_TEST_THROWS(
-            packed_ptr->read(malformed, &obj.m_packed, serialization::format<serialization::CText>(), {}));
+        LO6RS_TEST_THROWS(packed_ptr->read(malformed, &obj.m_packed,
+                                           serialization::format<serialization::CText>(), {}));
         LO6RS_TEST_CHECK(obj.m_packed == initial);
         auto& text = serialization::format<serialization::CText>();
         std::istringstream reordered(
             "{\"Level\" = 85; \"Bias\" = -3; \"Mode\" = \"Active\"; \"Enabled\" = true;}");
-        LO6RS_TEST_CHECK(memory::any_cast<std::uint16_t>(packed_ptr->readDefault(reordered, text, {})) ==
-              initial);
+        LO6RS_TEST_CHECK(memory::any_cast<std::uint16_t>(
+                             packed_ptr->readDefault(reordered, text, {})) == initial);
         std::istringstream duplicate("{\"Enabled\" = true; \"Enabled\" = true;}");
         LO6RS_TEST_THROWS(packed_ptr->read(duplicate, &obj.m_packed, text, {}));
         LO6RS_TEST_CHECK(obj.m_packed == initial);
         std::istringstream invalid_binary(std::string("\x00\x80", 2));
         LO6RS_TEST_THROWS(packed_ptr->read(invalid_binary, &obj.m_packed,
-                            serialization::format<serialization::CBinary>(), {}));
+                                           serialization::format<serialization::CBinary>(), {}));
         LO6RS_TEST_CHECK(obj.m_packed == initial);
         editor::CSession edit;
         edit.select(obj);
@@ -303,9 +319,11 @@ int main() {
         scripting::CSession script;
         auto token = script.bind(obj);
         LO6RS_TEST_CHECK(std::get<double>(script.invoke(token, "heal", {})) == 42);
-        LO6RS_TEST_CHECK(std::get<std::string>(script.getBitfield(token, "packed", "mode")) == "active");
+        LO6RS_TEST_CHECK(std::get<std::string>(script.getBitfield(token, "packed", "mode")) ==
+                         "active");
         script.setBitfield(token, "packed", "mode", std::string("sleeping"));
-        LO6RS_TEST_CHECK(memory::any_cast<Mode>(packed_ptr->bitfieldGet(obj.m_packed, "mode")) == Mode::SLEEPING);
+        LO6RS_TEST_CHECK(memory::any_cast<Mode>(packed_ptr->bitfieldGet(obj.m_packed, "mode")) ==
+                         Mode::SLEEPING);
         LO6RS_TEST_THROWS(script.setBitfield(token, "packed", "mode", std::string("missing")));
         LO6RS_TEST_THROWS(script.set(token, "packed", scripting::Array{true}));
         auto values = std::get<scripting::Array>(script.get(token, "packed"));

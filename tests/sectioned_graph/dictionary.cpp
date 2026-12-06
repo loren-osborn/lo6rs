@@ -17,7 +17,8 @@ struct CResourceNode : CObject {
     }
     LO6RS_DECLARE_CLASS(CResourceNode, CObject);
 };
-LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(CResourceNode, CUnknownResourceNode, "UnknownResourceNode", "Unknown Resource Node")
+LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(CResourceNode, CUnknownResourceNode, "UnknownResourceNode",
+                                  "Unknown Resource Node")
 LO6RS_BEGIN_CLASS_NAMED(CResourceNode, "ResourceNode", "Resource Node")
 LO6RS_RESOURCE_PROPERTY_NAMED(m_resource, "resource", "Resource");
 LO6RS_PROPERTY_NAMED(m_pNext, "next", "Next", shared_object_type<CResourceNode>());
@@ -34,7 +35,7 @@ static CDictionaryState& dictionary(const CContext& c) {
     return **state_ptr;
 }
 void CDictionaryGraph::resourceNameWrite(std::ostream& s, const CListBase& list,
-                                          std::string_view name, const CContext& c) {
+                                         std::string_view name, const CContext& c) {
     LO6RS_TEST_CHECK(&list == g_pActiveCatalog);
     if (name.empty()) {
         detail::put(s, 0);
@@ -46,7 +47,7 @@ void CDictionaryGraph::resourceNameWrite(std::ostream& s, const CListBase& list,
     detail::put(s, static_cast<char>(it - dictionary(c).m_names.begin() + 1));
 }
 std::string CDictionaryGraph::resourceNameRead(std::istream& s, const CListBase& list,
-                                                const CContext& c) {
+                                               const CContext& c) {
     LO6RS_TEST_CHECK(&list == g_pActiveCatalog);
     auto slot = static_cast<unsigned char>(detail::get(s));
     if (slot > dictionary(c).m_names.size())
@@ -54,8 +55,8 @@ std::string CDictionaryGraph::resourceNameRead(std::istream& s, const CListBase&
     return slot ? dictionary(c).m_names[slot - 1] : std::string{};
 }
 void CDictionaryGraph::graphEnvelopeWrite(std::ostream& s,
-                                           std::span<const CInlineGraphRecord> records,
-                                           const CContext& c) {
+                                          std::span<const CInlineGraphRecord> records,
+                                          const CContext& c) {
     detail::put(s, 'D');
     detail::put(s, static_cast<char>(dictionary(c).m_names.size()));
     for (auto& name : dictionary(c).m_names) {
@@ -121,7 +122,8 @@ void dictionary_test() {
         AssetCatalog catalog({"asset", "Asset"});
         g_pActiveCatalog = &catalog;
         auto a = catalog.append({"a", "A"}, load), b = catalog.append({"b", "B"}, load);
-        auto first_ptr = std::make_shared<CResourceNode>(), second_ptr = std::make_shared<CResourceNode>();
+        auto first_ptr = std::make_shared<CResourceNode>(),
+             second_ptr = std::make_shared<CResourceNode>();
         first_ptr->set(a);
         second_ptr->set(b);
         first_ptr->m_pNext = second_ptr;
@@ -141,7 +143,8 @@ void dictionary_test() {
             std::istringstream in(expected + "tail");
             auto graph = read_graph(in, f, c);
             auto& first = dynamic_cast<CResourceNode&>(graph.root());
-            LO6RS_TEST_CHECK(first.m_resource.index() == a && first.m_pNext->m_resource.index() == b);
+            LO6RS_TEST_CHECK(first.m_resource.index() == a &&
+                             first.m_pNext->m_resource.index() == b);
             LO6RS_TEST_CHECK(first.m_pNext->m_pNext.get() == &first && in.get() == 't');
             LO6RS_TEST_CHECK(catalog.count(a) == 1 && catalog.count(b) == 1 && loads == 0);
             std::ostringstream out;
@@ -161,7 +164,8 @@ void dictionary_test() {
             } catch (const std::exception&) {
                 failed_bool = true;
             }
-            LO6RS_TEST_CHECK(failed_bool && catalog.count(a) == 0 && catalog.count(b) == 0 && loads == 0);
+            LO6RS_TEST_CHECK(failed_bool && catalog.count(a) == 0 && catalog.count(b) == 0 &&
+                             loads == 0);
         }
         for (std::size_t len = 0; len < expected.size(); ++len) {
             std::istringstream in(expected.substr(0, len));

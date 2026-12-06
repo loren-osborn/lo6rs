@@ -18,7 +18,7 @@ CParameterizedGraph::graphConstructRead(std::istream& s, const CClassInfo& cls, 
     return std::make_unique<CSectionNode>(width);
 }
 void CParameterizedGraph::graphBodyWrite(std::ostream& s, const CObject& o, const CContext&,
-                                          const std::function<void()>& next) {
+                                         const std::function<void()>& next) {
     detail::put(s, static_cast<char>(dynamic_cast<const CSectionNode&>(o).m_width ^ 0x55));
     if (g_bodyMode != 1)
         next();
@@ -31,8 +31,9 @@ void CParameterizedGraph::graphBodyWrite(std::ostream& s, const CObject& o, cons
     detail::put(s, 'T');
 }
 void CParameterizedGraph::graphBodyRead(std::istream& s, CObject& o, const CContext&,
-                                         const std::function<void()>& next) {
-    if (static_cast<std::uint8_t>(detail::get(s)) != (dynamic_cast<CSectionNode&>(o).m_width ^ 0x55))
+                                        const std::function<void()>& next) {
+    if (static_cast<std::uint8_t>(detail::get(s)) !=
+        (dynamic_cast<CSectionNode&>(o).m_width ^ 0x55))
         throw CError("invalid preview");
     if (g_bodyMode != 1)
         next();
@@ -47,7 +48,8 @@ void CParameterizedGraph::graphBodyRead(std::istream& s, CObject& o, const CCont
 }
 static int g_fieldMode = 0;
 static char field_tag(const CContext& c) {
-    LO6RS_TEST_CHECK(c.m_field.m_pOwner == &CSectionNode::staticClassInfo() && c.m_field.m_pProperty && c.m_field.m_pType);
+    LO6RS_TEST_CHECK(c.m_field.m_pOwner == &CSectionNode::staticClassInfo() &&
+                     c.m_field.m_pProperty && c.m_field.m_pType);
     if (c.m_field.m_name == "Value")
         return 'V';
     if (c.m_field.m_name == "Next")
@@ -57,7 +59,7 @@ static char field_tag(const CContext& c) {
     throw CError("invalid field tag");
 }
 void CParameterizedGraph::fieldPayloadWrite(std::ostream& s, const CContext& c,
-                                             const std::function<void()>& next) {
+                                            const std::function<void()>& next) {
     auto tag = field_tag(c);
     detail::put(s, tag);
     if (g_fieldMode != 1)
@@ -71,7 +73,7 @@ void CParameterizedGraph::fieldPayloadWrite(std::ostream& s, const CContext& c,
     detail::put(s, static_cast<char>(tag + 32));
 }
 void CParameterizedGraph::fieldPayloadRead(std::istream& s, const CContext& c,
-                                            const std::function<void()>& next) {
+                                           const std::function<void()>& next) {
     auto tag = field_tag(c);
     if (detail::get(s) != tag)
         throw CError("invalid field prefix");
@@ -125,8 +127,10 @@ void parameterized_test() {
         std::istringstream in(expected + "tail");
         auto graph = read_graph(in, f);
         auto& a = dynamic_cast<CSectionNode&>(graph.root());
-        LO6RS_TEST_CHECK(a.m_width == 7 && a.m_pNext->m_width == 9 && a.m_pNext->m_pNext.get() == &a);
-        LO6RS_TEST_CHECK(a.m_value == 11 && a.m_pNext->m_value == 22 && a.m_pAlias == a.m_pNext.get());
+        LO6RS_TEST_CHECK(a.m_width == 7 && a.m_pNext->m_width == 9 &&
+                         a.m_pNext->m_pNext.get() == &a);
+        LO6RS_TEST_CHECK(a.m_value == 11 && a.m_pNext->m_value == 22 &&
+                         a.m_pAlias == a.m_pNext.get());
         LO6RS_TEST_CHECK(in.get() == 't');
         std::ostringstream out;
         write_graph(out, graph, f);
@@ -169,7 +173,8 @@ void parameterized_test() {
         const char invalid[] = {'V', 1, 'v', 'N', 0, 'n', 'A', 0, '!'};
         std::istringstream in(std::string(invalid, sizeof invalid));
         LO6RS_TEST_THROWS(read_object(in, destination, f));
-        LO6RS_TEST_CHECK(destination.m_value == 42 && !destination.m_pNext && !destination.m_pAlias);
+        LO6RS_TEST_CHECK(destination.m_value == 42 && !destination.m_pNext &&
+                         !destination.m_pAlias);
     }
     CContext denied;
     denied.m_allowGraphClass = [](const CClassInfo&) { return false; };

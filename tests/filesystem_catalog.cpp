@@ -5,12 +5,12 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::resources;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define LO6RS_TEST_THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                     \
     do {                                                                                           \
         bool caught_bool = false;                                                                  \
         try {                                                                                      \
@@ -18,7 +18,7 @@ using namespace lo6rs::resources;
         } catch (const std::exception&) {                                                          \
             caught_bool = true;                                                                    \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught_bool);                                                                        \
+        LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
 struct CTag {
     using Dependencies = CDependencies<>;
@@ -56,7 +56,7 @@ int main() {
         auto ids = discover_directory(list, root, name, load, true);
         LO6RS_TEST_CHECK(ids == std::vector<std::int32_t>({0, 1, 2}) && loads == 0);
         LO6RS_TEST_CHECK(list.findId("a.res") == 0 && list.findId("sub/b.res") == 1 &&
-              list.findId("z.res") == 2);
+                         list.findId("z.res") == 2);
         LO6RS_TEST_CHECK(!list.resident(0) && !list.resident(1) && !list.resident(2));
         list.seal();
         LO6RS_TEST_CHECK(list.get(1) == 2 && loads == 1);
@@ -86,8 +86,9 @@ int main() {
             return {};
         };
         LO6RS_TEST_CHECK(discover_directory(canonical, root, only_b, load, true) ==
-              std::vector<std::int32_t>{canonical_id});
-        LO6RS_TEST_CHECK(canonical.extent() == 3 && !canonical.resident(canonical_id) && loads == 2);
+                         std::vector<std::int32_t>{canonical_id});
+        LO6RS_TEST_CHECK(canonical.extent() == 3 && !canonical.resident(canonical_id) &&
+                         loads == 2);
         DynamicResourceList<int, CTag> duplicate({"duplicates", "Duplicates"});
         auto collision = [](const std::filesystem::path&) -> std::optional<CName> {
             return CName{"same", "Same"};

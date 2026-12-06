@@ -2,20 +2,20 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::resources;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define LO6RS_TEST_THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                     \
     do {                                                                                           \
-        bool caught_bool = false;                                                                       \
+        bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught_bool = true;                                                                         \
+            caught_bool = true;                                                                    \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught_bool);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
 struct CLeafTag {
     using Dependencies = CDependencies<>;
@@ -87,11 +87,13 @@ int main() {
         });
         // Successfully loaded prerequisites are cached even if a dependent fails.
         LO6RS_TEST_THROWS(root.get(0));
-        LO6RS_TEST_CHECK(!root.resident(0) && mid.resident(0) && leaf.resident(0) && leaf.resident(1));
+        LO6RS_TEST_CHECK(!root.resident(0) && mid.resident(0) && leaf.resident(0) &&
+                         leaf.resident(1));
         LO6RS_TEST_CHECK(!mid.count(0) && leaf.count(0) == 1);
         fail_bool = false;
         LO6RS_TEST_CHECK(root.get(0).index() == 0);
-        LO6RS_TEST_CHECK(root.resident(0) && mid.resident(0) && leaf.resident(0) && leaf.resident(1));
+        LO6RS_TEST_CHECK(root.resident(0) && mid.resident(0) && leaf.resident(0) &&
+                         leaf.resident(1));
         LO6RS_TEST_CHECK(loads == 2);
         LO6RS_TEST_CHECK(mid.count(0) == 1 && leaf.count(0) == 1);
         CMasterResourceList all(root, mid, leaf);
@@ -99,7 +101,8 @@ int main() {
         leaf.preload(1);
         fail_bool = true;
         LO6RS_TEST_THROWS(root.get(0));
-        LO6RS_TEST_CHECK(leaf.resident(1) && leaf.resident(0) && mid.resident(0) && !root.resident(0));
+        LO6RS_TEST_CHECK(leaf.resident(1) && leaf.resident(0) && mid.resident(0) &&
+                         !root.resident(0));
         root.append({"catch", "Catch"}, [&] {
             try {
                 mid.preload(1);
@@ -108,7 +111,8 @@ int main() {
             return std::make_unique<MidRef>(0);
         });
         LO6RS_TEST_CHECK(root.get(1).index() == 0);
-        LO6RS_TEST_CHECK(root.resident(1) && !mid.resident(1) && !leaf.resident(2) && mid.count(0) == 1);
+        LO6RS_TEST_CHECK(root.resident(1) && !mid.resident(1) && !leaf.resident(2) &&
+                         mid.count(0) == 1);
         LO6RS_TEST_CHECK(leaf.resident(1));
         LO6RS_TEST_CHECK(all.purge() == 4);
         // Failed root is destroyed immediately; successful prerequisites are
@@ -133,9 +137,10 @@ int main() {
         });
         LO6RS_TEST_THROWS(logged_root.preload(0));
         LO6RS_TEST_CHECK(destroyed == std::vector<int>({3}));
-        LO6RS_TEST_CHECK(!logged_root.resident(0) && logged_mid.resident(0) && logged_leaf.resident(0));
+        LO6RS_TEST_CHECK(!logged_root.resident(0) && logged_mid.resident(0) &&
+                         logged_leaf.resident(0));
         CMasterResourceList logged_all(CName{"logged.master", "Logged Master"}, logged_root,
-                                      logged_mid, logged_leaf);
+                                       logged_mid, logged_leaf);
         LO6RS_TEST_CHECK(logged_all.purge() == 2);
         LO6RS_TEST_CHECK(destroyed == std::vector<int>({3, 2, 1}));
         std::cout << "cross catalog loading PASS\n";

@@ -44,9 +44,9 @@ public:
     virtual void writeInteger(std::ostream&, std::uint64_t, CStreamIntegerShape) const = 0;
     virtual std::uint64_t readInteger(std::istream&, CStreamIntegerShape) const = 0;
     virtual void writeString(std::ostream&, std::string_view, const CContext&,
-                              StreamStringRole = StreamStringRole::VALUE) const = 0;
+                             StreamStringRole = StreamStringRole::VALUE) const = 0;
     virtual std::string readString(std::istream&, const CContext&,
-                                    StreamStringRole = StreamStringRole::VALUE) const = 0;
+                                   StreamStringRole = StreamStringRole::VALUE) const = 0;
     virtual bool preservesOpaqueValues() const noexcept = 0;
 };
 // Property collection structure is distinct from graph table cardinality.
@@ -86,7 +86,7 @@ public:
     virtual void write(std::ostream&, std::span<const CInlineGraphRecord>, const CFormat&,
                        const CContext&) const = 0;
     virtual memory::Vector<CInlineGraphRecord> read(std::istream&, const CFormat&,
-                                                   const CContext&) const = 0;
+                                                    const CContext&) const = 0;
 };
 /// Per-document services for configured Binary, including schema and opaque evidence.
 /// Default recovery hooks fail closed; an implementation must opt in to replay.
@@ -100,17 +100,17 @@ public:
     virtual std::string readReference(std::istream&, const CContext&) = 0;
     virtual bool requiresDocumentEnd() const noexcept = 0;
     virtual void writeString(std::ostream&, std::string_view, const CContext&,
-                              BinaryStringRole = BinaryStringRole::VALUE) = 0;
+                             BinaryStringRole = BinaryStringRole::VALUE) = 0;
     virtual std::string readString(std::istream&, const CContext&,
-                                    BinaryStringRole = BinaryStringRole::VALUE) = 0;
+                                   BinaryStringRole = BinaryStringRole::VALUE) = 0;
     virtual void writeClass(std::ostream&, std::string_view, const CContext&) = 0;
     virtual std::string readClass(std::istream&, const CContext&) = 0;
     virtual void registerObject(const CClassInfo&, const CContext&) = 0;
     virtual const memory::Vector<std::string>* readOrder(const CClassInfo&, const CContext&) = 0;
     virtual void writePayload(std::ostream&, const CContext&,
-                               const std::function<void(std::ostream&)>&) = 0;
+                              const std::function<void(std::ostream&)>&) = 0;
     virtual void readPayload(std::istream&, const CContext&,
-                              const std::function<void(std::istream&)>&) = 0;
+                             const std::function<void(std::istream&)>&) = 0;
     virtual void skipPayload(std::istream&, const CContext&) = 0;
     // Default implementations retain the fail-closed behavior for existing
     // consumer sessions; only proven document profiles opt into recovery.
@@ -136,7 +136,7 @@ struct CNamedFieldLayoutCodec {
     std::string (*m_pReadSpace)(std::istream&, std::size_t);
     void (*m_pBegin)(std::ostream&);
     void (*m_pField)(std::ostream&, std::string_view, std::string_view, std::string_view,
-                  const CContext&);
+                     const CContext&);
     void (*m_pFieldEnd)(std::ostream&);
     void (*m_pEnd)(std::ostream&, std::string_view, const CContext&);
     // Optional canonical opening of a newly inserted field, for layouts whose

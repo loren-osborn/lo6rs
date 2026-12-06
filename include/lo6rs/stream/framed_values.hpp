@@ -59,7 +59,7 @@ class CFramedInteger final : public CStreamIntegerCodec {
 
 public:
     CFramedInteger(std::shared_ptr<const CStreamIntegerCodec> inner_ptr,
-                  std::shared_ptr<const CStreamFieldCodec> frame_ptr, std::size_t maximum)
+                   std::shared_ptr<const CStreamFieldCodec> frame_ptr, std::size_t maximum)
         : m_pInner(std::move(inner_ptr)), m_pFrame(std::move(frame_ptr)), m_maximum(maximum) {
         require_payload_frame(m_pFrame);
         if (!m_pInner || !m_maximum)
@@ -97,7 +97,7 @@ inline std::shared_ptr<const CStreamIntegerCodec>
 framed_integer(std::shared_ptr<const CStreamIntegerCodec> inner_ptr,
                std::shared_ptr<const CStreamFieldCodec> frame_ptr,
                std::size_t maximum_encoded_bytes = 4096) {
-    return std::make_shared<stream_detail::CFramedInteger>(std::move(inner_ptr), std::move(frame_ptr),
-                                                          maximum_encoded_bytes);
+    return std::make_shared<stream_detail::CFramedInteger>(
+        std::move(inner_ptr), std::move(frame_ptr), maximum_encoded_bytes);
 }
 } // namespace lo6rs::serialization

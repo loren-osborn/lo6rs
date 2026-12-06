@@ -12,8 +12,8 @@ Composition of payload framing with string and integer codecs.
 
 ## Related declarations
 
-- Class: [`lo6rs::serialization::stream_detail::FramedString`](classlo6rs_1_1serialization_1_1stream__detail_1_1_framed_string.md)
-- Class: [`lo6rs::serialization::stream_detail::FramedInteger`](classlo6rs_1_1serialization_1_1stream__detail_1_1_framed_integer.md)
+- Class: [`lo6rs::serialization::stream_detail::CFramedString`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_framed_string.md)
+- Class: [`lo6rs::serialization::stream_detail::CFramedInteger`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_framed_integer.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
 - Namespace: [`lo6rs::serialization::stream_detail`](namespacelo6rs_1_1serialization_1_1stream__detail.md)

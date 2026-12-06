@@ -8,7 +8,7 @@ void fail_after(std::size_t n);
 void cancel_failure();
 } // namespace probe
 using namespace lo6rs;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
@@ -40,8 +40,10 @@ static void publication_sweep(bool duplicate_bool) {
             auto check_success = [&](CObject& object) {
                 LO6RS_TEST_CHECK(&session.inspect() == &object);
                 LO6RS_TEST_CHECK(&object != &original);
-                LO6RS_TEST_CHECK(static_cast<CTestNode&>(object).m_value == (duplicate_bool ? 4 : 1));
-                LO6RS_TEST_CHECK(session.objectNames() == std::vector<std::string>({"new", "original"}));
+                LO6RS_TEST_CHECK(static_cast<CTestNode&>(object).m_value ==
+                                 (duplicate_bool ? 4 : 1));
+                LO6RS_TEST_CHECK(session.objectNames() ==
+                                 std::vector<std::string>({"new", "original"}));
                 LO6RS_TEST_CHECK(session.back() && &session.inspect() == &original);
                 LO6RS_TEST_CHECK(!session.back());
             };

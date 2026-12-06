@@ -84,7 +84,7 @@ CSerializedField failing_field() {
         throw CError("deliberate property writer failure");
     };
     f.m_customStage = [](std::istream&, CObject&, const CFormat&,
-                        const CContext&) -> std::function<void()> {
+                         const CContext&) -> std::function<void()> {
         throw CError("deliberate property reader failure");
     };
     return f;
@@ -120,7 +120,8 @@ int main() {
              {Invocation::OMITTED, Invocation::REPEATED, Invocation::SUPPRESS_REPETITION}) {
             auto frame_ptr = std::make_shared<CTestFrame>(invocation);
             auto integer_ptr = framed_integer(little_endian_integer(), frame_ptr);
-            rejects([&] { integer_ptr->write(bytes, 42, shape); }, "invalid integer write accepted");
+            rejects([&] { integer_ptr->write(bytes, 42, shape); },
+                    "invalid integer write accepted");
             std::istringstream payload(bytes.str());
             rejects([&] { integer_ptr->read(payload, shape); }, "invalid integer read accepted");
             auto bad = profile(invocation);

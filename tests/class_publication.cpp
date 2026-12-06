@@ -3,7 +3,7 @@
 
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
@@ -43,8 +43,8 @@ template <class Action> void rejects_mutation(Action action) {
 }
 
 static void check_publication(std::string_view mode) {
-    auto pending_ptr = std::make_unique<CClassInfo>(CName{"PublicationRuntime", "Publication Runtime"},
-                                                &CBase::staticClassInfo());
+    auto pending_ptr = std::make_unique<CClassInfo>(
+        CName{"PublicationRuntime", "Publication Runtime"}, &CBase::staticClassInfo());
     auto* alias_ptr = pending_ptr.get();
     // The compatibility profile is legal before publication.
     alias_ptr->addProfile({"original", "Original"}, {});
@@ -70,13 +70,14 @@ static void check_publication(std::string_view mode) {
         [&] { alias_ptr->addMethod(CName{"newMethod"}, &CBase::get, integer_type<int>()); });
     rejects_mutation([&] {
         alias_ptr->addManagedProperty(CName{"managedValue"}, &CBase::m_value, integer_type<int>(),
-                                    [](CBase& b, const int& v) { b.m_value = v; });
+                                      [](CBase& b, const int& v) { b.m_value = v; });
     });
     LO6RS_TEST_CHECK(cls.profiles().size() == 1 && &cls.profile("original") == profile_ptr);
     LO6RS_TEST_CHECK(&cls.property("value") == property_ptr && &cls.method("get") == method_ptr);
     LO6RS_TEST_CHECK(!cls.recoveryOnly() && cls.constructible());
     auto instance_ptr = cls.create();
-    LO6RS_TEST_CHECK(&instance_ptr->classInfo() == &cls && dynamic_cast<CBridge*>(instance_ptr.get()));
+    LO6RS_TEST_CHECK(&instance_ptr->classInfo() == &cls &&
+                     dynamic_cast<CBridge*>(instance_ptr.get()));
 }
 
 // A manually assembled native descriptor must not publish a mismatched

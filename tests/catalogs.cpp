@@ -2,12 +2,12 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::resources;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define LO6RS_TEST_THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                     \
     do {                                                                                           \
         bool caught_bool = false;                                                                  \
         try {                                                                                      \
@@ -15,7 +15,7 @@ using namespace lo6rs::resources;
         } catch (const std::exception&) {                                                          \
             caught_bool = true;                                                                    \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught_bool);                                                                        \
+        LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
 struct CImageTag {
     using Dependencies = CDependencies<>;
@@ -73,7 +73,8 @@ static_assert(sizeof(ImageRef) == sizeof(std::int32_t));
 static_assert(!RvalueBorrowGet<CResourceBorrow<Images>>);
 static_assert(!std::is_assignable_v<ImageRef&, int> && !std::is_copy_assignable_v<ImageRef> &&
               !std::is_move_assignable_v<ImageRef>);
-static_assert(dependency_allowed<CModelTag, CImageTag> && !dependency_allowed<CImageTag, CModelTag>);
+static_assert(dependency_allowed<CModelTag, CImageTag> &&
+              !dependency_allowed<CImageTag, CModelTag>);
 struct COwner {
     ModelRef m_model;
     int m_calls = 0;
@@ -140,10 +141,12 @@ int main() {
             COwner o;
             LO6RS_TEST_CHECK(!o.m_model);
             o.set(a);
-            LO6RS_TEST_CHECK(o.m_model.index() == a && m.count(a) == 1 && !m.resident(a) && o.m_calls == 1);
+            LO6RS_TEST_CHECK(o.m_model.index() == a && m.count(a) == 1 && !m.resident(a) &&
+                             o.m_calls == 1);
             o.m_bFail = true;
             auto r = o.change(b);
-            LO6RS_TEST_CHECK(!r.m_bSuccess && r.m_index == a && r.m_error && m.count(a) == 1 && m.count(b) == 0);
+            LO6RS_TEST_CHECK(!r.m_bSuccess && r.m_index == a && r.m_error && m.count(a) == 1 &&
+                             m.count(b) == 0);
             LO6RS_TEST_THROWS(o.set(b));
             o.m_bFail = false;
             {
@@ -173,20 +176,22 @@ int main() {
         }
         {
             bool fail_bool = false;
-            DynamicResourceList<int, CModelTag, CThrowingOrder> rollback({"rollback", "Rollback"}, {},
-                                                                       CThrowingOrder{&fail_bool});
+            DynamicResourceList<int, CModelTag, CThrowingOrder> rollback(
+                {"rollback", "Rollback"}, {}, CThrowingOrder{&fail_bool});
             auto loader = [] { return std::make_unique<int>(1); };
             auto old = rollback.append({"old", "Old"}, loader);
             auto other = rollback.append({"other", "Other"}, loader);
             rollback.erase(old);
             fail_bool = true;
             LO6RS_TEST_THROWS(rollback.append({"fresh", "Fresh"}, loader));
-            LO6RS_TEST_CHECK(rollback.extent() == 2 && rollback.ids() == std::vector<std::int32_t>{other});
+            LO6RS_TEST_CHECK(rollback.extent() == 2 &&
+                             rollback.ids() == std::vector<std::int32_t>{other});
             LO6RS_TEST_THROWS(rollback.findId("fresh"));
             LO6RS_TEST_THROWS(rollback.findCanonicalId("Fresh"));
             LO6RS_TEST_THROWS(rollback.append({"new_alias", "Old"}, loader));
             LO6RS_TEST_CHECK(rollback.deleted(old) && rollback.count(old) == DELETED_REFCOUNT &&
-                  rollback.extent() == 2 && rollback.ids() == std::vector<std::int32_t>{other});
+                             rollback.extent() == 2 &&
+                             rollback.ids() == std::vector<std::int32_t>{other});
             LO6RS_TEST_THROWS(rollback.findCanonicalId("Old"));
             LO6RS_TEST_THROWS(rollback.findId("new_alias"));
             fail_bool = false;
@@ -250,8 +255,8 @@ int main() {
             LO6RS_TEST_CHECK(hold->m_links.size() == 1);
         }
         LO6RS_TEST_CHECK(cy.count(0) == 1 && cy.count(1) == 1);
-        LO6RS_TEST_CHECK(cy.purge() == 2 && cy.count(0) == 0 && cy.count(1) == 0 && !cy.resident(0) &&
-              !cy.resident(1));
+        LO6RS_TEST_CHECK(cy.purge() == 2 && cy.count(0) == 0 && cy.count(1) == 0 &&
+                         !cy.resident(0) && !cy.resident(1));
         // Matching tags do not make two distinct catalog instances a single list.
         Cycles impostor({"impostor", "Impostor"}, [](const CCycle&, const Cycles::Visit&) {});
         impostor.append({"x", "X"}, [] { return std::make_unique<CCycle>(); });

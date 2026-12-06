@@ -33,7 +33,7 @@ inline void require_opaque_context(const CGenericData& data, const CFormat& f, c
         throw CError("opaque data requires its originating format and physical context");
 }
 inline CGenericValue parse_generic_value(std::string_view value, const CFormat& f,
-                                        const CContext& c = {}) {
+                                         const CContext& c = {}) {
     detail::check_format(f);
     if (!f.m_pReadGeneric || !f.m_pWriteGeneric)
         throw CError("generic fields unavailable for format");
@@ -131,7 +131,7 @@ inline bool candidate_matches(const CRuntimeValue& value, const CGenericValue& s
  * typed state. Neither the typed value nor opaque bytes are published on failure.
  */
 inline CGenericProperty edited_promoted_property(const CGenericProperty& field, const CFormat& f,
-                                                const memory::any& value, const CContext& c = {}) {
+                                                 const memory::any& value, const CContext& c = {}) {
     detail::check_format(f);
     if (!field.m_pPromoted || !f.m_pCompleteGenericValue || !f.m_pReadGeneric || !f.m_pWriteGeneric)
         throw std::invalid_argument("property has no promoted value for this format");

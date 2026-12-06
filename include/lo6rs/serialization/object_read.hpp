@@ -48,7 +48,8 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
         };
         if (f.m_pFieldPayloadRead) {
             detail::reflected_body(
-                [&](const auto& next) { f.m_pFieldPayloadRead(source, field_options, next); }, read);
+                [&](const auto& next) { f.m_pFieldPayloadRead(source, field_options, next); },
+                read);
             if (source.bad() || source.fail())
                 throw CError("field payload read failed");
         } else
@@ -58,7 +59,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
         o.genericData() ? o.genericData()->m_unknownClassName : std::optional<memory::String>{};
     auto unknown_base_ptr = o.genericData() ? o.genericData()->m_pUnknownBase : nullptr;
     if (!f.m_pNextField && (fields.size() > c.m_maxCollection ||
-                          (dynamic_property_schema() && fields.size() == c.m_maxCollection)))
+                            (dynamic_property_schema() && fields.size() == c.m_maxCollection)))
         throw CError("object field limit exceeded");
     auto field_policy = unknown_class ? UnknownFieldPolicy::PRESERVE : c.m_unknownFields;
     if (unknown_class && !f.m_pNextField)
@@ -107,7 +108,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                     throw CError("field layout byte limit exceeded");
                 layout_budget -= header->m_spelling.size();
                 layout->m_fields.emplace(memory::String(header->m_key),
-                                       CFieldLayout{std::move(prefix), header->m_spelling});
+                                         CFieldLayout{std::move(prefix), header->m_spelling});
             }
             auto* key_ptr = &header->m_key;
             if (order.size() >= c.m_maxCollection)
@@ -123,9 +124,10 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
             } else if (*key_ptr == DYNAMIC_SECTION_NAME && dynamic_property_schema()) {
                 dynamic = detail::read_dynamic_section(s, f, c);
             } else {
-                if (*key_ptr == DYNAMIC_SECTION_NAME && field_policy != UnknownFieldPolicy::PRESERVE)
+                if (*key_ptr == DYNAMIC_SECTION_NAME &&
+                    field_policy != UnknownFieldPolicy::PRESERVE)
                     throw CError("dynamic property section requires enabled title mode or explicit "
-                                "opaque preservation");
+                                 "opaque preservation");
                 if (field_policy == UnknownFieldPolicy::REJECT)
                     throw CError("unknown serialized field: " + *key_ptr);
                 auto value = f.m_pReadGeneric(s, c);
@@ -209,7 +211,8 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
     memory::Vector<::lo6rs::detail::CPropertySnapshot> snapshots;
     for (auto property_ptr : o.classInfo().properties())
         snapshots.push_back(::lo6rs::detail::CPropertySnapshot::capture(*property_ptr, o));
-    auto previous_ptr = o.genericData() ? std::make_unique<CGenericData>(*o.genericData()) : nullptr;
+    auto previous_ptr =
+        o.genericData() ? std::make_unique<CGenericData>(*o.genericData()) : nullptr;
     auto previous_dynamic_ptr = o.copyDynamicData();
     try {
         for (auto& apply : staged)
@@ -258,7 +261,8 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
 } // namespace detail
 /// Parse and validate a body before publishing native values. Roll back registered
 /// state on failure; arbitrary external side effects of user callbacks are not reversible.
-inline void read_object(std::istream& s, CObject& o, const CFormat& f, const CContext& options = {}) {
+inline void read_object(std::istream& s, CObject& o, const CFormat& f,
+                        const CContext& options = {}) {
     detail::read_object_checked(s, o, f, options, {});
 }
 } // namespace lo6rs::serialization

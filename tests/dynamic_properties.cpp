@@ -2,20 +2,20 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define LO6RS_TEST_THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                     \
     do {                                                                                           \
-        bool caught_bool = false;                                                                       \
+        bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught_bool = true;                                                                         \
+            caught_bool = true;                                                                    \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught_bool);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
 struct CLeaf : CObject {
     int m_n = 0;
@@ -95,7 +95,8 @@ int main() {
         editor::CSession ed;
         ed.select(r);
         ed.edit("Label", std::string("edit"));
-        LO6RS_TEST_CHECK(r.dynamicProperty("Label").m_value.get<std::string>() == "edit" && ed.undo());
+        LO6RS_TEST_CHECK(r.dynamicProperty("Label").m_value.get<std::string>() == "edit" &&
+                         ed.undo());
         LO6RS_TEST_CHECK(r.dynamicProperty("Label").m_value.get<std::string>() == "view");
         ed.addDynamic("Extra", "int", 7);
         ed.renameDynamic("Extra", "Renamed");
@@ -171,7 +172,8 @@ int main() {
             write_graph(out, r, *f_ptr);
             auto graph = read_graph(out, *f_ptr);
             auto& root = dynamic_cast<CRoot&>(graph.root());
-            LO6RS_TEST_CHECK(root.dynamicProperty("Object").m_value.get<std::shared_ptr<CLeaf>>() == root.m_pChild);
+            LO6RS_TEST_CHECK(root.dynamicProperty("Object").m_value.get<std::shared_ptr<CLeaf>>() ==
+                             root.m_pChild);
             LO6RS_TEST_CHECK(root.dynamicProperty("Count").m_value.get<int>() == 5);
             LO6RS_TEST_CHECK(!root.genericData());
             std::ostringstream denied;
@@ -184,7 +186,8 @@ int main() {
             write_tree(out, r, *f_ptr);
             auto tree_ptr = read_tree(out, *f_ptr);
             auto& root = dynamic_cast<CRoot&>(*tree_ptr);
-            LO6RS_TEST_CHECK(root.dynamicProperty("Object").m_value.get<std::shared_ptr<CLeaf>>()->m_n == 7);
+            LO6RS_TEST_CHECK(
+                root.dynamicProperty("Object").m_value.get<std::shared_ptr<CLeaf>>()->m_n == 7);
             LO6RS_TEST_CHECK(root.dynamicProperty("Label").m_value.get<std::string>() == "view");
         }
         // The dynamic object's narrower declared type participates in population-wide
@@ -203,8 +206,8 @@ int main() {
         auto& unknown_root = dynamic_cast<CRoot&>(*recovered_ptr);
         LO6RS_TEST_CHECK(dynamic_cast<CLeaf*>(unknown_root.m_pBroad.get()));
         LO6RS_TEST_CHECK(unknown_root.dynamicProperty("Object")
-                  .m_value.get<std::shared_ptr<CLeaf>>()
-                  ->genericData());
+                             .m_value.get<std::shared_ptr<CLeaf>>()
+                             ->genericData());
         r.m_pBroad.reset();
         r.eraseDynamicProperty("Object");
         std::ostringstream direct;
@@ -235,12 +238,15 @@ int main() {
             std::istringstream input(embedded_bytes);
             if (graph_bool) {
                 auto loaded = read_graph(input, format<CText>(), recover);
-                const auto& embedded = loaded.root().dynamicProperty("Embedded").m_value.get<CLeaf>();
-                LO6RS_TEST_CHECK(embedded.genericData() && embedded.genericData()->m_pUnknownDefinitions);
+                const auto& embedded =
+                    loaded.root().dynamicProperty("Embedded").m_value.get<CLeaf>();
+                LO6RS_TEST_CHECK(embedded.genericData() &&
+                                 embedded.genericData()->m_pUnknownDefinitions);
             } else {
                 auto loaded_ptr = read_tree(input, format<CText>(), recover);
                 const auto& embedded = loaded_ptr->dynamicProperty("Embedded").m_value.get<CLeaf>();
-                LO6RS_TEST_CHECK(embedded.genericData() && embedded.genericData()->m_pUnknownDefinitions);
+                LO6RS_TEST_CHECK(embedded.genericData() &&
+                                 embedded.genericData()->m_pUnknownDefinitions);
             }
         }
         // A failed graph read must not leak an installed dynamic owning cycle.

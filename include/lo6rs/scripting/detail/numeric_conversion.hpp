@@ -25,7 +25,8 @@ template <class T> std::optional<memory::any> number_in(const CType& type, const
         if (std::trunc(*p_ptr) != *p_ptr || std::abs(*p_ptr) > MAX_EXACT_INTEGER ||
             static_cast<long double>(*p_ptr) <
                 static_cast<long double>(std::numeric_limits<T>::lowest()) ||
-            static_cast<long double>(*p_ptr) > static_cast<long double>(std::numeric_limits<T>::max()))
+            static_cast<long double>(*p_ptr) >
+                static_cast<long double>(std::numeric_limits<T>::max()))
             throw std::out_of_range("integer not representable");
     } else if (std::abs(*p_ptr) > std::numeric_limits<T>::max())
         throw std::out_of_range("floating value not representable");
@@ -46,7 +47,8 @@ inline std::optional<ilcpl::BoundaryValue> numeric_boundary(const CValue& value)
 }
 
 template <class T>
-std::optional<ilcpl::CArgumentScore> assess_call_number(const ilcpl::CNativeType* descriptor_ptr, const CValue& value,
+std::optional<ilcpl::CArgumentScore> assess_call_number(const ilcpl::CNativeType* descriptor_ptr,
+                                                        const CValue& value,
                                                         ilcpl::CConversionPolicy policy) {
     if (!descriptor_ptr || descriptor_ptr->id() != ilcpl::type_id<T>())
         return {};
@@ -61,8 +63,8 @@ std::optional<ilcpl::CArgumentScore> assess_call_number(const ilcpl::CNativeType
     return match ? match.m_score : ilcpl::CArgumentScore{};
 }
 template <class T>
-std::optional<memory::any> call_number_in(const ilcpl::CNativeType* descriptor_ptr, const CValue& value,
-                                         ilcpl::CConversionPolicy policy) {
+std::optional<memory::any> call_number_in(const ilcpl::CNativeType* descriptor_ptr,
+                                          const CValue& value, ilcpl::CConversionPolicy policy) {
     if (!descriptor_ptr || descriptor_ptr->id() != ilcpl::type_id<T>())
         return std::nullopt;
     if constexpr (std::integral<T>)

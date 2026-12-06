@@ -22,16 +22,18 @@ void custom_values(CTestEngine& js) {
     custom.bind("readonly", std::as_const(marker));
     LO6RS_TEST_CHECK(std::get<bool>(
         custom.evaluate("marker.point[0]===3 && marker.point[1]===4 && marker!==readonly")));
-    LO6RS_TEST_CHECK(std::get<double>(custom.evaluate("marker.point=[5,6]; readonly.point[1]")) == 6);
+    LO6RS_TEST_CHECK(std::get<double>(custom.evaluate("marker.point=[5,6]; readonly.point[1]")) ==
+                     6);
     LO6RS_TEST_CHECK(marker.m_point.m_x == 5 && marker.m_point.m_y == 6);
     LO6RS_TEST_THROWS(custom.evaluate("marker.point=[1.5,2]"));
     LO6RS_TEST_THROWS(custom.evaluate("readonly.point=[1,2]"));
     LO6RS_TEST_CHECK(marker.m_point.m_x == 5 && marker.m_point.m_y == 6);
     LO6RS_TEST_CHECK(std::get<bool>(custom.evaluate("lo6rsGeneric.keys(marker).length===0")));
-    LO6RS_TEST_CHECK(std::get<std::string>(
-              custom.evaluate("lo6rsGeneric.add(marker,'Future field','[1; 2;]'); "
-                              "lo6rsGeneric.get(readonly,'Future field')")) == "[1; 2;]");
-    LO6RS_TEST_CHECK(std::get<bool>(custom.evaluate("lo6rsGeneric.keys(marker)[0]==='Future field'")));
+    LO6RS_TEST_CHECK(std::get<std::string>(custom.evaluate(
+                         "lo6rsGeneric.add(marker,'Future field','[1; 2;]'); "
+                         "lo6rsGeneric.get(readonly,'Future field')")) == "[1; 2;]");
+    LO6RS_TEST_CHECK(
+        std::get<bool>(custom.evaluate("lo6rsGeneric.keys(marker)[0]==='Future field'")));
     LO6RS_TEST_THROWS(custom.evaluate("lo6rsGeneric.add(marker,'Point','5')"));
     LO6RS_TEST_THROWS(custom.evaluate("lo6rsGeneric.set(marker,'Future field','3; injected')"));
     LO6RS_TEST_THROWS(custom.evaluate("lo6rsGeneric.set(readonly,'Future field','7')"));
@@ -39,9 +41,9 @@ void custom_values(CTestEngine& js) {
     LO6RS_TEST_THROWS(custom.evaluate("lo6rsGeneric.add(readonly,'Extra','5')"));
     LO6RS_TEST_THROWS(custom.evaluate("lo6rsGeneric.get({},'Future field')"));
     LO6RS_TEST_CHECK(session.genericGet(session.bind(marker), "Future field") == "[1; 2;]");
-    LO6RS_TEST_CHECK(std::get<std::string>(custom.evaluate("lo6rsGeneric.set(marker,'Future field','42'); "
-                                                "lo6rsGeneric.get(marker,'Future field')")) ==
-          "42");
+    LO6RS_TEST_CHECK(
+        std::get<std::string>(custom.evaluate("lo6rsGeneric.set(marker,'Future field','42'); "
+                                              "lo6rsGeneric.get(marker,'Future field')")) == "42");
     LO6RS_TEST_CHECK(std::get<bool>(custom.evaluate(
         "lo6rsGeneric.erase(marker,'Future field'); lo6rsGeneric.keys(marker).length===0")));
     LO6RS_TEST_CHECK(!marker.genericData());
@@ -52,12 +54,12 @@ void custom_values(CTestEngine& js) {
     std::vector<CParameter> signature{
         {integer_type<int>(0, 10), Passing::VALUE, "a", {}},
         {integer_type<int>(0, 10), Passing::VALUE, "b", lo6rs::memory::any(3)}};
-    LO6RS_TEST_CHECK(lo6rs::memory::any_cast<int>(
-              session.invokeCallable([&](const Array& a) { return custom.callGlobal("add", a); },
-                                      *integer_type<int>(0, 20), signature, {4})) == 7);
+    LO6RS_TEST_CHECK(lo6rs::memory::any_cast<int>(session.invokeCallable(
+                         [&](const Array& a) { return custom.callGlobal("add", a); },
+                         *integer_type<int>(0, 20), signature, {4})) == 7);
     LO6RS_TEST_CHECK(std::get<Array>(custom.callGlobal("vector", {3.0})).size() == 2);
-    LO6RS_TEST_CHECK(std::get<CObjectToken>(custom.callGlobal("identity", {session.bind(marker)})) ==
-          session.bind(marker));
+    LO6RS_TEST_CHECK(std::get<CObjectToken>(custom.callGlobal(
+                         "identity", {session.bind(marker)})) == session.bind(marker));
     LO6RS_TEST_THROWS(custom.callGlobal("fail", {}));
     LO6RS_TEST_THROWS(custom.callGlobal("absent", {}));
     LO6RS_TEST_THROWS(custom.callGlobal("__lo6rs_call", {}));
@@ -66,8 +68,8 @@ void custom_values(CTestEngine& js) {
     CScriptDecision scripted(session, custom);
     const CNativeDecision& native = scripted;
     LO6RS_TEST_CHECK(native.decide(5) == 1 && native.decide(20) == 2);
-    LO6RS_TEST_CHECK(lo6rs::memory::any_cast<int>(native.classInfo().method("decide").invoke(native, {5})) ==
-          1);
+    LO6RS_TEST_CHECK(
+        lo6rs::memory::any_cast<int>(native.classInfo().method("decide").invoke(native, {5})) == 1);
     LO6RS_TEST_THROWS(native.decide(101));
     custom.evaluate("decision=function(){return 999;}; void 0;");
     LO6RS_TEST_THROWS(native.decide(5));

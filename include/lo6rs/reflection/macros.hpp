@@ -20,16 +20,16 @@
     LO6RS_DETAIL_DECLARE_CLASS(CLASS, PARENT, DISABLED)
 #define LO6RS_DETAIL_DECLARE_CLASS(CLASS, PARENT, CONTRACT)                                        \
 public:                                                                                            \
-    using Lo6rsSelf = CLASS;                                                                      \
-    using Lo6rsParent = PARENT;                                                                   \
+    using Lo6rsSelf = CLASS;                                                                       \
+    using Lo6rsParent = PARENT;                                                                    \
     static constexpr auto LO6RS_BRIDGE_CONTRACT = ::lo6rs::detail::NativeBridgeContract::CONTRACT; \
-    static const ::lo6rs::CClassInfo& staticClassInfo();                                         \
-    static std::unique_ptr<::lo6rs::CObject> lo6rsMakeCustomUnknown();                          \
-    static std::unique_ptr<::lo6rs::CObject> lo6rsMakeUnknown() {                                \
-        return ::lo6rs::detail::make_unknown(staticClassInfo());                                 \
+    static const ::lo6rs::CClassInfo& staticClassInfo();                                           \
+    static std::unique_ptr<::lo6rs::CObject> lo6rsMakeCustomUnknown();                             \
+    static std::unique_ptr<::lo6rs::CObject> lo6rsMakeUnknown() {                                  \
+        return ::lo6rs::detail::make_unknown(staticClassInfo());                                   \
     }                                                                                              \
-    const ::lo6rs::CClassInfo& classInfo() const override {                                       \
-        return staticClassInfo();                                                                \
+    const ::lo6rs::CClassInfo& classInfo() const override {                                        \
+        return staticClassInfo();                                                                  \
     }
 /// Begin the first-use descriptor builder_ptr; initializes the parent first.
 /// Pair with a class terminator in exactly one implementation translation unit.
@@ -38,25 +38,24 @@ public:                                                                         
 #define LO6RS_BEGIN_CLASS_NAMED(CLASS, PROGRAMMATIC, HUMAN)                                        \
     namespace {                                                                                    \
     [[maybe_unused]] const auto* const LO6RS_DETAIL_JOIN(lo6rs_registrar_,                         \
-                                                         __LINE__) = &CLASS::staticClassInfo();  \
+                                                         __LINE__) = &CLASS::staticClassInfo();    \
     }                                                                                              \
-    const ::lo6rs::CClassInfo& CLASS::staticClassInfo() {                                        \
+    const ::lo6rs::CClassInfo& CLASS::staticClassInfo() {                                          \
         static const auto info_ptr = [] { \
             auto builder_ptr=std::make_unique<::lo6rs::CClassInfo>(::lo6rs::CName{PROGRAMMATIC,HUMAN}, &Lo6rsParent::staticClassInfo());
 /// Register a property with independent native and persistent names.
-#define LO6RS_PRESENTED_PROPERTY_NAMED(MEMBER, PROGRAMMATIC, HUMAN, PRESENTATION, ...) \
-    builder_ptr->addProperty(::lo6rs::CName{PROGRAMMATIC, HUMAN}, &Lo6rsSelf::MEMBER, (__VA_ARGS__), \
-                         (PRESENTATION))
+#define LO6RS_PRESENTED_PROPERTY_NAMED(MEMBER, PROGRAMMATIC, HUMAN, PRESENTATION, ...)             \
+    builder_ptr->addProperty(::lo6rs::CName{PROGRAMMATIC, HUMAN}, &Lo6rsSelf::MEMBER,              \
+                             (__VA_ARGS__), (PRESENTATION))
 /// Register a property with an explicit PropertyPresentation policy, not native constness.
-#define LO6RS_PRESENTED_PROPERTY(MEMBER, HUMAN, PRESENTATION, ...) \
+#define LO6RS_PRESENTED_PROPERTY(MEMBER, HUMAN, PRESENTATION, ...)                                 \
     LO6RS_PRESENTED_PROPERTY_NAMED(MEMBER, #MEMBER, HUMAN, PRESENTATION, __VA_ARGS__)
 /// Register a native member with a persistent name independent of its C++ identifier.
-#define LO6RS_PROPERTY_NAMED(MEMBER, PROGRAMMATIC, HUMAN, ...) \
+#define LO6RS_PROPERTY_NAMED(MEMBER, PROGRAMMATIC, HUMAN, ...)                                     \
     builder_ptr->addProperty(::lo6rs::CName{PROGRAMMATIC, HUMAN}, &Lo6rsSelf::MEMBER, (__VA_ARGS__))
 /// Register a native pointer-to-member and a semantic descriptor of its exact type.
 /// The descriptor controls reflected operations, not direct C++ assignment.
-#define LO6RS_PROPERTY(MEMBER, HUMAN, ...) \
-    LO6RS_PROPERTY_NAMED(MEMBER, #MEMBER, HUMAN, __VA_ARGS__)
+#define LO6RS_PROPERTY(MEMBER, HUMAN, ...) LO6RS_PROPERTY_NAMED(MEMBER, #MEMBER, HUMAN, __VA_ARGS__)
 /// Register a native method with its result descriptor and optional named parameters.
 /// Use LO6RS_METHOD_NAMED to disambiguate an overloaded native method pointer.
 #define LO6RS_METHOD(MEMBER, HUMAN, ...)                                                           \
@@ -64,20 +63,21 @@ public:                                                                         
 #define LO6RS_METHOD_NAMED(PROGRAMMATIC, HUMAN, POINTER, ...)                                      \
     builder_ptr->addMethod(::lo6rs::CName{PROGRAMMATIC, HUMAN}, (POINTER), __VA_ARGS__)
 /// Register an invocation-only member without manufacturing a serialization type.
-#define LO6RS_NATIVE_METHOD(MEMBER, HUMAN, ...) \
-    LO6RS_NATIVE_METHOD_NAMED(#MEMBER, HUMAN, &Lo6rsSelf::MEMBER __VA_OPT__(,) __VA_ARGS__)
-#define LO6RS_NATIVE_METHOD_NAMED(PROGRAMMATIC, HUMAN, POINTER, ...) \
-    builder_ptr->addNativeMethod(::lo6rs::CName{PROGRAMMATIC, HUMAN}, (POINTER) __VA_OPT__(,) __VA_ARGS__)
+#define LO6RS_NATIVE_METHOD(MEMBER, HUMAN, ...)                                                    \
+    LO6RS_NATIVE_METHOD_NAMED(#MEMBER, HUMAN, &Lo6rsSelf::MEMBER __VA_OPT__(, ) __VA_ARGS__)
+#define LO6RS_NATIVE_METHOD_NAMED(PROGRAMMATIC, HUMAN, POINTER, ...)                               \
+    builder_ptr->addNativeMethod(::lo6rs::CName{PROGRAMMATIC, HUMAN},                              \
+                                 (POINTER)__VA_OPT__(, ) __VA_ARGS__)
 /// Register an explicit historical field profile; it does not replace the native schema.
 #define LO6RS_PROFILE(PROGRAMMATIC, HUMAN, ...)                                                    \
     builder_ptr->addProfile(::lo6rs::CName{PROGRAMMATIC, HUMAN}, __VA_ARGS__)
 #define LO6RS_PROFILE_NAMED(PROGRAMMATIC, HUMAN, CLASS_PROGRAMMATIC, CLASS_HUMAN, ...)             \
-    builder_ptr->addProfile(::lo6rs::CName{PROGRAMMATIC, HUMAN}, __VA_ARGS__,                          \
-                         ::lo6rs::CName{CLASS_PROGRAMMATIC, CLASS_HUMAN})
+    builder_ptr->addProfile(::lo6rs::CName{PROGRAMMATIC, HUMAN}, __VA_ARGS__,                      \
+                            ::lo6rs::CName{CLASS_PROGRAMMATIC, CLASS_HUMAN})
 #define LO6RS_CLASS_METADATA(KEY, ...) builder_ptr->addMetadata((KEY), (__VA_ARGS__))
-#define LO6RS_PROPERTY_METADATA_NAMED(PROGRAMMATIC, KEY, ...) \
+#define LO6RS_PROPERTY_METADATA_NAMED(PROGRAMMATIC, KEY, ...)                                      \
     builder_ptr->addPropertyMetadata((PROGRAMMATIC), (KEY), (__VA_ARGS__))
-#define LO6RS_PROPERTY_METADATA(MEMBER, KEY, ...) \
+#define LO6RS_PROPERTY_METADATA(MEMBER, KEY, ...)                                                  \
     LO6RS_PROPERTY_METADATA_NAMED(#MEMBER, KEY, __VA_ARGS__)
 // Detect a nonempty scoped X-macro list without requiring an empty default
 // definition (which would otherwise conflict with the consumer's #define).
@@ -91,10 +91,10 @@ public:                                                                         
                                      FALLBACK, ...)                                                \
     static_assert(::lo6rs::detail::CGeneratedSignature<RESULT(Lo6rsSelf::*) PARAMS QUAL>::value,   \
                   "generated methods require non-noexcept const or nonconst value signatures");    \
-    builder_ptr->addGeneratedMethod(::lo6rs::CName{KEY, HUMAN},                                                 \
-                        static_cast<RESULT(Lo6rsSelf::*) PARAMS QUAL>(&Lo6rsSelf::METHOD),       \
-                        __VA_ARGS__);                                                              \
-    builder_ptr->markRuntimeExtensible(                                                              \
+    builder_ptr->addGeneratedMethod(                                                               \
+        ::lo6rs::CName{KEY, HUMAN},                                                                \
+        static_cast<RESULT(Lo6rsSelf::*) PARAMS QUAL>(&Lo6rsSelf::METHOD), __VA_ARGS__);           \
+    builder_ptr->markRuntimeExtensible(                                                            \
         KEY, ::lo6rs::detail::LO6RS_DETAIL_JOIN(RuntimeOverride_, POLICY));
 #define LO6RS_DETAIL_UNKNOWN_METHOD(POLICY, RESULT, METHOD, KEY, PARAMS, QUAL, ARGS, HUMAN,        \
                                     FALLBACK, ...)                                                 \
@@ -104,19 +104,19 @@ public:                                                                         
 #define LO6RS_DETAIL_RUNTIME_METHOD(POLICY, ...)                                                   \
     LO6RS_DETAIL_JOIN(LO6RS_DETAIL_RUNTIME_METHOD_, POLICY)(__VA_ARGS__)
 #define LO6RS_DETAIL_RUNTIME_INVOKE(RESULT, KEY, PARAMS, QUAL, ARGS)                               \
-    return ::lo6rs::detail::invoke_generated<RESULT, RESULT(Lo6rsDeclaring::*) PARAMS QUAL>(          \
+    return ::lo6rs::detail::invoke_generated<RESULT, RESULT(Lo6rsDeclaring::*) PARAMS QUAL>(       \
         ::lo6rs::CObjectView(*this), KEY, {LO6RS_DETAIL_UNPAREN ARGS});
 #define LO6RS_DETAIL_RUNTIME_METHOD_required(RESULT, METHOD, KEY, PARAMS, QUAL, ARGS, HUMAN,       \
                                              FALLBACK, ...)                                        \
     RESULT METHOD PARAMS QUAL override {                                                           \
-        LO6RS_DETAIL_RUNTIME_INVOKE(RESULT, KEY, PARAMS, QUAL, ARGS)                                             \
+        LO6RS_DETAIL_RUNTIME_INVOKE(RESULT, KEY, PARAMS, QUAL, ARGS)                               \
     }
 #define LO6RS_DETAIL_RUNTIME_METHOD_fallback_allowed(RESULT, METHOD, KEY, PARAMS, QUAL, ARGS,      \
                                                      HUMAN, FALLBACK, ...)                         \
     RESULT METHOD PARAMS QUAL override {                                                           \
-        if (::lo6rs::detail::has_generated_implementation<RESULT(Lo6rsDeclaring::*) PARAMS QUAL>(   \
-                *this, KEY)) {                                                                    \
-            LO6RS_DETAIL_RUNTIME_INVOKE(RESULT, KEY, PARAMS, QUAL, ARGS)                                         \
+        if (::lo6rs::detail::has_generated_implementation<RESULT(Lo6rsDeclaring::*) PARAMS QUAL>(  \
+                *this, KEY)) {                                                                     \
+            LO6RS_DETAIL_RUNTIME_INVOKE(RESULT, KEY, PARAMS, QUAL, ARGS)                           \
         }                                                                                          \
         FALLBACK                                                                                   \
     }
@@ -126,27 +126,27 @@ public:                                                                         
 /// policy, C++ signature, logical method identity, forwarded arguments,
 /// explicit fallback body and the ordinary reflected result/parameter descriptors.
 #define LO6RS_DECLARE_INHERITABLE_METHODS(CLASS, LIST)                                             \
-    template <> struct lo6rs::detail::CGeneratedMethodContract<CLASS> {                             \
+    template <> struct lo6rs::detail::CGeneratedMethodContract<CLASS> {                            \
         static_assert(!std::is_final_v<CLASS>, "final class cannot expose generated overrides");   \
         static_assert(CLASS::LO6RS_BRIDGE_CONTRACT == NativeBridgeContract::AUTOMATIC,             \
                       "inheritable methods require automatic native bridges");                     \
         static constexpr bool PRESENT = true;                                                      \
-        static void registerMethods(::lo6rs::CClassInfo* builder_ptr) {                               \
-            using Lo6rsSelf = CLASS;                                                              \
+        static void registerMethods(::lo6rs::CClassInfo* builder_ptr) {                            \
+            using Lo6rsSelf = CLASS;                                                               \
             LIST(LO6RS_DETAIL_REGISTER_METHOD)                                                     \
         }                                                                                          \
         static bool contains(std::string_view key) {                                               \
             const std::initializer_list<std::string_view> keys{LIST(LO6RS_DETAIL_METHOD_KEY)};     \
             return std::find(keys.begin(), keys.end(), key) != keys.end();                         \
         }                                                                                          \
-        template <class Native, class Parent> struct CUnknown : Parent {                            \
-            using Lo6rsSelf [[maybe_unused]] = Native;                                            \
+        template <class Native, class Parent> struct CUnknown : Parent {                           \
+            using Lo6rsSelf [[maybe_unused]] = Native;                                             \
             using Parent::Parent;                                                                  \
             LIST(LO6RS_DETAIL_UNKNOWN_METHOD)                                                      \
         };                                                                                         \
-        template <class Native, class Parent> struct CRuntime : Parent {                            \
-            using Lo6rsSelf [[maybe_unused]] = Native;                                            \
-            using Lo6rsDeclaring = CLASS;                                                         \
+        template <class Native, class Parent> struct CRuntime : Parent {                           \
+            using Lo6rsSelf [[maybe_unused]] = Native;                                             \
+            using Lo6rsDeclaring = CLASS;                                                          \
             using Parent::Parent;                                                                  \
             LIST(LO6RS_DETAIL_RUNTIME_METHOD)                                                      \
         };                                                                                         \
@@ -159,20 +159,20 @@ public:                                                                         
             static_assert(Native::LO6RS_BRIDGE_CONTRACT ==                                         \
                               ::lo6rs::detail::NativeBridgeContract::AUTOMATIC,                    \
                           "scoped generated methods require automatic native bridges");            \
-            using Lo6rsSelf [[maybe_unused]] = Native;                                            \
-            using Layers = ::lo6rs::detail::CGeneratedBridgeLayers<Native>;                         \
-            using RuntimeParent = typename Layers::CRuntime;                                        \
+            using Lo6rsSelf [[maybe_unused]] = Native;                                             \
+            using Layers = ::lo6rs::detail::CGeneratedBridgeLayers<Native>;                        \
+            using RuntimeParent = typename Layers::CRuntime;                                       \
             struct CUnknownInternal final : Layers::CUnknown {                                     \
                 DEFINE_EACH_METHOD_FOR_LO6RS(LO6RS_DETAIL_UNKNOWN_METHOD)                          \
             };                                                                                     \
-            struct CRuntimeDefinedInternal final : RuntimeParent {                                \
+            struct CRuntimeDefinedInternal final : RuntimeParent {                                 \
                 using RuntimeParent::RuntimeParent;                                                \
                 using Lo6rsDeclaring = Native;                                                     \
                 DEFINE_EACH_METHOD_FOR_LO6RS(LO6RS_DETAIL_RUNTIME_METHOD)                          \
             };                                                                                     \
-            ::lo6rs::detail::install_method_bridges<CUnknownInternal, CRuntimeDefinedInternal,   \
+            ::lo6rs::detail::install_method_bridges<CUnknownInternal, CRuntimeDefinedInternal,     \
                                                     Native>(                                       \
-                *builder_ptr, {DEFINE_EACH_METHOD_FOR_LO6RS(LO6RS_DETAIL_METHOD_KEY)});                \
+                *builder_ptr, {DEFINE_EACH_METHOD_FOR_LO6RS(LO6RS_DETAIL_METHOD_KEY)});            \
         } else {                                                                                   \
             static_assert(!std::is_final_v<Native>,                                                \
                           "final class cannot expose generated overrides");                        \
@@ -185,30 +185,30 @@ public:                                                                         
 /// The descriptor is validated and permanently published; no later builder_ptr
 /// operation is allowed. Incomplete automatic bridges are compile-time errors.
 #define LO6RS_END_CLASS()                                                                          \
-    ::lo6rs::detail::CGeneratedMethodContract<Lo6rsSelf>::registerMethods(builder_ptr.get());         \
+    ::lo6rs::detail::CGeneratedMethodContract<Lo6rsSelf>::registerMethods(builder_ptr.get());      \
     LO6RS_DETAIL_JOIN(LO6RS_DETAIL_GENERATE_, LO6RS_DETAIL_HAS_METHODS)()                          \
         LO6RS_DETAIL_END_CLASS(false)
 /// Finish an explicitly recovery-only native descriptor, not an authoritative runtime class.
 #define LO6RS_END_UNKNOWN_CLASS()                                                                  \
-    static_assert(Lo6rsSelf::LO6RS_BRIDGE_CONTRACT ==                                             \
+    static_assert(Lo6rsSelf::LO6RS_BRIDGE_CONTRACT ==                                              \
                       ::lo6rs::detail::NativeBridgeContract::DISABLED,                             \
                   "recovery-only class requires LO6RS_DECLARE_CLASS_NO_BRIDGES");                  \
-    builder_ptr->markRecoveryOnly();                                                                 \
+    builder_ptr->markRecoveryOnly();                                                               \
     LO6RS_DETAIL_END_CLASS(true)
 #define LO6RS_DETAIL_END_CLASS(INTERNAL)                                                           \
-    builder_ptr->setFactory<Lo6rsSelf>();                                                            \
-    ::lo6rs::detail::register_native_class(*builder_ptr, INTERNAL);                                    \
-    return builder_ptr;                                                                                \
+    builder_ptr->setFactory<Lo6rsSelf>();                                                          \
+    ::lo6rs::detail::register_native_class(*builder_ptr, INTERNAL);                                \
+    return builder_ptr;                                                                            \
     }                                                                                              \
     ();                                                                                            \
-    return *info_ptr;                                                                                  \
+    return *info_ptr;                                                                              \
     }
 /// Explicit archive anchor when a class's translation unit would otherwise be
 /// discarded by a static-library linker. Place once at namespace scope.
 #define LO6RS_LINK_CLASS(CLASS)                                                                    \
     namespace {                                                                                    \
     [[maybe_unused]] const auto* const LO6RS_DETAIL_JOIN(lo6rs_anchor_,                            \
-                                                         __LINE__) = &CLASS::staticClassInfo();  \
+                                                         __LINE__) = &CLASS::staticClassInfo();    \
     }
 
 /// Exceptional factories provide an out-of-line symbol. The native class's
@@ -216,7 +216,7 @@ public:                                                                         
 /// cannot be deferred to recovery. Legacy overrides for otherwise eligible
 /// classes remain available through the explicit registration table.
 #define LO6RS_REGISTER_UNKNOWN(BASE, PLACEHOLDER)                                                  \
-    std::unique_ptr<::lo6rs::CObject> BASE::lo6rsMakeCustomUnknown() {                          \
+    std::unique_ptr<::lo6rs::CObject> BASE::lo6rsMakeCustomUnknown() {                             \
         static_assert(std::derived_from<PLACEHOLDER, BASE> && !std::same_as<PLACEHOLDER, BASE> &&  \
                           std::default_initializable<PLACEHOLDER> &&                               \
                           !std::is_abstract_v<PLACEHOLDER>,                                        \
@@ -225,19 +225,19 @@ public:                                                                         
     }                                                                                              \
     namespace {                                                                                    \
     [[maybe_unused]] const bool LO6RS_DETAIL_JOIN(lo6rs_unknown_override_, __LINE__) = [] {        \
-        ::lo6rs::detail::unknown_factories().emplace_back(&BASE::staticClassInfo,                \
-                                                          &BASE::lo6rsMakeCustomUnknown);       \
+        ::lo6rs::detail::unknown_factories().emplace_back(&BASE::staticClassInfo,                  \
+                                                          &BASE::lo6rsMakeCustomUnknown);          \
         return true;                                                                               \
     }();                                                                                           \
     }
 /// Define a recovery-only placeholder while preserving its explicit wire identity.
-#define LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(BASE, PLACEHOLDER, PROGRAMMATIC, HUMAN)                                      \
+#define LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(BASE, PLACEHOLDER, PROGRAMMATIC, HUMAN)                  \
     struct PLACEHOLDER : BASE {                                                                    \
         LO6RS_DECLARE_CLASS_NO_BRIDGES(PLACEHOLDER, BASE);                                         \
     };                                                                                             \
-    LO6RS_BEGIN_CLASS_NAMED(PLACEHOLDER, PROGRAMMATIC, HUMAN)                                                          \
+    LO6RS_BEGIN_CLASS_NAMED(PLACEHOLDER, PROGRAMMATIC, HUMAN)                                      \
     LO6RS_END_UNKNOWN_CLASS() LO6RS_REGISTER_UNKNOWN(BASE, PLACEHOLDER)
 
 /// Compatibility convenience: the native placeholder name is its wire name.
-#define LO6RS_DEFINE_UNKNOWN_OBJECT(BASE, PLACEHOLDER, HUMAN) \
+#define LO6RS_DEFINE_UNKNOWN_OBJECT(BASE, PLACEHOLDER, HUMAN)                                      \
     LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(BASE, PLACEHOLDER, #PLACEHOLDER, HUMAN)

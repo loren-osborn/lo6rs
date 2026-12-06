@@ -12,6 +12,6 @@ Optional Lua 5.4 adapter for trusted native reflection.
 
 ## Related declarations
 
-- Class: [`lo6rs::scripting::LuaEngine`](classlo6rs_1_1scripting_1_1_lua_engine.md)
+- Class: [`lo6rs::scripting::CLuaEngine`](classlo6rs_1_1scripting_1_1_c_lua_engine.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::scripting`](namespacelo6rs_1_1scripting.md)

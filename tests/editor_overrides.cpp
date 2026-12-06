@@ -2,12 +2,12 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::editor;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define LO6RS_TEST_THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                     \
     do {                                                                                           \
         bool caught_bool = false;                                                                  \
         try {                                                                                      \
@@ -15,13 +15,14 @@ using namespace lo6rs::editor;
         } catch (const std::exception&) {                                                          \
             caught_bool = true;                                                                    \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught_bool);                                                                        \
+        LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
 struct CSample : CObject {
     int m_x = 1, m_y = 2;
     LO6RS_DECLARE_CLASS(CSample, CObject);
 };
-LO6RS_BEGIN_CLASS_NAMED(CSample, "Sample", "Sample") LO6RS_PROPERTY_NAMED(m_x, "x", "X", integer_type<int>(0, 10));
+LO6RS_BEGIN_CLASS_NAMED(CSample, "Sample", "Sample")
+LO6RS_PROPERTY_NAMED(m_x, "x", "X", integer_type<int>(0, 10));
 LO6RS_PROPERTY_NAMED(m_y, "y", "Y", integer_type<int>(0, 10));
 LO6RS_END_CLASS()
 // Non-CObject value with its own complete, compositional codec. Its readable
@@ -50,7 +51,8 @@ struct CInline : CObject {
     int m_value = 1;
     LO6RS_DECLARE_CLASS(CInline, CObject);
 };
-LO6RS_BEGIN_CLASS_NAMED(CInline, "Inline", "Inline") LO6RS_PROPERTY_NAMED(m_value, "value", "Value", integer_type<int>(0, 10));
+LO6RS_BEGIN_CLASS_NAMED(CInline, "Inline", "Inline")
+LO6RS_PROPERTY_NAMED(m_value, "value", "Value", integer_type<int>(0, 10));
 LO6RS_END_CLASS()
 struct CScene : CObject {
     CPoint m_world{1, 2}, m_texture{3, 4};
@@ -103,17 +105,21 @@ int main() {
             return true;
         });
         session.applicationContext() = true;
-        LO6RS_TEST_CHECK(session.editInteractively("x", a) && x.m_x == 9 && visited == std::vector<int>{1});
+        LO6RS_TEST_CHECK(session.editInteractively("x", a) && x.m_x == 9 &&
+                         visited == std::vector<int>{1});
         visited.clear();
         session.applicationContext() = false;
         LO6RS_TEST_CHECK(session.editInteractively("x", a) && x.m_x == 2 &&
-              visited == std::vector<int>({1, 2}));
+                         visited == std::vector<int>({1, 2}));
         visited.clear();
-        LO6RS_TEST_CHECK(session.editInteractively("x", b) && x.m_x == 2 && visited == std::vector<int>{2});
+        LO6RS_TEST_CHECK(session.editInteractively("x", b) && x.m_x == 2 &&
+                         visited == std::vector<int>{2});
         visited.clear();
-        LO6RS_TEST_CHECK(session.editInteractively("y", a) && x.m_y == 3 && visited == std::vector<int>{3});
+        LO6RS_TEST_CHECK(session.editInteractively("y", a) && x.m_y == 3 &&
+                         visited == std::vector<int>{3});
         visited.clear();
-        LO6RS_TEST_CHECK(session.editInteractively("y", b) && x.m_y == 4 && visited == std::vector<int>{4});
+        LO6RS_TEST_CHECK(session.editInteractively("y", b) && x.m_y == 4 &&
+                         visited == std::vector<int>{4});
         LO6RS_TEST_THROWS(registry.property(p, record(2, 2, true)));
         LO6RS_TEST_CHECK(session.undo() && x.m_y == 3);
         CEditorRegistry empty;
@@ -159,15 +165,18 @@ int main() {
         });
         scene_editor.applicationContext() = CPoint{9, 10};
         LO6RS_TEST_CHECK(scene_editor.editInteractively("world") && scene.m_world == CPoint{9, 10});
-        LO6RS_TEST_CHECK(scene_editor.editInteractively("texture") && scene.m_texture == CPoint{5, 6});
+        LO6RS_TEST_CHECK(scene_editor.editInteractively("texture") &&
+                         scene.m_texture == CPoint{5, 6});
         scene_editor.applicationContext().reset();
         LO6RS_TEST_CHECK(scene_editor.editInteractively("world") && scene.m_world == CPoint{5, 6});
-        LO6RS_TEST_CHECK(scene_editor.editInteractively("contained") && scene.m_contained.m_value == 8);
+        LO6RS_TEST_CHECK(scene_editor.editInteractively("contained") &&
+                         scene.m_contained.m_value == 8);
         LO6RS_TEST_CHECK(scene_editor.undo() && scene.m_contained.m_value == 1);
         CSession point_fallback(&a);
         point_fallback.select(scene);
         a.m_text = "11,12";
-        LO6RS_TEST_CHECK(point_fallback.editInteractively("world") && scene.m_world == CPoint{11, 12});
+        LO6RS_TEST_CHECK(point_fallback.editInteractively("world") &&
+                         scene.m_world == CPoint{11, 12});
         a.m_text = "11;12";
         LO6RS_TEST_THROWS(point_fallback.editInteractively("world"));
         LO6RS_TEST_CHECK(scene.m_world == CPoint{11, 12});

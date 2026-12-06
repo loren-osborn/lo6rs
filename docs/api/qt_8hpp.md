@@ -11,6 +11,6 @@ Source: [`include/lo6rs/backends/qt.hpp`](../../include/lo6rs/backends/qt.hpp)
 
 ## Related declarations
 
-- Class: [`lo6rs::editor::QtBackend`](classlo6rs_1_1editor_1_1_qt_backend.md)
+- Class: [`lo6rs::editor::CQtBackend`](classlo6rs_1_1editor_1_1_c_qt_backend.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::editor`](namespacelo6rs_1_1editor.md)

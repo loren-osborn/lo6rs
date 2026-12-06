@@ -91,10 +91,10 @@ int main(int argc, char** argv_ptr) try {
         require(mode == "clonal" || mode == "facultative" || mode == "sexual",
                 "unknown reproductive strategy");
         auto game_ptr = reproductive_demo(argc >= 4 ? seed_number(argv_ptr[3]) : 1,
-                                      mode == "clonal"   ? ReproductionMode::CLONAL
-                                      : mode == "sexual" ? ReproductionMode::SEXUAL
-                                                         : ReproductionMode::FACULTATIVE,
-                                      argc >= 6 ? number(argv_ptr[5], 0, 1000000) : 10);
+                                          mode == "clonal"   ? ReproductionMode::CLONAL
+                                          : mode == "sexual" ? ReproductionMode::SEXUAL
+                                                             : ReproductionMode::FACULTATIVE,
+                                          argc >= 6 ? number(argv_ptr[5], 0, 1000000) : 10);
         save(argv_ptr[2], *game_ptr, false);
         display(*game_ptr->m_pLevel, game_ptr.get());
     } else if (command == "founder-brood-demo" && argc >= 3 && argc <= 5) {
@@ -172,11 +172,12 @@ int main(int argc, char** argv_ptr) try {
         editor.edit("threshold", number(argv_ptr[5], 0, 100));
         save(argv_ptr[3], *game_ptr, false);
     } else if (command == "generate" && (argc == 3 || argc == 4)) {
-        generate_files(argv_ptr[2], argc == 4
-                                    ? static_cast<std::uint32_t>(number(argv_ptr[3], 1, 2147483645))
-                                    : 20261126u);
+        generate_files(argv_ptr[2],
+                       argc == 4 ? static_cast<std::uint32_t>(number(argv_ptr[3], 1, 2147483645))
+                                 : 20261126u);
     } else if (command == "metadata" && (argc == 3 || argc == 4)) {
-        show_metadata(argv_ptr[2], argc == 4 ? std::optional<std::string_view>(argv_ptr[3]) : std::nullopt);
+        show_metadata(argv_ptr[2],
+                      argc == 4 ? std::optional<std::string_view>(argv_ptr[3]) : std::nullopt);
     } else if (command == "extract-localization" && argc == 4) {
         extract_localization(argv_ptr[2], argv_ptr[3]);
     } else if (command == "language-pack" && argc == 3) {
@@ -196,7 +197,8 @@ int main(int argc, char** argv_ptr) try {
         } else {
             auto level_ptr = load<CLevel>(argv_ptr[2], true);
             validate(*level_ptr);
-            write_new(argv_ptr[3], encode(baseline_from(*level_ptr), legacy_format, true, false, true));
+            write_new(argv_ptr[3],
+                      encode(baseline_from(*level_ptr), legacy_format, true, false, true));
         }
     } else if (command == "migrate-legacy-level" && argc == 4) {
         std::ifstream in(argv_ptr[2], std::ios::binary);

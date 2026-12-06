@@ -12,12 +12,12 @@ Immutable descriptor; its address is stable for the lifetime of the program.
 
 ## Members
 
-<a name="classilcpl_1_1_c_native_type_1aa8ec1a3022339996262e65f292ffdd0d"></a>
+<a name="classilcpl_1_1_c_native_type_1af1a7fea4ab473193ca571d411e2e5796"></a>
 
 ### id
 
 ```cpp
-TypeId ilcpl::CNativeType::id() const noexcept
+CTypeId ilcpl::CNativeType::id() const noexcept
 ```
 
 Source: [`include/ilcpl/type_catalog.hpp:31`](../../include/ilcpl/type_catalog.hpp#L31)
@@ -42,22 +42,22 @@ const CNativeType * ilcpl::CNativeType::component() const noexcept
 
 Source: [`include/ilcpl/type_catalog.hpp:37`](../../include/ilcpl/type_catalog.hpp#L37)
 
-<a name="classilcpl_1_1_c_native_type_1aedc7f89911b4d6ea5b927cb25f1a2c9a"></a>
+<a name="classilcpl_1_1_c_native_type_1a1e1b2657606246ce9e419ea45c9cdd2f"></a>
 
-### is\_const
+### isConst
 
 ```cpp
-bool ilcpl::CNativeType::is_const() const noexcept
+bool ilcpl::CNativeType::isConst() const noexcept
 ```
 
 Source: [`include/ilcpl/type_catalog.hpp:40`](../../include/ilcpl/type_catalog.hpp#L40)
 
-<a name="classilcpl_1_1_c_native_type_1a7c796a7af7a1b48e693d591e06edf0fb"></a>
+<a name="classilcpl_1_1_c_native_type_1ab5c38abb633eeeca3c619dfbf7d57187"></a>
 
-### is\_volatile
+### isVolatile
 
 ```cpp
-bool ilcpl::CNativeType::is_volatile() const noexcept
+bool ilcpl::CNativeType::isVolatile() const noexcept
 ```
 
 Source: [`include/ilcpl/type_catalog.hpp:43`](../../include/ilcpl/type_catalog.hpp#L43)

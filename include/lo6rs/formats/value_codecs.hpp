@@ -21,10 +21,10 @@ struct CCodec<T, F> {
         if constexpr (stream_value_format<F> && std::integral<T> && !std::same_as<T, bool>) {
             if (c.m_pStreamValues) {
                 using U = std::make_unsigned_t<T>;
-                c.m_pStreamValues->writeInteger(s, static_cast<U>(v),
-                                               {sizeof(T), std::is_signed_v<T>
-                                                               ? StreamSignedness::SIGNED_VALUE
-                                                               : StreamSignedness::UNSIGNED_VALUE});
+                c.m_pStreamValues->writeInteger(
+                    s, static_cast<U>(v),
+                    {sizeof(T), std::is_signed_v<T> ? StreamSignedness::SIGNED_VALUE
+                                                    : StreamSignedness::UNSIGNED_VALUE});
                 return;
             }
         }

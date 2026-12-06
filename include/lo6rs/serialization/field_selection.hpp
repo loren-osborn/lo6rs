@@ -60,7 +60,7 @@ inline bool declared_property_name(const CClassInfo& cls, std::string_view name)
 }
 // Avoid copying potentially large graph identity maps for ordinary formats.
 inline std::optional<CContext> field_context(const CFormat& f, const CContext& c,
-                                            const CClassInfo& owner, const CBoundField& field) {
+                                             const CClassInfo& owner, const CBoundField& field) {
     if (!f.m_pSequenceItemPrefixWrite && !f.m_pSequenceItemPrefixRead &&
         !f.m_pSequenceBeginContextWrite && !f.m_pSequenceBeginContextRead &&
         !f.m_pTreeClassContextWrite && !f.m_pTreeClassContextRead && !f.m_pTreeParametersWrite &&

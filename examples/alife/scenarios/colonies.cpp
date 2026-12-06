@@ -47,7 +47,8 @@ std::shared_ptr<CGame> genome_demo() {
     game_ptr->m_baseline = *clone_level(*game_ptr->m_pLevel);
     auto founder_ptr = memory::make_shared<CGeneticCreature>();
     founder_ptr->setType(living_types().findCanonicalId("grazer"));
-    founder_ptr->m_genome.m_preferences["affinity"].emplace_back(living_types().findCanonicalId("scout"));
+    founder_ptr->m_genome.m_preferences["affinity"].emplace_back(
+        living_types().findCanonicalId("scout"));
     founder_ptr->m_id = game_ptr->m_nextId++;
     founder_ptr->m_x = founder_ptr->m_y = 3;
     founder_ptr->m_energy = 70;

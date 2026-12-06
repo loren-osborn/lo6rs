@@ -16,7 +16,8 @@ class CNodeEngine {
 
 public:
     CNodeEngine(napi_env env_ptr, napi_value realm_ptr, napi_value evaluator_ptr);
-    CNodeEngine(napi_env env_ptr, napi_value realm_ptr, napi_value evaluator_ptr, CSession& session);
+    CNodeEngine(napi_env env_ptr, napi_value realm_ptr, napi_value evaluator_ptr,
+                CSession& session);
     ~CNodeEngine();
     CNodeEngine(const CNodeEngine&) = delete;
     CNodeEngine& operator=(const CNodeEngine&) = delete;

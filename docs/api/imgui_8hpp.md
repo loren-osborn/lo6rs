@@ -11,6 +11,6 @@ Source: [`include/lo6rs/backends/imgui.hpp`](../../include/lo6rs/backends/imgui.
 
 ## Related declarations
 
-- Class: [`lo6rs::editor::ImGuiBackend`](classlo6rs_1_1editor_1_1_im_gui_backend.md)
+- Class: [`lo6rs::editor::CImGuiBackend`](classlo6rs_1_1editor_1_1_c_im_gui_backend.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::editor`](namespacelo6rs_1_1editor.md)

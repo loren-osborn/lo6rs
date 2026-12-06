@@ -131,7 +131,8 @@ private:
 /// The memory resource must outlive the registry and every retained handle.
 class CObjectRegistry {
 public:
-    explicit CObjectRegistry(std::pmr::memory_resource* resource_ptr = std::pmr::get_default_resource())
+    explicit CObjectRegistry(
+        std::pmr::memory_resource* resource_ptr = std::pmr::get_default_resource())
         : m_entries(resource_ptr),
           m_pBases(std::allocate_shared<object_detail::BaseConversions>(
               std::pmr::polymorphic_allocator<object_detail::BaseConversions>(resource_ptr))) {}
@@ -224,8 +225,10 @@ public:
     template <class T> [[nodiscard]] CObjectHandle findRegistered(T& object) const noexcept {
         const auto address_ptr = static_cast<const void*>(std::addressof(object));
         for (const auto& entry : m_entries)
-            if (entry->m_pAddress == address_ptr && entry->m_type == type_id<std::remove_const_t<T>>() &&
-                object_detail::alive(entry.get()) && (std::is_const_v<T> || entry->m_bMutableAccess))
+            if (entry->m_pAddress == address_ptr &&
+                entry->m_type == type_id<std::remove_const_t<T>>() &&
+                object_detail::alive(entry.get()) &&
+                (std::is_const_v<T> || entry->m_bMutableAccess))
                 return CObjectHandle(entry, std::is_const_v<T>);
         return {};
     }
@@ -294,8 +297,8 @@ public:
         for (;;) {
             auto it = m_entries.begin();
             while (it != m_entries.end() &&
-                   (it->use_count() != 1 ||
-                    ((*it)->m_ownership == ObjectOwnership::BORROWED && object_detail::alive(it->get()))))
+                   (it->use_count() != 1 || ((*it)->m_ownership == ObjectOwnership::BORROWED &&
+                                             object_detail::alive(it->get()))))
                 ++it;
             if (it == m_entries.end())
                 break;
@@ -313,9 +316,10 @@ private:
         return m_entries.get_allocator().resource();
     }
     template <class T>
-    CObjectHandle expose(T& object, ObjectOwnership ownership, std::shared_ptr<const void> owner_ptr,
-                        std::shared_ptr<object_detail::CEntry> anchor_ptr = {},
-                        std::optional<std::weak_ptr<const void>> lifetime = {}) {
+    CObjectHandle expose(T& object, ObjectOwnership ownership,
+                         std::shared_ptr<const void> owner_ptr,
+                         std::shared_ptr<object_detail::CEntry> anchor_ptr = {},
+                         std::optional<std::weak_ptr<const void>> lifetime = {}) {
         static_assert(std::is_object_v<T> && !std::is_volatile_v<T> && !std::is_array_v<T>);
         const auto address_ptr = static_cast<const void*>(std::addressof(object));
         const auto type = type_id<std::remove_const_t<T>>();
@@ -326,7 +330,8 @@ private:
             // A second ownership policy or unrelated shared control block cannot
             // silently change the original object's lifetime contract.
             if (entry->m_ownership != ownership || entry->m_pAnchor != anchor_ptr ||
-                entry->m_pOwner.owner_before(owner_ptr) || owner_ptr.owner_before(entry->m_pOwner) ||
+                entry->m_pOwner.owner_before(owner_ptr) ||
+                owner_ptr.owner_before(entry->m_pOwner) ||
                 entry->m_lifetime.has_value() != lifetime.has_value() ||
                 (lifetime && (entry->m_lifetime->owner_before(*lifetime) ||
                               lifetime->owner_before(*entry->m_lifetime))))
@@ -339,8 +344,8 @@ private:
         auto entry_ptr = std::allocate_shared<object_detail::CEntry>(
             std::pmr::polymorphic_allocator<object_detail::CEntry>(resource()),
             object_detail::CEntry{++object_detail::g_lastId, type, address_ptr, ownership,
-                                 std::move(owner_ptr), m_pBases, !std::is_const_v<T>, std::move(anchor_ptr),
-                                 std::move(lifetime)});
+                                  std::move(owner_ptr), m_pBases, !std::is_const_v<T>,
+                                  std::move(anchor_ptr), std::move(lifetime)});
         m_entries.push_back(entry_ptr);
         return CObjectHandle(std::move(entry_ptr), std::is_const_v<T>);
     }

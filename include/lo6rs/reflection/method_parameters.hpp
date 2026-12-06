@@ -39,7 +39,7 @@ template <class T> CNamedParameter<T> parameter(std::string_view name, TypedType
 }
 template <class T>
 CNamedParameter<T> parameter(std::string_view name, TypedType<T> type,
-                            std::type_identity_t<T> initial) {
+                             std::type_identity_t<T> initial) {
     return {std::move(type), memory::String(name), memory::any(std::move(initial))};
 }
 template <class T> struct CNativeNamedParameter {
@@ -49,7 +49,8 @@ template <class T> struct CNativeNamedParameter {
 template <class T> CNativeNamedParameter<T> native_parameter(std::string_view name) {
     return {memory::String(name), {}};
 }
-template <class T> CNativeNamedParameter<T> native_parameter(std::string_view name, std::type_identity_t<T> initial) {
+template <class T>
+CNativeNamedParameter<T> native_parameter(std::string_view name, std::type_identity_t<T> initial) {
     return {memory::String(name), memory::any(std::move(initial))};
 }
 namespace detail {
@@ -62,7 +63,8 @@ constexpr Passing passing =
 template <class T> using StorageType = std::remove_cvref_t<T>;
 template <class A> const CNativeCallValue& native_call_value() {
     using T = StorageType<A>;
-    using Object = std::remove_cv_t<std::conditional_t<std::is_pointer_v<T>, std::remove_pointer_t<T>, T>>;
+    using Object =
+        std::remove_cv_t<std::conditional_t<std::is_pointer_v<T>, std::remove_pointer_t<T>, T>>;
     static const CNativeCallValue VALUE = [] {
         CNativeCallValue value{&ilcpl::native_type<T>()};
         if constexpr (std::is_void_v<T>) {
@@ -87,8 +89,9 @@ template <class A> const CNativeCallValue& native_call_value() {
                       std::derived_from<Object, CObject>) {
             value.m_pObjectClass = &Object::staticClassInfo;
             value.m_bObjectPointer = std::is_pointer_v<T>;
-            value.m_bObjectConst = std::is_pointer_v<T> ? std::is_const_v<std::remove_pointer_t<T>>
-                                                       : std::is_const_v<std::remove_reference_t<A>>;
+            value.m_bObjectConst = std::is_pointer_v<T>
+                                       ? std::is_const_v<std::remove_pointer_t<T>>
+                                       : std::is_const_v<std::remove_reference_t<A>>;
             if constexpr (std::is_pointer_v<T>) {
                 value.m_pBoxObject = [](CObjectRef ref) -> memory::any {
                     if (ref.m_bReadOnly && !std::is_const_v<std::remove_pointer_t<T>>)
@@ -103,11 +106,15 @@ template <class A> const CNativeCallValue& native_call_value() {
                 if constexpr (std::is_pointer_v<T>)
                     return memory::any_cast<T>(boxed);
                 else
-                    return &memory::any_cast<std::reference_wrapper<std::remove_reference_t<A>>>(boxed).get();
+                    return &memory::any_cast<std::reference_wrapper<std::remove_reference_t<A>>>(
+                                boxed)
+                                .get();
             };
         } else if constexpr (std::is_lvalue_reference_v<A> && std::copy_constructible<T>) {
             value.m_pCopyReference = [](const memory::any& boxed) -> memory::any {
-                const auto& ref = memory::any_cast<std::reference_wrapper<std::remove_reference_t<A>>>(boxed).get();
+                const auto& ref =
+                    memory::any_cast<std::reference_wrapper<std::remove_reference_t<A>>>(boxed)
+                        .get();
                 if constexpr (memory::is_pmr_value<T>)
                     return T(ref, memory::resource());
                 else

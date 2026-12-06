@@ -16,11 +16,12 @@ void test_allocation_profile() {
     require(during.m_allocations == before.m_allocations + 2 &&
                 during.m_liveBytes == before.m_liveBytes + 128,
             "provider allocation accounting mismatch");
-    require(
-        after.m_deallocations == before.m_deallocations + 2 && after.m_liveBytes == before.m_liveBytes &&
-            after.m_allocatedBytes == before.m_allocatedBytes + 128 &&
-            after.m_freedBytes == before.m_freedBytes + 128 && after.m_peakBytes >= during.m_liveBytes,
-        "provider deallocation accounting mismatch");
+    require(after.m_deallocations == before.m_deallocations + 2 &&
+                after.m_liveBytes == before.m_liveBytes &&
+                after.m_allocatedBytes == before.m_allocatedBytes + 128 &&
+                after.m_freedBytes == before.m_freedBytes + 128 &&
+                after.m_peakBytes >= during.m_liveBytes,
+            "provider deallocation accounting mismatch");
     {
         auto object_ptr = memory::make_shared<int>(42);
         std::pmr::vector<int> values(memory::resource());
@@ -107,10 +108,11 @@ void test_local_contracts() {
         std::istringstream input(bytes);
         auto restored_ptr = std::dynamic_pointer_cast<CLevel>(read_tree_permissive<CTerrain>(
             input, format<CText>(), recovery, CLevel::staticClassInfo()));
-        require(restored_ptr && restored_ptr->m_terrain.size() == 1, "missing terrain recovery failed");
+        require(restored_ptr && restored_ptr->m_terrain.size() == 1,
+                "missing terrain recovery failed");
         auto unknown_ptr = restored_ptr->m_terrain.front();
-        require(unknown_ptr && unknown_ptr->m_x == 3 && unknown_ptr->m_y == 4 && unknown_ptr->genericData() &&
-                    unknown_ptr->genericData()->m_pUnknownClass &&
+        require(unknown_ptr && unknown_ptr->m_x == 3 && unknown_ptr->m_y == 4 &&
+                    unknown_ptr->genericData() && unknown_ptr->genericData()->m_pUnknownClass &&
                     unknown_ptr->genericData()->m_pUnknownClass->name() == "Unavailable terrain" &&
                     unknown_ptr->genericProperties().size() == 1 &&
                     unknown_ptr->genericProperties().front().m_key == "Nutrition",

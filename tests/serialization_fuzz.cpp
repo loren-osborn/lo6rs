@@ -22,9 +22,10 @@ struct CFuzzRoot : CObject {
 LO6RS_BEGIN_CLASS_NAMED(CFuzzNode, "FuzzNode", "Fuzz Node")
 LO6RS_PROPERTY_NAMED(m_value, "value", "Value", integer_type<int>(0, 100));
 LO6RS_PROPERTY_NAMED(m_label, "label", "Label", string_type());
-LO6RS_PROPERTY_NAMED(m_flags, "flags", "Flags",
-               bitfield_type<std::uint8_t>({{{"enabled"}, 0, 1, boolean_type(true)},
-                                            {{"count"}, 1, 3, integer_type<unsigned>(0, 7)}}));
+LO6RS_PROPERTY_NAMED(
+    m_flags, "flags", "Flags",
+    bitfield_type<std::uint8_t>({{{"enabled"}, 0, 1, boolean_type(true)},
+                                 {{"count"}, 1, 3, integer_type<unsigned>(0, 7)}}));
 LO6RS_PROPERTY_NAMED(m_items, "items", "Items", sequence_type<int>(integer_type<int>()));
 LO6RS_PROPERTY_NAMED(m_pLink, "link", "Link", weak_object_type<CFuzzNode>());
 LO6RS_PROFILE("old", "Old",
@@ -45,7 +46,7 @@ LO6RS_PROFILE("future", "Future",
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS_NAMED(CFuzzRoot, "FuzzRoot", "Fuzz Root")
 LO6RS_PROPERTY_NAMED(m_nodes, "nodes", "Nodes",
-               sequence_type<std::shared_ptr<CFuzzNode>>(shared_object_type<CFuzzNode>()));
+                     sequence_type<std::shared_ptr<CFuzzNode>>(shared_object_type<CFuzzNode>()));
 LO6RS_END_CLASS()
 namespace {
 constexpr unsigned TREE_MODE = 64u;
@@ -331,7 +332,8 @@ int main(int argc, char** argv_ptr) try {
     if (argc == 2) {
         std::filesystem::create_directories(argv_ptr[1]);
         for (std::size_t i = 0; i < corpus.size(); ++i) {
-            std::ofstream out(std::filesystem::path(argv_ptr[1]) / std::to_string(i), std::ios::binary);
+            std::ofstream out(std::filesystem::path(argv_ptr[1]) / std::to_string(i),
+                              std::ios::binary);
             out.write(corpus[i].data(), static_cast<std::streamsize>(corpus[i].size()));
             if (!out)
                 throw std::runtime_error("corpus write failed");
@@ -340,8 +342,8 @@ int main(int argc, char** argv_ptr) try {
         throw std::invalid_argument("optional corpus directory only");
     std::size_t accepted = 0, rejected = 0;
     auto check = [&](const std::string& bytes, std::string* failure_ptr = nullptr) {
-        bool ok_bool =
-            exercise(reinterpret_cast<const std::uint8_t*>(bytes.data()), bytes.size(), failure_ptr);
+        bool ok_bool = exercise(reinterpret_cast<const std::uint8_t*>(bytes.data()), bytes.size(),
+                                failure_ptr);
         (ok_bool ? accepted : rejected)++;
         return ok_bool;
     };

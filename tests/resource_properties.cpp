@@ -2,20 +2,20 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::resources;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define LO6RS_TEST_THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                     \
     do {                                                                                           \
-        bool caught_bool = false;                                                                       \
+        bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught_bool = true;                                                                         \
+            caught_bool = true;                                                                    \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught_bool);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
 struct CModelsTag {
     using Dependencies = CDependencies<>;
@@ -64,15 +64,15 @@ int main() {
         });
         m.seal();
         LO6RS_TEST_CHECK(std::find(list_registry().begin(), list_registry().end(),
-                        static_cast<const CListBase*>(&m)) != list_registry().end());
+                                   static_cast<const CListBase*>(&m)) != list_registry().end());
         {
             CCharacter c;
             LO6RS_TEST_CHECK(m.count(0) == 1 && loads == 0);
             auto& p = c.classInfo().property("model");
             LO6RS_TEST_CHECK(p.type().targetList() == &m);
             p.set(c, Ref(1));
-            LO6RS_TEST_CHECK(c.index() == 1 && c.m_calls == 1 && m.count(0) == 0 && m.count(1) == 1 &&
-                  loads == 0);
+            LO6RS_TEST_CHECK(c.index() == 1 && c.m_calls == 1 && m.count(0) == 0 &&
+                             m.count(1) == 1 && loads == 0);
             for (auto f_ptr : serialization::formats()) {
                 std::stringstream s;
                 serialization::write_object(s, c, *f_ptr);
@@ -94,7 +94,8 @@ int main() {
                 c.m_bReject = false;
                 LO6RS_TEST_CHECK(m.count(1) > 0);
                 edit.clearHistory();
-                LO6RS_TEST_CHECK(!edit.undo() && !edit.redo() && m.count(0) == 1 && m.count(1) == 0);
+                LO6RS_TEST_CHECK(!edit.undo() && !edit.redo() && m.count(0) == 1 &&
+                                 m.count(1) == 0);
             }
             LO6RS_TEST_CHECK(m.count(0) == 1 && m.count(1) == 0);
             c.set(1);

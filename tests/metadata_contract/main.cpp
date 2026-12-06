@@ -17,7 +17,7 @@ static const char* read_environment(const char* name_ptr) {
 #endif
 
 using namespace lo6rs;
-#define LO6RS_TEST_CHECK(x)                                                                                   \
+#define LO6RS_TEST_CHECK(x)                                                                        \
     do {                                                                                           \
         if (!(x))                                                                                  \
             throw std::runtime_error(#x);                                                          \
@@ -58,10 +58,13 @@ int main() {
         LO6RS_TEST_CHECK(memory::any_cast<int>(native.metadata("version").m_value) == 2);
         LO6RS_TEST_CHECK(native.findMetadata("note") == nullptr);
         LO6RS_TEST_CHECK(memory::any_cast<CTag>(native.metadata("tag").m_value).m_code == 42);
-        LO6RS_TEST_CHECK(memory::any_cast<int>(native.property("value").metadata("priority").m_value) == 4);
-        LO6RS_TEST_CHECK(!memory::any_cast<bool>(native.property("value").metadata("visible").m_value));
+        LO6RS_TEST_CHECK(
+            memory::any_cast<int>(native.property("value").metadata("priority").m_value) == 4);
+        LO6RS_TEST_CHECK(
+            !memory::any_cast<bool>(native.property("value").metadata("visible").m_value));
         LO6RS_TEST_CHECK(!memory::any_cast<bool>(native.metadata("enabled").m_value));
-        LO6RS_TEST_CHECK(memory::any_cast<bool>(native.property("value").metadata("enabled").m_value));
+        LO6RS_TEST_CHECK(
+            memory::any_cast<bool>(native.property("value").metadata("enabled").m_value));
         LO6RS_TEST_CHECK(CUnknownNative::staticClassInfo().findMetadata("version") == nullptr);
         auto descriptor_ptr = std::make_unique<CClassInfo>(CName{"runtime", "Runtime"}, &native);
         descriptor_ptr->addMetadata("version", 3);
@@ -69,14 +72,17 @@ int main() {
         descriptor_ptr->addProperty(CName{"extra"}, &CBridge::m_extra, integer_type<int>());
         descriptor_ptr->addPropertyMetadata("extra", "priority", 6);
         auto* const pending_runtime_ptr = descriptor_ptr.get();
-        const auto* runtime_ptr = &register_runtime_class(
-            std::move(descriptor_ptr), [](const CClassInfo& d) { return std::make_unique<CBridge>(d); });
+        const auto* runtime_ptr =
+            &register_runtime_class(std::move(descriptor_ptr), [](const CClassInfo& d) {
+                return std::make_unique<CBridge>(d);
+            });
         LO6RS_TEST_CHECK(runtime_ptr == pending_runtime_ptr);
         const auto& runtime = *runtime_ptr;
         LO6RS_TEST_CHECK(memory::any_cast<int>(runtime.metadata("version").m_value) == 3);
         LO6RS_TEST_CHECK(&runtime.property("value") == &native.property("value"));
         LO6RS_TEST_CHECK(memory::any_cast<std::string>(runtime.metadata("note").m_value).empty());
-        LO6RS_TEST_CHECK(memory::any_cast<int>(runtime.property("extra").metadata("priority").m_value) == 6);
+        LO6RS_TEST_CHECK(
+            memory::any_cast<int>(runtime.property("extra").metadata("priority").m_value) == 6);
         auto instance_ptr = runtime.create();
         runtime.property("extra").set(*instance_ptr, 17);
         LO6RS_TEST_CHECK(dynamic_cast<CBridge&>(*instance_ptr).m_extra == 17);
@@ -127,7 +133,8 @@ int main() {
         bool found_bool = false;
         for (auto node_ptr : native_node_ptr->m_children)
             if (node_ptr->m_programmatic == "tag" && node_ptr->m_attribute) {
-                LO6RS_TEST_CHECK(memory::any_cast<CTag>(node_ptr->m_attribute->m_value).m_code == 42);
+                LO6RS_TEST_CHECK(memory::any_cast<CTag>(node_ptr->m_attribute->m_value).m_code ==
+                                 42);
                 LO6RS_TEST_CHECK(node_ptr->m_attribute->m_pType->nativeType() == typeid(CTag));
                 found_bool = true;
             }
@@ -142,7 +149,7 @@ int main() {
         };
         rejects([] {
             CMetadataSchema schema{{{"x"}, MetadataTarget::BOTH, integer_type<int>(), true},
-                                  {{"x"}, MetadataTarget::PROPERTY, integer_type<int>(), false}};
+                                   {{"x"}, MetadataTarget::PROPERTY, integer_type<int>(), false}};
         });
         rejects([] { CMetadataSchema schema{{{"x"}, MetadataTarget::BOTH, {}, true}}; });
         CClassInfo pending(CName{"pending"}, &native);
@@ -177,12 +184,16 @@ int main() {
         auto& missing = *recovered.unknownClasses().front();
         LO6RS_TEST_CHECK(missing.m_missingRequiredMetadata.size() == 1);
         LO6RS_TEST_CHECK(missing.m_missingRequiredMetadata.front() == "version");
-        LO6RS_TEST_CHECK(missing.m_pDefinitions->find("Future")->m_missingRequiredMetadata.size() == 1);
-        LO6RS_TEST_CHECK(missing.m_pDefinitions->find("Future")->m_missingRequiredMetadata.front() == "priority");
+        LO6RS_TEST_CHECK(missing.m_pDefinitions->find("Future")->m_missingRequiredMetadata.size() ==
+                         1);
+        LO6RS_TEST_CHECK(
+            missing.m_pDefinitions->find("Future")->m_missingRequiredMetadata.front() ==
+            "priority");
         auto known_ptr = recovered.at(2).genericData();
         LO6RS_TEST_CHECK(!known_ptr->m_pUnknownClass);
-        LO6RS_TEST_CHECK(known_ptr->m_pUnknownDefinitions->find("Future")->m_missingRequiredMetadata.front() ==
-              "priority");
+        LO6RS_TEST_CHECK(
+            known_ptr->m_pUnknownDefinitions->find("Future")->m_missingRequiredMetadata.front() ==
+            "priority");
         const std::string forest = R"("Missing" { "Future" = 12; }
 "Missing" { "Future" = 15; }
 "Native" { "Value" = 3; "Future" = 9; }
@@ -191,20 +202,24 @@ int main() {
         auto trees = read_tree_section(tree_input, forest.size(), format<CText>(), recovery);
         LO6RS_TEST_CHECK(trees.size() == 3);
         auto tree_missing_ptr = trees[0]->genericData()->m_pUnknownClass;
-        LO6RS_TEST_CHECK(tree_missing_ptr && tree_missing_ptr == trees[1]->genericData()->m_pUnknownClass);
+        LO6RS_TEST_CHECK(tree_missing_ptr &&
+                         tree_missing_ptr == trees[1]->genericData()->m_pUnknownClass);
         LO6RS_TEST_CHECK(tree_missing_ptr->m_pDefinitions->m_instanceCount == 2);
-        LO6RS_TEST_CHECK(tree_missing_ptr->m_missingRequiredMetadata == missing.m_missingRequiredMetadata);
-        LO6RS_TEST_CHECK(tree_missing_ptr->m_pDefinitions->find("Future")->m_missingRequiredMetadata ==
-              missing.m_pDefinitions->find("Future")->m_missingRequiredMetadata);
+        LO6RS_TEST_CHECK(tree_missing_ptr->m_missingRequiredMetadata ==
+                         missing.m_missingRequiredMetadata);
+        LO6RS_TEST_CHECK(
+            tree_missing_ptr->m_pDefinitions->find("Future")->m_missingRequiredMetadata ==
+            missing.m_pDefinitions->find("Future")->m_missingRequiredMetadata);
         LO6RS_TEST_CHECK(trees[2]
-                  ->genericData()
-                  ->m_pUnknownDefinitions->find("Future")
-                  ->m_missingRequiredMetadata.front() == "priority");
+                             ->genericData()
+                             ->m_pUnknownDefinitions->find("Future")
+                             ->m_missingRequiredMetadata.front() == "priority");
         // A consumer's independently parsed descriptor section supplies original
         // value bytes; no metadata placement is imposed on the object grammar.
         auto external = recovery;
         external.m_captureUnknownMetadata = [](const CUnknownPropertySet& set,
-                                               const CUnknownProperty* property_ptr, const CFormat&) {
+                                               const CUnknownProperty* property_ptr,
+                                               const CFormat&) {
             memory::Vector<CSerializedMetadata> values;
             if (!property_ptr && set.m_className == "Missing") {
                 values.push_back({"version", "3"});
@@ -225,14 +240,21 @@ int main() {
         auto inferred_ptr = external_trees[0]->genericData()->m_pUnknownClass;
         LO6RS_TEST_CHECK(inferred_ptr == external_trees[1]->genericData()->m_pUnknownClass);
         LO6RS_TEST_CHECK(inferred_ptr->m_missingRequiredMetadata.empty());
-        LO6RS_TEST_CHECK(memory::any_cast<int>(inferred_ptr->findMetadata("version")->m_value) == 3);
-        LO6RS_TEST_CHECK(memory::any_cast<std::string>(inferred_ptr->findMetadata("note")->m_value).empty());
-        LO6RS_TEST_CHECK(!inferred_ptr->findMetadata("foreign") && !inferred_ptr->findMetadata("enabled"));
+        LO6RS_TEST_CHECK(memory::any_cast<int>(inferred_ptr->findMetadata("version")->m_value) ==
+                         3);
+        LO6RS_TEST_CHECK(
+            memory::any_cast<std::string>(inferred_ptr->findMetadata("note")->m_value).empty());
+        LO6RS_TEST_CHECK(!inferred_ptr->findMetadata("foreign") &&
+                         !inferred_ptr->findMetadata("enabled"));
         LO6RS_TEST_CHECK(inferred_ptr->m_metadata[2].m_source.m_bytes == "  opaque  ");
-        LO6RS_TEST_CHECK(inferred_ptr->m_metadata[2].m_status == RecoveredMetadataStatus::UNKNOWN_KEY);
-        LO6RS_TEST_CHECK(inferred_ptr->m_metadata[3].m_status == RecoveredMetadataStatus::DUPLICATE_KEY);
-        LO6RS_TEST_CHECK(inferred_ptr->m_metadata[4].m_status == RecoveredMetadataStatus::DUPLICATE_KEY);
-        LO6RS_TEST_CHECK(memory::any_cast<CTag>(inferred_ptr->findMetadata("tag")->m_value).m_code == 42);
+        LO6RS_TEST_CHECK(inferred_ptr->m_metadata[2].m_status ==
+                         RecoveredMetadataStatus::UNKNOWN_KEY);
+        LO6RS_TEST_CHECK(inferred_ptr->m_metadata[3].m_status ==
+                         RecoveredMetadataStatus::DUPLICATE_KEY);
+        LO6RS_TEST_CHECK(inferred_ptr->m_metadata[4].m_status ==
+                         RecoveredMetadataStatus::DUPLICATE_KEY);
+        LO6RS_TEST_CHECK(
+            memory::any_cast<CTag>(inferred_ptr->findMetadata("tag")->m_value).m_code == 42);
         LO6RS_TEST_CHECK(inferred_ptr->m_metadata[5].m_source.m_bytes == "<consumer:42>");
         auto field_ptr = inferred_ptr->m_pDefinitions->find("Future");
         LO6RS_TEST_CHECK(field_ptr->m_missingRequiredMetadata.empty());
@@ -240,8 +262,9 @@ int main() {
         LO6RS_TEST_CHECK(!memory::any_cast<bool>(field_ptr->findMetadata("visible")->m_value));
         auto invalid_ptr = external_trees[2]->genericData()->m_pUnknownDefinitions->find("Future");
         LO6RS_TEST_CHECK(invalid_ptr->m_missingRequiredMetadata.size() == 1 &&
-              !invalid_ptr->findMetadata("priority"));
-        LO6RS_TEST_CHECK(invalid_ptr->m_metadata[0].m_status == RecoveredMetadataStatus::INVALID_VALUE);
+                         !invalid_ptr->findMetadata("priority"));
+        LO6RS_TEST_CHECK(invalid_ptr->m_metadata[0].m_status ==
+                         RecoveredMetadataStatus::INVALID_VALUE);
         LO6RS_TEST_CHECK(invalid_ptr->m_metadata[0].m_source.m_bytes == "99");
         metadata::CSnapshot recovered_snapshot(*external_trees[0]);
         const metadata::CNode* recovered_node_ptr = nullptr;
@@ -254,7 +277,8 @@ int main() {
             if (child_ptr->m_programmatic == "version" && child_ptr->m_attribute)
                 found_version_bool = memory::any_cast<int>(child_ptr->m_attribute->m_value) == 3;
             if (child_ptr->m_programmatic == "foreign" && child_ptr->m_rawMetadata)
-                found_foreign_bool = !child_ptr->m_attribute && child_ptr->m_rawMetadata->m_bytes == "  opaque  ";
+                found_foreign_bool =
+                    !child_ptr->m_attribute && child_ptr->m_rawMetadata->m_bytes == "  opaque  ";
         }
         LO6RS_TEST_CHECK(found_version_bool && found_foreign_bool);
         std::istringstream external_graph(R"({
@@ -264,8 +288,9 @@ int main() {
                             {"Value" = 3;"Future" = 9;};];
         })");
         auto graph_metadata = read_graph(external_graph, format<CLegacyText>(), external);
-        LO6RS_TEST_CHECK(memory::any_cast<int>(
-                  graph_metadata.unknownClasses()[0]->findMetadata("version")->m_value) == 3);
+        LO6RS_TEST_CHECK(
+            memory::any_cast<int>(
+                graph_metadata.unknownClasses()[0]->findMetadata("version")->m_value) == 3);
         // Metadata callback failure participates in direct-object rollback.
         CNative destination;
         destination.m_value = 7;

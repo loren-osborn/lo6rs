@@ -2,20 +2,20 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define LO6RS_TEST_THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                     \
     do {                                                                                           \
-        bool caught_bool = false;                                                                       \
+        bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught_bool = true;                                                                         \
+            caught_bool = true;                                                                    \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught_bool);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
 struct CTestNode : CObject {
     int m_value = 10;
@@ -77,8 +77,10 @@ int main() {
         };
         auto graph = read(expected);
         auto& copy = dynamic_cast<CTestNode&>(graph.root());
-        LO6RS_TEST_CHECK(graph.size() == 2 && copy.m_pChild == copy.m_pAlias && copy.m_pRaw == copy.m_pChild.get());
-        LO6RS_TEST_CHECK(copy.m_pChild->m_pParent.lock().get() == &copy && copy.m_pChild->m_pRaw == &copy);
+        LO6RS_TEST_CHECK(graph.size() == 2 && copy.m_pChild == copy.m_pAlias &&
+                         copy.m_pRaw == copy.m_pChild.get());
+        LO6RS_TEST_CHECK(copy.m_pChild->m_pParent.lock().get() == &copy &&
+                         copy.m_pChild->m_pRaw == &copy);
         LO6RS_TEST_CHECK(dynamic_cast<CFuture&>(*copy.m_pChild).m_extra == 42);
         std::ostringstream again;
         write_graph(again, graph, f);
@@ -97,11 +99,12 @@ int main() {
         auto alias = forward.find("\"Alias\" = \"Graph future\" 0x00000002;");
         forward.replace(alias + 10, std::string("\"Graph future\" 0x00000002").size(), definition);
         auto merged = read(forward);
-        LO6RS_TEST_CHECK(dynamic_cast<CTestNode&>(merged.root()).m_pChild == dynamic_cast<CTestNode&>(merged.root()).m_pAlias);
+        LO6RS_TEST_CHECK(dynamic_cast<CTestNode&>(merged.root()).m_pChild ==
+                         dynamic_cast<CTestNode&>(merged.root()).m_pAlias);
         std::istringstream strict_forward(forward);
         auto strict_merged = read_graph_strict(strict_forward, f);
         LO6RS_TEST_CHECK(dynamic_cast<CTestNode&>(strict_merged.root()).m_pChild ==
-              dynamic_cast<CTestNode&>(strict_merged.root()).m_pAlias);
+                         dynamic_cast<CTestNode&>(strict_merged.root()).m_pAlias);
         auto wrong = expected;
         replace_all(wrong, "\"Alias\" = \"Graph future\"", "\"Alias\" = \"Graph node\"");
         LO6RS_TEST_THROWS(read(wrong));
@@ -126,7 +129,7 @@ int main() {
         auto recovered = read(unknown, preserve);
         auto& recovered_root = dynamic_cast<CTestNode&>(recovered.root());
         LO6RS_TEST_CHECK(dynamic_cast<CUnknownNode*>(recovered_root.m_pChild.get()) &&
-              recovered_root.m_pChild == recovered_root.m_pAlias);
+                         recovered_root.m_pChild == recovered_root.m_pAlias);
         LO6RS_TEST_CHECK(recovered.unknownClasses().size() == 1);
         LO6RS_TEST_CHECK(recovered_root.m_pChild->genericProperties().front().m_pPromoted);
         std::ostringstream exported;
@@ -150,13 +153,14 @@ int main() {
         auto address_graph = read(address_output.str(), addressed);
         serialization::detail::CAddressIdentity32 expected_addresses;
         LO6RS_TEST_CHECK(address_graph.identity(0) ==
-              std::to_string(expected_addresses.assign(
-                  reinterpret_cast<std::uintptr_t>(static_cast<const CObject*>(surviving_ptr.get())))));
+                         std::to_string(expected_addresses.assign(reinterpret_cast<std::uintptr_t>(
+                             static_cast<const CObject*>(surviving_ptr.get())))));
         LO6RS_TEST_CHECK(address_graph.identity(1) ==
-              std::to_string(expected_addresses.assign(reinterpret_cast<std::uintptr_t>(
-                  static_cast<const CObject*>(surviving_ptr->m_pChild.get())))));
+                         std::to_string(expected_addresses.assign(reinterpret_cast<std::uintptr_t>(
+                             static_cast<const CObject*>(surviving_ptr->m_pChild.get())))));
         auto& address_root = dynamic_cast<CTestNode&>(address_graph.root());
-        LO6RS_TEST_CHECK(address_root.m_pChild == address_root.m_pAlias && address_root.m_value == 11);
+        LO6RS_TEST_CHECK(address_root.m_pChild == address_root.m_pAlias &&
+                         address_root.m_value == 11);
         // A new normal save of the reconstructed objects uses their current
         // addresses again; compare the exact allocator result, not inequality
         // with the previous IDs (which could coincidentally be the same).
@@ -164,12 +168,14 @@ int main() {
         write_graph(resaved, address_graph.root(), f, addressed);
         auto fresh = read(resaved.str(), addressed);
         serialization::detail::CAddressIdentity32 fresh_addresses;
-        LO6RS_TEST_CHECK(fresh.identity(0) == std::to_string(fresh_addresses.assign(
-                                       reinterpret_cast<std::uintptr_t>(&address_graph.root()))));
+        LO6RS_TEST_CHECK(fresh.identity(0) ==
+                         std::to_string(fresh_addresses.assign(
+                             reinterpret_cast<std::uintptr_t>(&address_graph.root()))));
         LO6RS_TEST_CHECK(fresh.identity(1) ==
-              std::to_string(fresh_addresses.assign(reinterpret_cast<std::uintptr_t>(
-                  static_cast<const CObject*>(address_root.m_pChild.get())))));
-        LO6RS_TEST_CHECK(dynamic_cast<CTestNode&>(fresh.root()).m_pChild == dynamic_cast<CTestNode&>(fresh.root()).m_pAlias);
+                         std::to_string(fresh_addresses.assign(reinterpret_cast<std::uintptr_t>(
+                             static_cast<const CObject*>(address_root.m_pChild.get())))));
+        LO6RS_TEST_CHECK(dynamic_cast<CTestNode&>(fresh.root()).m_pChild ==
+                         dynamic_cast<CTestNode&>(fresh.root()).m_pAlias);
         auto opaque = expected;
         opaque.insert(opaque.rfind("}\n"), R"(    "Opaque" = "Graph future" 0x00000003 {
         "Value" = 30;

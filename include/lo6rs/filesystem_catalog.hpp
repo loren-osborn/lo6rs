@@ -81,9 +81,10 @@ std::vector<std::int32_t> discover_directory(List& list, const std::filesystem::
     std::vector<std::int32_t> ids;
     ids.reserve(pending.size());
     for (auto& item : pending)
-        ids.push_back(list.append(std::move(item.m_name), [decoder_ptr, file = std::move(item.m_file)] {
-            return std::invoke(*decoder_ptr, file);
-        }));
+        ids.push_back(
+            list.append(std::move(item.m_name), [decoder_ptr, file = std::move(item.m_file)] {
+                return std::invoke(*decoder_ptr, file);
+            }));
     return ids;
 }
 } // namespace lo6rs::resources

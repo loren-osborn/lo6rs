@@ -2,26 +2,27 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define LO6RS_TEST_THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                     \
     do {                                                                                           \
-        bool caught_bool = false;                                                                       \
+        bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
-        } catch (const CError&) {                                                                   \
-            caught_bool = true;                                                                         \
+        } catch (const CError&) {                                                                  \
+            caught_bool = true;                                                                    \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught_bool);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
 struct CFrameInfo : CObject {
     std::int32_t m_offset = 7;
     LO6RS_DECLARE_CLASS(CFrameInfo, CObject);
 };
-LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(CFrameInfo, CUnknownFrameInfo, "UnknownFrameInfo", "Unknown Frame Info")
+LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(CFrameInfo, CUnknownFrameInfo, "UnknownFrameInfo",
+                                  "Unknown Frame Info")
 struct CSequenceInfo : CObject {
     std::shared_ptr<CFrameInfo> m_pFrame = std::make_shared<CFrameInfo>();
     LO6RS_DECLARE_CLASS(CSequenceInfo, CObject);
@@ -62,7 +63,8 @@ int main() {
         // reflected roots, then raw binary bytes. No seek or read-ahead.
         const std::string pixels("\x00\xff\x20\x0a", 4);
         std::ostringstream mixed;
-        CCodec<std::uint32_t, CBinary>::write(mixed, static_cast<std::uint32_t>(section.size()), {});
+        CCodec<std::uint32_t, CBinary>::write(mixed, static_cast<std::uint32_t>(section.size()),
+                                              {});
         mixed << section << pixels;
         CNonseekable buffer(mixed.str());
         std::istream in(&buffer);
@@ -81,7 +83,8 @@ int main() {
             CNonseekable binary_buffer(bytes + pixels);
             std::istream binary(&binary_buffer);
             auto decoded = read_tree_section(binary, bytes.size(), *f_ptr);
-            LO6RS_TEST_CHECK(decoded.size() == 2 && dynamic_cast<CFrameInfo&>(*decoded[1]).m_offset == -9);
+            LO6RS_TEST_CHECK(decoded.size() == 2 &&
+                             dynamic_cast<CFrameInfo&>(*decoded[1]).m_offset == -9);
             LO6RS_TEST_CHECK(std::string(std::istreambuf_iterator<char>(binary), {}) == pixels);
             std::istringstream cut(bytes + pixels);
             LO6RS_TEST_THROWS(read_tree_section(cut, bytes.size() - 1, *f_ptr));
@@ -122,7 +125,7 @@ int main() {
         LO6RS_TEST_THROWS(encode_tree_section(null, text));
         std::istringstream wrong_base(expected);
         LO6RS_TEST_THROWS(read_tree_section(wrong_base, expected.size(), text, {},
-                                 CFrameInfo::staticClassInfo()));
+                                            CFrameInfo::staticClassInfo()));
         std::cout << "tree sections PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

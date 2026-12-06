@@ -65,7 +65,8 @@ struct CGenericProperty {
     // Immutable typed interpretation of the current bytes, if promoted.
     std::shared_ptr<const CRuntimeValue> m_pPromoted;
     bool operator==(const CGenericProperty& other) const {
-        return m_key == other.m_key && m_value == other.m_value && m_headerSpelling == other.m_headerSpelling;
+        return m_key == other.m_key && m_value == other.m_value &&
+               m_headerSpelling == other.m_headerSpelling;
     }
 };
 struct CFieldLayout {
@@ -74,7 +75,8 @@ struct CFieldLayout {
     CFieldLayout(std::string_view p, std::string_view h) : m_prefix(p), m_header(h) {}
 };
 struct CObjectLayout {
-    memory::UnorderedMap<memory::String, CFieldLayout, memory::CStringHash, std::equal_to<>> m_fields;
+    memory::UnorderedMap<memory::String, CFieldLayout, memory::CStringHash, std::equal_to<>>
+        m_fields;
     memory::String m_closing;
 };
 // Owned, immutable document evidence for opaque values whose byte representation

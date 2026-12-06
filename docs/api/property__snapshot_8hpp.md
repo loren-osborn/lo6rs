@@ -12,6 +12,6 @@ Native property capture/restore shared by reconstruction and editing.
 
 ## Related declarations
 
-- Class: [`lo6rs::detail::PropertySnapshot`](structlo6rs_1_1detail_1_1_property_snapshot.md)
+- Class: [`lo6rs::detail::CPropertySnapshot`](structlo6rs_1_1detail_1_1_c_property_snapshot.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::detail`](namespacelo6rs_1_1detail.md)

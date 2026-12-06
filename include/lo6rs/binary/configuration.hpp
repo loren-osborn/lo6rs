@@ -16,7 +16,7 @@ struct CBinaryConfiguration {
     std::string m_magic = "LO6B";
     std::uint32_t m_revision = 1;
     memory::Vector<BinarySection> m_sections{BinarySection::STRINGS, BinarySection::CLASSES,
-                                           BinarySection::OBJECTS};
+                                             BinarySection::OBJECTS};
     StringRepresentation m_strings = StringRepresentation::DICTIONARY;
     std::optional<StringRepresentation> m_classNames, m_schemaStrings, m_enumNames, m_resourceNames;
     BinaryOffsetEncoding m_stringOffsets = BinaryOffsetEncoding::FIXED32;

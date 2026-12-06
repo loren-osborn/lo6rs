@@ -24,7 +24,7 @@ class CVirtualFilesystem {
 public:
     virtual ~CVirtualFilesystem() = default;
     virtual std::vector<std::string> listFiles(std::string_view directory,
-                                                bool recursive_bool) const = 0;
+                                               bool recursive_bool) const = 0;
     virtual std::unique_ptr<std::istream> openRead(std::string_view path) const = 0;
 };
 
@@ -59,7 +59,8 @@ inline std::string join(std::string_view directory, std::string_view path) {
 template <class List, class Map, class Load>
 std::vector<std::int32_t>
 discover_virtual_files(List& list, std::shared_ptr<const CVirtualFilesystem> filesystem_ptr,
-                       std::string_view directory, Map&& map, Load&& load, bool recursive_bool = false) {
+                       std::string_view directory, Map&& map, Load&& load,
+                       bool recursive_bool = false) {
     using namespace virtual_filesystem_detail;
     if (!filesystem_ptr)
         throw std::invalid_argument("null virtual filesystem");
@@ -111,8 +112,8 @@ discover_virtual_files(List& list, std::shared_ptr<const CVirtualFilesystem> fil
     std::vector<std::int32_t> ids;
     ids.reserve(pending.size());
     for (auto& item : pending)
-        ids.push_back(
-            list.append(std::move(item.m_name), [filesystem_ptr, decoder_ptr, path = std::move(item.m_path)] {
+        ids.push_back(list.append(
+            std::move(item.m_name), [filesystem_ptr, decoder_ptr, path = std::move(item.m_path)] {
                 auto stream_ptr = filesystem_ptr->openRead(path);
                 if (!stream_ptr || !*stream_ptr)
                     throw std::runtime_error("cannot open virtual resource: " + path);

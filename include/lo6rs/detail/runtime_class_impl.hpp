@@ -8,8 +8,8 @@ using RuntimeMethod = std::function<memory::any(CObjectView, const std::vector<m
 
 // Authoritative class layout, distinct from graph-scoped inferred definitions.
 class CRuntimeDefinedClass final : public CClassInfo {
-    using RetainedRuntimeMethod = ilcpl::CAdaptedCallable<memory::any(CObjectView,
-                                                           const std::vector<memory::any>&)>;
+    using RetainedRuntimeMethod =
+        ilcpl::CAdaptedCallable<memory::any(CObjectView, const std::vector<memory::any>&)>;
     struct CMethodBinding {
         const CMethod* m_pSignature;
         RetainedRuntimeMethod m_implementation;
@@ -112,7 +112,8 @@ inline memory::any dispatch_runtime_method(CObjectView receiver, std::string_vie
         } else
             values.push_back(params[i].m_pNativeValue->m_pCopyBoxed(value));
     }
-    auto result = (*implementation_ptr)(signature.isConst() ? CObjectView(object) : receiver, values);
+    auto result =
+        (*implementation_ptr)(signature.isConst() ? CObjectView(object) : receiver, values);
     if (!signature.semanticReturnType())
         return signature.nativeResult().m_pCopyBoxed(result);
     if (signature.returnType().kind() == TypeKind::VOID_TYPE) {
@@ -266,7 +267,7 @@ void install_method_bridges(CClassInfo& builder, std::initializer_list<std::stri
     for (auto method_ptr : builder.methods()) {
         const auto& key = method_ptr->name().m_programmatic;
         const bool covered_bool = std::find(keys.begin(), keys.end(), key) != keys.end() ||
-                             CGeneratedBridgeLayers<Native>::contains(key);
+                                  CGeneratedBridgeLayers<Native>::contains(key);
         if (method_ptr->isRuntimeExtensible() && !covered_bool)
             throw std::invalid_argument("generated bridge missing inherited method: " +
                                         std::string(key));
@@ -300,8 +301,7 @@ template <class Native> void install_default_bridges(CClassInfo& builder) {
             struct CRuntimeDefinedInternal final : RuntimeParent {
                 using RuntimeParent::RuntimeParent;
             };
-            install_method_bridges<CUnknownInternal, CRuntimeDefinedInternal, Native>(builder,
-                                                                                        {});
+            install_method_bridges<CUnknownInternal, CRuntimeDefinedInternal, Native>(builder, {});
         } else {
             static_assert(!std::is_abstract_v<Native> && std::default_initializable<Native>,
                           "automatic native bridge requires a compatible unknown factory; supply a "
@@ -309,7 +309,7 @@ template <class Native> void install_default_bridges(CClassInfo& builder) {
             if constexpr (!std::is_abstract_v<Native> && std::default_initializable<Native>) {
                 struct CUnknownInternal final : Native {};
                 install_method_bridges<CUnknownInternal, CRuntimeDefined<Native>, Native>(builder,
-                                                                                           {});
+                                                                                          {});
             }
         }
     }

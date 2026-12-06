@@ -20,15 +20,15 @@ struct CHolder : CObject {
 };
 LO6RS_BEGIN_CLASS_NAMED(CHolder, "Holder", "Holder")
 LO6RS_PROPERTY_NAMED(m_values, "values", "Values",
-               map_type<int, std::optional<std::shared_ptr<CBase>>>(
-                   integer_type<int>(),
-                   optional_type<std::shared_ptr<CBase>>(shared_object_type<CBase>())));
+                     map_type<int, std::optional<std::shared_ptr<CBase>>>(
+                         integer_type<int>(),
+                         optional_type<std::shared_ptr<CBase>>(shared_object_type<CBase>())));
 LO6RS_END_CLASS()
 int main() {
 #if defined(REJECT_MISSING_CUSTOM_FACTORY) || defined(REJECT_NONRECOVERABLE_TARGET)
     std::istringstream input;
     (void)serialization::read_tree_permissive<CBase>(input,
-                                                    serialization::format<serialization::CText>());
+                                                     serialization::format<serialization::CText>());
 #endif
     return CHolder::staticClassInfo().properties().size() != 1;
 }

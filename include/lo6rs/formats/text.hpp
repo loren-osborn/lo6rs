@@ -43,7 +43,7 @@ struct CText : CLegacyText {
         detail::put(s, ';');
     }
     static void writePreservedHeader(std::ostream& s, std::string_view key,
-                                       std::string_view spelling, const CContext& c) {
+                                     std::string_view spelling, const CContext& c) {
         validatePreservedHeader(key, spelling, c);
         line(s);
         detail::literal(s, spelling);

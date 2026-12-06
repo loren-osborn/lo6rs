@@ -42,8 +42,8 @@ public:
     std::vector<std::string> rows() const {
         std::vector<std::string> lines{std::string(m_session.inspect().classInfo().name().m_human)};
         for (auto& f : m_session.fields()) {
-            std::string line =
-                std::string(f.m_name.m_programmatic) + " (" + std::string(f.m_name.m_human) + ") = ";
+            std::string line = std::string(f.m_name.m_programmatic) + " (" +
+                               std::string(f.m_name.m_human) + ") = ";
             try {
                 line += m_session.text(f.m_name.m_programmatic);
             } catch (const std::exception&) {
@@ -68,7 +68,8 @@ public:
         }
         for (auto& field : m_session.genericFields())
             if (!field.m_pPromoted)
-                lines.push_back("Unknown " + std::string(field.m_key) + " = " + field.m_value.render());
+                lines.push_back("Unknown " + std::string(field.m_key) + " = " +
+                                field.m_value.render());
         std::string objects = "Objects:";
         for (auto& id : m_session.objectNames())
             objects += " " + id;

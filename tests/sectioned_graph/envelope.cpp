@@ -5,16 +5,17 @@ LO6RS_PROPERTY_NAMED(m_value, "value", "Value", integer_type<std::uint8_t>());
 LO6RS_PROPERTY_NAMED(m_pNext, "next", "Next", shared_object_type<CSectionNode>());
 LO6RS_PROPERTY_NAMED(m_pAlias, "alias", "Alias", object_pointer_type<CSectionNode>());
 LO6RS_END_CLASS()
-LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(CSectionNode, CUnknownSectionNode, "UnknownSectionNode", "Unknown Section Node")
+LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(CSectionNode, CUnknownSectionNode, "UnknownSectionNode",
+                                  "Unknown Section Node")
 static bool g_bDuplicateIds = false;
 std::string CSectionedGraph::graphAllocateIdentity(const CObject&, std::size_t index,
-                                                    const CContext&) {
+                                                   const CContext&) {
     if (index >= 254)
         throw CError("slot limit");
     return "record/" + std::to_string(g_bDuplicateIds ? 1 : index + 1);
 }
 void CSectionedGraph::graphReferenceWrite(std::ostream& s, std::string_view identity,
-                                           const CContext&) {
+                                          const CContext&) {
     if (identity.empty()) {
         detail::put(s, 0);
         return;
@@ -33,8 +34,8 @@ std::string CSectionedGraph::graphReferenceRead(std::istream& s, const CContext&
     return n ? "record/" + std::to_string(n) : std::string{};
 }
 void CSectionedGraph::graphEnvelopeWrite(std::ostream& s,
-                                          std::span<const CInlineGraphRecord> records,
-                                          const CContext& c) {
+                                         std::span<const CInlineGraphRecord> records,
+                                         const CContext& c) {
     if (records.empty() || records.size() > 254)
         throw CError("invalid record count");
     detail::put(s, 'S');
@@ -83,10 +84,11 @@ void sectioned_test() {
     const auto& f = format<CSectionedGraph>();
     LO6RS_TEST_CHECK(f.m_pGraphEnvelopeWrite && f.m_pGraphEnvelopeRead);
     const auto plan = lo6rs::serialization::detail::graph_plan(f, {});
-    LO6RS_TEST_CHECK(plan.m_envelope == lo6rs::serialization::detail::GraphEnvelope::FORMAT_RECORDS &&
-          plan.stagedBodies());
+    LO6RS_TEST_CHECK(plan.m_envelope ==
+                         lo6rs::serialization::detail::GraphEnvelope::FORMAT_RECORDS &&
+                     plan.stagedBodies());
     LO6RS_TEST_CHECK(plan.m_identity == ObjectIdentityEncoding::FORMAT_DEFINED &&
-          plan.budgetsExplicitTableIds());
+                     plan.budgetsExplicitTableIds());
     std::string expected;
     for (int ch :
          {0x53, 0x02, 0x03, 0x16, 0x01, 0x01, 0x03, 0x0b, 0x02, 0x02, 0xa7, 0x02, 0xa7, 0x01, 0x45})
@@ -120,7 +122,8 @@ void sectioned_test() {
         LO6RS_TEST_THROWS(write_graph(wrong_format, graph, format<CBinary>()));
         LO6RS_TEST_CHECK(graph.identity(0) == "record/1" && graph.identity(1) == "record/2");
         auto& a = dynamic_cast<CSectionNode&>(graph.root());
-        LO6RS_TEST_CHECK(a.m_value == 11 && a.m_pNext->m_value == 22 && a.m_pAlias == a.m_pNext.get());
+        LO6RS_TEST_CHECK(a.m_value == 11 && a.m_pNext->m_value == 22 &&
+                         a.m_pAlias == a.m_pNext.get());
         LO6RS_TEST_CHECK(a.m_pNext->m_pNext.get() == &a && a.m_pNext->m_pAlias == &a);
         std::ostringstream roundtrip;
         write_graph(roundtrip, graph, f);

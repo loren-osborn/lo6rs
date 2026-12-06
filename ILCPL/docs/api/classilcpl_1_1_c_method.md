@@ -6,33 +6,33 @@
 
 Kind: class
 
-Source: [`include/ilcpl/native_objects.hpp:109`](../../include/ilcpl/native_objects.hpp#L109)
+Source: [`include/ilcpl/native_objects.hpp:112`](../../include/ilcpl/native_objects.hpp#L112)
 
 An explicitly registered C++ member function.
 A receiver is checked before argument conversion; const views cannot invoke mutable methods.
 
 ## Members
 
-<a name="classilcpl_1_1_c_method_1a137718d8f0718e3adb29ff22d4598619"></a>
+<a name="classilcpl_1_1_c_method_1a80abede39ecc083b935060ed6fcf2f5b"></a>
 
 ### bind
 
 ```cpp
-template <auto Method, ReturnLifetime Lifetime = ReturnLifetime::none>
-static CMethod ilcpl::CMethod::bind(TypeCatalog &catalog)
+template <auto Method, ReturnLifetime Lifetime = ReturnLifetime::NONE>
+static CMethod ilcpl::CMethod::bind(CTypeCatalog &catalog)
 ```
 
-Source: [`include/ilcpl/native_objects.hpp:112`](../../include/ilcpl/native_objects.hpp#L112)
+Source: [`include/ilcpl/native_objects.hpp:115`](../../include/ilcpl/native_objects.hpp#L115)
 
-<a name="classilcpl_1_1_c_method_1a3d6f30d18bc61149fb6ace59ac348715"></a>
+<a name="classilcpl_1_1_c_method_1a420c75807b67cabcf7ce0c83d90321fa"></a>
 
-### receiver\_type
+### receiverType
 
 ```cpp
-const CNativeType & ilcpl::CMethod::receiver_type() const noexcept
+const CNativeType & ilcpl::CMethod::receiverType() const noexcept
 ```
 
-Source: [`include/ilcpl/native_objects.hpp:119`](../../include/ilcpl/native_objects.hpp#L119)
+Source: [`include/ilcpl/native_objects.hpp:122`](../../include/ilcpl/native_objects.hpp#L122)
 
 <a name="classilcpl_1_1_c_method_1acdb34041f6e4fca17b5bc1151055ff6c"></a>
 
@@ -42,34 +42,34 @@ Source: [`include/ilcpl/native_objects.hpp:119`](../../include/ilcpl/native_obje
 const CFunctionSignature & ilcpl::CMethod::signature() const noexcept
 ```
 
-Source: [`include/ilcpl/native_objects.hpp:122`](../../include/ilcpl/native_objects.hpp#L122)
-
-<a name="classilcpl_1_1_c_method_1a0cc3a33caa06b6474136dd240e44100a"></a>
-
-### assess\_receiver
-
-```cpp
-ArgumentMatch ilcpl::CMethod::assess_receiver(const ObjectHandle &receiver) const
-```
-
 Source: [`include/ilcpl/native_objects.hpp:125`](../../include/ilcpl/native_objects.hpp#L125)
 
-<a name="classilcpl_1_1_c_method_1a5752b9b9d3006eedb63bb35c778cfa8e"></a>
+<a name="classilcpl_1_1_c_method_1a5afa1acb5481a648af8ea59afc927630"></a>
 
-### assess\_argument
+### assessReceiver
 
 ```cpp
-ArgumentMatch ilcpl::CMethod::assess_argument(std::size_t index, const BoundaryValue &value, ConversionPolicy policy={}) const
+CArgumentMatch ilcpl::CMethod::assessReceiver(const CObjectHandle &receiver) const
 ```
 
 Source: [`include/ilcpl/native_objects.hpp:128`](../../include/ilcpl/native_objects.hpp#L128)
 
-<a name="classilcpl_1_1_c_method_1a10abc9f0feeee1fe2247962799af04ba"></a>
+<a name="classilcpl_1_1_c_method_1ab4c5553017d6ac0da057a895a7e91d80"></a>
+
+### assessArgument
+
+```cpp
+CArgumentMatch ilcpl::CMethod::assessArgument(std::size_t index, const BoundaryValue &value, CConversionPolicy policy={}) const
+```
+
+Source: [`include/ilcpl/native_objects.hpp:131`](../../include/ilcpl/native_objects.hpp#L131)
+
+<a name="classilcpl_1_1_c_method_1ae8cbbce7cacf4964aad8f4e5c8bf85e3"></a>
 
 ### invoke
 
 ```cpp
-InvocationResult ilcpl::CMethod::invoke(ObjectRegistry &objects, const ObjectHandle &receiver, std::span< const BoundaryValue > arguments, ConversionPolicy policy={}, std::pmr::memory_resource *resource=std::pmr::get_default_resource()) const
+CInvocationResult ilcpl::CMethod::invoke(CObjectRegistry &objects, const CObjectHandle &receiver, std::span< const BoundaryValue > arguments, CConversionPolicy policy={}, std::pmr::memory_resource *resource_ptr=std::pmr::get_default_resource()) const
 ```
 
-Source: [`include/ilcpl/native_objects.hpp:133`](../../include/ilcpl/native_objects.hpp#L133)
+Source: [`include/ilcpl/native_objects.hpp:136`](../../include/ilcpl/native_objects.hpp#L136)

@@ -6,37 +6,37 @@
 
 Kind: struct
 
-Source: [`include/ilcpl/native_function.hpp:17`](../../include/ilcpl/native_function.hpp#L17)
+Source: [`include/ilcpl/function_signature.hpp:13`](../../include/ilcpl/function_signature.hpp#L13)
 
 
 ## Members
 
-<a name="structilcpl_1_1_c_function_signature_1a87133b105e332626e74bc0bf6b64030b"></a>
+<a name="structilcpl_1_1_c_function_signature_1a594623e3a96e025f29bbf51e7104bf39"></a>
 
-### return\_type
-
-```cpp
-const CNativeType* ilcpl::CFunctionSignature::return_type
-```
-
-Source: [`include/ilcpl/native_function.hpp:18`](../../include/ilcpl/native_function.hpp#L18)
-
-<a name="structilcpl_1_1_c_function_signature_1a106381e653c3689bf70d1c74cd3b8b31"></a>
-
-### parameters
+### m\_pReturnType
 
 ```cpp
-std::span<const CParameter> ilcpl::CFunctionSignature::parameters
+const CNativeType* ilcpl::CFunctionSignature::m_pReturnType
 ```
 
-Source: [`include/ilcpl/native_function.hpp:19`](../../include/ilcpl/native_function.hpp#L19)
+Source: [`include/ilcpl/function_signature.hpp:14`](../../include/ilcpl/function_signature.hpp#L14)
 
-<a name="structilcpl_1_1_c_function_signature_1a3bfe7456894ce4ef316cfd282bbb8550"></a>
+<a name="structilcpl_1_1_c_function_signature_1a30a7f76ddc34e87dda57c7563b77ab53"></a>
 
-### is\_noexcept
+### m\_parameters
 
 ```cpp
-bool ilcpl::CFunctionSignature::is_noexcept
+std::span<const CParameter> ilcpl::CFunctionSignature::m_parameters
 ```
 
-Source: [`include/ilcpl/native_function.hpp:20`](../../include/ilcpl/native_function.hpp#L20)
+Source: [`include/ilcpl/function_signature.hpp:15`](../../include/ilcpl/function_signature.hpp#L15)
+
+<a name="structilcpl_1_1_c_function_signature_1aaaf716e4a35b05bbe2d32a8fc6451871"></a>
+
+### m\_bIsNoexcept
+
+```cpp
+bool ilcpl::CFunctionSignature::m_bIsNoexcept
+```
+
+Source: [`include/ilcpl/function_signature.hpp:16`](../../include/ilcpl/function_signature.hpp#L16)

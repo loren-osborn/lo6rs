@@ -18,15 +18,17 @@ inline std::uint32_t flags(const CBinaryConfiguration& f, DocumentMode mode, con
                            bool has_dynamic_vocabulary_bool) {
     const bool graph_bool = mode == DocumentMode::GRAPH;
     // Stable bit assignments within revision 1. Evolution policy is reader-local.
-    return static_cast<std::uint32_t>(f.m_strings) | (static_cast<std::uint32_t>(f.m_indices) << 3) |
+    return static_cast<std::uint32_t>(f.m_strings) |
+           (static_cast<std::uint32_t>(f.m_indices) << 3) |
            (static_cast<std::uint32_t>(f.m_schemas) << 4) |
            (static_cast<std::uint32_t>(f.m_framing) << 6) | (graph_bool ? GRAPH_FLAG : 0u) |
            (has_dynamic_vocabulary_bool ? DYNAMIC_VOCABULARY_FLAG : 0u) |
            (static_cast<std::uint32_t>(f.m_collectionCounts) << 9) |
            (static_cast<std::uint32_t>(f.m_integers) << 10) |
            (static_cast<std::uint32_t>(f.m_references) << 11) |
-           (graph_bool && c.m_objectIdentity == ObjectIdentityEncoding::ADDRESS32 ? ADDRESS_IDENTITY_FLAG
-                                                                            : 0u) |
+           (graph_bool && c.m_objectIdentity == ObjectIdentityEncoding::ADDRESS32
+                ? ADDRESS_IDENTITY_FLAG
+                : 0u) |
            (c.m_bLegacyResourceNameDomain ? LEGACY_RESOURCE_FLAG : 0u) |
            (static_cast<std::uint32_t>(f.m_stringOffsets) << 14) |
            (static_cast<std::uint32_t>(f.representation(BinaryStringRole::CLASS_NAME)) << 15) |
@@ -63,7 +65,8 @@ struct CDocumentTransport {
                 throw CError("configured binary document byte budget exceeded");
             total += sections[slot].size();
         }
-        CStreamBinaryHeader header{m_configuration.m_magic, m_configuration.m_revision, flags, std::move(offsets), total};
+        CStreamBinaryHeader header{m_configuration.m_magic, m_configuration.m_revision, flags,
+                                   std::move(offsets), total};
         // Stage and check the header before touching the destination, just like
         // the object payload. The component cannot overrun its declared extent.
         std::stringbuf header_buffer;
@@ -86,7 +89,7 @@ struct CDocumentTransport {
     /// Validate the entire directory before consuming any section payload.
     /// Inspection discards the object section without constructing native objects.
     CParsedSections read(std::istream& in, std::size_t max_bytes, std::optional<DocumentMode> mode,
-                        std::uint32_t expected_flags) const {
+                         std::uint32_t expected_flags) const {
         const bool inspect_bool = !mode;
         const bool allow_empty_objects_bool = inspect_bool || mode == DocumentMode::FOREST;
         if (m_configuration.m_magic.empty())

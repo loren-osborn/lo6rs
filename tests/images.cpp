@@ -2,20 +2,20 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define LO6RS_TEST_THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                     \
     do {                                                                                           \
-        bool caught_bool = false;                                                                       \
+        bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught_bool = true;                                                                         \
+            caught_bool = true;                                                                    \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught_bool);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
 struct CPicture : CObject {
     CImage m_image;
@@ -31,12 +31,14 @@ int main() {
         const std::array<std::uint8_t, 14> padded{1, 2, 3, 4, 5, 6, 99, 98, 7, 8, 9, 10, 11, 12};
         auto rgb = CImage::fromRows(2, 2, PixelFormat::RGB8, padded, 8);
         LO6RS_TEST_CHECK(rgb.m_pixels.m_bytes ==
-              memory::Vector<std::uint8_t>({1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12}));
+                         memory::Vector<std::uint8_t>({1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12}));
         LO6RS_TEST_CHECK(rgb.rowBytes() == 6 && rgb.packedSize() == 12);
         LO6RS_TEST_THROWS(CImage::fromRows(2, 2, PixelFormat::RGB8, padded, 5));
-        LO6RS_TEST_THROWS(CImage::fromRows(2, 2, PixelFormat::RGB8, std::span(padded).first(13), 8));
+        LO6RS_TEST_THROWS(
+            CImage::fromRows(2, 2, PixelFormat::RGB8, std::span(padded).first(13), 8));
         LO6RS_TEST_THROWS(CImage::fromRows(2, 2, PixelFormat::RGB8, padded, SIZE_MAX));
-        LO6RS_TEST_THROWS(CImage::fromRows(UINT32_MAX, UINT32_MAX, PixelFormat::RGBA8, padded, SIZE_MAX));
+        LO6RS_TEST_THROWS(
+            CImage::fromRows(UINT32_MAX, UINT32_MAX, PixelFormat::RGBA8, padded, SIZE_MAX));
         LO6RS_TEST_THROWS(CImage::fromRows(0, 2, PixelFormat::RGBA8, padded, 0));
         CImage indexed{2, 1, PixelFormat::INDEXED8, {{0, 1}}, {{5, 6, 7, 255, 8, 9, 10, 100}}};
         indexed.validate();
@@ -54,7 +56,7 @@ int main() {
         LO6RS_TEST_THROWS(bad_rgb.validate());
         auto type_ptr = image_type();
         LO6RS_TEST_CHECK(type_ptr->kind() == TypeKind::IMAGE &&
-              memory::any_cast<CImage>(type_ptr->defaultValue()) == CImage{});
+                         memory::any_cast<CImage>(type_ptr->defaultValue()) == CImage{});
         LO6RS_TEST_CHECK(byte_buffer_type()->kind() == TypeKind::BLOB);
         CPicture picture;
         picture.m_image = rgb;

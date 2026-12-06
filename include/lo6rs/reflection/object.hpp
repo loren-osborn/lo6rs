@@ -25,16 +25,17 @@ public:
     CObject() = default;
     CObject(const CObject& other)
         : std::enable_shared_from_this<CObject>(),
-          m_pGeneric(other.m_pGeneric ? std::make_unique<serialization::CGenericData>(*other.m_pGeneric)
-                                  : nullptr),
+          m_pGeneric(other.m_pGeneric
+                         ? std::make_unique<serialization::CGenericData>(*other.m_pGeneric)
+                         : nullptr),
           m_pDynamic(other.copyDynamicData()) {}
     CObject(CObject&& other) noexcept
         : m_pGeneric(std::move(other.m_pGeneric)), m_pDynamic(std::move(other.m_pDynamic)) {}
     CObject& operator=(const CObject& other) {
         if (this != &other) {
-            auto next_generic_ptr = other.m_pGeneric
-                                    ? std::make_unique<serialization::CGenericData>(*other.m_pGeneric)
-                                    : nullptr;
+            auto next_generic_ptr =
+                other.m_pGeneric ? std::make_unique<serialization::CGenericData>(*other.m_pGeneric)
+                                 : nullptr;
             auto next_dynamic_ptr = other.copyDynamicData();
             m_pGeneric = std::move(next_generic_ptr);
             m_pDynamic = std::move(next_dynamic_ptr);
@@ -50,7 +51,7 @@ public:
     }
     std::span<const CDynamicProperty> dynamicProperties() const noexcept {
         return m_pDynamic ? std::span<const CDynamicProperty>(m_pDynamic->entries())
-                        : std::span<const CDynamicProperty>{};
+                          : std::span<const CDynamicProperty>{};
     }
     const CDynamicProperty& dynamicProperty(std::string_view key) const {
         if (!m_pDynamic)
@@ -68,8 +69,7 @@ public:
         m_pDynamic = std::move(data_ptr);
     }
     void setDynamicProperties(CDynamicPropertyBag next);
-    void addDynamicProperty(std::string_view key, std::string_view tag,
-                              const memory::any& value) {
+    void addDynamicProperty(std::string_view key, std::string_view tag, const memory::any& value) {
         auto next = dynamicSnapshot();
         next.add(key, tag, value);
         setDynamicProperties(std::move(next));

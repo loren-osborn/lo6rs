@@ -56,7 +56,8 @@ struct CLuaEngine::CImpl {
         if (m_thread != std::this_thread::get_id())
             throw std::logic_error("Lua engine used on another thread");
     }
-    template <class Box, class Token> void pushToken(lua_State* s_ptr, const char* type_ptr, Token token) {
+    template <class Box, class Token>
+    void pushToken(lua_State* s_ptr, const char* type_ptr, Token token) {
         auto* box_ptr = lua_newuserdatauv(s_ptr, sizeof(Box), 0);
         new (box_ptr) Box{this, token};
         luaL_setmetatable(s_ptr, type_ptr);
@@ -169,7 +170,8 @@ struct CLuaEngine::CImpl {
     CValue dispatch(lua_State* s_ptr) {
         auto op = read_string(s_ptr, 1);
         if (op == "host")
-            return m_hostCallables.invoke(read_string(s_ptr, 2), [&] { return arguments(s_ptr, 3); });
+            return m_hostCallables.invoke(read_string(s_ptr, 2),
+                                          [&] { return arguments(s_ptr, 3); });
         if (op == "equal") {
             auto a = read(s_ptr, 2), b = read(s_ptr, 3);
             if (auto t_ptr = std::get_if<CObjectToken>(&a)) {
@@ -264,7 +266,8 @@ struct CLuaEngine::CImpl {
         std::weak_ptr<CImpl> m_pOwner;
         int m_ref = LUA_NOREF;
         ~CRoot() {
-            if (auto p_ptr = m_pOwner.lock(); p_ptr && p_ptr->m_thread == std::this_thread::get_id())
+            if (auto p_ptr = m_pOwner.lock();
+                p_ptr && p_ptr->m_thread == std::this_thread::get_id())
                 luaL_unref(p_ptr->m_pState, LUA_REGISTRYINDEX, m_ref);
         }
     };

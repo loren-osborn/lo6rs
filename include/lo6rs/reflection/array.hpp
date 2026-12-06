@@ -34,7 +34,7 @@ public:
         }
     }
     void visitResourceReferences(const void* p_ptr,
-                                   const ResourceReferenceVisitor& visit) const override {
+                                 const ResourceReferenceVisitor& visit) const override {
         for (std::size_t i = 0; i < elementCount(p_ptr); ++i)
             m_pElement->visitResourceReferences(elementAddress(p_ptr, i), visit);
     }
@@ -107,7 +107,7 @@ public:
         serialization::detail::sequence_end(s, f, c);
     }
     Storage nativeReadDefault(std::istream& s, const serialization::CFormat& f,
-                                const serialization::CContext& c) const {
+                              const serialization::CContext& c) const {
         auto child = c.sequenceElement();
         if (N > c.m_maxCollection)
             throw serialization::CError("array size mismatch");
@@ -125,7 +125,7 @@ public:
         return nativeCompose(values);
     }
     memory::any readDefault(std::istream& s, const serialization::CFormat& f,
-                             const serialization::CContext& c) const override {
+                            const serialization::CContext& c) const override {
         if constexpr (std::is_copy_constructible_v<T>)
             return nativeReadDefault(s, f, c);
         else {
@@ -134,7 +134,7 @@ public:
         }
     }
     memory::any readValue(std::istream& s, const void*, const serialization::CFormat& f,
-                           const serialization::CContext& c) const override {
+                          const serialization::CContext& c) const override {
         return readDefault(s, f, c);
     }
     void restoreValue(void* p_ptr, const memory::any& value) const override {

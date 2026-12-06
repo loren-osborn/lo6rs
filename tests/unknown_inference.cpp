@@ -2,20 +2,20 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define LO6RS_TEST_THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                     \
     do {                                                                                           \
-        bool caught_bool = false;                                                                       \
+        bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
-        } catch (const CError&) {                                                                   \
-            caught_bool = true;                                                                         \
+        } catch (const CError&) {                                                                  \
+            caught_bool = true;                                                                    \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught_bool);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
 struct CBehavior : CObject {
     int m_rank = 1;
@@ -47,20 +47,23 @@ struct CWorld : CObject {
 };
 LO6RS_REGISTER_UNKNOWN(CBehavior, CUnknownBehavior)
 LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(COther, CUnknownOther, "UnknownOther", "Unknown Other")
-LO6RS_BEGIN_CLASS_NAMED(CBehavior, "Behavior", "Behavior") LO6RS_PROPERTY_NAMED(m_rank, "rank", "Rank", integer_type<int>());
+LO6RS_BEGIN_CLASS_NAMED(CBehavior, "Behavior", "Behavior")
+LO6RS_PROPERTY_NAMED(m_rank, "rank", "Rank", integer_type<int>());
 LO6RS_PROPERTY_NAMED(m_pPeer, "peer", "Peer", weak_object_type<CBehavior>());
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS_NAMED(CUnknownBehavior, "UnknownBehavior", "Unknown Behavior")
 LO6RS_END_CLASS()
-LO6RS_BEGIN_CLASS_NAMED(CFuture, "Future", "Future Known") LO6RS_PROPERTY_NAMED(m_extra, "extra", "Extra", string_type());
+LO6RS_BEGIN_CLASS_NAMED(CFuture, "Future", "Future Known")
+LO6RS_PROPERTY_NAMED(m_extra, "extra", "Extra", string_type());
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS_NAMED(COther, "Other", "Other")
 LO6RS_END_CLASS()
-LO6RS_BEGIN_CLASS_NAMED(CWorld, "World", "World") LO6RS_PROPERTY_NAMED(m_pBroad, "broad", "Broad", shared_object_type<CObject>());
+LO6RS_BEGIN_CLASS_NAMED(CWorld, "World", "World")
+LO6RS_PROPERTY_NAMED(m_pBroad, "broad", "Broad", shared_object_type<CObject>());
 LO6RS_PROPERTY_NAMED(m_pSecond, "second", "Second", shared_object_type<CObject>());
 LO6RS_PROPERTY_NAMED(m_narrow, "narrow", "Narrow",
-               sequence_type<std::optional<std::shared_ptr<CBehavior>>>(
-                   optional_type(shared_object_type<CBehavior>())));
+                     sequence_type<std::optional<std::shared_ptr<CBehavior>>>(
+                         optional_type(shared_object_type<CBehavior>())));
 LO6RS_PROPERTY_NAMED(m_pIncompatible, "incompatible", "Incompatible", shared_object_type<COther>());
 LO6RS_END_CLASS()
 int main() {
@@ -122,7 +125,8 @@ int main() {
         auto population_graph = read_graph(population_in, format<CLegacyText>(), c);
         auto& population_world = dynamic_cast<CWorld&>(population_graph.root());
         auto second_ptr = std::dynamic_pointer_cast<CUnknownBehavior>(population_world.m_pSecond);
-        LO6RS_TEST_CHECK(second_ptr && second_ptr->m_rank == 9 && second_ptr != population_world.m_pBroad);
+        LO6RS_TEST_CHECK(second_ptr && second_ptr->m_rank == 9 &&
+                         second_ptr != population_world.m_pBroad);
         LO6RS_TEST_CHECK(second_ptr->genericProperties().size() == 1);
         std::ostringstream population_out;
         write_graph(population_out, population_graph, format<CLegacyText>(), c);
@@ -186,8 +190,9 @@ int main() {
         auto addressed_graph = read_graph(addressed_in, format<CLegacyText>(), address_context);
         auto& addressed_world = dynamic_cast<CWorld&>(addressed_graph.root());
         LO6RS_TEST_CHECK(addressed_graph.identity(3) == "77");
-        LO6RS_TEST_CHECK(dynamic_cast<CUnknownBehavior&>(*addressed_world.m_pSecond).m_pPeer.lock() ==
-              addressed_graph.sharedAt(3));
+        LO6RS_TEST_CHECK(
+            dynamic_cast<CUnknownBehavior&>(*addressed_world.m_pSecond).m_pPeer.lock() ==
+            addressed_graph.sharedAt(3));
         // A root hint is a lower bound on the entire unresolved population.
         const std::string rooted = R"({
   "Classes" = [2;"Future Unknown";"Future Unknown";];
@@ -198,7 +203,7 @@ int main() {
         std::istringstream rooted_in(rooted);
         auto rooted_graph = read_graph(rooted_in, format<CLegacyText>(), root_context);
         LO6RS_TEST_CHECK(dynamic_cast<CUnknownBehavior&>(rooted_graph.root()).m_pPeer.lock() ==
-              rooted_graph.sharedAt(1));
+                         rooted_graph.sharedAt(1));
         std::cout << "unknown type inference PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

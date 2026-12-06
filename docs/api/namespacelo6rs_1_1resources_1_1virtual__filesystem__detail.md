@@ -11,12 +11,12 @@ Source: [`include/lo6rs/virtual_filesystem.hpp:31`](../../include/lo6rs/virtual_
 
 ## Members
 
-<a name="namespacelo6rs_1_1resources_1_1virtual__filesystem__detail_1a4e2d204a71dd2b51e57d2496100053d9"></a>
+<a name="namespacelo6rs_1_1resources_1_1virtual__filesystem__detail_1ad1490da016806693372c5459bea904c6"></a>
 
 ### validate\_path
 
 ```cpp
-void lo6rs::resources::virtual_filesystem_detail::validate_path(std::string_view path, bool allow_root=false)
+void lo6rs::resources::virtual_filesystem_detail::validate_path(std::string_view path, bool allow_root_bool=false)
 ```
 
 Source: [`include/lo6rs/virtual_filesystem.hpp:32`](../../include/lo6rs/virtual_filesystem.hpp#L32)

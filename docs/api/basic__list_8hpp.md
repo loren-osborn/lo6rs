@@ -12,8 +12,8 @@ Static and dynamic resource identity, loading, retention and purge.
 
 ## Related declarations
 
-- Class: [`lo6rs::resources::BasicResourceList`](classlo6rs_1_1resources_1_1_basic_resource_list.md)
-- Class: [`lo6rs::resources::BasicResourceList::Entry`](structlo6rs_1_1resources_1_1_basic_resource_list_1_1_entry.md)
-- Class: [`lo6rs::resources::BasicResourceList::PurgeScope`](structlo6rs_1_1resources_1_1_basic_resource_list_1_1_purge_scope.md)
+- Class: [`lo6rs::resources::CBasicResourceList`](classlo6rs_1_1resources_1_1_c_basic_resource_list.md)
+- Class: [`lo6rs::resources::CBasicResourceList::CEntry`](structlo6rs_1_1resources_1_1_c_basic_resource_list_1_1_c_entry.md)
+- Class: [`lo6rs::resources::CBasicResourceList::CPurgeScope`](structlo6rs_1_1resources_1_1_c_basic_resource_list_1_1_c_purge_scope.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::resources`](namespacelo6rs_1_1resources.md)

@@ -37,7 +37,7 @@ void inspect_object(CGame& game, CObject& object, std::istream& in, std::ostream
         for (const auto& field : session.fields())
             out << field.m_name.m_programmatic << " = " << session.text(field.m_name.m_programmatic)
                 << (field.m_presentation == PropertyPresentation::NON_EDITABLE ? " [non-editable]"
-                                                                             : "")
+                                                                               : "")
                 << '\n';
         for (auto& c : session.composites()) {
             out << c.m_name.m_programmatic << " =";
@@ -46,7 +46,8 @@ void inspect_object(CGame& game, CObject& object, std::istream& in, std::ostream
             out << '\n';
         }
         if (auto wall_ptr = dynamic_cast<CWall*>(&object)) {
-            out << "Prototype " << wall_ptr->m_wallType.name().m_programmatic << " (shared, read-only)\n";
+            out << "Prototype " << wall_ptr->m_wallType.name().m_programmatic
+                << " (shared, read-only)\n";
             prototype(*wall_ptr->m_wallType);
             out << "Wall type choices:";
             for (auto index : wall_types().ids())
@@ -54,7 +55,8 @@ void inspect_object(CGame& game, CObject& object, std::istream& in, std::ostream
             out << '\n';
         }
         if (auto c_ptr = dynamic_cast<CCreature*>(&object)) {
-            out << "Prototype " << c_ptr->m_livingType.name().m_programmatic << " (shared, read-only)\n";
+            out << "Prototype " << c_ptr->m_livingType.name().m_programmatic
+                << " (shared, read-only)\n";
             prototype(*c_ptr->m_livingType);
             out << "Living type choices:";
             for (auto index : living_types().ids())

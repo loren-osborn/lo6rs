@@ -98,8 +98,8 @@ inline void write_inline_graph(std::ostream& s, const CObject& root, const CForm
         return std::nullopt;
     };
     c.m_writeOpaqueGraphReference = [&](std::ostream& out, const CInlineGraphReference& ref,
-                                         std::string_view spelling, bool has_separator_bool,
-                                         const CContext& child) {
+                                        std::string_view spelling, bool has_separator_bool,
+                                        const CContext& child) {
         auto it = by_id.find(ref.m_identity);
         if (!original_ptr || it == by_id.end() ||
             inline_class_name(*it->second, f, child, true) != ref.m_name)

@@ -12,9 +12,9 @@ Engine-neutral trusted runtime declaration protocol and publication.
 
 ## Related declarations
 
-- Class: [`lo6rs::scripting::ClassDeclarations`](classlo6rs_1_1scripting_1_1_class_declarations.md)
-- Class: [`lo6rs::scripting::ClassDeclarations::ClassRecord`](structlo6rs_1_1scripting_1_1_class_declarations_1_1_class_record.md)
-- Class: [`lo6rs::scripting::ClassDeclarations::PropertyRecord`](structlo6rs_1_1scripting_1_1_class_declarations_1_1_property_record.md)
-- Class: [`lo6rs::scripting::ClassDeclarations::MethodRecord`](structlo6rs_1_1scripting_1_1_class_declarations_1_1_method_record.md)
+- Class: [`lo6rs::scripting::CClassDeclarations`](classlo6rs_1_1scripting_1_1_c_class_declarations.md)
+- Class: [`lo6rs::scripting::CClassDeclarations::CClassRecord`](structlo6rs_1_1scripting_1_1_c_class_declarations_1_1_c_class_record.md)
+- Class: [`lo6rs::scripting::CClassDeclarations::CPropertyRecord`](structlo6rs_1_1scripting_1_1_c_class_declarations_1_1_c_property_record.md)
+- Class: [`lo6rs::scripting::CClassDeclarations::CMethodRecord`](structlo6rs_1_1scripting_1_1_c_class_declarations_1_1_c_method_record.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::scripting`](namespacelo6rs_1_1scripting.md)

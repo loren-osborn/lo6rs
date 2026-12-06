@@ -2,20 +2,20 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define LO6RS_TEST_THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                     \
     do {                                                                                           \
-        bool caught_bool = false;                                                                       \
+        bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
-        } catch (const CError&) {                                                                   \
-            caught_bool = true;                                                                         \
+        } catch (const CError&) {                                                                  \
+            caught_bool = true;                                                                    \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught_bool);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
 struct CTestNode : CObject {
     std::shared_ptr<CTestNode> m_pChild, m_pAlias;
@@ -64,23 +64,24 @@ int main() {
             auto graph = read_graph(s, *f_ptr, c);
             auto& r = dynamic_cast<CTestNode&>(graph.root());
             LO6RS_TEST_CHECK(r.m_pChild && r.m_pAlias == r.m_pChild && r.m_pRaw == &r &&
-                  r.m_pChild->m_pParent.lock().get() == &r && r.m_pChild->m_pRaw == &r);
+                             r.m_pChild->m_pParent.lock().get() == &r && r.m_pChild->m_pRaw == &r);
             LO6RS_TEST_CHECK(dynamic_cast<CFuture&>(*r.m_pChild).m_extra == 42);
             LO6RS_TEST_CHECK(graph.size() == 2 && graph.identity(0) != graph.identity(1));
             serialization::detail::CAddressIdentity32 expected;
             LO6RS_TEST_CHECK(graph.identity(0) ==
-                  std::to_string(expected.assign(
-                      reinterpret_cast<std::uintptr_t>(static_cast<CObject*>(root_ptr.get())))));
+                             std::to_string(expected.assign(reinterpret_cast<std::uintptr_t>(
+                                 static_cast<CObject*>(root_ptr.get())))));
             LO6RS_TEST_CHECK(graph.identity(1) ==
-                  std::to_string(expected.assign(
-                      reinterpret_cast<std::uintptr_t>(static_cast<CObject*>(child_ptr.get())))));
+                             std::to_string(expected.assign(reinterpret_cast<std::uintptr_t>(
+                                 static_cast<CObject*>(child_ptr.get())))));
             std::stringstream again;
             write_graph(again, graph, *f_ptr, c);
             LO6RS_TEST_CHECK(again.str() == bytes);
             std::stringstream concat;
             write_graph(concat, *root_ptr, *f_ptr, c);
             write_graph(concat, *root_ptr, *f_ptr, c);
-            LO6RS_TEST_CHECK(read_graph(concat, *f_ptr, c).size() == 2 && read_graph(concat, *f_ptr, c).size() == 2);
+            LO6RS_TEST_CHECK(read_graph(concat, *f_ptr, c).size() == 2 &&
+                             read_graph(concat, *f_ptr, c).size() == 2);
             if (f_ptr == &format<CLegacyText>()) {
                 auto unknown = bytes;
                 unknown.replace(unknown.find("Future Address Node"), 19,
@@ -90,8 +91,9 @@ int main() {
                 std::istringstream u(unknown);
                 auto g = read_graph(u, *f_ptr, preserve);
                 auto& n = dynamic_cast<CTestNode&>(g.root());
-                LO6RS_TEST_CHECK(dynamic_cast<CUnknownNode*>(n.m_pChild.get()) && n.m_pChild == n.m_pAlias &&
-                      n.m_pChild->m_pParent.lock().get() == &n);
+                LO6RS_TEST_CHECK(dynamic_cast<CUnknownNode*>(n.m_pChild.get()) &&
+                                 n.m_pChild == n.m_pAlias &&
+                                 n.m_pChild->m_pParent.lock().get() == &n);
                 std::stringstream round;
                 write_graph(round, g, *f_ptr, preserve);
                 LO6RS_TEST_CHECK(round.str() == unknown);
@@ -145,8 +147,8 @@ int main() {
         for (std::size_t i = 0; i < g.size(); ++i)
             LO6RS_TEST_CHECK(extended_graph.identity(i) == g.identity(i));
         LO6RS_TEST_CHECK(extended_graph.identity(3) != g.identity(0) &&
-              extended_graph.identity(3) != g.identity(1) &&
-              extended_graph.identity(3) != g.identity(2));
+                         extended_graph.identity(3) != g.identity(1) &&
+                         extended_graph.identity(3) != g.identity(2));
         // Replacing an actual reference with an unbound nonzero token is rejected.
         auto invalid_ref = opaque;
         auto raw = invalid_ref.find("\"Raw\" = ");
@@ -171,7 +173,7 @@ int main() {
         std::stringstream null;
         CCodec<CTestNode*, CBinary>::write(null, nullptr, bound);
         LO6RS_TEST_CHECK(null.str() == std::string(4, '\0') &&
-              CCodec<CTestNode*, CBinary>::read(null, bound) == nullptr);
+                         CCodec<CTestNode*, CBinary>::read(null, bound) == nullptr);
         for (auto bad_ptr : {"0", "01", "4294967296", "-1", "x"}) {
             CContext invalid = c;
             invalid.bind(bad_ptr, *root_ptr);

@@ -3,7 +3,7 @@
 
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
@@ -69,7 +69,8 @@ int main() try {
     auto forest = read_tree_section_strict(input, bytes.size(), f, document_context());
     LO6RS_TEST_CHECK(forest.size() == 2 && input.rdbuf()->sgetc() == '!');
     auto& copy = dynamic_cast<CTestNode&>(*forest[0]);
-    LO6RS_TEST_CHECK(copy.m_value == 7 && copy.m_pChild && copy.m_pChild->m_value == 8 && !copy.m_pOther);
+    LO6RS_TEST_CHECK(copy.m_value == 7 && copy.m_pChild && copy.m_pChild->m_value == 8 &&
+                     !copy.m_pOther);
     LO6RS_TEST_CHECK(!copy.m_pChild->m_pChild && !copy.m_pChild->m_pOther);
     LO6RS_TEST_CHECK(dynamic_cast<CTestNode&>(*forest[1]).m_value == 9);
     auto bad = bytes;

@@ -25,8 +25,8 @@ void retained_callable_lifetime() {
         {
             auto root = engine.retainGlobalCallable("rootProbe");
             LO6RS_TEST_CHECK(std::get<double>(root({})) == 11);
-            LO6RS_TEST_CHECK(std::get<double>(engine.evaluate("__lo6rs_call_retained(4,['array',[]])[1]")) ==
-                  11);
+            LO6RS_TEST_CHECK(std::get<double>(engine.evaluate(
+                                 "__lo6rs_call_retained(4,['array',[]])[1]")) == 11);
         }
         // IDs 1, 2 (failed capture of missing), 3 (throwing), 4 (probe).
         LO6RS_TEST_THROWS(engine.evaluate("__lo6rs_call_retained(4,['array',[]])[1]"));
@@ -41,7 +41,8 @@ void retained_callable_lifetime() {
             LO6RS_TEST_CHECK(std::get<double>(engine.evaluate("finalized")) == 0);
             LO6RS_TEST_CHECK(std::get<double>(root({})) == 7);
         }
-        LO6RS_TEST_CHECK(std::get<double>(engine.evaluate("Duktape.gc(); Duktape.gc(); finalized")) == 1);
+        LO6RS_TEST_CHECK(
+            std::get<double>(engine.evaluate("Duktape.gc(); Duktape.gc(); finalized")) == 1);
 #endif
     }
     LO6RS_TEST_THROWS(retained({1.0}));
@@ -60,10 +61,11 @@ void host_callable_state() {
     LO6RS_TEST_THROWS(js.bindHostCallable("counter", [](const Array&) -> CValue { return {}; }));
     LO6RS_TEST_CHECK(std::get<double>(js.evaluate("lo6rsHost.call('counter')")) == 3);
     LO6RS_TEST_THROWS(js.bindHostCallable("empty", {}));
-    LO6RS_TEST_THROWS(js.bindHostCallable("__lo6rs_private", [](const Array&) -> CValue { return {}; }));
+    LO6RS_TEST_THROWS(
+        js.bindHostCallable("__lo6rs_private", [](const Array&) -> CValue { return {}; }));
     LO6RS_TEST_THROWS(js.evaluate("lo6rsHost.call('missing')"));
     js.bindHostCallable("echo", [](const Array& args) -> CValue { return args; });
     LO6RS_TEST_CHECK(std::get<bool>(js.evaluate("var r=lo6rsHost.call('echo',null,true,3,'x',[4]); "
-                                     "r.length===5 && r[0]===null && r[1]===true && "
-                                     "r[2]===3 && r[3]==='x' && r[4][0]===4")));
+                                                "r.length===5 && r[0]===null && r[1]===true && "
+                                                "r[2]===3 && r[3]==='x' && r[4][0]===4")));
 }

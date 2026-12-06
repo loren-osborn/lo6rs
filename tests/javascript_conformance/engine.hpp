@@ -28,7 +28,8 @@ class CTestEngine : public CNodeEngine {
     static CRealm fresh() {
         napi_value global_ptr{}, pair_ptr{};
         node_check(napi_get_global(g_pTestEnv, &global_ptr));
-        node_check(napi_call_function(g_pTestEnv, global_ptr, g_pRealmFactory, 0, nullptr, &pair_ptr));
+        node_check(
+            napi_call_function(g_pTestEnv, global_ptr, g_pRealmFactory, 0, nullptr, &pair_ptr));
         CRealm r{};
         node_check(napi_get_element(g_pTestEnv, pair_ptr, 0, &r.m_pGlobal));
         node_check(napi_get_element(g_pTestEnv, pair_ptr, 1, &r.m_pEvaluator));
@@ -45,18 +46,18 @@ public:
 using CTestEngine = CDuktapeEngine;
 #endif
 
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define LO6RS_TEST_THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                     \
     do {                                                                                           \
-        bool caught_bool = false;                                                                       \
+        bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught_bool = true;                                                                         \
+            caught_bool = true;                                                                    \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught_bool);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)

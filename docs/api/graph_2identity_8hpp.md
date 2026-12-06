@@ -12,7 +12,7 @@ Document-local identity allocation and lookup, independent of object constructio
 
 ## Related declarations
 
-- Class: [`lo6rs::serialization::detail::AddressIdentity32`](classlo6rs_1_1serialization_1_1detail_1_1_address_identity32.md)
+- Class: [`lo6rs::serialization::detail::CAddressIdentity32`](classlo6rs_1_1serialization_1_1detail_1_1_c_address_identity32.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
 - Namespace: [`lo6rs::serialization::detail`](namespacelo6rs_1_1serialization_1_1detail.md)

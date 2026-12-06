@@ -2,20 +2,20 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define LO6RS_TEST_THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                     \
     do {                                                                                           \
-        bool caught_bool = false;                                                                       \
+        bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught_bool = true;                                                                         \
+            caught_bool = true;                                                                    \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught_bool);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
 class CObservedComponent final : public CNativeType<int> {
 public:
@@ -24,7 +24,7 @@ public:
     mutable bool m_bOriginalSources = true;
     memory::any copyValue(const void* source_ptr) const override {
         m_bOriginalSources = m_bOriginalSources && m_copies < m_expectedSources.size() &&
-                           source_ptr == m_expectedSources[m_copies];
+                             source_ptr == m_expectedSources[m_copies];
         ++m_copies;
         return CNativeType<int>::copyValue(source_ptr);
     }
@@ -47,9 +47,11 @@ LO6RS_END_CLASS()
 int main() {
     try {
         auto point_ptr = point_type(integer_type<int>(-100, 100, 5));
-        LO6RS_TEST_CHECK(memory::any_cast<CPoint2<int>>(point_ptr->defaultValue()) == CPoint2<int>{5, 5});
+        LO6RS_TEST_CHECK(memory::any_cast<CPoint2<int>>(point_ptr->defaultValue()) ==
+                         CPoint2<int>{5, 5});
         LO6RS_TEST_CHECK(point_ptr->elementType()->numericBounds()->m_maximum == 100);
-        LO6RS_TEST_CHECK(memory::any_cast<CPoint2<int>>(point_ptr->compose({-1, 2})) == CPoint2<int>{-1, 2});
+        LO6RS_TEST_CHECK(memory::any_cast<CPoint2<int>>(point_ptr->compose({-1, 2})) ==
+                         CPoint2<int>{-1, 2});
         LO6RS_TEST_THROWS(point_ptr->compose({1, 101}));
         LO6RS_TEST_THROWS(point_ptr->compose({1}));
         auto observed_ptr = memory::make_shared<CObservedComponent>();
@@ -64,13 +66,15 @@ int main() {
         LO6RS_TEST_CHECK(observed_ptr->m_copies == 2 && observed_ptr->m_bOriginalSources);
         LO6RS_TEST_THROWS(observed_point_ptr->elements(memory::any(42)));
         auto color_ptr = rgba8_type();
-        LO6RS_TEST_CHECK(memory::any_cast<CRgba8>(color_ptr->defaultValue()) == CRgba8{0, 0, 0, 255});
+        LO6RS_TEST_CHECK(memory::any_cast<CRgba8>(color_ptr->defaultValue()) ==
+                         CRgba8{0, 0, 0, 255});
         auto text_ptr = cstring_type(12, true);
         auto required_ptr = cstring_type(2, false);
         LO6RS_TEST_CHECK(text_ptr->nullable() && !required_ptr->nullable());
         LO6RS_TEST_CHECK(memory::any_cast<CString>(text_ptr->defaultValue()).c_str() == nullptr);
         LO6RS_TEST_CHECK(
-            std::string_view(memory::any_cast<CString>(required_ptr->defaultValue()).c_str()).empty());
+            std::string_view(memory::any_cast<CString>(required_ptr->defaultValue()).c_str())
+                .empty());
         LO6RS_TEST_CHECK(CString{} != CString(""));
         LO6RS_TEST_CHECK(CString(static_cast<const char*>(nullptr)) == CString{});
         LO6RS_TEST_THROWS(CString(std::string_view("a\0b", 3)));
@@ -88,7 +92,8 @@ int main() {
             auto tree_ptr = read_tree(bytes, *f_ptr);
             auto& other = dynamic_cast<CShape&>(*tree_ptr);
             LO6RS_TEST_CHECK(other.m_origin == s.m_origin && other.m_direction == s.m_direction &&
-                  other.m_outline == s.m_outline && other.m_color == s.m_color && other.m_label == s.m_label);
+                             other.m_outline == s.m_outline && other.m_color == s.m_color &&
+                             other.m_label == s.m_label);
             for (auto v : {CString{}, CString(""), CString("ab")}) {
                 std::ostringstream out;
                 text_ptr->write(out, &v, *f_ptr, {});
@@ -114,13 +119,15 @@ int main() {
         editor::CSession ed;
         ed.select(s);
         ed.editElement("origin", 1, 42);
-        LO6RS_TEST_CHECK(s.m_origin == CPoint2<int>{-3, 42} && ed.undo() && s.m_origin == CPoint2<int>{-3, 4});
+        LO6RS_TEST_CHECK(s.m_origin == CPoint2<int>{-3, 42} && ed.undo() &&
+                         s.m_origin == CPoint2<int>{-3, 4});
         ed.editPath("outline", {1, 0}, 9);
         LO6RS_TEST_CHECK(s.m_outline[1] == CPoint2<int>{9, 4} && ed.undo());
         ed.editElement("color", 3, std::uint8_t(128));
         LO6RS_TEST_CHECK(s.m_color.m_a == 128 && ed.undo() && s.m_color.m_a == 4);
         ed.edit("label", CString("new"));
-        LO6RS_TEST_CHECK(s.m_label == CString("new") && ed.undo() && s.m_label == CString("polygon"));
+        LO6RS_TEST_CHECK(s.m_label == CString("new") && ed.undo() &&
+                         s.m_label == CString("polygon"));
         LO6RS_TEST_THROWS(ed.editElement("origin", 0, 101));
         LO6RS_TEST_CHECK(s.m_origin == CPoint2<int>{-3, 4});
         scripting::CSession js;

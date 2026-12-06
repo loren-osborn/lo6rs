@@ -22,7 +22,8 @@ class CStaticEnumLabels {
     std::array<CEnumLabel<E>, N> m_entries;
 
 public:
-    consteval explicit CStaticEnumLabels(std::array<CEnumLabel<E>, N> entries) : m_entries(entries) {
+    consteval explicit CStaticEnumLabels(std::array<CEnumLabel<E>, N> entries)
+        : m_entries(entries) {
         static_assert(N != 0, "empty static enum labels");
         for (std::size_t i = 0; i < N; ++i) {
             const auto& a = m_entries[i];
@@ -30,7 +31,8 @@ public:
                 throw "empty static enum name";
             for (std::size_t j = 0; j < i; ++j) {
                 const auto& b = m_entries[j];
-                if (a.m_value == b.m_value || a.m_programmatic == b.m_programmatic || a.m_human == b.m_human)
+                if (a.m_value == b.m_value || a.m_programmatic == b.m_programmatic ||
+                    a.m_human == b.m_human)
                     throw "duplicate static enum label";
             }
         }
@@ -53,7 +55,8 @@ public:
                 return e.m_value;
         return std::nullopt;
     }
-    constexpr std::optional<std::string_view> name(E value, bool human_bool = false) const noexcept {
+    constexpr std::optional<std::string_view> name(E value,
+                                                   bool human_bool = false) const noexcept {
         for (auto& e : m_entries)
             if (e.m_value == value)
                 return human_bool ? e.m_human : e.m_programmatic;
@@ -64,6 +67,6 @@ public:
 
 // Capture the unqualified enumerator symbol without repeating its spelling.
 #define LO6RS_ENUM_LABEL(TYPE, MEMBER, HUMAN)                                                      \
-    ::lo6rs::CEnumLabel {                                                                           \
+    ::lo6rs::CEnumLabel {                                                                          \
         TYPE::MEMBER, #MEMBER, HUMAN                                                               \
     }

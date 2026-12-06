@@ -12,9 +12,9 @@ Reversible reflected edit targets and value snapshots.
 
 ## Related declarations
 
-- Class: [`lo6rs::editor::internal::GenericStructure`](structlo6rs_1_1editor_1_1internal_1_1_generic_structure.md)
-- Class: [`lo6rs::editor::internal::DynamicStructure`](structlo6rs_1_1editor_1_1internal_1_1_dynamic_structure.md)
-- Class: [`lo6rs::editor::internal::Change`](structlo6rs_1_1editor_1_1internal_1_1_change.md)
+- Class: [`lo6rs::editor::internal::CGenericStructure`](structlo6rs_1_1editor_1_1internal_1_1_c_generic_structure.md)
+- Class: [`lo6rs::editor::internal::CDynamicStructure`](structlo6rs_1_1editor_1_1internal_1_1_c_dynamic_structure.md)
+- Class: [`lo6rs::editor::internal::CChange`](structlo6rs_1_1editor_1_1internal_1_1_c_change.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::editor`](namespacelo6rs_1_1editor.md)
 - Namespace: [`lo6rs::editor::internal`](namespacelo6rs_1_1editor_1_1internal.md)

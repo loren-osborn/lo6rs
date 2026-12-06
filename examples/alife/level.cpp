@@ -45,7 +45,8 @@ std::vector<int> fertility(const CLevel& level) {
     return result;
 }
 Grid grid(const CLevel& level) {
-    require(level.m_width >= 8 && level.m_width <= 64 && level.m_height >= 8 && level.m_height <= 64,
+    require(level.m_width >= 8 && level.m_width <= 64 && level.m_height >= 8 &&
+                level.m_height <= 64,
             "invalid level dimensions");
     Grid result(static_cast<std::size_t>(level.m_width * level.m_height));
     std::unordered_set<const CFertilityZone*> zones;
@@ -58,7 +59,8 @@ Grid grid(const CLevel& level) {
             continue;
         }
         if (auto wall_ptr = dynamic_cast<CWall*>(t.get()))
-            require(wall_ptr->m_wallType && wall_ptr->m_hp > 0 && wall_ptr->m_hp <= wall_ptr->m_wallType->m_maxHp,
+            require(wall_ptr->m_wallType && wall_ptr->m_hp > 0 &&
+                        wall_ptr->m_hp <= wall_ptr->m_wallType->m_maxHp,
                     "invalid wall type or HP");
         auto& slot = result[cell(level, t->m_x, t->m_y)];
         require(!slot, "duplicate terrain cell");

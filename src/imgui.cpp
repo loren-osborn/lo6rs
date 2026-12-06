@@ -45,10 +45,11 @@ void CImGuiBackend::present(CSession& s) {
                 available_bool = false;
             }
             if (available_bool) {
-                if (ImGui::InputText(
-                        "##value", buffer.data(), buffer.size(),
-                        ImGuiInputTextFlags_EnterReturnsTrue |
-                            (s.editable(f.m_name.m_programmatic) ? 0 : ImGuiInputTextFlags_ReadOnly))) {
+                if (ImGui::InputText("##value", buffer.data(), buffer.size(),
+                                     ImGuiInputTextFlags_EnterReturnsTrue |
+                                         (s.editable(f.m_name.m_programmatic)
+                                              ? 0
+                                              : ImGuiInputTextFlags_ReadOnly))) {
                     try {
                         s.editText(f.m_name.m_programmatic, buffer.data());
                         m_status.clear();

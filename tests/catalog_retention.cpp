@@ -4,20 +4,20 @@
 
 using namespace lo6rs;
 using namespace lo6rs::resources;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define LO6RS_TEST_THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                     \
     do {                                                                                           \
-        bool caught_bool = false;                                                                       \
+        bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught_bool = true;                                                                         \
+            caught_bool = true;                                                                    \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught_bool);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
 
 struct CTextureTag {
@@ -157,7 +157,8 @@ int main() {
         LO6RS_TEST_CHECK(master.purge() == 0);
         LO6RS_TEST_THROWS(ModelRef(-1));
         LO6RS_TEST_THROWS(ModelRef(NM));
-        LO6RS_TEST_THROWS(model.append({"late", "Late"}, [] { return std::make_unique<CModel>(); }));
+        LO6RS_TEST_THROWS(
+            model.append({"late", "Late"}, [] { return std::make_unique<CModel>(); }));
         std::cout << "catalog retention model PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

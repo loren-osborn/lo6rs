@@ -11,10 +11,10 @@ Source: [`include/ilcpl/native_classes.hpp`](../../include/ilcpl/native_classes.
 
 ## Related declarations
 
-- Class: [`ilcpl::MethodCandidate`](structilcpl_1_1_method_candidate.md)
-- Class: [`ilcpl::ConstructorCandidate`](structilcpl_1_1_constructor_candidate.md)
-- Class: [`ilcpl::NamedMethod`](structilcpl_1_1_named_method.md)
-- Class: [`ilcpl::NamedProperty`](structilcpl_1_1_named_property.md)
+- Class: [`ilcpl::CMethodCandidate`](structilcpl_1_1_c_method_candidate.md)
+- Class: [`ilcpl::CConstructorCandidate`](structilcpl_1_1_c_constructor_candidate.md)
+- Class: [`ilcpl::CNamedMethod`](structilcpl_1_1_c_named_method.md)
+- Class: [`ilcpl::CNamedProperty`](structilcpl_1_1_c_named_property.md)
 - Class: [`ilcpl::CClass`](classilcpl_1_1_c_class.md)
 - Namespace: [`ilcpl`](namespaceilcpl.md)
 - Namespace: [`ilcpl::class_detail`](namespaceilcpl_1_1class__detail.md)

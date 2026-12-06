@@ -20,7 +20,8 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
     const bool dynamic_section_bool =
         dynamic_property_schema() && (!f.m_pNextField || !o.dynamicProperties().empty());
     const auto* generic_ptr = o.genericData();
-    const bool binary_opaque_bool = binary_ptr && generic_ptr && binary_ptr->acceptsOpaque(*generic_ptr);
+    const bool binary_opaque_bool =
+        binary_ptr && generic_ptr && binary_ptr->acceptsOpaque(*generic_ptr);
     if (generic_ptr && generic_ptr->m_pStreamProvenance && !binary_opaque_bool)
         throw CError("incompatible opaque stream provenance");
     const auto* binary_order_ptr = binary_ptr ? binary_ptr->writeOrder(o, c) : nullptr;
@@ -78,19 +79,21 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
             count_field(p.m_key);
     if (dynamic_section_bool)
         count_field(DYNAMIC_SECTION_NAME);
-    const auto* layout_ptr = generic_ptr && generic_ptr->m_format == f.m_id && generic_ptr->m_schema == schema &&
-                                 generic_ptr->m_layout && f.m_pFieldLayout
-                             ? &*generic_ptr->m_layout
-                             : nullptr;
+    const auto* layout_ptr = generic_ptr && generic_ptr->m_format == f.m_id &&
+                                     generic_ptr->m_schema == schema && generic_ptr->m_layout &&
+                                     f.m_pFieldLayout
+                                 ? &*generic_ptr->m_layout
+                                 : nullptr;
     auto start_field = [&](std::string_view name, std::string_view spelling, bool opaque_bool) {
         if (layout_ptr) {
             auto it = layout_ptr->m_fields.find(memory::String(name));
-            if (it == layout_ptr->m_fields.end() && f.m_pFieldLayout->m_pNewField && spelling.empty()) {
+            if (it == layout_ptr->m_fields.end() && f.m_pFieldLayout->m_pNewField &&
+                spelling.empty()) {
                 f.m_pFieldLayout->m_pNewField(s, name);
                 return;
             }
             auto prefix = it == layout_ptr->m_fields.end() ? std::string_view("\n  ")
-                                                     : std::string_view(it->second.m_prefix);
+                                                           : std::string_view(it->second.m_prefix);
             if (!opaque_bool && it != layout_ptr->m_fields.end())
                 spelling = it->second.m_header;
             f.m_pFieldLayout->m_pField(s, name, prefix, spelling, c);
@@ -119,7 +122,7 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
                     field.m_pAdapter->m_customWrite(target, o, f, field_options);
                 else
                     field.m_pProperty->type().write(target, field.m_pProperty->address(o), f,
-                                                 field_options);
+                                                    field_options);
             };
             if (f.m_pFieldPayloadWrite)
                 detail::reflected_body(
@@ -137,8 +140,8 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
     auto write_generic = [&](const CGenericProperty& p) {
         start_field(p.m_key, p.m_headerSpelling, true);
         if (binary_opaque_bool) {
-            if (p.m_value.m_kind != CGenericValue::Kind::FRAGMENT || !p.m_value.m_children.empty() ||
-                p.m_pPromoted)
+            if (p.m_value.m_kind != CGenericValue::Kind::FRAGMENT ||
+                !p.m_value.m_children.empty() || p.m_pPromoted)
                 throw CError("invalid opaque binary field representation");
             binary_ptr->writePayload(s, c, [&](std::ostream& target) {
                 detail::literal(target, std::string_view(p.m_value.m_spelling));
@@ -171,7 +174,8 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
             if (!found_bool && binary_opaque_bool)
                 for (std::size_t i = 0; i < generic_ptr->m_properties.size(); ++i)
                     if (!opaque_emitted[i] &&
-                        std::string_view(generic_ptr->m_properties[i].m_key) == std::string_view(name)) {
+                        std::string_view(generic_ptr->m_properties[i].m_key) ==
+                            std::string_view(name)) {
                         write_generic(generic_ptr->m_properties[i]);
                         opaque_emitted[i] = true;
                         found_bool = true;

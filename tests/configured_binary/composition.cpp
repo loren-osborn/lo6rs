@@ -27,11 +27,13 @@ void composition() {
         auto bytes = graph_bytes(f, a);
         auto g = load_graph(f, bytes);
         check_graph(g, a, b);
-        LO6RS_TEST_CHECK(inspect(f, bytes).m_sectionOffsets[binary_detail::slot(order.front())] == 44);
+        LO6RS_TEST_CHECK(inspect(f, bytes).m_sectionOffsets[binary_detail::slot(order.front())] ==
+                         44);
         CContext old_schema;
         old_schema.select(CEntry::staticClassInfo(), "old");
         old_schema.m_unknownFields = UnknownFieldPolicy::IGNORE;
-        LO6RS_TEST_THROWS(load_graph(f, bytes, old_schema)); // cannot skip unknown positional payload
+        LO6RS_TEST_THROWS(
+            load_graph(f, bytes, old_schema)); // cannot skip unknown positional payload
     }
     for (auto mode : {StringRepresentation::LENGTH32, StringRepresentation::LENGTH_VARUINT,
                       StringRepresentation::TERMINATED}) {

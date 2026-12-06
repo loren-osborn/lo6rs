@@ -12,6 +12,6 @@ Optional Duktape adapter for trusted native reflection.
 
 ## Related declarations
 
-- Class: [`lo6rs::scripting::DuktapeEngine`](classlo6rs_1_1scripting_1_1_duktape_engine.md)
+- Class: [`lo6rs::scripting::CDuktapeEngine`](classlo6rs_1_1scripting_1_1_c_duktape_engine.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::scripting`](namespacelo6rs_1_1scripting.md)

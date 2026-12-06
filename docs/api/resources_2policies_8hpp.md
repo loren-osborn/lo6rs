@@ -12,8 +12,8 @@ Resource dependency declarations, sentinels and ordering policies.
 
 ## Related declarations
 
-- Class: [`lo6rs::resources::Dependencies`](structlo6rs_1_1resources_1_1_dependencies.md)
-- Class: [`lo6rs::resources::Asciibetical`](structlo6rs_1_1resources_1_1_asciibetical.md)
-- Class: [`lo6rs::resources::StringHash`](structlo6rs_1_1resources_1_1_string_hash.md)
+- Class: [`lo6rs::resources::CDependencies`](structlo6rs_1_1resources_1_1_c_dependencies.md)
+- Class: [`lo6rs::resources::CAsciibetical`](structlo6rs_1_1resources_1_1_c_asciibetical.md)
+- Class: [`lo6rs::resources::CStringHash`](structlo6rs_1_1resources_1_1_c_string_hash.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::resources`](namespacelo6rs_1_1resources.md)

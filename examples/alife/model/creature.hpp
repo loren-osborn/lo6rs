@@ -63,9 +63,9 @@ struct CCreature : CObject {
         LO6RS_SET_RESOURCE(m_livingType, index);
     }
     char glyph() const {
-        return m_livingType->m_bPredator                                              ? 'H'
+        return m_livingType->m_bPredator                                         ? 'H'
                : m_livingType.index() == living_types().findCanonicalId("scout") ? 's'
-                                                                                  : 'g';
+                                                                                 : 'g';
     }
     LO6RS_DECLARE_CLASS(CCreature, CObject);
 };
@@ -94,7 +94,7 @@ struct CEcologicalCreature : CCreature {
 // Positive response follows scent; negative response avoids it.
 struct CEvolvingTrailCreature : CEcologicalCreature {
     int m_trailResponse = 0; // -3..3
-    int m_emission = 1;       // 0..3, grazers only deposit
+    int m_emission = 1;      // 0..3, grazers only deposit
     LO6RS_DECLARE_CLASS(CEvolvingTrailCreature, CEcologicalCreature);
 };
 // Facultative reproduction lets a lone mutant retain a viable clonal lineage.
@@ -116,7 +116,7 @@ struct CReproductiveCreature : CEvolvingTrailCreature {
 // Creature is now a native base as well as a runtime-defined base.
 #define ALIFE_CREATURE_METHODS(X)                                                                  \
     X(                                                                                             \
-        required, bool, permitsMovement, "permits_movement", (), const, (), "Permits movement",   \
+        required, bool, permitsMovement, "permits_movement", (), const, (), "Permits movement",    \
         { throw std::logic_error("unresolved creature cannot simulate movement"); },               \
         ::lo6rs::boolean_type())
 LO6RS_DECLARE_INHERITABLE_METHODS(alife::CCreature, ALIFE_CREATURE_METHODS)

@@ -12,7 +12,7 @@ Native packed Binary and compact Wire format policies.
 
 ## Related declarations
 
-- Class: [`lo6rs::serialization::Binary`](structlo6rs_1_1serialization_1_1_binary.md)
-- Class: [`lo6rs::serialization::Wire`](structlo6rs_1_1serialization_1_1_wire.md)
+- Class: [`lo6rs::serialization::CBinary`](structlo6rs_1_1serialization_1_1_c_binary.md)
+- Class: [`lo6rs::serialization::CWire`](structlo6rs_1_1serialization_1_1_c_wire.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)

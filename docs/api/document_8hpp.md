@@ -12,8 +12,8 @@ Compiled Binary profile and graph/tree/forest/direct reconstruction operations.
 
 ## Related declarations
 
-- Class: [`lo6rs::serialization::CompiledBinaryFormat`](classlo6rs_1_1serialization_1_1_compiled_binary_format.md)
-- Class: [`lo6rs::serialization::CompiledBinaryFormat::Operation`](structlo6rs_1_1serialization_1_1_compiled_binary_format_1_1_operation.md)
-- Class: [`lo6rs::serialization::CompiledBinaryFormat::Parsed`](structlo6rs_1_1serialization_1_1_compiled_binary_format_1_1_parsed.md)
+- Class: [`lo6rs::serialization::CCompiledBinaryFormat`](classlo6rs_1_1serialization_1_1_c_compiled_binary_format.md)
+- Class: [`lo6rs::serialization::CCompiledBinaryFormat::COperation`](structlo6rs_1_1serialization_1_1_c_compiled_binary_format_1_1_c_operation.md)
+- Class: [`lo6rs::serialization::CCompiledBinaryFormat::CParsed`](structlo6rs_1_1serialization_1_1_c_compiled_binary_format_1_1_c_parsed.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)

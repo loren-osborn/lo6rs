@@ -87,39 +87,42 @@ void CQtBackend::present(CSession& s) {
         }
         refresh();
     };
-    QObject::connect(tree_ptr, &QTreeWidget::itemChanged, &dialog, [&](QTreeWidgetItem* item_ptr, int col) {
-        auto key = item_ptr->data(0, Qt::UserRole).toString().toStdString();
-        QSignalBlocker block(tree_ptr);
-        if (col != 1) {
-            item_ptr->setText(0, qtext(reflected_property(CObjectView(s.inspect()), key).name().m_human));
-            return;
-        }
-        auto value = item_ptr->text(1).toStdString();
-        try {
-            s.editText(key, value);
-            status_ptr->clear();
-        } catch (const std::exception& e) {
-            status_ptr->setText(qtext(e.what()));
-        }
-        try {
-            item_ptr->setText(1, qtext(s.text(key)));
-        } catch (const std::exception&) {
-            item_ptr->setText(1, "<unavailable>");
-        }
-        graph_ptr->clear();
-        for (auto& row : model.rows())
-            graph_ptr->addItem(qtext(row));
-    });
+    QObject::connect(
+        tree_ptr, &QTreeWidget::itemChanged, &dialog, [&](QTreeWidgetItem* item_ptr, int col) {
+            auto key = item_ptr->data(0, Qt::UserRole).toString().toStdString();
+            QSignalBlocker block(tree_ptr);
+            if (col != 1) {
+                item_ptr->setText(
+                    0, qtext(reflected_property(CObjectView(s.inspect()), key).name().m_human));
+                return;
+            }
+            auto value = item_ptr->text(1).toStdString();
+            try {
+                s.editText(key, value);
+                status_ptr->clear();
+            } catch (const std::exception& e) {
+                status_ptr->setText(qtext(e.what()));
+            }
+            try {
+                item_ptr->setText(1, qtext(s.text(key)));
+            } catch (const std::exception&) {
+                item_ptr->setText(1, "<unavailable>");
+            }
+            graph_ptr->clear();
+            for (auto& row : model.rows())
+                graph_ptr->addItem(qtext(row));
+        });
     QObject::connect(command_ptr, &QLineEdit::returnPressed, &dialog, [&] {
         auto text = command_ptr->text().toStdString();
         command_ptr->clear();
         execute(std::move(text));
     });
     for (auto [label_ptr, cmd_ptr] : {std::pair{"Back", "back"}, std::pair{"Undo", "undo"},
-                              std::pair{"Redo", "redo"}, std::pair{"Close", "quit"}}) {
+                                      std::pair{"Redo", "redo"}, std::pair{"Close", "quit"}}) {
         auto* button_ptr = new QPushButton(label_ptr, &dialog);
         buttons_ptr->addWidget(button_ptr);
-        QObject::connect(button_ptr, &QPushButton::clicked, &dialog, [&, cmd_ptr] { execute(cmd_ptr); });
+        QObject::connect(button_ptr, &QPushButton::clicked, &dialog,
+                         [&, cmd_ptr] { execute(cmd_ptr); });
     }
     refresh();
     dialog.exec();

@@ -11,10 +11,10 @@ Source: [`include/lo6rs/geometry.hpp`](../../include/lo6rs/geometry.hpp)
 
 ## Related declarations
 
-- Class: [`lo6rs::Point2`](structlo6rs_1_1_point2.md)
-- Class: [`lo6rs::Rgba8`](structlo6rs_1_1_rgba8.md)
-- Class: [`lo6rs::serialization::Codec< Point2< T >, F >`](structlo6rs_1_1serialization_1_1_codec_3_01_point2_3_01_t_01_4_00_01_f_01_4.md)
-- Class: [`lo6rs::serialization::Codec< Rgba8, F >`](structlo6rs_1_1serialization_1_1_codec_3_01_rgba8_00_01_f_01_4.md)
+- Class: [`lo6rs::CPoint2`](structlo6rs_1_1_c_point2.md)
+- Class: [`lo6rs::CRgba8`](structlo6rs_1_1_c_rgba8.md)
+- Class: [`lo6rs::serialization::CCodec< CPoint2< T >, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01_c_point2_3_01_t_01_4_00_01_f_01_4.md)
+- Class: [`lo6rs::serialization::CCodec< CRgba8, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01_c_rgba8_00_01_f_01_4.md)
 - Class: [`lo6rs::detail::CComponentsType`](classlo6rs_1_1detail_1_1_c_components_type.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)

@@ -12,8 +12,8 @@ Transactional reflected edit history, independent of UI and selection.
 
 ## Related declarations
 
-- Class: [`lo6rs::editor::internal::History`](classlo6rs_1_1editor_1_1internal_1_1_history.md)
-- Class: [`lo6rs::editor::internal::History::MutationScope`](structlo6rs_1_1editor_1_1internal_1_1_history_1_1_mutation_scope.md)
+- Class: [`lo6rs::editor::internal::CHistory`](classlo6rs_1_1editor_1_1internal_1_1_c_history.md)
+- Class: [`lo6rs::editor::internal::CHistory::CMutationScope`](structlo6rs_1_1editor_1_1internal_1_1_c_history_1_1_c_mutation_scope.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::editor`](namespacelo6rs_1_1editor.md)
 - Namespace: [`lo6rs::editor::internal`](namespacelo6rs_1_1editor_1_1internal.md)

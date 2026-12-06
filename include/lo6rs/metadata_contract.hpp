@@ -59,8 +59,8 @@ public:
         for (const auto& definition : definitions) {
             definition.m_name.validate();
             if (!definition.m_pType || (definition.m_target != MetadataTarget::CLASS_DEFINITION &&
-                                     definition.m_target != MetadataTarget::PROPERTY &&
-                                     definition.m_target != MetadataTarget::BOTH))
+                                        definition.m_target != MetadataTarget::PROPERTY &&
+                                        definition.m_target != MetadataTarget::BOTH))
                 throw std::invalid_argument("invalid metadata definition: " +
                                             std::string(definition.m_name.m_programmatic));
             for (const auto& existing : m_definitions)
@@ -78,7 +78,8 @@ public:
     }
     const CMetadataDefinition* find(std::string_view key, MetadataTarget target) const noexcept {
         for (const auto& definition : m_definitions)
-            if (metadata_applies(definition.m_target, target) && definition.m_name.m_programmatic == key)
+            if (metadata_applies(definition.m_target, target) &&
+                definition.m_name.m_programmatic == key)
                 return &definition;
         return nullptr;
     }
@@ -97,14 +98,14 @@ struct CMetadataValue {
 };
 using MetadataValues = memory::Vector<CMetadataValue>;
 inline const CMetadataValue* find_metadata_value(const MetadataValues& values,
-                                                std::string_view key) noexcept {
+                                                 std::string_view key) noexcept {
     for (const auto& value : values)
         if (value.m_key == key)
             return &value;
     return nullptr;
 }
 inline const CMetadataValue& require_metadata_value(const MetadataValues& values,
-                                                   std::string_view key) {
+                                                    std::string_view key) {
     if (auto value_ptr = find_metadata_value(values, key))
         return *value_ptr;
     throw std::out_of_range("absent metadata: " + std::string(key));
@@ -118,7 +119,7 @@ inline void append_metadata(MetadataValues& values, std::string_view key, memory
 }
 } // namespace lo6rs
 #define LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()                                                       \
-    const ::lo6rs::CMetadataSchema& lo6rs::application_metadata_schema() {                          \
-        static const ::lo6rs::CMetadataSchema schema;                                               \
+    const ::lo6rs::CMetadataSchema& lo6rs::application_metadata_schema() {                         \
+        static const ::lo6rs::CMetadataSchema schema;                                              \
         return schema;                                                                             \
     }

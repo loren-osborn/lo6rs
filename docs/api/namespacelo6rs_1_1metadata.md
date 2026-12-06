@@ -11,6 +11,6 @@ Source: [`include/lo6rs/metadata.hpp:10`](../../include/lo6rs/metadata.hpp#L10)
 
 ## Related declarations
 
-- Class: [`lo6rs::metadata::Node`](structlo6rs_1_1metadata_1_1_node.md)
-- Class: [`lo6rs::metadata::Snapshot`](classlo6rs_1_1metadata_1_1_snapshot.md)
+- Class: [`lo6rs::metadata::CNode`](structlo6rs_1_1metadata_1_1_c_node.md)
+- Class: [`lo6rs::metadata::CSnapshot`](classlo6rs_1_1metadata_1_1_c_snapshot.md)
 - Namespace: [`lo6rs::metadata::detail`](namespacelo6rs_1_1metadata_1_1detail.md)

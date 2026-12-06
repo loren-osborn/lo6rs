@@ -108,7 +108,7 @@ counted_collection(std::shared_ptr<const CStreamIndexCodec> count_ptr) {
     return std::make_shared<stream_detail::CCountedCollection>(std::move(count_ptr));
 }
 inline std::shared_ptr<const CStreamCollectionCodec> marked_collection(char begin, char item,
-                                                                      char end) {
+                                                                       char end) {
     return std::make_shared<stream_detail::CMarkedCollection>(begin, item, end);
 }
 // These two layouts share the native Text lexical grammar. Only whitespace

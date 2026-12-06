@@ -24,13 +24,16 @@ void embedded_population(const std::string& known_forest, const CContext& known_
         LO6RS_TEST_CHECK(result.m_single.genericData());
         LO6RS_TEST_CHECK(result.m_nested[0]->genericData());
         auto definitions_ptr = result.m_single.genericData()->m_pUnknownDefinitions;
-        LO6RS_TEST_CHECK(definitions_ptr && definitions_ptr == result.m_nested[0]->genericData()->m_pUnknownDefinitions);
+        LO6RS_TEST_CHECK(definitions_ptr &&
+                         definitions_ptr ==
+                             result.m_nested[0]->genericData()->m_pUnknownDefinitions);
         LO6RS_TEST_CHECK(definitions_ptr->m_instanceCount == count);
         auto inferred_extra_ptr = definitions_ptr->find("Extra");
         LO6RS_TEST_CHECK(inferred_extra_ptr && inferred_extra_ptr->m_observedInstances == 2 &&
-              inferred_extra_ptr->m_pSuggestedType == floating);
+                         inferred_extra_ptr->m_pSuggestedType == floating);
         LO6RS_TEST_CHECK(result.m_single.genericProperties()[0].m_pPromoted->get<double>() == 12);
-        LO6RS_TEST_CHECK(result.m_nested[0]->genericProperties()[0].m_pPromoted->get<double>() == 2.5);
+        LO6RS_TEST_CHECK(result.m_nested[0]->genericProperties()[0].m_pPromoted->get<double>() ==
+                         2.5);
         LO6RS_TEST_CHECK(!result.m_nested[1] && !result.m_nested[2]->genericData());
         LO6RS_TEST_CHECK(!result.m_omitted.genericData());
     };
@@ -66,7 +69,8 @@ void embedded_population(const std::string& known_forest, const CContext& known_
     std::istringstream invalid_direct(changed_bytes);
     LO6RS_TEST_THROWS(read_object(invalid_direct, direct, f, callback_failure));
     LO6RS_TEST_CHECK(direct.m_single.m_value == 41);
-    LO6RS_TEST_CHECK(direct.m_single.genericData()->m_pUnknownDefinitions == direct_definitions_ptr);
+    LO6RS_TEST_CHECK(direct.m_single.genericData()->m_pUnknownDefinitions ==
+                     direct_definitions_ptr);
     check_embedded(direct);
     std::ostringstream direct_after;
     write_object(direct_after, direct, f, known_recovery);
@@ -103,12 +107,15 @@ void embedded_population(const std::string& known_forest, const CContext& known_
     editor::CSession inline_editor;
     inline_editor.select(inline_root.m_single);
     inline_editor.editPromoted("Extra", 3.5);
-    LO6RS_TEST_CHECK(inline_root.m_single.genericProperties().front().m_pPromoted->get<double>() == 3.5);
+    LO6RS_TEST_CHECK(inline_root.m_single.genericProperties().front().m_pPromoted->get<double>() ==
+                     3.5);
     LO6RS_TEST_CHECK(inline_editor.undo());
     LO6RS_TEST_CHECK(inline_root.m_single.genericProperties().front() == original_value);
     CEmbeddedRoot inline_copy = inline_root;
-    LO6RS_TEST_CHECK(inline_copy.m_single.genericData()->m_pUnknownDefinitions == shared_definitions_ptr);
+    LO6RS_TEST_CHECK(inline_copy.m_single.genericData()->m_pUnknownDefinitions ==
+                     shared_definitions_ptr);
     inline_editor.select(inline_copy.m_single);
     inline_editor.editPromoted("Extra", 4.5);
-    LO6RS_TEST_CHECK(inline_root.m_single.genericProperties().front().m_pPromoted->get<double>() == 12);
+    LO6RS_TEST_CHECK(inline_root.m_single.genericProperties().front().m_pPromoted->get<double>() ==
+                     12);
 }

@@ -11,10 +11,11 @@
 namespace alife {
 CContext context(bool canonical_bool = false, bool legacy_level_bool = false);
 const CFormat& file_format(const fs::path& path);
-std::string encode(const CObject& object, const CFormat& f, bool level_bool, bool canonical_bool = false,
-                   bool legacy_level_bool = false);
+std::string encode(const CObject& object, const CFormat& f, bool level_bool,
+                   bool canonical_bool = false, bool legacy_level_bool = false);
 void write_new(const fs::path& path, std::string_view bytes);
-void save(const fs::path& path, const CObject& object, bool level_bool, bool legacy_level_bool = false);
+void save(const fs::path& path, const CObject& object, bool level_bool,
+          bool legacy_level_bool = false);
 std::shared_ptr<CLevel> clone_level(const CLevel& level);
 void discover(const fs::path& directory);
 

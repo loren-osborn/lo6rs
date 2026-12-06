@@ -25,8 +25,9 @@ inline bool value_candidate(const CType& type, std::size_t remaining) {
     }
 }
 inline std::shared_ptr<const CRuntimeValue> decode_candidate(const TypePtr& type,
-                                                            const CGenericValue& sample,
-                                                            const CFormat& f, const CContext& probe) {
+                                                             const CGenericValue& sample,
+                                                             const CFormat& f,
+                                                             const CContext& probe) {
     if (!type->supportsOwnedValue())
         return {};
     memory::any decoded;

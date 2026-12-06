@@ -21,7 +21,7 @@ class CObjectGraph {
     memory::Vector<std::shared_ptr<const CUnknownPropertySet>> m_unknownPropertySets;
     void finalizeUnknownDefinitions(const CFormat& f, const CContext& c) {
         detail::CUnknownPopulationBuilder::finalize(m_nodes, f, c, m_unknownClasses,
-                                                   m_unknownPropertySets);
+                                                    m_unknownPropertySets);
     }
 
 public:

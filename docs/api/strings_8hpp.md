@@ -12,12 +12,12 @@ String representation codecs and dictionary-backed string bindings.
 
 ## Related declarations
 
-- Class: [`lo6rs::serialization::StreamStringCodec`](classlo6rs_1_1serialization_1_1_stream_string_codec.md)
-- Class: [`lo6rs::serialization::stream_detail::QuotedString`](classlo6rs_1_1serialization_1_1stream__detail_1_1_quoted_string.md)
-- Class: [`lo6rs::serialization::stream_detail::TerminatedString`](classlo6rs_1_1serialization_1_1stream__detail_1_1_terminated_string.md)
-- Class: [`lo6rs::serialization::stream_detail::LengthString`](classlo6rs_1_1serialization_1_1stream__detail_1_1_length_string.md)
-- Class: [`lo6rs::serialization::stream_detail::PooledString`](classlo6rs_1_1serialization_1_1stream__detail_1_1_pooled_string.md)
-- Class: [`lo6rs::serialization::stream_detail::HexString`](classlo6rs_1_1serialization_1_1stream__detail_1_1_hex_string.md)
+- Class: [`lo6rs::serialization::CStreamStringCodec`](classlo6rs_1_1serialization_1_1_c_stream_string_codec.md)
+- Class: [`lo6rs::serialization::stream_detail::CQuotedString`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_quoted_string.md)
+- Class: [`lo6rs::serialization::stream_detail::CTerminatedString`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_terminated_string.md)
+- Class: [`lo6rs::serialization::stream_detail::CLengthString`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_length_string.md)
+- Class: [`lo6rs::serialization::stream_detail::CPooledString`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_pooled_string.md)
+- Class: [`lo6rs::serialization::stream_detail::CHexString`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_hex_string.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
 - Namespace: [`lo6rs::serialization::stream_detail`](namespacelo6rs_1_1serialization_1_1stream__detail.md)

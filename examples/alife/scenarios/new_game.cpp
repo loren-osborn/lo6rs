@@ -24,9 +24,10 @@ std::shared_ptr<CGame> new_game(std::string_view name, std::optional<std::uint32
     for (int i = 0; i < level.m_grazerStart + level.m_hunterStart; ++i) {
         const bool h_bool = i >= level.m_grazerStart;
         const int role_index = h_bool ? i - level.m_grazerStart : i;
-        const auto* runtime_ptr = g_pBehaviorHost && role_index % 2 == 1
-                                  ? &g_pBehaviorHost->ensure(BEHAVIOR_DEFINITIONS[h_bool ? 1 : 0])
-                                  : nullptr;
+        const auto* runtime_ptr =
+            g_pBehaviorHost && role_index % 2 == 1
+                ? &g_pBehaviorHost->ensure(BEHAVIOR_DEFINITIONS[h_bool ? 1 : 0])
+                : nullptr;
         auto c_ptr = create(h_bool, runtime_ptr);
         if (i < level.m_grazerStart && i % 5 == 0)
             c_ptr->setType(living_types().findCanonicalId("scout"));

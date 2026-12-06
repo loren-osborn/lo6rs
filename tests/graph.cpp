@@ -3,20 +3,20 @@
 #include <sstream>
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-#define LO6RS_TEST_CHECK(...)                                                                                 \
+#define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-#define LO6RS_TEST_THROWS(...)                                                                                \
+#define LO6RS_TEST_THROWS(...)                                                                     \
     do {                                                                                           \
-        bool caught_bool = false;                                                                       \
+        bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught_bool = true;                                                                         \
+            caught_bool = true;                                                                    \
         }                                                                                          \
-        LO6RS_TEST_CHECK(caught_bool);                                                                             \
+        LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
 struct CTestNode : CObject {
     static inline int sm_constructions = 0;
@@ -36,7 +36,8 @@ LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(CTestNode, CUnknownNode, "UnknownNode", "Unkno
 LO6RS_BEGIN_CLASS_NAMED(CTestNode, "Node", "Graph Node")
 LO6RS_PROPERTY_NAMED(m_n, "n", "Number", integer_type<int>(0, 100));
 LO6RS_PROPERTY_NAMED(m_pNext, "next", "Next", object_pointer_type<CTestNode>());
-LO6RS_PROPERTY_NAMED(m_edges, "edges", "Edges", sequence_type<CTestNode*>(object_pointer_type<CTestNode>()));
+LO6RS_PROPERTY_NAMED(m_edges, "edges", "Edges",
+                     sequence_type<CTestNode*>(object_pointer_type<CTestNode>()));
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS_NAMED(CSpecial, "Special", "Special Node")
 LO6RS_PROPERTY_NAMED(m_label, "label", "Label", string_type());
@@ -51,9 +52,11 @@ struct CEnvelope : CObject {
     CTestNode* m_pReference = nullptr;
     LO6RS_DECLARE_CLASS(CEnvelope, CObject);
 };
-LO6RS_BEGIN_CLASS_NAMED(CInline, "Inline", "Inline") LO6RS_PROPERTY_NAMED(m_value, "value", "Value", integer_type<int>());
+LO6RS_BEGIN_CLASS_NAMED(CInline, "Inline", "Inline")
+LO6RS_PROPERTY_NAMED(m_value, "value", "Value", integer_type<int>());
 LO6RS_END_CLASS()
-LO6RS_BEGIN_CLASS_NAMED(CEnvelope, "Envelope", "Envelope") LO6RS_PROPERTY_NAMED(m_nested, "nested", "Nested", object_type<CInline>());
+LO6RS_BEGIN_CLASS_NAMED(CEnvelope, "Envelope", "Envelope")
+LO6RS_PROPERTY_NAMED(m_nested, "nested", "Nested", object_type<CInline>());
 LO6RS_PROPERTY_NAMED(m_pReference, "reference", "Reference", object_pointer_type<CTestNode>());
 LO6RS_END_CLASS()
 // An embedded object is a value, not a separately addressable graph node.
@@ -63,7 +66,8 @@ struct CEmbeddedAlias : CObject {
     LO6RS_DECLARE_CLASS(CEmbeddedAlias, CObject);
 };
 LO6RS_BEGIN_CLASS_NAMED(CEmbeddedAlias, "EmbeddedAlias", "Embedded alias")
-LO6RS_PROPERTY_NAMED(m_values, "values", "Values", map_type<int, CInline>(integer_type<int>(), object_type<CInline>()));
+LO6RS_PROPERTY_NAMED(m_values, "values", "Values",
+                     map_type<int, CInline>(integer_type<int>(), object_type<CInline>()));
 LO6RS_PROPERTY_NAMED(m_pAlias, "alias", "Alias", object_pointer_type<CInline>());
 LO6RS_PROFILE("alias_first", "Alias first", {{"alias", "Alias"}, {"values", "Values"}});
 LO6RS_END_CLASS()
@@ -80,7 +84,8 @@ void test_embedded_alias() {
             write_graph(ordinary, root, *f_ptr, c);
             auto graph = read_graph(ordinary, *f_ptr, c);
             const auto& decoded = dynamic_cast<const CEmbeddedAlias&>(graph.root());
-            LO6RS_TEST_CHECK(decoded.m_pAlias && decoded.m_pAlias != &decoded.m_values.at(1) && graph.size() == 2);
+            LO6RS_TEST_CHECK(decoded.m_pAlias && decoded.m_pAlias != &decoded.m_values.at(1) &&
+                             graph.size() == 2);
             root.m_pAlias = &root.m_values.at(1);
             std::ostringstream rejected;
             LO6RS_TEST_THROWS(write_graph(rejected, root, *f_ptr, c));
@@ -112,8 +117,8 @@ int main() {
             auto& r = dynamic_cast<CTestNode&>(graph.root());
             auto* c_ptr = dynamic_cast<CSpecial*>(r.m_pNext);
             LO6RS_TEST_CHECK(c_ptr && c_ptr->m_n == 7 && c_ptr->m_label == "special");
-            LO6RS_TEST_CHECK(r.m_n == 3 && r.m_edges.size() == 3 && r.m_edges[0] == c_ptr && r.m_edges[1] == &r &&
-                  r.m_edges[2] == nullptr && c_ptr->m_pNext == &r);
+            LO6RS_TEST_CHECK(r.m_n == 3 && r.m_edges.size() == 3 && r.m_edges[0] == c_ptr &&
+                             r.m_edges[1] == &r && r.m_edges[2] == nullptr && c_ptr->m_pNext == &r);
             std::stringstream again;
             write_graph(again, r, *f_ptr);
             LO6RS_TEST_CHECK(again.str() == bytes);
@@ -126,8 +131,9 @@ int main() {
             std::istringstream old_without_profile(old.str());
             LO6RS_TEST_THROWS(read_graph(old_without_profile, *f_ptr));
             auto old_graph = read_graph(old, *f_ptr, legacy);
-            LO6RS_TEST_CHECK(dynamic_cast<CSpecial&>(*dynamic_cast<CTestNode&>(old_graph.root()).m_pNext).m_label ==
-                  "special");
+            LO6RS_TEST_CHECK(
+                dynamic_cast<CSpecial&>(*dynamic_cast<CTestNode&>(old_graph.root()).m_pNext)
+                    .m_label == "special");
             CContext bytes_limit;
             bytes_limit.m_maxGraphBytes = bytes.size() / 2;
             std::stringstream limited_out;
@@ -187,8 +193,8 @@ int main() {
         std::istringstream unknown(opaque);
         auto original = read_graph(unknown, format<CLegacyText>(), preserve);
         auto& restored = dynamic_cast<CEnvelope&>(original.root());
-        LO6RS_TEST_CHECK(!restored.m_pReference && restored.m_nested.genericProperties().size() == 1 &&
-              original.size() == 2);
+        LO6RS_TEST_CHECK(!restored.m_pReference &&
+                         restored.m_nested.genericProperties().size() == 1 && original.size() == 2);
         std::ostringstream incomplete;
         LO6RS_TEST_THROWS(write_graph(incomplete, restored, format<CLegacyText>(), preserve));
         LO6RS_TEST_CHECK(incomplete.str().empty());
@@ -196,8 +202,8 @@ int main() {
         write_graph(complete, original, format<CLegacyText>(), preserve);
         auto reconstructed = read_graph(complete, format<CLegacyText>(), preserve);
         LO6RS_TEST_CHECK(reconstructed.size() == 2 && dynamic_cast<CEnvelope&>(reconstructed.root())
-                                                   .m_nested.genericProperties()[0]
-                                                   .m_value.render() == "\"2\"");
+                                                              .m_nested.genericProperties()[0]
+                                                              .m_value.render() == "\"2\"");
         std::cout << "graph: PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

@@ -10,7 +10,8 @@ namespace alife {
 void choose_targets(CCreature& c, const CGame& game, const CLevel& level) {
     const bool h_bool = hunter(c);
     auto target_ptr = c.m_pCreatureTarget.lock();
-    if (!target_ptr || target_ptr.get() == &c || target_ptr->m_energy <= 0 || hunter(*target_ptr) == h_bool) {
+    if (!target_ptr || target_ptr.get() == &c || target_ptr->m_energy <= 0 ||
+        hunter(*target_ptr) == h_bool) {
         c.m_pCreatureTarget.reset();
         int best = std::numeric_limits<int>::max();
         for (const auto& other : game.m_creatures) {

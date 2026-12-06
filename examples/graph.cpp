@@ -18,7 +18,7 @@ struct CWeightedNode : CTestNode {
 LO6RS_BEGIN_CLASS_NAMED(demo::CTestNode, "demo::Node", "Graph Node")
 LO6RS_PROPERTY_NAMED(m_label, "label", "Label", string_type());
 LO6RS_PROPERTY_NAMED(m_neighbours, "neighbours", "Neighbours",
-               sequence_type<demo::CTestNode*>(object_pointer_type<demo::CTestNode>()));
+                     sequence_type<demo::CTestNode*>(object_pointer_type<demo::CTestNode>()));
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS_NAMED(demo::CWeightedNode, "demo::WeightedNode", "Weighted Node")
 LO6RS_PROPERTY_NAMED(m_weight, "weight", "Weight", integer_type<int>(1, 100));
@@ -47,8 +47,8 @@ int main(int argc, char** argv_ptr) {
         auto graph = serialization::read_graph(file, format, context);
         auto& root = dynamic_cast<demo::CTestNode&>(graph.root());
         auto& target = dynamic_cast<demo::CWeightedNode&>(*root.m_neighbours.at(0));
-        if (graph.size() != 2 || root.m_neighbours[1] != &target || target.m_neighbours[0] != &root ||
-            target.m_weight != 7)
+        if (graph.size() != 2 || root.m_neighbours[1] != &target ||
+            target.m_neighbours[0] != &root || target.m_weight != 7)
             throw std::runtime_error("graph identity lost");
         editor::CSession editor;
         editor.bind("root", root);
