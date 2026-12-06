@@ -301,6 +301,7 @@ jobs:
           python -B -S tests/formatting/test_tools.py -v
           python -B -S tests/ci/test_style_sync.py -v
           python -B -S tools/scripts/check-style-sync.py
+          python -B -S tests/ci/test_identifier_audit.py -v
           python -B -S tests/ci/test_public_type_names.py -v
           python -B -S tools/scripts/check-public-type-names.py
           python -B -S tests/ci/test_ilcpl_tests.py -v

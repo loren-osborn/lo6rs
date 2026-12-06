@@ -130,3 +130,32 @@ Use explicit named reflection macros when native and persistent spellings
 differ. For example, `LO6RS_PROPERTY_NAMED(m_count, "count", "Count", type)`
 preserves the programmatic field name rather than deriving it from the native
 member spelling. Use the same persistent name when attaching property metadata.
+
+For a reproducible compiler-derived candidate inventory, configure with
+`-DCMAKE_EXPORT_COMPILE_COMMANDS=ON` and run:
+
+```sh
+python tools/scripts/audit-type-markers.py \
+    --compile-commands build/compile_commands.json \
+    --libclang /path/to/libclang.so \
+    --resource-dir "$(clang++ -print-resource-dir)" > naming-audit.tsv
+```
+
+Use a libclang version compatible with the Clang compilation flags and SDK.
+`--match 'tests/*'` restricts source files; repeat it for additional globs.
+Distinct compile configurations for a source are kept, and duplicate findings
+are combined. Exit status 2 means an incomplete audit (including failed
+translation-unit parses or no selected commands). `--fail-on-findings` makes
+candidate findings exit 1. The audit checks canonical pointer/Boolean types,
+scope names, ordinary local names, method/free-function names and aliases.
+It is advisory: compile-time constant classification uses source context;
+required standard traits, external overrides, dependent templates, macro
+expansions and absent SDK configurations still need review. It never rewrites
+source. The pure rule tests run in CI; set `LIBCLANG_PATH` to exercise the
+optional live compiler integration test as well.
+
+For managed resources with an owner callback, prefer
+`LO6RS_SET_RESOURCE_WITH_CALLBACK(m_model, next, onModelChanging)` and
+`LO6RS_RESOURCE_PROPERTY_NAMED_WITH_CALLBACK(m_model, "model", "Model", onModelChanging)`.
+An explicit callback must exist; the historical token-pasted optional callback
+remains supported for interoperability and its dedicated compatibility test.
