@@ -34,8 +34,8 @@ void write_new(const fs::path& path, std::string_view bytes) {
     out.close();
     require(bool(out), "cannot write output: " + path.string());
 }
-void save(const fs::path& path, const CObject& object, bool level, bool legacy_level) {
-    write_new(path, encode(object, file_format(path), level, false, legacy_level));
+void save(const fs::path& path, const CObject& object, bool level_bool, bool legacy_level_bool) {
+    write_new(path, encode(object, file_format(path), level_bool, false, legacy_level_bool));
 }
 std::shared_ptr<CLevel> clone_level(const CLevel& level) {
     auto bytes = encode(level, format<CText>(), true);

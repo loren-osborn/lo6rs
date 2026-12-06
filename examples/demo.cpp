@@ -14,7 +14,7 @@
 
 namespace demo {
 struct CPoint {
-    float x{}, y{};
+    float m_x{}, m_y{};
 };
 struct CTextureTag {
     using dependencies = lo6rs::resources::CDependencies<>;
@@ -29,8 +29,8 @@ struct CModelTag {
 };
 using TextureRef = lo6rs::resources::CResourceIndex<textures, false, CModelTag>;
 struct CModel {
-    std::string mesh;
-    TextureRef texture;
+    std::string m_mesh;
+    TextureRef m_texture;
 };
 using Models = lo6rs::resources::StaticResourceList<CModel, CModelTag>;
 Models& models() {
@@ -47,10 +47,10 @@ template <class F> struct CCodec<demo::CPoint, F> {
     static void write(std::ostream& out, const demo::CPoint& p, const CContext& c) {
         F::beginWrite(out);
         F::fieldWrite(out, "X");
-        CCodec<float, F>::write(out, p.x, c);
+        CCodec<float, F>::write(out, p.m_x, c);
         F::fieldEndWrite(out);
         F::fieldWrite(out, "Y");
-        CCodec<float, F>::write(out, p.y, c);
+        CCodec<float, F>::write(out, p.m_y, c);
         F::fieldEndWrite(out);
         F::endWrite(out);
     }
@@ -69,31 +69,31 @@ template <class F> struct CCodec<demo::CPoint, F> {
 } // namespace lo6rs::serialization
 namespace demo {
 struct CActor : lo6rs::CObject {
-    std::string name = "Guard";
-    int health = 75;
-    CPoint position{4, 8};
-    ModelIndex model;
-    void set_model(int index) {
-        LO6RS_SET_RESOURCE(model, index);
+    std::string m_name = "Guard";
+    int m_health = 75;
+    CPoint m_position{4, 8};
+    ModelIndex m_model;
+    void setModel(int index) {
+        LO6RS_SET_RESOURCE(m_model, index);
     }
-    CActor* target = nullptr;
+    CActor* m_pTarget = nullptr;
     int damage(int amount) {
-        health = std::max(0, health - amount);
-        return health;
+        m_health = std::max(0, m_health - amount);
+        return m_health;
     }
     LO6RS_DECLARE_CLASS(CActor, lo6rs::CObject);
 };
 struct CHero : CActor {
-    bool enabled = true;
+    bool m_bEnabled = true;
     LO6RS_DECLARE_CLASS(CHero, CActor);
 };
 } // namespace demo
 LO6RS_BEGIN_CLASS_NAMED(demo::CActor, "demo::Actor", "Actor")
-LO6RS_PROPERTY(name, "Name", lo6rs::string_type());
-LO6RS_PROPERTY(health, "Current Health", lo6rs::integer_type<int>(0, 100));
-LO6RS_PROPERTY(position, "Position", lo6rs::value_type<demo::CPoint>());
-LO6RS_RESOURCE_PROPERTY(model, "Model");
-LO6RS_PROPERTY(target, "Target", lo6rs::object_pointer_type<demo::CActor>());
+LO6RS_PROPERTY_NAMED(m_name, "name", "Name", lo6rs::string_type());
+LO6RS_PROPERTY_NAMED(m_health, "health", "Current Health", lo6rs::integer_type<int>(0, 100));
+LO6RS_PROPERTY_NAMED(m_position, "position", "Position", lo6rs::value_type<demo::CPoint>());
+LO6RS_RESOURCE_PROPERTY_NAMED(m_model, "model", "Model");
+LO6RS_PROPERTY_NAMED(m_pTarget, "target", "Target", lo6rs::object_pointer_type<demo::CActor>());
 LO6RS_METHOD(damage, "Take Damage", lo6rs::integer_type<int>(0, 100),
              lo6rs::integer_type<int>(0, 100));
 LO6RS_PROFILE("legacy", "Legacy Actor",
@@ -104,9 +104,9 @@ LO6RS_PROFILE("legacy", "Legacy Actor",
                {"target", "Target"}});
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS_NAMED(demo::CHero, "demo::Hero", "Hero")
-LO6RS_PROPERTY(enabled, "Enabled", lo6rs::boolean_type());
+LO6RS_PROPERTY_NAMED(m_bEnabled, "enabled", "Enabled", lo6rs::boolean_type());
 LO6RS_END_CLASS()
-int main(int argc, char** argv) {
+int main(int argc, char** argv_ptr) {
     using namespace lo6rs;
     try {
         auto texture = demo::textures().appendNamed(
@@ -121,9 +121,9 @@ int main(int argc, char** argv) {
         {
             demo::CHero hero;
             demo::CActor guard;
-            hero.set_model(soldier);
-            guard.set_model(soldier);
-            hero.target = &guard;
+            hero.setModel(soldier);
+            guard.setModel(soldier);
+            hero.m_pTarget = &guard;
             if (demo::models().resident(soldier) || demo::textures().resident(texture) ||
                 demo::models().count(soldier) != 2)
                 return 1;
@@ -132,13 +132,13 @@ int main(int argc, char** argv) {
             context.bind("guard", guard);
             auto legacy = context;
             legacy.select(demo::CActor::staticClassInfo(), "legacy");
-            if (argc > 1 && std::string_view(argv[1]) == "--legacy") {
+            if (argc > 1 && std::string_view(argv_ptr[1]) == "--legacy") {
                 serialization::write_object(std::cout, hero,
                                             serialization::format<serialization::CText>(), legacy);
                 return 0;
             }
-            if (argc > 1 && std::string_view(argv[1]) == "--editor") {
-                std::string_view backend_name = argc > 2 ? argv[2] : "stream";
+            if (argc > 1 && std::string_view(argv_ptr[1]) == "--editor") {
+                std::string_view backend_name = argc > 2 ? argv_ptr[2] : "stream";
                 editor::CSession session;
                 session.bind("hero", hero);
                 session.bind("guard", guard);
@@ -155,18 +155,18 @@ int main(int argc, char** argv) {
 #endif
 #ifdef LO6RS_DEMO_QT
                 else if (backend_name == "qt") {
-                    QApplication app(argc, argv);
+                    QApplication app(argc, argv_ptr);
                     editor::CQtBackend backend;
                     session.present(backend);
                 }
 #endif
                 else
                     throw std::invalid_argument("backend not built");
-                std::cout << "Health after editing: " << hero.health << '\n';
+                std::cout << "Health after editing: " << hero.m_health << '\n';
                 return 0;
             }
 #ifdef LO6RS_DEMO_DUKTAPE
-            if (argc > 1 && std::string_view(argv[1]) == "--script") {
+            if (argc > 1 && std::string_view(argv_ptr[1]) == "--script") {
                 scripting::CDuktapeEngine js;
                 js.bind("hero", hero);
                 js.bind("guard", guard);
@@ -174,7 +174,7 @@ int main(int argc, char** argv) {
                 auto result = js.evaluate("hero.model = null; hero.model = soldier; hero.target = "
                                           "guard; hero.damage(12)");
                 std::cout << "JavaScript returned " << std::get<double>(result) << '\n';
-                return hero.health == 63 && hero.model.index() == soldier &&
+                return hero.m_health == 63 && hero.m_model.index() == soldier &&
                                demo::models().count(soldier) == 2 &&
                                !demo::models().resident(soldier)
                            ? 0
@@ -183,23 +183,23 @@ int main(int argc, char** argv) {
 #endif
             std::cout << "Registered classes: " << class_list().size()
                       << "\nRegistered lists: " << list_list().size() << '\n';
-            for (auto format : serialization::formats()) {
+            for (auto format_ptr : serialization::formats()) {
                 std::stringstream data;
-                serialization::write_object(data, hero, *format, context);
+                serialization::write_object(data, hero, *format_ptr, context);
                 demo::CHero copy;
                 serialization::CContext reader;
                 reader.bind("guard", guard);
-                serialization::read_object(data, copy, *format, reader);
-                if (copy.health != hero.health || copy.model.index() != hero.model.index() ||
-                    copy.target != &guard)
+                serialization::read_object(data, copy, *format_ptr, reader);
+                if (copy.m_health != hero.m_health || copy.m_model.index() != hero.m_model.index() ||
+                    copy.m_pTarget != &guard)
                     return 1;
-                std::cout << format->m_label << ": " << data.str().size() << " bytes\n";
-                if (format->m_bHumanReadable)
+                std::cout << format_ptr->m_label << ": " << data.str().size() << " bytes\n";
+                if (format_ptr->m_bHumanReadable)
                     std::cout << data.str();
             }
             if (demo::models().resident(soldier) || demo::textures().resident(texture))
                 return 1;
-            std::cout << "Loaded " << hero.model->mesh << " with " << *hero.model->texture << '\n';
+            std::cout << "Loaded " << hero.m_model->m_mesh << " with " << *hero.m_model->m_texture << '\n';
             if (!demo::models().resident(soldier) || !demo::textures().resident(texture) ||
                 master.purge() != 0)
                 return 1;

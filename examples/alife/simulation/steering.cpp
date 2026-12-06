@@ -9,8 +9,8 @@ namespace alife {
 // Stable traversal order breaks equal-distance ties.
 void choose_targets(CCreature& c, const CGame& game, const CLevel& level) {
     const bool h_bool = hunter(c);
-    auto target = c.m_pCreatureTarget.lock();
-    if (!target || target.get() == &c || target->m_energy <= 0 || hunter(*target) == h_bool) {
+    auto target_ptr = c.m_pCreatureTarget.lock();
+    if (!target_ptr || target_ptr.get() == &c || target_ptr->m_energy <= 0 || hunter(*target_ptr) == h_bool) {
         c.m_pCreatureTarget.reset();
         int best = std::numeric_limits<int>::max();
         for (const auto& other : game.m_creatures) {
@@ -40,13 +40,13 @@ void choose_targets(CCreature& c, const CGame& game, const CLevel& level) {
     else if (c.m_pFoodTarget.expired()) {
         int best = std::numeric_limits<int>::max();
         for (const auto& terrain : level.m_terrain) {
-            auto food = std::dynamic_pointer_cast<CFood>(terrain);
-            if (!food)
+            auto food_ptr = std::dynamic_pointer_cast<CFood>(terrain);
+            if (!food_ptr)
                 continue;
-            int d = distance(c.m_x, c.m_y, *food);
+            int d = distance(c.m_x, c.m_y, *food_ptr);
             if (d < best) {
                 best = d;
-                c.m_pFoodTarget = food;
+                c.m_pFoodTarget = food_ptr;
             }
         }
     }
@@ -57,20 +57,20 @@ int target_bias(const CCreature& c, int x, int y) {
     if (c.behavior() == Behavior::WANDER)
         return 0;
     int bias = 0;
-    if (auto target = c.m_pCreatureTarget.lock(); target && target->m_energy > 0) {
-        int progress = distance(c.m_x, c.m_y, *target) - distance(x, y, *target);
+    if (auto target_ptr = c.m_pCreatureTarget.lock(); target_ptr && target_ptr->m_energy > 0) {
+        int progress = distance(c.m_x, c.m_y, *target_ptr) - distance(x, y, *target_ptr);
         bias += hunter(c) ? c.drive() * progress : -c.drive() * progress;
     }
     if (auto food_ptr = c.m_pFoodTarget.lock())
         bias += c.drive() * (distance(c.m_x, c.m_y, *food_ptr) - distance(x, y, *food_ptr));
-    if (auto ecological = dynamic_cast<const CEcologicalCreature*>(&c)) {
-        if (ecological->senses_enabled(waypoint_bit) && ecological->m_waypoint)
-            bias += 2 * (distance(c.m_x, c.m_y, *ecological->m_waypoint) -
-                         distance(x, y, *ecological->m_waypoint));
-        if (ecological->senses_enabled(companion_bit) && ecological->m_pCompanion &&
-            ecological->m_pCompanion->m_energy > 0)
-            bias += 2 * (distance(c.m_x, c.m_y, *ecological->m_pCompanion) -
-                         distance(x, y, *ecological->m_pCompanion));
+    if (auto ecological_ptr = dynamic_cast<const CEcologicalCreature*>(&c)) {
+        if (ecological_ptr->senses_enabled(waypoint_bit) && ecological_ptr->m_waypoint)
+            bias += 2 * (distance(c.m_x, c.m_y, *ecological_ptr->m_waypoint) -
+                         distance(x, y, *ecological_ptr->m_waypoint));
+        if (ecological_ptr->senses_enabled(companion_bit) && ecological_ptr->m_pCompanion &&
+            ecological_ptr->m_pCompanion->m_energy > 0)
+            bias += 2 * (distance(c.m_x, c.m_y, *ecological_ptr->m_pCompanion) -
+                         distance(x, y, *ecological_ptr->m_pCompanion));
     }
     return bias;
 }

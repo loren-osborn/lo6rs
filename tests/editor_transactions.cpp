@@ -9,13 +9,13 @@ using namespace lo6rs::editor;
     } while (false)
 #define THROWS(...)                                                                                \
     do {                                                                                           \
-        bool caught = false;                                                                       \
+        bool caught_bool = false;                                                                       \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught = true;                                                                         \
+            caught_bool = true;                                                                         \
         }                                                                                          \
-        CHECK(caught);                                                                             \
+        CHECK(caught_bool);                                                                             \
     } while (false)
 struct CTestNode : CObject {
     int x = 1;
@@ -27,17 +27,17 @@ LO6RS_PROPERTY(values, "Values", sequence_type<int>(integer_type<int>(0, 10)));
 LO6RS_END_CLASS()
 struct CControlled : CObject {
     int value = 1;
-    bool block = false;
-    CSession* reenter = nullptr;
+    bool m_bBlock = false;
+    CSession* m_pReenter = nullptr;
     LO6RS_DECLARE_CLASS(CControlled, CObject);
 };
 LO6RS_BEGIN_CLASS_NAMED(CControlled, "Controlled", "Controlled")
 builder_ptr->addManagedProperty(CName{"value", "Value"}, &CControlled::value, integer_type<int>(0, 10),
                               [](CControlled& owner, const int& next) {
-                                  if (next != owner.value && owner.block)
+                                  if (next != owner.value && owner.m_bBlock)
                                       throw std::runtime_error("blocked");
-                                  if (next == 7 && owner.reenter)
-                                      owner.reenter->clearHistory();
+                                  if (next == 7 && owner.m_pReenter)
+                                      owner.m_pReenter->clearHistory();
                                   owner.value = next;
                               });
 LO6RS_END_CLASS()
@@ -86,10 +86,10 @@ static void without_history() {
     CHECK(!edit.undo() && !edit.redo());
     CControlled controlled;
     edit.select(controlled);
-    controlled.reenter = &edit;
+    controlled.m_pReenter = &edit;
     THROWS(edit.edit("value", 7));
     CHECK(controlled.value == 1);
-    controlled.reenter = nullptr;
+    controlled.m_pReenter = nullptr;
     edit.edit("value", 7);
     CHECK(controlled.value == 7 && !edit.undo());
 }
@@ -172,23 +172,23 @@ int main() {
             e.select(second);
             e.edit("value", 6);
         });
-        first.block = true;
+        first.m_bBlock = true;
         second.value = 9;
         THROWS(replay.undo());
         CHECK(first.value == 5 && second.value == 9);
-        first.block = false;
+        first.m_bBlock = false;
         CHECK(replay.undo() && first.value == 1 && second.value == 1);
-        second.block = true;
+        second.m_bBlock = true;
         THROWS(replay.redo());
         CHECK(first.value == 1 && second.value == 1);
-        second.block = false;
+        second.m_bBlock = false;
         CHECK(replay.redo() && first.value == 5 && second.value == 6);
         // A native setter must not invalidate history while the editor applies it.
         replay.select(first);
-        first.reenter = &replay;
+        first.m_pReenter = &replay;
         THROWS(replay.edit("value", 7));
         CHECK(first.value == 5);
-        first.reenter = nullptr;
+        first.m_pReenter = nullptr;
         CHECK(replay.undo() && first.value == 1 && second.value == 1);
         std::cout << "editor transactions PASS\n";
     } catch (const std::exception& e) {

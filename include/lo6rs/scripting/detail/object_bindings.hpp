@@ -27,15 +27,15 @@ public:
     const CObject& object(CObjectToken t) const {
         return view(t).read();
     }
-    CObjectToken find(const CObject* o_ptr, bool readOnly = false) const {
+    CObjectToken find(const CObject* o_ptr, bool read_only_bool = false) const {
         bool exposed_bool = false;
         for (std::size_t i = 0; i < m_objects.size(); ++i)
             if (m_objects[i].alive() && m_objects[i].identity() == o_ptr) {
                 exposed_bool = true;
-                if (m_objects[i].readOnly() == readOnly)
+                if (m_objects[i].readOnly() == read_only_bool)
                     return {i};
             }
-        if (exposed_bool && readOnly) {
+        if (exposed_bool && read_only_bool) {
             m_objects.emplace_back(*o_ptr);
             return {m_objects.size() - 1};
         }

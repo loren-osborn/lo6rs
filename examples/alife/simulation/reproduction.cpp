@@ -27,35 +27,35 @@ void reproduce(CReproductiveGame& game, const CLevel& level, const Grid& terrain
                std::vector<CCreature*>& occupied, std::size_t initial, std::size_t& live) {
     constexpr int dx[] = {1, 0, -1, 0}, dy[] = {0, 1, 0, -1};
     for (std::size_t i = 0; i < initial && live < max_population; ++i) {
-        auto a = std::dynamic_pointer_cast<CReproductiveCreature>(game.m_creatures[i]);
-        if (!a || !reproductive_ready(*a))
+        auto a_ptr = std::dynamic_pointer_cast<CReproductiveCreature>(game.m_creatures[i]);
+        if (!a_ptr || !reproductive_ready(*a_ptr))
             continue;
-        std::shared_ptr<CReproductiveCreature> b;
-        if (mating_ready(*a)) {
+        std::shared_ptr<CReproductiveCreature> b_ptr;
+        if (mating_ready(*a_ptr)) {
             for (std::size_t j = 0; j < initial; ++j) {
-                auto candidate = std::dynamic_pointer_cast<CReproductiveCreature>(game.m_creatures[j]);
-                if (candidate && compatible(*a, *candidate) &&
-                    distance(a->m_x, a->m_y, *candidate) == 1) {
-                    b = std::move(candidate);
+                auto candidate_ptr = std::dynamic_pointer_cast<CReproductiveCreature>(game.m_creatures[j]);
+                if (candidate_ptr && compatible(*a_ptr, *candidate_ptr) &&
+                    distance(a_ptr->m_x, a_ptr->m_y, *candidate_ptr) == 1) {
+                    b_ptr = std::move(candidate_ptr);
                     break;
                 }
             }
         }
-        if (!b && a->m_reproductionMode == ReproductionMode::SEXUAL)
+        if (!b_ptr && a_ptr->m_reproductionMode == ReproductionMode::SEXUAL)
             continue;
         const bool brood_transition_bool = dynamic_cast<CFounderBroodGame*>(&game) &&
-                                      a->m_reproductionMode == ReproductionMode::CLONAL;
+                                      a_ptr->m_reproductionMode == ReproductionMode::CLONAL;
         if (brood_transition_bool && random(game.m_rng, 1000000) < game.m_transitionPerMillion &&
-            founder_brood(game, level, terrain, occupied, a, live))
+            founder_brood(game, level, terrain, occupied, a_ptr, live))
             continue;
         int position = -1;
         const int start = random(game.m_rng, 4);
         for (int j = 0; j < 4; ++j) {
-            int d = (start + j) % 4, x = a->m_x + dx[d], y = a->m_y + dy[d];
+            int d = (start + j) % 4, x = a_ptr->m_x + dx[d], y = a_ptr->m_y + dy[d];
             if (!inside(level, x, y))
                 continue;
             int p = cell(level, x, y);
-            if (!occupied[p] && open(terrain, p, &a->m_livingType)) {
+            if (!occupied[p] && open(terrain, p, &a_ptr->m_livingType)) {
                 position = p;
                 break;
             }
@@ -63,68 +63,68 @@ void reproduce(CReproductiveGame& game, const CLevel& level, const Grid& terrain
         if (position < 0)
             continue;
         require(game.m_nextId < std::numeric_limits<int>::max(), "creature ID exhausted");
-        auto child =
-            std::dynamic_pointer_cast<CReproductiveCreature>(create(false, &a->classInfo()));
-        require(bool(child), "invalid reproductive creature factory");
-        child->set_type(a->m_livingType.index());
-        child->m_id = game.m_nextId++;
-        child->m_x = position % level.m_width;
-        child->m_y = position / level.m_width;
-        const int contribution_a = a->m_energy / (b ? 4 : 2);
-        const int contribution_b = b ? b->m_energy / 4 : 0;
-        child->m_energy = contribution_a + contribution_b;
-        a->m_energy -= contribution_a;
-        a->m_cooldown = 4;
-        if (b) {
-            b->m_energy -= contribution_b;
-            b->m_cooldown = 4;
+        auto child_ptr =
+            std::dynamic_pointer_cast<CReproductiveCreature>(create(false, &a_ptr->classInfo()));
+        require(bool(child_ptr), "invalid reproductive creature factory");
+        child_ptr->set_type(a_ptr->m_livingType.index());
+        child_ptr->m_id = game.m_nextId++;
+        child_ptr->m_x = position % level.m_width;
+        child_ptr->m_y = position / level.m_width;
+        const int contribution_a = a_ptr->m_energy / (b_ptr ? 4 : 2);
+        const int contribution_b = b_ptr ? b_ptr->m_energy / 4 : 0;
+        child_ptr->m_energy = contribution_a + contribution_b;
+        a_ptr->m_energy -= contribution_a;
+        a_ptr->m_cooldown = 4;
+        if (b_ptr) {
+            b_ptr->m_energy -= contribution_b;
+            b_ptr->m_cooldown = 4;
         }
-        child->m_parentIds = {a->m_id, b ? b->m_id : 0};
-        child->m_parents = {a, b};
+        child_ptr->m_parentIds = {a_ptr->m_id, b_ptr ? b_ptr->m_id : 0};
+        child_ptr->m_parents = {a_ptr, b_ptr};
         auto choose = [&]() -> const CReproductiveCreature& {
-            return b && random(game.m_rng, 2) ? *b : *a;
+            return b_ptr && random(game.m_rng, 2) ? *b_ptr : *a_ptr;
         };
-        child->m_thrift = choose().m_thrift;
-        child->m_trailResponse = choose().m_trailResponse;
-        child->m_emission = choose().m_emission;
-        child->m_color = choose().m_color;
-        child->m_preferredColor = choose().m_preferredColor;
-        child->m_senses = choose().m_senses;
-        child->m_reproductionMode = choose().m_reproductionMode;
-        child->m_matingType = choose().m_matingType;
+        child_ptr->m_thrift = choose().m_thrift;
+        child_ptr->m_trailResponse = choose().m_trailResponse;
+        child_ptr->m_emission = choose().m_emission;
+        child_ptr->m_color = choose().m_color;
+        child_ptr->m_preferredColor = choose().m_preferredColor;
+        child_ptr->m_senses = choose().m_senses;
+        child_ptr->m_reproductionMode = choose().m_reproductionMode;
+        child_ptr->m_matingType = choose().m_matingType;
         auto inherit = [&](const MatingAlleles& x, const MatingAlleles& y) {
-            return b ? MatingAlleles{x[random(game.m_rng, 2)], y[random(game.m_rng, 2)]} : x;
+            return b_ptr ? MatingAlleles{x[random(game.m_rng, 2)], y[random(game.m_rng, 2)]} : x;
         };
-        child->m_matingEmission =
-            inherit(a->m_matingEmission, b ? b->m_matingEmission : a->m_matingEmission);
-        child->m_matingResponse =
-            inherit(a->m_matingResponse, b ? b->m_matingResponse : a->m_matingResponse);
+        child_ptr->m_matingEmission =
+            inherit(a_ptr->m_matingEmission, b_ptr ? b_ptr->m_matingEmission : a_ptr->m_matingEmission);
+        child_ptr->m_matingResponse =
+            inherit(a_ptr->m_matingResponse, b_ptr ? b_ptr->m_matingResponse : a_ptr->m_matingResponse);
         if (random(game.m_rng, 100) < level.m_mutationRate) {
-            auto& locus = random(game.m_rng, 2) ? child->m_matingEmission : child->m_matingResponse;
+            auto& locus = random(game.m_rng, 2) ? child_ptr->m_matingEmission : child_ptr->m_matingResponse;
             auto& allele = locus[random(game.m_rng, 2)];
             allele = mutate_trail_trait(allele, 0, 3, game.m_rng);
             // A facultative clonal lineage can eventually produce a compatible mate.
             if (random(game.m_rng, 4) == 0)
-                child->m_matingType =
-                    child->m_matingType == MatingType::A ? MatingType::B : MatingType::A;
-            child->m_trailResponse = mutate_trail_trait(child->m_trailResponse, -3, 3, game.m_rng);
-            child->m_emission = mutate_trail_trait(child->m_emission, 0, 3, game.m_rng);
-            child->m_thrift = random(game.m_rng, 3) - 1;
+                child_ptr->m_matingType =
+                    child_ptr->m_matingType == MatingType::A ? MatingType::B : MatingType::A;
+            child_ptr->m_trailResponse = mutate_trail_trait(child_ptr->m_trailResponse, -3, 3, game.m_rng);
+            child_ptr->m_emission = mutate_trail_trait(child_ptr->m_emission, 0, 3, game.m_rng);
+            child_ptr->m_thrift = random(game.m_rng, 3) - 1;
         }
         // Explicit stepwise model; not a claim about real evolutionary mechanisms.
-        if (!brood_transition_bool && child->m_reproductionMode != ReproductionMode::SEXUAL &&
+        if (!brood_transition_bool && child_ptr->m_reproductionMode != ReproductionMode::SEXUAL &&
             random(game.m_rng, 1000000) < game.m_transitionPerMillion) {
-            child->m_reproductionMode = child->m_reproductionMode == ReproductionMode::CLONAL
+            child_ptr->m_reproductionMode = child_ptr->m_reproductionMode == ReproductionMode::CLONAL
                                            ? ReproductionMode::FACULTATIVE
                                            : ReproductionMode::SEXUAL;
             ++game.m_strategyMutations;
         }
-        if (b)
+        if (b_ptr)
             ++game.m_sexualBirths;
         else
             ++game.m_clonalBirths;
-        occupied[position] = child.get();
-        game.m_creatures.push_back(std::move(child));
+        occupied[position] = child_ptr.get();
+        game.m_creatures.push_back(std::move(child_ptr));
         ++live;
     }
 }

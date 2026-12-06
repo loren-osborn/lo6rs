@@ -68,10 +68,10 @@ static void copy_and_location() {
     CHECK(!c.hasTraversalServices() && !c.hasRepresentationServices());
     auto scoped = document_read_context(c);
     CHECK(scoped.m_bDeferUnknownPopulation && !c.m_bDeferUnknownPopulation);
-    auto shared = std::make_shared<int>(1);
-    c.m_formatState = shared;
+    auto shared_ptr = std::make_shared<int>(1);
+    c.m_formatState = shared_ptr;
     ++*memory::any_cast<std::shared_ptr<int>>(c.nested().m_formatState);
-    CHECK(*shared == 2);
+    CHECK(*shared_ptr == 2);
 }
 
 struct CInvalidEnvelope : CStreamGraphEnvelopeAccess {
@@ -171,17 +171,17 @@ static void document_isolation() {
     CContext options;
     options.m_formatState = 42;
     options.m_maxDepth = 16;
-    for (auto f : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
+    for (auto f_ptr : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
         std::stringstream bytes;
-        write_graph(bytes, root, *f, options);
-        auto graph = read_graph(bytes, *f, options);
+        write_graph(bytes, root, *f_ptr, options);
+        auto graph = read_graph(bytes, *f_ptr, options);
         CHECK(graph.size() == 2);
         std::ostringstream replay;
-        write_graph(replay, graph, *f, options);
+        write_graph(replay, graph, *f_ptr, options);
         CHECK(replay.str() == bytes.str());
         std::stringstream tree;
-        write_tree(tree, root, *f, options);
-        CHECK(read_tree(tree, *f, options));
+        write_tree(tree, root, *f_ptr, options);
+        CHECK(read_tree(tree, *f_ptr, options));
         CHECK(!options.hasIdentityBindings() && !options.hasTraversalServices());
         CHECK(!options.m_bDeferUnknownPopulation && options.m_maxDepth == 16);
         CHECK(memory::any_cast<int>(options.m_formatState) == 42);

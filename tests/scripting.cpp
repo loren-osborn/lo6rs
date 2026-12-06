@@ -10,13 +10,13 @@ using namespace lo6rs::scripting;
     } while (false)
 #define THROWS(...)                                                                                \
     do {                                                                                           \
-        bool caught = false;                                                                       \
+        bool caught_bool = false;                                                                       \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught = true;                                                                         \
+            caught_bool = true;                                                                         \
         }                                                                                          \
-        CHECK(caught);                                                                             \
+        CHECK(caught_bool);                                                                             \
     } while (false)
 struct CActor : CObject {
     int m_health = 75;

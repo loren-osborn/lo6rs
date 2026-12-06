@@ -9,13 +9,13 @@ using namespace lo6rs::serialization;
     } while (false)
 #define THROWS(...)                                                                                \
     do {                                                                                           \
-        bool caught = false;                                                                       \
+        bool caught_bool = false;                                                                       \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught = true;                                                                         \
+            caught_bool = true;                                                                         \
         }                                                                                          \
-        if (!caught)                                                                               \
+        if (!caught_bool)                                                                               \
             throw std::runtime_error("expected exception: " #__VA_ARGS__);                         \
     } while (false)
 struct CBehavior : CObject {

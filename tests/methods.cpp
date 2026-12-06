@@ -8,13 +8,13 @@ using namespace lo6rs;
     } while (false)
 #define THROWS(x)                                                                                  \
     do {                                                                                           \
-        bool caught = false;                                                                       \
+        bool caught_bool = false;                                                                       \
         try {                                                                                      \
             (void)(x);                                                                             \
         } catch (const std::exception&) {                                                          \
-            caught = true;                                                                         \
+            caught_bool = true;                                                                         \
         }                                                                                          \
-        CHECK(caught);                                                                             \
+        CHECK(caught_bool);                                                                             \
     } while (false)
 struct CActor : CObject {
     int m_health = 75;

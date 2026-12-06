@@ -185,12 +185,12 @@ inline void collect(const CLocalizedString& key) {
 #endif
 }
 struct CSuppressExtraction {
-    bool m_before = g_bSuppressCollection;
+    bool m_bBefore = g_bSuppressCollection;
     CSuppressExtraction() {
         g_bSuppressCollection = true;
     }
     ~CSuppressExtraction() {
-        g_bSuppressCollection = m_before;
+        g_bSuppressCollection = m_bBefore;
     }
 };
 } // namespace detail

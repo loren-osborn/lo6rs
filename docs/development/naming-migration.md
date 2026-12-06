@@ -1993,3 +1993,22 @@ final-tree matrix, pinned formatting and generated references remain pending.
 Both independent LO6RS source-consumer and installed-package contracts passed
 on the final source tree. The repository-wide naming guard and policy-sync
 checks also passed, including all fifteen regression tests for those checks.
+
+### Residual marker cleanup
+
+Reviewed and migrated the 98 entries from the preceding sampled marker
+inventory, including command-local pointers, lambda captures, Boolean test
+macro locals, and the remaining runtime marker fields. The demo and scene
+editor native model members also follow the scope and marker conventions;
+explicit named registration retains the original property keys. The fresh
+compiler-derived audit of the 27 affected source translation units completed
+without parse errors. No runtime pointer/Boolean name candidates remained in
+that sample; fourteen local compile-time Boolean constants and other naming
+categories still required review. This sample is not an exhaustive source or
+SDK inventory.
+
+All 33 rebuilt Clang regression entries passed, including the demo and scene
+acceptance tests, ALife acceptance, reflection, editor transactions, graph,
+formats, metadata and static enums. All fifteen naming-guard and policy-sync
+regression tests passed. Pinned formatting and generated API references
+remain unqualified locally.

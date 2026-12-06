@@ -9,23 +9,23 @@ using namespace lo6rs;
     } while (false)
 #define THROWS(...)                                                                                \
     do {                                                                                           \
-        bool caught = false;                                                                       \
+        bool caught_bool = false;                                                                       \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught = true;                                                                         \
+            caught_bool = true;                                                                         \
         }                                                                                          \
-        CHECK(caught);                                                                             \
+        CHECK(caught_bool);                                                                             \
     } while (false)
 struct CSample : CObject {
     int health = 4;
-    const CSample* peer = nullptr;
+    const CSample* m_pPeer = nullptr;
     LO6RS_DECLARE_CLASS(CSample, CObject);
 };
 LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(CSample, CUnknownSample, "UnknownSample", "Unknown Sample")
 LO6RS_BEGIN_CLASS_NAMED(CSample, "Sample", "Sample")
 LO6RS_PROPERTY(health, "Health", integer_type<int>(0, 10));
-LO6RS_PROPERTY(peer, "Peer", object_pointer_type<const CSample>());
+LO6RS_PROPERTY_NAMED(m_pPeer, "peer", "Peer", object_pointer_type<const CSample>());
 LO6RS_END_CLASS()
 struct CCatalogTag {
     using dependencies = resources::CDependencies<>;
@@ -39,7 +39,7 @@ using Ref = resources::CResourceIndex<catalog>;
 int main() {
     try {
         CSample a, b;
-        a.peer = &b;
+        a.m_pPeer = &b;
         editor::CSession s;
         s.bind("a", a);
         s.bind("b", std::as_const(b));
@@ -51,7 +51,7 @@ int main() {
         CHECK(s.back());
         CHECK(!s.readOnly());
         s.editText("peer", "\"b\"");
-        CHECK(a.peer == &b);
+        CHECK(a.m_pPeer == &b);
         auto& list = catalog();
         int loads = 0;
         auto base = list.append({"base", "Base Resource"}, [&] {
@@ -74,17 +74,17 @@ int main() {
         CHECK(loads == 1 && list.count(base) == 1 && !list.resident(base) &&
               list.count(child) == 0 && list.resident(child));
         const metadata::CNode* resource_nodes_ptr = nullptr;
-        for (auto p : snapshot.root().m_children.at(1)->m_children)
-            if (p->m_programmatic == "metadata.catalog")
-                resource_nodes_ptr = p;
+        for (auto p_ptr : snapshot.root().m_children.at(1)->m_children)
+            if (p_ptr->m_programmatic == "metadata.catalog")
+                resource_nodes_ptr = p_ptr;
         CHECK(resource_nodes_ptr && resource_nodes_ptr->m_kind == "list");
         const metadata::CNode* base_node_ptr = nullptr;
         const metadata::CNode* child_node_ptr = nullptr;
-        for (auto p : resource_nodes_ptr->m_children) {
-            if (p->m_programmatic == "base")
-                base_node_ptr = p;
-            if (p->m_programmatic == "child")
-                child_node_ptr = p;
+        for (auto p_ptr : resource_nodes_ptr->m_children) {
+            if (p_ptr->m_programmatic == "base")
+                base_node_ptr = p_ptr;
+            if (p_ptr->m_programmatic == "child")
+                child_node_ptr = p_ptr;
         }
         CHECK(base_node_ptr && child_node_ptr);
         CHECK(base_node_ptr->m_details ==
@@ -94,26 +94,26 @@ int main() {
         CHECK(list.purge() == 1);
         metadata::CSnapshot refreshed;
         const metadata::CNode* refreshed_child_ptr = nullptr;
-        for (auto p : refreshed.root().m_children.at(1)->m_children)
-            if (p->m_programmatic == "metadata.catalog")
-                for (auto q_ptr : p->m_children)
+        for (auto p_ptr : refreshed.root().m_children.at(1)->m_children)
+            if (p_ptr->m_programmatic == "metadata.catalog")
+                for (auto q_ptr : p_ptr->m_children)
                     if (q_ptr->m_programmatic == "child")
                         refreshed_child_ptr = q_ptr;
         CHECK(refreshed_child_ptr && refreshed_child_ptr->m_details.back() == "not resident" &&
               child_node_ptr->m_details.back() == "resident" && loads == 1 && list.count(base) == 1);
         auto* classes_ptr = snapshot.root().m_children.at(0);
         const metadata::CNode* sample_ptr = nullptr;
-        for (auto p : classes_ptr->m_children)
-            if (p->m_programmatic == "Sample")
-                sample_ptr = p;
+        for (auto p_ptr : classes_ptr->m_children)
+            if (p_ptr->m_programmatic == "Sample")
+                sample_ptr = p_ptr;
         CHECK(sample_ptr);
         CHECK(sample_ptr->m_children.size() >= 2);
-        const metadata::CNode* peer = nullptr;
-        for (auto p : sample_ptr->m_children)
-            if (p->m_programmatic == "peer")
-                peer = p;
-        CHECK(peer && peer->m_children.size() == 1);
-        CHECK(peer->m_children[0]->m_references.at(0) == sample_ptr);
+        const metadata::CNode* peer_ptr = nullptr;
+        for (auto p_ptr : sample_ptr->m_children)
+            if (p_ptr->m_programmatic == "peer")
+                peer_ptr = p_ptr;
+        CHECK(peer_ptr && peer_ptr->m_children.size() == 1);
+        CHECK(peer_ptr->m_children[0]->m_references.at(0) == sample_ptr);
         m.followPath("children", {0});
         CHECK(&m.inspect() == classes_ptr);
         CHECK(m.back());

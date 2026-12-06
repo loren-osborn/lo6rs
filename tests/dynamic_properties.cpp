@@ -9,13 +9,13 @@ using namespace lo6rs::serialization;
     } while (false)
 #define THROWS(...)                                                                                \
     do {                                                                                           \
-        bool caught = false;                                                                       \
+        bool caught_bool = false;                                                                       \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught = true;                                                                         \
+            caught_bool = true;                                                                         \
         }                                                                                          \
-        CHECK(caught);                                                                             \
+        CHECK(caught_bool);                                                                             \
     } while (false)
 struct CLeaf : CObject {
     int m_n = 0;
@@ -166,23 +166,23 @@ int main() {
         r.m_pChild = std::make_shared<CLeaf>();
         r.m_pChild->m_n = 7;
         r.addDynamicProperty("Object", "leaf", r.m_pChild);
-        for (auto f : formats()) {
+        for (auto f_ptr : formats()) {
             std::stringstream out;
-            write_graph(out, r, *f);
-            auto graph = read_graph(out, *f);
+            write_graph(out, r, *f_ptr);
+            auto graph = read_graph(out, *f_ptr);
             auto& root = dynamic_cast<CRoot&>(graph.root());
             CHECK(root.dynamicProperty("Object").m_value.get<std::shared_ptr<CLeaf>>() == root.m_pChild);
             CHECK(root.dynamicProperty("Count").m_value.get<int>() == 5);
             CHECK(!root.genericData());
             std::ostringstream denied;
-            THROWS(write_tree(denied, r, *f));
+            THROWS(write_tree(denied, r, *f_ptr));
         }
         r.m_pChild.reset();
         r.m_pBroad = std::make_shared<CLeaf>();
-        for (auto f : formats()) {
+        for (auto f_ptr : formats()) {
             std::stringstream out;
-            write_tree(out, r, *f);
-            auto tree_ptr = read_tree(out, *f);
+            write_tree(out, r, *f_ptr);
+            auto tree_ptr = read_tree(out, *f_ptr);
             auto& root = dynamic_cast<CRoot&>(*tree_ptr);
             CHECK(root.dynamicProperty("Object").m_value.get<std::shared_ptr<CLeaf>>()->m_n == 7);
             CHECK(root.dynamicProperty("Label").m_value.get<std::string>() == "view");
@@ -220,9 +220,9 @@ int main() {
         CHECK(unchanged.dynamicProperty("Label").m_value.get<std::string>() == "view");
         // Both ordinary graph and tree code must collect final embedded dynamic values.
         r.addDynamicProperty("Embedded", "embedded", CLeaf{});
-        for (bool graph : {false, true}) {
+        for (bool graph_bool : {false, true}) {
             std::ostringstream encoded;
-            if (graph)
+            if (graph_bool)
                 write_graph(encoded, r, format<CText>());
             else
                 write_tree(encoded, r, format<CText>());
@@ -233,13 +233,13 @@ int main() {
             CHECK(end != std::string::npos);
             embedded_bytes.insert(end, "\n\"Extra Sample\" = 17;");
             std::istringstream input(embedded_bytes);
-            if (graph) {
+            if (graph_bool) {
                 auto loaded = read_graph(input, format<CText>(), recover);
                 const auto& embedded = loaded.root().dynamicProperty("Embedded").m_value.get<CLeaf>();
                 CHECK(embedded.genericData() && embedded.genericData()->m_pUnknownDefinitions);
             } else {
-                auto loaded = read_tree(input, format<CText>(), recover);
-                const auto& embedded = loaded->dynamicProperty("Embedded").m_value.get<CLeaf>();
+                auto loaded_ptr = read_tree(input, format<CText>(), recover);
+                const auto& embedded = loaded_ptr->dynamicProperty("Embedded").m_value.get<CLeaf>();
                 CHECK(embedded.genericData() && embedded.genericData()->m_pUnknownDefinitions);
             }
         }

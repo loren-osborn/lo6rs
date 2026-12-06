@@ -82,7 +82,7 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
                                  generic_ptr->m_layout && f.m_pFieldLayout
                              ? &*generic_ptr->m_layout
                              : nullptr;
-    auto start_field = [&](std::string_view name, std::string_view spelling, bool opaque) {
+    auto start_field = [&](std::string_view name, std::string_view spelling, bool opaque_bool) {
         if (layout_ptr) {
             auto it = layout_ptr->m_fields.find(memory::String(name));
             if (it == layout_ptr->m_fields.end() && f.m_pFieldLayout->m_pNewField && spelling.empty()) {
@@ -91,10 +91,10 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
             }
             auto prefix = it == layout_ptr->m_fields.end() ? std::string_view("\n  ")
                                                      : std::string_view(it->second.m_prefix);
-            if (!opaque && it != layout_ptr->m_fields.end())
+            if (!opaque_bool && it != layout_ptr->m_fields.end())
                 spelling = it->second.m_header;
             f.m_pFieldLayout->m_pField(s, name, prefix, spelling, c);
-        } else if (opaque && f.m_pWritePreservedHeader && !spelling.empty())
+        } else if (opaque_bool && f.m_pWritePreservedHeader && !spelling.empty())
             f.m_pWritePreservedHeader(s, name, spelling, c);
         else if (f.m_type == typeid(CText) && c.m_pStreamTextSyntax)
             detail::text_object_field(s, name, c);

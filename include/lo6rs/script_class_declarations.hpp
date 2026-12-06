@@ -166,9 +166,9 @@ private:
                 throw std::invalid_argument("empty resolved callable");
             cls.implementMethod(
                 key,
-                [weak = m_pSession, key, callable = std::move(callable)](
+                [weak_ptr = m_pSession, key, callable = std::move(callable)](
                     CObjectView receiver, const std::vector<memory::any>& args) -> memory::any {
-                    auto active_ptr = weak.lock();
+                    auto active_ptr = weak_ptr.lock();
                     if (!active_ptr)
                         throw std::runtime_error("runtime script session expired");
                     const auto& signature = receiver.read().classInfo().method(key);

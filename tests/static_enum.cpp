@@ -11,13 +11,13 @@ using namespace lo6rs;
     } while (false)
 #define THROWS(...)                                                                                \
     do {                                                                                           \
-        bool caught = false;                                                                       \
+        bool caught_bool = false;                                                                       \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught = true;                                                                         \
+            caught_bool = true;                                                                         \
         }                                                                                          \
-        CHECK(caught);                                                                             \
+        CHECK(caught_bool);                                                                             \
     } while (false)
 enum class Mode : int { IDLE = 4, PATROL = -3, ATTACK = 20 };
 inline constexpr CStaticEnumLabels labels(std::array{CEnumLabel{Mode::PATROL, "patrol", "On Patrol"},
@@ -46,13 +46,13 @@ int main() {
         CHECK(a.mode == Mode::PATROL && edit.undo() && a.mode == Mode::IDLE);
         THROWS(edit.editText("mode", "\"patrol\""));
         a.mode = Mode::ATTACK;
-        for (auto f : serialization::formats()) {
+        for (auto f_ptr : serialization::formats()) {
             std::stringstream out;
-            serialization::write_object(out, a, *f);
+            serialization::write_object(out, a, *f_ptr);
             CActor b;
-            serialization::read_object(out, b, *f);
+            serialization::read_object(out, b, *f_ptr);
             CHECK(b.mode == a.mode);
-            if (f->m_bHumanReadable)
+            if (f_ptr->m_bHumanReadable)
                 CHECK(out.str().find("Attack") != std::string::npos);
         }
         // Same persistent choice names, different native codes and declaration order.
@@ -61,23 +61,23 @@ int main() {
                                                {RevisedMode::PATROL, {"patrol", "On Patrol"}}});
         auto old_packed_ptr = bitfield_type<unsigned>({{{"mode", "Mode"}, 0, 6, type_ptr}});
         auto new_packed_ptr = bitfield_type<unsigned>({{{"mode", "Mode"}, 2, 6, revised_ptr}});
-        for (auto f : serialization::formats()) {
+        for (auto f_ptr : serialization::formats()) {
             std::stringstream encoded;
-            type_ptr->writeValue(encoded, Mode::ATTACK, *f, {});
-            CHECK(encoded.str().find(f->m_bHumanReadable ? "Attack" : "attack") != std::string::npos);
-            CHECK(memory::any_cast<RevisedMode>(revised_ptr->readDefault(encoded, *f, {})) ==
+            type_ptr->writeValue(encoded, Mode::ATTACK, *f_ptr, {});
+            CHECK(encoded.str().find(f_ptr->m_bHumanReadable ? "Attack" : "attack") != std::string::npos);
+            CHECK(memory::any_cast<RevisedMode>(revised_ptr->readDefault(encoded, *f_ptr, {})) ==
                   RevisedMode::ATTACK);
             std::stringstream packed;
             auto old_value =
                 old_packed_ptr->bitfieldSet(old_packed_ptr->defaultValue(), "mode", Mode::ATTACK);
-            old_packed_ptr->writeValue(packed, old_value, *f, {});
-            auto new_value = new_packed_ptr->readDefault(packed, *f, {});
+            old_packed_ptr->writeValue(packed, old_value, *f_ptr, {});
+            auto new_value = new_packed_ptr->readDefault(packed, *f_ptr, {});
             CHECK(memory::any_cast<RevisedMode>(new_packed_ptr->bitfieldGet(new_value, "mode")) ==
                   RevisedMode::ATTACK);
             std::stringstream invalid;
             serialization::write_dispatch(static_cast<serialization::ConfiguredFormats*>(nullptr),
-                                          *f, invalid, std::string("unknown"), {});
-            THROWS(revised_ptr->readDefault(invalid, *f, {}));
+                                          *f_ptr, invalid, std::string("unknown"), {});
+            THROWS(revised_ptr->readDefault(invalid, *f_ptr, {}));
         }
         THROWS(edit.edit("mode", static_cast<Mode>(0)));
         CHECK(a.mode == Mode::ATTACK);

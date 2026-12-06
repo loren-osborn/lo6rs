@@ -62,8 +62,8 @@ inline void write_inline_graph(std::ostream& s, const CObject& root, const CForm
     };
     c.m_discoverObject = identity;
     auto write_node = [&](std::ostream& out, const CObject* object_ptr, const CContext& child,
-                          bool root_node, std::string_view opaque_spelling = {},
-                          bool has_separator = false) {
+                          bool root_node_bool, std::string_view opaque_spelling = {},
+                          bool has_separator_bool = false) {
         if (!object_ptr) {
             f.m_pInlineGraph->m_pWriteReference(out, {}, child);
             return;
@@ -80,8 +80,8 @@ inline void write_inline_graph(std::ostream& s, const CObject& root, const CForm
         if (!object_ptr->classInfo().constructible() &&
             !(object_ptr->genericData() && object_ptr->genericData()->m_unknownClassName))
             throw CError("nonconstructible graph class");
-        auto body_context = root_node ? child : child.nested();
-        if (!has_separator)
+        auto body_context = root_node_bool ? child : child.nested();
+        if (!has_separator_bool)
             f.m_pInlineGraph->m_pDefinitionSeparator(out);
         write_object(out, *object_ptr, f, body_context);
     };
@@ -98,13 +98,13 @@ inline void write_inline_graph(std::ostream& s, const CObject& root, const CForm
         return std::nullopt;
     };
     c.m_writeOpaqueGraphReference = [&](std::ostream& out, const CInlineGraphReference& ref,
-                                         std::string_view spelling, bool has_separator,
+                                         std::string_view spelling, bool has_separator_bool,
                                          const CContext& child) {
         auto it = by_id.find(ref.m_identity);
         if (!original_ptr || it == by_id.end() ||
             inline_class_name(*it->second, f, child, true) != ref.m_name)
             throw CError("unresolved opaque graph reference");
-        write_node(out, it->second, child, false, spelling, has_separator);
+        write_node(out, it->second, child, false, spelling, has_separator_bool);
     };
     if (!s)
         throw CError("graph output stream is invalid");

@@ -14,10 +14,10 @@ void validate_companions(const CGame& game) {
                 (ids[1] != 0 && (ids[0] == 0 || ids[0] == ids[1])))
                 throw std::runtime_error("invalid historical parent IDs");
             for (std::size_t i = 0; i < ids.size(); ++i)
-                if (auto parent = reproductive_ptr->m_parents[i].lock();
-                    parent &&
-                    (parent->m_id != ids[i] || std::find(game.m_creatures.begin(), game.m_creatures.end(),
-                                                       parent) == game.m_creatures.end()))
+                if (auto parent_ptr = reproductive_ptr->m_parents[i].lock();
+                    parent_ptr &&
+                    (parent_ptr->m_id != ids[i] || std::find(game.m_creatures.begin(), game.m_creatures.end(),
+                                                       parent_ptr) == game.m_creatures.end()))
                     throw std::runtime_error(
                         "parent must belong to the same world and match its ID");
         }

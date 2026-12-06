@@ -17,15 +17,15 @@ const CBehaviorDefinition* behavior_definition(std::string_view name, bool human
 CBehaviorHost::Declarations::CallableResolver
 CBehaviorHost::native_resolver(const std::shared_ptr<scripting::CSession>& session) {
     using namespace scripting;
-    return [weak = std::weak_ptr(session)](std::string_view name) -> CSession::Callable {
+    return [weak_ptr = std::weak_ptr(session)](std::string_view name) -> CSession::Callable {
         require(name == "hunt" || name == "graze", "unknown behavior callable");
-        return [weak, hunter = name == "hunt"](const Array& args) -> CValue {
-            auto active = weak.lock();
-            require(bool(active), "expired behavior session");
+        return [weak_ptr, hunter_bool = name == "hunt"](const Array& args) -> CValue {
+            auto active_ptr = weak_ptr.lock();
+            require(bool(active_ptr), "expired behavior session");
             auto self = std::get<CObjectToken>(args.at(0));
-            const auto energy = std::get<double>(active->get(self, "energy"));
-            const auto threshold = std::get<double>(active->get(self, "threshold"));
-            return energy >= threshold && (!hunter || std::get<bool>(active->get(self, "patient")));
+            const auto energy = std::get<double>(active_ptr->get(self, "energy"));
+            const auto threshold = std::get<double>(active_ptr->get(self, "threshold"));
+            return energy >= threshold && (!hunter_bool || std::get<bool>(active_ptr->get(self, "patient")));
         };
     };
 }

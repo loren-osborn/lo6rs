@@ -137,10 +137,10 @@ static int run() {
         rejects<memory::bad_any_cast>([&] { copy.assign(std::string("bad")); });
         CHECK(copy.get<int>() == 12);
         auto before = probe::outstanding();
-        auto address = copy.address();
+        auto address_ptr = copy.address();
         probe::fail();
         rejects<std::bad_alloc>([&] { copy.assign(13); });
-        CHECK(copy.address() == address && copy.get<int>() == 12 && probe::outstanding() == before);
+        CHECK(copy.address() == address_ptr && copy.get<int>() == 12 && probe::outstanding() == before);
         rejects<std::invalid_argument>([&] { (void)copy.get<double>(); });
         copy.reset();
         CHECK(copy.get<int>() == 7);

@@ -49,16 +49,16 @@ int main() try {
                              memory::make_shared<CInvalidLayout>(sizeof(int), 3, true),
                              memory::make_shared<CInvalidLayout>(sizeof(int), alignof(int), false)})
         exercise(type);
-    auto type = integer_type<int>(1, 5, 3);
-    CDynamicPropertySchema vocabulary{{"rank", type}};
-    check(vocabulary.require("rank").m_pType == type, "valid descriptor rejected");
+    auto type_ptr = integer_type<int>(1, 5, 3);
+    CDynamicPropertySchema vocabulary{{"rank", type_ptr}};
+    check(vocabulary.require("rank").m_pType == type_ptr, "valid descriptor rejected");
     CRuntimeDefinedClass cls({"GoodLayout", "Good Layout"}, &CObject::staticClassInfo());
-    cls.addRuntimeProperty({"rank", "Rank"}, type);
+    cls.addRuntimeProperty({"rank", "Rank"}, type_ptr);
     check(cls.ownProperties().size() == 1, "valid runtime property rejected");
-    CRuntimeValue value(type);
+    CRuntimeValue value(type_ptr);
     check(value.get<int>() == 3, "valid native default changed");
     rejects([&] { (void)CDynamicPropertySchema{{"rank", nullptr}}; }, "null descriptor accepted");
-    rejects([&] { (void)CDynamicPropertySchema{{"rank", type}, {"rank", type}}; },
+    rejects([&] { (void)CDynamicPropertySchema{{"rank", type_ptr}, {"rank", type_ptr}}; },
             "duplicate tag accepted");
     std::cout << "owned value layout contracts passed\n";
 } catch (const std::exception& error) {

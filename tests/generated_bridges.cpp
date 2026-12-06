@@ -181,8 +181,8 @@ void recovery(const CClassInfo& runtime_info) {
     replace_all(text, "\"Plain\" {", "\"Missing plain\" {");
     replace_all(text, "\"RuntimeBehavior\" {", "\"Missing behavior\" {");
     std::istringstream input(text);
-    auto root = read_tree(input, format<CText>(), c);
-    auto& holder = dynamic_cast<CHolder&>(*root);
+    auto root_ptr = read_tree(input, format<CText>(), c);
+    auto& holder = dynamic_cast<CHolder&>(*root_ptr);
     CHECK(holder.m_pBehavior && holder.m_pBehavior->score() == 12);
     rejects([&] { holder.m_pBehavior->score(1); });
     std::ostringstream roundtrip;

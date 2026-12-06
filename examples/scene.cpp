@@ -10,7 +10,7 @@ using namespace lo6rs;
 using namespace lo6rs::resources;
 
 struct CPoint {
-    int x = 0, y = 0;
+    int m_x = 0, m_y = 0;
     bool operator==(const CPoint&) const = default;
 };
 struct CAssetTag {
@@ -23,18 +23,18 @@ Assets& assets() {
 }
 using AssetRef = CResourceIndex<assets, true>;
 struct CActor : CObject {
-    std::string label;
-    CPoint position;
-    std::vector<std::optional<CPoint>> waypoints;
-    AssetRef asset;
-    void set_asset(int index) {
-        LO6RS_SET_RESOURCE(asset, index);
+    std::string m_label;
+    CPoint m_position;
+    std::vector<std::optional<CPoint>> m_waypoints;
+    AssetRef m_asset;
+    void setAsset(int index) {
+        LO6RS_SET_RESOURCE(m_asset, index);
     }
     LO6RS_DECLARE_CLASS(CActor, CObject);
 };
 struct CScene : CObject {
-    std::vector<std::shared_ptr<CActor>> actors;
-    std::weak_ptr<CActor> focus;
+    std::vector<std::shared_ptr<CActor>> m_actors;
+    std::weak_ptr<CActor> m_pFocus;
     LO6RS_DECLARE_CLASS(CScene, CObject);
 };
 } // namespace scene
@@ -42,7 +42,7 @@ struct CScene : CObject {
 namespace lo6rs::serialization {
 template <class F> struct CCodec<scene::CPoint, F> {
     static void write(std::ostream& out, const scene::CPoint& point, const CContext& context) {
-        CCodec<std::array<int, 2>, F>::write(out, {point.x, point.y}, context);
+        CCodec<std::array<int, 2>, F>::write(out, {point.m_x, point.m_y}, context);
     }
     static scene::CPoint read(std::istream& in, const CContext& context) {
         auto coordinates = CCodec<std::array<int, 2>, F>::read(in, context);
@@ -54,17 +54,16 @@ template <class F> struct CCodec<scene::CPoint, F> {
 using namespace lo6rs;
 using namespace lo6rs::serialization;
 LO6RS_BEGIN_CLASS_NAMED(scene::CActor, "scene::Actor", "Scene Actor")
-LO6RS_PROPERTY(label, "Label", string_type());
-LO6RS_PROPERTY(position, "Position", value_type<scene::CPoint>());
-LO6RS_PROPERTY(
-    waypoints, "Waypoints",
+LO6RS_PROPERTY_NAMED(m_label, "label", "Label", string_type());
+LO6RS_PROPERTY_NAMED(m_position, "position", "Position", value_type<scene::CPoint>());
+LO6RS_PROPERTY_NAMED(m_waypoints, "waypoints", "Waypoints",
     sequence_type<std::optional<scene::CPoint>>(optional_type(value_type<scene::CPoint>())));
-LO6RS_RESOURCE_PROPERTY(asset, "Asset");
+LO6RS_RESOURCE_PROPERTY_NAMED(m_asset, "asset", "Asset");
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS_NAMED(scene::CScene, "scene::Scene", "Scene")
-LO6RS_PROPERTY(actors, "Actors",
+LO6RS_PROPERTY_NAMED(m_actors, "actors", "Actors",
                sequence_type<std::shared_ptr<scene::CActor>>(shared_object_type<scene::CActor>()));
-LO6RS_PROPERTY(focus, "Focus", weak_object_type<scene::CActor>());
+LO6RS_PROPERTY_NAMED(m_pFocus, "focus", "Focus", weak_object_type<scene::CActor>());
 LO6RS_END_CLASS()
 
 namespace scene {
@@ -138,18 +137,18 @@ void save(const std::filesystem::path& path, const auto& graph, const CContext& 
         throw std::runtime_error("cannot write scene: " + path.string());
 }
 void report(const CScene& scene) {
-    auto focus = scene.focus.lock();
-    std::cout << "actors=" << scene.actors.size() << '\n';
-    for (const auto& actor : scene.actors) {
+    auto focus_ptr = scene.m_pFocus.lock();
+    std::cout << "actors=" << scene.m_actors.size() << '\n';
+    for (const auto& actor : scene.m_actors) {
         if (!actor)
             throw std::runtime_error("null actor in scene");
-        std::cout << actor->label << " position=" << actor->position.x << ',' << actor->position.y
-                  << " waypoints=" << actor->waypoints.size() << " focused=" << (actor == focus)
+        std::cout << actor->m_label << " position=" << actor->m_position.m_x << ',' << actor->m_position.m_y
+                  << " waypoints=" << actor->m_waypoints.size() << " focused=" << (actor == focus_ptr)
                   << " generic=" << actor->genericProperties().size();
-        if (actor->asset) {
-            std::cout << " asset=" << actor->asset.name().m_programmatic
-                      << " resident-before=" << assets().resident(actor->asset.index())
-                      << " payload=" << *actor->asset;
+        if (actor->m_asset) {
+            std::cout << " asset=" << actor->m_asset.name().m_programmatic
+                      << " resident-before=" << assets().resident(actor->m_asset.index())
+                      << " payload=" << *actor->m_asset;
         }
         std::cout << '\n';
     }
@@ -169,12 +168,12 @@ int main(int argc, char** argv_ptr) try {
     auto context = scene_context();
     if (command == "new") {
         CScene document;
-        auto actor = std::make_shared<CActor>();
-        actor->label = "Scout";
-        actor->waypoints = {CPoint{2, 3}, std::nullopt, CPoint{5, 8}};
-        actor->set_asset(assets().findCanonicalId(argv_ptr[4]));
-        document.actors = {actor, actor};
-        document.focus = actor;
+        auto actor_ptr = std::make_shared<CActor>();
+        actor_ptr->m_label = "Scout";
+        actor_ptr->m_waypoints = {CPoint{2, 3}, std::nullopt, CPoint{5, 8}};
+        actor_ptr->setAsset(assets().findCanonicalId(argv_ptr[4]));
+        document.m_actors = {actor_ptr, actor_ptr};
+        document.m_pFocus = actor_ptr;
         save(argv_ptr[3], document, context);
     } else {
         std::ifstream in(argv_ptr[3], std::ios::binary);
@@ -186,10 +185,10 @@ int main(int argc, char** argv_ptr) try {
         if (command == "inspect")
             report(document);
         else {
-            auto actor = document.focus.lock();
-            if (!actor)
+            auto actor_ptr = document.m_pFocus.lock();
+            if (!actor_ptr)
                 throw std::runtime_error("no focused actor");
-            move_actor(*actor, {coordinate(argv_ptr[5]), coordinate(argv_ptr[6])});
+            move_actor(*actor_ptr, {coordinate(argv_ptr[5]), coordinate(argv_ptr[6])});
             save(argv_ptr[4], graph, context); // Preserve opaque nodes and their identity order.
         }
     }

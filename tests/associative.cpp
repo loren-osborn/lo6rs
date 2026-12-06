@@ -9,13 +9,13 @@ using namespace lo6rs::serialization;
     } while (false)
 #define THROWS(...)                                                                                \
     do {                                                                                           \
-        bool caught = false;                                                                       \
+        bool caught_bool = false;                                                                       \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
         } catch (const std::exception&) {                                                          \
-            caught = true;                                                                         \
+            caught_bool = true;                                                                         \
         }                                                                                          \
-        CHECK(caught);                                                                             \
+        CHECK(caught_bool);                                                                             \
     } while (false)
 using Scores = std::map<std::string, int>;
 using HashScores = std::unordered_map<std::string, int>;
@@ -53,52 +53,52 @@ int main() {
         CHolder h;
         h.m_ordered = {{"z", 2}, {"a", 1}};
         h.m_hashed = {{"z", 2}, {"a", 1}};
-        auto type = map_type<std::string, int>(string_type(), integer_type<int>(0, 10));
-        CHECK(type->kind() == TypeKind::ASSOCIATIVE);
-        CHECK(type->orderedKeys() && type->keyType()->nativeType() == typeid(std::string));
-        CHECK(type->mappedType()->nativeType() == typeid(int));
-        auto entries = type->entries(h.m_ordered);
+        auto type_ptr = map_type<std::string, int>(string_type(), integer_type<int>(0, 10));
+        CHECK(type_ptr->kind() == TypeKind::ASSOCIATIVE);
+        CHECK(type_ptr->orderedKeys() && type_ptr->keyType()->nativeType() == typeid(std::string));
+        CHECK(type_ptr->mappedType()->nativeType() == typeid(int));
+        auto entries = type_ptr->entries(h.m_ordered);
         CHECK(entries.size() == 2 && memory::any_cast<std::string>(entries[0].first) == "a");
-        CHECK(memory::any_cast<Scores>(type->composeEntries(entries)) == h.m_ordered);
+        CHECK(memory::any_cast<Scores>(type_ptr->composeEntries(entries)) == h.m_ordered);
         entries.push_back(entries.front());
-        THROWS(type->composeEntries(entries));
+        THROWS(type_ptr->composeEntries(entries));
         auto* property_ptr = CHolder::staticClassInfo().properties()[0];
-        CHECK(property_ptr->type().equals(*type));
-        for (auto f : formats()) {
+        CHECK(property_ptr->type().equals(*type_ptr));
+        for (auto f_ptr : formats()) {
             std::ostringstream bytes;
-            write_object(bytes, h, *f);
+            write_object(bytes, h, *f_ptr);
             CHolder b;
             std::istringstream in(bytes.str());
-            read_object(in, b, *f);
+            read_object(in, b, *f_ptr);
             CHECK(b.m_ordered == h.m_ordered && b.m_hashed == h.m_hashed);
             b.m_hashed.clear();
             b.m_hashed.emplace("a", 1);
             b.m_hashed.emplace("z", 2);
             b.m_hashed.rehash(100);
             std::ostringstream again;
-            write_object(again, b, *f);
+            write_object(again, b, *f_ptr);
             CHECK(bytes.str() == again.str());
             CContext limit;
             limit.m_maxCollection = 1;
             std::ostringstream bad;
-            THROWS(type->write(bad, &h.m_ordered, *f, limit));
+            THROWS(type_ptr->write(bad, &h.m_ordered, *f_ptr, limit));
             std::ostringstream raw;
-            write_dispatch(static_cast<ConfiguredFormats*>(nullptr), *f, raw, h.m_ordered, {});
+            write_dispatch(static_cast<ConfiguredFormats*>(nullptr), *f_ptr, raw, h.m_ordered, {});
             std::istringstream raw_in(raw.str());
-            CHECK(read_dispatch<Scores>(static_cast<ConfiguredFormats*>(nullptr), *f, raw_in, {}) ==
+            CHECK(read_dispatch<Scores>(static_cast<ConfiguredFormats*>(nullptr), *f_ptr, raw_in, {}) ==
                   h.m_ordered);
             for (std::size_t i = 0; i < raw.str().size(); ++i) {
                 std::istringstream truncated(raw.str().substr(0, i));
                 Scores unchanged{{"unchanged", 3}};
-                THROWS(type->read(truncated, &unchanged, *f, {}));
+                THROWS(type_ptr->read(truncated, &unchanged, *f_ptr, {}));
                 CHECK(unchanged == Scores({{"unchanged", 3}}));
             }
         }
-        for (auto bad :
+        for (auto bad_ptr :
              {R"([["a";1;];["a";2;];])", R"([["a";11;];])", R"([["a";];])", R"([["a";1;2;];])"}) {
-            std::istringstream in(bad);
+            std::istringstream in(bad_ptr);
             auto before = h.m_ordered;
-            THROWS(type->read(in, &h.m_ordered, format<CText>(), {}));
+            THROWS(type_ptr->read(in, &h.m_ordered, format<CText>(), {}));
             CHECK(h.m_ordered == before);
         }
         editor::CSession ed;
@@ -138,15 +138,15 @@ int main() {
         h.m_children["one"] = std::make_shared<CLeaf>();
         h.m_children["one"]->m_n = 6;
         h.m_children["two"] = h.m_children["one"];
-        for (auto f : formats()) {
+        for (auto f_ptr : formats()) {
             std::stringstream graph_bytes;
-            write_graph(graph_bytes, h, *f);
-            auto graph = read_graph(graph_bytes, *f);
+            write_graph(graph_bytes, h, *f_ptr);
+            auto graph = read_graph(graph_bytes, *f_ptr);
             auto& root = dynamic_cast<CHolder&>(graph.root());
             CHECK(root.m_children.at("one") == root.m_children.at("two") &&
                   root.m_children.at("one")->m_n == 6);
             std::ostringstream tree_bytes;
-            THROWS(write_tree(tree_bytes, h, *f));
+            THROWS(write_tree(tree_bytes, h, *f_ptr));
         }
         h.m_children.erase("two");
         h.m_pBroad = std::make_shared<CLeaf>();
@@ -205,12 +205,12 @@ int main() {
         std::istringstream embedded_in(embedded_bytes);
         auto embedded_ptr = read_tree(embedded_in, format<CText>(), recover);
         auto& values = dynamic_cast<CHolder&>(*embedded_ptr).m_embedded;
-        auto first = values.at(1).genericData();
+        auto first_ptr = values.at(1).genericData();
         auto second_ptr = values.at(2).genericData();
-        CHECK(first && second_ptr && first->m_pUnknownDefinitions &&
-              first->m_pUnknownDefinitions == second_ptr->m_pUnknownDefinitions);
-        CHECK(first->m_pUnknownDefinitions->m_instanceCount == 2);
-        CHECK(first->m_properties[0].m_pPromoted->get<double>() == 8.0);
+        CHECK(first_ptr && second_ptr && first_ptr->m_pUnknownDefinitions &&
+              first_ptr->m_pUnknownDefinitions == second_ptr->m_pUnknownDefinitions);
+        CHECK(first_ptr->m_pUnknownDefinitions->m_instanceCount == 2);
+        CHECK(first_ptr->m_properties[0].m_pPromoted->get<double>() == 8.0);
         CHECK(second_ptr->m_properties[0].m_pPromoted->get<double>() == 2.5);
         // Provider-backed staging and destination allocator preservation.
         using PairAllocator = std::pmr::polymorphic_allocator<std::pair<const int, int>>;

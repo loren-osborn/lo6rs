@@ -21,7 +21,7 @@ namespace lo6rs::resources {
 /// The default scans only direct children; recursive scans do not follow symlinks.
 template <class List, class Map, class Load>
 std::vector<std::int32_t> discover_directory(List& list, const std::filesystem::path& directory,
-                                             Map&& map, Load&& load, bool recursive = false) {
+                                             Map&& map, Load&& load, bool recursive_bool = false) {
     namespace fs = std::filesystem;
     auto root = fs::absolute(directory).lexically_normal();
     if (!fs::is_directory(root))
@@ -31,7 +31,7 @@ std::vector<std::int32_t> discover_directory(List& list, const std::filesystem::
         if (fs::is_regular_file(entry.symlink_status()))
             files.push_back(entry.path().lexically_relative(root));
     };
-    if (recursive)
+    if (recursive_bool)
         for (auto& entry : fs::recursive_directory_iterator(root))
             collect(entry);
     else
@@ -46,9 +46,9 @@ std::vector<std::int32_t> discover_directory(List& list, const std::filesystem::
     };
     memory::Vector<CPending> pending;
     memory::Set<memory::String> programmatic, human;
-    auto existing = [&](std::string_view name, bool readable) {
+    auto existing = [&](std::string_view name, bool readable_bool) {
         try {
-            (void)list.findId(name, readable);
+            (void)list.findId(name, readable_bool);
             return true;
         } catch (const std::out_of_range&) {
             return false;
@@ -77,12 +77,12 @@ std::vector<std::int32_t> discover_directory(List& list, const std::filesystem::
             throw std::logic_error("sealed static resource list");
     // All deferred loader closures share the explicitly supplied callable;
     // this supports move-only state without requiring copyable resource data.
-    auto decoder = memory::make_shared<std::decay_t<Load>>(std::forward<Load>(load));
+    auto decoder_ptr = memory::make_shared<std::decay_t<Load>>(std::forward<Load>(load));
     std::vector<std::int32_t> ids;
     ids.reserve(pending.size());
     for (auto& item : pending)
-        ids.push_back(list.append(std::move(item.m_name), [decoder, file = std::move(item.m_file)] {
-            return std::invoke(*decoder, file);
+        ids.push_back(list.append(std::move(item.m_name), [decoder_ptr, file = std::move(item.m_file)] {
+            return std::invoke(*decoder_ptr, file);
         }));
     return ids;
 }
