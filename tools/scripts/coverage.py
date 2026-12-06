@@ -260,8 +260,16 @@ def write_html(root, output, reports):
                   f'<p>Lines: {fraction(report["lines"])} | Branch records: {fraction(report["branch_records"])} | Non-throw records: {fraction(report["non_throw_branch_records"])}</p>'
                   f'<p>{HTML_NOTE}</p>' + '\n'.join(files), '../style.css')
     rows.append('</tbody></table>')
-    html_page(output / 'index.html', 'LO6RS / ILCPL code coverage',
+    project_title = ' / '.join(project.upper() for project in reports)
+    html_page(output / 'index.html', f'{project_title} code coverage',
               f'<p>{HTML_NOTE}</p>' + '\n'.join(rows), 'style.css')
+
+
+def write_project_html(root, output, reports):
+    """Give each downloadable project archive its own index and stylesheet."""
+    for project, report in reports.items():
+        write_html(root, output / project, {project: report})
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -271,6 +279,7 @@ def main():
     parser.add_argument('--output', type=Path)
     parser.add_argument('--summary', type=Path, help='Write a Markdown summary')
     parser.add_argument('--html', type=Path, help='Write a browsable HTML report directory')
+    parser.add_argument('--project-html', type=Path, help='Write separate self-contained project report directories')
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[2]
     projects = tuple(PROJECTS) if args.project == 'both' else (args.project,)
@@ -285,6 +294,8 @@ def main():
         args.summary.write_text(markdown(reports), encoding='utf-8')
     if args.html:
         write_html(root, args.html, reports)
+    if args.project_html:
+        write_project_html(root, args.project_html, reports)
 
 
 if __name__ == '__main__':

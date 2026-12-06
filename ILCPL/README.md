@@ -2,6 +2,11 @@
 
 ![ILCPL — interlocking blue and purple links connecting C++ and other programming languages](docs/images/ilcpl-logo.png)
 
+[![ILCPL line and non-throw branch coverage][badge-ilcpl-coverage]][link-ilcpl-coverage]
+
+[badge-ilcpl-coverage]: https://raw.githubusercontent.com/loren-osborn/lo6rs/coverage-publication/ilcpl.svg
+[link-ilcpl-coverage]: https://github.com/loren-osborn/lo6rs/blob/coverage-publication/ilcpl.md
+
 ILCPL is an independent C++20 library under development for predictable,
 bidirectional function calls between C++ and other programming languages.
 It is currently developed in the LO6RS repository as an in-tree component,
@@ -13,6 +18,13 @@ Native handles, explicit base conversions, member functions, constructors, rever
 signatures and the initial Node/V8 binding are implemented. Lua, Duktape and
 advanced native object semantics remain outstanding. Existing LO6RS invocation
 continues to use its existing implementation until migration.
+
+The coverage badge reports line and non-throw branch-record percentages from
+ILCPL's own source coverage in the parent GCC Debug job. Click it to download
+the latest published ILCPL-only highlighted source report, then extract the ZIP
+and open `index.html`. The download page includes the tested revision and raw
+branch-record percentage. See [coverage reporting](../docs/testing.md#coverage-and-serialization-fuzzing)
+for the measurement and artifact lifetime details.
 
 ## Build and test
 

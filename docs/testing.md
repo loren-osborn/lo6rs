@@ -377,6 +377,27 @@ Both artifacts are retained for 14 days. Coverage is informational: a low
 percentage alone does not fail CI. Missing executed coverage data for either
 project, failed tests, skipped SDK tests and reporting errors do fail the job.
 
+The README badges display line coverage and **non-throw branch-record coverage**
+from the latest successfully published main-branch coverage workload. They link
+to separate stable LO6RS and ILCPL download pages on the generated
+`coverage-publication` branch. Each page records the measured source revision,
+all three percentages, and the actual artifact URL for its project
+(`lo6rs-coverage-html-N` or `ilcpl-coverage-html-N`, where `N` is the run
+attempt number). Using separate attempts preserves previously published
+artifact IDs if a rerun fails. The combined browser remains
+available as `code-coverage-html`. The separate archives each contain their
+own index, source pages and stylesheet. The badge links lead to download pages
+rather than directly to a changing artifact ID; sign in to GitHub if required,
+extract the ZIP, and open `index.html`. Artifacts expire after 14 days.
+
+The main-only `Publish coverage badges` job requires repository permission to
+write the dedicated generated branch; it does not write to `main` or run on
+pull requests. No Pages setup or third-party badge service is required. On the
+first successful run the publication branch is created; until then the badges
+will not resolve. If main advances during the run, the obsolete result is not
+published. If a coverage run fails, the previous published score remains with
+its source revision. Rerun the main workflow to refresh an expired download.
+
 A separate GCC build can be instrumented without imposing flags on normal
 consumers or the installed interface target. Use a dedicated build folder and
 remove old counters before running a fresh workload:
@@ -386,7 +407,7 @@ cmake -S . -B build/coverage -DCMAKE_BUILD_TYPE=Debug -DLO6RS_ENABLE_COVERAGE=ON
 cmake --build build/coverage --parallel 2
 find build/coverage -name '*.gcda' -type f -delete
 ctest --test-dir build/coverage --output-on-failure
-python3 tools/scripts/coverage.py build/coverage --project both --output build/coverage/report.json --summary build/coverage/summary.md --html build/coverage/html
+python3 tools/scripts/coverage.py build/coverage --project both --output build/coverage/report.json --summary build/coverage/summary.md --html build/coverage/html --project-html build/coverage/project-html
 ```
 
 Open `build/coverage/html/index.html` to inspect the local report. Use a fresh

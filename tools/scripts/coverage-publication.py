@@ -1,0 +1,132 @@
+#!/usr/bin/env python3
+"""Render latest successful main-branch coverage badges and artifact links.
+
+The publication directory contains only small SVG and Markdown files. The
+highlighted source remains in the CI artifacts; no generated data changes main.
+"""
+import argparse
+from html import escape
+import json
+from pathlib import Path
+import re
+from urllib.parse import urlsplit
+
+
+PROJECTS = ('lo6rs', 'ilcpl')
+
+
+def percent(counts):
+    """Use the same precision and zero-denominator policy as coverage.py."""
+    hit, total = counts['hit'], counts['total']
+    if (type(hit) is not int or type(total) is not int or
+            not 0 <= hit <= total):
+        raise ValueError('invalid coverage counts')
+    return f'{100 * hit / total:.2f}%' if total else 'n/a'
+
+
+def badge(project, report):
+    """One SVG per project, with separate readable line/branch percentages."""
+    label = f'{project.upper()} coverage'
+    lines = f'lines {percent(report["lines"])}'
+    branches = f'non-throw branches {percent(report["non_throw_branch_records"])}'
+    segments = ((label, '#555', 115), (lines, '#176b9c', 100), (branches, '#176b9c', 195))
+    width = sum(segment[2] for segment in segments)
+    title = escape(' | '.join(segment[0] for segment in segments))
+    parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="20" role="img" aria-label="{title}">',
+             f'<title>{title}</title>',
+             f'<clipPath id="rounded"><rect width="{width}" height="20" rx="3"/></clipPath>',
+             '<g clip-path="url(#rounded)">']
+    offset = 0
+    for text, color, size in segments:
+        parts += [f'<rect x="{offset}" width="{size}" height="20" fill="{color}"/>',
+                  f'<text x="{offset + size / 2:g}" y="14" fill="white" text-anchor="middle" '
+                  f'font-family="Verdana,DejaVu Sans,sans-serif" font-size="11">{escape(text)}</text>']
+        offset += size
+    return '\n'.join(parts + ['</g>', '</svg>', ''])
+
+
+def validate_links(repository, run_id, artifact_urls):
+    """Reject missing, duplicate, or external run references before publishing."""
+    if not re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', repository):
+        raise ValueError('expected owner/repository')
+    if not re.fullmatch(r'[0-9]+', run_id):
+        raise ValueError('expected numeric run ID')
+    if set(artifact_urls) != set(PROJECTS) or len(set(artifact_urls.values())) != len(PROJECTS):
+        raise ValueError('each project requires its own artifact URL')
+    prefix = f'/{repository}/actions/runs/{run_id}/artifacts/'
+    for url in artifact_urls.values():
+        parsed = urlsplit(url)
+        if (parsed.scheme != 'https' or parsed.netloc != 'github.com' or
+                parsed.query or parsed.fragment or
+                not re.fullmatch(re.escape(prefix) + r'[0-9]+', parsed.path)):
+            raise ValueError('artifact URL must identify an artifact from this GitHub Actions run')
+
+
+def write_publication(output, reports, repository, revision, run_id, artifact_urls):
+    """Generate a matched pair of badges and per-project download pages."""
+    validate_links(repository, run_id, artifact_urls)
+    if not re.fullmatch(r'[0-9a-f]{40}', revision):
+        raise ValueError('expected full source revision')
+    if set(reports) != set(PROJECTS):
+        raise ValueError('both project coverage reports are required')
+    run_url = f'https://github.com/{repository}/actions/runs/{run_id}'
+    source_url = f'https://github.com/{repository}/commit/{revision}'
+    pages = {}
+    for project in PROJECTS:
+        report = reports[project]
+        pages[f'{project}.svg'] = badge(project, report)
+        pages[f'{project}.md'] = f'''# {project.upper()} code coverage
+
+![{project.upper()} coverage]({project}.svg)
+
+**[Download the highlighted {project.upper()} source browser]({artifact_urls[project]})**
+
+Sign in to GitHub if required, download and extract the ZIP, then open
+`index.html` in a browser. Green lines were executed, red lines were not,
+and neutral lines were not measured. No local server is needed.
+
+| Metric | Coverage |
+| --- | ---: |
+| Source lines | {percent(report['lines'])} |
+| Raw branch records | {percent(report['branch_records'])} |
+| Non-throw branch records | {percent(report['non_throw_branch_records'])} |
+
+Source: [`{revision[:12]}`]({source_url}); [successful coverage run]({run_url}).
+This badge represents the latest published successful main-branch coverage
+workload, not necessarily the current main revision. Artifacts expire after
+14 days; if the download has expired, rerun the coverage workflow on main.
+
+Lines are merged across translation units. Non-throw branch records exclude
+only explicit gcov throw edges, retaining unclassified records; neither branch
+metric is unique source-level decision coverage. Uncompiled code is not measured.
+'''
+    pages['README.md'] = '''# Published code coverage
+
+Generated by the main-branch coverage workflow. No source files are stored here.
+
+- [LO6RS coverage and highlighted source download](lo6rs.md)
+- [ILCPL coverage and highlighted source download](ilcpl.md)
+'''
+    # Validate everything before touching the destination directory.
+    output.mkdir(parents=True, exist_ok=True)
+    for name, contents in pages.items():
+        (output / name).write_text(contents, encoding='utf-8')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('report', type=Path, help='Combined coverage.py JSON report')
+    parser.add_argument('output', type=Path, help='Publication directory')
+    parser.add_argument('--repository', required=True, help='GitHub owner/repository')
+    parser.add_argument('--revision', required=True, help='Full source commit SHA')
+    parser.add_argument('--run-id', required=True)
+    parser.add_argument('--lo6rs-artifact', required=True)
+    parser.add_argument('--ilcpl-artifact', required=True)
+    args = parser.parse_args()
+    write_publication(args.output, json.loads(args.report.read_text(encoding='utf-8')),
+                      args.repository, args.revision, args.run_id,
+                      {'lo6rs': args.lo6rs_artifact, 'ilcpl': args.ilcpl_artifact})
+
+
+if __name__ == '__main__':
+    main()
