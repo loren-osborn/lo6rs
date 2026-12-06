@@ -6,7 +6,7 @@ The [shared C++ naming conventions](development/naming-conventions.md) record th
 
 ## Current invocation redesign
 
-The independent [ILCPL component](../ILCPL/README.md) is the next architectural development track. Its [roadmap](../ILCPL/docs/roadmap.md) establishes separately tested native invocation before LO6RS migrates its existing dispatch and revisits CType. See the [integration decisions](ilcpl-integration.md) for the dependency boundary and LO6RS-specific naming and semantic-type decisions. The legacy invocation implementation remains current until the invocation integration is complete.
+The independent [ILCPL component](../ILCPL/README.md) is the next architectural development track. Its [roadmap](../ILCPL/docs/roadmap.md) establishes separately tested native invocation before LO6RS migrates its existing dispatch and revisits CType. See the [integration decisions](ilcpl-integration.md) for the dependency boundary and LO6RS-specific naming and semantic-type decisions. The first Phase D slice now uses ILCPL production linkage, native signature metadata and direct numeric callable coercion; the existing native invocation and object/callable bridge implementations remain until their migration is qualified.
 
 ## Contents
 

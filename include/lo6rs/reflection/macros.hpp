@@ -98,19 +98,20 @@ public:                                                                         
 // expands aliases before pasting the policy token onto the implementation.
 #define LO6RS_DETAIL_RUNTIME_METHOD(POLICY, ...)                                                   \
     LO6RS_DETAIL_JOIN(LO6RS_DETAIL_RUNTIME_METHOD_, POLICY)(__VA_ARGS__)
-#define LO6RS_DETAIL_RUNTIME_INVOKE(RESULT, KEY, ARGS)                                             \
-    return ::lo6rs::detail::invoke_generated<RESULT>(::lo6rs::CObjectView(*this), KEY,              \
-                                                     {LO6RS_DETAIL_UNPAREN ARGS});
+#define LO6RS_DETAIL_RUNTIME_INVOKE(RESULT, KEY, PARAMS, QUAL, ARGS)                               \
+    return ::lo6rs::detail::invoke_generated<RESULT, RESULT(Lo6rsDeclaring::*) PARAMS QUAL>(          \
+        ::lo6rs::CObjectView(*this), KEY, {LO6RS_DETAIL_UNPAREN ARGS});
 #define LO6RS_DETAIL_RUNTIME_METHOD_required(RESULT, METHOD, KEY, PARAMS, QUAL, ARGS, HUMAN,       \
                                              FALLBACK, ...)                                        \
     RESULT METHOD PARAMS QUAL override {                                                           \
-        LO6RS_DETAIL_RUNTIME_INVOKE(RESULT, KEY, ARGS)                                             \
+        LO6RS_DETAIL_RUNTIME_INVOKE(RESULT, KEY, PARAMS, QUAL, ARGS)                                             \
     }
 #define LO6RS_DETAIL_RUNTIME_METHOD_fallback_allowed(RESULT, METHOD, KEY, PARAMS, QUAL, ARGS,      \
                                                      HUMAN, FALLBACK, ...)                         \
     RESULT METHOD PARAMS QUAL override {                                                           \
-        if (::lo6rs::detail::has_generated_implementation(*this, KEY)) {                           \
-            LO6RS_DETAIL_RUNTIME_INVOKE(RESULT, KEY, ARGS)                                         \
+        if (::lo6rs::detail::has_generated_implementation<RESULT(Lo6rsDeclaring::*) PARAMS QUAL>(   \
+                *this, KEY)) {                                                                    \
+            LO6RS_DETAIL_RUNTIME_INVOKE(RESULT, KEY, PARAMS, QUAL, ARGS)                                         \
         }                                                                                          \
         FALLBACK                                                                                   \
     }
@@ -140,6 +141,7 @@ public:                                                                         
         };                                                                                         \
         template <class Native, class Parent> struct CRuntime : Parent {                            \
             using Lo6rsSelf [[maybe_unused]] = Native;                                            \
+            using Lo6rsDeclaring = CLASS;                                                         \
             using Parent::Parent;                                                                  \
             LIST(LO6RS_DETAIL_RUNTIME_METHOD)                                                      \
         };                                                                                         \
@@ -160,6 +162,7 @@ public:                                                                         
             };                                                                                     \
             struct CRuntimeDefinedInternal final : RuntimeParent {                                \
                 using RuntimeParent::RuntimeParent;                                                \
+                using Lo6rsDeclaring = Native;                                                     \
                 DEFINE_EACH_METHOD_FOR_LO6RS(LO6RS_DETAIL_RUNTIME_METHOD)                          \
             };                                                                                     \
             ::lo6rs::detail::install_method_bridges<CUnknownInternal, CRuntimeDefinedInternal,   \

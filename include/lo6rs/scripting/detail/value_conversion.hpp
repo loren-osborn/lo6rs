@@ -134,6 +134,18 @@ public:
                 return i->second.m_fromScript(t, value);
         throw std::invalid_argument("type has no JavaScript conversion");
     }
+    memory::any nativeCall(const CType& type, const CValue& value,
+                           const CObjectBindings& bindings, ilcpl::CConversionPolicy policy) const {
+        // Do not bypass the structural or semantic enum/bitfield conversions.
+        if (type.kind() == TypeKind::INTEGER || type.kind() == TypeKind::FLOATING) {
+            auto result = convert_number<memory::any>(
+                [&]<class T> { return call_number_in<T>(type, value, policy); },
+                static_cast<ScriptNumbers*>(nullptr));
+            if (result)
+                return std::move(*result);
+        }
+        return native(type, value, bindings);
+    }
     CValue script(const CType& t, const memory::any& a, const CObjectBindings& bindings) const {
         if (t.kind() == TypeKind::ASSOCIATIVE) {
             Array result;

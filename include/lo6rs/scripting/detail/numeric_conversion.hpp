@@ -4,6 +4,8 @@
 #pragma once
 #include <lo6rs/scripting/value.hpp>
 #include <lo6rs/reflection/type.hpp>
+#include <ilcpl/conversions.hpp>
+#include <ilcpl/type_catalog.hpp>
 #include <cmath>
 #include <concepts>
 #include <limits>
@@ -30,6 +32,33 @@ template <class T> std::optional<memory::any> number_in(const CType& type, const
     T result = static_cast<T>(*p_ptr);
     type.validate(&result);
     return memory::any(result);
+}
+// Call arguments/results may use ILCPL's numeric coercions. Properties keep
+// the exact conversion above: a semantic edit must not silently round or parse.
+template <class T>
+std::optional<memory::any> call_number_in(const CType& type, const CValue& value,
+                                         ilcpl::CConversionPolicy policy) {
+    const auto* descriptor_ptr = type.nativeDescriptor();
+    if (!descriptor_ptr || descriptor_ptr->id() != ilcpl::type_id<T>())
+        return std::nullopt;
+    ilcpl::BoundaryValue boundary;
+    if (const auto* number_ptr = std::get_if<double>(&value)) {
+        // This legacy transport cannot distinguish Lua integers from floats.
+        // In particular, do not pretend a large double is an exact integer.
+        if constexpr (std::integral<T>)
+            if (std::abs(*number_ptr) > MAX_EXACT_INTEGER)
+                throw std::out_of_range("script integer exceeds exact transport range");
+        boundary = ilcpl::CNumber{static_cast<long double>(*number_ptr), {}};
+    } else if (const auto* text_ptr = std::get_if<std::string>(&value)) {
+        boundary = std::pmr::string(*text_ptr, memory::resource());
+    } else {
+        throw std::invalid_argument("expected a number or numeric string");
+    }
+    const auto converted = ilcpl::convert<T>(boundary, policy);
+    if (!converted)
+        throw std::invalid_argument("native numeric call conversion failed");
+    type.validate(&*converted.m_value);
+    return memory::any(*converted.m_value);
 }
 template <class T> std::optional<CValue> number_out(const CType& type, const memory::any& a) {
     if (type.nativeType() != typeid(T))

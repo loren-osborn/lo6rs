@@ -109,30 +109,29 @@ if(lo6rs_testing)
     lo6rs_skipped_test(lo6rs_node_tests node)
   endif()
 endif()
-# Run the embedded component's independent suite with normal LO6RS tests.
-# Keep test-only targets out of applications consuming the LO6RS core.
-if(lo6rs_testing OR lo6rs_standalone)
-  # Function scope confines the child-specific normal variable overrides.
-  # add_subdirectory() creates a distinct project/test directory for ILCPL.
-  function(lo6rs_add_ilcpl_tests)
-    set(ILCPL_BUILD_TESTS ${lo6rs_testing})
-    set(ILCPL_BUILD_CONTRACT_TESTS ${lo6rs_testing})
-    set(ILCPL_DEVELOPER_TARGETS ${lo6rs_standalone})
-    # Reuse the same verified SDK/runtime selection as the parent; do not
-    # introduce an SDK dependency into a core-only configuration.
-    if(lo6rs_testing AND TARGET lo6rs_node)
-      set(ILCPL_WITH_NODE ON)
-      set(ILCPL_NODE_EXECUTABLE "${LO6RS_NODE_EXECUTABLE}")
-      set(ILCPL_NODE_INCLUDE_DIR "${LO6RS_NODE_INCLUDE_DIR}")
-    endif()
-    add_subdirectory(ILCPL)
-  endfunction()
-  lo6rs_add_ilcpl_tests()
-  if(lo6rs_standalone)
-    foreach(target format format-check doxygen doxygen-markdown)
-      add_dependencies(${target} ilcpl-${target})
-    endforeach()
+# ILCPL is a production header-only dependency, even for test-disabled hosts.
+# Configure after Node discovery to share the optional test binding's SDK.
+# Function scope confines the child-specific normal variable overrides; the
+# child remains an independent project and never depends on LO6RS.
+function(lo6rs_add_ilcpl)
+  set(ILCPL_BUILD_TESTS ${lo6rs_testing})
+  set(ILCPL_BUILD_CONTRACT_TESTS ${lo6rs_testing})
+  set(ILCPL_DEVELOPER_TARGETS ${lo6rs_standalone})
+  set(ILCPL_INSTALL ${LO6RS_INSTALL})
+  set(ILCPL_WITH_NODE OFF)
+  if(lo6rs_testing AND TARGET lo6rs_node)
+    set(ILCPL_WITH_NODE ON)
+    set(ILCPL_NODE_EXECUTABLE "${LO6RS_NODE_EXECUTABLE}")
+    set(ILCPL_NODE_INCLUDE_DIR "${LO6RS_NODE_INCLUDE_DIR}")
   endif()
+  add_subdirectory(ILCPL)
+endfunction()
+lo6rs_add_ilcpl()
+target_link_libraries(lo6rs INTERFACE ilcpl::core)
+if(lo6rs_standalone)
+  foreach(target format format-check doxygen doxygen-markdown)
+    add_dependencies(${target} ilcpl-${target})
+  endforeach()
 endif()
 
 # Lua: require exactly the 5.4 family, not a newer incompatible ABI.

@@ -1,3 +1,4 @@
+#include <ilcpl/type_catalog.hpp>
 #include <lo6rs/reflection/macros.hpp>
 #include <lo6rs/reflection/scalar_types.hpp>
 
@@ -25,6 +26,18 @@ bool narrow_reflection_contract() {
     auto object_ptr = cls.create();
     const auto& health = cls.property("health");
     const auto& increment = cls.method("increment");
+    // The installed and source targets both expose the same embedded native catalog.
+    ilcpl::CTypeCatalog catalog;
+    const auto& signature = increment.nativeSignature();
+    increment.registerNativeTypes(catalog);
+    if (signature.m_pReturnType->id() != ilcpl::type_id<int>() ||
+        signature.m_parameters.size() != 1 ||
+        signature.m_parameters[0].m_pType->id() != ilcpl::type_id<int>() ||
+        increment.nativeReceiverType().id() != ilcpl::type_id<CNarrowActor>() ||
+        !catalog.find(ilcpl::type_id<decltype(&CNarrowActor::increment)>()) ||
+        !health.type().nativeDescriptor() ||
+        health.type().nativeDescriptor()->id() != ilcpl::type_id<int>())
+        return false;
     CObjectView view(*object_ptr);
     if (!cls.isPublished() || cls.parent() != &CObject::staticClassInfo() ||
         health.get<int>(*object_ptr) != 5 || !view.alive())

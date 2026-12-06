@@ -121,7 +121,8 @@ public:
         return m_types;
     }
 
-private:
+    /// Register a descriptor obtained from native_type<T>(), including its
+    /// structural constituents. The descriptor has program-lifetime storage.
     const CNativeType& registerDescriptor(const CNativeType& descriptor) {
         if (const auto* existing_ptr = find(descriptor.id()))
             return *existing_ptr;
@@ -131,6 +132,7 @@ private:
         return descriptor;
     }
 
+private:
     std::pmr::vector<const CNativeType*> m_types;
 };
 

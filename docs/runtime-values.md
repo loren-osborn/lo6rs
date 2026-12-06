@@ -38,7 +38,7 @@ int main() {
 }
 ```
 
-Compile with `c++ -std=c++20 -Iinclude runtime.cpp -o runtime`. The allocation
+Compile with `c++ -std=c++20 -Iinclude -IILCPL/include runtime.cpp -o runtime`. The allocation
 and metadata provider macros belong in exactly one translation unit per
 application; use the application's existing providers instead when integrating.
 

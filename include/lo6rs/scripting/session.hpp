@@ -10,6 +10,7 @@ namespace lo6rs::scripting {
 class CSession {
     detail::CObjectBindings m_bindings;
     detail::CValueConversions m_conversions;
+    ilcpl::CConversionPolicy m_callConversionPolicy;
     const serialization::CFormat* m_pGenericDefault{};
     memory::any m_formatState;
     serialization::CContext formatContext() const {
@@ -44,6 +45,16 @@ public:
     }
     const memory::any& formatState() const noexcept {
         return m_formatState;
+    }
+    /// Numeric coercion applies only to callable arguments and script results,
+    /// not property assignment or explicit semantic decodeValue().
+    const ilcpl::CConversionPolicy& callConversionPolicy() const noexcept {
+        return m_callConversionPolicy;
+    }
+    void setCallConversionPolicy(ilcpl::CConversionPolicy policy) {
+        if (!(policy.m_integerTolerance >= 0 && policy.m_integerTolerance < 0.5L))
+            throw std::invalid_argument("invalid call integer tolerance");
+        m_callConversionPolicy = policy;
     }
     // A synchronous, borrowed callable boundary. The engine adapter and its
     // session must remain alive for the call; no engine handle is retained here.
@@ -81,7 +92,7 @@ public:
                 throw std::invalid_argument("void callable returned a value");
             return {};
         }
-        auto boxed = native(result, value);
+        auto boxed = m_conversions.nativeCall(result, value, m_bindings, m_callConversionPolicy);
         result.validateBoxed(boxed);
         return boxed;
     }
@@ -189,7 +200,8 @@ public:
                 if (p.m_passing == Passing::MUTABLE_REFERENCE)
                     throw std::invalid_argument(
                         "mutable native value references cannot be passed by JavaScript");
-                a.push_back(native(*p.m_pType, args[i]));
+                a.push_back(m_conversions.nativeCall(*p.m_pType, args[i], m_bindings,
+                                                       m_callConversionPolicy));
             }
         }
         auto result =

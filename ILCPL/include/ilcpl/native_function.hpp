@@ -1,7 +1,7 @@
 #pragma once
 
 #include <ilcpl/conversions.hpp>
-#include <ilcpl/type_catalog.hpp>
+#include <ilcpl/function_signature.hpp>
 
 #include <array>
 #include <compare>
@@ -9,16 +9,6 @@
 #include <utility>
 
 namespace ilcpl {
-
-struct CParameter {
-    const CNativeType* m_pType;
-};
-
-struct CFunctionSignature {
-    const CNativeType* m_pReturnType;
-    std::span<const CParameter> m_parameters;
-    bool m_bIsNoexcept;
-};
 
 enum class InvocationError {
     NONE,
@@ -282,12 +272,10 @@ template <class T> struct CArgument<std::shared_ptr<T>> {
 };
 
 template <class R, bool Noexcept, class... Args> struct CSignature {
-    static inline constexpr std::array<CParameter, sizeof...(Args)> PARAMETERS{
-        {{&native_type<Args>()}...}};
-    static inline constexpr CFunctionSignature SIGNATURE{&native_type<R>(), PARAMETERS, Noexcept};
+    static inline constexpr const CFunctionSignature& SIGNATURE =
+        function_signature<R, Noexcept, Args...>();
     static void registerTypes(CTypeCatalog& catalog) {
-        catalog.registerType<R>();
-        (catalog.registerType<Args>(), ...);
+        register_signature(catalog, SIGNATURE);
     }
     static CArgumentMatch assess(std::size_t index, const BoundaryValue& value,
                                 CConversionPolicy policy) {

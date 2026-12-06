@@ -28,7 +28,7 @@ struct CActor : CObject {
     void targetActor(CActor* a_ptr) {
         m_pTarget = a_ptr;
     }
-    CActor* getTarget() const {
+    CActor* getTarget() const noexcept {
         return m_pTarget;
     }
     const CActor* constTarget() const {
@@ -73,6 +73,65 @@ template <class T> void numeric_roundtrip(CSession& s, TypedType<T> descriptor, 
     LO6RS_TEST_CHECK(memory::any_cast<T>(s.decodeValue(*descriptor, static_cast<double>(native))) == native);
 }
 
+static void check_native_signatures() {
+    const auto& cls = CActor::staticClassInfo();
+    const auto& getter = cls.method("get_target");
+    const auto& see = cls.method("see");
+    const auto& self = cls.method("self");
+    const auto& target = cls.method("target_actor");
+    ilcpl::CTypeCatalog catalog(memory::resource());
+    getter.registerNativeTypes(catalog);
+    see.registerNativeTypes(catalog);
+    self.registerNativeTypes(catalog);
+    target.registerNativeTypes(catalog);
+    LO6RS_TEST_CHECK(getter.nativeSignature().m_bIsNoexcept);
+    LO6RS_TEST_CHECK(getter.nativeReceiverType().id() == ilcpl::type_id<const CActor>());
+    LO6RS_TEST_CHECK(getter.nativeMemberPointerType().id() == ilcpl::type_id<decltype(&CActor::getTarget)>());
+    LO6RS_TEST_CHECK(getter.nativeSignature().m_pReturnType->id() == ilcpl::type_id<CActor*>());
+    LO6RS_TEST_CHECK(see.nativeSignature().m_parameters[0].m_pType->id() == ilcpl::type_id<const CActor&>());
+    LO6RS_TEST_CHECK(!see.nativeSignature().m_bIsNoexcept);
+    LO6RS_TEST_CHECK(self.nativeSignature().m_pReturnType->id() == ilcpl::type_id<CActor&>());
+    LO6RS_TEST_CHECK(target.nativeSignature().m_pReturnType->id() == ilcpl::type_id<void>());
+    LO6RS_TEST_CHECK(catalog.find(ilcpl::type_id<const CActor>()) && catalog.find(ilcpl::type_id<CActor>()));
+    LO6RS_TEST_CHECK(catalog.find(ilcpl::type_id<CActor*>()) && catalog.find(ilcpl::type_id<CActor&>()));
+    LO6RS_TEST_CHECK(&CHero::staticClassInfo().method("see").nativeSignature() == &see.nativeSignature());
+    const auto constrained_ptr = integer_type<int>(0, 9);
+    const auto other_ptr = integer_type<int>(0, 20);
+    LO6RS_TEST_CHECK(constrained_ptr->nativeDescriptor() == other_ptr->nativeDescriptor());
+    LO6RS_TEST_CHECK(!constrained_ptr->equals(*other_ptr));
+}
+
+static void check_call_numeric_contract(CSession& s) {
+    CActor actor;
+    const auto token = s.bind(actor);
+    LO6RS_TEST_CHECK(std::get<double>(s.invoke(token, "damage", {5.0 + 1.0 / 256})) == 70);
+    LO6RS_TEST_CHECK(std::get<double>(s.invoke(token, "damage", {std::string(" +5. ")})) == 65);
+    LO6RS_TEST_THROWS(s.invoke(token, "damage", {5.0 + 1.0 / 128}));
+    LO6RS_TEST_THROWS(s.invoke(token, "damage", {std::string("5.0")}));
+    LO6RS_TEST_THROWS(s.invoke(token, "damage", {std::string("5e0")}));
+    LO6RS_TEST_THROWS(s.invoke(token, "damage", {std::string("101")}));
+    LO6RS_TEST_THROWS(s.invoke(token, "damage", {9007199254740992.0}));
+    LO6RS_TEST_THROWS(s.set(token, "health", 65.0 + 1.0 / 256));
+    LO6RS_TEST_THROWS(s.set(token, "health", std::string("65")));
+    LO6RS_TEST_CHECK(actor.m_health == 65);
+    const auto original = s.callConversionPolicy();
+    auto policy = original;
+    policy.m_integerTolerance = 0;
+    s.setCallConversionPolicy(policy);
+    LO6RS_TEST_THROWS(s.invoke(token, "damage", {5.0 + 1.0 / 256}));
+    policy.m_integerTolerance = 0.5;
+    LO6RS_TEST_THROWS(s.setCallConversionPolicy(policy));
+    LO6RS_TEST_CHECK(s.callConversionPolicy().m_integerTolerance == 0);
+    s.setCallConversionPolicy(original);
+    const auto result_ptr = integer_type<int>(0, 10);
+    LO6RS_TEST_CHECK(memory::any_cast<int>(s.invokeCallable(
+        [](const Array&) -> CValue { return std::string("7."); }, *result_ptr, {}, {})) == 7);
+    LO6RS_TEST_THROWS(s.invokeCallable(
+        [](const Array&) -> CValue { return std::string("7.0"); }, *result_ptr, {}, {}));
+    LO6RS_TEST_THROWS(s.invokeCallable(
+        [](const Array&) -> CValue { return std::string("11"); }, *result_ptr, {}, {}));
+}
+
 static void check_numeric_contract(CSession& s) {
     numeric_roundtrip(s, integer_type<signed char>(), static_cast<signed char>(-7));
     numeric_roundtrip(s, integer_type<unsigned char>(), static_cast<unsigned char>(7));
@@ -103,7 +162,9 @@ static void check_numeric_contract(CSession& s) {
 int main() {
     try {
         CSession s;
+        check_native_signatures();
         check_numeric_contract(s);
+        check_call_numeric_contract(s);
         CActor a;
         CHero b;
         COther o;

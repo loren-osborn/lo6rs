@@ -76,9 +76,10 @@ independently buildable library for native type resolution and bidirectional
 function calls. It is developed in this repository under
 [the same MIT license](ILCPL/LICENSE) and does not depend on LO6RS. It needs
 no separate download or installation and adds no required third-party library
-for its core. Its tests run as part of the LO6RS test suite; LO6RS's production
-invocation code continues to use its existing implementation until migration
-to ILCPL is complete. See the [ILCPL roadmap](ILCPL/docs/roadmap.md).
+for its core. Its headers are used by the production reflection and callable
+conversion paths and are installed alongside LO6RS. Its tests run as part of
+the LO6RS test suite. The existing object-token, semantic validation and
+invocation machinery remains in place during the staged migration. See the [ILCPL roadmap](ILCPL/docs/roadmap.md).
 
 ### Temporary MSVC exception
 

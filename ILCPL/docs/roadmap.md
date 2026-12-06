@@ -50,8 +50,9 @@ invocation features in vertical slices as later milestones require them.
 | C7 | Shared state and advanced argument handling | Cross-language shared values, deferred destruction, mutable references and ownership transfer. | In progress: neutral shared state, script-accessible arithmetic reference cells, deferred destruction and two cooperating Node bindings; explicit unique ownership adoption/extraction, unique/shared pointer factory returns and shared-pointer value arguments; automatic consuming arguments and actual cross-engine tests pending. |
 
 Phase C remains in progress. Native MSVC and Apple Clang qualification is
-pending CI. Do not begin Phase D migration until the required invocation and
-binding contracts are qualified. Single-threaded synchronous execution remains
+pending CI. Phase D has begun with engine-independent production linkage,
+metadata and numeric conversion; complete adapter-dependent migrations only
+after their binding contracts are qualified. Single-threaded synchronous execution remains
 the initial contract. See the individual implementation contracts for each
 slice's limits.
 
@@ -59,16 +60,17 @@ slice's limits.
 
 | Item | Milestone | Acceptance evidence |
 |---|---|---|
-| D1 | Connect reflection | LO6RS provides its own property/semantic adapters. |
-| D2 | Migrate invocation | Existing script and native calls use ILCPL with regression coverage. |
-| D3 | Migrate generated virtual overrides | Exact native signature identity is preserved for runtime implementations. |
+| D1 | Connect reflection | LO6RS provides its own property/semantic adapters. Native type/signature metadata and production package composition implemented; object/semantic adapters pending. |
+| D2 | Migrate invocation | In progress: direct numeric script-to-native call argument/result coercion uses ILCPL; native thunk, overload groups and handle/callable registry migration pending. |
+| D3 | Migrate generated virtual overrides | In progress: generated virtual entry points verify the exact declaring member-pointer identity; callback and argument transport migration pending. |
 | D4 | Separate CType | Invocation no longer requires CType; semantic construction and property validation remain LO6RS responsibilities. |
 | D5 | Qualification | Existing acceptance tests and full compiler CI matrix pass. |
 
-All Phase D items are pending. LO6RS runs ILCPL tests with its own test suite;
-production targets do not yet build or link the component. Source and installed core consumer packaging are covered by the independent
-build contract. Parent package composition and production linkage remain
-pending Phase D.
+LO6RS production targets now use the in-tree core interface and install both
+SDK-independent packages together. Source and installed core consumers
+exercise the dependency and reflected native metadata. See the [parent
+integration checkpoint](../../docs/ilcpl-integration.md) for the implemented
+slice and remaining work. D4 and D5 remain pending.
 
 ## Phase E — Return to the LO6RS CType redesign
 

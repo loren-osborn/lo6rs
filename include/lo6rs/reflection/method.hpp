@@ -3,6 +3,7 @@
  */
 #pragma once
 #include <lo6rs/reflection/method_parameters.hpp>
+#include <ilcpl/function_signature.hpp>
 
 namespace lo6rs {
 /// Native method signature plus checked argument conversion and invocation.
@@ -15,6 +16,9 @@ class CMethod {
     Passing m_resultPassing;
     std::vector<CParameter> m_params;
     bool m_bIsConst;
+    const ilcpl::CNativeType* m_pNativeReceiver;
+    const ilcpl::CNativeType* m_pNativeMemberPointer;
+    const ilcpl::CFunctionSignature* m_pNativeSignature;
     std::function<memory::any(const CObject&, std::span<const memory::any>,
                               const std::vector<CParameter>&)>
         m_invoke;
@@ -78,8 +82,12 @@ class CMethod {
             return call<C, R, Const, A...>(fn, obj, args, r, params,
                                            std::index_sequence_for<A...>{});
         };
-        return {std::move(n),      std::move(r), detail::passing<R>,
-                std::move(params), Const,        std::move(invoke)};
+        using Receiver = std::conditional_t<Const, const C, C>;
+        constexpr bool NOEXCEPT = std::is_same_v<Fn, std::conditional_t<Const,
+            R (C::*)(A...) const noexcept, R (C::*)(A...) noexcept>>;
+        return {std::move(n), std::move(r), detail::passing<R>, std::move(params), Const,
+                &ilcpl::native_type<Receiver>(), &ilcpl::native_type<Fn>(),
+                &ilcpl::function_signature<R, NOEXCEPT, A...>(), std::move(invoke)};
     }
     template <class C, class R, bool Const, class... A, class Fn>
     static CMethod build(CName n, Fn fn, TypedType<detail::StorageType<R>> r,
@@ -104,9 +112,12 @@ class CMethod {
             throw std::invalid_argument("wrong method argument count");
         return m_invoke(obj, args, m_params);
     }
-    CMethod(CName n, TypePtr r_ptr, Passing rp, std::vector<CParameter> p, bool c_bool, decltype(m_invoke) fn)
+    CMethod(CName n, TypePtr r_ptr, Passing rp, std::vector<CParameter> p, bool c_bool,
+            const ilcpl::CNativeType* receiver_ptr, const ilcpl::CNativeType* member_pointer_ptr,
+            const ilcpl::CFunctionSignature* signature_ptr, decltype(m_invoke) fn)
         : m_name(std::move(n)), m_pResult(std::move(r_ptr)), m_resultPassing(rp), m_params(std::move(p)),
-          m_bIsConst(c_bool), m_invoke(std::move(fn)) {
+          m_bIsConst(c_bool), m_pNativeReceiver(receiver_ptr), m_pNativeMemberPointer(member_pointer_ptr),
+          m_pNativeSignature(signature_ptr), m_invoke(std::move(fn)) {
         m_name.validate();
     }
 
@@ -136,6 +147,47 @@ public:
                           std::type_identity_t<TypedType<detail::StorageType<R>>> r,
                           std::type_identity_t<CNamedParameter<detail::StorageType<A>>>... a) {
         return buildNamed<C, R, true, A...>(std::move(n), fn_ptr, std::move(r), std::move(a)...);
+    }
+    template <class C, class R, class... A>
+    static CMethod create(CName n, R (C::*fn_ptr)(A...) noexcept,
+                          std::type_identity_t<TypedType<detail::StorageType<R>>> r,
+                          std::type_identity_t<TypedType<detail::StorageType<A>>>... a) {
+        return build<C, R, false, A...>(std::move(n), fn_ptr, std::move(r), std::move(a)...);
+    }
+    template <class C, class R, class... A>
+    static CMethod create(CName n, R (C::*fn_ptr)(A...) const noexcept,
+                          std::type_identity_t<TypedType<detail::StorageType<R>>> r,
+                          std::type_identity_t<TypedType<detail::StorageType<A>>>... a) {
+        return build<C, R, true, A...>(std::move(n), fn_ptr, std::move(r), std::move(a)...);
+    }
+    template <class C, class R, class... A>
+        requires(sizeof...(A) > 0)
+    static CMethod create(CName n, R (C::*fn_ptr)(A...) noexcept,
+                          std::type_identity_t<TypedType<detail::StorageType<R>>> r,
+                          std::type_identity_t<CNamedParameter<detail::StorageType<A>>>... a) {
+        return buildNamed<C, R, false, A...>(std::move(n), fn_ptr, std::move(r), std::move(a)...);
+    }
+    template <class C, class R, class... A>
+        requires(sizeof...(A) > 0)
+    static CMethod create(CName n, R (C::*fn_ptr)(A...) const noexcept,
+                          std::type_identity_t<TypedType<detail::StorageType<R>>> r,
+                          std::type_identity_t<CNamedParameter<detail::StorageType<A>>>... a) {
+        return buildNamed<C, R, true, A...>(std::move(n), fn_ptr, std::move(r), std::move(a)...);
+    }
+    /// Exact native signature, independent of the semantic CType descriptors.
+    const ilcpl::CFunctionSignature& nativeSignature() const noexcept {
+        return *m_pNativeSignature;
+    }
+    const ilcpl::CNativeType& nativeReceiverType() const noexcept {
+        return *m_pNativeReceiver;
+    }
+    const ilcpl::CNativeType& nativeMemberPointerType() const noexcept {
+        return *m_pNativeMemberPointer;
+    }
+    void registerNativeTypes(ilcpl::CTypeCatalog& catalog) const {
+        catalog.registerDescriptor(nativeReceiverType());
+        catalog.registerDescriptor(nativeMemberPointerType());
+        ilcpl::register_signature(catalog, nativeSignature());
     }
     const CName& name() const noexcept {
         return m_name;

@@ -27,6 +27,20 @@ int main() {
 }
 ```
 
+## Signature-only metadata
+
+`<ilcpl/function_signature.hpp>` provides
+`function_signature<R, Noexcept, Args...>()` and `register_signature(catalog,
+signature)` without instantiating any callable or conversion implementation.
+This is useful for hosts such as LO6RS that already have a native registration
+mechanism and need exact ILCPL type identities before migrating dispatch.
+Descriptors obtained from these templates have program-lifetime storage;
+`CTypeCatalog::registerDescriptor()` accepts such descriptors and recursively
+registers their components. Do not pass short-lived descriptors to the catalog.
+The same signature storage is used by ILCPL's native function and method
+bindings. Unsupported transport types can still be described, without
+claiming that they are invocable through a particular binding.
+
 ## Descriptor and call contract
 
 - `CParameter` records the exact native parameter type. Parameter names are deferred. B7 supplies

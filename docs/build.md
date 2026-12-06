@@ -29,9 +29,12 @@ The core is a header-only C++20 library with no third-party dependencies when us
 
 The parent compiler matrix builds and runs ILCPL's tests, including its
 RTTI-disabled and exception-disabled variants, its independent CMake build
-contract, and its relocated installed-core consumer contract. ILCPL installation
-is opt-in when embedded; the existing LO6RS package remains independent until
-production integration. The full and macOS SDK profiles also require the Node tests; core
+contract, and its relocated installed-core consumer contract. The production
+`lo6rs::core` target links the in-tree header-only `ilcpl::core` interface even
+with tests disabled. LO6RS installation installs both core packages into the
+same prefix, and its package config resolves the sibling ILCPL config. Source
+embedding without `LO6RS_INSTALL` installs neither library. The full and macOS
+SDK profiles also require the Node tests; core
 profiles must not register them. `tools/scripts/check-ilcpl-tests.py` checks the
 CTest inventory before execution and verifies that every registered ILCPL test
 has exactly one passing JUnit result afterward. Update its required-test list
@@ -363,7 +366,7 @@ target_link_libraries(my_game PRIVATE lo6rs::core lo6rs_ncurses)
 
 The CMake `target_link_libraries` spelling here attaches **usage requirements**, not a LO6RS binary. `lo6rs::core` supplies headers and C++20 requirements. An optional adapter adds its `.cpp` to the consuming target, plus the SDK's include directories, compile definitions and link dependencies. The adapter is compiled with that target's compiler options, includes, preprocessor configuration, instrumentation and optimization. Dependencies such as the external ncurses or Duktape library may still be separately linked. Link each source-contributing adapter privately into the final application target (or a single application-owned component); do not propagate its sources through several intermediate targets that would compile the same definitions repeatedly. Test-only static archive fixtures verify the class-registration contract; they are not a way to build or distribute LO6RS itself.
 
-The embedded defaults leave the parent's tests, examples and install rules alone. To run LO6RS's tests from an embedding build, explicitly enable `LO6RS_BUILD_TESTS` and `LO6RS_INSTALL` and enable CTest at the parent root. A standalone build remains the recommended way to run the full suite. For a simple core-only program, include the headers, supply exactly one allocation provider and (for reflection) metadata contract, and compile with `-std=c++20 -I/path/to/lo6rs/include`. See [quickstart.md](quickstart.md) for complete examples.
+The embedded defaults leave the parent's tests, examples and install rules alone. To run LO6RS's tests from an embedding build, explicitly enable `LO6RS_BUILD_TESTS` and `LO6RS_INSTALL` and enable CTest at the parent root. A standalone build remains the recommended way to run the full suite. For a simple core-only program, include the headers, supply exactly one allocation provider and (for reflection) metadata contract, and compile with `-std=c++20 -I/path/to/lo6rs/include -I/path/to/lo6rs/ILCPL/include`. See [quickstart.md](quickstart.md) for complete examples.
 
 ### Application-owned memory management
 
@@ -408,7 +411,7 @@ find_package(lo6rs 0.1 CONFIG REQUIRED)
 target_link_libraries(my_application PRIVATE lo6rs::core)
 ```
 
-Include exactly one default or custom provider in the downstream application as above. Add `-DCMAKE_PREFIX_PATH="$HOME/.local"` when configuring that consumer if needed. Installation exports headers, the core CMake target/config and license; optional adapter sources/targets are not installed/exported. The independent `lo6rs_installed_consumer` test installs into a disposable prefix and builds and runs a separate consumer. Its scope is the dependency-free core.
+Include exactly one default or custom provider in the downstream application as above. Add `-DCMAKE_PREFIX_PATH="$HOME/.local"` when configuring that consumer if needed. Installation exports headers, the core CMake target/config and license; optional adapter sources/targets are not installed/exported. The independent `lo6rs_installed_consumer` test installs into a disposable prefix and builds and runs a separate consumer. Its scope is the SDK-independent core, including the bundled ILCPL interface.
 
 ## Program-wide configuration
 

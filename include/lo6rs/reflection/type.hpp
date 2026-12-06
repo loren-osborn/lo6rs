@@ -12,6 +12,10 @@
 #include <typeindex>
 #include <vector>
 
+namespace ilcpl {
+class CNativeType;
+}
+
 namespace lo6rs {
 namespace serialization {
 struct CFormat;
@@ -200,6 +204,11 @@ public:
         throw std::logic_error("not a collection");
     }
     virtual std::type_index nativeType() const noexcept = 0;
+    /// Optional native identity for custom descriptors. Standard native storage
+    /// descriptors override this; semantic equality and validation are separate.
+    virtual const ilcpl::CNativeType* nativeDescriptor() const noexcept {
+        return nullptr;
+    }
     virtual std::size_t size() const noexcept = 0;
     virtual std::size_t alignment() const noexcept = 0;
     virtual bool equals(const CType&) const noexcept = 0;

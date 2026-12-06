@@ -2,6 +2,7 @@
 
 #include <ilcpl/type_identity.hpp>
 #include <ilcpl/type_catalog.hpp>
+#include <ilcpl/function_signature.hpp>
 #include <ilcpl/type_names.hpp>
 #include <ilcpl/boundary_value.hpp>
 #include <ilcpl/conversions.hpp>

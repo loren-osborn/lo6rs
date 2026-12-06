@@ -184,17 +184,33 @@ namespace detail {
 template <class> struct CGeneratedSignature : std::false_type {};
 template <class C, class R, class... A>
 struct CGeneratedSignature<R (C::*)(A...)>
-    : std::bool_constant<!std::is_reference_v<R> && (!std::is_reference_v<A> && ...)> {};
+    : std::bool_constant<!std::is_reference_v<R> && (!std::is_reference_v<A> && ...)> {
+    using Result = R;
+};
 template <class C, class R, class... A>
 struct CGeneratedSignature<R (C::*)(A...) const> : CGeneratedSignature<R (C::*)(A...)> {};
-inline bool has_generated_implementation(const CObject& object, std::string_view key) {
+// A generated virtual override carries the exact declaring member-pointer
+// type. Names select the reflected method; identity independently verifies
+// its ABI before any fallback decision, conversion or callback execution.
+template <class MethodPointer>
+void require_generated_signature(const CObject& object, std::string_view key) {
+    static_assert(CGeneratedSignature<MethodPointer>::value);
+    if (object.classInfo().method(key).nativeMemberPointerType().id() !=
+        ilcpl::type_id<MethodPointer>())
+        throw std::invalid_argument("generated runtime method signature mismatch");
+}
+template <class MethodPointer>
+bool has_generated_implementation(const CObject& object, std::string_view key) {
+    require_generated_signature<MethodPointer>(object, key);
     return dynamic_cast<const CRuntimeDefinedClass&>(object.classInfo())
         .hasRuntimeImplementation(key);
 }
-template <class R>
+template <class R, class MethodPointer>
 R invoke_generated(CObjectView receiver, std::string_view key,
                    const std::vector<memory::any>& args) {
-    static_assert(!std::is_reference_v<R>, "generated methods require value results");
+    static_assert(CGeneratedSignature<MethodPointer>::value);
+    static_assert(std::is_same_v<R, typename CGeneratedSignature<MethodPointer>::Result>);
+    require_generated_signature<MethodPointer>(receiver.read(), key);
     if constexpr (std::is_void_v<R>)
         (void)dispatch_runtime_method(receiver, key, args);
     else

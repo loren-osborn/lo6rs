@@ -1,4 +1,4 @@
-#include <ilcpl/type_catalog.hpp>
+#include <ilcpl/function_signature.hpp>
 
 #include <cstdio>
 
@@ -53,5 +53,18 @@ int main() {
     CTypeCatalog independent;
     ILCPL_TEST_CHECK(independent.size() == 0);
     ILCPL_TEST_CHECK(&independent.registerType<CEnemy>() == pointer_ptr->component());
+    // Describing a signature must not instantiate the invocation machinery.
+    const auto& signature = function_signature<const CEnemy&, true, CEnemy*&, const int&>();
+    register_signature(independent, signature);
+    ILCPL_TEST_CHECK(signature.m_bIsNoexcept);
+    ILCPL_TEST_CHECK(signature.m_pReturnType->id() == type_id<const CEnemy&>());
+    ILCPL_TEST_CHECK(signature.m_parameters.size() == 2);
+    ILCPL_TEST_CHECK(signature.m_parameters[0].m_pType->id() == type_id<CEnemy*&>());
+    ILCPL_TEST_CHECK(signature.m_parameters[1].m_pType->id() == type_id<const int&>());
+    ILCPL_TEST_CHECK(independent.find(type_id<const CEnemy>()));
+    ILCPL_TEST_CHECK(independent.find(type_id<int>()));
+    const auto before = independent.size();
+    register_signature(independent, signature);
+    ILCPL_TEST_CHECK(independent.size() == before);
     return 0;
 }

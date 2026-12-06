@@ -11,6 +11,13 @@ Start with authoritative runtime layouts and generated bridges. The explicit
 compiled factory example later in this guide is an exceptional low-level path,
 not the normal API.
 
+Generated native virtual entry points verify ILCPL's exact member-pointer type
+identity (including the declaring class, result, parameters and const
+qualification) against the published method descriptor. This verification
+happens before a runtime callback or optional fallback is selected. The
+existing boxed callback and semantic validation contracts remain in use
+until the rest of [the invocation migration](ilcpl-integration.md) is complete.
+
 ## Contents
 
 - [Authoritative runtime layouts](#authoritative-runtime-layouts)
@@ -72,7 +79,7 @@ int main() {
 }
 ```
 
-Compile with `c++ -std=c++20 -Iinclude example.cpp -o example`.
+Compile with `c++ -std=c++20 -Iinclude -IILCPL/include example.cpp -o example`.
 Supply the application's own linked metadata and allocation providers instead
 of the two macros if already configured. Add class/property metadata to the
 builder before registration exactly as for native definitions.

@@ -80,6 +80,22 @@ references resolve to already exposed objects with compatible access; list
 references are typed tokens, not arbitrary integers. Raw pointer lifetime
 remains the application's responsibility.
 
+Direct numeric method arguments and native-to-script callable results now use
+ILCPL's checked conversions. For integer arguments, the default absolute
+rounding tolerance is `1/256`; an integer-shaped decimal string such as
+`"56"` or `"56."` is accepted, but `"56.0"` and `"56e0"` are not. Floating
+arguments can accept fractional and scientific notation. The resulting native
+value must still satisfy the LO6RS semantic descriptor's bounds. Adjust the
+call policy with `CSession::setCallConversionPolicy()`; a tolerance of zero
+requires exact integers. Property assignment and `decodeValue()` retain their
+strict numeric input rules and do not acquire these coercions. The legacy
+`CValue` transport still represents script numbers as `double`, and therefore
+rejects integer-shaped numeric inputs outside its safe-integer range. Numeric
+strings can carry exact larger native integers, but returning them through
+this legacy numeric transport may fail. Engine-specific numeric category and
+width metadata, overload resolution and the complete ILCPL handle vocabulary
+remain subsequent integration work.
+
 For a custom copyable native value (e.g. a `CPoint` with `m_x` and `m_y`), register
 paired conversions in the engine-neutral session. The following assumes Point
 has the usual reflected descriptor and paired serialization codecs:

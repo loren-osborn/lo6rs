@@ -121,7 +121,22 @@ static int run() {
         LO6RS_TEST_CHECK(hx.restingScore() == 2 && gy.restingScore() == 15);
         LO6RS_TEST_CHECK(memory::any_cast<int>(hunter.method("score").invoke(hx, {4})) == 14);
         LO6RS_TEST_CHECK(memory::any_cast<int>(dispatch_runtime_method(CObjectView(hx), "score", {4})) == 14);
+        // The generated entry point must verify the registered native ABI,
+        // not merely match a script name or the boxed storage types.
+        using ScorePointer = int (CBehavior::*)(int, int) const;
+        LO6RS_TEST_CHECK(hunter.method("score").nativeMemberPointerType().id() ==
+                         ilcpl::type_id<ScorePointer>());
+        LO6RS_TEST_CHECK(detail::invoke_generated<int, ScorePointer>(CObjectView(hx), "score", {4}) == 14);
         auto before = *calls_ptr;
+        rejects([&] {
+            detail::invoke_generated<int, int (CBehavior::*)(int) const>(CObjectView(hx), "score", {4});
+        });
+        rejects([&] {
+            detail::invoke_generated<int, int (CBehavior::*)(int, int)>(CObjectView(hx), "score", {4});
+        });
+        rejects([&] {
+            detail::has_generated_implementation<int (CObject::*)(int, int) const>(hx, "score");
+        });
         rejects([&] { hx.score(11); });
         rejects([&] { dispatch_runtime_method(CObjectView(hx), "score", {}); });
         rejects([&] { dispatch_runtime_method(CObjectView(hx), "score", {1, 2, 3}); });

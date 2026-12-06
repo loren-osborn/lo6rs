@@ -39,7 +39,7 @@ run("${CMAKE_COMMAND}" --build "${base}" ${config_args})
 run("${CMAKE_CTEST_COMMAND}" --test-dir "${base}" ${ctest_config} --output-on-failure)
 # No embedded install rules should be added unless the parent asks for them.
 run("${CMAKE_COMMAND}" --install "${base}" --prefix "${base}/install-check" ${config_args})
-if(EXISTS "${base}/install-check/include/lo6rs")
+if(EXISTS "${base}/install-check/include/lo6rs" OR EXISTS "${base}/install-check/include/ilcpl")
   message(FATAL_ERROR "Source embedding unexpectedly installed LO6RS headers")
 endif()
 # These consumers are executables; LO6RS must not emit an archive/shared library.

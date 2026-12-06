@@ -3,6 +3,7 @@
  */
 #pragma once
 #include <lo6rs/reflection/type.hpp>
+#include <ilcpl/type_catalog.hpp>
 #include <lo6rs/formats/registry.hpp>
 #include <mutex>
 
@@ -63,6 +64,9 @@ public:
     using Native = T;
     std::type_index nativeType() const noexcept override {
         return typeid(T);
+    }
+    const ilcpl::CNativeType* nativeDescriptor() const noexcept override {
+        return &ilcpl::native_type<T>();
     }
     std::size_t size() const noexcept override {
         return sizeof(T);
@@ -256,6 +260,9 @@ public:
     }
     std::type_index nativeType() const noexcept override {
         return typeid(void);
+    }
+    const ilcpl::CNativeType* nativeDescriptor() const noexcept override {
+        return &ilcpl::native_type<void>();
     }
     std::size_t size() const noexcept override {
         return 0;
