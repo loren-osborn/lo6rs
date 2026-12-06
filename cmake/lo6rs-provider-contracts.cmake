@@ -1,0 +1,161 @@
+# Attach the default providers, then add tests that need explicit providers.
+# Keep this module last: normal executables must exist before enumeration,
+# while deliberate provider/linkage tests must not receive the defaults.
+
+# Only LO6RS-owned executables get the convenience provider. Consumers linking
+# the interface target must define their own exactly once; no exported flags.
+# BUILDSYSTEM_TARGETS contains targets already created in this directory, not
+# those in the independent ILCPL subdirectory. Capture that list before adding
+# provider-specific tests. OBJECT libraries let us reuse the compiled empty
+# schema provider without introducing a public archive dependency.
+get_property(lo6rs_local_targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
+add_library(lo6rs_empty_metadata_provider OBJECT EXCLUDE_FROM_ALL tests/metadata_contract/empty.cpp)
+target_link_libraries(lo6rs_empty_metadata_provider PRIVATE lo6rs)
+foreach(target IN LISTS lo6rs_local_targets)
+  get_target_property(kind ${target} TYPE)
+  if(kind STREQUAL "EXECUTABLE")
+    if(NOT target STREQUAL "lo6rs_alife" AND NOT target STREQUAL "lo6rs_alife_lua"
+        AND NOT target STREQUAL "lo6rs_alife_model_contract"
+        AND NOT target STREQUAL "lo6rs_alife_simulation_contract")
+      target_sources(${target} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/tests/memory/default.cpp"
+        $<TARGET_OBJECTS:lo6rs_empty_metadata_provider>)
+    endif()
+  endif()
+endforeach()
+
+# These tests intentionally select their own provider or require no metadata.
+if(lo6rs_testing)
+  lo6rs_test(lo6rs_memory_any_tests tests/memory/any.cpp)
+  # Pure value descriptors intentionally do not need a metadata provider.
+  lo6rs_test(lo6rs_reflection_value_only_tests tests/reflection_value_only.cpp)
+  target_sources(lo6rs_reflection_value_only_tests PRIVATE tests/memory/default.cpp)
+  lo6rs_test(lo6rs_resource_list_narrow_tests tests/resource_list_narrow.cpp)
+  target_sources(lo6rs_resource_list_narrow_tests PRIVATE tests/memory/default.cpp)
+  # Standalone documentation programs supply their own providers.
+  include(tests/documentation/examples.cmake)
+  lo6rs_test(lo6rs_runtime_values_tests tests/runtime_values.cpp)
+  add_test(NAME lo6rs_runtime_native_probe COMMAND lo6rs_runtime_values_tests --native-probe)
+  set_tests_properties(lo6rs_runtime_values_tests lo6rs_runtime_native_probe PROPERTIES TIMEOUT 60)
+  # The native probe is a standard-library diagnostic, not a Boost backend test.
+  # Leave it visible in the inventory, but do not gate the alternative backend on it.
+  if(lo6rs_use_boost_any)
+    set_tests_properties(lo6rs_runtime_native_probe PROPERTIES DISABLED TRUE)
+  endif()
+  target_sources(lo6rs_runtime_values_tests PRIVATE tests/memory/provider.cpp $<TARGET_OBJECTS:lo6rs_empty_metadata_provider>)
+  add_executable(lo6rs_memory_contracts tests/memory/main.cpp tests/memory/provider.cpp $<TARGET_OBJECTS:lo6rs_empty_metadata_provider>)
+  target_link_libraries(lo6rs_memory_contracts PRIVATE lo6rs)
+  # MSVC Debug STL iterator proxies can allocate inside noexcept operations.
+  # Isolate fault-injection sweeps from that bookkeeping, not from LO6RS's
+  # allocation provider. Compile every TU (including the metadata provider)
+  # with matching settings; never export them through lo6rs::core.
+  function(lo6rs_failure_sweep target source)
+    add_executable(${target} ${source} tests/memory/provider.cpp tests/metadata_contract/empty.cpp)
+    target_link_libraries(${target} PRIVATE lo6rs)
+    if(MSVC)
+      target_compile_definitions(${target} PRIVATE "$<$<CONFIG:Debug>:_ITERATOR_DEBUG_LEVEL=0>"
+        "$<$<CONFIG:Debug>:LO6RS_TEST_MSVC_FAILURE_SWEEP=1>")
+    endif()
+  endfunction()
+  set(memory_sweep_target lo6rs_memory_contracts)
+  if(MSVC)
+    lo6rs_failure_sweep(lo6rs_memory_failure_sweeps tests/memory/main.cpp)
+    set(memory_sweep_target lo6rs_memory_failure_sweeps)
+  endif()
+  foreach(case startup location containers shared overflow failure objects constructor_failure ordinary_constructor_failure unique adoption adoption_failure catalog reflected_sequence catalog_failure editor_failure zero)
+    if(case STREQUAL "catalog_failure" OR case STREQUAL "editor_failure")
+      add_test(NAME memory.${case} COMMAND ${memory_sweep_target} ${case})
+    else()
+      add_test(NAME memory.${case} COMMAND lo6rs_memory_contracts ${case})
+    endif()
+    set_tests_properties(memory.${case} PROPERTIES TIMEOUT 60)
+  endforeach()
+  lo6rs_failure_sweep(lo6rs_owned_value_failure tests/memory/owned_value_failure.cpp)
+  add_test(NAME memory.owned_value_failure COMMAND lo6rs_owned_value_failure)
+  add_executable(lo6rs_context_binding_failure tests/memory/context_binding.cpp tests/memory/provider.cpp $<TARGET_OBJECTS:lo6rs_empty_metadata_provider>)
+  target_link_libraries(lo6rs_context_binding_failure PRIVATE lo6rs)
+  add_test(NAME memory.context_binding_failure COMMAND lo6rs_context_binding_failure)
+  lo6rs_failure_sweep(lo6rs_editor_publication_failure tests/memory/editor_publication.cpp)
+  add_test(NAME memory.editor_publication_failure COMMAND lo6rs_editor_publication_failure)
+  add_executable(lo6rs_pmr_contracts tests/memory/pmr.cpp tests/memory/provider.cpp $<TARGET_OBJECTS:lo6rs_empty_metadata_provider>)
+  target_link_libraries(lo6rs_pmr_contracts PRIVATE lo6rs)
+  foreach(case startup default_unchanged alignment zero nested equality pool failure reflected editor destination_resource localization scripting custom_format custom_specialization validation location owned_names opaque_spelling opaque_metadata pmr_sequence pmr_sequence_destination)
+    add_test(NAME memory.pmr.${case} COMMAND lo6rs_pmr_contracts ${case})
+  endforeach()
+  foreach(format text binary wire)
+    foreach(case roundtrip limit failure truncated)
+      add_test(NAME memory.pmr.${format}.${case} COMMAND lo6rs_pmr_contracts ${format}.${case})
+    endforeach()
+  endforeach()
+  # Link the exact same caller object against two different providers.
+  add_library(lo6rs_memory_caller OBJECT tests/memory/link.cpp)
+  target_link_libraries(lo6rs_memory_caller PRIVATE lo6rs)
+  add_library(lo6rs_memory_default_provider OBJECT tests/memory/default.cpp)
+  target_link_libraries(lo6rs_memory_default_provider PRIVATE lo6rs)
+  add_executable(lo6rs_memory_default $<TARGET_OBJECTS:lo6rs_memory_caller> $<TARGET_OBJECTS:lo6rs_memory_default_provider>)
+  target_link_libraries(lo6rs_memory_default PRIVATE lo6rs)
+  add_test(NAME memory.default_provider COMMAND lo6rs_memory_default)
+  add_executable(lo6rs_memory_custom $<TARGET_OBJECTS:lo6rs_memory_caller> tests/memory/provider.cpp)
+  target_link_libraries(lo6rs_memory_custom PRIVATE lo6rs)
+  add_test(NAME memory.same_caller_custom_provider COMMAND lo6rs_memory_custom)
+  lo6rs_negative(reject_missing_allocator "undefined reference|unresolved external|Undefined symbols|LNK2019" $<TARGET_OBJECTS:lo6rs_memory_caller>)
+  lo6rs_negative(reject_duplicate_allocator "multiple definition|duplicate symbol|already defined|LNK2005" $<TARGET_OBJECTS:lo6rs_memory_caller> $<TARGET_OBJECTS:lo6rs_memory_default_provider> tests/memory/duplicate.cpp)
+endif()
+
+
+# Startup and linker contracts for application-provided metadata.
+if(lo6rs_testing)
+  # Separate application provider TU, never link the empty provider here.
+  lo6rs_test(lo6rs_metadata_contract_tests tests/metadata_contract/main.cpp)
+  target_sources(lo6rs_metadata_contract_tests PRIVATE tests/metadata_contract/provider.cpp tests/memory/default.cpp)
+  if(MSVC)
+    # Invalid metadata can terminate before main; configure the test CRT first.
+    target_sources(lo6rs_metadata_contract_tests PRIVATE tests/noninteractive_startup.cpp)
+  endif()
+  foreach(kind class property)
+    add_test(NAME metadata.startup_missing_${kind} COMMAND ${CMAKE_COMMAND}
+      "-DPROGRAM=$<TARGET_FILE:lo6rs_metadata_contract_tests>" "-DKIND=${kind}"
+      -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/metadata_contract/startup_failure.cmake)
+  endforeach()
+  add_library(lo6rs_metadata_caller OBJECT tests/metadata_contract/link.cpp)
+  target_link_libraries(lo6rs_metadata_caller PRIVATE lo6rs)
+  add_executable(lo6rs_metadata_empty_link $<TARGET_OBJECTS:lo6rs_metadata_caller> $<TARGET_OBJECTS:lo6rs_memory_default_provider> $<TARGET_OBJECTS:lo6rs_empty_metadata_provider>)
+  target_link_libraries(lo6rs_metadata_empty_link PRIVATE lo6rs)
+  add_test(NAME metadata.empty_provider_link COMMAND lo6rs_metadata_empty_link)
+  lo6rs_negative(reject_missing_metadata_provider "application_metadata_schema" $<TARGET_OBJECTS:lo6rs_metadata_caller> $<TARGET_OBJECTS:lo6rs_memory_default_provider>)
+  lo6rs_negative(reject_duplicate_metadata_provider "multiple definition.*application_metadata_schema|duplicate symbol.*application_metadata_schema|application_metadata_schema.*already defined|LNK2005.*application_metadata_schema" $<TARGET_OBJECTS:lo6rs_metadata_caller> $<TARGET_OBJECTS:lo6rs_memory_default_provider> $<TARGET_OBJECTS:lo6rs_empty_metadata_provider> tests/metadata_contract/duplicate.cpp)
+endif()
+
+
+# Runtime definition tests run producer/consumer processes with distinct state.
+if(lo6rs_testing)
+  add_executable(lo6rs_runtime_layouts_tests tests/runtime_layouts.cpp tests/metadata_contract/provider.cpp tests/memory/provider.cpp)
+  target_link_libraries(lo6rs_runtime_layouts_tests PRIVATE lo6rs)
+  lo6rs_enable_warnings(lo6rs_runtime_layouts_tests)
+  add_test(NAME lo6rs_runtime_layouts_tests COMMAND ${CMAKE_COMMAND}
+    "-DPROGRAM=$<TARGET_FILE:lo6rs_runtime_layouts_tests>"
+    "-DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/runtime-layout-fixtures"
+    -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/runtime_classes.cmake)
+endif()
+
+
+# Script declaration tests use the same cross-process harness with their own files.
+if(lo6rs_testing)
+  add_executable(lo6rs_script_class_declarations_tests tests/script_class_declarations.cpp tests/metadata_contract/provider.cpp tests/memory/default.cpp)
+  target_link_libraries(lo6rs_script_class_declarations_tests PRIVATE lo6rs)
+  lo6rs_enable_warnings(lo6rs_script_class_declarations_tests)
+  add_test(NAME lo6rs_script_class_declarations_tests COMMAND ${CMAKE_COMMAND}
+    "-DPROGRAM=$<TARGET_FILE:lo6rs_script_class_declarations_tests>"
+    "-DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/script-class-fixtures"
+    -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/runtime_classes.cmake)
+endif()
+
+if(lo6rs_testing)
+  # Frozen counted-format fixtures remain explicitly selectable in these test programs.
+  foreach(target lo6rs_unknown_tests lo6rs_unknown_classes_tests lo6rs_unknown_inference_tests
+      lo6rs_unknown_definitions_tests lo6rs_runtime_classes_tests lo6rs_runtime_values_tests
+      lo6rs_graph_rollback_tests lo6rs_address_identity_tests lo6rs_graph_tests lo6rs_split_unknown
+      lo6rs_pmr_contracts lo6rs_metadata_contract_tests lo6rs_generated_bridges_tests lo6rs_owned_value_failure)
+    target_include_directories(${target} PRIVATE ${contract_dir})
+    target_compile_definitions(${target} PRIVATE LO6RS_FORMAT_CONFIG="merge_text_config.hpp")
+  endforeach()
+endif()

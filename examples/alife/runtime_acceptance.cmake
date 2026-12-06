@@ -1,4 +1,6 @@
 # Independent processes: missing definitions are recovered without executing them.
+
+# Each successful invocation publishes stdout back to the calling scope.
 function(run)
   execute_process(COMMAND ${TOOL} ${ARGV} RESULT_VARIABLE result OUTPUT_VARIABLE out ERROR_VARIABLE err)
   if(NOT result STREQUAL "0")
@@ -20,6 +22,8 @@ function(same_game a b)
     message(FATAL_ERROR "Different runtime game states: ${a} and ${b}")
   endif()
 endfunction()
+
+# Recover without runtime definitions, then compare and replay with definitions.
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
 set(levels "${SAMPLES}/levels")

@@ -6,6 +6,9 @@ if(Python3_Interpreter_FOUND)
 else()
   set(lo6rs_format_python python3)
 endif()
+
+# Each quoted pair is one CMake list item containing a target and script mode.
+# VERBATIM preserves argument quoting for paths with spaces.
 foreach(pair "format;format" "format-check;check")
   list(GET pair 0 target)
   list(GET pair 1 mode)
@@ -13,6 +16,8 @@ foreach(pair "format;format" "format-check;check")
     COMMAND "${lo6rs_format_python}" -S "${CMAKE_CURRENT_SOURCE_DIR}/tools/scripts/format.py" ${mode}
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" VERBATIM)
 endforeach()
+
+# Hook management is an explicit command, never a side effect of configuring.
 foreach(pair "install-hooks;install" "uninstall-hooks;uninstall")
   list(GET pair 0 target)
   list(GET pair 1 mode)

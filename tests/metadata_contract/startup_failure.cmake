@@ -1,3 +1,5 @@
+# Start a fresh process with a deliberately missing required metadata key.
+# A crash/timeout must not masquerade as the expected startup diagnostic.
 execute_process(COMMAND ${CMAKE_COMMAND} -E env "LO6RS_TEST_MISSING=${KIND}" "${PROGRAM}"
   RESULT_VARIABLE result OUTPUT_VARIABLE output ERROR_VARIABLE error TIMEOUT 20)
 if("${result}" MATCHES "[Tt]imeout")

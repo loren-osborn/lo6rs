@@ -1,9 +1,13 @@
+# Configure a real add_subdirectory() host in a disposable build directory.
+# Preserve the parent toolchain while selecting independent host settings.
 function(run)
   execute_process(COMMAND ${ARGV} RESULT_VARIABLE status OUTPUT_VARIABLE output ERROR_VARIABLE error)
   if(NOT "${status}" STREQUAL "0")
     message(FATAL_ERROR "Source consumer command failed (${status}): ${ARGV}\n${output}\n${error}")
   endif()
 endfunction()
+
+# Recreate the host tree to avoid reusing the parent project's cached options.
 set(base "${BUILD_DIR}/source-consumer-smoke")
 file(REMOVE_RECURSE "${base}")
 set(generator_args -G "${GENERATOR}")

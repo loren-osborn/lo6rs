@@ -8,6 +8,8 @@ set(LO6RS_WITH_DUKTAPE "${WITH_DUKTAPE}")
 set(LO6RS_WITH_NCURSES "${WITH_NCURSES}")
 set(LO6RS_DUKTAPE_DEBIAN_ABI "${DUKTAPE_ABI}")
 set(LO6RS_NCURSES_DEBIAN_ABI "${NCURSES_ABI}")
+
+# The host owns configuration and providers; it consumes the interface target.
 add_subdirectory("${LO6RS_SOURCE_DIR}" lo6rs)
 if(EXPECT_ANY_BACKEND)
   get_target_property(any_definitions lo6rs INTERFACE_COMPILE_DEFINITIONS)

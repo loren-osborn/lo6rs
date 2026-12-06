@@ -1,0 +1,185 @@
+# Core regression executables, independent-header probes and the optional fuzzer.
+# The provider pass later attaches default allocator/metadata implementations
+# to ordinary executables. Do not move provider-specific tests into this file.
+
+if(lo6rs_testing)
+  lo6rs_contract_suite(codec)
+  lo6rs_contract_suite(catalog)
+  lo6rs_contract_suite(object)
+  lo6rs_contract_suite(presentation)
+
+  # Larger suites use separate fixture translation units but one test executable.
+  lo6rs_test(lo6rs_tests tests/main.cpp)
+  lo6rs_test(lo6rs_configured_binary_tests tests/configured_binary.cpp)
+  target_sources(lo6rs_configured_binary_tests PRIVATE
+    tests/configured_binary/bounded_recovery.cpp
+    tests/configured_binary/composition.cpp
+    tests/configured_binary/dynamic_properties.cpp
+    tests/configured_binary/field_recovery.cpp
+    tests/configured_binary/fixture.cpp
+    tests/configured_binary/headers.cpp
+    tests/configured_binary/schema.cpp
+    tests/configured_binary/validation.cpp)
+  lo6rs_test(lo6rs_binary_string_dictionary_tests tests/binary_string_dictionary.cpp)
+  lo6rs_test(lo6rs_binary_section_directory_tests tests/binary_section_directory.cpp)
+  lo6rs_test(lo6rs_stream_components_tests tests/stream_components.cpp)
+  target_sources(lo6rs_stream_components_tests PRIVATE
+    tests/stream_components/boundaries.cpp
+    tests/stream_components/collections.cpp
+    tests/stream_components/composition.cpp
+    tests/stream_components/empty_sections.cpp
+    tests/stream_components/external_sections.cpp
+    tests/stream_components/fixture.cpp
+    tests/stream_components/primitives.cpp)
+  # Compile each stream component as the first and only include in its own TU.
+  # This guards the new dependency boundaries against hidden include-order needs.
+  foreach(component boundaries dictionary indices collections sections strings integers fields
+      framed_values graph_envelopes values)
+    set(probe "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/${component}.cpp")
+    # Only graph envelopes need the configured format inventory. A deliberately
+    # missing configuration detects accidental registry dependencies elsewhere.
+    set(registry_guard "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n")
+    if(component STREQUAL "graph_envelopes")
+      set(registry_guard "")
+    endif()
+    lo6rs_header_probe(lo6rs_stream_components_tests "${probe}" "lo6rs/stream/${component}.hpp" "${registry_guard}" "")
+  endforeach()
+  # Native format headers must be independently includable without selecting a
+  # document's ConfiguredFormats, except for the registry and graph table.
+  foreach(component contracts opaque sessions context byte_io numbers text_evidence legacy_text text
+      binary descriptor sequence value_codecs collection_codecs identity envelope factory
+      associative registry graph_table)
+    set(probe "${CMAKE_CURRENT_BINARY_DIR}/format-header-tests/${component}.cpp")
+    set(registry_guard "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n")
+    if(component STREQUAL "registry" OR component STREQUAL "graph_table")
+      set(registry_guard "")
+    endif()
+    lo6rs_header_probe(lo6rs_stream_components_tests "${probe}" "lo6rs/formats/${component}.hpp" "${registry_guard}" "")
+  endforeach()
+  # Each Binary responsibility can be included without relying on umbrella order.
+  foreach(component policies layouts header configuration plan io type_description recovery
+      string_dictionary class_dictionary session document_transport document)
+    set(probe "${CMAKE_CURRENT_BINARY_DIR}/binary-header-tests/${component}.cpp")
+    set(registry_guard "")
+    if(component MATCHES "^(policies|layouts|header|io|string_dictionary)$")
+      set(registry_guard "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n")
+    endif()
+    # The physical layer may select a format inventory, but must not depend on
+    # native object definitions or reflection.
+    set(reflection_guard "")
+    if(component MATCHES "^(policies|layouts|header|configuration|plan|io|string_dictionary|document_transport)$")
+      set(reflection_guard "namespace lo6rs { class CObject; }\ntemplate<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::CObject>);\n")
+    endif()
+    lo6rs_header_probe(lo6rs_configured_binary_tests "${probe}" "lo6rs/binary/${component}.hpp" "${registry_guard}" "${reflection_guard}")
+  endforeach()
+  # Each reflected serialization responsibility can be included independently.
+  foreach(component field_selection generic_values generic_edits dynamic_fields object_write
+      recovery_candidates recovered_metadata population read_options object_read inline_objects)
+    set(probe "${CMAKE_CURRENT_BINARY_DIR}/serialization-header-tests/${component}.cpp")
+    lo6rs_header_probe(lo6rs_configured_binary_tests "${probe}" "lo6rs/serialization/${component}.hpp" "" "")
+  endforeach()
+  lo6rs_test(lo6rs_stream_field_contract_tests tests/stream_field_contract.cpp)
+  lo6rs_test(lo6rs_promoted_edit_tests tests/promoted_edit.cpp)
+  lo6rs_test(lo6rs_stream_profiles_tests tests/stream_profiles.cpp)
+  lo6rs_test(lo6rs_runtime_dispatch_tests tests/runtime_dispatch.cpp)
+  set_tests_properties(lo6rs_runtime_dispatch_tests PROPERTIES TIMEOUT 60)
+  lo6rs_test(lo6rs_javascript_bridge_tests tests/javascript_bridge.cpp)
+  lo6rs_test(lo6rs_generated_bridges_tests tests/generated_bridges.cpp)
+  # Reflection descriptors can be included independently; value/storage-only
+  # contracts must not instantiate native object definitions or class registration.
+  foreach(component type native_type scalar_types dynamic_properties object object_view
+      reference_codecs object_references native_pointer array sequence associative optional
+      enumeration property method_parameters method compatibility bridge_contract class_info
+      registry unknown_object macros)
+    set(probe "${CMAKE_CURRENT_BINARY_DIR}/reflection-header-tests/${component}.cpp")
+    set(guard "")
+    if(component MATCHES "^(type|dynamic_properties|object|object_view|bridge_contract)$")
+      set(guard "#undef LO6RS_FORMAT_CONFIG\n#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n")
+    endif()
+    set(check "")
+    if(component MATCHES "^(type|native_type|scalar_types|dynamic_properties|native_pointer|array|sequence|associative|optional|enumeration)$")
+      set(check "template<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::CObject>);\nstatic_assert(!Complete<lo6rs::CClassInfo>);\n")
+    endif()
+    lo6rs_header_probe(lo6rs_generated_bridges_tests "${probe}" "lo6rs/reflection/${component}.hpp" "${guard}" "${check}")
+  endforeach()
+  lo6rs_test(lo6rs_reflection_value_layout_tests tests/reflection_value_layout.cpp)
+  lo6rs_test(lo6rs_generated_placeholder_link tests/build_contracts/missing_placeholder.cpp)
+  lo6rs_test(lo6rs_serialization_fuzz_smoke tests/serialization_fuzz.cpp)
+  # Small independent regression families follow a one-file/one-test convention.
+  foreach(area types associative images geometric_values dynamic_properties methods
+      semantic_defaults lists catalog_retention editor scripting scripting_extensions compatibility
+      formats graph composition metadata list_editing catalogs resource_properties smart_objects
+      editor_overrides editor_presentation unknown unknown_classes localization class_catalog
+      catalog_graph resource_collections reflected_catalog catalog_loading catalog_candidates
+      serialization_limits unknown_inference unknown_definitions sparse_cycles editor_navigation
+      editor_collections graph_mutations catalog_mutations cross_catalog_loading editor_transactions
+      static_enum address_identity resource_identity filesystem_catalog name_validation
+      graph_rollback)
+    lo6rs_test(lo6rs_${area}_tests tests/${area}.cpp)
+  endforeach()
+  # Engine-neutral value vocabulary and numeric conversion do not need the
+  # configured format inventory; other scripting components are standalone too.
+  foreach(component value detail/object_bindings detail/numeric_conversion detail/value_conversion session)
+    set(probe "${CMAKE_CURRENT_BINARY_DIR}/scripting-header-tests/${component}.cpp")
+    set(guard "")
+    if(NOT component STREQUAL "session")
+      set(guard "#undef LO6RS_FORMAT_CONFIG\n#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n")
+    endif()
+    set(check "")
+    if(component MATCHES "^(value|detail/numeric_conversion)$")
+      set(check "namespace lo6rs { class CObject; class CClassInfo; }\ntemplate<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::CObject>);\nstatic_assert(!Complete<lo6rs::CClassInfo>);\n")
+    endif()
+    lo6rs_header_probe(lo6rs_scripting_tests "${probe}" "lo6rs/scripting/${component}.hpp" "${guard}" "${check}")
+  endforeach()
+  # Narrow list/resource headers must be independently includable.
+  foreach(component lists/base lists/index lists/item_type lists/registry lists/value_list
+      resources/basic_list resources/borrow resources/class_catalog resources/index
+      resources/index_codec resources/index_type resources/list resources/macros
+      resources/master resources/policies resources/detail/operations
+      resources/detail/name_directory resources/detail/cycle_collection)
+    set(probe "${CMAKE_CURRENT_BINARY_DIR}/resource-header-tests/${component}.cpp")
+    set(guard "")
+    set(check "")
+    if(component MATCHES "^(lists/(base|index)|resources/(borrow|index|index_codec|list|policies|detail/.*))$")
+      set(guard "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n")
+      set(check "namespace lo6rs { class CObject; class CClassInfo; }\ntemplate<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::CObject>);\nstatic_assert(!Complete<lo6rs::CClassInfo>);\n")
+    endif()
+    lo6rs_header_probe(lo6rs_catalogs_tests "${probe}" "lo6rs/${component}.hpp" "${guard}" "${check}")
+  endforeach()
+  # Public editor entry points are independently includable. Backend declarations
+  # must not import reflection or the application's configured format inventory.
+  foreach(component backend registry session command_model stream_backend)
+    set(probe "${CMAKE_CURRENT_BINARY_DIR}/editor-header-tests/${component}.cpp")
+    set(guard "")
+    set(check "")
+    if(component STREQUAL "backend")
+      set(guard "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n")
+      set(check "namespace lo6rs { class CObject; }\ntemplate<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::CObject>);\nstatic_assert(!Complete<lo6rs::editor::CSession>);\n")
+    elseif(component STREQUAL "registry")
+      set(check "template<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::editor::CSession>);\n")
+    elseif(component STREQUAL "session")
+      set(check "namespace lo6rs::editor { class CommandModel; class StreamBackend; }\ntemplate<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::editor::CommandModel>);\nstatic_assert(!Complete<lo6rs::editor::StreamBackend>);\n")
+    endif()
+    lo6rs_header_probe(lo6rs_editor_tests "${probe}" "lo6rs/editor/${component}.hpp" "${guard}" "${check}")
+  endforeach()
+  add_executable(lo6rs_runtime_classes_tests tests/runtime_classes.cpp)
+  target_link_libraries(lo6rs_runtime_classes_tests PRIVATE lo6rs)
+  lo6rs_enable_warnings(lo6rs_runtime_classes_tests)
+  add_test(NAME lo6rs_runtime_classes_tests COMMAND ${CMAKE_COMMAND}
+    "-DPROGRAM=$<TARGET_FILE:lo6rs_runtime_classes_tests>"
+    "-DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/runtime-class-fixtures"
+    -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/runtime_classes.cmake)
+  target_compile_definitions(lo6rs_localization_tests PRIVATE LO6RS_COLLECT_LOCALIZATION=1)
+  target_compile_definitions(lo6rs_filesystem_catalog_tests PRIVATE LO6RS_COLLECT_LOCALIZATION=1)
+endif()
+if(LO6RS_BUILD_FUZZER)
+  if(NOT lo6rs_standalone OR NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    message(FATAL_ERROR "LO6RS_BUILD_FUZZER requires standalone Clang with libFuzzer")
+  endif()
+  add_executable(lo6rs_serialization_fuzzer tests/serialization_fuzz.cpp)
+  target_link_libraries(lo6rs_serialization_fuzzer PRIVATE lo6rs)
+  target_compile_definitions(lo6rs_serialization_fuzzer PRIVATE LO6RS_LIBFUZZER=1)
+  # A UBSan diagnostic must fail qualification, not merely print a warning.
+  target_compile_options(lo6rs_serialization_fuzzer PRIVATE -fsanitize=fuzzer,address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer)
+  target_link_options(lo6rs_serialization_fuzzer PRIVATE -fsanitize=fuzzer,address,undefined)
+endif()

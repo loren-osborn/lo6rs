@@ -1,5 +1,7 @@
 # Each command runs in a separate process; no descriptors or JS closures carry
 # over. The same script and persisted class names must reconstruct on either host.
+
+# Select the process launcher for each engine and retain only its stdout.
 function(run engine)
   if(engine STREQUAL "duktape")
     set(command "${DUKTAPE_TOOL}")
@@ -25,6 +27,8 @@ run(node canonical "${WORK}/node-initial.save")
 if(NOT initial STREQUAL last_output)
   message(FATAL_ERROR "Initial states differ across engines")
 endif()
+
+# A continuous Duktape run is the reference for alternating-engine checkpoints.
 run(duktape resume "${WORK}/initial.save" "${WORK}/direct.save" 24)
 run(duktape canonical "${WORK}/direct.save")
 set(expected "${last_output}")

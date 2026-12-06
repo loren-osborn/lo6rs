@@ -9,6 +9,7 @@ configuration, allocation and metadata contracts.
 
 - [Requirements and build commands](#requirements)
   - [Type-erased value backend](#type-erased-value-backend)
+- [Build-system source map](#build-system-source-map)
 - [Options and optional adapters](#options-and-optional-adapters)
   - [PhysicsFS](#optional-physicsfs-archive-support)
   - [Scripting SDKs](#enable-scripting-adapters-on-macos-homebrew)
@@ -125,6 +126,51 @@ ctest --test-dir build --output-on-failure
 ```
 
 These commands build the core, tests, examples and discovered optional adapters. On a multi-config generator (e.g. Visual Studio), use `cmake --build build --config Debug` and `ctest --test-dir build -C Debug --output-on-failure`; executable paths may include a configuration directory. These are intended portable build instructions, not evidence of native Windows or macOS testing.
+
+## Build-system source map
+
+The repository's `Makefile` is a thin GNU Make launcher; CMake owns the actual
+build graph, dependency tracking, package installation and CTest registration.
+Start at `CMakeLists.txt` for standalone/embedded defaults and the ordered
+module inventory. The files in `cmake/` are **included in the same directory
+scope**, not separate CMake subprojects. Their relative source/build paths
+therefore still refer to the parent repository. Only ILCPL uses an independent
+`add_subdirectory()` project scope.
+
+| Module (under `cmake/`) | Responsibility |
+| --- | --- |
+| `lo6rs-core.cmake` | Header-only core, public usage requirements, backend, instrumentation, installation |
+| `lo6rs-test-helpers.cmake` | Test registration, compiler warnings, generated independent-header probes |
+| `lo6rs-core-tests.cmake` | Core regression suites and optional fuzzer |
+| `lo6rs-engine-options.cmake` | Optional SDK request normalization, Homebrew discovery, skip diagnostics |
+| `lo6rs-scripting.cmake` | Duktape, Node/V8, Lua targets and tests; embedded ILCPL |
+| `lo6rs-physfs.cmake`, `lo6rs-scripting-status.cmake` | PhysicsFS discovery and launcher availability summaries |
+| `lo6rs-build-contracts.cmake` | Installed consumer, configured-format and expected-failure contracts |
+| `lo6rs-editors.cmake` | ncurses, Qt, Dear ImGui targets and tests |
+| `lo6rs-examples.cmake` | ALife, demonstrations, acceptance tests and benchmarks |
+| `lo6rs-consumer-contracts.cmake` | Independent source-consumer and GNU Make checks |
+| `lo6rs-provider-contracts.cmake` | Attach default providers, then register explicit allocation/metadata tests |
+| `lo6rs-formatting.cmake`, `lo6rs-doxygen.cmake` | Explicit developer maintenance targets |
+| `lo6rs-config.cmake.in` | Relocatable installed package entry point |
+
+The inclusion order is significant. Directory-wide coverage flags must be set
+before compiling local targets or entering ILCPL; SDK discovery must precede
+SDK-dependent tests and examples. The final provider module enumerates only
+already-defined local executables so tests that intentionally select a custom
+provider are not accidentally given a default one. Installed consumers inherit
+only the exported interface requirements, not private warning or coverage flags.
+
+CTest scripts in `tests/` and `examples/alife/` execute isolated configuration,
+build, CLI and expected-failure contracts with `cmake -P`. They use dedicated
+build-tree scratch directories, and do not modify source fixtures. ILCPL's
+own `CMakeLists.txt` declares the independently installable core and includes
+`ILCPL/cmake/tests.cmake`, `node.cmake` and `developer.cmake` for its optional
+native tests, Node binding and maintenance commands.
+
+When changing build wiring, compare `compile_commands.json` (Make/Ninja) and
+`ctest --show-only=json-v1` before and after the change; check both standalone
+and embedded configurations, including explicit unavailable-SDK cases. See
+[testing](testing.md) for the executable contracts and coverage workload.
 
 ## Options and optional adapters
 

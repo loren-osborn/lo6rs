@@ -1,5 +1,7 @@
 # Exercise actual CLI invocations in fresh processes. Address-derived graph IDs
 # are intentionally nondeterministic; compare canonical sequential-ID exports.
+
+# TOOL can be a list of launcher arguments; expand it into separate argv entries.
 function(run)
   execute_process(COMMAND "${TOOL}" ${ARGV} RESULT_VARIABLE result OUTPUT_VARIABLE out ERROR_VARIABLE err)
   if(NOT "${result}" STREQUAL "0")
@@ -27,6 +29,8 @@ function(same_game a b)
     message(FATAL_ERROR "Different canonical game states: ${a} and ${b}")
   endif()
 endfunction()
+
+# Every run starts with private scratch files. Source sample fixtures are read-only.
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}/saves")
 set(levels "${WORK}/levels")
@@ -52,6 +56,8 @@ math(EXPR balance "${allocated} - ${freed}")
 if(allocations LESS 1 OR deallocations LESS 1 OR deallocations GREATER allocations OR NOT balance EQUAL live OR peak LESS live OR peak LESS 1)
   message(FATAL_ERROR "Inconsistent allocation profile: ${profile}")
 endif()
+
+# Compare continuous checkpoints with save/resume and format conversions.
 foreach(name maze meadow volcanic)
   set(base "${levels}/${name}.level")
   set(saved "${WORK}/saves/${name}-400.save")

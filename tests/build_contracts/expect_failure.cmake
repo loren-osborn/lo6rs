@@ -1,3 +1,6 @@
+# Build one intentionally invalid target using the active configuration.
+# A compiler/linker failure alone is not enough: the classifier below must
+# confirm the intended diagnostic and reject compiler crashes.
 set(command "${CMAKE_COMMAND}" --build "${BUILD_DIR}" --target "${TARGET}")
 if(DEFINED CONFIG AND NOT CONFIG STREQUAL "")
   list(APPEND command --config "${CONFIG}")

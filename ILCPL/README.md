@@ -57,6 +57,13 @@ build-contract test. The nested test compiles representative targets and
 checks full test registration without rebuilding the entire unit suite twice.
 Set `ILCPL_BUILD_CONTRACT_TESTS=OFF` for a fast unit-only run.
 
+The root `CMakeLists.txt` defines the independent core and its installation
+contract; `cmake/tests.cmake` owns native and independent build tests,
+`cmake/node.cmake` owns the optional Node binding, and `cmake/developer.cmake`
+owns maintenance commands. These files are included in the ILCPL directory
+scope. `tests/cmake/` verifies standalone, embedded and relocated installed
+consumers without depending on LO6RS.
+
 ### Installed core consumers
 
 Standalone builds also support an optional local installation of the core:

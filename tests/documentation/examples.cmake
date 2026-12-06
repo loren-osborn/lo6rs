@@ -1,5 +1,8 @@
 # Compile the actual published examples, not separately maintained copies.
 # Markers identify complete programs/TUs; other fences are illustrative fragments.
+
+# Extract exactly the marker-delimited C++ fence and return its build-tree path.
+# PARENT_SCOPE makes that path available to the test-registration caller.
 function(lo6rs_doc_extract document id)
   set(path "${CMAKE_CURRENT_SOURCE_DIR}/docs/${document}.md")
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${path}")

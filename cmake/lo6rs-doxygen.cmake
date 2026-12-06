@@ -2,6 +2,9 @@
 # in ordinary compilation, installation, or engine discovery.
 find_package(Doxygen QUIET)
 find_package(Python3 QUIET COMPONENTS Interpreter)
+
+# Read the checked-in configuration at configure time and generate a private
+# Doxyfile with build-local output. Changes to the original force reconfigure.
 if(DOXYGEN_FOUND)
   file(READ "${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile" lo6rs_doxygen_config)
   file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/Doxyfile.lo6rs" CONTENT
@@ -23,6 +26,8 @@ else()
     COMMAND "${CMAKE_COMMAND}" -E false
     VERBATIM)
 endif()
+
+# The Markdown conversion runs only after the clean HTML/XML target succeeds.
 if(DOXYGEN_FOUND AND Python3_Interpreter_FOUND)
   # Explicit developer command: the checked-in reference is source-tree output.
   add_custom_target(doxygen-markdown

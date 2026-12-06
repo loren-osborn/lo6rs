@@ -16,6 +16,8 @@ set(config_arg)
 if(CONFIG)
   set(config_arg -C "${CONFIG}")
 endif()
+
+# AUTO and OFF must both retain a visible skipped test and launcher hint.
 function(expect_skip mode reason)
   execute_process(COMMAND "${CMAKE_COMMAND}" ${args} "-DLO6RS_WITH_PHYSFS=${mode}"
     RESULT_VARIABLE status OUTPUT_VARIABLE out ERROR_VARIABLE err)
@@ -34,6 +36,8 @@ function(expect_skip mode reason)
     message(FATAL_ERROR "Missing normal Make diagnostic: ${summary}")
   endif()
 endfunction()
+
+# ON must fail configuration; an unrecognized cache value must also fail.
 expect_skip(AUTO "development SDK not found")
 expect_skip(OFF "disabled")
 execute_process(COMMAND "${CMAKE_COMMAND}" ${args} -DLO6RS_WITH_PHYSFS=ON

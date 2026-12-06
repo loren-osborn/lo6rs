@@ -7,6 +7,8 @@ foreach(required IN ITEMS ILCPL_SOURCE WORK_DIR GENERATOR CXX_COMPILER CTEST_COM
   endif()
 endforeach()
 
+
+# Fail with the original command and both output streams, not a silent status.
 function(run_checked)
   execute_process(COMMAND ${ARGV} RESULT_VARIABLE result OUTPUT_VARIABLE out ERROR_VARIABLE err)
   if(NOT "${result}" STREQUAL "0")
@@ -14,6 +16,8 @@ function(run_checked)
   endif()
 endfunction()
 
+
+# The copy excludes tests/tools by design: only the installed core is required.
 set(source "${WORK_DIR}/standalone-source")
 file(REMOVE_RECURSE "${WORK_DIR}")
 file(MAKE_DIRECTORY "${source}")
@@ -44,6 +48,8 @@ function(build_and_test build_dir test_pattern)
 endfunction()
 
 configure("${source}" "${WORK_DIR}/standalone-disabled")
+
+# First verify that an embedded core consumer does not install the child by default.
 set(consumer "${WORK_DIR}/consumer-source")
 file(MAKE_DIRECTORY "${consumer}")
 file(WRITE "${consumer}/CMakeLists.txt" [=[

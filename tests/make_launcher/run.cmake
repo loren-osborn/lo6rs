@@ -1,4 +1,6 @@
 # Test the actual launcher in an isolated disposable CMake source tree.
+
+# Execute in the disposable source root, not in the repository under test.
 function(run)
   execute_process(COMMAND ${ARGV} WORKING_DIRECTORY "${base}" RESULT_VARIABLE status OUTPUT_VARIABLE output ERROR_VARIABLE error)
   if(NOT "${status}" STREQUAL "0")
@@ -10,6 +12,8 @@ set(base "${BUILD_DIR}/make-launcher-smoke")
 file(REMOVE_RECURSE "${base}")
 file(MAKE_DIRECTORY "${base}")
 file(COPY "${SOURCE_DIR}/Makefile" DESTINATION "${base}")
+
+# A tiny synthetic project isolates Make argument forwarding from library builds.
 file(WRITE "${base}/CMakeLists.txt" [=[
 cmake_minimum_required(VERSION 3.20)
 project(launcher LANGUAGES CXX)

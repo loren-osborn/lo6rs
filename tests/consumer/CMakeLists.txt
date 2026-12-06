@@ -1,5 +1,7 @@
 cmake_minimum_required(VERSION 3.20)
 project(lo6rs_consumer LANGUAGES CXX)
+
+# This project sees only the installed package; no source-tree include paths.
 find_package(lo6rs 0.1 CONFIG REQUIRED)
 if(EXPECT_ANY_BACKEND)
   get_target_property(any_definitions lo6rs::core INTERFACE_COMPILE_DEFINITIONS)

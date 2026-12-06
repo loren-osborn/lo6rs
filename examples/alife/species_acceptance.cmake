@@ -1,4 +1,6 @@
 # Separate processes deliberately require the explicitly selected trusted script.
+
+# TOOL may include a Node launcher and addon path as separate list elements.
 function(run)
   execute_process(COMMAND ${TOOL} ${ARGV} RESULT_VARIABLE result OUTPUT_VARIABLE out ERROR_VARIABLE err)
   if(NOT result STREQUAL "0")
@@ -15,6 +17,8 @@ endfunction()
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
 set(script "${SAMPLES}/scripts/genetic-species.js")
+
+# A core-only host is tested for a clean rejection, not silently skipped.
 if(NOT WITH_JS)
   reject("JavaScript species adapter not built" --species "${script}" species-self-test)
   return()

@@ -1,3 +1,5 @@
+# Check count-free level trees, legacy migration and graph identity policies.
+# Each CLI command runs in a separate process; stdout is returned for comparisons.
 function(run)
   execute_process(COMMAND "${TOOL}" ${ARGV} RESULT_VARIABLE result OUTPUT_VARIABLE out ERROR_VARIABLE err)
   if(NOT result STREQUAL "0")
@@ -11,6 +13,8 @@ function(same a b)
     message(FATAL_ERROR "Different files: ${a} and ${b}")
   endif()
 endfunction()
+
+# Regenerate into the build tree and compare against immutable sample fixtures.
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}/levels")
 run(generate "${WORK}/levels")

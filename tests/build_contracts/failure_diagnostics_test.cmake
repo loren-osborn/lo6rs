@@ -1,3 +1,4 @@
+# Unit-test the failure classifier with synthetic compiler/linker transcripts.
 include("${CMAKE_CURRENT_LIST_DIR}/failure_diagnostics.cmake")
 function(check status log expected wanted)
   lo6rs_validate_failure("${status}" "${log}" "${expected}" actual)
@@ -5,6 +6,8 @@ function(check status log expected wanted)
     message(FATAL_ERROR "diagnostic classification '${actual}', expected '${wanted}'")
   endif()
 endfunction()
+
+# Positive and negative outcomes include unrelated errors and process crashes.
 check(1 "error: serializable property must implement both directions" "both directions" "")
 check(1 "undefined reference to lo6rsMakeUnknown" "undefined reference" "")
 check(0 "both directions" "both directions" "unexpected success")

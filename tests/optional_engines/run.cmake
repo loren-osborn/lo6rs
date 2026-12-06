@@ -2,6 +2,8 @@
 # SDKs. No compilation or system dependency installation is necessary.
 set(base "${BUILD_DIR}/optional-engine-contract")
 file(REMOVE_RECURSE "${base}")
+
+# Carry generator settings into the synthetic SDK inventory, not SDK flags.
 set(generator_args -G "${GENERATOR}")
 if(PLATFORM)
   list(APPEND generator_args -A "${PLATFORM}")
@@ -26,6 +28,8 @@ execute_process(COMMAND "${CMAKE_COMMAND}" ${args} -B "${base}/relaxed"
 if(NOT status EQUAL 0)
   message(FATAL_ERROR "Unavailable scripting SDKs prevented configuration:\n${out}\n${err}")
 endif()
+
+# Verify the unavailable-adapter placeholders by name and diagnostic.
 set(skips lo6rs_duktape_tests lo6rs_node_tests lo6rs_lua_tests
   lo6rs_alife_species_acceptance lo6rs_alife_node_species_acceptance
   lo6rs_alife_node_runtime_acceptance lo6rs_alife_lua_species_acceptance

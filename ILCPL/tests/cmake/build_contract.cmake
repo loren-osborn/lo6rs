@@ -7,6 +7,9 @@ foreach(required IN ITEMS ILCPL_SOURCE WORK_DIR GENERATOR CXX_COMPILER CTEST_COM
   endif()
 endforeach()
 
+
+# ARGV is the complete command argument list. Capture both output streams so
+# an isolated failure is diagnosable from the enclosing CTest log.
 function(run_checked)
   execute_process(COMMAND ${ARGV} RESULT_VARIABLE result OUTPUT_VARIABLE out ERROR_VARIABLE err)
   if(NOT "${result}" STREQUAL "0")
@@ -14,6 +17,8 @@ function(run_checked)
   endif()
 endfunction()
 
+
+# Copy only the child project: accidental references to the parent must fail.
 set(source "${WORK_DIR}/standalone-source")
 file(REMOVE_RECURSE "${WORK_DIR}")
 file(MAKE_DIRECTORY "${source}")
@@ -21,6 +26,8 @@ foreach(item IN ITEMS CMakeLists.txt include tests cmake tools Doxyfile .clang-f
   file(COPY "${ILCPL_SOURCE}/${item}" DESTINATION "${source}")
 endforeach()
 
+
+# Reuse generator/platform/toolset so this test exercises the actual CI toolchain.
 set(generator_args -G "${GENERATOR}")
 if(NOT "${GENERATOR_PLATFORM}" STREQUAL "")
   list(APPEND generator_args -A "${GENERATOR_PLATFORM}")
@@ -77,6 +84,8 @@ check_test_registration("${WORK_DIR}/standalone-disabled" FALSE)
 configure("${source}" "${WORK_DIR}/ctest-disabled" -DBUILD_TESTING=OFF)
 check_test_registration("${WORK_DIR}/ctest-disabled" FALSE)
 
+
+# Exercise add_subdirectory() from a fresh host with its own CTest settings.
 set(consumer "${WORK_DIR}/consumer-source")
 file(MAKE_DIRECTORY "${consumer}")
 file(WRITE "${consumer}/CMakeLists.txt" [=[

@@ -4,6 +4,8 @@ file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}/assets")
 file(WRITE "${WORK}/assets/scout.asset" "sprite data\n")
 file(WRITE "${WORK}/assets/ignored.txt" "not an asset\n")
+
+# Helpers distinguish successful output, deliberate rejection, and text evidence.
 function(run result)
   execute_process(COMMAND "${TOOL}" ${ARGN}
     RESULT_VARIABLE status OUTPUT_VARIABLE output ERROR_VARIABLE error)
@@ -28,6 +30,8 @@ endfunction()
 set(assets "${WORK}/assets")
 set(original "${WORK}/original.scene")
 set(moved "${WORK}/moved.scene")
+
+# Create the initial document and verify the ordinary reflected representation.
 run(created new "${assets}" "${original}" scout.asset)
 contains("${created}" "purged=0")
 file(READ "${original}" text)

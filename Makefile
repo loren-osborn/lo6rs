@@ -1,8 +1,12 @@
 # GNU Make launcher. CMake owns all compilation and dependency tracking.
 .DEFAULT_GOAL := all
+
+# User-overridable tools and build profile (make VARIABLE=value).
 CMAKE ?= cmake
 CTEST ?= ctest
 GIT ?= git
+
+# CMake owns the cache and compiler selection. Extra arguments are shell lists.
 BUILD_DIR ?= build
 CONFIG ?= Debug
 JOBS ?= 2
@@ -11,7 +15,13 @@ CMAKE_ARGS ?=
 CTEST_ARGS ?=
 PREFIX ?= $(HOME)/.local
 
-.PHONY: all configure build test list-tests clean distclean distclean-preview install help check-build-dir check-clean-checkout format format-check install-hooks uninstall-hooks doxygen doxygen-markdown alife
+# All maintenance tasks delegate to a CMake target with the same name.
+MAINTENANCE_TARGETS := alife format format-check install-hooks uninstall-hooks \
+                       doxygen doxygen-markdown
+
+.PHONY: all configure build test list-tests install clean distclean \
+        distclean-preview help check-build-dir check-clean-checkout \
+        $(MAINTENANCE_TARGETS)
 all: build
 
 # Restrict the launcher to the repository's build tree; native CMake remains
@@ -20,20 +30,30 @@ check-build-dir:
 	@case "$(BUILD_DIR)" in build|build/*) ;; *) echo 'BUILD_DIR must be build or a path beneath build/' >&2; exit 1;; esac; \
 	case "/$(BUILD_DIR)/" in */../*) echo 'BUILD_DIR must not contain .. components' >&2; exit 1;; esac
 
+
+# Configure before invoking native build targets so changed options take effect.
 configure: check-build-dir
 	"$(CMAKE)" -S . -B "$(BUILD_DIR)" -DCMAKE_BUILD_TYPE="$(CONFIG)" $(CMAKE_ARGS)
 
 build: configure
 	+"$(CMAKE)" --build "$(BUILD_DIR)" --config "$(CONFIG)" --parallel $(JOBS)
 
+
+# CTest owns the test inventory. Print the configured SDK hints only after a
+# successful run; an actual test failure must retain its nonzero exit status.
 test: build
 	"$(CTEST)" --test-dir "$(BUILD_DIR)" -C "$(CONFIG)" --output-on-failure --parallel $(TEST_JOBS) $(CTEST_ARGS)
-	@if test -s "$(BUILD_DIR)/lo6rs-scripting-status.txt"; then "$(CMAKE)" -E cat "$(BUILD_DIR)/lo6rs-scripting-status.txt"; fi
-	@if test -s "$(BUILD_DIR)/lo6rs-physfs-status.txt"; then "$(CMAKE)" -E cat "$(BUILD_DIR)/lo6rs-physfs-status.txt"; fi
+	@for status in lo6rs-scripting-status.txt lo6rs-physfs-status.txt; do \
+	  if test -s "$(BUILD_DIR)/$$status"; then \
+	    "$(CMAKE)" -E cat "$(BUILD_DIR)/$$status" || exit $$?; \
+	  fi; \
+	done
 
 list-tests: configure
 	"$(CTEST)" --test-dir "$(BUILD_DIR)" -C "$(CONFIG)" -N $(CTEST_ARGS)
 
+
+# Do not configure a new tree just to clean it; keep an existing CMake cache.
 clean: check-build-dir
 	@if test -f "$(BUILD_DIR)/CMakeCache.txt"; then "$(CMAKE)" --build "$(BUILD_DIR)" --config "$(CONFIG)" --target clean; fi
 
@@ -54,7 +74,7 @@ distclean: check-clean-checkout
 install: build
 	"$(CMAKE)" --install "$(BUILD_DIR)" --config "$(CONFIG)" --prefix "$(PREFIX)"
 
-alife format format-check install-hooks uninstall-hooks doxygen doxygen-markdown: configure
+$(MAINTENANCE_TARGETS): configure
 	+"$(CMAKE)" --build "$(BUILD_DIR)" --config "$(CONFIG)" --target $@
 
 help:

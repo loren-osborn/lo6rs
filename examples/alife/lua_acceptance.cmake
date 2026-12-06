@@ -1,5 +1,7 @@
 # Each invocation is an independent process. Lua and JS define the same
 # persisted class names and schema, with their own natural array indexing.
+
+# Dispatch the same scenario to the selected host; scripts are explicit inputs.
 function(run engine)
   if(engine STREQUAL "lua")
     set(command "${LUA_TOOL}")
@@ -26,6 +28,8 @@ function(reject expected)
     message(FATAL_ERROR "Expected Lua rejection '${expected}': ${ARGN}\n${result}\n${out}\n${err}")
   endif()
 endfunction()
+
+# Fresh scratch storage prevents an earlier run from satisfying a later assertion.
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
 run(lua species-self-test)

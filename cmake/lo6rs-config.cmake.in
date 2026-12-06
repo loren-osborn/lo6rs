@@ -1,4 +1,8 @@
+# Installed LO6RS package entry point, expanded by configure_package_config_file().
+# Resolve imports relative to this installed file so the prefix can be relocated.
 @PACKAGE_INIT@
+
+# Recreate the dependency only when the exported target actually selected it.
 if(@lo6rs_use_boost_any@)
   include(CMakeFindDependencyMacro)
   find_dependency(Boost 1.83 CONFIG)

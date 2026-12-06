@@ -1,4 +1,6 @@
 # Install into a disposable prefix; never write to the user's system prefix.
+
+# Preserve the real generator/compiler configuration and surface failures verbatim.
 function(run)
   execute_process(COMMAND ${ARGV} RESULT_VARIABLE status OUTPUT_VARIABLE output ERROR_VARIABLE error)
   if(NOT "${status}" STREQUAL "0")
@@ -12,6 +14,8 @@ if(DEFINED CONFIG AND NOT CONFIG STREQUAL "")
   list(APPEND config_args --config "${CONFIG}")
 endif()
 run("${CMAKE_COMMAND}" --install "${BUILD_DIR}" --prefix "${base}/prefix" ${config_args})
+
+# Match multi-config generators and the selected toolchain in the new project.
 set(generator_args -G "${GENERATOR}")
 if(PLATFORM)
   list(APPEND generator_args -A "${PLATFORM}")
