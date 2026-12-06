@@ -390,8 +390,15 @@ public:
         if (profile.m_serializedClassName)
             profile.m_serializedClassName->validate();
         const auto& fields = profile.m_fields;
+        if (profile.m_pTranslation && (!profile.m_pTranslation->m_createSource ||
+                                      !profile.m_pTranslation->m_projectSource ||
+                                      !profile.m_pTranslation->m_applySource || fields.empty()))
+            throw std::invalid_argument("incomplete class translation");
         for (std::size_t i = 0; i < fields.size(); ++i) {
             auto& f = fields[i];
+            if (profile.m_pTranslation && (!f.m_property.empty() || !f.m_customWrite ||
+                                           !f.m_customStage || !f.m_pType))
+                throw std::invalid_argument("class translation requires source field adapters");
             bool found_bool = false;
             for (auto& p : m_properties)
                 if (p.name().m_programmatic == std::string_view(f.m_property))

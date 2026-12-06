@@ -3,6 +3,7 @@
  */
 #pragma once
 #include <lo6rs/formats/opaque.hpp>
+#include <lo6rs/formats/catalog_bindings.hpp>
 #include <memory>
 #include <vector>
 #include <map>
@@ -27,6 +28,7 @@ class CAssetContext {
         memory::Vector<std::shared_ptr<const CClassInfo>> m_classes;
         memory::Vector<std::shared_ptr<const CUnknownPropertySet>> m_observations;
         std::size_t m_observationCost = 0;
+        detail::CCatalogBindings m_catalogs;
     };
     CompatibilityMode m_ceiling;
     std::size_t m_maxObservations;
@@ -59,7 +61,7 @@ public:
     CAssetContext(CompatibilityMode mode, CompatibilityMode ceiling,
                   std::size_t max_observations = 4096)
         : m_ceiling(ceiling), m_maxObservations(max_observations),
-          m_pState(memory::make_shared<CState>(CState{mode, {}, {}, {}})) {
+          m_pState(memory::make_shared<CState>(CState{mode, {}, {}, {}, 0, {}})) {
         if (mode < CompatibilityMode::STRICT || mode > ceiling ||
             ceiling > CompatibilityMode::PERMISSIVE)
             throw std::invalid_argument("invalid compatibility mode or ceiling");
@@ -85,6 +87,16 @@ public:
     /// and its parent remain alive while any constructed instance needs them.
     const CClassInfo& addClass(std::unique_ptr<CClassInfo>,
         std::function<std::unique_ptr<CObject>(const CClassInfo&)>);
+    /// Bind a concrete, owned catalog (including its tag) to this environment.
+    /// Bindings are fixed; a different source uses a different context.
+    template <class List> void bindCatalog(std::shared_ptr<List> list_ptr) {
+        requireIdle();
+        requireMutable();
+        m_pState->m_catalogs.bind(std::move(list_ptr));
+    }
+    template <class List> std::shared_ptr<List> catalog() const {
+        return m_pState->m_catalogs.find<List>();
+    }
     /// Create a non-learning compatibility snapshot. Definitions remain shared
     /// and immutable; future observations in this bubble do not change it.
     std::shared_ptr<CAssetContext> freeze() const {

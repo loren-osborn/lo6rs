@@ -17,13 +17,19 @@ inline auto& lists() {
 inline const auto& list_registry() {
     return detail::lists();
 }
-/// A registered, type-erased view of a named list; its IDs belong to that list.
+/// A list may be globally published for legacy applications, or owned by an
+/// independent asset environment without claiming a process-wide name.
+enum class ListRegistration { GLOBAL, CONTEXT_LOCAL };
+/// A type-erased view of a named list; its IDs belong to that list.
 class CListBase {
     CName m_name;
 
 protected:
-    explicit CListBase(CName n) : m_name(std::move(n)) {
+    explicit CListBase(CName n, ListRegistration registration = ListRegistration::GLOBAL)
+        : m_name(std::move(n)) {
         m_name.validate();
+        if (registration == ListRegistration::CONTEXT_LOCAL)
+            return;
         for (auto p_ptr : list_registry())
             if (p_ptr->name().m_programmatic == m_name.m_programmatic ||
                 p_ptr->name().m_human == m_name.m_human)

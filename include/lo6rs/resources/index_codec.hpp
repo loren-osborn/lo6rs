@@ -23,7 +23,11 @@ template <auto A, bool N, class O, class F> struct CCodec<resources::CResourceIn
         else
             return !CUSTOM_WRITE && F::HUMAN_READABLE; // class descriptors keep dual names
     }
+    using Catalog = typename Ref::CatalogType;
     static void write(std::ostream& s, const Ref& r, const CContext& c) {
+        auto catalog_ptr = c.catalog<Catalog>();
+        if (c.m_pAssetContext && r && &r.catalog() != (catalog_ptr ? catalog_ptr.get() : &A()))
+            throw CError("resource belongs to a different asset catalog");
         std::string n;
         if (r) {
             auto& name = r.name();
@@ -33,7 +37,7 @@ template <auto A, bool N, class O, class F> struct CCodec<resources::CResourceIn
         if constexpr (CUSTOM_WRITE) {
             if (n.size() > c.m_maxString)
                 throw CError("resource name limit exceeded");
-            F::resourceNameWrite(s, A(), n, c);
+            F::resourceNameWrite(s, catalog_ptr ? *catalog_ptr : r.catalog(), n, c);
             if (!s)
                 throw CError("resource reference write failed");
         } else if constexpr (std::same_as<F, CBinary>) {
@@ -45,9 +49,10 @@ template <auto A, bool N, class O, class F> struct CCodec<resources::CResourceIn
             CCodec<std::string, F>::write(s, n, c);
     }
     static Ref read(std::istream& s, const CContext& c) {
+        auto catalog_ptr = c.catalog<Catalog>();
         std::string n;
         if constexpr (CUSTOM_READ) {
-            n = F::resourceNameRead(s, A(), c);
+            n = F::resourceNameRead(s, catalog_ptr ? *catalog_ptr : A(), c);
             if (!s || n.size() > c.m_maxString)
                 throw CError("resource reference read failed or name limit exceeded");
         } else if constexpr (std::same_as<F, CBinary>) {
@@ -60,9 +65,10 @@ template <auto A, bool N, class O, class F> struct CCodec<resources::CResourceIn
             if constexpr (!N)
                 throw CError("empty nonnullable resource reference");
             else
-                return Ref(resources::NULL_RESOURCE_INDEX);
+                return Ref(resources::NULL_RESOURCE_INDEX, std::move(catalog_ptr));
         }
-        return Ref(A().findId(n, useHumanName(c)));
+        auto index = (catalog_ptr ? *catalog_ptr : A()).findId(n, useHumanName(c));
+        return Ref(index, std::move(catalog_ptr));
     }
 };
 } // namespace lo6rs::serialization

@@ -16,6 +16,10 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
     if (!c.classVisible(o.classInfo()))
         throw CError("object class is not available in this asset context");
     auto fields = detail::fields(o.classInfo(), c);
+    detail::CTranslationSources translated;
+    for (auto& field : fields)
+        if (field.m_pTranslationProfile)
+            translated.prepareWrite(*field.m_pTranslationProfile, o);
     auto* binary_ptr = f.m_type == typeid(CBinary) ? c.m_pBinaryDocument : nullptr;
     if (binary_ptr)
         binary_ptr->registerObject(o.classInfo(), c);
@@ -56,7 +60,7 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
             if (!keys.insert(p.m_key).second)
                 throw CError("duplicate generic property: " + std::string(p.m_key));
             if (p.m_pOverrideNative) {
-                if (!p.m_pPromoted || binary_opaque_bool || !f.m_pNextField ||
+                if (!p.m_pPromoted || (binary_opaque_bool ? !p.m_bTypedBinary : !f.m_pNextField) ||
                     (c.m_pAssetContext && !c.acceptsDiscoveredFields()) ||
                     std::none_of(fields.begin(), fields.end(), [&](const auto& field) {
                         return field.m_pProperty == p.m_pOverrideNative && field.m_name == p.m_key;
@@ -137,14 +141,21 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
             f.m_pFieldEndWrite(s);
     };
     auto write_field = [&](const detail::CBoundField& field) {
+        if (binary_order_ptr) {
+            auto representation = binary_ptr->scalarField(o.classInfo(), field.m_name);
+            if (representation && representation->m_bDifferentLayout)
+                throw CError("missing typed override for retained binary layout");
+        }
         start_field(field.m_name, {}, false);
         auto scoped = detail::field_context(f, c, o.classInfo(), field);
         const auto& field_options = scoped ? *scoped : c;
         auto write = [&](std::ostream& target) {
             auto value = [&] {
-                if (field.m_pAdapter)
-                    field.m_pAdapter->m_customWrite(target, o, f, field_options);
-                else
+                if (field.m_pAdapter) {
+                    const auto& source = field.m_pTranslationProfile
+                        ? translated.source(*field.m_pTranslationProfile) : o;
+                    field.m_pAdapter->m_customWrite(target, source, f, field_options);
+                } else
                     field.m_pProperty->type().write(target, field.m_pProperty->address(o), f,
                                                     field_options);
             };
@@ -164,12 +175,23 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
     auto write_generic = [&](const CGenericProperty& p) {
         start_field(p.m_key, p.m_headerSpelling, true);
         if (binary_opaque_bool) {
-            if (p.m_value.m_kind != CGenericValue::Kind::FRAGMENT ||
-                !p.m_value.m_children.empty() || p.m_pPromoted)
+            if (p.m_value.m_kind != CGenericValue::Kind::FRAGMENT || !p.m_value.m_children.empty())
                 throw CError("invalid opaque binary field representation");
-            binary_ptr->writePayload(s, c, [&](std::ostream& target) {
-                detail::literal(target, std::string_view(p.m_value.m_spelling));
-            });
+            if (p.m_bTypedBinary) {
+                auto representation = binary_ptr->scalarField(o.classInfo(), p.m_key);
+                if (!p.m_pPromoted || !representation ||
+                    !representation->m_pType->equals(p.m_pPromoted->type()))
+                    throw CError("typed binary field does not match retained source layout");
+                binary_ptr->writePayload(s, c, [&](std::ostream& target) {
+                    p.m_pPromoted->type().write(target, p.m_pPromoted->address(), f, c);
+                });
+            } else {
+                if (p.m_pPromoted)
+                    throw CError("invalid opaque binary field representation");
+                binary_ptr->writePayload(s, c, [&](std::ostream& target) {
+                    detail::literal(target, std::string_view(p.m_value.m_spelling));
+                });
+            }
         } else
             f.m_pWriteGeneric(s, p.m_value, c);
         end_field();

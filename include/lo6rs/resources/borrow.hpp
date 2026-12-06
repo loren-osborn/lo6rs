@@ -11,12 +11,14 @@ namespace lo6rs::resources {
 /// The catalog remains the sole payload owner and must outlive the borrow.
 template <class List> class CResourceBorrow {
     using Payload = typename List::PayloadType;
+    std::shared_ptr<List> m_pOwner;
     List* m_pList = nullptr;
     std::int32_t m_index = NULL_RESOURCE_INDEX;
     Payload* m_pPayload = nullptr;
 
 public:
-    explicit CResourceBorrow(List& list, std::int32_t index) {
+    explicit CResourceBorrow(List& list, std::int32_t index, std::shared_ptr<List> owner_ptr = {})
+        : m_pOwner(std::move(owner_ptr)) {
         list.retain(index);
         try {
             m_pPayload = std::addressof(list.get(index));
@@ -30,7 +32,8 @@ public:
     CResourceBorrow(const CResourceBorrow&) = delete;
     CResourceBorrow& operator=(const CResourceBorrow&) = delete;
     CResourceBorrow(CResourceBorrow&& other) noexcept
-        : m_pList(std::exchange(other.m_pList, nullptr)),
+        : m_pOwner(std::move(other.m_pOwner)),
+          m_pList(std::exchange(other.m_pList, nullptr)),
           m_index(std::exchange(other.m_index, NULL_RESOURCE_INDEX)),
           m_pPayload(std::exchange(other.m_pPayload, nullptr)) {}
     CResourceBorrow& operator=(CResourceBorrow&&) = delete;

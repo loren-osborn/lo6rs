@@ -6,11 +6,32 @@
 
 namespace lo6rs {
 /// A persistent ordinary list reference, written by name rather than local index.
-template <class T, class Tag> class CListItemType final : public CNativeType<CListIndex<Tag>> {
-    using Index = CListIndex<Tag>;
+template <class T, class Tag, class Index = CListIndex<Tag>>
+class CListItemType final : public CNativeType<Index> {
     using List = CList<T, Tag>;
     List& (*m_pAccessor)();
     bool m_bNullable;
+    static constexpr bool CONTEXTUAL = std::same_as<Index, CContextListIndex<Tag>>;
+    const List& listFor(const Index& index) const {
+        if constexpr (CONTEXTUAL) {
+            if (index.owner()) {
+                auto* list_ptr = dynamic_cast<const List*>(index.owner().get());
+                if (!list_ptr)
+                    throw std::invalid_argument("incompatible contextual named list");
+                return *list_ptr;
+            }
+        }
+        return m_pAccessor();
+    }
+    Index makeIndex(std::int32_t value, std::shared_ptr<List> list_ptr) const {
+        if constexpr (CONTEXTUAL)
+            return Index{value, std::move(list_ptr)};
+        else {
+            if (list_ptr)
+                throw serialization::CError("compact list index cannot retain an asset catalog");
+            return Index{value};
+        }
+    }
 
 public:
     CListItemType(List& (*accessor_ptr)(), bool nullable_bool)
@@ -26,6 +47,25 @@ public:
     }
     const CListBase* targetList() const override {
         return &m_pAccessor();
+    }
+    const CListBase* targetListFor(const memory::any& a) const override {
+        return &listFor(memory::any_cast<const Index&>(a));
+    }
+    const CListBase* targetList(const serialization::CContext& c) const override {
+        auto owner_ptr = c.catalog<List>();
+        if constexpr (!CONTEXTUAL)
+            if (owner_ptr)
+                throw serialization::CError("compact list index cannot retain an asset catalog");
+        return owner_ptr ? owner_ptr.get() : &m_pAccessor();
+    }
+    memory::any listValueLike(std::int32_t id, const memory::any& a) const override {
+        if constexpr (CONTEXTUAL) {
+            const auto& current = memory::any_cast<const Index&>(a);
+            Index v{id, current.owner()};
+            validate(&v);
+            return v;
+        } else
+            return listValue(id);
     }
     std::int32_t listIndex(const memory::any& a) const override {
         auto v = memory::any_cast<Index>(a);
@@ -45,21 +85,23 @@ public:
         auto index = *static_cast<const Index*>(p_ptr);
         if (index.isNull() && m_bNullable)
             return;
-        if (!m_pAccessor().valid(index))
+        if (!listFor(index).validId(index.value()))
             throw std::out_of_range("invalid list reference");
     }
     const void* dereference(const void* p_ptr) const override {
         validate(p_ptr);
         auto index = *static_cast<const Index*>(p_ptr);
-        return index.isNull() ? nullptr : &m_pAccessor().at(index);
+        return index.isNull() ? nullptr : listFor(index).itemAddress(index.value());
     }
     void write(std::ostream& s, const void* p_ptr, const serialization::CFormat& f,
                const serialization::CContext& c) const override {
         validate(p_ptr);
         auto index = *static_cast<const Index*>(p_ptr);
+        if (c.m_pAssetContext && !index.isNull() && &listFor(index) != targetList(c))
+            throw serialization::CError("named list reference belongs to a different asset catalog");
         std::string name;
         if (!index.isNull()) {
-            auto& n = m_pAccessor().itemName(index.value());
+            auto& n = listFor(index).itemName(index.value());
             name = f.m_bHumanReadable ? n.m_human : n.m_programmatic;
         }
         if (f.m_type == typeid(serialization::CBinary) && c.m_pBinaryDocument)
@@ -76,9 +118,10 @@ public:
                               s, c, serialization::BinaryStringRole::RESOURCE_NAME)
                         : serialization::read_dispatch<std::string>(
                               static_cast<serialization::ConfiguredFormats*>(nullptr), f, s, c);
-        Index index;
-        if (!name.empty())
-            index = Index{m_pAccessor().findId(name, f.m_bHumanReadable)};
+        auto owner_ptr = c.catalog<List>();
+        const auto& list = owner_ptr ? *owner_ptr : m_pAccessor();
+        auto index = makeIndex(name.empty() ? -1 : list.findId(name, f.m_bHumanReadable),
+                               std::move(owner_ptr));
         validate(&index);
         *static_cast<Index*>(p_ptr) = index;
     }
@@ -87,5 +130,10 @@ template <class T, class Tag>
 TypedType<CListIndex<Tag>> list_item_type(CList<T, Tag>& (*accessor_ptr)(),
                                           bool nullable_bool = true) {
     return make_type<CListItemType<T, Tag>>(accessor_ptr, nullable_bool);
+}
+template <class T, class Tag>
+TypedType<CContextListIndex<Tag>> contextual_list_item_type(CList<T, Tag>& (*accessor_ptr)(),
+                                                             bool nullable_bool = true) {
+    return make_type<CListItemType<T, Tag, CContextListIndex<Tag>>>(accessor_ptr, nullable_bool);
 }
 } // namespace lo6rs

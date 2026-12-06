@@ -12,7 +12,7 @@ public:
                                  const ResourceReferenceVisitor& visit) const override {
         auto& r = *static_cast<const Ref*>(p_ptr);
         if (r)
-            visit(Ref::ACCESSOR(), r.index());
+            visit(r.catalog(), r.index());
     }
     TypeKind kind() const noexcept override {
         return TypeKind::LIST_ITEM;
@@ -21,13 +21,25 @@ public:
         return Ref::NULLABLE;
     }
     const CListBase* targetList() const override {
-        return &Ref::ACCESSOR();
+        auto owner_ptr = serialization::detail::construction_catalog<typename Ref::CatalogType>();
+        return owner_ptr ? owner_ptr.get() : &Ref::ACCESSOR();
+    }
+    const CListBase* targetListFor(const memory::any& a) const override {
+        return &memory::any_cast<const Ref&>(a).catalog();
+    }
+    const CListBase* targetList(const serialization::CContext& c) const override {
+        auto owner_ptr = c.catalog<typename Ref::CatalogType>();
+        return owner_ptr ? owner_ptr.get() : &Ref::ACCESSOR();
+    }
+    memory::any listValueLike(std::int32_t id, const memory::any& a) const override {
+        return memory::any_cast<const Ref&>(a).withIndex(id);
     }
     void validate(const void* p_ptr) const override {
-        auto i = static_cast<const Ref*>(p_ptr)->index();
+        const auto& ref = *static_cast<const Ref*>(p_ptr);
+        auto i = ref.index();
         if (i == NULL_RESOURCE_INDEX && Ref::NULLABLE)
             return;
-        if (!Ref::ACCESSOR().validId(i))
+        if (!ref.catalog().validId(i))
             throw std::out_of_range("invalid resource reference");
     }
     std::int32_t listIndex(const memory::any& a) const override {

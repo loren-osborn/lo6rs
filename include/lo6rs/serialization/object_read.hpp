@@ -39,15 +39,22 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
     const auto* binary_order_ptr = binary_ptr ? binary_ptr->readOrder(o.classInfo(), c) : nullptr;
     detail::check_dynamic_schema(o.classInfo(), fields);
     CDynamicPropertyBag dynamic;
+    CTranslationSources translated;
+    // Prepare in schema order, even when named fields arrive out of order.
+    for (auto& field : fields)
+        if (field.m_pTranslationProfile)
+            translated.prepareRead(*field.m_pTranslationProfile);
     memory::Vector<std::function<void()>> staged;
     staged.reserve(fields.size());
     auto stage = [&](const detail::CBoundField& field, std::istream& source) {
         auto scoped = detail::field_context(f, c, o.classInfo(), field);
         const auto& field_options = scoped ? *scoped : c;
         auto read = [&] {
-            if (field.m_pAdapter)
-                staged.push_back(field.m_pAdapter->m_customStage(source, o, f, field_options));
-            else {
+            if (field.m_pAdapter) {
+                auto& target = field.m_pTranslationProfile
+                    ? translated.source(*field.m_pTranslationProfile) : o;
+                staged.push_back(field.m_pAdapter->m_customStage(source, target, f, field_options));
+            } else {
                 auto p_ptr = field.m_pProperty;
                 auto v = p_ptr->type().readValue(source, p_ptr->address(o), f, field_options);
                 staged.push_back([p_ptr, &o, v = std::move(v)] { p_ptr->assign(o, v); });
@@ -192,11 +199,78 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
             generic_ptr->m_schema = field_schema(fields);
         }
     } else {
+        // A retained Binary layout is a document-level contract. Capture the
+        // original field order once, only if a field actually needs recovery.
+        auto ensure_generic = [&] {
+            if (generic_ptr)
+                return;
+            auto provenance_ptr = binary_ptr->opaqueProvenance();
+            if (!provenance_ptr)
+                throw CError("binary opaque recovery is unavailable");
+            generic_ptr = std::make_unique<CGenericData>();
+            generic_ptr->m_format = binary_ptr->opaqueFormatId();
+            generic_ptr->m_bGraphIdentityContext = c.hasReadIdentityContext();
+            generic_ptr->m_pStreamProvenance = std::move(provenance_ptr);
+            generic_ptr->m_schema = field_schema(fields);
+            for (const auto& key : *binary_order_ptr)
+                generic_ptr->m_order.emplace_back(key);
+        };
+        auto scalar = [&](std::string_view name, const CBinaryScalarField& representation,
+                          const CProperty* native_ptr) {
+            // Framing and extent checks are independent of schema permissiveness.
+            // Read the full bounded payload without interpreting it twice in the
+            // original stream; the standard dictionary session stays available.
+            CGenericValue raw;
+            raw.m_kind = CGenericValue::Kind::FRAGMENT;
+            binary_ptr->readPayload(s, c, [&](std::istream& source) {
+                for (auto ch = source.rdbuf()->sbumpc(); ch != EOF; ch = source.rdbuf()->sbumpc()) {
+                    if (raw.m_spelling.size() >= c.m_maxGraphBytes)
+                        throw CError("binary scalar byte limit exceeded");
+                    raw.m_spelling.push_back(static_cast<char>(ch));
+                }
+            });
+            auto decode = [&](const CType& type) {
+                std::istringstream source(std::string(raw.m_spelling));
+                auto value = type.readDefault(source, f, c);
+                type.validateBoxed(value);
+                if (source.bad() || source.fail() || source.rdbuf()->sgetc() != EOF)
+                    throw CError("binary scalar extent mismatch");
+                return value;
+            };
+            if (native_ptr && !representation.m_bDifferentLayout) {
+                std::optional<memory::any> native;
+                try {
+                    native = decode(native_ptr->type());
+                } catch (const CError&) {
+                } catch (const std::out_of_range&) {
+                } catch (const std::invalid_argument&) {
+                }
+                if (native) {
+                    staged.push_back([native_ptr, &o, value = std::move(*native)] {
+                        native_ptr->assign(o, value);
+                    });
+                    return;
+                }
+            }
+            auto value = decode(*representation.m_pType);
+            CGenericProperty retained(name, std::move(raw));
+            retained.m_pOverrideNative = native_ptr;
+            retained.m_pPromoted = memory::make_shared<CRuntimeValue>(representation.m_pType, value);
+            retained.m_bTypedBinary = true;
+            ensure_generic();
+            binary_ptr->noteTypedRecovery();
+            unknown.push_back(std::move(retained));
+        };
         auto read_field = [&](const detail::CBoundField& field) {
             f.m_pFieldRead(s, field.m_name);
-            if (binary_ptr)
-                binary_ptr->readPayload(s, c, [&](std::istream& source) { stage(field, source); });
-            else
+            if (binary_ptr) {
+                const auto representation = c.acceptsDiscoveredFields()
+                    ? binary_ptr->scalarField(o.classInfo(), field.m_name) : std::nullopt;
+                if (representation)
+                    scalar(field.m_name, *representation, field.m_pProperty);
+                else
+                    binary_ptr->readPayload(s, c, [&](std::istream& source) { stage(field, source); });
+            } else
                 stage(field, s);
             f.m_pFieldEndRead(s);
         };
@@ -206,19 +280,14 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                                        [&](const auto& field) { return field.m_name == name; });
                 if (it == fields.end()) {
                     if (field_policy() == UnknownFieldPolicy::PRESERVE) {
-                        auto provenance_ptr = binary_ptr->opaqueProvenance();
-                        if (!provenance_ptr)
-                            throw CError("binary opaque recovery is unavailable");
-                        if (!generic_ptr) {
-                            generic_ptr = std::make_unique<CGenericData>();
-                            generic_ptr->m_format = binary_ptr->opaqueFormatId();
-                            generic_ptr->m_bGraphIdentityContext = c.hasReadIdentityContext();
-                            generic_ptr->m_pStreamProvenance = std::move(provenance_ptr);
-                            generic_ptr->m_schema = field_schema(fields);
-                            for (auto& key : *binary_order_ptr)
-                                generic_ptr->m_order.emplace_back(key);
+                        auto representation = c.acceptsDiscoveredFields()
+                            ? binary_ptr->scalarField(o.classInfo(), name) : std::nullopt;
+                        if (representation)
+                            scalar(name, *representation, nullptr);
+                        else {
+                            ensure_generic();
+                            unknown.emplace_back(name, binary_ptr->captureOpaque(s, c));
                         }
-                        unknown.emplace_back(name, binary_ptr->captureOpaque(s, c));
                     } else
                         binary_ptr->skipPayload(s, c);
                 } else
@@ -255,6 +324,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
     try {
         for (auto& apply : staged)
             apply();
+        translated.apply(o);
         for (auto& p : unknown) {
             auto policy = field_policy();
             if (policy == UnknownFieldPolicy::DELEGATE) {

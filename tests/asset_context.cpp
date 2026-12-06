@@ -32,6 +32,29 @@ LO6RS_PROPERTY_NAMED(m_health, "health", "Health", integer_type<std::uint8_t>(1,
 LO6RS_PROPERTY_NAMED(m_label, "label", "Label", string_type());
 LO6RS_PROFILE("old", "Old", {{"health", "Old Health"}, {"label", "Old Label"}});
 LO6RS_END_CLASS()
+// An independent source representation; its fields do not exist on CHealth.
+struct CLegacyHealth : CObject {
+    int m_base = 0, m_bonus = 0;
+    std::string m_caption;
+    LO6RS_DECLARE_CLASS(CLegacyHealth, CObject);
+};
+LO6RS_BEGIN_CLASS(CLegacyHealth, "Legacy Health Storage")
+LO6RS_END_CLASS()
+struct CHealthLinks : CObject {
+    CHealth* m_pFirst = nullptr;
+    CHealth* m_pSecond = nullptr;
+    LO6RS_DECLARE_CLASS(CHealthLinks, CObject);
+};
+LO6RS_BEGIN_CLASS(CHealthLinks, "Health Links")
+LO6RS_PROPERTY(m_pFirst, "First", object_pointer_type<CHealth>());
+LO6RS_PROPERTY(m_pSecond, "Second", object_pointer_type<CHealth>());
+LO6RS_END_CLASS()
+struct CLegacyLinks : CObject {
+    CHealth* m_pShared = nullptr;
+    LO6RS_DECLARE_CLASS(CLegacyLinks, CObject);
+};
+LO6RS_BEGIN_CLASS(CLegacyLinks, "Legacy Links Storage")
+LO6RS_END_CLASS()
 const CFormat& text_format() { return format<CText>(); }
 void load(CHealth& object, std::string_view body, const CContext& options) {
     std::istringstream input{std::string(body)};
@@ -273,6 +296,161 @@ void document_modes() {
     default_binary_format().readObject(binary_input, bytes.size(), binary, strict);
     check(binary.m_health == 50, "compiled binary native read failed");
 }
+void whole_class_translation() {
+    auto profile = CCompatibilityProfile{
+        CName{"split", "Split health"},
+        {CSerializedField::adapt<CLegacyHealth, int>("Base", integer_type<int>(0, 100),
+             [](const CLegacyHealth& value) { return value.m_base; },
+             [](CLegacyHealth& value, int base) { value.m_base = base; }),
+         CSerializedField::adapt<CLegacyHealth, int>("Bonus", integer_type<int>(0, 100),
+             [](const CLegacyHealth& value) { return value.m_bonus; },
+             [](CLegacyHealth& value, int bonus) { value.m_bonus = bonus; }),
+         CSerializedField::adapt<CLegacyHealth, std::string>("Caption", string_type(),
+             [](const CLegacyHealth& value) { return value.m_caption; },
+             [](CLegacyHealth& value, std::string caption) { value.m_caption = std::move(caption); })},
+        CName{"LegacyHealth", "Legacy Health"},
+        CClassTranslation::between<CHealth, CLegacyHealth>(
+            [](const CHealth& native, CLegacyHealth& source) {
+                source.m_base = native.m_health / 2;
+                source.m_bonus = native.m_health - source.m_base;
+                source.m_caption = native.m_label;
+            },
+            [](CHealth& native, const CLegacyHealth& source) {
+                native.m_label = source.m_caption;
+                const auto total = source.m_base + source.m_bonus;
+                if (total < 1 || total > 100)
+                    throw CError("translated health outside native range");
+                native.m_health = static_cast<std::uint8_t>(total);
+            })};
+    CContext options;
+    options.m_pAssetContext = std::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
+    options.m_pAssetContext->select(CHealth::staticClassInfo(), profile);
+    CHealth original;
+    original.m_health = 41;
+    original.m_label = "split";
+    const auto text = save(original, options);
+    check(text.find("Base") != std::string::npos && text.find("Bonus") != std::string::npos,
+          "whole-class projection missing historical fields");
+    CHealth target;
+    load(target, text, options);
+    check(target.m_health == 41 && target.m_label == "split", "whole-class conversion failed");
+    rejects([&] { load(target, R"({"Base"=90;"Bonus"=90;"Caption"="bad";})", options); });
+    check(target.m_health == 41 && target.m_label == "split", "whole-class rollback failed");
+    auto frozen = options;
+    frozen.m_pAssetContext = options.m_pAssetContext->freeze();
+    const auto& binary = default_binary_format();
+    auto bytes = binary.encodeObject(original, options);
+    std::istringstream in(bytes);
+    binary.readObject(in, bytes.size(), target, frozen);
+    check(target.m_health == 41 && target.m_label == "split", "binary whole-class conversion failed");
+    check(binary.encodeObject(target, frozen) == bytes, "whole-class binary round trip failed");
+    // Two native edges map to one source edge. The reconstructed native
+    // object must still refer to the original shared graph identity twice.
+    options.m_pAssetContext->select(CHealthLinks::staticClassInfo(), CCompatibilityProfile{
+        CName{"one_edge", "One edge"},
+        {CSerializedField::adapt<CLegacyLinks, CHealth*>("Shared", object_pointer_type<CHealth>(),
+            [](const CLegacyLinks& source) { return source.m_pShared; },
+            [](CLegacyLinks& source, CHealth* value_ptr) { source.m_pShared = value_ptr; })}, {},
+        CClassTranslation::between<CHealthLinks, CLegacyLinks>(
+            [](const CHealthLinks& native, CLegacyLinks& source) {
+                if (native.m_pFirst != native.m_pSecond)
+                    throw CError("historical schema requires equal references");
+                source.m_pShared = native.m_pFirst;
+            },
+            [](CHealthLinks& native, const CLegacyLinks& source) {
+                native.m_pFirst = native.m_pSecond = source.m_pShared;
+            })});
+    CHealthLinks links;
+    links.m_pFirst = links.m_pSecond = &original;
+    std::stringstream graph_stream;
+    binary.writeGraph(graph_stream, links, options);
+    auto graph = binary.readGraph(graph_stream, options);
+    auto& decoded = dynamic_cast<const CHealthLinks&>(graph.root());
+    check(graph.size() == 2 && decoded.m_pFirst && decoded.m_pFirst == decoded.m_pSecond &&
+          decoded.m_pFirst->m_health == 41, "whole-class graph identity lost");
+    std::stringstream rejected_graph;
+    links.m_pSecond = nullptr;
+    rejects([&] { binary.writeGraph(rejected_graph, links, options); });
+    check(rejected_graph.str().empty(), "failed projection emitted a partial document");
+}
+void binary_overrides() {
+    CContext historical;
+    historical.m_pAssetContext = std::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
+    historical.m_pAssetContext->select(CHealth::staticClassInfo(), CCompatibilityProfile{
+        CName{"wide", "Wide"},
+        {CSerializedField::adapt<CHealth, std::int32_t>("Health", integer_type<std::int32_t>(),
+             [](const CHealth&) { return std::int32_t{300}; },
+             [](CHealth&, std::int32_t) {}), {"label", "Label"}}, {}});
+    const auto& binary = default_binary_format();
+    CHealth sample;
+    auto encoded = binary.encodeObject(sample, historical);
+    auto load_binary = [&](CHealth& object, const CContext& options, std::string_view bytes) {
+        std::istringstream in{std::string(bytes)};
+        binary.readObject(in, bytes.size(), object, options);
+    };
+    CContext strict;
+    strict.m_pAssetContext = std::make_shared<CAssetContext>();
+    rejects([&] { load_binary(sample, strict, encoded); });
+    CContext learning;
+    learning.m_pAssetContext = std::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+    load_binary(sample, learning, encoded);
+    auto property = reflected_property(CObjectView(sample), "health");
+    check(property.overridden(), "binary source layout override missing");
+    check(sample.m_health == 50 && memory::any_cast<std::int32_t>(property.boxed()) == 300,
+          "binary alternate value lost");
+    check(binary.encodeObject(sample, learning) == encoded, "binary alternate round trip changed bytes");
+    CContext frozen;
+    frozen.m_pAssetContext = learning.m_pAssetContext->freeze();
+    CHealth restored;
+    load_binary(restored, frozen, encoded);
+    check(memory::any_cast<std::int32_t>(reflected_property(CObjectView(restored), "health").boxed()) == 300,
+          "frozen binary override rejected");
+    rejects([&] { binary.encodeObject(sample, strict); });
+    editor::CSession editor_session;
+    editor_session.select(sample);
+    editor_session.editText("health", "350");
+    check(editor_session.text("health") == "350" && sample.m_health == 50, "binary editor assignment");
+    check(editor_session.undo() && editor_session.text("health") == "300", "binary override undo");
+    check(editor_session.redo() && editor_session.text("health") == "350", "binary override redo");
+    rejects([&] { binary.encodeObject(sample, frozen); });
+    auto edited = binary.encodeObject(sample, learning);
+    load_binary(restored, learning, edited);
+    check(memory::any_cast<std::int32_t>(reflected_property(CObjectView(restored), "health").boxed()) == 350,
+          "edited binary value lost");
+    const auto prior_observations = learning.m_pAssetContext->observations().size();
+    rejects([&] { load_binary(restored, learning, std::string_view(edited).substr(0, edited.size() - 1)); });
+    check(learning.m_pAssetContext->observations().size() == prior_observations &&
+          memory::any_cast<std::int32_t>(reflected_property(CObjectView(restored), "health").boxed()) == 350,
+          "truncated binary read changed object or context");
+    // A field with the same physical type but a violated native semantic range.
+    CContext bounded;
+    bounded.m_pAssetContext = std::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
+    bounded.m_pAssetContext->select(CHealth::staticClassInfo(), CCompatibilityProfile{
+        CName{"relaxed", "Relaxed"},
+        {CSerializedField::adapt<CHealth, std::uint8_t>("Health", integer_type<std::uint8_t>(),
+             [](const CHealth&) { return std::uint8_t{150}; },
+             [](CHealth&, std::uint8_t) {}), {"label", "Label"}}, {}});
+    auto relaxed = binary.encodeObject(CHealth{}, bounded);
+    rejects([&] { load_binary(restored, strict, relaxed); });
+    load_binary(restored, learning, relaxed);
+    check(restored.m_health == 50 && memory::any_cast<std::uint8_t>(
+        reflected_property(CObjectView(restored), "health").boxed()) == 150,
+        "binary semantic override missing");
+    check(binary.encodeObject(restored, learning) == relaxed, "binary constrained round trip lost value");
+    rejects([&] { load_binary(restored, frozen, relaxed); });
+    // An original Binary graph can retain typed recovery provenance as well.
+    std::stringstream graph_stream;
+    binary.writeGraph(graph_stream, CHealth{}, historical);
+    const auto graph_bytes = graph_stream.str();
+    auto graph = binary.readGraph(graph_stream, learning);
+    auto& graph_value = dynamic_cast<const CHealth&>(graph.root());
+    check(graph_value.m_health == 50 && memory::any_cast<std::int32_t>(
+        reflected_property(CObjectView(graph_value), "health").boxed()) == 300,
+        "binary graph override missing");
+    std::ostringstream graph_output;
+    binary.writeGraph(graph_output, graph, learning);
+    check(graph_output.str() == graph_bytes, "binary graph override round trip changed bytes");
+}
 void transitions() {
     auto bubble_ptr = std::make_shared<CAssetContext>(CompatibilityMode::STRICT, CompatibilityMode::PERMISSIVE);
     CContext options;
@@ -304,6 +482,8 @@ int main() try {
     versioned_read();
     frozen_context();
     document_modes();
+    whole_class_translation();
+    binary_overrides();
     std::cout << "asset context PASS\n";
     return 0;
 } catch (const std::exception& error) {

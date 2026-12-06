@@ -77,10 +77,11 @@ inline CObject& CSession::duplicate(std::string id) {
 }
 
 inline std::vector<std::pair<std::int32_t, CName>> CSession::listChoices(std::string_view n) const {
-    auto& t = property(n).type();
+    const auto& p = property(n);
+    auto& t = p.type();
     if (t.kind() != TypeKind::LIST_ITEM)
         throw std::invalid_argument("not a list reference");
-    auto list_ptr = t.targetList();
+    auto list_ptr = t.targetListFor(t.copyValue(p.address(inspect())));
     std::vector<std::pair<std::int32_t, CName>> result;
     for (auto id : list_ptr->ids())
         result.emplace_back(id, list_ptr->itemName(id));
@@ -89,7 +90,7 @@ inline std::vector<std::pair<std::int32_t, CName>> CSession::listChoices(std::st
 
 inline void CSession::chooseListItem(std::string_view n, std::int32_t id) {
     auto& p = property(n);
-    commit(p, p.type().listValue(id));
+    commit(p, p.type().listValueLike(id, p.type().copyValue(p.address(inspect()))));
 }
 
 inline std::vector<std::string> CSession::objectChoices(std::string_view n) const {

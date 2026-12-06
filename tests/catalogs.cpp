@@ -69,7 +69,7 @@ Cycles& cycles() {
 }
 template <class T>
 concept RvalueBorrowGet = requires(T&& value) { std::move(value).get(); };
-static_assert(sizeof(ImageRef) == sizeof(std::int32_t));
+static_assert(std::is_nothrow_move_constructible_v<ImageRef>); // Contextual handles retain catalog identity.
 static_assert(!RvalueBorrowGet<CResourceBorrow<Images>>);
 static_assert(!std::is_assignable_v<ImageRef&, int> && !std::is_copy_assignable_v<ImageRef> &&
               !std::is_move_assignable_v<ImageRef>);

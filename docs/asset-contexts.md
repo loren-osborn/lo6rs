@@ -15,7 +15,7 @@ wire formats, or introduce new ILCPL dependencies.
 | Mode | Class definitions | Compatibility profiles | Discovery |
 | --- | --- | --- | --- |
 | `STRICT` | Published compiled native definitions | None | Reject |
-| `TRANSLATED` | Native plus explicitly supplied local classes | Bidirectional field and class-name mappings | Reject |
+| `TRANSLATED` | Native plus explicitly supplied local classes | Bidirectional field, class-name and whole-class mappings | Reject |
 | `PERMISSIVE` | Native plus explicitly supplied local classes and recovered logical classes | As in translated | Retain unknown fields/classes and supported alternate values |
 
 A context constructed with just a mode has that mode as its ceiling. To start
@@ -103,10 +103,27 @@ name and `CSerializedField::adapt` pairs for reading and writing old fields.
 `CContext::selectCompatibility` supplies the same functionality within a read
 transaction. The profile's field mappings are validated before publication.
 Application callbacks retain their existing staged assignment and validation
-contracts. Native graph identity is preserved by the ordinary reconstruction
-session; a migration callback does not create separate copies of shared graph
-objects. General whole-class intermediate-object translation is not yet a
-separate serialization component.
+contracts. For fields that must be converted together, use
+`CClassTranslation::between<Native, Source>(project, apply)` as the fourth
+member of `CCompatibilityProfile`. Declare all fields in that profile as
+`CSerializedField::adapt<Source, T>` entries. One private source object per
+participating class profile is created before the body is read; all fields are
+staged into it, and the converter runs once after the entire body is parsed.
+The native object's registered properties are snapshotted before the converter
+runs; a throwing converter or subsequent validation restores them. The writer
+projects the native object to a private source object once per profile before
+emitting fields. For example, two historical integer fields can populate one
+bounded native integer without intermediate invalid native values.
+
+The source object is scratch storage, not a graph node. Graph references in
+its fields resolve through the actual document identity session; a converter
+must retain or copy the intended native ownership/reference values, not clone
+those graph targets. A write projection must refer to live native graph targets
+whose lifetime extends through the entire document write, not allocate a new
+short-lived graph node or point into its scratch object's embedded members.
+Callback side effects outside registered object state cannot be rolled back.
+A profile with missing callbacks or a mixture of source adapters and direct
+native members is rejected; inherited profiles are independently staged.
 
 `CAssetContext::addClass` publishes an owned `CClassInfo` or
 `CRuntimeDefinedClass` with a compatible factory in this context only;
@@ -120,6 +137,61 @@ Local objects retain the descriptor, and local child descriptors retain their
 parent, so destroying an environment does not invalidate retained instances.
 Generated runtime bridges also retain their local descriptor when constructed
 directly. Do not store borrowed metadata pointers past their owner lifetime.
+
+## Independent resource catalogs
+
+Bind catalog instances explicitly, rather than changing a process-global
+accessor to point at a different asset set. For example (with the application's
+existing `Images` catalog and `ImageRef` alias):
+
+```cpp
+auto left = std::make_shared<CAssetContext>();
+auto right = std::make_shared<CAssetContext>();
+// Images is a DynamicResourceList, with its own dependency tag.
+auto leftImages = std::make_shared<Images>(
+    CName{"images", "Images"}, Images::Edges{}, CAsciibetical{},
+    ListRegistration::CONTEXT_LOCAL);
+auto rightImages = std::make_shared<Images>(
+    CName{"images", "Images"}, Images::Edges{}, CAsciibetical{},
+    ListRegistration::CONTEXT_LOCAL);
+// Populate names and loaders independently before constructing references.
+left->bindCatalog(leftImages);
+right->bindCatalog(rightImages);
+CContext readLeft;
+readLeft.m_pAssetContext = left;
+```
+
+One concrete catalog type (including its tag) can be bound per context. Bind
+before reading assets or stage the binding with `CContext::bindCatalog` in a
+version-header transaction. Catalog bindings are permitted in strict mode:
+they select asset identity, not a different class schema. `CONTEXT_LOCAL` lists
+are not registered globally and may have the same name in different contexts.
+Frozen snapshots share their original catalog instances; freezing schema does
+not freeze asset payloads, residency, counts, or entries.
+
+`CResourceIndex` now remembers its actual catalog, including shared ownership
+for context-bound values. Its C++ representation is no longer a four-byte
+integer, although persistent names and their wire encoding are unchanged.
+Copying, moving, borrowing, assigning, editor navigation and typed scripting
+property access use the retained catalog. Direct construction can specify the
+catalog explicitly, for example `ImageRef(id, leftImages)`. Constructors
+inside a synchronous read also see the selected catalogs. A nonnull reference
+cannot be emitted into an attached environment that resolves its tag to a
+different catalog. An unattached context retains legacy name-based behavior.
+The reflected ordinary named-list descriptor
+`contextual_list_item_type(&nativeAccessor)` uses `CContextListIndex<Tag>`
+for analogous owned identity. `CListIndex<Tag>` remains a four-byte positional
+value; legacy `list_item_type` refuses a contextual binding rather than lose
+its identity.
+
+Context-owned lazy loaders should explicitly capture their dependency catalog
+owners or deserialize with the appropriate context; native construction outside
+such a scope does not magically select a bubble. Avoid callbacks that capture
+their own catalog or owning context strongly. Catalog payloads with retaining
+same-catalog references must be explicitly purged according to the existing
+cycle-collection policy before dropping the last external owner; shared
+catalog ownership does not collect ownership cycles. The transaction covers
+catalog selection, not arbitrary changes to a catalog's contents or loaders.
 
 ## Permissive storage and contextual evidence
 
@@ -174,6 +246,21 @@ copy the shared owners if they need to survive a later read. The constructor's
 third argument caps retained population/field records (default 4096), in
 addition to per-document parser limits.
 
+The standard compiled Binary framed dictionary profile can now recover scalar
+fields using their embedded source schema. Supported source layouts are Boolean,
+string, signed/unsigned 8/16/32/64-bit integers, and IEEE float/double, when
+available in the configured codec inventory. Both the physical source layout
+and bounded payload are checked before promotion. An alternate storage value
+retains its actual source width and signedness, even if it might also fit a
+native member. Unknown primitive fields can likewise be promoted. No type is
+inferred merely from a byte count. Editing a typed Binary field validates the
+new scalar and retains document provenance; the typed value is authoritative
+and its actual dictionary-dependent bytes are generated on write, with undo/redo
+restoring the complete original field snapshot. A mismatched retained layout
+without a typed override is rejected rather than emitting the wrong width.
+The ordinary unframed positional Binary/Wire codecs do not support that
+recovery. Non-scalar opaque recovery still requires its original provenance.
+
 The writer preserves the original wire field, selecting the supplemental
 representation instead of emitting the native fallback or an extra field.
 The same source schema and compatible opaque representation are required.
@@ -205,50 +292,56 @@ it for a new data source; permissiveness is not authentication of input.
 
 ## Scope of this implementation and remaining work
 
-- Native catalog access is still selected by compiled resource accessor
-  functions. Fully independent resource-list identities and refcounted
-  catalogs need an owner-aware resource-index redesign; this change does not
-  claim to isolate existing title-wide resource catalogs.
+The runtime asset environment is now usable independently of the semantic type
+redesign. The remaining semantic and physical-representation boundaries are:
+
 - The pre-existing title-wide dynamic-property tag schema remains global.
   Discovered overrides and unknown scalar properties use independent
   per-object supplemental storage instead of registering tags globally.
-- Automatic incompatible-value recovery is currently qualified for native
-  named Text scalar fields (including the equivalent configured Text
-  encoding). Incompatible binary dictionary schema types, positional fields,
-  custom codecs, enums, bitfields and compound values need format-specific
-  capture/conversion or explicit translation profiles. Opaque recovery of
-  supported binary fields continues to use the existing provenance contract.
+- Automatic incompatible-value recovery supports named Text scalar values and
+  the standard compiled Binary framed dictionary's primitive source layouts.
+  Positional fields, custom codecs, enums, bitfields and compound values need
+  format-specific capture/conversion or explicit translation profiles. Recovery
+  cannot safely infer an unframed or undocumented layout.
 - Unknown logical classes remain compatible native placeholders with retained
   contextual evidence, not automatically generated executable native classes.
-  Class-wide semantic type replacement, full self-reflection, arbitrary
-  intermediate-object shims and durable serialization of context definitions
-  themselves remain part of the semantic/serialization refactors. Supported
-  Text values already round-trip into a fresh permissive context without
-  relying on the original process-local observation objects.
-- Native behavior directly accessing a member sees its native representation;
-  it does not automatically dispatch through supplemental storage. Resource
-  ownership, additional semantic constraints and editor presentation must
-  remain explicit when that behavior is extended.
+  Class-wide semantic type replacement, self-reflection and independent
+  durable serialization of context definitions belong to the upcoming CType
+  and serialization-component work. Supported scalar objects already
+  round-trip into a fresh permissive environment without the original
+  process-local observations; `freeze()` provides an in-memory reusable
+  non-learning profile.
+- Native behavior directly accessing a member sees its native representation.
+  Safe relaxation of native validation needs an explicit storage-binding
+  contract; it is not inferred merely because the underlying integer fits.
+- Scope is single-threaded. Caller-owned loader side effects and shared
+  catalog/payload ownership cycles need the explicit lifetime contracts above.
+  Toolkit adapters, native script engines and general compound recovery still
+  need broader integration testing.
 
-The next context work should target the actual resource and binary-schema
-requirements of representative Zax levels, models and frames, not broaden
-this initial recovery mechanism speculatively.
-
+Use the existing context architecture as the basis of the CType redesign;
+expand format recovery according to real acceptance fixtures rather than
+creating a new standalone schema wire format ahead of self-reflection.
 
 ## Verification
 
-This change is based on the last recoverable user-supplied bundle (`ca74f64`).
-The later generated strict-CI bundle (`fe01612`) was not mounted in this
-session; keep the context commit separate and cherry-pick it onto the latest
-owner branch instead of replacing its history. The context regression passed
-with GCC 14.2 Debug (`-O0 -g0 -Wall -Wextra -Wpedantic -Werror`), including
-frozen range checks, context-owned class lifetime and effective editor/script
-values. The selected core Clang Debug `-Werror` build accounted for 15 CTest
-suites, all passing, including configured Binary/header contracts, unknown
-classes/inference/definitions/framed recovery, graph/rollback, serialization
-limits, runtime classes, compatibility, promoted edits, editor and scripting.
-Optional scripting SDKs, graphical adapters, PhysicsFS, native MSVC, Apple
-Clang and the complete external strict CI matrix were not qualified in this
-pass. Both handwritten and generated reference boundaries are documented in
-[Asset contexts](asset-contexts.md). The pinned formatter and Doxygen were
-not available; generated references are unchanged.
+The strict-CI main (`fe01612`) and initial context commit (`f7d0c99`) are
+both ancestors of the merged main. The prior context branch was based on
+`ca74f64` because the later strict-CI bundle was not mounted in that session;
+it was recovered from the file library for this pass. No user cherry-pick is
+necessary. New regression cases were established before implementation for
+catalog isolation, ordinary named lists, typed Binary scalar recovery and
+editing, and whole-class translation. The focused suites cover successful and
+failed operations, frozen-mode rejection, retained catalog and class lifetime,
+whole-class conversion and rollback, shared graph identity, Binary scalar
+byte-exact round trips and editor history. See [testing](testing.md) for
+suite names. Full external CI and pinned formatting/reference generation
+remain separate qualification steps.
+
+Final verification for this pass: all 26 selected core CTest suites rebuilt
+and passed with Clang Debug and `LO6RS_WARNINGS_AS_ERRORS=ON`. The focused
+asset-context suite also compiled and passed with GCC, using
+`-Wall -Wextra -Wpedantic -Werror`. Public type naming and style guards passed;
+the Python CI helper inventory reported 81 passes and two skips. Optional SDK
+adapters, native MSVC/Apple Clang, the complete external build matrix, pinned
+formatting and generated reference updates have not been qualified here.

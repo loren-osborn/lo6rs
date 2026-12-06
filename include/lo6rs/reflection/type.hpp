@@ -140,6 +140,10 @@ public:
     virtual const CListBase* targetList() const {
         return nullptr;
     }
+    /// List identity can belong to an individual value or asset environment.
+    virtual const CListBase* targetListFor(const memory::any&) const { return targetList(); }
+    virtual const CListBase* targetList(const serialization::CContext&) const { return targetList(); }
+    virtual memory::any listValueLike(std::int32_t id, const memory::any&) const { return listValue(id); }
     virtual std::int32_t listIndex(const memory::any&) const {
         throw std::logic_error("not a list item type");
     }

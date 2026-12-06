@@ -545,5 +545,11 @@ Text round trips, effective reflected editor/scripting access and history,
 context-owned classes with identical names and independent constraints,
 descriptor lifetime after context destruction, learned-range enforcement in a
 frozen snapshot, resource bounds on retained evidence, unknown classes, and
-configured Text/Binary and graph entry points. See [the asset-context
-contract](asset-contexts.md) for the deliberately limited recovery scope.
+configured Text/Binary and graph entry points. The suite also checks whole-class
+staging and rollback, source-width-aware Binary scalar recovery, byte-exact
+direct-object and graph re-export, typed Binary editor history and truncated
+input rollback. `lo6rs_asset_catalogs_tests` independently binds same-named
+catalogs with different index orders, checks retaining resource ownership,
+ordinary named-list ownership, script/editor edits, cross-context rejection,
+nonnullable factory construction, and configured Binary name resolution. See
+[the asset-context contract](asset-contexts.md) for the recovery scope.

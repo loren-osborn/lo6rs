@@ -281,7 +281,7 @@ public:
         }
         if (t.kind() == TypeKind::LIST_ITEM) {
             auto id = t.listIndex(a);
-            return id < 0 ? CValue(std::monostate{}) : CValue(CListToken{t.targetList(), id});
+            return id < 0 ? CValue(std::monostate{}) : CValue(CListToken{t.targetListFor(a), id});
         }
         if (t.nativeType() == typeid(bool))
             return memory::any_cast<bool>(a);

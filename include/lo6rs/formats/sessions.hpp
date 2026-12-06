@@ -88,6 +88,11 @@ public:
     virtual memory::Vector<CInlineGraphRecord> read(std::istream&, const CFormat&,
                                                     const CContext&) const = 0;
 };
+/// A verified scalar source representation, independent of native storage.
+struct CBinaryScalarField {
+    std::shared_ptr<const CType> m_pType;
+    bool m_bDifferentLayout = false;
+};
 /// Per-document services for configured Binary, including schema and opaque evidence.
 /// Default recovery hooks fail closed; an implementation must opt in to replay.
 class CBinaryDocumentSession {
@@ -126,6 +131,10 @@ public:
     virtual CGenericValue captureOpaque(std::istream&, const CContext&) {
         throw CError("binary opaque payload recovery is unavailable");
     }
+    virtual std::optional<CBinaryScalarField> scalarField(const CClassInfo&, std::string_view) const {
+        return std::nullopt;
+    }
+    virtual void noteTypedRecovery() { throw CError("typed binary recovery unavailable"); }
     virtual const memory::Vector<std::string>* writeOrder(const CObject&, const CContext&) {
         return nullptr;
     }

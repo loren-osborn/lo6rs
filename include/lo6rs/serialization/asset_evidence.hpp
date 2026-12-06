@@ -22,9 +22,15 @@ template <class T> TypePtr observed_scalar(const CRuntimeValue& value) {
 }
 inline TypePtr observed_type(const CRuntimeValue& value) {
     if (value.type().kind() == TypeKind::INTEGER || value.type().kind() == TypeKind::FLOATING) {
+        if (auto type_ptr = observed_scalar<std::int8_t>(value)) return type_ptr;
+        if (auto type_ptr = observed_scalar<std::uint8_t>(value)) return type_ptr;
+        if (auto type_ptr = observed_scalar<std::int16_t>(value)) return type_ptr;
+        if (auto type_ptr = observed_scalar<std::uint16_t>(value)) return type_ptr;
         if (auto type_ptr = observed_scalar<std::int32_t>(value)) return type_ptr;
+        if (auto type_ptr = observed_scalar<std::uint32_t>(value)) return type_ptr;
         if (auto type_ptr = observed_scalar<std::int64_t>(value)) return type_ptr;
         if (auto type_ptr = observed_scalar<std::uint64_t>(value)) return type_ptr;
+        if (auto type_ptr = observed_scalar<float>(value)) return type_ptr;
         if (auto type_ptr = observed_scalar<double>(value)) return type_ptr;
     }
     return value.descriptor();
@@ -53,24 +59,45 @@ template <class T> TypePtr merge_observed_scalar(const CType& a, const CType& b)
 inline TypePtr merge_observed(const TypePtr& a_ptr, const TypePtr& b_ptr) {
     if (a_ptr->equals(*b_ptr))
         return a_ptr;
+    if (auto type_ptr = merge_observed_scalar<std::int8_t>(*a_ptr, *b_ptr)) return type_ptr;
+    if (auto type_ptr = merge_observed_scalar<std::uint8_t>(*a_ptr, *b_ptr)) return type_ptr;
+    if (auto type_ptr = merge_observed_scalar<std::int16_t>(*a_ptr, *b_ptr)) return type_ptr;
+    if (auto type_ptr = merge_observed_scalar<std::uint16_t>(*a_ptr, *b_ptr)) return type_ptr;
     if (auto type_ptr = merge_observed_scalar<std::int32_t>(*a_ptr, *b_ptr)) return type_ptr;
+    if (auto type_ptr = merge_observed_scalar<std::uint32_t>(*a_ptr, *b_ptr)) return type_ptr;
     if (auto type_ptr = merge_observed_scalar<std::int64_t>(*a_ptr, *b_ptr)) return type_ptr;
     if (auto type_ptr = merge_observed_scalar<std::uint64_t>(*a_ptr, *b_ptr)) return type_ptr;
+    if (auto type_ptr = merge_observed_scalar<float>(*a_ptr, *b_ptr)) return type_ptr;
     if (auto type_ptr = merge_observed_scalar<double>(*a_ptr, *b_ptr)) return type_ptr;
     return {};
 }
-template <class Descriptor> bool contains_observed_scalar(const CType& range, const CType& value) {
-    const auto* range_ptr = dynamic_cast<const Descriptor*>(&range);
-    const auto* value_ptr = dynamic_cast<const Descriptor*>(&value);
-    return range_ptr && value_ptr && range_ptr->minimum() <= value_ptr->minimum() &&
-           range_ptr->maximum() >= value_ptr->maximum();
+template <class T> bool contains_observed_scalar(const CType& range, const CType& value) {
+    if constexpr (FullySerializable<T>) {
+        auto contains = [&]<class Descriptor>() {
+            const auto* range_ptr = dynamic_cast<const Descriptor*>(&range);
+            const auto* value_ptr = dynamic_cast<const Descriptor*>(&value);
+            return range_ptr && value_ptr && range_ptr->minimum() <= value_ptr->minimum() &&
+                   range_ptr->maximum() >= value_ptr->maximum();
+        };
+        if constexpr (std::integral<T>)
+            return contains.template operator()<CIntegerType<T>>();
+        else
+            return contains.template operator()<CFloatType<T>>();
+    }
+    return false;
 }
 inline bool contains_observed(const CType& range, const CType& value) {
     return range.equals(value) ||
-           contains_observed_scalar<CIntegerType<std::int32_t>>(range, value) ||
-           contains_observed_scalar<CIntegerType<std::int64_t>>(range, value) ||
-           contains_observed_scalar<CIntegerType<std::uint64_t>>(range, value) ||
-           contains_observed_scalar<CFloatType<double>>(range, value);
+           contains_observed_scalar<std::int8_t>(range, value) ||
+           contains_observed_scalar<std::uint8_t>(range, value) ||
+           contains_observed_scalar<std::int16_t>(range, value) ||
+           contains_observed_scalar<std::uint16_t>(range, value) ||
+           contains_observed_scalar<std::int32_t>(range, value) ||
+           contains_observed_scalar<std::uint32_t>(range, value) ||
+           contains_observed_scalar<std::int64_t>(range, value) ||
+           contains_observed_scalar<std::uint64_t>(range, value) ||
+           contains_observed_scalar<float>(range, value) ||
+           contains_observed_scalar<double>(range, value);
 }
 inline void add_observed_type(memory::Vector<TypePtr>& types, TypePtr type_ptr) {
     for (auto& prior_ptr : types)

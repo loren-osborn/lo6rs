@@ -2,7 +2,7 @@
  * @brief Class schema encoding, encounter IDs and native layout reconciliation.
  */
 #pragma once
-#include <lo6rs/binary/type_description.hpp>
+#include <lo6rs/binary/scalar_description.hpp>
 #include <lo6rs/binary/recovery.hpp>
 #include <lo6rs/binary/io.hpp>
 #include <lo6rs/serialization/field_selection.hpp>
@@ -22,6 +22,8 @@ class CClassDictionary {
     CStreamDictionary<std::string> m_classIds;
     memory::UnorderedMap<const CClassInfo*, std::size_t> m_registered;
     memory::UnorderedMap<const CClassInfo*, memory::Vector<std::string>> m_plans;
+    using ScalarPlan = memory::Map<std::string, CBinaryScalarField>;
+    memory::UnorderedMap<const CClassInfo*, ScalarPlan> m_scalarPlans;
     std::stringbuf m_classBuffer;
     std::size_t m_classRemaining;
     detail::CLimitedOutput m_classLimit;
@@ -196,6 +198,14 @@ public:
         if (m_configuration.m_schemas == BinarySchemaSource::EMBEDDED)
             (void)registerClass(cls, c, c.m_maxDepth, recovery_ptr);
     }
+    std::optional<CBinaryScalarField> scalarField(const CClassInfo& cls, std::string_view name) const {
+        if (auto plan = m_scalarPlans.find(&cls); plan != m_scalarPlans.end()) {
+            auto i = plan->second.find(std::string(name));
+            if (i != plan->second.end())
+                return i->second;
+        }
+        return std::nullopt;
+    }
     /// Cache a profile-specific native field plan only after full reconciliation.
     const memory::Vector<std::string>* readOrder(const CClassInfo& cls, const CContext& c,
                                                  const CRecoveryProvenance* recovery_ptr,
@@ -225,6 +235,8 @@ public:
         flatten(id, stored, c, c.m_maxDepth);
         auto native = detail::fields(cls, c);
         memory::Vector<std::string> order;
+        ScalarPlan scalar_plan;
+        const bool typed_recovery_bool = recovery_ptr && (writing_recovery_bool || c.acceptsDiscoveredFields());
         for (auto p_ptr : stored) {
             auto i = std::find_if(native.begin(), native.end(),
                                   [&](auto& field) { return field.m_name == p_ptr->m_name; });
@@ -238,10 +250,19 @@ public:
                     !direct_opaque_shape(p_ptr->m_type, c.m_maxDepth))
                     throw CError("opaque direct-object field may depend on external identities: " +
                                  p_ptr->m_name);
+                if (typed_recovery_bool)
+                    if (auto type_ptr = scalar_descriptor(p_ptr->m_type))
+                        scalar_plan.emplace(p_ptr->m_name, CBinaryScalarField{std::move(type_ptr), true});
             } else {
                 auto& type = i->m_pAdapter ? *i->m_pAdapter->m_pType : i->m_pProperty->type();
-                if (p_ptr->m_type != describe(type, m_configuration, c, c.m_maxDepth))
+                const auto native_layout = describe(type, m_configuration, c, c.m_maxDepth);
+                const bool different_bool = p_ptr->m_type != native_layout;
+                auto source_ptr = typed_recovery_bool && i->m_pProperty && !i->m_pAdapter &&
+                                  scalar_descriptor(native_layout) ? scalar_descriptor(p_ptr->m_type) : TypePtr{};
+                if (different_bool && !source_ptr)
                     throw CError("incompatible binary property type: " + p_ptr->m_name);
+                if (source_ptr)
+                    scalar_plan.emplace(p_ptr->m_name, CBinaryScalarField{std::move(source_ptr), different_bool});
             }
             order.push_back(p_ptr->m_name);
         }
@@ -250,6 +271,7 @@ public:
              !std::equal(native.begin(), native.end(), order.begin(),
                          [](auto& field, auto& n) { return field.m_name == n; })))
             throw CError("exact binary property layout mismatch");
+        m_scalarPlans.emplace(&cls, std::move(scalar_plan));
         auto [i, inserted] = m_plans.emplace(&cls, std::move(order));
         (void)inserted;
         return &i->second;

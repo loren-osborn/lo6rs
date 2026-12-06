@@ -72,10 +72,7 @@ inline void CSession::editPromoted(std::string_view key, const memory::any& valu
                              [&](auto& p) { return p.m_key == key; });
     if (item == data_ptr->m_properties.end())
         throw std::out_of_range("unknown generic property");
-    auto& f = serialization::generic_format(data_ptr->m_format);
-    auto options = context();
-    serialization::require_opaque_context(*data_ptr, f, options);
-    auto next = serialization::edited_promoted_property(*item, f, value, options);
+    auto next = serialization::edited_promoted_property(*item, *data_ptr, value, context());
     m_history.record({m_selected, std::string(key), *item, std::move(next)});
 }
 

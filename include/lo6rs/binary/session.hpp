@@ -153,6 +153,14 @@ public:
                data.m_format == opaqueFormatId() && !data.m_unknownClassName &&
                data.m_bGraphIdentityContext == (m_pRecovery->m_kind == RecoveryDocumentKind::GRAPH);
     }
+    std::optional<CBinaryScalarField> scalarField(const CClassInfo& cls, std::string_view name) const override {
+        return m_classes.scalarField(cls, name);
+    }
+    void noteTypedRecovery() override {
+        if (!m_pRecovery || writingRecovery())
+            throw CError("typed binary recovery unavailable");
+        m_bCapturedOpaque = true;
+    }
     CGenericValue captureOpaque(std::istream& in, const CContext& c) override {
         if (!m_pRecovery || writingRecovery())
             throw CError("binary opaque capture unavailable");

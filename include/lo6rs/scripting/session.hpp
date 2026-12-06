@@ -289,7 +289,18 @@ public:
     void set(CObjectToken t, std::string_view n, const CValue& v) const {
         (void)m_bindings.view(t).get();
         auto p = reflected_property(m_bindings.view(t), n);
-        p.assign(native(p.type(), v), formatContext());
+        if (p.type().kind() == TypeKind::LIST_ITEM) {
+            const auto current = p.boxed();
+            std::int32_t id = -1;
+            if (!std::holds_alternative<std::monostate>(v)) {
+                const auto* token_ptr = std::get_if<CListToken>(&v);
+                if (!token_ptr || token_ptr->m_pList != p.type().targetListFor(current))
+                    throw std::invalid_argument("incompatible list reference");
+                id = token_ptr->m_index;
+            }
+            p.assign(p.type().listValueLike(id, current), formatContext());
+        } else
+            p.assign(native(p.type(), v), formatContext());
     }
     CValue getBitfield(CObjectToken token, std::string_view property,
                        std::string_view member) const {

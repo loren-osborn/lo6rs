@@ -10,7 +10,8 @@ namespace lo6rs::resources {
 /// Retaining list contract. Identity, reference count, and payload residency are distinct.
 class CResourceList : public CListBase {
 public:
-    explicit CResourceList(CName n) : CListBase(std::move(n)) {}
+    explicit CResourceList(CName n, ListRegistration registration = ListRegistration::GLOBAL)
+        : CListBase(std::move(n), registration) {}
     virtual ~CResourceList() = default;
     CResourceList(const CResourceList&) = delete;
     CResourceList& operator=(const CResourceList&) = delete;

@@ -47,10 +47,37 @@ struct CSerializedField {
         return field;
     }
 };
+/// Bidirectional translation of a complete class's selected fields. A source
+/// object is private scratch storage, never a replacement graph identity.
+struct CClassTranslation {
+    std::function<std::unique_ptr<CObject>()> m_createSource;
+    std::function<std::unique_ptr<CObject>(const CObject&)> m_projectSource;
+    std::function<void(CObject&, const CObject&)> m_applySource;
+
+    template <class Native, class Source, class Project, class Apply>
+        requires std::derived_from<Native, CObject> && std::derived_from<Source, CObject> &&
+                 std::default_initializable<Source>
+    static std::shared_ptr<const CClassTranslation> between(Project project, Apply apply) {
+        static_assert(std::is_invocable_v<Project, const Native&, Source&> &&
+                          std::is_invocable_v<Apply, Native&, const Source&>,
+                      "invalid whole-class translation callbacks");
+        return memory::make_shared<CClassTranslation>(CClassTranslation{
+            [] { return std::make_unique<Source>(); },
+            [project](const CObject& native) {
+                auto source_ptr = std::make_unique<Source>();
+                std::invoke(project, dynamic_cast<const Native&>(native), *source_ptr);
+                return source_ptr;
+            },
+            [apply](CObject& native, const CObject& source) {
+                std::invoke(apply, dynamic_cast<Native&>(native), dynamic_cast<const Source&>(source));
+            }});
+    }
+};
 struct CCompatibilityProfile {
     CName m_name;
     std::vector<CSerializedField> m_fields;
     std::optional<CName> m_serializedClassName;
+    std::shared_ptr<const CClassTranslation> m_pTranslation{};
 };
 using RuntimeClassFactory = std::function<std::unique_ptr<CObject>(const CClassInfo&)>;
 } // namespace lo6rs

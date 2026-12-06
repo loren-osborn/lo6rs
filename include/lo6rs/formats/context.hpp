@@ -171,6 +171,18 @@ struct CContext {
         return m_pAssetRead ? std::span<const std::shared_ptr<const CClassInfo>>(m_pAssetRead->m_classes)
                             : std::span<const std::shared_ptr<const CClassInfo>>(m_pAssetContext->m_pState->m_classes);
     }
+    /// Resolve the catalog explicitly selected for this read/write operation.
+    template <class List> std::shared_ptr<List> catalog() const {
+        if (m_pAssetRead)
+            return m_pAssetRead->m_catalogs.find<List>();
+        return m_pAssetContext ? m_pAssetContext->catalog<List>() : nullptr;
+    }
+    /// Stage catalog selection with version/profile discovery.
+    template <class List> void bindCatalog(std::shared_ptr<List> list_ptr) const {
+        requireAssetRead();
+        m_pAssetContext->requireMutable();
+        m_pAssetRead->m_catalogs.bind(std::move(list_ptr));
+    }
     void retainObservation(std::shared_ptr<const CUnknownPropertySet>) const;
     void validateObservation(const CUnknownPropertySet&) const;
     /// Does the caller request class/field recovery (as opposed to ignoring fields)?
@@ -258,12 +270,16 @@ class CAssetReadScope {
     const CContext& m_original;
     std::optional<CContext> m_context;
     bool m_bOwner = false;
+    std::optional<CCatalogScope> m_catalogScope;
 public:
     explicit CAssetReadScope(const CContext& options) : m_original(options) {
-        if (!options.m_pAssetContext)
+        if (!options.m_pAssetContext) {
+            m_catalogScope.emplace(nullptr);
             return;
+        }
         if (options.m_pAssetRead) {
             options.requireAssetRead();
+            m_catalogScope.emplace(&options.m_pAssetRead->m_catalogs);
             return;
         }
         auto& bubble = *options.m_pAssetContext;
@@ -275,6 +291,7 @@ public:
         m_context = options;
         m_context->m_pAssetRead = memory::make_shared<CAssetContext::CState>(*bubble.m_pState);
         m_context->m_pAssetReadActive = memory::make_shared<bool>(true);
+        m_catalogScope.emplace(&m_context->m_pAssetRead->m_catalogs);
         bubble.m_bReading = true;
         m_bOwner = true;
         try {

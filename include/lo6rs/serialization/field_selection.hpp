@@ -117,6 +117,7 @@ struct CBoundField {
     const CProperty* m_pProperty;
     const CSerializedField* m_pAdapter;
     std::string_view m_name;
+    const CCompatibilityProfile* m_pTranslationProfile = nullptr;
 
     const CType& type() const {
         return m_pAdapter ? *m_pAdapter->m_pType : m_pProperty->type();
@@ -127,7 +128,7 @@ inline memory::Vector<CBoundField> fields(const CClassInfo& cls, const CContext&
     if (auto profile_ptr = c.selectedProfile(cls)) {
         for (auto& f : profile_ptr->m_fields) {
             if (f.m_customWrite)
-                result.push_back({nullptr, &f, f.m_human});
+                result.push_back({nullptr, &f, f.m_human, profile_ptr->m_pTranslation ? profile_ptr : nullptr});
             else
                 result.push_back({&cls.property(f.m_property), nullptr, f.m_human});
         }
@@ -140,6 +141,43 @@ inline memory::Vector<CBoundField> fields(const CClassInfo& cls, const CContext&
                 throw CError("conflicting serialized field names");
     return result;
 }
+/// One private source object per participating class translation, in base-to-
+/// derived profile order. Native publication occurs only after body parsing.
+class CTranslationSources {
+    struct CEntry {
+        const CCompatibilityProfile* m_pProfile;
+        std::unique_ptr<CObject> m_pSource;
+    };
+    memory::Vector<CEntry> m_sources;
+
+    template <class Factory> void prepare(const CCompatibilityProfile& profile, Factory factory) {
+        for (auto& entry : m_sources)
+            if (entry.m_pProfile == &profile)
+                return;
+        auto source_ptr = factory(*profile.m_pTranslation);
+        if (!source_ptr)
+            throw CError("class translation returned no source object");
+        m_sources.push_back({&profile, std::move(source_ptr)});
+    }
+
+public:
+    void prepareRead(const CCompatibilityProfile& profile) {
+        prepare(profile, [](const CClassTranslation& translation) { return translation.m_createSource(); });
+    }
+    void prepareWrite(const CCompatibilityProfile& profile, const CObject& native) {
+        prepare(profile, [&](const CClassTranslation& translation) { return translation.m_projectSource(native); });
+    }
+    CObject& source(const CCompatibilityProfile& profile) const {
+        for (auto& entry : m_sources)
+            if (entry.m_pProfile == &profile)
+                return *entry.m_pSource;
+        throw CError("missing class translation source object");
+    }
+    void apply(CObject& native) const {
+        for (auto& entry : m_sources)
+            entry.m_pProfile->m_pTranslation->m_applySource(native, *entry.m_pSource);
+    }
+};
 /// Field names in profile order, including inherited fields.
 inline memory::Vector<memory::String> field_schema(const memory::Vector<CBoundField>& fields) {
     memory::Vector<memory::String> result;

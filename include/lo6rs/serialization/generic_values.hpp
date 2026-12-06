@@ -147,4 +147,39 @@ inline CGenericProperty edited_promoted_property(const CGenericProperty& field, 
     next.m_value = std::move(captured);
     return next;
 }
+/// Stage an edit to a recovered field, including typed Binary fields whose
+/// physical dictionary is owned by their document, not by the editor.
+inline CGenericProperty edited_promoted_property(const CGenericProperty& field,
+                                                 const CGenericData& data,
+                                                 const memory::any& value, const CContext& c = {}) {
+    if (!field.m_bTypedBinary) {
+        const auto& format = generic_format(data.m_format);
+        require_opaque_context(data, format, c);
+        return edited_promoted_property(field, format, value, c);
+    }
+    if (!field.m_pPromoted || !data.m_pStreamProvenance ||
+        field.m_value.m_kind != CGenericValue::Kind::FRAGMENT || !field.m_value.m_children.empty())
+        throw CError("typed binary edit requires retained document provenance");
+    auto type_ptr = field.m_pPromoted->descriptor();
+    CRuntimeValue requested(type_ptr, value);
+    // Independently encode the scalar to enforce the editor's byte limits.
+    // The document writer will re-encode it using the original layout and
+    // current dictionary. Never treat these independent bytes as dictionary IDs.
+    const auto& binary = format<CBinary>();
+    detail::check_format(binary);
+    auto probe = detail::value_probe_context(c);
+    probe.m_formatState.reset();
+    auto encoded = detail::encode_value_evidence(requested, binary, probe,
+                                                 detail::EvidenceSpelling::ORDINARY);
+    std::istringstream in{std::string(encoded)};
+    auto decoded = type_ptr->readDefault(in, binary, probe);
+    if (in.fail() || in.rdbuf()->sgetc() != EOF)
+        throw CError("incomplete typed binary edit");
+    auto next = field;
+    next.m_pPromoted = memory::make_shared<CRuntimeValue>(type_ptr, decoded);
+    // The original raw payload is evidence only; after an edit there is no
+    // authoritative raw payload until the enclosing document is emitted.
+    next.m_value.m_spelling.clear();
+    return next;
+}
 } // namespace lo6rs::serialization
