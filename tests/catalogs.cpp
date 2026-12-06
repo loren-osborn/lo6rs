@@ -18,13 +18,13 @@ using namespace lo6rs::resources;
         CHECK(caught_bool);                                                                             \
     } while (false)
 struct CImageTag {
-    using dependencies = CDependencies<>;
+    using Dependencies = CDependencies<>;
 };
 struct CModelTag {
-    using dependencies = CDependencies<CImageTag>;
+    using Dependencies = CDependencies<CImageTag>;
 };
 struct CCycleTag {
-    using dependencies = CDependencies<>;
+    using Dependencies = CDependencies<>;
     static constexpr auto SAME_LIST = SameList::CYCLIC;
 };
 struct CReverse {
@@ -75,10 +75,11 @@ static_assert(!std::is_assignable_v<ImageRef&, int> && !std::is_copy_assignable_
               !std::is_move_assignable_v<ImageRef>);
 static_assert(dependency_allowed<CModelTag, CImageTag> && !dependency_allowed<CImageTag, CModelTag>);
 struct COwner {
-    ModelRef model;
+    ModelRef m_model;
     int m_calls = 0;
     bool m_bFail = false;
-    void on_model_changing(const ModelRef& property, int old, int next) {
+    // Compatibility contract: the historical macro still finds its token-pasted hook.
+    void on_m_model_changing(const ModelRef& property, int old, int next) {
         CHECK(property.index() == old);
         CHECK(models().count(next) > 0);
         if (m_bFail)
@@ -86,13 +87,13 @@ struct COwner {
         ++m_calls;
     }
     auto change(int i) {
-        return LO6RS_TRY_SET_RESOURCE(model, i);
+        return LO6RS_TRY_SET_RESOURCE(m_model, i);
     }
     void set(int i) {
-        LO6RS_SET_RESOURCE(model, i);
+        LO6RS_SET_RESOURCE(m_model, i);
     }
-    void copy_from(const ModelRef& r) {
-        LO6RS_SET_RESOURCE(model, r);
+    void copyFrom(const ModelRef& r) {
+        LO6RS_SET_RESOURCE(m_model, r);
     }
 };
 int main() {
@@ -137,9 +138,9 @@ int main() {
         THROWS(m.append({"a", "Other"}, [] { return std::make_unique<int>(); }));
         {
             COwner o;
-            CHECK(!o.model);
+            CHECK(!o.m_model);
             o.set(a);
-            CHECK(o.model.index() == a && m.count(a) == 1 && !m.resident(a) && o.m_calls == 1);
+            CHECK(o.m_model.index() == a && m.count(a) == 1 && !m.resident(a) && o.m_calls == 1);
             o.m_bFail = true;
             auto r = o.change(b);
             CHECK(!r.m_bSuccess && r.m_index == a && r.m_error && m.count(a) == 1 && m.count(b) == 0);
@@ -147,7 +148,7 @@ int main() {
             o.m_bFail = false;
             {
                 ModelRef other(b);
-                o.copy_from(other);
+                o.copyFrom(other);
                 CHECK(m.count(b) == 2 && m.count(a) == 0);
             }
             CHECK(m.count(b) == 1);

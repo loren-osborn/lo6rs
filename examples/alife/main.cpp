@@ -65,7 +65,7 @@ int main(int argc, char** argv_ptr) try {
         require(argc >= 4, "expected script and command after --species");
 #ifdef LO6RS_ALIFE_JS
         species_host_ptr = std::make_unique<CScriptSpeciesHost>(argv_ptr[2]);
-        script_species_host = species_host_ptr.get();
+        g_pScriptSpeciesHost = species_host_ptr.get();
         argc -= 2;
         argv_ptr += 2;
 #else
@@ -135,7 +135,7 @@ int main(int argc, char** argv_ptr) try {
         save(argv_ptr[2], *experiment_ptr, false);
     } else if (command == "experiment-resume" && argc == 5) {
         auto experiment_ptr = load<CEvolutionExperiment>(argv_ptr[2], false);
-        advance_experiment(*experiment_ptr, number(argv_ptr[4], 0, max_generation));
+        advance_experiment(*experiment_ptr, number(argv_ptr[4], 0, MAX_GENERATION));
         save(argv_ptr[3], *experiment_ptr, false);
         for (auto& [name, world] : experiment_ptr->m_worlds) {
             std::cout << name << ":\n";
@@ -232,7 +232,7 @@ int main(int argc, char** argv_ptr) try {
                 "unknown or unsupported setting");
         editor::CSession editor;
         editor.select(*level_ptr);
-        editor.edit(std::string(property), number(argv_ptr[5], 0, max_population));
+        editor.edit(std::string(property), number(argv_ptr[5], 0, MAX_POPULATION));
         validate(*level_ptr);
         save(argv_ptr[3], *level_ptr, true);
     } else if (command == "new" && (argc == 6 || argc == 7)) {
@@ -240,12 +240,12 @@ int main(int argc, char** argv_ptr) try {
             argc == 7 ? std::optional<std::uint32_t>(seed_number(argv_ptr[6])) : std::nullopt;
         discover(argv_ptr[2]);
         auto game_ptr = new_game(argv_ptr[3], seed);
-        advance(*game_ptr, number(argv_ptr[5], 0, max_generation));
+        advance(*game_ptr, number(argv_ptr[5], 0, MAX_GENERATION));
         save(argv_ptr[4], *game_ptr, false);
         display(*game_ptr->m_pLevel, game_ptr.get());
     } else if (command == "resume" && argc == 5) {
         auto game_ptr = load<CGame>(argv_ptr[2], false);
-        advance(*game_ptr, number(argv_ptr[4], 0, max_generation));
+        advance(*game_ptr, number(argv_ptr[4], 0, MAX_GENERATION));
         save(argv_ptr[3], *game_ptr, false);
         display(*game_ptr->m_pLevel, game_ptr.get());
     } else if (command == "inspect" && (argc == 3 || argc == 4)) {

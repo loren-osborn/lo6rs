@@ -19,11 +19,11 @@ std::shared_ptr<CGame> cooperative_demo() {
     auto donor = memory::make_shared<CCooperativeCreature>();
     auto recipient = memory::make_shared<CCooperativeCreature>();
     for (auto& member : {donor, recipient}) {
-        member->set_type(living_types().findCanonicalId("grazer"));
+        member->setType(living_types().findCanonicalId("grazer"));
         member->m_id = game->m_nextId++;
         member->m_x = member->m_id + 1;
         member->m_y = 3;
-        member->m_status &= ~(1u << enabled_bit);
+        member->m_status &= ~(1u << ENABLED_BIT);
         game->m_creatures.push_back(member);
     }
     donor->m_energy = 25;
@@ -46,12 +46,12 @@ std::shared_ptr<CGame> genome_demo() {
     place<CFood>(*game->m_pLevel, 6, 6);
     game->m_baseline = *clone_level(*game->m_pLevel);
     auto founder = memory::make_shared<CGeneticCreature>();
-    founder->set_type(living_types().findCanonicalId("grazer"));
+    founder->setType(living_types().findCanonicalId("grazer"));
     founder->m_genome.m_preferences["affinity"].emplace_back(living_types().findCanonicalId("scout"));
     founder->m_id = game->m_nextId++;
     founder->m_x = founder->m_y = 3;
     founder->m_energy = 70;
-    founder->m_status &= ~(1u << enabled_bit);
+    founder->m_status &= ~(1u << ENABLED_BIT);
     game->m_creatures.push_back(founder);
     game->m_pTracked = founder;
     validate(*game);
@@ -59,15 +59,15 @@ std::shared_ptr<CGame> genome_demo() {
 }
 #ifdef LO6RS_ALIFE_JS
 std::shared_ptr<CGame> species_demo(std::string_view name) {
-    require(script_species_host, "species-demo requires --species SCRIPT");
+    require(g_pScriptSpeciesHost, "species-demo requires --species SCRIPT");
     auto game = genome_demo();
-    const auto& cls = script_species_host->find(name);
+    const auto& cls = g_pScriptSpeciesHost->find(name);
     auto founder = std::dynamic_pointer_cast<CGeneticCreature>(create(false, &cls));
     require(bool(founder), "invalid genetic species factory");
     // Copy only the inherited native portion, keeping the authoritative runtime slots.
     static_cast<CGeneticCreature&>(*founder) =
         dynamic_cast<const CGeneticCreature&>(*game->m_creatures.front());
-    founder->m_status |= 1u << enabled_bit;
+    founder->m_status |= 1u << ENABLED_BIT;
     game->m_creatures.front() = founder;
     game->m_pTracked = founder;
     validate(*game);

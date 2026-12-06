@@ -76,7 +76,7 @@ public:
     }
     template <class UI>
         requires std::derived_from<UI, CBackend>
-    void property_for(const CProperty& p, Editor e) {
+    void propertyFor(const CProperty& p, Editor e) {
         add(&p, {}, typeid(UI), std::move(e));
     }
     void type(TypePtr t_ptr, Editor e) {

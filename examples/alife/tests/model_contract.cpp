@@ -23,7 +23,7 @@ void test_registered_model() {
             "model class registered more than once");
     auto created = derived.create();
     auto* animal = dynamic_cast<CReproductiveCreature*>(created.get());
-    require(animal && animal->permits_movement() && &animal->classInfo() == &derived,
+    require(animal && animal->permitsMovement() && &animal->classInfo() == &derived,
             "native class factory or inherited method missing");
     require(animal->m_status == lo6rs::memory::any_cast<std::uint16_t>(
                                   creature_status_type()->defaultValue()) &&
@@ -35,7 +35,7 @@ void test_registered_model() {
     require(unresolved, "generated placeholder lost native base");
     bool rejected = false;
     try {
-        (void)unresolved->permits_movement();
+        (void)unresolved->permitsMovement();
     } catch (const std::logic_error&) {
         rejected = true;
     }
@@ -50,7 +50,7 @@ void test_prototype_and_level() {
         CLevel level(8, 8);
         level.m_title = "Model contract";
         auto wall = place<CWall>(level, 2, 3);
-        wall->set_type(gate);
+        wall->setType(gate);
         wall->m_hp = 20;
         LivingRef allowed(scout);
         LivingRef blocked(living_types().findCanonicalId("grazer"));

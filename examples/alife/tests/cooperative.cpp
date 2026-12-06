@@ -82,7 +82,7 @@ void test_cooperative_colony() {
     // Dense networks are intentionally bounded. Inline Text expands the first
     // encounter of each object and can become very deeply indented. The table
     // codecs exercise all 140 members; Text exercises a smaller dense world.
-    for (const int population : {48, max_population}) {
+    for (const int population : {48, MAX_POPULATION}) {
         std::cerr << "cooperative acceptance: dense colony setup\n";
         auto game = memory::make_shared<CGame>();
         game->m_pLevel = memory::make_shared<CLevel>(16, 16);
@@ -94,12 +94,12 @@ void test_cooperative_colony() {
         game->m_baseline = *game->m_pLevel;
         for (int i = 0; i < population; ++i) {
             auto member = memory::make_shared<CCooperativeCreature>();
-            member->set_type(grazer_id);
+            member->setType(grazer_id);
             member->m_id = game->m_nextId++;
             member->m_x = i % game->m_pLevel->m_width;
             member->m_y = i / game->m_pLevel->m_width;
             member->m_energy = (i % 2 == 0) ? 20 : 5;
-            member->m_status &= ~(1u << enabled_bit);
+            member->m_status &= ~(1u << ENABLED_BIT);
             game->m_creatures.push_back(member);
         }
         for (const auto& member : game->m_creatures) {
@@ -123,7 +123,7 @@ void test_cooperative_colony() {
         };
         std::cerr << "cooperative acceptance: dense colony validation and text limits\n";
         std::vector<const CFormat*> codecs{&format<CBinary>(), &format<CWire>()};
-        if (population == max_population) {
+        if (population == MAX_POPULATION) {
             // Even with a sufficient depth allowance, the actual application
             // byte budget is insufficient for this highly indented Text graph.
             rejected_text(context(), "write failed");
@@ -170,7 +170,7 @@ void test_cooperative_colony() {
     }
     std::cerr << "cooperative acceptance: final resource check\n";
     require(living_types().count(grazer_id) == retained, "dense colony leaked resources");
-    std::cout << "ALife cooperative colony PASS (" << max_population << " creatures, "
-              << max_population * (max_population - 1) << " weak edges)\n";
+    std::cout << "ALife cooperative colony PASS (" << MAX_POPULATION << " creatures, "
+              << MAX_POPULATION * (MAX_POPULATION - 1) << " weak edges)\n";
 }
 } // namespace alife

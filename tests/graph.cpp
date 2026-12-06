@@ -19,9 +19,9 @@ using namespace lo6rs::serialization;
         CHECK(caught_bool);                                                                             \
     } while (false)
 struct CTestNode : CObject {
-    static inline int constructions = 0;
+    static inline int sm_constructions = 0;
     CTestNode() {
-        ++constructions;
+        ++sm_constructions;
     }
     int m_n = 0;
     CTestNode* m_pNext = nullptr;
@@ -152,9 +152,9 @@ int main() {
                 return &cls != &CSpecial::staticClassInfo();
             };
             std::stringstream denied(bytes);
-            auto constructed = CTestNode::constructions;
+            auto constructed = CTestNode::sm_constructions;
             THROWS(read_graph(denied, *f_ptr, policy));
-            CHECK(CTestNode::constructions == constructed);
+            CHECK(CTestNode::sm_constructions == constructed);
             // No factory runs for a known-invalid body-count header either.
             if (f_ptr == &format<CLegacyText>()) {
                 auto bad = bytes;
@@ -163,7 +163,7 @@ int main() {
                 bad[pos + 13] = '1';
                 std::istringstream invalid(bad);
                 THROWS(read_graph(invalid, *f_ptr));
-                CHECK(CTestNode::constructions == constructed);
+                CHECK(CTestNode::sm_constructions == constructed);
             }
         }
         // A known graph class can contain an inline object with opaque references.

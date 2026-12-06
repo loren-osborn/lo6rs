@@ -25,7 +25,7 @@ struct CChild : CParent {
 };
 LO6RS_BEGIN_CLASS_NAMED(CChild, "Child", "Child")
 LO6RS_END_CLASS() LO6RS_BEGIN_CLASS_NAMED(CParent, "Parent", "Parent") LO6RS_END_CLASS() struct COtherTag {
-    using dependencies = CDependencies<CClassListTag>;
+    using Dependencies = CDependencies<CClassListTag>;
 };
 int main() {
     try {

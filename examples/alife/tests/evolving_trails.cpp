@@ -46,7 +46,7 @@ void test_evolving_trails() {
         breeding->m_pTracked = parent;
         parent->m_pCreatureTarget.reset();
         parent->m_energy = 90;
-        parent->m_status &= static_cast<std::uint16_t>(~(1u << enabled_bit));
+        parent->m_status &= static_cast<std::uint16_t>(~(1u << ENABLED_BIT));
         traits.m_trailResponse = -1;
         traits.m_emission = 2;
         breeding->m_pLevel->m_mutationRate = rate;

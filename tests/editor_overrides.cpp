@@ -95,7 +95,7 @@ int main() {
         registry.type(type, record(4, 4, true));
         registry.type_for<CFirst>(type, record(3, 3, true));
         registry.property(p, record(2, 2, true));
-        registry.property_for<CFirst>(p, [&](CSession& s, CBackend&, const CProperty& f) {
+        registry.propertyFor<CFirst>(p, [&](CSession& s, CBackend&, const CProperty& f) {
             visited.push_back(1);
             if (!memory::any_cast<bool>(s.applicationContext()))
                 return false;
@@ -140,7 +140,7 @@ int main() {
         scene_editor.select(scene);
         const auto& world = scene.classInfo().property("world");
         const auto& contained = scene.classInfo().property("contained");
-        points.property_for<CFirst>(world, [](CSession& s, CBackend&, const CProperty& f) {
+        points.propertyFor<CFirst>(world, [](CSession& s, CBackend&, const CProperty& f) {
             auto picked = memory::any_cast<CPoint>(&s.applicationContext());
             if (!picked)
                 return false;

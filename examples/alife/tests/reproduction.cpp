@@ -17,7 +17,7 @@ void test_reproduction() {
             c.m_y = 3;
             c.m_energy = 80;
             c.m_age = 4;
-            c.m_status &= static_cast<std::uint16_t>(~(1u << enabled_bit));
+            c.m_status &= static_cast<std::uint16_t>(~(1u << ENABLED_BIT));
             c.m_matingEmission = c.m_matingResponse = i ? MatingAlleles{3, 3} : MatingAlleles{0, 0};
         }
         return g;

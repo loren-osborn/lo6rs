@@ -11,7 +11,7 @@ namespace lo6rs::resources {
 // The descriptors are owned by their native singleton accessors, not by the
 // catalog; the catalog shares their program-lifetime identity and never purges.
 struct CClassListTag {
-    using dependencies = CDependencies<>;
+    using Dependencies = CDependencies<>;
     static constexpr auto SAME_LIST = SameList::CYCLIC;
 };
 class CClassResourceList final : public CResourceList {
@@ -45,14 +45,14 @@ class CClassResourceList final : public CResourceList {
     }
 
 public:
-    using tag = CClassListTag;
-    using payload_type = const CClassInfo;
+    using TagType = CClassListTag;
+    using PayloadType = const CClassInfo;
     CClassResourceList() : CResourceList({"lo6rs.classes", "Classes"}) {}
     std::type_index tagType() const noexcept override {
-        return typeid(tag);
+        return typeid(TagType);
     }
     bool permits(std::type_index t) const noexcept override {
-        return t == typeid(tag);
+        return t == typeid(TagType);
     }
     std::size_t size() const noexcept override {
         return class_registry().size();

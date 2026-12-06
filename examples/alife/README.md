@@ -235,7 +235,7 @@ all restored pointers, checks exact resource retention, and compares
 deterministic continuation. The smaller network exercises Text, Binary and
 Wire; the maximum network exercises Binary/Wire and tests atomic Text
 rejection at ALife's 8 MiB save limit. A deeply nested inline graph needs an
-explicit ALife depth budget (`8 * max_population + 32`); the library defaults
+explicit ALife depth budget (`8 * MAX_POPULATION + 32`); the library defaults
 remain unchanged. The acceptance also checks rejection with the default depth
 budget, without committing a partial output. It exercises the existing headless map-edit/undo API,
 not a new GUI relationship editor. The model deliberately has no alliance

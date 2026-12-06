@@ -30,7 +30,7 @@ struct CGenome : CObject {
 };
 struct CGeneticCreature : CCreature {
     CGenome m_genome;
-    void express_genome() {
+    void expressGenome() {
         const auto& alleles = m_genome.m_loci.at("thrift");
         const int sum = alleles[0] + alleles[1];
         m_thrift = (sum > 0) - (sum < 0);

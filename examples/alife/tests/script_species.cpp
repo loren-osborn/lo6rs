@@ -7,9 +7,9 @@
 namespace alife {
 #ifdef LO6RS_ALIFE_JS
 void test_script_species() {
-    require(script_species_host, "species-self-test requires --species SCRIPT");
-    const auto& cls = script_species_host->find("AlertScout");
-    const auto& parent = script_species_host->find("RoamingGrazer");
+    require(g_pScriptSpeciesHost, "species-self-test requires --species SCRIPT");
+    const auto& cls = g_pScriptSpeciesHost->find("AlertScout");
+    const auto& parent = g_pScriptSpeciesHost->find("RoamingGrazer");
     auto active_context = context();
     require(active_context.m_allowGraphClass(cls) && active_context.m_allowGraphClass(parent) &&
                 !active_context.m_allowGraphClass(CArchiveAliasProbe::staticClassInfo()) &&
@@ -29,7 +29,7 @@ void test_script_species() {
     // Evaluate the smart-pointer access outside the polymorphic typeid operands.
     const auto* founder_ptr = founder.get();
     const auto* native_parent_ptr = native_parent.get();
-    require(&founder->classInfo() == &cls && founder->permits_movement() &&
+    require(&founder->classInfo() == &cls && founder->permitsMovement() &&
                 typeid(*founder_ptr) == typeid(*native_parent_ptr),
             "script founder dispatch failed");
     require(cls.property("threshold").get<int>(*founder) == 25 &&
@@ -40,9 +40,9 @@ void test_script_species() {
     editor.select(*founder);
     editor.edit("threshold", 70);
     editor.edit("traits", Alleles{1, -1});
-    require(!founder->permits_movement(), "script did not read reflected array");
-    require(editor.undo() && founder->permits_movement(), "script array undo failed");
-    require(editor.redo() && !founder->permits_movement(), "script array redo failed");
+    require(!founder->permitsMovement(), "script did not read reflected array");
+    require(editor.undo() && founder->permitsMovement(), "script array undo failed");
+    require(editor.redo() && !founder->permitsMovement(), "script array redo failed");
     bool rejected = false;
     try {
         editor.edit("traits", Alleles{2, 0});
@@ -53,13 +53,13 @@ void test_script_species() {
             "invalid script array edit changed value");
     editor.edit("alert", false);
     founder->m_energy = 100;
-    require(!founder->permits_movement(), "script override did not read child property");
+    require(!founder->permitsMovement(), "script override did not read child property");
     const auto initial = encode(*game, format<CBinary>(), false, true);
     for (auto f : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
         std::istringstream input(encode(*game, *f, false));
         auto restored = decode<CGame>(input, *f, false);
         auto original = std::dynamic_pointer_cast<CGeneticCreature>(restored->m_creatures.front());
-        require(original && &original->classInfo() == &cls && !original->permits_movement() &&
+        require(original && &original->classInfo() == &cls && !original->permitsMovement() &&
                     encode(*restored, format<CBinary>(), false, true) == initial,
                 "script species round trip failed");
         alife::advance(*restored, 1);

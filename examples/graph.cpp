@@ -6,33 +6,33 @@
 using namespace lo6rs;
 namespace demo {
 struct CTestNode : CObject {
-    std::string label;
-    std::vector<CTestNode*> neighbours;
+    std::string m_label;
+    std::vector<CTestNode*> m_neighbours;
     LO6RS_DECLARE_CLASS(CTestNode, CObject);
 };
 struct CWeightedNode : CTestNode {
-    int weight = 1;
+    int m_weight = 1;
     LO6RS_DECLARE_CLASS(CWeightedNode, CTestNode);
 };
 } // namespace demo
 LO6RS_BEGIN_CLASS_NAMED(demo::CTestNode, "demo::Node", "Graph Node")
-LO6RS_PROPERTY(label, "Label", string_type());
-LO6RS_PROPERTY(neighbours, "Neighbours",
+LO6RS_PROPERTY_NAMED(m_label, "label", "Label", string_type());
+LO6RS_PROPERTY_NAMED(m_neighbours, "neighbours", "Neighbours",
                sequence_type<demo::CTestNode*>(object_pointer_type<demo::CTestNode>()));
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS_NAMED(demo::CWeightedNode, "demo::WeightedNode", "Weighted Node")
-LO6RS_PROPERTY(weight, "Weight", integer_type<int>(1, 100));
+LO6RS_PROPERTY_NAMED(m_weight, "weight", "Weight", integer_type<int>(1, 100));
 LO6RS_PROFILE_NAMED("old", "Historical Node", "old::Vertex", "Vertex", {{"weight", "Cost"}});
 LO6RS_END_CLASS()
 int main(int argc, char** argv_ptr) {
     try {
         demo::CTestNode a;
         demo::CWeightedNode b;
-        a.label = "Start";
-        b.label = "Target";
-        b.weight = 7;
-        a.neighbours = {&b, &b};
-        b.neighbours = {&a};
+        a.m_label = "Start";
+        b.m_label = "Target";
+        b.m_weight = 7;
+        a.m_neighbours = {&b, &b};
+        b.m_neighbours = {&a};
         serialization::CContext context;
         // Limit factory use when loading externally supplied data. Only these two
         // classes are valid for this example's graph.
@@ -46,9 +46,9 @@ int main(int argc, char** argv_ptr) {
         std::cout << file.str();
         auto graph = serialization::read_graph(file, format, context);
         auto& root = dynamic_cast<demo::CTestNode&>(graph.root());
-        auto& target = dynamic_cast<demo::CWeightedNode&>(*root.neighbours.at(0));
-        if (graph.size() != 2 || root.neighbours[1] != &target || target.neighbours[0] != &root ||
-            target.weight != 7)
+        auto& target = dynamic_cast<demo::CWeightedNode&>(*root.m_neighbours.at(0));
+        if (graph.size() != 2 || root.m_neighbours[1] != &target || target.m_neighbours[0] != &root ||
+            target.m_weight != 7)
             throw std::runtime_error("graph identity lost");
         editor::CSession editor;
         editor.bind("root", root);
@@ -57,7 +57,7 @@ int main(int argc, char** argv_ptr) {
         editor.followPath("neighbours", {0});
         editor.edit("weight", 9);
         editor.undo();
-        if (target.weight != 7)
+        if (target.m_weight != 7)
             throw std::runtime_error("undo failed");
         if (argc > 1 && std::string_view(argv_ptr[1]) == "--inspect") {
             metadata::CSnapshot snapshot;

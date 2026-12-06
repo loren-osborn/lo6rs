@@ -50,7 +50,7 @@ template <class T>
 std::shared_ptr<T> load(const fs::path& path, bool level_bool, bool legacy_level_bool = false) {
     std::ifstream in(path, std::ios::binary);
     require(bool(in), "cannot open input: " + path.string());
-    require(fs::file_size(path) <= max_save_bytes, "input too large");
+    require(fs::file_size(path) <= MAX_SAVE_BYTES, "input too large");
     return decode<T>(in, file_format(path), level_bool, legacy_level_bool);
 }
 } // namespace alife

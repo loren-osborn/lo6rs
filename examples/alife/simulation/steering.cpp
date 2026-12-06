@@ -18,7 +18,7 @@ void choose_targets(CCreature& c, const CGame& game, const CLevel& level) {
                 continue;
             int d = distance(c.m_x, c.m_y, *other);
             if (auto observer_ptr = dynamic_cast<const CEcologicalCreature*>(&c);
-                h_bool && observer_ptr && observer_ptr->senses_enabled(color_bit)) {
+                h_bool && observer_ptr && observer_ptr->sensesEnabled(COLOR_BIT)) {
                 if (auto prey_ptr = dynamic_cast<const CEcologicalCreature*>(other.get())) {
                     const auto& desired = observer_ptr->m_preferredColor;
                     const auto& actual = prey_ptr->m_color;
@@ -64,10 +64,10 @@ int target_bias(const CCreature& c, int x, int y) {
     if (auto food_ptr = c.m_pFoodTarget.lock())
         bias += c.drive() * (distance(c.m_x, c.m_y, *food_ptr) - distance(x, y, *food_ptr));
     if (auto ecological_ptr = dynamic_cast<const CEcologicalCreature*>(&c)) {
-        if (ecological_ptr->senses_enabled(waypoint_bit) && ecological_ptr->m_waypoint)
+        if (ecological_ptr->sensesEnabled(WAYPOINT_BIT) && ecological_ptr->m_waypoint)
             bias += 2 * (distance(c.m_x, c.m_y, *ecological_ptr->m_waypoint) -
                          distance(x, y, *ecological_ptr->m_waypoint));
-        if (ecological_ptr->senses_enabled(companion_bit) && ecological_ptr->m_pCompanion &&
+        if (ecological_ptr->sensesEnabled(COMPANION_BIT) && ecological_ptr->m_pCompanion &&
             ecological_ptr->m_pCompanion->m_energy > 0)
             bias += 2 * (distance(c.m_x, c.m_y, *ecological_ptr->m_pCompanion) -
                          distance(x, y, *ecological_ptr->m_pCompanion));

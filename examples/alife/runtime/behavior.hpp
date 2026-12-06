@@ -15,7 +15,7 @@ struct CBehaviorDefinition {
     int m_threshold;
     bool m_bPredator;
 };
-inline constexpr CBehaviorDefinition behavior_definitions[] = {
+inline constexpr CBehaviorDefinition BEHAVIOR_DEFINITIONS[] = {
     {"ALifeCautiousGrazer", "Cautious grazer", "graze", 24, false},
     {"ALifePatientHunter", "Patient hunter", "hunt", 30, true}};
 const CBehaviorDefinition* behavior_definition(std::string_view name, bool human_bool);
@@ -26,7 +26,7 @@ class CBehaviorHost {
     std::shared_ptr<scripting::CSession> m_pSession = std::make_shared<scripting::CSession>();
     Declarations m_declarations;
     static Declarations::CallableResolver
-    native_resolver(const std::shared_ptr<scripting::CSession>& session);
+    nativeResolver(const std::shared_ptr<scripting::CSession>& session);
     static Declarations::CallableResolver
     resolver(bool javascript_bool, const std::shared_ptr<scripting::CSession>& session);
 

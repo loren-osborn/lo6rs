@@ -26,13 +26,13 @@ struct CWall : CTerrain {
     CWall(const CWall&) = default;
     CWall& operator=(const CWall& other) {
         if (this != &other) {
-            set_type(other.m_wallType.index());
+            setType(other.m_wallType.index());
             CTerrain::operator=(other);
             m_hp = other.m_hp;
         }
         return *this;
     }
-    void set_type(int index) {
+    void setType(int index) {
         LO6RS_SET_RESOURCE(m_wallType, index);
     }
     bool solid() const override {

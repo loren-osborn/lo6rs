@@ -29,7 +29,7 @@ std::shared_ptr<CLevel> generate(int kind, std::uint32_t seed) {
                     if (y < gap || y >= gap + 3) {
                         auto wall = place<CWall>(*level, x, y);
                         if (y % 7 == 0 || y % 7 == 1) {
-                            wall->set_type(
+                            wall->setType(
                                 wall_types().findCanonicalId(y % 7 == 0 ? "brittle" : "gate"));
                             wall->m_hp = wall->m_wallType->m_maxHp;
                         }
@@ -58,7 +58,7 @@ void generate_files(const fs::path& directory, std::uint32_t seed) {
     fs::create_directories(directory);
     for (int kind = 0; kind < 3; ++kind) {
         auto level = generate(kind, seed + static_cast<std::uint32_t>(kind));
-        save(directory / filenames[kind], *level, true);
+        save(directory / FILENAMES[kind], *level, true);
     }
 }
 } // namespace alife

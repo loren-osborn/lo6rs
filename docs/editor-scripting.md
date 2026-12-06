@@ -157,7 +157,7 @@ covers each precedence tier and fallback.
 
 ### Registering an application editor
 
-The registration methods are `property`, `property_for<BackendType>`, `type`, and `type_for<BackendType>`. Backend-specific overrides match the actual backend's dynamic type. `CEditorRegistry` and the backend are borrowed by the session and must remain alive while used. `CSession::applicationContext()` provides an application-managed `lo6rs::memory::any` for context such as viewport tools. A callback returning `false` declines and must not mutate the object; `true` means handled (including deliberate cancellation). Duplicate registrations at the same specificity are rejected.
+The registration methods are `property`, `propertyFor<BackendType>`, `type`, and `type_for<BackendType>`. Backend-specific overrides match the actual backend's dynamic type. `CEditorRegistry` and the backend are borrowed by the session and must remain alive while used. `CSession::applicationContext()` provides an application-managed `lo6rs::memory::any` for context such as viewport tools. A callback returning `false` declines and must not mutate the object; `true` means handled (including deliberate cancellation). Duplicate registrations at the same specificity are rejected.
 
 For a minimal backend-independent override, assuming a reflected `actor` with a `health` property:
 

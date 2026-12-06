@@ -26,7 +26,7 @@ bool compatible(const CReproductiveCreature& a, const CReproductiveCreature& b) 
 void reproduce(CReproductiveGame& game, const CLevel& level, const Grid& terrain,
                std::vector<CCreature*>& occupied, std::size_t initial, std::size_t& live) {
     constexpr int dx[] = {1, 0, -1, 0}, dy[] = {0, 1, 0, -1};
-    for (std::size_t i = 0; i < initial && live < max_population; ++i) {
+    for (std::size_t i = 0; i < initial && live < MAX_POPULATION; ++i) {
         auto a_ptr = std::dynamic_pointer_cast<CReproductiveCreature>(game.m_creatures[i]);
         if (!a_ptr || !reproductive_ready(*a_ptr))
             continue;
@@ -66,7 +66,7 @@ void reproduce(CReproductiveGame& game, const CLevel& level, const Grid& terrain
         auto child_ptr =
             std::dynamic_pointer_cast<CReproductiveCreature>(create(false, &a_ptr->classInfo()));
         require(bool(child_ptr), "invalid reproductive creature factory");
-        child_ptr->set_type(a_ptr->m_livingType.index());
+        child_ptr->setType(a_ptr->m_livingType.index());
         child_ptr->m_id = game.m_nextId++;
         child_ptr->m_x = position % level.m_width;
         child_ptr->m_y = position / level.m_width;

@@ -39,7 +39,7 @@ class CMethod {
             return {};
         } else if constexpr (std::is_lvalue_reference_v<R>) {
             auto& r = std::apply(run, holders);
-            if constexpr (!std::derived_from<detail::storage_t<R>, CObject>)
+            if constexpr (!std::derived_from<detail::StorageType<R>, CObject>)
                 result->validate(&r);
             return std::ref(r);
         } else {
@@ -50,7 +50,7 @@ class CMethod {
         }
     }
     template <class C, class R, bool Const, class... A, class Fn>
-    static CMethod build_parameters(CName n, Fn fn, TypedType<detail::storage_t<R>> r,
+    static CMethod build_parameters(CName n, Fn fn, TypedType<detail::StorageType<R>> r,
                                     std::vector<CParameter> params) {
         static_assert(std::derived_from<C, CObject>);
         if (!r)
@@ -82,8 +82,8 @@ class CMethod {
                 std::move(params), Const,        std::move(invoke)};
     }
     template <class C, class R, bool Const, class... A, class Fn>
-    static CMethod build(CName n, Fn fn, TypedType<detail::storage_t<R>> r,
-                         TypedType<detail::storage_t<A>>... a) {
+    static CMethod build(CName n, Fn fn, TypedType<detail::StorageType<R>> r,
+                         TypedType<detail::StorageType<A>>... a) {
         std::size_t i = 0;
         std::vector<CParameter> params{
             {a, detail::passing<A>, memory::String("arg" + std::to_string(i++)), std::nullopt}...};
@@ -92,8 +92,8 @@ class CMethod {
                                                    std::move(params));
     }
     template <class C, class R, bool Const, class... A, class Fn>
-    static CMethod build_named(CName n, Fn fn, TypedType<detail::storage_t<R>> r,
-                               CNamedParameter<detail::storage_t<A>>... a) {
+    static CMethod build_named(CName n, Fn fn, TypedType<detail::StorageType<R>> r,
+                               CNamedParameter<detail::StorageType<A>>... a) {
         std::vector<CParameter> params{{std::move(a.m_pType), detail::passing<A>,
                                        std::move(a.m_internalName), std::move(a.m_defaultValue)}...};
         return build_parameters<C, R, Const, A...>(std::move(n), fn, std::move(r),
@@ -113,28 +113,28 @@ class CMethod {
 public:
     template <class C, class R, class... A>
     static CMethod create(CName n, R (C::*fn_ptr)(A...),
-                          std::type_identity_t<TypedType<detail::storage_t<R>>> r,
-                          std::type_identity_t<TypedType<detail::storage_t<A>>>... a) {
+                          std::type_identity_t<TypedType<detail::StorageType<R>>> r,
+                          std::type_identity_t<TypedType<detail::StorageType<A>>>... a) {
         return build<C, R, false, A...>(std::move(n), fn_ptr, std::move(r), std::move(a)...);
     }
     template <class C, class R, class... A>
     static CMethod create(CName n, R (C::*fn_ptr)(A...) const,
-                          std::type_identity_t<TypedType<detail::storage_t<R>>> r,
-                          std::type_identity_t<TypedType<detail::storage_t<A>>>... a) {
+                          std::type_identity_t<TypedType<detail::StorageType<R>>> r,
+                          std::type_identity_t<TypedType<detail::StorageType<A>>>... a) {
         return build<C, R, true, A...>(std::move(n), fn_ptr, std::move(r), std::move(a)...);
     }
     template <class C, class R, class... A>
         requires(sizeof...(A) > 0)
     static CMethod create(CName n, R (C::*fn_ptr)(A...),
-                          std::type_identity_t<TypedType<detail::storage_t<R>>> r,
-                          std::type_identity_t<CNamedParameter<detail::storage_t<A>>>... a) {
+                          std::type_identity_t<TypedType<detail::StorageType<R>>> r,
+                          std::type_identity_t<CNamedParameter<detail::StorageType<A>>>... a) {
         return build_named<C, R, false, A...>(std::move(n), fn_ptr, std::move(r), std::move(a)...);
     }
     template <class C, class R, class... A>
         requires(sizeof...(A) > 0)
     static CMethod create(CName n, R (C::*fn_ptr)(A...) const,
-                          std::type_identity_t<TypedType<detail::storage_t<R>>> r,
-                          std::type_identity_t<CNamedParameter<detail::storage_t<A>>>... a) {
+                          std::type_identity_t<TypedType<detail::StorageType<R>>> r,
+                          std::type_identity_t<CNamedParameter<detail::StorageType<A>>>... a) {
         return build_named<C, R, true, A...>(std::move(n), fn_ptr, std::move(r), std::move(a)...);
     }
     const CName& name() const noexcept {

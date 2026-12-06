@@ -17,8 +17,8 @@ namespace lo6rs::resources {
 template <class T, class Tag, bool Dynamic, class Order = CAsciibetical, bool Permanent = false>
 class CBasicResourceList final : public CResourceList {
 public:
-    using tag = Tag;
-    using payload_type = T;
+    using TagType = Tag;
+    using PayloadType = T;
     using Loader = std::function<std::unique_ptr<T>()>;
     using Visit = std::function<void(std::int32_t)>;
     using Edges = std::function<void(const T&, const Visit&)>;
@@ -206,7 +206,7 @@ public:
     }
     bool permits(std::type_index t) const noexcept override {
         return t == typeid(Tag) ? same_list_policy<Tag> != SameList::PROHIBITED
-                                : catalog_detail::permits_tag(t, typename Tag::dependencies{});
+                                : catalog_detail::permits_tag(t, typename Tag::Dependencies{});
     }
     void seal() {
         checkMutation();

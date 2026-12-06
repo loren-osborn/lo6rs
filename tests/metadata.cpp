@@ -18,17 +18,17 @@ using namespace lo6rs;
         CHECK(caught_bool);                                                                             \
     } while (false)
 struct CSample : CObject {
-    int health = 4;
+    int m_health = 4;
     const CSample* m_pPeer = nullptr;
     LO6RS_DECLARE_CLASS(CSample, CObject);
 };
 LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(CSample, CUnknownSample, "UnknownSample", "Unknown Sample")
 LO6RS_BEGIN_CLASS_NAMED(CSample, "Sample", "Sample")
-LO6RS_PROPERTY(health, "Health", integer_type<int>(0, 10));
+LO6RS_PROPERTY_NAMED(m_health, "health", "Health", integer_type<int>(0, 10));
 LO6RS_PROPERTY_NAMED(m_pPeer, "peer", "Peer", object_pointer_type<const CSample>());
 LO6RS_END_CLASS()
 struct CCatalogTag {
-    using dependencies = resources::CDependencies<>;
+    using Dependencies = resources::CDependencies<>;
 };
 using Catalog = resources::DynamicResourceList<int, CCatalogTag>;
 Catalog& catalog() {

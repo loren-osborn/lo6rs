@@ -50,9 +50,9 @@ constexpr Passing passing =
         ? (std::is_const_v<std::remove_reference_t<T>> ? Passing::CONST_REFERENCE
                                                        : Passing::MUTABLE_REFERENCE)
         : Passing::VALUE;
-template <class T> using storage_t = std::remove_cvref_t<T>;
+template <class T> using StorageType = std::remove_cvref_t<T>;
 template <class A> class CArgumentHolder {
-    using T = storage_t<A>;
+    using T = StorageType<A>;
     std::conditional_t<std::is_abstract_v<T>, std::nullptr_t, std::optional<T>> m_own{};
     const T* m_pPtr{};
     T* m_pMutablePtr{};

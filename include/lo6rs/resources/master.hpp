@@ -19,11 +19,11 @@ struct CUniqueTags<T, U...>
     : std::bool_constant<(!(std::same_as<T, U> || ...)) && CUniqueTags<U...>::value> {};
 template <class From, class... All> consteval auto row(CDependencies<All...>) {
     return std::array<bool, sizeof...(All)>{
-        contains_dependency<All>(typename From::dependencies{})...};
+        contains_dependency<All>(typename From::Dependencies{})...};
 }
 template <class... Tags> consteval auto sort_tags(CDependencies<Tags...> all) {
     constexpr auto n = sizeof...(Tags);
-    static_assert((known_dependencies(all, typename Tags::dependencies{}) && ...),
+    static_assert((known_dependencies(all, typename Tags::Dependencies{}) && ...),
                   "missing resource list prerequisite");
     std::array<std::array<bool, n>, n> edges{row<Tags>(all)...};
     std::array<std::size_t, n> order{};
@@ -51,8 +51,8 @@ template <class... Tags> consteval auto sort_tags(CDependencies<Tags...> all) {
 } // namespace catalog_detail
 /// Enumerates prerequisite catalogs first and purges them in reverse order.
 template <class... Lists> class CMasterResourceList : public CListBase {
-    using Tags = CDependencies<typename Lists::tag...>;
-    static_assert(catalog_detail::CUniqueTags<typename Lists::tag...>::value,
+    using Tags = CDependencies<typename Lists::TagType...>;
+    static_assert(catalog_detail::CUniqueTags<typename Lists::TagType...>::value,
                   "duplicate resource list tag");
     static constexpr auto SORTED = catalog_detail::sort_tags(Tags{});
     static_assert(SORTED.second == sizeof...(Lists), "cyclic resource list dependency");

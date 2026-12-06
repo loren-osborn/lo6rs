@@ -14,7 +14,7 @@ struct CPoint {
     bool operator==(const CPoint&) const = default;
 };
 struct CAssetTag {
-    using dependencies = CDependencies<>;
+    using Dependencies = CDependencies<>;
 };
 using Assets = StaticResourceList<std::string, CAssetTag>;
 Assets& assets() {
@@ -107,17 +107,17 @@ int coordinate(std::string_view text) {
 // Command-specific backend and property override. The edit itself goes through
 // the same session and undo machinery as a GUI editor.
 struct CMoveBackend : editor::CBackend {
-    CPoint destination;
-    explicit CMoveBackend(CPoint p) : destination(p) {}
+    CPoint m_destination;
+    explicit CMoveBackend(CPoint p) : m_destination(p) {}
     void present(editor::CSession&) override {}
 };
 void move_actor(CActor& actor, CPoint destination) {
     CMoveBackend backend(destination);
     editor::CEditorRegistry registry;
-    registry.property_for<CMoveBackend>(
+    registry.propertyFor<CMoveBackend>(
         CActor::staticClassInfo().property("position"),
         [](editor::CSession& session, editor::CBackend& ui, const CProperty& property) {
-            session.edit(property.name().m_programmatic, static_cast<CMoveBackend&>(ui).destination);
+            session.edit(property.name().m_programmatic, static_cast<CMoveBackend&>(ui).m_destination);
             return true;
         });
     editor::CSession session(&backend, &registry);

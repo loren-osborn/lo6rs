@@ -40,7 +40,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
     test_local_contracts();
     discover(directory);
     {
-        const auto index = levels().findCanonicalId(filenames[0]);
+        const auto index = levels().findCanonicalId(FILENAMES[0]);
         LevelRef ref(index);
         metadata::CSnapshot snapshot;
         editor::CSession inspector;
@@ -50,7 +50,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
         require(!levels().resident(index) && levels().count(index) == 1,
                 "metadata inspection loaded or retained a level");
     }
-    for (const auto* name : filenames) {
+    for (const auto* name : FILENAMES) {
         auto index = levels().findCanonicalId(name);
         require(!levels().resident(index), "level should start unloaded");
         {
@@ -59,7 +59,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                     "retaining loaded the level");
             // Associative properties retain named level resources without
             // forcing loading, regardless of the map's native iteration order.
-            if (std::string_view(name) == filenames[0]) {
+            if (std::string_view(name) == FILENAMES[0]) {
                 using NamedLevels = std::unordered_map<std::string, LevelRef>;
                 auto named_type = unordered_map_type<std::string, LevelRef>(
                     string_type(), resource_index_type<LevelRef>());
@@ -88,7 +88,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
             const auto& original = *reference->m_pData;
             auto initial = encode(original, format<CText>(), true);
             require(levels().resident(index), "dereference did not load");
-            if (std::string_view(name) == filenames[0]) {
+            if (std::string_view(name) == FILENAMES[0]) {
                 // Mixed-format acceptance: independent reflected level and
                 // bookmark roots in a bounded text section followed by data.
                 CBookmark bookmark;
@@ -331,7 +331,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 require(copy->m_mutationRate == previous + 1, "redo failed");
             }
             auto game = new_game(name);
-            if (std::string_view(name) == filenames[0]) {
+            if (std::string_view(name) == FILENAMES[0]) {
                 // Baseline is an inline Level, the running Level is owned.
                 // Recovery must aggregate both instances of the same class.
                 auto future = encode(*game, format<CText>(), false, true);

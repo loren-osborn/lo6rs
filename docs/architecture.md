@@ -194,16 +194,16 @@ For enums whose labels are known at compile time, include
 `<lo6rs/static_enum.hpp>` and declare the immutable vocabulary explicitly:
 
 ```cpp
-enum class AnimationState { idle, walking };
-inline constexpr lo6rs::CStaticEnumLabels animation_labels(std::array{
-    LO6RS_ENUM_LABEL(AnimationState, idle, "Idle"),
-    LO6RS_ENUM_LABEL(AnimationState, walking, "Walking")
+enum class AnimationState { IDLE, WALKING };
+inline constexpr lo6rs::CStaticEnumLabels ANIMATION_LABELS(std::array{
+    lo6rs::CEnumLabel{AnimationState::IDLE, "idle", "Idle"},
+    lo6rs::CEnumLabel{AnimationState::WALKING, "walking", "Walking"}
 });
-static_assert(animation_labels.find("Walking", true) == AnimationState::walking);
+static_assert(ANIMATION_LABELS.find("Walking", true) == AnimationState::WALKING);
 ```
 
 Register the corresponding member using `LO6RS_PROPERTY(state, "Animation State",
-lo6rs::enum_type(animation_labels))`. The `consteval` constructor rejects empty
+lo6rs::enum_type(ANIMATION_LABELS))`. The `consteval` constructor rejects empty
 lists, empty names, duplicate enum values, and duplicate names in either naming
 domain. Declaration order is retained, including for non-contiguous enum values.
 The macro captures the unqualified enumerator name; `CEnumLabel` is also available

@@ -72,7 +72,7 @@ void test_rejected_advance() {
     auto game = fixture();
     const auto before = game->m_rng;
     rejects([&] { advance(*game, -1); });
-    rejects([&] { advance(*game, max_generation + 1); });
+    rejects([&] { advance(*game, MAX_GENERATION + 1); });
     require(game->m_generation == 0 && game->m_rng == before && game->m_creatures[0]->m_energy == 36,
             "invalid generation count mutated world");
     game->m_creatures[0]->m_x = 0;

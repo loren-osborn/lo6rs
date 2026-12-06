@@ -31,7 +31,7 @@ struct CTerrainSpec : CObject {
         }
         return *this;
     }
-    void set_type(int index) {
+    void setType(int index) {
         LO6RS_SET_RESOURCE(m_wallType, index);
     }
     LO6RS_DECLARE_CLASS(CTerrainSpec, CObject);
@@ -53,7 +53,7 @@ struct CLevelAsset {
     std::shared_ptr<const CLevel> m_pData;
 };
 struct CLevelTag {
-    using dependencies = CDependencies<CWallTag, CLivingTag>;
+    using Dependencies = CDependencies<CWallTag, CLivingTag>;
 };
 using Levels = StaticResourceList<CLevelAsset, CLevelTag>;
 Levels& levels();

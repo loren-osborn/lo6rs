@@ -13,7 +13,7 @@ bool founder_brood(CReproductiveGame& game, const CLevel& level, const Grid& ter
                    const std::shared_ptr<CReproductiveCreature>& parent, std::size_t& live) {
     const int count = 2 + random(game.m_rng, 5);
     const int budget = parent->m_energy / 2;
-    if (live + count > max_population || budget < count)
+    if (live + count > MAX_POPULATION || budget < count)
         return false;
     std::vector<int> positions;
     // Expand through available cells to distance two, never through a wall
@@ -49,7 +49,7 @@ bool founder_brood(CReproductiveGame& game, const CLevel& level, const Grid& ter
         auto child =
             std::dynamic_pointer_cast<CReproductiveCreature>(create(false, &parent->classInfo()));
         require(bool(child), "invalid reproductive creature factory");
-        child->set_type(parent->m_livingType.index());
+        child->setType(parent->m_livingType.index());
         child->m_id = game.m_nextId + i;
         child->m_x = positions[i] % level.m_width;
         child->m_y = positions[i] / level.m_width;

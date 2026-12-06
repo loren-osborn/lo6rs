@@ -23,7 +23,7 @@ bool clonal_birth(CGame& game, const CLevel& level, const Grid& terrain,
         const auto& child_class = parent.classInfo();
         auto child =
             create(h, &child_class == &CCreature::staticClassInfo() ? nullptr : &child_class);
-        child->set_type(parent.m_livingType.index());
+        child->setType(parent.m_livingType.index());
         require(game.m_nextId < std::numeric_limits<int>::max(), "creature ID exhausted");
         child->m_id = game.m_nextId++;
         child->m_x = x;
@@ -61,7 +61,7 @@ bool clonal_birth(CGame& game, const CLevel& level, const Grid& terrain,
                 // Force a different valid allele when mutation occurs.
                 allele = ((allele + 2 + random(game.m_rng, 2)) % 3) - 1;
             }
-            offspring.express_genome();
+            offspring.expressGenome();
         } else if (random(game.m_rng, 100) < level.m_mutationRate)
             child->m_thrift = random(game.m_rng, 3) - 1;
         game.m_creatures.push_back(child);

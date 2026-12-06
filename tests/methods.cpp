@@ -29,22 +29,22 @@ struct CActor : CObject {
         m_health -= amount;
         return m_health;
     }
-    int get_health() const {
+    int getHealth() const {
         return m_health;
     }
-    void set_target(CActor* a_ptr) {
+    void setTarget(CActor* a_ptr) {
         m_pTarget = a_ptr;
     }
-    CActor* get_target() const {
+    CActor* getTarget() const {
         return m_pTarget;
     }
     void increase(int& amount) {
         ++amount;
     }
-    const int& health_ref() const {
+    const int& healthRef() const {
         return m_health;
     }
-    const CActor* const_target() const {
+    const CActor* constTarget() const {
         return m_pTarget;
     }
     int see(const CActor& a) const {
@@ -53,7 +53,7 @@ struct CActor : CObject {
     CActor& self() {
         return *this;
     }
-    const CObject& root_ref() const {
+    const CObject& rootRef() const {
         return *this;
     }
     LO6RS_DECLARE_CLASS(CActor, CObject);
@@ -72,15 +72,15 @@ LO6RS_METHOD_NAMED("scale_float", "Scale Float",
                    static_cast<double (CActor::*)(double) const>(&CActor::scale),
                    float_type<double>(), float_type<double>());
 LO6RS_METHOD(damage, "Damage", integer_type<int>(), integer_type<int>(0, 100));
-LO6RS_METHOD(get_health, "Get Health", integer_type<int>());
-LO6RS_METHOD(set_target, "Set Target", void_type(), object_pointer_type<CActor>());
-LO6RS_METHOD(get_target, "Get Target", object_pointer_type<CActor>());
+LO6RS_METHOD_NAMED("get_health", "Get Health", &CActor::getHealth, integer_type<int>());
+LO6RS_METHOD_NAMED("set_target", "Set Target", &CActor::setTarget, void_type(), object_pointer_type<CActor>());
+LO6RS_METHOD_NAMED("get_target", "Get Target", &CActor::getTarget, object_pointer_type<CActor>());
 LO6RS_METHOD(increase, "Increase", void_type(), integer_type<int>());
-LO6RS_METHOD(health_ref, "Health Ref", integer_type<int>());
-LO6RS_METHOD(const_target, "Const Target", object_pointer_type<const CActor>());
+LO6RS_METHOD_NAMED("health_ref", "Health Ref", &CActor::healthRef, integer_type<int>());
+LO6RS_METHOD_NAMED("const_target", "Const Target", &CActor::constTarget, object_pointer_type<const CActor>());
 LO6RS_METHOD(see, "See", integer_type<int>(), object_type<CActor>());
 LO6RS_METHOD(self, "Self", object_type<CActor>());
-LO6RS_METHOD(root_ref, "Root Ref", object_type<CObject>());
+LO6RS_METHOD_NAMED("root_ref", "Root Ref", &CActor::rootRef, object_type<CObject>());
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS_NAMED(CHero, "Hero", "Hero")
 LO6RS_END_CLASS() LO6RS_BEGIN_CLASS_NAMED(COther, "Other", "Other") LO6RS_END_CLASS() int main() {

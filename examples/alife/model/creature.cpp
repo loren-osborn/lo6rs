@@ -6,23 +6,23 @@
 namespace alife {
 TypedType<std::uint16_t> creature_status_type() {
     static const auto type_ptr = bitfield_type<std::uint16_t>(
-        {{{"enabled", "Movement enabled"}, enabled_bit, 1, boolean_type(true)},
+        {{{"enabled", "Movement enabled"}, ENABLED_BIT, 1, boolean_type(true)},
          {{"behavior", "Behavior"},
-          behavior_bit,
+          BEHAVIOR_BIT,
           2,
           enum_type<Behavior>({{Behavior::NORMAL, {"normal", "Normal"}},
                                {Behavior::REST, {"rest", "Rest"}},
                                {Behavior::WANDER, {"wander", "Wander"}}},
                               Behavior::NORMAL)},
-         {{"modifier", "Metabolic modifier"}, modifier_bit, 3, integer_type<int>(-2, 2, 0)},
-         {{"drive", "Target drive"}, drive_bit, 2, integer_type<unsigned>(0, 3, 2)}});
+         {{"modifier", "Metabolic modifier"}, MODIFIER_BIT, 3, integer_type<int>(-2, 2, 0)},
+         {{"drive", "Target drive"}, DRIVE_BIT, 2, integer_type<unsigned>(0, 3, 2)}});
     return type_ptr;
 }
 TypedType<std::uint8_t> ecology_senses_type() {
     static const auto type_ptr = bitfield_type<std::uint8_t>(
-        {{{"color", "Color-sensitive hunting"}, color_bit, 1, boolean_type(true)},
-         {{"waypoint", "Seek waypoint"}, waypoint_bit, 1, boolean_type(true)},
-         {{"companion", "Follow companion"}, companion_bit, 1, boolean_type(true)}});
+        {{{"color", "Color-sensitive hunting"}, COLOR_BIT, 1, boolean_type(true)},
+         {{"waypoint", "Seek waypoint"}, WAYPOINT_BIT, 1, boolean_type(true)},
+         {{"companion", "Follow companion"}, COMPANION_BIT, 1, boolean_type(true)}});
     return type_ptr;
 }
 } // namespace alife

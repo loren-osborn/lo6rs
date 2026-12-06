@@ -60,7 +60,7 @@ protected:
     }
 
 public:
-    using native = T;
+    using Native = T;
     std::type_index nativeType() const noexcept override {
         return typeid(T);
     }
@@ -250,7 +250,7 @@ public:
 };
 template <> class CNativeType<void> final : public CType {
 public:
-    using native = void;
+    using Native = void;
     TypeKind kind() const noexcept override {
         return TypeKind::VOID_TYPE;
     }
@@ -318,7 +318,7 @@ template <class T> TypedType<T> canonical_type(TypedType<T> candidate) {
     return candidate;
 }
 template <class D, class... A> auto make_type(A&&... args) {
-    return canonical_type<typename D::native>(memory::make_shared<D>(std::forward<A>(args)...));
+    return canonical_type<typename D::Native>(memory::make_shared<D>(std::forward<A>(args)...));
 }
 template <class T> TypedType<T> value_type() {
     return make_type<CNativeType<T>>();

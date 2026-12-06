@@ -30,7 +30,7 @@ constexpr bool dependency_allowed = [] {
     else if constexpr (std::same_as<From, To>)
         return same_list_policy<From> != SameList::PROHIBITED;
     else
-        return contains_dependency<To>(typename From::dependencies{});
+        return contains_dependency<To>(typename From::Dependencies{});
 }();
 inline constexpr auto DELETED_REFCOUNT = std::numeric_limits<std::uint32_t>::max();
 inline constexpr std::int32_t NULL_RESOURCE_INDEX = -1;

@@ -78,7 +78,7 @@ void validate(const CLevel& level) {
         capacity += open(terrain, i);
     require(!level.m_title.empty() && level.m_seed != 0 && level.m_grazerStart >= 0 &&
                 level.m_hunterStart >= 0 && level.m_hunterStart <= level.m_hunterLimit &&
-                level.m_grazerStart + level.m_hunterStart <= std::min(capacity, max_population),
+                level.m_grazerStart + level.m_hunterStart <= std::min(capacity, MAX_POPULATION),
             "invalid initial population or level settings");
 }
 CBaseline baseline_from(const CLevel& level) {
@@ -91,7 +91,7 @@ CBaseline baseline_from(const CLevel& level) {
         if (auto wall = dynamic_cast<const CWall*>(t.get())) {
             record.m_kind = 0;
             record.m_parameter = wall->m_hp;
-            record.set_type(wall->m_wallType.index());
+            record.setType(wall->m_wallType.index());
         } else if (auto food = dynamic_cast<const CFood*>(t.get())) {
             record.m_kind = 1;
             record.m_parameter = food->m_nutrition;
@@ -115,7 +115,7 @@ std::shared_ptr<CLevel> materialize(const CBaseline& baseline) {
         if (record.m_kind == 0) {
             require(bool(record.m_wallType), "wall requires a prototype");
             auto wall = place<CWall>(*level, record.m_x, record.m_y);
-            wall->set_type(record.m_wallType.index());
+            wall->setType(record.m_wallType.index());
             wall->m_hp = record.m_parameter;
         } else {
             require(!record.m_wallType && record.m_parameter >= 1 && record.m_parameter <= 30,

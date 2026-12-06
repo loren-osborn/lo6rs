@@ -2,10 +2,10 @@
 using namespace lo6rs::resources;
 struct CB;
 struct CA {
-    using dependencies = CDependencies<CB>;
+    using Dependencies = CDependencies<CB>;
 };
 struct CB {
-    using dependencies = CDependencies<CA>;
+    using Dependencies = CDependencies<CA>;
 };
 int main() {
     StaticResourceList<int, CA> a({"a", "A"});

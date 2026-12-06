@@ -25,13 +25,13 @@ struct CActor : CObject {
     int damage(int n) {
         return m_health -= n;
     }
-    void target_actor(CActor* a_ptr) {
+    void targetActor(CActor* a_ptr) {
         m_pTarget = a_ptr;
     }
-    CActor* get_target() const {
+    CActor* getTarget() const {
         return m_pTarget;
     }
-    const CActor* const_target() const {
+    const CActor* constTarget() const {
         return m_pTarget;
     }
     int see(const CActor& a) const {
@@ -54,9 +54,9 @@ LO6RS_PROPERTY_NAMED(m_health, "health", "Health", integer_type<int>(0, 100));
 LO6RS_PROPERTY_NAMED(m_name, "name", "Name", string_type());
 LO6RS_PROPERTY_NAMED(m_pTarget, "target", "Target", object_pointer_type<CActor>());
 LO6RS_METHOD(damage, "Damage", integer_type<int>(), integer_type<int>(0, 100));
-LO6RS_METHOD(target_actor, "Target Actor", void_type(), object_pointer_type<CActor>());
-LO6RS_METHOD(get_target, "Get Target", object_pointer_type<CActor>());
-LO6RS_METHOD(const_target, "Const Target", object_pointer_type<const CActor>());
+LO6RS_METHOD_NAMED("target_actor", "Target Actor", &CActor::targetActor, void_type(), object_pointer_type<CActor>());
+LO6RS_METHOD_NAMED("get_target", "Get Target", &CActor::getTarget, object_pointer_type<CActor>());
+LO6RS_METHOD_NAMED("const_target", "Const Target", &CActor::constTarget, object_pointer_type<const CActor>());
 LO6RS_METHOD(see, "See", integer_type<int>(), object_type<CActor>());
 LO6RS_METHOD(self, "Self", object_type<CActor>());
 LO6RS_END_CLASS()

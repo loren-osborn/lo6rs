@@ -5,7 +5,7 @@ using namespace lo6rs::resources;
 using namespace lo6rs::localization;
 namespace example {
 struct CImageTag {
-    using dependencies = CDependencies<>;
+    using Dependencies = CDependencies<>;
 };
 using Images = StaticResourceList<std::string, CImageTag>;
 Images& images() {
@@ -13,10 +13,10 @@ Images& images() {
     return list;
 }
 struct CModelTag {
-    using dependencies = CDependencies<CImageTag>;
+    using Dependencies = CDependencies<CImageTag>;
 };
 struct CModel {
-    CResourceIndex<images, false, CModelTag> texture;
+    CResourceIndex<images, false, CModelTag> m_texture;
 };
 using Models = DynamicResourceList<CModel, CModelTag>;
 Models& models() {
@@ -25,40 +25,40 @@ Models& models() {
 }
 using ModelRef = CResourceIndex<models>;
 class CCharacter : public CObject {
-    ModelRef model;
-    CLocalizedString title{"Clown", "character name"};
+    ModelRef m_model;
+    CLocalizedString m_title{"Clown", "character name"};
     // Preflight here; after making changes, this callback must not throw.
-    void on_model_changing(const ModelRef&, int, int next) {
+    void onModelChanging(const ModelRef&, int, int next) {
         (void)models().itemName(next);
     }
 
 public:
-    void set_model(int index) {
-        LO6RS_SET_RESOURCE(model, index);
+    void setModel(int index) {
+        LO6RS_SET_RESOURCE_WITH_CALLBACK(m_model, index, onModelChanging);
     }
-    int model_index() const {
-        return model.index();
+    int modelIndex() const {
+        return m_model.index();
     }
     const std::string& texture() const {
-        return *model->texture;
+        return *m_model->m_texture;
     }
-    const CLocalizedString& display_name() const {
-        return title;
+    const CLocalizedString& displayName() const {
+        return m_title;
     }
     LO6RS_DECLARE_CLASS(CCharacter, CObject);
 };
 struct CLevel : CObject {
-    std::vector<std::shared_ptr<CCharacter>> characters;
+    std::vector<std::shared_ptr<CCharacter>> m_characters;
     LO6RS_DECLARE_CLASS(CLevel, CObject);
 };
 } // namespace example
-LO6RS_BEGIN_CLASS(example::CCharacter, "Character")
-LO6RS_RESOURCE_PROPERTY(model, "Model");
-LO6RS_PROPERTY(title, "Title", value_type<CLocalizedString>());
+LO6RS_BEGIN_CLASS_NAMED(example::CCharacter, "example::CCharacter", "Character")
+LO6RS_RESOURCE_PROPERTY_NAMED_WITH_CALLBACK(m_model, "model", "Model", onModelChanging);
+LO6RS_PROPERTY_NAMED(m_title, "title", "Title", value_type<CLocalizedString>());
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS_NAMED(example::CLevel, "example::Level", "Level")
-LO6RS_PROPERTY(
-    characters, "Characters",
+LO6RS_PROPERTY_NAMED(
+    m_characters, "characters", "Characters",
     sequence_type<std::shared_ptr<example::CCharacter>>(shared_object_type<example::CCharacter>()));
 LO6RS_END_CLASS()
 int main() {
@@ -80,8 +80,8 @@ int main() {
         {
             CLevel level;
             auto character_ptr = std::make_shared<CCharacter>();
-            level.characters = {character_ptr, character_ptr};
-            character_ptr->set_model(clown);
+            level.m_characters = {character_ptr, character_ptr};
+            character_ptr->setModel(clown);
             if (model.count(clown) != 1 || model.resident(clown) || image.resident(0))
                 return 1;
             std::stringstream stream;
@@ -89,12 +89,12 @@ int main() {
             std::cout << stream.str();
             auto graph = read_graph(stream, format<CText>());
             auto& restored = dynamic_cast<CLevel&>(graph.root());
-            if (restored.characters.size() != 2 ||
-                restored.characters[0] != restored.characters[1] || model.resident(clown))
+            if (restored.m_characters.size() != 2 ||
+                restored.m_characters[0] != restored.m_characters[1] || model.resident(clown))
                 return 2;
-            std::cout << "Translated display: " << translate(restored.characters[0]->display_name())
+            std::cout << "Translated display: " << translate(restored.m_characters[0]->displayName())
                       << '\n';
-            std::cout << "Demand-loaded texture: " << restored.characters[0]->texture() << '\n';
+            std::cout << "Demand-loaded texture: " << restored.m_characters[0]->texture() << '\n';
             if (!model.resident(clown) || !image.resident(0) || master.purge() != 0)
                 return 3;
         }

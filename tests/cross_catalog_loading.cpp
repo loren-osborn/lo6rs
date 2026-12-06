@@ -18,7 +18,7 @@ using namespace lo6rs::resources;
         CHECK(caught);                                                                             \
     } while (false)
 struct CLeafTag {
-    using dependencies = CDependencies<>;
+    using Dependencies = CDependencies<>;
 };
 using Leaves = DynamicResourceList<int, CLeafTag>;
 Leaves& leaves() {
@@ -26,7 +26,7 @@ Leaves& leaves() {
     return list;
 }
 struct CMidTag {
-    using dependencies = CDependencies<CLeafTag>;
+    using Dependencies = CDependencies<CLeafTag>;
 };
 using LeafRef = CResourceIndex<leaves, false, CMidTag>;
 struct CMid {
@@ -38,7 +38,7 @@ Mids& mids() {
     return list;
 }
 struct CRootTag {
-    using dependencies = CDependencies<CLeafTag, CMidTag>;
+    using Dependencies = CDependencies<CLeafTag, CMidTag>;
 };
 using MidRef = CResourceIndex<mids, false, CRootTag>;
 using Roots = DynamicResourceList<MidRef, CRootTag>;

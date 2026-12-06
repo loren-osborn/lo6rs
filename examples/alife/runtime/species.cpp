@@ -59,6 +59,6 @@ const CClassInfo& CScriptSpeciesHost::find(std::string_view name) const {
             return *cls;
     throw std::invalid_argument("species not declared by the supplied script");
 }
-CScriptSpeciesHost* script_species_host = nullptr;
+CScriptSpeciesHost* g_pScriptSpeciesHost = nullptr;
 #endif
 } // namespace alife

@@ -7,18 +7,18 @@
 #include "model/bookmark.hpp"
 
 namespace alife {
-CContext context(bool canonical, bool legacy_level) {
+CContext context(bool canonical_bool, bool legacy_level_bool) {
     CContext c;
-    if (legacy_level)
+    if (legacy_level_bool)
         c.select(CTerrainSpec::staticClassInfo(), "legacy");
     c.m_maxCollection = 8192;
     // Inline Text may discover a new creature through an ally map before the
     // population sequence reaches it. Budget for a path through all 140
     // creatures, plus container framing, without changing library defaults.
-    c.m_maxDepth = 8 * max_population + 32;
-    c.m_maxGraphBytes = max_save_bytes;
+    c.m_maxDepth = 8 * MAX_POPULATION + 32;
+    c.m_maxGraphBytes = MAX_SAVE_BYTES;
     c.m_objectIdentity =
-        canonical ? ObjectIdentityEncoding::SEQUENTIAL : ObjectIdentityEncoding::ADDRESS32;
+        canonical_bool ? ObjectIdentityEncoding::SEQUENTIAL : ObjectIdentityEncoding::ADDRESS32;
     if (g_pBehaviorHost)
         c.m_loadGraphClass = [](std::string_view name, const CFormat& f) {
             if (auto definition = behavior_definition(name, f.m_bHumanReadable))
@@ -26,7 +26,7 @@ CContext context(bool canonical, bool legacy_level) {
         };
     c.m_allowGraphClass = [](const CClassInfo& t) {
 #ifdef LO6RS_ALIFE_JS
-        if (script_species_host && script_species_host->allows(t))
+        if (g_pScriptSpeciesHost && g_pScriptSpeciesHost->allows(t))
             return true;
 #endif
         if (g_pBehaviorHost && dynamic_cast<const CRuntimeDefinedClass*>(&t) &&

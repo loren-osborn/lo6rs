@@ -25,11 +25,11 @@ std::shared_ptr<CGame> new_game(std::string_view name, std::optional<std::uint32
         const bool h = i >= level.m_grazerStart;
         const int role_index = h ? i - level.m_grazerStart : i;
         const auto* runtime = g_pBehaviorHost && role_index % 2 == 1
-                                  ? &g_pBehaviorHost->ensure(behavior_definitions[h ? 1 : 0])
+                                  ? &g_pBehaviorHost->ensure(BEHAVIOR_DEFINITIONS[h ? 1 : 0])
                                   : nullptr;
         auto c = create(h, runtime);
         if (i < level.m_grazerStart && i % 5 == 0)
-            c->set_type(living_types().findCanonicalId("scout"));
+            c->setType(living_types().findCanonicalId("scout"));
         auto index = random(game->m_rng, static_cast<int>(free.size()));
         int position = free[index];
         free[index] = free.back();

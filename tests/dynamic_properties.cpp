@@ -26,16 +26,16 @@ LO6RS_BEGIN_CLASS_NAMED(CLeaf, "Leaf", "Leaf")
 LO6RS_PROPERTY_NAMED(m_n, "n", "N", integer_type<int>());
 LO6RS_END_CLASS()
 struct CRoot : CObject {
-    static inline int live = 0;
+    static inline int sm_live = 0;
     CRoot() {
-        ++live;
+        ++sm_live;
     }
     CRoot(const CRoot& other) : CObject(other), m_pBroad(other.m_pBroad), m_pChild(other.m_pChild) {
-        ++live;
+        ++sm_live;
     }
     CRoot& operator=(const CRoot&) = default;
     ~CRoot() override {
-        --live;
+        --sm_live;
     }
     std::shared_ptr<CObject> m_pBroad;
     std::shared_ptr<CLeaf> m_pChild;
@@ -119,9 +119,9 @@ int main() {
         CHECK(ed.undo() && r.dynamicProperty("Count").m_value.get<int>() == 5);
         THROWS(ed.reset("Missing"));
         {
-            editor::CSession readOnly;
-            readOnly.select(std::as_const(r));
-            THROWS(readOnly.reset("Count"));
+            editor::CSession read_only;
+            read_only.select(std::as_const(r));
+            THROWS(read_only.reset("Count"));
             CHECK(r.dynamicProperty("Count").m_value.get<int>() == 5);
         }
         CHECK(!r.genericData());
@@ -160,8 +160,8 @@ int main() {
         r.renameDynamicProperty("Extra", "Renamed");
         THROWS(stale.boxed());
         r.renameDynamicProperty("Renamed", "Extra");
-        auto readOnly = reflected_property(CObjectView(static_cast<const CRoot&>(r)), "Count");
-        THROWS(readOnly.assign(2));
+        auto read_only = reflected_property(CObjectView(static_cast<const CRoot&>(r)), "Count");
+        THROWS(read_only.assign(2));
         THROWS(with_generic_added(r, "Count", "9", &format<CText>()));
         r.m_pChild = std::make_shared<CLeaf>();
         r.m_pChild->m_n = 7;
@@ -255,14 +255,14 @@ int main() {
             b_ptr->eraseDynamicProperty("Next");
             a_ptr.reset();
             b_ptr.reset();
-            auto prior = CRoot::live;
+            auto prior = CRoot::sm_live;
             auto cycle_bytes = out.str();
             auto end = cycle_bytes.find_last_not_of(" \t\r\n");
             CHECK(end != std::string::npos && cycle_bytes[end] == '}');
             cycle_bytes.erase(end);
             std::istringstream truncated_cycle(cycle_bytes);
             THROWS(read_graph(truncated_cycle, format<CText>()));
-            CHECK(CRoot::live == prior);
+            CHECK(CRoot::sm_live == prior);
         }
         std::cout << "intentional dynamic properties: pass\n";
     } catch (const std::exception& e) {

@@ -69,7 +69,7 @@ void play(CGame& game) {
                 if (op == "step") {
                     std::string n;
                     cmd >> n;
-                    advance(game, number(n, 0, max_generation));
+                    advance(game, number(n, 0, MAX_GENERATION));
                     display(*game.m_pLevel, &game);
                 } else if (op == "bookmark") {
                     std::string xs, ys, path, extra;

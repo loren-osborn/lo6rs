@@ -17,7 +17,7 @@ struct CPoint {
     float m_x{}, m_y{};
 };
 struct CTextureTag {
-    using dependencies = lo6rs::resources::CDependencies<>;
+    using Dependencies = lo6rs::resources::CDependencies<>;
 };
 using Textures = lo6rs::resources::StaticResourceList<std::string, CTextureTag>;
 Textures& textures() {
@@ -25,7 +25,7 @@ Textures& textures() {
     return list;
 }
 struct CModelTag {
-    using dependencies = lo6rs::resources::CDependencies<CTextureTag>;
+    using Dependencies = lo6rs::resources::CDependencies<CTextureTag>;
 };
 using TextureRef = lo6rs::resources::CResourceIndex<textures, false, CModelTag>;
 struct CModel {

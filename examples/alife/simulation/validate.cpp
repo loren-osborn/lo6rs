@@ -53,8 +53,8 @@ void validate(const CGame& game) {
         require(births < game.m_nextId && reproductive->m_strategyMutations <= births,
                 "invalid reproductive counters");
     }
-    require(game.m_rng != 0 && game.m_generation >= 0 && game.m_generation <= max_generation &&
-                game.m_nextId > 0 && game.m_creatures.size() <= max_population,
+    require(game.m_rng != 0 && game.m_generation >= 0 && game.m_generation <= MAX_GENERATION &&
+                game.m_nextId > 0 && game.m_creatures.size() <= MAX_POPULATION,
             "invalid game settings");
     std::unordered_set<int> ids, positions;
     auto tracked = game.m_pTracked.lock();

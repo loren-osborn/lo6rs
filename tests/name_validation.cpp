@@ -18,7 +18,7 @@ template <class F> void rejects(F action) {
     throw std::runtime_error("expected invalid_argument");
 }
 struct CTag {
-    using dependencies = CDependencies<>;
+    using Dependencies = CDependencies<>;
 };
 struct CTestObject : CObject {
     int number = 0;

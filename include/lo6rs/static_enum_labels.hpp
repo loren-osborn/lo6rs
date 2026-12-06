@@ -12,7 +12,7 @@ namespace lo6rs {
 template <class E>
     requires std::is_enum_v<E>
 struct CEnumLabel {
-    E value;
+    E m_value;
     std::string_view m_programmatic, m_human;
 };
 
@@ -30,7 +30,7 @@ public:
                 throw "empty static enum name";
             for (std::size_t j = 0; j < i; ++j) {
                 const auto& b = m_entries[j];
-                if (a.value == b.value || a.m_programmatic == b.m_programmatic || a.m_human == b.m_human)
+                if (a.m_value == b.m_value || a.m_programmatic == b.m_programmatic || a.m_human == b.m_human)
                     throw "duplicate static enum label";
             }
         }
@@ -50,12 +50,12 @@ public:
     constexpr std::optional<E> find(std::string_view name, bool human_bool = false) const noexcept {
         for (auto& e : m_entries)
             if ((human_bool ? e.m_human : e.m_programmatic) == name)
-                return e.value;
+                return e.m_value;
         return std::nullopt;
     }
     constexpr std::optional<std::string_view> name(E value, bool human_bool = false) const noexcept {
         for (auto& e : m_entries)
-            if (e.value == value)
+            if (e.m_value == value)
                 return human_bool ? e.m_human : e.m_programmatic;
         return std::nullopt;
     }

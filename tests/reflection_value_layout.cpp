@@ -17,17 +17,17 @@ template <class Action> void rejects(Action action, const char* message_ptr) {
     throw std::runtime_error(message_ptr);
 }
 class CInvalidLayout final : public CNativeType<int> {
-    std::size_t size_, alignment_;
+    std::size_t m_size, m_alignment;
     bool m_bOwned;
 
 public:
     CInvalidLayout(std::size_t size, std::size_t alignment, bool owned_bool)
-        : size_(size), alignment_(alignment), m_bOwned(owned_bool) {}
+        : m_size(size), m_alignment(alignment), m_bOwned(owned_bool) {}
     std::size_t size() const noexcept override {
-        return size_;
+        return m_size;
     }
     std::size_t alignment() const noexcept override {
-        return alignment_;
+        return m_alignment;
     }
     bool supportsOwnedValue() const noexcept override {
         return m_bOwned;

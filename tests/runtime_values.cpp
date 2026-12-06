@@ -30,22 +30,22 @@ template <class E, class F> void rejects(F f) {
     throw std::runtime_error("expected rejection");
 }
 struct alignas(128) CTracked {
-    static inline int live = 0;
+    static inline int sm_live = 0;
     static inline bool sm_bFail = false;
     int m_value = 3;
     // Make the intentionally over-aligned test object's padding explicit.
     std::byte m_padding[128 - sizeof(int)]{};
     CTracked() {
-        ++live;
+        ++sm_live;
     }
     CTracked(const CTracked& r) : m_value(r.m_value) {
         if (sm_bFail)
             throw std::runtime_error("copy failure");
-        ++live;
+        ++sm_live;
     }
     CTracked& operator=(const CTracked&) = default;
     ~CTracked() {
-        --live;
+        --sm_live;
     }
 };
 // Isolate compiler/STL exception paths from LO6RS's type-erased storage.
@@ -55,28 +55,28 @@ static int native_probe() {
         {
             CTracked sample;
             std::any boxed(sample);
-            CHECK(CTracked::live == 2);
+            CHECK(CTracked::sm_live == 2);
             CTracked::sm_bFail = true;
             std::cerr << "native probe: throwing aligned new\n";
             rejects<std::runtime_error>([&] { auto copy_ptr = std::make_unique<CTracked>(sample); });
-            CHECK(CTracked::live == 2);
+            CHECK(CTracked::sm_live == 2);
             std::cerr << "native probe: throwing std::any construction\n";
             rejects<std::runtime_error>([&] { std::any copy(std::as_const(sample)); });
-            CHECK(CTracked::live == 2);
+            CHECK(CTracked::sm_live == 2);
             std::cerr << "native probe: throwing std::any copy\n";
             rejects<std::runtime_error>([&] { std::any copy(boxed); });
-            CHECK(CTracked::live == 2);
+            CHECK(CTracked::sm_live == 2);
             std::cerr << "native probe: throwing placement construction\n";
             alignas(CTracked) std::byte storage[sizeof(CTracked)];
             rejects<std::runtime_error>([&] {
                 auto* copy_ptr = std::construct_at(reinterpret_cast<CTracked*>(storage), sample);
                 std::destroy_at(copy_ptr);
             });
-            CHECK(CTracked::live == 2);
+            CHECK(CTracked::sm_live == 2);
             CTracked::sm_bFail = false;
             std::cerr << "native probe: destroying original objects\n";
         }
-        CHECK(CTracked::live == 0);
+        CHECK(CTracked::sm_live == 0);
         std::cout << "native probe PASS" << std::endl;
         return 0;
     } catch (const std::exception& e) {
@@ -91,11 +91,11 @@ struct CNoDefault {
 };
 // Copying an owned value should require just one native copy.
 struct CCopyCounted {
-    static inline int copies = 0;
+    static inline int sm_copies = 0;
     int m_number = 0;
     explicit CCopyCounted(int n) : m_number(n) {}
     CCopyCounted(const CCopyCounted& other) : m_number(other.m_number) {
-        ++copies;
+        ++sm_copies;
     }
     CCopyCounted& operator=(const CCopyCounted&) = default;
 };
@@ -158,13 +158,13 @@ static int run() {
         CHECK(explicit_value.get<CNoDefault>().m_number == 18);
         auto counted_ptr = make_type<CNativeType<CCopyCounted>>();
         CRuntimeValue original(counted_ptr, CCopyCounted(24));
-        CCopyCounted::copies = 0;
+        CCopyCounted::sm_copies = 0;
         CRuntimeValue duplicate(original);
-        CHECK(CCopyCounted::copies == 1 && duplicate.get<CCopyCounted>().m_number == 24);
+        CHECK(CCopyCounted::sm_copies == 1 && duplicate.get<CCopyCounted>().m_number == 24);
         CHECK(duplicate.address() != original.address());
-        CCopyCounted::copies = 0;
+        CCopyCounted::sm_copies = 0;
         duplicate = original;
-        CHECK(CCopyCounted::copies == 1 && duplicate.get<CCopyCounted>().m_number == 24);
+        CHECK(CCopyCounted::sm_copies == 1 && duplicate.get<CCopyCounted>().m_number == 24);
         auto custom_ptr = memory::make_shared<CCustomCopyDescriptor>();
         CRuntimeValue custom_original(custom_ptr, CCopyCounted(42));
         CRuntimeValue custom_copy(custom_original);
@@ -184,10 +184,10 @@ static int run() {
         before = probe::outstanding();
         {
             CRuntimeValue a(tracked_ptr);
-            CHECK(CTracked::live == 1);
+            CHECK(CTracked::sm_live == 1);
             CHECK(reinterpret_cast<std::uintptr_t>(a.address()) % alignof(CTracked) == 0);
             CRuntimeValue b(a);
-            CHECK(CTracked::live == 2);
+            CHECK(CTracked::sm_live == 2);
             // Explicit boxed assignment and independent owned copies both preserve the old value.
             CTracked sample;
             memory::any boxed(sample);
@@ -195,16 +195,16 @@ static int run() {
             std::cerr << "runtime values: expect copy failure during value copy\n";
             CTracked::sm_bFail = true;
             rejects<std::runtime_error>([&] { b = a; });
-            CHECK(CTracked::live == 4 && b.get<CTracked>().m_value == 3);
+            CHECK(CTracked::sm_live == 4 && b.get<CTracked>().m_value == 3);
             CHECK(probe::outstanding() == count);
             std::cerr << "runtime values: expect failure during owned construction\n";
             rejects<std::runtime_error>([&] { b.assign(boxed); });
-            CHECK(CTracked::live == 4 && b.get<CTracked>().m_value == 3);
+            CHECK(CTracked::sm_live == 4 && b.get<CTracked>().m_value == 3);
             CHECK(probe::outstanding() == count);
             CTracked::sm_bFail = false;
             std::cerr << "runtime values: destroying over-aligned values\n";
         }
-        CHECK(CTracked::live == 0 && probe::outstanding() == before);
+        CHECK(CTracked::sm_live == 0 && probe::outstanding() == before);
         std::cerr << "runtime values: graph population rollback\n";
         // Warm the lazy descriptors before checking the population rollback.
         (void)CUnknownObject::staticClassInfo();

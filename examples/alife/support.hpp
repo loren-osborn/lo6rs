@@ -10,9 +10,9 @@
 
 namespace alife {
 namespace fs = std::filesystem;
-inline constexpr int max_population = 140;
-inline constexpr int max_generation = 1000000;
-inline constexpr std::size_t max_save_bytes = 8u << 20;
+inline constexpr int MAX_POPULATION = 140;
+inline constexpr int MAX_GENERATION = 1000000;
+inline constexpr std::size_t MAX_SAVE_BYTES = 8u << 20;
 
 inline void require(bool condition_bool, std::string_view message) {
     if (!condition_bool)

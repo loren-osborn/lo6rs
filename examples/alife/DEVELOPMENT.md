@@ -116,7 +116,7 @@ Do not reorder random draws, population traversal, donation map traversal or
 birth placement when reorganizing the kernel. `Game::rng` is the complete
 random state; `simulation/random.cpp` deliberately avoids implementation-defined
 standard distributions. Ordinary newborns use the parent's logical class
-factory; virtual movement permission is a native call to `permits_movement`.
+factory; virtual movement permission is a native call to `permitsMovement()`.
 The simulation does not know which optional engine supplies that method. It
 also does not open files, select codecs, register script definitions or own
 editor history. Temporary occupancy, fertility and population counters are

@@ -18,7 +18,7 @@ using namespace lo6rs::resources;
         CHECK(caught_bool);                                                                             \
     } while (false)
 struct CModelsTag {
-    using dependencies = CDependencies<>;
+    using Dependencies = CDependencies<>;
 };
 using Models = StaticResourceList<int, CModelsTag>;
 Models& models() {
@@ -27,8 +27,8 @@ Models& models() {
 }
 using Ref = CResourceIndex<models>;
 class CCharacter : public CObject {
-    Ref model;
-    void on_model_changing(const Ref& r, int old, int next) {
+    Ref m_model;
+    void onModelChanging(const Ref& r, int old, int next) {
         CHECK(r.index() == old);
         if (m_bReject)
             throw std::runtime_error("invalid animation");
@@ -40,15 +40,15 @@ public:
     int m_last = -1, m_calls = 0;
     bool m_bReject = false;
     void set(int i) {
-        LO6RS_SET_RESOURCE(model, i);
+        LO6RS_SET_RESOURCE_WITH_CALLBACK(m_model, i, onModelChanging);
     }
     int index() const {
-        return model.index();
+        return m_model.index();
     }
     LO6RS_DECLARE_CLASS(CCharacter, CObject);
 };
 LO6RS_BEGIN_CLASS_NAMED(CCharacter, "Character", "Character")
-LO6RS_RESOURCE_PROPERTY(model, "Model");
+LO6RS_RESOURCE_PROPERTY_NAMED_WITH_CALLBACK(m_model, "model", "Model", onModelChanging);
 LO6RS_END_CLASS()
 int main() {
     try {

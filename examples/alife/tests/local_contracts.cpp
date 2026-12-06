@@ -38,8 +38,8 @@ void test_local_contracts() {
     require(ordinary_context.m_objectIdentity == ObjectIdentityEncoding::ADDRESS32 &&
                 canonical_context.m_objectIdentity == ObjectIdentityEncoding::SEQUENTIAL &&
                 ordinary_context.m_maxCollection == 8192 &&
-                ordinary_context.m_maxDepth == 8 * max_population + 32 &&
-                ordinary_context.m_maxGraphBytes == max_save_bytes &&
+                ordinary_context.m_maxDepth == 8 * MAX_POPULATION + 32 &&
+                ordinary_context.m_maxGraphBytes == MAX_SAVE_BYTES &&
                 ordinary_context.m_allowGraphClass(CGame::staticClassInfo()) &&
                 !ordinary_context.m_allowGraphClass(CArchiveAliasProbe::staticClassInfo()),
             "document identity, limits or class authorization changed");
@@ -128,7 +128,7 @@ void test_local_contracts() {
         });
         {
             CCreature creature;
-            creature.set_type(temporary);
+            creature.setType(temporary);
             require(!catalog.resident(temporary) && catalog.count(temporary) == 1,
                     "temporary prototype eagerly loaded");
             require(creature.m_livingType->m_metabolism == 3, "temporary prototype value");
@@ -160,14 +160,14 @@ void test_local_contracts() {
                 "same-name prototype did not reinstate its original slot");
         {
             CCreature creature;
-            creature.set_type(reinstated);
+            creature.setType(reinstated);
             require(creature.m_livingType->m_metabolism == 7, "reinstated prototype loader");
         }
         catalog.erase(reinstated);
     }
     {
         CCreature c;
-        require(c.movement_enabled() && c.behavior() == Behavior::NORMAL && c.modifier() == 0 &&
+        require(c.movementEnabled() && c.behavior() == Behavior::NORMAL && c.modifier() == 0 &&
                     c.drive() == 2,
                 "semantic status defaults mismatch");
         scripting::CSession script;
@@ -188,7 +188,7 @@ void test_local_contracts() {
         script.setBitfield(token, "status", "drive", 3.0);
         require(c.drive() == 3, "script packed edit failed");
         edit.reset("status");
-        require(c.movement_enabled() && c.behavior() == Behavior::NORMAL && c.modifier() == 0 &&
+        require(c.movementEnabled() && c.behavior() == Behavior::NORMAL && c.modifier() == 0 &&
                     c.drive() == 2,
                 "packed reset failed");
     }

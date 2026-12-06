@@ -9,7 +9,7 @@ void test_learned_trails() {
     auto game = trail_demo();
     auto& founder = *game->m_creatures.front();
     founder.addDynamicProperty("Trail response", "trail-response", 0);
-    founder.m_status &= static_cast<std::uint16_t>(~(1u << enabled_bit));
+    founder.m_status &= static_cast<std::uint16_t>(~(1u << ENABLED_BIT));
     founder.m_energy = 40; // fertile stationary founder can reproduce
     const auto original = encode(*game, format<CBinary>(), false, true);
     for (auto f : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {

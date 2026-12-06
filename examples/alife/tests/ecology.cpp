@@ -132,7 +132,7 @@ void test_ecology() {
         a.m_pCompanion = &b;
         // Actual metabolism: the grazer inside the polygon receives extra food.
         for (auto& c : world->m_creatures)
-            c->m_status &= ~(1u << enabled_bit);
+            c->m_status &= ~(1u << ENABLED_BIT);
         const int energy_a = a.m_energy, energy_b = b.m_energy;
         advance(*world, 1);
         require(a.m_energy - energy_a == region.m_bonus && b.m_energy == energy_b,
@@ -153,7 +153,7 @@ void test_ecology() {
         auto& parent = dynamic_cast<CEcologicalCreature&>(*breeding->m_creatures.front());
         parent.m_energy = 40;
         for (auto& c : breeding->m_creatures)
-            c->m_status &= ~(1u << enabled_bit);
+            c->m_status &= ~(1u << ENABLED_BIT);
         advance(*breeding, 1);
         require(breeding->m_creatures.size() == 4, "ecological creature did not reproduce");
         auto& child = dynamic_cast<CEcologicalCreature&>(*breeding->m_creatures.back());

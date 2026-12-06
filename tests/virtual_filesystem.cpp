@@ -19,7 +19,7 @@ using namespace lo6rs::resources;
         CHECK(caught);                                                                             \
     } while (false)
 struct CTag {
-    using dependencies = CDependencies<>;
+    using Dependencies = CDependencies<>;
 };
 class CMemoryFilesystem final : public CVirtualFilesystem {
 public:

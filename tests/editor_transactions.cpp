@@ -18,27 +18,27 @@ using namespace lo6rs::editor;
         CHECK(caught_bool);                                                                             \
     } while (false)
 struct CTestNode : CObject {
-    int x = 1;
-    std::vector<int> values{2, 3};
+    int m_x = 1;
+    std::vector<int> m_values{2, 3};
     LO6RS_DECLARE_CLASS(CTestNode, CObject);
 };
-LO6RS_BEGIN_CLASS_NAMED(CTestNode, "Node", "Transaction Node") LO6RS_PROPERTY(x, "X", integer_type<int>(0, 10));
-LO6RS_PROPERTY(values, "Values", sequence_type<int>(integer_type<int>(0, 10)));
+LO6RS_BEGIN_CLASS_NAMED(CTestNode, "Node", "Transaction Node") LO6RS_PROPERTY_NAMED(m_x, "x", "X", integer_type<int>(0, 10));
+LO6RS_PROPERTY_NAMED(m_values, "values", "Values", sequence_type<int>(integer_type<int>(0, 10)));
 LO6RS_END_CLASS()
 struct CControlled : CObject {
-    int value = 1;
+    int m_value = 1;
     bool m_bBlock = false;
     CSession* m_pReenter = nullptr;
     LO6RS_DECLARE_CLASS(CControlled, CObject);
 };
 LO6RS_BEGIN_CLASS_NAMED(CControlled, "Controlled", "Controlled")
-builder_ptr->addManagedProperty(CName{"value", "Value"}, &CControlled::value, integer_type<int>(0, 10),
+builder_ptr->addManagedProperty(CName{"value", "Value"}, &CControlled::m_value, integer_type<int>(0, 10),
                               [](CControlled& owner, const int& next) {
-                                  if (next != owner.value && owner.m_bBlock)
+                                  if (next != owner.m_value && owner.m_bBlock)
                                       throw std::runtime_error("blocked");
                                   if (next == 7 && owner.m_pReenter)
                                       owner.m_pReenter->clearHistory();
-                                  owner.value = next;
+                                  owner.m_value = next;
                               });
 LO6RS_END_CLASS()
 // An editor can discard successful edits while still rolling back a failed
@@ -48,16 +48,16 @@ static void without_history() {
     CSession edit(HistoryRetention::DISCARD);
     edit.select(a);
     edit.edit("x", 2);
-    CHECK(a.x == 2 && !edit.undo() && !edit.redo());
+    CHECK(a.m_x == 2 && !edit.undo() && !edit.redo());
     THROWS(edit.edit("x", 11));
-    CHECK(a.x == 2);
+    CHECK(a.m_x == 2);
     edit.transaction([&](CSession& e) {
         e.edit("x", 3);
         e.edit("x", 4);
         e.select(b);
         e.insertElement("values", 1, 8);
     });
-    CHECK(a.x == 4 && b.values == std::vector<int>({2, 8, 3}));
+    CHECK(a.m_x == 4 && b.m_values == std::vector<int>({2, 8, 3}));
     CHECK(!edit.undo() && !edit.redo());
     bool reached_failure_bool = false;
     THROWS(edit.transaction([&](CSession& e) {
@@ -72,7 +72,7 @@ static void without_history() {
         e.edit("x", 11);
     }));
     CHECK(reached_failure_bool);
-    CHECK(a.x == 4 && b.values == std::vector<int>({2, 8, 3}));
+    CHECK(a.m_x == 4 && b.m_values == std::vector<int>({2, 8, 3}));
     CHECK(!b.genericData() && !edit.undo() && !edit.redo());
     edit.transaction([&](CSession& e) {
         e.addGenericText("Future", "42");
@@ -88,10 +88,10 @@ static void without_history() {
     edit.select(controlled);
     controlled.m_pReenter = &edit;
     THROWS(edit.edit("value", 7));
-    CHECK(controlled.value == 1);
+    CHECK(controlled.m_value == 1);
     controlled.m_pReenter = nullptr;
     edit.edit("value", 7);
-    CHECK(controlled.value == 7 && !edit.undo());
+    CHECK(controlled.m_value == 7 && !edit.undo());
 }
 int main() {
     try {
@@ -100,15 +100,15 @@ int main() {
         CSession s;
         s.select(a);
         s.edit("x", 2);
-        CHECK(s.undo() && a.x == 1);
+        CHECK(s.undo() && a.m_x == 1);
         THROWS(s.transaction([&](CSession& e) {
             e.edit("x", 3);
             e.select(b);
             e.insertElement("values", 1, 5);
             e.edit("x", 11);
         }));
-        CHECK(a.x == 1 && b.x == 1 && b.values == std::vector<int>({2, 3}));
-        CHECK(s.redo() && a.x == 2);
+        CHECK(a.m_x == 1 && b.m_x == 1 && b.m_values == std::vector<int>({2, 3}));
+        CHECK(s.redo() && a.m_x == 2);
         s.transaction([&](CSession& e) {
             e.select(a);
             e.edit("x", 4);
@@ -116,27 +116,27 @@ int main() {
             e.select(b);
             e.insertElement("values", 0, 6);
         });
-        CHECK(a.x == 5 && b.values == std::vector<int>({6, 2, 3}));
-        CHECK(s.undo() && a.x == 2 && b.values == std::vector<int>({2, 3}));
-        CHECK(s.redo() && a.x == 5 && b.values == std::vector<int>({6, 2, 3}));
+        CHECK(a.m_x == 5 && b.m_values == std::vector<int>({6, 2, 3}));
+        CHECK(s.undo() && a.m_x == 2 && b.m_values == std::vector<int>({2, 3}));
+        CHECK(s.redo() && a.m_x == 5 && b.m_values == std::vector<int>({6, 2, 3}));
         CHECK(s.undo());
-        CHECK(s.undo() && a.x == 1);
+        CHECK(s.undo() && a.m_x == 1);
         CHECK(!s.undo());
-        CHECK(s.redo() && a.x == 2);
+        CHECK(s.redo() && a.m_x == 2);
         s.transaction([](CSession&) {});
-        CHECK(s.redo() && a.x == 5);
+        CHECK(s.redo() && a.m_x == 5);
         THROWS(s.transaction([&](CSession& e) {
             e.select(a);
             e.edit("x", 9);
             e.transaction([](CSession&) {});
         }));
-        CHECK(a.x == 5);
+        CHECK(a.m_x == 5);
         THROWS(s.transaction([&](CSession& e) {
             e.select(a);
             e.edit("x", 8);
             e.undo();
         }));
-        CHECK(a.x == 5);
+        CHECK(a.m_x == 5);
         auto dying_ptr = std::make_unique<CTestNode>();
         s.transaction([&](CSession& e) {
             e.select(a);
@@ -146,7 +146,7 @@ int main() {
         });
         dying_ptr.reset();
         THROWS(s.undo());
-        CHECK(a.x == 7);
+        CHECK(a.m_x == 7);
         // Generic values and native fields participate in the same history entry.
         CTestNode g;
         serialization::CContext c;
@@ -159,9 +159,9 @@ int main() {
             e.edit("x", 9);
             e.editGenericText("Future", "99");
         });
-        CHECK(g.x == 9 && g.genericProperties()[0].m_value.render() == "99");
-        CHECK(other.undo() && g.x == 1 && g.genericProperties()[0].m_value.render() == "42");
-        CHECK(other.redo() && g.x == 9 && g.genericProperties()[0].m_value.render() == "99");
+        CHECK(g.m_x == 9 && g.genericProperties()[0].m_value.render() == "99");
+        CHECK(other.undo() && g.m_x == 1 && g.genericProperties()[0].m_value.render() == "42");
+        CHECK(other.redo() && g.m_x == 9 && g.genericProperties()[0].m_value.render() == "99");
         // A failing history replay must restore actual pre-replay values, not
         // necessarily the recorded values (native code may have changed them).
         CControlled first, second;
@@ -173,23 +173,23 @@ int main() {
             e.edit("value", 6);
         });
         first.m_bBlock = true;
-        second.value = 9;
+        second.m_value = 9;
         THROWS(replay.undo());
-        CHECK(first.value == 5 && second.value == 9);
+        CHECK(first.m_value == 5 && second.m_value == 9);
         first.m_bBlock = false;
-        CHECK(replay.undo() && first.value == 1 && second.value == 1);
+        CHECK(replay.undo() && first.m_value == 1 && second.m_value == 1);
         second.m_bBlock = true;
         THROWS(replay.redo());
-        CHECK(first.value == 1 && second.value == 1);
+        CHECK(first.m_value == 1 && second.m_value == 1);
         second.m_bBlock = false;
-        CHECK(replay.redo() && first.value == 5 && second.value == 6);
+        CHECK(replay.redo() && first.m_value == 5 && second.m_value == 6);
         // A native setter must not invalidate history while the editor applies it.
         replay.select(first);
         first.m_pReenter = &replay;
         THROWS(replay.edit("value", 7));
-        CHECK(first.value == 5);
+        CHECK(first.m_value == 5);
         first.m_pReenter = nullptr;
-        CHECK(replay.undo() && first.value == 1 && second.value == 1);
+        CHECK(replay.undo() && first.m_value == 1 && second.m_value == 1);
         std::cout << "editor transactions PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

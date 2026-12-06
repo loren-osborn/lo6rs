@@ -21,7 +21,7 @@ using namespace lo6rs::resources;
     } while (false)
 
 struct CTextureTag {
-    using dependencies = CDependencies<>;
+    using Dependencies = CDependencies<>;
 };
 using Textures = StaticResourceList<int, CTextureTag>;
 Textures& textures() {
@@ -29,7 +29,7 @@ Textures& textures() {
     return list;
 }
 struct CModelTag {
-    using dependencies = CDependencies<CTextureTag>;
+    using Dependencies = CDependencies<CTextureTag>;
 };
 using TextureRef = CResourceIndex<textures, false, CModelTag>;
 struct CModel {

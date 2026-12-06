@@ -6,7 +6,7 @@
 using namespace lo6rs;
 using namespace lo6rs::resources;
 struct CTag {
-    using dependencies = CDependencies<>;
+    using Dependencies = CDependencies<>;
     static constexpr auto SAME_LIST = SameList::CYCLIC;
 };
 struct CPayload;

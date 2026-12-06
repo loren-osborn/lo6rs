@@ -58,7 +58,7 @@ void advance_experiment(CEvolutionExperiment& experiment, int generations) {
     validate_experiment(experiment);
     // Validate all generation bounds before changing any branch.
     for (const auto& [name, world] : experiment.m_worlds)
-        require(generations >= 0 && generations <= max_generation - world->m_generation,
+        require(generations >= 0 && generations <= MAX_GENERATION - world->m_generation,
                 "invalid experiment generation count");
     for (auto& [name, world] : experiment.m_worlds)
         advance(*world, generations);

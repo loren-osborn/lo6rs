@@ -16,7 +16,7 @@ struct CSetResourceResult {
 /// Assignment is deliberately mediated by the owner-aware setter.
 template <auto Accessor, bool Nullable = false, class OwnerTag = void> class CResourceIndex {
     using List = std::remove_reference_t<decltype(Accessor())>;
-    static_assert(dependency_allowed<OwnerTag, typename List::tag>,
+    static_assert(dependency_allowed<OwnerTag, typename List::TagType>,
                   "undeclared resource list dependency");
     std::int32_t m_index = NULL_RESOURCE_INDEX;
     static void retain(std::int32_t i) {
@@ -43,7 +43,7 @@ template <auto Accessor, bool Nullable = false, class OwnerTag = void> class CRe
 public:
     static constexpr bool NULLABLE = Nullable;
     static constexpr auto ACCESSOR = Accessor;
-    using tag = typename List::tag;
+    using TagType = typename List::TagType;
     CResourceIndex() : CResourceIndex(Nullable ? NULL_RESOURCE_INDEX : 0) {}
     explicit CResourceIndex(std::int32_t i) {
         retain(i);

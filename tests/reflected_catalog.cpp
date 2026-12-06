@@ -18,7 +18,7 @@ using namespace lo6rs::resources;
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
 struct CTag {
-    using dependencies = CDependencies<>;
+    using Dependencies = CDependencies<>;
     static constexpr auto SAME_LIST = SameList::CYCLIC;
 };
 struct CTestNode;
@@ -56,7 +56,7 @@ Catalog& catalog() {
     return c;
 }
 struct CForeignTag {
-    using dependencies = CDependencies<>;
+    using Dependencies = CDependencies<>;
 };
 using Foreign = DynamicResourceList<int, CForeignTag>;
 Foreign& foreign() {
@@ -72,10 +72,10 @@ LO6RS_BEGIN_CLASS_NAMED(CUnchecked, "Unchecked", "Unchecked")
 LO6RS_PROPERTY(links, "Links", sequence_type<ForeignRef>(resource_index_type<ForeignRef>()));
 LO6RS_END_CLASS()
 struct COwnerTag {
-    using dependencies = CDependencies<>;
+    using Dependencies = CDependencies<>;
 };
 struct CAllowedTag {
-    using dependencies = CDependencies<CForeignTag>;
+    using Dependencies = CDependencies<CForeignTag>;
 };
 static void dependency_publication() {
     auto& f = foreign();

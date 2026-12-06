@@ -2012,3 +2012,46 @@ acceptance tests, ALife acceptance, reflection, editor transactions, graph,
 formats, metadata and static enums. All fifteen naming-guard and policy-sync
 regression tests passed. Pinned formatting and generated API references
 remain unqualified locally.
+
+### Wider naming cleanup and compiler audit
+
+The next tranche migrated the remaining sampled ALife methods and constants,
+resource trait aliases (`Dependencies`, `TagType`, `PayloadType`, `IndexType`),
+reflection aliases, enum-label members, compile-time format probes, demo model
+fields and reflected test methods. Explicit class, property and method
+registration names retain the previous persistent and script-facing keys.
+The catalog example's `example::CCharacter` name was already used before the
+naming migration; retain it explicitly.
+
+Managed resource assignment formerly derived its optional callback name by
+pasting the native member token. The new explicit callback registration and
+setter forms decouple native member and method spelling from the persistent
+property name and require the callback to be callable. The original optional
+callback form remains supported and is exercised by its compatibility fixture.
+The missing-callback negative compilation contract and the existing resource
+callback rejection/retention tests passed.
+
+The 46 selected Clang regression and consumer-contract entries passed with no
+failures or skips, including ALife, demo/scene round trips, configured binary,
+reflection, editor transactions, resource properties and the independent
+source and installed-package consumers. Node, Duktape and ncurses passed
+strict syntax checks (Duktape and ncurses used their Debian ABI declarations).
+Qt, ImGui and other absent SDK configurations are not qualified by this run.
+
+The new optional read-only libclang auditor consumes a CMake compilation
+database and checks canonical pointer and Boolean types, scopes, constants,
+methods/free functions, namespaces and aliases. It reports parse failures
+explicitly. Pure rule tests run in CI; its live compiler integration test
+passed locally. A broader audit selected 46 distinct compile commands; all
+parsed successfully. The raw inventory contained 176 candidates, four of
+which were constructor templates misclassified as methods. The auditor now
+recognizes this case (covered by the live regression), leaving a filtered
+inventory of 172 candidates: 106 in tests, 37 in library headers, 26 in
+examples and three in benchmarks. These include standard-required names,
+legacy callback compatibility and macro aliases that need individual review.
+Because the sample and audit rules were widened, this is not directly
+comparable with the preceding 98-entry inventory. This is not a complete
+repository conformance result; optional adapters and additional build profiles,
+handwritten documentation, the original wire-name baseline, the full final
+regression suite and coverage comparison, pinned formatting and generated
+API documentation still require qualification.

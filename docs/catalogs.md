@@ -25,14 +25,14 @@ Include `<lo6rs/catalogs.hpp>` (or `<lo6rs/lo6rs.hpp>`). Declare a tag per catal
 ```cpp
 using namespace lo6rs;
 using namespace lo6rs::resources;
-struct ImagesTag { using dependencies = CDependencies<>; };
-using Images = StaticResourceList<CImage, ImagesTag>;
+struct CImagesTag { using Dependencies = CDependencies<>; };
+using Images = StaticResourceList<CImage, CImagesTag>;
 Images& images() { static Images result({"images", "Images"}); return result; }
-struct ModelsTag { using dependencies = CDependencies<ImagesTag>; };
-using Models = DynamicResourceList<Model, ModelsTag>;
+struct CModelsTag { using Dependencies = CDependencies<CImagesTag>; };
+using Models = DynamicResourceList<CModel, CModelsTag>;
 ```
 
-`CImage` and `Model` are application types. Prefer `appendNamed(name, loader)` for ordinary asset names, including exact paths; the loader returns `std::unique_ptr<Payload>`. `findCanonicalId(name)` performs exact, non-loading lookup. `seal()` fixes a static catalog's membership. Dynamic catalogs support append and `erase(index)` if the entry is unreferenced, not loading and not permanently resident. Filesystem discovery and physical location are application policies.
+`CImage` and `CModel` are application types. Prefer `appendNamed(name, loader)` for ordinary asset names, including exact paths; the loader returns `std::unique_ptr<Payload>`. `findCanonicalId(name)` performs exact, non-loading lookup. `seal()` fixes a static catalog's membership. Dynamic catalogs support append and `erase(index)` if the entry is unreferenced, not loading and not permanently resident. Filesystem discovery and physical location are application policies.
 
 A canonical name is permanently associated with its index within the catalog. Deletion leaves the reserved refcount tombstone and hides the entry from live lookup and iteration. Re-registering the same canonical name restores that index, with zero references, a new loader and no resident payload. A different name always receives a new index. Failed reinstatement preserves the tombstone. `extent()` includes tombstones; `size()` does not. `ids()` and range iteration visit live indices in the ordering policy, not payloads or physical storage order. The default compares canonical names lexically as unsigned bytes; custom strict weak orderings can be supplied. A rename creates a different named resource and explicitly migrates references. No persisted index manifest is required.
 
@@ -84,21 +84,25 @@ The normal reference is `CResourceIndex<images, Nullable, OwnerTag>`: a typed in
 ```cpp
 using ModelRef = CResourceIndex<models>;
 class CCharacter : public CObject {
-    ModelRef model;
-    void on_model_changing(const ModelRef& previous, int old_id, int next_id) {
+    ModelRef m_model;
+    void onModelChanging(const ModelRef& previous, int old_id, int next_id) {
         // Preflight all fallible checks first. Then reconcile animation state.
         // The callback can access this, the old property and both indices.
     }
 public:
-    void change_model(int next) { LO6RS_SET_RESOURCE(model, next); }
+    void changeModel(int next) {
+        LO6RS_SET_RESOURCE_WITH_CALLBACK(m_model, next, onModelChanging);
+    }
     LO6RS_DECLARE_CLASS(CCharacter, CObject);
 };
 LO6RS_BEGIN_CLASS(CCharacter, "Character")
-    LO6RS_RESOURCE_PROPERTY(model, "Model");
+    LO6RS_RESOURCE_PROPERTY_NAMED_WITH_CALLBACK(m_model, "model", "Model", onModelChanging);
 LO6RS_END_CLASS()
 ```
 
-`LO6RS_TRY_SET_RESOURCE(member, next)` returns `{index, success, error}` where `error` is the original `std::exception_ptr`; the throwing macro calls the same operation and rethrows it. Identical values are a no-op. The operation preflights indices/counts, retains the new value without loading, invokes the optional `on_<member>_changing(const Ref&, int old, int next)` callback while the old value is still present, then releases the old reference and commits the new index. On rejected preflight, the original reference is retained and the temporary new reference released. Arbitrary callback side effects are **not** rolled back. Callbacks must finish fallible checks before making changes and must not manipulate the same retention counters behind the setter's back. Reentrant changes to the same reference are rejected. The reflection property binds the same owner-aware operation; native, editor, deserialization and undo use it. Generic rollback can call setters again; callback authors must account for that. Undo snapshots are real retained values, and they may keep otherwise unused resources retained until history is cleared or the editor is destroyed.
+`LO6RS_TRY_SET_RESOURCE_WITH_CALLBACK(member, next, callback)` (or the historical `LO6RS_TRY_SET_RESOURCE(member, next)`) returns a `CSetResourceResult` containing `m_index`, `m_bSuccess`, and `m_error` where `m_error` is the original `std::exception_ptr`; the throwing macro calls the same operation and rethrows it. Identical values are a no-op. The operation preflights indices/counts, retains the new value without loading, invokes the explicitly selected callback (or the optional historical `on_<member>_changing(const Ref&, int old, int next)` callback) while the old value is still present, then releases the old reference and commits the new index. On rejected preflight, the original reference is retained and the temporary new reference released. Arbitrary callback side effects are **not** rolled back. Callbacks must finish fallible checks before making changes and must not manipulate the same retention counters behind the setter's back. Reentrant changes to the same reference are rejected. The reflection property binds the same owner-aware operation; native, editor, deserialization and undo use it. Generic rollback can call setters again; callback authors must account for that. Undo snapshots are real retained values, and they may keep otherwise unused resources retained until history is cleared or the editor is destroyed.
+
+An explicitly selected callback must be callable with the old reference and both indices; a missing or incompatible callback fails compilation. Prefer the explicit callback macros for new code so that `m_` member naming and lowerCamelCase methods do not depend on token-pasted identifiers. The explicit persistent name in the reflected macro preserves existing serialized keys. The historical optional callback form remains supported for compatibility.
 
 Array, vector and optional descriptors compose with `resource_index_type<Ref>()`. The nested values do not have owner-specific callbacks; edit the owning property via a custom editor or setter if application-specific reconciliation is necessary. Native vector operations that require element assignment, such as `erase`, cannot be applied directly to nonassignable `CResourceIndex` elements; construct a replacement collection and swap, or use generic collection editing. All such serialization uses resource names, not process pointers or unstable numeric slots, in the format's canonical name convention.
 

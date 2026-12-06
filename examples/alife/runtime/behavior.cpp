@@ -9,13 +9,13 @@
 
 namespace alife {
 const CBehaviorDefinition* behavior_definition(std::string_view name, bool human_bool) {
-    for (const auto& definition : behavior_definitions)
+    for (const auto& definition : BEHAVIOR_DEFINITIONS)
         if (name == (human_bool ? definition.m_pHuman : definition.m_pProgrammatic))
             return &definition;
     return nullptr;
 }
 CBehaviorHost::Declarations::CallableResolver
-CBehaviorHost::native_resolver(const std::shared_ptr<scripting::CSession>& session) {
+CBehaviorHost::nativeResolver(const std::shared_ptr<scripting::CSession>& session) {
     using namespace scripting;
     return [weak_ptr = std::weak_ptr(session)](std::string_view name) -> CSession::Callable {
         require(name == "hunt" || name == "graze", "unknown behavior callable");
@@ -32,7 +32,7 @@ CBehaviorHost::native_resolver(const std::shared_ptr<scripting::CSession>& sessi
 CBehaviorHost::Declarations::CallableResolver
 CBehaviorHost::resolver(bool javascript_bool, const std::shared_ptr<scripting::CSession>& session) {
     if (!javascript_bool)
-        return native_resolver(session);
+        return nativeResolver(session);
 #ifdef LO6RS_ALIFE_JS
     return javascript_behavior_resolver(session);
 #else

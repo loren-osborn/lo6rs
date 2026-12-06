@@ -20,38 +20,38 @@ using namespace lo6rs;
         CHECK(caught_bool);                                                                             \
     } while (false)
 enum class Mode : int { IDLE = 4, PATROL = -3, ATTACK = 20 };
-inline constexpr CStaticEnumLabels labels(std::array{CEnumLabel{Mode::PATROL, "patrol", "On Patrol"},
+inline constexpr CStaticEnumLabels LABELS(std::array{CEnumLabel{Mode::PATROL, "patrol", "On Patrol"},
                                                     CEnumLabel{Mode::IDLE, "idle", "Idle"},
                                                     CEnumLabel{Mode::ATTACK, "attack", "Attack"}});
-static_assert(labels.size() == 3 && labels.entries()[0].value == Mode::PATROL);
-static_assert(labels.find("idle") == Mode::IDLE && labels.find("On Patrol", true) == Mode::PATROL);
-static_assert(!labels.find("missing") && labels.name(Mode::ATTACK, true) == "Attack");
-static_assert(!labels.name(static_cast<Mode>(0)));
+static_assert(LABELS.size() == 3 && LABELS.entries()[0].m_value == Mode::PATROL);
+static_assert(LABELS.find("idle") == Mode::IDLE && LABELS.find("On Patrol", true) == Mode::PATROL);
+static_assert(!LABELS.find("missing") && LABELS.name(Mode::ATTACK, true) == "Attack");
+static_assert(!LABELS.name(static_cast<Mode>(0)));
 enum class RevisedMode : int { IDLE = 20, PATROL = 4, ATTACK = -3 };
 struct CActor : CObject {
-    Mode mode = Mode::IDLE;
+    Mode m_mode = Mode::IDLE;
     LO6RS_DECLARE_CLASS(CActor, CObject);
 };
-LO6RS_BEGIN_CLASS_NAMED(CActor, "Actor", "Static Enum Actor") LO6RS_PROPERTY(mode, "Mode", enum_type(labels));
+LO6RS_BEGIN_CLASS_NAMED(CActor, "Actor", "Static Enum Actor") LO6RS_PROPERTY_NAMED(m_mode, "mode", "Mode", enum_type(LABELS));
 LO6RS_END_CLASS()
 int main() {
     try {
-        auto type_ptr = enum_type(labels);
-        CHECK(type_ptr == enum_type(labels));
+        auto type_ptr = enum_type(LABELS);
+        CHECK(type_ptr == enum_type(LABELS));
         CHECK(type_ptr->choices()[0].m_programmatic == "patrol" && type_ptr->choices()[1].m_human == "Idle");
         CActor a;
         editor::CSession edit;
         edit.select(a);
         edit.editText("mode", "\"On Patrol\"");
-        CHECK(a.mode == Mode::PATROL && edit.undo() && a.mode == Mode::IDLE);
+        CHECK(a.m_mode == Mode::PATROL && edit.undo() && a.m_mode == Mode::IDLE);
         THROWS(edit.editText("mode", "\"patrol\""));
-        a.mode = Mode::ATTACK;
+        a.m_mode = Mode::ATTACK;
         for (auto f_ptr : serialization::formats()) {
             std::stringstream out;
             serialization::write_object(out, a, *f_ptr);
             CActor b;
             serialization::read_object(out, b, *f_ptr);
-            CHECK(b.mode == a.mode);
+            CHECK(b.m_mode == a.m_mode);
             if (f_ptr->m_bHumanReadable)
                 CHECK(out.str().find("Attack") != std::string::npos);
         }
@@ -80,7 +80,7 @@ int main() {
             THROWS(revised_ptr->readDefault(invalid, *f_ptr, {}));
         }
         THROWS(edit.edit("mode", static_cast<Mode>(0)));
-        CHECK(a.mode == Mode::ATTACK);
+        CHECK(a.m_mode == Mode::ATTACK);
         std::cout << "static enum PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

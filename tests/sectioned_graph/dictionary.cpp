@@ -1,7 +1,7 @@
 #include "fixture.hpp"
 
 struct CAssetTag {
-    using dependencies = resources::CDependencies<>;
+    using Dependencies = resources::CDependencies<>;
 };
 using AssetCatalog = resources::DynamicResourceList<int, CAssetTag>;
 static AssetCatalog* active_catalog = nullptr;

@@ -8,17 +8,17 @@ void test_prototypes() {
     CLevel level;
     auto a = place<CWall>(level, 1, 1);
     auto b = place<CWall>(level, 2, 1);
-    a->set_type(wall_types().findCanonicalId("brittle"));
-    b->set_type(a->m_wallType.index());
+    a->setType(wall_types().findCanonicalId("brittle"));
+    b->setType(a->m_wallType.index());
     a->m_hp = 1;
     b->m_hp = b->m_wallType->m_maxHp;
     require(&a->m_wallType.get() == &b->m_wallType.get() && a->m_hp != b->m_hp,
             "wall prototype sharing or instance HP lost");
     auto gate = place<CWall>(level, 3, 1);
-    gate->set_type(wall_types().findCanonicalId("gate"));
+    gate->setType(wall_types().findCanonicalId("gate"));
     gate->m_hp = gate->m_wallType->m_maxHp;
     auto c = create(false), d = create(false);
-    d->set_type(living_types().findCanonicalId("scout"));
+    d->setType(living_types().findCanonicalId("scout"));
     require(!gate->permits(c->m_livingType) && gate->permits(d->m_livingType), "typed wall passage");
     auto another = create(false);
     c->m_energy = 14;
@@ -37,14 +37,14 @@ void test_prototypes() {
                     continue;
                 auto barrier = place<CWall>(corridor, x, y);
                 if (x == 3 && y == 3) {
-                    barrier->set_type(wall_types().findCanonicalId("gate"));
+                    barrier->setType(wall_types().findCanonicalId("gate"));
                     barrier->m_hp = barrier->m_wallType->m_maxHp;
                 }
             }
         CGame simulation;
         auto creature = create(false);
         if (scout)
-            creature->set_type(living_types().findCanonicalId("scout"));
+            creature->setType(living_types().findCanonicalId("scout"));
         creature->m_id = simulation.m_nextId++;
         creature->m_x = 2;
         creature->m_y = 3;
@@ -62,7 +62,7 @@ void test_prototypes() {
     game.m_pLevel->m_title = "test";
     game.m_pLevel->m_grazerStart = game.m_pLevel->m_hunterStart = 0;
     auto wall = place<CWall>(*game.m_pLevel, 2, 1);
-    wall->set_type(wall_types().findCanonicalId("brittle"));
+    wall->setType(wall_types().findCanonicalId("brittle"));
     wall->m_hp = 1;
     game.m_pLandmark = wall;
     game.m_baseline = *clone_level(*game.m_pLevel);

@@ -45,10 +45,10 @@ LO6RS_BEGIN_CLASS_NAMED(alife::CLevelSettings, "alife::LevelSettings", "ALife le
 LO6RS_PROPERTY_NAMED(m_title, "title", "Title", string_type());
 LO6RS_PROPERTY_NAMED(m_width, "width", "Width", integer_type<int>(8, 64));
 LO6RS_PROPERTY_NAMED(m_height, "height", "Height", integer_type<int>(8, 64));
-LO6RS_PROPERTY_NAMED(m_grazerStart, "grazer_start", "Initial grazers", integer_type<int>(0, alife::max_population));
-LO6RS_PROPERTY_NAMED(m_hunterStart, "hunter_start", "Initial hunters", integer_type<int>(0, alife::max_population));
+LO6RS_PROPERTY_NAMED(m_grazerStart, "grazer_start", "Initial grazers", integer_type<int>(0, alife::MAX_POPULATION));
+LO6RS_PROPERTY_NAMED(m_hunterStart, "hunter_start", "Initial hunters", integer_type<int>(0, alife::MAX_POPULATION));
 LO6RS_PROPERTY_NAMED(m_hunterLimit, "hunter_limit", "Hunter population limit",
-               integer_type<int>(0, alife::max_population));
+               integer_type<int>(0, alife::MAX_POPULATION));
 LO6RS_PROPERTY_NAMED(m_ambientFood, "ambient_food", "Ambient food", integer_type<int>(0, 8));
 LO6RS_PROPERTY_NAMED(m_preyReward, "prey_reward", "Prey energy", integer_type<int>(1, 50));
 LO6RS_PROPERTY_NAMED(m_mutationRate, "mutation_rate", "Mutation percent", integer_type<int>(0, 100));
@@ -91,7 +91,7 @@ LO6RS_PRESENTED_PROPERTY_NAMED(m_x, "x", "X", PropertyPresentation::HIDDEN, inte
 LO6RS_PRESENTED_PROPERTY_NAMED(m_y, "y", "Y", PropertyPresentation::HIDDEN, integer_type<int>(0, 63));
 LO6RS_PROPERTY_NAMED(m_energy, "energy", "Energy", integer_type<int>(1, 100, 20));
 LO6RS_PRESENTED_PROPERTY_NAMED(m_age, "age", "Age", PropertyPresentation::NON_EDITABLE,
-                         integer_type<int>(0, alife::max_generation));
+                         integer_type<int>(0, alife::MAX_GENERATION));
 LO6RS_PROPERTY_NAMED(m_thrift, "thrift", "Thrift", integer_type<int>(-1, 1));
 LO6RS_RESOURCE_PROPERTY_NAMED(m_livingType, "living_type", "Living type");
 LO6RS_PROPERTY_NAMED(m_pCreatureTarget, "creature_target", "Creature target", weak_object_type<alife::CCreature>());
@@ -171,7 +171,7 @@ LO6RS_BEGIN_CLASS_NAMED(alife::CGame, "alife::Game", "ALife save")
 LO6RS_PROPERTY_NAMED(m_baseline, "baseline", "Original level", object_type<alife::CLevel>());
 LO6RS_PROPERTY_NAMED(m_pLevel, "level", "Level", shared_object_type<alife::CLevel>(false));
 LO6RS_PROPERTY_NAMED(m_pLandmark, "landmark", "Landmark", shared_object_type<alife::CTerrain>());
-LO6RS_PROPERTY_NAMED(m_generation, "generation", "Generation", integer_type<int>(0, alife::max_generation));
+LO6RS_PROPERTY_NAMED(m_generation, "generation", "Generation", integer_type<int>(0, alife::MAX_GENERATION));
 LO6RS_PROPERTY_NAMED(m_nextId, "next_id", "Next ID", integer_type<int>(1));
 LO6RS_PROPERTY_NAMED(m_rng, "rng", "Random state", integer_type<std::uint32_t>(1));
 LO6RS_PROPERTY_NAMED(m_creatures, "creatures", "Creatures",

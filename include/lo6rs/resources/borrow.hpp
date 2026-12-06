@@ -10,7 +10,7 @@ namespace lo6rs::resources {
 /// A short-lived external retain for safe payload access across explicit purge.
 /// The catalog remains the sole payload owner and must outlive the borrow.
 template <class List> class CResourceBorrow {
-    using Payload = typename List::payload_type;
+    using Payload = typename List::PayloadType;
     List* m_pList = nullptr;
     std::int32_t m_index = NULL_RESOURCE_INDEX;
     Payload* m_pPayload = nullptr;

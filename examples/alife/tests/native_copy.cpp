@@ -25,7 +25,7 @@ void test_native_object_copy() {
     const auto b = wall_types().count(brittle);
     {
         auto source = memory::make_shared<CCreature>();
-        source->set_type(grazer);
+        source->setType(grazer);
         source->m_id = 7;
         source->m_x = 3;
         source->m_y = 4;
@@ -49,7 +49,7 @@ void test_native_object_copy() {
                     living_types().count(grazer) == g + 2,
                 "copy identity or retention failed");
         auto destination = memory::make_shared<CCreature>();
-        destination->set_type(hunter);
+        destination->setType(hunter);
         CObjectView destination_view(*destination);
         std::weak_ptr<CCreature> observer = destination;
         *destination = *source;
@@ -95,12 +95,12 @@ void test_native_object_copy() {
     }
     {
         CWall source;
-        source.set_type(brittle);
+        source.setType(brittle);
         source.m_x = 2;
         source.m_y = 3;
         source.m_hp = 1;
         CWall copy(source), destination;
-        destination.set_type(stone);
+        destination.setType(stone);
         CObjectView view(destination);
         destination = source;
         require(view.alive() && copy.m_wallType.index() == brittle &&
@@ -138,7 +138,7 @@ void test_native_object_copy() {
         CGame source;
         source.m_baseline.m_title = "Original";
         auto original_wall = memory::make_shared<CWall>();
-        original_wall->set_type(brittle);
+        original_wall->setType(brittle);
         source.m_baseline.m_terrain.push_back(original_wall);
         source.m_pLevel = memory::make_shared<CLevel>();
         source.m_pLandmark = memory::make_shared<CWall>();
@@ -147,7 +147,7 @@ void test_native_object_copy() {
         source.m_pTracked = source.m_creatures.front();
         CGame copy(source), destination;
         destination.m_baseline.m_terrain.push_back(memory::make_shared<CWall>());
-        static_cast<CWall&>(*destination.m_baseline.m_terrain.front()).set_type(stone);
+        static_cast<CWall&>(*destination.m_baseline.m_terrain.front()).setType(stone);
         destination = source;
         require(copy.m_baseline.m_terrain.front() == original_wall &&
                     destination.m_baseline.m_terrain.front() == original_wall &&

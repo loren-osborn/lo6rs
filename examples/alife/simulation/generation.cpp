@@ -35,13 +35,13 @@ void step(CGame& game, const CLevel& level, const Grid& terrain) {
             continue;
         bool h = hunter(*c);
         if (auto genetic = dynamic_cast<CGeneticCreature*>(c.get()))
-            genetic->express_genome();
+            genetic->expressGenome();
         choose_targets(*c, game, level);
         int old = cell(level, c->m_x, c->m_y), best = old, best_score = -10000;
         int rotation = random(game.m_rng, 5);
         bool attacked = false;
         const bool can_move =
-            c->movement_enabled() && c->behavior() != Behavior::REST && c->permits_movement();
+            c->movementEnabled() && c->behavior() != Behavior::REST && c->permitsMovement();
         for (int j = 0; j < 5; ++j) {
             int d = (j + rotation) % 5, x = c->m_x + dx[d], y = c->m_y + dy[d];
             if (d && !can_move)
@@ -146,7 +146,7 @@ void step(CGame& game, const CLevel& level, const Grid& terrain) {
         }
         if (dynamic_cast<CReproductiveCreature*>(c.get()))
             continue; // handled once, after all existing creatures have moved
-        if (c->m_energy < c->m_livingType->m_reproduction || live >= max_population ||
+        if (c->m_energy < c->m_livingType->m_reproduction || live >= MAX_POPULATION ||
             (h && hunters >= level.m_hunterLimit))
             continue;
         if (clonal_birth(game, level, terrain, occupied, *c, h)) {
@@ -166,7 +166,7 @@ void step(CGame& game, const CLevel& level, const Grid& terrain) {
 }
 void advance(CGame& game, int count) {
     validate(game);
-    require(count >= 0 && count <= max_generation - game.m_generation, "invalid generation count");
+    require(count >= 0 && count <= MAX_GENERATION - game.m_generation, "invalid generation count");
     auto& level = *game.m_pLevel;
     for (int i = 0; i < count; ++i) {
         step(game, level, grid(level));

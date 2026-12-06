@@ -28,6 +28,6 @@ public:
     bool allows(const CClassInfo& cls) const;
     const CClassInfo& find(std::string_view name) const;
 };
-extern CScriptSpeciesHost* script_species_host;
+extern CScriptSpeciesHost* g_pScriptSpeciesHost;
 #endif
 } // namespace alife
