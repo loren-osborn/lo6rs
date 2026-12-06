@@ -222,8 +222,12 @@ three scripting engines and ALife cross-language replay. The neutral bridge
 also passed an independent GCC installed-header regression and an installed-
 header Clang ASan/UBSan regression. Duktape used the explicit Debian ABI mode;
 Lua used the actual 5.4.7 runtime with temporary local declarations, not
-shipped SDK headers. Full compiler/SDK CI, coverage comparison and
-generated-reference qualification remain external checks. The older `CValue`
+shipped SDK headers. The supplied successful CI run at `57383e4` subsequently
+qualified all nine compiler/SDK lanes (including actual Lua, PhysicsFS, Qt and
+ImGui SDKs where selected), the instrumented GCC coverage workload, formatting,
+generated references and coverage publication. All registered ILCPL tests
+passed. This closes initial Phase D; strict-warning CI is a new maintenance
+check, not an unfinished invocation feature. The older `CValue`
 protocol still carries double numbers, arrays and LO6RS-specific resource and
 object tokens; it does not expose every neutral ILCPL value (for example exact
 numeric width metadata, arbitrary native references, or callable handles as

@@ -2473,3 +2473,52 @@ for local/branch navigation rather than suppress diagnostics or duplicate the
 guides. Homebrew's Lua 5.4 formula deprecation requires future SDK policy
 review, not an unverified version upgrade. Pinned clang-format/Doxygen are
 unavailable here; generated API reference trees remain unchanged.
+
+
+## Initial ILCPL integration qualification and strict compiler warnings (2026-12-06)
+
+The supplied green CI archive `logs_128763414762.zip` contains all nine
+compiler/SDK lanes, GCC Debug coverage, badge publication, pinned formatting
+and generated-reference jobs for `57383e4`. The supplied development base
+`ca74f64` differs only by the ILCPL logo. The four SDK-required/coverage
+profiles contain no skipped tests, and every registered ILCPL test passed.
+The green run qualifies the initial Phase D integration described in
+[the integration contract](ilcpl-integration.md); standalone binding and
+advanced value-transport work remain separately deferred. It is not a claim
+that every Phase C feature is implemented.
+
+The original green run has zero compiler warnings in all GCC and Linux/Apple
+Clang lanes, including coverage. Both MSVC jobs each contain 34 D9025 driver
+warnings: two conflicting `/EH` switches per no-runtime variant. The private
+ILCPL developer build now extracts inherited `/EH` and `/GR` switches in its
+own directory scope, retains them on ordinary targets, and chooses disabled
+runtime flags only for the no-runtime variants. The cache and downstream
+usage requirements are unchanged. Both projects default their new strict
+warning options to OFF; all ten compiler/coverage lanes opt in. Existing
+warning levels are unchanged. The supplemental compiler-log gate rejects the
+original two MSVC job logs and accepts all eight other compiler/coverage
+job logs. Negative build contracts reject compiler warnings as well as
+checking their intended errors; deliberate warning probes are isolated.
+The 40 Doxygen README-link diagnostics and the two dependency/toolchain
+deprecations (Homebrew Lua, Node publication action) remain separate from
+the compiler gate. GCC's long-double ABI note remains informational.
+
+Local strict verification: GCC 14.2 Debug, 630 parent/embedded compile
+commands and 39 standalone ILCPL commands all contain `-Werror`. Default
+standalone ILCPL omits it in all 37 core test compile commands. All 41
+standalone tests passed (including Node, no-runtime and isolated consumers),
+the six selected parent integration/classification tests passed, and all 29
+negative-compilation/link tests and the installed LO6RS consumer passed.
+Compiler-policy probes passed on GCC Debug/Release and Linux Clang Release;
+81 Python CI utility tests passed, two environment-dependent cases skipped.
+The initial source-consumer attempt exceeded the local memory limit when
+Ninja ran multiple C++ compilations, not because of a compiler warning.
+The source-consumer retry with `CMAKE_BUILD_PARALLEL_LEVEL=1` passed in
+199.24 seconds, including both independent application configurations and the
+no-unwanted-installation check. This was a local resource constraint; CI
+already bounds nested builds to two parallel jobs. The native MSVC driver
+repair and complete strict compiler/SDK matrix need the next GitHub Actions
+run for final confirmation. No C++ production source or generated reference
+page changed in this maintenance slice; pinned clang-format and Doxygen are
+not available in the local environment. The uppercase ILCPL directory was
+left in place so relocation can be an independent change after strict green.

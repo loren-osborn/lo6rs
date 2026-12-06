@@ -13,11 +13,13 @@ It is currently developed in the LO6RS repository as an in-tree component,
 not a separately distributed dependency. ILCPL does not depend on LO6RS or
 its type system, allocation utilities, reflection, or serialization facilities.
 
-**Status:** Phase B complete for initial native invocation; Phase C in progress.
-Native handles, explicit base conversions, member functions, constructors, reverse calls, registered enum
-signatures and the initial Node/V8 binding are implemented. Lua, Duktape and
-advanced native object semantics remain outstanding. Existing LO6RS invocation
-continues to use its existing implementation until migration.
+**Status:** Initial native invocation (Phase B) and LO6RS integration (Phase D)
+are complete. Native handles, explicit base conversions, member functions,
+constructors, reverse calls, registered enum signatures and the initial Node/V8
+binding are implemented. Independent Lua and Duktape reference bindings and
+advanced native object semantics remain Phase C work; LO6RS already exercises
+all three engines through its application adapters. See the roadmap for the
+precise qualification boundary.
 
 The coverage badge reports line and non-throw branch-record percentages from
 ILCPL's own source coverage in the parent GCC Debug job. Click it to download
@@ -56,11 +58,17 @@ CTest's `BUILD_TESTING` option. Standalone tests include an isolated CMake
 build-contract test. The nested test compiles representative targets and
 checks full test registration without rebuilding the entire unit suite twice.
 Set `ILCPL_BUILD_CONTRACT_TESTS=OFF` for a fast unit-only run.
+Use `-DILCPL_WARNINGS_AS_ERRORS=ON` for the strict CI warning policy (`/WX`
+on MSVC, `-Werror` on GCC/Clang). The default is `OFF`; the option applies
+only to project-owned development targets, including the isolated test builds,
+not to consumers of `ilcpl::core`. The compiler-policy contract tests actual
+fatal and nonfatal diagnostics and both runtime configurations.
 
 The root `CMakeLists.txt` defines the independent core and its installation
 contract; `cmake/tests.cmake` owns native and independent build tests,
-`cmake/node.cmake` owns the optional Node binding, and `cmake/developer.cmake`
-owns maintenance commands. These files are included in the ILCPL directory
+`cmake/node.cmake` owns the optional Node binding, `cmake/compiler-policy.cmake`
+owns private compiler switches, and `cmake/developer.cmake` owns maintenance
+commands. These files are included in the ILCPL directory
 scope. `tests/cmake/` verifies standalone, embedded and relocated installed
 consumers without depending on LO6RS.
 
@@ -87,8 +95,9 @@ installed package supports relocation with relative CMake install directories
 and same-minor-version compatibility. `ILCPL_INSTALL` defaults to `ON` for
 standalone builds and `OFF` for embedded builds. The independent build contract
 also builds and runs a relocated installed consumer without RTTI or exceptions
-on supported compilers. LO6RS does not yet require this installed package;
-its existing installation remains unchanged until production integration.
+on supported compilers. LO6RS installs the independent ILCPL core alongside
+its own headers and resolves it through the installed package config. Ordinary
+source embedding installs neither package unless requested.
 
 ## Developer maintenance
 

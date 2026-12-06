@@ -25,7 +25,7 @@ in the qualification boundary.
 
 | Item | Milestone | Acceptance evidence | Status |
 |---|---|---|---|
-| B1 | Native type identity | Same native type has consistent identity across translation units, with RTTI disabled; distinct types stay distinct. | Complete: GCC and Clang, including disabled RTTI and exceptions; MSVC pending CI |
+| B1 | Native type identity | Same native type has consistent identity across translation units, with RTTI disabled; distinct types stay distinct. | Complete: GCC, Linux/Apple Clang and MSVC, including disabled RTTI and exceptions |
 | B2 | Recursive structural registration | Encountering a pointer, reference or qualified type also registers its constituents. | Complete: pointer, reference and cv structure |
 | B3 | Canonical names and lookup | Equivalent spellings resolve to the same type; structurally different types and namespaced types remain distinct. | Complete: fundamental and named leaf types, pointer/reference/cv grammar |
 | B4 | Neutral values and binding capabilities | Simulated bindings express different numeric categories and widths without engine-specific core branches. | Complete: direct values and simulated binding profiles |
@@ -33,8 +33,8 @@ in the qualification boundary.
 | B6 | Native function descriptors and calls | Register and invoke a simple global/static function with a typed signature, independently of CType. | Complete: direct primitive and typed object signatures, registered enum calls and structured errors |
 | B7 | Overload resolution | Viability, ranking, defaults, ambiguous calls and explicit native typing are verified. | Complete: direct primitive overload sets, defaults, diagnostics and checked runtime casts |
 
-B1–B7 are complete locally for the initial primitive invocation scope; native
-MSVC qualification remains pending CI. Extend the native type catalog and
+B1–B7 are complete for the initial primitive invocation scope across the green
+compiler matrix at `57383e4`. Extend the native type catalog and
 invocation features in vertical slices as later milestones require them.
 
 ## Phase C — Objects and bidirectional calls
@@ -49,9 +49,9 @@ invocation features in vertical slices as later milestones require them.
 | C6 | Actual scripting bindings | Duktape, Lua and Node/V8 individually pass shared behavioral tests; application bindings remain possible. | In progress: Node-API direct values, retained callbacks, named reverse calls, proxies, numeric casts, enum round trips and error tests pass. Duktape and Lua pending. |
 | C7 | Shared state and advanced argument handling | Cross-language shared values, deferred destruction, mutable references and ownership transfer. | In progress: neutral shared state, script-accessible arithmetic reference cells, deferred destruction and two cooperating Node bindings; explicit unique ownership adoption/extraction, unique/shared pointer factory returns and shared-pointer value arguments; automatic consuming arguments and actual cross-engine tests pending. |
 
-Phase C remains in progress. Native MSVC and Apple Clang qualification is
-pending CI. Phase D now has an engine-independent LO6RS application-adapter
-path; standalone adapter features still need their independent qualification. Single-threaded synchronous execution remains
+Phase C remains in progress for independent binding and advanced capability
+work. The implemented native contracts have passed MSVC and Apple Clang CI;
+the Phase D LO6RS application-adapter path is qualified. Single-threaded synchronous execution remains
 the initial contract. See the individual implementation contracts for each
 slice's limits.
 
@@ -63,7 +63,7 @@ slice's limits.
 | D2 | Migrate invocation | Implemented: prepared native member invocation, shared overload ranking, guarded object handles and retained callable identities for the LO6RS transport. |
 | D3 | Migrate generated virtual overrides | Implemented: exact declaring ABI checks and ILCPL-retained callbacks, with native-only or semantic value signatures and existing fallback policy. |
 | D4 | Separate CType | Implemented: invocation-only registration requires no CType or codec; semantic constraints and construction remain LO6RS responsibilities. |
-| D5 | Qualification | Local qualification complete: 283 passes, one PhysicsFS skip, zero failures in the full Linux Clang Debug parent/child inventory, including all 40 ILCPL tests, three real engine pairs and independent ILCPL Node interoperability. Full compiler/SDK CI, coverage and generated references pending. |
+| D5 | Qualification | Complete for initial integration: the full local Linux Clang Debug inventory and all nine compiler/SDK lanes, full SDK GCC coverage, formatting, generated reference and coverage publication passed at `57383e4`. The new strict-warning CI policy still needs its first external run. |
 
 LO6RS production targets use the in-tree core interface and install both
 SDK-independent packages together. The rich LO6RS script transport remains
@@ -74,6 +74,12 @@ reference bindings and cross-engine `CSharedState` tests using those standalone
 bindings remain Phase C work. See the
 [parent integration contract](../../docs/ilcpl-integration.md) for the precise
 supported path and qualification boundary.
+
+Phase D is closed for the agreed initial integration scope. Do not block the
+LO6RS semantic CType and composable serialization work on independent binding
+features, arbitrary native reference cells, exact-width legacy script values,
+or new generated virtual signature forms. Reopen integration work when a
+concrete application requirement or regression requires it.
 
 ## Phase E — Return to the LO6RS CType redesign
 
