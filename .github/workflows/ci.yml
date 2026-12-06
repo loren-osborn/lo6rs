@@ -124,7 +124,8 @@ jobs:
         run: |
           args=(-S . -B build/ci -DBUILD_TESTING=ON -DLO6RS_BUILD_TESTS=ON
                 -DLO6RS_BUILD_EXAMPLES=ON -DLO6RS_BUILD_BENCHMARKS=ON
-                -DLO6RS_INSTALL=ON -DLO6RS_REQUIRE_SCRIPT_ENGINES=ON)
+                -DLO6RS_INSTALL=ON -DLO6RS_REQUIRE_SCRIPT_ENGINES=ON
+                -DLO6RS_WARNINGS_AS_ERRORS=ON -DILCPL_WARNINGS_AS_ERRORS=ON)
           if [[ "$COMPILER" == msvc ]]; then
             export CXXFLAGS="${CXXFLAGS:-} /bigobj /Zc:preprocessor /Zc:__cplusplus"
             args+=(-G 'Visual Studio 18 2026' -A x64 -DLO6RS_ANY_BACKEND=BOOST)
@@ -161,6 +162,7 @@ jobs:
         run: |
           set -o pipefail
           cmake --build build/ci --config "$CONFIG" --parallel 2 2>&1 | tee build/ci/build.log
+          cmake -DLOG=build/ci/build.log -P tools/scripts/check-compiler-warnings.cmake
       - name: Run entire CTest inventory
         id: ctest
         working-directory: build/ci
@@ -234,6 +236,7 @@ jobs:
         run: |
           cmake -S . -B build/coverage -G Ninja -DCMAKE_CXX_COMPILER=g++-14 -DCMAKE_BUILD_TYPE=Debug \
             -DBUILD_TESTING=ON -DLO6RS_BUILD_TESTS=ON -DLO6RS_ENABLE_COVERAGE=ON \
+            -DLO6RS_WARNINGS_AS_ERRORS=ON -DILCPL_WARNINGS_AS_ERRORS=ON \
             -DLO6RS_BUILD_EXAMPLES=ON -DLO6RS_BUILD_BENCHMARKS=OFF -DLO6RS_INSTALL=ON \
             -DLO6RS_REQUIRE_SCRIPT_ENGINES=ON -DLO6RS_WITH_DUKTAPE=ON -DLO6RS_WITH_NODE=ON \
             -DLO6RS_WITH_LUA=ON -DLO6RS_WITH_PHYSFS=ON -DLO6RS_WITH_NCURSES=ON \
@@ -243,6 +246,7 @@ jobs:
         run: |
           set -o pipefail
           cmake --build build/coverage --parallel 2 2>&1 | tee build/coverage/build.log
+          cmake -DLOG=build/coverage/build.log -P tools/scripts/check-compiler-warnings.cmake
           find build/coverage -name '*.gcda' -type f -delete
       - name: Run coverage workload
         working-directory: build/coverage

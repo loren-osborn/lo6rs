@@ -70,3 +70,15 @@ function(lo6rs_header_probe target probe header guard check)
     "${guard}#include <${header}>\n#include <${header}>\n${check}")
   target_sources(${target} PRIVATE "${probe}")
 endfunction()
+
+# Keep the existing warning levels; only change their severity. In particular,
+# do not propagate this option through any INTERFACE library.
+function(lo6rs_enable_fatal_warnings target)
+  if(MSVC)
+    target_compile_options(${target} PRIVATE /WX)
+  elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(${target} PRIVATE -Werror)
+  else()
+    message(FATAL_ERROR "LO6RS_WARNINGS_AS_ERRORS: unsupported compiler ${CMAKE_CXX_COMPILER_ID}")
+  endif()
+endfunction()

@@ -8,6 +8,7 @@ if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR)
   include(CTest)
 endif()
 option(ILCPL_BUILD_TESTS "Build ILCPL's own tests" ${ilcpl_standalone})
+option(ILCPL_WARNINGS_AS_ERRORS "Treat warnings as errors in ILCPL-owned development targets" OFF)
 option(ILCPL_BUILD_CONTRACT_TESTS "Test independent CMake build contracts" ${ilcpl_standalone})
 
 option(ILCPL_DEVELOPER_TARGETS "Expose optional ILCPL maintenance targets" ${ilcpl_standalone})
@@ -50,5 +51,25 @@ endif()
 
 # These includes share the ILCPL directory scope, including its source and
 # binary directory paths. Consumers can build the core with both disabled.
+include(cmake/compiler-policy.cmake)
+if(MSVC AND ILCPL_BUILD_TESTS AND (NOT ilcpl_standalone OR BUILD_TESTING))
+  ilcpl_extract_msvc_runtime_options(ilcpl_msvc_runtime_options)
+endif()
 include(cmake/tests.cmake)
 include(cmake/node.cmake)
+
+# All concrete targets in this directory are development fixtures. Restore
+# the normal exception policy only for those not testing disabled runtime.
+get_property(ilcpl_targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
+foreach(target IN LISTS ilcpl_targets)
+  get_target_property(kind ${target} TYPE)
+  if(kind MATCHES "^(EXECUTABLE|OBJECT_LIBRARY|STATIC_LIBRARY|SHARED_LIBRARY|MODULE_LIBRARY)$")
+    get_target_property(no_runtime ${target} ILCPL_NO_RUNTIME)
+    if(MSVC AND NOT no_runtime AND ilcpl_msvc_runtime_options)
+      target_compile_options(${target} PRIVATE ${ilcpl_msvc_runtime_options})
+    endif()
+    if(ILCPL_WARNINGS_AS_ERRORS)
+      ilcpl_enable_fatal_warnings(${target})
+    endif()
+  endif()
+endforeach()

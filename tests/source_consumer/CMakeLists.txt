@@ -31,6 +31,21 @@ endif()
 # For Make/Ninja generators, the runner also verifies actual compile commands
 # for both consumer configurations rather than relying on target internals.
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+# Neither installed nor source targets may export strict developer flags.
+foreach(core lo6rs::core ilcpl::core)
+  get_target_property(options ${core} INTERFACE_COMPILE_OPTIONS)
+  if(options MATCHES "(^|[;:])(-Werror|/WX)([;>]|$)")
+    message(FATAL_ERROR "Developer warning policy leaked through ${core}: ${options}")
+  endif()
+endforeach()
+# Test-owned strict policy; exported library targets must not impose it.
+if(STRICT_WARNINGS)
+  if(MSVC)
+    add_compile_options(/WX)
+  else()
+    add_compile_options(-Werror)
+  endif()
+endif()
 foreach(target consumer_default consumer_custom)
   add_executable(${target} main.cpp ../consumer/stream.cpp ../consumer/binary.cpp ../consumer/serialization.cpp ../consumer/reflection.cpp ../consumer/editor.cpp ../consumer/tree.cpp)
   target_link_libraries(${target} PRIVATE lo6rs::core)

@@ -19,7 +19,7 @@ NODE = {'ilcpl.node_contract', 'ilcpl.node_contract_no_runtime'}
 
 
 def required_tests(node):
-    names = {'ilcpl.project_smoke', 'ilcpl.build_contract', 'ilcpl.install_contract', 'ilcpl.doxygen_markdown_tools'}
+    names = {'ilcpl.project_smoke', 'ilcpl.build_contract', 'ilcpl.install_contract', 'ilcpl.doxygen_markdown_tools', 'ilcpl.compiler_policy'}
     for name in CONTRACTS:
         names.update(('ilcpl.' + name, 'ilcpl.' + name + '_no_runtime'))
     return names | NODE if node else names

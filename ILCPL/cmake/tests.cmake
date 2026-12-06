@@ -23,13 +23,7 @@ if(ILCPL_BUILD_TESTS AND (NOT ilcpl_standalone OR BUILD_TESTING))
     if(MSVC OR CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
       set(target ilcpl_${name}_no_runtime)
       ilcpl_add_native_test(${name}_no_runtime ${ARGN})
-      target_compile_definitions(${target} PRIVATE ILCPL_TEST_NO_RUNTIME=1)
-      if(MSVC)
-        target_compile_options(${target} PRIVATE /GR- /EHs-c-)
-        target_compile_definitions(${target} PRIVATE _HAS_EXCEPTIONS=0)
-      else()
-        target_compile_options(${target} PRIVATE -fno-rtti -fno-exceptions)
-      endif()
+      ilcpl_disable_runtime(${target})
     endif()
   endfunction()
 
@@ -58,6 +52,18 @@ if(ILCPL_BUILD_TESTS AND (NOT ilcpl_standalone OR BUILD_TESTING))
   # The two nested projects intentionally receive the parent generator and
   # configuration. Run them via cmake -P to keep their scratch trees isolated.
   if(ILCPL_BUILD_CONTRACT_TESTS)
+    if(MSVC OR CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+      add_test(NAME ilcpl.compiler_policy COMMAND "${CMAKE_COMMAND}"
+        "-DILCPL_SOURCE=${CMAKE_CURRENT_SOURCE_DIR}"
+        "-DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/compiler-policy"
+        "-DGENERATOR=${CMAKE_GENERATOR}"
+        "-DGENERATOR_PLATFORM=${CMAKE_GENERATOR_PLATFORM}"
+        "-DGENERATOR_TOOLSET=${CMAKE_GENERATOR_TOOLSET}"
+        "-DCXX_COMPILER=${CMAKE_CXX_COMPILER}"
+        "-DCONFIG=$<CONFIG>"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/cmake/compiler_policy_test.cmake")
+      set_tests_properties(ilcpl.compiler_policy PROPERTIES TIMEOUT 60)
+    endif()
     foreach(contract build install)
       add_test(NAME ilcpl.${contract}_contract
         COMMAND "${CMAKE_COMMAND}"
@@ -69,6 +75,7 @@ if(ILCPL_BUILD_TESTS AND (NOT ilcpl_standalone OR BUILD_TESTING))
           "-DCXX_COMPILER=${CMAKE_CXX_COMPILER}"
           "-DCTEST_COMMAND=${CMAKE_CTEST_COMMAND}"
           "-DCONFIG=$<CONFIG>"
+          "-DSTRICT_WARNINGS=${ILCPL_WARNINGS_AS_ERRORS}"
           -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/cmake/${contract}_contract.cmake")
       set_tests_properties(ilcpl.${contract}_contract PROPERTIES TIMEOUT 120)
     endforeach()

@@ -43,6 +43,17 @@ reference jobs also check both source trees. A separate instrumented GCC Debug
 job runs the full SDK test profile and reports code coverage for both projects;
 see [coverage and serialization fuzzing](testing.md#coverage-and-serialization-fuzzing).
 
+### Strict compiler warning policy
+
+`LO6RS_WARNINGS_AS_ERRORS` and `ILCPL_WARNINGS_AS_ERRORS` default to `OFF`.
+Enable the parent option with `-DLO6RS_WARNINGS_AS_ERRORS=ON` (or
+`make test CMAKE_ARGS="-DLO6RS_WARNINGS_AS_ERRORS=ON"`) to reproduce the CI
+compiler severity policy for both libraries. For an independent ILCPL build,
+use its own option. The flags are private to concrete development targets,
+not transitive requirements of either header-only core. See the
+[CI warning policy](ci.md#compiler-warnings-are-errors) for the nested build
+and negative-contract behavior.
+
 ### Type-erased value backend
 
 The Boost backend is a temporary workaround for an MSVC defect exposed by

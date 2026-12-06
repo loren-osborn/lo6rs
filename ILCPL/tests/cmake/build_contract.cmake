@@ -10,10 +10,14 @@ endforeach()
 
 # ARGV is the complete command argument list. Capture both output streams so
 # an isolated failure is diagnosable from the enclosing CTest log.
+include("${ILCPL_SOURCE}/cmake/compiler-policy.cmake")
 function(run_checked)
   execute_process(COMMAND ${ARGV} RESULT_VARIABLE result OUTPUT_VARIABLE out ERROR_VARIABLE err)
   if(NOT "${result}" STREQUAL "0")
     message(FATAL_ERROR "Command failed (${result}): ${ARGV}\n${out}\n${err}")
+  endif()
+  if(STRICT_WARNINGS)
+    ilcpl_require_clean_compiler_log("${out}\n${err}")
   endif()
 endfunction()
 
@@ -41,7 +45,7 @@ endif()
 
 function(configure source_dir build_dir)
   run_checked("${CMAKE_COMMAND}" -S "${source_dir}" -B "${build_dir}"
-    ${generator_args} "-DCMAKE_CXX_COMPILER=${CXX_COMPILER}" "-DCMAKE_BUILD_TYPE=${CONFIG}"
+    ${generator_args} "-DCMAKE_CXX_COMPILER=${CXX_COMPILER}" "-DCMAKE_BUILD_TYPE=${CONFIG}" "-DILCPL_WARNINGS_AS_ERRORS=${STRICT_WARNINGS}"
     -DILCPL_BUILD_CONTRACT_TESTS=OFF ${ARGN})
 endfunction()
 
@@ -105,6 +109,14 @@ foreach(target format format-check doxygen doxygen-markdown)
 endforeach()
 add_executable(consumer main.cpp)
 target_link_libraries(consumer PRIVATE ilcpl::core)
+get_target_property(options ilcpl::core INTERFACE_COMPILE_OPTIONS)
+if(options MATCHES "(^|[;:])(-Werror|/WX)([;>]|$)")
+  message(FATAL_ERROR "ILCPL exported its developer warning policy: ${options}")
+endif()
+if(ILCPL_WARNINGS_AS_ERRORS)
+  include("${CMAKE_CURRENT_SOURCE_DIR}/../standalone-source/cmake/compiler-policy.cmake")
+  ilcpl_enable_fatal_warnings(consumer)
+endif()
 add_test(NAME consumer.smoke COMMAND consumer)
 if(ILCPL_BUILD_TESTS)
   if(NOT TARGET ilcpl_type_identity)

@@ -10,6 +10,8 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
   include(CTest)
 endif()
 
+option(LO6RS_WARNINGS_AS_ERRORS "Treat warnings as errors in LO6RS-owned development targets" OFF)
+
 # Keep the user's cache request distinct from the effective test switch.
 # Standalone CTest BUILD_TESTING=OFF must still disable test registration.
 option(LO6RS_BUILD_TESTS "Build LO6RS's own tests" ${lo6rs_standalone})
@@ -58,3 +60,16 @@ include(cmake/lo6rs-consumer-contracts.cmake)
 
 # Provider assignment deliberately follows all ordinary executable definitions.
 include(cmake/lo6rs-provider-contracts.cmake)
+
+# Apply the strict policy after all local targets exist, including object
+# providers, modules and intentional negative-compilation fixtures. Do not
+# export it or reach into the independently configured ILCPL directory.
+if(LO6RS_WARNINGS_AS_ERRORS)
+  get_property(lo6rs_targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
+  foreach(target IN LISTS lo6rs_targets)
+    get_target_property(kind ${target} TYPE)
+    if(kind MATCHES "^(EXECUTABLE|OBJECT_LIBRARY|STATIC_LIBRARY|SHARED_LIBRARY|MODULE_LIBRARY)$")
+      lo6rs_enable_fatal_warnings(${target})
+    endif()
+  endforeach()
+endif()

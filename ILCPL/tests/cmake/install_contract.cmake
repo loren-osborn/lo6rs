@@ -9,10 +9,14 @@ endforeach()
 
 
 # Fail with the original command and both output streams, not a silent status.
+include("${ILCPL_SOURCE}/cmake/compiler-policy.cmake")
 function(run_checked)
   execute_process(COMMAND ${ARGV} RESULT_VARIABLE result OUTPUT_VARIABLE out ERROR_VARIABLE err)
   if(NOT "${result}" STREQUAL "0")
     message(FATAL_ERROR "Command failed (${result}): ${ARGV}\n${out}\n${err}")
+  endif()
+  if(STRICT_WARNINGS)
+    ilcpl_require_clean_compiler_log("${out}\n${err}")
   endif()
 endfunction()
 
@@ -38,7 +42,7 @@ endif()
 
 function(configure source_dir build_dir)
   run_checked("${CMAKE_COMMAND}" -S "${source_dir}" -B "${build_dir}"
-    ${generator_args} "-DCMAKE_CXX_COMPILER=${CXX_COMPILER}" "-DCMAKE_BUILD_TYPE=${CONFIG}"
+    ${generator_args} "-DCMAKE_CXX_COMPILER=${CXX_COMPILER}" "-DCMAKE_BUILD_TYPE=${CONFIG}" "-DILCPL_WARNINGS_AS_ERRORS=${STRICT_WARNINGS}"
     -DILCPL_BUILD_TESTS=OFF -DILCPL_BUILD_CONTRACT_TESTS=OFF -DILCPL_DEVELOPER_TARGETS=OFF ${ARGN})
 endfunction()
 
@@ -95,17 +99,30 @@ foreach(include_dir IN LISTS includes)
 endforeach()
 add_executable(installed main.cpp)
 target_link_libraries(installed PRIVATE ilcpl::core)
+get_target_property(options ilcpl::core INTERFACE_COMPILE_OPTIONS)
+if(options MATCHES "(^|[;:])(-Werror|/WX)([;>]|$)")
+  message(FATAL_ERROR "ILCPL exported its developer warning policy: ${options}")
+endif()
 add_test(NAME consumer.installed COMMAND installed)
+# Use the private test helper, not an installed usage requirement. The
+# sibling isolated source copy exists only in this build-contract fixture.
+include("${CMAKE_CURRENT_SOURCE_DIR}/../standalone-source/cmake/compiler-policy.cmake")
 if(MSVC)
-  target_compile_options(installed PRIVATE /GR- /EHs-c-)
-  target_compile_definitions(installed PRIVATE _HAS_EXCEPTIONS=0)
-elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-  target_compile_options(installed PRIVATE -fno-rtti -fno-exceptions)
+  ilcpl_extract_msvc_runtime_options(unused_runtime_options)
+endif()
+if(MSVC OR CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  ilcpl_disable_runtime(installed)
+endif()
+if(ILCPL_WARNINGS_AS_ERRORS)
+  ilcpl_enable_fatal_warnings(installed)
 endif()
 ]=])
 file(WRITE "${installed_consumer}/main.cpp" [=[
 #include <ilcpl/ilcpl.hpp>
 #include <array>
+#if defined(ILCPL_TEST_NO_RUNTIME) && (defined(__cpp_exceptions) || defined(_CPPUNWIND) || defined(__cpp_rtti) || defined(_CPPRTTI))
+#error "Installed test must compile without exceptions and RTTI"
+#endif
 int twice(int n) noexcept { return 2 * n; }
 int main() {
     ilcpl::CTypeCatalog catalog;

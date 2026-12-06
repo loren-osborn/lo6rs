@@ -1,9 +1,13 @@
 # Configure a real add_subdirectory() host in a disposable build directory.
 # Preserve the parent toolchain while selecting independent host settings.
+include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/lo6rs-compiler-diagnostics.cmake")
 function(run)
   execute_process(COMMAND ${ARGV} RESULT_VARIABLE status OUTPUT_VARIABLE output ERROR_VARIABLE error)
   if(NOT "${status}" STREQUAL "0")
     message(FATAL_ERROR "Source consumer command failed (${status}): ${ARGV}\n${output}\n${error}")
+  endif()
+  if(STRICT_WARNINGS)
+    lo6rs_require_clean_compiler_log("${output}\n${error}")
   endif()
 endfunction()
 
@@ -32,7 +36,7 @@ endif()
 run("${CMAKE_COMMAND}" -S "${CMAKE_CURRENT_LIST_DIR}" -B "${base}" ${generator_args}
     "-DLO6RS_ANY_BACKEND=${ANY_BACKEND}" "-DEXPECT_ANY_BACKEND=${ANY_BACKEND}"
     "-DLO6RS_SOURCE_DIR=${SOURCE_DIR}" "-DCMAKE_CXX_COMPILER=${COMPILER}"
-    "-DCMAKE_BUILD_TYPE=${CONFIG}" "-DCMAKE_CXX_FLAGS=${FLAGS}"
+    "-DCMAKE_BUILD_TYPE=${CONFIG}" "-DCMAKE_CXX_FLAGS=${FLAGS}" "-DSTRICT_WARNINGS=${STRICT_WARNINGS}"
     "-DWITH_DUKTAPE=${WITH_DUKTAPE}" "-DDUKTAPE_ABI=${DUKTAPE_ABI}"
     "-DWITH_NCURSES=${WITH_NCURSES}" "-DNCURSES_ABI=${NCURSES_ABI}")
 run("${CMAKE_COMMAND}" --build "${base}" ${config_args})

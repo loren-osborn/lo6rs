@@ -1,6 +1,8 @@
 # Classification separate from invocation so the negative-test harness can be
 # tested without actually crashing a compiler.
+include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/lo6rs-compiler-diagnostics.cmake")
 function(lo6rs_validate_failure status log expected reason)
+  lo6rs_find_compiler_warning("${log}" warning)
   # Check fatal infrastructure errors before accepting a matching diagnostic.
   if("${status}" STREQUAL "0")
     set(result "unexpected success")
@@ -8,6 +10,8 @@ function(lo6rs_validate_failure status log expected reason)
     set(result "compiler crash or resource failure")
   elseif(NOT "${status}" MATCHES "^[0-9]+$")
     set(result "build process did not exit normally")
+  elseif(STRICT_WARNINGS AND (warning OR "${log}" MATCHES "\\[-Werror([=,]|\\])|error C2220:"))
+    set(result "compiler warning in strict negative build")
   elseif(NOT "${log}" MATCHES "${expected}")
     set(result "expected diagnostic absent")
   else()

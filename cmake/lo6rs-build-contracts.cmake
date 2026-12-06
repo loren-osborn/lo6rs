@@ -15,6 +15,7 @@ if(lo6rs_testing)
     "-DBUILD_DIR=${CMAKE_CURRENT_BINARY_DIR}" "-DCONFIG=$<CONFIG>" "-DGENERATOR=${CMAKE_GENERATOR}"
     "-DPLATFORM=${CMAKE_GENERATOR_PLATFORM}" "-DTOOLSET=${CMAKE_GENERATOR_TOOLSET}"
     "-DCOMPILER=${CMAKE_CXX_COMPILER}" "-DFLAGS=${CMAKE_CXX_FLAGS}" "-DCMAKE_CTEST_COMMAND=${CMAKE_CTEST_COMMAND}"
+    "-DSTRICT_WARNINGS=${LO6RS_WARNINGS_AS_ERRORS}"
     "-DANY_BACKEND=${lo6rs_any_backend}" "-DBOOST_DIR=${Boost_DIR}"
     "-DTOOLCHAIN_FILE=${CMAKE_TOOLCHAIN_FILE}"
     -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/consumer/run.cmake)
@@ -122,7 +123,7 @@ if(lo6rs_testing)
     endif()
     target_link_libraries(${name} PRIVATE lo6rs)
     target_include_directories(${name} PRIVATE ${contract_dir})
-    add_test(NAME ${name} COMMAND ${CMAKE_COMMAND} -DBUILD_DIR=${CMAKE_BINARY_DIR} -DTARGET=${name} -DCONFIG=$<CONFIG> "-DEXPECTED=${regex}" -P ${contract_dir}/expect_failure.cmake)
+    add_test(NAME ${name} COMMAND ${CMAKE_COMMAND} -DBUILD_DIR=${CMAKE_BINARY_DIR} -DTARGET=${name} -DCONFIG=$<CONFIG> "-DEXPECTED=${regex}" "-DSTRICT_WARNINGS=${LO6RS_WARNINGS_AS_ERRORS}" -P ${contract_dir}/expect_failure.cmake)
     set_tests_properties(${name} PROPERTIES RUN_SERIAL TRUE)
   endfunction()
   function(lo6rs_negative name regex)

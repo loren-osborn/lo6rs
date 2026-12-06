@@ -115,6 +115,35 @@ Applications using a failing allocation provider with Debug iterator proxies
 can still encounter the STL limitation. Windows CI qualification of this
 change is pending.
 
+## Compiler warnings are errors
+
+All nine compiler/SDK lanes and the instrumented coverage lane enable
+`LO6RS_WARNINGS_AS_ERRORS=ON` and `ILCPL_WARNINGS_AS_ERRORS=ON`. They apply
+`/WX` on MSVC and `-Werror` on GCC and Clang to project-owned executables,
+object libraries, archives and modules, including the independent consumer
+contracts. Existing warning levels are unchanged. Neither option is exported
+through `lo6rs::core`, `ilcpl::core` or the source-built SDK interfaces; ordinary
+consumer builds default to `OFF`. The parent strict option also enables the
+embedded ILCPL policy, while ILCPL can be built strictly on its own.
+
+The supplemental build-log check rejects compiler warnings that may bypass
+compiler severity switches, especially MSVC driver D9025. Nested consumer
+contracts check their captured output too. Negative compile/link contracts
+require the intended diagnostic and reject unrelated warning-as-error failures.
+The compiler-policy fixture deliberately verifies both warning success and
+fatal-warning failure, and keeps that expected diagnostic isolated from the
+ordinary build. The no-runtime variants remove inherited MSVC `/EH` and `/GR`
+options in their own directory scope before selecting the disabled policy;
+normal targets retain the original settings and the enclosing cache is unchanged.
+
+To reproduce strict compilation locally, use the ordinary configure command
+with `-DLO6RS_WARNINGS_AS_ERRORS=ON -DILCPL_WARNINGS_AS_ERRORS=ON`, then build
+and test normally. For a captured successful build, use
+`cmake -DLOG=path/to/build.log -P tools/scripts/check-compiler-warnings.cmake`.
+Package-manager deprecations, GCC informational ABI notes and Doxygen parser
+warnings are not promoted by this compiler gate. The reference freshness gate
+remains separate.
+
 ## Formatting and reference gates
 
 The separate formatting and reference jobs use clang-format **23.1.1** and
