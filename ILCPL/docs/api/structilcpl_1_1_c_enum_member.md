@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/ilcpl/conversions.hpp:333`](../../include/ilcpl/conversions.hpp#L333)
+Source: [`include/ilcpl/conversions.hpp:340`](../../include/ilcpl/conversions.hpp#L340)
 
 ```cpp
 template <class E>
@@ -26,7 +26,7 @@ The entries and their names must outlive the descriptor. Only actual native enum
 E ilcpl::CEnumMember< E >::m_value
 ```
 
-Source: [`include/ilcpl/conversions.hpp:334`](../../include/ilcpl/conversions.hpp#L334)
+Source: [`include/ilcpl/conversions.hpp:341`](../../include/ilcpl/conversions.hpp#L341)
 
 <a name="structilcpl_1_1_c_enum_member_1ae59db4612de92ba05a233e0d428c6524"></a>
 
@@ -36,7 +36,7 @@ Source: [`include/ilcpl/conversions.hpp:334`](../../include/ilcpl/conversions.hp
 std::string_view ilcpl::CEnumMember< E >::m_symbol
 ```
 
-Source: [`include/ilcpl/conversions.hpp:335`](../../include/ilcpl/conversions.hpp#L335)
+Source: [`include/ilcpl/conversions.hpp:342`](../../include/ilcpl/conversions.hpp#L342)
 
 <a name="structilcpl_1_1_c_enum_member_1a6067eecbd5ea8213dadad34d7a759e6e"></a>
 
@@ -46,4 +46,4 @@ Source: [`include/ilcpl/conversions.hpp:335`](../../include/ilcpl/conversions.hp
 std::string_view ilcpl::CEnumMember< E >::m_displayName
 ```
 
-Source: [`include/ilcpl/conversions.hpp:336`](../../include/ilcpl/conversions.hpp#L336)
+Source: [`include/ilcpl/conversions.hpp:343`](../../include/ilcpl/conversions.hpp#L343)

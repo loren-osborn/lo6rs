@@ -282,7 +282,7 @@ Source: [`include/lo6rs/reflection/native_type.hpp:210`](../../include/lo6rs/ref
 bool lo6rs::CNativeType< T >::supportsDirectNativeAssignment() const noexcept override
 ```
 
-Source: [`include/lo6rs/reflection/native_type.hpp:215`](../../include/lo6rs/reflection/native_type.hpp#L215)
+Source: [`include/lo6rs/reflection/native_type.hpp:221`](../../include/lo6rs/reflection/native_type.hpp#L221)
 
 <a name="classlo6rs_1_1_c_native_type_1ac11aab825704edb0f099bba3da7c3584"></a>
 
@@ -292,7 +292,7 @@ Source: [`include/lo6rs/reflection/native_type.hpp:215`](../../include/lo6rs/ref
 void lo6rs::CNativeType< T >::restoreNativeValue(void *p_ptr, const void *source_ptr) const override
 ```
 
-Source: [`include/lo6rs/reflection/native_type.hpp:218`](../../include/lo6rs/reflection/native_type.hpp#L218)
+Source: [`include/lo6rs/reflection/native_type.hpp:224`](../../include/lo6rs/reflection/native_type.hpp#L224)
 
 <a name="classlo6rs_1_1_c_native_type_1a68e0ffc6dc29cf4434e19638f4f8adfd"></a>
 
@@ -302,7 +302,7 @@ Source: [`include/lo6rs/reflection/native_type.hpp:218`](../../include/lo6rs/ref
 void lo6rs::CNativeType< T >::assignNativeValue(void *p_ptr, const void *source_ptr) const override
 ```
 
-Source: [`include/lo6rs/reflection/native_type.hpp:224`](../../include/lo6rs/reflection/native_type.hpp#L224)
+Source: [`include/lo6rs/reflection/native_type.hpp:230`](../../include/lo6rs/reflection/native_type.hpp#L230)
 
 <a name="classlo6rs_1_1_c_native_type_1a9030d7e49441fcace9c173c66301fdc5"></a>
 
@@ -312,7 +312,7 @@ Source: [`include/lo6rs/reflection/native_type.hpp:224`](../../include/lo6rs/ref
 void lo6rs::CNativeType< T >::write(std::ostream &s, const void *p_ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
 ```
 
-Source: [`include/lo6rs/reflection/native_type.hpp:231`](../../include/lo6rs/reflection/native_type.hpp#L231)
+Source: [`include/lo6rs/reflection/native_type.hpp:237`](../../include/lo6rs/reflection/native_type.hpp#L237)
 
 <a name="classlo6rs_1_1_c_native_type_1a1ba4053c118e9fde0f7c8cb41b4bedab"></a>
 
@@ -322,4 +322,4 @@ Source: [`include/lo6rs/reflection/native_type.hpp:231`](../../include/lo6rs/ref
 void lo6rs::CNativeType< T >::read(std::istream &s, void *p_ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
 ```
 
-Source: [`include/lo6rs/reflection/native_type.hpp:240`](../../include/lo6rs/reflection/native_type.hpp#L240)
+Source: [`include/lo6rs/reflection/native_type.hpp:246`](../../include/lo6rs/reflection/native_type.hpp#L246)

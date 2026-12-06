@@ -567,7 +567,7 @@ template <class T>
 CConversionResult< T > ilcpl::convert(const BoundaryValue &value, CConversionPolicy policy={})
 ```
 
-Source: [`include/ilcpl/conversions.hpp:281`](../../include/ilcpl/conversions.hpp#L281)
+Source: [`include/ilcpl/conversions.hpp:288`](../../include/ilcpl/conversions.hpp#L288)
 
 Convert a direct boundary value into a native primitive or registered enum.
 

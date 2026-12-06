@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/ilcpl/conversions.hpp:271`](../../include/ilcpl/conversions.hpp#L271)
+Source: [`include/ilcpl/conversions.hpp:278`](../../include/ilcpl/conversions.hpp#L278)
 
 ```cpp
 template <class E>

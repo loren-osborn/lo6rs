@@ -154,6 +154,7 @@ Generated from Doxygen XML. For usage, architecture and compatibility contracts,
 - [`include/lo6rs/scripting/detail/numeric_conversion.hpp`](numeric__conversion_8hpp.md)
 - [`include/lo6rs/scripting/detail/object_bindings.hpp`](object__bindings_8hpp.md)
 - [`include/lo6rs/scripting/detail/value_conversion.hpp`](value__conversion_8hpp.md)
+- [`include/lo6rs/scripting/native_boundary.hpp`](native__boundary_8hpp.md)
 - [`include/lo6rs/scripting/session.hpp`](scripting_2session_8hpp.md)
 - [`include/lo6rs/scripting/value.hpp`](value_8hpp.md)
 - [`include/lo6rs/serialization.hpp`](serialization_8hpp.md)

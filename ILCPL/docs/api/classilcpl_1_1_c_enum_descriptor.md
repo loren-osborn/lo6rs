@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/ilcpl/conversions.hpp:339`](../../include/ilcpl/conversions.hpp#L339)
+Source: [`include/ilcpl/conversions.hpp:346`](../../include/ilcpl/conversions.hpp#L346)
 
 ```cpp
 template <class E>
@@ -24,7 +24,7 @@ class ilcpl::CEnumDescriptor
 ilcpl::CEnumDescriptor< E >::CEnumDescriptor(std::span< const CEnumMember< E > > members) noexcept
 ```
 
-Source: [`include/ilcpl/conversions.hpp:345`](../../include/ilcpl/conversions.hpp#L345)
+Source: [`include/ilcpl/conversions.hpp:352`](../../include/ilcpl/conversions.hpp#L352)
 
 <a name="classilcpl_1_1_c_enum_descriptor_1a88f834dd2f9321598b0d2604ccf0f97a"></a>
 
@@ -34,7 +34,7 @@ Source: [`include/ilcpl/conversions.hpp:345`](../../include/ilcpl/conversions.hp
 bool ilcpl::CEnumDescriptor< E >::valid() const noexcept
 ```
 
-Source: [`include/ilcpl/conversions.hpp:347`](../../include/ilcpl/conversions.hpp#L347)
+Source: [`include/ilcpl/conversions.hpp:354`](../../include/ilcpl/conversions.hpp#L354)
 
 <a name="classilcpl_1_1_c_enum_descriptor_1a0ad80dadaefd3af2c28ce4472877efb0"></a>
 
@@ -44,7 +44,7 @@ Source: [`include/ilcpl/conversions.hpp:347`](../../include/ilcpl/conversions.hp
 std::optional< std::string_view > ilcpl::CEnumDescriptor< E >::name(E value) const noexcept
 ```
 
-Source: [`include/ilcpl/conversions.hpp:364`](../../include/ilcpl/conversions.hpp#L364)
+Source: [`include/ilcpl/conversions.hpp:371`](../../include/ilcpl/conversions.hpp#L371)
 
 <a name="classilcpl_1_1_c_enum_descriptor_1a9f2526e4fc5164402a7340ae3e170b3b"></a>
 
@@ -54,4 +54,4 @@ Source: [`include/ilcpl/conversions.hpp:364`](../../include/ilcpl/conversions.hp
 CConversionResult< E > ilcpl::CEnumDescriptor< E >::convert(const BoundaryValue &value, CConversionPolicy policy={}) const
 ```
 
-Source: [`include/ilcpl/conversions.hpp:371`](../../include/ilcpl/conversions.hpp#L371)
+Source: [`include/ilcpl/conversions.hpp:378`](../../include/ilcpl/conversions.hpp#L378)

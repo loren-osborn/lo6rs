@@ -89,7 +89,7 @@ template <class T> ConversionRank preference_rank(const CNumericPreference& pref
         return ConversionRank::LOSSLESS;
     if (preference.m_widthBits && *preference.m_widthBits != native_width_bits<T>())
         return *preference.m_widthBits < native_width_bits<T>() ? ConversionRank::PROMOTION
-                                                              : ConversionRank::LOSSLESS;
+                                                                : ConversionRank::LOSSLESS;
     return ConversionRank::PREFERRED;
 }
 

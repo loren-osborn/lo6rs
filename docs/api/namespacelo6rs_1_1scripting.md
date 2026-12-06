@@ -33,3 +33,59 @@ using lo6rs::scripting::Array = std::vector<CValue>
 ```
 
 Source: [`include/lo6rs/scripting/value.hpp:29`](../../include/lo6rs/scripting/value.hpp#L29)
+
+<a name="namespacelo6rs_1_1scripting_1a17c3a6b43f8412fa49c8763021cf0537"></a>
+
+### to\_native\_boundary
+
+```cpp
+ilcpl::BoundaryValue lo6rs::scripting::to_native_boundary(const CSession &session, const CValue &value, std::pmr::memory_resource *resource_ptr=memory::resource())
+```
+
+Source: [`include/lo6rs/scripting/native_boundary.hpp:14`](../../include/lo6rs/scripting/native_boundary.hpp#L14)
+
+Project a legacy value onto the common neutral subset.
+
+The result retains the existing guarded object identity, not a new borrowed or owning entry. Arrays and list tokens have no neutral equivalent; do not flatten them.
+
+<a name="namespacelo6rs_1_1scripting_1a0d2d806b5a401a13eb8116c8dad0d6da"></a>
+
+### from\_native\_boundary
+
+```cpp
+CValue lo6rs::scripting::from_native_boundary(const CSession &session, const ilcpl::BoundaryValue &value)
+```
+
+Source: [`include/lo6rs/scripting/native_boundary.hpp:36`](../../include/lo6rs/scripting/native_boundary.hpp#L36)
+
+Explicitly project a neutral value into the legacy protocol.
+
+Numeric category/width preferences are not represented there. Reject nonfinite, out-of-safe-range integer and inexact floating results instead of silently rounding them. Enum and callable identities require their own explicit API.
+
+<a name="namespacelo6rs_1_1scripting_1aee05f1fd930dfa08426b5d75fefcd27d"></a>
+
+### export\_native\_callable
+
+```cpp
+ilcpl::CCallableHandle lo6rs::scripting::export_native_callable(const std::shared_ptr< CSession > &session_ptr, CSession::Callable callable)
+```
+
+Source: [`include/lo6rs/scripting/native_boundary.hpp:75`](../../include/lo6rs/scripting/native_boundary.hpp#L75)
+
+Export a script callable to an ordinary neutral ILCPL callable.
+
+The session is weakly retained; the original engine lease remains owned by the closure. Conversion failure is reported separately from script execution failure.
+
+<a name="namespacelo6rs_1_1scripting_1ab50ff1ceb1cef02c8e9762f4e71335e7"></a>
+
+### import\_native\_callable
+
+```cpp
+CSession::Callable lo6rs::scripting::import_native_callable(const std::shared_ptr< CSession > &session_ptr, ilcpl::CCallableHandle handle)
+```
+
+Source: [`include/lo6rs/scripting/native_boundary.hpp:136`](../../include/lo6rs/scripting/native_boundary.hpp#L136)
+
+Import a neutral callable into a legacy engine host function.
+
+A successful void result maps to the legacy null alternative. A structured failure becomes the adapter's ordinary native exception and never a valid result.

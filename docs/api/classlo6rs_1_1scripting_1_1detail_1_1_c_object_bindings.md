@@ -34,6 +34,26 @@ ilcpl::CObjectRegistry & lo6rs::scripting::detail::CObjectBindings::registry() n
 
 Source: [`include/lo6rs/scripting/detail/object_bindings.hpp:32`](../../include/lo6rs/scripting/detail/object_bindings.hpp#L32)
 
+<a name="classlo6rs_1_1scripting_1_1detail_1_1_c_object_bindings_1a87724c8f6be7ba74b4acfc0a08a2623a"></a>
+
+### registryOwner
+
+```cpp
+std::shared_ptr< ilcpl::CObjectRegistry > lo6rs::scripting::detail::CObjectBindings::registryOwner() const noexcept
+```
+
+Source: [`include/lo6rs/scripting/detail/object_bindings.hpp:37`](../../include/lo6rs/scripting/detail/object_bindings.hpp#L37)
+
+<a name="classlo6rs_1_1scripting_1_1detail_1_1_c_object_bindings_1afaf1be5b5cfa12599e9d75a53675627b"></a>
+
+### nativeToken
+
+```cpp
+CObjectToken lo6rs::scripting::detail::CObjectBindings::nativeToken(const ilcpl::CObjectHandle &handle) const
+```
+
+Source: [`include/lo6rs/scripting/detail/object_bindings.hpp:40`](../../include/lo6rs/scripting/detail/object_bindings.hpp#L40)
+
 <a name="classlo6rs_1_1scripting_1_1detail_1_1_c_object_bindings_1a6403b66e437beb7f827e547c07195fad"></a>
 
 ### nativeHandle
@@ -42,7 +62,7 @@ Source: [`include/lo6rs/scripting/detail/object_bindings.hpp:32`](../../include/
 ilcpl::CObjectHandle lo6rs::scripting::detail::CObjectBindings::nativeHandle(CObjectToken token) const
 ```
 
-Source: [`include/lo6rs/scripting/detail/object_bindings.hpp:35`](../../include/lo6rs/scripting/detail/object_bindings.hpp#L35)
+Source: [`include/lo6rs/scripting/detail/object_bindings.hpp:60`](../../include/lo6rs/scripting/detail/object_bindings.hpp#L60)
 
 <a name="classlo6rs_1_1scripting_1_1detail_1_1_c_object_bindings_1a5f902fd1172b2a13402e5569b1672811"></a>
 
@@ -52,7 +72,7 @@ Source: [`include/lo6rs/scripting/detail/object_bindings.hpp:35`](../../include/
 CObjectView lo6rs::scripting::detail::CObjectBindings::view(CObjectToken token) const
 ```
 
-Source: [`include/lo6rs/scripting/detail/object_bindings.hpp:43`](../../include/lo6rs/scripting/detail/object_bindings.hpp#L43)
+Source: [`include/lo6rs/scripting/detail/object_bindings.hpp:68`](../../include/lo6rs/scripting/detail/object_bindings.hpp#L68)
 
 <a name="classlo6rs_1_1scripting_1_1detail_1_1_c_object_bindings_1a3cc6234f84f7d03fcf5efe58f9f4618d"></a>
 
@@ -62,7 +82,7 @@ Source: [`include/lo6rs/scripting/detail/object_bindings.hpp:43`](../../include/
 const CObject & lo6rs::scripting::detail::CObjectBindings::object(CObjectToken token) const
 ```
 
-Source: [`include/lo6rs/scripting/detail/object_bindings.hpp:49`](../../include/lo6rs/scripting/detail/object_bindings.hpp#L49)
+Source: [`include/lo6rs/scripting/detail/object_bindings.hpp:74`](../../include/lo6rs/scripting/detail/object_bindings.hpp#L74)
 
 <a name="classlo6rs_1_1scripting_1_1detail_1_1_c_object_bindings_1a3fa912993b14ca9fc501d75f1090ae1a"></a>
 
@@ -72,4 +92,4 @@ Source: [`include/lo6rs/scripting/detail/object_bindings.hpp:49`](../../include/
 CObjectToken lo6rs::scripting::detail::CObjectBindings::find(const CObject *object_ptr, bool read_only_bool=false) const
 ```
 
-Source: [`include/lo6rs/scripting/detail/object_bindings.hpp:52`](../../include/lo6rs/scripting/detail/object_bindings.hpp#L52)
+Source: [`include/lo6rs/scripting/detail/object_bindings.hpp:77`](../../include/lo6rs/scripting/detail/object_bindings.hpp#L77)

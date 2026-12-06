@@ -95,12 +95,12 @@ std::optional<CSerializedMetadata> lo6rs::metadata::CNode::m_rawMetadata
 
 Source: [`include/lo6rs/metadata.hpp:18`](../../include/lo6rs/metadata.hpp#L18)
 
-<a name="structlo6rs_1_1metadata_1_1_c_node_1a46c137abfd86c74b585c26fa4df56272"></a>
+<a name="structlo6rs_1_1metadata_1_1_c_node_1a56fb13594fcb93a377ec0d7f19aa83c5"></a>
 
-### CObject
+### staticClassInfo
 
 ```cpp
-lo6rs::metadata::CNode::CObject
+const CClassInfo & lo6rs::metadata::CNode::staticClassInfo()
 ```
 
 Source: [`include/lo6rs/metadata.hpp:19`](../../include/lo6rs/metadata.hpp#L19)

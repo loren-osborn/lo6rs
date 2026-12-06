@@ -11,6 +11,17 @@ Source: [`include/ilcpl/conversions.hpp:56`](../../include/ilcpl/conversions.hpp
 
 ## Members
 
+<a name="namespaceilcpl_1_1conversion__detail_1a312539f4250f77009a211fb79c2081db"></a>
+
+### native\_width\_bits
+
+```cpp
+template <class T>
+unsigned ilcpl::conversion_detail::native_width_bits() noexcept
+```
+
+Source: [`include/ilcpl/conversions.hpp:60`](../../include/ilcpl/conversions.hpp#L60)
+
 <a name="namespaceilcpl_1_1conversion__detail_1a4bd8363dda03a05d63f5ef7e6d824db7"></a>
 
 ### failure
@@ -20,7 +31,7 @@ template <class T>
 CConversionResult< T > ilcpl::conversion_detail::failure(ConversionError error)
 ```
 
-Source: [`include/ilcpl/conversions.hpp:58`](../../include/ilcpl/conversions.hpp#L58)
+Source: [`include/ilcpl/conversions.hpp:65`](../../include/ilcpl/conversions.hpp#L65)
 
 <a name="namespaceilcpl_1_1conversion__detail_1afe8162a03e41577d833bfa4b967f5d89"></a>
 
@@ -31,7 +42,7 @@ template <class T>
 CConversionResult< T > ilcpl::conversion_detail::success(T value, ConversionRank rank)
 ```
 
-Source: [`include/ilcpl/conversions.hpp:61`](../../include/ilcpl/conversions.hpp#L61)
+Source: [`include/ilcpl/conversions.hpp:68`](../../include/ilcpl/conversions.hpp#L68)
 
 <a name="namespaceilcpl_1_1conversion__detail_1ab6616784715263761c1fc964644bdba6"></a>
 
@@ -41,7 +52,7 @@ Source: [`include/ilcpl/conversions.hpp:61`](../../include/ilcpl/conversions.hpp
 bool ilcpl::conversion_detail::valid_policy(CConversionPolicy policy) noexcept
 ```
 
-Source: [`include/ilcpl/conversions.hpp:65`](../../include/ilcpl/conversions.hpp#L65)
+Source: [`include/ilcpl/conversions.hpp:72`](../../include/ilcpl/conversions.hpp#L72)
 
 <a name="namespaceilcpl_1_1conversion__detail_1af16f871463d423a458f4454acfb18eed"></a>
 
@@ -52,7 +63,7 @@ template <class T>
 ConversionRank ilcpl::conversion_detail::preference_rank(const CNumericPreference &preference) noexcept
 ```
 
-Source: [`include/ilcpl/conversions.hpp:69`](../../include/ilcpl/conversions.hpp#L69)
+Source: [`include/ilcpl/conversions.hpp:76`](../../include/ilcpl/conversions.hpp#L76)
 
 <a name="namespaceilcpl_1_1conversion__detail_1a2cf170391d9bb4a8032f0f9d5ce5eabd"></a>
 
@@ -63,7 +74,7 @@ template <class T, class S>
 bool ilcpl::conversion_detail::integral_fits(S value) noexcept
 ```
 
-Source: [`include/ilcpl/conversions.hpp:89`](../../include/ilcpl/conversions.hpp#L89)
+Source: [`include/ilcpl/conversions.hpp:96`](../../include/ilcpl/conversions.hpp#L96)
 
 <a name="namespaceilcpl_1_1conversion__detail_1a8c5a2e01c162bb4a17b33e268a6f71b8"></a>
 
@@ -74,7 +85,7 @@ template <class T, class S>
 bool ilcpl::conversion_detail::exact_integer_float(S value) noexcept
 ```
 
-Source: [`include/ilcpl/conversions.hpp:104`](../../include/ilcpl/conversions.hpp#L104)
+Source: [`include/ilcpl/conversions.hpp:111`](../../include/ilcpl/conversions.hpp#L111)
 
 <a name="namespaceilcpl_1_1conversion__detail_1afbd4fcbd7b9ca0c9efd77291c723f7c3"></a>
 
@@ -85,7 +96,7 @@ template <class T, class S>
 CConversionResult< T > ilcpl::conversion_detail::numeric(S source, const CNumericPreference &preference, CConversionPolicy policy)
 ```
 
-Source: [`include/ilcpl/conversions.hpp:118`](../../include/ilcpl/conversions.hpp#L118)
+Source: [`include/ilcpl/conversions.hpp:125`](../../include/ilcpl/conversions.hpp#L125)
 
 <a name="namespaceilcpl_1_1conversion__detail_1a81f6a3c31fdef2b68f714c6c3083fde2"></a>
 
@@ -95,7 +106,7 @@ Source: [`include/ilcpl/conversions.hpp:118`](../../include/ilcpl/conversions.hp
 std::string_view ilcpl::conversion_detail::trim(std::string_view text) noexcept
 ```
 
-Source: [`include/ilcpl/conversions.hpp:174`](../../include/ilcpl/conversions.hpp#L174)
+Source: [`include/ilcpl/conversions.hpp:181`](../../include/ilcpl/conversions.hpp#L181)
 
 <a name="namespaceilcpl_1_1conversion__detail_1a4579317d6709e211bb5475ab0c7077f4"></a>
 
@@ -105,7 +116,7 @@ Source: [`include/ilcpl/conversions.hpp:174`](../../include/ilcpl/conversions.hp
 bool ilcpl::conversion_detail::digit(char c) noexcept
 ```
 
-Source: [`include/ilcpl/conversions.hpp:182`](../../include/ilcpl/conversions.hpp#L182)
+Source: [`include/ilcpl/conversions.hpp:189`](../../include/ilcpl/conversions.hpp#L189)
 
 <a name="namespaceilcpl_1_1conversion__detail_1a3cac363a7ccb32a4a7d39b0d263709c3"></a>
 
@@ -115,7 +126,7 @@ Source: [`include/ilcpl/conversions.hpp:182`](../../include/ilcpl/conversions.hp
 bool ilcpl::conversion_detail::decimal_grammar(std::string_view text, bool integer_only_bool) noexcept
 ```
 
-Source: [`include/ilcpl/conversions.hpp:187`](../../include/ilcpl/conversions.hpp#L187)
+Source: [`include/ilcpl/conversions.hpp:194`](../../include/ilcpl/conversions.hpp#L194)
 
 <a name="namespaceilcpl_1_1conversion__detail_1a336e30b2a3a0e7add7621b50335058ef"></a>
 
@@ -126,4 +137,4 @@ template <class T>
 CConversionResult< T > ilcpl::conversion_detail::parse(std::string_view text, CConversionPolicy policy)
 ```
 
-Source: [`include/ilcpl/conversions.hpp:221`](../../include/ilcpl/conversions.hpp#L221)
+Source: [`include/ilcpl/conversions.hpp:228`](../../include/ilcpl/conversions.hpp#L228)

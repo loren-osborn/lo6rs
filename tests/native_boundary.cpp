@@ -10,7 +10,8 @@ using namespace lo6rs::scripting;
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-template <class F> void rejects(F&& fn, std::source_location location = std::source_location::current()) {
+template <class F>
+void rejects(F&& fn, std::source_location location = std::source_location::current()) {
     bool caught_bool = false;
     try {
         fn();
@@ -37,22 +38,39 @@ static void value_bridge() {
     LO6RS_TEST_CHECK(std::get<long double>(std::get<ilcpl::CNumber>(number).m_storage) == 4.5L);
     LO6RS_TEST_CHECK(std::get<double>(from_native_boundary(session, number)) == 4.5);
     LO6RS_TEST_CHECK(std::holds_alternative<ilcpl::CNull>(to_native_boundary(session, {})));
-    LO6RS_TEST_CHECK(std::holds_alternative<std::monostate>(from_native_boundary(session, ilcpl::CNull{})));
+    LO6RS_TEST_CHECK(
+        std::holds_alternative<std::monostate>(from_native_boundary(session, ilcpl::CNull{})));
     LO6RS_TEST_CHECK(std::get<bool>(from_native_boundary(session, true)));
     const std::string text("a\0b", 3);
-    LO6RS_TEST_CHECK(std::get<std::string>(from_native_boundary(session, to_native_boundary(session, text))) == text);
-    const ilcpl::CNumericPreference preference{ilcpl::NumericCategory::SIGNED_INTEGER, 64, ilcpl::type_id<long long>()};
-    LO6RS_TEST_CHECK(std::get<double>(from_native_boundary(session, ilcpl::CNumber{std::int64_t(-42), preference})) == -42);
-    rejects([&] { from_native_boundary(session, ilcpl::CNumber{std::uint64_t(9007199254740992ULL), {}}); });
-    rejects([&] { from_native_boundary(session, ilcpl::CNumber{std::int64_t(-9007199254740992LL), {}}); });
-    rejects([&] { from_native_boundary(session, ilcpl::CNumber{std::numeric_limits<long double>::infinity(), {}}); });
+    LO6RS_TEST_CHECK(std::get<std::string>(
+                         from_native_boundary(session, to_native_boundary(session, text))) == text);
+    const ilcpl::CNumericPreference preference{ilcpl::NumericCategory::SIGNED_INTEGER, 64,
+                                               ilcpl::type_id<long long>()};
+    LO6RS_TEST_CHECK(std::get<double>(from_native_boundary(
+                         session, ilcpl::CNumber{std::int64_t(-42), preference})) == -42);
+    rejects([&] {
+        from_native_boundary(session, ilcpl::CNumber{std::uint64_t(9007199254740992ULL), {}});
+    });
+    rejects([&] {
+        from_native_boundary(session, ilcpl::CNumber{std::int64_t(-9007199254740992LL), {}});
+    });
+    rejects([&] {
+        from_native_boundary(session,
+                             ilcpl::CNumber{std::numeric_limits<long double>::infinity(), {}});
+    });
     if constexpr (std::numeric_limits<long double>::digits > std::numeric_limits<double>::digits)
-        rejects([&] { from_native_boundary(session, ilcpl::CNumber{1.0L + std::numeric_limits<long double>::epsilon(), {}}); });
+        rejects([&] {
+            from_native_boundary(
+                session, ilcpl::CNumber{1.0L + std::numeric_limits<long double>::epsilon(), {}});
+        });
     rejects([&] { to_native_boundary(session, std::numeric_limits<double>::quiet_NaN()); });
     rejects([&] { to_native_boundary(session, Array{1.0}); });
     rejects([&] { to_native_boundary(session, CListToken{}); });
     rejects([&] { from_native_boundary(session, ilcpl::CCallableHandle{}); });
-    rejects([&] { from_native_boundary(session, ilcpl::CEnumerationValue{ilcpl::type_id<int>(), std::int64_t(1), {}}); });
+    rejects([&] {
+        from_native_boundary(session,
+                             ilcpl::CEnumerationValue{ilcpl::type_id<int>(), std::int64_t(1), {}});
+    });
 }
 
 static void object_bridge() {
@@ -72,7 +90,8 @@ static void object_bridge() {
     const auto advance = ilcpl::CMethod::bind<&CBoundaryProbe::advance>(catalog);
     const ilcpl::BoundaryValue args[]{to_native_boundary(session, 2.0)};
     auto result = advance.invoke(*registry_ptr, handle, args);
-    LO6RS_TEST_CHECK(result && std::get<double>(from_native_boundary(session, *result.m_value)) == 2);
+    LO6RS_TEST_CHECK(result &&
+                     std::get<double>(from_native_boundary(session, *result.m_value)) == 2);
     LO6RS_TEST_CHECK(actor.m_count == 2);
     CSession other;
     rejects([&] { from_native_boundary(other, handle); });
@@ -117,25 +136,33 @@ static void callable_bridge() {
     });
     const ilcpl::BoundaryValue arguments[]{to_native_boundary(*session_ptr, token)};
     auto result = ilcpl::invoke_callable(exported, arguments);
-    LO6RS_TEST_CHECK(result && std::get<ilcpl::CObjectHandle>(*result.m_value).id() == session_ptr->nativeHandle(token).id());
+    LO6RS_TEST_CHECK(result && std::get<ilcpl::CObjectHandle>(*result.m_value).id() ==
+                                   session_ptr->nativeHandle(token).id());
     auto imported = import_native_callable(session_ptr, exported);
     LO6RS_TEST_CHECK(std::get<CObjectToken>(imported({token})) == token);
-    LO6RS_TEST_CHECK(ilcpl::invoke_callable(exported, {}).m_error == ilcpl::InvocationError::SCRIPT_EXCEPTION);
+    LO6RS_TEST_CHECK(ilcpl::invoke_callable(exported, {}).m_error ==
+                     ilcpl::InvocationError::SCRIPT_EXCEPTION);
     const ilcpl::BoundaryValue invalid[]{ilcpl::CCallableHandle{}};
     auto bad_argument = ilcpl::invoke_callable(exported, invalid);
     LO6RS_TEST_CHECK(bad_argument.m_error == ilcpl::InvocationError::ARGUMENT_CONVERSION &&
                      bad_argument.m_argumentIndex == 0 && bad_argument.m_message);
-    auto bad_result = export_native_callable(session_ptr, [](const Array&) -> CValue { return Array{1.0}; });
-    LO6RS_TEST_CHECK(ilcpl::invoke_callable(bad_result, {}).m_error == ilcpl::InvocationError::RETURN_CONVERSION);
+    auto bad_result =
+        export_native_callable(session_ptr, [](const Array&) -> CValue { return Array{1.0}; });
+    LO6RS_TEST_CHECK(ilcpl::invoke_callable(bad_result, {}).m_error ==
+                     ilcpl::InvocationError::RETURN_CONVERSION);
     rejects([&] { imported({CValue(Array{1.0})}); });
     rejects([&] { imported({}); });
     LO6RS_TEST_CHECK(calls == 2);
     rejects([&] { export_native_callable(session_ptr, {}); });
     rejects([&] { import_native_callable(session_ptr, {}); });
-    auto void_callable = ilcpl::make_callable([](std::span<const ilcpl::BoundaryValue>, std::pmr::memory_resource*) -> ilcpl::CInvocationResult { return {}; });
-    LO6RS_TEST_CHECK(std::holds_alternative<std::monostate>(import_native_callable(session_ptr, void_callable)({})));
+    auto void_callable = ilcpl::make_callable(
+        [](std::span<const ilcpl::BoundaryValue>,
+           std::pmr::memory_resource*) -> ilcpl::CInvocationResult { return {}; });
+    LO6RS_TEST_CHECK(std::holds_alternative<std::monostate>(
+        import_native_callable(session_ptr, void_callable)({})));
     session_ptr.reset();
-    LO6RS_TEST_CHECK(ilcpl::invoke_callable(exported, arguments).m_error == ilcpl::InvocationError::INVALID_CALLABLE);
+    LO6RS_TEST_CHECK(ilcpl::invoke_callable(exported, arguments).m_error ==
+                     ilcpl::InvocationError::INVALID_CALLABLE);
     rejects([&] { imported({token}); });
 }
 

@@ -30,29 +30,36 @@ struct CPeerProgram {
 
 #ifdef LO6RS_TEST_SHARED_DUKTAPE
 constexpr CPeerProgram JS_PROGRAM{
-    "actor.health", "actor.health=60; actor.health",
+    "actor.health",
+    "actor.health=60; actor.health",
     "actor.pick('56.')===1 && actor.pick('56.0')===2 && actor.native_add()===5",
-    "actor.pick(56)", "actor.health='60'", "observer.damage(1)",
+    "actor.pick(56)",
+    "actor.health='60'",
+    "observer.damage(1)",
     "function peerStep(self,n){return self.health+n;} "
     "function peerDecision(self,n){return (n+2)+'.';} "
     "function peerRequired(self,n){return 3;} void 0;",
     "peerStep=null; peerDecision=null; peerRequired=null; void 0;",
-    "lo6rsHost.call('forward',actor,2)", "expired.health"};
+    "lo6rsHost.call('forward',actor,2)",
+    "expired.health"};
 #endif
 #ifdef LO6RS_TEST_SHARED_LUA
 constexpr CPeerProgram LUA_PROGRAM{
-    "return actor.health", "actor.health=60; return actor.health",
+    "return actor.health",
+    "actor.health=60; return actor.health",
     "return actor:pick('56.')==1 and actor:pick('56.0')==2 and actor:native_add()==5",
-    "return actor:pick(56)", "actor.health='60'", "return observer:damage(1)",
+    "return actor:pick(56)",
+    "actor.health='60'",
+    "return observer:damage(1)",
     "function peerStep(self,n) return self.health+n end "
     "function peerDecision(self,n) return string.format('%.0f',n+2)..'.' end "
     "function peerRequired(self,n) return 3 end",
     "peerStep=nil; peerDecision=nil; peerRequired=nil; collectgarbage()",
-    "return lo6rsHost.call('forward',actor,2)", "return expired.health"};
+    "return lo6rsHost.call('forward',actor,2)",
+    "return expired.health"};
 #endif
 
-template <class Peer>
-void shared_pair(const CPeerProgram& program, const char* class_name_ptr) {
+template <class Peer> void shared_pair(const CPeerProgram& program, const char* class_name_ptr) {
     auto session_ptr = std::make_shared<CSession>();
     CTestEngine primary(*session_ptr);
     CHero actor;
@@ -93,17 +100,18 @@ void shared_pair(const CPeerProgram& program, const char* class_name_ptr) {
         primary.evaluate("function primaryStep(self,n){return self.health+n+10;} void 0;");
         peer.bindHostCallable("forward", primary.retainGlobalCallable("primaryStep"));
         LO6RS_TEST_CHECK(std::get<double>(peer.evaluate(program.m_pForward)) == 67);
-        LO6RS_TEST_CHECK(std::get<double>(primary.evaluate("lo6rsHost.call('peerStep',actor,2)")) == 57);
+        LO6RS_TEST_CHECK(std::get<double>(primary.evaluate("lo6rsHost.call('peerStep',actor,2)")) ==
+                         57);
         LO6RS_TEST_CHECK(std::get<double>(retained({const_token, 3.0})) == 58);
 
-        CClassDeclarations declarations(session_ptr, [&](std::string_view name) {
-            return peer.retainGlobalCallable(name);
-        });
+        CClassDeclarations declarations(
+            session_ptr, [&](std::string_view name) { return peer.retainGlobalCallable(name); });
         declarations.allowBase(CNativeDecision::staticClassInfo());
-        const auto& cls = declarations.define({std::string(class_name_ptr),
-            std::string(class_name_ptr), std::string("NativeDecision"), Array{}, Array{},
-            Array{Array{std::string("decide"), std::string("peerRequired")},
-                  Array{std::string("native_decision"), std::string("peerDecision")}}});
+        const auto& cls = declarations.define(
+            {std::string(class_name_ptr), std::string(class_name_ptr),
+             std::string("NativeDecision"), Array{}, Array{},
+             Array{Array{std::string("decide"), std::string("peerRequired")},
+                   Array{std::string("native_decision"), std::string("peerDecision")}}});
         decision_ptr = cls.create();
         primary.bind("decision", *decision_ptr);
         auto& decision = dynamic_cast<CNativeDecision&>(*decision_ptr);
@@ -111,7 +119,8 @@ void shared_pair(const CPeerProgram& program, const char* class_name_ptr) {
         LO6RS_TEST_CHECK(decision.nativeDecision(4) == 6);
         LO6RS_TEST_CHECK(std::get<double>(primary.evaluate("decision.native_decision('5.')")) == 7);
         peer.evaluate(program.m_pReplace);
-        LO6RS_TEST_CHECK(std::get<double>(primary.evaluate("lo6rsHost.call('peerStep',actor,3)")) == 58);
+        LO6RS_TEST_CHECK(std::get<double>(primary.evaluate("lo6rsHost.call('peerStep',actor,3)")) ==
+                         58);
         LO6RS_TEST_CHECK(decision.nativeDecision(4) == 6);
         // Neither engine's proxy may revive a dead borrowed object.
         ilcpl::CObjectHandle expired;
@@ -137,7 +146,8 @@ void shared_pair(const CPeerProgram& program, const char* class_name_ptr) {
 // Its opaque object proxy carries the same native handle as the LO6RS realm.
 void independent_node_boundary() {
     auto session_ptr = std::make_shared<CSession>();
-    auto binding = ilcpl::node::CBinding::create(g_pTestEnv, session_ptr->nativeObjectRegistryOwner());
+    auto binding =
+        ilcpl::node::CBinding::create(g_pTestEnv, session_ptr->nativeObjectRegistryOwner());
     LO6RS_TEST_CHECK(binding);
     CActor actor;
     const auto token = session_ptr->bind(actor);
@@ -149,27 +159,29 @@ void independent_node_boundary() {
     {
         CTestEngine primary(*session_ptr);
         primary.bind("actor", actor);
-        primary.evaluate("function echoActor(self){self.health=self.health-1;return self;} void 0;");
+        primary.evaluate(
+            "function echoActor(self){self.health=self.health-1;return self;} void 0;");
         exported = export_native_callable(session_ptr, primary.retainGlobalCallable("echoActor"));
         LO6RS_TEST_CHECK(binding->write(exported, exported_ptr));
-        node_check(napi_call_function(g_pTestEnv, global_ptr, exported_ptr, 1, &proxy_ptr,
-                                      &returned_ptr));
+        node_check(
+            napi_call_function(g_pTestEnv, global_ptr, exported_ptr, 1, &proxy_ptr, &returned_ptr));
         const auto returned = binding->read(returned_ptr);
         LO6RS_TEST_CHECK(returned && returned.m_value);
         LO6RS_TEST_CHECK(std::get<ilcpl::CObjectHandle>(*returned.m_value).id() == handle.id());
         LO6RS_TEST_CHECK(actor.m_health == 74);
-        LO6RS_TEST_CHECK(std::get<CObjectToken>(from_native_boundary(*session_ptr,
-                                                                      *returned.m_value)) == token);
+        LO6RS_TEST_CHECK(
+            std::get<CObjectToken>(from_native_boundary(*session_ptr, *returned.m_value)) == token);
         // The reverse direction uses an actual function captured by the
         // independent binding, then imported into the LO6RS host directory.
         napi_value source_ptr{}, function_ptr{};
         node_check(napi_create_string_utf8(g_pTestEnv, "(function(n){return n+10;})",
-                                            NAPI_AUTO_LENGTH, &source_ptr));
+                                           NAPI_AUTO_LENGTH, &source_ptr));
         node_check(napi_run_script(g_pTestEnv, source_ptr, &function_ptr));
         auto captured = binding->capture(function_ptr);
         LO6RS_TEST_CHECK(captured);
         primary.bindHostCallable("nativeForward", import_native_callable(session_ptr, captured));
-        LO6RS_TEST_CHECK(std::get<double>(primary.evaluate("lo6rsHost.call('nativeForward',5)")) == 15);
+        LO6RS_TEST_CHECK(std::get<double>(primary.evaluate("lo6rsHost.call('nativeForward',5)")) ==
+                         15);
         // Read-only neutral handles must remain read-only after projection.
         LO6RS_TEST_CHECK(binding->write(handle.asConst(), proxy_ptr));
         LO6RS_TEST_CHECK(napi_call_function(g_pTestEnv, global_ptr, exported_ptr, 1, &proxy_ptr,
