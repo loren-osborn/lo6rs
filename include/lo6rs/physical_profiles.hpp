@@ -5,6 +5,7 @@
 #include <lo6rs/configured_stream.hpp>
 #include <lo6rs/stream/base64.hpp>
 #include <lo6rs/stream/framed_values.hpp>
+#include <lo6rs/stream/numeric.hpp>
 #include <lo6rs/serialization.hpp>
 #include <lo6rs/reflection/macros.hpp>
 
@@ -59,6 +60,80 @@ inline const CClassInfo& CPhysicalProfile::staticClassInfo() {
                              &CPhysicalProfile::m_extraSections, sequence_type(string_type()));
         cls_ptr->addProperty({"sectionOrder", "Section Order"}, &CPhysicalProfile::m_sectionOrder,
                              sequence_type(string_type()));
+        lo6rs::detail::register_native_class(*cls_ptr, true);
+        return cls_ptr;
+    }();
+    return *info_ptr;
+}
+
+/** Base of a profile-local component definition. A definition is data; the
+ * host must explicitly support its exact reflected class before preparing it.
+ * IDs use the same syntax as registry IDs and cannot shadow host components.
+ */
+struct CPhysicalComponentDefinition : CObject {
+    std::string m_id;
+    LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalComponentDefinition, CObject);
+};
+/// Parameters of the existing checked fixed-width integer codec.
+struct CPhysicalFixedIntegerDefinition final : CPhysicalComponentDefinition {
+    std::uint32_t m_bytes = 4;
+    StreamByteOrder m_order = StreamByteOrder::LITTLE_ENDIAN_ORDER;
+    LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalFixedIntegerDefinition, CPhysicalComponentDefinition);
+};
+/** Versioned envelope for profile-local definitions and ordinary named slots.
+ * The legacy CPhysicalProfile schema and its wire representation are unchanged.
+ * Serialize this envelope as a graph under an independently selected plan.
+ */
+struct CParameterizedPhysicalProfile final : CObject {
+    std::uint32_t m_version = 1;
+    CPhysicalProfile m_profile;
+    std::vector<std::shared_ptr<CPhysicalComponentDefinition>> m_definitions;
+    LO6RS_DECLARE_CLASS_NO_BRIDGES(CParameterizedPhysicalProfile, CObject);
+};
+inline const CClassInfo& CPhysicalComponentDefinition::staticClassInfo() {
+    static const auto info_ptr = [] {
+        auto cls_ptr = std::make_unique<CClassInfo>(
+            CName{"lo6rs::serialization::CPhysicalComponentDefinition", "Physical Component Definition"},
+            &CObject::staticClassInfo());
+        cls_ptr->setFactory<CPhysicalComponentDefinition>();
+        cls_ptr->addProperty({"id", "Identity"}, &CPhysicalComponentDefinition::m_id, string_type());
+        lo6rs::detail::register_native_class(*cls_ptr, true);
+        return cls_ptr;
+    }();
+    return *info_ptr;
+}
+inline const CClassInfo& CPhysicalFixedIntegerDefinition::staticClassInfo() {
+    static const auto info_ptr = [] {
+        auto cls_ptr = std::make_unique<CClassInfo>(
+            CName{"lo6rs::serialization::CPhysicalFixedIntegerDefinition", "Fixed Integer Definition"},
+            &CPhysicalComponentDefinition::staticClassInfo());
+        cls_ptr->setFactory<CPhysicalFixedIntegerDefinition>();
+        cls_ptr->addProperty({"bytes", "Physical Bytes"}, &CPhysicalFixedIntegerDefinition::m_bytes,
+                             integer_type<std::uint32_t>());
+        cls_ptr->addProperty({"order", "Byte Order"}, &CPhysicalFixedIntegerDefinition::m_order,
+                             enum_type<StreamByteOrder>(
+                                 {{StreamByteOrder::LITTLE_ENDIAN_ORDER, {"little", "Little Endian"}},
+                                  {StreamByteOrder::BIG_ENDIAN_ORDER, {"big", "Big Endian"}}}));
+        lo6rs::detail::register_native_class(*cls_ptr, true);
+        return cls_ptr;
+    }();
+    return *info_ptr;
+}
+inline const CClassInfo& CParameterizedPhysicalProfile::staticClassInfo() {
+    (void)CPhysicalProfile::staticClassInfo();
+    (void)CPhysicalFixedIntegerDefinition::staticClassInfo();
+    static const auto info_ptr = [] {
+        auto cls_ptr = std::make_unique<CClassInfo>(
+            CName{"lo6rs::serialization::CParameterizedPhysicalProfile", "Parameterized Physical Profile"},
+            &CObject::staticClassInfo());
+        cls_ptr->setFactory<CParameterizedPhysicalProfile>();
+        cls_ptr->addProperty({"version", "Version"}, &CParameterizedPhysicalProfile::m_version,
+                             integer_type<std::uint32_t>());
+        cls_ptr->addProperty({"profile", "Profile"}, &CParameterizedPhysicalProfile::m_profile,
+                             object_type<CPhysicalProfile>());
+        cls_ptr->addProperty({"definitions", "Component Definitions"},
+                             &CParameterizedPhysicalProfile::m_definitions,
+                             sequence_type(shared_object_type<CPhysicalComponentDefinition>()));
         lo6rs::detail::register_native_class(*cls_ptr, true);
         return cls_ptr;
     }();
@@ -261,6 +336,33 @@ public:
                 bindStream(std::get<CStreamConfiguration>(config.m_profile), binding);
         }
         return CCompiledDocumentFormat(std::move(config));
+    }
+    /** Prepare a profile with local parameterized components. Preparation uses
+     * a private registry copy; neither success nor failure changes the host
+     * registry or any previously prepared plan. Only explicitly supported
+     * definition classes may construct executable components.
+     */
+    CCompiledDocumentFormat compile(const CParameterizedPhysicalProfile& declaration,
+                                    const CContext& limits = {}) const {
+        checkRecord(declaration);
+        if (declaration.m_version != 1)
+            throw CError("unsupported parameterized physical profile version");
+        if (declaration.m_definitions.size() > limits.m_maxCollection)
+            throw CError("physical component definition collection limit exceeded");
+        auto local = *this;
+        for (const auto& definition_ptr : declaration.m_definitions) {
+            if (!definition_ptr)
+                throw CError("null physical component definition");
+            checkRecord(*definition_ptr);
+            if (definition_ptr->m_id.size() > limits.m_maxString)
+                throw CError("physical component definition identity limit exceeded");
+            if (&definition_ptr->classInfo() != &CPhysicalFixedIntegerDefinition::staticClassInfo())
+                throw CError("unsupported physical component definition class");
+            const auto& integer = static_cast<const CPhysicalFixedIntegerDefinition&>(*definition_ptr);
+            local.addComponent<CStreamIntegerCodec>(integer.m_id,
+                                                    fixed_width_integer(integer.m_bytes, integer.m_order));
+        }
+        return local.compile(declaration.m_profile, limits);
     }
 };
 } // namespace lo6rs::serialization

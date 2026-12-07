@@ -3148,3 +3148,26 @@ changed. Full matrix, pinned formatting and fresh Doxygen remain unverified;
 regenerate and stage the public API pages before external CI. Next prioritize
 reflected parameterized component preparation rather than more primitive
 codecs.
+
+### Initial reflected component parameters (2026-12-07)
+
+Starting from the owner's formatted and Doxygen-regenerated commit
+`c1bad77998c95851874a71c1aed22846f0dd075d`, added tests first; the initial
+syntax check failed on missing parameterized-profile and definition classes
+(and an incorrect test-only direct configuration factory, subsequently
+corrected). Strict Clang 17 Debug CMake built the physical-profile suite and
+its independent header probe; CTest passed 1/1 in 0.02 seconds. Strict GCC
+14.2 and Clang 17 ASan/UBSan direct builds at `-O0` passed the complete
+physical-profile test executable, including the legacy profile tests.
+The new cases exercise 24-bit BE/LE integer definitions against directly
+configured plans, strict Text/Binary/Wire bootstrap graph round trips,
+immutable prepared plans after declaration edits, duplicate and reserved IDs,
+null and unsupported definition classes, supplemental fields, width and enum
+validation, collection and string limits, wrong-family and Text-compatibility
+rejection, and registry isolation after failed preparation. Both committed
+API reference snapshot checks passed without regeneration. No existing default
+format or legacy profile schema was changed. The new envelope supports a
+single typed definition family; recursive composition and host definition
+factory registration remain outstanding. Pinned formatting and fresh Doxygen
+regeneration for the new header edits, wider regression suites and external
+CI remain unverified.

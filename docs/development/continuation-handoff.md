@@ -2,7 +2,7 @@
 
 Continue LO6RS (The List Oriented Rich Resource Reflection Retention Revision
 and Reconstruction System for C++). Use the newest owner-supplied Git bundle
-as authoritative; otherwise use `lo6rs-variable-integers-main.gitbundle`. Verify the
+as authoritative; otherwise use `lo6rs-parameterized-profiles-main.gitbundle`. Verify the
 complete bundle, clone `main`, establish exact HEAD and preserve `old_main`
 and all owner commits. Do not replace the bundle with a GitHub snapshot. If
 new CI logs are supplied, restore the strict baseline before implementing
@@ -205,3 +205,32 @@ components and rejects invalid/missing parameters without changing an active
 plan. Do not introduce JIT/code generation or require arbitrary nested
 configuration in a single increment. Preserve the complete roadmap and
 remaining transport, reader knowledge, schema and Wire protocol tasks.
+
+## Initial reflected component parameters
+
+Owner-supplied `c1bad77998c95851874a71c1aed22846f0dd075d` (format and
+Doxygen commit) is the authoritative parent of this increment, including
+all previous implementation commits. External CI after `7d9ebdc` remains
+unconfirmed. `physical_profiles.hpp` now has a separate versioned
+`CParameterizedPhysicalProfile` envelope, `CPhysicalComponentDefinition`
+base record and typed `CPhysicalFixedIntegerDefinition` (1–8 bytes, LE/BE).
+Legacy profile/binding schemas and named host components are unchanged. Use
+strict graph bootstrap with an already-selected format and register the
+envelope's native classes before decoding. Preparation currently supports
+only the exact fixed-integer definition class; it constructs ordinary
+immutable codecs in a private copy of the registry, then delegates to the
+existing plan validation. No registry mutation, JIT or code generation.
+Local IDs cannot shadow host IDs. Invalid parameters, definitions and plan
+bindings reject; existing prepared formats remain unchanged. See verification
+history for actual local tests.
+
+Next bounded task: add trusted typed definition resolution for a composed
+component (e.g. framed integer or counted string), with explicit references
+to local or host components, order-independent resolution and clear cycle,
+missing-reference and wrong-family rejection. Prefer a reusable factory
+mechanism to a growing class switch; do not overgeneralize until the first
+composed definition is tested. Preserve old profile bytes and fixed bootstrap
+plan separation. General recursive declarations, editor acceptance, full
+bitwise document execution, informational analysis, dictionaries, schema
+validation, multiple destinations and negotiated Wire are still outstanding.
+Regenerate and stage public API documentation after this increment.

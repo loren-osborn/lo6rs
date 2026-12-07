@@ -285,6 +285,89 @@ void base64_profiles() {
               "nested Binary graph identity was lost");
     });
 }
+// Parameter definitions are ordinary reflected data, not executable code or
+// additions to the host registry. The legacy profile schema remains unchanged.
+void parameterized_profiles() {
+    CPhysicalComponentRegistry registry;
+    CParameterizedPhysicalProfile declaration;
+    declaration.m_profile.m_base = "lo6rs.wire.v1";
+    declaration.m_profile.m_bindings = {{"integer", "example.integer24.v1"}};
+    auto integer_ptr = std::make_shared<CPhysicalFixedIntegerDefinition>();
+    integer_ptr->m_id = "example.integer24.v1";
+    integer_ptr->m_bytes = 3;
+    integer_ptr->m_order = StreamByteOrder::BIG_ENDIAN_ORDER;
+    declaration.m_definitions = {integer_ptr};
+    CPhysicalFixture a, b;
+    a.m_pNext = &b;
+    b.m_pNext = &a;
+    auto direct = CStreamConfiguration::native(StreamGrammar::WIRE);
+    direct.m_values.m_pIntegers = fixed_width_integer(3, StreamByteOrder::BIG_ENDIAN_ORDER);
+    const auto prepared = registry.compile(declaration);
+    const auto bytes = graph_bytes(prepared, a);
+    check(bytes == graph_bytes(CCompiledDocumentFormat({direct}), a),
+          "parameterized encoding differs from direct configuration");
+    check_graph(prepared, bytes);
+    for (const auto* bootstrap_ptr :
+         {&default_stream_text(), &default_stream_binary(), &default_stream_wire()}) {
+        const auto encoded = graph_bytes(*bootstrap_ptr, declaration);
+        std::istringstream input(encoded);
+        const auto restored = bootstrap_ptr->readGraphStrict(input);
+        const auto& profile = dynamic_cast<const CParameterizedPhysicalProfile&>(restored.root());
+        check(graph_bytes(registry.compile(profile), a) == bytes,
+              "reflected parameters changed encoding after bootstrap round trip");
+    }
+    integer_ptr->m_order = StreamByteOrder::LITTLE_ENDIAN_ORDER;
+    direct.m_values.m_pIntegers = fixed_width_integer(3, StreamByteOrder::LITTLE_ENDIAN_ORDER);
+    check(graph_bytes(registry.compile(declaration), a) ==
+              graph_bytes(CCompiledDocumentFormat({direct}), a),
+          "editing parameters did not change the new plan");
+    check(graph_bytes(prepared, a) == bytes, "editing declaration mutated active plan");
+    rejects([&] { registry.compile(declaration.m_profile); });
+    integer_ptr->m_bytes = 0;
+    rejects([&] { registry.compile(declaration); });
+    integer_ptr->m_bytes = 9;
+    rejects([&] { registry.compile(declaration); });
+    integer_ptr->m_bytes = 3;
+    integer_ptr->m_order = static_cast<StreamByteOrder>(99);
+    rejects([&] { registry.compile(declaration); });
+    integer_ptr->m_order = StreamByteOrder::BIG_ENDIAN_ORDER;
+    integer_ptr->m_id = "lo6rs.integer.fixed-le.v1";
+    rejects([&] { registry.compile(declaration); });
+    integer_ptr->m_id = "bad id";
+    rejects([&] { registry.compile(declaration); });
+    integer_ptr->m_id = "example.integer24.v1";
+    registry.addComponent<CStreamIntegerCodec>("example.host.v1", little_endian_integer());
+    integer_ptr->m_id = "example.host.v1";
+    rejects([&] { registry.compile(declaration); });
+    integer_ptr->m_id = "example.integer24.v1";
+    declaration.m_definitions.push_back(integer_ptr);
+    rejects([&] { registry.compile(declaration); });
+    declaration.m_definitions.back().reset();
+    rejects([&] { registry.compile(declaration); });
+    declaration.m_definitions.back() = std::make_shared<CPhysicalComponentDefinition>();
+    rejects([&] { registry.compile(declaration); });
+    declaration.m_definitions.pop_back();
+    integer_ptr->replaceGenericData(std::make_unique<CGenericData>());
+    rejects([&] { registry.compile(declaration); });
+    integer_ptr->replaceGenericData(nullptr);
+    declaration.m_version = 2;
+    rejects([&] { registry.compile(declaration); });
+    declaration.m_version = 1;
+    CContext limits;
+    limits.m_maxCollection = 0;
+    rejects([&] { registry.compile(declaration, limits); });
+    limits = {};
+    limits.m_maxString = 2;
+    rejects([&] { registry.compile(declaration, limits); });
+    declaration.m_profile.m_bindings = {{"string", "example.integer24.v1"}};
+    rejects([&] { registry.compile(declaration); });
+    declaration.m_profile.m_base = "lo6rs.text.v1";
+    declaration.m_profile.m_bindings = {{"integer", "example.integer24.v1"}};
+    rejects([&] { registry.compile(declaration); });
+    declaration.m_profile.m_base = "lo6rs.wire.v1";
+    check(graph_bytes(registry.compile(declaration), a) == bytes,
+          "failed preparation mutated registry or declaration");
+}
 void invalid() {
     CPhysicalComponentRegistry registry;
     rejects([&] {
@@ -353,6 +436,7 @@ int main() try {
     stream_overrides();
     base64_profiles();
     invalid();
+    parameterized_profiles();
     std::cout << "physical profiles PASS\n";
     return 0;
 } catch (const std::exception& error) {

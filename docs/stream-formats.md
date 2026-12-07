@@ -951,8 +951,8 @@ carried in that field (the existing framed-integer 4096-byte staging limit).
 They do not change the defaults. A Text profile may bind `string.value` to
 `lo6rs.string.base64-quoted.v1` and `integer` to `lo6rs.integer.base64-le.v1`.
 Arbitrary recursive composition can be built in C++ and registered under an
-application-owned stable ID; general nested declarative configuration is
-still future work.
+application-owned stable ID. The parameterized envelope below adds an initial
+reflected leaf definition; nested declarative composition is still future work.
 
 Registration is explicit and typed by component interface. Application IDs use
 ASCII letters, digits, periods, hyphens and underscores and must not use the
@@ -982,14 +982,61 @@ native compiled-format APIs are unchanged.
 
 The version-1 declaration intentionally covers the component slots above and
 auxiliary section placement, not every member of `CBinaryConfiguration` or
-`CStreamConfiguration`. Arbitrary component parameters are currently configured
-by the host when registering the ID, not decoded from a file. Text syntax,
+`CStreamConfiguration`. The original declaration uses preconfigured host IDs;
+parameterized definitions use the separate envelope below. Text syntax,
 magic, built-in section inventory, external class-version maps, reference and
 schema policy, and arbitrary trusted callbacks remain available through the
 existing executable configurations. General declarative parameters remain future work. A physical plan is
 selected by the application before document I/O begins; a version marker in
 the document is not an instruction to replace that plan. In particular, Binary's internal header revision does not by itself
 identify all customized component assignments.
+
+### Profile-local typed component definitions
+
+`CParameterizedPhysicalProfile` is a separate, versioned reflected envelope
+containing an unchanged `CPhysicalProfile` and a list of shared reflected
+`CPhysicalComponentDefinition` objects. The initial supported definition is
+`CPhysicalFixedIntegerDefinition`, with a string identity, a physical byte
+width from 1 through 8, and an enum for little/big-endian byte order. These
+are ordinary reflected properties, not a serialized callback or code.
+
+```cpp
+CPhysicalComponentRegistry registry;
+CParameterizedPhysicalProfile declaration;
+declaration.m_profile.m_base = "lo6rs.wire.v1";
+auto integer_ptr = std::make_shared<CPhysicalFixedIntegerDefinition>();
+integer_ptr->m_id = "example.integer24.v1";
+integer_ptr->m_bytes = 3;
+integer_ptr->m_order = StreamByteOrder::BIG_ENDIAN_ORDER;
+declaration.m_definitions = {integer_ptr};
+declaration.m_profile.m_bindings = {{"integer", integer_ptr->m_id}};
+const auto format = registry.compile(declaration);
+```
+
+Use the already-selected bootstrap plan to write and read the declaration as
+an object graph. For example, `default_stream_text().writeGraph(out,
+declaration)` and `default_stream_text().readGraphStrict(in)` transport the
+shared definition objects. Call `CParameterizedPhysicalProfile::staticClassInfo()`
+before loading to register the native record classes. After a strict bootstrap
+read and a checked root-class selection, explicitly prepare the restored
+profile for a *subsequent* operation. Never switch the active plan while
+reading its declaration. Text, Binary and Wire bootstrap round trips are
+covered by the profile tests; the current Wire base is still the static
+legacy format, not the future negotiated protocol.
+
+Preparation validates the envelope and every definition, then resolves its
+bindings against a private copy of the host registry. Local identities must
+not collide with host IDs, other local definitions or the reserved `lo6rs.`
+namespace. Unsupported classes, null definitions, unsupported versions,
+supplemental data, malformed identifiers, out-of-range parameters, wrong
+component families and incompatible physical plans are rejected. Local IDs
+are scoped to one declaration; they do not modify the host registry. A prepared
+format owns immutable components independently of subsequent declaration edits.
+No executable code is generated. This is a first typed leaf definition, not
+an implementation of arbitrary dependency graphs, a host definition-factory
+registration API, or recursive composition; those remain next steps. The
+original profile schema, default format bytes and preconfigured binding API
+are unchanged.
 
 ### Physical operation inventory
 

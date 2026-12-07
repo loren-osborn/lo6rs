@@ -35,6 +35,10 @@ historical compatibility. Update this checklist at each bounded checkpoint.
   both group orders, signed ZigZag, 32-bit count/index variants, and direct
   Unicode scalar indices using strict UTF-8/UTF-16.
 
+- [x] Initial reflected, typed component parameters: a separate versioned
+  profile envelope with local fixed-width integer definitions, immutable
+  prepared components, strict bootstrap graph round trips and validation.
+
 ## Outstanding implementation and integration
 
 - [ ] General stream-backed bit transport and document-level mixed bit/byte
@@ -47,8 +51,10 @@ historical compatibility. Update this checklist at each bounded checkpoint.
   grammar. The initial UTF-8/UTF-16 counted string components are complete.
 - [ ] Additional framing: indentation, multi-byte delimiters and delimiter
   doubling or other escape grammars where concrete formats need them.
-- [ ] **Next:** Recursively parameterized reflected component configurations, validation,
-  format roundtrips and plan preparation under a previously selected fixed plan.
+- [ ] **Next:** Additional typed component definitions, trusted definition-factory
+  registration, local dependency resolution and recursive composition (including
+  cycle detection), validation and complete format round trips under a previously
+  selected fixed plan. Generic interactive format editing remains outstanding.
 - [ ] Composable information-dependency analysis: requires/provides/derives,
   identifies/verifies, missing knowledge, optional/fidelity and provenance.
 - [ ] Independently configurable dictionary encodings, ordered property layouts,
@@ -69,7 +75,8 @@ historical compatibility. Update this checklist at each bounded checkpoint.
 - [ ] Approximate 3D reconstruction from multiple animated/rotated renderings.
 
 The last owner-confirmed complete external CI checkpoint is `7d9ebdc`.
-Subsequent increments have focused local verification only; pinned formatting,
-fresh Doxygen generation and full matrix qualification remain outstanding.
+The owner supplied `c1bad77` with pinned formatting and Doxygen regeneration
+for the variable-integer checkpoint. Subsequent header edits need regeneration;
+full matrix qualification after `7d9ebdc` remains unconfirmed.
 See [verification history](../verification-history.md) for tested scope and
 [continuation handoff](continuation-handoff.md) for the next bounded task.
