@@ -606,3 +606,19 @@ live metadata. `lo6rs_reflection_value_only_tests` still links no metadata
 provider, and tests that value construction does not implicitly bootstrap the
 metaclasses. The independent-header guards now distinguish the lightweight
 CObject base from complete CClassInfo/registry. See [self-reflection](self-reflection.md).
+
+
+### Portable runtime-class schema and callable self-reflection
+
+`lo6rs_schema_definitions_tests` captures actual contextual class and property
+schemas, saves the reflected document using Text and configured Binary,
+reconstructs two inherited runtime classes in a fresh environment, compares
+exact semantic descriptors and defaults, loads an ordinary instance, and
+checks byte-exact canonical Binary schema re-export. It exercises a custom
+point codec, malformed/unsupported arguments and keys, unknown native bases,
+forward parents, global-name shadowing, duplicate declarations, version and
+resource limits, strict/frozen environments, atomic rollback, and retained
+class lifetime. `lo6rs_self_reflection_tests` additionally verifies method and
+parameter identity, native-only null semantic types, default-argument copy,
+read-only access, array extent, reference identity and ownership, enum names
+and bitfield member identity. See [portable schema](schema-definitions.md).

@@ -22,12 +22,30 @@ inline constexpr auto RuntimeOverride_fallback_allowed = RuntimeOverride::FALLBA
 struct CNativeMethodSignature {};
 inline constexpr CNativeMethodSignature NATIVE_METHOD_SIGNATURE{};
 /// A named invocation parameter; an absent default makes the argument required.
-struct CParameter {
+struct CParameter : CObject {
     TypePtr m_pType;
     Passing m_passing;
     memory::String m_internalName;
     std::optional<memory::any> m_defaultValue;
     const CNativeCallValue* m_pNativeValue{};
+
+    CParameter(TypePtr type_ptr = {}, Passing passing = Passing::VALUE, memory::String name = {},
+               std::optional<memory::any> default_value = {}, const CNativeCallValue* native_ptr = nullptr)
+        : CObject(ReflectionAccess::DEFINITION), m_pType(std::move(type_ptr)), m_passing(passing),
+          m_internalName(std::move(name)), m_defaultValue(std::move(default_value)), m_pNativeValue(native_ptr) {}
+    static const CClassInfo& staticClassInfo() { return detail::descriptor_class<CParameter>(); }
+    const CClassInfo& classInfo() const override { return staticClassInfo(); }
+    bool hasDefault() const noexcept { return m_defaultValue.has_value(); }
+    /// Owned snapshot, preserving the method's established copy contract.
+    std::optional<memory::any> defaultArgument() const {
+        if (!m_defaultValue)
+            return std::nullopt;
+        if (m_pType)
+            return m_pType->copyBoxed(*m_defaultValue);
+        if (!m_pNativeValue || !m_pNativeValue->m_pCopyBoxed)
+            throw std::logic_error("parameter default has no copy contract");
+        return m_pNativeValue->m_pCopyBoxed(*m_defaultValue);
+    }
 };
 template <class T> struct CNamedParameter {
     TypedType<T> m_pType;

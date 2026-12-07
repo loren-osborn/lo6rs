@@ -16,16 +16,22 @@ template <class F> void rejects(F action) {
 }
 struct CExample : CObject {
     int m_score = 3;
+    int addScore(int value) const { return m_score + value; }
+    int addNative(int value) const { return m_score + value; }
     LO6RS_DECLARE_CLASS(CExample, CObject);
 };
 LO6RS_BEGIN_CLASS(CExample, "Example")
 LO6RS_PROPERTY_NAMED(m_score, "score", "Score", integer_type<int>(1, 10));
+LO6RS_METHOD(addScore, "Add Score", integer_type<int>(), parameter("value", integer_type<int>(1, 10), 2));
+LO6RS_NATIVE_METHOD(addNative, "Add Native", native_parameter<int>("value", 4));
 LO6RS_END_CLASS()
 
 void live_descriptors() {
     static_assert(std::derived_from<CClassInfo, CObject>);
     static_assert(std::derived_from<CProperty, CObject>);
     static_assert(std::derived_from<CType, CObject>);
+    static_assert(std::derived_from<CMethod, CObject>);
+    static_assert(std::derived_from<CParameter, CObject>);
     initialize_self_reflection();
     const auto& cls = CExample::staticClassInfo();
     const auto& meta = CClassInfo::staticClassInfo();
@@ -113,6 +119,63 @@ void live_descriptors() {
     auto restored_ptr = read_tree(serialized, format<CText>());
     check(dynamic_cast<CExample&>(*restored_ptr).m_score == 3, "ordinary serialization changed");
 }
+void structural_descriptors() {
+    auto integer_ptr = integer_type<int>(0, 20);
+    auto array_ptr = array_type<int, 3>(integer_ptr);
+    auto reference_ptr = object_pointer_type<const CExample>(false);
+    auto enum_ptr = enum_type<unsigned>({{1, {"one", "One"}}, {2, {"two", "Two"}}});
+    auto bits_ptr = bitfield_type<std::uint8_t>({
+        CBitfieldField({"flag", "Flag"}, 0, 1, boolean_type())});
+    const auto& meta = CType::staticClassInfo();
+    check(memory::any_cast<std::optional<std::size_t>>(meta.method("fixedExtent").invoke(*array_ptr, {})) == 3,
+          "array extent lost");
+    check(!memory::any_cast<std::optional<std::size_t>>(meta.method("fixedExtent").invoke(*integer_ptr, {})),
+          "noncollection acquired an extent");
+    check(memory::any_cast<const CClassInfo*>(meta.method("referencedClass").invoke(*reference_ptr, {})) ==
+          &CExample::staticClassInfo(), "referenced class identity lost");
+    check(memory::any_cast<ObjectReferenceKind>(meta.method("objectReferenceKind").invoke(*reference_ptr, {})) ==
+          ObjectReferenceKind::BORROWED && memory::any_cast<bool>(meta.method("pointeeConst").invoke(*reference_ptr, {})),
+          "reference semantics lost");
+    auto choices = memory::any_cast<std::vector<CName>>(meta.method("choices").invoke(*enum_ptr, {}));
+    check(choices.size() == 2 && choices[1].m_programmatic == "two", "enum names lost");
+    auto fields = memory::any_cast<std::span<const CBitfieldMember>>(meta.method("bitfieldMembers").invoke(*bits_ptr, {}));
+    check(fields.size() == 1 && fields.data() == bits_ptr->bitfieldMembers().data(), "bitfield member identity lost");
+}
+void callable_descriptors() {
+    const auto& cls = CExample::staticClassInfo();
+    const auto& method = cls.method("addScore");
+    const auto& parameter = method.parameters().at(0);
+    auto methods = memory::any_cast<std::vector<const CMethod*>>(
+        cls.classInfo().method("methods").invoke(cls, {}));
+    check(std::find(methods.begin(), methods.end(), &method) != methods.end(), "method identity lost");
+    check(&method.classInfo() == &CMethod::staticClassInfo() &&
+          &parameter.classInfo() == &CParameter::staticClassInfo(), "callable metaclass identity");
+    auto parameters = memory::any_cast<std::vector<const CParameter*>>(
+        method.classInfo().method("parameters").invoke(method, {}));
+    check(parameters.size() == 1 && parameters.front() == &parameter, "parameter identity lost");
+    check(memory::any_cast<TypePtr>(reflected_property(CObjectView(method), "returnType").boxed()).get() ==
+          method.semanticReturnType(), "return type identity lost");
+    check(memory::any_cast<TypePtr>(reflected_property(CObjectView(parameter), "type").boxed()) == parameter.m_pType,
+          "parameter type identity lost");
+    check(memory::any_cast<memory::String>(reflected_property(CObjectView(parameter), "name").boxed()) == "value",
+          "parameter name lost");
+    check(memory::any_cast<int>(*memory::any_cast<std::optional<memory::any>>(
+          parameter.classInfo().method("defaultArgument").invoke(parameter, {}))) == 2,
+          "parameter default lost");
+    const auto& native = cls.method("addNative");
+    check(!memory::any_cast<TypePtr>(reflected_property(CObjectView(native), "returnType").boxed()) &&
+          !memory::any_cast<TypePtr>(reflected_property(CObjectView(native.parameters().front()), "type").boxed()),
+          "native-only signature acquired a false CType");
+    check(CObjectView(const_cast<CMethod&>(method)).readOnly() &&
+          CObjectView(const_cast<CParameter&>(parameter)).readOnly(), "callable descriptor writable");
+    rejects([&] { reflected_property(CObjectView(const_cast<CParameter&>(parameter)), "name").assign(memory::String("bad")); });
+    CExample example;
+    check(memory::any_cast<int>(method.invoke(example, {})) == 5 &&
+          memory::any_cast<int>(native.invoke(example, {})) == 7, "invocation changed");
+    std::ostringstream output;
+    rejects([&] { write_object(output, method, format<CText>()); });
+    check(output.str().empty(), "method serialization leaked executable definition");
+}
 void concrete_registration() {
     using Descriptor = CSequenceType<int>;
     auto sequence_ptr = sequence_type(integer_type<int>());
@@ -178,6 +241,8 @@ void contextual_descriptors() {
 } // namespace
 int main() try {
     live_descriptors();
+    callable_descriptors();
+    structural_descriptors();
     concrete_registration();
     contextual_descriptors();
     std::cout << "self reflection PASS\n";

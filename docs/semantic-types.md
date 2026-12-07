@@ -469,8 +469,9 @@ be invalid. Explicitly approved alternate descriptors can now include compound
 and variant values via `CAssetContext::allowPropertyOverride`. This supplies a
 context-local property/storage policy rather than a second native CType that
 pretends to occupy the original member address. Automatic discovery of
-arbitrary compound layouts, persistent self-reflective schema replacement,
-and explicitly safe native constraint relaxation remain separate work. See
+arbitrary compound layouts, full persistent compatibility-environment replacement,
+and explicitly safe native constraint relaxation remain separate work. Supported
+runtime class declarations can now be saved using [portable schema](schema-definitions.md). See
 [asset contexts](asset-contexts.md#explicit-compound-overrides).
 
 ## Intentional dynamic instance properties

@@ -571,19 +571,43 @@ checking. No untrusted count determines the number of registered components.
   The common document facade and staged/streamed table graph-envelope components
   are implemented; inline Text graph discovery still uses the shared lexical grammar.
 - Known-class opaque field recovery is implemented for the default dictionary
-  Binary direct-object, tree, forest and graph profiles. Missing native classes,
-  typed editing of unknown Binary payloads and custom component provenance
-  remain open; known native fields can be edited and re-exported. No
-  opaque data is silently re-emitted using changed component assignments.
+  Binary direct-object, tree, forest and graph profiles. Subsequent asset-context
+  work added source-layout-aware primitive recovery and explicit value-only
+  compound alternatives, including typed edits. General unknown-class layout
+  reconstruction and custom component provenance still need qualification.
+  No opaque data is silently re-emitted using changed component assignments.
 - No historical Velocity bytes have been verified. External versioned schema
   and bare stream options are starting points, not a compatibility claim.
-- No configuration-file language or automatic component identity negotiation
-  is proposed at this stage. Existing compile-time custom formats remain a
-  supported escape hatch until their migration can be tested.
+- A declarative component/profile vocabulary is now an upcoming milestone;
+  automatic negotiation of arbitrary consumer implementations is not proposed.
+  Existing compile-time custom formats remain a supported escape hatch.
 
 This deliberately advances the architecture in verified steps instead of
 freezing a new generalized grammar API before Text and Velocity use cases
 have exercised it.
+
+## Next configurable serialization milestone
+
+The component inventory above already supplies a substantial executable
+composition system. The next development goal is to make those building
+blocks usable for historical file descriptions with minimal application glue,
+not to introduce a competing serialization engine. Keep semantic CType,
+class/schema translation and physical representation separate:
+
+| Work package | Acceptance boundary |
+| --- | --- |
+| Inventory and contracts | Document which physical operations still bypass component bindings, including structural field/class names, booleans/floats and custom value payloads. Preserve existing default Text, Wire and Binary bytes. |
+| Configurable physical plan | Stable component identities and validated parameter/role/section declarations select trusted compiled implementations. Reuse `CStreamConfiguration`, `CBinaryConfiguration`, and `CCompiledDocumentFormat` rather than parallel execution paths. Keep external profiles explicit; no arbitrary executable deserialization. |
+| Header and version selection | Version/header discovery selects physical layout, class schemas and compatibility policy before dependent payloads. Support a staged schema batch inside the enclosing read transaction. Check dependencies, extents and byte budgets before publishing anything. |
+| Schema integration | Use the [portable declaration transport](schema-definitions.md) and live descriptors for contextual class layouts. Do not confuse source wire shape with native CType or infer unknown unframed bytes. Persist only the supported data contract, with registered native bindings. |
+| Historical acceptance | Obtain representative Zax level, model and frame fixtures and documented source layouts. Build minimal profiles and codecs needed to load them; compare decoded values, graph/resource identity and re-emitted bytes with the existing implementation. |
+
+Additional general-purpose components should be driven by these acceptance
+fixtures. In particular, specialized CFrame image/header/payload encoding,
+collection byte-extent/implicit-length strategies and class-dependent positional
+field plans remain real work. A successful synthetic profile is not proof of
+historical compatibility. The existing compiled format APIs remain supported
+throughout this milestone.
 
 ## Verification of the preceding stream-component checkpoint (`d33389a`)
 

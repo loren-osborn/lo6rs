@@ -395,8 +395,9 @@ but do not change the separate storage of contextual overrides. A recovered
 property still exposes its effective concrete descriptor through the reflected
 property view; a native member address is never reinterpreted as a variant.
 Explicit compound overrides are now available, while automatic compound
-schema inference and independently persistent schema replacement remain
-separate work. See [semantic types](semantic-types.md#discriminated-variants).
+schema inference and full independently persistent compatibility-environment
+replacement remain separate work. [Portable runtime-class declarations](schema-definitions.md)
+now cover explicit runtime classes and supported property descriptors. See [semantic types](semantic-types.md#discriminated-variants).
 
 Use the existing context architecture as the basis of the remaining CType work;
 expand format recovery according to real acceptance fixtures rather than

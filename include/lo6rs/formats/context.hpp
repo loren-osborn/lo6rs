@@ -337,6 +337,7 @@ public:
     CAssetReadScope& operator=(const CAssetReadScope&) = delete;
     ~CAssetReadScope() { close(); }
     const CContext& options() const noexcept { return m_context ? *m_context : m_original; }
+    bool ownsTransaction() const noexcept { return m_bOwner; }
     void commit() noexcept {
         if (m_bOwner)
             m_context->m_pAssetContext->m_pState = m_context->m_assetReadState.m_pState;

@@ -140,8 +140,14 @@ not the class registry or class-dependent member definitions.
 base and have opt-in live read-only metaclasses. The class metaclass reflects
 itself; concrete numeric descriptors expose exact native bounds and defaults.
 See [live self-reflection](self-reflection.md) for bootstrap and checked casts.
+Live method and parameter descriptors use the same read-only identity contract.
+[Portable runtime-class declarations](schema-definitions.md) transport safe
+schema data independently of native executable bindings; imported classes
+are published only in their target asset environment.
 Semantic definitions remain distinct from executable factories, offsets and
-invocation bindings. Persistent schema reconstruction is a separate milestone.
+invocation bindings. Persistent runtime-class declarations now cover supported
+semantic codecs; persistence of all compatibility-environment services remains
+a separate task.
 
 ## Type composition
 

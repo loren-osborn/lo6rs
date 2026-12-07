@@ -1,14 +1,15 @@
 # Live descriptor self-reflection
 
-LO6RS's authoritative `CClassInfo`, `CProperty` and `CType` objects now derive
+LO6RS's authoritative `CClassInfo`, `CProperty`, `CType`, `CMethod` and `CParameter` objects derive
 from `CObject`. They are not copies of the older `metadata::CSnapshot` nodes.
 The same descriptor identities used by native reflection, contextual class
 construction and serialization can be inspected using ordinary object views,
 reflected properties, and reflected methods.
 
-This is the first milestone of self-reflection: live identity and read-only
-inspection. It is not yet a persistent schema format or a mechanism for
-changing compiled object layouts.
+Live identity and read-only inspection are the foundation of self-reflection.
+[Portable runtime-class declarations](schema-definitions.md) can now be saved
+and reconstructed separately from the executable-local definitions. Neither
+mechanism changes compiled object layouts.
 
 ## Bootstrap
 
@@ -34,7 +35,7 @@ an application configuration error; previously published classes remain
 published. Reserve the `lo6rs::` metaclass names for the library.
 
 The `CClassInfo` metaclass is itself a `CClassInfo`: its `classInfo()` returns
-that same singleton. `CProperty` and `CType` likewise have permanent
+that same singleton. `CProperty`, `CType`, `CMethod` and `CParameter` likewise have permanent
 metaclasses whose parent is the ordinary `CObject` class definition. The
 concrete numeric metaclasses derive reflectively from `CType`.
 
@@ -60,8 +61,9 @@ auto type_owner = memory::any_cast<TypePtr>(field.boxed());
 ```
 
 Class-definition inspection exposes `programmatic`, `human`, `parent`, and
-`published` properties and the const methods `properties`, `constructible`, and
-`nativeDefinition`. The `properties` method returns the actual inherited and
+`published` properties and the const methods `properties`, `methods`,
+`constructible`, and `nativeDefinition`. The `methods` method returns the
+actual visible method descriptors, including individual overloads. The `properties` method returns the actual inherited and
 own property addresses in the existing reflection order. Property-definition
 inspection exposes `programmatic`, `human`, `type`, `runtime`, and
 `presentation`. The `type` member contains the original shared semantic
@@ -70,8 +72,11 @@ property names are ordinary nonlocalized wire identifiers.
 
 The generic CType metaclass exposes const methods for `kind`, `semanticKind`,
 `size`, `alignment`, `nullable`, `elementType`, `keyType`, `mappedType`,
-`alternativeCount`, `alternativeType`, `supportsOwnedValue`, and the existing
-native-only `numericBounds` view. Computed values use ordinary reflected
+`alternativeCount`, `alternativeType`, `supportsOwnedValue`, `fixedExtent`,
+`referencedClass`, `pointeeConst`, `orderedKeys` and `objectReferenceKind`.
+Native-only inspection methods expose `numericBounds`, `choices`, and
+`bitfieldMembers`; the latter returns a borrowed span valid while its type
+descriptor is alive. Computed values use ordinary reflected
 methods rather than fabricated member addresses or cached copies of metadata.
 The standard fixed-width integer and float/double concrete metaclasses also
 expose `minimum`, `maximum` and `initialValue` with their actual native result
@@ -79,6 +84,19 @@ types. In particular, a uint64 maximum is not rounded through a double or a
 platform-dependent long double. The script number conversion still applies its
 existing exact-representability checks; C++ inspection can retrieve full-width
 values.
+
+`CMethod` exposes `programmatic`, `human`, nullable `returnType`, and
+`returnPassing`; its const inspection methods include `parameters`, `isConst`,
+`runtimeExtensible`, `requiresRuntimeImplementation` and `requiredParameters`.
+`CParameter` exposes `name`, nullable `type`, and `passing`, plus `hasDefault`
+and a native-only `defaultArgument` method returning an owned optional boxed
+snapshot through the established copy contract. A native-only signature has
+no invented semantic CType: its result and parameter descriptors may be null.
+The exact ILCPL signature and executable invocation APIs are unchanged.
+Method and parameter identities are stable after their declaring class is
+published. Neither metaclass permits an instance factory or reflected edits.
+`CParameter` now has a constructor (the existing positional brace initializers
+remain supported); it is no longer a C++ aggregate.
 
 ## Concrete descriptor identity and checked casts
 
@@ -172,10 +190,12 @@ headers requiring the complete CType necessarily now see the lightweight
 CObject base. This intentionally changes descriptor and CObject C++ object
 layouts, not persistent data representations. Rebuild C++ consumers.
 
-The remaining work is to reflect additional concrete descriptor families,
-method/parameter definitions, consumer-defined attributes, profile/override
-bindings and other semantic schema information; represent persistent schema
-definitions without executable-local bindings; and reconstruct validated
-context-local definitions from that representation. The four-alternative
-`CFallbackValue` is available for supplemental semantic data, but this
-milestone does not yet serialize it as a standalone schema document.
+The five primary descriptor families now support live inspection. Remaining
+semantic coverage includes additional concrete descriptor identities,
+consumer-defined attributes, profile/override bindings, and other specialized
+metadata. [Portable runtime-class declarations](schema-definitions.md) add
+explicit scalar and consumer-approved compound reconstruction into a context;
+this is not yet independent persistence of every compatibility-environment
+service. Further work should be driven by configurable serialization and actual
+historical asset layouts, not by reflecting every internal implementation
+object speculatively.

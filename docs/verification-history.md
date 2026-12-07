@@ -2663,3 +2663,42 @@ reconstruction, remaining concrete descriptor families, method/parameter
 metadata and historical CFrame codecs remain future milestones. See
 [self-reflection](self-reflection.md) for explicit bootstrap, native layout
 changes, registration, lifetime, and security boundaries.
+
+## Callable self-reflection and portable runtime-class declarations
+
+Recovered `b86a3f4` on main. TDD red cases established missing CMethod and
+CParameter ancestry/inspection and the missing structural CType methods;
+the new schema test originally failed to compile because its public header
+was absent. The implementations expose the actual method/parameter objects,
+including defaults through the existing copy contract, and additional CType
+structural information without adding specialized CType virtual operations.
+The schema document transports declarations using ordinary reflected object
+serialization. Its allowlisted typed codecs and independent installation
+transaction reconstruct inherited runtime classes without publishing partial
+batches or restoring executable bindings. Tests cover exact scalar widths,
+bounds and defaults, custom compound codecs, unknown/ambiguous/lossy codec
+rejection, malformed schema arguments, duplicate and unauthorized class
+names/bases, strict/frozen policies, nested-transaction rejection, limits,
+context lifetime, loading ordinary instances, and canonical Text/Binary/Wire
+schema round trips. See [portable runtime schema](schema-definitions.md).
+
+The selected Clang Debug warnings-as-errors CMake build passed 34/34 CTest
+suites, covering the new schema and callable reflection, value-only linking,
+methods and native dispatch, editor/scripting, runtime classes, asset contexts
+and overrides, generated bridges, fallback values, metadata, graphs,
+configured Binary, stream components and other serialization regressions.
+The latest schema-only changes also passed the independent Clang strict-warning
+regression. GCC independently compiled and passed schema and self-reflection
+regressions with `-Wall -Wextra -Wpedantic -Werror`. The Python CI utility
+inventory passed 81 cases with two skips; public naming and style synchronization
+guards passed. The complete external compiler/SDK matrix, pinned clang-format,
+Doxygen regeneration and sanitizers have not been qualified for this pass.
+ILCPL and the generated API reference remain unchanged.
+
+The portable document intentionally covers declarations, not every asset-context
+service or arbitrary native metadata. Inherited executable overrides and
+class/property attributes are not silently copied into it. Nested transactional
+schema installation, general compound schema inference and historical CFrame
+codecs remain outstanding. Further self-reflection should follow the
+[configurable serialization milestone](stream-formats.md#next-configurable-serialization-milestone)
+and representative historical asset requirements.

@@ -1,0 +1,203 @@
+#include <lo6rs/lo6rs.hpp>
+#include <lo6rs/schema_definitions.hpp>
+#include <lo6rs/configured_stream.hpp>
+#include <iostream>
+#include <sstream>
+
+using namespace lo6rs;
+using namespace lo6rs::serialization;
+using namespace lo6rs::schema;
+namespace {
+void check(bool condition_bool, const char* message_ptr) {
+    if (!condition_bool)
+        throw std::runtime_error(message_ptr);
+}
+template <class F> void rejects(F action) {
+    try { action(); } catch (const std::exception&) { return; }
+    throw std::runtime_error("expected schema rejection");
+}
+struct CBase : CObject {
+    int m_native = 9;
+    LO6RS_DECLARE_CLASS(CBase, CObject);
+};
+LO6RS_BEGIN_CLASS(CBase, "Schema Base")
+LO6RS_PROPERTY_NAMED(m_native, "native", "Native", integer_type<int>());
+LO6RS_END_CLASS()
+RuntimeClassFactory factory() {
+    return [](const CClassInfo& cls) { return std::make_unique<CRuntimeDefined<CBase>>(cls); };
+}
+CContext environment(CompatibilityMode mode = CompatibilityMode::TRANSLATED) {
+    CContext result;
+    result.m_pAssetContext = memory::make_shared<CAssetContext>(mode);
+    return result;
+}
+void type_codecs() {
+    initialize_self_reflection();
+    CSchemaRegistry codecs;
+    const TypePtr types[] = {
+        integer_type<std::int8_t>(-10, 10, -5), integer_type<std::uint8_t>(1, 255, 100),
+        integer_type<std::int16_t>(-100, 100, -50), integer_type<std::uint16_t>(1, 1000, 500),
+        integer_type<std::int32_t>(INT32_MIN, INT32_MAX, -1), integer_type<std::uint32_t>(0, UINT32_MAX, UINT32_MAX),
+        integer_type<std::int64_t>(INT64_MIN, INT64_MAX, INT64_MIN), integer_type<std::uint64_t>(0, UINT64_MAX, UINT64_MAX),
+        float_type<float>(-1.5f, 2.5f, 0.125f), float_type<double>(-1.25, 2.25, 0.125),
+        boolean_type(), boolean_type(true), string_type(), value_type(std::string("")),
+        value_type(std::string("literal")), localization::localized_string_type()};
+    for (const auto& type_ptr : types) {
+        auto record = codecs.capture(*type_ptr);
+        auto restored_ptr = codecs.rebuild(record);
+        check(type_ptr->equals(*restored_ptr) && restored_ptr->equals(*type_ptr), "standard schema codec changed descriptor");
+    }
+    auto malformed = codecs.capture(*integer_type<std::int8_t>());
+    malformed.m_arguments[0] = std::uint64_t{255}; // Not the canonical signed representation of -1.
+    rejects([&] { codecs.rebuild(malformed); });
+    malformed = codecs.capture(*boolean_type());
+    malformed.m_arguments[0] = std::uint64_t{2};
+    rejects([&] { codecs.rebuild(malformed); });
+    malformed = codecs.capture(*float_type<float>());
+    malformed.m_arguments[2] = 0.1; // Cannot be represented exactly by a float.
+    rejects([&] { codecs.rebuild(malformed); });
+    malformed.m_arguments.clear();
+    rejects([&] { codecs.rebuild(malformed); });
+    rejects([&] { codecs.capture(*sequence_type(integer_type<int>())); });
+    CSchemaRegistry ambiguous;
+    ambiguous.addType<int>("test.duplicate", [](const CType& type) -> std::optional<SchemaArguments> {
+        if (type.equals(*integer_type<int>())) return SchemaArguments{};
+        return std::nullopt;
+    }, [](const SchemaArguments&) { return integer_type<int>(); });
+    rejects([&] { ambiguous.capture(*integer_type<int>()); });
+    CSchemaRegistry lossy;
+    lossy.addType<int>("test.lossy", [](const CType& type) -> std::optional<SchemaArguments> {
+        if (type.equals(*integer_type<int>())) return SchemaArguments{};
+        return std::nullopt;
+    }, [](const SchemaArguments&) { return integer_type<int>(0, 10); });
+    rejects([&] { lossy.capture(*integer_type<int>()); });
+}
+void schema_round_trip() {
+    auto source = environment();
+    auto parent_ptr = std::make_unique<CRuntimeDefinedClass>(CName{"Local", "Local"}, &CBase::staticClassInfo());
+    parent_ptr->addRuntimeProperty({"signed", "Signed"}, integer_type<std::int64_t>(INT64_MIN, INT64_MAX, INT64_MIN));
+    parent_ptr->addRuntimeProperty({"unsigned", "Unsigned"}, integer_type<std::uint64_t>(0, UINT64_MAX, UINT64_MAX));
+    parent_ptr->addRuntimeProperty({"flag", "Flag"}, boolean_type(true), PropertyPresentation::NON_EDITABLE);
+    parent_ptr->addRuntimeProperty({"text", "Text"}, value_type(std::string("default")));
+    const auto& parent = source.m_pAssetContext->addClass(std::move(parent_ptr), factory());
+    auto child_ptr = std::make_unique<CRuntimeDefinedClass>(CName{"Derived", "Derived"}, &parent);
+    child_ptr->addRuntimeProperty({"scale", "Scale"}, float_type<double>(-2.0, 3.0, 0.25));
+    child_ptr->addRuntimeProperty({"point", "Point"}, point_type(integer_type<int>(-2, 5)));
+    const auto& child = source.m_pAssetContext->addClass(std::move(child_ptr), factory());
+    initialize_self_reflection();
+    CSchemaRegistry codecs;
+    codecs.addType<CPoint2<int>>("test.point", [](const CType& type) -> std::optional<SchemaArguments> {
+        auto descriptor_ptr = point_type(integer_type<int>(-2, 5));
+        if (type.equals(*descriptor_ptr)) return SchemaArguments{};
+        return std::nullopt;
+    }, [](const SchemaArguments& args) {
+        if (!args.empty()) throw CError("unexpected point arguments");
+        return point_type(integer_type<int>(-2, 5));
+    });
+    const auto schema = capture_runtime_schema(*source.m_pAssetContext, codecs);
+    check(schema.m_classes.size() == 2, "class inventory lost");
+    const auto& text = format<CText>();
+    std::stringstream stream;
+    write_object(stream, schema, text);
+    CSchemaDocument loaded;
+    read_object(stream, loaded, text);
+    const auto& binary = default_binary_format();
+    auto bytes = binary.encodeObject(schema);
+    std::istringstream binary_stream(bytes);
+    CSchemaDocument loaded_binary;
+    binary.readObject(binary_stream, bytes.size(), loaded_binary);
+    check(binary.encodeObject(loaded_binary) == bytes, "schema Binary round trip changed bytes");
+    // The compiled facade selects physical representations independently of
+    // the same portable semantic schema declaration.
+    const auto& wire = default_stream_wire();
+    auto wire_bytes = wire.encodeObject(schema);
+    CSchemaDocument loaded_wire;
+    std::istringstream wire_stream(wire_bytes);
+    wire.readObjectStrict(wire_stream, wire_bytes.size(), loaded_wire);
+    check(binary.encodeObject(loaded_wire) == bytes, "compiled Wire changed schema semantics");
+    const CSchemaNativeBase bases[] = {{&CBase::staticClassInfo(), factory()}};
+    auto target = environment();
+    install_runtime_schema(loaded_binary, target, codecs, bases);
+    const auto& restored = *target.m_pAssetContext->classes().at(1);
+    check(&restored != &child && restored.parent() == target.m_pAssetContext->classes().at(0).get(), "schema identity lost");
+    for (auto prop_ptr : child.properties()) {
+        const auto& other = restored.property(prop_ptr->name().m_programmatic);
+        check(other.type().equals(prop_ptr->type()) && other.presentation() == prop_ptr->presentation(), "semantic descriptor changed");
+    }
+    auto object_ptr = restored.create();
+    check(restored.property("unsigned").get<std::uint64_t>(*object_ptr) == UINT64_MAX, "wide default lost");
+    check(restored.property("signed").get<std::int64_t>(*object_ptr) == INT64_MIN, "signed default lost");
+    auto original_ptr = child.create();
+    child.property("scale").set(*original_ptr, 2.5);
+    std::stringstream object_stream;
+    write_tree(object_stream, *original_ptr, text, source);
+    auto restored_ptr = read_tree(object_stream, text, target);
+    check(&restored_ptr->classInfo() == &restored && restored.property("scale").get<double>(*restored_ptr) == 2.5,
+          "reconstructed schema could not load instance");
+    check(binary.encodeObject(capture_runtime_schema(*target.m_pAssetContext, codecs)) == bytes, "re-export changed schema");
+    // Failure after the first valid class must not publish any class in the batch.
+    auto malformed = loaded;
+    malformed.m_classes.at(1).m_properties.at(0).m_type.m_kind = "unknown.codec";
+    auto rejected = environment();
+    rejects([&] { install_runtime_schema(malformed, rejected, codecs, bases); });
+    check(rejected.m_pAssetContext->classes().empty(), "invalid schema partially published");
+    rejects([&] { install_runtime_schema(loaded, rejected, codecs, {}); });
+    rejects([&] { install_runtime_schema(loaded, environment(CompatibilityMode::STRICT), codecs, bases); });
+    CContext frozen;
+    frozen.m_pAssetContext = rejected.m_pAssetContext->freeze();
+    rejects([&] { install_runtime_schema(loaded, frozen, codecs, bases); });
+    rejects([&] { install_runtime_schema(loaded, target, codecs, bases); });
+    check(target.m_pAssetContext->classes().size() == 2, "duplicate damaged existing classes");
+    malformed = loaded;
+    malformed.m_version = 2;
+    rejects([&] { install_runtime_schema(malformed, rejected, codecs, bases); });
+    malformed = loaded;
+    malformed.m_classes.at(0).m_properties.at(1).m_type.m_arguments.at(2) = std::string("not a word");
+    rejects([&] { install_runtime_schema(malformed, rejected, codecs, bases); });
+    check(rejected.m_pAssetContext->classes().empty(), "malformed argument changed target");
+    malformed = loaded;
+    malformed.m_classes.at(1).m_parent = "Derived";
+    rejects([&] { install_runtime_schema(malformed, rejected, codecs, bases); });
+    malformed = loaded;
+    malformed.m_classes.at(0).m_programmatic = "CBase";
+    rejects([&] { install_runtime_schema(malformed, rejected, codecs, bases); });
+    malformed = loaded;
+    malformed.m_classes.at(0).m_human = "Schema Class";
+    rejects([&] { install_runtime_schema(malformed, rejected, codecs, bases); });
+    std::istringstream outer;
+    read_asset_document(outer, rejected, [&](std::istream&, const CContext& active) {
+        rejects([&] { install_runtime_schema(loaded, active, codecs, bases); });
+    });
+    check(rejected.m_pAssetContext->classes().empty(), "nested schema failure leaked state");
+    malformed = loaded;
+    malformed.m_classes.at(0).m_properties.at(1).m_type.m_arguments.at(1) = std::uint64_t{0};
+    rejects([&] { install_runtime_schema(malformed, rejected, codecs, bases); });
+    auto limited = rejected;
+    limited.m_maxCollection = 4;
+    rejects([&] { install_runtime_schema(loaded, limited, codecs, bases); });
+    limited = rejected;
+    limited.m_maxDepth = 1;
+    rejects([&] { install_runtime_schema(loaded, limited, codecs, bases); });
+    limited = rejected;
+    limited.m_maxString = 3;
+    rejects([&] { install_runtime_schema(loaded, limited, codecs, bases); });
+    CSchemaRegistry builtin_only;
+    rejects([&] { install_runtime_schema(loaded, rejected, builtin_only, bases); });
+    rejects([&] { capture_runtime_schema(*source.m_pAssetContext, builtin_only); });
+    rejects([&] { codecs.addType<int>("i32", [](const CType&) -> std::optional<SchemaArguments> { return {}; },
+                                      [](const SchemaArguments&) { return integer_type<int>(); }); });
+    check(rejected.m_pAssetContext->classes().empty(), "rejected schemas published definitions");
+    auto retained_ptr = restored.create();
+    target.m_pAssetContext.reset();
+    check(&retained_ptr->classInfo() == &restored, "reconstructed definition expired early");
+}
+}
+int main() try {
+    type_codecs();
+    schema_round_trip();
+    std::cout << "schema definitions PASS\n";
+    return 0;
+} catch (const std::exception& error) {
+    std::cerr << error.what() << '\n';
+    return 1;
+}

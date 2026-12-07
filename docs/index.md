@@ -29,7 +29,8 @@ Start with the smallest relevant path, then follow its cross-references.
 | [Build and consumption](build.md) | GNU Make launcher, CMake options, direct-source consumption, allocation boundaries, installed headers, compiler configurations |
 | [Architecture and reflection](architecture.md) | Native metadata, declaration macros, types, lists, registration, ownership |
 | [Consumer metadata contract](metadata-contract.md) | Early linked schema, required/optional typed class/property attributes, validation and inspection |
-| [Live descriptor self-reflection](self-reflection.md) | Authoritative class/property/type objects, exact numeric bounds, metaclasses and checked casts |
+| [Live descriptor self-reflection](self-reflection.md) | Authoritative class/property/type/method/parameter objects, exact numeric bounds, metaclasses and checked casts |
+| [Portable runtime-class declarations](schema-definitions.md) | Persist and validate contextual class/property/type declarations using existing serializers |
 | [Semantic types and defaults](semantic-types.md) | Preset values, named method parameters, enumeration and bitfield descriptors |
 | [Resource catalogs](catalogs.md) | Static/dynamic lists, immutable names, retention, loading, dependencies, purge, discovery |
 | [Serialization](serialization.md) | Stream formats, object graphs, compatibility profiles, unknown data, custom codecs |
@@ -105,6 +106,7 @@ Use `<lo6rs/lo6rs.hpp>` for the common core or the narrow header for the capabil
 | `metadata_contract.hpp` | Consumer schema, metadata values, mandatory provider declaration and explicit empty macro |
 | `metadata.hpp` | Opt-in read-only reflected metadata snapshot |
 | `self_reflection.hpp` | Opt-in live descriptor metaclasses and checked descriptor casts |
+| `schema_definitions.hpp` | Portable reflected declarations, typed schema-codec registry and transactional context installation |
 | `scripting/`, `scripting.hpp` | [Engine-neutral values, bindings, conversions and Session](scripting.md#engine-neutral-implementation-map) |
 | `duktape.hpp`, `node.hpp`, `lua.hpp` | Optional scripting engines |
 | `backends/` | Optional UI adapter declarations |

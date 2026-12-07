@@ -10,6 +10,7 @@
 #include <lo6rs/reflection/object_references.hpp>
 #include <lo6rs/reflection/sequence.hpp>
 #include <lo6rs/reflection/enumeration.hpp>
+#include <lo6rs/reflection/optional.hpp>
 
 namespace lo6rs::detail {
 struct CSelfReflectionBuilder {
@@ -40,6 +41,8 @@ struct CSelfReflectionBuilder {
                 [](const CClassInfo& cls) -> const bool& { return cls.m_bPublished; });
             result_ptr->addMethod({"properties", "Properties"}, &CClassInfo::properties,
                 sequence_type(object_pointer_type<const CProperty>(false)));
+            result_ptr->addMethod({"methods", "Methods"}, &CClassInfo::methods,
+                sequence_type(object_pointer_type<const CMethod>(false)));
             result_ptr->addMethod({"constructible", "Constructible"}, &CClassInfo::constructible,
                 boolean_type());
             result_ptr->addMethod({"nativeDefinition", "Native Definition"}, &CClassInfo::nativeDefinition,
@@ -64,6 +67,49 @@ struct CSelfReflectionBuilder {
                     {PropertyPresentation::NON_EDITABLE, {"NON_EDITABLE", "Non-editable"}},
                     {PropertyPresentation::HIDDEN, {"HIDDEN", "Hidden"}}}),
                 [](const CProperty& property) -> const PropertyPresentation& { return property.m_presentation; });
+            register_native_class(*result_ptr, true);
+            return result_ptr;
+        }();
+        return *info_ptr;
+    }
+    static TypedType<Passing> passingType() {
+        return enum_type<Passing>({
+            {Passing::VALUE, {"VALUE", "Value"}},
+            {Passing::MUTABLE_REFERENCE, {"MUTABLE_REFERENCE", "Mutable Reference"}},
+            {Passing::CONST_REFERENCE, {"CONST_REFERENCE", "Const Reference"}}});
+    }
+    static const CClassInfo& methodInfo() {
+        static const auto info_ptr = [] {
+            auto result_ptr = begin<CMethod>({"lo6rs::CMethod", "Method Definition"});
+            names<CMethod>(*result_ptr);
+            result_ptr->addReadOnlyProperty<CMethod>({"returnType", "Return Type"},
+                shared_object_type<const CType>(), [](const CMethod& method) -> const TypePtr& { return method.m_pResult; });
+            result_ptr->addReadOnlyProperty<CMethod>({"returnPassing", "Return Passing"}, passingType(),
+                [](const CMethod& method) -> const Passing& { return method.m_resultPassing; });
+            result_ptr->addMethod({"parameters", "Parameters"}, &CMethod::parameterDefinitions,
+                sequence_type(object_pointer_type<const CParameter>(false)));
+            result_ptr->addMethod({"isConst", "Const Receiver"}, &CMethod::isConst, boolean_type());
+            result_ptr->addMethod({"runtimeExtensible", "Runtime Extensible"}, &CMethod::isRuntimeExtensible, boolean_type());
+            result_ptr->addMethod({"requiresRuntimeImplementation", "Requires Runtime Implementation"},
+                &CMethod::requiresRuntimeImplementation, boolean_type());
+            result_ptr->addMethod({"requiredParameters", "Required Parameters"}, &CMethod::requiredParameters,
+                integer_type<std::size_t>());
+            register_native_class(*result_ptr, true);
+            return result_ptr;
+        }();
+        return *info_ptr;
+    }
+    static const CClassInfo& parameterInfo() {
+        static const auto info_ptr = [] {
+            auto result_ptr = begin<CParameter>({"lo6rs::CParameter", "Parameter Definition"});
+            result_ptr->addReadOnlyProperty<CParameter>({"name", "Name"}, value_type<memory::String>(),
+                [](const CParameter& parameter) -> const memory::String& { return parameter.m_internalName; });
+            result_ptr->addReadOnlyProperty<CParameter>({"type", "Type"}, shared_object_type<const CType>(),
+                [](const CParameter& parameter) -> const TypePtr& { return parameter.m_pType; });
+            result_ptr->addReadOnlyProperty<CParameter>({"passing", "Passing"}, passingType(),
+                [](const CParameter& parameter) -> const Passing& { return parameter.m_passing; });
+            result_ptr->addMethod({"hasDefault", "Has Default"}, &CParameter::hasDefault, boolean_type());
+            result_ptr->addNativeMethod({"defaultArgument", "Default Argument"}, &CParameter::defaultArgument);
             register_native_class(*result_ptr, true);
             return result_ptr;
         }();
@@ -105,6 +151,19 @@ struct CSelfReflectionBuilder {
             result_ptr->addMethod({"size", "Native Size"}, &CType::size, size_ptr);
             result_ptr->addMethod({"alignment", "Native Alignment"}, &CType::alignment, size_ptr);
             result_ptr->addMethod({"nullable", "Nullable"}, &CType::nullable, boolean_type());
+            result_ptr->addMethod({"fixedExtent", "Fixed Extent"}, &CType::fixedExtent, optional_type(size_ptr));
+            result_ptr->addMethod({"referencedClass", "Referenced Class"}, &CType::referencedClass,
+                object_pointer_type<const CClassInfo>());
+            result_ptr->addMethod({"pointeeConst", "Const Pointee"}, &CType::pointeeConst, boolean_type());
+            result_ptr->addMethod({"orderedKeys", "Ordered Keys"}, &CType::orderedKeys, boolean_type());
+            result_ptr->addMethod({"objectReferenceKind", "Object Reference Kind"}, &CType::objectReferenceKind,
+                enum_type<ObjectReferenceKind>({
+                    {ObjectReferenceKind::NONE, {"NONE", "None"}},
+                    {ObjectReferenceKind::BORROWED, {"BORROWED", "Borrowed"}},
+                    {ObjectReferenceKind::SHARED, {"SHARED", "Shared"}},
+                    {ObjectReferenceKind::WEAK, {"WEAK", "Weak"}}}));
+            result_ptr->addNativeMethod({"choices", "Enumeration Choices"}, &CType::choices);
+            result_ptr->addNativeMethod({"bitfieldMembers", "Bitfield Members"}, &CType::bitfieldMembers);
             result_ptr->addMethod({"elementType", "Element Type"}, &CType::elementType, child_ptr);
             result_ptr->addMethod({"keyType", "Key Type"}, &CType::keyType, child_ptr);
             result_ptr->addMethod({"mappedType", "Mapped Type"}, &CType::mappedType, child_ptr);
@@ -184,16 +243,20 @@ template <std::integral T> void register_integer_descriptor(std::string_view pro
 }
 } // namespace detail
 
-/// Publish the three base metaclasses and the standard fixed-width numeric
+/// Publish the five base metaclasses and the standard fixed-width numeric
 /// metaclasses. Repeated calls are idempotent. Call during the single-threaded
 /// bootstrap, before inspecting descriptor views or reading documents.
 inline void initialize_self_reflection() {
     detail::g_pDescriptorClass<CClassInfo> = &detail::CSelfReflectionBuilder::classInfo;
     detail::g_pDescriptorClass<CProperty> = &detail::CSelfReflectionBuilder::propertyInfo;
     detail::g_pDescriptorClass<CType> = &detail::CSelfReflectionBuilder::typeInfo;
+    detail::g_pDescriptorClass<CMethod> = &detail::CSelfReflectionBuilder::methodInfo;
+    detail::g_pDescriptorClass<CParameter> = &detail::CSelfReflectionBuilder::parameterInfo;
     (void)CClassInfo::staticClassInfo();
     (void)CProperty::staticClassInfo();
     (void)CType::staticClassInfo();
+    (void)CMethod::staticClassInfo();
+    (void)CParameter::staticClassInfo();
     detail::register_integer_descriptor<std::int8_t>("lo6rs::CInt8Type", "Signed 8-bit Integer Type");
     detail::register_integer_descriptor<std::uint8_t>("lo6rs::CUInt8Type", "Unsigned 8-bit Integer Type");
     detail::register_integer_descriptor<std::int16_t>("lo6rs::CInt16Type", "Signed 16-bit Integer Type");

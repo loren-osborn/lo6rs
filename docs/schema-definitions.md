@@ -1,0 +1,208 @@
+# Portable runtime-class declarations
+
+LO6RS exposes its authoritative class, property, method, parameter and type
+objects through [live self-reflection](self-reflection.md). A published
+native definition is still executable-local, immutable metadata: its offsets,
+member bindings, factories and invocation callbacks must never be restored
+from untrusted bytes. The portable schema document is a transport for
+**declarations**, not a replacement class/type registry.
+
+This first version persists context-owned, explicitly defined runtime classes
+and their own runtime properties, in parent-before-child order. It is an
+ordinary reflected CObject tree of inline value records, so the existing Text,
+configured Binary and other compatible object formats can encode the same
+schema. No schema-specific parser or physical file grammar is introduced.
+
+## Basic workflow
+
+```cpp
+#include <lo6rs/lo6rs.hpp>
+#include <lo6rs/schema_definitions.hpp>
+
+using namespace lo6rs;
+using namespace lo6rs::schema;
+using namespace lo6rs::serialization;
+
+// At single-threaded application startup:
+initialize_self_reflection();
+CSchemaRegistry codecs;
+
+// The source environment already contains explicitly defined runtime classes.
+// Capture only those declarations, not the entire compatibility environment.
+auto document = capture_runtime_schema(*source.m_pAssetContext, codecs);
+write_object(output, document, format<CText>());
+
+// Read into an independent transport object using strict options. Ordinary
+// serialization limits and framing apply before attempting installation.
+CSchemaDocument restored;
+read_object_strict(input, restored, format<CText>());
+
+CContext target;
+target.m_pAssetContext = memory::make_shared<CAssetContext>(
+    CompatibilityMode::TRANSLATED);
+const CSchemaNativeBase allowed[] = {
+    {&CObject::staticClassInfo(), [](const CClassInfo& cls) {
+        return std::make_unique<CRuntimeDefinedObject>(cls);
+    }}
+};
+install_runtime_schema(restored, target, codecs, allowed);
+// The new definitions are now authoritative in target only. Normal read_tree,
+// read_graph and configured Binary operations can use this context.
+```
+
+`CSchemaDocument` is also supported by the compiled dictionary Binary facade:
+`default_binary_format().encodeObject(document)` and its bounded
+`readObject(stream, extent, document)` counterpart. A class schema must be
+parsed under strict field policies. Do not request permissive/ignore decoding
+of an untrusted schema document. An ignored field cannot be recovered by the
+installer; the installer rejects retained generic and dynamic fields in all
+schema records.
+
+The four public record types have their own ordinary internal class definitions
+and can be inspected or edited like other CObjects. Registration is lazy when
+the record descriptors are first needed. Use `CSchemaDocument::staticClassInfo()`
+if the application needs these definitions in the registry before loading a
+polymorphic document. Like other internal definitions, they do not require
+application-specific metadata attributes. Installation of application classes
+still enforces the application's metadata contract.
+
+## Record vocabulary, version 1
+
+| Record | Persisted fields |
+| --- | --- |
+| `CSchemaDocument` | `version`, ordered `classes` |
+| `CSchemaClass` | `programmatic`, `human`, `parent`, `parentLocal`, own `properties` |
+| `CSchemaProperty` | `programmatic`, `human`, `presentation`, `type` |
+| `CSchemaType` | `kind` (stable codec key), ordered `arguments` |
+
+Names use their original programmatic and human spellings, never translations.
+`parentLocal` distinguishes an earlier record in this document from an
+explicitly authorized native base. Inherited properties are not duplicated.
+Native identity is resolved by name against the supplied allowlist, not a
+compiler-dependent type name or an index in the process-global registry.
+Property order and presentation are retained. Each property references a
+reconstructed semantic descriptor; the usual descriptor interning can share
+identical instances. The format does not promise preservation of distinct
+addresses of semantically equal descriptors across processes.
+
+The argument vocabulary is a serializable discriminated variant of `uint64_t`,
+`double` and `std::string`. It is a restricted data-only transport for schema
+parameters. It is not a new fallback representation: runtime property recovery
+still uses the four-alternative `CFallbackValue` with its actual CType. Schema
+records already have a structural CObject representation, so arbitrary object
+pointers are intentionally absent from their argument vocabulary.
+
+### Standard type codecs
+
+| Key | Arguments |
+| --- | --- |
+| `i8`, `u8`, `i16`, `u16`, `i32`, `u32`, `i64`, `u64` | Three words: minimum, maximum, initial value |
+| `f32`, `f64` | Three finite doubles: minimum, maximum, initial value |
+| `bool` | One canonical word, 0 or 1, for the initial value |
+| `string` | Zero arguments for the standard descriptor; one string for an explicit initial value |
+| `localized-string` | Zero arguments for the standard localized descriptor |
+
+Signed words use the same modulo-2^64 representation as the fallback system;
+for example, `INT64_MIN` is `0x8000000000000000`. Reconstruction rejects words
+that cannot be canonically represented in the requested native width. All
+numeric constraints and defaults are validated using their actual native
+types. Floating parameters must be finite and exactly representable in the
+requested width. Numeric capture uses the registered concrete metaclass
+identities and exact native bounds; it does not round through `long double`.
+The standard float codecs reject nonfinite bounds instead of approximating
+or dropping them.
+
+## Extending the type vocabulary
+
+The application can approve additional native storage/descriptor families
+without modifying the schema parser or adding another virtual method to CType.
+For example, a particular supported point descriptor can have its own stable
+codec key:
+
+```cpp
+using Point = CPoint2<int>;
+codecs.addType<Point>("example.point.v1",
+    [](const CType& type) -> std::optional<SchemaArguments> {
+        auto expected_ptr = point_type(integer_type<int>(-2, 5));
+        if (type.equals(*expected_ptr))
+            return SchemaArguments{};
+        return std::nullopt;
+    },
+    [](const SchemaArguments& arguments) {
+        if (!arguments.empty())
+            throw CError("invalid point schema arguments");
+        return point_type(integer_type<int>(-2, 5));
+    });
+```
+
+The capture callback returns no match or a portable argument list. The rebuild
+callback returns a `TypedType<T>` for a known compiled storage type. The registry
+checks the owned-value layout and exercises its actual default construction and
+validation contract. Capture reconstructs the candidate and checks semantic
+equality in both directions; a missing codec, an ambiguous match or a changed
+semantic descriptor fails instead of exporting a lossy declaration. Duplicate
+keys are rejected. On installation, the typed factory adds a runtime property
+through the existing template API, preserving compile-time codec availability
+and native storage checks. No new C++ type is manufactured at runtime.
+
+Callbacks are trusted application code, not a scripting or execution facility
+for files. They must validate their arguments, remain independent of ephemeral
+object identities and resource state, and avoid external side effects. The
+installer cannot reverse arbitrary callback effects. Do not encode process
+addresses, type names derived from compiler RTTI, or executable pointers as
+arguments. Consumers are responsible for choosing stable keys and evolving
+their custom codecs compatibly. The capture registry is consulted during
+schema export only, not during normal CType capability or property dispatch.
+
+## Installation and security boundary
+
+- The target must have a mutable translated or permissive asset context. The
+  ordinary strict policy and frozen snapshots cannot publish new definitions.
+- All records are installed in a single independent asset read transaction.
+  Failure in the last record leaves the original context as it was. A nested
+  install is rejected rather than silently allowing a partially installed
+  batch to commit if its caller catches an exception. Integration into a larger
+  versioned document transaction will need a staged schema-batch savepoint.
+- The native base allowlist supplies trusted bridge factories. Child records
+  inherit their native ancestor's approved factory. Existing class publication
+  and runtime slot validation rules remain in force. A consumer-provided
+  factory is trusted; its actual instance compatibility is checked by
+  `CClassInfo::create()` as usual, not by executing arbitrary constructors
+  during schema installation.
+- The portable schema import path rejects shadowing globally published class
+  names and the reserved `lo6rs::` namespace. Existing explicitly configured
+  native compatibility profiles remain the mechanism for historical native
+  name/layout migrations. Independently loaded runtime schemas may still use
+  identical names in different contexts.
+- Missing or forward parent references, duplicate classes/properties, invalid
+  constraints, unsupported codec keys, wrong argument representations and
+  unsupported version numbers fail. Class, aggregate property and argument
+  counts, inheritance depth, individual string sizes and aggregate string bytes
+  are bounded by Context limits. Serialized input must also obey the ordinary
+  physical document byte limits.
+- The imported class definitions and their parent links have the same ownership
+  behavior as other context-local definitions. Native instances retain their
+  class descriptors after the context owner is released. No global class
+  registration is performed for imported declarations.
+
+## Deliberate boundaries and next milestone
+
+Version 1 is an independently serializable set of runtime class declarations,
+not a full saved `CAssetContext`. It does not persist selected compatibility
+profiles, learned range/override evidence, catalogs, dynamic-property tag
+schemas, executable method bodies or runtime implementation callbacks. Class
+and property attributes are not yet included; capture rejects explicit
+attributes and own profiles/methods rather than discarding them. Required
+application metadata continues to be checked on reconstruction. Capturing
+classes with installed runtime method overrides fails. Native class definitions
+are identified by their approved parent identity, not cloned from a file.
+
+General automatic compound reconstruction is intentionally not implemented:
+consumer-registered codecs establish the storage contract for each additional
+shape. A future fully generic fallback-backed structural type can extend this
+vocabulary without relying on arbitrary native template instantiation. The
+current schema transport is sufficient to exercise persisted class declarations,
+exact scalar types, and explicitly approved compound descriptors in both the
+native Text and dictionary Binary serializers.
+
+The next principal development milestone is [configurable serialization](stream-formats.md#next-configurable-serialization-milestone).
