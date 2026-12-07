@@ -31,7 +31,9 @@ enum class StreamBoundaryKind {
     REMAINING_EXTENT,
     ELEMENT_COUNT,
     DELEGATED,
-    FIXED_BITS
+    FIXED_BITS,
+    // Byte-aligned envelope: meaningful bit count followed by rounded octets.
+    BIT_LENGTH_PREFIX
 };
 /// Encoding extent contract; exactly one size is present for a nonzero fixed extent.
 struct CStreamBoundary {
@@ -51,6 +53,7 @@ inline void validate_stream_boundary(CStreamBoundary b) {
         return;
     case StreamBoundaryKind::SCHEMA_EXTENT:
     case StreamBoundaryKind::BYTE_LENGTH_PREFIX:
+    case StreamBoundaryKind::BIT_LENGTH_PREFIX:
     case StreamBoundaryKind::TERMINATOR:
     case StreamBoundaryKind::ENCLOSURE:
     case StreamBoundaryKind::INTRINSIC:

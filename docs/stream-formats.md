@@ -143,11 +143,66 @@ stream-backed transport. Direct aligned cursor byte operations still use
 block copying. `byteWriteStatus()` and `peekBytes()` expose preflight and a
 non-owning aligned read view for later adapters. The bit cursor itself remains
 allocation-free and exception-free; the higher-level bridges may allocate and
-throw. Variable bit framing, signed bit integer encodings, streaming cursors,
-and integrating bit components into compiled document plans remain outstanding.
+throw. Signed bit integer encodings, streaming cursors and integration into compiled
+document plans remain outstanding. Variable bit-length framing is described below.
 The `lo6rs_bit_component_tests` exercises mixed golden bytes, exact extent,
 legacy byte-contract rejection, rollback, independent skipping, full-width
 values and a quoted Base64 frame followed by a packed field.
+
+### Bit-length-prefixed payloads
+
+`<lo6rs/stream/bit_frames.hpp>` provides `CBitLengthFrame`. It carries a
+meaningful **bit** count followed by exactly `ceil(bit_count / 8)` packed
+bytes. Configure the independent byte-oriented index codec for the count,
+physical packing order and required final padding. For example:
+
+```cpp
+const CBitLengthFrame frame(varuint_index(),
+                            StreamBitOrder::MOST_SIGNIFICANT_FIRST,
+                            StreamPaddingBit::ZERO);
+CContext context;
+std::ostringstream out;
+frame.write(out, context, 3, [](CBitWriter& writer) {
+    if (writer.writeBits(5, 3, StreamValueBitOrder::MOST_SIGNIFICANT_FIRST) !=
+        StreamBitError::NONE)
+        throw CError("bit payload write failed");
+});
+// 03 A0: three meaningful bits, five final padding bits.
+std::istringstream in(out.str());
+frame.read(in, context, [](CBitReader& reader) {
+    std::uint64_t value = 0;
+    if (reader.readBits(value, 3, StreamValueBitOrder::MOST_SIGNIFICANT_FIRST) !=
+            StreamBitError::NONE || value != 5)
+        throw CError("unexpected bit payload");
+});
+```
+
+The complete frame declares `BIT_LENGTH_PREFIX`, a byte-aligned envelope,
+not a raw `FIXED_BITS` field. It is binary-only even when the count is
+encoded as decimal. Ordinary byte transformations (including quoted Base64)
+can wrap the entire envelope through their continuations, preserving its
+meaningful bit extent. Internal alignment padding counts toward the extent;
+final padding does not. Final padding is always verified, even when skipping.
+
+The writer takes a known exact bit count and stages the count and payload
+before publication. Invalid extent, incomplete payload or callback failure
+publishes nothing. Actual output transport errors can leave partial output.
+The reader checks the count against the payload byte budget, reads exactly the
+rounded bytes and validates final padding before invoking its continuation;
+that continuation must consume all meaningful bits. Failed reads do not rewind
+the outer stream or roll back arbitrary semantic effects. Callbacks must check
+cursor operation results and may not finalize or retain the cursor. The trusted
+index codec's prefix overhead is excluded from `m_maxGraphBytes`, as in existing
+length-prefixed byte fields. The `skip()` operation requires neither seeking
+nor payload-sized allocation, but checks truncation and padding.
+
+This is an explicit, bounded bridge into real sequential byte streams, not an
+unbounded streaming bit cursor or a compiled document-level bit codec. Dynamic
+writer extents, direct bitwise framing between unaligned fields and reflected
+profile construction remain future increments. Existing default formats are
+unchanged. `lo6rs_bit_frame_tests` covers mixed bit/byte frames, empty and
+concatenated frames, both packing orders and padding values, Base64 nesting,
+non-seekable input, budget/extent failures and independent skipping.
 
 ## Default document profiles
 

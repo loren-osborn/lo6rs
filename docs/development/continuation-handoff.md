@@ -2,7 +2,7 @@
 
 Continue LO6RS (The List Oriented Rich Resource Reflection Retention Revision
 and Reconstruction System for C++). Use the newest owner-supplied Git bundle
-as authoritative; otherwise use `lo6rs-bit-components-main.gitbundle`. Verify the
+as authoritative; otherwise use `lo6rs-bit-frames-main.gitbundle`. Verify the
 complete bundle, clone `main`, establish exact HEAD and preserve `old_main`
 and all owner commits. Do not replace the bundle with a GitHub snapshot. If
 new CI logs are supplied, restore the strict baseline before implementing
@@ -100,13 +100,28 @@ GCC 14.2 and Clang ASan/UBSan passed the new component suite. See verification
 history for exact scope. Public headers changed: regenerate and stage reference
 pages and apply pinned formatting before external CI.
 
-Next: choose a small bit-framing or stream-backed transport increment that
-allows composed codecs to share meaningful bit extents across a real bounded
-payload, retaining explicit alignment and efficient byte transfers. Do not
-migrate every existing std::istream/std::ostream signature at once, or falsely
-claim that the memory bridge is a fully integrated document format. Then
-implement general framed index/count and escaping (quoted Base64 big-endian
-length stress test), recursive reflected parameters, information dependency
-contracts, dictionaries, resource maps, multi-destination I/O, default schemas
-and negotiated/replayable Wire. See the governing design for the detailed
-sequence. Package each completed increment before starting another.
+The next increment adds `include/lo6rs/stream/bit_frames.hpp`, a standalone
+header probe, `tests/bit_frames.cpp` and `BIT_LENGTH_PREFIX` (a byte-aligned
+envelope with a meaningful bit count, not a raw fixed-bit contract).
+`CBitLengthFrame` composes a configurable existing index codec with a bounded
+shared bit cursor, independent packing order and final padding, and can be
+wrapped in Base64. The writer stages an exact known extent; the reader checks
+all bytes and padding before the callback; skip validates without seeking or
+payload-sized allocation. Failed writes publish nothing before transport
+publication, failed reads do not rewind, and semantic callback effects still
+require their own transactions. This is not an unbounded streaming cursor or
+a compiled document-level bit plan. Strict Clang 17 CTest passed five focused
+suites; strict GCC 14.2 and Clang ASan/UBSan passed the new frame suite. Full
+CI and pinned formatting/Doxygen remain unverified; regenerate and stage API
+pages. Existing default formats remain unchanged.
+
+Next: implement general framed index/count composition so independently
+encoded lengths and dictionary references can reuse the same adapters (the
+quoted Base64 big-endian string-length stress test). Then parameterize escaping
+and general integer/character codecs, and continue bit-aware integration as
+required by concrete layouts. Do not assume a buffered frame is a fully
+integrated bitwise document format. Incrementally extend recursive reflected
+parameters, information dependency contracts, dictionaries, resource maps,
+multi-destination I/O, default schemas and negotiated/replayable Wire. See
+the governing design for the detailed sequence. Package each completed
+increment before starting another.

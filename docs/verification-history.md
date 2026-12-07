@@ -3036,3 +3036,21 @@ provide rollback of arbitrary callback effects. Compiled document bit plans,
 stream-backed transport and the full compiler matrix remain unqualified.
 Pinned clang-format 23.1.1 and Doxygen 1.18.0 were unavailable; public API
 reference regeneration and staging remain required before external CI.
+
+
+### Bit-length-prefixed sequential payloads (2026-12-07)
+
+Starting from `6cbaddb`, add `CBitLengthFrame` and an explicit bit-length
+prefix boundary for byte-aligned envelopes. Red step: the new frame test
+failed compilation because its header did not exist. Strict Clang 17 Debug
+CMake/CTest rebuilt and passed bit cursor, bit component, bit frame, stream
+field contract and Base64 payload suites (5/5, 0.04 seconds). The standalone
+header probe compiled. Strict GCC 14.2 optimized direct build and Clang 17
+ASan/UBSan direct build passed the new frame suite. Tests exercise a
+non-seekable stream across multiple I/O chunks, exact extent, independent
+skipping, padding validation, failed continuations and Base64 composition.
+The frame uses bounded memory staging, not a general stream-backed bit cursor.
+Existing default wire representations are unchanged; compiled document bit
+execution remains outstanding. Pinned formatting, fresh Doxygen, full C++
+matrix and external CI remain unverified; regenerate and stage API reference
+pages before external CI.
