@@ -238,6 +238,35 @@ void versioned_read() {
     std::istringstream again(data.str());
     check(dynamic_cast<CHealth&>(*read(again)).m_health == 33, "reusable versioned reader failed");
 }
+// Exercise the returning and discarded branches of the scalar helpers.
+void scalar_evidence_contracts() {
+    struct CUnserializable {};
+    static_assert(!FullySerializable<CUnserializable>);
+    auto lower_ptr = integer_type<std::uint64_t>(UINT64_MAX - 2, UINT64_MAX - 2);
+    auto upper_ptr = integer_type<std::uint64_t>(UINT64_MAX, UINT64_MAX);
+    auto merged_ptr = serialization::detail::merge_observed_scalar<std::uint64_t>(
+        *lower_ptr, *upper_ptr);
+    check(merged_ptr != nullptr, "matching scalar evidence did not merge");
+    const auto& merged = dynamic_cast<const CIntegerType<std::uint64_t>&>(*merged_ptr);
+    check(merged.minimum() == UINT64_MAX - 2 && merged.maximum() == UINT64_MAX,
+          "exact scalar limits lost");
+    check(serialization::detail::contains_observed_scalar<std::uint64_t>(merged, *upper_ptr),
+          "merged range rejected upper bound");
+    check(!serialization::detail::contains_observed_scalar<std::uint64_t>(*lower_ptr, *upper_ptr),
+          "unobserved value accepted");
+    check(!serialization::detail::merge_observed_scalar<std::uint64_t>(
+              *lower_ptr, *integer_type<std::int64_t>()),
+          "incompatible scalar evidence merged");
+    check(!serialization::detail::merge_observed_scalar<CUnserializable>(*lower_ptr, *upper_ptr),
+          "unsupported scalar evidence merged");
+    check(!serialization::detail::contains_observed_scalar<CUnserializable>(*lower_ptr, *upper_ptr),
+          "unsupported scalar evidence accepted");
+    auto scalar_ptr = binary_detail::scalar_descriptor({"integer", {"unsigned", "64"}, {}});
+    check(scalar_ptr && scalar_ptr->equals(*integer_type<std::uint64_t>()),
+          "binary scalar reconstruction failed");
+    check(!binary_detail::scalar_descriptor({"integer", {"unsigned", "24"}, {}}),
+          "unsupported binary scalar width accepted");
+}
 void frozen_context() {
     CContext learning;
     learning.m_pAssetContext = std::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
@@ -541,6 +570,7 @@ int main() try {
     overrides();
     local_definitions();
     versioned_read();
+    scalar_evidence_contracts();
     frozen_context();
     document_modes();
     whole_class_translation();

@@ -13,6 +13,10 @@ inline constexpr bool stream_value_format =
 /// write(stream, value, context) and read(stream, context) operations.
 /// A value codec must not perform independent object-graph discovery.
 template <class T, class F> struct CCodec;
+/// Nonnull only for storage types whose bare native reader must always reject.
+/// A semantic descriptor supplies the missing serialization contract. The
+/// native reader rejects without instantiating a continuation after a throw.
+template <class T> inline constexpr const char* native_codec_descriptor_error = nullptr;
 template <class T, class F>
     requires((std::integral<T> && sizeof(T) <= 8) ||
              (std::floating_point<T> && (sizeof(T) == 4 || sizeof(T) == 8)))

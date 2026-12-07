@@ -50,8 +50,8 @@ asset_scalar_alternative(const CGenericValue& value, const CFormat& f, const CCo
             else
                 candidate_ptr = float_type<T>();
             return decode_candidate(candidate_ptr, value, f, probe);
-        }
-        return {};
+        } else
+            return {};
     };
     if (auto result_ptr = try_type.template operator()<std::int32_t>())
         return result_ptr;

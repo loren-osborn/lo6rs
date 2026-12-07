@@ -21,8 +21,8 @@ inline TypePtr scalar_descriptor(const CBinaryTypeLayout& layout) {
                 return integer_type<T>();
             else
                 return float_type<T>();
-        }
-        return {};
+        } else
+            return {};
     };
     if (layout.m_tag == "bool" && layout.m_settings.empty())
         return candidate.template operator()<bool>();

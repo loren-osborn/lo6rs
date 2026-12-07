@@ -188,6 +188,10 @@ The reflected ordinary named-list descriptor
 for analogous owned identity. `CListIndex<Tag>` remains a four-byte positional
 value; legacy `list_item_type` refuses a contextual binding rather than lose
 its identity.
+Use the semantic named-list descriptor to serialize `CContextListIndex<Tag>`;
+a bare `value_type<CContextListIndex<Tag>>()` rejects reads and writes rather
+than interpreting the value as a positional number. A rejected bare read leaves
+the stream position and retained catalog unchanged.
 
 Context-owned lazy loaders should explicitly capture their dependency catalog
 owners or deserialize with the appropriate context; native construction outside

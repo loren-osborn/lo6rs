@@ -602,6 +602,11 @@ whole-snapshot assignment and permissive Text/Binary recovery/edit/save/reload.
 The Binary case also checks exact `UINT64_MAX` wire replay and frozen-range rejection.
 The existing recovery, contextual override, runtime value, editor and
 localization suites exercise the integrated storage path.
+The asset-context suite also exercises exact unsigned 64-bit observed bounds,
+unsupported evidence types and invalid scalar wire descriptions. The asset
+catalog suite verifies contextual named-list reads and writes in each configured
+format, including the rejection of bare native serialization without changing
+the stream or the retained catalog.
 
 
 ### Live descriptor self-reflection

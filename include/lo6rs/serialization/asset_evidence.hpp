@@ -64,8 +64,8 @@ template <class T> TypePtr merge_observed_scalar(const CType& a, const CType& b)
             return merge.template operator()<CIntegerType<T>>();
         else
             return merge.template operator()<CFloatType<T>>();
-    }
-    return {};
+    } else
+        return {};
 }
 inline TypePtr merge_observed(const TypePtr& a_ptr, const TypePtr& b_ptr) {
     if (a_ptr->equals(*b_ptr))
@@ -104,8 +104,8 @@ template <class T> bool contains_observed_scalar(const CType& range, const CType
             return contains.template operator()<CIntegerType<T>>();
         else
             return contains.template operator()<CFloatType<T>>();
-    }
-    return false;
+    } else
+        return false;
 }
 inline bool contains_observed(const CType& range, const CType& value) {
     return range.equals(value) || contains_observed_scalar<std::int8_t>(range, value) ||

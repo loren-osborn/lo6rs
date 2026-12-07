@@ -304,7 +304,9 @@ public:
     }
     void read(std::istream& s, void* p_ptr, const serialization::CFormat& f,
               const serialization::CContext& c) const override {
-        if constexpr (serialization::FullySerializable<T> && std::is_move_assignable_v<T>) {
+        if constexpr (serialization::native_codec_descriptor_error<T> != nullptr)
+            throw serialization::CError(serialization::native_codec_descriptor_error<T>);
+        else if constexpr (serialization::FullySerializable<T> && std::is_move_assignable_v<T>) {
             auto v = serialization::read_dispatch<T>(
                 static_cast<serialization::ConfiguredFormats*>(nullptr), f, s, c);
             validate(&v);

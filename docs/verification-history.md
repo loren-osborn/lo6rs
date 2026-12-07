@@ -2816,3 +2816,37 @@ pinned tools before pushing, stage new pages as well as modified/deleted pages,
 and rerun full external CI. Do not advance to the version-notification feature
 increment until that baseline is qualified. Neither the physical plan nor the
 application-owned compatibility policy was changed by this repair.
+
+## MSVC unreachable-code follow-up (2026-12-07)
+
+The supplied CI archive `logs_129145878783.zip` tested `01bc149`. Both
+GCC all-SDK lanes passed 298/298, GCC coverage passed 296/296, and both Linux
+Clang lanes (including ASan/UBSan) passed 293/293. Apple ARM64 Debug passed
+294/294, and Apple Intel Debug and ARM64 Release passed 293/293. Both generated
+API reference trees matched their committed snapshots. MSVC failed during
+compilation: Release reported 1,071 C4702 warnings and Debug reported 3,076,
+all at five locations in four headers. C2220 was the resulting fatal warning
+error, not a separate compilation defect.
+
+Four unconditional compile-time scalar fallback returns now reside in
+explicit discarded `else` branches. The remaining native-reader diagnostic
+is consistent with the always-rejecting contextual list-index codecs. A
+compile-time descriptor-required rejection avoids instantiating the validation
+and assignment continuation for bare reads of that storage type. Its
+semantic named-list descriptor remains usable in all configured formats.
+No warning options, wire representations or existing test expectations were
+relaxed. Added coverage exercises exact unsigned 64-bit observed bounds,
+unsupported evidence and scalar layouts, and contextual named-list round trips
+and bare read/write rejection without stream or catalog mutation.
+
+The repair is based on `fdcf32c`, which preserves the CI-tested commit and
+adds only the intervening serialization research documentation. Local Clang
+17 strict-warning (`-Wall -Wextra -Wpedantic -Werror`, `-O0`) direct builds and
+runtime executions passed asset catalogs, asset context and fallback values;
+asset catalogs also passed with the locally available Boost.Any backend.
+GCC strict-warning syntax compilation of the asset-context test passed. The
+original MSVC diagnostics are the red baseline; native MSVC was not available
+for local reproduction. The full local matrix, a new sanitizer run, and
+pinned clang-format 23.1.1 and Doxygen 1.18.0 remain unverified. Regenerate
+and stage both API reference trees before external CI. Feature development
+remains separate from this repair.

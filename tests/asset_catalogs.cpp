@@ -89,7 +89,26 @@ void check_named_lists() {
     read_object(left, x, f, a);
     read_object(right, y, f, b);
     check(x.m_name.value() == 0 && y.m_name.value() == 1);
+    // Bare native serialization must not discard contextual catalog identity.
+    auto bare_ptr = value_type<NameRef>();
     auto& type = x.classInfo().property("m_name").type();
+    auto original = y.m_name;
+    for (auto* format_ptr : formats()) {
+        std::istringstream raw("unconsumed");
+        rejects([&] { bare_ptr->read(raw, &y.m_name, *format_ptr, b); });
+        check(raw.tellg() == std::streampos(0) && y.m_name == original);
+        std::ostringstream output;
+        rejects([&] { bare_ptr->write(output, &y.m_name, *format_ptr, b); });
+        check(output.str().empty() && y.m_name == original);
+        // The semantic descriptor still resolves the same name in the other
+        // asset context, even if its positional index differs.
+        std::stringstream encoded;
+        type.write(encoded, &x.m_name, *format_ptr, a);
+        NameRef decoded;
+        type.read(encoded, &decoded, *format_ptr, b);
+        check(decoded == original && decoded.owner() == b_ptr);
+    }
+    original = {};
     check(*static_cast<const std::string*>(type.dereference(&x.m_name)) == "a");
     check(*static_cast<const std::string*>(type.dereference(&y.m_name)) == "b");
     rejects([&] {
