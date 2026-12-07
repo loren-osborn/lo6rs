@@ -136,8 +136,12 @@ contracts check their captured output too. Negative compile/link contracts
 require the intended diagnostic and reject unrelated warning-as-error failures.
 The compiler-policy fixture deliberately verifies both warning success and
 fatal-warning failure, and verifies the compiler-specific control-flow
-diagnostics with deliberately invalid probes. The expected diagnostics are
-isolated from the ordinary build. The no-runtime variants remove inherited
+diagnostics with deliberately invalid probes. The MSVC deprecation probes
+both explicitly enable `/W4` so that C4996 is active independently of the
+generator defaults; only the strict probe enables `/WX`. The contract
+requires the actual deprecation diagnostic and its expected severity, not
+merely a matching source-code string or an unsuccessful build. The expected
+diagnostics are isolated from the ordinary build. The no-runtime variants remove inherited
 MSVC `/EH` and `/GR` options in their own directory scope before selecting
 the disabled policy;
 normal targets retain the original settings and the enclosing cache is unchanged.

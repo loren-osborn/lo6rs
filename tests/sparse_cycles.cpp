@@ -79,12 +79,11 @@ int main() {
         LO6RS_TEST_CHECK(l.residentCount() == 1);
         l.erase(9999);
         LO6RS_TEST_CHECK(l.residentCount() == 0);
-        auto broken = l.append({"broken", "Broken"}, [&] {
+        auto broken = l.append({"broken", "Broken"}, [&]() -> std::unique_ptr<CPayload> {
             auto p_ptr = std::make_unique<CPayload>();
             p_ptr->m_refs.emplace_back(2);
             l.preload(2);
             throw std::runtime_error("fail");
-            return p_ptr;
         });
         LO6RS_TEST_THROWS(l.preload(broken));
         LO6RS_TEST_CHECK(l.residentCount() == 1 && l.resident(2) && !l.resident(broken) &&

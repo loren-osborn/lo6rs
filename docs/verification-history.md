@@ -2942,3 +2942,32 @@ converter and reference-check utility tests passed. These are focused local
 checks, not the full CI matrix. The pinned clang-format and Doxygen tools
 were unavailable, and generated API pages require regeneration and staging.
 The preceding external CI run was pending at the start of the increment.
+
+
+### Strict warning probe and sparse-cycle CI repair
+
+CI run 129337971786 tested `1cf7460`: GCC Release and Debug each passed
+298 tests and GCC coverage passed 296; both generated API references matched.
+Both MSVC builds compiled successfully but the ILCPL compiler-policy fixture
+failed because the deliberately deprecated call emitted no warning in its
+lenient target. Linux Clang and both Apple Clang lanes rejected the same
+unreachable return in the sparse-cycle test's deliberately throwing loader.
+
+Applied repairs on top of `1449109` to preserve the subsequent Base64 work.
+The throwing loader now declares its result type explicitly, removing the
+unreachable statement without altering the failure and rollback assertions.
+The two MSVC deprecation probes now explicitly enable `/W4` (C4996 is a
+level-3 warning), without changing the strict target's `/WX` or other warning
+policy. The fixture distinguishes actual fatal and nonfatal deprecation
+diagnostics, with regression examples for MSVC C4996/C2220, GCC and Clang,
+and rejects source-marker-only evidence and unrelated failures.
+
+Reproduced the sparse-cycle compilation failure under Clang 17 before the
+repair. Afterward, strict Clang 17 Debug and GCC 14.2 Release each passed the
+six selected CTest suites: sparse cycles, catalog retention, catalog
+mutations, Base64 payload, stream field contracts and ILCPL compiler policy.
+The sparse-cycle suite also passed Clang ASan/UBSan. No warning suppression,
+production code change or disabled test was introduced. The full matrix and
+native MSVC verification remain pending. Pinned clang-format and Doxygen
+were unavailable; the preceding Base64 public-header changes still require
+fresh generated documentation before the next CI submission.
