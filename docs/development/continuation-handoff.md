@@ -2,7 +2,7 @@
 
 Continue LO6RS (The List Oriented Rich Resource Reflection Retention Revision
 and Reconstruction System for C++). Use the newest owner-supplied Git bundle
-as authoritative; otherwise use `lo6rs-parameterized-profiles-main.gitbundle`. Verify the
+as authoritative; otherwise use `lo6rs-definition-factories-main.gitbundle`. Verify the
 complete bundle, clone `main`, establish exact HEAD and preserve `old_main`
 and all owner commits. Do not replace the bundle with a GitHub snapshot. If
 new CI logs are supplied, restore the strict baseline before implementing
@@ -72,7 +72,7 @@ owner-approved requirements in detail; don't infer that they are implemented.
   support long-term, not yet qualified library-wide. The temporary MSVC
   Boost.Any workaround for microsoft/STL #6590 stays until qualified removal.
 
-## Delivered checkpoint and next bounded task
+## Checkpoint history (latest section specifies the next bounded task)
 
 `79ccbb2` adds the design document. The following commit adds
 `include/lo6rs/stream/bit_cursor.hpp`, `tests/bit_cursor.cpp`, umbrella include,
@@ -234,3 +234,33 @@ plan separation. General recursive declarations, editor acceptance, full
 bitwise document execution, informational analysis, dictionaries, schema
 validation, multiple destinations and negotiated Wire are still outstanding.
 Regenerate and stage public API documentation after this increment.
+
+
+## Trusted recursive component definitions
+
+Starting from `e83f541` (parent `c1bad77` is the owner's formatting and
+Doxygen commit), `physical_profiles.hpp` now registers typed definition
+factories by exact native `CClassInfo` identity. The public API is
+`addDefinitionFactory<Definition, Interface>(dependencies, construct)`;
+callbacks declare named dependencies then construct immutable ordinary C++
+components from a callback-scoped typed read-only dependency view. The
+resolver validates IDs, missing references, local depth and cycles before
+constructing components in iterative dependency order, once per local ID.
+Host components are leaves; the factory must not retain the declaration or
+view and must not mutate the registry. External callback effects are not
+transactional. The existing private registry copy and frozen bootstrap plan
+remain in effect. The built-in fixed integer now uses the same factory API;
+new reflected Base64 field and framed integer definitions support recursive
+composition. Strict Text/Binary/Wire bootstrap tests exercise an application
+factory and out-of-order definitions. Existing profile schemas/default bytes
+are unchanged; see verification history for exact test results.
+
+Next bounded slice: add reflected index, framed index and length-prefixed
+string definitions, plus a configurable field definition if useful; build the
+previous quoted Base64 big-endian string length acceptance example entirely
+from reflected declarations, comparing against direct components and round
+tripping using an independently selected bootstrap plan. Do not change
+legacy profile schemas or introduce generated code. Remaining primitives,
+full reflective coverage, bitwise document state, informational dependency
+analysis, dictionaries, multi-destination output and negotiated Wire are
+still outstanding. Regenerate public API documentation before external CI.

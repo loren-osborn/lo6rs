@@ -368,6 +368,119 @@ void parameterized_profiles() {
     check(graph_bytes(registry.compile(declaration), a) == bytes,
           "failed preparation mutated registry or declaration");
 }
+// An application-owned definition uses the same registration mechanism as
+// built-in definitions. Its dependency is deliberately declared by name.
+struct CTestFieldDefinition final : CPhysicalComponentDefinition {
+    std::string m_inner;
+    LO6RS_DECLARE_CLASS_NO_BRIDGES(CTestFieldDefinition, CPhysicalComponentDefinition);
+};
+LO6RS_BEGIN_CLASS_NAMED(CTestFieldDefinition, "test::CTestFieldDefinition", "Test Field Definition")
+LO6RS_PROPERTY_NAMED(m_inner, "inner", "Inner", string_type());
+LO6RS_END_CLASS()
+void recursive_profiles() {
+    CPhysicalComponentRegistry registry;
+    CParameterizedPhysicalProfile declaration;
+    auto integer_ptr = std::make_shared<CPhysicalFixedIntegerDefinition>();
+    integer_ptr->m_id = "example.int";
+    integer_ptr->m_bytes = 3;
+    integer_ptr->m_order = StreamByteOrder::BIG_ENDIAN_ORDER;
+    auto base64_ptr = std::make_shared<CPhysicalBase64FieldDefinition>();
+    base64_ptr->m_id = "example.base64";
+    base64_ptr->m_outer = "example.outer";
+    auto outer_ptr = std::make_shared<CTestFieldDefinition>();
+    outer_ptr->m_id = "example.outer";
+    outer_ptr->m_inner = "lo6rs.field.quoted.v1";
+    auto framed_ptr = std::make_shared<CPhysicalFramedIntegerDefinition>();
+    framed_ptr->m_id = "example.framed";
+    framed_ptr->m_integer = integer_ptr->m_id;
+    framed_ptr->m_frame = base64_ptr->m_id;
+    // A second consumer shares the same Base64 component. All definitions,
+    // including those not bound to document slots, must be prepared once.
+    auto shared_ptr = std::make_shared<CPhysicalFramedIntegerDefinition>();
+    shared_ptr->m_id = "example.shared";
+    shared_ptr->m_integer = integer_ptr->m_id;
+    shared_ptr->m_frame = base64_ptr->m_id;
+    declaration.m_definitions = {framed_ptr, base64_ptr, outer_ptr, integer_ptr, shared_ptr};
+    declaration.m_profile.m_bindings = {{"integer", framed_ptr->m_id}};
+    rejects([&] { registry.compile(declaration); }); // Host has not allowed this class.
+    using Dependencies = CPhysicalComponentRegistry::CDefinitionDependencies;
+    unsigned calls = 0;
+    auto dependencies = [](const CTestFieldDefinition& definition) {
+        return std::vector<std::string>{definition.m_inner};
+    };
+    auto factory = [&](const CTestFieldDefinition& definition, const Dependencies& available) {
+        ++calls;
+        return available.get<CStreamFieldCodec>(definition.m_inner);
+    };
+    registry.addDefinitionFactory<CTestFieldDefinition, CStreamFieldCodec>(dependencies, factory);
+    rejects([&] {
+        registry.addDefinitionFactory<CTestFieldDefinition, CStreamFieldCodec>(dependencies, factory);
+    });
+    CPhysicalFixture a, b;
+    a.m_pNext = &b;
+    b.m_pNext = &a;
+    auto direct = CStreamConfiguration::native(StreamGrammar::TEXT);
+    direct.m_values.m_pIntegers = framed_integer(
+        fixed_width_integer(3, StreamByteOrder::BIG_ENDIAN_ORDER), base64_field(quoted_field()));
+    const auto prepared = registry.compile(declaration);
+    const auto bytes = graph_bytes(prepared, a);
+    check(calls == 1, "definition was not constructed exactly once");
+    check(bytes == graph_bytes(CCompiledDocumentFormat({direct}), a),
+          "recursive profile differs from direct composition");
+    check_graph(prepared, bytes);
+    std::reverse(declaration.m_definitions.begin(), declaration.m_definitions.end());
+    check(graph_bytes(registry.compile(declaration), a) == bytes, "definition order matters");
+    for (const auto* bootstrap_ptr :
+         {&default_stream_text(), &default_stream_binary(), &default_stream_wire()}) {
+        std::istringstream input(graph_bytes(*bootstrap_ptr, declaration));
+        const auto restored = bootstrap_ptr->readGraphStrict(input);
+        const auto& profile = dynamic_cast<const CParameterizedPhysicalProfile&>(restored.root());
+        check(graph_bytes(registry.compile(profile), a) == bytes, "recursive bootstrap changed bytes");
+    }
+    const auto calls_before_cycle = calls;
+    outer_ptr->m_inner = base64_ptr->m_id;
+    rejects([&] { registry.compile(declaration); }); // Multi-node cycle.
+    outer_ptr->m_inner = outer_ptr->m_id;
+    rejects([&] { registry.compile(declaration); }); // Self cycle.
+    check(calls == calls_before_cycle, "cyclic graph executed a constructor");
+    outer_ptr->m_inner = "missing";
+    rejects([&] { registry.compile(declaration); });
+    outer_ptr->m_inner = integer_ptr->m_id;
+    rejects([&] { registry.compile(declaration); }); // Wrong family.
+    outer_ptr->m_inner = "lo6rs.field.quoted.v1";
+    CContext limits;
+    limits.m_maxDepth = 2;
+    rejects([&] { registry.compile(declaration, limits); });
+    limits = {};
+    limits.m_maxString = 16; // Local IDs fit; the named host dependency does not.
+    rejects([&] { registry.compile(declaration, limits); });
+    CPhysicalComponentRegistry duplicate_edges;
+    duplicate_edges.addDefinitionFactory<CTestFieldDefinition, CStreamFieldCodec>(
+        [](const CTestFieldDefinition& definition) {
+            return std::vector<std::string>{definition.m_inner, definition.m_inner};
+        }, factory);
+    check(graph_bytes(duplicate_edges.compile(declaration), a) == bytes,
+          "repeated dependency changed resolution");
+    CPhysicalComponentRegistry undeclared;
+    undeclared.addDefinitionFactory<CTestFieldDefinition, CStreamFieldCodec>(
+        [](const CTestFieldDefinition&) { return std::vector<std::string>{}; }, factory);
+    rejects([&] { undeclared.compile(declaration); });
+    CPhysicalComponentRegistry null_factory;
+    rejects([&] {
+        null_factory.addDefinitionFactory<CTestFieldDefinition, CStreamFieldCodec>({}, factory);
+    });
+    rejects([&] {
+        null_factory.addDefinitionFactory<CTestFieldDefinition, CStreamFieldCodec>(dependencies, {});
+    });
+    null_factory.addDefinitionFactory<CTestFieldDefinition, CStreamFieldCodec>(
+        dependencies, [](const CTestFieldDefinition&, const Dependencies&) {
+            return std::shared_ptr<const CStreamFieldCodec>{};
+        });
+    rejects([&] { null_factory.compile(declaration); });
+    check(graph_bytes(prepared, a) == bytes, "failed dependency resolution changed prepared plan");
+    check(graph_bytes(registry.compile(declaration), a) == bytes, "registry changed after failure");
+    rejects([&] { registry.compile(declaration.m_profile); });
+}
 void invalid() {
     CPhysicalComponentRegistry registry;
     rejects([&] {
@@ -437,6 +550,7 @@ int main() try {
     base64_profiles();
     invalid();
     parameterized_profiles();
+    recursive_profiles();
     std::cout << "physical profiles PASS\n";
     return 0;
 } catch (const std::exception& error) {

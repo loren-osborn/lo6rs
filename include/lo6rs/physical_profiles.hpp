@@ -8,6 +8,8 @@
 #include <lo6rs/stream/numeric.hpp>
 #include <lo6rs/serialization.hpp>
 #include <lo6rs/reflection/macros.hpp>
+#include <functional>
+#include <type_traits>
 
 namespace lo6rs::serialization {
 /// One named binding to a trusted, already configured physical component.
@@ -80,6 +82,16 @@ struct CPhysicalFixedIntegerDefinition final : CPhysicalComponentDefinition {
     StreamByteOrder m_order = StreamByteOrder::LITTLE_ENDIAN_ORDER;
     LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalFixedIntegerDefinition, CPhysicalComponentDefinition);
 };
+/// Base64 transformation around a named outer field component.
+struct CPhysicalBase64FieldDefinition final : CPhysicalComponentDefinition {
+    std::string m_outer;
+    LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalBase64FieldDefinition, CPhysicalComponentDefinition);
+};
+/// Integer encoding wrapped in a named field component.
+struct CPhysicalFramedIntegerDefinition final : CPhysicalComponentDefinition {
+    std::string m_integer, m_frame;
+    LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalFramedIntegerDefinition, CPhysicalComponentDefinition);
+};
 /** Versioned envelope for profile-local definitions and ordinary named slots.
  * The legacy CPhysicalProfile schema and its wire representation are unchanged.
  * Serialize this envelope as a graph under an independently selected plan.
@@ -119,9 +131,39 @@ inline const CClassInfo& CPhysicalFixedIntegerDefinition::staticClassInfo() {
     }();
     return *info_ptr;
 }
+inline const CClassInfo& CPhysicalBase64FieldDefinition::staticClassInfo() {
+    static const auto info_ptr = [] {
+        auto cls_ptr = std::make_unique<CClassInfo>(
+            CName{"lo6rs::serialization::CPhysicalBase64FieldDefinition", "Base64 Field Definition"},
+            &CPhysicalComponentDefinition::staticClassInfo());
+        cls_ptr->setFactory<CPhysicalBase64FieldDefinition>();
+        cls_ptr->addProperty({"outer", "Outer Field"}, &CPhysicalBase64FieldDefinition::m_outer,
+                             string_type());
+        lo6rs::detail::register_native_class(*cls_ptr, true);
+        return cls_ptr;
+    }();
+    return *info_ptr;
+}
+inline const CClassInfo& CPhysicalFramedIntegerDefinition::staticClassInfo() {
+    static const auto info_ptr = [] {
+        auto cls_ptr = std::make_unique<CClassInfo>(
+            CName{"lo6rs::serialization::CPhysicalFramedIntegerDefinition", "Framed Integer Definition"},
+            &CPhysicalComponentDefinition::staticClassInfo());
+        cls_ptr->setFactory<CPhysicalFramedIntegerDefinition>();
+        cls_ptr->addProperty({"integer", "Integer Codec"}, &CPhysicalFramedIntegerDefinition::m_integer,
+                             string_type());
+        cls_ptr->addProperty({"frame", "Field Frame"}, &CPhysicalFramedIntegerDefinition::m_frame,
+                             string_type());
+        lo6rs::detail::register_native_class(*cls_ptr, true);
+        return cls_ptr;
+    }();
+    return *info_ptr;
+}
 inline const CClassInfo& CParameterizedPhysicalProfile::staticClassInfo() {
     (void)CPhysicalProfile::staticClassInfo();
     (void)CPhysicalFixedIntegerDefinition::staticClassInfo();
+    (void)CPhysicalBase64FieldDefinition::staticClassInfo();
+    (void)CPhysicalFramedIntegerDefinition::staticClassInfo();
     static const auto info_ptr = [] {
         auto cls_ptr = std::make_unique<CClassInfo>(
             CName{"lo6rs::serialization::CParameterizedPhysicalProfile", "Parameterized Physical Profile"},
@@ -152,6 +194,37 @@ class CPhysicalComponentRegistry {
         std::shared_ptr<const CStreamBinaryHeaderCodec>,
         std::shared_ptr<const CStreamSectionComponent>>;
     memory::Map<std::string, Component> m_components;
+
+public:
+    /** Read-only, callback-scoped view of the dependencies declared by a
+     * definition. Factories must not retain this view or the declaration.
+     */
+    class CDefinitionDependencies {
+        friend class CPhysicalComponentRegistry;
+        const CPhysicalComponentRegistry& m_registry;
+        const std::vector<std::string>& m_ids;
+        CDefinitionDependencies(const CPhysicalComponentRegistry& registry,
+                                const std::vector<std::string>& ids)
+            : m_registry(registry), m_ids(ids) {}
+
+    public:
+        CDefinitionDependencies(const CDefinitionDependencies&) = delete;
+        CDefinitionDependencies& operator=(const CDefinitionDependencies&) = delete;
+        /// Resolve an explicitly declared dependency in the required family.
+        template <class Interface> std::shared_ptr<const Interface> get(std::string_view id) const {
+            if (std::find(m_ids.begin(), m_ids.end(), id) == m_ids.end())
+                throw CError("undeclared physical component dependency: " + std::string(id));
+            return m_registry.resolve<Interface>(id);
+        }
+    };
+
+private:
+    struct CDefinitionFactory {
+        std::function<std::vector<std::string>(const CPhysicalComponentDefinition&)> m_dependencies;
+        std::function<Component(const CPhysicalComponentDefinition&, const CDefinitionDependencies&)>
+            m_construct;
+    };
+    memory::Map<const CClassInfo*, CDefinitionFactory> m_definitionFactories;
 
     static void validateId(std::string_view id) {
         if (id.empty() || !std::all_of(id.begin(), id.end(), [](char ch) {
@@ -251,7 +324,57 @@ class CPhysicalComponentRegistry {
     }
 
 public:
+    /** Register a trusted factory for an exact native reflected definition class.
+     * The first callback lists all named dependencies. The second constructs
+     * an immutable component using only those dependencies. Both must be pure
+     * with respect to registry/declaration state; do not retain callback inputs.
+     * Register custom native classes before decoding their declarations.
+     * Registration never replaces a previously allowed class.
+     */
+    template <class Definition, class Interface>
+    void addDefinitionFactory(
+        std::function<std::vector<std::string>(const Definition&)> dependencies,
+        std::function<std::shared_ptr<const Interface>(const Definition&,
+                                                       const CDefinitionDependencies&)> construct) {
+        static_assert(std::is_base_of_v<CPhysicalComponentDefinition, Definition>);
+        if (!dependencies || !construct)
+            throw CError("null physical component definition factory");
+        CDefinitionFactory factory{
+            [dependencies = std::move(dependencies)](const CPhysicalComponentDefinition& definition) {
+                return dependencies(static_cast<const Definition&>(definition));
+            },
+            [construct = std::move(construct)](const CPhysicalComponentDefinition& definition,
+                                               const CDefinitionDependencies& available) -> Component {
+                auto component_ptr = construct(static_cast<const Definition&>(definition), available);
+                if (!component_ptr)
+                    throw CError("null physical component from definition factory");
+                return Component(std::move(component_ptr));
+            }};
+        if (!m_definitionFactories.emplace(&Definition::staticClassInfo(), std::move(factory)).second)
+            throw CError("duplicate physical component definition factory");
+    }
+
     CPhysicalComponentRegistry() {
+        addDefinitionFactory<CPhysicalFixedIntegerDefinition, CStreamIntegerCodec>(
+            [](const CPhysicalFixedIntegerDefinition&) { return std::vector<std::string>{}; },
+            [](const CPhysicalFixedIntegerDefinition& definition, const CDefinitionDependencies&) {
+                return fixed_width_integer(definition.m_bytes, definition.m_order);
+            });
+        addDefinitionFactory<CPhysicalBase64FieldDefinition, CStreamFieldCodec>(
+            [](const CPhysicalBase64FieldDefinition& definition) {
+                return std::vector<std::string>{definition.m_outer};
+            },
+            [](const CPhysicalBase64FieldDefinition& definition, const CDefinitionDependencies& available) {
+                return base64_field(available.get<CStreamFieldCodec>(definition.m_outer));
+            });
+        addDefinitionFactory<CPhysicalFramedIntegerDefinition, CStreamIntegerCodec>(
+            [](const CPhysicalFramedIntegerDefinition& definition) {
+                return std::vector<std::string>{definition.m_integer, definition.m_frame};
+            },
+            [](const CPhysicalFramedIntegerDefinition& definition, const CDefinitionDependencies& available) {
+                return framed_integer(available.get<CStreamIntegerCodec>(definition.m_integer),
+                                      available.get<CStreamFieldCodec>(definition.m_frame));
+            });
         insert("lo6rs.string.quoted.v1", quoted_string());
         insert("lo6rs.string.terminated.v1", terminated_string());
         insert("lo6rs.string.dictionary.v1", dictionary_string());
@@ -349,18 +472,77 @@ public:
             throw CError("unsupported parameterized physical profile version");
         if (declaration.m_definitions.size() > limits.m_maxCollection)
             throw CError("physical component definition collection limit exceeded");
-        auto local = *this;
+        // Validate all identities before resolving references. The graph is
+        // processed iteratively so a malformed chain cannot recurse on the stack.
+        struct CNode {
+            const CPhysicalComponentDefinition* m_pDefinition;
+            const CDefinitionFactory* m_pFactory;
+            std::vector<std::string> m_dependencies;
+            std::vector<std::size_t> m_dependents;
+            std::size_t m_pending = 0;
+            std::size_t m_depth = 1;
+        };
+        std::vector<CNode> nodes;
+        memory::Map<std::string, std::size_t> identities;
+        nodes.reserve(declaration.m_definitions.size());
         for (const auto& definition_ptr : declaration.m_definitions) {
             if (!definition_ptr)
                 throw CError("null physical component definition");
             checkRecord(*definition_ptr);
-            if (definition_ptr->m_id.size() > limits.m_maxString)
+            const auto& id = definition_ptr->m_id;
+            if (id.size() > limits.m_maxString)
                 throw CError("physical component definition identity limit exceeded");
-            if (&definition_ptr->classInfo() != &CPhysicalFixedIntegerDefinition::staticClassInfo())
+            validateId(id);
+            if (id.starts_with("lo6rs.") || m_components.contains(id) ||
+                !identities.emplace(id, nodes.size()).second)
+                throw CError("reserved or duplicate physical component definition identity");
+            const auto factory = m_definitionFactories.find(&definition_ptr->classInfo());
+            if (factory == m_definitionFactories.end())
                 throw CError("unsupported physical component definition class");
-            const auto& integer = static_cast<const CPhysicalFixedIntegerDefinition&>(*definition_ptr);
-            local.addComponent<CStreamIntegerCodec>(integer.m_id,
-                                                    fixed_width_integer(integer.m_bytes, integer.m_order));
+            nodes.push_back({definition_ptr.get(), &factory->second, {}, {}});
+        }
+        std::vector<std::size_t> ready;
+        ready.reserve(nodes.size());
+        for (std::size_t i = 0; i < nodes.size(); ++i) {
+            auto& node = nodes[i];
+            node.m_dependencies = node.m_pFactory->m_dependencies(*node.m_pDefinition);
+            if (node.m_dependencies.size() > limits.m_maxCollection)
+                throw CError("physical component dependency collection limit exceeded");
+            for (const auto& id : node.m_dependencies) {
+                if (id.size() > limits.m_maxString)
+                    throw CError("physical component dependency identity limit exceeded");
+                validateId(id);
+                const auto found = identities.find(id);
+                if (found != identities.end()) {
+                    nodes[found->second].m_dependents.push_back(i);
+                    ++node.m_pending;
+                } else if (!m_components.contains(id)) {
+                    throw CError("unknown physical component dependency: " + id);
+                }
+            }
+            if (!node.m_pending)
+                ready.push_back(i);
+        }
+        // Finish dependency and depth validation before constructing any components.
+        for (std::size_t i = 0; i < ready.size(); ++i) {
+            const auto& node = nodes[ready[i]];
+            if (node.m_depth > limits.m_maxDepth)
+                throw CError("physical component dependency depth limit exceeded");
+            for (const auto dependent : node.m_dependents) {
+                auto& child = nodes[dependent];
+                child.m_depth = std::max(child.m_depth, node.m_depth + 1);
+                if (!--child.m_pending)
+                    ready.push_back(dependent);
+            }
+        }
+        if (ready.size() != nodes.size())
+            throw CError("cyclic physical component dependencies");
+        auto local = *this;
+        for (const auto i : ready) {
+            const auto& node = nodes[i];
+            const CDefinitionDependencies available(local, node.m_dependencies);
+            auto component = node.m_pFactory->m_construct(*node.m_pDefinition, available);
+            local.m_components.emplace(node.m_pDefinition->m_id, std::move(component));
         }
         return local.compile(declaration.m_profile, limits);
     }

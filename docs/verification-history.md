@@ -3171,3 +3171,27 @@ single typed definition family; recursive composition and host definition
 factory registration remain outstanding. Pinned formatting and fresh Doxygen
 regeneration for the new header edits, wider regression suites and external
 CI remain unverified.
+
+### Trusted recursive component definitions (2026-12-07)
+
+Starting from `e83f54192f7b83a8eddd2de33a16230cf7dae99d`, wrote the recursive
+profile tests first; the initial syntax check failed on the missing reflected
+composed classes and factory API. An initial strict Clang build identified an
+unused bridge-contract constant in the test-only class; using the existing
+class-registration macros corrected this without suppressing warnings. The
+final strict Clang 17 Debug CMake build included the independent public-header
+probe; CTest passed the complete physical-profile suite (1/1, test 0.02 s,
+total 0.03 s). Strict GCC 14.2 and Clang 17 ASan/UBSan direct builds at `-O0`
+passed the same complete executable. The new tests exercise a fixed-width
+integer composed with a profile-local Base64 field and a host-registered
+custom outer field, shared and out-of-order definitions, direct-plan byte
+comparison, Text/Binary/Wire bootstrap round trips, missing and wrong-family
+references, cycles (including self-reference), depth and dependency-ID limits,
+repeated references, unsupported classes, null and duplicate factories,
+undeclared dependencies and preservation of registry/prepared-plan isolation.
+Existing default profile bytes still match direct defaults. Both committed
+API reference snapshot checks passed without regeneration. The resolver is
+iterative; local depth is limited, but preconfigured host components are
+opaque leaves. Trusted callbacks' external side effects are not transactional.
+Full reflected codec coverage, broader regression inventory, complete external
+CI, pinned formatting and fresh Doxygen remain unverified.

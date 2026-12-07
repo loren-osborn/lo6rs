@@ -951,8 +951,8 @@ carried in that field (the existing framed-integer 4096-byte staging limit).
 They do not change the defaults. A Text profile may bind `string.value` to
 `lo6rs.string.base64-quoted.v1` and `integer` to `lo6rs.integer.base64-le.v1`.
 Arbitrary recursive composition can be built in C++ and registered under an
-application-owned stable ID. The parameterized envelope below adds an initial
-reflected leaf definition; nested declarative composition is still future work.
+application-owned stable ID. The parameterized envelope below also supports
+reflected definitions with named dependencies, including nested composition.
 
 Registration is explicit and typed by component interface. Application IDs use
 ASCII letters, digits, periods, hyphens and underscores and must not use the
@@ -986,7 +986,7 @@ auxiliary section placement, not every member of `CBinaryConfiguration` or
 parameterized definitions use the separate envelope below. Text syntax,
 magic, built-in section inventory, external class-version maps, reference and
 schema policy, and arbitrary trusted callbacks remain available through the
-existing executable configurations. General declarative parameters remain future work. A physical plan is
+existing executable configurations. Full declarative coverage remains future work. A physical plan is
 selected by the application before document I/O begins; a version marker in
 the document is not an instruction to replace that plan. In particular, Binary's internal header revision does not by itself
 identify all customized component assignments.
@@ -995,7 +995,7 @@ identify all customized component assignments.
 
 `CParameterizedPhysicalProfile` is a separate, versioned reflected envelope
 containing an unchanged `CPhysicalProfile` and a list of shared reflected
-`CPhysicalComponentDefinition` objects. The initial supported definition is
+`CPhysicalComponentDefinition` objects. One supported definition is
 `CPhysicalFixedIntegerDefinition`, with a string identity, a physical byte
 width from 1 through 8, and an enum for little/big-endian byte order. These
 are ordinary reflected properties, not a serialized callback or code.
@@ -1032,11 +1032,56 @@ supplemental data, malformed identifiers, out-of-range parameters, wrong
 component families and incompatible physical plans are rejected. Local IDs
 are scoped to one declaration; they do not modify the host registry. A prepared
 format owns immutable components independently of subsequent declaration edits.
-No executable code is generated. This is a first typed leaf definition, not
-an implementation of arbitrary dependency graphs, a host definition-factory
-registration API, or recursive composition; those remain next steps. The
-original profile schema, default format bytes and preconfigured binding API
-are unchanged.
+No executable code is generated. The original profile schema, default format
+bytes and preconfigured binding API are unchanged.
+
+`CPhysicalBase64FieldDefinition` names an outer field in `m_outer`, and
+`CPhysicalFramedIntegerDefinition` names an integer codec in `m_integer` and
+its field frame in `m_frame` (the existing default 4096-byte integer staging
+budget). For example, extend the declaration above to use Text with a
+profile-local fixed integer wrapped in a Base64 quoted field:
+
+```cpp
+auto base64_ptr = std::make_shared<CPhysicalBase64FieldDefinition>();
+base64_ptr->m_id = "example.base64.v1";
+base64_ptr->m_outer = "lo6rs.field.quoted.v1";
+auto framed_ptr = std::make_shared<CPhysicalFramedIntegerDefinition>();
+framed_ptr->m_id = "example.framed.v1";
+framed_ptr->m_integer = integer_ptr->m_id;
+framed_ptr->m_frame = base64_ptr->m_id;
+declaration.m_definitions = {framed_ptr, base64_ptr, integer_ptr};
+declaration.m_profile.m_base = "lo6rs.text.v1";
+declaration.m_profile.m_bindings = {{"integer", framed_ptr->m_id}};
+const auto text_format = registry.compile(declaration);
+```
+
+References can name local or existing host components. Definition order is
+irrelevant to the result: preparation validates all IDs and dependency edges,
+then processes the graph in dependency order, constructing each definition
+once and reusing its immutable component. Missing dependencies, cycles and
+excessive local dependency depth (`CContext::m_maxDepth`) are rejected before
+component construction. The string and collection limits also apply to
+named dependency lists. Every definition is validated, even when not bound
+to a document slot. Host components are already prepared leaves for this
+analysis; their internal structure is not introspected.
+
+Applications may register trusted typed factories using
+`addDefinitionFactory<Definition, Interface>(dependencies, construct)`.
+`Definition` is a native reflected subclass of `CPhysicalComponentDefinition`;
+`Interface` is one of the supported registry component families. The first
+callback returns `std::vector<std::string>` containing every required component
+ID. The second takes the typed definition and a const
+`CPhysicalComponentRegistry::CDefinitionDependencies&`, and returns
+`std::shared_ptr<const Interface>`. It resolves only declared dependencies
+with `available.get<RequiredInterface>(id)`; undeclared references and wrong
+families are errors. A null returned component, null callbacks or a second
+factory for the same exact class are rejected. The host must register custom
+native classes before a strict bootstrap read, and allow their factories before
+preparation. Callback inputs are borrowed for the call only; factories must
+construct immutable components without modifying the registry or declarations.
+External side effects of trusted application callbacks are not rolled back.
+This is ordinary data-driven C++ construction, not a plugin loader or JIT.
+Full reflected coverage of all primitives and slots remains outstanding.
 
 ### Physical operation inventory
 

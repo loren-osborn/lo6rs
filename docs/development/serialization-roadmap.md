@@ -39,6 +39,11 @@ historical compatibility. Update this checklist at each bounded checkpoint.
   profile envelope with local fixed-width integer definitions, immutable
   prepared components, strict bootstrap graph round trips and validation.
 
+- [x] Trusted typed definition-factory registration and iterative dependency
+  resolution (local/host references, shared components, missing/cyclic/wrong-family
+  rejection and depth limits); initial recursive Base64/framed-integer definitions
+  and strict Text/Binary/Wire bootstrap round trips.
+
 ## Outstanding implementation and integration
 
 - [ ] General stream-backed bit transport and document-level mixed bit/byte
@@ -51,10 +56,10 @@ historical compatibility. Update this checklist at each bounded checkpoint.
   grammar. The initial UTF-8/UTF-16 counted string components are complete.
 - [ ] Additional framing: indentation, multi-byte delimiters and delimiter
   doubling or other escape grammars where concrete formats need them.
-- [ ] **Next:** Additional typed component definitions, trusted definition-factory
-  registration, local dependency resolution and recursive composition (including
-  cycle detection), validation and complete format round trips under a previously
-  selected fixed plan. Generic interactive format editing remains outstanding.
+- [ ] **Next:** Expand typed definitions to cover index, string and configurable
+  field/count composition; round-trip the quoted Base64 network-order length
+  example through reflected declarations. Broader coverage of component families,
+  complete format configuration and generic interactive editing remain outstanding.
 - [ ] Composable information-dependency analysis: requires/provides/derives,
   identifies/verifies, missing knowledge, optional/fidelity and provenance.
 - [ ] Independently configurable dictionary encodings, ordered property layouts,
