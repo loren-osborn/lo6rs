@@ -23,7 +23,9 @@ lists of already delivered functionality.
 
 Initial bounded memory-backed bit cursors now support explicit bit extent,
 packing and value order, aligned byte transfers and padding with structured
-errors. They are not yet integrated into the document codecs. See
+errors. Fixed-width unsigned bit codecs and bounded aligned bridges to
+existing byte codecs now share those cursors. The compiled document codecs
+and reflected profiles do not yet execute bit-level components. See
 [stream composition](stream-formats.md#bounded-bit-cursors) and the
 [serialization design](serialization-design-2026-12-07.md) for future Wire
 negotiation and information-dependency analysis.

@@ -7,8 +7,8 @@
 #include <optional>
 
 namespace lo6rs::serialization {
-// Capabilities describe the bytes exposed at a component's boundary. Neutral
-// components (e.g. dictionary identity management) have no byte boundary.
+// Capabilities describe the representation exposed at a component's boundary.
+// Neutral components (e.g. dictionary identity management) have no such boundary.
 /// Capability of the exposed representation, not of the semantic value.
 enum class StreamRepresentation { TEXT_COMPATIBLE, BINARY_ONLY };
 enum class StreamDocumentKind { TEXT, BINARY };
@@ -30,18 +30,24 @@ enum class StreamBoundaryKind {
     GRAMMAR_SEPARATOR,
     REMAINING_EXTENT,
     ELEMENT_COUNT,
-    DELEGATED
+    DELEGATED,
+    FIXED_BITS
 };
-/// Encoding extent contract; fixed_bytes is present only for a nonzero fixed extent.
+/// Encoding extent contract; exactly one size is present for a nonzero fixed extent.
 struct CStreamBoundary {
     StreamBoundaryKind m_kind = StreamBoundaryKind::INTRINSIC;
     std::optional<std::size_t> m_fixedBytes = std::nullopt;
+    std::optional<std::size_t> m_fixedBits = std::nullopt;
 };
 inline void validate_stream_boundary(CStreamBoundary b) {
     switch (b.m_kind) {
     case StreamBoundaryKind::FIXED_BYTES:
-        if (!b.m_fixedBytes || !*b.m_fixedBytes)
-            throw CError("missing or zero fixed stream extent");
+        if (!b.m_fixedBytes || !*b.m_fixedBytes || b.m_fixedBits)
+            throw CError("invalid fixed byte extent");
+        return;
+    case StreamBoundaryKind::FIXED_BITS:
+        if (!b.m_fixedBits || !*b.m_fixedBits || b.m_fixedBytes)
+            throw CError("invalid fixed bit extent");
         return;
     case StreamBoundaryKind::SCHEMA_EXTENT:
     case StreamBoundaryKind::BYTE_LENGTH_PREFIX:
@@ -52,7 +58,7 @@ inline void validate_stream_boundary(CStreamBoundary b) {
     case StreamBoundaryKind::REMAINING_EXTENT:
     case StreamBoundaryKind::ELEMENT_COUNT:
     case StreamBoundaryKind::DELEGATED:
-        if (b.m_fixedBytes)
+        if (b.m_fixedBytes || b.m_fixedBits)
             throw CError("unexpected fixed stream extent");
         return;
     }
@@ -61,7 +67,8 @@ inline void validate_stream_boundary(CStreamBoundary b) {
 // A grammar separator is an explicit service, not a consequence of text bytes.
 // This checks local composition only, not arbitrary consumer grammar ambiguity.
 enum class StreamBoundaryContext { CONSECUTIVE_VALUES, GRAMMAR_SEPARATED, PAYLOAD_FRAME };
-/// Reject a boundary that cannot be consumed in the given enclosing context.
+/// Reject a boundary that cannot be consumed in the given byte-stream context.
+/// Fixed-bit boundaries require an explicitly bit-aware execution interface.
 /// This validates declared contracts, not arbitrary consumer implementation behavior.
 inline void require_stream_boundary(CStreamBoundary b, StreamBoundaryContext scope) {
     validate_stream_boundary(b);
@@ -69,6 +76,8 @@ inline void require_stream_boundary(CStreamBoundary b, StreamBoundaryContext sco
         scope != StreamBoundaryContext::GRAMMAR_SEPARATED &&
         scope != StreamBoundaryContext::PAYLOAD_FRAME)
         throw CError("invalid stream boundary context");
+    if (b.m_kind == StreamBoundaryKind::FIXED_BITS)
+        throw CError("fixed bit extent requires bit-aware transport");
     if (b.m_kind == StreamBoundaryKind::DELEGATED && scope != StreamBoundaryContext::PAYLOAD_FRAME)
         throw CError("stream value has no independent boundary");
     if (b.m_kind == StreamBoundaryKind::REMAINING_EXTENT)

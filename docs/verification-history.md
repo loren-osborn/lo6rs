@@ -3018,3 +3018,21 @@ reference snapshot checks passed *without regeneration*; they do not qualify
 new API documentation. No actual Doxygen 1.18.0 or clang-format 23.1.1, full
 C++ test matrix, MSVC or Apple Clang validation was performed locally. The new
 public header needs generated API reference regeneration and staging.
+
+
+### Shared bit component and aligned byte bridge (2026-12-07)
+
+Starting from `3e85131`, add fixed-bit boundary contracts, a bounded
+unsigned bit codec and a bridge to existing byte continuations. Preserve
+existing byte paths and reject bit-only contracts in byte-only compilers.
+Red step: the new component suite failed compilation on the missing header.
+Focused strict Clang 17 Debug CMake/CTest passed bit cursor, bit components,
+Base64 payload and field-continuation suites (4/4, 0.05 seconds). The new
+component suite also passed strict GCC 14.2 and Clang 17 ASan/UBSan direct
+builds; the independent header probe compiled. The first combined rebuild
+was interrupted, and the four selected targets were then rebuilt and tested.
+The bridge stages bounded bytes, requires exact consumption, and does not
+provide rollback of arbitrary callback effects. Compiled document bit plans,
+stream-backed transport and the full compiler matrix remain unqualified.
+Pinned clang-format 23.1.1 and Doxygen 1.18.0 were unavailable; public API
+reference regeneration and staging remain required before external CI.

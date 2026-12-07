@@ -37,8 +37,9 @@ The current Wire codecs remain static.
 
 `<lo6rs/stream/bit_cursor.hpp>` provides independent `CBitWriter` and
 `CBitReader` over caller-owned byte spans. These are initial transport
-primitives, not yet integrated into existing document codecs or reflected
-physical profiles. The current Text/Binary/Wire bytes are unchanged.
+primitives used by the bit components below, not yet integrated into the
+compiled document codecs or reflected physical profiles. The current
+Text/Binary/Wire bytes are unchanged.
 
 - Packing order in each physical octet (`StreamBitOrder`) and the order of
   significant bits in an unsigned value (`StreamValueBitOrder`) are independent.
@@ -89,9 +90,64 @@ if (writer.writeBits(1, 1, high) != StreamBitError::NONE ||
 The focused `lo6rs_bit_cursor_tests` includes golden bytes, all widths and
 starting offsets under both packing and significance orders, limits, explicit
 padding, unchanged state on error, byte transfers, skipping and empty extents.
-Stream-backed cursors, generalized bit boundary contracts and actual bitwise
-codec composition remain later increments. No claim of whole-library
-exception-free or RTTI-free support follows from this standalone primitive.
+No claim of whole-library exception-free or RTTI-free support follows from
+this standalone primitive.
+
+### Composing bit and byte codecs
+
+`<lo6rs/stream/bit_components.hpp>` adds `CBitUnsignedCodec`, a fixed-width
+unsigned value codec (1–64 bits). It declares `FIXED_BITS` with a nonzero
+`m_fixedBits`, rather than reporting a rounded-up `FIXED_BYTES` extent.
+The general boundary validator understands both units, while the existing
+byte-stream validators reject bit-only contracts, even when the bit count
+happens to be divisible by eight. Value significance belongs to the codec;
+packing order and position belong to the shared cursor. Multiple codec
+instances can read, write or independently skip their fields without
+implicitly aligning or flushing between them.
+
+Existing byte codecs can operate in an aligned window with an independently
+known byte extent via `write_aligned_payload()` and `read_aligned_payload()`.
+For example, the following stages a three-bit field, a five-bit field and a
+network-order index into one cursor. In production, handle errors before
+publishing the payload; byte continuations use the existing `CError` contract.
+
+```cpp
+using namespace lo6rs::serialization;
+std::array<std::byte, 5> bytes{};
+CBitWriter writer(bytes, 40, StreamBitOrder::MOST_SIGNIFICANT_FIRST);
+const CBitUnsignedCodec first(3, StreamValueBitOrder::MOST_SIGNIFICANT_FIRST);
+const CBitUnsignedCodec second(5, StreamValueBitOrder::MOST_SIGNIFICANT_FIRST);
+if (first.write(writer, 5) != StreamBitError::NONE ||
+    second.write(writer, 22) != StreamBitError::NONE)
+    throw CError("packed field write failed");
+write_aligned_payload(writer, 4, [](std::ostream& out) {
+    network_index32()->write(out, 0x12345678);
+});
+if (writer.finish(StreamPaddingBit::ZERO) != StreamBitError::NONE)
+    throw CError("packed payload finalization failed");
+// B6 12 34 56 78
+```
+
+A reader can use the same codecs and `read_aligned_payload(reader, 4, ...)`,
+or skip the known 32-bit index extent. The bridge preflights alignment and
+bounds before invoking a callback. Writes are staged and must produce exactly
+the requested extent; reads use a bounded private stream and must consume the
+entire extent. Failed callbacks do not advance the cursor or publish bytes.
+Semantic effects inside callbacks are the caller's responsibility: stage them
+before publication, do not reenter the cursor, mutate its storage, retain the
+stream or suppress I/O errors. Neither bridge inserts alignment, a length
+prefix, or any other wire bytes. Use explicit `alignToByte()` when needed.
+
+The bridge buffers only the requested byte window; it is not a zero-copy or
+stream-backed transport. Direct aligned cursor byte operations still use
+block copying. `byteWriteStatus()` and `peekBytes()` expose preflight and a
+non-owning aligned read view for later adapters. The bit cursor itself remains
+allocation-free and exception-free; the higher-level bridges may allocate and
+throw. Variable bit framing, signed bit integer encodings, streaming cursors,
+and integrating bit components into compiled document plans remain outstanding.
+The `lo6rs_bit_component_tests` exercises mixed golden bytes, exact extent,
+legacy byte-contract rejection, rollback, independent skipping, full-width
+values and a quoted Base64 frame followed by a packed field.
 
 ## Default document profiles
 

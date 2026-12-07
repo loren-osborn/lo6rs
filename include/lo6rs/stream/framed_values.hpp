@@ -67,9 +67,11 @@ public:
         require_payload_frame(m_pFrame);
         if (!m_pInner || !m_maximum)
             throw CError("invalid framed integer configuration");
-        validate_stream_boundary(m_pInner->boundaryContract());
-        if (m_pInner->boundaryContract().m_kind == StreamBoundaryKind::DELEGATED)
-            throw CError("missing inner integer boundary");
+        const auto boundary = m_pInner->boundaryContract();
+        validate_stream_boundary(boundary);
+        if (boundary.m_kind == StreamBoundaryKind::DELEGATED ||
+            boundary.m_kind == StreamBoundaryKind::FIXED_BITS)
+            throw CError("missing or incompatible inner integer byte boundary");
     }
     StreamRepresentation representation() const noexcept override {
         return m_pFrame->payloadRepresentation(m_pInner->representation());

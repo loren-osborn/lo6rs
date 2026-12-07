@@ -2,7 +2,7 @@
 
 Continue LO6RS (The List Oriented Rich Resource Reflection Retention Revision
 and Reconstruction System for C++). Use the newest owner-supplied Git bundle
-as authoritative; otherwise use `lo6rs-bit-cursor-main.gitbundle`. Verify the
+as authoritative; otherwise use `lo6rs-bit-components-main.gitbundle`. Verify the
 complete bundle, clone `main`, establish exact HEAD and preserve `old_main`
 and all owner commits. Do not replace the bundle with a GitHub snapshot. If
 new CI logs are supplied, restore the strict baseline before implementing
@@ -85,16 +85,28 @@ GCC 14.2 and Clang ASan/UBSan standalone cursor with exceptions/RTTI disabled
 passed, all strict. No full matrix/pinned formatting/fresh Doxygen/MSVC/Apple
 Clang qualification. Public headers require reference regeneration.
 
-Next: inspect only `stream/boundaries.hpp`, `stream/fields.hpp`,
-`stream/indices.hpp`, `stream/framed_values.hpp`, the new cursor and focused
-tests. Choose one bounded slice: expose bit-aware boundary/extent contracts
-and demonstrate a shared cursor across two consecutive codecs, or establish
-an explicitly bounded stream-backed adapter if required by that integration.
-Avoid migrating every std::istream/std::ostream signature at once. Preserve
-existing default bytes and efficient byte operations. Prove mixed bit/byte
-composition, error/rollback behavior and independent skipping where supported.
-Then package before beginning another slice. Subsequent slices: general framed
-index/count and escaping (quoted Base64 big-endian length stress test),
-recursive reflected parameters, information dependency contracts, dictionaries,
-resource maps, multi-destination I/O, default schemas and negotiated/replayable
-Wire. See governing design for the detailed sequence.
+The following increment adds `include/lo6rs/stream/bit_components.hpp`,
+`tests/bit_components.cpp`, a standalone header probe, and explicit `FIXED_BITS`
+boundaries. `CBitUnsignedCodec` shares a cursor across fields and supports
+independent skipping; `write_aligned_payload()`/`read_aligned_payload()` bridge
+existing byte codecs at an independently known, aligned byte extent. They
+stage bounded bytes and commit cursor movement only on success. Callback
+semantic effects are not automatically rolled back. Existing byte-only
+boundary validators reject bit-only contracts. No document format bytes or
+reflected profile definitions changed. These are memory-backed components,
+not general stream-backed or compiled document bit execution yet. Strict
+Clang 17 CTest passed cursor, component, Base64 and field-continuation suites;
+GCC 14.2 and Clang ASan/UBSan passed the new component suite. See verification
+history for exact scope. Public headers changed: regenerate and stage reference
+pages and apply pinned formatting before external CI.
+
+Next: choose a small bit-framing or stream-backed transport increment that
+allows composed codecs to share meaningful bit extents across a real bounded
+payload, retaining explicit alignment and efficient byte transfers. Do not
+migrate every existing std::istream/std::ostream signature at once, or falsely
+claim that the memory bridge is a fully integrated document format. Then
+implement general framed index/count and escaping (quoted Base64 big-endian
+length stress test), recursive reflected parameters, information dependency
+contracts, dictionaries, resource maps, multi-destination I/O, default schemas
+and negotiated/replayable Wire. See the governing design for the detailed
+sequence. Package each completed increment before starting another.

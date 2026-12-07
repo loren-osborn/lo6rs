@@ -137,12 +137,14 @@ public:
         }
         return StreamBitError::NONE;
     }
+    /// Preflight an aligned byte transfer without changing bytes or position.
+    StreamBitError byteWriteStatus(std::size_t count) const noexcept {
+        return m_bFinished ? StreamBitError::FINISHED : checkBytes(count);
+    }
     /// Copy raw octets at a byte boundary, independent of packing order.
     /// Overlapping source and destination are permitted; no implicit padding.
     StreamBitError writeBytes(std::span<const std::byte> bytes) noexcept {
-        if (m_bFinished)
-            return StreamBitError::FINISHED;
-        const auto error = checkBytes(bytes.size());
+        const auto error = byteWriteStatus(bytes.size());
         if (error != StreamBitError::NONE)
             return error;
         if (!bytes.empty())
@@ -217,6 +219,18 @@ public:
             ++m_position;
         }
         value = decoded;
+        return StreamBitError::NONE;
+    }
+    /** Borrow an aligned byte window without consuming it.
+     * The view shares the backing storage lifetime. On failure, bytes and
+     * position and the output view remain unchanged; the view is not an
+     * owning snapshot.
+     */
+    StreamBitError peekBytes(std::size_t count, std::span<const std::byte>& bytes) const noexcept {
+        const auto error = checkBytes(count);
+        if (error != StreamBitError::NONE)
+            return error;
+        bytes = m_bytes.subspan(m_position / 8, count);
         return StreamBitError::NONE;
     }
     /// Copy raw octets at a byte boundary, allowing overlapping ranges.
