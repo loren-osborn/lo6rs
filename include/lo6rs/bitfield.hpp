@@ -25,21 +25,21 @@ class CBitfieldField {
     std::function<std::uint64_t(const memory::any&)> m_encode;
     std::function<memory::any(std::uint64_t)> m_decode;
 
-public:
-    template <class T>
-        requires(std::integral<T> || std::is_enum_v<T>)
-    CBitfieldField(CName name, std::size_t offset, std::size_t width, TypedType<T> type)
+    template <class D>
+    CBitfieldField(CName name, std::size_t offset, std::size_t width,
+                   std::shared_ptr<D> type, std::in_place_t)
         : m_member{std::move(name), offset, width, type} {
+        using T = typename D::Native;
         using I = typename detail::CBitfieldInteger<T>::Type;
         constexpr auto BITS = std::numeric_limits<I>::digits + std::is_signed_v<I>;
         m_member.m_name.validate();
         if (!type || width == 0 || width > BITS || width > 64 || offset >= 64 ||
             width > 64 - offset)
             throw std::invalid_argument("invalid bitfield width or offset");
-        if constexpr (std::is_enum_v<T>) {
+        if constexpr (!PackedFieldDescriptor<D> && std::is_enum_v<T>) {
             if (type->kind() != TypeKind::ENUMERATION)
                 throw std::invalid_argument("enumerated bitfield requires enum descriptor");
-        } else if constexpr (!std::same_as<T, bool>) {
+        } else if constexpr (!PackedFieldDescriptor<D> && !std::same_as<T, bool>) {
             if (type->kind() != TypeKind::INTEGER && type->kind() != TypeKind::ENUMERATION)
                 throw std::invalid_argument("integer bitfield requires integer or enum descriptor");
         }
@@ -74,14 +74,32 @@ public:
         };
         // Reject declarations whose default or any enumerator cannot fit.
         (void)m_encode(type->defaultValue());
-        for (auto& choice : type->choices())
-            (void)m_encode(type->enumValue(choice.m_programmatic));
+        if constexpr (EnumerationDescriptor<D>) {
+            for (auto& choice : type->capChoices())
+                (void)m_encode(type->capEnumValue(choice.m_programmatic));
+        } else if constexpr (!PackedFieldDescriptor<D>) {
+            for (auto& choice : type->choices())
+                (void)m_encode(type->enumValue(choice.m_programmatic));
+        }
     }
+
+public:
+    // A concrete descriptor is checked by the concept at compilation. The
+    // existing TypedType overload retains runtime checks when already erased.
+    template <class D>
+        requires PackedFieldDescriptor<D> &&
+                 std::derived_from<std::remove_const_t<D>, CNativeType<typename D::Native>> &&
+                 (!std::same_as<std::remove_const_t<D>, CNativeType<typename D::Native>>)
+    CBitfieldField(CName name, std::size_t offset, std::size_t width, std::shared_ptr<D> type)
+        : CBitfieldField(std::move(name), offset, width, std::move(type), std::in_place) {}
+    template <PackedFieldStorage T>
+    CBitfieldField(CName name, std::size_t offset, std::size_t width, TypedType<T> type)
+        : CBitfieldField(std::move(name), offset, width, std::move(type), std::in_place) {}
 };
 
 template <std::unsigned_integral U>
     requires(!std::same_as<U, bool> && sizeof(U) <= 8)
-class CBitfieldType final : public CNativeType<U> {
+class CBitfieldType final : public CCapabilityType<CBitfieldType<U>, CNativeType<U>> {
     std::vector<CBitfieldField> m_fields;
     std::vector<CBitfieldMember> m_members;
     std::uint64_t m_used{};
@@ -128,7 +146,7 @@ public:
     TypeKind kind() const noexcept override {
         return TypeKind::BITFIELD;
     }
-    std::span<const CBitfieldMember> bitfieldMembers() const noexcept override {
+    std::span<const CBitfieldMember> capBitfieldMembers() const noexcept {
         return m_members;
     }
     memory::any defaultValue() const override {
@@ -154,14 +172,14 @@ public:
         for (auto& f : m_fields)
             (void)f.m_decode(value >> f.m_member.m_offset);
     }
-    memory::any bitfieldGet(const memory::any& value, std::string_view name) const override {
+    memory::any capBitfieldGet(const memory::any& value, std::string_view name) const {
         auto v = memory::any_cast<U>(value);
         validate(&v);
         auto& f = field(name);
         return f.m_decode(static_cast<std::uint64_t>(v) >> f.m_member.m_offset);
     }
-    memory::any bitfieldSet(const memory::any& value, std::string_view name,
-                            const memory::any& next) const override {
+    memory::any capBitfieldSet(const memory::any& value, std::string_view name,
+                            const memory::any& next) const {
         auto v = memory::any_cast<U>(value);
         validate(&v);
         v = put(v, field(name), next);

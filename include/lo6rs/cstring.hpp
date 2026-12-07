@@ -39,14 +39,14 @@ template <class F> struct CCodec<CString, F> {
 } // namespace lo6rs::serialization
 
 namespace lo6rs {
-class CStringType final : public CNativeType<CString> {
+class CStringType final : public CCapabilityType<CStringType, CNativeType<CString>> {
     std::size_t m_maxBytes;
     bool m_bNullable;
 
 public:
     CStringType(std::size_t max_bytes, bool nullable_bool)
         : m_maxBytes(max_bytes), m_bNullable(nullable_bool) {}
-    bool nullable() const noexcept override {
+    bool capNullable() const noexcept {
         return m_bNullable;
     }
     bool equals(const CType& other) const noexcept override {

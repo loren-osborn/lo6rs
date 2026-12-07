@@ -319,7 +319,14 @@ redesign. The remaining semantic and physical-representation boundaries are:
   Toolkit adapters, native script engines and general compound recovery still
   need broader integration testing.
 
-Use the existing context architecture as the basis of the CType redesign;
+Explicit `variant_type` descriptors now support native `std::variant` fields,
+but do not change the separate storage of contextual overrides. A recovered
+property still exposes its effective concrete descriptor through the reflected
+property view; a native member address is never reinterpreted as a variant.
+Generalized compound overrides and independently persistent schema replacement
+remain separate work. See [semantic types](semantic-types.md#discriminated-variants).
+
+Use the existing context architecture as the basis of the remaining CType work;
 expand format recovery according to real acceptance fixtures rather than
 creating a new standalone schema wire format ahead of self-reflection.
 

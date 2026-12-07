@@ -2,8 +2,7 @@
  * @brief Semantic type descriptor and type-erased value/lifetime contract.
  */
 #pragma once
-#include <lo6rs/metadata_contract.hpp>
-#include <lo6rs/formats/contracts.hpp>
+#include <lo6rs/reflection/type_capabilities.hpp>
 #include <cstdint>
 #include <functional>
 #include <iosfwd>
@@ -17,70 +16,66 @@ class CNativeType;
 }
 
 namespace lo6rs {
-namespace serialization {
-struct CFormat;
-struct CContext;
-} // namespace serialization
-class CClassInfo;
-class CProperty;
-class CObject;
-class CListBase;
-using ClassAccessor = const CClassInfo& (*)();
-using ResourceReferenceVisitor = std::function<void(const CListBase&, std::int32_t)>;
-enum class ObjectReferenceKind { NONE, BORROWED, SHARED, WEAK };
-enum class TypeKind {
-    VALUE,
-    INTEGER,
-    FLOATING,
-    POINTER,
-    REFERENCE,
-    ARRAY,
-    SEQUENCE,
-    LIST_ITEM,
-    OBJECT,
-    OPTIONAL,
-    ENUMERATION,
-    VOID_TYPE,
-    BITFIELD,
-    ASSOCIATIVE,
-    BLOB,
-    IMAGE
-};
-using AssociativeEntries = std::vector<std::pair<memory::any, memory::any>>;
-struct CNumericBounds {
-    long double m_minimum, m_maximum;
-};
-class CType;
-struct CBitfieldMember {
-    CName m_name;
-    std::size_t m_offset, m_width;
-    std::shared_ptr<const CType> m_pType;
-};
 /** Type-erased semantic contract for actual native C++ storage.
  * Validation, boxed snapshots, owned lifetimes and stream I/O are separate
  * operations. Unsupported optional capabilities must not be inferred from
  * native RTTI alone. Descriptors are shared as immutable values.
  */
 class CType {
+protected:
+    /// Default: no specialized operations. Concrete providers override this
+    /// single hook with a compile-time-generated immutable table.
+    virtual const CTypeCapabilities& capabilityTable() const noexcept {
+        static constexpr CTypeCapabilities empty{};
+        return empty;
+    }
+
+    template <class C> const C* capability() const noexcept {
+        return std::get<const C*>(capabilityTable());
+    }
+
 public:
+    /// Runtime discovery for erased descriptors; typed callers use concepts.
+    template <class C> bool hasCapability() const noexcept {
+        return capability<C>() != nullptr;
+    }
+
+    SemanticKind semanticKind() const noexcept {
+        if (auto* ops_ptr = capability<CSemanticCapability>(); ops_ptr && ops_ptr->m_pSemanticKind)
+            return ops_ptr->m_pSemanticKind(*this);
+        return SemanticKind::NONE;
+    }
+
     // Only physically contained owning resource-index values, not arbitrary
     // object pointers, participate in automatic catalog edge discovery.
-    virtual void visitResourceReferences(const void*, const ResourceReferenceVisitor&) const {}
+    void visitResourceReferences(const void* storage_ptr, const ResourceReferenceVisitor& visit) const {
+        if (auto* ops_ptr = capability<CResourceTraversalCapability>(); ops_ptr && ops_ptr->m_pVisitResourceReferences)
+            return ops_ptr->m_pVisitResourceReferences(*this, storage_ptr, visit);
+    }
     virtual ~CType() = default;
-    virtual std::optional<CNumericBounds> numericBounds() const noexcept {
+    std::optional<CNumericBounds> numericBounds() const noexcept {
+        if (auto* ops_ptr = capability<CNumericCapability>(); ops_ptr && ops_ptr->m_pNumericBounds)
+            return ops_ptr->m_pNumericBounds(*this);
         return std::nullopt;
     }
-    virtual std::vector<CName> choices() const {
+    std::vector<CName> choices() const {
+        if (auto* ops_ptr = capability<CEnumerationCapability>(); ops_ptr && ops_ptr->m_pChoices)
+            return ops_ptr->m_pChoices(*this);
         return {};
     }
-    virtual std::span<const CBitfieldMember> bitfieldMembers() const noexcept {
+    std::span<const CBitfieldMember> bitfieldMembers() const noexcept {
+        if (auto* ops_ptr = capability<CBitfieldCapability>(); ops_ptr && ops_ptr->m_pBitfieldMembers)
+            return ops_ptr->m_pBitfieldMembers(*this);
         return {};
     }
-    virtual memory::any bitfieldGet(const memory::any&, std::string_view) const {
+    memory::any bitfieldGet(const memory::any& value, std::string_view name) const {
+        if (auto* ops_ptr = capability<CBitfieldCapability>(); ops_ptr && ops_ptr->m_pBitfieldGet)
+            return ops_ptr->m_pBitfieldGet(*this, value, name);
         throw std::logic_error("not a bitfield");
     }
-    virtual memory::any bitfieldSet(const memory::any&, std::string_view,
-                                    const memory::any&) const {
+    memory::any bitfieldSet(const memory::any& value, std::string_view name, const memory::any& next) const {
+        if (auto* ops_ptr = capability<CBitfieldCapability>(); ops_ptr && ops_ptr->m_pBitfieldSet)
+            return ops_ptr->m_pBitfieldSet(*this, value, name, next);
         throw std::logic_error("not a bitfield");
     }
     const CBitfieldMember& bitfieldMember(std::string_view name) const {
@@ -92,82 +87,137 @@ public:
     virtual TypeKind kind() const noexcept {
         return TypeKind::VALUE;
     }
-    virtual ObjectReferenceKind objectReferenceKind() const noexcept {
+    ObjectReferenceKind objectReferenceKind() const noexcept {
+        if (auto* ops_ptr = capability<CObjectCapability>(); ops_ptr && ops_ptr->m_pObjectReferenceKind)
+            return ops_ptr->m_pObjectReferenceKind(*this);
         return ObjectReferenceKind::NONE;
     }
-    virtual std::optional<std::size_t> fixedExtent() const noexcept {
+    std::optional<std::size_t> fixedExtent() const noexcept {
+        if (auto* ops_ptr = capability<CCollectionCapability>(); ops_ptr && ops_ptr->m_pFixedExtent)
+            return ops_ptr->m_pFixedExtent(*this);
         return std::nullopt;
     }
-    virtual const CType* elementType() const noexcept {
+    const CType* elementType() const noexcept {
+        if (auto* ops_ptr = capability<CElementTypeCapability>(); ops_ptr && ops_ptr->m_pElementType)
+            return ops_ptr->m_pElementType(*this);
         return nullptr;
     }
-    virtual const CType* keyType() const noexcept {
+    const CType* keyType() const noexcept {
+        if (auto* ops_ptr = capability<CAssociativeCapability>(); ops_ptr && ops_ptr->m_pKeyType)
+            return ops_ptr->m_pKeyType(*this);
         return nullptr;
     }
-    virtual const CType* mappedType() const noexcept {
+    const CType* mappedType() const noexcept {
+        if (auto* ops_ptr = capability<CAssociativeCapability>(); ops_ptr && ops_ptr->m_pMappedType)
+            return ops_ptr->m_pMappedType(*this);
         return nullptr;
     }
-    virtual bool orderedKeys() const noexcept {
+    bool orderedKeys() const noexcept {
+        if (auto* ops_ptr = capability<CAssociativeCapability>(); ops_ptr && ops_ptr->m_pOrderedKeys)
+            return ops_ptr->m_pOrderedKeys(*this);
         return false;
     }
-    virtual AssociativeEntries entries(const memory::any&) const {
+    AssociativeEntries entries(const memory::any& value) const {
+        if (auto* ops_ptr = capability<CAssociativeCapability>(); ops_ptr && ops_ptr->m_pEntries)
+            return ops_ptr->m_pEntries(*this, value);
         throw std::logic_error("not an associative collection");
     }
-    virtual memory::any composeEntries(const AssociativeEntries&) const {
+    memory::any composeEntries(const AssociativeEntries& entries) const {
+        if (auto* ops_ptr = capability<CAssociativeCapability>(); ops_ptr && ops_ptr->m_pComposeEntries)
+            return ops_ptr->m_pComposeEntries(*this, entries);
         throw std::logic_error("not an associative collection");
     }
-    virtual memory::any mapSet(const memory::any&, const memory::any&, const memory::any&) const {
+    memory::any mapSet(const memory::any& current, const memory::any& key, const memory::any& value) const {
+        if (auto* ops_ptr = capability<CAssociativeCapability>(); ops_ptr && ops_ptr->m_pMapSet)
+            return ops_ptr->m_pMapSet(*this, current, key, value);
         throw std::logic_error("not an associative collection");
     }
-    virtual memory::any mapErase(const memory::any&, const memory::any&) const {
+    memory::any mapErase(const memory::any& current, const memory::any& key) const {
+        if (auto* ops_ptr = capability<CAssociativeCapability>(); ops_ptr && ops_ptr->m_pMapErase)
+            return ops_ptr->m_pMapErase(*this, current, key);
         throw std::logic_error("not an associative collection");
     }
-    virtual memory::any mapRename(const memory::any&, const memory::any&,
-                                  const memory::any&) const {
+    memory::any mapRename(const memory::any& current, const memory::any& old_key, const memory::any& new_key) const {
+        if (auto* ops_ptr = capability<CAssociativeCapability>(); ops_ptr && ops_ptr->m_pMapRename)
+            return ops_ptr->m_pMapRename(*this, current, old_key, new_key);
         throw std::logic_error("not an associative collection");
     }
     // Visit only mutable mapped storage, never immutable native keys.
-    virtual void visitMappedValues(void*, const std::function<void(void*)>&) const {
+    void visitMappedValues(void* storage_ptr, const std::function<void(void*)>& visit) const {
+        if (auto* ops_ptr = capability<CAssociativeCapability>(); ops_ptr && ops_ptr->m_pVisitMappedValues)
+            return ops_ptr->m_pVisitMappedValues(*this, storage_ptr, visit);
         throw std::logic_error("not an associative collection");
     }
-    virtual ClassAccessor classAccessor() const noexcept {
+    ClassAccessor classAccessor() const noexcept {
+        if (auto* ops_ptr = capability<CObjectCapability>(); ops_ptr && ops_ptr->m_pClassAccessor)
+            return ops_ptr->m_pClassAccessor(*this);
         return nullptr;
     }
     const CClassInfo* referencedClass() const {
         auto f_ptr = classAccessor();
         return f_ptr ? &f_ptr() : nullptr;
     }
-    virtual const CListBase* targetList() const {
+    const CListBase* targetList() const {
+        if (auto* ops_ptr = capability<CListCapability>(); ops_ptr && ops_ptr->m_pTargetList)
+            return ops_ptr->m_pTargetList(*this);
         return nullptr;
     }
     /// List identity can belong to an individual value or asset environment.
-    virtual const CListBase* targetListFor(const memory::any&) const { return targetList(); }
-    virtual const CListBase* targetList(const serialization::CContext&) const { return targetList(); }
-    virtual memory::any listValueLike(std::int32_t id, const memory::any&) const { return listValue(id); }
-    virtual std::int32_t listIndex(const memory::any&) const {
+    const CListBase* targetListFor(const memory::any& value) const {
+        if (auto* ops_ptr = capability<CListCapability>(); ops_ptr && ops_ptr->m_pTargetListFor)
+            return ops_ptr->m_pTargetListFor(*this, value);
+        return targetList();
+    }
+    const CListBase* targetList(const serialization::CContext& context) const {
+        if (auto* ops_ptr = capability<CListCapability>(); ops_ptr && ops_ptr->m_pContextTargetList)
+            return ops_ptr->m_pContextTargetList(*this, context);
+        return targetList();
+    }
+    memory::any listValueLike(std::int32_t id, const memory::any& value) const {
+        if (auto* ops_ptr = capability<CListCapability>(); ops_ptr && ops_ptr->m_pListValueLike)
+            return ops_ptr->m_pListValueLike(*this, id, value);
+        return listValue(id);
+    }
+    std::int32_t listIndex(const memory::any& value) const {
+        if (auto* ops_ptr = capability<CListCapability>(); ops_ptr && ops_ptr->m_pListIndex)
+            return ops_ptr->m_pListIndex(*this, value);
         throw std::logic_error("not a list item type");
     }
-    virtual memory::any listValue(std::int32_t) const {
+    memory::any listValue(std::int32_t id) const {
+        if (auto* ops_ptr = capability<CListCapability>(); ops_ptr && ops_ptr->m_pListValue)
+            return ops_ptr->m_pListValue(*this, id);
         throw std::logic_error("not a list item type");
     }
-    virtual const CObject* objectTarget(const void*) const {
+    const CObject* objectTarget(const void* storage_ptr) const {
+        if (auto* ops_ptr = capability<CObjectCapability>(); ops_ptr && ops_ptr->m_pObjectTarget)
+            return ops_ptr->m_pObjectTarget(*this, storage_ptr);
         return nullptr;
     }
     // Inline objects and smart pointers can be inspected without a separate
     // application binding. Raw pointers need a known live identity.
-    virtual bool canFollowUnboundObject() const noexcept {
+    bool canFollowUnboundObject() const noexcept {
+        if (auto* ops_ptr = capability<CObjectCapability>(); ops_ptr && ops_ptr->m_pCanFollowUnboundObject)
+            return ops_ptr->m_pCanFollowUnboundObject(*this);
         return false;
     }
-    virtual const CObject* objectFromValue(const memory::any&) const {
+    const CObject* objectFromValue(const memory::any& value) const {
+        if (auto* ops_ptr = capability<CObjectCapability>(); ops_ptr && ops_ptr->m_pObjectFromValue)
+            return ops_ptr->m_pObjectFromValue(*this, value);
         throw std::logic_error("not an object pointer type");
     }
-    virtual memory::any objectValue(const CObject*, bool = false) const {
+    memory::any objectValue(const CObject* object_ptr, bool read_only_bool = false) const {
+        if (auto* ops_ptr = capability<CObjectCapability>(); ops_ptr && ops_ptr->m_pObjectValue)
+            return ops_ptr->m_pObjectValue(*this, object_ptr, read_only_bool);
         throw std::logic_error("not an object pointer type");
     }
-    virtual const CObject* objectReferenceFromValue(const memory::any&, bool) const {
+    const CObject* objectReferenceFromValue(const memory::any& value, bool constant_bool) const {
+        if (auto* ops_ptr = capability<CObjectCapability>(); ops_ptr && ops_ptr->m_pObjectReferenceFromValue)
+            return ops_ptr->m_pObjectReferenceFromValue(*this, value, constant_bool);
         throw std::logic_error("not an object reference type");
     }
-    virtual bool pointeeConst() const noexcept {
+    bool pointeeConst() const noexcept {
+        if (auto* ops_ptr = capability<CReferenceCapability>(); ops_ptr && ops_ptr->m_pPointeeConst)
+            return ops_ptr->m_pPointeeConst(*this);
         return false;
     }
     virtual memory::any copyReference(const memory::any&, bool) const = 0;
@@ -177,35 +227,86 @@ public:
                             const serialization::CContext&) const = 0;
     virtual memory::any readValue(std::istream&, const void*, const serialization::CFormat&,
                                   const serialization::CContext&) const = 0;
-    virtual const void* dereference(const void*) const {
+    const void* dereference(const void* storage_ptr) const {
+        if (auto* ops_ptr = capability<CReferenceCapability>(); ops_ptr && ops_ptr->m_pDereference)
+            return ops_ptr->m_pDereference(*this, storage_ptr);
         throw std::logic_error("not dereferenceable");
     }
-    virtual bool nullable() const noexcept {
+    bool nullable() const noexcept {
+        if (auto* ops_ptr = capability<CNullableCapability>(); ops_ptr && ops_ptr->m_pNullable)
+            return ops_ptr->m_pNullable(*this);
         return false;
     }
-    virtual bool isConst() const noexcept {
-        return false;
-    }
-    virtual std::vector<memory::any> elements(const memory::any&) const {
+
+    std::vector<memory::any> elements(const memory::any& value) const {
+        if (auto* ops_ptr = capability<CCollectionCapability>(); ops_ptr && ops_ptr->m_pElements)
+            return ops_ptr->m_pElements(*this, value);
         throw std::logic_error("not a collection");
     }
-    virtual memory::any compose(const std::vector<memory::any>&) const {
+    memory::any compose(const std::vector<memory::any>& values) const {
+        if (auto* ops_ptr = capability<CCollectionCapability>(); ops_ptr && ops_ptr->m_pCompose)
+            return ops_ptr->m_pCompose(*this, values);
         throw std::logic_error("not a collection");
     }
-    virtual std::string enumName(const memory::any&) const {
+    std::string enumName(const memory::any& value) const {
+        if (auto* ops_ptr = capability<CEnumerationCapability>(); ops_ptr && ops_ptr->m_pEnumName)
+            return ops_ptr->m_pEnumName(*this, value);
         throw std::logic_error("not an enumeration");
     }
-    virtual memory::any enumValue(std::string_view) const {
+    memory::any enumValue(std::string_view name) const {
+        if (auto* ops_ptr = capability<CEnumerationCapability>(); ops_ptr && ops_ptr->m_pEnumValue)
+            return ops_ptr->m_pEnumValue(*this, name);
         throw std::logic_error("not an enumeration");
     }
-    virtual std::size_t elementCount(const void*) const {
+    std::size_t elementCount(const void* storage_ptr) const {
+        if (auto* ops_ptr = capability<CCollectionCapability>(); ops_ptr && ops_ptr->m_pElementCount)
+            return ops_ptr->m_pElementCount(*this, storage_ptr);
         throw std::logic_error("not a collection");
     }
-    virtual const void* elementAddress(const void*, std::size_t) const {
+    const void* elementAddress(const void* storage_ptr, std::size_t index) const {
+        if (auto* ops_ptr = capability<CCollectionCapability>(); ops_ptr && ops_ptr->m_pConstElementAddress)
+            return ops_ptr->m_pConstElementAddress(*this, storage_ptr, index);
         throw std::logic_error("not a collection");
     }
-    virtual void* elementAddress(void*, std::size_t) const {
+    void* elementAddress(void* storage_ptr, std::size_t index) const {
+        if (auto* ops_ptr = capability<CCollectionCapability>(); ops_ptr && ops_ptr->m_pMutableElementAddress)
+            return ops_ptr->m_pMutableElementAddress(*this, storage_ptr, index);
         throw std::logic_error("not a collection");
+    }
+    std::size_t alternativeCount() const noexcept {
+        if (auto* ops_ptr = capability<CVariantCapability>())
+            return ops_ptr->m_pAlternativeCount(*this);
+        return 0;
+    }
+    const CType* alternativeType(std::size_t index) const {
+        if (auto* ops_ptr = capability<CVariantCapability>())
+            return ops_ptr->m_pAlternativeType(*this, index);
+        throw std::logic_error("not a variant type");
+    }
+    std::size_t activeAlternative(const memory::any& value) const {
+        if (auto* ops_ptr = capability<CVariantCapability>())
+            return ops_ptr->m_pActiveAlternative(*this, value);
+        throw std::logic_error("not a variant type");
+    }
+    std::size_t alternativeIndex(const void* storage_ptr) const {
+        if (auto* ops_ptr = capability<CVariantCapability>())
+            return ops_ptr->m_pAlternativeIndex(*this, storage_ptr);
+        throw std::logic_error("not a variant type");
+    }
+    memory::any alternativeValue(const memory::any& value) const {
+        if (auto* ops_ptr = capability<CVariantCapability>())
+            return ops_ptr->m_pAlternativeValue(*this, value);
+        throw std::logic_error("not a variant type");
+    }
+    memory::any composeAlternative(std::size_t index, const memory::any& value) const {
+        if (auto* ops_ptr = capability<CVariantCapability>())
+            return ops_ptr->m_pComposeAlternative(*this, index, value);
+        throw std::logic_error("not a variant type");
+    }
+    void* alternativeAddress(void* storage_ptr) const {
+        if (auto* ops_ptr = capability<CVariantCapability>())
+            return ops_ptr->m_pAlternativeAddress(*this, storage_ptr);
+        throw std::logic_error("not a variant type");
     }
     virtual std::type_index nativeType() const noexcept = 0;
     /// Optional native identity for custom descriptors. Standard native storage

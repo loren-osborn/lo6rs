@@ -8,7 +8,7 @@
 namespace lo6rs {
 template <std::integral T>
     requires(!std::same_as<T, bool>)
-class CIntegerType final : public CNativeType<T> {
+class CIntegerType final : public CCapabilityType<CIntegerType<T>, CNativeType<T>> {
     T m_min, m_max, m_default;
 
 public:
@@ -32,7 +32,7 @@ public:
     TypeKind kind() const noexcept override {
         return TypeKind::INTEGER;
     }
-    std::optional<CNumericBounds> numericBounds() const noexcept override {
+    std::optional<CNumericBounds> capNumericBounds() const noexcept {
         return CNumericBounds{static_cast<long double>(m_min), static_cast<long double>(m_max)};
     }
     T minimum() const noexcept {
@@ -61,7 +61,7 @@ TypedType<T> integer_type(T min = std::numeric_limits<T>::lowest(),
 inline TypedType<std::string> string_type() {
     return make_type<CNativeType<std::string>>();
 }
-template <std::floating_point T> class CFloatType final : public CNativeType<T> {
+template <std::floating_point T> class CFloatType final : public CCapabilityType<CFloatType<T>, CNativeType<T>> {
     T m_min, m_max, m_default;
 
 public:
@@ -85,7 +85,7 @@ public:
     TypeKind kind() const noexcept override {
         return TypeKind::FLOATING;
     }
-    std::optional<CNumericBounds> numericBounds() const noexcept override {
+    std::optional<CNumericBounds> capNumericBounds() const noexcept {
         return CNumericBounds{static_cast<long double>(m_min), static_cast<long double>(m_max)};
     }
     T minimum() const noexcept {

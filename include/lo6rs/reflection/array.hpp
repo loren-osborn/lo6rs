@@ -5,7 +5,7 @@
 #include <lo6rs/reflection/native_type.hpp>
 
 namespace lo6rs {
-template <class T, std::size_t N> class CArrayType final : public CNativeType<std::array<T, N>> {
+template <class T, std::size_t N> class CArrayType final : public CCapabilityType<CArrayType<T, N>, CNativeType<std::array<T, N>>> {
     TypedType<T> m_pElement;
     using Storage = std::array<T, N>;
 
@@ -33,25 +33,25 @@ public:
             throw std::logic_error("array elements cannot be copied");
         }
     }
-    void visitResourceReferences(const void* p_ptr,
-                                 const ResourceReferenceVisitor& visit) const override {
-        for (std::size_t i = 0; i < elementCount(p_ptr); ++i)
-            m_pElement->visitResourceReferences(elementAddress(p_ptr, i), visit);
+    void capVisitResourceReferences(const void* p_ptr,
+                                 const ResourceReferenceVisitor& visit) const {
+        for (std::size_t i = 0; i < capElementCount(p_ptr); ++i)
+            m_pElement->visitResourceReferences(capElementAddress(p_ptr, i), visit);
     }
-    const CType* elementType() const noexcept override {
+    const CType* capElementType() const noexcept {
         return m_pElement.get();
     }
     bool equals(const CType& r) const noexcept override {
         auto p = dynamic_cast<const CArrayType*>(&r);
         return p && m_pElement->equals(*p->m_pElement);
     }
-    std::vector<memory::any> elements(const memory::any& a) const override {
+    std::vector<memory::any> capElements(const memory::any& a) const {
         auto& v = memory::any_cast<const Storage&>(a);
         std::vector<memory::any> result;
-        auto n = elementCount(&v);
+        auto n = capElementCount(&v);
         result.reserve(n);
         for (std::size_t i = 0; i < n; ++i)
-            result.push_back(m_pElement->copyValue(elementAddress(&v, i)));
+            result.push_back(m_pElement->copyValue(capElementAddress(&v, i)));
         return result;
     }
     Storage nativeCompose(const std::vector<memory::any>& values) const {
@@ -67,7 +67,7 @@ public:
         } else
             throw std::logic_error("array elements cannot be copied");
     }
-    memory::any compose(const std::vector<memory::any>& values) const override {
+    memory::any capCompose(const std::vector<memory::any>& values) const {
         if constexpr (std::is_copy_constructible_v<T>)
             return nativeCompose(values);
         else {
@@ -75,16 +75,16 @@ public:
             throw std::logic_error("array elements cannot be copied");
         }
     }
-    std::optional<std::size_t> fixedExtent() const noexcept override {
+    std::optional<std::size_t> capFixedExtent() const noexcept {
         return N;
     }
-    std::size_t elementCount(const void*) const override {
+    std::size_t capElementCount(const void*) const {
         return N;
     }
-    const void* elementAddress(const void* p_ptr, std::size_t i) const override {
+    const void* capElementAddress(const void* p_ptr, std::size_t i) const {
         return &static_cast<const std::array<T, N>*>(p_ptr)->at(i);
     }
-    void* elementAddress(void* p_ptr, std::size_t i) const override {
+    void* capElementAddress(void* p_ptr, std::size_t i) const {
         return &static_cast<std::array<T, N>*>(p_ptr)->at(i);
     }
     void validate(const void* p_ptr) const override {
@@ -140,7 +140,7 @@ public:
     void restoreValue(void* p_ptr, const memory::any& value) const override {
         auto& next = memory::any_cast<const std::array<T, N>&>(value);
         for (std::size_t i = 0; i < N; ++i)
-            m_pElement->restoreNativeValue(elementAddress(p_ptr, i), &next[i]);
+            m_pElement->restoreNativeValue(capElementAddress(p_ptr, i), &next[i]);
     }
     void assignValue(void* p_ptr, const memory::any& value) const override {
         auto& next = memory::any_cast<const std::array<T, N>&>(value);
@@ -148,7 +148,7 @@ public:
         auto before = this->copyValue(p_ptr);
         try {
             for (std::size_t i = 0; i < N; ++i)
-                m_pElement->assignNativeValue(elementAddress(p_ptr, i), &next[i]);
+                m_pElement->assignNativeValue(capElementAddress(p_ptr, i), &next[i]);
         } catch (...) {
             restoreValue(p_ptr, before);
             throw;

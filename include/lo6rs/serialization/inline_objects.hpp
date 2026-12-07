@@ -60,26 +60,26 @@ template <class T>
 /** Native inline object descriptor. Unlike a pointer descriptor, it requires
  * an exact native class and traverses the embedded object for retained resources.
  */
-class CObjectType final : public CNativeType<T> {
+class CObjectType final : public CCapabilityType<CObjectType<T>, CNativeType<T>> {
 public:
-    void visitResourceReferences(const void* p_ptr,
-                                 const ResourceReferenceVisitor& visit) const override {
+    void capVisitResourceReferences(const void* p_ptr,
+                                 const ResourceReferenceVisitor& visit) const {
         visit_owned_resource_references(*static_cast<const T*>(p_ptr), visit);
     }
     TypeKind kind() const noexcept override {
         return TypeKind::OBJECT;
     }
-    const CObject* objectTarget(const void* p_ptr) const override {
+    const CObject* capObjectTarget(const void* p_ptr) const {
         return static_cast<const T*>(p_ptr);
     }
-    bool canFollowUnboundObject() const noexcept override {
+    bool capCanFollowUnboundObject() const noexcept {
         return true;
     }
-    ClassAccessor classAccessor() const noexcept override {
+    ClassAccessor capClassAccessor() const noexcept {
         return &T::staticClassInfo;
     }
-    const CObject* objectReferenceFromValue(const memory::any& a,
-                                            bool constant_bool) const override {
+    const CObject* capObjectReferenceFromValue(const memory::any& a,
+                                            bool constant_bool) const {
         if (constant_bool)
             return &memory::any_cast<std::reference_wrapper<const T>>(a).get();
         return &memory::any_cast<std::reference_wrapper<T>>(a).get();

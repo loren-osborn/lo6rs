@@ -96,6 +96,8 @@ class CSnapshot {
             return "blob";
         case TypeKind::IMAGE:
             return "image";
+        case TypeKind::VARIANT:
+            return "variant";
         }
         return "unknown";
     }
@@ -105,6 +107,15 @@ class CSnapshot {
                        "alignment: " + std::to_string(t.alignment()),
                        "nullable: " + std::string(t.nullable() ? "yes" : "no"),
                        "pointee const: " + std::string(t.pointeeConst() ? "yes" : "no")};
+        switch (t.semanticKind()) {
+        case SemanticKind::POINT: n.m_details.push_back("semantic: point"); break;
+        case SemanticKind::LINE: n.m_details.push_back("semantic: line"); break;
+        case SemanticKind::RECTANGLE: n.m_details.push_back("semantic: rectangle"); break;
+        case SemanticKind::POLYGON: n.m_details.push_back("semantic: polygon"); break;
+        case SemanticKind::COLOR: n.m_details.push_back("semantic: color"); break;
+        case SemanticKind::LOCALIZED_STRING: n.m_details.push_back("semantic: localized string"); break;
+        case SemanticKind::NONE: break;
+        }
         if (auto b = t.numericBounds()) {
             n.m_details.push_back("minimum: " + std::to_string(b->m_minimum));
             n.m_details.push_back("maximum: " + std::to_string(b->m_maximum));
@@ -124,6 +135,11 @@ class CSnapshot {
         if (auto value_ptr = t.mappedType()) {
             auto& child = make("mapped", "Mapped value", "associative value", &n);
             type(*value_ptr, child);
+        }
+        for (std::size_t i = 0; i < t.alternativeCount(); ++i) {
+            auto name = std::to_string(i);
+            auto& child = make(name, "Alternative " + name, "variant alternative", &n);
+            type(*t.alternativeType(i), child);
         }
         for (auto& field : t.bitfieldMembers()) {
             auto& child = make(field.m_name, "bitfield member", n);
@@ -192,6 +208,8 @@ public:
             (void)t.targetList();
             if (auto element_ptr = t.elementType())
                 self(self, *element_ptr);
+            for (std::size_t i = 0; i < t.alternativeCount(); ++i)
+                self(self, *t.alternativeType(i));
         };
         for (auto class_ptr : class_registry()) {
             for (auto& p : class_ptr->ownProperties())

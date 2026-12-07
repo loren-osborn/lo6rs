@@ -87,17 +87,17 @@ if(lo6rs_testing)
   lo6rs_test(lo6rs_generated_bridges_tests tests/generated_bridges.cpp)
   # Reflection descriptors can be included independently; value/storage-only
   # contracts must not instantiate native object definitions or class registration.
-  foreach(component type native_type scalar_types dynamic_properties object object_view
-      reference_codecs object_references native_pointer array sequence associative optional
+  foreach(component type type_capabilities type_capability_bindings native_type scalar_types dynamic_properties object object_view
+      reference_codecs object_references native_pointer array sequence associative optional variant
       enumeration property method_parameters method compatibility bridge_contract class_info
       registry unknown_object macros)
     set(probe "${CMAKE_CURRENT_BINARY_DIR}/reflection-header-tests/${component}.cpp")
     set(guard "")
-    if(component MATCHES "^(type|dynamic_properties|object|object_view|bridge_contract)$")
+    if(component MATCHES "^(type|type_capabilities|type_capability_bindings|dynamic_properties|object|object_view|bridge_contract)$")
       set(guard "#undef LO6RS_FORMAT_CONFIG\n#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n")
     endif()
     set(check "")
-    if(component MATCHES "^(type|native_type|scalar_types|dynamic_properties|native_pointer|array|sequence|associative|optional|enumeration)$")
+    if(component MATCHES "^(type|type_capabilities|type_capability_bindings|native_type|scalar_types|dynamic_properties|native_pointer|array|sequence|associative|optional|variant|enumeration)$")
       set(check "template<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::CObject>);\nstatic_assert(!Complete<lo6rs::CClassInfo>);\n")
     endif()
     lo6rs_header_probe(lo6rs_generated_bridges_tests "${probe}" "lo6rs/reflection/${component}.hpp" "${guard}" "${check}")
@@ -106,7 +106,7 @@ if(lo6rs_testing)
   lo6rs_test(lo6rs_generated_placeholder_link tests/build_contracts/missing_placeholder.cpp)
   lo6rs_test(lo6rs_serialization_fuzz_smoke tests/serialization_fuzz.cpp)
   # Small independent regression families follow a one-file/one-test convention.
-  foreach(area types associative images geometric_values dynamic_properties methods
+  foreach(area types type_capabilities semantic_expansion variant_types associative images geometric_values dynamic_properties methods
       semantic_defaults lists catalog_retention editor editor_backend_fixture scripting scripting_extensions native_boundary compatibility asset_context asset_catalogs
       formats graph composition metadata list_editing catalogs resource_properties smart_objects
       editor_overrides editor_presentation unknown unknown_classes localization class_catalog

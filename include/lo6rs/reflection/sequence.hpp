@@ -5,10 +5,10 @@
 #include <lo6rs/reflection/native_type.hpp>
 
 namespace lo6rs {
-template <class T, class A = std::allocator<T>>
+template <class T, class A = std::allocator<T>, SemanticKind Semantic = SemanticKind::NONE>
     requires(!std::same_as<T, bool>) && std::default_initializable<A> &&
             (std::allocator_traits<A>::is_always_equal::value || memory::is_pmr_allocator<A, T>)
-class CSequenceType final : public CNativeType<std::vector<T, A>> {
+class CSequenceType final : public CCapabilityType<CSequenceType<T, A, Semantic>, CNativeType<std::vector<T, A>>> {
     TypedType<T> m_pElement;
 
 public:
@@ -16,32 +16,35 @@ public:
         if (!m_pElement)
             throw std::invalid_argument("null element type");
     }
+    SemanticKind capSemanticKind() const noexcept requires(Semantic != SemanticKind::NONE) {
+        return Semantic;
+    }
     TypeKind kind() const noexcept override {
         return TypeKind::SEQUENCE;
     }
-    void visitResourceReferences(const void* p_ptr,
-                                 const ResourceReferenceVisitor& visit) const override {
-        for (std::size_t i = 0; i < elementCount(p_ptr); ++i)
-            m_pElement->visitResourceReferences(elementAddress(p_ptr, i), visit);
+    void capVisitResourceReferences(const void* p_ptr,
+                                 const ResourceReferenceVisitor& visit) const {
+        for (std::size_t i = 0; i < capElementCount(p_ptr); ++i)
+            m_pElement->visitResourceReferences(capElementAddress(p_ptr, i), visit);
     }
-    const CType* elementType() const noexcept override {
+    const CType* capElementType() const noexcept {
         return m_pElement.get();
     }
     bool equals(const CType& r) const noexcept override {
         auto p = dynamic_cast<const CSequenceType*>(&r);
         return p && m_pElement->equals(*p->m_pElement);
     }
-    std::vector<memory::any> elements(const memory::any& a) const override {
+    std::vector<memory::any> capElements(const memory::any& a) const {
         using Storage = std::vector<T, A>;
         auto& v = memory::any_cast<const Storage&>(a);
         std::vector<memory::any> result;
-        auto n = elementCount(&v);
+        auto n = capElementCount(&v);
         result.reserve(n);
         for (std::size_t i = 0; i < n; ++i)
-            result.push_back(m_pElement->copyValue(elementAddress(&v, i)));
+            result.push_back(m_pElement->copyValue(capElementAddress(&v, i)));
         return result;
     }
-    memory::any compose(const std::vector<memory::any>& values) const override {
+    memory::any capCompose(const std::vector<memory::any>& values) const {
         using Storage = std::vector<T, A>;
         Storage result = [] {
             if constexpr (memory::is_pmr_allocator<A, T>)
@@ -57,13 +60,13 @@ public:
         }
         return result;
     }
-    std::size_t elementCount(const void* p_ptr) const override {
+    std::size_t capElementCount(const void* p_ptr) const {
         return static_cast<const std::vector<T, A>*>(p_ptr)->size();
     }
-    const void* elementAddress(const void* p_ptr, std::size_t i) const override {
+    const void* capElementAddress(const void* p_ptr, std::size_t i) const {
         return &static_cast<const std::vector<T, A>*>(p_ptr)->at(i);
     }
-    void* elementAddress(void* p_ptr, std::size_t i) const override {
+    void* capElementAddress(void* p_ptr, std::size_t i) const {
         return &static_cast<std::vector<T, A>*>(p_ptr)->at(i);
     }
     void validate(const void* p_ptr) const override {

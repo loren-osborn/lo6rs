@@ -9,7 +9,7 @@ namespace lo6rs {
 // method reflection, but not serializable properties unless a codec exists.
 template <class T>
     requires((std::is_object_v<T> || std::is_void_v<T>) && !std::is_volatile_v<T>)
-class CNativePointerType final : public CNativeType<T*> {
+class CNativePointerType final : public CCapabilityType<CNativePointerType<T>, CNativeType<T*>> {
     TypedType<std::remove_const_t<T>> m_pElement;
     bool m_bNullable;
 
@@ -22,13 +22,13 @@ public:
     TypeKind kind() const noexcept override {
         return TypeKind::POINTER;
     }
-    const CType* elementType() const noexcept override {
+    const CType* capElementType() const noexcept {
         return m_pElement.get();
     }
-    bool nullable() const noexcept override {
+    bool capNullable() const noexcept {
         return m_bNullable;
     }
-    bool pointeeConst() const noexcept override {
+    bool capPointeeConst() const noexcept {
         return std::is_const_v<T>;
     }
     bool equals(const CType& r) const noexcept override {
@@ -39,7 +39,7 @@ public:
         if (!m_bNullable && !*static_cast<T* const*>(p_ptr))
             throw std::invalid_argument("null native pointer");
     }
-    const void* dereference(const void* p_ptr) const override {
+    const void* capDereference(const void* p_ptr) const {
         validate(p_ptr);
         return *static_cast<T* const*>(p_ptr);
     }

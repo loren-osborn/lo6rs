@@ -24,6 +24,19 @@ This is the current development workflow. For historical results and commit-leve
 
 Write positive, boundary, rejection and recovery tests. Check that failed operations preserve valid state and ownership where the contract promises it. Test lifetime and identity through observable outcomes, not implementation details. Never disable a broken test to improve the pass count. If a requirement is explicitly changed, update the obsolete test with the replacement contract and explain why. Use explicit checks that remain active under `NDEBUG`. Randomized tests should use bounded workloads and reproducible seeds with independent reference models where feasible. Timing measurements belong in benchmarks, not pass/fail tests. Add format fixtures only for documented format contracts, never claim compatibility with a historical file format without real fixtures.
 
+### Semantic descriptor tests
+
+`lo6rs_type_capabilities_tests` verifies independent concepts, concrete packed
+field eligibility, erased dispatch, missing-capability behavior and custom
+providers without a category inheritance hierarchy.
+`lo6rs_semantic_expansion_tests` verifies semantic identity, composition,
+constraints, defaults, tree round trips and nested editing for geometry and
+localized strings. `lo6rs_variant_types_tests` verifies repeated native
+alternative types, invalid alternatives, rollback after truncated input, graph
+identity, configured Binary and boxed editing/undo. Run all three alongside the
+existing type, context, resource and serialization suites when changing the
+capability table or a descriptor's structural contract.
+
 ### Format extension and recovery tests
 
 Keep default-format byte fixtures except for explicitly agreed revisions, and characterize existing consumer overrides. For the incompatible Text/named-enum revision, isolate representative old ALife level/save fixtures before changing codecs. Require independent fixtures, line-oriented tree merge tests, fresh write-time graph identities with correct alias resolution and explicit opaque recovery, tree/graph polymorphism, name-based enum migration across differing native values, and preservation/rollback checks; regenerate normal assets only after semantic comparison. See the [staged TDD plan](text-format-revision.md).

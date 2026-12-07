@@ -11,5 +11,6 @@
 #include <lo6rs/reflection/sequence.hpp>
 #include <lo6rs/reflection/associative.hpp>
 #include <lo6rs/reflection/optional.hpp>
+#include <lo6rs/reflection/variant.hpp>
 #include <lo6rs/reflection/enumeration.hpp>
 #include <lo6rs/reflection/macros.hpp>

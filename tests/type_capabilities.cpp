@@ -1,0 +1,103 @@
+#include <lo6rs/lo6rs.hpp>
+#include <iostream>
+
+using namespace lo6rs;
+
+#define LO6RS_TEST_CHECK(...)                                                                      \
+    do {                                                                                           \
+        if (!(__VA_ARGS__))                                                                        \
+            throw std::runtime_error(#__VA_ARGS__);                                                \
+    } while (false)
+
+// A concrete descriptor exposes only the capabilities it implements. The
+// erased CType facade is deliberately not a compile-time capability provider.
+static_assert(NumericDescriptor<CIntegerType<int>>);
+static_assert(NumericDescriptor<CFloatType<double>>);
+static_assert(!NumericDescriptor<CNativeType<std::string>>);
+static_assert(!NumericDescriptor<CType>);
+static_assert(PackedFieldDescriptor<CIntegerType<int>>);
+static_assert(PackedFieldDescriptor<CNativeType<bool>>);
+static_assert(PackedFieldDescriptor<CEnumeratedType<unsigned>>);
+static_assert(!PackedFieldDescriptor<CFloatType<double>>);
+static_assert(!PackedFieldDescriptor<CNativeType<int>>);
+static_assert(std::constructible_from<CBitfieldField, CName, std::size_t, std::size_t,
+                                      std::shared_ptr<CIntegerType<int>>>);
+static_assert(!std::constructible_from<CBitfieldField, CName, std::size_t, std::size_t,
+                                       std::shared_ptr<CFloatType<double>>>);
+static_assert(EnumerationDescriptor<CEnumeratedType<unsigned>>);
+static_assert(!EnumerationDescriptor<CIntegerType<int>>);
+static_assert(CollectionDescriptor<CArrayType<int, 2>>);
+static_assert(CollectionDescriptor<CSequenceType<int>>);
+static_assert(!CollectionDescriptor<CNativeType<int>>);
+static_assert(AssociativeDescriptor<CAssociativeType<std::map<int, int>>>);
+static_assert(!AssociativeDescriptor<CSequenceType<int>>);
+
+// No capability interface inheritance is required for compile-time use.
+struct CStandaloneNumeric {
+    std::optional<CNumericBounds> capNumericBounds() const noexcept { return CNumericBounds{1, 9}; }
+};
+static_assert(NumericDescriptor<CStandaloneNumeric>);
+
+// A consumer can expose a capability without inheriting a numeric interface.
+// The same ordinary method is used by both the concrete and erased caller.
+class CCustomNumeric final
+    : public CCapabilityType<CCustomNumeric, CNativeType<int>> {
+public:
+    std::optional<CNumericBounds> capNumericBounds() const noexcept {
+        return CNumericBounds{1, 9};
+    }
+};
+static_assert(NumericDescriptor<CCustomNumeric>);
+
+template <NumericDescriptor D> auto bounds(const D& descriptor) {
+    return descriptor.capNumericBounds();
+}
+
+int main() {
+    try {
+        CIntegerType<int> concrete(-4, 15, 2);
+        LO6RS_TEST_CHECK(bounds(concrete)->m_maximum == 15);
+        LO6RS_TEST_CHECK(bounds(CStandaloneNumeric{})->m_minimum == 1);
+        CCustomNumeric custom;
+        const CType& erased_custom = custom;
+        LO6RS_TEST_CHECK(bounds(custom)->m_maximum == 9);
+        LO6RS_TEST_CHECK(erased_custom.hasCapability<CNumericCapability>());
+        LO6RS_TEST_CHECK(erased_custom.numericBounds()->m_minimum == 1);
+        LO6RS_TEST_CHECK(!erased_custom.hasCapability<CEnumerationCapability>());
+        auto integer_ptr = integer_type<int>(-4, 15, 2);
+        auto packed_ptr = bitfield_type<std::uint8_t>({
+            CBitfieldField({"signed", "Signed"}, 0, 4,
+                           memory::make_shared<CIntegerType<int>>(-8, 7, -2)),
+            CBitfieldField({"flag", "Flag"}, 4, 1, boolean_type())});
+        auto packed = packed_ptr->defaultValue();
+        LO6RS_TEST_CHECK(memory::any_cast<int>(packed_ptr->bitfieldGet(packed, "signed")) == -2);
+        LO6RS_TEST_CHECK(packed_ptr->hasCapability<CBitfieldCapability>());
+        auto floating_ptr = float_type<double>(0, 1);
+        auto text_ptr = string_type();
+        auto enum_ptr = enum_type<unsigned>({{1, {"one", "One"}}, {2, {"two", "Two"}}});
+        auto array_ptr = array_type<int, 2>(integer_ptr);
+        auto other_ptr = integer_type<int>(-20, 100);
+        LO6RS_TEST_CHECK(integer_ptr->hasCapability<CNumericCapability>());
+        LO6RS_TEST_CHECK(other_ptr->hasCapability<CNumericCapability>());
+        LO6RS_TEST_CHECK(integer_ptr->numericBounds()->m_maximum == 15);
+        LO6RS_TEST_CHECK(other_ptr->numericBounds()->m_maximum == 100);
+        LO6RS_TEST_CHECK(floating_ptr->hasCapability<CNumericCapability>());
+        LO6RS_TEST_CHECK(!text_ptr->hasCapability<CNumericCapability>() && !text_ptr->numericBounds());
+        LO6RS_TEST_CHECK(!integer_ptr->hasCapability<CEnumerationCapability>());
+        LO6RS_TEST_CHECK(enum_ptr->hasCapability<CEnumerationCapability>());
+        LO6RS_TEST_CHECK(enum_ptr->enumName(2U) == "two");
+        LO6RS_TEST_CHECK(array_ptr->hasCapability<CCollectionCapability>());
+        LO6RS_TEST_CHECK(array_ptr->fixedExtent() == 2 && array_ptr->elementType() == integer_ptr.get());
+        LO6RS_TEST_CHECK(memory::any_cast<std::array<int, 2>>(array_ptr->compose({1, 2})) ==
+                         (std::array<int, 2>{1, 2}));
+        LO6RS_TEST_CHECK(!integer_ptr->hasCapability<CCollectionCapability>());
+        LO6RS_TEST_CHECK(!integer_ptr->elementType() && !integer_ptr->fixedExtent());
+        bool rejected_bool = false;
+        try { (void)integer_ptr->compose({1}); } catch (const std::logic_error&) { rejected_bool = true; }
+        LO6RS_TEST_CHECK(rejected_bool);
+        std::cout << "type capability contracts: pass\n";
+    } catch (const std::exception& e) {
+        std::cerr << e.what() << '\n';
+        return 1;
+    }
+}

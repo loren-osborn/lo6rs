@@ -6,10 +6,10 @@
 #include <lo6rs/reflection/native_type.hpp>
 
 namespace lo6rs::resources {
-template <class Ref> class CResourceIndexType final : public CNativeType<Ref> {
+template <class Ref> class CResourceIndexType final : public CCapabilityType<CResourceIndexType<Ref>, CNativeType<Ref>> {
 public:
-    void visitResourceReferences(const void* p_ptr,
-                                 const ResourceReferenceVisitor& visit) const override {
+    void capVisitResourceReferences(const void* p_ptr,
+                                 const ResourceReferenceVisitor& visit) const {
         auto& r = *static_cast<const Ref*>(p_ptr);
         if (r)
             visit(r.catalog(), r.index());
@@ -17,21 +17,21 @@ public:
     TypeKind kind() const noexcept override {
         return TypeKind::LIST_ITEM;
     }
-    bool nullable() const noexcept override {
+    bool capNullable() const noexcept {
         return Ref::NULLABLE;
     }
-    const CListBase* targetList() const override {
+    const CListBase* capTargetList() const {
         auto owner_ptr = serialization::detail::construction_catalog<typename Ref::CatalogType>();
         return owner_ptr ? owner_ptr.get() : &Ref::ACCESSOR();
     }
-    const CListBase* targetListFor(const memory::any& a) const override {
+    const CListBase* capTargetListFor(const memory::any& a) const {
         return &memory::any_cast<const Ref&>(a).catalog();
     }
-    const CListBase* targetList(const serialization::CContext& c) const override {
+    const CListBase* capTargetList(const serialization::CContext& c) const {
         auto owner_ptr = c.catalog<typename Ref::CatalogType>();
         return owner_ptr ? owner_ptr.get() : &Ref::ACCESSOR();
     }
-    memory::any listValueLike(std::int32_t id, const memory::any& a) const override {
+    memory::any capListValueLike(std::int32_t id, const memory::any& a) const {
         return memory::any_cast<const Ref&>(a).withIndex(id);
     }
     void validate(const void* p_ptr) const override {
@@ -42,15 +42,15 @@ public:
         if (!ref.catalog().validId(i))
             throw std::out_of_range("invalid resource reference");
     }
-    std::int32_t listIndex(const memory::any& a) const override {
+    std::int32_t capListIndex(const memory::any& a) const {
         auto& r = memory::any_cast<const Ref&>(a);
         validate(&r);
         return r.index();
     }
-    memory::any listValue(std::int32_t i) const override {
+    memory::any capListValue(std::int32_t i) const {
         return Ref(i);
     }
-    const void* dereference(const void* p_ptr) const override {
+    const void* capDereference(const void* p_ptr) const {
         auto& r = *static_cast<const Ref*>(p_ptr);
         validate(&r);
         return r ? &r.get() : nullptr;

@@ -2,7 +2,7 @@
  * @brief Native storage, boxing, codec dispatch and descriptor interning.
  */
 #pragma once
-#include <lo6rs/reflection/type.hpp>
+#include <lo6rs/reflection/type_capability_bindings.hpp>
 #include <ilcpl/type_catalog.hpp>
 #include <lo6rs/formats/registry.hpp>
 #include <mutex>

@@ -18,6 +18,12 @@ class CUnknownPopulationBuilder {
             return false;
         if (type.kind() == TypeKind::OBJECT)
             return true;
+        if (type.kind() == TypeKind::VARIANT) {
+            for (std::size_t i = 0; i < type.alternativeCount(); ++i)
+                if (containsInline(*type.alternativeType(i), depth - 1))
+                    return true;
+            return false;
+        }
         if (type.kind() == TypeKind::ASSOCIATIVE)
             return depth > 2 && containsInline(*type.mappedType(), depth - 2);
         if (type.kind() != TypeKind::ARRAY && type.kind() != TypeKind::SEQUENCE &&
@@ -39,6 +45,12 @@ class CUnknownPopulationBuilder {
                 nodes.push_back(object_ptr);
                 collectFields(*object_ptr, c, depth - 1, nodes, seen);
             }
+            return;
+        }
+        if (type.kind() == TypeKind::VARIANT) {
+            const auto* alternative_ptr = type.alternativeType(type.alternativeIndex(address_ptr));
+            collectValue(*alternative_ptr, type.alternativeAddress(address_ptr), c, depth - 1,
+                         nodes, seen);
             return;
         }
         if (type.kind() == TypeKind::ASSOCIATIVE) {

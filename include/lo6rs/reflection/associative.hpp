@@ -5,7 +5,7 @@
 #include <lo6rs/reflection/native_type.hpp>
 
 namespace lo6rs {
-template <class M> class CAssociativeType final : public CNativeType<M> {
+template <class M> class CAssociativeType final : public CCapabilityType<CAssociativeType<M>, CNativeType<M>> {
     using K = typename M::key_type;
     using V = typename M::mapped_type;
     TypedType<K> m_pKey;
@@ -23,19 +23,20 @@ public:
         : m_pKey(std::move(key)), m_pMapped(std::move(mapped)) {
         if (!m_pKey || !m_pMapped || m_pKey->classAccessor() || m_pKey->elementType() ||
             m_pKey->kind() == TypeKind::REFERENCE || m_pKey->kind() == TypeKind::POINTER ||
-            m_pKey->kind() == TypeKind::LIST_ITEM || m_pKey->kind() == TypeKind::OBJECT)
+            m_pKey->kind() == TypeKind::LIST_ITEM || m_pKey->kind() == TypeKind::OBJECT ||
+            m_pKey->kind() == TypeKind::VARIANT)
             throw std::invalid_argument("invalid associative key or mapped descriptor");
     }
     TypeKind kind() const noexcept override {
         return TypeKind::ASSOCIATIVE;
     }
-    bool orderedKeys() const noexcept override {
+    bool capOrderedKeys() const noexcept {
         return serialization::detail::ordered_associative<M>;
     }
-    const CType* keyType() const noexcept override {
+    const CType* capKeyType() const noexcept {
         return m_pKey.get();
     }
-    const CType* mappedType() const noexcept override {
+    const CType* capMappedType() const noexcept {
         return m_pMapped.get();
     }
     bool equals(const CType& other) const noexcept override {
@@ -49,16 +50,16 @@ public:
             m_pMapped->validate(&value);
         }
     }
-    void visitResourceReferences(const void* p_ptr,
-                                 const ResourceReferenceVisitor& visit) const override {
+    void capVisitResourceReferences(const void* p_ptr,
+                                 const ResourceReferenceVisitor& visit) const {
         for (const auto& [key, value] : *static_cast<const M*>(p_ptr))
             m_pMapped->visitResourceReferences(&value, visit);
     }
-    void visitMappedValues(void* p_ptr, const std::function<void(void*)>& visit) const override {
+    void capVisitMappedValues(void* p_ptr, const std::function<void(void*)>& visit) const {
         for (auto& [key, value] : *static_cast<M*>(p_ptr))
             visit(&value);
     }
-    AssociativeEntries entries(const memory::any& value) const override {
+    AssociativeEntries capEntries(const memory::any& value) const {
         auto& native = memory::any_cast<const M&>(value);
         AssociativeEntries result;
         result.reserve(native.size());
@@ -67,7 +68,7 @@ public:
                                 m_pMapped->copyValue(&entry->second));
         return result;
     }
-    memory::any composeEntries(const AssociativeEntries& entries) const override {
+    memory::any capComposeEntries(const AssociativeEntries& entries) const {
         auto result = serialization::detail::make_associative<M>();
         for (auto& [key, value] : entries) {
             m_pKey->validateBoxed(key);
@@ -78,8 +79,8 @@ public:
         }
         return memory::any(std::move(result));
     }
-    memory::any mapSet(const memory::any& current, const memory::any& key,
-                       const memory::any& value) const override {
+    memory::any capMapSet(const memory::any& current, const memory::any& key,
+                       const memory::any& value) const {
         m_pKey->validateBoxed(key);
         m_pMapped->validateBoxed(value);
         auto result = snapshot(current);
@@ -90,7 +91,7 @@ public:
         validate(&result);
         return memory::any(std::move(result));
     }
-    memory::any mapErase(const memory::any& current, const memory::any& key) const override {
+    memory::any capMapErase(const memory::any& current, const memory::any& key) const {
         m_pKey->validateBoxed(key);
         auto result = snapshot(current);
         if (!result.erase(memory::any_cast<const K&>(key)))
@@ -98,8 +99,8 @@ public:
         validate(&result);
         return memory::any(std::move(result));
     }
-    memory::any mapRename(const memory::any& current, const memory::any& old_key,
-                          const memory::any& new_key) const override {
+    memory::any capMapRename(const memory::any& current, const memory::any& old_key,
+                          const memory::any& new_key) const {
         m_pKey->validateBoxed(old_key);
         m_pKey->validateBoxed(new_key);
         auto result = snapshot(current);

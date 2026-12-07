@@ -2522,3 +2522,42 @@ run for final confirmation. No C++ production source or generated reference
 page changed in this maintenance slice; pinned clang-format and Doxygen are
 not available in the local environment. The uppercase ILCPL directory was
 left in place so relocation can be an independent change after strict green.
+
+## Compile-time CType capabilities and semantic expansion
+
+Main is based on the merged context-bubble checkpoint `c9005544`. This slice
+retains the existing common semantic and native storage contracts, but replaces
+40 net virtual declarations (69 to 29 including the destructor) with ordinary
+concrete operations and a single generated capability-table hook. Concrete
+callers can use independent C++20 concepts; the erased facade preserves the
+existing specialized-operation behavior. Custom specialized descriptor subclasses
+must migrate to the capability provider contract and be rebuilt.
+
+TDD red states were observed for missing numeric capability concepts, missing
+concrete packed-field construction, missing line/rectangle/semantic identities,
+missing variant descriptors, and the absent original-declaration accessor for
+overridden properties. The corresponding positive, invalid-input and rollback
+regressions are in `tests/type_capabilities.cpp`, `tests/semantic_expansion.cpp`,
+`tests/variant_types.cpp` and `tests/asset_context.cpp`. No failing intermediate
+commit is retained.
+
+Local Clang Debug (`-O0 -g0`, core configuration, `-Wall -Wextra -Wpedantic
+-Werror`): 30 selected CTest suites passed, including configured Binary,
+promoted editing, native dispatch boundaries, reflection/storage layout,
+existing types, semantic defaults, associative/geometry/image/localization,
+context and catalog isolation, editor and scripting, graph identity, smart
+objects, metadata, static enums, resource collections/retention, runtime
+classes and runtime-owned values. The final four focused suites (capabilities,
+semantic expansion, variants and asset contexts) passed again after adding the
+custom descriptor and original-property tests. Independent new header probes
+passed. GCC strict syntax compilation passed for the new capability, geometry
+and variant regression sources. Python CI utilities: 81 passes and two skips;
+public type naming and coding-style synchronization guards passed.
+
+This is selected local verification, not a complete CI/SDK matrix result.
+Pinned clang-format and Doxygen are unavailable locally; reference generation
+and external strict CI remain to be run. Native variants are intentionally
+separate from contextual supplemental storage. Generalized compound overrides,
+self-reflected/persistent contextual definitions and historical CFrame codecs
+remain outstanding. See [semantic types](semantic-types.md) for the migration,
+wire and capability contracts and their limits.

@@ -8,6 +8,16 @@ template <Coordinate T> struct CPoint2 {
     T m_x{}, m_y{};
     bool operator==(const CPoint2&) const = default;
 };
+/// Endpoints of a line segment; coordinates carry their own semantic constraints.
+template <Coordinate T> struct CLine2 {
+    CPoint2<T> m_start{}, m_end{};
+    bool operator==(const CLine2&) const = default;
+};
+/// Opposing corners. Their order and coordinate orientation are application policy.
+template <Coordinate T> struct CRect {
+    CPoint2<T> m_first{}, m_second{};
+    bool operator==(const CRect&) const = default;
+};
 struct CRgba8 {
     std::uint8_t m_r = 0, m_g = 0, m_b = 0, m_a = 255;
     bool operator==(const CRgba8&) const = default;
@@ -26,6 +36,28 @@ struct CCodec<CPoint2<T>, F> {
         return {v[0], v[1]};
     }
 };
+template <Coordinate T, class F>
+    requires SerializableIn<CPoint2<T>, F>
+struct CCodec<CLine2<T>, F> {
+    static void write(std::ostream& s, const CLine2<T>& v, const CContext& c) {
+        CCodec<std::array<CPoint2<T>, 2>, F>::write(s, {v.m_start, v.m_end}, c);
+    }
+    static CLine2<T> read(std::istream& s, const CContext& c) {
+        auto v = CCodec<std::array<CPoint2<T>, 2>, F>::read(s, c);
+        return {v[0], v[1]};
+    }
+};
+template <Coordinate T, class F>
+    requires SerializableIn<CPoint2<T>, F>
+struct CCodec<CRect<T>, F> {
+    static void write(std::ostream& s, const CRect<T>& v, const CContext& c) {
+        CCodec<std::array<CPoint2<T>, 2>, F>::write(s, {v.m_first, v.m_second}, c);
+    }
+    static CRect<T> read(std::istream& s, const CContext& c) {
+        auto v = CCodec<std::array<CPoint2<T>, 2>, F>::read(s, c);
+        return {v[0], v[1]};
+    }
+};
 template <class F> struct CCodec<CRgba8, F> {
     static void write(std::ostream& s, const CRgba8& v, const CContext& c) {
         CCodec<std::array<std::uint8_t, 4>, F>::write(s, {v.m_r, v.m_g, v.m_b, v.m_a}, c);
@@ -40,7 +72,9 @@ template <class F> struct CCodec<CRgba8, F> {
 namespace lo6rs::detail {
 // Named native components with the ordinary fixed-array reflection contract.
 // Use real pointer-to-member access rather than assuming contiguous layout.
-template <class D, class T, T D::*... Members> class CComponentsType final : public CNativeType<D> {
+template <SemanticKind Semantic, class D, class T, T D::*... Members>
+class CComponentsType final
+    : public CCapabilityType<CComponentsType<Semantic, D, T, Members...>, CNativeType<D>> {
     static constexpr std::size_t COUNT = sizeof...(Members);
     static constexpr std::array<T D::*, COUNT> MEMBERS{Members...};
     TypedType<T> m_pComponent;
@@ -62,10 +96,11 @@ public:
         if (m_default)
             validate(&*m_default);
     }
+    SemanticKind capSemanticKind() const noexcept { return Semantic; }
     TypeKind kind() const noexcept override {
         return TypeKind::ARRAY;
     }
-    const CType* elementType() const noexcept override {
+    const CType* capElementType() const noexcept {
         return m_pComponent.get();
     }
     bool equals(const CType& rhs) const noexcept override {
@@ -76,23 +111,23 @@ public:
         return m_default ? memory::any(*m_default)
                          : memory::any(pack(m_array.nativeDefaultValue()));
     }
-    std::optional<std::size_t> fixedExtent() const noexcept override {
+    std::optional<std::size_t> capFixedExtent() const noexcept {
         return COUNT;
     }
-    std::size_t elementCount(const void*) const override {
+    std::size_t capElementCount(const void*) const {
         return COUNT;
     }
-    const void* elementAddress(const void* p_ptr, std::size_t i) const override {
+    const void* capElementAddress(const void* p_ptr, std::size_t i) const {
         return &(static_cast<const D*>(p_ptr)->*MEMBERS.at(i));
     }
-    void* elementAddress(void* p_ptr, std::size_t i) const override {
+    void* capElementAddress(void* p_ptr, std::size_t i) const {
         return &(static_cast<D*>(p_ptr)->*MEMBERS.at(i));
     }
     void validate(const void* p_ptr) const override {
         for (auto member : MEMBERS)
             m_pComponent->validate(&(static_cast<const D*>(p_ptr)->*member));
     }
-    std::vector<memory::any> elements(const memory::any& value) const override {
+    std::vector<memory::any> capElements(const memory::any& value) const {
         const auto& native = memory::any_cast<const D&>(value);
         std::vector<memory::any> result;
         result.reserve(COUNT);
@@ -100,7 +135,7 @@ public:
             result.push_back(m_pComponent->copyValue(&(native.*member)));
         return result;
     }
-    memory::any compose(const std::vector<memory::any>& values) const override {
+    memory::any capCompose(const std::vector<memory::any>& values) const {
         return pack(m_array.nativeCompose(values));
     }
     void write(std::ostream& out, const void* p_ptr, const serialization::CFormat& f,
@@ -126,18 +161,29 @@ public:
 
 namespace lo6rs {
 template <Coordinate T> TypedType<CPoint2<T>> point_type(TypedType<T> coordinate) {
-    return make_type<detail::CComponentsType<CPoint2<T>, T, &CPoint2<T>::m_x, &CPoint2<T>::m_y>>(
+    return make_type<detail::CComponentsType<SemanticKind::POINT, CPoint2<T>, T, &CPoint2<T>::m_x, &CPoint2<T>::m_y>>(
         std::move(coordinate));
 }
+template <Coordinate T> TypedType<CLine2<T>> line_type(TypedType<T> coordinate) {
+    return make_type<detail::CComponentsType<SemanticKind::LINE, CLine2<T>, CPoint2<T>,
+                                             &CLine2<T>::m_start, &CLine2<T>::m_end>>(
+        point_type(std::move(coordinate)));
+}
+template <Coordinate T> TypedType<CRect<T>> rect_type(TypedType<T> coordinate) {
+    return make_type<detail::CComponentsType<SemanticKind::RECTANGLE, CRect<T>, CPoint2<T>,
+                                             &CRect<T>::m_first, &CRect<T>::m_second>>(
+        point_type(std::move(coordinate)));
+}
 inline TypedType<CRgba8> rgba8_type() {
-    return make_type<detail::CComponentsType<CRgba8, std::uint8_t, &CRgba8::m_r, &CRgba8::m_g,
+    return make_type<detail::CComponentsType<SemanticKind::COLOR, CRgba8, std::uint8_t, &CRgba8::m_r, &CRgba8::m_g,
                                              &CRgba8::m_b, &CRgba8::m_a>>(
         integer_type<std::uint8_t>(), CRgba8{});
 }
-// Polygon is an ordinary ordered vertex sequence. Closure, winding and
+// Polygon shares sequence storage/encoding but retains its semantic identity. Closure, winding and
 // intersection policies belong to the consuming application.
 template <Coordinate T, class A = std::allocator<CPoint2<T>>>
 TypedType<std::vector<CPoint2<T>, A>> polygon_type(TypedType<T> coordinate) {
-    return sequence_type<CPoint2<T>, A>(point_type(std::move(coordinate)));
+    return make_type<CSequenceType<CPoint2<T>, A, SemanticKind::POLYGON>>(
+        point_type(std::move(coordinate)));
 }
 } // namespace lo6rs

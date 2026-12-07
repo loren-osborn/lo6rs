@@ -5,7 +5,7 @@
 #include <lo6rs/reflection/native_type.hpp>
 
 namespace lo6rs {
-template <class T> class COptionalType final : public CNativeType<std::optional<T>> {
+template <class T> class COptionalType final : public CCapabilityType<COptionalType<T>, CNativeType<std::optional<T>>> {
     TypedType<T> m_pElement;
     using Value = std::optional<T>;
 
@@ -17,32 +17,32 @@ public:
     TypeKind kind() const noexcept override {
         return TypeKind::OPTIONAL;
     }
-    void visitResourceReferences(const void* p_ptr,
-                                 const ResourceReferenceVisitor& visit) const override {
-        for (std::size_t i = 0; i < elementCount(p_ptr); ++i)
-            m_pElement->visitResourceReferences(elementAddress(p_ptr, i), visit);
+    void capVisitResourceReferences(const void* p_ptr,
+                                 const ResourceReferenceVisitor& visit) const {
+        for (std::size_t i = 0; i < capElementCount(p_ptr); ++i)
+            m_pElement->visitResourceReferences(capElementAddress(p_ptr, i), visit);
     }
-    const CType* elementType() const noexcept override {
+    const CType* capElementType() const noexcept {
         return m_pElement.get();
     }
-    bool nullable() const noexcept override {
+    bool capNullable() const noexcept {
         return true;
     }
     bool equals(const CType& rhs) const noexcept override {
         auto p = dynamic_cast<const COptionalType*>(&rhs);
         return p && m_pElement->equals(*p->m_pElement);
     }
-    std::vector<memory::any> elements(const memory::any& a) const override {
+    std::vector<memory::any> capElements(const memory::any& a) const {
         using Storage = std::optional<T>;
         auto& v = memory::any_cast<const Storage&>(a);
         std::vector<memory::any> result;
-        auto n = elementCount(&v);
+        auto n = capElementCount(&v);
         result.reserve(n);
         for (std::size_t i = 0; i < n; ++i)
-            result.push_back(m_pElement->copyValue(elementAddress(&v, i)));
+            result.push_back(m_pElement->copyValue(capElementAddress(&v, i)));
         return result;
     }
-    memory::any compose(const std::vector<memory::any>& values) const override {
+    memory::any capCompose(const std::vector<memory::any>& values) const {
         using Storage = std::optional<T>;
         if (values.size() > 1)
             throw std::invalid_argument("optional size mismatch");
@@ -52,15 +52,15 @@ public:
         m_pElement->validate(&v);
         return Storage{v};
     }
-    std::size_t elementCount(const void* p_ptr) const override {
+    std::size_t capElementCount(const void* p_ptr) const {
         return static_cast<const Value*>(p_ptr)->has_value() ? 1 : 0;
     }
-    const void* elementAddress(const void* p_ptr, std::size_t i) const override {
+    const void* capElementAddress(const void* p_ptr, std::size_t i) const {
         if (i)
             throw std::out_of_range("optional index");
         return &static_cast<const Value*>(p_ptr)->value();
     }
-    void* elementAddress(void* p_ptr, std::size_t i) const override {
+    void* capElementAddress(void* p_ptr, std::size_t i) const {
         if (i)
             throw std::out_of_range("optional index");
         return &static_cast<Value*>(p_ptr)->value();

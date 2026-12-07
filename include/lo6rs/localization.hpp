@@ -1,5 +1,6 @@
 #pragma once
 #include <lo6rs/formats.hpp>
+#include <lo6rs/reflection/native_type.hpp>
 #include <filesystem>
 #include <fstream>
 #include <map>
@@ -59,6 +60,16 @@ template <class F> struct CCodec<localization::CLocalizedString, F> {
 };
 } // namespace lo6rs::serialization
 namespace lo6rs::localization {
+/// The source key and translation context remain the persistent representation;
+/// the active language affects presentation only.
+class CLocalizedStringType final
+    : public CCapabilityType<CLocalizedStringType, CNativeType<CLocalizedString>> {
+public:
+    SemanticKind capSemanticKind() const noexcept { return SemanticKind::LOCALIZED_STRING; }
+};
+inline TypedType<CLocalizedString> localized_string_type() {
+    return make_type<CLocalizedStringType>();
+}
 struct CTranslationEntry {
     CLocalizedString m_key;
     std::string m_translated;

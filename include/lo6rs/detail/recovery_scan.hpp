@@ -11,7 +11,28 @@ namespace lo6rs::serialization::detail {
 template <class Visit>
 void scan_collection_children(std::istream& in, const CType& type, const CFormat& f,
                               const CContext& c, Visit&& visit) {
-    if (type.kind() == TypeKind::ASSOCIATIVE) {
+    if (type.kind() == TypeKind::VARIANT) {
+        if (c.m_maxCollection < 2)
+            throw CError("variant collection limit exceeded");
+        auto child = c.sequenceElement();
+        auto sequence = sequence_reader(in, f, 2, c);
+        if (!sequence.next())
+            throw CError("missing variant alternative index");
+        sequence.beginItem();
+        auto index = read_dispatch<std::uint32_t>(static_cast<ConfiguredFormats*>(nullptr), f, in,
+                                                   child);
+        sequence.item();
+        if (index >= type.alternativeCount() || !sequence.next())
+            throw CError("invalid or missing variant alternative");
+        sequence.beginItem();
+        auto opaque_context = child;
+        opaque_context.m_maxString = c.m_maxGraphBytes;
+        auto value = f.m_pReadGeneric(in, opaque_context);
+        sequence.item();
+        sequence.finish();
+        std::istringstream body(value.render());
+        visit(body, *type.alternativeType(index), child);
+    } else if (type.kind() == TypeKind::ASSOCIATIVE) {
         auto capture = [&](const CContext& child) {
             auto opaque = child;
             opaque.m_maxString = c.m_maxGraphBytes;

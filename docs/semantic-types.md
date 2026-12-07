@@ -13,6 +13,7 @@ For the native lifetime contract of custom descriptors, see
 
 ## Contents
 
+- [Compile-time capabilities](#compile-time-capabilities)
 - [Default values](#default-values)
 - [Properties and function parameters](#properties-and-function-parameters)
 - [Enumerations](#enumerations)
@@ -21,10 +22,84 @@ For the native lifetime contract of custom descriptors, see
 - [Associative collections](#associative-collections)
 - [Image and byte-buffer values](#image-and-byte-buffer-values)
 - [Geometry and owned C strings](#geometry-and-owned-c-strings)
+- [Localized strings and semantic identity](#localized-strings-and-semantic-identity)
+- [Discriminated variants](#discriminated-variants)
 - [Intentional dynamic instance properties](#intentional-dynamic-instance-properties)
 
 For implementation and narrow include paths, see the
 [reflection implementation map](architecture.md#reflection-implementation-map).
+
+## Compile-time capabilities
+
+`CType` represents the common native storage, lifetime, semantic validation and
+serialization contract. Specialized operations no longer require a virtual
+method per operation on the base. Concrete descriptor types implement ordinary
+methods, detected by concepts from `reflection/type_capabilities.hpp`. Use a
+concrete descriptor when the caller knows the type:
+
+```cpp
+#include <lo6rs/reflection/scalar_types.hpp>
+
+using namespace lo6rs;
+
+template <NumericDescriptor D>
+std::optional<CNumericBounds> bounds(const D& descriptor) {
+    return descriptor.capNumericBounds();
+}
+
+CIntegerType<int> percent(0, 100, 50);
+auto known = bounds(percent); // direct, statically resolved call
+static_assert(PackedFieldDescriptor<CIntegerType<int>>);
+static_assert(!PackedFieldDescriptor<CFloatType<double>>);
+```
+
+These concepts describe independent operations, not an inheritance hierarchy.
+`PackedFieldDescriptor` accepts Boolean, enumerated and semantically bounded
+integral storage; it deliberately excludes floating-point and plain unbounded
+native descriptors that do not supply integer semantics. The concrete
+`CBitfieldField` constructor uses this concept. Its existing erased
+`TypedType<T>` overload instead validates the descriptor at runtime. Value
+width, field range, enumeration choices and layout still require validation.
+
+When only a `CType` is available (as with a reflected property), use its existing
+nonvirtual facade, or test the runtime capability first:
+
+```cpp
+auto type_ptr = integer_type<int>(0, 100, 50);
+if (type_ptr->hasCapability<CNumericCapability>()) {
+    auto limits = type_ptr->numericBounds();
+    // Inspect limits before selecting a presentation or an editor.
+}
+```
+
+The `TypedType<T>` factories intentionally preserve their erased return types.
+A concrete descriptor or a shared pointer to it retains compile-time resolution.
+`CCapabilityType<Derived, Base>` (in `reflection/type_capability_bindings.hpp`)
+uses constrained expressions to build immutable function tables for the
+concrete implementation. The single virtual hook on `CType` selects that
+shared table; `std::get` resolves the capability slot by type at compile time.
+There is no per-instance allocation, search, registration or RTTI in capability
+selection. An erased call has the hook and the function-pointer dispatch;
+a concrete call can bypass both. Most grouped runtime capabilities indicate
+that at least one operation exists, not that every operation in the group
+exists; the facade preserves the previous empty/default/throw behavior for
+unsupported operations. The variant group requires its full contract.
+
+For custom descriptor authors: deriving from `CNativeType<T>` remains suitable
+for common value operations. For specialized operations, derive instead from
+`CCapabilityType<CMyDescriptor, CNativeType<T>>`, rename the old specialized
+`override` methods to the corresponding `cap...` ordinary methods, and match
+the signatures in the capability binding header. For example, implement
+`capNumericBounds()` rather than overriding `numericBounds()`. Retain the
+usual virtual lifetime, validation, equality and codec implementations.
+Capability methods must not call their own erased facade recursively. This
+changes the custom-subclass source and binary interface; rebuild all consumers.
+The unused `isConst()` method has been removed; pointer constness retains its
+separate `pointeeConst()` capability. Independently defined compile-time
+concepts need not inherit from CType at all. Runtime groups currently form a
+fixed library vocabulary; arbitrary third-party runtime capability registration
+is not claimed. Other existing reflection and native-type facilities still use
+RTTI; this refactor does not make the entire library RTTI-free.
 
 ## Default values
 
@@ -301,16 +376,87 @@ through the fixed-array contract, including component validation, scripting and
 editing. Component enumeration snapshots the actual native members, without
 first boxing a temporary array. Geometry descriptors also reuse the typed array
 composition, default and read helpers without boxing the intermediate array.
-`polygon_type` is an ordinary ordered sequence of points; it does not
-impose a winding or topology policy. `CRgba8` / `rgba8_type()` represent four
-8-bit channels, with opaque alpha as the semantic default. These are reusable
-semantic values, not a claim about historical Velocity struct layouts.
+`CLine2<T>` / `line_type(component)` represent two points, `m_start` and
+`m_end`. `CRect<T>` / `rect_type(component)` represent two opposing corners,
+`m_first` and `m_second`, without assuming a coordinate-system orientation or
+imposing a corner order. Both compose point descriptors and expose their two
+points through the fixed-array operations. `polygon_type` represents an ordered
+sequence of points, without imposing a winding or topology policy. `CRgba8` /
+`rgba8_type()` represent four 8-bit channels, with opaque alpha as the semantic
+default. The point, line, rectangle, polygon and color descriptors have explicit
+`SemanticKind` identities while retaining their structural array or sequence
+contracts. Polygon descriptors compare unequal to ordinary sequences of the
+same points. Existing point, polygon and color wire layouts are unchanged.
+These are reusable semantic values, not a claim about historical Velocity
+struct layouts.
 
 `CString` / `cstring_type()` represent nullable owned NUL-terminated text.
 Null and empty are distinct. Explicit copies from valid C strings are supported;
 embedded NULs and over-limit strings are rejected. No writable raw pointer or
 borrowed lifetime is exposed. Scripting and ordinary serialization use the
 nullable string value contract.
+
+## Localized strings and semantic identity
+
+`localization::localized_string_type()` describes `localization::CLocalizedString`
+with a stable source key and context (not the translated UI text). The
+`LOCALIZED_STRING` semantic kind distinguishes it from ordinary string and
+plain native-value descriptors. Its existing native codec remains in use; the
+compiled Binary layout identifies it as `localized-string`. See
+[localization](localization.md) for translation lookup and collection.
+
+`semanticKind()` is independent of `kind()` and native storage identity. It is
+available to editor adapters and metadata inspection. Exact property- and
+exact descriptor-specific editor registrations keep their existing precedence;
+this change does not require new GUI widgets or introduce a semantic-kind
+editor registry.
+
+## Discriminated variants
+
+Include `reflection/variant.hpp` (or the reflection umbrella) to declare an
+explicit ordered variant of semantic descriptors over native `std::variant`
+storage. Alternatives may repeat a native C++ type with different constraints:
+
+```cpp
+using Choice = std::variant<int, std::string, int>;
+auto choice_ptr = variant_type(integer_type<int>(1, 10, 3), string_type(),
+                               integer_type<int>(100, 200, 150));
+Choice value = memory::any_cast<Choice>(choice_ptr->defaultValue()); // index 0, value 3
+choice_ptr->assignValue(&value, choice_ptr->composeAlternative(2, 140));
+// Index 2 is now active; index 0 would reject 140.
+```
+
+The `VariantDescriptor` concept and `CVariantCapability` expose ordered
+alternative types, active index, boxed payload, composition and active storage.
+Selection is explicit by zero-based ordinal, never inferred from a native type
+or a conversion ranking. Defaults use the first descriptor's default.
+Alternatives must be copy-constructible and nothrow move-constructible; the
+current contract stages validated replacements and then emplaces the selected
+alternative. Invalid indices, null descriptors, wrong boxed types, out-of-range
+payloads and truncated input are rejected. The prior variant value survives
+failed reads. Active child descriptors supply validation, snapshots, serialization
+and owned-resource traversal. Native `std::variant` codecs share the same wire
+shape; ordinary semantic descriptors use the selected child's codec and constraints.
+No claim of general noncopyable alternatives or arbitrary allocator-aware nested
+native variants is made.
+
+Text, Binary and Wire encode the variant as a two-item sequence containing a
+`uint32_t` ordinal and the selected child's encoded value. Configured Binary
+records the ordered child layouts under `variant`. Reordering alternatives is a
+schema change and needs an explicit translation. Graph handling visits the
+active child and preserves shared object identities; metadata exposes each
+alternative. Typed editors can replace the whole boxed variant and record undo.
+Dedicated variant widgets, direct script-language variant conversions and map
+keys of variant type are not part of this contract.
+
+A declared native variant is **not** a contextual property override. The latter
+has an unchanged compiled native member and a separate, optional per-object
+`CRuntimeValue` containing the recovered value; `CReflectedPropertyView` resolves
+its effective descriptor. `declaredProperty()` exposes the original declaration
+when it exists, while `nativeProperty()` remains null for an override; it is
+not safe to use the native member as the effective value. Treating the member address as a native variant would
+be invalid. Keep these distinct until generalized contextual storage bindings and
+self-reflective schemas are available. See [asset contexts](asset-contexts.md).
 
 ## Intentional dynamic instance properties
 

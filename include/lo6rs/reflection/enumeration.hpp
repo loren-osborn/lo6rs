@@ -7,7 +7,7 @@
 namespace lo6rs {
 template <class T>
 concept EnumerationStorage = std::is_enum_v<T> || (std::integral<T> && !std::same_as<T, bool>);
-template <EnumerationStorage T> class CEnumeratedType final : public CNativeType<T> {
+template <EnumerationStorage T> class CEnumeratedType final : public CCapabilityType<CEnumeratedType<T>, CNativeType<T>> {
     std::vector<std::pair<T, CName>> m_choices;
     T m_default{};
     const CName& nameOf(T v) const {
@@ -39,16 +39,16 @@ public:
     TypeKind kind() const noexcept override {
         return TypeKind::ENUMERATION;
     }
-    std::vector<CName> choices() const override {
+    std::vector<CName> capChoices() const {
         std::vector<CName> n;
         for (auto& [v, name] : m_choices)
             n.push_back(name);
         return n;
     }
-    std::string enumName(const memory::any& a) const override {
+    std::string capEnumName(const memory::any& a) const {
         return std::string(nameOf(memory::any_cast<T>(a)).m_programmatic);
     }
-    memory::any enumValue(std::string_view n) const override {
+    memory::any capEnumValue(std::string_view n) const {
         for (auto& [v, name] : m_choices)
             if (name.m_programmatic == n)
                 return v;

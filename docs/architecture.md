@@ -103,10 +103,11 @@ header when implementing or extending a particular responsibility.
 
 | Header | Responsibility |
 |---|---|
-| `type.hpp` | `CType`, type capabilities, erased values and storage contract |
+| `type.hpp` | `CType`, nonvirtual specialized-operation facade and common erased value/storage contract |
+| `type_capabilities.hpp`, `type_capability_bindings.hpp` | Independent C++20 concepts, fixed-slot capability tables and compile-time descriptor binding |
 | `native_type.hpp` | `CNativeType<T>`, native boxing, allocation-aware snapshots, codec dispatch and weak interning |
 | `scalar_types.hpp` | Integer, floating-point, Boolean, string and explicit defaults |
-| `array.hpp`, `sequence.hpp`, `associative.hpp`, `optional.hpp` | Collection and optional descriptor families |
+| `array.hpp`, `sequence.hpp`, `associative.hpp`, `optional.hpp`, `variant.hpp` | Collection, optional and discriminated variant descriptor families |
 | `enumeration.hpp` | Named choices over native enum or integral storage |
 | `native_pointer.hpp` | Native pointers without an invented persistent identity |
 | `object_references.hpp`, `reference_codecs.hpp` | Borrowed/shared/weak descriptors and physical reference codecs |
@@ -147,14 +148,16 @@ operations. Specialized descriptors add constraints or structure. `TypePtr`
 and `TypedType<T>` are shared-pointer aliases, not additional base classes.
 The interfaces distinguish native storage, boxed values, structural inspection,
 reference relationships and serialization. A descriptor's optional capabilities
-are not inferred solely from `typeid(T)`. Generalized cv qualifiers, unrealized
+are not inferred solely from `typeid(T)`. Concrete callers use C++20 concepts
+and ordinary methods; erased callers use one shared generated capability table
+per descriptor implementation. See [compile-time capabilities](semantic-types.md#compile-time-capabilities). Generalized cv qualifiers, unrealized
 template constructors and independent type realization/binding are future design
 work, deliberately excluded from the cognitive clarity refactor. See
 [semantic types](semantic-types.md) for the current families and
 [the extension contract](runtime-values.md#custom-type-descriptors) for native
 value lifetime requirements.
 
-Implemented factories in `reflection.hpp` / `serialization.hpp` / `lists.hpp` include `integer_type<T>`, `float_type<T>`, `boolean_type`, `string_type`, `value_type<T>`, `object_type<T>`, `object_pointer_type<T>`, `array_type<T,N>`, `sequence_type<T>`, `optional_type<T>`, enum and list item types, `shared_object_type<T>()`, `weak_object_type<T>()` and `resource_index_type<Ref>()`. Ordered/hash maps, owned byte buffers/images, points/polygons/colors, nullable owned C strings and title-wide dynamic properties are described in [semantic types](semantic-types.md). Check `tests/types.cpp` for exact examples, including const pointees. Composition retains the child descriptor rather than reconstructing semantics from its native type. A bounded integer in an array is still bounded; an array of typed list indices retains the target list.
+Implemented factories in `reflection.hpp` / `serialization.hpp` / `lists.hpp` include `integer_type<T>`, `float_type<T>`, `boolean_type`, `string_type`, `value_type<T>`, `object_type<T>`, `object_pointer_type<T>`, `array_type<T,N>`, `sequence_type<T>`, `optional_type<T>`, enum and list item types, `shared_object_type<T>()`, `weak_object_type<T>()` and `resource_index_type<Ref>()`. Ordered/hash maps, owned byte buffers/images, points/lines/rectangles/polygons/colors, discriminated variants, localized strings, nullable owned C strings and title-wide dynamic properties are described in [semantic types](semantic-types.md). Check `tests/types.cpp` for exact examples, including const pointees. Composition retains the child descriptor rather than reconstructing semantics from its native type. A bounded integer in an array is still bounded; an array of typed list indices retains the target list.
 
 Inline reflected objects use the exact native class representation. Indirect object access accepts compatible derived classes via C++ RTTI and checked conversions. The pointer's native storage and the pointed-to object are not conflated. The [implemented polymorphic tree/graph revision](text-format-revision.md) lets LO6RS reconstruct indirect derived objects inline, without replacing actual class layouts with application-level discriminator records. A by-value native member still cannot hold an arbitrary larger derived class; tree ownership/storage selection must respect C++ representation. Mutable reference method parameters require an addressable native value; const references and return references have separate passing metadata. This implementation does not model every possible C++ pointer/reference/cv/array expression or every form of inheritance. For non-object native pointers, `native_pointer_type<T>(pointee_descriptor, nullable)` composes the pointee type, including nested pointers and const pointees. These descriptors do not invent persistent identity or automatically expose raw pointers to JavaScript; a serializable property requires an explicit paired codec. A complete general C++ type algebra is deliberately not claimed.
 

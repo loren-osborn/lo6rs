@@ -77,6 +77,12 @@ public:
     const CProperty* nativeProperty() const noexcept {
         return m_pNative;
     }
+    /// The original reflected declaration, including for a storage override.
+    /// Unlike nativeProperty(), this does not authorize native value access.
+    /// A truly dynamic or unknown field has no original declaration.
+    const CProperty* declaredProperty() const noexcept {
+        return m_pOverrideNative ? m_pOverrideNative : m_pNative;
+    }
     const CUnknownProperty* inferredDefinition() const noexcept {
         return m_pPopulation ? m_pPopulation->find(m_wireName) : nullptr;
     }

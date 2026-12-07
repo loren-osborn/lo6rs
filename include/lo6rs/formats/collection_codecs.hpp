@@ -6,6 +6,8 @@
 #include <lo6rs/formats/value_codecs.hpp>
 #include <array>
 #include <vector>
+#include <variant>
+#include <limits>
 
 namespace lo6rs::serialization {
 template <class T, std::size_t N, class F>
@@ -106,6 +108,64 @@ struct CCodec<std::optional<T>, F> {
         }
         sequence.finish();
         return v;
+    }
+};
+namespace detail {
+// Index-based dispatch works even when alternatives repeat the same C++ type.
+template <std::size_t Count, std::size_t I = 0, class F>
+decltype(auto) visit_variant_index(std::size_t index, F&& action) {
+    if (index == I)
+        return action(std::integral_constant<std::size_t, I>{});
+    if constexpr (I + 1 < Count)
+        return visit_variant_index<Count, I + 1>(index, std::forward<F>(action));
+    else
+        throw std::out_of_range("invalid variant alternative");
+}
+} // namespace detail
+
+/// A discriminated native value uses a two-item sequence: ordinal, payload.
+/// The semantic descriptor uses the same grammar with the selected child CType.
+template <class F, class... T>
+    requires (sizeof...(T) > 0) && (SerializableIn<T, F> && ...) && SerializableIn<std::uint32_t, F>
+struct CCodec<std::variant<T...>, F> {
+    using Storage = std::variant<T...>;
+    static constexpr std::size_t COUNT = sizeof...(T);
+    static_assert(COUNT <= std::numeric_limits<std::uint32_t>::max());
+    static void write(std::ostream& s, const Storage& value, const CContext& c) {
+        if (value.valueless_by_exception() || c.m_maxCollection < 2)
+            throw CError("invalid variant or collection limit exceeded");
+        auto child = c.sequenceElement();
+        detail::sequence_begin<F>(s, 2, c);
+        detail::sequence_item_begin<F>(s, c, 0);
+        CCodec<std::uint32_t, F>::write(s, static_cast<std::uint32_t>(value.index()), child);
+        detail::sequence_item_end<F>(s, c);
+        detail::sequence_item_begin<F>(s, c, 1);
+        std::visit([&](const auto& alternative) {
+            CCodec<std::remove_cvref_t<decltype(alternative)>, F>::write(s, alternative, child);
+        }, value);
+        detail::sequence_item_end<F>(s, c);
+        detail::sequence_end<F>(s, c);
+    }
+    static Storage read(std::istream& s, const CContext& c) {
+        if (c.m_maxCollection < 2)
+            throw CError("variant collection limit exceeded");
+        auto child = c.sequenceElement();
+        auto sequence = detail::sequence_reader<F>(s, 2, c);
+        if (!sequence.next())
+            throw CError("missing variant alternative index");
+        sequence.beginItem();
+        auto index = CCodec<std::uint32_t, F>::read(s, child);
+        sequence.item();
+        if (index >= COUNT || !sequence.next())
+            throw CError("invalid or missing variant alternative");
+        sequence.beginItem();
+        auto value = detail::visit_variant_index<COUNT>(index, [&](auto i) -> Storage {
+            using A = std::variant_alternative_t<i, Storage>;
+            return Storage(std::in_place_index<i>, CCodec<A, F>::read(s, child));
+        });
+        sequence.item();
+        sequence.finish();
+        return value;
     }
 };
 } // namespace lo6rs::serialization

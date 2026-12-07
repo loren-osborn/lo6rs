@@ -7,7 +7,7 @@
 namespace lo6rs {
 /// A persistent ordinary list reference, written by name rather than local index.
 template <class T, class Tag, class Index = CListIndex<Tag>>
-class CListItemType final : public CNativeType<Index> {
+class CListItemType final : public CCapabilityType<CListItemType<T, Tag, Index>, CNativeType<Index>> {
     using List = CList<T, Tag>;
     List& (*m_pAccessor)();
     bool m_bNullable;
@@ -42,37 +42,37 @@ public:
     TypeKind kind() const noexcept override {
         return TypeKind::LIST_ITEM;
     }
-    bool nullable() const noexcept override {
+    bool capNullable() const noexcept {
         return m_bNullable;
     }
-    const CListBase* targetList() const override {
+    const CListBase* capTargetList() const {
         return &m_pAccessor();
     }
-    const CListBase* targetListFor(const memory::any& a) const override {
+    const CListBase* capTargetListFor(const memory::any& a) const {
         return &listFor(memory::any_cast<const Index&>(a));
     }
-    const CListBase* targetList(const serialization::CContext& c) const override {
+    const CListBase* capTargetList(const serialization::CContext& c) const {
         auto owner_ptr = c.catalog<List>();
         if constexpr (!CONTEXTUAL)
             if (owner_ptr)
                 throw serialization::CError("compact list index cannot retain an asset catalog");
         return owner_ptr ? owner_ptr.get() : &m_pAccessor();
     }
-    memory::any listValueLike(std::int32_t id, const memory::any& a) const override {
+    memory::any capListValueLike(std::int32_t id, const memory::any& a) const {
         if constexpr (CONTEXTUAL) {
             const auto& current = memory::any_cast<const Index&>(a);
             Index v{id, current.owner()};
             validate(&v);
             return v;
         } else
-            return listValue(id);
+            return capListValue(id);
     }
-    std::int32_t listIndex(const memory::any& a) const override {
+    std::int32_t capListIndex(const memory::any& a) const {
         auto v = memory::any_cast<Index>(a);
         validate(&v);
         return v.value();
     }
-    memory::any listValue(std::int32_t id) const override {
+    memory::any capListValue(std::int32_t id) const {
         Index v{id};
         validate(&v);
         return v;
@@ -88,7 +88,7 @@ public:
         if (!listFor(index).validId(index.value()))
             throw std::out_of_range("invalid list reference");
     }
-    const void* dereference(const void* p_ptr) const override {
+    const void* capDereference(const void* p_ptr) const {
         validate(p_ptr);
         auto index = *static_cast<const Index*>(p_ptr);
         return index.isNull() ? nullptr : listFor(index).itemAddress(index.value());
@@ -97,7 +97,7 @@ public:
                const serialization::CContext& c) const override {
         validate(p_ptr);
         auto index = *static_cast<const Index*>(p_ptr);
-        if (c.m_pAssetContext && !index.isNull() && &listFor(index) != targetList(c))
+        if (c.m_pAssetContext && !index.isNull() && &listFor(index) != capTargetList(c))
             throw serialization::CError("named list reference belongs to a different asset catalog");
         std::string name;
         if (!index.isNull()) {

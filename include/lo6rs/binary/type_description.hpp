@@ -8,6 +8,7 @@
 #include <lo6rs/cstring.hpp>
 #include <lo6rs/image.hpp>
 #include <lo6rs/bitfield.hpp>
+#include <lo6rs/localization.hpp>
 
 namespace lo6rs::serialization::binary_detail {
 inline std::string class_name(const CClassInfo& cls, const CContext& c) {
@@ -40,6 +41,12 @@ inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f,
         return child("sequence", t.elementType());
     case TypeKind::OPTIONAL:
         return child("optional", t.elementType());
+    case TypeKind::VARIANT: {
+        CBinaryTypeLayout result{"variant", {}, {}};
+        for (std::size_t i = 0; i < t.alternativeCount(); ++i)
+            result.m_children.push_back(nested(t.alternativeType(i)));
+        return result;
+    }
     case TypeKind::ASSOCIATIVE:
         return {"map", {}, {nested(t.keyType()), nested(t.mappedType())}};
     case TypeKind::ENUMERATION: {
@@ -105,6 +112,8 @@ inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f,
     default:
         break;
     }
+    if (n == typeid(localization::CLocalizedString))
+        return {"localized-string", {}, {}};
     if (n == typeid(std::string) || n == typeid(memory::String) || n == typeid(std::pmr::string))
         return {"string", {}, {}};
     if (n == typeid(CString))
