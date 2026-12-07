@@ -1,0 +1,66 @@
+/** @file
+ * @brief Pluggable byte fingerprints for identification and mismatch detection.
+ */
+#pragma once
+#include <lo6rs/formats/contracts.hpp>
+#include <cstdint>
+#include <memory>
+#include <string>
+#include <string_view>
+
+namespace lo6rs::serialization {
+/** A trusted, immutable byte digest implementation. The identity must name
+ * the exact algorithm and digest representation, not merely its C++ type.
+ * A matching digest is evidence, not proof of equality or authentication.
+ */
+class CStreamDigest {
+public:
+    virtual ~CStreamDigest() = default;
+    virtual std::string_view identity() const noexcept = 0;
+    virtual std::string digest(std::string_view bytes) const = 0;
+};
+/// Digest bytes and the algorithm which produced them; contains no source data.
+struct CDigestEvidence {
+    std::string m_algorithm, m_digest;
+};
+enum class DigestVerification { MATCH, MISMATCH, WRONG_ALGORITHM };
+namespace checksum_detail {
+class CCRC32 final : public CStreamDigest {
+public:
+    std::string_view identity() const noexcept override { return "lo6rs.crc32-iso-hdlc.v1"; }
+    std::string digest(std::string_view bytes) const override {
+        std::uint32_t crc = UINT32_MAX;
+        for (const char byte : bytes) {
+            crc ^= static_cast<unsigned char>(byte);
+            for (unsigned bit = 0; bit < 8; ++bit)
+                crc = (crc >> 1) ^ ((crc & 1u) ? UINT32_C(0xedb88320) : 0u);
+        }
+        crc ^= UINT32_MAX;
+        // Fixed network byte order, independent of host endian and char signedness.
+        std::string result(4, '\0');
+        for (std::size_t i = 0; i < result.size(); ++i)
+            result[i] = static_cast<char>((crc >> (8 * (3 - i))) & 0xffu);
+        return result;
+    }
+};
+} // namespace checksum_detail
+/// Provisional CRC-32/ISO-HDLC (four big-endian digest bytes), not a security hash.
+inline std::shared_ptr<const CStreamDigest> crc32_digest() {
+    static const auto instance = std::make_shared<const checksum_detail::CCRC32>();
+    return instance;
+}
+inline CDigestEvidence make_digest_evidence(const CStreamDigest& algorithm, std::string_view bytes) {
+    if (algorithm.identity().empty())
+        throw CError("empty stream digest algorithm identity");
+    return {std::string(algorithm.identity()), algorithm.digest(bytes)};
+}
+/// Check candidate bytes under an explicitly selected algorithm. Does not
+/// obtain the candidate or promote it to an exact knowledge fact.
+inline DigestVerification verify_digest(const CStreamDigest& algorithm, const CDigestEvidence& evidence,
+                                        std::string_view candidate) {
+    if (algorithm.identity().empty() || algorithm.identity() != evidence.m_algorithm)
+        return DigestVerification::WRONG_ALGORITHM;
+    return algorithm.digest(candidate) == evidence.m_digest ? DigestVerification::MATCH
+                                                           : DigestVerification::MISMATCH;
+}
+} // namespace lo6rs::serialization

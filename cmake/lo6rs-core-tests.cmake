@@ -121,6 +121,10 @@ if(lo6rs_testing)
   lo6rs_header_probe(lo6rs_reader_knowledge_tests
     "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/knowledge.cpp"
     "lo6rs/stream/knowledge.hpp" "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n" "")
+  lo6rs_test(lo6rs_knowledge_checksum_tests tests/knowledge_checksums.cpp)
+  lo6rs_header_probe(lo6rs_knowledge_checksum_tests
+    "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/checksums.cpp"
+    "lo6rs/stream/checksums.hpp" "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n" "")
   lo6rs_test(lo6rs_physical_profiles_tests tests/physical_profiles.cpp)
   lo6rs_header_probe(lo6rs_physical_profiles_tests
     "${CMAKE_CURRENT_BINARY_DIR}/serialization-header-tests/physical_profiles.cpp"
