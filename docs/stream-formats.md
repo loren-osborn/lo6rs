@@ -10,7 +10,9 @@ Text grammar are also supported. No `format<CText>()`, `format<CBinary>()` or
 
 Read this guide when selecting a document profile, defining a new encoding,
 or combining existing codecs. For Binary's physical layout and schema rules,
-see [Composed Binary](configured-binary.md).
+see [Composed Binary](configured-binary.md). For recovered design intent and the remaining
+multi-destination, external-dictionary and nested-encoding gaps, see the
+[composable serialization research note](research/composable-serialization-2026-12-06.md).
 
 ## Contents
 
