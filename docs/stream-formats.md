@@ -1191,3 +1191,33 @@ representation transformation where needed. Legacy arbitrary-byte string
 codecs are unchanged. UTF-32, pluggable/stateful character encodings, Unicode
 scalar index adapters, bit-length-counted character payloads, reflected codec
 parameters, and a final Unicode-aware Text grammar remain separate work.
+
+## Configurable fixed-width signed and byte integers
+
+`stream/numeric.hpp` adds signed bit encoding and independently configurable
+physical byte widths. `CBitSignedCodec(5, order)` encodes values -16 through 15
+as two's-complement bit patterns. Its significance order is independent of the
+cursor's physical packing order. It uses the existing structured cursor errors,
+rejects overflow before writing, and skips exactly its fixed bit extent.
+
+`fixed_width_integer(3, StreamByteOrder::BIG_ENDIAN_ORDER)` is an ordinary
+`CStreamIntegerCodec` which encodes three bytes regardless of the requested
+native integer shape. Native widths are still 1, 2, 4 or 8 bytes. For unsigned
+inputs the physical range is 0 through 16777215; for signed inputs it is
+-8388608 through 8388607. For example:
+
+```cpp
+const auto codec_ptr = fixed_width_integer(3, StreamByteOrder::BIG_ENDIAN_ORDER);
+codec_ptr->write(out, 0x123456, {4, StreamSignedness::UNSIGNED_VALUE});
+// Wire bytes: 12 34 56
+```
+
+Widening sign-extends signed values, and both writing and reading reject values
+outside the requested destination width. Returned patterns use the original
+native width, not a sign-extended 64-bit pattern. Invalid write values publish
+no bytes; read errors do not rewind a sequential input stream. Both codecs use
+ordinary C++ instances without generated code. The byte codec composes with
+`framed_integer()` and other existing adapters. Existing default integer
+encodings are unchanged; additional variable-length encodings, arbitrary byte
+permutations, reflected parameters and document-level bit transport are still
+separate work.

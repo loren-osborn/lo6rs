@@ -3111,3 +3111,22 @@ bytes and composed counts. Both committed API reference checks passed without
 regeneration. No default profile or existing byte encoding intentionally
 changed. Full matrix, pinned formatting and fresh API generation remain
 unverified. Stage generated public API pages before external CI.
+
+### Configurable fixed-width numerical encodings (2026-12-07)
+
+Starting from `483bf5e`, the initial test failed compilation on the missing
+numeric header. Strict Clang 17 Debug CMake/CTest rebuilt nine focused suites
+(numeric encoding, Unicode strings, delimiter, framed index, bit cursor, bit
+components, bit frames, Base64 and field continuations); all passed in 0.05
+seconds. The independent numeric header probe compiled. Strict GCC 14.2
+optimized and Clang ASan/UBSan direct builds passed the new numerical suite.
+The tests exercise every signed bit width, both packing and significance orders,
+every starting bit offset, signed extrema and overflow without mutation,
+physical byte widths 1–8, both byte orders, checked widening/narrowing,
+truncated input and Base64 framing. Both committed reference snapshot checks
+passed without regeneration. No existing default encoding was changed. The
+design clarifies that plan preparation is ordinary C++ component resolution and
+validation, not JIT or generated code. Full external CI, pinned formatting,
+fresh Doxygen, arbitrary byte permutations, additional variable-length codecs
+and integrated document bit transport remain outstanding. Regenerate and stage
+public API reference pages before external CI.

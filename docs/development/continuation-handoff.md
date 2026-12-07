@@ -2,7 +2,7 @@
 
 Continue LO6RS (The List Oriented Rich Resource Reflection Retention Revision
 and Reconstruction System for C++). Use the newest owner-supplied Git bundle
-as authoritative; otherwise use `lo6rs-unicode-strings-main.gitbundle`. Verify the
+as authoritative; otherwise use `lo6rs-numeric-encodings-main.gitbundle`. Verify the
 complete bundle, clone `main`, establish exact HEAD and preserve `old_main`
 and all owner commits. Do not replace the bundle with a GitHub snapshot. If
 new CI logs are supplied, restore the strict baseline before implementing
@@ -94,7 +94,7 @@ stage bounded bytes and commit cursor movement only on success. Callback
 semantic effects are not automatically rolled back. Existing byte-only
 boundary validators reject bit-only contracts. No document format bytes or
 reflected profile definitions changed. These are memory-backed components,
-not general stream-backed or compiled document bit execution yet. Strict
+not general stream-backed or document-level bit execution yet. Strict
 Clang 17 CTest passed cursor, component, Base64 and field-continuation suites;
 GCC 14.2 and Clang ASan/UBSan passed the new component suite. See verification
 history for exact scope. Public headers changed: regenerate and stage reference
@@ -110,7 +110,7 @@ all bytes and padding before the callback; skip validates without seeking or
 payload-sized allocation. Failed writes publish nothing before transport
 publication, failed reads do not rewind, and semantic callback effects still
 require their own transactions. This is not an unbounded streaming cursor or
-a compiled document-level bit plan. Strict Clang 17 CTest passed five focused
+document-level bit execution. Strict Clang 17 CTest passed five focused
 suites; strict GCC 14.2 and Clang ASan/UBSan passed the new frame suite. Full
 CI and pinned formatting/Doxygen remain unverified; regenerate and stage API
 pages. Existing default formats remain unchanged.
@@ -140,9 +140,8 @@ indentation framing. See verification history for actual test scope.
 
 Maintain the [rolling serialization checklist](serialization-roadmap.md) and
 include completed versus outstanding items in each incremental user update.
-Next: general numerical encodings (signed bit widths, configurable byte order
-and representative variable-length encodings) and remaining framing as needed
-by concrete layouts. Continue
+Next: representative variable-length integer encodings and remaining framing
+as needed by concrete layouts. Continue
 bit-aware integration; buffered frames are not fully integrated document
 execution. Incrementally extend recursive reflected parameters, information
 dependency contracts, dictionaries, resource maps, multi-destination I/O,
@@ -164,3 +163,22 @@ passed the new suite. General pluggable character encodings, Unicode scalar
 index adapter, UTF-32, character/bit framing, reflected configuration and final
 Unicode Text grammar are still open. See verification history and rolling
 roadmap. Regenerate public reference pages and format before external CI.
+
+## Fixed-width numeric encodings and plan terminology
+
+The owner questioned whether compilation or code generation was intended. Plan
+preparation means validation, reference resolution and construction of ordinary
+C++ components, not source generation or executable compilation. Keep shared
+document-level bit/byte state on the roadmap; do not introduce a JIT, bytecode
+VM or generated code. The design and checklist now explicitly say this.
+
+This increment adds `stream/numeric.hpp`: `CBitSignedCodec` supports signed
+two's-complement bit widths 1–64, both cursor packing directions and both
+value significance orders; `fixed_width_integer()` supports independent
+physical widths 1–8 octets and LE/BE, with checked signed/unsigned conversion
+to and from existing native widths. Both work with existing framing and
+transport components. Existing default encodings are unchanged. Additional
+variable-length encodings, Boolean/float encodings, reflected parameters and
+full document-level integration remain outstanding. See verification history
+for actual test scope. Public API changes require pinned formatting and API
+regeneration before CI.

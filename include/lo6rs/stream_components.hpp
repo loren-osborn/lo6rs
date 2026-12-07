@@ -14,6 +14,8 @@
 #include <lo6rs/stream/sections.hpp>
 #include <lo6rs/stream/strings.hpp>
 #include <lo6rs/stream/integers.hpp>
+#include <lo6rs/stream/numeric.hpp>
+#include <lo6rs/stream/unicode.hpp>
 #include <lo6rs/stream/fields.hpp>
 #include <lo6rs/stream/base64.hpp>
 #include <lo6rs/stream/framed_values.hpp>

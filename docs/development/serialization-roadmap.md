@@ -29,19 +29,23 @@ historical compatibility. Update this checklist at each bounded checkpoint.
 - [x] Strict UTF-8 and UTF-16 LE/BE scalar encodings; counted Unicode strings
   with byte, code-unit and scalar-value counts, separate from legacy raw bytes.
 
+- [x] Signed two's-complement bit widths 1–64; fixed physical integer widths
+  1–8 octets independent of native width, LE/BE, checked widening/narrowing.
+
 ## Outstanding implementation and integration
 
 - [ ] General stream-backed bit transport and document-level mixed bit/byte
-  plan execution. Existing buffered bit building blocks are not this integration.
-- [ ] Broader numerical/Boolean/float encodings, signed bit widths, byte-order
-  generalization and additional variable-length integer codecs as needed.
+  execution through ordinary C++ components sharing transport state. Existing
+  buffered bit building blocks are not this integration. No JIT/code generation.
+- [ ] Additional variable-length integer encodings, generalized Boolean and
+  floating-point representations, and further byte permutations if needed.
 - [ ] Broader/pluggable character encodings, UTF-32 as needed, Unicode scalar
   index adapters, character/bit framing integration and final Unicode Text
   grammar. The initial UTF-8/UTF-16 counted string components are complete.
 - [ ] Additional framing: indentation, multi-byte delimiters and delimiter
   doubling or other escape grammars where concrete formats need them.
 - [ ] Recursively parameterized reflected component configurations, validation,
-  format roundtrips and compilation under a previously selected fixed plan.
+  format roundtrips and plan preparation under a previously selected fixed plan.
 - [ ] Composable information-dependency analysis: requires/provides/derives,
   identifies/verifies, missing knowledge, optional/fidelity and provenance.
 - [ ] Independently configurable dictionary encodings, ordered property layouts,

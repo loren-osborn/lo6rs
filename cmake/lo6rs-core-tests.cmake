@@ -102,6 +102,10 @@ if(lo6rs_testing)
   lo6rs_header_probe(lo6rs_unicode_string_tests
     "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/unicode_strings.cpp"
     "lo6rs/stream/unicode.hpp" "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n" "")
+  lo6rs_test(lo6rs_numeric_encoding_tests tests/numeric_encodings.cpp)
+  lo6rs_header_probe(lo6rs_numeric_encoding_tests
+    "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/numeric_encodings.cpp"
+    "lo6rs/stream/numeric.hpp" "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n" "")
   lo6rs_test(lo6rs_stream_field_contract_tests tests/stream_field_contract.cpp)
   lo6rs_test(lo6rs_base64_payload_tests tests/base64_payload.cpp)
   lo6rs_header_probe(lo6rs_base64_payload_tests

@@ -61,6 +61,13 @@ an executable plan for a *subsequent* operation. Parameterized and recursively
 composed component declarations should use approved typed registry entries;
 never execute arbitrary factories/callbacks from untrusted declarations.
 
+Plan preparation means resolving component references, validating contracts and
+constructing ordinary reusable C++ component instances before an operation.
+It does not imply JIT compilation, generated source, machine code or a virtual
+machine. Document-level mixed bit/byte execution means sharing bit-aware
+transport state among those ordinary components. Existing APIs may use the
+word compile for preparation; runtime code generation is not a design goal.
+
 Historical class versions are an application compatibility decision, not a
 physical format switch. Application callbacks discover signifiers, select
 translations and stage context changes transactionally before dependent class
