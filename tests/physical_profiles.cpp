@@ -220,6 +220,71 @@ void stream_overrides() {
     }();
     check_graph(detached, graph_bytes(detached, a));
 }
+void base64_profiles() {
+    CPhysicalComponentRegistry registry;
+    CPhysicalFixture a, b;
+    a.m_pNext = &b;
+    b.m_pNext = &a;
+    CPhysicalProfile text;
+    text.m_bindings = {{"string.value", "lo6rs.string.base64-quoted.v1"},
+                       {"integer", "lo6rs.integer.base64-le.v1"}};
+    auto text_format = registry.compile(text);
+    const auto bytes = graph_bytes(text_format, a);
+    check(bytes.find("\"d2lyZTtuYW1l\"") != std::string::npos &&
+              bytes.find("\"AQAAAA==\"") != std::string::npos,
+          "Base64 value binding not applied");
+    check_graph(text_format, bytes);
+    const auto declaration = default_stream_text().encodeObject(text);
+    CPhysicalProfile restored;
+    std::istringstream declaration_input(declaration);
+    default_stream_text().readObjectStrict(declaration_input, declaration.size(), restored);
+    check(graph_bytes(registry.compile(restored), a) == bytes,
+          "serialized Base64 profile changed its bindings");
+    auto broken = bytes;
+    broken.at(broken.find("d2lyZTtuYW1l")) = '?';
+    rejects([&] { check_graph(text_format, broken); });
+    auto packed = CPhysicalProfile{};
+    packed.m_base = "lo6rs.packed.v1";
+    packed.m_bindings = {{"field", "lo6rs.field.base64-quoted.v1"}};
+    auto compiled = registry.compile(packed);
+    auto direct = CBinaryConfiguration::packed();
+    direct.m_pFieldComponent = base64_field(quoted_field());
+    const auto packed_bytes = graph_bytes(compiled, a);
+    check(packed_bytes != graph_bytes(CCompiledDocumentFormat(CDocumentConfiguration::packed()), a),
+          "Base64 field binding was ignored");
+    check(packed_bytes == graph_bytes(CCompiledDocumentFormat({direct}), a),
+          "Base64 field declaration differs from direct composition");
+    check_graph(compiled, packed_bytes);
+    // A complete independently configured dictionary Binary document is an
+    // arbitrary payload, not a special case of the Base64 adapter.
+    const auto frame_ptr = base64_field(quoted_field());
+    const auto nested = graph_bytes(default_stream_binary(), a);
+    std::stringstream envelope;
+    frame_ptr->write(envelope, {}, [&](std::ostream& payload) {
+        default_stream_binary().writeGraph(payload, a);
+    });
+    envelope << '!';
+    check(envelope.str().front() == '"', "nested document was not framed as text");
+    frame_ptr->read(envelope, {}, [&](std::istream& payload) {
+        std::string decoded;
+        for (auto ch = payload.rdbuf()->sbumpc(); ch != EOF; ch = payload.rdbuf()->sbumpc())
+            decoded.push_back(static_cast<char>(ch));
+        check(decoded == nested, "Base64 changed nested Binary representation");
+        check_graph(default_stream_binary(), decoded);
+    });
+    check(envelope.get() == '!', "nested document crossed its physical boundary");
+    // The outer frame does not change the nested document's schema or session.
+    std::stringstream nested_read;
+    frame_ptr->write(nested_read, {}, [&](std::ostream& payload) {
+        default_stream_binary().writeGraph(payload, a);
+    });
+    frame_ptr->read(nested_read, {}, [&](std::istream& payload) {
+        auto graph = default_stream_binary().readGraphStrict(payload);
+        const auto& root = dynamic_cast<const CPhysicalFixture&>(graph.root());
+        check(root.m_pNext && root.m_pNext->m_pNext == &root,
+              "nested Binary graph identity was lost");
+    });
+}
 void invalid() {
     CPhysicalComponentRegistry registry;
     rejects([&] {
@@ -286,6 +351,7 @@ int main() try {
     transport();
     sections();
     stream_overrides();
+    base64_profiles();
     invalid();
     std::cout << "physical profiles PASS\n";
     return 0;

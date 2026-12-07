@@ -20,6 +20,22 @@ class CStreamFieldCodec {
 public:
     virtual ~CStreamFieldCodec() = default;
     virtual StreamRepresentation representation() const noexcept = 0;
+    /// Representation of the complete framed payload. Ordinary framing cannot
+    /// make arbitrary binary bytes text-compatible; transforming frames may
+    /// override this to describe the representation they actually expose.
+    virtual StreamRepresentation
+    payloadRepresentation(StreamRepresentation payload) const noexcept {
+        return representation() == StreamRepresentation::TEXT_COMPATIBLE &&
+                       payload == StreamRepresentation::TEXT_COMPATIBLE
+                   ? StreamRepresentation::TEXT_COMPATIBLE
+                   : StreamRepresentation::BINARY_ONLY;
+    }
+    /// Staging budget sufficient for a decoded payload of at most this size.
+    /// Transforming frames account for expansion; framing metadata is excluded.
+    /// Saturate at the maximum size_t when the bound cannot be represented.
+    virtual std::size_t payloadByteBudget(std::size_t decoded_limit) const noexcept {
+        return decoded_limit;
+    }
     virtual StreamFieldSkipping skipping() const noexcept = 0;
     // Existing third-party framing components retain their former contract.
     virtual CStreamBoundary boundaryContract() const noexcept {

@@ -12,6 +12,7 @@
 #include <lo6rs/stream/strings.hpp>
 #include <lo6rs/stream/integers.hpp>
 #include <lo6rs/stream/fields.hpp>
+#include <lo6rs/stream/base64.hpp>
 #include <lo6rs/stream/framed_values.hpp>
 #include <lo6rs/stream/graph_envelopes.hpp>
 #include <lo6rs/stream/values.hpp>

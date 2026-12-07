@@ -3,6 +3,8 @@
  */
 #pragma once
 #include <lo6rs/configured_stream.hpp>
+#include <lo6rs/stream/base64.hpp>
+#include <lo6rs/stream/framed_values.hpp>
 #include <lo6rs/serialization.hpp>
 #include <lo6rs/reflection/macros.hpp>
 
@@ -193,6 +195,10 @@ public:
         insert("lo6rs.field.length32.v1", length_framed_field(little_endian_index32()));
         insert("lo6rs.field.length-varuint.v1", length_framed_field(varuint_index()));
         insert("lo6rs.field.quoted.v1", quoted_field());
+        const auto base64_ptr = base64_field(quoted_field());
+        insert("lo6rs.field.base64-quoted.v1", base64_ptr);
+        insert("lo6rs.integer.base64-le.v1", framed_integer(little_endian_integer(), base64_ptr));
+        insert("lo6rs.string.base64-quoted.v1", framed_string(base64_ptr));
         insert("lo6rs.collection.counted32.v1", counted_collection(little_endian_index32()));
         insert("lo6rs.collection.counted-varuint.v1", counted_collection(varuint_index()));
         insert("lo6rs.collection.text.v1", text_collection());

@@ -16,9 +16,9 @@ public:
         : m_pFrame(std::move(frame_ptr)) {
         require_payload_frame(m_pFrame);
     }
-    // Arbitrary string bytes are not guaranteed to be text, even with a textual prefix.
+    // Raw string bytes require a transforming frame to guarantee text compatibility.
     StreamRepresentation representation() const noexcept override {
-        return StreamRepresentation::BINARY_ONLY;
+        return m_pFrame->payloadRepresentation(StreamRepresentation::BINARY_ONLY);
     }
     CStreamBoundary boundaryContract() const noexcept override {
         return m_pFrame->boundaryContract();
@@ -26,8 +26,9 @@ public:
     void write(std::ostream& out, std::string_view v, const CContext& c,
                const CStreamStringServices&) const override {
         auto limit = c;
-        limit.m_maxGraphBytes = std::min(c.m_maxGraphBytes, c.m_maxString);
-        if (v.size() > limit.m_maxGraphBytes)
+        limit.m_maxGraphBytes =
+            std::min(c.m_maxGraphBytes, m_pFrame->payloadByteBudget(c.m_maxString));
+        if (v.size() > std::min(c.m_maxGraphBytes, c.m_maxString))
             throw CError("stream string limit exceeded");
         write_framed_value(*m_pFrame, out, limit,
                            [&](std::ostream& payload) { detail::literal(payload, v); });
@@ -35,11 +36,13 @@ public:
     std::string read(std::istream& in, const CContext& c,
                      const CStreamStringServices&) const override {
         auto limit = c;
-        limit.m_maxGraphBytes = std::min(c.m_maxGraphBytes, c.m_maxString);
+        limit.m_maxGraphBytes =
+            std::min(c.m_maxGraphBytes, m_pFrame->payloadByteBudget(c.m_maxString));
+        const auto decoded_limit = std::min(c.m_maxGraphBytes, c.m_maxString);
         std::string v;
         read_framed_value(*m_pFrame, in, limit, [&](std::istream& payload) {
             for (auto b = payload.rdbuf()->sbumpc(); b != EOF; b = payload.rdbuf()->sbumpc()) {
-                if (v.size() >= limit.m_maxGraphBytes)
+                if (v.size() >= decoded_limit)
                     throw CError("stream string limit exceeded");
                 v.push_back(static_cast<char>(b));
             }
@@ -69,10 +72,7 @@ public:
             throw CError("missing inner integer boundary");
     }
     StreamRepresentation representation() const noexcept override {
-        return m_pInner->representation() == StreamRepresentation::TEXT_COMPATIBLE &&
-                       m_pFrame->representation() == StreamRepresentation::TEXT_COMPATIBLE
-                   ? StreamRepresentation::TEXT_COMPATIBLE
-                   : StreamRepresentation::BINARY_ONLY;
+        return m_pFrame->payloadRepresentation(m_pInner->representation());
     }
     CStreamBoundary boundaryContract() const noexcept override {
         return m_pFrame->boundaryContract();

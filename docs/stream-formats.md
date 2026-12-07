@@ -227,7 +227,7 @@ these interfaces without modifying LO6RS or adding an enum case.
 | `CStreamStringCodec` | Paired semantic string reader/writer | `quoted_string`, `terminated_string`, `length_prefixed_string`, `dictionary_string`, `hex_text_string` |
 | `CStreamIntegerCodec` | Integral storage of explicit width and signedness | `decimal_integer`, `delimited_decimal_integer`, `little_endian_integer`, `zigzag_integer` |
 | `CStreamIndexCodec` | Self-delimiting nonnegative index or count | `little_endian_index32`, `network_index32`, `varuint_index`, `decimal_index` (semicolon terminated) |
-| `CStreamFieldCodec` | Reusable payload boundary, exactly-once continuation and optional skipping | `positional_field`, `length_framed_field`, `fixed_byte_field`, `terminator_field`, `escaped_terminator_field`, `quoted_field` |
+| `CStreamFieldCodec` | Reusable payload boundary, exactly-once continuation and optional skipping | `positional_field`, `length_framed_field`, `fixed_byte_field`, `terminator_field`, `escaped_terminator_field`, `quoted_field`, `base64_field` |
 | `CStreamCollectionCodec` | Opening, cardinality or end-marker probe, item boundaries, closing | `counted_collection`, `marked_collection`, `text_collection` |
 | `CStreamGraphEnvelopeCodec` | Physical root-first graph record layout | `table_graph_envelope`, `framed_graph_envelope` |
 | `CStreamSectionComponent` | Immutable section configuration and session-state factory | Consumer-defined sections, e.g. a separate dictionary |
@@ -235,7 +235,7 @@ these interfaces without modifying LO6RS or adding an enum case.
 | `CStreamDictionary<Key, Hash, Equal>` | Encounter-ordered key-to-index assignment independent of storage | Built-in string and class indices, consumer-defined indices |
 | `CStreamSectionPlan` | Physical order plus checked read dependency ordering and reverse finalization | Built-in and consumer-defined Binary sections |
 
-`StreamRepresentation::TEXT_COMPATIBLE` and `binary_only` describe the exposed
+`StreamRepresentation::TEXT_COMPATIBLE` and `StreamRepresentation::BINARY_ONLY` describe the exposed
 representation, not the semantic value. A binary document may use either.
 A textual document rejects a binary-only component at its boundary. A
 `hex_text_string` adapter exposes quoted text even when its child writes bytes;
@@ -263,6 +263,7 @@ profiles often use several component families together.
 | `integers.hpp` | Width- and signedness-aware integer codecs |
 | `collections.hpp` | Counted, marked and Text collection boundaries |
 | `fields.hpp` | Payload framing and skipping |
+| `base64.hpp` | General bounded binary-to-text payload adaptation |
 | `framed_values.hpp` | Reuse payload frames for strings and integers |
 | `graph_envelopes.hpp` | Root-first graph record layout |
 | `values.hpp` | Compile value bindings and dispatch through a per-document session |
@@ -340,7 +341,8 @@ These declarations are trusted contracts, not proof of arbitrary code's behavior
 
 `CStreamFieldCodec` is a general payload-framing interface, despite its name.
 `framed_string(frame)` carries arbitrary raw string bytes; its output is
-conservatively binary-only. `framed_integer(codec, frame, limit)` wraps an
+binary-only unless the frame transforms those bytes into a text-compatible
+representation. `framed_integer(codec, frame, limit)` wraps an
 integer encoding in a bounded region, allowing a grammar-delimited decimal
 number to terminate at that region's EOF. Its default encoded-payload limit is
 4096 bytes (independent of the outer document byte limit). The adapter requires
@@ -355,6 +357,62 @@ and escape byte. Unknown escapes and truncation fail. `quoted_field` uses the
 existing Text quotation rules, not a new escape grammar. Nested brace parsing
 and strict UTF-8 validation are not implemented by these frames. Context limits
 decoded payload bytes; document bounds additionally limit physical bytes.
+
+#### General binary-to-text adaptation
+
+`base64_field(outer_frame)` wraps a synchronous payload continuation, not a
+particular semantic type. It emits the standard RFC 4648 alphabet with
+mandatory canonical padding where necessary, no line wrapping, and no
+whitespace inside the encoded payload. The enclosing frame determines its
+physical boundary. A quoted or decimal-length outer frame is text-compatible;
+a binary length prefix is still binary-only even though its content is ASCII.
+For example:
+
+```cpp
+const auto frame_ptr = base64_field(quoted_field());
+const auto number_ptr = framed_integer(little_endian_integer(), frame_ptr);
+const auto string_ptr = framed_string(frame_ptr);
+// The uint32_t value 123456 becomes "QOIBAA==" (including the quotes).
+```
+
+The same field can enclose a binary collection, dictionary or entire nested
+document. Supply the inner serializer/decoder as the continuation. A nested
+compiled document uses an independent representation session: the adapter
+neither inherits nor merges graph identities, class definitions or dictionary
+services automatically. For instance, for an application object `root`:
+
+```cpp
+frame_ptr->write(out, context, [&](std::ostream& payload) {
+    default_stream_binary().writeGraph(payload, root);
+});
+frame_ptr->read(in, context, [&](std::istream& payload) {
+    auto nested_graph = default_stream_binary().readGraphStrict(payload);
+    // Use or retain the reconstructed graph here.
+});
+```
+
+The enclosing frame must provide an independent skippable boundary. A read
+validates the complete Base64 alphabet, length, padding and unused bits before
+calling the decoded payload reader; the reader must consume the entire
+payload. `skip` validates the encoded data without invoking a semantic reader.
+A writer stages its raw bytes before handing the encoded data to the outer
+frame, so a failed raw continuation publishes no partial field. This does not
+make a failing destination stream transactional.
+
+The `CStreamFieldCodec::payloadRepresentation` contract distinguishes ordinary
+framing from transformation. Its default combines the frame and child
+capabilities conservatively. `payloadByteBudget` describes the staging budget
+required by a decoded size bound, excluding ordinary framing overhead; the
+Base64 implementation accounts for four bytes per three raw bytes, including
+padding, and delegates to the outer frame for recursive composition. The
+caller still enforces `m_maxGraphBytes` as the upper physical/staging bound.
+`framed_string` also enforces `m_maxString` on decoded bytes independently;
+expansion no longer incorrectly counts toward the semantic string limit.
+These two default virtual methods preserve the ordinary framing behavior of
+existing consumer-defined components. Transforming components must declare
+appropriate guarantees and budgets. Buffering is bounded, not streaming in
+constant memory; large sections may require a later streaming adapter.
+
 
 This executable documentation example uses one frame for strings, integers,
 and skipping a value without knowing its semantic type.
@@ -638,13 +696,22 @@ suffixes; concatenate a prefix and suffix to form a full component ID.
 
 | Binding slots | ID prefix | Built-in suffixes |
 | --- | --- | --- |
-| `string`, `string.value`, `string.class`, `string.schema`, `string.enum`, `string.resource` | `lo6rs.string.` | `quoted.v1`, `terminated.v1`, `dictionary.v1`, `length32.v1`, `length-varuint.v1`, `hex-quoted.v1` |
-| `integer` | `lo6rs.integer.` | `decimal.v1`, `delimited-decimal.v1`, `fixed-le.v1`, `zigzag.v1` |
+| `string`, `string.value`, `string.class`, `string.schema`, `string.enum`, `string.resource` | `lo6rs.string.` | `quoted.v1`, `terminated.v1`, `dictionary.v1`, `length32.v1`, `length-varuint.v1`, `hex-quoted.v1`, `base64-quoted.v1` |
+| `integer` | `lo6rs.integer.` | `decimal.v1`, `delimited-decimal.v1`, `fixed-le.v1`, `zigzag.v1`, `base64-le.v1` |
 | `index`, `count` | `lo6rs.index.` | `fixed32.v1`, `varuint.v1`, `network32.v1`, `decimal.v1` |
-| `field` | `lo6rs.field.` | `positional.v1`, `length32.v1`, `length-varuint.v1`, `quoted.v1` |
+| `field` | `lo6rs.field.` | `positional.v1`, `length32.v1`, `length-varuint.v1`, `quoted.v1`, `base64-quoted.v1` |
 | `collection` | `lo6rs.collection.` | `counted32.v1`, `counted-varuint.v1`, `text.v1`, `compact-text.v1` |
 | `graph` | `lo6rs.graph.` | `table.v1`, `framed-varuint.v1` |
 | `header` | `lo6rs.header.` | `binary.v1` |
+
+The Base64 IDs select fixed preconfigured components: a quoted outer field,
+a raw string carried in that field, or a width-aware little-endian integer
+carried in that field (the existing framed-integer 4096-byte staging limit).
+They do not change the defaults. A Text profile may bind `string.value` to
+`lo6rs.string.base64-quoted.v1` and `integer` to `lo6rs.integer.base64-le.v1`.
+Arbitrary recursive composition can be built in C++ and registered under an
+application-owned stable ID; general nested declarative configuration is
+still future work.
 
 Registration is explicit and typed by component interface. Application IDs use
 ASCII letters, digits, periods, hyphens and underscores and must not use the

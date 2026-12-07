@@ -161,3 +161,15 @@ make Base64, external dictionaries or a hash implementation mandatory for all
 profiles. No historical Velocity/Zax compatibility has been established by
 this audit. The next implementation checkpoint remains a small, test-driven,
 independently verified change.
+
+### Implementation follow-up: general payload adaptation
+
+The first Base64 milestone now has a concrete bounded field adapter in
+`stream/base64.hpp`, documented in the [stream format guide](../stream-formats.md#general-binary-to-text-adaptation).
+It composes with an independently selected outer frame, reuses the existing
+string and integer adapters, and can wrap a complete dictionary Binary
+document without altering its bytes or graph identity. Built-in physical
+component IDs select quoted Base64 field, raw string and little-endian
+integer configurations. No default format changes. General declarative
+composition, separately encoded dictionary contents, external destinations
+and shared dictionary integrity remain subsequent increments.

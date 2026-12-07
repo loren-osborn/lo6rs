@@ -2915,3 +2915,30 @@ An advisory Clang 17 `-Weverything -Wno-error -fsyntax-only` probe of the
 ILCPL smoke translation unit succeeded with 2,209 warnings, mostly older
 C++ compatibility diagnostics. Signedness and switch warnings warrant a
 separate audit; no permanent warning-policy change was made for this probe.
+
+### General Base64 payload adaptation
+
+Starting from `1cf7460`, added bounded canonical padded Base64 field
+adaptation over independently selected framing, representation and staging
+budget contracts for transformed payloads, and stable preconfigured physical
+profile IDs. Tests were introduced before the implementation; the initial
+missing adapter and the later semantic string budget regression were both
+observed failing before correction. Existing default wire formats are
+unchanged. The tests cover RFC 4648 vectors, every byte value, malformed and
+noncanonical padding, byte limits, complete consumption, independent skipping,
+recursive transformation, invalid consumer continuations, configured Text
+and packed Binary profile composition, and an independently serialized nested
+dictionary Binary graph with shared identity. The test-and-documentation
+changes do not qualify historical asset compatibility or external dictionary
+transport.
+
+Linux Clang 17 with the strict CMake policy passed the Base64 payload,
+physical-profile and stream-field continuation suites, including standalone
+header probes (three CTest entries, 0.03 seconds combined). Linux GCC 14.2
+with the strict control-flow warnings passed the Base64 payload and final
+physical-profile suites and an independent Base64 header compilation probe.
+The Base64 payload suite also passed Clang ASan/UBSan. All 32 documentation
+converter and reference-check utility tests passed. These are focused local
+checks, not the full CI matrix. The pinned clang-format and Doxygen tools
+were unavailable, and generated API pages require regeneration and staging.
+The preceding external CI run was pending at the start of the increment.
