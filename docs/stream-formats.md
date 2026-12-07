@@ -1221,3 +1221,33 @@ ordinary C++ instances without generated code. The byte codec composes with
 encodings are unchanged; additional variable-length encodings, arbitrary byte
 permutations, reflected parameters and document-level bit transport are still
 separate work.
+
+## Canonical variable-length integers and Unicode indices
+
+`stream/variable_integers.hpp` provides `base128_integer(order)` and
+`base128_index(order)`. Both encode seven payload bits per octet with the
+high bit marking continuation. `StreamByteOrder` selects the significance
+order of the seven-bit groups (not their internal bit order). For example,
+624485 encodes as `E5 8E 26` in little-endian group order and `A6 8E 65` in
+big-endian group order. Signed native shapes use ZigZag; the little-endian
+encoding agrees with the existing Wire integer encoding. The new index
+codec retains the existing unsigned 32-bit index range. Both reject
+nonminimal representations, truncation and overflow. A read consumes no
+more octets than the native width requires in base 128, but does not rewind
+on failure. Existing default codecs are unchanged.
+
+`unicode_scalar_index(encoding)` treats the integer as a Unicode scalar
+value directly, reusing the strict UTF-8 or UTF-16 LE/BE encoder and decoder.
+For instance, `0x1F600` encodes as `F0 9F 98 80` in UTF-8. This codec has
+an intrinsic boundary but is binary-only: arbitrary scalars include control
+characters. Surrogates and values above `0x10FFFF` are not representable;
+there is no dense remapping, and a length or index falling in those ranges
+must be rejected. This is an optional specialized numerical representation,
+not a replacement for the general count codec.
+
+Both index factories compose with existing framing. For example,
+`length_prefixed_string(framed_index(unicode_scalar_index(
+StreamCharacterEncoding::UTF8), base64_field(quoted_field())))` writes
+`"BQ=="Hello` for `Hello`. The raw string payload remains arbitrary bytes.
+These factories are ordinary C++ components; recursive reflected parameters
+and document-level bit transport are still separate work.

@@ -2,7 +2,7 @@
 
 Continue LO6RS (The List Oriented Rich Resource Reflection Retention Revision
 and Reconstruction System for C++). Use the newest owner-supplied Git bundle
-as authoritative; otherwise use `lo6rs-numeric-encodings-main.gitbundle`. Verify the
+as authoritative; otherwise use `lo6rs-variable-integers-main.gitbundle`. Verify the
 complete bundle, clone `main`, establish exact HEAD and preserve `old_main`
 and all owner commits. Do not replace the bundle with a GitHub snapshot. If
 new CI logs are supplied, restore the strict baseline before implementing
@@ -140,8 +140,8 @@ indentation framing. See verification history for actual test scope.
 
 Maintain the [rolling serialization checklist](serialization-roadmap.md) and
 include completed versus outstanding items in each incremental user update.
-Next: representative variable-length integer encodings and remaining framing
-as needed by concrete layouts. Continue
+Next: reflected component parameters and recursive composition; remaining
+primitive encodings and framing as needed by concrete layouts. Continue
 bit-aware integration; buffered frames are not fully integrated document
 execution. Incrementally extend recursive reflected parameters, information
 dependency contracts, dictionaries, resource maps, multi-destination I/O,
@@ -182,3 +182,26 @@ variable-length encodings, Boolean/float encodings, reflected parameters and
 full document-level integration remain outstanding. See verification history
 for actual test scope. Public API changes require pinned formatting and API
 regeneration before CI.
+
+
+## Variable-length integer checkpoint
+
+`stream/variable_integers.hpp` adds canonical base-128 integers in both
+significance group orders (signed ZigZag, unsigned direct), 32-bit index
+variants and direct Unicode scalar indices in UTF-8/UTF-16 LE/BE. LE agrees
+with the existing Wire integer representation; no default format is changed.
+Unicode indices have a sparse domain (surrogates and >0x10ffff rejected) and
+are binary-only despite being Unicode encodings. They compose with existing
+framed indices, Base64 and counted strings. Reads are bounded by the maximum
+native-width group count or four Unicode octets; failures do not rewind.
+See verification history for tested scope and outstanding external CI.
+
+Next: prioritize recursively configurable reflected component parameters over
+additional primitive codecs. Read the actual `physical_profiles.hpp`, registry,
+plan preparation and portable schema code before choosing a small TDD slice.
+A useful initial acceptance target is a reflected parameterized index or frame
+that resolves to existing ordinary C++ components, preserves legacy named
+components and rejects invalid/missing parameters without changing an active
+plan. Do not introduce JIT/code generation or require arbitrary nested
+configuration in a single increment. Preserve the complete roadmap and
+remaining transport, reader knowledge, schema and Wire protocol tasks.

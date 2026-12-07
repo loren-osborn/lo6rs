@@ -31,20 +31,23 @@ historical compatibility. Update this checklist at each bounded checkpoint.
 
 - [x] Signed two's-complement bit widths 1–64; fixed physical integer widths
   1–8 octets independent of native width, LE/BE, checked widening/narrowing.
+- [x] Representative variable-length integer codecs: canonical base-128 in
+  both group orders, signed ZigZag, 32-bit count/index variants, and direct
+  Unicode scalar indices using strict UTF-8/UTF-16.
 
 ## Outstanding implementation and integration
 
 - [ ] General stream-backed bit transport and document-level mixed bit/byte
   execution through ordinary C++ components sharing transport state. Existing
   buffered bit building blocks are not this integration. No JIT/code generation.
-- [ ] Additional variable-length integer encodings, generalized Boolean and
-  floating-point representations, and further byte permutations if needed.
-- [ ] Broader/pluggable character encodings, UTF-32 as needed, Unicode scalar
-  index adapters, character/bit framing integration and final Unicode Text
+- [ ] Generalized Boolean and floating-point representations, and further
+  variable-length encodings or byte permutations as concrete layouts require.
+- [ ] Broader/pluggable character encodings, UTF-32 as needed,
+  character/bit framing integration and final Unicode Text
   grammar. The initial UTF-8/UTF-16 counted string components are complete.
 - [ ] Additional framing: indentation, multi-byte delimiters and delimiter
   doubling or other escape grammars where concrete formats need them.
-- [ ] Recursively parameterized reflected component configurations, validation,
+- [ ] **Next:** Recursively parameterized reflected component configurations, validation,
   format roundtrips and plan preparation under a previously selected fixed plan.
 - [ ] Composable information-dependency analysis: requires/provides/derives,
   identifies/verifies, missing knowledge, optional/fidelity and provenance.

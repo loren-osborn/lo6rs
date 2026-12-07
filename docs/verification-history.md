@@ -3130,3 +3130,21 @@ validation, not JIT or generated code. Full external CI, pinned formatting,
 fresh Doxygen, arbitrary byte permutations, additional variable-length codecs
 and integrated document bit transport remain outstanding. Regenerate and stage
 public API reference pages before external CI.
+
+### Canonical variable-length integer encodings (2026-12-07)
+
+Starting from `2c67420`, the new test initially failed to compile because the
+variable-integer header did not exist. Strict Clang 17 Debug CMake/CTest built
+and passed ten focused suites, including the new standalone header probe,
+in 0.06 seconds of test runtime. Strict optimized GCC and Clang ASan/UBSan
+also passed the final variable-integer suite. Golden fixtures cover both
+base-128 group orders, signed ZigZag and compatibility with legacy LE Wire
+integer bytes. Tests exercise native widths, group transitions through bit
+63, signed extrema, overflow, truncation, nonminimal encodings, following
+field boundaries, Unicode scalar range holes, invalid UTF-8/UTF-16, and
+composition with quoted Base64 and counted strings. Both committed API
+reference snapshot checks passed without regeneration. No default format
+changed. Full matrix, pinned formatting and fresh Doxygen remain unverified;
+regenerate and stage the public API pages before external CI. Next prioritize
+reflected parameterized component preparation rather than more primitive
+codecs.
