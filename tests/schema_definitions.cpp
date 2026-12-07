@@ -164,11 +164,88 @@ void schema_round_trip() {
     malformed = loaded;
     malformed.m_classes.at(0).m_human = "Schema Class";
     rejects([&] { install_runtime_schema(malformed, rejected, codecs, bases); });
+    // A file header can introduce a schema before its dependent payload.
+    // Test a caught failure first: an enclosing successful read must not
+    // accidentally publish the first class of a rejected schema batch.
+    auto bad_batch = loaded;
+    bad_batch.m_classes.at(1).m_properties.at(0).m_type.m_kind = "unknown.codec";
     std::istringstream outer;
     read_asset_document(outer, rejected, [&](std::istream&, const CContext& active) {
-        rejects([&] { install_runtime_schema(loaded, active, codecs, bases); });
+        rejects([&] { install_runtime_schema(bad_batch, active, codecs, bases); });
+        check(active.contextualClasses().empty(), "partial nested schema became visible");
     });
     check(rejected.m_pAssetContext->classes().empty(), "nested schema failure leaked state");
+
+    const auto payload = object_stream.str();
+    const std::string document = "2" + bytes + payload;
+    CContext from_header;
+    from_header.m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::STRICT,
+                                                                    CompatibilityMode::TRANSLATED);
+    auto read_header = [&](std::istream& in, const CContext& active) {
+        check(in.get() == '2', "invalid header version");
+        active.transitionCompatibility(CompatibilityMode::TRANSLATED);
+        CSchemaDocument header_schema;
+        binary.readObject(in, bytes.size(), header_schema, active);
+        // Copies made before installation must see the complete batch too.
+        const auto earlier = active;
+        install_runtime_schema(header_schema, active, codecs, bases);
+        check(earlier.contextualClasses().size() == 2, "active context copy lost schema batch");
+        check(from_header.m_pAssetContext->classes().empty(), "schema published before outer commit");
+        check(from_header.m_pAssetContext->mode() == CompatibilityMode::STRICT, "mode published prematurely");
+        rejects([&] { install_runtime_schema(header_schema, active, codecs, bases); });
+        check(earlier.contextualClasses().size() == 2, "failed second batch damaged first batch");
+        return read_tree(in, text, earlier);
+    };
+    std::istringstream truncated(document.substr(0, document.size() - 2));
+    rejects([&] { read_asset_document(truncated, from_header, read_header); });
+    check(from_header.m_pAssetContext->classes().empty() &&
+          from_header.m_pAssetContext->mode() == CompatibilityMode::STRICT,
+          "failed payload published header schema or mode");
+    std::istringstream complete(document);
+    auto header_object_ptr = read_asset_document(complete, from_header, read_header);
+    check(from_header.m_pAssetContext->classes().size() == 2 &&
+          from_header.m_pAssetContext->mode() == CompatibilityMode::TRANSLATED,
+          "successful header and payload did not commit together");
+    const auto& header_class = *from_header.m_pAssetContext->classes().at(1);
+    check(&header_object_ptr->classInfo() == &header_class &&
+          header_class.property("scale").get<double>(*header_object_ptr) == 2.5,
+          "header schema did not drive actual payload reconstruction");
+    // A read-start policy may install the same declarations without starting
+    // another outer transaction or recursively invoking the prepare callback.
+    auto prepared = environment();
+    int prepare_calls = 0;
+    prepared.m_prepareAssetRead = [&](const CContext& active) {
+        ++prepare_calls;
+        install_runtime_schema(loaded, active, codecs, bases);
+    };
+    std::istringstream prepared_input(payload);
+    auto prepared_ptr = read_tree(prepared_input, text, prepared);
+    check(prepare_calls == 1 && prepared.m_pAssetContext->classes().size() == 2 &&
+          &prepared_ptr->classInfo() == prepared.m_pAssetContext->classes().back().get(),
+          "schema installation during preparation failed");
+
+    // A later failed batch must preserve unrelated previously staged classes.
+    auto existing = environment();
+    std::istringstream existing_input;
+    read_asset_document(existing_input, existing, [&](std::istream&, const CContext& active) {
+        auto unrelated_ptr = std::make_unique<CRuntimeDefinedClass>(
+            CName{"Unrelated", "Unrelated"}, &CBase::staticClassInfo());
+        const auto& unrelated = active.addCompatibilityClass(std::move(unrelated_ptr), factory());
+        auto copy = active;
+        rejects([&] { install_runtime_schema(bad_batch, active, codecs, bases); });
+        check(copy.contextualClasses().size() == 1 && copy.contextualClasses().front().get() == &unrelated,
+              "failed batch discarded unrelated staged definitions");
+        install_runtime_schema(loaded, active, codecs, bases);
+        check(copy.contextualClasses().size() == 3 && copy.contextualClasses().front().get() == &unrelated,
+              "successful batch replaced unrelated staged definitions");
+    });
+    check(existing.m_pAssetContext->classes().size() == 3, "unrelated class not committed");
+    std::istringstream frozen_input;
+    read_asset_document(frozen_input, frozen, [&](std::istream&, const CContext& active) {
+        rejects([&] { install_runtime_schema(loaded, active, codecs, bases); });
+    });
+    check(frozen.m_pAssetContext->classes().empty(), "nested install bypassed frozen policy");
+
     malformed = loaded;
     malformed.m_classes.at(0).m_properties.at(1).m_type.m_arguments.at(1) = std::uint64_t{0};
     rejects([&] { install_runtime_schema(malformed, rejected, codecs, bases); });

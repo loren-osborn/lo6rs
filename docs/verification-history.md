@@ -2702,3 +2702,28 @@ schema installation, general compound schema inference and historical CFrame
 codecs remain outstanding. Further self-reflection should follow the
 [configurable serialization milestone](stream-formats.md#next-configurable-serialization-milestone)
 and representative historical asset requirements.
+
+## Header-driven schema installation savepoint
+
+Recovered `4e5d5a2` on main. The new header/payload regression compiled and
+failed before implementation because schema installation rejected an active
+asset transaction. It now passes with a private class-only savepoint that
+preserves the enclosing state and publishes the completed inventory only into
+the active read. Tests cover a caught failure in the second class, duplicate
+batch rejection, existing staged class identity, context-copy visibility,
+read-start callback installation without recursion, nested frozen rejection,
+and a version byte followed by a configured Binary schema and Text tree.
+A truncated tree rolls back both the staged definitions and the version-selected
+compatibility mode; a successful tree uses the new definitions and commits both.
+
+Clang Debug strict-warning CMake build: all six selected CTest suites passed
+(schema definitions, asset context, asset catalogs, contextual overrides,
+stream profiles, stream field contract). The expanded schema regression also
+compiled and passed independently under GCC with `-Wall -Wextra -Wpedantic
+-Werror`. Public type naming and style synchronization guards passed. Existing
+wire encodings and ILCPL are unchanged. Full external CI, SDKs, sanitizers,
+pinned clang-format and generated Doxygen reference remain unqualified here.
+The next milestone is the configurable physical serialization plan, including
+stable component identities and declarative header/version selection. See
+[header schema integration](schema-definitions.md#installing-a-schema-from-a-document-header)
+and [stream formats](stream-formats.md#next-configurable-serialization-milestone).

@@ -158,11 +158,17 @@ schema export only, not during normal CType capability or property dispatch.
 
 - The target must have a mutable translated or permissive asset context. The
   ordinary strict policy and frozen snapshots cannot publish new definitions.
-- All records are installed in a single independent asset read transaction.
-  Failure in the last record leaves the original context as it was. A nested
-  install is rejected rather than silently allowing a partially installed
-  batch to commit if its caller catches an exception. Integration into a larger
-  versioned document transaction will need a staged schema-batch savepoint.
+- All records are installed in one class-only savepoint. The installer builds
+  a private inventory retaining existing definitions; a failure in the last
+  record does not expose the first record to the surrounding read, even when
+  the caller catches the exception. A successful batch replaces only the
+  working class inventory, preserving other staged mode, profile, catalog and
+  observation state. Copies of the active `CContext` see the complete new
+  inventory. Outside an asset read, installation owns the transaction; inside
+  one, it joins that transaction. Nothing reaches the long-lived asset context
+  until the outermost operation succeeds. A later payload error rolls back
+  the schema together with any header-selected compatibility mode. A local
+  parent must still precede its child in the same schema batch.
 - The native base allowlist supplies trusted bridge factories. Child records
   inherit their native ancestor's approved factory. Existing class publication
   and runtime slot validation rules remain in force. A consumer-provided
@@ -184,6 +190,47 @@ schema export only, not during normal CType capability or property dispatch.
   behavior as other context-local definitions. Native instances retain their
   class descriptors after the context owner is released. No global class
   registration is performed for imported declarations.
+
+## Installing a schema from a document header
+
+Use the existing bounded `read_asset_document` transaction to combine physical
+header discovery, portable schema reconstruction and dependent object loading.
+For example, an application-defined versioned envelope can contain a version
+byte, a previously validated length-delimited configured Binary schema section,
+and a native Text tree payload:
+
+```cpp
+using namespace lo6rs;
+using namespace lo6rs::serialization;
+using namespace lo6rs::schema;
+
+// The caller supplies a trusted CSchemaRegistry, native-base allowlist and
+// schema extent from the envelope (schema_size); the existing Binary reader
+// checks that extent against its limits. The outer read bounds the whole file.
+CContext options;
+options.m_pAssetContext = memory::make_shared<CAssetContext>(
+    CompatibilityMode::STRICT, CompatibilityMode::TRANSLATED);
+auto root_ptr = read_asset_document(input, options,
+    [&](std::istream& in, const CContext& active) {
+        if (in.get() != '2')
+            throw CError("unsupported envelope version");
+        active.transitionCompatibility(CompatibilityMode::TRANSLATED);
+        CSchemaDocument schema;
+        default_binary_format().readObject(in, schema_size, schema, active);
+        install_runtime_schema(schema, active, codecs, bases);
+        return read_tree(in, format<CText>(), active);
+    });
+```
+
+A `m_prepareAssetRead` callback can also install a trusted schema; the nested
+installer does not invoke the outer preparation callback again. The source
+stream is not rewound on error. The savepoint covers class declarations only,
+not arbitrary effects of user callbacks. Do not reenter or mutate the outer
+context through captured callbacks while a schema batch is being built. A
+change to the outer class inventory or compatibility mode during staging is
+rejected. This example defines no new standard file format: the application
+chooses the envelope and physical components. It demonstrates the transaction
+boundary needed by a future configurable header plan.
 
 ## Deliberate boundaries and next milestone
 

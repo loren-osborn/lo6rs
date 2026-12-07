@@ -59,6 +59,7 @@ private:
     class CAssetReadState {
         friend struct CContext;
         friend class detail::CAssetReadScope;
+        friend class detail::CAssetClassBatch;
         std::shared_ptr<CAssetContext::CState> m_pState;
         std::shared_ptr<bool> m_pActive;
         CAssetReadState() = default;
@@ -277,6 +278,7 @@ public:
 
 private:
     friend class detail::CAssetReadScope;
+    friend class detail::CAssetClassBatch;
     void requireAssetRead() const {
         if (!m_pAssetContext || !m_assetReadState.m_pState || !m_assetReadState.m_pActive || !*m_assetReadState.m_pActive)
             throw CError("compatibility changes require an active asset read");
@@ -296,6 +298,45 @@ private:
     }
 };
 namespace detail {
+/// A class-only savepoint. Build a batch against a private class inventory,
+/// retaining existing definitions so parent/duplicate checks work normally.
+/// Commit only that inventory, preserving the enclosing transaction object,
+/// mode, profiles, observations and catalog bindings. The working inventory
+/// is never exposed through a CContext while it is incomplete.
+class CAssetClassBatch {
+    const CContext& m_active;
+    std::shared_ptr<CAssetContext::CState> m_pTarget;
+    CAssetContext::CState m_staged;
+    std::size_t m_originalCount;
+    bool m_bCommitted = false;
+
+    static std::shared_ptr<CAssetContext::CState> target(const CContext& active) {
+        active.requireAssetRead();
+        active.m_pAssetContext->requireMutable();
+        return active.m_assetReadState.m_pState;
+    }
+
+public:
+    explicit CAssetClassBatch(const CContext& active)
+        : m_active(active), m_pTarget(target(active)),
+          m_staged{m_pTarget->m_mode, {}, m_pTarget->m_classes, {}, 0, {}, {}},
+          m_originalCount(m_staged.m_classes.size()) {
+        if (m_staged.m_mode == CompatibilityMode::STRICT)
+            throw CError("class batch requires translated or permissive context");
+    }
+    CAssetClassBatch(const CAssetClassBatch&) = delete;
+    CAssetClassBatch& operator=(const CAssetClassBatch&) = delete;
+    const CClassInfo& addClass(std::unique_ptr<CClassInfo>,
+        std::function<std::unique_ptr<CObject>(const CClassInfo&)>);
+    void commit() {
+        if (m_bCommitted || target(m_active) != m_pTarget ||
+            m_pTarget->m_classes.size() != m_originalCount || m_pTarget->m_mode != m_staged.m_mode)
+            throw CError("asset class batch target changed during staging");
+        // memory::CAllocator is always equal; swapping vectors is noexcept.
+        m_pTarget->m_classes.swap(m_staged.m_classes);
+        m_bCommitted = true;
+    }
+};
 /// The outermost operation owns one working state; nested reads borrow it.
 class CAssetReadScope {
     const CContext& m_original;

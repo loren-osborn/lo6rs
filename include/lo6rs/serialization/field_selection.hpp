@@ -77,6 +77,12 @@ inline const CClassInfo& CContext::addCompatibilityClass(std::unique_ptr<CClassI
     m_pAssetContext->requireMutable();
     return CAssetContext::addClass(*m_assetReadState.m_pState, std::move(info_ptr), std::move(factory));
 }
+inline const CClassInfo& detail::CAssetClassBatch::addClass(std::unique_ptr<CClassInfo> info_ptr,
+        std::function<std::unique_ptr<CObject>(const CClassInfo&)> factory) {
+    if (m_bCommitted)
+        throw CError("asset class batch already committed");
+    return CAssetContext::addClass(m_staged, std::move(info_ptr), std::move(factory));
+}
 inline bool CContext::classVisible(const CClassInfo& cls) const {
     if (!m_pAssetContext)
         return true;

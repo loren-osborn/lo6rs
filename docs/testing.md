@@ -618,7 +618,11 @@ checks byte-exact canonical Binary schema re-export. It exercises a custom
 point codec, malformed/unsupported arguments and keys, unknown native bases,
 forward parents, global-name shadowing, duplicate declarations, version and
 resource limits, strict/frozen environments, atomic rollback, and retained
-class lifetime. `lo6rs_self_reflection_tests` additionally verifies method and
+class lifetime. Header-driven schema installation additionally checks nested
+batch failure caught by a caller, preservation of existing staged definitions,
+visibility through copies of the active context, read-start installation, and
+transactional rollback of both schemas and compatibility mode on truncated
+payloads. `lo6rs_self_reflection_tests` additionally verifies method and
 parameter identity, native-only null semantic types, default-argument copy,
 read-only access, array extent, reference identity and ownership, enum names
 and bitfield member identity. See [portable schema](schema-definitions.md).

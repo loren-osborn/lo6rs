@@ -304,17 +304,18 @@ struct CSchemaNativeBase {
     RuntimeClassFactory m_factory;
 };
 
-/// Install an entire topologically ordered schema in one asset transaction.
+/// Install an entire topologically ordered schema in a class-only savepoint.
 /// A child can refer only to an earlier local record or an allowlisted native
-/// base. Invalid input must not publish even an earlier valid declaration.
+/// base. A successful nested batch is visible to the enclosing asset read;
+/// only its outermost successful operation publishes to the asset context.
 inline void install_runtime_schema(const CSchemaDocument& document, const serialization::CContext& options,
                                    const CSchemaRegistry& codecs, std::span<const CSchemaNativeBase> bases) {
     using namespace serialization;
     detail::check_clean(document);
     if (!options.m_pAssetContext || document.m_version != 1)
         throw CError("schema requires an asset context and supported version");
-    // This is an independent transaction. Nested callers must not catch a
-    // failure and accidentally commit a partially installed definition batch.
+    // Use the outer asset read if present; a private class inventory below
+    // prevents a caught batch failure from leaking into that transaction.
     (void)CSchemaDocument::staticClassInfo();
     if (document.m_classes.size() > options.m_maxCollection)
         throw CError("schema class limit exceeded");
@@ -328,11 +329,10 @@ inline void install_runtime_schema(const CSchemaDocument& document, const serial
                 throw CError("duplicate trusted schema base");
     }
     serialization::detail::CAssetReadScope scope(options);
-    if (!scope.ownsTransaction())
-        throw CError("schema installation requires an independent asset transaction");
     const auto& active = scope.options();
     if (active.compatibilityMode() == CompatibilityMode::STRICT || options.m_pAssetContext->frozen())
         throw CError("schema installation requires mutable translated or permissive context");
+    serialization::detail::CAssetClassBatch batch(active);
     struct CInstalled { const CClassInfo* m_pClass; RuntimeClassFactory m_factory; std::size_t m_depth; };
     std::map<std::string, CInstalled, std::less<>> installed;
     std::size_t property_count = 0, argument_count = 0;
@@ -373,9 +373,10 @@ inline void install_runtime_schema(const CSchemaDocument& document, const serial
                 if (auto text_ptr = std::get_if<std::string>(&arg)) check_string(*text_ptr);
             codecs.addProperty(*cls_ptr, property);
         }
-        const auto& cls = active.addCompatibilityClass(std::move(cls_ptr), parent.m_factory);
+        const auto& cls = batch.addClass(std::move(cls_ptr), parent.m_factory);
         installed.emplace(declaration.m_programmatic, CInstalled{&cls, parent.m_factory, parent.m_depth + 1});
     }
+    batch.commit();
     scope.commit();
 }
 } // namespace lo6rs::schema

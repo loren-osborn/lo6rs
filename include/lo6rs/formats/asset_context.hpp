@@ -16,12 +16,14 @@ enum class CompatibilityMode { STRICT, TRANSLATED, PERMISSIVE };
 struct CContext;
 namespace detail {
 class CAssetReadScope;
+class CAssetClassBatch;
 }
 /// A reusable asset environment. Native descriptors are never mutated.
 /// Reads stage their changes until the enclosing document succeeds. Single-threaded.
 class CAssetContext {
     friend struct CContext;
     friend class detail::CAssetReadScope;
+    friend class detail::CAssetClassBatch;
     struct CState {
         CompatibilityMode m_mode;
         memory::Map<const CClassInfo*, std::shared_ptr<const CCompatibilityProfile>> m_profiles;
