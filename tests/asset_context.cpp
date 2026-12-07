@@ -246,29 +246,27 @@ void configured_version_notification() {
     const auto& cls = CHealth::staticClassInfo();
     const auto profile = [](std::uint64_t version) -> CCompatibilityProfile {
         if (version == 1)
-            return {CName{"v1", "Version 1"},
-                    {CSerializedField::adapt<CHealth, int>(
-                         "Hit points", integer_type<int>(1, 100),
-                         [](const CHealth& o) { return static_cast<int>(o.m_health); },
-                         [](CHealth& o, int value) {
-                             o.m_health = static_cast<std::uint8_t>(value);
-                         }),
-                     {"label", "Caption"}},
-                    CName{"OldHealth", "Old Health"}};
+            return {
+                CName{"v1", "Version 1"},
+                {CSerializedField::adapt<CHealth, int>(
+                     "Hit points", integer_type<int>(1, 100),
+                     [](const CHealth& o) { return static_cast<int>(o.m_health); },
+                     [](CHealth& o, int value) { o.m_health = static_cast<std::uint8_t>(value); }),
+                 {"label", "Caption"}},
+                CName{"OldHealth", "Old Health"}};
         if (version == 2)
-            return {CName{"v2", "Version 2"},
-                    {{"label", "Title"},
-                     CSerializedField::adapt<CHealth, std::uint16_t>(
-                         "Double health", integer_type<std::uint16_t>(2, 200),
-                         [](const CHealth& o) {
-                             return static_cast<std::uint16_t>(2 * o.m_health);
-                         },
-                         [](CHealth& o, std::uint16_t value) {
-                             if (value % 2 != 0)
-                                 throw CError("nonintegral historical health");
-                             o.m_health = static_cast<std::uint8_t>(value / 2);
-                         })},
-                    CName{"LaterHealth", "Later Health"}};
+            return {
+                CName{"v2", "Version 2"},
+                {{"label", "Title"},
+                 CSerializedField::adapt<CHealth, std::uint16_t>(
+                     "Double health", integer_type<std::uint16_t>(2, 200),
+                     [](const CHealth& o) { return static_cast<std::uint16_t>(2 * o.m_health); },
+                     [](CHealth& o, std::uint16_t value) {
+                         if (value % 2 != 0)
+                             throw CError("nonintegral historical health");
+                         o.m_health = static_cast<std::uint8_t>(value / 2);
+                     })},
+                CName{"LaterHealth", "Later Health"}};
         throw CError("unsupported asset version");
     };
     const auto fresh = [] {
@@ -294,8 +292,7 @@ void configured_version_notification() {
     };
     const auto first = historical(1), second = historical(2);
     const auto native = encode(99, fresh());
-    check(first.substr(4, 8) == second.substr(4, 8) &&
-              first.substr(4, 8) == native.substr(4, 8),
+    check(first.substr(4, 8) == second.substr(4, 8) && first.substr(4, 8) == native.substr(4, 8),
           "historical layouts changed physical magic or revision");
     check(first != second, "historical layouts produced identical documents");
 
@@ -342,8 +339,8 @@ void configured_version_notification() {
     const Notify observe = [&](std::uint64_t version, const CContext& active) {
         ++observations;
         observed_version = version;
-        observed_strict_bool = active.compatibilityMode() == CompatibilityMode::STRICT &&
-                               !active.selectedProfile(cls);
+        observed_strict_bool =
+            active.compatibilityMode() == CompatibilityMode::STRICT && !active.selectedProfile(cls);
     };
     rejects([&] { read(first, absent, observe); });
     check(observations == 1 && observed_version == 1 && observed_strict_bool,
@@ -355,7 +352,8 @@ void configured_version_notification() {
     rejects([&] { read(std::string_view(first).substr(0, 3), first_reader, select); });
     check(notifications == before_truncated, "incomplete version notified application");
     unchanged(first_reader);
-    rejects([&] { read(std::string_view(first).substr(0, first.size() - 1), first_reader, select); });
+    rejects(
+        [&] { read(std::string_view(first).substr(0, first.size() - 1), first_reader, select); });
     check(notifications == before_truncated + 1, "version not notified before payload failure");
     unchanged(first_reader);
     const auto before_rejected_payload = decoded_payloads;
@@ -389,8 +387,8 @@ void scalar_evidence_contracts() {
     static_assert(!FullySerializable<CUnserializable>);
     auto lower_ptr = integer_type<std::uint64_t>(UINT64_MAX - 2, UINT64_MAX - 2);
     auto upper_ptr = integer_type<std::uint64_t>(UINT64_MAX, UINT64_MAX);
-    auto merged_ptr = serialization::detail::merge_observed_scalar<std::uint64_t>(
-        *lower_ptr, *upper_ptr);
+    auto merged_ptr =
+        serialization::detail::merge_observed_scalar<std::uint64_t>(*lower_ptr, *upper_ptr);
     check(merged_ptr != nullptr, "matching scalar evidence did not merge");
     const auto& merged = dynamic_cast<const CIntegerType<std::uint64_t>&>(*merged_ptr);
     check(merged.minimum() == UINT64_MAX - 2 && merged.maximum() == UINT64_MAX,

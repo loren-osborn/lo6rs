@@ -853,6 +853,33 @@ std::same_as<F, CText> || std::same_as<F, CBinary> || std::same_as<F, CWire>
 
 Source: [`include/lo6rs/formats/value_codecs.hpp:10`](../../include/lo6rs/formats/value_codecs.hpp#L10)
 
+<a name="namespacelo6rs_1_1serialization_1a9aeea2834d7565b1c1f7aa66ce065b09"></a>
+
+### native\_codec\_descriptor\_error
+
+```cpp
+template <class T>
+const char* lo6rs::serialization::native_codec_descriptor_error = nullptr
+```
+
+Source: [`include/lo6rs/formats/value_codecs.hpp:19`](../../include/lo6rs/formats/value_codecs.hpp#L19)
+
+Nonnull only for storage types whose bare native reader must always reject.
+
+A semantic descriptor supplies the missing serialization contract. The native reader rejects without instantiating a continuation after a throw.
+
+<a name="namespacelo6rs_1_1serialization_1a0223769fbb5bfc0b0583aa8eb487e07c"></a>
+
+### native\_codec\_descriptor\_error&lt; CContextListIndex&lt; Tag &gt; &gt;
+
+```cpp
+template <class Tag>
+const char* lo6rs::serialization::native_codec_descriptor_error< CContextListIndex< Tag > > =
+"contextual list index requires a named-list descriptor"
+```
+
+Source: [`include/lo6rs/lists/index.hpp:53`](../../include/lo6rs/lists/index.hpp#L53)
+
 <a name="namespacelo6rs_1_1serialization_1aa4f1415c9a907bff85d53596be74add5"></a>
 
 ### default\_binary\_format

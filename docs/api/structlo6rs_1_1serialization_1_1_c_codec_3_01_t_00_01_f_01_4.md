@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/formats/value_codecs.hpp:19`](../../include/lo6rs/formats/value_codecs.hpp#L19)
+Source: [`include/lo6rs/formats/value_codecs.hpp:23`](../../include/lo6rs/formats/value_codecs.hpp#L23)
 
 ```cpp
 template <class T, class F>
@@ -26,7 +26,7 @@ Doxygen reused member IDs on this page. Declarations may belong to different con
 using lo6rs::serialization::CCodec< T, F >::U = std::underlying_type_t<T>
 ```
 
-Source: [`include/lo6rs/formats/value_codecs.hpp:149`](../../include/lo6rs/formats/value_codecs.hpp#L149)
+Source: [`include/lo6rs/formats/value_codecs.hpp:153`](../../include/lo6rs/formats/value_codecs.hpp#L153)
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01_t_00_01_f_01_4_1abfd180d2ba4aa4a24fd2f6c620630e7a"></a>
 
@@ -36,7 +36,7 @@ Source: [`include/lo6rs/formats/value_codecs.hpp:149`](../../include/lo6rs/forma
 static void lo6rs::serialization::CCodec< T, F >::write(std::ostream &s, const T &v, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/value_codecs.hpp:20`](../../include/lo6rs/formats/value_codecs.hpp#L20)
+Source: [`include/lo6rs/formats/value_codecs.hpp:24`](../../include/lo6rs/formats/value_codecs.hpp#L24)
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01_t_00_01_f_01_4_1a30087e6f8e27682737509ecbdc612725"></a>
 
@@ -46,7 +46,7 @@ Source: [`include/lo6rs/formats/value_codecs.hpp:20`](../../include/lo6rs/format
 static T lo6rs::serialization::CCodec< T, F >::read(std::istream &s, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/value_codecs.hpp:39`](../../include/lo6rs/formats/value_codecs.hpp#L39)
+Source: [`include/lo6rs/formats/value_codecs.hpp:43`](../../include/lo6rs/formats/value_codecs.hpp#L43)
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01_t_00_01_f_01_4_1abfd180d2ba4aa4a24fd2f6c620630e7a-2"></a>
 
@@ -56,7 +56,7 @@ Source: [`include/lo6rs/formats/value_codecs.hpp:39`](../../include/lo6rs/format
 static void lo6rs::serialization::CCodec< T, F >::write(std::ostream &s, const T &v, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/value_codecs.hpp:150`](../../include/lo6rs/formats/value_codecs.hpp#L150)
+Source: [`include/lo6rs/formats/value_codecs.hpp:154`](../../include/lo6rs/formats/value_codecs.hpp#L154)
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01_t_00_01_f_01_4_1a30087e6f8e27682737509ecbdc612725-2"></a>
 
@@ -66,7 +66,7 @@ Source: [`include/lo6rs/formats/value_codecs.hpp:150`](../../include/lo6rs/forma
 static T lo6rs::serialization::CCodec< T, F >::read(std::istream &s, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/value_codecs.hpp:153`](../../include/lo6rs/formats/value_codecs.hpp#L153)
+Source: [`include/lo6rs/formats/value_codecs.hpp:157`](../../include/lo6rs/formats/value_codecs.hpp#L157)
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01_t_00_01_f_01_4_1abfd180d2ba4aa4a24fd2f6c620630e7a-3"></a>
 

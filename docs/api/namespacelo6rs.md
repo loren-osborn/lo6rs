@@ -553,7 +553,7 @@ template <class T>
 using lo6rs::TypedType = std::shared_ptr<const CNativeType<T>>
 ```
 
-Source: [`include/lo6rs/reflection/native_type.hpp:372`](../../include/lo6rs/reflection/native_type.hpp#L372)
+Source: [`include/lo6rs/reflection/native_type.hpp:374`](../../include/lo6rs/reflection/native_type.hpp#L374)
 
 <a name="namespacelo6rs_1a8f4c074fd23e597a6c0f9cda3905bbb5"></a>
 
@@ -1068,7 +1068,7 @@ template <class T>
 TypedType< T > lo6rs::canonical_type(TypedType< T > candidate)
 ```
 
-Source: [`include/lo6rs/reflection/native_type.hpp:374`](../../include/lo6rs/reflection/native_type.hpp#L374)
+Source: [`include/lo6rs/reflection/native_type.hpp:376`](../../include/lo6rs/reflection/native_type.hpp#L376)
 
 <a name="namespacelo6rs_1afe0b2f73aecd06193ac7c2416a5151ad"></a>
 
@@ -1079,7 +1079,7 @@ template <class D, class... A>
 auto lo6rs::make_type(A &&... args)
 ```
 
-Source: [`include/lo6rs/reflection/native_type.hpp:391`](../../include/lo6rs/reflection/native_type.hpp#L391)
+Source: [`include/lo6rs/reflection/native_type.hpp:393`](../../include/lo6rs/reflection/native_type.hpp#L393)
 
 <a name="namespacelo6rs_1a55df29d46bd78bc6c01e782b60bcdd70"></a>
 
@@ -1090,7 +1090,7 @@ template <class T>
 TypedType< T > lo6rs::value_type()
 ```
 
-Source: [`include/lo6rs/reflection/native_type.hpp:394`](../../include/lo6rs/reflection/native_type.hpp#L394)
+Source: [`include/lo6rs/reflection/native_type.hpp:396`](../../include/lo6rs/reflection/native_type.hpp#L396)
 
 <a name="namespacelo6rs_1affb0e469ee0fcccd3d0e5254b7400938"></a>
 
