@@ -49,6 +49,7 @@ Start with the smallest relevant path, then follow its cross-references.
 | Document | Authority and purpose |
 |---|---|
 | [Current status](status.md) | What exists, how it was verified, limitations and experimental surfaces |
+| [Current continuation handoff](development/continuation-handoff.md) | Bounded next task and owner clarification of physical plans versus asset versions |
 | [Agreed design decisions](design-decisions-2026-11-25.md) | Normative requirements, including the 2026-11-27 customizable-format, unknown-data, runtime-class and consumer metadata revisions; not a usage guide |
 | [Merge-friendly format and ALife migration](text-format-revision.md) | Implemented default-format revision, illustrative syntax, staged TDD and isolated legacy migration |
 | [Roadmap](roadmap.md) | Requirements-to-code/test traceability, remaining obligations, blockers, open questions and deferred work |

@@ -21,9 +21,10 @@ wire formats, or introduce new ILCPL dependencies.
 A context constructed with just a mode has that mode as its ceiling. To start
 strict but permit relaxation, specify a separate ceiling. Transitions are
 monotonic (`STRICT` to `TRANSLATED` to `PERMISSIVE`, or directly to
-`PERMISSIVE`), and require application authorization. The format or application
-may transition after reading a version number; a parse error does not by itself
-authorize a mode change. Bounds, duplicate keys, depth and byte limits,
+`PERMISSIVE`), and require application authorization. The application may explicitly authorize a transition in its registered
+callback after receiving a version signifier; a format may expose the hook,
+but LO6RS must not choose a transition from the version on its own. A parse
+error does not by itself authorize a mode change. Bounds, duplicate keys, depth and byte limits,
 construction checks, graph identity checks, and safe native assignment remain
 mandatory in every mode.
 
@@ -76,8 +77,12 @@ auto root = read_asset_document(input, options,
 ```
 
 An optional `m_prepareAssetRead` callback is invoked once at the beginning of
-the outer transaction. Format-specific header hooks with a `const CContext&`
-can also request a transition, select a profile, or install a local class.
+the outer transaction; it is not itself a notification of a parsed version.
+Format-specific header hooks can notify the application with the version and
+the active `const CContext&`. The application decides whether to request a
+transition, select class profiles, or install a local class. The physical
+serialization plan remains fixed throughout the read or write. There is no
+mandatory embedded schema or built-in version-to-class mapping.
 Choose the relevant profile before class-name resolution and field binding.
 A profile is fixed once selected within an environment; use a separate context
 for a different source schema. A transition affects subsequent processing; it

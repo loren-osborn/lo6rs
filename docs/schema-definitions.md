@@ -230,7 +230,11 @@ context through captured callbacks while a schema batch is being built. A
 change to the outer class inventory or compatibility mode during staging is
 rejected. This example defines no new standard file format: the application
 chooses the envelope and physical components. It demonstrates the transaction
-boundary needed by a future configurable header plan.
+boundary for application-controlled version handling. Its independently
+encoded sections are chosen by the application in advance; it is not a
+mechanism for switching an active physical plan based on the version. A
+historical file need not contain a portable schema: the application can
+select pre-registered class translation modules instead.
 
 ## Deliberate boundaries and next milestone
 

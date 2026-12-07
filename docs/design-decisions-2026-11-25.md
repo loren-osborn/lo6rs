@@ -513,3 +513,17 @@ opaque object/reference shapes reject until a safe remapping contract exists.
 Strict direct I/O continues to support explicitly bound object references.
 These limitations are not approval to drop missing-class, typed recovery or
 custom-component provenance requirements from the release scope.
+
+
+## 2026-12-06 clarification: physical plans and asset versions
+
+The consuming application chooses the physical serialization plan before
+reading or writing a document. It remains fixed for that operation. A version
+signifier is application data, ordinarily identifying alternate class/property
+layouts and their translation modules. An application-registered callback
+interprets the signifier and explicitly updates the active conversion context
+before dependent classes are resolved. The library provides the notification
+seams and transactional selection/reconstruction services, not automatic
+version routing or game-specific translation policy. Portable declarations
+are optional and do not imply embedded schemas in historical files. See
+[the clarified physical-plan contract](stream-formats.md#physical-plan-versus-version-dependent-class-interpretation).

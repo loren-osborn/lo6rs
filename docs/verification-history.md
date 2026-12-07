@@ -2762,3 +2762,16 @@ placement, not all executable configuration knobs. General parameter
 records, header-driven version/profile selection, additional physical codecs,
 class-dependent positional layouts and historical fixture acceptance remain
 outstanding. No changes to default wire encodings are intended.
+
+
+## Development freeze and corrected version-selection contract
+
+Recovered the verified physical-profile checkpoint `e8116cf`, a direct
+descendant of the user's formatted `be8405e` revision. The earlier records
+that propose header-driven physical-profile selection are superseded by the
+2026-12-06 owner clarification in the design decisions and stream-format
+guide. This freeze changes handwritten documentation only; no executable
+changes or new test claims. The preceding checkpoint's seven-suite Clang,
+focused GCC and sanitizer results apply to the unchanged production and test
+sources. Full CI and generated-reference qualification remain outstanding.
+See [continuation handoff](development/continuation-handoff.md).

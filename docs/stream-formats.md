@@ -676,9 +676,9 @@ auxiliary section placement, not every member of `CBinaryConfiguration` or
 by the host when registering the ID, not decoded from a file. Text syntax,
 magic, built-in section inventory, external class-version maps, reference and
 schema policy, and arbitrary trusted callbacks remain available through the
-existing executable configurations. General declarative parameters and
-header-driven version routing are the next work, not implicit behavior of this
-record. In particular, Binary's internal header revision does not by itself
+existing executable configurations. General declarative parameters remain future work. A physical plan is
+selected by the application before document I/O begins; a version marker in
+the document is not an instruction to replace that plan. In particular, Binary's internal header revision does not by itself
 identify all customized component assignments.
 
 ### Physical operation inventory
@@ -692,14 +692,14 @@ This is the boundary audit for the configurable-serialization milestone:
 | Class, schema, enum and resource names | Binary supports distinct string-role bindings where the document/session calls them. Text field names and inline discovery still use the lexical grammar; Wire structural names do not have an independent role override. |
 | Structural fields and collections | Binary field payload/collection components are selectable; Text field-name tokens and object grammar are still coordinated with discovery and opaque replay. Arbitrary positional class-dependent layout and byte-extent/implicit-length collection strategies are not general components yet. |
 | Graph envelope and identities | Existing streamed/staged graph table components can be selected; inline Text graph discovery remains grammar-specific. Reference encoding/identity selection still belongs to the executable Binary configuration/context. |
-| Built-in Binary header, section directory and string dictionary | Header and auxiliary sections have explicit components; built-in directory/offset rules, schema dictionary layout and string offset policies retain fixed internal contracts. Version routing and selecting alternative built-in section layouts are outstanding. |
+| Built-in Binary header, section directory and string dictionary | Header and auxiliary sections have explicit components; built-in directory/offset rules, schema dictionary layout and string offset policies retain fixed internal contracts. Additional built-in section layouts selectable before I/O are outstanding. |
 | Compound and specialized payloads | `CCodec` and `CType` determine semantic child traversal. Image/blob codecs in `image.hpp` fix the five-field image shape and raw-vs-hex payload strategy, though they reuse selected child value/collection encodings. No historical CFrame codec or fixture qualification yet. |
 
 New physical codecs should preserve semantic descriptors, use existing limits
 and traversal services, and add compatibility witnesses before becoming default
 components. The [portable runtime-class schema](schema-definitions.md) can
-already be installed transactionally from a document header; the next version
-routing layer should compose that capability with these physical declarations.
+already be installed transactionally from an application-controlled header
+callback. This updates contextual class definitions, not the physical plan.
 
 ## Migration status and non-goals
 
@@ -724,14 +724,38 @@ routing layer should compose that capability with these physical declarations.
   and bare stream options are starting points, not a compatibility claim.
 - The initial declarative component/profile vocabulary is implemented with
   host-registered immutable component identities and reflected transport.
-  General parameter declarations, arbitrary configuration policy settings and
-  header-driven profile routing remain outstanding. Automatic negotiation of
-  arbitrary consumer implementations is not proposed.
+  General parameter declarations and arbitrary configuration policy settings
+  remain outstanding. Automatic negotiation or mid-document replacement of
+  physical profiles is not a goal.
   Existing compile-time custom formats remain a supported escape hatch.
 
 This deliberately advances the architecture in verified steps instead of
 freezing a new generalized grammar API before Text and Velocity use cases
 have exercised it.
+
+## Physical plan versus version-dependent class interpretation
+
+**Normative clarification (2026-12-06):** choose and compile the physical
+serialization plan before starting a document read or write. Do not replace
+its codecs, framing, graph envelope, dictionary or section policies midstream.
+Ordinary per-field role bindings, configured sections and class-dependent
+field layouts are not plan replacement. An application may choose a different
+plan for a separate operation, but LO6RS must not automatically select one
+from a version signifier encountered during an active operation.
+
+An asset version usually identifies a set of historical class definitions and
+translation modules (potentially dozens of classes), not a new physical wire
+format. When a version signifier is encountered, a registered application
+callback or the application's envelope reader interprets it and explicitly
+selects class-specific profiles, local definitions or authorized compatibility
+transitions in the active asset context. LO6RS provides hooks, validation and
+transactional rollback; it does not own game-specific version tables or
+choose translations automatically. Selections must occur before affected
+class/field resolution. The application chooses the corresponding context for
+writing. Independent asset contexts can retain different versions concurrently.
+Existing portable schema/profile declarations remain useful optional tools,
+not required contents of historical asset files. See
+[asset contexts](asset-contexts.md#version-discovery-during-a-read).
 
 ## Next configurable serialization milestone
 
@@ -745,7 +769,7 @@ class/schema translation and physical representation separate:
 | --- | --- |
 | Inventory and contracts | Initial [physical operation inventory](#physical-operation-inventory) complete; tests preserve existing default Text, Wire, packed and dictionary Binary bytes. |
 | Configurable physical plan | Initial [portable profile declarations](#portable-physical-profile-declarations) complete: stable IDs, typed registry, role/section bindings, existing compiler validation. General parameter and policy declarations remain. |
-| Header and version selection | Version/header discovery selects physical layout, class schemas and compatibility policy before dependent payloads. The staged schema-batch savepoint now works inside the enclosing read transaction; declarative header/physical-plan selection and fixture-specific extent contracts remain. Check dependencies, extents and byte budgets before publishing anything. |
+| Application-controlled version notification | A format-specific hook or application envelope reader reports the version; an application callback may select the required contextual class translation profiles, install approved schemas and authorize compatibility changes before affected classes are resolved. The physical plan is fixed for the operation. The staged schema-batch savepoint is implemented; audit the notification seams and add only missing ones, with rollback and extent tests. |
 | Schema integration | Use the [portable declaration transport](schema-definitions.md) and live descriptors for contextual class layouts. Do not confuse source wire shape with native CType or infer unknown unframed bytes. Persist only the supported data contract, with registered native bindings. |
 | Historical acceptance | Obtain representative Zax level, model and frame fixtures and documented source layouts. Build minimal profiles and codecs needed to load them; compare decoded values, graph/resource identity and re-emitted bytes with the existing implementation. |
 
