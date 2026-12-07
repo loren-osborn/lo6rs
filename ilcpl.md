@@ -2,7 +2,7 @@
 
 ![ILCPL coverage](ilcpl.svg)
 
-**[Download the highlighted ILCPL source browser](https://github.com/loren-osborn/lo6rs/actions/runs/47879332691/artifacts/16091173460)**
+**[Download the highlighted ILCPL source browser](https://github.com/loren-osborn/lo6rs/actions/runs/47933823408/artifacts/16116506411)**
 
 Sign in to GitHub if required, download and extract the ZIP, then open
 `index.html` in a browser. Green lines were executed, red lines were not,
@@ -14,7 +14,7 @@ and neutral lines were not measured. No local server is needed.
 | Raw branch records | 7.51% |
 | Non-throw branch records | 8.01% |
 
-Source: [`7d9ebdc94bb0`](https://github.com/loren-osborn/lo6rs/commit/7d9ebdc94bb0a054eb2605730704d872967a54a4); [successful coverage run](https://github.com/loren-osborn/lo6rs/actions/runs/47879332691).
+Source: [`c1bad77998c9`](https://github.com/loren-osborn/lo6rs/commit/c1bad77998c95851874a71c1aed22846f0dd075d); [successful coverage run](https://github.com/loren-osborn/lo6rs/actions/runs/47933823408).
 This badge represents the latest published successful main-branch coverage
 workload, not necessarily the current main revision. Artifacts expire after
 14 days; if the download has expired, rerun the coverage workflow on main.
