@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/localization.hpp:68`](../../include/lo6rs/localization.hpp#L68)
+Source: [`include/lo6rs/localization.hpp:94`](../../include/lo6rs/localization.hpp#L94)
 
 ```cpp
 template <class F>
@@ -24,7 +24,7 @@ struct lo6rs::serialization::CCodec< localization::CTranslationEntry, F >
 static void lo6rs::serialization::CCodec< localization::CTranslationEntry, F >::write(std::ostream &out, const localization::CTranslationEntry &entry, const CContext &c)
 ```
 
-Source: [`include/lo6rs/localization.hpp:69`](../../include/lo6rs/localization.hpp#L69)
+Source: [`include/lo6rs/localization.hpp:95`](../../include/lo6rs/localization.hpp#L95)
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01localization_1_1_c_translation_entry_00_01_f_01_4_1a3164a275c270614c2a7f643497cebe9f"></a>
 
@@ -34,4 +34,4 @@ Source: [`include/lo6rs/localization.hpp:69`](../../include/lo6rs/localization.h
 static localization::CTranslationEntry lo6rs::serialization::CCodec< localization::CTranslationEntry, F >::read(std::istream &in, const CContext &c)
 ```
 
-Source: [`include/lo6rs/localization.hpp:80`](../../include/lo6rs/localization.hpp#L80)
+Source: [`include/lo6rs/localization.hpp:106`](../../include/lo6rs/localization.hpp#L106)

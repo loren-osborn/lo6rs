@@ -41,7 +41,9 @@ public:
     T maximum() const noexcept {
         return m_max;
     }
-    T initialValue() const noexcept { return m_default; }
+    T initialValue() const noexcept {
+        return m_default;
+    }
     bool equals(const CType& rhs) const noexcept override {
         auto p = dynamic_cast<const CIntegerType*>(&rhs);
         return p && p->m_min == m_min && p->m_max == m_max && p->m_default == m_default;
@@ -62,7 +64,8 @@ TypedType<T> integer_type(T min = std::numeric_limits<T>::lowest(),
 inline TypedType<std::string> string_type() {
     return make_type<CNativeType<std::string>>();
 }
-template <std::floating_point T> class CFloatType final : public CCapabilityType<CFloatType<T>, CNativeType<T>> {
+template <std::floating_point T>
+class CFloatType final : public CCapabilityType<CFloatType<T>, CNativeType<T>> {
     T m_min, m_max, m_default;
 
 public:
@@ -95,7 +98,9 @@ public:
     T maximum() const noexcept {
         return m_max;
     }
-    T initialValue() const noexcept { return m_default; }
+    T initialValue() const noexcept {
+        return m_default;
+    }
     bool equals(const CType& r) const noexcept override {
         auto p = dynamic_cast<const CFloatType*>(&r);
         return p && p->m_min == m_min && p->m_max == m_max && p->m_default == m_default;

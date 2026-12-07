@@ -10,6 +10,10 @@ Source: [`include/lo6rs/reflection/method_parameters.hpp:25`](../../include/lo6r
 
 A named invocation parameter; an absent default makes the argument required.
 
+## Related declarations
+
+- Base class: [`lo6rs::CObject`](classlo6rs_1_1_c_object.md)
+
 ## Members
 
 <a name="structlo6rs_1_1_c_parameter_1a67ca0a2589039dd6a39334ffb6fe951c"></a>
@@ -61,3 +65,55 @@ const CNativeCallValue* lo6rs::CParameter::m_pNativeValue {}
 ```
 
 Source: [`include/lo6rs/reflection/method_parameters.hpp:30`](../../include/lo6rs/reflection/method_parameters.hpp#L30)
+
+<a name="structlo6rs_1_1_c_parameter_1a7ed68b94992aca80ee6378f7fe520a4c"></a>
+
+### CParameter
+
+```cpp
+lo6rs::CParameter::CParameter(TypePtr type_ptr={}, Passing passing=Passing::VALUE, memory::String name={}, std::optional< memory::any > default_value={}, const CNativeCallValue *native_ptr=nullptr)
+```
+
+Source: [`include/lo6rs/reflection/method_parameters.hpp:32`](../../include/lo6rs/reflection/method_parameters.hpp#L32)
+
+<a name="structlo6rs_1_1_c_parameter_1a54b6952a2f7f4dd2ecc3402eb3a4dfa2"></a>
+
+### classInfo
+
+```cpp
+const CClassInfo & lo6rs::CParameter::classInfo() const override
+```
+
+Source: [`include/lo6rs/reflection/method_parameters.hpp:41`](../../include/lo6rs/reflection/method_parameters.hpp#L41)
+
+<a name="structlo6rs_1_1_c_parameter_1a8d5eafc54f52ff481894372e2ac40216"></a>
+
+### hasDefault
+
+```cpp
+bool lo6rs::CParameter::hasDefault() const noexcept
+```
+
+Source: [`include/lo6rs/reflection/method_parameters.hpp:44`](../../include/lo6rs/reflection/method_parameters.hpp#L44)
+
+<a name="structlo6rs_1_1_c_parameter_1a9fab493ea21ee17acde9f71d06898211"></a>
+
+### defaultArgument
+
+```cpp
+std::optional< memory::any > lo6rs::CParameter::defaultArgument() const
+```
+
+Source: [`include/lo6rs/reflection/method_parameters.hpp:48`](../../include/lo6rs/reflection/method_parameters.hpp#L48)
+
+Owned snapshot, preserving the method's established copy contract.
+
+<a name="structlo6rs_1_1_c_parameter_1a4beaa65253b539f2ad7dec89bb0d3331"></a>
+
+### staticClassInfo
+
+```cpp
+static const CClassInfo & lo6rs::CParameter::staticClassInfo()
+```
+
+Source: [`include/lo6rs/reflection/method_parameters.hpp:38`](../../include/lo6rs/reflection/method_parameters.hpp#L38)

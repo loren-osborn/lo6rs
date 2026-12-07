@@ -26,6 +26,16 @@ using lo6rs::serialization::CCodec< resources::CResourceIndex< A, N, O >, F >::R
 
 Source: [`include/lo6rs/resources/index_codec.hpp:11`](../../include/lo6rs/resources/index_codec.hpp#L11)
 
+<a name="structlo6rs_1_1serialization_1_1_c_codec_3_01resources_1_1_c_resource_index_3_01_a_00_01_n_00_01_o_01_4_00_01_f_01_4_1af064a208c701dd386aa96fe619f5f836"></a>
+
+### Catalog
+
+```cpp
+using lo6rs::serialization::CCodec< resources::CResourceIndex< A, N, O >, F >::Catalog = typename Ref::CatalogType
+```
+
+Source: [`include/lo6rs/resources/index_codec.hpp:26`](../../include/lo6rs/resources/index_codec.hpp#L26)
+
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01resources_1_1_c_resource_index_3_01_a_00_01_n_00_01_o_01_4_00_01_f_01_4_1aaad875275f9f4849efe47e74942ab403"></a>
 
 ### CUSTOM\_WRITE
@@ -69,7 +79,7 @@ Source: [`include/lo6rs/resources/index_codec.hpp:20`](../../include/lo6rs/resou
 static void lo6rs::serialization::CCodec< resources::CResourceIndex< A, N, O >, F >::write(std::ostream &s, const Ref &r, const CContext &c)
 ```
 
-Source: [`include/lo6rs/resources/index_codec.hpp:26`](../../include/lo6rs/resources/index_codec.hpp#L26)
+Source: [`include/lo6rs/resources/index_codec.hpp:27`](../../include/lo6rs/resources/index_codec.hpp#L27)
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01resources_1_1_c_resource_index_3_01_a_00_01_n_00_01_o_01_4_00_01_f_01_4_1a5f09bdc2ddd8a6b704e785150763392e"></a>
 
@@ -79,4 +89,4 @@ Source: [`include/lo6rs/resources/index_codec.hpp:26`](../../include/lo6rs/resou
 static Ref lo6rs::serialization::CCodec< resources::CResourceIndex< A, N, O >, F >::read(std::istream &s, const CContext &c)
 ```
 
-Source: [`include/lo6rs/resources/index_codec.hpp:47`](../../include/lo6rs/resources/index_codec.hpp#L47)
+Source: [`include/lo6rs/resources/index_codec.hpp:51`](../../include/lo6rs/resources/index_codec.hpp#L51)

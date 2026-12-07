@@ -287,8 +287,8 @@ public:
             if (metadata_applies(definition.m_target, MetadataTarget::PROPERTY))
                 required_property.push_back(definition.m_name.m_programmatic);
         }
-        auto populations =
-            collectPopulations(m_nodes, infer_bool, bool(c.m_pAssetContext), required_property, m_unknown_property_sets);
+        auto populations = collectPopulations(m_nodes, infer_bool, bool(c.m_pAssetContext),
+                                              required_property, m_unknown_property_sets);
         attachMetadata(populations, f, c, required_class, m_unknown_classes);
         if (infer_bool)
             inferProperties(populations, f, c);

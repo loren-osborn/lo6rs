@@ -77,7 +77,8 @@ struct CEnumerationCapability {
 struct CBitfieldCapability {
     std::span<const CBitfieldMember> (*m_pBitfieldMembers)(const CType&) noexcept = nullptr;
     memory::any (*m_pBitfieldGet)(const CType&, const memory::any&, std::string_view) = nullptr;
-    memory::any (*m_pBitfieldSet)(const CType&, const memory::any&, std::string_view, const memory::any&) = nullptr;
+    memory::any (*m_pBitfieldSet)(const CType&, const memory::any&, std::string_view,
+                                  const memory::any&) = nullptr;
 };
 struct CElementTypeCapability {
     const CType* (*m_pElementType)(const CType&) noexcept = nullptr;
@@ -96,9 +97,11 @@ struct CAssociativeCapability {
     bool (*m_pOrderedKeys)(const CType&) noexcept = nullptr;
     AssociativeEntries (*m_pEntries)(const CType&, const memory::any&) = nullptr;
     memory::any (*m_pComposeEntries)(const CType&, const AssociativeEntries&) = nullptr;
-    memory::any (*m_pMapSet)(const CType&, const memory::any&, const memory::any&, const memory::any&) = nullptr;
+    memory::any (*m_pMapSet)(const CType&, const memory::any&, const memory::any&,
+                             const memory::any&) = nullptr;
     memory::any (*m_pMapErase)(const CType&, const memory::any&, const memory::any&) = nullptr;
-    memory::any (*m_pMapRename)(const CType&, const memory::any&, const memory::any&, const memory::any&) = nullptr;
+    memory::any (*m_pMapRename)(const CType&, const memory::any&, const memory::any&,
+                                const memory::any&) = nullptr;
     void (*m_pVisitMappedValues)(const CType&, void*, const std::function<void(void*)>&) = nullptr;
 };
 struct CObjectCapability {
@@ -112,7 +115,8 @@ struct CObjectCapability {
 struct CListCapability {
     const CListBase* (*m_pTargetList)(const CType&) = nullptr;
     const CListBase* (*m_pTargetListFor)(const CType&, const memory::any&) = nullptr;
-    const CListBase* (*m_pContextTargetList)(const CType&, const serialization::CContext&) = nullptr;
+    const CListBase* (*m_pContextTargetList)(const CType&,
+                                             const serialization::CContext&) = nullptr;
     memory::any (*m_pListValueLike)(const CType&, std::int32_t, const memory::any&) = nullptr;
     std::int32_t (*m_pListIndex)(const CType&, const memory::any&) = nullptr;
     memory::any (*m_pListValue)(const CType&, std::int32_t) = nullptr;
@@ -134,7 +138,8 @@ struct CVariantCapability {
     void* (*m_pAlternativeAddress)(const CType&, void*) = nullptr;
 };
 struct CResourceTraversalCapability {
-    void (*m_pVisitResourceReferences)(const CType&, const void*, const ResourceReferenceVisitor&) = nullptr;
+    void (*m_pVisitResourceReferences)(const CType&, const void*,
+                                       const ResourceReferenceVisitor&) = nullptr;
 };
 /// Lossless storage adapters generated from the concrete native type. These
 /// do not change the descriptor's semantic identity or wire representation.
@@ -151,21 +156,13 @@ struct CFallbackStorageCapability {
 };
 /// Fixed tuple slots are resolved by C++ type at compile time. There is no
 /// registry, hash lookup, allocation, RTTI or linear scan in runtime queries.
-using CTypeCapabilities = std::tuple<
-    const CSemanticCapability*,
-    const CNumericCapability*,
-    const CEnumerationCapability*,
-    const CBitfieldCapability*,
-    const CElementTypeCapability*,
-    const CCollectionCapability*,
-    const CAssociativeCapability*,
-    const CObjectCapability*,
-    const CListCapability*,
-    const CReferenceCapability*,
-    const CNullableCapability*,
-    const CResourceTraversalCapability*,
-    const CVariantCapability*,
-    const CFallbackStorageCapability*>;
+using CTypeCapabilities =
+    std::tuple<const CSemanticCapability*, const CNumericCapability*, const CEnumerationCapability*,
+               const CBitfieldCapability*, const CElementTypeCapability*,
+               const CCollectionCapability*, const CAssociativeCapability*,
+               const CObjectCapability*, const CListCapability*, const CReferenceCapability*,
+               const CNullableCapability*, const CResourceTraversalCapability*,
+               const CVariantCapability*, const CFallbackStorageCapability*>;
 
 template <class D>
 concept NumericDescriptor = requires(const D& descriptor) {
@@ -180,27 +177,59 @@ concept EnumerationDescriptor = requires(const D& descriptor) {
 template <class D>
 concept BitfieldDescriptor = requires(const D& descriptor) {
     { descriptor.capBitfieldMembers() } noexcept -> std::same_as<std::span<const CBitfieldMember>>;
-    { descriptor.capBitfieldGet(std::declval<const memory::any&>(), std::declval<std::string_view>()) } -> std::same_as<memory::any>;
-    { descriptor.capBitfieldSet(std::declval<const memory::any&>(), std::declval<std::string_view>(), std::declval<const memory::any&>()) } -> std::same_as<memory::any>;
+    {
+        descriptor.capBitfieldGet(std::declval<const memory::any&>(),
+                                  std::declval<std::string_view>())
+    } -> std::same_as<memory::any>;
+    {
+        descriptor.capBitfieldSet(std::declval<const memory::any&>(),
+                                  std::declval<std::string_view>(),
+                                  std::declval<const memory::any&>())
+    } -> std::same_as<memory::any>;
 };
 template <class D>
 concept CollectionDescriptor = requires(const D& descriptor) {
-    { descriptor.capElements(std::declval<const memory::any&>()) } -> std::same_as<std::vector<memory::any>>;
-    { descriptor.capCompose(std::declval<const std::vector<memory::any>&>()) } -> std::same_as<memory::any>;
+    {
+        descriptor.capElements(std::declval<const memory::any&>())
+    } -> std::same_as<std::vector<memory::any>>;
+    {
+        descriptor.capCompose(std::declval<const std::vector<memory::any>&>())
+    } -> std::same_as<memory::any>;
     { descriptor.capElementCount(std::declval<const void*>()) } -> std::same_as<std::size_t>;
-    { descriptor.capElementAddress(std::declval<const void*>(), std::declval<std::size_t>()) } -> std::same_as<const void*>;
-    { descriptor.capElementAddress(std::declval<void*>(), std::declval<std::size_t>()) } -> std::same_as<void*>;
+    {
+        descriptor.capElementAddress(std::declval<const void*>(), std::declval<std::size_t>())
+    } -> std::same_as<const void*>;
+    {
+        descriptor.capElementAddress(std::declval<void*>(), std::declval<std::size_t>())
+    } -> std::same_as<void*>;
 };
 template <class D>
 concept AssociativeDescriptor = requires(const D& descriptor) {
     { descriptor.capKeyType() } noexcept -> std::same_as<const CType*>;
     { descriptor.capMappedType() } noexcept -> std::same_as<const CType*>;
-    { descriptor.capEntries(std::declval<const memory::any&>()) } -> std::same_as<AssociativeEntries>;
-    { descriptor.capComposeEntries(std::declval<const AssociativeEntries&>()) } -> std::same_as<memory::any>;
-    { descriptor.capMapSet(std::declval<const memory::any&>(), std::declval<const memory::any&>(), std::declval<const memory::any&>()) } -> std::same_as<memory::any>;
-    { descriptor.capMapErase(std::declval<const memory::any&>(), std::declval<const memory::any&>()) } -> std::same_as<memory::any>;
-    { descriptor.capMapRename(std::declval<const memory::any&>(), std::declval<const memory::any&>(), std::declval<const memory::any&>()) } -> std::same_as<memory::any>;
-    { descriptor.capVisitMappedValues(std::declval<void*>(), std::declval<const std::function<void(void*)>&>()) } -> std::same_as<void>;
+    {
+        descriptor.capEntries(std::declval<const memory::any&>())
+    } -> std::same_as<AssociativeEntries>;
+    {
+        descriptor.capComposeEntries(std::declval<const AssociativeEntries&>())
+    } -> std::same_as<memory::any>;
+    {
+        descriptor.capMapSet(std::declval<const memory::any&>(), std::declval<const memory::any&>(),
+                             std::declval<const memory::any&>())
+    } -> std::same_as<memory::any>;
+    {
+        descriptor.capMapErase(std::declval<const memory::any&>(),
+                               std::declval<const memory::any&>())
+    } -> std::same_as<memory::any>;
+    {
+        descriptor.capMapRename(std::declval<const memory::any&>(),
+                                std::declval<const memory::any&>(),
+                                std::declval<const memory::any&>())
+    } -> std::same_as<memory::any>;
+    {
+        descriptor.capVisitMappedValues(std::declval<void*>(),
+                                        std::declval<const std::function<void(void*)>&>())
+    } -> std::same_as<void>;
 };
 template <class D>
 concept ListDescriptor = requires(const D& descriptor) {
@@ -210,26 +239,29 @@ concept ListDescriptor = requires(const D& descriptor) {
 };
 template <class D>
 concept ResourceTraversingDescriptor = requires(const D& descriptor) {
-    { descriptor.capVisitResourceReferences(std::declval<const void*>(), std::declval<const ResourceReferenceVisitor&>()) } -> std::same_as<void>;
+    {
+        descriptor.capVisitResourceReferences(std::declval<const void*>(),
+                                              std::declval<const ResourceReferenceVisitor&>())
+    } -> std::same_as<void>;
 };
 template <class D>
-concept VariantDescriptor = requires(const D& descriptor, const memory::any& value,
-                                     std::size_t index, void* storage_ptr) {
-    { descriptor.capAlternativeCount() } noexcept -> std::same_as<std::size_t>;
-    { descriptor.capAlternativeType(index) } -> std::same_as<const CType*>;
-    { descriptor.capActiveAlternative(value) } -> std::same_as<std::size_t>;
-    { descriptor.capAlternativeIndex(storage_ptr) } -> std::same_as<std::size_t>;
-    { descriptor.capAlternativeValue(value) } -> std::same_as<memory::any>;
-    { descriptor.capComposeAlternative(index, value) } -> std::same_as<memory::any>;
-    { descriptor.capAlternativeAddress(storage_ptr) } -> std::same_as<void*>;
-};
+concept VariantDescriptor =
+    requires(const D& descriptor, const memory::any& value, std::size_t index, void* storage_ptr) {
+        { descriptor.capAlternativeCount() } noexcept -> std::same_as<std::size_t>;
+        { descriptor.capAlternativeType(index) } -> std::same_as<const CType*>;
+        { descriptor.capActiveAlternative(value) } -> std::same_as<std::size_t>;
+        { descriptor.capAlternativeIndex(storage_ptr) } -> std::same_as<std::size_t>;
+        { descriptor.capAlternativeValue(value) } -> std::same_as<memory::any>;
+        { descriptor.capComposeAlternative(index, value) } -> std::same_as<memory::any>;
+        { descriptor.capAlternativeAddress(storage_ptr) } -> std::same_as<void*>;
+    };
 /// The storage and semantic categories deliberately overlap, rather than
 /// requiring an integer/enum/Boolean descriptor inheritance hierarchy.
 template <class T>
 concept PackedFieldStorage = std::integral<T> || std::is_enum_v<T>;
 template <class D>
-concept PackedFieldDescriptor = requires { typename D::Native; } &&
-    PackedFieldStorage<typename D::Native> &&
+concept PackedFieldDescriptor =
+    requires { typename D::Native; } && PackedFieldStorage<typename D::Native> &&
     (std::same_as<typename D::Native, bool> || EnumerationDescriptor<D> ||
      (std::integral<typename D::Native> && NumericDescriptor<D>));
 } // namespace lo6rs

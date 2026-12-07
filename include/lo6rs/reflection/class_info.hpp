@@ -137,20 +137,31 @@ public:
     CClassInfo(CClassInfo&&) = delete;
     CClassInfo& operator=(CClassInfo&&) = delete;
     ~CClassInfo() override = default;
-    static const CClassInfo& staticClassInfo() { return detail::descriptor_class<CClassInfo>(); }
-    const CClassInfo& classInfo() const override { return staticClassInfo(); }
+    static const CClassInfo& staticClassInfo() {
+        return detail::descriptor_class<CClassInfo>();
+    }
+    const CClassInfo& classInfo() const override {
+        return staticClassInfo();
+    }
     void markInspectionOnly() {
         requireUnpublished();
-        if (m_factory || std::any_of(m_properties.begin(), m_properties.end(),
-                                    [](const auto& property) { return !property.readOnly(); }) ||
+        if (m_factory ||
+            std::any_of(m_properties.begin(), m_properties.end(),
+                        [](const auto& property) { return !property.readOnly(); }) ||
             std::any_of(m_methods.begin(), m_methods.end(),
                         [](const auto& method) { return !method.isConst(); }))
             throw std::logic_error("inspection-only class cannot have writable bindings");
         m_bInspectionOnly = true;
     }
-    bool inspectionOnly() const noexcept { return m_bInspectionOnly; }
-    std::shared_ptr<const CClassInfo> contextOwner() const noexcept { return m_pLocalOwner.lock(); }
-    bool nativeDefinition() const noexcept { return m_pNativeObjectType != nullptr; }
+    bool inspectionOnly() const noexcept {
+        return m_bInspectionOnly;
+    }
+    std::shared_ptr<const CClassInfo> contextOwner() const noexcept {
+        return m_pLocalOwner.lock();
+    }
+    bool nativeDefinition() const noexcept {
+        return m_pNativeObjectType != nullptr;
+    }
     bool isPublished() const noexcept {
         return m_bPublished;
     }
@@ -412,14 +423,14 @@ public:
         if (profile.m_serializedClassName)
             profile.m_serializedClassName->validate();
         const auto& fields = profile.m_fields;
-        if (profile.m_pTranslation && (!profile.m_pTranslation->m_createSource ||
-                                      !profile.m_pTranslation->m_projectSource ||
-                                      !profile.m_pTranslation->m_applySource || fields.empty()))
+        if (profile.m_pTranslation &&
+            (!profile.m_pTranslation->m_createSource || !profile.m_pTranslation->m_projectSource ||
+             !profile.m_pTranslation->m_applySource || fields.empty()))
             throw std::invalid_argument("incomplete class translation");
         for (std::size_t i = 0; i < fields.size(); ++i) {
             auto& f = fields[i];
-            if (profile.m_pTranslation && (!f.m_property.empty() || !f.m_customWrite ||
-                                           !f.m_customStage || !f.m_pType))
+            if (profile.m_pTranslation &&
+                (!f.m_property.empty() || !f.m_customWrite || !f.m_customStage || !f.m_pType))
                 throw std::invalid_argument("class translation requires source field adapters");
             bool found_bool = false;
             for (auto& p : m_properties)
@@ -437,7 +448,8 @@ public:
     void addProfile(CName name, std::vector<CSerializedField> fields,
                     std::optional<CName> serialized_class_name = {}) {
         requireUnpublished();
-        CCompatibilityProfile profile{std::move(name), std::move(fields), std::move(serialized_class_name)};
+        CCompatibilityProfile profile{std::move(name), std::move(fields),
+                                      std::move(serialized_class_name)};
         for (auto& p : m_profiles)
             if (p.m_name.m_programmatic == profile.m_name.m_programmatic)
                 throw std::invalid_argument("duplicate profile");

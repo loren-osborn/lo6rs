@@ -20,20 +20,19 @@ inline void CAssetContext::allowOverride(CState& state, const CClassInfo& cls,
         throw std::invalid_argument("property override requires value-only descriptors");
     auto& alternatives = state.m_overrideTypes[&cls][&property];
     if (property.type().equals(*type_ptr) ||
-        std::any_of(alternatives.begin(), alternatives.end(), [&](const auto& prior_ptr) {
-            return prior_ptr->equals(*type_ptr);
-        }))
+        std::any_of(alternatives.begin(), alternatives.end(),
+                    [&](const auto& prior_ptr) { return prior_ptr->equals(*type_ptr); }))
         throw std::invalid_argument("duplicate property override descriptor");
     alternatives.push_back(std::move(type_ptr));
 }
 inline void CAssetContext::allowPropertyOverride(const CClassInfo& cls, std::string_view name,
-                                                TypePtr type_ptr) {
+                                                 TypePtr type_ptr) {
     requireIdle();
     requireMutable();
     allowOverride(*m_pState, cls, name, std::move(type_ptr));
 }
 inline void CContext::allowPropertyOverride(const CClassInfo& cls, std::string_view name,
-                                           TypePtr type_ptr) const {
+                                            TypePtr type_ptr) const {
     requireAssetRead();
     m_pAssetContext->requireMutable();
     CAssetContext::allowOverride(*m_assetReadState.m_pState, cls, name, std::move(type_ptr));

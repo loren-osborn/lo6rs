@@ -63,8 +63,8 @@ int main() {
         LO6RS_TEST_THROWS(type_ptr->composeAlternative(2, 5));
         LO6RS_TEST_THROWS(type_ptr->composeAlternative(1, 140));
         LO6RS_TEST_THROWS(type_ptr->composeAlternative(3, 140));
-        LO6RS_TEST_CHECK(!type_ptr->equals(*variant_type(integer_type<int>(1, 10, 3),
-                          string_type(), integer_type<int>(100, 201, 150))));
+        LO6RS_TEST_CHECK(!type_ptr->equals(*variant_type(integer_type<int>(1, 10, 3), string_type(),
+                                                         integer_type<int>(100, 201, 150))));
         LO6RS_TEST_THROWS(variant_type(TypedType<int>{}, string_type()));
         for (auto format_ptr : formats()) {
             Choice target(std::in_place_index<1>, "original");

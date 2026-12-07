@@ -54,13 +54,19 @@ public:
 
     // Only physically contained owning resource-index values, not arbitrary
     // object pointers, participate in automatic catalog edge discovery.
-    void visitResourceReferences(const void* storage_ptr, const ResourceReferenceVisitor& visit) const {
-        if (auto* ops_ptr = capability<CResourceTraversalCapability>(); ops_ptr && ops_ptr->m_pVisitResourceReferences)
+    void visitResourceReferences(const void* storage_ptr,
+                                 const ResourceReferenceVisitor& visit) const {
+        if (auto* ops_ptr = capability<CResourceTraversalCapability>();
+            ops_ptr && ops_ptr->m_pVisitResourceReferences)
             return ops_ptr->m_pVisitResourceReferences(*this, storage_ptr, visit);
     }
     ~CType() override = default;
-    static const CClassInfo& staticClassInfo() { return detail::descriptor_class<CType>(); }
-    const CClassInfo& classInfo() const override { return staticClassInfo(); }
+    static const CClassInfo& staticClassInfo() {
+        return detail::descriptor_class<CType>();
+    }
+    const CClassInfo& classInfo() const override {
+        return staticClassInfo();
+    }
     std::optional<CNumericBounds> numericBounds() const noexcept {
         if (auto* ops_ptr = capability<CNumericCapability>(); ops_ptr && ops_ptr->m_pNumericBounds)
             return ops_ptr->m_pNumericBounds(*this);
@@ -72,7 +78,8 @@ public:
         return {};
     }
     std::span<const CBitfieldMember> bitfieldMembers() const noexcept {
-        if (auto* ops_ptr = capability<CBitfieldCapability>(); ops_ptr && ops_ptr->m_pBitfieldMembers)
+        if (auto* ops_ptr = capability<CBitfieldCapability>();
+            ops_ptr && ops_ptr->m_pBitfieldMembers)
             return ops_ptr->m_pBitfieldMembers(*this);
         return {};
     }
@@ -81,7 +88,8 @@ public:
             return ops_ptr->m_pBitfieldGet(*this, value, name);
         throw std::logic_error("not a bitfield");
     }
-    memory::any bitfieldSet(const memory::any& value, std::string_view name, const memory::any& next) const {
+    memory::any bitfieldSet(const memory::any& value, std::string_view name,
+                            const memory::any& next) const {
         if (auto* ops_ptr = capability<CBitfieldCapability>(); ops_ptr && ops_ptr->m_pBitfieldSet)
             return ops_ptr->m_pBitfieldSet(*this, value, name, next);
         throw std::logic_error("not a bitfield");
@@ -96,7 +104,8 @@ public:
         return TypeKind::VALUE;
     }
     ObjectReferenceKind objectReferenceKind() const noexcept {
-        if (auto* ops_ptr = capability<CObjectCapability>(); ops_ptr && ops_ptr->m_pObjectReferenceKind)
+        if (auto* ops_ptr = capability<CObjectCapability>();
+            ops_ptr && ops_ptr->m_pObjectReferenceKind)
             return ops_ptr->m_pObjectReferenceKind(*this);
         return ObjectReferenceKind::NONE;
     }
@@ -106,7 +115,8 @@ public:
         return std::nullopt;
     }
     const CType* elementType() const noexcept {
-        if (auto* ops_ptr = capability<CElementTypeCapability>(); ops_ptr && ops_ptr->m_pElementType)
+        if (auto* ops_ptr = capability<CElementTypeCapability>();
+            ops_ptr && ops_ptr->m_pElementType)
             return ops_ptr->m_pElementType(*this);
         return nullptr;
     }
@@ -121,7 +131,8 @@ public:
         return nullptr;
     }
     bool orderedKeys() const noexcept {
-        if (auto* ops_ptr = capability<CAssociativeCapability>(); ops_ptr && ops_ptr->m_pOrderedKeys)
+        if (auto* ops_ptr = capability<CAssociativeCapability>();
+            ops_ptr && ops_ptr->m_pOrderedKeys)
             return ops_ptr->m_pOrderedKeys(*this);
         return false;
     }
@@ -131,11 +142,13 @@ public:
         throw std::logic_error("not an associative collection");
     }
     memory::any composeEntries(const AssociativeEntries& entries) const {
-        if (auto* ops_ptr = capability<CAssociativeCapability>(); ops_ptr && ops_ptr->m_pComposeEntries)
+        if (auto* ops_ptr = capability<CAssociativeCapability>();
+            ops_ptr && ops_ptr->m_pComposeEntries)
             return ops_ptr->m_pComposeEntries(*this, entries);
         throw std::logic_error("not an associative collection");
     }
-    memory::any mapSet(const memory::any& current, const memory::any& key, const memory::any& value) const {
+    memory::any mapSet(const memory::any& current, const memory::any& key,
+                       const memory::any& value) const {
         if (auto* ops_ptr = capability<CAssociativeCapability>(); ops_ptr && ops_ptr->m_pMapSet)
             return ops_ptr->m_pMapSet(*this, current, key, value);
         throw std::logic_error("not an associative collection");
@@ -145,14 +158,16 @@ public:
             return ops_ptr->m_pMapErase(*this, current, key);
         throw std::logic_error("not an associative collection");
     }
-    memory::any mapRename(const memory::any& current, const memory::any& old_key, const memory::any& new_key) const {
+    memory::any mapRename(const memory::any& current, const memory::any& old_key,
+                          const memory::any& new_key) const {
         if (auto* ops_ptr = capability<CAssociativeCapability>(); ops_ptr && ops_ptr->m_pMapRename)
             return ops_ptr->m_pMapRename(*this, current, old_key, new_key);
         throw std::logic_error("not an associative collection");
     }
     // Visit only mutable mapped storage, never immutable native keys.
     void visitMappedValues(void* storage_ptr, const std::function<void(void*)>& visit) const {
-        if (auto* ops_ptr = capability<CAssociativeCapability>(); ops_ptr && ops_ptr->m_pVisitMappedValues)
+        if (auto* ops_ptr = capability<CAssociativeCapability>();
+            ops_ptr && ops_ptr->m_pVisitMappedValues)
             return ops_ptr->m_pVisitMappedValues(*this, storage_ptr, visit);
         throw std::logic_error("not an associative collection");
     }
@@ -204,7 +219,8 @@ public:
     // Inline objects and smart pointers can be inspected without a separate
     // application binding. Raw pointers need a known live identity.
     bool canFollowUnboundObject() const noexcept {
-        if (auto* ops_ptr = capability<CObjectCapability>(); ops_ptr && ops_ptr->m_pCanFollowUnboundObject)
+        if (auto* ops_ptr = capability<CObjectCapability>();
+            ops_ptr && ops_ptr->m_pCanFollowUnboundObject)
             return ops_ptr->m_pCanFollowUnboundObject(*this);
         return false;
     }
@@ -261,17 +277,20 @@ public:
         throw std::logic_error("not an enumeration");
     }
     std::size_t elementCount(const void* storage_ptr) const {
-        if (auto* ops_ptr = capability<CCollectionCapability>(); ops_ptr && ops_ptr->m_pElementCount)
+        if (auto* ops_ptr = capability<CCollectionCapability>();
+            ops_ptr && ops_ptr->m_pElementCount)
             return ops_ptr->m_pElementCount(*this, storage_ptr);
         throw std::logic_error("not a collection");
     }
     const void* elementAddress(const void* storage_ptr, std::size_t index) const {
-        if (auto* ops_ptr = capability<CCollectionCapability>(); ops_ptr && ops_ptr->m_pConstElementAddress)
+        if (auto* ops_ptr = capability<CCollectionCapability>();
+            ops_ptr && ops_ptr->m_pConstElementAddress)
             return ops_ptr->m_pConstElementAddress(*this, storage_ptr, index);
         throw std::logic_error("not a collection");
     }
     void* elementAddress(void* storage_ptr, std::size_t index) const {
-        if (auto* ops_ptr = capability<CCollectionCapability>(); ops_ptr && ops_ptr->m_pMutableElementAddress)
+        if (auto* ops_ptr = capability<CCollectionCapability>();
+            ops_ptr && ops_ptr->m_pMutableElementAddress)
             return ops_ptr->m_pMutableElementAddress(*this, storage_ptr, index);
         throw std::logic_error("not a collection");
     }

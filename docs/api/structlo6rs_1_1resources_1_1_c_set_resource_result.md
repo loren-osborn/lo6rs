@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/resources/index.hpp:10`](../../include/lo6rs/resources/index.hpp#L10)
+Source: [`include/lo6rs/resources/index.hpp:11`](../../include/lo6rs/resources/index.hpp#L11)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/resources/index.hpp:10`](../../include/lo6rs/resources/i
 std::int32_t lo6rs::resources::CSetResourceResult::m_index
 ```
 
-Source: [`include/lo6rs/resources/index.hpp:11`](../../include/lo6rs/resources/index.hpp#L11)
+Source: [`include/lo6rs/resources/index.hpp:12`](../../include/lo6rs/resources/index.hpp#L12)
 
 <a name="structlo6rs_1_1resources_1_1_c_set_resource_result_1a14c148543fd980c1d083956997e93118"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/resources/index.hpp:11`](../../include/lo6rs/resources/i
 bool lo6rs::resources::CSetResourceResult::m_bSuccess
 ```
 
-Source: [`include/lo6rs/resources/index.hpp:12`](../../include/lo6rs/resources/index.hpp#L12)
+Source: [`include/lo6rs/resources/index.hpp:13`](../../include/lo6rs/resources/index.hpp#L13)
 
 <a name="structlo6rs_1_1resources_1_1_c_set_resource_result_1af640ffb0845bff449e2d3e7540947d2f"></a>
 
@@ -39,4 +39,4 @@ Source: [`include/lo6rs/resources/index.hpp:12`](../../include/lo6rs/resources/i
 std::exception_ptr lo6rs::resources::CSetResourceResult::m_error
 ```
 
-Source: [`include/lo6rs/resources/index.hpp:13`](../../include/lo6rs/resources/index.hpp#L13)
+Source: [`include/lo6rs/resources/index.hpp:14`](../../include/lo6rs/resources/index.hpp#L14)

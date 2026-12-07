@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/serialization/population.hpp:11`](../../include/lo6rs/serialization/population.hpp#L11)
+Source: [`include/lo6rs/serialization/population.hpp:13`](../../include/lo6rs/serialization/population.hpp#L13)
 
 Builds shared immutable recovery definitions from final native storage.
 Its access to private object state is limited to recovery population discovery.
@@ -26,4 +26,4 @@ template <class Roots>
 static void lo6rs::serialization::detail::CUnknownPopulationBuilder::finalize(const Roots &owned, const CFormat &f, const CContext &c, memory::Vector< std::shared_ptr< const CUnknownClass > > &m_unknown_classes, memory::Vector< std::shared_ptr< const CUnknownPropertySet > > &m_unknown_property_sets)
 ```
 
-Source: [`include/lo6rs/serialization/population.hpp:237`](../../include/lo6rs/serialization/population.hpp#L237)
+Source: [`include/lo6rs/serialization/population.hpp:260`](../../include/lo6rs/serialization/population.hpp#L260)

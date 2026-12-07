@@ -16,7 +16,7 @@ class lo6rs::CIntegerType
 
 ## Related declarations
 
-- Base class: [`lo6rs::CNativeType< T >`](classlo6rs_1_1_c_native_type.md)
+- Base class: [`lo6rs::CCapabilityType< CIntegerType< T >, CNativeType< T > >`](classlo6rs_1_1_c_capability_type.md)
 
 ## Members
 
@@ -70,12 +70,12 @@ TypeKind lo6rs::CIntegerType< T >::kind() const noexcept override
 
 Source: [`include/lo6rs/reflection/scalar_types.hpp:32`](../../include/lo6rs/reflection/scalar_types.hpp#L32)
 
-<a name="classlo6rs_1_1_c_integer_type_1aafa47662462e12e76af86b99d4f32b14"></a>
+<a name="classlo6rs_1_1_c_integer_type_1aeee8445215ee947069f411ef8e5026d3"></a>
 
-### numericBounds
+### capNumericBounds
 
 ```cpp
-std::optional< CNumericBounds > lo6rs::CIntegerType< T >::numericBounds() const noexcept override
+std::optional< CNumericBounds > lo6rs::CIntegerType< T >::capNumericBounds() const noexcept
 ```
 
 Source: [`include/lo6rs/reflection/scalar_types.hpp:35`](../../include/lo6rs/reflection/scalar_types.hpp#L35)
@@ -100,6 +100,16 @@ T lo6rs::CIntegerType< T >::maximum() const noexcept
 
 Source: [`include/lo6rs/reflection/scalar_types.hpp:41`](../../include/lo6rs/reflection/scalar_types.hpp#L41)
 
+<a name="classlo6rs_1_1_c_integer_type_1af0977a7d109e0d084a2ee56b9733145d"></a>
+
+### initialValue
+
+```cpp
+T lo6rs::CIntegerType< T >::initialValue() const noexcept
+```
+
+Source: [`include/lo6rs/reflection/scalar_types.hpp:44`](../../include/lo6rs/reflection/scalar_types.hpp#L44)
+
 <a name="classlo6rs_1_1_c_integer_type_1a6e26bc9da7aa3b162bfa8252fef966e3"></a>
 
 ### equals
@@ -108,7 +118,7 @@ Source: [`include/lo6rs/reflection/scalar_types.hpp:41`](../../include/lo6rs/ref
 bool lo6rs::CIntegerType< T >::equals(const CType &rhs) const noexcept override
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:44`](../../include/lo6rs/reflection/scalar_types.hpp#L44)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:47`](../../include/lo6rs/reflection/scalar_types.hpp#L47)
 
 <a name="classlo6rs_1_1_c_integer_type_1afb04ee61c5521488cb572a32557614af"></a>
 
@@ -118,4 +128,4 @@ Source: [`include/lo6rs/reflection/scalar_types.hpp:44`](../../include/lo6rs/ref
 void lo6rs::CIntegerType< T >::validate(const void *value_ptr) const override
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:48`](../../include/lo6rs/reflection/scalar_types.hpp#L48)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:51`](../../include/lo6rs/reflection/scalar_types.hpp#L51)

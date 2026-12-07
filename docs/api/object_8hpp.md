@@ -8,9 +8,8 @@ Kind: file
 
 Source: [`include/lo6rs/reflection/object.hpp`](../../include/lo6rs/reflection/object.hpp)
 
-Native object identity, lifetime, and retained dynamic/opaque state.
+Native object dynamic-property operations.
 
 ## Related declarations
 
-- Class: [`lo6rs::CObject`](classlo6rs_1_1_c_object.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)

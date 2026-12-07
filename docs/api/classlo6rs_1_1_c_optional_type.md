@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/reflection/optional.hpp:8`](../../include/lo6rs/reflection/optional.hpp#L8)
+Source: [`include/lo6rs/reflection/optional.hpp:9`](../../include/lo6rs/reflection/optional.hpp#L9)
 
 ```cpp
 template <class T>
@@ -16,7 +16,7 @@ class lo6rs::COptionalType
 
 ## Related declarations
 
-- Base class: [`lo6rs::CNativeType< std::optional< T > >`](classlo6rs_1_1_c_native_type.md)
+- Base class: [`lo6rs::CCapabilityType< COptionalType< T >, CNativeType< std::optional< T > > >`](classlo6rs_1_1_c_capability_type.md)
 
 ## Members
 
@@ -28,7 +28,7 @@ class lo6rs::COptionalType
 lo6rs::COptionalType< T >::COptionalType(TypedType< T > e)
 ```
 
-Source: [`include/lo6rs/reflection/optional.hpp:13`](../../include/lo6rs/reflection/optional.hpp#L13)
+Source: [`include/lo6rs/reflection/optional.hpp:15`](../../include/lo6rs/reflection/optional.hpp#L15)
 
 <a name="classlo6rs_1_1_c_optional_type_1a0f331fed6b5811506e2043ce182886fe"></a>
 
@@ -38,37 +38,37 @@ Source: [`include/lo6rs/reflection/optional.hpp:13`](../../include/lo6rs/reflect
 TypeKind lo6rs::COptionalType< T >::kind() const noexcept override
 ```
 
-Source: [`include/lo6rs/reflection/optional.hpp:17`](../../include/lo6rs/reflection/optional.hpp#L17)
+Source: [`include/lo6rs/reflection/optional.hpp:19`](../../include/lo6rs/reflection/optional.hpp#L19)
 
-<a name="classlo6rs_1_1_c_optional_type_1a6d8272378c026ab8eed9668f41ca9632"></a>
+<a name="classlo6rs_1_1_c_optional_type_1ac18e58cdf73bb84d6d9357bd73c30019"></a>
 
-### visitResourceReferences
-
-```cpp
-void lo6rs::COptionalType< T >::visitResourceReferences(const void *p_ptr, const ResourceReferenceVisitor &visit) const override
-```
-
-Source: [`include/lo6rs/reflection/optional.hpp:20`](../../include/lo6rs/reflection/optional.hpp#L20)
-
-<a name="classlo6rs_1_1_c_optional_type_1a21f7f9d65b9b9491abd01e4604336ecb"></a>
-
-### elementType
+### capVisitResourceReferences
 
 ```cpp
-const CType * lo6rs::COptionalType< T >::elementType() const noexcept override
+void lo6rs::COptionalType< T >::capVisitResourceReferences(const void *p_ptr, const ResourceReferenceVisitor &visit) const
 ```
 
-Source: [`include/lo6rs/reflection/optional.hpp:25`](../../include/lo6rs/reflection/optional.hpp#L25)
+Source: [`include/lo6rs/reflection/optional.hpp:22`](../../include/lo6rs/reflection/optional.hpp#L22)
 
-<a name="classlo6rs_1_1_c_optional_type_1aa5217365090dd5049b0b9907a6311715"></a>
+<a name="classlo6rs_1_1_c_optional_type_1abdbcbeffe5a9adc75509b29eff33a4dd"></a>
 
-### nullable
+### capElementType
 
 ```cpp
-bool lo6rs::COptionalType< T >::nullable() const noexcept override
+const CType * lo6rs::COptionalType< T >::capElementType() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/optional.hpp:28`](../../include/lo6rs/reflection/optional.hpp#L28)
+Source: [`include/lo6rs/reflection/optional.hpp:27`](../../include/lo6rs/reflection/optional.hpp#L27)
+
+<a name="classlo6rs_1_1_c_optional_type_1aa460fe37e3dbc59eb42dd23b47c032ac"></a>
+
+### capNullable
+
+```cpp
+bool lo6rs::COptionalType< T >::capNullable() const noexcept
+```
+
+Source: [`include/lo6rs/reflection/optional.hpp:30`](../../include/lo6rs/reflection/optional.hpp#L30)
 
 <a name="classlo6rs_1_1_c_optional_type_1a13419b7b34dffcfee133b8d5e6aa8ab7"></a>
 
@@ -78,57 +78,57 @@ Source: [`include/lo6rs/reflection/optional.hpp:28`](../../include/lo6rs/reflect
 bool lo6rs::COptionalType< T >::equals(const CType &rhs) const noexcept override
 ```
 
-Source: [`include/lo6rs/reflection/optional.hpp:31`](../../include/lo6rs/reflection/optional.hpp#L31)
+Source: [`include/lo6rs/reflection/optional.hpp:33`](../../include/lo6rs/reflection/optional.hpp#L33)
 
-<a name="classlo6rs_1_1_c_optional_type_1a150a79ea0a73ce940e3b2b769d2cbdba"></a>
+<a name="classlo6rs_1_1_c_optional_type_1a9dea8d7c21302612928c8f1b127eaa82"></a>
 
-### elements
-
-```cpp
-std::vector< memory::any > lo6rs::COptionalType< T >::elements(const memory::any &a) const override
-```
-
-Source: [`include/lo6rs/reflection/optional.hpp:35`](../../include/lo6rs/reflection/optional.hpp#L35)
-
-<a name="classlo6rs_1_1_c_optional_type_1a1091b8a7540dd95ed1375e35e4be05c5"></a>
-
-### compose
+### capElements
 
 ```cpp
-memory::any lo6rs::COptionalType< T >::compose(const std::vector< memory::any > &values) const override
+std::vector< memory::any > lo6rs::COptionalType< T >::capElements(const memory::any &a) const
 ```
 
-Source: [`include/lo6rs/reflection/optional.hpp:45`](../../include/lo6rs/reflection/optional.hpp#L45)
+Source: [`include/lo6rs/reflection/optional.hpp:37`](../../include/lo6rs/reflection/optional.hpp#L37)
 
-<a name="classlo6rs_1_1_c_optional_type_1a9b4ed8eb7a0b8045a28478e128479970"></a>
+<a name="classlo6rs_1_1_c_optional_type_1a63c8ed29ccd2ab986d78104f2b5d52f5"></a>
 
-### elementCount
+### capCompose
 
 ```cpp
-std::size_t lo6rs::COptionalType< T >::elementCount(const void *p_ptr) const override
+memory::any lo6rs::COptionalType< T >::capCompose(const std::vector< memory::any > &values) const
 ```
 
-Source: [`include/lo6rs/reflection/optional.hpp:55`](../../include/lo6rs/reflection/optional.hpp#L55)
+Source: [`include/lo6rs/reflection/optional.hpp:47`](../../include/lo6rs/reflection/optional.hpp#L47)
 
-<a name="classlo6rs_1_1_c_optional_type_1a29000f8913e896d66df242187b596f90"></a>
+<a name="classlo6rs_1_1_c_optional_type_1aff3ea27c082d2a8cbfc9145c16ff8283"></a>
 
-### elementAddress
+### capElementCount
 
 ```cpp
-const void * lo6rs::COptionalType< T >::elementAddress(const void *p_ptr, std::size_t i) const override
+std::size_t lo6rs::COptionalType< T >::capElementCount(const void *p_ptr) const
 ```
 
-Source: [`include/lo6rs/reflection/optional.hpp:58`](../../include/lo6rs/reflection/optional.hpp#L58)
+Source: [`include/lo6rs/reflection/optional.hpp:57`](../../include/lo6rs/reflection/optional.hpp#L57)
 
-<a name="classlo6rs_1_1_c_optional_type_1a0dc7ac94e0428a49f1363bf768871d84"></a>
+<a name="classlo6rs_1_1_c_optional_type_1ae1e5ad6a2da15ca6d358d2ce2a56d475"></a>
 
-### elementAddress
+### capElementAddress
 
 ```cpp
-void * lo6rs::COptionalType< T >::elementAddress(void *p_ptr, std::size_t i) const override
+const void * lo6rs::COptionalType< T >::capElementAddress(const void *p_ptr, std::size_t i) const
 ```
 
-Source: [`include/lo6rs/reflection/optional.hpp:63`](../../include/lo6rs/reflection/optional.hpp#L63)
+Source: [`include/lo6rs/reflection/optional.hpp:60`](../../include/lo6rs/reflection/optional.hpp#L60)
+
+<a name="classlo6rs_1_1_c_optional_type_1a8c1fdab062e1c4b9972d2a4fed77e9d9"></a>
+
+### capElementAddress
+
+```cpp
+void * lo6rs::COptionalType< T >::capElementAddress(void *p_ptr, std::size_t i) const
+```
+
+Source: [`include/lo6rs/reflection/optional.hpp:65`](../../include/lo6rs/reflection/optional.hpp#L65)
 
 <a name="classlo6rs_1_1_c_optional_type_1a1bf3f40ceb60364125365ef2983e18f9"></a>
 
@@ -138,7 +138,7 @@ Source: [`include/lo6rs/reflection/optional.hpp:63`](../../include/lo6rs/reflect
 void lo6rs::COptionalType< T >::validate(const void *p_ptr) const override
 ```
 
-Source: [`include/lo6rs/reflection/optional.hpp:68`](../../include/lo6rs/reflection/optional.hpp#L68)
+Source: [`include/lo6rs/reflection/optional.hpp:70`](../../include/lo6rs/reflection/optional.hpp#L70)
 
 <a name="classlo6rs_1_1_c_optional_type_1a3be803430bd27b51fd18d9bc87b42a61"></a>
 
@@ -148,7 +148,7 @@ Source: [`include/lo6rs/reflection/optional.hpp:68`](../../include/lo6rs/reflect
 void lo6rs::COptionalType< T >::write(std::ostream &s, const void *p_ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
 ```
 
-Source: [`include/lo6rs/reflection/optional.hpp:73`](../../include/lo6rs/reflection/optional.hpp#L73)
+Source: [`include/lo6rs/reflection/optional.hpp:75`](../../include/lo6rs/reflection/optional.hpp#L75)
 
 <a name="classlo6rs_1_1_c_optional_type_1a54022aed9d934dad7578badcdf69033d"></a>
 
@@ -158,7 +158,7 @@ Source: [`include/lo6rs/reflection/optional.hpp:73`](../../include/lo6rs/reflect
 memory::any lo6rs::COptionalType< T >::readDefault(std::istream &s, const serialization::CFormat &f, const serialization::CContext &c) const override
 ```
 
-Source: [`include/lo6rs/reflection/optional.hpp:88`](../../include/lo6rs/reflection/optional.hpp#L88)
+Source: [`include/lo6rs/reflection/optional.hpp:90`](../../include/lo6rs/reflection/optional.hpp#L90)
 
 <a name="classlo6rs_1_1_c_optional_type_1a182987995a2f776e3d16f9deeceef792"></a>
 
@@ -168,7 +168,7 @@ Source: [`include/lo6rs/reflection/optional.hpp:88`](../../include/lo6rs/reflect
 memory::any lo6rs::COptionalType< T >::readValue(std::istream &s, const void *, const serialization::CFormat &f, const serialization::CContext &c) const override
 ```
 
-Source: [`include/lo6rs/reflection/optional.hpp:102`](../../include/lo6rs/reflection/optional.hpp#L102)
+Source: [`include/lo6rs/reflection/optional.hpp:104`](../../include/lo6rs/reflection/optional.hpp#L104)
 
 <a name="classlo6rs_1_1_c_optional_type_1ad6acd333db26147b5b55544233c8e12a"></a>
 
@@ -178,7 +178,7 @@ Source: [`include/lo6rs/reflection/optional.hpp:102`](../../include/lo6rs/reflec
 void lo6rs::COptionalType< T >::restoreValue(void *p_ptr, const memory::any &a) const override
 ```
 
-Source: [`include/lo6rs/reflection/optional.hpp:106`](../../include/lo6rs/reflection/optional.hpp#L106)
+Source: [`include/lo6rs/reflection/optional.hpp:108`](../../include/lo6rs/reflection/optional.hpp#L108)
 
 <a name="classlo6rs_1_1_c_optional_type_1aa6a02a58f584d9d8219c48812ae010c5"></a>
 
@@ -188,7 +188,7 @@ Source: [`include/lo6rs/reflection/optional.hpp:106`](../../include/lo6rs/reflec
 void lo6rs::COptionalType< T >::assignValue(void *p_ptr, const memory::any &a) const override
 ```
 
-Source: [`include/lo6rs/reflection/optional.hpp:119`](../../include/lo6rs/reflection/optional.hpp#L119)
+Source: [`include/lo6rs/reflection/optional.hpp:121`](../../include/lo6rs/reflection/optional.hpp#L121)
 
 <a name="classlo6rs_1_1_c_optional_type_1ac69e3ad21942154f08e2a6822f706c51"></a>
 
@@ -198,4 +198,4 @@ Source: [`include/lo6rs/reflection/optional.hpp:119`](../../include/lo6rs/reflec
 void lo6rs::COptionalType< T >::read(std::istream &s, void *p_ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
 ```
 
-Source: [`include/lo6rs/reflection/optional.hpp:123`](../../include/lo6rs/reflection/optional.hpp#L123)
+Source: [`include/lo6rs/reflection/optional.hpp:125`](../../include/lo6rs/reflection/optional.hpp#L125)

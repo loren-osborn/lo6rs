@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/geometry.hpp:11`](../../include/lo6rs/geometry.hpp#L11)
+Source: [`include/lo6rs/geometry.hpp:21`](../../include/lo6rs/geometry.hpp#L21)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/geometry.hpp:11`](../../include/lo6rs/geometry.hpp#L11)
 std::uint8_t lo6rs::CRgba8::m_r = 0
 ```
 
-Source: [`include/lo6rs/geometry.hpp:12`](../../include/lo6rs/geometry.hpp#L12)
+Source: [`include/lo6rs/geometry.hpp:22`](../../include/lo6rs/geometry.hpp#L22)
 
 <a name="structlo6rs_1_1_c_rgba8_1a18df5fc1923d3187b6356e61425a5d96"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/geometry.hpp:12`](../../include/lo6rs/geometry.hpp#L12)
 std::uint8_t lo6rs::CRgba8::m_g = 0
 ```
 
-Source: [`include/lo6rs/geometry.hpp:12`](../../include/lo6rs/geometry.hpp#L12)
+Source: [`include/lo6rs/geometry.hpp:22`](../../include/lo6rs/geometry.hpp#L22)
 
 <a name="structlo6rs_1_1_c_rgba8_1ada8404a31c3f4e2c743e4f7a10e2691c"></a>
 
@@ -39,7 +39,7 @@ Source: [`include/lo6rs/geometry.hpp:12`](../../include/lo6rs/geometry.hpp#L12)
 std::uint8_t lo6rs::CRgba8::m_b = 0
 ```
 
-Source: [`include/lo6rs/geometry.hpp:12`](../../include/lo6rs/geometry.hpp#L12)
+Source: [`include/lo6rs/geometry.hpp:22`](../../include/lo6rs/geometry.hpp#L22)
 
 <a name="structlo6rs_1_1_c_rgba8_1a9ea3e80738d06f6cd6e2a11128fae508"></a>
 
@@ -49,7 +49,7 @@ Source: [`include/lo6rs/geometry.hpp:12`](../../include/lo6rs/geometry.hpp#L12)
 std::uint8_t lo6rs::CRgba8::m_a = 255
 ```
 
-Source: [`include/lo6rs/geometry.hpp:12`](../../include/lo6rs/geometry.hpp#L12)
+Source: [`include/lo6rs/geometry.hpp:22`](../../include/lo6rs/geometry.hpp#L22)
 
 <a name="structlo6rs_1_1_c_rgba8_1ad0ebd1194dd93d232712c0fe4b66183d"></a>
 
@@ -59,4 +59,4 @@ Source: [`include/lo6rs/geometry.hpp:12`](../../include/lo6rs/geometry.hpp#L12)
 bool lo6rs::CRgba8::operator==(const CRgba8 &) const =default
 ```
 
-Source: [`include/lo6rs/geometry.hpp:13`](../../include/lo6rs/geometry.hpp#L13)
+Source: [`include/lo6rs/geometry.hpp:23`](../../include/lo6rs/geometry.hpp#L23)

@@ -150,21 +150,21 @@ public:
 
     CompatibilityMode compatibilityMode() const noexcept {
         return m_assetReadState.m_pState ? m_assetReadState.m_pState->m_mode
-                            : m_pAssetContext ? m_pAssetContext->mode()
-                                              : CompatibilityMode::STRICT;
+               : m_pAssetContext         ? m_pAssetContext->mode()
+                                         : CompatibilityMode::STRICT;
     }
     bool acceptsDiscoveredFields() const noexcept {
-        return m_pAssetContext && (m_pAssetContext->frozen() ||
-               compatibilityMode() == CompatibilityMode::PERMISSIVE);
+        return m_pAssetContext &&
+               (m_pAssetContext->frozen() || compatibilityMode() == CompatibilityMode::PERMISSIVE);
     }
     UnknownFieldPolicy unknownFields() const noexcept {
-        return m_pAssetContext ? (acceptsDiscoveredFields()
-                                      ? UnknownFieldPolicy::PRESERVE : UnknownFieldPolicy::REJECT)
+        return m_pAssetContext ? (acceptsDiscoveredFields() ? UnknownFieldPolicy::PRESERVE
+                                                            : UnknownFieldPolicy::REJECT)
                                : m_unknownFields;
     }
     UnknownClassPolicy unknownClasses() const noexcept {
-        return m_pAssetContext ? (acceptsDiscoveredFields()
-                                      ? UnknownClassPolicy::PRESERVE : UnknownClassPolicy::REJECT)
+        return m_pAssetContext ? (acceptsDiscoveredFields() ? UnknownClassPolicy::PRESERVE
+                                                            : UnknownClassPolicy::REJECT)
                                : m_unknownClasses;
     }
     void transitionCompatibility(CompatibilityMode mode) const {
@@ -181,15 +181,18 @@ public:
         CAssetContext::selectProfile(*m_assetReadState.m_pState, cls, std::move(profile));
     }
     void selectCompatibility(const CClassInfo&, CCompatibilityProfile) const;
-    const CClassInfo& addCompatibilityClass(std::unique_ptr<CClassInfo>,
-        std::function<std::unique_ptr<CObject>(const CClassInfo&)>) const;
+    const CClassInfo&
+        addCompatibilityClass(std::unique_ptr<CClassInfo>,
+                              std::function<std::unique_ptr<CObject>(const CClassInfo&)>) const;
     const CCompatibilityProfile* selectedProfile(const CClassInfo&) const;
     bool classVisible(const CClassInfo&) const;
     std::span<const std::shared_ptr<const CClassInfo>> contextualClasses() const noexcept {
         if (!m_pAssetContext)
             return {};
-        return m_assetReadState.m_pState ? std::span<const std::shared_ptr<const CClassInfo>>(m_assetReadState.m_pState->m_classes)
-                            : std::span<const std::shared_ptr<const CClassInfo>>(m_pAssetContext->m_pState->m_classes);
+        return m_assetReadState.m_pState ? std::span<const std::shared_ptr<const CClassInfo>>(
+                                               m_assetReadState.m_pState->m_classes)
+                                         : std::span<const std::shared_ptr<const CClassInfo>>(
+                                               m_pAssetContext->m_pState->m_classes);
     }
     /// Resolve the catalog explicitly selected for this read/write operation.
     template <class List> std::shared_ptr<List> catalog() const {
@@ -207,12 +210,12 @@ public:
     void allowPropertyOverride(const CClassInfo&, std::string_view,
                                std::shared_ptr<const CType>) const;
     /// Borrowed until context mutation. The exact class and property form the key.
-    std::span<const std::shared_ptr<const CType>> propertyOverrideTypes(
-        const CClassInfo& cls, const CProperty& property) const noexcept {
+    std::span<const std::shared_ptr<const CType>>
+    propertyOverrideTypes(const CClassInfo& cls, const CProperty& property) const noexcept {
         if (!acceptsDiscoveredFields())
             return {};
         const auto& types = m_assetReadState.m_pState ? m_assetReadState.m_pState->m_overrideTypes
-                                       : m_pAssetContext->m_pState->m_overrideTypes;
+                                                      : m_pAssetContext->m_pState->m_overrideTypes;
         if (auto i = types.find(&cls); i != types.end())
             if (auto j = i->second.find(&property); j != i->second.end())
                 return j->second;
@@ -280,7 +283,8 @@ private:
     friend class detail::CAssetReadScope;
     friend class detail::CAssetClassBatch;
     void requireAssetRead() const {
-        if (!m_pAssetContext || !m_assetReadState.m_pState || !m_assetReadState.m_pActive || !*m_assetReadState.m_pActive)
+        if (!m_pAssetContext || !m_assetReadState.m_pState || !m_assetReadState.m_pActive ||
+            !*m_assetReadState.m_pActive)
             throw CError("compatibility changes require an active asset read");
     }
     template <class Object, class Map>
@@ -327,7 +331,7 @@ public:
     CAssetClassBatch(const CAssetClassBatch&) = delete;
     CAssetClassBatch& operator=(const CAssetClassBatch&) = delete;
     const CClassInfo& addClass(std::unique_ptr<CClassInfo>,
-        std::function<std::unique_ptr<CObject>(const CClassInfo&)>);
+                               std::function<std::unique_ptr<CObject>(const CClassInfo&)>);
     void commit() {
         if (m_bCommitted || target(m_active) != m_pTarget ||
             m_pTarget->m_classes.size() != m_originalCount || m_pTarget->m_mode != m_staged.m_mode)
@@ -343,6 +347,7 @@ class CAssetReadScope {
     std::optional<CContext> m_context;
     bool m_bOwner = false;
     std::optional<CCatalogScope> m_catalogScope;
+
 public:
     explicit CAssetReadScope(const CContext& options) : m_original(options) {
         if (!options.m_pAssetContext) {
@@ -361,7 +366,8 @@ public:
             options.m_unknownFallback != UnknownFieldPolicy::REJECT || options.m_loadGraphClass)
             throw CError("legacy global recovery/profile policy conflicts with asset context");
         m_context = options;
-        m_context->m_assetReadState.m_pState = memory::make_shared<CAssetContext::CState>(*bubble.m_pState);
+        m_context->m_assetReadState.m_pState =
+            memory::make_shared<CAssetContext::CState>(*bubble.m_pState);
         m_context->m_assetReadState.m_pActive = memory::make_shared<bool>(true);
         m_catalogScope.emplace(&m_context->m_assetReadState.m_pState->m_catalogs);
         bubble.m_bReading = true;
@@ -376,13 +382,20 @@ public:
     }
     CAssetReadScope(const CAssetReadScope&) = delete;
     CAssetReadScope& operator=(const CAssetReadScope&) = delete;
-    ~CAssetReadScope() { close(); }
-    const CContext& options() const noexcept { return m_context ? *m_context : m_original; }
-    bool ownsTransaction() const noexcept { return m_bOwner; }
+    ~CAssetReadScope() {
+        close();
+    }
+    const CContext& options() const noexcept {
+        return m_context ? *m_context : m_original;
+    }
+    bool ownsTransaction() const noexcept {
+        return m_bOwner;
+    }
     void commit() noexcept {
         if (m_bOwner)
             m_context->m_pAssetContext->m_pState = m_context->m_assetReadState.m_pState;
     }
+
 private:
     void close() noexcept {
         if (m_bOwner) {

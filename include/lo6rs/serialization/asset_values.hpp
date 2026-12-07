@@ -10,8 +10,8 @@ namespace lo6rs::serialization::detail {
 // speculatively. Only the native self-delimiting Text grammar has this
 // initial contract. A custom physical representation needs its own proof.
 inline bool asset_text_recovery(const CFormat& f, const CContext& c) {
-    return c.acceptsDiscoveredFields() && f.m_type == typeid(CText) &&
-           !f.m_pFieldPayloadRead && !f.m_pFieldPayloadWrite &&
+    return c.acceptsDiscoveredFields() && f.m_type == typeid(CText) && !f.m_pFieldPayloadRead &&
+           !f.m_pFieldPayloadWrite &&
            (!c.m_pStreamTextSyntax || c.m_pStreamTextSyntax->nativeGrammar()) &&
            (!c.m_pStreamValues || c.m_pStreamValues->preservesOpaqueValues()) &&
            !c.m_formatState.has_value() && f.m_pCompleteGenericValue &&
@@ -53,18 +53,24 @@ asset_scalar_alternative(const CGenericValue& value, const CFormat& f, const CCo
         }
         return {};
     };
-    if (auto result_ptr = try_type.template operator()<std::int32_t>()) return result_ptr;
-    if (auto result_ptr = try_type.template operator()<std::int64_t>()) return result_ptr;
-    if (auto result_ptr = try_type.template operator()<std::uint64_t>()) return result_ptr;
-    if (auto result_ptr = try_type.template operator()<double>()) return result_ptr;
-    if (auto result_ptr = try_type.template operator()<bool>()) return result_ptr;
-    if (auto result_ptr = try_type.template operator()<std::string>()) return result_ptr;
+    if (auto result_ptr = try_type.template operator()<std::int32_t>())
+        return result_ptr;
+    if (auto result_ptr = try_type.template operator()<std::int64_t>())
+        return result_ptr;
+    if (auto result_ptr = try_type.template operator()<std::uint64_t>())
+        return result_ptr;
+    if (auto result_ptr = try_type.template operator()<double>())
+        return result_ptr;
+    if (auto result_ptr = try_type.template operator()<bool>())
+        return result_ptr;
+    if (auto result_ptr = try_type.template operator()<std::string>())
+        return result_ptr;
     return {};
 }
 /// Try explicitly registered alternatives before automatic scalar inference.
-inline std::shared_ptr<const CFallbackValue> asset_property_alternative(
-    const CClassInfo& cls, const CProperty& property, const CGenericValue& value,
-    const CFormat& f, const CContext& c) {
+inline std::shared_ptr<const CFallbackValue>
+asset_property_alternative(const CClassInfo& cls, const CProperty& property,
+                           const CGenericValue& value, const CFormat& f, const CContext& c) {
     auto candidates = c.propertyOverrideTypes(cls, property);
     if (candidates.size() > c.m_maxCollection)
         throw CError("property override candidate limit exceeded");

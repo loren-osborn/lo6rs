@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/lists/index.hpp:27`](../../include/lo6rs/lists/index.hpp#L27)
+Source: [`include/lo6rs/lists/index.hpp:62`](../../include/lo6rs/lists/index.hpp#L62)
 
 ```cpp
 template <class Tag, class F>
@@ -24,7 +24,7 @@ struct lo6rs::serialization::CCodec< CListIndex< Tag >, F >
 static void lo6rs::serialization::CCodec< CListIndex< Tag >, F >::write(std::ostream &s, const CListIndex< Tag > &v, const CContext &c)
 ```
 
-Source: [`include/lo6rs/lists/index.hpp:28`](../../include/lo6rs/lists/index.hpp#L28)
+Source: [`include/lo6rs/lists/index.hpp:63`](../../include/lo6rs/lists/index.hpp#L63)
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01_c_list_index_3_01_tag_01_4_00_01_f_01_4_1a94dc66426b93ba6535a824c16b3b540d"></a>
 
@@ -34,4 +34,4 @@ Source: [`include/lo6rs/lists/index.hpp:28`](../../include/lo6rs/lists/index.hpp
 static CListIndex< Tag > lo6rs::serialization::CCodec< CListIndex< Tag >, F >::read(std::istream &s, const CContext &c)
 ```
 
-Source: [`include/lo6rs/lists/index.hpp:31`](../../include/lo6rs/lists/index.hpp#L31)
+Source: [`include/lo6rs/lists/index.hpp:66`](../../include/lo6rs/lists/index.hpp#L66)

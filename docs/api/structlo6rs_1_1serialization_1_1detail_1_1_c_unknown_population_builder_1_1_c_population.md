@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/serialization/population.hpp:81`](../../include/lo6rs/serialization/population.hpp#L81)
+Source: [`include/lo6rs/serialization/population.hpp:95`](../../include/lo6rs/serialization/population.hpp#L95)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/serialization/population.hpp:81`](../../include/lo6rs/se
 std::shared_ptr<CUnknownPropertySet> lo6rs::serialization::detail::CUnknownPopulationBuilder::CPopulation::m_pDefinitions
 ```
 
-Source: [`include/lo6rs/serialization/population.hpp:82`](../../include/lo6rs/serialization/population.hpp#L82)
+Source: [`include/lo6rs/serialization/population.hpp:96`](../../include/lo6rs/serialization/population.hpp#L96)
 
 <a name="structlo6rs_1_1serialization_1_1detail_1_1_c_unknown_population_builder_1_1_c_population_1a8b8ac780a69939a46c7dfdddc8d1b9f0"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/serialization/population.hpp:82`](../../include/lo6rs/se
 std::shared_ptr<const CUnknownClass> lo6rs::serialization::detail::CUnknownPopulationBuilder::CPopulation::m_pUnknown
 ```
 
-Source: [`include/lo6rs/serialization/population.hpp:83`](../../include/lo6rs/serialization/population.hpp#L83)
+Source: [`include/lo6rs/serialization/population.hpp:97`](../../include/lo6rs/serialization/population.hpp#L97)
 
 <a name="structlo6rs_1_1serialization_1_1detail_1_1_c_unknown_population_builder_1_1_c_population_1a2a54e2f64368014c46f85b7d1c16ae35"></a>
 
@@ -39,7 +39,7 @@ Source: [`include/lo6rs/serialization/population.hpp:83`](../../include/lo6rs/se
 memory::UnorderedMap<std::string_view, std::size_t> lo6rs::serialization::detail::CUnknownPopulationBuilder::CPopulation::m_fields
 ```
 
-Source: [`include/lo6rs/serialization/population.hpp:84`](../../include/lo6rs/serialization/population.hpp#L84)
+Source: [`include/lo6rs/serialization/population.hpp:98`](../../include/lo6rs/serialization/population.hpp#L98)
 
 <a name="structlo6rs_1_1serialization_1_1detail_1_1_c_unknown_population_builder_1_1_c_population_1a915a5a0f726a752bfeb28bfe2545c005"></a>
 
@@ -49,7 +49,7 @@ Source: [`include/lo6rs/serialization/population.hpp:84`](../../include/lo6rs/se
 memory::Vector<CGenericData*> lo6rs::serialization::detail::CUnknownPopulationBuilder::CPopulation::m_members
 ```
 
-Source: [`include/lo6rs/serialization/population.hpp:85`](../../include/lo6rs/serialization/population.hpp#L85)
+Source: [`include/lo6rs/serialization/population.hpp:99`](../../include/lo6rs/serialization/population.hpp#L99)
 
 <a name="structlo6rs_1_1serialization_1_1detail_1_1_c_unknown_population_builder_1_1_c_population_1a91fba7089ca8e55e6133119c5db3c47e"></a>
 
@@ -59,4 +59,4 @@ Source: [`include/lo6rs/serialization/population.hpp:85`](../../include/lo6rs/se
 memory::Vector<memory::Vector<CGenericProperty*> > lo6rs::serialization::detail::CUnknownPopulationBuilder::CPopulation::m_samples
 ```
 
-Source: [`include/lo6rs/serialization/population.hpp:86`](../../include/lo6rs/serialization/population.hpp#L86)
+Source: [`include/lo6rs/serialization/population.hpp:100`](../../include/lo6rs/serialization/population.hpp#L100)

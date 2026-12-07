@@ -5,7 +5,8 @@
 #include <lo6rs/reflection/native_type.hpp>
 
 namespace lo6rs {
-template <class T, std::size_t N> class CArrayType final : public CCapabilityType<CArrayType<T, N>, CNativeType<std::array<T, N>>> {
+template <class T, std::size_t N>
+class CArrayType final : public CCapabilityType<CArrayType<T, N>, CNativeType<std::array<T, N>>> {
     TypedType<T> m_pElement;
     using Storage = std::array<T, N>;
 
@@ -34,7 +35,7 @@ public:
         }
     }
     void capVisitResourceReferences(const void* p_ptr,
-                                 const ResourceReferenceVisitor& visit) const {
+                                    const ResourceReferenceVisitor& visit) const {
         for (std::size_t i = 0; i < capElementCount(p_ptr); ++i)
             m_pElement->visitResourceReferences(capElementAddress(p_ptr, i), visit);
     }

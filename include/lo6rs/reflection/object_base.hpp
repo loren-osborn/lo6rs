@@ -57,10 +57,11 @@ protected:
 
 public:
     CObject() = default;
-    bool definitionObject() const noexcept { return m_bDefinitionObject; }
+    bool definitionObject() const noexcept {
+        return m_bDefinitionObject;
+    }
     CObject(const CObject& other)
-        : std::enable_shared_from_this<CObject>(),
-          m_pContextClass(other.m_pContextClass),
+        : std::enable_shared_from_this<CObject>(), m_pContextClass(other.m_pContextClass),
           m_pGeneric(other.m_pGeneric
                          ? std::make_unique<serialization::CGenericData>(*other.m_pGeneric)
                          : nullptr),
@@ -68,8 +69,7 @@ public:
           m_bDefinitionObject(other.m_bDefinitionObject) {}
     CObject(CObject&& other) noexcept
         : m_pContextClass(other.m_pContextClass), m_pGeneric(std::move(other.m_pGeneric)),
-          m_pDynamic(std::move(other.m_pDynamic)),
-          m_bDefinitionObject(other.m_bDefinitionObject) {}
+          m_pDynamic(std::move(other.m_pDynamic)), m_bDefinitionObject(other.m_bDefinitionObject) {}
     CObject& operator=(const CObject& other) {
         if (this != &other) {
             auto next_generic_ptr =
@@ -116,7 +116,8 @@ public:
             for (auto& p : m_pGeneric->m_properties)
                 if (p.m_key == key) {
                     if (p.m_pOverrideNative)
-                        throw std::invalid_argument("use typed editing for a native property override");
+                        throw std::invalid_argument(
+                            "use typed editing for a native property override");
                     p.m_value = std::move(value);
                     p.m_pPromoted.reset();
                     return;

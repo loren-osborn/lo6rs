@@ -148,20 +148,22 @@ public:
         scope.commit();
         return result;
     }
-    std::shared_ptr<CObject> readTree(std::istream& in, const CContext& c = {},
-            const CClassInfo& expected = CObject::staticClassInfo()) const {
+    std::shared_ptr<CObject>
+    readTree(std::istream& in, const CContext& c = {},
+             const CClassInfo& expected = CObject::staticClassInfo()) const {
         detail::CAssetReadScope scope(c);
         COperation operation(*this, scope.options());
         auto result_ptr = serialization::read_tree(in, *m_pGrammar, operation.m_context, expected);
         scope.commit();
         return result_ptr;
     }
-    memory::Vector<std::shared_ptr<CObject>> readTreeSection(
-            std::istream& in, std::size_t size, const CContext& c = {},
-            const CClassInfo& expected = CObject::staticClassInfo()) const {
+    memory::Vector<std::shared_ptr<CObject>>
+    readTreeSection(std::istream& in, std::size_t size, const CContext& c = {},
+                    const CClassInfo& expected = CObject::staticClassInfo()) const {
         detail::CAssetReadScope scope(c);
         COperation operation(*this, scope.options());
-        auto result = serialization::read_tree_section(in, size, *m_pGrammar, operation.m_context, expected);
+        auto result =
+            serialization::read_tree_section(in, size, *m_pGrammar, operation.m_context, expected);
         scope.commit();
         return result;
     }
@@ -309,14 +311,16 @@ public:
     CObjectGraph readGraph(std::istream& in, const CContext& c = {}) const {
         return std::visit([&](const auto& p) { return p.readGraph(in, c); }, m_plan);
     }
-    std::shared_ptr<CObject> readTree(std::istream& in, const CContext& c = {},
-            const CClassInfo& expected = CObject::staticClassInfo()) const {
+    std::shared_ptr<CObject>
+    readTree(std::istream& in, const CContext& c = {},
+             const CClassInfo& expected = CObject::staticClassInfo()) const {
         return std::visit([&](const auto& p) { return p.readTree(in, c, expected); }, m_plan);
     }
-    memory::Vector<std::shared_ptr<CObject>> readTreeSection(
-            std::istream& in, std::size_t size, const CContext& c = {},
-            const CClassInfo& expected = CObject::staticClassInfo()) const {
-        return std::visit([&](const auto& p) { return p.readTreeSection(in, size, c, expected); }, m_plan);
+    memory::Vector<std::shared_ptr<CObject>>
+    readTreeSection(std::istream& in, std::size_t size, const CContext& c = {},
+                    const CClassInfo& expected = CObject::staticClassInfo()) const {
+        return std::visit([&](const auto& p) { return p.readTreeSection(in, size, c, expected); },
+                          m_plan);
     }
     void readObject(std::istream& in, std::size_t size, CObject& object,
                     const CContext& c = {}) const {

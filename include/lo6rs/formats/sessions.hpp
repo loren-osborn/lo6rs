@@ -134,7 +134,9 @@ public:
     virtual const CBinaryRecoveredField* recoveredField(const CClassInfo&, std::string_view) const {
         return nullptr;
     }
-    virtual void noteTypedRecovery() { throw CError("typed binary recovery unavailable"); }
+    virtual void noteTypedRecovery() {
+        throw CError("typed binary recovery unavailable");
+    }
     virtual const memory::Vector<std::string>* writeOrder(const CObject&, const CContext&) {
         return nullptr;
     }

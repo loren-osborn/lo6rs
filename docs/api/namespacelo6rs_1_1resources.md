@@ -60,7 +60,7 @@ template <class T, class Tag, class Order = CAsciibetical, bool Permanent = fals
 using lo6rs::resources::StaticResourceList = CBasicResourceList<T, Tag, false, Order, Permanent>
 ```
 
-Source: [`include/lo6rs/resources/basic_list.hpp:388`](../../include/lo6rs/resources/basic_list.hpp#L388)
+Source: [`include/lo6rs/resources/basic_list.hpp:390`](../../include/lo6rs/resources/basic_list.hpp#L390)
 
 <a name="namespacelo6rs_1_1resources_1a032bd9bfe11cf89e765a7218fe01d014"></a>
 
@@ -71,7 +71,7 @@ template <class T, class Tag, class Order = CAsciibetical, bool Permanent = fals
 using lo6rs::resources::DynamicResourceList = CBasicResourceList<T, Tag, true, Order, Permanent>
 ```
 
-Source: [`include/lo6rs/resources/basic_list.hpp:390`](../../include/lo6rs/resources/basic_list.hpp#L390)
+Source: [`include/lo6rs/resources/basic_list.hpp:392`](../../include/lo6rs/resources/basic_list.hpp#L392)
 
 <a name="namespacelo6rs_1_1resources_1ace9b4be84d86d1c9035cb0c085234dbe"></a>
 
@@ -160,7 +160,7 @@ Source: [`include/lo6rs/physfs.hpp:135`](../../include/lo6rs/physfs.hpp#L135)
 std::int32_t lo6rs::resources::require_resource_change(CSetResourceResult result)
 ```
 
-Source: [`include/lo6rs/resources/index.hpp:133`](../../include/lo6rs/resources/index.hpp#L133)
+Source: [`include/lo6rs/resources/index.hpp:177`](../../include/lo6rs/resources/index.hpp#L177)
 
 <a name="namespacelo6rs_1_1resources_1aa759872cdbdff75b47a026dab88eacb1"></a>
 
@@ -171,7 +171,7 @@ template <class Ref>
 TypedType< Ref > lo6rs::resources::resource_index_type()
 ```
 
-Source: [`include/lo6rs/resources/index_type.hpp:70`](../../include/lo6rs/resources/index_type.hpp#L70)
+Source: [`include/lo6rs/resources/index_type.hpp:83`](../../include/lo6rs/resources/index_type.hpp#L83)
 
 <a name="namespacelo6rs_1_1resources_1a3123cb6d8cc940cc483ffd53d863bdd6"></a>
 

@@ -20,12 +20,12 @@ Retaining list contract. Identity, reference count, and payload residency are di
 
 ## Members
 
-<a name="classlo6rs_1_1resources_1_1_c_resource_list_1af7df324546409f3a4dcd65df23094835"></a>
+<a name="classlo6rs_1_1resources_1_1_c_resource_list_1a39242a912cf0c56874f9241ce04a5c6a"></a>
 
 ### CResourceList
 
 ```cpp
-lo6rs::resources::CResourceList::CResourceList(CName n)
+lo6rs::resources::CResourceList::CResourceList(CName n, ListRegistration registration=ListRegistration::GLOBAL)
 ```
 
 Source: [`include/lo6rs/resources/list.hpp:13`](../../include/lo6rs/resources/list.hpp#L13)
@@ -38,7 +38,7 @@ Source: [`include/lo6rs/resources/list.hpp:13`](../../include/lo6rs/resources/li
 virtual lo6rs::resources::CResourceList::~CResourceList()=default
 ```
 
-Source: [`include/lo6rs/resources/list.hpp:14`](../../include/lo6rs/resources/list.hpp#L14)
+Source: [`include/lo6rs/resources/list.hpp:15`](../../include/lo6rs/resources/list.hpp#L15)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_list_1a06715b21ff8816951081e4e51609660a"></a>
 
@@ -48,7 +48,7 @@ Source: [`include/lo6rs/resources/list.hpp:14`](../../include/lo6rs/resources/li
 lo6rs::resources::CResourceList::CResourceList(const CResourceList &)=delete
 ```
 
-Source: [`include/lo6rs/resources/list.hpp:15`](../../include/lo6rs/resources/list.hpp#L15)
+Source: [`include/lo6rs/resources/list.hpp:16`](../../include/lo6rs/resources/list.hpp#L16)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_list_1a57c6b3e5dcb47ede838716407bdc669d"></a>
 
@@ -58,7 +58,7 @@ Source: [`include/lo6rs/resources/list.hpp:15`](../../include/lo6rs/resources/li
 CResourceList & lo6rs::resources::CResourceList::operator=(const CResourceList &)=delete
 ```
 
-Source: [`include/lo6rs/resources/list.hpp:16`](../../include/lo6rs/resources/list.hpp#L16)
+Source: [`include/lo6rs/resources/list.hpp:17`](../../include/lo6rs/resources/list.hpp#L17)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_list_1a4a9d0874ff7ff7c8cef4af604a9fadc5"></a>
 
@@ -68,7 +68,7 @@ Source: [`include/lo6rs/resources/list.hpp:16`](../../include/lo6rs/resources/li
 virtual std::type_index lo6rs::resources::CResourceList::tagType() const noexcept=0
 ```
 
-Source: [`include/lo6rs/resources/list.hpp:17`](../../include/lo6rs/resources/list.hpp#L17)
+Source: [`include/lo6rs/resources/list.hpp:18`](../../include/lo6rs/resources/list.hpp#L18)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_list_1a05c78edb9d226b3e00f3e9149f4a11c7"></a>
 
@@ -78,7 +78,7 @@ Source: [`include/lo6rs/resources/list.hpp:17`](../../include/lo6rs/resources/li
 virtual bool lo6rs::resources::CResourceList::permits(std::type_index) const noexcept=0
 ```
 
-Source: [`include/lo6rs/resources/list.hpp:18`](../../include/lo6rs/resources/list.hpp#L18)
+Source: [`include/lo6rs/resources/list.hpp:19`](../../include/lo6rs/resources/list.hpp#L19)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_list_1a42eed7e55995230734316127de5ffe40"></a>
 
@@ -88,7 +88,7 @@ Source: [`include/lo6rs/resources/list.hpp:18`](../../include/lo6rs/resources/li
 std::size_t lo6rs::resources::CResourceList::size() const noexcept override=0
 ```
 
-Source: [`include/lo6rs/resources/list.hpp:19`](../../include/lo6rs/resources/list.hpp#L19)
+Source: [`include/lo6rs/resources/list.hpp:20`](../../include/lo6rs/resources/list.hpp#L20)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_list_1a11b68ac6f668f40171abbb0d17851d4f"></a>
 
@@ -98,7 +98,7 @@ Source: [`include/lo6rs/resources/list.hpp:19`](../../include/lo6rs/resources/li
 virtual std::size_t lo6rs::resources::CResourceList::extent() const noexcept=0
 ```
 
-Source: [`include/lo6rs/resources/list.hpp:20`](../../include/lo6rs/resources/list.hpp#L20)
+Source: [`include/lo6rs/resources/list.hpp:21`](../../include/lo6rs/resources/list.hpp#L21)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_list_1a12f0c86f860f09e1465b41f6e5ccc70b"></a>
 
@@ -108,7 +108,7 @@ Source: [`include/lo6rs/resources/list.hpp:20`](../../include/lo6rs/resources/li
 bool lo6rs::resources::CResourceList::validId(std::int32_t) const noexcept override=0
 ```
 
-Source: [`include/lo6rs/resources/list.hpp:21`](../../include/lo6rs/resources/list.hpp#L21)
+Source: [`include/lo6rs/resources/list.hpp:22`](../../include/lo6rs/resources/list.hpp#L22)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_list_1aeed56ec7e834d63d76b873f7d414ecfa"></a>
 
@@ -118,7 +118,7 @@ Source: [`include/lo6rs/resources/list.hpp:21`](../../include/lo6rs/resources/li
 const CName & lo6rs::resources::CResourceList::itemName(std::int32_t) const override=0
 ```
 
-Source: [`include/lo6rs/resources/list.hpp:22`](../../include/lo6rs/resources/list.hpp#L22)
+Source: [`include/lo6rs/resources/list.hpp:23`](../../include/lo6rs/resources/list.hpp#L23)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_list_1ac42a9dabf4517e527c6b408e69c827bf"></a>
 
@@ -128,7 +128,7 @@ Source: [`include/lo6rs/resources/list.hpp:22`](../../include/lo6rs/resources/li
 std::int32_t lo6rs::resources::CResourceList::findId(std::string_view, bool human_bool=false) const override=0
 ```
 
-Source: [`include/lo6rs/resources/list.hpp:23`](../../include/lo6rs/resources/list.hpp#L23)
+Source: [`include/lo6rs/resources/list.hpp:24`](../../include/lo6rs/resources/list.hpp#L24)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_list_1ae9b920d675469a011e32a6377b03c732"></a>
 
@@ -138,7 +138,7 @@ Source: [`include/lo6rs/resources/list.hpp:23`](../../include/lo6rs/resources/li
 virtual const std::vector< std::int32_t > & lo6rs::resources::CResourceList::orderedIds() const =0
 ```
 
-Source: [`include/lo6rs/resources/list.hpp:24`](../../include/lo6rs/resources/list.hpp#L24)
+Source: [`include/lo6rs/resources/list.hpp:25`](../../include/lo6rs/resources/list.hpp#L25)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_list_1aeeee3d97d515f54127b221f57ad5b173"></a>
 
@@ -148,7 +148,7 @@ Source: [`include/lo6rs/resources/list.hpp:24`](../../include/lo6rs/resources/li
 std::vector< std::int32_t > lo6rs::resources::CResourceList::ids() const override
 ```
 
-Source: [`include/lo6rs/resources/list.hpp:25`](../../include/lo6rs/resources/list.hpp#L25)
+Source: [`include/lo6rs/resources/list.hpp:26`](../../include/lo6rs/resources/list.hpp#L26)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_list_1ac5aee150ff44494faf73334fb7e7329a"></a>
 
@@ -158,7 +158,7 @@ Source: [`include/lo6rs/resources/list.hpp:25`](../../include/lo6rs/resources/li
 auto lo6rs::resources::CResourceList::begin() const
 ```
 
-Source: [`include/lo6rs/resources/list.hpp:28`](../../include/lo6rs/resources/list.hpp#L28)
+Source: [`include/lo6rs/resources/list.hpp:29`](../../include/lo6rs/resources/list.hpp#L29)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_list_1a856991e4f0f11a480cda6867f95cb31e"></a>
 
@@ -168,7 +168,7 @@ Source: [`include/lo6rs/resources/list.hpp:28`](../../include/lo6rs/resources/li
 auto lo6rs::resources::CResourceList::end() const
 ```
 
-Source: [`include/lo6rs/resources/list.hpp:31`](../../include/lo6rs/resources/list.hpp#L31)
+Source: [`include/lo6rs/resources/list.hpp:32`](../../include/lo6rs/resources/list.hpp#L32)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_list_1af4573eedfa30a8cb6ed18825e7ff42e6"></a>
 
@@ -178,7 +178,7 @@ Source: [`include/lo6rs/resources/list.hpp:31`](../../include/lo6rs/resources/li
 virtual std::uint32_t lo6rs::resources::CResourceList::count(std::int32_t) const =0
 ```
 
-Source: [`include/lo6rs/resources/list.hpp:34`](../../include/lo6rs/resources/list.hpp#L34)
+Source: [`include/lo6rs/resources/list.hpp:35`](../../include/lo6rs/resources/list.hpp#L35)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_list_1a2db106526f0c6364da51a612f831dbde"></a>
 
@@ -188,7 +188,7 @@ Source: [`include/lo6rs/resources/list.hpp:34`](../../include/lo6rs/resources/li
 virtual bool lo6rs::resources::CResourceList::resident(std::int32_t) const =0
 ```
 
-Source: [`include/lo6rs/resources/list.hpp:35`](../../include/lo6rs/resources/list.hpp#L35)
+Source: [`include/lo6rs/resources/list.hpp:36`](../../include/lo6rs/resources/list.hpp#L36)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_list_1a9e663d4e0baf73e355d5e107491d2f63"></a>
 
@@ -198,7 +198,7 @@ Source: [`include/lo6rs/resources/list.hpp:35`](../../include/lo6rs/resources/li
 virtual void lo6rs::resources::CResourceList::retain(std::int32_t)=0
 ```
 
-Source: [`include/lo6rs/resources/list.hpp:36`](../../include/lo6rs/resources/list.hpp#L36)
+Source: [`include/lo6rs/resources/list.hpp:37`](../../include/lo6rs/resources/list.hpp#L37)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_list_1ac9cf778c5f56fa5b3b91c294fdae3553"></a>
 
@@ -208,7 +208,7 @@ Source: [`include/lo6rs/resources/list.hpp:36`](../../include/lo6rs/resources/li
 virtual void lo6rs::resources::CResourceList::release(std::int32_t)=0
 ```
 
-Source: [`include/lo6rs/resources/list.hpp:37`](../../include/lo6rs/resources/list.hpp#L37)
+Source: [`include/lo6rs/resources/list.hpp:38`](../../include/lo6rs/resources/list.hpp#L38)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_list_1ab74d91c147e76f1679631ebe1b3bd97d"></a>
 
@@ -218,7 +218,7 @@ Source: [`include/lo6rs/resources/list.hpp:37`](../../include/lo6rs/resources/li
 virtual void lo6rs::resources::CResourceList::preload(std::int32_t)=0
 ```
 
-Source: [`include/lo6rs/resources/list.hpp:38`](../../include/lo6rs/resources/list.hpp#L38)
+Source: [`include/lo6rs/resources/list.hpp:39`](../../include/lo6rs/resources/list.hpp#L39)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_list_1a3d21ab396f2047be57ea56bc5e36d791"></a>
 
@@ -228,4 +228,4 @@ Source: [`include/lo6rs/resources/list.hpp:38`](../../include/lo6rs/resources/li
 virtual std::size_t lo6rs::resources::CResourceList::purge()=0
 ```
 
-Source: [`include/lo6rs/resources/list.hpp:39`](../../include/lo6rs/resources/list.hpp#L39)
+Source: [`include/lo6rs/resources/list.hpp:40`](../../include/lo6rs/resources/list.hpp#L40)

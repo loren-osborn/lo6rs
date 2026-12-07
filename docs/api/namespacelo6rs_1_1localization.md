@@ -6,12 +6,13 @@
 
 Kind: namespace
 
-Source: [`include/lo6rs/localization.hpp:8`](../../include/lo6rs/localization.hpp#L8)
+Source: [`include/lo6rs/localization.hpp:9`](../../include/lo6rs/localization.hpp#L9)
 
 
 ## Related declarations
 
 - Class: [`lo6rs::localization::CLocalizedString`](classlo6rs_1_1localization_1_1_c_localized_string.md)
+- Class: [`lo6rs::localization::CLocalizedStringType`](classlo6rs_1_1localization_1_1_c_localized_string_type.md)
 - Class: [`lo6rs::localization::CTranslationEntry`](structlo6rs_1_1localization_1_1_c_translation_entry.md)
 - Class: [`lo6rs::localization::CResourceOrigin`](classlo6rs_1_1localization_1_1_c_resource_origin.md)
 - Class: [`lo6rs::localization::CExtractionCatalog`](classlo6rs_1_1localization_1_1_c_extraction_catalog.md)
@@ -19,6 +20,16 @@ Source: [`include/lo6rs/localization.hpp:8`](../../include/lo6rs/localization.hp
 - Namespace: [`lo6rs::localization::detail`](namespacelo6rs_1_1localization_1_1detail.md)
 
 ## Members
+
+<a name="namespacelo6rs_1_1localization_1a7566049a88e36d5d5bf0ad8561090be9"></a>
+
+### localized\_string\_type
+
+```cpp
+TypedType< CLocalizedString > lo6rs::localization::localized_string_type()
+```
+
+Source: [`include/lo6rs/localization.hpp:85`](../../include/lo6rs/localization.hpp#L85)
 
 <a name="namespacelo6rs_1_1localization_1a2d94ccc18027bfa0faff0d684ccfd4c7"></a>
 
@@ -28,7 +39,7 @@ Source: [`include/lo6rs/localization.hpp:8`](../../include/lo6rs/localization.hp
 CExtractionCatalog & lo6rs::localization::extraction_catalog()
 ```
 
-Source: [`include/lo6rs/localization.hpp:174`](../../include/lo6rs/localization.hpp#L174)
+Source: [`include/lo6rs/localization.hpp:202`](../../include/lo6rs/localization.hpp#L202)
 
 <a name="namespacelo6rs_1_1localization_1ac346589824d200c1e3c1ebee09ebd43b"></a>
 
@@ -38,7 +49,7 @@ Source: [`include/lo6rs/localization.hpp:174`](../../include/lo6rs/localization.
 const CLanguagePack *& lo6rs::localization::active_language()
 ```
 
-Source: [`include/lo6rs/localization.hpp:234`](../../include/lo6rs/localization.hpp#L234)
+Source: [`include/lo6rs/localization.hpp:266`](../../include/lo6rs/localization.hpp#L266)
 
 <a name="namespacelo6rs_1_1localization_1aaacbc8ef769613921ade8eaf6c9c863d"></a>
 
@@ -48,7 +59,7 @@ Source: [`include/lo6rs/localization.hpp:234`](../../include/lo6rs/localization.
 void lo6rs::localization::select_language(const CLanguagePack *pack_ptr) noexcept
 ```
 
-Source: [`include/lo6rs/localization.hpp:238`](../../include/lo6rs/localization.hpp#L238)
+Source: [`include/lo6rs/localization.hpp:270`](../../include/lo6rs/localization.hpp#L270)
 
 <a name="namespacelo6rs_1_1localization_1aa0d9370bdc31c29eb309ded6e30d1f8c"></a>
 
@@ -58,4 +69,4 @@ Source: [`include/lo6rs/localization.hpp:238`](../../include/lo6rs/localization.
 std::string lo6rs::localization::translate(const CLocalizedString &key)
 ```
 
-Source: [`include/lo6rs/localization.hpp:241`](../../include/lo6rs/localization.hpp#L241)
+Source: [`include/lo6rs/localization.hpp:273`](../../include/lo6rs/localization.hpp#L273)

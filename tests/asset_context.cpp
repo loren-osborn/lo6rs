@@ -55,7 +55,9 @@ struct CLegacyLinks : CObject {
 };
 LO6RS_BEGIN_CLASS(CLegacyLinks, "Legacy Links Storage")
 LO6RS_END_CLASS()
-const CFormat& text_format() { return format<CText>(); }
+const CFormat& text_format() {
+    return format<CText>();
+}
 void load(CHealth& object, std::string_view body, const CContext& options) {
     std::istringstream input{std::string(body)};
     read_object(input, object, text_format(), options);
@@ -81,7 +83,8 @@ void modes() {
     rejects([&] { strict_ptr->select(CHealth::staticClassInfo(), "old"); });
     rejects([&] { strict_ptr->transitionTo(CompatibilityMode::PERMISSIVE); });
     rejects([&] { translated_ptr->transitionTo(CompatibilityMode::STRICT); });
-    rejects([&] { load(object, R"({"Old Health"=42;"Old Label"="old";"Unknown"=9;})", translated); });
+    rejects(
+        [&] { load(object, R"({"Old Health"=42;"Old Label"="old";"Unknown"=9;})", translated); });
 }
 void overrides() {
     CContext options;
@@ -101,19 +104,22 @@ void overrides() {
               earlier_view.declaredProperty() == view.declaredProperty(),
           "existing native object declaration changed");
     check(memory::any_cast<std::int32_t>(view.boxed()) == 300, "effective value lost");
-    check(memory::any_cast<std::uint8_t>(reflected_property(CObjectView(earlier), "health").boxed()) == 75,
+    check(memory::any_cast<std::uint8_t>(
+              reflected_property(CObjectView(earlier), "health").boxed()) == 75,
           "earlier native value invalidated");
     editor::CSession editor_session;
     editor_session.select(object);
     check(editor_session.text("health") == "300", "editor sees native fallback");
     editor_session.editText("health", "350");
-    check(editor_session.text("health") == "350" && object.m_health == 50, "editor override assignment");
+    check(editor_session.text("health") == "350" && object.m_health == 50,
+          "editor override assignment");
     check(editor_session.undo() && editor_session.text("health") == "300", "override undo");
     check(editor_session.redo() && editor_session.text("health") == "350", "override redo");
     rejects([&] { editor_session.editGenericText("Health", "oops"); });
     scripting::CSession scripting_session;
     auto token = scripting_session.bind(object);
-    check(std::get<double>(scripting_session.get(token, "health")) == 350, "scripting override read");
+    check(std::get<double>(scripting_session.get(token, "health")) == 350,
+          "scripting override read");
     scripting_session.set(token, "health", 300.0);
     check(editor_session.text("health") == "300", "scripting override assignment");
     auto encoded = save(object, options);
@@ -122,17 +128,21 @@ void overrides() {
     fresh.m_pAssetContext = std::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
     CHealth decoded;
     load(decoded, encoded, fresh);
-    check(memory::any_cast<std::int32_t>(reflected_property(CObjectView(decoded), "health").boxed()) == 300,
+    check(memory::any_cast<std::int32_t>(
+              reflected_property(CObjectView(decoded), "health").boxed()) == 300,
           "override not reconstructed");
     load(object, R"({"Health"="infinite";"Label"=19;})", options);
-    check(memory::any_cast<std::string>(reflected_property(CObjectView(object), "health").boxed()) == "infinite",
+    check(memory::any_cast<std::string>(
+              reflected_property(CObjectView(object), "health").boxed()) == "infinite",
           "alternate string not retained");
-    check(memory::any_cast<std::int32_t>(reflected_property(CObjectView(object), "label").boxed()) == 19,
+    check(memory::any_cast<std::int32_t>(
+              reflected_property(CObjectView(object), "label").boxed()) == 19,
           "alternate number not retained");
     const auto count = options.m_pAssetContext->observations().size();
     rejects([&] { load(object, R"({"Health"=500;"Label"=oops;})", options); });
     check(options.m_pAssetContext->observations().size() == count, "failed override was published");
-    check(memory::any_cast<std::string>(reflected_property(CObjectView(object), "health").boxed()) == "infinite",
+    check(memory::any_cast<std::string>(
+              reflected_property(CObjectView(object), "health").boxed()) == "infinite",
           "failed load destroyed override");
     std::ostringstream binary;
     rejects([&] { write_object(binary, object, format<CBinary>(), options); });
@@ -148,7 +158,8 @@ void local_definitions() {
     auto define = [](CAssetContext& context, int min, int max) -> const CClassInfo& {
         auto definition_ptr = std::make_unique<CRuntimeDefinedClass>(
             CName{"LocalAsset", "Local Asset"}, &CHealth::staticClassInfo());
-        definition_ptr->addRuntimeProperty(CName{"extra", "Extra"}, integer_type<int>(min, max, min));
+        definition_ptr->addRuntimeProperty(CName{"extra", "Extra"},
+                                           integer_type<int>(min, max, min));
         return context.addClass(std::move(definition_ptr), [](const CClassInfo& cls) {
             return std::make_unique<CRuntimeDefined<CHealth>>(cls);
         });
@@ -156,9 +167,9 @@ void local_definitions() {
     auto& a = define(*first.m_pAssetContext, 1, 10);
     auto& b = define(*second.m_pAssetContext, 100, 200);
     check(&a != &b, "local definitions share identity");
-    check(std::none_of(class_registry().begin(), class_registry().end(), [&](const auto* cls_ptr) {
-        return cls_ptr == &a || cls_ptr == &b;
-    }), "local definitions polluted global registry");
+    check(std::none_of(class_registry().begin(), class_registry().end(),
+                       [&](const auto* cls_ptr) { return cls_ptr == &a || cls_ptr == &b; }),
+          "local definitions polluted global registry");
     auto sample_ptr = a.create();
     a.property("extra").set(*sample_ptr, 7);
     std::ostringstream tree;
@@ -186,11 +197,14 @@ void versioned_read() {
     CContext writer;
     writer.m_pAssetContext = std::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
     auto profile = [] {
-        return CCompatibilityProfile{CName{"v1", "Version 1"},
-            {CSerializedField::adapt<CHealth, int>("Hit points", integer_type<int>(1, 100),
-                [](const CHealth& o) { return static_cast<int>(o.m_health); },
-                [](CHealth& o, int value) { o.m_health = static_cast<std::uint8_t>(value); }),
-             {"label", "Legacy label"}}, CName{"OldHealth", "Old Health Object"}};
+        return CCompatibilityProfile{
+            CName{"v1", "Version 1"},
+            {CSerializedField::adapt<CHealth, int>(
+                 "Hit points", integer_type<int>(1, 100),
+                 [](const CHealth& o) { return static_cast<int>(o.m_health); },
+                 [](CHealth& o, int value) { o.m_health = static_cast<std::uint8_t>(value); }),
+             {"label", "Legacy label"}},
+            CName{"OldHealth", "Old Health Object"}};
     };
     writer.m_pAssetContext->select(CHealth::staticClassInfo(), profile());
     CHealth sample;
@@ -199,7 +213,8 @@ void versioned_read() {
     data << "1\n";
     write_tree(data, sample, text_format(), writer);
     CContext reader;
-    reader.m_pAssetContext = std::make_shared<CAssetContext>(CompatibilityMode::STRICT, CompatibilityMode::TRANSLATED);
+    reader.m_pAssetContext =
+        std::make_shared<CAssetContext>(CompatibilityMode::STRICT, CompatibilityMode::TRANSLATED);
     auto read = [&](std::istream& source) {
         return read_asset_document(source, reader, [&](std::istream& input, const CContext& c) {
             int version = 0;
@@ -218,7 +233,8 @@ void versioned_read() {
     std::istringstream input(data.str());
     auto object_ptr = read(input);
     check(dynamic_cast<CHealth&>(*object_ptr).m_health == 33, "versioned translation failed");
-    check(reader.m_pAssetContext->mode() == CompatibilityMode::TRANSLATED, "version mode not retained");
+    check(reader.m_pAssetContext->mode() == CompatibilityMode::TRANSLATED,
+          "version mode not retained");
     std::istringstream again(data.str());
     check(dynamic_cast<CHealth&>(*read(again)).m_health == 33, "reusable versioned reader failed");
 }
@@ -233,22 +249,26 @@ void frozen_context() {
     check(frozen.m_pAssetContext->frozen(), "not frozen");
     const auto count = frozen.m_pAssetContext->observations().size();
     load(object, R"({"Health"=400;"Label"="native";"Extra"=7;})", frozen);
-    check(memory::any_cast<std::int32_t>(reflected_property(CObjectView(object), "Extra").boxed()) == 7,
+    check(memory::any_cast<std::int32_t>(
+              reflected_property(CObjectView(object), "Extra").boxed()) == 7,
           "discovered field not promoted");
     rejects([&] { load(object, R"({"Health"=501;"Label"="native";"Extra"=7;})", frozen); });
     rejects([&] { load(object, R"({"Health"="invalid";"Label"="native";"Extra"=7;})", frozen); });
     rejects([&] { load(object, R"({"Health"=400;"Label"="native";"New"=7;})", frozen); });
     check(frozen.m_pAssetContext->observations().size() == count, "frozen context learned");
     check(learning.m_pAssetContext->observations().size() == count, "original context changed");
-    check(memory::any_cast<std::int32_t>(reflected_property(CObjectView(object), "health").boxed()) == 400,
+    check(memory::any_cast<std::int32_t>(
+              reflected_property(CObjectView(object), "health").boxed()) == 400,
           "frozen rollback failed");
     rejects([&] { frozen.m_pAssetContext->transitionTo(CompatibilityMode::PERMISSIVE); });
     CContext limited;
     limited.m_pAssetContext = std::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE,
-        CompatibilityMode::PERMISSIVE, 0);
+                                                              CompatibilityMode::PERMISSIVE, 0);
     rejects([&] { load(object, R"({"Health"=700;"Label"="native";})", limited); });
-    check(limited.m_pAssetContext->observations().empty(), "failed observation limit published schema");
-    check(memory::any_cast<std::int32_t>(reflected_property(CObjectView(object), "health").boxed()) == 400,
+    check(limited.m_pAssetContext->observations().empty(),
+          "failed observation limit published schema");
+    check(memory::any_cast<std::int32_t>(
+              reflected_property(CObjectView(object), "health").boxed()) == 400,
           "observation limit did not roll back object");
     auto encoded = save(object, frozen);
     check(encoded.find("400") != std::string::npos, "frozen write lost override");
@@ -273,10 +293,12 @@ void document_modes() {
     CContext frozen;
     frozen.m_pAssetContext = options.m_pAssetContext->freeze();
     std::istringstream replay(unknown);
-    check(read_tree(replay, text_format(), frozen)->genericData()->m_unknownClassName == "Future Asset",
+    check(read_tree(replay, text_format(), frozen)->genericData()->m_unknownClassName ==
+              "Future Asset",
           "frozen known class rejected");
     auto other = unknown;
-    other.replace(other.find("Future Asset"), std::string_view("Future Asset").size(), "Another Asset");
+    other.replace(other.find("Future Asset"), std::string_view("Future Asset").size(),
+                  "Another Asset");
     std::istringstream invalid(other);
     rejects([&] { read_tree(invalid, text_format(), frozen); });
     std::ostringstream graph;
@@ -287,7 +309,8 @@ void document_modes() {
     graph_bytes.replace(health, 2, "300");
     std::istringstream graph_input(graph_bytes);
     auto recovered = read_graph(graph_input, text_format(), options);
-    check(memory::any_cast<std::int32_t>(reflected_property(CObjectView(recovered.root()), "health").boxed()) == 300,
+    check(memory::any_cast<std::int32_t>(
+              reflected_property(CObjectView(recovered.root()), "health").boxed()) == 300,
           "graph override failed");
     std::ostringstream graph_output;
     write_graph(graph_output, recovered, text_format(), options);
@@ -295,7 +318,8 @@ void document_modes() {
     const std::string body = R"({"Health"=300;"Label"="native";})";
     std::istringstream compiled_input(body);
     default_stream_text().readObject(compiled_input, body.size(), sample, options);
-    check(reflected_property(CObjectView(sample), "health").overridden(), "compiled text override failed");
+    check(reflected_property(CObjectView(sample), "health").overridden(),
+          "compiled text override failed");
     std::istringstream binary_input(default_binary_format().encodeObject(CHealth{}));
     CHealth binary;
     const auto bytes = binary_input.str();
@@ -307,15 +331,19 @@ void document_modes() {
 void whole_class_translation() {
     auto profile = CCompatibilityProfile{
         CName{"split", "Split health"},
-        {CSerializedField::adapt<CLegacyHealth, int>("Base", integer_type<int>(0, 100),
+        {CSerializedField::adapt<CLegacyHealth, int>(
+             "Base", integer_type<int>(0, 100),
              [](const CLegacyHealth& value) { return value.m_base; },
              [](CLegacyHealth& value, int base) { value.m_base = base; }),
-         CSerializedField::adapt<CLegacyHealth, int>("Bonus", integer_type<int>(0, 100),
+         CSerializedField::adapt<CLegacyHealth, int>(
+             "Bonus", integer_type<int>(0, 100),
              [](const CLegacyHealth& value) { return value.m_bonus; },
              [](CLegacyHealth& value, int bonus) { value.m_bonus = bonus; }),
-         CSerializedField::adapt<CLegacyHealth, std::string>("Caption", string_type(),
-             [](const CLegacyHealth& value) { return value.m_caption; },
-             [](CLegacyHealth& value, std::string caption) { value.m_caption = std::move(caption); })},
+         CSerializedField::adapt<CLegacyHealth, std::string>(
+             "Caption", string_type(), [](const CLegacyHealth& value) { return value.m_caption; },
+             [](CLegacyHealth& value, std::string caption) {
+                 value.m_caption = std::move(caption);
+             })},
         CName{"LegacyHealth", "Legacy Health"},
         CClassTranslation::between<CHealth, CLegacyHealth>(
             [](const CHealth& native, CLegacyHealth& source) {
@@ -350,24 +378,29 @@ void whole_class_translation() {
     auto bytes = binary.encodeObject(original, options);
     std::istringstream in(bytes);
     binary.readObject(in, bytes.size(), target, frozen);
-    check(target.m_health == 41 && target.m_label == "split", "binary whole-class conversion failed");
+    check(target.m_health == 41 && target.m_label == "split",
+          "binary whole-class conversion failed");
     check(binary.encodeObject(target, frozen) == bytes, "whole-class binary round trip failed");
     // Two native edges map to one source edge. The reconstructed native
     // object must still refer to the original shared graph identity twice.
-    options.m_pAssetContext->select(CHealthLinks::staticClassInfo(), CCompatibilityProfile{
-        CName{"one_edge", "One edge"},
-        {CSerializedField::adapt<CLegacyLinks, CHealth*>("Shared", object_pointer_type<CHealth>(),
-            [](const CLegacyLinks& source) { return source.m_pShared; },
-            [](CLegacyLinks& source, CHealth* value_ptr) { source.m_pShared = value_ptr; })}, {},
-        CClassTranslation::between<CHealthLinks, CLegacyLinks>(
-            [](const CHealthLinks& native, CLegacyLinks& source) {
-                if (native.m_pFirst != native.m_pSecond)
-                    throw CError("historical schema requires equal references");
-                source.m_pShared = native.m_pFirst;
-            },
-            [](CHealthLinks& native, const CLegacyLinks& source) {
-                native.m_pFirst = native.m_pSecond = source.m_pShared;
-            })});
+    options.m_pAssetContext->select(
+        CHealthLinks::staticClassInfo(),
+        CCompatibilityProfile{
+            CName{"one_edge", "One edge"},
+            {CSerializedField::adapt<CLegacyLinks, CHealth*>(
+                "Shared", object_pointer_type<CHealth>(),
+                [](const CLegacyLinks& source) { return source.m_pShared; },
+                [](CLegacyLinks& source, CHealth* value_ptr) { source.m_pShared = value_ptr; })},
+            {},
+            CClassTranslation::between<CHealthLinks, CLegacyLinks>(
+                [](const CHealthLinks& native, CLegacyLinks& source) {
+                    if (native.m_pFirst != native.m_pSecond)
+                        throw CError("historical schema requires equal references");
+                    source.m_pShared = native.m_pFirst;
+                },
+                [](CHealthLinks& native, const CLegacyLinks& source) {
+                    native.m_pFirst = native.m_pSecond = source.m_pShared;
+                })});
     CHealthLinks links;
     links.m_pFirst = links.m_pSecond = &original;
     std::stringstream graph_stream;
@@ -375,7 +408,8 @@ void whole_class_translation() {
     auto graph = binary.readGraph(graph_stream, options);
     auto& decoded = dynamic_cast<const CHealthLinks&>(graph.root());
     check(graph.size() == 2 && decoded.m_pFirst && decoded.m_pFirst == decoded.m_pSecond &&
-          decoded.m_pFirst->m_health == 41, "whole-class graph identity lost");
+              decoded.m_pFirst->m_health == 41,
+          "whole-class graph identity lost");
     std::stringstream rejected_graph;
     links.m_pSecond = nullptr;
     rejects([&] { binary.writeGraph(rejected_graph, links, options); });
@@ -384,11 +418,15 @@ void whole_class_translation() {
 void binary_overrides() {
     CContext historical;
     historical.m_pAssetContext = std::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
-    historical.m_pAssetContext->select(CHealth::staticClassInfo(), CCompatibilityProfile{
-        CName{"wide", "Wide"},
-        {CSerializedField::adapt<CHealth, std::int32_t>("Health", integer_type<std::int32_t>(),
-             [](const CHealth&) { return std::int32_t{300}; },
-             [](CHealth&, std::int32_t) {}), {"label", "Label"}}, {}});
+    historical.m_pAssetContext->select(
+        CHealth::staticClassInfo(),
+        CCompatibilityProfile{
+            CName{"wide", "Wide"},
+            {CSerializedField::adapt<CHealth, std::int32_t>(
+                 "Health", integer_type<std::int32_t>(),
+                 [](const CHealth&) { return std::int32_t{300}; }, [](CHealth&, std::int32_t) {}),
+             {"label", "Label"}},
+            {}});
     const auto& binary = default_binary_format();
     CHealth sample;
     auto encoded = binary.encodeObject(sample, historical);
@@ -406,45 +444,58 @@ void binary_overrides() {
     check(property.overridden(), "binary source layout override missing");
     check(sample.m_health == 50 && memory::any_cast<std::int32_t>(property.boxed()) == 300,
           "binary alternate value lost");
-    check(binary.encodeObject(sample, learning) == encoded, "binary alternate round trip changed bytes");
+    check(binary.encodeObject(sample, learning) == encoded,
+          "binary alternate round trip changed bytes");
     CContext frozen;
     frozen.m_pAssetContext = learning.m_pAssetContext->freeze();
     CHealth restored;
     load_binary(restored, frozen, encoded);
-    check(memory::any_cast<std::int32_t>(reflected_property(CObjectView(restored), "health").boxed()) == 300,
+    check(memory::any_cast<std::int32_t>(
+              reflected_property(CObjectView(restored), "health").boxed()) == 300,
           "frozen binary override rejected");
     rejects([&] { binary.encodeObject(sample, strict); });
     editor::CSession editor_session;
     editor_session.select(sample);
     editor_session.editText("health", "350");
-    check(editor_session.text("health") == "350" && sample.m_health == 50, "binary editor assignment");
+    check(editor_session.text("health") == "350" && sample.m_health == 50,
+          "binary editor assignment");
     check(editor_session.undo() && editor_session.text("health") == "300", "binary override undo");
     check(editor_session.redo() && editor_session.text("health") == "350", "binary override redo");
     rejects([&] { binary.encodeObject(sample, frozen); });
     auto edited = binary.encodeObject(sample, learning);
     load_binary(restored, learning, edited);
-    check(memory::any_cast<std::int32_t>(reflected_property(CObjectView(restored), "health").boxed()) == 350,
+    check(memory::any_cast<std::int32_t>(
+              reflected_property(CObjectView(restored), "health").boxed()) == 350,
           "edited binary value lost");
     const auto prior_observations = learning.m_pAssetContext->observations().size();
-    rejects([&] { load_binary(restored, learning, std::string_view(edited).substr(0, edited.size() - 1)); });
+    rejects([&] {
+        load_binary(restored, learning, std::string_view(edited).substr(0, edited.size() - 1));
+    });
     check(learning.m_pAssetContext->observations().size() == prior_observations &&
-          memory::any_cast<std::int32_t>(reflected_property(CObjectView(restored), "health").boxed()) == 350,
+              memory::any_cast<std::int32_t>(
+                  reflected_property(CObjectView(restored), "health").boxed()) == 350,
           "truncated binary read changed object or context");
     // A field with the same physical type but a violated native semantic range.
     CContext bounded;
     bounded.m_pAssetContext = std::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
-    bounded.m_pAssetContext->select(CHealth::staticClassInfo(), CCompatibilityProfile{
-        CName{"relaxed", "Relaxed"},
-        {CSerializedField::adapt<CHealth, std::uint8_t>("Health", integer_type<std::uint8_t>(),
-             [](const CHealth&) { return std::uint8_t{150}; },
-             [](CHealth&, std::uint8_t) {}), {"label", "Label"}}, {}});
+    bounded.m_pAssetContext->select(
+        CHealth::staticClassInfo(),
+        CCompatibilityProfile{
+            CName{"relaxed", "Relaxed"},
+            {CSerializedField::adapt<CHealth, std::uint8_t>(
+                 "Health", integer_type<std::uint8_t>(),
+                 [](const CHealth&) { return std::uint8_t{150}; }, [](CHealth&, std::uint8_t) {}),
+             {"label", "Label"}},
+            {}});
     auto relaxed = binary.encodeObject(CHealth{}, bounded);
     rejects([&] { load_binary(restored, strict, relaxed); });
     load_binary(restored, learning, relaxed);
-    check(restored.m_health == 50 && memory::any_cast<std::uint8_t>(
-        reflected_property(CObjectView(restored), "health").boxed()) == 150,
-        "binary semantic override missing");
-    check(binary.encodeObject(restored, learning) == relaxed, "binary constrained round trip lost value");
+    check(restored.m_health == 50 &&
+              memory::any_cast<std::uint8_t>(
+                  reflected_property(CObjectView(restored), "health").boxed()) == 150,
+          "binary semantic override missing");
+    check(binary.encodeObject(restored, learning) == relaxed,
+          "binary constrained round trip lost value");
     rejects([&] { load_binary(restored, frozen, relaxed); });
     // An original Binary graph can retain typed recovery provenance as well.
     std::stringstream graph_stream;
@@ -452,15 +503,17 @@ void binary_overrides() {
     const auto graph_bytes = graph_stream.str();
     auto graph = binary.readGraph(graph_stream, learning);
     auto& graph_value = dynamic_cast<const CHealth&>(graph.root());
-    check(graph_value.m_health == 50 && memory::any_cast<std::int32_t>(
-        reflected_property(CObjectView(graph_value), "health").boxed()) == 300,
-        "binary graph override missing");
+    check(graph_value.m_health == 50 &&
+              memory::any_cast<std::int32_t>(
+                  reflected_property(CObjectView(graph_value), "health").boxed()) == 300,
+          "binary graph override missing");
     std::ostringstream graph_output;
     binary.writeGraph(graph_output, graph, learning);
     check(graph_output.str() == graph_bytes, "binary graph override round trip changed bytes");
 }
 void transitions() {
-    auto bubble_ptr = std::make_shared<CAssetContext>(CompatibilityMode::STRICT, CompatibilityMode::PERMISSIVE);
+    auto bubble_ptr =
+        std::make_shared<CAssetContext>(CompatibilityMode::STRICT, CompatibilityMode::PERMISSIVE);
     CContext options;
     options.m_pAssetContext = bubble_ptr;
     // Trusted format/version hooks receive the same read transaction in child copies.
@@ -481,7 +534,7 @@ void transitions() {
     check(save(object, options).find("Extra") != std::string::npos, "extra field lost");
     check(save(object, options).find("Old Health") != std::string::npos, "profile not committed");
 }
-}
+} // namespace
 int main() try {
     modes();
     transitions();

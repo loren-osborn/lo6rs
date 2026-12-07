@@ -13,5 +13,6 @@ Compatibility fields and named class serialization profiles.
 ## Related declarations
 
 - Class: [`lo6rs::CSerializedField`](structlo6rs_1_1_c_serialized_field.md)
+- Class: [`lo6rs::CClassTranslation`](structlo6rs_1_1_c_class_translation.md)
 - Class: [`lo6rs::CCompatibilityProfile`](structlo6rs_1_1_c_compatibility_profile.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)

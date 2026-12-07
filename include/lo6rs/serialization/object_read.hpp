@@ -12,7 +12,8 @@ namespace lo6rs::serialization {
 namespace detail {
 // Optional outer extent validation runs before native values are committed.
 inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
-                                const CContext& input_options, const std::function<void()>& check_end,
+                                const CContext& input_options,
+                                const std::function<void()>& check_end,
                                 const std::function<void()>& finalize = {}) {
     if (o.definitionObject() || o.classInfo().inspectionOnly())
         throw CError("live metadata definitions are inspection-only");
@@ -54,7 +55,8 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
         auto read = [&] {
             if (field.m_pAdapter) {
                 auto& target = field.m_pTranslationProfile
-                    ? translated.source(*field.m_pTranslationProfile) : o;
+                                   ? translated.source(*field.m_pTranslationProfile)
+                                   : o;
                 staged.push_back(field.m_pAdapter->m_customStage(source, target, f, field_options));
             } else {
                 auto p_ptr = field.m_pProperty;
@@ -144,7 +146,8 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                     std::optional<memory::any> native;
                     try {
                         std::istringstream captured(raw.render());
-                        native = i->type().readValue(captured, i->m_pProperty->address(o), f, probe);
+                        native =
+                            i->type().readValue(captured, i->m_pProperty->address(o), f, probe);
                         i->type().validateBoxed(*native);
                         if (!f.m_pCompleteGenericValue(captured))
                             native.reset();
@@ -161,10 +164,12 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                             property_ptr->assign(o, value);
                         });
                     } else {
-                        auto alternate_ptr = asset_property_alternative(o.classInfo(), *i->m_pProperty, raw, f, c);
+                        auto alternate_ptr =
+                            asset_property_alternative(o.classInfo(), *i->m_pProperty, raw, f, c);
                         if (!alternate_ptr)
                             throw CError("no lossless override for field: " + *key_ptr);
-                        CGenericProperty override_field(*key_ptr, std::move(raw), header->m_spelling);
+                        CGenericProperty override_field(*key_ptr, std::move(raw),
+                                                        header->m_spelling);
                         override_field.m_pOverrideNative = i->m_pProperty;
                         override_field.m_pPromoted = std::move(alternate_ptr);
                         unknown.push_back(std::move(override_field));
@@ -182,7 +187,8 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                     throw CError("unknown serialized field: " + *key_ptr);
                 auto value = f.m_pReadGeneric(s, c);
                 if (field_policy() != UnknownFieldPolicy::IGNORE) {
-                    CGenericProperty retained(*key_ptr, std::move(value), std::move(header->m_spelling));
+                    CGenericProperty retained(*key_ptr, std::move(value),
+                                              std::move(header->m_spelling));
                     if (asset_text_recovery(f, c))
                         retained.m_pPromoted = asset_scalar_alternative(retained.m_value, f, c);
                     unknown.push_back(std::move(retained));
@@ -225,7 +231,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                 generic_ptr->m_order.emplace_back(key);
         };
         auto recover_value = [&](std::string_view name, const CBinaryRecoveredField& representation,
-                          const CProperty* native_ptr) {
+                                 const CProperty* native_ptr) {
             // Framing and extent checks are independent of schema permissiveness.
             // Read the full bounded payload without interpreting it twice in the
             // original stream; the standard dictionary session stays available.
@@ -283,7 +289,8 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                 }
             }
             if (!value_ptr)
-                throw CError("no valid descriptor for recovered binary field: " + std::string(name));
+                throw CError("no valid descriptor for recovered binary field: " +
+                             std::string(name));
             CGenericProperty retained(name, std::move(raw));
             retained.m_pOverrideNative = native_ptr;
             retained.m_pPromoted = std::move(value_ptr);
@@ -295,12 +302,15 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
         auto read_field = [&](const detail::CBoundField& field) {
             f.m_pFieldRead(s, field.m_name);
             if (binary_ptr) {
-                const auto representation = c.acceptsDiscoveredFields()
-                    ? binary_ptr->recoveredField(o.classInfo(), field.m_name) : nullptr;
+                const auto representation =
+                    c.acceptsDiscoveredFields()
+                        ? binary_ptr->recoveredField(o.classInfo(), field.m_name)
+                        : nullptr;
                 if (representation)
                     recover_value(field.m_name, *representation, field.m_pProperty);
                 else
-                    binary_ptr->readPayload(s, c, [&](std::istream& source) { stage(field, source); });
+                    binary_ptr->readPayload(s, c,
+                                            [&](std::istream& source) { stage(field, source); });
             } else
                 stage(field, s);
             f.m_pFieldEndRead(s);
@@ -312,7 +322,8 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                 if (it == fields.end()) {
                     if (field_policy() == UnknownFieldPolicy::PRESERVE) {
                         auto representation = c.acceptsDiscoveredFields()
-                            ? binary_ptr->recoveredField(o.classInfo(), name) : nullptr;
+                                                  ? binary_ptr->recoveredField(o.classInfo(), name)
+                                                  : nullptr;
                         if (representation)
                             recover_value(name, *representation, nullptr);
                         else {

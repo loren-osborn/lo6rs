@@ -11,14 +11,25 @@ Source: [`include/lo6rs/bitfield.hpp:20`](../../include/lo6rs/bitfield.hpp#L20)
 
 ## Members
 
-<a name="classlo6rs_1_1_c_bitfield_field_1aa0c8ae1790b51f496fd4ebc9faf2b97a"></a>
+<a name="classlo6rs_1_1_c_bitfield_field_1a46cf157884240d1bf93e2d6bf5d68f67"></a>
 
 ### CBitfieldField
 
 ```cpp
-template <class T>
-lo6rs::CBitfieldField::CBitfieldField(CName name, std::size_t offset, std::size_t width, TypedType< T > type)
-requires (std::integral<T> || std::is_enum_v<T>)
+template <class D>
+lo6rs::CBitfieldField::CBitfieldField(CName name, std::size_t offset, std::size_t width, std::shared_ptr< D > type)
+requires PackedFieldDescriptor<D> && std::derived_from<std::remove_const_t<D>, CNativeType<typename D::Native>> && (!std::same_as<std::remove_const_t<D>, CNativeType<typename D::Native>>)
 ```
 
-Source: [`include/lo6rs/bitfield.hpp:31`](../../include/lo6rs/bitfield.hpp#L31)
+Source: [`include/lo6rs/bitfield.hpp:93`](../../include/lo6rs/bitfield.hpp#L93)
+
+<a name="classlo6rs_1_1_c_bitfield_field_1a89e5cc4ae202c1fd269ec589b181b977"></a>
+
+### CBitfieldField
+
+```cpp
+template <PackedFieldStorage T>
+lo6rs::CBitfieldField::CBitfieldField(CName name, std::size_t offset, std::size_t width, TypedType< T > type)
+```
+
+Source: [`include/lo6rs/bitfield.hpp:96`](../../include/lo6rs/bitfield.hpp#L96)

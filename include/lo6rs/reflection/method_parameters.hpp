@@ -30,12 +30,20 @@ struct CParameter : CObject {
     const CNativeCallValue* m_pNativeValue{};
 
     CParameter(TypePtr type_ptr = {}, Passing passing = Passing::VALUE, memory::String name = {},
-               std::optional<memory::any> default_value = {}, const CNativeCallValue* native_ptr = nullptr)
+               std::optional<memory::any> default_value = {},
+               const CNativeCallValue* native_ptr = nullptr)
         : CObject(ReflectionAccess::DEFINITION), m_pType(std::move(type_ptr)), m_passing(passing),
-          m_internalName(std::move(name)), m_defaultValue(std::move(default_value)), m_pNativeValue(native_ptr) {}
-    static const CClassInfo& staticClassInfo() { return detail::descriptor_class<CParameter>(); }
-    const CClassInfo& classInfo() const override { return staticClassInfo(); }
-    bool hasDefault() const noexcept { return m_defaultValue.has_value(); }
+          m_internalName(std::move(name)), m_defaultValue(std::move(default_value)),
+          m_pNativeValue(native_ptr) {}
+    static const CClassInfo& staticClassInfo() {
+        return detail::descriptor_class<CParameter>();
+    }
+    const CClassInfo& classInfo() const override {
+        return staticClassInfo();
+    }
+    bool hasDefault() const noexcept {
+        return m_defaultValue.has_value();
+    }
     /// Owned snapshot, preserving the method's established copy contract.
     std::optional<memory::any> defaultArgument() const {
         if (!m_defaultValue)

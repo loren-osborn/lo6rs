@@ -96,7 +96,9 @@ public:
         if (m_default)
             validate(&*m_default);
     }
-    SemanticKind capSemanticKind() const noexcept { return Semantic; }
+    SemanticKind capSemanticKind() const noexcept {
+        return Semantic;
+    }
     TypeKind kind() const noexcept override {
         return TypeKind::ARRAY;
     }
@@ -161,8 +163,8 @@ public:
 
 namespace lo6rs {
 template <Coordinate T> TypedType<CPoint2<T>> point_type(TypedType<T> coordinate) {
-    return make_type<detail::CComponentsType<SemanticKind::POINT, CPoint2<T>, T, &CPoint2<T>::m_x, &CPoint2<T>::m_y>>(
-        std::move(coordinate));
+    return make_type<detail::CComponentsType<SemanticKind::POINT, CPoint2<T>, T, &CPoint2<T>::m_x,
+                                             &CPoint2<T>::m_y>>(std::move(coordinate));
 }
 template <Coordinate T> TypedType<CLine2<T>> line_type(TypedType<T> coordinate) {
     return make_type<detail::CComponentsType<SemanticKind::LINE, CLine2<T>, CPoint2<T>,
@@ -175,8 +177,9 @@ template <Coordinate T> TypedType<CRect<T>> rect_type(TypedType<T> coordinate) {
         point_type(std::move(coordinate)));
 }
 inline TypedType<CRgba8> rgba8_type() {
-    return make_type<detail::CComponentsType<SemanticKind::COLOR, CRgba8, std::uint8_t, &CRgba8::m_r, &CRgba8::m_g,
-                                             &CRgba8::m_b, &CRgba8::m_a>>(
+    return make_type<
+        detail::CComponentsType<SemanticKind::COLOR, CRgba8, std::uint8_t, &CRgba8::m_r,
+                                &CRgba8::m_g, &CRgba8::m_b, &CRgba8::m_a>>(
         integer_type<std::uint8_t>(), CRgba8{});
 }
 // Polygon shares sequence storage/encoding but retains its semantic identity. Closure, winding and

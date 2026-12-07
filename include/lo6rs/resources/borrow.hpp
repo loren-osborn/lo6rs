@@ -32,8 +32,7 @@ public:
     CResourceBorrow(const CResourceBorrow&) = delete;
     CResourceBorrow& operator=(const CResourceBorrow&) = delete;
     CResourceBorrow(CResourceBorrow&& other) noexcept
-        : m_pOwner(std::move(other.m_pOwner)),
-          m_pList(std::exchange(other.m_pList, nullptr)),
+        : m_pOwner(std::move(other.m_pOwner)), m_pList(std::exchange(other.m_pList, nullptr)),
           m_index(std::exchange(other.m_index, NULL_RESOURCE_INDEX)),
           m_pPayload(std::exchange(other.m_pPayload, nullptr)) {}
     CResourceBorrow& operator=(CResourceBorrow&&) = delete;

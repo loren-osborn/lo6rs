@@ -5,7 +5,9 @@
 #include <lo6rs/reflection/native_type.hpp>
 
 namespace lo6rs {
-template <class T> class COptionalType final : public CCapabilityType<COptionalType<T>, CNativeType<std::optional<T>>> {
+template <class T>
+class COptionalType final
+    : public CCapabilityType<COptionalType<T>, CNativeType<std::optional<T>>> {
     TypedType<T> m_pElement;
     using Value = std::optional<T>;
 
@@ -18,7 +20,7 @@ public:
         return TypeKind::OPTIONAL;
     }
     void capVisitResourceReferences(const void* p_ptr,
-                                 const ResourceReferenceVisitor& visit) const {
+                                    const ResourceReferenceVisitor& visit) const {
         for (std::size_t i = 0; i < capElementCount(p_ptr); ++i)
             m_pElement->visitResourceReferences(capElementAddress(p_ptr, i), visit);
     }

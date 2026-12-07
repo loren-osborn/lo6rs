@@ -14,5 +14,6 @@ Native and runtime property descriptors, address and setter contracts.
 
 - Class: [`lo6rs::detail::CRuntimePropertyAccess`](classlo6rs_1_1detail_1_1_c_runtime_property_access.md)
 - Class: [`lo6rs::CProperty`](classlo6rs_1_1_c_property.md)
+- Class: [`lo6rs::CProperty::CReadOnlyTag`](structlo6rs_1_1_c_property_1_1_c_read_only_tag.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::detail`](namespacelo6rs_1_1detail.md)

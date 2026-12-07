@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/configured_stream.hpp:235`](../../include/lo6rs/configured_stream.hpp#L235)
+Source: [`include/lo6rs/configured_stream.hpp:267`](../../include/lo6rs/configured_stream.hpp#L267)
 
 One public document-level configuration and execution interface.
 Profiles retain their own physical grammar and compatibility identity.
@@ -21,7 +21,7 @@ Profiles retain their own physical grammar and compatibility identity.
 std::variant<CStreamConfiguration, CBinaryConfiguration> lo6rs::serialization::CDocumentConfiguration::m_profile
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:236`](../../include/lo6rs/configured_stream.hpp#L236)
+Source: [`include/lo6rs/configured_stream.hpp:268`](../../include/lo6rs/configured_stream.hpp#L268)
 
 <a name="structlo6rs_1_1serialization_1_1_c_document_configuration_1a74668ccecc1df7d065a6ad6885bfe29d"></a>
 
@@ -31,7 +31,7 @@ Source: [`include/lo6rs/configured_stream.hpp:236`](../../include/lo6rs/configur
 static CDocumentConfiguration lo6rs::serialization::CDocumentConfiguration::text()
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:237`](../../include/lo6rs/configured_stream.hpp#L237)
+Source: [`include/lo6rs/configured_stream.hpp:269`](../../include/lo6rs/configured_stream.hpp#L269)
 
 <a name="structlo6rs_1_1serialization_1_1_c_document_configuration_1addd4e15f3c086db168cb5445791d14c0"></a>
 
@@ -41,7 +41,7 @@ Source: [`include/lo6rs/configured_stream.hpp:237`](../../include/lo6rs/configur
 static CDocumentConfiguration lo6rs::serialization::CDocumentConfiguration::binary()
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:240`](../../include/lo6rs/configured_stream.hpp#L240)
+Source: [`include/lo6rs/configured_stream.hpp:272`](../../include/lo6rs/configured_stream.hpp#L272)
 
 <a name="structlo6rs_1_1serialization_1_1_c_document_configuration_1ac64e1f221f6bce52257b151273670093"></a>
 
@@ -51,7 +51,7 @@ Source: [`include/lo6rs/configured_stream.hpp:240`](../../include/lo6rs/configur
 static CDocumentConfiguration lo6rs::serialization::CDocumentConfiguration::wire()
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:243`](../../include/lo6rs/configured_stream.hpp#L243)
+Source: [`include/lo6rs/configured_stream.hpp:275`](../../include/lo6rs/configured_stream.hpp#L275)
 
 <a name="structlo6rs_1_1serialization_1_1_c_document_configuration_1a0c25520f7e75e8438714b066d4cc4b28"></a>
 
@@ -61,4 +61,4 @@ Source: [`include/lo6rs/configured_stream.hpp:243`](../../include/lo6rs/configur
 static CDocumentConfiguration lo6rs::serialization::CDocumentConfiguration::packed()
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:246`](../../include/lo6rs/configured_stream.hpp#L246)
+Source: [`include/lo6rs/configured_stream.hpp:278`](../../include/lo6rs/configured_stream.hpp#L278)

@@ -19,6 +19,7 @@ Borrowed per-document representation and graph envelope contracts.
 - Class: [`lo6rs::serialization::CStreamValueAccess`](classlo6rs_1_1serialization_1_1_c_stream_value_access.md)
 - Class: [`lo6rs::serialization::CStreamCollectionAccess`](classlo6rs_1_1serialization_1_1_c_stream_collection_access.md)
 - Class: [`lo6rs::serialization::CStreamGraphEnvelopeAccess`](classlo6rs_1_1serialization_1_1_c_stream_graph_envelope_access.md)
+- Class: [`lo6rs::serialization::CBinaryRecoveredField`](structlo6rs_1_1serialization_1_1_c_binary_recovered_field.md)
 - Class: [`lo6rs::serialization::CBinaryDocumentSession`](classlo6rs_1_1serialization_1_1_c_binary_document_session.md)
 - Class: [`lo6rs::serialization::CNamedFieldLayoutCodec`](structlo6rs_1_1serialization_1_1_c_named_field_layout_codec.md)
 - Class: [`lo6rs::serialization::CInlineGraphFraming`](structlo6rs_1_1serialization_1_1_c_inline_graph_framing.md)

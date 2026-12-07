@@ -13,10 +13,30 @@ Build before publication; inherited descriptors remain owned by their declaring 
 
 ## Related declarations
 
-- Base class: [`lo6rs::memory::CAllocated`](structlo6rs_1_1memory_1_1_c_allocated.md)
+- Base class: [`lo6rs::CObject`](classlo6rs_1_1_c_object.md)
 - Derived class: [`lo6rs::CRuntimeDefinedClass`](classlo6rs_1_1_c_runtime_defined_class.md)
 
 ## Members
+
+<a name="classlo6rs_1_1_c_class_info_1aee6ff06a5a9da1d72b4855f8e9c780a1"></a>
+
+### detail::CSelfReflectionBuilder
+
+```cpp
+friend struct detail::CSelfReflectionBuilder
+```
+
+Source: [`include/lo6rs/reflection/class_info.hpp:50`](../../include/lo6rs/reflection/class_info.hpp#L50)
+
+<a name="classlo6rs_1_1_c_class_info_1a654696f8ed1d4285f622e4b809dbd4fe"></a>
+
+### serialization::CAssetContext
+
+```cpp
+friend class serialization::CAssetContext
+```
+
+Source: [`include/lo6rs/reflection/class_info.hpp:51`](../../include/lo6rs/reflection/class_info.hpp#L51)
 
 <a name="classlo6rs_1_1_c_class_info_1a4999501aa2aefc7507e73892fdbde307"></a>
 
@@ -27,7 +47,7 @@ template <class T>
 void lo6rs::CClassInfo::addRuntimeProperty(CName name, TypedType< T > type, PropertyPresentation presentation=PropertyPresentation::NORMAL)
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:96`](../../include/lo6rs/reflection/class_info.hpp#L96)
+Source: [`include/lo6rs/reflection/class_info.hpp:103`](../../include/lo6rs/reflection/class_info.hpp#L103)
 
 <a name="classlo6rs_1_1_c_class_info_1a69b9427788bbccdc13b9c343e3ea0c1a"></a>
 
@@ -37,7 +57,7 @@ Source: [`include/lo6rs/reflection/class_info.hpp:96`](../../include/lo6rs/refle
 lo6rs::CClassInfo::CClassInfo(CName name, const CClassInfo *parent_ptr)
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:120`](../../include/lo6rs/reflection/class_info.hpp#L120)
+Source: [`include/lo6rs/reflection/class_info.hpp:129`](../../include/lo6rs/reflection/class_info.hpp#L129)
 
 <a name="classlo6rs_1_1_c_class_info_1ac397fb3bad94fddad9d0cece785a9dd4"></a>
 
@@ -47,7 +67,7 @@ Source: [`include/lo6rs/reflection/class_info.hpp:120`](../../include/lo6rs/refl
 lo6rs::CClassInfo::CClassInfo(const CClassInfo &)=delete
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:126`](../../include/lo6rs/reflection/class_info.hpp#L126)
+Source: [`include/lo6rs/reflection/class_info.hpp:135`](../../include/lo6rs/reflection/class_info.hpp#L135)
 
 <a name="classlo6rs_1_1_c_class_info_1ae3a8dbb548b7b729898d4ee1a3843c85"></a>
 
@@ -57,7 +77,7 @@ Source: [`include/lo6rs/reflection/class_info.hpp:126`](../../include/lo6rs/refl
 CClassInfo & lo6rs::CClassInfo::operator=(const CClassInfo &)=delete
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:127`](../../include/lo6rs/reflection/class_info.hpp#L127)
+Source: [`include/lo6rs/reflection/class_info.hpp:136`](../../include/lo6rs/reflection/class_info.hpp#L136)
 
 <a name="classlo6rs_1_1_c_class_info_1a02b47726e5c0184e2ea28048b3734167"></a>
 
@@ -67,7 +87,7 @@ Source: [`include/lo6rs/reflection/class_info.hpp:127`](../../include/lo6rs/refl
 lo6rs::CClassInfo::CClassInfo(CClassInfo &&)=delete
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:128`](../../include/lo6rs/reflection/class_info.hpp#L128)
+Source: [`include/lo6rs/reflection/class_info.hpp:137`](../../include/lo6rs/reflection/class_info.hpp#L137)
 
 <a name="classlo6rs_1_1_c_class_info_1a9322a07f82af616f275863f325818aa0"></a>
 
@@ -77,17 +97,67 @@ Source: [`include/lo6rs/reflection/class_info.hpp:128`](../../include/lo6rs/refl
 CClassInfo & lo6rs::CClassInfo::operator=(CClassInfo &&)=delete
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:129`](../../include/lo6rs/reflection/class_info.hpp#L129)
+Source: [`include/lo6rs/reflection/class_info.hpp:138`](../../include/lo6rs/reflection/class_info.hpp#L138)
 
-<a name="classlo6rs_1_1_c_class_info_1a3e6526493efbbfc37909c049f0e2b0ae"></a>
+<a name="classlo6rs_1_1_c_class_info_1ac63d94e5cff897fb044f271119ba7019"></a>
 
 ### ~CClassInfo
 
 ```cpp
-virtual lo6rs::CClassInfo::~CClassInfo()=default
+lo6rs::CClassInfo::~CClassInfo() override=default
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:130`](../../include/lo6rs/reflection/class_info.hpp#L130)
+Source: [`include/lo6rs/reflection/class_info.hpp:139`](../../include/lo6rs/reflection/class_info.hpp#L139)
+
+<a name="classlo6rs_1_1_c_class_info_1a81123fcbc61ed35b0cbc5170239d5d4f"></a>
+
+### classInfo
+
+```cpp
+const CClassInfo & lo6rs::CClassInfo::classInfo() const override
+```
+
+Source: [`include/lo6rs/reflection/class_info.hpp:143`](../../include/lo6rs/reflection/class_info.hpp#L143)
+
+<a name="classlo6rs_1_1_c_class_info_1a0dc3622fc457f59ea2e37353fc9bc0e9"></a>
+
+### markInspectionOnly
+
+```cpp
+void lo6rs::CClassInfo::markInspectionOnly()
+```
+
+Source: [`include/lo6rs/reflection/class_info.hpp:146`](../../include/lo6rs/reflection/class_info.hpp#L146)
+
+<a name="classlo6rs_1_1_c_class_info_1a7ac34ba8ce96fec93ac253d064307b30"></a>
+
+### inspectionOnly
+
+```cpp
+bool lo6rs::CClassInfo::inspectionOnly() const noexcept
+```
+
+Source: [`include/lo6rs/reflection/class_info.hpp:156`](../../include/lo6rs/reflection/class_info.hpp#L156)
+
+<a name="classlo6rs_1_1_c_class_info_1a28f7f080553c803462058ec671690b25"></a>
+
+### contextOwner
+
+```cpp
+std::shared_ptr< const CClassInfo > lo6rs::CClassInfo::contextOwner() const noexcept
+```
+
+Source: [`include/lo6rs/reflection/class_info.hpp:159`](../../include/lo6rs/reflection/class_info.hpp#L159)
+
+<a name="classlo6rs_1_1_c_class_info_1a876a0157cacc159b23ff597b496dea01"></a>
+
+### nativeDefinition
+
+```cpp
+bool lo6rs::CClassInfo::nativeDefinition() const noexcept
+```
+
+Source: [`include/lo6rs/reflection/class_info.hpp:162`](../../include/lo6rs/reflection/class_info.hpp#L162)
 
 <a name="classlo6rs_1_1_c_class_info_1ab68cc4018b6315c10ed51a3c77c3a06f"></a>
 
@@ -97,7 +167,7 @@ Source: [`include/lo6rs/reflection/class_info.hpp:130`](../../include/lo6rs/refl
 bool lo6rs::CClassInfo::isPublished() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:131`](../../include/lo6rs/reflection/class_info.hpp#L131)
+Source: [`include/lo6rs/reflection/class_info.hpp:165`](../../include/lo6rs/reflection/class_info.hpp#L165)
 
 <a name="classlo6rs_1_1_c_class_info_1a0d897194a2f302a87877c1c5f788e32d"></a>
 
@@ -107,7 +177,7 @@ Source: [`include/lo6rs/reflection/class_info.hpp:131`](../../include/lo6rs/refl
 const MetadataValues & lo6rs::CClassInfo::metadataValues() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:134`](../../include/lo6rs/reflection/class_info.hpp#L134)
+Source: [`include/lo6rs/reflection/class_info.hpp:168`](../../include/lo6rs/reflection/class_info.hpp#L168)
 
 <a name="classlo6rs_1_1_c_class_info_1aff8029d9410c02aea42349c704c615e0"></a>
 
@@ -117,7 +187,7 @@ Source: [`include/lo6rs/reflection/class_info.hpp:134`](../../include/lo6rs/refl
 const CMetadataValue * lo6rs::CClassInfo::findMetadata(std::string_view key) const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:137`](../../include/lo6rs/reflection/class_info.hpp#L137)
+Source: [`include/lo6rs/reflection/class_info.hpp:171`](../../include/lo6rs/reflection/class_info.hpp#L171)
 
 <a name="classlo6rs_1_1_c_class_info_1ada187eff7ebb41211ac88e430fe49609"></a>
 
@@ -127,7 +197,7 @@ Source: [`include/lo6rs/reflection/class_info.hpp:137`](../../include/lo6rs/refl
 const CMetadataValue & lo6rs::CClassInfo::metadata(std::string_view key) const
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:140`](../../include/lo6rs/reflection/class_info.hpp#L140)
+Source: [`include/lo6rs/reflection/class_info.hpp:174`](../../include/lo6rs/reflection/class_info.hpp#L174)
 
 <a name="classlo6rs_1_1_c_class_info_1ad6277ec89c4a958706b59d1383de83ed"></a>
 
@@ -137,7 +207,7 @@ Source: [`include/lo6rs/reflection/class_info.hpp:140`](../../include/lo6rs/refl
 void lo6rs::CClassInfo::addMetadata(std::string_view key, memory::any value)
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:143`](../../include/lo6rs/reflection/class_info.hpp#L143)
+Source: [`include/lo6rs/reflection/class_info.hpp:177`](../../include/lo6rs/reflection/class_info.hpp#L177)
 
 <a name="classlo6rs_1_1_c_class_info_1afc5690fadef00072164a951124933ffe"></a>
 
@@ -147,7 +217,7 @@ Source: [`include/lo6rs/reflection/class_info.hpp:143`](../../include/lo6rs/refl
 void lo6rs::CClassInfo::addPropertyMetadata(std::string_view property, std::string_view key, memory::any value)
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:147`](../../include/lo6rs/reflection/class_info.hpp#L147)
+Source: [`include/lo6rs/reflection/class_info.hpp:181`](../../include/lo6rs/reflection/class_info.hpp#L181)
 
 <a name="classlo6rs_1_1_c_class_info_1a4f18791db9123b3f1891e5c4a3257a12"></a>
 
@@ -157,7 +227,7 @@ Source: [`include/lo6rs/reflection/class_info.hpp:147`](../../include/lo6rs/refl
 const CName & lo6rs::CClassInfo::name() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:159`](../../include/lo6rs/reflection/class_info.hpp#L159)
+Source: [`include/lo6rs/reflection/class_info.hpp:193`](../../include/lo6rs/reflection/class_info.hpp#L193)
 
 <a name="classlo6rs_1_1_c_class_info_1acc5274fe19500920ae4eb78ec074aa53"></a>
 
@@ -168,7 +238,7 @@ template <class C>
 void lo6rs::CClassInfo::setNativeObjectType()
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:164`](../../include/lo6rs/reflection/class_info.hpp#L164)
+Source: [`include/lo6rs/reflection/class_info.hpp:198`](../../include/lo6rs/reflection/class_info.hpp#L198)
 
 Register the native C++ object identity independently of constructibility.
 
@@ -182,7 +252,7 @@ Runtime-only descriptors inherit the nearest native exposure contract.
 const ilcpl::CNativeType & lo6rs::CClassInfo::nativeObjectType() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:176`](../../include/lo6rs/reflection/class_info.hpp#L176)
+Source: [`include/lo6rs/reflection/class_info.hpp:210`](../../include/lo6rs/reflection/class_info.hpp#L210)
 
 <a name="classlo6rs_1_1_c_class_info_1a351e4a5e126a31a272aaa8ff0dbe15c1"></a>
 
@@ -192,7 +262,7 @@ Source: [`include/lo6rs/reflection/class_info.hpp:176`](../../include/lo6rs/refl
 ilcpl::CObjectHandle lo6rs::CClassInfo::borrowNativeObject(ilcpl::CObjectRegistry &registry, CObjectView view) const
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:182`](../../include/lo6rs/reflection/class_info.hpp#L182)
+Source: [`include/lo6rs/reflection/class_info.hpp:216`](../../include/lo6rs/reflection/class_info.hpp#L216)
 
 <a name="classlo6rs_1_1_c_class_info_1a35c8a25886f9f237dd69cfd764e72d8b"></a>
 
@@ -203,7 +273,7 @@ template <class C>
 void lo6rs::CClassInfo::setFactory()
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:193`](../../include/lo6rs/reflection/class_info.hpp#L193)
+Source: [`include/lo6rs/reflection/class_info.hpp:227`](../../include/lo6rs/reflection/class_info.hpp#L227)
 
 <a name="classlo6rs_1_1_c_class_info_1ae96fb463bcfff1ba01010821e8ecfcb1"></a>
 
@@ -213,7 +283,7 @@ Source: [`include/lo6rs/reflection/class_info.hpp:193`](../../include/lo6rs/refl
 void lo6rs::CClassInfo::setGeneratedBridges(detail::UnknownMaker unknown_ptr, RuntimeClassFactory runtime)
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:201`](../../include/lo6rs/reflection/class_info.hpp#L201)
+Source: [`include/lo6rs/reflection/class_info.hpp:237`](../../include/lo6rs/reflection/class_info.hpp#L237)
 
 <a name="classlo6rs_1_1_c_class_info_1a5c24431a687cd178557e6b2163693659"></a>
 
@@ -223,7 +293,7 @@ Source: [`include/lo6rs/reflection/class_info.hpp:201`](../../include/lo6rs/refl
 detail::UnknownMaker lo6rs::CClassInfo::generatedUnknownFactory() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:206`](../../include/lo6rs/reflection/class_info.hpp#L206)
+Source: [`include/lo6rs/reflection/class_info.hpp:242`](../../include/lo6rs/reflection/class_info.hpp#L242)
 
 <a name="classlo6rs_1_1_c_class_info_1abdcb622e9f82d58a999c090487022aea"></a>
 
@@ -233,7 +303,7 @@ Source: [`include/lo6rs/reflection/class_info.hpp:206`](../../include/lo6rs/refl
 const RuntimeClassFactory & lo6rs::CClassInfo::generatedRuntimeFactory() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:209`](../../include/lo6rs/reflection/class_info.hpp#L209)
+Source: [`include/lo6rs/reflection/class_info.hpp:245`](../../include/lo6rs/reflection/class_info.hpp#L245)
 
 <a name="classlo6rs_1_1_c_class_info_1a73e3f607c443d6e0fe1d3ba2aff40627"></a>
 
@@ -243,7 +313,7 @@ Source: [`include/lo6rs/reflection/class_info.hpp:209`](../../include/lo6rs/refl
 void lo6rs::CClassInfo::markRecoveryOnly()
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:212`](../../include/lo6rs/reflection/class_info.hpp#L212)
+Source: [`include/lo6rs/reflection/class_info.hpp:248`](../../include/lo6rs/reflection/class_info.hpp#L248)
 
 <a name="classlo6rs_1_1_c_class_info_1a192f4c0d13802a3e705aecc046e6960d"></a>
 
@@ -253,7 +323,7 @@ Source: [`include/lo6rs/reflection/class_info.hpp:212`](../../include/lo6rs/refl
 bool lo6rs::CClassInfo::recoveryOnly() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:216`](../../include/lo6rs/reflection/class_info.hpp#L216)
+Source: [`include/lo6rs/reflection/class_info.hpp:252`](../../include/lo6rs/reflection/class_info.hpp#L252)
 
 <a name="classlo6rs_1_1_c_class_info_1a438e9eb959b2f8ad6f55575928d352fe"></a>
 
@@ -263,7 +333,7 @@ Source: [`include/lo6rs/reflection/class_info.hpp:216`](../../include/lo6rs/refl
 bool lo6rs::CClassInfo::constructible() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:219`](../../include/lo6rs/reflection/class_info.hpp#L219)
+Source: [`include/lo6rs/reflection/class_info.hpp:255`](../../include/lo6rs/reflection/class_info.hpp#L255)
 
 <a name="classlo6rs_1_1_c_class_info_1a654832493a1c8eefc57f5dd0ec203725"></a>
 
@@ -273,7 +343,7 @@ Source: [`include/lo6rs/reflection/class_info.hpp:219`](../../include/lo6rs/refl
 std::unique_ptr< CObject > lo6rs::CClassInfo::create() const
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:222`](../../include/lo6rs/reflection/class_info.hpp#L222)
+Source: [`include/lo6rs/reflection/class_info.hpp:258`](../../include/lo6rs/reflection/class_info.hpp#L258)
 
 <a name="classlo6rs_1_1_c_class_info_1af36a14052f1fd617c6594cdf130b505f"></a>
 
@@ -283,7 +353,7 @@ Source: [`include/lo6rs/reflection/class_info.hpp:222`](../../include/lo6rs/refl
 void lo6rs::CClassInfo::validateFactoryResult(CObject &object) const
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:233`](../../include/lo6rs/reflection/class_info.hpp#L233)
+Source: [`include/lo6rs/reflection/class_info.hpp:269`](../../include/lo6rs/reflection/class_info.hpp#L269)
 
 <a name="classlo6rs_1_1_c_class_info_1ae8ed0071d1ed976b7c94f337ea20e408"></a>
 
@@ -293,7 +363,7 @@ Source: [`include/lo6rs/reflection/class_info.hpp:233`](../../include/lo6rs/refl
 const CClassInfo * lo6rs::CClassInfo::parent() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:238`](../../include/lo6rs/reflection/class_info.hpp#L238)
+Source: [`include/lo6rs/reflection/class_info.hpp:278`](../../include/lo6rs/reflection/class_info.hpp#L278)
 
 <a name="classlo6rs_1_1_c_class_info_1aa87170acc343e5ba0a5e15cb6cc7dec4"></a>
 
@@ -303,7 +373,7 @@ Source: [`include/lo6rs/reflection/class_info.hpp:238`](../../include/lo6rs/refl
 bool lo6rs::CClassInfo::isA(const CClassInfo &other) const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:241`](../../include/lo6rs/reflection/class_info.hpp#L241)
+Source: [`include/lo6rs/reflection/class_info.hpp:281`](../../include/lo6rs/reflection/class_info.hpp#L281)
 
 <a name="classlo6rs_1_1_c_class_info_1af36e0929147e40a8792f0d4c763548aa"></a>
 
@@ -313,7 +383,7 @@ Source: [`include/lo6rs/reflection/class_info.hpp:241`](../../include/lo6rs/refl
 const memory::Vector< CProperty > & lo6rs::CClassInfo::ownProperties() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:247`](../../include/lo6rs/reflection/class_info.hpp#L247)
+Source: [`include/lo6rs/reflection/class_info.hpp:287`](../../include/lo6rs/reflection/class_info.hpp#L287)
 
 <a name="classlo6rs_1_1_c_class_info_1a77d4316ebf6d4da5c2765501993c6cd4"></a>
 
@@ -323,7 +393,7 @@ Source: [`include/lo6rs/reflection/class_info.hpp:247`](../../include/lo6rs/refl
 std::vector< const CProperty * > lo6rs::CClassInfo::properties() const
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:250`](../../include/lo6rs/reflection/class_info.hpp#L250)
+Source: [`include/lo6rs/reflection/class_info.hpp:290`](../../include/lo6rs/reflection/class_info.hpp#L290)
 
 <a name="classlo6rs_1_1_c_class_info_1a9a5fc115e94cc7bbd1d6dfc80882bafd"></a>
 
@@ -333,7 +403,7 @@ Source: [`include/lo6rs/reflection/class_info.hpp:250`](../../include/lo6rs/refl
 const CProperty & lo6rs::CClassInfo::property(std::string_view name) const
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:256`](../../include/lo6rs/reflection/class_info.hpp#L256)
+Source: [`include/lo6rs/reflection/class_info.hpp:296`](../../include/lo6rs/reflection/class_info.hpp#L296)
 
 <a name="classlo6rs_1_1_c_class_info_1a99a7b26615b728272ea17de556c038d8"></a>
 
@@ -343,7 +413,7 @@ Source: [`include/lo6rs/reflection/class_info.hpp:256`](../../include/lo6rs/refl
 const auto & lo6rs::CClassInfo::ownMethods() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:262`](../../include/lo6rs/reflection/class_info.hpp#L262)
+Source: [`include/lo6rs/reflection/class_info.hpp:302`](../../include/lo6rs/reflection/class_info.hpp#L302)
 
 <a name="classlo6rs_1_1_c_class_info_1a236e88c8e9668812e7c9403eb8203ec5"></a>
 
@@ -353,7 +423,7 @@ Source: [`include/lo6rs/reflection/class_info.hpp:262`](../../include/lo6rs/refl
 std::vector< const CMethod * > lo6rs::CClassInfo::methods() const
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:265`](../../include/lo6rs/reflection/class_info.hpp#L265)
+Source: [`include/lo6rs/reflection/class_info.hpp:305`](../../include/lo6rs/reflection/class_info.hpp#L305)
 
 <a name="classlo6rs_1_1_c_class_info_1a29a78a01e3154eea19165e4634a27c4b"></a>
 
@@ -363,7 +433,7 @@ Source: [`include/lo6rs/reflection/class_info.hpp:265`](../../include/lo6rs/refl
 std::vector< const CMethod * > lo6rs::CClassInfo::methodOverloads(std::string_view n) const
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:286`](../../include/lo6rs/reflection/class_info.hpp#L286)
+Source: [`include/lo6rs/reflection/class_info.hpp:326`](../../include/lo6rs/reflection/class_info.hpp#L326)
 
 All visible signatures under one programmatic method name.
 
@@ -375,7 +445,7 @@ All visible signatures under one programmatic method name.
 const CMethod & lo6rs::CClassInfo::method(std::string_view n) const
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:292`](../../include/lo6rs/reflection/class_info.hpp#L292)
+Source: [`include/lo6rs/reflection/class_info.hpp:332`](../../include/lo6rs/reflection/class_info.hpp#L332)
 
 Legacy descriptor lookup requires an unambiguous single signature.
 
@@ -387,7 +457,7 @@ Legacy descriptor lookup requires an unambiguous single signature.
 void lo6rs::CClassInfo::markRuntimeExtensible(std::string_view name, RuntimeOverride policy)
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:302`](../../include/lo6rs/reflection/class_info.hpp#L302)
+Source: [`include/lo6rs/reflection/class_info.hpp:342`](../../include/lo6rs/reflection/class_info.hpp#L342)
 
 <a name="classlo6rs_1_1_c_class_info_1afcf22c65299a6b8809d88a3a2e368977"></a>
 
@@ -397,7 +467,7 @@ Source: [`include/lo6rs/reflection/class_info.hpp:302`](../../include/lo6rs/refl
 void lo6rs::CClassInfo::markRuntimeExtensible(std::string_view name, bool required_bool=false)
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:327`](../../include/lo6rs/reflection/class_info.hpp#L327)
+Source: [`include/lo6rs/reflection/class_info.hpp:367`](../../include/lo6rs/reflection/class_info.hpp#L367)
 
 <a name="classlo6rs_1_1_c_class_info_1a9b7425daaa2d7ac5b2627ea45d547af3"></a>
 
@@ -408,7 +478,7 @@ template <class Fn, class... D>
 void lo6rs::CClassInfo::addMethod(CName n, Fn fn, D... d)
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:331`](../../include/lo6rs/reflection/class_info.hpp#L331)
+Source: [`include/lo6rs/reflection/class_info.hpp:371`](../../include/lo6rs/reflection/class_info.hpp#L371)
 
 <a name="classlo6rs_1_1_c_class_info_1a365c266c7003fc3942b2802fdb4b86a2"></a>
 
@@ -419,7 +489,7 @@ template <class Fn, class... D>
 void lo6rs::CClassInfo::addNativeMethod(CName n, Fn fn, D... d)
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:335`](../../include/lo6rs/reflection/class_info.hpp#L335)
+Source: [`include/lo6rs/reflection/class_info.hpp:375`](../../include/lo6rs/reflection/class_info.hpp#L375)
 
 <a name="classlo6rs_1_1_c_class_info_1a3ce7fcd339067e2f3bee8e4590fa0422"></a>
 
@@ -430,7 +500,7 @@ template <class Fn, class... D>
 void lo6rs::CClassInfo::addGeneratedMethod(CName n, Fn fn, D... d)
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:341`](../../include/lo6rs/reflection/class_info.hpp#L341)
+Source: [`include/lo6rs/reflection/class_info.hpp:381`](../../include/lo6rs/reflection/class_info.hpp#L381)
 
 <a name="classlo6rs_1_1_c_class_info_1a7d8da47e6fa9bb2db0709aa1252a3fd1"></a>
 
@@ -441,7 +511,7 @@ template <class Fn, class... D>
 void lo6rs::CClassInfo::addGeneratedMethod(CName n, Fn fn, CNativeMethodSignature, D... d)
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:345`](../../include/lo6rs/reflection/class_info.hpp#L345)
+Source: [`include/lo6rs/reflection/class_info.hpp:385`](../../include/lo6rs/reflection/class_info.hpp#L385)
 
 <a name="classlo6rs_1_1_c_class_info_1a6714bc3a3a3746cc1e2429ed90963a70"></a>
 
@@ -451,7 +521,7 @@ Source: [`include/lo6rs/reflection/class_info.hpp:345`](../../include/lo6rs/refl
 const auto & lo6rs::CClassInfo::profiles() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:370`](../../include/lo6rs/reflection/class_info.hpp#L370)
+Source: [`include/lo6rs/reflection/class_info.hpp:412`](../../include/lo6rs/reflection/class_info.hpp#L412)
 
 <a name="classlo6rs_1_1_c_class_info_1a0b2d501f14b576ea887f5c9f7c83d4ab"></a>
 
@@ -461,7 +531,17 @@ Source: [`include/lo6rs/reflection/class_info.hpp:370`](../../include/lo6rs/refl
 const CCompatibilityProfile & lo6rs::CClassInfo::profile(std::string_view name) const
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:373`](../../include/lo6rs/reflection/class_info.hpp#L373)
+Source: [`include/lo6rs/reflection/class_info.hpp:415`](../../include/lo6rs/reflection/class_info.hpp#L415)
+
+<a name="classlo6rs_1_1_c_class_info_1ae6d2b626a79698090430d244cb2375db"></a>
+
+### validateProfile
+
+```cpp
+void lo6rs::CClassInfo::validateProfile(const CCompatibilityProfile &profile) const
+```
+
+Source: [`include/lo6rs/reflection/class_info.hpp:421`](../../include/lo6rs/reflection/class_info.hpp#L421)
 
 <a name="classlo6rs_1_1_c_class_info_1afd0c5fabbe41a47ef74b81c05b1644d5"></a>
 
@@ -471,7 +551,22 @@ Source: [`include/lo6rs/reflection/class_info.hpp:373`](../../include/lo6rs/refl
 void lo6rs::CClassInfo::addProfile(CName name, std::vector< CSerializedField > fields, std::optional< CName > serialized_class_name={})
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:379`](../../include/lo6rs/reflection/class_info.hpp#L379)
+Source: [`include/lo6rs/reflection/class_info.hpp:448`](../../include/lo6rs/reflection/class_info.hpp#L448)
+
+<a name="classlo6rs_1_1_c_class_info_1a9cc08708057bbdacf66bfd1b5547951c"></a>
+
+### addReadOnlyProperty
+
+```cpp
+template <class C, class T, class Getter>
+void lo6rs::CClassInfo::addReadOnlyProperty(CName name, TypedType< T > type_ptr, Getter getter)
+```
+
+Source: [`include/lo6rs/reflection/class_info.hpp:462`](../../include/lo6rs/reflection/class_info.hpp#L462)
+
+Read-only members belong to inspection-only metaclasses.
+
+Ordinary serializable classes retain their existing read/write field contract.
 
 <a name="classlo6rs_1_1_c_class_info_1a44685b087bb2793a30c49982d3414b33"></a>
 
@@ -482,7 +577,7 @@ template <class C, class T>
 void lo6rs::CClassInfo::addProperty(CName n, T C::*member_ptr, TypedType< T > type, PropertyPresentation presentation=PropertyPresentation::NORMAL)
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:406`](../../include/lo6rs/reflection/class_info.hpp#L406)
+Source: [`include/lo6rs/reflection/class_info.hpp:474`](../../include/lo6rs/reflection/class_info.hpp#L474)
 
 <a name="classlo6rs_1_1_c_class_info_1aa94aa7bc0f5fab5a02872db1530a4d18"></a>
 
@@ -493,4 +588,14 @@ template <class C, class T, class Setter>
 void lo6rs::CClassInfo::addManagedProperty(CName n, T C::*member_ptr, TypedType< T > type, Setter setter, PropertyPresentation presentation=PropertyPresentation::NORMAL)
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:429`](../../include/lo6rs/reflection/class_info.hpp#L429)
+Source: [`include/lo6rs/reflection/class_info.hpp:499`](../../include/lo6rs/reflection/class_info.hpp#L499)
+
+<a name="classlo6rs_1_1_c_class_info_1ab75d294399d3be0a88b0fde4bac0b37a"></a>
+
+### staticClassInfo
+
+```cpp
+static const CClassInfo & lo6rs::CClassInfo::staticClassInfo()
+```
+
+Source: [`include/lo6rs/reflection/class_info.hpp:140`](../../include/lo6rs/reflection/class_info.hpp#L140)

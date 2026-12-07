@@ -32,7 +32,8 @@ LO6RS_PROPERTY_NAMED(m_pLink, "link", "Link", object_pointer_type<CShape>());
 LO6RS_END_CLASS()
 
 void load(CShape& object, std::string_view position, const CContext& options) {
-    std::istringstream in("{\"Position\"=" + std::string(position) + ";\"Weight\"=5;\"Link\"=\"\";}");
+    std::istringstream in("{\"Position\"=" + std::string(position) +
+                          ";\"Weight\"=5;\"Link\"=\"\";}");
     read_object(in, object, format<CText>(), options);
 }
 std::string save(const CShape& object, const CContext& options) {
@@ -47,11 +48,15 @@ std::string encoded(const TypePtr& type_ptr, const memory::any& value) {
 }
 class CInvalidVariantDescriptor final : public CNativeType<int> {
 public:
-    TypeKind kind() const noexcept override { return TypeKind::VARIANT; }
+    TypeKind kind() const noexcept override {
+        return TypeKind::VARIANT;
+    }
 };
 class CInvalidMapDescriptor final : public CNativeType<int> {
 public:
-    TypeKind kind() const noexcept override { return TypeKind::ASSOCIATIVE; }
+    TypeKind kind() const noexcept override {
+        return TypeKind::ASSOCIATIVE;
+    }
 };
 void compound_overrides() {
     const auto& cls = CShape::staticClassInfo();
@@ -68,11 +73,17 @@ void compound_overrides() {
     rejects([&] { context.allowPropertyOverride(cls, "missing", wide_ptr); });
     rejects([&] { context.allowPropertyOverride(cls, "position", {}); });
     rejects([&] { context.allowPropertyOverride(cls, "position", object_pointer_type<CShape>()); });
-    rejects([&] { context.allowPropertyOverride(cls, "position",
-                         variant_type(string_type(), object_pointer_type<CShape>())); });
+    rejects([&] {
+        context.allowPropertyOverride(cls, "position",
+                                      variant_type(string_type(), object_pointer_type<CShape>()));
+    });
     rejects([&] { context.allowPropertyOverride(cls, "link", wide_ptr); });
-    rejects([&] { context.allowPropertyOverride(cls, "position", make_type<CInvalidVariantDescriptor>()); });
-    rejects([&] { context.allowPropertyOverride(cls, "position", make_type<CInvalidMapDescriptor>()); });
+    rejects([&] {
+        context.allowPropertyOverride(cls, "position", make_type<CInvalidVariantDescriptor>());
+    });
+    rejects([&] {
+        context.allowPropertyOverride(cls, "position", make_type<CInvalidMapDescriptor>());
+    });
     rejects([&] { strict.m_pAssetContext->allowPropertyOverride(cls, "position", wide_ptr); });
     CShape previous, object;
     auto original = encoded(wide_ptr, CPoint2<int>{3, 4});
@@ -82,39 +93,51 @@ void compound_overrides() {
     rejects([&] { load(object, expanded, strict); });
     load(object, expanded, learning);
     auto effective = reflected_property(CObjectView(object), "position");
-    check(effective.overridden() && effective.type().equals(*wide_ptr), "compound override descriptor lost");
-    check(memory::any_cast<CPoint2<int>>(effective.boxed()) == CPoint2<int>{30, -40}, "compound override lost");
+    check(effective.overridden() && effective.type().equals(*wide_ptr),
+          "compound override descriptor lost");
+    check(memory::any_cast<CPoint2<int>>(effective.boxed()) == CPoint2<int>{30, -40},
+          "compound override lost");
     check(object.m_position == CPoint2<int>{1, 2}, "native fallback modified");
-    check(previous.m_position == CPoint2<int>{3, 4} && !reflected_property(CObjectView(previous), "position").overridden(),
+    check(previous.m_position == CPoint2<int>{3, 4} &&
+              !reflected_property(CObjectView(previous), "position").overridden(),
           "previous instance invalidated");
     auto frozen_ptr = context.freeze();
-    CContext frozen; frozen.m_pAssetContext = frozen_ptr;
+    CContext frozen;
+    frozen.m_pAssetContext = frozen_ptr;
     rejects([&] { frozen_ptr->allowPropertyOverride(cls, "position", string_type()); });
     load(object, expanded, frozen);
-    const auto variant = encoded(choice_ptr, choice_ptr->composeAlternative(0, std::string("alternate")));
+    const auto variant =
+        encoded(choice_ptr, choice_ptr->composeAlternative(0, std::string("alternate")));
     rejects([&] { load(object, variant, frozen); });
     auto observations = context.observations().size();
     rejects([&] { load(object, "[999;999;]", learning); });
     check(context.observations().size() == observations, "failed read published observations");
-    check(memory::any_cast<CPoint2<int>>(reflected_property(CObjectView(object), "position").boxed()) == CPoint2<int>{30, -40},
+    check(memory::any_cast<CPoint2<int>>(
+              reflected_property(CObjectView(object), "position").boxed()) == CPoint2<int>{30, -40},
           "failed read lost override");
     editor::CSession editor;
     editor.select(object);
     editor.edit("position", CPoint2<int>{40, -50});
-    check(memory::any_cast<CPoint2<int>>(reflected_property(CObjectView(object), "position").boxed()) == CPoint2<int>{40, -50},
+    check(memory::any_cast<CPoint2<int>>(
+              reflected_property(CObjectView(object), "position").boxed()) == CPoint2<int>{40, -50},
           "editor did not edit effective compound value");
     check(editor.undo() && editor.redo(), "compound edit history failed");
     CShape restored;
     std::istringstream input(save(object, learning));
     read_object(input, restored, format<CText>(), learning);
-    check(memory::any_cast<CPoint2<int>>(reflected_property(CObjectView(restored), "position").boxed()) == CPoint2<int>{40, -50},
+    check(memory::any_cast<CPoint2<int>>(
+              reflected_property(CObjectView(restored), "position").boxed()) ==
+              CPoint2<int>{40, -50},
           "compound round trip lost data");
     load(object, variant, learning);
     auto view = reflected_property(CObjectView(object), "position");
-    check(view.type().kind() == TypeKind::VARIANT && memory::any_cast<std::string>(view.type().alternativeValue(view.boxed())) == "alternate",
+    check(view.type().kind() == TypeKind::VARIANT &&
+              memory::any_cast<std::string>(view.type().alternativeValue(view.boxed())) ==
+                  "alternate",
           "variant override lost");
     load(object, original, learning);
-    check(object.m_position == CPoint2<int>{3, 4} && !reflected_property(CObjectView(object), "position").overridden(),
+    check(object.m_position == CPoint2<int>{3, 4} &&
+              !reflected_property(CObjectView(object), "position").overridden(),
           "native storage not restored");
 }
 void transactional_registration() {
@@ -122,7 +145,7 @@ void transactional_registration() {
     const auto& property = cls.property("position");
     CContext options;
     options.m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::STRICT,
-                                                                CompatibilityMode::PERMISSIVE);
+                                                                 CompatibilityMode::PERMISSIVE);
     const auto wide_ptr = point_type(integer_type<int>(-100, 100));
     auto& context = *options.m_pAssetContext;
     options.m_prepareAssetRead = [&](const CContext& active) {
@@ -136,13 +159,15 @@ void transactional_registration() {
     const auto value = encoded(wide_ptr, CPoint2<int>{30, -40});
     load(object, value, options);
     check(context.mode() == CompatibilityMode::PERMISSIVE &&
-          options.propertyOverrideTypes(cls, property).size() == 1, "registration was not committed exactly once");
+              options.propertyOverrideTypes(cls, property).size() == 1,
+          "registration was not committed exactly once");
     options.m_prepareAssetRead = {};
     load(object, value, options);
     CContext limited = options;
     limited.m_maxCollection = 0;
     rejects([&] { load(object, value, limited); });
-    check(memory::any_cast<CPoint2<int>>(reflected_property(CObjectView(object), "position").boxed()) == CPoint2<int>{30, -40},
+    check(memory::any_cast<CPoint2<int>>(
+              reflected_property(CObjectView(object), "position").boxed()) == CPoint2<int>{30, -40},
           "collection limit changed effective value");
 }
 void binary_overrides() {
@@ -152,17 +177,29 @@ void binary_overrides() {
     auto choice_ptr = variant_type(string_type(), integer_type<int>(100, 200));
     CContext wide_source, variant_source, learning, independent;
     wide_source.m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
-    variant_source.m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
+    variant_source.m_pAssetContext =
+        memory::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
     learning.m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
     independent.m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
-    wide_source.m_pAssetContext->select(cls, CCompatibilityProfile{CName{"wide", "Wide"},
-        {CSerializedField::adapt<CShape, CPoint2<int>>("Position", wide_ptr,
-            [](const CShape&) { return CPoint2<int>{30, -40}; },
-            [](CShape&, CPoint2<int>) {}), {"weight", "Weight"}, {"link", "Link"}}, {}});
-    variant_source.m_pAssetContext->select(cls, CCompatibilityProfile{CName{"choice", "Choice"},
-        {CSerializedField::adapt<CShape, Choice>("Position", choice_ptr,
-            [](const CShape&) { return Choice(std::in_place_index<0>, "alternate"); },
-            [](CShape&, Choice) {}), {"weight", "Weight"}, {"link", "Link"}}, {}});
+    wide_source.m_pAssetContext->select(
+        cls, CCompatibilityProfile{
+                 CName{"wide", "Wide"},
+                 {CSerializedField::adapt<CShape, CPoint2<int>>(
+                      "Position", wide_ptr, [](const CShape&) { return CPoint2<int>{30, -40}; },
+                      [](CShape&, CPoint2<int>) {}),
+                  {"weight", "Weight"},
+                  {"link", "Link"}},
+                 {}});
+    variant_source.m_pAssetContext->select(
+        cls, CCompatibilityProfile{
+                 CName{"choice", "Choice"},
+                 {CSerializedField::adapt<CShape, Choice>(
+                      "Position", choice_ptr,
+                      [](const CShape&) { return Choice(std::in_place_index<0>, "alternate"); },
+                      [](CShape&, Choice) {}),
+                  {"weight", "Weight"},
+                  {"link", "Link"}},
+                 {}});
     auto& context = *learning.m_pAssetContext;
     // Multiple semantic alternatives may have identical physical layouts.
     context.allowPropertyOverride(cls, "position", point_type(integer_type<int>(-20, 20)));
@@ -180,8 +217,10 @@ void binary_overrides() {
     rejects([&] { load_binary(choice, independent); });
     load_binary(wide, learning);
     auto view = reflected_property(CObjectView(object), "position");
-    check(view.overridden() && view.type().equals(*wide_ptr), "Binary selected incorrect candidate");
-    check(memory::any_cast<CPoint2<int>>(view.boxed()) == CPoint2<int>{30, -40}, "Binary point lost");
+    check(view.overridden() && view.type().equals(*wide_ptr),
+          "Binary selected incorrect candidate");
+    check(memory::any_cast<CPoint2<int>>(view.boxed()) == CPoint2<int>{30, -40},
+          "Binary point lost");
     check(binary.encodeObject(object, learning) == wide, "Binary point round trip changed bytes");
     CContext frozen;
     frozen.m_pAssetContext = context.freeze();
@@ -189,23 +228,28 @@ void binary_overrides() {
     rejects([&] { load_binary(choice, frozen); });
     load_binary(choice, learning);
     view = reflected_property(CObjectView(object), "position");
-    check(view.type().equals(*choice_ptr) && memory::any_cast<std::string>(view.type().alternativeValue(view.boxed())) == "alternate",
+    check(view.type().equals(*choice_ptr) &&
+              memory::any_cast<std::string>(view.type().alternativeValue(view.boxed())) ==
+                  "alternate",
           "Binary variant override lost");
-    check(binary.encodeObject(object, learning) == choice, "Binary variant round trip changed bytes");
+    check(binary.encodeObject(object, learning) == choice,
+          "Binary variant round trip changed bytes");
     editor::CSession editor;
     editor.select(object);
     editor.edit("position", choice_ptr->composeAlternative(1, 150));
     const auto edited = binary.encodeObject(object, learning);
     load_binary(edited, learning);
     view = reflected_property(CObjectView(object), "position");
-    check(view.type().activeAlternative(view.boxed()) == 1 && memory::any_cast<int>(view.type().alternativeValue(view.boxed())) == 150,
+    check(view.type().activeAlternative(view.boxed()) == 1 &&
+              memory::any_cast<int>(view.type().alternativeValue(view.boxed())) == 150,
           "Binary variant edit lost");
     const auto count = context.observations().size();
     rejects([&] { load_binary(std::string_view(edited).substr(0, edited.size() - 1), learning); });
-    check(context.observations().size() == count && object.m_position == CPoint2<int>{1, 2}, "Binary failure changed context or fallback");
+    check(context.observations().size() == count && object.m_position == CPoint2<int>{1, 2},
+          "Binary failure changed context or fallback");
 }
 
-}
+} // namespace
 
 int main() try {
     compound_overrides();

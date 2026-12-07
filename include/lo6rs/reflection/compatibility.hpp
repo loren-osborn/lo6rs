@@ -69,7 +69,8 @@ struct CClassTranslation {
                 return source_ptr;
             },
             [apply](CObject& native, const CObject& source) {
-                std::invoke(apply, dynamic_cast<Native&>(native), dynamic_cast<const Source&>(source));
+                std::invoke(apply, dynamic_cast<Native&>(native),
+                            dynamic_cast<const Source&>(source));
             }});
     }
 };

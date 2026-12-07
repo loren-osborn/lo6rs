@@ -11,8 +11,8 @@
 namespace lo6rs {
 /// Exactly four canonical storage alternatives; the accompanying descriptor
 /// carries the native type, constraints, semantic identity and codec.
-using CFallbackStorage = std::variant<double, std::uint64_t, std::shared_ptr<CObject>,
-                                      localization::CLocalizedString>;
+using CFallbackStorage =
+    std::variant<double, std::uint64_t, std::shared_ptr<CObject>, localization::CLocalizedString>;
 
 /// Internal compound-value box. It is not a reconstructed graph node or a
 /// separately serializable class. The original descriptor still drives native
@@ -25,14 +25,18 @@ public:
         if (!m_value)
             throw std::invalid_argument("empty fallback object value");
     }
-    const CRuntimeValue& value() const noexcept { return m_value; }
+    const CRuntimeValue& value() const noexcept {
+        return m_value;
+    }
     static const CClassInfo& staticClassInfo() {
         // Never publish this storage implementation in the application registry.
         static const CClassInfo info(CName{"lo6rs::CFallbackObject", "Fallback Storage"},
                                      &CObject::staticClassInfo());
         return info;
     }
-    const CClassInfo& classInfo() const override { return staticClassInfo(); }
+    const CClassInfo& classInfo() const override {
+        return staticClassInfo();
+    }
 };
 
 /// An immutable value-only fallback with the exact original CType. The native
@@ -114,9 +118,15 @@ public:
             throw std::logic_error("empty fallback value");
         return *m_pType;
     }
-    TypePtr descriptor() const noexcept { return m_pType; }
-    const CFallbackStorage& storage() const noexcept { return m_storage; }
-    bool compoundStorage() const noexcept { return m_bCompound; }
+    TypePtr descriptor() const noexcept {
+        return m_pType;
+    }
+    const CFallbackStorage& storage() const noexcept {
+        return m_storage;
+    }
+    bool compoundStorage() const noexcept {
+        return m_bCompound;
+    }
     memory::any boxed() const {
         const auto& descriptor = type();
         if (m_bCompound)

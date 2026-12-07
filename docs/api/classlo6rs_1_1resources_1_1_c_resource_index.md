@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/resources/index.hpp:17`](../../include/lo6rs/resources/index.hpp#L17)
+Source: [`include/lo6rs/resources/index.hpp:19`](../../include/lo6rs/resources/index.hpp#L19)
 
 ```cpp
 template <auto Accessor, bool Nullable = false, class OwnerTag = void>
@@ -14,7 +14,7 @@ class lo6rs::resources::CResourceIndex
 ```
 
 A counted index; construction and copying retain but do not load a payload.
-Assignment is deliberately mediated by the owner-aware setter.
+A contextual index retains its catalog identity and lifetime independently of the active serialization environment. Legacy catalogs remain borrowed.
 
 ## Members
 
@@ -26,7 +26,17 @@ Assignment is deliberately mediated by the owner-aware setter.
 using lo6rs::resources::CResourceIndex< Accessor, Nullable, OwnerTag >::TagType = typename List::TagType
 ```
 
-Source: [`include/lo6rs/resources/index.hpp:46`](../../include/lo6rs/resources/index.hpp#L46)
+Source: [`include/lo6rs/resources/index.hpp:114`](../../include/lo6rs/resources/index.hpp#L114)
+
+<a name="classlo6rs_1_1resources_1_1_c_resource_index_1a71cdfa23b421d4873ec54d6d202f8124"></a>
+
+### CatalogType
+
+```cpp
+using lo6rs::resources::CResourceIndex< Accessor, Nullable, OwnerTag >::CatalogType = List
+```
+
+Source: [`include/lo6rs/resources/index.hpp:115`](../../include/lo6rs/resources/index.hpp#L115)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_index_1a15b3520125dfbefeebe88512d28e2c2b"></a>
 
@@ -36,7 +46,7 @@ Source: [`include/lo6rs/resources/index.hpp:46`](../../include/lo6rs/resources/i
 bool lo6rs::resources::CResourceIndex< Accessor, Nullable, OwnerTag >::NULLABLE = Nullable
 ```
 
-Source: [`include/lo6rs/resources/index.hpp:44`](../../include/lo6rs/resources/index.hpp#L44)
+Source: [`include/lo6rs/resources/index.hpp:112`](../../include/lo6rs/resources/index.hpp#L112)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_index_1ae5e035fca0a5a2aa5f7600ac0ab152a5"></a>
 
@@ -46,7 +56,7 @@ Source: [`include/lo6rs/resources/index.hpp:44`](../../include/lo6rs/resources/i
 auto lo6rs::resources::CResourceIndex< Accessor, Nullable, OwnerTag >::ACCESSOR = Accessor
 ```
 
-Source: [`include/lo6rs/resources/index.hpp:45`](../../include/lo6rs/resources/index.hpp#L45)
+Source: [`include/lo6rs/resources/index.hpp:113`](../../include/lo6rs/resources/index.hpp#L113)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_index_1a1bdca5db5892b85ea7f4d1c85c76407d"></a>
 
@@ -56,7 +66,7 @@ Source: [`include/lo6rs/resources/index.hpp:45`](../../include/lo6rs/resources/i
 lo6rs::resources::CResourceIndex< Accessor, Nullable, OwnerTag >::CResourceIndex()
 ```
 
-Source: [`include/lo6rs/resources/index.hpp:47`](../../include/lo6rs/resources/index.hpp#L47)
+Source: [`include/lo6rs/resources/index.hpp:116`](../../include/lo6rs/resources/index.hpp#L116)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_index_1a3e2dfcb7d22325aec5df4b65b0bc2c64"></a>
 
@@ -66,7 +76,19 @@ Source: [`include/lo6rs/resources/index.hpp:47`](../../include/lo6rs/resources/i
 lo6rs::resources::CResourceIndex< Accessor, Nullable, OwnerTag >::CResourceIndex(std::int32_t i)
 ```
 
-Source: [`include/lo6rs/resources/index.hpp:48`](../../include/lo6rs/resources/index.hpp#L48)
+Source: [`include/lo6rs/resources/index.hpp:117`](../../include/lo6rs/resources/index.hpp#L117)
+
+<a name="classlo6rs_1_1resources_1_1_c_resource_index_1a58a9ec08bd77ea73016e5b5ca35077be"></a>
+
+### CResourceIndex
+
+```cpp
+lo6rs::resources::CResourceIndex< Accessor, Nullable, OwnerTag >::CResourceIndex(std::int32_t i, std::shared_ptr< List > owner_ptr)
+```
+
+Source: [`include/lo6rs/resources/index.hpp:120`](../../include/lo6rs/resources/index.hpp#L120)
+
+Explicit catalog binding; a null owner selects the native accessor.
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_index_1a514772736427449715de5e9c86773e61"></a>
 
@@ -76,7 +98,7 @@ Source: [`include/lo6rs/resources/index.hpp:48`](../../include/lo6rs/resources/i
 lo6rs::resources::CResourceIndex< Accessor, Nullable, OwnerTag >::CResourceIndex(const CResourceIndex &other)
 ```
 
-Source: [`include/lo6rs/resources/index.hpp:52`](../../include/lo6rs/resources/index.hpp#L52)
+Source: [`include/lo6rs/resources/index.hpp:122`](../../include/lo6rs/resources/index.hpp#L122)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_index_1a2be3245a6e7338b57329f710a99b2255"></a>
 
@@ -86,7 +108,7 @@ Source: [`include/lo6rs/resources/index.hpp:52`](../../include/lo6rs/resources/i
 lo6rs::resources::CResourceIndex< Accessor, Nullable, OwnerTag >::CResourceIndex(CResourceIndex &&other) noexcept
 ```
 
-Source: [`include/lo6rs/resources/index.hpp:53`](../../include/lo6rs/resources/index.hpp#L53)
+Source: [`include/lo6rs/resources/index.hpp:124`](../../include/lo6rs/resources/index.hpp#L124)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_index_1a0f0c95d2db280dc30826aa4b492f3a18"></a>
 
@@ -96,7 +118,7 @@ Source: [`include/lo6rs/resources/index.hpp:53`](../../include/lo6rs/resources/i
 lo6rs::resources::CResourceIndex< Accessor, Nullable, OwnerTag >::~CResourceIndex()
 ```
 
-Source: [`include/lo6rs/resources/index.hpp:55`](../../include/lo6rs/resources/index.hpp#L55)
+Source: [`include/lo6rs/resources/index.hpp:127`](../../include/lo6rs/resources/index.hpp#L127)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_index_1a16f0d59bfcf29f65a4f51d884a19c107"></a>
 
@@ -106,7 +128,7 @@ Source: [`include/lo6rs/resources/index.hpp:55`](../../include/lo6rs/resources/i
 CResourceIndex & lo6rs::resources::CResourceIndex< Accessor, Nullable, OwnerTag >::operator=(const CResourceIndex &)=delete
 ```
 
-Source: [`include/lo6rs/resources/index.hpp:58`](../../include/lo6rs/resources/index.hpp#L58)
+Source: [`include/lo6rs/resources/index.hpp:130`](../../include/lo6rs/resources/index.hpp#L130)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_index_1adb22ac1f5cca217cfd450df9056466c3"></a>
 
@@ -116,7 +138,7 @@ Source: [`include/lo6rs/resources/index.hpp:58`](../../include/lo6rs/resources/i
 CResourceIndex & lo6rs::resources::CResourceIndex< Accessor, Nullable, OwnerTag >::operator=(CResourceIndex &&)=delete
 ```
 
-Source: [`include/lo6rs/resources/index.hpp:59`](../../include/lo6rs/resources/index.hpp#L59)
+Source: [`include/lo6rs/resources/index.hpp:131`](../../include/lo6rs/resources/index.hpp#L131)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_index_1a209f9b507cd5a8484f51b41f95c06707"></a>
 
@@ -126,7 +148,7 @@ Source: [`include/lo6rs/resources/index.hpp:59`](../../include/lo6rs/resources/i
 CResourceIndex & lo6rs::resources::CResourceIndex< Accessor, Nullable, OwnerTag >::operator=(std::int32_t)=delete
 ```
 
-Source: [`include/lo6rs/resources/index.hpp:60`](../../include/lo6rs/resources/index.hpp#L60)
+Source: [`include/lo6rs/resources/index.hpp:132`](../../include/lo6rs/resources/index.hpp#L132)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_index_1a114e7ae9f2c4dd8f2e26a2905eef8cf6"></a>
 
@@ -136,7 +158,7 @@ Source: [`include/lo6rs/resources/index.hpp:60`](../../include/lo6rs/resources/i
 std::int32_t lo6rs::resources::CResourceIndex< Accessor, Nullable, OwnerTag >::index() const noexcept
 ```
 
-Source: [`include/lo6rs/resources/index.hpp:61`](../../include/lo6rs/resources/index.hpp#L61)
+Source: [`include/lo6rs/resources/index.hpp:133`](../../include/lo6rs/resources/index.hpp#L133)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_index_1a892ec9bce12e8f650b49f55c50d8907c"></a>
 
@@ -146,7 +168,39 @@ Source: [`include/lo6rs/resources/index.hpp:61`](../../include/lo6rs/resources/i
 lo6rs::resources::CResourceIndex< Accessor, Nullable, OwnerTag >::operator bool() const noexcept
 ```
 
-Source: [`include/lo6rs/resources/index.hpp:64`](../../include/lo6rs/resources/index.hpp#L64)
+Source: [`include/lo6rs/resources/index.hpp:136`](../../include/lo6rs/resources/index.hpp#L136)
+
+<a name="classlo6rs_1_1resources_1_1_c_resource_index_1aedc9f9e3e97c3d4e419431b1648fa6cb"></a>
+
+### catalog
+
+```cpp
+List & lo6rs::resources::CResourceIndex< Accessor, Nullable, OwnerTag >::catalog() const
+```
+
+Source: [`include/lo6rs/resources/index.hpp:139`](../../include/lo6rs/resources/index.hpp#L139)
+
+<a name="classlo6rs_1_1resources_1_1_c_resource_index_1ad584e34e0b922f96db0fe9b8d9e3ae5a"></a>
+
+### catalogOwner
+
+```cpp
+const std::shared_ptr< List > & lo6rs::resources::CResourceIndex< Accessor, Nullable, OwnerTag >::catalogOwner() const noexcept
+```
+
+Source: [`include/lo6rs/resources/index.hpp:142`](../../include/lo6rs/resources/index.hpp#L142)
+
+<a name="classlo6rs_1_1resources_1_1_c_resource_index_1a4af895eddf07f746a24eb411f8513262"></a>
+
+### withIndex
+
+```cpp
+CResourceIndex lo6rs::resources::CResourceIndex< Accessor, Nullable, OwnerTag >::withIndex(std::int32_t i) const
+```
+
+Source: [`include/lo6rs/resources/index.hpp:146`](../../include/lo6rs/resources/index.hpp#L146)
+
+Build another index in this value's catalog (including a bound null).
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_index_1a39cca291fbc888404a21ce75a25f1c39"></a>
 
@@ -156,7 +210,7 @@ Source: [`include/lo6rs/resources/index.hpp:64`](../../include/lo6rs/resources/i
 const CName & lo6rs::resources::CResourceIndex< Accessor, Nullable, OwnerTag >::name() const
 ```
 
-Source: [`include/lo6rs/resources/index.hpp:67`](../../include/lo6rs/resources/index.hpp#L67)
+Source: [`include/lo6rs/resources/index.hpp:149`](../../include/lo6rs/resources/index.hpp#L149)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_index_1a918578ce8d50786cbf258d512f52542b"></a>
 
@@ -166,7 +220,7 @@ Source: [`include/lo6rs/resources/index.hpp:67`](../../include/lo6rs/resources/i
 decltype(auto) lo6rs::resources::CResourceIndex< Accessor, Nullable, OwnerTag >::get() const
 ```
 
-Source: [`include/lo6rs/resources/index.hpp:70`](../../include/lo6rs/resources/index.hpp#L70)
+Source: [`include/lo6rs/resources/index.hpp:152`](../../include/lo6rs/resources/index.hpp#L152)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_index_1a5c53194af42d1945c658da3a6ebbe879"></a>
 
@@ -176,7 +230,7 @@ Source: [`include/lo6rs/resources/index.hpp:70`](../../include/lo6rs/resources/i
 CResourceBorrow< List > lo6rs::resources::CResourceIndex< Accessor, Nullable, OwnerTag >::borrow() const
 ```
 
-Source: [`include/lo6rs/resources/index.hpp:73`](../../include/lo6rs/resources/index.hpp#L73)
+Source: [`include/lo6rs/resources/index.hpp:155`](../../include/lo6rs/resources/index.hpp#L155)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_index_1a13492a4fd5a657506679217114284aef"></a>
 
@@ -186,7 +240,7 @@ Source: [`include/lo6rs/resources/index.hpp:73`](../../include/lo6rs/resources/i
 decltype(auto) lo6rs::resources::CResourceIndex< Accessor, Nullable, OwnerTag >::operator*() const
 ```
 
-Source: [`include/lo6rs/resources/index.hpp:76`](../../include/lo6rs/resources/index.hpp#L76)
+Source: [`include/lo6rs/resources/index.hpp:158`](../../include/lo6rs/resources/index.hpp#L158)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_index_1aa9146c604275b2f1b215a31566ef3b76"></a>
 
@@ -196,7 +250,7 @@ Source: [`include/lo6rs/resources/index.hpp:76`](../../include/lo6rs/resources/i
 auto lo6rs::resources::CResourceIndex< Accessor, Nullable, OwnerTag >::operator->() const
 ```
 
-Source: [`include/lo6rs/resources/index.hpp:79`](../../include/lo6rs/resources/index.hpp#L79)
+Source: [`include/lo6rs/resources/index.hpp:161`](../../include/lo6rs/resources/index.hpp#L161)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_index_1a3041ebc60deea7eacc6ad1f5d96fd30f"></a>
 
@@ -207,11 +261,9 @@ template <class Callback>
 CSetResourceResult lo6rs::resources::CResourceIndex< Accessor, Nullable, OwnerTag >::trySet(std::int32_t next, Callback &&callback) noexcept
 ```
 
-Source: [`include/lo6rs/resources/index.hpp:85`](../../include/lo6rs/resources/index.hpp#L85)
+Source: [`include/lo6rs/resources/index.hpp:166`](../../include/lo6rs/resources/index.hpp#L166)
 
-Retain the new index before invoking the callback; keep the old index on failure.
-
-The callback may reject by throwing; its own external side effects are not rolled back.
+A raw positional change stays within this index's catalog.
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_index_1ac9240fc3e15425bf81f11e90b0cbba0f"></a>
 
@@ -223,4 +275,8 @@ CSetResourceResult lo6rs::resources::CResourceIndex< Accessor, Nullable, OwnerTa
 requires (A == Accessor)
 ```
 
-Source: [`include/lo6rs/resources/index.hpp:129`](../../include/lo6rs/resources/index.hpp#L129)
+Source: [`include/lo6rs/resources/index.hpp:173`](../../include/lo6rs/resources/index.hpp#L173)
+
+A typed assignment explicitly transfers the source catalog identity.
+
+Retain before invoking the callback; release only after success.

@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/localization.hpp:197`](../../include/lo6rs/localization.hpp#L197)
+Source: [`include/lo6rs/localization.hpp:225`](../../include/lo6rs/localization.hpp#L225)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/localization.hpp:197`](../../include/lo6rs/localization.
 void lo6rs::localization::CLanguagePack::add(CLocalizedString key, std::string translated)
 ```
 
-Source: [`include/lo6rs/localization.hpp:201`](../../include/lo6rs/localization.hpp#L201)
+Source: [`include/lo6rs/localization.hpp:229`](../../include/lo6rs/localization.hpp#L229)
 
 <a name="classlo6rs_1_1localization_1_1_c_language_pack_1a9584aa4b6eb1f3c37e2bacd82a4898ab"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/localization.hpp:201`](../../include/lo6rs/localization.
 std::string lo6rs::localization::CLanguagePack::translate(const CLocalizedString &key) const
 ```
 
-Source: [`include/lo6rs/localization.hpp:205`](../../include/lo6rs/localization.hpp#L205)
+Source: [`include/lo6rs/localization.hpp:235`](../../include/lo6rs/localization.hpp#L235)
 
 <a name="classlo6rs_1_1localization_1_1_c_language_pack_1a1c3f057b822465012d83d7042775ad67"></a>
 
@@ -39,7 +39,7 @@ Source: [`include/lo6rs/localization.hpp:205`](../../include/lo6rs/localization.
 std::size_t lo6rs::localization::CLanguagePack::size() const noexcept
 ```
 
-Source: [`include/lo6rs/localization.hpp:209`](../../include/lo6rs/localization.hpp#L209)
+Source: [`include/lo6rs/localization.hpp:241`](../../include/lo6rs/localization.hpp#L241)
 
 <a name="classlo6rs_1_1localization_1_1_c_language_pack_1ab10b1297ae999512335844d1e6d58752"></a>
 
@@ -49,7 +49,7 @@ Source: [`include/lo6rs/localization.hpp:209`](../../include/lo6rs/localization.
 void lo6rs::localization::CLanguagePack::write(std::ostream &out, const serialization::CFormat &f, const serialization::CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/localization.hpp:212`](../../include/lo6rs/localization.hpp#L212)
+Source: [`include/lo6rs/localization.hpp:244`](../../include/lo6rs/localization.hpp#L244)
 
 <a name="classlo6rs_1_1localization_1_1_c_language_pack_1a905c0cdcdc154821a4152a282ce704e2"></a>
 
@@ -59,4 +59,4 @@ Source: [`include/lo6rs/localization.hpp:212`](../../include/lo6rs/localization.
 void lo6rs::localization::CLanguagePack::read(std::istream &in, const serialization::CFormat &f, const serialization::CContext &c={})
 ```
 
-Source: [`include/lo6rs/localization.hpp:221`](../../include/lo6rs/localization.hpp#L221)
+Source: [`include/lo6rs/localization.hpp:253`](../../include/lo6rs/localization.hpp#L253)

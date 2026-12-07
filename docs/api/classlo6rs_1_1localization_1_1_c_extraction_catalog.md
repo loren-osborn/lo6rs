@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/localization.hpp:115`](../../include/lo6rs/localization.hpp#L115)
+Source: [`include/lo6rs/localization.hpp:141`](../../include/lo6rs/localization.hpp#L141)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/localization.hpp:115`](../../include/lo6rs/localization.
 void lo6rs::localization::CExtractionCatalog::record(const CLocalizedString &text, const std::optional< std::string > &origin={})
 ```
 
-Source: [`include/lo6rs/localization.hpp:120`](../../include/lo6rs/localization.hpp#L120)
+Source: [`include/lo6rs/localization.hpp:146`](../../include/lo6rs/localization.hpp#L146)
 
 <a name="classlo6rs_1_1localization_1_1_c_extraction_catalog_1aa4e223f72b685bcc67c38ff37e594567"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/localization.hpp:120`](../../include/lo6rs/localization.
 const auto & lo6rs::localization::CExtractionCatalog::executable() const noexcept
 ```
 
-Source: [`include/lo6rs/localization.hpp:126`](../../include/lo6rs/localization.hpp#L126)
+Source: [`include/lo6rs/localization.hpp:154`](../../include/lo6rs/localization.hpp#L154)
 
 <a name="classlo6rs_1_1localization_1_1_c_extraction_catalog_1a9cab1dbf1f26c64e9670ca7271c139aa"></a>
 
@@ -39,7 +39,7 @@ Source: [`include/lo6rs/localization.hpp:126`](../../include/lo6rs/localization.
 const memory::Set< CLocalizedString > & lo6rs::localization::CExtractionCatalog::resource(std::string_view name) const
 ```
 
-Source: [`include/lo6rs/localization.hpp:129`](../../include/lo6rs/localization.hpp#L129)
+Source: [`include/lo6rs/localization.hpp:157`](../../include/lo6rs/localization.hpp#L157)
 
 <a name="classlo6rs_1_1localization_1_1_c_extraction_catalog_1a70304f08426cd9e21517faf1d712356a"></a>
 
@@ -49,7 +49,7 @@ Source: [`include/lo6rs/localization.hpp:129`](../../include/lo6rs/localization.
 std::map< std::string, std::string > lo6rs::localization::CExtractionCatalog::sourceFiles(const serialization::CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/localization.hpp:137`](../../include/lo6rs/localization.hpp#L137)
+Source: [`include/lo6rs/localization.hpp:165`](../../include/lo6rs/localization.hpp#L165)
 
 <a name="classlo6rs_1_1localization_1_1_c_extraction_catalog_1ab60d9e53a7b98366ddaa2453aff8fc8c"></a>
 
@@ -59,4 +59,4 @@ Source: [`include/lo6rs/localization.hpp:137`](../../include/lo6rs/localization.
 void lo6rs::localization::CExtractionCatalog::writeFiles(const std::filesystem::path &directory, const serialization::CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/localization.hpp:161`](../../include/lo6rs/localization.hpp#L161)
+Source: [`include/lo6rs/localization.hpp:189`](../../include/lo6rs/localization.hpp#L189)

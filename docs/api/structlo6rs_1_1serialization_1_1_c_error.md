@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/formats/contracts.hpp:21`](../../include/lo6rs/formats/contracts.hpp#L21)
+Source: [`include/lo6rs/formats/contracts.hpp:22`](../../include/lo6rs/formats/contracts.hpp#L22)
 
 Invalid representation, malformed data, or violated serialization contract.
 

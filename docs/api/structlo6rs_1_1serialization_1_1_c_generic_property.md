@@ -41,15 +41,35 @@ memory::String lo6rs::serialization::CGenericProperty::m_headerSpelling {}
 
 Source: [`include/lo6rs/formats/opaque.hpp:61`](../../include/lo6rs/formats/opaque.hpp#L61)
 
-<a name="structlo6rs_1_1serialization_1_1_c_generic_property_1a50ee763966161e46d0982d5b0df8a062"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_generic_property_1a1a1793fce1c60d029608b2921287b358"></a>
 
 ### m\_pPromoted
 
 ```cpp
-std::shared_ptr<const CRuntimeValue> lo6rs::serialization::CGenericProperty::m_pPromoted
+std::shared_ptr<const CFallbackValue> lo6rs::serialization::CGenericProperty::m_pPromoted
 ```
 
 Source: [`include/lo6rs/formats/opaque.hpp:66`](../../include/lo6rs/formats/opaque.hpp#L66)
+
+<a name="structlo6rs_1_1serialization_1_1_c_generic_property_1aa789291a2aa331b5c3511d6cb4a7a1d0"></a>
+
+### m\_pOverrideNative
+
+```cpp
+const CProperty* lo6rs::serialization::CGenericProperty::m_pOverrideNative = nullptr
+```
+
+Source: [`include/lo6rs/formats/opaque.hpp:69`](../../include/lo6rs/formats/opaque.hpp#L69)
+
+<a name="structlo6rs_1_1serialization_1_1_c_generic_property_1a90932ccd8cdf62aaffb6f907084c626e"></a>
+
+### m\_bTypedBinary
+
+```cpp
+bool lo6rs::serialization::CGenericProperty::m_bTypedBinary = false
+```
+
+Source: [`include/lo6rs/formats/opaque.hpp:70`](../../include/lo6rs/formats/opaque.hpp#L70)
 
 <a name="structlo6rs_1_1serialization_1_1_c_generic_property_1ab2c72a4d67fcf182ff4e801ea9dc11a4"></a>
 
@@ -79,4 +99,4 @@ Source: [`include/lo6rs/formats/opaque.hpp:63`](../../include/lo6rs/formats/opaq
 bool lo6rs::serialization::CGenericProperty::operator==(const CGenericProperty &other) const
 ```
 
-Source: [`include/lo6rs/formats/opaque.hpp:67`](../../include/lo6rs/formats/opaque.hpp#L67)
+Source: [`include/lo6rs/formats/opaque.hpp:71`](../../include/lo6rs/formats/opaque.hpp#L71)

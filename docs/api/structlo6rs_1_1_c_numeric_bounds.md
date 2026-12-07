@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/reflection/type.hpp:50`](../../include/lo6rs/reflection/type.hpp#L50)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:54`](../../include/lo6rs/reflection/type_capabilities.hpp#L54)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/reflection/type.hpp:50`](../../include/lo6rs/reflection/
 long double lo6rs::CNumericBounds::m_minimum
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:51`](../../include/lo6rs/reflection/type.hpp#L51)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:55`](../../include/lo6rs/reflection/type_capabilities.hpp#L55)
 
 <a name="structlo6rs_1_1_c_numeric_bounds_1aa0bb385061e68613f30effa95640c9e5"></a>
 
@@ -29,4 +29,4 @@ Source: [`include/lo6rs/reflection/type.hpp:51`](../../include/lo6rs/reflection/
 long double lo6rs::CNumericBounds::m_maximum
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:51`](../../include/lo6rs/reflection/type.hpp#L51)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:55`](../../include/lo6rs/reflection/type_capabilities.hpp#L55)

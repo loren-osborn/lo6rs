@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/bitfield.hpp:84`](../../include/lo6rs/bitfield.hpp#L84)
+Source: [`include/lo6rs/bitfield.hpp:102`](../../include/lo6rs/bitfield.hpp#L102)
 
 ```cpp
 template <std::unsigned_integral U>
@@ -16,7 +16,7 @@ class lo6rs::CBitfieldType
 
 ## Related declarations
 
-- Base class: [`lo6rs::CNativeType< U >`](classlo6rs_1_1_c_native_type.md)
+- Base class: [`lo6rs::CCapabilityType< CBitfieldType< U >, CNativeType< U > >`](classlo6rs_1_1_c_capability_type.md)
 
 ## Members
 
@@ -28,7 +28,7 @@ class lo6rs::CBitfieldType
 lo6rs::CBitfieldType< U >::CBitfieldType(std::vector< CBitfieldField > fields)
 ```
 
-Source: [`include/lo6rs/bitfield.hpp:111`](../../include/lo6rs/bitfield.hpp#L111)
+Source: [`include/lo6rs/bitfield.hpp:129`](../../include/lo6rs/bitfield.hpp#L129)
 
 <a name="classlo6rs_1_1_c_bitfield_type_1a9d30d100b9ba6a3061f48e2e5adbfffc"></a>
 
@@ -38,17 +38,17 @@ Source: [`include/lo6rs/bitfield.hpp:111`](../../include/lo6rs/bitfield.hpp#L111
 TypeKind lo6rs::CBitfieldType< U >::kind() const noexcept override
 ```
 
-Source: [`include/lo6rs/bitfield.hpp:128`](../../include/lo6rs/bitfield.hpp#L128)
+Source: [`include/lo6rs/bitfield.hpp:146`](../../include/lo6rs/bitfield.hpp#L146)
 
-<a name="classlo6rs_1_1_c_bitfield_type_1a98226ea4c44f6622d9465c02fcb6e156"></a>
+<a name="classlo6rs_1_1_c_bitfield_type_1a14717e593742cc263d012767fb0b8ff0"></a>
 
-### bitfieldMembers
+### capBitfieldMembers
 
 ```cpp
-std::span< const CBitfieldMember > lo6rs::CBitfieldType< U >::bitfieldMembers() const noexcept override
+std::span< const CBitfieldMember > lo6rs::CBitfieldType< U >::capBitfieldMembers() const noexcept
 ```
 
-Source: [`include/lo6rs/bitfield.hpp:131`](../../include/lo6rs/bitfield.hpp#L131)
+Source: [`include/lo6rs/bitfield.hpp:149`](../../include/lo6rs/bitfield.hpp#L149)
 
 <a name="classlo6rs_1_1_c_bitfield_type_1ada852694cdf6ca7d4696d4e7664b868a"></a>
 
@@ -58,7 +58,7 @@ Source: [`include/lo6rs/bitfield.hpp:131`](../../include/lo6rs/bitfield.hpp#L131
 memory::any lo6rs::CBitfieldType< U >::defaultValue() const override
 ```
 
-Source: [`include/lo6rs/bitfield.hpp:134`](../../include/lo6rs/bitfield.hpp#L134)
+Source: [`include/lo6rs/bitfield.hpp:152`](../../include/lo6rs/bitfield.hpp#L152)
 
 <a name="classlo6rs_1_1_c_bitfield_type_1ad7bfef73693dbd77367900d5855c7478"></a>
 
@@ -68,7 +68,7 @@ Source: [`include/lo6rs/bitfield.hpp:134`](../../include/lo6rs/bitfield.hpp#L134
 bool lo6rs::CBitfieldType< U >::equals(const CType &other) const noexcept override
 ```
 
-Source: [`include/lo6rs/bitfield.hpp:137`](../../include/lo6rs/bitfield.hpp#L137)
+Source: [`include/lo6rs/bitfield.hpp:155`](../../include/lo6rs/bitfield.hpp#L155)
 
 <a name="classlo6rs_1_1_c_bitfield_type_1a722b6a37d7e6bf93f8dc6d5d8402848a"></a>
 
@@ -78,27 +78,27 @@ Source: [`include/lo6rs/bitfield.hpp:137`](../../include/lo6rs/bitfield.hpp#L137
 void lo6rs::CBitfieldType< U >::validate(const void *p_ptr) const override
 ```
 
-Source: [`include/lo6rs/bitfield.hpp:150`](../../include/lo6rs/bitfield.hpp#L150)
+Source: [`include/lo6rs/bitfield.hpp:168`](../../include/lo6rs/bitfield.hpp#L168)
 
-<a name="classlo6rs_1_1_c_bitfield_type_1a093dd75259f25f2cdfe2483c38f013ef"></a>
+<a name="classlo6rs_1_1_c_bitfield_type_1a366be3d69f9e9f385456884cb84f0358"></a>
 
-### bitfieldGet
-
-```cpp
-memory::any lo6rs::CBitfieldType< U >::bitfieldGet(const memory::any &value, std::string_view name) const override
-```
-
-Source: [`include/lo6rs/bitfield.hpp:157`](../../include/lo6rs/bitfield.hpp#L157)
-
-<a name="classlo6rs_1_1_c_bitfield_type_1a8ac9d5929ea7c184553b9b3b560e145e"></a>
-
-### bitfieldSet
+### capBitfieldGet
 
 ```cpp
-memory::any lo6rs::CBitfieldType< U >::bitfieldSet(const memory::any &value, std::string_view name, const memory::any &next) const override
+memory::any lo6rs::CBitfieldType< U >::capBitfieldGet(const memory::any &value, std::string_view name) const
 ```
 
-Source: [`include/lo6rs/bitfield.hpp:163`](../../include/lo6rs/bitfield.hpp#L163)
+Source: [`include/lo6rs/bitfield.hpp:175`](../../include/lo6rs/bitfield.hpp#L175)
+
+<a name="classlo6rs_1_1_c_bitfield_type_1aed4a604482cbcc99ce0e1db6038de0dc"></a>
+
+### capBitfieldSet
+
+```cpp
+memory::any lo6rs::CBitfieldType< U >::capBitfieldSet(const memory::any &value, std::string_view name, const memory::any &next) const
+```
+
+Source: [`include/lo6rs/bitfield.hpp:181`](../../include/lo6rs/bitfield.hpp#L181)
 
 <a name="classlo6rs_1_1_c_bitfield_type_1a032bb459548aa5c5df95a63edd97aa77"></a>
 
@@ -108,7 +108,7 @@ Source: [`include/lo6rs/bitfield.hpp:163`](../../include/lo6rs/bitfield.hpp#L163
 void lo6rs::CBitfieldType< U >::write(std::ostream &s, const void *p_ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
 ```
 
-Source: [`include/lo6rs/bitfield.hpp:171`](../../include/lo6rs/bitfield.hpp#L171)
+Source: [`include/lo6rs/bitfield.hpp:189`](../../include/lo6rs/bitfield.hpp#L189)
 
 <a name="classlo6rs_1_1_c_bitfield_type_1a0c0befad2874d80a4b200a7334f3467e"></a>
 
@@ -118,4 +118,4 @@ Source: [`include/lo6rs/bitfield.hpp:171`](../../include/lo6rs/bitfield.hpp#L171
 void lo6rs::CBitfieldType< U >::read(std::istream &s, void *p_ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
 ```
 
-Source: [`include/lo6rs/bitfield.hpp:191`](../../include/lo6rs/bitfield.hpp#L191)
+Source: [`include/lo6rs/bitfield.hpp:209`](../../include/lo6rs/bitfield.hpp#L209)

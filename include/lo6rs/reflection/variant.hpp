@@ -11,10 +11,11 @@ namespace lo6rs {
 /// move construction. This makes staged replacement safe even across different
 /// alternatives, without requiring a common assignment operation.
 template <class... T>
-concept VariantStorage = sizeof...(T) > 0 &&
-    (std::copy_constructible<T> && ...) && (std::is_nothrow_move_constructible_v<T> && ...);
+concept VariantStorage = sizeof...(T) > 0 && (std::copy_constructible<T> && ...) &&
+                         (std::is_nothrow_move_constructible_v<T> && ...);
 
-template <class... T> requires VariantStorage<T...>
+template <class... T>
+    requires VariantStorage<T...>
 class CVariantType final
     : public CCapabilityType<CVariantType<T...>, CNativeType<std::variant<T...>>> {
     using Storage = std::variant<T...>;
@@ -24,8 +25,7 @@ class CVariantType final
 
     // Dispatch by ordinal rather than C++ type: duplicate native alternatives
     // may have different semantic descriptors or constraints.
-    template <class F>
-    static decltype(auto) atIndex(std::size_t index, F&& action) {
+    template <class F> static decltype(auto) atIndex(std::size_t index, F&& action) {
         return serialization::detail::visit_variant_index<COUNT>(index, std::forward<F>(action));
     }
     static std::size_t checkedIndex(const Storage& value) {
@@ -46,8 +46,12 @@ public:
         if (!std::apply([](const auto&... type_ptr) { return (bool(type_ptr) && ...); }, m_types))
             throw std::invalid_argument("null variant alternative descriptor");
     }
-    TypeKind kind() const noexcept override { return TypeKind::VARIANT; }
-    std::size_t capAlternativeCount() const noexcept { return COUNT; }
+    TypeKind kind() const noexcept override {
+        return TypeKind::VARIANT;
+    }
+    std::size_t capAlternativeCount() const noexcept {
+        return COUNT;
+    }
     const CType* capAlternativeType(std::size_t index) const {
         return atIndex(index, [&](auto i) -> const CType* { return std::get<i>(m_types).get(); });
     }
@@ -94,9 +98,8 @@ public:
     }
     void validate(const void* storage_ptr) const override {
         const auto& native = *static_cast<const Storage*>(storage_ptr);
-        atIndex(checkedIndex(native), [&](auto i) {
-            std::get<i>(m_types)->validate(&std::get<i>(native));
-        });
+        atIndex(checkedIndex(native),
+                [&](auto i) { std::get<i>(m_types)->validate(&std::get<i>(native)); });
     }
     memory::any defaultValue() const override {
         return capComposeAlternative(0, std::get<0>(m_types)->defaultValue());
@@ -110,9 +113,8 @@ public:
     void restoreValue(void* storage_ptr, const memory::any& value) const override {
         auto staged = snapshot(memory::any_cast<const Storage&>(value));
         auto& target = *static_cast<Storage*>(storage_ptr);
-        atIndex(checkedIndex(staged), [&](auto i) {
-            target.template emplace<i>(std::move(std::get<i>(staged)));
-        });
+        atIndex(checkedIndex(staged),
+                [&](auto i) { target.template emplace<i>(std::move(std::get<i>(staged))); });
     }
     void assignValue(void* storage_ptr, const memory::any& value) const override {
         this->validateBoxed(value);
@@ -132,9 +134,8 @@ public:
         write_dispatch(static_cast<ConfiguredFormats*>(nullptr), f, out, index, child);
         serialization::detail::sequence_item_end(out, f, c);
         serialization::detail::sequence_item_begin(out, f, c, 1);
-        atIndex(index, [&](auto i) {
-            std::get<i>(m_types)->write(out, &std::get<i>(native), f, child);
-        });
+        atIndex(index,
+                [&](auto i) { std::get<i>(m_types)->write(out, &std::get<i>(native), f, child); });
         serialization::detail::sequence_item_end(out, f, c);
         serialization::detail::sequence_end(out, f, c);
     }
@@ -148,13 +149,14 @@ public:
         if (!sequence.next())
             throw CError("missing variant alternative index");
         sequence.beginItem();
-        auto index = read_dispatch<std::uint32_t>(static_cast<ConfiguredFormats*>(nullptr), f, in,
-                                                   child);
+        auto index =
+            read_dispatch<std::uint32_t>(static_cast<ConfiguredFormats*>(nullptr), f, in, child);
         sequence.item();
         if (index >= COUNT || !sequence.next())
             throw CError("invalid or missing variant alternative");
         sequence.beginItem();
-        auto result = capComposeAlternative(index, capAlternativeType(index)->readDefault(in, f, child));
+        auto result =
+            capComposeAlternative(index, capAlternativeType(index)->readDefault(in, f, child));
         sequence.item();
         sequence.finish();
         return result;
@@ -168,7 +170,8 @@ public:
         assignValue(storage_ptr, readDefault(in, f, c));
     }
 };
-template <class... T> requires VariantStorage<T...>
+template <class... T>
+    requires VariantStorage<T...>
 TypedType<std::variant<T...>> variant_type(TypedType<T>... types) {
     return make_type<CVariantType<T...>>(std::move(types)...);
 }

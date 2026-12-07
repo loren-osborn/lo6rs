@@ -173,19 +173,26 @@ class CMethod : public CObject {
         return m_invoke(obj, args, m_params);
     }
     CMethod(CName n, TypePtr r_ptr, Passing rp, const CNativeCallValue* native_result_ptr,
-            ReferenceSnapshot snapshot_ptr, ReferenceObject reference_object_ptr, std::vector<CParameter> p, bool c_bool, const ilcpl::CNativeType* receiver_ptr,
+            ReferenceSnapshot snapshot_ptr, ReferenceObject reference_object_ptr,
+            std::vector<CParameter> p, bool c_bool, const ilcpl::CNativeType* receiver_ptr,
             const ilcpl::CNativeType* member_pointer_ptr,
             const ilcpl::CFunctionSignature* signature_ptr, decltype(m_invoke) fn)
-        : CObject(ReflectionAccess::DEFINITION), m_name(std::move(n)), m_pResult(std::move(r_ptr)), m_resultPassing(rp),
-          m_pNativeResult(native_result_ptr), m_pReferenceSnapshot(snapshot_ptr), m_pReferenceObject(reference_object_ptr), m_params(std::move(p)), m_bIsConst(c_bool),
-          m_pNativeReceiver(receiver_ptr), m_pNativeMemberPointer(member_pointer_ptr),
-          m_pNativeSignature(signature_ptr), m_invoke(std::move(fn)) {
+        : CObject(ReflectionAccess::DEFINITION), m_name(std::move(n)), m_pResult(std::move(r_ptr)),
+          m_resultPassing(rp), m_pNativeResult(native_result_ptr),
+          m_pReferenceSnapshot(snapshot_ptr), m_pReferenceObject(reference_object_ptr),
+          m_params(std::move(p)), m_bIsConst(c_bool), m_pNativeReceiver(receiver_ptr),
+          m_pNativeMemberPointer(member_pointer_ptr), m_pNativeSignature(signature_ptr),
+          m_invoke(std::move(fn)) {
         m_name.validate();
     }
 
 public:
-    static const CClassInfo& staticClassInfo() { return detail::descriptor_class<CMethod>(); }
-    const CClassInfo& classInfo() const override { return staticClassInfo(); }
+    static const CClassInfo& staticClassInfo() {
+        return detail::descriptor_class<CMethod>();
+    }
+    const CClassInfo& classInfo() const override {
+        return staticClassInfo();
+    }
     template <class C, class R, class... A>
     static CMethod create(CName n, R (C::*fn_ptr)(A...),
                           std::type_identity_t<TypedType<detail::StorageType<R>>> r,

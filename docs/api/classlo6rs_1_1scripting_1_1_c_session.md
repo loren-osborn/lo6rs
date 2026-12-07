@@ -302,7 +302,7 @@ Source: [`include/lo6rs/scripting/session.hpp:289`](../../include/lo6rs/scriptin
 CValue lo6rs::scripting::CSession::getBitfield(CObjectToken token, std::string_view property, std::string_view member) const
 ```
 
-Source: [`include/lo6rs/scripting/session.hpp:294`](../../include/lo6rs/scripting/session.hpp#L294)
+Source: [`include/lo6rs/scripting/session.hpp:305`](../../include/lo6rs/scripting/session.hpp#L305)
 
 <a name="classlo6rs_1_1scripting_1_1_c_session_1aa8925cf0ef16ecd66c7ae38378d0b3e0"></a>
 
@@ -312,7 +312,7 @@ Source: [`include/lo6rs/scripting/session.hpp:294`](../../include/lo6rs/scriptin
 void lo6rs::scripting::CSession::setBitfield(CObjectToken token, std::string_view property, std::string_view member, const CValue &next) const
 ```
 
-Source: [`include/lo6rs/scripting/session.hpp:300`](../../include/lo6rs/scripting/session.hpp#L300)
+Source: [`include/lo6rs/scripting/session.hpp:311`](../../include/lo6rs/scripting/session.hpp#L311)
 
 <a name="classlo6rs_1_1scripting_1_1_c_session_1ae2a5acb43e38390f5818152ae3fc6c11"></a>
 
@@ -322,7 +322,7 @@ Source: [`include/lo6rs/scripting/session.hpp:300`](../../include/lo6rs/scriptin
 CValue lo6rs::scripting::CSession::invoke(CObjectToken t, std::string_view n, const std::vector< CValue > &args) const
 ```
 
-Source: [`include/lo6rs/scripting/session.hpp:308`](../../include/lo6rs/scripting/session.hpp#L308)
+Source: [`include/lo6rs/scripting/session.hpp:319`](../../include/lo6rs/scripting/session.hpp#L319)
 
 <a name="classlo6rs_1_1scripting_1_1_c_session_1a33b9b4b9e9a287f22d3934a31cd8d676"></a>
 

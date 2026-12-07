@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/configured_stream.hpp:252`](../../include/lo6rs/configured_stream.hpp#L252)
+Source: [`include/lo6rs/configured_stream.hpp:284`](../../include/lo6rs/configured_stream.hpp#L284)
 
 Dispatch a common document API to its selected compiled physical profile.
 Does not change the native configured format inventory or infer a grammar from input.
@@ -21,7 +21,7 @@ Does not change the native configured format inventory or infer a grammar from i
 lo6rs::serialization::CCompiledDocumentFormat::CCompiledDocumentFormat(CDocumentConfiguration c)
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:268`](../../include/lo6rs/configured_stream.hpp#L268)
+Source: [`include/lo6rs/configured_stream.hpp:300`](../../include/lo6rs/configured_stream.hpp#L300)
 
 <a name="classlo6rs_1_1serialization_1_1_c_compiled_document_format_1ac79907c1fcd2769eaa88a834c69f023c"></a>
 
@@ -31,7 +31,7 @@ Source: [`include/lo6rs/configured_stream.hpp:268`](../../include/lo6rs/configur
 CDocumentConfiguration lo6rs::serialization::CCompiledDocumentFormat::configuration() const
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:269`](../../include/lo6rs/configured_stream.hpp#L269)
+Source: [`include/lo6rs/configured_stream.hpp:301`](../../include/lo6rs/configured_stream.hpp#L301)
 
 <a name="classlo6rs_1_1serialization_1_1_c_compiled_document_format_1a5d706c3d013662327d5b77c818079a34"></a>
 
@@ -41,7 +41,7 @@ Source: [`include/lo6rs/configured_stream.hpp:269`](../../include/lo6rs/configur
 void lo6rs::serialization::CCompiledDocumentFormat::writeGraph(std::ostream &out, const CObject &root, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:273`](../../include/lo6rs/configured_stream.hpp#L273)
+Source: [`include/lo6rs/configured_stream.hpp:305`](../../include/lo6rs/configured_stream.hpp#L305)
 
 <a name="classlo6rs_1_1serialization_1_1_c_compiled_document_format_1a25c90f849256045d22b3d19cbe14ad62"></a>
 
@@ -51,7 +51,47 @@ Source: [`include/lo6rs/configured_stream.hpp:273`](../../include/lo6rs/configur
 void lo6rs::serialization::CCompiledDocumentFormat::writeGraph(std::ostream &out, const CObjectGraph &graph, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:276`](../../include/lo6rs/configured_stream.hpp#L276)
+Source: [`include/lo6rs/configured_stream.hpp:308`](../../include/lo6rs/configured_stream.hpp#L308)
+
+<a name="classlo6rs_1_1serialization_1_1_c_compiled_document_format_1a44c3b832a34b669cf6005e9451922abd"></a>
+
+### readGraph
+
+```cpp
+CObjectGraph lo6rs::serialization::CCompiledDocumentFormat::readGraph(std::istream &in, const CContext &c={}) const
+```
+
+Source: [`include/lo6rs/configured_stream.hpp:311`](../../include/lo6rs/configured_stream.hpp#L311)
+
+<a name="classlo6rs_1_1serialization_1_1_c_compiled_document_format_1a3fbcbe9a0d232a682f0b4c34ac70a3b6"></a>
+
+### readTree
+
+```cpp
+std::shared_ptr< CObject > lo6rs::serialization::CCompiledDocumentFormat::readTree(std::istream &in, const CContext &c={}, const CClassInfo &expected=CObject::staticClassInfo()) const
+```
+
+Source: [`include/lo6rs/configured_stream.hpp:315`](../../include/lo6rs/configured_stream.hpp#L315)
+
+<a name="classlo6rs_1_1serialization_1_1_c_compiled_document_format_1a72c86420acb6207ccefbce55ee3a3ce3"></a>
+
+### readTreeSection
+
+```cpp
+memory::Vector< std::shared_ptr< CObject > > lo6rs::serialization::CCompiledDocumentFormat::readTreeSection(std::istream &in, std::size_t size, const CContext &c={}, const CClassInfo &expected=CObject::staticClassInfo()) const
+```
+
+Source: [`include/lo6rs/configured_stream.hpp:320`](../../include/lo6rs/configured_stream.hpp#L320)
+
+<a name="classlo6rs_1_1serialization_1_1_c_compiled_document_format_1ad59068f6fff2f3384264e854eee5c710"></a>
+
+### readObject
+
+```cpp
+void lo6rs::serialization::CCompiledDocumentFormat::readObject(std::istream &in, std::size_t size, CObject &object, const CContext &c={}) const
+```
+
+Source: [`include/lo6rs/configured_stream.hpp:325`](../../include/lo6rs/configured_stream.hpp#L325)
 
 <a name="classlo6rs_1_1serialization_1_1_c_compiled_document_format_1a6f9b62a1f5928bdbb8e832166e09f9f0"></a>
 
@@ -61,7 +101,7 @@ Source: [`include/lo6rs/configured_stream.hpp:276`](../../include/lo6rs/configur
 CObjectGraph lo6rs::serialization::CCompiledDocumentFormat::readGraphStrict(std::istream &in, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:279`](../../include/lo6rs/configured_stream.hpp#L279)
+Source: [`include/lo6rs/configured_stream.hpp:329`](../../include/lo6rs/configured_stream.hpp#L329)
 
 <a name="classlo6rs_1_1serialization_1_1_c_compiled_document_format_1a5503f62567f76a69e33dcd77c16c6b32"></a>
 
@@ -71,7 +111,7 @@ Source: [`include/lo6rs/configured_stream.hpp:279`](../../include/lo6rs/configur
 void lo6rs::serialization::CCompiledDocumentFormat::writeTree(std::ostream &out, const CObject &root, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:282`](../../include/lo6rs/configured_stream.hpp#L282)
+Source: [`include/lo6rs/configured_stream.hpp:332`](../../include/lo6rs/configured_stream.hpp#L332)
 
 <a name="classlo6rs_1_1serialization_1_1_c_compiled_document_format_1ae9922c9894efd080dffc4f4eb5d858b5"></a>
 
@@ -81,7 +121,7 @@ Source: [`include/lo6rs/configured_stream.hpp:282`](../../include/lo6rs/configur
 std::shared_ptr< CObject > lo6rs::serialization::CCompiledDocumentFormat::readTreeStrict(std::istream &in, const CContext &c={}, const CClassInfo &expected=CObject::staticClassInfo()) const
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:286`](../../include/lo6rs/configured_stream.hpp#L286)
+Source: [`include/lo6rs/configured_stream.hpp:336`](../../include/lo6rs/configured_stream.hpp#L336)
 
 <a name="classlo6rs_1_1serialization_1_1_c_compiled_document_format_1a85d9e55bd477c612eb4840318272d5fb"></a>
 
@@ -92,7 +132,7 @@ template <class... Bases>
 CObjectGraph lo6rs::serialization::CCompiledDocumentFormat::readGraphPermissive(std::istream &in, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:291`](../../include/lo6rs/configured_stream.hpp#L291)
+Source: [`include/lo6rs/configured_stream.hpp:341`](../../include/lo6rs/configured_stream.hpp#L341)
 
 <a name="classlo6rs_1_1serialization_1_1_c_compiled_document_format_1aec1b3546bdffc25938e28b7d99232cd0"></a>
 
@@ -103,7 +143,7 @@ template <class... Bases>
 std::shared_ptr< CObject > lo6rs::serialization::CCompiledDocumentFormat::readTreePermissive(std::istream &in, const CContext &c={}, const CClassInfo &expected=CObject::staticClassInfo()) const
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:299`](../../include/lo6rs/configured_stream.hpp#L299)
+Source: [`include/lo6rs/configured_stream.hpp:349`](../../include/lo6rs/configured_stream.hpp#L349)
 
 <a name="classlo6rs_1_1serialization_1_1_c_compiled_document_format_1acb23d98c8eff6ebc9b1e254dabcca366"></a>
 
@@ -113,7 +153,7 @@ Source: [`include/lo6rs/configured_stream.hpp:299`](../../include/lo6rs/configur
 std::string lo6rs::serialization::CCompiledDocumentFormat::encodeTreeSection(std::span< const CObject *const > roots, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:306`](../../include/lo6rs/configured_stream.hpp#L306)
+Source: [`include/lo6rs/configured_stream.hpp:356`](../../include/lo6rs/configured_stream.hpp#L356)
 
 <a name="classlo6rs_1_1serialization_1_1_c_compiled_document_format_1ade457463dbb022b3977c465e9952772e"></a>
 
@@ -123,7 +163,7 @@ Source: [`include/lo6rs/configured_stream.hpp:306`](../../include/lo6rs/configur
 memory::Vector< std::shared_ptr< CObject > > lo6rs::serialization::CCompiledDocumentFormat::readTreeSectionStrict(std::istream &in, std::size_t size, const CContext &c={}, const CClassInfo &expected=CObject::staticClassInfo()) const
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:311`](../../include/lo6rs/configured_stream.hpp#L311)
+Source: [`include/lo6rs/configured_stream.hpp:361`](../../include/lo6rs/configured_stream.hpp#L361)
 
 <a name="classlo6rs_1_1serialization_1_1_c_compiled_document_format_1a9d402269df5be09399e928ee49332314"></a>
 
@@ -134,7 +174,7 @@ template <class... Bases>
 memory::Vector< std::shared_ptr< CObject > > lo6rs::serialization::CCompiledDocumentFormat::readTreeSectionPermissive(std::istream &in, std::size_t size, const CContext &c={}, const CClassInfo &expected=CObject::staticClassInfo()) const
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:318`](../../include/lo6rs/configured_stream.hpp#L318)
+Source: [`include/lo6rs/configured_stream.hpp:368`](../../include/lo6rs/configured_stream.hpp#L368)
 
 <a name="classlo6rs_1_1serialization_1_1_c_compiled_document_format_1af3209328f1bb090904963511835c7190"></a>
 
@@ -144,7 +184,7 @@ Source: [`include/lo6rs/configured_stream.hpp:318`](../../include/lo6rs/configur
 std::string lo6rs::serialization::CCompiledDocumentFormat::encodeObject(const CObject &object, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:326`](../../include/lo6rs/configured_stream.hpp#L326)
+Source: [`include/lo6rs/configured_stream.hpp:376`](../../include/lo6rs/configured_stream.hpp#L376)
 
 <a name="classlo6rs_1_1serialization_1_1_c_compiled_document_format_1a0d5502ba331267d3885c4a091cc8036f"></a>
 
@@ -154,7 +194,7 @@ Source: [`include/lo6rs/configured_stream.hpp:326`](../../include/lo6rs/configur
 void lo6rs::serialization::CCompiledDocumentFormat::readObjectStrict(std::istream &in, std::size_t size, CObject &object, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:329`](../../include/lo6rs/configured_stream.hpp#L329)
+Source: [`include/lo6rs/configured_stream.hpp:379`](../../include/lo6rs/configured_stream.hpp#L379)
 
 <a name="classlo6rs_1_1serialization_1_1_c_compiled_document_format_1a5a1a69291a9b8306852e554b8dc6e81c"></a>
 
@@ -165,4 +205,4 @@ template <class... Bases>
 void lo6rs::serialization::CCompiledDocumentFormat::readObjectPermissive(std::istream &in, std::size_t size, CObject &object, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:334`](../../include/lo6rs/configured_stream.hpp#L334)
+Source: [`include/lo6rs/configured_stream.hpp:384`](../../include/lo6rs/configured_stream.hpp#L384)

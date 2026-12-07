@@ -7,7 +7,8 @@
 namespace lo6rs {
 /// A persistent ordinary list reference, written by name rather than local index.
 template <class T, class Tag, class Index = CListIndex<Tag>>
-class CListItemType final : public CCapabilityType<CListItemType<T, Tag, Index>, CNativeType<Index>> {
+class CListItemType final
+    : public CCapabilityType<CListItemType<T, Tag, Index>, CNativeType<Index>> {
     using List = CList<T, Tag>;
     List& (*m_pAccessor)();
     bool m_bNullable;
@@ -98,7 +99,8 @@ public:
         validate(p_ptr);
         auto index = *static_cast<const Index*>(p_ptr);
         if (c.m_pAssetContext && !index.isNull() && &listFor(index) != capTargetList(c))
-            throw serialization::CError("named list reference belongs to a different asset catalog");
+            throw serialization::CError(
+                "named list reference belongs to a different asset catalog");
         std::string name;
         if (!index.isNull()) {
             auto& n = listFor(index).itemName(index.value());
@@ -133,7 +135,7 @@ TypedType<CListIndex<Tag>> list_item_type(CList<T, Tag>& (*accessor_ptr)(),
 }
 template <class T, class Tag>
 TypedType<CContextListIndex<Tag>> contextual_list_item_type(CList<T, Tag>& (*accessor_ptr)(),
-                                                             bool nullable_bool = true) {
+                                                            bool nullable_bool = true) {
     return make_type<CListItemType<T, Tag, CContextListIndex<Tag>>>(accessor_ptr, nullable_bool);
 }
 } // namespace lo6rs

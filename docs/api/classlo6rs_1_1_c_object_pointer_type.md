@@ -16,7 +16,7 @@ class lo6rs::CObjectPointerType
 
 ## Related declarations
 
-- Base class: [`lo6rs::CNativeType< T * >`](classlo6rs_1_1_c_native_type.md)
+- Base class: [`lo6rs::CCapabilityType< CObjectPointerType< T >, CNativeType< T * > >`](classlo6rs_1_1_c_capability_type.md)
 
 ## Members
 
@@ -30,12 +30,12 @@ lo6rs::CObjectPointerType< T >::CObjectPointerType(bool nullable_bool)
 
 Source: [`include/lo6rs/reflection/object_references.hpp:17`](../../include/lo6rs/reflection/object_references.hpp#L17)
 
-<a name="classlo6rs_1_1_c_object_pointer_type_1ac959cf5cd1d923d8ce8aa8183ef2324d"></a>
+<a name="classlo6rs_1_1_c_object_pointer_type_1ae1a82e1be190af05738f6286dd5d9bdc"></a>
 
-### objectReferenceKind
+### capObjectReferenceKind
 
 ```cpp
-ObjectReferenceKind lo6rs::CObjectPointerType< T >::objectReferenceKind() const noexcept override
+ObjectReferenceKind lo6rs::CObjectPointerType< T >::capObjectReferenceKind() const noexcept
 ```
 
 Source: [`include/lo6rs/reflection/object_references.hpp:18`](../../include/lo6rs/reflection/object_references.hpp#L18)
@@ -50,72 +50,72 @@ TypeKind lo6rs::CObjectPointerType< T >::kind() const noexcept override
 
 Source: [`include/lo6rs/reflection/object_references.hpp:21`](../../include/lo6rs/reflection/object_references.hpp#L21)
 
-<a name="classlo6rs_1_1_c_object_pointer_type_1a6574a677df2ce40f57ca464ae65b85f5"></a>
+<a name="classlo6rs_1_1_c_object_pointer_type_1a7c00780b7a887149c7f72e6e42074a75"></a>
 
-### classAccessor
+### capClassAccessor
 
 ```cpp
-ClassAccessor lo6rs::CObjectPointerType< T >::classAccessor() const noexcept override
+ClassAccessor lo6rs::CObjectPointerType< T >::capClassAccessor() const noexcept
 ```
 
 Source: [`include/lo6rs/reflection/object_references.hpp:24`](../../include/lo6rs/reflection/object_references.hpp#L24)
 
-<a name="classlo6rs_1_1_c_object_pointer_type_1a6ce48b56b5192e0c678b1b3f7c9156aa"></a>
+<a name="classlo6rs_1_1_c_object_pointer_type_1af4cb9b4a43ecc9ac201725121d7fb839"></a>
 
-### nullable
+### capNullable
 
 ```cpp
-bool lo6rs::CObjectPointerType< T >::nullable() const noexcept override
+bool lo6rs::CObjectPointerType< T >::capNullable() const noexcept
 ```
 
 Source: [`include/lo6rs/reflection/object_references.hpp:27`](../../include/lo6rs/reflection/object_references.hpp#L27)
 
-<a name="classlo6rs_1_1_c_object_pointer_type_1a404f2295c0e1586e1d224d984748c217"></a>
+<a name="classlo6rs_1_1_c_object_pointer_type_1ac2a0925aaca227c5d024ebf40e88bc40"></a>
 
-### dereference
+### capDereference
 
 ```cpp
-const void * lo6rs::CObjectPointerType< T >::dereference(const void *p_ptr) const override
+const void * lo6rs::CObjectPointerType< T >::capDereference(const void *p_ptr) const
 ```
 
 Source: [`include/lo6rs/reflection/object_references.hpp:30`](../../include/lo6rs/reflection/object_references.hpp#L30)
 
-<a name="classlo6rs_1_1_c_object_pointer_type_1a6a26e64408fe30d17c9c8e197925356e"></a>
+<a name="classlo6rs_1_1_c_object_pointer_type_1a26f6b78546055cd1ee5077652a0e29e0"></a>
 
-### objectTarget
+### capObjectTarget
 
 ```cpp
-const CObject * lo6rs::CObjectPointerType< T >::objectTarget(const void *p_ptr) const override
+const CObject * lo6rs::CObjectPointerType< T >::capObjectTarget(const void *p_ptr) const
 ```
 
 Source: [`include/lo6rs/reflection/object_references.hpp:33`](../../include/lo6rs/reflection/object_references.hpp#L33)
 
-<a name="classlo6rs_1_1_c_object_pointer_type_1a348697398524badbc3e351c81b51e4d8"></a>
+<a name="classlo6rs_1_1_c_object_pointer_type_1a0f5bf53a9c04d02b1f6c0de6b92d3b48"></a>
 
-### objectFromValue
+### capObjectFromValue
 
 ```cpp
-const CObject * lo6rs::CObjectPointerType< T >::objectFromValue(const memory::any &a) const override
+const CObject * lo6rs::CObjectPointerType< T >::capObjectFromValue(const memory::any &a) const
 ```
 
 Source: [`include/lo6rs/reflection/object_references.hpp:36`](../../include/lo6rs/reflection/object_references.hpp#L36)
 
-<a name="classlo6rs_1_1_c_object_pointer_type_1a0dad35ead303b0a7fe88c1034f8d83ac"></a>
+<a name="classlo6rs_1_1_c_object_pointer_type_1ae34b7ef1186d36ec921feee66dfcff30"></a>
 
-### pointeeConst
+### capPointeeConst
 
 ```cpp
-bool lo6rs::CObjectPointerType< T >::pointeeConst() const noexcept override
+bool lo6rs::CObjectPointerType< T >::capPointeeConst() const noexcept
 ```
 
 Source: [`include/lo6rs/reflection/object_references.hpp:39`](../../include/lo6rs/reflection/object_references.hpp#L39)
 
-<a name="classlo6rs_1_1_c_object_pointer_type_1a77074f449bb74da1292b296872734ae6"></a>
+<a name="classlo6rs_1_1_c_object_pointer_type_1a50bd5c253bf593ec1b6ae62dc42719d8"></a>
 
-### objectValue
+### capObjectValue
 
 ```cpp
-memory::any lo6rs::CObjectPointerType< T >::objectValue(const CObject *obj_ptr, bool read_only_bool=false) const override
+memory::any lo6rs::CObjectPointerType< T >::capObjectValue(const CObject *obj_ptr, bool read_only_bool=false) const
 ```
 
 Source: [`include/lo6rs/reflection/object_references.hpp:42`](../../include/lo6rs/reflection/object_references.hpp#L42)

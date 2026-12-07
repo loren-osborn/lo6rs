@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/localization.hpp:187`](../../include/lo6rs/localization.hpp#L187)
+Source: [`include/lo6rs/localization.hpp:215`](../../include/lo6rs/localization.hpp#L215)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/localization.hpp:187`](../../include/lo6rs/localization.
 bool lo6rs::localization::detail::CSuppressExtraction::m_bBefore = g_bSuppressCollection
 ```
 
-Source: [`include/lo6rs/localization.hpp:188`](../../include/lo6rs/localization.hpp#L188)
+Source: [`include/lo6rs/localization.hpp:216`](../../include/lo6rs/localization.hpp#L216)
 
 <a name="structlo6rs_1_1localization_1_1detail_1_1_c_suppress_extraction_1a81f5d13f714844fb6bee889d49e34435"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/localization.hpp:188`](../../include/lo6rs/localization.
 lo6rs::localization::detail::CSuppressExtraction::CSuppressExtraction()
 ```
 
-Source: [`include/lo6rs/localization.hpp:189`](../../include/lo6rs/localization.hpp#L189)
+Source: [`include/lo6rs/localization.hpp:217`](../../include/lo6rs/localization.hpp#L217)
 
 <a name="structlo6rs_1_1localization_1_1detail_1_1_c_suppress_extraction_1a1cb375b130faee5e66a591872a35e684"></a>
 
@@ -39,4 +39,4 @@ Source: [`include/lo6rs/localization.hpp:189`](../../include/lo6rs/localization.
 lo6rs::localization::detail::CSuppressExtraction::~CSuppressExtraction()
 ```
 
-Source: [`include/lo6rs/localization.hpp:192`](../../include/lo6rs/localization.hpp#L192)
+Source: [`include/lo6rs/localization.hpp:220`](../../include/lo6rs/localization.hpp#L220)

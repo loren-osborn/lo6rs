@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/unknown_definitions.hpp:40`](../../include/lo6rs/unknown_definitions.hpp#L40)
+Source: [`include/lo6rs/unknown_definitions.hpp:41`](../../include/lo6rs/unknown_definitions.hpp#L41)
 
 Read-scoped property evidence, not an authoritative reflected definition.
 
@@ -20,7 +20,7 @@ Read-scoped property evidence, not an authoritative reflected definition.
 memory::String lo6rs::CUnknownProperty::m_name
 ```
 
-Source: [`include/lo6rs/unknown_definitions.hpp:41`](../../include/lo6rs/unknown_definitions.hpp#L41)
+Source: [`include/lo6rs/unknown_definitions.hpp:42`](../../include/lo6rs/unknown_definitions.hpp#L42)
 
 <a name="structlo6rs_1_1_c_unknown_property_1ace9ea85bdebf076ede2c53253195353e"></a>
 
@@ -30,7 +30,7 @@ Source: [`include/lo6rs/unknown_definitions.hpp:41`](../../include/lo6rs/unknown
 std::size_t lo6rs::CUnknownProperty::m_observedInstances = 0
 ```
 
-Source: [`include/lo6rs/unknown_definitions.hpp:42`](../../include/lo6rs/unknown_definitions.hpp#L42)
+Source: [`include/lo6rs/unknown_definitions.hpp:43`](../../include/lo6rs/unknown_definitions.hpp#L43)
 
 <a name="structlo6rs_1_1_c_unknown_property_1a624727e5363d113f5df2a9cfbeeda576"></a>
 
@@ -40,7 +40,7 @@ Source: [`include/lo6rs/unknown_definitions.hpp:42`](../../include/lo6rs/unknown
 memory::Vector<memory::String> lo6rs::CUnknownProperty::m_missingRequiredMetadata
 ```
 
-Source: [`include/lo6rs/unknown_definitions.hpp:43`](../../include/lo6rs/unknown_definitions.hpp#L43)
+Source: [`include/lo6rs/unknown_definitions.hpp:44`](../../include/lo6rs/unknown_definitions.hpp#L44)
 
 <a name="structlo6rs_1_1_c_unknown_property_1af7c69f928a94dbf3508ccc6afecd6ddb"></a>
 
@@ -50,7 +50,7 @@ Source: [`include/lo6rs/unknown_definitions.hpp:43`](../../include/lo6rs/unknown
 std::shared_ptr<const CType> lo6rs::CUnknownProperty::m_pSuggestedType
 ```
 
-Source: [`include/lo6rs/unknown_definitions.hpp:45`](../../include/lo6rs/unknown_definitions.hpp#L45)
+Source: [`include/lo6rs/unknown_definitions.hpp:46`](../../include/lo6rs/unknown_definitions.hpp#L46)
 
 <a name="structlo6rs_1_1_c_unknown_property_1a809ace0e2c510fecc4ca5e69a470633e"></a>
 
@@ -60,7 +60,37 @@ Source: [`include/lo6rs/unknown_definitions.hpp:45`](../../include/lo6rs/unknown
 RecoveredMetadata lo6rs::CUnknownProperty::m_metadata {}
 ```
 
-Source: [`include/lo6rs/unknown_definitions.hpp:46`](../../include/lo6rs/unknown_definitions.hpp#L46)
+Source: [`include/lo6rs/unknown_definitions.hpp:47`](../../include/lo6rs/unknown_definitions.hpp#L47)
+
+<a name="structlo6rs_1_1_c_unknown_property_1a78dd56f2795a5414acf5f5c72582fa90"></a>
+
+### m\_pOverriddenNative
+
+```cpp
+const CProperty* lo6rs::CUnknownProperty::m_pOverriddenNative = nullptr
+```
+
+Source: [`include/lo6rs/unknown_definitions.hpp:50`](../../include/lo6rs/unknown_definitions.hpp#L50)
+
+<a name="structlo6rs_1_1_c_unknown_property_1ae2044c0ab12376834b6ec158f4bc1930"></a>
+
+### m\_alternateTypes
+
+```cpp
+memory::Vector<std::shared_ptr<const CType> > lo6rs::CUnknownProperty::m_alternateTypes {}
+```
+
+Source: [`include/lo6rs/unknown_definitions.hpp:51`](../../include/lo6rs/unknown_definitions.hpp#L51)
+
+<a name="structlo6rs_1_1_c_unknown_property_1a7b3b78a8ef5a9c458d0fa5ce1e66ff21"></a>
+
+### m\_bOpaqueObserved
+
+```cpp
+bool lo6rs::CUnknownProperty::m_bOpaqueObserved = false
+```
+
+Source: [`include/lo6rs/unknown_definitions.hpp:52`](../../include/lo6rs/unknown_definitions.hpp#L52)
 
 <a name="structlo6rs_1_1_c_unknown_property_1aa3ef4cfd5ebd772d2d344aad2a406bdc"></a>
 
@@ -70,4 +100,4 @@ Source: [`include/lo6rs/unknown_definitions.hpp:46`](../../include/lo6rs/unknown
 const CMetadataValue * lo6rs::CUnknownProperty::findMetadata(std::string_view key) const noexcept
 ```
 
-Source: [`include/lo6rs/unknown_definitions.hpp:47`](../../include/lo6rs/unknown_definitions.hpp#L47)
+Source: [`include/lo6rs/unknown_definitions.hpp:53`](../../include/lo6rs/unknown_definitions.hpp#L53)

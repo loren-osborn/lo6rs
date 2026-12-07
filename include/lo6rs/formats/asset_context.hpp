@@ -17,7 +17,7 @@ struct CContext;
 namespace detail {
 class CAssetReadScope;
 class CAssetClassBatch;
-}
+} // namespace detail
 /// A reusable asset environment. Native descriptors are never mutated.
 /// Reads stage their changes until the enclosing document succeeds. Single-threaded.
 class CAssetContext {
@@ -32,7 +32,8 @@ class CAssetContext {
         std::size_t m_observationCost = 0;
         detail::CCatalogBindings m_catalogs;
         using AlternateTypes = memory::Vector<std::shared_ptr<const CType>>;
-        memory::Map<const CClassInfo*, memory::Map<const CProperty*, AlternateTypes>> m_overrideTypes;
+        memory::Map<const CClassInfo*, memory::Map<const CProperty*, AlternateTypes>>
+            m_overrideTypes;
     };
     CompatibilityMode m_ceiling;
     std::size_t m_maxObservations;
@@ -52,7 +53,7 @@ class CAssetContext {
     static void selectProfile(CState&, const CClassInfo&, CCompatibilityProfile);
     static void selectProfile(CState&, const CClassInfo&, std::string);
     static const CClassInfo& addClass(CState&, std::unique_ptr<CClassInfo>,
-        std::function<std::unique_ptr<CObject>(const CClassInfo&)>);
+                                      std::function<std::unique_ptr<CObject>(const CClassInfo&)>);
     static bool visible(const CState&, const CClassInfo&);
     static void allowOverride(CState&, const CClassInfo&, std::string_view,
                               std::shared_ptr<const CType>);
@@ -74,8 +75,12 @@ public:
     }
     CAssetContext(const CAssetContext&) = delete;
     CAssetContext& operator=(const CAssetContext&) = delete;
-    CompatibilityMode mode() const noexcept { return m_pState->m_mode; }
-    CompatibilityMode ceiling() const noexcept { return m_ceiling; }
+    CompatibilityMode mode() const noexcept {
+        return m_pState->m_mode;
+    }
+    CompatibilityMode ceiling() const noexcept {
+        return m_ceiling;
+    }
     void transitionTo(CompatibilityMode mode) {
         requireIdle();
         requireMutable();
@@ -92,7 +97,7 @@ public:
     /// Publish a runtime definition in this environment only. The descriptor
     /// and its parent remain alive while any constructed instance needs them.
     const CClassInfo& addClass(std::unique_ptr<CClassInfo>,
-        std::function<std::unique_ptr<CObject>(const CClassInfo&)>);
+                               std::function<std::unique_ptr<CObject>(const CClassInfo&)>);
     /// Bind a concrete, owned catalog (including its tag) to this environment.
     /// Bindings are fixed; a different source uses a different context.
     template <class List> void bindCatalog(std::shared_ptr<List> list_ptr) {
@@ -105,8 +110,7 @@ public:
     }
     /// Add a trusted, value-only alternate descriptor for one property of
     /// one class in this permissive environment. Order is significant.
-    void allowPropertyOverride(const CClassInfo&, std::string_view,
-                               std::shared_ptr<const CType>);
+    void allowPropertyOverride(const CClassInfo&, std::string_view, std::shared_ptr<const CType>);
     /// Create a non-learning compatibility snapshot. Definitions remain shared
     /// and immutable; future observations in this bubble do not change it.
     std::shared_ptr<CAssetContext> freeze() const {
@@ -117,9 +121,15 @@ public:
         frozen_ptr->m_bFrozen = true;
         return frozen_ptr;
     }
-    bool frozen() const noexcept { return m_bFrozen; }
-    const auto& classes() const noexcept { return m_pState->m_classes; }
-    const auto& observations() const noexcept { return m_pState->m_observations; }
+    bool frozen() const noexcept {
+        return m_bFrozen;
+    }
+    const auto& classes() const noexcept {
+        return m_pState->m_classes;
+    }
+    const auto& observations() const noexcept {
+        return m_pState->m_observations;
+    }
 };
 } // namespace serialization
 } // namespace lo6rs

@@ -40,7 +40,7 @@ Source: [`include/lo6rs/reflection/object_view.hpp:16`](../../include/lo6rs/refl
 lo6rs::CObjectView::CObjectView(const CObject &obj)
 ```
 
-Source: [`include/lo6rs/reflection/object_view.hpp:17`](../../include/lo6rs/reflection/object_view.hpp#L17)
+Source: [`include/lo6rs/reflection/object_view.hpp:18`](../../include/lo6rs/reflection/object_view.hpp#L18)
 
 <a name="classlo6rs_1_1_c_object_view_1af31d4bf6e4a8ebf8b0a7f6c020b222e3"></a>
 
@@ -50,7 +50,7 @@ Source: [`include/lo6rs/reflection/object_view.hpp:17`](../../include/lo6rs/refl
 std::weak_ptr< const void > lo6rs::CObjectView::lifetimeToken() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/object_view.hpp:20`](../../include/lo6rs/reflection/object_view.hpp#L20)
+Source: [`include/lo6rs/reflection/object_view.hpp:21`](../../include/lo6rs/reflection/object_view.hpp#L21)
 
 Non-owning sentinel for an external lifetime-checked handle registry.
 
@@ -62,7 +62,7 @@ Non-owning sentinel for an external lifetime-checked handle registry.
 bool lo6rs::CObjectView::alive() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/object_view.hpp:23`](../../include/lo6rs/reflection/object_view.hpp#L23)
+Source: [`include/lo6rs/reflection/object_view.hpp:24`](../../include/lo6rs/reflection/object_view.hpp#L24)
 
 <a name="classlo6rs_1_1_c_object_view_1a6646254b02e81fcc396717f785901de9"></a>
 
@@ -72,7 +72,7 @@ Source: [`include/lo6rs/reflection/object_view.hpp:23`](../../include/lo6rs/refl
 const CObject * lo6rs::CObjectView::identity() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/object_view.hpp:26`](../../include/lo6rs/reflection/object_view.hpp#L26)
+Source: [`include/lo6rs/reflection/object_view.hpp:27`](../../include/lo6rs/reflection/object_view.hpp#L27)
 
 <a name="classlo6rs_1_1_c_object_view_1ac5663ff071bce4222935ddae7a78cbc8"></a>
 
@@ -82,7 +82,7 @@ Source: [`include/lo6rs/reflection/object_view.hpp:26`](../../include/lo6rs/refl
 bool lo6rs::CObjectView::readOnly() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/object_view.hpp:29`](../../include/lo6rs/reflection/object_view.hpp#L29)
+Source: [`include/lo6rs/reflection/object_view.hpp:30`](../../include/lo6rs/reflection/object_view.hpp#L30)
 
 <a name="classlo6rs_1_1_c_object_view_1a0245660b434dcbbcfc7c2433348a29ea"></a>
 
@@ -92,7 +92,7 @@ Source: [`include/lo6rs/reflection/object_view.hpp:29`](../../include/lo6rs/refl
 const CObject & lo6rs::CObjectView::read() const
 ```
 
-Source: [`include/lo6rs/reflection/object_view.hpp:32`](../../include/lo6rs/reflection/object_view.hpp#L32)
+Source: [`include/lo6rs/reflection/object_view.hpp:33`](../../include/lo6rs/reflection/object_view.hpp#L33)
 
 <a name="classlo6rs_1_1_c_object_view_1aff0ce672b9f2cecaa2ddd59757134abe"></a>
 
@@ -102,4 +102,4 @@ Source: [`include/lo6rs/reflection/object_view.hpp:32`](../../include/lo6rs/refl
 CObject & lo6rs::CObjectView::get() const
 ```
 
-Source: [`include/lo6rs/reflection/object_view.hpp:37`](../../include/lo6rs/reflection/object_view.hpp#L37)
+Source: [`include/lo6rs/reflection/object_view.hpp:38`](../../include/lo6rs/reflection/object_view.hpp#L38)

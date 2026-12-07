@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/formats/context.hpp:12`](../../include/lo6rs/formats/context.hpp#L12)
+Source: [`include/lo6rs/formats/context.hpp:13`](../../include/lo6rs/formats/context.hpp#L13)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/formats/context.hpp:12`](../../include/lo6rs/formats/con
 char lo6rs::serialization::CTextSyntax::m_objectOpen = '{'
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:13`](../../include/lo6rs/formats/context.hpp#L13)
+Source: [`include/lo6rs/formats/context.hpp:14`](../../include/lo6rs/formats/context.hpp#L14)
 
 <a name="structlo6rs_1_1serialization_1_1_c_text_syntax_1a5bc3214bcc56b76d42ff73047e5adcb4"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/formats/context.hpp:13`](../../include/lo6rs/formats/con
 char lo6rs::serialization::CTextSyntax::m_objectClose = '}'
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:13`](../../include/lo6rs/formats/context.hpp#L13)
+Source: [`include/lo6rs/formats/context.hpp:14`](../../include/lo6rs/formats/context.hpp#L14)
 
 <a name="structlo6rs_1_1serialization_1_1_c_text_syntax_1a81af892eedcc0e8561a70c9644d4d226"></a>
 
@@ -39,7 +39,7 @@ Source: [`include/lo6rs/formats/context.hpp:13`](../../include/lo6rs/formats/con
 char lo6rs::serialization::CTextSyntax::m_collectionOpen = '['
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:14`](../../include/lo6rs/formats/context.hpp#L14)
+Source: [`include/lo6rs/formats/context.hpp:15`](../../include/lo6rs/formats/context.hpp#L15)
 
 <a name="structlo6rs_1_1serialization_1_1_c_text_syntax_1ade047d566adc1d405362fb6e1436e890"></a>
 
@@ -49,7 +49,7 @@ Source: [`include/lo6rs/formats/context.hpp:14`](../../include/lo6rs/formats/con
 char lo6rs::serialization::CTextSyntax::m_collectionClose = ']'
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:14`](../../include/lo6rs/formats/context.hpp#L14)
+Source: [`include/lo6rs/formats/context.hpp:15`](../../include/lo6rs/formats/context.hpp#L15)
 
 <a name="structlo6rs_1_1serialization_1_1_c_text_syntax_1a53494058d35f8b625a0949e1f8fe25a8"></a>
 
@@ -59,7 +59,7 @@ Source: [`include/lo6rs/formats/context.hpp:14`](../../include/lo6rs/formats/con
 char lo6rs::serialization::CTextSyntax::m_assignment = '='
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:15`](../../include/lo6rs/formats/context.hpp#L15)
+Source: [`include/lo6rs/formats/context.hpp:16`](../../include/lo6rs/formats/context.hpp#L16)
 
 <a name="structlo6rs_1_1serialization_1_1_c_text_syntax_1a2efbd5ada6b84596edfb5cf720619b29"></a>
 
@@ -69,7 +69,7 @@ Source: [`include/lo6rs/formats/context.hpp:15`](../../include/lo6rs/formats/con
 char lo6rs::serialization::CTextSyntax::m_separator = ';'
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:15`](../../include/lo6rs/formats/context.hpp#L15)
+Source: [`include/lo6rs/formats/context.hpp:16`](../../include/lo6rs/formats/context.hpp#L16)
 
 <a name="structlo6rs_1_1serialization_1_1_c_text_syntax_1ac2d69ad536dfc0411592e2cc09f31d94"></a>
 
@@ -79,7 +79,7 @@ Source: [`include/lo6rs/formats/context.hpp:15`](../../include/lo6rs/formats/con
 std::string lo6rs::serialization::CTextSyntax::m_indentation = "    "
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:16`](../../include/lo6rs/formats/context.hpp#L16)
+Source: [`include/lo6rs/formats/context.hpp:17`](../../include/lo6rs/formats/context.hpp#L17)
 
 <a name="structlo6rs_1_1serialization_1_1_c_text_syntax_1a19db5d039b614c1def22cf3f7b7efa81"></a>
 
@@ -89,7 +89,7 @@ Source: [`include/lo6rs/formats/context.hpp:16`](../../include/lo6rs/formats/con
 bool lo6rs::serialization::CTextSyntax::nativeGrammar() const noexcept
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:17`](../../include/lo6rs/formats/context.hpp#L17)
+Source: [`include/lo6rs/formats/context.hpp:18`](../../include/lo6rs/formats/context.hpp#L18)
 
 <a name="structlo6rs_1_1serialization_1_1_c_text_syntax_1a826e5d88ec702e59c14fc69a6cbc5587"></a>
 
@@ -99,4 +99,4 @@ Source: [`include/lo6rs/formats/context.hpp:17`](../../include/lo6rs/formats/con
 void lo6rs::serialization::CTextSyntax::validate() const
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:21`](../../include/lo6rs/formats/context.hpp#L21)
+Source: [`include/lo6rs/formats/context.hpp:22`](../../include/lo6rs/formats/context.hpp#L22)

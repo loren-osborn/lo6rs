@@ -6,7 +6,7 @@
 
 Kind: namespace
 
-Source: [`include/lo6rs/binary/class_dictionary.hpp:13`](../../include/lo6rs/binary/class_dictionary.hpp#L13)
+Source: [`include/lo6rs/binary/class_dictionary.hpp:14`](../../include/lo6rs/binary/class_dictionary.hpp#L14)
 
 
 ## Related declarations
@@ -264,7 +264,17 @@ Source: [`include/lo6rs/binary/recovery.hpp:23`](../../include/lo6rs/binary/reco
 bool lo6rs::serialization::binary_detail::supports_recovery(const CBinaryConfiguration &f, const CContext &c)
 ```
 
-Source: [`include/lo6rs/binary/recovery.hpp:36`](../../include/lo6rs/binary/recovery.hpp#L36)
+Source: [`include/lo6rs/binary/recovery.hpp:38`](../../include/lo6rs/binary/recovery.hpp#L38)
+
+<a name="namespacelo6rs_1_1serialization_1_1binary__detail_1a3ea96d690d3fe65de26d01625ba8a7bd"></a>
+
+### scalar\_descriptor
+
+```cpp
+TypePtr lo6rs::serialization::binary_detail::scalar_descriptor(const CBinaryTypeLayout &layout)
+```
+
+Source: [`include/lo6rs/binary/scalar_description.hpp:11`](../../include/lo6rs/binary/scalar_description.hpp#L11)
 
 <a name="namespacelo6rs_1_1serialization_1_1binary__detail_1a1897f8e2f663355277f0ace992bda91b"></a>
 
@@ -274,7 +284,7 @@ Source: [`include/lo6rs/binary/recovery.hpp:36`](../../include/lo6rs/binary/reco
 std::string lo6rs::serialization::binary_detail::class_name(const CClassInfo &cls, const CContext &c)
 ```
 
-Source: [`include/lo6rs/binary/type_description.hpp:13`](../../include/lo6rs/binary/type_description.hpp#L13)
+Source: [`include/lo6rs/binary/type_description.hpp:14`](../../include/lo6rs/binary/type_description.hpp#L14)
 
 <a name="namespacelo6rs_1_1serialization_1_1binary__detail_1a478ee36339538501b50307c2e4270469"></a>
 
@@ -284,4 +294,4 @@ Source: [`include/lo6rs/binary/type_description.hpp:13`](../../include/lo6rs/bin
 CBinaryTypeLayout lo6rs::serialization::binary_detail::describe(const CType &t, const CBinaryConfiguration &f, const CContext &c, std::size_t depth)
 ```
 
-Source: [`include/lo6rs/binary/type_description.hpp:16`](../../include/lo6rs/binary/type_description.hpp#L16)
+Source: [`include/lo6rs/binary/type_description.hpp:17`](../../include/lo6rs/binary/type_description.hpp#L17)

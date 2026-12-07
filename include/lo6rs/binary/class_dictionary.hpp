@@ -199,7 +199,8 @@ public:
         if (m_configuration.m_schemas == BinarySchemaSource::EMBEDDED)
             (void)registerClass(cls, c, c.m_maxDepth, recovery_ptr);
     }
-    const CBinaryRecoveredField* recoveredField(const CClassInfo& cls, std::string_view name) const {
+    const CBinaryRecoveredField* recoveredField(const CClassInfo& cls,
+                                                std::string_view name) const {
         if (auto plan = m_recoveryPlans.find(&cls); plan != m_recoveryPlans.end()) {
             auto i = plan->second.find(std::string(name));
             if (i != plan->second.end())
@@ -237,7 +238,8 @@ public:
         auto native = detail::fields(cls, c);
         memory::Vector<std::string> order;
         RecoveryPlan recovery_plan;
-        const bool typed_recovery_bool = recovery_ptr && (writing_recovery_bool || c.acceptsDiscoveredFields());
+        const bool typed_recovery_bool =
+            recovery_ptr && (writing_recovery_bool || c.acceptsDiscoveredFields());
         for (auto p_ptr : stored) {
             auto i = std::find_if(native.begin(), native.end(),
                                   [&](auto& field) { return field.m_name == p_ptr->m_name; });
@@ -253,7 +255,8 @@ public:
                                  p_ptr->m_name);
                 if (typed_recovery_bool)
                     if (auto type_ptr = scalar_descriptor(p_ptr->m_type))
-                        recovery_plan.emplace(p_ptr->m_name, CBinaryRecoveredField{{std::move(type_ptr)}, true});
+                        recovery_plan.emplace(p_ptr->m_name,
+                                              CBinaryRecoveredField{{std::move(type_ptr)}, true});
             } else {
                 auto& type = i->m_pAdapter ? *i->m_pAdapter->m_pType : i->m_pProperty->type();
                 const auto native_layout = describe(type, m_configuration, c, c.m_maxDepth);
@@ -268,7 +271,8 @@ public:
                         throw CError("property override candidate limit exceeded");
                     for (const auto& type_ptr : alternatives) {
                         if (!detail::value_candidate(*type_ptr, c.m_maxDepth))
-                            throw CError("property override candidate depth or value contract exceeded");
+                            throw CError(
+                                "property override candidate depth or value contract exceeded");
                         if (direct_opaque_shape(p_ptr->m_type, c.m_maxDepth) &&
                             describe(*type_ptr, m_configuration, c, c.m_maxDepth) == p_ptr->m_type)
                             recovery.m_types.push_back(type_ptr);
@@ -276,7 +280,9 @@ public:
                     if (scalar_descriptor(native_layout))
                         if (auto source_ptr = scalar_descriptor(p_ptr->m_type))
                             if (std::none_of(recovery.m_types.begin(), recovery.m_types.end(),
-                                             [&](const auto& prior_ptr) { return prior_ptr->equals(*source_ptr); }))
+                                             [&](const auto& prior_ptr) {
+                                                 return prior_ptr->equals(*source_ptr);
+                                             }))
                                 recovery.m_types.push_back(std::move(source_ptr));
                 }
                 if (different_bool && recovery.m_types.empty())

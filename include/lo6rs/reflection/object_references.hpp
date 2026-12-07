@@ -73,7 +73,9 @@ TypedType<T*> object_pointer_type(bool nullable_bool = true) {
 template <class T, bool Weak>
     requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
 class CSmartObjectType final
-    : public CCapabilityType<CSmartObjectType<T, Weak>, CNativeType<std::conditional_t<Weak, std::weak_ptr<T>, std::shared_ptr<T>>>> {
+    : public CCapabilityType<
+          CSmartObjectType<T, Weak>,
+          CNativeType<std::conditional_t<Weak, std::weak_ptr<T>, std::shared_ptr<T>>>> {
     using Base = std::remove_const_t<T>;
     using Storage = std::conditional_t<Weak, std::weak_ptr<T>, std::shared_ptr<T>>;
     bool m_bNullable;
@@ -122,11 +124,13 @@ public:
             throw std::invalid_argument("null or expired smart object reference");
     }
     std::shared_ptr<CObject> capFallbackObject(const memory::any& value) const
-        requires(!Weak && !std::is_const_v<T>) {
+        requires(!Weak && !std::is_const_v<T>)
+    {
         return memory::any_cast<const Storage&>(value);
     }
     memory::any capFallbackFromObject(const std::shared_ptr<CObject>& value) const
-        requires(!Weak && !std::is_const_v<T>) {
+        requires(!Weak && !std::is_const_v<T>)
+    {
         // Preserve the incoming control block, including an aliased null.
         auto typed_ptr = std::dynamic_pointer_cast<T>(value);
         if (value && !typed_ptr)

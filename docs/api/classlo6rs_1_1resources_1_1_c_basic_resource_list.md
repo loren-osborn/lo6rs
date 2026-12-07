@@ -94,12 +94,12 @@ bool lo6rs::resources::CBasicResourceList< T, Tag, Dynamic, Order, Permanent >::
 
 Source: [`include/lo6rs/resources/basic_list.hpp:25`](../../include/lo6rs/resources/basic_list.hpp#L25)
 
-<a name="classlo6rs_1_1resources_1_1_c_basic_resource_list_1a94f870a2ece9bfc627042a2d51d43071"></a>
+<a name="classlo6rs_1_1resources_1_1_c_basic_resource_list_1ad601a6096307ee7ffda8ee85a3a471a7"></a>
 
 ### CBasicResourceList
 
 ```cpp
-lo6rs::resources::CBasicResourceList< T, Tag, Dynamic, Order, Permanent >::CBasicResourceList(CName n, Edges edges={}, Order order={})
+lo6rs::resources::CBasicResourceList< T, Tag, Dynamic, Order, Permanent >::CBasicResourceList(CName n, Edges edges={}, Order order={}, ListRegistration registration=ListRegistration::GLOBAL)
 ```
 
 Source: [`include/lo6rs/resources/basic_list.hpp:178`](../../include/lo6rs/resources/basic_list.hpp#L178)
@@ -112,7 +112,7 @@ Source: [`include/lo6rs/resources/basic_list.hpp:178`](../../include/lo6rs/resou
 lo6rs::resources::CBasicResourceList< T, Tag, Dynamic, Order, Permanent >::~CBasicResourceList() override
 ```
 
-Source: [`include/lo6rs/resources/basic_list.hpp:195`](../../include/lo6rs/resources/basic_list.hpp#L195)
+Source: [`include/lo6rs/resources/basic_list.hpp:197`](../../include/lo6rs/resources/basic_list.hpp#L197)
 
 <a name="classlo6rs_1_1resources_1_1_c_basic_resource_list_1a495bc127f38c688e67eb3f766b6f3ac8"></a>
 
@@ -122,7 +122,7 @@ Source: [`include/lo6rs/resources/basic_list.hpp:195`](../../include/lo6rs/resou
 std::type_index lo6rs::resources::CBasicResourceList< T, Tag, Dynamic, Order, Permanent >::tagType() const noexcept override
 ```
 
-Source: [`include/lo6rs/resources/basic_list.hpp:204`](../../include/lo6rs/resources/basic_list.hpp#L204)
+Source: [`include/lo6rs/resources/basic_list.hpp:206`](../../include/lo6rs/resources/basic_list.hpp#L206)
 
 <a name="classlo6rs_1_1resources_1_1_c_basic_resource_list_1a7a6135da19a373176414699f1dc58f40"></a>
 
@@ -132,7 +132,7 @@ Source: [`include/lo6rs/resources/basic_list.hpp:204`](../../include/lo6rs/resou
 bool lo6rs::resources::CBasicResourceList< T, Tag, Dynamic, Order, Permanent >::permits(std::type_index t) const noexcept override
 ```
 
-Source: [`include/lo6rs/resources/basic_list.hpp:207`](../../include/lo6rs/resources/basic_list.hpp#L207)
+Source: [`include/lo6rs/resources/basic_list.hpp:209`](../../include/lo6rs/resources/basic_list.hpp#L209)
 
 <a name="classlo6rs_1_1resources_1_1_c_basic_resource_list_1a4142fd111400a4f2d06d76372ce4b030"></a>
 
@@ -142,7 +142,7 @@ Source: [`include/lo6rs/resources/basic_list.hpp:207`](../../include/lo6rs/resou
 void lo6rs::resources::CBasicResourceList< T, Tag, Dynamic, Order, Permanent >::seal()
 ```
 
-Source: [`include/lo6rs/resources/basic_list.hpp:211`](../../include/lo6rs/resources/basic_list.hpp#L211)
+Source: [`include/lo6rs/resources/basic_list.hpp:213`](../../include/lo6rs/resources/basic_list.hpp#L213)
 
 <a name="classlo6rs_1_1resources_1_1_c_basic_resource_list_1aeab836ee26b4988c4234a9372b364044"></a>
 
@@ -152,7 +152,7 @@ Source: [`include/lo6rs/resources/basic_list.hpp:211`](../../include/lo6rs/resou
 bool lo6rs::resources::CBasicResourceList< T, Tag, Dynamic, Order, Permanent >::sealed() const noexcept
 ```
 
-Source: [`include/lo6rs/resources/basic_list.hpp:215`](../../include/lo6rs/resources/basic_list.hpp#L215)
+Source: [`include/lo6rs/resources/basic_list.hpp:217`](../../include/lo6rs/resources/basic_list.hpp#L217)
 
 <a name="classlo6rs_1_1resources_1_1_c_basic_resource_list_1a6414ec550621dec73dd9c690e7d0230f"></a>
 
@@ -163,7 +163,7 @@ std::size_t lo6rs::resources::CBasicResourceList< T, Tag, Dynamic, Order, Perman
 requires (TRACK_CANDIDATES)
 ```
 
-Source: [`include/lo6rs/resources/basic_list.hpp:218`](../../include/lo6rs/resources/basic_list.hpp#L218)
+Source: [`include/lo6rs/resources/basic_list.hpp:220`](../../include/lo6rs/resources/basic_list.hpp#L220)
 
 <a name="classlo6rs_1_1resources_1_1_c_basic_resource_list_1a57e95403f5051077d74b3c89fbd6bab4"></a>
 
@@ -174,7 +174,7 @@ std::size_t lo6rs::resources::CBasicResourceList< T, Tag, Dynamic, Order, Perman
 requires (!Permanent && !TRACK_CANDIDATES)
 ```
 
-Source: [`include/lo6rs/resources/basic_list.hpp:223`](../../include/lo6rs/resources/basic_list.hpp#L223)
+Source: [`include/lo6rs/resources/basic_list.hpp:225`](../../include/lo6rs/resources/basic_list.hpp#L225)
 
 <a name="classlo6rs_1_1resources_1_1_c_basic_resource_list_1a2b6c6fbdc5d0145e043c348ab35d6249"></a>
 
@@ -184,7 +184,7 @@ Source: [`include/lo6rs/resources/basic_list.hpp:223`](../../include/lo6rs/resou
 std::size_t lo6rs::resources::CBasicResourceList< T, Tag, Dynamic, Order, Permanent >::size() const noexcept override
 ```
 
-Source: [`include/lo6rs/resources/basic_list.hpp:228`](../../include/lo6rs/resources/basic_list.hpp#L228)
+Source: [`include/lo6rs/resources/basic_list.hpp:230`](../../include/lo6rs/resources/basic_list.hpp#L230)
 
 <a name="classlo6rs_1_1resources_1_1_c_basic_resource_list_1ab2cf228ab1bdda61ce1ec68289c46728"></a>
 
@@ -194,7 +194,7 @@ Source: [`include/lo6rs/resources/basic_list.hpp:228`](../../include/lo6rs/resou
 std::size_t lo6rs::resources::CBasicResourceList< T, Tag, Dynamic, Order, Permanent >::extent() const noexcept override
 ```
 
-Source: [`include/lo6rs/resources/basic_list.hpp:231`](../../include/lo6rs/resources/basic_list.hpp#L231)
+Source: [`include/lo6rs/resources/basic_list.hpp:233`](../../include/lo6rs/resources/basic_list.hpp#L233)
 
 <a name="classlo6rs_1_1resources_1_1_c_basic_resource_list_1a34ce3fd687a11e31a7a7ed59b03d2df3"></a>
 
@@ -204,7 +204,7 @@ Source: [`include/lo6rs/resources/basic_list.hpp:231`](../../include/lo6rs/resou
 bool lo6rs::resources::CBasicResourceList< T, Tag, Dynamic, Order, Permanent >::validId(std::int32_t i) const noexcept override
 ```
 
-Source: [`include/lo6rs/resources/basic_list.hpp:234`](../../include/lo6rs/resources/basic_list.hpp#L234)
+Source: [`include/lo6rs/resources/basic_list.hpp:236`](../../include/lo6rs/resources/basic_list.hpp#L236)
 
 <a name="classlo6rs_1_1resources_1_1_c_basic_resource_list_1aed12c96c07dd33e965d6923e04f30230"></a>
 
@@ -214,7 +214,7 @@ Source: [`include/lo6rs/resources/basic_list.hpp:234`](../../include/lo6rs/resou
 bool lo6rs::resources::CBasicResourceList< T, Tag, Dynamic, Order, Permanent >::deleted(std::int32_t i) const
 ```
 
-Source: [`include/lo6rs/resources/basic_list.hpp:238`](../../include/lo6rs/resources/basic_list.hpp#L238)
+Source: [`include/lo6rs/resources/basic_list.hpp:240`](../../include/lo6rs/resources/basic_list.hpp#L240)
 
 <a name="classlo6rs_1_1resources_1_1_c_basic_resource_list_1afbc32c5003a95f5c4615cce08e76711c"></a>
 
@@ -224,7 +224,7 @@ Source: [`include/lo6rs/resources/basic_list.hpp:238`](../../include/lo6rs/resou
 const CName & lo6rs::resources::CBasicResourceList< T, Tag, Dynamic, Order, Permanent >::itemName(std::int32_t i) const override
 ```
 
-Source: [`include/lo6rs/resources/basic_list.hpp:241`](../../include/lo6rs/resources/basic_list.hpp#L241)
+Source: [`include/lo6rs/resources/basic_list.hpp:243`](../../include/lo6rs/resources/basic_list.hpp#L243)
 
 <a name="classlo6rs_1_1resources_1_1_c_basic_resource_list_1a8a396030e4160ea1da626ad64ffe754d"></a>
 
@@ -234,7 +234,7 @@ Source: [`include/lo6rs/resources/basic_list.hpp:241`](../../include/lo6rs/resou
 std::int32_t lo6rs::resources::CBasicResourceList< T, Tag, Dynamic, Order, Permanent >::findId(std::string_view s, bool human_bool=false) const override
 ```
 
-Source: [`include/lo6rs/resources/basic_list.hpp:244`](../../include/lo6rs/resources/basic_list.hpp#L244)
+Source: [`include/lo6rs/resources/basic_list.hpp:246`](../../include/lo6rs/resources/basic_list.hpp#L246)
 
 <a name="classlo6rs_1_1resources_1_1_c_basic_resource_list_1a7ac747469e5dd4ab9be0afefbcc17f71"></a>
 
@@ -244,7 +244,7 @@ Source: [`include/lo6rs/resources/basic_list.hpp:244`](../../include/lo6rs/resou
 std::int32_t lo6rs::resources::CBasicResourceList< T, Tag, Dynamic, Order, Permanent >::findCanonicalId(std::string_view name) const
 ```
 
-Source: [`include/lo6rs/resources/basic_list.hpp:250`](../../include/lo6rs/resources/basic_list.hpp#L250)
+Source: [`include/lo6rs/resources/basic_list.hpp:252`](../../include/lo6rs/resources/basic_list.hpp#L252)
 
 <a name="classlo6rs_1_1resources_1_1_c_basic_resource_list_1ac7467da2aa484731aac17a04e2eb3c84"></a>
 
@@ -254,7 +254,7 @@ Source: [`include/lo6rs/resources/basic_list.hpp:250`](../../include/lo6rs/resou
 const std::vector< std::int32_t > & lo6rs::resources::CBasicResourceList< T, Tag, Dynamic, Order, Permanent >::orderedIds() const noexcept override
 ```
 
-Source: [`include/lo6rs/resources/basic_list.hpp:253`](../../include/lo6rs/resources/basic_list.hpp#L253)
+Source: [`include/lo6rs/resources/basic_list.hpp:255`](../../include/lo6rs/resources/basic_list.hpp#L255)
 
 <a name="classlo6rs_1_1resources_1_1_c_basic_resource_list_1af4358809811110cc004b2691dd9ac660"></a>
 
@@ -264,7 +264,7 @@ Source: [`include/lo6rs/resources/basic_list.hpp:253`](../../include/lo6rs/resou
 const CType & lo6rs::resources::CBasicResourceList< T, Tag, Dynamic, Order, Permanent >::elementType() const noexcept override
 ```
 
-Source: [`include/lo6rs/resources/basic_list.hpp:256`](../../include/lo6rs/resources/basic_list.hpp#L256)
+Source: [`include/lo6rs/resources/basic_list.hpp:258`](../../include/lo6rs/resources/basic_list.hpp#L258)
 
 <a name="classlo6rs_1_1resources_1_1_c_basic_resource_list_1a7093a256426e504c3355ebbd4524f74d"></a>
 
@@ -274,7 +274,7 @@ Source: [`include/lo6rs/resources/basic_list.hpp:256`](../../include/lo6rs/resou
 const void * lo6rs::resources::CBasicResourceList< T, Tag, Dynamic, Order, Permanent >::itemAddress(std::int32_t i) const override
 ```
 
-Source: [`include/lo6rs/resources/basic_list.hpp:259`](../../include/lo6rs/resources/basic_list.hpp#L259)
+Source: [`include/lo6rs/resources/basic_list.hpp:261`](../../include/lo6rs/resources/basic_list.hpp#L261)
 
 <a name="classlo6rs_1_1resources_1_1_c_basic_resource_list_1acb99b2b1b287d33c71f23d4c61c007ed"></a>
 
@@ -284,7 +284,7 @@ Source: [`include/lo6rs/resources/basic_list.hpp:259`](../../include/lo6rs/resou
 std::uint32_t lo6rs::resources::CBasicResourceList< T, Tag, Dynamic, Order, Permanent >::count(std::int32_t i) const override
 ```
 
-Source: [`include/lo6rs/resources/basic_list.hpp:265`](../../include/lo6rs/resources/basic_list.hpp#L265)
+Source: [`include/lo6rs/resources/basic_list.hpp:267`](../../include/lo6rs/resources/basic_list.hpp#L267)
 
 <a name="classlo6rs_1_1resources_1_1_c_basic_resource_list_1a110409752f0b5f0fce2fa20b5758407c"></a>
 
@@ -294,7 +294,7 @@ Source: [`include/lo6rs/resources/basic_list.hpp:265`](../../include/lo6rs/resou
 bool lo6rs::resources::CBasicResourceList< T, Tag, Dynamic, Order, Permanent >::resident(std::int32_t i) const override
 ```
 
-Source: [`include/lo6rs/resources/basic_list.hpp:268`](../../include/lo6rs/resources/basic_list.hpp#L268)
+Source: [`include/lo6rs/resources/basic_list.hpp:270`](../../include/lo6rs/resources/basic_list.hpp#L270)
 
 <a name="classlo6rs_1_1resources_1_1_c_basic_resource_list_1a44eb45200c15456809f3ec1739815f57"></a>
 
@@ -304,7 +304,7 @@ Source: [`include/lo6rs/resources/basic_list.hpp:268`](../../include/lo6rs/resou
 std::int32_t lo6rs::resources::CBasicResourceList< T, Tag, Dynamic, Order, Permanent >::appendNamed(std::string_view name, Loader load)
 ```
 
-Source: [`include/lo6rs/resources/basic_list.hpp:273`](../../include/lo6rs/resources/basic_list.hpp#L273)
+Source: [`include/lo6rs/resources/basic_list.hpp:275`](../../include/lo6rs/resources/basic_list.hpp#L275)
 
 <a name="classlo6rs_1_1resources_1_1_c_basic_resource_list_1ab97b16bee9c2991d53bf0311a023f111"></a>
 
@@ -314,7 +314,7 @@ Source: [`include/lo6rs/resources/basic_list.hpp:273`](../../include/lo6rs/resou
 std::int32_t lo6rs::resources::CBasicResourceList< T, Tag, Dynamic, Order, Permanent >::append(CName n, Loader load)
 ```
 
-Source: [`include/lo6rs/resources/basic_list.hpp:278`](../../include/lo6rs/resources/basic_list.hpp#L278)
+Source: [`include/lo6rs/resources/basic_list.hpp:280`](../../include/lo6rs/resources/basic_list.hpp#L280)
 
 Register a lazy loader, or restore a tombstone with the same canonical name.
 
@@ -329,7 +329,7 @@ void lo6rs::resources::CBasicResourceList< T, Tag, Dynamic, Order, Permanent >::
 requires Dynamic
 ```
 
-Source: [`include/lo6rs/resources/basic_list.hpp:313`](../../include/lo6rs/resources/basic_list.hpp#L313)
+Source: [`include/lo6rs/resources/basic_list.hpp:315`](../../include/lo6rs/resources/basic_list.hpp#L315)
 
 <a name="classlo6rs_1_1resources_1_1_c_basic_resource_list_1abbbe66fc111f4395dd467945d7728155"></a>
 
@@ -339,7 +339,7 @@ Source: [`include/lo6rs/resources/basic_list.hpp:313`](../../include/lo6rs/resou
 void lo6rs::resources::CBasicResourceList< T, Tag, Dynamic, Order, Permanent >::retain(std::int32_t i) override
 ```
 
-Source: [`include/lo6rs/resources/basic_list.hpp:332`](../../include/lo6rs/resources/basic_list.hpp#L332)
+Source: [`include/lo6rs/resources/basic_list.hpp:334`](../../include/lo6rs/resources/basic_list.hpp#L334)
 
 <a name="classlo6rs_1_1resources_1_1_c_basic_resource_list_1a60bade6013bb06c55a2ec7a9e9871ade"></a>
 
@@ -349,7 +349,7 @@ Source: [`include/lo6rs/resources/basic_list.hpp:332`](../../include/lo6rs/resou
 void lo6rs::resources::CBasicResourceList< T, Tag, Dynamic, Order, Permanent >::release(std::int32_t i) override
 ```
 
-Source: [`include/lo6rs/resources/basic_list.hpp:340`](../../include/lo6rs/resources/basic_list.hpp#L340)
+Source: [`include/lo6rs/resources/basic_list.hpp:342`](../../include/lo6rs/resources/basic_list.hpp#L342)
 
 <a name="classlo6rs_1_1resources_1_1_c_basic_resource_list_1a44e516442bc76c992511b54e443520ab"></a>
 
@@ -359,7 +359,7 @@ Source: [`include/lo6rs/resources/basic_list.hpp:340`](../../include/lo6rs/resou
 T & lo6rs::resources::CBasicResourceList< T, Tag, Dynamic, Order, Permanent >::get(std::int32_t i)
 ```
 
-Source: [`include/lo6rs/resources/basic_list.hpp:345`](../../include/lo6rs/resources/basic_list.hpp#L345)
+Source: [`include/lo6rs/resources/basic_list.hpp:347`](../../include/lo6rs/resources/basic_list.hpp#L347)
 
 <a name="classlo6rs_1_1resources_1_1_c_basic_resource_list_1a91c3a957d9fd55481da38a278cbc4245"></a>
 
@@ -369,7 +369,7 @@ Source: [`include/lo6rs/resources/basic_list.hpp:345`](../../include/lo6rs/resou
 CResourceBorrow< CBasicResourceList > lo6rs::resources::CBasicResourceList< T, Tag, Dynamic, Order, Permanent >::borrow(std::int32_t i)
 ```
 
-Source: [`include/lo6rs/resources/basic_list.hpp:348`](../../include/lo6rs/resources/basic_list.hpp#L348)
+Source: [`include/lo6rs/resources/basic_list.hpp:350`](../../include/lo6rs/resources/basic_list.hpp#L350)
 
 <a name="classlo6rs_1_1resources_1_1_c_basic_resource_list_1a41ee75af1d7a049b391d7e71aa38d8e3"></a>
 
@@ -379,7 +379,7 @@ Source: [`include/lo6rs/resources/basic_list.hpp:348`](../../include/lo6rs/resou
 void lo6rs::resources::CBasicResourceList< T, Tag, Dynamic, Order, Permanent >::preload(std::int32_t i) override
 ```
 
-Source: [`include/lo6rs/resources/basic_list.hpp:351`](../../include/lo6rs/resources/basic_list.hpp#L351)
+Source: [`include/lo6rs/resources/basic_list.hpp:353`](../../include/lo6rs/resources/basic_list.hpp#L353)
 
 <a name="classlo6rs_1_1resources_1_1_c_basic_resource_list_1a0f7de233abe2009b2798657311529c16"></a>
 
@@ -390,7 +390,7 @@ void lo6rs::resources::CBasicResourceList< T, Tag, Dynamic, Order, Permanent >::
 requires std::derived_from<T, CObject>
 ```
 
-Source: [`include/lo6rs/resources/basic_list.hpp:356`](../../include/lo6rs/resources/basic_list.hpp#L356)
+Source: [`include/lo6rs/resources/basic_list.hpp:358`](../../include/lo6rs/resources/basic_list.hpp#L358)
 
 <a name="classlo6rs_1_1resources_1_1_c_basic_resource_list_1ae74f6da70812d1f400553a0c5ff4f114"></a>
 
@@ -400,6 +400,6 @@ Source: [`include/lo6rs/resources/basic_list.hpp:356`](../../include/lo6rs/resou
 std::size_t lo6rs::resources::CBasicResourceList< T, Tag, Dynamic, Order, Permanent >::purge() override
 ```
 
-Source: [`include/lo6rs/resources/basic_list.hpp:364`](../../include/lo6rs/resources/basic_list.hpp#L364)
+Source: [`include/lo6rs/resources/basic_list.hpp:366`](../../include/lo6rs/resources/basic_list.hpp#L366)
 
 Reclaim unreferenced residents, or unreachable resident cycles, without deleting IDs.

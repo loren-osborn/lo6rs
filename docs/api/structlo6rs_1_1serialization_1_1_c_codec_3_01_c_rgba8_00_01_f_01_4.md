@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/geometry.hpp:29`](../../include/lo6rs/geometry.hpp#L29)
+Source: [`include/lo6rs/geometry.hpp:61`](../../include/lo6rs/geometry.hpp#L61)
 
 ```cpp
 template <class F>
@@ -24,7 +24,7 @@ struct lo6rs::serialization::CCodec< CRgba8, F >
 static void lo6rs::serialization::CCodec< CRgba8, F >::write(std::ostream &s, const CRgba8 &v, const CContext &c)
 ```
 
-Source: [`include/lo6rs/geometry.hpp:30`](../../include/lo6rs/geometry.hpp#L30)
+Source: [`include/lo6rs/geometry.hpp:62`](../../include/lo6rs/geometry.hpp#L62)
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01_c_rgba8_00_01_f_01_4_1ab58dd6edce415e8fc10dc4f49189fbc8"></a>
 
@@ -34,4 +34,4 @@ Source: [`include/lo6rs/geometry.hpp:30`](../../include/lo6rs/geometry.hpp#L30)
 static CRgba8 lo6rs::serialization::CCodec< CRgba8, F >::read(std::istream &s, const CContext &c)
 ```
 
-Source: [`include/lo6rs/geometry.hpp:33`](../../include/lo6rs/geometry.hpp#L33)
+Source: [`include/lo6rs/geometry.hpp:65`](../../include/lo6rs/geometry.hpp#L65)

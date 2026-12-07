@@ -11,8 +11,8 @@ namespace lo6rs::detail {
 template <class D, class R, class... A, class F>
 constexpr void bind_operation(R (*&slot)(const CType&, A...), F) {
     if constexpr (requires(const D& descriptor, A... args) {
-        { F{}(descriptor, std::forward<A>(args)...) } -> std::same_as<R>;
-    }) {
+                      { F{}(descriptor, std::forward<A>(args)...) } -> std::same_as<R>;
+                  }) {
         slot = [](const CType& descriptor, A... args) -> R {
             return F{}(static_cast<const D&>(descriptor), std::forward<A>(args)...);
         };
@@ -21,8 +21,8 @@ constexpr void bind_operation(R (*&slot)(const CType&, A...), F) {
 template <class D, class R, class... A, class F>
 constexpr void bind_operation(R (*&slot)(const CType&, A...) noexcept, F) {
     if constexpr (requires(const D& descriptor, A... args) {
-        { F{}(descriptor, std::forward<A>(args)...) } noexcept -> std::same_as<R>;
-    }) {
+                      { F{}(descriptor, std::forward<A>(args)...) } noexcept -> std::same_as<R>;
+                  }) {
         slot = [](const CType& descriptor, A... args) noexcept -> R {
             return F{}(static_cast<const D&>(descriptor), std::forward<A>(args)...);
         };
@@ -31,20 +31,21 @@ constexpr void bind_operation(R (*&slot)(const CType&, A...) noexcept, F) {
 
 // One small expression adapter handles all signatures without requiring an
 // interface base class for each capability. Undefine the local macro below.
-#define LO6RS_BIND_OPERATION(slot, method)                                                        \
-    bind_operation<D>(result.slot,                                                                \
-        []<class E, class... A>(const E& descriptor, A&&... args)                                    \
-            noexcept(noexcept(descriptor.method(std::forward<A>(args)...)))                         \
-            -> decltype(descriptor.method(std::forward<A>(args)...)) {                              \
-            return descriptor.method(std::forward<A>(args)...);                                    \
-        })
+#define LO6RS_BIND_OPERATION(slot, method)                                                         \
+    bind_operation<D>(result.slot,                                                                 \
+                      []<class E, class... A>(const E& descriptor, A&&... args) noexcept(          \
+                          noexcept(descriptor.method(std::forward<A>(args)...)))                   \
+                          -> decltype(descriptor.method(std::forward<A>(args)...)) {               \
+                          return descriptor.method(std::forward<A>(args)...);                      \
+                      })
 
 template <class D> constexpr CSemanticCapability bind_semantic_capability() {
     CSemanticCapability result;
     LO6RS_BIND_OPERATION(m_pSemanticKind, capSemanticKind);
     return result;
 }
-template <class D> inline constexpr auto bind_semantic_capability_table = bind_semantic_capability<D>();
+template <class D>
+inline constexpr auto bind_semantic_capability_table = bind_semantic_capability<D>();
 template <class D> constexpr const CSemanticCapability* bind_semantic_capability_pointer() {
     constexpr auto& table = bind_semantic_capability_table<D>;
     if constexpr (table.m_pSemanticKind)
@@ -58,7 +59,8 @@ template <class D> constexpr CNumericCapability bind_numeric_capability() {
     LO6RS_BIND_OPERATION(m_pNumericBounds, capNumericBounds);
     return result;
 }
-template <class D> inline constexpr auto bind_numeric_capability_table = bind_numeric_capability<D>();
+template <class D>
+inline constexpr auto bind_numeric_capability_table = bind_numeric_capability<D>();
 template <class D> constexpr const CNumericCapability* bind_numeric_capability_pointer() {
     constexpr auto& table = bind_numeric_capability_table<D>;
     if constexpr (table.m_pNumericBounds)
@@ -74,12 +76,11 @@ template <class D> constexpr CEnumerationCapability bind_enumeration_capability(
     LO6RS_BIND_OPERATION(m_pEnumValue, capEnumValue);
     return result;
 }
-template <class D> inline constexpr auto bind_enumeration_capability_table = bind_enumeration_capability<D>();
+template <class D>
+inline constexpr auto bind_enumeration_capability_table = bind_enumeration_capability<D>();
 template <class D> constexpr const CEnumerationCapability* bind_enumeration_capability_pointer() {
     constexpr auto& table = bind_enumeration_capability_table<D>;
-    if constexpr (table.m_pChoices ||
-                  table.m_pEnumName ||
-                  table.m_pEnumValue)
+    if constexpr (table.m_pChoices || table.m_pEnumName || table.m_pEnumValue)
         return &table;
     else
         return nullptr;
@@ -92,12 +93,11 @@ template <class D> constexpr CBitfieldCapability bind_bitfield_capability() {
     LO6RS_BIND_OPERATION(m_pBitfieldSet, capBitfieldSet);
     return result;
 }
-template <class D> inline constexpr auto bind_bitfield_capability_table = bind_bitfield_capability<D>();
+template <class D>
+inline constexpr auto bind_bitfield_capability_table = bind_bitfield_capability<D>();
 template <class D> constexpr const CBitfieldCapability* bind_bitfield_capability_pointer() {
     constexpr auto& table = bind_bitfield_capability_table<D>;
-    if constexpr (table.m_pBitfieldMembers ||
-                  table.m_pBitfieldGet ||
-                  table.m_pBitfieldSet)
+    if constexpr (table.m_pBitfieldMembers || table.m_pBitfieldGet || table.m_pBitfieldSet)
         return &table;
     else
         return nullptr;
@@ -108,7 +108,8 @@ template <class D> constexpr CElementTypeCapability bind_element_type_capability
     LO6RS_BIND_OPERATION(m_pElementType, capElementType);
     return result;
 }
-template <class D> inline constexpr auto bind_element_type_capability_table = bind_element_type_capability<D>();
+template <class D>
+inline constexpr auto bind_element_type_capability_table = bind_element_type_capability<D>();
 template <class D> constexpr const CElementTypeCapability* bind_element_type_capability_pointer() {
     constexpr auto& table = bind_element_type_capability_table<D>;
     if constexpr (table.m_pElementType)
@@ -127,14 +128,12 @@ template <class D> constexpr CCollectionCapability bind_collection_capability() 
     LO6RS_BIND_OPERATION(m_pMutableElementAddress, capElementAddress);
     return result;
 }
-template <class D> inline constexpr auto bind_collection_capability_table = bind_collection_capability<D>();
+template <class D>
+inline constexpr auto bind_collection_capability_table = bind_collection_capability<D>();
 template <class D> constexpr const CCollectionCapability* bind_collection_capability_pointer() {
     constexpr auto& table = bind_collection_capability_table<D>;
-    if constexpr (table.m_pFixedExtent ||
-                  table.m_pElements ||
-                  table.m_pCompose ||
-                  table.m_pElementCount ||
-                  table.m_pConstElementAddress ||
+    if constexpr (table.m_pFixedExtent || table.m_pElements || table.m_pCompose ||
+                  table.m_pElementCount || table.m_pConstElementAddress ||
                   table.m_pMutableElementAddress)
         return &table;
     else
@@ -154,18 +153,13 @@ template <class D> constexpr CAssociativeCapability bind_associative_capability(
     LO6RS_BIND_OPERATION(m_pVisitMappedValues, capVisitMappedValues);
     return result;
 }
-template <class D> inline constexpr auto bind_associative_capability_table = bind_associative_capability<D>();
+template <class D>
+inline constexpr auto bind_associative_capability_table = bind_associative_capability<D>();
 template <class D> constexpr const CAssociativeCapability* bind_associative_capability_pointer() {
     constexpr auto& table = bind_associative_capability_table<D>;
-    if constexpr (table.m_pKeyType ||
-                  table.m_pMappedType ||
-                  table.m_pOrderedKeys ||
-                  table.m_pEntries ||
-                  table.m_pComposeEntries ||
-                  table.m_pMapSet ||
-                  table.m_pMapErase ||
-                  table.m_pMapRename ||
-                  table.m_pVisitMappedValues)
+    if constexpr (table.m_pKeyType || table.m_pMappedType || table.m_pOrderedKeys ||
+                  table.m_pEntries || table.m_pComposeEntries || table.m_pMapSet ||
+                  table.m_pMapErase || table.m_pMapRename || table.m_pVisitMappedValues)
         return &table;
     else
         return nullptr;
@@ -184,11 +178,8 @@ template <class D> constexpr CObjectCapability bind_object_capability() {
 template <class D> inline constexpr auto bind_object_capability_table = bind_object_capability<D>();
 template <class D> constexpr const CObjectCapability* bind_object_capability_pointer() {
     constexpr auto& table = bind_object_capability_table<D>;
-    if constexpr (table.m_pObjectReferenceKind ||
-                  table.m_pClassAccessor ||
-                  table.m_pObjectTarget ||
-                  table.m_pCanFollowUnboundObject ||
-                  table.m_pObjectFromValue ||
+    if constexpr (table.m_pObjectReferenceKind || table.m_pClassAccessor || table.m_pObjectTarget ||
+                  table.m_pCanFollowUnboundObject || table.m_pObjectFromValue ||
                   table.m_pObjectValue)
         return &table;
     else
@@ -208,12 +199,8 @@ template <class D> constexpr CListCapability bind_list_capability() {
 template <class D> inline constexpr auto bind_list_capability_table = bind_list_capability<D>();
 template <class D> constexpr const CListCapability* bind_list_capability_pointer() {
     constexpr auto& table = bind_list_capability_table<D>;
-    if constexpr (table.m_pTargetList ||
-                  table.m_pTargetListFor ||
-                  table.m_pContextTargetList ||
-                  table.m_pListValueLike ||
-                  table.m_pListIndex ||
-                  table.m_pListValue)
+    if constexpr (table.m_pTargetList || table.m_pTargetListFor || table.m_pContextTargetList ||
+                  table.m_pListValueLike || table.m_pListIndex || table.m_pListValue)
         return &table;
     else
         return nullptr;
@@ -225,11 +212,11 @@ template <class D> constexpr CReferenceCapability bind_reference_capability() {
     LO6RS_BIND_OPERATION(m_pDereference, capDereference);
     return result;
 }
-template <class D> inline constexpr auto bind_reference_capability_table = bind_reference_capability<D>();
+template <class D>
+inline constexpr auto bind_reference_capability_table = bind_reference_capability<D>();
 template <class D> constexpr const CReferenceCapability* bind_reference_capability_pointer() {
     constexpr auto& table = bind_reference_capability_table<D>;
-    if constexpr (table.m_pPointeeConst ||
-                  table.m_pDereference)
+    if constexpr (table.m_pPointeeConst || table.m_pDereference)
         return &table;
     else
         return nullptr;
@@ -240,7 +227,8 @@ template <class D> constexpr CNullableCapability bind_nullable_capability() {
     LO6RS_BIND_OPERATION(m_pNullable, capNullable);
     return result;
 }
-template <class D> inline constexpr auto bind_nullable_capability_table = bind_nullable_capability<D>();
+template <class D>
+inline constexpr auto bind_nullable_capability_table = bind_nullable_capability<D>();
 template <class D> constexpr const CNullableCapability* bind_nullable_capability_pointer() {
     constexpr auto& table = bind_nullable_capability_table<D>;
     if constexpr (table.m_pNullable)
@@ -254,8 +242,11 @@ template <class D> constexpr CResourceTraversalCapability bind_resource_traversa
     LO6RS_BIND_OPERATION(m_pVisitResourceReferences, capVisitResourceReferences);
     return result;
 }
-template <class D> inline constexpr auto bind_resource_traversal_capability_table = bind_resource_traversal_capability<D>();
-template <class D> constexpr const CResourceTraversalCapability* bind_resource_traversal_capability_pointer() {
+template <class D>
+inline constexpr auto bind_resource_traversal_capability_table =
+    bind_resource_traversal_capability<D>();
+template <class D>
+constexpr const CResourceTraversalCapability* bind_resource_traversal_capability_pointer() {
     constexpr auto& table = bind_resource_traversal_capability_table<D>;
     if constexpr (table.m_pVisitResourceReferences)
         return &table;
@@ -274,7 +265,8 @@ template <class D> constexpr CVariantCapability bind_variant_capability() {
     LO6RS_BIND_OPERATION(m_pAlternativeAddress, capAlternativeAddress);
     return result;
 }
-template <class D> inline constexpr auto bind_variant_capability_table = bind_variant_capability<D>();
+template <class D>
+inline constexpr auto bind_variant_capability_table = bind_variant_capability<D>();
 template <class D> constexpr const CVariantCapability* bind_variant_capability_pointer() {
     if constexpr (VariantDescriptor<D>)
         return &bind_variant_capability_table<D>;
@@ -305,21 +297,15 @@ template <class D> constexpr const CFallbackStorageCapability* bind_fallback_sto
 
 #undef LO6RS_BIND_OPERATION
 
-template <class D> inline constexpr CTypeCapabilities descriptor_capabilities{
-    bind_semantic_capability_pointer<D>(),
-    bind_numeric_capability_pointer<D>(),
-    bind_enumeration_capability_pointer<D>(),
-    bind_bitfield_capability_pointer<D>(),
-    bind_element_type_capability_pointer<D>(),
-    bind_collection_capability_pointer<D>(),
-    bind_associative_capability_pointer<D>(),
-    bind_object_capability_pointer<D>(),
-    bind_list_capability_pointer<D>(),
-    bind_reference_capability_pointer<D>(),
-    bind_nullable_capability_pointer<D>(),
-    bind_resource_traversal_capability_pointer<D>(),
-    bind_variant_capability_pointer<D>(),
-    bind_fallback_storage_pointer<D>()};
+template <class D>
+inline constexpr CTypeCapabilities descriptor_capabilities{
+    bind_semantic_capability_pointer<D>(),     bind_numeric_capability_pointer<D>(),
+    bind_enumeration_capability_pointer<D>(),  bind_bitfield_capability_pointer<D>(),
+    bind_element_type_capability_pointer<D>(), bind_collection_capability_pointer<D>(),
+    bind_associative_capability_pointer<D>(),  bind_object_capability_pointer<D>(),
+    bind_list_capability_pointer<D>(),         bind_reference_capability_pointer<D>(),
+    bind_nullable_capability_pointer<D>(),     bind_resource_traversal_capability_pointer<D>(),
+    bind_variant_capability_pointer<D>(),      bind_fallback_storage_pointer<D>()};
 } // namespace lo6rs::detail
 
 namespace lo6rs {
@@ -334,8 +320,7 @@ template <class Derived, class Base> class CCapabilityType : public Base {
     CCapabilityType(CCapabilityType&&) = default;
     CCapabilityType& operator=(const CCapabilityType&) = default;
     CCapabilityType& operator=(CCapabilityType&&) = default;
-    template <class... A> explicit CCapabilityType(A&&... args)
-        : Base(std::forward<A>(args)...) {}
+    template <class... A> explicit CCapabilityType(A&&... args) : Base(std::forward<A>(args)...) {}
 
 public:
     // Optional native metaclass identity. A concrete descriptor without a
@@ -356,6 +341,5 @@ protected:
     const CTypeCapabilities& capabilityTable() const noexcept final {
         return detail::descriptor_capabilities<Derived>;
     }
-
 };
 } // namespace lo6rs

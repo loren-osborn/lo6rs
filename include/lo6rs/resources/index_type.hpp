@@ -6,10 +6,11 @@
 #include <lo6rs/reflection/native_type.hpp>
 
 namespace lo6rs::resources {
-template <class Ref> class CResourceIndexType final : public CCapabilityType<CResourceIndexType<Ref>, CNativeType<Ref>> {
+template <class Ref>
+class CResourceIndexType final : public CCapabilityType<CResourceIndexType<Ref>, CNativeType<Ref>> {
 public:
     void capVisitResourceReferences(const void* p_ptr,
-                                 const ResourceReferenceVisitor& visit) const {
+                                    const ResourceReferenceVisitor& visit) const {
         auto& r = *static_cast<const Ref*>(p_ptr);
         if (r)
             visit(r.catalog(), r.index());

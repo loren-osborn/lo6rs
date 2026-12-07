@@ -24,14 +24,16 @@ inline bool direct_opaque_shape(const CBinaryTypeLayout& type, std::size_t depth
     if (!depth)
         return false;
     if (type.m_tag == "array" || type.m_tag == "sequence" || type.m_tag == "optional" ||
-        type.m_tag == "map" || type.m_tag == "variant" || type.m_tag == "bitfield" || type.m_tag == "member")
+        type.m_tag == "map" || type.m_tag == "variant" || type.m_tag == "bitfield" ||
+        type.m_tag == "member")
         return std::all_of(type.m_children.begin(), type.m_children.end(), [&](const auto& child) {
             return direct_opaque_shape(child, depth - 1);
         });
     return type.m_children.empty() &&
            (type.m_tag == "integer" || type.m_tag == "float" || type.m_tag == "bool" ||
-            type.m_tag == "string" || type.m_tag == "localized-string" || type.m_tag == "cstring" || type.m_tag == "named-enum" ||
-            type.m_tag == "resource-name" || type.m_tag == "bytes" || type.m_tag == "image-v1");
+            type.m_tag == "string" || type.m_tag == "localized-string" || type.m_tag == "cstring" ||
+            type.m_tag == "named-enum" || type.m_tag == "resource-name" || type.m_tag == "bytes" ||
+            type.m_tag == "image-v1");
 }
 inline bool supports_recovery(const CBinaryConfiguration& f, const CContext& c) {
     const auto d = CBinaryConfiguration::dictionary();

@@ -39,7 +39,9 @@ public:
         : m_pPrevious(std::exchange(g_pConstructionCatalogs, bindings_ptr)) {}
     CCatalogScope(const CCatalogScope&) = delete;
     CCatalogScope& operator=(const CCatalogScope&) = delete;
-    ~CCatalogScope() { g_pConstructionCatalogs = m_pPrevious; }
+    ~CCatalogScope() {
+        g_pConstructionCatalogs = m_pPrevious;
+    }
 };
 template <class List> std::shared_ptr<List> construction_catalog() {
     return g_pConstructionCatalogs ? g_pConstructionCatalogs->find<List>() : nullptr;

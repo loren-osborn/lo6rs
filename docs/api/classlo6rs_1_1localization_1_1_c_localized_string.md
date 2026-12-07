@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/localization.hpp:14`](../../include/lo6rs/localization.hpp#L14)
+Source: [`include/lo6rs/localization.hpp:15`](../../include/lo6rs/localization.hpp#L15)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/localization.hpp:14`](../../include/lo6rs/localization.h
 lo6rs::localization::CLocalizedString::CLocalizedString()=default
 ```
 
-Source: [`include/lo6rs/localization.hpp:19`](../../include/lo6rs/localization.hpp#L19)
+Source: [`include/lo6rs/localization.hpp:21`](../../include/lo6rs/localization.hpp#L21)
 
 <a name="classlo6rs_1_1localization_1_1_c_localized_string_1a23af92f32d9c8abbbe0a9d8896f5a202"></a>
 
@@ -29,7 +29,17 @@ Source: [`include/lo6rs/localization.hpp:19`](../../include/lo6rs/localization.h
 lo6rs::localization::CLocalizedString::CLocalizedString(std::string_view source, std::optional< std::string_view > context={})
 ```
 
-Source: [`include/lo6rs/localization.hpp:20`](../../include/lo6rs/localization.hpp#L20)
+Source: [`include/lo6rs/localization.hpp:22`](../../include/lo6rs/localization.hpp#L22)
+
+<a name="classlo6rs_1_1localization_1_1_c_localized_string_1a68f0a85c3ed6ce99929a7c8fbcdd55aa"></a>
+
+### localizable
+
+```cpp
+bool lo6rs::localization::CLocalizedString::localizable() const noexcept
+```
+
+Source: [`include/lo6rs/localization.hpp:35`](../../include/lo6rs/localization.hpp#L35)
 
 <a name="classlo6rs_1_1localization_1_1_c_localized_string_1aceee5370f0a32124c735ae074249639b"></a>
 
@@ -39,7 +49,7 @@ Source: [`include/lo6rs/localization.hpp:20`](../../include/lo6rs/localization.h
 const memory::String & lo6rs::localization::CLocalizedString::source() const noexcept
 ```
 
-Source: [`include/lo6rs/localization.hpp:26`](../../include/lo6rs/localization.hpp#L26)
+Source: [`include/lo6rs/localization.hpp:38`](../../include/lo6rs/localization.hpp#L38)
 
 <a name="classlo6rs_1_1localization_1_1_c_localized_string_1a39babafc374c15424c78258fe8e0f539"></a>
 
@@ -49,7 +59,7 @@ Source: [`include/lo6rs/localization.hpp:26`](../../include/lo6rs/localization.h
 const std::optional< memory::String > & lo6rs::localization::CLocalizedString::context() const noexcept
 ```
 
-Source: [`include/lo6rs/localization.hpp:29`](../../include/lo6rs/localization.hpp#L29)
+Source: [`include/lo6rs/localization.hpp:41`](../../include/lo6rs/localization.hpp#L41)
 
 <a name="classlo6rs_1_1localization_1_1_c_localized_string_1a027ca22b649e8f81f139b45022c251b0"></a>
 
@@ -59,4 +69,16 @@ Source: [`include/lo6rs/localization.hpp:29`](../../include/lo6rs/localization.h
 auto lo6rs::localization::CLocalizedString::operator<=>(const CLocalizedString &) const =default
 ```
 
-Source: [`include/lo6rs/localization.hpp:32`](../../include/lo6rs/localization.hpp#L32)
+Source: [`include/lo6rs/localization.hpp:44`](../../include/lo6rs/localization.hpp#L44)
+
+<a name="classlo6rs_1_1localization_1_1_c_localized_string_1ad620a2fed388ce2be3db1f4a87ea199a"></a>
+
+### literal
+
+```cpp
+static CLocalizedString lo6rs::localization::CLocalizedString::literal(std::string_view source)
+```
+
+Source: [`include/lo6rs/localization.hpp:29`](../../include/lo6rs/localization.hpp#L29)
+
+Ordinary wire text: never collected or passed through a language pack.

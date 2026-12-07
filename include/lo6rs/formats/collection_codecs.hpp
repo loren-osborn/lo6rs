@@ -126,7 +126,7 @@ decltype(auto) visit_variant_index(std::size_t index, F&& action) {
 /// A discriminated native value uses a two-item sequence: ordinal, payload.
 /// The semantic descriptor uses the same grammar with the selected child CType.
 template <class F, class... T>
-    requires (sizeof...(T) > 0) && (SerializableIn<T, F> && ...) && SerializableIn<std::uint32_t, F>
+    requires(sizeof...(T) > 0) && (SerializableIn<T, F> && ...) && SerializableIn<std::uint32_t, F>
 struct CCodec<std::variant<T...>, F> {
     using Storage = std::variant<T...>;
     static constexpr std::size_t COUNT = sizeof...(T);
@@ -140,9 +140,11 @@ struct CCodec<std::variant<T...>, F> {
         CCodec<std::uint32_t, F>::write(s, static_cast<std::uint32_t>(value.index()), child);
         detail::sequence_item_end<F>(s, c);
         detail::sequence_item_begin<F>(s, c, 1);
-        std::visit([&](const auto& alternative) {
-            CCodec<std::remove_cvref_t<decltype(alternative)>, F>::write(s, alternative, child);
-        }, value);
+        std::visit(
+            [&](const auto& alternative) {
+                CCodec<std::remove_cvref_t<decltype(alternative)>, F>::write(s, alternative, child);
+            },
+            value);
         detail::sequence_item_end<F>(s, c);
         detail::sequence_end<F>(s, c);
     }

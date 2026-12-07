@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/formats/opaque.hpp:84`](../../include/lo6rs/formats/opaque.hpp#L84)
+Source: [`include/lo6rs/formats/opaque.hpp:91`](../../include/lo6rs/formats/opaque.hpp#L91)
 
 
 ## Related declarations
@@ -23,4 +23,4 @@ Source: [`include/lo6rs/formats/opaque.hpp:84`](../../include/lo6rs/formats/opaq
 virtual lo6rs::serialization::COpaqueStreamProvenance::~COpaqueStreamProvenance()=default
 ```
 
-Source: [`include/lo6rs/formats/opaque.hpp:85`](../../include/lo6rs/formats/opaque.hpp#L85)
+Source: [`include/lo6rs/formats/opaque.hpp:92`](../../include/lo6rs/formats/opaque.hpp#L92)

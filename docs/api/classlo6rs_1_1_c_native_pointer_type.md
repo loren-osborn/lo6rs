@@ -16,7 +16,7 @@ class lo6rs::CNativePointerType
 
 ## Related declarations
 
-- Base class: [`lo6rs::CNativeType< T * >`](classlo6rs_1_1_c_native_type.md)
+- Base class: [`lo6rs::CCapabilityType< CNativePointerType< T >, CNativeType< T * > >`](classlo6rs_1_1_c_capability_type.md)
 
 ## Members
 
@@ -40,32 +40,32 @@ TypeKind lo6rs::CNativePointerType< T >::kind() const noexcept override
 
 Source: [`include/lo6rs/reflection/native_pointer.hpp:22`](../../include/lo6rs/reflection/native_pointer.hpp#L22)
 
-<a name="classlo6rs_1_1_c_native_pointer_type_1a6c1e675f76bc5d82cd571bff2e42b809"></a>
+<a name="classlo6rs_1_1_c_native_pointer_type_1a449ba8a58a8277df2029dd0d6bcfc7bf"></a>
 
-### elementType
+### capElementType
 
 ```cpp
-const CType * lo6rs::CNativePointerType< T >::elementType() const noexcept override
+const CType * lo6rs::CNativePointerType< T >::capElementType() const noexcept
 ```
 
 Source: [`include/lo6rs/reflection/native_pointer.hpp:25`](../../include/lo6rs/reflection/native_pointer.hpp#L25)
 
-<a name="classlo6rs_1_1_c_native_pointer_type_1ac1b9a8029bb9d9a68992db0abd129d28"></a>
+<a name="classlo6rs_1_1_c_native_pointer_type_1a6370d7145b80d97a612eddd4457ce046"></a>
 
-### nullable
+### capNullable
 
 ```cpp
-bool lo6rs::CNativePointerType< T >::nullable() const noexcept override
+bool lo6rs::CNativePointerType< T >::capNullable() const noexcept
 ```
 
 Source: [`include/lo6rs/reflection/native_pointer.hpp:28`](../../include/lo6rs/reflection/native_pointer.hpp#L28)
 
-<a name="classlo6rs_1_1_c_native_pointer_type_1a5e3bbb24dffd0645634a34ae70113d02"></a>
+<a name="classlo6rs_1_1_c_native_pointer_type_1ab2c2410a98f6dd253ed93b4c8b749834"></a>
 
-### pointeeConst
+### capPointeeConst
 
 ```cpp
-bool lo6rs::CNativePointerType< T >::pointeeConst() const noexcept override
+bool lo6rs::CNativePointerType< T >::capPointeeConst() const noexcept
 ```
 
 Source: [`include/lo6rs/reflection/native_pointer.hpp:31`](../../include/lo6rs/reflection/native_pointer.hpp#L31)
@@ -90,12 +90,12 @@ void lo6rs::CNativePointerType< T >::validate(const void *p_ptr) const override
 
 Source: [`include/lo6rs/reflection/native_pointer.hpp:38`](../../include/lo6rs/reflection/native_pointer.hpp#L38)
 
-<a name="classlo6rs_1_1_c_native_pointer_type_1ab082ed2ca1554d6f81fa09e28dcd51c0"></a>
+<a name="classlo6rs_1_1_c_native_pointer_type_1a0c01db83a8fb0eda47990bf6e7b2288b"></a>
 
-### dereference
+### capDereference
 
 ```cpp
-const void * lo6rs::CNativePointerType< T >::dereference(const void *p_ptr) const override
+const void * lo6rs::CNativePointerType< T >::capDereference(const void *p_ptr) const
 ```
 
 Source: [`include/lo6rs/reflection/native_pointer.hpp:42`](../../include/lo6rs/reflection/native_pointer.hpp#L42)

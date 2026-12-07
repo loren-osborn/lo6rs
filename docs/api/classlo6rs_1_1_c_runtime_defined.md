@@ -40,7 +40,7 @@ Source: [`include/lo6rs/detail/runtime_class_impl.hpp:168`](../../include/lo6rs/
 lo6rs::CRuntimeDefined< Base >::CRuntimeDefined(const CRuntimeDefined &other)
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:176`](../../include/lo6rs/detail/runtime_class_impl.hpp#L176)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:177`](../../include/lo6rs/detail/runtime_class_impl.hpp#L177)
 
 <a name="classlo6rs_1_1_c_runtime_defined_1aa98d58ebf268bead711737ca09e48b60"></a>
 
@@ -50,7 +50,7 @@ Source: [`include/lo6rs/detail/runtime_class_impl.hpp:176`](../../include/lo6rs/
 CRuntimeDefined & lo6rs::CRuntimeDefined< Base >::operator=(const CRuntimeDefined &other)
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:178`](../../include/lo6rs/detail/runtime_class_impl.hpp#L178)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:179`](../../include/lo6rs/detail/runtime_class_impl.hpp#L179)
 
 <a name="classlo6rs_1_1_c_runtime_defined_1add887625ac79761d5605602fb3a5cd43"></a>
 
@@ -60,4 +60,4 @@ Source: [`include/lo6rs/detail/runtime_class_impl.hpp:178`](../../include/lo6rs/
 const CClassInfo & lo6rs::CRuntimeDefined< Base >::classInfo() const final
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:188`](../../include/lo6rs/detail/runtime_class_impl.hpp#L188)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:189`](../../include/lo6rs/detail/runtime_class_impl.hpp#L189)

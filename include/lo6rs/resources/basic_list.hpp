@@ -177,7 +177,8 @@ private:
 public:
     explicit CBasicResourceList(CName n, Edges edges = {}, Order order = {},
                                 ListRegistration registration = ListRegistration::GLOBAL)
-        : CResourceList(std::move(n), registration), m_comparator(std::move(order)), m_edges(std::move(edges)) {
+        : CResourceList(std::move(n), registration), m_comparator(std::move(order)),
+          m_edges(std::move(edges)) {
         if constexpr (same_list_policy<Tag> != SameList::PROHIBITED && !Permanent) {
             if (!m_edges) {
                 if constexpr (std::derived_from<T, CObject>)

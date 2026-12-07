@@ -16,16 +16,16 @@ class lo6rs::CObjectType
 
 ## Related declarations
 
-- Base class: [`lo6rs::CNativeType< T >`](classlo6rs_1_1_c_native_type.md)
+- Base class: [`lo6rs::CCapabilityType< CObjectType< T >, CNativeType< T > >`](classlo6rs_1_1_c_capability_type.md)
 
 ## Members
 
-<a name="classlo6rs_1_1_c_object_type_1a9271c1248d9913763e614dd6a0c381a0"></a>
+<a name="classlo6rs_1_1_c_object_type_1aa3d3cb744ce59e28f6ccf865d9a716bc"></a>
 
-### visitResourceReferences
+### capVisitResourceReferences
 
 ```cpp
-void lo6rs::CObjectType< T >::visitResourceReferences(const void *p_ptr, const ResourceReferenceVisitor &visit) const override
+void lo6rs::CObjectType< T >::capVisitResourceReferences(const void *p_ptr, const ResourceReferenceVisitor &visit) const
 ```
 
 Source: [`include/lo6rs/serialization/inline_objects.hpp:65`](../../include/lo6rs/serialization/inline_objects.hpp#L65)
@@ -40,45 +40,35 @@ TypeKind lo6rs::CObjectType< T >::kind() const noexcept override
 
 Source: [`include/lo6rs/serialization/inline_objects.hpp:69`](../../include/lo6rs/serialization/inline_objects.hpp#L69)
 
-<a name="classlo6rs_1_1_c_object_type_1a502208e3851d778bf280ac0c4732af72"></a>
+<a name="classlo6rs_1_1_c_object_type_1a43fb2a67888cd97d458e716ae5e19316"></a>
 
-### objectTarget
+### capObjectTarget
 
 ```cpp
-const CObject * lo6rs::CObjectType< T >::objectTarget(const void *p_ptr) const override
+const CObject * lo6rs::CObjectType< T >::capObjectTarget(const void *p_ptr) const
 ```
 
 Source: [`include/lo6rs/serialization/inline_objects.hpp:72`](../../include/lo6rs/serialization/inline_objects.hpp#L72)
 
-<a name="classlo6rs_1_1_c_object_type_1ac96ee704f4b18a25655a9804545b5924"></a>
+<a name="classlo6rs_1_1_c_object_type_1afbcb39222284da27a13a6b7fb614e227"></a>
 
-### canFollowUnboundObject
+### capCanFollowUnboundObject
 
 ```cpp
-bool lo6rs::CObjectType< T >::canFollowUnboundObject() const noexcept override
+bool lo6rs::CObjectType< T >::capCanFollowUnboundObject() const noexcept
 ```
 
 Source: [`include/lo6rs/serialization/inline_objects.hpp:75`](../../include/lo6rs/serialization/inline_objects.hpp#L75)
 
-<a name="classlo6rs_1_1_c_object_type_1a9ef4adc76b95aca4ce36438ac03b7cb9"></a>
+<a name="classlo6rs_1_1_c_object_type_1aa140adcbdbcb8d81300aa2381a47d71c"></a>
 
-### classAccessor
+### capClassAccessor
 
 ```cpp
-ClassAccessor lo6rs::CObjectType< T >::classAccessor() const noexcept override
+ClassAccessor lo6rs::CObjectType< T >::capClassAccessor() const noexcept
 ```
 
 Source: [`include/lo6rs/serialization/inline_objects.hpp:78`](../../include/lo6rs/serialization/inline_objects.hpp#L78)
-
-<a name="classlo6rs_1_1_c_object_type_1ad074dba3c8c3dad9acbbeb026c9f72f1"></a>
-
-### objectReferenceFromValue
-
-```cpp
-const CObject * lo6rs::CObjectType< T >::objectReferenceFromValue(const memory::any &a, bool constant_bool) const override
-```
-
-Source: [`include/lo6rs/serialization/inline_objects.hpp:81`](../../include/lo6rs/serialization/inline_objects.hpp#L81)
 
 <a name="classlo6rs_1_1_c_object_type_1a1cf10e938dbd3839fd11436c741c86ef"></a>
 
@@ -88,4 +78,4 @@ Source: [`include/lo6rs/serialization/inline_objects.hpp:81`](../../include/lo6r
 void lo6rs::CObjectType< T >::validate(const void *p_ptr) const override
 ```
 
-Source: [`include/lo6rs/serialization/inline_objects.hpp:87`](../../include/lo6rs/serialization/inline_objects.hpp#L87)
+Source: [`include/lo6rs/serialization/inline_objects.hpp:82`](../../include/lo6rs/serialization/inline_objects.hpp#L82)

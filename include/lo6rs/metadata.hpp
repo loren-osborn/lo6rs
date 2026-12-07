@@ -108,13 +108,26 @@ class CSnapshot {
                        "nullable: " + std::string(t.nullable() ? "yes" : "no"),
                        "pointee const: " + std::string(t.pointeeConst() ? "yes" : "no")};
         switch (t.semanticKind()) {
-        case SemanticKind::POINT: n.m_details.push_back("semantic: point"); break;
-        case SemanticKind::LINE: n.m_details.push_back("semantic: line"); break;
-        case SemanticKind::RECTANGLE: n.m_details.push_back("semantic: rectangle"); break;
-        case SemanticKind::POLYGON: n.m_details.push_back("semantic: polygon"); break;
-        case SemanticKind::COLOR: n.m_details.push_back("semantic: color"); break;
-        case SemanticKind::LOCALIZED_STRING: n.m_details.push_back("semantic: localized string"); break;
-        case SemanticKind::NONE: break;
+        case SemanticKind::POINT:
+            n.m_details.push_back("semantic: point");
+            break;
+        case SemanticKind::LINE:
+            n.m_details.push_back("semantic: line");
+            break;
+        case SemanticKind::RECTANGLE:
+            n.m_details.push_back("semantic: rectangle");
+            break;
+        case SemanticKind::POLYGON:
+            n.m_details.push_back("semantic: polygon");
+            break;
+        case SemanticKind::COLOR:
+            n.m_details.push_back("semantic: color");
+            break;
+        case SemanticKind::LOCALIZED_STRING:
+            n.m_details.push_back("semantic: localized string");
+            break;
+        case SemanticKind::NONE:
+            break;
         }
         if (auto b = t.numericBounds()) {
             n.m_details.push_back("minimum: " + std::to_string(b->m_minimum));

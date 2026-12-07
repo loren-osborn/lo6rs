@@ -6,176 +6,186 @@
 
 Kind: class
 
-Source: [`include/lo6rs/geometry.hpp:43`](../../include/lo6rs/geometry.hpp#L43)
+Source: [`include/lo6rs/geometry.hpp:76`](../../include/lo6rs/geometry.hpp#L76)
 
 ```cpp
-template <class D, class T, T D::*... Members>
+template <SemanticKind Semantic, class D, class T, T D::*... Members>
 class lo6rs::detail::CComponentsType
 ```
 
 
 ## Related declarations
 
-- Base class: [`lo6rs::CNativeType< D >`](classlo6rs_1_1_c_native_type.md)
+- Base class: [`lo6rs::CCapabilityType< CComponentsType< Semantic, D, T, Members... >, CNativeType< D > >`](classlo6rs_1_1_c_capability_type.md)
 
 ## Members
 
-<a name="classlo6rs_1_1detail_1_1_c_components_type_1a2e2b5075a253e72a66fcc6303c6c4362"></a>
+<a name="classlo6rs_1_1detail_1_1_c_components_type_1abafb497c3d9e9c203f82b61859c9dfe1"></a>
 
 ### CComponentsType
 
 ```cpp
-lo6rs::detail::CComponentsType< D, T, Members >::CComponentsType(TypedType< T > component, std::optional< D > initial={})
+lo6rs::detail::CComponentsType< Semantic, D, T, Members >::CComponentsType(TypedType< T > component, std::optional< D > initial={})
 ```
 
-Source: [`include/lo6rs/geometry.hpp:60`](../../include/lo6rs/geometry.hpp#L60)
+Source: [`include/lo6rs/geometry.hpp:94`](../../include/lo6rs/geometry.hpp#L94)
 
-<a name="classlo6rs_1_1detail_1_1_c_components_type_1acc2ddf21a81e47c43d82424316d2139d"></a>
+<a name="classlo6rs_1_1detail_1_1_c_components_type_1a981367243cb04b6d5af1609511c0b77f"></a>
+
+### capSemanticKind
+
+```cpp
+SemanticKind lo6rs::detail::CComponentsType< Semantic, D, T, Members >::capSemanticKind() const noexcept
+```
+
+Source: [`include/lo6rs/geometry.hpp:99`](../../include/lo6rs/geometry.hpp#L99)
+
+<a name="classlo6rs_1_1detail_1_1_c_components_type_1a19ffff8766d30e7d7f87a7ff23242b66"></a>
 
 ### kind
 
 ```cpp
-TypeKind lo6rs::detail::CComponentsType< D, T, Members >::kind() const noexcept override
+TypeKind lo6rs::detail::CComponentsType< Semantic, D, T, Members >::kind() const noexcept override
 ```
 
-Source: [`include/lo6rs/geometry.hpp:65`](../../include/lo6rs/geometry.hpp#L65)
+Source: [`include/lo6rs/geometry.hpp:102`](../../include/lo6rs/geometry.hpp#L102)
 
-<a name="classlo6rs_1_1detail_1_1_c_components_type_1a2f31a0283b407e953daa92f74f4b8684"></a>
+<a name="classlo6rs_1_1detail_1_1_c_components_type_1a1c4af5f1f2245a3b65a5d881b87bdb1e"></a>
 
-### elementType
+### capElementType
 
 ```cpp
-const CType * lo6rs::detail::CComponentsType< D, T, Members >::elementType() const noexcept override
+const CType * lo6rs::detail::CComponentsType< Semantic, D, T, Members >::capElementType() const noexcept
 ```
 
-Source: [`include/lo6rs/geometry.hpp:68`](../../include/lo6rs/geometry.hpp#L68)
+Source: [`include/lo6rs/geometry.hpp:105`](../../include/lo6rs/geometry.hpp#L105)
 
-<a name="classlo6rs_1_1detail_1_1_c_components_type_1a28d6fe6e1fab975979d5a891c73ad932"></a>
+<a name="classlo6rs_1_1detail_1_1_c_components_type_1ac7661fd8917d6445b210461ce70a6f41"></a>
 
 ### equals
 
 ```cpp
-bool lo6rs::detail::CComponentsType< D, T, Members >::equals(const CType &rhs) const noexcept override
+bool lo6rs::detail::CComponentsType< Semantic, D, T, Members >::equals(const CType &rhs) const noexcept override
 ```
 
-Source: [`include/lo6rs/geometry.hpp:71`](../../include/lo6rs/geometry.hpp#L71)
+Source: [`include/lo6rs/geometry.hpp:108`](../../include/lo6rs/geometry.hpp#L108)
 
-<a name="classlo6rs_1_1detail_1_1_c_components_type_1aa5b38090de317fdd96dbca00918a3d76"></a>
+<a name="classlo6rs_1_1detail_1_1_c_components_type_1aafc4f3aa8559a37cbbe586a120bb24a8"></a>
 
 ### defaultValue
 
 ```cpp
-memory::any lo6rs::detail::CComponentsType< D, T, Members >::defaultValue() const override
+memory::any lo6rs::detail::CComponentsType< Semantic, D, T, Members >::defaultValue() const override
 ```
 
-Source: [`include/lo6rs/geometry.hpp:75`](../../include/lo6rs/geometry.hpp#L75)
+Source: [`include/lo6rs/geometry.hpp:112`](../../include/lo6rs/geometry.hpp#L112)
 
-<a name="classlo6rs_1_1detail_1_1_c_components_type_1af098f672d94d55516a2669965148e554"></a>
+<a name="classlo6rs_1_1detail_1_1_c_components_type_1a0d84d571bc92258c2c05707094908740"></a>
 
-### fixedExtent
+### capFixedExtent
 
 ```cpp
-std::optional< std::size_t > lo6rs::detail::CComponentsType< D, T, Members >::fixedExtent() const noexcept override
+std::optional< std::size_t > lo6rs::detail::CComponentsType< Semantic, D, T, Members >::capFixedExtent() const noexcept
 ```
 
-Source: [`include/lo6rs/geometry.hpp:79`](../../include/lo6rs/geometry.hpp#L79)
+Source: [`include/lo6rs/geometry.hpp:116`](../../include/lo6rs/geometry.hpp#L116)
 
-<a name="classlo6rs_1_1detail_1_1_c_components_type_1a2c72399f7646168567da23183783f445"></a>
+<a name="classlo6rs_1_1detail_1_1_c_components_type_1ad5a4817cdf1f2248c24ac1ec9f790fb5"></a>
 
-### elementCount
+### capElementCount
 
 ```cpp
-std::size_t lo6rs::detail::CComponentsType< D, T, Members >::elementCount(const void *) const override
+std::size_t lo6rs::detail::CComponentsType< Semantic, D, T, Members >::capElementCount(const void *) const
 ```
 
-Source: [`include/lo6rs/geometry.hpp:82`](../../include/lo6rs/geometry.hpp#L82)
+Source: [`include/lo6rs/geometry.hpp:119`](../../include/lo6rs/geometry.hpp#L119)
 
-<a name="classlo6rs_1_1detail_1_1_c_components_type_1a2b3cff9a38260f7b34fbca4cf70c1938"></a>
+<a name="classlo6rs_1_1detail_1_1_c_components_type_1a7652fab55354bc7532d70b184e1e5682"></a>
 
-### elementAddress
+### capElementAddress
 
 ```cpp
-const void * lo6rs::detail::CComponentsType< D, T, Members >::elementAddress(const void *p_ptr, std::size_t i) const override
+const void * lo6rs::detail::CComponentsType< Semantic, D, T, Members >::capElementAddress(const void *p_ptr, std::size_t i) const
 ```
 
-Source: [`include/lo6rs/geometry.hpp:85`](../../include/lo6rs/geometry.hpp#L85)
+Source: [`include/lo6rs/geometry.hpp:122`](../../include/lo6rs/geometry.hpp#L122)
 
-<a name="classlo6rs_1_1detail_1_1_c_components_type_1a578b8e6b3109a69aabd0294c80619425"></a>
+<a name="classlo6rs_1_1detail_1_1_c_components_type_1a25ed3e1520955844de5c81d61e5d2516"></a>
 
-### elementAddress
+### capElementAddress
 
 ```cpp
-void * lo6rs::detail::CComponentsType< D, T, Members >::elementAddress(void *p_ptr, std::size_t i) const override
+void * lo6rs::detail::CComponentsType< Semantic, D, T, Members >::capElementAddress(void *p_ptr, std::size_t i) const
 ```
 
-Source: [`include/lo6rs/geometry.hpp:88`](../../include/lo6rs/geometry.hpp#L88)
+Source: [`include/lo6rs/geometry.hpp:125`](../../include/lo6rs/geometry.hpp#L125)
 
-<a name="classlo6rs_1_1detail_1_1_c_components_type_1a55d8a34d095811fdbf81de078eb4b524"></a>
+<a name="classlo6rs_1_1detail_1_1_c_components_type_1a34c9bce196362db26ea9ee8a577473e5"></a>
 
 ### validate
 
 ```cpp
-void lo6rs::detail::CComponentsType< D, T, Members >::validate(const void *p_ptr) const override
+void lo6rs::detail::CComponentsType< Semantic, D, T, Members >::validate(const void *p_ptr) const override
 ```
 
-Source: [`include/lo6rs/geometry.hpp:91`](../../include/lo6rs/geometry.hpp#L91)
+Source: [`include/lo6rs/geometry.hpp:128`](../../include/lo6rs/geometry.hpp#L128)
 
-<a name="classlo6rs_1_1detail_1_1_c_components_type_1a10eb4ce58b8ef3315175c9f599eb507e"></a>
+<a name="classlo6rs_1_1detail_1_1_c_components_type_1a1b6a9e3cb7e0bb664496d48e6b216023"></a>
 
-### elements
+### capElements
 
 ```cpp
-std::vector< memory::any > lo6rs::detail::CComponentsType< D, T, Members >::elements(const memory::any &value) const override
+std::vector< memory::any > lo6rs::detail::CComponentsType< Semantic, D, T, Members >::capElements(const memory::any &value) const
 ```
 
-Source: [`include/lo6rs/geometry.hpp:95`](../../include/lo6rs/geometry.hpp#L95)
+Source: [`include/lo6rs/geometry.hpp:132`](../../include/lo6rs/geometry.hpp#L132)
 
-<a name="classlo6rs_1_1detail_1_1_c_components_type_1a692440dfbd339aeb93beb13999d171d4"></a>
+<a name="classlo6rs_1_1detail_1_1_c_components_type_1a442d559789d447c3fa993f1c8e0df207"></a>
 
-### compose
+### capCompose
 
 ```cpp
-memory::any lo6rs::detail::CComponentsType< D, T, Members >::compose(const std::vector< memory::any > &values) const override
+memory::any lo6rs::detail::CComponentsType< Semantic, D, T, Members >::capCompose(const std::vector< memory::any > &values) const
 ```
 
-Source: [`include/lo6rs/geometry.hpp:103`](../../include/lo6rs/geometry.hpp#L103)
+Source: [`include/lo6rs/geometry.hpp:140`](../../include/lo6rs/geometry.hpp#L140)
 
-<a name="classlo6rs_1_1detail_1_1_c_components_type_1a16b9309b5b5978fc06d3009712249e89"></a>
+<a name="classlo6rs_1_1detail_1_1_c_components_type_1a6c9c39c3bf2e23713693d111150959d6"></a>
 
 ### write
 
 ```cpp
-void lo6rs::detail::CComponentsType< D, T, Members >::write(std::ostream &out, const void *p_ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
+void lo6rs::detail::CComponentsType< Semantic, D, T, Members >::write(std::ostream &out, const void *p_ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
 ```
 
-Source: [`include/lo6rs/geometry.hpp:106`](../../include/lo6rs/geometry.hpp#L106)
+Source: [`include/lo6rs/geometry.hpp:143`](../../include/lo6rs/geometry.hpp#L143)
 
-<a name="classlo6rs_1_1detail_1_1_c_components_type_1abe48778b5662e04a114d90143c92558d"></a>
+<a name="classlo6rs_1_1detail_1_1_c_components_type_1a4783fecc643238e122ae4480012d717c"></a>
 
 ### readDefault
 
 ```cpp
-memory::any lo6rs::detail::CComponentsType< D, T, Members >::readDefault(std::istream &in, const serialization::CFormat &f, const serialization::CContext &c) const override
+memory::any lo6rs::detail::CComponentsType< Semantic, D, T, Members >::readDefault(std::istream &in, const serialization::CFormat &f, const serialization::CContext &c) const override
 ```
 
-Source: [`include/lo6rs/geometry.hpp:111`](../../include/lo6rs/geometry.hpp#L111)
+Source: [`include/lo6rs/geometry.hpp:148`](../../include/lo6rs/geometry.hpp#L148)
 
-<a name="classlo6rs_1_1detail_1_1_c_components_type_1adca5760f9f42e0df5259f08bf636129d"></a>
+<a name="classlo6rs_1_1detail_1_1_c_components_type_1a167141b75741c4ac765641311bb3d007"></a>
 
 ### readValue
 
 ```cpp
-memory::any lo6rs::detail::CComponentsType< D, T, Members >::readValue(std::istream &in, const void *, const serialization::CFormat &f, const serialization::CContext &c) const override
+memory::any lo6rs::detail::CComponentsType< Semantic, D, T, Members >::readValue(std::istream &in, const void *, const serialization::CFormat &f, const serialization::CContext &c) const override
 ```
 
-Source: [`include/lo6rs/geometry.hpp:115`](../../include/lo6rs/geometry.hpp#L115)
+Source: [`include/lo6rs/geometry.hpp:152`](../../include/lo6rs/geometry.hpp#L152)
 
-<a name="classlo6rs_1_1detail_1_1_c_components_type_1a170b7ca5928ddd16b0a068384cd04a31"></a>
+<a name="classlo6rs_1_1detail_1_1_c_components_type_1af1954e539c103d3f69c67ecba6b4387d"></a>
 
 ### read
 
 ```cpp
-void lo6rs::detail::CComponentsType< D, T, Members >::read(std::istream &in, void *p_ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
+void lo6rs::detail::CComponentsType< Semantic, D, T, Members >::read(std::istream &in, void *p_ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
 ```
 
-Source: [`include/lo6rs/geometry.hpp:119`](../../include/lo6rs/geometry.hpp#L119)
+Source: [`include/lo6rs/geometry.hpp:156`](../../include/lo6rs/geometry.hpp#L156)

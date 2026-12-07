@@ -16,7 +16,7 @@ class lo6rs::CSmartObjectType
 
 ## Related declarations
 
-- Base class: [`lo6rs::CNativeType< std::conditional_t< Weak, std::weak_ptr< T >, std::shared_ptr< T > > >`](classlo6rs_1_1_c_native_type.md)
+- Base class: [`lo6rs::CCapabilityType< CSmartObjectType< T, Weak >, CNativeType< std::conditional_t< Weak, std::weak_ptr< T >, std::shared_ptr< T > > > >`](classlo6rs_1_1_c_capability_type.md)
 
 ## Members
 
@@ -28,17 +28,17 @@ class lo6rs::CSmartObjectType
 lo6rs::CSmartObjectType< T, Weak >::CSmartObjectType(bool nullable_bool)
 ```
 
-Source: [`include/lo6rs/reflection/object_references.hpp:88`](../../include/lo6rs/reflection/object_references.hpp#L88)
+Source: [`include/lo6rs/reflection/object_references.hpp:90`](../../include/lo6rs/reflection/object_references.hpp#L90)
 
-<a name="classlo6rs_1_1_c_smart_object_type_1a30b6b08033d294829804a8db04009a34"></a>
+<a name="classlo6rs_1_1_c_smart_object_type_1ab1bf788f8202dc4971624d84bdf3cd78"></a>
 
-### objectReferenceKind
+### capObjectReferenceKind
 
 ```cpp
-ObjectReferenceKind lo6rs::CSmartObjectType< T, Weak >::objectReferenceKind() const noexcept override
+ObjectReferenceKind lo6rs::CSmartObjectType< T, Weak >::capObjectReferenceKind() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/object_references.hpp:89`](../../include/lo6rs/reflection/object_references.hpp#L89)
+Source: [`include/lo6rs/reflection/object_references.hpp:91`](../../include/lo6rs/reflection/object_references.hpp#L91)
 
 <a name="classlo6rs_1_1_c_smart_object_type_1a7cf886cf7b27a2ae9745274c957a9232"></a>
 
@@ -48,37 +48,37 @@ Source: [`include/lo6rs/reflection/object_references.hpp:89`](../../include/lo6r
 TypeKind lo6rs::CSmartObjectType< T, Weak >::kind() const noexcept override
 ```
 
-Source: [`include/lo6rs/reflection/object_references.hpp:92`](../../include/lo6rs/reflection/object_references.hpp#L92)
+Source: [`include/lo6rs/reflection/object_references.hpp:94`](../../include/lo6rs/reflection/object_references.hpp#L94)
 
-<a name="classlo6rs_1_1_c_smart_object_type_1ad6422aaea676921d339684959a63a4b5"></a>
+<a name="classlo6rs_1_1_c_smart_object_type_1a1e8a4d118278173bebc70ad0bd67ff62"></a>
 
-### classAccessor
-
-```cpp
-ClassAccessor lo6rs::CSmartObjectType< T, Weak >::classAccessor() const noexcept override
-```
-
-Source: [`include/lo6rs/reflection/object_references.hpp:95`](../../include/lo6rs/reflection/object_references.hpp#L95)
-
-<a name="classlo6rs_1_1_c_smart_object_type_1af1343d1ca5de5db31c50e5f50e7d31c4"></a>
-
-### nullable
+### capClassAccessor
 
 ```cpp
-bool lo6rs::CSmartObjectType< T, Weak >::nullable() const noexcept override
+ClassAccessor lo6rs::CSmartObjectType< T, Weak >::capClassAccessor() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/object_references.hpp:98`](../../include/lo6rs/reflection/object_references.hpp#L98)
+Source: [`include/lo6rs/reflection/object_references.hpp:97`](../../include/lo6rs/reflection/object_references.hpp#L97)
 
-<a name="classlo6rs_1_1_c_smart_object_type_1a4109019510392d302bb2d1c0ebb8a54f"></a>
+<a name="classlo6rs_1_1_c_smart_object_type_1a6a9f2ded8b0b7beff013fddc202ce8d8"></a>
 
-### pointeeConst
+### capNullable
 
 ```cpp
-bool lo6rs::CSmartObjectType< T, Weak >::pointeeConst() const noexcept override
+bool lo6rs::CSmartObjectType< T, Weak >::capNullable() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/object_references.hpp:101`](../../include/lo6rs/reflection/object_references.hpp#L101)
+Source: [`include/lo6rs/reflection/object_references.hpp:100`](../../include/lo6rs/reflection/object_references.hpp#L100)
+
+<a name="classlo6rs_1_1_c_smart_object_type_1a2674e36290d773cf4c49825464353dc8"></a>
+
+### capPointeeConst
+
+```cpp
+bool lo6rs::CSmartObjectType< T, Weak >::capPointeeConst() const noexcept
+```
+
+Source: [`include/lo6rs/reflection/object_references.hpp:103`](../../include/lo6rs/reflection/object_references.hpp#L103)
 
 <a name="classlo6rs_1_1_c_smart_object_type_1a4de1db06c26351d7c3f9540b81f515b5"></a>
 
@@ -88,47 +88,47 @@ Source: [`include/lo6rs/reflection/object_references.hpp:101`](../../include/lo6
 bool lo6rs::CSmartObjectType< T, Weak >::equals(const CType &other) const noexcept override
 ```
 
-Source: [`include/lo6rs/reflection/object_references.hpp:104`](../../include/lo6rs/reflection/object_references.hpp#L104)
+Source: [`include/lo6rs/reflection/object_references.hpp:106`](../../include/lo6rs/reflection/object_references.hpp#L106)
 
-<a name="classlo6rs_1_1_c_smart_object_type_1a468a8939c4a739cdfb893aaa21535cbe"></a>
+<a name="classlo6rs_1_1_c_smart_object_type_1ae5f3f4576c79d2e080132316335bbc69"></a>
 
-### dereference
-
-```cpp
-const void * lo6rs::CSmartObjectType< T, Weak >::dereference(const void *p_ptr) const override
-```
-
-Source: [`include/lo6rs/reflection/object_references.hpp:108`](../../include/lo6rs/reflection/object_references.hpp#L108)
-
-<a name="classlo6rs_1_1_c_smart_object_type_1ab52bec509dd59dfddf5c7db386910cfc"></a>
-
-### objectTarget
+### capDereference
 
 ```cpp
-const CObject * lo6rs::CSmartObjectType< T, Weak >::objectTarget(const void *p_ptr) const override
+const void * lo6rs::CSmartObjectType< T, Weak >::capDereference(const void *p_ptr) const
 ```
 
-Source: [`include/lo6rs/reflection/object_references.hpp:111`](../../include/lo6rs/reflection/object_references.hpp#L111)
+Source: [`include/lo6rs/reflection/object_references.hpp:110`](../../include/lo6rs/reflection/object_references.hpp#L110)
 
-<a name="classlo6rs_1_1_c_smart_object_type_1af5c1309af2b287195078f5e9666ac834"></a>
+<a name="classlo6rs_1_1_c_smart_object_type_1aa81283de5f0536638b8888813e73b94b"></a>
 
-### canFollowUnboundObject
+### capObjectTarget
 
 ```cpp
-bool lo6rs::CSmartObjectType< T, Weak >::canFollowUnboundObject() const noexcept override
+const CObject * lo6rs::CSmartObjectType< T, Weak >::capObjectTarget(const void *p_ptr) const
 ```
 
-Source: [`include/lo6rs/reflection/object_references.hpp:114`](../../include/lo6rs/reflection/object_references.hpp#L114)
+Source: [`include/lo6rs/reflection/object_references.hpp:113`](../../include/lo6rs/reflection/object_references.hpp#L113)
 
-<a name="classlo6rs_1_1_c_smart_object_type_1a1e6e1832ce99e1f573fa3be4f590b6ae"></a>
+<a name="classlo6rs_1_1_c_smart_object_type_1a67d68b3d75d05e425ce82047bc1f656e"></a>
 
-### objectFromValue
+### capCanFollowUnboundObject
 
 ```cpp
-const CObject * lo6rs::CSmartObjectType< T, Weak >::objectFromValue(const memory::any &v) const override
+bool lo6rs::CSmartObjectType< T, Weak >::capCanFollowUnboundObject() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/object_references.hpp:117`](../../include/lo6rs/reflection/object_references.hpp#L117)
+Source: [`include/lo6rs/reflection/object_references.hpp:116`](../../include/lo6rs/reflection/object_references.hpp#L116)
+
+<a name="classlo6rs_1_1_c_smart_object_type_1a02e8ceea9cf1047f36b4092be967207f"></a>
+
+### capObjectFromValue
+
+```cpp
+const CObject * lo6rs::CSmartObjectType< T, Weak >::capObjectFromValue(const memory::any &v) const
+```
+
+Source: [`include/lo6rs/reflection/object_references.hpp:119`](../../include/lo6rs/reflection/object_references.hpp#L119)
 
 <a name="classlo6rs_1_1_c_smart_object_type_1a58f86ab8d898929b20b91f07044b6ab7"></a>
 
@@ -138,14 +138,36 @@ Source: [`include/lo6rs/reflection/object_references.hpp:117`](../../include/lo6
 void lo6rs::CSmartObjectType< T, Weak >::validate(const void *p_ptr) const override
 ```
 
-Source: [`include/lo6rs/reflection/object_references.hpp:120`](../../include/lo6rs/reflection/object_references.hpp#L120)
+Source: [`include/lo6rs/reflection/object_references.hpp:122`](../../include/lo6rs/reflection/object_references.hpp#L122)
 
-<a name="classlo6rs_1_1_c_smart_object_type_1a229ebd386ff08bc0f789a35eb1189179"></a>
+<a name="classlo6rs_1_1_c_smart_object_type_1a256c2b527c5e15ef0049eac1e183528e"></a>
 
-### objectValue
+### capFallbackObject
 
 ```cpp
-memory::any lo6rs::CSmartObjectType< T, Weak >::objectValue(const CObject *o_ptr, bool read_only_bool=false) const override
+std::shared_ptr< CObject > lo6rs::CSmartObjectType< T, Weak >::capFallbackObject(const memory::any &value) const
+requires (!Weak && !std::is_const_v<T>)
 ```
 
-Source: [`include/lo6rs/reflection/object_references.hpp:124`](../../include/lo6rs/reflection/object_references.hpp#L124)
+Source: [`include/lo6rs/reflection/object_references.hpp:126`](../../include/lo6rs/reflection/object_references.hpp#L126)
+
+<a name="classlo6rs_1_1_c_smart_object_type_1a7acff60f3901f882d37f4b270bd57f6d"></a>
+
+### capFallbackFromObject
+
+```cpp
+memory::any lo6rs::CSmartObjectType< T, Weak >::capFallbackFromObject(const std::shared_ptr< CObject > &value) const
+requires (!Weak && !std::is_const_v<T>)
+```
+
+Source: [`include/lo6rs/reflection/object_references.hpp:131`](../../include/lo6rs/reflection/object_references.hpp#L131)
+
+<a name="classlo6rs_1_1_c_smart_object_type_1acbaba828f311885b3ec03bfa6525cc57"></a>
+
+### capObjectValue
+
+```cpp
+memory::any lo6rs::CSmartObjectType< T, Weak >::capObjectValue(const CObject *o_ptr, bool read_only_bool=false) const
+```
+
+Source: [`include/lo6rs/reflection/object_references.hpp:143`](../../include/lo6rs/reflection/object_references.hpp#L143)

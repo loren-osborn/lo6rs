@@ -11,7 +11,7 @@ Source: [`include/lo6rs/cstring.hpp:42`](../../include/lo6rs/cstring.hpp#L42)
 
 ## Related declarations
 
-- Base class: [`lo6rs::CNativeType< CString >`](classlo6rs_1_1_c_native_type.md)
+- Base class: [`lo6rs::CCapabilityType< CStringType, CNativeType< CString > >`](classlo6rs_1_1_c_capability_type.md)
 
 ## Members
 
@@ -25,12 +25,12 @@ lo6rs::CStringType::CStringType(std::size_t max_bytes, bool nullable_bool)
 
 Source: [`include/lo6rs/cstring.hpp:47`](../../include/lo6rs/cstring.hpp#L47)
 
-<a name="classlo6rs_1_1_c_string_type_1add5c588ab84c5aa8a47eeaa8d0228970"></a>
+<a name="classlo6rs_1_1_c_string_type_1a3d995d035b3c8157e068d5807456b0f9"></a>
 
-### nullable
+### capNullable
 
 ```cpp
-bool lo6rs::CStringType::nullable() const noexcept override
+bool lo6rs::CStringType::capNullable() const noexcept
 ```
 
 Source: [`include/lo6rs/cstring.hpp:49`](../../include/lo6rs/cstring.hpp#L49)

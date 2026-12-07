@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/formats/opaque.hpp:72`](../../include/lo6rs/formats/opaque.hpp#L72)
+Source: [`include/lo6rs/formats/opaque.hpp:79`](../../include/lo6rs/formats/opaque.hpp#L79)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/formats/opaque.hpp:72`](../../include/lo6rs/formats/opaq
 memory::String lo6rs::serialization::CFieldLayout::m_prefix
 ```
 
-Source: [`include/lo6rs/formats/opaque.hpp:73`](../../include/lo6rs/formats/opaque.hpp#L73)
+Source: [`include/lo6rs/formats/opaque.hpp:80`](../../include/lo6rs/formats/opaque.hpp#L80)
 
 <a name="structlo6rs_1_1serialization_1_1_c_field_layout_1a8a4738c0b65866bc156a8b7ad24be75f"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/formats/opaque.hpp:73`](../../include/lo6rs/formats/opaq
 memory::String lo6rs::serialization::CFieldLayout::m_header
 ```
 
-Source: [`include/lo6rs/formats/opaque.hpp:73`](../../include/lo6rs/formats/opaque.hpp#L73)
+Source: [`include/lo6rs/formats/opaque.hpp:80`](../../include/lo6rs/formats/opaque.hpp#L80)
 
 <a name="structlo6rs_1_1serialization_1_1_c_field_layout_1a856d6368c35b537d869f5fe08b3f511b"></a>
 
@@ -39,7 +39,7 @@ Source: [`include/lo6rs/formats/opaque.hpp:73`](../../include/lo6rs/formats/opaq
 lo6rs::serialization::CFieldLayout::CFieldLayout()=default
 ```
 
-Source: [`include/lo6rs/formats/opaque.hpp:74`](../../include/lo6rs/formats/opaque.hpp#L74)
+Source: [`include/lo6rs/formats/opaque.hpp:81`](../../include/lo6rs/formats/opaque.hpp#L81)
 
 <a name="structlo6rs_1_1serialization_1_1_c_field_layout_1a9d0cdcd146bdce2d0f85f8fea8488317"></a>
 
@@ -49,4 +49,4 @@ Source: [`include/lo6rs/formats/opaque.hpp:74`](../../include/lo6rs/formats/opaq
 lo6rs::serialization::CFieldLayout::CFieldLayout(std::string_view p, std::string_view h)
 ```
 
-Source: [`include/lo6rs/formats/opaque.hpp:75`](../../include/lo6rs/formats/opaque.hpp#L75)
+Source: [`include/lo6rs/formats/opaque.hpp:82`](../../include/lo6rs/formats/opaque.hpp#L82)

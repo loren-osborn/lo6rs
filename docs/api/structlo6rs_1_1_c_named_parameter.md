@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/reflection/method_parameters.hpp:32`](../../include/lo6rs/reflection/method_parameters.hpp#L32)
+Source: [`include/lo6rs/reflection/method_parameters.hpp:58`](../../include/lo6rs/reflection/method_parameters.hpp#L58)
 
 ```cpp
 template <class T>
@@ -24,7 +24,7 @@ struct lo6rs::CNamedParameter
 TypedType<T> lo6rs::CNamedParameter< T >::m_pType
 ```
 
-Source: [`include/lo6rs/reflection/method_parameters.hpp:33`](../../include/lo6rs/reflection/method_parameters.hpp#L33)
+Source: [`include/lo6rs/reflection/method_parameters.hpp:59`](../../include/lo6rs/reflection/method_parameters.hpp#L59)
 
 <a name="structlo6rs_1_1_c_named_parameter_1a76c419db366602b0cf0ed16dd9be7517"></a>
 
@@ -34,7 +34,7 @@ Source: [`include/lo6rs/reflection/method_parameters.hpp:33`](../../include/lo6r
 memory::String lo6rs::CNamedParameter< T >::m_internalName
 ```
 
-Source: [`include/lo6rs/reflection/method_parameters.hpp:34`](../../include/lo6rs/reflection/method_parameters.hpp#L34)
+Source: [`include/lo6rs/reflection/method_parameters.hpp:60`](../../include/lo6rs/reflection/method_parameters.hpp#L60)
 
 <a name="structlo6rs_1_1_c_named_parameter_1a6b126284c873f929549ef9aa1dd2f82b"></a>
 
@@ -44,4 +44,4 @@ Source: [`include/lo6rs/reflection/method_parameters.hpp:34`](../../include/lo6r
 std::optional<memory::any> lo6rs::CNamedParameter< T >::m_defaultValue
 ```
 
-Source: [`include/lo6rs/reflection/method_parameters.hpp:35`](../../include/lo6rs/reflection/method_parameters.hpp#L35)
+Source: [`include/lo6rs/reflection/method_parameters.hpp:61`](../../include/lo6rs/reflection/method_parameters.hpp#L61)

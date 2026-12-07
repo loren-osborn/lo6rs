@@ -7,7 +7,8 @@
 
 namespace lo6rs {
 inline std::span<const CDynamicProperty> CObject::dynamicProperties() const noexcept {
-    return m_pDynamic ? std::span<const CDynamicProperty>(static_cast<const CDynamicPropertyBag&>(*m_pDynamic).entries())
+    return m_pDynamic ? std::span<const CDynamicProperty>(
+                            static_cast<const CDynamicPropertyBag&>(*m_pDynamic).entries())
                       : std::span<const CDynamicProperty>{};
 }
 inline const CDynamicProperty& CObject::dynamicProperty(std::string_view key) const {
@@ -16,16 +17,20 @@ inline const CDynamicProperty& CObject::dynamicProperty(std::string_view key) co
     return static_cast<const CDynamicPropertyBag&>(*m_pDynamic).at(key);
 }
 inline CDynamicPropertyBag CObject::dynamicSnapshot() const {
-    return m_pDynamic ? static_cast<const CDynamicPropertyBag&>(*m_pDynamic) : CDynamicPropertyBag{};
+    return m_pDynamic ? static_cast<const CDynamicPropertyBag&>(*m_pDynamic)
+                      : CDynamicPropertyBag{};
 }
 inline std::unique_ptr<CDynamicPropertyBag> CObject::copyDynamicData() const {
-    return m_pDynamic ? std::make_unique<CDynamicPropertyBag>(static_cast<const CDynamicPropertyBag&>(*m_pDynamic)) : nullptr;
+    return m_pDynamic ? std::make_unique<CDynamicPropertyBag>(
+                            static_cast<const CDynamicPropertyBag&>(*m_pDynamic))
+                      : nullptr;
 }
 // Trusted transaction rollback, analogous to replace_generic_data.
 inline void CObject::replaceDynamicData(std::unique_ptr<CDynamicPropertyBag> data_ptr) noexcept {
     m_pDynamic = std::move(data_ptr);
 }
-inline void CObject::addDynamicProperty(std::string_view key, std::string_view tag, const memory::any& value) {
+inline void CObject::addDynamicProperty(std::string_view key, std::string_view tag,
+                                        const memory::any& value) {
     auto next = dynamicSnapshot();
     next.add(key, tag, value);
     setDynamicProperties(std::move(next));

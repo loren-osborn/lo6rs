@@ -83,7 +83,8 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
         std::erase_if(fields, [&](const auto& field) {
             return std::any_of(generic_ptr->m_properties.begin(), generic_ptr->m_properties.end(),
                                [&](const auto& p) {
-                                   return p.m_pOverrideNative && p.m_pOverrideNative == field.m_pProperty;
+                                   return p.m_pOverrideNative &&
+                                          p.m_pOverrideNative == field.m_pProperty;
                                });
         });
     if (generic_ptr && generic_ptr->m_unknownClassName && generic_ptr->m_schema != schema)
@@ -155,7 +156,8 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
             auto value = [&] {
                 if (field.m_pAdapter) {
                     const auto& source = field.m_pTranslationProfile
-                        ? translated.source(*field.m_pTranslationProfile) : o;
+                                             ? translated.source(*field.m_pTranslationProfile)
+                                             : o;
                     field.m_pAdapter->m_customWrite(target, source, f, field_options);
                 } else
                     field.m_pProperty->type().write(target, field.m_pProperty->address(o), f,
@@ -183,11 +185,12 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
                 auto representation = binary_ptr->recoveredField(o.classInfo(), p.m_key);
                 if (!p.m_pPromoted || !representation ||
                     std::none_of(representation->m_types.begin(), representation->m_types.end(),
-                                 [&](const auto& type_ptr) { return type_ptr->equals(p.m_pPromoted->type()); }))
+                                 [&](const auto& type_ptr) {
+                                     return type_ptr->equals(p.m_pPromoted->type());
+                                 }))
                     throw CError("typed binary field does not match retained source layout");
-                binary_ptr->writePayload(s, c, [&](std::ostream& target) {
-                    p.m_pPromoted->write(target, f, c);
-                });
+                binary_ptr->writePayload(
+                    s, c, [&](std::ostream& target) { p.m_pPromoted->write(target, f, c); });
             } else {
                 if (p.m_pPromoted)
                     throw CError("invalid opaque binary field representation");

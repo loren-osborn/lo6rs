@@ -35,8 +35,8 @@ class CProperty : public CObject {
     std::function<void(CObject&, const memory::any&)> m_setter;
     bool m_bRuntime = false;
     CProperty(CName name, TypePtr type_ptr, PropertyPresentation presentation)
-        : CObject(ReflectionAccess::DEFINITION), m_name(std::move(name)), m_pType(std::move(type_ptr)), m_presentation(presentation),
-          m_bRuntime(true) {
+        : CObject(ReflectionAccess::DEFINITION), m_name(std::move(name)),
+          m_pType(std::move(type_ptr)), m_presentation(presentation), m_bRuntime(true) {
         m_name.validate();
         if (!detail::valid_owned_value_layout(m_pType))
             throw std::invalid_argument("unsupported runtime property type");
@@ -48,16 +48,20 @@ class CProperty : public CObject {
     }
     struct CReadOnlyTag {};
     CProperty(CName name, TypePtr type_ptr, CReadOnlyTag)
-        : CObject(ReflectionAccess::DEFINITION), m_name(std::move(name)), m_pType(std::move(type_ptr)),
-          m_presentation(PropertyPresentation::NON_EDITABLE) {
+        : CObject(ReflectionAccess::DEFINITION), m_name(std::move(name)),
+          m_pType(std::move(type_ptr)), m_presentation(PropertyPresentation::NON_EDITABLE) {
         m_name.validate();
         if (!m_pType)
             throw std::invalid_argument("null type descriptor");
     }
 
 public:
-    static const CClassInfo& staticClassInfo() { return detail::descriptor_class<CProperty>(); }
-    const CClassInfo& classInfo() const override { return staticClassInfo(); }
+    static const CClassInfo& staticClassInfo() {
+        return detail::descriptor_class<CProperty>();
+    }
+    const CClassInfo& classInfo() const override {
+        return staticClassInfo();
+    }
     /// An actual stable const subobject, not a computed temporary or writable member.
     template <class C, class T, class Getter>
         requires std::derived_from<C, CObject> &&
@@ -69,13 +73,15 @@ public:
         };
         return result;
     }
-    bool readOnly() const noexcept { return !m_bRuntime && !m_mutable; }
+    bool readOnly() const noexcept {
+        return !m_bRuntime && !m_mutable;
+    }
     template <class C, class T>
         requires std::derived_from<C, CObject> && (!std::is_const_v<T>)
     CProperty(CName name, T C::* member_ptr, TypedType<T> type,
               PropertyPresentation presentation = PropertyPresentation::NORMAL)
-        : CObject(ReflectionAccess::DEFINITION), m_name(std::move(name)), m_pType(std::move(type)), m_presentation(presentation),
-          m_mutable([member_ptr](CObject& obj) -> void* {
+        : CObject(ReflectionAccess::DEFINITION), m_name(std::move(name)), m_pType(std::move(type)),
+          m_presentation(presentation), m_mutable([member_ptr](CObject& obj) -> void* {
               return std::addressof(dynamic_cast<C&>(obj).*member_ptr);
           }),
           m_constAddress([member_ptr](const CObject& obj) -> const void* {

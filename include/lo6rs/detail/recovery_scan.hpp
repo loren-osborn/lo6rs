@@ -19,8 +19,8 @@ void scan_collection_children(std::istream& in, const CType& type, const CFormat
         if (!sequence.next())
             throw CError("missing variant alternative index");
         sequence.beginItem();
-        auto index = read_dispatch<std::uint32_t>(static_cast<ConfiguredFormats*>(nullptr), f, in,
-                                                   child);
+        auto index =
+            read_dispatch<std::uint32_t>(static_cast<ConfiguredFormats*>(nullptr), f, in, child);
         sequence.item();
         if (index >= type.alternativeCount() || !sequence.next())
             throw CError("invalid or missing variant alternative");

@@ -30,8 +30,7 @@ inline std::string CSession::invokeText(std::string_view n, std::istream& input)
         throw std::invalid_argument("trailing method input");
     auto result = invoke(n, args);
     if (m.returnPassing() != Passing::VALUE)
-        result =
-            m.copyReturnReference(result);
+        result = m.copyReturnReference(result);
     std::ostringstream out;
     m.returnType().writeValue(out, result, f, c);
     return out.str();

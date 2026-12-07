@@ -11,7 +11,6 @@ Source: [`include/lo6rs/memory.hpp:152`](../../include/lo6rs/memory.hpp#L152)
 
 ## Related declarations
 
-- Derived class: [`lo6rs::CClassInfo`](classlo6rs_1_1_c_class_info.md)
 - Derived class: [`lo6rs::CDynamicPropertyBag`](classlo6rs_1_1_c_dynamic_property_bag.md)
 - Derived class: [`lo6rs::CObject`](classlo6rs_1_1_c_object.md)
 - Derived class: [`lo6rs::serialization::CGenericData`](structlo6rs_1_1serialization_1_1_c_generic_data.md)

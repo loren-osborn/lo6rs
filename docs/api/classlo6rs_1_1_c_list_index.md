@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/lists/index.hpp:10`](../../include/lo6rs/lists/index.hpp#L10)
+Source: [`include/lo6rs/lists/index.hpp:11`](../../include/lo6rs/lists/index.hpp#L11)
 
 ```cpp
 template <class Tag>
@@ -25,7 +25,7 @@ A non-retaining positional identity, distinguished by its tag.
 lo6rs::CListIndex< Tag >::CListIndex()=default
 ```
 
-Source: [`include/lo6rs/lists/index.hpp:14`](../../include/lo6rs/lists/index.hpp#L14)
+Source: [`include/lo6rs/lists/index.hpp:15`](../../include/lo6rs/lists/index.hpp#L15)
 
 <a name="classlo6rs_1_1_c_list_index_1a7fbb05c6546f0736b3facd020e96673c"></a>
 
@@ -35,7 +35,7 @@ Source: [`include/lo6rs/lists/index.hpp:14`](../../include/lo6rs/lists/index.hpp
 lo6rs::CListIndex< Tag >::CListIndex(std::int32_t v)
 ```
 
-Source: [`include/lo6rs/lists/index.hpp:15`](../../include/lo6rs/lists/index.hpp#L15)
+Source: [`include/lo6rs/lists/index.hpp:16`](../../include/lo6rs/lists/index.hpp#L16)
 
 <a name="classlo6rs_1_1_c_list_index_1aee1479f02a64bca694df1abe63144217"></a>
 
@@ -45,7 +45,7 @@ Source: [`include/lo6rs/lists/index.hpp:15`](../../include/lo6rs/lists/index.hpp
 std::int32_t lo6rs::CListIndex< Tag >::value() const noexcept
 ```
 
-Source: [`include/lo6rs/lists/index.hpp:16`](../../include/lo6rs/lists/index.hpp#L16)
+Source: [`include/lo6rs/lists/index.hpp:17`](../../include/lo6rs/lists/index.hpp#L17)
 
 <a name="classlo6rs_1_1_c_list_index_1a8e215b1c89423e26c7196182025497b6"></a>
 
@@ -55,7 +55,7 @@ Source: [`include/lo6rs/lists/index.hpp:16`](../../include/lo6rs/lists/index.hpp
 bool lo6rs::CListIndex< Tag >::isNull() const noexcept
 ```
 
-Source: [`include/lo6rs/lists/index.hpp:19`](../../include/lo6rs/lists/index.hpp#L19)
+Source: [`include/lo6rs/lists/index.hpp:20`](../../include/lo6rs/lists/index.hpp#L20)
 
 <a name="classlo6rs_1_1_c_list_index_1a35525f159fe9064ed2747a3255f1e1a8"></a>
 
@@ -65,4 +65,4 @@ Source: [`include/lo6rs/lists/index.hpp:19`](../../include/lo6rs/lists/index.hpp
 bool lo6rs::CListIndex< Tag >::operator==(const CListIndex &) const noexcept=default
 ```
 
-Source: [`include/lo6rs/lists/index.hpp:22`](../../include/lo6rs/lists/index.hpp#L22)
+Source: [`include/lo6rs/lists/index.hpp:23`](../../include/lo6rs/lists/index.hpp#L23)

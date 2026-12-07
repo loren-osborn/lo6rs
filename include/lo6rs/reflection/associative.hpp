@@ -5,7 +5,8 @@
 #include <lo6rs/reflection/native_type.hpp>
 
 namespace lo6rs {
-template <class M> class CAssociativeType final : public CCapabilityType<CAssociativeType<M>, CNativeType<M>> {
+template <class M>
+class CAssociativeType final : public CCapabilityType<CAssociativeType<M>, CNativeType<M>> {
     using K = typename M::key_type;
     using V = typename M::mapped_type;
     TypedType<K> m_pKey;
@@ -51,7 +52,7 @@ public:
         }
     }
     void capVisitResourceReferences(const void* p_ptr,
-                                 const ResourceReferenceVisitor& visit) const {
+                                    const ResourceReferenceVisitor& visit) const {
         for (const auto& [key, value] : *static_cast<const M*>(p_ptr))
             m_pMapped->visitResourceReferences(&value, visit);
     }
@@ -80,7 +81,7 @@ public:
         return memory::any(std::move(result));
     }
     memory::any capMapSet(const memory::any& current, const memory::any& key,
-                       const memory::any& value) const {
+                          const memory::any& value) const {
         m_pKey->validateBoxed(key);
         m_pMapped->validateBoxed(value);
         auto result = snapshot(current);
@@ -100,7 +101,7 @@ public:
         return memory::any(std::move(result));
     }
     memory::any capMapRename(const memory::any& current, const memory::any& old_key,
-                          const memory::any& new_key) const {
+                             const memory::any& new_key) const {
         m_pKey->validateBoxed(old_key);
         m_pKey->validateBoxed(new_key);
         auto result = snapshot(current);

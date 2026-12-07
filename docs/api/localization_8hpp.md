@@ -13,6 +13,7 @@ Source: [`include/lo6rs/localization.hpp`](../../include/lo6rs/localization.hpp)
 
 - Class: [`lo6rs::localization::CLocalizedString`](classlo6rs_1_1localization_1_1_c_localized_string.md)
 - Class: [`lo6rs::serialization::CCodec< localization::CLocalizedString, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01localization_1_1_c_localized_string_00_01_f_01_4.md)
+- Class: [`lo6rs::localization::CLocalizedStringType`](classlo6rs_1_1localization_1_1_c_localized_string_type.md)
 - Class: [`lo6rs::localization::CTranslationEntry`](structlo6rs_1_1localization_1_1_c_translation_entry.md)
 - Class: [`lo6rs::serialization::CCodec< localization::CTranslationEntry, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01localization_1_1_c_translation_entry_00_01_f_01_4.md)
 - Class: [`lo6rs::localization::CResourceOrigin`](classlo6rs_1_1localization_1_1_c_resource_origin.md)

@@ -7,7 +7,8 @@
 namespace lo6rs {
 template <class T>
 concept EnumerationStorage = std::is_enum_v<T> || (std::integral<T> && !std::same_as<T, bool>);
-template <EnumerationStorage T> class CEnumeratedType final : public CCapabilityType<CEnumeratedType<T>, CNativeType<T>> {
+template <EnumerationStorage T>
+class CEnumeratedType final : public CCapabilityType<CEnumeratedType<T>, CNativeType<T>> {
     std::vector<std::pair<T, CName>> m_choices;
     T m_default{};
     const CName& nameOf(T v) const {
@@ -58,13 +59,15 @@ public:
     // bitfield values and negative enumerators. Decode through declared choices
     // instead of casting unchecked integers into an enum.
     std::uint64_t capFallbackWord(const memory::any& value) const
-        requires(sizeof(T) <= sizeof(std::uint64_t)) {
+        requires(sizeof(T) <= sizeof(std::uint64_t))
+    {
         const auto native = memory::any_cast<T>(value);
         validate(&native);
         return static_cast<std::uint64_t>(native);
     }
     memory::any capFallbackFromWord(std::uint64_t bits) const
-        requires(sizeof(T) <= sizeof(std::uint64_t)) {
+        requires(sizeof(T) <= sizeof(std::uint64_t))
+    {
         for (const auto& choice : m_choices)
             if (static_cast<std::uint64_t>(choice.first) == bits)
                 return choice.first;

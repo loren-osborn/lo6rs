@@ -150,8 +150,8 @@ inline CGenericProperty edited_promoted_property(const CGenericProperty& field, 
 /// Stage an edit to a recovered field, including typed Binary fields whose
 /// physical dictionary is owned by their document, not by the editor.
 inline CGenericProperty edited_promoted_property(const CGenericProperty& field,
-                                                 const CGenericData& data,
-                                                 const memory::any& value, const CContext& c = {}) {
+                                                 const CGenericData& data, const memory::any& value,
+                                                 const CContext& c = {}) {
     if (!field.m_bTypedBinary) {
         const auto& format = generic_format(data.m_format);
         require_opaque_context(data, format, c);
@@ -169,8 +169,8 @@ inline CGenericProperty edited_promoted_property(const CGenericProperty& field,
     detail::check_format(binary);
     auto probe = detail::value_probe_context(c);
     probe.m_formatState.reset();
-    auto encoded = detail::encode_value_evidence(requested, binary, probe,
-                                                 detail::EvidenceSpelling::ORDINARY);
+    auto encoded =
+        detail::encode_value_evidence(requested, binary, probe, detail::EvidenceSpelling::ORDINARY);
     std::istringstream in{std::string(encoded)};
     auto decoded = type_ptr->readDefault(in, binary, probe);
     if (in.fail() || in.rdbuf()->sgetc() != EOF)

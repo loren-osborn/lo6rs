@@ -15,7 +15,8 @@ inline bool CAssetContext::visible(const CState& state, const CClassInfo& cls) {
 inline void CAssetContext::selectProfile(CState& state, const CClassInfo& cls,
                                          CCompatibilityProfile profile) {
     if (state.m_mode == CompatibilityMode::STRICT || !visible(state, cls))
-        throw CError("strict asset context or invisible class cannot select compatibility profiles");
+        throw CError(
+            "strict asset context or invisible class cannot select compatibility profiles");
     cls.validateProfile(profile);
     if (state.m_profiles.contains(&cls))
         throw CError("asset context already has a class profile");
@@ -34,12 +35,13 @@ inline void CAssetContext::select(const CClassInfo& cls, CCompatibilityProfile p
     requireMutable();
     selectProfile(*m_pState, cls, std::move(profile));
 }
-inline const CClassInfo& CAssetContext::addClass(CState& state, std::unique_ptr<CClassInfo> info_ptr,
-        std::function<std::unique_ptr<CObject>(const CClassInfo&)> factory) {
+inline const CClassInfo&
+CAssetContext::addClass(CState& state, std::unique_ptr<CClassInfo> info_ptr,
+                        std::function<std::unique_ptr<CObject>(const CClassInfo&)> factory) {
     if (state.m_mode == CompatibilityMode::STRICT || !info_ptr || !factory ||
         info_ptr->isPublished() || info_ptr->nativeDefinition() || info_ptr->recoveryOnly() ||
-        info_ptr->inspectionOnly() ||
-        !info_ptr->parent() || info_ptr->parent()->recoveryOnly() || info_ptr->parent()->inspectionOnly() || !visible(state, *info_ptr->parent()))
+        info_ptr->inspectionOnly() || !info_ptr->parent() || info_ptr->parent()->recoveryOnly() ||
+        info_ptr->parent()->inspectionOnly() || !visible(state, *info_ptr->parent()))
         throw CError("invalid contextual runtime definition or parent");
     for (const auto& other_ptr : state.m_classes)
         if (other_ptr->name().m_programmatic == info_ptr->name().m_programmatic ||
@@ -55,30 +57,37 @@ inline const CClassInfo& CAssetContext::addClass(CState& state, std::unique_ptr<
         if (parent_ptr.get() == owner_ptr->parent())
             owner_ptr->m_pLocalParent = parent_ptr;
     auto* descriptor_ptr = owner_ptr.get();
-    owner_ptr->m_factory = [descriptor_ptr, factory = std::move(factory)] { return factory(*descriptor_ptr); };
+    owner_ptr->m_factory = [descriptor_ptr, factory = std::move(factory)] {
+        return factory(*descriptor_ptr);
+    };
     state.m_classes.push_back(owner_ptr);
     owner_ptr->m_bPublished = true;
     return *owner_ptr;
 }
-inline const CClassInfo& CAssetContext::addClass(std::unique_ptr<CClassInfo> info_ptr,
-        std::function<std::unique_ptr<CObject>(const CClassInfo&)> factory) {
+inline const CClassInfo&
+CAssetContext::addClass(std::unique_ptr<CClassInfo> info_ptr,
+                        std::function<std::unique_ptr<CObject>(const CClassInfo&)> factory) {
     requireIdle();
     requireMutable();
     return addClass(*m_pState, std::move(info_ptr), std::move(factory));
 }
-inline void CContext::selectCompatibility(const CClassInfo& cls, CCompatibilityProfile profile) const {
+inline void CContext::selectCompatibility(const CClassInfo& cls,
+                                          CCompatibilityProfile profile) const {
     requireAssetRead();
     m_pAssetContext->requireMutable();
     CAssetContext::selectProfile(*m_assetReadState.m_pState, cls, std::move(profile));
 }
-inline const CClassInfo& CContext::addCompatibilityClass(std::unique_ptr<CClassInfo> info_ptr,
-        std::function<std::unique_ptr<CObject>(const CClassInfo&)> factory) const {
+inline const CClassInfo& CContext::addCompatibilityClass(
+    std::unique_ptr<CClassInfo> info_ptr,
+    std::function<std::unique_ptr<CObject>(const CClassInfo&)> factory) const {
     requireAssetRead();
     m_pAssetContext->requireMutable();
-    return CAssetContext::addClass(*m_assetReadState.m_pState, std::move(info_ptr), std::move(factory));
+    return CAssetContext::addClass(*m_assetReadState.m_pState, std::move(info_ptr),
+                                   std::move(factory));
 }
-inline const CClassInfo& detail::CAssetClassBatch::addClass(std::unique_ptr<CClassInfo> info_ptr,
-        std::function<std::unique_ptr<CObject>(const CClassInfo&)> factory) {
+inline const CClassInfo& detail::CAssetClassBatch::addClass(
+    std::unique_ptr<CClassInfo> info_ptr,
+    std::function<std::unique_ptr<CObject>(const CClassInfo&)> factory) {
     if (m_bCommitted)
         throw CError("asset class batch already committed");
     return CAssetContext::addClass(m_staged, std::move(info_ptr), std::move(factory));
@@ -86,14 +95,15 @@ inline const CClassInfo& detail::CAssetClassBatch::addClass(std::unique_ptr<CCla
 inline bool CContext::classVisible(const CClassInfo& cls) const {
     if (!m_pAssetContext)
         return true;
-    return CAssetContext::visible(m_assetReadState.m_pState ? *m_assetReadState.m_pState : *m_pAssetContext->m_pState, cls);
+    return CAssetContext::visible(
+        m_assetReadState.m_pState ? *m_assetReadState.m_pState : *m_pAssetContext->m_pState, cls);
 }
 inline const CCompatibilityProfile* CContext::selectedProfile(const CClassInfo& cls) const {
     if (m_pAssetContext) {
         if (compatibilityMode() == CompatibilityMode::STRICT)
             return nullptr;
         const auto& profiles = m_assetReadState.m_pState ? m_assetReadState.m_pState->m_profiles
-                                           : m_pAssetContext->m_pState->m_profiles;
+                                                         : m_pAssetContext->m_pState->m_profiles;
         if (auto i = profiles.find(&cls); i != profiles.end())
             return i->second.get();
         return nullptr;
@@ -135,7 +145,8 @@ inline memory::Vector<CBoundField> fields(const CClassInfo& cls, const CContext&
     if (auto profile_ptr = c.selectedProfile(cls)) {
         for (auto& f : profile_ptr->m_fields) {
             if (f.m_customWrite)
-                result.push_back({nullptr, &f, f.m_human, profile_ptr->m_pTranslation ? profile_ptr : nullptr});
+                result.push_back(
+                    {nullptr, &f, f.m_human, profile_ptr->m_pTranslation ? profile_ptr : nullptr});
             else
                 result.push_back({&cls.property(f.m_property), nullptr, f.m_human});
         }
@@ -169,10 +180,13 @@ class CTranslationSources {
 
 public:
     void prepareRead(const CCompatibilityProfile& profile) {
-        prepare(profile, [](const CClassTranslation& translation) { return translation.m_createSource(); });
+        prepare(profile,
+                [](const CClassTranslation& translation) { return translation.m_createSource(); });
     }
     void prepareWrite(const CCompatibilityProfile& profile, const CObject& native) {
-        prepare(profile, [&](const CClassTranslation& translation) { return translation.m_projectSource(native); });
+        prepare(profile, [&](const CClassTranslation& translation) {
+            return translation.m_projectSource(native);
+        });
     }
     CObject& source(const CCompatibilityProfile& profile) const {
         for (auto& entry : m_sources)

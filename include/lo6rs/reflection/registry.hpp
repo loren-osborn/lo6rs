@@ -47,7 +47,8 @@ inline const CClassInfo& register_runtime_class(std::unique_ptr<CClassInfo> info
     if (!info_ptr || !factory || info_ptr->inspectionOnly())
         throw std::invalid_argument("runtime class requires a descriptor and factory");
     auto& registry = detail::registry();
-    if (!info_ptr->parent() || info_ptr->parent()->recoveryOnly() || info_ptr->parent()->inspectionOnly() ||
+    if (!info_ptr->parent() || info_ptr->parent()->recoveryOnly() ||
+        info_ptr->parent()->inspectionOnly() ||
         std::find(registry.begin(), registry.end(), info_ptr->parent()) == registry.end())
         throw std::invalid_argument("runtime class requires a registered parent");
     auto* descriptor_ptr = info_ptr.get();

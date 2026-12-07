@@ -18,15 +18,15 @@ The catalog remains the sole payload owner and must outlive the borrow.
 
 ## Members
 
-<a name="classlo6rs_1_1resources_1_1_c_resource_borrow_1a9d7f5b3d80d2431d11d264f8cde6706c"></a>
+<a name="classlo6rs_1_1resources_1_1_c_resource_borrow_1a39b1e4821f66a59bbde659076fc30ca7"></a>
 
 ### CResourceBorrow
 
 ```cpp
-lo6rs::resources::CResourceBorrow< List >::CResourceBorrow(List &list, std::int32_t index)
+lo6rs::resources::CResourceBorrow< List >::CResourceBorrow(List &list, std::int32_t index, std::shared_ptr< List > owner_ptr={})
 ```
 
-Source: [`include/lo6rs/resources/borrow.hpp:19`](../../include/lo6rs/resources/borrow.hpp#L19)
+Source: [`include/lo6rs/resources/borrow.hpp:20`](../../include/lo6rs/resources/borrow.hpp#L20)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_borrow_1afff12ed16db5b2eeee32fd2c7c028418"></a>
 
@@ -36,7 +36,7 @@ Source: [`include/lo6rs/resources/borrow.hpp:19`](../../include/lo6rs/resources/
 lo6rs::resources::CResourceBorrow< List >::CResourceBorrow(const CResourceBorrow &)=delete
 ```
 
-Source: [`include/lo6rs/resources/borrow.hpp:30`](../../include/lo6rs/resources/borrow.hpp#L30)
+Source: [`include/lo6rs/resources/borrow.hpp:32`](../../include/lo6rs/resources/borrow.hpp#L32)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_borrow_1a3f80788f158e665917e42f4c2f074847"></a>
 
@@ -46,7 +46,7 @@ Source: [`include/lo6rs/resources/borrow.hpp:30`](../../include/lo6rs/resources/
 CResourceBorrow & lo6rs::resources::CResourceBorrow< List >::operator=(const CResourceBorrow &)=delete
 ```
 
-Source: [`include/lo6rs/resources/borrow.hpp:31`](../../include/lo6rs/resources/borrow.hpp#L31)
+Source: [`include/lo6rs/resources/borrow.hpp:33`](../../include/lo6rs/resources/borrow.hpp#L33)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_borrow_1a4f9571fa404109b058a1a50eaa068457"></a>
 
@@ -56,7 +56,7 @@ Source: [`include/lo6rs/resources/borrow.hpp:31`](../../include/lo6rs/resources/
 lo6rs::resources::CResourceBorrow< List >::CResourceBorrow(CResourceBorrow &&other) noexcept
 ```
 
-Source: [`include/lo6rs/resources/borrow.hpp:32`](../../include/lo6rs/resources/borrow.hpp#L32)
+Source: [`include/lo6rs/resources/borrow.hpp:34`](../../include/lo6rs/resources/borrow.hpp#L34)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_borrow_1aa1a23bfcf8455e56211fa4738b1d8d73"></a>
 
@@ -66,7 +66,7 @@ Source: [`include/lo6rs/resources/borrow.hpp:32`](../../include/lo6rs/resources/
 CResourceBorrow & lo6rs::resources::CResourceBorrow< List >::operator=(CResourceBorrow &&)=delete
 ```
 
-Source: [`include/lo6rs/resources/borrow.hpp:36`](../../include/lo6rs/resources/borrow.hpp#L36)
+Source: [`include/lo6rs/resources/borrow.hpp:38`](../../include/lo6rs/resources/borrow.hpp#L38)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_borrow_1abe3a5cad823baee279990e10ff3b7633"></a>
 
@@ -76,7 +76,7 @@ Source: [`include/lo6rs/resources/borrow.hpp:36`](../../include/lo6rs/resources/
 lo6rs::resources::CResourceBorrow< List >::~CResourceBorrow()
 ```
 
-Source: [`include/lo6rs/resources/borrow.hpp:37`](../../include/lo6rs/resources/borrow.hpp#L37)
+Source: [`include/lo6rs/resources/borrow.hpp:39`](../../include/lo6rs/resources/borrow.hpp#L39)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_borrow_1a3af8157e4f783375f4425804ba159608"></a>
 
@@ -86,7 +86,7 @@ Source: [`include/lo6rs/resources/borrow.hpp:37`](../../include/lo6rs/resources/
 lo6rs::resources::CResourceBorrow< List >::operator bool() const noexcept
 ```
 
-Source: [`include/lo6rs/resources/borrow.hpp:41`](../../include/lo6rs/resources/borrow.hpp#L41)
+Source: [`include/lo6rs/resources/borrow.hpp:43`](../../include/lo6rs/resources/borrow.hpp#L43)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_borrow_1a3492299ebbf0acade17e6d073a80eef2"></a>
 
@@ -96,7 +96,7 @@ Source: [`include/lo6rs/resources/borrow.hpp:41`](../../include/lo6rs/resources/
 Payload & lo6rs::resources::CResourceBorrow< List >::get() const &
 ```
 
-Source: [`include/lo6rs/resources/borrow.hpp:44`](../../include/lo6rs/resources/borrow.hpp#L44)
+Source: [`include/lo6rs/resources/borrow.hpp:46`](../../include/lo6rs/resources/borrow.hpp#L46)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_borrow_1a62cfd0ab07923baae88317f0ec0fdef6"></a>
 
@@ -106,7 +106,7 @@ Source: [`include/lo6rs/resources/borrow.hpp:44`](../../include/lo6rs/resources/
 Payload & lo6rs::resources::CResourceBorrow< List >::get() const &&=delete
 ```
 
-Source: [`include/lo6rs/resources/borrow.hpp:49`](../../include/lo6rs/resources/borrow.hpp#L49)
+Source: [`include/lo6rs/resources/borrow.hpp:51`](../../include/lo6rs/resources/borrow.hpp#L51)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_borrow_1a39497c659df41e67dbe211ad10b0481f"></a>
 
@@ -116,7 +116,7 @@ Source: [`include/lo6rs/resources/borrow.hpp:49`](../../include/lo6rs/resources/
 Payload & lo6rs::resources::CResourceBorrow< List >::operator*() const &
 ```
 
-Source: [`include/lo6rs/resources/borrow.hpp:50`](../../include/lo6rs/resources/borrow.hpp#L50)
+Source: [`include/lo6rs/resources/borrow.hpp:52`](../../include/lo6rs/resources/borrow.hpp#L52)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_borrow_1a9d2f6e2096fffd5b85bf0b5cf35fef62"></a>
 
@@ -126,7 +126,7 @@ Source: [`include/lo6rs/resources/borrow.hpp:50`](../../include/lo6rs/resources/
 Payload & lo6rs::resources::CResourceBorrow< List >::operator*() const &&=delete
 ```
 
-Source: [`include/lo6rs/resources/borrow.hpp:53`](../../include/lo6rs/resources/borrow.hpp#L53)
+Source: [`include/lo6rs/resources/borrow.hpp:55`](../../include/lo6rs/resources/borrow.hpp#L55)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_borrow_1a43ee2226ccfa93b603a892f4640f105e"></a>
 
@@ -136,7 +136,7 @@ Source: [`include/lo6rs/resources/borrow.hpp:53`](../../include/lo6rs/resources/
 Payload * lo6rs::resources::CResourceBorrow< List >::operator->() const &
 ```
 
-Source: [`include/lo6rs/resources/borrow.hpp:54`](../../include/lo6rs/resources/borrow.hpp#L54)
+Source: [`include/lo6rs/resources/borrow.hpp:56`](../../include/lo6rs/resources/borrow.hpp#L56)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_borrow_1aaf47457d5fb4095697d31f77853f5f71"></a>
 
@@ -146,4 +146,4 @@ Source: [`include/lo6rs/resources/borrow.hpp:54`](../../include/lo6rs/resources/
 Payload * lo6rs::resources::CResourceBorrow< List >::operator->() const &&=delete
 ```
 
-Source: [`include/lo6rs/resources/borrow.hpp:57`](../../include/lo6rs/resources/borrow.hpp#L57)
+Source: [`include/lo6rs/resources/borrow.hpp:59`](../../include/lo6rs/resources/borrow.hpp#L59)

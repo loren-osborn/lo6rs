@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:244`](../../include/lo6rs/detail/runtime_class_impl.hpp#L244)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:245`](../../include/lo6rs/detail/runtime_class_impl.hpp#L245)
 
 ```cpp
 template <class Native, class Current = Native>
@@ -24,7 +24,7 @@ struct lo6rs::detail::CGeneratedBridgeLayers
 using lo6rs::detail::CGeneratedBridgeLayers< Native, Current >::Previous = CGeneratedBridgeLayers<Native, typename Current::Lo6rsParent>
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:245`](../../include/lo6rs/detail/runtime_class_impl.hpp#L245)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:246`](../../include/lo6rs/detail/runtime_class_impl.hpp#L246)
 
 <a name="structlo6rs_1_1detail_1_1_c_generated_bridge_layers_1a061afa0786513cc2355da92ac64bb7a2"></a>
 
@@ -34,7 +34,7 @@ Source: [`include/lo6rs/detail/runtime_class_impl.hpp:245`](../../include/lo6rs/
 using lo6rs::detail::CGeneratedBridgeLayers< Native, Current >::Contract = CGeneratedMethodContract<Current>
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:246`](../../include/lo6rs/detail/runtime_class_impl.hpp#L246)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:247`](../../include/lo6rs/detail/runtime_class_impl.hpp#L247)
 
 <a name="structlo6rs_1_1detail_1_1_c_generated_bridge_layers_1ad58eda65b3eb1cff6a12b5f05f1fef70"></a>
 
@@ -44,7 +44,7 @@ Source: [`include/lo6rs/detail/runtime_class_impl.hpp:246`](../../include/lo6rs/
 using lo6rs::detail::CGeneratedBridgeLayers< Native, Current >::CUnknown = typename Contract::template CUnknown<Native, typename Previous::CUnknown>
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:248`](../../include/lo6rs/detail/runtime_class_impl.hpp#L248)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:249`](../../include/lo6rs/detail/runtime_class_impl.hpp#L249)
 
 <a name="structlo6rs_1_1detail_1_1_c_generated_bridge_layers_1a9a2e9a1465181201fddbd9a5968dc023"></a>
 
@@ -54,7 +54,7 @@ Source: [`include/lo6rs/detail/runtime_class_impl.hpp:248`](../../include/lo6rs/
 using lo6rs::detail::CGeneratedBridgeLayers< Native, Current >::CRuntime = typename Contract::template CRuntime<Native, typename Previous::CRuntime>
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:249`](../../include/lo6rs/detail/runtime_class_impl.hpp#L249)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:250`](../../include/lo6rs/detail/runtime_class_impl.hpp#L250)
 
 <a name="structlo6rs_1_1detail_1_1_c_generated_bridge_layers_1a6bb6a50f34ff67f260d7b41d839e7e4f"></a>
 
@@ -64,7 +64,7 @@ Source: [`include/lo6rs/detail/runtime_class_impl.hpp:249`](../../include/lo6rs/
 bool lo6rs::detail::CGeneratedBridgeLayers< Native, Current >::PRESENT = Contract::PRESENT || Previous::PRESENT
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:247`](../../include/lo6rs/detail/runtime_class_impl.hpp#L247)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:248`](../../include/lo6rs/detail/runtime_class_impl.hpp#L248)
 
 <a name="structlo6rs_1_1detail_1_1_c_generated_bridge_layers_1ab195c2b1bfa4113f45995e97d5ccdc31"></a>
 
@@ -74,4 +74,4 @@ Source: [`include/lo6rs/detail/runtime_class_impl.hpp:247`](../../include/lo6rs/
 static bool lo6rs::detail::CGeneratedBridgeLayers< Native, Current >::contains(std::string_view key)
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:250`](../../include/lo6rs/detail/runtime_class_impl.hpp#L250)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:251`](../../include/lo6rs/detail/runtime_class_impl.hpp#L251)

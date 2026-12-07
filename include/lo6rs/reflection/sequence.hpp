@@ -8,7 +8,8 @@ namespace lo6rs {
 template <class T, class A = std::allocator<T>, SemanticKind Semantic = SemanticKind::NONE>
     requires(!std::same_as<T, bool>) && std::default_initializable<A> &&
             (std::allocator_traits<A>::is_always_equal::value || memory::is_pmr_allocator<A, T>)
-class CSequenceType final : public CCapabilityType<CSequenceType<T, A, Semantic>, CNativeType<std::vector<T, A>>> {
+class CSequenceType final
+    : public CCapabilityType<CSequenceType<T, A, Semantic>, CNativeType<std::vector<T, A>>> {
     TypedType<T> m_pElement;
 
 public:
@@ -16,14 +17,16 @@ public:
         if (!m_pElement)
             throw std::invalid_argument("null element type");
     }
-    SemanticKind capSemanticKind() const noexcept requires(Semantic != SemanticKind::NONE) {
+    SemanticKind capSemanticKind() const noexcept
+        requires(Semantic != SemanticKind::NONE)
+    {
         return Semantic;
     }
     TypeKind kind() const noexcept override {
         return TypeKind::SEQUENCE;
     }
     void capVisitResourceReferences(const void* p_ptr,
-                                 const ResourceReferenceVisitor& visit) const {
+                                    const ResourceReferenceVisitor& visit) const {
         for (std::size_t i = 0; i < capElementCount(p_ptr); ++i)
             m_pElement->visitResourceReferences(capElementAddress(p_ptr, i), visit);
     }

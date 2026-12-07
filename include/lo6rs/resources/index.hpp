@@ -76,7 +76,8 @@ template <auto Accessor, bool Nullable = false, class OwnerTag = void> class CRe
                     m_pOwner = std::move(next_owner_ptr);
                 return {old, true, {}};
             }
-            if (std::find(active_indices.begin(), active_indices.end(), this) != active_indices.end())
+            if (std::find(active_indices.begin(), active_indices.end(), this) !=
+                active_indices.end())
                 throw std::logic_error("reentrant resource setter");
             active_indices.push_back(this);
             entered_bool = true;
@@ -123,23 +124,43 @@ public:
     CResourceIndex(CResourceIndex&& other) noexcept
         : m_pOwner(std::move(other.m_pOwner)), m_pList(std::exchange(other.m_pList, nullptr)),
           m_index(std::exchange(other.m_index, NULL_RESOURCE_INDEX)) {}
-    ~CResourceIndex() { release(); }
+    ~CResourceIndex() {
+        release();
+    }
     CResourceIndex& operator=(const CResourceIndex&) = delete;
     CResourceIndex& operator=(CResourceIndex&&) = delete;
     CResourceIndex& operator=(std::int32_t) = delete;
-    std::int32_t index() const noexcept { return m_index; }
-    explicit operator bool() const noexcept { return m_index != NULL_RESOURCE_INDEX; }
-    List& catalog() const { return m_pList ? *m_pList : Accessor(); }
-    const std::shared_ptr<List>& catalogOwner() const noexcept { return m_pOwner; }
+    std::int32_t index() const noexcept {
+        return m_index;
+    }
+    explicit operator bool() const noexcept {
+        return m_index != NULL_RESOURCE_INDEX;
+    }
+    List& catalog() const {
+        return m_pList ? *m_pList : Accessor();
+    }
+    const std::shared_ptr<List>& catalogOwner() const noexcept {
+        return m_pOwner;
+    }
     /// Build another index in this value's catalog (including a bound null).
-    CResourceIndex withIndex(std::int32_t i) const { return CResourceIndex(i, m_pOwner, &catalog()); }
-    const CName& name() const { return catalog().itemName(m_index); }
-    decltype(auto) get() const { return catalog().get(m_index); }
+    CResourceIndex withIndex(std::int32_t i) const {
+        return CResourceIndex(i, m_pOwner, &catalog());
+    }
+    const CName& name() const {
+        return catalog().itemName(m_index);
+    }
+    decltype(auto) get() const {
+        return catalog().get(m_index);
+    }
     [[nodiscard]] CResourceBorrow<List> borrow() const {
         return CResourceBorrow<List>(catalog(), m_index, m_pOwner);
     }
-    decltype(auto) operator*() const { return get(); }
-    auto operator->() const { return &get(); }
+    decltype(auto) operator*() const {
+        return get();
+    }
+    auto operator->() const {
+        return &get();
+    }
     /// A raw positional change stays within this index's catalog.
     template <class Callback>
     CSetResourceResult trySet(std::int32_t next, Callback&& callback) noexcept {

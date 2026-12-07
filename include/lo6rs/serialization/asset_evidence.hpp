@@ -23,16 +23,26 @@ template <class T> TypePtr observed_scalar(const CFallbackValue& value) {
 }
 inline TypePtr observed_type(const CFallbackValue& value) {
     if (value.type().kind() == TypeKind::INTEGER || value.type().kind() == TypeKind::FLOATING) {
-        if (auto type_ptr = observed_scalar<std::int8_t>(value)) return type_ptr;
-        if (auto type_ptr = observed_scalar<std::uint8_t>(value)) return type_ptr;
-        if (auto type_ptr = observed_scalar<std::int16_t>(value)) return type_ptr;
-        if (auto type_ptr = observed_scalar<std::uint16_t>(value)) return type_ptr;
-        if (auto type_ptr = observed_scalar<std::int32_t>(value)) return type_ptr;
-        if (auto type_ptr = observed_scalar<std::uint32_t>(value)) return type_ptr;
-        if (auto type_ptr = observed_scalar<std::int64_t>(value)) return type_ptr;
-        if (auto type_ptr = observed_scalar<std::uint64_t>(value)) return type_ptr;
-        if (auto type_ptr = observed_scalar<float>(value)) return type_ptr;
-        if (auto type_ptr = observed_scalar<double>(value)) return type_ptr;
+        if (auto type_ptr = observed_scalar<std::int8_t>(value))
+            return type_ptr;
+        if (auto type_ptr = observed_scalar<std::uint8_t>(value))
+            return type_ptr;
+        if (auto type_ptr = observed_scalar<std::int16_t>(value))
+            return type_ptr;
+        if (auto type_ptr = observed_scalar<std::uint16_t>(value))
+            return type_ptr;
+        if (auto type_ptr = observed_scalar<std::int32_t>(value))
+            return type_ptr;
+        if (auto type_ptr = observed_scalar<std::uint32_t>(value))
+            return type_ptr;
+        if (auto type_ptr = observed_scalar<std::int64_t>(value))
+            return type_ptr;
+        if (auto type_ptr = observed_scalar<std::uint64_t>(value))
+            return type_ptr;
+        if (auto type_ptr = observed_scalar<float>(value))
+            return type_ptr;
+        if (auto type_ptr = observed_scalar<double>(value))
+            return type_ptr;
     }
     return value.descriptor();
 }
@@ -60,16 +70,26 @@ template <class T> TypePtr merge_observed_scalar(const CType& a, const CType& b)
 inline TypePtr merge_observed(const TypePtr& a_ptr, const TypePtr& b_ptr) {
     if (a_ptr->equals(*b_ptr))
         return a_ptr;
-    if (auto type_ptr = merge_observed_scalar<std::int8_t>(*a_ptr, *b_ptr)) return type_ptr;
-    if (auto type_ptr = merge_observed_scalar<std::uint8_t>(*a_ptr, *b_ptr)) return type_ptr;
-    if (auto type_ptr = merge_observed_scalar<std::int16_t>(*a_ptr, *b_ptr)) return type_ptr;
-    if (auto type_ptr = merge_observed_scalar<std::uint16_t>(*a_ptr, *b_ptr)) return type_ptr;
-    if (auto type_ptr = merge_observed_scalar<std::int32_t>(*a_ptr, *b_ptr)) return type_ptr;
-    if (auto type_ptr = merge_observed_scalar<std::uint32_t>(*a_ptr, *b_ptr)) return type_ptr;
-    if (auto type_ptr = merge_observed_scalar<std::int64_t>(*a_ptr, *b_ptr)) return type_ptr;
-    if (auto type_ptr = merge_observed_scalar<std::uint64_t>(*a_ptr, *b_ptr)) return type_ptr;
-    if (auto type_ptr = merge_observed_scalar<float>(*a_ptr, *b_ptr)) return type_ptr;
-    if (auto type_ptr = merge_observed_scalar<double>(*a_ptr, *b_ptr)) return type_ptr;
+    if (auto type_ptr = merge_observed_scalar<std::int8_t>(*a_ptr, *b_ptr))
+        return type_ptr;
+    if (auto type_ptr = merge_observed_scalar<std::uint8_t>(*a_ptr, *b_ptr))
+        return type_ptr;
+    if (auto type_ptr = merge_observed_scalar<std::int16_t>(*a_ptr, *b_ptr))
+        return type_ptr;
+    if (auto type_ptr = merge_observed_scalar<std::uint16_t>(*a_ptr, *b_ptr))
+        return type_ptr;
+    if (auto type_ptr = merge_observed_scalar<std::int32_t>(*a_ptr, *b_ptr))
+        return type_ptr;
+    if (auto type_ptr = merge_observed_scalar<std::uint32_t>(*a_ptr, *b_ptr))
+        return type_ptr;
+    if (auto type_ptr = merge_observed_scalar<std::int64_t>(*a_ptr, *b_ptr))
+        return type_ptr;
+    if (auto type_ptr = merge_observed_scalar<std::uint64_t>(*a_ptr, *b_ptr))
+        return type_ptr;
+    if (auto type_ptr = merge_observed_scalar<float>(*a_ptr, *b_ptr))
+        return type_ptr;
+    if (auto type_ptr = merge_observed_scalar<double>(*a_ptr, *b_ptr))
+        return type_ptr;
     return {};
 }
 template <class T> bool contains_observed_scalar(const CType& range, const CType& value) {
@@ -88,8 +108,7 @@ template <class T> bool contains_observed_scalar(const CType& range, const CType
     return false;
 }
 inline bool contains_observed(const CType& range, const CType& value) {
-    return range.equals(value) ||
-           contains_observed_scalar<std::int8_t>(range, value) ||
+    return range.equals(value) || contains_observed_scalar<std::int8_t>(range, value) ||
            contains_observed_scalar<std::uint8_t>(range, value) ||
            contains_observed_scalar<std::int16_t>(range, value) ||
            contains_observed_scalar<std::uint16_t>(range, value) ||
@@ -110,7 +129,8 @@ inline void add_observed_type(memory::Vector<TypePtr>& types, TypePtr type_ptr) 
 }
 inline void observe_field(CUnknownProperty& description, const CGenericProperty& property) {
     if (property.m_pOverrideNative) {
-        if (description.m_pOverriddenNative && description.m_pOverriddenNative != property.m_pOverrideNative)
+        if (description.m_pOverriddenNative &&
+            description.m_pOverriddenNative != property.m_pOverrideNative)
             throw CError("inconsistent contextual property override");
         description.m_pOverriddenNative = property.m_pOverrideNative;
     }
@@ -122,8 +142,9 @@ inline void observe_field(CUnknownProperty& description, const CGenericProperty&
 inline CUnknownPropertySet object_observation(const CObject& object) {
     const auto& data = *object.genericData();
     CUnknownPropertySet result;
-    result.m_className = data.m_unknownClassName ? std::string_view(*data.m_unknownClassName)
-                                                : std::string_view(object.classInfo().name().m_programmatic);
+    result.m_className = data.m_unknownClassName
+                             ? std::string_view(*data.m_unknownClassName)
+                             : std::string_view(object.classInfo().name().m_programmatic);
     result.m_format = data.m_format;
     result.m_pNativeClass = data.m_unknownClassName ? data.m_pUnknownBase : &object.classInfo();
     result.m_bUnresolvedClass = data.m_unknownClassName.has_value();
@@ -146,7 +167,8 @@ inline void CContext::validateObservation(const CUnknownPropertySet& observation
                known_ptr->m_pNativeClass == observation.m_pNativeClass &&
                known_ptr->m_bUnresolvedClass == observation.m_bUnresolvedClass;
     };
-    const auto& known = m_assetReadState.m_pState ? m_assetReadState.m_pState->m_observations : m_pAssetContext->observations();
+    const auto& known = m_assetReadState.m_pState ? m_assetReadState.m_pState->m_observations
+                                                  : m_pAssetContext->observations();
     if (std::none_of(known.begin(), known.end(), same_class))
         throw CError("frozen compatibility context does not recognize recovered class");
     for (const auto& property : observation.m_properties) {
@@ -156,7 +178,8 @@ inline void CContext::validateObservation(const CUnknownPropertySet& observation
             if (!same_class(prior_ptr))
                 continue;
             auto prior_property_ptr = prior_ptr->find(property.m_name);
-            if (!prior_property_ptr || prior_property_ptr->m_pOverriddenNative != property.m_pOverriddenNative)
+            if (!prior_property_ptr ||
+                prior_property_ptr->m_pOverriddenNative != property.m_pOverriddenNative)
                 continue;
             known_field_bool = true;
             opaque_bool |= prior_property_ptr->m_bOpaqueObserved;
@@ -169,10 +192,12 @@ inline void CContext::validateObservation(const CUnknownPropertySet& observation
             if (std::none_of(alternatives.begin(), alternatives.end(), [&](const auto& prior_ptr) {
                     return detail::contains_observed(*prior_ptr, *type_ptr);
                 }))
-                throw CError("frozen compatibility context does not recognize alternate field type or range");
+                throw CError("frozen compatibility context does not recognize alternate field type "
+                             "or range");
     }
 }
-inline void CContext::retainObservation(std::shared_ptr<const CUnknownPropertySet> observation_ptr) const {
+inline void
+CContext::retainObservation(std::shared_ptr<const CUnknownPropertySet> observation_ptr) const {
     if (!m_pAssetContext)
         return;
     requireAssetRead();
@@ -184,7 +209,8 @@ inline void CContext::retainObservation(std::shared_ptr<const CUnknownPropertySe
         throw CError("compatibility context does not allow discovery");
     // Bound both retained populations and their field records. Existing
     // per-document byte/collection limits still apply independently.
-    const auto remaining = m_pAssetContext->m_maxObservations - m_assetReadState.m_pState->m_observationCost;
+    const auto remaining =
+        m_pAssetContext->m_maxObservations - m_assetReadState.m_pState->m_observationCost;
     if (!remaining || observation_ptr->m_properties.size() >= remaining)
         throw CError("asset context observation limit exceeded");
     const auto cost = observation_ptr->m_properties.size() + 1;

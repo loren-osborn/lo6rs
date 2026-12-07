@@ -26,8 +26,8 @@ class CBitfieldField {
     std::function<memory::any(std::uint64_t)> m_decode;
 
     template <class D>
-    CBitfieldField(CName name, std::size_t offset, std::size_t width,
-                   std::shared_ptr<D> type, std::in_place_t)
+    CBitfieldField(CName name, std::size_t offset, std::size_t width, std::shared_ptr<D> type,
+                   std::in_place_t)
         : m_member{std::move(name), offset, width, type} {
         using T = typename D::Native;
         using I = typename detail::CBitfieldInteger<T>::Type;
@@ -179,7 +179,7 @@ public:
         return f.m_decode(static_cast<std::uint64_t>(v) >> f.m_member.m_offset);
     }
     memory::any capBitfieldSet(const memory::any& value, std::string_view name,
-                            const memory::any& next) const {
+                               const memory::any& next) const {
         auto v = memory::any_cast<U>(value);
         validate(&v);
         v = put(v, field(name), next);

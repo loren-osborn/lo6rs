@@ -32,7 +32,9 @@ public:
         result.m_bLocalizable = false;
         return result;
     }
-    bool localizable() const noexcept { return m_bLocalizable; }
+    bool localizable() const noexcept {
+        return m_bLocalizable;
+    }
     const memory::String& source() const noexcept {
         return m_source;
     }
@@ -76,7 +78,9 @@ namespace lo6rs::localization {
 class CLocalizedStringType final
     : public CCapabilityType<CLocalizedStringType, CNativeType<CLocalizedString>> {
 public:
-    SemanticKind capSemanticKind() const noexcept { return SemanticKind::LOCALIZED_STRING; }
+    SemanticKind capSemanticKind() const noexcept {
+        return SemanticKind::LOCALIZED_STRING;
+    }
 };
 inline TypedType<CLocalizedString> localized_string_type() {
     return make_type<CLocalizedStringType>();

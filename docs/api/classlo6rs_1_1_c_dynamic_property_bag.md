@@ -12,6 +12,7 @@ Source: [`include/lo6rs/reflection/dynamic_properties.hpp:64`](../../include/lo6
 ## Related declarations
 
 - Base class: [`lo6rs::memory::CAllocated`](structlo6rs_1_1memory_1_1_c_allocated.md)
+- Base class: [`lo6rs::detail::CDynamicStorage`](classlo6rs_1_1detail_1_1_c_dynamic_storage.md)
 
 ## Members
 
@@ -25,6 +26,16 @@ friend class serialization::detail::CUnknownPopulationBuilder
 
 Source: [`include/lo6rs/reflection/dynamic_properties.hpp:66`](../../include/lo6rs/reflection/dynamic_properties.hpp#L66)
 
+<a name="classlo6rs_1_1_c_dynamic_property_bag_1a2cb29db1efa24d62f588ffc885dff7dd"></a>
+
+### clone
+
+```cpp
+std::unique_ptr< detail::CDynamicStorage > lo6rs::CDynamicPropertyBag::clone() const override
+```
+
+Source: [`include/lo6rs/reflection/dynamic_properties.hpp:73`](../../include/lo6rs/reflection/dynamic_properties.hpp#L73)
+
 <a name="classlo6rs_1_1_c_dynamic_property_bag_1af9c111fc10a21b65a8cffc3700cc123e"></a>
 
 ### entries
@@ -33,7 +44,7 @@ Source: [`include/lo6rs/reflection/dynamic_properties.hpp:66`](../../include/lo6
 const auto & lo6rs::CDynamicPropertyBag::entries() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/dynamic_properties.hpp:73`](../../include/lo6rs/reflection/dynamic_properties.hpp#L73)
+Source: [`include/lo6rs/reflection/dynamic_properties.hpp:76`](../../include/lo6rs/reflection/dynamic_properties.hpp#L76)
 
 <a name="classlo6rs_1_1_c_dynamic_property_bag_1ac48f9d52bd5efca801e87c44e8bb3c34"></a>
 
@@ -43,7 +54,7 @@ Source: [`include/lo6rs/reflection/dynamic_properties.hpp:73`](../../include/lo6
 bool lo6rs::CDynamicPropertyBag::empty() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/dynamic_properties.hpp:76`](../../include/lo6rs/reflection/dynamic_properties.hpp#L76)
+Source: [`include/lo6rs/reflection/dynamic_properties.hpp:79`](../../include/lo6rs/reflection/dynamic_properties.hpp#L79)
 
 <a name="classlo6rs_1_1_c_dynamic_property_bag_1a67a29d84d1defa4484dbde6eb2d5b977"></a>
 
@@ -53,7 +64,7 @@ Source: [`include/lo6rs/reflection/dynamic_properties.hpp:76`](../../include/lo6
 const CDynamicProperty & lo6rs::CDynamicPropertyBag::at(std::string_view key) const
 ```
 
-Source: [`include/lo6rs/reflection/dynamic_properties.hpp:79`](../../include/lo6rs/reflection/dynamic_properties.hpp#L79)
+Source: [`include/lo6rs/reflection/dynamic_properties.hpp:82`](../../include/lo6rs/reflection/dynamic_properties.hpp#L82)
 
 <a name="classlo6rs_1_1_c_dynamic_property_bag_1a0d64f31f21aad3d456560c349120d698"></a>
 
@@ -63,7 +74,7 @@ Source: [`include/lo6rs/reflection/dynamic_properties.hpp:79`](../../include/lo6
 void lo6rs::CDynamicPropertyBag::add(std::string_view key, std::string_view tag, const memory::any &value)
 ```
 
-Source: [`include/lo6rs/reflection/dynamic_properties.hpp:85`](../../include/lo6rs/reflection/dynamic_properties.hpp#L85)
+Source: [`include/lo6rs/reflection/dynamic_properties.hpp:88`](../../include/lo6rs/reflection/dynamic_properties.hpp#L88)
 
 <a name="classlo6rs_1_1_c_dynamic_property_bag_1ac5dcb2be6ae9c0825e8656c66d148852"></a>
 
@@ -73,7 +84,7 @@ Source: [`include/lo6rs/reflection/dynamic_properties.hpp:85`](../../include/lo6
 void lo6rs::CDynamicPropertyBag::set(std::string_view key, const memory::any &value)
 ```
 
-Source: [`include/lo6rs/reflection/dynamic_properties.hpp:94`](../../include/lo6rs/reflection/dynamic_properties.hpp#L94)
+Source: [`include/lo6rs/reflection/dynamic_properties.hpp:97`](../../include/lo6rs/reflection/dynamic_properties.hpp#L97)
 
 <a name="classlo6rs_1_1_c_dynamic_property_bag_1ae00cd4118ff5829539c2a6df2a08d914"></a>
 
@@ -83,7 +94,7 @@ Source: [`include/lo6rs/reflection/dynamic_properties.hpp:94`](../../include/lo6
 void lo6rs::CDynamicPropertyBag::erase(std::string_view key)
 ```
 
-Source: [`include/lo6rs/reflection/dynamic_properties.hpp:100`](../../include/lo6rs/reflection/dynamic_properties.hpp#L100)
+Source: [`include/lo6rs/reflection/dynamic_properties.hpp:103`](../../include/lo6rs/reflection/dynamic_properties.hpp#L103)
 
 <a name="classlo6rs_1_1_c_dynamic_property_bag_1ae8f5e8147222b9524c89a2c9eccc6277"></a>
 
@@ -93,4 +104,4 @@ Source: [`include/lo6rs/reflection/dynamic_properties.hpp:100`](../../include/lo
 void lo6rs::CDynamicPropertyBag::rename(std::string_view key, std::string_view replacement)
 ```
 
-Source: [`include/lo6rs/reflection/dynamic_properties.hpp:106`](../../include/lo6rs/reflection/dynamic_properties.hpp#L106)
+Source: [`include/lo6rs/reflection/dynamic_properties.hpp:109`](../../include/lo6rs/reflection/dynamic_properties.hpp#L109)

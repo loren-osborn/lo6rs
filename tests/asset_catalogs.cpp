@@ -10,13 +10,20 @@ using namespace lo6rs::serialization;
 namespace {
 void check(bool condition_bool, std::source_location location = std::source_location::current()) {
     if (!condition_bool)
-        throw std::runtime_error("asset catalog assertion failed at line " + std::to_string(location.line()));
+        throw std::runtime_error("asset catalog assertion failed at line " +
+                                 std::to_string(location.line()));
 }
 template <class F> void rejects(F action) {
-    try { action(); } catch (const std::exception&) { return; }
+    try {
+        action();
+    } catch (const std::exception&) {
+        return;
+    }
     throw std::runtime_error("expected catalog rejection");
 }
-struct CTag { using Dependencies = CDependencies<>; };
+struct CTag {
+    using Dependencies = CDependencies<>;
+};
 using Catalog = DynamicResourceList<int, CTag>;
 Catalog& native_catalog() {
     static Catalog list({"items", "Items"});
@@ -35,12 +42,18 @@ LO6RS_RESOURCE_PROPERTY(m_required, "Required");
 LO6RS_END_CLASS()
 std::shared_ptr<Catalog> make_catalog(int value, bool reverse_bool) {
     auto list_ptr = std::make_shared<Catalog>(CName{"items", "Items"}, Catalog::Edges{},
-        CAsciibetical{}, ListRegistration::CONTEXT_LOCAL);
+                                              CAsciibetical{}, ListRegistration::CONTEXT_LOCAL);
     auto add = [&](const char* name_ptr, int payload) {
-        list_ptr->append({name_ptr, name_ptr}, [payload] { return std::make_unique<int>(payload); });
+        list_ptr->append({name_ptr, name_ptr},
+                         [payload] { return std::make_unique<int>(payload); });
     };
-    if (reverse_bool) { add("second", value + 1); add("first", value); }
-    else { add("first", value); add("second", value + 1); }
+    if (reverse_bool) {
+        add("second", value + 1);
+        add("first", value);
+    } else {
+        add("first", value);
+        add("second", value + 1);
+    }
     return list_ptr;
 }
 struct CNameTag {};
@@ -59,9 +72,9 @@ LO6RS_PROPERTY(m_name, "Name", contextual_list_item_type(&native_names));
 LO6RS_END_CLASS()
 void check_named_lists() {
     auto a_ptr = std::make_shared<NamedList>(CName{"names", "Names"}, value_type<std::string>(),
-        true, ListRegistration::CONTEXT_LOCAL);
+                                             true, ListRegistration::CONTEXT_LOCAL);
     auto b_ptr = std::make_shared<NamedList>(CName{"names", "Names"}, value_type<std::string>(),
-        true, ListRegistration::CONTEXT_LOCAL);
+                                             true, ListRegistration::CONTEXT_LOCAL);
     a_ptr->insert({"same", "Same"}, "a");
     b_ptr->insert({"other", "Other"}, "other");
     b_ptr->insert({"same", "Same"}, "b");
@@ -79,14 +92,18 @@ void check_named_lists() {
     auto& type = x.classInfo().property("m_name").type();
     check(*static_cast<const std::string*>(type.dereference(&x.m_name)) == "a");
     check(*static_cast<const std::string*>(type.dereference(&y.m_name)) == "b");
-    rejects([&] { std::ostringstream out; write_object(out, x, f, b); });
+    rejects([&] {
+        std::ostringstream out;
+        write_object(out, x, f, b);
+    });
     editor::CSession edit;
     edit.select(y);
     edit.chooseListItem("m_name", 0);
     check(*static_cast<const std::string*>(type.dereference(&y.m_name)) == "other");
     check(edit.undo() && y.m_name.value() == 1);
     std::weak_ptr<NamedList> weak = a_ptr;
-    a.m_pAssetContext.reset(); a_ptr.reset();
+    a.m_pAssetContext.reset();
+    a_ptr.reset();
     check(!weak.expired() && *static_cast<const std::string*>(type.dereference(&x.m_name)) == "a");
     x.m_name = {};
     check(weak.expired());
@@ -110,7 +127,8 @@ void check_contexts() {
         read_object(source, asset, text, c);
     };
     CAsset first, second;
-    load(first, a); load(second, b);
+    load(first, a);
+    load(second, b);
     check(first.m_item.index() == 0 && second.m_item.index() == 1);
     check(*first.m_item == 10 && *second.m_item == 20 && *second.m_required == 20);
     check(native.count(0) == 0 && a_ptr->count(0) == 2 && b_ptr->count(1) == 2);
@@ -120,8 +138,8 @@ void check_contexts() {
     edit.select(second);
     auto choices = edit.listChoices("m_item");
     check(choices.size() == 2 && std::any_of(choices.begin(), choices.end(), [](const auto& item) {
-        return item.first == 0 && item.second.m_human == "second";
-    }));
+              return item.first == 0 && item.second.m_human == "second";
+          }));
     edit.chooseListItem("m_item", 0);
     check(*second.m_item == 21);
     check(edit.undo() && *second.m_item == 20);
@@ -145,11 +163,15 @@ void check_contexts() {
     check(*binary_asset.m_item == 20 && binary_asset.m_item.index() == 1);
     std::ostringstream output;
     write_tree(output, first, text, a);
-    rejects([&] { std::ostringstream bad; write_tree(bad, first, text, b); });
+    rejects([&] {
+        std::ostringstream bad;
+        write_tree(bad, first, text, b);
+    });
     auto frozen_ptr = a.m_pAssetContext->freeze();
     rejects([&] { frozen_ptr->bindCatalog(b_ptr); });
     std::istringstream input(output.str());
-    CContext frozen; frozen.m_pAssetContext = frozen_ptr;
+    CContext frozen;
+    frozen.m_pAssetContext = frozen_ptr;
     auto restored_ptr = read_tree(input, text, frozen);
     check(*dynamic_cast<CAsset&>(*restored_ptr).m_item == 10);
     // The document factory must construct nonnullable members against the
@@ -157,14 +179,15 @@ void check_contexts() {
     check(native.count(0) == 0);
     std::weak_ptr<Catalog> weak = b_ptr;
     auto borrow = copy.borrow();
-    b.m_pAssetContext.reset(); b_ptr.reset();
+    b.m_pAssetContext.reset();
+    b_ptr.reset();
     check(!weak.expired() && *borrow == 20 && *copy == 20 && *second.m_item == 21);
     // Failed assignment must leave the original catalog and count untouched.
     std::istringstream malformed(R"({"Item"="first";"Required"="missing";})");
     rejects([&] { read_object(malformed, second, text, a); });
     check(*second.m_item == 21 && *second.m_required == 20);
 }
-}
+} // namespace
 int main() try {
     check_contexts();
     check_named_lists();

@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/unknown_definitions.hpp:15`](../../include/lo6rs/unknown_definitions.hpp#L15)
+Source: [`include/lo6rs/unknown_definitions.hpp:16`](../../include/lo6rs/unknown_definitions.hpp#L16)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/unknown_definitions.hpp:15`](../../include/lo6rs/unknown
 memory::String lo6rs::CSerializedMetadata::m_key
 ```
 
-Source: [`include/lo6rs/unknown_definitions.hpp:16`](../../include/lo6rs/unknown_definitions.hpp#L16)
+Source: [`include/lo6rs/unknown_definitions.hpp:17`](../../include/lo6rs/unknown_definitions.hpp#L17)
 
 <a name="structlo6rs_1_1_c_serialized_metadata_1a138b4d2b62601ba5fff11b2ca1c66d2e"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/unknown_definitions.hpp:16`](../../include/lo6rs/unknown
 memory::String lo6rs::CSerializedMetadata::m_bytes
 ```
 
-Source: [`include/lo6rs/unknown_definitions.hpp:16`](../../include/lo6rs/unknown_definitions.hpp#L16)
+Source: [`include/lo6rs/unknown_definitions.hpp:17`](../../include/lo6rs/unknown_definitions.hpp#L17)
 
 <a name="structlo6rs_1_1_c_serialized_metadata_1aebd1d5f624eec19417105f5093b013ac"></a>
 
@@ -39,4 +39,4 @@ Source: [`include/lo6rs/unknown_definitions.hpp:16`](../../include/lo6rs/unknown
 memory::any lo6rs::CSerializedMetadata::m_interpreted {}
 ```
 
-Source: [`include/lo6rs/unknown_definitions.hpp:17`](../../include/lo6rs/unknown_definitions.hpp#L17)
+Source: [`include/lo6rs/unknown_definitions.hpp:18`](../../include/lo6rs/unknown_definitions.hpp#L18)

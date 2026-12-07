@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/formats/collection_codecs.hpp:85`](../../include/lo6rs/formats/collection_codecs.hpp#L85)
+Source: [`include/lo6rs/formats/collection_codecs.hpp:87`](../../include/lo6rs/formats/collection_codecs.hpp#L87)
 
 ```cpp
 template <class T, class F>
@@ -24,7 +24,7 @@ struct lo6rs::serialization::CCodec< std::optional< T >, F >
 static void lo6rs::serialization::CCodec< std::optional< T >, F >::write(std::ostream &s, const std::optional< T > &v, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/collection_codecs.hpp:86`](../../include/lo6rs/formats/collection_codecs.hpp#L86)
+Source: [`include/lo6rs/formats/collection_codecs.hpp:88`](../../include/lo6rs/formats/collection_codecs.hpp#L88)
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1optional_3_01_t_01_4_00_01_f_01_4_1a9c92b4a881c98f2531e1396d0fac5dda"></a>
 
@@ -34,4 +34,4 @@ Source: [`include/lo6rs/formats/collection_codecs.hpp:86`](../../include/lo6rs/f
 static std::optional< T > lo6rs::serialization::CCodec< std::optional< T >, F >::read(std::istream &s, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/collection_codecs.hpp:98`](../../include/lo6rs/formats/collection_codecs.hpp#L98)
+Source: [`include/lo6rs/formats/collection_codecs.hpp:100`](../../include/lo6rs/formats/collection_codecs.hpp#L100)

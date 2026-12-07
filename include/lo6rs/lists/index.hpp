@@ -32,10 +32,18 @@ public:
     CContextListIndex() = default;
     explicit CContextListIndex(std::int32_t value, std::shared_ptr<CListBase> owner_ptr = {})
         : m_index(value), m_pOwner(std::move(owner_ptr)) {}
-    std::int32_t value() const noexcept { return m_index.value(); }
-    bool isNull() const noexcept { return m_index.isNull(); }
-    CListIndex<Tag> position() const noexcept { return m_index; }
-    const std::shared_ptr<CListBase>& owner() const noexcept { return m_pOwner; }
+    std::int32_t value() const noexcept {
+        return m_index.value();
+    }
+    bool isNull() const noexcept {
+        return m_index.isNull();
+    }
+    CListIndex<Tag> position() const noexcept {
+        return m_index;
+    }
+    const std::shared_ptr<CListBase>& owner() const noexcept {
+        return m_pOwner;
+    }
     bool operator==(const CContextListIndex&) const noexcept = default;
 };
 namespace serialization {

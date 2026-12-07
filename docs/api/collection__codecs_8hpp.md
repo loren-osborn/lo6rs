@@ -15,5 +15,7 @@ Native fixed array, vector and optional Codec specializations.
 - Class: [`lo6rs::serialization::CCodec< std::array< T, N >, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1array_3_01_t_00_01_n_01_4_00_01_f_01_4.md)
 - Class: [`lo6rs::serialization::CCodec< std::vector< T, A >, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1vector_3_01_t_00_01_a_01_4_00_01_f_01_4.md)
 - Class: [`lo6rs::serialization::CCodec< std::optional< T >, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1optional_3_01_t_01_4_00_01_f_01_4.md)
+- Class: [`lo6rs::serialization::CCodec< std::variant< T... >, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1variant_3_01_t_8_8_8_01_4_00_01_f_01_4.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
+- Namespace: [`lo6rs::serialization::detail`](namespacelo6rs_1_1serialization_1_1detail.md)

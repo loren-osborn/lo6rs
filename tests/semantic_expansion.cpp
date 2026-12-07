@@ -59,7 +59,8 @@ int main() {
         LO6RS_TEST_CHECK(!polygon_ptr->equals(*sequence_type(point_ptr)));
         LO6RS_TEST_CHECK(!sequence_type(point_ptr)->equals(*polygon_ptr));
         LO6RS_TEST_CHECK(polygon_ptr->equals(*polygon_type(coordinate_ptr)));
-        LO6RS_TEST_CHECK(line_ptr->fixedExtent() == 2 && line_ptr->elementType()->equals(*point_ptr));
+        LO6RS_TEST_CHECK(line_ptr->fixedExtent() == 2 &&
+                         line_ptr->elementType()->equals(*point_ptr));
         LO6RS_TEST_CHECK(memory::any_cast<CLine2<int>>(line_ptr->defaultValue()) ==
                          (CLine2<int>{{1, 1}, {1, 1}}));
         LO6RS_TEST_THROWS(rect_ptr->compose({CPoint2<int>{1, 2}, CPoint2<int>{11, 0}}));

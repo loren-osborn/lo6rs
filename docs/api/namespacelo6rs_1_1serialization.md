@@ -6,23 +6,28 @@
 
 Kind: namespace
 
-Source: [`include/lo6rs/binary/class_dictionary.hpp:13`](../../include/lo6rs/binary/class_dictionary.hpp#L13)
+Source: [`include/lo6rs/binary/class_dictionary.hpp:14`](../../include/lo6rs/binary/class_dictionary.hpp#L14)
 
 
 ## Related declarations
 
+- Class: [`lo6rs::serialization::CAssetContext`](classlo6rs_1_1serialization_1_1_c_asset_context.md)
 - Class: [`lo6rs::serialization::CBinary`](structlo6rs_1_1serialization_1_1_c_binary.md)
 - Class: [`lo6rs::serialization::CBinaryClassLayout`](structlo6rs_1_1serialization_1_1_c_binary_class_layout.md)
 - Class: [`lo6rs::serialization::CBinaryConfiguration`](structlo6rs_1_1serialization_1_1_c_binary_configuration.md)
 - Class: [`lo6rs::serialization::CBinaryDocumentInfo`](structlo6rs_1_1serialization_1_1_c_binary_document_info.md)
 - Class: [`lo6rs::serialization::CBinaryDocumentSession`](classlo6rs_1_1serialization_1_1_c_binary_document_session.md)
 - Class: [`lo6rs::serialization::CBinaryPropertyLayout`](structlo6rs_1_1serialization_1_1_c_binary_property_layout.md)
+- Class: [`lo6rs::serialization::CBinaryRecoveredField`](structlo6rs_1_1serialization_1_1_c_binary_recovered_field.md)
 - Class: [`lo6rs::serialization::CBinaryTypeLayout`](structlo6rs_1_1serialization_1_1_c_binary_type_layout.md)
 - Class: [`lo6rs::serialization::CCodec`](structlo6rs_1_1serialization_1_1_c_codec.md)
 - Class: [`lo6rs::serialization::CCodec< CByteBuffer, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01_c_byte_buffer_00_01_f_01_4.md)
+- Class: [`lo6rs::serialization::CCodec< CContextListIndex< Tag >, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01_c_context_list_index_3_01_tag_01_4_00_01_f_01_4.md)
 - Class: [`lo6rs::serialization::CCodec< CImage, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01_c_image_00_01_f_01_4.md)
+- Class: [`lo6rs::serialization::CCodec< CLine2< T >, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01_c_line2_3_01_t_01_4_00_01_f_01_4.md)
 - Class: [`lo6rs::serialization::CCodec< CListIndex< Tag >, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01_c_list_index_3_01_tag_01_4_00_01_f_01_4.md)
 - Class: [`lo6rs::serialization::CCodec< CPoint2< T >, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01_c_point2_3_01_t_01_4_00_01_f_01_4.md)
+- Class: [`lo6rs::serialization::CCodec< CRect< T >, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01_c_rect_3_01_t_01_4_00_01_f_01_4.md)
 - Class: [`lo6rs::serialization::CCodec< CRgba8, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01_c_rgba8_00_01_f_01_4.md)
 - Class: [`lo6rs::serialization::CCodec< CString, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01_c_string_00_01_f_01_4.md)
 - Class: [`lo6rs::serialization::CCodec< localization::CLocalizedString, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01localization_1_1_c_localized_string_00_01_f_01_4.md)
@@ -35,6 +40,7 @@ Source: [`include/lo6rs/binary/class_dictionary.hpp:13`](../../include/lo6rs/bin
 - Class: [`lo6rs::serialization::CCodec< std::shared_ptr< T >, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1shared__ptr_3_01_t_01_4_00_01_f_01_4.md)
 - Class: [`lo6rs::serialization::CCodec< std::string, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1string_00_01_f_01_4.md)
 - Class: [`lo6rs::serialization::CCodec< std::unordered_map< K, V, H, E, A >, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1unordered__map_3_01_k_00_01_v_00_01_h_00_01_e_00_01_a_01_4_00_01_f_01_4.md)
+- Class: [`lo6rs::serialization::CCodec< std::variant< T... >, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1variant_3_01_t_8_8_8_01_4_00_01_f_01_4.md)
 - Class: [`lo6rs::serialization::CCodec< std::vector< T, A >, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1vector_3_01_t_00_01_a_01_4_00_01_f_01_4.md)
 - Class: [`lo6rs::serialization::CCodec< std::weak_ptr< T >, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1weak__ptr_3_01_t_01_4_00_01_f_01_4.md)
 - Class: [`lo6rs::serialization::CCodec< T *, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01_t_01_5_00_01_f_01_4.md)
@@ -296,6 +302,31 @@ Source: [`include/lo6rs/configured_stream.hpp:12`](../../include/lo6rs/configure
 **`WIRE`**
 
 
+<a name="namespacelo6rs_1_1serialization_1a74e86f3f26aa3cebbc0fb110316d3253"></a>
+
+### CompatibilityMode
+
+```cpp
+enum class CompatibilityMode { STRICT, TRANSLATED, PERMISSIVE }
+```
+
+Source: [`include/lo6rs/formats/asset_context.hpp:15`](../../include/lo6rs/formats/asset_context.hpp#L15)
+
+<a name="namespacelo6rs_1_1serialization_1a74e86f3f26aa3cebbc0fb110316d3253a4c50b1af679a751969aaad2881a34bef"></a>
+
+**`STRICT`**
+
+
+<a name="namespacelo6rs_1_1serialization_1a74e86f3f26aa3cebbc0fb110316d3253ae4a5cd4e05cf2bc39afbf24e47d21055"></a>
+
+**`TRANSLATED`**
+
+
+<a name="namespacelo6rs_1_1serialization_1a74e86f3f26aa3cebbc0fb110316d3253a57676e0bedd941be2b5a7138f24bfd97"></a>
+
+**`PERMISSIVE`**
+
+
 <a name="namespacelo6rs_1_1serialization_1a9da8ee21b49ef6c25f41da4dd1e32207"></a>
 
 ### ObjectEdgeKind
@@ -304,7 +335,7 @@ Source: [`include/lo6rs/configured_stream.hpp:12`](../../include/lo6rs/configure
 enum class ObjectEdgeKind { BORROWED, SHARED, WEAK, EMBEDDED }
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:34`](../../include/lo6rs/formats/context.hpp#L34)
+Source: [`include/lo6rs/formats/context.hpp:35`](../../include/lo6rs/formats/context.hpp#L35)
 
 Native relationship presented by an object codec, independent of topology.
 
@@ -336,7 +367,7 @@ Native relationship presented by an object codec, independent of topology.
 enum class UnknownFieldPolicy { REJECT, IGNORE, PRESERVE, DELEGATE }
 ```
 
-Source: [`include/lo6rs/formats/contracts.hpp:24`](../../include/lo6rs/formats/contracts.hpp#L24)
+Source: [`include/lo6rs/formats/contracts.hpp:25`](../../include/lo6rs/formats/contracts.hpp#L25)
 
 <a name="namespacelo6rs_1_1serialization_1a68d2c1b35525edb9ffe1bc31fdc02eafa59b228d9fec9b88833bfe5d812ed8ad4"></a>
 
@@ -366,7 +397,7 @@ Source: [`include/lo6rs/formats/contracts.hpp:24`](../../include/lo6rs/formats/c
 enum class UnknownClassPolicy { REJECT, PRESERVE }
 ```
 
-Source: [`include/lo6rs/formats/contracts.hpp:25`](../../include/lo6rs/formats/contracts.hpp#L25)
+Source: [`include/lo6rs/formats/contracts.hpp:26`](../../include/lo6rs/formats/contracts.hpp#L26)
 
 <a name="namespacelo6rs_1_1serialization_1a9c02786748f791395e192e034b2145d6a59b228d9fec9b88833bfe5d812ed8ad4"></a>
 
@@ -386,7 +417,7 @@ Source: [`include/lo6rs/formats/contracts.hpp:25`](../../include/lo6rs/formats/c
 enum class ObjectIdentityEncoding { SEQUENTIAL, ADDRESS32, FORMAT_DEFINED }
 ```
 
-Source: [`include/lo6rs/formats/contracts.hpp:27`](../../include/lo6rs/formats/contracts.hpp#L27)
+Source: [`include/lo6rs/formats/contracts.hpp:28`](../../include/lo6rs/formats/contracts.hpp#L28)
 
 <a name="namespacelo6rs_1_1serialization_1aa3745bda97ac69029a162aba1b303281a39403cd282d944abcd4f14996cb71bcb"></a>
 
@@ -827,7 +858,7 @@ Source: [`include/lo6rs/formats/value_codecs.hpp:10`](../../include/lo6rs/format
 const CCompiledBinaryFormat & lo6rs::serialization::default_binary_format()
 ```
 
-Source: [`include/lo6rs/binary/document.hpp:385`](../../include/lo6rs/binary/document.hpp#L385)
+Source: [`include/lo6rs/binary/document.hpp:407`](../../include/lo6rs/binary/document.hpp#L407)
 
 <a name="namespacelo6rs_1_1serialization_1ac6984fa97e0bd5d28a945379d22bcf95"></a>
 
@@ -847,7 +878,7 @@ Source: [`include/lo6rs/binary/header.hpp:76`](../../include/lo6rs/binary/header
 const CCompiledDocumentFormat & lo6rs::serialization::default_stream_text()
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:342`](../../include/lo6rs/configured_stream.hpp#L342)
+Source: [`include/lo6rs/configured_stream.hpp:392`](../../include/lo6rs/configured_stream.hpp#L392)
 
 <a name="namespacelo6rs_1_1serialization_1a8ddf64b399f3f8fd9f20c00cef5ef763"></a>
 
@@ -857,7 +888,7 @@ Source: [`include/lo6rs/configured_stream.hpp:342`](../../include/lo6rs/configur
 const CCompiledDocumentFormat & lo6rs::serialization::default_stream_binary()
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:346`](../../include/lo6rs/configured_stream.hpp#L346)
+Source: [`include/lo6rs/configured_stream.hpp:396`](../../include/lo6rs/configured_stream.hpp#L396)
 
 <a name="namespacelo6rs_1_1serialization_1abad4eb705b838ec7a999dda528bb600e"></a>
 
@@ -867,7 +898,7 @@ Source: [`include/lo6rs/configured_stream.hpp:346`](../../include/lo6rs/configur
 const CCompiledDocumentFormat & lo6rs::serialization::default_stream_wire()
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:350`](../../include/lo6rs/configured_stream.hpp#L350)
+Source: [`include/lo6rs/configured_stream.hpp:400`](../../include/lo6rs/configured_stream.hpp#L400)
 
 <a name="namespacelo6rs_1_1serialization_1a90c7d2c6c614eef713292a63d1ea1ec8"></a>
 
@@ -950,7 +981,7 @@ Source: [`include/lo6rs/formats/registry.hpp:47`](../../include/lo6rs/formats/re
 CObjectGraph lo6rs::serialization::read_graph(std::istream &s, const CFormat &f, const CContext &options={})
 ```
 
-Source: [`include/lo6rs/graph/read.hpp:18`](../../include/lo6rs/graph/read.hpp#L18)
+Source: [`include/lo6rs/graph/read.hpp:21`](../../include/lo6rs/graph/read.hpp#L21)
 
 Reconstruct an owning graph, validating record identities before native factories.
 
@@ -964,7 +995,7 @@ Failed reconstruction attempts to restore captured native properties to release 
 CObjectGraph lo6rs::serialization::read_graph_strict(std::istream &s, const CFormat &f, const CContext &options={})
 ```
 
-Source: [`include/lo6rs/graph/read.hpp:22`](../../include/lo6rs/graph/read.hpp#L22)
+Source: [`include/lo6rs/graph/read.hpp:25`](../../include/lo6rs/graph/read.hpp#L25)
 
 <a name="namespacelo6rs_1_1serialization_1af242c8ea87f625b3ef28c6037ef67bda"></a>
 
@@ -975,7 +1006,7 @@ template <class... Bases>
 CObjectGraph lo6rs::serialization::read_graph_permissive(std::istream &s, const CFormat &f, const CContext &options={})
 ```
 
-Source: [`include/lo6rs/graph/read.hpp:27`](../../include/lo6rs/graph/read.hpp#L27)
+Source: [`include/lo6rs/graph/read.hpp:30`](../../include/lo6rs/graph/read.hpp#L30)
 
 <a name="namespacelo6rs_1_1serialization_1a0ffa1ae571390f49c5a321280f20aebf"></a>
 
@@ -1008,6 +1039,21 @@ void lo6rs::serialization::write_graph(std::ostream &s, const CObjectGraph &grap
 ```
 
 Source: [`include/lo6rs/graph/write.hpp:144`](../../include/lo6rs/graph/write.hpp#L144)
+
+<a name="namespacelo6rs_1_1serialization_1a18f69497e1c0f6e520f6997c81170db8"></a>
+
+### read\_asset\_document
+
+```cpp
+template <class Reader>
+auto lo6rs::serialization::read_asset_document(std::istream &source, const CContext &options, Reader &&reader)
+```
+
+Source: [`include/lo6rs/serialization/asset_context.hpp:16`](../../include/lo6rs/serialization/asset_context.hpp#L16)
+
+Read a consumer-defined document header and payload in one context transaction.
+
+The reader may relax compatibility or select a profile after reading its version. Nested graph/tree operations share the working definitions. The callback must not publish its objects before returning successfully; only context state is rolled back by this wrapper, not arbitrary callback effects.
 
 <a name="namespacelo6rs_1_1serialization_1a94e1f412d12a246f6247a8cd3ead9fad"></a>
 
@@ -1047,7 +1093,7 @@ Source: [`include/lo6rs/serialization/generic_edits.hpp:51`](../../include/lo6rs
 void lo6rs::serialization::replace_generic_snapshot(CObject &object, const GenericSnapshot &data)
 ```
 
-Source: [`include/lo6rs/serialization/generic_edits.hpp:67`](../../include/lo6rs/serialization/generic_edits.hpp#L67)
+Source: [`include/lo6rs/serialization/generic_edits.hpp:70`](../../include/lo6rs/serialization/generic_edits.hpp#L70)
 
 <a name="namespacelo6rs_1_1serialization_1a03c034a5760afc90e277b0b46cf58007"></a>
 
@@ -1103,6 +1149,18 @@ Stage a typed edit through the originating codec without changing the input.
 
 The encoded value (excluding field framing) must fit both byte budgets. Decode the actual emitted representation so lossy codecs cannot leave stale typed state. Neither the typed value nor opaque bytes are published on failure.
 
+<a name="namespacelo6rs_1_1serialization_1acab00469c0cd2de6bceac3886045d79c"></a>
+
+### edited\_promoted\_property
+
+```cpp
+CGenericProperty lo6rs::serialization::edited_promoted_property(const CGenericProperty &field, const CGenericData &data, const memory::any &value, const CContext &c={})
+```
+
+Source: [`include/lo6rs/serialization/generic_values.hpp:152`](../../include/lo6rs/serialization/generic_values.hpp#L152)
+
+Stage an edit to a recovered field, including typed Binary fields whose physical dictionary is owned by their document, not by the editor.
+
 <a name="namespacelo6rs_1_1serialization_1a30cea6276799b10ada26bd871f14352f"></a>
 
 ### read\_object\_strict
@@ -1132,7 +1190,7 @@ Source: [`include/lo6rs/serialization/inline_objects.hpp:52`](../../include/lo6r
 void lo6rs::serialization::read_object(std::istream &s, CObject &o, const CFormat &f, const CContext &options={})
 ```
 
-Source: [`include/lo6rs/serialization/object_read.hpp:264`](../../include/lo6rs/serialization/object_read.hpp#L264)
+Source: [`include/lo6rs/serialization/object_read.hpp:415`](../../include/lo6rs/serialization/object_read.hpp#L415)
 
 Parse and validate a body before publishing native values.
 
@@ -1146,7 +1204,7 @@ Roll back registered state on failure; arbitrary external side effects of user c
 void lo6rs::serialization::write_object(std::ostream &s, const CObject &o, const CFormat &f, const CContext &c={})
 ```
 
-Source: [`include/lo6rs/serialization/object_write.hpp:10`](../../include/lo6rs/serialization/object_write.hpp#L10)
+Source: [`include/lo6rs/serialization/object_write.hpp:11`](../../include/lo6rs/serialization/object_write.hpp#L11)
 
 Emit an object body; reference identities and outer framing belong to its caller.
 
@@ -1454,27 +1512,27 @@ std::shared_ptr< const CStreamStringCodec > lo6rs::serialization::hex_text_strin
 
 Source: [`include/lo6rs/stream/strings.hpp:211`](../../include/lo6rs/stream/strings.hpp#L211)
 
-<a name="namespacelo6rs_1_1serialization_1a6cfee6222a3ce9a64c135a7e506f6ef6"></a>
+<a name="namespacelo6rs_1_1serialization_1a9260d596fd79d5ebb727a8d5476feb19"></a>
 
 ### read\_tree
 
 ```cpp
-std::shared_ptr< CObject > lo6rs::serialization::read_tree(std::istream &s, const CFormat &f, const CContext &options={}, const CClassInfo &expected=CObject::staticClassInfo())
+std::shared_ptr< CObject > lo6rs::serialization::read_tree(std::istream &s, const CFormat &f, const CContext &input_options={}, const CClassInfo &expected=CObject::staticClassInfo())
 ```
 
 Source: [`include/lo6rs/tree/read.hpp:11`](../../include/lo6rs/tree/read.hpp#L11)
 
 Reconstruct one owning tree; repeated identities and borrowed links are not representable.
 
-<a name="namespacelo6rs_1_1serialization_1a5639cee23c2626f800eccde2a4ae831e"></a>
+<a name="namespacelo6rs_1_1serialization_1af4c5718affd19dcf4b77c065f7b19122"></a>
 
 ### read\_tree\_section
 
 ```cpp
-memory::Vector< std::shared_ptr< CObject > > lo6rs::serialization::read_tree_section(std::istream &s, std::size_t byte_count, const CFormat &f, const CContext &options={}, const CClassInfo &expected=CObject::staticClassInfo())
+memory::Vector< std::shared_ptr< CObject > > lo6rs::serialization::read_tree_section(std::istream &s, std::size_t byte_count, const CFormat &f, const CContext &input_options={}, const CClassInfo &expected=CObject::staticClassInfo())
 ```
 
-Source: [`include/lo6rs/tree/read.hpp:41`](../../include/lo6rs/tree/read.hpp#L41)
+Source: [`include/lo6rs/tree/read.hpp:44`](../../include/lo6rs/tree/read.hpp#L44)
 
 Read exactly the externally framed byte count, with no seeking or reads.
 
@@ -1486,7 +1544,7 @@ Read exactly the externally framed byte count, with no seeking or reads.
 std::shared_ptr< CObject > lo6rs::serialization::read_tree_strict(std::istream &s, const CFormat &f, const CContext &options={}, const CClassInfo &expected=CObject::staticClassInfo())
 ```
 
-Source: [`include/lo6rs/tree/read.hpp:89`](../../include/lo6rs/tree/read.hpp#L89)
+Source: [`include/lo6rs/tree/read.hpp:95`](../../include/lo6rs/tree/read.hpp#L95)
 
 <a name="namespacelo6rs_1_1serialization_1a81e0c5a64031ab038dc4763c2df1ff13"></a>
 
@@ -1497,7 +1555,7 @@ template <class... Bases>
 std::shared_ptr< CObject > lo6rs::serialization::read_tree_permissive(std::istream &s, const CFormat &f, const CContext &options={}, const CClassInfo &expected=CObject::staticClassInfo())
 ```
 
-Source: [`include/lo6rs/tree/read.hpp:95`](../../include/lo6rs/tree/read.hpp#L95)
+Source: [`include/lo6rs/tree/read.hpp:101`](../../include/lo6rs/tree/read.hpp#L101)
 
 <a name="namespacelo6rs_1_1serialization_1ad3cfff643bad3d7612e67340f099db21"></a>
 
@@ -1507,7 +1565,7 @@ Source: [`include/lo6rs/tree/read.hpp:95`](../../include/lo6rs/tree/read.hpp#L95
 memory::Vector< std::shared_ptr< CObject > > lo6rs::serialization::read_tree_section_strict(std::istream &s, std::size_t size, const CFormat &f, const CContext &options={}, const CClassInfo &expected=CObject::staticClassInfo())
 ```
 
-Source: [`include/lo6rs/tree/read.hpp:100`](../../include/lo6rs/tree/read.hpp#L100)
+Source: [`include/lo6rs/tree/read.hpp:106`](../../include/lo6rs/tree/read.hpp#L106)
 
 <a name="namespacelo6rs_1_1serialization_1a28b630aa03122ffe791764236b4e2509"></a>
 
@@ -1518,7 +1576,7 @@ template <class... Bases>
 memory::Vector< std::shared_ptr< CObject > > lo6rs::serialization::read_tree_section_permissive(std::istream &s, std::size_t size, const CFormat &f, const CContext &options={}, const CClassInfo &expected=CObject::staticClassInfo())
 ```
 
-Source: [`include/lo6rs/tree/read.hpp:107`](../../include/lo6rs/tree/read.hpp#L107)
+Source: [`include/lo6rs/tree/read.hpp:113`](../../include/lo6rs/tree/read.hpp#L113)
 
 <a name="namespacelo6rs_1_1serialization_1accd047e7bbeaeed624a91a23b062b681"></a>
 

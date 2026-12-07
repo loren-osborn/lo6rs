@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/binary/class_dictionary.hpp:15`](../../include/lo6rs/binary/class_dictionary.hpp#L15)
+Source: [`include/lo6rs/binary/class_dictionary.hpp:16`](../../include/lo6rs/binary/class_dictionary.hpp#L16)
 
 Document-local class dictionary. Stored schemas are evidence, not native factories.
 
@@ -20,7 +20,7 @@ Document-local class dictionary. Stored schemas are evidence, not native factori
 lo6rs::serialization::binary_detail::CClassDictionary::CClassDictionary(const CBinaryConfiguration &f, const CStreamIndexCodec &index, const CStreamFieldCodec &framing, const CStreamValueSession &values, const CContext &limits)
 ```
 
-Source: [`include/lo6rs/binary/class_dictionary.hpp:159`](../../include/lo6rs/binary/class_dictionary.hpp#L159)
+Source: [`include/lo6rs/binary/class_dictionary.hpp:162`](../../include/lo6rs/binary/class_dictionary.hpp#L162)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_class_dictionary_1a73db87f024608677bea3658fe369930e"></a>
 
@@ -30,7 +30,7 @@ Source: [`include/lo6rs/binary/class_dictionary.hpp:159`](../../include/lo6rs/bi
 void lo6rs::serialization::binary_detail::CClassDictionary::writeClass(std::ostream &out, std::string_view name, const CContext &c, const CRecoveryProvenance *recovery_ptr)
 ```
 
-Source: [`include/lo6rs/binary/class_dictionary.hpp:165`](../../include/lo6rs/binary/class_dictionary.hpp#L165)
+Source: [`include/lo6rs/binary/class_dictionary.hpp:168`](../../include/lo6rs/binary/class_dictionary.hpp#L168)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_class_dictionary_1ae52b2f3785e3f071c47916bd63f4df60"></a>
 
@@ -40,7 +40,7 @@ Source: [`include/lo6rs/binary/class_dictionary.hpp:165`](../../include/lo6rs/bi
 std::string lo6rs::serialization::binary_detail::CClassDictionary::readClass(std::istream &in, const CContext &c)
 ```
 
-Source: [`include/lo6rs/binary/class_dictionary.hpp:179`](../../include/lo6rs/binary/class_dictionary.hpp#L179)
+Source: [`include/lo6rs/binary/class_dictionary.hpp:182`](../../include/lo6rs/binary/class_dictionary.hpp#L182)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_class_dictionary_1afc5b10a8760e3deccd422372597e020b"></a>
 
@@ -50,7 +50,17 @@ Source: [`include/lo6rs/binary/class_dictionary.hpp:179`](../../include/lo6rs/bi
 void lo6rs::serialization::binary_detail::CClassDictionary::registerObject(const CClassInfo &cls, const CContext &c, const CRecoveryProvenance *recovery_ptr)
 ```
 
-Source: [`include/lo6rs/binary/class_dictionary.hpp:194`](../../include/lo6rs/binary/class_dictionary.hpp#L194)
+Source: [`include/lo6rs/binary/class_dictionary.hpp:197`](../../include/lo6rs/binary/class_dictionary.hpp#L197)
+
+<a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_class_dictionary_1a699065f00a9cb69d6d78ad5d2127ae0e"></a>
+
+### recoveredField
+
+```cpp
+const CBinaryRecoveredField * lo6rs::serialization::binary_detail::CClassDictionary::recoveredField(const CClassInfo &cls, std::string_view name) const
+```
+
+Source: [`include/lo6rs/binary/class_dictionary.hpp:202`](../../include/lo6rs/binary/class_dictionary.hpp#L202)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_class_dictionary_1a5ea197e30cf5f5dd9ed629599dee15f1"></a>
 
@@ -60,7 +70,7 @@ Source: [`include/lo6rs/binary/class_dictionary.hpp:194`](../../include/lo6rs/bi
 const memory::Vector< std::string > * lo6rs::serialization::binary_detail::CClassDictionary::readOrder(const CClassInfo &cls, const CContext &c, const CRecoveryProvenance *recovery_ptr, StreamDirection direction)
 ```
 
-Source: [`include/lo6rs/binary/class_dictionary.hpp:200`](../../include/lo6rs/binary/class_dictionary.hpp#L200)
+Source: [`include/lo6rs/binary/class_dictionary.hpp:212`](../../include/lo6rs/binary/class_dictionary.hpp#L212)
 
 Cache a profile-specific native field plan only after full reconciliation.
 
@@ -72,7 +82,7 @@ Cache a profile-specific native field plan only after full reconciliation.
 std::string lo6rs::serialization::binary_detail::CClassDictionary::encodeClasses(const CContext &c)
 ```
 
-Source: [`include/lo6rs/binary/class_dictionary.hpp:257`](../../include/lo6rs/binary/class_dictionary.hpp#L257)
+Source: [`include/lo6rs/binary/class_dictionary.hpp:305`](../../include/lo6rs/binary/class_dictionary.hpp#L305)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_class_dictionary_1a68886d02d7e41e00be908406d496c408"></a>
 
@@ -82,7 +92,7 @@ Source: [`include/lo6rs/binary/class_dictionary.hpp:257`](../../include/lo6rs/bi
 void lo6rs::serialization::binary_detail::CClassDictionary::decodeClasses(std::string_view bytes, const CContext &c, bool dynamic_enabled_bool)
 ```
 
-Source: [`include/lo6rs/binary/class_dictionary.hpp:278`](../../include/lo6rs/binary/class_dictionary.hpp#L278)
+Source: [`include/lo6rs/binary/class_dictionary.hpp:326`](../../include/lo6rs/binary/class_dictionary.hpp#L326)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_class_dictionary_1aa58760f5e959d40dd2907e83605520a4"></a>
 
@@ -92,7 +102,7 @@ Source: [`include/lo6rs/binary/class_dictionary.hpp:278`](../../include/lo6rs/bi
 void lo6rs::serialization::binary_detail::CClassDictionary::validateDynamicTypes(const CContext &c) const
 ```
 
-Source: [`include/lo6rs/binary/class_dictionary.hpp:313`](../../include/lo6rs/binary/class_dictionary.hpp#L313)
+Source: [`include/lo6rs/binary/class_dictionary.hpp:361`](../../include/lo6rs/binary/class_dictionary.hpp#L361)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_class_dictionary_1a0b015d2732c03ed7ac020dcf0865c2e1"></a>
 
@@ -102,7 +112,7 @@ Source: [`include/lo6rs/binary/class_dictionary.hpp:313`](../../include/lo6rs/bi
 const auto & lo6rs::serialization::binary_detail::CClassDictionary::classes() const noexcept
 ```
 
-Source: [`include/lo6rs/binary/class_dictionary.hpp:325`](../../include/lo6rs/binary/class_dictionary.hpp#L325)
+Source: [`include/lo6rs/binary/class_dictionary.hpp:373`](../../include/lo6rs/binary/class_dictionary.hpp#L373)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_class_dictionary_1a625505ed39ed23911fd4ca4dc3be6695"></a>
 
@@ -112,7 +122,7 @@ Source: [`include/lo6rs/binary/class_dictionary.hpp:325`](../../include/lo6rs/bi
 const auto & lo6rs::serialization::binary_detail::CClassDictionary::dynamicTypes() const noexcept
 ```
 
-Source: [`include/lo6rs/binary/class_dictionary.hpp:328`](../../include/lo6rs/binary/class_dictionary.hpp#L328)
+Source: [`include/lo6rs/binary/class_dictionary.hpp:376`](../../include/lo6rs/binary/class_dictionary.hpp#L376)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_class_dictionary_1a6923ccc7a828c32132ff695cde28167f"></a>
 
@@ -122,7 +132,7 @@ Source: [`include/lo6rs/binary/class_dictionary.hpp:328`](../../include/lo6rs/bi
 bool lo6rs::serialization::binary_detail::CClassDictionary::retained(const std::string &name, const CRecoveryProvenance &recovery) const
 ```
 
-Source: [`include/lo6rs/binary/class_dictionary.hpp:331`](../../include/lo6rs/binary/class_dictionary.hpp#L331)
+Source: [`include/lo6rs/binary/class_dictionary.hpp:379`](../../include/lo6rs/binary/class_dictionary.hpp#L379)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_class_dictionary_1a280cff25ff38e27e1c10538fe058555b"></a>
 
@@ -132,6 +142,6 @@ Source: [`include/lo6rs/binary/class_dictionary.hpp:331`](../../include/lo6rs/bi
 void lo6rs::serialization::binary_detail::CClassDictionary::seed(const CRecoveryProvenance &recovery, const CContext &c)
 ```
 
-Source: [`include/lo6rs/binary/class_dictionary.hpp:336`](../../include/lo6rs/binary/class_dictionary.hpp#L336)
+Source: [`include/lo6rs/binary/class_dictionary.hpp:384`](../../include/lo6rs/binary/class_dictionary.hpp#L384)
 
 Replay original class IDs in order before discovering any new classes.

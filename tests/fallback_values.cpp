@@ -15,11 +15,14 @@ void check(bool condition_bool, const char* message_ptr) {
         throw std::runtime_error(message_ptr);
 }
 template <class Action> void rejects(Action action) {
-    try { action(); } catch (const std::exception&) { return; }
+    try {
+        action();
+    } catch (const std::exception&) {
+        return;
+    }
     throw std::runtime_error("expected fallback rejection");
 }
-template <class T, class Storage>
-void round_trip(TypePtr type_ptr, T original, Storage stored) {
+template <class T, class Storage> void round_trip(TypePtr type_ptr, T original, Storage stored) {
     CFallbackValue value(type_ptr, memory::any(original));
     check(std::get<Storage>(value.storage()) == stored, "wrong canonical storage");
     check(value.descriptor() == type_ptr && memory::any_cast<T>(value.boxed()) == original,
@@ -36,16 +39,17 @@ LO6RS_PROPERTY_NAMED(m_value, "value", "Value", integer_type<std::uint8_t>(1, 10
 LO6RS_END_CLASS()
 void scalars() {
     static_assert(std::variant_size_v<CFallbackStorage> == 4);
-    round_trip(integer_type<std::int32_t>(), std::numeric_limits<std::int32_t>::min(), -2147483648.0);
+    round_trip(integer_type<std::int32_t>(), std::numeric_limits<std::int32_t>::min(),
+               -2147483648.0);
     round_trip(integer_type<std::uint32_t>(), UINT32_MAX, 4294967295.0);
     round_trip(integer_type<std::int64_t>(), INT64_MIN, std::uint64_t{1} << 63);
     round_trip(integer_type<std::int64_t>(), INT64_MAX, static_cast<std::uint64_t>(INT64_MAX));
     round_trip(integer_type<std::uint64_t>(), UINT64_MAX, UINT64_MAX);
     round_trip(boolean_type(), true, std::uint64_t{1});
     round_trip(boolean_type(true), false, std::uint64_t{0});
-    auto bits_ptr = bitfield_type<std::uint16_t>({
-        CBitfieldField({"visible", "Visible"}, 0, 1, boolean_type()),
-        CBitfieldField({"active", "Active"}, 15, 1, boolean_type())});
+    auto bits_ptr =
+        bitfield_type<std::uint16_t>({CBitfieldField({"visible", "Visible"}, 0, 1, boolean_type()),
+                                      CBitfieldField({"active", "Active"}, 15, 1, boolean_type())});
     round_trip(bits_ptr, std::uint16_t{0x8001}, std::uint64_t{0x8001});
     const auto* adapter_ptr = integer_type<std::uint8_t>()->fallbackStorageCapability();
     auto byte_ptr = integer_type<std::uint8_t>();
@@ -56,8 +60,8 @@ void scalars() {
     round_trip(float_type<double>(), -0.0, -0.0);
     CFallbackValue negative_zero(float_type<double>(), memory::any(-0.0));
     check(std::signbit(memory::any_cast<double>(negative_zero.boxed())), "negative zero lost");
-    auto flags_ptr = enum_type<Flags>({{Flags::NEGATIVE, {"NEGATIVE", "Negative"}},
-                                    {Flags::WIDE, {"WIDE", "Wide"}}});
+    auto flags_ptr = enum_type<Flags>(
+        {{Flags::NEGATIVE, {"NEGATIVE", "Negative"}}, {Flags::WIDE, {"WIDE", "Wide"}}});
     round_trip(flags_ptr, Flags::NEGATIVE, UINT64_MAX);
     round_trip(flags_ptr, Flags::WIDE, std::uint64_t{0x100000000ULL});
     rejects([&] { CFallbackValue invalid(integer_type<int>(1, 10), memory::any(11)); });
@@ -69,7 +73,8 @@ void strings_and_objects() {
     const auto extraction_count = extraction_catalog().executable().size();
     CFallbackValue text(string_type(), memory::any(plain));
     const auto& literal = std::get<CLocalizedString>(text.storage());
-    check(!literal.localizable() && std::string_view(literal.source()) == plain && text.get<std::string>() == plain,
+    check(!literal.localizable() && std::string_view(literal.source()) == plain &&
+              text.get<std::string>() == plain,
           "plain string became localizable");
     check(extraction_catalog().executable().size() == extraction_count,
           "ordinary string entered localization catalog");
@@ -84,12 +89,13 @@ void strings_and_objects() {
     round_trip(cstring_type(80), CString(""), CLocalizedString::literal(""));
     CFallbackValue null_text(cstring_type(80), memory::any(CString{}));
     check(!std::get<std::shared_ptr<CObject>>(null_text.storage()) &&
-          !null_text.get<CString>().c_str(), "null C string lost");
+              !null_text.get<CString>().c_str(),
+          "null C string lost");
     const std::pmr::string pmr_text(300, 'x');
     CFallbackValue pmr(value_type<std::pmr::string>(), memory::any(pmr_text));
     check(!std::get<CLocalizedString>(pmr.storage()).localizable() &&
-          pmr.get<std::pmr::string>() == pmr_text &&
-          pmr.get<std::pmr::string>().get_allocator().resource() == memory::resource(),
+              pmr.get<std::pmr::string>() == pmr_text &&
+              pmr.get<std::pmr::string>().get_allocator().resource() == memory::resource(),
           "PMR text did not retain its literal representation and allocator");
     auto localized = CLocalizedString("Play", "button");
     round_trip(localized_string_type(), localized, localized);
@@ -100,11 +106,13 @@ void strings_and_objects() {
     auto geometry_ptr = point_type(integer_type<int>());
     CFallbackValue point(geometry_ptr, memory::any(CPoint2<int>{3, -9}));
     check(point.compoundStorage() && point.type().semanticKind() == SemanticKind::POINT &&
-          point.get<CPoint2<int>>() == CPoint2<int>{3, -9}, "point semantics lost");
+              point.get<CPoint2<int>>() == CPoint2<int>{3, -9},
+          "point semantics lost");
     auto object_ptr = memory::make_shared<CSubject>();
     auto shared_ptr = shared_object_type<CSubject>();
     CFallbackValue object(shared_ptr, memory::any(object_ptr));
-    check(std::get<std::shared_ptr<CObject>>(object.storage()).get() == object_ptr.get(), "identity lost");
+    check(std::get<std::shared_ptr<CObject>>(object.storage()).get() == object_ptr.get(),
+          "identity lost");
     check(object.get<std::shared_ptr<CSubject>>() == object_ptr, "shared owner lost");
     // Preserve the actual aliased owner, not an unrelated weak_from_this block.
     auto external_ptr = std::make_shared<int>(42);
@@ -114,7 +122,8 @@ void strings_and_objects() {
     check(!alias_ptr.owner_before(restored_ptr) && !restored_ptr.owner_before(alias_ptr),
           "aliased shared control block lost");
     CFallbackValue null(shared_ptr, memory::any(std::shared_ptr<CSubject>{}));
-    check(!std::get<std::shared_ptr<CObject>>(null.storage()) && !null.get<std::shared_ptr<CSubject>>(),
+    check(!std::get<std::shared_ptr<CObject>>(null.storage()) &&
+              !null.get<std::shared_ptr<CSubject>>(),
           "null required an extra alternative");
 }
 class CManagedInteger final : public CNativeType<int> {
@@ -144,17 +153,20 @@ void managed_lifetime() {
     CFallbackValue second(string_type(), memory::any(std::string("replacement")));
     first = second;
     check(first.get<std::string>() == "replacement" &&
-          std::get<CLocalizedString>(first.storage()).source() == "replacement",
+              std::get<CLocalizedString>(first.storage()).source() == "replacement",
           "whole snapshot assignment did not change descriptor and storage together");
 }
 void binary_recovery() {
     CContext historical;
     historical.m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
-    historical.m_pAssetContext->select(CSubject::staticClassInfo(), CCompatibilityProfile{
-        CName{"wide", "Wide"},
-        {CSerializedField::adapt<CSubject, std::uint64_t>("Value", integer_type<std::uint64_t>(),
-            [](const CSubject&) { return UINT64_MAX; },
-            [](CSubject&, std::uint64_t) {})}, {}});
+    historical.m_pAssetContext->select(
+        CSubject::staticClassInfo(),
+        CCompatibilityProfile{
+            CName{"wide", "Wide"},
+            {CSerializedField::adapt<CSubject, std::uint64_t>(
+                "Value", integer_type<std::uint64_t>(), [](const CSubject&) { return UINT64_MAX; },
+                [](CSubject&, std::uint64_t) {})},
+            {}});
     const auto& binary = default_binary_format();
     auto encoded = binary.encodeObject(CSubject{}, historical);
     CContext learning;
@@ -164,7 +176,8 @@ void binary_recovery() {
     binary.readObject(in, encoded.size(), subject, learning);
     const auto& recovered = *subject.genericProperties().front().m_pPromoted;
     check(subject.m_value == 50 && std::get<std::uint64_t>(recovered.storage()) == UINT64_MAX &&
-          recovered.get<std::uint64_t>() == UINT64_MAX, "Binary fallback lost source bits");
+              recovered.get<std::uint64_t>() == UINT64_MAX,
+          "Binary fallback lost source bits");
     check(binary.encodeObject(subject, learning) == encoded, "Binary fallback changed wire data");
     CContext frozen;
     frozen.m_pAssetContext = learning.m_pAssetContext->freeze();
@@ -175,7 +188,8 @@ void binary_recovery() {
     std::istringstream replay(edited);
     CSubject restored;
     binary.readObject(replay, edited.size(), restored, learning);
-    check(memory::any_cast<std::uint64_t>(reflected_property(CObjectView(restored), "value").boxed()) == UINT64_MAX - 1,
+    check(memory::any_cast<std::uint64_t>(
+              reflected_property(CObjectView(restored), "value").boxed()) == UINT64_MAX - 1,
           "Binary edit lost exact integer");
 }
 void recovery() {
@@ -192,9 +206,11 @@ void recovery() {
         if (field.m_key == "Value")
             check(std::get<double>(field.m_pPromoted->storage()) == 300.0, "override not compact");
         if (field.m_key == "Wide")
-            check(std::get<std::uint64_t>(field.m_pPromoted->storage()) == UINT64_MAX, "wide value lost");
+            check(std::get<std::uint64_t>(field.m_pPromoted->storage()) == UINT64_MAX,
+                  "wide value lost");
         if (field.m_key == "Extra")
-            check(!std::get<CLocalizedString>(field.m_pPromoted->storage()).localizable(), "extra string translated");
+            check(!std::get<CLocalizedString>(field.m_pPromoted->storage()).localizable(),
+                  "extra string translated");
     }
     auto property = reflected_property(CObjectView(subject), "value");
     property.assign(memory::any(std::int32_t{350}));
@@ -204,7 +220,8 @@ void recovery() {
     CSubject restored;
     std::istringstream replay(output.str());
     read_object(replay, restored, f, c);
-    check(memory::any_cast<std::int32_t>(reflected_property(CObjectView(restored), "value").boxed()) == 350,
+    check(memory::any_cast<std::int32_t>(
+              reflected_property(CObjectView(restored), "value").boxed()) == 350,
           "fallback round trip lost edit");
 }
 } // namespace

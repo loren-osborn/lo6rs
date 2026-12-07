@@ -6,10 +6,10 @@
 
 Kind: class
 
-Source: [`include/lo6rs/lists/item_type.hpp:9`](../../include/lo6rs/lists/item_type.hpp#L9)
+Source: [`include/lo6rs/lists/item_type.hpp:10`](../../include/lo6rs/lists/item_type.hpp#L10)
 
 ```cpp
-template <class T, class Tag>
+template <class T, class Tag, class Index = CListIndex<Tag>>
 class lo6rs::CListItemType
 ```
 
@@ -17,116 +17,146 @@ A persistent ordinary list reference, written by name rather than local index.
 
 ## Related declarations
 
-- Base class: [`lo6rs::CNativeType< CListIndex< Tag > >`](classlo6rs_1_1_c_native_type.md)
+- Base class: [`lo6rs::CCapabilityType< CListItemType< T, Tag, CListIndex< Tag > >, CNativeType< CListIndex< Tag > > >`](classlo6rs_1_1_c_capability_type.md)
 
 ## Members
 
-<a name="classlo6rs_1_1_c_list_item_type_1a58f74e99bb645de1d85f48caf536e21e"></a>
+<a name="classlo6rs_1_1_c_list_item_type_1a104092170219522f6bae82b8082c0989"></a>
 
 ### CListItemType
 
 ```cpp
-lo6rs::CListItemType< T, Tag >::CListItemType(List &(*accessor_ptr)(), bool nullable_bool)
+lo6rs::CListItemType< T, Tag, Index >::CListItemType(List &(*accessor_ptr)(), bool nullable_bool)
 ```
 
-Source: [`include/lo6rs/lists/item_type.hpp:16`](../../include/lo6rs/lists/item_type.hpp#L16)
+Source: [`include/lo6rs/lists/item_type.hpp:38`](../../include/lo6rs/lists/item_type.hpp#L38)
 
-<a name="classlo6rs_1_1_c_list_item_type_1ad975f84e4473dba46be8b6eed5f66954"></a>
+<a name="classlo6rs_1_1_c_list_item_type_1aa1f296ed77e7ef79afbc09cf2bbf24ec"></a>
 
 ### kind
 
 ```cpp
-TypeKind lo6rs::CListItemType< T, Tag >::kind() const noexcept override
+TypeKind lo6rs::CListItemType< T, Tag, Index >::kind() const noexcept override
 ```
 
-Source: [`include/lo6rs/lists/item_type.hpp:21`](../../include/lo6rs/lists/item_type.hpp#L21)
+Source: [`include/lo6rs/lists/item_type.hpp:43`](../../include/lo6rs/lists/item_type.hpp#L43)
 
-<a name="classlo6rs_1_1_c_list_item_type_1aa2d2f2f1a8e7bc2b90959281fd1ebbcc"></a>
+<a name="classlo6rs_1_1_c_list_item_type_1a0f5bd0d9e3ed3d44c946be9874433e87"></a>
 
-### nullable
+### capNullable
 
 ```cpp
-bool lo6rs::CListItemType< T, Tag >::nullable() const noexcept override
+bool lo6rs::CListItemType< T, Tag, Index >::capNullable() const noexcept
 ```
 
-Source: [`include/lo6rs/lists/item_type.hpp:24`](../../include/lo6rs/lists/item_type.hpp#L24)
+Source: [`include/lo6rs/lists/item_type.hpp:46`](../../include/lo6rs/lists/item_type.hpp#L46)
 
-<a name="classlo6rs_1_1_c_list_item_type_1a3464d4cbf576ccf7c636a4141080ea6c"></a>
+<a name="classlo6rs_1_1_c_list_item_type_1addba064049e37ffe7c879d7967a8f7d9"></a>
 
-### targetList
+### capTargetList
 
 ```cpp
-const CListBase * lo6rs::CListItemType< T, Tag >::targetList() const override
+const CListBase * lo6rs::CListItemType< T, Tag, Index >::capTargetList() const
 ```
 
-Source: [`include/lo6rs/lists/item_type.hpp:27`](../../include/lo6rs/lists/item_type.hpp#L27)
+Source: [`include/lo6rs/lists/item_type.hpp:49`](../../include/lo6rs/lists/item_type.hpp#L49)
 
-<a name="classlo6rs_1_1_c_list_item_type_1aeeed881b756b624cdf72da0d071cc83d"></a>
+<a name="classlo6rs_1_1_c_list_item_type_1ad4f3580335f12808a5f47aa470ee8080"></a>
 
-### listIndex
+### capTargetListFor
 
 ```cpp
-std::int32_t lo6rs::CListItemType< T, Tag >::listIndex(const memory::any &a) const override
+const CListBase * lo6rs::CListItemType< T, Tag, Index >::capTargetListFor(const memory::any &a) const
 ```
 
-Source: [`include/lo6rs/lists/item_type.hpp:30`](../../include/lo6rs/lists/item_type.hpp#L30)
+Source: [`include/lo6rs/lists/item_type.hpp:52`](../../include/lo6rs/lists/item_type.hpp#L52)
 
-<a name="classlo6rs_1_1_c_list_item_type_1a7113d6a93241683b867322a003b20093"></a>
+<a name="classlo6rs_1_1_c_list_item_type_1a4ba895d3030c39f17c91e3077bedc13a"></a>
 
-### listValue
+### capTargetList
 
 ```cpp
-memory::any lo6rs::CListItemType< T, Tag >::listValue(std::int32_t id) const override
+const CListBase * lo6rs::CListItemType< T, Tag, Index >::capTargetList(const serialization::CContext &c) const
 ```
 
-Source: [`include/lo6rs/lists/item_type.hpp:35`](../../include/lo6rs/lists/item_type.hpp#L35)
+Source: [`include/lo6rs/lists/item_type.hpp:55`](../../include/lo6rs/lists/item_type.hpp#L55)
 
-<a name="classlo6rs_1_1_c_list_item_type_1ad5c8516f069005ea9db05037b741cbfc"></a>
+<a name="classlo6rs_1_1_c_list_item_type_1a0eb1660ccf61cf0c374c9549e250023a"></a>
+
+### capListValueLike
+
+```cpp
+memory::any lo6rs::CListItemType< T, Tag, Index >::capListValueLike(std::int32_t id, const memory::any &a) const
+```
+
+Source: [`include/lo6rs/lists/item_type.hpp:62`](../../include/lo6rs/lists/item_type.hpp#L62)
+
+<a name="classlo6rs_1_1_c_list_item_type_1ad81b52bfabcdf8700c6e7a238fad3950"></a>
+
+### capListIndex
+
+```cpp
+std::int32_t lo6rs::CListItemType< T, Tag, Index >::capListIndex(const memory::any &a) const
+```
+
+Source: [`include/lo6rs/lists/item_type.hpp:71`](../../include/lo6rs/lists/item_type.hpp#L71)
+
+<a name="classlo6rs_1_1_c_list_item_type_1aa9e3b5e604cdfe907e35da790643c2cd"></a>
+
+### capListValue
+
+```cpp
+memory::any lo6rs::CListItemType< T, Tag, Index >::capListValue(std::int32_t id) const
+```
+
+Source: [`include/lo6rs/lists/item_type.hpp:76`](../../include/lo6rs/lists/item_type.hpp#L76)
+
+<a name="classlo6rs_1_1_c_list_item_type_1a6b5cc5466ed2f8a0104ce3cd10ea7f79"></a>
 
 ### equals
 
 ```cpp
-bool lo6rs::CListItemType< T, Tag >::equals(const CType &rhs) const noexcept override
+bool lo6rs::CListItemType< T, Tag, Index >::equals(const CType &rhs) const noexcept override
 ```
 
-Source: [`include/lo6rs/lists/item_type.hpp:40`](../../include/lo6rs/lists/item_type.hpp#L40)
+Source: [`include/lo6rs/lists/item_type.hpp:81`](../../include/lo6rs/lists/item_type.hpp#L81)
 
-<a name="classlo6rs_1_1_c_list_item_type_1a13fc36b0c5fdf3fa51e70029f4045f53"></a>
+<a name="classlo6rs_1_1_c_list_item_type_1a0d4e5d850073a0af0f1a2e56e3815a6e"></a>
 
 ### validate
 
 ```cpp
-void lo6rs::CListItemType< T, Tag >::validate(const void *p_ptr) const override
+void lo6rs::CListItemType< T, Tag, Index >::validate(const void *p_ptr) const override
 ```
 
-Source: [`include/lo6rs/lists/item_type.hpp:44`](../../include/lo6rs/lists/item_type.hpp#L44)
+Source: [`include/lo6rs/lists/item_type.hpp:85`](../../include/lo6rs/lists/item_type.hpp#L85)
 
-<a name="classlo6rs_1_1_c_list_item_type_1a51e14eae7bc5f788b1571dc8d9fd7c45"></a>
+<a name="classlo6rs_1_1_c_list_item_type_1a394a45ac6179e8de4d5a0aa4c134f03c"></a>
 
-### dereference
+### capDereference
 
 ```cpp
-const void * lo6rs::CListItemType< T, Tag >::dereference(const void *p_ptr) const override
+const void * lo6rs::CListItemType< T, Tag, Index >::capDereference(const void *p_ptr) const
 ```
 
-Source: [`include/lo6rs/lists/item_type.hpp:51`](../../include/lo6rs/lists/item_type.hpp#L51)
+Source: [`include/lo6rs/lists/item_type.hpp:92`](../../include/lo6rs/lists/item_type.hpp#L92)
 
-<a name="classlo6rs_1_1_c_list_item_type_1ac938bf5621c9c8510b1c5d535aa0dbcf"></a>
+<a name="classlo6rs_1_1_c_list_item_type_1afa2de59ae8c8141a6f7d850ac2e67f9b"></a>
 
 ### write
 
 ```cpp
-void lo6rs::CListItemType< T, Tag >::write(std::ostream &s, const void *p_ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
+void lo6rs::CListItemType< T, Tag, Index >::write(std::ostream &s, const void *p_ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
 ```
 
-Source: [`include/lo6rs/lists/item_type.hpp:56`](../../include/lo6rs/lists/item_type.hpp#L56)
+Source: [`include/lo6rs/lists/item_type.hpp:97`](../../include/lo6rs/lists/item_type.hpp#L97)
 
-<a name="classlo6rs_1_1_c_list_item_type_1a8ac88306ebab82938974c5d26207c2ea"></a>
+<a name="classlo6rs_1_1_c_list_item_type_1a1c6f731cb36da05f2eca85a8087f35f2"></a>
 
 ### read
 
 ```cpp
-void lo6rs::CListItemType< T, Tag >::read(std::istream &s, void *p_ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
+void lo6rs::CListItemType< T, Tag, Index >::read(std::istream &s, void *p_ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
 ```
 
-Source: [`include/lo6rs/lists/item_type.hpp:72`](../../include/lo6rs/lists/item_type.hpp#L72)
+Source: [`include/lo6rs/lists/item_type.hpp:116`](../../include/lo6rs/lists/item_type.hpp#L116)

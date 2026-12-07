@@ -21,7 +21,27 @@ A promoted field is not a native member and cannot supply a mutable address or a
 const CName & lo6rs::CReflectedPropertyView::name() const noexcept
 ```
 
-Source: [`include/lo6rs/property_view.hpp:57`](../../include/lo6rs/property_view.hpp#L57)
+Source: [`include/lo6rs/property_view.hpp:68`](../../include/lo6rs/property_view.hpp#L68)
+
+<a name="classlo6rs_1_1_c_reflected_property_view_1a2d3dc3d28165f1240c03b241dbc9fc2f"></a>
+
+### overridden
+
+```cpp
+bool lo6rs::CReflectedPropertyView::overridden() const noexcept
+```
+
+Source: [`include/lo6rs/property_view.hpp:71`](../../include/lo6rs/property_view.hpp#L71)
+
+<a name="classlo6rs_1_1_c_reflected_property_view_1ae3796aac55554fbe300ee9722acf29ad"></a>
+
+### wireName
+
+```cpp
+std::string_view lo6rs::CReflectedPropertyView::wireName() const noexcept
+```
+
+Source: [`include/lo6rs/property_view.hpp:74`](../../include/lo6rs/property_view.hpp#L74)
 
 <a name="classlo6rs_1_1_c_reflected_property_view_1a7384fb9678084a2d191cf2657f426063"></a>
 
@@ -31,7 +51,7 @@ Source: [`include/lo6rs/property_view.hpp:57`](../../include/lo6rs/property_view
 bool lo6rs::CReflectedPropertyView::inferred() const noexcept
 ```
 
-Source: [`include/lo6rs/property_view.hpp:60`](../../include/lo6rs/property_view.hpp#L60)
+Source: [`include/lo6rs/property_view.hpp:78`](../../include/lo6rs/property_view.hpp#L78)
 
 <a name="classlo6rs_1_1_c_reflected_property_view_1afcce528d74ea8e9795fd83176663366d"></a>
 
@@ -41,7 +61,7 @@ Source: [`include/lo6rs/property_view.hpp:60`](../../include/lo6rs/property_view
 bool lo6rs::CReflectedPropertyView::dynamic() const noexcept
 ```
 
-Source: [`include/lo6rs/property_view.hpp:63`](../../include/lo6rs/property_view.hpp#L63)
+Source: [`include/lo6rs/property_view.hpp:81`](../../include/lo6rs/property_view.hpp#L81)
 
 <a name="classlo6rs_1_1_c_reflected_property_view_1a4f47424447acfc7ac47388eb57fd50f7"></a>
 
@@ -51,7 +71,21 @@ Source: [`include/lo6rs/property_view.hpp:63`](../../include/lo6rs/property_view
 const CProperty * lo6rs::CReflectedPropertyView::nativeProperty() const noexcept
 ```
 
-Source: [`include/lo6rs/property_view.hpp:66`](../../include/lo6rs/property_view.hpp#L66)
+Source: [`include/lo6rs/property_view.hpp:84`](../../include/lo6rs/property_view.hpp#L84)
+
+<a name="classlo6rs_1_1_c_reflected_property_view_1a4c0a900bd0fd13dd518b08fb80ef76a9"></a>
+
+### declaredProperty
+
+```cpp
+const CProperty * lo6rs::CReflectedPropertyView::declaredProperty() const noexcept
+```
+
+Source: [`include/lo6rs/property_view.hpp:90`](../../include/lo6rs/property_view.hpp#L90)
+
+The original reflected declaration, including for a storage override.
+
+Unlike [nativeProperty()](classlo6rs_1_1_c_reflected_property_view.md#classlo6rs_1_1_c_reflected_property_view_1a4f47424447acfc7ac47388eb57fd50f7), this does not authorize native value access. A truly dynamic or unknown field has no original declaration.
 
 <a name="classlo6rs_1_1_c_reflected_property_view_1a1fcdcc61c835c2956313c0a762a5d8d3"></a>
 
@@ -61,7 +95,7 @@ Source: [`include/lo6rs/property_view.hpp:66`](../../include/lo6rs/property_view
 const CUnknownProperty * lo6rs::CReflectedPropertyView::inferredDefinition() const noexcept
 ```
 
-Source: [`include/lo6rs/property_view.hpp:69`](../../include/lo6rs/property_view.hpp#L69)
+Source: [`include/lo6rs/property_view.hpp:93`](../../include/lo6rs/property_view.hpp#L93)
 
 <a name="classlo6rs_1_1_c_reflected_property_view_1a447c016faabf5bee4f1af3f45ae90f28"></a>
 
@@ -71,7 +105,7 @@ Source: [`include/lo6rs/property_view.hpp:69`](../../include/lo6rs/property_view
 const CType & lo6rs::CReflectedPropertyView::type() const
 ```
 
-Source: [`include/lo6rs/property_view.hpp:72`](../../include/lo6rs/property_view.hpp#L72)
+Source: [`include/lo6rs/property_view.hpp:96`](../../include/lo6rs/property_view.hpp#L96)
 
 <a name="classlo6rs_1_1_c_reflected_property_view_1aec7cfa5534ebfa5d4286576e07ef9d7a"></a>
 
@@ -81,7 +115,7 @@ Source: [`include/lo6rs/property_view.hpp:72`](../../include/lo6rs/property_view
 TypePtr lo6rs::CReflectedPropertyView::typeDescriptor() const
 ```
 
-Source: [`include/lo6rs/property_view.hpp:78`](../../include/lo6rs/property_view.hpp#L78)
+Source: [`include/lo6rs/property_view.hpp:102`](../../include/lo6rs/property_view.hpp#L102)
 
 <a name="classlo6rs_1_1_c_reflected_property_view_1af41c7f63209ba56edb9a08c5cd770111"></a>
 
@@ -91,7 +125,7 @@ Source: [`include/lo6rs/property_view.hpp:78`](../../include/lo6rs/property_view
 PropertyPresentation lo6rs::CReflectedPropertyView::presentation() const noexcept
 ```
 
-Source: [`include/lo6rs/property_view.hpp:82`](../../include/lo6rs/property_view.hpp#L82)
+Source: [`include/lo6rs/property_view.hpp:106`](../../include/lo6rs/property_view.hpp#L106)
 
 <a name="classlo6rs_1_1_c_reflected_property_view_1aebb07e1b12288ee45b8f70b96b43929b"></a>
 
@@ -101,7 +135,7 @@ Source: [`include/lo6rs/property_view.hpp:82`](../../include/lo6rs/property_view
 bool lo6rs::CReflectedPropertyView::readOnly() const noexcept
 ```
 
-Source: [`include/lo6rs/property_view.hpp:85`](../../include/lo6rs/property_view.hpp#L85)
+Source: [`include/lo6rs/property_view.hpp:111`](../../include/lo6rs/property_view.hpp#L111)
 
 <a name="classlo6rs_1_1_c_reflected_property_view_1aa6f68ff9de7ecc11474cee13a356f288"></a>
 
@@ -111,7 +145,7 @@ Source: [`include/lo6rs/property_view.hpp:85`](../../include/lo6rs/property_view
 const void * lo6rs::CReflectedPropertyView::address() const
 ```
 
-Source: [`include/lo6rs/property_view.hpp:89`](../../include/lo6rs/property_view.hpp#L89)
+Source: [`include/lo6rs/property_view.hpp:115`](../../include/lo6rs/property_view.hpp#L115)
 
 <a name="classlo6rs_1_1_c_reflected_property_view_1a66d5358caafce61b187ae51315473480"></a>
 
@@ -121,7 +155,7 @@ Source: [`include/lo6rs/property_view.hpp:89`](../../include/lo6rs/property_view
 memory::any lo6rs::CReflectedPropertyView::boxed() const
 ```
 
-Source: [`include/lo6rs/property_view.hpp:94`](../../include/lo6rs/property_view.hpp#L94)
+Source: [`include/lo6rs/property_view.hpp:120`](../../include/lo6rs/property_view.hpp#L120)
 
 <a name="classlo6rs_1_1_c_reflected_property_view_1a9b13256b0d03eb0aefefd798ebedfd7f"></a>
 
@@ -131,4 +165,4 @@ Source: [`include/lo6rs/property_view.hpp:94`](../../include/lo6rs/property_view
 void lo6rs::CReflectedPropertyView::assign(const memory::any &value, const serialization::CContext &context={}) const
 ```
 
-Source: [`include/lo6rs/property_view.hpp:97`](../../include/lo6rs/property_view.hpp#L97)
+Source: [`include/lo6rs/property_view.hpp:125`](../../include/lo6rs/property_view.hpp#L125)

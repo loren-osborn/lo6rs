@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/unknown_definitions.hpp:26`](../../include/lo6rs/unknown_definitions.hpp#L26)
+Source: [`include/lo6rs/unknown_definitions.hpp:27`](../../include/lo6rs/unknown_definitions.hpp#L27)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/unknown_definitions.hpp:26`](../../include/lo6rs/unknown
 CSerializedMetadata lo6rs::CRecoveredMetadata::m_source
 ```
 
-Source: [`include/lo6rs/unknown_definitions.hpp:27`](../../include/lo6rs/unknown_definitions.hpp#L27)
+Source: [`include/lo6rs/unknown_definitions.hpp:28`](../../include/lo6rs/unknown_definitions.hpp#L28)
 
 <a name="structlo6rs_1_1_c_recovered_metadata_1a187ea9f62ef9a27dc063580e680b57ea"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/unknown_definitions.hpp:27`](../../include/lo6rs/unknown
 RecoveredMetadataStatus lo6rs::CRecoveredMetadata::m_status = RecoveredMetadataStatus::UNSUPPORTED_ENCODING
 ```
 
-Source: [`include/lo6rs/unknown_definitions.hpp:28`](../../include/lo6rs/unknown_definitions.hpp#L28)
+Source: [`include/lo6rs/unknown_definitions.hpp:29`](../../include/lo6rs/unknown_definitions.hpp#L29)
 
 <a name="structlo6rs_1_1_c_recovered_metadata_1ab8a77f87d170e7e6fee6f7d1e7987625"></a>
 
@@ -39,4 +39,4 @@ Source: [`include/lo6rs/unknown_definitions.hpp:28`](../../include/lo6rs/unknown
 std::optional<CMetadataValue> lo6rs::CRecoveredMetadata::m_validated
 ```
 
-Source: [`include/lo6rs/unknown_definitions.hpp:29`](../../include/lo6rs/unknown_definitions.hpp#L29)
+Source: [`include/lo6rs/unknown_definitions.hpp:30`](../../include/lo6rs/unknown_definitions.hpp#L30)
