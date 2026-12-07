@@ -13,7 +13,10 @@ A codec must supply an independent scalar boundary and reject out-of-range value
 
 ## Related declarations
 
+- Derived class: [`lo6rs::serialization::stream_detail::CBase128Index`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_base128_index.md)
+- Derived class: [`lo6rs::serialization::stream_detail::CFramedIndex`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_framed_index.md)
 - Derived class: [`lo6rs::serialization::stream_detail::CIndexCodec`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_index_codec.md)
+- Derived class: [`lo6rs::serialization::stream_detail::CUnicodeScalarIndex`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_unicode_scalar_index.md)
 
 ## Members
 

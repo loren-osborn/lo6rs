@@ -33,7 +33,7 @@ Source: [`include/lo6rs/stream/framed_values.hpp:64`](../../include/lo6rs/stream
 StreamRepresentation lo6rs::serialization::stream_detail::CFramedInteger::representation() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/framed_values.hpp:74`](../../include/lo6rs/stream/framed_values.hpp#L74)
+Source: [`include/lo6rs/stream/framed_values.hpp:76`](../../include/lo6rs/stream/framed_values.hpp#L76)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_framed_integer_1a0ee80f0377b3f9c1295fbc64b9184e80"></a>
 
@@ -43,7 +43,7 @@ Source: [`include/lo6rs/stream/framed_values.hpp:74`](../../include/lo6rs/stream
 CStreamBoundary lo6rs::serialization::stream_detail::CFramedInteger::boundaryContract() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/framed_values.hpp:77`](../../include/lo6rs/stream/framed_values.hpp#L77)
+Source: [`include/lo6rs/stream/framed_values.hpp:79`](../../include/lo6rs/stream/framed_values.hpp#L79)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_framed_integer_1ac05ed3cec164d0a37957306db1b90bcb"></a>
 
@@ -53,7 +53,7 @@ Source: [`include/lo6rs/stream/framed_values.hpp:77`](../../include/lo6rs/stream
 void lo6rs::serialization::stream_detail::CFramedInteger::write(std::ostream &out, std::uint64_t bits, CStreamIntegerShape shape) const override
 ```
 
-Source: [`include/lo6rs/stream/framed_values.hpp:80`](../../include/lo6rs/stream/framed_values.hpp#L80)
+Source: [`include/lo6rs/stream/framed_values.hpp:82`](../../include/lo6rs/stream/framed_values.hpp#L82)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_framed_integer_1a86e9c6113b91c0e4c9764269977f8dbc"></a>
 
@@ -63,4 +63,4 @@ Source: [`include/lo6rs/stream/framed_values.hpp:80`](../../include/lo6rs/stream
 std::uint64_t lo6rs::serialization::stream_detail::CFramedInteger::read(std::istream &in, CStreamIntegerShape shape) const override
 ```
 
-Source: [`include/lo6rs/stream/framed_values.hpp:84`](../../include/lo6rs/stream/framed_values.hpp#L84)
+Source: [`include/lo6rs/stream/framed_values.hpp:86`](../../include/lo6rs/stream/framed_values.hpp#L86)

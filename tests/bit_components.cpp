@@ -34,8 +34,12 @@ public:
     CStreamBoundary boundaryContract() const noexcept override {
         return {StreamBoundaryKind::FIXED_BITS, {}, 3};
     }
-    void write(std::ostream&, std::size_t) const override { throw CError("unexpected write"); }
-    std::size_t read(std::istream&) const override { throw CError("unexpected read"); }
+    void write(std::ostream&, std::size_t) const override {
+        throw CError("unexpected write");
+    }
+    std::size_t read(std::istream&) const override {
+        throw CError("unexpected read");
+    }
 };
 class CBitDeclaredInteger final : public CStreamIntegerCodec {
 public:
@@ -70,8 +74,10 @@ void boundaries() {
             "legacy payload accepted bits");
     rejects([] { validate_stream_boundary({StreamBoundaryKind::FIXED_BITS}); }, "missing bits");
     rejects([] { validate_stream_boundary({StreamBoundaryKind::FIXED_BITS, {}, 0}); }, "zero bits");
-    rejects([] { validate_stream_boundary({StreamBoundaryKind::FIXED_BITS, 1, 8}); }, "mixed units");
-    rejects([] { validate_stream_boundary({StreamBoundaryKind::FIXED_BYTES, 1, 8}); }, "mixed units");
+    rejects([] { validate_stream_boundary({StreamBoundaryKind::FIXED_BITS, 1, 8}); },
+            "mixed units");
+    rejects([] { validate_stream_boundary({StreamBoundaryKind::FIXED_BYTES, 1, 8}); },
+            "mixed units");
     rejects([] { validate_stream_boundary({StreamBoundaryKind::INTRINSIC, {}, 8}); }, "stray bits");
     rejects([] { (void)CBitUnsignedCodec(0, HIGH); }, "zero width codec");
     rejects([] { (void)CBitUnsignedCodec(65, HIGH); }, "oversized codec");
@@ -83,18 +89,22 @@ void mixed() {
     std::array<std::byte, 7> bytes{};
     CBitWriter writer(bytes, 46, MSB);
     check(first.write(writer, 5) == OK && second.write(writer, 22) == OK, "packed codecs");
-    write_aligned_payload(writer, 4, [](std::ostream& out) { network_index32()->write(out, 0x12345678); });
+    write_aligned_payload(writer, 4,
+                          [](std::ostream& out) { network_index32()->write(out, 0x12345678); });
     check(last.write(writer, 19) == OK && writer.finish(ZERO) == OK, "final codec");
     check(bytes == std::array{std::byte{0xb6}, std::byte{0x12}, std::byte{0x34}, std::byte{0x56},
-                              std::byte{0x78}, std::byte{0xc8}, std::byte{0}}, "mixed golden bytes");
+                              std::byte{0x78}, std::byte{0xc8}, std::byte{0}},
+          "mixed golden bytes");
     CBitReader reader(bytes, 46, MSB);
     std::uint64_t value = 0;
     check(first.read(reader, value) == OK && value == 5, "read first");
     check(second.skip(reader) == OK, "skip second");
     std::size_t decoded = 0;
-    read_aligned_payload(reader, 4, [&](std::istream& in) { decoded = network_index32()->read(in); });
+    read_aligned_payload(reader, 4,
+                         [&](std::istream& in) { decoded = network_index32()->read(in); });
     check(decoded == 0x12345678 && last.read(reader, value) == OK && value == 19 &&
-              reader.verifyFinalPadding(ZERO) == OK, "read byte and bit codecs");
+              reader.verifyFinalPadding(ZERO) == OK,
+          "read byte and bit codecs");
     CBitReader skipping(bytes, 46, MSB);
     check(first.skip(skipping) == OK && second.skip(skipping) == OK &&
               skipping.skipBits(32) == OK && last.read(skipping, value) == OK && value == 19,
@@ -110,7 +120,10 @@ void errors() {
     check(small.write(writer, 5) == OK, "initial bits");
     const auto original = bytes;
     bool called_bool = false;
-    auto callback = [&](std::ostream& out) { called_bool = true; out.put('x'); };
+    auto callback = [&](std::ostream& out) {
+        called_bool = true;
+        out.put('x');
+    };
     rejects([&] { write_aligned_payload(writer, 1, callback); }, "unaligned bridge");
     check(!called_bool && writer.position() == 3 && bytes == original, "unaligned modified state");
     check(writer.alignToByte(ZERO) == OK, "align writer");
@@ -118,8 +131,16 @@ void errors() {
     check(!called_bool, "over budget invoked callback");
     const auto aligned = bytes;
     rejects([&] { write_aligned_payload(writer, 2, callback); }, "short write accepted");
-    rejects([&] { write_aligned_payload(writer, 1, [](std::ostream& out) { out << "xx"; }); }, "long write accepted");
-    rejects([&] { write_aligned_payload(writer, 1, [](std::ostream& out) { out.put('x'); throw CError("fail"); }); }, "throw accepted");
+    rejects([&] { write_aligned_payload(writer, 1, [](std::ostream& out) { out << "xx"; }); },
+            "long write accepted");
+    rejects(
+        [&] {
+            write_aligned_payload(writer, 1, [](std::ostream& out) {
+                out.put('x');
+                throw CError("fail");
+            });
+        },
+        "throw accepted");
     check(writer.position() == 8 && bytes == aligned, "failed write published bytes");
     check(full.write(writer, 0) == StreamBitError::OUT_OF_BOUNDS, "large field accepted");
     write_aligned_payload(writer, 0, [](std::ostream&) {});
@@ -131,19 +152,40 @@ void errors() {
     CBitReader reader(bytes, 16, LSB);
     std::uint64_t value = 99;
     check(small.read(reader, value) == OK && value == 5, "initial read");
-    auto read_callback = [&](std::istream& in) { called_bool = true; (void)in.get(); };
+    auto read_callback = [&](std::istream& in) {
+        called_bool = true;
+        (void)in.get();
+    };
     rejects([&] { read_aligned_payload(reader, 1, read_callback); }, "unaligned read");
     check(!called_bool && reader.position() == 3, "failed preflight consumed");
     check(reader.alignToByte(ZERO) == OK, "align reader");
     rejects([&] { read_aligned_payload(reader, 2, read_callback); }, "over budget read");
     check(!called_bool, "over budget callback");
     rejects([&] { read_aligned_payload(reader, 1, [](std::istream&) {}); }, "unconsumed read");
-    rejects([&] { read_aligned_payload(reader, 1, [](std::istream& in) { (void)in.get(); (void)in.get(); }); }, "overread");
-    rejects([&] { read_aligned_payload(reader, 1, [](std::istream& in) { (void)in.get(); throw CError("fail"); }); }, "throwing read");
+    rejects(
+        [&] {
+            read_aligned_payload(reader, 1, [](std::istream& in) {
+                (void)in.get();
+                (void)in.get();
+            });
+        },
+        "overread");
+    rejects(
+        [&] {
+            read_aligned_payload(reader, 1, [](std::istream& in) {
+                (void)in.get();
+                throw CError("fail");
+            });
+        },
+        "throwing read");
     check(reader.position() == 8, "failed read consumed");
-    read_aligned_payload(reader, 0, [](std::istream& in) { check(in.rdbuf()->sgetc() == EOF, "nonempty zero extent"); });
-    read_aligned_payload(reader, 1, [](std::istream& in) { check(in.get() == 'x', "retry value"); });
-    check(reader.remaining() == 0 && small.read(reader, value) == StreamBitError::OUT_OF_BOUNDS && value == 5,
+    read_aligned_payload(reader, 0, [](std::istream& in) {
+        check(in.rdbuf()->sgetc() == EOF, "nonempty zero extent");
+    });
+    read_aligned_payload(reader, 1,
+                         [](std::istream& in) { check(in.get() == 'x', "retry value"); });
+    check(reader.remaining() == 0 && small.read(reader, value) == StreamBitError::OUT_OF_BOUNDS &&
+              value == 5,
           "failed bit read modified value");
 }
 
@@ -166,7 +208,8 @@ void invalid_and_full_width() {
     CBitReader partial(bytes, 7, MSB);
     std::span<const std::byte> view(bytes);
     check(partial.peekBytes(1, view) == StreamBitError::OUT_OF_BOUNDS && view.size() == 8 &&
-              partial.position() == 0, "peek changed output on error");
+              partial.position() == 0,
+          "peek changed output on error");
 }
 
 void nested_frame() {
@@ -178,13 +221,18 @@ void nested_frame() {
     const CStreamIntegerShape shape{4, StreamSignedness::UNSIGNED_VALUE};
     CBitWriter writer(bytes, 92, MSB);
     check(tag.write(writer, 7) == OK && writer.alignToByte(ZERO) == OK, "tag alignment");
-    write_aligned_payload(writer, 10, [&](std::ostream& out) { integer_ptr->write(out, 123456, shape); });
+    write_aligned_payload(writer, 10,
+                          [&](std::ostream& out) { integer_ptr->write(out, 123456, shape); });
     check(tag.write(writer, 9) == OK && writer.finish(ZERO) == OK, "trailing tag");
     CBitReader reader(bytes, 92, MSB);
     std::uint64_t value = 0;
-    check(tag.read(reader, value) == OK && value == 7 && reader.alignToByte(ZERO) == OK, "read tag");
-    read_aligned_payload(reader, 10, [&](std::istream& in) { check(integer_ptr->read(in, shape) == 123456, "nested integer"); });
-    check(tag.read(reader, value) == OK && value == 9 && reader.verifyFinalPadding(ZERO) == OK, "trailing tag");
+    check(tag.read(reader, value) == OK && value == 7 && reader.alignToByte(ZERO) == OK,
+          "read tag");
+    read_aligned_payload(reader, 10, [&](std::istream& in) {
+        check(integer_ptr->read(in, shape) == 123456, "nested integer");
+    });
+    check(tag.read(reader, value) == OK && value == 9 && reader.verifyFinalPadding(ZERO) == OK,
+          "trailing tag");
 }
 } // namespace
 

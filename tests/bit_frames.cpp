@@ -39,24 +39,24 @@ void mixed_frames() {
         write_aligned_payload(writer, 1, [](std::ostream& bytes) { bytes.put('Z'); });
         check(suffix.write(writer, 19) == OK, "last bits");
     });
-    frame.write(out, context, 0, [](CBitWriter& writer) {
-        check(writer.remaining() == 0, "empty frame");
-    });
+    frame.write(out, context, 0,
+                [](CBitWriter& writer) { check(writer.remaining() == 0, "empty frame"); });
     out.put('!');
-    check(out.str() == std::string("21;\xa0Z\x98" "0;!"), "mixed frame golden bytes");
+    check(out.str() == std::string("21;\xa0Z\x98"
+                                   "0;!"),
+          "mixed frame golden bytes");
     std::istringstream in(out.str());
     frame.read(in, context, [&](CBitReader& reader) {
         std::uint64_t value = 0;
         check(reader.remaining() == 21 && tag.read(reader, value) == OK && value == 5 &&
-                  reader.alignToByte(ZERO) == OK, "read first bits");
-        read_aligned_payload(reader, 1, [](std::istream& bytes) {
-            check(bytes.get() == 'Z', "read middle byte");
-        });
+                  reader.alignToByte(ZERO) == OK,
+              "read first bits");
+        read_aligned_payload(
+            reader, 1, [](std::istream& bytes) { check(bytes.get() == 'Z', "read middle byte"); });
         check(suffix.read(reader, value) == OK && value == 19, "read suffix");
     });
-    frame.read(in, context, [](CBitReader& reader) {
-        check(reader.remaining() == 0, "empty read frame");
-    });
+    frame.read(in, context,
+               [](CBitReader& reader) { check(reader.remaining() == 0, "empty read frame"); });
     check(in.get() == '!', "frame consumed trailing data");
     std::istringstream skipped(out.str());
     frame.skip(skipped, context);
@@ -104,7 +104,8 @@ void sequential_and_padding() {
     std::ostringstream out;
     frame.write(out, context, payload.size() * 8 + 1, [&](CBitWriter& writer) {
         check(writer.writeBytes(std::as_bytes(std::span(payload))) == OK &&
-                  writer.writeBits(0, 1, HIGH) == OK, "large frame write");
+                  writer.writeBits(0, 1, HIGH) == OK,
+              "large frame write");
     });
     out.put('!');
     const auto encoded = out.str();
@@ -116,8 +117,9 @@ void sequential_and_padding() {
                   std::equal(bytes.begin(), bytes.end(), std::as_bytes(std::span(payload)).begin()),
               "large frame bytes");
         std::uint64_t value = 99;
-        check(reader.skipBits(payload.size() * 8) == OK &&
-                  reader.readBits(value, 1, HIGH) == OK && value == 0, "large frame suffix");
+        check(reader.skipBits(payload.size() * 8) == OK && reader.readBits(value, 1, HIGH) == OK &&
+                  value == 0,
+              "large frame suffix");
     });
     check(in.get() == '!', "sequential reader consumed following byte");
     CSequentialBuffer skip_buffer(encoded);
@@ -147,24 +149,28 @@ void errors() {
     auto callback = [&](CBitWriter&) { called_bool = true; };
     rejects([&] { frame.write(out, context, 9, callback); }, "over budget write");
     check(!called_bool, "over budget invoked writer");
-    rejects([&] {
-        frame.write(out, context, 3, [](CBitWriter& writer) {
-            check(writer.writeBits(5, 3, HIGH) == OK && writer.finish(ZERO) == OK,
-                  "premature finalization");
-        });
-    }, "premature cursor finalization accepted");
+    rejects(
+        [&] {
+            frame.write(out, context, 3, [](CBitWriter& writer) {
+                check(writer.writeBits(5, 3, HIGH) == OK && writer.finish(ZERO) == OK,
+                      "premature finalization");
+            });
+        },
+        "premature cursor finalization accepted");
     rejects([&] { frame.write(out, context, 3, callback); }, "short payload");
-    rejects([&] {
-        frame.write(out, context, 3, [](CBitWriter& writer) {
-            check(writer.writeBits(5, 3, HIGH) == OK, "throwing payload");
-            throw CError("callback failure");
-        });
-    }, "callback exception swallowed");
+    rejects(
+        [&] {
+            frame.write(out, context, 3, [](CBitWriter& writer) {
+                check(writer.writeBits(5, 3, HIGH) == OK, "throwing payload");
+                throw CError("callback failure");
+            });
+        },
+        "callback exception swallowed");
     check(out.str() == "x", "failed payload published bytes");
     called_bool = false;
     auto read = [&](CBitReader&) { called_bool = true; };
-    for (const auto& malformed : {std::string("\x09"), std::string("\x03"),
-                                  std::string("\x03\xa1"), std::string("\x80")}) {
+    for (const auto& malformed :
+         {std::string("\x09"), std::string("\x03"), std::string("\x03\xa1"), std::string("\x80")}) {
         std::istringstream in(malformed);
         rejects([&] { frame.read(in, context, read); }, "invalid frame accepted");
         std::istringstream skip(malformed);

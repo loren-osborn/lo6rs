@@ -151,7 +151,8 @@ public:
         if (!m_pLength)
             throw CError("missing Unicode length codec");
         require_stream_index_boundary(m_pLength->boundaryContract());
-        if (unit != StreamCharacterLengthUnit::BYTES && unit != StreamCharacterLengthUnit::CODE_UNITS &&
+        if (unit != StreamCharacterLengthUnit::BYTES &&
+            unit != StreamCharacterLengthUnit::CODE_UNITS &&
             unit != StreamCharacterLengthUnit::SCALAR_VALUES)
             throw CError("invalid Unicode length unit");
     }
@@ -182,13 +183,15 @@ public:
         auto remaining = value.size();
         std::size_t scalars = 0;
         while (remaining) {
-            const auto scalar = read_unicode_scalar(source, StreamCharacterEncoding::UTF8, remaining);
+            const auto scalar =
+                read_unicode_scalar(source, StreamCharacterEncoding::UTF8, remaining);
             write_unicode_scalar(payload, m_encoding, scalar);
             ++scalars;
         }
         const auto bytes = buffer.view().size();
-        const auto count = m_unit == StreamCharacterLengthUnit::BYTES ? bytes :
-                           m_unit == StreamCharacterLengthUnit::CODE_UNITS ? bytes / m_unitBytes : scalars;
+        const auto count = m_unit == StreamCharacterLengthUnit::BYTES        ? bytes
+                           : m_unit == StreamCharacterLengthUnit::CODE_UNITS ? bytes / m_unitBytes
+                                                                             : scalars;
         m_pLength->write(out, count);
         detail::literal(out, buffer.view());
     }
@@ -230,6 +233,7 @@ public:
 inline std::shared_ptr<const CStreamStringCodec>
 unicode_length_string(std::shared_ptr<const CStreamIndexCodec> length_ptr,
                       StreamCharacterEncoding encoding, StreamCharacterLengthUnit unit) {
-    return std::make_shared<stream_detail::CUnicodeLengthString>(std::move(length_ptr), encoding, unit);
+    return std::make_shared<stream_detail::CUnicodeLengthString>(std::move(length_ptr), encoding,
+                                                                 unit);
 }
 } // namespace lo6rs::serialization

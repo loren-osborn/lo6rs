@@ -11,11 +11,16 @@ Source: [`include/lo6rs/stream/base64.hpp:13`](../../include/lo6rs/stream/base64
 
 ## Related declarations
 
+- Class: [`lo6rs::serialization::stream_detail::CBase128Index`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_base128_index.md)
+- Class: [`lo6rs::serialization::stream_detail::CBase128Integer`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_base128_integer.md)
 - Class: [`lo6rs::serialization::stream_detail::CBase64Field`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_base64_field.md)
+- Class: [`lo6rs::serialization::stream_detail::CBitCursorState`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_bit_cursor_state.md)
 - Class: [`lo6rs::serialization::stream_detail::CCountedCollection`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_counted_collection.md)
 - Class: [`lo6rs::serialization::stream_detail::CDelimitedDecimalInteger`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_delimited_decimal_integer.md)
 - Class: [`lo6rs::serialization::stream_detail::CFixedField`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_fixed_field.md)
+- Class: [`lo6rs::serialization::stream_detail::CFixedWidthInteger`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_fixed_width_integer.md)
 - Class: [`lo6rs::serialization::stream_detail::CFramedGraphEnvelope`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_framed_graph_envelope.md)
+- Class: [`lo6rs::serialization::stream_detail::CFramedIndex`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_framed_index.md)
 - Class: [`lo6rs::serialization::stream_detail::CFramedInteger`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_framed_integer.md)
 - Class: [`lo6rs::serialization::stream_detail::CFramedString`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_framed_string.md)
 - Class: [`lo6rs::serialization::stream_detail::CHexString`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_hex_string.md)
@@ -32,6 +37,8 @@ Source: [`include/lo6rs/stream/base64.hpp:13`](../../include/lo6rs/stream/base64
 - Class: [`lo6rs::serialization::stream_detail::CTerminatedString`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_terminated_string.md)
 - Class: [`lo6rs::serialization::stream_detail::CTerminatorField`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_terminator_field.md)
 - Class: [`lo6rs::serialization::stream_detail::CTextCollection`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_text_collection.md)
+- Class: [`lo6rs::serialization::stream_detail::CUnicodeLengthString`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_unicode_length_string.md)
+- Class: [`lo6rs::serialization::stream_detail::CUnicodeScalarIndex`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_unicode_scalar_index.md)
 
 ## Members
 
@@ -115,7 +122,7 @@ Source: [`include/lo6rs/stream/base64.hpp:43`](../../include/lo6rs/stream/base64
 std::string lo6rs::serialization::stream_detail::stage_payload(const CContext &c, const std::function< void(std::ostream &)> &value)
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:74`](../../include/lo6rs/stream/fields.hpp#L74)
+Source: [`include/lo6rs/stream/fields.hpp:88`](../../include/lo6rs/stream/fields.hpp#L88)
 
 <a name="namespacelo6rs_1_1serialization_1_1stream__detail_1a325be1ee16e08ae0d19a7126d69c8e1c"></a>
 
@@ -125,7 +132,7 @@ Source: [`include/lo6rs/stream/fields.hpp:74`](../../include/lo6rs/stream/fields
 void lo6rs::serialization::stream_detail::read_payload(std::istream &in, std::size_t size, const std::function< void(std::istream &)> &value)
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:85`](../../include/lo6rs/stream/fields.hpp#L85)
+Source: [`include/lo6rs/stream/fields.hpp:99`](../../include/lo6rs/stream/fields.hpp#L99)
 
 <a name="namespacelo6rs_1_1serialization_1_1stream__detail_1a2396f466d8149492f33d708fc23a9a09"></a>
 
@@ -135,7 +142,7 @@ Source: [`include/lo6rs/stream/fields.hpp:85`](../../include/lo6rs/stream/fields
 void lo6rs::serialization::stream_detail::skip_payload(std::istream &in, std::size_t n)
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:93`](../../include/lo6rs/stream/fields.hpp#L93)
+Source: [`include/lo6rs/stream/fields.hpp:107`](../../include/lo6rs/stream/fields.hpp#L107)
 
 <a name="namespacelo6rs_1_1serialization_1_1stream__detail_1a24a8dc59db3536ffebb946f9d2558c9c"></a>
 
@@ -145,7 +152,7 @@ Source: [`include/lo6rs/stream/fields.hpp:93`](../../include/lo6rs/stream/fields
 void lo6rs::serialization::stream_detail::require_payload_frame(const std::shared_ptr< const CStreamFieldCodec > &frame)
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:267`](../../include/lo6rs/stream/fields.hpp#L267)
+Source: [`include/lo6rs/stream/fields.hpp:328`](../../include/lo6rs/stream/fields.hpp#L328)
 
 <a name="namespacelo6rs_1_1serialization_1_1stream__detail_1a75a452be45a41468bd1377efd13cd950"></a>
 
@@ -155,7 +162,7 @@ Source: [`include/lo6rs/stream/fields.hpp:267`](../../include/lo6rs/stream/field
 void lo6rs::serialization::stream_detail::write_framed_value(const CStreamFieldCodec &frame, std::ostream &out, const CContext &c, const std::function< void(std::ostream &)> &write)
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:274`](../../include/lo6rs/stream/fields.hpp#L274)
+Source: [`include/lo6rs/stream/fields.hpp:335`](../../include/lo6rs/stream/fields.hpp#L335)
 
 <a name="namespacelo6rs_1_1serialization_1_1stream__detail_1acfd21f5338f094bf881478521af82dbc"></a>
 
@@ -165,7 +172,7 @@ Source: [`include/lo6rs/stream/fields.hpp:274`](../../include/lo6rs/stream/field
 void lo6rs::serialization::stream_detail::read_framed_value(const CStreamFieldCodec &frame, std::istream &in, const CContext &c, const std::function< void(std::istream &)> &read)
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:286`](../../include/lo6rs/stream/fields.hpp#L286)
+Source: [`include/lo6rs/stream/fields.hpp:347`](../../include/lo6rs/stream/fields.hpp#L347)
 
 <a name="namespacelo6rs_1_1serialization_1_1stream__detail_1a49db1960d59218f3e27ac23ce82df88e"></a>
 
@@ -176,3 +183,73 @@ std::uint64_t lo6rs::serialization::stream_detail::integer_max(CStreamIntegerSha
 ```
 
 Source: [`include/lo6rs/stream/integers.hpp:34`](../../include/lo6rs/stream/integers.hpp#L34)
+
+<a name="namespacelo6rs_1_1serialization_1_1stream__detail_1a70c02f5953205539fc8224c9bc6e28ad"></a>
+
+### width\_mask
+
+```cpp
+std::uint64_t lo6rs::serialization::stream_detail::width_mask(unsigned width) noexcept
+```
+
+Source: [`include/lo6rs/stream/numeric.hpp:12`](../../include/lo6rs/stream/numeric.hpp#L12)
+
+<a name="namespacelo6rs_1_1serialization_1_1stream__detail_1afb05b5016418c08cb2afd25d267aa8a3"></a>
+
+### extend\_signed
+
+```cpp
+std::uint64_t lo6rs::serialization::stream_detail::extend_signed(std::uint64_t bits, unsigned width) noexcept
+```
+
+Source: [`include/lo6rs/stream/numeric.hpp:15`](../../include/lo6rs/stream/numeric.hpp#L15)
+
+<a name="namespacelo6rs_1_1serialization_1_1stream__detail_1a2f54d647fd1076f9edd218e5803632af"></a>
+
+### fits\_width
+
+```cpp
+bool lo6rs::serialization::stream_detail::fits_width(std::uint64_t bits, unsigned width, bool b_signed) noexcept
+```
+
+Source: [`include/lo6rs/stream/numeric.hpp:19`](../../include/lo6rs/stream/numeric.hpp#L19)
+
+<a name="namespacelo6rs_1_1serialization_1_1stream__detail_1ab241191013efed492b7a4e19a8c1a7b7"></a>
+
+### character\_unit\_bytes
+
+```cpp
+std::size_t lo6rs::serialization::stream_detail::character_unit_bytes(StreamCharacterEncoding encoding)
+```
+
+Source: [`include/lo6rs/stream/unicode.hpp:14`](../../include/lo6rs/stream/unicode.hpp#L14)
+
+<a name="namespacelo6rs_1_1serialization_1_1stream__detail_1aa797e42f895fdd597c748a513a0955c7"></a>
+
+### valid\_unicode\_scalar
+
+```cpp
+bool lo6rs::serialization::stream_detail::valid_unicode_scalar(std::uint32_t value) noexcept
+```
+
+Source: [`include/lo6rs/stream/unicode.hpp:24`](../../include/lo6rs/stream/unicode.hpp#L24)
+
+<a name="namespacelo6rs_1_1serialization_1_1stream__detail_1a1db85a5dd242d02d1b28684d6c3f1bd0"></a>
+
+### unicode\_byte
+
+```cpp
+unsigned lo6rs::serialization::stream_detail::unicode_byte(std::istream &in, std::size_t &remaining)
+```
+
+Source: [`include/lo6rs/stream/unicode.hpp:27`](../../include/lo6rs/stream/unicode.hpp#L27)
+
+<a name="namespacelo6rs_1_1serialization_1_1stream__detail_1a0f3141131889904535bcb60625e82535"></a>
+
+### unicode\_word
+
+```cpp
+unsigned lo6rs::serialization::stream_detail::unicode_word(std::istream &in, StreamCharacterEncoding encoding, std::size_t &remaining)
+```
+
+Source: [`include/lo6rs/stream/unicode.hpp:34`](../../include/lo6rs/stream/unicode.hpp#L34)

@@ -20,6 +20,11 @@ Source: [`include/lo6rs/binary/class_dictionary.hpp:14`](../../include/lo6rs/bin
 - Class: [`lo6rs::serialization::CBinaryPropertyLayout`](structlo6rs_1_1serialization_1_1_c_binary_property_layout.md)
 - Class: [`lo6rs::serialization::CBinaryRecoveredField`](structlo6rs_1_1serialization_1_1_c_binary_recovered_field.md)
 - Class: [`lo6rs::serialization::CBinaryTypeLayout`](structlo6rs_1_1serialization_1_1_c_binary_type_layout.md)
+- Class: [`lo6rs::serialization::CBitLengthFrame`](classlo6rs_1_1serialization_1_1_c_bit_length_frame.md)
+- Class: [`lo6rs::serialization::CBitReader`](classlo6rs_1_1serialization_1_1_c_bit_reader.md)
+- Class: [`lo6rs::serialization::CBitSignedCodec`](classlo6rs_1_1serialization_1_1_c_bit_signed_codec.md)
+- Class: [`lo6rs::serialization::CBitUnsignedCodec`](classlo6rs_1_1serialization_1_1_c_bit_unsigned_codec.md)
+- Class: [`lo6rs::serialization::CBitWriter`](classlo6rs_1_1serialization_1_1_c_bit_writer.md)
 - Class: [`lo6rs::serialization::CCodec`](structlo6rs_1_1serialization_1_1_c_codec.md)
 - Class: [`lo6rs::serialization::CCodec< CByteBuffer, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01_c_byte_buffer_00_01_f_01_4.md)
 - Class: [`lo6rs::serialization::CCodec< CContextListIndex< Tag >, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01_c_context_list_index_3_01_tag_01_4_00_01_f_01_4.md)
@@ -52,6 +57,8 @@ Source: [`include/lo6rs/binary/class_dictionary.hpp:14`](../../include/lo6rs/bin
 - Class: [`lo6rs::serialization::CContext`](structlo6rs_1_1serialization_1_1_c_context.md)
 - Class: [`lo6rs::serialization::CDocumentConfiguration`](structlo6rs_1_1serialization_1_1_c_document_configuration.md)
 - Class: [`lo6rs::serialization::CError`](structlo6rs_1_1serialization_1_1_c_error.md)
+- Class: [`lo6rs::serialization::CFieldDelimiterOptions`](structlo6rs_1_1serialization_1_1_c_field_delimiter_options.md)
+- Class: [`lo6rs::serialization::CFieldEscapeMapping`](structlo6rs_1_1serialization_1_1_c_field_escape_mapping.md)
 - Class: [`lo6rs::serialization::CFieldHeader`](structlo6rs_1_1serialization_1_1_c_field_header.md)
 - Class: [`lo6rs::serialization::CFieldLayout`](structlo6rs_1_1serialization_1_1_c_field_layout.md)
 - Class: [`lo6rs::serialization::CFormat`](structlo6rs_1_1serialization_1_1_c_format.md)
@@ -532,6 +539,134 @@ Source: [`include/lo6rs/formats/sessions.hpp:71`](../../include/lo6rs/formats/se
 **`STAGED`**
 
 
+<a name="namespacelo6rs_1_1serialization_1a1e612b53835acf00bd38430cf4c7e7a5"></a>
+
+### StreamBitOrder
+
+```cpp
+enum class StreamBitOrder { MOST_SIGNIFICANT_FIRST, LEAST_SIGNIFICANT_FIRST }
+```
+
+Source: [`include/lo6rs/stream/bit_cursor.hpp:14`](../../include/lo6rs/stream/bit_cursor.hpp#L14)
+
+Order in which successive stream bits occupy each physical octet.
+
+<a name="namespacelo6rs_1_1serialization_1a1e612b53835acf00bd38430cf4c7e7a5a06a3237884f648d3e6393ee0cfb55dd9"></a>
+
+**`MOST_SIGNIFICANT_FIRST`**
+
+
+<a name="namespacelo6rs_1_1serialization_1a1e612b53835acf00bd38430cf4c7e7a5adc8866fbf48655626b123cd440d2abb5"></a>
+
+**`LEAST_SIGNIFICANT_FIRST`**
+
+
+<a name="namespacelo6rs_1_1serialization_1a3778378644d6508375e69f8a7a6ab8c4"></a>
+
+### StreamValueBitOrder
+
+```cpp
+enum class StreamValueBitOrder { MOST_SIGNIFICANT_FIRST, LEAST_SIGNIFICANT_FIRST }
+```
+
+Source: [`include/lo6rs/stream/bit_cursor.hpp:16`](../../include/lo6rs/stream/bit_cursor.hpp#L16)
+
+Order in which the significant bits of an integer enter the stream.
+
+<a name="namespacelo6rs_1_1serialization_1a3778378644d6508375e69f8a7a6ab8c4a06a3237884f648d3e6393ee0cfb55dd9"></a>
+
+**`MOST_SIGNIFICANT_FIRST`**
+
+
+<a name="namespacelo6rs_1_1serialization_1a3778378644d6508375e69f8a7a6ab8c4adc8866fbf48655626b123cd440d2abb5"></a>
+
+**`LEAST_SIGNIFICANT_FIRST`**
+
+
+<a name="namespacelo6rs_1_1serialization_1a1f08c4518f0c555f65c0a2d59d9e18d4"></a>
+
+### StreamPaddingBit
+
+```cpp
+enum class StreamPaddingBit { ZERO, ONE }
+```
+
+Source: [`include/lo6rs/stream/bit_cursor.hpp:18`](../../include/lo6rs/stream/bit_cursor.hpp#L18)
+
+Required value of explicitly written or checked padding bits.
+
+<a name="namespacelo6rs_1_1serialization_1a1f08c4518f0c555f65c0a2d59d9e18d4a529e9e0beb5f85d1f132917c1a09860c"></a>
+
+**`ZERO`**
+
+
+<a name="namespacelo6rs_1_1serialization_1a1f08c4518f0c555f65c0a2d59d9e18d4abc21e6484530fc9d0313cb816b733396"></a>
+
+**`ONE`**
+
+
+<a name="namespacelo6rs_1_1serialization_1a49046df62e10005e26f3672d73993493"></a>
+
+### StreamBitError
+
+```cpp
+enum class StreamBitError { NONE, INVALID_EXTENT, INVALID_ORDER, INVALID_WIDTH, VALUE_OUT_OF_RANGE, OUT_OF_BOUNDS, UNALIGNED, INVALID_PADDING, NOT_AT_END, FINISHED }
+```
+
+Source: [`include/lo6rs/stream/bit_cursor.hpp:20`](../../include/lo6rs/stream/bit_cursor.hpp#L20)
+
+Structured result of a bounded cursor operation; NONE means success.
+
+<a name="namespacelo6rs_1_1serialization_1a49046df62e10005e26f3672d73993493ab50339a10e1de285ac99d4c3990b8693"></a>
+
+**`NONE`**
+
+
+<a name="namespacelo6rs_1_1serialization_1a49046df62e10005e26f3672d73993493a4d310adfd7748c96c0a6e370833c2929"></a>
+
+**`INVALID_EXTENT`**
+
+
+<a name="namespacelo6rs_1_1serialization_1a49046df62e10005e26f3672d73993493a094458c104a1b5793d45e15905c1a21a"></a>
+
+**`INVALID_ORDER`**
+
+
+<a name="namespacelo6rs_1_1serialization_1a49046df62e10005e26f3672d73993493a442e3971e51c738636e8c9d75739b47d"></a>
+
+**`INVALID_WIDTH`**
+
+
+<a name="namespacelo6rs_1_1serialization_1a49046df62e10005e26f3672d73993493aa4cc566642dfcc62a204b2e89e3cae3b"></a>
+
+**`VALUE_OUT_OF_RANGE`**
+
+
+<a name="namespacelo6rs_1_1serialization_1a49046df62e10005e26f3672d73993493a71e5e8b8caeedea08ea1f0e75143e047"></a>
+
+**`OUT_OF_BOUNDS`**
+
+
+<a name="namespacelo6rs_1_1serialization_1a49046df62e10005e26f3672d73993493a1cc1fe6e71ac5152c962a53f60396e7c"></a>
+
+**`UNALIGNED`**
+
+
+<a name="namespacelo6rs_1_1serialization_1a49046df62e10005e26f3672d73993493a89030034843e9fc76d650d9af70b9f83"></a>
+
+**`INVALID_PADDING`**
+
+
+<a name="namespacelo6rs_1_1serialization_1a49046df62e10005e26f3672d73993493a64d61407f8c76c2e8f4169074542873f"></a>
+
+**`NOT_AT_END`**
+
+
+<a name="namespacelo6rs_1_1serialization_1a49046df62e10005e26f3672d73993493a2c616b2713e2e0aed04b4c4752c88133"></a>
+
+**`FINISHED`**
+
+
 <a name="namespacelo6rs_1_1serialization_1af994ba0dcf74d4af130be778082757b5"></a>
 
 ### StreamRepresentation
@@ -579,7 +714,7 @@ Source: [`include/lo6rs/stream/boundaries.hpp:14`](../../include/lo6rs/stream/bo
 ### StreamBoundaryKind
 
 ```cpp
-enum class StreamBoundaryKind { FIXED_BYTES, SCHEMA_EXTENT, BYTE_LENGTH_PREFIX, TERMINATOR, ENCLOSURE, INTRINSIC, GRAMMAR_SEPARATOR, REMAINING_EXTENT, ELEMENT_COUNT, DELEGATED }
+enum class StreamBoundaryKind { FIXED_BYTES, SCHEMA_EXTENT, BYTE_LENGTH_PREFIX, TERMINATOR, ENCLOSURE, INTRINSIC, GRAMMAR_SEPARATOR, REMAINING_EXTENT, ELEMENT_COUNT, DELEGATED, FIXED_BITS, BIT_LENGTH_PREFIX, CODE_UNIT_COUNT, SCALAR_VALUE_COUNT }
 ```
 
 Source: [`include/lo6rs/stream/boundaries.hpp:23`](../../include/lo6rs/stream/boundaries.hpp#L23)
@@ -634,6 +769,26 @@ Source: [`include/lo6rs/stream/boundaries.hpp:23`](../../include/lo6rs/stream/bo
 **`DELEGATED`**
 
 
+<a name="namespacelo6rs_1_1serialization_1a3d49150ff6e8e2b1b203816585de4670af86a52cafa631c6080e9267fa98853f0"></a>
+
+**`FIXED_BITS`**
+
+
+<a name="namespacelo6rs_1_1serialization_1a3d49150ff6e8e2b1b203816585de4670ab7bc9819617e6c6aa304d88ae41c416d"></a>
+
+**`BIT_LENGTH_PREFIX`**
+
+
+<a name="namespacelo6rs_1_1serialization_1a3d49150ff6e8e2b1b203816585de4670aad83f57749fd0e5126deddbfd92eef4b"></a>
+
+**`CODE_UNIT_COUNT`**
+
+
+<a name="namespacelo6rs_1_1serialization_1a3d49150ff6e8e2b1b203816585de4670a0b1d1000081cc4cbd82a0dfca391c88d"></a>
+
+**`SCALAR_VALUE_COUNT`**
+
+
 <a name="namespacelo6rs_1_1serialization_1a12ce4c241d0c4ff148412ac1456ef815"></a>
 
 ### StreamBoundaryContext
@@ -642,7 +797,7 @@ Source: [`include/lo6rs/stream/boundaries.hpp:23`](../../include/lo6rs/stream/bo
 enum class StreamBoundaryContext { CONSECUTIVE_VALUES, GRAMMAR_SEPARATED, PAYLOAD_FRAME }
 ```
 
-Source: [`include/lo6rs/stream/boundaries.hpp:63`](../../include/lo6rs/stream/boundaries.hpp#L63)
+Source: [`include/lo6rs/stream/boundaries.hpp:76`](../../include/lo6rs/stream/boundaries.hpp#L76)
 
 <a name="namespacelo6rs_1_1serialization_1a12ce4c241d0c4ff148412ac1456ef815ad6da8f7d9d60adc749e3ea4e27f8635b"></a>
 
@@ -719,6 +874,28 @@ Source: [`include/lo6rs/stream/integers.hpp:10`](../../include/lo6rs/stream/inte
 **`GRAMMAR_SEPARATOR`**
 
 
+<a name="namespacelo6rs_1_1serialization_1a11a812a9976a83faa248992965a39125"></a>
+
+### StreamByteOrder
+
+```cpp
+enum class StreamByteOrder { LITTLE_ENDIAN_ORDER, BIG_ENDIAN_ORDER }
+```
+
+Source: [`include/lo6rs/stream/numeric.hpp:62`](../../include/lo6rs/stream/numeric.hpp#L62)
+
+Octet significance order, independent of the host's byte order.
+
+<a name="namespacelo6rs_1_1serialization_1a11a812a9976a83faa248992965a39125ab4c3856be9d68798d44c3dd5e62d0518"></a>
+
+**`LITTLE_ENDIAN_ORDER`**
+
+
+<a name="namespacelo6rs_1_1serialization_1a11a812a9976a83faa248992965a39125a1ee705bd98acf37e554e8468b2b98228"></a>
+
+**`BIG_ENDIAN_ORDER`**
+
+
 <a name="namespacelo6rs_1_1serialization_1a0ad756b1e5a7d8ed957507efdef2a139"></a>
 
 ### StreamDirection
@@ -757,6 +934,60 @@ Source: [`include/lo6rs/stream/strings.hpp:12`](../../include/lo6rs/stream/strin
 <a name="namespacelo6rs_1_1serialization_1a455a84b611a961214a477479a62e689aaeb0bf380b0b6a8c03dd0992365d5048c"></a>
 
 **`STRING_POOL`**
+
+
+<a name="namespacelo6rs_1_1serialization_1a31bf065caa6eaf903f53abf0ffad31c9"></a>
+
+### StreamCharacterEncoding
+
+```cpp
+enum class StreamCharacterEncoding { UTF8, UTF16_LE, UTF16_BE }
+```
+
+Source: [`include/lo6rs/stream/unicode.hpp:10`](../../include/lo6rs/stream/unicode.hpp#L10)
+
+Explicit character encoding; no BOM insertion, removal, or byte-order detection.
+
+<a name="namespacelo6rs_1_1serialization_1a31bf065caa6eaf903f53abf0ffad31c9aeb7ee0fb585e2ac64fdc086466c474b1"></a>
+
+**`UTF8`**
+
+
+<a name="namespacelo6rs_1_1serialization_1a31bf065caa6eaf903f53abf0ffad31c9a47c9340c37ba806dd3718509bf612ffe"></a>
+
+**`UTF16_LE`**
+
+
+<a name="namespacelo6rs_1_1serialization_1a31bf065caa6eaf903f53abf0ffad31c9a34fd716d8472cc19aa0ebf9e294dc36f"></a>
+
+**`UTF16_BE`**
+
+
+<a name="namespacelo6rs_1_1serialization_1a7290a1bbfea212eed7df1355fb95f0a1"></a>
+
+### StreamCharacterLengthUnit
+
+```cpp
+enum class StreamCharacterLengthUnit { BYTES, CODE_UNITS, SCALAR_VALUES }
+```
+
+Source: [`include/lo6rs/stream/unicode.hpp:12`](../../include/lo6rs/stream/unicode.hpp#L12)
+
+Length of the encoded payload, not of the native UTF-8 string or grapheme clusters.
+
+<a name="namespacelo6rs_1_1serialization_1a7290a1bbfea212eed7df1355fb95f0a1a9f1908a641ea399fd2e76f0905c88fcf"></a>
+
+**`BYTES`**
+
+
+<a name="namespacelo6rs_1_1serialization_1a7290a1bbfea212eed7df1355fb95f0a1a5d74ea51cf717c15053091c6472728b4"></a>
+
+**`CODE_UNITS`**
+
+
+<a name="namespacelo6rs_1_1serialization_1a7290a1bbfea212eed7df1355fb95f0a1ac6920bd3b4f347d2a946597e4d8741f6"></a>
+
+**`SCALAR_VALUES`**
 
 
 <a name="namespacelo6rs_1_1serialization_1a2096eae00060961aa703a8deea2a166d"></a>
@@ -1252,6 +1483,34 @@ Adapt arbitrary payload bytes to canonical padded RFC 4648 Base64.
 
 The supplied outer frame determines the boundary and framing representation; it must be independently bounded and skippable. No semantic decoder runs until the complete encoded payload has been validated. The decoded reader must consume the entire payload. Skipping validates Base64 without decoding semantic values. The context byte limit bounds both the raw and encoded payloads (excluding outer framing overhead); no whitespace or noncanonical padding is accepted inside the encoded payload.
 
+<a name="namespacelo6rs_1_1serialization_1ab065c45dead4e24ea42e726ad77c5210"></a>
+
+### write\_aligned\_payload
+
+```cpp
+void lo6rs::serialization::write_aligned_payload(CBitWriter &writer, std::size_t byte_count, const std::function< void(std::ostream &)> &write)
+```
+
+Source: [`include/lo6rs/stream/bit_components.hpp:53`](../../include/lo6rs/stream/bit_components.hpp#L53)
+
+Run an existing byte writer within an explicitly known aligned byte extent.
+
+Stage exactly byte\_count bytes before publishing them to the cursor. No implicit alignment, rounding, padding or length prefix is added. Reject invalid cursor state before calling the continuation. On failure, cursor and bytes are unchanged. The synchronous continuation must not reenter the cursor, mutate its backing storage, retain the stream or suppress I/O errors.
+
+<a name="namespacelo6rs_1_1serialization_1aedd5ee875d4aaeb4dc59b9070765c8b8"></a>
+
+### read\_aligned\_payload
+
+```cpp
+void lo6rs::serialization::read_aligned_payload(CBitReader &reader, std::size_t byte_count, const std::function< void(std::istream &)> &read)
+```
+
+Source: [`include/lo6rs/stream/bit_components.hpp:73`](../../include/lo6rs/stream/bit_components.hpp#L73)
+
+Run an existing byte reader within an explicitly known aligned byte extent.
+
+Stage the bounded bytes without consuming them; advance the cursor only if the continuation succeeds and consumes the complete extent. The continuation must not reenter the cursor, mutate backing storage, retain the stream or suppress I/O errors. It must stage its own semantic effects if rollback of those effects is required. No padding or length prefix is consumed here.
+
 <a name="namespacelo6rs_1_1serialization_1adec447e4c637283b21deced94850a8b1"></a>
 
 ### require\_stream\_representation
@@ -1270,7 +1529,7 @@ Source: [`include/lo6rs/stream/boundaries.hpp:15`](../../include/lo6rs/stream/bo
 void lo6rs::serialization::validate_stream_boundary(CStreamBoundary b)
 ```
 
-Source: [`include/lo6rs/stream/boundaries.hpp:40`](../../include/lo6rs/stream/boundaries.hpp#L40)
+Source: [`include/lo6rs/stream/boundaries.hpp:46`](../../include/lo6rs/stream/boundaries.hpp#L46)
 
 <a name="namespacelo6rs_1_1serialization_1ab21391257db1e5c920d61036f3881895"></a>
 
@@ -1280,11 +1539,11 @@ Source: [`include/lo6rs/stream/boundaries.hpp:40`](../../include/lo6rs/stream/bo
 void lo6rs::serialization::require_stream_boundary(CStreamBoundary b, StreamBoundaryContext scope)
 ```
 
-Source: [`include/lo6rs/stream/boundaries.hpp:66`](../../include/lo6rs/stream/boundaries.hpp#L66)
+Source: [`include/lo6rs/stream/boundaries.hpp:80`](../../include/lo6rs/stream/boundaries.hpp#L80)
 
-Reject a boundary that cannot be consumed in the given enclosing context.
+Reject a boundary that cannot be consumed in the given byte-stream context.
 
-This validates declared contracts, not arbitrary consumer implementation behavior.
+Fixed-bit boundaries require an explicitly bit-aware execution interface. This validates declared contracts, not arbitrary consumer implementation behavior.
 
 <a name="namespacelo6rs_1_1serialization_1ab4229eb58c0ab4bf44e00d2367fb5561"></a>
 
@@ -1294,7 +1553,7 @@ This validates declared contracts, not arbitrary consumer implementation behavio
 void lo6rs::serialization::require_stream_index_boundary(CStreamBoundary b)
 ```
 
-Source: [`include/lo6rs/stream/boundaries.hpp:80`](../../include/lo6rs/stream/boundaries.hpp#L80)
+Source: [`include/lo6rs/stream/boundaries.hpp:96`](../../include/lo6rs/stream/boundaries.hpp#L96)
 
 <a name="namespacelo6rs_1_1serialization_1a24ece0ba8dc749963caf5a2796851cc7"></a>
 
@@ -1334,7 +1593,7 @@ Source: [`include/lo6rs/stream/collections.hpp:175`](../../include/lo6rs/stream/
 std::shared_ptr< const CStreamFieldCodec > lo6rs::serialization::positional_field()
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:298`](../../include/lo6rs/stream/fields.hpp#L298)
+Source: [`include/lo6rs/stream/fields.hpp:359`](../../include/lo6rs/stream/fields.hpp#L359)
 
 <a name="namespacelo6rs_1_1serialization_1ae3232450f55656c5386a31ca7f4c9798"></a>
 
@@ -1344,7 +1603,7 @@ Source: [`include/lo6rs/stream/fields.hpp:298`](../../include/lo6rs/stream/field
 std::shared_ptr< const CStreamFieldCodec > lo6rs::serialization::length_framed_field(std::shared_ptr< const CStreamIndexCodec > length_ptr)
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:303`](../../include/lo6rs/stream/fields.hpp#L303)
+Source: [`include/lo6rs/stream/fields.hpp:364`](../../include/lo6rs/stream/fields.hpp#L364)
 
 <a name="namespacelo6rs_1_1serialization_1ab2c1d7e5cc8dc3d49eed3f6a30983e8d"></a>
 
@@ -1354,7 +1613,7 @@ Source: [`include/lo6rs/stream/fields.hpp:303`](../../include/lo6rs/stream/field
 std::shared_ptr< const CStreamFieldCodec > lo6rs::serialization::fixed_byte_field(std::size_t bytes)
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:306`](../../include/lo6rs/stream/fields.hpp#L306)
+Source: [`include/lo6rs/stream/fields.hpp:367`](../../include/lo6rs/stream/fields.hpp#L367)
 
 <a name="namespacelo6rs_1_1serialization_1a043e214a3036bdc8ce00cb9c61c138d2"></a>
 
@@ -1364,7 +1623,7 @@ Source: [`include/lo6rs/stream/fields.hpp:306`](../../include/lo6rs/stream/field
 std::shared_ptr< const CStreamFieldCodec > lo6rs::serialization::terminator_field(char end)
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:309`](../../include/lo6rs/stream/fields.hpp#L309)
+Source: [`include/lo6rs/stream/fields.hpp:370`](../../include/lo6rs/stream/fields.hpp#L370)
 
 <a name="namespacelo6rs_1_1serialization_1ace25a402fcef25e75791c9e1c17cfcaf"></a>
 
@@ -1374,7 +1633,21 @@ Source: [`include/lo6rs/stream/fields.hpp:309`](../../include/lo6rs/stream/field
 std::shared_ptr< const CStreamFieldCodec > lo6rs::serialization::escaped_terminator_field(char end, char escape)
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:312`](../../include/lo6rs/stream/fields.hpp#L312)
+Source: [`include/lo6rs/stream/fields.hpp:373`](../../include/lo6rs/stream/fields.hpp#L373)
+
+<a name="namespacelo6rs_1_1serialization_1a5899fa57fe3b42087fc428b86917f6b5"></a>
+
+### delimited\_field
+
+```cpp
+std::shared_ptr< const CStreamFieldCodec > lo6rs::serialization::delimited_field(const CFieldDelimiterOptions &options)
+```
+
+Source: [`include/lo6rs/stream/fields.hpp:386`](../../include/lo6rs/stream/fields.hpp#L386)
+
+Configurable single-byte enclosure or terminator with prefix escaping.
+
+The optional opening byte is matched exactly. The closing and escape bytes must differ; absent explicit mappings, each is escaped as itself. All configured mappings are copied and must be one-to-one. An absent escape prefix rejects payloads containing the closing byte before publication. Read and skip reject unknown escape codes and enforce the decoded byte limit. Printable ASCII framing markers and escape codes are text-compatible, but the frame does not transcode or validate the remaining payload bytes.
 
 <a name="namespacelo6rs_1_1serialization_1a94cc77a84e561bdc523c26053c3d7f9b"></a>
 
@@ -1384,7 +1657,7 @@ Source: [`include/lo6rs/stream/fields.hpp:312`](../../include/lo6rs/stream/field
 std::shared_ptr< const CStreamFieldCodec > lo6rs::serialization::quoted_field()
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:315`](../../include/lo6rs/stream/fields.hpp#L315)
+Source: [`include/lo6rs/stream/fields.hpp:389`](../../include/lo6rs/stream/fields.hpp#L389)
 
 <a name="namespacelo6rs_1_1serialization_1a9f896a3206fd70638d0211aa7b1f8ece"></a>
 
@@ -1394,7 +1667,7 @@ Source: [`include/lo6rs/stream/fields.hpp:315`](../../include/lo6rs/stream/field
 std::shared_ptr< const CStreamStringCodec > lo6rs::serialization::framed_string(std::shared_ptr< const CStreamFieldCodec > frame_ptr)
 ```
 
-Source: [`include/lo6rs/stream/framed_values.hpp:93`](../../include/lo6rs/stream/framed_values.hpp#L93)
+Source: [`include/lo6rs/stream/framed_values.hpp:132`](../../include/lo6rs/stream/framed_values.hpp#L132)
 
 <a name="namespacelo6rs_1_1serialization_1aa4b9332574b71d95b30d1b2c8689b861"></a>
 
@@ -1404,7 +1677,21 @@ Source: [`include/lo6rs/stream/framed_values.hpp:93`](../../include/lo6rs/stream
 std::shared_ptr< const CStreamIntegerCodec > lo6rs::serialization::framed_integer(std::shared_ptr< const CStreamIntegerCodec > inner_ptr, std::shared_ptr< const CStreamFieldCodec > frame_ptr, std::size_t maximum_encoded_bytes=4096)
 ```
 
-Source: [`include/lo6rs/stream/framed_values.hpp:97`](../../include/lo6rs/stream/framed_values.hpp#L97)
+Source: [`include/lo6rs/stream/framed_values.hpp:136`](../../include/lo6rs/stream/framed_values.hpp#L136)
+
+<a name="namespacelo6rs_1_1serialization_1aac3652066a98c27d35dc18c7e2ae7c45"></a>
+
+### framed\_index
+
+```cpp
+std::shared_ptr< const CStreamIndexCodec > lo6rs::serialization::framed_index(std::shared_ptr< const CStreamIndexCodec > inner_ptr, std::shared_ptr< const CStreamFieldCodec > frame_ptr, std::size_t maximum_encoded_bytes=4096)
+```
+
+Source: [`include/lo6rs/stream/framed_values.hpp:150`](../../include/lo6rs/stream/framed_values.hpp#L150)
+
+Frame an independently encoded nonnegative index or count.
+
+The inner codec retains its numerical range. The outer frame supplies the boundary and determines whether the result is text-compatible. Both must declare independent byte-stream scalar boundaries. The configured budget is passed to the frame as its payload byte limit, excluding framing metadata; transforming frames account for their encoded payload expansion.
 
 <a name="namespacelo6rs_1_1serialization_1a8d01ff5fbf02ce99a92df33386dd847f"></a>
 
@@ -1506,6 +1793,20 @@ std::shared_ptr< const CStreamIntegerCodec > lo6rs::serialization::zigzag_intege
 
 Source: [`include/lo6rs/stream/integers.hpp:148`](../../include/lo6rs/stream/integers.hpp#L148)
 
+<a name="namespacelo6rs_1_1serialization_1a66c65eb6ae896834ed831e21760c399b"></a>
+
+### fixed\_width\_integer
+
+```cpp
+std::shared_ptr< const CStreamIntegerCodec > lo6rs::serialization::fixed_width_integer(unsigned bytes, StreamByteOrder order)
+```
+
+Source: [`include/lo6rs/stream/numeric.hpp:119`](../../include/lo6rs/stream/numeric.hpp#L119)
+
+Create an integer codec with an independent physical width of 1–8 octets.
+
+Native shapes remain 1, 2, 4 or 8 octets. Signed values use two's complement and are sign extended when widened; narrowing is checked in both directions. Invalid values are rejected before publication; transport failures may leave partial output or consumed input, as with existing stream codecs.
+
 <a name="namespacelo6rs_1_1serialization_1acec2498c17cf8cb28dcd97be8a4ffd11"></a>
 
 ### quoted\_string
@@ -1555,6 +1856,88 @@ std::shared_ptr< const CStreamStringCodec > lo6rs::serialization::hex_text_strin
 ```
 
 Source: [`include/lo6rs/stream/strings.hpp:211`](../../include/lo6rs/stream/strings.hpp#L211)
+
+<a name="namespacelo6rs_1_1serialization_1a658e9abf82a67fee6c2f1f2f32c19606"></a>
+
+### read\_unicode\_scalar
+
+```cpp
+char32_t lo6rs::serialization::read_unicode_scalar(std::istream &in, StreamCharacterEncoding encoding, std::size_t &remaining)
+```
+
+Source: [`include/lo6rs/stream/unicode.hpp:47`](../../include/lo6rs/stream/unicode.hpp#L47)
+
+Read one scalar, decrementing the remaining octet budget as bytes are consumed.
+
+Reject overlong UTF-8, surrogate scalars, malformed UTF-16 and truncation. No seeking or rollback on failure; never reads past the supplied budget.
+
+<a name="namespacelo6rs_1_1serialization_1acccace920f179a1e8c0132cb0f8d484e"></a>
+
+### write\_unicode\_scalar
+
+```cpp
+void lo6rs::serialization::write_unicode_scalar(std::ostream &out, StreamCharacterEncoding encoding, char32_t scalar)
+```
+
+Source: [`include/lo6rs/stream/unicode.hpp:97`](../../include/lo6rs/stream/unicode.hpp#L97)
+
+Write exactly one scalar in the selected encoding.
+
+Invalid scalar values are rejected before writing; an underlying I/O failure may publish partial bytes.
+
+<a name="namespacelo6rs_1_1serialization_1a82b544dc93c2c72fdb260cb95ebeef5c"></a>
+
+### unicode\_length\_string
+
+```cpp
+std::shared_ptr< const CStreamStringCodec > lo6rs::serialization::unicode_length_string(std::shared_ptr< const CStreamIndexCodec > length_ptr, StreamCharacterEncoding encoding, StreamCharacterLengthUnit unit)
+```
+
+Source: [`include/lo6rs/stream/unicode.hpp:234`](../../include/lo6rs/stream/unicode.hpp#L234)
+
+A strict UTF-8 semantic string, transcoded to the selected wire encoding and prefixed with the selected length unit.
+
+The semantic byte limit is m\_maxString; the encoded payload byte budget is m\_maxGraphBytes (prefix separately framed). No normalization or BOM handling. Legacy byte-preserving codecs are unchanged.
+
+<a name="namespacelo6rs_1_1serialization_1a1b7c012b97831d3b629b5927c4fd5280"></a>
+
+### base128\_integer
+
+```cpp
+std::shared_ptr< const CStreamIntegerCodec > lo6rs::serialization::base128_integer(StreamByteOrder order)
+```
+
+Source: [`include/lo6rs/stream/variable_integers.hpp:127`](../../include/lo6rs/stream/variable_integers.hpp#L127)
+
+Encode integers as canonical base-128 groups with the high bit indicating continuation.
+
+Order selects least-significant or most-significant group first. Signed shapes use ZigZag before group encoding; unsigned shapes use their value directly. LE is compatible with the existing Wire integer codec. Reject nonminimal encodings, truncation and native-width overflow; a failed read need not rewind, but reads at most ceil(native bits / 7) octets.
+
+<a name="namespacelo6rs_1_1serialization_1a2bcd124b1e1929687aefd4b56933d46a"></a>
+
+### base128\_index
+
+```cpp
+std::shared_ptr< const CStreamIndexCodec > lo6rs::serialization::base128_index(StreamByteOrder order)
+```
+
+Source: [`include/lo6rs/stream/variable_integers.hpp:131`](../../include/lo6rs/stream/variable_integers.hpp#L131)
+
+Canonical unsigned base-128 index/count with the existing 32-bit index range.
+
+<a name="namespacelo6rs_1_1serialization_1a12154819cec87865a185af9ce06861e7"></a>
+
+### unicode\_scalar\_index
+
+```cpp
+std::shared_ptr< const CStreamIndexCodec > lo6rs::serialization::unicode_scalar_index(StreamCharacterEncoding encoding)
+```
+
+Source: [`include/lo6rs/stream/variable_integers.hpp:140`](../../include/lo6rs/stream/variable_integers.hpp#L140)
+
+Direct numerical interpretation of one strict Unicode scalar, using the selected UTF-8/UTF-16 representation.
+
+Only 0..0x10ffff excluding surrogates are representable; this is not a dense count range or a general varint. Binary-only because arbitrary scalar values include control characters.
 
 <a name="namespacelo6rs_1_1serialization_1a9260d596fd79d5ebb727a8d5476feb19"></a>
 

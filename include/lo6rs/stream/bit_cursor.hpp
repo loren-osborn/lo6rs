@@ -91,7 +91,9 @@ protected:
 
 public:
     /// Number of meaningful bits consumed or produced, including internal alignment.
-    std::size_t position() const noexcept { return m_position; }
+    std::size_t position() const noexcept {
+        return m_position;
+    }
     /// Remaining bit budget; zero for an invalid cursor.
     std::size_t remaining() const noexcept {
         return m_error == StreamBitError::NONE ? m_limit - m_position : 0;

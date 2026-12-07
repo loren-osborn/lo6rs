@@ -13,7 +13,9 @@ Do not silently truncate values; the physical representation may be variable-wid
 
 ## Related declarations
 
+- Derived class: [`lo6rs::serialization::stream_detail::CBase128Integer`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_base128_integer.md)
 - Derived class: [`lo6rs::serialization::stream_detail::CDelimitedDecimalInteger`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_delimited_decimal_integer.md)
+- Derived class: [`lo6rs::serialization::stream_detail::CFixedWidthInteger`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_fixed_width_integer.md)
 - Derived class: [`lo6rs::serialization::stream_detail::CFramedInteger`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_framed_integer.md)
 - Derived class: [`lo6rs::serialization::stream_detail::CIntegerCodec< F >`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_integer_codec.md)
 

@@ -13,6 +13,8 @@ Payload framing, independent skipping and checked continuations.
 ## Related declarations
 
 - Class: [`lo6rs::serialization::CStreamFieldCodec`](classlo6rs_1_1serialization_1_1_c_stream_field_codec.md)
+- Class: [`lo6rs::serialization::CFieldEscapeMapping`](structlo6rs_1_1serialization_1_1_c_field_escape_mapping.md)
+- Class: [`lo6rs::serialization::CFieldDelimiterOptions`](structlo6rs_1_1serialization_1_1_c_field_delimiter_options.md)
 - Class: [`lo6rs::serialization::stream_detail::CPositionalField`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_positional_field.md)
 - Class: [`lo6rs::serialization::stream_detail::CLengthField`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_length_field.md)
 - Class: [`lo6rs::serialization::stream_detail::CFixedField`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_fixed_field.md)

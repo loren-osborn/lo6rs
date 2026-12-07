@@ -12,7 +12,8 @@ class CBase128Integer final : public CStreamIntegerCodec {
 
 public:
     explicit CBase128Integer(StreamByteOrder order) : m_order(order) {
-        if (order != StreamByteOrder::LITTLE_ENDIAN_ORDER && order != StreamByteOrder::BIG_ENDIAN_ORDER)
+        if (order != StreamByteOrder::LITTLE_ENDIAN_ORDER &&
+            order != StreamByteOrder::BIG_ENDIAN_ORDER)
             throw CError("invalid base128 group order");
     }
     StreamRepresentation representation() const noexcept override {
@@ -76,8 +77,12 @@ class CBase128Index final : public CStreamIndexCodec {
 
 public:
     explicit CBase128Index(StreamByteOrder order) : m_integer(order) {}
-    StreamRepresentation representation() const noexcept override { return m_integer.representation(); }
-    CStreamBoundary boundaryContract() const noexcept override { return m_integer.boundaryContract(); }
+    StreamRepresentation representation() const noexcept override {
+        return m_integer.representation();
+    }
+    CStreamBoundary boundaryContract() const noexcept override {
+        return m_integer.boundaryContract();
+    }
     void write(std::ostream& out, std::size_t value) const override {
         if (value > UINT32_MAX)
             throw CError("stream index exceeds 32 bits");
@@ -131,7 +136,8 @@ inline std::shared_ptr<const CStreamIndexCodec> base128_index(StreamByteOrder or
  * are representable; this is not a dense count range or a general varint.
  * Binary-only because arbitrary scalar values include control characters.
  */
-inline std::shared_ptr<const CStreamIndexCodec> unicode_scalar_index(StreamCharacterEncoding encoding) {
+inline std::shared_ptr<const CStreamIndexCodec>
+unicode_scalar_index(StreamCharacterEncoding encoding) {
     return std::make_shared<stream_detail::CUnicodeScalarIndex>(encoding);
 }
 } // namespace lo6rs::serialization

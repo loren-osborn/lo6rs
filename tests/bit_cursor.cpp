@@ -32,8 +32,7 @@ void mixed_operations() {
     check(writer.writeBits(0x1a, 5, HIGH) == OK, "write final five bits");
     check(writer.position() == 21 && writer.remaining() == 0, "wrong extent");
     check(writer.finish(ONE) == OK, "finish with one padding");
-    check(bytes == std::array{std::byte{0xb6}, std::byte{0x82}, std::byte{0xd7},
-                              std::byte{0xee}},
+    check(bytes == std::array{std::byte{0xb6}, std::byte{0x82}, std::byte{0xd7}, std::byte{0xee}},
           "wrong bytes or trailing byte overwritten");
     check(writer.writeBits(0, 0, HIGH) == StreamBitError::FINISHED, "write after finish");
     check(writer.finish(ZERO) == StreamBitError::FINISHED, "finish twice");
@@ -99,9 +98,11 @@ void crossing_boundaries() {
                     std::array<std::byte, 9> bytes{};
                     const auto extent = static_cast<std::size_t>(offset + width);
                     CBitWriter writer(bytes, extent, packing);
-                    const auto value = width == 64 ? PATTERN : PATTERN & ((std::uint64_t{1} << width) - 1);
+                    const auto value =
+                        width == 64 ? PATTERN : PATTERN & ((std::uint64_t{1} << width) - 1);
                     check(writer.writeBits(0, offset, HIGH) == OK, "offset write");
-                    check(writer.writeBits(value, width, significance) == OK, "cross-boundary write");
+                    check(writer.writeBits(value, width, significance) == OK,
+                          "cross-boundary write");
                     check(writer.finish(ZERO) == OK, "cross-boundary finish");
                     CBitReader reader(bytes, extent, packing);
                     std::uint64_t decoded = MAX;
@@ -137,13 +138,12 @@ void alignment_and_errors() {
     check(invalid_order.writeBits(0, 1, HIGH) == StreamBitError::INVALID_ORDER && bytes == original,
           "invalid packing order");
     CBitWriter writer(bytes, 12, MSB);
-    check(writer.writeBits(8, 3, HIGH) == StreamBitError::VALUE_OUT_OF_RANGE,
-          "overflow accepted");
+    check(writer.writeBits(8, 3, HIGH) == StreamBitError::VALUE_OUT_OF_RANGE, "overflow accepted");
     check(writer.writeBits(1, 0, HIGH) == StreamBitError::VALUE_OUT_OF_RANGE,
           "nonzero zero-width value accepted");
-    check(writer.writeBits(0, 65, HIGH) == StreamBitError::INVALID_WIDTH,
-          "invalid width accepted");
-    check(writer.writeBits(0, 1, static_cast<StreamValueBitOrder>(-1)) == StreamBitError::INVALID_ORDER,
+    check(writer.writeBits(0, 65, HIGH) == StreamBitError::INVALID_WIDTH, "invalid width accepted");
+    check(writer.writeBits(0, 1, static_cast<StreamValueBitOrder>(-1)) ==
+              StreamBitError::INVALID_ORDER,
           "invalid significance order accepted");
     check(writer.writeBits(0, 13, HIGH) == StreamBitError::OUT_OF_BOUNDS && bytes == original &&
               writer.position() == 0,
@@ -172,18 +172,23 @@ void alignment_and_errors() {
     check(reader.alignToByte(ZERO) == StreamBitError::INVALID_PADDING && reader.position() == 3,
           "invalid padding consumed input");
     check(reader.alignToByte(ONE) == OK && reader.position() == 8, "alignment read");
-    check(reader.readBytes(decoded) == StreamBitError::OUT_OF_BOUNDS && decoded[0] == std::byte{0xab},
+    check(reader.readBytes(decoded) == StreamBitError::OUT_OF_BOUNDS &&
+              decoded[0] == std::byte{0xab},
           "byte read crossed bound");
-    check(reader.readBits(value, 4, HIGH) == OK && value == 9 && reader.verifyFinalPadding(ZERO) == OK,
+    check(reader.readBits(value, 4, HIGH) == OK && value == 9 &&
+              reader.verifyFinalPadding(ZERO) == OK,
           "remaining read");
     CBitWriter short_writer(bytes, 3, LSB);
     check(short_writer.writeBits(1, 1, LOW) == OK, "short write");
-    check(short_writer.alignToByte(ONE) == StreamBitError::OUT_OF_BOUNDS && short_writer.position() == 1,
+    check(short_writer.alignToByte(ONE) == StreamBitError::OUT_OF_BOUNDS &&
+              short_writer.position() == 1,
           "alignment crossed bound");
-    check(short_writer.finish(static_cast<StreamPaddingBit>(-1)) == StreamBitError::INVALID_PADDING &&
+    check(short_writer.finish(static_cast<StreamPaddingBit>(-1)) ==
+                  StreamBitError::INVALID_PADDING &&
               short_writer.position() == 1,
           "invalid finish padding");
-    check(short_writer.finish(ONE) == OK && short_writer.position() == 1 && bytes[0] == std::byte{0xff},
+    check(short_writer.finish(ONE) == OK && short_writer.position() == 1 &&
+              bytes[0] == std::byte{0xff},
           "partial extent finish");
     CBitReader short_reader(bytes, 1, LSB);
     check(short_reader.alignToByte(ONE) == OK, "already aligned");
@@ -207,8 +212,7 @@ void skip_and_overlap() {
     check(reader.readBytes(std::span(bytes).first(2)) == OK && bytes[0] == std::byte{0x33} &&
               bytes[1] == std::byte{0x44},
           "overlapping byte read");
-    check(reader.skipBits(0) == OK && reader.verifyFinalPadding(ZERO) == OK,
-          "skip at end");
+    check(reader.skipBits(0) == OK && reader.verifyFinalPadding(ZERO) == OK, "skip at end");
     CBitReader bit_reader(bytes, 8, MSB);
     std::uint64_t value = 0;
     check(bit_reader.skipBits(3) == OK && bit_reader.readBits(value, 5, HIGH) == OK && value == 19,

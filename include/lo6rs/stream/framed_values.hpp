@@ -150,7 +150,7 @@ inline std::shared_ptr<const CStreamIndexCodec>
 framed_index(std::shared_ptr<const CStreamIndexCodec> inner_ptr,
              std::shared_ptr<const CStreamFieldCodec> frame_ptr,
              std::size_t maximum_encoded_bytes = 4096) {
-    return std::make_shared<stream_detail::CFramedIndex>(
-        std::move(inner_ptr), std::move(frame_ptr), maximum_encoded_bytes);
+    return std::make_shared<stream_detail::CFramedIndex>(std::move(inner_ptr), std::move(frame_ptr),
+                                                         maximum_encoded_bytes);
 }
 } // namespace lo6rs::serialization

@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/fields.hpp:102`](../../include/lo6rs/stream/fields.hpp#L102)
+Source: [`include/lo6rs/stream/fields.hpp:116`](../../include/lo6rs/stream/fields.hpp#L116)
 
 
 ## Related declarations
@@ -23,7 +23,7 @@ Source: [`include/lo6rs/stream/fields.hpp:102`](../../include/lo6rs/stream/field
 lo6rs::serialization::stream_detail::CLengthField::CLengthField(std::shared_ptr< const CStreamIndexCodec > length_ptr)
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:112`](../../include/lo6rs/stream/fields.hpp#L112)
+Source: [`include/lo6rs/stream/fields.hpp:126`](../../include/lo6rs/stream/fields.hpp#L126)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_length_field_1a04dd52a70a06294e79089bf882c9a6c9"></a>
 
@@ -33,7 +33,7 @@ Source: [`include/lo6rs/stream/fields.hpp:112`](../../include/lo6rs/stream/field
 CStreamBoundary lo6rs::serialization::stream_detail::CLengthField::boundaryContract() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:118`](../../include/lo6rs/stream/fields.hpp#L118)
+Source: [`include/lo6rs/stream/fields.hpp:132`](../../include/lo6rs/stream/fields.hpp#L132)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_length_field_1a3e6651c5dc87b058d638c33410db8ca3"></a>
 
@@ -43,7 +43,7 @@ Source: [`include/lo6rs/stream/fields.hpp:118`](../../include/lo6rs/stream/field
 StreamRepresentation lo6rs::serialization::stream_detail::CLengthField::representation() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:121`](../../include/lo6rs/stream/fields.hpp#L121)
+Source: [`include/lo6rs/stream/fields.hpp:135`](../../include/lo6rs/stream/fields.hpp#L135)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_length_field_1a5bcc530e37982131e55901275553dfbd"></a>
 
@@ -53,7 +53,7 @@ Source: [`include/lo6rs/stream/fields.hpp:121`](../../include/lo6rs/stream/field
 StreamFieldSkipping lo6rs::serialization::stream_detail::CLengthField::skipping() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:124`](../../include/lo6rs/stream/fields.hpp#L124)
+Source: [`include/lo6rs/stream/fields.hpp:138`](../../include/lo6rs/stream/fields.hpp#L138)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_length_field_1a3b30584f58eaf95e79f400f4e579716f"></a>
 
@@ -63,7 +63,7 @@ Source: [`include/lo6rs/stream/fields.hpp:124`](../../include/lo6rs/stream/field
 void lo6rs::serialization::stream_detail::CLengthField::write(std::ostream &out, const CContext &c, const std::function< void(std::ostream &)> &value) const override
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:127`](../../include/lo6rs/stream/fields.hpp#L127)
+Source: [`include/lo6rs/stream/fields.hpp:141`](../../include/lo6rs/stream/fields.hpp#L141)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_length_field_1aada82bda7b2ef121015b40d1bd959e32"></a>
 
@@ -73,7 +73,7 @@ Source: [`include/lo6rs/stream/fields.hpp:127`](../../include/lo6rs/stream/field
 void lo6rs::serialization::stream_detail::CLengthField::read(std::istream &in, const CContext &c, const std::function< void(std::istream &)> &value) const override
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:133`](../../include/lo6rs/stream/fields.hpp#L133)
+Source: [`include/lo6rs/stream/fields.hpp:147`](../../include/lo6rs/stream/fields.hpp#L147)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_length_field_1a4ca73d69637b1b8af1f7437d342554bb"></a>
 
@@ -83,4 +83,4 @@ Source: [`include/lo6rs/stream/fields.hpp:133`](../../include/lo6rs/stream/field
 void lo6rs::serialization::stream_detail::CLengthField::skip(std::istream &in, const CContext &c) const override
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:137`](../../include/lo6rs/stream/fields.hpp#L137)
+Source: [`include/lo6rs/stream/fields.hpp:151`](../../include/lo6rs/stream/fields.hpp#L151)

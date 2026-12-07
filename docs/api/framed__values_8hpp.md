@@ -8,12 +8,13 @@ Kind: file
 
 Source: [`include/lo6rs/stream/framed_values.hpp`](../../include/lo6rs/stream/framed_values.hpp)
 
-Composition of payload framing with string and integer codecs.
+Composition of payload framing with string, integer and index codecs.
 
 ## Related declarations
 
 - Class: [`lo6rs::serialization::stream_detail::CFramedString`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_framed_string.md)
 - Class: [`lo6rs::serialization::stream_detail::CFramedInteger`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_framed_integer.md)
+- Class: [`lo6rs::serialization::stream_detail::CFramedIndex`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_framed_index.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
 - Namespace: [`lo6rs::serialization::stream_detail`](namespacelo6rs_1_1serialization_1_1stream__detail.md)

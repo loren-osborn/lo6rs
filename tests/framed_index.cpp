@@ -56,13 +56,14 @@ void composition() {
     check(collection_ptr->beginRead(count_input, context) == 5 && count_input.get() == '!',
           "collection count consumed following data");
 
-    for (const auto order : {StreamBitOrder::MOST_SIGNIFICANT_FIRST,
-                             StreamBitOrder::LEAST_SIGNIFICANT_FIRST}) {
+    for (const auto order :
+         {StreamBitOrder::MOST_SIGNIFICANT_FIRST, StreamBitOrder::LEAST_SIGNIFICANT_FIRST}) {
         const CBitLengthFrame frame(index_ptr, order, StreamPaddingBit::ZERO);
         std::ostringstream bits;
         frame.write(bits, context, 3, [](CBitWriter& writer) {
             check(writer.writeBits(6, 3, StreamValueBitOrder::MOST_SIGNIFICANT_FIRST) ==
-                      StreamBitError::NONE, "bit payload write");
+                      StreamBitError::NONE,
+                  "bit payload write");
         });
         const auto packed = order == StreamBitOrder::MOST_SIGNIFICANT_FIRST ? 0xc0 : 0x03;
         check(bits.str() == std::string("\"AAAAAw==\"") + static_cast<char>(packed),
@@ -71,7 +72,9 @@ void composition() {
         frame.read(bit_input, context, [](CBitReader& reader) {
             std::uint64_t value = 0;
             check(reader.readBits(value, 3, StreamValueBitOrder::MOST_SIGNIFICANT_FIRST) ==
-                      StreamBitError::NONE && value == 6, "bit payload read");
+                          StreamBitError::NONE &&
+                      value == 6,
+                  "bit payload read");
         });
         check(bit_input.get() == '!', "bit frame consumed following data");
     }
@@ -99,7 +102,9 @@ public:
         return {StreamBoundaryKind::FIXED_BITS, std::nullopt, 5};
     }
     void write(std::ostream&, std::size_t) const override {}
-    std::size_t read(std::istream&) const override { return 0; }
+    std::size_t read(std::istream&) const override {
+        return 0;
+    }
 };
 
 void errors() {

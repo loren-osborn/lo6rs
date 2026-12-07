@@ -42,18 +42,21 @@ void composition() {
     check(out.str() == "\"a,\",,b,n,0\"\"\"", "comma escape golden bytes");
     std::istringstream in(out.str() + "!");
     check(read(*frame_ptr, in, context) == source && read(*frame_ptr, in, context).empty() &&
-              in.get() == '!', "consecutive enclosures");
+              in.get() == '!',
+          "consecutive enclosures");
     std::istringstream skip_input(out.str() + "!");
     frame_ptr->skip(skip_input, context);
     frame_ptr->skip(skip_input, context);
     check(skip_input.get() == '!', "skip enclosure extent");
 
-    const auto asymmetric_ptr = delimited_field({'[', ']', '~', {{']', 'e'}, {'~', 't'}, {'[', 'o'}}});
+    const auto asymmetric_ptr =
+        delimited_field({'[', ']', '~', {{']', 'e'}, {'~', 't'}, {'[', 'o'}}});
     std::ostringstream asymmetric;
     write(*asymmetric_ptr, asymmetric, context, "[]~");
     check(asymmetric.str() == "[~o~e~t]", "custom delimiter replacement golden bytes");
     std::istringstream asymmetric_input(asymmetric.str() + "!");
-    check(read(*asymmetric_ptr, asymmetric_input, context) == "[]~" && asymmetric_input.get() == '!',
+    check(read(*asymmetric_ptr, asymmetric_input, context) == "[]~" &&
+              asymmetric_input.get() == '!',
           "asymmetric enclosure roundtrip");
 
     std::string all;
@@ -64,7 +67,8 @@ void composition() {
     std::istringstream binary_input(binary.str());
     check(read(*asymmetric_ptr, binary_input, context) == all, "all byte values roundtrip");
     check(asymmetric_ptr->payloadRepresentation(StreamRepresentation::BINARY_ONLY) ==
-              StreamRepresentation::BINARY_ONLY, "framing does not make binary text");
+              StreamRepresentation::BINARY_ONLY,
+          "framing does not make binary text");
 
     const auto index_ptr = framed_index(network_index32(), base64_field(asymmetric_ptr));
     std::ostringstream index;
@@ -78,23 +82,30 @@ void composition() {
     const auto end_ptr = delimited_field({std::nullopt, ';', ',', {}});
     std::ostringstream end;
     write(*end_ptr, end, context, ";,");
-    check(end.str() == ",;,,;" && end_ptr->boundaryContract().m_kind == StreamBoundaryKind::TERMINATOR,
+    check(end.str() == ",;,,;" &&
+              end_ptr->boundaryContract().m_kind == StreamBoundaryKind::TERMINATOR,
           "custom terminator golden bytes");
     std::istringstream end_input(end.str() + "!");
     check(read(*end_ptr, end_input, context) == ";," && end_input.get() == '!', "terminated read");
     const auto raw_ptr = delimited_field({std::nullopt, '\0', std::nullopt, {}});
-    check(raw_ptr->representation() == StreamRepresentation::BINARY_ONLY, "binary delimiter contract");
+    check(raw_ptr->representation() == StreamRepresentation::BINARY_ONLY,
+          "binary delimiter contract");
     const auto binary_escape_ptr = delimited_field({'[', ']', '~', {{'a', '\0'}}});
     check(binary_escape_ptr->representation() == StreamRepresentation::BINARY_ONLY,
           "binary replacement contract");
 }
 void errors() {
     rejects([] { (void)delimited_field({'[', ']', ']', {}}); }, "escape equals terminator");
-    rejects([] { (void)delimited_field({'[', ']', std::nullopt, {{'a', 'b'}}}); }, "table without escape");
-    rejects([] { (void)delimited_field({'[', ']', '~', {{'a', 'b'}, {'a', 'c'}}}); }, "duplicate source");
-    rejects([] { (void)delimited_field({'[', ']', '~', {{'a', 'b'}, {'c', 'b'}}}); }, "duplicate code");
-    rejects([] { (void)delimited_field({'[', ']', '~', {{'a', ']'}}}); }, "implicit close collision");
-    rejects([] { (void)delimited_field({'[', ']', '~', {{'a', '~'}}}); }, "implicit escape collision");
+    rejects([] { (void)delimited_field({'[', ']', std::nullopt, {{'a', 'b'}}}); },
+            "table without escape");
+    rejects([] { (void)delimited_field({'[', ']', '~', {{'a', 'b'}, {'a', 'c'}}}); },
+            "duplicate source");
+    rejects([] { (void)delimited_field({'[', ']', '~', {{'a', 'b'}, {'c', 'b'}}}); },
+            "duplicate code");
+    rejects([] { (void)delimited_field({'[', ']', '~', {{'a', ']'}}}); },
+            "implicit close collision");
+    rejects([] { (void)delimited_field({'[', ']', '~', {{'a', '~'}}}); },
+            "implicit escape collision");
     CContext context;
     const auto frame_ptr = delimited_field({'[', ']', '~', {}});
     for (const char* malformed_ptr : {"x]", " [x]", "[x", "[x~", "[~q]"}) {
@@ -134,7 +145,8 @@ void legacy() {
     const auto legacy_ptr = escaped_terminator_field('"', ',');
     std::ostringstream out;
     write(*legacy_ptr, out, context, "a\",b");
-    check(out.str() == "a,\",,b\"" && legacy_ptr->representation() == StreamRepresentation::BINARY_ONLY,
+    check(out.str() == "a,\",,b\"" &&
+              legacy_ptr->representation() == StreamRepresentation::BINARY_ONLY,
           "legacy terminator bytes and classification");
     std::istringstream in(out.str() + "!");
     check(read(*legacy_ptr, in, context) == "a\",b" && in.get() == '!', "legacy terminator read");

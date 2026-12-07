@@ -53,7 +53,9 @@ public:
             value = std::bit_cast<std::int64_t>(stream_detail::extend_signed(bits, m_width));
         return error;
     }
-    StreamBitError skip(CBitReader& reader) const noexcept { return m_unsigned.skip(reader); }
+    StreamBitError skip(CBitReader& reader) const noexcept {
+        return m_unsigned.skip(reader);
+    }
 };
 
 /// Octet significance order, independent of the host's byte order.
@@ -71,7 +73,8 @@ public:
     CFixedWidthInteger(unsigned bytes, StreamByteOrder order) : m_bytes(bytes), m_order(order) {
         if (!bytes || bytes > 8)
             throw CError("invalid fixed integer byte width");
-        if (order != StreamByteOrder::LITTLE_ENDIAN_ORDER && order != StreamByteOrder::BIG_ENDIAN_ORDER)
+        if (order != StreamByteOrder::LITTLE_ENDIAN_ORDER &&
+            order != StreamByteOrder::BIG_ENDIAN_ORDER)
             throw CError("invalid fixed integer byte order");
     }
     StreamRepresentation representation() const noexcept override {
@@ -96,7 +99,8 @@ public:
         const bool b_signed = shape.m_signedness == StreamSignedness::SIGNED_VALUE;
         std::uint64_t bits = 0;
         for (unsigned i = 0; i < m_bytes; ++i)
-            bits |= static_cast<std::uint64_t>(static_cast<unsigned char>(detail::get(in))) << shift(i);
+            bits |= static_cast<std::uint64_t>(static_cast<unsigned char>(detail::get(in)))
+                    << shift(i);
         if (b_signed)
             bits = extend_signed(bits, m_bytes * 8);
         if (!fits_width(bits, shape.m_bytes * 8, b_signed))
@@ -112,7 +116,8 @@ public:
  * Invalid values are rejected before publication; transport failures may leave
  * partial output or consumed input, as with existing stream codecs.
  */
-inline std::shared_ptr<const CStreamIntegerCodec> fixed_width_integer(unsigned bytes, StreamByteOrder order) {
+inline std::shared_ptr<const CStreamIntegerCodec> fixed_width_integer(unsigned bytes,
+                                                                      StreamByteOrder order) {
     return std::make_shared<stream_detail::CFixedWidthInteger>(bytes, order);
 }
 } // namespace lo6rs::serialization

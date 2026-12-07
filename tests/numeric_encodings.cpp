@@ -39,22 +39,27 @@ void signed_bits() {
                     std::array<std::byte, 9> bytes{};
                     for (const auto value : {min, std::int64_t{-1}, std::int64_t{0}, max}) {
                         CBitWriter writer(bytes, offset + width, packing);
-                        check(writer.writeBits(0, offset, HIGH) == OK && codec.write(writer, value) == OK,
+                        check(writer.writeBits(0, offset, HIGH) == OK &&
+                                  codec.write(writer, value) == OK,
                               "signed bit write");
                         CBitReader reader(bytes, offset + width, packing);
                         std::int64_t result = 9;
                         check(reader.skipBits(offset) == OK && codec.read(reader, result) == OK &&
-                                  result == value && reader.remaining() == 0, "signed bit roundtrip");
+                                  result == value && reader.remaining() == 0,
+                              "signed bit roundtrip");
                         CBitReader skipping(bytes, offset + width, packing);
                         check(skipping.skipBits(offset) == OK && codec.skip(skipping) == OK &&
-                                  skipping.remaining() == 0, "signed bit skip");
+                                  skipping.remaining() == 0,
+                              "signed bit skip");
                     }
                     if (width != 64) {
                         CBitWriter writer(bytes, offset + width, packing);
                         const auto original = bytes;
                         check(codec.write(writer, max + 1) == StreamBitError::VALUE_OUT_OF_RANGE &&
-                                  codec.write(writer, min - 1) == StreamBitError::VALUE_OUT_OF_RANGE &&
-                                  writer.position() == 0 && bytes == original, "signed overflow atomicity");
+                                  codec.write(writer, min - 1) ==
+                                      StreamBitError::VALUE_OUT_OF_RANGE &&
+                                  writer.position() == 0 && bytes == original,
+                              "signed overflow atomicity");
                     }
                 }
             }
@@ -67,10 +72,12 @@ void signed_bits() {
     CBitReader short_reader(bytes, 2, MSB);
     std::int64_t result = 99;
     check(codec.read(short_reader, result) == StreamBitError::OUT_OF_BOUNDS && result == 99 &&
-              short_reader.position() == 0, "failed signed read changed result");
+              short_reader.position() == 0,
+          "failed signed read changed result");
     rejects([] { (void)CBitSignedCodec(0, HIGH); }, "zero width accepted");
     rejects([] { (void)CBitSignedCodec(65, HIGH); }, "large width accepted");
-    rejects([] { (void)CBitSignedCodec(3, static_cast<StreamValueBitOrder>(-1)); }, "bad order accepted");
+    rejects([] { (void)CBitSignedCodec(3, static_cast<StreamValueBitOrder>(-1)); },
+            "bad order accepted");
 }
 void fixed_bytes() {
     for (unsigned width = 1; width <= 8; ++width) {
@@ -86,7 +93,8 @@ void fixed_bytes() {
                     codec_ptr->write(out, value, {8, sign});
                     check(out.str().size() == width, "physical extent");
                     std::istringstream in(out.str() + "!");
-                    check(codec_ptr->read(in, {8, sign}) == value && in.get() == '!', "byte roundtrip");
+                    check(codec_ptr->read(in, {8, sign}) == value && in.get() == '!',
+                          "byte roundtrip");
                 }
             }
             std::ostringstream out;
@@ -118,7 +126,8 @@ void fixed_bytes() {
     rejects([&] { (void)be_ptr->read(truncated, {4, UNSIGNED}); }, "truncated read");
     rejects([] { (void)fixed_width_integer(0, BE); }, "zero bytes accepted");
     rejects([] { (void)fixed_width_integer(9, BE); }, "large bytes accepted");
-    rejects([] { (void)fixed_width_integer(3, static_cast<StreamByteOrder>(-1)); }, "bad byte order");
+    rejects([] { (void)fixed_width_integer(3, static_cast<StreamByteOrder>(-1)); },
+            "bad byte order");
     const auto framed_ptr = framed_integer(be_ptr, base64_field(quoted_field()));
     std::ostringstream framed;
     framed_ptr->write(framed, 0x123456, {4, UNSIGNED});

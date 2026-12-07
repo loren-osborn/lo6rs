@@ -31,8 +31,8 @@ void base128() {
         for (const unsigned width : {1u, 2u, 4u, 8u}) {
             const auto mask = UINT64_MAX >> (64 - width * 8);
             for (const auto sign : {SIGNED, UNSIGNED}) {
-                for (const auto value : {UINT64_C(0), UINT64_C(1), mask >> 1,
-                                         (mask >> 1) + 1, mask}) {
+                for (const auto value :
+                     {UINT64_C(0), UINT64_C(1), mask >> 1, (mask >> 1) + 1, mask}) {
                     std::ostringstream out;
                     codec_ptr->write(out, value, {width, sign});
                     std::istringstream in(out.str() + "!");
@@ -68,17 +68,18 @@ void base128() {
         rejects([&] { codec_ptr->write(rejected, 256, {1, UNSIGNED}); }, "native overflow");
         rejects([&] { codec_ptr->write(rejected, 0, {3, SIGNED}); }, "invalid width");
         check(rejected.str().empty(), "failed write published data");
-        for (const auto& bytes : {std::string("\x80", 1), std::string("\x80\x00", 2),
-                                  std::string(10, '\xff') + "!"}) {
+        for (const auto& bytes :
+             {std::string("\x80", 1), std::string("\x80\x00", 2), std::string(10, '\xff') + "!"}) {
             std::istringstream in(bytes);
             rejects([&] { (void)codec_ptr->read(in, {8, UNSIGNED}); }, "malformed base128");
         }
         std::istringstream overflow(order == LE ? std::string("\x80\x02!", 3)
-                                               : std::string("\x82\x00!", 3));
+                                                : std::string("\x82\x00!", 3));
         rejects([&] { (void)codec_ptr->read(overflow, {1, UNSIGNED}); }, "read native overflow");
         check(overflow.get() == '!', "overflow read crossed maximum extent");
-        const auto excessive = order == LE ? std::string(9, '\x80') + "\x02!"
-                                           : std::string("\x82") + std::string(8, '\x80') + std::string("\x00!", 2);
+        const auto excessive =
+            order == LE ? std::string(9, '\x80') + "\x02!"
+                        : std::string("\x82") + std::string(8, '\x80') + std::string("\x00!", 2);
         std::istringstream wide_overflow(excessive);
         rejects([&] { (void)codec_ptr->read(wide_overflow, {8, UNSIGNED}); }, "64-bit overflow");
         check(wide_overflow.get() == '!', "64-bit overflow read crossed maximum extent");
@@ -88,8 +89,11 @@ void base128() {
         std::istringstream input(count.str() + "!");
         check(index_ptr->read(input) == UINT32_MAX && input.get() == '!', "index roundtrip");
         if constexpr (sizeof(std::size_t) > 4)
-            rejects([&] { index_ptr->write(rejected, static_cast<std::size_t>(UINT64_C(0x100000000))); },
-                    "index overflow");
+            rejects(
+                [&] {
+                    index_ptr->write(rejected, static_cast<std::size_t>(UINT64_C(0x100000000)));
+                },
+                "index overflow");
         check(rejected.str().empty(), "index overflow published data");
     }
     rejects([] { (void)base128_integer(static_cast<StreamByteOrder>(-1)); }, "invalid order");
@@ -101,8 +105,8 @@ void unicode_indices() {
         check(codec_ptr->representation() == StreamRepresentation::BINARY_ONLY &&
                   codec_ptr->boundaryContract().m_kind == StreamBoundaryKind::INTRINSIC,
               "Unicode index contract");
-        for (const std::size_t value : {0u, 127u, 128u, 0x7ffu, 0x800u, 0xd7ffu,
-                                       0xe000u, 0xffffu, 0x10000u, 0x10ffffu}) {
+        for (const std::size_t value :
+             {0u, 127u, 128u, 0x7ffu, 0x800u, 0xd7ffu, 0xe000u, 0xffffu, 0x10000u, 0x10ffffu}) {
             std::ostringstream out;
             codec_ptr->write(out, value);
             std::istringstream in(out.str() + "!");
@@ -128,7 +132,8 @@ void unicode_indices() {
         std::istringstream in(bytes);
         rejects([&] { (void)codec_ptr->read(in); }, "invalid UTF-8 index");
     }
-    const auto string_ptr = length_prefixed_string(framed_index(codec_ptr, base64_field(quoted_field())));
+    const auto string_ptr =
+        length_prefixed_string(framed_index(codec_ptr, base64_field(quoted_field())));
     const CContext context;
     std::ostringstream out;
     string_ptr->write(out, "Hello", context, {});

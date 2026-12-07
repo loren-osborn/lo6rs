@@ -19,6 +19,7 @@ Implementations declare their external section dependencies and must honor the s
 - Derived class: [`lo6rs::serialization::stream_detail::CPooledString`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_pooled_string.md)
 - Derived class: [`lo6rs::serialization::stream_detail::CQuotedString`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_quoted_string.md)
 - Derived class: [`lo6rs::serialization::stream_detail::CTerminatedString`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_terminated_string.md)
+- Derived class: [`lo6rs::serialization::stream_detail::CUnicodeLengthString`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_unicode_length_string.md)
 
 ## Members
 
