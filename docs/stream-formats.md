@@ -590,6 +590,34 @@ appropriate guarantees and budgets. Buffering is bounded, not streaming in
 constant memory; large sections may require a later streaming adapter.
 
 
+### Framed indices and counts
+
+`framed_index(inner, frame, maximum_encoded_bytes = 4096)` composes an
+independently delimited nonnegative index codec with a skippable scalar
+payload frame. The inner codec retains its range and numerical representation;
+the frame supplies its exposed boundary and representation capability. Both
+must have independent byte-stream scalar boundaries. The budget bounds the
+frame payload (including transformation expansion as appropriate), excluding
+framing metadata. This uses the existing checked continuation and frame
+validation contracts; it does not add implicit rollback of the destination.
+
+For example, a string whose byte length is encoded as a 32-bit big-endian
+integer, transformed to Base64 and enclosed in double quotes:
+
+```cpp
+const auto length_ptr = framed_index(network_index32(), base64_field(quoted_field()));
+const auto string_ptr = length_prefixed_string(length_ptr);
+```
+
+Encoding `Hello` yields `"AAAABQ=="Hello`. The index itself is text-compatible;
+the length-prefixed string is still binary-only because its raw payload may
+contain arbitrary bytes. The same index can encode a collection count or a
+`CBitLengthFrame` meaningful bit count, and may itself be nested in another
+frame. The bit packing direction remains independently selected by the bit
+frame. No default profile changes or new reflected recursive parameters are
+introduced by this adapter.
+
+
 This executable documentation example uses one frame for strings, integers,
 and skipping a value without knowing its semantic type.
 

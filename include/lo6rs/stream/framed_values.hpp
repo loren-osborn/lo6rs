@@ -1,5 +1,5 @@
 /** @file
- * @brief Composition of payload framing with string and integer codecs.
+ * @brief Composition of payload framing with string, integer and index codecs.
  */
 #pragma once
 #include <lo6rs/stream/fields.hpp>
@@ -90,6 +90,43 @@ public:
         return result;
     }
 };
+class CFramedIndex final : public CStreamIndexCodec {
+    std::shared_ptr<const CStreamIndexCodec> m_pInner;
+    std::shared_ptr<const CStreamFieldCodec> m_pFrame;
+    std::size_t m_maximum;
+    CContext context() const {
+        CContext c;
+        c.m_maxGraphBytes = m_maximum;
+        return c;
+    }
+
+public:
+    CFramedIndex(std::shared_ptr<const CStreamIndexCodec> inner_ptr,
+                 std::shared_ptr<const CStreamFieldCodec> frame_ptr, std::size_t maximum)
+        : m_pInner(std::move(inner_ptr)), m_pFrame(std::move(frame_ptr)), m_maximum(maximum) {
+        require_payload_frame(m_pFrame);
+        if (!m_pInner || !m_maximum)
+            throw CError("invalid framed index configuration");
+        require_stream_index_boundary(m_pInner->boundaryContract());
+        require_stream_index_boundary(m_pFrame->boundaryContract());
+    }
+    StreamRepresentation representation() const noexcept override {
+        return m_pFrame->payloadRepresentation(m_pInner->representation());
+    }
+    CStreamBoundary boundaryContract() const noexcept override {
+        return m_pFrame->boundaryContract();
+    }
+    void write(std::ostream& out, std::size_t value) const override {
+        write_framed_value(*m_pFrame, out, context(),
+                           [&](std::ostream& payload) { m_pInner->write(payload, value); });
+    }
+    std::size_t read(std::istream& in) const override {
+        std::size_t result = 0;
+        read_framed_value(*m_pFrame, in, context(),
+                          [&](std::istream& payload) { result = m_pInner->read(payload); });
+        return result;
+    }
+};
 } // namespace stream_detail
 inline std::shared_ptr<const CStreamStringCodec>
 framed_string(std::shared_ptr<const CStreamFieldCodec> frame_ptr) {
@@ -100,6 +137,20 @@ framed_integer(std::shared_ptr<const CStreamIntegerCodec> inner_ptr,
                std::shared_ptr<const CStreamFieldCodec> frame_ptr,
                std::size_t maximum_encoded_bytes = 4096) {
     return std::make_shared<stream_detail::CFramedInteger>(
+        std::move(inner_ptr), std::move(frame_ptr), maximum_encoded_bytes);
+}
+/** Frame an independently encoded nonnegative index or count.
+ * The inner codec retains its numerical range. The outer frame supplies the
+ * boundary and determines whether the result is text-compatible. Both must
+ * declare independent byte-stream scalar boundaries. The configured budget
+ * is passed to the frame as its payload byte limit, excluding framing metadata;
+ * transforming frames account for their encoded payload expansion.
+ */
+inline std::shared_ptr<const CStreamIndexCodec>
+framed_index(std::shared_ptr<const CStreamIndexCodec> inner_ptr,
+             std::shared_ptr<const CStreamFieldCodec> frame_ptr,
+             std::size_t maximum_encoded_bytes = 4096) {
+    return std::make_shared<stream_detail::CFramedIndex>(
         std::move(inner_ptr), std::move(frame_ptr), maximum_encoded_bytes);
 }
 } // namespace lo6rs::serialization

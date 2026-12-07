@@ -3054,3 +3054,22 @@ Existing default wire representations are unchanged; compiled document bit
 execution remains outstanding. Pinned formatting, fresh Doxygen, full C++
 matrix and external CI remain unverified; regenerate and stage API reference
 pages before external CI.
+
+### Composable framed indices (2026-12-07)
+
+Starting from `024534a`, add `framed_index()` with independent numeric
+encoding, scalar framing and bounded transformation. The owner confirms the
+prior external CI baseline `7d9ebdc` passed every job, and explicitly requires
+both physical bit-packing directions. Existing cursor tests cover both packing
+and value significance orders at every bit offset and width. Red step: the
+new test failed compilation on the missing factory. Strict Clang 17 Debug
+CMake/CTest rebuilt and passed six focused suites (framed index, bit cursor,
+bit component, bit frame, Base64 and field continuation). A duplicate generated
+header probe path was corrected before successful configuration. The independent
+header probe compiled; strict GCC 14.2 optimized and Clang ASan/UBSan direct
+builds passed the new suite. Tests cover the quoted Base64 big-endian length,
+collection counts, nested frames, both bit-packing directions with a composed
+bit count, invalid boundaries, malformed input, overflow and byte budgets.
+Both committed reference snapshot checks passed without regeneration. No
+changes to default formats or native bindings; full CI, pinned formatting,
+fresh Doxygen and reflected recursive configuration remain outstanding.

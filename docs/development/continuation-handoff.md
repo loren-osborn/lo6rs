@@ -2,14 +2,13 @@
 
 Continue LO6RS (The List Oriented Rich Resource Reflection Retention Revision
 and Reconstruction System for C++). Use the newest owner-supplied Git bundle
-as authoritative; otherwise use `lo6rs-bit-frames-main.gitbundle`. Verify the
+as authoritative; otherwise use `lo6rs-framed-index-main.gitbundle`. Verify the
 complete bundle, clone `main`, establish exact HEAD and preserve `old_main`
 and all owner commits. Do not replace the bundle with a GitHub snapshot. If
 new CI logs are supplied, restore the strict baseline before implementing
 features. The last available starting repair checkpoint was `7d9ebdc`; the
-owner reports CI success apart from an Apple ARM runner capacity cancellation
-being rerun. That rerun and any newer owner formatting commits are unverified
-in this checkpoint. Do not confuse local testing with external qualification.
+owner confirms all external CI jobs passed for `7d9ebdc`. Later
+serialization checkpoints are not externally qualified. Do not confuse local testing with external qualification.
 
 ## Working procedure
 
@@ -115,13 +114,22 @@ suites; strict GCC 14.2 and Clang ASan/UBSan passed the new frame suite. Full
 CI and pinned formatting/Doxygen remain unverified; regenerate and stage API
 pages. Existing default formats remain unchanged.
 
-Next: implement general framed index/count composition so independently
-encoded lengths and dictionary references can reuse the same adapters (the
-quoted Base64 big-endian string-length stress test). Then parameterize escaping
-and general integer/character codecs, and continue bit-aware integration as
-required by concrete layouts. Do not assume a buffered frame is a fully
-integrated bitwise document format. Incrementally extend recursive reflected
-parameters, information dependency contracts, dictionaries, resource maps,
-multi-destination I/O, default schemas and negotiated/replayable Wire. See
-the governing design for the detailed sequence. Package each completed
-increment before starting another.
+The next increment adds `framed_index()` in `stream/framed_values.hpp`,
+with an independently delimited inner index and skippable outer scalar
+frame, bounded staging through the existing continuation helpers, and
+preservation of the inner numerical range and composed representation.
+The stress-test string is `"AAAABQ=="Hello`; nested indices, collection
+counts, and bit-length frames in both physical packing directions also
+roundtrip. The owner explicitly confirmed both bit-packing directions are
+required; keep them independent of integer significance order, with golden
+bytes and exhaustive offset/width tests. No default format changes or
+recursive reflected configuration yet. See verification history for scope.
+
+Next: parameterize escaping and character encodings, then generalize
+integer widths/order and continue bit-aware integration as required by
+concrete layouts. Do not assume a buffered frame is a fully integrated
+bitwise document format. Incrementally extend recursive reflected parameters,
+information dependency contracts, dictionaries, resource maps, multi-destination
+I/O, default schemas and negotiated/replayable Wire. See the governing design
+for the detailed sequence. Package each completed increment before starting
+another.
