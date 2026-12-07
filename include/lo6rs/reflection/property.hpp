@@ -23,8 +23,9 @@ protected:
  * Address access borrows live native storage; assign/restore respect a managed
  * setter when supplied, rather than bypassing retention or application checks.
  */
-class CProperty {
+class CProperty : public CObject {
     friend class CClassInfo;
+    friend struct detail::CSelfReflectionBuilder;
     MetadataValues m_metadata;
     CName m_name;
     TypePtr m_pType;
@@ -34,7 +35,7 @@ class CProperty {
     std::function<void(CObject&, const memory::any&)> m_setter;
     bool m_bRuntime = false;
     CProperty(CName name, TypePtr type_ptr, PropertyPresentation presentation)
-        : m_name(std::move(name)), m_pType(std::move(type_ptr)), m_presentation(presentation),
+        : CObject(ReflectionAccess::DEFINITION), m_name(std::move(name)), m_pType(std::move(type_ptr)), m_presentation(presentation),
           m_bRuntime(true) {
         m_name.validate();
         if (!detail::valid_owned_value_layout(m_pType))
@@ -45,13 +46,35 @@ class CProperty {
             throw std::invalid_argument("invalid property presentation");
         m_pType->validateBoxed(m_pType->defaultValue());
     }
+    struct CReadOnlyTag {};
+    CProperty(CName name, TypePtr type_ptr, CReadOnlyTag)
+        : CObject(ReflectionAccess::DEFINITION), m_name(std::move(name)), m_pType(std::move(type_ptr)),
+          m_presentation(PropertyPresentation::NON_EDITABLE) {
+        m_name.validate();
+        if (!m_pType)
+            throw std::invalid_argument("null type descriptor");
+    }
 
 public:
+    static const CClassInfo& staticClassInfo() { return detail::descriptor_class<CProperty>(); }
+    const CClassInfo& classInfo() const override { return staticClassInfo(); }
+    /// An actual stable const subobject, not a computed temporary or writable member.
+    template <class C, class T, class Getter>
+        requires std::derived_from<C, CObject> &&
+                 std::same_as<std::invoke_result_t<Getter, const C&>, const T&>
+    static CProperty readOnlyMember(CName name, TypedType<T> type_ptr, Getter getter) {
+        CProperty result(std::move(name), std::move(type_ptr), CReadOnlyTag{});
+        result.m_constAddress = [getter = std::move(getter)](const CObject& object) -> const void* {
+            return std::addressof(std::invoke(getter, dynamic_cast<const C&>(object)));
+        };
+        return result;
+    }
+    bool readOnly() const noexcept { return !m_bRuntime && !m_mutable; }
     template <class C, class T>
         requires std::derived_from<C, CObject> && (!std::is_const_v<T>)
     CProperty(CName name, T C::* member_ptr, TypedType<T> type,
               PropertyPresentation presentation = PropertyPresentation::NORMAL)
-        : m_name(std::move(name)), m_pType(std::move(type)), m_presentation(presentation),
+        : CObject(ReflectionAccess::DEFINITION), m_name(std::move(name)), m_pType(std::move(type)), m_presentation(presentation),
           m_mutable([member_ptr](CObject& obj) -> void* {
               return std::addressof(dynamic_cast<C&>(obj).*member_ptr);
           }),
@@ -111,6 +134,8 @@ public:
         return m_pType;
     }
     void* address(CObject& obj) const {
+        if (readOnly())
+            throw std::invalid_argument("read-only reflected property");
         if (!m_bRuntime)
             return m_mutable(obj);
         auto* storage_ptr = dynamic_cast<detail::CRuntimePropertyAccess*>(&obj);

@@ -593,3 +593,16 @@ whole-snapshot assignment and permissive Text/Binary recovery/edit/save/reload.
 The Binary case also checks exact `UINT64_MAX` wire replay and frozen-range rejection.
 The existing recovery, contextual override, runtime value, editor and
 localization suites exercise the integrated storage path.
+
+
+### Live descriptor self-reflection
+
+`lo6rs_self_reflection_tests` tests direct CObject ancestry, the self-referential
+class metaclass, exact numeric class identity, checked casts, full-width numeric
+bounds/defaults, live class/property/type identity, read-only native/editor/script
+access and ILCPL upcasts, explicit concrete descriptor registration and failure
+rollback, local definition lifetime, and rejection of ordinary object I/O into
+live metadata. `lo6rs_reflection_value_only_tests` still links no metadata
+provider, and tests that value construction does not implicitly bootstrap the
+metaclasses. The independent-header guards now distinguish the lightweight
+CObject base from complete CClassInfo/registry. See [self-reflection](self-reflection.md).

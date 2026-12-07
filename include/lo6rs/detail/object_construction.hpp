@@ -13,6 +13,8 @@ using ParameterFactory = std::unique_ptr<CObject> (*)(std::istream&, const CClas
 inline std::unique_ptr<CObject> construct_document_object(std::istream& in, const CClassInfo& cls,
                                                           ParameterFactory factory_ptr,
                                                           const CContext& c) {
+    if (cls.inspectionOnly())
+        throw CError("live metadata definitions cannot be reconstructed");
     auto object_ptr = factory_ptr ? factory_ptr(in, cls, c) : cls.create();
     if (!in || (factory_ptr && (!object_ptr || &object_ptr->classInfo() != &cls)))
         throw CError("invalid document construction result or parameters");

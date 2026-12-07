@@ -112,3 +112,10 @@ not an authoritative descriptor or a fabricated default. The ordinary
 `metadata::CSnapshot(recovered_object)` projects a population's evidence and
 missing-key diagnostics, including typed attribute copies and original source
 bytes on read-only snapshot nodes.
+
+
+For live inspection of the authoritative `CClassInfo`, `CProperty` and `CType`
+objects, see [self-reflection](self-reflection.md). Initializing the internal
+metaclasses uses the existing linked provider but does not impose consumer
+metadata requirements on the internal classes. The provider's own typed
+attribute values and persistence policy remain separate contracts.

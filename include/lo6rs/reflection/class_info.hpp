@@ -45,8 +45,9 @@ inline void register_class(CClassInfo&, bool internal_bool = false);
  * Build before publication; inherited descriptors remain owned by their
  * declaring classes. Factories and metadata are executable-local bindings.
  */
-class CClassInfo : public memory::CAllocated {
+class CClassInfo : public CObject {
     friend void detail::register_class(CClassInfo&, bool);
+    friend struct detail::CSelfReflectionBuilder;
     friend class serialization::CAssetContext;
     // Context-local class descriptors are retained by their instances and
     // by their derived descriptors. The factory itself must not form a cycle.
@@ -57,6 +58,7 @@ class CClassInfo : public memory::CAllocated {
     MetadataValues m_metadata;
     bool m_bPublished = false;
     bool m_bRecoveryOnly = false;
+    bool m_bInspectionOnly = false;
     void validatePropertyMetadata(bool require_keys_bool) {
         for (auto& property : m_properties)
             validate_metadata(property.m_metadata, MetadataTarget::PROPERTY,
@@ -101,6 +103,8 @@ protected:
     void addRuntimeProperty(CName name, TypedType<T> type,
                             PropertyPresentation presentation = PropertyPresentation::NORMAL) {
         requireUnpublished();
+        if (m_bInspectionOnly)
+            throw std::logic_error("inspection-only class cannot have writable properties");
         static_assert(
             serialization::FullySerializable<T>,
             "serializable property must implement both directions of every configured format");
@@ -123,7 +127,7 @@ protected:
 
 public:
     CClassInfo(CName name, const CClassInfo* parent_ptr)
-        : m_name(std::move(name)), m_pParent(parent_ptr) {
+        : CObject(ReflectionAccess::DEFINITION), m_name(std::move(name)), m_pParent(parent_ptr) {
         m_name.validate();
     }
     // Descriptor identity is its address. The registry, inherited layouts and
@@ -132,7 +136,19 @@ public:
     CClassInfo& operator=(const CClassInfo&) = delete;
     CClassInfo(CClassInfo&&) = delete;
     CClassInfo& operator=(CClassInfo&&) = delete;
-    virtual ~CClassInfo() = default;
+    ~CClassInfo() override = default;
+    static const CClassInfo& staticClassInfo() { return detail::descriptor_class<CClassInfo>(); }
+    const CClassInfo& classInfo() const override { return staticClassInfo(); }
+    void markInspectionOnly() {
+        requireUnpublished();
+        if (m_factory || std::any_of(m_properties.begin(), m_properties.end(),
+                                    [](const auto& property) { return !property.readOnly(); }) ||
+            std::any_of(m_methods.begin(), m_methods.end(),
+                        [](const auto& method) { return !method.isConst(); }))
+            throw std::logic_error("inspection-only class cannot have writable bindings");
+        m_bInspectionOnly = true;
+    }
+    bool inspectionOnly() const noexcept { return m_bInspectionOnly; }
     std::shared_ptr<const CClassInfo> contextOwner() const noexcept { return m_pLocalOwner.lock(); }
     bool nativeDefinition() const noexcept { return m_pNativeObjectType != nullptr; }
     bool isPublished() const noexcept {
@@ -199,6 +215,8 @@ public:
     }
     template <class C> void setFactory() {
         requireUnpublished();
+        if (m_bInspectionOnly)
+            throw std::logic_error("inspection-only class cannot have a factory");
         if constexpr (std::derived_from<C, CObject>)
             setNativeObjectType<C>();
         if constexpr (std::derived_from<C, CObject> && std::default_initializable<C> &&
@@ -224,7 +242,7 @@ public:
         return m_bRecoveryOnly;
     }
     bool constructible() const noexcept {
-        return bool(m_factory) && !m_bRecoveryOnly;
+        return bool(m_factory) && !m_bRecoveryOnly && !m_bInspectionOnly;
     }
     std::unique_ptr<CObject> create() const {
         if (!constructible())
@@ -238,6 +256,8 @@ public:
     // Independent reconstruction factories must satisfy the same descriptor
     // and runtime bridge contract as registered runtime factories.
     void validateFactoryResult(CObject& object) const {
+        if (m_bInspectionOnly)
+            throw std::logic_error("inspection-only class cannot be reconstructed");
         if (&object.classInfo() != this)
             throw std::logic_error("factory returned an incompatible object");
         validateRuntimeInstance(object);
@@ -357,6 +377,8 @@ public:
 
 private:
     void addMethodDescriptor(CMethod method) {
+        if (m_bInspectionOnly && !method.isConst())
+            throw std::logic_error("inspection-only class requires const methods");
         for (const auto& existing : m_methods) {
             if (existing.name().m_programmatic != method.name().m_programmatic)
                 continue;
@@ -422,10 +444,26 @@ public:
         validateProfile(profile);
         m_profiles.push_back(std::move(profile));
     }
+    /// Read-only members belong to inspection-only metaclasses. Ordinary
+    /// serializable classes retain their existing read/write field contract.
+    template <class C, class T, class Getter>
+    void addReadOnlyProperty(CName name, TypedType<T> type_ptr, Getter getter) {
+        requireUnpublished();
+        if (!m_bInspectionOnly)
+            throw std::logic_error("read-only member requires an inspection-only class");
+        for (auto property_ptr : properties())
+            if (property_ptr->name().m_programmatic == name.m_programmatic ||
+                property_ptr->name().m_human == name.m_human)
+                throw std::invalid_argument("duplicate property name");
+        m_properties.push_back(CProperty::readOnlyMember<C, T>(std::move(name), std::move(type_ptr),
+                                                               std::move(getter)));
+    }
     template <class C, class T>
     void addProperty(CName n, T C::* member_ptr, TypedType<T> type,
                      PropertyPresentation presentation = PropertyPresentation::NORMAL) {
         requireUnpublished();
+        if (m_bInspectionOnly)
+            throw std::logic_error("inspection-only class cannot have writable properties");
         static_assert(
             serialization::FullySerializable<T>,
             "serializable property must implement both directions of every configured format");
@@ -449,6 +487,8 @@ public:
     void addManagedProperty(CName n, T C::* member_ptr, TypedType<T> type, Setter setter,
                             PropertyPresentation presentation = PropertyPresentation::NORMAL) {
         requireUnpublished();
+        if (m_bInspectionOnly)
+            throw std::logic_error("inspection-only class cannot have writable properties");
         static_assert(
             serialization::FullySerializable<T>,
             "serializable property must implement both directions of every configured format");

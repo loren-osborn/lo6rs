@@ -376,7 +376,7 @@ redesign. The remaining semantic and physical-representation boundaries are:
   undocumented layout.
 - Unknown logical classes remain compatible native placeholders with retained
   contextual evidence, not automatically generated executable native classes.
-  Class-wide semantic type replacement, self-reflection and independent
+  Class-wide semantic type replacement and independent
   durable serialization of context definitions belong to the upcoming CType
   and serialization-component work. Supported scalar objects already
   round-trip into a fresh permissive environment without the original
@@ -400,7 +400,9 @@ separate work. See [semantic types](semantic-types.md#discriminated-variants).
 
 Use the existing context architecture as the basis of the remaining CType work;
 expand format recovery according to real acceptance fixtures rather than
-creating a new standalone schema wire format ahead of self-reflection.
+creating a new standalone schema wire format ahead of complete schema semantics.
+The [live self-reflection foundation](self-reflection.md) now exposes the
+actual context-owned descriptors while keeping them read-only to ordinary I/O.
 
 ## Verification
 

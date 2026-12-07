@@ -1,0 +1,181 @@
+# Live descriptor self-reflection
+
+LO6RS's authoritative `CClassInfo`, `CProperty` and `CType` objects now derive
+from `CObject`. They are not copies of the older `metadata::CSnapshot` nodes.
+The same descriptor identities used by native reflection, contextual class
+construction and serialization can be inspected using ordinary object views,
+reflected properties, and reflected methods.
+
+This is the first milestone of self-reflection: live identity and read-only
+inspection. It is not yet a persistent schema format or a mechanism for
+changing compiled object layouts.
+
+## Bootstrap
+
+```cpp
+#include <lo6rs/lo6rs.hpp>
+#include <lo6rs/self_reflection.hpp>
+
+// During single-threaded application initialization, before creating views:
+lo6rs::initialize_self_reflection();
+```
+
+The opt-in header and explicit initialization preserve the existing header-only
+and value-only consumer contract. Merely creating a native CType or
+`CRuntimeValue` does not register any classes or require an application metadata
+provider. Before initialization, attempting to ask a descriptor for its
+metaclass raises `std::logic_error`. Native value operations remain available.
+Applications that opt in must supply the usual linked metadata and allocation
+providers. Internal metaclasses do not require application-specific metadata
+attributes. Repeated successful initialization is idempotent. Call bootstrap
+before publishing descriptor views to editors or scripts, not while parsing a
+document. As with ordinary class startup registration, a bootstrap failure is
+an application configuration error; previously published classes remain
+published. Reserve the `lo6rs::` metaclass names for the library.
+
+The `CClassInfo` metaclass is itself a `CClassInfo`: its `classInfo()` returns
+that same singleton. `CProperty` and `CType` likewise have permanent
+metaclasses whose parent is the ordinary `CObject` class definition. The
+concrete numeric metaclasses derive reflectively from `CType`.
+
+The registry's normal name and publication checks remain in force. The
+metaclasses become additional global registry entries when initialized; this
+does not globally publish any context-local application definitions. Registry
+positions are not persistent identifiers.
+
+## Traverse the actual definitions
+
+For an existing reflected application object:
+
+```cpp
+using namespace lo6rs;
+const CClassInfo& definition = object.classInfo();
+const CProperty& declaration = definition.property("health");
+const CType& semantic_type = declaration.type();
+
+CObjectView view(declaration);
+auto field = reflected_property(view, "type");
+auto type_owner = memory::any_cast<TypePtr>(field.boxed());
+// type_owner.get() == &semantic_type
+```
+
+Class-definition inspection exposes `programmatic`, `human`, `parent`, and
+`published` properties and the const methods `properties`, `constructible`, and
+`nativeDefinition`. The `properties` method returns the actual inherited and
+own property addresses in the existing reflection order. Property-definition
+inspection exposes `programmatic`, `human`, `type`, `runtime`, and
+`presentation`. The `type` member contains the original shared semantic
+descriptor, not a newly constructed equivalent object. Actual class and
+property names are ordinary nonlocalized wire identifiers.
+
+The generic CType metaclass exposes const methods for `kind`, `semanticKind`,
+`size`, `alignment`, `nullable`, `elementType`, `keyType`, `mappedType`,
+`alternativeCount`, `alternativeType`, `supportsOwnedValue`, and the existing
+native-only `numericBounds` view. Computed values use ordinary reflected
+methods rather than fabricated member addresses or cached copies of metadata.
+The standard fixed-width integer and float/double concrete metaclasses also
+expose `minimum`, `maximum` and `initialValue` with their actual native result
+types. In particular, a uint64 maximum is not rounded through a double or a
+platform-dependent long double. The script number conversion still applies its
+existing exact-representability checks; C++ inspection can retrieve full-width
+values.
+
+## Concrete descriptor identity and checked casts
+
+The existing `CCapabilityType<Derived, Base>` compile-time bridge now supports
+one explicitly registered metaclass accessor per concrete descriptor class.
+It does not search a list, perform a hash lookup, or use `dynamic_cast` to
+select the descriptor's reflected class. An unregistered concrete descriptor
+truthfully reports its base CType identity; its exact generated static accessor
+rejects absent registration. Only registered concrete identities authorize a
+checked downcast:
+
+```cpp
+using Integer = lo6rs::CIntegerType<std::int32_t>;
+if (auto integer_ptr = lo6rs::descriptor_cast<Integer>(&semantic_type)) {
+    auto minimum = integer_ptr->minimum();
+    auto maximum = integer_ptr->maximum();
+    // ... inspect exact bounds ...
+}
+```
+
+The helper is available for CRTP descriptors satisfying
+`SelfReflectableDescriptor`. It returns null for a null source, an unregistered
+target, or an incompatible reflected class. The metadata test followed by a
+`static_cast` relies on the same trusted native class-identity contract as
+other LO6RS classes. It does not qualify the entire library as RTTI-free.
+Do not downcast a custom class based on an inherited generic static accessor.
+
+The bootstrap registers the standard 8/16/32/64-bit signed and unsigned
+integer aliases, plus float and double. For other concrete CRTP descriptor
+classes, explicitly choose a stable name and configure their read-only
+inspection interface:
+
+```cpp
+using Descriptor = lo6rs::CSequenceType<int>;
+const auto* meta_ptr = &lo6rs::register_type_descriptor_class<Descriptor>(
+    {"example::CIntSequenceType", "Example Integer Sequence Type"},
+    [](lo6rs::CClassInfo& info) {
+        info.addMethod({"component", "Component"}, &Descriptor::capElementType,
+                       lo6rs::object_pointer_type<const lo6rs::CType>());
+    });
+```
+
+Registration associates all instances of that exact native descriptor class
+with the published metaclass, including already interned descriptors. It does
+not change their semantic equality, native value layout, constraints, or
+wire encoding. Repeating the same registration name returns the original
+metaclass without rerunning its configuration callback. A different name,
+duplicate registry name, or failed configuration does not replace a published
+identity. Do not use compiler RTTI names as portable schema identifiers.
+
+## Ownership, mutation and serialization boundaries
+
+Definition objects are always read-only through `CObjectView`, even when a
+trusted C++ caller owns a nonconst builder. Existing builder APIs continue to
+allow explicit unpublished construction; published class mutation rules are
+unchanged. The new read-only property binding borrows a real stable const
+subobject, rejects mutable addresses and assignment/restore, and is limited to
+inspection-only classes. The built-in metaclasses have no instance factory.
+The ordinary object reader and writer reject live definition objects before
+body I/O. Do not deserialize untrusted data directly into published native
+metadata or persist native offsets, function pointers, factories or vtables.
+
+Class and property views are borrowed with the existing lifetime token. A
+context-owned class's instances keep its definition alive as before, and the
+class owns its property descriptors. Destroying the last owner expires
+borrowed metadata views. Copying the shared type pointer retains the actual
+CType. Borrowed child and parent pointers do not create ownership cycles.
+Property addresses are stable after publication, not while a builder's vector
+is still growing.
+
+Existing editor selection and reference navigation work on these same
+objects, with descriptor views forced read-only. Scripting can expose them
+with the existing `CSession::bind(const CObject&)`; as elsewhere, each
+returned object must have been explicitly exposed in that session. A property
+or method result does not silently grant access to a new object. ILCPL handles
+preserve constness and registered upcasts.
+
+`metadata::CSnapshot` remains available for point-in-time inspection and for
+metadata categories not yet covered by live metaclasses. This is not a
+migration to a second authoritative descriptor system.
+
+## Implementation and next milestones
+
+The lightweight `reflection/object_base.hpp` defines CObject identity before
+CType. Its optional dynamic-property bag has an erased clone/destruction
+contract, so copying an ordinary object still deeply copies that bag, and
+value-only headers do not import class registration or the format inventory.
+The higher-level `reflection/object.hpp` defines operations that require the
+complete property bag. `type_capabilities.hpp` alone remains reflection-free;
+headers requiring the complete CType necessarily now see the lightweight
+CObject base. This intentionally changes descriptor and CObject C++ object
+layouts, not persistent data representations. Rebuild C++ consumers.
+
+The remaining work is to reflect additional concrete descriptor families,
+method/parameter definitions, consumer-defined attributes, profile/override
+bindings and other semantic schema information; represent persistent schema
+definitions without executable-local bindings; and reconstruct validated
+context-local definitions from that representation. The four-alternative
+`CFallbackValue` is available for supplemental semantic data, but this
+milestone does not yet serialize it as a standalone schema document.

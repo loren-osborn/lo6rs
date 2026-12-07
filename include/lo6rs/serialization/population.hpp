@@ -81,7 +81,7 @@ class CUnknownPopulationBuilder {
                 collectValue(type, field.m_pProperty->address(object), c, depth, nodes, seen);
         }
         if (object.m_pDynamic)
-            for (auto& entry : object.m_pDynamic->m_entries)
+            for (auto& entry : static_cast<CDynamicPropertyBag&>(*object.m_pDynamic).m_entries)
                 collectValue(entry.m_value.type(), const_cast<void*>(entry.m_value.address()), c,
                              depth, nodes, seen);
     }

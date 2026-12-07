@@ -36,6 +36,6 @@ inline void CContext::allowPropertyOverride(const CClassInfo& cls, std::string_v
                                            TypePtr type_ptr) const {
     requireAssetRead();
     m_pAssetContext->requireMutable();
-    CAssetContext::allowOverride(*m_pAssetRead, cls, name, std::move(type_ptr));
+    CAssetContext::allowOverride(*m_assetReadState.m_pState, cls, name, std::move(type_ptr));
 }
 } // namespace lo6rs::serialization

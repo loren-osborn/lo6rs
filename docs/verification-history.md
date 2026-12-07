@@ -2623,3 +2623,43 @@ Python CI utilities reported 81 passes and two skips; public naming and style
 synchronization guards passed. Native MSVC, Apple Clang, optional SDK adapters
 and full external CI remain unqualified in this session. Pinned clang-format
 and Doxygen regeneration were not available; generated references are unchanged.
+
+## Live descriptor self-reflection foundation
+
+Recovered the completed fallback implementation at `07c70f2` on main.
+TDD red cases established the missing live descriptor ancestry/bootstrap,
+then the unsafe shared generic identity of distinct numeric descriptors.
+The new `self_reflection.hpp` opt-in initialization publishes the actual
+CClassInfo, CProperty and CType metaclasses, with a self-referential class
+metaclass and exact fixed-width numeric descriptor identities. Tests cover
+read-only live inspection, exact uint64 limits/defaults, metaclass-based
+checked downcasts, additional concrete descriptor registration and failure
+rollback, editor and explicitly exposed script navigation, const ILCPL
+handles, context-local descriptor lifetime, and rejected ordinary object I/O.
+The lightweight CObject base retains the value-only/no-metadata-provider
+contract. The aggregate CContext contract had been unintentionally lost in
+the earlier asset transaction change (the pre-existing aggregate assertions
+in context_contract and memory/context_binding failed); an opaque copyable
+transaction-state subobject restores aggregate construction without exposing
+its private state. The original assertions are retained.
+
+Final Clang Debug warnings-as-errors build: 84 selected CTest cases passed
+(core reflection, fallback/override/asset-context, runtime classes,
+editor/scripting/ILCPL boundary, generated bridges, context and graph
+contracts, and allocation-failure/PMR inventory), plus the rebuilt catalog
+and configured Binary suites (2/2). GCC independently compiled and passed
+the new complete self-reflection regression with
+`-Wall -Wextra -Wpedantic -Werror`. The independent value-only consumer linked
+without a metadata provider. Updated standalone resource and reflection
+header guards passed. A standalone capability/concept probe compiled with
+`-fno-rtti`; the complete library is not qualified as RTTI-free. Python CI
+utilities passed 81 cases with two skips. Public type naming and style
+synchronization guards passed.
+
+The full external compiler/SDK matrix, pinned clang-format and Doxygen
+regeneration are unqualified. ILCPL and generated reference files are
+unchanged. Live metadata is intentionally inspection-only; persistent schema
+reconstruction, remaining concrete descriptor families, method/parameter
+metadata and historical CFrame codecs remain future milestones. See
+[self-reflection](self-reflection.md) for explicit bootstrap, native layout
+changes, registration, lifetime, and security boundaries.

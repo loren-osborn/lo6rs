@@ -13,7 +13,7 @@ class CObjectView {
 
 public:
     CObjectView() = default;
-    explicit CObjectView(CObject& obj) : m_pPtr(&obj), m_pLife(obj.lifetime()) {}
+    explicit CObjectView(CObject& obj) : m_pPtr(&obj), m_pLife(obj.lifetime()), m_bReadOnly(obj.definitionObject()) {}
     explicit CObjectView(const CObject& obj)
         : m_pPtr(&obj), m_pLife(obj.lifetime()), m_bReadOnly(true) {}
     /// Non-owning sentinel for an external lifetime-checked handle registry.

@@ -41,6 +41,7 @@ public:
     T maximum() const noexcept {
         return m_max;
     }
+    T initialValue() const noexcept { return m_default; }
     bool equals(const CType& rhs) const noexcept override {
         auto p = dynamic_cast<const CIntegerType*>(&rhs);
         return p && p->m_min == m_min && p->m_max == m_max && p->m_default == m_default;
@@ -94,6 +95,7 @@ public:
     T maximum() const noexcept {
         return m_max;
     }
+    T initialValue() const noexcept { return m_default; }
     bool equals(const CType& r) const noexcept override {
         auto p = dynamic_cast<const CFloatType*>(&r);
         return p && p->m_min == m_min && p->m_max == m_max && p->m_default == m_default;

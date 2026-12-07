@@ -25,6 +25,8 @@ LO6RS_PROFILE("short", "Short", {CSerializedField{"value", "V"}});
 LO6RS_END_CLASS()
 
 static_assert(std::is_aggregate_v<CContext>);
+static_assert(std::is_copy_constructible_v<CContext>);
+static_assert(std::is_copy_assignable_v<CContext>);
 
 template <class Action> void rejects(Action action) {
     try {

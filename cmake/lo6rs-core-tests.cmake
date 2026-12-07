@@ -87,18 +87,22 @@ if(lo6rs_testing)
   lo6rs_test(lo6rs_generated_bridges_tests tests/generated_bridges.cpp)
   # Reflection descriptors can be included independently; value/storage-only
   # contracts must not instantiate native object definitions or class registration.
-  foreach(component type type_capabilities type_capability_bindings native_type scalar_types dynamic_properties object object_view
+  foreach(component type type_capabilities type_capability_bindings native_type scalar_types dynamic_properties object_base object object_view
       reference_codecs object_references native_pointer array sequence associative optional variant
       enumeration property method_parameters method compatibility bridge_contract class_info
       registry unknown_object macros)
     set(probe "${CMAKE_CURRENT_BINARY_DIR}/reflection-header-tests/${component}.cpp")
     set(guard "")
-    if(component MATCHES "^(type|type_capabilities|type_capability_bindings|dynamic_properties|object|object_view|bridge_contract)$")
+    if(component MATCHES "^(type|type_capabilities|type_capability_bindings|dynamic_properties|object_base|object|object_view|bridge_contract)$")
       set(guard "#undef LO6RS_FORMAT_CONFIG\n#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n")
     endif()
     set(check "")
-    if(component MATCHES "^(type|type_capabilities|type_capability_bindings|native_type|scalar_types|dynamic_properties|native_pointer|array|sequence|associative|optional|variant|enumeration)$")
+    if(component STREQUAL "type_capabilities")
       set(check "template<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::CObject>);\nstatic_assert(!Complete<lo6rs::CClassInfo>);\n")
+    elseif(component MATCHES "^(type|type_capability_bindings|native_type|scalar_types|dynamic_properties|object_base|native_pointer|array|sequence|associative|optional|variant|enumeration)$")
+      # CType now derives from the lightweight object base. The value-only
+      # boundary is the absence of CClassInfo/registry and metadata-provider use.
+      set(check "template<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(Complete<lo6rs::CObject>);\nstatic_assert(!Complete<lo6rs::CClassInfo>);\n")
     endif()
     lo6rs_header_probe(lo6rs_generated_bridges_tests "${probe}" "lo6rs/reflection/${component}.hpp" "${guard}" "${check}")
   endforeach()
@@ -106,7 +110,7 @@ if(lo6rs_testing)
   lo6rs_test(lo6rs_generated_placeholder_link tests/build_contracts/missing_placeholder.cpp)
   lo6rs_test(lo6rs_serialization_fuzz_smoke tests/serialization_fuzz.cpp)
   # Small independent regression families follow a one-file/one-test convention.
-  foreach(area types type_capabilities semantic_expansion fallback_values variant_types associative images geometric_values dynamic_properties methods
+  foreach(area types type_capabilities semantic_expansion fallback_values self_reflection variant_types associative images geometric_values dynamic_properties methods
       semantic_defaults lists catalog_retention editor editor_backend_fixture scripting scripting_extensions native_boundary compatibility asset_context asset_catalogs contextual_overrides
       formats graph composition metadata list_editing catalogs resource_properties smart_objects
       editor_overrides editor_presentation unknown unknown_classes localization class_catalog
@@ -117,6 +121,9 @@ if(lo6rs_testing)
       graph_rollback)
     lo6rs_test(lo6rs_${area}_tests tests/${area}.cpp)
   endforeach()
+  lo6rs_header_probe(lo6rs_self_reflection_tests
+    "${CMAKE_CURRENT_BINARY_DIR}/reflection-header-tests/self_reflection.cpp"
+    "lo6rs/self_reflection.hpp" "" "")
   # Engine-neutral value vocabulary and numeric conversion do not need the
   # configured format inventory; other scripting components are standalone too.
   foreach(component value detail/object_bindings detail/numeric_conversion detail/value_conversion detail/method_resolution session native_boundary)
@@ -127,8 +134,10 @@ if(lo6rs_testing)
       set(guard "#undef LO6RS_FORMAT_CONFIG\n#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n")
     endif()
     set(check "")
-    if(component MATCHES "^(value|detail/numeric_conversion)$")
+    if(component STREQUAL "value")
       set(check "namespace lo6rs { class CObject; class CClassInfo; }\ntemplate<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::CObject>);\nstatic_assert(!Complete<lo6rs::CClassInfo>);\n")
+    elseif(component STREQUAL "detail/numeric_conversion")
+      set(check "template<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(Complete<lo6rs::CObject>);\nstatic_assert(!Complete<lo6rs::CClassInfo>);\n")
     endif()
     lo6rs_header_probe(lo6rs_scripting_tests "${probe}" "lo6rs/scripting/${component}.hpp" "${guard}" "${check}")
   endforeach()
@@ -143,7 +152,13 @@ if(lo6rs_testing)
     set(check "")
     if(component MATCHES "^(lists/(base|index)|resources/(borrow|index|index_codec|list|policies|detail/.*))$")
       set(guard "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n")
-      set(check "namespace lo6rs { class CObject; class CClassInfo; }\ntemplate<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::CObject>);\nstatic_assert(!Complete<lo6rs::CClassInfo>);\n")
+      # Catalog contracts that use CType now see its lightweight CObject
+      # base, but must still avoid class registration and the codec inventory.
+      if(component MATCHES "^(lists/base|resources/(index|index_codec|list|detail/(operations|cycle_collection)))$")
+        set(check "namespace lo6rs { class CClassInfo; }\ntemplate<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(Complete<lo6rs::CObject>);\nstatic_assert(!Complete<lo6rs::CClassInfo>);\n")
+      else()
+        set(check "namespace lo6rs { class CObject; class CClassInfo; }\ntemplate<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::CObject>);\nstatic_assert(!Complete<lo6rs::CClassInfo>);\n")
+      endif()
     endif()
     lo6rs_header_probe(lo6rs_catalogs_tests "${probe}" "lo6rs/${component}.hpp" "${guard}" "${check}")
   endforeach()

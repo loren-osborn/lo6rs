@@ -102,7 +102,7 @@ public:
                                              : PropertyPresentation::NORMAL;
     }
     bool readOnly() const noexcept {
-        return m_object.readOnly();
+        return m_object.readOnly() || (m_pNative && m_pNative->readOnly());
     }
     // Borrowed until mutation or destruction; prefer boxed() for retained values.
     const void* address() const {

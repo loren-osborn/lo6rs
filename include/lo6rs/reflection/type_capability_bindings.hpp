@@ -337,6 +337,21 @@ template <class Derived, class Base> class CCapabilityType : public Base {
     template <class... A> explicit CCapabilityType(A&&... args)
         : Base(std::forward<A>(args)...) {}
 
+public:
+    // Optional native metaclass identity. A concrete descriptor without a
+    // published metaclass truthfully reports its reflected base, never an
+    // unrelated class. Its exact static accessor rejects absent registration.
+    using Lo6rsDescriptorSelf = Derived;
+    using Lo6rsParent = CType;
+    static const CClassInfo& staticClassInfo() {
+        return detail::descriptor_class<Derived>();
+    }
+    const CClassInfo& classInfo() const override {
+        if (detail::g_pDescriptorClass<Derived>)
+            return staticClassInfo();
+        return Base::classInfo();
+    }
+
 protected:
     const CTypeCapabilities& capabilityTable() const noexcept final {
         return detail::descriptor_capabilities<Derived>;

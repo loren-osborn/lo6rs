@@ -52,6 +52,23 @@ struct CObjectReadEdge {
 /// Nested copies inherit policies and consume one depth level; graph/tree engines
 /// install traversal callbacks only for the duration of their operations.
 struct CContext {
+private:
+    // Preserve aggregate initialization without exposing transaction internals.
+    // CContext copies the opaque subobject; only the read scope and CContext
+    // itself may inspect or mutate its contents.
+    class CAssetReadState {
+        friend struct CContext;
+        friend class detail::CAssetReadScope;
+        std::shared_ptr<CAssetContext::CState> m_pState;
+        std::shared_ptr<bool> m_pActive;
+        CAssetReadState() = default;
+        CAssetReadState(const CAssetReadState&) = default;
+        CAssetReadState(CAssetReadState&&) noexcept = default;
+        CAssetReadState& operator=(const CAssetReadState&) = default;
+        CAssetReadState& operator=(CAssetReadState&&) noexcept = default;
+    };
+
+public:
     std::size_t m_maxString = 1u << 20;
     std::size_t m_maxCollection = 1u << 20;
     std::size_t m_maxDepth = 128;
@@ -127,9 +144,11 @@ struct CContext {
     /// Trusted read-start callback, after the transaction begins. A format can
     /// also call transitionCompatibility/selectCompatibility in its header hooks.
     std::function<void(const CContext&)> m_prepareAssetRead;
+    // Internal opaque state. Public solely to preserve CContext's aggregate API.
+    CAssetReadState m_assetReadState{};
 
     CompatibilityMode compatibilityMode() const noexcept {
-        return m_pAssetRead ? m_pAssetRead->m_mode
+        return m_assetReadState.m_pState ? m_assetReadState.m_pState->m_mode
                             : m_pAssetContext ? m_pAssetContext->mode()
                                               : CompatibilityMode::STRICT;
     }
@@ -153,12 +172,12 @@ struct CContext {
         if (mode == CompatibilityMode::PERMISSIVE && m_pStreamValues && !m_pBinaryDocument &&
             !m_pStreamValues->preservesOpaqueValues())
             throw CError("configured representation cannot preserve unknown values");
-        CAssetContext::transition(*m_pAssetRead, m_pAssetContext->ceiling(), mode);
+        CAssetContext::transition(*m_assetReadState.m_pState, m_pAssetContext->ceiling(), mode);
     }
     void selectCompatibility(const CClassInfo& cls, std::string profile) const {
         requireAssetRead();
         m_pAssetContext->requireMutable();
-        CAssetContext::selectProfile(*m_pAssetRead, cls, std::move(profile));
+        CAssetContext::selectProfile(*m_assetReadState.m_pState, cls, std::move(profile));
     }
     void selectCompatibility(const CClassInfo&, CCompatibilityProfile) const;
     const CClassInfo& addCompatibilityClass(std::unique_ptr<CClassInfo>,
@@ -168,20 +187,20 @@ struct CContext {
     std::span<const std::shared_ptr<const CClassInfo>> contextualClasses() const noexcept {
         if (!m_pAssetContext)
             return {};
-        return m_pAssetRead ? std::span<const std::shared_ptr<const CClassInfo>>(m_pAssetRead->m_classes)
+        return m_assetReadState.m_pState ? std::span<const std::shared_ptr<const CClassInfo>>(m_assetReadState.m_pState->m_classes)
                             : std::span<const std::shared_ptr<const CClassInfo>>(m_pAssetContext->m_pState->m_classes);
     }
     /// Resolve the catalog explicitly selected for this read/write operation.
     template <class List> std::shared_ptr<List> catalog() const {
-        if (m_pAssetRead)
-            return m_pAssetRead->m_catalogs.find<List>();
+        if (m_assetReadState.m_pState)
+            return m_assetReadState.m_pState->m_catalogs.find<List>();
         return m_pAssetContext ? m_pAssetContext->catalog<List>() : nullptr;
     }
     /// Stage catalog selection with version/profile discovery.
     template <class List> void bindCatalog(std::shared_ptr<List> list_ptr) const {
         requireAssetRead();
         m_pAssetContext->requireMutable();
-        m_pAssetRead->m_catalogs.bind(std::move(list_ptr));
+        m_assetReadState.m_pState->m_catalogs.bind(std::move(list_ptr));
     }
     /// Stage a contextual alternate descriptor with the active read transaction.
     void allowPropertyOverride(const CClassInfo&, std::string_view,
@@ -191,7 +210,7 @@ struct CContext {
         const CClassInfo& cls, const CProperty& property) const noexcept {
         if (!acceptsDiscoveredFields())
             return {};
-        const auto& types = m_pAssetRead ? m_pAssetRead->m_overrideTypes
+        const auto& types = m_assetReadState.m_pState ? m_assetReadState.m_pState->m_overrideTypes
                                        : m_pAssetContext->m_pState->m_overrideTypes;
         if (auto i = types.find(&cls); i != types.end())
             if (auto j = i->second.find(&property); j != i->second.end())
@@ -258,11 +277,8 @@ struct CContext {
 
 private:
     friend class detail::CAssetReadScope;
-    std::shared_ptr<CAssetContext::CState> m_pAssetRead;
-    // Escaped copies of a synchronous context must not mutate committed state.
-    std::shared_ptr<bool> m_pAssetReadActive;
     void requireAssetRead() const {
-        if (!m_pAssetContext || !m_pAssetRead || !m_pAssetReadActive || !*m_pAssetReadActive)
+        if (!m_pAssetContext || !m_assetReadState.m_pState || !m_assetReadState.m_pActive || !*m_assetReadState.m_pActive)
             throw CError("compatibility changes require an active asset read");
     }
     template <class Object, class Map>
@@ -292,9 +308,9 @@ public:
             m_catalogScope.emplace(nullptr);
             return;
         }
-        if (options.m_pAssetRead) {
+        if (options.m_assetReadState.m_pState) {
             options.requireAssetRead();
-            m_catalogScope.emplace(&options.m_pAssetRead->m_catalogs);
+            m_catalogScope.emplace(&options.m_assetReadState.m_pState->m_catalogs);
             return;
         }
         auto& bubble = *options.m_pAssetContext;
@@ -304,9 +320,9 @@ public:
             options.m_unknownFallback != UnknownFieldPolicy::REJECT || options.m_loadGraphClass)
             throw CError("legacy global recovery/profile policy conflicts with asset context");
         m_context = options;
-        m_context->m_pAssetRead = memory::make_shared<CAssetContext::CState>(*bubble.m_pState);
-        m_context->m_pAssetReadActive = memory::make_shared<bool>(true);
-        m_catalogScope.emplace(&m_context->m_pAssetRead->m_catalogs);
+        m_context->m_assetReadState.m_pState = memory::make_shared<CAssetContext::CState>(*bubble.m_pState);
+        m_context->m_assetReadState.m_pActive = memory::make_shared<bool>(true);
+        m_catalogScope.emplace(&m_context->m_assetReadState.m_pState->m_catalogs);
         bubble.m_bReading = true;
         m_bOwner = true;
         try {
@@ -323,12 +339,12 @@ public:
     const CContext& options() const noexcept { return m_context ? *m_context : m_original; }
     void commit() noexcept {
         if (m_bOwner)
-            m_context->m_pAssetContext->m_pState = m_context->m_pAssetRead;
+            m_context->m_pAssetContext->m_pState = m_context->m_assetReadState.m_pState;
     }
 private:
     void close() noexcept {
         if (m_bOwner) {
-            *m_context->m_pAssetReadActive = false;
+            *m_context->m_assetReadState.m_pActive = false;
             m_context->m_pAssetContext->m_bReading = false;
             m_bOwner = false;
         }

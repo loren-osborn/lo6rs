@@ -3,6 +3,7 @@
  */
 #pragma once
 #include <lo6rs/reflection/type_capabilities.hpp>
+#include <lo6rs/reflection/object_base.hpp>
 #include <cstdint>
 #include <functional>
 #include <iosfwd>
@@ -21,7 +22,7 @@ namespace lo6rs {
  * operations. Unsupported optional capabilities must not be inferred from
  * native RTTI alone. Descriptors are shared as immutable values.
  */
-class CType {
+class CType : public CObject {
 protected:
     /// Default: no specialized operations. Concrete providers override this
     /// single hook with a compile-time-generated immutable table.
@@ -35,6 +36,7 @@ protected:
     }
 
 public:
+    CType() : CObject(ReflectionAccess::DEFINITION) {}
     /// Runtime discovery for erased descriptors; typed callers use concepts.
     template <class C> bool hasCapability() const noexcept {
         return capability<C>() != nullptr;
@@ -56,7 +58,9 @@ public:
         if (auto* ops_ptr = capability<CResourceTraversalCapability>(); ops_ptr && ops_ptr->m_pVisitResourceReferences)
             return ops_ptr->m_pVisitResourceReferences(*this, storage_ptr, visit);
     }
-    virtual ~CType() = default;
+    ~CType() override = default;
+    static const CClassInfo& staticClassInfo() { return detail::descriptor_class<CType>(); }
+    const CClassInfo& classInfo() const override { return staticClassInfo(); }
     std::optional<CNumericBounds> numericBounds() const noexcept {
         if (auto* ops_ptr = capability<CNumericCapability>(); ops_ptr && ops_ptr->m_pNumericBounds)
             return ops_ptr->m_pNumericBounds(*this);

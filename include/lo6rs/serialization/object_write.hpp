@@ -10,6 +10,8 @@ namespace lo6rs::serialization {
 /// Emit an object body; reference identities and outer framing belong to its caller.
 inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
                          const CContext& c = {}) {
+    if (o.definitionObject() || o.classInfo().inspectionOnly())
+        throw CError("live metadata definitions are inspection-only");
     detail::check_format(f);
     if (!c.m_maxDepth)
         throw CError("object depth limit exceeded");

@@ -38,7 +38,8 @@ inline const CClassInfo& CAssetContext::addClass(CState& state, std::unique_ptr<
         std::function<std::unique_ptr<CObject>(const CClassInfo&)> factory) {
     if (state.m_mode == CompatibilityMode::STRICT || !info_ptr || !factory ||
         info_ptr->isPublished() || info_ptr->nativeDefinition() || info_ptr->recoveryOnly() ||
-        !info_ptr->parent() || info_ptr->parent()->recoveryOnly() || !visible(state, *info_ptr->parent()))
+        info_ptr->inspectionOnly() ||
+        !info_ptr->parent() || info_ptr->parent()->recoveryOnly() || info_ptr->parent()->inspectionOnly() || !visible(state, *info_ptr->parent()))
         throw CError("invalid contextual runtime definition or parent");
     for (const auto& other_ptr : state.m_classes)
         if (other_ptr->name().m_programmatic == info_ptr->name().m_programmatic ||
@@ -68,24 +69,24 @@ inline const CClassInfo& CAssetContext::addClass(std::unique_ptr<CClassInfo> inf
 inline void CContext::selectCompatibility(const CClassInfo& cls, CCompatibilityProfile profile) const {
     requireAssetRead();
     m_pAssetContext->requireMutable();
-    CAssetContext::selectProfile(*m_pAssetRead, cls, std::move(profile));
+    CAssetContext::selectProfile(*m_assetReadState.m_pState, cls, std::move(profile));
 }
 inline const CClassInfo& CContext::addCompatibilityClass(std::unique_ptr<CClassInfo> info_ptr,
         std::function<std::unique_ptr<CObject>(const CClassInfo&)> factory) const {
     requireAssetRead();
     m_pAssetContext->requireMutable();
-    return CAssetContext::addClass(*m_pAssetRead, std::move(info_ptr), std::move(factory));
+    return CAssetContext::addClass(*m_assetReadState.m_pState, std::move(info_ptr), std::move(factory));
 }
 inline bool CContext::classVisible(const CClassInfo& cls) const {
     if (!m_pAssetContext)
         return true;
-    return CAssetContext::visible(m_pAssetRead ? *m_pAssetRead : *m_pAssetContext->m_pState, cls);
+    return CAssetContext::visible(m_assetReadState.m_pState ? *m_assetReadState.m_pState : *m_pAssetContext->m_pState, cls);
 }
 inline const CCompatibilityProfile* CContext::selectedProfile(const CClassInfo& cls) const {
     if (m_pAssetContext) {
         if (compatibilityMode() == CompatibilityMode::STRICT)
             return nullptr;
-        const auto& profiles = m_pAssetRead ? m_pAssetRead->m_profiles
+        const auto& profiles = m_assetReadState.m_pState ? m_assetReadState.m_pState->m_profiles
                                            : m_pAssetContext->m_pState->m_profiles;
         if (auto i = profiles.find(&cls); i != profiles.end())
             return i->second.get();
@@ -97,7 +98,7 @@ inline const CCompatibilityProfile* CContext::selectedProfile(const CClassInfo& 
 }
 inline void CContext::select(const CClassInfo& cls, std::string name) {
     if (m_pAssetContext) {
-        if (m_pAssetRead)
+        if (m_assetReadState.m_pState)
             selectCompatibility(cls, std::move(name));
         else
             m_pAssetContext->select(cls, std::move(name));

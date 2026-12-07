@@ -14,6 +14,8 @@ namespace detail {
 inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                                 const CContext& input_options, const std::function<void()>& check_end,
                                 const std::function<void()>& finalize = {}) {
+    if (o.definitionObject() || o.classInfo().inspectionOnly())
+        throw CError("live metadata definitions are inspection-only");
     CAssetReadScope asset_scope(input_options);
     const auto& options = asset_scope.options();
     detail::check_format(f);

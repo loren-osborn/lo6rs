@@ -504,3 +504,14 @@ promoted recovery fields; view addresses are borrowed until mutation. Editor
 retains value snapshots (and thus any owning references). There is no separate
 writable raw pointer or native member offset. Application-specific physical
 section syntax and specialized UI remain separate extension work.
+
+
+## Live type descriptor inspection
+
+CType is now a CObject, while the value described by CType retains its original
+native representation. Opt in to [self-reflection](self-reflection.md) to
+inspect actual type identities and perform a checked cast to a registered
+concrete descriptor without RTTI-based metaclass selection. Numeric metaclasses
+expose exact native limits/defaults; the other concrete descriptor families can
+be registered explicitly through the compile-time capability bridge. This does
+not change the value-only codec or fallback storage contracts.

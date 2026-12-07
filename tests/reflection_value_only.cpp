@@ -13,7 +13,8 @@
 namespace {
 template <class T>
 concept Complete = requires { sizeof(T); };
-static_assert(!Complete<lo6rs::CObject>);
+static_assert(Complete<lo6rs::CObject>);
+static_assert(std::derived_from<lo6rs::CType, lo6rs::CObject>);
 static_assert(!Complete<lo6rs::CClassInfo>);
 using namespace lo6rs;
 void check(bool value_bool) {
@@ -23,6 +24,14 @@ void check(bool value_bool) {
 } // namespace
 int main() try {
     auto type_ptr = integer_type<int>(1, 5, 3);
+    check(type_ptr->definitionObject());
+    // The optional metaclasses are not registered merely by creating a type.
+    try {
+        (void)type_ptr->classInfo();
+        throw std::runtime_error("unexpected value-only metaclass bootstrap");
+    } catch (const std::logic_error&) {
+        // Correct: no metadata provider or class registry linked here.
+    }
     CRuntimeValue value(type_ptr);
     check(value.get<int>() == 3);
     value.assign(5);

@@ -146,7 +146,7 @@ inline void CContext::validateObservation(const CUnknownPropertySet& observation
                known_ptr->m_pNativeClass == observation.m_pNativeClass &&
                known_ptr->m_bUnresolvedClass == observation.m_bUnresolvedClass;
     };
-    const auto& known = m_pAssetRead ? m_pAssetRead->m_observations : m_pAssetContext->observations();
+    const auto& known = m_assetReadState.m_pState ? m_assetReadState.m_pState->m_observations : m_pAssetContext->observations();
     if (std::none_of(known.begin(), known.end(), same_class))
         throw CError("frozen compatibility context does not recognize recovered class");
     for (const auto& property : observation.m_properties) {
@@ -180,15 +180,15 @@ inline void CContext::retainObservation(std::shared_ptr<const CUnknownPropertySe
         validateObservation(*observation_ptr);
         return;
     }
-    if (m_pAssetRead->m_mode != CompatibilityMode::PERMISSIVE)
+    if (m_assetReadState.m_pState->m_mode != CompatibilityMode::PERMISSIVE)
         throw CError("compatibility context does not allow discovery");
     // Bound both retained populations and their field records. Existing
     // per-document byte/collection limits still apply independently.
-    const auto remaining = m_pAssetContext->m_maxObservations - m_pAssetRead->m_observationCost;
+    const auto remaining = m_pAssetContext->m_maxObservations - m_assetReadState.m_pState->m_observationCost;
     if (!remaining || observation_ptr->m_properties.size() >= remaining)
         throw CError("asset context observation limit exceeded");
     const auto cost = observation_ptr->m_properties.size() + 1;
-    m_pAssetRead->m_observations.push_back(std::move(observation_ptr));
-    m_pAssetRead->m_observationCost += cost;
+    m_assetReadState.m_pState->m_observations.push_back(std::move(observation_ptr));
+    m_assetReadState.m_pState->m_observationCost += cost;
 }
 } // namespace lo6rs::serialization

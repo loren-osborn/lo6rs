@@ -61,7 +61,7 @@ struct CDynamicProperty {
     memory::String m_key, m_tag;
     CRuntimeValue m_value;
 };
-class CDynamicPropertyBag : public memory::CAllocated {
+class CDynamicPropertyBag : public memory::CAllocated, public detail::CDynamicStorage {
     memory::Vector<CDynamicProperty> m_entries;
     friend class serialization::detail::CUnknownPopulationBuilder;
     auto locate(std::string_view key) {
@@ -70,6 +70,9 @@ class CDynamicPropertyBag : public memory::CAllocated {
     }
 
 public:
+    std::unique_ptr<detail::CDynamicStorage> clone() const override {
+        return std::make_unique<CDynamicPropertyBag>(*this);
+    }
     const auto& entries() const noexcept {
         return m_entries;
     }

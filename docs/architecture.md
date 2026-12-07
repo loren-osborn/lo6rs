@@ -112,12 +112,13 @@ header when implementing or extending a particular responsibility.
 | `native_pointer.hpp` | Native pointers without an invented persistent identity |
 | `object_references.hpp`, `reference_codecs.hpp` | Borrowed/shared/weak descriptors and physical reference codecs |
 | `dynamic_properties.hpp` | Title-wide type vocabulary and owning property bags |
-| `object.hpp`, `object_view.hpp` | `CObject` identity, lifetime, retained state and borrowed views |
-| `property.hpp` | Native or authoritative runtime property access and managed setters |
+| `object_base.hpp`, `object.hpp`, `object_view.hpp` | Lightweight `CObject` identity, optional dynamic state and borrowed views |
+| `property.hpp` | Native or authoritative runtime property access, read-only descriptor fields and managed setters |
 | `native_call_value.hpp`, `method_parameters.hpp`, `method.hpp` | Native transport metadata, optional semantic constraints, exact reference-result transport and ILCPL-backed invocation |
 | `compatibility.hpp` | Serialized-field adapters and named compatibility profiles |
 | `class_info.hpp` | Inherited class definition, metadata validation and class-dependent object operations |
 | `registry.hpp`, `bridge_contract.hpp` | Class publication and factory contracts |
+| `../self_reflection.hpp` | Opt-in live metaclasses and registered concrete descriptor identities |
 | `unknown_object.hpp` | Built-in unknown class and explicit permissive factory requirements |
 | `macros.hpp` | Native declarations, class registration and generated engine-neutral bridges |
 | `../runtime_value.hpp` (relative to the reflection directory) | Independently owned native value storage |
@@ -135,9 +136,12 @@ bridges; include the relevant type-family headers for the properties and
 parameters being declared. `object.hpp` alone defines storage and identity,
 not the class registry or class-dependent member definitions.
 
-The reflection descriptors are still ordinary C++ metadata objects, not
-self-reflected CObjects. Their semantic definitions are distinct from native
-factories, offsets and invocation bindings; self-reflection is separate work.
+`CClassInfo`, `CProperty` and `CType` now derive from the lightweight CObject
+base and have opt-in live read-only metaclasses. The class metaclass reflects
+itself; concrete numeric descriptors expose exact native bounds and defaults.
+See [live self-reflection](self-reflection.md) for bootstrap and checked casts.
+Semantic definitions remain distinct from executable factories, offsets and
+invocation bindings. Persistent schema reconstruction is a separate milestone.
 
 ## Type composition
 
