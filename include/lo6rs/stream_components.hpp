@@ -5,6 +5,7 @@
  */
 #pragma once
 #include <lo6rs/stream/boundaries.hpp>
+#include <lo6rs/stream/bit_cursor.hpp>
 #include <lo6rs/stream/dictionary.hpp>
 #include <lo6rs/stream/indices.hpp>
 #include <lo6rs/stream/collections.hpp>

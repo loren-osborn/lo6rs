@@ -1,23 +1,100 @@
-# LO6RS continuation prompt — 2026-12-06
+# LO6RS continuation prompt — 2026-12-07
 
-Continue development of LO6RS (The List Oriented Rich Resource Reflection Retention Revision and Reconstruction System for C++), using the attached `lo6rs-development-freeze-main.gitbundle` as the authoritative checkpoint. Clone its `main`, verify the head and clean working tree, and do not restart work from GitHub or older bundles. The code baseline is `e8116cf`, directly after my formatted/documented `be8405e`; the final freeze commit adds documentation only.
+Continue LO6RS (The List Oriented Rich Resource Reflection Retention Revision
+and Reconstruction System for C++). Use the newest owner-supplied Git bundle
+as authoritative; otherwise use `lo6rs-bit-cursor-main.gitbundle`. Verify the
+complete bundle, clone `main`, establish exact HEAD and preserve `old_main`
+and all owner commits. Do not replace the bundle with a GitHub snapshot. If
+new CI logs are supplied, restore the strict baseline before implementing
+features. The last available starting repair checkpoint was `7d9ebdc`; the
+owner reports CI success apart from an Apple ARM runner capacity cancellation
+being rerun. That rerun and any newer owner formatting commits are unverified
+in this checkpoint. Do not confuse local testing with external qualification.
 
-**Work in small, independently green increments.** Previous conversations repeatedly overflowed before returning artifacts. Choose one bounded deliverable, write failing tests first, implement, run targeted regressions with warnings-as-errors, update handwritten docs, commit on main (no red commits), and produce a verified complete Git bundle plus a short continuation note. Do not start another large task before packaging. Avoid exhaustive history reads, huge logs, unnecessary renames and repeated full builds. Report actual verification and remaining gaps. I normally run pinned clang-format and Doxygen/Markdown generation myself before pushing; do not claim those or the full external matrix passed unless verified. Preserve both LO6RS and embedded ILCPL coding conventions; see `docs/development/coding-style.md` and `naming-conventions.md`.
+## Working procedure
 
-## Important correction — do not conflate physical format and class-version compatibility
+Keep each increment small and independently green. Read targeted files only;
+write failing tests, implement the smallest coherent change, test errors and
+normal behavior, update handwritten/Doxygen documentation, commit on `main`
+with `ChatGPT <chatgpt@openai.com>`, and verify a complete Git bundle by clone.
+No red commits, warning suppression, disabled tests, gratuitous renames or
+rewriting user history. Package completed work before starting another major
+slice. Return the bundle plus a concise updated continuation prompt as a
+linked file (this file can serve as its source). Preserve a safe checkpoint
+if a build or context limit interrupts progress. The owner normally runs
+pinned clang-format 23.1.1 and Doxygen 1.18.0 when unavailable locally; explicitly
+stage new generated pages (`git add -A`). Keep normal test runtime around 45s.
 
-- The physical serialization plan is configurable **before** a document read or write, but must remain fixed throughout that operation. Do not implement automatic or midstream switching of codecs, framing, dictionaries, section strategies, graph envelopes or physical profiles based on a file version.
-- A file's version normally denotes a collection of alternate CObject class/property definitions and bidirectional translation modules, potentially dozens of classes. The consuming application registers a callback for version/signifier discovery. The application interprets the version and explicitly modifies the active asset/conversion context before dependent classes are resolved. LO6RS supplies hooks, validation and transactional services, not game-specific version policy or automatic selection. On write the application selects the relevant context. Separate contexts may coexist for different sources. No requirement for historical assets to embed schemas. A portable schema is an optional facility, not a prerequisite.
-- Strict, translated and permissive modes are distinct; authorized read-time relaxation, profile selection and schema installation roll back on failure. Never guess unknown unframed bytes or store an incompatible value unsafely in a native field. Preserve native storage plus per-instance effective overrides and provenance.
+## Authoritative architecture and scope
 
-## Current checkpoint
+Read `docs/serialization-design-2026-12-07.md` first, plus targeted sections of
+`docs/stream-formats.md`, `docs/asset-contexts.md`, `docs/schema-definitions.md`
+and `docs/development/coding-style.md`. The new design supersedes earlier
+serialization roadmap ordering, not existing public behavior. It records the
+owner-approved requirements in detail; don't infer that they are implemented.
 
-ILCPL native dispatch integration, strict-warning CI tooling, contextual class/catalog ownership, whole-class translations, CType capability cleanup, variants, and canonical fallback are already implemented. Keep semantic CType separate from native method transport; prefer compile-time concepts with generated fixed-slot dispatch for erased callers. Fallback uses `variant<double,uint64_t,shared_ptr<CObject>,CLocalizedString>` with exact semantic metadata and literal text support. Live read-only self-reflection includes class/property/type/method/parameter descriptors. Portable runtime-class declarations reconstruct approved types transactionally; full context persistence and arbitrary compound reconstruction are not complete. Core LO6RS must stay engine-neutral. RTTI-free/exception-free operation with optional thin throwing wrappers remains a long-term requirement, not a current qualified whole-library claim.
+- Encoding, framing (including indentation), transformations, semantic types,
+  schema, reader knowledge, logical placement and physical transport are
+  independent concerns. Text-friendly vs binary-only applies to whole exposed
+  components, including dictionary framing. Bit/byte operations and character
+  encodings/length units must compose.
+- A reflected physical profile is ordinary data, never an instruction to
+  change the current operation's plan. The plan is fixed before operation;
+  application-selected historical class translations change context, not
+  physical encoding. Preserve strict/translated/permissive distinctions and
+  rollback. Never guess unknown unframed bytes or mutate native bindings.
+- Compute what knowledge the reader needs, receives, derives, identifies or
+  verifies. A digest cannot supply missing information. Schema includes class
+  descriptions and ordered properties; indexed resources need catalog mapping,
+  whereas named references need identity/name semantics but not original
+  order. Schema may be embedded/external/assumed, validated per class or
+  globally, or unvalidated. CRC32 is a provisional mismatch detector, not
+  authentication. Explicitly distinguish exact/approximate/complementary data.
+- Text/Binary are static and should become more self-describing than original
+  Velocity defaults. Wire is intended as a fixed decision-tree/state-machine
+  protocol with dynamic negotiated knowledge (match digest or synchronize
+  and verify, then proceed). Static captures/replay may require starting state
+  and synchronization/branch evidence. Do not silently change physical plans
+  mid-operation or invent final handshake mechanics yet. Current Wire is static.
+- External dictionaries, multiple buffers/files, scoped nested encodings and
+  transactional contextual knowledge are important. Deferred research: joint
+  inverse reconstruction of JPEG and dithered CFrame data, and approximate 3D
+  models from rotated animated renderings. Do not implement inverse algorithms
+  now. Actual Zax/Velocity/Ricochet fixtures drive historical acceptance;
+  synthetic tests alone are not compatibility. Keep ALife integrated and aim
+  for credible 0.1.x rather than indefinite architectural expansion.
+- Preserve C++20, minimal dependencies, engine-neutral optional integrations,
+  and separation of semantic CType from ILCPL native invocation. The latter
+  lives under `embedded/ilcpl/`; do not reopen it unnecessarily. Keep compile-time
+  capabilities/fixed-slot erasure, canonical fallback variant plus semantic
+  metadata/provenance, live read-only descriptors separate from portable schema
+  declarations. Structured errors primary; optional exceptions/RTTI-free
+  support long-term, not yet qualified library-wide. The temporary MSVC
+  Boost.Any workaround for microsoft/STL #6590 stays until qualified removal.
 
-Physical profiles are the current milestone: `include/lo6rs/physical_profiles.hpp` introduces reflected `CPhysicalProfile`, `CPhysicalBinding` and `CPhysicalComponentRegistry::compile`, reusing existing configured-stream components. The preceding checkpoint recorded 7/7 selected Clang suites, independent GCC and ASan/UBSan physical-profile regression passes, and 81 Python CI utility passes with two skips. External CI, pinned formatting and reference regeneration for that code remain unverified.
+## Delivered checkpoint and next bounded task
 
-## Next bounded task
+`79ccbb2` adds the design document. The following commit adds
+`include/lo6rs/stream/bit_cursor.hpp`, `tests/bit_cursor.cpp`, umbrella include,
+CMake test/header probe and supporting guides. Memory-backed `CBitReader` and
+`CBitWriter` handle unsigned widths 0–64, independent packing/significance
+orders, bounded extent, aligned byte copying, explicit alignment/final padding,
+skipping and structured validation. Existing serializers are unchanged.
+Focused Clang 17 CMake/CTest (bit cursor, Base64, field continuation) passed;
+GCC 14.2 and Clang ASan/UBSan standalone cursor with exceptions/RTTI disabled
+passed, all strict. No full matrix/pinned formatting/fresh Doxygen/MSVC/Apple
+Clang qualification. Public headers require reference regeneration.
 
-Read only the relevant sections of `docs/stream-formats.md` (physical-plan clarification, operation inventory and milestone), `docs/asset-contexts.md` (version discovery), and `docs/schema-definitions.md` (header installation); inspect `include/lo6rs/formats/context.hpp`, configured-stream hooks and the focused tests. Audit existing version-notification support: `read_asset_document`, `m_prepareAssetRead` (read-start, not necessarily version notification), format-specific header hooks and `selectCompatibility`. If an actual notification seam is missing, implement the smallest application-controlled hook with TDD; otherwise add a focused acceptance witness using the existing hooks. Test two historical layouts selected by the application under the same fixed physical plan, no implicit transition, independent contexts, and failure rollback. Do not build a version-to-physical-profile router. Stop and package after this single slice.
-
-Subsequent work: declarative component parameters and additional physical codecs (Boolean/float, positional field plans, extent-driven collections, specialized CFrame header/payload), guided by genuine Zax level/model/frame fixtures. The eventual demonstration should load and meaningfully inspect/re-emit actual assets without regressing the existing Zax editor's abilities. Synthetic tests alone are not historical compatibility. Aim for a practical 0.1 baseline; LO6RS is a side project, so prioritize demonstrable interoperability rather than indefinite abstraction work.
+Next: inspect only `stream/boundaries.hpp`, `stream/fields.hpp`,
+`stream/indices.hpp`, `stream/framed_values.hpp`, the new cursor and focused
+tests. Choose one bounded slice: expose bit-aware boundary/extent contracts
+and demonstrate a shared cursor across two consecutive codecs, or establish
+an explicitly bounded stream-backed adapter if required by that integration.
+Avoid migrating every std::istream/std::ostream signature at once. Preserve
+existing default bytes and efficient byte operations. Prove mixed bit/byte
+composition, error/rollback behavior and independent skipping where supported.
+Then package before beginning another slice. Subsequent slices: general framed
+index/count and escaping (quoted Base64 big-endian length stress test),
+recursive reflected parameters, information dependency contracts, dictionaries,
+resource maps, multi-destination I/O, default schemas and negotiated/replayable
+Wire. See governing design for the detailed sequence.

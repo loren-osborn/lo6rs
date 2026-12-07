@@ -21,6 +21,13 @@ lists of already delivered functionality.
 
 ## Implemented capabilities and explicit boundaries
 
+Initial bounded memory-backed bit cursors now support explicit bit extent,
+packing and value order, aligned byte transfers and padding with structured
+errors. They are not yet integrated into the document codecs. See
+[stream composition](stream-formats.md#bounded-bit-cursors) and the
+[serialization design](serialization-design-2026-12-07.md) for future Wire
+negotiation and information-dependency analysis.
+
 | Area | Available | Important limitations | Guide |
 |---|---|---|---|
 | Reflection | Native member access, single inheritance, methods, dual names, semantic descriptors, generated native bridges, static and trusted runtime registration, live read-only class/property/type/method/parameter metaclasses and portable runtime-class declarations | Not general C++ reflection; no arbitrary multiple inheritance, ABI synthesis or complete persistence of compatibility environments | [Architecture](architecture.md), [self-reflection](self-reflection.md), [portable schema](schema-definitions.md) |

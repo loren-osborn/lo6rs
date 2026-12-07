@@ -2998,3 +2998,23 @@ Both committed-reference comparisons passed; no public headers changed.
 Full builds, pinned formatting, fresh Doxygen and external CI at the
 new commit were not run locally. No compiler policy or test assertions
 were relaxed.
+
+
+## Bounded bit cursor foundation (2026-12-07)
+
+Starting from `7d9ebdc` (owner reports the latest external CI completed except
+for Apple ARM runner capacity cancellation; actual rerun not independently
+verified), design-only commit `79ccbb2` records the agreed encoding/framing,
+reader-knowledge and negotiated Wire contracts. The following bounded cursor
+increment adds only a memory-backed transport primitive and its tests. No
+existing format codec or wire bytes changed. Red step: the new test failed
+compilation on the missing header before implementation. Strict Clang 17 Debug
+CMake/CTest passed bit cursor, Base64 and field-continuation suites; the final
+three tests took 0.03 seconds. GCC 14.2 optimized direct test and Clang 17
+ASan/UBSan direct test passed with `-fno-exceptions -fno-rtti` and applicable
+strict control-flow warnings. CMake includes an independent double-include
+header probe with the configured-format include poisoned. Both committed
+reference snapshot checks passed *without regeneration*; they do not qualify
+new API documentation. No actual Doxygen 1.18.0 or clang-format 23.1.1, full
+C++ test matrix, MSVC or Apple Clang validation was performed locally. The new
+public header needs generated API reference regeneration and staging.

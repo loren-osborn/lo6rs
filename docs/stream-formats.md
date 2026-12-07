@@ -20,6 +20,7 @@ The current Wire codecs remain static.
 
 ## Contents
 
+- [Bounded bit cursors](#bounded-bit-cursors)
 - [Default document profiles](#default-document-profiles) and [bounded object and forest operations](#bounded-object-and-forest-operations)
 - [Portable physical profile declarations](#portable-physical-profile-declarations)
 - [Component vocabulary](#component-vocabulary) and [source locations](#component-source-locations)
@@ -31,6 +32,66 @@ The current Wire codecs remain static.
 - [Consumer-defined dictionary sections](#consumer-defined-dictionary-sections)
 - [Migration status and non-goals](#migration-status-and-non-goals)
 - [Historical verification](#verification-of-the-preceding-stream-component-checkpoint-d33389a)
+
+## Bounded bit cursors
+
+`<lo6rs/stream/bit_cursor.hpp>` provides independent `CBitWriter` and
+`CBitReader` over caller-owned byte spans. These are initial transport
+primitives, not yet integrated into existing document codecs or reflected
+physical profiles. The current Text/Binary/Wire bytes are unchanged.
+
+- Packing order in each physical octet (`StreamBitOrder`) and the order of
+  significant bits in an unsigned value (`StreamValueBitOrder`) are independent.
+  Widths 0–64 are supported; zero-width writes require a zero value. Narrowing
+  rejects overflow; no truncation is implicit. Byte ordering for multi-byte
+  scalars is a separate codec responsibility.
+- Writer limit is a maximum meaningful bit extent; reader extent is exact.
+  `position()` counts meaningful bits, including internal alignment padding.
+  `remaining()` is the remaining budget/extent, not a validity check.
+- Raw aligned byte transfers use block copying and preserve octets regardless
+  of packing order. An unaligned byte transfer is rejected, not silently
+  aligned. `alignToByte()` writes or checks a specified zero/one padding
+  pattern within the bit extent; `skipBits()` explicitly discards a known
+  number of reader bits without validating them.
+- Writer `finish()` sets unused bits of its last physical octet to the chosen
+  pattern and closes the writer. It does not add to the meaningful extent.
+  Reader `verifyFinalPadding()` checks those unused bits only after consuming
+  the exact extent. Retain the bit count when publishing the rounded-up byte
+  span if the format cannot otherwise determine the count. Neither operation
+  touches following octets. Destruction does not finalize or publish data.
+- Operations return `StreamBitError` (`NONE` on success); invalid parameters,
+  widths, overflow, bounds, alignment and padding leave output and cursor
+  position unchanged. An invalid constructor extent/order is reported on use.
+  The cursors do not allocate, throw, or own storage. They are noncopyable;
+  backing storage must outlive them and must not be concurrently modified.
+  Deliberate overlapping aligned byte transfers are supported.
+
+For example, the packed Boolean, enum, five-bit integer and six-bit integer
+below cross a byte boundary without a native C++ bitfield. Check each result
+before continuing, and publish only the written bytes after success:
+
+```cpp
+using namespace lo6rs::serialization;
+std::array<std::byte, 2> bytes{};
+CBitWriter writer(bytes, 15, StreamBitOrder::MOST_SIGNIFICANT_FIRST);
+constexpr auto high = StreamValueBitOrder::MOST_SIGNIFICANT_FIRST;
+if (writer.writeBits(1, 1, high) != StreamBitError::NONE ||
+    writer.writeBits(5, 3, high) != StreamBitError::NONE ||
+    writer.writeBits(19, 5, high) != StreamBitError::NONE ||
+    writer.writeBits(25, 6, high) != StreamBitError::NONE ||
+    writer.finish(StreamPaddingBit::ZERO) != StreamBitError::NONE) {
+    // Report the failure; do not publish this partial payload.
+} else {
+    // bytes: D9 B2; writer.position(): 15 meaningful bits.
+}
+```
+
+The focused `lo6rs_bit_cursor_tests` includes golden bytes, all widths and
+starting offsets under both packing and significance orders, limits, explicit
+padding, unchanged state on error, byte transfers, skipping and empty extents.
+Stream-backed cursors, generalized bit boundary contracts and actual bitwise
+codec composition remain later increments. No claim of whole-library
+exception-free or RTTI-free support follows from this standalone primitive.
 
 ## Default document profiles
 

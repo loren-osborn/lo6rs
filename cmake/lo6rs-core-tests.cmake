@@ -78,6 +78,10 @@ if(lo6rs_testing)
     set(probe "${CMAKE_CURRENT_BINARY_DIR}/serialization-header-tests/${component}.cpp")
     lo6rs_header_probe(lo6rs_configured_binary_tests "${probe}" "lo6rs/serialization/${component}.hpp" "" "")
   endforeach()
+  lo6rs_test(lo6rs_bit_cursor_tests tests/bit_cursor.cpp)
+  lo6rs_header_probe(lo6rs_bit_cursor_tests
+    "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/bit_cursor.cpp"
+    "lo6rs/stream/bit_cursor.hpp" "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n" "")
   lo6rs_test(lo6rs_stream_field_contract_tests tests/stream_field_contract.cpp)
   lo6rs_test(lo6rs_base64_payload_tests tests/base64_payload.cpp)
   lo6rs_header_probe(lo6rs_base64_payload_tests
