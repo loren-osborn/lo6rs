@@ -2,13 +2,14 @@
 
 Continue LO6RS (The List Oriented Rich Resource Reflection Retention Revision
 and Reconstruction System for C++). Use the newest owner-supplied Git bundle
-as authoritative; otherwise use `lo6rs-framed-index-main.gitbundle`. Verify the
+as authoritative; otherwise use `lo6rs-delimited-fields-main.gitbundle`. Verify the
 complete bundle, clone `main`, establish exact HEAD and preserve `old_main`
 and all owner commits. Do not replace the bundle with a GitHub snapshot. If
 new CI logs are supplied, restore the strict baseline before implementing
 features. The last available starting repair checkpoint was `7d9ebdc`; the
 owner confirms all external CI jobs passed for `7d9ebdc`. Later
-serialization checkpoints are not externally qualified. Do not confuse local testing with external qualification.
+serialization checkpoints are not externally qualified. Do not confuse local
+testing with external qualification.
 
 ## Working procedure
 
@@ -125,11 +126,25 @@ required; keep them independent of integer significance order, with golden
 bytes and exhaustive offset/width tests. No default format changes or
 recursive reflected configuration yet. See verification history for scope.
 
-Next: parameterize escaping and character encodings, then generalize
-integer widths/order and continue bit-aware integration as required by
-concrete layouts. Do not assume a buffered frame is a fully integrated
-bitwise document format. Incrementally extend recursive reflected parameters,
-information dependency contracts, dictionaries, resource maps, multi-destination
-I/O, default schemas and negotiated/replayable Wire. See the governing design
+This increment extends `stream/fields.hpp` with `CFieldDelimiterOptions`,
+`CFieldEscapeMapping` and `delimited_field()`. Optional opening byte, closing
+byte, optional escape prefix and one-to-one single-byte escape table are
+independent. Mandatory closing/escape byte mappings default to identity and
+may be overridden. The frame is exact-position, bounded, independently
+skippable and conservatively text-compatible when its framing bytes are
+printable ASCII. Existing quoted and terminator codecs retain their original
+behavior and classification. Tests cover the comma example, asymmetric
+markers, all 256 byte values, explicit replacement codes, malformed input,
+limits and Base64/index composition. This is not multi-byte, doubling or
+indentation framing. See verification history for actual test scope.
+
+Maintain the [rolling serialization checklist](serialization-roadmap.md) and
+include completed versus outstanding items in each incremental user update.
+Next: character encodings and explicit length units, then general numerical
+encodings and remaining framing as needed by concrete layouts. Continue
+bit-aware integration; buffered frames are not fully integrated document
+execution. Incrementally extend recursive reflected parameters, information
+dependency contracts, dictionaries, resource maps, multi-destination I/O,
+default schemas and negotiated/replayable Wire. See the governing design
 for the detailed sequence. Package each completed increment before starting
 another.

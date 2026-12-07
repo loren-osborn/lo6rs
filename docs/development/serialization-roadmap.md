@@ -1,0 +1,65 @@
+# Serialization implementation checklist
+
+This is the rolling implementation-status companion to the governing
+[serialization design](../serialization-design-2026-12-07.md). Checked items
+are completed within the scope stated, not claims of full external CI or
+historical compatibility. Update this checklist at each bounded checkpoint.
+
+## Completed foundations and building blocks
+
+- [x] Consolidated serialization design (encoding/framing, reader knowledge,
+  static formats, negotiated Wire and capture/replay).
+- [x] Semantic CType capability system, canonical fallback value foundation,
+  live self-reflection and initial portable runtime-class definitions.
+- [x] Application-selected historical translations with a fixed physical
+  plan; synthetic version-envelope and transactional context acceptance.
+- [x] Initial composable physical component contracts and reflected profiles
+  using registered preconfigured components.
+- [x] General bounded Base64 payload adapter and nested Binary payload example.
+- [x] Memory-backed bit cursors: both physical packing directions, independent
+  integer significance, widths 0–64, alignment, padding, byte transfer, limits.
+- [x] Fixed-width unsigned bit codec and bounded aligned bridge for existing
+  byte codecs; explicit fixed-bit boundary contract.
+- [x] Bit-length-prefixed sequential byte-stream envelope, configurable count,
+  padding, both packing directions and independent bounded skipping.
+- [x] Framed index/count composition, including the quoted Base64 big-endian
+  string-length acceptance example.
+- [x] Configurable single-byte enclosures/terminators, optional escape prefix,
+  one-to-one escape table, asymmetric markers and independent skipping.
+
+## Outstanding implementation and integration
+
+- [ ] General stream-backed bit transport and document-level mixed bit/byte
+  plan execution. Existing buffered bit building blocks are not this integration.
+- [ ] Broader numerical/Boolean/float encodings, signed bit widths, byte-order
+  generalization and additional variable-length integer codecs as needed.
+- [ ] Character encodings and explicit length units (bits, bytes, code units,
+  scalar values); strict Unicode separate from legacy byte preservation.
+- [ ] Additional framing: indentation, multi-byte delimiters and delimiter
+  doubling or other escape grammars where concrete formats need them.
+- [ ] Recursively parameterized reflected component configurations, validation,
+  format roundtrips and compilation under a previously selected fixed plan.
+- [ ] Composable information-dependency analysis: requires/provides/derives,
+  identifies/verifies, missing knowledge, optional/fidelity and provenance.
+- [ ] Independently configurable dictionary encodings, ordered property layouts,
+  schema provision and per-class/global validation, indexed resource mappings,
+  and correct contextual/unknown-class reconstruction for available knowledge.
+- [ ] Independent buffers, multiple files/destinations, external dictionaries,
+  nested sessions and transactional publication/rollback.
+- [ ] Final self-describing default Text and Binary profiles; qualify unchanged
+  legacy behavior and additional historical configurations separately.
+- [ ] Default Wire decision-tree protocol, authority, conditional knowledge
+  exchange, mismatch and rejection, deterministic captures and replay.
+- [ ] Real Zax/Velocity/Ricochet asset interoperability, ALife acceptance,
+  release qualification and complete external compiler/SDK CI.
+
+## Deferred research (not initial-release gates)
+
+- [ ] Joint inverse reconstruction of JPEG and independently dithered CFrames.
+- [ ] Approximate 3D reconstruction from multiple animated/rotated renderings.
+
+The last owner-confirmed complete external CI checkpoint is `7d9ebdc`.
+Subsequent increments have focused local verification only; pinned formatting,
+fresh Doxygen generation and full matrix qualification remain outstanding.
+See [verification history](../verification-history.md) for tested scope and
+[continuation handoff](continuation-handoff.md) for the next bounded task.

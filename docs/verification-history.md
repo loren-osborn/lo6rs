@@ -3073,3 +3073,24 @@ bit count, invalid boundaries, malformed input, overflow and byte budgets.
 Both committed reference snapshot checks passed without regeneration. No
 changes to default formats or native bindings; full CI, pinned formatting,
 fresh Doxygen and reflected recursive configuration remain outstanding.
+
+### Configurable single-byte delimiter framing (2026-12-07)
+
+Starting from `17c8166`, extend the existing terminator implementation with
+optional opening markers and configurable one-to-one prefix escape mappings.
+Red step: strict Clang compilation of the new test failed on the missing
+`delimited_field()` factory. Strict Clang 17 Debug CMake/CTest rebuilt and
+passed seven focused suites (delimited field, framed index, bit cursor, bit
+component, bit frame, Base64 payload, and field continuation), 0.05 seconds.
+The independent fields header probe compiled. Strict GCC 14.2 optimized and
+Clang 17 ASan/UBSan direct builds passed the new suite. Golden examples cover
+comma escaping, asymmetric delimiters, custom reserved-byte replacements,
+all byte values, independent skipping, invalid mappings, malformed input,
+limits, failed writers, legacy bytes and Base64/index composition. Both
+committed reference snapshot checks passed without regeneration. The rolling
+serialization checklist records completed building blocks versus outstanding
+integration and deferred research. No existing default format or legacy
+framing contract was intentionally changed. Multi-byte/doubling/indentation
+framing, recursive reflected configuration, full external CI, pinned formatting
+and fresh Doxygen remain outstanding. Regenerate and stage API reference pages
+before external CI.

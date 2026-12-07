@@ -48,6 +48,20 @@ public:
                       const std::function<void(std::istream&)>&) const = 0;
     virtual void skip(std::istream&, const CContext&) const = 0;
 };
+/// One decoded byte and the byte following the configured escape prefix.
+struct CFieldEscapeMapping {
+    char m_decoded;
+    char m_code;
+};
+/// Exact single-byte delimiter framing; no implicit whitespace consumption.
+/// Explicit mappings override the default identity escapes for the closing
+/// delimiter and the escape prefix. Encoded escape codes must be unique.
+struct CFieldDelimiterOptions {
+    std::optional<char> m_open;
+    char m_close = '\0';
+    std::optional<char> m_escape;
+    memory::Vector<CFieldEscapeMapping> m_mappings;
+};
 namespace stream_detail {
 class CPositionalField final : public CStreamFieldCodec {
 public:
@@ -179,18 +193,42 @@ public:
     }
 };
 class CTerminatorField final : public CStreamFieldCodec {
+    std::optional<char> m_open;
     char m_end;
     std::optional<char> m_escape;
+    std::array<std::optional<char>, 256> m_encode{};
+    std::array<std::optional<char>, 256> m_decode{};
+    StreamRepresentation m_representation = StreamRepresentation::BINARY_ONLY;
+
+    static unsigned byte_index(char b) noexcept {
+        return static_cast<unsigned char>(b);
+    }
+    static bool printable(char b) noexcept {
+        return byte_index(b) >= 32 && byte_index(b) <= 126;
+    }
+    void add_mapping(char decoded, char code) {
+        auto& encoded = m_encode[byte_index(decoded)];
+        auto& original = m_decode[byte_index(code)];
+        if (encoded || original)
+            throw CError("duplicate stream escape mapping");
+        encoded = code;
+        original = decoded;
+        if (!printable(code))
+            m_representation = StreamRepresentation::BINARY_ONLY;
+    }
     template <class Consume> void scan(std::istream& in, const CContext& c, Consume consume) const {
+        if (m_open && detail::get(in) != *m_open)
+            throw CError("unexpected stream opening delimiter");
         std::size_t decoded = 0;
         for (;;) {
             char b = detail::get(in);
             if (b == m_end)
                 return;
             if (m_escape && b == *m_escape) {
-                b = detail::get(in);
-                if (b != m_end && b != *m_escape)
+                const auto original = m_decode[byte_index(detail::get(in))];
+                if (!original)
                     throw CError("invalid stream payload escape");
+                b = *original;
             }
             if (decoded >= c.m_maxGraphBytes)
                 throw CError("stream payload byte limit exceeded");
@@ -200,15 +238,33 @@ class CTerminatorField final : public CStreamFieldCodec {
     }
 
 public:
-    CTerminatorField(char end, std::optional<char> escape) : m_end(end), m_escape(escape) {
+    explicit CTerminatorField(const CFieldDelimiterOptions& options, bool legacy = false)
+        : m_open(options.m_open), m_end(options.m_close), m_escape(options.m_escape) {
         if (m_escape && *m_escape == m_end)
             throw CError("stream escape equals terminator");
+        if (!m_escape && !options.m_mappings.empty())
+            throw CError("stream escape mappings require an escape prefix");
+        if (!legacy && printable(m_end) && (!m_open || printable(*m_open)) &&
+            (!m_escape || printable(*m_escape)))
+            m_representation = StreamRepresentation::TEXT_COMPATIBLE;
+        for (const auto& mapping : options.m_mappings)
+            add_mapping(mapping.m_decoded, mapping.m_code);
+        if (m_escape) {
+            // Both reserved bytes must have an encoding. Explicit replacements
+            // take precedence, including when they swap the default codes.
+            if (!m_encode[byte_index(m_end)])
+                add_mapping(m_end, m_end);
+            if (!m_encode[byte_index(*m_escape)])
+                add_mapping(*m_escape, *m_escape);
+        }
     }
+    CTerminatorField(char end, std::optional<char> escape)
+        : CTerminatorField({std::nullopt, end, escape, {}}, true) {}
     StreamRepresentation representation() const noexcept override {
-        return StreamRepresentation::BINARY_ONLY;
+        return m_representation;
     }
     CStreamBoundary boundaryContract() const noexcept override {
-        return {StreamBoundaryKind::TERMINATOR};
+        return {m_open ? StreamBoundaryKind::ENCLOSURE : StreamBoundaryKind::TERMINATOR};
     }
     StreamFieldSkipping skipping() const noexcept override {
         return StreamFieldSkipping::SUPPORTED;
@@ -218,10 +274,15 @@ public:
         auto bytes = stage_payload(c, value);
         if (!m_escape && bytes.find(m_end) != std::string::npos)
             throw CError("terminator occurs in unescaped stream payload");
+        if (m_open)
+            detail::put(out, *m_open);
         for (char b : bytes) {
-            if (m_escape && (b == *m_escape || b == m_end))
+            const auto code = m_encode[byte_index(b)];
+            if (m_escape && code) {
                 detail::put(out, *m_escape);
-            detail::put(out, b);
+                detail::put(out, *code);
+            } else
+                detail::put(out, b);
         }
         detail::put(out, m_end);
     }
@@ -311,6 +372,19 @@ inline std::shared_ptr<const CStreamFieldCodec> terminator_field(char end) {
 }
 inline std::shared_ptr<const CStreamFieldCodec> escaped_terminator_field(char end, char escape) {
     return std::make_shared<stream_detail::CTerminatorField>(end, escape);
+}
+/** Configurable single-byte enclosure or terminator with prefix escaping.
+ * The optional opening byte is matched exactly. The closing and escape bytes
+ * must differ; absent explicit mappings, each is escaped as itself. All
+ * configured mappings are copied and must be one-to-one. An absent escape
+ * prefix rejects payloads containing the closing byte before publication.
+ * Read and skip reject unknown escape codes and enforce the decoded byte limit.
+ * Printable ASCII framing markers and escape codes are text-compatible, but
+ * the frame does not transcode or validate the remaining payload bytes.
+ */
+inline std::shared_ptr<const CStreamFieldCodec>
+delimited_field(const CFieldDelimiterOptions& options) {
+    return std::make_shared<stream_detail::CTerminatorField>(options);
 }
 inline std::shared_ptr<const CStreamFieldCodec> quoted_field() {
     static const auto v_ptr = std::make_shared<stream_detail::CQuotedField>();

@@ -618,6 +618,42 @@ frame. No default profile changes or new reflected recursive parameters are
 introduced by this adapter.
 
 
+### Configurable single-byte delimiters and escape tables
+
+`delimited_field(CFieldDelimiterOptions)` creates a reusable payload frame
+with an optional opening byte, a closing byte, an optional escape prefix,
+and an optional table mapping original bytes to one-byte escape codes.
+For example, with a comma escape prefix and double-quote delimiters:
+
+```cpp
+const auto frame_ptr = delimited_field({'"', '"', ',', {{'\n', 'n'}, {'\0', '0'}}});
+const auto string_ptr = framed_string(frame_ptr);
+```
+
+The byte sequence `a",b` followed by a newline is written as `"a,",,b,n"`.
+The closing delimiter and escape prefix are automatically escaped as
+themselves unless explicitly mapped to other codes. Explicit mapping
+sources and resulting escape codes must be unique (including implicit
+entries). An opening byte, if configured, is matched exactly at the current
+stream position; there is no implicit whitespace skipping. Asymmetric
+enclosures, terminator-only layouts and unescaped layouts are supported.
+With no escape prefix, a payload containing the closing byte is rejected
+before any frame bytes are emitted.
+
+The writer stages a bounded decoded payload; reading and skipping enforce
+the decoded byte limit, reject missing delimiters, truncated escapes and
+unknown escape codes, and consume exactly one frame on success. Skip does
+not allocate a payload-sized buffer. The writer emits the configured escape
+mappings canonically; the reader also accepts ordinary unescaped bytes
+that are not framing markers. Printable ASCII markers and escape codes
+make the framing text-compatible, not arbitrary payload data. Use an
+appropriate text-compatible encoding or a transformation such as Base64
+when needed. The existing `quoted_field()` and `escaped_terminator_field()`
+retain their previous bytes, acceptance rules and representation contracts.
+This is single-byte prefix escaping, not yet multi-byte delimiters,
+delimiter doubling, arbitrary escape grammars or indentation framing.
+
+
 This executable documentation example uses one frame for strings, integers,
 and skipping a value without knowing its semantic type.
 
