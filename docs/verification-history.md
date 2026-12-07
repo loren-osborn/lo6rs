@@ -2971,3 +2971,30 @@ production code change or disabled test was introduced. The full matrix and
 native MSVC verification remain pending. Pinned clang-format and Doxygen
 were unavailable; the preceding Base64 public-header changes still require
 fresh generated documentation before the next CI submission.
+
+### Cross-catalog throwing-loader CI repair
+
+CI run 129387267773 tested `b1fc76a`. GCC Release and Debug passed all
+299 tests; GCC coverage passed all 297. Both MSVC configurations passed
+all 292 enabled tests (the existing native runtime diagnostic probe was
+still disabled). Formatting and both generated API reference checks passed.
+The four supplied Linux and Apple Clang jobs stopped at the same
+`-Wunreachable-code-return` diagnostic in `tests/cross_catalog_loading.cpp`.
+
+As in the earlier sparse-cycle repair, declare the deliberately throwing
+loader's `std::unique_ptr<CLogged>` return type explicitly instead of
+using an unreachable return for type deduction. Preserve the local object
+and all cleanup, prerequisite retention, and purge-order assertions.
+A source scan found no other immediate same-indentation throw/return
+patterns in C++ files under tests, include, src, embedded/ilcpl or examples;
+this is a heuristic, not a complete control-flow analysis.
+
+Locally reproduced the diagnostic with strict Clang 17 Debug CMake flags.
+After the repair, cross-catalog loading, sparse cycles, catalog mutations
+and catalog retention passed CTest (4/4, 0.15 seconds). The repaired suite
+also passed strict GCC 14.2 at `-O2` and strict Clang ASan/UBSan at `-O0`.
+An optimized sanitizer compilation exceeded the local execution limit.
+Both committed-reference comparisons passed; no public headers changed.
+Full builds, pinned formatting, fresh Doxygen and external CI at the
+new commit were not run locally. No compiler policy or test assertions
+were relaxed.

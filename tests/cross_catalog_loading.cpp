@@ -128,12 +128,11 @@ int main() {
             logged_leaf.preload(0);
             return p_ptr;
         });
-        logged_root.append({"a", "A"}, [&] {
+        logged_root.append({"a", "A"}, [&]() -> std::unique_ptr<CLogged> {
             auto p_ptr = std::make_unique<CLogged>(3, destroyed);
             logged_leaf.preload(0);
             logged_mid.preload(0);
             throw std::runtime_error("load failed");
-            return p_ptr;
         });
         LO6RS_TEST_THROWS(logged_root.preload(0));
         LO6RS_TEST_CHECK(destroyed == std::vector<int>({3}));
