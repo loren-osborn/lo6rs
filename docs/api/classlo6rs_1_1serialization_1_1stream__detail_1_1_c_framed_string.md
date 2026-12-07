@@ -63,4 +63,4 @@ Source: [`include/lo6rs/stream/framed_values.hpp:26`](../../include/lo6rs/stream
 std::string lo6rs::serialization::stream_detail::CFramedString::read(std::istream &in, const CContext &c, const CStreamStringServices &) const override
 ```
 
-Source: [`include/lo6rs/stream/framed_values.hpp:35`](../../include/lo6rs/stream/framed_values.hpp#L35)
+Source: [`include/lo6rs/stream/framed_values.hpp:36`](../../include/lo6rs/stream/framed_values.hpp#L36)

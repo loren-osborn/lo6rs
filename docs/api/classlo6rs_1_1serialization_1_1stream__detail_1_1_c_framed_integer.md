@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/framed_values.hpp:50`](../../include/lo6rs/stream/framed_values.hpp#L50)
+Source: [`include/lo6rs/stream/framed_values.hpp:53`](../../include/lo6rs/stream/framed_values.hpp#L53)
 
 
 ## Related declarations
@@ -23,7 +23,7 @@ Source: [`include/lo6rs/stream/framed_values.hpp:50`](../../include/lo6rs/stream
 lo6rs::serialization::stream_detail::CFramedInteger::CFramedInteger(std::shared_ptr< const CStreamIntegerCodec > inner_ptr, std::shared_ptr< const CStreamFieldCodec > frame_ptr, std::size_t maximum)
 ```
 
-Source: [`include/lo6rs/stream/framed_values.hpp:61`](../../include/lo6rs/stream/framed_values.hpp#L61)
+Source: [`include/lo6rs/stream/framed_values.hpp:64`](../../include/lo6rs/stream/framed_values.hpp#L64)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_framed_integer_1ad22e1ec580324b6a72fd358f214ec889"></a>
 
@@ -33,7 +33,7 @@ Source: [`include/lo6rs/stream/framed_values.hpp:61`](../../include/lo6rs/stream
 StreamRepresentation lo6rs::serialization::stream_detail::CFramedInteger::representation() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/framed_values.hpp:71`](../../include/lo6rs/stream/framed_values.hpp#L71)
+Source: [`include/lo6rs/stream/framed_values.hpp:74`](../../include/lo6rs/stream/framed_values.hpp#L74)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_framed_integer_1a0ee80f0377b3f9c1295fbc64b9184e80"></a>
 

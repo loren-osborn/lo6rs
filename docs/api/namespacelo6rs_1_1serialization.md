@@ -1238,6 +1238,20 @@ Source: [`include/lo6rs/serialization/object_write.hpp:11`](../../include/lo6rs/
 
 Emit an object body; reference identities and outer framing belong to its caller.
 
+<a name="namespacelo6rs_1_1serialization_1a999699b87fdea5e179ed4a0c0420e1ce"></a>
+
+### base64\_field
+
+```cpp
+std::shared_ptr< const CStreamFieldCodec > lo6rs::serialization::base64_field(std::shared_ptr< const CStreamFieldCodec > frame_ptr)
+```
+
+Source: [`include/lo6rs/stream/base64.hpp:142`](../../include/lo6rs/stream/base64.hpp#L142)
+
+Adapt arbitrary payload bytes to canonical padded RFC 4648 Base64.
+
+The supplied outer frame determines the boundary and framing representation; it must be independently bounded and skippable. No semantic decoder runs until the complete encoded payload has been validated. The decoded reader must consume the entire payload. Skipping validates Base64 without decoding semantic values. The context byte limit bounds both the raw and encoded payloads (excluding outer framing overhead); no whitespace or noncanonical padding is accepted inside the encoded payload.
+
 <a name="namespacelo6rs_1_1serialization_1adec447e4c637283b21deced94850a8b1"></a>
 
 ### require\_stream\_representation
@@ -1320,7 +1334,7 @@ Source: [`include/lo6rs/stream/collections.hpp:175`](../../include/lo6rs/stream/
 std::shared_ptr< const CStreamFieldCodec > lo6rs::serialization::positional_field()
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:282`](../../include/lo6rs/stream/fields.hpp#L282)
+Source: [`include/lo6rs/stream/fields.hpp:298`](../../include/lo6rs/stream/fields.hpp#L298)
 
 <a name="namespacelo6rs_1_1serialization_1ae3232450f55656c5386a31ca7f4c9798"></a>
 
@@ -1330,7 +1344,7 @@ Source: [`include/lo6rs/stream/fields.hpp:282`](../../include/lo6rs/stream/field
 std::shared_ptr< const CStreamFieldCodec > lo6rs::serialization::length_framed_field(std::shared_ptr< const CStreamIndexCodec > length_ptr)
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:287`](../../include/lo6rs/stream/fields.hpp#L287)
+Source: [`include/lo6rs/stream/fields.hpp:303`](../../include/lo6rs/stream/fields.hpp#L303)
 
 <a name="namespacelo6rs_1_1serialization_1ab2c1d7e5cc8dc3d49eed3f6a30983e8d"></a>
 
@@ -1340,7 +1354,7 @@ Source: [`include/lo6rs/stream/fields.hpp:287`](../../include/lo6rs/stream/field
 std::shared_ptr< const CStreamFieldCodec > lo6rs::serialization::fixed_byte_field(std::size_t bytes)
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:290`](../../include/lo6rs/stream/fields.hpp#L290)
+Source: [`include/lo6rs/stream/fields.hpp:306`](../../include/lo6rs/stream/fields.hpp#L306)
 
 <a name="namespacelo6rs_1_1serialization_1a043e214a3036bdc8ce00cb9c61c138d2"></a>
 
@@ -1350,7 +1364,7 @@ Source: [`include/lo6rs/stream/fields.hpp:290`](../../include/lo6rs/stream/field
 std::shared_ptr< const CStreamFieldCodec > lo6rs::serialization::terminator_field(char end)
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:293`](../../include/lo6rs/stream/fields.hpp#L293)
+Source: [`include/lo6rs/stream/fields.hpp:309`](../../include/lo6rs/stream/fields.hpp#L309)
 
 <a name="namespacelo6rs_1_1serialization_1ace25a402fcef25e75791c9e1c17cfcaf"></a>
 
@@ -1360,7 +1374,7 @@ Source: [`include/lo6rs/stream/fields.hpp:293`](../../include/lo6rs/stream/field
 std::shared_ptr< const CStreamFieldCodec > lo6rs::serialization::escaped_terminator_field(char end, char escape)
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:296`](../../include/lo6rs/stream/fields.hpp#L296)
+Source: [`include/lo6rs/stream/fields.hpp:312`](../../include/lo6rs/stream/fields.hpp#L312)
 
 <a name="namespacelo6rs_1_1serialization_1a94cc77a84e561bdc523c26053c3d7f9b"></a>
 
@@ -1370,7 +1384,7 @@ Source: [`include/lo6rs/stream/fields.hpp:296`](../../include/lo6rs/stream/field
 std::shared_ptr< const CStreamFieldCodec > lo6rs::serialization::quoted_field()
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:299`](../../include/lo6rs/stream/fields.hpp#L299)
+Source: [`include/lo6rs/stream/fields.hpp:315`](../../include/lo6rs/stream/fields.hpp#L315)
 
 <a name="namespacelo6rs_1_1serialization_1a9f896a3206fd70638d0211aa7b1f8ece"></a>
 

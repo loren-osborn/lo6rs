@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/physical_profiles.hpp:69`](../../include/lo6rs/physical_profiles.hpp#L69)
+Source: [`include/lo6rs/physical_profiles.hpp:71`](../../include/lo6rs/physical_profiles.hpp#L71)
 
 Host-owned registry of immutable component configurations.
 IDs identify an exact component contract, not a C++ type name or executable from a file. A registry may grow but never replace an existing identity.
@@ -21,7 +21,7 @@ IDs identify an exact component contract, not a C++ type name or executable from
 lo6rs::serialization::CPhysicalComponentRegistry::CPhysicalComponentRegistry()
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:177`](../../include/lo6rs/physical_profiles.hpp#L177)
+Source: [`include/lo6rs/physical_profiles.hpp:179`](../../include/lo6rs/physical_profiles.hpp#L179)
 
 <a name="classlo6rs_1_1serialization_1_1_c_physical_component_registry_1a04fbc3df7374b7bb4d0d8305d965109d"></a>
 
@@ -32,7 +32,7 @@ template <class Interface>
 void lo6rs::serialization::CPhysicalComponentRegistry::addComponent(std::string id, std::shared_ptr< const Interface > component_ptr)
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:207`](../../include/lo6rs/physical_profiles.hpp#L207)
+Source: [`include/lo6rs/physical_profiles.hpp:213`](../../include/lo6rs/physical_profiles.hpp#L213)
 
 Register an application-owned component under its own stable namespace.
 
@@ -44,7 +44,7 @@ Register an application-owned component under its own stable namespace.
 CCompiledDocumentFormat lo6rs::serialization::CPhysicalComponentRegistry::compile(const CPhysicalProfile &profile, const CContext &limits={}) const
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:214`](../../include/lo6rs/physical_profiles.hpp#L214)
+Source: [`include/lo6rs/physical_profiles.hpp:220`](../../include/lo6rs/physical_profiles.hpp#L220)
 
 Resolve the declaration, then reuse the existing executable compiler.
 

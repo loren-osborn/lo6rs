@@ -19,10 +19,11 @@ template <class Action> void rejects(Action action) {
     }
     throw std::runtime_error("expected Base64 payload rejection");
 }
-std::string encode(const CStreamFieldCodec& frame, std::string_view bytes,
-                   const CContext& c = {}) {
+std::string encode(const CStreamFieldCodec& frame, std::string_view bytes, const CContext& c = {}) {
     std::ostringstream out;
-    frame.write(out, c, [&](std::ostream& payload) { lo6rs::serialization::detail::literal(payload, bytes); });
+    frame.write(out, c, [&](std::ostream& payload) {
+        lo6rs::serialization::detail::literal(payload, bytes);
+    });
     return out.str();
 }
 std::string decode(const CStreamFieldCodec& frame, std::istream& in, const CContext& c = {}) {
@@ -50,10 +51,9 @@ void vectors() {
               frame.skipping() == StreamFieldSkipping::SUPPORTED,
           "Base64 must preserve outer boundary");
     for (const auto& [raw, encoded] :
-         std::array{std::pair{"", "\"\""}, std::pair{"f", "\"Zg==\""},
-                    std::pair{"fo", "\"Zm8=\""}, std::pair{"foo", "\"Zm9v\""},
-                    std::pair{"foob", "\"Zm9vYg==\""}, std::pair{"fooba", "\"Zm9vYmE=\""},
-                    std::pair{"foobar", "\"Zm9vYmFy\""}}) {
+         std::array{std::pair{"", "\"\""}, std::pair{"f", "\"Zg==\""}, std::pair{"fo", "\"Zm8=\""},
+                    std::pair{"foo", "\"Zm9v\""}, std::pair{"foob", "\"Zm9vYg==\""},
+                    std::pair{"fooba", "\"Zm9vYmE=\""}, std::pair{"foobar", "\"Zm9vYmFy\""}}) {
         check(encode(frame, raw) == encoded, "RFC 4648 vector mismatch");
         std::istringstream in(std::string(encoded) + "!");
         check(decode(frame, in) == raw && in.get() == '!', "Base64 vector read mismatch");
@@ -90,9 +90,9 @@ void vectors() {
 void errors() {
     const auto frame_ptr = base64_field(quoted_field());
     const auto& frame = *frame_ptr;
-    for (const char* text_ptr : {"\"A\"", "\"AA\"", "\"AAA\"", "\"=AAA\"", "\"A=AA\"",
-                                 "\"AA=A\"", "\"AB==\"", "\"AAB=\"", "\"AA==AAAA\"",
-                                 "\"AA-_\"", "\"AA A\"", "\"AA=="}) {
+    for (const char* text_ptr :
+         {"\"A\"", "\"AA\"", "\"AAA\"", "\"=AAA\"", "\"A=AA\"", "\"AA=A\"", "\"AB==\"", "\"AAB=\"",
+          "\"AA==AAAA\"", "\"AA-_\"", "\"AA A\"", "\"AA=="}) {
         std::istringstream in(text_ptr);
         bool called_bool = false;
         rejects([&] { frame.read(in, {}, [&](std::istream&) { called_bool = true; }); });

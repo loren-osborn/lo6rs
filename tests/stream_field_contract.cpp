@@ -124,16 +124,22 @@ int main() {
             // An adapter must check the outer frame before publishing any decoded bytes.
             auto adapted_ptr = base64_field(frame_ptr);
             std::ostringstream encoded;
-            rejects([&] {
-                adapted_ptr->write(encoded, {}, [](std::ostream& payload) { payload.put('x'); });
-            }, "invalid Base64 outer write accepted");
+            rejects(
+                [&] {
+                    adapted_ptr->write(encoded, {},
+                                       [](std::ostream& payload) { payload.put('x'); });
+                },
+                "invalid Base64 outer write accepted");
             // The length prefix is a separate binary byte, not part of the alphabet.
             const auto valid_base64 = std::string(1, '\x04') + "eA==";
             std::istringstream adapted_input(valid_base64);
             bool called_bool = false;
-            rejects([&] {
-                adapted_ptr->read(adapted_input, {}, [&](std::istream&) { called_bool = true; });
-            }, "invalid Base64 outer read accepted");
+            rejects(
+                [&] {
+                    adapted_ptr->read(adapted_input, {},
+                                      [&](std::istream&) { called_bool = true; });
+                },
+                "invalid Base64 outer read accepted");
             check(!called_bool, "failed outer framing invoked Base64 semantic reader");
             rejects([&] { integer_ptr->write(bytes, 42, shape); },
                     "invalid integer write accepted");

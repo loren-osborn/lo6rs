@@ -13,6 +13,7 @@ Read/write invoke the supplied continuation synchronously exactly once; a skippa
 
 ## Related declarations
 
+- Derived class: [`lo6rs::serialization::stream_detail::CBase64Field`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_base64_field.md)
 - Derived class: [`lo6rs::serialization::stream_detail::CFixedField`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_fixed_field.md)
 - Derived class: [`lo6rs::serialization::stream_detail::CLengthField`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_length_field.md)
 - Derived class: [`lo6rs::serialization::stream_detail::CPositionalField`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_positional_field.md)
@@ -41,6 +42,34 @@ virtual StreamRepresentation lo6rs::serialization::CStreamFieldCodec::representa
 
 Source: [`include/lo6rs/stream/fields.hpp:22`](../../include/lo6rs/stream/fields.hpp#L22)
 
+<a name="classlo6rs_1_1serialization_1_1_c_stream_field_codec_1aa237a60a9d26fd59c4eeab35ba6c35cc"></a>
+
+### payloadRepresentation
+
+```cpp
+virtual StreamRepresentation lo6rs::serialization::CStreamFieldCodec::payloadRepresentation(StreamRepresentation payload) const noexcept
+```
+
+Source: [`include/lo6rs/stream/fields.hpp:27`](../../include/lo6rs/stream/fields.hpp#L27)
+
+Representation of the complete framed payload.
+
+Ordinary framing cannot make arbitrary binary bytes text-compatible; transforming frames may override this to describe the representation they actually expose.
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_field_codec_1a3d1ab49662b73242821636948f446855"></a>
+
+### payloadByteBudget
+
+```cpp
+virtual std::size_t lo6rs::serialization::CStreamFieldCodec::payloadByteBudget(std::size_t decoded_limit) const noexcept
+```
+
+Source: [`include/lo6rs/stream/fields.hpp:36`](../../include/lo6rs/stream/fields.hpp#L36)
+
+Staging budget sufficient for a decoded payload of at most this size.
+
+Transforming frames account for expansion; framing metadata is excluded. Saturate at the maximum size\_t when the bound cannot be represented.
+
 <a name="classlo6rs_1_1serialization_1_1_c_stream_field_codec_1ad4c56db8d80fc9e95f4e0ba3a11e9b51"></a>
 
 ### skipping
@@ -49,7 +78,7 @@ Source: [`include/lo6rs/stream/fields.hpp:22`](../../include/lo6rs/stream/fields
 virtual StreamFieldSkipping lo6rs::serialization::CStreamFieldCodec::skipping() const noexcept=0
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:23`](../../include/lo6rs/stream/fields.hpp#L23)
+Source: [`include/lo6rs/stream/fields.hpp:39`](../../include/lo6rs/stream/fields.hpp#L39)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_field_codec_1a1be5c99b0a33939687f81946af1b0d94"></a>
 
@@ -59,7 +88,7 @@ Source: [`include/lo6rs/stream/fields.hpp:23`](../../include/lo6rs/stream/fields
 virtual CStreamBoundary lo6rs::serialization::CStreamFieldCodec::boundaryContract() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:25`](../../include/lo6rs/stream/fields.hpp#L25)
+Source: [`include/lo6rs/stream/fields.hpp:41`](../../include/lo6rs/stream/fields.hpp#L41)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_field_codec_1aa404129b2212b7560ae2d16b4e6d0df2"></a>
 
@@ -69,7 +98,7 @@ Source: [`include/lo6rs/stream/fields.hpp:25`](../../include/lo6rs/stream/fields
 virtual void lo6rs::serialization::CStreamFieldCodec::write(std::ostream &, const CContext &, const std::function< void(std::ostream &)> &) const =0
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:29`](../../include/lo6rs/stream/fields.hpp#L29)
+Source: [`include/lo6rs/stream/fields.hpp:45`](../../include/lo6rs/stream/fields.hpp#L45)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_field_codec_1aa4ab10ddffa302d4593824a7f5978508"></a>
 
@@ -79,7 +108,7 @@ Source: [`include/lo6rs/stream/fields.hpp:29`](../../include/lo6rs/stream/fields
 virtual void lo6rs::serialization::CStreamFieldCodec::read(std::istream &, const CContext &, const std::function< void(std::istream &)> &) const =0
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:31`](../../include/lo6rs/stream/fields.hpp#L31)
+Source: [`include/lo6rs/stream/fields.hpp:47`](../../include/lo6rs/stream/fields.hpp#L47)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_field_codec_1a36694f3d27c2b231d89d2c876d73df43"></a>
 
@@ -89,4 +118,4 @@ Source: [`include/lo6rs/stream/fields.hpp:31`](../../include/lo6rs/stream/fields
 virtual void lo6rs::serialization::CStreamFieldCodec::skip(std::istream &, const CContext &) const =0
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:33`](../../include/lo6rs/stream/fields.hpp#L33)
+Source: [`include/lo6rs/stream/fields.hpp:49`](../../include/lo6rs/stream/fields.hpp#L49)

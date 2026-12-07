@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical_profiles.hpp:20`](../../include/lo6rs/physical_profiles.hpp#L20)
+Source: [`include/lo6rs/physical_profiles.hpp:22`](../../include/lo6rs/physical_profiles.hpp#L22)
 
 Versioned data declaration.
 Defaults select the unchanged native Text plan. Component implementations and their configuration are supplied by the host.
@@ -25,7 +25,7 @@ Defaults select the unchanged native Text plan. Component implementations and th
 std::uint32_t lo6rs::serialization::CPhysicalProfile::m_version = 1
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:21`](../../include/lo6rs/physical_profiles.hpp#L21)
+Source: [`include/lo6rs/physical_profiles.hpp:23`](../../include/lo6rs/physical_profiles.hpp#L23)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_profile_1ace9df9e61ac157a376d45ae4c92524a2"></a>
 
@@ -35,7 +35,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:21`](../../include/lo6rs/physical_
 std::string lo6rs::serialization::CPhysicalProfile::m_base = "lo6rs.text.v1"
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:22`](../../include/lo6rs/physical_profiles.hpp#L22)
+Source: [`include/lo6rs/physical_profiles.hpp:24`](../../include/lo6rs/physical_profiles.hpp#L24)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_profile_1ac0a0df06975b1008d650a7f167d794fc"></a>
 
@@ -45,7 +45,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:22`](../../include/lo6rs/physical_
 std::uint32_t lo6rs::serialization::CPhysicalProfile::m_binaryRevision = 0
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:23`](../../include/lo6rs/physical_profiles.hpp#L23)
+Source: [`include/lo6rs/physical_profiles.hpp:25`](../../include/lo6rs/physical_profiles.hpp#L25)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_profile_1a4b92fb7dc6ff06a7e944dca4f8e5289e"></a>
 
@@ -55,7 +55,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:23`](../../include/lo6rs/physical_
 std::vector<CPhysicalBinding> lo6rs::serialization::CPhysicalProfile::m_bindings
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:24`](../../include/lo6rs/physical_profiles.hpp#L24)
+Source: [`include/lo6rs/physical_profiles.hpp:26`](../../include/lo6rs/physical_profiles.hpp#L26)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_profile_1a6d3db93d0182f6c413820170e23cd6ed"></a>
 
@@ -65,7 +65,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:24`](../../include/lo6rs/physical_
 std::vector<std::string> lo6rs::serialization::CPhysicalProfile::m_extraSections
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:25`](../../include/lo6rs/physical_profiles.hpp#L25)
+Source: [`include/lo6rs/physical_profiles.hpp:27`](../../include/lo6rs/physical_profiles.hpp#L27)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_profile_1a7e639c2e81daef5c6f2f0b59f8df94fb"></a>
 
@@ -75,7 +75,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:25`](../../include/lo6rs/physical_
 std::vector<std::string> lo6rs::serialization::CPhysicalProfile::m_sectionOrder
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:25`](../../include/lo6rs/physical_profiles.hpp#L25)
+Source: [`include/lo6rs/physical_profiles.hpp:27`](../../include/lo6rs/physical_profiles.hpp#L27)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_profile_1a2aef984d9613dd8a43b9aa291c6de4f0"></a>
 
@@ -85,4 +85,4 @@ Source: [`include/lo6rs/physical_profiles.hpp:25`](../../include/lo6rs/physical_
 lo6rs::serialization::CPhysicalProfile::LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalProfile, CObject)
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:26`](../../include/lo6rs/physical_profiles.hpp#L26)
+Source: [`include/lo6rs/physical_profiles.hpp:28`](../../include/lo6rs/physical_profiles.hpp#L28)

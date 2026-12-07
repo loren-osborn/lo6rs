@@ -18,10 +18,10 @@ inline void write_base64(std::ostream& out, std::string_view bytes) {
     while (!bytes.empty()) {
         const auto count = std::min(bytes.size(), std::size_t{3});
         const auto a = static_cast<std::uint32_t>(static_cast<unsigned char>(bytes[0]));
-        const auto b = count > 1 ? static_cast<std::uint32_t>(static_cast<unsigned char>(bytes[1]))
-                                 : 0u;
-        const auto c = count > 2 ? static_cast<std::uint32_t>(static_cast<unsigned char>(bytes[2]))
-                                 : 0u;
+        const auto b =
+            count > 1 ? static_cast<std::uint32_t>(static_cast<unsigned char>(bytes[1])) : 0u;
+        const auto c =
+            count > 2 ? static_cast<std::uint32_t>(static_cast<unsigned char>(bytes[2])) : 0u;
         detail::put(out, BASE64_ALPHABET[a >> 2]);
         detail::put(out, BASE64_ALPHABET[((a & 3u) << 4) | (b >> 4)]);
         detail::put(out, count > 1 ? BASE64_ALPHABET[((b & 15u) << 2) | (c >> 6)] : '=');
@@ -39,7 +39,8 @@ inline unsigned base64_digit(char ch) {
 
 // Validate a complete framed alphabet before publishing decoded bytes to a
 // semantic reader. The sink may discard bytes for independent skipping.
-template <class Consume> void scan_base64(std::istream& in, std::size_t remaining, Consume consume) {
+template <class Consume>
+void scan_base64(std::istream& in, std::size_t remaining, Consume consume) {
     auto* buffer_ptr = in.rdbuf();
     while (buffer_ptr->sgetc() != EOF) {
         if (remaining < 4)
