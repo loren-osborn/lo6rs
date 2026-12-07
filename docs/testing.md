@@ -626,3 +626,17 @@ payloads. `lo6rs_self_reflection_tests` additionally verifies method and
 parameter identity, native-only null semantic types, default-argument copy,
 read-only access, array extent, reference identity and ownership, enum names
 and bitfield member identity. See [portable schema](schema-definitions.md).
+
+
+### Portable physical profiles
+
+`lo6rs_physical_profiles_tests` verifies byte-exact defaults for all four base
+plans, a named custom Binary plan against the corresponding direct C++
+configuration, declaration round trips through Text, Wire and dictionary
+Binary, independent binding order, customized Text and Wire, shared graph
+identity, and lifetime after registry destruction. Auxiliary section ordering,
+marker corruption, missing dependencies and duplicate sections are covered.
+The negative cases exercise unknown versions/IDs/slots, wrong component
+families, null and duplicate registration, reserved namespaces, duplicate
+slots, section policy mismatches, revision requirements and resource limits.
+The narrow public header is compiled independently as part of this target.

@@ -34,7 +34,7 @@ Start with the smallest relevant path, then follow its cross-references.
 | [Semantic types and defaults](semantic-types.md) | Preset values, named method parameters, enumeration and bitfield descriptors |
 | [Resource catalogs](catalogs.md) | Static/dynamic lists, immutable names, retention, loading, dependencies, purge, discovery |
 | [Serialization](serialization.md) | Stream formats, object graphs, compatibility profiles, unknown data, custom codecs |
-| [Stream format composition](stream-formats.md) | Default document profiles, boundary contracts, Text syntax, graph envelopes, reusable encodings, dictionaries and sections |
+| [Stream format composition](stream-formats.md) | Default and portable document profiles, boundary contracts, Text syntax, graph envelopes, reusable encodings, dictionaries and sections |
 | [Composed Binary](configured-binary.md) | Dictionary-based default document profile and positional compatibility profiles |
 | [Unknown recovery](unknown-recovery.md) | Read-scoped graph/tree/direct-object shared definitions, missing metadata, population inference, typed promotion and byte-preserving edits |
 | [Runtime-owned values](runtime-values.md) | Independent native value lifetime, alignment, validation, copy/assignment and allocation contract |
@@ -88,6 +88,7 @@ Use `<lo6rs/lo6rs.hpp>` for the common core or the narrow header for the capabil
 | `reflection/`, `reflection.hpp` | [Native reflection contracts and implementation map](architecture.md#reflection-implementation-map): `CObject`, `CClassInfo`, `CType`, `CProperty`, `CMethod`, descriptors and declaration macros; umbrella include |
 | `formats/`, `formats.hpp` | [Native format infrastructure](stream-formats.md#native-format-infrastructure): `CCodec`, `CContext`, format policies, I/O and registry |
 | `serialization/`, `serialization.hpp` | [Reflected value and object serialization, recovery and transactions](serialization.md#reflected-serialization-implementation-map); umbrella include |
+| `physical_profiles.hpp` | [Portable component identities and reflected physical profile declarations](stream-formats.md#portable-physical-profile-declarations) |
 | `stream/`, `stream_components.hpp` | [Reusable codec families, framing and session services](stream-formats.md#component-source-locations); umbrella include |
 | `configured_stream.hpp` | Common compiled document profiles |
 | `binary/`, `configured_binary.hpp` | [Dictionary Binary implementation](configured-binary.md#implementation-map); composed profile and header codec |

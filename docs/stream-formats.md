@@ -15,6 +15,7 @@ see [Composed Binary](configured-binary.md).
 ## Contents
 
 - [Default document profiles](#default-document-profiles) and [bounded object and forest operations](#bounded-object-and-forest-operations)
+- [Portable physical profile declarations](#portable-physical-profile-declarations)
 - [Component vocabulary](#component-vocabulary) and [source locations](#component-source-locations)
 - [Native format infrastructure](#native-format-infrastructure)
 - [Boundary contracts and payload composition](#boundary-contracts-and-payload-composition)
@@ -557,6 +558,149 @@ bounds and the total byte budget. Each custom section is written through a
 bounded stream and read from its own bounded buffer with complete-consumption
 checking. No untrusted count determines the number of registered components.
 
+## Portable physical profile declarations
+
+Include `<lo6rs/physical_profiles.hpp>` to describe a physical plan as ordinary
+reflected data. `CPhysicalProfile` and `CPhysicalBinding` are actual CObjects,
+not a second serialization engine. `CPhysicalComponentRegistry::compile`
+resolves names to trusted immutable component instances and delegates to the
+existing `CCompiledDocumentFormat` constructor. The resulting plan owns the
+component references and remains usable after the registry or declaration is
+destroyed. Per-document state is still allocated by the existing sessions.
+
+The following example describes a sectioned Binary profile with variable-width
+property strings, separate dictionary-backed class/schema names, and an
+application-configured collection codec. The application owns the registry
+and supplies the same component contracts to readers and writers:
+
+```cpp
+#include <lo6rs/physical_profiles.hpp>
+
+using namespace lo6rs::serialization;
+
+CPhysicalComponentRegistry registry;
+registry.addComponent<CStreamCollectionCodec>(
+    "example.marked.v1", marked_collection('B', 'I', 'E'));
+
+CPhysicalProfile declaration;
+declaration.m_base = "lo6rs.binary.v1";
+declaration.m_binaryRevision = 2;
+declaration.m_bindings = {
+    {"string", "lo6rs.string.length-varuint.v1"},
+    {"string.class", "lo6rs.string.dictionary.v1"},
+    {"string.schema", "lo6rs.string.dictionary.v1"},
+    {"integer", "lo6rs.integer.zigzag.v1"},
+    {"collection", "example.marked.v1"},
+};
+declaration.m_sectionOrder = {"objects", "classes", "strings"};
+const auto format = registry.compile(declaration);
+```
+
+The declaration can itself be serialized through an externally agreed bootstrap
+profile, for example `default_stream_binary().encodeObject(declaration)`, then
+loaded using `readObjectStrict` and compiled. When reading declarations as
+self-describing trees, call `CPhysicalProfile::staticClassInfo()` before
+lookup to register its reflected definitions. Do not use a profile to decode
+its own declaration before resolving it. Use strict bootstrap reads and never
+infer executable bindings from an unknown field. This API is independent of
+optional self-reflection initialization and of `CSchemaRegistry`.
+
+Declaration version 1 has four exact base IDs:
+
+| Base ID | Executable starting point |
+| --- | --- |
+| `lo6rs.text.v1` | Native configured Text (the default) |
+| `lo6rs.wire.v1` | Native configured Wire |
+| `lo6rs.binary.v1` | Sectioned dictionary Binary, revision 1 |
+| `lo6rs.packed.v1` | Bare packed Binary |
+
+An empty binding list leaves the existing executable configuration untouched.
+The Binary revision override is zero to inherit; a nonzero override is valid
+only for sectioned Binary. Custom sectioned Binary encodings require a distinct
+revision greater than 1, as before. The profile's declaration version and
+Binary document revision are different concepts.
+
+### Binding slots and component identities
+
+Each slot appears at most once; binding order has no semantic effect. `string`
+changes the default, and any explicit `string.*` slot overrides it for that
+role. Unspecified roles inherit the selected default. `integer` applies to
+integral values other than Boolean. The existing compiler rejects structural
+string-role overrides in Text/Wire (except `string.value`), and graph envelopes
+that conflict with inline Text discovery. Index, count, field and header slots
+are currently Binary-specific. `count` is the Binary structural count codec;
+`collection` selects the property collection codec independently.
+
+For compactness, each row below gives a literal ID prefix and the permitted
+suffixes; concatenate a prefix and suffix to form a full component ID.
+
+| Binding slots | ID prefix | Built-in suffixes |
+| --- | --- | --- |
+| `string`, `string.value`, `string.class`, `string.schema`, `string.enum`, `string.resource` | `lo6rs.string.` | `quoted.v1`, `terminated.v1`, `dictionary.v1`, `length32.v1`, `length-varuint.v1`, `hex-quoted.v1` |
+| `integer` | `lo6rs.integer.` | `decimal.v1`, `delimited-decimal.v1`, `fixed-le.v1`, `zigzag.v1` |
+| `index`, `count` | `lo6rs.index.` | `fixed32.v1`, `varuint.v1`, `network32.v1`, `decimal.v1` |
+| `field` | `lo6rs.field.` | `positional.v1`, `length32.v1`, `length-varuint.v1`, `quoted.v1` |
+| `collection` | `lo6rs.collection.` | `counted32.v1`, `counted-varuint.v1`, `text.v1`, `compact-text.v1` |
+| `graph` | `lo6rs.graph.` | `table.v1`, `framed-varuint.v1` |
+| `header` | `lo6rs.header.` | `binary.v1` |
+
+Registration is explicit and typed by component interface. Application IDs use
+ASCII letters, digits, periods, hyphens and underscores and must not use the
+reserved `lo6rs.` namespace. They identify a complete immutable configuration,
+including its parameters; use a new ID if a component's wire contract changes.
+An ID cannot be replaced or reused across component families within a registry.
+The declarations do not authenticate the registry or prove that independently
+written application components share a wire contract. They are not executable
+code, and compilation does not load plugins or resolve RTTI names.
+
+To name an auxiliary Binary section, register a `CStreamSectionComponent` under
+an application ID and place that ID in `m_extraSections`. `m_sectionOrder`
+contains **physical section names**, not component IDs, exactly once per
+section. If omitted, the compiled planner uses the base section order followed
+by auxiliary registration order. The component's own dependency declarations
+continue to control preparation and finalization; malformed ordering, missing
+services, duplicate section names, and dependency cycles are rejected by the
+existing planner. A component ID is not a replacement for its section name.
+
+The compiler rejects unsupported versions, unknown or wrong-family component
+IDs, duplicate slots, supplemental fields on profile/binding records, and
+string/collection limits supplied through the optional `CContext` argument.
+The underlying compiler still checks representation, framing, dependency and
+recovery contracts. A customized physical plan does not automatically inherit
+the default plan's opaque recovery qualification. Existing default bytes and
+native compiled-format APIs are unchanged.
+
+The version-1 declaration intentionally covers the component slots above and
+auxiliary section placement, not every member of `CBinaryConfiguration` or
+`CStreamConfiguration`. Arbitrary component parameters are currently configured
+by the host when registering the ID, not decoded from a file. Text syntax,
+magic, built-in section inventory, external class-version maps, reference and
+schema policy, and arbitrary trusted callbacks remain available through the
+existing executable configurations. General declarative parameters and
+header-driven version routing are the next work, not implicit behavior of this
+record. In particular, Binary's internal header revision does not by itself
+identify all customized component assignments.
+
+### Physical operation inventory
+
+This is the boundary audit for the configurable-serialization milestone:
+
+| Operation | Current configurable seam / outstanding work |
+| --- | --- |
+| Ordinary strings and non-Boolean integers | Shared `CStreamValueConfiguration`; named profile bindings now select their components. |
+| Boolean and IEEE floating-point values | `formats/value_codecs.hpp` excludes them from the integer seam; native `CText`, `CBinary`, `CWire` scalar policies still own their spelling or width/byte order. Separate physical codecs are needed rather than disguising them as integers. |
+| Class, schema, enum and resource names | Binary supports distinct string-role bindings where the document/session calls them. Text field names and inline discovery still use the lexical grammar; Wire structural names do not have an independent role override. |
+| Structural fields and collections | Binary field payload/collection components are selectable; Text field-name tokens and object grammar are still coordinated with discovery and opaque replay. Arbitrary positional class-dependent layout and byte-extent/implicit-length collection strategies are not general components yet. |
+| Graph envelope and identities | Existing streamed/staged graph table components can be selected; inline Text graph discovery remains grammar-specific. Reference encoding/identity selection still belongs to the executable Binary configuration/context. |
+| Built-in Binary header, section directory and string dictionary | Header and auxiliary sections have explicit components; built-in directory/offset rules, schema dictionary layout and string offset policies retain fixed internal contracts. Version routing and selecting alternative built-in section layouts are outstanding. |
+| Compound and specialized payloads | `CCodec` and `CType` determine semantic child traversal. Image/blob codecs in `image.hpp` fix the five-field image shape and raw-vs-hex payload strategy, though they reuse selected child value/collection encodings. No historical CFrame codec or fixture qualification yet. |
+
+New physical codecs should preserve semantic descriptors, use existing limits
+and traversal services, and add compatibility witnesses before becoming default
+components. The [portable runtime-class schema](schema-definitions.md) can
+already be installed transactionally from a document header; the next version
+routing layer should compose that capability with these physical declarations.
+
 ## Migration status and non-goals
 
 - The new shared value layer is used by composed packed/dictionary Binary and
@@ -578,8 +722,11 @@ checking. No untrusted count determines the number of registered components.
   No opaque data is silently re-emitted using changed component assignments.
 - No historical Velocity bytes have been verified. External versioned schema
   and bare stream options are starting points, not a compatibility claim.
-- A declarative component/profile vocabulary is now an upcoming milestone;
-  automatic negotiation of arbitrary consumer implementations is not proposed.
+- The initial declarative component/profile vocabulary is implemented with
+  host-registered immutable component identities and reflected transport.
+  General parameter declarations, arbitrary configuration policy settings and
+  header-driven profile routing remain outstanding. Automatic negotiation of
+  arbitrary consumer implementations is not proposed.
   Existing compile-time custom formats remain a supported escape hatch.
 
 This deliberately advances the architecture in verified steps instead of
@@ -596,8 +743,8 @@ class/schema translation and physical representation separate:
 
 | Work package | Acceptance boundary |
 | --- | --- |
-| Inventory and contracts | Document which physical operations still bypass component bindings, including structural field/class names, booleans/floats and custom value payloads. Preserve existing default Text, Wire and Binary bytes. |
-| Configurable physical plan | Stable component identities and validated parameter/role/section declarations select trusted compiled implementations. Reuse `CStreamConfiguration`, `CBinaryConfiguration`, and `CCompiledDocumentFormat` rather than parallel execution paths. Keep external profiles explicit; no arbitrary executable deserialization. |
+| Inventory and contracts | Initial [physical operation inventory](#physical-operation-inventory) complete; tests preserve existing default Text, Wire, packed and dictionary Binary bytes. |
+| Configurable physical plan | Initial [portable profile declarations](#portable-physical-profile-declarations) complete: stable IDs, typed registry, role/section bindings, existing compiler validation. General parameter and policy declarations remain. |
 | Header and version selection | Version/header discovery selects physical layout, class schemas and compatibility policy before dependent payloads. The staged schema-batch savepoint now works inside the enclosing read transaction; declarative header/physical-plan selection and fixture-specific extent contracts remain. Check dependencies, extents and byte budgets before publishing anything. |
 | Schema integration | Use the [portable declaration transport](schema-definitions.md) and live descriptors for contextual class layouts. Do not confuse source wire shape with native CType or infer unknown unframed bytes. Persist only the supported data contract, with registered native bindings. |
 | Historical acceptance | Obtain representative Zax level, model and frame fixtures and documented source layouts. Build minimal profiles and codecs needed to load them; compare decoded values, graph/resource identity and re-emitted bytes with the existing implementation. |

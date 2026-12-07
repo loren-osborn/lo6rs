@@ -81,6 +81,10 @@ if(lo6rs_testing)
   lo6rs_test(lo6rs_stream_field_contract_tests tests/stream_field_contract.cpp)
   lo6rs_test(lo6rs_promoted_edit_tests tests/promoted_edit.cpp)
   lo6rs_test(lo6rs_stream_profiles_tests tests/stream_profiles.cpp)
+  lo6rs_test(lo6rs_physical_profiles_tests tests/physical_profiles.cpp)
+  lo6rs_header_probe(lo6rs_physical_profiles_tests
+    "${CMAKE_CURRENT_BINARY_DIR}/serialization-header-tests/physical_profiles.cpp"
+    "lo6rs/physical_profiles.hpp" "" "")
   lo6rs_test(lo6rs_runtime_dispatch_tests tests/runtime_dispatch.cpp)
   set_tests_properties(lo6rs_runtime_dispatch_tests PROPERTIES TIMEOUT 60)
   lo6rs_test(lo6rs_javascript_bridge_tests tests/javascript_bridge.cpp)

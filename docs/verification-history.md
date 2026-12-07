@@ -2727,3 +2727,38 @@ The next milestone is the configurable physical serialization plan, including
 stable component identities and declarative header/version selection. See
 [header schema integration](schema-definitions.md#installing-a-schema-from-a-document-header)
 and [stream formats](stream-formats.md#next-configurable-serialization-milestone).
+
+## Portable physical component profiles
+
+Started from the user-supplied, formatted and documented `be8405e` main
+checkpoint. The new physical profile regression initially failed to compile
+because the public declaration API did not exist. `CPhysicalProfile` and
+`CPhysicalBinding` now provide reflected, serializable data declarations;
+`CPhysicalComponentRegistry` resolves stable, typed, immutable component
+identities into the existing compiled document formats. Tests compare all
+four default profile encodings byte-for-byte against the direct configuration,
+compare a customized Binary profile against an equivalent direct plan, and
+round-trip declarations through Text, Wire and configured Binary. They also
+cover custom Text/Wire profiles, graph identity, registry lifetime, auxiliary
+section placement and corruption, missing dependencies, invalid versions,
+wrong component families, duplicate slots/IDs, supplemental metadata,
+revision and representation constraints, and declaration limits.
+
+Clang Debug CMake build with LO6RS and ILCPL warnings-as-errors: all seven
+selected CTest suites passed (physical profiles, stream profiles, stream
+components, stream field contract, configured Binary, schema definitions and
+asset context). The independent public-header probe compiled. The final new
+regression also passed GCC `-Wall -Wextra -Wpedantic -Werror` and Clang
+AddressSanitizer/UndefinedBehaviorSanitizer with leak detection and halt-on-UB.
+Python CI helpers: 81 passes and two skips. Public type naming and style
+synchronization guards passed. The existing production serializers, ILCPL
+and previously generated API reference are unchanged. The full external CI/SDK
+matrix, pinned clang-format and new Doxygen generation have not been run.
+
+The physical operation audit and stable identity vocabulary are in
+[stream formats](stream-formats.md#portable-physical-profile-declarations).
+The new data declaration covers component/role bindings and auxiliary section
+placement, not all executable configuration knobs. General parameter
+records, header-driven version/profile selection, additional physical codecs,
+class-dependent positional layouts and historical fixture acceptance remain
+outstanding. No changes to default wire encodings are intended.

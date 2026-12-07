@@ -1,0 +1,278 @@
+#include <lo6rs/physical_profiles.hpp>
+#include <iostream>
+#include <sstream>
+
+using namespace lo6rs;
+using namespace lo6rs::serialization;
+namespace {
+void check(bool condition_bool, const char* message_ptr) {
+    if (!condition_bool)
+        throw std::runtime_error(message_ptr);
+}
+template <class F> void rejects(F&& action) {
+    try {
+        action();
+    } catch (const CError&) {
+        return;
+    }
+    throw std::runtime_error("expected physical profile rejection");
+}
+struct CPhysicalFixture : CObject {
+    std::string m_name = "wire;name";
+    std::vector<int> m_values{1, -256, 100000};
+    CPhysicalFixture* m_pNext = nullptr;
+    LO6RS_DECLARE_CLASS(CPhysicalFixture, CObject);
+};
+LO6RS_BEGIN_CLASS(CPhysicalFixture, "Physical Fixture")
+LO6RS_PROPERTY_NAMED(m_name, "name", "Name", string_type());
+LO6RS_PROPERTY_NAMED(m_values, "values", "Values", sequence_type(integer_type<int>()));
+LO6RS_PROPERTY_NAMED(m_pNext, "next", "Next", object_pointer_type<CPhysicalFixture>());
+LO6RS_END_CLASS()
+
+std::string graph_bytes(const CCompiledDocumentFormat& format, const CObject& root) {
+    std::ostringstream out;
+    format.writeGraph(out, root);
+    return out.str();
+}
+void check_graph(const CCompiledDocumentFormat& format, const std::string& bytes) {
+    std::istringstream input(bytes);
+    auto graph = format.readGraphStrict(input);
+    const auto& root = dynamic_cast<const CPhysicalFixture&>(graph.root());
+    check(root.m_name == "wire;name" && root.m_values == std::vector<int>({1, -256, 100000}) &&
+              root.m_pNext && root.m_pNext->m_pNext == &root, "profile graph round trip failed");
+}
+void defaults() {
+    CPhysicalComponentRegistry registry;
+    CPhysicalFixture root, other;
+    root.m_pNext = &other;
+    other.m_pNext = &root;
+    for (const auto& [base, configuration] : std::array{
+             std::pair{"lo6rs.text.v1", CDocumentConfiguration::text()},
+             std::pair{"lo6rs.wire.v1", CDocumentConfiguration::wire()},
+             std::pair{"lo6rs.binary.v1", CDocumentConfiguration::binary()},
+             std::pair{"lo6rs.packed.v1", CDocumentConfiguration::packed()}}) {
+        CPhysicalProfile profile;
+        profile.m_base = base;
+        const auto compiled = registry.compile(profile);
+        const auto bytes = graph_bytes(compiled, root);
+        check(bytes == graph_bytes(CCompiledDocumentFormat(configuration), root),
+              "default profile changed bytes");
+        check_graph(compiled, bytes);
+    }
+}
+CPhysicalProfile customized() {
+    CPhysicalProfile profile;
+    profile.m_base = "lo6rs.binary.v1";
+    profile.m_binaryRevision = 2;
+    profile.m_bindings = {{"string", "lo6rs.string.length-varuint.v1"},
+                          {"string.class", "lo6rs.string.dictionary.v1"},
+                          {"string.schema", "lo6rs.string.dictionary.v1"},
+                          {"integer", "lo6rs.integer.zigzag.v1"},
+                          {"index", "lo6rs.index.network32.v1"},
+                          {"count", "lo6rs.index.fixed32.v1"},
+                          {"field", "lo6rs.field.length-varuint.v1"},
+                          {"collection", "example.marked.v1"}};
+    profile.m_sectionOrder = {"objects", "classes", "strings"};
+    return profile;
+}
+void transport() {
+    CPhysicalComponentRegistry registry;
+    registry.addComponent<CStreamCollectionCodec>("example.marked.v1", marked_collection('B', 'I', 'E'));
+    const auto profile = customized();
+    CPhysicalFixture root, other;
+    root.m_pNext = &other;
+    other.m_pNext = &root;
+    auto compiled = registry.compile(profile);
+    auto bytes = graph_bytes(compiled, root);
+    check(bytes != graph_bytes(default_stream_binary(), root), "custom encoding not applied");
+    check_graph(compiled, bytes);
+    // Compare against direct executable configuration, not just symmetric bugs.
+    auto expected = CBinaryConfiguration::dictionary();
+    expected.m_revision = 2;
+    expected.m_valueComponents = CStreamValueConfiguration::wire();
+    expected.m_valueComponents->bindString(StreamStringRole::CLASS_NAME, dictionary_string());
+    expected.m_valueComponents->bindString(StreamStringRole::SCHEMA, dictionary_string());
+    expected.m_pIndexComponent = network_index32();
+    expected.m_pCountComponent = little_endian_index32();
+    expected.m_pFieldComponent = length_framed_field(varuint_index());
+    expected.m_pCollectionComponent = marked_collection('B', 'I', 'E');
+    expected.m_sectionOrder = {"objects", "classes", "strings"};
+    check(bytes == graph_bytes(CCompiledDocumentFormat({expected}), root), "declarative/direct mismatch");
+    for (const auto* transport_ptr : {&default_stream_text(), &default_stream_binary(), &default_stream_wire()}) {
+        auto wire = transport_ptr->encodeObject(profile);
+        CPhysicalProfile restored;
+        std::istringstream input(wire);
+        transport_ptr->readObjectStrict(input, wire.size(), restored);
+        check(graph_bytes(registry.compile(restored), root) == bytes, "profile transport changed encoding");
+    }
+    // Binding order is irrelevant: roles are independent slots.
+    auto reordered = profile;
+    std::reverse(reordered.m_bindings.begin(), reordered.m_bindings.end());
+    check(graph_bytes(registry.compile(reordered), root) == bytes, "binding order affected encoding");
+}
+// A registered auxiliary section must keep its own state and dependency
+// contract. The profile merely names it; the existing planner owns ordering.
+class CMarkerSectionState final : public CStreamSectionState {
+public:
+    void write(std::ostream& out, const CContext&, const CStreamStringServices&) override {
+        out.put('!');
+    }
+    void read(std::istream& in, const CContext&, const CStreamStringServices&) override {
+        if (in.get() != '!')
+            throw CError("invalid marker section");
+    }
+};
+class CMarkerSection final : public CStreamSectionComponent {
+    std::string m_name;
+    memory::Vector<std::string> m_dependencies;
+
+public:
+    CMarkerSection(std::string name, memory::Vector<std::string> dependencies)
+        : m_name(std::move(name)), m_dependencies(std::move(dependencies)) {}
+    CStreamSectionSpec specification() const override { return {m_name, m_dependencies}; }
+    StreamRepresentation representation() const noexcept override {
+        return StreamRepresentation::BINARY_ONLY;
+    }
+    std::unique_ptr<CStreamSectionState> create(StreamDirection, const CContext&) const override {
+        return std::make_unique<CMarkerSectionState>();
+    }
+};
+void sections() {
+    CPhysicalComponentRegistry registry;
+    registry.addComponent<CStreamSectionComponent>("example.marker.v1",
+        std::make_shared<CMarkerSection>("marker", memory::Vector<std::string>{"strings"}));
+    registry.addComponent<CStreamSectionComponent>("example.broken.v1",
+        std::make_shared<CMarkerSection>("broken", memory::Vector<std::string>{"absent"}));
+    CPhysicalProfile profile;
+    profile.m_base = "lo6rs.binary.v1";
+    profile.m_binaryRevision = 2;
+    profile.m_extraSections = {"example.marker.v1"};
+    profile.m_sectionOrder = {"objects", "marker", "classes", "strings"};
+    profile.m_bindings = {{"header", "lo6rs.header.binary.v1"}};
+    CPhysicalFixture a, b;
+    a.m_pNext = &b;
+    b.m_pNext = &a;
+    auto compiled = registry.compile(profile);
+    auto bytes = graph_bytes(compiled, a);
+    check_graph(compiled, bytes);
+    const auto declaration = default_stream_text().encodeObject(profile);
+    CPhysicalProfile restored;
+    std::istringstream declaration_input(declaration);
+    default_stream_text().readObjectStrict(declaration_input, declaration.size(), restored);
+    check(graph_bytes(registry.compile(restored), a) == bytes,
+          "auxiliary section declaration was not preserved");
+    CCompiledBinaryFormat physical(std::get<CBinaryConfiguration>(compiled.configuration().m_profile));
+    std::istringstream input(bytes);
+    auto info = physical.inspect(input);
+    const auto offset = info.m_extraSectionOffsets.at("marker");
+    check(info.m_sectionOffsets[2] < offset && offset < info.m_sectionOffsets[1],
+          "declared physical section order lost");
+    bytes.at(static_cast<std::size_t>(offset)) = '?';
+    rejects([&] { check_graph(compiled, bytes); });
+    profile.m_extraSections = {"example.broken.v1"};
+    profile.m_sectionOrder.clear();
+    rejects([&] { registry.compile(profile); });
+    profile.m_extraSections = {"example.marker.v1", "example.marker.v1"};
+    rejects([&] { registry.compile(profile); });
+    profile.m_extraSections = {"lo6rs.header.binary.v1"};
+    rejects([&] { registry.compile(profile); });
+}
+void stream_overrides() {
+    CPhysicalFixture a, b;
+    a.m_pNext = &b;
+    b.m_pNext = &a;
+    CPhysicalComponentRegistry registry;
+    CPhysicalProfile text;
+    text.m_bindings = {{"string.value", "lo6rs.string.hex-quoted.v1"},
+                       {"collection", "lo6rs.collection.compact-text.v1"}};
+    auto compiled_text = registry.compile(text);
+    auto bytes = graph_bytes(compiled_text, a);
+    check(bytes != graph_bytes(default_stream_text(), a), "Text bindings ignored");
+    check_graph(compiled_text, bytes);
+    CPhysicalProfile wire;
+    wire.m_base = "lo6rs.wire.v1";
+    wire.m_bindings = {{"string", "lo6rs.string.length32.v1"},
+                       {"integer", "lo6rs.integer.fixed-le.v1"},
+                       {"collection", "lo6rs.collection.counted32.v1"},
+                       {"graph", "lo6rs.graph.framed-varuint.v1"}};
+    auto compiled_wire = registry.compile(wire);
+    bytes = graph_bytes(compiled_wire, a);
+    check(bytes != graph_bytes(default_stream_wire(), a), "Wire bindings ignored");
+    check_graph(compiled_wire, bytes);
+    // Compiled formats own their shared component instances independently of
+    // the registry, including application-specific parameterizations.
+    auto detached = [&] {
+        CPhysicalComponentRegistry local;
+        local.addComponent<CStreamCollectionCodec>("example.marked.v1", marked_collection('B', 'I', 'E'));
+        return local.compile(customized());
+    }();
+    check_graph(detached, graph_bytes(detached, a));
+}
+void invalid() {
+    CPhysicalComponentRegistry registry;
+    rejects([&] { registry.addComponent<CStreamStringCodec>("lo6rs.string.quoted.v1", quoted_string()); });
+    rejects([&] { registry.addComponent<CStreamStringCodec>("", quoted_string()); });
+    rejects([&] { registry.addComponent<CStreamStringCodec>("custom.null.v1", {}); });
+    registry.addComponent<CStreamStringCodec>("custom.string.v1", quoted_string());
+    rejects([&] { registry.addComponent<CStreamIntegerCodec>("custom.string.v1", decimal_integer()); });
+    CPhysicalProfile profile;
+    profile.m_version = 2;
+    rejects([&] { registry.compile(profile); });
+    profile.m_version = 1;
+    profile.m_base = "missing";
+    rejects([&] { registry.compile(profile); });
+    profile.m_base = "lo6rs.text.v1";
+    profile.m_bindings = {{"string", "missing"}};
+    rejects([&] { registry.compile(profile); });
+    profile.m_bindings = {{"string", "lo6rs.integer.decimal.v1"}};
+    rejects([&] { registry.compile(profile); });
+    profile.m_bindings = {{"bogus", "lo6rs.string.quoted.v1"}};
+    rejects([&] { registry.compile(profile); });
+    profile.m_bindings = {{"string", "lo6rs.string.quoted.v1"}, {"string", "lo6rs.string.quoted.v1"}};
+    rejects([&] { registry.compile(profile); });
+    profile.m_bindings = {{"string.class", "lo6rs.string.quoted.v1"}};
+    rejects([&] { registry.compile(profile); });
+    profile.m_bindings = {{"index", "lo6rs.index.fixed32.v1"}};
+    rejects([&] { registry.compile(profile); });
+    profile.m_bindings.clear();
+    profile.m_binaryRevision = 2;
+    rejects([&] { registry.compile(profile); });
+    profile.m_binaryRevision = 0;
+    profile.m_sectionOrder = {"objects"};
+    rejects([&] { registry.compile(profile); });
+    profile = customized();
+    registry.addComponent<CStreamCollectionCodec>("example.marked.v1", marked_collection('B', 'I', 'E'));
+    profile.m_binaryRevision = 1;
+    rejects([&] { registry.compile(profile); });
+    profile.m_binaryRevision = 2;
+    profile.m_sectionOrder = {"objects", "strings", "strings"};
+    rejects([&] { registry.compile(profile); });
+    profile = customized();
+    CContext limited;
+    limited.m_maxCollection = 1;
+    rejects([&] { registry.compile(profile, limited); });
+    limited = {};
+    limited.m_maxString = 2;
+    rejects([&] { registry.compile(profile, limited); });
+    profile.replaceGenericData(std::make_unique<CGenericData>());
+    rejects([&] { registry.compile(profile); });
+    profile.replaceGenericData(nullptr);
+    profile.m_bindings.front().replaceGenericData(std::make_unique<CGenericData>());
+    rejects([&] { registry.compile(profile); });
+    profile.m_bindings.front().replaceGenericData(nullptr);
+    // Failed compilation must not change the registry or its existing profiles.
+    (void)registry.compile(profile);
+}
+} // namespace
+int main() try {
+    defaults();
+    transport();
+    sections();
+    stream_overrides();
+    invalid();
+    std::cout << "physical profiles PASS\n";
+    return 0;
+} catch (const std::exception& error) {
+    std::cerr << error.what() << '\n';
+    return 1;
+}
