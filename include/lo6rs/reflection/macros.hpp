@@ -152,6 +152,8 @@ public:                                                                         
         };                                                                                         \
     };
 #define LO6RS_DETAIL_GENERATE_0() ::lo6rs::detail::install_default_bridges<Lo6rsSelf>(*builder_ptr);
+// Generated local classes may be abstract for invalid lists; the explicit
+// completeness assertion in install_method_bridges diagnoses that contract.
 #define LO6RS_DETAIL_GENERATE_1()                                                                  \
     DEFINE_EACH_METHOD_FOR_LO6RS(LO6RS_DETAIL_REGISTER_METHOD)                                     \
     [&]<class Native>() {                                                                          \
@@ -162,10 +164,10 @@ public:                                                                         
             using Lo6rsSelf [[maybe_unused]] = Native;                                             \
             using Layers = ::lo6rs::detail::CGeneratedBridgeLayers<Native>;                        \
             using RuntimeParent = typename Layers::CRuntime;                                       \
-            struct CUnknownInternal final : Layers::CUnknown {                                     \
+            struct CUnknownInternal : Layers::CUnknown {                                           \
                 DEFINE_EACH_METHOD_FOR_LO6RS(LO6RS_DETAIL_UNKNOWN_METHOD)                          \
             };                                                                                     \
-            struct CRuntimeDefinedInternal final : RuntimeParent {                                 \
+            struct CRuntimeDefinedInternal : RuntimeParent {                                       \
                 using RuntimeParent::RuntimeParent;                                                \
                 using Lo6rsDeclaring = Native;                                                     \
                 DEFINE_EACH_METHOD_FOR_LO6RS(LO6RS_DETAIL_RUNTIME_METHOD)                          \

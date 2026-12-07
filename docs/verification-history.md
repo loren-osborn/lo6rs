@@ -2775,3 +2775,44 @@ changes or new test claims. The preceding checkpoint's seven-suite Clang,
 focused GCC and sanitizer results apply to the unchanged production and test
 sources. Full CI and generated-reference qualification remain outstanding.
 See [continuation handoff](development/continuation-handoff.md).
+
+## CI portability repair after the development freeze
+
+Recovered full main history at `9210bb7` (code checkpoint `e8116cf`). The
+owner's supplied GitHub Actions log archive `logs_129110208313.zip` tested the
+ancestor `be8405e`, not the recovered HEAD. Its GCC Debug and Release full SDK
+runs passed 297/297 each, and coverage passed 295/295. Both Linux Clang runs
+and both Apple ARM64 runs failed the same two generated-method negative
+contracts; MSVC Debug and Release failed compiling the memory-documentation
+and metadata callers; formatting passed. Generated API reference failed the
+freshness check, including 64 untracked generated pages on that revision.
+
+The original two negative tests reproduced locally under Clang 17 with
+warnings-as-errors before the repair. Rejected reference-returning signatures
+no longer instantiate temporary value unboxing. Generated local bridge classes
+can reach the existing completeness assertion without the secondary Clang
+abstract-final-class diagnostic. No test expectation, classifier, warning
+option or supported configuration was relaxed. Capability generation now
+selects the throwing and noexcept binders explicitly rather than depending on
+MSVC function-pointer overload deduction. The opaque context state has an
+accessible empty constructor for aggregate initialization; live-state copy,
+assignment and data remain private. Regression coverage verifies the original
+aggregate and copy contracts and exact capability result/noexcept constraints.
+
+Local Clang 17 Debug with warnings-as-errors: eight runtime CTest suites passed
+(context contract, type capabilities, fallback values, generated bridges,
+asset context, schema definitions, self-reflection and physical profiles). Six
+generated-method negative compilation contracts passed, including the two
+original red cases. The metadata caller, documented memory caller and the
+selected independent reflection/physical-profile header probes compiled.
+GCC 14.2 strict-warning capability regression built and passed. The metadata
+caller, documented memory caller and context contract also passed Clang syntax
+checks using the local Boost.Any backend. These checks are not MSVC or Apple
+Clang qualification. No complete local matrix or new sanitizer run was done.
+
+The pinned clang-format 23.1.1 and Doxygen 1.18.0 were not installed locally.
+The generated API reference remains stale; regenerate both trees using the
+pinned tools before pushing, stage new pages as well as modified/deleted pages,
+and rerun full external CI. Do not advance to the version-notification feature
+increment until that baseline is qualified. Neither the physical plan nor the
+application-owned compatibility policy was changed by this repair.

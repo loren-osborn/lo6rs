@@ -50,6 +50,24 @@ public:
 };
 static_assert(NumericDescriptor<CCustomNumeric>);
 
+// A throwing operation cannot populate a noexcept slot, and an exact
+// result type is required even if another result would be convertible.
+class CThrowingNumeric final : public CCapabilityType<CThrowingNumeric, CNativeType<int>> {
+public:
+    std::optional<CNumericBounds> capNumericBounds() const {
+        return CNumericBounds{1, 9};
+    }
+};
+class CWrongNumeric final : public CCapabilityType<CWrongNumeric, CNativeType<int>> {
+public:
+    CNumericBounds capNumericBounds() const noexcept {
+        return {1, 9};
+    }
+};
+static_assert(!detail::bind_numeric_capability_table<CThrowingNumeric>.m_pNumericBounds);
+static_assert(!detail::bind_numeric_capability_table<CWrongNumeric>.m_pNumericBounds);
+static_assert(!detail::bind_fallback_storage_pointer<CNativeType<std::string>>());
+
 template <NumericDescriptor D> auto bounds(const D& descriptor) {
     return descriptor.capNumericBounds();
 }
@@ -59,6 +77,12 @@ int main() {
         CIntegerType<int> concrete(-4, 15, 2);
         LO6RS_TEST_CHECK(bounds(concrete)->m_maximum == 15);
         LO6RS_TEST_CHECK(bounds(CStandaloneNumeric{})->m_minimum == 1);
+        CThrowingNumeric throwing;
+        CWrongNumeric wrong;
+        LO6RS_TEST_CHECK(!throwing.hasCapability<CNumericCapability>());
+        LO6RS_TEST_CHECK(!wrong.hasCapability<CNumericCapability>());
+        LO6RS_TEST_CHECK(!string_type()->hasCapability<CFallbackStorageCapability>());
+        LO6RS_TEST_CHECK(integer_type<int>()->hasCapability<CFallbackStorageCapability>());
         CCustomNumeric custom;
         const CType& erased_custom = custom;
         LO6RS_TEST_CHECK(bounds(custom)->m_maximum == 9);

@@ -27,6 +27,17 @@ LO6RS_END_CLASS()
 static_assert(std::is_aggregate_v<CContext>);
 static_assert(std::is_copy_constructible_v<CContext>);
 static_assert(std::is_copy_assignable_v<CContext>);
+// Aggregate initialization at an external call site must not need access to
+// the opaque read state's private copy operations or its transaction data.
+static_assert(std::is_default_constructible_v<CContext>);
+static_assert(!std::is_copy_assignable_v<decltype(CContext::m_assetReadState)>);
+static_assert(!std::is_copy_constructible_v<decltype(CContext::m_assetReadState)>);
+
+static void default_context(const CContext& context = {}) {
+    LO6RS_TEST_CHECK(context.m_maxDepth == 128);
+    LO6RS_TEST_CHECK(context.compatibilityMode() == CompatibilityMode::STRICT);
+    LO6RS_TEST_CHECK(!context.m_pAssetContext && context.contextualClasses().empty());
+}
 
 template <class Action> void rejects(Action action) {
     try {
@@ -263,6 +274,8 @@ static void compiled_document_reentry() {
 }
 
 int main() try {
+    default_context();
+    default_context(CContext{});
     copy_and_location();
     graph_plans();
     component_mode_once();

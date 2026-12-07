@@ -221,13 +221,20 @@ bool has_generated_implementation(const CObject& object, std::string_view key) {
 template <class R, class MethodPointer>
 R invoke_generated(CObjectView receiver, std::string_view key,
                    const std::vector<memory::any>& args) {
-    static_assert(CGeneratedSignature<MethodPointer>::value);
-    static_assert(std::is_same_v<R, typename CGeneratedSignature<MethodPointer>::Result>);
-    require_generated_signature<MethodPointer>(receiver.read(), key);
-    if constexpr (std::is_void_v<R>)
-        (void)dispatch_runtime_method(receiver, key, args);
-    else
-        return memory::any_cast<R>(dispatch_runtime_method(receiver, key, args));
+    static_assert(CGeneratedSignature<MethodPointer>::value,
+                  "generated methods require non-noexcept const or nonconst value signatures");
+    // Do not instantiate value dispatch for a rejected signature: a reference
+    // result would otherwise attempt to return a reference into a temporary any.
+    if constexpr (CGeneratedSignature<MethodPointer>::value) {
+        static_assert(std::is_same_v<R, typename CGeneratedSignature<MethodPointer>::Result>);
+        require_generated_signature<MethodPointer>(receiver.read(), key);
+        if constexpr (std::is_void_v<R>)
+            (void)dispatch_runtime_method(receiver, key, args);
+        else
+            return memory::any_cast<R>(dispatch_runtime_method(receiver, key, args));
+    } else {
+        throw std::logic_error("unsupported generated signature");
+    }
 }
 // A header-visible method contract supplies actual named C++ overrides, not
 // merely runtime descriptors. Unlisted classes contribute no template layer.
@@ -297,9 +304,11 @@ template <class Native> void install_default_bridges(CClassInfo& builder) {
                          !std::is_final_v<Native>) {
         using Layers = CGeneratedBridgeLayers<Native>;
         if constexpr (Layers::PRESENT) {
-            struct CUnknownInternal final : Layers::CUnknown {};
+            // The completeness assertion in install_method_bridges owns
+            // rejection of abstract generated classes, not a final-class warning.
+            struct CUnknownInternal : Layers::CUnknown {};
             using RuntimeParent = typename Layers::CRuntime;
-            struct CRuntimeDefinedInternal final : RuntimeParent {
+            struct CRuntimeDefinedInternal : RuntimeParent {
                 using RuntimeParent::RuntimeParent;
             };
             install_method_bridges<CUnknownInternal, CRuntimeDefinedInternal, Native>(builder, {});

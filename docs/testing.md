@@ -260,8 +260,17 @@ complements, not interchangeable with the named cases.
 CTest suite serially by default. `TEST_JOBS=N` enables additional parallelism,
 not a smaller suite. Compile/link rejection tests use the parent build tree and
 remain serialized to avoid generator races. Each individual negative source
-still has to fail with its expected diagnostic. A shared precompiled-header
-experiment did not improve measured GCC rejection times and was not retained.
+still has to fail with its expected diagnostic. Strict negative builds also
+reject compiler warnings, including warnings promoted to errors. In particular,
+rejected generated reference-returning methods must not instantiate value
+unboxing from a temporary, and incomplete generated bridge classes must reach
+the explicit abstract-method diagnostic without an abstract-final-class warning.
+The context contract checks external default-argument/aggregate construction
+while retaining private copy and assignment of the opaque read state. The
+capability contract checks that throwing or incorrectly typed operations cannot
+populate a noexcept slot and that unsupported fallback storage stays absent.
+A shared precompiled-header experiment did not improve measured GCC rejection
+times and was not retained.
 
 Installed-package and source-embedding consumers intentionally configure and
 compile in fresh directories; successful negative compilation/linking is never

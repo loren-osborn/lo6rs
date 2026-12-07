@@ -62,11 +62,15 @@ private:
         friend class detail::CAssetClassBatch;
         std::shared_ptr<CAssetContext::CState> m_pState;
         std::shared_ptr<bool> m_pActive;
-        CAssetReadState() = default;
         CAssetReadState(const CAssetReadState&) = default;
         CAssetReadState(CAssetReadState&&) noexcept = default;
         CAssetReadState& operator=(const CAssetReadState&) = default;
         CAssetReadState& operator=(CAssetReadState&&) noexcept = default;
+
+    public:
+        // Aggregate initialization may check access from the caller (MSVC).
+        // Empty state is harmless; copying or mutating a live state is private.
+        CAssetReadState() = default;
     };
 
 public:

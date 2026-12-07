@@ -19,7 +19,7 @@ constexpr void bind_operation(R (*&slot)(const CType&, A...), F) {
     }
 }
 template <class D, class R, class... A, class F>
-constexpr void bind_operation(R (*&slot)(const CType&, A...) noexcept, F) {
+constexpr void bind_noexcept_operation(R (*&slot)(const CType&, A...) noexcept, F) {
     if constexpr (requires(const D& descriptor, A... args) {
                       { F{}(descriptor, std::forward<A>(args)...) } noexcept -> std::same_as<R>;
                   }) {
@@ -29,19 +29,23 @@ constexpr void bind_operation(R (*&slot)(const CType&, A...) noexcept, F) {
     }
 }
 
-// One small expression adapter handles all signatures without requiring an
-// interface base class for each capability. Undefine the local macro below.
-#define LO6RS_BIND_OPERATION(slot, method)                                                         \
-    bind_operation<D>(result.slot,                                                                 \
-                      []<class E, class... A>(const E& descriptor, A&&... args) noexcept(          \
-                          noexcept(descriptor.method(std::forward<A>(args)...)))                   \
-                          -> decltype(descriptor.method(std::forward<A>(args)...)) {               \
-                          return descriptor.method(std::forward<A>(args)...);                      \
-                      })
+// Distinct binder names avoid MSVC's ambiguous deduction of otherwise
+// identical throwing and noexcept function-pointer overloads. The exact
+// return type and noexcept contract still apply to each declared slot.
+// One expression adapter handles all signatures; undefine the macros below.
+#define LO6RS_BIND_OPERATION_WITH(binder, slot, method)                                           \
+    binder<D>(result.slot, []<class E, class... A>(const E& descriptor, A&&... args) noexcept(       \
+                               noexcept(descriptor.method(std::forward<A>(args)...)))              \
+                               -> decltype(descriptor.method(std::forward<A>(args)...)) {          \
+        return descriptor.method(std::forward<A>(args)...);                                       \
+    })
+#define LO6RS_BIND_OPERATION(slot, method) LO6RS_BIND_OPERATION_WITH(bind_operation, slot, method)
+#define LO6RS_BIND_NOEXCEPT_OPERATION(slot, method)                                                \
+    LO6RS_BIND_OPERATION_WITH(bind_noexcept_operation, slot, method)
 
 template <class D> constexpr CSemanticCapability bind_semantic_capability() {
     CSemanticCapability result;
-    LO6RS_BIND_OPERATION(m_pSemanticKind, capSemanticKind);
+    LO6RS_BIND_NOEXCEPT_OPERATION(m_pSemanticKind, capSemanticKind);
     return result;
 }
 template <class D>
@@ -56,7 +60,7 @@ template <class D> constexpr const CSemanticCapability* bind_semantic_capability
 
 template <class D> constexpr CNumericCapability bind_numeric_capability() {
     CNumericCapability result;
-    LO6RS_BIND_OPERATION(m_pNumericBounds, capNumericBounds);
+    LO6RS_BIND_NOEXCEPT_OPERATION(m_pNumericBounds, capNumericBounds);
     return result;
 }
 template <class D>
@@ -88,7 +92,7 @@ template <class D> constexpr const CEnumerationCapability* bind_enumeration_capa
 
 template <class D> constexpr CBitfieldCapability bind_bitfield_capability() {
     CBitfieldCapability result;
-    LO6RS_BIND_OPERATION(m_pBitfieldMembers, capBitfieldMembers);
+    LO6RS_BIND_NOEXCEPT_OPERATION(m_pBitfieldMembers, capBitfieldMembers);
     LO6RS_BIND_OPERATION(m_pBitfieldGet, capBitfieldGet);
     LO6RS_BIND_OPERATION(m_pBitfieldSet, capBitfieldSet);
     return result;
@@ -105,7 +109,7 @@ template <class D> constexpr const CBitfieldCapability* bind_bitfield_capability
 
 template <class D> constexpr CElementTypeCapability bind_element_type_capability() {
     CElementTypeCapability result;
-    LO6RS_BIND_OPERATION(m_pElementType, capElementType);
+    LO6RS_BIND_NOEXCEPT_OPERATION(m_pElementType, capElementType);
     return result;
 }
 template <class D>
@@ -120,7 +124,7 @@ template <class D> constexpr const CElementTypeCapability* bind_element_type_cap
 
 template <class D> constexpr CCollectionCapability bind_collection_capability() {
     CCollectionCapability result;
-    LO6RS_BIND_OPERATION(m_pFixedExtent, capFixedExtent);
+    LO6RS_BIND_NOEXCEPT_OPERATION(m_pFixedExtent, capFixedExtent);
     LO6RS_BIND_OPERATION(m_pElements, capElements);
     LO6RS_BIND_OPERATION(m_pCompose, capCompose);
     LO6RS_BIND_OPERATION(m_pElementCount, capElementCount);
@@ -142,9 +146,9 @@ template <class D> constexpr const CCollectionCapability* bind_collection_capabi
 
 template <class D> constexpr CAssociativeCapability bind_associative_capability() {
     CAssociativeCapability result;
-    LO6RS_BIND_OPERATION(m_pKeyType, capKeyType);
-    LO6RS_BIND_OPERATION(m_pMappedType, capMappedType);
-    LO6RS_BIND_OPERATION(m_pOrderedKeys, capOrderedKeys);
+    LO6RS_BIND_NOEXCEPT_OPERATION(m_pKeyType, capKeyType);
+    LO6RS_BIND_NOEXCEPT_OPERATION(m_pMappedType, capMappedType);
+    LO6RS_BIND_NOEXCEPT_OPERATION(m_pOrderedKeys, capOrderedKeys);
     LO6RS_BIND_OPERATION(m_pEntries, capEntries);
     LO6RS_BIND_OPERATION(m_pComposeEntries, capComposeEntries);
     LO6RS_BIND_OPERATION(m_pMapSet, capMapSet);
@@ -167,10 +171,10 @@ template <class D> constexpr const CAssociativeCapability* bind_associative_capa
 
 template <class D> constexpr CObjectCapability bind_object_capability() {
     CObjectCapability result;
-    LO6RS_BIND_OPERATION(m_pObjectReferenceKind, capObjectReferenceKind);
-    LO6RS_BIND_OPERATION(m_pClassAccessor, capClassAccessor);
+    LO6RS_BIND_NOEXCEPT_OPERATION(m_pObjectReferenceKind, capObjectReferenceKind);
+    LO6RS_BIND_NOEXCEPT_OPERATION(m_pClassAccessor, capClassAccessor);
     LO6RS_BIND_OPERATION(m_pObjectTarget, capObjectTarget);
-    LO6RS_BIND_OPERATION(m_pCanFollowUnboundObject, capCanFollowUnboundObject);
+    LO6RS_BIND_NOEXCEPT_OPERATION(m_pCanFollowUnboundObject, capCanFollowUnboundObject);
     LO6RS_BIND_OPERATION(m_pObjectFromValue, capObjectFromValue);
     LO6RS_BIND_OPERATION(m_pObjectValue, capObjectValue);
     return result;
@@ -208,7 +212,7 @@ template <class D> constexpr const CListCapability* bind_list_capability_pointer
 
 template <class D> constexpr CReferenceCapability bind_reference_capability() {
     CReferenceCapability result;
-    LO6RS_BIND_OPERATION(m_pPointeeConst, capPointeeConst);
+    LO6RS_BIND_NOEXCEPT_OPERATION(m_pPointeeConst, capPointeeConst);
     LO6RS_BIND_OPERATION(m_pDereference, capDereference);
     return result;
 }
@@ -224,7 +228,7 @@ template <class D> constexpr const CReferenceCapability* bind_reference_capabili
 
 template <class D> constexpr CNullableCapability bind_nullable_capability() {
     CNullableCapability result;
-    LO6RS_BIND_OPERATION(m_pNullable, capNullable);
+    LO6RS_BIND_NOEXCEPT_OPERATION(m_pNullable, capNullable);
     return result;
 }
 template <class D>
@@ -256,7 +260,7 @@ constexpr const CResourceTraversalCapability* bind_resource_traversal_capability
 
 template <class D> constexpr CVariantCapability bind_variant_capability() {
     CVariantCapability result;
-    LO6RS_BIND_OPERATION(m_pAlternativeCount, capAlternativeCount);
+    LO6RS_BIND_NOEXCEPT_OPERATION(m_pAlternativeCount, capAlternativeCount);
     LO6RS_BIND_OPERATION(m_pAlternativeType, capAlternativeType);
     LO6RS_BIND_OPERATION(m_pActiveAlternative, capActiveAlternative);
     LO6RS_BIND_OPERATION(m_pAlternativeIndex, capAlternativeIndex);
@@ -295,7 +299,9 @@ template <class D> constexpr const CFallbackStorageCapability* bind_fallback_sto
         return nullptr;
 }
 
+#undef LO6RS_BIND_NOEXCEPT_OPERATION
 #undef LO6RS_BIND_OPERATION
+#undef LO6RS_BIND_OPERATION_WITH
 
 template <class D>
 inline constexpr CTypeCapabilities descriptor_capabilities{
