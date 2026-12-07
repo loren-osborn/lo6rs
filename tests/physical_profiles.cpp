@@ -1,4 +1,5 @@
 #include <lo6rs/physical_profiles.hpp>
+#include <lo6rs/binary/schema_fingerprints.hpp>
 #include <iostream>
 #include <sstream>
 
@@ -214,6 +215,14 @@ void sections() {
         std::get<CBinaryConfiguration>(compiled.configuration().m_profile));
     std::istringstream input(bytes);
     auto info = physical.inspect(input);
+    const CCompiledBinaryFormat native(CBinaryConfiguration::dictionary());
+    std::istringstream native_input(graph_bytes(default_stream_binary(), a));
+    const auto native_info = native.inspect(native_input);
+    const auto crc = crc32_digest();
+    const auto evidence = make_digest_evidence(*crc, canonical_class_dictionary(native_info.m_classes));
+    check(verify_digest(*crc, evidence, canonical_class_dictionary(info.m_classes)) ==
+              DigestVerification::MATCH,
+          "physical section configuration changed semantic schema fingerprint");
     const auto offset = info.m_extraSectionOffsets.at("marker");
     check(info.m_sectionOffsets[2] < offset && offset < info.m_sectionOffsets[1],
           "declared physical section order lost");
