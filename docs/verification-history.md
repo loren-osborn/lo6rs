@@ -2850,3 +2850,29 @@ for local reproduction. The full local matrix, a new sanitizer run, and
 pinned clang-format 23.1.1 and Doxygen 1.18.0 remain unverified. Regenerate
 and stage both API reference trees before external CI. Feature development
 remains separate from this repair.
+
+### Additional strict control-flow diagnostics
+
+The strict developer-build policy now selects Clang/Apple Clang's
+`-Wunreachable-code-aggressive` or GCC's `-Wswitch-unreachable`,
+`-Wduplicated-cond`, `-Wduplicated-branches` and `-Wlogical-op`. MSVC `/WX`
+remains unchanged. The same private flags apply to ILCPL and the independent
+consumer fixtures; exported package targets do not acquire them. The existing
+baseline `-Wall -Wextra -Wpedantic` settings were not broadened in this change.
+
+Local Linux Clang 17 and GCC 14.2 Debug configurations (`-O0 -g0`) each
+produced 636 compilation database entries containing the requested strict
+flags. Both compilers built and passed the five focused LO6RS runtime suites
+(physical profiles, generated bridges, type capabilities, asset contexts and
+asset catalogs), four ILCPL native function/class suites (including their
+no-exceptions/no-RTTI variants), the compiler-policy fixture and the relocated
+ILCPL install contract. The new negative probes verify the exact fatal
+warning diagnostic for deliberately unreachable Clang returns and all four
+GCC warning flags. No C++ implementation changes or warning suppressions were
+needed. Committed API reference checks passed; Doxygen was not regenerated.
+Both compilers also passed the installed LO6RS consumer contract; the source
+consumer configured successfully with all 15 compilation commands using the
+intended strict policy for each compiler. The source-consumer builds and
+isolated ILCPL source-build contracts were not completed in this increment.
+The full 782-step build per compiler, complete test matrix, Apple Clang,
+MSVC, optional SDK combinations and pinned formatting remain unverified.

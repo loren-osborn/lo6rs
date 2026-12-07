@@ -121,9 +121,13 @@ All nine compiler/SDK lanes and the instrumented coverage lane enable
 `LO6RS_WARNINGS_AS_ERRORS=ON` and `ILCPL_WARNINGS_AS_ERRORS=ON`. They apply
 `/WX` on MSVC and `-Werror` on GCC and Clang to project-owned executables,
 object libraries, archives and modules, including the independent consumer
-contracts. Existing warning levels are unchanged. Neither option is exported
-through `lo6rs::core`, `ilcpl::core` or the source-built SDK interfaces; ordinary
-consumer builds default to `OFF`. The parent strict option also enables the
+contracts. Strict GCC builds additionally enable `-Wswitch-unreachable`,
+`-Wduplicated-cond`, `-Wduplicated-branches` and `-Wlogical-op`; strict Clang
+and Apple Clang builds enable `-Wunreachable-code-aggressive`. These are
+supplemental diagnostics, not equivalents of every MSVC C4702 case. None of
+the private strict warning flags are exported through `lo6rs::core`,
+`ilcpl::core` or the source-built SDK interfaces; ordinary consumer builds
+default to `OFF`. The parent strict option also enables the
 embedded ILCPL policy, while ILCPL can be built strictly on its own.
 
 The supplemental build-log check rejects compiler warnings that may bypass
@@ -131,9 +135,11 @@ compiler severity switches, especially MSVC driver D9025. Nested consumer
 contracts check their captured output too. Negative compile/link contracts
 require the intended diagnostic and reject unrelated warning-as-error failures.
 The compiler-policy fixture deliberately verifies both warning success and
-fatal-warning failure, and keeps that expected diagnostic isolated from the
-ordinary build. The no-runtime variants remove inherited MSVC `/EH` and `/GR`
-options in their own directory scope before selecting the disabled policy;
+fatal-warning failure, and verifies the compiler-specific control-flow
+diagnostics with deliberately invalid probes. The expected diagnostics are
+isolated from the ordinary build. The no-runtime variants remove inherited
+MSVC `/EH` and `/GR` options in their own directory scope before selecting
+the disabled policy;
 normal targets retain the original settings and the enclosing cache is unchanged.
 
 To reproduce strict compilation locally, use the ordinary configure command
