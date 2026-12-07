@@ -45,6 +45,14 @@ only the exposed bytes of each channel must satisfy that channel's contract.
 A binary file can contain a human-readable header or ASCII values without
 converting the whole document to Text.
 
+Complete dictionary encodings can themselves be text-compatible or binary-only.
+For example, a dictionary with a textual entry grammar and textual count or
+entry delimiters can remain text-compatible; a dictionary of printable entries
+with a raw binary count or offsets is binary-only. The dictionary's exposed
+encoding and the encoding of references to it are independent contracts.
+A text adapter around an entire bounded binary dictionary may make its exposed
+representation text-compatible without altering its internal encoding.
+
 Likewise, class identity, serialized schema and compiled native binding are
 not interchangeable. A class dictionary may contain names/IDs only, or names,
 parent relations and recursive property type/layout definitions. A separately

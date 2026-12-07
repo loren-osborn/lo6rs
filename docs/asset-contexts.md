@@ -89,6 +89,28 @@ for a different source schema. A transition affects subsequent processing; it
 does not retroactively reinterpret bytes already consumed or class records
 already authorized by a graph discovery pass.
 
+For a compiled physical format, the application's envelope reader can decode
+a version with a preselected index codec, invoke an optional application
+callback with the decoded value and the active context, and call
+`compiled.readTree(stream, active)` (or the appropriate graph reader).
+Compile the format and choose the envelope codec before the operation. Neither
+`read_asset_document` nor the compiled reader selects a compatibility profile
+from that version. An absent or observing-only callback does not itself change
+compatibility mode or profile selections; an application may reject an unknown
+version, or accept it if the
+remaining document is valid in the current context. The byte budget covers
+the envelope and payload together. If a callback, the nested reader, or the
+application's subsequent validation fails, the outer transaction does not
+publish its staged context changes. It does not undo external callback side
+effects or rewind the input stream.
+
+The `configured_version_notification()` acceptance test in
+`tests/asset_context.cpp` exercises these contracts using two synthetic
+historical class aliases and distinct field layouts, one fixed compiled
+Binary plan, independent contexts, and byte-exact writes through the selected
+target contexts. It does not require embedded portable runtime schemas or
+establish compatibility with a real historical asset format.
+
 Nested readers share the transaction. A successful outermost read commits its
 mode, selections, classes and observations together. A failed read discards
 all staged context changes, including a failed outer framing or extent check.

@@ -238,6 +238,151 @@ void versioned_read() {
     std::istringstream again(data.str());
     check(dynamic_cast<CHealth&>(*read(again)).m_health == 33, "reusable versioned reader failed");
 }
+// Two historical class schemas, one fixed physical document plan. The version
+// prefix is part of the application's envelope, not the LO6B header revision.
+void configured_version_notification() {
+    const CCompiledBinaryFormat physical(CBinaryConfiguration::dictionary());
+    const auto version_codec_ptr = network_index32();
+    const auto& cls = CHealth::staticClassInfo();
+    const auto profile = [](std::uint64_t version) -> CCompatibilityProfile {
+        if (version == 1)
+            return {CName{"v1", "Version 1"},
+                    {CSerializedField::adapt<CHealth, int>(
+                         "Hit points", integer_type<int>(1, 100),
+                         [](const CHealth& o) { return static_cast<int>(o.m_health); },
+                         [](CHealth& o, int value) {
+                             o.m_health = static_cast<std::uint8_t>(value);
+                         }),
+                     {"label", "Caption"}},
+                    CName{"OldHealth", "Old Health"}};
+        if (version == 2)
+            return {CName{"v2", "Version 2"},
+                    {{"label", "Title"},
+                     CSerializedField::adapt<CHealth, std::uint16_t>(
+                         "Double health", integer_type<std::uint16_t>(2, 200),
+                         [](const CHealth& o) {
+                             return static_cast<std::uint16_t>(2 * o.m_health);
+                         },
+                         [](CHealth& o, std::uint16_t value) {
+                             if (value % 2 != 0)
+                                 throw CError("nonintegral historical health");
+                             o.m_health = static_cast<std::uint8_t>(value / 2);
+                         })},
+                    CName{"LaterHealth", "Later Health"}};
+        throw CError("unsupported asset version");
+    };
+    const auto fresh = [] {
+        CContext c;
+        c.m_pAssetContext = std::make_shared<CAssetContext>(CompatibilityMode::STRICT,
+                                                            CompatibilityMode::TRANSLATED);
+        return c;
+    };
+    CHealth sample;
+    sample.m_health = 37;
+    sample.m_label = "historical";
+    const auto encode = [&](std::uint64_t version, const CContext& c) {
+        std::ostringstream out;
+        version_codec_ptr->write(out, version);
+        physical.writeTree(out, sample, c);
+        return out.str();
+    };
+    const auto historical = [&](std::uint64_t version) {
+        CContext writer;
+        writer.m_pAssetContext = std::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
+        writer.m_pAssetContext->select(cls, profile(version));
+        return encode(version, writer);
+    };
+    const auto first = historical(1), second = historical(2);
+    const auto native = encode(99, fresh());
+    check(first.substr(4, 8) == second.substr(4, 8) &&
+              first.substr(4, 8) == native.substr(4, 8),
+          "historical layouts changed physical magic or revision");
+    check(first != second, "historical layouts produced identical documents");
+
+    using Notify = std::function<void(std::uint64_t, const CContext&)>;
+    unsigned decoded_payloads = 0;
+    const auto read = [&](std::string_view bytes, const CContext& options, const Notify& notify,
+                          bool reject_after_payload_bool = false) {
+        std::istringstream source{std::string(bytes)};
+        return read_asset_document(source, options, [&](std::istream& in, const CContext& active) {
+            const auto version = version_codec_ptr->read(in);
+            if (notify)
+                notify(version, active);
+            auto result_ptr = physical.readTree(in, active);
+            ++decoded_payloads;
+            if (reject_after_payload_bool)
+                throw CError("application rejected decoded document");
+            return result_ptr;
+        });
+    };
+    unsigned notifications = 0;
+    const Notify select = [&](std::uint64_t version, const CContext& active) {
+        ++notifications;
+        auto selected = profile(version); // application rejects unknown versions
+        active.transitionCompatibility(CompatibilityMode::TRANSLATED);
+        active.selectCompatibility(cls, std::move(selected));
+    };
+    const auto unchanged = [&](const CContext& c) {
+        check(c.compatibilityMode() == CompatibilityMode::STRICT && !c.selectedProfile(cls),
+              "failed or absent notification published a compatibility change");
+    };
+    const auto verify = [&](const std::shared_ptr<CObject>& object_ptr) {
+        const auto& object = dynamic_cast<const CHealth&>(*object_ptr);
+        check(object.m_health == sample.m_health && object.m_label == sample.m_label,
+              "historical field translation failed");
+    };
+    auto first_reader = fresh(), second_reader = fresh(), absent = fresh();
+    rejects([&] { read(first, absent, {}); });
+    rejects([&] { read(second, absent, {}); });
+    verify(read(native, absent, {})); // an unknown version is not intrinsically invalid
+    unchanged(absent);
+    unsigned observations = 0;
+    bool observed_strict_bool = false;
+    std::uint64_t observed_version = 0;
+    const Notify observe = [&](std::uint64_t version, const CContext& active) {
+        ++observations;
+        observed_version = version;
+        observed_strict_bool = active.compatibilityMode() == CompatibilityMode::STRICT &&
+                               !active.selectedProfile(cls);
+    };
+    rejects([&] { read(first, absent, observe); });
+    check(observations == 1 && observed_version == 1 && observed_strict_bool,
+          "observing a version selected a mode or profile, or notified incorrectly");
+    unchanged(absent);
+    rejects([&] { read(native, absent, select); });
+    unchanged(absent);
+    const auto before_truncated = notifications;
+    rejects([&] { read(std::string_view(first).substr(0, 3), first_reader, select); });
+    check(notifications == before_truncated, "incomplete version notified application");
+    unchanged(first_reader);
+    rejects([&] { read(std::string_view(first).substr(0, first.size() - 1), first_reader, select); });
+    check(notifications == before_truncated + 1, "version not notified before payload failure");
+    unchanged(first_reader);
+    const auto before_rejected_payload = decoded_payloads;
+    rejects([&] { read(first, first_reader, select, true); });
+    check(decoded_payloads == before_rejected_payload + 1,
+          "outer validation did not reject a successfully decoded payload");
+    unchanged(first_reader); // even a successful nested read must not commit early
+    auto limited = fresh();
+    limited.m_maxGraphBytes = first.size() - 1;
+    rejects([&] { read(first, limited, select); });
+    unchanged(limited);
+    first_reader.m_maxGraphBytes = first.size();
+    verify(read(first, first_reader, select));
+    unchanged(second_reader);
+    verify(read(second, second_reader, select));
+    const auto* first_profile_ptr = first_reader.selectedProfile(cls);
+    const auto* second_profile_ptr = second_reader.selectedProfile(cls);
+    check(first_profile_ptr && second_profile_ptr &&
+              first_profile_ptr->m_name.m_programmatic == "v1" &&
+              second_profile_ptr->m_name.m_programmatic == "v2",
+          "historical contexts did not retain independent profiles");
+    verify(read(first, first_reader, {})); // previously selected profile remains usable
+    verify(read(second, second_reader, {}));
+    check(encode(1, first_reader) == first && encode(2, second_reader) == second,
+          "explicit target context did not reproduce historical bytes");
+    unchanged(absent);
+}
 // Exercise the returning and discarded branches of the scalar helpers.
 void scalar_evidence_contracts() {
     struct CUnserializable {};
@@ -570,6 +715,7 @@ int main() try {
     overrides();
     local_definitions();
     versioned_read();
+    configured_version_notification();
     scalar_evidence_contracts();
     frozen_context();
     document_modes();

@@ -570,7 +570,11 @@ frozen snapshot, resource bounds on retained evidence, unknown classes, and
 configured Text/Binary and graph entry points. The suite also checks whole-class
 staging and rollback, source-width-aware Binary scalar recovery, byte-exact
 direct-object and graph re-export, typed Binary editor history and truncated
-input rollback. `lo6rs_asset_catalogs_tests` independently binds same-named
+input rollback. The compiled version-envelope regression covers two historical
+class aliases, differing field order and types under a single fixed physical
+plan, absent and observing callbacks, unknown versions, byte budgets, outer
+validation rollback, isolated contexts and byte-exact target writes.
+`lo6rs_asset_catalogs_tests` independently binds same-named
 catalogs with different index orders, checks retaining resource ownership,
 ordinary named-list ownership, script/editor edits, cross-context rejection,
 nonnullable factory construction, and configured Binary name resolution. See

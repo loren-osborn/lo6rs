@@ -52,6 +52,11 @@ provenance and supported framing. `format<CBinary>()` still uses the original
 packed encoding. Altered encodings must explicitly establish safe opaque
 recovery; a successful ordinary strict read is not evidence of that capability.
 See [Binary recovery](configured-binary.md#recovery-contract-and-remaining-work).
+The [application envelope version hook](asset-contexts.md#version-discovery-during-a-read)
+is covered by a synthetic two-layout regression under one fixed compiled
+Binary plan; the application selects translations, not physical codecs.
+General text adapters, external dictionary providers and multi-destination
+transport remain development work.
 
 Unknown fields/classes, arbitrary external grammar components and compatibility
 profiles have different restrictions; check the relevant guide rather than

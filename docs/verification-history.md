@@ -24,6 +24,21 @@ The standalone ILCPL Duktape/Lua reference bindings, full external SDK/compiler
 matrix, coverage and pinned formatting/reference regeneration are separate
 remaining tasks.
 
+## Configured version-envelope acceptance (2026-12-07)
+
+On the provisional `2e25a06` relocation baseline, the existing asset-document
+transaction was exercised with two synthetic historical class layouts and a
+single fixed compiled Binary plan. The full asset-context test executable
+passed under Linux Clang 17 and GCC 14.2 using the configured strict warning
+flags (including the new compiler-specific control-flow diagnostics), with
+`-g0` for the direct compilation and the test's ordinary memory and empty
+metadata providers. A first Clang iteration also passed through CMake/CTest.
+The test and handwritten documentation are the only changes; no public
+headers or wire encodings changed. The committed API reference checks passed
+for both projects without regeneration. Broader CMake builds were interrupted;
+full CI, additional SDKs, sanitizers and pinned clang-format/Doxygen were not
+qualified in this increment. The underlying relocation CI remains pending.
+
 ## Initial green checkpoints
 
 Representative green checkpoints (see `git log --oneline`):
