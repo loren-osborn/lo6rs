@@ -404,20 +404,20 @@ jobs:
       - name: Check converter and freshness-check contracts
         run: |
           python -B -S tests/documentation/test_doxygen_markdown.py -v
-          python -B -S ILCPL/tests/documentation/test_doxygen_markdown.py -v
+          python -B -S embedded/ilcpl/tests/documentation/test_doxygen_markdown.py -v
           python -B -S tests/ci/test_reference_check.py -v
       - name: Regenerate reference and require exact committed output
         run: |
           doxygen --version
           make doxygen-markdown CMAKE_ARGS="-DLO6RS_BUILD_TESTS=OFF -DLO6RS_BUILD_EXAMPLES=OFF -DLO6RS_WITH_DUKTAPE=OFF -DLO6RS_WITH_NODE=OFF -DLO6RS_WITH_LUA=OFF -DLO6RS_WITH_PHYSFS=OFF"
           python -B -S tools/scripts/check-reference.py
-          python -B -S tools/scripts/check-reference.py --path ILCPL/docs/api
+          python -B -S tools/scripts/check-reference.py --path embedded/ilcpl/docs/api
       - name: Show reference changes on failure
         if: failure()
         run: |
-          git status --short -- docs/api ILCPL/docs/api
-          git diff --stat HEAD -- docs/api ILCPL/docs/api
-          git diff HEAD -- docs/api ILCPL/docs/api > "$RUNNER_TEMP/reference.diff"
+          git status --short -- docs/api embedded/ilcpl/docs/api
+          git diff --stat HEAD -- docs/api embedded/ilcpl/docs/api
+          git diff HEAD -- docs/api embedded/ilcpl/docs/api > "$RUNNER_TEMP/reference.diff"
       - name: Preserve generated reference on failure
         if: failure()
         uses: actions/upload-artifact@v6
@@ -425,6 +425,6 @@ jobs:
           name: generated-reference-diagnostics
           path: |
             docs/api
-            ILCPL/docs/api
+            embedded/ilcpl/docs/api
             ${{ runner.temp }}/reference.diff
           retention-days: 7

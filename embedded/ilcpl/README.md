@@ -25,7 +25,7 @@ The coverage badge reports line and non-throw branch-record percentages from
 ILCPL's own source coverage in the parent GCC Debug job. Click it to download
 the latest published ILCPL-only highlighted source report, then extract the ZIP
 and open `index.html`. The download page includes the tested revision and raw
-branch-record percentage. See [coverage reporting](../docs/testing.md#coverage-and-serialization-fuzzing)
+branch-record percentage. See [coverage reporting](../../docs/testing.md#coverage-and-serialization-fuzzing)
 for the measurement and artifact lifetime details.
 
 ## Build and test
@@ -46,7 +46,7 @@ For an independent source consumer, add the directory and link the CMake
 interface target:
 
 ```cmake
-add_subdirectory(path/to/ILCPL)
+add_subdirectory(path/to/ilcpl)
 target_link_libraries(my_application PRIVATE ilcpl::core)
 ```
 

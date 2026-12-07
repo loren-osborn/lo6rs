@@ -73,7 +73,7 @@ class ReferenceCheckTests(unittest.TestCase):
         self.check(1, "no committed generated reference")
 
     def test_embedded_reference(self):
-        path = "ILCPL/docs/api"
+        path = "embedded/ilcpl/docs/api"
         self.check(1, "no committed generated reference", path)
         embedded = self.root / path
         embedded.mkdir(parents=True)

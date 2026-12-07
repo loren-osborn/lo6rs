@@ -10,7 +10,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2],
                         help="repository root (defaults to the LO6RS checkout)")
-    parser.add_argument("--path", default="docs/api", choices=["docs/api", "ILCPL/docs/api"],
+    parser.add_argument("--path", default="docs/api", choices=["docs/api", "embedded/ilcpl/docs/api"],
                         help="committed reference directory to check")
     args = parser.parse_args()
     try:

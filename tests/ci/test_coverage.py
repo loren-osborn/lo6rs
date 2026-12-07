@@ -55,13 +55,13 @@ class CoverageTests(unittest.TestCase):
 
     def test_separate_totals_and_unexecuted_notes(self):
         self.add_object('one', [source('include/lo6rs/x.hpp', [(10, 1, [1, 0]), (11, 0, [])]),
-                                source('ILCPL/include/ilcpl/x.hpp', [(10, 1, [1, 1])]),
+                                source('embedded/ilcpl/include/ilcpl/x.hpp', [(10, 1, [1, 1])]),
                                 source('tests/fixture.cpp', [(1, 1, [1])]),
                                 source('/usr/include/system.hpp', [(1, 1, [])])])
         self.add_object('two', [source('include/lo6rs/x.hpp', [(10, 0, [0, 0]), (11, 1, [])]),
-                                source('ILCPL/tests/test.cpp', [(1, 1, [])])])
+                                source('embedded/ilcpl/tests/test.cpp', [(1, 1, [])])])
         self.add_object('never_run', [source('src/adapter.cpp', [(1, 0, [0, 0])]),
-                                      source('ILCPL/include/ilcpl/y.hpp', [(1, 0, [])])], executed=False)
+                                      source('embedded/ilcpl/include/ilcpl/y.hpp', [(1, 0, [])])], executed=False)
         reports = self.collect()
         lo6rs, ilcpl = reports['lo6rs'], reports['ilcpl']
         self.assertEqual(lo6rs['lines'], {'hit': 2, 'total': 3})
@@ -74,7 +74,7 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(ilcpl['object_reports'], 2)
         self.assertEqual(ilcpl['executed_object_reports'], 1)
         self.assertEqual(set(lo6rs['files']), {'include/lo6rs/x.hpp', 'src/adapter.cpp'})
-        self.assertEqual(set(ilcpl['files']), {'ILCPL/include/ilcpl/x.hpp', 'ILCPL/include/ilcpl/y.hpp'})
+        self.assertEqual(set(ilcpl['files']), {'embedded/ilcpl/include/ilcpl/x.hpp', 'embedded/ilcpl/include/ilcpl/y.hpp'})
         self.assertIn('| ILCPL | 1/2 (50.00%) | 2/2 (100.00%) | 2/2 (100.00%) |', coverage.markdown(reports))
 
     def test_exception_branch_filter_preserves_raw_counts(self):
@@ -107,7 +107,7 @@ class CoverageTests(unittest.TestCase):
 
     def test_html_browsable_source_and_consistent_totals(self):
         name = 'include/lo6rs/a & b.hpp'
-        other = 'ILCPL/include/ilcpl/a.hpp'
+        other = 'embedded/ilcpl/include/ilcpl/a.hpp'
         for filename in (name, other):
             path = self.root / filename
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -165,12 +165,12 @@ class CoverageTests(unittest.TestCase):
         self.assertIn('0/0 (n/a)', (output / 'lo6rs/index.html').read_text())
 
     def test_project_archives_are_self_contained(self):
-        for name in ('src/a.cpp', 'ILCPL/include/ilcpl/a.hpp'):
+        for name in ('src/a.cpp', 'embedded/ilcpl/include/ilcpl/a.hpp'):
             path = self.root / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text('int a;\n')
         self.add_object('one', [source('src/a.cpp', [(1, 1, [1, 0])]),
-                                source('ILCPL/include/ilcpl/a.hpp', [(1, 1, [])])])
+                                source('embedded/ilcpl/include/ilcpl/a.hpp', [(1, 1, [])])])
         output = self.build / 'projects'
         coverage.write_project_html(self.root, output, self.collect())
         for project, other in (('lo6rs', 'ilcpl'), ('ilcpl', 'lo6rs')):

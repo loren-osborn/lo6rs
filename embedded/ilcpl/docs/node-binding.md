@@ -2,10 +2,10 @@
 
 The initial Node/V8 reference binding is independent of LO6RS. It uses Node-API
 8 or later and is not a dependency of the ILCPL core. The addon test build is
-currently supported on Linux and macOS.
+currently supported on Linux and macOS. From the LO6RS repository root:
 
 ```sh
-cmake -S ILCPL -B build/ilcpl-node -DILCPL_WITH_NODE=ON
+cmake -S embedded/ilcpl -B build/ilcpl-node -DILCPL_WITH_NODE=ON
 cmake --build build/ilcpl-node
 ctest --test-dir build/ilcpl-node --output-on-failure
 ```

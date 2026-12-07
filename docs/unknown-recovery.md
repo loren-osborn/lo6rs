@@ -228,7 +228,7 @@ int main() {
 }
 ```
 
-Compile using `c++ -std=c++20 -Iinclude -IILCPL/include recovery.cpp -o recovery` from the
+Compile using `c++ -std=c++20 -Iinclude -Iembedded/ilcpl/include recovery.cpp -o recovery` from the
 repository root (no additional provider source files for this standalone example).
 
 ## Format capabilities

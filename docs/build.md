@@ -150,7 +150,11 @@ Start at `CMakeLists.txt` for standalone/embedded defaults and the ordered
 module inventory. The files in `cmake/` are **included in the same directory
 scope**, not separate CMake subprojects. Their relative source/build paths
 therefore still refer to the parent repository. Only ILCPL uses an independent
-`add_subdirectory()` project scope.
+`add_subdirectory()` project scope, rooted at `embedded/ilcpl/`.
+After upgrading from the former root-level ILCPL directory, use a fresh build
+directory (including for standalone ILCPL and coverage builds) to avoid stale
+CMake paths and coverage records. From the repository root, a standalone
+ILCPL configuration starts with `cmake -S embedded/ilcpl -B build/ilcpl`.
 
 | Module (under `cmake/`) | Responsibility |
 | --- | --- |
@@ -179,7 +183,7 @@ CTest scripts in `tests/` and `examples/alife/` execute isolated configuration,
 build, CLI and expected-failure contracts with `cmake -P`. They use dedicated
 build-tree scratch directories, and do not modify source fixtures. ILCPL's
 own `CMakeLists.txt` declares the independently installable core and includes
-`ILCPL/cmake/tests.cmake`, `node.cmake` and `developer.cmake` for its optional
+`embedded/ilcpl/cmake/tests.cmake`, `node.cmake` and `developer.cmake` for its optional
 native tests, Node binding and maintenance commands.
 
 When changing build wiring, compare `compile_commands.json` (Make/Ninja) and
@@ -378,7 +382,7 @@ target_link_libraries(my_game PRIVATE lo6rs::core lo6rs_ncurses)
 
 The CMake `target_link_libraries` spelling here attaches **usage requirements**, not a LO6RS binary. `lo6rs::core` supplies headers and C++20 requirements. An optional adapter adds its `.cpp` to the consuming target, plus the SDK's include directories, compile definitions and link dependencies. The adapter is compiled with that target's compiler options, includes, preprocessor configuration, instrumentation and optimization. Dependencies such as the external ncurses or Duktape library may still be separately linked. Link each source-contributing adapter privately into the final application target (or a single application-owned component); do not propagate its sources through several intermediate targets that would compile the same definitions repeatedly. Test-only static archive fixtures verify the class-registration contract; they are not a way to build or distribute LO6RS itself.
 
-The embedded defaults leave the parent's tests, examples and install rules alone. To run LO6RS's tests from an embedding build, explicitly enable `LO6RS_BUILD_TESTS` and `LO6RS_INSTALL` and enable CTest at the parent root. A standalone build remains the recommended way to run the full suite. For a simple core-only program, include the headers, supply exactly one allocation provider and (for reflection) metadata contract, and compile with `-std=c++20 -I/path/to/lo6rs/include -I/path/to/lo6rs/ILCPL/include`. See [quickstart.md](quickstart.md) for complete examples.
+The embedded defaults leave the parent's tests, examples and install rules alone. To run LO6RS's tests from an embedding build, explicitly enable `LO6RS_BUILD_TESTS` and `LO6RS_INSTALL` and enable CTest at the parent root. A standalone build remains the recommended way to run the full suite. For a simple core-only program, include the headers, supply exactly one allocation provider and (for reflection) metadata contract, and compile with `-std=c++20 -I/path/to/lo6rs/include -I/path/to/lo6rs/embedded/ilcpl/include`. See [quickstart.md](quickstart.md) for complete examples.
 
 ### Application-owned memory management
 

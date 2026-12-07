@@ -2876,3 +2876,27 @@ intended strict policy for each compiler. The source-consumer builds and
 isolated ILCPL source-build contracts were not completed in this increment.
 The full 782-step build per compiler, complete test matrix, Apple Clang,
 MSVC, optional SDK combinations and pinned formatting remain unverified.
+
+### Embedded ILCPL source relocation
+
+Moved the 192 tracked files in the former top-level ILCPL directory to
+`embedded/ilcpl/`. Updated build, CI, coverage, reference validation, style,
+formatting and documentation paths without changing public names, C++ source
+contents or generated API pages. Updating coverage fixtures before the
+collector reproduced three errors; after the path corrections all 83 CI
+utility tests completed successfully (two skips), as did 21 formatting-tool
+tests and both 11-test documentation-tool suites.
+
+Linux GCC 14.2 and Clang 17 strict Debug builds each passed six standalone
+ILCPL tests: smoke, native functions, native functions without exceptions or
+RTTI, compiler policy, independent source-build contract and relocated install
+contract. Both also passed the embedded ILCPL smoke test and LO6RS native
+boundary regression. These are focused checks, not full matrix qualification.
+The nested source-build contracts took approximately 75–82 seconds in this
+concurrent local run. Pinned clang-format and Doxygen regeneration, the full
+build/test matrix, optional SDKs, Apple Clang and MSVC remain unverified.
+
+An advisory Clang 17 `-Weverything -Wno-error -fsyntax-only` probe of the
+ILCPL smoke translation unit succeeded with 2,209 warnings, mostly older
+C++ compatibility diagnostics. Signedness and switch warnings warrant a
+separate audit; no permanent warning-policy change was made for this probe.

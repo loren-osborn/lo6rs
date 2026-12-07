@@ -6,8 +6,8 @@ import sys
 
 
 PAIRS = (
-    ("docs/development/coding-style.md", "ILCPL/docs/coding-style.md"),
-    (".clang-tidy", "ILCPL/.clang-tidy"),
+    ("docs/development/coding-style.md", "embedded/ilcpl/docs/coding-style.md"),
+    (".clang-tidy", "embedded/ilcpl/.clang-tidy"),
 )
 
 

@@ -135,9 +135,9 @@ commands are Unix-style examples; keep outputs in a generated build directory.
 
 ```sh
 mkdir -p build/memory-example
-c++ -std=c++20 -Iinclude -IILCPL/include -c consumer.cpp -o build/memory-example/consumer.o
-c++ -std=c++20 -Iinclude -IILCPL/include -c memory_provider.cpp -o build/memory-example/custom.o
-c++ -std=c++20 -Iinclude -IILCPL/include -c default_provider.cpp -o build/memory-example/default.o
+c++ -std=c++20 -Iinclude -Iembedded/ilcpl/include -c consumer.cpp -o build/memory-example/consumer.o
+c++ -std=c++20 -Iinclude -Iembedded/ilcpl/include -c memory_provider.cpp -o build/memory-example/custom.o
+c++ -std=c++20 -Iinclude -Iembedded/ilcpl/include -c default_provider.cpp -o build/memory-example/default.o
 c++ build/memory-example/consumer.o build/memory-example/custom.o -o build/memory-example/custom
 c++ build/memory-example/consumer.o build/memory-example/default.o -o build/memory-example/default
 ./build/memory-example/custom

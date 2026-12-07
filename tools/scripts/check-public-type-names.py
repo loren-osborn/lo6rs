@@ -28,12 +28,12 @@ IDENTIFIER = re.compile(r'[A-Za-z_]\w*\Z')
 CLASS_NAME = re.compile(r'C[A-Z0-9][A-Za-z0-9]*\Z')
 ENUM_NAME = re.compile(r'[A-Z][A-Za-z0-9]*\Z')
 ENUMERATOR_NAME = re.compile(r'[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*\Z')
-HEADER_ROOTS = ('include/lo6rs', 'ILCPL/include/ilcpl')
+HEADER_ROOTS = ('include/lo6rs', 'embedded/ilcpl/include/ilcpl')
 # The temporary Boost.Any replacement intentionally mirrors std::any.
 EXCEPTIONS = {('include/lo6rs/memory/any.hpp', 'any'),
               ('src/ncurses.cpp', '_win_st'),
               ('src/script/duktape_api.hpp', 'duk_hthread')}
-SOURCE_ROOTS = ('src', 'tests', 'examples', 'benchmarks', 'ILCPL/tests', 'ILCPL/src', 'ILCPL/examples')
+SOURCE_ROOTS = ('src', 'tests', 'examples', 'benchmarks', 'embedded/ilcpl/tests', 'embedded/ilcpl/src', 'embedded/ilcpl/examples')
 
 
 def tokens(source: str) -> list[tuple[str, int]]:
@@ -242,12 +242,12 @@ def documentation_blocks(source: str):
 
 def check_documentation(root: Path) -> list[str]:
     errors = []
-    paths = {root / 'README.md', root / 'ILCPL/README.md'}
-    for relative in ('docs', 'ILCPL/docs', 'examples', 'tests', 'ILCPL/examples', 'ILCPL/tests'):
+    paths = {root / 'README.md', root / 'embedded/ilcpl/README.md'}
+    for relative in ('docs', 'embedded/ilcpl/docs', 'examples', 'tests', 'embedded/ilcpl/examples', 'embedded/ilcpl/tests'):
         paths.update((root / relative).rglob('*.md'))
     for path in sorted(paths):
         if not path.is_file() or any(path.is_relative_to(root / generated)
-                                     for generated in ('docs/api', 'ILCPL/docs/api')):
+                                     for generated in ('docs/api', 'embedded/ilcpl/docs/api')):
             continue
         relative = path.relative_to(root).as_posix()
         for source, offset in documentation_blocks(path.read_text(encoding='utf-8')):

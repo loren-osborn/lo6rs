@@ -17,7 +17,7 @@ import tempfile
 
 PROJECTS = {
     'lo6rs': ('include/lo6rs/', 'src/', 'examples/'),
-    'ilcpl': ('ILCPL/include/ilcpl/', 'ILCPL/src/', 'ILCPL/examples/'),
+    'ilcpl': ('embedded/ilcpl/include/ilcpl/', 'embedded/ilcpl/src/', 'embedded/ilcpl/examples/'),
 }
 
 

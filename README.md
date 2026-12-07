@@ -71,10 +71,10 @@ above are separate from library dependencies.
 
 ### Bundled component: ILCPL
 
-[ILCPL (Interlanguage Call Portability Layer)](ILCPL/README.md) is a bundled,
+[ILCPL (Interlanguage Call Portability Layer)](embedded/ilcpl/README.md) is a bundled,
 independently buildable library for native type resolution and bidirectional
 function calls. It is developed in this repository under
-[the same MIT license](ILCPL/LICENSE) and does not depend on LO6RS. It needs
+[the same MIT license](embedded/ilcpl/LICENSE) and does not depend on LO6RS. It needs
 no separate download or installation and adds no required third-party library
 for its core. Its headers are used by the production reflection and callable
 conversion paths and are installed alongside LO6RS. Its tests run as part of
@@ -83,7 +83,7 @@ callable identities, and exact native signatures are integrated with ILCPL.
 LO6RS retains semantic validation, persistence and engine-specific transport
 as application adapters. The initial integration passed the full compiler/SDK
 matrix at `57383e4`; the subsequent strict-warning gate is a maintenance
-requirement. See the [ILCPL roadmap](ILCPL/docs/roadmap.md).
+requirement. See the [ILCPL roadmap](embedded/ilcpl/docs/roadmap.md).
 
 ### Temporary MSVC exception
 

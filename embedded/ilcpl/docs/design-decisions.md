@@ -39,7 +39,7 @@ is required. Proposed policies are not silently promoted to requirements.
 
 ## Additional separation decisions
 
-- The project is named Interlanguage Call Portability Layer (`ILCPL/`), with
+- The project is named Interlanguage Call Portability Layer (`embedded/ilcpl/`), with
   namespace `ilcpl`. It has its own README, copied MIT license, build and tests.
 - LO6RS will consume ILCPL as an embedded component, not an external dependency.
   Separate distribution remains deferred. The optional standalone core install
@@ -49,7 +49,7 @@ is required. Proposed policies are not silently promoted to requirements.
 - ILCPL cannot import LO6RS allocation or type-erasure facilities. Establish
   its own application-configurable facilities as real requirements emerge.
 - Native type identities and textual names are separate from LO6RS wire names.
-  See [LO6RS integration decisions](../../docs/ilcpl-integration.md).
+  See [LO6RS integration decisions](../../../docs/ilcpl-integration.md).
 
 ## B1 implementation decision
 

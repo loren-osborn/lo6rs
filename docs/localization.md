@@ -49,7 +49,7 @@ int main() {
 }
 ```
 
-Compile with `c++ -std=c++20 -Iinclude -IILCPL/include language.cpp -o language` and run
+Compile with `c++ -std=c++20 -Iinclude -Iembedded/ilcpl/include language.cpp -o language` and run
 `./language`. CTest compiles and runs this exact example.
 
 The exact key is `(source, optional context)`; absent and empty context differ. The language pack is a map with source-text fallback, rejecting duplicate keys. `CLanguagePack::write` and `read` use any configured serialization format. The pack encodes a sequence of `Key`/`Translation` records, with keys containing `Source` and `CContext`. A failed read leaves the previous pack intact. A selected pack is a borrowed pointer: the application retains its lifetime until deselection. This startup selection is single-threaded. The actual language selection policy (configuration file, OS locale, CLI, etc.) is an application decision.

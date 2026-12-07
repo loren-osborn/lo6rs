@@ -172,5 +172,5 @@ contracts merely because a generated reference describes them. The source
 map and usage guides identify the supported entry points.
 
 The parent `doxygen` and `doxygen-markdown` targets also generate ILCPL's
-independent reference in its own build directory and `ILCPL/docs/api`,
-respectively. Commit both generated trees. See [ILCPL reference generation](../ILCPL/docs/reference.md).
+independent reference in its own build directory and `embedded/ilcpl/docs/api`,
+respectively. Commit both generated trees. See [ILCPL reference generation](../embedded/ilcpl/docs/reference.md).

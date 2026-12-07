@@ -180,4 +180,4 @@ localization policy. Its human-readable wire names are invariant in memory,
 on disk and over a network. UI localization, if later supported for developer
 names, is presentation only. ILCPL may carry supplied names but does not impose
 LO6RS naming conventions, wire formats or translation policies. See
-[LO6RS integration decisions](../../docs/ilcpl-integration.md).
+[LO6RS integration decisions](../../../docs/ilcpl-integration.md).

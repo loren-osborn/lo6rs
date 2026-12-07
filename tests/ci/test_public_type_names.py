@@ -80,7 +80,7 @@ class NamingGuardTests(unittest.TestCase):
             root = Path(temp)
             for name, content in (
                 ('include/lo6rs/memory/any.hpp', 'class any; class any {};'),
-                ('ILCPL/include/ilcpl/types.hpp', 'struct CItem {};'),
+                ('embedded/ilcpl/include/ilcpl/types.hpp', 'struct CItem {};'),
             ):
                 path = root / name
                 path.parent.mkdir(parents=True, exist_ok=True)
@@ -88,11 +88,11 @@ class NamingGuardTests(unittest.TestCase):
             result = subprocess.run([sys.executable, '-B', '-S', str(SCRIPT), '--root', temp],
                                     capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
-            (root / 'ILCPL/include/ilcpl/types.hpp').write_text('class any {};')
+            (root / 'embedded/ilcpl/include/ilcpl/types.hpp').write_text('class any {};')
             result = subprocess.run([sys.executable, '-B', '-S', str(SCRIPT), '--root', temp],
                                     capture_output=True, text=True)
             self.assertEqual(result.returncode, 1)
-            self.assertIn('ILCPL/include/ilcpl/types.hpp:1: any', result.stderr)
+            self.assertIn('embedded/ilcpl/include/ilcpl/types.hpp:1: any', result.stderr)
 
     def test_macro_names_and_compatibility_exceptions(self):
         source = ('// #define CHECK(x) x\n'
@@ -110,12 +110,12 @@ class NamingGuardTests(unittest.TestCase):
             root = Path(temp)
             for name, content in (
                 ('include/lo6rs/types.hpp', 'class CThing {};'),
-                ('ILCPL/include/ilcpl/types.hpp', 'class CThing {};'),
+                ('embedded/ilcpl/include/ilcpl/types.hpp', 'class CThing {};'),
                 ('README.md', 'Prose: class Old;\n```cpp\nclass Old {};\n```\n'),
                 ('docs/example.md', '```text\nclass Old;\n```\n```c++\nenum class Mode { bad };\n```\n'),
-                ('ILCPL/docs/example.md', '```cpp\nLO6RS_DEFINE_UNKNOWN_OBJECT(CBase, Old, "Old")\n```\n'),
+                ('embedded/ilcpl/docs/example.md', '```cpp\nLO6RS_DEFINE_UNKNOWN_OBJECT(CBase, Old, "Old")\n```\n'),
                 ('docs/api/generated.md', '```cpp\nclass Old;\n```\n'),
-                ('ILCPL/docs/api/generated.md', '```cpp\nclass Old;\n```\n'),
+                ('embedded/ilcpl/docs/api/generated.md', '```cpp\nclass Old;\n```\n'),
             ):
                 path = root / name
                 path.parent.mkdir(parents=True, exist_ok=True)
@@ -123,7 +123,7 @@ class NamingGuardTests(unittest.TestCase):
             self.assertEqual(sorted(MODULE.check(root)), sorted([
                 'README.md:3: Old must use C + PascalCase',
                 'docs/example.md:5: bad must use UPPER_SNAKE_CASE',
-                'ILCPL/docs/example.md:2: Old must use C + PascalCase',
+                'embedded/ilcpl/docs/example.md:2: Old must use C + PascalCase',
             ]))
 
     def test_missing_or_empty_header_tree(self):

@@ -79,7 +79,7 @@ int main() {
 }
 ```
 
-Compile with `c++ -std=c++20 -Iinclude -IILCPL/include example.cpp -o example`.
+Compile with `c++ -std=c++20 -Iinclude -Iembedded/ilcpl/include example.cpp -o example`.
 Supply the application's own linked metadata and allocation providers instead
 of the two macros if already configured. Add class/property metadata to the
 builder before registration exactly as for native definitions.

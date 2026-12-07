@@ -67,7 +67,7 @@ int main() {
 From the repository root:
 
 ```sh
-c++ -std=c++20 -Iinclude -IILCPL/include door.cpp -o door
+c++ -std=c++20 -Iinclude -Iembedded/ilcpl/include door.cpp -o door
 ./door
 ```
 
@@ -155,7 +155,7 @@ int main() {
 From the repository root (replace `c++` with your C++20 compiler):
 
 ```sh
-c++ -std=c++20 -Iinclude -IILCPL/include actor.cpp -o actor
+c++ -std=c++20 -Iinclude -Iembedded/ilcpl/include actor.cpp -o actor
 ./actor
 ```
 
@@ -209,7 +209,7 @@ int main() {
 ```
 
 ```sh
-c++ -std=c++20 -Iinclude -IILCPL/include asset.cpp -o asset
+c++ -std=c++20 -Iinclude -Iembedded/ilcpl/include asset.cpp -o asset
 ./asset
 ```
 

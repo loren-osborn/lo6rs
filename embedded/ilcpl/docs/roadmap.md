@@ -72,7 +72,7 @@ and retained callbacks with independent bindings, without promising every
 neutral ILCPL value or reference-cell capability. The independent Duktape/Lua
 reference bindings and cross-engine `CSharedState` tests using those standalone
 bindings remain Phase C work. See the
-[parent integration contract](../../docs/ilcpl-integration.md) for the precise
+[parent integration contract](../../../docs/ilcpl-integration.md) for the precise
 supported path and qualification boundary.
 
 Phase D is closed for the agreed initial integration scope. Do not block the
@@ -86,4 +86,4 @@ concrete application requirement or regression requires it.
 After Phase D, resume the semantic type redesign: defaults, units, allowed
 value and editor increments, enumeration/bitfield composition, editing and
 serialization contracts. These are LO6RS milestones, not ILCPL requirements.
-See the [parent roadmap](../../docs/roadmap.md).
+See the [parent roadmap](../../../docs/roadmap.md).

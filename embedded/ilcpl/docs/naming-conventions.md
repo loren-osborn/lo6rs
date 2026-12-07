@@ -1,6 +1,6 @@
 # C++ naming conventions and compatibility mappings
 
-The [shared coding standard](coding-style.md) is normative; see also the [LO6RS conventions](../../docs/development/naming-conventions.md).
+The [shared coding standard](coding-style.md) is normative; see also the [LO6RS conventions](../../../docs/development/naming-conventions.md).
 Use C-prefixed class, struct and union names, PascalCase scoped enum types,
 UPPER_SNAKE_CASE enumerators and named constants, lowerCamelCase methods,
 and lower_snake_case free functions, ordinary locals and parameters.

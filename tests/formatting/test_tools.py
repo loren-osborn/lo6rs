@@ -125,22 +125,22 @@ done
         self.assertEqual(self.script("format", "format").stdout, b"")
 
     def test_embedded_staged_formatting(self):
-        embedded = self.root / "ILCPL"
+        embedded = self.root / "embedded/ilcpl"
         (embedded / "tools/scripts").mkdir(parents=True)
-        shutil.copy(SOURCE / "ILCPL/tools/scripts/format.py", embedded / "tools/scripts")
-        shutil.copy(SOURCE / "ILCPL/.clang-format", embedded / ".clang-format")
+        shutil.copy(SOURCE / "embedded/ilcpl/tools/scripts/format.py", embedded / "tools/scripts")
+        shutil.copy(SOURCE / "embedded/ilcpl/.clang-format", embedded / ".clang-format")
         source = embedded / "include/ilcpl/test.hpp"
         source.parent.mkdir(parents=True)
         source.write_bytes(b"GOOD\n")
-        self.git("add", "ILCPL")
+        self.git("add", "embedded/ilcpl")
         self.git("commit", "-qm", "embedded fixture")
         source.write_bytes(b"BAD\n")
-        self.git("add", "ILCPL")
+        self.git("add", "embedded/ilcpl")
         source.write_bytes(b"GOOD changed\n")  # a clean worktree must not conceal bad staged bytes
         result = self.git("commit", "-qm", "bad embedded", ok=False)
         self.assertEqual(source.read_bytes(), b"GOOD changed\n")
         self.run_command(sys.executable, "-S", str(embedded / "tools/scripts/format.py"), "format")
-        self.git("add", "ILCPL")
+        self.git("add", "embedded/ilcpl")
         self.git("commit", "-qm", "good embedded")
 
     def use_iterating_formatter(self):

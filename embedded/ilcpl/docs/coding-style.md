@@ -2,7 +2,7 @@
 
 This policy applies equally to LO6RS and ILCPL, including implementation,
 public APIs, tests, examples and handwritten API documentation. ILCPL carries
-an identical standalone copy in `ILCPL/docs/coding-style.md`. The existing
+an identical standalone copy in `embedded/ilcpl/docs/coding-style.md`. The existing
 clang-format configuration governs layout; naming is a separate concern.
 
 ## Identifiers

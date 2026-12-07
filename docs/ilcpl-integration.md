@@ -1,14 +1,14 @@
 # LO6RS and ILCPL integration decisions
 
 LO6RS is separating native function invocation from semantic property
-reflection. The [Interlanguage Call Portability Layer](../ILCPL/README.md)
+reflection. The [Interlanguage Call Portability Layer](../embedded/ilcpl/README.md)
 is an independently buildable, in-tree component, with its own tests,
-license and [design contract](../ILCPL/docs/design-contract.md). No separate
+license and [design contract](../embedded/ilcpl/docs/design-contract.md). No separate
 repository or separately installed dependency is planned. ILCPL cannot depend
 on LO6RS. LO6RS now uses its native type descriptors and signature metadata,
 and delegates native invocation, overload ranking, object and callable
 identities, and numeric call coercion to ILCPL. Existing semantic validation
-and engine-specific value transports remain application adapters. Follow the [ILCPL roadmap](../ILCPL/docs/roadmap.md).
+and engine-specific value transports remain application adapters. Follow the [ILCPL roadmap](../embedded/ilcpl/docs/roadmap.md).
 
 ## Semantic types and construction
 
@@ -241,4 +241,4 @@ names during the subsequent semantic CType redesign.
 
 Both components follow the [shared coding standard](development/coding-style.md).
 See the [naming conventions](development/naming-conventions.md) and [ILCPL
-mappings](../ILCPL/docs/naming-conventions.md) for C++ API compatibility mappings and qualification evidence.
+mappings](../embedded/ilcpl/docs/naming-conventions.md) for C++ API compatibility mappings and qualification evidence.

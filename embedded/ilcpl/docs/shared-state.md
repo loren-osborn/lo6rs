@@ -41,6 +41,6 @@ instances can exchange values through it; tests with distinct standalone
 ILCPL scripting bindings remain pending. LO6RS separately exercises actual
 Node, Duktape and Lua pairs through its application-owned session and uses
 an independent ILCPL Node binding with the same guarded object registry.
-See [neutral interoperability](../../docs/ilcpl-integration.md#explicit-neutral-interoperability).
+See [neutral interoperability](../../../docs/ilcpl-integration.md#explicit-neutral-interoperability).
 Those tests qualify the application adapter, not a standalone cross-engine
 `CSharedState` implementation.

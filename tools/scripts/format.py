@@ -179,7 +179,7 @@ def main():
         if args.mode != "staged":
             return worktree(args.mode)
         result = staged()
-        embedded = ROOT / "ILCPL/tools/scripts/format.py"
+        embedded = ROOT / "embedded/ilcpl/tools/scripts/format.py"
         if result == 0 and embedded.is_file():
             result = subprocess.run([sys.executable, "-B", "-S", str(embedded), "staged"],
                                     cwd=ROOT).returncode
