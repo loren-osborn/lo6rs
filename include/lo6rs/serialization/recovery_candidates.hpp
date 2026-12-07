@@ -34,7 +34,7 @@ inline bool value_candidate(const CType& type, std::size_t remaining) {
         return !type.elementType() || value_candidate(*type.elementType(), remaining - 1);
     }
 }
-inline std::shared_ptr<const CRuntimeValue> decode_candidate(const TypePtr& type,
+inline std::shared_ptr<const CFallbackValue> decode_candidate(const TypePtr& type,
                                                              const CGenericValue& sample,
                                                              const CFormat& f,
                                                              const CContext& probe) {
@@ -52,14 +52,19 @@ inline std::shared_ptr<const CRuntimeValue> decode_candidate(const TypePtr& type
     }
     // Construct once: promotion retains exactly the value that was proved.
     // Native lifetime failures are not codec mismatches.
-    auto value_ptr = memory::make_shared<CRuntimeValue>(type, decoded);
+    CRuntimeValue native(type, decoded);
     try {
-        if (detail::candidate_matches(*value_ptr, sample, f, probe))
-            return value_ptr;
+        if (!detail::candidate_matches(native, sample, f, probe))
+            return {};
     } catch (const CError&) {
+        return {};
     } catch (const std::invalid_argument&) {
+        return {};
     } catch (const std::out_of_range&) {
+        return {};
     }
-    return {};
+    // Preserve the actual initialized storage used by the witness. Lifetime
+    // and allocation failures during fallback construction are not mismatches.
+    return memory::make_shared<CFallbackValue>(std::move(native));
 }
 } // namespace lo6rs::serialization::detail

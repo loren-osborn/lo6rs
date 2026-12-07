@@ -220,8 +220,9 @@ machine representation has enough bits. Automatically bypassing native
 range constraints could violate application invariants; a future relaxed
 native-storage binding needs an explicit safe contract.
 
-The supplemental value is owned `CRuntimeValue` storage in the object's
-retained generic-property data. It is associated with the original native
+The supplemental value is immutable [CFallbackValue](fallback-values.md) storage
+in the object's retained generic-property data. Its four canonical alternatives
+retain the original descriptor and use an owned native box for compound values. It is associated with the original native
 property descriptor, not a second public property name. The effective
 `reflected_property` / `reflected_properties` interfaces expose the original
 programmatic and display names, alternate type, value and presentation policy.

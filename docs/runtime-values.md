@@ -106,7 +106,8 @@ object pointers/references/list items and their collection elements.
 ## Recovery integration
 
 [Unknown recovery](unknown-recovery.md#promoted-values-and-typed-editing)
-uses immutable shared handles to `CRuntimeValue` so native object copies and
+uses immutable shared handles to [CFallbackValue](fallback-values.md), with native
+`CRuntimeValue` storage retained for compound/custom cases, so object copies and
 undo snapshots can retain an exact interpretation without sharing mutable
 state. Every typed edit creates a new holder and new serialized bytes; raw
 edits invalidate the old interpretation. Authoritative multi-property layouts now reuse this holder through

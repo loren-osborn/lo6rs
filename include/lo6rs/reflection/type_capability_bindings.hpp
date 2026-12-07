@@ -282,6 +282,27 @@ template <class D> constexpr const CVariantCapability* bind_variant_capability_p
         return nullptr;
 }
 
+template <class D> constexpr CFallbackStorageCapability bind_fallback_storage() {
+    CFallbackStorageCapability result;
+    LO6RS_BIND_OPERATION(m_pToDouble, capFallbackDouble);
+    LO6RS_BIND_OPERATION(m_pFromDouble, capFallbackFromDouble);
+    LO6RS_BIND_OPERATION(m_pToWord, capFallbackWord);
+    LO6RS_BIND_OPERATION(m_pFromWord, capFallbackFromWord);
+    LO6RS_BIND_OPERATION(m_pToObject, capFallbackObject);
+    LO6RS_BIND_OPERATION(m_pFromObject, capFallbackFromObject);
+    return result;
+}
+template <class D> inline constexpr auto bind_fallback_storage_table = bind_fallback_storage<D>();
+template <class D> constexpr const CFallbackStorageCapability* bind_fallback_storage_pointer() {
+    constexpr auto& table = bind_fallback_storage_table<D>;
+    if constexpr ((table.m_pToDouble && table.m_pFromDouble) ||
+                  (table.m_pToWord && table.m_pFromWord) ||
+                  (table.m_pToObject && table.m_pFromObject))
+        return &table;
+    else
+        return nullptr;
+}
+
 #undef LO6RS_BIND_OPERATION
 
 template <class D> inline constexpr CTypeCapabilities descriptor_capabilities{
@@ -297,7 +318,8 @@ template <class D> inline constexpr CTypeCapabilities descriptor_capabilities{
     bind_reference_capability_pointer<D>(),
     bind_nullable_capability_pointer<D>(),
     bind_resource_traversal_capability_pointer<D>(),
-    bind_variant_capability_pointer<D>()};
+    bind_variant_capability_pointer<D>(),
+    bind_fallback_storage_pointer<D>()};
 } // namespace lo6rs::detail
 
 namespace lo6rs {

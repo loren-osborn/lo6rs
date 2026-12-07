@@ -580,3 +580,16 @@ embedded-schema framed Binary, including byte-exact unchanged documents and
 edited variant values. `lo6rs_methods_tests` additionally verifies semantic
 reference-result snapshots and object identities using the native method's
 exact return qualifier and rejecting incorrect wrappers or result categories.
+
+
+### Canonical fallback values
+
+`lo6rs_fallback_values_tests` covers the four storage alternatives, exact signed
+and unsigned integer limits, enum and bitfield encoded values, numeric adapter
+rejection, negative zero, shared/null object identity, null versus empty C
+strings, nonlocalizable literal extraction/translation, compound semantic
+identity, PMR strings, aliasing shared control blocks, custom native lifetime,
+whole-snapshot assignment and permissive Text/Binary recovery/edit/save/reload.
+The Binary case also checks exact `UINT64_MAX` wire replay and frozen-range rejection.
+The existing recovery, contextual override, runtime value, editor and
+localization suites exercise the integrated storage path.

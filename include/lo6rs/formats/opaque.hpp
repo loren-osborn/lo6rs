@@ -63,7 +63,7 @@ struct CGenericProperty {
     CGenericProperty(std::string_view k, CGenericValue v, std::string_view header = {})
         : m_key(k), m_value(std::move(v)), m_headerSpelling(header) {}
     // Immutable typed interpretation of the current bytes, if promoted.
-    std::shared_ptr<const CRuntimeValue> m_pPromoted;
+    std::shared_ptr<const CFallbackValue> m_pPromoted;
     // Supplemental storage for a known property whose native contract cannot
     // accept the encountered value. The descriptor has program lifetime.
     const CProperty* m_pOverrideNative = nullptr;

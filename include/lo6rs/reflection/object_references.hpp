@@ -121,6 +121,21 @@ public:
         if (!m_bNullable && !lock(*static_cast<const Storage*>(p_ptr)))
             throw std::invalid_argument("null or expired smart object reference");
     }
+    std::shared_ptr<CObject> capFallbackObject(const memory::any& value) const
+        requires(!Weak && !std::is_const_v<T>) {
+        return memory::any_cast<const Storage&>(value);
+    }
+    memory::any capFallbackFromObject(const std::shared_ptr<CObject>& value) const
+        requires(!Weak && !std::is_const_v<T>) {
+        // Preserve the incoming control block, including an aliased null.
+        auto typed_ptr = std::dynamic_pointer_cast<T>(value);
+        if (value && !typed_ptr)
+            throw std::invalid_argument("incompatible fallback object");
+        if (!value)
+            typed_ptr = std::shared_ptr<T>(value, nullptr);
+        validate(&typed_ptr);
+        return typed_ptr;
+    }
     memory::any capObjectValue(const CObject* o_ptr, bool read_only_bool = false) const {
         if (o_ptr && read_only_bool && !std::is_const_v<T>)
             throw std::invalid_argument("read-only object cannot convert to mutable smart pointer");

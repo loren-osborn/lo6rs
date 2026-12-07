@@ -36,6 +36,7 @@ Start with the smallest relevant path, then follow its cross-references.
 | [Composed Binary](configured-binary.md) | Dictionary-based default document profile and positional compatibility profiles |
 | [Unknown recovery](unknown-recovery.md) | Read-scoped graph/tree/direct-object shared definitions, missing metadata, population inference, typed promotion and byte-preserving edits |
 | [Runtime-owned values](runtime-values.md) | Independent native value lifetime, alignment, validation, copy/assignment and allocation contract |
+| [Canonical fallback values](fallback-values.md) | Four storage alternatives, exact semantic descriptors, localization-safe literals and recovered-value editing |
 | [Graph editing](editor-scripting.md) | Backend-independent session, overrides, navigation, grouped edits, generic data |
 | [Localization](localization.md) | Source/context keys, language selection, extraction and provenance |
 | [Optional scripting](scripting.md) | Engine-neutral Session, Duktape, Node/V8 and Lua, limitations and safe use |
@@ -91,6 +92,7 @@ Use `<lo6rs/lo6rs.hpp>` for the common core or the narrow header for the capabil
 | `graph/`, `tree/`, `graph.hpp`, `tree.hpp` | [Graph and tree reconstruction](serialization.md#graph-and-tree-implementation-map), explicit strict/permissive loading and bounded forests |
 | `runtime_class.hpp` | `CRuntimeDefinedClass`, `CRuntimeDefined<Base>`, `CRuntimeDefinedObject`, ordinary runtime property layouts |
 | `runtime_value.hpp` | `CRuntimeValue`, descriptor-directed native storage and lifetime |
+| `fallback_value.hpp` | `CFallbackValue`, canonical recovered-value storage and native views |
 | `unknown_definitions.hpp` | `CUnknownClass`, `CUnknownPropertySet`, `CUnknownProperty` recovery evidence |
 | `lists/`, `lists.hpp`, `static_enum.hpp` | [Ordinary list and registry implementations](catalogs.md#ordinary-lists-and-registry-views), compile-time enum labels |
 | `resources/`, `catalogs.hpp` | [Resource catalog implementation map](catalogs.md#resource-catalogs): stable identities, loading, retention, cycle collection, and managed setters |

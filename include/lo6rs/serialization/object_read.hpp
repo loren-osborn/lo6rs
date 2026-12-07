@@ -266,7 +266,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                     return;
                 }
             }
-            std::shared_ptr<const CRuntimeValue> value_ptr;
+            std::shared_ptr<const CFallbackValue> value_ptr;
             for (const auto& type_ptr : representation.m_types) {
                 std::optional<memory::any> value;
                 try {
@@ -276,7 +276,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                 } catch (const std::invalid_argument&) {
                 }
                 if (value) {
-                    value_ptr = memory::make_shared<CRuntimeValue>(type_ptr, *value);
+                    value_ptr = memory::make_shared<CFallbackValue>(type_ptr, *value);
                     break;
                 }
             }

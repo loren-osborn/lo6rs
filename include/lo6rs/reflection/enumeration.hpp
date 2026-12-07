@@ -54,6 +54,22 @@ public:
                 return v;
         throw std::out_of_range("unknown enumeration name");
     }
+    // Encoded enum values (not ordinals) are canonical, including shifted
+    // bitfield values and negative enumerators. Decode through declared choices
+    // instead of casting unchecked integers into an enum.
+    std::uint64_t capFallbackWord(const memory::any& value) const
+        requires(sizeof(T) <= sizeof(std::uint64_t)) {
+        const auto native = memory::any_cast<T>(value);
+        validate(&native);
+        return static_cast<std::uint64_t>(native);
+    }
+    memory::any capFallbackFromWord(std::uint64_t bits) const
+        requires(sizeof(T) <= sizeof(std::uint64_t)) {
+        for (const auto& choice : m_choices)
+            if (static_cast<std::uint64_t>(choice.first) == bits)
+                return choice.first;
+        throw std::out_of_range("unknown fallback enumeration value");
+    }
     bool equals(const CType& r) const noexcept override {
         auto p = dynamic_cast<const CEnumeratedType*>(&r);
         return p && p->m_choices == m_choices && p->m_default == m_default;

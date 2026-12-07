@@ -34,11 +34,11 @@ inline bool asset_override_field(const CBoundField& field, const CFormat& f, con
 // The first matching alternative is the least broad of these conventional
 // scalar storage representations. Keep original spelling independently of
 // the typed value, so a subsequent write never guesses how to encode it.
-inline std::shared_ptr<const CRuntimeValue>
+inline std::shared_ptr<const CFallbackValue>
 asset_scalar_alternative(const CGenericValue& value, const CFormat& f, const CContext& c) {
     auto probe = value_probe_context(c);
     // Only instantiate a candidate if the configured application supports it.
-    auto try_type = [&]<class T>() -> std::shared_ptr<const CRuntimeValue> {
+    auto try_type = [&]<class T>() -> std::shared_ptr<const CFallbackValue> {
         if constexpr (FullySerializable<T>) {
             TypePtr candidate_ptr;
             if constexpr (std::same_as<T, bool>)
@@ -62,7 +62,7 @@ asset_scalar_alternative(const CGenericValue& value, const CFormat& f, const CCo
     return {};
 }
 /// Try explicitly registered alternatives before automatic scalar inference.
-inline std::shared_ptr<const CRuntimeValue> asset_property_alternative(
+inline std::shared_ptr<const CFallbackValue> asset_property_alternative(
     const CClassInfo& cls, const CProperty& property, const CGenericValue& value,
     const CFormat& f, const CContext& c) {
     auto candidates = c.propertyOverrideTypes(cls, property);

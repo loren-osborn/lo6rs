@@ -3,15 +3,16 @@
  */
 #pragma once
 #include <lo6rs/serialization/field_selection.hpp>
+#include <lo6rs/fallback_value.hpp>
 #include <lo6rs/reflection/scalar_types.hpp>
 
 namespace lo6rs::serialization::detail {
 // Keep exact integer limits (including uint64_t on MSVC). A floating-point
 // conversion of a native integer is not a sufficient proof of its range.
-template <class T> TypePtr observed_scalar(const CRuntimeValue& value) {
+template <class T> TypePtr observed_scalar(const CFallbackValue& value) {
     if constexpr (FullySerializable<T>) {
         if (value.type().nativeType() == typeid(T)) {
-            auto number = value.get<T>();
+            auto number = memory::any_cast<T>(value.boxed());
             if constexpr (std::integral<T>)
                 return integer_type<T>(number, number, number);
             else
@@ -20,7 +21,7 @@ template <class T> TypePtr observed_scalar(const CRuntimeValue& value) {
     }
     return {};
 }
-inline TypePtr observed_type(const CRuntimeValue& value) {
+inline TypePtr observed_type(const CFallbackValue& value) {
     if (value.type().kind() == TypeKind::INTEGER || value.type().kind() == TypeKind::FLOATING) {
         if (auto type_ptr = observed_scalar<std::int8_t>(value)) return type_ptr;
         if (auto type_ptr = observed_scalar<std::uint8_t>(value)) return type_ptr;

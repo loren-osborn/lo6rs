@@ -111,6 +111,8 @@ public:
                             : inferredField().m_pPromoted->address();
     }
     memory::any boxed() const {
+        if (inferred())
+            return inferredField().m_pPromoted->boxed();
         return type().copyValue(address());
     }
     void assign(const memory::any& value, const serialization::CContext& context = {}) const {

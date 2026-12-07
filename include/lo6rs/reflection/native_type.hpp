@@ -6,6 +6,8 @@
 #include <ilcpl/type_catalog.hpp>
 #include <lo6rs/formats/registry.hpp>
 #include <mutex>
+#include <cmath>
+#include <limits>
 
 namespace lo6rs {
 namespace detail {
@@ -61,8 +63,70 @@ protected:
             throw std::logic_error("type does not support owned values");
     }
 
+    // Plain value_type<T>() participates too; semantic CRTP descriptors replace
+    // this table with their generated table, including the inherited adapters.
+    const CTypeCapabilities& capabilityTable() const noexcept override {
+        static constexpr auto fallback = [] {
+            auto result = detail::bind_fallback_storage_table<CNativeType<T>>;
+            result.m_bRequiresDirectNativeStorage = true;
+            return result;
+        }();
+        static constexpr CTypeCapabilities table = [] {
+            CTypeCapabilities result{};
+            if constexpr (detail::bind_fallback_storage_pointer<CNativeType<T>>())
+                std::get<const CFallbackStorageCapability*>(result) = &fallback;
+            return result;
+        }();
+        return table;
+    }
+
 public:
     using Native = T;
+    static constexpr bool FALLBACK_DOUBLE = std::same_as<T, float> || std::same_as<T, double> ||
+        (std::integral<T> && !std::same_as<T, bool> && sizeof(T) <= 4);
+    std::optional<double> capFallbackDouble(const memory::any& value) const
+        requires(FALLBACK_DOUBLE) {
+        const auto native = memory::any_cast<T>(value);
+        // A floating NaN's payload need not survive a width conversion.
+        if constexpr (std::same_as<T, float>)
+            if (std::isnan(native))
+                return std::nullopt;
+        return static_cast<double>(native);
+    }
+    memory::any capFallbackFromDouble(double value) const requires(FALLBACK_DOUBLE) {
+        if constexpr (std::integral<T>) {
+            if (!std::isfinite(value) || std::trunc(value) != value ||
+                value < static_cast<double>(std::numeric_limits<T>::lowest()) ||
+                value > static_cast<double>(std::numeric_limits<T>::max()))
+                throw std::out_of_range("invalid fallback integer double");
+        } else if constexpr (std::same_as<T, float>) {
+            if (std::isnan(value) || (std::isfinite(value) &&
+                (value < -static_cast<double>(std::numeric_limits<T>::max()) ||
+                 value > static_cast<double>(std::numeric_limits<T>::max()))))
+                throw std::out_of_range("invalid fallback float double");
+        }
+        const auto native = static_cast<T>(value);
+        if constexpr (!std::same_as<T, double>)
+            if (static_cast<double>(native) != value)
+                throw std::out_of_range("inexact fallback double conversion");
+        validate(&native);
+        return native;
+    }
+    std::uint64_t capFallbackWord(const memory::any& value) const
+        requires(std::integral<T> && sizeof(T) <= sizeof(std::uint64_t)) {
+        return static_cast<std::uint64_t>(memory::any_cast<T>(value));
+    }
+    memory::any capFallbackFromWord(std::uint64_t bits) const
+        requires(std::integral<T> && sizeof(T) <= sizeof(std::uint64_t)) {
+        // C++20 integral conversion is modulo the destination width. Requiring
+        // its canonical re-encoding rejects truncated and noncanonical bits.
+        const auto native = static_cast<T>(bits);
+        if (static_cast<std::uint64_t>(native) != bits)
+            throw std::out_of_range("noncanonical fallback word");
+        validate(&native);
+        return native;
+    }
+
     std::type_index nativeType() const noexcept override {
         return typeid(T);
     }

@@ -40,6 +40,10 @@ public:
         return capability<C>() != nullptr;
     }
 
+    /// Borrow the immutable generated adapters; no registry lookup required.
+    const CFallbackStorageCapability* fallbackStorageCapability() const noexcept {
+        return capability<CFallbackStorageCapability>();
+    }
     SemanticKind semanticKind() const noexcept {
         if (auto* ops_ptr = capability<CSemanticCapability>(); ops_ptr && ops_ptr->m_pSemanticKind)
             return ops_ptr->m_pSemanticKind(*this);

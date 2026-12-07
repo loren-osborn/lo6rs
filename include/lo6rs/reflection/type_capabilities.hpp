@@ -136,6 +136,19 @@ struct CVariantCapability {
 struct CResourceTraversalCapability {
     void (*m_pVisitResourceReferences)(const CType&, const void*, const ResourceReferenceVisitor&) = nullptr;
 };
+/// Lossless storage adapters generated from the concrete native type. These
+/// do not change the descriptor's semantic identity or wire representation.
+struct CFallbackStorageCapability {
+    // A plain native descriptor's inherited adapters cannot silently opt a
+    // custom lifetime implementation into compact storage.
+    bool m_bRequiresDirectNativeStorage = false;
+    std::optional<double> (*m_pToDouble)(const CType&, const memory::any&) = nullptr;
+    memory::any (*m_pFromDouble)(const CType&, double) = nullptr;
+    std::uint64_t (*m_pToWord)(const CType&, const memory::any&) = nullptr;
+    memory::any (*m_pFromWord)(const CType&, std::uint64_t) = nullptr;
+    std::shared_ptr<CObject> (*m_pToObject)(const CType&, const memory::any&) = nullptr;
+    memory::any (*m_pFromObject)(const CType&, const std::shared_ptr<CObject>&) = nullptr;
+};
 /// Fixed tuple slots are resolved by C++ type at compile time. There is no
 /// registry, hash lookup, allocation, RTTI or linear scan in runtime queries.
 using CTypeCapabilities = std::tuple<
@@ -151,7 +164,8 @@ using CTypeCapabilities = std::tuple<
     const CReferenceCapability*,
     const CNullableCapability*,
     const CResourceTraversalCapability*,
-    const CVariantCapability*>;
+    const CVariantCapability*,
+    const CFallbackStorageCapability*>;
 
 template <class D>
 concept NumericDescriptor = requires(const D& descriptor) {

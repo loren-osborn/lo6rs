@@ -184,7 +184,7 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
                                  [&](const auto& type_ptr) { return type_ptr->equals(p.m_pPromoted->type()); }))
                     throw CError("typed binary field does not match retained source layout");
                 binary_ptr->writePayload(s, c, [&](std::ostream& target) {
-                    p.m_pPromoted->type().write(target, p.m_pPromoted->address(), f, c);
+                    p.m_pPromoted->write(target, f, c);
                 });
             } else {
                 if (p.m_pPromoted)

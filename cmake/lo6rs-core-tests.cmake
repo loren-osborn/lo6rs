@@ -106,7 +106,7 @@ if(lo6rs_testing)
   lo6rs_test(lo6rs_generated_placeholder_link tests/build_contracts/missing_placeholder.cpp)
   lo6rs_test(lo6rs_serialization_fuzz_smoke tests/serialization_fuzz.cpp)
   # Small independent regression families follow a one-file/one-test convention.
-  foreach(area types type_capabilities semantic_expansion variant_types associative images geometric_values dynamic_properties methods
+  foreach(area types type_capabilities semantic_expansion fallback_values variant_types associative images geometric_values dynamic_properties methods
       semantic_defaults lists catalog_retention editor editor_backend_fixture scripting scripting_extensions native_boundary compatibility asset_context asset_catalogs contextual_overrides
       formats graph composition metadata list_editing catalogs resource_properties smart_objects
       editor_overrides editor_presentation unknown unknown_classes localization class_catalog
@@ -171,6 +171,7 @@ if(lo6rs_testing)
     "-DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/runtime-class-fixtures"
     -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/runtime_classes.cmake)
   target_compile_definitions(lo6rs_localization_tests PRIVATE LO6RS_COLLECT_LOCALIZATION=1)
+  target_compile_definitions(lo6rs_fallback_values_tests PRIVATE LO6RS_COLLECT_LOCALIZATION=1)
   target_compile_definitions(lo6rs_filesystem_catalog_tests PRIVATE LO6RS_COLLECT_LOCALIZATION=1)
 endif()
 if(LO6RS_BUILD_FUZZER)

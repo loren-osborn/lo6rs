@@ -108,6 +108,10 @@ runtime construction now validates the exact descriptor and runtime storage
 through `CClassInfo::create()`; a misconfigured native descriptor cannot
 return a different class.
 
+`fallback_value.hpp` owns the canonical four-alternative recovered-value
+holder. It preserves native boxes for compound/custom values, retains the
+original descriptor, and leaves raw wire evidence to the serialization layer.
+
 ## Reflected serialization
 
 The [reflected serialization implementation map](../serialization.md#reflected-serialization-implementation-map)

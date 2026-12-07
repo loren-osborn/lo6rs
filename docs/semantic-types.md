@@ -461,7 +461,7 @@ keys of variant type are not part of this contract.
 
 A declared native variant is **not** a contextual property override. The latter
 has an unchanged compiled native member and a separate, optional per-object
-`CRuntimeValue` containing the recovered value; `CReflectedPropertyView` resolves
+[CFallbackValue](fallback-values.md) containing the recovered value; `CReflectedPropertyView` resolves
 its effective descriptor. `declaredProperty()` exposes the original declaration
 when it exists, while `nativeProperty()` remains null for an override; it is
 not safe to use the native member as the effective value. Treating the member address as a native variant would

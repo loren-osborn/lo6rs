@@ -11,6 +11,7 @@ class CType;
 class CProperty;
 class CObject;
 class CRuntimeValue;
+class CFallbackValue;
 } // namespace lo6rs
 namespace lo6rs::serialization {
 class CObjectGraph;

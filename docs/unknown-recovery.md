@@ -273,7 +273,9 @@ changing the selected type. A format that cannot decode complete generic values
 still produces only opaque fields. See [runtime values](runtime-values.md) for
 lifetime and storage details.
 
-Each `CGenericProperty::m_pPromoted` is a nullable `shared_ptr<const CRuntimeValue>`.
+Each `CGenericProperty::m_pPromoted` is a nullable `shared_ptr<const CFallbackValue>`.
+The native witness is transferred to the [canonical fallback holder](fallback-values.md)
+only after successful proof; the original descriptor and wire evidence are retained.
 The existing `value` is still the actual serialized representation; writing a
 promoted but unmodified graph does not normalize it. The field's equality
 operator compares the serialized key, value and header spelling as before, not
@@ -318,7 +320,7 @@ the caller must supply the originating configured format. Its returned full
 field snapshot can be committed through `CObject::replaceGenericProperty`.
 These are trusted APIs, not a mechanism for supplying arbitrary unchecked
 native addresses. Candidate and edit codecs use a restricted value-only
-context without graph resolution. `CRuntimeValue::address()` is read-only;
+context without graph resolution. `CFallbackValue::address()` is read-only;
 its lifetime is bounded by the owning handle. No native member offset exists.
 
 ### Instance-level typed reflection

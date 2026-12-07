@@ -2,7 +2,7 @@
  * @brief Opaque field parsing, independent value evidence and typed edit staging.
  */
 #pragma once
-#include <lo6rs/runtime_value.hpp>
+#include <lo6rs/fallback_value.hpp>
 #include <lo6rs/formats/registry.hpp>
 
 namespace lo6rs::serialization {
@@ -143,7 +143,7 @@ inline CGenericProperty edited_promoted_property(const CGenericProperty& field, 
     auto captured = parse_generic_value(encoded, f, probe);
     auto decoded = detail::decode_generic_candidate(*type_ptr, captured, f, probe);
     auto next = field;
-    next.m_pPromoted = memory::make_shared<CRuntimeValue>(type_ptr, decoded);
+    next.m_pPromoted = memory::make_shared<CFallbackValue>(type_ptr, decoded);
     next.m_value = std::move(captured);
     return next;
 }
@@ -176,7 +176,7 @@ inline CGenericProperty edited_promoted_property(const CGenericProperty& field,
     if (in.fail() || in.rdbuf()->sgetc() != EOF)
         throw CError("incomplete typed binary edit");
     auto next = field;
-    next.m_pPromoted = memory::make_shared<CRuntimeValue>(type_ptr, decoded);
+    next.m_pPromoted = memory::make_shared<CFallbackValue>(type_ptr, decoded);
     // The original raw payload is evidence only; after an edit there is no
     // authoritative raw payload until the enclosing document is emitted.
     next.m_value.m_spelling.clear();

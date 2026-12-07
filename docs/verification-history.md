@@ -2600,3 +2600,26 @@ self-reflective contextual definitions, automatic compound schema inference,
 explicitly safe native constraint relaxation, and historical CFrame codecs.
 See [explicit compound overrides](asset-contexts.md#explicit-compound-overrides)
 for the new registration, physical-format and lifetime constraints.
+
+
+## Canonical fallback representation (2026-12-06)
+
+Starting from `68b154c` on main, the promoted recovery and contextual override
+paths now retain `CFallbackValue`: four storage alternatives and the exact
+semantic descriptor. No native property layout or existing wire encoding is
+changed. The compound alternative owns a native value box; unknown physical
+layouts still require the existing proof or opaque preservation contract.
+The localized text carrier distinguishes literal wire text without changing
+the localized-key wire schema. No new virtual declaration was added to CType.
+
+TDD regressions first failed for the missing fallback interface and later for
+PMR literal storage. The final focused suite passed GCC and Clang Debug with
+`-Wall -Wextra -Wpedantic -Werror` and Clang ASan/UBSan with leak detection.
+All 21 selected CTest suites rebuilt and passed under the strict Clang policy,
+including Text/Binary contextual recovery, custom-format population inference,
+allocator rollback, editor and scripting sessions, localization and variants.
+Seven independent-header probes and the guide's standalone example compiled.
+Python CI utilities reported 81 passes and two skips; public naming and style
+synchronization guards passed. Native MSVC, Apple Clang, optional SDK adapters
+and full external CI remain unqualified in this session. Pinned clang-format
+and Doxygen regeneration were not available; generated references are unchanged.

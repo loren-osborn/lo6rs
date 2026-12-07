@@ -31,7 +31,7 @@ public:
 };
 CGenericProperty original(const TypePtr& type, const CFormat& f) {
     CGenericProperty field("Extra", parse_generic_value("\"old\"", f));
-    field.m_pPromoted = memory::make_shared<CRuntimeValue>(type, memory::any(std::string("old")));
+    field.m_pPromoted = memory::make_shared<CFallbackValue>(type, memory::any(std::string("old")));
     return field;
 }
 void exercise(const CFormat& f) {

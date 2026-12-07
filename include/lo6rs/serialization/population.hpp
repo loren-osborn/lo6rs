@@ -211,7 +211,7 @@ class CUnknownPopulationBuilder {
             if (!type || !value_candidate(*type, c.m_maxDepth))
                 throw std::invalid_argument("invalid unknown property type candidate");
         for (auto& type : candidates) {
-            memory::Vector<std::shared_ptr<const CRuntimeValue>> staged;
+            memory::Vector<std::shared_ptr<const CFallbackValue>> staged;
             if (c.m_bPromoteUnknownProperties)
                 staged.reserve(samples.size());
             bool matches_bool = true;

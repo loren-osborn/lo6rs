@@ -15,6 +15,7 @@ void collect(const CLocalizedString&);
 class CLocalizedString {
     memory::String m_source;
     std::optional<memory::String> m_context;
+    bool m_bLocalizable = true;
 
 public:
     CLocalizedString() = default;
@@ -24,6 +25,14 @@ public:
             m_context.emplace(*context);
         detail::collect(*this);
     }
+    /// Ordinary wire text: never collected or passed through a language pack.
+    static CLocalizedString literal(std::string_view source) {
+        CLocalizedString result;
+        result.m_source = source;
+        result.m_bLocalizable = false;
+        return result;
+    }
+    bool localizable() const noexcept { return m_bLocalizable; }
     const memory::String& source() const noexcept {
         return m_source;
     }
@@ -37,6 +46,8 @@ namespace lo6rs::serialization {
 template <class F> struct CCodec<localization::CLocalizedString, F> {
     static void write(std::ostream& out, const localization::CLocalizedString& value,
                       const CContext& c) {
+        if (!value.localizable())
+            throw CError("literal text requires an ordinary string descriptor");
         F::beginWrite(out);
         F::fieldWrite(out, "Source");
         CCodec<memory::String, F>::write(out, value.source(), c);
@@ -129,6 +140,8 @@ class CExtractionCatalog {
 
 public:
     void record(const CLocalizedString& text, const std::optional<std::string>& origin = {}) {
+        if (!text.localizable())
+            return;
         if (origin)
             m_resources[*origin].insert(text);
         else
@@ -210,10 +223,14 @@ class CLanguagePack {
 
 public:
     void add(CLocalizedString key, std::string translated) {
+        if (!key.localizable())
+            throw std::invalid_argument("literal text cannot be a translation key");
         if (!m_translations.emplace(std::move(key), memory::String(translated)).second)
             throw std::invalid_argument("duplicate translation key");
     }
     std::string translate(const CLocalizedString& key) const {
+        if (!key.localizable())
+            return std::string(key.source());
         auto i = m_translations.find(key);
         return std::string(i == m_translations.end() ? key.source() : i->second);
     }

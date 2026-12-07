@@ -54,6 +54,13 @@ Compile with `c++ -std=c++20 -Iinclude -IILCPL/include language.cpp -o language`
 
 The exact key is `(source, optional context)`; absent and empty context differ. The language pack is a map with source-text fallback, rejecting duplicate keys. `CLanguagePack::write` and `read` use any configured serialization format. The pack encodes a sequence of `Key`/`Translation` records, with keys containing `Source` and `CContext`. A failed read leaves the previous pack intact. A selected pack is a borrowed pointer: the application retains its lifetime until deselection. This startup selection is single-threaded. The actual language selection policy (configuration file, OS locale, CLI, etc.) is an application decision.
 
+`CLocalizedString::literal(source)` is the explicit nonlocalizable mode used by
+[canonical fallback storage](fallback-values.md). It does not collect a key,
+cannot be added to a language pack, and always returns its source from
+`translate()`. `localizable()` distinguishes it from an application-facing key.
+Use an ordinary string descriptor for persisted literal text; the existing
+localized-key codec rejects a literal carrier rather than losing this distinction.
+
 ## Editor-build extraction
 
 Configure `-DLO6RS_COLLECT_LOCALIZATION=ON` consistently across the application and linked adapters. In these builds constructing a localized string with an explicit source records its source/context in the global extraction catalog. Default construction and copying do not independently register new keys. Static native strings are included. Wrap resource deserialization in a provenance scope:
