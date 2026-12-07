@@ -2,7 +2,7 @@
 
 Continue LO6RS (The List Oriented Rich Resource Reflection Retention Revision
 and Reconstruction System for C++). Use the newest owner-supplied Git bundle
-as authoritative; otherwise use `lo6rs-delimited-fields-main.gitbundle`. Verify the
+as authoritative; otherwise use `lo6rs-unicode-strings-main.gitbundle`. Verify the
 complete bundle, clone `main`, establish exact HEAD and preserve `old_main`
 and all owner commits. Do not replace the bundle with a GitHub snapshot. If
 new CI logs are supplied, restore the strict baseline before implementing
@@ -140,11 +140,27 @@ indentation framing. See verification history for actual test scope.
 
 Maintain the [rolling serialization checklist](serialization-roadmap.md) and
 include completed versus outstanding items in each incremental user update.
-Next: character encodings and explicit length units, then general numerical
-encodings and remaining framing as needed by concrete layouts. Continue
+Next: general numerical encodings (signed bit widths, configurable byte order
+and representative variable-length encodings) and remaining framing as needed
+by concrete layouts. Continue
 bit-aware integration; buffered frames are not fully integrated document
 execution. Incrementally extend recursive reflected parameters, information
 dependency contracts, dictionaries, resource maps, multi-destination I/O,
 default schemas and negotiated/replayable Wire. See the governing design
 for the detailed sequence. Package each completed increment before starting
 another.
+
+This increment introduces `stream/unicode.hpp` with strict UTF-8 and UTF-16
+LE/BE scalar I/O, `unicode_length_string()` and explicit code-unit/scalar-count
+boundaries. The native semantic input/output for this opt-in codec is UTF-8;
+legacy raw strings are untouched. The selected prefix counts encoded bytes,
+code units or Unicode scalars. Decoding never crosses a declared byte/code-unit
+extent to complete a malformed scalar. Semantic UTF-8 and wire payload budgets
+are independent; writing stages the payload. No normalization or BOM detection,
+and no blanket text-compatible classification. Both UTF-16 orders and all count
+units have golden fixtures, including the composed quoted Base64 count. Strict
+Clang 17 CTest passed eight focused suites, GCC 14.2 optimized and ASan/UBSan
+passed the new suite. General pluggable character encodings, Unicode scalar
+index adapter, UTF-32, character/bit framing, reflected configuration and final
+Unicode Text grammar are still open. See verification history and rolling
+roadmap. Regenerate public reference pages and format before external CI.

@@ -33,7 +33,9 @@ enum class StreamBoundaryKind {
     DELEGATED,
     FIXED_BITS,
     // Byte-aligned envelope: meaningful bit count followed by rounded octets.
-    BIT_LENGTH_PREFIX
+    BIT_LENGTH_PREFIX,
+    CODE_UNIT_COUNT,
+    SCALAR_VALUE_COUNT
 };
 /// Encoding extent contract; exactly one size is present for a nonzero fixed extent.
 struct CStreamBoundary {
@@ -60,6 +62,8 @@ inline void validate_stream_boundary(CStreamBoundary b) {
     case StreamBoundaryKind::GRAMMAR_SEPARATOR:
     case StreamBoundaryKind::REMAINING_EXTENT:
     case StreamBoundaryKind::ELEMENT_COUNT:
+    case StreamBoundaryKind::CODE_UNIT_COUNT:
+    case StreamBoundaryKind::SCALAR_VALUE_COUNT:
     case StreamBoundaryKind::DELEGATED:
         if (b.m_fixedBytes || b.m_fixedBits)
             throw CError("unexpected fixed stream extent");
@@ -92,7 +96,9 @@ inline void require_stream_boundary(CStreamBoundary b, StreamBoundaryContext sco
 inline void require_stream_index_boundary(CStreamBoundary b) {
     require_stream_boundary(b, StreamBoundaryContext::CONSECUTIVE_VALUES);
     if (b.m_kind == StreamBoundaryKind::SCHEMA_EXTENT ||
-        b.m_kind == StreamBoundaryKind::ELEMENT_COUNT)
+        b.m_kind == StreamBoundaryKind::ELEMENT_COUNT ||
+        b.m_kind == StreamBoundaryKind::CODE_UNIT_COUNT ||
+        b.m_kind == StreamBoundaryKind::SCALAR_VALUE_COUNT)
         throw CError("stream index requires an independent scalar extent");
 }
 } // namespace lo6rs::serialization

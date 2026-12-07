@@ -26,6 +26,8 @@ historical compatibility. Update this checklist at each bounded checkpoint.
   string-length acceptance example.
 - [x] Configurable single-byte enclosures/terminators, optional escape prefix,
   one-to-one escape table, asymmetric markers and independent skipping.
+- [x] Strict UTF-8 and UTF-16 LE/BE scalar encodings; counted Unicode strings
+  with byte, code-unit and scalar-value counts, separate from legacy raw bytes.
 
 ## Outstanding implementation and integration
 
@@ -33,8 +35,9 @@ historical compatibility. Update this checklist at each bounded checkpoint.
   plan execution. Existing buffered bit building blocks are not this integration.
 - [ ] Broader numerical/Boolean/float encodings, signed bit widths, byte-order
   generalization and additional variable-length integer codecs as needed.
-- [ ] Character encodings and explicit length units (bits, bytes, code units,
-  scalar values); strict Unicode separate from legacy byte preservation.
+- [ ] Broader/pluggable character encodings, UTF-32 as needed, Unicode scalar
+  index adapters, character/bit framing integration and final Unicode Text
+  grammar. The initial UTF-8/UTF-16 counted string components are complete.
 - [ ] Additional framing: indentation, multi-byte delimiters and delimiter
   doubling or other escape grammars where concrete formats need them.
 - [ ] Recursively parameterized reflected component configurations, validation,

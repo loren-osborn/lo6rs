@@ -3094,3 +3094,20 @@ framing contract was intentionally changed. Multi-byte/doubling/indentation
 framing, recursive reflected configuration, full external CI, pinned formatting
 and fresh Doxygen remain outstanding. Regenerate and stage API reference pages
 before external CI.
+
+### Strict Unicode scalar and counted-string codecs (2026-12-07)
+
+Starting from `4ee187a`, the initial new test failed compilation on the missing
+Unicode header. Strict Clang 17 Debug CMake/CTest rebuilt eight focused suites
+(Unicode strings, delimiter, framed index, bit cursor, bit components, bit
+frames, Base64 payload and field continuation); all passed in 0.06 seconds.
+The independent Unicode header probe compiled. Strict GCC 14.2 optimized and
+Clang ASan/UBSan direct builds passed the new Unicode suite. An initial direct
+link omitted the test allocator implementation; subsequent direct builds
+included it. Tests cover UTF-8 and both UTF-16 byte orders, all three count
+units, scalar boundary values, invalid encodings, split declared extents,
+limits, consecutive fields, BOM/combining sequence preservation, legacy raw
+bytes and composed counts. Both committed API reference checks passed without
+regeneration. No default profile or existing byte encoding intentionally
+changed. Full matrix, pinned formatting and fresh API generation remain
+unverified. Stage generated public API pages before external CI.

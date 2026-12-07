@@ -420,7 +420,8 @@ consumption of the decoded payload. Representation capability is not a proof of
 arbitrary consumer code's behavior, nor a complete Unicode/lexical validator.
 The existing Text grammar still requires syntactically valid values; the
 legacy quoted codec preserves historical byte spellings (including non-UTF-8
-high bytes). A future strict Unicode profile is separate from byte compatibility.
+high bytes). The opt-in strict Unicode codecs below are separate from byte
+compatibility; a final strict Unicode Text profile remains future work.
 
 ### Component source locations
 
@@ -1143,3 +1144,50 @@ qualification boundaries.
   Binary document byte-for-byte (SHA-256
   `d92536cf462fd926b5d68818e33546d2954cef891173f7269f458dd68506b7bc`).
   This is a compatibility witness, not exhaustive format qualification.
+
+## Strict Unicode scalars and counted strings
+
+`stream/unicode.hpp` supplies `read_unicode_scalar()` and
+`write_unicode_scalar()` for UTF-8, UTF-16 little-endian and UTF-16 big-endian.
+These encode Unicode scalar values, not arbitrary integers or UTF-16 surrogate
+code units. UTF-8 must use the shortest valid representation; isolated
+surrogates, out-of-range values, malformed continuation bytes and truncation
+are rejected. The scalar reader consumes at most its caller-supplied remaining
+byte extent, without seeking or rollback. No normalization, BOM interpretation,
+replacement characters or automatic endian detection are performed.
+
+The existing semantic string interface remains a byte string. Opt into the
+following codec only when that string is intended to contain valid UTF-8:
+
+```cpp
+const auto codec_ptr = unicode_length_string(
+    decimal_index(), StreamCharacterEncoding::UTF16_BE,
+    StreamCharacterLengthUnit::SCALAR_VALUES);
+```
+
+The independently configurable prefix counts encoded payload bytes, code units,
+or Unicode scalar values. For `A` followed by U+20AC and U+1F600:
+
+| Encoding | Bytes | Code units | Scalar values |
+| --- | ---: | ---: | ---: |
+| UTF-8 | 8 | 8 | 3 |
+| UTF-16 LE or BE | 8 | 4 | 3 |
+
+The example emits `3;` followed by the octets `00 41 20 AC D8 3D DE 00`.
+`CODE_UNIT_COUNT` and `SCALAR_VALUE_COUNT` distinguish these contracts from
+byte lengths and logical collection counts. They are not index-codec boundaries.
+A byte/code-unit extent that cuts through a character is invalid; the reader
+will not consume the next field to complete it. A scalar-count framing requires
+knowledge of the character decoder to find the end of the payload.
+
+`m_maxString` bounds the semantic UTF-8 byte count and `m_maxGraphBytes`
+bounds the encoded payload bytes (the containing document also bounds its
+physical prefix and payload). The writer stages the transcoded payload before
+publishing its length, so invalid input and payload-limit failures publish
+nothing. Transport failures can publish partial output and a failed read does
+not rewind. These raw representations conservatively report `BINARY_ONLY`:
+valid Unicode does not imply a text-grammar-safe field. Use a suitable enclosing
+representation transformation where needed. Legacy arbitrary-byte string
+codecs are unchanged. UTF-32, pluggable/stateful character encodings, Unicode
+scalar index adapters, bit-length-counted character payloads, reflected codec
+parameters, and a final Unicode-aware Text grammar remain separate work.
