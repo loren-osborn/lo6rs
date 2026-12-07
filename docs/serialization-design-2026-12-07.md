@@ -1,0 +1,206 @@
+# Composable serialization and reader knowledge — agreed design, 2026-12-07
+
+This design records the owner's clarifications of December 6–7, 2026. It
+extends the [agreed design decisions](design-decisions-2026-11-25.md) and
+[earlier composition research](research/composable-serialization-2026-12-06.md).
+It supersedes their roadmap where inconsistent, not their existing usage
+contracts. Examples here are requirements or illustrations, not claims of
+implemented features or final wire specifications.
+
+## Independent responsibilities
+
+- Semantic types, native storage and reflection remain separate from physical
+  representation and from ILCPL native invocation. The semantic source may be
+  richer than any particular stored representation.
+- **Encoding** represents a value (integer, UTF-8, palette indices, JPEG, etc.).
+  **Framing** establishes extent, boundaries and organization (length/count,
+  fixed extent, delimiters, escape rules, indentation/dedentation, alignment,
+  containing frame, etc.). Intrinsically self-delimiting encodings may provide
+  both; do not force artificial separation in their implementation. A length
+  prefix is itself an encoded and possibly framed value. Escaping and byte
+  transformations such as Base64 should compose with both.
+- Text friendliness belongs to each *complete exposed representation*, including
+  dictionary encodings and framing, not to the semantic type or an exclusive
+  Text/Binary serializer family. A printable dictionary with a binary count is
+  binary-only; a Base64 envelope may make a binary dictionary text-friendly.
+  Text friendliness does not imply compatibility with a specific grammar.
+- Bit and byte streams must be composable. Separate packing order within a byte,
+  value significance order, byte order, alignment and padding. Track meaningful
+  bit extent separately from physical byte extent. Preserve efficient aligned
+  byte transfers. Lengths may count bits, bytes, code units, scalar values or
+  elements; the unit must be explicit. A byte wrapper (Base64, for example)
+  cannot recover a meaningful bit extent unless supplied or independently known.
+- Character encoding is independent of string framing, escaping and length
+  measurement. Preserve raw historical byte strings when required. UTF-8 can
+  also be used as an integer encoding over its valid scalar domain; generalized
+  UTF-8-like encodings are not necessarily Unicode. Other examples include
+  fixed/variable-width integers, unary and prefix codes; implement as needed.
+- A configurable enclosure/escaping strategy should support custom opening and
+  closing delimiters, escape character, substitution rules and invalid-escape
+  policy; indentation can be structural framing, not merely pretty printing.
+  A stress test is a comma-escaped quoted string; another is a length-prefixed
+  string whose count is a quoted Base64-encoded big-endian integer. Neither
+  should require an application-specific string codec.
+- Logical dictionary identity, entry encoding, reference encoding, dictionary
+  framing, storage, scope and index stability are independently configurable.
+  Discovery, read dependencies, finalization and physical ordering are distinct.
+  Single traversal with multiple buffers is desirable. Sections may share a
+  stream or go to separate files/resources using explicitly bound destinations.
+  Different files can share an immutable dictionary snapshot; external retrieval
+  and publication are application-controlled. Validate dependencies and limits.
+
+## Frozen physical format and reflected declarations
+
+A physical plan is established before a document operation. It remains fixed
+through that operation; data, including a version signifier or a serialized
+physical profile, must not silently change it. A nested payload may use a
+separately and explicitly bound plan; its scope and boundaries are part of the
+outer plan. A reflected physical profile is ordinary data when being serialized.
+It can be saved with another known format, inspected, edited and validated into
+an executable plan for a *subsequent* operation. Parameterized and recursively
+composed component declarations should use approved typed registry entries;
+never execute arbitrary factories/callbacks from untrusted declarations.
+
+Historical class versions are an application compatibility decision, not a
+physical format switch. Application callbacks discover signifiers, select
+translations and stage context changes transactionally before dependent class
+resolution. Historical files need not embed schemas. Existing acceptance tests
+cover two historical layouts using one fixed physical plan. Keep strict,
+translated and permissive policies distinct; no guessing unframed unknown bytes.
+
+## Information requirements and provenance
+
+The central objective is to compute **what the reader needs to know to move
+forward**, not merely whether a codec is lossy. Component contracts should
+express typed requirements and what information they provide, derive, identify,
+verify, approximate or omit, with scope, source, fidelity and dependencies.
+Identification, validation and provision are distinct. A checksum may select or
+validate a candidate dictionary but cannot supply its entries. A positional
+ordered dictionary omits keys from the value stream; the keys may be supplied
+elsewhere in the document, in an external resource, reconstructed, or assumed
+known. Account for ordering and exactness constraints. Do not label every
+contextual omission intrinsically lossy; evaluate completeness across all
+participating sources. An optional fidelity enhancement is not a mandatory
+prerequisite for a lower-fidelity read.
+
+Compile statically knowable prerequisites before I/O; resolve concrete
+instance/class/catalog dependencies during decoding. Availability is temporal:
+a dictionary must be decodable from already available knowledge (or a known
+bootstrap); a later section cannot satisfy an earlier prerequisite without an
+explicit staging/seek strategy. Model alternative providers and dependency
+cycles; report missing or inconsistent knowledge. Avoid claiming a general
+solver can infer arbitrary application semantics. Unknown-class recovery can
+supply definitions when the data provides sufficient evidence; inferred versus
+authoritative definitions must remain distinguishable. Readers may be able to
+skip, retain opaque framed bytes, recover values, reconstruct unknown classes,
+or bind native classes at different levels of available knowledge. Preserve
+provenance and unsupported information without unsafe native assignment.
+
+Distinguish exact semantic, structural and byte-exact reconstruction. A
+canonical representation may preserve values while changing original bytes.
+Lossy conversions require explicit policy, not accidental truncation. Multiple
+lossy observations may jointly constrain a richer source; a lower-fidelity
+observation can add independent information. Preserve evidence and provenance
+where possible; do not claim estimated values are original. Support optional
+reconstruction components eventually, not a mandatory inverse algorithm.
+
+## Schema supply, identity and verification
+
+Schema includes class descriptions (inheritance, ordered properties, semantic
+types and relevant definitions), and interpretive mappings needed by the
+encoding. In particular, resource references by index need the identity and
+index-to-entry mapping of their catalog, including reserved entries if relevant.
+Name-based references do not require the original ordering or complete index
+mapping, but still need catalog identity and name resolution. String/class
+indices and enum/layout definitions have analogous requirements.
+
+A format may supply full or partial schemas internally or externally, identify
+without supplying them, validate individual classes (e.g. version + checksum),
+validate the entire schema with a global checksum, combine these approaches, or
+provide no validation and assume knowledge. Hash scope, canonical representation,
+ordering, algorithm and coverage must be explicit, including resource mappings
+where required. A class-only checksum does not validate a separate catalog.
+CRC32 is a provisional accidental-mismatch detector; support pluggable hashes
+and do not equate a checksum with cryptographic authentication. Confirm actual
+Velocity binary per-class metadata against historical evidence before claiming
+compatibility. No requirement to send all definitions if the reader already has
+them; a hash match is evidence under the chosen algorithm, not delivery of data.
+
+## Default formats and negotiated Wire protocol
+
+Before production, provide documented, usable Text, Binary and Wire defaults.
+Text and Binary are static document formats; prefer more self-description than
+original Velocity defaults while retaining useful Velocity-like features.
+Historical profiles remain separate. Exact default grammar/schema coverage and
+migration/version policy are still design work; preserve existing bytes until
+an explicit revised format is introduced and qualified.
+
+**Wire is intended to be an interactive protocol, not merely a static byte
+encoding.** A pre-established protocol decision tree (or equivalent explicit
+state machine) specifies permissible messages, their fixed encodings/framing,
+prerequisites and branches. Authority is selected explicitly. For example:
+
+1. The authoritative peer sends a class-dictionary digest with agreed scope.
+2. The receiver checks a candidate dictionary. On match it acknowledges and
+   proceeds to the next informational prerequisite.
+3. On mismatch or absence, the protocol branches to exchange the required
+   definitions, verifies the resulting dictionary, and proceeds only when the
+   prerequisite is satisfied (or rejects the session).
+4. Repeat for other needed knowledge, e.g. resource index mappings, then send
+   dependent objects using the agreed state.
+
+The decision tree is fixed as protocol configuration, not an arbitrary
+mid-message format switch. The branch and accumulated knowledge are dynamic.
+A negotiated transfer can use explicitly predefined branch-specific message
+plans; received declarations do not replace the plan currently decoding them.
+Protocol state, roles, direction, message framing, authority, mismatch/error
+paths, timeouts, limits and validation/transaction boundaries need explicit
+contracts. Do not invent the default handshake, security guarantees, authority
+policy or transport API in this documentation checkpoint. Negotiated knowledge
+is separate from the physical plans and historical class compatibility policy.
+
+A Wire transcript or snapshot may also be persisted as a static file (the owner
+cites Ricochet advertising-carousel recordings as a historical example). A
+replay cannot negotiate with an absent peer. Its initial knowledge, direction
+and branch evidence or checkpointed state must be supplied or reconstructible
+as required by that protocol. A capture may need a starting schema/dictionary
+snapshot, a record of synchronization exchanges, or externally supplied
+knowledge; an arbitrary one-way fragment is not automatically self-contained.
+Replay uses the same message encodings and protocol semantics, without implying
+that every capture is independently decodable. Actual historical layout needs
+fixture evidence. Current `CWire`/configured Wire are static codecs, not this
+future negotiation implementation.
+
+## Deferred reconstruction research
+
+CFrame JPEG and independently dithered 8-/16-bit representations might jointly
+constrain the original 32-bit pixels; exact pack data may replace approximations.
+Floyd–Steinberg scan/rounding, palette, color space and provenance need actual
+format evidence. PNG/TIFF can losslessly store the reconstructed result without
+making the reconstruction itself exact. Also retain the possibility of
+approximate 3D models from rotated/animated renderings using multiple views,
+silhouettes, known poses and temporal evidence. Hidden geometry and original
+mesh topology need not be recoverable. Neither inverse image nor 3D reconstruction
+is a prerequisite for initial LO6RS releases.
+
+## Bounded implementation order
+
+1. Record this design and package it before changing C++.
+2. Introduce bounded bit-aware transport primitives, then integrate into the
+   existing stream component seams incrementally; preserve byte-oriented paths.
+3. Generalize index/integer and framing composition and escaping; exercise the
+   odd prefix/enclosure examples; add Boolean/float and character codecs as
+   required. Avoid a new parallel serializer.
+4. Extend reflected profiles with approved component parameters and children;
+   introduce information requirements/provision contracts incrementally.
+5. Compose positional layouts, schema/dictionary provision/validation, catalog
+   mappings and multiple destinations; prove independent contexts and rollback.
+6. Qualify self-describing defaults and design Wire decision-tree negotiation
+   with deterministic captured/replayed streams, including missing knowledge.
+7. Use actual Zax/Velocity/Ricochet fixtures to drive remaining specializations
+   and release qualification; maintain ALife integrated acceptance. No synthetic
+   compatibility claims, indefinite architectural expansion or weakened CI.
+
+Order within these slices is an implementation recommendation, not additional
+owner requirements. Commit and verify each small slice; report local versus
+external results accurately. See [current handoff](development/continuation-handoff.md).

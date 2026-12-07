@@ -527,3 +527,10 @@ seams and transactional selection/reconstruction services, not automatic
 version routing or game-specific translation policy. Portable declarations
 are optional and do not imply embedded schemas in historical files. See
 [the clarified physical-plan contract](stream-formats.md#physical-plan-versus-version-dependent-class-interpretation).
+
+## 2026-12-07 clarification: composable serialization and negotiated Wire
+
+The [serialization design](serialization-design-2026-12-07.md) records the
+owner-approved distinctions between encoding, framing, informational
+prerequisites, schema validation and protocol decision trees. It governs future
+serialization work; existing static Wire codecs are not yet that protocol.

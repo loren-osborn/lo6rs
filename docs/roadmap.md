@@ -62,6 +62,11 @@ The mandatory linked `application_metadata_schema()` provider and explicit empty
 
 ## 2. Priorities for continued development
 
+For the active serialization workstream, follow the bounded sequence in the
+[2026-12-07 serialization design](serialization-design-2026-12-07.md). The
+older priorities below remain historical context, not an instruction to reopen
+completed increments.
+
 The understandability pass now has a dedicated [progress ledger](development/understandability-progress.md).
 Checkpoint 17 qualified the selected Duktape, Node/V8 and local Lua runtime
 paths, including cross-language replay, and introduced optional Markdown

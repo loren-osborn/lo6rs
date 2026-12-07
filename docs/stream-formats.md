@@ -14,6 +14,10 @@ see [Composed Binary](configured-binary.md). For recovered design intent and the
 multi-destination, external-dictionary and nested-encoding gaps, see the
 [composable serialization research note](research/composable-serialization-2026-12-06.md).
 
+For the agreed future architecture, including reader knowledge and negotiated Wire,
+see [serialization design (2026-12-07)](serialization-design-2026-12-07.md).
+The current Wire codecs remain static.
+
 ## Contents
 
 - [Default document profiles](#default-document-profiles) and [bounded object and forest operations](#bounded-object-and-forest-operations)
