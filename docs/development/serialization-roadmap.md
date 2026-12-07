@@ -48,6 +48,9 @@ historical compatibility. Update this checklist at each bounded checkpoint.
   and length-prefixed raw string definitions; fully profile-local quoted Base64
   big-endian length acceptance and Text/Binary/Wire bootstrap round trips.
 
+- [x] Reflected byte-length fields and counted collections, sharing a local
+  index codec with Binary revision-2 index/count bindings.
+
 ## Outstanding implementation and integration
 
 - [ ] General stream-backed bit transport and document-level mixed bit/byte
@@ -60,11 +63,9 @@ historical compatibility. Update this checklist at each bounded checkpoint.
   grammar. The initial UTF-8/UTF-16 counted string components are complete.
 - [ ] Additional framing: indentation, multi-byte delimiters and delimiter
   doubling or other escape grammars where concrete formats need them.
-- [ ] **Next:** Extend typed definitions to length-framed fields and counted
-  collections, then test a reflected Binary count/index/field composition.
-  Broader coverage of component families, complete format configuration and
-  generic interactive editing remain outstanding.
-- [ ] Composable information-dependency analysis: requires/provides/derives,
+- [ ] Broader reflected coverage of component families, complete format
+  configuration and generic interactive editing.
+- [ ] **Next:** Composable information-dependency analysis: requires/provides/derives,
   identifies/verifies, missing knowledge, optional/fidelity and provenance.
 - [ ] Independently configurable dictionary encodings, ordered property layouts,
   schema provision and per-class/global validation, indexed resource mappings,

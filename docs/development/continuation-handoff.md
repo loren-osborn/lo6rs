@@ -291,3 +291,31 @@ wrapping every primitive. Complete reflection coverage, full bitwise
 transport, informational analysis, schema validation, dictionaries,
 multiple destinations and negotiated Wire remain outstanding. Regenerate
 public API documentation before external CI; no JIT or generated code.
+
+## Reflected field lengths and counted collections
+
+Starting from `0152023b2370f9329878097a28c5a5943ec099f9`, added
+`CPhysicalLengthFieldDefinition` (`m_length`) and
+`CPhysicalCountedCollectionDefinition` (`m_count`), using the existing typed
+factory and dependency resolver. A Binary revision-2 graph uses one local
+32-bit index definition as a direct index/count binding and as the byte
+length and logical collection count dependencies. The test compares exact
+bytes with a direct Binary configuration, reads the cyclic graph, and
+round-trips the configuration via Text, Binary and static Wire. Changing
+byte order does not alter a prepared plan; missing/wrong-family references
+and revision-1 overrides are rejected. No old profile schemas or default
+representations change. See verification history for actual tested scope.
+
+Next bounded slice: establish a minimal typed reader-knowledge contract
+and test it independently of transport and protocol machinery. Distinguish
+information requirements, exact provision and derivation, identification and
+verification (neither supplies information), and external/assumed knowledge.
+Demonstrate with positional keys and resource-index mappings, with explicit
+unresolved prerequisites and dependency order. Avoid claiming that checksums
+supply schema data. Then integrate the contract with prepared component
+configurations and actual schema/dictionary sections. Later extend to
+fidelity, alternative sources, multiple destinations, and negotiated Wire.
+No JIT or code generation. Further reflected wrappers should be motivated by
+concrete format requirements; full document-level bit transport and broader
+reflection coverage are still outstanding. Regenerate public API reference
+before external CI.

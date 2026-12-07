@@ -578,6 +578,74 @@ void reflected_string_profiles() {
     check(graph_bytes(registry.compile(declaration), a) == bytes,
           "failed string definition changed registry");
 }
+// A single numerical component can describe distinct structural quantities:
+// a dictionary index, a collection cardinality, and a physical byte extent.
+void reflected_collection_profiles() {
+    CPhysicalComponentRegistry registry;
+    CParameterizedPhysicalProfile declaration;
+    declaration.m_profile.m_base = "lo6rs.binary.v1";
+    declaration.m_profile.m_binaryRevision = 2;
+    auto index_ptr = std::make_shared<CPhysicalFixedIndexDefinition>();
+    index_ptr->m_id = "example.index";
+    index_ptr->m_order = StreamByteOrder::BIG_ENDIAN_ORDER;
+    auto field_ptr = std::make_shared<CPhysicalLengthFieldDefinition>();
+    field_ptr->m_id = "example.field";
+    field_ptr->m_length = index_ptr->m_id;
+    auto collection_ptr = std::make_shared<CPhysicalCountedCollectionDefinition>();
+    collection_ptr->m_id = "example.collection";
+    collection_ptr->m_count = index_ptr->m_id;
+    declaration.m_definitions = {collection_ptr, field_ptr, index_ptr};
+    declaration.m_profile.m_bindings = {{"field", field_ptr->m_id},
+                                         {"collection", collection_ptr->m_id},
+                                         {"index", index_ptr->m_id},
+                                         {"count", index_ptr->m_id}};
+    CPhysicalFixture a, b;
+    a.m_pNext = &b;
+    b.m_pNext = &a;
+    const auto prepared = registry.compile(declaration);
+    const auto bytes = graph_bytes(prepared, a);
+    auto direct = CBinaryConfiguration::dictionary();
+    direct.m_revision = 2;
+    direct.m_pIndexComponent = network_index32();
+    direct.m_pCountComponent = direct.m_pIndexComponent;
+    direct.m_pFieldComponent = length_framed_field(direct.m_pIndexComponent);
+    direct.m_pCollectionComponent = counted_collection(direct.m_pIndexComponent);
+    check(bytes == graph_bytes(CCompiledDocumentFormat({direct}), a),
+          "reflected structural components differ from direct configuration");
+    check_graph(prepared, bytes);
+    for (const auto* bootstrap_ptr :
+         {&default_stream_text(), &default_stream_binary(), &default_stream_wire()}) {
+        std::istringstream input(graph_bytes(*bootstrap_ptr, declaration));
+        const auto restored = bootstrap_ptr->readGraphStrict(input);
+        const auto& profile = dynamic_cast<const CParameterizedPhysicalProfile&>(restored.root());
+        const auto format = registry.compile(profile);
+        check(graph_bytes(format, a) == bytes, "structural bootstrap changed bytes");
+        check_graph(format, bytes);
+    }
+    // The same dependencies may be changed for the next plan, not an existing one.
+    index_ptr->m_order = StreamByteOrder::LITTLE_ENDIAN_ORDER;
+    const auto changed = registry.compile(declaration);
+    const auto changed_bytes = graph_bytes(changed, a);
+    check(changed_bytes != bytes, "editing structural index did not change encoding");
+    check_graph(changed, changed_bytes);
+    check(graph_bytes(prepared, a) == bytes, "editing index changed existing plan");
+    index_ptr->m_order = StreamByteOrder::BIG_ENDIAN_ORDER;
+    field_ptr->m_length = "missing";
+    rejects([&] { registry.compile(declaration); });
+    field_ptr->m_length = collection_ptr->m_id;
+    rejects([&] { registry.compile(declaration); });
+    field_ptr->m_length = index_ptr->m_id;
+    collection_ptr->m_count = "missing";
+    rejects([&] { registry.compile(declaration); });
+    collection_ptr->m_count = field_ptr->m_id;
+    rejects([&] { registry.compile(declaration); });
+    collection_ptr->m_count = index_ptr->m_id;
+    declaration.m_profile.m_binaryRevision = 1;
+    rejects([&] { registry.compile(declaration); });
+    declaration.m_profile.m_binaryRevision = 2;
+    check(graph_bytes(registry.compile(declaration), a) == bytes,
+          "failed structural preparation changed registry");
+}
 void invalid() {
     CPhysicalComponentRegistry registry;
     rejects([&] {
@@ -649,6 +717,7 @@ int main() try {
     parameterized_profiles();
     recursive_profiles();
     reflected_string_profiles();
+    reflected_collection_profiles();
     std::cout << "physical profiles PASS\n";
     return 0;
 } catch (const std::exception& error) {

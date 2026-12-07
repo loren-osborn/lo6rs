@@ -3219,3 +3219,23 @@ uses a hard 256-entry mapping bound; other index/string family definitions,
 length-framed fields and counted collections remain outstanding. Pinned
 formatting, fresh Doxygen, the wider regression inventory and external CI
 are unverified for this increment.
+
+### Reflected field lengths and counted collections (2026-12-07)
+
+Starting from `0152023b2370f9329878097a28c5a5943ec099f9`, wrote the Binary
+profile acceptance test first; strict Clang syntax compilation failed on
+the two absent definition classes. Strict Clang 17 Debug CMake built the
+complete physical-profile target, including its independent header probe;
+CTest passed 1/1 (test 0.06 s, total 0.07 s). Strict GCC 14.2 and Clang 17
+ASan/UBSan direct builds at `-O0` passed the complete executable. A single
+local network-order 32-bit index is used for Binary revision-2 index/count
+slots and the length-framed field and counted collection definitions.
+The tests compare bytes against direct configuration, reconstruct a cyclic
+graph and round-trip the reflected declaration through Text, Binary and
+static Wire bootstrap formats. They reject missing/wrong-family dependencies
+and revision-1 overrides, and verify byte-order changes affect new plans only.
+Previous default byte comparisons still pass. Both committed API reference
+snapshot checks passed without regeneration. No default format or existing
+profile schema changed. This does not generalize dictionary placement or
+implement reader-knowledge analysis. Pinned formatting, fresh Doxygen,
+wider regression inventory and full external CI remain unverified.

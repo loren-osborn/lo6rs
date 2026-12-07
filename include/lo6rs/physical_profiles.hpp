@@ -122,6 +122,16 @@ struct CPhysicalLengthStringDefinition final : CPhysicalComponentDefinition {
     std::string m_length;
     LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalLengthStringDefinition, CPhysicalComponentDefinition);
 };
+/// Physical byte extent framed by a named length codec.
+struct CPhysicalLengthFieldDefinition final : CPhysicalComponentDefinition {
+    std::string m_length;
+    LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalLengthFieldDefinition, CPhysicalComponentDefinition);
+};
+/// Logical element cardinality framed by a named count codec.
+struct CPhysicalCountedCollectionDefinition final : CPhysicalComponentDefinition {
+    std::string m_count;
+    LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalCountedCollectionDefinition, CPhysicalComponentDefinition);
+};
 /** Versioned envelope for profile-local definitions and ordinary named slots.
  * The legacy CPhysicalProfile schema and its wire representation are unchanged.
  * Serialize this envelope as a graph under an independently selected plan.
@@ -267,6 +277,32 @@ inline const CClassInfo& CPhysicalLengthStringDefinition::staticClassInfo() {
     }();
     return *info_ptr;
 }
+inline const CClassInfo& CPhysicalLengthFieldDefinition::staticClassInfo() {
+    static const auto info_ptr = [] {
+        auto cls_ptr = std::make_unique<CClassInfo>(
+            CName{"lo6rs::serialization::CPhysicalLengthFieldDefinition", "Length Field Definition"},
+            &CPhysicalComponentDefinition::staticClassInfo());
+        cls_ptr->setFactory<CPhysicalLengthFieldDefinition>();
+        cls_ptr->addProperty({"length", "Length Codec"}, &CPhysicalLengthFieldDefinition::m_length,
+                             string_type());
+        lo6rs::detail::register_native_class(*cls_ptr, true);
+        return cls_ptr;
+    }();
+    return *info_ptr;
+}
+inline const CClassInfo& CPhysicalCountedCollectionDefinition::staticClassInfo() {
+    static const auto info_ptr = [] {
+        auto cls_ptr = std::make_unique<CClassInfo>(
+            CName{"lo6rs::serialization::CPhysicalCountedCollectionDefinition", "Counted Collection Definition"},
+            &CPhysicalComponentDefinition::staticClassInfo());
+        cls_ptr->setFactory<CPhysicalCountedCollectionDefinition>();
+        cls_ptr->addProperty({"count", "Count Codec"}, &CPhysicalCountedCollectionDefinition::m_count,
+                             string_type());
+        lo6rs::detail::register_native_class(*cls_ptr, true);
+        return cls_ptr;
+    }();
+    return *info_ptr;
+}
 inline const CClassInfo& CParameterizedPhysicalProfile::staticClassInfo() {
     (void)CPhysicalProfile::staticClassInfo();
     (void)CPhysicalFixedIntegerDefinition::staticClassInfo();
@@ -277,6 +313,8 @@ inline const CClassInfo& CParameterizedPhysicalProfile::staticClassInfo() {
     (void)CPhysicalDelimitedFieldDefinition::staticClassInfo();
     (void)CPhysicalFramedIndexDefinition::staticClassInfo();
     (void)CPhysicalLengthStringDefinition::staticClassInfo();
+    (void)CPhysicalLengthFieldDefinition::staticClassInfo();
+    (void)CPhysicalCountedCollectionDefinition::staticClassInfo();
     static const auto info_ptr = [] {
         auto cls_ptr = std::make_unique<CClassInfo>(
             CName{"lo6rs::serialization::CParameterizedPhysicalProfile", "Parameterized Physical Profile"},
@@ -539,6 +577,20 @@ public:
             },
             [](const CPhysicalLengthStringDefinition& definition, const CDefinitionDependencies& available) {
                 return length_prefixed_string(available.get<CStreamIndexCodec>(definition.m_length));
+            });
+        addDefinitionFactory<CPhysicalLengthFieldDefinition, CStreamFieldCodec>(
+            [](const CPhysicalLengthFieldDefinition& definition) {
+                return std::vector<std::string>{definition.m_length};
+            },
+            [](const CPhysicalLengthFieldDefinition& definition, const CDefinitionDependencies& available) {
+                return length_framed_field(available.get<CStreamIndexCodec>(definition.m_length));
+            });
+        addDefinitionFactory<CPhysicalCountedCollectionDefinition, CStreamCollectionCodec>(
+            [](const CPhysicalCountedCollectionDefinition& definition) {
+                return std::vector<std::string>{definition.m_count};
+            },
+            [](const CPhysicalCountedCollectionDefinition& definition, const CDefinitionDependencies& available) {
+                return counted_collection(available.get<CStreamIndexCodec>(definition.m_count));
             });
         insert("lo6rs.string.quoted.v1", quoted_string());
         insert("lo6rs.string.terminated.v1", terminated_string());

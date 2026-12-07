@@ -1143,6 +1143,48 @@ plan. Other index families and string payload encodings are still available
 through preconfigured host components; their own reflected parameter records
 are not yet exhaustive. No default format or previous profile schema changes.
 
+### Reflected field lengths and collection counts
+
+`CPhysicalLengthFieldDefinition` names an index codec with `m_length` and
+constructs a byte-length-framed field. `CPhysicalCountedCollectionDefinition`
+names an index codec with `m_count` and constructs an element-counted
+collection. Both resolve a `CStreamIndexCodec` using the same trusted typed
+factory contract as other definitions; the underlying framing components
+retain their existing limits, representation and boundary contracts.
+
+For a revision-2 Binary profile, the same local index definition may be
+bound directly to `index` and `count` and referenced by both the `field` and
+`collection` definitions. A byte extent and a logical element count are
+not interchangeable, even when encoded by an identical numerical codec.
+For example:
+
+```cpp
+CPhysicalComponentRegistry registry;
+CParameterizedPhysicalProfile declaration;
+declaration.m_profile.m_base = "lo6rs.binary.v1";
+declaration.m_profile.m_binaryRevision = 2;
+auto index_ptr = std::make_shared<CPhysicalFixedIndexDefinition>();
+index_ptr->m_id = "example.index";
+index_ptr->m_order = StreamByteOrder::BIG_ENDIAN_ORDER;
+auto field_ptr = std::make_shared<CPhysicalLengthFieldDefinition>();
+field_ptr->m_id = "example.field";
+field_ptr->m_length = index_ptr->m_id;
+auto collection_ptr = std::make_shared<CPhysicalCountedCollectionDefinition>();
+collection_ptr->m_id = "example.collection";
+collection_ptr->m_count = index_ptr->m_id;
+declaration.m_definitions = {collection_ptr, field_ptr, index_ptr};
+declaration.m_profile.m_bindings = {{"field", field_ptr->m_id},
+                                     {"collection", collection_ptr->m_id},
+                                     {"index", index_ptr->m_id},
+                                     {"count", index_ptr->m_id}};
+const auto format = registry.compile(declaration);
+```
+
+Preparation rejects missing or incompatible references. The revision-1
+Binary restrictions remain in force. Editing the shared index declaration
+only affects newly prepared plans. This is configuration of existing Binary
+structure, not yet general dictionary placement or schema-dependency analysis.
+
 ### Physical operation inventory
 
 This is the boundary audit for the configurable-serialization milestone:
