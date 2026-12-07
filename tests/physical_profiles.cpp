@@ -42,6 +42,40 @@ void check_graph(const CCompiledDocumentFormat& format, const std::string& bytes
               root.m_pNext && root.m_pNext->m_pNext == &root,
           "profile graph round trip failed");
 }
+void reader_knowledge() {
+    const CKnowledgeFact schema{{KnowledgeKind::CLASS_SCHEMA, "document classes"}, KnowledgeFidelity::EXACT};
+    const CKnowledgeFact keys{{KnowledgeKind::ORDERED_KEYS, "document classes"}, KnowledgeFidelity::EXACT};
+    const CKnowledgeFact strings{{KnowledgeKind::STRING_DICTIONARY, "document strings"}, KnowledgeFidelity::EXACT};
+    CPhysicalComponentRegistry registry;
+    CPhysicalProfile profile;
+    profile.m_base = "lo6rs.binary.v1";
+    const auto embedded = registry.compile(profile).readerKnowledge();
+    check(embedded.has_value(), "Binary knowledge contract absent");
+    const auto supplied = embedded->analyze({});
+    check(supplied.complete() && supplied.has(schema) && supplied.has(keys) && supplied.has(strings),
+          "embedded schema and strings not supplied");
+    check(supplied.m_executable == std::vector<std::string>{"strings", "classes", "objects"},
+          "embedded knowledge order");
+    profile.m_base = "lo6rs.packed.v1";
+    const auto external = registry.compile(profile).readerKnowledge();
+    const auto missing = external->analyze({});
+    check(!missing.complete() && missing.m_unresolved == std::vector<CKnowledgeFact>{schema},
+          "external schema incorrectly supplied");
+    check(external->analyze({schema}).complete(), "external schema did not resolve ordered keys");
+    check(!external->analyze({keys}).complete(), "keys alone replaced class schema");
+    profile.m_base = "lo6rs.text.v1";
+    check(!registry.compile(profile).readerKnowledge(), "unsupported Text contract advertised");
+    profile.m_base = "lo6rs.wire.v1";
+    check(!registry.compile(profile).readerKnowledge(), "unsupported Wire contract advertised");
+    auto versioned = CBinaryConfiguration::packed();
+    versioned.m_schemas = BinarySchemaSource::VERSIONED_EXTERNAL;
+    versioned.m_classVersions.emplace("Player", 1);
+    const auto version_plan = CCompiledBinaryFormat(versioned).readerKnowledge();
+    const auto verified = version_plan.analyze({schema});
+    check(verified.complete() && verified.m_verifiable == std::vector<CKnowledgeKey>{
+              {KnowledgeKind::CLASS_VERSION, "document classes"}}, "class version evidence misclassified");
+    check(!version_plan.analyze({}).complete(), "version number supplied schema");
+}
 void defaults() {
     CPhysicalComponentRegistry registry;
     CPhysicalFixture root, other;
@@ -163,6 +197,11 @@ void sections() {
     a.m_pNext = &b;
     b.m_pNext = &a;
     auto compiled = registry.compile(profile);
+    const auto knowledge = compiled.readerKnowledge()->analyze({});
+    check(knowledge.complete() && knowledge.m_executable.front() == "strings" &&
+              knowledge.m_executable.back() == "objects" &&
+              knowledge.has({{KnowledgeKind::SECTION_STATE, "marker"}, KnowledgeFidelity::EXACT}),
+          "physical order confused with section knowledge dependencies");
     auto bytes = graph_bytes(compiled, a);
     check_graph(compiled, bytes);
     const auto declaration = default_stream_text().encodeObject(profile);
@@ -709,6 +748,7 @@ void invalid() {
 } // namespace
 int main() try {
     defaults();
+    reader_knowledge();
     transport();
     sections();
     stream_overrides();

@@ -6,6 +6,7 @@
 #include <lo6rs/binary/session.hpp>
 #include <lo6rs/graph.hpp>
 #include <lo6rs/tree.hpp>
+#include <lo6rs/stream/knowledge.hpp>
 
 namespace lo6rs::serialization {
 /// Immutable validated profile for composed Binary documents.
@@ -197,6 +198,55 @@ public:
             require_stream_representation(m_configuration.m_pGraphEnvelope->representation(),
                                           StreamDocumentKind::BINARY);
         detail::check_format(format<CBinary>());
+    }
+    /** Structural knowledge contract of this prepared Binary configuration.
+     * Assumes the reader already knows the physical format and has access to
+     * the document. Facts are scoped to this document/session; this does not
+     * inspect the bytes, resolve actual class identities, or guarantee native
+     * reconstruction. Custom section states are opaque prerequisites.
+     */
+    CKnowledgePlan readerKnowledge() const {
+        const auto exact = [](KnowledgeKind kind, std::string scope) {
+            return CKnowledgeFact{{kind, std::move(scope)}, KnowledgeFidelity::EXACT};
+        };
+        const auto schema = exact(KnowledgeKind::CLASS_SCHEMA, "document classes");
+        const auto keys = exact(KnowledgeKind::ORDERED_KEYS, "document classes");
+        std::vector<CKnowledgeStep> steps;
+        for (const auto index : m_layout.m_plan.readOrder()) {
+            const auto& section = m_layout.m_plan.sections()[index];
+            CKnowledgeStep step;
+            step.m_id = section.m_name;
+            for (const auto& dependency : section.m_readDependencies)
+                step.m_requires.push_back(exact(KnowledgeKind::SECTION_STATE, dependency));
+            step.m_provides.push_back(exact(KnowledgeKind::SECTION_STATE, section.m_name));
+            if (section.m_name == "strings") {
+                step.m_provides.push_back(exact(KnowledgeKind::STRING_DICTIONARY, "document strings"));
+            } else if (section.m_name == "classes") {
+                step.m_provides.push_back(schema);
+                step.m_provides.push_back(keys);
+            } else if (section.m_name == "objects") {
+                // Actual reconstruction starts after all section states have
+                // been decoded, including unrelated custom sections.
+                for (const auto& prerequisite : m_layout.m_plan.sections()) {
+                    if (prerequisite.m_name != "objects" &&
+                        std::find(section.m_readDependencies.begin(), section.m_readDependencies.end(),
+                                  prerequisite.m_name) == section.m_readDependencies.end())
+                        step.m_requires.push_back(exact(KnowledgeKind::SECTION_STATE, prerequisite.m_name));
+                }
+                step.m_requires.push_back(schema);
+                // External class descriptions contain the ordered property layout.
+                if (m_configuration.m_schemas != BinarySchemaSource::EMBEDDED)
+                    step.m_provides.push_back(keys);
+                else
+                    step.m_requires.push_back(keys);
+                // A version comparison checks only the version token, not the
+                // content of the class description.
+                if (m_configuration.m_schemas == BinarySchemaSource::VERSIONED_EXTERNAL)
+                    step.m_verifies.push_back({KnowledgeKind::CLASS_VERSION, "document classes"});
+            }
+            steps.push_back(std::move(step));
+        }
+        return CKnowledgePlan(std::move(steps));
     }
     const CBinaryConfiguration& configuration() const noexcept {
         return m_configuration;

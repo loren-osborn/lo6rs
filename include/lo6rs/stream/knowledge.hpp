@@ -14,7 +14,7 @@
 namespace lo6rs::serialization {
 /// Distinguish knowledge subjects even when they share a name.
 enum class KnowledgeKind { CLASS_SCHEMA, ORDERED_KEYS, RESOURCE_MAPPING, STRING_DICTIONARY,
-                           SEMANTIC_VALUE, SECTION_STATE, FORMAT_RULES };
+                           SEMANTIC_VALUE, SECTION_STATE, FORMAT_RULES, CLASS_VERSION };
 /// Approximation is sufficient only for requirements explicitly permitting it.
 enum class KnowledgeFidelity { APPROXIMATE, EXACT };
 /// Scope identifies the particular schema, catalog, value or service in an agreed format.
@@ -60,7 +60,7 @@ class CKnowledgePlan {
     std::vector<CKnowledgeStep> m_steps;
     static void validate(const CKnowledgeKey& key) {
         if (key.m_scope.empty() || key.m_kind < KnowledgeKind::CLASS_SCHEMA ||
-            key.m_kind > KnowledgeKind::FORMAT_RULES)
+            key.m_kind > KnowledgeKind::CLASS_VERSION)
             throw CError("invalid knowledge subject");
     }
     static void validate(const CKnowledgeFact& fact) {

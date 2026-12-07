@@ -302,6 +302,12 @@ public:
         return std::visit(
             [](const auto& p) -> CDocumentConfiguration { return {p.configuration()}; }, m_plan);
     }
+    /// Structural reader-knowledge analysis; legacy Text/Wire are not modeled yet.
+    std::optional<CKnowledgePlan> readerKnowledge() const {
+        if (const auto* binary_ptr = std::get_if<CCompiledBinaryFormat>(&m_plan))
+            return binary_ptr->readerKnowledge();
+        return std::nullopt;
+    }
     void writeGraph(std::ostream& out, const CObject& root, const CContext& c = {}) const {
         std::visit([&](const auto& p) { p.writeGraph(out, root, c); }, m_plan);
     }
