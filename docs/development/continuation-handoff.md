@@ -2,7 +2,7 @@
 
 Continue LO6RS (The List Oriented Rich Resource Reflection Retention Revision
 and Reconstruction System for C++). Use the newest owner-supplied Git bundle
-as authoritative; otherwise use `lo6rs-reflected-strings-main.gitbundle`. Verify the
+as authoritative; otherwise use `lo6rs-reader-knowledge-main.gitbundle`. Verify the
 complete bundle, clone `main`, establish exact HEAD and preserve `old_main`
 and all owner commits. Do not replace the bundle with a GitHub snapshot. If
 new CI logs are supplied, restore the strict baseline before implementing
@@ -319,3 +319,44 @@ No JIT or code generation. Further reflected wrappers should be motivated by
 concrete format requirements; full document-level bit transport and broader
 reflection coverage are still outstanding. Regenerate public API reference
 before external CI.
+
+
+## Reader knowledge and schema fingerprint checkpoint
+
+Starting from `31dea75970f176e1620a267b37e19c083c770937`, four small
+implementation commits were made: `cf8343b` (typed reader-knowledge
+contracts/closure), `8f754fe` (prepared Binary profile analysis), `b7bd1ed`
+(pluggable byte digest/CRC32), and `adfc7c7` (canonical class dictionary,
+individual class and resource mapping fingerprint inputs). See the design
+file's initial implementation scope, roadmap and verification history.
+
+The public headers are `stream/knowledge.hpp`, `stream/checksums.hpp`,
+`binary/schema_fingerprints.hpp`, and the existing Binary/document facade
+headers. `readerKnowledge()` is an abstract analysis, not actual read-time
+knowledge or authentication. For the facade, Text/Wire return nullopt.
+Facts describe availability at exact or approximate fidelity; identifier
+and verifier evidence never creates facts. Analysis reports direct blocked
+prerequisites, not a minimal external knowledge set; it assumes availability
+of each declared source when that step is executable. No actual provenance,
+external source selection, conflicting fact resolution or generic inverse
+solver yet. CRC-32/ISO-HDLC returns four network-order digest octets; use
+canonical v1 scope bytes with an explicitly selected algorithm. A per-class
+fingerprint includes ancestry, but not unrelated classes; a global class
+fingerprint preserves dictionary order. Resource mappings are independent;
+separate dynamic property type dictionaries need their own fingerprint scope.
+No checksum metadata or new physical representation is emitted yet.
+
+Next: implement an opt-in, versioned global class-dictionary validation policy
+in actual Binary documents, with a stable canonical candidate representation,
+explicit digest identity/scope, missing/matching/mismatching candidate tests,
+and legacy byte preservation. Decide whether the first policy validates an
+embedded dictionary or an external candidate, then implement the other as a
+separate green slice. Follow with per-class evidence, ordered resource mappings,
+external dictionaries and knowledge-aware contextual reconstruction. Develop
+actual read-event evidence/provenance incrementally; do not imply hashes prove
+identity or supply a schema. Continue in several small tested commits per turn
+when feasible. Avoid promising a percentage target; current rough estimates
+are 65–75% for static configuration and about half for the complete subsystem,
+with substantial Wire and multi-destination work remaining. Update the roadmap,
+verification log and a concise external handoff. Preserve owner commits and
+run pinned formatting/Doxygen before external CI submission.

@@ -51,6 +51,18 @@ historical compatibility. Update this checklist at each bounded checkpoint.
 - [x] Reflected byte-length fields and counted collections, sharing a local
   index codec with Binary revision-2 index/count bindings.
 
+- [x] Initial scoped reader-knowledge contracts: exact/approximate facts,
+  conditional provision, independent identification and verification evidence,
+  mandatory/optional actions, monotonic closure and blocked prerequisites.
+- [x] Structural reader-knowledge analysis for prepared Binary profiles,
+  including embedded versus external class schemas and actual section
+  dependencies (legacy Text/Wire are not modeled yet).
+- [x] Pluggable byte-digest evidence with provisional CRC-32/ISO-HDLC;
+  algorithm mismatch and content mismatch distinguished.
+- [x] Canonical v1 fingerprint inputs for ordered class dictionaries,
+  individual class descriptions with ancestry, and indexed resource mappings.
+  This is not yet a checksum-bearing document or Wire protocol.
+
 ## Outstanding implementation and integration
 
 - [ ] General stream-backed bit transport and document-level mixed bit/byte
@@ -65,11 +77,18 @@ historical compatibility. Update this checklist at each bounded checkpoint.
   doubling or other escape grammars where concrete formats need them.
 - [ ] Broader reflected coverage of component families, complete format
   configuration and generic interactive editing.
-- [ ] **Next:** Composable information-dependency analysis: requires/provides/derives,
-  identifies/verifies, missing knowledge, optional/fidelity and provenance.
+- [ ] Extend the initial knowledge model to actual read events, external versus
+  internal source selection, explicit derivation/provenance, validation status,
+  alternative providers, concrete class/catalog identities, and minimal external
+  prerequisite reporting. Add Text/Wire and application-owned component contracts.
+- [ ] **Next:** Integrate explicit schema-validation policies into an actual
+  versioned Binary document layout, beginning with global class-dictionary
+  validation, then per-class evidence and resource mappings; include missing,
+  matching, and mismatching candidates and preserve legacy wire bytes.
 - [ ] Independently configurable dictionary encodings, ordered property layouts,
-  schema provision and per-class/global validation, indexed resource mappings,
-  and correct contextual/unknown-class reconstruction for available knowledge.
+  external/assumed/embedded schema provision and context-aware unknown-class
+  reconstruction. Dynamic-property type dictionaries need their own fingerprint
+  scope; current class fingerprints intentionally exclude them.
 - [ ] Independent buffers, multiple files/destinations, external dictionaries,
   nested sessions and transactional publication/rollback.
 - [ ] Final self-describing default Text and Binary profiles; qualify unchanged

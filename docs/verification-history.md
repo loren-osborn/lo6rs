@@ -3239,3 +3239,36 @@ snapshot checks passed without regeneration. No default format or existing
 profile schema changed. This does not generalize dictionary placement or
 implement reader-knowledge analysis. Pinned formatting, fresh Doxygen,
 wider regression inventory and full external CI remain unverified.
+
+### Reader knowledge and schema fingerprints (2026-12-07)
+
+Starting from `31dea75970f176e1620a267b37e19c083c770937`, four implementation
+commits were made separately. Each was preceded by a failing syntax build
+for the missing public API and passed focused tests before commitment.
+`cf8343b`: initial scoped knowledge closure, evidence separation, optional
+steps, missing prerequisites, bootstrap cycles and fidelity tests; strict
+Clang and GCC and Clang ASan/UBSan direct builds passed. `8f754fe`:
+prepared Binary structural knowledge analysis, embedded versus external
+schema, version evidence and reordered custom section prerequisites;
+strict Clang CMake physical-profile and knowledge tests passed. `b7bd1ed`:
+pluggable digest evidence, CRC-32/ISO-HDLC golden vector, incorrect candidate,
+wrong algorithm and custom algorithm collision behavior; strict Clang, GCC,
+ASan/UBSan and CMake tests passed. `adfc7c7`: canonical ordered class dictionary,
+per-class ancestry and resource mapping fingerprint inputs; strict Clang,
+GCC and ASan/UBSan standalone tests passed. Tests include ordering, inheritance,
+nested type layouts, malformed identities, bounds, missing versus empty
+resource slots and inspected Binary schema comparison across different
+physical section configurations.
+
+Final strict Clang 17 Debug CMake build (including independent header probes)
+and CTest passed 4/4: reader knowledge, digest, schema fingerprints, complete
+physical profiles; total 0.06 s. Strict GCC 14.2 direct builds (optimized
+standalone tests, unoptimized physical profiles) and Clang ASan/UBSan passed
+all four executable suites. The first GCC physical-profile link omitted the
+required empty metadata provider; recompiling with the normal provider passed.
+Both committed API reference snapshot checks passed without fresh generation.
+No existing default representation or old profile schema changed. Text/Wire
+knowledge analysis, actual checksum metadata, canonical dynamic type mapping,
+read-event provenance, minimum external prerequisite analysis and live Wire
+negotiation remain outstanding. Pinned formatting, fresh Doxygen, wider
+regression inventory and full external CI are unverified.

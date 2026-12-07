@@ -133,6 +133,47 @@ Velocity binary per-class metadata against historical evidence before claiming
 compatibility. No requirement to send all definitions if the reader already has
 them; a hash match is evidence under the chosen algorithm, not delivery of data.
 
+### Initial implementation scope (reader-knowledge checkpoint)
+
+`stream/knowledge.hpp` describes typed subjects with a scope and exact or
+approximate fidelity. A declared step becomes hypothetically executable when
+all its requirements are available; its outputs and evidence are then added
+monotonically. Identification and verification are distinct from provision.
+Initial facts are supplied by the caller. Optional steps may remain blocked.
+The report exposes direct unsatisfied prerequisites (not a minimal external
+knowledge set); unseeded cycles stay blocked. The closure is a static analysis
+of declared possibilities, not a decoder, trust verifier or proof of successful
+I/O. It does not yet distinguish each output's origin, record actual evidence
+provenance, infer complementary fidelity gains, or validate contradictory facts.
+
+Prepared Binary plans expose this analysis via `readerKnowledge()`. Embedded
+class dictionaries provide class layout and ordered keys, while packed external
+schemas require that knowledge from the reader. Existing versioned external
+schema comparisons validate only the version token. The analysis follows real
+section dependencies and the reconstruction barrier after all sections; it
+assumes an already selected physical format and access to its document bytes.
+Exact means the stated serialized layout is available, not that a compatible
+native class or the original source value is guaranteed. Custom section content
+is opaque; the existing section specification only declares state dependencies.
+Legacy Text and Wire plans explicitly report that analysis is unsupported.
+
+`stream/checksums.hpp` defines a trusted immutable digest interface; the
+provisional CRC-32/ISO-HDLC uses four big-endian digest octets. `verify_digest`
+checks the selected algorithm identity and candidate bytes; a match does not
+supply the candidate or establish exactness or cryptographic authentication.
+`binary/schema_fingerprints.hpp` provides independent canonical v1 fingerprint
+inputs. Each scope starts with a length-prefixed domain identifier. Counts and
+string byte lengths use eight big-endian octets, strings are exact bytes, and
+type tags/settings/children and local property lists retain their order. An
+ordered class dictionary preserves encounter order and parent names; a per-class
+description preserves its root-first ancestry and is independent of unrelated
+indices. A resource mapping includes catalog identity and all ordered slots;
+absent and present-empty slots have distinct one-byte presence markers. These
+inputs are bounded and are deliberately not a document grammar or a complete
+schema fingerprint covering all possible context: separate dynamic type
+dictionaries, native behavior, resource contents, and any additional mappings
+are outside their scope. No checksum metadata is added to existing streams.
+
 ## Default formats and negotiated Wire protocol
 
 Before production, provide documented, usable Text, Binary and Wire defaults.
