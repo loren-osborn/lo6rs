@@ -25,7 +25,7 @@ Nested copies inherit policies and consume one depth level; graph/tree engines i
 std::size_t lo6rs::serialization::CContext::m_maxString = 1u << 20
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:73`](../../include/lo6rs/formats/context.hpp#L73)
+Source: [`include/lo6rs/formats/context.hpp:77`](../../include/lo6rs/formats/context.hpp#L77)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1ac798b4a80b38e253a51ba4477e3a241c"></a>
 
@@ -35,7 +35,7 @@ Source: [`include/lo6rs/formats/context.hpp:73`](../../include/lo6rs/formats/con
 std::size_t lo6rs::serialization::CContext::m_maxCollection = 1u << 20
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:74`](../../include/lo6rs/formats/context.hpp#L74)
+Source: [`include/lo6rs/formats/context.hpp:78`](../../include/lo6rs/formats/context.hpp#L78)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1a9e76a787e0bf1b5a42edb21c42e7dc1e"></a>
 
@@ -45,7 +45,7 @@ Source: [`include/lo6rs/formats/context.hpp:74`](../../include/lo6rs/formats/con
 std::size_t lo6rs::serialization::CContext::m_maxDepth = 128
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:75`](../../include/lo6rs/formats/context.hpp#L75)
+Source: [`include/lo6rs/formats/context.hpp:79`](../../include/lo6rs/formats/context.hpp#L79)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1a6e0e943e0d358cbfa703448df5415504"></a>
 
@@ -55,7 +55,7 @@ Source: [`include/lo6rs/formats/context.hpp:75`](../../include/lo6rs/formats/con
 memory::UnorderedMap<const CClassInfo*, std::string> lo6rs::serialization::CContext::m_profiles
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:76`](../../include/lo6rs/formats/context.hpp#L76)
+Source: [`include/lo6rs/formats/context.hpp:80`](../../include/lo6rs/formats/context.hpp#L80)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1aa972a5ae30844cb5aed23c3f0bf216d3"></a>
 
@@ -65,7 +65,7 @@ Source: [`include/lo6rs/formats/context.hpp:76`](../../include/lo6rs/formats/con
 memory::UnorderedMap<const CObject*, std::string> lo6rs::serialization::CContext::m_objectIds
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:77`](../../include/lo6rs/formats/context.hpp#L77)
+Source: [`include/lo6rs/formats/context.hpp:81`](../../include/lo6rs/formats/context.hpp#L81)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1a0feb347416e741f808476f4b2aa1785e"></a>
 
@@ -75,7 +75,7 @@ Source: [`include/lo6rs/formats/context.hpp:77`](../../include/lo6rs/formats/con
 memory::UnorderedMap<std::string, CObject*> lo6rs::serialization::CContext::m_objects
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:78`](../../include/lo6rs/formats/context.hpp#L78)
+Source: [`include/lo6rs/formats/context.hpp:82`](../../include/lo6rs/formats/context.hpp#L82)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1afeff13556ac8080dd1bde4981ea73e25"></a>
 
@@ -85,7 +85,7 @@ Source: [`include/lo6rs/formats/context.hpp:78`](../../include/lo6rs/formats/con
 memory::UnorderedMap<std::string, const CObject*> lo6rs::serialization::CContext::m_constObjects
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:79`](../../include/lo6rs/formats/context.hpp#L79)
+Source: [`include/lo6rs/formats/context.hpp:83`](../../include/lo6rs/formats/context.hpp#L83)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1aaf81ff2502f97d6899618017f03b0670"></a>
 
@@ -95,7 +95,7 @@ Source: [`include/lo6rs/formats/context.hpp:79`](../../include/lo6rs/formats/con
 std::function<std::string(const CObject&)> lo6rs::serialization::CContext::m_discoverObject
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:80`](../../include/lo6rs/formats/context.hpp#L80)
+Source: [`include/lo6rs/formats/context.hpp:84`](../../include/lo6rs/formats/context.hpp#L84)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1a1c20578cd1de64d30b7d3d03257ef449"></a>
 
@@ -105,7 +105,7 @@ Source: [`include/lo6rs/formats/context.hpp:80`](../../include/lo6rs/formats/con
 std::function<bool(const CClassInfo&)> lo6rs::serialization::CContext::m_allowGraphClass
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:81`](../../include/lo6rs/formats/context.hpp#L81)
+Source: [`include/lo6rs/formats/context.hpp:85`](../../include/lo6rs/formats/context.hpp#L85)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1a0a1dfe5027db1f80b8baaa6e1cef76c7"></a>
 
@@ -115,7 +115,7 @@ Source: [`include/lo6rs/formats/context.hpp:81`](../../include/lo6rs/formats/con
 std::function<bool(std::string_view, const CClassInfo&)> lo6rs::serialization::CContext::m_allowUnknownGraphClass
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:82`](../../include/lo6rs/formats/context.hpp#L82)
+Source: [`include/lo6rs/formats/context.hpp:86`](../../include/lo6rs/formats/context.hpp#L86)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1ae3d6d86183074a608cf37aeab9668141"></a>
 
@@ -125,7 +125,7 @@ Source: [`include/lo6rs/formats/context.hpp:82`](../../include/lo6rs/formats/con
 const CClassInfo* lo6rs::serialization::CContext::m_pUnknownRootBase = nullptr
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:83`](../../include/lo6rs/formats/context.hpp#L83)
+Source: [`include/lo6rs/formats/context.hpp:87`](../../include/lo6rs/formats/context.hpp#L87)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1ad275fe7f9801e703c7f08d4687346312"></a>
 
@@ -135,7 +135,7 @@ Source: [`include/lo6rs/formats/context.hpp:83`](../../include/lo6rs/formats/con
 std::function<const CClassInfo*(std::string_view)> lo6rs::serialization::CContext::m_unknownBaseFor
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:84`](../../include/lo6rs/formats/context.hpp#L84)
+Source: [`include/lo6rs/formats/context.hpp:88`](../../include/lo6rs/formats/context.hpp#L88)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1a96e081c43a5243699cf7054aa2b00e0e"></a>
 
@@ -145,7 +145,7 @@ Source: [`include/lo6rs/formats/context.hpp:84`](../../include/lo6rs/formats/con
 std::function<CObject*(std::string_view, const CClassInfo&)> lo6rs::serialization::CContext::m_resolveObject
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:85`](../../include/lo6rs/formats/context.hpp#L85)
+Source: [`include/lo6rs/formats/context.hpp:89`](../../include/lo6rs/formats/context.hpp#L89)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1a465c4ecc3b902fdb12d6b3676c52c641"></a>
 
@@ -155,7 +155,7 @@ Source: [`include/lo6rs/formats/context.hpp:85`](../../include/lo6rs/formats/con
 std::size_t lo6rs::serialization::CContext::m_maxGraphBytes = 64u << 20
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:86`](../../include/lo6rs/formats/context.hpp#L86)
+Source: [`include/lo6rs/formats/context.hpp:90`](../../include/lo6rs/formats/context.hpp#L90)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1a630105927fb5e809765ae98d03f3f3c5"></a>
 
@@ -165,7 +165,7 @@ Source: [`include/lo6rs/formats/context.hpp:86`](../../include/lo6rs/formats/con
 UnknownFieldPolicy lo6rs::serialization::CContext::m_unknownFields = UnknownFieldPolicy::REJECT
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:87`](../../include/lo6rs/formats/context.hpp#L87)
+Source: [`include/lo6rs/formats/context.hpp:91`](../../include/lo6rs/formats/context.hpp#L91)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1ac8ce0ad03206805035e6612f594ddad6"></a>
 
@@ -175,7 +175,7 @@ Source: [`include/lo6rs/formats/context.hpp:87`](../../include/lo6rs/formats/con
 UnknownFieldPolicy lo6rs::serialization::CContext::m_unknownFallback = UnknownFieldPolicy::REJECT
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:88`](../../include/lo6rs/formats/context.hpp#L88)
+Source: [`include/lo6rs/formats/context.hpp:92`](../../include/lo6rs/formats/context.hpp#L92)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1afdee39a390e91bd3df53c9283a30f595"></a>
 
@@ -185,7 +185,7 @@ Source: [`include/lo6rs/formats/context.hpp:88`](../../include/lo6rs/formats/con
 UnknownClassPolicy lo6rs::serialization::CContext::m_unknownClasses = UnknownClassPolicy::REJECT
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:89`](../../include/lo6rs/formats/context.hpp#L89)
+Source: [`include/lo6rs/formats/context.hpp:93`](../../include/lo6rs/formats/context.hpp#L93)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1a0805aa758574c91a21f95c27767c2781"></a>
 
@@ -195,7 +195,7 @@ Source: [`include/lo6rs/formats/context.hpp:89`](../../include/lo6rs/formats/con
 ObjectIdentityEncoding lo6rs::serialization::CContext::m_objectIdentity = ObjectIdentityEncoding::SEQUENTIAL
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:90`](../../include/lo6rs/formats/context.hpp#L90)
+Source: [`include/lo6rs/formats/context.hpp:94`](../../include/lo6rs/formats/context.hpp#L94)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1aac85d452580fdc4e4a59c8ced6afcf49"></a>
 
@@ -205,7 +205,7 @@ Source: [`include/lo6rs/formats/context.hpp:90`](../../include/lo6rs/formats/con
 bool lo6rs::serialization::CContext::m_bRequireOriginalGraphForOpaque = false
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:92`](../../include/lo6rs/formats/context.hpp#L92)
+Source: [`include/lo6rs/formats/context.hpp:96`](../../include/lo6rs/formats/context.hpp#L96)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1a8dd78ad94fc62927600cc571f4fbc55b"></a>
 
@@ -215,7 +215,7 @@ Source: [`include/lo6rs/formats/context.hpp:92`](../../include/lo6rs/formats/con
 std::function<void(std::string_view, const CFormat&)> lo6rs::serialization::CContext::m_loadGraphClass
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:95`](../../include/lo6rs/formats/context.hpp#L95)
+Source: [`include/lo6rs/formats/context.hpp:99`](../../include/lo6rs/formats/context.hpp#L99)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1a8ee88f32819118ed9d45b91d2de7090c"></a>
 
@@ -225,7 +225,7 @@ Source: [`include/lo6rs/formats/context.hpp:95`](../../include/lo6rs/formats/con
 std::function<memory::Vector<std::shared_ptr<const CType> >( const CUnknownPropertySet&, const CUnknownProperty&, const CFormat&)> lo6rs::serialization::CContext::m_unknownPropertyCandidates
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:100`](../../include/lo6rs/formats/context.hpp#L100)
+Source: [`include/lo6rs/formats/context.hpp:104`](../../include/lo6rs/formats/context.hpp#L104)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1a47a90f503b00d1dc6649df2164b7cd51"></a>
 
@@ -235,7 +235,7 @@ Source: [`include/lo6rs/formats/context.hpp:100`](../../include/lo6rs/formats/co
 bool lo6rs::serialization::CContext::m_bPromoteUnknownProperties = false
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:101`](../../include/lo6rs/formats/context.hpp#L101)
+Source: [`include/lo6rs/formats/context.hpp:105`](../../include/lo6rs/formats/context.hpp#L105)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1aa763cd96293a71cf2fca4db869e5f679"></a>
 
@@ -245,7 +245,7 @@ Source: [`include/lo6rs/formats/context.hpp:101`](../../include/lo6rs/formats/co
 std::function<memory::Vector<CSerializedMetadata>(const CUnknownPropertySet&, const CUnknownProperty*, const CFormat&)> lo6rs::serialization::CContext::m_captureUnknownMetadata
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:107`](../../include/lo6rs/formats/context.hpp#L107)
+Source: [`include/lo6rs/formats/context.hpp:111`](../../include/lo6rs/formats/context.hpp#L111)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1aa2dbe51d51e036b51987e5129af35792"></a>
 
@@ -255,7 +255,7 @@ Source: [`include/lo6rs/formats/context.hpp:107`](../../include/lo6rs/formats/co
 bool lo6rs::serialization::CContext::m_bDeferUnknownPopulation = false
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:110`](../../include/lo6rs/formats/context.hpp#L110)
+Source: [`include/lo6rs/formats/context.hpp:114`](../../include/lo6rs/formats/context.hpp#L114)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1a076bc8e6f7a5229556daa815864f737a"></a>
 
@@ -265,7 +265,7 @@ Source: [`include/lo6rs/formats/context.hpp:110`](../../include/lo6rs/formats/co
 std::function<std::optional<std::string>(std::ostream&, CObjectWriteEdge, const CContext&)> lo6rs::serialization::CContext::m_writeObjectEdge
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:115`](../../include/lo6rs/formats/context.hpp#L115)
+Source: [`include/lo6rs/formats/context.hpp:119`](../../include/lo6rs/formats/context.hpp#L119)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1a9e67209fed000f64b03e9f000634c400"></a>
 
@@ -275,7 +275,7 @@ Source: [`include/lo6rs/formats/context.hpp:115`](../../include/lo6rs/formats/co
 std::function<std::shared_ptr<CObject>(std::istream&, CObjectReadEdge, const CContext&)> lo6rs::serialization::CContext::m_readObjectEdge
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:119`](../../include/lo6rs/formats/context.hpp#L119)
+Source: [`include/lo6rs/formats/context.hpp:123`](../../include/lo6rs/formats/context.hpp#L123)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1a012cc42f8c364855feed61d8e58dfb90"></a>
 
@@ -285,7 +285,7 @@ Source: [`include/lo6rs/formats/context.hpp:119`](../../include/lo6rs/formats/co
 std::function<void(std::istream&, CObject&, const CContext&)> lo6rs::serialization::CContext::m_readObjectValue
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:120`](../../include/lo6rs/formats/context.hpp#L120)
+Source: [`include/lo6rs/formats/context.hpp:124`](../../include/lo6rs/formats/context.hpp#L124)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1aa0961fd476bba5ba04c23c84cb025be5"></a>
 
@@ -295,7 +295,7 @@ Source: [`include/lo6rs/formats/context.hpp:120`](../../include/lo6rs/formats/co
 std::function<std::string(std::istream&, const CContext&)> lo6rs::serialization::CContext::m_readGraphReference
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:122`](../../include/lo6rs/formats/context.hpp#L122)
+Source: [`include/lo6rs/formats/context.hpp:126`](../../include/lo6rs/formats/context.hpp#L126)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1a787e1fcd797217cebf9ecff81b9b5023"></a>
 
@@ -305,7 +305,7 @@ Source: [`include/lo6rs/formats/context.hpp:122`](../../include/lo6rs/formats/co
 std::function<void(std::ostream&, const CInlineGraphReference&, std::string_view, bool, const CContext&)> lo6rs::serialization::CContext::m_writeOpaqueGraphReference
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:125`](../../include/lo6rs/formats/context.hpp#L125)
+Source: [`include/lo6rs/formats/context.hpp:129`](../../include/lo6rs/formats/context.hpp#L129)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1aba4aac1c681eab964e5c5ea9f5025a58"></a>
 
@@ -315,7 +315,7 @@ Source: [`include/lo6rs/formats/context.hpp:125`](../../include/lo6rs/formats/co
 CSerializationFieldContext lo6rs::serialization::CContext::m_field {}
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:126`](../../include/lo6rs/formats/context.hpp#L126)
+Source: [`include/lo6rs/formats/context.hpp:130`](../../include/lo6rs/formats/context.hpp#L130)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1a194934246722599a34118157c9d685c3"></a>
 
@@ -325,7 +325,7 @@ Source: [`include/lo6rs/formats/context.hpp:126`](../../include/lo6rs/formats/co
 std::size_t lo6rs::serialization::CContext::m_maxBlobBytes = 16u << 20
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:128`](../../include/lo6rs/formats/context.hpp#L128)
+Source: [`include/lo6rs/formats/context.hpp:132`](../../include/lo6rs/formats/context.hpp#L132)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1a5f48803007fd2ad4335ba694fdf719ed"></a>
 
@@ -335,7 +335,7 @@ Source: [`include/lo6rs/formats/context.hpp:128`](../../include/lo6rs/formats/co
 memory::any lo6rs::serialization::CContext::m_formatState
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:131`](../../include/lo6rs/formats/context.hpp#L131)
+Source: [`include/lo6rs/formats/context.hpp:135`](../../include/lo6rs/formats/context.hpp#L135)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1a1091c460d08e471782e1cc1d3cebd63e"></a>
 
@@ -345,7 +345,7 @@ Source: [`include/lo6rs/formats/context.hpp:131`](../../include/lo6rs/formats/co
 bool lo6rs::serialization::CContext::m_bLegacyResourceNameDomain = false
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:134`](../../include/lo6rs/formats/context.hpp#L134)
+Source: [`include/lo6rs/formats/context.hpp:138`](../../include/lo6rs/formats/context.hpp#L138)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1a6ae515ddfbc8b9e31657cdca821ec592"></a>
 
@@ -355,7 +355,7 @@ Source: [`include/lo6rs/formats/context.hpp:134`](../../include/lo6rs/formats/co
 CBinaryDocumentSession* lo6rs::serialization::CContext::m_pBinaryDocument = nullptr
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:136`](../../include/lo6rs/formats/context.hpp#L136)
+Source: [`include/lo6rs/formats/context.hpp:140`](../../include/lo6rs/formats/context.hpp#L140)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1aa4f8bd8045dff395b21375c74271d31b"></a>
 
@@ -365,7 +365,7 @@ Source: [`include/lo6rs/formats/context.hpp:136`](../../include/lo6rs/formats/co
 const CStreamValueAccess* lo6rs::serialization::CContext::m_pStreamValues = nullptr
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:137`](../../include/lo6rs/formats/context.hpp#L137)
+Source: [`include/lo6rs/formats/context.hpp:141`](../../include/lo6rs/formats/context.hpp#L141)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1a0a00e02fc72b0a2ae24f323d71485a2f"></a>
 
@@ -375,7 +375,7 @@ Source: [`include/lo6rs/formats/context.hpp:137`](../../include/lo6rs/formats/co
 const CStreamCollectionAccess* lo6rs::serialization::CContext::m_pStreamCollections = nullptr
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:138`](../../include/lo6rs/formats/context.hpp#L138)
+Source: [`include/lo6rs/formats/context.hpp:142`](../../include/lo6rs/formats/context.hpp#L142)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1a09e33e1bc9655f1467a216423ec455d2"></a>
 
@@ -386,7 +386,7 @@ const CStreamGraphEnvelopeAccess* lo6rs::serialization::CContext::m_pStreamGraph
 nullptr
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:139`](../../include/lo6rs/formats/context.hpp#L139)
+Source: [`include/lo6rs/formats/context.hpp:143`](../../include/lo6rs/formats/context.hpp#L143)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1a13640c00c2fd9d990024924631c6ee20"></a>
 
@@ -396,7 +396,7 @@ Source: [`include/lo6rs/formats/context.hpp:139`](../../include/lo6rs/formats/co
 const CTextSyntax* lo6rs::serialization::CContext::m_pStreamTextSyntax = nullptr
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:141`](../../include/lo6rs/formats/context.hpp#L141)
+Source: [`include/lo6rs/formats/context.hpp:145`](../../include/lo6rs/formats/context.hpp#L145)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1aee672832b409e7b4e7025b52955a75a6"></a>
 
@@ -406,7 +406,7 @@ Source: [`include/lo6rs/formats/context.hpp:141`](../../include/lo6rs/formats/co
 std::shared_ptr<CAssetContext> lo6rs::serialization::CContext::m_pAssetContext
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:144`](../../include/lo6rs/formats/context.hpp#L144)
+Source: [`include/lo6rs/formats/context.hpp:148`](../../include/lo6rs/formats/context.hpp#L148)
 
 Optional long-lived asset environment. Null preserves the legacy policy API.
 
@@ -418,7 +418,7 @@ Optional long-lived asset environment. Null preserves the legacy policy API.
 std::function<void(const CContext&)> lo6rs::serialization::CContext::m_prepareAssetRead
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:147`](../../include/lo6rs/formats/context.hpp#L147)
+Source: [`include/lo6rs/formats/context.hpp:151`](../../include/lo6rs/formats/context.hpp#L151)
 
 Trusted read-start callback, after the transaction begins.
 
@@ -432,7 +432,7 @@ A format can also call transitionCompatibility/selectCompatibility in its header
 CAssetReadState lo6rs::serialization::CContext::m_assetReadState {}
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:149`](../../include/lo6rs/formats/context.hpp#L149)
+Source: [`include/lo6rs/formats/context.hpp:153`](../../include/lo6rs/formats/context.hpp#L153)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1a11cfad163e787649d730913388561e23"></a>
 
@@ -442,7 +442,7 @@ Source: [`include/lo6rs/formats/context.hpp:149`](../../include/lo6rs/formats/co
 friend class detail::CAssetReadScope
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:283`](../../include/lo6rs/formats/context.hpp#L283)
+Source: [`include/lo6rs/formats/context.hpp:287`](../../include/lo6rs/formats/context.hpp#L287)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1aba73517a4203172a124d3a70fe675d99"></a>
 
@@ -452,7 +452,7 @@ Source: [`include/lo6rs/formats/context.hpp:283`](../../include/lo6rs/formats/co
 friend class detail::CAssetClassBatch
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:284`](../../include/lo6rs/formats/context.hpp#L284)
+Source: [`include/lo6rs/formats/context.hpp:288`](../../include/lo6rs/formats/context.hpp#L288)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1abf833f9262c6e7682be7665eb3e1de11"></a>
 
@@ -462,7 +462,7 @@ Source: [`include/lo6rs/formats/context.hpp:284`](../../include/lo6rs/formats/co
 CompatibilityMode lo6rs::serialization::CContext::compatibilityMode() const noexcept
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:151`](../../include/lo6rs/formats/context.hpp#L151)
+Source: [`include/lo6rs/formats/context.hpp:155`](../../include/lo6rs/formats/context.hpp#L155)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1a2b955b573546658ea5a94ed6c2b02d2d"></a>
 
@@ -472,7 +472,7 @@ Source: [`include/lo6rs/formats/context.hpp:151`](../../include/lo6rs/formats/co
 bool lo6rs::serialization::CContext::acceptsDiscoveredFields() const noexcept
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:156`](../../include/lo6rs/formats/context.hpp#L156)
+Source: [`include/lo6rs/formats/context.hpp:160`](../../include/lo6rs/formats/context.hpp#L160)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1a5b61971d62155c4c13b0136220e323bc"></a>
 
@@ -482,7 +482,7 @@ Source: [`include/lo6rs/formats/context.hpp:156`](../../include/lo6rs/formats/co
 UnknownFieldPolicy lo6rs::serialization::CContext::unknownFields() const noexcept
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:160`](../../include/lo6rs/formats/context.hpp#L160)
+Source: [`include/lo6rs/formats/context.hpp:164`](../../include/lo6rs/formats/context.hpp#L164)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1aaba8f77cbbe44d9f95b121897e679496"></a>
 
@@ -492,7 +492,7 @@ Source: [`include/lo6rs/formats/context.hpp:160`](../../include/lo6rs/formats/co
 UnknownClassPolicy lo6rs::serialization::CContext::unknownClasses() const noexcept
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:165`](../../include/lo6rs/formats/context.hpp#L165)
+Source: [`include/lo6rs/formats/context.hpp:169`](../../include/lo6rs/formats/context.hpp#L169)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1a7acd30614a797be178f9ad55c328a10b"></a>
 
@@ -502,7 +502,7 @@ Source: [`include/lo6rs/formats/context.hpp:165`](../../include/lo6rs/formats/co
 void lo6rs::serialization::CContext::transitionCompatibility(CompatibilityMode mode) const
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:170`](../../include/lo6rs/formats/context.hpp#L170)
+Source: [`include/lo6rs/formats/context.hpp:174`](../../include/lo6rs/formats/context.hpp#L174)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1a8f90bfe83ee2bdb41c7d7eac60727c3f"></a>
 
@@ -512,7 +512,7 @@ Source: [`include/lo6rs/formats/context.hpp:170`](../../include/lo6rs/formats/co
 void lo6rs::serialization::CContext::selectCompatibility(const CClassInfo &cls, std::string profile) const
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:178`](../../include/lo6rs/formats/context.hpp#L178)
+Source: [`include/lo6rs/formats/context.hpp:182`](../../include/lo6rs/formats/context.hpp#L182)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1a234524877eef22a58d097166998a1bcf"></a>
 
@@ -522,7 +522,7 @@ Source: [`include/lo6rs/formats/context.hpp:178`](../../include/lo6rs/formats/co
 void lo6rs::serialization::CContext::selectCompatibility(const CClassInfo &, CCompatibilityProfile) const
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:183`](../../include/lo6rs/formats/context.hpp#L183)
+Source: [`include/lo6rs/formats/context.hpp:187`](../../include/lo6rs/formats/context.hpp#L187)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1a2e47ea4085cfd884e35c51b8d993ccef"></a>
 
@@ -532,7 +532,7 @@ Source: [`include/lo6rs/formats/context.hpp:183`](../../include/lo6rs/formats/co
 const CClassInfo & lo6rs::serialization::CContext::addCompatibilityClass(std::unique_ptr< CClassInfo >, std::function< std::unique_ptr< CObject >(const CClassInfo &)>) const
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:185`](../../include/lo6rs/formats/context.hpp#L185)
+Source: [`include/lo6rs/formats/context.hpp:189`](../../include/lo6rs/formats/context.hpp#L189)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1aef9c8581eb37389db7830f88adb2b5a3"></a>
 
@@ -542,7 +542,7 @@ Source: [`include/lo6rs/formats/context.hpp:185`](../../include/lo6rs/formats/co
 const CCompatibilityProfile * lo6rs::serialization::CContext::selectedProfile(const CClassInfo &) const
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:187`](../../include/lo6rs/formats/context.hpp#L187)
+Source: [`include/lo6rs/formats/context.hpp:191`](../../include/lo6rs/formats/context.hpp#L191)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1a9024ee86ae00ff53f6c4298925994851"></a>
 
@@ -552,7 +552,7 @@ Source: [`include/lo6rs/formats/context.hpp:187`](../../include/lo6rs/formats/co
 bool lo6rs::serialization::CContext::classVisible(const CClassInfo &) const
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:188`](../../include/lo6rs/formats/context.hpp#L188)
+Source: [`include/lo6rs/formats/context.hpp:192`](../../include/lo6rs/formats/context.hpp#L192)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1a60b6a253979e858d979697d02be38806"></a>
 
@@ -562,7 +562,7 @@ Source: [`include/lo6rs/formats/context.hpp:188`](../../include/lo6rs/formats/co
 std::span< const std::shared_ptr< const CClassInfo > > lo6rs::serialization::CContext::contextualClasses() const noexcept
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:189`](../../include/lo6rs/formats/context.hpp#L189)
+Source: [`include/lo6rs/formats/context.hpp:193`](../../include/lo6rs/formats/context.hpp#L193)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1a0a5f5305f93d53fba6b4f9d20e25fdbd"></a>
 
@@ -573,7 +573,7 @@ template <class List>
 std::shared_ptr< List > lo6rs::serialization::CContext::catalog() const
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:198`](../../include/lo6rs/formats/context.hpp#L198)
+Source: [`include/lo6rs/formats/context.hpp:202`](../../include/lo6rs/formats/context.hpp#L202)
 
 Resolve the catalog explicitly selected for this read/write operation.
 
@@ -586,7 +586,7 @@ template <class List>
 void lo6rs::serialization::CContext::bindCatalog(std::shared_ptr< List > list_ptr) const
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:204`](../../include/lo6rs/formats/context.hpp#L204)
+Source: [`include/lo6rs/formats/context.hpp:208`](../../include/lo6rs/formats/context.hpp#L208)
 
 Stage catalog selection with version/profile discovery.
 
@@ -598,7 +598,7 @@ Stage catalog selection with version/profile discovery.
 void lo6rs::serialization::CContext::allowPropertyOverride(const CClassInfo &, std::string_view, std::shared_ptr< const CType >) const
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:210`](../../include/lo6rs/formats/context.hpp#L210)
+Source: [`include/lo6rs/formats/context.hpp:214`](../../include/lo6rs/formats/context.hpp#L214)
 
 Stage a contextual alternate descriptor with the active read transaction.
 
@@ -610,7 +610,7 @@ Stage a contextual alternate descriptor with the active read transaction.
 std::span< const std::shared_ptr< const CType > > lo6rs::serialization::CContext::propertyOverrideTypes(const CClassInfo &cls, const CProperty &property) const noexcept
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:214`](../../include/lo6rs/formats/context.hpp#L214)
+Source: [`include/lo6rs/formats/context.hpp:218`](../../include/lo6rs/formats/context.hpp#L218)
 
 Borrowed until context mutation. The exact class and property form the key.
 
@@ -622,7 +622,7 @@ Borrowed until context mutation. The exact class and property form the key.
 void lo6rs::serialization::CContext::retainObservation(std::shared_ptr< const CUnknownPropertySet >) const
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:224`](../../include/lo6rs/formats/context.hpp#L224)
+Source: [`include/lo6rs/formats/context.hpp:228`](../../include/lo6rs/formats/context.hpp#L228)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1a3a09c5583bee087ce5b74ee51463eefb"></a>
 
@@ -632,7 +632,7 @@ Source: [`include/lo6rs/formats/context.hpp:224`](../../include/lo6rs/formats/co
 void lo6rs::serialization::CContext::validateObservation(const CUnknownPropertySet &) const
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:225`](../../include/lo6rs/formats/context.hpp#L225)
+Source: [`include/lo6rs/formats/context.hpp:229`](../../include/lo6rs/formats/context.hpp#L229)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1aeb4696af242f6a9737e8354cb2353488"></a>
 
@@ -642,7 +642,7 @@ Source: [`include/lo6rs/formats/context.hpp:225`](../../include/lo6rs/formats/co
 bool lo6rs::serialization::CContext::requestsUnknownRecovery() const noexcept
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:227`](../../include/lo6rs/formats/context.hpp#L227)
+Source: [`include/lo6rs/formats/context.hpp:231`](../../include/lo6rs/formats/context.hpp#L231)
 
 Does the caller request class/field recovery (as opposed to ignoring fields)?
 
@@ -654,7 +654,7 @@ Does the caller request class/field recovery (as opposed to ignoring fields)?
 bool lo6rs::serialization::CContext::hasIdentityBindings() const noexcept
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:233`](../../include/lo6rs/formats/context.hpp#L233)
+Source: [`include/lo6rs/formats/context.hpp:237`](../../include/lo6rs/formats/context.hpp#L237)
 
 External bindings are values, not shared mutable document state.
 
@@ -666,7 +666,7 @@ External bindings are values, not shared mutable document state.
 bool lo6rs::serialization::CContext::hasTraversalServices() const noexcept
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:237`](../../include/lo6rs/formats/context.hpp#L237)
+Source: [`include/lo6rs/formats/context.hpp:241`](../../include/lo6rs/formats/context.hpp#L241)
 
 A borrowed traversal service must not be used to start another graph/tree.
 
@@ -678,7 +678,7 @@ A borrowed traversal service must not be used to start another graph/tree.
 bool lo6rs::serialization::CContext::hasReadIdentityContext() const noexcept
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:242`](../../include/lo6rs/formats/context.hpp#L242)
+Source: [`include/lo6rs/formats/context.hpp:246`](../../include/lo6rs/formats/context.hpp#L246)
 
 Opaque read evidence can depend on these reference-resolution services.
 
@@ -690,7 +690,7 @@ Opaque read evidence can depend on these reference-resolution services.
 bool lo6rs::serialization::CContext::hasRepresentationServices() const noexcept
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:247`](../../include/lo6rs/formats/context.hpp#L247)
+Source: [`include/lo6rs/formats/context.hpp:251`](../../include/lo6rs/formats/context.hpp#L251)
 
 Compiled format services are borrowed for a single synchronous document.
 
@@ -702,7 +702,7 @@ Compiled format services are borrowed for a single synchronous document.
 CContext lo6rs::serialization::CContext::atField(CSerializationFieldContext location) const
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:252`](../../include/lo6rs/formats/context.hpp#L252)
+Source: [`include/lo6rs/formats/context.hpp:256`](../../include/lo6rs/formats/context.hpp#L256)
 
 Enter a reflected field without consuming a structural depth level.
 
@@ -714,7 +714,7 @@ Enter a reflected field without consuming a structural depth level.
 CContext lo6rs::serialization::CContext::nested() const
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:258`](../../include/lo6rs/formats/context.hpp#L258)
+Source: [`include/lo6rs/formats/context.hpp:262`](../../include/lo6rs/formats/context.hpp#L262)
 
 Copy the policies for a nested value; throw Error when depth is exhausted.
 
@@ -726,7 +726,7 @@ Copy the policies for a nested value; throw Error when depth is exhausted.
 CContext lo6rs::serialization::CContext::sequenceElement() const
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:266`](../../include/lo6rs/formats/context.hpp#L266)
+Source: [`include/lo6rs/formats/context.hpp:270`](../../include/lo6rs/formats/context.hpp#L270)
 
 Enter a nested sequence element, retaining the field identity and incrementing depth.
 
@@ -738,7 +738,7 @@ Enter a nested sequence element, retaining the field identity and incrementing d
 void lo6rs::serialization::CContext::select(const CClassInfo &, std::string)
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:271`](../../include/lo6rs/formats/context.hpp#L271)
+Source: [`include/lo6rs/formats/context.hpp:275`](../../include/lo6rs/formats/context.hpp#L275)
 
 <a name="structlo6rs_1_1serialization_1_1_c_context_1a436324cd595cb9d8e6bfb3ec90cc3c3e"></a>
 
@@ -748,7 +748,7 @@ Source: [`include/lo6rs/formats/context.hpp:271`](../../include/lo6rs/formats/co
 void lo6rs::serialization::CContext::bind(std::string id, CObject &obj)
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:274`](../../include/lo6rs/formats/context.hpp#L274)
+Source: [`include/lo6rs/formats/context.hpp:278`](../../include/lo6rs/formats/context.hpp#L278)
 
 Bind a borrowed mutable object under a unique, nonempty identity.
 
@@ -762,6 +762,6 @@ Both maps are updated atomically with respect to exceptions.
 void lo6rs::serialization::CContext::bind(std::string id, const CObject &obj)
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:278`](../../include/lo6rs/formats/context.hpp#L278)
+Source: [`include/lo6rs/formats/context.hpp:282`](../../include/lo6rs/formats/context.hpp#L282)
 
 Bind a borrowed read-only object; mutable references cannot resolve to it.

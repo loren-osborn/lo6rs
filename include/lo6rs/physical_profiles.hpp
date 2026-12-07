@@ -32,7 +32,8 @@ inline const CClassInfo& CPhysicalBinding::staticClassInfo() {
             &CObject::staticClassInfo());
         cls_ptr->setFactory<CPhysicalBinding>();
         cls_ptr->addProperty({"slot", "Slot"}, &CPhysicalBinding::m_slot, string_type());
-        cls_ptr->addProperty({"component", "Component"}, &CPhysicalBinding::m_component, string_type());
+        cls_ptr->addProperty({"component", "Component"}, &CPhysicalBinding::m_component,
+                             string_type());
         lo6rs::detail::register_native_class(*cls_ptr, true);
         return cls_ptr;
     }();
@@ -45,14 +46,15 @@ inline const CClassInfo& CPhysicalProfile::staticClassInfo() {
             CName{"lo6rs::serialization::CPhysicalProfile", "Physical Profile"},
             &CObject::staticClassInfo());
         cls_ptr->setFactory<CPhysicalProfile>();
-        cls_ptr->addProperty({"version", "Version"}, &CPhysicalProfile::m_version, integer_type<std::uint32_t>());
-        cls_ptr->addProperty({"base", "Base"}, &CPhysicalProfile::m_base, string_type());
-        cls_ptr->addProperty({"binaryRevision", "Binary Revision"}, &CPhysicalProfile::m_binaryRevision,
+        cls_ptr->addProperty({"version", "Version"}, &CPhysicalProfile::m_version,
                              integer_type<std::uint32_t>());
+        cls_ptr->addProperty({"base", "Base"}, &CPhysicalProfile::m_base, string_type());
+        cls_ptr->addProperty({"binaryRevision", "Binary Revision"},
+                             &CPhysicalProfile::m_binaryRevision, integer_type<std::uint32_t>());
         cls_ptr->addProperty({"bindings", "Bindings"}, &CPhysicalProfile::m_bindings,
                              sequence_type(object_type<CPhysicalBinding>()));
-        cls_ptr->addProperty({"extraSections", "Extra Sections"}, &CPhysicalProfile::m_extraSections,
-                             sequence_type(string_type()));
+        cls_ptr->addProperty({"extraSections", "Extra Sections"},
+                             &CPhysicalProfile::m_extraSections, sequence_type(string_type()));
         cls_ptr->addProperty({"sectionOrder", "Section Order"}, &CPhysicalProfile::m_sectionOrder,
                              sequence_type(string_type()));
         lo6rs::detail::register_native_class(*cls_ptr, true);
@@ -65,14 +67,13 @@ inline const CClassInfo& CPhysicalProfile::staticClassInfo() {
 /// an exact component contract, not a C++ type name or executable from a file.
 /// A registry may grow but never replace an existing identity.
 class CPhysicalComponentRegistry {
-    using Component = std::variant<std::shared_ptr<const CStreamStringCodec>,
-                                   std::shared_ptr<const CStreamIntegerCodec>,
-                                   std::shared_ptr<const CStreamIndexCodec>,
-                                   std::shared_ptr<const CStreamFieldCodec>,
-                                   std::shared_ptr<const CStreamCollectionCodec>,
-                                   std::shared_ptr<const CStreamGraphEnvelopeCodec>,
-                                   std::shared_ptr<const CStreamBinaryHeaderCodec>,
-                                   std::shared_ptr<const CStreamSectionComponent>>;
+    using Component = std::variant<
+        std::shared_ptr<const CStreamStringCodec>, std::shared_ptr<const CStreamIntegerCodec>,
+        std::shared_ptr<const CStreamIndexCodec>, std::shared_ptr<const CStreamFieldCodec>,
+        std::shared_ptr<const CStreamCollectionCodec>,
+        std::shared_ptr<const CStreamGraphEnvelopeCodec>,
+        std::shared_ptr<const CStreamBinaryHeaderCodec>,
+        std::shared_ptr<const CStreamSectionComponent>>;
     memory::Map<std::string, Component> m_components;
 
     static void validateId(std::string_view id) {
@@ -85,11 +86,11 @@ class CPhysicalComponentRegistry {
     template <class Interface>
     void insert(std::string id, std::shared_ptr<const Interface> component_ptr) {
         validateId(id);
-        if (!component_ptr || !m_components.emplace(std::move(id), Component(std::move(component_ptr))).second)
+        if (!component_ptr ||
+            !m_components.emplace(std::move(id), Component(std::move(component_ptr))).second)
             throw CError("null or duplicate physical component");
     }
-    template <class Interface>
-    std::shared_ptr<const Interface> resolve(std::string_view id) const {
+    template <class Interface> std::shared_ptr<const Interface> resolve(std::string_view id) const {
         auto found = m_components.find(std::string(id));
         if (found == m_components.end())
             throw CError("unknown physical component: " + std::string(id));
@@ -99,10 +100,14 @@ class CPhysicalComponentRegistry {
         return *result_ptr;
     }
     static CDocumentConfiguration base(std::string_view name) {
-        if (name == "lo6rs.text.v1") return CDocumentConfiguration::text();
-        if (name == "lo6rs.wire.v1") return CDocumentConfiguration::wire();
-        if (name == "lo6rs.binary.v1") return CDocumentConfiguration::binary();
-        if (name == "lo6rs.packed.v1") return CDocumentConfiguration::packed();
+        if (name == "lo6rs.text.v1")
+            return CDocumentConfiguration::text();
+        if (name == "lo6rs.wire.v1")
+            return CDocumentConfiguration::wire();
+        if (name == "lo6rs.binary.v1")
+            return CDocumentConfiguration::binary();
+        if (name == "lo6rs.packed.v1")
+            return CDocumentConfiguration::packed();
         throw CError("unknown physical profile base: " + std::string(name));
     }
     static void checkRecord(const CObject& record) {
@@ -193,7 +198,8 @@ public:
         insert("lo6rs.collection.text.v1", text_collection());
         insert("lo6rs.collection.compact-text.v1", text_collection(TextCollectionLayout::COMPACT));
         insert("lo6rs.graph.table.v1", table_graph_envelope());
-        insert("lo6rs.graph.framed-varuint.v1", framed_graph_envelope(varuint_index(), length_framed_field(varuint_index())));
+        insert("lo6rs.graph.framed-varuint.v1",
+               framed_graph_envelope(varuint_index(), length_framed_field(varuint_index())));
         insert("lo6rs.header.binary.v1", default_binary_header());
     }
     /// Register an application-owned component under its own stable namespace.
@@ -205,7 +211,8 @@ public:
     }
     /// Resolve the declaration, then reuse the existing executable compiler.
     /// No mutable registry state is retained by the returned format.
-    CCompiledDocumentFormat compile(const CPhysicalProfile& profile, const CContext& limits = {}) const {
+    CCompiledDocumentFormat compile(const CPhysicalProfile& profile,
+                                    const CContext& limits = {}) const {
         checkRecord(profile);
         if (profile.m_version != 1)
             throw CError("unsupported physical profile declaration version");
@@ -213,13 +220,15 @@ public:
             if (value.size() > limits.m_maxString)
                 throw CError("physical profile string limit exceeded");
         };
-        for (auto size : {profile.m_bindings.size(), profile.m_extraSections.size(), profile.m_sectionOrder.size()})
+        for (auto size : {profile.m_bindings.size(), profile.m_extraSections.size(),
+                          profile.m_sectionOrder.size()})
             if (size > limits.m_maxCollection)
                 throw CError("physical profile collection limit exceeded");
         check_string(profile.m_base);
         auto config = base(profile.m_base);
         auto* binary_ptr = std::get_if<CBinaryConfiguration>(&config.m_profile);
-        if (profile.m_binaryRevision || !profile.m_extraSections.empty() || !profile.m_sectionOrder.empty()) {
+        if (profile.m_binaryRevision || !profile.m_extraSections.empty() ||
+            !profile.m_sectionOrder.empty()) {
             if (!binary_ptr || binary_ptr->m_magic.empty())
                 throw CError("section settings require sectioned Binary");
             if (profile.m_binaryRevision)

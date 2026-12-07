@@ -467,10 +467,10 @@ Source: [`include/lo6rs/reflection/macros.hpp:154`](../../include/lo6rs/reflecti
         using Lo6rsSelf [[maybe_unused]] = Native;                                             \
         using Layers = ::lo6rs::detail::CGeneratedBridgeLayers<Native>;                        \
         using RuntimeParent = typename Layers::CRuntime;                                       \
-        struct CUnknownInternal final : Layers::CUnknown {                                     \
+        struct CUnknownInternal : Layers::CUnknown {                                           \
             DEFINE_EACH_METHOD_FOR_LO6RS(LO6RS_DETAIL_UNKNOWN_METHOD)                          \
         };                                                                                     \
-        struct CRuntimeDefinedInternal final : RuntimeParent {                                 \
+        struct CRuntimeDefinedInternal : RuntimeParent {                                       \
             using RuntimeParent::RuntimeParent;                                                \
             using Lo6rsDeclaring = Native;                                                     \
             DEFINE_EACH_METHOD_FOR_LO6RS(LO6RS_DETAIL_RUNTIME_METHOD)                          \
@@ -485,7 +485,7 @@ Source: [`include/lo6rs/reflection/macros.hpp:154`](../../include/lo6rs/reflecti
 }.template operator()<Lo6rsSelf>();
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:155`](../../include/lo6rs/reflection/macros.hpp#L155)
+Source: [`include/lo6rs/reflection/macros.hpp:157`](../../include/lo6rs/reflection/macros.hpp#L157)
 
 <a name="reflection_2macros_8hpp_1a293ac842257c1c7f92e968d19fe2fc35"></a>
 
@@ -495,7 +495,7 @@ Source: [`include/lo6rs/reflection/macros.hpp:155`](../../include/lo6rs/reflecti
 #define LO6RS_DETAIL_METHOD_KEY(POLICY, RESULT, METHOD, KEY, PARAMS, QUAL, ARGS, HUMAN, FALLBACK, ...) KEY,
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:182`](../../include/lo6rs/reflection/macros.hpp#L182)
+Source: [`include/lo6rs/reflection/macros.hpp:184`](../../include/lo6rs/reflection/macros.hpp#L184)
 
 <a name="reflection_2macros_8hpp_1ae54d8011481c3d46e6a3560eeaa785bf"></a>
 
@@ -507,7 +507,7 @@ LO6RS_DETAIL_JOIN(LO6RS_DETAIL_GENERATE_, LO6RS_DETAIL_HAS_METHODS)()           
     LO6RS_DETAIL_END_CLASS(false)
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:187`](../../include/lo6rs/reflection/macros.hpp#L187)
+Source: [`include/lo6rs/reflection/macros.hpp:189`](../../include/lo6rs/reflection/macros.hpp#L189)
 
 Finish registration and generate native bridges from the scoped method list, if any.
 
@@ -525,7 +525,7 @@ builder_ptr->markRecoveryOnly();                                                
 LO6RS_DETAIL_END_CLASS(true)
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:192`](../../include/lo6rs/reflection/macros.hpp#L192)
+Source: [`include/lo6rs/reflection/macros.hpp:194`](../../include/lo6rs/reflection/macros.hpp#L194)
 
 Finish an explicitly recovery-only native descriptor, not an authoritative runtime class.
 
@@ -543,7 +543,7 @@ return *info_ptr;                                                               
 }
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:198`](../../include/lo6rs/reflection/macros.hpp#L198)
+Source: [`include/lo6rs/reflection/macros.hpp:200`](../../include/lo6rs/reflection/macros.hpp#L200)
 
 <a name="reflection_2macros_8hpp_1a6779c2a4678479a73dc3618112e372f0"></a>
 
@@ -556,7 +556,7 @@ Source: [`include/lo6rs/reflection/macros.hpp:198`](../../include/lo6rs/reflecti
 }
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:208`](../../include/lo6rs/reflection/macros.hpp#L208)
+Source: [`include/lo6rs/reflection/macros.hpp:210`](../../include/lo6rs/reflection/macros.hpp#L210)
 
 Explicit archive anchor when a class's translation unit would otherwise be discarded by a static-library linker.
 
@@ -583,7 +583,7 @@ namespace {                                                                     
 }
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:218`](../../include/lo6rs/reflection/macros.hpp#L218)
+Source: [`include/lo6rs/reflection/macros.hpp:220`](../../include/lo6rs/reflection/macros.hpp#L220)
 
 Exceptional factories provide an out-of-line symbol.
 
@@ -601,7 +601,7 @@ LO6RS_BEGIN_CLASS_NAMED(PLACEHOLDER, PROGRAMMATIC, HUMAN)                       
 LO6RS_END_UNKNOWN_CLASS() LO6RS_REGISTER_UNKNOWN(BASE, PLACEHOLDER)
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:234`](../../include/lo6rs/reflection/macros.hpp#L234)
+Source: [`include/lo6rs/reflection/macros.hpp:236`](../../include/lo6rs/reflection/macros.hpp#L236)
 
 Define a recovery-only placeholder while preserving its explicit wire identity.
 
@@ -613,6 +613,6 @@ Define a recovery-only placeholder while preserving its explicit wire identity.
 #define LO6RS_DEFINE_UNKNOWN_OBJECT(BASE, PLACEHOLDER, HUMAN) LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(BASE, PLACEHOLDER, #PLACEHOLDER, HUMAN)
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:242`](../../include/lo6rs/reflection/macros.hpp#L242)
+Source: [`include/lo6rs/reflection/macros.hpp:244`](../../include/lo6rs/reflection/macros.hpp#L244)
 
 Compatibility convenience: the native placeholder name is its wire name.

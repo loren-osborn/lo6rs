@@ -675,7 +675,7 @@ Source: [`include/lo6rs/detail/runtime_class_impl.hpp:88`](../../include/lo6rs/d
 const CClassInfo & lo6rs::register_runtime_class(std::unique_ptr< CClassInfo > info_ptr)
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:330`](../../include/lo6rs/detail/runtime_class_impl.hpp#L330)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:339`](../../include/lo6rs/detail/runtime_class_impl.hpp#L339)
 
 <a name="namespacelo6rs_1a7b1dbd7484ffd991722d3abfb2879781"></a>
 

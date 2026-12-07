@@ -164,7 +164,7 @@ template <class D>
 auto lo6rs::detail::bind_semantic_capability_table = bind_semantic_capability<D>()
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:48`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L48)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:53`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L53)
 
 <a name="namespacelo6rs_1_1detail_1a55d20b370f8942630a77419977fc6c4a"></a>
 
@@ -175,7 +175,7 @@ template <class D>
 auto lo6rs::detail::bind_numeric_capability_table = bind_numeric_capability<D>()
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:63`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L63)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:68`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L68)
 
 <a name="namespacelo6rs_1_1detail_1ab2932c711d688195fdeae3bf66037c8a"></a>
 
@@ -186,7 +186,7 @@ template <class D>
 auto lo6rs::detail::bind_enumeration_capability_table = bind_enumeration_capability<D>()
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:80`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L80)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:85`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L85)
 
 <a name="namespacelo6rs_1_1detail_1a95d2fbb11da577dd6950f315ff9dddd9"></a>
 
@@ -197,7 +197,7 @@ template <class D>
 auto lo6rs::detail::bind_bitfield_capability_table = bind_bitfield_capability<D>()
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:97`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L97)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:102`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L102)
 
 <a name="namespacelo6rs_1_1detail_1abf08b827743655aefa1158c8465bae9d"></a>
 
@@ -208,7 +208,7 @@ template <class D>
 auto lo6rs::detail::bind_element_type_capability_table = bind_element_type_capability<D>()
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:112`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L112)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:117`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L117)
 
 <a name="namespacelo6rs_1_1detail_1a6f62a5f375c71572059ec4b4242905dc"></a>
 
@@ -219,7 +219,7 @@ template <class D>
 auto lo6rs::detail::bind_collection_capability_table = bind_collection_capability<D>()
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:132`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L132)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:137`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L137)
 
 <a name="namespacelo6rs_1_1detail_1a7f6126866f2fa0cc78d1f406e174a670"></a>
 
@@ -230,7 +230,7 @@ template <class D>
 auto lo6rs::detail::bind_associative_capability_table = bind_associative_capability<D>()
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:157`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L157)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:162`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L162)
 
 <a name="namespacelo6rs_1_1detail_1a257ab23e77fdf599f856b74c1d3a089c"></a>
 
@@ -241,7 +241,7 @@ template <class D>
 auto lo6rs::detail::bind_object_capability_table = bind_object_capability<D>()
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:178`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L178)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:183`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L183)
 
 <a name="namespacelo6rs_1_1detail_1a7e458c3764c24e0feac604cc12b2b85e"></a>
 
@@ -252,7 +252,7 @@ template <class D>
 auto lo6rs::detail::bind_list_capability_table = bind_list_capability<D>()
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:199`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L199)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:204`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L204)
 
 <a name="namespacelo6rs_1_1detail_1ac496b51fecd01df49e5e7dbcfe74563b"></a>
 
@@ -263,7 +263,7 @@ template <class D>
 auto lo6rs::detail::bind_reference_capability_table = bind_reference_capability<D>()
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:216`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L216)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:221`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L221)
 
 <a name="namespacelo6rs_1_1detail_1a7872c18050d8d72737bc052f9c54e729"></a>
 
@@ -274,7 +274,7 @@ template <class D>
 auto lo6rs::detail::bind_nullable_capability_table = bind_nullable_capability<D>()
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:231`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L231)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:236`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L236)
 
 <a name="namespacelo6rs_1_1detail_1a4f27ab4d1f2c31fae04440b7df1bc127"></a>
 
@@ -286,7 +286,7 @@ auto lo6rs::detail::bind_resource_traversal_capability_table =
 bind_resource_traversal_capability<D>()
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:246`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L246)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:251`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L251)
 
 <a name="namespacelo6rs_1_1detail_1a1b39a135632e1fb2e88e33d7b567c9b5"></a>
 
@@ -297,7 +297,7 @@ template <class D>
 auto lo6rs::detail::bind_variant_capability_table = bind_variant_capability<D>()
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:269`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L269)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:274`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L274)
 
 <a name="namespacelo6rs_1_1detail_1aecfc9bac2dc7f0b67a13bab0ae42587c"></a>
 
@@ -308,7 +308,7 @@ template <class D>
 auto lo6rs::detail::bind_fallback_storage_table = bind_fallback_storage<D>()
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:287`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L287)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:292`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L292)
 
 <a name="namespacelo6rs_1_1detail_1a36d1b4833c0b861058c570ed2e770a5f"></a>
 
@@ -326,7 +326,7 @@ CTypeCapabilities lo6rs::detail::descriptor_capabilities {
     bind_variant_capability_pointer<D>(),      bind_fallback_storage_pointer<D>()}
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:301`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L301)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:308`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L308)
 
 <a name="namespacelo6rs_1_1detail_1a595fb9a76d8ac5a5100a471d8a5c233a"></a>
 
@@ -405,7 +405,7 @@ template <class Unknown, class Runtime, class Native>
 void lo6rs::detail::install_method_bridges(CClassInfo &builder, std::initializer_list< std::string_view > keys)
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:264`](../../include/lo6rs/detail/runtime_class_impl.hpp#L264)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:271`](../../include/lo6rs/detail/runtime_class_impl.hpp#L271)
 
 <a name="namespacelo6rs_1_1detail_1a6ff8837263da0a7beb3efd9dee7acbaf"></a>
 
@@ -416,7 +416,7 @@ template <class Native>
 void lo6rs::detail::install_default_bridges(CClassInfo &builder)
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:291`](../../include/lo6rs/detail/runtime_class_impl.hpp#L291)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:298`](../../include/lo6rs/detail/runtime_class_impl.hpp#L298)
 
 <a name="namespacelo6rs_1_1detail_1ae8227bc9e76349e4a21f6a32109d5234"></a>
 
@@ -426,7 +426,7 @@ Source: [`include/lo6rs/detail/runtime_class_impl.hpp:291`](../../include/lo6rs/
 const CClassInfo & lo6rs::detail::native_runtime_base(const CClassInfo &cls)
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:318`](../../include/lo6rs/detail/runtime_class_impl.hpp#L318)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:327`](../../include/lo6rs/detail/runtime_class_impl.hpp#L327)
 
 <a name="namespacelo6rs_1_1detail_1aebfa565ed3342e20ed9319d6c0fdd97d"></a>
 
@@ -545,6 +545,17 @@ void lo6rs::detail::bind_operation(R(*&slot)(const CType &, A...), F)
 
 Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:12`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L12)
 
+<a name="namespacelo6rs_1_1detail_1a9e871d3c8c3815f699fb848781d8309e"></a>
+
+### bind\_noexcept\_operation
+
+```cpp
+template <class D, class R, class... A, class F>
+void lo6rs::detail::bind_noexcept_operation(R(*&slot)(const CType &, A...) noexcept, F)
+```
+
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:22`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L22)
+
 <a name="namespacelo6rs_1_1detail_1a97cc7330b2fdc1ab16e179632d11b4a7"></a>
 
 ### bind\_semantic\_capability
@@ -554,7 +565,7 @@ template <class D>
 CSemanticCapability lo6rs::detail::bind_semantic_capability()
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:42`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L42)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:47`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L47)
 
 <a name="namespacelo6rs_1_1detail_1ac87f21c497fedc9054b7cdc6377bc7d3"></a>
 
@@ -565,7 +576,7 @@ template <class D>
 const CSemanticCapability * lo6rs::detail::bind_semantic_capability_pointer()
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:49`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L49)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:54`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L54)
 
 <a name="namespacelo6rs_1_1detail_1a6d7acefa74cbfc084535ef84b55b76f5"></a>
 
@@ -576,7 +587,7 @@ template <class D>
 CNumericCapability lo6rs::detail::bind_numeric_capability()
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:57`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L57)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:62`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L62)
 
 <a name="namespacelo6rs_1_1detail_1a575a50665dde0223c46f9f3f057829dc"></a>
 
@@ -587,7 +598,7 @@ template <class D>
 const CNumericCapability * lo6rs::detail::bind_numeric_capability_pointer()
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:64`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L64)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:69`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L69)
 
 <a name="namespacelo6rs_1_1detail_1ac266c5e1fe38e2f9031a0b29bb91a2b1"></a>
 
@@ -598,7 +609,7 @@ template <class D>
 CEnumerationCapability lo6rs::detail::bind_enumeration_capability()
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:72`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L72)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:77`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L77)
 
 <a name="namespacelo6rs_1_1detail_1af5953dfdf4520b19dfeff66b04112119"></a>
 
@@ -609,7 +620,7 @@ template <class D>
 const CEnumerationCapability * lo6rs::detail::bind_enumeration_capability_pointer()
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:81`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L81)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:86`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L86)
 
 <a name="namespacelo6rs_1_1detail_1aab88634c39ecd819786ec7607ecb4509"></a>
 
@@ -620,7 +631,7 @@ template <class D>
 CBitfieldCapability lo6rs::detail::bind_bitfield_capability()
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:89`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L89)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:94`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L94)
 
 <a name="namespacelo6rs_1_1detail_1a4f987e9ece13f65fd8312fa543646581"></a>
 
@@ -631,7 +642,7 @@ template <class D>
 const CBitfieldCapability * lo6rs::detail::bind_bitfield_capability_pointer()
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:98`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L98)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:103`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L103)
 
 <a name="namespacelo6rs_1_1detail_1a4c437c95ef82baa4687e6526032a5806"></a>
 
@@ -642,7 +653,7 @@ template <class D>
 CElementTypeCapability lo6rs::detail::bind_element_type_capability()
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:106`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L106)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:111`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L111)
 
 <a name="namespacelo6rs_1_1detail_1a848654efc255b3d792d8c1aad2b702d8"></a>
 
@@ -653,7 +664,7 @@ template <class D>
 const CElementTypeCapability * lo6rs::detail::bind_element_type_capability_pointer()
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:113`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L113)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:118`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L118)
 
 <a name="namespacelo6rs_1_1detail_1a98aa388df7a4fd20bfba5ac06b670a66"></a>
 
@@ -664,7 +675,7 @@ template <class D>
 CCollectionCapability lo6rs::detail::bind_collection_capability()
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:121`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L121)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:126`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L126)
 
 <a name="namespacelo6rs_1_1detail_1a59bd317294a49c00fa1c94a58d9cb5f7"></a>
 
@@ -675,7 +686,7 @@ template <class D>
 const CCollectionCapability * lo6rs::detail::bind_collection_capability_pointer()
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:133`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L133)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:138`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L138)
 
 <a name="namespacelo6rs_1_1detail_1ab561f62819e692efe2984df3a047b24c"></a>
 
@@ -686,7 +697,7 @@ template <class D>
 CAssociativeCapability lo6rs::detail::bind_associative_capability()
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:143`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L143)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:148`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L148)
 
 <a name="namespacelo6rs_1_1detail_1adcd49cd47c031d1211bfe8405004011b"></a>
 
@@ -697,7 +708,7 @@ template <class D>
 const CAssociativeCapability * lo6rs::detail::bind_associative_capability_pointer()
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:158`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L158)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:163`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L163)
 
 <a name="namespacelo6rs_1_1detail_1aff7699d1823d4f4d03847dd8c2e43d77"></a>
 
@@ -708,7 +719,7 @@ template <class D>
 CObjectCapability lo6rs::detail::bind_object_capability()
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:168`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L168)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:173`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L173)
 
 <a name="namespacelo6rs_1_1detail_1afe4d681fb824612580e1a36748cb16a9"></a>
 
@@ -719,7 +730,7 @@ template <class D>
 const CObjectCapability * lo6rs::detail::bind_object_capability_pointer()
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:179`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L179)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:184`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L184)
 
 <a name="namespacelo6rs_1_1detail_1a6294680745d1796a5e3cc468874da08c"></a>
 
@@ -730,7 +741,7 @@ template <class D>
 CListCapability lo6rs::detail::bind_list_capability()
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:189`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L189)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:194`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L194)
 
 <a name="namespacelo6rs_1_1detail_1a39d7955f6914bfeaae27779d625c18e4"></a>
 
@@ -741,7 +752,7 @@ template <class D>
 const CListCapability * lo6rs::detail::bind_list_capability_pointer()
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:200`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L200)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:205`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L205)
 
 <a name="namespacelo6rs_1_1detail_1a460b77f794d92974cbafc5abf47bf58a"></a>
 
@@ -752,7 +763,7 @@ template <class D>
 CReferenceCapability lo6rs::detail::bind_reference_capability()
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:209`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L209)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:214`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L214)
 
 <a name="namespacelo6rs_1_1detail_1ae4b35ea2a9b552f290d44fbd8c94739e"></a>
 
@@ -763,7 +774,7 @@ template <class D>
 const CReferenceCapability * lo6rs::detail::bind_reference_capability_pointer()
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:217`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L217)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:222`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L222)
 
 <a name="namespacelo6rs_1_1detail_1a671279ecb799f952b1a940fa75ac5feb"></a>
 
@@ -774,7 +785,7 @@ template <class D>
 CNullableCapability lo6rs::detail::bind_nullable_capability()
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:225`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L225)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:230`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L230)
 
 <a name="namespacelo6rs_1_1detail_1ad342413d6158bad0f44a8c21cfc7c212"></a>
 
@@ -785,7 +796,7 @@ template <class D>
 const CNullableCapability * lo6rs::detail::bind_nullable_capability_pointer()
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:232`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L232)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:237`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L237)
 
 <a name="namespacelo6rs_1_1detail_1a1dfb43750712b264143f31ece26a96b6"></a>
 
@@ -796,7 +807,7 @@ template <class D>
 CResourceTraversalCapability lo6rs::detail::bind_resource_traversal_capability()
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:240`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L240)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:245`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L245)
 
 <a name="namespacelo6rs_1_1detail_1aa89a1f85d11c4bf31060efa6556c9b77"></a>
 
@@ -807,7 +818,7 @@ template <class D>
 const CResourceTraversalCapability * lo6rs::detail::bind_resource_traversal_capability_pointer()
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:249`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L249)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:254`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L254)
 
 <a name="namespacelo6rs_1_1detail_1a89ca0e631026546fa351a5dc4b83d656"></a>
 
@@ -818,7 +829,7 @@ template <class D>
 CVariantCapability lo6rs::detail::bind_variant_capability()
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:257`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L257)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:262`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L262)
 
 <a name="namespacelo6rs_1_1detail_1ab70567a9c886686d5bffc64b77f4e07b"></a>
 
@@ -829,7 +840,7 @@ template <class D>
 const CVariantCapability * lo6rs::detail::bind_variant_capability_pointer()
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:270`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L270)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:275`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L275)
 
 <a name="namespacelo6rs_1_1detail_1afc491f752298dbcad38505c3927914ec"></a>
 
@@ -840,7 +851,7 @@ template <class D>
 CFallbackStorageCapability lo6rs::detail::bind_fallback_storage()
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:277`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L277)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:282`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L282)
 
 <a name="namespacelo6rs_1_1detail_1ad6f66dcf0cdebf55c4202be6eb6e3642"></a>
 
@@ -851,7 +862,7 @@ template <class D>
 const CFallbackStorageCapability * lo6rs::detail::bind_fallback_storage_pointer()
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:288`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L288)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:293`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L293)
 
 <a name="namespacelo6rs_1_1detail_1a6b351f367e970dd67d9698800193975b"></a>
 

@@ -33,12 +33,13 @@ constexpr void bind_noexcept_operation(R (*&slot)(const CType&, A...) noexcept, 
 // identical throwing and noexcept function-pointer overloads. The exact
 // return type and noexcept contract still apply to each declared slot.
 // One expression adapter handles all signatures; undefine the macros below.
-#define LO6RS_BIND_OPERATION_WITH(binder, slot, method)                                           \
-    binder<D>(result.slot, []<class E, class... A>(const E& descriptor, A&&... args) noexcept(       \
-                               noexcept(descriptor.method(std::forward<A>(args)...)))              \
-                               -> decltype(descriptor.method(std::forward<A>(args)...)) {          \
-        return descriptor.method(std::forward<A>(args)...);                                       \
-    })
+#define LO6RS_BIND_OPERATION_WITH(binder, slot, method)                                            \
+    binder<D>(result.slot,                                                                         \
+              []<class E, class... A>(const E& descriptor, A&&... args) noexcept(                  \
+                  noexcept(descriptor.method(std::forward<A>(args)...)))                           \
+                  -> decltype(descriptor.method(std::forward<A>(args)...)) {                       \
+                  return descriptor.method(std::forward<A>(args)...);                              \
+              })
 #define LO6RS_BIND_OPERATION(slot, method) LO6RS_BIND_OPERATION_WITH(bind_operation, slot, method)
 #define LO6RS_BIND_NOEXCEPT_OPERATION(slot, method)                                                \
     LO6RS_BIND_OPERATION_WITH(bind_noexcept_operation, slot, method)
