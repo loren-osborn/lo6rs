@@ -3195,3 +3195,27 @@ iterative; local depth is limited, but preconfigured host components are
 opaque leaves. Trusted callbacks' external side effects are not transactional.
 Full reflected codec coverage, broader regression inventory, complete external
 CI, pinned formatting and fresh Doxygen remain unverified.
+
+### Reflected index and string composition (2026-12-07)
+
+Starting from `646361fbe980bfafd946407ce390014fea6d5734`, added tests
+first; initial Clang syntax compilation failed on the missing reflected
+index/string/delimiter definition classes. Strict Clang 17 Debug CMake built
+and ran the complete physical-profile test suite including the independent
+public-header probe (CTest 1/1, test 0.02 s, total 0.03 s after the expanded
+mapping tests). Strict GCC 14.2 and Clang 17 ASan/UBSan direct builds at
+`-O0` passed the same complete executable. Tests exercise a fully local
+reflected 32-bit network-order index, delimiter/escape table, Base64 field,
+framed index and length-prefixed string, compare against direct configuration,
+check exact quoted Base64 length bytes with and without comma escape mappings,
+read a cyclic object graph, and round-trip both declarations through strict
+Text/Binary/Wire bootstrap reads. Invalid byte values, conflicting and oversized
+mapping tables, supplemental mapping data, invalid order, wrong-family and
+missing dependencies, Text incompatibility and prepared-plan isolation are
+covered. Previous default profile byte comparisons continue to pass. Both
+committed API reference snapshot checks passed without fresh generation.
+No existing default format or legacy profile schema changed. Direct preparation
+uses a hard 256-entry mapping bound; other index/string family definitions,
+length-framed fields and counted collections remain outstanding. Pinned
+formatting, fresh Doxygen, the wider regression inventory and external CI
+are unverified for this increment.

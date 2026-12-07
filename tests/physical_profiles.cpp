@@ -481,6 +481,103 @@ void recursive_profiles() {
     check(graph_bytes(registry.compile(declaration), a) == bytes, "registry changed after failure");
     rejects([&] { registry.compile(declaration.m_profile); });
 }
+void reflected_string_profiles() {
+    CPhysicalComponentRegistry registry;
+    CParameterizedPhysicalProfile declaration;
+    declaration.m_profile.m_base = "lo6rs.wire.v1";
+    auto index_ptr = std::make_shared<CPhysicalFixedIndexDefinition>();
+    index_ptr->m_id = "example.index";
+    index_ptr->m_order = StreamByteOrder::BIG_ENDIAN_ORDER;
+    auto quote_ptr = std::make_shared<CPhysicalDelimitedFieldDefinition>();
+    quote_ptr->m_id = "example.quote";
+    quote_ptr->m_open = '"';
+    quote_ptr->m_close = '"';
+    quote_ptr->m_escape = ',';
+    quote_ptr->m_mappings = {{'A', 'a'}};
+    auto base64_ptr = std::make_shared<CPhysicalBase64FieldDefinition>();
+    base64_ptr->m_id = "example.base64";
+    base64_ptr->m_outer = quote_ptr->m_id;
+    auto framed_ptr = std::make_shared<CPhysicalFramedIndexDefinition>();
+    framed_ptr->m_id = "example.framed";
+    framed_ptr->m_index = index_ptr->m_id;
+    framed_ptr->m_frame = base64_ptr->m_id;
+    auto string_ptr = std::make_shared<CPhysicalLengthStringDefinition>();
+    string_ptr->m_id = "example.string";
+    string_ptr->m_length = framed_ptr->m_id;
+    declaration.m_definitions = {string_ptr, framed_ptr, base64_ptr, quote_ptr, index_ptr};
+    declaration.m_profile.m_bindings = {{"string", string_ptr->m_id}};
+    CPhysicalFixture a, b;
+    a.m_pNext = &b;
+    b.m_pNext = &a;
+    a.m_name = "Hello";
+    auto direct = CStreamConfiguration::native(StreamGrammar::WIRE);
+    direct.m_values.m_pStrings = length_prefixed_string(framed_index(
+        network_index32(), base64_field(delimited_field({'"', '"', ',', {{'A', 'a'}}}))));
+    const auto prepared = registry.compile(declaration);
+    const auto escaped_bytes = graph_bytes(prepared, a);
+    check(escaped_bytes == graph_bytes(CCompiledDocumentFormat({direct}), a),
+          "reflected length string differs from direct composition");
+    check(escaped_bytes.find("\",a,a,a,aBQ==\"Hello") != std::string::npos,
+          "custom reflected escape mapping not applied");
+    quote_ptr->m_mappings.clear();
+    const auto plain = registry.compile(declaration);
+    const auto bytes = graph_bytes(plain, a);
+    check(bytes.find("\"AAAABQ==\"Hello") != std::string::npos,
+          "reflected Base64 network length missing");
+    check(graph_bytes(prepared, a) == escaped_bytes, "editing delimiter changed prepared plan");
+    std::istringstream payload(bytes);
+    const auto graph = plain.readGraphStrict(payload);
+    const auto& root = dynamic_cast<const CPhysicalFixture&>(graph.root());
+    check(root.m_name == "Hello" && root.m_values == a.m_values && root.m_pNext &&
+              root.m_pNext->m_pNext == &root, "reflected string graph round trip failed");
+    for (bool escaped : {false, true}) {
+        if (escaped)
+            quote_ptr->m_mappings = {{'A', 'a'}};
+        for (const auto* bootstrap_ptr :
+             {&default_stream_text(), &default_stream_binary(), &default_stream_wire()}) {
+            std::istringstream input(graph_bytes(*bootstrap_ptr, declaration));
+            const auto restored = bootstrap_ptr->readGraphStrict(input);
+            const auto& profile = dynamic_cast<const CParameterizedPhysicalProfile&>(restored.root());
+            check(graph_bytes(registry.compile(profile), a) == (escaped ? escaped_bytes : bytes),
+                  "reflected string bootstrap changed bytes");
+        }
+    }
+    quote_ptr->m_mappings.clear();
+    quote_ptr->m_mappings.resize(257);
+    rejects([&] { registry.compile(declaration); });
+    quote_ptr->m_mappings = {{'A', 'a'}};
+    quote_ptr->m_mappings.front().replaceGenericData(std::make_unique<CGenericData>());
+    rejects([&] { registry.compile(declaration); });
+    quote_ptr->m_mappings.clear();
+    quote_ptr->m_open = -2;
+    rejects([&] { registry.compile(declaration); });
+    quote_ptr->m_open = '"';
+    quote_ptr->m_close = 256;
+    rejects([&] { registry.compile(declaration); });
+    quote_ptr->m_close = '"';
+    quote_ptr->m_escape = '"';
+    rejects([&] { registry.compile(declaration); });
+    quote_ptr->m_escape = ',';
+    quote_ptr->m_mappings = {{256, 'a'}};
+    rejects([&] { registry.compile(declaration); });
+    quote_ptr->m_mappings = {{'A', 'a'}, {'B', 'a'}};
+    rejects([&] { registry.compile(declaration); });
+    quote_ptr->m_mappings.clear();
+    index_ptr->m_order = static_cast<StreamByteOrder>(99);
+    rejects([&] { registry.compile(declaration); });
+    index_ptr->m_order = StreamByteOrder::BIG_ENDIAN_ORDER;
+    framed_ptr->m_index = quote_ptr->m_id;
+    rejects([&] { registry.compile(declaration); });
+    framed_ptr->m_index = index_ptr->m_id;
+    string_ptr->m_length = "missing";
+    rejects([&] { registry.compile(declaration); });
+    string_ptr->m_length = framed_ptr->m_id;
+    declaration.m_profile.m_base = "lo6rs.text.v1";
+    rejects([&] { registry.compile(declaration); }); // Raw string payload is binary-only.
+    declaration.m_profile.m_base = "lo6rs.wire.v1";
+    check(graph_bytes(registry.compile(declaration), a) == bytes,
+          "failed string definition changed registry");
+}
 void invalid() {
     CPhysicalComponentRegistry registry;
     rejects([&] {
@@ -551,6 +648,7 @@ int main() try {
     invalid();
     parameterized_profiles();
     recursive_profiles();
+    reflected_string_profiles();
     std::cout << "physical profiles PASS\n";
     return 0;
 } catch (const std::exception& error) {

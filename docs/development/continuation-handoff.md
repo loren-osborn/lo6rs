@@ -2,7 +2,7 @@
 
 Continue LO6RS (The List Oriented Rich Resource Reflection Retention Revision
 and Reconstruction System for C++). Use the newest owner-supplied Git bundle
-as authoritative; otherwise use `lo6rs-definition-factories-main.gitbundle`. Verify the
+as authoritative; otherwise use `lo6rs-reflected-strings-main.gitbundle`. Verify the
 complete bundle, clone `main`, establish exact HEAD and preserve `old_main`
 and all owner commits. Do not replace the bundle with a GitHub snapshot. If
 new CI logs are supplied, restore the strict baseline before implementing
@@ -264,3 +264,30 @@ legacy profile schemas or introduce generated code. Remaining primitives,
 full reflective coverage, bitwise document state, informational dependency
 analysis, dictionaries, multi-destination output and negotiated Wire are
 still outstanding. Regenerate public API documentation before external CI.
+
+
+## Reflected index and string composition
+
+Starting from `646361fbe980bfafd946407ce390014fea6d5734`, added
+`CPhysicalFixedIndexDefinition` (32-bit LE/BE), `CPhysicalDelimitedFieldDefinition`
+(single-byte optional opening/escape, required closing byte and typed
+`CPhysicalEscapeMapping` records), `CPhysicalFramedIndexDefinition` and
+`CPhysicalLengthStringDefinition`. All use the existing trusted factory
+and dependency resolver. The fully profile-local Wire string composition
+produces `"AAAABQ=="Hello`, with no preconfigured host field; the optional
+explicit `A -> a` comma escape produces `",a,a,a,aBQ=="Hello`. Tests compare
+against directly constructed codecs, round-trip both configurations under
+all three bootstrap formats, validate malformed parameters and dependencies,
+and preserve earlier prepared plans. Existing schemas/defaults unchanged;
+raw string payloads remain binary-only. The mapping vector has a hard
+256-entry preparation bound, distinct from bootstrap read limits.
+See verification history for actual local results.
+
+Next bounded slice: add reflected length-framed field and counted collection
+components, use local count/index/field definitions in an actual Binary
+profile, and test against direct configuration and strict bootstrap round
+trips. Then move toward reader-knowledge contracts rather than exhaustively
+wrapping every primitive. Complete reflection coverage, full bitwise
+transport, informational analysis, schema validation, dictionaries,
+multiple destinations and negotiated Wire remain outstanding. Regenerate
+public API documentation before external CI; no JIT or generated code.

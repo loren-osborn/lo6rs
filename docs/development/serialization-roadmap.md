@@ -44,6 +44,10 @@ historical compatibility. Update this checklist at each bounded checkpoint.
   rejection and depth limits); initial recursive Base64/framed-integer definitions
   and strict Text/Binary/Wire bootstrap round trips.
 
+- [x] Reflected 32-bit index, single-byte delimiter/escape table, framed index
+  and length-prefixed raw string definitions; fully profile-local quoted Base64
+  big-endian length acceptance and Text/Binary/Wire bootstrap round trips.
+
 ## Outstanding implementation and integration
 
 - [ ] General stream-backed bit transport and document-level mixed bit/byte
@@ -56,10 +60,10 @@ historical compatibility. Update this checklist at each bounded checkpoint.
   grammar. The initial UTF-8/UTF-16 counted string components are complete.
 - [ ] Additional framing: indentation, multi-byte delimiters and delimiter
   doubling or other escape grammars where concrete formats need them.
-- [ ] **Next:** Expand typed definitions to cover index, string and configurable
-  field/count composition; round-trip the quoted Base64 network-order length
-  example through reflected declarations. Broader coverage of component families,
-  complete format configuration and generic interactive editing remain outstanding.
+- [ ] **Next:** Extend typed definitions to length-framed fields and counted
+  collections, then test a reflected Binary count/index/field composition.
+  Broader coverage of component families, complete format configuration and
+  generic interactive editing remain outstanding.
 - [ ] Composable information-dependency analysis: requires/provides/derives,
   identifies/verifies, missing knowledge, optional/fidelity and provenance.
 - [ ] Independently configurable dictionary encodings, ordered property layouts,

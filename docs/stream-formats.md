@@ -1083,6 +1083,66 @@ External side effects of trusted application callbacks are not rolled back.
 This is ordinary data-driven C++ construction, not a plugin loader or JIT.
 Full reflected coverage of all primitives and slots remains outstanding.
 
+### Reflected index and string composition
+
+`CPhysicalFixedIndexDefinition` selects the checked 32-bit index/count
+encoding with `m_order` (little or big endian).
+`CPhysicalFramedIndexDefinition` wraps the index named by `m_index` in the
+field named by `m_frame`. `CPhysicalLengthStringDefinition` uses the index
+named by `m_length` to frame raw string bytes. Its payload remains binary-only,
+even if the length prefix is text-compatible.
+
+`CPhysicalDelimitedFieldDefinition` describes the existing single-byte
+framing component with `m_open`, `m_close`, `m_escape`, and a vector of
+`CPhysicalEscapeMapping` records (`m_decoded`, `m_code`). A value of -1
+means absent for the optional opening and escape markers; all actual bytes
+are integers in 0–255. Each mapping is validated as ordinary reflected data;
+preparation rejects supplemental fields, more than 256 mappings, invalid
+byte values and the existing codec's conflicting or ambiguous escapes.
+The delimiter codec copies the options. Normal bootstrap read limits apply
+when decoding declarations; direct preparation applies the fixed 256-entry
+mapping bound as well as the existing profile/dependency limits.
+
+For example, using a Wire base (still the existing static format):
+
+```cpp
+CPhysicalComponentRegistry registry;
+CParameterizedPhysicalProfile declaration;
+declaration.m_profile.m_base = "lo6rs.wire.v1";
+auto index_ptr = std::make_shared<CPhysicalFixedIndexDefinition>();
+index_ptr->m_id = "example.index";
+index_ptr->m_order = StreamByteOrder::BIG_ENDIAN_ORDER;
+auto quote_ptr = std::make_shared<CPhysicalDelimitedFieldDefinition>();
+quote_ptr->m_id = "example.quote";
+quote_ptr->m_open = '"';
+quote_ptr->m_close = '"';
+quote_ptr->m_escape = ',';
+auto base64_ptr = std::make_shared<CPhysicalBase64FieldDefinition>();
+base64_ptr->m_id = "example.base64";
+base64_ptr->m_outer = quote_ptr->m_id;
+auto framed_ptr = std::make_shared<CPhysicalFramedIndexDefinition>();
+framed_ptr->m_id = "example.framed";
+framed_ptr->m_index = index_ptr->m_id;
+framed_ptr->m_frame = base64_ptr->m_id;
+auto string_ptr = std::make_shared<CPhysicalLengthStringDefinition>();
+string_ptr->m_id = "example.string";
+string_ptr->m_length = framed_ptr->m_id;
+declaration.m_definitions = {string_ptr, framed_ptr, base64_ptr, quote_ptr, index_ptr};
+declaration.m_profile.m_bindings = {{"string", string_ptr->m_id}};
+const auto format = registry.compile(declaration);
+```
+
+A string value `Hello` is encoded as `"AAAABQ=="Hello`. Adding the explicit
+mapping `quote_ptr->m_mappings = {{'A', 'a'}}` before preparing another plan
+produces `",a,a,a,aBQ=="Hello`; the earlier prepared format is unaffected.
+All five components in this example are described by profile-local reflected
+records, without a preconfigured host field. Strict bootstrap graph tests
+exercise both variants under Text, Binary and static Wire, compare direct
+configuration bytes, and read a cyclic fixture using the reconstructed
+plan. Other index families and string payload encodings are still available
+through preconfigured host components; their own reflected parameter records
+are not yet exhaustive. No default format or previous profile schema changes.
+
 ### Physical operation inventory
 
 This is the boundary audit for the configurable-serialization milestone:
