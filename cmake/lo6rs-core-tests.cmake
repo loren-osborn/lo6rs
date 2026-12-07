@@ -74,7 +74,7 @@ if(lo6rs_testing)
   endforeach()
   # Each reflected serialization responsibility can be included independently.
   foreach(component field_selection generic_values generic_edits dynamic_fields object_write
-      recovery_candidates recovered_metadata population read_options object_read inline_objects)
+      recovery_candidates property_overrides asset_values recovered_metadata population read_options object_read inline_objects)
     set(probe "${CMAKE_CURRENT_BINARY_DIR}/serialization-header-tests/${component}.cpp")
     lo6rs_header_probe(lo6rs_configured_binary_tests "${probe}" "lo6rs/serialization/${component}.hpp" "" "")
   endforeach()
@@ -107,7 +107,7 @@ if(lo6rs_testing)
   lo6rs_test(lo6rs_serialization_fuzz_smoke tests/serialization_fuzz.cpp)
   # Small independent regression families follow a one-file/one-test convention.
   foreach(area types type_capabilities semantic_expansion variant_types associative images geometric_values dynamic_properties methods
-      semantic_defaults lists catalog_retention editor editor_backend_fixture scripting scripting_extensions native_boundary compatibility asset_context asset_catalogs
+      semantic_defaults lists catalog_retention editor editor_backend_fixture scripting scripting_extensions native_boundary compatibility asset_context asset_catalogs contextual_overrides
       formats graph composition metadata list_editing catalogs resource_properties smart_objects
       editor_overrides editor_presentation unknown unknown_classes localization class_catalog
       catalog_graph resource_collections reflected_catalog catalog_loading catalog_candidates

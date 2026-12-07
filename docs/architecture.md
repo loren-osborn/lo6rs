@@ -114,7 +114,7 @@ header when implementing or extending a particular responsibility.
 | `dynamic_properties.hpp` | Title-wide type vocabulary and owning property bags |
 | `object.hpp`, `object_view.hpp` | `CObject` identity, lifetime, retained state and borrowed views |
 | `property.hpp` | Native or authoritative runtime property access and managed setters |
-| `native_call_value.hpp`, `method_parameters.hpp`, `method.hpp` | Native transport metadata, optional semantic constraints, and ILCPL-backed invocation |
+| `native_call_value.hpp`, `method_parameters.hpp`, `method.hpp` | Native transport metadata, optional semantic constraints, exact reference-result transport and ILCPL-backed invocation |
 | `compatibility.hpp` | Serialized-field adapters and named compatibility profiles |
 | `class_info.hpp` | Inherited class definition, metadata validation and class-dependent object operations |
 | `registry.hpp`, `bridge_contract.hpp` | Class publication and factory contracts |

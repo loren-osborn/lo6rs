@@ -566,3 +566,17 @@ catalogs with different index orders, checks retaining resource ownership,
 ordinary named-list ownership, script/editor edits, cross-context rejection,
 nonnullable factory construction, and configured Binary name resolution. See
 [the asset-context contract](asset-contexts.md) for the recovery scope.
+
+
+### Contextual compound property alternatives
+
+`lo6rs_contextual_overrides_tests` checks explicit property-scoped alternate
+CType registration, separate environments, native storage priority, ordered
+candidate fallback, native/compound/variant transitions, rejection of missing
+or unsupported descriptors (including nested object references), frozen
+observations, registration rollback, malformed/truncated input rollback, and
+editor history. It verifies round trips through native Text and standard
+embedded-schema framed Binary, including byte-exact unchanged documents and
+edited variant values. `lo6rs_methods_tests` additionally verifies semantic
+reference-result snapshots and object identities using the native method's
+exact return qualifier and rejecting incorrect wrappers or result categories.

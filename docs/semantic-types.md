@@ -95,7 +95,17 @@ usual virtual lifetime, validation, equality and codec implementations.
 Capability methods must not call their own erased facade recursively. This
 changes the custom-subclass source and binary interface; rebuild all consumers.
 The unused `isConst()` method has been removed; pointer constness retains its
-separate `pointeeConst()` capability. Independently defined compile-time
+separate `pointeeConst()` capability. Invocation-only `copyReference()` and
+`objectReferenceFromValue()` also no longer belong to CType. `CMethod` generates
+reference-result transport from the exact native return type; use
+`method.copyReturnReference(result)` for a semantic snapshot or
+`method.returnReferenceObject(result)` for a returned CObject identity. Native
+method parameters and result qualifiers are calling-convention information,
+not property-type capabilities. The base now has 28 virtual declarations
+(including its destructor and capability-table hook), down from 69 before the
+refactor. The retained hooks describe the common semantic, storage, lifetime
+and I/O contracts, rather than every possible category-specific operation.
+Independently defined compile-time
 concepts need not inherit from CType at all. Runtime groups currently form a
 fixed library vocabulary; arbitrary third-party runtime capability registration
 is not claimed. Other existing reflection and native-type facilities still use
@@ -455,8 +465,13 @@ has an unchanged compiled native member and a separate, optional per-object
 its effective descriptor. `declaredProperty()` exposes the original declaration
 when it exists, while `nativeProperty()` remains null for an override; it is
 not safe to use the native member as the effective value. Treating the member address as a native variant would
-be invalid. Keep these distinct until generalized contextual storage bindings and
-self-reflective schemas are available. See [asset contexts](asset-contexts.md).
+be invalid. Explicitly approved alternate descriptors can now include compound
+and variant values via `CAssetContext::allowPropertyOverride`. This supplies a
+context-local property/storage policy rather than a second native CType that
+pretends to occupy the original member address. Automatic discovery of
+arbitrary compound layouts, persistent self-reflective schema replacement,
+and explicitly safe native constraint relaxation remain separate work. See
+[asset contexts](asset-contexts.md#explicit-compound-overrides).
 
 ## Intentional dynamic instance properties
 

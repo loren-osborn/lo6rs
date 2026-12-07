@@ -183,6 +183,21 @@ struct CContext {
         m_pAssetContext->requireMutable();
         m_pAssetRead->m_catalogs.bind(std::move(list_ptr));
     }
+    /// Stage a contextual alternate descriptor with the active read transaction.
+    void allowPropertyOverride(const CClassInfo&, std::string_view,
+                               std::shared_ptr<const CType>) const;
+    /// Borrowed until context mutation. The exact class and property form the key.
+    std::span<const std::shared_ptr<const CType>> propertyOverrideTypes(
+        const CClassInfo& cls, const CProperty& property) const noexcept {
+        if (!acceptsDiscoveredFields())
+            return {};
+        const auto& types = m_pAssetRead ? m_pAssetRead->m_overrideTypes
+                                       : m_pAssetContext->m_pState->m_overrideTypes;
+        if (auto i = types.find(&cls); i != types.end())
+            if (auto j = i->second.find(&property); j != i->second.end())
+                return j->second;
+        return {};
+    }
     void retainObservation(std::shared_ptr<const CUnknownPropertySet>) const;
     void validateObservation(const CUnknownPropertySet&) const;
     /// Does the caller request class/field recovery (as opposed to ignoring fields)?

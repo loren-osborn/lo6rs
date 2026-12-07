@@ -15,6 +15,10 @@ class CMethod {
     TypePtr m_pResult;
     Passing m_resultPassing;
     const CNativeCallValue* m_pNativeResult;
+    using ReferenceSnapshot = memory::any (*)(const CType&, const memory::any&);
+    ReferenceSnapshot m_pReferenceSnapshot;
+    using ReferenceObject = const CObject* (*)(const memory::any&);
+    ReferenceObject m_pReferenceObject;
     std::vector<CParameter> m_params;
     bool m_bIsConst;
     const ilcpl::CNativeType* m_pNativeReceiver;
@@ -90,6 +94,18 @@ class CMethod {
             return call<C, R, Const, A...>(fn, obj, args, r, params,
                                            std::index_sequence_for<A...>{});
         };
+        // Reference transport belongs to the callable, not its semantic type.
+        ReferenceSnapshot snapshot_ptr = nullptr;
+        ReferenceObject reference_object_ptr = nullptr;
+        if constexpr (std::is_lvalue_reference_v<R>) {
+            snapshot_ptr = [](const CType& type, const memory::any& result) {
+                const auto& reference =
+                    memory::any_cast<std::reference_wrapper<std::remove_reference_t<R>>>(result);
+                return type.copyValue(std::addressof(reference.get()));
+            };
+            if constexpr (std::derived_from<detail::StorageType<R>, CObject>)
+                reference_object_ptr = detail::native_call_value<R>().m_pObjectResult;
+        }
         using Receiver = std::conditional_t<Const, const C, C>;
         constexpr bool NOEXCEPT = std::is_same_v<
             Fn, std::conditional_t<Const, R (C::*)(A...) const noexcept, R (C::*)(A...) noexcept>>;
@@ -100,6 +116,8 @@ class CMethod {
                 std::move(r),
                 detail::passing<R>,
                 native_result_ptr,
+                snapshot_ptr,
+                reference_object_ptr,
                 std::move(params),
                 Const,
                 &ilcpl::native_type<Receiver>(),
@@ -154,11 +172,11 @@ class CMethod {
         return m_invoke(obj, args, m_params);
     }
     CMethod(CName n, TypePtr r_ptr, Passing rp, const CNativeCallValue* native_result_ptr,
-            std::vector<CParameter> p, bool c_bool, const ilcpl::CNativeType* receiver_ptr,
+            ReferenceSnapshot snapshot_ptr, ReferenceObject reference_object_ptr, std::vector<CParameter> p, bool c_bool, const ilcpl::CNativeType* receiver_ptr,
             const ilcpl::CNativeType* member_pointer_ptr,
             const ilcpl::CFunctionSignature* signature_ptr, decltype(m_invoke) fn)
         : m_name(std::move(n)), m_pResult(std::move(r_ptr)), m_resultPassing(rp),
-          m_pNativeResult(native_result_ptr), m_params(std::move(p)), m_bIsConst(c_bool),
+          m_pNativeResult(native_result_ptr), m_pReferenceSnapshot(snapshot_ptr), m_pReferenceObject(reference_object_ptr), m_params(std::move(p)), m_bIsConst(c_bool),
           m_pNativeReceiver(receiver_ptr), m_pNativeMemberPointer(member_pointer_ptr),
           m_pNativeSignature(signature_ptr), m_invoke(std::move(fn)) {
         m_name.validate();
@@ -264,6 +282,19 @@ public:
         if (!m_pResult)
             throw std::logic_error("native-only method has no semantic return descriptor");
         return *m_pResult;
+    }
+    /// Take an owned semantic snapshot of this method's actual reference result.
+    /// The generated thunk checks the exact wrapper (including constness).
+    memory::any copyReturnReference(const memory::any& result) const {
+        if (!m_pResult || !m_pReferenceSnapshot)
+            throw std::logic_error("method has no semantic reference result");
+        return m_pReferenceSnapshot(*m_pResult, result);
+    }
+    /// Resolve a reflected object's identity from an actual reference result.
+    const CObject* returnReferenceObject(const memory::any& result) const {
+        if (!m_pReferenceObject)
+            throw std::logic_error("method has no object reference result");
+        return m_pReferenceObject(result);
     }
     Passing returnPassing() const noexcept {
         return m_resultPassing;

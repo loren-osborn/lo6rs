@@ -2,7 +2,7 @@
  * @brief Public asset-document transaction for format/version discovery.
  */
 #pragma once
-#include <lo6rs/formats/context.hpp>
+#include <lo6rs/serialization/property_overrides.hpp>
 #include <lo6rs/detail/bounded_stream.hpp>
 #include <type_traits>
 

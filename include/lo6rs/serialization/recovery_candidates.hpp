@@ -18,12 +18,17 @@ inline bool value_candidate(const CType& type, std::size_t remaining) {
     case TypeKind::VOID_TYPE:
         return false;
     case TypeKind::VARIANT:
-        for (std::size_t i = 0; i < type.alternativeCount(); ++i)
-            if (!value_candidate(*type.alternativeType(i), remaining - 1))
+        if (!type.alternativeCount())
+            return false;
+        for (std::size_t i = 0; i < type.alternativeCount(); ++i) {
+            auto* alternative_ptr = type.alternativeType(i);
+            if (!alternative_ptr || !value_candidate(*alternative_ptr, remaining - 1))
                 return false;
+        }
         return true;
     case TypeKind::ASSOCIATIVE:
-        return remaining > 2 && value_candidate(*type.keyType(), remaining - 2) &&
+        return remaining > 2 && type.keyType() && type.mappedType() &&
+               value_candidate(*type.keyType(), remaining - 2) &&
                value_candidate(*type.mappedType(), remaining - 2);
     default:
         return !type.elementType() || value_candidate(*type.elementType(), remaining - 1);

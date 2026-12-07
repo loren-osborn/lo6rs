@@ -78,12 +78,7 @@ public:
     ClassAccessor capClassAccessor() const noexcept {
         return &T::staticClassInfo;
     }
-    const CObject* capObjectReferenceFromValue(const memory::any& a,
-                                            bool constant_bool) const {
-        if (constant_bool)
-            return &memory::any_cast<std::reference_wrapper<const T>>(a).get();
-        return &memory::any_cast<std::reference_wrapper<T>>(a).get();
-    }
+
     void validate(const void* p_ptr) const override {
         auto& object = *static_cast<const T*>(p_ptr);
         if (typeid(object) != typeid(T))

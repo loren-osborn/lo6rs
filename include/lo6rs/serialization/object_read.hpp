@@ -136,15 +136,22 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                                   [&](auto& field) { return field.m_name == *key_ptr; });
             if (i != fields.end()) {
                 seen[static_cast<std::size_t>(i - fields.begin())] = true;
-                if (asset_scalar_field(*i, f, c)) {
+                if (asset_override_field(*i, f, c, o.classInfo())) {
                     auto raw = f.m_pReadGeneric(s, c);
                     auto probe = value_probe_context(c);
                     std::optional<memory::any> native;
                     try {
-                        native = decode_generic_candidate(i->type(), raw, f, probe);
+                        std::istringstream captured(raw.render());
+                        native = i->type().readValue(captured, i->m_pProperty->address(o), f, probe);
+                        i->type().validateBoxed(*native);
+                        if (!f.m_pCompleteGenericValue(captured))
+                            native.reset();
                     } catch (const CError&) {
+                        native.reset();
                     } catch (const std::out_of_range&) {
+                        native.reset();
                     } catch (const std::invalid_argument&) {
+                        native.reset();
                     }
                     if (native) {
                         auto* property_ptr = i->m_pProperty;
@@ -152,9 +159,9 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                             property_ptr->assign(o, value);
                         });
                     } else {
-                        auto alternate_ptr = asset_scalar_alternative(raw, f, c);
+                        auto alternate_ptr = asset_property_alternative(o.classInfo(), *i->m_pProperty, raw, f, c);
                         if (!alternate_ptr)
-                            throw CError("no lossless scalar override for field: " + *key_ptr);
+                            throw CError("no lossless override for field: " + *key_ptr);
                         CGenericProperty override_field(*key_ptr, std::move(raw), header->m_spelling);
                         override_field.m_pOverrideNative = i->m_pProperty;
                         override_field.m_pPromoted = std::move(alternate_ptr);
@@ -174,7 +181,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                 auto value = f.m_pReadGeneric(s, c);
                 if (field_policy() != UnknownFieldPolicy::IGNORE) {
                     CGenericProperty retained(*key_ptr, std::move(value), std::move(header->m_spelling));
-                    if (asset_scalar_recovery(f, c))
+                    if (asset_text_recovery(f, c))
                         retained.m_pPromoted = asset_scalar_alternative(retained.m_value, f, c);
                     unknown.push_back(std::move(retained));
                 }
@@ -215,7 +222,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
             for (const auto& key : *binary_order_ptr)
                 generic_ptr->m_order.emplace_back(key);
         };
-        auto scalar = [&](std::string_view name, const CBinaryScalarField& representation,
+        auto recover_value = [&](std::string_view name, const CBinaryRecoveredField& representation,
                           const CProperty* native_ptr) {
             // Framing and extent checks are independent of schema permissiveness.
             // Read the full bounded payload without interpreting it twice in the
@@ -225,22 +232,29 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
             binary_ptr->readPayload(s, c, [&](std::istream& source) {
                 for (auto ch = source.rdbuf()->sbumpc(); ch != EOF; ch = source.rdbuf()->sbumpc()) {
                     if (raw.m_spelling.size() >= c.m_maxGraphBytes)
-                        throw CError("binary scalar byte limit exceeded");
+                        throw CError("binary recovered field byte limit exceeded");
                     raw.m_spelling.push_back(static_cast<char>(ch));
                 }
             });
-            auto decode = [&](const CType& type) {
+            // Reuse only the physical value/dictionary services; the probe
+            // must not resolve objects or publish new contextual definitions.
+            auto probe = value_probe_context(c);
+            probe.m_pBinaryDocument = c.m_pBinaryDocument;
+            probe.m_pStreamValues = c.m_pStreamValues;
+            probe.m_pStreamCollections = c.m_pStreamCollections;
+            auto decode = [&](const CType& type, const void* current_ptr = nullptr) {
                 std::istringstream source(std::string(raw.m_spelling));
-                auto value = type.readDefault(source, f, c);
+                auto value = current_ptr ? type.readValue(source, current_ptr, f, probe)
+                                         : type.readDefault(source, f, probe);
                 type.validateBoxed(value);
                 if (source.bad() || source.fail() || source.rdbuf()->sgetc() != EOF)
-                    throw CError("binary scalar extent mismatch");
+                    throw CError("binary recovered field extent mismatch");
                 return value;
             };
             if (native_ptr && !representation.m_bDifferentLayout) {
                 std::optional<memory::any> native;
                 try {
-                    native = decode(native_ptr->type());
+                    native = decode(native_ptr->type(), native_ptr->address(o));
                 } catch (const CError&) {
                 } catch (const std::out_of_range&) {
                 } catch (const std::invalid_argument&) {
@@ -252,10 +266,25 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                     return;
                 }
             }
-            auto value = decode(*representation.m_pType);
+            std::shared_ptr<const CRuntimeValue> value_ptr;
+            for (const auto& type_ptr : representation.m_types) {
+                std::optional<memory::any> value;
+                try {
+                    value = decode(*type_ptr);
+                } catch (const CError&) {
+                } catch (const std::out_of_range&) {
+                } catch (const std::invalid_argument&) {
+                }
+                if (value) {
+                    value_ptr = memory::make_shared<CRuntimeValue>(type_ptr, *value);
+                    break;
+                }
+            }
+            if (!value_ptr)
+                throw CError("no valid descriptor for recovered binary field: " + std::string(name));
             CGenericProperty retained(name, std::move(raw));
             retained.m_pOverrideNative = native_ptr;
-            retained.m_pPromoted = memory::make_shared<CRuntimeValue>(representation.m_pType, value);
+            retained.m_pPromoted = std::move(value_ptr);
             retained.m_bTypedBinary = true;
             ensure_generic();
             binary_ptr->noteTypedRecovery();
@@ -265,9 +294,9 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
             f.m_pFieldRead(s, field.m_name);
             if (binary_ptr) {
                 const auto representation = c.acceptsDiscoveredFields()
-                    ? binary_ptr->scalarField(o.classInfo(), field.m_name) : std::nullopt;
+                    ? binary_ptr->recoveredField(o.classInfo(), field.m_name) : nullptr;
                 if (representation)
-                    scalar(field.m_name, *representation, field.m_pProperty);
+                    recover_value(field.m_name, *representation, field.m_pProperty);
                 else
                     binary_ptr->readPayload(s, c, [&](std::istream& source) { stage(field, source); });
             } else
@@ -281,9 +310,9 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                 if (it == fields.end()) {
                     if (field_policy() == UnknownFieldPolicy::PRESERVE) {
                         auto representation = c.acceptsDiscoveredFields()
-                            ? binary_ptr->scalarField(o.classInfo(), name) : std::nullopt;
+                            ? binary_ptr->recoveredField(o.classInfo(), name) : nullptr;
                         if (representation)
-                            scalar(name, *representation, nullptr);
+                            recover_value(name, *representation, nullptr);
                         else {
                             ensure_generic();
                             unknown.emplace_back(name, binary_ptr->captureOpaque(s, c));

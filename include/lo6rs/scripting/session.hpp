@@ -350,8 +350,8 @@ public:
             bool constant_bool = m.returnPassing() == Passing::CONST_REFERENCE;
             if (m.returnType().kind() == TypeKind::OBJECT)
                 return m_bindings.find(
-                    m.returnType().objectReferenceFromValue(result, constant_bool), constant_bool);
-            result = m.returnType().copyReference(result, constant_bool);
+                    m.returnReferenceObject(result), constant_bool);
+            result = m.copyReturnReference(result);
         }
         return script(m.returnType(), result);
     }

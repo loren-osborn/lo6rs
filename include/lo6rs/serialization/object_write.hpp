@@ -142,7 +142,7 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
     };
     auto write_field = [&](const detail::CBoundField& field) {
         if (binary_order_ptr) {
-            auto representation = binary_ptr->scalarField(o.classInfo(), field.m_name);
+            auto representation = binary_ptr->recoveredField(o.classInfo(), field.m_name);
             if (representation && representation->m_bDifferentLayout)
                 throw CError("missing typed override for retained binary layout");
         }
@@ -178,9 +178,10 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
             if (p.m_value.m_kind != CGenericValue::Kind::FRAGMENT || !p.m_value.m_children.empty())
                 throw CError("invalid opaque binary field representation");
             if (p.m_bTypedBinary) {
-                auto representation = binary_ptr->scalarField(o.classInfo(), p.m_key);
+                auto representation = binary_ptr->recoveredField(o.classInfo(), p.m_key);
                 if (!p.m_pPromoted || !representation ||
-                    !representation->m_pType->equals(p.m_pPromoted->type()))
+                    std::none_of(representation->m_types.begin(), representation->m_types.end(),
+                                 [&](const auto& type_ptr) { return type_ptr->equals(p.m_pPromoted->type()); }))
                     throw CError("typed binary field does not match retained source layout");
                 binary_ptr->writePayload(s, c, [&](std::ostream& target) {
                     p.m_pPromoted->type().write(target, p.m_pPromoted->address(), f, c);

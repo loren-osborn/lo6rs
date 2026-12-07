@@ -254,12 +254,80 @@ and bounded payload are checked before promotion. An alternate storage value
 retains its actual source width and signedness, even if it might also fit a
 native member. Unknown primitive fields can likewise be promoted. No type is
 inferred merely from a byte count. Editing a typed Binary field validates the
-new scalar and retains document provenance; the typed value is authoritative
+new value and retains document provenance; the typed value is authoritative
 and its actual dictionary-dependent bytes are generated on write, with undo/redo
 restoring the complete original field snapshot. A mismatched retained layout
 without a typed override is rejected rather than emitting the wrong width.
 The ordinary unframed positional Binary/Wire codecs do not support that
 recovery. Non-scalar opaque recovery still requires its original provenance.
+
+### Explicit compound overrides
+
+A property can have additional context-local, value-only descriptors, including
+points, rectangles, arrays, sequences, maps and discriminated variants, without
+changing its declared native type. Register the alternatives explicitly in a
+permissive context; no arbitrary compound type is guessed from raw bytes.
+For example, if `CShape::position` is a reflected `CPoint2<int>` with native
+coordinate constraints 0–10:
+
+```cpp
+#include <lo6rs/lo6rs.hpp>
+#include <lo6rs/serialization/property_overrides.hpp>
+
+using namespace lo6rs;
+using namespace lo6rs::serialization;
+
+CContext options;
+options.m_pAssetContext = memory::make_shared<CAssetContext>(
+    CompatibilityMode::PERMISSIVE);
+const auto& cls = CShape::staticClassInfo();
+options.m_pAssetContext->allowPropertyOverride(
+    cls, "position", point_type(integer_type<int>(-100, 100)));
+options.m_pAssetContext->allowPropertyOverride(
+    cls, "position", variant_type(string_type(), integer_type<int>(100, 200)));
+```
+
+The key is the exact class descriptor and its programmatic property name,
+including inherited properties selected for that class. Embedded Binary
+schemas describe inherited fields on their declaring class; a changed
+inherited physical layout also needs a compatible registration or migration
+on that declaring class before it can be re-exported. Registrations are
+ordered, immutable once added, and independent of other contexts. Duplicate
+or native-equivalent descriptors, unknown properties, invisible classes,
+null descriptors, non-owning layouts, and reference/resource-bearing types
+are rejected. Built-in structured descriptors expose child types recursively;
+custom value descriptors are trusted to be independently decodable, without
+hidden references, context-dependent effects or loader side effects. No
+untrusted file directly installs a decoder. A version-header callback can
+stage the same registration using `active.allowPropertyOverride(...)` after an
+authorized transition to permissive mode. Failed reads roll back these
+registrations together with other context state. The borrowed
+`propertyOverrideTypes(cls, property)` span is valid until context mutation.
+
+The native reader retains first priority. For Text, a self-delimiting captured
+field can be decoded against explicit alternatives, in order, after native
+validation fails; each alternate must pass the existing independent
+round-trip/equivalence proof. Automatic scalar inference remains a fallback
+for ordinary scalar native properties. For the standard embedded-schema
+framed Binary configuration, only registered alternatives with the exact
+stored layout are tried. Each candidate must decode the entire bounded
+payload and validate its semantics; an explicit descriptor with the same
+physical layout but stricter constraints may be followed by a wider one.
+The dictionary is retained, and edits use the selected alternate descriptor
+when emitting the original field. Keep the relevant alternative registrations
+in the writing environment for Binary replay. A variant override can change
+its active alternative while retaining the ordered source layout. Other
+physical configurations remain fail-closed.
+
+The effective property view exposes the alternate descriptor and storage
+without modifying the native member. A later valid native load removes the
+override. Existing objects never acquire a storage allocation solely because
+another object needed an alternate representation. The frozen snapshot retains
+its explicit descriptor registrations and observed evidence. It rejects an
+unobserved alternate descriptor, but a previously observed compound descriptor
+continues to allow its declared constraints; this does not infer element-wise
+minima, maxima or observed variant-arm restrictions. Scalar evidence continues
+to enforce its exact observed ranges.
 
 The writer preserves the original wire field, selecting the supplemental
 representation instead of emitting the native fallback or an extra field.
@@ -300,9 +368,11 @@ redesign. The remaining semantic and physical-representation boundaries are:
   per-object supplemental storage instead of registering tags globally.
 - Automatic incompatible-value recovery supports named Text scalar values and
   the standard compiled Binary framed dictionary's primitive source layouts.
-  Positional fields, custom codecs, enums, bitfields and compound values need
-  format-specific capture/conversion or explicit translation profiles. Recovery
-  cannot safely infer an unframed or undocumented layout.
+  Explicit value-only compound alternatives are supported as described above.
+  Automatic discovery of new compound/enum/bitfield schemas, positional fields,
+  and custom physical codecs still needs format-specific capture/conversion or
+  explicit translation profiles. Recovery cannot safely infer an unframed or
+  undocumented layout.
 - Unknown logical classes remain compatible native placeholders with retained
   contextual evidence, not automatically generated executable native classes.
   Class-wide semantic type replacement, self-reflection and independent
@@ -323,8 +393,9 @@ Explicit `variant_type` descriptors now support native `std::variant` fields,
 but do not change the separate storage of contextual overrides. A recovered
 property still exposes its effective concrete descriptor through the reflected
 property view; a native member address is never reinterpreted as a variant.
-Generalized compound overrides and independently persistent schema replacement
-remain separate work. See [semantic types](semantic-types.md#discriminated-variants).
+Explicit compound overrides are now available, while automatic compound
+schema inference and independently persistent schema replacement remain
+separate work. See [semantic types](semantic-types.md#discriminated-variants).
 
 Use the existing context architecture as the basis of the remaining CType work;
 expand format recovery according to real acceptance fixtures rather than

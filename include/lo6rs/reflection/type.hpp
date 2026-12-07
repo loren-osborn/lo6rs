@@ -210,17 +210,11 @@ public:
             return ops_ptr->m_pObjectValue(*this, object_ptr, read_only_bool);
         throw std::logic_error("not an object pointer type");
     }
-    const CObject* objectReferenceFromValue(const memory::any& value, bool constant_bool) const {
-        if (auto* ops_ptr = capability<CObjectCapability>(); ops_ptr && ops_ptr->m_pObjectReferenceFromValue)
-            return ops_ptr->m_pObjectReferenceFromValue(*this, value, constant_bool);
-        throw std::logic_error("not an object reference type");
-    }
     bool pointeeConst() const noexcept {
         if (auto* ops_ptr = capability<CReferenceCapability>(); ops_ptr && ops_ptr->m_pPointeeConst)
             return ops_ptr->m_pPointeeConst(*this);
         return false;
     }
-    virtual memory::any copyReference(const memory::any&, bool) const = 0;
     virtual memory::any readDefault(std::istream&, const serialization::CFormat&,
                                     const serialization::CContext&) const = 0;
     virtual void writeValue(std::ostream&, const memory::any&, const serialization::CFormat&,

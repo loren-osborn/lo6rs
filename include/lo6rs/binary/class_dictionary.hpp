@@ -6,6 +6,7 @@
 #include <lo6rs/binary/recovery.hpp>
 #include <lo6rs/binary/io.hpp>
 #include <lo6rs/serialization/field_selection.hpp>
+#include <lo6rs/serialization/recovery_candidates.hpp>
 #include <lo6rs/detail/bounded_stream.hpp>
 #include <lo6rs/stream/dictionary.hpp>
 #include <sstream>
@@ -22,8 +23,8 @@ class CClassDictionary {
     CStreamDictionary<std::string> m_classIds;
     memory::UnorderedMap<const CClassInfo*, std::size_t> m_registered;
     memory::UnorderedMap<const CClassInfo*, memory::Vector<std::string>> m_plans;
-    using ScalarPlan = memory::Map<std::string, CBinaryScalarField>;
-    memory::UnorderedMap<const CClassInfo*, ScalarPlan> m_scalarPlans;
+    using RecoveryPlan = memory::Map<std::string, CBinaryRecoveredField>;
+    memory::UnorderedMap<const CClassInfo*, RecoveryPlan> m_recoveryPlans;
     std::stringbuf m_classBuffer;
     std::size_t m_classRemaining;
     detail::CLimitedOutput m_classLimit;
@@ -198,13 +199,13 @@ public:
         if (m_configuration.m_schemas == BinarySchemaSource::EMBEDDED)
             (void)registerClass(cls, c, c.m_maxDepth, recovery_ptr);
     }
-    std::optional<CBinaryScalarField> scalarField(const CClassInfo& cls, std::string_view name) const {
-        if (auto plan = m_scalarPlans.find(&cls); plan != m_scalarPlans.end()) {
+    const CBinaryRecoveredField* recoveredField(const CClassInfo& cls, std::string_view name) const {
+        if (auto plan = m_recoveryPlans.find(&cls); plan != m_recoveryPlans.end()) {
             auto i = plan->second.find(std::string(name));
             if (i != plan->second.end())
-                return i->second;
+                return &i->second;
         }
-        return std::nullopt;
+        return nullptr;
     }
     /// Cache a profile-specific native field plan only after full reconciliation.
     const memory::Vector<std::string>* readOrder(const CClassInfo& cls, const CContext& c,
@@ -235,7 +236,7 @@ public:
         flatten(id, stored, c, c.m_maxDepth);
         auto native = detail::fields(cls, c);
         memory::Vector<std::string> order;
-        ScalarPlan scalar_plan;
+        RecoveryPlan recovery_plan;
         const bool typed_recovery_bool = recovery_ptr && (writing_recovery_bool || c.acceptsDiscoveredFields());
         for (auto p_ptr : stored) {
             auto i = std::find_if(native.begin(), native.end(),
@@ -252,17 +253,36 @@ public:
                                  p_ptr->m_name);
                 if (typed_recovery_bool)
                     if (auto type_ptr = scalar_descriptor(p_ptr->m_type))
-                        scalar_plan.emplace(p_ptr->m_name, CBinaryScalarField{std::move(type_ptr), true});
+                        recovery_plan.emplace(p_ptr->m_name, CBinaryRecoveredField{{std::move(type_ptr)}, true});
             } else {
                 auto& type = i->m_pAdapter ? *i->m_pAdapter->m_pType : i->m_pProperty->type();
                 const auto native_layout = describe(type, m_configuration, c, c.m_maxDepth);
                 const bool different_bool = p_ptr->m_type != native_layout;
-                auto source_ptr = typed_recovery_bool && i->m_pProperty && !i->m_pAdapter &&
-                                  scalar_descriptor(native_layout) ? scalar_descriptor(p_ptr->m_type) : TypePtr{};
-                if (different_bool && !source_ptr)
+                CBinaryRecoveredField recovery{{}, different_bool};
+                if (typed_recovery_bool && i->m_pProperty && !i->m_pAdapter) {
+                    // A compound value is not inferred from the schema alone.
+                    // Only consumer-approved descriptors with this exact
+                    // physical layout may be tried against its bounded payload.
+                    auto alternatives = c.propertyOverrideTypes(cls, *i->m_pProperty);
+                    if (alternatives.size() > c.m_maxCollection)
+                        throw CError("property override candidate limit exceeded");
+                    for (const auto& type_ptr : alternatives) {
+                        if (!detail::value_candidate(*type_ptr, c.m_maxDepth))
+                            throw CError("property override candidate depth or value contract exceeded");
+                        if (direct_opaque_shape(p_ptr->m_type, c.m_maxDepth) &&
+                            describe(*type_ptr, m_configuration, c, c.m_maxDepth) == p_ptr->m_type)
+                            recovery.m_types.push_back(type_ptr);
+                    }
+                    if (scalar_descriptor(native_layout))
+                        if (auto source_ptr = scalar_descriptor(p_ptr->m_type))
+                            if (std::none_of(recovery.m_types.begin(), recovery.m_types.end(),
+                                             [&](const auto& prior_ptr) { return prior_ptr->equals(*source_ptr); }))
+                                recovery.m_types.push_back(std::move(source_ptr));
+                }
+                if (different_bool && recovery.m_types.empty())
                     throw CError("incompatible binary property type: " + p_ptr->m_name);
-                if (source_ptr)
-                    scalar_plan.emplace(p_ptr->m_name, CBinaryScalarField{std::move(source_ptr), different_bool});
+                if (!recovery.m_types.empty())
+                    recovery_plan.emplace(p_ptr->m_name, std::move(recovery));
             }
             order.push_back(p_ptr->m_name);
         }
@@ -271,7 +291,7 @@ public:
              !std::equal(native.begin(), native.end(), order.begin(),
                          [](auto& field, auto& n) { return field.m_name == n; })))
             throw CError("exact binary property layout mismatch");
-        m_scalarPlans.emplace(&cls, std::move(scalar_plan));
+        m_recoveryPlans.emplace(&cls, std::move(recovery_plan));
         auto [i, inserted] = m_plans.emplace(&cls, std::move(order));
         (void)inserted;
         return &i->second;

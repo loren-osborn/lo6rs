@@ -31,7 +31,7 @@ inline std::string CSession::invokeText(std::string_view n, std::istream& input)
     auto result = invoke(n, args);
     if (m.returnPassing() != Passing::VALUE)
         result =
-            m.returnType().copyReference(result, m.returnPassing() == Passing::CONST_REFERENCE);
+            m.copyReturnReference(result);
     std::ostringstream out;
     m.returnType().writeValue(out, result, f, c);
     return out.str();

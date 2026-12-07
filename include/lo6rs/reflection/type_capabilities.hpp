@@ -108,7 +108,6 @@ struct CObjectCapability {
     bool (*m_pCanFollowUnboundObject)(const CType&) noexcept = nullptr;
     const CObject* (*m_pObjectFromValue)(const CType&, const memory::any&) = nullptr;
     memory::any (*m_pObjectValue)(const CType&, const CObject*, bool) = nullptr;
-    const CObject* (*m_pObjectReferenceFromValue)(const CType&, const memory::any&, bool) = nullptr;
 };
 struct CListCapability {
     const CListBase* (*m_pTargetList)(const CType&) = nullptr;

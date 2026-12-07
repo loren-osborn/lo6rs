@@ -1,28 +1,34 @@
 /** @file
- * @brief Lossless, value-only supplemental storage for permissive scalar fields.
+ * @brief Lossless, value-only supplemental storage for permissive fields.
  */
 #pragma once
-#include <lo6rs/serialization/recovery_candidates.hpp>
-#include <lo6rs/serialization/field_selection.hpp>
+#include <lo6rs/serialization/property_overrides.hpp>
 #include <lo6rs/reflection/scalar_types.hpp>
 
 namespace lo6rs::serialization::detail {
 // Do not retry arbitrary readers after consuming bytes or run a user setter
-// speculatively. Only the native self-delimiting Text scalar grammar has this
+// speculatively. Only the native self-delimiting Text grammar has this
 // initial contract. A custom physical representation needs its own proof.
-inline bool asset_scalar_recovery(const CFormat& f, const CContext& c) {
+inline bool asset_text_recovery(const CFormat& f, const CContext& c) {
     return c.acceptsDiscoveredFields() && f.m_type == typeid(CText) &&
-        !f.m_pFieldPayloadRead && !f.m_pFieldPayloadWrite &&
-        (!c.m_pStreamTextSyntax || c.m_pStreamTextSyntax->nativeGrammar()) &&
-        (!c.m_pStreamValues || c.m_pStreamValues->preservesOpaqueValues()) && !c.m_formatState.has_value() && f.m_pCompleteGenericValue &&
-        f.m_pCandidateValueEquivalent && f.m_pReadGeneric && f.m_pWriteGeneric;
+           !f.m_pFieldPayloadRead && !f.m_pFieldPayloadWrite &&
+           (!c.m_pStreamTextSyntax || c.m_pStreamTextSyntax->nativeGrammar()) &&
+           (!c.m_pStreamValues || c.m_pStreamValues->preservesOpaqueValues()) &&
+           !c.m_formatState.has_value() && f.m_pCompleteGenericValue &&
+           f.m_pCandidateValueEquivalent && f.m_pReadGeneric && f.m_pWriteGeneric;
 }
-inline bool asset_scalar_field(const CBoundField& field, const CFormat& f, const CContext& c) {
-    if (!asset_scalar_recovery(f, c) || !field.m_pProperty || field.m_pAdapter)
-        return false;
-    const auto& type = field.type();
+inline bool asset_scalar_type(const CType& type) {
     return type.kind() == TypeKind::INTEGER || type.kind() == TypeKind::FLOATING ||
            type.nativeType() == typeid(bool) || type.nativeType() == typeid(std::string);
+}
+
+// A compound native field is probed only with explicit consumer opt-in.
+inline bool asset_override_field(const CBoundField& field, const CFormat& f, const CContext& c,
+                                 const CClassInfo& cls) {
+    if (!asset_text_recovery(f, c) || !field.m_pProperty || field.m_pAdapter)
+        return false;
+    return asset_scalar_type(field.type()) ||
+           !c.propertyOverrideTypes(cls, *field.m_pProperty).empty();
 }
 
 // The first matching alternative is the least broad of these conventional
@@ -54,5 +60,21 @@ asset_scalar_alternative(const CGenericValue& value, const CFormat& f, const CCo
     if (auto result_ptr = try_type.template operator()<bool>()) return result_ptr;
     if (auto result_ptr = try_type.template operator()<std::string>()) return result_ptr;
     return {};
+}
+/// Try explicitly registered alternatives before automatic scalar inference.
+inline std::shared_ptr<const CRuntimeValue> asset_property_alternative(
+    const CClassInfo& cls, const CProperty& property, const CGenericValue& value,
+    const CFormat& f, const CContext& c) {
+    auto candidates = c.propertyOverrideTypes(cls, property);
+    if (candidates.size() > c.m_maxCollection)
+        throw CError("property override candidate limit exceeded");
+    auto probe = value_probe_context(c);
+    for (const auto& type_ptr : candidates) {
+        if (!value_candidate(*type_ptr, c.m_maxDepth))
+            throw CError("property override candidate depth or value contract exceeded");
+        if (auto result_ptr = decode_candidate(type_ptr, value, f, probe))
+            return result_ptr;
+    }
+    return asset_scalar_type(property.type()) ? asset_scalar_alternative(value, f, c) : nullptr;
 }
 } // namespace lo6rs::serialization::detail

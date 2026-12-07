@@ -131,18 +131,6 @@ public:
         } else
             throw std::logic_error("value is not copyable");
     }
-    memory::any copyReference(const memory::any& a, bool constant_bool) const override {
-        if constexpr (memory::is_pmr_value<T>) {
-            if (constant_bool)
-                return copyValue(&memory::any_cast<std::reference_wrapper<const T>>(a).get());
-            return copyValue(&memory::any_cast<std::reference_wrapper<T>>(a).get());
-        } else if constexpr (std::is_copy_constructible_v<T>) {
-            if (constant_bool)
-                return memory::any(memory::any_cast<std::reference_wrapper<const T>>(a).get());
-            return memory::any(memory::any_cast<std::reference_wrapper<T>>(a).get());
-        } else
-            throw std::logic_error("reference is not copyable");
-    }
     memory::any copyValue(const void* p_ptr) const override {
         if constexpr (memory::is_pmr_value<T>)
             return memory::any(T(*static_cast<const T*>(p_ptr), memory::resource()));
@@ -291,9 +279,6 @@ public:
     memory::any readValue(std::istream&, const void*, const serialization::CFormat&,
                           const serialization::CContext&) const override {
         throw std::logic_error("void cannot be read");
-    }
-    memory::any copyReference(const memory::any&, bool) const override {
-        throw std::logic_error("void reference");
     }
     memory::any copyValue(const void*) const override {
         return {};

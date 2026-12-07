@@ -127,6 +127,11 @@ LO6RS_END_CLASS() LO6RS_BEGIN_CLASS_NAMED(COther, "Other", "Other") LO6RS_END_CL
         LO6RS_TEST_CHECK(
             &memory::any_cast<std::reference_wrapper<const int>>(ref.invoke(ch, {})).get() ==
             &h.m_health);
+        auto snapshot = ref.copyReturnReference(ref.invoke(ch, {}));
+        LO6RS_TEST_CHECK(memory::any_cast<int>(snapshot) == 70);
+        LO6RS_TEST_THROWS(ref.copyReturnReference(std::ref(h.m_health)));
+        LO6RS_TEST_THROWS(ref.copyReturnReference(70));
+        LO6RS_TEST_THROWS(dmg.copyReturnReference(memory::any(70)));
         LO6RS_TEST_CHECK(h.classInfo().method("const_target").returnType().pointeeConst());
         LO6RS_TEST_CHECK(memory::any_cast<const CActor*>(
                              h.classInfo().method("const_target").invoke(a, {})) == &h);
@@ -138,6 +143,12 @@ LO6RS_END_CLASS() LO6RS_BEGIN_CLASS_NAMED(COther, "Other", "Other") LO6RS_END_CL
         LO6RS_TEST_CHECK(&memory::any_cast<std::reference_wrapper<const CObject>>(
                               h.classInfo().method("root_ref").invoke(h, {}))
                               .get() == &h);
+        const auto& self = h.classInfo().method("self");
+        const auto& root = h.classInfo().method("root_ref");
+        LO6RS_TEST_CHECK(self.returnReferenceObject(self.invoke(h, {})) == &h);
+        LO6RS_TEST_CHECK(root.returnReferenceObject(root.invoke(ch, {})) == &h);
+        LO6RS_TEST_THROWS(root.returnReferenceObject(std::ref(static_cast<CObject&>(h))));
+        LO6RS_TEST_THROWS(ref.returnReferenceObject(ref.invoke(ch, {})));
         auto exact_ptr = object_type<CActor>();
         LO6RS_TEST_THROWS(exact_ptr->validate(static_cast<CActor*>(&h)));
         std::cout << "methods: PASS\n";

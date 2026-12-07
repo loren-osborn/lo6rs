@@ -29,6 +29,8 @@ class CAssetContext {
         memory::Vector<std::shared_ptr<const CUnknownPropertySet>> m_observations;
         std::size_t m_observationCost = 0;
         detail::CCatalogBindings m_catalogs;
+        using AlternateTypes = memory::Vector<std::shared_ptr<const CType>>;
+        memory::Map<const CClassInfo*, memory::Map<const CProperty*, AlternateTypes>> m_overrideTypes;
     };
     CompatibilityMode m_ceiling;
     std::size_t m_maxObservations;
@@ -50,6 +52,8 @@ class CAssetContext {
     static const CClassInfo& addClass(CState&, std::unique_ptr<CClassInfo>,
         std::function<std::unique_ptr<CObject>(const CClassInfo&)>);
     static bool visible(const CState&, const CClassInfo&);
+    static void allowOverride(CState&, const CClassInfo&, std::string_view,
+                              std::shared_ptr<const CType>);
     void requireIdle() const {
         if (m_bReading)
             throw CError("asset context has an active read");
@@ -61,7 +65,7 @@ public:
     CAssetContext(CompatibilityMode mode, CompatibilityMode ceiling,
                   std::size_t max_observations = 4096)
         : m_ceiling(ceiling), m_maxObservations(max_observations),
-          m_pState(memory::make_shared<CState>(CState{mode, {}, {}, {}, 0, {}})) {
+          m_pState(memory::make_shared<CState>(CState{mode, {}, {}, {}, 0, {}, {}})) {
         if (mode < CompatibilityMode::STRICT || mode > ceiling ||
             ceiling > CompatibilityMode::PERMISSIVE)
             throw std::invalid_argument("invalid compatibility mode or ceiling");
@@ -97,6 +101,10 @@ public:
     template <class List> std::shared_ptr<List> catalog() const {
         return m_pState->m_catalogs.find<List>();
     }
+    /// Add a trusted, value-only alternate descriptor for one property of
+    /// one class in this permissive environment. Order is significant.
+    void allowPropertyOverride(const CClassInfo&, std::string_view,
+                               std::shared_ptr<const CType>);
     /// Create a non-learning compatibility snapshot. Definitions remain shared
     /// and immutable; future observations in this bubble do not change it.
     std::shared_ptr<CAssetContext> freeze() const {

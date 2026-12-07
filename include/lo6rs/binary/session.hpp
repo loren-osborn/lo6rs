@@ -153,8 +153,8 @@ public:
                data.m_format == opaqueFormatId() && !data.m_unknownClassName &&
                data.m_bGraphIdentityContext == (m_pRecovery->m_kind == RecoveryDocumentKind::GRAPH);
     }
-    std::optional<CBinaryScalarField> scalarField(const CClassInfo& cls, std::string_view name) const override {
-        return m_classes.scalarField(cls, name);
+    const CBinaryRecoveredField* recoveredField(const CClassInfo& cls, std::string_view name) const override {
+        return m_classes.recoveredField(cls, name);
     }
     void noteTypedRecovery() override {
         if (!m_pRecovery || writingRecovery())
