@@ -11,6 +11,12 @@
 #include <lo6rs/stream/sections.hpp>
 
 namespace lo6rs::serialization {
+/// Trusted host callback providing an ordered string mapping for one operation.
+using CExternalStringDictionaryProvider =
+    std::function<std::optional<memory::Vector<std::string>>(const CContext&)>;
+/// Trusted host callback providing an ordered class mapping for one operation.
+using CExternalClassDictionaryProvider =
+    std::function<std::optional<memory::Vector<CBinaryClassLayout>>(const CContext&)>;
 /// Declarative configuration; compilation validates representation and section dependencies.
 struct CBinaryConfiguration {
     std::string m_magic = "LO6B";
@@ -33,7 +39,7 @@ struct CBinaryConfiguration {
     std::function<std::optional<CBinaryTypeLayout>(const CType&)> m_describeType;
     /// Optional fixed ordered class dictionary, selected by the host for each operation.
     /// Uses the indexed class representation (EMBEDDED) but stores evidence, not layouts.
-    std::function<std::optional<memory::Vector<CBinaryClassLayout>>(const CContext&)> m_externalClasses;
+    CExternalClassDictionaryProvider m_externalClasses;
     /// Optional global checksum of the ordered class dictionary (revision > 1).
     /// Required when its layouts are supplied externally.
     std::shared_ptr<const CStreamDigest> m_pClassDictionaryDigest;
@@ -41,7 +47,7 @@ struct CBinaryConfiguration {
     std::shared_ptr<const CStreamDigest> m_pClassDescriptionDigest;
     /// Per-operation ordered external string mapping; nullopt means unavailable.
     /// The provider is trusted host code and must supply all used entries.
-    std::function<std::optional<memory::Vector<std::string>>(const CContext&)> m_externalStrings;
+    CExternalStringDictionaryProvider m_externalStrings;
     /// Mandatory digest for external string mappings (evidence replaces the string section).
     std::shared_ptr<const CStreamDigest> m_pStringDictionaryDigest;
     /// Optional independent counted-entry representation of the embedded string table.

@@ -1570,3 +1570,15 @@ physical document bytes. No source file locator, fetching, catalog installation,
 cryptographic authentication or automatic negotiation is implied. The provider
 callbacks are not yet reflected registry bindings; the host chooses them in
 C++ configuration. Existing named external-schema policies remain distinct.
+
+A reflected Binary profile can select a host-registered external mapping with
+`dictionary.string.source` or `dictionary.class.source`. Register a
+`shared_ptr<const CExternalStringDictionaryProvider>` or
+`shared_ptr<const CExternalClassDictionaryProvider>` using `addComponent()`.
+The string provider requires `dictionary.string.digest`; the class provider
+requires `schema.digest.dictionary`. These slots select trusted callbacks, not
+filesystem paths or executable declarations. Profile preparation does not call
+providers; each document operation samples its provider once. The prepared plan
+retains the provider's shared ownership, not the registry. Missing registrations,
+wrong component families, empty callbacks and incompatible policies fail during
+preparation. Callback captures must remain valid for the plan's lifetime.

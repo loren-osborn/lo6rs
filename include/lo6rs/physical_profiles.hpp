@@ -344,7 +344,9 @@ class CPhysicalComponentRegistry {
         std::shared_ptr<const CStreamGraphEnvelopeCodec>,
         std::shared_ptr<const CStreamBinaryHeaderCodec>,
         std::shared_ptr<const CStreamSectionComponent>,
-        std::shared_ptr<const CStreamDigest>>;
+        std::shared_ptr<const CStreamDigest>,
+        std::shared_ptr<const CExternalStringDictionaryProvider>,
+        std::shared_ptr<const CExternalClassDictionaryProvider>>;
     memory::Map<std::string, Component> m_components;
 
 public:
@@ -481,6 +483,18 @@ private:
             config.m_pStringEntryComponent = resolve<CStreamStringCodec>(binding.m_component);
         else if (binding.m_slot == "dictionary.string.count")
             config.m_pStringCountComponent = resolve<CStreamIndexCodec>(binding.m_component);
+        else if (binding.m_slot == "dictionary.string.source") {
+            auto source_ptr = resolve<CExternalStringDictionaryProvider>(binding.m_component);
+            if (!*source_ptr)
+                throw CError("empty external string dictionary provider");
+            config.m_externalStrings = [source_ptr](const CContext& c) { return (*source_ptr)(c); };
+        } else if (binding.m_slot == "dictionary.class.source") {
+            auto source_ptr = resolve<CExternalClassDictionaryProvider>(binding.m_component);
+            if (!*source_ptr)
+                throw CError("empty external class dictionary provider");
+            config.m_externalClasses = [source_ptr](const CContext& c) { return (*source_ptr)(c); };
+        } else if (binding.m_slot == "dictionary.string.digest")
+            config.m_pStringDictionaryDigest = resolve<CStreamDigest>(binding.m_component);
         else if (binding.m_slot == "schema.digest.dictionary")
             config.m_pClassDictionaryDigest = resolve<CStreamDigest>(binding.m_component);
         else if (binding.m_slot == "schema.digest.class") {

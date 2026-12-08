@@ -775,6 +775,72 @@ void reflected_dictionary_encodings() {
     rejects([&] { registry.compile(profile); });
     check(graph_bytes(prepared, a) == bytes, "failed preparation changed existing dictionary plan");
 }
+void reflected_external_dictionaries() {
+    CPhysicalFixture a, b;
+    a.m_pNext = &b;
+    b.m_pNext = &a;
+    std::istringstream input(graph_bytes(default_stream_binary(), a));
+    const auto info = CCompiledBinaryFormat(CBinaryConfiguration::dictionary()).inspect(input);
+    CPhysicalComponentRegistry registry;
+    int string_calls = 0, class_calls = 0;
+    auto strings = info.m_strings;
+    auto classes = info.m_classes;
+    registry.addComponent<CExternalStringDictionaryProvider>("example.strings.v1",
+        std::make_shared<const CExternalStringDictionaryProvider>([&](const CContext&) {
+            ++string_calls;
+            return std::optional{strings};
+        }));
+    registry.addComponent<CExternalClassDictionaryProvider>("example.classes.v1",
+        std::make_shared<const CExternalClassDictionaryProvider>([&](const CContext&) {
+            ++class_calls;
+            return std::optional{classes};
+        }));
+    CPhysicalProfile profile;
+    profile.m_base = "lo6rs.binary.v1";
+    profile.m_binaryRevision = 2;
+    profile.m_bindings = {{"dictionary.string.source", "example.strings.v1"},
+                          {"dictionary.string.digest", "lo6rs.crc32-iso-hdlc.v1"},
+                          {"dictionary.class.source", "example.classes.v1"},
+                          {"schema.digest.dictionary", "lo6rs.crc32-iso-hdlc.v1"}};
+    const auto prepared = registry.compile(profile);
+    check(string_calls == 0 && class_calls == 0, "preparation invoked provider");
+    const auto bytes = graph_bytes(prepared, a);
+    check(string_calls == 1 && class_calls == 1, "provider not sampled once on write");
+    check_graph(prepared, bytes);
+    check(string_calls == 2 && class_calls == 2, "provider not sampled once on read");
+    auto direct = CBinaryConfiguration::dictionary();
+    direct.m_revision = 2;
+    direct.m_externalStrings = [strings](const CContext&) { return std::optional{strings}; };
+    direct.m_externalClasses = [classes](const CContext&) { return std::optional{classes}; };
+    direct.m_pStringDictionaryDigest = crc32_digest();
+    direct.m_pClassDictionaryDigest = crc32_digest();
+    check(bytes == graph_bytes(CCompiledDocumentFormat({direct}), a), "provider binding differs");
+    for (const auto* bootstrap_ptr :
+         {&default_stream_text(), &default_stream_binary(), &default_stream_wire()}) {
+        std::istringstream encoded(graph_bytes(*bootstrap_ptr, profile));
+        const auto restored = bootstrap_ptr->readGraphStrict(encoded);
+        const auto& loaded = dynamic_cast<const CPhysicalProfile&>(restored.root());
+        check(graph_bytes(registry.compile(loaded), a) == bytes, "provider bootstrap changed bytes");
+        rejects([&] { CPhysicalComponentRegistry{}.compile(loaded); });
+    }
+    std::reverse(strings.begin(), strings.end());
+    rejects([&] { check_graph(prepared, bytes); });
+    strings = info.m_strings;
+    profile.m_bindings[0].m_component = "example.classes.v1";
+    rejects([&] { registry.compile(profile); });
+    profile.m_bindings[0].m_component = "example.strings.v1";
+    profile.m_bindings.pop_back();
+    rejects([&] { registry.compile(profile); });
+    check_graph(prepared, bytes);
+    rejects([&] {
+        registry.addComponent<CExternalStringDictionaryProvider>("example.empty.v1",
+            std::make_shared<const CExternalStringDictionaryProvider>());
+        auto invalid = profile;
+        invalid.m_bindings = {{"dictionary.string.source", "example.empty.v1"},
+                              {"dictionary.string.digest", "lo6rs.crc32-iso-hdlc.v1"}};
+        registry.compile(invalid);
+    });
+}
 void invalid() {
     CPhysicalComponentRegistry registry;
     rejects([&] {
@@ -850,6 +916,7 @@ int main() try {
     reflected_string_profiles();
     reflected_collection_profiles();
     reflected_dictionary_encodings();
+    reflected_external_dictionaries();
     std::cout << "physical profiles PASS\n";
     return 0;
 } catch (const std::exception& error) {
