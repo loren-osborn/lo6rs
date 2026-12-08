@@ -191,4 +191,31 @@ public:
         return *m_mapping;
     }
 };
+namespace wire_detail {
+template <class Endpoint>
+CExternalStringDictionaryProvider provider(std::shared_ptr<const Endpoint> endpoint_ptr) {
+    if (!endpoint_ptr)
+        throw CError("missing Wire dictionary endpoint");
+    return [endpoint_ptr = std::move(endpoint_ptr)](const CContext&)
+               -> std::optional<memory::Vector<std::string>> {
+        if (!endpoint_ptr->ready())
+            return std::nullopt;
+        return endpoint_ptr->mapping();
+    };
+}
+} // namespace wire_detail
+/// Bind a negotiated mapping to existing external dictionary consumers.
+/// The provider retains its endpoint, returns unavailable until agreement, and
+/// supplies the immutable ordered snapshot afterward. Use synchronously; the
+/// state machine is not thread-safe. The dependent document verifies its own
+/// digest as usual, independently of the negotiation evidence.
+inline CExternalStringDictionaryProvider negotiated_string_dictionary_provider(
+    std::shared_ptr<const CWireStringDictionaryAuthority> endpoint_ptr) {
+    return wire_detail::provider(std::move(endpoint_ptr));
+}
+/// Receiver-side equivalent of the authoritative external dictionary provider.
+inline CExternalStringDictionaryProvider negotiated_string_dictionary_provider(
+    std::shared_ptr<const CWireStringDictionaryReceiver> endpoint_ptr) {
+    return wire_detail::provider(std::move(endpoint_ptr));
+}
 } // namespace lo6rs::serialization

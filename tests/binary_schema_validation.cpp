@@ -3,6 +3,7 @@
 #include <lo6rs/binary/class_dictionary_storage.hpp>
 #include <lo6rs/stream/base64.hpp>
 #include <lo6rs/stream/framed_values.hpp>
+#include <lo6rs/stream/wire_dictionary.hpp>
 
 namespace {
 void stored_class_dictionary() {
@@ -253,6 +254,60 @@ void external_class_validation() {
     LO6RS_TEST_CHECK(destination.m_embedded.m_number == 37);
     cfg.m_sections = {BinarySection::OBJECTS};
     LO6RS_TEST_THROWS(CCompiledBinaryFormat(cfg));
+}
+void negotiated_string_dictionary() {
+    CEntry a, b;
+    a.m_pNext = &b;
+    b.m_pNext = &a;
+    const auto& legacy = default_binary_format();
+    auto entries = inspect(legacy, graph_bytes(legacy, a)).m_strings;
+    std::reverse(entries.begin(), entries.end());
+    entries.emplace_back("unused negotiated string");
+    auto cfg = CBinaryConfiguration::selfDescribing();
+    cfg.m_pStringDictionaryDigest = crc32_digest();
+    cfg.m_externalStrings = [&](const CContext&) -> std::optional<memory::Vector<std::string>> {
+        return entries;
+    };
+    const auto expected = graph_bytes(CCompiledBinaryFormat(cfg), a);
+    auto stored_ptr = std::make_shared<const CStoredStringDictionaryCodec>(
+        decimal_index(), quoted_string());
+    const CWireStringDictionaryContract contract("document strings", stored_ptr, crc32_digest());
+    for (bool matching_bool : {false, true}) {
+        auto sender_ptr = std::make_shared<CWireStringDictionaryAuthority>(contract, entries);
+        auto receiver_ptr = std::make_shared<CWireStringDictionaryReceiver>(contract,
+            matching_bool ? std::optional{entries} : std::nullopt);
+        cfg.m_externalStrings = negotiated_string_dictionary_provider(sender_ptr);
+        const CCompiledBinaryFormat writer(cfg);
+        cfg.m_externalStrings = negotiated_string_dictionary_provider(receiver_ptr);
+        const CCompiledBinaryFormat reader(cfg);
+        std::ostringstream out;
+        LO6RS_TEST_THROWS(writer.writeGraph(out, a));
+        LO6RS_TEST_CHECK(out.str().empty());
+        LO6RS_TEST_THROWS(load_graph(reader, expected));
+        const auto offer = sender_ptr->offer();
+        const auto reply = receiver_ptr->answer(offer);
+        LO6RS_TEST_CHECK(reply.m_decision == (matching_bool ? WireDictionaryDecision::MATCH
+                                                            : WireDictionaryDecision::REQUEST));
+        auto transfer = sender_ptr->respond(reply);
+        if (transfer) {
+            LO6RS_TEST_THROWS(writer.writeGraph(out, a));
+            LO6RS_TEST_CHECK(out.str().empty());
+            LO6RS_TEST_THROWS(load_graph(reader, expected));
+            sender_ptr->confirm(receiver_ptr->accept(*transfer));
+        }
+        writer.writeGraph(out, a);
+        LO6RS_TEST_CHECK(out.str() == expected && out.str().find("unused negotiated string") == std::string::npos);
+        auto graph = load_graph(reader, out.str());
+        check_graph(graph, a, b);
+        LO6RS_TEST_CHECK(inspect(reader, out.str()).m_strings == entries);
+        // A prepared format owns the provider and thereby retains the completed session.
+        sender_ptr.reset();
+        receiver_ptr.reset();
+        auto retained = load_graph(reader, graph_bytes(writer, a));
+        check_graph(retained, a, b);
+    }
+    LO6RS_TEST_THROWS(negotiated_string_dictionary_provider(std::shared_ptr<const CWireStringDictionaryAuthority>{}));
+    LO6RS_TEST_THROWS(negotiated_string_dictionary_provider(std::shared_ptr<const CWireStringDictionaryReceiver>{}));
 }
 void external_string_validation() {
     CEntry a, b;
@@ -557,6 +612,7 @@ int main() try {
     per_class_validation();
     external_class_validation();
     external_string_validation();
+    negotiated_string_dictionary();
     independent_string_dictionary_encoding();
     independent_class_dictionary_encoding();
     external_indexed_class_dictionary();

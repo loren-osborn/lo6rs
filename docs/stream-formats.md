@@ -1840,3 +1840,11 @@ or explicitly retry a failed exchange; timeouts, message bytes, transport,
 authority selection across a session, replay, class/resource synchronization
 and graph transmission remain separate work. The old static Wire profile
 is unchanged.
+
+`negotiated_string_dictionary_provider()` bridges either endpoint to the
+existing external string dictionary configuration. A prepared Binary format
+retains the endpoint through the provider and receives no mapping until the
+endpoint is ready. Dependent documents continue to verify their own digest.
+The match and synchronization branches both reconstruct a cyclic graph with
+identical physical bytes to a directly supplied fixed mapping. This is a
+synchronous session contract, not a thread-safe networking transport.
