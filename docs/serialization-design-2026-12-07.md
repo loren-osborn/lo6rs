@@ -709,3 +709,33 @@ pretending to know its missing logical class layout. This does not yet use
 an unresolved layout as an inference source, relax portable runtime
 schema installation, report advisory conflicts, or permit omission of
 physical section frames. Those are separate follow-up capabilities.
+
+### On-demand portable Text declarations
+
+Independent of layout coverage, a host can select on-demand portable
+runtime declaration installation. If a layout inventory is present it must
+use supplementary coverage: the legacy exact policy prevalidates all
+entries. In the on-demand mode the native/contextual lookup and existing
+host loader have priority; only a missing named class triggers selection of
+its declaration and parent-first local ancestor closure. No unreferenced
+classes are installed. A previously installed ancestor may be reused only
+when its runtime own-property names, presentation, semantic descriptors
+and authoritative parent match. No native descriptor is replaced. The
+selected closure uses the existing class-only savepoint and enclosing asset
+transaction. The declaration inventory is still parsed under strict syntax,
+with aggregate class/property/argument bounds and unique names.
+
+Unavailable codecs, omitted local parents, unavailable authorized native
+bridges, or contexts not authorized for installation leave the class
+unresolved. The host's ordinary strict/translated policy then rejects it,
+while permissive named-class recovery may discover its native base from
+reference constraints or trusted hints and retain/infer generic values.
+Selected materializable declarations with invalid arguments, conflicting
+existing ancestors or invalid inheritance ordering are not silently
+accepted. A present native/runtime class still follows host lookup and
+supplementary layout validation rather than being replaced by file data.
+Unusable portable declarations are not yet attached to recovered instances
+for lossless metadata re-export, and we do not yet derive type candidates
+from them or from the supplementary layout inventory. Host-supplied
+candidate inference remains available and tested. Physical format,
+legacy eager defaults and host authorization remain unchanged.

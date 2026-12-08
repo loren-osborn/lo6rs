@@ -3752,3 +3752,20 @@ metadata, re-export/reload, strict rejection and host known/unknown
 allowlist rules. No full suite, external CI, or pinned generated reference
 qualification is claimed. The separate runtime declaration prelude is
 still eagerly installed.
+
+### On-demand Text portable declarations (December 8)
+
+Starting at `7439800`, test-first syntax compilation rejected missing
+policy APIs. Strict Clang 17 Debug built the schema suite and independent
+schema/envelope header probes; initial and expanded CTest runs passed
+(final 0.10 s). The fixture reads a forest with a required runtime parent
+and child and an unused unsupported codec, reuses installed definitions,
+accepts unused declarations without an asset context, reconstructs an
+actual cyclic runtime graph, rejects a conflicting existing ancestor,
+rejects a missing selected codec in translated mode, and recovers the
+unknown class with a host-supplied typed candidate in permissive mode.
+Tests verify rollback after authorization of the staged child followed by
+a malformed property value, not just a truncated prelude. The previous
+eager schema tests and supplementary layout tests pass in the same suite.
+Naming, committed API snapshot and whitespace checks pass. Full regression,
+sanitizers, external CI, pinned format and fresh Doxygen remain outstanding.

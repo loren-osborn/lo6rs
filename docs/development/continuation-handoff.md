@@ -902,3 +902,25 @@ conflict, optional framing, selective runtime declaration and inference
 policies. Strict Clang Debug schema suite including independent header
 probe passed; see verification history. No default or physical revision
 change.
+
+### On-demand portable Text schema consultation
+
+`TextRuntimeDeclarationPolicy::ON_DEMAND` through
+`withRuntimeDeclarationPolicy()` is a separate installation policy; select
+supplementary coverage first for revisions with layouts. Revisions/bytes and
+legacy eager selection unchanged. The operation-local declaration index
+checks unique names and aggregate bounds. Native/contextual classes and
+host loaders take priority; a missing name selects its parent-first local
+closure. Selected known runtime ancestors must match authoritative parent,
+own property names/order/presentation and semantic descriptor equality.
+Install through the original class-only savepoint within the outer asset
+transaction. Unavailable codecs or missing parent/authorized bridge or
+immutable/strict context leave the class unresolved for the existing host
+policy. Invalid materializable selected schema or conflicts fail. No
+native class mutation, no automatic mode change. A selected declaration
+that cannot be materialized is not yet retained as metadata on the
+recovered object; ordinary unknown observations and host candidate probes
+remain available. See verification-history for actual tests. Follow-up:
+retained/provenance-tagged metadata and safe partial-schema inference,
+advisory mismatch policy, optional tagged grammar, reflected envelope
+configuration, then remaining prepared mixed bit/byte execution and roadmap.

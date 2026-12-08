@@ -280,6 +280,152 @@ void supplementary_layout_envelope() {
     }
 }
 
+void on_demand_schema_envelope() {
+    CSchemaRegistry codecs;
+    const auto exact = CTextRuntimeSchemaEnvelope::withSelectedSchema();
+    const auto envelope = exact.withClassLayoutPolicy(TextClassLayoutPolicy::SUPPLEMENTARY)
+                              .withRuntimeDeclarationPolicy(TextRuntimeDeclarationPolicy::ON_DEMAND);
+    auto source = environment();
+    auto parent_ptr = std::make_unique<CRuntimeDefinedClass>(
+        CName{"DemandParent", "Demand Parent"}, &CBase::staticClassInfo());
+    parent_ptr->addRuntimeProperty({"score", "Score"}, integer_type<int>(0, 10));
+    const auto& parent = source.m_pAssetContext->addClass(std::move(parent_ptr), factory());
+    auto child_ptr = std::make_unique<CRuntimeDefinedClass>(
+        CName{"DemandChild", "Demand Child"}, &parent);
+    child_ptr->addRuntimeProperty({"flag", "Flag"}, boolean_type());
+    const auto& child = source.m_pAssetContext->addClass(std::move(child_ptr), factory());
+    auto first_ptr = parent.create();
+    auto second_ptr = child.create();
+    parent.property("score").set(*first_ptr, 3);
+    child.property("score").set(*second_ptr, 7);
+    child.property("flag").set(*second_ptr, true);
+    const CObject* roots[] = {first_ptr.get(), second_ptr.get()};
+    std::ostringstream forest;
+    exact.writeForest(forest, roots, codecs, source);
+    std::istringstream inspection(forest.str());
+    auto declarations = exact.readForestSchema(inspection);
+    check(declarations.m_classes.size() == 2, "missing on-demand schema fixture");
+    const auto& base = CBase::staticClassInfo();
+    const CSchemaNativeBase bases[] = {{&base, factory()}};
+    auto extra = declarations.m_classes.front();
+    extra.m_programmatic = "UnusedDemand";
+    extra.m_human = "Unused Demand";
+    extra.m_properties.front().m_type.m_kind = "unavailable.codec";
+    declarations.m_classes.push_back(extra);
+    auto replace_schema = [&](const std::string& original, const CSchemaDocument& schema,
+                              bool forest_bool) {
+        std::istringstream input(original);
+        if (forest_bool)
+            (void)exact.readForestSchema(input);
+        else
+            (void)exact.readSchema(input);
+        const auto remaining = std::string(std::istreambuf_iterator<char>(input), {});
+        std::ostringstream edited;
+        edited << original.substr(0, original.find('\n') + 1);
+        const auto encoded = default_stream_text().encodeObject(schema);
+        indented_field()->write(edited, {}, [&](std::ostream& part) { part << encoded; });
+        edited << remaining;
+        return edited.str();
+    };
+    const auto edited = replace_schema(forest.str(), declarations, true);
+    auto target = environment();
+    std::istringstream input(edited);
+    auto restored = envelope.readForest(input, codecs, bases, target);
+    check(restored.size() == 2 && target.m_pAssetContext->classes().size() == 2 &&
+              restored[1]->classInfo().parent() == &restored[0]->classInfo() &&
+              restored[1]->classInfo().property("score").get<int>(*restored[1]) == 7 &&
+              restored[1]->classInfo().property("flag").get<bool>(*restored[1]),
+          "on-demand schema failed to reuse selected runtime parent");
+    // Known definitions need not be installed again on subsequent reads.
+    std::istringstream second_input(edited);
+    auto repeated = envelope.readForest(second_input, codecs, bases, target);
+    check(&repeated[1]->classInfo() == &restored[1]->classInfo() &&
+              target.m_pAssetContext->classes().size() == 2,
+          "on-demand schema replaced known classes");
+    auto failed = environment();
+    std::istringstream truncated(edited.substr(0, edited.size() - 1));
+    rejects([&] { (void)envelope.readForest(truncated, codecs, bases, failed); });
+    check(failed.m_pAssetContext->classes().empty(), "on-demand failure published classes");
+    auto bad_payload = edited;
+    const std::string field = "\"Score\" = 7;";
+    const auto offset = bad_payload.rfind(field);
+    check(offset != std::string::npos, "missing on-demand rollback fixture");
+    bad_payload.replace(offset, field.size(), "\"Score\" = 70;");
+    bool reached_child_bool = false;
+    failed.m_allowGraphClass = [&](const CClassInfo& cls) {
+        reached_child_bool |= cls.name().m_programmatic == "DemandChild";
+        return true;
+    };
+    std::istringstream late_failure(bad_payload);
+    rejects([&] { (void)envelope.readForest(late_failure, codecs, bases, failed); });
+    check(reached_child_bool && failed.m_pAssetContext->classes().empty(),
+          "on-demand late payload failure published staged classes");
+    auto& graph_root = dynamic_cast<CBase&>(*second_ptr);
+    graph_root.m_pNext = &graph_root;
+    std::ostringstream graph_out;
+    exact.writeGraph(graph_out, graph_root, codecs, source);
+    auto graph_target = environment();
+    std::istringstream graph_input(graph_out.str());
+    auto graph = envelope.readGraph(graph_input, codecs, bases, graph_target);
+    check(dynamic_cast<CBase&>(graph.root()).m_pNext == &graph.root() &&
+              graph.root().classInfo().property("score").get<int>(graph.root()) == 7 &&
+              graph_target.m_pAssetContext->classes().size() == 2,
+          "on-demand schema lost graph identity or runtime class");
+    graph_root.m_pNext = nullptr;
+    CBase native;
+    std::ostringstream native_out;
+    exact.writeTree(native_out, native, codecs);
+    std::istringstream unused(replace_schema(native_out.str(), declarations, false));
+    check(dynamic_cast<CBase*>(envelope.readTree(unused, codecs, {}).get()),
+          "unused runtime declarations required installation");
+    std::ostringstream child_out;
+    exact.writeTree(child_out, *second_ptr, codecs, source);
+    auto conflict = environment();
+    auto conflicting_parent_ptr = std::make_unique<CRuntimeDefinedClass>(
+        CName{"DemandParent", "Demand Parent"}, &base);
+    conflicting_parent_ptr->addRuntimeProperty({"score", "Score"}, integer_type<int>(0, 20));
+    const auto& conflicting_parent = conflict.m_pAssetContext->addClass(
+        std::move(conflicting_parent_ptr), factory());
+    std::istringstream conflicting(child_out.str());
+    rejects([&] { (void)envelope.readTree(conflicting, codecs, bases, conflict); });
+    check(conflict.m_pAssetContext->classes().size() == 1 &&
+              conflict.m_pAssetContext->classes().front().get() == &conflicting_parent,
+          "on-demand schema changed incompatible authoritative parent");
+    auto unknown = declarations;
+    unknown.m_classes[1].m_properties.front().m_type.m_kind = "unavailable.codec";
+    const auto future = replace_schema(child_out.str(), unknown, false);
+    auto translated = environment();
+    std::istringstream unavailable(future);
+    rejects([&] { (void)envelope.readTree(unavailable, codecs, bases, translated); });
+    check(translated.m_pAssetContext->classes().empty(), "unavailable schema published classes");
+    auto permissive = environment(CompatibilityMode::PERMISSIVE);
+    permissive.m_unknownPropertyCandidates = [](const CUnknownPropertySet&,
+                                                 const CUnknownProperty& property,
+                                                 const CFormat&) {
+        if (property.m_name == "Score")
+            return memory::Vector<TypePtr>{integer_type<int>()};
+        if (property.m_name == "Flag")
+            return memory::Vector<TypePtr>{boolean_type()};
+        return memory::Vector<TypePtr>{};
+    };
+    permissive.m_bPromoteUnknownProperties = true;
+    std::istringstream recovery(future);
+    auto recovered_ptr = envelope.readTree(recovery, codecs, bases, permissive);
+    check(recovered_ptr->genericData() &&
+              recovered_ptr->genericData()->m_unknownClassName == "Demand Child" &&
+              recovered_ptr->genericData()->m_pUnknownDefinitions &&
+              recovered_ptr->genericData()->m_pUnknownDefinitions->find("Flag") &&
+              recovered_ptr->genericData()->m_pUnknownDefinitions->find("Flag")->m_pSuggestedType &&
+              permissive.m_pAssetContext->classes().empty(),
+          "unavailable portable descriptor did not fall back to unknown class recovery");
+    const auto fields = recovered_ptr->genericProperties();
+    auto score = std::find_if(fields.begin(), fields.end(), [](const auto& property) {
+        return property.m_key == "Score";
+    });
+    check(score != fields.end() && score->m_pPromoted && score->m_pPromoted->get<int>() == 7,
+          "unknown class property inference lost original value");
+}
+
 void selected_schema_envelope() {
     CSchemaRegistry codecs;
     const auto envelope = CTextRuntimeSchemaEnvelope::withSelectedSchema();
@@ -1102,6 +1248,7 @@ int main() try {
     type_codecs();
     native_layout_envelope();
     supplementary_layout_envelope();
+    on_demand_schema_envelope();
     selected_schema_envelope();
     envelope_document_modes();
     envelope_modes_rollback();

@@ -4,6 +4,7 @@
 #pragma once
 #include <lo6rs/configured_stream.hpp>
 #include <lo6rs/detail/text_class_layouts.hpp>
+#include <lo6rs/detail/text_runtime_declarations.hpp>
 #include <lo6rs/schema_definitions.hpp>
 #include <lo6rs/serialization/asset_context.hpp>
 #include <lo6rs/stream/indented_fields.hpp>
@@ -16,6 +17,8 @@ namespace lo6rs::serialization {
  * it does not require a complete inventory or disable host-authorized recovery.
  */
 enum class TextClassLayoutPolicy { EXACT, SUPPLEMENTARY };
+/// Portable declaration installation timing, independent of physical framing.
+enum class TextRuntimeDeclarationPolicy { EAGER, ON_DEMAND };
 /** A fixed Text bootstrap envelope for a document and its runtime declarations.
  * Native classes, schema type codecs, and authorized native bases still come
  * from the host. The envelope does not automatically install native classes,
@@ -34,6 +37,7 @@ class CTextRuntimeSchemaEnvelope {
     enum class Mode { TREE, GRAPH, FOREST, DIRECT_OBJECT };
     Revision m_revision = Revision::COUNTED;
     TextClassLayoutPolicy m_layoutPolicy = TextClassLayoutPolicy::EXACT;
+    TextRuntimeDeclarationPolicy m_declarationPolicy = TextRuntimeDeclarationPolicy::EAGER;
 
     bool supplementaryLayouts() const noexcept {
         return m_layoutPolicy == TextClassLayoutPolicy::SUPPLEMENTARY;
@@ -199,10 +203,23 @@ class CTextRuntimeSchemaEnvelope {
             auto layouts = classLayouts() ? readClassLayouts(bounded, active)
                                           : memory::Vector<CBinaryClassLayout>{};
             auto bytes = readPart(bounded, active);
-            if (!declaration.m_classes.empty())
-                schema::install_runtime_schema(declaration, active, codecs, bases);
+            std::optional<detail::CTextRuntimeDeclarations> pending;
+            if (!declaration.m_classes.empty()) {
+                if (m_declarationPolicy == TextRuntimeDeclarationPolicy::ON_DEMAND)
+                    pending.emplace(declaration, codecs, active, bases);
+                else
+                    schema::install_runtime_schema(declaration, active, codecs, bases);
+            }
             std::istringstream payload(bytes);
             auto child = active.nestedDocumentInheritingKnowledge();
+            if (pending)
+                child.m_loadGraphClass = [&, load = child.m_loadGraphClass](std::string_view name,
+                                                                           const CFormat& f) {
+                    if (load)
+                        load(name, f);
+                    if (!detail::graph_class(name, f, child))
+                        pending->tryInstall(name);
+                };
             detail::CTextClassLayouts inventory(std::move(layouts), child, layoutEvidence());
             if (classLayouts() && supplementaryLayouts()) {
                 // Preserve the host's unknown-class authorization contract. Our
@@ -280,10 +297,29 @@ public:
      */
     CTextRuntimeSchemaEnvelope withClassLayoutPolicy(TextClassLayoutPolicy policy) const {
         if (!classLayouts() || (policy != TextClassLayoutPolicy::EXACT &&
-                                policy != TextClassLayoutPolicy::SUPPLEMENTARY))
+                                policy != TextClassLayoutPolicy::SUPPLEMENTARY) ||
+            (policy == TextClassLayoutPolicy::EXACT &&
+             m_declarationPolicy == TextRuntimeDeclarationPolicy::ON_DEMAND))
             throw CError("invalid Text class layout policy");
         auto result = *this;
         result.m_layoutPolicy = policy;
+        return result;
+    }
+    /** Select eager installation (legacy) or consult the portable declarations
+     * only for missing named classes. On-demand installation requires
+     * supplementary layout coverage when a layout inventory is present.
+     * Unavailable declarations fall back to the host's reconstruction policy;
+     * invalid selected definitions and incompatible installed ancestors fail.
+     */
+    CTextRuntimeSchemaEnvelope
+    withRuntimeDeclarationPolicy(TextRuntimeDeclarationPolicy policy) const {
+        if ((policy != TextRuntimeDeclarationPolicy::EAGER &&
+             policy != TextRuntimeDeclarationPolicy::ON_DEMAND) ||
+            (policy == TextRuntimeDeclarationPolicy::ON_DEMAND && classLayouts() &&
+             !supplementaryLayouts()))
+            throw CError("invalid Text runtime declaration policy");
+        auto result = *this;
+        result.m_declarationPolicy = policy;
         return result;
     }
     /// Inspect the class layout section immediately following the mode-specific
@@ -356,9 +392,10 @@ public:
     schema::CSchemaDocument readObjectSchema(std::istream& in, const CContext& c = {}) const {
         return inspect(in, c, Mode::DIRECT_OBJECT);
     }
-    /** Read one tree and install any supplied runtime classes in the enclosing
-     * asset transaction. A nonempty schema requires host-authorized mutable
-     * translated/permissive knowledge. No automatic compatibility transition.
+    /** Read one tree and consult supplied runtime classes in the enclosing
+     * asset transaction according to the selected declaration policy. Actual
+     * installation requires host-authorized mutable translated/permissive
+     * knowledge. No automatic compatibility transition.
      */
     std::shared_ptr<CObject> readTree(std::istream& in, const schema::CSchemaRegistry& codecs,
                                       std::span<const schema::CSchemaNativeBase> bases,

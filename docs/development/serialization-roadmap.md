@@ -283,3 +283,14 @@ See [verification history](../verification-history.md) for tested scope and
 - [ ] Independent conflict reporting/translation policies, optional tagged
   metadata sections, human-editable grammar and reflected configuration.
   Do not conflate omitted evidence with missing required decoding knowledge.
+
+- [x] Opt-in on-demand portable runtime declaration selection for Text:
+  missing named class and declared local ancestors only, exact ancestor
+  reuse, unavailable prerequisites fall through to host recovery, existing
+  eager default retained. With a layout inventory requires supplementary
+  coverage. Unused unsupported declarations no longer force installation.
+- [ ] Retain original unmaterializable declaration/layout evidence for
+  historical re-export; derive safe base/type candidates from supplied
+  metadata and observed values, with explicit provenance and policies.
+  Automatic candidate inference from partial descriptions and configurable
+  advisory conflict handling remain outstanding.

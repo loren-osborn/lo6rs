@@ -2307,3 +2307,19 @@ is the unchanged default. The physical inventory and portable runtime
 schema frames are still required; the latter retains its separate eager
 installation contract. This is not an advisory mismatch or automatic
 historical translation mode.
+
+The separate `withRuntimeDeclarationPolicy(TextRuntimeDeclarationPolicy::ON_DEMAND)`
+consults portable declarations only for missing named classes after host
+lookup and any host loader. For revisions 3--6 select supplementary layout
+coverage before this policy. Existing known classes are not replaced;
+selected local ancestors may be reused after comparing their runtime
+property descriptors and parent. Unused declarations do not require
+native bridges or available codec implementations. If a selected declaration
+cannot be materialized because required knowledge or permission is missing,
+ordinary named-class recovery may still proceed under a permissive host
+policy. Invalid materializable definitions or conflicting selected
+ancestors still fail. Portable definitions are data, not instructions to
+change mode or native bindings. The entire document shares the existing
+asset transaction. This is a reader policy, not a new physical revision;
+legacy eager installation remains the default. Unusable portable metadata
+is not yet preserved alongside recovered objects on subsequent re-export.

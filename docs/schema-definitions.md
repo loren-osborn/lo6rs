@@ -312,3 +312,23 @@ selected local parent is required in the same batch. Unsupported unused
 classes do not prevent writing the selected document; unsupported selected
 classes do. Custom codec prerequisites and trusted native bases remain host
 knowledge. See [Text envelopes](stream-formats.md#text-envelope-with-portable-runtime-schema-prototype).
+
+### On-demand consultation in Text envelopes
+
+The standalone `install_runtime_schema()` function retains its strict
+whole-document installation contract. An explicitly configured Text
+runtime-schema envelope can instead select `TextRuntimeDeclarationPolicy::ON_DEMAND`
+(with `TextClassLayoutPolicy::SUPPLEMENTARY` if layouts are present). It
+indexes the bounded declaration inventory and selects a missing class's
+local ancestor closure. The installer can reuse an already authoritative
+runtime ancestor only if its parent and own property names, order,
+presentation and semantic types match. New definitions use the original
+trusted native bridge allowlist and class-only savepoint within the enclosing
+asset transaction. A missing codec key (`CSchemaRegistry::hasCodec()`),
+local ancestor or authorized native bridge leaves the name unresolved
+rather than making an unrelated schema prerequisite mandatory. The host's
+existing reconstruction policy decides whether unresolved named classes
+can be recovered. Invalid materializable declarations and conflicting
+ancestors are errors. Unused declarations need not be installed. No native
+binding or frozen context is modified, and no file data authorizes a mode
+transition.
