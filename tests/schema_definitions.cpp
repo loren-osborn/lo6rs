@@ -280,6 +280,21 @@ void supplementary_layout_envelope() {
     }
 }
 
+struct CLayoutListener : CObject {
+    unsigned m_notifications = 0;
+    void receiveEvent(const CEvent& event) override {
+        if (const auto* mismatch_ptr = dynamic_cast<const CTextClassLayoutMismatch*>(&event)) {
+            check(mismatch_ptr->m_stored.m_name == "Schema Base" &&
+                      mismatch_ptr->m_selectedProperties.front().m_name == "Native",
+                  "forwarded mismatch event lost evidence");
+            ++m_notifications;
+        }
+    }
+    LO6RS_DECLARE_CLASS(CLayoutListener, CObject);
+};
+LO6RS_BEGIN_CLASS(CLayoutListener, "Layout Listener")
+LO6RS_END_CLASS()
+
 void class_layout_mismatch_callback() {
     CSchemaRegistry codecs;
     const auto exact = CTextRuntimeSchemaEnvelope::withSelectedSchema();
@@ -300,8 +315,12 @@ void class_layout_mismatch_callback() {
     for (auto coverage : {TextClassLayoutPolicy::EXACT, TextClassLayoutPolicy::SUPPLEMENTARY}) {
         const auto envelope = exact.withClassLayoutPolicy(coverage);
         unsigned notifications = 0;
+        CLayoutListener listener;
+        CObject& recipient = listener;
         const auto callback = [&](const CTextClassLayoutMismatch& event, const CContext& active) {
+            recipient.receiveEvent(event);
             ++notifications;
+            check(listener.m_notifications == notifications, "listener missed class mismatch");
             check(&event.m_class == &cls && event.m_stored.m_name == "Schema Base" &&
                       event.m_stored.m_properties.front().m_name == "Old Native" &&
                       event.m_selectedProperties.front().m_name == "Native" &&

@@ -2380,3 +2380,10 @@ portable declarations and permissive recovery; this event does not yet
 handle unresolved names, conflicts in portable runtime declaration
 installation, or custom descriptors that cannot be described. Binary and
 Wire mismatch handling are unchanged.
+
+`CTextClassLayoutMismatch` is also a native `CEvent`. A trusted handler can
+explicitly forward that borrowed event to any `CEventListener`, including a
+CObject, with `listener.receiveEvent(event)`. The reader does not broadcast
+it to objects or subscribe listeners implicitly. The handler still owns the
+compatibility decision and access to the active transaction. Event delivery
+alone never authorizes a mismatch. The evidence lifetime is unchanged.

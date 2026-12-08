@@ -4,6 +4,7 @@
 #pragma once
 #include <lo6rs/binary/class_dictionary_storage.hpp>
 #include <lo6rs/binary/type_description.hpp>
+#include <lo6rs/event.hpp>
 #include <lo6rs/serialization/field_selection.hpp>
 #include <lo6rs/reflection/scalar_types.hpp>
 #include <algorithm>
@@ -18,12 +19,18 @@ enum class TextClassLayoutMismatchAction { RECHECK, ACCEPT, REJECT };
  * describe its current effective serialization profile, not native offsets.
  * Empty parent names denote no parent. All views expire when the callback returns.
  */
-struct CTextClassLayoutMismatch {
+struct CTextClassLayoutMismatch : CEvent {
     const CClassInfo& m_class;
     const CBinaryClassLayout& m_stored;
     std::string_view m_storedParent;
     std::string_view m_selectedParent;
     std::span<const CBinaryPropertyLayout> m_selectedProperties;
+
+    CTextClassLayoutMismatch(const CClassInfo& cls, const CBinaryClassLayout& stored,
+                             std::string_view stored_parent, std::string_view selected_parent,
+                             std::span<const CBinaryPropertyLayout> selected_properties)
+        : m_class(cls), m_stored(stored), m_storedParent(stored_parent),
+          m_selectedParent(selected_parent), m_selectedProperties(selected_properties) {}
 };
 /// Synchronous trusted handler; use the active context to stage a shim.
 using TextClassLayoutMismatchHandler = std::function<TextClassLayoutMismatchAction(

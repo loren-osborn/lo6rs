@@ -3798,3 +3798,15 @@ unrelated events, generated unknown and runtime-derived listeners, unchanged
 reflected ancestry and no implicit event serialization. A standalone event
 header consumer also compiled and ran with `-fno-rtti -fno-exceptions`.
 This is not a library-wide RTTI/exceptions-disabled qualification.
+
+### Text mismatch as a native event (December 8)
+
+Starting at `b8f276c`, schema regression compilation failed as intended when
+forwarding a layout mismatch to a CObject listener. With the mismatch now
+inheriting CEvent, the strict Clang 17 Debug schema suite (including the
+independent envelope probe) and event suite passed (2/2, 0.10 s). The real
+historical field translation test forwards the borrowed evidence through
+CObject, checks its fields and counts delivery across exact/supplementary
+reads. Existing rollback, no-op/wrong shim, bypass and repeated-class tests
+still pass. No automatic dispatch or new physical representation. The
+mismatch event is no longer an aggregate; positional construction retained.

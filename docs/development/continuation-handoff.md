@@ -957,3 +957,9 @@ Synchronous borrowed event; applications choose routing/type discrimination.
 Native ABI changes, rebuild consumers. Keep existing trusted serialization
 callback decisions separate from generic notification. See verification
 history for focused test scope.
+
+The existing `CTextClassLayoutMismatch` now derives from `CEvent`, so a
+trusted mismatch callback may forward it to CObject listeners explicitly.
+No automatic dispatch or changes to RECHECK/ACCEPT/REJECT, transactions,
+physical bytes or permissions. The event retains its borrowed evidence and
+positional construction but is no longer a C++ aggregate.
