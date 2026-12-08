@@ -4,6 +4,8 @@
 #include <lo6rs/stream/base64.hpp>
 #include <lo6rs/stream/framed_values.hpp>
 #include <lo6rs/stream/wire_dictionary.hpp>
+#include <lo6rs/stream/wire_graph.hpp>
+#include <lo6rs/stream/wire_capture.hpp>
 
 namespace {
 void stored_class_dictionary() {
@@ -309,6 +311,102 @@ void negotiated_string_dictionary() {
     LO6RS_TEST_THROWS(negotiated_string_dictionary_provider(std::shared_ptr<const CWireStringDictionaryAuthority>{}));
     LO6RS_TEST_THROWS(negotiated_string_dictionary_provider(std::shared_ptr<const CWireStringDictionaryReceiver>{}));
 }
+void negotiated_graph_channel() {
+    CEntry a, b;
+    a.m_pNext = &b;
+    b.m_pNext = &a;
+    b.m_number = 19;
+    const auto& legacy = default_binary_format();
+    const auto info = inspect(legacy, graph_bytes(legacy, a));
+    auto entries = info.m_strings;
+    std::reverse(entries.begin(), entries.end());
+    auto layouts = info.m_classes;
+    layouts.insert(layouts.begin(), {"Unused", std::nullopt, {}});
+    for (std::size_t i = 1; i < layouts.size(); ++i)
+        if (layouts[i].m_parent) ++*layouts[i].m_parent;
+    auto cfg = CBinaryConfiguration::selfDescribing();
+    cfg.m_pStringDictionaryDigest = crc32_digest();
+    const CWireStringDictionaryContract strings("strings", std::make_shared<const CStoredStringDictionaryCodec>(decimal_index(), quoted_string()), crc32_digest());
+    const CWireClassDictionaryContract classes("classes", std::make_shared<const CStoredClassDictionaryCodec>(decimal_index(), quoted_string()), crc32_digest());
+    auto direct = cfg;
+    direct.m_externalStrings = [entries](const CContext&) { return std::optional(entries); };
+    direct.m_externalClasses = [layouts](const CContext&) { return std::optional(layouts); };
+    const auto expected = graph_bytes(CCompiledBinaryFormat(direct), a);
+    const CWireMessageCodec messages;
+    const CWireCaptureCodec capture;
+    for (bool match_strings : {false, true}) for (bool match_classes : {false, true}) {
+        auto subjects = [&] {
+            return CWireNegotiationReceiver::Subjects{
+                std::make_shared<CWireStringDictionaryReceiver>(strings, match_strings ? std::optional(entries) : std::nullopt),
+                std::make_shared<CWireClassDictionaryReceiver>(classes, match_classes ? std::optional(layouts) : std::nullopt)};
+        };
+        auto sender_ptr = std::make_shared<CWireNegotiationAuthority>(CWireNegotiationAuthority::Subjects{
+            std::make_shared<CWireStringDictionaryAuthority>(strings, entries),
+            std::make_shared<CWireClassDictionaryAuthority>(classes, layouts)});
+        auto reader_ptr = std::make_shared<CWireNegotiationReceiver>(subjects());
+        const CWireGraphWriter writer(sender_ptr, cfg, "strings", "classes");
+        const CWireGraphReader reader(reader_ptr, cfg, "strings", "classes");
+        LO6RS_TEST_THROWS(CWireGraphWriter(sender_ptr, direct, "strings", "classes"));
+        LO6RS_TEST_THROWS(CWireGraphReader(reader_ptr, cfg, "classes", "strings"));
+        std::ostringstream out;
+        LO6RS_TEST_THROWS(writer.write(out, a));
+        LO6RS_TEST_CHECK(out.str().empty());
+        std::istringstream unavailable("not read");
+        LO6RS_TEST_THROWS(reader.read(unavailable));
+        LO6RS_TEST_CHECK(unavailable.tellg() == std::streampos(0));
+        CWireNegotiationCapture trace;
+        auto exchange = [&](const CWireDictionaryMessage& message) {
+            auto bytes = messages.encode(message);
+            auto decoded = messages.decode(bytes);
+            trace.push_back(decoded);
+            return decoded;
+        };
+        while (!sender_ptr->ready()) {
+            auto offer = exchange(sender_ptr->offer());
+            auto reply = exchange(reader_ptr->receive(offer));
+            if (auto transfer = sender_ptr->receive(reply)) {
+                auto confirmation = exchange(reader_ptr->receive(exchange(*transfer)));
+                LO6RS_TEST_THROWS(writer.write(out, a));
+                LO6RS_TEST_CHECK(out.str().empty());
+                LO6RS_TEST_CHECK(!sender_ptr->receive(confirmation));
+            }
+        }
+        writer.write(out, a);
+        const auto frame = out.str();
+        LO6RS_TEST_CHECK(frame.substr(0, 4) == "LWG1" && frame.substr(8) == expected);
+        writer.write(out, a);
+        CNonseekable buffer(out.str() + "!");
+        std::istream input(&buffer);
+        auto graph = reader.read(input);
+        check_graph(graph, a, b);
+        graph = reader.read(input);
+        check_graph(graph, a, b);
+        LO6RS_TEST_CHECK(input.get() == '!');
+        const auto saved = capture.encode(trace);
+        const auto replay_ptr = replay_wire_receiver(capture.decode(saved), subjects());
+        const CWireGraphReader replay(replay_ptr, cfg, "strings", "classes");
+        std::istringstream recorded(frame);
+        graph = replay.read(recorded);
+        check_graph(graph, a, b);
+        CContext limits;
+        limits.m_maxGraphBytes = frame.size() - 1;
+        std::ostringstream limited_out;
+        LO6RS_TEST_THROWS(writer.write(limited_out, a, limits));
+        LO6RS_TEST_CHECK(limited_out.str().empty());
+        std::istringstream limited_in(frame);
+        LO6RS_TEST_THROWS(reader.read(limited_in, limits));
+        for (std::size_t n : {std::size_t(0), std::size_t(7), frame.size() - 1}) {
+            std::istringstream truncated(frame.substr(0, n));
+            LO6RS_TEST_THROWS(reader.read(truncated));
+        }
+        std::ostringstream trailing;
+        lo6rs::serialization::detail::literal(trailing, "LWG1");
+        network_index32()->write(trailing, expected.size() + 1);
+        lo6rs::serialization::detail::literal(trailing, expected + "!");
+        std::istringstream extra(trailing.str());
+        LO6RS_TEST_THROWS(reader.read(extra));
+    }
+}
 void external_string_validation() {
     CEntry a, b;
     a.m_pNext = &b;
@@ -613,6 +711,7 @@ int main() try {
     external_class_validation();
     external_string_validation();
     negotiated_string_dictionary();
+    negotiated_graph_channel();
     independent_string_dictionary_encoding();
     independent_class_dictionary_encoding();
     external_indexed_class_dictionary();
