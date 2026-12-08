@@ -87,11 +87,13 @@ public:
         detail::literal(out, encode(message));
     }
     /// Consume one frame, without seeking or reading the next frame.
-    CWireDictionaryMessage read(std::istream& in) const {
-        if (m_maxFrame < HEADER_BYTES || detail::sized_string_read(in, 4, 4, std::string{}) != "LWN1")
+    /// A known enclosing extent may further cap the frame before allocation.
+    CWireDictionaryMessage read(std::istream& in, std::size_t available = SIZE_MAX) const {
+        const auto max_frame = std::min(m_maxFrame, available);
+        if (max_frame < HEADER_BYTES || detail::sized_string_read(in, 4, 4, std::string{}) != "LWN1")
             throw CError("invalid Wire message header");
         auto size = network_index32()->read(in);
-        if (!size || size > m_maxFrame - HEADER_BYTES)
+        if (!size || size > max_frame - HEADER_BYTES)
             throw CError("Wire message frame limit exceeded");
         detail::CLimitedInput limited(in.rdbuf(), size);
         std::istream body(&limited);
@@ -121,7 +123,7 @@ public:
         if (bytes.size() > m_maxFrame)
             throw CError("Wire message frame limit exceeded");
         std::istringstream in{std::string(bytes)};
-        auto result = read(in);
+        auto result = read(in, bytes.size());
         binary_detail::require_end(in);
         return result;
     }

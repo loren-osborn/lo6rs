@@ -50,6 +50,9 @@ void framing() {
     bad = offer;
     ++bad[7];
     rejects([&] { (void)codec.decode(bad + "!"); });
+    std::istringstream oversized(offer);
+    rejects([&] { (void)codec.read(oversized, offer.size() - 1); });
+    check(oversized.tellg() == std::streampos(8), "enclosing frame budget read payload");
     rejects([&] { (void)codec.encode(CWireDictionaryToken{"", token.m_evidence}); });
     rejects([&] { (void)codec.encode(CWireDictionaryReply{token, static_cast<WireDictionaryDecision>(99)}); });
     CContext limits;
