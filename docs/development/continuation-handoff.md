@@ -360,3 +360,50 @@ are 65–75% for static configuration and about half for the complete subsystem,
 with substantial Wire and multi-destination work remaining. Update the roadmap,
 verification log and a concise external handoff. Preserve owner commits and
 run pinned formatting/Doxygen before external CI submission.
+
+## Schema validation in actual Binary documents
+
+Starting from `485c6e4`, five small implementation commits:
+`9237219` (embedded ordered class-dictionary digest), `1dc6b28` (embedded
+per-class ancestry digests), `3c35395` (external per-class evidence table
+and selected native-layout verification), `43756cd` (reflected digest
+bindings and optional sectioned packed/external base), `6484455` (external
+resource mapping digest section and custom section knowledge contracts).
+Read the updated design and stream-format guide for exact scope and wire
+representation. Both class digest policies require revision > 1 and sectioned
+Binary. Flags 26 and 27 select global and individual class evidence; digest
+records are independent fixed32-length algorithm and digest byte strings.
+Global class digest is embedded-only; external per-class evidence provides
+no layouts. Inspection exposes verified embedded records separately from
+unverified external records. The reader checks the context-selected layout
+before each body; unused external evidence need not be resolved. Dynamic type
+vocabularies and native code are excluded. `schema.digest.dictionary` and
+`schema.digest.class` are reflected Binary bindings; the additional
+`lo6rs.external.v1` base has sectioned packed values, revision 2, and adds a
+classes evidence section when the class digest is bound. No old schema or
+default changed. Registry resolves a trusted digest, not executable code from
+an algorithm name in the input.
+
+`binary/resource_mapping_validation.hpp` offers an evidence-only extra section
+with an explicitly configured catalog identity and trusted per-operation
+candidate provider. It verifies a canonical ordered mapping before objects
+and also during inspection. It does not install catalogs or resolve resource
+indices; the application must ensure that the mapping verified is the mapping
+actually used. `CStreamSectionComponent::readerKnowledge()` is an optional
+semantic contract distinct from physical section scheduling. Knowledge closure
+remains abstract (not actual read provenance). Custom section dependencies
+must still be declared explicitly in their section specification.
+
+Next: generalize dictionary provision independently of physical placement.
+Start with a bounded externally supplied string dictionary or ordered class
+schema candidate (explicitly selected, verified before use, independent
+session state, legacy bytes unchanged). Then support internal/external
+source strategies, actual scoped validation outcomes and dynamic vocabulary
+fingerprints. Implement real resource index mappings and contextual schema
+reconstruction, independent buffers/files and nested sessions. Do not delay
+integrated Text/Binary acceptance or negotiated Wire indefinitely to add
+unneeded primitive codecs. Remaining bitwise document transport and broader
+reflected coverage are still outstanding. No JIT/code generation. See
+verification history and roadmap for qualification limits. Maintain multiple
+small green commits per prompt when possible; package a verified bundle and
+concise handoff. Pinned formatting and API reference generation still needed.

@@ -61,7 +61,17 @@ historical compatibility. Update this checklist at each bounded checkpoint.
   algorithm mismatch and content mismatch distinguished.
 - [x] Canonical v1 fingerprint inputs for ordered class dictionaries,
   individual class descriptions with ancestry, and indexed resource mappings.
-  This is not yet a checksum-bearing document or Wire protocol.
+- [x] Opt-in actual embedded global class-dictionary and independent per-class
+  ancestry digest verification; verified inspection metadata, unchanged legacy bytes.
+- [x] Evidence-only external per-class table with context-selected candidate
+  checks before object-body decoding, including embedded objects; inspection
+  explicitly reports unverified evidence rather than supplying a schema.
+- [x] Reflected digest bindings, CRC32 registry identity and optional sectioned
+  external-schema base; strict bootstrap round trips for digest policies.
+- [x] External ordered resource-mapping digest section and initial custom
+  section knowledge contracts, with missing/mismatched candidate rejection.
+  The mapping provider is application-owned; actual resource index encoding
+  and catalog installation are outstanding.
 
 ## Outstanding implementation and integration
 
@@ -80,11 +90,15 @@ historical compatibility. Update this checklist at each bounded checkpoint.
 - [ ] Extend the initial knowledge model to actual read events, external versus
   internal source selection, explicit derivation/provenance, validation status,
   alternative providers, concrete class/catalog identities, and minimal external
-  prerequisite reporting. Add Text/Wire and application-owned component contracts.
-- [ ] **Next:** Integrate explicit schema-validation policies into an actual
-  versioned Binary document layout, beginning with global class-dictionary
-  validation, then per-class evidence and resource mappings; include missing,
-  matching, and mismatching candidates and preserve legacy wire bytes.
+  prerequisite reporting. Extend beyond initial application-owned section
+  contracts to other component families and Text/Wire.
+- [ ] Global external class-dictionary evidence and independently selectable
+  validation of dynamic-property type dictionaries; actual read-time evidence
+  and contextual provenance.
+- [ ] **Next:** Separate logical dictionary provision from physical destinations:
+  externally supplied class/string dictionaries and ordered resource mappings,
+  explicit source selection and validation before use, independent dictionaries
+  and independently configurable encodings. Preserve existing defaults.
 - [ ] Independently configurable dictionary encodings, ordered property layouts,
   external/assumed/embedded schema provision and context-aware unknown-class
   reconstruction. Dynamic-property type dictionaries need their own fingerprint

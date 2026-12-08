@@ -153,8 +153,11 @@ schema comparisons validate only the version token. The analysis follows real
 section dependencies and the reconstruction barrier after all sections; it
 assumes an already selected physical format and access to its document bytes.
 Exact means the stated serialized layout is available, not that a compatible
-native class or the original source value is guaranteed. Custom section content
-is opaque; the existing section specification only declares state dependencies.
+native class or the original source value is guaranteed. Custom sections may now supply a separate semantic knowledge contract via
+`CStreamSectionComponent::readerKnowledge()`. Without that contract they remain
+opaque. Actual scheduling still uses the section specification: consumers must
+explicitly declare physical section dependencies when semantic facts depend on
+other sections. The knowledge closure does not rearrange execution.
 Legacy Text and Wire plans explicitly report that analysis is unsupported.
 
 `stream/checksums.hpp` defines a trusted immutable digest interface; the
@@ -172,7 +175,32 @@ absent and present-empty slots have distinct one-byte presence markers. These
 inputs are bounded and are deliberately not a document grammar or a complete
 schema fingerprint covering all possible context: separate dynamic type
 dictionaries, native behavior, resource contents, and any additional mappings
-are outside their scope. No checksum metadata is added to existing streams.
+are outside their scope. Existing revision-1 bytes remain unchanged.
+
+Opt-in sectioned Binary revisions greater than 1 now support global embedded
+class-dictionary and per-class ancestry digests, separately or together.
+The explicit algorithm identifier and digest bytes have a small independent
+bootstrap framing; profile selection fixes their scope and algorithm before
+read. Embedded evidence is checked during inspection and before native
+reconstruction. External and versioned-external profiles may instead include
+a class evidence table (names and per-class digests, not layouts). Inspection
+reports these as unverified; the reader checks its context-selected layout
+before consuming each object body, including embedded statically typed
+objects. This validates the stated layout only, not native behavior or the
+separate dynamic type vocabulary. No global external class dictionary digest
+policy is implemented yet. Reflected profile bindings select trusted digest
+components; `lo6rs.external.v1` is an additional opt-in sectioned packed base,
+not a replacement for any default.
+
+An external resource-mapping digest section accepts an application provider
+for the agreed catalog identity and ordered slots. It requires an available
+candidate and verifies it before object reconstruction; custom-section
+inspection currently also requires the candidate. Its semantic knowledge
+contract requires an exact resource mapping and reports verification evidence
+without supplying the mapping. This is not an index codec, resource provider,
+or a catalog installer. The application must keep the verified candidate
+consistent with the mapping used by its index interpretation. Actual read-time
+knowledge accumulation and provenance remain future work.
 
 ## Default formats and negotiated Wire protocol
 

@@ -3272,3 +3272,31 @@ knowledge analysis, actual checksum metadata, canonical dynamic type mapping,
 read-event provenance, minimum external prerequisite analysis and live Wire
 negotiation remain outstanding. Pinned formatting, fresh Doxygen, wider
 regression inventory and full external CI are unverified.
+
+### Binary schema and resource mapping verification (2026-12-07)
+
+Starting from `485c6e4`, five independently tested implementation commits:
+`9237219` global embedded dictionary evidence; `1dc6b28` individual embedded
+class evidence; `3c35395` external class candidate validation; `43756cd`
+reflected digest bindings and sectioned external base; `6484455` external
+ordered resource mapping section and custom section knowledge contracts.
+The first three and fifth were driven by failing syntax compilation; the
+reflected binding test compiled and failed at runtime on the unsupported
+binding before implementation. Strict Clang standalone tests passed at each
+implementation checkpoint before committing. The final strict Clang 17
+Debug CMake build and CTest passed 6/6 (0.07 s total): schema validation,
+resource mapping validation, reader knowledge, checksum, schema fingerprints,
+and complete physical profiles. Independent header probes passed, including
+new headers and targeted unchanged reflection-separation guards. Direct
+strict GCC 14.2 and Clang ASan/UBSan at `-O0` passed both new validation
+executables (schema validation through the external-class checkpoint and
+resource mapping after its implementation). GCC/sanitizer builds of the
+expanded physical-profile executable were not rerun this turn. Both
+committed reference snapshot checks passed; fresh generation was not run.
+Tests exercise revision and algorithm mismatch, corrupt/absent evidence,
+embedded versus external layout knowledge, class ordering, direct-object
+rollback, reflected bootstrap round trips, and ordered resource mapping
+candidate mismatch/missing data. Resource evidence is not yet integrated
+with an actual index codec. Existing defaults remain unchanged. Pinned
+formatting, fresh Doxygen, full regression inventory and external compiler/SDK
+CI remain unverified.
