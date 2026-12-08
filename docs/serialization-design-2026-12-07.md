@@ -559,3 +559,21 @@ revision 2 with two consecutive indented enclosures (runtime schema and
 tree). A successful length-changing scalar edit needs no count correction;
 out-of-range and malformed edits roll back contextual schema installation.
 Revision 1 remains the default. No full native schema or graph support.
+
+
+### Text graph and selected class shape checkpoint
+
+Explicit graph modes now accompany the counted and indented runtime-schema
+prototypes. Revision 3 adds a third indented class-layout section, composed
+from decimal count and quoted string components. The ordinary object traversal
+observes encountered class bodies, including embedded values; the stored
+inventory contains their parent-first ancestry and ordered selected fields.
+The reader verifies the supplied layout against the already selected native or
+transactionally installed runtime class, and requires coverage for each decoded
+object. Exact shape comparison is possible because the section supplies the
+actual shapes, rather than only identifying them through a checksum. It does
+not install native bindings or choose a translation. The shared type-shape
+vocabulary is narrower than a full semantic CType declaration; unsupported
+shapes are rejected and omitted constraints/dynamic/catalog information are
+not verified. The class metadata remains counted, rather than the final
+merge-friendly editing grammar. Preserve these distinctions in future work.

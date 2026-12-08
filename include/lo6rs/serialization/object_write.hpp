@@ -17,6 +17,8 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
         throw CError("object depth limit exceeded");
     if (!c.classVisible(o.classInfo()))
         throw CError("object class is not available in this asset context");
+    if (c.m_observeObjectLayout)
+        c.m_observeObjectLayout(o, c);
     auto fields = detail::fields(o.classInfo(), c);
     detail::CTranslationSources translated;
     for (auto& field : fields)

@@ -37,6 +37,8 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
         (c.m_pAssetContext && o.genericData() && o.genericData()->m_unknownClassName &&
          !c.acceptsDiscoveredFields()))
         throw CError("object class is not available in this asset context");
+    if (c.m_observeObjectLayout)
+        c.m_observeObjectLayout(o, c);
     auto fields = detail::fields(o.classInfo(), c);
     auto* binary_ptr = f.m_type == typeid(CBinary) ? c.m_pBinaryDocument : nullptr;
     const auto* binary_order_ptr = binary_ptr ? binary_ptr->readOrder(o.classInfo(), c) : nullptr;

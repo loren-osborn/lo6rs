@@ -3,6 +3,7 @@
  */
 #pragma once
 #include <lo6rs/configured_stream.hpp>
+#include <lo6rs/detail/text_class_layouts.hpp>
 #include <lo6rs/schema_definitions.hpp>
 #include <lo6rs/serialization/asset_context.hpp>
 #include <lo6rs/stream/indented_fields.hpp>
@@ -16,16 +17,21 @@ namespace lo6rs::serialization {
  * change the selected physical plan, or claim to describe every native type.
  * Revision 1 uses decimal byte extents; the opt-in revision 2 uses line
  * indentation and explicit dedented terminators, permitting edits without
- * recalculating byte extents. Both permit concatenation.
+ * recalculating byte extents. Revision 3 additionally supplies and validates
+ * selected class layouts. All revisions permit concatenation.
  */
 class CTextRuntimeSchemaEnvelope {
     bool m_bIndented = false;
+    bool m_bClassLayouts = false;
 
-    explicit CTextRuntimeSchemaEnvelope(bool b_indented) : m_bIndented(b_indented) {}
+    explicit CTextRuntimeSchemaEnvelope(bool b_indented, bool class_layouts_bool = false)
+        : m_bIndented(b_indented), m_bClassLayouts(class_layouts_bool) {}
 
     enum class Mode { TREE, GRAPH };
 
     std::string_view magic(Mode mode) const noexcept {
+        if (m_bClassLayouts)
+            return mode == Mode::GRAPH ? "LO6T-RUNTIME-GRAPH-3\n" : "LO6T-RUNTIME-3\n";
         if (mode == Mode::GRAPH)
             return m_bIndented ? "LO6T-RUNTIME-GRAPH-2\n" : "LO6T-RUNTIME-GRAPH-1\n";
         return m_bIndented ? "LO6T-RUNTIME-2\n" : "LO6T-RUNTIME-1\n";
@@ -71,7 +77,7 @@ class CTextRuntimeSchemaEnvelope {
                        const CContext& options, Mode mode, Write write) const {
         if (!out)
             throw CError("invalid Text runtime schema output");
-        const auto child = options.nestedDocumentInheritingKnowledge();
+        auto child = options.nestedDocumentInheritingKnowledge();
         if (options.m_pAssetContext &&
             !std::ranges::equal(options.contextualClasses(), options.m_pAssetContext->classes()))
             throw CError("Text runtime schema requires published source definitions");
@@ -80,6 +86,11 @@ class CTextRuntimeSchemaEnvelope {
                                 : schema::CSchemaDocument{};
         const auto declaration = default_stream_text().encodeObject(
             declarations, options.nestedDocumentIsolated());
+        detail::CTextClassLayouts layouts(child);
+        if (m_bClassLayouts)
+            child.m_observeObjectLayout = [&](const CObject& object, const CContext& c) {
+                layouts.capture(object, c);
+            };
         auto body = stream_detail::stage_payload(options, [&](std::ostream& payload) {
             write(payload, child);
         });
@@ -88,6 +99,10 @@ class CTextRuntimeSchemaEnvelope {
             writePart(staged, options, declaration);
             if (!m_bIndented)
                 detail::put(staged, '\n');
+            if (m_bClassLayouts) {
+                const CStoredClassDictionaryCodec codec(decimal_index(), quoted_string());
+                writePart(staged, options, codec.encode(layouts.entries(), options));
+            }
             writePart(staged, options, body);
         });
         detail::literal(out, document);
@@ -103,6 +118,13 @@ class CTextRuntimeSchemaEnvelope {
             throw CError("invalid Text runtime schema separator");
         return result;
     }
+    static void requirePayloadEnd(std::istream& payload) {
+        // Reject trailing non-whitespace within this frame, not the following envelope.
+        while (detail::merge_space(payload.rdbuf()->sgetc()))
+            payload.rdbuf()->sbumpc();
+        if (!payload || payload.rdbuf()->sgetc() != EOF)
+            throw CError("Text runtime schema payload extent mismatch");
+    }
     template <class Read>
     auto readDocument(std::istream& in, const schema::CSchemaRegistry& codecs,
                       std::span<const schema::CSchemaNativeBase> bases,
@@ -111,17 +133,30 @@ class CTextRuntimeSchemaEnvelope {
             throw CError("invalid Text runtime schema input");
         return read_asset_document(in, options, [&](std::istream& bounded, const CContext& active) {
             auto declaration = inspect(bounded, active, mode);
+            auto layouts = m_bClassLayouts ? readClassLayouts(bounded, active)
+                                           : memory::Vector<CBinaryClassLayout>{};
             auto bytes = readPart(bounded, active);
             if (!declaration.m_classes.empty())
                 schema::install_runtime_schema(declaration, active, codecs, bases);
             std::istringstream payload(bytes);
-            auto result = read(payload, active.nestedDocumentInheritingKnowledge());
-            // The native Text document finishes with whitespace; reject any other
-            // trailing content within the frame, not the following envelope.
-            while (detail::merge_space(payload.rdbuf()->sgetc()))
-                payload.rdbuf()->sbumpc();
-            if (!payload || payload.rdbuf()->sgetc() != EOF)
-                throw CError("Text runtime schema payload extent mismatch");
+            auto child = active.nestedDocumentInheritingKnowledge();
+            detail::CTextClassLayouts inventory(std::move(layouts), child);
+            if (m_bClassLayouts) {
+                inventory.verifyAll(child);
+                child.m_allowGraphClass = [&, allow = child.m_allowGraphClass](const CClassInfo& cls) {
+                    inventory.verify(cls, child);
+                    return !allow || allow(cls);
+                };
+                child.m_allowUnknownGraphClass = [](std::string_view, const CClassInfo&) {
+                    return false;
+                };
+                // Graph embedded objects do not pass through node authorization.
+                child.m_observeObjectLayout = [&](const CObject& object, const CContext& c) {
+                    inventory.verify(object.classInfo(), c);
+                };
+            }
+            auto result = read(payload, child);
+            requirePayloadEnd(payload);
             return result;
         });
     }
@@ -132,6 +167,22 @@ public:
     /// Explicitly select revision 2 with editable, indented schema and payload sections.
     static CTextRuntimeSchemaEnvelope mergeFriendly() {
         return CTextRuntimeSchemaEnvelope(true);
+    }
+    /// Select revision 3: indented declarations, selected class layouts, and payload.
+    /// Supplied shapes must match the host-selected native/runtime layouts exactly.
+    static CTextRuntimeSchemaEnvelope withClassLayouts() {
+        return CTextRuntimeSchemaEnvelope(true, true);
+    }
+    /// Inspect the class layout section immediately following readSchema() or
+    /// readGraphSchema(). No class is installed or native binding selected.
+    memory::Vector<CBinaryClassLayout> readClassLayouts(std::istream& in,
+                                                         const CContext& c = {}) const {
+        if (!m_bClassLayouts || !in)
+            throw CError("Text class layout section not selected or invalid input");
+        detail::CLimitedInput limited(in.rdbuf(), c.m_maxGraphBytes);
+        std::istream bounded(&limited);
+        auto bytes = readPart(bounded, c);
+        return CStoredClassDictionaryCodec(decimal_index(), quoted_string()).decode(bytes, c);
     }
     /// Stage a complete tree and the source environment's portable runtime declarations.
     /// A source without an asset environment supplies an empty runtime schema.

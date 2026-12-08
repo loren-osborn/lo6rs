@@ -3596,3 +3596,20 @@ truncation and malformed payloads, and verify context rollback. A standalone
 link attempt without the application allocator/metadata providers failed;
 the normal CMake provider linkage passed. No external qualification, fresh
 Doxygen, pinned formatting, full suite or other compiler run claimed.
+
+
+## Selected Text class layout evidence (2026-12-07)
+
+Starting at `39b581e`, new tests first failed to compile because revision 3
+and the layout inspection API were absent. Strict Clang 17 Debug CMake builds
+and the independent double-include header probe passed. Schema definitions
+and graph CTest suites passed (0.07 seconds total). Actual native trees and
+graphs include an embedded object and parent-first native layouts. Tests reject
+changed type signedness, reordered fields, missing embedded class layout,
+wrong envelope revision, host-disallowed class, truncated document and small
+write budget. A cyclic runtime graph proves transactional installation with
+native base shape validation; changing a base field name rejects and rolls
+back its runtime declaration. An initial build encountered a Clang lexer crash
+while a fixture was being edited; a stable-source rerun passed without warning
+suppression or compiler flags changing. No external qualification, pinned
+formatting, fresh Doxygen, full suite or other compiler run claimed here.

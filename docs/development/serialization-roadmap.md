@@ -216,3 +216,17 @@ for the variable-integer checkpoint. Subsequent header edits need regeneration;
 full matrix qualification after `7d9ebdc` remains unconfirmed.
 See [verification history](../verification-history.md) for tested scope and
 [continuation handoff](continuation-handoff.md) for the next bounded task.
+
+
+### Selected Text schema follow-up
+
+- [x] Explicit runtime-schema Text graph modes (counted and indented), cyclic
+  runtime-class reconstruction and transactional declaration rollback.
+- [x] Opt-in revision 3 parent-first native/runtime selected class shape
+  inventory, embedded object coverage and exact host layout comparison.
+- [ ] Complete semantic/native Text descriptions beyond the existing shape
+  vocabulary, including full constraints, enum spelling, dynamic vocabulary
+  and contextual resource knowledge; direct-object and forest modes, final
+  editable class metadata grammar and qualification. No implicit default change.
+- [ ] Prepared reflected mixed bit/byte document transport and additional
+  floating-point components; other Wire and historical acceptance items above.

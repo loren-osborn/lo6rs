@@ -1919,6 +1919,35 @@ as reconstruction and exact payload validation. The graph must be returned as
 an owning `CObjectGraph`. Native classes and their layouts still come from
 host knowledge in these two revisions.
 
+`CTextRuntimeSchemaEnvelope::withClassLayouts()` explicitly selects revision 3
+(`LO6T-RUNTIME-3\n` for trees and `LO6T-RUNTIME-GRAPH-3\n` for graphs).
+The three indented sections are portable runtime declarations, selected class
+layouts, and the ordinary Text payload. The class section uses the existing
+`CStoredClassDictionaryCodec` with decimal count and quoted-string components;
+its contents are textual counted metadata, not a new reflected class factory
+or final merge-friendly schema grammar. Inspect the runtime declarations with
+`readSchema()` or `readGraphSchema()`, then call `readClassLayouts()` on the
+same stream. These inspection calls do not install definitions. The full reader
+bounds the complete envelope, stages runtime installation, then verifies every
+supplied class entry before native payload reconstruction. All object bodies
+(including embedded graph values) must be covered by a matching layout. The
+existing host class allowlist remains in effect. Unresolved classes are not
+admitted by revision 3; older revisions retain their existing policies.
+
+The writer observes actual object bodies during the ordinary traversal and
+includes their ancestor classes in parent-first order. Class and field names
+are the selected human-readable Text spellings. Recursive type shapes use the
+existing Binary semantic layout vocabulary (including programmatic names for
+reference targets). The comparison is exact over those recorded fields and
+shapes, rather than digest-only validation. It does **not** prove complete
+CType equivalence: scalar range/default metadata, human enum spellings,
+dynamic property vocabulary, retained unknown fields and catalog mappings
+are not covered; unsupported types fail rather than receive guessed shapes.
+Native implementations, allowed runtime bases, external resources and any
+application-selected compatibility profiles remain host knowledge. A layout
+mismatch or malformed dependent payload rolls back runtime schema installation.
+No existing default or physical plan is changed.
+
 ### Initial negotiated Wire dictionary decision tree
 
 `lo6rs/stream/wire_dictionary.hpp` defines a typed, single-exchange protocol

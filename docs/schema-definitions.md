@@ -273,3 +273,13 @@ Retain the graph owner while using its nodes. The runtime declarations and
 graph reconstruction share the same asset transaction. The target must
 explicitly authorize the native bases and contextual runtime definitions;
 this envelope does not install native class descriptions or change policies.
+
+For opt-in selected class shape evidence, use `withClassLayouts()` instead
+of `mergeFriendly()`. The additional layout section includes the selected
+ordered fields of encountered native and runtime classes and their ancestors.
+It uses the existing semantic layout vocabulary, not a complete portable
+CType declaration. The reader compares layouts against the host's selected
+classes; it neither creates native definitions nor selects a translation.
+`readClassLayouts()` consumes the section after runtime-schema inspection.
+Missing and incompatible layouts fail inside the outer asset transaction.
+See [stream formats](stream-formats.md) for scope and limitations.

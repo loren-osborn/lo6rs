@@ -117,6 +117,9 @@ public:
     // reference codec to encode (empty string denotes null).
     std::function<std::optional<std::string>(std::ostream&, CObjectWriteEdge, const CContext&)>
         m_writeObjectEdge;
+    // Synchronous document-local layout observation/validation, including embedded
+    // object bodies. Nested physical documents must install their own observer.
+    std::function<void(const CObject&, const CContext&)> m_observeObjectLayout;
     // Internal document reconstruction: return the existing shared ownership
     // block, irrespective of whether the destination observes or retains it.
     std::function<std::shared_ptr<CObject>(std::istream&, CObjectReadEdge, const CContext&)>
@@ -280,6 +283,7 @@ public:
         child.m_discoverObject = {};
         child.m_resolveObject = {};
         child.m_writeObjectEdge = {};
+        child.m_observeObjectLayout = {};
         child.m_readObjectEdge = {};
         child.m_readObjectValue = {};
         child.m_readGraphReference = {};

@@ -38,6 +38,134 @@ CContext environment(CompatibilityMode mode = CompatibilityMode::TRANSLATED) {
     result.m_pAssetContext = memory::make_shared<CAssetContext>(mode);
     return result;
 }
+struct CNativeEnvelope : CObject {
+    CBase m_embedded;
+    LO6RS_DECLARE_CLASS(CNativeEnvelope, CObject);
+};
+LO6RS_BEGIN_CLASS(CNativeEnvelope, "Native Envelope")
+LO6RS_PROPERTY_NAMED(m_embedded, "embedded", "Embedded", object_type<CBase>());
+LO6RS_END_CLASS()
+
+void native_layout_envelope() {
+    CSchemaRegistry codecs;
+    const auto envelope = CTextRuntimeSchemaEnvelope::withClassLayouts();
+    CNativeEnvelope source;
+    source.m_embedded.m_native = 42;
+    const CStoredClassDictionaryCodec stored(decimal_index(), quoted_string());
+    for (bool graph_bool : {false, true}) {
+        std::ostringstream out;
+        if (graph_bool)
+            envelope.writeGraph(out, source, codecs);
+        else
+            envelope.writeTree(out, source, codecs);
+        const auto bytes = out.str();
+        std::istringstream inspect(bytes);
+        auto declaration = graph_bool ? envelope.readGraphSchema(inspect) : envelope.readSchema(inspect);
+        check(declaration.m_classes.empty(), "native object declared as runtime class");
+        auto layouts = envelope.readClassLayouts(inspect);
+        check(layouts.size() == 3 && layouts[0].m_name == "Object" &&
+                  layouts[1].m_name == "Native Envelope" && layouts[1].m_parent == 0 &&
+                  layouts[2].m_name == "Schema Base" && layouts[2].m_parent == 0 &&
+                  layouts[2].m_properties.size() == 2 &&
+                  layouts[2].m_properties[0].m_name == "Native" &&
+                  layouts[2].m_properties[0].m_type.m_tag == "integer" && inspect.peek() == '|',
+              "native or embedded layout missing");
+        std::istringstream in(bytes + "next");
+        if (graph_bool) {
+            auto graph = envelope.readGraph(in, codecs, {});
+            check(dynamic_cast<CNativeEnvelope&>(graph.root()).m_embedded.m_native == 42,
+                  "native-layout graph lost embedded value");
+        } else {
+            auto root_ptr = envelope.readTree(in, codecs, {});
+            check(dynamic_cast<CNativeEnvelope&>(*root_ptr).m_embedded.m_native == 42,
+                  "native-layout tree lost embedded value");
+        }
+        check(in.peek() == 'n', "native-layout envelope extent mismatch");
+        const auto original_layout = stored.encode(layouts);
+        const auto position = bytes.find(original_layout);
+        check(position != std::string::npos, "missing textual layout fixture");
+        auto reject_layout = [&](const auto& changed) {
+            auto modified = bytes;
+            modified.replace(position, original_layout.size(), stored.encode(changed));
+            std::istringstream bad(modified);
+            if (graph_bool)
+                rejects([&] { (void)envelope.readGraph(bad, codecs, {}); });
+            else
+                rejects([&] { (void)envelope.readTree(bad, codecs, {}); });
+        };
+        auto mismatch = layouts;
+        mismatch[2].m_properties[0].m_type.m_settings[0] = "unsigned";
+        reject_layout(mismatch);
+        mismatch = layouts;
+        std::swap(mismatch[2].m_properties[0], mismatch[2].m_properties[1]);
+        reject_layout(mismatch);
+        mismatch = layouts;
+        mismatch.pop_back(); // Embedded classes must be verified as well as graph nodes.
+        reject_layout(mismatch);
+        std::istringstream wrong_revision(bytes);
+        const auto legacy = CTextRuntimeSchemaEnvelope::mergeFriendly();
+        if (graph_bool)
+            rejects([&] { (void)legacy.readGraph(wrong_revision, codecs, {}); });
+        else
+            rejects([&] { (void)legacy.readTree(wrong_revision, codecs, {}); });
+    }
+    // Runtime installation precedes layout verification, but a mismatched
+    // native base must roll back the entire newly installed declaration batch.
+    auto runtime_source = environment();
+    auto definition_ptr = std::make_unique<CRuntimeDefinedClass>(
+        CName{"LayoutLocal", "Layout Local"}, &CBase::staticClassInfo());
+    definition_ptr->addRuntimeProperty({"score", "Score"}, integer_type<int>(0, 10));
+    const auto& definition = runtime_source.m_pAssetContext->addClass(std::move(definition_ptr), factory());
+    auto original_ptr = definition.create();
+    auto& original = dynamic_cast<CBase&>(*original_ptr);
+    original.m_pNext = &original;
+    definition.property("score").set(original, 7);
+    std::ostringstream runtime_out;
+    envelope.writeGraph(runtime_out, original, codecs, runtime_source);
+    const auto runtime_bytes = runtime_out.str();
+    const CSchemaNativeBase bases[] = {{&CBase::staticClassInfo(), factory()}};
+    auto runtime_target = environment();
+    std::istringstream runtime_in(runtime_bytes);
+    auto graph = envelope.readGraph(runtime_in, codecs, bases, runtime_target);
+    auto& runtime_root = dynamic_cast<CBase&>(graph.root());
+    check(runtime_root.m_pNext == &runtime_root &&
+              runtime_root.classInfo().property("score").get<int>(runtime_root) == 7 &&
+              runtime_target.m_pAssetContext->classes().size() == 1,
+          "runtime schema and native layout did not compose");
+    std::istringstream runtime_inspect(runtime_bytes);
+    (void)envelope.readGraphSchema(runtime_inspect);
+    auto runtime_layouts = envelope.readClassLayouts(runtime_inspect);
+    const auto runtime_layout_bytes = stored.encode(runtime_layouts);
+    const auto runtime_layout_pos = runtime_bytes.find(runtime_layout_bytes);
+    check(runtime_layout_pos != std::string::npos && runtime_layouts.size() == 3,
+          "missing runtime layout fixture");
+    runtime_layouts[1].m_properties[0].m_name = "Changed Native";
+    auto mismatch_bytes = runtime_bytes;
+    mismatch_bytes.replace(runtime_layout_pos, runtime_layout_bytes.size(), stored.encode(runtime_layouts));
+    auto failed_target = environment();
+    std::istringstream mismatch_input(mismatch_bytes);
+    rejects([&] { (void)envelope.readGraph(mismatch_input, codecs, bases, failed_target); });
+    check(failed_target.m_pAssetContext->classes().empty(), "layout mismatch published runtime class");
+    std::istringstream truncated(runtime_bytes.substr(0, runtime_bytes.size() - 1));
+    rejects([&] { (void)envelope.readGraph(truncated, codecs, bases, failed_target); });
+    check(failed_target.m_pAssetContext->classes().empty(), "truncated layout document published class");
+    CContext tiny;
+    tiny.m_maxGraphBytes = 16;
+    std::ostringstream bounded;
+    rejects([&] { envelope.writeTree(bounded, source, codecs, tiny); });
+    check(bounded.str().empty(), "layout envelope published partial document");
+    std::ostringstream old_out;
+    CTextRuntimeSchemaEnvelope::mergeFriendly().writeTree(old_out, source, codecs);
+    std::istringstream old_input(old_out.str());
+    rejects([&] { (void)envelope.readTree(old_input, codecs, {}); });
+    CContext restricted;
+    restricted.m_allowGraphClass = [](const CClassInfo&) { return false; };
+    std::ostringstream native_out;
+    envelope.writeTree(native_out, source, codecs);
+    std::istringstream forbidden(native_out.str());
+    rejects([&] { (void)envelope.readTree(forbidden, codecs, {}, restricted); });
+}
+
 void type_codecs() {
     initialize_self_reflection();
     CSchemaRegistry codecs;
@@ -444,6 +572,7 @@ void schema_round_trip() {
 } // namespace
 int main() try {
     type_codecs();
+    native_layout_envelope();
     schema_round_trip();
     std::cout << "schema definitions PASS\n";
     return 0;

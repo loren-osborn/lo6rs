@@ -742,3 +742,28 @@ contracts. Add floating-point codecs as required by these integrations. Do
 not turn bit transport into JIT/code generation. Remaining Wire, storage,
 knowledge and release items are unchanged. Actual historical assets and ALife
 must drive acceptance; pinned format/Doxygen and external CI still outstanding.
+
+
+### Runtime-schema Text graphs and selected class layouts
+
+Starting at `00e0930`, `39b581e` extends both runtime-schema envelope revisions
+with separate explicit graph modes, inspection and original-graph re-export.
+Revision 3 (`withClassLayouts()`) adds a third indented section with selected
+parent-first class shape inventory, encoded using the existing stored class
+codec (decimal counts and quoted strings). The writer observes actual object
+bodies, including embedded objects, and collects ancestors. The reader installs
+portable runtime declarations transactionally, compares all supplied layouts
+against host-selected native/runtime definitions, then requires matching layouts
+for actual nodes and embedded bodies. A document-local object-layout observer
+is cleared at independent nested-document boundaries. No native installation,
+unknown-class guessing, profile switching, default promotion or new digest.
+
+Class and field identities use selected Text spellings; the shared Binary
+semantic type-shape vocabulary does not include complete CType constraints or
+all Text enum spellings, dynamic fields or catalog requirements. Unsupported
+shapes fail. Existing revisions and host allowlists remain unchanged; revision
+3 explicitly rejects unresolved classes. Next: broaden type descriptions to
+complete semantic evidence, support direct-object and forest modes with correct
+transaction/extent semantics, improve editable class schema grammar, and
+integrate prepared reflected mixed bit/byte transport. Other roadmap items
+remain outstanding. See verification history for focused local scope.
