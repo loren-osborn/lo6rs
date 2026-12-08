@@ -40,5 +40,7 @@ struct CBinaryDocumentInfo {
     std::optional<CDigestEvidence> m_classDictionaryEvidence;
     /// Verified per-class evidence, keyed by serialized class identity.
     memory::Map<std::string, CDigestEvidence> m_classDescriptionEvidence;
+    /// External candidate evidence collected without consulting native bindings.
+    memory::Map<std::string, CDigestEvidence> m_unverifiedClassDescriptionEvidence;
 };
 } // namespace lo6rs::serialization

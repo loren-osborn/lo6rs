@@ -1468,3 +1468,18 @@ ancestry but not unrelated classes. Both policies can be enabled together
 or separately; inspection exposes the verified records keyed by class name.
 Failure of any configured check rejects the document. Neither policy validates
 native C++ bindings or dynamic property vocabularies.
+
+For an external or versioned-external schema, `m_pClassDescriptionDigest`
+requires the `CLASSES` section even though it no longer contains layouts. Its
+contents are an index-encoded count and name/evidence pairs in class-name
+order. Each concrete class whose object body is written contributes a digest
+of its selected property layout and ancestry. The ordinary class-name codec
+encodes the name; the evidence record uses the independent bootstrap format
+above. A reader verifies the candidate selected by its own context before
+interpreting each corresponding body (including statically typed embedded
+objects). Missing evidence and mismatches are errors; version comparisons
+remain independent. Inspection does not resolve native classes, so it reports
+these records in `m_unverifiedClassDescriptionEvidence`, not the verified map.
+The table provides no property layout. Unused evidence need not be resolved.
+Bare documents and external global ordered dictionary checks are not supported
+by this policy. Dynamic-property vocabularies remain outside its scope.

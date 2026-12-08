@@ -74,7 +74,7 @@ inline CSectionLayout section_layout(const CBinaryConfiguration& f,
             CStreamSectionSpec entry{"objects", {}};
             if (f.usesStringDictionary())
                 entry.m_readDependencies.push_back("strings");
-            if (f.m_schemas == BinarySchemaSource::EMBEDDED)
+            if (f.m_schemas == BinarySchemaSource::EMBEDDED || f.m_pClassDescriptionDigest)
                 entry.m_readDependencies.push_back("classes");
             for (std::size_t i = 0; i < 5; ++i)
                 add_dependencies(entry, static_cast<StreamStringRole>(i));
@@ -144,7 +144,7 @@ inline void validate(const CBinaryConfiguration& f) {
         have[i] = true;
     }
     if (!have[2] || have[0] != f.usesStringDictionary() ||
-        have[1] != (f.m_schemas == BinarySchemaSource::EMBEDDED))
+        have[1] != (f.m_schemas == BinarySchemaSource::EMBEDDED || bool(f.m_pClassDescriptionDigest)))
         throw CError("binary configuration has missing or unused sections");
     if ((!f.m_magic.empty() && f.m_magic.size() != 4) ||
         (f.m_magic.empty() && f.m_sections.size() != 1))
@@ -161,9 +161,8 @@ inline void validate(const CBinaryConfiguration& f) {
          f.m_pClassDictionaryDigest->identity().empty()))
         throw CError("class dictionary digest requires a versioned embedded schema");
     if (f.m_pClassDescriptionDigest &&
-        (f.m_magic.empty() || f.m_revision <= 1 || f.m_schemas != BinarySchemaSource::EMBEDDED ||
-         f.m_pClassDescriptionDigest->identity().empty()))
-        throw CError("class description digest requires a versioned embedded schema");
+        (f.m_magic.empty() || f.m_revision <= 1 || f.m_pClassDescriptionDigest->identity().empty()))
+        throw CError("class description digest requires a versioned sectioned format");
     if (f.m_schemas == BinarySchemaSource::VERSIONED_EXTERNAL &&
         (f.m_classVersions.empty() == !f.m_classVersion))
         throw CError("versioned binary schema requires exactly one version map or provider");

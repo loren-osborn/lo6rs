@@ -243,7 +243,8 @@ public:
                 break;
             case 1:
                 m_classes.decodeClasses(sections[1], c, dynamic_enabled_bool);
-                if (mode == SchemaReadMode::RECONCILE_NATIVE)
+                if (mode == SchemaReadMode::RECONCILE_NATIVE &&
+                    m_configuration.m_schemas == BinarySchemaSource::EMBEDDED)
                     m_classes.validateDynamicTypes(c);
                 break;
             case 2:
@@ -260,6 +261,7 @@ public:
         result.m_classes = m_classes.classes();
         result.m_classDictionaryEvidence = m_classes.classDictionaryEvidence();
         result.m_classDescriptionEvidence = m_classes.classDescriptionEvidence();
+        result.m_unverifiedClassDescriptionEvidence = m_classes.externalEvidence();
         result.m_dynamicTypes = m_classes.dynamicTypes();
         return result;
     }

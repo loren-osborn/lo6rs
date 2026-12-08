@@ -24,6 +24,7 @@ class CClassDictionary {
     memory::Vector<CBinaryPropertyLayout> m_dynamicTypes;
     std::optional<CDigestEvidence> m_classDictionaryEvidence;
     memory::Map<std::string, CDigestEvidence> m_classDescriptionEvidence;
+    memory::Map<std::string, CDigestEvidence> m_externalEvidence;
     CStreamDictionary<std::string> m_classIds;
     memory::UnorderedMap<const CClassInfo*, std::size_t> m_registered;
     memory::UnorderedMap<const CClassInfo*, memory::Vector<std::string>> m_plans;
@@ -87,6 +88,46 @@ class CClassDictionary {
                 {std::string(field.m_name), describe(type, m_configuration, c, c.m_maxDepth)});
         }
         return result;
+    }
+    // Build the exact selected native/translated property layout without
+    // emitting a dictionary or invoking object property getters.
+    std::string nativeDescription(const CClassInfo& cls, const CContext& c) {
+        memory::Vector<const CClassInfo*> ancestry;
+        for (auto* current_ptr = &cls; current_ptr; current_ptr = current_ptr->parent()) {
+            if (ancestry.size() >= c.m_maxDepth)
+                throw CError("external class inheritance depth exceeded");
+            ancestry.push_back(current_ptr);
+        }
+        memory::Vector<CBinaryClassLayout> layouts;
+        for (auto i = ancestry.rbegin(); i != ancestry.rend(); ++i) {
+            const auto parent = layouts.empty() ? std::nullopt :
+                std::optional<std::size_t>(layouts.size() - 1);
+            layouts.push_back({class_name(**i, c), parent, ownFields(**i, c)});
+        }
+        return canonical_class_description(layouts, layouts.size() - 1,
+                                           {c.m_maxGraphBytes, c.m_maxDepth});
+    }
+    void registerExternalClass(const CClassInfo& cls, const CContext& c) {
+        const auto& algorithm = *m_configuration.m_pClassDescriptionDigest;
+        auto name = class_name(cls, c);
+        auto candidate = nativeDescription(cls, c);
+        if (auto prior = m_externalEvidence.find(name); prior != m_externalEvidence.end()) {
+            if (verify_digest(algorithm, prior->second, candidate) != DigestVerification::MATCH)
+                throw CError("inconsistent external class layout: " + name);
+            return;
+        }
+        if (m_externalEvidence.size() >= c.m_maxCollection)
+            throw CError("external class evidence count exceeded");
+        m_externalEvidence.emplace(std::move(name), make_digest_evidence(algorithm, candidate));
+    }
+    void verifyExternalClass(const CClassInfo& cls, const CContext& c) {
+        const auto name = class_name(cls, c);
+        auto evidence = m_externalEvidence.find(name);
+        if (evidence == m_externalEvidence.end())
+            throw CError("missing external class digest: " + name);
+        if (verify_digest(*m_configuration.m_pClassDescriptionDigest, evidence->second,
+                          nativeDescription(cls, c)) != DigestVerification::MATCH)
+            throw CError("external binary class digest mismatch: " + name);
     }
     void emitClass(const CBinaryClassLayout& entry, const CContext& c) {
         writeString(m_classOut, entry.m_name, c, BinaryStringRole::CLASS_NAME);
@@ -202,6 +243,8 @@ public:
                         const CRecoveryProvenance* recovery_ptr) {
         if (m_configuration.m_schemas == BinarySchemaSource::EMBEDDED)
             (void)registerClass(cls, c, c.m_maxDepth, recovery_ptr);
+        else if (m_configuration.m_pClassDescriptionDigest)
+            registerExternalClass(cls, c);
     }
     const CBinaryRecoveredField* recoveredField(const CClassInfo& cls,
                                                 std::string_view name) const {
@@ -217,8 +260,11 @@ public:
                                                  const CRecoveryProvenance* recovery_ptr,
                                                  StreamDirection direction) {
         const bool writing_recovery_bool = recovery_ptr && direction == StreamDirection::WRITE;
-        if (m_configuration.m_schemas != BinarySchemaSource::EMBEDDED)
+        if (m_configuration.m_schemas != BinarySchemaSource::EMBEDDED) {
+            if (direction == StreamDirection::READ && m_configuration.m_pClassDescriptionDigest)
+                verifyExternalClass(cls, c);
             return nullptr;
+        }
         if (auto i = m_plans.find(&cls); i != m_plans.end())
             return &i->second;
         auto name = class_name(cls, c);
@@ -311,6 +357,16 @@ public:
         auto remaining = c.m_maxGraphBytes;
         detail::CLimitedOutput bounded(&buffer, remaining);
         std::ostream out(&bounded);
+        if (m_configuration.m_schemas != BinarySchemaSource::EMBEDDED) {
+            putIndex(out, m_externalEvidence.size());
+            for (const auto& [name, evidence] : m_externalEvidence) {
+                writeString(out, name, c, BinaryStringRole::CLASS_NAME);
+                write_digest_record(out, evidence, c);
+            }
+            if (!out)
+                throw CError("binary external class evidence byte limit exceeded");
+            return std::move(buffer).str();
+        }
         putIndex(out, m_classes.size());
         detail::literal(out, std::move(m_classBuffer).str());
         auto schema_ptr = dynamic_property_schema();
@@ -337,6 +393,17 @@ public:
     void decodeClasses(std::string_view bytes, const CContext& c, bool dynamic_enabled_bool) {
         std::istringstream in{std::string(bytes)};
         auto n = read_dictionary_count(in, m_index, c);
+        if (m_configuration.m_schemas != BinarySchemaSource::EMBEDDED) {
+            for (std::size_t i = 0; i < n; ++i) {
+                auto name = readString(in, c, BinaryStringRole::CLASS_NAME);
+                if (name.empty() || m_externalEvidence.contains(name))
+                    throw CError("empty or duplicate external class evidence identity");
+                m_externalEvidence.emplace(std::move(name), read_digest_record(
+                    in, *m_configuration.m_pClassDescriptionDigest, c));
+            }
+            require_end(in);
+            return;
+        }
         for (std::size_t i = 0; i < n; ++i) {
             auto name = readString(in, c, BinaryStringRole::CLASS_NAME);
             auto parent = getIndex(in);
@@ -379,6 +446,7 @@ public:
     }
     const auto& classDictionaryEvidence() const noexcept { return m_classDictionaryEvidence; }
     const auto& classDescriptionEvidence() const noexcept { return m_classDescriptionEvidence; }
+    const auto& externalEvidence() const noexcept { return m_externalEvidence; }
     void validateDynamicTypes(const CContext& c) const {
         auto schema_ptr = dynamic_property_schema();
         for (auto& t : m_dynamicTypes) {

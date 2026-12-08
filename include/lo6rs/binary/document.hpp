@@ -222,12 +222,16 @@ public:
             if (section.m_name == "strings") {
                 step.m_provides.push_back(exact(KnowledgeKind::STRING_DICTIONARY, "document strings"));
             } else if (section.m_name == "classes") {
-                step.m_provides.push_back(schema);
-                step.m_provides.push_back(keys);
-                if (m_configuration.m_pClassDictionaryDigest)
-                    step.m_verifies.push_back(schema.m_key);
-                if (m_configuration.m_pClassDescriptionDigest)
-                    step.m_verifies.push_back({KnowledgeKind::CLASS_SCHEMA, "individual document classes"});
+                if (m_configuration.m_schemas == BinarySchemaSource::EMBEDDED) {
+                    step.m_provides.push_back(schema);
+                    step.m_provides.push_back(keys);
+                    if (m_configuration.m_pClassDictionaryDigest)
+                        step.m_verifies.push_back(schema.m_key);
+                    if (m_configuration.m_pClassDescriptionDigest)
+                        step.m_verifies.push_back({KnowledgeKind::CLASS_SCHEMA, "individual document classes"});
+                } else {
+                    step.m_identifies.push_back({KnowledgeKind::CLASS_SCHEMA, "individual document classes"});
+                }
             } else if (section.m_name == "objects") {
                 // Actual reconstruction starts after all section states have
                 // been decoded, including unrelated custom sections.
@@ -247,6 +251,9 @@ public:
                 // content of the class description.
                 if (m_configuration.m_schemas == BinarySchemaSource::VERSIONED_EXTERNAL)
                     step.m_verifies.push_back({KnowledgeKind::CLASS_VERSION, "document classes"});
+                if (m_configuration.m_schemas != BinarySchemaSource::EMBEDDED &&
+                    m_configuration.m_pClassDescriptionDigest)
+                    step.m_verifies.push_back({KnowledgeKind::CLASS_SCHEMA, "individual document classes"});
             }
             steps.push_back(std::move(step));
         }
