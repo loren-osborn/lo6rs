@@ -1,7 +1,94 @@
 #include "configured_binary/fixture.hpp"
 #include <lo6rs/binary/schema_fingerprints.hpp>
+#include <lo6rs/binary/class_dictionary_storage.hpp>
+#include <lo6rs/stream/base64.hpp>
+#include <lo6rs/stream/framed_values.hpp>
 
 namespace {
+void stored_class_dictionary() {
+    auto codec_ptr = std::make_shared<const CStoredClassDictionaryCodec>(
+        decimal_index(), framed_string(base64_field(quoted_field())));
+    const memory::Vector<CBinaryClassLayout> sample{
+        {"A", std::nullopt, {{"x", {"integer", {"4", "signed"}, {}}}}},
+        {"B", 0, {{"y", {"sequence", {}, {{"string", {}, {}}}}}}}};
+    const auto bytes = codec_ptr->encode(sample);
+    LO6RS_TEST_CHECK(codec_ptr->representation() == StreamRepresentation::TEXT_COMPATIBLE);
+    const auto decoded = codec_ptr->decode(bytes);
+    LO6RS_TEST_CHECK(canonical_class_dictionary(decoded) == canonical_class_dictionary(sample));
+    LO6RS_TEST_CHECK(codec_ptr->encode(decoded) == bytes);
+    const auto simple = CStoredClassDictionaryCodec(decimal_index(), quoted_string());
+    LO6RS_TEST_CHECK(simple.encode({{"A", std::nullopt, {}}}) == "1;\"A\"0;0;");
+    std::istringstream in(bytes + "following");
+    LO6RS_TEST_CHECK(canonical_class_dictionary(codec_ptr->read(in, bytes.size())) ==
+        canonical_class_dictionary(sample) && in.peek() == 'f');
+    for (std::size_t i = 0; i < bytes.size(); ++i)
+        LO6RS_TEST_THROWS(codec_ptr->decode(std::string_view(bytes).substr(0, i)));
+    LO6RS_TEST_THROWS(codec_ptr->decode(bytes + "x"));
+    LO6RS_TEST_THROWS(simple.decode("1;\"A\"1;0;"));
+    LO6RS_TEST_THROWS(simple.decode("2;\"A\"0;0;\"A\"0;0;"));
+    auto invalid = sample;
+    invalid[1].m_parent = 1;
+    LO6RS_TEST_THROWS(codec_ptr->encode(invalid));
+    invalid = sample;
+    invalid[1].m_properties[0].m_name = "x";
+    LO6RS_TEST_THROWS(codec_ptr->encode(invalid));
+    invalid = sample;
+    invalid[1].m_properties[0].m_type.m_tag.clear();
+    LO6RS_TEST_THROWS(codec_ptr->encode(invalid));
+    CContext limits;
+    limits.m_maxDepth = 1;
+    LO6RS_TEST_THROWS(codec_ptr->encode(sample, limits));
+    LO6RS_TEST_THROWS(codec_ptr->decode(bytes, limits));
+    limits = {};
+    limits.m_maxCollection = 1;
+    LO6RS_TEST_THROWS(codec_ptr->encode(sample, limits));
+    LO6RS_TEST_THROWS(codec_ptr->decode(bytes, limits));
+    limits = {};
+    limits.m_maxString = 1;
+    LO6RS_TEST_THROWS(codec_ptr->encode(sample, limits));
+    LO6RS_TEST_THROWS(codec_ptr->decode(bytes, limits));
+    LO6RS_TEST_THROWS(CStoredClassDictionaryCodec(decimal_index(), dictionary_string()));
+    std::optional<std::string> available = bytes;
+    auto provider = stored_class_dictionary_provider(codec_ptr, [&](const CContext&) {
+        return available;
+    });
+    LO6RS_TEST_CHECK(canonical_class_dictionary(*provider({})) == canonical_class_dictionary(sample));
+    available.reset();
+    LO6RS_TEST_CHECK(!provider({}));
+    available = "invalid";
+    LO6RS_TEST_THROWS(provider({}));
+
+    // The document contains only digest evidence; both shared dictionaries are
+    // encoded using standalone text-compatible codecs selected by the host.
+    CEntry a, b;
+    a.m_pNext = &b;
+    b.m_pNext = &a;
+    const CCompiledBinaryFormat original(CBinaryConfiguration::dictionary());
+    const auto info = inspect(original, graph_bytes(original, a));
+    available = codec_ptr->encode(info.m_classes);
+    const auto string_ptr = std::make_shared<const CStoredStringDictionaryCodec>(
+        decimal_index(), framed_string(base64_field(quoted_field())));
+    std::optional<std::string> strings = string_ptr->encode(info.m_strings);
+    auto cfg = CBinaryConfiguration::dictionary();
+    cfg.m_revision = 4;
+    cfg.m_externalClasses = provider;
+    cfg.m_pClassDictionaryDigest = crc32_digest();
+    cfg.m_externalStrings = stored_string_dictionary_provider(string_ptr, [&](const CContext&) {
+        return strings;
+    });
+    cfg.m_pStringDictionaryDigest = crc32_digest();
+    const CCompiledBinaryFormat external(cfg);
+    const auto document = graph_bytes(external, a);
+    auto graph = load_graph(external, document);
+    check_graph(graph, a, b);
+    auto altered = info.m_classes;
+    altered.push_back({"Unused", std::nullopt, {}});
+    available = codec_ptr->encode(altered);
+    LO6RS_TEST_THROWS(load_graph(external, document));
+    available = codec_ptr->encode(info.m_classes);
+    strings.reset();
+    LO6RS_TEST_THROWS(load_graph(external, document));
+}
 void global_validation() {
     CEntry a, b;
     a.m_pNext = &b;
@@ -422,6 +509,7 @@ void dynamic_vocabulary_validation() {
 
 }
 int main() try {
+    stored_class_dictionary();
     global_validation();
     per_class_validation();
     external_class_validation();

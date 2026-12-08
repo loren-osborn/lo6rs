@@ -30,6 +30,12 @@ if(lo6rs_testing)
     "${CMAKE_CURRENT_BINARY_DIR}/binary-header-tests/resource_mapping_validation.cpp"
     "lo6rs/binary/resource_mapping_validation.hpp" "" "")
   lo6rs_test(lo6rs_binary_string_dictionary_tests tests/binary_string_dictionary.cpp)
+  lo6rs_header_probe(lo6rs_binary_string_dictionary_tests
+    "${CMAKE_CURRENT_BINARY_DIR}/binary-header-tests/dictionary_storage.cpp"
+    "lo6rs/binary/dictionary_storage.hpp" "" "")
+  lo6rs_header_probe(lo6rs_binary_schema_validation_tests
+    "${CMAKE_CURRENT_BINARY_DIR}/binary-header-tests/class_dictionary_storage.cpp"
+    "lo6rs/binary/class_dictionary_storage.hpp" "" "")
   lo6rs_test(lo6rs_binary_section_directory_tests tests/binary_section_directory.cpp)
   lo6rs_test(lo6rs_stream_components_tests tests/stream_components.cpp)
   target_sources(lo6rs_stream_components_tests PRIVATE
