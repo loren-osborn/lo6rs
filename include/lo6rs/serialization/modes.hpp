@@ -74,6 +74,9 @@ inline std::string CObject::serialize(unsigned int mode,
                                      const serialization::CSerializationRegistry& registry) const {
     return serialize(mode, registry, {});
 }
+inline std::string CObject::serialize(unsigned int mode) const {
+    return serialize(mode, serialization::default_serialization_registry());
+}
 inline void CObject::deserialize(std::istream& in, std::size_t size, unsigned int mode,
                                 const serialization::CSerializationRegistry& registry,
                                 const serialization::CContext& context) {
@@ -83,5 +86,8 @@ inline void CObject::deserialize(std::istream& in, std::size_t size, unsigned in
 inline void CObject::deserialize(std::istream& in, std::size_t size, unsigned int mode,
                                 const serialization::CSerializationRegistry& registry) {
     deserialize(in, size, mode, registry, {});
+}
+inline void CObject::deserialize(std::istream& in, std::size_t size, unsigned int mode) {
+    deserialize(in, size, mode, serialization::default_serialization_registry());
 }
 } // namespace lo6rs

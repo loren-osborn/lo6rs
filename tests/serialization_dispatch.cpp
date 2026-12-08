@@ -86,6 +86,13 @@ static void dispatch() {
     LO6RS_TEST_CHECK(base.serialize(ASSET, registry) == default_stream_wire().encodeObject(source));
     LO6RS_TEST_CHECK(base.serialize(DefaultSerializationTypes::WIRE) ==
                      default_stream_wire().encodeObject(source));
+    // The default-registry convenience overloads do not require a registry
+    // declaration or definition at the CObject-only header boundary.
+    const auto default_bytes = base.serialize(DefaultSerializationTypes::WIRE);
+    std::istringstream default_input(default_bytes);
+    target.m_value = -5;
+    target.deserialize(default_input, default_bytes.size(), DefaultSerializationTypes::WIRE);
+    LO6RS_TEST_CHECK(target.m_value == source.m_value);
     rejects([&] { (void)base.serialize(DefaultSerializationTypes::TEXT, registry); });
     rejects([&] { (void)base.serialize(999u, registry); });
     std::istringstream denied("unconsumed");

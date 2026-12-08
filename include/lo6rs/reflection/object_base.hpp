@@ -13,7 +13,6 @@ namespace serialization {
 struct CContext;
 class CCompiledDocumentFormat;
 class CSerializationRegistry;
-inline const CSerializationRegistry& default_serialization_registry();
 } // namespace serialization
 class CDynamicPropertyBag;
 struct CDynamicProperty;
@@ -155,15 +154,16 @@ public:
     /// Encode a direct object using named dispatch. Include serialization/modes.hpp.
     std::string serialize(unsigned int mode, const serialization::CSerializationRegistry& registry,
                           const serialization::CContext& context) const;
-    std::string serialize(unsigned int mode, const serialization::CSerializationRegistry& registry =
-                                                serialization::default_serialization_registry()) const;
+    std::string serialize(unsigned int mode,
+                          const serialization::CSerializationRegistry& registry) const;
+    std::string serialize(unsigned int mode) const;
     /// Restore this existing object from an explicitly bounded direct-object payload.
     void deserialize(std::istream& in, std::size_t size, unsigned int mode,
                      const serialization::CSerializationRegistry& registry,
                      const serialization::CContext& context);
     void deserialize(std::istream& in, std::size_t size, unsigned int mode,
-                     const serialization::CSerializationRegistry& registry =
-                         serialization::default_serialization_registry());
+                     const serialization::CSerializationRegistry& registry);
+    void deserialize(std::istream& in, std::size_t size, unsigned int mode);
     virtual bool handleUnknownProperty(std::string_view, const serialization::CGenericValue&) {
         return false;
     }
