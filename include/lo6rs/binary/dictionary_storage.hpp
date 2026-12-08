@@ -9,25 +9,28 @@
 
 namespace lo6rs::serialization {
 namespace binary_detail {
-inline void validate_stored_dictionary_codecs(
-    const std::shared_ptr<const CStreamIndexCodec>& count_ptr,
-    const std::shared_ptr<const CStreamStringCodec>& entry_ptr) {
+inline void
+validate_stored_dictionary_codecs(const std::shared_ptr<const CStreamIndexCodec>& count_ptr,
+                                  const std::shared_ptr<const CStreamStringCodec>& entry_ptr) {
     if (!count_ptr || !entry_ptr)
         throw CError("missing stored dictionary codec");
     require_stream_representation(count_ptr->representation(), StreamDocumentKind::BINARY);
     require_stream_representation(entry_ptr->representation(), StreamDocumentKind::BINARY);
     require_stream_index_boundary(count_ptr->boundaryContract());
-    require_stream_boundary(entry_ptr->boundaryContract(), StreamBoundaryContext::CONSECUTIVE_VALUES);
+    require_stream_boundary(entry_ptr->boundaryContract(),
+                            StreamBoundaryContext::CONSECUTIVE_VALUES);
     if (entry_ptr->boundaryContract().m_kind == StreamBoundaryKind::SCHEMA_EXTENT ||
         entry_ptr->poolRequirement() != StreamPoolRequirement::NONE ||
         !entry_ptr->sectionDependencies().empty())
         throw CError("stored dictionary requires unavailable bootstrap knowledge");
 }
-inline StreamRepresentation stored_dictionary_representation(const CStreamIndexCodec& count,
-                                                              const CStreamStringCodec& entry) noexcept {
+inline StreamRepresentation
+stored_dictionary_representation(const CStreamIndexCodec& count,
+                                 const CStreamStringCodec& entry) noexcept {
     return count.representation() == StreamRepresentation::TEXT_COMPATIBLE &&
                    entry.representation() == StreamRepresentation::TEXT_COMPATIBLE
-               ? StreamRepresentation::TEXT_COMPATIBLE : StreamRepresentation::BINARY_ONLY;
+               ? StreamRepresentation::TEXT_COMPATIBLE
+               : StreamRepresentation::BINARY_ONLY;
 }
 } // namespace binary_detail
 /** Independently encoded ordered string mapping. The count and entry codecs
@@ -43,9 +46,10 @@ class CStoredStringDictionaryCodec {
             throw CError("stored string dictionary entry limit exceeded");
         remaining -= entry.size();
     }
+
 public:
     CStoredStringDictionaryCodec(std::shared_ptr<const CStreamIndexCodec> count_ptr,
-                                  std::shared_ptr<const CStreamStringCodec> entry_ptr)
+                                 std::shared_ptr<const CStreamStringCodec> entry_ptr)
         : m_pCount(std::move(count_ptr)), m_pEntry(std::move(entry_ptr)) {
         binary_detail::validate_stored_dictionary_codecs(m_pCount, m_pEntry);
     }
@@ -124,13 +128,13 @@ public:
 using CExternalDictionaryBytesProvider = std::function<std::optional<std::string>(const CContext&)>;
 /// Bridge independent storage to the existing external ordered string provider.
 /// Both callback and codec are retained; no I/O occurs during configuration.
-inline CExternalStringDictionaryProvider stored_string_dictionary_provider(
-    std::shared_ptr<const CStoredStringDictionaryCodec> codec_ptr,
-    CExternalDictionaryBytesProvider source) {
+inline CExternalStringDictionaryProvider
+stored_string_dictionary_provider(std::shared_ptr<const CStoredStringDictionaryCodec> codec_ptr,
+                                  CExternalDictionaryBytesProvider source) {
     if (!codec_ptr || !source)
         throw CError("missing stored string dictionary source");
-    return [codec_ptr = std::move(codec_ptr), source = std::move(source)](const CContext& c)
-               -> std::optional<memory::Vector<std::string>> {
+    return [codec_ptr = std::move(codec_ptr), source = std::move(source)](
+               const CContext& c) -> std::optional<memory::Vector<std::string>> {
         auto bytes = source(c);
         if (!bytes)
             return std::nullopt;

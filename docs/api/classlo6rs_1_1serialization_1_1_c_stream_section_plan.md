@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/sections.hpp:20`](../../include/lo6rs/stream/sections.hpp#L20)
+Source: [`include/lo6rs/stream/sections.hpp:21`](../../include/lo6rs/stream/sections.hpp#L21)
 
 Validated section order.
 Declaration order determines physical placement; dependency order determines reading, and reverse order determines finalization.
@@ -21,7 +21,7 @@ Declaration order determines physical placement; dependency order determines rea
 lo6rs::serialization::CStreamSectionPlan::CStreamSectionPlan(memory::Vector< CStreamSectionSpec > sections)
 ```
 
-Source: [`include/lo6rs/stream/sections.hpp:25`](../../include/lo6rs/stream/sections.hpp#L25)
+Source: [`include/lo6rs/stream/sections.hpp:26`](../../include/lo6rs/stream/sections.hpp#L26)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_section_plan_1af83625ea03637cdd3ac7e212f4ffe478"></a>
 
@@ -31,7 +31,7 @@ Source: [`include/lo6rs/stream/sections.hpp:25`](../../include/lo6rs/stream/sect
 const auto & lo6rs::serialization::CStreamSectionPlan::sections() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/sections.hpp:58`](../../include/lo6rs/stream/sections.hpp#L58)
+Source: [`include/lo6rs/stream/sections.hpp:59`](../../include/lo6rs/stream/sections.hpp#L59)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_section_plan_1a9cb48326ad7afd46951cf3e0025c80dd"></a>
 
@@ -41,7 +41,7 @@ Source: [`include/lo6rs/stream/sections.hpp:58`](../../include/lo6rs/stream/sect
 const auto & lo6rs::serialization::CStreamSectionPlan::readOrder() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/sections.hpp:61`](../../include/lo6rs/stream/sections.hpp#L61)
+Source: [`include/lo6rs/stream/sections.hpp:62`](../../include/lo6rs/stream/sections.hpp#L62)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_section_plan_1ae994fc258bc2096c315afae2bd32e7be"></a>
 
@@ -51,4 +51,4 @@ Source: [`include/lo6rs/stream/sections.hpp:61`](../../include/lo6rs/stream/sect
 const auto & lo6rs::serialization::CStreamSectionPlan::finalizationOrder() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/sections.hpp:64`](../../include/lo6rs/stream/sections.hpp#L64)
+Source: [`include/lo6rs/stream/sections.hpp:65`](../../include/lo6rs/stream/sections.hpp#L65)

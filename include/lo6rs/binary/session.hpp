@@ -113,7 +113,8 @@ public:
             m_extraStates.add(layout.m_extraNames[i],
                               f.m_extraSections[i]->create(direction, limits));
             const auto catalog = f.m_extraSections[i]->indexedResourceCatalog();
-            if (!catalog.empty() && !m_resourceSections.emplace(catalog, layout.m_extraNames[i]).second)
+            if (!catalog.empty() &&
+                !m_resourceSections.emplace(catalog, layout.m_extraNames[i]).second)
                 throw CError("duplicate indexed resource catalog");
         }
     }

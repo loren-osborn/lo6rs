@@ -100,10 +100,14 @@ public:
     virtual ~CStreamSectionComponent() = default;
     virtual CStreamSectionSpec specification() const = 0;
     /// Optional semantic contract; legacy sections remain opaque services.
-    virtual CStreamSectionKnowledge readerKnowledge() const { return {}; }
+    virtual CStreamSectionKnowledge readerKnowledge() const {
+        return {};
+    }
     /// Nonempty only when this section supplies physical resource index interpretation.
     /// The returned catalog identity must remain stable throughout preparation/use.
-    virtual std::string_view indexedResourceCatalog() const noexcept { return {}; }
+    virtual std::string_view indexedResourceCatalog() const noexcept {
+        return {};
+    }
     virtual StreamRepresentation representation() const noexcept = 0;
     virtual std::unique_ptr<CStreamSectionState> create(StreamDirection, const CContext&) const = 0;
 };

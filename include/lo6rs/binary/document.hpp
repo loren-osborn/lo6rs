@@ -99,8 +99,9 @@ class CCompiledBinaryFormat {
         std::uint32_t m_flags;
     };
     template <class Write>
-    CPreparedSections prepareDocument(const CContext& options, DocumentMode mode, Write write,
-                       std::shared_ptr<const COpaqueStreamProvenance> provenance_ptr = {}) const {
+    CPreparedSections
+    prepareDocument(const CContext& options, DocumentMode mode, Write write,
+                    std::shared_ptr<const COpaqueStreamProvenance> provenance_ptr = {}) const {
         fresh(options);
         if (mode != DocumentMode::DIRECT_OBJECT)
             detail::graph_context(options);
@@ -116,8 +117,9 @@ class CCompiledBinaryFormat {
         write(payload, c);
         if (!payload)
             throw CError("configured binary object byte budget exceeded");
-        return {session.encodeSections(std::move(buffer).str(), c), c.m_maxGraphBytes,
-                binary_detail::flags(m_configuration, mode, c, dynamic_property_schema() != nullptr)};
+        return {
+            session.encodeSections(std::move(buffer).str(), c), c.m_maxGraphBytes,
+            binary_detail::flags(m_configuration, mode, c, dynamic_property_schema() != nullptr)};
     }
     template <class Write>
     void writeDocument(std::ostream& out, const CContext& options, DocumentMode mode, Write write,
@@ -243,25 +245,30 @@ public:
                     else
                         step.m_provides.push_back(schema);
                     step.m_provides.push_back(keys);
-                    const auto vocabulary = exact(KnowledgeKind::DYNAMIC_VOCABULARY, "document dynamic types");
+                    const auto vocabulary =
+                        exact(KnowledgeKind::DYNAMIC_VOCABULARY, "document dynamic types");
                     step.m_provides.push_back(vocabulary);
                     if (m_configuration.m_pDynamicVocabularyDigest)
                         step.m_verifies.push_back(vocabulary.m_key);
                     if (m_configuration.m_pClassDictionaryDigest)
                         step.m_verifies.push_back(schema.m_key);
                     if (m_configuration.m_pClassDescriptionDigest)
-                        step.m_verifies.push_back({KnowledgeKind::CLASS_SCHEMA, "individual document classes"});
+                        step.m_verifies.push_back(
+                            {KnowledgeKind::CLASS_SCHEMA, "individual document classes"});
                 } else {
-                    step.m_identifies.push_back({KnowledgeKind::CLASS_SCHEMA, "individual document classes"});
+                    step.m_identifies.push_back(
+                        {KnowledgeKind::CLASS_SCHEMA, "individual document classes"});
                 }
             } else if (section.m_name == "objects") {
                 // Actual reconstruction starts after all section states have
                 // been decoded, including unrelated custom sections.
                 for (const auto& prerequisite : m_layout.m_plan.sections()) {
                     if (prerequisite.m_name != "objects" &&
-                        std::find(section.m_readDependencies.begin(), section.m_readDependencies.end(),
+                        std::find(section.m_readDependencies.begin(),
+                                  section.m_readDependencies.end(),
                                   prerequisite.m_name) == section.m_readDependencies.end())
-                        step.m_requires.push_back(exact(KnowledgeKind::SECTION_STATE, prerequisite.m_name));
+                        step.m_requires.push_back(
+                            exact(KnowledgeKind::SECTION_STATE, prerequisite.m_name));
                 }
                 step.m_requires.push_back(schema);
                 // External class descriptions contain the ordered property layout.
@@ -275,7 +282,8 @@ public:
                     step.m_verifies.push_back({KnowledgeKind::CLASS_VERSION, "document classes"});
                 if (m_configuration.m_schemas != BinarySchemaSource::EMBEDDED &&
                     m_configuration.m_pClassDescriptionDigest)
-                    step.m_verifies.push_back({KnowledgeKind::CLASS_SCHEMA, "individual document classes"});
+                    step.m_verifies.push_back(
+                        {KnowledgeKind::CLASS_SCHEMA, "individual document classes"});
             }
             const auto slot = m_layout.m_slots[index];
             if (slot >= 3) {
@@ -315,46 +323,66 @@ public:
         auto prepared = prepareDocument(c, DocumentMode::GRAPH, [&](auto& body, auto& options) {
             serialization::write_graph(body, root, format<CBinary>(), options);
         });
-        return transport().stage(std::move(prepared.m_sections), prepared.m_maxBytes, prepared.m_flags);
+        return transport().stage(std::move(prepared.m_sections), prepared.m_maxBytes,
+                                 prepared.m_flags);
     }
     /// Stage an owning graph, retaining its normal opaque recovery constraints.
-    CBinarySectionBuffers encodeGraphSections(const CObjectGraph& graph, const CContext& c = {}) const {
+    CBinarySectionBuffers encodeGraphSections(const CObjectGraph& graph,
+                                              const CContext& c = {}) const {
         if (m_configuration.m_magic.empty())
             throw CError("sectioned binary profile required");
-        auto prepared = prepareDocument(c, DocumentMode::GRAPH, [&](auto& body, auto& options) {
-            serialization::write_graph(body, graph, format<CBinary>(), options);
-        }, graph.m_pStreamProvenance);
-        return transport().stage(std::move(prepared.m_sections), prepared.m_maxBytes, prepared.m_flags);
+        auto prepared = prepareDocument(
+            c, DocumentMode::GRAPH,
+            [&](auto& body, auto& options) {
+                serialization::write_graph(body, graph, format<CBinary>(), options);
+            },
+            graph.m_pStreamProvenance);
+        return transport().stage(std::move(prepared.m_sections), prepared.m_maxBytes,
+                                 prepared.m_flags);
     }
     /// Stage a tree into independent physical buffers with ordinary recovery provenance.
     CBinarySectionBuffers encodeTreeSections(const CObject& root, const CContext& c = {}) const {
         if (m_configuration.m_magic.empty())
             throw CError("sectioned binary profile required");
-        auto prepared = prepareDocument(c, DocumentMode::TREE, [&](auto& body, auto& options) {
-            serialization::write_tree(body, root, format<CBinary>(), options);
-        }, rootProvenance(root));
-        return transport().stage(std::move(prepared.m_sections), prepared.m_maxBytes, prepared.m_flags);
+        auto prepared = prepareDocument(
+            c, DocumentMode::TREE,
+            [&](auto& body, auto& options) {
+                serialization::write_tree(body, root, format<CBinary>(), options);
+            },
+            rootProvenance(root));
+        return transport().stage(std::move(prepared.m_sections), prepared.m_maxBytes,
+                                 prepared.m_flags);
     }
     /// Stage a forest (including an empty forest) with shared dictionaries.
     CBinarySectionBuffers encodeForestSections(std::span<const CObject* const> roots,
                                                const CContext& c = {}) const {
         if (m_configuration.m_magic.empty())
             throw CError("sectioned binary profile required");
-        auto prepared = prepareDocument(c, DocumentMode::FOREST, [&](auto& body, auto& options) {
-            detail::literal(body, serialization::encode_tree_section(roots, format<CBinary>(), options));
-        }, forestProvenance(roots));
-        return transport().stage(std::move(prepared.m_sections), prepared.m_maxBytes, prepared.m_flags);
+        auto prepared = prepareDocument(
+            c, DocumentMode::FOREST,
+            [&](auto& body, auto& options) {
+                detail::literal(
+                    body, serialization::encode_tree_section(roots, format<CBinary>(), options));
+            },
+            forestProvenance(roots));
+        return transport().stage(std::move(prepared.m_sections), prepared.m_maxBytes,
+                                 prepared.m_flags);
     }
     /// Stage an authoritative native object with its class identity.
-    CBinarySectionBuffers encodeObjectSections(const CObject& object, const CContext& c = {}) const {
+    CBinarySectionBuffers encodeObjectSections(const CObject& object,
+                                               const CContext& c = {}) const {
         if (m_configuration.m_magic.empty())
             throw CError("sectioned binary profile required");
-        auto prepared = prepareDocument(c, DocumentMode::DIRECT_OBJECT, [&](auto& body, auto& options) {
-            options.m_pBinaryDocument->writeClass(
-                body, binary_detail::class_name(object.classInfo(), options), options);
-            serialization::write_object(body, object, format<CBinary>(), options);
-        }, rootProvenance(object));
-        return transport().stage(std::move(prepared.m_sections), prepared.m_maxBytes, prepared.m_flags);
+        auto prepared = prepareDocument(
+            c, DocumentMode::DIRECT_OBJECT,
+            [&](auto& body, auto& options) {
+                options.m_pBinaryDocument->writeClass(
+                    body, binary_detail::class_name(object.classInfo(), options), options);
+                serialization::write_object(body, object, format<CBinary>(), options);
+            },
+            rootProvenance(object));
+        return transport().stage(std::move(prepared.m_sections), prepared.m_maxBytes,
+                                 prepared.m_flags);
     }
     /// Reassemble independent physical buffers into the original document bytes.
     /// This validates the header directory and extents, not native content.
@@ -376,23 +404,24 @@ public:
     }
     /// Reconstruct through the ordinary graph reader after validating physical extents.
     /// The application chooses how to retrieve each named buffer; no path is opened.
-    CObjectGraph readGraphSections(const CBinarySectionBuffers& buffers, const CContext& c = {}) const {
+    CObjectGraph readGraphSections(const CBinarySectionBuffers& buffers,
+                                   const CContext& c = {}) const {
         auto buffer = transport().input(buffers, c.m_maxGraphBytes);
         std::istream in(&buffer);
         return readGraph(in, c);
     }
     /// Read independent tree buffers using ordinary tree reconstruction.
-    std::shared_ptr<CObject> readTreeSections(
-        const CBinarySectionBuffers& buffers, const CContext& c = {},
-        const CClassInfo& expected = CObject::staticClassInfo()) const {
+    std::shared_ptr<CObject>
+    readTreeSections(const CBinarySectionBuffers& buffers, const CContext& c = {},
+                     const CClassInfo& expected = CObject::staticClassInfo()) const {
         auto buffer = transport().input(buffers, c.m_maxGraphBytes);
         std::istream in(&buffer);
         return readTree(in, c, expected);
     }
     /// Read independent forest buffers, using the exact total extent.
-    memory::Vector<std::shared_ptr<CObject>> readForestSections(
-        const CBinarySectionBuffers& buffers, const CContext& c = {},
-        const CClassInfo& expected = CObject::staticClassInfo()) const {
+    memory::Vector<std::shared_ptr<CObject>>
+    readForestSections(const CBinarySectionBuffers& buffers, const CContext& c = {},
+                       const CClassInfo& expected = CObject::staticClassInfo()) const {
         auto buffer = transport().input(buffers, c.m_maxGraphBytes);
         std::istream in(&buffer);
         return readTreeSection(in, buffer.size(), c, expected);

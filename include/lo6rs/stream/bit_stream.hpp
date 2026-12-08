@@ -67,7 +67,8 @@ public:
         while (!bytes.empty()) {
             const auto count = std::min(bytes.size(), std::size_t{4096});
             m_error = StreamBitError::IO_FAILURE;
-            m_out.write(reinterpret_cast<const char*>(bytes.data()), static_cast<std::streamsize>(count));
+            m_out.write(reinterpret_cast<const char*>(bytes.data()),
+                        static_cast<std::streamsize>(count));
             if (!m_out)
                 return m_error;
             m_error = StreamBitError::NONE;
@@ -154,7 +155,9 @@ public:
         return StreamBitError::NONE;
     }
     /// Preflight an aligned byte read without accessing the stream.
-    StreamBitError byteReadStatus(std::size_t count) const noexcept { return checkBytes(count); }
+    StreamBitError byteReadStatus(std::size_t count) const noexcept {
+        return checkBytes(count);
+    }
     /// Transfer aligned octets directly into the caller's span.
     StreamBitError readBytes(std::span<std::byte> bytes) {
         const auto error = byteReadStatus(bytes.size());
@@ -181,7 +184,8 @@ public:
         while (count != 0) {
             const auto width = static_cast<unsigned>(std::min(count, std::size_t{64}));
             std::uint64_t ignored = 0;
-            if (readBits(ignored, width, StreamValueBitOrder::MOST_SIGNIFICANT_FIRST) != StreamBitError::NONE)
+            if (readBits(ignored, width, StreamValueBitOrder::MOST_SIGNIFICANT_FIRST) !=
+                StreamBitError::NONE)
                 return m_error;
             count -= width;
         }

@@ -24,13 +24,15 @@ template <class T> bool append_text_numeric_bounds(const CType& type, CBinaryTyp
         return false;
     if constexpr (std::is_integral_v<T>) {
         shape.m_settings.emplace_back("bounds-default");
-        for (T value : {numeric_ptr->minimum(), numeric_ptr->maximum(), numeric_ptr->initialValue()})
+        for (T value :
+             {numeric_ptr->minimum(), numeric_ptr->maximum(), numeric_ptr->initialValue()})
             shape.m_settings.push_back(std::to_string(value));
     } else {
         static_assert(std::numeric_limits<T>::is_iec559);
         using Word = std::conditional_t<sizeof(T) == 4, std::uint32_t, std::uint64_t>;
         shape.m_settings.emplace_back("bounds-default-bits");
-        for (T value : {numeric_ptr->minimum(), numeric_ptr->maximum(), numeric_ptr->initialValue()})
+        for (T value :
+             {numeric_ptr->minimum(), numeric_ptr->maximum(), numeric_ptr->initialValue()})
             shape.m_settings.push_back(std::to_string(std::bit_cast<Word>(value)));
     }
     return true;
@@ -79,7 +81,8 @@ inline void extend_text_type_shape(const CType& type, CBinaryTypeLayout& shape) 
     default:
         if (shape.m_tag == "integer" || shape.m_tag == "float") {
             // A native storage width alone does not authorize a semantic cast.
-            const bool described_bool = append_text_numeric_bounds<char>(type, shape) ||
+            const bool described_bool =
+                append_text_numeric_bounds<char>(type, shape) ||
                 append_text_numeric_bounds<signed char>(type, shape) ||
                 append_text_numeric_bounds<unsigned char>(type, shape) ||
                 append_text_numeric_bounds<short>(type, shape) ||
@@ -113,7 +116,8 @@ class CTextClassLayouts {
     static std::string name(const CClassInfo& cls, const CContext& c) {
         return std::string(graph_class_name(cls, c).m_human);
     }
-    memory::Vector<CBinaryPropertyLayout> ownFields(const CClassInfo& cls, const CContext& c) const {
+    memory::Vector<CBinaryPropertyLayout> ownFields(const CClassInfo& cls,
+                                                    const CContext& c) const {
         const auto selected = fields(cls, c);
         const auto inherited = cls.parent() ? fields(*cls.parent(), c).size() : 0;
         if (selected.size() > c.m_maxCollection)
@@ -133,10 +137,10 @@ class CTextClassLayouts {
                       bool capture_bool) {
         if (!depth)
             throw CError("Text class inheritance depth exceeded");
-        const auto parent = cls.parent()
-                                ? std::optional<std::size_t>(visit(*cls.parent(), c, depth - 1,
-                                                                  capture_bool))
-                                : std::nullopt;
+        const auto parent =
+            cls.parent()
+                ? std::optional<std::size_t>(visit(*cls.parent(), c, depth - 1, capture_bool))
+                : std::nullopt;
         const auto class_name = name(cls, c);
         if (class_name.empty() || class_name.size() > c.m_maxString ||
             graph_class(class_name, format<CText>(), c) != &cls)
@@ -167,7 +171,9 @@ public:
         for (std::size_t i = 0; i < m_entries.size(); ++i)
             m_indices.emplace(m_entries[i].m_name, i);
     }
-    const auto& entries() const noexcept { return m_entries; }
+    const auto& entries() const noexcept {
+        return m_entries;
+    }
     void capture(const CObject& object, const CContext& c) {
         if (object.genericData() && object.genericData()->m_unknownClassName)
             throw CError("unresolved class has no verified Text layout");

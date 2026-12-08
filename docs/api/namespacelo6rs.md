@@ -800,7 +800,7 @@ template <class T, class Tag>
 TypedType< CListIndex< Tag > > lo6rs::list_item_type(CList< T, Tag > &(*accessor_ptr)(), bool nullable_bool=true)
 ```
 
-Source: [`include/lo6rs/lists/item_type.hpp:132`](../../include/lo6rs/lists/item_type.hpp#L132)
+Source: [`include/lo6rs/lists/item_type.hpp:131`](../../include/lo6rs/lists/item_type.hpp#L131)
 
 <a name="namespacelo6rs_1a8e46d846047e5f1fa5a1ffa6b057ed00"></a>
 
@@ -811,7 +811,7 @@ template <class T, class Tag>
 TypedType< CContextListIndex< Tag > > lo6rs::contextual_list_item_type(CList< T, Tag > &(*accessor_ptr)(), bool nullable_bool=true)
 ```
 
-Source: [`include/lo6rs/lists/item_type.hpp:137`](../../include/lo6rs/lists/item_type.hpp#L137)
+Source: [`include/lo6rs/lists/item_type.hpp:136`](../../include/lo6rs/lists/item_type.hpp#L136)
 
 <a name="namespacelo6rs_1a6adc91abd62f4b90e518ebf333b343e7"></a>
 

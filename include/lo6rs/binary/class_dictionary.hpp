@@ -49,7 +49,8 @@ class CClassDictionary {
         return m_values.readString(in, c, role);
     }
     const CStreamIndexCodec& metadataIndex() const noexcept {
-        return m_configuration.m_pClassIndexComponent ? *m_configuration.m_pClassIndexComponent : m_index;
+        return m_configuration.m_pClassIndexComponent ? *m_configuration.m_pClassIndexComponent
+                                                      : m_index;
     }
     void writeMetadataString(std::ostream& out, std::string_view value, const CContext& c,
                              BinaryStringRole role) {
@@ -121,8 +122,8 @@ class CClassDictionary {
         }
         memory::Vector<CBinaryClassLayout> layouts;
         for (auto i = ancestry.rbegin(); i != ancestry.rend(); ++i) {
-            const auto parent = layouts.empty() ? std::nullopt :
-                std::optional<std::size_t>(layouts.size() - 1);
+            const auto parent =
+                layouts.empty() ? std::nullopt : std::optional<std::size_t>(layouts.size() - 1);
             layouts.push_back({class_name(**i, c), parent, ownFields(**i, c)});
         }
         return canonical_class_description(layouts, layouts.size() - 1,
@@ -452,14 +453,18 @@ public:
                 vocabulary.push_back({std::string(t.m_tag), std::move(type)});
         }
         if (const auto& digest_ptr = m_configuration.m_pClassDictionaryDigest)
-            write_digest_evidence(out, *digest_ptr,
+            write_digest_evidence(
+                out, *digest_ptr,
                 canonical_class_dictionary(m_classes, {c.m_maxGraphBytes, c.m_maxDepth}), c);
         if (const auto& digest_ptr = m_configuration.m_pClassDescriptionDigest)
             for (std::size_t i = 0; i < m_classes.size(); ++i)
-                write_digest_evidence(out, *digest_ptr, canonical_class_description(
-                    m_classes, i, {c.m_maxGraphBytes, c.m_maxDepth}), c);
+                write_digest_evidence(
+                    out, *digest_ptr,
+                    canonical_class_description(m_classes, i, {c.m_maxGraphBytes, c.m_maxDepth}),
+                    c);
         if (const auto& digest_ptr = m_configuration.m_pDynamicVocabularyDigest)
-            write_digest_evidence(out, *digest_ptr,
+            write_digest_evidence(
+                out, *digest_ptr,
                 canonical_dynamic_vocabulary(vocabulary, {c.m_maxGraphBytes, c.m_maxDepth}), c);
         if (!out)
             throw CError("binary class dictionary byte limit exceeded");
@@ -467,14 +472,16 @@ public:
     }
     void decodeClasses(std::string_view bytes, const CContext& c, bool dynamic_enabled_bool) {
         std::istringstream in{std::string(bytes)};
-        const auto n = m_configuration.m_externalClasses ? 0 : read_dictionary_count(in, metadataIndex(), c);
+        const auto n =
+            m_configuration.m_externalClasses ? 0 : read_dictionary_count(in, metadataIndex(), c);
         if (m_configuration.m_schemas != BinarySchemaSource::EMBEDDED) {
             for (std::size_t i = 0; i < n; ++i) {
                 auto name = readMetadataString(in, c, BinaryStringRole::CLASS_NAME);
                 if (name.empty() || m_externalEvidence.contains(name))
                     throw CError("empty or duplicate external class evidence identity");
-                m_externalEvidence.emplace(std::move(name), read_digest_record(
-                    in, *m_configuration.m_pClassDescriptionDigest, c));
+                m_externalEvidence.emplace(
+                    std::move(name),
+                    read_digest_record(in, *m_configuration.m_pClassDescriptionDigest, c));
             }
             require_end(in);
             return;
@@ -512,22 +519,35 @@ public:
         if (!dynamic_enabled_bool && !m_dynamicTypes.empty())
             throw CError("unexpected binary dynamic vocabulary");
         if (const auto& digest_ptr = m_configuration.m_pClassDictionaryDigest)
-            m_classDictionaryEvidence = read_verified_digest(in, *digest_ptr,
+            m_classDictionaryEvidence = read_verified_digest(
+                in, *digest_ptr,
                 canonical_class_dictionary(m_classes, {c.m_maxGraphBytes, c.m_maxDepth}), c);
         if (const auto& digest_ptr = m_configuration.m_pClassDescriptionDigest)
             for (std::size_t i = 0; i < m_classes.size(); ++i)
-                m_classDescriptionEvidence.emplace(m_classes[i].m_name,
-                    read_verified_digest(in, *digest_ptr, canonical_class_description(
-                        m_classes, i, {c.m_maxGraphBytes, c.m_maxDepth}), c));
+                m_classDescriptionEvidence.emplace(
+                    m_classes[i].m_name,
+                    read_verified_digest(in, *digest_ptr,
+                                         canonical_class_description(
+                                             m_classes, i, {c.m_maxGraphBytes, c.m_maxDepth}),
+                                         c));
         if (const auto& digest_ptr = m_configuration.m_pDynamicVocabularyDigest)
-            m_dynamicVocabularyEvidence = read_verified_digest(in, *digest_ptr,
+            m_dynamicVocabularyEvidence = read_verified_digest(
+                in, *digest_ptr,
                 canonical_dynamic_vocabulary(m_dynamicTypes, {c.m_maxGraphBytes, c.m_maxDepth}), c);
         require_end(in);
     }
-    const auto& dynamicVocabularyEvidence() const noexcept { return m_dynamicVocabularyEvidence; }
-    const auto& classDictionaryEvidence() const noexcept { return m_classDictionaryEvidence; }
-    const auto& classDescriptionEvidence() const noexcept { return m_classDescriptionEvidence; }
-    const auto& externalEvidence() const noexcept { return m_externalEvidence; }
+    const auto& dynamicVocabularyEvidence() const noexcept {
+        return m_dynamicVocabularyEvidence;
+    }
+    const auto& classDictionaryEvidence() const noexcept {
+        return m_classDictionaryEvidence;
+    }
+    const auto& classDescriptionEvidence() const noexcept {
+        return m_classDescriptionEvidence;
+    }
+    const auto& externalEvidence() const noexcept {
+        return m_externalEvidence;
+    }
     void validateDynamicTypes(const CContext& c) const {
         auto schema_ptr = dynamic_property_schema();
         for (auto& t : m_dynamicTypes) {

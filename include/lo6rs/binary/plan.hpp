@@ -164,7 +164,8 @@ inline void validate(const CBinaryConfiguration& f) {
         have[i] = true;
     }
     if (!have[2] || have[0] != f.usesStringDictionary() ||
-        have[1] != (f.m_schemas == BinarySchemaSource::EMBEDDED || bool(f.m_pClassDescriptionDigest)))
+        have[1] !=
+            (f.m_schemas == BinarySchemaSource::EMBEDDED || bool(f.m_pClassDescriptionDigest)))
         throw CError("binary configuration has missing or unused sections");
     if ((!f.m_magic.empty() && f.m_magic.size() != 4) ||
         (f.m_magic.empty() && f.m_sections.size() != 1))
@@ -178,7 +179,7 @@ inline void validate(const CBinaryConfiguration& f) {
         throw CError("custom binary components require a distinct sectioned format revision");
     if (bool(f.m_externalStrings) != bool(f.m_pStringDictionaryDigest) ||
         (f.m_externalStrings && (f.m_magic.empty() || f.m_revision <= 1 || !have[0] ||
-                                f.m_pStringDictionaryDigest->identity().empty())))
+                                 f.m_pStringDictionaryDigest->identity().empty())))
         throw CError("external string dictionary requires a versioned string section and digest");
     if (bool(f.m_pStringEntryComponent) != bool(f.m_pStringCountComponent))
         throw CError("counted string dictionary requires both entry and count codecs");
@@ -189,7 +190,8 @@ inline void validate(const CBinaryConfiguration& f) {
         const auto& count = *f.m_pStringCountComponent;
         require_stream_representation(entry.representation(), StreamDocumentKind::BINARY);
         require_stream_representation(count.representation(), StreamDocumentKind::BINARY);
-        require_stream_boundary(entry.boundaryContract(), StreamBoundaryContext::CONSECUTIVE_VALUES);
+        require_stream_boundary(entry.boundaryContract(),
+                                StreamBoundaryContext::CONSECUTIVE_VALUES);
         require_stream_index_boundary(count.boundaryContract());
         if (entry.boundaryContract().m_kind == StreamBoundaryKind::SCHEMA_EXTENT ||
             entry.poolRequirement() != StreamPoolRequirement::NONE ||
@@ -201,21 +203,24 @@ inline void validate(const CBinaryConfiguration& f) {
     if (f.m_pClassStringComponent) {
         if (!have[1] || f.m_externalClasses || f.m_schemas != BinarySchemaSource::EMBEDDED ||
             f.m_magic.empty() || f.m_revision <= 1)
-            throw CError("independent class dictionary requires a versioned embedded class section");
+            throw CError(
+                "independent class dictionary requires a versioned embedded class section");
         const auto& entry = *f.m_pClassStringComponent;
         const auto& index = *f.m_pClassIndexComponent;
         require_stream_representation(entry.representation(), StreamDocumentKind::BINARY);
         require_stream_representation(index.representation(), StreamDocumentKind::BINARY);
-        require_stream_boundary(entry.boundaryContract(), StreamBoundaryContext::CONSECUTIVE_VALUES);
+        require_stream_boundary(entry.boundaryContract(),
+                                StreamBoundaryContext::CONSECUTIVE_VALUES);
         require_stream_index_boundary(index.boundaryContract());
         if (entry.boundaryContract().m_kind == StreamBoundaryKind::SCHEMA_EXTENT ||
             entry.poolRequirement() != StreamPoolRequirement::NONE ||
             !entry.sectionDependencies().empty())
             throw CError("class dictionary string codec requires unavailable bootstrap knowledge");
     }
-    if (f.m_externalClasses && (!f.m_pClassDictionaryDigest ||
-                                f.m_schemas != BinarySchemaSource::EMBEDDED))
-        throw CError("external indexed class dictionary requires global digest and indexed classes");
+    if (f.m_externalClasses &&
+        (!f.m_pClassDictionaryDigest || f.m_schemas != BinarySchemaSource::EMBEDDED))
+        throw CError(
+            "external indexed class dictionary requires global digest and indexed classes");
     if (f.m_pClassDictionaryDigest &&
         (f.m_magic.empty() || f.m_revision <= 1 || f.m_schemas != BinarySchemaSource::EMBEDDED ||
          f.m_pClassDictionaryDigest->identity().empty()))
@@ -226,7 +231,8 @@ inline void validate(const CBinaryConfiguration& f) {
     if (f.m_pDynamicVocabularyDigest &&
         (f.m_magic.empty() || f.m_revision <= 2 || f.m_schemas != BinarySchemaSource::EMBEDDED ||
          f.m_pDynamicVocabularyDigest->identity().empty()))
-        throw CError("dynamic vocabulary digest requires revision greater than 2 and indexed classes");
+        throw CError(
+            "dynamic vocabulary digest requires revision greater than 2 and indexed classes");
     if (f.m_schemas == BinarySchemaSource::VERSIONED_EXTERNAL &&
         (f.m_classVersions.empty() == !f.m_classVersion))
         throw CError("versioned binary schema requires exactly one version map or provider");

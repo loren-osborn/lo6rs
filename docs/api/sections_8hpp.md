@@ -16,6 +16,7 @@ Section dependency planning and borrowed per-document services.
 - Class: [`lo6rs::serialization::CStreamSectionPlan`](classlo6rs_1_1serialization_1_1_c_stream_section_plan.md)
 - Class: [`lo6rs::serialization::CStreamStringPool`](classlo6rs_1_1serialization_1_1_c_stream_string_pool.md)
 - Class: [`lo6rs::serialization::CStreamSectionState`](classlo6rs_1_1serialization_1_1_c_stream_section_state.md)
+- Class: [`lo6rs::serialization::CStreamSectionKnowledge`](structlo6rs_1_1serialization_1_1_c_stream_section_knowledge.md)
 - Class: [`lo6rs::serialization::CStreamSectionComponent`](classlo6rs_1_1serialization_1_1_c_stream_section_component.md)
 - Class: [`lo6rs::serialization::CStreamSectionStates`](classlo6rs_1_1serialization_1_1_c_stream_section_states.md)
 - Class: [`lo6rs::serialization::CStreamStringServices`](structlo6rs_1_1serialization_1_1_c_stream_string_services.md)

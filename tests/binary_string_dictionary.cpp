@@ -113,7 +113,8 @@ void check_stored_dictionary() {
         rejects([&] { (void)codec_ptr->decode(std::string_view(expected).substr(0, i), limits); },
                 "truncated stored dictionary accepted");
     rejects([&] { (void)codec_ptr->decode(expected + "x", limits); }, "trailing storage accepted");
-    rejects([&] { (void)codec_ptr->decode("2;\"YQ==\"\"YQ==\"", limits); }, "duplicate storage accepted");
+    rejects([&] { (void)codec_ptr->decode("2;\"YQ==\"\"YQ==\"", limits); },
+            "duplicate storage accepted");
     rejects([&] { codec_ptr->write(out, {"a", "a"}, limits); }, "duplicate write accepted");
     check(out.str() == expected, "rejected storage write published bytes");
     auto small = limits;
@@ -138,10 +139,12 @@ void check_stored_dictionary() {
     check(!provider(limits) && calls == 2, "missing storage fabricated dictionary");
     available = "3;";
     rejects([&] { (void)provider(limits); }, "invalid storage treated as available");
-    const CStoredStringDictionaryCodec binary(varuint_index(), length_prefixed_string(varuint_index()));
+    const CStoredStringDictionaryCodec binary(varuint_index(),
+                                              length_prefixed_string(varuint_index()));
     check(binary.representation() == StreamRepresentation::BINARY_ONLY,
           "binary dictionary marked text");
-    check(binary.decode(binary.encode(entries, limits), limits) == entries, "binary storage round trip");
+    check(binary.decode(binary.encode(entries, limits), limits) == entries,
+          "binary storage round trip");
 }
 void check_fixed_pool() {
     CContext limits;

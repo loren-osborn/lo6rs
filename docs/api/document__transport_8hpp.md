@@ -12,6 +12,7 @@ Physical Binary header and section transport, independent of reconstruction.
 
 ## Related declarations
 
+- Class: [`lo6rs::serialization::binary_detail::CSectionBufferInput`](classlo6rs_1_1serialization_1_1binary__detail_1_1_c_section_buffer_input.md)
 - Class: [`lo6rs::serialization::binary_detail::CDocumentTransport`](structlo6rs_1_1serialization_1_1binary__detail_1_1_c_document_transport.md)
 - Class: [`lo6rs::serialization::binary_detail::CDocumentTransport::CParsedSections`](structlo6rs_1_1serialization_1_1binary__detail_1_1_c_document_transport_1_1_c_parsed_sections.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)

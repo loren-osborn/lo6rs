@@ -28,6 +28,7 @@ Source: [`include/lo6rs/detail/bounded_stream.hpp:9`](../../include/lo6rs/detail
 - Class: [`lo6rs::serialization::detail::CMergeGraphScanner`](classlo6rs_1_1serialization_1_1detail_1_1_c_merge_graph_scanner.md)
 - Class: [`lo6rs::serialization::detail::CObjectWriteTraversal`](classlo6rs_1_1serialization_1_1detail_1_1_c_object_write_traversal.md)
 - Class: [`lo6rs::serialization::detail::CSequenceReader`](classlo6rs_1_1serialization_1_1detail_1_1_c_sequence_reader.md)
+- Class: [`lo6rs::serialization::detail::CTextClassLayouts`](classlo6rs_1_1serialization_1_1detail_1_1_c_text_class_layouts.md)
 - Class: [`lo6rs::serialization::detail::CTranslationSources`](classlo6rs_1_1serialization_1_1detail_1_1_c_translation_sources.md)
 - Class: [`lo6rs::serialization::detail::CTreeCaptureInput`](classlo6rs_1_1serialization_1_1detail_1_1_c_tree_capture_input.md)
 - Class: [`lo6rs::serialization::detail::CTreeDiscovery`](classlo6rs_1_1serialization_1_1detail_1_1_c_tree_discovery.md)
@@ -377,6 +378,27 @@ void lo6rs::serialization::detail::scan_dynamic_references(const CGenericValue &
 Source: [`include/lo6rs/detail/recovery_scan.hpp:70`](../../include/lo6rs/detail/recovery_scan.hpp#L70)
 
 Visit the structurally described dynamic entries without decoding native values.
+
+<a name="namespacelo6rs_1_1serialization_1_1detail_1a0ef60314a6c8fe44ef435b80759cefd5"></a>
+
+### append\_text\_numeric\_bounds
+
+```cpp
+template <class T>
+bool lo6rs::serialization::detail::append_text_numeric_bounds(const CType &type, CBinaryTypeLayout &shape)
+```
+
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:16`](../../include/lo6rs/detail/text_class_layouts.hpp#L16)
+
+<a name="namespacelo6rs_1_1serialization_1_1detail_1a2058a8b03d2b9f263b46642da74f8740"></a>
+
+### extend\_text\_type\_shape
+
+```cpp
+void lo6rs::serialization::detail::extend_text_type_shape(const CType &type, CBinaryTypeLayout &shape)
+```
+
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:41`](../../include/lo6rs/detail/text_class_layouts.hpp#L41)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1a143e30b5d08241bb1d0e1032c89e5f01"></a>
 

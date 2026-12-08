@@ -4,26 +4,39 @@ using namespace lo6rs;
 using namespace lo6rs::serialization;
 namespace {
 void check(bool condition_bool, const char* message) {
-    if (!condition_bool) throw std::runtime_error(message);
+    if (!condition_bool)
+        throw std::runtime_error(message);
 }
 template <class F> void rejects(F action) {
-    try { action(); } catch (const CError&) { return; }
+    try {
+        action();
+    } catch (const CError&) {
+        return;
+    }
     throw std::runtime_error("expected Wire capture rejection");
 }
 void capture() {
-    const CWireStringDictionaryContract contract("strings", std::make_shared<const CStoredStringDictionaryCodec>(decimal_index(), quoted_string()), crc32_digest());
-    const CWireClassDictionaryContract class_contract("classes", std::make_shared<const CStoredClassDictionaryCodec>(decimal_index(), quoted_string()), crc32_digest());
+    const CWireStringDictionaryContract contract(
+        "strings",
+        std::make_shared<const CStoredStringDictionaryCodec>(decimal_index(), quoted_string()),
+        crc32_digest());
+    const CWireClassDictionaryContract class_contract(
+        "classes",
+        std::make_shared<const CStoredClassDictionaryCodec>(decimal_index(), quoted_string()),
+        crc32_digest());
     const memory::Vector<std::string> words{"Wood", "Steel"};
     const memory::Vector<CBinaryClassLayout> layouts{{"Root", std::nullopt, {}}};
     auto subjects = [&](bool matching) {
         return CWireNegotiationReceiver::Subjects{
-            std::make_shared<CWireStringDictionaryReceiver>(contract, matching ? std::optional(words) : std::nullopt),
+            std::make_shared<CWireStringDictionaryReceiver>(
+                contract, matching ? std::optional(words) : std::nullopt),
             std::make_shared<CWireClassDictionaryReceiver>(class_contract)};
     };
     const CWireCaptureCodec codec;
     for (bool match : {false, true}) {
-        CWireNegotiationAuthority sender({std::make_shared<CWireStringDictionaryAuthority>(contract, words),
-            std::make_shared<CWireClassDictionaryAuthority>(class_contract, layouts)});
+        CWireNegotiationAuthority sender(
+            {std::make_shared<CWireStringDictionaryAuthority>(contract, words),
+             std::make_shared<CWireClassDictionaryAuthority>(class_contract, layouts)});
         CWireNegotiationReceiver reader(subjects(match));
         CWireNegotiationCapture trace;
         while (!sender.ready()) {
@@ -39,8 +52,11 @@ void capture() {
         const auto bytes = codec.encode(trace);
         check(codec.encode(codec.decode(bytes)) == bytes, "capture round trip not exact");
         auto replay_ptr = replay_wire_receiver(codec.decode(bytes), subjects(match));
-        check(replay_ptr->ready() && session_string_dictionary_provider(replay_ptr, "strings")({}) == std::optional(words) &&
-            session_class_dictionary_provider(replay_ptr, "classes")({}).has_value(), "replay did not restore knowledge");
+        check(replay_ptr->ready() &&
+                  session_string_dictionary_provider(replay_ptr, "strings")({}) ==
+                      std::optional(words) &&
+                  session_class_dictionary_provider(replay_ptr, "classes")({}).has_value(),
+              "replay did not restore knowledge");
         rejects([&] { (void)replay_wire_receiver(trace, subjects(!match)); });
         auto bad = trace;
         bad.pop_back();
@@ -52,7 +68,8 @@ void capture() {
         std::get<CWireDictionaryReply>(bad[1]).m_token.m_evidence.m_digest[0] ^= 1;
         rejects([&] { (void)replay_wire_receiver(bad, subjects(match)); });
         bad = trace;
-        bad.push_back(trace[0]); bad.push_back(trace[1]);
+        bad.push_back(trace[0]);
+        bad.push_back(trace[1]);
         rejects([&] { (void)replay_wire_receiver(bad, subjects(match)); });
         for (std::size_t i = 0; i < bytes.size(); ++i)
             rejects([&] { (void)codec.decode(std::string_view(bytes).substr(0, i)); });
@@ -69,6 +86,12 @@ void capture() {
     }
     rejects([&] { (void)replay_wire_receiver({}, subjects(true)); });
 }
+} // namespace
+int main() try {
+    capture();
+    std::cout << "Wire capture PASS\n";
+    return 0;
+} catch (const std::exception& error) {
+    std::cerr << error.what() << '\n';
+    return 1;
 }
-int main() try { capture(); std::cout << "Wire capture PASS\n"; return 0; }
-catch (const std::exception& error) { std::cerr << error.what() << '\n'; return 1; }

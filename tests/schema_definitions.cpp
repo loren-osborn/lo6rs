@@ -60,7 +60,8 @@ void native_layout_envelope() {
             envelope.writeTree(out, source, codecs);
         const auto bytes = out.str();
         std::istringstream inspect(bytes);
-        auto declaration = graph_bool ? envelope.readGraphSchema(inspect) : envelope.readSchema(inspect);
+        auto declaration =
+            graph_bool ? envelope.readGraphSchema(inspect) : envelope.readSchema(inspect);
         check(declaration.m_classes.empty(), "native object declared as runtime class");
         auto layouts = envelope.readClassLayouts(inspect);
         check(layouts.size() == 3 && layouts[0].m_name == "Object" &&
@@ -115,7 +116,8 @@ void native_layout_envelope() {
     auto definition_ptr = std::make_unique<CRuntimeDefinedClass>(
         CName{"LayoutLocal", "Layout Local"}, &CBase::staticClassInfo());
     definition_ptr->addRuntimeProperty({"score", "Score"}, integer_type<int>(0, 10));
-    const auto& definition = runtime_source.m_pAssetContext->addClass(std::move(definition_ptr), factory());
+    const auto& definition =
+        runtime_source.m_pAssetContext->addClass(std::move(definition_ptr), factory());
     auto original_ptr = definition.create();
     auto& original = dynamic_cast<CBase&>(*original_ptr);
     original.m_pNext = &original;
@@ -141,14 +143,17 @@ void native_layout_envelope() {
           "missing runtime layout fixture");
     runtime_layouts[1].m_properties[0].m_name = "Changed Native";
     auto mismatch_bytes = runtime_bytes;
-    mismatch_bytes.replace(runtime_layout_pos, runtime_layout_bytes.size(), stored.encode(runtime_layouts));
+    mismatch_bytes.replace(runtime_layout_pos, runtime_layout_bytes.size(),
+                           stored.encode(runtime_layouts));
     auto failed_target = environment();
     std::istringstream mismatch_input(mismatch_bytes);
     rejects([&] { (void)envelope.readGraph(mismatch_input, codecs, bases, failed_target); });
-    check(failed_target.m_pAssetContext->classes().empty(), "layout mismatch published runtime class");
+    check(failed_target.m_pAssetContext->classes().empty(),
+          "layout mismatch published runtime class");
     std::istringstream truncated(runtime_bytes.substr(0, runtime_bytes.size() - 1));
     rejects([&] { (void)envelope.readGraph(truncated, codecs, bases, failed_target); });
-    check(failed_target.m_pAssetContext->classes().empty(), "truncated layout document published class");
+    check(failed_target.m_pAssetContext->classes().empty(),
+          "truncated layout document published class");
     CContext tiny;
     tiny.m_maxGraphBytes = 16;
     std::ostringstream bounded;
@@ -172,10 +177,10 @@ void envelope_document_modes() {
     first.m_native = 17;
     second.m_native = 29;
     const CObject* roots[] = {&first, &second};
-    for (const auto& envelope : {CTextRuntimeSchemaEnvelope{},
-                                 CTextRuntimeSchemaEnvelope::mergeFriendly(),
-                                 CTextRuntimeSchemaEnvelope::withClassLayouts(),
-                                 CTextRuntimeSchemaEnvelope::withExtendedClassLayouts()}) {
+    for (const auto& envelope :
+         {CTextRuntimeSchemaEnvelope{}, CTextRuntimeSchemaEnvelope::mergeFriendly(),
+          CTextRuntimeSchemaEnvelope::withClassLayouts(),
+          CTextRuntimeSchemaEnvelope::withExtendedClassLayouts()}) {
         std::ostringstream forest;
         envelope.writeForest(forest, roots, codecs);
         std::istringstream inspect(forest.str());
@@ -183,8 +188,7 @@ void envelope_document_modes() {
         std::istringstream in(forest.str() + forest.str());
         for (int i = 0; i < 2; ++i) {
             const auto restored = envelope.readForest(in, codecs, {});
-            check(restored.size() == 2 &&
-                      dynamic_cast<CBase&>(*restored[0]).m_native == 17 &&
+            check(restored.size() == 2 && dynamic_cast<CBase&>(*restored[0]).m_native == 17 &&
                       dynamic_cast<CBase&>(*restored[1]).m_native == 29,
                   "forest roots lost order or value");
         }
@@ -209,7 +213,8 @@ void envelope_document_modes() {
         std::ostringstream direct;
         envelope.writeObject(direct, source, codecs);
         std::istringstream direct_inspect(direct.str());
-        check(envelope.readObjectSchema(direct_inspect).m_classes.empty(), "unexpected direct schema");
+        check(envelope.readObjectSchema(direct_inspect).m_classes.empty(),
+              "unexpected direct schema");
         std::istringstream direct_in(direct.str() + "next");
         envelope.readObject(direct_in, destination, codecs, {});
         check(destination.m_embedded.m_native == 51 && direct_in.peek() == 'n',
@@ -222,12 +227,14 @@ void envelope_document_modes() {
         destination.m_embedded.m_native = 88;
         std::istringstream truncated(direct.str().substr(0, direct.str().size() - 1));
         rejects([&] { envelope.readObject(truncated, destination, codecs, {}); });
-        check(destination.m_embedded.m_native == 88, "truncated direct envelope changed destination");
+        check(destination.m_embedded.m_native == 88,
+              "truncated direct envelope changed destination");
         CContext restricted;
         restricted.m_allowGraphClass = [](const CClassInfo&) { return false; };
         std::istringstream forbidden(direct.str());
         rejects([&] { envelope.readObject(forbidden, destination, codecs, {}, restricted); });
-        check(destination.m_embedded.m_native == 88, "forbidden direct envelope changed destination");
+        check(destination.m_embedded.m_native == 88,
+              "forbidden direct envelope changed destination");
     }
 }
 
@@ -250,7 +257,8 @@ void envelope_modes_rollback() {
     auto target = environment();
     std::istringstream forest_in(forest.str());
     auto restored = envelope.readForest(forest_in, codecs, bases, target);
-    check(restored.size() == 2 && restored[0]->classInfo().property("score").get<int>(*restored[0]) == 7 &&
+    check(restored.size() == 2 &&
+              restored[0]->classInfo().property("score").get<int>(*restored[0]) == 7 &&
               dynamic_cast<CBase&>(*restored[1]).m_native == 51 &&
               target.m_pAssetContext->classes().size() == 1,
           "forest did not publish runtime definitions with its roots");
@@ -261,7 +269,8 @@ void envelope_modes_rollback() {
     auto failed = environment();
     std::istringstream bad_forest(invalid_forest);
     rejects([&] { (void)envelope.readForest(bad_forest, codecs, bases, failed); });
-    check(failed.m_pAssetContext->classes().empty(), "failed later forest root published declarations");
+    check(failed.m_pAssetContext->classes().empty(),
+          "failed later forest root published declarations");
 
     std::ostringstream direct;
     envelope.writeObject(direct, native, codecs, source);
@@ -298,11 +307,11 @@ struct CExtendedEnvelope : CObject {
     LO6RS_DECLARE_CLASS(CExtendedEnvelope, CObject);
 };
 LO6RS_BEGIN_CLASS(CExtendedEnvelope, "Extended Envelope")
-LO6RS_PROPERTY_NAMED(m_count, "count", "Count", integer_type<std::uint64_t>(
-    0, 9007199254740995ULL, 9007199254740993ULL));
+LO6RS_PROPERTY_NAMED(m_count, "count", "Count",
+                     integer_type<std::uint64_t>(0, 9007199254740995ULL, 9007199254740993ULL));
 LO6RS_PROPERTY_NAMED(m_ratio, "ratio", "Ratio", float_type<double>(-1.0, 1.0, 0.5));
-LO6RS_PROPERTY_NAMED(m_choice, "choice", "Choice", enum_type<int>(
-    {{2, {"zeta", "Zeta"}}, {1, {"alpha", "Alpha"}}}, 2));
+LO6RS_PROPERTY_NAMED(m_choice, "choice", "Choice",
+                     enum_type<int>({{2, {"zeta", "Zeta"}}, {1, {"alpha", "Alpha"}}}, 2));
 LO6RS_PROPERTY_NAMED(m_values, "values", "Values", sequence_type(integer_type<int>(0, 5, 3)));
 LO6RS_PROPERTY_NAMED(m_plain, "plain", "Plain", value_type<int>());
 LO6RS_END_CLASS()
@@ -321,24 +330,30 @@ void extended_layout_envelope() {
     check(layouts.size() == 2 && layouts[1].m_properties.size() == 5,
           "missing extended class fields");
     const auto& fields = layouts[1].m_properties;
-    check(fields[0].m_type.m_settings == memory::Vector<std::string>{
-              "unsigned", "64", "bounds-default", "0", "9007199254740995", "9007199254740993"},
+    check(fields[0].m_type.m_settings ==
+              memory::Vector<std::string>{"unsigned", "64", "bounds-default", "0",
+                                          "9007199254740995", "9007199254740993"},
           "integer range/default lost exact precision");
-    check(fields[1].m_type.m_settings == memory::Vector<std::string>{
-              "ieee754", "64", "bounds-default-bits", "13830554455654793216", "4607182418800017408",
-              "4602678819172646912"}, "floating range/default lost exact bits");
-    check(fields[2].m_type.m_settings == memory::Vector<std::string>{
-              "alpha", "zeta", "text-names-default", "zeta", "alpha", "Alpha", "zeta", "Zeta"},
+    check(fields[1].m_type.m_settings ==
+              memory::Vector<std::string>{"ieee754", "64", "bounds-default-bits",
+                                          "13830554455654793216", "4607182418800017408",
+                                          "4602678819172646912"},
+          "floating range/default lost exact bits");
+    check(fields[2].m_type.m_settings ==
+              memory::Vector<std::string>{"alpha", "zeta", "text-names-default", "zeta", "alpha",
+                                          "Alpha", "zeta", "Zeta"},
           "enum names/default missing or not canonical");
-    check(fields[3].m_type.m_children[0].m_settings == memory::Vector<std::string>{
-              "signed", "32", "bounds-default", "0", "5", "3"}, "nested integer constraints missing");
-    check(fields[4].m_type.m_settings == memory::Vector<std::string>{
-              "signed", "32", "shape-only"}, "unrecognized numeric descriptor claimed constraints");
+    check(fields[3].m_type.m_children[0].m_settings ==
+              memory::Vector<std::string>{"signed", "32", "bounds-default", "0", "5", "3"},
+          "nested integer constraints missing");
+    check(fields[4].m_type.m_settings == memory::Vector<std::string>{"signed", "32", "shape-only"},
+          "unrecognized numeric descriptor claimed constraints");
     std::istringstream in(bytes + "next");
     const auto restored_ptr = envelope.readTree(in, codecs, {});
     const auto& restored = dynamic_cast<const CExtendedEnvelope&>(*restored_ptr);
     check(restored.m_count == source.m_count && restored.m_choice == 2 &&
-              restored.m_values == source.m_values && in.peek() == 'n', "extended tree round trip failed");
+              restored.m_values == source.m_values && in.peek() == 'n',
+          "extended tree round trip failed");
     const auto layout_bytes = stored.encode(layouts);
     const auto offset = bytes.find(layout_bytes);
     check(offset != std::string::npos, "missing extended layout bytes");
@@ -370,7 +385,9 @@ void extended_layout_envelope() {
     check(dynamic_cast<CExtendedEnvelope&>(graph.root()).m_count == source.m_count,
           "extended graph round trip failed");
     std::istringstream wrong_revision(bytes);
-    rejects([&] { (void)CTextRuntimeSchemaEnvelope::withClassLayouts().readTree(wrong_revision, codecs, {}); });
+    rejects([&] {
+        (void)CTextRuntimeSchemaEnvelope::withClassLayouts().readTree(wrong_revision, codecs, {});
+    });
     std::ostringstream legacy;
     CTextRuntimeSchemaEnvelope::withClassLayouts().writeTree(legacy, source, codecs);
     std::istringstream old(legacy.str());
@@ -544,7 +561,10 @@ void schema_round_trip() {
     rejects([&] { (void)envelope.readTree(invalid_body, codecs, bases, failed_target); });
     check(failed_target.m_pAssetContext->classes().empty(), "invalid Text payload leaked schema");
     std::istringstream strict_input(envelope_bytes);
-    rejects([&] { (void)envelope.readTree(strict_input, codecs, bases, environment(CompatibilityMode::STRICT)); });
+    rejects([&] {
+        (void)envelope.readTree(strict_input, codecs, bases,
+                                environment(CompatibilityMode::STRICT));
+    });
     std::istringstream untrusted(envelope_bytes);
     rejects([&] { (void)envelope.readTree(untrusted, codecs, {}, failed_target); });
     check(failed_target.m_pAssetContext->classes().empty(), "unauthorized Text schema installed");
@@ -565,7 +585,8 @@ void schema_round_trip() {
           "editable envelope framing missing");
     std::istringstream editable_inspect(editable_bytes);
     check(binary.encodeObject(editable.readSchema(editable_inspect)) == bytes &&
-              editable_inspect.peek() == '|', "editable schema inspection extent");
+              editable_inspect.peek() == '|',
+          "editable schema inspection extent");
     auto edited = editable_bytes;
     const auto scale_pos = edited.rfind("2.5");
     check(scale_pos != std::string::npos, "editable scalar fixture missing");
@@ -592,7 +613,8 @@ void schema_round_trip() {
     check(editable_failed.m_pAssetContext->classes().empty(), "editable payload leaked schema");
     std::istringstream truncated_edit(edited.substr(0, edited.size() - 1));
     rejects([&] { (void)editable.readTree(truncated_edit, codecs, bases, editable_failed); });
-    check(editable_failed.m_pAssetContext->classes().empty(), "truncated editable payload leaked schema");
+    check(editable_failed.m_pAssetContext->classes().empty(),
+          "truncated editable payload leaked schema");
     std::istringstream old_profile(editable_bytes), new_profile(envelope_bytes);
     rejects([&] { (void)envelope.readSchema(old_profile); });
     rejects([&] { (void)editable.readSchema(new_profile); });
@@ -617,7 +639,8 @@ void schema_round_trip() {
         auto& graph_root = dynamic_cast<CBase&>(graph.root());
         check(graph.size() == 1 && graph_root.m_pNext == &graph_root &&
                   graph_root.classInfo().property("scale").get<double>(graph_root) == 2.5 &&
-                  graph_input.peek() == 'f', "Text runtime graph lost cycle or extent");
+                  graph_input.peek() == 'f',
+              "Text runtime graph lost cycle or extent");
         std::ostringstream graph_reexport;
         graph_envelope.writeGraph(graph_reexport, graph, codecs, graph_target);
         check(graph_reexport.str() == graph_bytes, "Text runtime graph re-export changed bytes");
@@ -625,13 +648,16 @@ void schema_round_trip() {
         std::istringstream tree_mode(graph_bytes);
         rejects([&] { (void)graph_envelope.readTree(tree_mode, codecs, bases, graph_failed); });
         std::istringstream truncated_graph(graph_bytes.substr(0, graph_bytes.size() - 1));
-        rejects([&] { (void)graph_envelope.readGraph(truncated_graph, codecs, bases, graph_failed); });
+        rejects(
+            [&] { (void)graph_envelope.readGraph(truncated_graph, codecs, bases, graph_failed); });
         auto invalid_graph = graph_bytes;
         const auto graph_brace = invalid_graph.rfind('}');
         check(graph_brace != std::string::npos, "missing graph payload body");
         invalid_graph[graph_brace] = ']';
         std::istringstream invalid_graph_input(invalid_graph);
-        rejects([&] { (void)graph_envelope.readGraph(invalid_graph_input, codecs, bases, graph_failed); });
+        rejects([&] {
+            (void)graph_envelope.readGraph(invalid_graph_input, codecs, bases, graph_failed);
+        });
         check(graph_failed.m_pAssetContext->classes().empty(), "failed graph leaked schema");
     }
     std::istringstream graph_wrong_mode(editable_bytes);

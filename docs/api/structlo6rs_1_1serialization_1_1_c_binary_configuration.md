@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/binary/configuration.hpp:15`](../../include/lo6rs/binary/configuration.hpp#L15)
+Source: [`include/lo6rs/binary/configuration.hpp:21`](../../include/lo6rs/binary/configuration.hpp#L21)
 
 Declarative configuration; compilation validates representation and section dependencies.
 
@@ -20,7 +20,7 @@ Declarative configuration; compilation validates representation and section depe
 std::string lo6rs::serialization::CBinaryConfiguration::m_magic = "LO6B"
 ```
 
-Source: [`include/lo6rs/binary/configuration.hpp:16`](../../include/lo6rs/binary/configuration.hpp#L16)
+Source: [`include/lo6rs/binary/configuration.hpp:22`](../../include/lo6rs/binary/configuration.hpp#L22)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_configuration_1a10d3d938ad62f2178e4da6cd133de4e9"></a>
 
@@ -30,7 +30,7 @@ Source: [`include/lo6rs/binary/configuration.hpp:16`](../../include/lo6rs/binary
 std::uint32_t lo6rs::serialization::CBinaryConfiguration::m_revision = 1
 ```
 
-Source: [`include/lo6rs/binary/configuration.hpp:17`](../../include/lo6rs/binary/configuration.hpp#L17)
+Source: [`include/lo6rs/binary/configuration.hpp:23`](../../include/lo6rs/binary/configuration.hpp#L23)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_configuration_1a1567258e4768e805f88d9fda2ae00723"></a>
 
@@ -41,7 +41,7 @@ memory::Vector<BinarySection> lo6rs::serialization::CBinaryConfiguration::m_sect
                                              BinarySection::OBJECTS}
 ```
 
-Source: [`include/lo6rs/binary/configuration.hpp:18`](../../include/lo6rs/binary/configuration.hpp#L18)
+Source: [`include/lo6rs/binary/configuration.hpp:24`](../../include/lo6rs/binary/configuration.hpp#L24)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_configuration_1a209ba544aa78c57f565d9ff009f1d886"></a>
 
@@ -51,7 +51,7 @@ Source: [`include/lo6rs/binary/configuration.hpp:18`](../../include/lo6rs/binary
 StringRepresentation lo6rs::serialization::CBinaryConfiguration::m_strings = StringRepresentation::DICTIONARY
 ```
 
-Source: [`include/lo6rs/binary/configuration.hpp:20`](../../include/lo6rs/binary/configuration.hpp#L20)
+Source: [`include/lo6rs/binary/configuration.hpp:26`](../../include/lo6rs/binary/configuration.hpp#L26)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_configuration_1a4cf4f7cc9c3e0e404ccb5a9246f6b3a8"></a>
 
@@ -61,7 +61,7 @@ Source: [`include/lo6rs/binary/configuration.hpp:20`](../../include/lo6rs/binary
 std::optional<StringRepresentation> lo6rs::serialization::CBinaryConfiguration::m_classNames
 ```
 
-Source: [`include/lo6rs/binary/configuration.hpp:21`](../../include/lo6rs/binary/configuration.hpp#L21)
+Source: [`include/lo6rs/binary/configuration.hpp:27`](../../include/lo6rs/binary/configuration.hpp#L27)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_configuration_1aca36cf9b0db67073bb7e75d0e4d15729"></a>
 
@@ -71,7 +71,7 @@ Source: [`include/lo6rs/binary/configuration.hpp:21`](../../include/lo6rs/binary
 std::optional<StringRepresentation> lo6rs::serialization::CBinaryConfiguration::m_schemaStrings
 ```
 
-Source: [`include/lo6rs/binary/configuration.hpp:21`](../../include/lo6rs/binary/configuration.hpp#L21)
+Source: [`include/lo6rs/binary/configuration.hpp:27`](../../include/lo6rs/binary/configuration.hpp#L27)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_configuration_1a3d5972e2192b773cb7689a94bfc53369"></a>
 
@@ -81,7 +81,7 @@ Source: [`include/lo6rs/binary/configuration.hpp:21`](../../include/lo6rs/binary
 std::optional<StringRepresentation> lo6rs::serialization::CBinaryConfiguration::m_enumNames
 ```
 
-Source: [`include/lo6rs/binary/configuration.hpp:21`](../../include/lo6rs/binary/configuration.hpp#L21)
+Source: [`include/lo6rs/binary/configuration.hpp:27`](../../include/lo6rs/binary/configuration.hpp#L27)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_configuration_1af552b24602a73ed0164f03cb653ffcdd"></a>
 
@@ -91,7 +91,7 @@ Source: [`include/lo6rs/binary/configuration.hpp:21`](../../include/lo6rs/binary
 std::optional<StringRepresentation> lo6rs::serialization::CBinaryConfiguration::m_resourceNames
 ```
 
-Source: [`include/lo6rs/binary/configuration.hpp:21`](../../include/lo6rs/binary/configuration.hpp#L21)
+Source: [`include/lo6rs/binary/configuration.hpp:27`](../../include/lo6rs/binary/configuration.hpp#L27)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_configuration_1ac3421e634ecf92beb591e74e6324fc0e"></a>
 
@@ -101,7 +101,7 @@ Source: [`include/lo6rs/binary/configuration.hpp:21`](../../include/lo6rs/binary
 BinaryOffsetEncoding lo6rs::serialization::CBinaryConfiguration::m_stringOffsets = BinaryOffsetEncoding::FIXED32
 ```
 
-Source: [`include/lo6rs/binary/configuration.hpp:22`](../../include/lo6rs/binary/configuration.hpp#L22)
+Source: [`include/lo6rs/binary/configuration.hpp:28`](../../include/lo6rs/binary/configuration.hpp#L28)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_configuration_1a26d9da1fb38f9cb3001b53cd09165ba9"></a>
 
@@ -111,7 +111,7 @@ Source: [`include/lo6rs/binary/configuration.hpp:22`](../../include/lo6rs/binary
 BinaryIndexEncoding lo6rs::serialization::CBinaryConfiguration::m_indices = BinaryIndexEncoding::VARUINT
 ```
 
-Source: [`include/lo6rs/binary/configuration.hpp:23`](../../include/lo6rs/binary/configuration.hpp#L23)
+Source: [`include/lo6rs/binary/configuration.hpp:29`](../../include/lo6rs/binary/configuration.hpp#L29)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_configuration_1a8c37bc48477b3f5bc23a450d44e4a7a9"></a>
 
@@ -121,7 +121,7 @@ Source: [`include/lo6rs/binary/configuration.hpp:23`](../../include/lo6rs/binary
 BinaryIndexEncoding lo6rs::serialization::CBinaryConfiguration::m_collectionCounts = BinaryIndexEncoding::VARUINT
 ```
 
-Source: [`include/lo6rs/binary/configuration.hpp:24`](../../include/lo6rs/binary/configuration.hpp#L24)
+Source: [`include/lo6rs/binary/configuration.hpp:30`](../../include/lo6rs/binary/configuration.hpp#L30)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_configuration_1abb7a5748ce6d619dc790002b777a88da"></a>
 
@@ -131,7 +131,7 @@ Source: [`include/lo6rs/binary/configuration.hpp:24`](../../include/lo6rs/binary
 BinaryIntegerEncoding lo6rs::serialization::CBinaryConfiguration::m_integers = BinaryIntegerEncoding::FIXED_LITTLE_ENDIAN
 ```
 
-Source: [`include/lo6rs/binary/configuration.hpp:25`](../../include/lo6rs/binary/configuration.hpp#L25)
+Source: [`include/lo6rs/binary/configuration.hpp:31`](../../include/lo6rs/binary/configuration.hpp#L31)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_configuration_1a4444a0b4bce5e684a9edcaad092a46a8"></a>
 
@@ -141,7 +141,7 @@ Source: [`include/lo6rs/binary/configuration.hpp:25`](../../include/lo6rs/binary
 BinaryReferenceEncoding lo6rs::serialization::CBinaryConfiguration::m_references = BinaryReferenceEncoding::NUMERIC
 ```
 
-Source: [`include/lo6rs/binary/configuration.hpp:26`](../../include/lo6rs/binary/configuration.hpp#L26)
+Source: [`include/lo6rs/binary/configuration.hpp:32`](../../include/lo6rs/binary/configuration.hpp#L32)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_configuration_1a6c644598e3c68d812657cec2d1dd876f"></a>
 
@@ -151,7 +151,7 @@ Source: [`include/lo6rs/binary/configuration.hpp:26`](../../include/lo6rs/binary
 BinarySchemaSource lo6rs::serialization::CBinaryConfiguration::m_schemas = BinarySchemaSource::EMBEDDED
 ```
 
-Source: [`include/lo6rs/binary/configuration.hpp:27`](../../include/lo6rs/binary/configuration.hpp#L27)
+Source: [`include/lo6rs/binary/configuration.hpp:33`](../../include/lo6rs/binary/configuration.hpp#L33)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_configuration_1a389afca96070d87f0d420c17112125d9"></a>
 
@@ -161,7 +161,7 @@ Source: [`include/lo6rs/binary/configuration.hpp:27`](../../include/lo6rs/binary
 BinaryFieldFraming lo6rs::serialization::CBinaryConfiguration::m_framing = BinaryFieldFraming::LENGTH_PREFIXED
 ```
 
-Source: [`include/lo6rs/binary/configuration.hpp:28`](../../include/lo6rs/binary/configuration.hpp#L28)
+Source: [`include/lo6rs/binary/configuration.hpp:34`](../../include/lo6rs/binary/configuration.hpp#L34)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_configuration_1a746dd279d6522ecd8b5c71c1a0d96389"></a>
 
@@ -171,7 +171,7 @@ Source: [`include/lo6rs/binary/configuration.hpp:28`](../../include/lo6rs/binary
 BinarySchemaEvolution lo6rs::serialization::CBinaryConfiguration::m_evolution = BinarySchemaEvolution::COMPATIBLE
 ```
 
-Source: [`include/lo6rs/binary/configuration.hpp:29`](../../include/lo6rs/binary/configuration.hpp#L29)
+Source: [`include/lo6rs/binary/configuration.hpp:35`](../../include/lo6rs/binary/configuration.hpp#L35)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_configuration_1a4a16ac394d91eb7f5df2de4364f511e1"></a>
 
@@ -181,7 +181,7 @@ Source: [`include/lo6rs/binary/configuration.hpp:29`](../../include/lo6rs/binary
 memory::Map<std::string, std::uint32_t> lo6rs::serialization::CBinaryConfiguration::m_classVersions
 ```
 
-Source: [`include/lo6rs/binary/configuration.hpp:31`](../../include/lo6rs/binary/configuration.hpp#L31)
+Source: [`include/lo6rs/binary/configuration.hpp:37`](../../include/lo6rs/binary/configuration.hpp#L37)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_configuration_1a197d1f3bfdd1017a2c78909067bfbc45"></a>
 
@@ -191,7 +191,7 @@ Source: [`include/lo6rs/binary/configuration.hpp:31`](../../include/lo6rs/binary
 std::function<std::uint32_t(const CClassInfo&)> lo6rs::serialization::CBinaryConfiguration::m_classVersion
 ```
 
-Source: [`include/lo6rs/binary/configuration.hpp:32`](../../include/lo6rs/binary/configuration.hpp#L32)
+Source: [`include/lo6rs/binary/configuration.hpp:38`](../../include/lo6rs/binary/configuration.hpp#L38)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_configuration_1a5eb3dc4a1bda80ea6a0c80e7511e8c8e"></a>
 
@@ -201,7 +201,135 @@ Source: [`include/lo6rs/binary/configuration.hpp:32`](../../include/lo6rs/binary
 std::function<std::optional<CBinaryTypeLayout>(const CType&)> lo6rs::serialization::CBinaryConfiguration::m_describeType
 ```
 
-Source: [`include/lo6rs/binary/configuration.hpp:33`](../../include/lo6rs/binary/configuration.hpp#L33)
+Source: [`include/lo6rs/binary/configuration.hpp:39`](../../include/lo6rs/binary/configuration.hpp#L39)
+
+<a name="structlo6rs_1_1serialization_1_1_c_binary_configuration_1a2549736dd628472175a8d4824e2d3ac4"></a>
+
+### m\_externalClasses
+
+```cpp
+CExternalClassDictionaryProvider lo6rs::serialization::CBinaryConfiguration::m_externalClasses
+```
+
+Source: [`include/lo6rs/binary/configuration.hpp:42`](../../include/lo6rs/binary/configuration.hpp#L42)
+
+Optional fixed ordered class dictionary, selected by the host for each operation.
+
+Uses the indexed class representation (EMBEDDED) but stores evidence, not layouts.
+
+<a name="structlo6rs_1_1serialization_1_1_c_binary_configuration_1a7af8c6b979aaae821ec9ddd72683040e"></a>
+
+### m\_pClassDictionaryDigest
+
+```cpp
+std::shared_ptr<const CStreamDigest> lo6rs::serialization::CBinaryConfiguration::m_pClassDictionaryDigest
+```
+
+Source: [`include/lo6rs/binary/configuration.hpp:45`](../../include/lo6rs/binary/configuration.hpp#L45)
+
+Optional global checksum of the ordered class dictionary (revision &gt; 1).
+
+Required when its layouts are supplied externally.
+
+<a name="structlo6rs_1_1serialization_1_1_c_binary_configuration_1a7c05e96b978c6e88e6655f13614bbb7a"></a>
+
+### m\_pClassDescriptionDigest
+
+```cpp
+std::shared_ptr<const CStreamDigest> lo6rs::serialization::CBinaryConfiguration::m_pClassDescriptionDigest
+```
+
+Source: [`include/lo6rs/binary/configuration.hpp:47`](../../include/lo6rs/binary/configuration.hpp#L47)
+
+Optional independent checksums of class descriptions including ancestry.
+
+<a name="structlo6rs_1_1serialization_1_1_c_binary_configuration_1af4939dcd1a5d128265bdae754b37ba06"></a>
+
+### m\_pDynamicVocabularyDigest
+
+```cpp
+std::shared_ptr<const CStreamDigest> lo6rs::serialization::CBinaryConfiguration::m_pDynamicVocabularyDigest
+```
+
+Source: [`include/lo6rs/binary/configuration.hpp:50`](../../include/lo6rs/binary/configuration.hpp#L50)
+
+Optional independent checksum of the embedded dynamic type vocabulary.
+
+Requires an explicitly agreed sectioned revision greater than 2.
+
+<a name="structlo6rs_1_1serialization_1_1_c_binary_configuration_1aeb43039adc9f9cc4e86d5f9ff8b1c9ad"></a>
+
+### m\_externalStrings
+
+```cpp
+CExternalStringDictionaryProvider lo6rs::serialization::CBinaryConfiguration::m_externalStrings
+```
+
+Source: [`include/lo6rs/binary/configuration.hpp:53`](../../include/lo6rs/binary/configuration.hpp#L53)
+
+Per-operation ordered external string mapping; nullopt means unavailable.
+
+The provider is trusted host code and must supply all used entries.
+
+<a name="structlo6rs_1_1serialization_1_1_c_binary_configuration_1ad13b7e3be7a43f9f366887e5cb330437"></a>
+
+### m\_pStringDictionaryDigest
+
+```cpp
+std::shared_ptr<const CStreamDigest> lo6rs::serialization::CBinaryConfiguration::m_pStringDictionaryDigest
+```
+
+Source: [`include/lo6rs/binary/configuration.hpp:55`](../../include/lo6rs/binary/configuration.hpp#L55)
+
+Mandatory digest for external string mappings (evidence replaces the string section).
+
+<a name="structlo6rs_1_1serialization_1_1_c_binary_configuration_1ab5265db6bc97d889521985dfdd6af93a"></a>
+
+### m\_pStringEntryComponent
+
+```cpp
+std::shared_ptr<const CStreamStringCodec> lo6rs::serialization::CBinaryConfiguration::m_pStringEntryComponent
+```
+
+Source: [`include/lo6rs/binary/configuration.hpp:58`](../../include/lo6rs/binary/configuration.hpp#L58)
+
+Optional independent counted-entry representation of the embedded string table.
+
+Both codecs must be supplied; neither may depend on the table being decoded.
+
+<a name="structlo6rs_1_1serialization_1_1_c_binary_configuration_1a2fa3c371c6fbefc8226063cb714b3327"></a>
+
+### m\_pStringCountComponent
+
+```cpp
+std::shared_ptr<const CStreamIndexCodec> lo6rs::serialization::CBinaryConfiguration::m_pStringCountComponent
+```
+
+Source: [`include/lo6rs/binary/configuration.hpp:59`](../../include/lo6rs/binary/configuration.hpp#L59)
+
+<a name="structlo6rs_1_1serialization_1_1_c_binary_configuration_1ab71cac21bcae6c07bc0df1cac62287de"></a>
+
+### m\_pClassStringComponent
+
+```cpp
+std::shared_ptr<const CStreamStringCodec> lo6rs::serialization::CBinaryConfiguration::m_pClassStringComponent
+```
+
+Source: [`include/lo6rs/binary/configuration.hpp:62`](../../include/lo6rs/binary/configuration.hpp#L62)
+
+Optional independent codecs for embedded class metadata (including dynamic types).
+
+These do not affect indices referring to classes in object data.
+
+<a name="structlo6rs_1_1serialization_1_1_c_binary_configuration_1a41cec3bef975231c247390d59789fbeb"></a>
+
+### m\_pClassIndexComponent
+
+```cpp
+std::shared_ptr<const CStreamIndexCodec> lo6rs::serialization::CBinaryConfiguration::m_pClassIndexComponent
+```
+
+Source: [`include/lo6rs/binary/configuration.hpp:63`](../../include/lo6rs/binary/configuration.hpp#L63)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_configuration_1a52ae7fbf1b1349782f72f9c5e7e66c80"></a>
 
@@ -211,7 +339,7 @@ Source: [`include/lo6rs/binary/configuration.hpp:33`](../../include/lo6rs/binary
 std::optional<CStreamValueConfiguration> lo6rs::serialization::CBinaryConfiguration::m_valueComponents
 ```
 
-Source: [`include/lo6rs/binary/configuration.hpp:35`](../../include/lo6rs/binary/configuration.hpp#L35)
+Source: [`include/lo6rs/binary/configuration.hpp:65`](../../include/lo6rs/binary/configuration.hpp#L65)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_configuration_1a041b8db346ecd309e2bf12b7233c901f"></a>
 
@@ -221,7 +349,7 @@ Source: [`include/lo6rs/binary/configuration.hpp:35`](../../include/lo6rs/binary
 std::shared_ptr<const CStreamIndexCodec> lo6rs::serialization::CBinaryConfiguration::m_pIndexComponent
 ```
 
-Source: [`include/lo6rs/binary/configuration.hpp:36`](../../include/lo6rs/binary/configuration.hpp#L36)
+Source: [`include/lo6rs/binary/configuration.hpp:66`](../../include/lo6rs/binary/configuration.hpp#L66)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_configuration_1a720fd46b5e730e0c9eb01638dee019c2"></a>
 
@@ -231,7 +359,7 @@ Source: [`include/lo6rs/binary/configuration.hpp:36`](../../include/lo6rs/binary
 std::shared_ptr<const CStreamIndexCodec> lo6rs::serialization::CBinaryConfiguration::m_pCountComponent
 ```
 
-Source: [`include/lo6rs/binary/configuration.hpp:36`](../../include/lo6rs/binary/configuration.hpp#L36)
+Source: [`include/lo6rs/binary/configuration.hpp:66`](../../include/lo6rs/binary/configuration.hpp#L66)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_configuration_1aa3ea734321cc01b2a793eac738f5b7c3"></a>
 
@@ -241,7 +369,7 @@ Source: [`include/lo6rs/binary/configuration.hpp:36`](../../include/lo6rs/binary
 std::shared_ptr<const CStreamBinaryHeaderCodec> lo6rs::serialization::CBinaryConfiguration::m_pHeaderComponent
 ```
 
-Source: [`include/lo6rs/binary/configuration.hpp:37`](../../include/lo6rs/binary/configuration.hpp#L37)
+Source: [`include/lo6rs/binary/configuration.hpp:67`](../../include/lo6rs/binary/configuration.hpp#L67)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_configuration_1a33a7a653b47073434d83f1c052f22ebd"></a>
 
@@ -251,7 +379,7 @@ Source: [`include/lo6rs/binary/configuration.hpp:37`](../../include/lo6rs/binary
 std::shared_ptr<const CStreamFieldCodec> lo6rs::serialization::CBinaryConfiguration::m_pFieldComponent
 ```
 
-Source: [`include/lo6rs/binary/configuration.hpp:38`](../../include/lo6rs/binary/configuration.hpp#L38)
+Source: [`include/lo6rs/binary/configuration.hpp:68`](../../include/lo6rs/binary/configuration.hpp#L68)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_configuration_1a20d64ced9ea092d578f39ded694b8c49"></a>
 
@@ -261,7 +389,7 @@ Source: [`include/lo6rs/binary/configuration.hpp:38`](../../include/lo6rs/binary
 std::shared_ptr<const CStreamCollectionCodec> lo6rs::serialization::CBinaryConfiguration::m_pCollectionComponent
 ```
 
-Source: [`include/lo6rs/binary/configuration.hpp:39`](../../include/lo6rs/binary/configuration.hpp#L39)
+Source: [`include/lo6rs/binary/configuration.hpp:69`](../../include/lo6rs/binary/configuration.hpp#L69)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_configuration_1a6bcd92efbf8f93418b9964da78b1ac72"></a>
 
@@ -271,7 +399,7 @@ Source: [`include/lo6rs/binary/configuration.hpp:39`](../../include/lo6rs/binary
 std::shared_ptr<const CStreamGraphEnvelopeCodec> lo6rs::serialization::CBinaryConfiguration::m_pGraphEnvelope = table_graph_envelope()
 ```
 
-Source: [`include/lo6rs/binary/configuration.hpp:40`](../../include/lo6rs/binary/configuration.hpp#L40)
+Source: [`include/lo6rs/binary/configuration.hpp:70`](../../include/lo6rs/binary/configuration.hpp#L70)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_configuration_1a36232ec23f2fb3ead1237225053c3e4d"></a>
 
@@ -281,7 +409,7 @@ Source: [`include/lo6rs/binary/configuration.hpp:40`](../../include/lo6rs/binary
 memory::Vector<std::shared_ptr<const CStreamSectionComponent> > lo6rs::serialization::CBinaryConfiguration::m_extraSections
 ```
 
-Source: [`include/lo6rs/binary/configuration.hpp:46`](../../include/lo6rs/binary/configuration.hpp#L46)
+Source: [`include/lo6rs/binary/configuration.hpp:78`](../../include/lo6rs/binary/configuration.hpp#L78)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_configuration_1a3e1a6449abac0b18177e1478d5b7c253"></a>
 
@@ -291,7 +419,7 @@ Source: [`include/lo6rs/binary/configuration.hpp:46`](../../include/lo6rs/binary
 memory::Vector<std::string> lo6rs::serialization::CBinaryConfiguration::m_sectionOrder
 ```
 
-Source: [`include/lo6rs/binary/configuration.hpp:49`](../../include/lo6rs/binary/configuration.hpp#L49)
+Source: [`include/lo6rs/binary/configuration.hpp:81`](../../include/lo6rs/binary/configuration.hpp#L81)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_configuration_1a917131747bf32368a8f553edc6aed7ae"></a>
 
@@ -301,7 +429,7 @@ Source: [`include/lo6rs/binary/configuration.hpp:49`](../../include/lo6rs/binary
 bool lo6rs::serialization::CBinaryConfiguration::customComponents() const
 ```
 
-Source: [`include/lo6rs/binary/configuration.hpp:41`](../../include/lo6rs/binary/configuration.hpp#L41)
+Source: [`include/lo6rs/binary/configuration.hpp:71`](../../include/lo6rs/binary/configuration.hpp#L71)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_configuration_1a5667f260f520650bbad390f78842489c"></a>
 
@@ -311,7 +439,7 @@ Source: [`include/lo6rs/binary/configuration.hpp:41`](../../include/lo6rs/binary
 StringRepresentation lo6rs::serialization::CBinaryConfiguration::representation(BinaryStringRole role) const noexcept
 ```
 
-Source: [`include/lo6rs/binary/configuration.hpp:50`](../../include/lo6rs/binary/configuration.hpp#L50)
+Source: [`include/lo6rs/binary/configuration.hpp:82`](../../include/lo6rs/binary/configuration.hpp#L82)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_configuration_1a2c65ba2520ff78a7285702de8d381e22"></a>
 
@@ -321,7 +449,7 @@ Source: [`include/lo6rs/binary/configuration.hpp:50`](../../include/lo6rs/binary
 bool lo6rs::serialization::CBinaryConfiguration::usesStringDictionary() const noexcept
 ```
 
-Source: [`include/lo6rs/binary/configuration.hpp:64`](../../include/lo6rs/binary/configuration.hpp#L64)
+Source: [`include/lo6rs/binary/configuration.hpp:96`](../../include/lo6rs/binary/configuration.hpp#L96)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_configuration_1a4ad3ab5c59d6ee218db0df37ec33c819"></a>
 
@@ -331,7 +459,21 @@ Source: [`include/lo6rs/binary/configuration.hpp:64`](../../include/lo6rs/binary
 static CBinaryConfiguration lo6rs::serialization::CBinaryConfiguration::dictionary()
 ```
 
-Source: [`include/lo6rs/binary/configuration.hpp:74`](../../include/lo6rs/binary/configuration.hpp#L74)
+Source: [`include/lo6rs/binary/configuration.hpp:106`](../../include/lo6rs/binary/configuration.hpp#L106)
+
+<a name="structlo6rs_1_1serialization_1_1_c_binary_configuration_1a44979cee6153ad99561f3d160446490a"></a>
+
+### selfDescribing
+
+```cpp
+static CBinaryConfiguration lo6rs::serialization::CBinaryConfiguration::selfDescribing()
+```
+
+Source: [`include/lo6rs/binary/configuration.hpp:112`](../../include/lo6rs/binary/configuration.hpp#L112)
+
+Versioned self-describing Binary candidate, with embedded class and string dictionaries and independent schema/vocabulary mismatch checks.
+
+Does not change the legacy [dictionary()](structlo6rs_1_1serialization_1_1_c_binary_configuration.md#structlo6rs_1_1serialization_1_1_c_binary_configuration_1a4ad3ab5c59d6ee218db0df37ec33c819) profile or infer a reader plan.
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_configuration_1aab96d530b93ab8b2852695352bcfc7fb"></a>
 
@@ -341,4 +483,4 @@ Source: [`include/lo6rs/binary/configuration.hpp:74`](../../include/lo6rs/binary
 static CBinaryConfiguration lo6rs::serialization::CBinaryConfiguration::packed()
 ```
 
-Source: [`include/lo6rs/binary/configuration.hpp:77`](../../include/lo6rs/binary/configuration.hpp#L77)
+Source: [`include/lo6rs/binary/configuration.hpp:120`](../../include/lo6rs/binary/configuration.hpp#L120)

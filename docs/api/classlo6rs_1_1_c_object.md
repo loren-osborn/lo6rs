@@ -28,7 +28,10 @@ Copy construction establishes a distinct identity; assignment preserves the dest
 - Derived class: [`lo6rs::schema::CSchemaDocument`](structlo6rs_1_1schema_1_1_c_schema_document.md)
 - Derived class: [`lo6rs::schema::CSchemaProperty`](structlo6rs_1_1schema_1_1_c_schema_property.md)
 - Derived class: [`lo6rs::schema::CSchemaType`](structlo6rs_1_1schema_1_1_c_schema_type.md)
+- Derived class: [`lo6rs::serialization::CParameterizedPhysicalProfile`](structlo6rs_1_1serialization_1_1_c_parameterized_physical_profile.md)
 - Derived class: [`lo6rs::serialization::CPhysicalBinding`](structlo6rs_1_1serialization_1_1_c_physical_binding.md)
+- Derived class: [`lo6rs::serialization::CPhysicalComponentDefinition`](structlo6rs_1_1serialization_1_1_c_physical_component_definition.md)
+- Derived class: [`lo6rs::serialization::CPhysicalEscapeMapping`](structlo6rs_1_1serialization_1_1_c_physical_escape_mapping.md)
 - Derived class: [`lo6rs::serialization::CPhysicalProfile`](structlo6rs_1_1serialization_1_1_c_physical_profile.md)
 
 ## Members

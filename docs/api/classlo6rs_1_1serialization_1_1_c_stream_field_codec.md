@@ -15,6 +15,7 @@ Read/write invoke the supplied continuation synchronously exactly once; a skippa
 
 - Derived class: [`lo6rs::serialization::stream_detail::CBase64Field`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_base64_field.md)
 - Derived class: [`lo6rs::serialization::stream_detail::CFixedField`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_fixed_field.md)
+- Derived class: [`lo6rs::serialization::stream_detail::CIndentedField`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_indented_field.md)
 - Derived class: [`lo6rs::serialization::stream_detail::CLengthField`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_length_field.md)
 - Derived class: [`lo6rs::serialization::stream_detail::CPositionalField`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_positional_field.md)
 - Derived class: [`lo6rs::serialization::stream_detail::CQuotedField`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_quoted_field.md)

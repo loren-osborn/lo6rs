@@ -316,9 +316,8 @@ static void nested_document_contexts() {
     const auto frame_ptr = base64_field(quoted_field());
     const auto& binary = default_stream_binary();
     std::ostringstream out;
-    frame_ptr->write(out, parent, [&](std::ostream& payload) {
-        binary.writeGraph(payload, root, child);
-    });
+    frame_ptr->write(out, parent,
+                     [&](std::ostream& payload) { binary.writeGraph(payload, root, child); });
     std::istringstream in(out.str() + "next");
     frame_ptr->read(in, parent, [&](std::istream& payload) {
         auto result = binary.readGraphStrict(payload, parent.nestedDocumentInheritingKnowledge());
@@ -328,8 +327,8 @@ static void nested_document_contexts() {
                      parent.hasRepresentationServices() && parent.hasTraversalServices());
     // Inherited reads participate in the enclosing asset transaction.
     CContext options;
-    auto asset_ptr = std::make_shared<CAssetContext>(CompatibilityMode::STRICT,
-                                                     CompatibilityMode::TRANSLATED);
+    auto asset_ptr =
+        std::make_shared<CAssetContext>(CompatibilityMode::STRICT, CompatibilityMode::TRANSLATED);
     options.m_pAssetContext = asset_ptr;
     rejects([&] {
         CAssetReadScope scope(options);

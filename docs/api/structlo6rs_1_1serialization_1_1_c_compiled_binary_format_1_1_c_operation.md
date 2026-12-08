@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/binary/document.hpp:31`](../../include/lo6rs/binary/document.hpp#L31)
+Source: [`include/lo6rs/binary/document.hpp:32`](../../include/lo6rs/binary/document.hpp#L32)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/binary/document.hpp:31`](../../include/lo6rs/binary/docu
 binary_detail::CSession lo6rs::serialization::CCompiledBinaryFormat::COperation::m_session
 ```
 
-Source: [`include/lo6rs/binary/document.hpp:32`](../../include/lo6rs/binary/document.hpp#L32)
+Source: [`include/lo6rs/binary/document.hpp:33`](../../include/lo6rs/binary/document.hpp#L33)
 
 <a name="structlo6rs_1_1serialization_1_1_c_compiled_binary_format_1_1_c_operation_1a6118c73e2fd1f20c9670c26b57155176"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/binary/document.hpp:32`](../../include/lo6rs/binary/docu
 CContext lo6rs::serialization::CCompiledBinaryFormat::COperation::m_context
 ```
 
-Source: [`include/lo6rs/binary/document.hpp:33`](../../include/lo6rs/binary/document.hpp#L33)
+Source: [`include/lo6rs/binary/document.hpp:34`](../../include/lo6rs/binary/document.hpp#L34)
 
 <a name="structlo6rs_1_1serialization_1_1_c_compiled_binary_format_1_1_c_operation_1a7cb45257903d36b82ffb9eba71a9c175"></a>
 
@@ -40,7 +40,7 @@ template <class Options>
 lo6rs::serialization::CCompiledBinaryFormat::COperation::COperation(const CCompiledBinaryFormat &format, StreamDirection direction, Options &&options, DocumentMode mode, std::shared_ptr< const COpaqueStreamProvenance > provenance_ptr={})
 ```
 
-Source: [`include/lo6rs/binary/document.hpp:38`](../../include/lo6rs/binary/document.hpp#L38)
+Source: [`include/lo6rs/binary/document.hpp:39`](../../include/lo6rs/binary/document.hpp#L39)
 
 <a name="structlo6rs_1_1serialization_1_1_c_compiled_binary_format_1_1_c_operation_1a77be2be6e9d1987ec400ba2e56cb0808"></a>
 
@@ -50,7 +50,7 @@ Source: [`include/lo6rs/binary/document.hpp:38`](../../include/lo6rs/binary/docu
 lo6rs::serialization::CCompiledBinaryFormat::COperation::COperation(const COperation &)=delete
 ```
 
-Source: [`include/lo6rs/binary/document.hpp:52`](../../include/lo6rs/binary/document.hpp#L52)
+Source: [`include/lo6rs/binary/document.hpp:53`](../../include/lo6rs/binary/document.hpp#L53)
 
 <a name="structlo6rs_1_1serialization_1_1_c_compiled_binary_format_1_1_c_operation_1a76acb7ea78a30350762b92b343d699bb"></a>
 
@@ -60,4 +60,4 @@ Source: [`include/lo6rs/binary/document.hpp:52`](../../include/lo6rs/binary/docu
 COperation & lo6rs::serialization::CCompiledBinaryFormat::COperation::operator=(const COperation &)=delete
 ```
 
-Source: [`include/lo6rs/binary/document.hpp:53`](../../include/lo6rs/binary/document.hpp#L53)
+Source: [`include/lo6rs/binary/document.hpp:54`](../../include/lo6rs/binary/document.hpp#L54)

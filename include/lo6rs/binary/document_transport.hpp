@@ -64,6 +64,7 @@ class CSectionBufferInput final : public std::streambuf {
         }
         return m_segment < m_segments.size();
     }
+
 protected:
     int_type underflow() override {
         return advance() ? traits_type::to_int_type(m_segments[m_segment][m_offset])
@@ -89,12 +90,15 @@ protected:
         }
         return n - static_cast<std::streamsize>(remaining);
     }
+
 public:
     CSectionBufferInput(memory::Vector<std::string_view> segments, std::size_t size)
         : m_segments(std::move(segments)), m_size(size) {}
     CSectionBufferInput(const CSectionBufferInput&) = delete;
     CSectionBufferInput& operator=(const CSectionBufferInput&) = delete;
-    std::size_t size() const noexcept { return m_size; }
+    std::size_t size() const noexcept {
+        return m_size;
+    }
 };
 /// Borrowed compiled section layout; does not own native object reconstruction.
 struct CDocumentTransport {
@@ -106,8 +110,8 @@ struct CDocumentTransport {
         return m_extent;
     }
     /// Calculate and stage the ordinary header without publishing any bytes.
-    std::string encodeHeader(const memory::Vector<std::string>& sections,
-                             std::size_t max_bytes, std::uint32_t flags) const {
+    std::string encodeHeader(const memory::Vector<std::string>& sections, std::size_t max_bytes,
+                             std::uint32_t flags) const {
         if (m_configuration.m_magic.empty() ||
             sections.size() != 3 + m_configuration.m_extraSections.size())
             throw CError("sectioned binary document required");
@@ -145,8 +149,8 @@ struct CDocumentTransport {
         if (!out)
             throw CError("configured binary document write failed");
     }
-    CBinarySectionBuffers stage(memory::Vector<std::string> sections,
-                                std::size_t max_bytes, std::uint32_t flags) const {
+    CBinarySectionBuffers stage(memory::Vector<std::string> sections, std::size_t max_bytes,
+                                std::uint32_t flags) const {
         CBinarySectionBuffers result;
         result.m_header = encodeHeader(sections, max_bytes, flags);
         for (std::size_t i = 0; i < m_layout.m_slots.size(); ++i)
@@ -173,8 +177,9 @@ struct CDocumentTransport {
         return header;
     }
     /// Validate every offset, including disabled slots and empty auxiliary sections.
-    memory::Vector<std::optional<std::size_t>> sectionSizes(
-        const CStreamBinaryHeader& header, std::size_t max_bytes, bool allow_empty_objects_bool) const {
+    memory::Vector<std::optional<std::size_t>> sectionSizes(const CStreamBinaryHeader& header,
+                                                            std::size_t max_bytes,
+                                                            bool allow_empty_objects_bool) const {
         const auto& offsets = header.m_offsets;
         const auto total = header.m_total;
         if (total > max_bytes || total < headerSize())
@@ -212,7 +217,8 @@ struct CDocumentTransport {
             throw CError("invalid independent binary section inventory");
         for (std::size_t i = 0; i < m_layout.m_slots.size(); ++i) {
             auto found = buffers.m_sections.find(m_layout.m_plan.sections()[i].m_name);
-            if (found == buffers.m_sections.end() || found->second.size() != *sizes[m_layout.m_slots[i]])
+            if (found == buffers.m_sections.end() ||
+                found->second.size() != *sizes[m_layout.m_slots[i]])
                 throw CError("invalid independent binary section extent");
         }
         return static_cast<std::size_t>(header.m_total);

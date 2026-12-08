@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/sections.hpp:68`](../../include/lo6rs/stream/sections.hpp#L68)
+Source: [`include/lo6rs/stream/sections.hpp:69`](../../include/lo6rs/stream/sections.hpp#L69)
 
 
 ## Related declarations
@@ -23,7 +23,7 @@ Source: [`include/lo6rs/stream/sections.hpp:68`](../../include/lo6rs/stream/sect
 virtual lo6rs::serialization::CStreamStringPool::~CStreamStringPool()=default
 ```
 
-Source: [`include/lo6rs/stream/sections.hpp:70`](../../include/lo6rs/stream/sections.hpp#L70)
+Source: [`include/lo6rs/stream/sections.hpp:71`](../../include/lo6rs/stream/sections.hpp#L71)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_string_pool_1ae66ce39e0a0318616663b0a262bf0e0a"></a>
 
@@ -33,7 +33,7 @@ Source: [`include/lo6rs/stream/sections.hpp:70`](../../include/lo6rs/stream/sect
 virtual std::size_t lo6rs::serialization::CStreamStringPool::internString(std::string_view, const CContext &)=0
 ```
 
-Source: [`include/lo6rs/stream/sections.hpp:71`](../../include/lo6rs/stream/sections.hpp#L71)
+Source: [`include/lo6rs/stream/sections.hpp:72`](../../include/lo6rs/stream/sections.hpp#L72)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_string_pool_1a5f3c10b9f1833f435fe321c186765ca7"></a>
 
@@ -43,4 +43,4 @@ Source: [`include/lo6rs/stream/sections.hpp:71`](../../include/lo6rs/stream/sect
 virtual std::string_view lo6rs::serialization::CStreamStringPool::lookupString(std::size_t) const =0
 ```
 
-Source: [`include/lo6rs/stream/sections.hpp:72`](../../include/lo6rs/stream/sections.hpp#L72)
+Source: [`include/lo6rs/stream/sections.hpp:73`](../../include/lo6rs/stream/sections.hpp#L73)

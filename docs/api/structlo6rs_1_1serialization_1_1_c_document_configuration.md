@@ -43,6 +43,18 @@ static CDocumentConfiguration lo6rs::serialization::CDocumentConfiguration::bina
 
 Source: [`include/lo6rs/configured_stream.hpp:272`](../../include/lo6rs/configured_stream.hpp#L272)
 
+<a name="structlo6rs_1_1serialization_1_1_c_document_configuration_1a1db944e2f94fc32f98c92703f5806aa9"></a>
+
+### selfDescribingBinary
+
+```cpp
+static CDocumentConfiguration lo6rs::serialization::CDocumentConfiguration::selfDescribingBinary()
+```
+
+Source: [`include/lo6rs/configured_stream.hpp:276`](../../include/lo6rs/configured_stream.hpp#L276)
+
+Explicit selection of the versioned self-describing Binary candidate.
+
 <a name="structlo6rs_1_1serialization_1_1_c_document_configuration_1ac64e1f221f6bce52257b151273670093"></a>
 
 ### wire
@@ -51,7 +63,7 @@ Source: [`include/lo6rs/configured_stream.hpp:272`](../../include/lo6rs/configur
 static CDocumentConfiguration lo6rs::serialization::CDocumentConfiguration::wire()
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:275`](../../include/lo6rs/configured_stream.hpp#L275)
+Source: [`include/lo6rs/configured_stream.hpp:279`](../../include/lo6rs/configured_stream.hpp#L279)
 
 <a name="structlo6rs_1_1serialization_1_1_c_document_configuration_1a0c25520f7e75e8438714b066d4cc4b28"></a>
 
@@ -61,4 +73,4 @@ Source: [`include/lo6rs/configured_stream.hpp:275`](../../include/lo6rs/configur
 static CDocumentConfiguration lo6rs::serialization::CDocumentConfiguration::packed()
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:278`](../../include/lo6rs/configured_stream.hpp#L278)
+Source: [`include/lo6rs/configured_stream.hpp:282`](../../include/lo6rs/configured_stream.hpp#L282)

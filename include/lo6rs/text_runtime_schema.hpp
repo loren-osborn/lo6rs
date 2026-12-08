@@ -27,20 +27,27 @@ class CTextRuntimeSchemaEnvelope {
     Revision m_revision = Revision::COUNTED;
 
     explicit CTextRuntimeSchemaEnvelope(Revision revision) : m_revision(revision) {}
-    bool indented() const noexcept { return m_revision != Revision::COUNTED; }
+    bool indented() const noexcept {
+        return m_revision != Revision::COUNTED;
+    }
     bool classLayouts() const noexcept {
         return m_revision == Revision::CLASS_LAYOUTS || extendedLayouts();
     }
-    bool extendedLayouts() const noexcept { return m_revision == Revision::EXTENDED_LAYOUTS; }
+    bool extendedLayouts() const noexcept {
+        return m_revision == Revision::EXTENDED_LAYOUTS;
+    }
 
     std::string_view magic(Mode mode) const noexcept {
         // Explicit header for each mode/revision; a reader never selects a
         // revision from the incoming bytes.
         constexpr std::string_view headers[4][4] = {
             {"LO6T-RUNTIME-1\n", "LO6T-RUNTIME-2\n", "LO6T-RUNTIME-3\n", "LO6T-RUNTIME-4\n"},
-            {"LO6T-RUNTIME-GRAPH-1\n", "LO6T-RUNTIME-GRAPH-2\n", "LO6T-RUNTIME-GRAPH-3\n", "LO6T-RUNTIME-GRAPH-4\n"},
-            {"LO6T-RUNTIME-FOREST-1\n", "LO6T-RUNTIME-FOREST-2\n", "LO6T-RUNTIME-FOREST-3\n", "LO6T-RUNTIME-FOREST-4\n"},
-            {"LO6T-RUNTIME-OBJECT-1\n", "LO6T-RUNTIME-OBJECT-2\n", "LO6T-RUNTIME-OBJECT-3\n", "LO6T-RUNTIME-OBJECT-4\n"}};
+            {"LO6T-RUNTIME-GRAPH-1\n", "LO6T-RUNTIME-GRAPH-2\n", "LO6T-RUNTIME-GRAPH-3\n",
+             "LO6T-RUNTIME-GRAPH-4\n"},
+            {"LO6T-RUNTIME-FOREST-1\n", "LO6T-RUNTIME-FOREST-2\n", "LO6T-RUNTIME-FOREST-3\n",
+             "LO6T-RUNTIME-FOREST-4\n"},
+            {"LO6T-RUNTIME-OBJECT-1\n", "LO6T-RUNTIME-OBJECT-2\n", "LO6T-RUNTIME-OBJECT-3\n",
+             "LO6T-RUNTIME-OBJECT-4\n"}};
         return headers[static_cast<std::size_t>(mode)][static_cast<std::size_t>(m_revision)];
     }
 
@@ -51,7 +58,8 @@ class CTextRuntimeSchemaEnvelope {
     }
     void writePart(std::ostream& out, const CContext& c, std::string_view bytes) const {
         if (indented()) {
-            indented_field()->write(out, c, [&](std::ostream& field) { detail::literal(field, bytes); });
+            indented_field()->write(out, c,
+                                    [&](std::ostream& field) { detail::literal(field, bytes); });
         } else {
             decimal_index()->write(out, bytes.size());
             detail::literal(out, bytes);
@@ -88,19 +96,19 @@ class CTextRuntimeSchemaEnvelope {
         if (options.m_pAssetContext &&
             !std::ranges::equal(options.contextualClasses(), options.m_pAssetContext->classes()))
             throw CError("Text runtime schema requires published source definitions");
-        const auto declarations = options.m_pAssetContext
-                                ? schema::capture_runtime_schema(*options.m_pAssetContext, codecs)
-                                : schema::CSchemaDocument{};
-        const auto declaration = default_stream_text().encodeObject(
-            declarations, options.nestedDocumentIsolated());
+        const auto declarations =
+            options.m_pAssetContext
+                ? schema::capture_runtime_schema(*options.m_pAssetContext, codecs)
+                : schema::CSchemaDocument{};
+        const auto declaration =
+            default_stream_text().encodeObject(declarations, options.nestedDocumentIsolated());
         detail::CTextClassLayouts layouts(child, extendedLayouts());
         if (classLayouts())
             child.m_observeObjectLayout = [&](const CObject& object, const CContext& c) {
                 layouts.capture(object, c);
             };
-        auto body = stream_detail::stage_payload(options, [&](std::ostream& payload) {
-            write(payload, child);
-        });
+        auto body = stream_detail::stage_payload(
+            options, [&](std::ostream& payload) { write(payload, child); });
         auto document = stream_detail::stage_payload(options, [&](std::ostream& staged) {
             detail::literal(staged, magic(mode));
             writePart(staged, options, declaration);
@@ -137,23 +145,23 @@ class CTextRuntimeSchemaEnvelope {
     static std::string_view directClass(const CObject& object, const CContext& c) {
         const auto& cls = object.classInfo();
         const std::string_view name = detail::graph_class_name(cls, c).m_human;
-        if (cls.recoveryOnly() || (object.genericData() && object.genericData()->m_unknownClassName) ||
-            name.empty() || name.size() > c.m_maxString ||
-            detail::graph_class(name, format<CText>(), c) != &cls ||
+        if (cls.recoveryOnly() ||
+            (object.genericData() && object.genericData()->m_unknownClassName) || name.empty() ||
+            name.size() > c.m_maxString || detail::graph_class(name, format<CText>(), c) != &cls ||
             (c.m_allowGraphClass && !c.m_allowGraphClass(cls)))
             throw CError("unregistered or rejected direct Text object class");
         return name;
     }
     template <class Read>
     auto readDocument(std::istream& in, const schema::CSchemaRegistry& codecs,
-                      std::span<const schema::CSchemaNativeBase> bases,
-                      const CContext& options, Mode mode, Read read) const {
+                      std::span<const schema::CSchemaNativeBase> bases, const CContext& options,
+                      Mode mode, Read read) const {
         if (!in)
             throw CError("invalid Text runtime schema input");
         return read_asset_document(in, options, [&](std::istream& bounded, const CContext& active) {
             auto declaration = inspect(bounded, active, mode);
             auto layouts = classLayouts() ? readClassLayouts(bounded, active)
-                                           : memory::Vector<CBinaryClassLayout>{};
+                                          : memory::Vector<CBinaryClassLayout>{};
             auto bytes = readPart(bounded, active);
             if (!declaration.m_classes.empty())
                 schema::install_runtime_schema(declaration, active, codecs, bases);
@@ -162,7 +170,8 @@ class CTextRuntimeSchemaEnvelope {
             detail::CTextClassLayouts inventory(std::move(layouts), child, extendedLayouts());
             if (classLayouts()) {
                 inventory.verifyAll(child);
-                child.m_allowGraphClass = [&, allow = child.m_allowGraphClass](const CClassInfo& cls) {
+                child.m_allowGraphClass = [&,
+                                           allow = child.m_allowGraphClass](const CClassInfo& cls) {
                     inventory.verify(cls, child);
                     return !allow || allow(cls);
                 };
@@ -201,7 +210,7 @@ public:
     /// Inspect the class layout section immediately following the mode-specific
     /// schema inspection. No class is installed or native binding selected.
     memory::Vector<CBinaryClassLayout> readClassLayouts(std::istream& in,
-                                                         const CContext& c = {}) const {
+                                                        const CContext& c = {}) const {
         if (!classLayouts() || !in)
             throw CError("Text class layout section not selected or invalid input");
         detail::CLimitedInput limited(in.rdbuf(), c.m_maxGraphBytes);
@@ -213,39 +222,43 @@ public:
     /// A source without an asset environment supplies an empty runtime schema.
     void writeTree(std::ostream& out, const CObject& root, const schema::CSchemaRegistry& codecs,
                    const CContext& options = {}) const {
-        writeDocument(out, codecs, options, Mode::TREE, [&](std::ostream& payload, const CContext& child) {
-            default_stream_text().writeTree(payload, root, child);
-        });
+        writeDocument(out, codecs, options, Mode::TREE,
+                      [&](std::ostream& payload, const CContext& child) {
+                          default_stream_text().writeTree(payload, root, child);
+                      });
     }
     /// Stage a graph with fresh identities and portable runtime declarations.
     void writeGraph(std::ostream& out, const CObject& root, const schema::CSchemaRegistry& codecs,
                     const CContext& options = {}) const {
-        writeDocument(out, codecs, options, Mode::GRAPH, [&](std::ostream& payload, const CContext& child) {
-            default_stream_text().writeGraph(payload, root, child);
-        });
+        writeDocument(out, codecs, options, Mode::GRAPH,
+                      [&](std::ostream& payload, const CContext& child) {
+                          default_stream_text().writeGraph(payload, root, child);
+                      });
     }
     /// Re-export a reconstructed graph with its retained identities.
-    void writeGraph(std::ostream& out, const CObjectGraph& graph, const schema::CSchemaRegistry& codecs,
-                    const CContext& options = {}) const {
-        writeDocument(out, codecs, options, Mode::GRAPH, [&](std::ostream& payload, const CContext& child) {
-            default_stream_text().writeGraph(payload, graph, child);
-        });
+    void writeGraph(std::ostream& out, const CObjectGraph& graph,
+                    const schema::CSchemaRegistry& codecs, const CContext& options = {}) const {
+        writeDocument(out, codecs, options, Mode::GRAPH,
+                      [&](std::ostream& payload, const CContext& child) {
+                          default_stream_text().writeGraph(payload, graph, child);
+                      });
     }
     /// Stage an ordered forest with a shared traversal budget. An empty forest is valid.
     void writeForest(std::ostream& out, std::span<const CObject* const> roots,
                      const schema::CSchemaRegistry& codecs, const CContext& options = {}) const {
-        writeDocument(out, codecs, options, Mode::FOREST,
-                      [&](std::ostream& payload, const CContext& child) {
-                          detail::literal(payload, default_stream_text().encodeTreeSection(roots, child));
-                      });
+        writeDocument(
+            out, codecs, options, Mode::FOREST, [&](std::ostream& payload, const CContext& child) {
+                detail::literal(payload, default_stream_text().encodeTreeSection(roots, child));
+            });
     }
     /// Stage a class-identified direct object body for an authoritative destination.
-    void writeObject(std::ostream& out, const CObject& object, const schema::CSchemaRegistry& codecs,
-                     const CContext& options = {}) const {
+    void writeObject(std::ostream& out, const CObject& object,
+                     const schema::CSchemaRegistry& codecs, const CContext& options = {}) const {
         writeDocument(out, codecs, options, Mode::DIRECT_OBJECT,
                       [&](std::ostream& payload, const CContext& child) {
                           quoted_string()->write(payload, directClass(object, child), child, {});
-                          detail::literal(payload, default_stream_text().encodeObject(object, child));
+                          detail::literal(payload,
+                                          default_stream_text().encodeObject(object, child));
                       });
     }
     /// Inspect and consume only the tree header and runtime schema, without installing it.
@@ -269,8 +282,8 @@ public:
      * translated/permissive knowledge. No automatic compatibility transition.
      */
     std::shared_ptr<CObject> readTree(std::istream& in, const schema::CSchemaRegistry& codecs,
-                                     std::span<const schema::CSchemaNativeBase> bases,
-                                     const CContext& options = {}) const {
+                                      std::span<const schema::CSchemaNativeBase> bases,
+                                      const CContext& options = {}) const {
         return readDocument(in, codecs, bases, options, Mode::TREE,
                             [](std::istream& payload, std::size_t, const CContext& child) {
                                 return default_stream_text().readTree(payload, child);
@@ -289,7 +302,8 @@ public:
     /// Read an entire ordered forest in one asset transaction, including empty forests.
     memory::Vector<std::shared_ptr<CObject>>
     readForest(std::istream& in, const schema::CSchemaRegistry& codecs,
-               std::span<const schema::CSchemaNativeBase> bases, const CContext& options = {}) const {
+               std::span<const schema::CSchemaNativeBase> bases,
+               const CContext& options = {}) const {
         return readDocument(in, codecs, bases, options, Mode::FOREST,
                             [](std::istream& payload, std::size_t size, const CContext& child) {
                                 return default_stream_text().readTreeSection(payload, size, child);
@@ -299,7 +313,8 @@ public:
     /// complete body extent before native publication. As with other inherited
     /// transactions, a caller must not expose changes before outer success.
     void readObject(std::istream& in, CObject& object, const schema::CSchemaRegistry& codecs,
-                    std::span<const schema::CSchemaNativeBase> bases, const CContext& options = {}) const {
+                    std::span<const schema::CSchemaNativeBase> bases,
+                    const CContext& options = {}) const {
         (void)readDocument(in, codecs, bases, options, Mode::DIRECT_OBJECT,
                            [&](std::istringstream& payload, std::size_t, const CContext& child) {
                                const auto name = quoted_string()->read(payload, child, {});
@@ -307,11 +322,11 @@ public:
                                    throw CError("direct Text object class mismatch");
                                // The entire outer frame is already staged in a string buffer.
                                // Its remaining extent is exact; no seek on the caller stream.
-                               const auto size = static_cast<std::size_t>(payload.rdbuf()->in_avail());
+                               const auto size =
+                                   static_cast<std::size_t>(payload.rdbuf()->in_avail());
                                default_stream_text().readObject(payload, size, object, child);
                                return true;
                            });
     }
-
 };
 } // namespace lo6rs::serialization

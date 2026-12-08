@@ -26,7 +26,8 @@ void stored_class_dictionary() {
     LO6RS_TEST_CHECK(simple.encode({{"A", std::nullopt, {}}}) == "1;\"A\"0;0;");
     std::istringstream in(bytes + "following");
     LO6RS_TEST_CHECK(canonical_class_dictionary(codec_ptr->read(in, bytes.size())) ==
-        canonical_class_dictionary(sample) && in.peek() == 'f');
+                         canonical_class_dictionary(sample) &&
+                     in.peek() == 'f');
     for (std::size_t i = 0; i < bytes.size(); ++i)
         LO6RS_TEST_THROWS(codec_ptr->decode(std::string_view(bytes).substr(0, i)));
     LO6RS_TEST_THROWS(codec_ptr->decode(bytes + "x"));
@@ -55,10 +56,10 @@ void stored_class_dictionary() {
     LO6RS_TEST_THROWS(codec_ptr->decode(bytes, limits));
     LO6RS_TEST_THROWS(CStoredClassDictionaryCodec(decimal_index(), dictionary_string()));
     std::optional<std::string> available = bytes;
-    auto provider = stored_class_dictionary_provider(codec_ptr, [&](const CContext&) {
-        return available;
-    });
-    LO6RS_TEST_CHECK(canonical_class_dictionary(*provider({})) == canonical_class_dictionary(sample));
+    auto provider =
+        stored_class_dictionary_provider(codec_ptr, [&](const CContext&) { return available; });
+    LO6RS_TEST_CHECK(canonical_class_dictionary(*provider({})) ==
+                     canonical_class_dictionary(sample));
     available.reset();
     LO6RS_TEST_CHECK(!provider({}));
     available = "invalid";
@@ -79,9 +80,8 @@ void stored_class_dictionary() {
     cfg.m_revision = 4;
     cfg.m_externalClasses = provider;
     cfg.m_pClassDictionaryDigest = crc32_digest();
-    cfg.m_externalStrings = stored_string_dictionary_provider(string_ptr, [&](const CContext&) {
-        return strings;
-    });
+    cfg.m_externalStrings =
+        stored_string_dictionary_provider(string_ptr, [&](const CContext&) { return strings; });
     cfg.m_pStringDictionaryDigest = crc32_digest();
     const CCompiledBinaryFormat external(cfg);
     const auto document = graph_bytes(external, a);
@@ -135,7 +135,8 @@ void self_describing_profile() {
     const auto forest = candidate.encodeTreeSection(roots);
     std::istringstream forest_input(forest);
     auto trees = candidate.readTreeSectionStrict(forest_input, forest.size());
-    LO6RS_TEST_CHECK(trees.size() == 1 && dynamic_cast<const CEntry&>(*trees.front()).m_number == -7);
+    LO6RS_TEST_CHECK(trees.size() == 1 &&
+                     dynamic_cast<const CEntry&>(*trees.front()).m_number == -7);
 }
 void global_validation() {
     CEntry a, b;
@@ -153,7 +154,8 @@ void global_validation() {
     const auto info = inspect(checked, bytes);
     LO6RS_TEST_CHECK(info.m_classDictionaryEvidence.has_value());
     LO6RS_TEST_CHECK(verify_digest(*cfg.m_pClassDictionaryDigest, *info.m_classDictionaryEvidence,
-        canonical_class_dictionary(info.m_classes)) == DigestVerification::MATCH);
+                                   canonical_class_dictionary(info.m_classes)) ==
+                     DigestVerification::MATCH);
     auto graph = load_graph(checked, bytes);
     check_graph(graph, a, b);
     LO6RS_TEST_THROWS(load_graph(checked, old));
@@ -174,7 +176,8 @@ void global_validation() {
     LO6RS_TEST_THROWS(inspect(checked, wrong_id));
     const auto report = checked.readerKnowledge().analyze({});
     LO6RS_TEST_CHECK(std::find(report.m_verifiable.begin(), report.m_verifiable.end(),
-        CKnowledgeKey{KnowledgeKind::CLASS_SCHEMA, "document classes"}) != report.m_verifiable.end());
+                               CKnowledgeKey{KnowledgeKind::CLASS_SCHEMA, "document classes"}) !=
+                     report.m_verifiable.end());
     cfg = CBinaryConfiguration::packed();
     cfg.m_pClassDictionaryDigest = crc32_digest();
     cfg.m_revision = 2;
@@ -195,9 +198,11 @@ void per_class_validation() {
         LO6RS_TEST_CHECK(info.m_classDictionaryEvidence.has_value() == global);
         LO6RS_TEST_CHECK(info.m_classDescriptionEvidence.size() == info.m_classes.size());
         for (std::size_t i = 0; i < info.m_classes.size(); ++i)
-            LO6RS_TEST_CHECK(verify_digest(*cfg.m_pClassDescriptionDigest,
-                info.m_classDescriptionEvidence.at(info.m_classes[i].m_name),
-                canonical_class_description(info.m_classes, i)) == DigestVerification::MATCH);
+            LO6RS_TEST_CHECK(
+                verify_digest(*cfg.m_pClassDescriptionDigest,
+                              info.m_classDescriptionEvidence.at(info.m_classes[i].m_name),
+                              canonical_class_description(info.m_classes, i)) ==
+                DigestVerification::MATCH);
         auto graph = load_graph(format, bytes);
         check_graph(graph, a, b);
         auto broken = bytes;
@@ -238,15 +243,16 @@ void external_class_validation() {
     const auto begin = static_cast<std::size_t>(info.m_sectionOffsets[1]);
     const auto end = static_cast<std::size_t>(info.m_sectionOffsets[2]);
     missing.erase(begin + 4, end - begin - 4);
-    for (std::size_t i = 0; i < 4; ++i) missing.at(begin + i) = 0;
+    for (std::size_t i = 0; i < 4; ++i)
+        missing.at(begin + i) = 0;
     patch64(missing, 28, begin + 4);
     patch64(missing, 36, missing.size());
     LO6RS_TEST_CHECK(inspect(format, missing).m_unverifiedClassDescriptionEvidence.empty());
     LO6RS_TEST_THROWS(load_graph(format, missing));
     const auto report = format.readerKnowledge().analyze({});
     LO6RS_TEST_CHECK(!report.complete());
-    LO6RS_TEST_CHECK(!report.has({{KnowledgeKind::CLASS_SCHEMA, "document classes"},
-        KnowledgeFidelity::EXACT}));
+    LO6RS_TEST_CHECK(
+        !report.has({{KnowledgeKind::CLASS_SCHEMA, "document classes"}, KnowledgeFidelity::EXACT}));
     CTreeRoot root, destination;
     root.m_embedded.m_number = 37;
     destination.m_embedded.m_number = -1;
@@ -274,13 +280,13 @@ void negotiated_string_dictionary() {
         return entries;
     };
     const auto expected = graph_bytes(CCompiledBinaryFormat(cfg), a);
-    auto stored_ptr = std::make_shared<const CStoredStringDictionaryCodec>(
-        decimal_index(), quoted_string());
+    auto stored_ptr =
+        std::make_shared<const CStoredStringDictionaryCodec>(decimal_index(), quoted_string());
     const CWireStringDictionaryContract contract("document strings", stored_ptr, crc32_digest());
     for (bool matching_bool : {false, true}) {
         auto sender_ptr = std::make_shared<CWireStringDictionaryAuthority>(contract, entries);
-        auto receiver_ptr = std::make_shared<CWireStringDictionaryReceiver>(contract,
-            matching_bool ? std::optional{entries} : std::nullopt);
+        auto receiver_ptr = std::make_shared<CWireStringDictionaryReceiver>(
+            contract, matching_bool ? std::optional{entries} : std::nullopt);
         cfg.m_externalStrings = negotiated_string_dictionary_provider(sender_ptr);
         const CCompiledBinaryFormat writer(cfg);
         cfg.m_externalStrings = negotiated_string_dictionary_provider(receiver_ptr);
@@ -301,7 +307,8 @@ void negotiated_string_dictionary() {
             sender_ptr->confirm(receiver_ptr->accept(*transfer));
         }
         writer.writeGraph(out, a);
-        LO6RS_TEST_CHECK(out.str() == expected && out.str().find("unused negotiated string") == std::string::npos);
+        LO6RS_TEST_CHECK(out.str() == expected &&
+                         out.str().find("unused negotiated string") == std::string::npos);
         auto graph = load_graph(reader, out.str());
         check_graph(graph, a, b);
         LO6RS_TEST_CHECK(inspect(reader, out.str()).m_strings == entries);
@@ -311,8 +318,10 @@ void negotiated_string_dictionary() {
         auto retained = load_graph(reader, graph_bytes(writer, a));
         check_graph(retained, a, b);
     }
-    LO6RS_TEST_THROWS(negotiated_string_dictionary_provider(std::shared_ptr<const CWireStringDictionaryAuthority>{}));
-    LO6RS_TEST_THROWS(negotiated_string_dictionary_provider(std::shared_ptr<const CWireStringDictionaryReceiver>{}));
+    LO6RS_TEST_THROWS(negotiated_string_dictionary_provider(
+        std::shared_ptr<const CWireStringDictionaryAuthority>{}));
+    LO6RS_TEST_THROWS(negotiated_string_dictionary_provider(
+        std::shared_ptr<const CWireStringDictionaryReceiver>{}));
 }
 void reconciled_string_dictionary() {
     CEntry a, b;
@@ -325,8 +334,10 @@ void reconciled_string_dictionary() {
     candidate.emplace_back("surplus candidate entry");
     std::reverse(entries.begin(), entries.end());
     const CWireReconciliationContract contract("strings", crc32_digest());
-    auto sender_ptr = std::make_shared<CWireReconciliationAuthority>(contract, reconciliation_string_entries(entries));
-    auto receiver_ptr = std::make_shared<CWireReconciliationReceiver>(contract, reconciliation_string_entries(candidate));
+    auto sender_ptr = std::make_shared<CWireReconciliationAuthority>(
+        contract, reconciliation_string_entries(entries));
+    auto receiver_ptr = std::make_shared<CWireReconciliationReceiver>(
+        contract, reconciliation_string_entries(candidate));
     auto cfg = CBinaryConfiguration::selfDescribing();
     cfg.m_pStringDictionaryDigest = crc32_digest();
     cfg.m_externalStrings = reconciled_string_dictionary_provider(sender_ptr);
@@ -339,11 +350,13 @@ void reconciled_string_dictionary() {
     const CWireReconciliationCodec codec(contract);
     sender_ptr->start(receiver_ptr->answer(sender_ptr->offer()));
     while (sender_ptr->hasQueries()) {
-        auto batch = std::get<CWireReconciliationBatch>(codec.decode(codec.encode(sender_ptr->nextBatch())));
+        auto batch =
+            std::get<CWireReconciliationBatch>(codec.decode(codec.encode(sender_ptr->nextBatch())));
         auto reply = receiver_ptr->answer(batch);
         sender_ptr->receive(std::get<CWireReconciliationReply>(codec.decode(codec.encode(reply))));
     }
-    auto patch = std::get<CWireReconciliationPatch>(codec.decode(codec.encode(sender_ptr->patch())));
+    auto patch =
+        std::get<CWireReconciliationPatch>(codec.decode(codec.encode(sender_ptr->patch())));
     LO6RS_TEST_CHECK(patch.m_updates.size() == 1);
     auto confirmation = receiver_ptr->accept(patch);
     LO6RS_TEST_THROWS(writer.writeGraph(out, a));
@@ -357,24 +370,31 @@ void reconciled_string_dictionary() {
 }
 void mixed_graph_channel() {
     CEntry a, b;
-    a.m_pNext = &b; b.m_pNext = &a; b.m_number = 91;
+    a.m_pNext = &b;
+    b.m_pNext = &a;
+    b.m_number = 91;
     const auto& legacy = default_binary_format();
     const auto info = inspect(legacy, graph_bytes(legacy, a));
     auto candidate = info.m_classes;
     for (auto& cls : candidate)
-        if (cls.m_name == "Base") cls.m_properties.front().m_name = "old-number";
-    const CWireStringDictionaryContract strings("strings",
-        std::make_shared<const CStoredStringDictionaryCodec>(decimal_index(), quoted_string()), crc32_digest());
+        if (cls.m_name == "Base")
+            cls.m_properties.front().m_name = "old-number";
+    const CWireStringDictionaryContract strings(
+        "strings",
+        std::make_shared<const CStoredStringDictionaryCodec>(decimal_index(), quoted_string()),
+        crc32_digest());
     auto sender = std::make_shared<CWireMixedAuthority>(CWireMixedAuthority::Subjects{
         std::make_shared<CWireStringDictionaryAuthority>(strings, info.m_strings),
-        std::make_shared<CWireReconciledClassAuthority>("classes", crc32_digest(), info.m_classes)});
+        std::make_shared<CWireReconciledClassAuthority>("classes", crc32_digest(),
+                                                        info.m_classes)});
     auto subjects = [&] {
         return CWireMixedReceiver::Subjects{
             std::make_shared<CWireStringDictionaryReceiver>(strings),
             std::make_shared<CWireReconciledClassReceiver>("classes", crc32_digest(), candidate)};
     };
     auto receiver = std::make_shared<CWireMixedReceiver>(subjects());
-    const CWireMixedMessageCodec messages({class_reconciliation_contract("classes", crc32_digest())});
+    const CWireMixedMessageCodec messages(
+        {class_reconciliation_contract("classes", crc32_digest())});
     const CWireMixedRecordingCodec recording_codec(messages);
     CWireMixedRecording recording;
     auto cfg = CBinaryConfiguration::selfDescribing();
@@ -403,7 +423,7 @@ void mixed_graph_channel() {
     }
     LO6RS_TEST_CHECK(updates == 1 && receiver->ready());
     writer.write(out, a);
-    CNonseekable buffer(out.str()+"!");
+    CNonseekable buffer(out.str() + "!");
     std::istream in(&buffer);
     auto graph = reader.read(in);
     check_graph(graph, a, b);
@@ -418,7 +438,9 @@ void mixed_graph_channel() {
     LO6RS_TEST_CHECK(recorded.rdbuf()->sgetc() == EOF);
     auto canonical = reconciled_class_layouts(reconciliation_class_entries(info.m_classes));
     auto direct = cfg;
-    direct.m_externalStrings = [strings = info.m_strings](const CContext&) { return std::optional(strings); };
+    direct.m_externalStrings = [strings = info.m_strings](const CContext&) {
+        return std::optional(strings);
+    };
     direct.m_externalClasses = [canonical](const CContext&) { return std::optional(canonical); };
     LO6RS_TEST_CHECK(out.str().substr(8) == graph_bytes(CCompiledBinaryFormat(direct), a));
 }
@@ -434,89 +456,100 @@ void negotiated_graph_channel() {
     auto layouts = info.m_classes;
     layouts.insert(layouts.begin(), {"Unused", std::nullopt, {}});
     for (std::size_t i = 1; i < layouts.size(); ++i)
-        if (layouts[i].m_parent) ++*layouts[i].m_parent;
+        if (layouts[i].m_parent)
+            ++*layouts[i].m_parent;
     auto cfg = CBinaryConfiguration::selfDescribing();
     cfg.m_pStringDictionaryDigest = crc32_digest();
-    const CWireStringDictionaryContract strings("strings", std::make_shared<const CStoredStringDictionaryCodec>(decimal_index(), quoted_string()), crc32_digest());
-    const CWireClassDictionaryContract classes("classes", std::make_shared<const CStoredClassDictionaryCodec>(decimal_index(), quoted_string()), crc32_digest());
+    const CWireStringDictionaryContract strings(
+        "strings",
+        std::make_shared<const CStoredStringDictionaryCodec>(decimal_index(), quoted_string()),
+        crc32_digest());
+    const CWireClassDictionaryContract classes(
+        "classes",
+        std::make_shared<const CStoredClassDictionaryCodec>(decimal_index(), quoted_string()),
+        crc32_digest());
     auto direct = cfg;
     direct.m_externalStrings = [entries](const CContext&) { return std::optional(entries); };
     direct.m_externalClasses = [layouts](const CContext&) { return std::optional(layouts); };
     const auto expected = graph_bytes(CCompiledBinaryFormat(direct), a);
     const CWireMessageCodec messages;
     const CWireCaptureCodec capture;
-    for (bool match_strings : {false, true}) for (bool match_classes : {false, true}) {
-        auto subjects = [&] {
-            return CWireNegotiationReceiver::Subjects{
-                std::make_shared<CWireStringDictionaryReceiver>(strings, match_strings ? std::optional(entries) : std::nullopt),
-                std::make_shared<CWireClassDictionaryReceiver>(classes, match_classes ? std::optional(layouts) : std::nullopt)};
-        };
-        auto sender_ptr = std::make_shared<CWireNegotiationAuthority>(CWireNegotiationAuthority::Subjects{
-            std::make_shared<CWireStringDictionaryAuthority>(strings, entries),
-            std::make_shared<CWireClassDictionaryAuthority>(classes, layouts)});
-        auto reader_ptr = std::make_shared<CWireNegotiationReceiver>(subjects());
-        const CWireGraphWriter writer(sender_ptr, cfg, "strings", "classes");
-        const CWireGraphReader reader(reader_ptr, cfg, "strings", "classes");
-        LO6RS_TEST_THROWS(CWireGraphWriter(sender_ptr, direct, "strings", "classes"));
-        LO6RS_TEST_THROWS(CWireGraphReader(reader_ptr, cfg, "classes", "strings"));
-        std::ostringstream out;
-        LO6RS_TEST_THROWS(writer.write(out, a));
-        LO6RS_TEST_CHECK(out.str().empty());
-        std::istringstream unavailable("not read");
-        LO6RS_TEST_THROWS(reader.read(unavailable));
-        LO6RS_TEST_CHECK(unavailable.tellg() == std::streampos(0));
-        CWireNegotiationCapture trace;
-        auto exchange = [&](const CWireDictionaryMessage& message) {
-            auto bytes = messages.encode(message);
-            auto decoded = messages.decode(bytes);
-            trace.push_back(decoded);
-            return decoded;
-        };
-        while (!sender_ptr->ready()) {
-            auto offer = exchange(sender_ptr->offer());
-            auto reply = exchange(reader_ptr->receive(offer));
-            if (auto transfer = sender_ptr->receive(reply)) {
-                auto confirmation = exchange(reader_ptr->receive(exchange(*transfer)));
-                LO6RS_TEST_THROWS(writer.write(out, a));
-                LO6RS_TEST_CHECK(out.str().empty());
-                LO6RS_TEST_CHECK(!sender_ptr->receive(confirmation));
+    for (bool match_strings : {false, true})
+        for (bool match_classes : {false, true}) {
+            auto subjects = [&] {
+                return CWireNegotiationReceiver::Subjects{
+                    std::make_shared<CWireStringDictionaryReceiver>(
+                        strings, match_strings ? std::optional(entries) : std::nullopt),
+                    std::make_shared<CWireClassDictionaryReceiver>(
+                        classes, match_classes ? std::optional(layouts) : std::nullopt)};
+            };
+            auto sender_ptr =
+                std::make_shared<CWireNegotiationAuthority>(CWireNegotiationAuthority::Subjects{
+                    std::make_shared<CWireStringDictionaryAuthority>(strings, entries),
+                    std::make_shared<CWireClassDictionaryAuthority>(classes, layouts)});
+            auto reader_ptr = std::make_shared<CWireNegotiationReceiver>(subjects());
+            const CWireGraphWriter writer(sender_ptr, cfg, "strings", "classes");
+            const CWireGraphReader reader(reader_ptr, cfg, "strings", "classes");
+            LO6RS_TEST_THROWS(CWireGraphWriter(sender_ptr, direct, "strings", "classes"));
+            LO6RS_TEST_THROWS(CWireGraphReader(reader_ptr, cfg, "classes", "strings"));
+            std::ostringstream out;
+            LO6RS_TEST_THROWS(writer.write(out, a));
+            LO6RS_TEST_CHECK(out.str().empty());
+            std::istringstream unavailable("not read");
+            LO6RS_TEST_THROWS(reader.read(unavailable));
+            LO6RS_TEST_CHECK(unavailable.tellg() == std::streampos(0));
+            CWireNegotiationCapture trace;
+            auto exchange = [&](const CWireDictionaryMessage& message) {
+                auto bytes = messages.encode(message);
+                auto decoded = messages.decode(bytes);
+                trace.push_back(decoded);
+                return decoded;
+            };
+            while (!sender_ptr->ready()) {
+                auto offer = exchange(sender_ptr->offer());
+                auto reply = exchange(reader_ptr->receive(offer));
+                if (auto transfer = sender_ptr->receive(reply)) {
+                    auto confirmation = exchange(reader_ptr->receive(exchange(*transfer)));
+                    LO6RS_TEST_THROWS(writer.write(out, a));
+                    LO6RS_TEST_CHECK(out.str().empty());
+                    LO6RS_TEST_CHECK(!sender_ptr->receive(confirmation));
+                }
             }
+            writer.write(out, a);
+            const auto frame = out.str();
+            LO6RS_TEST_CHECK(frame.substr(0, 4) == "LWG1" && frame.substr(8) == expected);
+            writer.write(out, a);
+            CNonseekable buffer(out.str() + "!");
+            std::istream input(&buffer);
+            auto graph = reader.read(input);
+            check_graph(graph, a, b);
+            graph = reader.read(input);
+            check_graph(graph, a, b);
+            LO6RS_TEST_CHECK(input.get() == '!');
+            const auto saved = capture.encode(trace);
+            const auto replay_ptr = replay_wire_receiver(capture.decode(saved), subjects());
+            const CWireGraphReader replay(replay_ptr, cfg, "strings", "classes");
+            std::istringstream recorded(frame);
+            graph = replay.read(recorded);
+            check_graph(graph, a, b);
+            CContext limits;
+            limits.m_maxGraphBytes = frame.size() - 1;
+            std::ostringstream limited_out;
+            LO6RS_TEST_THROWS(writer.write(limited_out, a, limits));
+            LO6RS_TEST_CHECK(limited_out.str().empty());
+            std::istringstream limited_in(frame);
+            LO6RS_TEST_THROWS(reader.read(limited_in, limits));
+            for (std::size_t n : {std::size_t(0), std::size_t(7), frame.size() - 1}) {
+                std::istringstream truncated(frame.substr(0, n));
+                LO6RS_TEST_THROWS(reader.read(truncated));
+            }
+            std::ostringstream trailing;
+            lo6rs::serialization::detail::literal(trailing, "LWG1");
+            network_index32()->write(trailing, expected.size() + 1);
+            lo6rs::serialization::detail::literal(trailing, expected + "!");
+            std::istringstream extra(trailing.str());
+            LO6RS_TEST_THROWS(reader.read(extra));
         }
-        writer.write(out, a);
-        const auto frame = out.str();
-        LO6RS_TEST_CHECK(frame.substr(0, 4) == "LWG1" && frame.substr(8) == expected);
-        writer.write(out, a);
-        CNonseekable buffer(out.str() + "!");
-        std::istream input(&buffer);
-        auto graph = reader.read(input);
-        check_graph(graph, a, b);
-        graph = reader.read(input);
-        check_graph(graph, a, b);
-        LO6RS_TEST_CHECK(input.get() == '!');
-        const auto saved = capture.encode(trace);
-        const auto replay_ptr = replay_wire_receiver(capture.decode(saved), subjects());
-        const CWireGraphReader replay(replay_ptr, cfg, "strings", "classes");
-        std::istringstream recorded(frame);
-        graph = replay.read(recorded);
-        check_graph(graph, a, b);
-        CContext limits;
-        limits.m_maxGraphBytes = frame.size() - 1;
-        std::ostringstream limited_out;
-        LO6RS_TEST_THROWS(writer.write(limited_out, a, limits));
-        LO6RS_TEST_CHECK(limited_out.str().empty());
-        std::istringstream limited_in(frame);
-        LO6RS_TEST_THROWS(reader.read(limited_in, limits));
-        for (std::size_t n : {std::size_t(0), std::size_t(7), frame.size() - 1}) {
-            std::istringstream truncated(frame.substr(0, n));
-            LO6RS_TEST_THROWS(reader.read(truncated));
-        }
-        std::ostringstream trailing;
-        lo6rs::serialization::detail::literal(trailing, "LWG1");
-        network_index32()->write(trailing, expected.size() + 1);
-        lo6rs::serialization::detail::literal(trailing, expected + "!");
-        std::istringstream extra(trailing.str());
-        LO6RS_TEST_THROWS(reader.read(extra));
-    }
 }
 void external_string_validation() {
     CEntry a, b;
@@ -546,14 +579,15 @@ void external_string_validation() {
     LO6RS_TEST_CHECK(calls == 3 && info.m_strings == entries && info.m_stringDictionaryEvidence);
     LO6RS_TEST_CHECK(bytes.find("unused external entry") == std::string::npos);
     LO6RS_TEST_CHECK(verify_digest(*cfg.m_pStringDictionaryDigest, *info.m_stringDictionaryEvidence,
-        canonical_string_dictionary(entries)) == DigestVerification::MATCH);
+                                   canonical_string_dictionary(entries)) ==
+                     DigestVerification::MATCH);
     const auto report = format.readerKnowledge().analyze({});
     const CKnowledgeKey key{KnowledgeKind::STRING_DICTIONARY, "document strings"};
     LO6RS_TEST_CHECK(!report.complete() && !report.has({key, KnowledgeFidelity::EXACT}));
     const auto known = format.readerKnowledge().analyze({{key, KnowledgeFidelity::EXACT}});
     LO6RS_TEST_CHECK(known.complete());
     LO6RS_TEST_CHECK(std::find(known.m_verifiable.begin(), known.m_verifiable.end(), key) !=
-        known.m_verifiable.end());
+                     known.m_verifiable.end());
     auto altered = bytes;
     altered.at(static_cast<std::size_t>(info.m_sectionOffsets[1]) - 1) ^= 1;
     LO6RS_TEST_THROWS(load_graph(format, altered));
@@ -674,7 +708,9 @@ void independent_class_dictionary_encoding() {
     wrong.m_pClassStringComponent.reset();
     LO6RS_TEST_THROWS(load_graph(CCompiledBinaryFormat(wrong), bytes));
     wrong = cfg;
-    wrong.m_externalClasses = [classes = original.m_classes](const CContext&) { return std::optional{classes}; };
+    wrong.m_externalClasses = [classes = original.m_classes](const CContext&) {
+        return std::optional{classes};
+    };
     LO6RS_TEST_THROWS(CCompiledBinaryFormat(wrong));
     LO6RS_TEST_CHECK(graph_bytes(legacy, a) == legacy_bytes);
 }
@@ -688,11 +724,13 @@ void external_indexed_class_dictionary() {
     auto classes = inspect(legacy, legacy_bytes).m_classes;
     // Prepend an unused root entry: every original index must now shift.
     for (auto& cls : classes)
-        if (cls.m_parent) ++*cls.m_parent;
+        if (cls.m_parent)
+            ++*cls.m_parent;
     classes.insert(classes.begin(), {"UnusedExternalClass", std::nullopt, {}});
     auto cfg = CBinaryConfiguration::dictionary();
     int calls = 0;
-    cfg.m_externalClasses = [&](const CContext&) -> std::optional<memory::Vector<CBinaryClassLayout>> {
+    cfg.m_externalClasses =
+        [&](const CContext&) -> std::optional<memory::Vector<CBinaryClassLayout>> {
         ++calls;
         return classes;
     };
@@ -707,11 +745,14 @@ void external_indexed_class_dictionary() {
     check_graph(graph, a, b);
     const auto info = inspect(format, bytes);
     LO6RS_TEST_CHECK(calls == 3 && info.m_classes.size() == classes.size() &&
-        info.m_classes[0].m_name == "UnusedExternalClass" && info.m_classDictionaryEvidence);
+                     info.m_classes[0].m_name == "UnusedExternalClass" &&
+                     info.m_classDictionaryEvidence);
     LO6RS_TEST_CHECK(bytes.find("UnusedExternalClass") == std::string::npos);
     LO6RS_TEST_CHECK(verify_digest(*cfg.m_pClassDictionaryDigest, *info.m_classDictionaryEvidence,
-        canonical_class_dictionary(classes)) == DigestVerification::MATCH);
-    const CKnowledgeFact schema{{KnowledgeKind::CLASS_SCHEMA, "document classes"}, KnowledgeFidelity::EXACT};
+                                   canonical_class_dictionary(classes)) ==
+                     DigestVerification::MATCH);
+    const CKnowledgeFact schema{{KnowledgeKind::CLASS_SCHEMA, "document classes"},
+                                KnowledgeFidelity::EXACT};
     const auto report = format.readerKnowledge().analyze({});
     LO6RS_TEST_CHECK(!report.complete() && !report.has(schema));
     LO6RS_TEST_CHECK(format.readerKnowledge().analyze({schema}).complete());
@@ -733,9 +774,7 @@ void external_indexed_class_dictionary() {
     classes = saved;
     auto combined = cfg;
     const auto strings = inspect(legacy, legacy_bytes).m_strings;
-    combined.m_externalStrings = [strings](const CContext&) {
-        return std::optional{strings};
-    };
+    combined.m_externalStrings = [strings](const CContext&) { return std::optional{strings}; };
     combined.m_pStringDictionaryDigest = crc32_digest();
     combined.m_pClassDescriptionDigest = crc32_digest();
     const CCompiledBinaryFormat shared(combined);
@@ -744,12 +783,15 @@ void external_indexed_class_dictionary() {
     check_graph(shared_graph, a, b);
     const auto shared_info = inspect(shared, shared_bytes);
     LO6RS_TEST_CHECK(shared_info.m_strings == strings && shared_info.m_stringDictionaryEvidence &&
-        shared_info.m_classDictionaryEvidence && shared_info.m_classDescriptionEvidence.size() == classes.size());
-    const CKnowledgeFact string_fact{{KnowledgeKind::STRING_DICTIONARY, "document strings"}, KnowledgeFidelity::EXACT};
+                     shared_info.m_classDictionaryEvidence &&
+                     shared_info.m_classDescriptionEvidence.size() == classes.size());
+    const CKnowledgeFact string_fact{{KnowledgeKind::STRING_DICTIONARY, "document strings"},
+                                     KnowledgeFidelity::EXACT};
     LO6RS_TEST_CHECK(!shared.readerKnowledge().analyze({schema}).complete());
     LO6RS_TEST_CHECK(shared.readerKnowledge().analyze({schema, string_fact}).complete());
     auto missing = cfg;
-    missing.m_externalClasses = [](const CContext&) -> std::optional<memory::Vector<CBinaryClassLayout>> {
+    missing.m_externalClasses =
+        [](const CContext&) -> std::optional<memory::Vector<CBinaryClassLayout>> {
         return std::nullopt;
     };
     LO6RS_TEST_THROWS(load_graph(CCompiledBinaryFormat(missing), bytes));
@@ -773,8 +815,9 @@ void dynamic_vocabulary_validation() {
     const auto empty_bytes = graph_bytes(empty_format, entry);
     const auto empty_info = inspect(empty_format, empty_bytes);
     LO6RS_TEST_CHECK(empty_info.m_dynamicTypes.empty() && empty_info.m_dynamicVocabularyEvidence);
-    LO6RS_TEST_CHECK(verify_digest(*cfg.m_pDynamicVocabularyDigest, *empty_info.m_dynamicVocabularyEvidence,
-        canonical_dynamic_vocabulary({})) == DigestVerification::MATCH);
+    LO6RS_TEST_CHECK(verify_digest(*cfg.m_pDynamicVocabularyDigest,
+                                   *empty_info.m_dynamicVocabularyEvidence,
+                                   canonical_dynamic_vocabulary({})) == DigestVerification::MATCH);
     configure_dynamic_properties({{"int", integer_type<int>()}, {"text", string_type()}});
     entry.addDynamicProperty("Learned", "int", 12);
     entry.addDynamicProperty("Label", "text", std::string("repeat"));
@@ -787,8 +830,10 @@ void dynamic_vocabulary_validation() {
     const auto info = inspect(checked, bytes);
     LO6RS_TEST_CHECK(info.m_dynamicTypes.size() == 2 && info.m_dynamicVocabularyEvidence &&
                      info.m_classDictionaryEvidence && !info.m_classDescriptionEvidence.empty());
-    LO6RS_TEST_CHECK(verify_digest(*cfg.m_pDynamicVocabularyDigest, *info.m_dynamicVocabularyEvidence,
-        canonical_dynamic_vocabulary(info.m_dynamicTypes)) == DigestVerification::MATCH);
+    LO6RS_TEST_CHECK(verify_digest(*cfg.m_pDynamicVocabularyDigest,
+                                   *info.m_dynamicVocabularyEvidence,
+                                   canonical_dynamic_vocabulary(info.m_dynamicTypes)) ==
+                     DigestVerification::MATCH);
     auto graph = load_graph(checked, bytes);
     LO6RS_TEST_CHECK(graph.root().dynamicProperty("Learned").m_value.get<int>() == 12);
     LO6RS_TEST_CHECK(graph.root().dynamicProperty("Label").m_value.get<std::string>() == "repeat");
@@ -813,7 +858,7 @@ void dynamic_vocabulary_validation() {
     LO6RS_TEST_THROWS(CCompiledBinaryFormat(invalid));
 }
 
-}
+} // namespace
 int main() try {
     stored_class_dictionary();
     self_describing_profile();

@@ -6,9 +6,14 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/sections.hpp:84`](../../include/lo6rs/stream/sections.hpp#L84)
+Source: [`include/lo6rs/stream/sections.hpp:98`](../../include/lo6rs/stream/sections.hpp#L98)
 
 Immutable section configuration and factory for document-local state.
+
+## Related declarations
+
+- Derived class: [`lo6rs::serialization::binary_detail::CIndexedResourceMappingSection`](classlo6rs_1_1serialization_1_1binary__detail_1_1_c_indexed_resource_mapping_section.md)
+- Derived class: [`lo6rs::serialization::binary_detail::CResourceMappingDigestSection`](classlo6rs_1_1serialization_1_1binary__detail_1_1_c_resource_mapping_digest_section.md)
 
 ## Members
 
@@ -20,7 +25,7 @@ Immutable section configuration and factory for document-local state.
 virtual lo6rs::serialization::CStreamSectionComponent::~CStreamSectionComponent()=default
 ```
 
-Source: [`include/lo6rs/stream/sections.hpp:86`](../../include/lo6rs/stream/sections.hpp#L86)
+Source: [`include/lo6rs/stream/sections.hpp:100`](../../include/lo6rs/stream/sections.hpp#L100)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_section_component_1ad4d6370d21ebf615d126c3e1f2b6e098"></a>
 
@@ -30,7 +35,33 @@ Source: [`include/lo6rs/stream/sections.hpp:86`](../../include/lo6rs/stream/sect
 virtual CStreamSectionSpec lo6rs::serialization::CStreamSectionComponent::specification() const =0
 ```
 
-Source: [`include/lo6rs/stream/sections.hpp:87`](../../include/lo6rs/stream/sections.hpp#L87)
+Source: [`include/lo6rs/stream/sections.hpp:101`](../../include/lo6rs/stream/sections.hpp#L101)
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_section_component_1a2117edbaac4f38032b67abe8bc011231"></a>
+
+### readerKnowledge
+
+```cpp
+virtual CStreamSectionKnowledge lo6rs::serialization::CStreamSectionComponent::readerKnowledge() const
+```
+
+Source: [`include/lo6rs/stream/sections.hpp:103`](../../include/lo6rs/stream/sections.hpp#L103)
+
+Optional semantic contract; legacy sections remain opaque services.
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_section_component_1a6bddea670c4c3278bd5a9c66717342aa"></a>
+
+### indexedResourceCatalog
+
+```cpp
+virtual std::string_view lo6rs::serialization::CStreamSectionComponent::indexedResourceCatalog() const noexcept
+```
+
+Source: [`include/lo6rs/stream/sections.hpp:108`](../../include/lo6rs/stream/sections.hpp#L108)
+
+Nonempty only when this section supplies physical resource index interpretation.
+
+The returned catalog identity must remain stable throughout preparation/use.
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_section_component_1a30d75e5e5cf58f3e4340acf0162b1a2c"></a>
 
@@ -40,7 +71,7 @@ Source: [`include/lo6rs/stream/sections.hpp:87`](../../include/lo6rs/stream/sect
 virtual StreamRepresentation lo6rs::serialization::CStreamSectionComponent::representation() const noexcept=0
 ```
 
-Source: [`include/lo6rs/stream/sections.hpp:88`](../../include/lo6rs/stream/sections.hpp#L88)
+Source: [`include/lo6rs/stream/sections.hpp:111`](../../include/lo6rs/stream/sections.hpp#L111)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_section_component_1ab3483eb3f852521cc48334dd2617c044"></a>
 
@@ -50,4 +81,4 @@ Source: [`include/lo6rs/stream/sections.hpp:88`](../../include/lo6rs/stream/sect
 virtual std::unique_ptr< CStreamSectionState > lo6rs::serialization::CStreamSectionComponent::create(StreamDirection, const CContext &) const =0
 ```
 
-Source: [`include/lo6rs/stream/sections.hpp:89`](../../include/lo6rs/stream/sections.hpp#L89)
+Source: [`include/lo6rs/stream/sections.hpp:112`](../../include/lo6rs/stream/sections.hpp#L112)

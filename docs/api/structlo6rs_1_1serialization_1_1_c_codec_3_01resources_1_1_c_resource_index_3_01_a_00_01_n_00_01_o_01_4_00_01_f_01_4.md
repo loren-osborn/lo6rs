@@ -89,4 +89,4 @@ Source: [`include/lo6rs/resources/index_codec.hpp:27`](../../include/lo6rs/resou
 static Ref lo6rs::serialization::CCodec< resources::CResourceIndex< A, N, O >, F >::read(std::istream &s, const CContext &c)
 ```
 
-Source: [`include/lo6rs/resources/index_codec.hpp:51`](../../include/lo6rs/resources/index_codec.hpp#L51)
+Source: [`include/lo6rs/resources/index_codec.hpp:52`](../../include/lo6rs/resources/index_codec.hpp#L52)

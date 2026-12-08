@@ -87,7 +87,7 @@ void segmented_input() {
     check(in.peek() == 'a' && in.get() == 'a', "segment peek/consume mismatch");
     std::array<char, 3> tail{};
     check(bool(in.read(tail.data(), 3)) &&
-          std::string(tail.data(), tail.size()) == first.substr(1) + last,
+              std::string(tail.data(), tail.size()) == first.substr(1) + last,
           "segmented bulk read crossed empty segment incorrectly");
     check(in.peek() == EOF && buffer.size() == 4, "segmented input extent mismatch");
     binary_detail::CSectionBufferInput empty({{}, {}}, 0);
@@ -99,7 +99,8 @@ void independent_buffers() {
         const auto staged = format.encodeGraphSections(record);
         check(staged.m_sections.size() == 3, "incorrect independent section inventory");
         check(staged.m_sections.contains("strings") && staged.m_sections.contains("classes") &&
-              staged.m_sections.contains("objects"), "missing named section");
+                  staged.m_sections.contains("objects"),
+              "missing named section");
         std::ostringstream out;
         format.writeGraph(out, record);
         check(format.joinSections(staged) == out.str(), "staging changed legacy bytes");
@@ -135,7 +136,8 @@ void independent_buffers() {
         check(destination.m_value == -1, "failed staged read modified destination");
         rejects([&] { (void)format.readTreeSections(staged); });
         std::size_t calls = 0;
-        const auto source = [&](std::string_view name, std::size_t extent) -> std::optional<std::string> {
+        const auto source = [&](std::string_view name,
+                                std::size_t extent) -> std::optional<std::string> {
             ++calls;
             const auto& bytes = staged.m_sections.find(name)->second;
             check(bytes.size() == extent, "source extent disagrees with directory");
@@ -155,23 +157,31 @@ void independent_buffers() {
         rejects([&] { (void)format.loadSections(staged.m_header, source, route_limits); });
         check(calls == 0, "over-budget header invoked source");
         rejects([&] { (void)format.loadSections(staged.m_header, {}); });
-        rejects([&] { (void)format.loadSections(staged.m_header,
-            [](std::string_view, std::size_t) -> std::optional<std::string> { return {}; }); });
-        rejects([&] { (void)format.loadSections(staged.m_header,
-            [](std::string_view, std::size_t extent) { return std::string(extent + 1, 'x'); }); });
+        rejects([&] {
+            (void)format.loadSections(
+                staged.m_header,
+                [](std::string_view, std::size_t) -> std::optional<std::string> { return {}; });
+        });
+        rejects([&] {
+            (void)format.loadSections(staged.m_header, [](std::string_view, std::size_t extent) {
+                return std::string(extent + 1, 'x');
+            });
+        });
         CTestDestination sink;
         format.publishSections(staged, sink);
         check(sink.m_published.m_header == staged.m_header &&
-              sink.m_published.m_sections == staged.m_sections && sink.m_calls == 5 &&
-              sink.m_rollbacks == 0, "transaction did not publish complete snapshot");
+                  sink.m_published.m_sections == staged.m_sections && sink.m_calls == 5 &&
+                  sink.m_rollbacks == 0,
+              "transaction did not publish complete snapshot");
         for (std::size_t fail_at = 1; fail_at <= 5; ++fail_at) {
             CTestDestination failed;
             failed.m_published.m_header = "previous";
             failed.m_failAt = fail_at;
             rejects([&] { format.publishSections(staged, failed); });
             check(failed.m_rollbacks == 1 && failed.m_calls == fail_at &&
-                  failed.m_pending.m_header.empty() && failed.m_pending.m_sections.empty() &&
-                  failed.m_published.m_header == "previous", "failed publication was not rolled back");
+                      failed.m_pending.m_header.empty() && failed.m_pending.m_sections.empty() &&
+                      failed.m_published.m_header == "previous",
+                  "failed publication was not rolled back");
         }
         CTestDestination untouched;
         auto invalid = staged;

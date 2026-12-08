@@ -6,13 +6,15 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/bit_cursor.hpp:36`](../../include/lo6rs/stream/bit_cursor.hpp#L36)
+Source: [`include/lo6rs/stream/bit_cursor.hpp:37`](../../include/lo6rs/stream/bit_cursor.hpp#L37)
 
 
 ## Related declarations
 
 - Derived class: [`lo6rs::serialization::CBitReader`](classlo6rs_1_1serialization_1_1_c_bit_reader.md)
 - Derived class: [`lo6rs::serialization::CBitWriter`](classlo6rs_1_1serialization_1_1_c_bit_writer.md)
+- Derived class: [`lo6rs::serialization::CStreamBitReader`](classlo6rs_1_1serialization_1_1_c_stream_bit_reader.md)
+- Derived class: [`lo6rs::serialization::CStreamBitWriter`](classlo6rs_1_1serialization_1_1_c_stream_bit_writer.md)
 
 ## Members
 
@@ -24,7 +26,7 @@ Source: [`include/lo6rs/stream/bit_cursor.hpp:36`](../../include/lo6rs/stream/bi
 std::size_t lo6rs::serialization::stream_detail::CBitCursorState::m_position = 0
 ```
 
-Source: [`include/lo6rs/stream/bit_cursor.hpp:38`](../../include/lo6rs/stream/bit_cursor.hpp#L38)
+Source: [`include/lo6rs/stream/bit_cursor.hpp:39`](../../include/lo6rs/stream/bit_cursor.hpp#L39)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_bit_cursor_state_1a24e11f6a10403df2b4ccdefef01cc468"></a>
 
@@ -34,7 +36,7 @@ Source: [`include/lo6rs/stream/bit_cursor.hpp:38`](../../include/lo6rs/stream/bi
 std::size_t lo6rs::serialization::stream_detail::CBitCursorState::m_limit
 ```
 
-Source: [`include/lo6rs/stream/bit_cursor.hpp:39`](../../include/lo6rs/stream/bit_cursor.hpp#L39)
+Source: [`include/lo6rs/stream/bit_cursor.hpp:40`](../../include/lo6rs/stream/bit_cursor.hpp#L40)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_bit_cursor_state_1a91eedcf3648e8c324a7cee6cb9a9ea1a"></a>
 
@@ -44,7 +46,7 @@ Source: [`include/lo6rs/stream/bit_cursor.hpp:39`](../../include/lo6rs/stream/bi
 StreamBitOrder lo6rs::serialization::stream_detail::CBitCursorState::m_order
 ```
 
-Source: [`include/lo6rs/stream/bit_cursor.hpp:40`](../../include/lo6rs/stream/bit_cursor.hpp#L40)
+Source: [`include/lo6rs/stream/bit_cursor.hpp:41`](../../include/lo6rs/stream/bit_cursor.hpp#L41)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_bit_cursor_state_1a1166f76bb06c094be481a36f33c91b8d"></a>
 
@@ -54,7 +56,7 @@ Source: [`include/lo6rs/stream/bit_cursor.hpp:40`](../../include/lo6rs/stream/bi
 StreamBitError lo6rs::serialization::stream_detail::CBitCursorState::m_error = StreamBitError::NONE
 ```
 
-Source: [`include/lo6rs/stream/bit_cursor.hpp:41`](../../include/lo6rs/stream/bit_cursor.hpp#L41)
+Source: [`include/lo6rs/stream/bit_cursor.hpp:42`](../../include/lo6rs/stream/bit_cursor.hpp#L42)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_bit_cursor_state_1ae760c89e566b906739549ecd50830d26"></a>
 
@@ -64,7 +66,7 @@ Source: [`include/lo6rs/stream/bit_cursor.hpp:41`](../../include/lo6rs/stream/bi
 lo6rs::serialization::stream_detail::CBitCursorState::CBitCursorState(std::size_t bytes, std::size_t limit, StreamBitOrder order) noexcept
 ```
 
-Source: [`include/lo6rs/stream/bit_cursor.hpp:43`](../../include/lo6rs/stream/bit_cursor.hpp#L43)
+Source: [`include/lo6rs/stream/bit_cursor.hpp:44`](../../include/lo6rs/stream/bit_cursor.hpp#L44)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_bit_cursor_state_1ae50e1e7976b4877da66377b5103c3df2"></a>
 
@@ -74,7 +76,7 @@ Source: [`include/lo6rs/stream/bit_cursor.hpp:43`](../../include/lo6rs/stream/bi
 lo6rs::serialization::stream_detail::CBitCursorState::CBitCursorState(const CBitCursorState &)=delete
 ```
 
-Source: [`include/lo6rs/stream/bit_cursor.hpp:51`](../../include/lo6rs/stream/bit_cursor.hpp#L51)
+Source: [`include/lo6rs/stream/bit_cursor.hpp:52`](../../include/lo6rs/stream/bit_cursor.hpp#L52)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_bit_cursor_state_1a983172f106bba4693902a4bbf2ce9727"></a>
 
@@ -84,7 +86,7 @@ Source: [`include/lo6rs/stream/bit_cursor.hpp:51`](../../include/lo6rs/stream/bi
 CBitCursorState & lo6rs::serialization::stream_detail::CBitCursorState::operator=(const CBitCursorState &)=delete
 ```
 
-Source: [`include/lo6rs/stream/bit_cursor.hpp:52`](../../include/lo6rs/stream/bit_cursor.hpp#L52)
+Source: [`include/lo6rs/stream/bit_cursor.hpp:53`](../../include/lo6rs/stream/bit_cursor.hpp#L53)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_bit_cursor_state_1ad59851a8e8c32a35f14bddcfb7c093d6"></a>
 
@@ -94,7 +96,7 @@ Source: [`include/lo6rs/stream/bit_cursor.hpp:52`](../../include/lo6rs/stream/bi
 unsigned lo6rs::serialization::stream_detail::CBitCursorState::physicalShift(std::size_t offset) const noexcept
 ```
 
-Source: [`include/lo6rs/stream/bit_cursor.hpp:61`](../../include/lo6rs/stream/bit_cursor.hpp#L61)
+Source: [`include/lo6rs/stream/bit_cursor.hpp:62`](../../include/lo6rs/stream/bit_cursor.hpp#L62)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_bit_cursor_state_1aa563d56549671cec932b6235f4fe07f5"></a>
 
@@ -104,7 +106,7 @@ Source: [`include/lo6rs/stream/bit_cursor.hpp:61`](../../include/lo6rs/stream/bi
 unsigned lo6rs::serialization::stream_detail::CBitCursorState::alignmentBits() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/bit_cursor.hpp:68`](../../include/lo6rs/stream/bit_cursor.hpp#L68)
+Source: [`include/lo6rs/stream/bit_cursor.hpp:69`](../../include/lo6rs/stream/bit_cursor.hpp#L69)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_bit_cursor_state_1aea591a5b64c0861bfcf78dfc7b8c1b75"></a>
 
@@ -114,7 +116,7 @@ Source: [`include/lo6rs/stream/bit_cursor.hpp:68`](../../include/lo6rs/stream/bi
 StreamBitError lo6rs::serialization::stream_detail::CBitCursorState::checkBits(unsigned width, StreamValueBitOrder order) const noexcept
 ```
 
-Source: [`include/lo6rs/stream/bit_cursor.hpp:71`](../../include/lo6rs/stream/bit_cursor.hpp#L71)
+Source: [`include/lo6rs/stream/bit_cursor.hpp:72`](../../include/lo6rs/stream/bit_cursor.hpp#L72)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_bit_cursor_state_1a8101b6448ee000734f3739c192c4c05f"></a>
 
@@ -124,7 +126,7 @@ Source: [`include/lo6rs/stream/bit_cursor.hpp:71`](../../include/lo6rs/stream/bi
 StreamBitError lo6rs::serialization::stream_detail::CBitCursorState::checkBytes(std::size_t count) const noexcept
 ```
 
-Source: [`include/lo6rs/stream/bit_cursor.hpp:82`](../../include/lo6rs/stream/bit_cursor.hpp#L82)
+Source: [`include/lo6rs/stream/bit_cursor.hpp:83`](../../include/lo6rs/stream/bit_cursor.hpp#L83)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_bit_cursor_state_1a72edb384e6f84d5add456e32c7bde4db"></a>
 
@@ -134,7 +136,7 @@ Source: [`include/lo6rs/stream/bit_cursor.hpp:82`](../../include/lo6rs/stream/bi
 static bool lo6rs::serialization::stream_detail::CBitCursorState::validOrder(StreamValueBitOrder order) noexcept
 ```
 
-Source: [`include/lo6rs/stream/bit_cursor.hpp:54`](../../include/lo6rs/stream/bit_cursor.hpp#L54)
+Source: [`include/lo6rs/stream/bit_cursor.hpp:55`](../../include/lo6rs/stream/bit_cursor.hpp#L55)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_bit_cursor_state_1ad6fa57ae01632c608a4c345b7f9dd58d"></a>
 
@@ -144,7 +146,7 @@ Source: [`include/lo6rs/stream/bit_cursor.hpp:54`](../../include/lo6rs/stream/bi
 static bool lo6rs::serialization::stream_detail::CBitCursorState::validPadding(StreamPaddingBit padding) noexcept
 ```
 
-Source: [`include/lo6rs/stream/bit_cursor.hpp:58`](../../include/lo6rs/stream/bit_cursor.hpp#L58)
+Source: [`include/lo6rs/stream/bit_cursor.hpp:59`](../../include/lo6rs/stream/bit_cursor.hpp#L59)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_bit_cursor_state_1a08d13bcba082a05cf7a2228f5269f91a"></a>
 
@@ -154,7 +156,7 @@ Source: [`include/lo6rs/stream/bit_cursor.hpp:58`](../../include/lo6rs/stream/bi
 static unsigned lo6rs::serialization::stream_detail::CBitCursorState::valueShift(unsigned index, unsigned width, StreamValueBitOrder order) noexcept
 ```
 
-Source: [`include/lo6rs/stream/bit_cursor.hpp:65`](../../include/lo6rs/stream/bit_cursor.hpp#L65)
+Source: [`include/lo6rs/stream/bit_cursor.hpp:66`](../../include/lo6rs/stream/bit_cursor.hpp#L66)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_bit_cursor_state_1a9ef23f49d2ec5088bb7ad6f2f3f5bf39"></a>
 
@@ -164,7 +166,7 @@ Source: [`include/lo6rs/stream/bit_cursor.hpp:65`](../../include/lo6rs/stream/bi
 std::size_t lo6rs::serialization::stream_detail::CBitCursorState::position() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/bit_cursor.hpp:94`](../../include/lo6rs/stream/bit_cursor.hpp#L94)
+Source: [`include/lo6rs/stream/bit_cursor.hpp:95`](../../include/lo6rs/stream/bit_cursor.hpp#L95)
 
 Number of meaningful bits consumed or produced, including internal alignment.
 
@@ -176,6 +178,6 @@ Number of meaningful bits consumed or produced, including internal alignment.
 std::size_t lo6rs::serialization::stream_detail::CBitCursorState::remaining() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/bit_cursor.hpp:98`](../../include/lo6rs/stream/bit_cursor.hpp#L98)
+Source: [`include/lo6rs/stream/bit_cursor.hpp:99`](../../include/lo6rs/stream/bit_cursor.hpp#L99)
 
 Remaining bit budget; zero for an invalid cursor.

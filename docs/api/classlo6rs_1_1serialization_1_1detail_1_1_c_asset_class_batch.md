@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/formats/context.hpp:314`](../../include/lo6rs/formats/context.hpp#L314)
+Source: [`include/lo6rs/formats/context.hpp:370`](../../include/lo6rs/formats/context.hpp#L370)
 
 A class-only savepoint.
 Build a batch against a private class inventory, retaining existing definitions so parent/duplicate checks work normally. Commit only that inventory, preserving the enclosing transaction object, mode, profiles, observations and catalog bindings. The working inventory is never exposed through a [CContext](structlo6rs_1_1serialization_1_1_c_context.md) while it is incomplete.
@@ -21,7 +21,7 @@ Build a batch against a private class inventory, retaining existing definitions 
 lo6rs::serialization::detail::CAssetClassBatch::CAssetClassBatch(const CContext &active)
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:328`](../../include/lo6rs/formats/context.hpp#L328)
+Source: [`include/lo6rs/formats/context.hpp:384`](../../include/lo6rs/formats/context.hpp#L384)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_asset_class_batch_1a8cfec52b2433ecf12650f190111a8ea5"></a>
 
@@ -31,7 +31,7 @@ Source: [`include/lo6rs/formats/context.hpp:328`](../../include/lo6rs/formats/co
 lo6rs::serialization::detail::CAssetClassBatch::CAssetClassBatch(const CAssetClassBatch &)=delete
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:335`](../../include/lo6rs/formats/context.hpp#L335)
+Source: [`include/lo6rs/formats/context.hpp:391`](../../include/lo6rs/formats/context.hpp#L391)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_asset_class_batch_1a5903b4b5589fdb866cbd50b9d91c5106"></a>
 
@@ -41,7 +41,7 @@ Source: [`include/lo6rs/formats/context.hpp:335`](../../include/lo6rs/formats/co
 CAssetClassBatch & lo6rs::serialization::detail::CAssetClassBatch::operator=(const CAssetClassBatch &)=delete
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:336`](../../include/lo6rs/formats/context.hpp#L336)
+Source: [`include/lo6rs/formats/context.hpp:392`](../../include/lo6rs/formats/context.hpp#L392)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_asset_class_batch_1a1c598fe015fefbfd34f724394576e541"></a>
 
@@ -51,7 +51,7 @@ Source: [`include/lo6rs/formats/context.hpp:336`](../../include/lo6rs/formats/co
 const CClassInfo & lo6rs::serialization::detail::CAssetClassBatch::addClass(std::unique_ptr< CClassInfo >, std::function< std::unique_ptr< CObject >(const CClassInfo &)>)
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:337`](../../include/lo6rs/formats/context.hpp#L337)
+Source: [`include/lo6rs/formats/context.hpp:393`](../../include/lo6rs/formats/context.hpp#L393)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_asset_class_batch_1a763e67817188fc07caa8f7f00a18c8f1"></a>
 
@@ -61,4 +61,4 @@ Source: [`include/lo6rs/formats/context.hpp:337`](../../include/lo6rs/formats/co
 void lo6rs::serialization::detail::CAssetClassBatch::commit()
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:339`](../../include/lo6rs/formats/context.hpp#L339)
+Source: [`include/lo6rs/formats/context.hpp:395`](../../include/lo6rs/formats/context.hpp#L395)

@@ -32,15 +32,13 @@ class CBitSignedCodec final {
     CBitUnsignedCodec m_unsigned;
     unsigned m_width;
 
-    template <class Writer>
-    StreamBitError writeValue(Writer& writer, std::int64_t value) const {
+    template <class Writer> StreamBitError writeValue(Writer& writer, std::int64_t value) const {
         const auto bits = std::bit_cast<std::uint64_t>(value);
         if (!stream_detail::fits_width(bits, m_width, true))
             return StreamBitError::VALUE_OUT_OF_RANGE;
         return m_unsigned.write(writer, bits & stream_detail::width_mask(m_width));
     }
-    template <class Reader>
-    StreamBitError readValue(Reader& reader, std::int64_t& value) const {
+    template <class Reader> StreamBitError readValue(Reader& reader, std::int64_t& value) const {
         std::uint64_t bits = 0;
         const auto error = m_unsigned.read(reader, bits);
         if (error == StreamBitError::NONE)
@@ -87,8 +85,7 @@ class CBitBooleanCodec final {
     std::uint64_t m_false;
     std::uint64_t m_true;
 
-    template <class Reader>
-    StreamBitError readValue(Reader& reader, bool& value) const {
+    template <class Reader> StreamBitError readValue(Reader& reader, bool& value) const {
         std::uint64_t bits = 0;
         const auto error = m_unsigned.read(reader, bits);
         if (error != StreamBitError::NONE)
@@ -107,22 +104,30 @@ public:
             !stream_detail::fits_width(m_true, width, false))
             throw CError("invalid fixed bit Boolean patterns");
     }
-    StreamRepresentation representation() const noexcept { return m_unsigned.representation(); }
-    CStreamBoundary boundaryContract() const noexcept { return m_unsigned.boundaryContract(); }
+    StreamRepresentation representation() const noexcept {
+        return m_unsigned.representation();
+    }
+    CStreamBoundary boundaryContract() const noexcept {
+        return m_unsigned.boundaryContract();
+    }
     StreamBitError write(CBitWriter& writer, bool value) const noexcept {
         return m_unsigned.write(writer, value ? m_true : m_false);
     }
     StreamBitError read(CBitReader& reader, bool& value) const noexcept {
         return readValue(reader, value);
     }
-    StreamBitError skip(CBitReader& reader) const noexcept { return m_unsigned.skip(reader); }
+    StreamBitError skip(CBitReader& reader) const noexcept {
+        return m_unsigned.skip(reader);
+    }
     StreamBitError write(CStreamBitWriter& writer, bool value) const {
         return m_unsigned.write(writer, value ? m_true : m_false);
     }
     StreamBitError read(CStreamBitReader& reader, bool& value) const {
         return readValue(reader, value);
     }
-    StreamBitError skip(CStreamBitReader& reader) const { return m_unsigned.skip(reader); }
+    StreamBitError skip(CStreamBitReader& reader) const {
+        return m_unsigned.skip(reader);
+    }
 };
 
 /// Octet significance order, independent of the host's byte order.

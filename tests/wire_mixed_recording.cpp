@@ -4,25 +4,37 @@ using namespace lo6rs;
 using namespace lo6rs::serialization;
 namespace {
 void check(bool condition, const char* message) {
-    if (!condition) throw std::runtime_error(message);
+    if (!condition)
+        throw std::runtime_error(message);
 }
-template<class F> void rejects(F action) {
-    try { action(); } catch (const CError&) { return; }
+template <class F> void rejects(F action) {
+    try {
+        action();
+    } catch (const CError&) {
+        return;
+    }
     throw std::runtime_error("expected mixed recording rejection");
 }
 void recordings() {
-    const CWireStringDictionaryContract strings("strings", std::make_shared<const CStoredStringDictionaryCodec>(decimal_index(), quoted_string()), crc32_digest());
+    const CWireStringDictionaryContract strings(
+        "strings",
+        std::make_shared<const CStoredStringDictionaryCodec>(decimal_index(), quoted_string()),
+        crc32_digest());
     const memory::Vector<std::string> names{"a", "b"};
     const memory::Vector<CBinaryClassLayout> layouts{{"Root", {}, {}}};
     const auto classes = class_reconciliation_contract("classes", crc32_digest());
     const CWireMixedMessageCodec messages({classes});
     const CWireMixedRecordingCodec codec(messages);
     auto subjects = [&](bool have_strings) {
-        return CWireMixedReceiver::Subjects{std::make_shared<CWireStringDictionaryReceiver>(strings, have_strings ? std::optional(names) : std::nullopt),
-            std::make_shared<CWireReconciledClassReceiver>("classes", crc32_digest(), memory::Vector<CBinaryClassLayout>{})};
+        return CWireMixedReceiver::Subjects{
+            std::make_shared<CWireStringDictionaryReceiver>(
+                strings, have_strings ? std::optional(names) : std::nullopt),
+            std::make_shared<CWireReconciledClassReceiver>("classes", crc32_digest(),
+                                                           memory::Vector<CBinaryClassLayout>{})};
     };
-    CWireMixedAuthority authority({std::make_shared<CWireStringDictionaryAuthority>(strings, names),
-        std::make_shared<CWireReconciledClassAuthority>("classes", crc32_digest(), layouts)});
+    CWireMixedAuthority authority(
+        {std::make_shared<CWireStringDictionaryAuthority>(strings, names),
+         std::make_shared<CWireReconciledClassAuthority>("classes", crc32_digest(), layouts)});
     CWireMixedReceiver receiver(subjects(true));
     CWireMixedRecording recording;
     while (!authority.ready()) {
@@ -42,29 +54,45 @@ void recordings() {
     recording.m_graphFrames = {frame.str(), frame.str()};
     const auto bytes = codec.encode(recording);
     const auto restored = codec.decode(bytes);
-    check(codec.encode(restored) == bytes && restored.m_graphFrames == recording.m_graphFrames, "mixed recording round trip");
+    check(codec.encode(restored) == bytes && restored.m_graphFrames == recording.m_graphFrames,
+          "mixed recording round trip");
     for (std::size_t i = 0; i < bytes.size(); ++i)
         rejects([&] { (void)codec.decode(std::string_view(bytes).substr(0, i)); });
-    rejects([&] { (void)codec.decode(bytes+"!"); });
+    rejects([&] { (void)codec.decode(bytes + "!"); });
     auto replay = replay_mixed_wire_receiver(restored, subjects(true), codec);
-    check(replay->ready() && *session_string_dictionary_provider(replay, "strings")({}) == names, "recorded mixed agreement");
-    check(canonical_class_dictionary(*session_class_dictionary_provider(replay, "classes")({})) == canonical_class_dictionary(layouts), "recorded class agreement");
+    check(replay->ready() && *session_string_dictionary_provider(replay, "strings")({}) == names,
+          "recorded mixed agreement");
+    check(canonical_class_dictionary(*session_class_dictionary_provider(replay, "classes")({})) ==
+              canonical_class_dictionary(layouts),
+          "recorded class agreement");
     rejects([&] { (void)replay_mixed_wire_receiver(restored, subjects(false), codec); });
-    auto bad = restored; bad.m_negotiation.resize(bad.m_negotiation.size()-2);
+    auto bad = restored;
+    bad.m_negotiation.resize(bad.m_negotiation.size() - 2);
     rejects([&] { (void)replay_mixed_wire_receiver(bad, subjects(true), codec); });
-    bad = restored; bad.m_negotiation.pop_back();
+    bad = restored;
+    bad.m_negotiation.pop_back();
     rejects([&] { (void)codec.encode(bad); });
-    bad = restored; bad.m_graphFrames[0].pop_back();
+    bad = restored;
+    bad.m_graphFrames[0].pop_back();
     rejects([&] { (void)codec.encode(bad); });
-    bad = restored; std::swap(bad.m_negotiation[0], bad.m_negotiation[1]);
+    bad = restored;
+    std::swap(bad.m_negotiation[0], bad.m_negotiation[1]);
     rejects([&] { (void)replay_mixed_wire_receiver(bad, subjects(true), codec); });
-    CContext limits; limits.m_maxGraphBytes = bytes.size()-1;
+    CContext limits;
+    limits.m_maxGraphBytes = bytes.size() - 1;
     rejects([&] { (void)CWireMixedRecordingCodec(messages, limits).encode(restored); });
     rejects([&] { (void)CWireMixedRecordingCodec(messages, limits).decode(bytes); });
-    limits = {}; limits.m_maxCollection = restored.m_negotiation.size();
+    limits = {};
+    limits.m_maxCollection = restored.m_negotiation.size();
     rejects([&] { (void)CWireMixedRecordingCodec(messages, limits).decode(bytes); });
     rejects([&] { (void)CWireMixedRecordingCodec(messages, limits).encode(restored); });
 }
+} // namespace
+int main() try {
+    recordings();
+    std::cout << "Mixed Wire recording PASS\n";
+    return 0;
+} catch (const std::exception& error) {
+    std::cerr << error.what() << '\n';
+    return 1;
 }
-int main() try { recordings(); std::cout << "Mixed Wire recording PASS\n"; return 0; }
-catch (const std::exception& error) { std::cerr << error.what() << '\n'; return 1; }

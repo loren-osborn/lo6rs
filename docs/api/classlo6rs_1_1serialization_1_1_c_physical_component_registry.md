@@ -6,12 +6,32 @@
 
 Kind: class
 
-Source: [`include/lo6rs/physical_profiles.hpp:71`](../../include/lo6rs/physical_profiles.hpp#L71)
+Source: [`include/lo6rs/physical_profiles.hpp:383`](../../include/lo6rs/physical_profiles.hpp#L383)
 
 Host-owned registry of immutable component configurations.
 IDs identify an exact component contract, not a C++ type name or executable from a file. A registry may grow but never replace an existing identity.
 
+## Related declarations
+
+- Class: [`lo6rs::serialization::CPhysicalComponentRegistry::CDefinitionDependencies`](classlo6rs_1_1serialization_1_1_c_physical_component_registry_1_1_c_definition_dependencies.md)
+- Class: [`lo6rs::serialization::CPhysicalComponentRegistry::CDefinitionFactory`](structlo6rs_1_1serialization_1_1_c_physical_component_registry_1_1_c_definition_factory.md)
+
 ## Members
+
+<a name="classlo6rs_1_1serialization_1_1_c_physical_component_registry_1a196d82b95dd9af90ba208e80d1484317"></a>
+
+### addDefinitionFactory
+
+```cpp
+template <class Definition, class Interface>
+void lo6rs::serialization::CPhysicalComponentRegistry::addDefinitionFactory(std::function< std::vector< std::string >(const Definition &)> dependencies, std::function< std::shared_ptr< const Interface >(const Definition &, const CDefinitionDependencies &)> construct)
+```
+
+Source: [`include/lo6rs/physical_profiles.hpp:572`](../../include/lo6rs/physical_profiles.hpp#L572)
+
+Register a trusted factory for an exact native reflected definition class.
+
+The first callback lists all named dependencies. The second constructs an immutable component using only those dependencies. Both must be pure with respect to registry/declaration state; do not retain callback inputs. Register custom native classes before decoding their declarations. Registration never replaces a previously allowed class.
 
 <a name="classlo6rs_1_1serialization_1_1_c_physical_component_registry_1ae3a8f04cbc2219205aa7e5aed0875ae0"></a>
 
@@ -21,7 +41,7 @@ IDs identify an exact component contract, not a C++ type name or executable from
 lo6rs::serialization::CPhysicalComponentRegistry::CPhysicalComponentRegistry()
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:179`](../../include/lo6rs/physical_profiles.hpp#L179)
+Source: [`include/lo6rs/physical_profiles.hpp:599`](../../include/lo6rs/physical_profiles.hpp#L599)
 
 <a name="classlo6rs_1_1serialization_1_1_c_physical_component_registry_1a04fbc3df7374b7bb4d0d8305d965109d"></a>
 
@@ -32,7 +52,7 @@ template <class Interface>
 void lo6rs::serialization::CPhysicalComponentRegistry::addComponent(std::string id, std::shared_ptr< const Interface > component_ptr)
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:213`](../../include/lo6rs/physical_profiles.hpp#L213)
+Source: [`include/lo6rs/physical_profiles.hpp:740`](../../include/lo6rs/physical_profiles.hpp#L740)
 
 Register an application-owned component under its own stable namespace.
 
@@ -44,8 +64,22 @@ Register an application-owned component under its own stable namespace.
 CCompiledDocumentFormat lo6rs::serialization::CPhysicalComponentRegistry::compile(const CPhysicalProfile &profile, const CContext &limits={}) const
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:220`](../../include/lo6rs/physical_profiles.hpp#L220)
+Source: [`include/lo6rs/physical_profiles.hpp:747`](../../include/lo6rs/physical_profiles.hpp#L747)
 
 Resolve the declaration, then reuse the existing executable compiler.
 
 No mutable registry state is retained by the returned format.
+
+<a name="classlo6rs_1_1serialization_1_1_c_physical_component_registry_1a3730ab48db9b95ab048c4ca6e2b2ebf2"></a>
+
+### compile
+
+```cpp
+CCompiledDocumentFormat lo6rs::serialization::CPhysicalComponentRegistry::compile(const CParameterizedPhysicalProfile &declaration, const CContext &limits={}) const
+```
+
+Source: [`include/lo6rs/physical_profiles.hpp:797`](../../include/lo6rs/physical_profiles.hpp#L797)
+
+Prepare a profile with local parameterized components.
+
+Preparation uses a private registry copy; neither success nor failure changes the host registry or any previously prepared plan. Only explicitly supported definition classes may construct executable components.

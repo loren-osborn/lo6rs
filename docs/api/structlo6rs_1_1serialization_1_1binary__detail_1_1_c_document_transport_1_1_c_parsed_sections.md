@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/binary/document_transport.hpp:85`](../../include/lo6rs/binary/document_transport.hpp#L85)
+Source: [`include/lo6rs/binary/document_transport.hpp:278`](../../include/lo6rs/binary/document_transport.hpp#L278)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/binary/document_transport.hpp:85`](../../include/lo6rs/b
 CStreamBinaryHeader lo6rs::serialization::binary_detail::CDocumentTransport::CParsedSections::m_header
 ```
 
-Source: [`include/lo6rs/binary/document_transport.hpp:86`](../../include/lo6rs/binary/document_transport.hpp#L86)
+Source: [`include/lo6rs/binary/document_transport.hpp:279`](../../include/lo6rs/binary/document_transport.hpp#L279)
 
 <a name="structlo6rs_1_1serialization_1_1binary__detail_1_1_c_document_transport_1_1_c_parsed_sections_1a3c3dac2d246dace25b37e94b525e275a"></a>
 
@@ -29,4 +29,4 @@ Source: [`include/lo6rs/binary/document_transport.hpp:86`](../../include/lo6rs/b
 memory::Vector<std::string> lo6rs::serialization::binary_detail::CDocumentTransport::CParsedSections::m_sections
 ```
 
-Source: [`include/lo6rs/binary/document_transport.hpp:87`](../../include/lo6rs/binary/document_transport.hpp#L87)
+Source: [`include/lo6rs/binary/document_transport.hpp:280`](../../include/lo6rs/binary/document_transport.hpp#L280)

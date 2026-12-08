@@ -41,7 +41,8 @@ struct CBinarySectionBuffers {
 };
 /// Trusted host callback selecting a named physical section of the exact requested extent.
 /// Missing data is nullopt; an empty string is a valid zero-byte section. No path is implicit.
-using BinarySectionSource = std::function<std::optional<std::string>(std::string_view, std::size_t)>;
+using BinarySectionSource =
+    std::function<std::optional<std::string>(std::string_view, std::size_t)>;
 /** Host-owned single-publication transaction for independently stored sections.
  * Stage methods must not change the published document. Commit must either
  * publish the complete snapshot or fail without changing the prior snapshot.

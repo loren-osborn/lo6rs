@@ -6,7 +6,7 @@
 
 Kind: namespace
 
-Source: [`include/lo6rs/binary/class_dictionary.hpp:14`](../../include/lo6rs/binary/class_dictionary.hpp#L14)
+Source: [`include/lo6rs/binary/class_dictionary.hpp:16`](../../include/lo6rs/binary/class_dictionary.hpp#L16)
 
 
 ## Related declarations
@@ -19,7 +19,10 @@ Source: [`include/lo6rs/binary/class_dictionary.hpp:14`](../../include/lo6rs/bin
 - Class: [`lo6rs::serialization::CBinaryDocumentSession`](classlo6rs_1_1serialization_1_1_c_binary_document_session.md)
 - Class: [`lo6rs::serialization::CBinaryPropertyLayout`](structlo6rs_1_1serialization_1_1_c_binary_property_layout.md)
 - Class: [`lo6rs::serialization::CBinaryRecoveredField`](structlo6rs_1_1serialization_1_1_c_binary_recovered_field.md)
+- Class: [`lo6rs::serialization::CBinarySectionBuffers`](structlo6rs_1_1serialization_1_1_c_binary_section_buffers.md)
+- Class: [`lo6rs::serialization::CBinarySectionDestination`](classlo6rs_1_1serialization_1_1_c_binary_section_destination.md)
 - Class: [`lo6rs::serialization::CBinaryTypeLayout`](structlo6rs_1_1serialization_1_1_c_binary_type_layout.md)
+- Class: [`lo6rs::serialization::CBitBooleanCodec`](classlo6rs_1_1serialization_1_1_c_bit_boolean_codec.md)
 - Class: [`lo6rs::serialization::CBitLengthFrame`](classlo6rs_1_1serialization_1_1_c_bit_length_frame.md)
 - Class: [`lo6rs::serialization::CBitReader`](classlo6rs_1_1serialization_1_1_c_bit_reader.md)
 - Class: [`lo6rs::serialization::CBitSignedCodec`](classlo6rs_1_1serialization_1_1_c_bit_signed_codec.md)
@@ -55,6 +58,7 @@ Source: [`include/lo6rs/binary/class_dictionary.hpp:14`](../../include/lo6rs/bin
 - Class: [`lo6rs::serialization::CCompiledStreamFormat`](classlo6rs_1_1serialization_1_1_c_compiled_stream_format.md)
 - Class: [`lo6rs::serialization::CCompiledStreamValues`](classlo6rs_1_1serialization_1_1_c_compiled_stream_values.md)
 - Class: [`lo6rs::serialization::CContext`](structlo6rs_1_1serialization_1_1_c_context.md)
+- Class: [`lo6rs::serialization::CDigestEvidence`](structlo6rs_1_1serialization_1_1_c_digest_evidence.md)
 - Class: [`lo6rs::serialization::CDocumentConfiguration`](structlo6rs_1_1serialization_1_1_c_document_configuration.md)
 - Class: [`lo6rs::serialization::CError`](structlo6rs_1_1serialization_1_1_c_error.md)
 - Class: [`lo6rs::serialization::CFieldDelimiterOptions`](structlo6rs_1_1serialization_1_1_c_field_delimiter_options.md)
@@ -68,6 +72,11 @@ Source: [`include/lo6rs/binary/class_dictionary.hpp:14`](../../include/lo6rs/bin
 - Class: [`lo6rs::serialization::CInlineGraphFraming`](structlo6rs_1_1serialization_1_1_c_inline_graph_framing.md)
 - Class: [`lo6rs::serialization::CInlineGraphRecord`](structlo6rs_1_1serialization_1_1_c_inline_graph_record.md)
 - Class: [`lo6rs::serialization::CInlineGraphReference`](structlo6rs_1_1serialization_1_1_c_inline_graph_reference.md)
+- Class: [`lo6rs::serialization::CKnowledgeFact`](structlo6rs_1_1serialization_1_1_c_knowledge_fact.md)
+- Class: [`lo6rs::serialization::CKnowledgeKey`](structlo6rs_1_1serialization_1_1_c_knowledge_key.md)
+- Class: [`lo6rs::serialization::CKnowledgePlan`](classlo6rs_1_1serialization_1_1_c_knowledge_plan.md)
+- Class: [`lo6rs::serialization::CKnowledgeReport`](structlo6rs_1_1serialization_1_1_c_knowledge_report.md)
+- Class: [`lo6rs::serialization::CKnowledgeStep`](structlo6rs_1_1serialization_1_1_c_knowledge_step.md)
 - Class: [`lo6rs::serialization::CLegacyText`](structlo6rs_1_1serialization_1_1_c_legacy_text.md)
 - Class: [`lo6rs::serialization::CNamedFieldLayoutCodec`](structlo6rs_1_1serialization_1_1_c_named_field_layout_codec.md)
 - Class: [`lo6rs::serialization::CObjectGraph`](classlo6rs_1_1serialization_1_1_c_object_graph.md)
@@ -75,17 +84,44 @@ Source: [`include/lo6rs/binary/class_dictionary.hpp:14`](../../include/lo6rs/bin
 - Class: [`lo6rs::serialization::CObjectReadEdge`](structlo6rs_1_1serialization_1_1_c_object_read_edge.md)
 - Class: [`lo6rs::serialization::CObjectWriteEdge`](structlo6rs_1_1serialization_1_1_c_object_write_edge.md)
 - Class: [`lo6rs::serialization::COpaqueStreamProvenance`](structlo6rs_1_1serialization_1_1_c_opaque_stream_provenance.md)
+- Class: [`lo6rs::serialization::CParameterizedPhysicalProfile`](structlo6rs_1_1serialization_1_1_c_parameterized_physical_profile.md)
+- Class: [`lo6rs::serialization::CPhysicalBase64FieldDefinition`](structlo6rs_1_1serialization_1_1_c_physical_base64_field_definition.md)
 - Class: [`lo6rs::serialization::CPhysicalBinding`](structlo6rs_1_1serialization_1_1_c_physical_binding.md)
+- Class: [`lo6rs::serialization::CPhysicalComponentDefinition`](structlo6rs_1_1serialization_1_1_c_physical_component_definition.md)
 - Class: [`lo6rs::serialization::CPhysicalComponentRegistry`](classlo6rs_1_1serialization_1_1_c_physical_component_registry.md)
+- Class: [`lo6rs::serialization::CPhysicalCountedCollectionDefinition`](structlo6rs_1_1serialization_1_1_c_physical_counted_collection_definition.md)
+- Class: [`lo6rs::serialization::CPhysicalDelimitedFieldDefinition`](structlo6rs_1_1serialization_1_1_c_physical_delimited_field_definition.md)
+- Class: [`lo6rs::serialization::CPhysicalEscapeMapping`](structlo6rs_1_1serialization_1_1_c_physical_escape_mapping.md)
+- Class: [`lo6rs::serialization::CPhysicalFixedIndexDefinition`](structlo6rs_1_1serialization_1_1_c_physical_fixed_index_definition.md)
+- Class: [`lo6rs::serialization::CPhysicalFixedIntegerDefinition`](structlo6rs_1_1serialization_1_1_c_physical_fixed_integer_definition.md)
+- Class: [`lo6rs::serialization::CPhysicalFramedIndexDefinition`](structlo6rs_1_1serialization_1_1_c_physical_framed_index_definition.md)
+- Class: [`lo6rs::serialization::CPhysicalFramedIntegerDefinition`](structlo6rs_1_1serialization_1_1_c_physical_framed_integer_definition.md)
+- Class: [`lo6rs::serialization::CPhysicalIndexedResourceDefinition`](structlo6rs_1_1serialization_1_1_c_physical_indexed_resource_definition.md)
+- Class: [`lo6rs::serialization::CPhysicalLengthFieldDefinition`](structlo6rs_1_1serialization_1_1_c_physical_length_field_definition.md)
+- Class: [`lo6rs::serialization::CPhysicalLengthStringDefinition`](structlo6rs_1_1serialization_1_1_c_physical_length_string_definition.md)
 - Class: [`lo6rs::serialization::CPhysicalProfile`](structlo6rs_1_1serialization_1_1_c_physical_profile.md)
+- Class: [`lo6rs::serialization::CReconciliationAnswer`](structlo6rs_1_1serialization_1_1_c_reconciliation_answer.md)
+- Class: [`lo6rs::serialization::CReconciliationEntry`](structlo6rs_1_1serialization_1_1_c_reconciliation_entry.md)
+- Class: [`lo6rs::serialization::CReconciliationLimits`](structlo6rs_1_1serialization_1_1_c_reconciliation_limits.md)
+- Class: [`lo6rs::serialization::CReconciliationPivot`](structlo6rs_1_1serialization_1_1_c_reconciliation_pivot.md)
+- Class: [`lo6rs::serialization::CReconciliationQuery`](structlo6rs_1_1serialization_1_1_c_reconciliation_query.md)
+- Class: [`lo6rs::serialization::CReconciliationRange`](structlo6rs_1_1serialization_1_1_c_reconciliation_range.md)
+- Class: [`lo6rs::serialization::CReconciliationSnapshot`](classlo6rs_1_1serialization_1_1_c_reconciliation_snapshot.md)
+- Class: [`lo6rs::serialization::CResourceIndexMapping`](classlo6rs_1_1serialization_1_1_c_resource_index_mapping.md)
+- Class: [`lo6rs::serialization::CSchemaFingerprintLimits`](structlo6rs_1_1serialization_1_1_c_schema_fingerprint_limits.md)
 - Class: [`lo6rs::serialization::CSerializationFieldContext`](structlo6rs_1_1serialization_1_1_c_serialization_field_context.md)
+- Class: [`lo6rs::serialization::CStoredClassDictionaryCodec`](classlo6rs_1_1serialization_1_1_c_stored_class_dictionary_codec.md)
+- Class: [`lo6rs::serialization::CStoredStringDictionaryCodec`](classlo6rs_1_1serialization_1_1_c_stored_string_dictionary_codec.md)
 - Class: [`lo6rs::serialization::CStreamBinaryHeader`](structlo6rs_1_1serialization_1_1_c_stream_binary_header.md)
 - Class: [`lo6rs::serialization::CStreamBinaryHeaderCodec`](classlo6rs_1_1serialization_1_1_c_stream_binary_header_codec.md)
+- Class: [`lo6rs::serialization::CStreamBitReader`](classlo6rs_1_1serialization_1_1_c_stream_bit_reader.md)
+- Class: [`lo6rs::serialization::CStreamBitWriter`](classlo6rs_1_1serialization_1_1_c_stream_bit_writer.md)
 - Class: [`lo6rs::serialization::CStreamBoundary`](structlo6rs_1_1serialization_1_1_c_stream_boundary.md)
 - Class: [`lo6rs::serialization::CStreamCollectionAccess`](classlo6rs_1_1serialization_1_1_c_stream_collection_access.md)
 - Class: [`lo6rs::serialization::CStreamCollectionCodec`](classlo6rs_1_1serialization_1_1_c_stream_collection_codec.md)
 - Class: [`lo6rs::serialization::CStreamConfiguration`](structlo6rs_1_1serialization_1_1_c_stream_configuration.md)
 - Class: [`lo6rs::serialization::CStreamDictionary`](classlo6rs_1_1serialization_1_1_c_stream_dictionary.md)
+- Class: [`lo6rs::serialization::CStreamDigest`](classlo6rs_1_1serialization_1_1_c_stream_digest.md)
 - Class: [`lo6rs::serialization::CStreamFieldCodec`](classlo6rs_1_1serialization_1_1_c_stream_field_codec.md)
 - Class: [`lo6rs::serialization::CStreamGraphEnvelopeAccess`](classlo6rs_1_1serialization_1_1_c_stream_graph_envelope_access.md)
 - Class: [`lo6rs::serialization::CStreamGraphEnvelopeCodec`](classlo6rs_1_1serialization_1_1_c_stream_graph_envelope_codec.md)
@@ -93,6 +129,7 @@ Source: [`include/lo6rs/binary/class_dictionary.hpp:14`](../../include/lo6rs/bin
 - Class: [`lo6rs::serialization::CStreamIntegerCodec`](classlo6rs_1_1serialization_1_1_c_stream_integer_codec.md)
 - Class: [`lo6rs::serialization::CStreamIntegerShape`](structlo6rs_1_1serialization_1_1_c_stream_integer_shape.md)
 - Class: [`lo6rs::serialization::CStreamSectionComponent`](classlo6rs_1_1serialization_1_1_c_stream_section_component.md)
+- Class: [`lo6rs::serialization::CStreamSectionKnowledge`](structlo6rs_1_1serialization_1_1_c_stream_section_knowledge.md)
 - Class: [`lo6rs::serialization::CStreamSectionPlan`](classlo6rs_1_1serialization_1_1_c_stream_section_plan.md)
 - Class: [`lo6rs::serialization::CStreamSectionSpec`](structlo6rs_1_1serialization_1_1_c_stream_section_spec.md)
 - Class: [`lo6rs::serialization::CStreamSectionState`](classlo6rs_1_1serialization_1_1_c_stream_section_state.md)
@@ -104,13 +141,49 @@ Source: [`include/lo6rs/binary/class_dictionary.hpp:14`](../../include/lo6rs/bin
 - Class: [`lo6rs::serialization::CStreamValueConfiguration`](structlo6rs_1_1serialization_1_1_c_stream_value_configuration.md)
 - Class: [`lo6rs::serialization::CStreamValueSession`](classlo6rs_1_1serialization_1_1_c_stream_value_session.md)
 - Class: [`lo6rs::serialization::CText`](structlo6rs_1_1serialization_1_1_c_text.md)
+- Class: [`lo6rs::serialization::CTextRuntimeSchemaEnvelope`](classlo6rs_1_1serialization_1_1_c_text_runtime_schema_envelope.md)
 - Class: [`lo6rs::serialization::CTextSyntax`](structlo6rs_1_1serialization_1_1_c_text_syntax.md)
 - Class: [`lo6rs::serialization::CWire`](structlo6rs_1_1serialization_1_1_c_wire.md)
+- Class: [`lo6rs::serialization::CWireCaptureCodec`](classlo6rs_1_1serialization_1_1_c_wire_capture_codec.md)
+- Class: [`lo6rs::serialization::CWireClassDictionaryAuthority`](classlo6rs_1_1serialization_1_1_c_wire_class_dictionary_authority.md)
+- Class: [`lo6rs::serialization::CWireClassDictionaryContract`](classlo6rs_1_1serialization_1_1_c_wire_class_dictionary_contract.md)
+- Class: [`lo6rs::serialization::CWireClassDictionaryReceiver`](classlo6rs_1_1serialization_1_1_c_wire_class_dictionary_receiver.md)
+- Class: [`lo6rs::serialization::CWireDictionaryConfirmation`](structlo6rs_1_1serialization_1_1_c_wire_dictionary_confirmation.md)
+- Class: [`lo6rs::serialization::CWireDictionaryReply`](structlo6rs_1_1serialization_1_1_c_wire_dictionary_reply.md)
+- Class: [`lo6rs::serialization::CWireDictionaryToken`](structlo6rs_1_1serialization_1_1_c_wire_dictionary_token.md)
+- Class: [`lo6rs::serialization::CWireDictionaryTransfer`](structlo6rs_1_1serialization_1_1_c_wire_dictionary_transfer.md)
+- Class: [`lo6rs::serialization::CWireGraphReader`](classlo6rs_1_1serialization_1_1_c_wire_graph_reader.md)
+- Class: [`lo6rs::serialization::CWireGraphWriter`](classlo6rs_1_1serialization_1_1_c_wire_graph_writer.md)
+- Class: [`lo6rs::serialization::CWireMessageCodec`](classlo6rs_1_1serialization_1_1_c_wire_message_codec.md)
+- Class: [`lo6rs::serialization::CWireMixedAuthority`](classlo6rs_1_1serialization_1_1_c_wire_mixed_authority.md)
+- Class: [`lo6rs::serialization::CWireMixedMessageCodec`](classlo6rs_1_1serialization_1_1_c_wire_mixed_message_codec.md)
+- Class: [`lo6rs::serialization::CWireMixedReceiver`](classlo6rs_1_1serialization_1_1_c_wire_mixed_receiver.md)
+- Class: [`lo6rs::serialization::CWireMixedRecording`](structlo6rs_1_1serialization_1_1_c_wire_mixed_recording.md)
+- Class: [`lo6rs::serialization::CWireMixedRecordingCodec`](classlo6rs_1_1serialization_1_1_c_wire_mixed_recording_codec.md)
+- Class: [`lo6rs::serialization::CWireNegotiationAuthority`](classlo6rs_1_1serialization_1_1_c_wire_negotiation_authority.md)
+- Class: [`lo6rs::serialization::CWireNegotiationReceiver`](classlo6rs_1_1serialization_1_1_c_wire_negotiation_receiver.md)
+- Class: [`lo6rs::serialization::CWireReconciliationAuthority`](classlo6rs_1_1serialization_1_1_c_wire_reconciliation_authority.md)
+- Class: [`lo6rs::serialization::CWireReconciliationBatch`](structlo6rs_1_1serialization_1_1_c_wire_reconciliation_batch.md)
+- Class: [`lo6rs::serialization::CWireReconciliationCaptureCodec`](classlo6rs_1_1serialization_1_1_c_wire_reconciliation_capture_codec.md)
+- Class: [`lo6rs::serialization::CWireReconciliationCodec`](classlo6rs_1_1serialization_1_1_c_wire_reconciliation_codec.md)
+- Class: [`lo6rs::serialization::CWireReconciliationContract`](classlo6rs_1_1serialization_1_1_c_wire_reconciliation_contract.md)
+- Class: [`lo6rs::serialization::CWireReconciliationPatch`](structlo6rs_1_1serialization_1_1_c_wire_reconciliation_patch.md)
+- Class: [`lo6rs::serialization::CWireReconciliationReceiver`](classlo6rs_1_1serialization_1_1_c_wire_reconciliation_receiver.md)
+- Class: [`lo6rs::serialization::CWireReconciliationReply`](structlo6rs_1_1serialization_1_1_c_wire_reconciliation_reply.md)
+- Class: [`lo6rs::serialization::CWireStringDictionaryAuthority`](classlo6rs_1_1serialization_1_1_c_wire_string_dictionary_authority.md)
+- Class: [`lo6rs::serialization::CWireStringDictionaryContract`](classlo6rs_1_1serialization_1_1_c_wire_string_dictionary_contract.md)
+- Class: [`lo6rs::serialization::CWireStringDictionaryReceiver`](classlo6rs_1_1serialization_1_1_c_wire_string_dictionary_receiver.md)
 - Namespace: [`lo6rs::serialization::binary_detail`](namespacelo6rs_1_1serialization_1_1binary__detail.md)
+- Namespace: [`lo6rs::serialization::checksum_detail`](namespacelo6rs_1_1serialization_1_1checksum__detail.md)
 - Namespace: [`lo6rs::serialization::detail`](namespacelo6rs_1_1serialization_1_1detail.md)
+- Namespace: [`lo6rs::serialization::fingerprint_detail`](namespacelo6rs_1_1serialization_1_1fingerprint__detail.md)
+- Namespace: [`lo6rs::serialization::reconciliation_detail`](namespacelo6rs_1_1serialization_1_1reconciliation__detail.md)
 - Namespace: [`lo6rs::serialization::stream_detail`](namespacelo6rs_1_1serialization_1_1stream__detail.md)
+- Namespace: [`lo6rs::serialization::wire_detail`](namespacelo6rs_1_1serialization_1_1wire__detail.md)
 
 ## Members
+
+Doxygen reused member IDs on this page. Declarations may belong to different constrained specializations; consult their individual source links for exact constraints. References to a shared ID cannot distinguish these occurrences.
 
 <a name="namespacelo6rs_1_1serialization_1ac56c89858207cfc6d30388674d2217f0"></a>
 
@@ -610,7 +683,7 @@ Required value of explicitly written or checked padding bits.
 ### StreamBitError
 
 ```cpp
-enum class StreamBitError { NONE, INVALID_EXTENT, INVALID_ORDER, INVALID_WIDTH, VALUE_OUT_OF_RANGE, OUT_OF_BOUNDS, UNALIGNED, INVALID_PADDING, NOT_AT_END, FINISHED }
+enum class StreamBitError { NONE, INVALID_EXTENT, INVALID_ORDER, INVALID_WIDTH, VALUE_OUT_OF_RANGE, OUT_OF_BOUNDS, UNALIGNED, INVALID_PADDING, NOT_AT_END, FINISHED, IO_FAILURE }
 ```
 
 Source: [`include/lo6rs/stream/bit_cursor.hpp:20`](../../include/lo6rs/stream/bit_cursor.hpp#L20)
@@ -665,6 +738,11 @@ Structured result of a bounded cursor operation; NONE means success.
 <a name="namespacelo6rs_1_1serialization_1a49046df62e10005e26f3672d73993493a2c616b2713e2e0aed04b4c4752c88133"></a>
 
 **`FINISHED`**
+
+
+<a name="namespacelo6rs_1_1serialization_1a49046df62e10005e26f3672d73993493a874d5d5c04cbb5de19d9ccfbc28f0594"></a>
+
+**`IO_FAILURE`**
 
 
 <a name="namespacelo6rs_1_1serialization_1af994ba0dcf74d4af130be778082757b5"></a>
@@ -814,6 +892,31 @@ Source: [`include/lo6rs/stream/boundaries.hpp:76`](../../include/lo6rs/stream/bo
 **`PAYLOAD_FRAME`**
 
 
+<a name="namespacelo6rs_1_1serialization_1a2862aa5160aeb2e066939adf263ad2eb"></a>
+
+### DigestVerification
+
+```cpp
+enum class DigestVerification { MATCH, MISMATCH, WRONG_ALGORITHM }
+```
+
+Source: [`include/lo6rs/stream/checksums.hpp:26`](../../include/lo6rs/stream/checksums.hpp#L26)
+
+<a name="namespacelo6rs_1_1serialization_1a2862aa5160aeb2e066939adf263ad2eba6ac3227c311790fb4c3ebbe16920f93a"></a>
+
+**`MATCH`**
+
+
+<a name="namespacelo6rs_1_1serialization_1a2862aa5160aeb2e066939adf263ad2eba26ff069da6f0ef2fa2a63d32be10b143"></a>
+
+**`MISMATCH`**
+
+
+<a name="namespacelo6rs_1_1serialization_1a2862aa5160aeb2e066939adf263ad2eba72286442bf03df6c68d212f6f0c7c0b7"></a>
+
+**`WRONG_ALGORITHM`**
+
+
 <a name="namespacelo6rs_1_1serialization_1a4515dc70e84584c565d9f462af8d8fa1"></a>
 
 ### TextCollectionLayout
@@ -874,6 +977,85 @@ Source: [`include/lo6rs/stream/integers.hpp:10`](../../include/lo6rs/stream/inte
 **`GRAMMAR_SEPARATOR`**
 
 
+<a name="namespacelo6rs_1_1serialization_1ae6f29410c61ad7e8157d8dd5f662751d"></a>
+
+### KnowledgeKind
+
+```cpp
+enum class KnowledgeKind { CLASS_SCHEMA, ORDERED_KEYS, RESOURCE_MAPPING, STRING_DICTIONARY, SEMANTIC_VALUE, SECTION_STATE, FORMAT_RULES, CLASS_VERSION, DYNAMIC_VOCABULARY }
+```
+
+Source: [`include/lo6rs/stream/knowledge.hpp:16`](../../include/lo6rs/stream/knowledge.hpp#L16)
+
+Distinguish knowledge subjects even when they share a name.
+
+<a name="namespacelo6rs_1_1serialization_1ae6f29410c61ad7e8157d8dd5f662751da9b44714717f1d77d9c07e47f0f4752bb"></a>
+
+**`CLASS_SCHEMA`**
+
+
+<a name="namespacelo6rs_1_1serialization_1ae6f29410c61ad7e8157d8dd5f662751dae6f5978014554759f2879836269d57e0"></a>
+
+**`ORDERED_KEYS`**
+
+
+<a name="namespacelo6rs_1_1serialization_1ae6f29410c61ad7e8157d8dd5f662751da0f2299da0db4bda83d4ebb8daa174197"></a>
+
+**`RESOURCE_MAPPING`**
+
+
+<a name="namespacelo6rs_1_1serialization_1ae6f29410c61ad7e8157d8dd5f662751da867bbcb33d4d26e700afde25ed32a64f"></a>
+
+**`STRING_DICTIONARY`**
+
+
+<a name="namespacelo6rs_1_1serialization_1ae6f29410c61ad7e8157d8dd5f662751da62005fe54d82682bdef1459cc0ad3288"></a>
+
+**`SEMANTIC_VALUE`**
+
+
+<a name="namespacelo6rs_1_1serialization_1ae6f29410c61ad7e8157d8dd5f662751da129ea08c2faba8c23747d33189bb7019"></a>
+
+**`SECTION_STATE`**
+
+
+<a name="namespacelo6rs_1_1serialization_1ae6f29410c61ad7e8157d8dd5f662751da12fe3168372554c2487f86772fdc9cf3"></a>
+
+**`FORMAT_RULES`**
+
+
+<a name="namespacelo6rs_1_1serialization_1ae6f29410c61ad7e8157d8dd5f662751da466121a1c698d2ea839c1b8afa9c895d"></a>
+
+**`CLASS_VERSION`**
+
+
+<a name="namespacelo6rs_1_1serialization_1ae6f29410c61ad7e8157d8dd5f662751da5fbfe5e595a973d3415583725873c342"></a>
+
+**`DYNAMIC_VOCABULARY`**
+
+
+<a name="namespacelo6rs_1_1serialization_1ae0f4ca63dcbdd8fd31c4e639ca98028d"></a>
+
+### KnowledgeFidelity
+
+```cpp
+enum class KnowledgeFidelity { APPROXIMATE, EXACT }
+```
+
+Source: [`include/lo6rs/stream/knowledge.hpp:28`](../../include/lo6rs/stream/knowledge.hpp#L28)
+
+Approximation is sufficient only for requirements explicitly permitting it.
+
+<a name="namespacelo6rs_1_1serialization_1ae0f4ca63dcbdd8fd31c4e639ca98028da84f22947e52fefadf0f4475f4db9ef47"></a>
+
+**`APPROXIMATE`**
+
+
+<a name="namespacelo6rs_1_1serialization_1ae0f4ca63dcbdd8fd31c4e639ca98028dac41e056424136b6e8c4e23dd6326efa1"></a>
+
+**`EXACT`**
+
+
 <a name="namespacelo6rs_1_1serialization_1a11a812a9976a83faa248992965a39125"></a>
 
 ### StreamByteOrder
@@ -882,7 +1064,7 @@ Source: [`include/lo6rs/stream/integers.hpp:10`](../../include/lo6rs/stream/inte
 enum class StreamByteOrder { LITTLE_ENDIAN_ORDER, BIG_ENDIAN_ORDER }
 ```
 
-Source: [`include/lo6rs/stream/numeric.hpp:62`](../../include/lo6rs/stream/numeric.hpp#L62)
+Source: [`include/lo6rs/stream/numeric.hpp:134`](../../include/lo6rs/stream/numeric.hpp#L134)
 
 Octet significance order, independent of the host's byte order.
 
@@ -904,7 +1086,7 @@ Octet significance order, independent of the host's byte order.
 enum class StreamDirection { READ, WRITE }
 ```
 
-Source: [`include/lo6rs/stream/sections.hpp:74`](../../include/lo6rs/stream/sections.hpp#L74)
+Source: [`include/lo6rs/stream/sections.hpp:75`](../../include/lo6rs/stream/sections.hpp#L75)
 
 <a name="namespacelo6rs_1_1serialization_1a0ad756b1e5a7d8ed957507efdef2a139a3466fab4975481651940ed328aa990e4"></a>
 
@@ -1030,6 +1212,105 @@ Source: [`include/lo6rs/stream/values.hpp:32`](../../include/lo6rs/stream/values
 **`PRESERVE_COMPATIBLE`**
 
 
+<a name="namespacelo6rs_1_1serialization_1a9dce18110587ed571702aad9fd011660"></a>
+
+### WireDictionaryDecision
+
+```cpp
+enum class WireDictionaryDecision { MATCH, REQUEST }
+```
+
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:15`](../../include/lo6rs/stream/wire_dictionary.hpp#L15)
+
+<a name="namespacelo6rs_1_1serialization_1a9dce18110587ed571702aad9fd011660a6ac3227c311790fb4c3ebbe16920f93a"></a>
+
+**`MATCH`**
+
+
+<a name="namespacelo6rs_1_1serialization_1a9dce18110587ed571702aad9fd011660aad6c35880c58d97c03d60a6ad0f23737"></a>
+
+**`REQUEST`**
+
+
+<a name="namespacelo6rs_1_1serialization_1ad1ade3977b21662ce134250cc86c459a"></a>
+
+### CExternalStringDictionaryProvider
+
+```cpp
+using lo6rs::serialization::CExternalStringDictionaryProvider =
+std::function<std::optional<memory::Vector<std::string>>(const CContext&)>
+```
+
+Source: [`include/lo6rs/binary/configuration.hpp:15`](../../include/lo6rs/binary/configuration.hpp#L15)
+
+Trusted host callback providing an ordered string mapping for one operation.
+
+<a name="namespacelo6rs_1_1serialization_1a3fd06bc394272953af660ec7517c0197"></a>
+
+### CExternalClassDictionaryProvider
+
+```cpp
+using lo6rs::serialization::CExternalClassDictionaryProvider =
+std::function<std::optional<memory::Vector<CBinaryClassLayout>>(const CContext&)>
+```
+
+Source: [`include/lo6rs/binary/configuration.hpp:18`](../../include/lo6rs/binary/configuration.hpp#L18)
+
+Trusted host callback providing an ordered class mapping for one operation.
+
+<a name="namespacelo6rs_1_1serialization_1ae2142288474ddb090fe2129451c53707"></a>
+
+### CExternalDictionaryBytesProvider
+
+```cpp
+using lo6rs::serialization::CExternalDictionaryBytesProvider = std::function<std::optional<std::string>(const CContext&)>
+```
+
+Source: [`include/lo6rs/binary/dictionary_storage.hpp:128`](../../include/lo6rs/binary/dictionary_storage.hpp#L128)
+
+A trusted host supplies bytes from its chosen file, memory buffer or resource.
+
+Nullopt means unavailable; malformed bytes are not treated as missing data.
+
+<a name="namespacelo6rs_1_1serialization_1a967dc7cb928c5e5242c2c2d4a1b57a0b"></a>
+
+### BinarySectionSource
+
+```cpp
+using lo6rs::serialization::BinarySectionSource =
+std::function<std::optional<std::string>(std::string_view, std::size_t)>
+```
+
+Source: [`include/lo6rs/binary/layouts.hpp:44`](../../include/lo6rs/binary/layouts.hpp#L44)
+
+Trusted host callback selecting a named physical section of the exact requested extent.
+
+Missing data is nullopt; an empty string is a valid zero-byte section. No path is implicit.
+
+<a name="namespacelo6rs_1_1serialization_1aa61bc063cc28fac47e902e5a4ce5f405"></a>
+
+### ResourceMapping
+
+```cpp
+using lo6rs::serialization::ResourceMapping = std::vector<std::optional<std::string>>
+```
+
+Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:12`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L12)
+
+An absent mapping differs from a present, empty catalog.
+
+Missing slots differ from present empty resource identities.
+
+<a name="namespacelo6rs_1_1serialization_1a59d87527a0eae5126fa57162981c2410"></a>
+
+### ResourceMappingProvider
+
+```cpp
+using lo6rs::serialization::ResourceMappingProvider = std::function<std::optional<ResourceMapping>(const CContext&)>
+```
+
+Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:13`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L13)
+
 <a name="namespacelo6rs_1_1serialization_1a21eac3c84c47ce46907c10d5d987c5b8"></a>
 
 ### ConfiguredFormats
@@ -1072,6 +1353,145 @@ Source: [`include/lo6rs/serialization/generic_edits.hpp:10`](../../include/lo6rs
 
 A detached snapshot, suitable for staging edits and undo without modifying the object.
 
+<a name="namespacelo6rs_1_1serialization_1a84a76c6465b3746cec87abd7f9c1605e"></a>
+
+### CWireNegotiationCapture
+
+```cpp
+using lo6rs::serialization::CWireNegotiationCapture = memory::Vector<CWireDictionaryMessage>
+```
+
+Source: [`include/lo6rs/stream/wire_capture.hpp:9`](../../include/lo6rs/stream/wire_capture.hpp#L9)
+
+Messages in observed chronological order, including both directions.
+
+<a name="namespacelo6rs_1_1serialization_1aa6fc2c9194d5e8241f96aee8997fab53"></a>
+
+### CWireDictionaryMessage
+
+```cpp
+using lo6rs::serialization::CWireDictionaryMessage = std::variant<CWireDictionaryToken, CWireDictionaryReply,
+                                           CWireDictionaryTransfer, CWireDictionaryConfirmation>
+```
+
+Source: [`include/lo6rs/stream/wire_messages.hpp:10`](../../include/lo6rs/stream/wire_messages.hpp#L10)
+
+Offer/transfer originate at the authority; reply/confirmation at the receiver.
+
+<a name="namespacelo6rs_1_1serialization_1a2acc07c75b79a7f6116f7f640b45daa8"></a>
+
+### CWireReconciledStringAuthority
+
+```cpp
+using lo6rs::serialization::CWireReconciledStringAuthority =
+wire_detail::CNamedReconciliationEndpoint<CWireReconciliationAuthority, false>
+```
+
+Source: [`include/lo6rs/stream/wire_mixed_session.hpp:44`](../../include/lo6rs/stream/wire_mixed_session.hpp#L44)
+
+<a name="namespacelo6rs_1_1serialization_1a363e0c581852a2ea82da479d9d0efe32"></a>
+
+### CWireReconciledStringReceiver
+
+```cpp
+using lo6rs::serialization::CWireReconciledStringReceiver =
+wire_detail::CNamedReconciliationEndpoint<CWireReconciliationReceiver, false>
+```
+
+Source: [`include/lo6rs/stream/wire_mixed_session.hpp:46`](../../include/lo6rs/stream/wire_mixed_session.hpp#L46)
+
+<a name="namespacelo6rs_1_1serialization_1aa31a26d7ee5b79af7889050146620a30"></a>
+
+### CWireReconciledClassAuthority
+
+```cpp
+using lo6rs::serialization::CWireReconciledClassAuthority =
+wire_detail::CClassReconciliationEndpoint<CWireReconciliationAuthority>
+```
+
+Source: [`include/lo6rs/stream/wire_mixed_session.hpp:48`](../../include/lo6rs/stream/wire_mixed_session.hpp#L48)
+
+<a name="namespacelo6rs_1_1serialization_1a8618737f42b2466a7a325f2eab2ffacf"></a>
+
+### CWireReconciledClassReceiver
+
+```cpp
+using lo6rs::serialization::CWireReconciledClassReceiver =
+wire_detail::CClassReconciliationEndpoint<CWireReconciliationReceiver>
+```
+
+Source: [`include/lo6rs/stream/wire_mixed_session.hpp:50`](../../include/lo6rs/stream/wire_mixed_session.hpp#L50)
+
+<a name="namespacelo6rs_1_1serialization_1a6335a692ad63f1be26da266d4cbfc652"></a>
+
+### CWireReconciledResourceAuthority
+
+```cpp
+using lo6rs::serialization::CWireReconciledResourceAuthority =
+wire_detail::CNamedReconciliationEndpoint<CWireReconciliationAuthority, true>
+```
+
+Source: [`include/lo6rs/stream/wire_mixed_session.hpp:52`](../../include/lo6rs/stream/wire_mixed_session.hpp#L52)
+
+<a name="namespacelo6rs_1_1serialization_1ab7673c5413a8196aefc276a8f670971d"></a>
+
+### CWireReconciledResourceReceiver
+
+```cpp
+using lo6rs::serialization::CWireReconciledResourceReceiver =
+wire_detail::CNamedReconciliationEndpoint<CWireReconciliationReceiver, true>
+```
+
+Source: [`include/lo6rs/stream/wire_mixed_session.hpp:54`](../../include/lo6rs/stream/wire_mixed_session.hpp#L54)
+
+<a name="namespacelo6rs_1_1serialization_1abcefe84bb1a0a1955fdeb3a7d093765a"></a>
+
+### CWireMixedEvent
+
+```cpp
+using lo6rs::serialization::CWireMixedEvent =
+std::variant<CWireDictionaryToken, CWireDictionaryReply, CWireDictionaryTransfer,
+             CWireDictionaryConfirmation, CWireReconciliationBatch, CWireReconciliationReply,
+             CWireReconciliationPatch>
+```
+
+Source: [`include/lo6rs/stream/wire_mixed_session.hpp:57`](../../include/lo6rs/stream/wire_mixed_session.hpp#L57)
+
+One event from either synchronization strategy. Selection is fixed by the host.
+
+<a name="namespacelo6rs_1_1serialization_1a6485e8531c9a2f3cf36d4abde42e9185"></a>
+
+### CWireReconciliationEvent
+
+```cpp
+using lo6rs::serialization::CWireReconciliationEvent =
+std::variant<CWireDictionaryToken, CWireDictionaryReply, CWireReconciliationBatch,
+             CWireReconciliationReply, CWireReconciliationPatch, CWireDictionaryConfirmation>
+```
+
+Source: [`include/lo6rs/stream/wire_reconciliation_capture.hpp:9`](../../include/lo6rs/stream/wire_reconciliation_capture.hpp#L9)
+
+<a name="namespacelo6rs_1_1serialization_1a880c3b548147c974104324fa47862707"></a>
+
+### CWireReconciliationCapture
+
+```cpp
+using lo6rs::serialization::CWireReconciliationCapture = std::vector<CWireReconciliationEvent>
+```
+
+Source: [`include/lo6rs/stream/wire_reconciliation_capture.hpp:12`](../../include/lo6rs/stream/wire_reconciliation_capture.hpp#L12)
+
+<a name="namespacelo6rs_1_1serialization_1a1146a359b934787f525c935846e93090"></a>
+
+### CWireReconciliationMessage
+
+```cpp
+using lo6rs::serialization::CWireReconciliationMessage =
+std::variant<CWireReconciliationBatch, CWireReconciliationReply, CWireReconciliationPatch>
+```
+
+Source: [`include/lo6rs/stream/wire_reconciliation_messages.hpp:9`](../../include/lo6rs/stream/wire_reconciliation_messages.hpp#L9)
+
 <a name="namespacelo6rs_1_1serialization_1a0628f03a7b59ee87a2199f2311bfd4c9"></a>
 
 ### stream\_value\_format
@@ -1111,6 +1531,32 @@ const char* lo6rs::serialization::native_codec_descriptor_error< CContextListInd
 
 Source: [`include/lo6rs/lists/index.hpp:53`](../../include/lo6rs/lists/index.hpp#L53)
 
+<a name="namespacelo6rs_1_1serialization_1adb2cd018de0cc9895f93384d33995fdf"></a>
+
+### stored\_class\_dictionary\_provider
+
+```cpp
+CExternalClassDictionaryProvider lo6rs::serialization::stored_class_dictionary_provider(std::shared_ptr< const CStoredClassDictionaryCodec > codec_ptr, CExternalDictionaryBytesProvider source)
+```
+
+Source: [`include/lo6rs/binary/class_dictionary_storage.hpp:159`](../../include/lo6rs/binary/class_dictionary_storage.hpp#L159)
+
+Decode a host-selected storage source as the existing ordered class provider.
+
+<a name="namespacelo6rs_1_1serialization_1acbab81534c572ca2d950db96b512c928"></a>
+
+### stored\_string\_dictionary\_provider
+
+```cpp
+CExternalStringDictionaryProvider lo6rs::serialization::stored_string_dictionary_provider(std::shared_ptr< const CStoredStringDictionaryCodec > codec_ptr, CExternalDictionaryBytesProvider source)
+```
+
+Source: [`include/lo6rs/binary/dictionary_storage.hpp:132`](../../include/lo6rs/binary/dictionary_storage.hpp#L132)
+
+Bridge independent storage to the existing external ordered string provider.
+
+Both callback and codec are retained; no I/O occurs during configuration.
+
 <a name="namespacelo6rs_1_1serialization_1aa4f1415c9a907bff85d53596be74add5"></a>
 
 ### default\_binary\_format
@@ -1119,7 +1565,7 @@ Source: [`include/lo6rs/lists/index.hpp:53`](../../include/lo6rs/lists/index.hpp
 const CCompiledBinaryFormat & lo6rs::serialization::default_binary_format()
 ```
 
-Source: [`include/lo6rs/binary/document.hpp:407`](../../include/lo6rs/binary/document.hpp#L407)
+Source: [`include/lo6rs/binary/document.hpp:626`](../../include/lo6rs/binary/document.hpp#L626)
 
 <a name="namespacelo6rs_1_1serialization_1ac6984fa97e0bd5d28a945379d22bcf95"></a>
 
@@ -1131,6 +1577,104 @@ std::shared_ptr< const CStreamBinaryHeaderCodec > lo6rs::serialization::default_
 
 Source: [`include/lo6rs/binary/header.hpp:76`](../../include/lo6rs/binary/header.hpp#L76)
 
+<a name="namespacelo6rs_1_1serialization_1af49b22c125cf7579d23a1169705d645c"></a>
+
+### resource\_mapping\_digest\_section
+
+```cpp
+std::shared_ptr< const CStreamSectionComponent > lo6rs::serialization::resource_mapping_digest_section(std::string name, std::string catalog, std::shared_ptr< const CStreamDigest > digest_ptr, ResourceMappingProvider provider)
+```
+
+Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:202`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L202)
+
+Create an evidence-only section with an externally agreed catalog scope.
+
+The trusted provider supplies the candidate on read and write; the section does not fetch resources, publish mappings or resolve indices. The caller must use the same mapping for any index-based interpretation. Inspection also requires a candidate because all custom section states are decoded.
+
+<a name="namespacelo6rs_1_1serialization_1a72aa7a866d3f5de4b740d9ee8670ddce"></a>
+
+### indexed\_resource\_mapping\_section
+
+```cpp
+std::shared_ptr< const CStreamSectionComponent > lo6rs::serialization::indexed_resource_mapping_section(std::string name, std::string catalog, std::shared_ptr< const CStreamDigest > digest_ptr, ResourceMappingProvider provider)
+```
+
+Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:217`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L217)
+
+Create a verified indexed resource section for an agreed Binary revision &gt; 3.
+
+The catalog identity is its programmatic list name. Mapping entries use the selected native resource-name domain; zero encodes null, other codes select slot + 1 using the document index codec. The host supplies one snapshot per operation; a reader validates it before any object references are decoded. The decoded name is resolved in the reader's existing native catalog. This does not install or load resources, nor change native catalog slot numbers.
+
+<a name="namespacelo6rs_1_1serialization_1a264f6c48d47a65072848d22b3f57b464"></a>
+
+### canonical\_class\_dictionary
+
+```cpp
+std::string lo6rs::serialization::canonical_class_dictionary(std::span< const CBinaryClassLayout > classes, CSchemaFingerprintLimits limits={})
+```
+
+Source: [`include/lo6rs/binary/schema_fingerprints.hpp:102`](../../include/lo6rs/binary/schema_fingerprints.hpp#L102)
+
+Canonical ordered class dictionary, including parent names, ordered local fields and recursive type layouts.
+
+Not a serialization format: bytes exist solely as a stable v1 fingerprint input. Does not include native bindings, separate dynamic-property type dictionaries, resource catalogs or values.
+
+<a name="namespacelo6rs_1_1serialization_1a59fab1372ca84cbe88d63b23f09a946c"></a>
+
+### canonical\_class\_description
+
+```cpp
+std::string lo6rs::serialization::canonical_class_description(std::span< const CBinaryClassLayout > classes, std::size_t index, CSchemaFingerprintLimits limits={})
+```
+
+Source: [`include/lo6rs/binary/schema_fingerprints.hpp:116`](../../include/lo6rs/binary/schema_fingerprints.hpp#L116)
+
+Canonical description of one class including inherited fields, independent of unrelated classes and their dictionary indices.
+
+The ancestry is ordered root first; class identities and local property order are significant.
+
+<a name="namespacelo6rs_1_1serialization_1a0d3d2c44c036a067d4fa8c202593fb61"></a>
+
+### canonical\_dynamic\_vocabulary
+
+```cpp
+std::string lo6rs::serialization::canonical_dynamic_vocabulary(std::span< const CBinaryPropertyLayout > types, CSchemaFingerprintLimits limits={})
+```
+
+Source: [`include/lo6rs/binary/schema_fingerprints.hpp:131`](../../include/lo6rs/binary/schema_fingerprints.hpp#L131)
+
+Canonical ordered dynamic-property type vocabulary.
+
+Its tag/type pairs are independent of class descriptions and of actual dynamic property values. The v1 fingerprint preserves declaration order, names and recursive types.
+
+<a name="namespacelo6rs_1_1serialization_1aab7779232abc45b0f575b66dd3aa9432"></a>
+
+### canonical\_string\_dictionary
+
+```cpp
+std::string lo6rs::serialization::canonical_string_dictionary(std::span< const std::string > entries, CSchemaFingerprintLimits limits={})
+```
+
+Source: [`include/lo6rs/binary/schema_fingerprints.hpp:150`](../../include/lo6rs/binary/schema_fingerprints.hpp#L150)
+
+Canonical ordered string dictionary, including raw bytes and empty entries.
+
+The physical dictionary encoding is deliberately excluded.
+
+<a name="namespacelo6rs_1_1serialization_1a32781864e82f89923bb9e57eb8402ac8"></a>
+
+### canonical\_resource\_mapping
+
+```cpp
+std::string lo6rs::serialization::canonical_resource_mapping(std::string_view catalog, std::span< const std::optional< std::string > > entries, CSchemaFingerprintLimits limits={})
+```
+
+Source: [`include/lo6rs/binary/schema_fingerprints.hpp:169`](../../include/lo6rs/binary/schema_fingerprints.hpp#L169)
+
+Canonical ordered resource-index mapping.
+
+The catalog identity and every slot are significant; absent slots are distinct from present empty names. Entries are agreed stable resource identities, not resource contents.
+
 <a name="namespacelo6rs_1_1serialization_1a00bd9a1ebcf7a6465fa093c34c3a633e"></a>
 
 ### default\_stream\_text
@@ -1139,7 +1683,7 @@ Source: [`include/lo6rs/binary/header.hpp:76`](../../include/lo6rs/binary/header
 const CCompiledDocumentFormat & lo6rs::serialization::default_stream_text()
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:392`](../../include/lo6rs/configured_stream.hpp#L392)
+Source: [`include/lo6rs/configured_stream.hpp:402`](../../include/lo6rs/configured_stream.hpp#L402)
 
 <a name="namespacelo6rs_1_1serialization_1a8ddf64b399f3f8fd9f20c00cef5ef763"></a>
 
@@ -1149,7 +1693,7 @@ Source: [`include/lo6rs/configured_stream.hpp:392`](../../include/lo6rs/configur
 const CCompiledDocumentFormat & lo6rs::serialization::default_stream_binary()
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:396`](../../include/lo6rs/configured_stream.hpp#L396)
+Source: [`include/lo6rs/configured_stream.hpp:406`](../../include/lo6rs/configured_stream.hpp#L406)
 
 <a name="namespacelo6rs_1_1serialization_1abad4eb705b838ec7a999dda528bb600e"></a>
 
@@ -1159,7 +1703,7 @@ Source: [`include/lo6rs/configured_stream.hpp:396`](../../include/lo6rs/configur
 const CCompiledDocumentFormat & lo6rs::serialization::default_stream_wire()
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:400`](../../include/lo6rs/configured_stream.hpp#L400)
+Source: [`include/lo6rs/configured_stream.hpp:410`](../../include/lo6rs/configured_stream.hpp#L410)
 
 <a name="namespacelo6rs_1_1serialization_1a90c7d2c6c614eef713292a63d1ea1ec8"></a>
 
@@ -1451,7 +1995,7 @@ Source: [`include/lo6rs/serialization/inline_objects.hpp:52`](../../include/lo6r
 void lo6rs::serialization::read_object(std::istream &s, CObject &o, const CFormat &f, const CContext &options={})
 ```
 
-Source: [`include/lo6rs/serialization/object_read.hpp:415`](../../include/lo6rs/serialization/object_read.hpp#L415)
+Source: [`include/lo6rs/serialization/object_read.hpp:417`](../../include/lo6rs/serialization/object_read.hpp#L417)
 
 Parse and validate a body before publishing native values.
 
@@ -1491,7 +2035,7 @@ The supplied outer frame determines the boundary and framing representation; it 
 void lo6rs::serialization::write_aligned_payload(CBitWriter &writer, std::size_t byte_count, const std::function< void(std::ostream &)> &write)
 ```
 
-Source: [`include/lo6rs/stream/bit_components.hpp:53`](../../include/lo6rs/stream/bit_components.hpp#L53)
+Source: [`include/lo6rs/stream/bit_components.hpp:63`](../../include/lo6rs/stream/bit_components.hpp#L63)
 
 Run an existing byte writer within an explicitly known aligned byte extent.
 
@@ -1505,11 +2049,39 @@ Stage exactly byte\_count bytes before publishing them to the cursor. No implici
 void lo6rs::serialization::read_aligned_payload(CBitReader &reader, std::size_t byte_count, const std::function< void(std::istream &)> &read)
 ```
 
-Source: [`include/lo6rs/stream/bit_components.hpp:73`](../../include/lo6rs/stream/bit_components.hpp#L73)
+Source: [`include/lo6rs/stream/bit_components.hpp:83`](../../include/lo6rs/stream/bit_components.hpp#L83)
 
 Run an existing byte reader within an explicitly known aligned byte extent.
 
 Stage the bounded bytes without consuming them; advance the cursor only if the continuation succeeds and consumes the complete extent. The continuation must not reenter the cursor, mutate backing storage, retain the stream or suppress I/O errors. It must stage its own semantic effects if rollback of those effects is required. No padding or length prefix is consumed here.
+
+<a name="namespacelo6rs_1_1serialization_1aff7d8f02734adf81f5523d980261ad6f"></a>
+
+### write\_aligned\_payload
+
+```cpp
+void lo6rs::serialization::write_aligned_payload(CStreamBitWriter &writer, std::size_t byte_count, const std::function< void(std::ostream &)> &write)
+```
+
+Source: [`include/lo6rs/stream/bit_components.hpp:100`](../../include/lo6rs/stream/bit_components.hpp#L100)
+
+Stage an aligned byte codec's bounded field before publishing to a stream.
+
+Validation or callback failure emits nothing; a transport failure may be partial and requires abandoning the enclosing operation.
+
+<a name="namespacelo6rs_1_1serialization_1ae0dae2f807be26fc22872da2f388ddd8"></a>
+
+### read\_aligned\_payload
+
+```cpp
+void lo6rs::serialization::read_aligned_payload(CStreamBitReader &reader, std::size_t byte_count, const std::function< void(std::istream &)> &read)
+```
+
+Source: [`include/lo6rs/stream/bit_components.hpp:117`](../../include/lo6rs/stream/bit_components.hpp#L117)
+
+Consume a bounded aligned byte field before invoking an existing byte codec.
+
+Unlike the memory cursor bridge, failed callbacks cannot rewind the stream. The caller must abandon or roll back the enclosing semantic operation.
 
 <a name="namespacelo6rs_1_1serialization_1adec447e4c637283b21deced94850a8b1"></a>
 
@@ -1554,6 +2126,42 @@ void lo6rs::serialization::require_stream_index_boundary(CStreamBoundary b)
 ```
 
 Source: [`include/lo6rs/stream/boundaries.hpp:96`](../../include/lo6rs/stream/boundaries.hpp#L96)
+
+<a name="namespacelo6rs_1_1serialization_1ad56aceece7429b12013ced4d27a3fa73"></a>
+
+### crc32\_digest
+
+```cpp
+std::shared_ptr< const CStreamDigest > lo6rs::serialization::crc32_digest()
+```
+
+Source: [`include/lo6rs/stream/checksums.hpp:50`](../../include/lo6rs/stream/checksums.hpp#L50)
+
+Provisional CRC-32/ISO-HDLC (four big-endian digest bytes), not a security hash.
+
+<a name="namespacelo6rs_1_1serialization_1a19dc76aa5f6e94ed91be3f0698bd2cdf"></a>
+
+### make\_digest\_evidence
+
+```cpp
+CDigestEvidence lo6rs::serialization::make_digest_evidence(const CStreamDigest &algorithm, std::string_view bytes)
+```
+
+Source: [`include/lo6rs/stream/checksums.hpp:54`](../../include/lo6rs/stream/checksums.hpp#L54)
+
+<a name="namespacelo6rs_1_1serialization_1a32e3518630420c172712c4178f8a5b77"></a>
+
+### verify\_digest
+
+```cpp
+DigestVerification lo6rs::serialization::verify_digest(const CStreamDigest &algorithm, const CDigestEvidence &evidence, std::string_view candidate)
+```
+
+Source: [`include/lo6rs/stream/checksums.hpp:62`](../../include/lo6rs/stream/checksums.hpp#L62)
+
+Check candidate bytes under an explicitly selected algorithm.
+
+Does not obtain the candidate or promote it to an exact knowledge fact.
 
 <a name="namespacelo6rs_1_1serialization_1a24ece0ba8dc749963caf5a2796851cc7"></a>
 
@@ -1713,6 +2321,20 @@ std::shared_ptr< const CStreamGraphEnvelopeCodec > lo6rs::serialization::framed_
 
 Source: [`include/lo6rs/stream/graph_envelopes.hpp:115`](../../include/lo6rs/stream/graph_envelopes.hpp#L115)
 
+<a name="namespacelo6rs_1_1serialization_1afb156e80930693548f69deb60c2b077a"></a>
+
+### indented\_field
+
+```cpp
+std::shared_ptr< const CStreamFieldCodec > lo6rs::serialization::indented_field(std::string_view indent="  ")
+```
+
+Source: [`include/lo6rs/stream/indented_fields.hpp:103`](../../include/lo6rs/stream/indented_fields.hpp#L103)
+
+Frame textual lines with a configured 1–16 byte space/tab prefix and explicit dedented end marker.
+
+Payload byte budgets count reconstructed bytes, including LF separators, not framing overhead. The overhead is bounded by the prefix width and the number of payload lines. No implicit UTF validation; binary payloads remain binary-only unless transformed.
+
 <a name="namespacelo6rs_1_1serialization_1a4dc459d3486652012f79baec73e99b78"></a>
 
 ### little\_endian\_index32
@@ -1801,7 +2423,7 @@ Source: [`include/lo6rs/stream/integers.hpp:148`](../../include/lo6rs/stream/int
 std::shared_ptr< const CStreamIntegerCodec > lo6rs::serialization::fixed_width_integer(unsigned bytes, StreamByteOrder order)
 ```
 
-Source: [`include/lo6rs/stream/numeric.hpp:119`](../../include/lo6rs/stream/numeric.hpp#L119)
+Source: [`include/lo6rs/stream/numeric.hpp:191`](../../include/lo6rs/stream/numeric.hpp#L191)
 
 Create an integer codec with an independent physical width of 1–8 octets.
 
@@ -1938,6 +2560,262 @@ Source: [`include/lo6rs/stream/variable_integers.hpp:140`](../../include/lo6rs/s
 Direct numerical interpretation of one strict Unicode scalar, using the selected UTF-8/UTF-16 representation.
 
 Only 0..0x10ffff excluding surrogates are representable; this is not a dense count range or a general varint. Binary-only because arbitrary scalar values include control characters.
+
+<a name="namespacelo6rs_1_1serialization_1ac88466ea54b95b6ca7950e0d021637da"></a>
+
+### replay\_wire\_receiver
+
+```cpp
+std::shared_ptr< CWireNegotiationReceiver > lo6rs::serialization::replay_wire_receiver(const CWireNegotiationCapture &messages, CWireNegotiationReceiver::Subjects subjects, const CContext &limits={})
+```
+
+Source: [`include/lo6rs/stream/wire_capture.hpp:69`](../../include/lo6rs/stream/wire_capture.hpp#L69)
+
+Replay from fresh, caller-selected receiver subjects and initial knowledge.
+
+Every generated reply must equal its recorded counterpart. Publish the session only after the entire path is consumed and all subjects agree. Subjects are handed over for exclusive use: do not retain mutable aliases; on failure discard them. No transport, native installation or object data is replayed by this negotiation-only helper.
+
+<a name="namespacelo6rs_1_1serialization_1a265c73e6e4a1ed31ef236bddf6c6bbc5"></a>
+
+### negotiated\_class\_dictionary\_provider
+
+```cpp
+CExternalClassDictionaryProvider lo6rs::serialization::negotiated_class_dictionary_provider(std::shared_ptr< const CWireClassDictionaryAuthority > endpoint_ptr)
+```
+
+Source: [`include/lo6rs/stream/wire_class_dictionary.hpp:72`](../../include/lo6rs/stream/wire_class_dictionary.hpp#L72)
+
+Bridge ready authoritative class layouts to the existing external class provider.
+
+<a name="namespacelo6rs_1_1serialization_1a4dd5bd0011f0d3e760e1c81087c2dbee"></a>
+
+### negotiated\_class\_dictionary\_provider
+
+```cpp
+CExternalClassDictionaryProvider lo6rs::serialization::negotiated_class_dictionary_provider(std::shared_ptr< const CWireClassDictionaryReceiver > endpoint_ptr)
+```
+
+Source: [`include/lo6rs/stream/wire_class_dictionary.hpp:77`](../../include/lo6rs/stream/wire_class_dictionary.hpp#L77)
+
+Bridge ready received layouts; no native class registration occurs here.
+
+<a name="namespacelo6rs_1_1serialization_1a331bf6246bdd4c84ac43c0549bc9e94b"></a>
+
+### negotiated\_string\_dictionary\_provider
+
+```cpp
+CExternalStringDictionaryProvider lo6rs::serialization::negotiated_string_dictionary_provider(std::shared_ptr< const CWireStringDictionaryAuthority > endpoint_ptr)
+```
+
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:267`](../../include/lo6rs/stream/wire_dictionary.hpp#L267)
+
+Bind a negotiated mapping to existing external dictionary consumers.
+
+The provider retains its endpoint, returns unavailable until agreement, and supplies the immutable ordered snapshot afterward. Use synchronously; the state machine is not thread-safe. The dependent document verifies its own digest as usual, independently of the negotiation evidence.
+
+<a name="namespacelo6rs_1_1serialization_1a878c4e8abd094ca9b7f83d1489722827"></a>
+
+### negotiated\_string\_dictionary\_provider
+
+```cpp
+CExternalStringDictionaryProvider lo6rs::serialization::negotiated_string_dictionary_provider(std::shared_ptr< const CWireStringDictionaryReceiver > endpoint_ptr)
+```
+
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:272`](../../include/lo6rs/stream/wire_dictionary.hpp#L272)
+
+Receiver-side equivalent of the authoritative external dictionary provider.
+
+<a name="namespacelo6rs_1_1serialization_1a55220aa06e41fb4a60d3b4f7af501dc3"></a>
+
+### replay\_mixed\_wire\_receiver
+
+```cpp
+std::shared_ptr< CWireMixedReceiver > lo6rs::serialization::replay_mixed_wire_receiver(const CWireMixedRecording &recording, CWireMixedReceiver::Subjects subjects, const CWireMixedRecordingCodec &codec, const CContext &limits={})
+```
+
+Source: [`include/lo6rs/stream/wire_mixed_recording.hpp:109`](../../include/lo6rs/stream/wire_mixed_recording.hpp#L109)
+
+Replay against fresh, exclusively handed-over receiver subjects.
+
+All generated responses must match the recording; a match branch still needs the original candidate knowledge. No graph or native catalog is installed here. Use the returned session and ordinary graph reader on each frame. Discard the supplied subjects on failure, including retained aliases.
+
+<a name="namespacelo6rs_1_1serialization_1a5abcb3b0f458453980f726aec224bc5e"></a>
+
+### session\_string\_dictionary\_provider
+
+```cpp
+template <wire_detail::MixedSession Session>
+CExternalStringDictionaryProvider lo6rs::serialization::session_string_dictionary_provider(std::shared_ptr< Session > session_ptr, std::string_view scope)
+```
+
+Source: [`include/lo6rs/stream/wire_mixed_session.hpp:184`](../../include/lo6rs/stream/wire_mixed_session.hpp#L184)
+
+The selected strategy is determined by the typed subject, not by a message.
+
+<a name="namespacelo6rs_1_1serialization_1a484d0f28081f4043abe2f4da239b2c37"></a>
+
+### session\_class\_dictionary\_provider
+
+```cpp
+template <wire_detail::MixedSession Session>
+CExternalClassDictionaryProvider lo6rs::serialization::session_class_dictionary_provider(std::shared_ptr< Session > session_ptr, std::string_view scope)
+```
+
+Source: [`include/lo6rs/stream/wire_mixed_session.hpp:198`](../../include/lo6rs/stream/wire_mixed_session.hpp#L198)
+
+Supply complete parent-first layouts only when every subject agrees.
+
+<a name="namespacelo6rs_1_1serialization_1a2167d0056ae3b484e90d8c2057c32f78"></a>
+
+### session\_resource\_mapping\_provider
+
+```cpp
+template <wire_detail::MixedSession Session>
+ResourceMappingProvider lo6rs::serialization::session_resource_mapping_provider(std::shared_ptr< Session > session_ptr, std::string_view scope)
+```
+
+Source: [`include/lo6rs/stream/wire_mixed_session.hpp:211`](../../include/lo6rs/stream/wire_mixed_session.hpp#L211)
+
+Supply agreed resource identities, without changing native slots or installing resources.
+
+<a name="namespacelo6rs_1_1serialization_1af65ef3e728b1ce5c026a6adfbcb23875"></a>
+
+### replay\_reconciliation\_receiver
+
+```cpp
+std::shared_ptr< CWireReconciliationReceiver > lo6rs::serialization::replay_reconciliation_receiver(const CWireReconciliationCapture &capture, CWireReconciliationContract contract, CReconciliationSnapshot::Entries candidate)
+```
+
+Source: [`include/lo6rs/stream/wire_reconciliation_capture.hpp:121`](../../include/lo6rs/stream/wire_reconciliation_capture.hpp#L121)
+
+Replay with a fresh immutable candidate.
+
+Every receiver response must match its recorded encoding. Publish the endpoint only after complete agreement. A recorded matching range does not supply the original values.
+
+<a name="namespacelo6rs_1_1serialization_1aea8f7340123b869bf87ac235626fef0a"></a>
+
+### reconciliation\_string\_entries
+
+```cpp
+CReconciliationSnapshot::Entries lo6rs::serialization::reconciliation_string_entries(const memory::Vector< std::string > &names)
+```
+
+Source: [`include/lo6rs/stream/wire_reconciliation_dictionaries.hpp:13`](../../include/lo6rs/stream/wire_reconciliation_dictionaries.hpp#L13)
+
+String dictionaries and live resource identity lists are sets of keys, with no separate value payload.
+
+Native slot assignments are not transferred.
+
+<a name="namespacelo6rs_1_1serialization_1a730da0435bc7a2aed2ef0444980795b3"></a>
+
+### reconciled\_string\_dictionary\_provider
+
+```cpp
+template <class Endpoint>
+CExternalStringDictionaryProvider lo6rs::serialization::reconciled_string_dictionary_provider(std::shared_ptr< Endpoint > endpoint_ptr)
+```
+
+Source: [`include/lo6rs/stream/wire_reconciliation_dictionaries.hpp:47`](../../include/lo6rs/stream/wire_reconciliation_dictionaries.hpp#L47)
+
+Provides the agreed canonical string order only after endpoint agreement.
+
+Does not change existing positional/historical dictionary configurations.
+
+<a name="namespacelo6rs_1_1serialization_1a5c72bc0f4fe730ed7eef2a7c1a0c5d1f"></a>
+
+### reconciled\_resource\_mapping\_provider
+
+```cpp
+template <class Endpoint>
+ResourceMappingProvider lo6rs::serialization::reconciled_resource_mapping_provider(std::shared_ptr< Endpoint > endpoint_ptr)
+```
+
+Source: [`include/lo6rs/stream/wire_reconciliation_dictionaries.hpp:55`](../../include/lo6rs/stream/wire_reconciliation_dictionaries.hpp#L55)
+
+Provides the agreed live-name resource mapping.
+
+Empty names are reserved for null references. No native slots are changed and no resources installed.
+
+<a name="namespacelo6rs_1_1serialization_1a914315dcd9167f7d47bb2aaa28b5aac9"></a>
+
+### reconciliation\_class\_entries
+
+```cpp
+CReconciliationSnapshot::Entries lo6rs::serialization::reconciliation_class_entries(const memory::Vector< CBinaryClassLayout > &layouts, const CContext &limits={})
+```
+
+Source: [`include/lo6rs/stream/wire_reconciliation_dictionaries.hpp:99`](../../include/lo6rs/stream/wire_reconciliation_dictionaries.hpp#L99)
+
+Convert parent-first layouts to canonical named entries.
+
+Parent identity, not its old numerical index, is part of the value. Changing a base's local properties does not change the serialized local description of descendants. The original layouts must be valid; historical index order is not retained.
+
+<a name="namespacelo6rs_1_1serialization_1a5b3937e65e0e806db3928ff9ca23ff38"></a>
+
+### reconciled\_class\_layouts
+
+```cpp
+memory::Vector< CBinaryClassLayout > lo6rs::serialization::reconciled_class_layouts(const CReconciliationSnapshot::Entries &entries, const CContext &limits={})
+```
+
+Source: [`include/lo6rs/stream/wire_reconciliation_dictionaries.hpp:124`](../../include/lo6rs/stream/wire_reconciliation_dictionaries.hpp#L124)
+
+Reconstruct deterministic parent-first layouts from named entries.
+
+Visit names in unsigned-byte lexical order, emitting each ancestor first. Detect missing parents, cycles and depth violations before returning any mapping. This deliberately does not install native classes or preserve historical slots.
+
+<a name="namespacelo6rs_1_1serialization_1a3e8289806ee90a22aaf0f92409a45df6"></a>
+
+### class\_reconciliation\_contract
+
+```cpp
+CWireReconciliationContract lo6rs::serialization::class_reconciliation_contract(std::string scope, std::shared_ptr< const CStreamDigest > digest_ptr, CReconciliationLimits reconciliation_limits={}, const CContext &context={})
+```
+
+Source: [`include/lo6rs/stream/wire_reconciliation_dictionaries.hpp:192`](../../include/lo6rs/stream/wire_reconciliation_dictionaries.hpp#L192)
+
+A typed class contract rejects invalid initial or reconstructed layouts before a peer can publish agreement.
+
+Retain only numerical context limits, not the caller's borrowed services or active asset transaction. Validators are trusted, deterministic host policy and must not have side effects.
+
+<a name="namespacelo6rs_1_1serialization_1ade0d04916524d35b33bfc8e37b7fbdbb"></a>
+
+### reconciled\_class\_dictionary\_provider
+
+```cpp
+template <class Endpoint>
+CExternalClassDictionaryProvider lo6rs::serialization::reconciled_class_dictionary_provider(std::shared_ptr< Endpoint > endpoint_ptr)
+```
+
+Source: [`include/lo6rs/stream/wire_reconciliation_dictionaries.hpp:208`](../../include/lo6rs/stream/wire_reconciliation_dictionaries.hpp#L208)
+
+Return only agreed and semantically valid parent-first layouts.
+
+<a name="namespacelo6rs_1_1serialization_1a5abcb3b0f458453980f726aec224bc5e-2"></a>
+
+### session\_string\_dictionary\_provider
+
+```cpp
+template <class Session>
+CExternalStringDictionaryProvider lo6rs::serialization::session_string_dictionary_provider(std::shared_ptr< Session > session_ptr, std::string_view scope)
+```
+
+Source: [`include/lo6rs/stream/wire_session.hpp:150`](../../include/lo6rs/stream/wire_session.hpp#L150)
+
+Supply the selected string mapping only after ALL session subjects agree.
+
+<a name="namespacelo6rs_1_1serialization_1a484d0f28081f4043abe2f4da239b2c37-2"></a>
+
+### session\_class\_dictionary\_provider
+
+```cpp
+template <class Session>
+CExternalClassDictionaryProvider lo6rs::serialization::session_class_dictionary_provider(std::shared_ptr< Session > session_ptr, std::string_view scope)
+```
+
+Source: [`include/lo6rs/stream/wire_session.hpp:157`](../../include/lo6rs/stream/wire_session.hpp#L157)
+
+Supply the selected class mapping only after ALL session subjects agree.
 
 <a name="namespacelo6rs_1_1serialization_1a9260d596fd79d5ebb727a8d5476feb19"></a>
 

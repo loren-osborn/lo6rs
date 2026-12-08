@@ -20,6 +20,7 @@ class CResourceIndexMapping {
     ResourceMapping m_entries;
     memory::Map<std::string, std::size_t, std::less<>> m_codes;
     std::string m_fingerprintInput;
+
 public:
     CResourceIndexMapping(std::string_view catalog, ResourceMapping entries, const CContext& c)
         : m_entries(std::move(entries)) {
@@ -29,8 +30,8 @@ public:
         for (const auto& entry : m_entries)
             if (entry && (entry->empty() || entry->size() > c.m_maxString))
                 throw CError("invalid indexed resource identity");
-        m_fingerprintInput = canonical_resource_mapping(catalog, m_entries,
-                                                       {c.m_maxGraphBytes, c.m_maxDepth});
+        m_fingerprintInput =
+            canonical_resource_mapping(catalog, m_entries, {c.m_maxGraphBytes, c.m_maxDepth});
         for (std::size_t i = 0; i < m_entries.size(); ++i)
             if (m_entries[i] && !m_codes.emplace(*m_entries[i], i + 1).second)
                 throw CError("duplicate indexed resource identity");
@@ -52,7 +53,9 @@ public:
             throw CError("invalid indexed resource reference");
         return *m_entries[code - 1];
     }
-    const std::string& fingerprintInput() const noexcept { return m_fingerprintInput; }
+    const std::string& fingerprintInput() const noexcept {
+        return m_fingerprintInput;
+    }
 };
 namespace binary_detail {
 class CResourceMappingDigestSection final : public CStreamSectionComponent {
@@ -75,6 +78,7 @@ class CResourceMappingDigestSection final : public CStreamSectionComponent {
             return canonical_resource_mapping(m_catalog, *mapping,
                                               {c.m_maxGraphBytes, c.m_maxDepth});
         }
+
     public:
         CState(std::string catalog, std::shared_ptr<const CStreamDigest> digest_ptr,
                ResourceMappingProvider provider)
@@ -87,17 +91,20 @@ class CResourceMappingDigestSection final : public CStreamSectionComponent {
             (void)read_verified_digest(in, *m_pDigest, candidate(c), c);
         }
     };
+
 public:
     CResourceMappingDigestSection(std::string name, std::string catalog,
                                   std::shared_ptr<const CStreamDigest> digest_ptr,
                                   ResourceMappingProvider provider)
-        : m_name(std::move(name)), m_catalog(std::move(catalog)),
-          m_pDigest(std::move(digest_ptr)), m_provider(std::move(provider)) {
-        if (m_name.empty() || m_catalog.empty() || !m_pDigest ||
-            m_pDigest->identity().empty() || !m_provider)
+        : m_name(std::move(name)), m_catalog(std::move(catalog)), m_pDigest(std::move(digest_ptr)),
+          m_provider(std::move(provider)) {
+        if (m_name.empty() || m_catalog.empty() || !m_pDigest || m_pDigest->identity().empty() ||
+            !m_provider)
             throw CError("invalid resource mapping digest section");
     }
-    CStreamSectionSpec specification() const override { return {m_name, {}}; }
+    CStreamSectionSpec specification() const override {
+        return {m_name, {}};
+    }
     CStreamSectionKnowledge readerKnowledge() const override {
         const CKnowledgeKey key{KnowledgeKind::RESOURCE_MAPPING, m_catalog};
         return {{{key, KnowledgeFidelity::EXACT}}, {}, {}, {key}};
@@ -131,6 +138,7 @@ class CIndexedResourceMappingSection final : public CStreamSectionComponent {
                 throw CError("indexed resource mapping not yet available");
             return *m_mapping;
         }
+
     public:
         CState(std::string catalog, std::shared_ptr<const CStreamDigest> digest_ptr,
                ResourceMappingProvider provider, StreamDirection direction, const CContext& c)
@@ -154,18 +162,23 @@ class CIndexedResourceMappingSection final : public CStreamSectionComponent {
             return std::string(mapping().nameFor(code));
         }
     };
+
 public:
     CIndexedResourceMappingSection(std::string name, std::string catalog,
                                    std::shared_ptr<const CStreamDigest> digest_ptr,
                                    ResourceMappingProvider provider)
-        : m_name(std::move(name)), m_catalog(std::move(catalog)),
-          m_pDigest(std::move(digest_ptr)), m_provider(std::move(provider)) {
-        if (m_name.empty() || m_catalog.empty() || !m_pDigest ||
-            m_pDigest->identity().empty() || !m_provider)
+        : m_name(std::move(name)), m_catalog(std::move(catalog)), m_pDigest(std::move(digest_ptr)),
+          m_provider(std::move(provider)) {
+        if (m_name.empty() || m_catalog.empty() || !m_pDigest || m_pDigest->identity().empty() ||
+            !m_provider)
             throw CError("invalid indexed resource mapping section");
     }
-    CStreamSectionSpec specification() const override { return {m_name, {}}; }
-    std::string_view indexedResourceCatalog() const noexcept override { return m_catalog; }
+    CStreamSectionSpec specification() const override {
+        return {m_name, {}};
+    }
+    std::string_view indexedResourceCatalog() const noexcept override {
+        return m_catalog;
+    }
     CStreamSectionKnowledge readerKnowledge() const override {
         const CKnowledgeKey key{KnowledgeKind::RESOURCE_MAPPING, m_catalog};
         return {{{key, KnowledgeFidelity::EXACT}}, {}, {}, {key}};
@@ -185,9 +198,10 @@ public:
  * must use the same mapping for any index-based interpretation. Inspection
  * also requires a candidate because all custom section states are decoded.
  */
-inline std::shared_ptr<const CStreamSectionComponent> resource_mapping_digest_section(
-    std::string name, std::string catalog, std::shared_ptr<const CStreamDigest> digest_ptr,
-    ResourceMappingProvider provider) {
+inline std::shared_ptr<const CStreamSectionComponent>
+resource_mapping_digest_section(std::string name, std::string catalog,
+                                std::shared_ptr<const CStreamDigest> digest_ptr,
+                                ResourceMappingProvider provider) {
     return std::make_shared<const binary_detail::CResourceMappingDigestSection>(
         std::move(name), std::move(catalog), std::move(digest_ptr), std::move(provider));
 }
@@ -199,9 +213,10 @@ inline std::shared_ptr<const CStreamSectionComponent> resource_mapping_digest_se
  * The decoded name is resolved in the reader's existing native catalog. This
  * does not install or load resources, nor change native catalog slot numbers.
  */
-inline std::shared_ptr<const CStreamSectionComponent> indexed_resource_mapping_section(
-    std::string name, std::string catalog, std::shared_ptr<const CStreamDigest> digest_ptr,
-    ResourceMappingProvider provider) {
+inline std::shared_ptr<const CStreamSectionComponent>
+indexed_resource_mapping_section(std::string name, std::string catalog,
+                                 std::shared_ptr<const CStreamDigest> digest_ptr,
+                                 ResourceMappingProvider provider) {
     return std::make_shared<const binary_detail::CIndexedResourceMappingSection>(
         std::move(name), std::move(catalog), std::move(digest_ptr), std::move(provider));
 }

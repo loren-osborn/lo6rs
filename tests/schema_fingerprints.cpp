@@ -19,8 +19,10 @@ template <class Action> void rejects(Action action) {
 std::vector<CBinaryClassLayout> classes() {
     return {{"Base", {}, {{"health", {"integer", {"signed", "32"}, {}}}}},
             {"Other", {}, {}},
-            {"Player", 0, {{"name", {"string", {}, {}}},
-                           {"items", {"sequence", {}, {{"integer", {"unsigned", "16"}, {}}}}}}}};
+            {"Player",
+             0,
+             {{"name", {"string", {}, {}}},
+              {"items", {"sequence", {}, {{"integer", {"unsigned", "16"}, {}}}}}}}};
 }
 void schemas() {
     const auto original = classes();
@@ -28,13 +30,15 @@ void schemas() {
     const auto player = canonical_class_description(original, 2);
     const auto crc = crc32_digest();
     const auto evidence = make_digest_evidence(*crc, bytes);
-    check(verify_digest(*crc, evidence, canonical_class_dictionary(classes())) == DigestVerification::MATCH,
+    check(verify_digest(*crc, evidence, canonical_class_dictionary(classes())) ==
+              DigestVerification::MATCH,
           "same schema differs");
     auto reordered = original;
     std::swap(reordered[0], reordered[1]);
     reordered[2].m_parent = 1;
     check(canonical_class_dictionary(reordered) != bytes, "dictionary order lost");
-    check(canonical_class_description(reordered, 2) == player, "unrelated class indices affected class fingerprint");
+    check(canonical_class_description(reordered, 2) == player,
+          "unrelated class indices affected class fingerprint");
     for (int i = 0; i < 100; ++i)
         reordered.push_back({"Unrelated" + std::to_string(i), {}, {}});
     check(canonical_class_description(reordered, 2, {player.size(), 64}) == player,
@@ -42,7 +46,8 @@ void schemas() {
     auto changed = original;
     changed[0].m_properties[0].m_type.m_settings[1] = "16";
     check(canonical_class_description(changed, 2) != player, "inherited layout omitted");
-    check(verify_digest(*crc, evidence, canonical_class_dictionary(changed)) == DigestVerification::MISMATCH,
+    check(verify_digest(*crc, evidence, canonical_class_dictionary(changed)) ==
+              DigestVerification::MISMATCH,
           "changed schema matched golden CRC");
     changed = original;
     std::swap(changed[2].m_properties[0], changed[2].m_properties[1]);
@@ -50,8 +55,9 @@ void schemas() {
     changed = original;
     changed[2].m_properties[1].m_type.m_children[0].m_settings[0] = "signed";
     check(canonical_class_dictionary(changed) != bytes, "nested type parameters omitted");
-    check(canonical_class_description(original, 0) != canonical_class_dictionary(
-              std::span<const CBinaryClassLayout>(original).first(1)), "fingerprint domain missing");
+    check(canonical_class_description(original, 0) !=
+              canonical_class_dictionary(std::span<const CBinaryClassLayout>(original).first(1)),
+          "fingerprint domain missing");
     rejects([&] { (void)canonical_class_description(original, original.size()); });
     changed = original;
     changed[2].m_parent = 2;
@@ -64,11 +70,12 @@ void schemas() {
     rejects([&] { (void)canonical_class_dictionary(changed); });
     rejects([&] { (void)canonical_class_dictionary(original, {10, 64}); });
     rejects([&] { (void)canonical_class_dictionary(original, {4096, 1}); });
-    check(canonical_class_dictionary(original, {bytes.size(), 64}) == bytes, "exact byte budget rejected");
+    check(canonical_class_dictionary(original, {bytes.size(), 64}) == bytes,
+          "exact byte budget rejected");
 }
 void dynamic_vocabulary() {
     std::vector<CBinaryPropertyLayout> types{{"int", {"integer", {"signed", "32"}, {}}},
-        {"list", {"sequence", {}, {{"string", {}, {}}}}}};
+                                             {"list", {"sequence", {}, {{"string", {}, {}}}}}};
     const auto bytes = canonical_dynamic_vocabulary(types);
     check(bytes != canonical_class_dictionary({}), "dynamic fingerprint domain omitted");
     check(canonical_dynamic_vocabulary(types, {bytes.size(), 64}) == bytes,
@@ -93,10 +100,12 @@ void mappings() {
     const auto original = canonical_resource_mapping("textures", entries);
     auto changed = entries;
     std::swap(changed[1], changed[3]);
-    check(canonical_resource_mapping("textures", changed) != original, "resource index order omitted");
+    check(canonical_resource_mapping("textures", changed) != original,
+          "resource index order omitted");
     changed = entries;
     changed[2] = "";
-    check(canonical_resource_mapping("textures", changed) != original, "hole conflated with empty entry");
+    check(canonical_resource_mapping("textures", changed) != original,
+          "hole conflated with empty entry");
     check(canonical_resource_mapping("sounds", entries) != original, "catalog identity omitted");
     rejects([&] { (void)canonical_resource_mapping("", entries); });
     rejects([&] { (void)canonical_resource_mapping("textures", entries, {10, 64}); });

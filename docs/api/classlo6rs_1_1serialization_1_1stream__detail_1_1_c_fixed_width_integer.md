@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/numeric.hpp:64`](../../include/lo6rs/stream/numeric.hpp#L64)
+Source: [`include/lo6rs/stream/numeric.hpp:136`](../../include/lo6rs/stream/numeric.hpp#L136)
 
 
 ## Related declarations
@@ -23,7 +23,7 @@ Source: [`include/lo6rs/stream/numeric.hpp:64`](../../include/lo6rs/stream/numer
 lo6rs::serialization::stream_detail::CFixedWidthInteger::CFixedWidthInteger(unsigned bytes, StreamByteOrder order)
 ```
 
-Source: [`include/lo6rs/stream/numeric.hpp:73`](../../include/lo6rs/stream/numeric.hpp#L73)
+Source: [`include/lo6rs/stream/numeric.hpp:145`](../../include/lo6rs/stream/numeric.hpp#L145)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_fixed_width_integer_1a6bd152c205554735dfc2c969ada2f2f7"></a>
 
@@ -33,7 +33,7 @@ Source: [`include/lo6rs/stream/numeric.hpp:73`](../../include/lo6rs/stream/numer
 StreamRepresentation lo6rs::serialization::stream_detail::CFixedWidthInteger::representation() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/numeric.hpp:80`](../../include/lo6rs/stream/numeric.hpp#L80)
+Source: [`include/lo6rs/stream/numeric.hpp:152`](../../include/lo6rs/stream/numeric.hpp#L152)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_fixed_width_integer_1aa873a5f37b334fa0ae289b200fb5e3c2"></a>
 
@@ -43,7 +43,7 @@ Source: [`include/lo6rs/stream/numeric.hpp:80`](../../include/lo6rs/stream/numer
 CStreamBoundary lo6rs::serialization::stream_detail::CFixedWidthInteger::boundaryContract() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/numeric.hpp:83`](../../include/lo6rs/stream/numeric.hpp#L83)
+Source: [`include/lo6rs/stream/numeric.hpp:155`](../../include/lo6rs/stream/numeric.hpp#L155)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_fixed_width_integer_1a4b5f2875361c7fdf3010bae2fecf45c8"></a>
 
@@ -53,7 +53,7 @@ Source: [`include/lo6rs/stream/numeric.hpp:83`](../../include/lo6rs/stream/numer
 void lo6rs::serialization::stream_detail::CFixedWidthInteger::write(std::ostream &out, std::uint64_t bits, CStreamIntegerShape shape) const override
 ```
 
-Source: [`include/lo6rs/stream/numeric.hpp:86`](../../include/lo6rs/stream/numeric.hpp#L86)
+Source: [`include/lo6rs/stream/numeric.hpp:158`](../../include/lo6rs/stream/numeric.hpp#L158)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_fixed_width_integer_1ad9d9e501784cc499a812bd59ee96b207"></a>
 
@@ -63,4 +63,4 @@ Source: [`include/lo6rs/stream/numeric.hpp:86`](../../include/lo6rs/stream/numer
 std::uint64_t lo6rs::serialization::stream_detail::CFixedWidthInteger::read(std::istream &in, CStreamIntegerShape shape) const override
 ```
 
-Source: [`include/lo6rs/stream/numeric.hpp:97`](../../include/lo6rs/stream/numeric.hpp#L97)
+Source: [`include/lo6rs/stream/numeric.hpp:169`](../../include/lo6rs/stream/numeric.hpp#L169)

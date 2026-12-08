@@ -58,7 +58,9 @@ public:
             type(property.m_type, m_limits.m_maxDepth);
         }
     }
-    std::string finish() && { return std::move(m_bytes); }
+    std::string finish() && {
+        return std::move(m_bytes);
+    }
 };
 inline std::vector<std::size_t> ancestry(std::span<const CBinaryClassLayout> classes,
                                          std::size_t index, CSchemaFingerprintLimits limits) {
@@ -146,7 +148,7 @@ inline std::string canonical_dynamic_vocabulary(std::span<const CBinaryPropertyL
  * The physical dictionary encoding is deliberately excluded.
  */
 inline std::string canonical_string_dictionary(std::span<const std::string> entries,
-                                                CSchemaFingerprintLimits limits = {}) {
+                                               CSchemaFingerprintLimits limits = {}) {
     if (entries.size() > limits.m_maxBytes / 8)
         throw CError("canonical string dictionary byte limit exceeded");
     fingerprint_detail::CCanonicalBytes out(limits);
@@ -165,7 +167,8 @@ inline std::string canonical_string_dictionary(std::span<const std::string> entr
  * Entries are agreed stable resource identities, not resource contents.
  */
 inline std::string canonical_resource_mapping(std::string_view catalog,
-    std::span<const std::optional<std::string>> entries, CSchemaFingerprintLimits limits = {}) {
+                                              std::span<const std::optional<std::string>> entries,
+                                              CSchemaFingerprintLimits limits = {}) {
     if (catalog.empty())
         throw CError("empty canonical resource catalog identity");
     fingerprint_detail::CCanonicalBytes out(limits);

@@ -9,7 +9,8 @@ namespace lo6rs::serialization {
 namespace wire_detail {
 template <class Session>
 CBinaryConfiguration graphConfiguration(const std::shared_ptr<Session>& session_ptr,
-    CBinaryConfiguration configuration, std::string_view strings, std::string_view classes) {
+                                        CBinaryConfiguration configuration,
+                                        std::string_view strings, std::string_view classes) {
     if (configuration.m_externalStrings || configuration.m_externalClasses)
         throw CError("Wire graph configuration already has dictionary providers");
     configuration.m_externalStrings = session_string_dictionary_provider(session_ptr, strings);
@@ -23,7 +24,7 @@ inline CContext graphPayloadLimits(const CContext& options) {
         throw CError("Wire graph frame limit exceeded");
     auto result = options;
     result.m_maxGraphBytes = std::min(options.m_maxGraphBytes - GRAPH_HEADER_BYTES,
-                                     static_cast<std::size_t>(UINT32_MAX));
+                                      static_cast<std::size_t>(UINT32_MAX));
     return result;
 }
 } // namespace wire_detail
@@ -36,23 +37,27 @@ inline CContext graphPayloadLimits(const CContext& options) {
 class CWireGraphWriter {
     std::function<bool()> m_ready;
     const CCompiledBinaryFormat m_format;
+
 public:
     CWireGraphWriter(std::shared_ptr<CWireNegotiationAuthority> session_ptr,
-        CBinaryConfiguration configuration, std::string_view strings, std::string_view classes)
-        : m_ready([session_ptr] { return session_ptr->ready(); }), m_format(wire_detail::graphConfiguration(session_ptr,
-            std::move(configuration), strings, classes)) {}
-    template<class Session> requires std::is_same_v<Session, CWireMixedAuthority>
-    CWireGraphWriter(std::shared_ptr<Session> session_ptr,
-        CBinaryConfiguration configuration, std::string_view strings, std::string_view classes)
-        : m_ready([session_ptr] { return session_ptr->ready(); }), m_format(wire_detail::graphConfiguration(session_ptr,
-            std::move(configuration), strings, classes)) {}
+                     CBinaryConfiguration configuration, std::string_view strings,
+                     std::string_view classes)
+        : m_ready([session_ptr] { return session_ptr->ready(); }),
+          m_format(wire_detail::graphConfiguration(session_ptr, std::move(configuration), strings,
+                                                   classes)) {}
+    template <class Session>
+        requires std::is_same_v<Session, CWireMixedAuthority>
+    CWireGraphWriter(std::shared_ptr<Session> session_ptr, CBinaryConfiguration configuration,
+                     std::string_view strings, std::string_view classes)
+        : m_ready([session_ptr] { return session_ptr->ready(); }),
+          m_format(wire_detail::graphConfiguration(session_ptr, std::move(configuration), strings,
+                                                   classes)) {}
     void write(std::ostream& out, const CObject& root, const CContext& options = {}) const {
         if (!m_ready() || !out)
             throw CError("Wire graph output unavailable before agreement or invalid stream");
         auto child = wire_detail::graphPayloadLimits(options);
-        const auto bytes = stream_detail::stage_payload(child, [&](std::ostream& staged) {
-            m_format.writeGraph(staged, root, child);
-        });
+        const auto bytes = stream_detail::stage_payload(
+            child, [&](std::ostream& staged) { m_format.writeGraph(staged, root, child); });
         detail::literal(out, "LWG1");
         network_index32()->write(out, bytes.size());
         detail::literal(out, bytes);
@@ -66,16 +71,21 @@ public:
 class CWireGraphReader {
     std::function<bool()> m_ready;
     const CCompiledBinaryFormat m_format;
+
 public:
     CWireGraphReader(std::shared_ptr<CWireNegotiationReceiver> session_ptr,
-        CBinaryConfiguration configuration, std::string_view strings, std::string_view classes)
-        : m_ready([session_ptr] { return session_ptr->ready(); }), m_format(wire_detail::graphConfiguration(session_ptr,
-            std::move(configuration), strings, classes)) {}
-    template<class Session> requires std::is_same_v<Session, CWireMixedReceiver>
-    CWireGraphReader(std::shared_ptr<Session> session_ptr,
-        CBinaryConfiguration configuration, std::string_view strings, std::string_view classes)
-        : m_ready([session_ptr] { return session_ptr->ready(); }), m_format(wire_detail::graphConfiguration(session_ptr,
-            std::move(configuration), strings, classes)) {}
+                     CBinaryConfiguration configuration, std::string_view strings,
+                     std::string_view classes)
+        : m_ready([session_ptr] { return session_ptr->ready(); }),
+          m_format(wire_detail::graphConfiguration(session_ptr, std::move(configuration), strings,
+                                                   classes)) {}
+    template <class Session>
+        requires std::is_same_v<Session, CWireMixedReceiver>
+    CWireGraphReader(std::shared_ptr<Session> session_ptr, CBinaryConfiguration configuration,
+                     std::string_view strings, std::string_view classes)
+        : m_ready([session_ptr] { return session_ptr->ready(); }),
+          m_format(wire_detail::graphConfiguration(session_ptr, std::move(configuration), strings,
+                                                   classes)) {}
     CObjectGraph read(std::istream& in, const CContext& options = {}) const {
         if (!m_ready() || !in)
             throw CError("Wire graph input unavailable before agreement or invalid stream");

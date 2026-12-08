@@ -44,16 +44,20 @@ void check_graph(const CCompiledDocumentFormat& format, const std::string& bytes
           "profile graph round trip failed");
 }
 void reader_knowledge() {
-    const CKnowledgeFact schema{{KnowledgeKind::CLASS_SCHEMA, "document classes"}, KnowledgeFidelity::EXACT};
-    const CKnowledgeFact keys{{KnowledgeKind::ORDERED_KEYS, "document classes"}, KnowledgeFidelity::EXACT};
-    const CKnowledgeFact strings{{KnowledgeKind::STRING_DICTIONARY, "document strings"}, KnowledgeFidelity::EXACT};
+    const CKnowledgeFact schema{{KnowledgeKind::CLASS_SCHEMA, "document classes"},
+                                KnowledgeFidelity::EXACT};
+    const CKnowledgeFact keys{{KnowledgeKind::ORDERED_KEYS, "document classes"},
+                              KnowledgeFidelity::EXACT};
+    const CKnowledgeFact strings{{KnowledgeKind::STRING_DICTIONARY, "document strings"},
+                                 KnowledgeFidelity::EXACT};
     CPhysicalComponentRegistry registry;
     CPhysicalProfile profile;
     profile.m_base = "lo6rs.binary.v1";
     const auto embedded = registry.compile(profile).readerKnowledge();
     check(embedded.has_value(), "Binary knowledge contract absent");
     const auto supplied = embedded->analyze({});
-    check(supplied.complete() && supplied.has(schema) && supplied.has(keys) && supplied.has(strings),
+    check(supplied.complete() && supplied.has(schema) && supplied.has(keys) &&
+              supplied.has(strings),
           "embedded schema and strings not supplied");
     check(supplied.m_executable == std::vector<std::string>{"strings", "classes", "objects"},
           "embedded knowledge order");
@@ -73,8 +77,10 @@ void reader_knowledge() {
     versioned.m_classVersions.emplace("Player", 1);
     const auto version_plan = CCompiledBinaryFormat(versioned).readerKnowledge();
     const auto verified = version_plan.analyze({schema});
-    check(verified.complete() && verified.m_verifiable == std::vector<CKnowledgeKey>{
-              {KnowledgeKind::CLASS_VERSION, "document classes"}}, "class version evidence misclassified");
+    check(verified.complete() &&
+              verified.m_verifiable ==
+                  std::vector<CKnowledgeKey>{{KnowledgeKind::CLASS_VERSION, "document classes"}},
+          "class version evidence misclassified");
     check(!version_plan.analyze({}).complete(), "version number supplied schema");
 }
 // The digest policy itself is ordinary reflected profile data; loading the
@@ -95,13 +101,15 @@ void reflected_digest_profiles() {
     direct.m_revision = 2;
     direct.m_pClassDictionaryDigest = crc32_digest();
     direct.m_pClassDescriptionDigest = crc32_digest();
-    check(bytes == graph_bytes(CCompiledDocumentFormat({direct}), a), "reflected digest policy differs");
+    check(bytes == graph_bytes(CCompiledDocumentFormat({direct}), a),
+          "reflected digest policy differs");
     check_graph(prepared, bytes);
     for (const auto* bootstrap_ptr :
          {&default_stream_text(), &default_stream_binary(), &default_stream_wire()}) {
         std::istringstream input(graph_bytes(*bootstrap_ptr, profile));
         const auto restored = bootstrap_ptr->readGraphStrict(input);
-        check(graph_bytes(registry.compile(dynamic_cast<const CPhysicalProfile&>(restored.root())), a) == bytes,
+        check(graph_bytes(registry.compile(dynamic_cast<const CPhysicalProfile&>(restored.root())),
+                          a) == bytes,
               "digest profile bootstrap changed bytes");
     }
     profile.m_bindings.front().m_component = "lo6rs.index.fixed32.v1";
@@ -115,7 +123,8 @@ void reflected_digest_profiles() {
     expected.m_sections = {BinarySection::CLASSES, BinarySection::OBJECTS};
     expected.m_pClassDescriptionDigest = crc32_digest();
     const auto external_bytes = graph_bytes(external, a);
-    check(external_bytes == graph_bytes(CCompiledDocumentFormat({expected}), a), "external reflected policy differs");
+    check(external_bytes == graph_bytes(CCompiledDocumentFormat({expected}), a),
+          "external reflected policy differs");
     check_graph(external, external_bytes);
     const auto analysis = external.readerKnowledge()->analyze({});
     check(!analysis.complete(), "external reflected digest supplied schema");
@@ -148,8 +157,8 @@ void reflected_self_describing_binary() {
     CPhysicalFixture root, other;
     root.m_pNext = &other;
     other.m_pNext = &root;
-    const auto expected = graph_bytes(CCompiledDocumentFormat(
-        CDocumentConfiguration::selfDescribingBinary()), root);
+    const auto expected =
+        graph_bytes(CCompiledDocumentFormat(CDocumentConfiguration::selfDescribingBinary()), root);
     const auto prepared = registry.compile(profile);
     check(graph_bytes(prepared, root) == expected, "self-describing Binary base mismatch");
     check_graph(prepared, expected);
@@ -288,7 +297,8 @@ void sections() {
     std::istringstream native_input(graph_bytes(default_stream_binary(), a));
     const auto native_info = native.inspect(native_input);
     const auto crc = crc32_digest();
-    const auto evidence = make_digest_evidence(*crc, canonical_class_dictionary(native_info.m_classes));
+    const auto evidence =
+        make_digest_evidence(*crc, canonical_class_dictionary(native_info.m_classes));
     check(verify_digest(*crc, evidence, canonical_class_dictionary(info.m_classes)) ==
               DigestVerification::MATCH,
           "physical section configuration changed semantic schema fingerprint");
@@ -531,7 +541,8 @@ void recursive_profiles() {
     };
     registry.addDefinitionFactory<CTestFieldDefinition, CStreamFieldCodec>(dependencies, factory);
     rejects([&] {
-        registry.addDefinitionFactory<CTestFieldDefinition, CStreamFieldCodec>(dependencies, factory);
+        registry.addDefinitionFactory<CTestFieldDefinition, CStreamFieldCodec>(dependencies,
+                                                                               factory);
     });
     CPhysicalFixture a, b;
     a.m_pNext = &b;
@@ -552,7 +563,8 @@ void recursive_profiles() {
         std::istringstream input(graph_bytes(*bootstrap_ptr, declaration));
         const auto restored = bootstrap_ptr->readGraphStrict(input);
         const auto& profile = dynamic_cast<const CParameterizedPhysicalProfile&>(restored.root());
-        check(graph_bytes(registry.compile(profile), a) == bytes, "recursive bootstrap changed bytes");
+        check(graph_bytes(registry.compile(profile), a) == bytes,
+              "recursive bootstrap changed bytes");
     }
     const auto calls_before_cycle = calls;
     outer_ptr->m_inner = base64_ptr->m_id;
@@ -575,7 +587,8 @@ void recursive_profiles() {
     duplicate_edges.addDefinitionFactory<CTestFieldDefinition, CStreamFieldCodec>(
         [](const CTestFieldDefinition& definition) {
             return std::vector<std::string>{definition.m_inner, definition.m_inner};
-        }, factory);
+        },
+        factory);
     check(graph_bytes(duplicate_edges.compile(declaration), a) == bytes,
           "repeated dependency changed resolution");
     CPhysicalComponentRegistry undeclared;
@@ -587,7 +600,8 @@ void recursive_profiles() {
         null_factory.addDefinitionFactory<CTestFieldDefinition, CStreamFieldCodec>({}, factory);
     });
     rejects([&] {
-        null_factory.addDefinitionFactory<CTestFieldDefinition, CStreamFieldCodec>(dependencies, {});
+        null_factory.addDefinitionFactory<CTestFieldDefinition, CStreamFieldCodec>(dependencies,
+                                                                                   {});
     });
     null_factory.addDefinitionFactory<CTestFieldDefinition, CStreamFieldCodec>(
         dependencies, [](const CTestFieldDefinition&, const Dependencies&) {
@@ -646,7 +660,8 @@ void reflected_string_profiles() {
     const auto graph = plain.readGraphStrict(payload);
     const auto& root = dynamic_cast<const CPhysicalFixture&>(graph.root());
     check(root.m_name == "Hello" && root.m_values == a.m_values && root.m_pNext &&
-              root.m_pNext->m_pNext == &root, "reflected string graph round trip failed");
+              root.m_pNext->m_pNext == &root,
+          "reflected string graph round trip failed");
     for (bool escaped : {false, true}) {
         if (escaped)
             quote_ptr->m_mappings = {{'A', 'a'}};
@@ -654,7 +669,8 @@ void reflected_string_profiles() {
              {&default_stream_text(), &default_stream_binary(), &default_stream_wire()}) {
             std::istringstream input(graph_bytes(*bootstrap_ptr, declaration));
             const auto restored = bootstrap_ptr->readGraphStrict(input);
-            const auto& profile = dynamic_cast<const CParameterizedPhysicalProfile&>(restored.root());
+            const auto& profile =
+                dynamic_cast<const CParameterizedPhysicalProfile&>(restored.root());
             check(graph_bytes(registry.compile(profile), a) == (escaped ? escaped_bytes : bytes),
                   "reflected string bootstrap changed bytes");
         }
@@ -713,9 +729,9 @@ void reflected_collection_profiles() {
     collection_ptr->m_count = index_ptr->m_id;
     declaration.m_definitions = {collection_ptr, field_ptr, index_ptr};
     declaration.m_profile.m_bindings = {{"field", field_ptr->m_id},
-                                         {"collection", collection_ptr->m_id},
-                                         {"index", index_ptr->m_id},
-                                         {"count", index_ptr->m_id}};
+                                        {"collection", collection_ptr->m_id},
+                                        {"index", index_ptr->m_id},
+                                        {"count", index_ptr->m_id}};
     CPhysicalFixture a, b;
     a.m_pNext = &b;
     b.m_pNext = &a;
@@ -853,12 +869,14 @@ void reflected_external_dictionaries() {
     int string_calls = 0, class_calls = 0;
     auto strings = info.m_strings;
     auto classes = info.m_classes;
-    registry.addComponent<CExternalStringDictionaryProvider>("example.strings.v1",
+    registry.addComponent<CExternalStringDictionaryProvider>(
+        "example.strings.v1",
         std::make_shared<const CExternalStringDictionaryProvider>([&](const CContext&) {
             ++string_calls;
             return std::optional{strings};
         }));
-    registry.addComponent<CExternalClassDictionaryProvider>("example.classes.v1",
+    registry.addComponent<CExternalClassDictionaryProvider>(
+        "example.classes.v1",
         std::make_shared<const CExternalClassDictionaryProvider>([&](const CContext&) {
             ++class_calls;
             return std::optional{classes};
@@ -888,7 +906,8 @@ void reflected_external_dictionaries() {
         std::istringstream encoded(graph_bytes(*bootstrap_ptr, profile));
         const auto restored = bootstrap_ptr->readGraphStrict(encoded);
         const auto& loaded = dynamic_cast<const CPhysicalProfile&>(restored.root());
-        check(graph_bytes(registry.compile(loaded), a) == bytes, "provider bootstrap changed bytes");
+        check(graph_bytes(registry.compile(loaded), a) == bytes,
+              "provider bootstrap changed bytes");
         rejects([&] { CPhysicalComponentRegistry{}.compile(loaded); });
     }
     std::reverse(strings.begin(), strings.end());
@@ -901,8 +920,8 @@ void reflected_external_dictionaries() {
     rejects([&] { registry.compile(profile); });
     check_graph(prepared, bytes);
     rejects([&] {
-        registry.addComponent<CExternalStringDictionaryProvider>("example.empty.v1",
-            std::make_shared<const CExternalStringDictionaryProvider>());
+        registry.addComponent<CExternalStringDictionaryProvider>(
+            "example.empty.v1", std::make_shared<const CExternalStringDictionaryProvider>());
         auto invalid = profile;
         invalid.m_bindings = {{"dictionary.string.source", "example.empty.v1"},
                               {"dictionary.string.digest", "lo6rs.crc32-iso-hdlc.v1"}};
@@ -913,7 +932,8 @@ void reflected_indexed_resource_section() {
     CPhysicalComponentRegistry registry;
     std::optional<ResourceMapping> mapping = ResourceMapping{std::nullopt, "Steel", "Wood"};
     unsigned calls = 0;
-    registry.addComponent<ResourceMappingProvider>("example.mapping.source",
+    registry.addComponent<ResourceMappingProvider>(
+        "example.mapping.source",
         std::make_shared<const ResourceMappingProvider>([&](const CContext&) {
             ++calls;
             return mapping;
@@ -930,9 +950,11 @@ void reflected_indexed_resource_section() {
     profile.m_definitions = {section_ptr};
     profile.m_profile.m_extraSections = {section_ptr->m_id};
     const auto prepared = registry.compile(profile);
-    const CKnowledgeFact fact{{KnowledgeKind::RESOURCE_MAPPING, "textures"}, KnowledgeFidelity::EXACT};
+    const CKnowledgeFact fact{{KnowledgeKind::RESOURCE_MAPPING, "textures"},
+                              KnowledgeFidelity::EXACT};
     check(!prepared.readerKnowledge()->analyze({}).complete() &&
-          prepared.readerKnowledge()->analyze({fact}).complete(), "resource knowledge not propagated");
+              prepared.readerKnowledge()->analyze({fact}).complete(),
+          "resource knowledge not propagated");
     check(calls == 0, "resource source invoked during preparation");
     CPhysicalFixture a, b;
     a.m_pNext = &b;
@@ -943,15 +965,16 @@ void reflected_indexed_resource_section() {
     check(calls == 2, "resource source not sampled once on read");
     auto direct = CBinaryConfiguration::dictionary();
     direct.m_revision = 4;
-    direct.m_extraSections = {indexed_resource_mapping_section("textures.mapping", "textures",
-        crc32_digest(), [&](const CContext&) { return mapping; })};
+    direct.m_extraSections = {indexed_resource_mapping_section(
+        "textures.mapping", "textures", crc32_digest(), [&](const CContext&) { return mapping; })};
     check(graph_bytes(CCompiledDocumentFormat({direct}), a) == bytes, "resource section differs");
     for (const auto* bootstrap_ptr :
          {&default_stream_text(), &default_stream_binary(), &default_stream_wire()}) {
         std::istringstream encoded(graph_bytes(*bootstrap_ptr, profile));
         const auto restored = bootstrap_ptr->readGraphStrict(encoded);
         const auto& loaded = dynamic_cast<const CParameterizedPhysicalProfile&>(restored.root());
-        check(graph_bytes(registry.compile(loaded), a) == bytes, "resource profile bootstrap changed bytes");
+        check(graph_bytes(registry.compile(loaded), a) == bytes,
+              "resource profile bootstrap changed bytes");
         rejects([&] { CPhysicalComponentRegistry{}.compile(loaded); });
     }
     std::swap(mapping->at(1), mapping->at(2));
@@ -970,8 +993,8 @@ void reflected_indexed_resource_section() {
     rejects([&] { registry.compile(profile); });
     section_ptr->m_name = "changed.mapping";
     check(graph_bytes(prepared, a) == bytes, "declaration edit changed prepared section");
-    registry.addComponent<ResourceMappingProvider>("example.empty.source",
-        std::make_shared<const ResourceMappingProvider>());
+    registry.addComponent<ResourceMappingProvider>(
+        "example.empty.source", std::make_shared<const ResourceMappingProvider>());
     section_ptr->m_source = "example.empty.source";
     rejects([&] { registry.compile(profile); });
 }
@@ -1003,7 +1026,8 @@ void reflected_dynamic_vocabulary_digest() {
         std::istringstream input(graph_bytes(*bootstrap_ptr, profile));
         const auto restored = bootstrap_ptr->readGraphStrict(input);
         const auto& loaded = dynamic_cast<const CPhysicalProfile&>(restored.root());
-        check(graph_bytes(registry.compile(loaded), a) == bytes, "vocabulary bootstrap changed bytes");
+        check(graph_bytes(registry.compile(loaded), a) == bytes,
+              "vocabulary bootstrap changed bytes");
     }
     profile.m_binaryRevision = 2;
     rejects([&] { registry.compile(profile); });

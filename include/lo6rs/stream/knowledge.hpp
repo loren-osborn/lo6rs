@@ -13,8 +13,17 @@
 
 namespace lo6rs::serialization {
 /// Distinguish knowledge subjects even when they share a name.
-enum class KnowledgeKind { CLASS_SCHEMA, ORDERED_KEYS, RESOURCE_MAPPING, STRING_DICTIONARY,
-                           SEMANTIC_VALUE, SECTION_STATE, FORMAT_RULES, CLASS_VERSION, DYNAMIC_VOCABULARY };
+enum class KnowledgeKind {
+    CLASS_SCHEMA,
+    ORDERED_KEYS,
+    RESOURCE_MAPPING,
+    STRING_DICTIONARY,
+    SEMANTIC_VALUE,
+    SECTION_STATE,
+    FORMAT_RULES,
+    CLASS_VERSION,
+    DYNAMIC_VOCABULARY
+};
 /// Approximation is sufficient only for requirements explicitly permitting it.
 enum class KnowledgeFidelity { APPROXIMATE, EXACT };
 /// Scope identifies the particular schema, catalog, value or service in an agreed format.
@@ -46,7 +55,9 @@ struct CKnowledgeReport {
     std::vector<std::string> m_executable, m_blocked, m_blockedOptional;
     std::vector<CKnowledgeFact> m_unresolved;
     std::vector<CKnowledgeKey> m_identifiable, m_verifiable;
-    bool complete() const noexcept { return m_blocked.empty(); }
+    bool complete() const noexcept {
+        return m_blocked.empty();
+    }
     bool has(const CKnowledgeFact& fact) const {
         const auto found = m_available.find(fact.m_key);
         return found != m_available.end() && found->second >= fact.m_fidelity;
@@ -85,13 +96,19 @@ public:
         for (const auto& step : m_steps) {
             if (step.m_id.empty() || !ids.insert(step.m_id).second)
                 throw CError("empty or duplicate knowledge step identity");
-            for (const auto& fact : step.m_requires) validate(fact);
-            for (const auto& fact : step.m_provides) validate(fact);
-            for (const auto& key : step.m_identifies) validate(key);
-            for (const auto& key : step.m_verifies) validate(key);
+            for (const auto& fact : step.m_requires)
+                validate(fact);
+            for (const auto& fact : step.m_provides)
+                validate(fact);
+            for (const auto& key : step.m_identifies)
+                validate(key);
+            for (const auto& key : step.m_verifies)
+                validate(key);
         }
     }
-    const auto& steps() const noexcept { return m_steps; }
+    const auto& steps() const noexcept {
+        return m_steps;
+    }
     CKnowledgeReport analyze(const std::vector<CKnowledgeFact>& initial) const {
         CKnowledgeReport result;
         for (const auto& fact : initial) {
@@ -105,18 +122,22 @@ public:
             for (std::size_t i = 0; i < m_steps.size(); ++i) {
                 const auto& step = m_steps[i];
                 if (done[i] || !std::all_of(step.m_requires.begin(), step.m_requires.end(),
-                    [&](const auto& fact) { return result.has(fact); }))
+                                            [&](const auto& fact) { return result.has(fact); }))
                     continue;
                 done[i] = true;
                 progress = true;
                 result.m_executable.push_back(step.m_id);
-                for (const auto& fact : step.m_provides) supply(result, fact);
-                for (const auto& key : step.m_identifies) appendUnique(result.m_identifiable, key);
-                for (const auto& key : step.m_verifies) appendUnique(result.m_verifiable, key);
+                for (const auto& fact : step.m_provides)
+                    supply(result, fact);
+                for (const auto& key : step.m_identifies)
+                    appendUnique(result.m_identifiable, key);
+                for (const auto& key : step.m_verifies)
+                    appendUnique(result.m_verifiable, key);
             }
         } while (progress);
         for (std::size_t i = 0; i < m_steps.size(); ++i) {
-            if (done[i]) continue;
+            if (done[i])
+                continue;
             const auto& step = m_steps[i];
             if (step.m_optional) {
                 result.m_blockedOptional.push_back(step.m_id);
@@ -124,7 +145,8 @@ public:
             }
             result.m_blocked.push_back(step.m_id);
             for (const auto& fact : step.m_requires)
-                if (!result.has(fact)) appendUnique(result.m_unresolved, fact);
+                if (!result.has(fact))
+                    appendUnique(result.m_unresolved, fact);
         }
         return result;
     }

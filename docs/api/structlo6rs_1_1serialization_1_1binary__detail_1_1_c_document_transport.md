@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/binary/document_transport.hpp:43`](../../include/lo6rs/binary/document_transport.hpp#L43)
+Source: [`include/lo6rs/binary/document_transport.hpp:104`](../../include/lo6rs/binary/document_transport.hpp#L104)
 
 Borrowed compiled section layout; does not own native object reconstruction.
 
@@ -24,7 +24,7 @@ Borrowed compiled section layout; does not own native object reconstruction.
 const CBinaryConfiguration& lo6rs::serialization::binary_detail::CDocumentTransport::m_configuration
 ```
 
-Source: [`include/lo6rs/binary/document_transport.hpp:44`](../../include/lo6rs/binary/document_transport.hpp#L44)
+Source: [`include/lo6rs/binary/document_transport.hpp:105`](../../include/lo6rs/binary/document_transport.hpp#L105)
 
 <a name="structlo6rs_1_1serialization_1_1binary__detail_1_1_c_document_transport_1aa0423e2fe43ef50a212bbdacfacddce7"></a>
 
@@ -34,7 +34,7 @@ Source: [`include/lo6rs/binary/document_transport.hpp:44`](../../include/lo6rs/b
 const CSectionLayout& lo6rs::serialization::binary_detail::CDocumentTransport::m_layout
 ```
 
-Source: [`include/lo6rs/binary/document_transport.hpp:45`](../../include/lo6rs/binary/document_transport.hpp#L45)
+Source: [`include/lo6rs/binary/document_transport.hpp:106`](../../include/lo6rs/binary/document_transport.hpp#L106)
 
 <a name="structlo6rs_1_1serialization_1_1binary__detail_1_1_c_document_transport_1a91a2c0a7cda71e0f090cf957f7d369ee"></a>
 
@@ -44,7 +44,7 @@ Source: [`include/lo6rs/binary/document_transport.hpp:45`](../../include/lo6rs/b
 const CStreamBinaryHeaderCodec& lo6rs::serialization::binary_detail::CDocumentTransport::m_header
 ```
 
-Source: [`include/lo6rs/binary/document_transport.hpp:46`](../../include/lo6rs/binary/document_transport.hpp#L46)
+Source: [`include/lo6rs/binary/document_transport.hpp:107`](../../include/lo6rs/binary/document_transport.hpp#L107)
 
 <a name="structlo6rs_1_1serialization_1_1binary__detail_1_1_c_document_transport_1a75b9099788f6687443bb3dadb97e6f74"></a>
 
@@ -54,7 +54,7 @@ Source: [`include/lo6rs/binary/document_transport.hpp:46`](../../include/lo6rs/b
 std::size_t lo6rs::serialization::binary_detail::CDocumentTransport::m_extent
 ```
 
-Source: [`include/lo6rs/binary/document_transport.hpp:47`](../../include/lo6rs/binary/document_transport.hpp#L47)
+Source: [`include/lo6rs/binary/document_transport.hpp:108`](../../include/lo6rs/binary/document_transport.hpp#L108)
 
 <a name="structlo6rs_1_1serialization_1_1binary__detail_1_1_c_document_transport_1a74c814e0829ca165e9a6b84580758f4a"></a>
 
@@ -64,7 +64,19 @@ Source: [`include/lo6rs/binary/document_transport.hpp:47`](../../include/lo6rs/b
 std::size_t lo6rs::serialization::binary_detail::CDocumentTransport::headerSize() const noexcept
 ```
 
-Source: [`include/lo6rs/binary/document_transport.hpp:48`](../../include/lo6rs/binary/document_transport.hpp#L48)
+Source: [`include/lo6rs/binary/document_transport.hpp:109`](../../include/lo6rs/binary/document_transport.hpp#L109)
+
+<a name="structlo6rs_1_1serialization_1_1binary__detail_1_1_c_document_transport_1ab86137a711378af0fb39f1e9f569e6b7"></a>
+
+### encodeHeader
+
+```cpp
+std::string lo6rs::serialization::binary_detail::CDocumentTransport::encodeHeader(const memory::Vector< std::string > &sections, std::size_t max_bytes, std::uint32_t flags) const
+```
+
+Source: [`include/lo6rs/binary/document_transport.hpp:113`](../../include/lo6rs/binary/document_transport.hpp#L113)
+
+Calculate and stage the ordinary header without publishing any bytes.
 
 <a name="structlo6rs_1_1serialization_1_1binary__detail_1_1_c_document_transport_1a56e5954ed237a84063e10ef9eaed0bf5"></a>
 
@@ -74,9 +86,113 @@ Source: [`include/lo6rs/binary/document_transport.hpp:48`](../../include/lo6rs/b
 void lo6rs::serialization::binary_detail::CDocumentTransport::write(std::ostream &out, const memory::Vector< std::string > &sections, std::size_t max_bytes, std::uint32_t flags) const
 ```
 
-Source: [`include/lo6rs/binary/document_transport.hpp:52`](../../include/lo6rs/binary/document_transport.hpp#L52)
+Source: [`include/lo6rs/binary/document_transport.hpp:138`](../../include/lo6rs/binary/document_transport.hpp#L138)
 
 Assemble already encoded sections, without native schema or object knowledge.
+
+<a name="structlo6rs_1_1serialization_1_1binary__detail_1_1_c_document_transport_1a7d08d0e98d4d944f5e17a185854d8abb"></a>
+
+### stage
+
+```cpp
+CBinarySectionBuffers lo6rs::serialization::binary_detail::CDocumentTransport::stage(memory::Vector< std::string > sections, std::size_t max_bytes, std::uint32_t flags) const
+```
+
+Source: [`include/lo6rs/binary/document_transport.hpp:152`](../../include/lo6rs/binary/document_transport.hpp#L152)
+
+<a name="structlo6rs_1_1serialization_1_1binary__detail_1_1_c_document_transport_1aa69ee1c98bdcef83c0d51e773164bad7"></a>
+
+### readHeader
+
+```cpp
+CStreamBinaryHeader lo6rs::serialization::binary_detail::CDocumentTransport::readHeader(std::istream &in, std::size_t max_bytes) const
+```
+
+Source: [`include/lo6rs/binary/document_transport.hpp:162`](../../include/lo6rs/binary/document_transport.hpp#L162)
+
+Parse an exact header before any payload is accessed.
+
+<a name="structlo6rs_1_1serialization_1_1binary__detail_1_1_c_document_transport_1a36140b18cd2c59305b9065cc7c5a8078"></a>
+
+### sectionSizes
+
+```cpp
+memory::Vector< std::optional< std::size_t > > lo6rs::serialization::binary_detail::CDocumentTransport::sectionSizes(const CStreamBinaryHeader &header, std::size_t max_bytes, bool allow_empty_objects_bool) const
+```
+
+Source: [`include/lo6rs/binary/document_transport.hpp:180`](../../include/lo6rs/binary/document_transport.hpp#L180)
+
+Validate every offset, including disabled slots and empty auxiliary sections.
+
+<a name="structlo6rs_1_1serialization_1_1binary__detail_1_1_c_document_transport_1a57e76e3e48022eb73e3a69c2ce9535c3"></a>
+
+### independentHeader
+
+```cpp
+CStreamBinaryHeader lo6rs::serialization::binary_detail::CDocumentTransport::independentHeader(const std::string &bytes, std::size_t max_bytes) const
+```
+
+Source: [`include/lo6rs/binary/document_transport.hpp:204`](../../include/lo6rs/binary/document_transport.hpp#L204)
+
+<a name="structlo6rs_1_1serialization_1_1binary__detail_1_1_c_document_transport_1a3706d868322cbca30b0855a393c18d30"></a>
+
+### validateBuffers
+
+```cpp
+std::size_t lo6rs::serialization::binary_detail::CDocumentTransport::validateBuffers(const CBinarySectionBuffers &buffers, std::size_t max_bytes) const
+```
+
+Source: [`include/lo6rs/binary/document_transport.hpp:213`](../../include/lo6rs/binary/document_transport.hpp#L213)
+
+Validate physical inventory without allocating a joined document.
+
+<a name="structlo6rs_1_1serialization_1_1binary__detail_1_1_c_document_transport_1abc1ff19d5133b1fe19a250df676fabbe"></a>
+
+### join
+
+```cpp
+std::string lo6rs::serialization::binary_detail::CDocumentTransport::join(const CBinarySectionBuffers &buffers, std::size_t max_bytes) const
+```
+
+Source: [`include/lo6rs/binary/document_transport.hpp:227`](../../include/lo6rs/binary/document_transport.hpp#L227)
+
+Validate all extents before joining. Semantic flags/content are checked by the reader.
+
+<a name="structlo6rs_1_1serialization_1_1binary__detail_1_1_c_document_transport_1a9eb0ddf3e5422191c42d1c34e2eedc9c"></a>
+
+### input
+
+```cpp
+CSectionBufferInput lo6rs::serialization::binary_detail::CDocumentTransport::input(const CBinarySectionBuffers &buffers, std::size_t max_bytes) const
+```
+
+Source: [`include/lo6rs/binary/document_transport.hpp:236`](../../include/lo6rs/binary/document_transport.hpp#L236)
+
+Borrow a sequential view of the validated buffers in physical order.
+
+<a name="structlo6rs_1_1serialization_1_1binary__detail_1_1_c_document_transport_1a3c72aec4e10dc9a658bfe8034e9a2608"></a>
+
+### load
+
+```cpp
+CBinarySectionBuffers lo6rs::serialization::binary_detail::CDocumentTransport::load(std::string header_bytes, const BinarySectionSource &source, std::size_t max_bytes) const
+```
+
+Source: [`include/lo6rs/binary/document_transport.hpp:246`](../../include/lo6rs/binary/document_transport.hpp#L246)
+
+Read independently selected byte sources in physical section order.
+
+<a name="structlo6rs_1_1serialization_1_1binary__detail_1_1_c_document_transport_1afe27e512ccd51c3bf5a4359170ac7917"></a>
+
+### publish
+
+```cpp
+void lo6rs::serialization::binary_detail::CDocumentTransport::publish(const CBinarySectionBuffers &buffers, CBinarySectionDestination &destination, std::size_t max_bytes) const
+```
+
+Source: [`include/lo6rs/binary/document_transport.hpp:265`](../../include/lo6rs/binary/document_transport.hpp#L265)
+
+Validate before touching the host transaction. Roll back every failed publication.
 
 <a name="structlo6rs_1_1serialization_1_1binary__detail_1_1_c_document_transport_1a0afa865d88b9765e7a0121cc08e7539c"></a>
 
@@ -86,7 +202,7 @@ Assemble already encoded sections, without native schema or object knowledge.
 CParsedSections lo6rs::serialization::binary_detail::CDocumentTransport::read(std::istream &in, std::size_t max_bytes, std::optional< DocumentMode > mode, std::uint32_t expected_flags) const
 ```
 
-Source: [`include/lo6rs/binary/document_transport.hpp:91`](../../include/lo6rs/binary/document_transport.hpp#L91)
+Source: [`include/lo6rs/binary/document_transport.hpp:284`](../../include/lo6rs/binary/document_transport.hpp#L284)
 
 Validate the entire directory before consuming any section payload.
 

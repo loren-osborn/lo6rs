@@ -9,20 +9,26 @@ void check(bool condition, const char* message) {
 }
 class CTestDigest final : public CStreamDigest {
 public:
-    std::string_view identity() const noexcept override { return "test.length.v1"; }
-    std::string digest(std::string_view bytes) const override { return std::to_string(bytes.size()); }
+    std::string_view identity() const noexcept override {
+        return "test.length.v1";
+    }
+    std::string digest(std::string_view bytes) const override {
+        return std::to_string(bytes.size());
+    }
 };
 void fingerprints() {
     const auto crc = crc32_digest();
     const auto evidence = make_digest_evidence(*crc, "123456789");
     check(evidence.m_algorithm == "lo6rs.crc32-iso-hdlc.v1" &&
-              evidence.m_digest == std::string("\xcb\xf4\x39\x26", 4), "CRC32 golden vector");
+              evidence.m_digest == std::string("\xcb\xf4\x39\x26", 4),
+          "CRC32 golden vector");
     check(crc->digest("") == std::string(4, '\0'), "empty CRC32");
     check(verify_digest(*crc, evidence, "123456789") == DigestVerification::MATCH,
           "correct candidate rejected");
     check(verify_digest(*crc, evidence, "123456788") == DigestVerification::MISMATCH,
           "incorrect candidate accepted");
-    check(verify_digest(CTestDigest{}, evidence, "123456789") == DigestVerification::WRONG_ALGORITHM,
+    check(verify_digest(CTestDigest{}, evidence, "123456789") ==
+              DigestVerification::WRONG_ALGORITHM,
           "different algorithm accepted");
     auto malformed = evidence;
     malformed.m_digest.clear();

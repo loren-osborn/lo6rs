@@ -74,3 +74,35 @@ StreamBitError lo6rs::serialization::CBitUnsignedCodec::skip(CBitReader &reader)
 Source: [`include/lo6rs/stream/bit_components.hpp:41`](../../include/lo6rs/stream/bit_components.hpp#L41)
 
 Skip exactly the known extent without decoding its value.
+
+<a name="classlo6rs_1_1serialization_1_1_c_bit_unsigned_codec_1a83cdc707ae6a4ddc79a3575bff0f3a61"></a>
+
+### write
+
+```cpp
+StreamBitError lo6rs::serialization::CBitUnsignedCodec::write(CStreamBitWriter &writer, std::uint64_t value) const
+```
+
+Source: [`include/lo6rs/stream/bit_components.hpp:45`](../../include/lo6rs/stream/bit_components.hpp#L45)
+
+Same physical encoding on a nonseekable bounded stream.
+
+<a name="classlo6rs_1_1serialization_1_1_c_bit_unsigned_codec_1adea63b597ac4c11e21e3495bc1cf6838"></a>
+
+### read
+
+```cpp
+StreamBitError lo6rs::serialization::CBitUnsignedCodec::read(CStreamBitReader &reader, std::uint64_t &value) const
+```
+
+Source: [`include/lo6rs/stream/bit_components.hpp:48`](../../include/lo6rs/stream/bit_components.hpp#L48)
+
+<a name="classlo6rs_1_1serialization_1_1_c_bit_unsigned_codec_1aa0fbddc42645460dbafbfcc9aa8c014d"></a>
+
+### skip
+
+```cpp
+StreamBitError lo6rs::serialization::CBitUnsignedCodec::skip(CStreamBitReader &reader) const
+```
+
+Source: [`include/lo6rs/stream/bit_components.hpp:51`](../../include/lo6rs/stream/bit_components.hpp#L51)

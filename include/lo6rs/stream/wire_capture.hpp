@@ -16,9 +16,11 @@ using CWireNegotiationCapture = memory::Vector<CWireDictionaryMessage>;
 class CWireCaptureCodec {
     CWireMessageCodec m_messages;
     std::size_t m_maxBytes, m_maxCount;
+
 public:
     explicit CWireCaptureCodec(const CContext& limits = {})
-        : m_messages(limits), m_maxBytes(limits.m_maxGraphBytes), m_maxCount(limits.m_maxCollection) {}
+        : m_messages(limits), m_maxBytes(limits.m_maxGraphBytes),
+          m_maxCount(limits.m_maxCollection) {}
     std::string encode(const CWireNegotiationCapture& messages) const {
         if (messages.size() > m_maxCount)
             throw CError("Wire capture count limit exceeded");
@@ -28,7 +30,8 @@ public:
         std::ostream out(&limited);
         detail::literal(out, "LWC1");
         network_index32()->write(out, messages.size());
-        for (const auto& message : messages) m_messages.write(out, message);
+        for (const auto& message : messages)
+            m_messages.write(out, message);
         return std::move(buffer).str();
     }
     CWireNegotiationCapture decode(std::string_view bytes) const {
@@ -50,7 +53,8 @@ public:
             // frame extent separately through its bounded-read overload.
             result.push_back(m_messages.read(body, limited.remaining()));
         }
-        if (limited.remaining()) throw CError("trailing Wire capture data");
+        if (limited.remaining())
+            throw CError("trailing Wire capture data");
         return result;
     }
 };
@@ -61,9 +65,9 @@ public:
  * on failure discard them. No transport, native installation or object data
  * is replayed by this negotiation-only helper.
  */
-inline std::shared_ptr<CWireNegotiationReceiver> replay_wire_receiver(
-    const CWireNegotiationCapture& messages, CWireNegotiationReceiver::Subjects subjects,
-    const CContext& limits = {}) {
+inline std::shared_ptr<CWireNegotiationReceiver>
+replay_wire_receiver(const CWireNegotiationCapture& messages,
+                     CWireNegotiationReceiver::Subjects subjects, const CContext& limits = {}) {
     if (messages.size() > limits.m_maxCollection || messages.size() % 2)
         throw CError("invalid Wire replay message count");
     auto session_ptr = std::make_shared<CWireNegotiationReceiver>(std::move(subjects), limits);
@@ -78,7 +82,8 @@ inline std::shared_ptr<CWireNegotiationReceiver> replay_wire_receiver(
         if (codec.encode(session_ptr->receive(messages[i])) != recorded)
             throw CError("Wire replay decision disagrees with capture");
     }
-    if (!session_ptr->ready()) throw CError("incomplete Wire replay agreement");
+    if (!session_ptr->ready())
+        throw CError("incomplete Wire replay agreement");
     return session_ptr;
 }
 } // namespace lo6rs::serialization

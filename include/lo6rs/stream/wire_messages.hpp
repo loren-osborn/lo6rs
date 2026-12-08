@@ -8,7 +8,7 @@
 namespace lo6rs::serialization {
 /// Offer/transfer originate at the authority; reply/confirmation at the receiver.
 using CWireDictionaryMessage = std::variant<CWireDictionaryToken, CWireDictionaryReply,
-    CWireDictionaryTransfer, CWireDictionaryConfirmation>;
+                                            CWireDictionaryTransfer, CWireDictionaryConfirmation>;
 /** Prototype LWN1 message representation, independent of dictionary encoding.
  * Four magic bytes, a network-order 32-bit body extent, a one-byte kind, then
  * length-prefixed scope, algorithm and digest. Reply adds a decision byte;
@@ -20,7 +20,8 @@ using CWireDictionaryMessage = std::variant<CWireDictionaryToken, CWireDictionar
 class CWireMessageCodec {
     std::size_t m_maxFrame, m_maxString;
     static constexpr std::size_t HEADER_BYTES = 8;
-    static void putBytes(std::ostream& out, std::string_view bytes, std::size_t limit, bool nonempty) {
+    static void putBytes(std::ostream& out, std::string_view bytes, std::size_t limit,
+                         bool nonempty) {
         if (bytes.size() > limit || (nonempty && bytes.empty()))
             throw CError("invalid Wire message field extent");
         network_index32()->write(out, bytes.size());
@@ -40,8 +41,9 @@ class CWireMessageCodec {
     }
     CWireDictionaryToken getToken(std::istream& in, const detail::CLimitedInput& bound) const {
         return {getBytes(in, bound, m_maxString, true),
-            {getBytes(in, bound, m_maxString, true), getBytes(in, bound, m_maxString, true)}};
+                {getBytes(in, bound, m_maxString, true), getBytes(in, bound, m_maxString, true)}};
     }
+
 public:
     explicit CWireMessageCodec(const CContext& limits = {})
         : m_maxFrame(limits.m_maxGraphBytes), m_maxString(limits.m_maxString) {}
@@ -52,29 +54,31 @@ public:
         auto remaining = std::min(m_maxFrame - HEADER_BYTES, static_cast<std::size_t>(UINT32_MAX));
         detail::CLimitedOutput limited(&buffer, remaining);
         std::ostream body(&limited);
-        std::visit([&](const auto& value) {
-            using T = std::decay_t<decltype(value)>;
-            if constexpr (std::is_same_v<T, CWireDictionaryToken>) {
-                detail::put(body, 1);
-                putToken(body, value);
-            } else if constexpr (std::is_same_v<T, CWireDictionaryReply>) {
-                detail::put(body, 2);
-                putToken(body, value.m_token);
-                if (value.m_decision == WireDictionaryDecision::MATCH)
-                    detail::put(body, 0);
-                else if (value.m_decision == WireDictionaryDecision::REQUEST)
+        std::visit(
+            [&](const auto& value) {
+                using T = std::decay_t<decltype(value)>;
+                if constexpr (std::is_same_v<T, CWireDictionaryToken>) {
                     detail::put(body, 1);
-                else
-                    throw CError("invalid Wire message decision");
-            } else if constexpr (std::is_same_v<T, CWireDictionaryTransfer>) {
-                detail::put(body, 3);
-                putToken(body, value.m_token);
-                putBytes(body, value.m_bytes, m_maxFrame, false);
-            } else {
-                detail::put(body, 4);
-                putToken(body, value.m_token);
-            }
-        }, message);
+                    putToken(body, value);
+                } else if constexpr (std::is_same_v<T, CWireDictionaryReply>) {
+                    detail::put(body, 2);
+                    putToken(body, value.m_token);
+                    if (value.m_decision == WireDictionaryDecision::MATCH)
+                        detail::put(body, 0);
+                    else if (value.m_decision == WireDictionaryDecision::REQUEST)
+                        detail::put(body, 1);
+                    else
+                        throw CError("invalid Wire message decision");
+                } else if constexpr (std::is_same_v<T, CWireDictionaryTransfer>) {
+                    detail::put(body, 3);
+                    putToken(body, value.m_token);
+                    putBytes(body, value.m_bytes, m_maxFrame, false);
+                } else {
+                    detail::put(body, 4);
+                    putToken(body, value.m_token);
+                }
+            },
+            message);
         auto payload = std::move(buffer).str();
         std::ostringstream out;
         detail::literal(out, "LWN1");
@@ -90,7 +94,8 @@ public:
     /// A known enclosing extent may further cap the frame before allocation.
     CWireDictionaryMessage read(std::istream& in, std::size_t available = SIZE_MAX) const {
         const auto max_frame = std::min(m_maxFrame, available);
-        if (max_frame < HEADER_BYTES || detail::sized_string_read(in, 4, 4, std::string{}) != "LWN1")
+        if (max_frame < HEADER_BYTES ||
+            detail::sized_string_read(in, 4, 4, std::string{}) != "LWN1")
             throw CError("invalid Wire message header");
         auto size = network_index32()->read(in);
         if (!size || size > max_frame - HEADER_BYTES)
@@ -103,17 +108,27 @@ public:
         auto token = getToken(body, limited);
         CWireDictionaryMessage result;
         switch (kind) {
-        case 1: result = std::move(token); break;
+        case 1:
+            result = std::move(token);
+            break;
         case 2: {
             const auto decision = detail::get(body);
             if (decision != 0 && decision != 1)
                 throw CError("invalid Wire message decision");
-            result = CWireDictionaryReply{std::move(token), decision == 0 ? WireDictionaryDecision::MATCH : WireDictionaryDecision::REQUEST};
+            result = CWireDictionaryReply{std::move(token), decision == 0
+                                                                ? WireDictionaryDecision::MATCH
+                                                                : WireDictionaryDecision::REQUEST};
             break;
         }
-        case 3: result = CWireDictionaryTransfer{std::move(token), getBytes(body, limited, m_maxFrame, false)}; break;
-        case 4: result = CWireDictionaryConfirmation{std::move(token)}; break;
-        default: throw CError("unknown Wire message kind");
+        case 3:
+            result = CWireDictionaryTransfer{std::move(token),
+                                             getBytes(body, limited, m_maxFrame, false)};
+            break;
+        case 4:
+            result = CWireDictionaryConfirmation{std::move(token)};
+            break;
+        default:
+            throw CError("unknown Wire message kind");
         }
         if (limited.remaining() || !body)
             throw CError("Wire message body extent mismatch");

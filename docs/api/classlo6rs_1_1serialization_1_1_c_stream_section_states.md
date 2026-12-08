@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/sections.hpp:91`](../../include/lo6rs/stream/sections.hpp#L91)
+Source: [`include/lo6rs/stream/sections.hpp:114`](../../include/lo6rs/stream/sections.hpp#L114)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/stream/sections.hpp:91`](../../include/lo6rs/stream/sect
 void lo6rs::serialization::CStreamSectionStates::add(std::string name, std::unique_ptr< CStreamSectionState > state_ptr)
 ```
 
-Source: [`include/lo6rs/stream/sections.hpp:95`](../../include/lo6rs/stream/sections.hpp#L95)
+Source: [`include/lo6rs/stream/sections.hpp:118`](../../include/lo6rs/stream/sections.hpp#L118)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_section_states_1a0edb232026778e2595d508eef9b41584"></a>
 
@@ -29,4 +29,4 @@ Source: [`include/lo6rs/stream/sections.hpp:95`](../../include/lo6rs/stream/sect
 CStreamSectionState & lo6rs::serialization::CStreamSectionStates::at(std::string_view name) const
 ```
 
-Source: [`include/lo6rs/stream/sections.hpp:99`](../../include/lo6rs/stream/sections.hpp#L99)
+Source: [`include/lo6rs/stream/sections.hpp:122`](../../include/lo6rs/stream/sections.hpp#L122)

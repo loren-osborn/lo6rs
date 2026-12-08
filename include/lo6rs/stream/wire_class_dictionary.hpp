@@ -22,10 +22,12 @@ struct CClassCanonical {
         for (const auto& child : value.m_children)
             type(child, limits, depth - 1);
     }
-    std::string operator()(const memory::Vector<CBinaryClassLayout>& entries, const CContext& limits) const {
+    std::string operator()(const memory::Vector<CBinaryClassLayout>& entries,
+                           const CContext& limits) const {
         if (entries.size() > limits.m_maxCollection)
             throw CError("Wire class dictionary count limit exceeded");
-        auto bytes = canonical_class_dictionary(entries, {limits.m_maxGraphBytes, limits.m_maxDepth});
+        auto bytes =
+            canonical_class_dictionary(entries, {limits.m_maxGraphBytes, limits.m_maxDepth});
         memory::Vector<std::size_t> flattened;
         for (const auto& entry : entries) {
             text(entry.m_name, limits);
@@ -45,20 +47,24 @@ struct CClassCanonical {
 /** Agreed class-dictionary scope, digest, storage codec and resource ceilings.
  * The canonical evidence excludes physical encoding and native implementations.
  */
-class CWireClassDictionaryContract : public wire_detail::CDictionaryContract<CBinaryClassLayout,
-    CStoredClassDictionaryCodec, wire_detail::CClassCanonical> {
+class CWireClassDictionaryContract
+    : public wire_detail::CDictionaryContract<CBinaryClassLayout, CStoredClassDictionaryCodec,
+                                              wire_detail::CClassCanonical> {
     using Base = wire_detail::CDictionaryContract<CBinaryClassLayout, CStoredClassDictionaryCodec,
-        wire_detail::CClassCanonical>;
+                                                  wire_detail::CClassCanonical>;
+
 public:
     using Base::Base;
 };
 /// Immutable ordered class layouts supplied by the authority after agreement.
-class CWireClassDictionaryAuthority : public wire_detail::CDictionaryAuthority<CWireClassDictionaryContract> {
+class CWireClassDictionaryAuthority
+    : public wire_detail::CDictionaryAuthority<CWireClassDictionaryContract> {
 public:
     using wire_detail::CDictionaryAuthority<CWireClassDictionaryContract>::CDictionaryAuthority;
 };
 /// Receiver-side class layout candidate or verified synchronized snapshot.
-class CWireClassDictionaryReceiver : public wire_detail::CDictionaryReceiver<CWireClassDictionaryContract> {
+class CWireClassDictionaryReceiver
+    : public wire_detail::CDictionaryReceiver<CWireClassDictionaryContract> {
 public:
     using wire_detail::CDictionaryReceiver<CWireClassDictionaryContract>::CDictionaryReceiver;
 };

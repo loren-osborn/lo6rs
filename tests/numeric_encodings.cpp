@@ -87,32 +87,40 @@ void streaming_signed_and_boolean() {
             std::ostringstream out;
             CStreamBitWriter writer(out, 11, packing);
             check(signed_codec.write(writer, 16) == StreamBitError::VALUE_OUT_OF_RANGE &&
-                      writer.position() == 0, "stream signed overflow");
+                      writer.position() == 0,
+                  "stream signed overflow");
             check(bool_codec.write(writer, true) == OK && signed_codec.write(writer, -13) == OK &&
-                      bool_codec.write(writer, false) == OK && writer.finish(StreamPaddingBit::ZERO) == OK,
+                      bool_codec.write(writer, false) == OK &&
+                      writer.finish(StreamPaddingBit::ZERO) == OK,
                   "mixed signed/Boolean write");
             std::array<std::byte, 2> expected{};
             CBitWriter memory(expected, 11, packing);
             check(bool_codec.write(memory, true) == OK && signed_codec.write(memory, -13) == OK &&
-                      bool_codec.write(memory, false) == OK && memory.finish(StreamPaddingBit::ZERO) == OK &&
-                      out.str() == std::string(reinterpret_cast<const char*>(expected.data()), expected.size()),
+                      bool_codec.write(memory, false) == OK &&
+                      memory.finish(StreamPaddingBit::ZERO) == OK &&
+                      out.str() == std::string(reinterpret_cast<const char*>(expected.data()),
+                                               expected.size()),
                   "stream numeric differs from memory");
             std::istringstream in(out.str());
             CStreamBitReader reader(in, 11, packing);
             bool flag = false;
             std::int64_t value = 0;
-            check(bool_codec.read(reader, flag) == OK && flag && signed_codec.read(reader, value) == OK &&
-                      value == -13 && bool_codec.read(reader, flag) == OK && !flag &&
-                      reader.verifyFinalPadding(StreamPaddingBit::ZERO) == OK, "stream numeric read");
+            check(bool_codec.read(reader, flag) == OK && flag &&
+                      signed_codec.read(reader, value) == OK && value == -13 &&
+                      bool_codec.read(reader, flag) == OK && !flag &&
+                      reader.verifyFinalPadding(StreamPaddingBit::ZERO) == OK,
+                  "stream numeric read");
             std::istringstream skipping(out.str());
             CStreamBitReader skip(skipping, 11, packing);
             check(bool_codec.skip(skip) == OK && signed_codec.skip(skip) == OK &&
-                      bool_codec.skip(skip) == OK && skip.remaining() == 0, "stream numeric skip");
+                      bool_codec.skip(skip) == OK && skip.remaining() == 0,
+                  "stream numeric skip");
         }
     }
     const CBitBooleanCodec codec(3, HIGH, 2, 5);
     check(codec.boundaryContract().m_kind == StreamBoundaryKind::FIXED_BITS &&
-              codec.representation() == StreamRepresentation::BINARY_ONLY, "Boolean contract");
+              codec.representation() == StreamRepresentation::BINARY_ONLY,
+          "Boolean contract");
     std::array bytes{std::byte{0x60}}; // encoded 3 is neither false (2) nor true (5).
     CBitReader memory(bytes, 3, MSB);
     bool flag = true;
@@ -121,7 +129,8 @@ void streaming_signed_and_boolean() {
     std::istringstream in(std::string("\x60!", 2));
     CStreamBitReader stream(in, 3, MSB);
     check(codec.read(stream, flag) == StreamBitError::VALUE_OUT_OF_RANGE && flag &&
-              stream.position() == 3 && in.get() == '!', "invalid stream Boolean extent");
+              stream.position() == 3 && in.get() == '!',
+          "invalid stream Boolean extent");
     rejects([] { (void)CBitBooleanCodec(3, HIGH, 2, 2); }, "identical Boolean patterns");
     rejects([] { (void)CBitBooleanCodec(3, HIGH, 0, 8); }, "oversized Boolean pattern");
     rejects([] { (void)CBitBooleanCodec(0, HIGH, 0, 1); }, "zero-width Boolean");
@@ -129,7 +138,8 @@ void streaming_signed_and_boolean() {
     std::ostringstream wide_out;
     CStreamBitWriter wide_writer(wide_out, 64, MSB);
     check(wide.write(wide_writer, true) == OK && wide_writer.finish(StreamPaddingBit::ZERO) == OK &&
-              wide_out.str() == std::string(8, static_cast<char>(0xff)), "64-bit Boolean pattern");
+              wide_out.str() == std::string(8, static_cast<char>(0xff)),
+          "64-bit Boolean pattern");
 }
 void fixed_bytes() {
     for (unsigned width = 1; width <= 8; ++width) {

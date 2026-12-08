@@ -6,7 +6,7 @@
 
 Kind: namespace
 
-Source: [`include/lo6rs/binary/class_dictionary.hpp:14`](../../include/lo6rs/binary/class_dictionary.hpp#L14)
+Source: [`include/lo6rs/binary/class_dictionary.hpp:16`](../../include/lo6rs/binary/class_dictionary.hpp#L16)
 
 
 ## Related declarations
@@ -14,7 +14,10 @@ Source: [`include/lo6rs/binary/class_dictionary.hpp:14`](../../include/lo6rs/bin
 - Class: [`lo6rs::serialization::binary_detail::CClassDictionary`](classlo6rs_1_1serialization_1_1binary__detail_1_1_c_class_dictionary.md)
 - Class: [`lo6rs::serialization::binary_detail::CDefaultHeader`](classlo6rs_1_1serialization_1_1binary__detail_1_1_c_default_header.md)
 - Class: [`lo6rs::serialization::binary_detail::CDocumentTransport`](structlo6rs_1_1serialization_1_1binary__detail_1_1_c_document_transport.md)
+- Class: [`lo6rs::serialization::binary_detail::CIndexedResourceMappingSection`](classlo6rs_1_1serialization_1_1binary__detail_1_1_c_indexed_resource_mapping_section.md)
 - Class: [`lo6rs::serialization::binary_detail::CRecoveryProvenance`](structlo6rs_1_1serialization_1_1binary__detail_1_1_c_recovery_provenance.md)
+- Class: [`lo6rs::serialization::binary_detail::CResourceMappingDigestSection`](classlo6rs_1_1serialization_1_1binary__detail_1_1_c_resource_mapping_digest_section.md)
+- Class: [`lo6rs::serialization::binary_detail::CSectionBufferInput`](classlo6rs_1_1serialization_1_1binary__detail_1_1_c_section_buffer_input.md)
 - Class: [`lo6rs::serialization::binary_detail::CSectionLayout`](structlo6rs_1_1serialization_1_1binary__detail_1_1_c_section_layout.md)
 - Class: [`lo6rs::serialization::binary_detail::CSession`](classlo6rs_1_1serialization_1_1binary__detail_1_1_c_session.md)
 - Class: [`lo6rs::serialization::binary_detail::CStringDictionary`](classlo6rs_1_1serialization_1_1binary__detail_1_1_c_string_dictionary.md)
@@ -84,7 +87,7 @@ Source: [`include/lo6rs/binary/recovery.hpp:12`](../../include/lo6rs/binary/reco
 enum class SchemaReadMode { INSPECT_ONLY, RECONCILE_NATIVE }
 ```
 
-Source: [`include/lo6rs/binary/session.hpp:10`](../../include/lo6rs/binary/session.hpp#L10)
+Source: [`include/lo6rs/binary/session.hpp:12`](../../include/lo6rs/binary/session.hpp#L12)
 
 <a name="namespacelo6rs_1_1serialization_1_1binary__detail_1a2746a88738463bd75f854f22d05472fdaa07881eacfa8cb1af641b992c9f607aa"></a>
 
@@ -146,6 +149,134 @@ std::uint32_t lo6rs::serialization::binary_detail::DIRECT_OBJECT_FLAG = 1u << 25
 
 Source: [`include/lo6rs/binary/document_transport.hpp:16`](../../include/lo6rs/binary/document_transport.hpp#L16)
 
+<a name="namespacelo6rs_1_1serialization_1_1binary__detail_1a7d9629b5254e5a3c8f7aea6cc4936e68"></a>
+
+### CLASS\_DICTIONARY\_DIGEST\_FLAG
+
+```cpp
+std::uint32_t lo6rs::serialization::binary_detail::CLASS_DICTIONARY_DIGEST_FLAG = 1u << 26
+```
+
+Source: [`include/lo6rs/binary/document_transport.hpp:17`](../../include/lo6rs/binary/document_transport.hpp#L17)
+
+<a name="namespacelo6rs_1_1serialization_1_1binary__detail_1a7feb74c490f068511b2fb8396debbcd7"></a>
+
+### CLASS\_DESCRIPTION\_DIGEST\_FLAG
+
+```cpp
+std::uint32_t lo6rs::serialization::binary_detail::CLASS_DESCRIPTION_DIGEST_FLAG = 1u << 27
+```
+
+Source: [`include/lo6rs/binary/document_transport.hpp:18`](../../include/lo6rs/binary/document_transport.hpp#L18)
+
+<a name="namespacelo6rs_1_1serialization_1_1binary__detail_1aa02b11124fe65aee69925b85fdcc745f"></a>
+
+### EXTERNAL\_STRING\_DICTIONARY\_FLAG
+
+```cpp
+std::uint32_t lo6rs::serialization::binary_detail::EXTERNAL_STRING_DICTIONARY_FLAG = 1u << 28
+```
+
+Source: [`include/lo6rs/binary/document_transport.hpp:19`](../../include/lo6rs/binary/document_transport.hpp#L19)
+
+<a name="namespacelo6rs_1_1serialization_1_1binary__detail_1a88b57faf8ff56de109bb1f62b0a6629a"></a>
+
+### COUNTED\_STRING\_DICTIONARY\_FLAG
+
+```cpp
+std::uint32_t lo6rs::serialization::binary_detail::COUNTED_STRING_DICTIONARY_FLAG = 1u << 29
+```
+
+Source: [`include/lo6rs/binary/document_transport.hpp:20`](../../include/lo6rs/binary/document_transport.hpp#L20)
+
+<a name="namespacelo6rs_1_1serialization_1_1binary__detail_1ac01af25804190302cd4e57cd45836adb"></a>
+
+### EXTERNAL\_CLASS\_DICTIONARY\_FLAG
+
+```cpp
+std::uint32_t lo6rs::serialization::binary_detail::EXTERNAL_CLASS_DICTIONARY_FLAG = 1u << 30
+```
+
+Source: [`include/lo6rs/binary/document_transport.hpp:21`](../../include/lo6rs/binary/document_transport.hpp#L21)
+
+<a name="namespacelo6rs_1_1serialization_1_1binary__detail_1a19c6aef512d2561f970444cc51b738cf"></a>
+
+### INDEPENDENT\_CLASS\_DICTIONARY\_FLAG
+
+```cpp
+std::uint32_t lo6rs::serialization::binary_detail::INDEPENDENT_CLASS_DICTIONARY_FLAG = 1u << 31
+```
+
+Source: [`include/lo6rs/binary/document_transport.hpp:22`](../../include/lo6rs/binary/document_transport.hpp#L22)
+
+<a name="namespacelo6rs_1_1serialization_1_1binary__detail_1adb296eab3f4f478a95774967561ebcdf"></a>
+
+### validate\_stored\_dictionary\_codecs
+
+```cpp
+void lo6rs::serialization::binary_detail::validate_stored_dictionary_codecs(const std::shared_ptr< const CStreamIndexCodec > &count_ptr, const std::shared_ptr< const CStreamStringCodec > &entry_ptr)
+```
+
+Source: [`include/lo6rs/binary/dictionary_storage.hpp:13`](../../include/lo6rs/binary/dictionary_storage.hpp#L13)
+
+<a name="namespacelo6rs_1_1serialization_1_1binary__detail_1a6044a194888f5c93f2c5ed5825afdeb2"></a>
+
+### stored\_dictionary\_representation
+
+```cpp
+StreamRepresentation lo6rs::serialization::binary_detail::stored_dictionary_representation(const CStreamIndexCodec &count, const CStreamStringCodec &entry) noexcept
+```
+
+Source: [`include/lo6rs/binary/dictionary_storage.hpp:28`](../../include/lo6rs/binary/dictionary_storage.hpp#L28)
+
+<a name="namespacelo6rs_1_1serialization_1_1binary__detail_1a11e666f269928540faecbafb1dfb2aaf"></a>
+
+### write\_digest\_record
+
+```cpp
+void lo6rs::serialization::binary_detail::write_digest_record(std::ostream &out, const CDigestEvidence &evidence, const CContext &c)
+```
+
+Source: [`include/lo6rs/binary/digest_io.hpp:12`](../../include/lo6rs/binary/digest_io.hpp#L12)
+
+Evidence is two fixed little-endian uint32-length byte strings, independent of the document's dictionaries.
+
+Scope is fixed by the enclosing field.
+
+<a name="namespacelo6rs_1_1serialization_1_1binary__detail_1ac564cfb54ad90044e74799fb7789b8d5"></a>
+
+### write\_digest\_evidence
+
+```cpp
+void lo6rs::serialization::binary_detail::write_digest_evidence(std::ostream &out, const CStreamDigest &algorithm, std::string_view candidate, const CContext &c)
+```
+
+Source: [`include/lo6rs/binary/digest_io.hpp:24`](../../include/lo6rs/binary/digest_io.hpp#L24)
+
+<a name="namespacelo6rs_1_1serialization_1_1binary__detail_1a435b976dc2cbf167b9e7fa20cf4ec007"></a>
+
+### read\_digest\_record
+
+```cpp
+CDigestEvidence lo6rs::serialization::binary_detail::read_digest_record(std::istream &in, const CStreamDigest &algorithm, const CContext &c)
+```
+
+Source: [`include/lo6rs/binary/digest_io.hpp:29`](../../include/lo6rs/binary/digest_io.hpp#L29)
+
+Read structurally valid evidence, without claiming a candidate was verified.
+
+<a name="namespacelo6rs_1_1serialization_1_1binary__detail_1a92822d114e0c1a81e25e233787c0d96d"></a>
+
+### read\_verified\_digest
+
+```cpp
+CDigestEvidence lo6rs::serialization::binary_detail::read_verified_digest(std::istream &in, const CStreamDigest &algorithm, std::string_view candidate, const CContext &c)
+```
+
+Source: [`include/lo6rs/binary/digest_io.hpp:41`](../../include/lo6rs/binary/digest_io.hpp#L41)
+
+Verify the explicitly selected algorithm against the candidate; never resolve a digest implementation from a document-supplied identifier.
+
 <a name="namespacelo6rs_1_1serialization_1_1binary__detail_1a10ade7f7bddfb71453d8e6b63547f2df"></a>
 
 ### flags
@@ -154,7 +285,7 @@ Source: [`include/lo6rs/binary/document_transport.hpp:16`](../../include/lo6rs/b
 std::uint32_t lo6rs::serialization::binary_detail::flags(const CBinaryConfiguration &f, DocumentMode mode, const CContext &c, bool has_dynamic_vocabulary_bool)
 ```
 
-Source: [`include/lo6rs/binary/document_transport.hpp:17`](../../include/lo6rs/binary/document_transport.hpp#L17)
+Source: [`include/lo6rs/binary/document_transport.hpp:23`](../../include/lo6rs/binary/document_transport.hpp#L23)
 
 <a name="namespacelo6rs_1_1serialization_1_1binary__detail_1ac29863cb05f708293d7e0eb8d76770cc"></a>
 
@@ -234,7 +365,7 @@ Source: [`include/lo6rs/binary/plan.hpp:46`](../../include/lo6rs/binary/plan.hpp
 std::size_t lo6rs::serialization::binary_detail::slot(BinarySection s)
 ```
 
-Source: [`include/lo6rs/binary/plan.hpp:127`](../../include/lo6rs/binary/plan.hpp#L127)
+Source: [`include/lo6rs/binary/plan.hpp:147`](../../include/lo6rs/binary/plan.hpp#L147)
 
 <a name="namespacelo6rs_1_1serialization_1_1binary__detail_1ab92233ffbc63d1b50128b722ff6dcbda"></a>
 
@@ -244,7 +375,7 @@ Source: [`include/lo6rs/binary/plan.hpp:127`](../../include/lo6rs/binary/plan.hp
 void lo6rs::serialization::binary_detail::validate(const CBinaryConfiguration &f)
 ```
 
-Source: [`include/lo6rs/binary/plan.hpp:138`](../../include/lo6rs/binary/plan.hpp#L138)
+Source: [`include/lo6rs/binary/plan.hpp:158`](../../include/lo6rs/binary/plan.hpp#L158)
 
 <a name="namespacelo6rs_1_1serialization_1_1binary__detail_1a7b94043a0df8196945c5841c2bf46444"></a>
 

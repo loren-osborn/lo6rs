@@ -17,8 +17,7 @@ namespace stream_detail {
 class CIndentedField final : public CStreamFieldCodec {
     std::string m_indent;
 
-    template <class Consume>
-    void scan(std::istream& in, const CContext& c, Consume consume) const {
+    template <class Consume> void scan(std::istream& in, const CContext& c, Consume consume) const {
         if (detail::get(in) != '|' || detail::get(in) != '\n')
             throw CError("invalid indented field opening");
         std::size_t decoded = 0;
@@ -51,7 +50,8 @@ class CIndentedField final : public CStreamFieldCodec {
 
 public:
     explicit CIndentedField(std::string_view indent) : m_indent(indent) {
-        if (indent.empty() || indent.size() > 16 || indent.find_first_not_of(" \t") != std::string_view::npos)
+        if (indent.empty() || indent.size() > 16 ||
+            indent.find_first_not_of(" \t") != std::string_view::npos)
             throw CError("invalid field indentation");
     }
     StreamRepresentation representation() const noexcept override {

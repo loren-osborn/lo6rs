@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/binary/layouts.hpp:25`](../../include/lo6rs/binary/layouts.hpp#L25)
+Source: [`include/lo6rs/binary/layouts.hpp:28`](../../include/lo6rs/binary/layouts.hpp#L28)
 
 Parent-first class entry with only locally declared serialized properties.
 
@@ -20,7 +20,7 @@ Parent-first class entry with only locally declared serialized properties.
 std::string lo6rs::serialization::CBinaryClassLayout::m_name
 ```
 
-Source: [`include/lo6rs/binary/layouts.hpp:26`](../../include/lo6rs/binary/layouts.hpp#L26)
+Source: [`include/lo6rs/binary/layouts.hpp:29`](../../include/lo6rs/binary/layouts.hpp#L29)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_class_layout_1a7a5f874e2509a95cde25d2810c886977"></a>
 
@@ -30,7 +30,7 @@ Source: [`include/lo6rs/binary/layouts.hpp:26`](../../include/lo6rs/binary/layou
 std::optional<std::size_t> lo6rs::serialization::CBinaryClassLayout::m_parent
 ```
 
-Source: [`include/lo6rs/binary/layouts.hpp:27`](../../include/lo6rs/binary/layouts.hpp#L27)
+Source: [`include/lo6rs/binary/layouts.hpp:30`](../../include/lo6rs/binary/layouts.hpp#L30)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_class_layout_1a17bb83aec7148f1f0857001d754e5a20"></a>
 
@@ -40,4 +40,4 @@ Source: [`include/lo6rs/binary/layouts.hpp:27`](../../include/lo6rs/binary/layou
 memory::Vector<CBinaryPropertyLayout> lo6rs::serialization::CBinaryClassLayout::m_properties
 ```
 
-Source: [`include/lo6rs/binary/layouts.hpp:28`](../../include/lo6rs/binary/layouts.hpp#L28)
+Source: [`include/lo6rs/binary/layouts.hpp:31`](../../include/lo6rs/binary/layouts.hpp#L31)

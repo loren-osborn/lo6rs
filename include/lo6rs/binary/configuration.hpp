@@ -71,8 +71,8 @@ struct CBinaryConfiguration {
     bool customComponents() const {
         return m_valueComponents.has_value() || m_pIndexComponent || m_pCountComponent ||
                m_pHeaderComponent || m_pFieldComponent || m_pCollectionComponent ||
-               m_pStringEntryComponent || m_pStringCountComponent ||
-               m_pClassStringComponent || m_pClassIndexComponent || m_pDynamicVocabularyDigest ||
+               m_pStringEntryComponent || m_pStringCountComponent || m_pClassStringComponent ||
+               m_pClassIndexComponent || m_pDynamicVocabularyDigest ||
                (m_pGraphEnvelope && m_pGraphEnvelope != table_graph_envelope());
     }
     memory::Vector<std::shared_ptr<const CStreamSectionComponent>> m_extraSections;

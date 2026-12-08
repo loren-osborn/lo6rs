@@ -81,9 +81,10 @@ class CStoredClassDictionaryCodec {
             flattened.push_back(inherited + entry.m_properties.size());
         }
     }
+
 public:
     CStoredClassDictionaryCodec(std::shared_ptr<const CStreamIndexCodec> count_ptr,
-                                 std::shared_ptr<const CStreamStringCodec> text_ptr)
+                                std::shared_ptr<const CStreamStringCodec> text_ptr)
         : m_pCount(std::move(count_ptr)), m_pText(std::move(text_ptr)) {
         binary_detail::validate_stored_dictionary_codecs(m_pCount, m_pText);
     }
@@ -118,7 +119,7 @@ public:
     }
     /// Read exactly one bounded extent; no seek or native class installation.
     memory::Vector<CBinaryClassLayout> read(std::istream& in, std::size_t extent,
-                                             const CContext& c = {}) const {
+                                            const CContext& c = {}) const {
         if (!in || extent > c.m_maxGraphBytes)
             throw CError("stored class dictionary physical limit exceeded");
         detail::CLimitedInput limited(in.rdbuf(), extent);
@@ -130,11 +131,13 @@ public:
             auto parent = getCount(bounded, c);
             if (name.empty() || parent > i)
                 throw CError("invalid stored class identity or parent");
-            CBinaryClassLayout entry{std::move(name), parent ? std::optional<std::size_t>(parent - 1)
-                                                            : std::nullopt, {}};
+            CBinaryClassLayout entry{std::move(name),
+                                     parent ? std::optional<std::size_t>(parent - 1) : std::nullopt,
+                                     {}};
             auto count = getCount(bounded, c);
             for (std::size_t j = 0; j < count; ++j)
-                entry.m_properties.push_back({getText(bounded, c), getType(bounded, c, c.m_maxDepth)});
+                entry.m_properties.push_back(
+                    {getText(bounded, c), getType(bounded, c, c.m_maxDepth)});
             result.push_back(std::move(entry));
         }
         if (limited.remaining())
@@ -143,7 +146,8 @@ public:
         validate(result, c);
         return result;
     }
-    memory::Vector<CBinaryClassLayout> decode(std::string_view bytes, const CContext& c = {}) const {
+    memory::Vector<CBinaryClassLayout> decode(std::string_view bytes,
+                                              const CContext& c = {}) const {
         if (bytes.size() > c.m_maxGraphBytes)
             throw CError("stored class dictionary physical limit exceeded");
         std::istringstream in{std::string(bytes)};
@@ -151,13 +155,13 @@ public:
     }
 };
 /// Decode a host-selected storage source as the existing ordered class provider.
-inline CExternalClassDictionaryProvider stored_class_dictionary_provider(
-    std::shared_ptr<const CStoredClassDictionaryCodec> codec_ptr,
-    CExternalDictionaryBytesProvider source) {
+inline CExternalClassDictionaryProvider
+stored_class_dictionary_provider(std::shared_ptr<const CStoredClassDictionaryCodec> codec_ptr,
+                                 CExternalDictionaryBytesProvider source) {
     if (!codec_ptr || !source)
         throw CError("missing stored class dictionary source");
-    return [codec_ptr = std::move(codec_ptr), source = std::move(source)](const CContext& c)
-               -> std::optional<memory::Vector<CBinaryClassLayout>> {
+    return [codec_ptr = std::move(codec_ptr), source = std::move(source)](
+               const CContext& c) -> std::optional<memory::Vector<CBinaryClassLayout>> {
         auto bytes = source(c);
         if (!bytes)
             return std::nullopt;

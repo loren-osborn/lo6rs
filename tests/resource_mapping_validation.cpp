@@ -15,7 +15,9 @@ CMappingTestCatalog& mapped_textures() {
 using CMappedTexture = resources::CResourceIndex<mapped_textures, true>;
 struct CMappingTestObject : CObject {
     CMappedTexture m_texture;
-    void setTexture(std::int32_t i) { LO6RS_SET_RESOURCE(m_texture, i); }
+    void setTexture(std::int32_t i) {
+        LO6RS_SET_RESOURCE(m_texture, i);
+    }
     LO6RS_DECLARE_CLASS(CMappingTestObject, CObject);
 };
 LO6RS_BEGIN_CLASS(CMappingTestObject, "Mapping Test Object")
@@ -42,10 +44,11 @@ void indexed_ordinary_list() {
     const auto b = list.insert({"b", "B"}, 2);
     auto cfg = CBinaryConfiguration::dictionary();
     cfg.m_revision = 4;
-    cfg.m_extraSections.push_back(indexed_resource_mapping_section("numbers.mapping", "numbers",
-        crc32_digest(), [](const CContext&) -> std::optional<ResourceMapping> {
-            return ResourceMapping{"b", "a"};
-        }));
+    cfg.m_extraSections.push_back(
+        indexed_resource_mapping_section("numbers.mapping", "numbers", crc32_digest(),
+                                         [](const CContext&) -> std::optional<ResourceMapping> {
+                                             return ResourceMapping{"b", "a"};
+                                         }));
     const CCompiledBinaryFormat format(cfg);
     CMappingListObject source, destination;
     source.m_item = a;
@@ -67,10 +70,14 @@ void indexed_document_mapping() {
     unsigned calls = 0;
     auto cfg = CBinaryConfiguration::dictionary();
     cfg.m_revision = 4;
-    cfg.m_extraSections.push_back(indexed_resource_mapping_section("textures.mapping", "textures",
-        crc32_digest(), [&](const CContext&) { ++calls; return available; }));
+    cfg.m_extraSections.push_back(indexed_resource_mapping_section(
+        "textures.mapping", "textures", crc32_digest(), [&](const CContext&) {
+            ++calls;
+            return available;
+        }));
     const CCompiledBinaryFormat format(cfg);
-    const CKnowledgeFact mapping{{KnowledgeKind::RESOURCE_MAPPING, "textures"}, KnowledgeFidelity::EXACT};
+    const CKnowledgeFact mapping{{KnowledgeKind::RESOURCE_MAPPING, "textures"},
+                                 KnowledgeFidelity::EXACT};
     LO6RS_TEST_CHECK(!format.readerKnowledge().analyze({}).complete());
     LO6RS_TEST_CHECK(format.readerKnowledge().analyze({mapping}).complete());
     LO6RS_TEST_CHECK(calls == 0);
@@ -88,7 +95,7 @@ void indexed_document_mapping() {
     LO6RS_TEST_CHECK(calls == 2 && restored.m_texture.index() == wood);
     const auto info = inspect(format, bytes);
     LO6RS_TEST_CHECK(calls == 3 && std::find(info.m_strings.begin(), info.m_strings.end(),
-        "Wood") == info.m_strings.end());
+                                             "Wood") == info.m_strings.end());
     const auto body = static_cast<std::size_t>(info.m_sectionOffsets[2]);
     const auto end = static_cast<std::size_t>(info.m_extraSectionOffsets.at("textures.mapping"));
     // Class index, field length, and mapping code (slot two + one).
@@ -117,8 +124,8 @@ void indexed_document_mapping() {
     restore(format.encodeObject(object));
     LO6RS_TEST_CHECK(calls == 9 && !restored.m_texture);
     auto duplicate = cfg;
-    duplicate.m_extraSections.push_back(indexed_resource_mapping_section("other.mapping", "textures",
-        crc32_digest(), [&](const CContext&) { return available; }));
+    duplicate.m_extraSections.push_back(indexed_resource_mapping_section(
+        "other.mapping", "textures", crc32_digest(), [&](const CContext&) { return available; }));
     LO6RS_TEST_THROWS(CCompiledBinaryFormat(duplicate));
     // Named references remain usable in profiles without an indexed mapping.
     const CCompiledBinaryFormat legacy(CBinaryConfiguration::dictionary());
@@ -133,25 +140,28 @@ void reconciled_resource_mapping() {
     const auto wood = catalog.findCanonicalId("Wood");
     const auto steel = catalog.findCanonicalId("Steel");
     const CWireReconciliationContract contract("textures", crc32_digest());
-    auto sender_ptr = std::make_shared<CWireReconciliationAuthority>(contract,
-        reconciliation_string_entries({"Wood", "Steel"}));
-    auto receiver_ptr = std::make_shared<CWireReconciliationReceiver>(contract,
-        reconciliation_string_entries({"Wood", "Surplus"}));
+    auto sender_ptr = std::make_shared<CWireReconciliationAuthority>(
+        contract, reconciliation_string_entries({"Wood", "Steel"}));
+    auto receiver_ptr = std::make_shared<CWireReconciliationReceiver>(
+        contract, reconciliation_string_entries({"Wood", "Surplus"}));
     auto cfg = CBinaryConfiguration::dictionary();
     cfg.m_revision = 4;
-    cfg.m_extraSections.push_back(indexed_resource_mapping_section("textures.mapping", "textures",
-        crc32_digest(), reconciled_resource_mapping_provider(sender_ptr)));
+    cfg.m_extraSections.push_back(
+        indexed_resource_mapping_section("textures.mapping", "textures", crc32_digest(),
+                                         reconciled_resource_mapping_provider(sender_ptr)));
     const CCompiledBinaryFormat writer(cfg);
     cfg.m_extraSections.clear();
-    cfg.m_extraSections.push_back(indexed_resource_mapping_section("textures.mapping", "textures",
-        crc32_digest(), reconciled_resource_mapping_provider(receiver_ptr)));
+    cfg.m_extraSections.push_back(
+        indexed_resource_mapping_section("textures.mapping", "textures", crc32_digest(),
+                                         reconciled_resource_mapping_provider(receiver_ptr)));
     const CCompiledBinaryFormat reader(cfg);
     CMappingTestObject source, destination;
     source.setTexture(wood);
     destination.setTexture(steel);
     LO6RS_TEST_THROWS(writer.encodeObject(source));
     sender_ptr->start(receiver_ptr->answer(sender_ptr->offer()));
-    while (sender_ptr->hasQueries()) sender_ptr->receive(receiver_ptr->answer(sender_ptr->nextBatch()));
+    while (sender_ptr->hasQueries())
+        sender_ptr->receive(receiver_ptr->answer(sender_ptr->nextBatch()));
     sender_ptr->confirm(receiver_ptr->accept(sender_ptr->patch()));
     const auto bytes = writer.encodeObject(source);
     std::istringstream in(bytes);
@@ -169,8 +179,9 @@ void indexed_mapping_snapshot() {
     LO6RS_TEST_THROWS(mapping.codeFor("changed"));
     LO6RS_TEST_THROWS(mapping.nameFor(1));
     LO6RS_TEST_THROWS(mapping.nameFor(4));
-    LO6RS_TEST_CHECK(mapping.fingerprintInput() == canonical_resource_mapping(
-        "textures", ResourceMapping{std::nullopt, "wood", "steel"}));
+    LO6RS_TEST_CHECK(
+        mapping.fingerprintInput() ==
+        canonical_resource_mapping("textures", ResourceMapping{std::nullopt, "wood", "steel"}));
     LO6RS_TEST_THROWS(CResourceIndexMapping("textures", ResourceMapping{"a", "a"}, {}));
     LO6RS_TEST_THROWS(CResourceIndexMapping("textures", ResourceMapping{""}, {}));
     CContext limits;
@@ -189,8 +200,9 @@ void resource_mapping_validation() {
     std::optional<Mapping> available = ordered;
     auto cfg = CBinaryConfiguration::dictionary();
     cfg.m_revision = 2;
-    cfg.m_extraSections.push_back(resource_mapping_digest_section("textures.mapping", "textures",
-        crc32_digest(), [&](const CContext&) { return available; }));
+    cfg.m_extraSections.push_back(
+        resource_mapping_digest_section("textures.mapping", "textures", crc32_digest(),
+                                        [&](const CContext&) { return available; }));
     const CCompiledBinaryFormat format(cfg);
     CEntry a, b;
     a.m_pNext = &b;
@@ -199,13 +211,14 @@ void resource_mapping_validation() {
     const auto info = inspect(format, bytes);
     auto graph = load_graph(format, bytes);
     check_graph(graph, a, b);
-    const CKnowledgeFact mapping{{KnowledgeKind::RESOURCE_MAPPING, "textures"}, KnowledgeFidelity::EXACT};
+    const CKnowledgeFact mapping{{KnowledgeKind::RESOURCE_MAPPING, "textures"},
+                                 KnowledgeFidelity::EXACT};
     auto report = format.readerKnowledge().analyze({});
     LO6RS_TEST_CHECK(!report.complete() && !report.has(mapping));
     report = format.readerKnowledge().analyze({mapping});
     LO6RS_TEST_CHECK(report.complete());
-    LO6RS_TEST_CHECK(std::find(report.m_verifiable.begin(), report.m_verifiable.end(), mapping.m_key)
-        != report.m_verifiable.end());
+    LO6RS_TEST_CHECK(std::find(report.m_verifiable.begin(), report.m_verifiable.end(),
+                               mapping.m_key) != report.m_verifiable.end());
     std::swap(available->at(1), available->at(2));
     LO6RS_TEST_THROWS(load_graph(format, bytes));
     available.reset();
@@ -222,13 +235,13 @@ void resource_mapping_validation() {
     graph = load_graph(format, bytes);
     check_graph(graph, a, b);
     LO6RS_TEST_THROWS(resource_mapping_digest_section("", "textures", crc32_digest(),
-        [&](const CContext&) { return available; }));
+                                                      [&](const CContext&) { return available; }));
     LO6RS_TEST_THROWS(resource_mapping_digest_section("textures.mapping", "", crc32_digest(),
-        [&](const CContext&) { return available; }));
+                                                      [&](const CContext&) { return available; }));
     LO6RS_TEST_THROWS(resource_mapping_digest_section("textures.mapping", "textures", nullptr,
-        [&](const CContext&) { return available; }));
+                                                      [&](const CContext&) { return available; }));
 }
-}
+} // namespace
 int main() try {
     indexed_mapping_snapshot();
     indexed_document_mapping();

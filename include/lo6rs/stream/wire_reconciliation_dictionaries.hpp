@@ -9,21 +9,25 @@
 namespace lo6rs::serialization {
 /// String dictionaries and live resource identity lists are sets of keys,
 /// with no separate value payload. Native slot assignments are not transferred.
-inline CReconciliationSnapshot::Entries reconciliation_string_entries(
-    const memory::Vector<std::string>& names) {
+inline CReconciliationSnapshot::Entries
+reconciliation_string_entries(const memory::Vector<std::string>& names) {
     CReconciliationSnapshot::Entries result;
     result.reserve(names.size());
-    for (const auto& name : names) result.push_back({name, {}});
+    for (const auto& name : names)
+        result.push_back({name, {}});
     return result;
 }
 namespace reconciliation_detail {
-template<class Endpoint> auto nameProvider(std::shared_ptr<Endpoint> endpoint_ptr) {
-    if (!endpoint_ptr) throw CError("missing reconciliation endpoint");
-    return [endpoint_ptr = std::move(endpoint_ptr)](const CContext& c)
-        -> std::optional<memory::Vector<std::string>> {
-        if (!endpoint_ptr->ready()) return std::nullopt;
+template <class Endpoint> auto nameProvider(std::shared_ptr<Endpoint> endpoint_ptr) {
+    if (!endpoint_ptr)
+        throw CError("missing reconciliation endpoint");
+    return [endpoint_ptr = std::move(endpoint_ptr)](
+               const CContext& c) -> std::optional<memory::Vector<std::string>> {
+        if (!endpoint_ptr->ready())
+            return std::nullopt;
         const auto& entries = endpoint_ptr->mapping();
-        if (entries.size() > c.m_maxCollection) throw CError("reconciled dictionary count exceeded");
+        if (entries.size() > c.m_maxCollection)
+            throw CError("reconciled dictionary count exceeded");
         memory::Vector<std::string> names;
         names.reserve(entries.size());
         for (const auto& entry : entries) {
@@ -38,23 +42,27 @@ template<class Endpoint> auto nameProvider(std::shared_ptr<Endpoint> endpoint_pt
 /** Provides the agreed canonical string order only after endpoint agreement.
  * Does not change existing positional/historical dictionary configurations.
  */
-template<class Endpoint>
-CExternalStringDictionaryProvider reconciled_string_dictionary_provider(std::shared_ptr<Endpoint> endpoint_ptr) {
+template <class Endpoint>
+CExternalStringDictionaryProvider
+reconciled_string_dictionary_provider(std::shared_ptr<Endpoint> endpoint_ptr) {
     return reconciliation_detail::nameProvider(std::move(endpoint_ptr));
 }
 /** Provides the agreed live-name resource mapping. Empty names are reserved
  * for null references. No native slots are changed and no resources installed.
  */
-template<class Endpoint>
-ResourceMappingProvider reconciled_resource_mapping_provider(std::shared_ptr<Endpoint> endpoint_ptr) {
+template <class Endpoint>
+ResourceMappingProvider
+reconciled_resource_mapping_provider(std::shared_ptr<Endpoint> endpoint_ptr) {
     auto names = reconciliation_detail::nameProvider(std::move(endpoint_ptr));
     return [names = std::move(names)](const CContext& c) -> std::optional<ResourceMapping> {
         auto candidate = names(c);
-        if (!candidate) return std::nullopt;
+        if (!candidate)
+            return std::nullopt;
         ResourceMapping result;
         result.reserve(candidate->size());
         for (auto& name : *candidate) {
-            if (name.empty()) throw CError("empty reconciled resource identity");
+            if (name.empty())
+                throw CError("empty reconciled resource identity");
             result.emplace_back(std::move(name));
         }
         return result;
@@ -77,7 +85,8 @@ inline std::string classEntryBytes(CBinaryClassLayout entry, std::string_view pa
     detail::literal(out, "LCE1");
     length_prefixed_string(network_index32())->write(out, parent, limits, {});
     detail::literal(out, bytes);
-    if (!out) throw CError("reconciled class entry byte limit exceeded");
+    if (!out)
+        throw CError("reconciled class entry byte limit exceeded");
     return std::move(buffer).str();
 }
 } // namespace reconciliation_detail
@@ -86,17 +95,19 @@ inline std::string classEntryBytes(CBinaryClassLayout entry, std::string_view pa
  * properties does not change the serialized local description of descendants.
  * The original layouts must be valid; historical index order is not retained.
  */
-inline CReconciliationSnapshot::Entries reconciliation_class_entries(
-    const memory::Vector<CBinaryClassLayout>& layouts, const CContext& limits = {}) {
+inline CReconciliationSnapshot::Entries
+reconciliation_class_entries(const memory::Vector<CBinaryClassLayout>& layouts,
+                             const CContext& limits = {}) {
     (void)wire_detail::CClassCanonical{}(layouts, limits);
     CReconciliationSnapshot::Entries result;
     auto remaining = limits.m_maxGraphBytes;
     for (const auto& layout : layouts) {
-        const auto parent = layout.m_parent ? std::string_view(layouts[*layout.m_parent].m_name) : std::string_view{};
+        const auto parent = layout.m_parent ? std::string_view(layouts[*layout.m_parent].m_name)
+                                            : std::string_view{};
         auto bytes = reconciliation_detail::classEntryBytes(layout, parent, limits);
-        if (layout.m_name.size() > remaining || bytes.size() > remaining-layout.m_name.size())
+        if (layout.m_name.size() > remaining || bytes.size() > remaining - layout.m_name.size())
             throw CError("reconciled class entry inventory byte limit exceeded");
-        remaining -= layout.m_name.size()+bytes.size();
+        remaining -= layout.m_name.size() + bytes.size();
         result.push_back({layout.m_name, std::move(bytes)});
     }
     std::sort(result.begin(), result.end(), [](const auto& a, const auto& b) {
@@ -109,9 +120,11 @@ inline CReconciliationSnapshot::Entries reconciliation_class_entries(
  * missing parents, cycles and depth violations before returning any mapping.
  * This deliberately does not install native classes or preserve historical slots.
  */
-inline memory::Vector<CBinaryClassLayout> reconciled_class_layouts(
-    const CReconciliationSnapshot::Entries& entries, const CContext& limits = {}) {
-    if (entries.size() > limits.m_maxCollection) throw CError("reconciled class count exceeded");
+inline memory::Vector<CBinaryClassLayout>
+reconciled_class_layouts(const CReconciliationSnapshot::Entries& entries,
+                         const CContext& limits = {}) {
+    if (entries.size() > limits.m_maxCollection)
+        throw CError("reconciled class count exceeded");
     struct CRecord {
         CBinaryClassLayout m_layout;
         std::string m_parent;
@@ -122,18 +135,23 @@ inline memory::Vector<CBinaryClassLayout> reconciled_class_layouts(
     auto remaining = limits.m_maxGraphBytes;
     for (const auto& entry : entries) {
         if (entry.m_key.size() > limits.m_maxString || entry.m_key.size() > remaining ||
-            entry.m_value.size() > remaining-entry.m_key.size())
+            entry.m_value.size() > remaining - entry.m_key.size())
             throw CError("reconciled class entry inventory limit exceeded");
-        remaining -= entry.m_key.size()+entry.m_value.size();
+        remaining -= entry.m_key.size() + entry.m_value.size();
         std::istringstream in(entry.m_value);
         if (detail::sized_string_read(in, 4, 4, std::string{}) != "LCE1")
             throw CError("invalid reconciled class entry header");
         auto parent = length_prefixed_string(network_index32())->read(in, limits, {});
-        if (entry.m_value.size() < 8 || parent.size() > entry.m_value.size()-8)
+        if (entry.m_value.size() < 8 || parent.size() > entry.m_value.size() - 8)
             throw CError("invalid reconciled class parent extent");
-        auto layouts = reconciliation_detail::classEntryCodec().read(in, entry.m_value.size()-8-parent.size(), limits);
-        if (layouts.size() != 1 || layouts.front().m_parent || layouts.front().m_name != entry.m_key ||
-            !records.emplace(entry.m_key, CRecord{std::move(layouts.front()), std::move(parent), {}, false}).second)
+        auto layouts = reconciliation_detail::classEntryCodec().read(
+            in, entry.m_value.size() - 8 - parent.size(), limits);
+        if (layouts.size() != 1 || layouts.front().m_parent ||
+            layouts.front().m_name != entry.m_key ||
+            !records
+                 .emplace(entry.m_key,
+                          CRecord{std::move(layouts.front()), std::move(parent), {}, false})
+                 .second)
             throw CError("invalid or duplicate reconciled class entry");
     }
     memory::Vector<CBinaryClassLayout> result;
@@ -146,14 +164,17 @@ inline memory::Vector<CBinaryClassLayout> reconciled_class_layouts(
                 throw CError("reconciled class ancestry cycle or depth exceeded");
             current_ptr->m_visiting = true;
             chain.push_back(current_ptr);
-            if (current_ptr->m_parent.empty()) break;
+            if (current_ptr->m_parent.empty())
+                break;
             const auto parent = records.find(current_ptr->m_parent);
-            if (parent == records.end()) throw CError("missing reconciled class parent");
+            if (parent == records.end())
+                throw CError("missing reconciled class parent");
             current_ptr = &parent->second;
         }
         for (auto i = chain.rbegin(); i != chain.rend(); ++i) {
             auto& item = **i;
-            if (!item.m_parent.empty()) item.m_layout.m_parent = records.at(item.m_parent).m_index;
+            if (!item.m_parent.empty())
+                item.m_layout.m_parent = records.at(item.m_parent).m_index;
             item.m_index = result.size();
             result.push_back(std::move(item.m_layout));
             item.m_visiting = false;
@@ -167,26 +188,30 @@ inline memory::Vector<CBinaryClassLayout> reconciled_class_layouts(
  * not the caller's borrowed services or active asset transaction. Validators
  * are trusted, deterministic host policy and must not have side effects.
  */
-inline CWireReconciliationContract class_reconciliation_contract(std::string scope,
-    std::shared_ptr<const CStreamDigest> digest_ptr, CReconciliationLimits reconciliation_limits = {},
-    const CContext& context = {}) {
+inline CWireReconciliationContract
+class_reconciliation_contract(std::string scope, std::shared_ptr<const CStreamDigest> digest_ptr,
+                              CReconciliationLimits reconciliation_limits = {},
+                              const CContext& context = {}) {
     CContext limits;
     limits.m_maxDepth = context.m_maxDepth;
     limits.m_maxString = context.m_maxString;
     limits.m_maxCollection = context.m_maxCollection;
     limits.m_maxGraphBytes = context.m_maxGraphBytes;
     return {std::move(scope), std::move(digest_ptr), reconciliation_limits,
-        [limits](const CReconciliationSnapshot::Entries& entries) {
-            (void)reconciled_class_layouts(entries, limits);
-        }};
+            [limits](const CReconciliationSnapshot::Entries& entries) {
+                (void)reconciled_class_layouts(entries, limits);
+            }};
 }
 /// Return only agreed and semantically valid parent-first layouts.
-template<class Endpoint>
-CExternalClassDictionaryProvider reconciled_class_dictionary_provider(std::shared_ptr<Endpoint> endpoint_ptr) {
-    if (!endpoint_ptr) throw CError("missing reconciliation endpoint");
-    return [endpoint_ptr = std::move(endpoint_ptr)](const CContext& c)
-        -> std::optional<memory::Vector<CBinaryClassLayout>> {
-        if (!endpoint_ptr->ready()) return std::nullopt;
+template <class Endpoint>
+CExternalClassDictionaryProvider
+reconciled_class_dictionary_provider(std::shared_ptr<Endpoint> endpoint_ptr) {
+    if (!endpoint_ptr)
+        throw CError("missing reconciliation endpoint");
+    return [endpoint_ptr = std::move(endpoint_ptr)](
+               const CContext& c) -> std::optional<memory::Vector<CBinaryClassLayout>> {
+        if (!endpoint_ptr->ready())
+            return std::nullopt;
         return reconciled_class_layouts(endpoint_ptr->mapping(), c);
     };
 }

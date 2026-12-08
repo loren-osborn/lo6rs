@@ -73,6 +73,34 @@ Validate the complete physical payload before invoking the reader.
 
 The continuation must consume all meaningful bits, check cursor results, and not retain the cursor. The outer stream is not rewound on failure; arbitrary semantic callback effects require their own transaction.
 
+<a name="classlo6rs_1_1serialization_1_1_c_bit_length_frame_1a3077bab5f006e167fefbc8e2bd44871c"></a>
+
+### writeStreaming
+
+```cpp
+void lo6rs::serialization::CBitLengthFrame::writeStreaming(std::ostream &out, const CContext &c, std::size_t bits, const std::function< void(CStreamBitWriter &)> &value) const
+```
+
+Source: [`include/lo6rs/stream/bit_frames.hpp:123`](../../include/lo6rs/stream/bit_frames.hpp#L123)
+
+Publish a known-length bit frame without allocating a payload-sized buffer.
+
+The prefix and completed octets may already be emitted on failure. The continuation checks operation results, consumes exactly bits, and never finalizes or retains the cursor. Use [write()](classlo6rs_1_1serialization_1_1_c_bit_length_frame.md#classlo6rs_1_1serialization_1_1_c_bit_length_frame_1a13a1e493e6dd214763a75365f14bd2d6) for staged publication.
+
+<a name="classlo6rs_1_1serialization_1_1_c_bit_length_frame_1abf3e80fdcaf192edabb1d3b375c5a3e4"></a>
+
+### readStreaming
+
+```cpp
+void lo6rs::serialization::CBitLengthFrame::readStreaming(std::istream &in, const CContext &c, const std::function< void(CStreamBitReader &)> &value) const
+```
+
+Source: [`include/lo6rs/stream/bit_frames.hpp:141`](../../include/lo6rs/stream/bit_frames.hpp#L141)
+
+Decode directly from the bounded stream, checking final padding after the callback.
+
+Unlike [read()](classlo6rs_1_1serialization_1_1_c_bit_length_frame.md#classlo6rs_1_1serialization_1_1_c_bit_length_frame_1a40b606899b05fabadc7d03ec5e1c7ba4), malformed payloads may invoke the callback; its semantic effects must remain staged until this function succeeds. Failed reads are not rewound or drained automatically.
+
 <a name="classlo6rs_1_1serialization_1_1_c_bit_length_frame_1a073c3af20d65aa2793a210e01b88bca1"></a>
 
 ### skip
@@ -81,7 +109,7 @@ The continuation must consume all meaningful bits, check cursor results, and not
 void lo6rs::serialization::CBitLengthFrame::skip(std::istream &in, const CContext &c) const
 ```
 
-Source: [`include/lo6rs/stream/bit_frames.hpp:120`](../../include/lo6rs/stream/bit_frames.hpp#L120)
+Source: [`include/lo6rs/stream/bit_frames.hpp:152`](../../include/lo6rs/stream/bit_frames.hpp#L152)
 
 Skip the frame, validating its length, truncation and final padding.
 

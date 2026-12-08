@@ -15,6 +15,8 @@ Semantic class/type layouts and inspected document metadata.
 - Class: [`lo6rs::serialization::CBinaryTypeLayout`](structlo6rs_1_1serialization_1_1_c_binary_type_layout.md)
 - Class: [`lo6rs::serialization::CBinaryPropertyLayout`](structlo6rs_1_1serialization_1_1_c_binary_property_layout.md)
 - Class: [`lo6rs::serialization::CBinaryClassLayout`](structlo6rs_1_1serialization_1_1_c_binary_class_layout.md)
+- Class: [`lo6rs::serialization::CBinarySectionBuffers`](structlo6rs_1_1serialization_1_1_c_binary_section_buffers.md)
+- Class: [`lo6rs::serialization::CBinarySectionDestination`](classlo6rs_1_1serialization_1_1_c_binary_section_destination.md)
 - Class: [`lo6rs::serialization::CBinaryDocumentInfo`](structlo6rs_1_1serialization_1_1_c_binary_document_info.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)

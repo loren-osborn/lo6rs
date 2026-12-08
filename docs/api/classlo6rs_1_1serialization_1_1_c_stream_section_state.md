@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/sections.hpp:77`](../../include/lo6rs/stream/sections.hpp#L77)
+Source: [`include/lo6rs/stream/sections.hpp:78`](../../include/lo6rs/stream/sections.hpp#L78)
 
 Mutable state owned by one document session, never shared across documents.
 
@@ -20,7 +20,7 @@ Mutable state owned by one document session, never shared across documents.
 virtual lo6rs::serialization::CStreamSectionState::~CStreamSectionState()=default
 ```
 
-Source: [`include/lo6rs/stream/sections.hpp:79`](../../include/lo6rs/stream/sections.hpp#L79)
+Source: [`include/lo6rs/stream/sections.hpp:80`](../../include/lo6rs/stream/sections.hpp#L80)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_section_state_1a67f4e0fcff26ac4fa755b48a999c2625"></a>
 
@@ -30,7 +30,7 @@ Source: [`include/lo6rs/stream/sections.hpp:79`](../../include/lo6rs/stream/sect
 virtual void lo6rs::serialization::CStreamSectionState::write(std::ostream &, const CContext &, const CStreamStringServices &)=0
 ```
 
-Source: [`include/lo6rs/stream/sections.hpp:80`](../../include/lo6rs/stream/sections.hpp#L80)
+Source: [`include/lo6rs/stream/sections.hpp:81`](../../include/lo6rs/stream/sections.hpp#L81)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_section_state_1a23a2667fc3b9ec4c43d8050a04d2cd7b"></a>
 
@@ -40,4 +40,26 @@ Source: [`include/lo6rs/stream/sections.hpp:80`](../../include/lo6rs/stream/sect
 virtual void lo6rs::serialization::CStreamSectionState::read(std::istream &, const CContext &, const CStreamStringServices &)=0
 ```
 
-Source: [`include/lo6rs/stream/sections.hpp:81`](../../include/lo6rs/stream/sections.hpp#L81)
+Source: [`include/lo6rs/stream/sections.hpp:82`](../../include/lo6rs/stream/sections.hpp#L82)
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_section_state_1afcb237c8eaa6095b8d2ba13e1be564d0"></a>
+
+### resourceCode
+
+```cpp
+virtual std::size_t lo6rs::serialization::CStreamSectionState::resourceCode(std::string_view) const
+```
+
+Source: [`include/lo6rs/stream/sections.hpp:84`](../../include/lo6rs/stream/sections.hpp#L84)
+
+Optional indexed resource service, enabled by the section's catalog declaration.
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_section_state_1a9cad2d1aff23ed1bc8a5a561cdec757c"></a>
+
+### resourceName
+
+```cpp
+virtual std::string lo6rs::serialization::CStreamSectionState::resourceName(std::size_t) const
+```
+
+Source: [`include/lo6rs/stream/sections.hpp:87`](../../include/lo6rs/stream/sections.hpp#L87)

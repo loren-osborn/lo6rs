@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/stream/sections.hpp:12`](../../include/lo6rs/stream/sections.hpp#L12)
+Source: [`include/lo6rs/stream/sections.hpp:13`](../../include/lo6rs/stream/sections.hpp#L13)
 
 Section identity and dependencies required before reading or finalization.
 
@@ -20,7 +20,7 @@ Section identity and dependencies required before reading or finalization.
 std::string lo6rs::serialization::CStreamSectionSpec::m_name
 ```
 
-Source: [`include/lo6rs/stream/sections.hpp:13`](../../include/lo6rs/stream/sections.hpp#L13)
+Source: [`include/lo6rs/stream/sections.hpp:14`](../../include/lo6rs/stream/sections.hpp#L14)
 
 <a name="structlo6rs_1_1serialization_1_1_c_stream_section_spec_1a215becc803b787847a6677c41f45d024"></a>
 
@@ -30,4 +30,4 @@ Source: [`include/lo6rs/stream/sections.hpp:13`](../../include/lo6rs/stream/sect
 memory::Vector<std::string> lo6rs::serialization::CStreamSectionSpec::m_readDependencies
 ```
 
-Source: [`include/lo6rs/stream/sections.hpp:14`](../../include/lo6rs/stream/sections.hpp#L14)
+Source: [`include/lo6rs/stream/sections.hpp:15`](../../include/lo6rs/stream/sections.hpp#L15)

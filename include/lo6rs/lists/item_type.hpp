@@ -107,8 +107,8 @@ public:
             name = f.m_bHumanReadable ? n.m_human : n.m_programmatic;
         }
         if (f.m_type == typeid(serialization::CBinary) && c.m_pBinaryDocument)
-            c.m_pBinaryDocument->writeResourceName(
-                s, listFor(index).name().m_programmatic, name, c);
+            c.m_pBinaryDocument->writeResourceName(s, listFor(index).name().m_programmatic, name,
+                                                   c);
         else
             serialization::write_dispatch(static_cast<serialization::ConfiguredFormats*>(nullptr),
                                           f, s, name, c);

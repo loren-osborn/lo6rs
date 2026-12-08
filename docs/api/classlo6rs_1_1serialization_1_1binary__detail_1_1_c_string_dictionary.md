@@ -24,7 +24,7 @@ Document-local ordered string pool. Views are borrowed until the pool changes.
 lo6rs::serialization::binary_detail::CStringDictionary::CStringDictionary(BinaryOffsetEncoding offsets_encoding, const CStreamIndexCodec &index)
 ```
 
-Source: [`include/lo6rs/binary/string_dictionary.hpp:26`](../../include/lo6rs/binary/string_dictionary.hpp#L26)
+Source: [`include/lo6rs/binary/string_dictionary.hpp:27`](../../include/lo6rs/binary/string_dictionary.hpp#L27)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_string_dictionary_1ade95129b9ae824d48e4246e8ccf881dd"></a>
 
@@ -34,7 +34,21 @@ Source: [`include/lo6rs/binary/string_dictionary.hpp:26`](../../include/lo6rs/bi
 std::size_t lo6rs::serialization::binary_detail::CStringDictionary::internString(std::string_view value, const CContext &c) override
 ```
 
-Source: [`include/lo6rs/binary/string_dictionary.hpp:28`](../../include/lo6rs/binary/string_dictionary.hpp#L28)
+Source: [`include/lo6rs/binary/string_dictionary.hpp:29`](../../include/lo6rs/binary/string_dictionary.hpp#L29)
+
+<a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_string_dictionary_1aababd75896cef0fa7e063988c27d077a"></a>
+
+### installFixed
+
+```cpp
+void lo6rs::serialization::binary_detail::CStringDictionary::installFixed(const memory::Vector< std::string > &entries, const CContext &c)
+```
+
+Source: [`include/lo6rs/binary/string_dictionary.hpp:46`](../../include/lo6rs/binary/string_dictionary.hpp#L46)
+
+Install an ordered, immutable logical mapping in a fresh session.
+
+Reject duplicates and limits before publishing the candidate.
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_string_dictionary_1a3a9c2aa5109c93d359b1155bbc15c276"></a>
 
@@ -44,7 +58,7 @@ Source: [`include/lo6rs/binary/string_dictionary.hpp:28`](../../include/lo6rs/bi
 std::string_view lo6rs::serialization::binary_detail::CStringDictionary::lookupString(std::size_t id) const override
 ```
 
-Source: [`include/lo6rs/binary/string_dictionary.hpp:42`](../../include/lo6rs/binary/string_dictionary.hpp#L42)
+Source: [`include/lo6rs/binary/string_dictionary.hpp:61`](../../include/lo6rs/binary/string_dictionary.hpp#L61)
 
 Borrow the exact byte spelling associated with an encounter-order ID.
 
@@ -56,7 +70,7 @@ Borrow the exact byte spelling associated with an encounter-order ID.
 std::string lo6rs::serialization::binary_detail::CStringDictionary::encodeStrings(const CContext &c) const
 ```
 
-Source: [`include/lo6rs/binary/string_dictionary.hpp:50`](../../include/lo6rs/binary/string_dictionary.hpp#L50)
+Source: [`include/lo6rs/binary/string_dictionary.hpp:69`](../../include/lo6rs/binary/string_dictionary.hpp#L69)
 
 Encode the count, offset directory and blob within the complete section budget.
 
@@ -68,7 +82,7 @@ Encode the count, offset directory and blob within the complete section budget.
 void lo6rs::serialization::binary_detail::CStringDictionary::decodeStrings(std::string_view bytes, const CContext &c)
 ```
 
-Source: [`include/lo6rs/binary/string_dictionary.hpp:76`](../../include/lo6rs/binary/string_dictionary.hpp#L76)
+Source: [`include/lo6rs/binary/string_dictionary.hpp:95`](../../include/lo6rs/binary/string_dictionary.hpp#L95)
 
 Decode into a fresh reader pool; reject duplicate entries and malformed offsets.
 
@@ -80,6 +94,6 @@ Decode into a fresh reader pool; reject duplicate entries and malformed offsets.
 memory::Vector< std::string > lo6rs::serialization::binary_detail::CStringDictionary::snapshot() const
 ```
 
-Source: [`include/lo6rs/binary/string_dictionary.hpp:107`](../../include/lo6rs/binary/string_dictionary.hpp#L107)
+Source: [`include/lo6rs/binary/string_dictionary.hpp:128`](../../include/lo6rs/binary/string_dictionary.hpp#L128)
 
 Copy ordered dictionary evidence for inspection or lossless replay.

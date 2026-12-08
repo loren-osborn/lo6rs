@@ -37,7 +37,8 @@ void empty_auxiliary_sections() {
         std::istringstream metadata(out.str());
         LO6RS_TEST_CHECK(f.inspect(metadata).m_extraSectionOffsets.contains("empty"));
         auto staged = f.encodeGraphSections(a);
-        LO6RS_TEST_CHECK(staged.m_sections.contains("empty") && staged.m_sections.at("empty").empty());
+        LO6RS_TEST_CHECK(staged.m_sections.contains("empty") &&
+                         staged.m_sections.at("empty").empty());
         LO6RS_TEST_CHECK(f.joinSections(staged) == out.str());
         auto independent_graph = f.readGraphSections(staged);
         check(dynamic_cast<CRecord&>(independent_graph.root()));

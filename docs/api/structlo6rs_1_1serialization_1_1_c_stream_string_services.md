@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/stream/sections.hpp:107`](../../include/lo6rs/stream/sections.hpp#L107)
+Source: [`include/lo6rs/stream/sections.hpp:130`](../../include/lo6rs/stream/sections.hpp#L130)
 
 Borrowed services; their owners must outlive the string operations using them.
 
@@ -20,7 +20,7 @@ Borrowed services; their owners must outlive the string operations using them.
 CStreamStringPool* lo6rs::serialization::CStreamStringServices::m_pPool = nullptr
 ```
 
-Source: [`include/lo6rs/stream/sections.hpp:108`](../../include/lo6rs/stream/sections.hpp#L108)
+Source: [`include/lo6rs/stream/sections.hpp:131`](../../include/lo6rs/stream/sections.hpp#L131)
 
 <a name="structlo6rs_1_1serialization_1_1_c_stream_string_services_1adf6030b8a382ba63be31be88aa8d26c1"></a>
 
@@ -30,7 +30,7 @@ Source: [`include/lo6rs/stream/sections.hpp:108`](../../include/lo6rs/stream/sec
 const CStreamIndexCodec* lo6rs::serialization::CStreamStringServices::m_pIndices = nullptr
 ```
 
-Source: [`include/lo6rs/stream/sections.hpp:109`](../../include/lo6rs/stream/sections.hpp#L109)
+Source: [`include/lo6rs/stream/sections.hpp:132`](../../include/lo6rs/stream/sections.hpp#L132)
 
 <a name="structlo6rs_1_1serialization_1_1_c_stream_string_services_1a15685f784fd17e26047683c9b520220e"></a>
 
@@ -40,7 +40,7 @@ Source: [`include/lo6rs/stream/sections.hpp:109`](../../include/lo6rs/stream/sec
 const CStreamSectionStates* lo6rs::serialization::CStreamStringServices::m_pSections = nullptr
 ```
 
-Source: [`include/lo6rs/stream/sections.hpp:110`](../../include/lo6rs/stream/sections.hpp#L110)
+Source: [`include/lo6rs/stream/sections.hpp:133`](../../include/lo6rs/stream/sections.hpp#L133)
 
 <a name="structlo6rs_1_1serialization_1_1_c_stream_string_services_1a0e44d20120903ca2ed086c5d6a85dc32"></a>
 
@@ -50,4 +50,4 @@ Source: [`include/lo6rs/stream/sections.hpp:110`](../../include/lo6rs/stream/sec
 CStreamSectionState & lo6rs::serialization::CStreamStringServices::section(std::string_view name) const
 ```
 
-Source: [`include/lo6rs/stream/sections.hpp:111`](../../include/lo6rs/stream/sections.hpp#L111)
+Source: [`include/lo6rs/stream/sections.hpp:134`](../../include/lo6rs/stream/sections.hpp#L134)

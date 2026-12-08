@@ -131,12 +131,14 @@ struct CPhysicalLengthFieldDefinition final : CPhysicalComponentDefinition {
 /// Logical element cardinality framed by a named count codec.
 struct CPhysicalCountedCollectionDefinition final : CPhysicalComponentDefinition {
     std::string m_count;
-    LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalCountedCollectionDefinition, CPhysicalComponentDefinition);
+    LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalCountedCollectionDefinition,
+                                   CPhysicalComponentDefinition);
 };
 /// Indexed resource section using a trusted mapping provider and a digest component.
 struct CPhysicalIndexedResourceDefinition final : CPhysicalComponentDefinition {
     std::string m_name, m_catalog, m_digest, m_source;
-    LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalIndexedResourceDefinition, CPhysicalComponentDefinition);
+    LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalIndexedResourceDefinition,
+                                   CPhysicalComponentDefinition);
 };
 /** Versioned envelope for profile-local definitions and ordinary named slots.
  * The legacy CPhysicalProfile schema and its wire representation are unchanged.
@@ -150,11 +152,13 @@ struct CParameterizedPhysicalProfile final : CObject {
 };
 inline const CClassInfo& CPhysicalComponentDefinition::staticClassInfo() {
     static const auto info_ptr = [] {
-        auto cls_ptr = std::make_unique<CClassInfo>(
-            CName{"lo6rs::serialization::CPhysicalComponentDefinition", "Physical Component Definition"},
-            &CObject::staticClassInfo());
+        auto cls_ptr =
+            std::make_unique<CClassInfo>(CName{"lo6rs::serialization::CPhysicalComponentDefinition",
+                                               "Physical Component Definition"},
+                                         &CObject::staticClassInfo());
         cls_ptr->setFactory<CPhysicalComponentDefinition>();
-        cls_ptr->addProperty({"id", "Identity"}, &CPhysicalComponentDefinition::m_id, string_type());
+        cls_ptr->addProperty({"id", "Identity"}, &CPhysicalComponentDefinition::m_id,
+                             string_type());
         lo6rs::detail::register_native_class(*cls_ptr, true);
         return cls_ptr;
     }();
@@ -163,15 +167,17 @@ inline const CClassInfo& CPhysicalComponentDefinition::staticClassInfo() {
 inline const CClassInfo& CPhysicalFixedIntegerDefinition::staticClassInfo() {
     static const auto info_ptr = [] {
         auto cls_ptr = std::make_unique<CClassInfo>(
-            CName{"lo6rs::serialization::CPhysicalFixedIntegerDefinition", "Fixed Integer Definition"},
+            CName{"lo6rs::serialization::CPhysicalFixedIntegerDefinition",
+                  "Fixed Integer Definition"},
             &CPhysicalComponentDefinition::staticClassInfo());
         cls_ptr->setFactory<CPhysicalFixedIntegerDefinition>();
         cls_ptr->addProperty({"bytes", "Physical Bytes"}, &CPhysicalFixedIntegerDefinition::m_bytes,
                              integer_type<std::uint32_t>());
-        cls_ptr->addProperty({"order", "Byte Order"}, &CPhysicalFixedIntegerDefinition::m_order,
-                             enum_type<StreamByteOrder>(
-                                 {{StreamByteOrder::LITTLE_ENDIAN_ORDER, {"little", "Little Endian"}},
-                                  {StreamByteOrder::BIG_ENDIAN_ORDER, {"big", "Big Endian"}}}));
+        cls_ptr->addProperty(
+            {"order", "Byte Order"}, &CPhysicalFixedIntegerDefinition::m_order,
+            enum_type<StreamByteOrder>(
+                {{StreamByteOrder::LITTLE_ENDIAN_ORDER, {"little", "Little Endian"}},
+                 {StreamByteOrder::BIG_ENDIAN_ORDER, {"big", "Big Endian"}}}));
         lo6rs::detail::register_native_class(*cls_ptr, true);
         return cls_ptr;
     }();
@@ -180,7 +186,8 @@ inline const CClassInfo& CPhysicalFixedIntegerDefinition::staticClassInfo() {
 inline const CClassInfo& CPhysicalBase64FieldDefinition::staticClassInfo() {
     static const auto info_ptr = [] {
         auto cls_ptr = std::make_unique<CClassInfo>(
-            CName{"lo6rs::serialization::CPhysicalBase64FieldDefinition", "Base64 Field Definition"},
+            CName{"lo6rs::serialization::CPhysicalBase64FieldDefinition",
+                  "Base64 Field Definition"},
             &CPhysicalComponentDefinition::staticClassInfo());
         cls_ptr->setFactory<CPhysicalBase64FieldDefinition>();
         cls_ptr->addProperty({"outer", "Outer Field"}, &CPhysicalBase64FieldDefinition::m_outer,
@@ -193,11 +200,12 @@ inline const CClassInfo& CPhysicalBase64FieldDefinition::staticClassInfo() {
 inline const CClassInfo& CPhysicalFramedIntegerDefinition::staticClassInfo() {
     static const auto info_ptr = [] {
         auto cls_ptr = std::make_unique<CClassInfo>(
-            CName{"lo6rs::serialization::CPhysicalFramedIntegerDefinition", "Framed Integer Definition"},
+            CName{"lo6rs::serialization::CPhysicalFramedIntegerDefinition",
+                  "Framed Integer Definition"},
             &CPhysicalComponentDefinition::staticClassInfo());
         cls_ptr->setFactory<CPhysicalFramedIntegerDefinition>();
-        cls_ptr->addProperty({"integer", "Integer Codec"}, &CPhysicalFramedIntegerDefinition::m_integer,
-                             string_type());
+        cls_ptr->addProperty({"integer", "Integer Codec"},
+                             &CPhysicalFramedIntegerDefinition::m_integer, string_type());
         cls_ptr->addProperty({"frame", "Field Frame"}, &CPhysicalFramedIntegerDefinition::m_frame,
                              string_type());
         lo6rs::detail::register_native_class(*cls_ptr, true);
@@ -211,10 +219,11 @@ inline const CClassInfo& CPhysicalFixedIndexDefinition::staticClassInfo() {
             CName{"lo6rs::serialization::CPhysicalFixedIndexDefinition", "Fixed Index Definition"},
             &CPhysicalComponentDefinition::staticClassInfo());
         cls_ptr->setFactory<CPhysicalFixedIndexDefinition>();
-        cls_ptr->addProperty({"order", "Byte Order"}, &CPhysicalFixedIndexDefinition::m_order,
-                             enum_type<StreamByteOrder>(
-                                 {{StreamByteOrder::LITTLE_ENDIAN_ORDER, {"little", "Little Endian"}},
-                                  {StreamByteOrder::BIG_ENDIAN_ORDER, {"big", "Big Endian"}}}));
+        cls_ptr->addProperty(
+            {"order", "Byte Order"}, &CPhysicalFixedIndexDefinition::m_order,
+            enum_type<StreamByteOrder>(
+                {{StreamByteOrder::LITTLE_ENDIAN_ORDER, {"little", "Little Endian"}},
+                 {StreamByteOrder::BIG_ENDIAN_ORDER, {"big", "Big Endian"}}}));
         lo6rs::detail::register_native_class(*cls_ptr, true);
         return cls_ptr;
     }();
@@ -238,15 +247,18 @@ inline const CClassInfo& CPhysicalEscapeMapping::staticClassInfo() {
 inline const CClassInfo& CPhysicalDelimitedFieldDefinition::staticClassInfo() {
     static const auto info_ptr = [] {
         auto cls_ptr = std::make_unique<CClassInfo>(
-            CName{"lo6rs::serialization::CPhysicalDelimitedFieldDefinition", "Delimited Field Definition"},
+            CName{"lo6rs::serialization::CPhysicalDelimitedFieldDefinition",
+                  "Delimited Field Definition"},
             &CPhysicalComponentDefinition::staticClassInfo());
         cls_ptr->setFactory<CPhysicalDelimitedFieldDefinition>();
         cls_ptr->addProperty({"open", "Opening Byte (-1 absent)"},
-                             &CPhysicalDelimitedFieldDefinition::m_open, integer_type<std::int32_t>());
-        cls_ptr->addProperty({"close", "Closing Byte"},
-                             &CPhysicalDelimitedFieldDefinition::m_close, integer_type<std::uint32_t>());
+                             &CPhysicalDelimitedFieldDefinition::m_open,
+                             integer_type<std::int32_t>());
+        cls_ptr->addProperty({"close", "Closing Byte"}, &CPhysicalDelimitedFieldDefinition::m_close,
+                             integer_type<std::uint32_t>());
         cls_ptr->addProperty({"escape", "Escape Byte (-1 absent)"},
-                             &CPhysicalDelimitedFieldDefinition::m_escape, integer_type<std::int32_t>());
+                             &CPhysicalDelimitedFieldDefinition::m_escape,
+                             integer_type<std::int32_t>());
         cls_ptr->addProperty({"mappings", "Escape Mappings"},
                              &CPhysicalDelimitedFieldDefinition::m_mappings,
                              sequence_type(object_type<CPhysicalEscapeMapping>()));
@@ -258,7 +270,8 @@ inline const CClassInfo& CPhysicalDelimitedFieldDefinition::staticClassInfo() {
 inline const CClassInfo& CPhysicalFramedIndexDefinition::staticClassInfo() {
     static const auto info_ptr = [] {
         auto cls_ptr = std::make_unique<CClassInfo>(
-            CName{"lo6rs::serialization::CPhysicalFramedIndexDefinition", "Framed Index Definition"},
+            CName{"lo6rs::serialization::CPhysicalFramedIndexDefinition",
+                  "Framed Index Definition"},
             &CPhysicalComponentDefinition::staticClassInfo());
         cls_ptr->setFactory<CPhysicalFramedIndexDefinition>();
         cls_ptr->addProperty({"index", "Index Codec"}, &CPhysicalFramedIndexDefinition::m_index,
@@ -273,7 +286,8 @@ inline const CClassInfo& CPhysicalFramedIndexDefinition::staticClassInfo() {
 inline const CClassInfo& CPhysicalLengthStringDefinition::staticClassInfo() {
     static const auto info_ptr = [] {
         auto cls_ptr = std::make_unique<CClassInfo>(
-            CName{"lo6rs::serialization::CPhysicalLengthStringDefinition", "Length String Definition"},
+            CName{"lo6rs::serialization::CPhysicalLengthStringDefinition",
+                  "Length String Definition"},
             &CPhysicalComponentDefinition::staticClassInfo());
         cls_ptr->setFactory<CPhysicalLengthStringDefinition>();
         cls_ptr->addProperty({"length", "Length Codec"}, &CPhysicalLengthStringDefinition::m_length,
@@ -286,7 +300,8 @@ inline const CClassInfo& CPhysicalLengthStringDefinition::staticClassInfo() {
 inline const CClassInfo& CPhysicalLengthFieldDefinition::staticClassInfo() {
     static const auto info_ptr = [] {
         auto cls_ptr = std::make_unique<CClassInfo>(
-            CName{"lo6rs::serialization::CPhysicalLengthFieldDefinition", "Length Field Definition"},
+            CName{"lo6rs::serialization::CPhysicalLengthFieldDefinition",
+                  "Length Field Definition"},
             &CPhysicalComponentDefinition::staticClassInfo());
         cls_ptr->setFactory<CPhysicalLengthFieldDefinition>();
         cls_ptr->addProperty({"length", "Length Codec"}, &CPhysicalLengthFieldDefinition::m_length,
@@ -299,11 +314,12 @@ inline const CClassInfo& CPhysicalLengthFieldDefinition::staticClassInfo() {
 inline const CClassInfo& CPhysicalCountedCollectionDefinition::staticClassInfo() {
     static const auto info_ptr = [] {
         auto cls_ptr = std::make_unique<CClassInfo>(
-            CName{"lo6rs::serialization::CPhysicalCountedCollectionDefinition", "Counted Collection Definition"},
+            CName{"lo6rs::serialization::CPhysicalCountedCollectionDefinition",
+                  "Counted Collection Definition"},
             &CPhysicalComponentDefinition::staticClassInfo());
         cls_ptr->setFactory<CPhysicalCountedCollectionDefinition>();
-        cls_ptr->addProperty({"count", "Count Codec"}, &CPhysicalCountedCollectionDefinition::m_count,
-                             string_type());
+        cls_ptr->addProperty({"count", "Count Codec"},
+                             &CPhysicalCountedCollectionDefinition::m_count, string_type());
         lo6rs::detail::register_native_class(*cls_ptr, true);
         return cls_ptr;
     }();
@@ -312,7 +328,8 @@ inline const CClassInfo& CPhysicalCountedCollectionDefinition::staticClassInfo()
 inline const CClassInfo& CPhysicalIndexedResourceDefinition::staticClassInfo() {
     static const auto info_ptr = [] {
         auto cls_ptr = std::make_unique<CClassInfo>(
-            CName{"lo6rs::serialization::CPhysicalIndexedResourceDefinition", "Indexed Resource Definition"},
+            CName{"lo6rs::serialization::CPhysicalIndexedResourceDefinition",
+                  "Indexed Resource Definition"},
             &CPhysicalComponentDefinition::staticClassInfo());
         cls_ptr->setFactory<CPhysicalIndexedResourceDefinition>();
         cls_ptr->addProperty({"name", "Section Name"}, &CPhysicalIndexedResourceDefinition::m_name,
@@ -321,8 +338,8 @@ inline const CClassInfo& CPhysicalIndexedResourceDefinition::staticClassInfo() {
                              string_type());
         cls_ptr->addProperty({"digest", "Digest"}, &CPhysicalIndexedResourceDefinition::m_digest,
                              string_type());
-        cls_ptr->addProperty({"source", "Mapping Source"}, &CPhysicalIndexedResourceDefinition::m_source,
-                             string_type());
+        cls_ptr->addProperty({"source", "Mapping Source"},
+                             &CPhysicalIndexedResourceDefinition::m_source, string_type());
         lo6rs::detail::register_native_class(*cls_ptr, true);
         return cls_ptr;
     }();
@@ -343,7 +360,8 @@ inline const CClassInfo& CParameterizedPhysicalProfile::staticClassInfo() {
     (void)CPhysicalIndexedResourceDefinition::staticClassInfo();
     static const auto info_ptr = [] {
         auto cls_ptr = std::make_unique<CClassInfo>(
-            CName{"lo6rs::serialization::CParameterizedPhysicalProfile", "Parameterized Physical Profile"},
+            CName{"lo6rs::serialization::CParameterizedPhysicalProfile",
+                  "Parameterized Physical Profile"},
             &CObject::staticClassInfo());
         cls_ptr->setFactory<CParameterizedPhysicalProfile>();
         cls_ptr->addProperty({"version", "Version"}, &CParameterizedPhysicalProfile::m_version,
@@ -369,8 +387,7 @@ class CPhysicalComponentRegistry {
         std::shared_ptr<const CStreamCollectionCodec>,
         std::shared_ptr<const CStreamGraphEnvelopeCodec>,
         std::shared_ptr<const CStreamBinaryHeaderCodec>,
-        std::shared_ptr<const CStreamSectionComponent>,
-        std::shared_ptr<const CStreamDigest>,
+        std::shared_ptr<const CStreamSectionComponent>, std::shared_ptr<const CStreamDigest>,
         std::shared_ptr<const CExternalStringDictionaryProvider>,
         std::shared_ptr<const CExternalClassDictionaryProvider>,
         std::shared_ptr<const ResourceMappingProvider>>;
@@ -402,7 +419,8 @@ public:
 private:
     struct CDefinitionFactory {
         std::function<std::vector<std::string>(const CPhysicalComponentDefinition&)> m_dependencies;
-        std::function<Component(const CPhysicalComponentDefinition&, const CDefinitionDependencies&)>
+        std::function<Component(const CPhysicalComponentDefinition&,
+                                const CDefinitionDependencies&)>
             m_construct;
     };
     memory::Map<const CClassInfo*, CDefinitionFactory> m_definitionFactories;
@@ -535,11 +553,10 @@ private:
         else if (binding.m_slot == "schema.digest.class") {
             config.m_pClassDescriptionDigest = resolve<CStreamDigest>(binding.m_component);
             if (config.m_schemas != BinarySchemaSource::EMBEDDED &&
-                std::find(config.m_sections.begin(), config.m_sections.end(), BinarySection::CLASSES) ==
-                    config.m_sections.end())
+                std::find(config.m_sections.begin(), config.m_sections.end(),
+                          BinarySection::CLASSES) == config.m_sections.end())
                 config.m_sections.insert(config.m_sections.begin(), BinarySection::CLASSES);
-        }
-        else
+        } else
             throw CError("unsupported binary binding: " + binding.m_slot);
     }
 
@@ -555,22 +572,27 @@ public:
     void addDefinitionFactory(
         std::function<std::vector<std::string>(const Definition&)> dependencies,
         std::function<std::shared_ptr<const Interface>(const Definition&,
-                                                       const CDefinitionDependencies&)> construct) {
+                                                       const CDefinitionDependencies&)>
+            construct) {
         static_assert(std::is_base_of_v<CPhysicalComponentDefinition, Definition>);
         if (!dependencies || !construct)
             throw CError("null physical component definition factory");
         CDefinitionFactory factory{
-            [dependencies = std::move(dependencies)](const CPhysicalComponentDefinition& definition) {
+            [dependencies =
+                 std::move(dependencies)](const CPhysicalComponentDefinition& definition) {
                 return dependencies(static_cast<const Definition&>(definition));
             },
-            [construct = std::move(construct)](const CPhysicalComponentDefinition& definition,
-                                               const CDefinitionDependencies& available) -> Component {
-                auto component_ptr = construct(static_cast<const Definition&>(definition), available);
+            [construct =
+                 std::move(construct)](const CPhysicalComponentDefinition& definition,
+                                       const CDefinitionDependencies& available) -> Component {
+                auto component_ptr =
+                    construct(static_cast<const Definition&>(definition), available);
                 if (!component_ptr)
                     throw CError("null physical component from definition factory");
                 return Component(std::move(component_ptr));
             }};
-        if (!m_definitionFactories.emplace(&Definition::staticClassInfo(), std::move(factory)).second)
+        if (!m_definitionFactories.emplace(&Definition::staticClassInfo(), std::move(factory))
+                 .second)
             throw CError("duplicate physical component definition factory");
     }
 
@@ -584,14 +606,16 @@ public:
             [](const CPhysicalBase64FieldDefinition& definition) {
                 return std::vector<std::string>{definition.m_outer};
             },
-            [](const CPhysicalBase64FieldDefinition& definition, const CDefinitionDependencies& available) {
+            [](const CPhysicalBase64FieldDefinition& definition,
+               const CDefinitionDependencies& available) {
                 return base64_field(available.get<CStreamFieldCodec>(definition.m_outer));
             });
         addDefinitionFactory<CPhysicalFramedIntegerDefinition, CStreamIntegerCodec>(
             [](const CPhysicalFramedIntegerDefinition& definition) {
                 return std::vector<std::string>{definition.m_integer, definition.m_frame};
             },
-            [](const CPhysicalFramedIntegerDefinition& definition, const CDefinitionDependencies& available) {
+            [](const CPhysicalFramedIntegerDefinition& definition,
+               const CDefinitionDependencies& available) {
                 return framed_integer(available.get<CStreamIntegerCodec>(definition.m_integer),
                                       available.get<CStreamFieldCodec>(definition.m_frame));
             });
@@ -608,7 +632,8 @@ public:
             });
         addDefinitionFactory<CPhysicalDelimitedFieldDefinition, CStreamFieldCodec>(
             [](const CPhysicalDelimitedFieldDefinition&) { return std::vector<std::string>{}; },
-            [](const CPhysicalDelimitedFieldDefinition& definition, const CDefinitionDependencies&) {
+            [](const CPhysicalDelimitedFieldDefinition& definition,
+               const CDefinitionDependencies&) {
                 auto byte = [](std::uint32_t value) {
                     if (value > 255)
                         throw CError("invalid physical delimiter or mapping byte");
@@ -625,7 +650,8 @@ public:
                     throw CError("too many physical escape mappings");
                 CFieldDelimiterOptions options{optional_byte(definition.m_open),
                                                byte(definition.m_close),
-                                               optional_byte(definition.m_escape), {}};
+                                               optional_byte(definition.m_escape),
+                                               {}};
                 for (const auto& mapping : definition.m_mappings) {
                     checkRecord(mapping);
                     options.m_mappings.push_back({byte(mapping.m_decoded), byte(mapping.m_code)});
@@ -636,7 +662,8 @@ public:
             [](const CPhysicalFramedIndexDefinition& definition) {
                 return std::vector<std::string>{definition.m_index, definition.m_frame};
             },
-            [](const CPhysicalFramedIndexDefinition& definition, const CDefinitionDependencies& available) {
+            [](const CPhysicalFramedIndexDefinition& definition,
+               const CDefinitionDependencies& available) {
                 return framed_index(available.get<CStreamIndexCodec>(definition.m_index),
                                     available.get<CStreamFieldCodec>(definition.m_frame));
             });
@@ -644,29 +671,35 @@ public:
             [](const CPhysicalLengthStringDefinition& definition) {
                 return std::vector<std::string>{definition.m_length};
             },
-            [](const CPhysicalLengthStringDefinition& definition, const CDefinitionDependencies& available) {
-                return length_prefixed_string(available.get<CStreamIndexCodec>(definition.m_length));
+            [](const CPhysicalLengthStringDefinition& definition,
+               const CDefinitionDependencies& available) {
+                return length_prefixed_string(
+                    available.get<CStreamIndexCodec>(definition.m_length));
             });
         addDefinitionFactory<CPhysicalLengthFieldDefinition, CStreamFieldCodec>(
             [](const CPhysicalLengthFieldDefinition& definition) {
                 return std::vector<std::string>{definition.m_length};
             },
-            [](const CPhysicalLengthFieldDefinition& definition, const CDefinitionDependencies& available) {
+            [](const CPhysicalLengthFieldDefinition& definition,
+               const CDefinitionDependencies& available) {
                 return length_framed_field(available.get<CStreamIndexCodec>(definition.m_length));
             });
         addDefinitionFactory<CPhysicalCountedCollectionDefinition, CStreamCollectionCodec>(
             [](const CPhysicalCountedCollectionDefinition& definition) {
                 return std::vector<std::string>{definition.m_count};
             },
-            [](const CPhysicalCountedCollectionDefinition& definition, const CDefinitionDependencies& available) {
+            [](const CPhysicalCountedCollectionDefinition& definition,
+               const CDefinitionDependencies& available) {
                 return counted_collection(available.get<CStreamIndexCodec>(definition.m_count));
             });
         addDefinitionFactory<CPhysicalIndexedResourceDefinition, CStreamSectionComponent>(
             [](const CPhysicalIndexedResourceDefinition& definition) {
                 return std::vector<std::string>{definition.m_digest, definition.m_source};
             },
-            [](const CPhysicalIndexedResourceDefinition& definition, const CDefinitionDependencies& available) {
-                return indexed_resource_mapping_section(definition.m_name, definition.m_catalog,
+            [](const CPhysicalIndexedResourceDefinition& definition,
+               const CDefinitionDependencies& available) {
+                return indexed_resource_mapping_section(
+                    definition.m_name, definition.m_catalog,
                     available.get<CStreamDigest>(definition.m_digest),
                     *available.get<ResourceMappingProvider>(definition.m_source));
             });

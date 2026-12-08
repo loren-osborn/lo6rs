@@ -6,10 +6,10 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/numeric.hpp:30`](../../include/lo6rs/stream/numeric.hpp#L30)
+Source: [`include/lo6rs/stream/numeric.hpp:31`](../../include/lo6rs/stream/numeric.hpp#L31)
 
 Two's-complement signed integer encoding with a physical width of 1–64 bits.
-The cursor owns physical packing order, while the codec owns significance order. Reject out-of-range values before writing; failed reads leave the result and cursor unchanged. No implicit byte alignment is performed.
+The cursor owns physical packing order, while the codec owns significance order. Reject out-of-range values before writing; failed reads leave the result unchanged. Memory-cursor validation is atomic; a stream transport failure is terminal and may consume input. No implicit alignment.
 
 ## Members
 
@@ -21,7 +21,7 @@ The cursor owns physical packing order, while the codec owns significance order.
 lo6rs::serialization::CBitSignedCodec::CBitSignedCodec(unsigned width, StreamValueBitOrder order)
 ```
 
-Source: [`include/lo6rs/stream/numeric.hpp:35`](../../include/lo6rs/stream/numeric.hpp#L35)
+Source: [`include/lo6rs/stream/numeric.hpp:50`](../../include/lo6rs/stream/numeric.hpp#L50)
 
 <a name="classlo6rs_1_1serialization_1_1_c_bit_signed_codec_1a12e56d4a906e2fea6c064e61abab587f"></a>
 
@@ -31,7 +31,7 @@ Source: [`include/lo6rs/stream/numeric.hpp:35`](../../include/lo6rs/stream/numer
 StreamRepresentation lo6rs::serialization::CBitSignedCodec::representation() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/numeric.hpp:37`](../../include/lo6rs/stream/numeric.hpp#L37)
+Source: [`include/lo6rs/stream/numeric.hpp:52`](../../include/lo6rs/stream/numeric.hpp#L52)
 
 <a name="classlo6rs_1_1serialization_1_1_c_bit_signed_codec_1a857a938580d99e8e74d66d168a1bd63a"></a>
 
@@ -41,7 +41,7 @@ Source: [`include/lo6rs/stream/numeric.hpp:37`](../../include/lo6rs/stream/numer
 CStreamBoundary lo6rs::serialization::CBitSignedCodec::boundaryContract() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/numeric.hpp:40`](../../include/lo6rs/stream/numeric.hpp#L40)
+Source: [`include/lo6rs/stream/numeric.hpp:55`](../../include/lo6rs/stream/numeric.hpp#L55)
 
 <a name="classlo6rs_1_1serialization_1_1_c_bit_signed_codec_1a836afc1d517b9375b8a5697507f3d0cd"></a>
 
@@ -51,7 +51,7 @@ Source: [`include/lo6rs/stream/numeric.hpp:40`](../../include/lo6rs/stream/numer
 StreamBitError lo6rs::serialization::CBitSignedCodec::write(CBitWriter &writer, std::int64_t value) const noexcept
 ```
 
-Source: [`include/lo6rs/stream/numeric.hpp:43`](../../include/lo6rs/stream/numeric.hpp#L43)
+Source: [`include/lo6rs/stream/numeric.hpp:58`](../../include/lo6rs/stream/numeric.hpp#L58)
 
 <a name="classlo6rs_1_1serialization_1_1_c_bit_signed_codec_1ab4dcfc49165d8ae07c6d9a3932b504fa"></a>
 
@@ -61,7 +61,7 @@ Source: [`include/lo6rs/stream/numeric.hpp:43`](../../include/lo6rs/stream/numer
 StreamBitError lo6rs::serialization::CBitSignedCodec::read(CBitReader &reader, std::int64_t &value) const noexcept
 ```
 
-Source: [`include/lo6rs/stream/numeric.hpp:49`](../../include/lo6rs/stream/numeric.hpp#L49)
+Source: [`include/lo6rs/stream/numeric.hpp:61`](../../include/lo6rs/stream/numeric.hpp#L61)
 
 <a name="classlo6rs_1_1serialization_1_1_c_bit_signed_codec_1ac4990f86cd8f52157c6b772e97b11b54"></a>
 
@@ -71,4 +71,34 @@ Source: [`include/lo6rs/stream/numeric.hpp:49`](../../include/lo6rs/stream/numer
 StreamBitError lo6rs::serialization::CBitSignedCodec::skip(CBitReader &reader) const noexcept
 ```
 
-Source: [`include/lo6rs/stream/numeric.hpp:56`](../../include/lo6rs/stream/numeric.hpp#L56)
+Source: [`include/lo6rs/stream/numeric.hpp:64`](../../include/lo6rs/stream/numeric.hpp#L64)
+
+<a name="classlo6rs_1_1serialization_1_1_c_bit_signed_codec_1aae635abe43c29a91a4cddf70c68f9773"></a>
+
+### write
+
+```cpp
+StreamBitError lo6rs::serialization::CBitSignedCodec::write(CStreamBitWriter &writer, std::int64_t value) const
+```
+
+Source: [`include/lo6rs/stream/numeric.hpp:67`](../../include/lo6rs/stream/numeric.hpp#L67)
+
+<a name="classlo6rs_1_1serialization_1_1_c_bit_signed_codec_1a1cb4dbf762d62e0b5e5ac0163d076d25"></a>
+
+### read
+
+```cpp
+StreamBitError lo6rs::serialization::CBitSignedCodec::read(CStreamBitReader &reader, std::int64_t &value) const
+```
+
+Source: [`include/lo6rs/stream/numeric.hpp:70`](../../include/lo6rs/stream/numeric.hpp#L70)
+
+<a name="classlo6rs_1_1serialization_1_1_c_bit_signed_codec_1ab81918a60fa1ecc6732a93ec523a82be"></a>
+
+### skip
+
+```cpp
+StreamBitError lo6rs::serialization::CBitSignedCodec::skip(CStreamBitReader &reader) const
+```
+
+Source: [`include/lo6rs/stream/numeric.hpp:73`](../../include/lo6rs/stream/numeric.hpp#L73)

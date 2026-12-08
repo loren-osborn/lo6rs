@@ -22,8 +22,12 @@ const CKnowledgeKey object{KnowledgeKind::SEMANTIC_VALUE, "Player"};
 const CKnowledgeKey pixels{KnowledgeKind::SEMANTIC_VALUE, "Pixels"};
 const CKnowledgeKey jpeg{KnowledgeKind::SEMANTIC_VALUE, "JPEG observation"};
 const CKnowledgeKey dither{KnowledgeKind::SEMANTIC_VALUE, "Dither observation"};
-CKnowledgeFact exact(CKnowledgeKey key) { return {std::move(key), KnowledgeFidelity::EXACT}; }
-CKnowledgeFact approximate(CKnowledgeKey key) { return {std::move(key), KnowledgeFidelity::APPROXIMATE}; }
+CKnowledgeFact exact(CKnowledgeKey key) {
+    return {std::move(key), KnowledgeFidelity::EXACT};
+}
+CKnowledgeFact approximate(CKnowledgeKey key) {
+    return {std::move(key), KnowledgeFidelity::APPROXIMATE};
+}
 void dependency_analysis() {
     const CKnowledgePlan plan({
         {"objects", {exact(keys), exact(catalog)}, {exact(object)}, {}, {}, false},
@@ -33,11 +37,14 @@ void dependency_analysis() {
     });
     const auto missing = plan.analyze({});
     check(!missing.complete() && missing.m_unresolved.size() == 1 &&
-              missing.m_unresolved[0] == exact(catalog), "checksum supplied catalog or schema missing");
-    check(missing.m_executable == std::vector<std::string>{"checksum", "embedded schema", "keys from schema"},
+              missing.m_unresolved[0] == exact(catalog),
+          "checksum supplied catalog or schema missing");
+    check(missing.m_executable ==
+              std::vector<std::string>{"checksum", "embedded schema", "keys from schema"},
           "dependency ordering");
     check(missing.m_identifiable == std::vector<CKnowledgeKey>{schema} &&
-              missing.m_verifiable == std::vector<CKnowledgeKey>{schema, catalog}, "evidence omitted");
+              missing.m_verifiable == std::vector<CKnowledgeKey>{schema, catalog},
+          "evidence omitted");
     const auto ready = plan.analyze({exact(catalog)});
     check(ready.complete() && ready.m_executable.back() == "objects" && ready.has(exact(object)),
           "external mapping did not satisfy requirement");
@@ -62,14 +69,23 @@ void fidelity_and_cycles() {
         {"a", {exact(keys)}, {exact(schema)}, {}, {}, false},
         {"b", {exact(schema)}, {exact(keys)}, {}, {}, false},
     });
-    check(!cycle.analyze({}).complete() && cycle.analyze({exact(keys)}).complete(), "bootstrap cycle");
+    check(!cycle.analyze({}).complete() && cycle.analyze({exact(keys)}).complete(),
+          "bootstrap cycle");
 }
 void invalid_contracts() {
     rejects([] { (void)CKnowledgePlan({{"", {}, {}, {}, {}, false}}); });
-    rejects([] { (void)CKnowledgePlan({{"x", {}, {}, {}, {}, false}, {"x", {}, {}, {}, {}, false}}); });
-    rejects([] { (void)CKnowledgePlan({{"x", {exact({KnowledgeKind::CLASS_SCHEMA, ""})}, {}, {}, {}, false}}); });
-    rejects([] { (void)CKnowledgePlan({{"x", {}, {exact({static_cast<KnowledgeKind>(99), "x"})}, {}, {}, false}}); });
-    rejects([] { (void)CKnowledgePlan({}).analyze({{schema, static_cast<KnowledgeFidelity>(99)}}); });
+    rejects(
+        [] { (void)CKnowledgePlan({{"x", {}, {}, {}, {}, false}, {"x", {}, {}, {}, {}, false}}); });
+    rejects([] {
+        (void)CKnowledgePlan(
+            {{"x", {exact({KnowledgeKind::CLASS_SCHEMA, ""})}, {}, {}, {}, false}});
+    });
+    rejects([] {
+        (void)CKnowledgePlan(
+            {{"x", {}, {exact({static_cast<KnowledgeKind>(99), "x"})}, {}, {}, false}});
+    });
+    rejects(
+        [] { (void)CKnowledgePlan({}).analyze({{schema, static_cast<KnowledgeFidelity>(99)}}); });
 }
 } // namespace
 int main() {

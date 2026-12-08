@@ -27,7 +27,9 @@ enum class DigestVerification { MATCH, MISMATCH, WRONG_ALGORITHM };
 namespace checksum_detail {
 class CCRC32 final : public CStreamDigest {
 public:
-    std::string_view identity() const noexcept override { return "lo6rs.crc32-iso-hdlc.v1"; }
+    std::string_view identity() const noexcept override {
+        return "lo6rs.crc32-iso-hdlc.v1";
+    }
     std::string digest(std::string_view bytes) const override {
         std::uint32_t crc = UINT32_MAX;
         for (const char byte : bytes) {
@@ -49,18 +51,20 @@ inline std::shared_ptr<const CStreamDigest> crc32_digest() {
     static const auto instance = std::make_shared<const checksum_detail::CCRC32>();
     return instance;
 }
-inline CDigestEvidence make_digest_evidence(const CStreamDigest& algorithm, std::string_view bytes) {
+inline CDigestEvidence make_digest_evidence(const CStreamDigest& algorithm,
+                                            std::string_view bytes) {
     if (algorithm.identity().empty())
         throw CError("empty stream digest algorithm identity");
     return {std::string(algorithm.identity()), algorithm.digest(bytes)};
 }
 /// Check candidate bytes under an explicitly selected algorithm. Does not
 /// obtain the candidate or promote it to an exact knowledge fact.
-inline DigestVerification verify_digest(const CStreamDigest& algorithm, const CDigestEvidence& evidence,
+inline DigestVerification verify_digest(const CStreamDigest& algorithm,
+                                        const CDigestEvidence& evidence,
                                         std::string_view candidate) {
     if (algorithm.identity().empty() || algorithm.identity() != evidence.m_algorithm)
         return DigestVerification::WRONG_ALGORITHM;
     return algorithm.digest(candidate) == evidence.m_digest ? DigestVerification::MATCH
-                                                           : DigestVerification::MISMATCH;
+                                                            : DigestVerification::MISMATCH;
 }
 } // namespace lo6rs::serialization
