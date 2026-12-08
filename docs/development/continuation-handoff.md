@@ -924,3 +924,25 @@ remain available. See verification-history for actual tests. Follow-up:
 retained/provenance-tagged metadata and safe partial-schema inference,
 advisory mismatch policy, optional tagged grammar, reflected envelope
 configuration, then remaining prepared mixed bit/byte execution and roadmap.
+
+
+### Host-driven Text layout mismatch events
+
+Revisions 3--6 accept `withClassLayoutMismatchHandler()` and independently
+`withClassLayoutMismatchPolicy()`. Default `REQUIRE_MATCH` without handler
+is unchanged. Event `CTextClassLayoutMismatch` includes the resolved class,
+stored local layout, stored and selected parent names, and effective local
+property descriptions. Trusted synchronous handler sees active context and
+returns `RECHECK` (shim must now match), `ACCEPT` (specific effective layout
+comparison waived), or `REJECT`. Matching selected profiles require no event;
+explicit `ALLOW_MISMATCH` bypasses notification without waiving coverage,
+identity, descriptor construction or actual decoding. Exact coverage checks
+all entries; supplementary checks encountered known classes and ancestors,
+including embedded values. Missing/unused supplementary layouts do not
+notify. Mode transition and profile selection are application-controlled and
+staged with the enclosing read. No native mutation, no reentrancy, only stage
+a shim for the reported class; borrowed event views expire after the call.
+Resolved identity cannot be changed by the event. External callback effects
+are not rolled back. Unknown names, unavailable shape descriptors and
+portable installation conflicts remain distinct paths. No Binary/Wire event
+integration, reflected policy declarations or default changes in this slice.

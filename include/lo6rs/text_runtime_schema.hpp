@@ -38,6 +38,8 @@ class CTextRuntimeSchemaEnvelope {
     Revision m_revision = Revision::COUNTED;
     TextClassLayoutPolicy m_layoutPolicy = TextClassLayoutPolicy::EXACT;
     TextRuntimeDeclarationPolicy m_declarationPolicy = TextRuntimeDeclarationPolicy::EAGER;
+    TextClassLayoutMismatchPolicy m_mismatchPolicy = TextClassLayoutMismatchPolicy::REQUIRE_MATCH;
+    TextClassLayoutMismatchHandler m_mismatchHandler;
 
     bool supplementaryLayouts() const noexcept {
         return m_layoutPolicy == TextClassLayoutPolicy::SUPPLEMENTARY;
@@ -220,7 +222,8 @@ class CTextRuntimeSchemaEnvelope {
                     if (!detail::graph_class(name, f, child))
                         pending->tryInstall(name);
                 };
-            detail::CTextClassLayouts inventory(std::move(layouts), child, layoutEvidence());
+            detail::CTextClassLayouts inventory(std::move(layouts), child, layoutEvidence(),
+                                                m_mismatchPolicy, m_mismatchHandler);
             if (classLayouts() && supplementaryLayouts()) {
                 // Preserve the host's unknown-class authorization contract. Our
                 // added known-class checker is not a host allowlist.
@@ -232,8 +235,10 @@ class CTextRuntimeSchemaEnvelope {
                            (!allow_unknown || allow_unknown(name, base));
                 };
                 child.m_allowGraphClass = [&, allow](const CClassInfo& cls) {
+                    if (allow && !allow(cls))
+                        return false;
                     inventory.verifySupplementary(cls, child);
-                    return !allow || allow(cls);
+                    return true;
                 };
                 child.m_observeObjectLayout = [&](const CObject& object, const CContext& c) {
                     inventory.verifySupplementary(object, c);
@@ -291,7 +296,8 @@ public:
     /** Return a copy with explicitly selected class layout coverage. Revisions
      * 3--6 share their existing physical bytes. Supplementary coverage allows
      * missing/unused layout entries but rejects conflicts for selected known
-     * classes. Unknown named classes may be recovered only under the host's
+     * classes unless a separate mismatch policy resolves them. Unknown named
+     * classes may be recovered only under the host's
      * existing policy; their native bases, not placeholders, supply evidence.
      * The framed inventory and portable declaration section still exist.
      */
@@ -303,6 +309,37 @@ public:
             throw CError("invalid Text class layout policy");
         auto result = *this;
         result.m_layoutPolicy = policy;
+        return result;
+    }
+    /** Select a trusted synchronous mismatch handler for known class layouts.
+     * Called only for conflicting effective layouts under REQUIRE_MATCH.
+     * Select a contextual profile for the reported class through the active
+     * context, then return RECHECK to verify it; ACCEPT waives only the layout
+     * comparison, and REJECT fails the read. Do not change other classes or
+     * retain borrowed evidence. The handler cannot change physical framing,
+     * class authorization, native bindings or the host's compatibility ceiling.
+     * Context changes commit only with the complete document; external callback
+     * effects are the application's responsibility.
+     */
+    CTextRuntimeSchemaEnvelope
+    withClassLayoutMismatchHandler(TextClassLayoutMismatchHandler handler) const {
+        if (!classLayouts())
+            throw CError("Text class layout section not selected");
+        auto result = *this;
+        result.m_mismatchHandler = std::move(handler);
+        return result;
+    }
+    /** Select whether layout conflicts require resolution. ALLOW_MISMATCH
+     * bypasses notification, not class/field decoding or inventory coverage.
+     * The default preserves exact comparison and rejects unresolved conflicts.
+     */
+    CTextRuntimeSchemaEnvelope
+    withClassLayoutMismatchPolicy(TextClassLayoutMismatchPolicy policy) const {
+        if (!classLayouts() || (policy != TextClassLayoutMismatchPolicy::REQUIRE_MATCH &&
+                                policy != TextClassLayoutMismatchPolicy::ALLOW_MISMATCH))
+            throw CError("invalid Text class layout mismatch policy");
+        auto result = *this;
+        result.m_mismatchPolicy = policy;
         return result;
     }
     /** Select eager installation (legacy) or consult the portable declarations

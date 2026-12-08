@@ -2296,17 +2296,17 @@ The host can select `withClassLayoutPolicy(TextClassLayoutPolicy::SUPPLEMENTARY)
 on a Text runtime-schema envelope of revision 3 through 6. This selection
 changes validation, not bytes. An empty class inventory is permitted, and
 unused entries do not need to match or resolve locally. Available selected
-known layouts (including ancestors) still require exact comparison. A
-missing native class uses the ordinary unknown-class read policy rather
+known layouts (including ancestors) require comparison unless a separate
+host mismatch policy resolves the conflict. A missing native class uses the ordinary unknown-class read policy rather
 than gaining authorization from the layout inventory. Named-field
 recovery retains the original logical class name and observations; a
 supplementary writer can re-export the object with only its authoritative
 base layout. It does not claim to know the unknown class's complete shape.
 Host allowlists and native factory constraints still apply. Exact coverage
 is the unchanged default. The physical inventory and portable runtime
-schema frames are still required; the latter retains its separate eager
-installation contract. This is not an advisory mismatch or automatic
-historical translation mode.
+schema frames are still required; portable declarations have a separate
+installation policy. Supplementary coverage alone does not authorize
+advisory mismatches or automatic historical translation.
 
 The separate `withRuntimeDeclarationPolicy(TextRuntimeDeclarationPolicy::ON_DEMAND)`
 consults portable declarations only for missing named classes after host
@@ -2323,3 +2323,60 @@ change mode or native bindings. The entire document shares the existing
 asset transaction. This is a reader policy, not a new physical revision;
 legacy eager installation remains the default. Unusable portable metadata
 is not yet preserved alongside recovered objects on subsequent re-export.
+
+
+### Application handling of Text class layout mismatches
+
+On revisions 3--6, `withClassLayoutMismatchHandler()` supplies a trusted,
+synchronous application callback, independently of the coverage and runtime
+installation policies. The event contains the resolved `CClassInfo`, the
+stored local class entry, both parent names and the current effective
+ordered local property descriptions. It compares the selected serialization
+profile rather than C++ offsets or RTTI. All evidence is borrowed for the
+call. A matching preselected profile needs no event. Exact coverage checks
+all supplied entries before payload decoding; supplementary coverage consults
+only encountered known classes and their ancestors, including embedded values,
+before binding their fields. Missing supplementary entries and unused entries
+do not trigger mismatch events.
+
+For example, an application that recognizes a particular historical layout
+can stage a registered or dynamically built migration in the active context:
+
+```cpp
+const auto envelope = CTextRuntimeSchemaEnvelope::withSelectedSchema()
+    .withClassLayoutPolicy(TextClassLayoutPolicy::SUPPLEMENTARY)
+    .withRuntimeDeclarationPolicy(TextRuntimeDeclarationPolicy::ON_DEMAND)
+    .withClassLayoutMismatchHandler(
+        [](const CTextClassLayoutMismatch& event, const CContext& active) {
+            // Application code identifies the exact historical layout.
+            if (!recognizes_historical_layout(event))
+                return TextClassLayoutMismatchAction::REJECT;
+            active.transitionCompatibility(CompatibilityMode::TRANSLATED);
+            active.selectCompatibility(event.m_class, "v1");
+            return TextClassLayoutMismatchAction::RECHECK;
+        });
+```
+
+`recognizes_historical_layout` and `v1` in this illustration are supplied by
+the application. The asset context must authorize the transition and the
+profile must be available and valid. The handler may also return `ACCEPT` to
+explicitly waive this layout comparison (not field decoding), or `REJECT`.
+`RECHECK` requires the new effective layout to match; a no-op or incorrect
+shim still fails. Accepted evidence is cached only for that effective class
+layout in this document. `withClassLayoutMismatchPolicy(ALLOW_MISMATCH)`
+(with the scoped `TextClassLayoutMismatchPolicy` enum) explicitly bypasses
+layout mismatch events and comparisons of equality, but not description
+construction, identity, coverage, syntax, authorization or field validation.
+The default remains `REQUIRE_MATCH` without a handler. No new physical
+revision is introduced.
+
+The handler receives the active asset transaction. Select shims only for the
+reported class, before binding that class's fields; do not change other
+classes, reenter the reader, or retain event views. The core rechecks the
+resolved identity after a callback. It cannot undo arbitrary external effects.
+Context changes are published only after successful complete decoding and
+validation. Unknown names still follow the existing host loader, on-demand
+portable declarations and permissive recovery; this event does not yet
+handle unresolved names, conflicts in portable runtime declaration
+installation, or custom descriptors that cannot be described. Binary and
+Wire mismatch handling are unchanged.

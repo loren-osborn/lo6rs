@@ -9,6 +9,27 @@
 #include <algorithm>
 #include <bit>
 
+namespace lo6rs::serialization {
+/// Layout conflicts are independent of inventory coverage and field recovery.
+enum class TextClassLayoutMismatchPolicy { REQUIRE_MATCH, ALLOW_MISMATCH };
+/// A trusted host can request another comparison, accept evidence, or reject.
+enum class TextClassLayoutMismatchAction { RECHECK, ACCEPT, REJECT };
+/** Borrowed evidence for one conflicting known class. The selected properties
+ * describe its current effective serialization profile, not native offsets.
+ * Empty parent names denote no parent. All views expire when the callback returns.
+ */
+struct CTextClassLayoutMismatch {
+    const CClassInfo& m_class;
+    const CBinaryClassLayout& m_stored;
+    std::string_view m_storedParent;
+    std::string_view m_selectedParent;
+    std::span<const CBinaryPropertyLayout> m_selectedProperties;
+};
+/// Synchronous trusted handler; use the active context to stage a shim.
+using TextClassLayoutMismatchHandler = std::function<TextClassLayoutMismatchAction(
+    const CTextClassLayoutMismatch&, const CContext&)>;
+} // namespace lo6rs::serialization
+
 namespace lo6rs::serialization::detail {
 enum class TextLayoutEvidence { SHAPE, EXTENDED, SCALAR_AND_BITFIELD };
 // Revision 4 extends the existing recursive shapes without changing Binary
@@ -159,6 +180,12 @@ class CTextClassLayouts {
     memory::Set<const CClassInfo*> m_capturedClasses;
     const std::size_t m_maxDepth;
     const TextLayoutEvidence m_evidence;
+    TextClassLayoutMismatchPolicy m_mismatchPolicy = TextClassLayoutMismatchPolicy::REQUIRE_MATCH;
+    TextClassLayoutMismatchHandler m_mismatchHandler;
+    // A host acceptance is specific to the compared effective layout, not a
+    // wildcard waiver for later changes to the same class.
+    memory::Map<const CClassInfo*,
+                std::pair<std::string, memory::Vector<CBinaryPropertyLayout>>> m_accepted;
 
     static std::string name(const CClassInfo& cls, const CContext& c) {
         return std::string(graph_class_name(cls, c).m_human);
@@ -180,6 +207,48 @@ class CTextClassLayouts {
         }
         return result;
     }
+    void verifyEntry(const CClassInfo& cls, const CContext& c,
+                     const CBinaryClassLayout& entry) {
+        const auto check_identity = [&] {
+            if (name(cls, c) != entry.m_name || entry.m_name.empty() ||
+                graph_class(entry.m_name, format<CText>(), c) != &cls)
+                throw CError("invalid or ambiguous Text class layout identity");
+        };
+        check_identity();
+        const std::string_view stored_parent =
+            entry.m_parent ? std::string_view(m_entries[*entry.m_parent].m_name)
+                           : std::string_view{};
+        const auto selected_parent = [&] {
+            return cls.parent() ? name(*cls.parent(), c) : std::string{};
+        };
+        auto parent = selected_parent();
+        auto properties = ownFields(cls, c);
+        const auto matches = [&] {
+            return stored_parent == parent && entry.m_properties == properties;
+        };
+        if (matches() || m_mismatchPolicy == TextClassLayoutMismatchPolicy::ALLOW_MISMATCH)
+            return;
+        if (auto prior = m_accepted.find(&cls); prior != m_accepted.end() &&
+            prior->second.first == parent && prior->second.second == properties)
+            return;
+        if (m_mismatchHandler) {
+            const auto action = m_mismatchHandler(
+                {cls, entry, stored_parent, parent, properties}, c);
+            // A callback may choose a contextual shim, but cannot substitute
+            // the identity which the reader has already resolved.
+            check_identity();
+            parent = selected_parent();
+            properties = ownFields(cls, c);
+            if (action == TextClassLayoutMismatchAction::RECHECK && matches())
+                return;
+            if (action == TextClassLayoutMismatchAction::ACCEPT) {
+                m_accepted.insert_or_assign(&cls, std::make_pair(std::move(parent),
+                                                               std::move(properties)));
+                return;
+            }
+        }
+        throw CError("Text class layout mismatch: " + entry.m_name);
+    }
     std::size_t visit(const CClassInfo& cls, const CContext& c, std::size_t depth,
                       bool capture_bool) {
         if (!depth)
@@ -192,15 +261,18 @@ class CTextClassLayouts {
         if (class_name.empty() || class_name.size() > c.m_maxString ||
             graph_class(class_name, format<CText>(), c) != &cls)
             throw CError("invalid or ambiguous Text class layout identity");
-        auto properties = ownFields(cls, c);
         if (auto prior = m_indices.find(class_name); prior != m_indices.end()) {
             const auto& entry = m_entries[prior->second];
-            if (entry.m_parent != parent || entry.m_properties != properties)
-                throw CError("Text class layout mismatch: " + class_name);
+            if (capture_bool) {
+                if (entry.m_parent != parent || entry.m_properties != ownFields(cls, c))
+                    throw CError("Text class layout mismatch: " + class_name);
+            } else
+                verifyEntry(cls, c, entry);
             return prior->second;
         }
         if (!capture_bool)
             throw CError("missing Text class layout: " + class_name);
+        auto properties = ownFields(cls, c);
         if (m_entries.size() >= c.m_maxCollection)
             throw CError("Text class layout count exceeded");
         const auto index = m_entries.size();
@@ -214,8 +286,12 @@ public:
     explicit CTextClassLayouts(const CContext& c, TextLayoutEvidence evidence)
         : m_maxDepth(c.m_maxDepth), m_evidence(evidence) {}
     CTextClassLayouts(memory::Vector<CBinaryClassLayout> entries, const CContext& c,
-                      TextLayoutEvidence evidence)
-        : m_entries(std::move(entries)), m_maxDepth(c.m_maxDepth), m_evidence(evidence) {
+                      TextLayoutEvidence evidence,
+                      TextClassLayoutMismatchPolicy mismatch_policy =
+                          TextClassLayoutMismatchPolicy::REQUIRE_MATCH,
+                      TextClassLayoutMismatchHandler mismatch_handler = {})
+        : m_entries(std::move(entries)), m_maxDepth(c.m_maxDepth), m_evidence(evidence),
+          m_mismatchPolicy(mismatch_policy), m_mismatchHandler(std::move(mismatch_handler)) {
         for (std::size_t i = 0; i < m_entries.size(); ++i)
             m_indices.emplace(m_entries[i].m_name, i);
     }
@@ -236,7 +312,7 @@ public:
     /// Verify available evidence for a selected class and its ancestry. Missing
     /// descriptions are not evidence of a mismatch; unused entries are not visited.
     void verifySupplementary(const CClassInfo& cls, const CContext& c,
-                             std::size_t depth) const {
+                             std::size_t depth) {
         if (!depth)
             throw CError("Text class inheritance depth exceeded");
         if (cls.parent())
@@ -245,12 +321,7 @@ public:
         const auto prior = m_indices.find(class_name);
         if (prior == m_indices.end())
             return;
-        const auto& entry = m_entries[prior->second];
-        if (class_name.empty() || graph_class(class_name, format<CText>(), c) != &cls ||
-            entry.m_parent.has_value() != (cls.parent() != nullptr) ||
-            (entry.m_parent && m_entries[*entry.m_parent].m_name != name(*cls.parent(), c)) ||
-            entry.m_properties != ownFields(cls, c))
-            throw CError("Text class layout mismatch: " + class_name);
+        verifyEntry(cls, c, m_entries[prior->second]);
     }
     /// A recovered object has a native base, not an authoritative layout of
     /// its unknown logical class. Do not describe the implementation placeholder.
@@ -266,10 +337,10 @@ public:
     void captureSupplementary(const CObject& object, const CContext& c) {
         (void)visit(supplementaryClass(object), c, m_maxDepth, true);
     }
-    void verifySupplementary(const CObject& object, const CContext& c) const {
+    void verifySupplementary(const CObject& object, const CContext& c) {
         verifySupplementary(supplementaryClass(object), c, m_maxDepth);
     }
-    void verifySupplementary(const CClassInfo& cls, const CContext& c) const {
+    void verifySupplementary(const CClassInfo& cls, const CContext& c) {
         verifySupplementary(cls, c, m_maxDepth);
     }
     void verifyAll(const CContext& c) {

@@ -739,3 +739,32 @@ for lossless metadata re-export, and we do not yet derive type candidates
 from them or from the supplementary layout inventory. Host-supplied
 candidate inference remains available and tested. Physical format,
 legacy eager defaults and host authorization remain unchanged.
+
+
+### Host-driven layout mismatch events (December 8)
+
+Owner direction: a leading class manifest is compatibility evidence, not
+an unconditional failure mechanism. Conflicts with known definitions should
+notify trusted application code, which may select contextual historical
+shims before reconstruction. A mode explicitly allowing the discrepancy
+need not notify. Preserve the separation between coverage, mismatch handling,
+class/field recovery, and the frozen physical plan. Unknown classes still
+need authorized reconstruction/inference, not invented native bindings.
+
+Text revisions 3--6 implement this as an opt-in synchronous mismatch handler.
+Compare the stored local class/parent and ordered semantic properties against
+the effective selected profile. If already matching, do not notify. In
+`REQUIRE_MATCH` a handler may stage a contextual shim and return `RECHECK`
+(the exact effective comparison must now pass), explicitly `ACCEPT` the
+layout discrepancy for this effective layout in this operation, or `REJECT`.
+The separate `ALLOW_MISMATCH` policy bypasses mismatch events. Neither waiver
+changes field/class authorization or satisfies missing decoding knowledge.
+Exact coverage preflights all entries; supplementary checks only used known
+classes/ancestors before their fields are bound. Changes use the existing
+asset transaction and respect the compatibility ceiling; no native mutation
+or automatic mode transition. A callback must not change unrelated classes
+or reenter the read. Identity is rechecked after notification. Unknown names,
+unsupported descriptor descriptions and portable declaration installation
+conflicts are not yet handled by this event. Broader reader knowledge events,
+reflected mismatch policy selection (not executable callbacks), and Binary/Wire
+integration remain future work. Legacy defaults and physical bytes unchanged.

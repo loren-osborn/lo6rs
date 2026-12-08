@@ -111,6 +111,18 @@ Binary plan, independent contexts, and byte-exact writes through the selected
 target contexts. It does not require embedded portable runtime schemas or
 establish compatibility with a real historical asset format.
 
+The Text runtime-schema envelope also supports a per-known-class layout
+mismatch callback (`withClassLayoutMismatchHandler`). It supplies the
+historical and effective current layout and the active context. The host may
+select a contextual profile for the reported class and request revalidation,
+explicitly accept the evidence discrepancy, or reject. This is not permission
+to change an already resolved class identity or another class's selected
+profile. Compatibility ceilings, immutable native bindings and transaction
+rollback remain in force. The supplementary coverage policy calls this hook
+lazily for encountered known classes before field binding; exact coverage
+checks the inventory first. See [stream formats](stream-formats.md) for the
+separate coverage, installation and mismatch policies.
+
 Nested readers share the transaction. A successful outermost read commits its
 mode, selections, classes and observations together. A failed read discards
 all staged context changes, including a failed outer framing or extent check.

@@ -280,6 +280,199 @@ void supplementary_layout_envelope() {
     }
 }
 
+void class_layout_mismatch_callback() {
+    CSchemaRegistry codecs;
+    const auto exact = CTextRuntimeSchemaEnvelope::withSelectedSchema();
+    const auto& cls = CBase::staticClassInfo();
+    const auto profile = [] {
+        return CCompatibilityProfile{CName{"old", "Old"},
+                                     {{"native", "Old Native"}, {"next", "Next"}}, {}};
+    };
+    auto writer = environment();
+    writer.m_pAssetContext->select(cls, profile());
+    CBase source;
+    source.m_native = 73;
+    const auto fresh = [](CompatibilityMode ceiling = CompatibilityMode::TRANSLATED) {
+        CContext c;
+        c.m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::STRICT, ceiling);
+        return c;
+    };
+    for (auto coverage : {TextClassLayoutPolicy::EXACT, TextClassLayoutPolicy::SUPPLEMENTARY}) {
+        const auto envelope = exact.withClassLayoutPolicy(coverage);
+        unsigned notifications = 0;
+        const auto callback = [&](const CTextClassLayoutMismatch& event, const CContext& active) {
+            ++notifications;
+            check(&event.m_class == &cls && event.m_stored.m_name == "Schema Base" &&
+                      event.m_stored.m_properties.front().m_name == "Old Native" &&
+                      event.m_selectedProperties.front().m_name == "Native" &&
+                      event.m_storedParent == "Object" && event.m_selectedParent == "Object",
+                  "wrong class layout mismatch evidence");
+            active.transitionCompatibility(CompatibilityMode::TRANSLATED);
+            active.selectCompatibility(cls, profile());
+            return TextClassLayoutMismatchAction::RECHECK;
+        };
+        const auto reader = envelope.withClassLayoutMismatchHandler(callback);
+        const auto unchanged = [&](const CContext& c) {
+            check(c.compatibilityMode() == CompatibilityMode::STRICT && !c.selectedProfile(cls),
+                  "failed layout callback published compatibility changes");
+        };
+        for (bool graph_bool : {false, true}) {
+            std::ostringstream out;
+            if (graph_bool)
+                envelope.writeGraph(out, source, codecs, writer);
+            else
+                envelope.writeTree(out, source, codecs, writer);
+            const auto bytes = out.str();
+            const auto read = [&](const auto& selected, const CContext& c,
+                                  const std::string& document) {
+                std::istringstream in(document);
+                if (graph_bool) {
+                    auto graph = selected.readGraph(in, codecs, {}, c);
+                    check(dynamic_cast<CBase&>(graph.root()).m_native == 73,
+                          "callback graph did not translate historical value");
+                } else {
+                    auto root_ptr = selected.readTree(in, codecs, {}, c);
+                    check(dynamic_cast<CBase&>(*root_ptr).m_native == 73,
+                          "callback tree did not translate historical value");
+                }
+            };
+            auto target = fresh();
+            rejects([&] { read(envelope, target, bytes); });
+            unchanged(target);
+            const auto before = notifications;
+            read(reader, target, bytes);
+            check(notifications == before + 1 && target.selectedProfile(cls) &&
+                      target.compatibilityMode() == CompatibilityMode::TRANSLATED,
+                  "layout callback did not publish exactly one selected shim");
+            read(reader, target, bytes);
+            check(notifications == before + 1, "matching selected shim notified again");
+            auto no_action = fresh();
+            const auto ignoring = envelope.withClassLayoutMismatchHandler(
+                [](const CTextClassLayoutMismatch&, const CContext&) {
+                    return TextClassLayoutMismatchAction::RECHECK;
+                });
+            rejects([&] { read(ignoring, no_action, bytes); });
+            unchanged(no_action);
+            auto wrong_shim = fresh();
+            const auto wrong_reader = envelope.withClassLayoutMismatchHandler(
+                [&](const CTextClassLayoutMismatch&, const CContext& active) {
+                    active.transitionCompatibility(CompatibilityMode::TRANSLATED);
+                    active.selectCompatibility(cls, CCompatibilityProfile{
+                        CName{"wrong", "Wrong"}, {{"native", "Wrong Native"}, {"next", "Next"}}, {}});
+                    return TextClassLayoutMismatchAction::RECHECK;
+                });
+            rejects([&] { read(wrong_reader, wrong_shim, bytes); });
+            unchanged(wrong_shim);
+            auto forbidden = fresh(CompatibilityMode::STRICT);
+            rejects([&] { read(reader, forbidden, bytes); });
+            unchanged(forbidden);
+            auto malformed = bytes;
+            const auto value = malformed.rfind("73");
+            check(value != std::string::npos, "missing callback failure fixture");
+            malformed.replace(value, 2, "bad-integer");
+            auto failed = fresh();
+            rejects([&] { read(reader, failed, malformed); });
+            unchanged(failed);
+        }
+        // Direct-object bodies and embedded values also consult layout evidence
+        // before selecting any field adapters.
+        std::ostringstream direct;
+        envelope.writeObject(direct, source, codecs, writer);
+        auto target = fresh();
+        CBase destination;
+        std::istringstream in(direct.str());
+        reader.readObject(in, destination, codecs, {}, target);
+        check(destination.m_native == 73 && target.selectedProfile(cls),
+              "direct object did not apply callback shim");
+        auto broken_direct = direct.str();
+        const auto direct_value = broken_direct.rfind("73");
+        check(direct_value != std::string::npos, "missing direct callback rollback fixture");
+        broken_direct.replace(direct_value, 2, "bad-integer");
+        auto failed_direct = fresh();
+        CBase unchanged_destination;
+        std::istringstream broken_in(broken_direct);
+        rejects([&] { reader.readObject(broken_in, unchanged_destination, codecs, {}, failed_direct); });
+        unchanged(failed_direct);
+        check(unchanged_destination.m_native == 9, "failed direct callback changed destination");
+        CNativeEnvelope embedded;
+        embedded.m_embedded.m_native = 73;
+        std::ostringstream embedded_out;
+        envelope.writeTree(embedded_out, embedded, codecs, writer);
+        auto embedded_target = fresh();
+        std::istringstream embedded_in(embedded_out.str());
+        auto embedded_ptr = reader.readTree(embedded_in, codecs, {}, embedded_target);
+        check(dynamic_cast<CNativeEnvelope&>(*embedded_ptr).m_embedded.m_native == 73,
+              "embedded class did not apply callback shim");
+    }
+    // Explicit advisory mismatch policy does not waive field or class checks.
+    std::ostringstream native;
+    exact.writeTree(native, source, codecs);
+    auto changed = native.str();
+    std::istringstream inspection(changed);
+    (void)exact.readSchema(inspection);
+    auto layouts = exact.readClassLayouts(inspection);
+    const CStoredClassDictionaryCodec stored(decimal_index(), quoted_string());
+    const auto original = stored.encode(layouts);
+    const auto position = changed.find(original);
+    check(position != std::string::npos, "missing advisory mismatch fixture");
+    layouts.back().m_properties.front().m_name = "Historical Native";
+    changed.replace(position, original.size(), stored.encode(layouts));
+    unsigned accepts = 0;
+    const auto accepting = exact.withClassLayoutMismatchHandler(
+        [&](const CTextClassLayoutMismatch& event, const CContext&) {
+            ++accepts;
+            check(&event.m_class == &cls, "unexpected advisory class");
+            return TextClassLayoutMismatchAction::ACCEPT;
+        });
+    std::istringstream accepted_in(changed);
+    check(dynamic_cast<CBase&>(*accepting.readTree(accepted_in, codecs, {})).m_native == 73 &&
+              accepts == 1, "accepted mismatch was not scoped to one effective class layout");
+    const auto rejecting = exact.withClassLayoutMismatchHandler(
+        [](const CTextClassLayoutMismatch&, const CContext&) {
+            return TextClassLayoutMismatchAction::REJECT;
+        });
+    std::istringstream rejected_in(changed);
+    rejects([&] { (void)rejecting.readTree(rejected_in, codecs, {}); });
+    const auto advisory = accepting.withClassLayoutMismatchPolicy(
+        TextClassLayoutMismatchPolicy::ALLOW_MISMATCH);
+    std::istringstream advisory_in(changed);
+    check(dynamic_cast<CBase&>(*advisory.readTree(advisory_in, codecs, {})).m_native == 73 &&
+              accepts == 1, "explicit advisory policy did not bypass callback");
+    // Repeated uses of a class and an unrelated stale known layout in a forest.
+    CBase second;
+    second.m_native = 81;
+    const CObject* roots[] = {&source, &second};
+    std::ostringstream forest_out;
+    exact.writeForest(forest_out, roots, codecs);
+    auto forest = forest_out.str();
+    std::istringstream forest_inspect(forest);
+    (void)exact.readForestSchema(forest_inspect);
+    auto forest_layouts = exact.readClassLayouts(forest_inspect);
+    const auto forest_original = stored.encode(forest_layouts);
+    const auto forest_position = forest.find(forest_original);
+    check(forest_position != std::string::npos, "missing callback forest inventory");
+    forest_layouts.back().m_properties.front().m_name = "Historical Native";
+    forest_layouts.push_back({"Native Envelope", 0, {}});
+    forest.replace(forest_position, forest_original.size(), stored.encode(forest_layouts));
+    const auto supplementary = accepting.withClassLayoutPolicy(TextClassLayoutPolicy::SUPPLEMENTARY);
+    std::istringstream forest_in(forest);
+    auto loaded = supplementary.readForest(forest_in, codecs, {});
+    check(loaded.size() == 2 && dynamic_cast<CBase&>(*loaded[0]).m_native == 73 &&
+              dynamic_cast<CBase&>(*loaded[1]).m_native == 81 && accepts == 2,
+          "supplementary callback repeated or inspected unused class");
+    rejects([&] { (void)CTextRuntimeSchemaEnvelope{}.withClassLayoutMismatchHandler({}); });
+    rejects([&] { (void)exact.withClassLayoutMismatchPolicy(
+        static_cast<TextClassLayoutMismatchPolicy>(99)); });
+    rejects([&] {
+        std::istringstream historical_in([&] {
+            std::ostringstream out;
+            exact.writeTree(out, source, codecs, writer);
+            return out.str();
+        }());
+        (void)advisory.readTree(historical_in, codecs, {});
+    });
+}
+
 void on_demand_schema_envelope() {
     CSchemaRegistry codecs;
     const auto exact = CTextRuntimeSchemaEnvelope::withSelectedSchema();
@@ -1248,6 +1441,7 @@ int main() try {
     type_codecs();
     native_layout_envelope();
     supplementary_layout_envelope();
+    class_layout_mismatch_callback();
     on_demand_schema_envelope();
     selected_schema_envelope();
     envelope_document_modes();

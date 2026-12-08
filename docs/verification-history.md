@@ -3769,3 +3769,20 @@ a malformed property value, not just a truncated prelude. The previous
 eager schema tests and supplementary layout tests pass in the same suite.
 Naming, committed API snapshot and whitespace checks pass. Full regression,
 sanitizers, external CI, pinned format and fresh Doxygen remain outstanding.
+
+### Host-driven Text layout mismatch events (December 8)
+
+Starting at `8117dbf`, strict Clang 17 Debug schema baseline passed (0.15 s
+CTest). An initial CMake regeneration was interrupted; rerun test-first
+compilation failed for the missing handler, event and policy APIs. The
+strict build including the independent Text envelope header probe passed;
+initial schema CTest passed (0.09 s), expanded suite passed (0.10 s). Tests
+exercise exact and supplementary tree/graph historical field-name shims,
+matching preselected profiles (no event), missing handler, no-op and wrong
+shim rejection, compatibility ceiling, context rollback on malformed payload,
+direct-object restoration and rollback, embedded object translation, explicit
+accept/reject, bypass policy without payload waiver, repeated class use in a
+forest and ignored stale unused known layout. No compiler warnings suppressed
+or existing tests disabled. Naming, committed API snapshot and whitespace
+checks passed. Fresh pinned formatting/Doxygen, full regression, sanitizers,
+other compilers and external CI remain outstanding.

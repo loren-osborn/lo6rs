@@ -280,8 +280,8 @@ See [verification history](../verification-history.md) for tested scope and
   requiring unused declarations or replacing native bindings. Use historical
   declarations and explicit host policies before inference; preserve
   unresolved evidence when reconstruction is not possible.
-- [ ] Independent conflict reporting/translation policies, optional tagged
-  metadata sections, human-editable grammar and reflected configuration.
+- [ ] Optional tagged metadata sections, human-editable grammar and reflected
+  configuration. Generalize conflict reporting beyond known Text layouts.
   Do not conflate omitted evidence with missing required decoding knowledge.
 
 - [x] Opt-in on-demand portable runtime declaration selection for Text:
@@ -292,5 +292,13 @@ See [verification history](../verification-history.md) for tested scope and
 - [ ] Retain original unmaterializable declaration/layout evidence for
   historical re-export; derive safe base/type candidates from supplied
   metadata and observed values, with explicit provenance and policies.
-  Automatic candidate inference from partial descriptions and configurable
-  advisory conflict handling remain outstanding.
+  Automatic candidate inference from partial descriptions remains outstanding.
+
+- [x] Known Text class layout mismatch events and independent mismatch policy:
+  application selects a contextual shim and requests recheck, accepts a specific
+  discrepancy, or rejects; explicit allow-mismatch bypass, transactional
+  rollback and exact/supplementary coverage preserved. No physical revision.
+- [ ] Extend compatibility events to other knowledge conflicts (including
+  portable declarations and Binary/Wire evidence); reflect policy choices but
+  keep executable callbacks host-supplied. Preserve unresolved original schema
+  metadata and derive safe candidates with provenance.
