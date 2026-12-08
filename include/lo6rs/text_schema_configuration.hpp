@@ -47,6 +47,9 @@ struct CTextSchemaConfiguration final : CObject {
         case 6:
             result = CTextRuntimeSchemaEnvelope::withSelectedSchema();
             break;
+        case 7:
+            result = CTextRuntimeSchemaEnvelope::withOptionalSchemaSections();
+            break;
         default:
             throw CError("unsupported Text schema envelope revision");
         }

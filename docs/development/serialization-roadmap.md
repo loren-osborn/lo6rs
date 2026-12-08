@@ -310,3 +310,9 @@ See [verification history](../verification-history.md) for tested scope and
   coverage, runtime declaration timing and mismatch policy); strict bootstrap,
   host-approved preparation, callbacks/context remain outside the data record.
   Physical profile integration and other envelope families remain outstanding.
+
+- [x] Opt-in Text revision 7 tagged independently removable schema and layout
+  sections, mandatory payload, fixed order and reflected revision selection.
+  Existing evidence, mismatch/authorization and transaction policies reused.
+  Human-editable inner class metadata grammar and general knowledge providers
+  remain outstanding; no existing default promotion.

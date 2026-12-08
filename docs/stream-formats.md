@@ -2410,3 +2410,36 @@ versions, invalid revisions/enum values and retained supplemental fields
 are rejected rather than ignored during preparation. The prepared object
 is unaffected by subsequent edits to the configuration. No existing
 physical-profile record, envelope revision or default format is modified.
+
+### Tagged optional Text metadata (revision 7)
+
+`CTextRuntimeSchemaEnvelope::withOptionalSchemaSections()` selects revision 7,
+including the mode-specific tree/graph/forest/direct-object magic. The fixed
+physical grammar is the magic line followed by the following sections, in
+order; each tag occupies its own exact LF-terminated line and is followed by
+one existing indented frame (`|` opening and dedented `.` terminator):
+
+| Tag | Content | Presence |
+| --- | --- | --- |
+| `schema` | Selected portable runtime declarations (revision 6 encoding) | Optional |
+| `layouts` | Selected class layout evidence (revision 5 semantics) | Optional |
+| `payload` | Mode-specific Text document body | Required |
+
+The writer emits both metadata sections even when empty. A human editor may
+remove an entire tag and its frame without editing byte counts. No unknown,
+repeated, reordered or malformed leading section tags are accepted in a
+complete read. The payload frame ends the record; the next record is not
+consumed. Section presence is independent of reader policy. The factory
+retains exact coverage and eager installation; select supplementary coverage
+and on-demand declarations for editing workflows. Exact coverage still
+requires evidence for each encountered class and its ancestors, even if the
+layout section is omitted. Omitted portable definitions are not installed;
+missing required decoding knowledge is resolved only through existing host
+policies. Present incompatible layouts still require an authorized mismatch
+resolution. The schema/layout inspection methods return empty declarations
+or entries when the corresponding section is absent, without consuming the
+next tag; inspection alone does not validate the rest of the record.
+
+`CTextSchemaConfiguration` declaration version 1 also accepts revision 7;
+its reflected fields and the bytes of revisions 1--6 are unchanged. No
+revision is selected from input data; the host prepares the envelope first.

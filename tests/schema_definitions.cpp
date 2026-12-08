@@ -171,6 +171,110 @@ void native_layout_envelope() {
     rejects([&] { (void)envelope.readTree(forbidden, codecs, {}, restricted); });
 }
 
+// Revision 7 uses independently removable tagged metadata, not empty placeholders.
+void optional_schema_sections() {
+    const CSchemaRegistry codecs;
+    const auto exact = CTextRuntimeSchemaEnvelope::withOptionalSchemaSections();
+    const auto supplementary = exact.withClassLayoutPolicy(TextClassLayoutPolicy::SUPPLEMENTARY)
+                                   .withRuntimeDeclarationPolicy(TextRuntimeDeclarationPolicy::ON_DEMAND);
+    CBase source;
+    source.m_native = 73;
+    const CObject* roots[] = {&source};
+    for (int mode : {0, 1, 2, 3}) {
+        std::ostringstream out;
+        switch (mode) {
+        case 0: exact.writeTree(out, source, codecs); break;
+        case 1: exact.writeGraph(out, source, codecs); break;
+        case 2: exact.writeForest(out, roots, codecs); break;
+        case 3: exact.writeObject(out, source, codecs); break;
+        }
+        const auto bytes = out.str();
+        const auto schema_start = bytes.find("schema\n");
+        const auto layouts_start = bytes.find("layouts\n");
+        const auto payload_start = bytes.find("payload\n");
+        check(schema_start == bytes.find('\n') + 1 && schema_start < layouts_start &&
+                  layouts_start < payload_start && payload_start < bytes.size(),
+              "missing tagged metadata sections");
+        const auto prefix = bytes.substr(0, schema_start);
+        const auto schema_part = bytes.substr(schema_start, layouts_start - schema_start);
+        const auto layout_part = bytes.substr(layouts_start, payload_start - layouts_start);
+        const auto payload_part = bytes.substr(payload_start);
+        auto read = [&](const auto& envelope, const std::string& document) {
+            std::istringstream raw(document + bytes);
+            lo6rs::serialization::detail::CLimitedInput limited(raw.rdbuf(), document.size() + bytes.size());
+            std::istream in(&limited);
+            for (int repeat : {0, 1}) {
+                (void)repeat;
+                switch (mode) {
+                case 0: {
+                    const auto object_ptr = envelope.readTree(in, codecs, {});
+                    check(dynamic_cast<CBase&>(*object_ptr).m_native == 73, "tree value lost");
+                    break;
+                }
+                case 1: {
+                    auto graph = envelope.readGraph(in, codecs, {});
+                    check(dynamic_cast<CBase&>(graph.root()).m_native == 73, "graph value lost");
+                    break;
+                }
+                case 2: {
+                    auto forest = envelope.readForest(in, codecs, {});
+                    check(forest.size() == 1 && dynamic_cast<CBase&>(*forest[0]).m_native == 73,
+                          "forest value lost");
+                    break;
+                }
+                case 3: {
+                    CBase target;
+                    envelope.readObject(in, target, codecs, {});
+                    check(target.m_native == 73, "direct value lost");
+                    break;
+                }
+                }
+            }
+            check(in.rdbuf()->sgetc() == EOF, "tagged envelope over/under-read");
+        };
+        read(exact, bytes);
+        read(exact, prefix + layout_part + payload_part);
+        read(supplementary, prefix + schema_part + payload_part);
+        read(supplementary, prefix + payload_part);
+        rejects([&] { read(exact, prefix + payload_part); });
+        rejects([&] { read(supplementary, prefix + schema_part + schema_part + payload_part); });
+        rejects([&] { read(supplementary, prefix + layout_part + schema_part + payload_part); });
+        rejects([&] { read(supplementary, prefix + layout_part + layout_part + payload_part); });
+        rejects([&] { read(supplementary, prefix + "unknown\n" + payload_part); });
+        rejects([&] { read(supplementary, prefix + schema_part + layout_part); });
+        rejects([&] { read(supplementary, prefix + "payloa\n" + payload_part); });
+        rejects([&] { read(supplementary, prefix + payload_part.substr(0, payload_part.size() - 1)); });
+        std::istringstream inspect(prefix + payload_part);
+        switch (mode) {
+        case 0: check(exact.readSchema(inspect).m_classes.empty(), "unexpected tree schema"); break;
+        case 1: check(exact.readGraphSchema(inspect).m_classes.empty(), "unexpected graph schema"); break;
+        case 2: check(exact.readForestSchema(inspect).m_classes.empty(), "unexpected forest schema"); break;
+        case 3: check(exact.readObjectSchema(inspect).m_classes.empty(), "unexpected direct schema"); break;
+        }
+        check(exact.readClassLayouts(inspect).empty() && inspect.peek() == 'p',
+              "inspection consumed absent metadata or payload tag");
+        if (mode == 0) {
+            auto unknown = prefix + payload_part;
+            const auto name = unknown.find("Schema Base");
+            check(name != std::string::npos, "missing unknown class fixture");
+            unknown.replace(name, std::string_view("Schema Base").size(), "Future Schema");
+            std::istringstream denied(unknown);
+            rejects([&] { (void)supplementary.readTree(denied, codecs, {}); });
+            CContext permissive;
+            permissive.m_unknownClasses = UnknownClassPolicy::PRESERVE;
+            permissive.m_unknownFields = UnknownFieldPolicy::PRESERVE;
+            std::istringstream recover(unknown);
+            auto object_ptr = supplementary.readTree(recover, codecs, {}, permissive);
+            check(object_ptr->genericData() &&
+                      object_ptr->genericData()->m_unknownClassName == "Future Schema" &&
+                      object_ptr->genericData()->m_pUnknownDefinitions->find("Native"),
+                  "missing metadata prevented unknown class recovery");
+            std::istringstream old(bytes);
+            rejects([&] { (void)CTextRuntimeSchemaEnvelope::withSelectedSchema().readTree(old, codecs, {}); });
+        }
+    }
+}
+
 void supplementary_layout_envelope() {
     CSchemaRegistry codecs;
     const auto exact = CTextRuntimeSchemaEnvelope::withSelectedSchema();
@@ -1460,6 +1564,7 @@ int main() try {
     type_codecs();
     native_layout_envelope();
     supplementary_layout_envelope();
+    optional_schema_sections();
     class_layout_mismatch_callback();
     on_demand_schema_envelope();
     selected_schema_envelope();

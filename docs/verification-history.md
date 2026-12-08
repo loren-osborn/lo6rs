@@ -3827,3 +3827,22 @@ values, meaningless layout policy/handler on revision 1 and supplemental
 record rejection. Pinned formatting, fresh Doxygen, full regression, other
 compiler/sanitizer and external CI qualification remain outstanding. The
 CObject native base change requires consumer rebuild; no default promotion.
+
+### Tagged optional Text schema metadata (December 8)
+
+Starting at `207bcc2` (complete bundle independently cloned; owner `860a526`
+ancestor), baseline strict Clang 17 Debug schema definitions, events and Text
+schema configuration suites passed (3/3, 0.18 s). Test-first build failed on
+the missing revision factory and an ambiguous fixture namespace (qualified
+before implementation). Rebuilt both affected test executables and their
+independent header probes under the unchanged warning flags. Final CTest:
+3/3 passed (0.12 s). Tests cover omission of either/both metadata sections,
+all four document modes, exact required-layout rejection, supplementary
+unknown-class recovery with both sections absent, strict rejection of the
+same unknown class, duplicate/reordered/unknown/truncated tags and frames,
+nonseekable concatenated records, nonconsuming inspection, and wrong revision
+rejection. Reflected preparation and all three bootstrap formats reconstruct
+actual cyclic graphs for revisions 1--7. Public naming and committed API
+snapshot checks and whitespace checks pass. No fresh pinned formatting,
+Doxygen generation, full regression inventory, sanitizer or external CI
+qualification in this increment.

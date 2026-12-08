@@ -783,3 +783,19 @@ are ordinary reflected configuration data (`CTextSchemaConfiguration`). The
 host explicitly approves and prepares them for a subsequent operation. It
 must supply executable event callbacks, context policy and authorization
 separately. The record does not negotiate or authorize its own decoding.
+
+### Optional metadata sections (December 8)
+
+Text schema evidence is physically optional independently of coverage and
+reconstruction policies. Revision 7 is an opt-in fixed grammar: `schema`,
+`layouts`, `payload` tags on separate LF lines, each followed by the same
+bounded indented frame as earlier revisions. The first two sections may be
+omitted independently, but order is fixed and payload mandatory. Writers
+retain document-selected declarations and layouts. Missing metadata does not
+supply knowledge: exact coverage still requires used class layouts,
+supplementary coverage tolerates omitted layouts, and unknown-class recovery
+remains host-authorized. Present conflicts still go through the existing
+mismatch policy/handler. Inspection does not validate the whole document.
+The reflected configuration selects revision 7 without altering its own
+record schema, the old envelope bytes or the default formats. This is an
+editable framing increment, not yet a final human-oriented class grammar.

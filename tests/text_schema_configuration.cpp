@@ -40,12 +40,13 @@ void revisions() {
         CTextRuntimeSchemaEnvelope::withClassLayouts(),
         CTextRuntimeSchemaEnvelope::withExtendedClassLayouts(),
         CTextRuntimeSchemaEnvelope::withScalarAndBitfieldLayouts(),
-        CTextRuntimeSchemaEnvelope::withSelectedSchema()};
+        CTextRuntimeSchemaEnvelope::withSelectedSchema(),
+        CTextRuntimeSchemaEnvelope::withOptionalSchemaSections()};
     const CSchemaRegistry codecs;
     CFixture root;
     root.m_pNext = &root;
     CTextSchemaConfiguration declaration;
-    for (std::uint32_t revision = 1; revision <= 6; ++revision) {
+    for (std::uint32_t revision = 1; revision <= 7; ++revision) {
         declaration.m_revision = revision;
         const auto prepared = declaration.prepare();
         const auto bytes = graph_bytes(direct[revision - 1], root, codecs);
@@ -140,7 +141,7 @@ void invalid_declarations() {
     declaration.m_version = 2;
     rejects([&] { (void)declaration.prepare(); });
     declaration.m_version = 1;
-    for (std::uint32_t revision : {0u, 7u}) {
+    for (std::uint32_t revision : {0u, 8u}) {
         declaration.m_revision = revision;
         rejects([&] { (void)declaration.prepare(); });
     }

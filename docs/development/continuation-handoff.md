@@ -977,3 +977,18 @@ revisions, invalid enum values and retained supplemental records reject.
 No changes to existing profile schemas, format bytes or defaults. Remaining
 optional metadata framing, partial-schema inference/provenance, other reader
 knowledge events, mixed bit/byte execution and historical qualification remain.
+
+### Tagged optional Text metadata
+
+`CTextRuntimeSchemaEnvelope::withOptionalSchemaSections()` selects revision 7,
+using revision 6 document-selected runtime declarations and layout evidence.
+After mode magic: optional `schema\n` frame, optional `layouts\n` frame,
+mandatory `payload\n` frame. Each uses existing indented framing. Writer
+emits both metadata sections; reader may omit either, with unchanged exact
+or supplementary coverage, eager/on-demand declaration and mismatch policies.
+Strict required knowledge remains strict; no mode escalation. Inspection
+returns empty metadata for omission, leaves next tag unconsumed; full read
+rejects duplicate/reordered/unknown/truncated tags. `CTextSchemaConfiguration`
+record version 1 selects revision 7. Earlier physical bytes/defaults unchanged.
+Remaining: editable inner metadata, partial inference/provenance and retention,
+other compatibility events, mixed bit/byte operations and qualification.

@@ -29,11 +29,12 @@ enum class TextRuntimeDeclarationPolicy { EAGER, ON_DEMAND };
  * selected class layouts; revision 4 extends selected semantic evidence.
  * Revision 5 additionally records known Boolean/string defaults, C-string
  * limits/defaults, and bitfield Text spellings. Revision 6 embeds only runtime
- * declarations reached by the document and their ancestors. All revisions permit
- * concatenation.
+ * declarations reached by the document and their ancestors. Revision 7 uses
+ * tagged, independently omittable declaration and layout sections followed by
+ * a mandatory payload. All revisions permit concatenation.
  */
 class CTextRuntimeSchemaEnvelope {
-    enum class Revision { COUNTED, INDENTED, CLASS_LAYOUTS, EXTENDED_LAYOUTS, SCALAR_AND_BITFIELD, SELECTED_SCHEMA };
+    enum class Revision { COUNTED, INDENTED, CLASS_LAYOUTS, EXTENDED_LAYOUTS, SCALAR_AND_BITFIELD, SELECTED_SCHEMA, OPTIONAL_SCHEMA };
     enum class Mode { TREE, GRAPH, FOREST, DIRECT_OBJECT };
     Revision m_revision = Revision::COUNTED;
     TextClassLayoutPolicy m_layoutPolicy = TextClassLayoutPolicy::EXACT;
@@ -61,21 +62,25 @@ class CTextRuntimeSchemaEnvelope {
     }
 
     bool selectedSchema() const noexcept {
-        return m_revision == Revision::SELECTED_SCHEMA;
+        return m_revision == Revision::SELECTED_SCHEMA || taggedSections();
+    }
+
+    bool taggedSections() const noexcept {
+        return m_revision == Revision::OPTIONAL_SCHEMA;
     }
 
     std::string_view magic(Mode mode) const noexcept {
         // Explicit header for each mode/revision; a reader never selects a
         // revision from the incoming bytes.
-        constexpr std::string_view headers[4][6] = {
+        constexpr std::string_view headers[4][7] = {
             {"LO6T-RUNTIME-1\n", "LO6T-RUNTIME-2\n", "LO6T-RUNTIME-3\n", "LO6T-RUNTIME-4\n",
-             "LO6T-RUNTIME-5\n", "LO6T-RUNTIME-6\n"},
+             "LO6T-RUNTIME-5\n", "LO6T-RUNTIME-6\n", "LO6T-RUNTIME-7\n"},
             {"LO6T-RUNTIME-GRAPH-1\n", "LO6T-RUNTIME-GRAPH-2\n", "LO6T-RUNTIME-GRAPH-3\n",
-             "LO6T-RUNTIME-GRAPH-4\n", "LO6T-RUNTIME-GRAPH-5\n", "LO6T-RUNTIME-GRAPH-6\n"},
+             "LO6T-RUNTIME-GRAPH-4\n", "LO6T-RUNTIME-GRAPH-5\n", "LO6T-RUNTIME-GRAPH-6\n", "LO6T-RUNTIME-GRAPH-7\n"},
             {"LO6T-RUNTIME-FOREST-1\n", "LO6T-RUNTIME-FOREST-2\n", "LO6T-RUNTIME-FOREST-3\n",
-             "LO6T-RUNTIME-FOREST-4\n", "LO6T-RUNTIME-FOREST-5\n", "LO6T-RUNTIME-FOREST-6\n"},
+             "LO6T-RUNTIME-FOREST-4\n", "LO6T-RUNTIME-FOREST-5\n", "LO6T-RUNTIME-FOREST-6\n", "LO6T-RUNTIME-FOREST-7\n"},
             {"LO6T-RUNTIME-OBJECT-1\n", "LO6T-RUNTIME-OBJECT-2\n", "LO6T-RUNTIME-OBJECT-3\n",
-             "LO6T-RUNTIME-OBJECT-4\n", "LO6T-RUNTIME-OBJECT-5\n", "LO6T-RUNTIME-OBJECT-6\n"}};
+             "LO6T-RUNTIME-OBJECT-4\n", "LO6T-RUNTIME-OBJECT-5\n", "LO6T-RUNTIME-OBJECT-6\n", "LO6T-RUNTIME-OBJECT-7\n"}};
         return headers[static_cast<std::size_t>(mode)][static_cast<std::size_t>(m_revision)];
     }
 
@@ -83,6 +88,19 @@ class CTextRuntimeSchemaEnvelope {
         for (char expected : magic(mode))
             if (detail::get(in) != expected)
                 throw CError("invalid Text runtime schema envelope header");
+    }
+    static void requireTag(std::istream& in, std::string_view tag) {
+        for (char expected : tag)
+            if (detail::get(in) != expected)
+                throw CError("invalid Text runtime schema section tag");
+    }
+    // Section tags have distinct initial characters. Look ahead by one byte
+    // without seeking or consuming the next section when metadata is absent.
+    static bool optionalTag(std::istream& in, std::string_view tag) {
+        if (in.rdbuf()->sgetc() != tag.front())
+            return false;
+        requireTag(in, tag);
+        return true;
     }
     void writePart(std::ostream& out, const CContext& c, std::string_view bytes) const {
         if (indented()) {
@@ -153,13 +171,19 @@ class CTextRuntimeSchemaEnvelope {
             declaration = encode_declaration();
         auto document = stream_detail::stage_payload(options, [&](std::ostream& staged) {
             detail::literal(staged, magic(mode));
+            if (taggedSections())
+                detail::literal(staged, "schema\n");
             writePart(staged, options, declaration);
             if (!indented())
                 detail::put(staged, '\n');
             if (classLayouts()) {
+                if (taggedSections())
+                    detail::literal(staged, "layouts\n");
                 const CStoredClassDictionaryCodec codec(decimal_index(), quoted_string());
                 writePart(staged, options, codec.encode(layouts.entries(), options));
             }
+            if (taggedSections())
+                detail::literal(staged, "payload\n");
             writePart(staged, options, body);
         });
         detail::literal(out, document);
@@ -170,6 +194,8 @@ class CTextRuntimeSchemaEnvelope {
         detail::CLimitedInput limited(in.rdbuf(), c.m_maxGraphBytes);
         std::istream bounded(&limited);
         header(bounded, mode);
+        if (taggedSections() && !optionalTag(bounded, "schema\n"))
+            return {};
         auto result = schemaPart(bounded, c);
         if (!indented() && detail::get(bounded) != '\n')
             throw CError("invalid Text runtime schema separator");
@@ -204,6 +230,8 @@ class CTextRuntimeSchemaEnvelope {
             auto declaration = inspect(bounded, active, mode);
             auto layouts = classLayouts() ? readClassLayouts(bounded, active)
                                           : memory::Vector<CBinaryClassLayout>{};
+            if (taggedSections())
+                requireTag(bounded, "payload\n");
             auto bytes = readPart(bounded, active);
             std::optional<detail::CTextRuntimeDeclarations> pending;
             if (!declaration.m_classes.empty()) {
@@ -293,13 +321,20 @@ public:
     static CTextRuntimeSchemaEnvelope withSelectedSchema() {
         return CTextRuntimeSchemaEnvelope(Revision::SELECTED_SCHEMA);
     }
+    /// Select revision 7: tagged optional schema/layout sections in fixed order
+    /// before the mandatory payload. Writers still include both metadata sections.
+    /// Missing layout entries are accepted only under supplementary coverage
+    /// (or when no corresponding class is needed); no decoding knowledge is assumed.
+    static CTextRuntimeSchemaEnvelope withOptionalSchemaSections() {
+        return CTextRuntimeSchemaEnvelope(Revision::OPTIONAL_SCHEMA);
+    }
     /** Return a copy with explicitly selected class layout coverage. Revisions
-     * 3--6 share their existing physical bytes. Supplementary coverage allows
+     * 3--7 retain their selected physical framing. Supplementary coverage allows
      * missing/unused layout entries but rejects conflicts for selected known
      * classes unless a separate mismatch policy resolves them. Unknown named
      * classes may be recovered only under the host's
      * existing policy; their native bases, not placeholders, supply evidence.
-     * The framed inventory and portable declaration section still exist.
+     * Revisions 3--6 require the framed metadata sections; revision 7 permits omission.
      */
     CTextRuntimeSchemaEnvelope withClassLayoutPolicy(TextClassLayoutPolicy policy) const {
         if (!classLayouts() || (policy != TextClassLayoutPolicy::EXACT &&
@@ -367,6 +402,8 @@ public:
             throw CError("Text class layout section not selected or invalid input");
         detail::CLimitedInput limited(in.rdbuf(), c.m_maxGraphBytes);
         std::istream bounded(&limited);
+        if (taggedSections() && !optionalTag(bounded, "layouts\n"))
+            return {};
         auto bytes = readPart(bounded, c);
         return CStoredClassDictionaryCodec(decimal_index(), quoted_string()).decode(bytes, c);
     }
