@@ -1274,7 +1274,7 @@ This is the boundary audit for the configurable-serialization milestone:
 | Operation | Current configurable seam / outstanding work |
 | --- | --- |
 | Ordinary strings and non-Boolean integers | Shared `CStreamValueConfiguration`; named profile bindings now select their components. |
-| Boolean and IEEE floating-point values | Optional independent `floating.bits` slot encodes IEEE binary32/binary64 bit patterns through an unsigned codec; absent binding uses the native grammar. Boolean values still use the native grammar; additional floating representations and configurable byte/text Boolean codecs remain outstanding. |
+| Boolean and IEEE floating-point values | Optional independent `floating.bits` slot encodes IEEE binary32/binary64 bit patterns through an unsigned codec; absent binding uses the native grammar. The optional `boolean` slot independently selects a Boolean component; additional floating representations remain outstanding. |
 | Class, schema, enum and resource names | Binary supports distinct string-role bindings where the document/session calls them. Text field names and inline discovery still use the lexical grammar; Wire structural names do not have an independent role override. |
 | Structural fields and collections | Binary field payload/collection components are selectable; Text field-name tokens and object grammar are still coordinated with discovery and opaque replay. Arbitrary positional class-dependent layout and byte-extent/implicit-length collection strategies are not general components yet. |
 | Graph envelope and identities | Existing streamed/staged graph table components can be selected; inline Text graph discovery remains grammar-specific. Reference encoding/identity selection still belongs to the executable Binary configuration/context. |
@@ -2525,3 +2525,27 @@ representations preserve signed zero, subnormals and raw nonfinite bit
 patterns at the primitive layer; semantic type validation remains the
 caller's responsibility. No reflected property or document operation yet
 selects this bit-cursor codec automatically.
+
+### Independent Boolean representations
+
+`<lo6rs/stream/booleans.hpp>` supplies `CStreamBooleanCodec` and
+`integer_boolean(codec, bytes, false_bits, true_bits)`. The latter maps false
+and true to distinct unsigned integer patterns at semantic widths of 1, 2, 4
+or 8 bytes. The child component determines the physical representation and
+framing, including text tokens, fixed width, or variable width. A nonzero
+false pattern is valid: no other pattern is implicitly interpreted as true.
+Duplicate patterns, out-of-range patterns and missing child codecs reject;
+physical narrowing is checked by the child codec. Invalid or truncated
+input fails rather than coercing to a Boolean.
+
+Use `CStreamValueConfiguration::m_pBooleans` for a direct configuration or a
+profile-local `CPhysicalBooleanDefinition` with properties `integer`, `bytes`,
+`falseBits` and `trueBits`, bound to the `boolean` slot. Preparation resolves
+the integer dependency through the typed registry, snapshots the parameters,
+and checks representation and boundary compatibility. Text cannot select a
+binary-only component and consecutive Binary values cannot use unframed
+separator-dependent decimal tokens. Custom Binary revision requirements still
+apply. Configured Text with a custom Boolean binding cannot replay opaque
+native Text values. Null binding leaves native defaults unchanged. Ordinary
+integer and floating-point representations are independent. This is a
+byte-stream value component, not shared bit-level property execution.

@@ -51,6 +51,13 @@ public:
     virtual std::optional<std::uint64_t> readFloatingBits(std::istream&, unsigned) const {
         return std::nullopt;
     }
+    /// Optional Boolean binding; absent hooks leave the stream untouched.
+    virtual bool writeBoolean(std::ostream&, bool) const {
+        return false;
+    }
+    virtual std::optional<bool> readBoolean(std::istream&) const {
+        return std::nullopt;
+    }
     virtual void writeString(std::ostream&, std::string_view, const CContext&,
                              StreamStringRole = StreamStringRole::VALUE) const = 0;
     virtual std::string readString(std::istream&, const CContext&,

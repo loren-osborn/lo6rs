@@ -16,7 +16,8 @@ specified, not a production-ready or externally qualified release.
 | Native object persistence | Established: direct object, tree, forest and graph, identity, cycles, transactional reconstruction; Text/Binary/static Wire | Broader configurations, actual legacy assets, full regression on final candidate |
 | Semantic reflection | Established: read-only live class/property/type descriptors, semantic constraints, runtime classes and portable schema records | Complete portable semantic vocabulary, attributes/custom descriptors, durable context definitions |
 | Physical representation | Substantial: independent integer, string, Unicode, index, framing, Base64, graph and structural policy components; reflected typed registry and immutable preparation | Remaining scalar/compound families, arbitrary property-level selections, nested plan binding, complete grammar composition |
-| Floating point | Exact IEEE binary32/64 patterns in the prepared byte-stream value layer and memory/stream bit cursors | Approximate formats with explicit rounding/fidelity; separate byte/text Boolean representations; actual shared bit-cursor property bindings |
+| Floating point | Exact IEEE binary32/64 patterns in the prepared byte-stream value layer and memory/stream bit cursors | Approximate formats with explicit rounding/fidelity; actual shared bit-cursor property bindings |
+| Boolean representation | Independent checked integer-pattern byte/text component and reflected definition; fixed bit patterns also implemented | Actual shared cursor property bindings; other encodings only as needed |
 | Mixed bit/byte execution | Working primitives: bounded memory/sequential cursors, unsigned/signed/Boolean/floating encodings, aligned byte bridges, bit-length framing | Prepared native reflected field execution using one shared cursor, layout/extent validation and transactional object reads |
 | Text schema | Opt-in revision 7; document-selected layouts/declarations, optional sections, configurable writer emission and reader coverage, all four modes, reflected configuration V2 | Partial-schema inference, preserving unresolved historical declarations, general provider integration and candidate qualification |
 | Binary schema and dictionaries | Sectioned self-describing revision-5 candidate; embedded/external class and string dictionaries; ordered/indexed mappings and independent digest evidence | Complete semantic evidence, contextual compatibility callbacks, qualification and explicit default decision |
@@ -30,8 +31,8 @@ specified, not a production-ready or externally qualified release.
 The most consequential outstanding work is integration, not the number of
 individual codecs. The library has reusable physical and semantic building
 blocks, but no single prepared general-purpose document execution model yet
-composes every one of them. The two latest commits advance exact float
-configuration and bit transport without claiming that final integration.
+composes every one of them. The recent numeric commits advance exact float and Boolean configuration
+and bit transport without claiming that final integration.
 
 ## Wider LO6RS and release readiness
 
@@ -48,8 +49,7 @@ configuration and bit transport without claiming that final integration.
 ## Suggested dependency order from here
 
 1. Finish shared bit/byte reflected execution on a bounded real class fixture;
-   configurable Boolean byte/text representations and remaining reflected
-   scalar/compound bindings. Avoid changing default formats.
+   remaining practical reflected scalar/compound bindings. Avoid changing default formats.
 2. Unify prepared physical and schema/knowledge policy configuration, preserve
    partial historical evidence and extend compatibility events transactionally.
 3. Qualify standalone selected-schema Text and Binary candidates: complete
@@ -78,3 +78,17 @@ in test-first compilation. Independent header probes passed. Fresh pinned
 clang-format 23.1.1 and Doxygen 1.18.0, all other current regression targets,
 optional SDKs and external CI were not run. See the detailed verification
 history for scope.
+
+## Follow-up: naming policy, GCC repair and Boolean representation
+
+The latest supplied GCC log archive confirms the already repaired event
+fixture diagnostic (commit `07d14d36`). The three GCC configurations in
+that archive failed; the other logged compiler jobs passed at `3e2b4de`.
+The local GCC event test passed after the repair; full matrix qualification
+remains outstanding. The style policy no longer mandates type markers;
+first naming tranche `780174ec` is syntax-checked and focused-tested, but
+not a complete review of every candidate. The independent Boolean binding
+and reflected component have passed the strict Clang numeric and profile
+suites. The immediate next implementation milestone is a bounded mixed-bit
+reflected property plan with real reconstruction and transactional failure
+checks, not a new default format. See verification history for exact scope.

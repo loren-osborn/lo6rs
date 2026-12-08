@@ -302,6 +302,60 @@ void fixed_bytes() {
     std::istringstream framed_input(framed.str());
     check(framed_ptr->read(framed_input, {4, UNSIGNED}) == 0x123456, "framed read");
 }
+void boolean_patterns() {
+    auto configuration = CStreamValueConfiguration::wire();
+    configuration.m_pBooleans = integer_boolean(fixed_width_integer(2, BE), 2, 0x1234, 0xabcd);
+    const CCompiledStreamValues values(configuration, StreamDocumentKind::BINARY,
+                                       StreamPoolAvailability::ABSENT);
+    const CStreamValueSession session(values);
+    CContext context;
+    context.m_pStreamValues = &session;
+    std::ostringstream out;
+    CCodec<bool, CWire>::write(out, false, context);
+    CCodec<bool, CWire>::write(out, true, context);
+    CCodec<int, CWire>::write(out, -1, context);
+    check(out.str() == std::string("\x12\x34\xab\xcd\x01", 5), "Boolean golden bytes");
+    std::istringstream in(out.str() + "!");
+    check(!CCodec<bool, CWire>::read(in, context) && CCodec<bool, CWire>::read(in, context) &&
+              CCodec<int, CWire>::read(in, context) == -1 && in.get() == '!',
+          "Boolean patterns or ordinary integer changed");
+    std::istringstream invalid(std::string("\x00\x00!", 3));
+    rejects([&] { (void)CCodec<bool, CWire>::read(invalid, context); }, "unknown Boolean pattern");
+    check(invalid.get() == '!', "Boolean rejection crossed boundary");
+    std::istringstream truncated("\x12");
+    rejects([&] { (void)CCodec<bool, CWire>::read(truncated, context); }, "truncated Boolean");
+    rejects([] { (void)integer_boolean(nullptr, 1, 0, 1); }, "missing Boolean integer");
+    rejects([] { (void)integer_boolean(decimal_integer(), 1, 5, 5); }, "duplicate Boolean patterns");
+    rejects([] { (void)integer_boolean(decimal_integer(), 1, 256, 0); }, "Boolean overflow");
+    rejects([] { (void)integer_boolean(decimal_integer(), 3, 0, 1); }, "invalid Boolean width");
+    configuration.m_pBooleans = integer_boolean(decimal_integer(), 1, 7, 9);
+    rejects([&] { (void)CCompiledStreamValues(configuration, StreamDocumentKind::BINARY,
+                                              StreamPoolAvailability::ABSENT); },
+            "unseparated Boolean token in Binary");
+    configuration = CStreamValueConfiguration::text();
+    configuration.m_pBooleans = integer_boolean(decimal_integer(), 1, 7, 9);
+    const CCompiledStreamValues text(configuration, StreamDocumentKind::TEXT,
+                                    StreamPoolAvailability::ABSENT);
+    const CStreamValueSession text_session(text);
+    context.m_pStreamValues = &text_session;
+    std::ostringstream text_out;
+    CCodec<bool, CText>::write(text_out, false, context);
+    text_out << ' ';
+    CCodec<bool, CText>::write(text_out, true, context);
+    check(text_out.str() == "7 9", "decimal Boolean spelling");
+    std::istringstream text_input(text_out.str());
+    check(!CCodec<bool, CText>::read(text_input, context) &&
+              CCodec<bool, CText>::read(text_input, context), "decimal Boolean read");
+    configuration.m_pBooleans.reset();
+    const CCompiledStreamValues native(configuration, StreamDocumentKind::TEXT,
+                                      StreamPoolAvailability::ABSENT);
+    const CStreamValueSession native_session(native);
+    context.m_pStreamValues = &native_session;
+    std::ostringstream native_out, legacy_out;
+    CCodec<bool, CText>::write(native_out, true, context);
+    CCodec<bool, CText>::write(legacy_out, true, {});
+    check(native_out.str() == legacy_out.str(), "native Boolean default changed");
+}
 void floating_bits() {
     auto configuration = CStreamValueConfiguration::wire();
     configuration.m_pFloatingBits = fixed_width_integer(8, BE);
@@ -378,6 +432,7 @@ int main() {
         bit_floating();
         fixed_bytes();
         floating_bits();
+        boolean_patterns();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;

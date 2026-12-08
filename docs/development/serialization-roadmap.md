@@ -148,8 +148,8 @@ historical compatibility. Update this checklist at each bounded checkpoint.
   families; no implicit alignment.
 - [ ] Document-level mixed bit/byte execution and reflected native property
   bindings sharing transport state. No JIT/code generation.
-- [ ] Floating-point representations, byte/text Boolean representations and
-  further variable-length encodings or byte permutations as concrete layouts require.
+- [ ] Additional floating-point representations and further variable-length
+  encodings or byte permutations as concrete layouts require.
 - [ ] Broader/pluggable character encodings, UTF-32 as needed,
   character/bit framing integration and final Unicode Text
   grammar. The initial UTF-8/UTF-16 counted string components are complete.
@@ -349,9 +349,14 @@ See [verification history](../verification-history.md) for tested scope and
   binary32/binary64 encodings, reflected preparation and ordinary reflected
   graph reconstruction. Native floating paths and integer bindings unchanged.
 - [ ] General floating-point component families (e.g. explicit conversions,
-  precision/rounding and approximate representations) and independent Boolean
-  byte/text bindings. Shared bit-cursor execution remains outstanding.
+  precision/rounding and approximate representations). Shared bit-cursor
+  execution remains outstanding.
 - [x] Exact IEEE floating codecs for both bit cursor families, independent
   significance and packing, fixed 32/64-bit extent and skipping, no implicit
   alignment; mixed floating/bit/aligned-byte sequence tests. This does not
   close the document-level shared-cursor integration item above.
+
+- [x] Independent Boolean byte/text value binding, composing approved unsigned
+  integer components with distinct false/true patterns and checked widths.
+  Reflected local definitions, immutable preparation, representation/boundary
+  checks and actual graph round trips. No default change or shared bit cursor.

@@ -44,6 +44,20 @@ LO6RS_PROPERTY_NAMED(m_integer, "integer", "Integer", integer_type<int>());
 LO6RS_PROPERTY_NAMED(m_pNext, "next", "Next", object_pointer_type<CFloatingProfileFixture>());
 LO6RS_END_CLASS()
 
+struct CBooleanProfileFixture : CObject {
+    bool m_enabled = true;
+    bool m_finished = false;
+    int m_integer = -17;
+    CBooleanProfileFixture* m_pNext = nullptr;
+    LO6RS_DECLARE_CLASS(CBooleanProfileFixture, CObject);
+};
+LO6RS_BEGIN_CLASS(CBooleanProfileFixture, "Boolean Profile Fixture")
+LO6RS_PROPERTY_NAMED(m_enabled, "enabled", "Enabled", boolean_type());
+LO6RS_PROPERTY_NAMED(m_finished, "finished", "Finished", boolean_type());
+LO6RS_PROPERTY_NAMED(m_integer, "integer", "Integer", integer_type<int>());
+LO6RS_PROPERTY_NAMED(m_pNext, "next", "Next", object_pointer_type<CBooleanProfileFixture>());
+LO6RS_END_CLASS()
+
 std::string graph_bytes(const CCompiledDocumentFormat& format, const CObject& root) {
     std::ostringstream out;
     format.writeGraph(out, root);
@@ -360,6 +374,68 @@ void stream_overrides() {
         return local.compile(customized());
     }();
     check_graph(detached, graph_bytes(detached, a));
+}
+void boolean_profiles() {
+    CPhysicalComponentRegistry registry;
+    CBooleanProfileFixture root;
+    root.m_pNext = &root;
+    CParameterizedPhysicalProfile declaration;
+    auto boolean_ptr = std::make_shared<CPhysicalBooleanDefinition>();
+    boolean_ptr->m_id = "example.boolean";
+    boolean_ptr->m_integer = "lo6rs.integer.zigzag.v1";
+    boolean_ptr->m_bytes = 1;
+    boolean_ptr->m_falseBits = 7;
+    boolean_ptr->m_trueBits = 9;
+    declaration.m_definitions = {boolean_ptr};
+    declaration.m_profile.m_bindings = {{"boolean", boolean_ptr->m_id}};
+    declaration.m_profile.m_base = "lo6rs.wire.v1";
+    auto direct = CStreamConfiguration::native(StreamGrammar::WIRE);
+    direct.m_values.m_pBooleans = integer_boolean(zigzag_integer(), 1, 7, 9);
+    const auto prepared = registry.compile(declaration);
+    const auto bytes = graph_bytes(prepared, root);
+    check(bytes == graph_bytes(CCompiledDocumentFormat({direct}), root) &&
+              bytes != graph_bytes(default_stream_wire(), root), "Boolean binding not applied");
+    auto verify = [&](const CCompiledDocumentFormat& plan, const std::string& data) {
+        std::istringstream input(data);
+        auto graph = plan.readGraphStrict(input);
+        const auto& result = dynamic_cast<const CBooleanProfileFixture&>(graph.root());
+        check(result.m_enabled && !result.m_finished && result.m_integer == root.m_integer &&
+                  result.m_pNext == &result, "Boolean graph round trip");
+    };
+    verify(prepared, bytes);
+    for (const auto* bootstrap_ptr :
+         {&default_stream_text(), &default_stream_binary(), &default_stream_wire()}) {
+        const auto encoded = graph_bytes(*bootstrap_ptr, declaration);
+        std::istringstream input(encoded);
+        const auto restored = bootstrap_ptr->readGraphStrict(input);
+        const auto plan = registry.compile(
+            dynamic_cast<const CParameterizedPhysicalProfile&>(restored.root()));
+        check(graph_bytes(plan, root) == bytes, "Boolean profile bootstrap changed bytes");
+        verify(plan, bytes);
+    }
+    boolean_ptr->m_trueBits = 11;
+    check(graph_bytes(prepared, root) == bytes, "Boolean prepared plan changed");
+    declaration.m_profile.m_base = "lo6rs.binary.v1";
+    rejects([&] { registry.compile(declaration); });
+    declaration.m_profile.m_binaryRevision = 2;
+    const auto binary = registry.compile(declaration);
+    verify(binary, graph_bytes(binary, root));
+    boolean_ptr->m_integer = "lo6rs.integer.decimal.v1";
+    rejects([&] { registry.compile(declaration); });
+    declaration.m_profile.m_binaryRevision = 0;
+    declaration.m_profile.m_base = "lo6rs.text.v1";
+    const auto text = registry.compile(declaration);
+    verify(text, graph_bytes(text, root));
+    boolean_ptr->m_integer = "lo6rs.integer.fixed-le.v1";
+    rejects([&] { registry.compile(declaration); });
+    boolean_ptr->m_integer = "lo6rs.string.length32.v1";
+    rejects([&] { registry.compile(declaration); });
+    boolean_ptr->m_integer = "lo6rs.integer.decimal.v1";
+    boolean_ptr->m_trueBits = boolean_ptr->m_falseBits;
+    rejects([&] { registry.compile(declaration); });
+    declaration.m_profile.m_bindings = {{"boolean", "lo6rs.integer.decimal.v1"}};
+    boolean_ptr->m_trueBits = 9;
+    rejects([&] { registry.compile(declaration); });
 }
 void floating_profiles() {
     CPhysicalComponentRegistry registry;
@@ -1406,6 +1482,7 @@ int main() try {
     sections();
     stream_overrides();
     floating_profiles();
+    boolean_profiles();
     base64_profiles();
     invalid();
     parameterized_profiles();

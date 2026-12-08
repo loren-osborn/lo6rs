@@ -22,6 +22,10 @@ template <class T, class F>
              (std::floating_point<T> && (sizeof(T) == 4 || sizeof(T) == 8)))
 struct CCodec<T, F> {
     static void write(std::ostream& s, const T& v, const CContext& c) {
+        if constexpr (stream_value_format<F> && std::same_as<T, bool>) {
+            if (c.m_pStreamValues && c.m_pStreamValues->writeBoolean(s, v))
+                return;
+        }
         if constexpr (stream_value_format<F> && std::integral<T> && !std::same_as<T, bool>) {
             if (c.m_pStreamValues) {
                 using U = std::make_unsigned_t<T>;
@@ -48,6 +52,13 @@ struct CCodec<T, F> {
         F::template scalarWrite<T>(s, v);
     }
     static T read(std::istream& s, const CContext& c) {
+        if constexpr (stream_value_format<F> && std::same_as<T, bool>) {
+            if (c.m_pStreamValues) {
+                const auto value = c.m_pStreamValues->readBoolean(s);
+                if (value.has_value())
+                    return *value;
+            }
+        }
         if constexpr (stream_value_format<F> && std::integral<T> && !std::same_as<T, bool>) {
             if (c.m_pStreamValues) {
                 using U = std::make_unsigned_t<T>;

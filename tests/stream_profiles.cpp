@@ -238,6 +238,13 @@ static void text_layout_and_recovery() {
     LO6RS_TEST_THROWS(custom.readGraphPermissive<CProfileNode>(unsafe));
     std::stringstream rejected;
     LO6RS_TEST_THROWS(custom.writeGraph(rejected, preserved));
+    text.m_values.m_pStrings = quoted_string();
+    text.m_values.m_pBooleans = integer_boolean(decimal_integer(), 1, 7, 9);
+    CCompiledDocumentFormat custom_boolean(config);
+    std::istringstream unsafe_boolean(bytes);
+    LO6RS_TEST_THROWS(custom_boolean.readGraphPermissive<CProfileNode>(unsafe_boolean));
+    std::stringstream rejected_boolean;
+    LO6RS_TEST_THROWS(custom_boolean.writeGraph(rejected_boolean, preserved));
     text.m_pCollections = marked_collection('[', '+', ']');
     LO6RS_TEST_THROWS(CCompiledDocumentFormat(config));
 }

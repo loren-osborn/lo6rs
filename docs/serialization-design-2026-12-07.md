@@ -867,8 +867,7 @@ new arithmetic conversions. Existing CType validation is still authoritative
 (e.g. bounds and nonfinite values); the codec does not relax it. No implicit
 width reduction or approximate floating format. Non-native Text encoding
 cannot share native opaque provenance. Actual shared bit-cursor execution,
-other floating representations and byte/text Boolean bindings are separate
-outstanding tasks.
+and other floating representations remain separate outstanding tasks.
 
 ### Exact floating values on bit cursors
 
@@ -881,3 +880,15 @@ float/bit/aligned-byte sequences can use one cursor, but the ordinary
 reflected document traversal does not yet share that cursor. This is a
 transport building block, not a new default format or arbitrary precision
 floating encoder.
+
+### Independent Boolean value representation
+
+Boolean byte/text representation is a separate optional prepared component,
+not an ordinary integer binding. The initial `boolean` family composes an
+unsigned integer codec with two distinct checked semantic patterns. Only
+those patterns decode to false/true; all others reject. Child representation
+and framing contracts propagate to preparation. No hidden coercion, native
+default change or change of plan during an operation. A reflected definition
+is ordinary data with a typed dependency and immutable prepared parameters.
+Custom Text encoding cannot claim native opaque provenance. Bit Boolean
+components remain separate until shared cursor execution is integrated.

@@ -1059,8 +1059,7 @@ legacy native codec. Compiler validates representation and boundaries; custom
 Binary revision rules and native semantic validation remain in force. Text
 with a non-native floating binding cannot claim native opaque provenance.
 Prepared plans remain immutable; no default changes. Shared bit/byte document
-execution, configurable Boolean byte/text representations and approximate
-floating representations remain outstanding.
+execution and approximate floating representations remain outstanding.
 
 ### Floating values on bit cursors
 
@@ -1085,3 +1084,27 @@ compilation succeeded without altering flags. No change to CI settings.
 Investigate the actual CI logs when available; no full GCC SDK/Release/coverage
 or external qualification is implied. Resume integration work only after
 addressing confirmed CI failures.
+
+### Confirmed GCC regression, discretionary naming and Boolean configuration
+
+The owner-supplied log archive `logs_129995287885.zip` confirms the earlier
+`07d14d36` event fixture repair addresses the only reported GCC source error.
+No change to flags or long-double representation. All external qualification
+of subsequent commits is pending. The style commit `862f20e1` makes p/b/s
+and `_ptr`/`_bool`/`_str`/`_cstr` designations discretionary; scope/casing and
+explicit marker correctness remain mechanically checked. Use five-character
+base names only as a search heuristic. Prefer `ptr` over `p` outside lambdas
+or tight loops and `cstr` over `cs` when termination is guaranteed. The first
+reviewed naming tranche `780174ec` changes 70 C++ files, removes 518 `p_ptr`
+tokens, clarifies predicates and strings, and leaves macro/SDK cases and the
+remaining candidate review outstanding. Preserve reflected/serialized names.
+
+Independent Boolean byte-stream values can now use `integer_boolean`,
+`CStreamValueConfiguration::m_pBooleans` and the reflected `boolean` slot with
+`CPhysicalBooleanDefinition`. Child integer dependencies, distinct checked
+false/true patterns, representation and boundary validation, native fallback,
+no native opaque provenance for custom Text and immutable prepared parameters.
+This closes the initial Boolean byte/text representation item, not the
+shared bit/byte property execution item. Next prioritize shared cursor
+execution on a bounded real reflected fixture rather than expanding codecs
+without an actual layout requirement.

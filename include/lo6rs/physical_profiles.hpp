@@ -85,6 +85,13 @@ struct CPhysicalFixedIntegerDefinition final : CPhysicalComponentDefinition {
     StreamByteOrder m_order = StreamByteOrder::LITTLE_ENDIAN_ORDER;
     LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalFixedIntegerDefinition, CPhysicalComponentDefinition);
 };
+/// Boolean spelling as two distinct unsigned patterns encoded by a named integer component.
+struct CPhysicalBooleanDefinition final : CPhysicalComponentDefinition {
+    std::string m_integer;
+    std::uint32_t m_bytes = 1;
+    std::uint64_t m_falseBits = 0, m_trueBits = 1;
+    LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalBooleanDefinition, CPhysicalComponentDefinition);
+};
 /// Base64 transformation around a named outer field component.
 struct CPhysicalBase64FieldDefinition final : CPhysicalComponentDefinition {
     std::string m_outer;
@@ -267,6 +274,25 @@ inline const CClassInfo& CPhysicalFixedIntegerDefinition::staticClassInfo() {
             enum_type<StreamByteOrder>(
                 {{StreamByteOrder::LITTLE_ENDIAN_ORDER, {"little", "Little Endian"}},
                  {StreamByteOrder::BIG_ENDIAN_ORDER, {"big", "Big Endian"}}}));
+        lo6rs::detail::register_native_class(*cls_ptr, true);
+        return cls_ptr;
+    }();
+    return *info_ptr;
+}
+inline const CClassInfo& CPhysicalBooleanDefinition::staticClassInfo() {
+    static const auto info_ptr = [] {
+        auto cls_ptr = std::make_unique<CClassInfo>(
+            CName{"lo6rs::serialization::CPhysicalBooleanDefinition", "Boolean Definition"},
+            &CPhysicalComponentDefinition::staticClassInfo());
+        cls_ptr->setFactory<CPhysicalBooleanDefinition>();
+        cls_ptr->addProperty({"integer", "Integer Component"},
+                             &CPhysicalBooleanDefinition::m_integer, string_type());
+        cls_ptr->addProperty({"bytes", "Semantic Bytes"}, &CPhysicalBooleanDefinition::m_bytes,
+                             integer_type<std::uint32_t>());
+        cls_ptr->addProperty({"falseBits", "False Pattern"},
+                             &CPhysicalBooleanDefinition::m_falseBits, integer_type<std::uint64_t>());
+        cls_ptr->addProperty({"trueBits", "True Pattern"},
+                             &CPhysicalBooleanDefinition::m_trueBits, integer_type<std::uint64_t>());
         lo6rs::detail::register_native_class(*cls_ptr, true);
         return cls_ptr;
     }();
@@ -632,6 +658,7 @@ inline const CClassInfo& CPhysicalBinaryLayoutDefinition::staticClassInfo() {
 inline const CClassInfo& CParameterizedPhysicalProfile::staticClassInfo() {
     (void)CPhysicalProfile::staticClassInfo();
     (void)CPhysicalFixedIntegerDefinition::staticClassInfo();
+    (void)CPhysicalBooleanDefinition::staticClassInfo();
     (void)CPhysicalBase64FieldDefinition::staticClassInfo();
     (void)CPhysicalFramedIntegerDefinition::staticClassInfo();
     (void)CPhysicalFixedIndexDefinition::staticClassInfo();
@@ -684,7 +711,7 @@ class CPhysicalComponentRegistry {
         std::shared_ptr<const CExternalStringDictionaryProvider>,
         std::shared_ptr<const CExternalClassDictionaryProvider>,
         std::shared_ptr<const ResourceMappingProvider>, std::shared_ptr<const CTextSyntax>,
-        std::shared_ptr<const CBinaryLayoutPolicy>>;
+        std::shared_ptr<const CBinaryLayoutPolicy>, std::shared_ptr<const CStreamBooleanCodec>>;
     memory::Map<std::string, Component> m_components;
 
 public:
@@ -780,6 +807,8 @@ private:
             values.m_pIntegers = resolve<CStreamIntegerCodec>(binding.m_component);
         } else if (slot == "floating.bits") {
             values.m_pFloatingBits = resolve<CStreamIntegerCodec>(binding.m_component);
+        } else if (slot == "boolean") {
+            values.m_pBooleans = resolve<CStreamBooleanCodec>(binding.m_component);
         } else if (slot == "string") {
             values.m_pStrings = resolve<CStreamStringCodec>(binding.m_component);
         } else {
@@ -809,7 +838,7 @@ private:
         // Make an explicit value configuration only if a value slot is set.
         // A default declaration must retain the original revision-1 plan.
         if (binding.m_slot == "integer" || binding.m_slot == "floating.bits" ||
-            binding.m_slot == "string" ||
+            binding.m_slot == "boolean" || binding.m_slot == "string" ||
             binding.m_slot.starts_with("string.")) {
             if (!config.m_valueComponents) {
                 auto values = binary_detail::value_configuration(config);
@@ -908,6 +937,16 @@ public:
             [](const CPhysicalFixedIntegerDefinition&) { return std::vector<std::string>{}; },
             [](const CPhysicalFixedIntegerDefinition& definition, const CDefinitionDependencies&) {
                 return fixed_width_integer(definition.m_bytes, definition.m_order);
+            });
+        addDefinitionFactory<CPhysicalBooleanDefinition, CStreamBooleanCodec>(
+            [](const CPhysicalBooleanDefinition& definition) {
+                return std::vector<std::string>{definition.m_integer};
+            },
+            [](const CPhysicalBooleanDefinition& definition,
+               const CDefinitionDependencies& available) {
+                return integer_boolean(available.get<CStreamIntegerCodec>(definition.m_integer),
+                                       definition.m_bytes, definition.m_falseBits,
+                                       definition.m_trueBits);
             });
         addDefinitionFactory<CPhysicalBase64FieldDefinition, CStreamFieldCodec>(
             [](const CPhysicalBase64FieldDefinition& definition) {

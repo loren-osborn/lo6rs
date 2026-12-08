@@ -4015,3 +4015,18 @@ suites (ordinary and no-runtime) passed 8/8 on the initial tranche; on the
 final tranche types/events and 34 PMR cases passed 36/36 (0.10 s). Fresh
 pinned formatting/Doxygen and full cross-platform/SDK qualification remain
 outstanding. These results do not replace external CI.
+
+### Independent Boolean byte/text configuration
+
+Missing direct and reflected APIs were demonstrated by test-first Clang
+syntax failures. Strict Clang 17 Debug rebuilt the numeric, stream profile
+and physical profile targets; all three passed (0.10 s). The new Boolean
+header independently compiled with strict warnings; public naming, style
+synchronization, both committed API reference snapshots and diff whitespace
+checks passed. Golden bytes, nonzero false pattern, invalid/truncated input,
+width and duplicate pattern rejection, unchanged ordinary integers and
+native defaults, typed dependency/boundary checks, opaque Text provenance
+rejection, actual cyclic graph round trips in three formats, profile bootstrap
+and immutable preparation are covered. Committed API snapshot checks are
+not fresh Doxygen generation. Shared bit-cursor property execution is still
+outstanding. No new format defaults or compiler flags.

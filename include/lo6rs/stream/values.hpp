@@ -4,6 +4,7 @@
 #pragma once
 #include <lo6rs/stream/strings.hpp>
 #include <lo6rs/stream/integers.hpp>
+#include <lo6rs/stream/booleans.hpp>
 #include <array>
 
 namespace lo6rs::serialization {
@@ -15,6 +16,8 @@ struct CStreamValueConfiguration {
     /// Independent unsigned encoding of the IEEE binary32/binary64 bit pattern.
     /// Null retains the native floating encoding, regardless of integer bindings.
     std::shared_ptr<const CStreamIntegerCodec> m_pFloatingBits{};
+    /// Null selects the native Boolean representation.
+    std::shared_ptr<const CStreamBooleanCodec> m_pBooleans{};
     void bindString(StreamStringRole role, std::shared_ptr<const CStreamStringCodec> codec_ptr) {
         auto i = static_cast<std::size_t>(role);
         if (i >= m_roles.size())
@@ -38,13 +41,15 @@ class CCompiledStreamValues {
     std::array<std::shared_ptr<const CStreamStringCodec>, 5> m_strings;
     std::shared_ptr<const CStreamIntegerCodec> m_pIntegers;
     std::shared_ptr<const CStreamIntegerCodec> m_pFloatingBits;
+    std::shared_ptr<const CStreamBooleanCodec> m_pBooleans;
     bool m_bNeedsPool = false;
     std::array<memory::Vector<std::string>, 5> m_dependencies;
 
 public:
     CCompiledStreamValues(const CStreamValueConfiguration& c, StreamDocumentKind kind,
                           StreamPoolAvailability pool_available)
-        : m_pIntegers(c.m_pIntegers), m_pFloatingBits(c.m_pFloatingBits) {
+        : m_pIntegers(c.m_pIntegers), m_pFloatingBits(c.m_pFloatingBits),
+          m_pBooleans(c.m_pBooleans) {
         if (kind != StreamDocumentKind::TEXT && kind != StreamDocumentKind::BINARY)
             throw CError("invalid stream document kind");
         if (!m_pIntegers || !c.m_pStrings)
@@ -57,6 +62,10 @@ public:
         if (m_pFloatingBits) {
             require_stream_representation(m_pFloatingBits->representation(), kind);
             require_stream_boundary(m_pFloatingBits->boundaryContract(), boundary_context);
+        }
+        if (m_pBooleans) {
+            require_stream_representation(m_pBooleans->representation(), kind);
+            require_stream_boundary(m_pBooleans->boundaryContract(), boundary_context);
         }
         for (std::size_t i = 0; i < m_strings.size(); ++i) {
             m_strings[i] = c.m_roles[i] ? c.m_roles[i] : c.m_pStrings;
@@ -94,6 +103,10 @@ public:
     /// Null when the grammar's native floating encoding is selected.
     const CStreamIntegerCodec* floatingBits() const noexcept {
         return m_pFloatingBits.get();
+    }
+    /// Null when the native Boolean encoding is selected.
+    const CStreamBooleanCodec* boolean() const noexcept {
+        return m_pBooleans.get();
     }
     bool needsPool() const noexcept {
         return m_bNeedsPool;
@@ -167,6 +180,24 @@ public:
         if (bits > stream_detail::integer_max(shape) || !in)
             throw CError("invalid stream floating bits");
         return bits;
+    }
+    bool writeBoolean(std::ostream& out, bool value) const override {
+        const auto* codec_ptr = m_values.boolean();
+        if (!codec_ptr)
+            return false;
+        codec_ptr->write(out, value);
+        if (!out)
+            throw CError("stream Boolean write failed");
+        return true;
+    }
+    std::optional<bool> readBoolean(std::istream& in) const override {
+        const auto* codec_ptr = m_values.boolean();
+        if (!codec_ptr)
+            return std::nullopt;
+        const bool value = codec_ptr->read(in);
+        if (!in)
+            throw CError("stream Boolean read failed");
+        return value;
     }
     void writeString(std::ostream& out, std::string_view value, const CContext& c,
                      StreamStringRole role = StreamStringRole::VALUE) const override {
