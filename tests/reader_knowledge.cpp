@@ -115,7 +115,9 @@ void invalid_contracts() {
     rejects([] {
         (void)CKnowledgePlan({{"x", {}, {}, {{static_cast<KnowledgeKind>(-1), "x"}}, {}, false}});
     });
-    rejects([] { (void)CKnowledgePlan({{"x", {}, {}, {}, {{KnowledgeKind::FORMAT_RULES, ""}}, false}}); });
+    rejects([] {
+        (void)CKnowledgePlan({{"x", {}, {}, {}, {{KnowledgeKind::FORMAT_RULES, ""}}, false}});
+    });
 }
 } // namespace
 int main() {

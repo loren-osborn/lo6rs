@@ -33,9 +33,9 @@ static void registration() {
     for (auto mode : {DefaultSerializationTypes::TEXT, DefaultSerializationTypes::BINARY,
                       DefaultSerializationTypes::WIRE}) {
         const auto plan_ptr = registry.lookup(mode);
-        const auto& expected = mode == DefaultSerializationTypes::TEXT ? default_stream_text()
+        const auto& expected = mode == DefaultSerializationTypes::TEXT     ? default_stream_text()
                                : mode == DefaultSerializationTypes::BINARY ? default_stream_binary()
-                                                                          : default_stream_wire();
+                                                                           : default_stream_wire();
         const auto bytes = plan_ptr->encodeObject(object);
         LO6RS_TEST_CHECK(bytes == expected.encodeObject(object));
         CModeFixture restored;
@@ -48,8 +48,8 @@ static void registration() {
     LO6RS_TEST_THROWS(registry.replaceMode(SAVE_GAME, CDocumentConfiguration::wire()));
     registry.registerMode(SAVE_GAME, CDocumentConfiguration::packed());
     LO6RS_TEST_THROWS(registry.registerMode(COLLISION, CDocumentConfiguration::wire()));
-    LO6RS_TEST_THROWS(registry.registerMode(DefaultSerializationTypes::TEXT,
-                                            CDocumentConfiguration::wire()));
+    LO6RS_TEST_THROWS(
+        registry.registerMode(DefaultSerializationTypes::TEXT, CDocumentConfiguration::wire()));
     const auto old_ptr = registry.lookup(SAVE_GAME);
     auto invalid = CStreamConfiguration::native(StreamGrammar::WIRE);
     invalid.m_grammar = static_cast<StreamGrammar>(99);
@@ -59,8 +59,9 @@ static void registration() {
     LO6RS_TEST_CHECK(registry.lookup(SAVE_GAME) == old_ptr);
     registry.replaceMode(SAVE_GAME, CDocumentConfiguration::text());
     LO6RS_TEST_CHECK(registry.lookup(SAVE_GAME) != old_ptr);
-    LO6RS_TEST_CHECK(old_ptr->encodeObject(object) ==
-                     CCompiledDocumentFormat(CDocumentConfiguration::packed()).encodeObject(object));
+    LO6RS_TEST_CHECK(
+        old_ptr->encodeObject(object) ==
+        CCompiledDocumentFormat(CDocumentConfiguration::packed()).encodeObject(object));
     CSerializationRegistry independent;
     LO6RS_TEST_THROWS(independent.lookup(SAVE_GAME));
     registry.replaceMode(DefaultSerializationTypes::TEXT, CDocumentConfiguration::wire());

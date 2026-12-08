@@ -163,7 +163,7 @@ template <class T>
 const CClassInfo &(*) lo6rs::detail::g_pDescriptorClass()() = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:25`](../../include/lo6rs/reflection/object_base.hpp#L25)
+Source: [`include/lo6rs/reflection/object_base.hpp:31`](../../include/lo6rs/reflection/object_base.hpp#L31)
 
 <a name="namespacelo6rs_1_1detail_1a422c53b3b0f47110c3eb2cdee4056be6"></a>
 
@@ -498,7 +498,7 @@ template <class T>
 const CClassInfo & lo6rs::detail::descriptor_class()
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:26`](../../include/lo6rs/reflection/object_base.hpp#L26)
+Source: [`include/lo6rs/reflection/object_base.hpp:32`](../../include/lo6rs/reflection/object_base.hpp#L32)
 
 <a name="namespacelo6rs_1_1detail_1a6c92dc2531b83797b01013a29f453f26"></a>
 

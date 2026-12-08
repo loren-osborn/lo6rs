@@ -83,7 +83,8 @@ template <class F> static void check_reference_services() {
     LO6RS_TEST_CHECK(discoveries == 1 && discovered.str() == token("17").str());
     auto restored_ptr = Codec::read(discovered, context);
     LO6RS_TEST_CHECK(restored_ptr == target_ptr && resolutions == 1 &&
-                     !restored_ptr.owner_before(target_ptr) && !target_ptr.owner_before(restored_ptr));
+                     !restored_ptr.owner_before(target_ptr) &&
+                     !target_ptr.owner_before(restored_ptr));
     for (const auto* id : {"18", "19", "20"}) {
         auto input = token(id);
         rejects_reference([&] { (void)Codec::read(input, context); });

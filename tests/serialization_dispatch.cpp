@@ -20,9 +20,9 @@ enum AppModes : unsigned int { ASSET = 17, COMPACT = 18 };
 struct CDispatchBase : CObject {
     int m_value = 42;
     LO6RS_DECLARE_CLASS(CDispatchBase, CObject);
-    CSerializationRegistry::Plan selectSerialization(
-        unsigned int mode, const CSerializationRegistry& registry,
-        CSerializationRegistry::Plan plan_ptr) const override {
+    CSerializationRegistry::Plan
+    selectSerialization(unsigned int mode, const CSerializationRegistry& registry,
+                        CSerializationRegistry::Plan plan_ptr) const override {
         if (mode == DefaultSerializationTypes::TEXT)
             return {};
         if (mode == ASSET)
@@ -40,13 +40,14 @@ LO6RS_BEGIN_CLASS_NAMED(CDispatchChild, "DispatchChild", "DispatchChild")
 LO6RS_END_CLASS()
 struct CDispatchGrandchild : CDispatchChild {
     LO6RS_DECLARE_CLASS(CDispatchGrandchild, CDispatchChild);
-    CSerializationRegistry::Plan selectSerialization(
-        unsigned int mode, const CSerializationRegistry& registry,
-        CSerializationRegistry::Plan plan_ptr) const override {
+    CSerializationRegistry::Plan
+    selectSerialization(unsigned int mode, const CSerializationRegistry& registry,
+                        CSerializationRegistry::Plan plan_ptr) const override {
         if (mode == DefaultSerializationTypes::TEXT)
             return plan_ptr;
         if (mode == ASSET)
-            return std::make_shared<const CCompiledDocumentFormat>(CDocumentConfiguration::packed());
+            return std::make_shared<const CCompiledDocumentFormat>(
+                CDocumentConfiguration::packed());
         return CDispatchChild::selectSerialization(mode, registry, std::move(plan_ptr));
     }
 };
@@ -106,8 +107,9 @@ static void dispatch() {
     CDispatchGrandchild grandchild, grandchild_target;
     LO6RS_TEST_CHECK(grandchild.serialize(DefaultSerializationTypes::TEXT, registry) ==
                      default_stream_text().encodeObject(grandchild));
-    LO6RS_TEST_CHECK(grandchild.serialize(ASSET, registry) ==
-                     CCompiledDocumentFormat(CDocumentConfiguration::packed()).encodeObject(grandchild));
+    LO6RS_TEST_CHECK(
+        grandchild.serialize(ASSET, registry) ==
+        CCompiledDocumentFormat(CDocumentConfiguration::packed()).encodeObject(grandchild));
     roundtrip(grandchild, grandchild_target, ASSET, registry);
     CSerializationRegistry missing;
     missing.registerMode(ASSET, CDocumentConfiguration::text());

@@ -15,4 +15,5 @@ Native object identity, lifetime, and retained dynamic/opaque state.
 - Class: [`lo6rs::detail::CDynamicStorage`](classlo6rs_1_1detail_1_1_c_dynamic_storage.md)
 - Class: [`lo6rs::CObject`](classlo6rs_1_1_c_object.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
+- Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
 - Namespace: [`lo6rs::detail`](namespacelo6rs_1_1detail.md)

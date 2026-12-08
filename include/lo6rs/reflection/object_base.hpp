@@ -146,9 +146,9 @@ public:
     }
     /// Select a prepared plan for a named request, before any I/O. Return null
     /// to reject the mode. Inherit this policy or override it in a derived class.
-    virtual std::shared_ptr<const serialization::CCompiledDocumentFormat>
-    selectSerialization(unsigned int, const serialization::CSerializationRegistry&,
-                        std::shared_ptr<const serialization::CCompiledDocumentFormat> plan_ptr) const {
+    virtual std::shared_ptr<const serialization::CCompiledDocumentFormat> selectSerialization(
+        unsigned int, const serialization::CSerializationRegistry&,
+        std::shared_ptr<const serialization::CCompiledDocumentFormat> plan_ptr) const {
         return plan_ptr;
     }
     /// Encode a direct object using named dispatch. Include serialization/modes.hpp.

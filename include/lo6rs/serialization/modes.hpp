@@ -65,26 +65,26 @@ inline const CSerializationRegistry& default_serialization_registry() {
 
 namespace lo6rs {
 inline std::string CObject::serialize(unsigned int mode,
-                                     const serialization::CSerializationRegistry& registry,
-                                     const serialization::CContext& context) const {
+                                      const serialization::CSerializationRegistry& registry,
+                                      const serialization::CContext& context) const {
     const auto plan_ptr = registry.select(*this, mode);
     return plan_ptr->encodeObject(*this, context);
 }
 inline std::string CObject::serialize(unsigned int mode,
-                                     const serialization::CSerializationRegistry& registry) const {
+                                      const serialization::CSerializationRegistry& registry) const {
     return serialize(mode, registry, {});
 }
 inline std::string CObject::serialize(unsigned int mode) const {
     return serialize(mode, serialization::default_serialization_registry());
 }
 inline void CObject::deserialize(std::istream& in, std::size_t size, unsigned int mode,
-                                const serialization::CSerializationRegistry& registry,
-                                const serialization::CContext& context) {
+                                 const serialization::CSerializationRegistry& registry,
+                                 const serialization::CContext& context) {
     const auto plan_ptr = registry.select(*this, mode);
     plan_ptr->readObject(in, size, *this, context);
 }
 inline void CObject::deserialize(std::istream& in, std::size_t size, unsigned int mode,
-                                const serialization::CSerializationRegistry& registry) {
+                                 const serialization::CSerializationRegistry& registry) {
     deserialize(in, size, mode, registry, {});
 }
 inline void CObject::deserialize(std::istream& in, std::size_t size, unsigned int mode) {

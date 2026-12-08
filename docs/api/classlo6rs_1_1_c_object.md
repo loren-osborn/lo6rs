@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/reflection/object_base.hpp:35`](../../include/lo6rs/reflection/object_base.hpp#L35)
+Source: [`include/lo6rs/reflection/object_base.hpp:41`](../../include/lo6rs/reflection/object_base.hpp#L41)
 
 Native object base.
 Copy construction establishes a distinct identity; assignment preserves the destination identity and shared ownership block.
@@ -49,7 +49,7 @@ Copy construction establishes a distinct identity; assignment preserves the dest
 enum class ReflectionAccess { DEFINITION }
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:55`](../../include/lo6rs/reflection/object_base.hpp#L55)
+Source: [`include/lo6rs/reflection/object_base.hpp:61`](../../include/lo6rs/reflection/object_base.hpp#L61)
 
 <a name="classlo6rs_1_1_c_object_1a653123e831e6230d0aa3dac27c7a6977a52f90e03a4ea208d52475028ad0250ef"></a>
 
@@ -64,7 +64,7 @@ Source: [`include/lo6rs/reflection/object_base.hpp:55`](../../include/lo6rs/refl
 friend class serialization::detail::CUnknownPopulationBuilder
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:43`](../../include/lo6rs/reflection/object_base.hpp#L43)
+Source: [`include/lo6rs/reflection/object_base.hpp:49`](../../include/lo6rs/reflection/object_base.hpp#L49)
 
 <a name="classlo6rs_1_1_c_object_1a7f91047c5dfe0574e6180bf6b3d00d79"></a>
 
@@ -74,7 +74,7 @@ Source: [`include/lo6rs/reflection/object_base.hpp:43`](../../include/lo6rs/refl
 lo6rs::CObject::CObject(ReflectionAccess) noexcept
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:56`](../../include/lo6rs/reflection/object_base.hpp#L56)
+Source: [`include/lo6rs/reflection/object_base.hpp:62`](../../include/lo6rs/reflection/object_base.hpp#L62)
 
 <a name="classlo6rs_1_1_c_object_1a62f1a15dac342f7ed657013f343e79fb"></a>
 
@@ -84,7 +84,7 @@ Source: [`include/lo6rs/reflection/object_base.hpp:56`](../../include/lo6rs/refl
 void lo6rs::CObject::retainContextClass(std::shared_ptr< const CClassInfo > owner_ptr) noexcept
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:57`](../../include/lo6rs/reflection/object_base.hpp#L57)
+Source: [`include/lo6rs/reflection/object_base.hpp:63`](../../include/lo6rs/reflection/object_base.hpp#L63)
 
 <a name="classlo6rs_1_1_c_object_1a73450355c3109fadac857832d520c4dc"></a>
 
@@ -94,7 +94,7 @@ Source: [`include/lo6rs/reflection/object_base.hpp:57`](../../include/lo6rs/refl
 lo6rs::CObject::CObject()=default
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:62`](../../include/lo6rs/reflection/object_base.hpp#L62)
+Source: [`include/lo6rs/reflection/object_base.hpp:68`](../../include/lo6rs/reflection/object_base.hpp#L68)
 
 <a name="classlo6rs_1_1_c_object_1ab7bab753a5a3765127955bd1209a7e15"></a>
 
@@ -104,7 +104,7 @@ Source: [`include/lo6rs/reflection/object_base.hpp:62`](../../include/lo6rs/refl
 bool lo6rs::CObject::definitionObject() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:63`](../../include/lo6rs/reflection/object_base.hpp#L63)
+Source: [`include/lo6rs/reflection/object_base.hpp:69`](../../include/lo6rs/reflection/object_base.hpp#L69)
 
 <a name="classlo6rs_1_1_c_object_1a8709f05854df03fdec4323d5bdf038b8"></a>
 
@@ -114,7 +114,7 @@ Source: [`include/lo6rs/reflection/object_base.hpp:63`](../../include/lo6rs/refl
 lo6rs::CObject::CObject(const CObject &other)
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:66`](../../include/lo6rs/reflection/object_base.hpp#L66)
+Source: [`include/lo6rs/reflection/object_base.hpp:72`](../../include/lo6rs/reflection/object_base.hpp#L72)
 
 <a name="classlo6rs_1_1_c_object_1a63a0b340e6287c2a04aaac9387911873"></a>
 
@@ -124,7 +124,7 @@ Source: [`include/lo6rs/reflection/object_base.hpp:66`](../../include/lo6rs/refl
 lo6rs::CObject::CObject(CObject &&other) noexcept
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:73`](../../include/lo6rs/reflection/object_base.hpp#L73)
+Source: [`include/lo6rs/reflection/object_base.hpp:79`](../../include/lo6rs/reflection/object_base.hpp#L79)
 
 <a name="classlo6rs_1_1_c_object_1a760ce38ff0aa26564e43ba4ec2dab0d4"></a>
 
@@ -134,7 +134,7 @@ Source: [`include/lo6rs/reflection/object_base.hpp:73`](../../include/lo6rs/refl
 CObject & lo6rs::CObject::operator=(const CObject &other)
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:76`](../../include/lo6rs/reflection/object_base.hpp#L76)
+Source: [`include/lo6rs/reflection/object_base.hpp:82`](../../include/lo6rs/reflection/object_base.hpp#L82)
 
 <a name="classlo6rs_1_1_c_object_1ad35c5444feb649e79f66da6713596da3"></a>
 
@@ -144,7 +144,7 @@ Source: [`include/lo6rs/reflection/object_base.hpp:76`](../../include/lo6rs/refl
 CObject & lo6rs::CObject::operator=(CObject &&other) noexcept
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:87`](../../include/lo6rs/reflection/object_base.hpp#L87)
+Source: [`include/lo6rs/reflection/object_base.hpp:93`](../../include/lo6rs/reflection/object_base.hpp#L93)
 
 <a name="classlo6rs_1_1_c_object_1a117a68ea64a2d9a37e1645a024f3dd05"></a>
 
@@ -154,7 +154,7 @@ Source: [`include/lo6rs/reflection/object_base.hpp:87`](../../include/lo6rs/refl
 std::span< const CDynamicProperty > lo6rs::CObject::dynamicProperties() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:94`](../../include/lo6rs/reflection/object_base.hpp#L94)
+Source: [`include/lo6rs/reflection/object_base.hpp:100`](../../include/lo6rs/reflection/object_base.hpp#L100)
 
 <a name="classlo6rs_1_1_c_object_1a5f95c026025fff651cbca3f020b271ab"></a>
 
@@ -164,7 +164,7 @@ Source: [`include/lo6rs/reflection/object_base.hpp:94`](../../include/lo6rs/refl
 const CDynamicProperty & lo6rs::CObject::dynamicProperty(std::string_view key) const
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:95`](../../include/lo6rs/reflection/object_base.hpp#L95)
+Source: [`include/lo6rs/reflection/object_base.hpp:101`](../../include/lo6rs/reflection/object_base.hpp#L101)
 
 <a name="classlo6rs_1_1_c_object_1a427d6b07610cc4984f84df2325ddc376"></a>
 
@@ -174,7 +174,7 @@ Source: [`include/lo6rs/reflection/object_base.hpp:95`](../../include/lo6rs/refl
 CDynamicPropertyBag lo6rs::CObject::dynamicSnapshot() const
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:96`](../../include/lo6rs/reflection/object_base.hpp#L96)
+Source: [`include/lo6rs/reflection/object_base.hpp:102`](../../include/lo6rs/reflection/object_base.hpp#L102)
 
 <a name="classlo6rs_1_1_c_object_1af4ff4ce7d7f68663743d1bdf815a71b2"></a>
 
@@ -184,7 +184,7 @@ Source: [`include/lo6rs/reflection/object_base.hpp:96`](../../include/lo6rs/refl
 std::unique_ptr< CDynamicPropertyBag > lo6rs::CObject::copyDynamicData() const
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:97`](../../include/lo6rs/reflection/object_base.hpp#L97)
+Source: [`include/lo6rs/reflection/object_base.hpp:103`](../../include/lo6rs/reflection/object_base.hpp#L103)
 
 <a name="classlo6rs_1_1_c_object_1a1086dea8f2b2618bde1bfb140e6f5254"></a>
 
@@ -194,7 +194,7 @@ Source: [`include/lo6rs/reflection/object_base.hpp:97`](../../include/lo6rs/refl
 void lo6rs::CObject::replaceDynamicData(std::unique_ptr< CDynamicPropertyBag > data_ptr) noexcept
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:98`](../../include/lo6rs/reflection/object_base.hpp#L98)
+Source: [`include/lo6rs/reflection/object_base.hpp:104`](../../include/lo6rs/reflection/object_base.hpp#L104)
 
 <a name="classlo6rs_1_1_c_object_1a7ad85c72054f3154045587b8488be812"></a>
 
@@ -204,7 +204,7 @@ Source: [`include/lo6rs/reflection/object_base.hpp:98`](../../include/lo6rs/refl
 void lo6rs::CObject::setDynamicProperties(CDynamicPropertyBag next)
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:99`](../../include/lo6rs/reflection/object_base.hpp#L99)
+Source: [`include/lo6rs/reflection/object_base.hpp:105`](../../include/lo6rs/reflection/object_base.hpp#L105)
 
 <a name="classlo6rs_1_1_c_object_1a1094069e2c70ba656fceafbf416317d0"></a>
 
@@ -214,7 +214,7 @@ Source: [`include/lo6rs/reflection/object_base.hpp:99`](../../include/lo6rs/refl
 void lo6rs::CObject::addDynamicProperty(std::string_view key, std::string_view tag, const memory::any &value)
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:100`](../../include/lo6rs/reflection/object_base.hpp#L100)
+Source: [`include/lo6rs/reflection/object_base.hpp:106`](../../include/lo6rs/reflection/object_base.hpp#L106)
 
 <a name="classlo6rs_1_1_c_object_1adb47ec06b58d2245c3c615135b9649d0"></a>
 
@@ -224,7 +224,7 @@ Source: [`include/lo6rs/reflection/object_base.hpp:100`](../../include/lo6rs/ref
 void lo6rs::CObject::setDynamicProperty(std::string_view key, const memory::any &value)
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:101`](../../include/lo6rs/reflection/object_base.hpp#L101)
+Source: [`include/lo6rs/reflection/object_base.hpp:107`](../../include/lo6rs/reflection/object_base.hpp#L107)
 
 <a name="classlo6rs_1_1_c_object_1ae5f4176b7329e4237f3a2f259c8533f6"></a>
 
@@ -234,7 +234,7 @@ Source: [`include/lo6rs/reflection/object_base.hpp:101`](../../include/lo6rs/ref
 void lo6rs::CObject::eraseDynamicProperty(std::string_view key)
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:102`](../../include/lo6rs/reflection/object_base.hpp#L102)
+Source: [`include/lo6rs/reflection/object_base.hpp:108`](../../include/lo6rs/reflection/object_base.hpp#L108)
 
 <a name="classlo6rs_1_1_c_object_1ae014ad7377c0d9382ec75d1ae6b2e14b"></a>
 
@@ -244,7 +244,7 @@ Source: [`include/lo6rs/reflection/object_base.hpp:102`](../../include/lo6rs/ref
 void lo6rs::CObject::renameDynamicProperty(std::string_view key, std::string_view replacement)
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:103`](../../include/lo6rs/reflection/object_base.hpp#L103)
+Source: [`include/lo6rs/reflection/object_base.hpp:109`](../../include/lo6rs/reflection/object_base.hpp#L109)
 
 <a name="classlo6rs_1_1_c_object_1a64404388ce548346c03cd0f0d9bc5996"></a>
 
@@ -254,7 +254,7 @@ Source: [`include/lo6rs/reflection/object_base.hpp:103`](../../include/lo6rs/ref
 const serialization::CGenericData * lo6rs::CObject::genericData() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:104`](../../include/lo6rs/reflection/object_base.hpp#L104)
+Source: [`include/lo6rs/reflection/object_base.hpp:110`](../../include/lo6rs/reflection/object_base.hpp#L110)
 
 <a name="classlo6rs_1_1_c_object_1aa3d3316f9ddb7a1c340b853e8bca2f40"></a>
 
@@ -264,7 +264,7 @@ Source: [`include/lo6rs/reflection/object_base.hpp:104`](../../include/lo6rs/ref
 const memory::Vector< serialization::CGenericProperty > & lo6rs::CObject::genericProperties() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:107`](../../include/lo6rs/reflection/object_base.hpp#L107)
+Source: [`include/lo6rs/reflection/object_base.hpp:113`](../../include/lo6rs/reflection/object_base.hpp#L113)
 
 <a name="classlo6rs_1_1_c_object_1ab454823d793a250fd7b50a7129a43fb6"></a>
 
@@ -274,7 +274,7 @@ Source: [`include/lo6rs/reflection/object_base.hpp:107`](../../include/lo6rs/ref
 void lo6rs::CObject::replaceGenericData(std::unique_ptr< serialization::CGenericData > data_ptr) noexcept
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:111`](../../include/lo6rs/reflection/object_base.hpp#L111)
+Source: [`include/lo6rs/reflection/object_base.hpp:117`](../../include/lo6rs/reflection/object_base.hpp#L117)
 
 <a name="classlo6rs_1_1_c_object_1a8abf5d267a008a5a61eb0a3dbf9f6062"></a>
 
@@ -284,7 +284,7 @@ Source: [`include/lo6rs/reflection/object_base.hpp:111`](../../include/lo6rs/ref
 void lo6rs::CObject::editGenericProperty(std::string_view key, serialization::CGenericValue value)
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:114`](../../include/lo6rs/reflection/object_base.hpp#L114)
+Source: [`include/lo6rs/reflection/object_base.hpp:120`](../../include/lo6rs/reflection/object_base.hpp#L120)
 
 <a name="classlo6rs_1_1_c_object_1a42fe1d702adefafbd2cf422661850cbe"></a>
 
@@ -294,7 +294,85 @@ Source: [`include/lo6rs/reflection/object_base.hpp:114`](../../include/lo6rs/ref
 void lo6rs::CObject::replaceGenericProperty(serialization::CGenericProperty value)
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:132`](../../include/lo6rs/reflection/object_base.hpp#L132)
+Source: [`include/lo6rs/reflection/object_base.hpp:138`](../../include/lo6rs/reflection/object_base.hpp#L138)
+
+<a name="classlo6rs_1_1_c_object_1a4b31297cc6b1c7d07f96753ec9142973"></a>
+
+### selectSerialization
+
+```cpp
+virtual std::shared_ptr< const serialization::CCompiledDocumentFormat > lo6rs::CObject::selectSerialization(unsigned int, const serialization::CSerializationRegistry &, std::shared_ptr< const serialization::CCompiledDocumentFormat > plan_ptr) const
+```
+
+Source: [`include/lo6rs/reflection/object_base.hpp:149`](../../include/lo6rs/reflection/object_base.hpp#L149)
+
+Select a prepared plan for a named request, before any I/O.
+
+Return null to reject the mode. Inherit this policy or override it in a derived class.
+
+<a name="classlo6rs_1_1_c_object_1ad26b1a62d450567a876efb67d3fac4ad"></a>
+
+### serialize
+
+```cpp
+std::string lo6rs::CObject::serialize(unsigned int mode, const serialization::CSerializationRegistry &registry, const serialization::CContext &context) const
+```
+
+Source: [`include/lo6rs/reflection/object_base.hpp:155`](../../include/lo6rs/reflection/object_base.hpp#L155)
+
+Encode a direct object using named dispatch. Include [serialization/modes.hpp](modes_8hpp.md).
+
+<a name="classlo6rs_1_1_c_object_1aad9d3df6cfad6e92b9e0c60ee9c5de90"></a>
+
+### serialize
+
+```cpp
+std::string lo6rs::CObject::serialize(unsigned int mode, const serialization::CSerializationRegistry &registry) const
+```
+
+Source: [`include/lo6rs/reflection/object_base.hpp:157`](../../include/lo6rs/reflection/object_base.hpp#L157)
+
+<a name="classlo6rs_1_1_c_object_1a5d7ad6dbb15cfdcab40a93e1c771e0ec"></a>
+
+### serialize
+
+```cpp
+std::string lo6rs::CObject::serialize(unsigned int mode) const
+```
+
+Source: [`include/lo6rs/reflection/object_base.hpp:159`](../../include/lo6rs/reflection/object_base.hpp#L159)
+
+<a name="classlo6rs_1_1_c_object_1ad4abf25cbaad810569be1679539a5e9a"></a>
+
+### deserialize
+
+```cpp
+void lo6rs::CObject::deserialize(std::istream &in, std::size_t size, unsigned int mode, const serialization::CSerializationRegistry &registry, const serialization::CContext &context)
+```
+
+Source: [`include/lo6rs/reflection/object_base.hpp:161`](../../include/lo6rs/reflection/object_base.hpp#L161)
+
+Restore this existing object from an explicitly bounded direct-object payload.
+
+<a name="classlo6rs_1_1_c_object_1ac55c747da45dedf2a1884fc3b6a257f3"></a>
+
+### deserialize
+
+```cpp
+void lo6rs::CObject::deserialize(std::istream &in, std::size_t size, unsigned int mode, const serialization::CSerializationRegistry &registry)
+```
+
+Source: [`include/lo6rs/reflection/object_base.hpp:164`](../../include/lo6rs/reflection/object_base.hpp#L164)
+
+<a name="classlo6rs_1_1_c_object_1ab0b83ab22de47b28c17ce54a05d1e2ee"></a>
+
+### deserialize
+
+```cpp
+void lo6rs::CObject::deserialize(std::istream &in, std::size_t size, unsigned int mode)
+```
+
+Source: [`include/lo6rs/reflection/object_base.hpp:166`](../../include/lo6rs/reflection/object_base.hpp#L166)
 
 <a name="classlo6rs_1_1_c_object_1a926310b0b2699113a3a32efd5f4fa65c"></a>
 
@@ -304,7 +382,7 @@ Source: [`include/lo6rs/reflection/object_base.hpp:132`](../../include/lo6rs/ref
 virtual bool lo6rs::CObject::handleUnknownProperty(std::string_view, const serialization::CGenericValue &)
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:141`](../../include/lo6rs/reflection/object_base.hpp#L141)
+Source: [`include/lo6rs/reflection/object_base.hpp:167`](../../include/lo6rs/reflection/object_base.hpp#L167)
 
 <a name="classlo6rs_1_1_c_object_1af76a97f67998d140cd18d88199ce3823"></a>
 
@@ -314,7 +392,7 @@ Source: [`include/lo6rs/reflection/object_base.hpp:141`](../../include/lo6rs/ref
 virtual lo6rs::CObject::~CObject()
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:144`](../../include/lo6rs/reflection/object_base.hpp#L144)
+Source: [`include/lo6rs/reflection/object_base.hpp:170`](../../include/lo6rs/reflection/object_base.hpp#L170)
 
 <a name="classlo6rs_1_1_c_object_1a7042601013020daa2f06949586bdd97b"></a>
 
@@ -324,7 +402,7 @@ Source: [`include/lo6rs/reflection/object_base.hpp:144`](../../include/lo6rs/ref
 virtual const CClassInfo & lo6rs::CObject::classInfo() const =0
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:147`](../../include/lo6rs/reflection/object_base.hpp#L147)
+Source: [`include/lo6rs/reflection/object_base.hpp:173`](../../include/lo6rs/reflection/object_base.hpp#L173)
 
 <a name="classlo6rs_1_1_c_object_1a85768460458baa1dc10ab46f4f26f2ee"></a>
 
@@ -334,7 +412,7 @@ Source: [`include/lo6rs/reflection/object_base.hpp:147`](../../include/lo6rs/ref
 const CClassInfo & lo6rs::CObject::staticClassInfo()
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:148`](../../include/lo6rs/reflection/object_base.hpp#L148)
+Source: [`include/lo6rs/reflection/object_base.hpp:174`](../../include/lo6rs/reflection/object_base.hpp#L174)
 
 <a name="classlo6rs_1_1_c_object_1ae457bc3daea5e83c25db0185942ca033"></a>
 
@@ -344,4 +422,4 @@ Source: [`include/lo6rs/reflection/object_base.hpp:148`](../../include/lo6rs/ref
 std::unique_ptr< CObject > lo6rs::CObject::lo6rsMakeUnknown()
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:149`](../../include/lo6rs/reflection/object_base.hpp#L149)
+Source: [`include/lo6rs/reflection/object_base.hpp:175`](../../include/lo6rs/reflection/object_base.hpp#L175)

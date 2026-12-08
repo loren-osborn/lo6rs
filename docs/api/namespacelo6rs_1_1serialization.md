@@ -122,6 +122,7 @@ Source: [`include/lo6rs/binary/class_dictionary.hpp:16`](../../include/lo6rs/bin
 - Class: [`lo6rs::serialization::CResourceIndexMapping`](classlo6rs_1_1serialization_1_1_c_resource_index_mapping.md)
 - Class: [`lo6rs::serialization::CSchemaFingerprintLimits`](structlo6rs_1_1serialization_1_1_c_schema_fingerprint_limits.md)
 - Class: [`lo6rs::serialization::CSerializationFieldContext`](structlo6rs_1_1serialization_1_1_c_serialization_field_context.md)
+- Class: [`lo6rs::serialization::CSerializationRegistry`](classlo6rs_1_1serialization_1_1_c_serialization_registry.md)
 - Class: [`lo6rs::serialization::CStoredClassDictionaryCodec`](classlo6rs_1_1serialization_1_1_c_stored_class_dictionary_codec.md)
 - Class: [`lo6rs::serialization::CStoredStringDictionaryCodec`](classlo6rs_1_1serialization_1_1_c_stored_string_dictionary_codec.md)
 - Class: [`lo6rs::serialization::CStreamBinaryHeader`](structlo6rs_1_1serialization_1_1_c_stream_binary_header.md)
@@ -1513,6 +1514,16 @@ Source: [`include/lo6rs/serialization/generic_edits.hpp:10`](../../include/lo6rs
 
 A detached snapshot, suitable for staging edits and undo without modifying the object.
 
+<a name="namespacelo6rs_1_1serialization_1ac1a3dcbbce1dbcded90fdafb57bee284"></a>
+
+### DefaultSerializationTypes
+
+```cpp
+using lo6rs::serialization::DefaultSerializationTypes = CCompiledDocumentFormat::DefaultSerializationTypes
+```
+
+Source: [`include/lo6rs/serialization/modes.hpp:9`](../../include/lo6rs/serialization/modes.hpp#L9)
+
 <a name="namespacelo6rs_1_1serialization_1a84a76c6465b3746cec87abd7f9c1605e"></a>
 
 ### CWireNegotiationCapture
@@ -1843,7 +1854,7 @@ The catalog identity and every slot are significant; absent slots are distinct f
 const CCompiledDocumentFormat & lo6rs::serialization::default_stream_text()
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:448`](../../include/lo6rs/configured_stream.hpp#L448)
+Source: [`include/lo6rs/configured_stream.hpp:450`](../../include/lo6rs/configured_stream.hpp#L450)
 
 <a name="namespacelo6rs_1_1serialization_1a8ddf64b399f3f8fd9f20c00cef5ef763"></a>
 
@@ -1853,7 +1864,7 @@ Source: [`include/lo6rs/configured_stream.hpp:448`](../../include/lo6rs/configur
 const CCompiledDocumentFormat & lo6rs::serialization::default_stream_binary()
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:452`](../../include/lo6rs/configured_stream.hpp#L452)
+Source: [`include/lo6rs/configured_stream.hpp:454`](../../include/lo6rs/configured_stream.hpp#L454)
 
 <a name="namespacelo6rs_1_1serialization_1abad4eb705b838ec7a999dda528bb600e"></a>
 
@@ -1863,7 +1874,7 @@ Source: [`include/lo6rs/configured_stream.hpp:452`](../../include/lo6rs/configur
 const CCompiledDocumentFormat & lo6rs::serialization::default_stream_wire()
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:456`](../../include/lo6rs/configured_stream.hpp#L456)
+Source: [`include/lo6rs/configured_stream.hpp:458`](../../include/lo6rs/configured_stream.hpp#L458)
 
 <a name="namespacelo6rs_1_1serialization_1a90c7d2c6c614eef713292a63d1ea1ec8"></a>
 
@@ -2146,6 +2157,18 @@ void lo6rs::serialization::read_object_permissive(std::istream &s, CObject &obje
 ```
 
 Source: [`include/lo6rs/serialization/inline_objects.hpp:52`](../../include/lo6rs/serialization/inline_objects.hpp#L52)
+
+<a name="namespacelo6rs_1_1serialization_1a0013db8e3bc70661440c71b3be000a1d"></a>
+
+### default\_serialization\_registry
+
+```cpp
+const CSerializationRegistry & lo6rs::serialization::default_serialization_registry()
+```
+
+Source: [`include/lo6rs/serialization/modes.hpp:60`](../../include/lo6rs/serialization/modes.hpp#L60)
+
+Read-only standard registry for consumers without application-specific modes.
 
 <a name="namespacelo6rs_1_1serialization_1ae3acc7caae05f687db64c1ea91d194e5"></a>
 

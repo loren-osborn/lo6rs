@@ -209,7 +209,8 @@ int main() {
     ILCPL_TEST_CHECK(!convert<std::string_view>(BoundaryValue{CNull{}}));
     ILCPL_TEST_CHECK(behavior.convert(text("")).m_error == E::INVALID_ENUM);
     ILCPL_TEST_CHECK(!CEnumDescriptor<Behavior>{conflicts}.name(Behavior::IDLE));
-    ILCPL_TEST_CHECK(behavior.convert(CEnumerationValue{type_id<Behavior>(), std::int64_t{-1}})
-                         .m_error == E::INVALID_ENUM);
+    ILCPL_TEST_CHECK(
+        behavior.convert(CEnumerationValue{type_id<Behavior>(), std::int64_t{-1}}).m_error ==
+        E::INVALID_ENUM);
     return 0;
 }

@@ -69,8 +69,8 @@ static void check_recovery_factory(bool graph_bool) {
     bytes.replace(position, std::string_view("Known Recovery").size(), "Missing Recovery");
     CContext c;
     c.m_pUnknownRootBase = &CRecoveryBase::staticClassInfo();
-    for (auto result : {RecoveryResult::NULL_OBJECT, RecoveryResult::WRONG_CLASS,
-                        RecoveryResult::COMPATIBLE}) {
+    for (auto result :
+         {RecoveryResult::NULL_OBJECT, RecoveryResult::WRONG_CLASS, RecoveryResult::COMPATIBLE}) {
         g_recoveryResult = result;
         std::istringstream in(bytes);
         auto verify = [](const CObject& object) {
@@ -117,11 +117,11 @@ static void check_parameter_factory() {
     std::istringstream empty;
     rejects([&] { (void)construct_document_object(empty, cls, valid, context); });
     const ParameterFactory null_factory = [](std::istream&, const CClassInfo&,
-                                            const CContext&) -> std::unique_ptr<CObject> {
+                                             const CContext&) -> std::unique_ptr<CObject> {
         return {};
     };
     const ParameterFactory wrong_factory = [](std::istream&, const CClassInfo&,
-                                             const CContext&) -> std::unique_ptr<CObject> {
+                                              const CContext&) -> std::unique_ptr<CObject> {
         return std::make_unique<CRecoveryBase>();
     };
     std::istringstream input("!");
