@@ -203,7 +203,8 @@ public:
      * Assumes the reader already knows the physical format and has access to
      * the document. Facts are scoped to this document/session; this does not
      * inspect the bytes, resolve actual class identities, or guarantee native
-     * reconstruction. Custom section states are opaque prerequisites.
+     * reconstruction. Custom section states may declare knowledge contracts;
+     * otherwise they remain opaque prerequisites.
      */
     CKnowledgePlan readerKnowledge() const {
         const auto exact = [](KnowledgeKind kind, std::string scope) {
@@ -254,6 +255,16 @@ public:
                 if (m_configuration.m_schemas != BinarySchemaSource::EMBEDDED &&
                     m_configuration.m_pClassDescriptionDigest)
                     step.m_verifies.push_back({KnowledgeKind::CLASS_SCHEMA, "individual document classes"});
+            }
+            const auto slot = m_layout.m_slots[index];
+            if (slot >= 3) {
+                const auto knowledge = m_configuration.m_extraSections[slot - 3]->readerKnowledge();
+                step.m_requires.insert(step.m_requires.end(), knowledge.m_requires.begin(),
+                                       knowledge.m_requires.end());
+                step.m_provides.insert(step.m_provides.end(), knowledge.m_provides.begin(),
+                                       knowledge.m_provides.end());
+                step.m_identifies = knowledge.m_identifies;
+                step.m_verifies = knowledge.m_verifies;
             }
             steps.push_back(std::move(step));
         }

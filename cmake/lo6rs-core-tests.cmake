@@ -24,6 +24,11 @@ if(lo6rs_testing)
   target_sources(lo6rs_binary_schema_validation_tests PRIVATE tests/configured_binary/fixture.cpp)
   lo6rs_header_probe(lo6rs_binary_schema_validation_tests
     "${CMAKE_CURRENT_BINARY_DIR}/binary-header-tests/digest_io.cpp" "lo6rs/binary/digest_io.hpp" "" "")
+  lo6rs_test(lo6rs_resource_mapping_validation_tests tests/resource_mapping_validation.cpp)
+  target_sources(lo6rs_resource_mapping_validation_tests PRIVATE tests/configured_binary/fixture.cpp)
+  lo6rs_header_probe(lo6rs_resource_mapping_validation_tests
+    "${CMAKE_CURRENT_BINARY_DIR}/binary-header-tests/resource_mapping_validation.cpp"
+    "lo6rs/binary/resource_mapping_validation.hpp" "" "")
   lo6rs_test(lo6rs_binary_string_dictionary_tests tests/binary_string_dictionary.cpp)
   lo6rs_test(lo6rs_binary_section_directory_tests tests/binary_section_directory.cpp)
   lo6rs_test(lo6rs_stream_components_tests tests/stream_components.cpp)

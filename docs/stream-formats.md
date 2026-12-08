@@ -1493,3 +1493,23 @@ binding its class digest adds the class evidence section ahead of objects by
 default. An explicit section order must include it. Global ordered dictionary
 validation is currently restricted to embedded schemas. These are opt-in
 profiles; no legacy base or default is replaced.
+
+### External resource-mapping evidence
+
+`<lo6rs/binary/resource_mapping_validation.hpp>` provides
+`resource_mapping_digest_section(sectionName, catalogIdentity, digest, provider)`.
+The caller registers this as an ordinary extra Binary section in a revision-2
+(or newer) profile. The trusted provider returns an optional ordered vector of
+optional stable resource identities for the given operation context. A missing
+mapping fails; a present empty catalog is valid. The section contains only the
+algorithm identifier and digest of the canonical v1 mapping, including its
+configured catalog identity and every slot. It validates the candidate before
+object reconstruction, including when physically placed after objects.
+Inspection also requires the candidate because custom section states are
+currently decoded during inspection. The section's reader-knowledge contract
+requires exact mapping knowledge and declares verification evidence without
+providing the mapping. It does not install catalogs, retrieve resources, or
+implement resource-index encoding; the application is responsible for using
+the same mapping to interpret any indices. Providers are trusted host callbacks;
+external effects and mutation of the mapping during an operation are not
+managed by the section.

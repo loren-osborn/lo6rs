@@ -4,6 +4,7 @@
 #pragma once
 #include <lo6rs/formats/context.hpp>
 #include <lo6rs/stream/boundaries.hpp>
+#include <lo6rs/stream/knowledge.hpp>
 #include <algorithm>
 
 namespace lo6rs::serialization {
@@ -80,11 +81,19 @@ public:
     virtual void write(std::ostream&, const CContext&, const CStreamStringServices&) = 0;
     virtual void read(std::istream&, const CContext&, const CStreamStringServices&) = 0;
 };
+/// Information contract of a mandatory section operation. Requirements are
+/// additional to section-order dependencies; evidence does not provide facts.
+struct CStreamSectionKnowledge {
+    std::vector<CKnowledgeFact> m_requires, m_provides;
+    std::vector<CKnowledgeKey> m_identifies, m_verifies;
+};
 /// Immutable section configuration and factory for document-local state.
 class CStreamSectionComponent {
 public:
     virtual ~CStreamSectionComponent() = default;
     virtual CStreamSectionSpec specification() const = 0;
+    /// Optional semantic contract; legacy sections remain opaque services.
+    virtual CStreamSectionKnowledge readerKnowledge() const { return {}; }
     virtual StreamRepresentation representation() const noexcept = 0;
     virtual std::unique_ptr<CStreamSectionState> create(StreamDirection, const CContext&) const = 0;
 };
