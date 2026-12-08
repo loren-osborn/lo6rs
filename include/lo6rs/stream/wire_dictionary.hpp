@@ -56,6 +56,7 @@ public:
             m_pDigest->identity().empty() || m_pDigest->identity().size() > m_limits.m_maxString)
             throw CError("invalid Wire dictionary contract");
     }
+    std::string_view scope() const noexcept { return m_scope; }
     /// Validate scope and digest algorithm before examining a candidate mapping.
     void validate(const CWireDictionaryToken& token) const {
         if (token.m_scope != m_scope || token.m_evidence.m_algorithm != m_pDigest->identity() ||
@@ -152,6 +153,8 @@ public:
         m_contract.requireSame(m_token, confirmation.m_token);
         m_state = State::READY;
     }
+    std::string_view scope() const noexcept { return m_contract.scope(); }
+    bool initial() const noexcept { return m_state == State::INITIAL; }
     bool ready() const noexcept { return m_state == State::READY; }
     /// The authority must not encode dependent indices before peer agreement.
     const typename Contract::Mapping& mapping() const {
@@ -204,6 +207,8 @@ public:
         m_state = State::READY;
         return confirmation;
     }
+    std::string_view scope() const noexcept { return m_contract.scope(); }
+    bool initial() const noexcept { return m_state == State::INITIAL; }
     bool ready() const noexcept { return m_state == State::READY; }
     const typename Contract::Mapping& mapping() const {
         if (!ready())

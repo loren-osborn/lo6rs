@@ -152,6 +152,10 @@ if(lo6rs_testing)
   lo6rs_header_probe(lo6rs_wire_class_dictionary_tests
     "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/wire_class_dictionary.cpp"
     "lo6rs/stream/wire_class_dictionary.hpp" "" "")
+  lo6rs_test(lo6rs_wire_session_tests tests/wire_session.cpp)
+  lo6rs_header_probe(lo6rs_wire_session_tests
+    "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/wire_session.cpp"
+    "lo6rs/stream/wire_session.hpp" "" "")
   lo6rs_test(lo6rs_schema_fingerprint_tests tests/schema_fingerprints.cpp)
   lo6rs_header_probe(lo6rs_schema_fingerprint_tests
     "${CMAKE_CURRENT_BINARY_DIR}/binary-header-tests/schema_fingerprints.cpp"
