@@ -351,3 +351,7 @@ See [verification history](../verification-history.md) for tested scope and
 - [ ] General floating-point component families (e.g. explicit conversions,
   precision/rounding and approximate representations) and independent Boolean
   byte/text bindings. Shared bit-cursor execution remains outstanding.
+- [x] Exact IEEE floating codecs for both bit cursor families, independent
+  significance and packing, fixed 32/64-bit extent and skipping, no implicit
+  alignment; mixed floating/bit/aligned-byte sequence tests. This does not
+  close the document-level shared-cursor integration item above.

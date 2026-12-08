@@ -2513,3 +2513,15 @@ The binding is checked for representation and boundary compatibility before
 I/O, and sectioned Binary custom-component revision constraints still apply.
 Configured Text with this binding cannot replay opaque native Text values.
 The ordinary byte-stream session is used; it is not yet a shared bit cursor.
+
+`CBitFloatingCodec<float>` and `CBitFloatingCodec<double>` in
+`<lo6rs/stream/numeric.hpp>` are the corresponding fixed-bit building blocks
+for memory and sequential stream cursors. A codec's significance order is
+independent of the cursor's physical packing order. The 32/64-bit extent
+allows unaligned reads, writes and skips; the caller explicitly aligns
+before an ordinary byte codec. Failed reads leave the destination unchanged,
+with terminal I/O errors as defined by the stream cursor. These exact
+representations preserve signed zero, subnormals and raw nonfinite bit
+patterns at the primitive layer; semantic type validation remains the
+caller's responsibility. No reflected property or document operation yet
+selects this bit-cursor codec automatically.

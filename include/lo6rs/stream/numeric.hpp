@@ -1,10 +1,11 @@
 /** @file
- * @brief Configurable fixed-width signed bit and byte integer encodings.
+ * @brief Configurable fixed-width bit and byte numeric encodings.
  */
 #pragma once
 #include <lo6rs/stream/bit_components.hpp>
 #include <lo6rs/stream/integers.hpp>
 #include <bit>
+#include <limits>
 
 namespace lo6rs::serialization {
 namespace stream_detail {
@@ -123,6 +124,59 @@ public:
         return m_unsigned.write(writer, value ? m_true : m_false);
     }
     StreamBitError read(CStreamBitReader& reader, bool& value) const {
+        return readValue(reader, value);
+    }
+    StreamBitError skip(CStreamBitReader& reader) const {
+        return m_unsigned.skip(reader);
+    }
+};
+
+/** Exact IEEE binary32/binary64 bit pattern on a shared bit cursor.
+ * The codec owns significance order and the cursor owns physical packing.
+ * No rounding, semantic validation or implicit alignment; callers retain
+ * responsibility for CType bounds and nonfinite-value policy. Failed reads
+ * leave the result unchanged; transport failures remain terminal.
+ */
+template <std::floating_point T>
+    requires(sizeof(T) == 4 || sizeof(T) == 8)
+class CBitFloatingCodec final {
+    static_assert(std::numeric_limits<T>::is_iec559);
+    using Bits = std::conditional_t<sizeof(T) == 4, std::uint32_t, std::uint64_t>;
+    CBitUnsignedCodec m_unsigned;
+
+    template <class Writer> StreamBitError writeValue(Writer& writer, const T& value) const {
+        return m_unsigned.write(writer, std::bit_cast<Bits>(value));
+    }
+    template <class Reader> StreamBitError readValue(Reader& reader, T& value) const {
+        std::uint64_t bits = 0;
+        const auto error = m_unsigned.read(reader, bits);
+        if (error == StreamBitError::NONE)
+            value = std::bit_cast<T>(static_cast<Bits>(bits));
+        return error;
+    }
+
+public:
+    explicit CBitFloatingCodec(StreamValueBitOrder order)
+        : m_unsigned(sizeof(T) * 8, order) {}
+    StreamRepresentation representation() const noexcept {
+        return m_unsigned.representation();
+    }
+    CStreamBoundary boundaryContract() const noexcept {
+        return m_unsigned.boundaryContract();
+    }
+    StreamBitError write(CBitWriter& writer, const T& value) const noexcept {
+        return writeValue(writer, value);
+    }
+    StreamBitError read(CBitReader& reader, T& value) const noexcept {
+        return readValue(reader, value);
+    }
+    StreamBitError skip(CBitReader& reader) const noexcept {
+        return m_unsigned.skip(reader);
+    }
+    StreamBitError write(CStreamBitWriter& writer, const T& value) const {
+        return writeValue(writer, value);
+    }
+    StreamBitError read(CStreamBitReader& reader, T& value) const {
         return readValue(reader, value);
     }
     StreamBitError skip(CStreamBitReader& reader) const {

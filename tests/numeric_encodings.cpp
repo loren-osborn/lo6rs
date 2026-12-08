@@ -143,6 +143,109 @@ void streaming_signed_and_boolean() {
               wide_out.str() == std::string(8, static_cast<char>(0xff)),
           "64-bit Boolean pattern");
 }
+template <class T, class U> void bit_floating_roundtrip(U bits) {
+    const auto value = std::bit_cast<T>(bits);
+    constexpr unsigned WIDTH = sizeof(T) * 8;
+    for (const auto packing : {MSB, LSB}) {
+        for (const auto order : {HIGH, LOW}) {
+            const CBitFloatingCodec<T> codec(order);
+            check(codec.boundaryContract().m_fixedBits == WIDTH &&
+                      codec.representation() == StreamRepresentation::BINARY_ONLY,
+                  "bit floating contract");
+            for (unsigned offset = 0; offset < 8; ++offset) {
+                const auto extent = offset + WIDTH + 1;
+                std::array<std::byte, 9> bytes{};
+                CBitWriter memory(bytes, extent, packing);
+                check(memory.writeBits(0, offset, HIGH) == OK &&
+                          codec.write(memory, value) == OK && memory.writeBits(1, 1, HIGH) == OK &&
+                          memory.finish(StreamPaddingBit::ZERO) == OK,
+                      "memory bit floating write");
+                CBitReader memory_reader(bytes, extent, packing);
+                T decoded{};
+                std::uint64_t suffix = 0;
+                check(memory_reader.skipBits(offset) == OK &&
+                          codec.read(memory_reader, decoded) == OK &&
+                          std::bit_cast<U>(decoded) == bits &&
+                          memory_reader.readBits(suffix, 1, HIGH) == OK && suffix == 1 &&
+                          memory_reader.verifyFinalPadding(StreamPaddingBit::ZERO) == OK,
+                      "memory bit floating read");
+                CBitReader skipping(bytes, extent, packing);
+                check(skipping.skipBits(offset) == OK && codec.skip(skipping) == OK &&
+                          skipping.remaining() == 1, "memory bit floating skip");
+                std::ostringstream out;
+                CStreamBitWriter writer(out, extent, packing);
+                check(writer.writeBits(0, offset, HIGH) == OK && codec.write(writer, value) == OK &&
+                          writer.writeBits(1, 1, HIGH) == OK &&
+                          writer.finish(StreamPaddingBit::ZERO) == OK &&
+                          out.str() == std::string(reinterpret_cast<const char*>(bytes.data()),
+                                                   (extent + 7) / 8),
+                      "stream bit floating differs from memory");
+                std::istringstream in(out.str() + "!");
+                CStreamBitReader reader(in, extent, packing);
+                decoded = T{};
+                check(reader.skipBits(offset) == OK && codec.read(reader, decoded) == OK &&
+                          std::bit_cast<U>(decoded) == bits &&
+                          reader.readBits(suffix, 1, HIGH) == OK && suffix == 1 &&
+                          reader.verifyFinalPadding(StreamPaddingBit::ZERO) == OK && in.get() == '!',
+                      "stream bit floating read");
+                std::istringstream skip_input(out.str() + "!");
+                CStreamBitReader skip_reader(skip_input, extent, packing);
+                check(skip_reader.skipBits(offset) == OK && codec.skip(skip_reader) == OK &&
+                          skip_reader.remaining() == 1, "stream bit floating skip");
+            }
+        }
+    }
+}
+void bit_floating() {
+    for (const auto bits : {UINT32_C(0), UINT32_C(1), UINT32_C(0x80000000),
+                            UINT32_C(0x7f800000), UINT32_C(0x7fc01234)})
+        bit_floating_roundtrip<float>(bits);
+    for (const auto bits : {UINT64_C(0), UINT64_C(1), UINT64_C(0x8000000000000000),
+                            UINT64_C(0x7ff0000000000000), UINT64_C(0x7ff8123456789abc)})
+        bit_floating_roundtrip<double>(bits);
+    const CBitFloatingCodec<float> codec(HIGH);
+    std::array<std::byte, 4> bytes{};
+    CBitWriter writer(bytes, 32, MSB);
+    check(codec.write(writer, 1.0f) == OK &&
+              bytes == std::array{std::byte{0x3f}, std::byte{0x80}, std::byte{0}, std::byte{0}},
+          "bit floating golden bytes");
+    CBitWriter short_writer(bytes, 31, MSB);
+    const auto original = bytes;
+    check(codec.write(short_writer, -0.0f) == StreamBitError::OUT_OF_BOUNDS &&
+              short_writer.position() == 0 && bytes == original, "short bit floating write");
+    CBitReader short_reader(bytes, 31, MSB);
+    float result = 2.0f;
+    check(codec.read(short_reader, result) == StreamBitError::OUT_OF_BOUNDS &&
+              short_reader.position() == 0 && result == 2.0f, "short bit floating read");
+    std::istringstream truncated(std::string("\x3f\x80", 2));
+    CStreamBitReader stream_reader(truncated, 32, MSB);
+    check(codec.read(stream_reader, result) == StreamBitError::IO_FAILURE && result == 2.0f &&
+              codec.read(stream_reader, result) == StreamBitError::IO_FAILURE,
+          "truncated bit floating read is terminal");
+    rejects([] { (void)CBitFloatingCodec<float>(static_cast<StreamValueBitOrder>(-1)); },
+            "invalid bit floating order");
+    // The same shared cursor contains bit fields, floating bits, explicit
+    // padding, an ordinary byte codec and another bit field.
+    std::ostringstream out;
+    CStreamBitWriter mixed(out, 51, MSB);
+    check(mixed.writeBits(5, 3, HIGH) == OK && codec.write(mixed, 1.0f) == OK &&
+              mixed.alignToByte(StreamPaddingBit::ZERO) == OK, "mixed floating prefix");
+    write_aligned_payload(mixed, 1, [](std::ostream& payload) { payload.put('Z'); });
+    check(mixed.writeBits(3, 3, HIGH) == OK && mixed.finish(StreamPaddingBit::ZERO) == OK,
+          "mixed floating suffix");
+    std::istringstream in(out.str() + "!");
+    CStreamBitReader mixed_reader(in, 51, MSB);
+    std::uint64_t tag = 0;
+    check(mixed_reader.readBits(tag, 3, HIGH) == OK && tag == 5 &&
+              codec.read(mixed_reader, result) == OK && result == 1.0f &&
+              mixed_reader.alignToByte(StreamPaddingBit::ZERO) == OK, "mixed floating read prefix");
+    read_aligned_payload(mixed_reader, 1, [](std::istream& payload) {
+        check(payload.get() == 'Z', "mixed byte payload");
+    });
+    check(mixed_reader.readBits(tag, 3, HIGH) == OK && tag == 3 &&
+              mixed_reader.verifyFinalPadding(StreamPaddingBit::ZERO) == OK && in.get() == '!',
+          "mixed floating read suffix");
+}
 void fixed_bytes() {
     for (unsigned width = 1; width <= 8; ++width) {
         const auto mask = UINT64_MAX >> (64 - width * 8);
@@ -272,6 +375,7 @@ int main() {
     try {
         signed_bits();
         streaming_signed_and_boolean();
+        bit_floating();
         fixed_bytes();
         floating_bits();
     } catch (const std::exception& error) {

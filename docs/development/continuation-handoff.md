@@ -1061,3 +1061,14 @@ with a non-native floating binding cannot claim native opaque provenance.
 Prepared plans remain immutable; no default changes. Shared bit/byte document
 execution, configurable Boolean byte/text representations and approximate
 floating representations remain outstanding.
+
+### Floating values on bit cursors
+
+`CBitFloatingCodec<T>` (32/64-bit IEEE storage) wraps the existing unsigned
+bit codec with exact bit casts and operates on both cursor families. No
+implicit alignment or floating arithmetic conversion. Failed reads do not
+change the result, while stream I/O errors remain terminal. Mixed bit fields,
+floating fields and an explicitly aligned existing byte codec use one cursor.
+This is a primitive, not integrated into reflected property traversal or
+reflected bit-component configuration. See the current serialization status
+breakdown for the remaining integration and release work.

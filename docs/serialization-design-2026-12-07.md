@@ -869,3 +869,15 @@ width reduction or approximate floating format. Non-native Text encoding
 cannot share native opaque provenance. Actual shared bit-cursor execution,
 other floating representations and byte/text Boolean bindings are separate
 outstanding tasks.
+
+### Exact floating values on bit cursors
+
+`CBitFloatingCodec<T>` uses the same fixed-width IEEE bit patterns on memory
+and stream-backed bit cursors, with independent cursor packing and codec
+significance order, and no implicit alignment. Binary32 and binary64 are
+supported; there is no numeric conversion or semantic range relaxation.
+The existing fixed-bit extent, skip and failure contracts apply. Mixed
+float/bit/aligned-byte sequences can use one cursor, but the ordinary
+reflected document traversal does not yet share that cursor. This is a
+transport building block, not a new default format or arbitrary precision
+floating encoder.

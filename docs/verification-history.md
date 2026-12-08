@@ -3950,3 +3950,19 @@ Initial CMake build invocation was interrupted by the short command deadline;
 the full subsequent builds completed. No pinned formatting, fresh Doxygen,
 full regression, sanitizer, other compiler or external CI qualification.
 No format defaults changed.
+
+### Exact floating bit cursor codec (December 8)
+
+Starting at `daf7461`, test-first Clang syntax compilation failed for the
+missing `CBitFloatingCodec` template. Strict Clang 17 Debug rebuilt the
+numeric encodings and bit cursor/stream/component/frame tests, including
+independent header probes. The seven-suite selected CTest run (five rebuilt
+suites and two profile executables from the preceding increment) passed 7/7
+(0.13 s). Both float widths across offsets 0–7 and all combinations of packing
+and significance orders, memory/stream byte equivalence, signed zero,
+subnormals and raw nonfinite patterns, golden bytes, skip, extent rejection,
+terminal truncation, and a mixed bit/float/aligned-byte/bit sequence passed.
+The focused numeric test also compiled and passed strict GCC 14.2 and Clang
+17 ASan/UBSan with no recovery, using the ordinary test allocation and empty
+metadata providers. These are focused tests, not library-wide sanitizer or
+compiler qualification. No new physical revision or default change.

@@ -21,18 +21,16 @@ lists of already delivered functionality.
 
 ## Implemented capabilities and explicit boundaries
 
-Initial bounded memory-backed bit cursors now support explicit bit extent,
-both physical packing directions and both value significance orders, aligned byte transfers and padding with structured
-errors. Fixed-width unsigned bit codecs and bounded aligned bridges to
-existing byte codecs now share those cursors. Bit-length-prefixed envelopes
-carry a bounded meaningful extent through sequential byte streams and byte
-transformations, with independent skipping and padding validation. Framed index
-composition supports independently encoded lengths and counts, including Base64
-transformation. The compiled document codecs
-and reflected profiles do not yet execute bit-level components. See
-[stream composition](stream-formats.md#bounded-bit-cursors) and the
-[serialization design](serialization-design-2026-12-07.md) for future Wire
-negotiation and information-dependency analysis.
+Memory-backed and sequential stream-backed bit cursors support explicit
+extent, independent packing and significance orders, aligned byte transfers
+and padding with structured errors. Unsigned, signed, Boolean and IEEE
+floating bit codecs, bit-length frames and bounded byte-codec bridges share
+those cursors. Ordinary prepared documents now also offer independent
+byte-stream floating bit-pattern bindings. Compiled document codecs still do
+not execute bit-level components through a shared cursor. See the
+[December 8 serialization status breakdown](development/serialization-status-2026-12-08.md)
+and [stream composition](stream-formats.md#bounded-bit-cursors) for the
+remaining work.
 
 | Area | Available | Important limitations | Guide |
 |---|---|---|---|
@@ -46,7 +44,7 @@ negotiation and information-dependency analysis.
 | Editing | Headless and stream editing, nested collections, generic/dynamic properties, composite controls, transactional mutation, optional retained undo/redo | Does not own arbitrary application state or roll back arbitrary native side effects | [Editing](editor-scripting.md) |
 | Runtime classes | Trusted authoritative definitions, ordinary reflected properties, inherited native virtual overrides and engine-neutral script declarations | No class unloading, hot replacement, general reentrancy or untrusted script sandbox | [Runtime classes](runtime-classes.md) |
 | Localization | Context-aware source keys, language packs, extraction with resource provenance | Application selects packs and extraction inputs; no atomic output directory replacement | [Localization](localization.md) |
-| Networking | Compact Wire codec and extension hooks | No network synchronization, delta negotiation or network protocol | [Stream formats](stream-formats.md) |
+| Networking | Static Wire, explicit ordered dictionary negotiation and batched reconciliation, bounded messages, dependent Binary graphs, recordings/replay, serializable CEvents | No final live protocol, adaptive strategy or automatic event routing | [Stream formats](stream-formats.md) |
 
 ## Choose a persistence strategy
 
@@ -68,8 +66,9 @@ See [Binary recovery](configured-binary.md#recovery-contract-and-remaining-work)
 The [application envelope version hook](asset-contexts.md#version-discovery-during-a-read)
 is covered by a synthetic two-layout regression under one fixed compiled
 Binary plan; the application selects translations, not physical codecs.
-General text adapters, external dictionary providers and multi-destination
-transport remain development work.
+Explicit external dictionary providers and routed Binary sections with a host
+transaction contract are implemented. General source selection, storage
+adapters and fully streaming multi-source operations remain development work.
 
 Unknown fields/classes, arbitrary external grammar components and compatibility
 profiles have different restrictions; check the relevant guide rather than
@@ -167,8 +166,10 @@ Historical full-suite runs are evidence for their respective revisions only.
 No universal portability, thread safety, real-time safety, stable binary ABI,
 security audit or third-party license audit is claimed. Native macOS has been
 exercised historically by the owner, but the current complete Debug/Release
-and SDK matrix remains outstanding. Windows remains unverified. Original
-Velocity code/assets are not included.
+and SDK matrix remains outstanding for the current source. The owner
+confirmed all external CI jobs at `7d9ebdc`; subsequent changes, including a
+focused MSVC Debug repair, require a fresh external run. Original Velocity
+code/assets are not included.
 
 ## Initial public release target
 

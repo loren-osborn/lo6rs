@@ -1,0 +1,80 @@
+# LO6RS development status — December 8, 2026
+
+This is a snapshot of the current implementation, not a replacement for the
+[governing design](../serialization-design-2026-12-07.md),
+[serialization roadmap](serialization-roadmap.md), or
+[verification history](../verification-history.md). The latest owner starting
+commit is `3e2b4de`; last owner-confirmed full external CI is `7d9ebdc`.
+The current branch is an advanced alpha toward 0.1.0. No new default was
+promoted. Implemented means a working capability with tests in the scope
+specified, not a production-ready or externally qualified release.
+
+## Serialization and configuration
+
+| Area | Current state | Work still needed |
+| --- | --- | --- |
+| Native object persistence | Established: direct object, tree, forest and graph, identity, cycles, transactional reconstruction; Text/Binary/static Wire | Broader configurations, actual legacy assets, full regression on final candidate |
+| Semantic reflection | Established: read-only live class/property/type descriptors, semantic constraints, runtime classes and portable schema records | Complete portable semantic vocabulary, attributes/custom descriptors, durable context definitions |
+| Physical representation | Substantial: independent integer, string, Unicode, index, framing, Base64, graph and structural policy components; reflected typed registry and immutable preparation | Remaining scalar/compound families, arbitrary property-level selections, nested plan binding, complete grammar composition |
+| Floating point | Exact IEEE binary32/64 patterns in the prepared byte-stream value layer and memory/stream bit cursors | Approximate formats with explicit rounding/fidelity; separate byte/text Boolean representations; actual shared bit-cursor property bindings |
+| Mixed bit/byte execution | Working primitives: bounded memory/sequential cursors, unsigned/signed/Boolean/floating encodings, aligned byte bridges, bit-length framing | Prepared native reflected field execution using one shared cursor, layout/extent validation and transactional object reads |
+| Text schema | Opt-in revision 7; document-selected layouts/declarations, optional sections, configurable writer emission and reader coverage, all four modes, reflected configuration V2 | Partial-schema inference, preserving unresolved historical declarations, general provider integration and candidate qualification |
+| Binary schema and dictionaries | Sectioned self-describing revision-5 candidate; embedded/external class and string dictionaries; ordered/indexed mappings and independent digest evidence | Complete semantic evidence, contextual compatibility callbacks, qualification and explicit default decision |
+| Compatibility/recovery | Strict/translated/permissive contexts, transactional historical shims, named-field recovery, on-demand portable definitions, host Text mismatch event | Retain and consult partial/unmaterializable definitions; declaration, Binary and Wire conflict events; wider automatic compound inference |
+| Resources | Named references follow current catalog identity, not contents; verified indexed mappings to native slots; stable slots/sorted traversal | Native catalog installation, wider contextual knowledge; optional content revision evidence where useful |
+| Reader knowledge | Static scoped facts, derivation and dependency analysis for prepared Binary; Text metadata inspection distinguishes absence from presence | Actual read-time knowledge, provenance and alternatives across all formats; minimal required external knowledge |
+| Physical placement/storage | Named buffers for all Binary modes, explicit routes, host publication transaction, segmented input | Concrete storage adapters, atomic cross-file publication implementation, fully streaming multi-source operation and explicit nested profiles |
+| Wire | Static format plus explicit full/delta dictionary negotiation, fixed mixed sessions, gated providers, LWN1/LWR1/LWG1 frames, bounded capture/replay including LWM1 | Reflectable protocol/authority/strategy, adaptive full transfer, fragmentation, stronger digest, live transport/recovery, final protocol and replay contract |
+| Events | CEvent is a reflected CObject; every CObject has a listener interface; cyclic application events travel through all three static formats and are delivered explicitly | Negotiated live event transport/routing when appropriate; broader compatibility event family. Borrowed diagnostics remain inspection-only |
+
+The most consequential outstanding work is integration, not the number of
+individual codecs. The library has reusable physical and semantic building
+blocks, but no single prepared general-purpose document execution model yet
+composes every one of them. The two latest commits advance exact float
+configuration and bit transport without claiming that final integration.
+
+## Wider LO6RS and release readiness
+
+| Area | Status |
+| --- | --- |
+| Native reflection, catalogs, editor foundation | Established in earlier checkpoints; scope and lifetime limits in [status](../status.md) |
+| ILCPL | Production native invocation/overload/handle/callable integration implemented and historically qualified for its initial scope; independent engine work and full current regression remain separate |
+| Optional scripting/UI/storage integrations | Node/Duktape/Lua and headless/stream/ncurses exercised historically; SDK/platform-specific qualification, Qt/ImGui and optional storage remain distinct |
+| ALife | Existing integrated terminal acceptance app, not a new passing run for this checkpoint; rerun with current configured formats and adapters |
+| Historical interoperability | Synthetic compatibility tests are not real Zax/Velocity/Ricochet acceptance; obtain and exercise actual assets |
+| Build portability | C++20 and minimal dependencies, temporary MSVC Boost.Any workaround retained; RTTI/exception-free library-wide qualification outstanding |
+| Release | Advanced alpha, not a release candidate. Last confirmed external green `7d9ebdc`; owner formatting/Doxygen checkpoint `3e2b4de` and later commits unqualified as a complete matrix |
+
+## Suggested dependency order from here
+
+1. Finish shared bit/byte reflected execution on a bounded real class fixture;
+   configurable Boolean byte/text representations and remaining reflected
+   scalar/compound bindings. Avoid changing default formats.
+2. Unify prepared physical and schema/knowledge policy configuration, preserve
+   partial historical evidence and extend compatibility events transactionally.
+3. Qualify standalone selected-schema Text and Binary candidates: complete
+   practical semantic coverage, resource identity, provenance and real
+   application round trips. Promote only after explicit review.
+4. Complete placement/storage and explicit nested plan integration as needed;
+   close native catalog and general read-time knowledge gaps.
+5. Advance negotiated Wire from framed offline sessions to host-configurable
+   strategy and live transport; apply actual use cases rather than inventing
+   unnecessary protocol machinery.
+6. Run real historical fixtures and ALife, pinned formatting/Doxygen, full
+   strict compiler/SDK regression matrix, sanitizers/fuzz and release review.
+
+Stages overlap. There is no defensible percentage-complete estimate: the
+integration and qualification work is not proportional to checklist counts.
+The deferred CFrame inverse reconstruction and animated 3D inverse research
+remain outside the initial release gate.
+
+## This iteration's verification
+
+Strict Clang 17 Debug: physical profiles and stream profiles rebuilt in the
+first increment; numeric, bit cursor, bit stream, bit component and bit frame
+suites rebuilt in the second. Seven selected CTest suites passed (0.13 s).
+Focused numeric suite passed GCC 14.2 and Clang ASan/UBSan. Missing APIs failed
+in test-first compilation. Independent header probes passed. Fresh pinned
+clang-format 23.1.1 and Doxygen 1.18.0, all other current regression targets,
+optional SDKs and external CI were not run. See the detailed verification
+history for scope.
