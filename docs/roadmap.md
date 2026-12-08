@@ -158,7 +158,9 @@ denominator. A fourth tranche retains that 24-invocation workload and its
 branch denominator, increasing non-throw coverage to 18.38% (331 additional
 records). The fifth tranche retains the same workload and denominators,
 reaching 18.52% (+213 non-throw records), including improved direct reference
-codec coverage. Isolated reader knowledge rises from 103/109 to 108/109 and the
+codec coverage. The sixth tranche exercises 75 additional non-throw records
+(18.55%); its new inline/template operations increase the denominator by 139
+within the same 24-invocation workload. Isolated reader knowledge rises from 103/109 to 108/109 and the
 native type header from 30/153 to 49/153 non-throw records. Full comparable CI baselines
 remain outstanding; these limited workloads do not close phase 4. Keep
 compiler, SDK, instrumentation, source inclusion, and workload configuration

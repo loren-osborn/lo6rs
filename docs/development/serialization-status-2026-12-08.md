@@ -156,3 +156,13 @@ ownership-aware edge service tests (`d5d67f3`). Non-throw coverage rises
 from 18.38% to 18.52% (+213 records), with identical denominators. The
 modified strict Clang suite passes. Full CI coverage and the initial
 milestone remain outstanding. See [coverage recovery](coverage-recovery.md).
+
+### Sixth coverage tranche
+
+Two existing suites gain non-owning reference and stored class dictionary
+validation tests (`cf04b01`). Strict Clang passes both; the same 24 selected
+GCC instrumented invocations pass. Non-throw coverage is 18.55%, with 75
+additional exercised and 139 additional measured records. The denominator
+is not fixed because new inline/template operations are instantiated. Full
+CI qualification and the initial coverage milestone remain outstanding.
+See [coverage recovery](coverage-recovery.md).

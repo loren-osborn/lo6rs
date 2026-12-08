@@ -4140,3 +4140,16 @@ object reports remain unchanged. Coverage reporter (21), public type names
 checks pass. No production behavior, new ILCPL run, complete CI, sanitizer
 qualification or pinned formatting claimed. See
 [coverage recovery](development/coverage-recovery.md).
+
+### Sixth coverage recovery tranche — December 8, 2026
+
+`cf04b01`: strict Clang 17 Debug passes both modified suites (0.17 s).
+GCC 14.2 Debug coverage passes the same 24 invocations (0.46 s), 51
+measured/executed object reports. Non-throw records change 28475/153755 to
+28550/153894 (18.52% to 18.55%), raw 28933/198263 to 29016/198455, lines
+10932/14339 to 10952/14350. New inline/template instantiations increase the
+denominators. Coverage reporter (21), public type names (12), style sync (5),
+reference checks (10), and both committed reference snapshots pass. No
+production behavior, new ILCPL result, full CI, sanitizer qualification,
+fresh pinned formatting or generated reference claimed. See [coverage
+recovery](development/coverage-recovery.md).

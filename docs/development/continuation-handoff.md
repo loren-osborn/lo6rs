@@ -1259,3 +1259,17 @@ See [coverage recovery](coverage-recovery.md). Phase 4 remains open; get
 complete CI coverage artifacts and prioritize portable schema validation,
 reference ownership and graph failure paths. Native ILCPL last 38.73%,
 not remeasured. Keep the local acceptance roadmap separate.
+
+### Sixth coverage tranche (2026-12-08)
+
+`cf04b01` exercises borrowed, const and weak reference contracts and bounded
+stored class dictionary validation in two existing suites. Strict Clang 17
+passes 2/2 (0.17 s); GCC 14.2 Debug coverage passes the same 24 invocations
+(0.46 s). New inline/template instantiations change measured denominators:
+28550/153894 (18.55%) non-throw, 29016/198455 (14.62%) raw, 10952/14350
+(76.32%) lines. Non-throw hits increase by 75, measured records by 139; both
+reports contain 51 measured/executed objects. Reference codecs improve to
+384/5696 and stored class dictionary storage to 124/146. See [coverage
+recovery](coverage-recovery.md). Phase 4 remains open; prioritize complete
+CI coverage evidence and substantial genuine behavior gaps. Native ILCPL
+last 38.73%, not remeasured. Keep private application acceptance separate.

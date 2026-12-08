@@ -235,3 +235,34 @@ open pending complete comparable CI reports. Native ILCPL's latest result
 remains 38.73%, not remeasured. Next prioritize portable schema validation,
 reference ownership beyond shared pointers, and graph failure handling;
 review existing tests before expanding the workload.
+
+## Sixth tranche: non-owning references and bounded class dictionaries (2026-12-08)
+
+`cf04b01` extends the graph rollback and Binary schema validation suites.
+Borrowed stack targets need no shared owner; read-only bindings reject mutable
+access; weak references preserve control-block identity without retaining
+objects. Document callbacks distinguish borrowed and weak edges, reject
+incompatible results, and encode expired references as null. The standalone
+stored class dictionary tests enforce inherited collection limits, validate
+before output, reject failed streams and excessive physical extents without
+consuming input, and reject empty class/property/type names and missing
+providers. Both modified strict Clang 17 Debug suites pass (0.17 s).
+GCC 14.2 Debug coverage passes the same 24 invocations (0.46 s); 51 object
+reports are measured and executed in both runs. New inline/template operations
+increase the measured denominator even though the invocation list is unchanged.
+
+| Scope | Lines hit | Raw records taken | Non-throw records taken |
+|---|---:|---:|---:|
+| Core, before | 10932/14339 (76.24%) | 28933/198263 (14.59%) | 28475/153755 (18.52%) |
+| Core, after | 10952/14350 (76.32%) | 29016/198455 (14.62%) | 28550/153894 (18.55%) |
+
+An additional 75 non-throw records are exercised and 139 measured. The
+reference codec header changes from 341/5580 to 384/5696; all 76 currently
+measured source lines are exercised. Stored class dictionary storage changes
+from 107/141 to 124/146 non-throw records. These are not fixed-denominator
+comparisons. No production behavior or coverage configuration changed.
+Native ILCPL remains 38.73% on its last local workload. Complete comparable
+CI reports are still needed; phase 4 stays open. At the new denominator,
+2229 additional hits would exceed 20% if the denominator remained fixed.
+Prefer the complete coverage artifact and higher-impact existing failure-path
+fixtures before investing in further small isolated improvements.
