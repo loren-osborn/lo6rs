@@ -1,4 +1,4 @@
-// A file-backed scene editor, not a Velocity file-format implementation.
+// A file-backed scene editor using the library's illustrative format.
 #include <lo6rs/lo6rs.hpp>
 #include <lo6rs/filesystem_catalog.hpp>
 #include <charconv>

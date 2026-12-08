@@ -108,4 +108,8 @@ Keep standalone consumer tests and disabled-RTTI/exception contracts intact.
 Report raw and non-throw branch records and line coverage, with comparable
 configuration and no denominator manipulation. See the parent
 [coverage guide](../../../docs/testing.md#coverage-and-serialization-fuzzing).
-These are planned development exit criteria, not a new automatic CI gate.
+These are planned development exit criteria, not a new automatic CI gate. The
+parent roadmap records a proposed scheduling compromise for owner review:
+retain the initial corrective coverage phase and both targets, then interleave
+bounded later coverage tranches with ordinary development. Coverage of failure
+paths and lifetime contracts takes priority over chasing easy branch counts.

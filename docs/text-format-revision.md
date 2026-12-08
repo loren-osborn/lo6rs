@@ -13,7 +13,7 @@ resources, authorization, gameplay validation and explicit historical schema
 conversions. No class-name switch, generic discriminator record, manual graph
 walk or hand-written text parser should be needed for ordinary level/save I/O.
 The built-in formats remain useful defaults; their structural conventions are
-not compulsory for consumer formats. No Velocity compatibility is implied.
+not compulsory for consumer formats. No external compatibility is implied.
 The JavaScript-free configuration remains first-class.
 
 ## Implemented grammar (examples omit other required properties)
@@ -146,7 +146,7 @@ ordinary loading and saving are library-driven, previous replay/retention/
 recovery assertions still pass, and the small isolated legacy fixture set
 proves migration. Run full engine-free regressions and optional adapters where
 available; document actual verification and intentional encoding changes.
-Do not claim support for historical Velocity files, guarantee conflict-free
+Do not claim support for historical external files, guarantee conflict-free
 merges, require every custom format to use this grammar, or maintain all
 experimental LO6RS encodings indefinitely. Exact grammar/API decisions,
 new-token allocation policy, tree ownership representation and format version

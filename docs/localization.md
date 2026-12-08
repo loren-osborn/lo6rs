@@ -75,7 +75,7 @@ extraction_catalog().writeFiles("translations/source");
 
 Nested scopes restore the enclosing origin. Pack reads suppress collection, so reading translations does not itself introduce new application keys. Identical keys within an origin are deduplicated; ordering is deterministic. The extraction source-file syntax uses the built-in Text codec even if the application selects other resource formats. The extraction catalog generates `executable.l10n`, one numbered `resource-N.l10n` for each origin, and `manifest.l10n` mapping those files to original resource paths. Numbered filenames avoid path traversal and filesystem-length problems; the manifest is authoritative. Use a dedicated output directory or clean stale generated files as needed. File writing reports errors but is not an atomic directory replacement. The extraction operation does not automatically load resource catalogs: an application can perform an explicit extraction pass to load all relevant resource files with their origin scopes. In non-extraction builds ordinary localized-string construction does not update the global source catalog. The editor UI itself need not be translated.
 
-See `tests/localization.cpp` and the compiled `examples/catalog.cpp`. No gettext dependency is required, and neither the pack grammar nor extraction filenames are a commitment to a historical Velocity file format.
+See `tests/localization.cpp` and the compiled `examples/catalog.cpp`. No gettext dependency is required, and neither the pack grammar nor extraction filenames are a commitment to a historical external file format.
 
 ### File-backed resource extraction
 

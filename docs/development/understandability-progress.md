@@ -882,10 +882,8 @@ committing, but clang-format 18+ and Doxygen are not available here.
 ## Checkpoint 10 — Shared read-side reconstruction
 
 Starting checkpoint: `ea25954`, recovered and verified from the saved full
-checkpoint 09 bundle in a fresh environment. The owner clarified that Velocity's
-first-encounter graph traversal did not require an owning edge and that an
-owning dictionary suffices to preserve reconstruction lifetime. This is a design
-comparison, not authenticated historical format validation.
+checkpoint 09 bundle in a fresh environment. The owner clarified that first-encounter graph traversal need not require an
+owning edge; an owning dictionary suffices to preserve reconstruction lifetime.
 
 ### Shared relationships and construction
 
@@ -998,7 +996,7 @@ It passes against CP 10 as well as CP 11: this particular representation
 already works. The generic traversal still allocates identities only in graph
 mode; common arbitrary/address-derived tree identities remain a prospective
 format-component improvement, not a completed capability. Neither this
-fixture nor the policy study establishes historical Velocity compatibility.
+fixture nor the policy study establishes historical external compatibility.
 
 ### Optional editor history
 
@@ -1421,7 +1419,7 @@ build/test commands. The source map, configured Binary, stream-format,
 serialization, scripting and roadmap guides now refer to the relocated case
 files. An obsolete statement that alternative structural layouts and opaque
 recovery were entirely future obligations is corrected, without claiming
-historical Velocity compatibility. Historical research and verification records
+historical external compatibility. Historical research and verification records
 remain unchanged.
 
 ### Verification

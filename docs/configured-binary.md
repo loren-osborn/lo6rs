@@ -297,7 +297,7 @@ For the versioned strategy, each emitted non-null class header/name is followed
 by a configured unsigned class version, checked against an explicit map or
 trusted callback. Versions for layouts with inherited and embedded properties
 must reflect their full required external layout. This is a provisional
-representative positional format, **not verified Velocity compatibility**.
+representative positional format, **not verified external compatibility**.
 The precise historical identifiers, widths, framing, resource mappings and
 cache-rebuild policy require the actual files/specifications. Rebuilding an
 asset from authoritative Text is the consuming editor's policy, not the

@@ -232,7 +232,7 @@ Both complete builds at `aa8dc92` used Duktape and ncurses enabled, including th
 | GCC 14.2 Debug (`-O0 -g1`) | 66/66 passed (44.73 s CTest elapsed) |
 | Clang 17 Debug (`-O0`, ASan/UBSan, `-g1`, leak detection and halt on UB) | 66/66 passed (52.07 s CTest elapsed) |
 
-These are fresh Linux Debug builds; a native 32-bit compilation probe (`g++ -m32`) failed because the environment lacks the 32-bit C++ standard library headers. Synthetic address folding is verified, but native 32-bit execution, macOS, Windows, and the unavailable Qt/ImGui SDKs remain unverified. The address mode is not a claim of historical Velocity file compatibility. Deleted-name reuse behavior is unchanged pending a final policy decision. The same-catalog staged loader still conservatively discards pending groups on failure, even if the particular group is not cyclic; completed prerequisite catalogs are never automatically rolled back.
+These are fresh Linux Debug builds; a native 32-bit compilation probe (`g++ -m32`) failed because the environment lacks the 32-bit C++ standard library headers. Synthetic address folding is verified, but native 32-bit execution, macOS, Windows, and the unavailable Qt/ImGui SDKs remain unverified. The address mode is not a claim of historical external file compatibility. Deleted-name reuse behavior is unchanged pending a final policy decision. The same-catalog staged loader still conservatively discards pending groups on failure, even if the particular group is not cyclic; completed prerequisite catalogs are never automatically rolled back.
 
 ## Independent resource loading correction
 
@@ -243,7 +243,7 @@ The staged-loading test was superseded, not disabled: its former API intentional
 | GCC 14.2 Linux Debug | 66/66 |
 | Clang 17 Linux Debug (`-fsanitize=address,undefined -fno-omit-frame-pointer`) | 66/66 |
 
-Both registered inventories contain 66 identical names, no disabled tests, Duktape, both ncurses PTY scenarios, the installed consumer and all deliberate compile/link rejection checks. No sanitizer errors were found in the Clang CTest log. This supersedes the earlier staged loading and rollback descriptions in the historical verification entries. True circular initialization is not supported; retain indices and defer dereferencing until initialization completes. Qt/ImGui SDK, native 32-bit, macOS, Windows, and historical Velocity-format verification remain outstanding. No new full optimized build was performed in this correction.
+Both registered inventories contain 66 identical names, no disabled tests, Duktape, both ncurses PTY scenarios, the installed consumer and all deliberate compile/link rejection checks. No sanitizer errors were found in the Clang CTest log. This supersedes the earlier staged loading and rollback descriptions in the historical verification entries. True circular initialization is not supported; retain indices and defer dereferencing until initialization completes. Qt/ImGui SDK, native 32-bit, macOS, Windows, and historical external-format verification remain outstanding. No new full optimized build was performed in this correction.
 
 ## Dependency publication, graph preflight, generic editing and filesystem discovery
 
@@ -256,7 +256,7 @@ The final source at `a17d8f2` was rebuilt and the complete inventories compared 
 | GCC 14.2 Linux Debug (`-O0 -g1`) | 67/67 passed (43.89 s CTest elapsed) |
 | Clang 17 Linux Debug (`-O0`, ASan/UBSan, leak detection, halt on UB) | 67/67 passed (53.44 s CTest elapsed) |
 
-No sanitizer diagnostics were reported. These are incremental development-tree rebuilds, not a new full Release verification. Qt/ImGui development headers and historical Velocity fixtures are still unavailable; native 32-bit, macOS and Windows execution remain unverified. Reflected publication validation cannot police arbitrary native writes; the explicit resident audit covers reflected edges only. See [status.md](status.md) for the remaining requirements, optional improvements and deferred decisions.
+No sanitizer diagnostics were reported. These are incremental development-tree rebuilds, not a new full Release verification. Qt/ImGui development headers and historical external fixtures are still unavailable; native 32-bit, macOS and Windows execution remain unverified. Reflected publication validation cannot police arbitrary native writes; the explicit resident audit covers reflected edges only. See [status.md](status.md) for the remaining requirements, optional improvements and deferred decisions.
 
 ## Named-field layout, nested opaque graph export, configured readable editing
 
@@ -267,7 +267,7 @@ The expanded unknown-field layout test, inline opaque-reference graph test, and 
 | GCC 14.2 Linux Debug (`-O0 -g1`) | 69/69 passed (30.20 s CTest elapsed) |
 | Clang 17 Linux Debug (`-O0 -g1`, ASan/UBSan, leak detection, halt on UB) | 69/69 passed (35.24 s CTest elapsed) |
 
-No sanitizer diagnostics were reported. These are Linux Debug development-tree builds, not a new full optimized or native-platform verification. Qt and ImGui SDKs, native 32-bit, macOS, Windows, and historical Velocity fixtures remain unavailable for verification. Named layout preservation is not a claim of byte-exact whole-document formatting or cross-format opaque conversion.
+No sanitizer diagnostics were reported. These are Linux Debug development-tree builds, not a new full optimized or native-platform verification. Qt and ImGui SDKs, native 32-bit, macOS, Windows, and historical external fixtures remain unavailable for verification. Named layout preservation is not a claim of byte-exact whole-document formatting or cross-format opaque conversion.
 
 ## Contract-expansion checkpoint (`cb14f98`)
 
@@ -875,7 +875,7 @@ verification above records the superseded no-op graph byte-equality contract,
 not a current requirement. The address32 encoding remains unchanged (native
 32-bit candidate, XOR-folded candidate on wider platforms, collision probing).
 
-## Explicit legacy codec and NuVelocity acceptance direction (2026-11-27)
+## Explicit legacy codec and external-format acceptance direction (2026-11-27)
 
 Starting from `2106e61`, a prospective default-format regression failed at
 `f.id == "text" && f.sequence_has_item && f.tree_class_read && f.m_pInlineGraph`.
@@ -973,7 +973,7 @@ reuses single-root tree traversal with aggregate byte and object limits,
 checks parser/writer progress, preserves the following payload on nonseekable
 streams, rejects truncation/null roots/aliases/incompatible roots, and allows
 an empty forest. The synthetic mixed-format example uses a little-endian
-length prefix and Text metadata, not actual NuVelocity bytes. Text, Binary
+length prefix and Text metadata, not actual external-format bytes. Text, Binary
 and Wire acceptance, including exact boundary rejection and round-trip
 comparison to standalone roots, passed. ALife's integrated test now also
 reconstructs an independent level and bookmark from a bounded metadata section
@@ -984,7 +984,7 @@ passed in 18.59 seconds: tree sections, contextual sequence, formats, limits,
 compatibility, polymorphic tree, inline graph, framed recovery and all three
 ALife suites. No compiler warnings in the selected build log; `git diff
 --check` passed. Full release verification remains outstanding, as do authentic
-NuVelocity fixtures and the remaining structural/recovery/property work.
+external-format fixtures and the remaining structural/recovery/property work.
 
 ## Contextual collection counts and implied tree class headers (2026-11-27)
 
@@ -1006,7 +1006,7 @@ output rejection for non-null borrowed references. The core retains ordinary
 resolution and construction; the hooks are tree-only and do not change graph
 class framing. Internal tree callback signatures now carry declared class/root
 information; these are not public entry points. Both fixtures are synthetic,
-not authenticated NuVelocity formats.
+not authenticated external formats.
 
 GCC 14.2.0 Debug, CMake, engine-free: 11/11 freshly rebuilt selected CTest
 entries passed in 18.46 seconds (compatibility, built-in formats, serialization
@@ -1030,7 +1030,7 @@ invalid properties, byte budgets, truncation and cleanup. ALife's independent
 header profile stores non-default dimensions outside its ordinary property body.
 The final selected GCC 14.2 Debug engine-free run passed 13/13 entries in 18.62 s,
 including all three ALife suites. No compiler warnings in the selected logs.
-These are synthetic fixtures, not authenticated NuVelocity compatibility.
+These are synthetic fixtures, not authenticated external-format compatibility.
 Full release, native macOS, sanitizer and optional adapter checks remain open.
 
 ## Specialized tree body framing (2026-11-27)
@@ -1054,7 +1054,7 @@ trees, contextual sequence, polymorphic tree, inline graph, framed recovery,
 and all three ALife suites). No warnings in selected build logs; `ldd` found
 no JavaScript engine dependency for ALife; `git diff --check` passed. No real
 clang-format available. These are independent synthetic contracts, not an
-external NuVelocity reader/writer or a first-class image property. Arbitrary
+external-format reader/writer or a first-class image property. Arbitrary
 body replacement/interleaving, graph extensions, nested unknown tree recovery,
 associative and dynamic properties, and full release verification remain open.
 R01–R03 are pending; no new owner policy approval inferred.
@@ -1257,7 +1257,7 @@ fresh GCC Debug 14/14 (15.50 s), including fuzz, maps, images, geometry,
 reflection/editor/script, graph rollback, runtime classes and four ALife suites.
 Added a disabled-title ignore test (red then green), opaque preservation and
 failed dynamic owning-cycle cleanup; dedicated test passed again. No exact
-Velocity fixture or full release qualification performed.
+external fixture or full release qualification performed.
 
 ### Inferred metadata evidence (2026-11-28)
 
@@ -1643,7 +1643,7 @@ an open clarification; the existing conservative implementation was retained.
 ## Cooperative colony: application-driven stabilization (2026-11-28)
 
 Parent checkpoint `dd6dc6d`. Owner requested innovative ALife features as
-integrated stress cases while historical Velocity fixtures are unavailable.
+integrated stress cases while historical external fixtures are unavailable.
 Added an opt-in native CooperativeCreature subtype, ordered weak-reference
 maps, bounded energy sharing, offspring class preservation and dead-ally
 removal. Existing sample schemas and the production library headers are
@@ -2111,7 +2111,7 @@ envelopes, shared table envelopes and configured Text syntax. No red commit.
   unavailable. Arbitrary tokenizer/inline graph grammar, arbitrary header and
   schema-provider composition, implicit collection extent, common direct-object
   and tree-section APIs, and dictionary-dependent opaque recovery remain open.
-  Historical Velocity bytes not verified.
+  Historical external bytes not verified.
 
 ## Initial 0.1.0 stabilization: bounded document operations
 
@@ -2221,7 +2221,7 @@ to reject under strict mode. Focused configured Binary ASan/UBSan with leak
 detection passed. The exact published stream-profile program also compiled and
 ran independently. `git diff --check` passed. No full Debug/Release inventory,
 SDK-enabled scripting regression, broader sanitizer run, native macOS build or
-historical Velocity fixtures were qualified in this slice. The prior full
+historical external fixtures were qualified in this slice. The prior full
 engine-free result at `506029a` remains historical evidence only. No beta/RC
 or 0.1.0 release tag was created; missing-class and typed Binary recovery and
 remaining format composition/API qualification stay open.
@@ -2573,7 +2573,7 @@ This is selected local verification, not a complete CI/SDK matrix result.
 Pinned clang-format and Doxygen are unavailable locally; reference generation
 and external strict CI remain to be run. Native variants are intentionally
 separate from contextual supplemental storage. Generalized compound overrides,
-self-reflected/persistent contextual definitions and historical CFrame codecs
+self-reflected/persistent contextual definitions and historical specialized image codecs
 remain outstanding. See [semantic types](semantic-types.md) for the migration,
 wire and capability contracts and their limits.
 
@@ -2612,7 +2612,7 @@ The full external compiler/SDK matrix, pinned clang-format and Doxygen
 regeneration remain unqualified. Existing generated reference files and the
 ILCPL sublibrary were not changed. Remaining work includes persistent,
 self-reflective contextual definitions, automatic compound schema inference,
-explicitly safe native constraint relaxation, and historical CFrame codecs.
+explicitly safe native constraint relaxation, and historical specialized image codecs.
 See [explicit compound overrides](asset-contexts.md#explicit-compound-overrides)
 for the new registration, physical-format and lifetime constraints.
 
@@ -2675,7 +2675,7 @@ The full external compiler/SDK matrix, pinned clang-format and Doxygen
 regeneration are unqualified. ILCPL and generated reference files are
 unchanged. Live metadata is intentionally inspection-only; persistent schema
 reconstruction, remaining concrete descriptor families, method/parameter
-metadata and historical CFrame codecs remain future milestones. See
+metadata and historical specialized image codecs remain future milestones. See
 [self-reflection](self-reflection.md) for explicit bootstrap, native layout
 changes, registration, lifetime, and security boundaries.
 
@@ -2713,7 +2713,7 @@ ILCPL and the generated API reference remain unchanged.
 The portable document intentionally covers declarations, not every asset-context
 service or arbitrary native metadata. Inherited executable overrides and
 class/property attributes are not silently copied into it. Nested transactional
-schema installation, general compound schema inference and historical CFrame
+schema installation, general compound schema inference and specialized image
 codecs remain outstanding. Further self-reflection should follow the
 [configurable serialization milestone](stream-formats.md#next-configurable-serialization-milestone)
 and representative historical asset requirements.

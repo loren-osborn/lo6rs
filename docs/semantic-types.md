@@ -397,7 +397,7 @@ default. The point, line, rectangle, polygon and color descriptors have explicit
 `SemanticKind` identities while retaining their structural array or sequence
 contracts. Polygon descriptors compare unequal to ordinary sequences of the
 same points. Existing point, polygon and color wire layouts are unchanged.
-These are reusable semantic values, not a claim about historical Velocity
+These are reusable semantic values, not a claim about historical external
 struct layouts.
 
 `CString` / `cstring_type()` represent nullable owned NUL-terminated text.

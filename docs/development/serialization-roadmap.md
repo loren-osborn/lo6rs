@@ -5,7 +5,8 @@ This is the rolling implementation-status companion to the governing
 are completed within the scope stated, not claims of full external CI or
 historical compatibility. Update this checklist at each bounded checkpoint. The
 [owner-approved sequence of December 8](../roadmap.md#owner-approved-sequence-2026-12-08)
-governs scheduling: shared bit/byte execution, named application modes, virtual
+governs scheduling: shared bit/byte execution, a public-documentation scope
+review (completed), named application modes, virtual
 class dispatch, then branch coverage above 20% in each library, documentation
 clarity, source clarity, and progressive coverage above 80% in each. The
 remaining technical checklist is not an alternative priority order.
@@ -206,7 +207,8 @@ remaining technical checklist is not an alternative priority order.
   one bounded cursor, explicit alignment and extent, prepared configurations,
   round trip and transactional failures.
 - [ ] **Phase 2:** Library default Text/Binary/Wire enum and application-defined
-  enum-named serialization types; configuration registry and CObject dispatch.
+  enum-named serialization types; `unsigned int` registry keys and virtual
+  CObject dispatch. Standard and application enum values share the ID space.
 - [ ] **Phase 3:** Virtual per-class mode selection, inherited redirection or
   rejection, reader symmetry and explicitly bounded nested overrides. See
   [dispatch design](../serialization-design-2026-12-07.md#named-serialization-types-and-virtual-dispatch-2026-12-08).
@@ -215,12 +217,12 @@ remaining technical checklist is not an alternative priority order.
   error/timeouts and live transport integration, additional payload modes,
   optional initial-knowledge provisioning in recordings, final specification.
   Existing Wire defaults are static; neither strategy is implicitly selected.
-- [ ] Real Zax/Velocity/Ricochet asset interoperability, ALife acceptance,
+- [ ] Representative external asset interoperability, ALife acceptance,
   release qualification and complete external compiler/SDK CI.
 
 ## Deferred research (not initial-release gates)
 
-- [ ] Joint inverse reconstruction of JPEG and independently dithered CFrames.
+- [ ] Joint inverse reconstruction of JPEG and independently dithered image representations.
 - [ ] Approximate 3D reconstruction from multiple animated/rotated renderings.
 
 The last owner-confirmed complete external CI checkpoint is `7d9ebdc`.

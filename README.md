@@ -44,7 +44,9 @@ Six R’s, hence **LO6RS** (formal acronym: LORRRRRRS).
 
 An independent C++20 library for native-object reflection, semantic types, serialization, list-oriented resource management and graph editing. Ordinary native members remain ordinary C++; resource identities are named, with retention independent of payload loading. The core is accompanied by optional UI and scripting adapters.
 
-**Development status:** advanced alpha toward the initial 0.1.0 release, with provisional APIs and file formats. The supplied formats are illustrative, not verified Velocity formats. No original Velocity source or assets are included. See [current status](docs/status.md) for verified functionality and limitations.
+LO6RS draws inspiration from Reflexive Entertainment’s Velocity Engine.
+
+**Development status:** advanced alpha toward the initial 0.1.0 release, with provisional APIs and file formats. The supplied formats are LO6RS conventions, not claims of compatibility with external file formats. See [current status](docs/status.md) for verified functionality and limitations.
 
 ## Build and try it
 
@@ -161,4 +163,4 @@ The [generated API reference](docs/api/README.md) is browsable on GitHub; the
 for local HTML/XML and `make doxygen-markdown` for GitHub-readable Markdown
 when Doxygen and Python are installed.
 
-The project uses the [MIT License](LICENSE). Third-party dependencies remain subject to their own licenses. No license for proprietary code/assets or guarantee of acceptance into ScummVM is implied.
+The project uses the [MIT License](LICENSE). Third-party dependencies remain subject to their own licenses. No license for third-party proprietary code or assets is implied.

@@ -847,7 +847,7 @@ with those dimensions before reconstructing its remaining reflected fields.
 The profile omits the dimensions from the body, so the test cannot succeed
 by reconstructing them later. The fixture also includes an independent
 bookmark root, a following raw binary payload, and invalid-header rejection.
-This is not a supported new normal file extension or a NuVelocity format;
+This is an illustrative profile, not a supported new normal file extension;
 ordinary ALife saves, editor defaults and explicit legacy migration retain
 their existing behavior.
 
@@ -891,7 +891,7 @@ resource names are unchanged. The application selects the profile through
 `CContext::select`; it does not implement a separate parser. Text, Binary and
 Wire are all tested. Use `.legacy` (Text) outside level discovery; positional
 Binary/Wire schemas require the correct explicit profile, not autodetection.
-This is a synthetic compatibility case, not a historical Velocity format.
+This is a synthetic compatibility case, not a historical external format.
 
 ### Localize presentation, not data
 
@@ -1105,7 +1105,7 @@ integer candidate promotes Current HP without changing the original bytes. Re-ex
 uses ordinary LO6RS Text tree serialization. Restoring the authoritative class
 label reconstructs the original level. The recovered placeholder level is
 never simulated; this is a controlled compatibility fixture, not an automatic
-recovery mode for gameplay or a claim of historical Velocity compatibility.
+recovery mode for gameplay or a claim of historical external compatibility.
 
 The recovery-only integrated acceptance also adds an unknown rating to the
 embedded original level and independently owned running level in a Text graph.

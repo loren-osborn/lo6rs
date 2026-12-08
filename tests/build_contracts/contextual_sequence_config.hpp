@@ -1,6 +1,6 @@
 #pragma once
 namespace lo6rs::serialization {
-// Synthetic independent framing, not a claim about NuVelocity's bytes.
+// Synthetic independent framing, not a claim about external-format bytes.
 struct CContextualSequence : CBinary {
     static constexpr std::string_view ID = "contextual-sequence";
     static constexpr std::string_view LABEL = "Contextual sequence";

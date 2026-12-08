@@ -247,7 +247,7 @@ def check_documentation(root: Path) -> list[str]:
         paths.update((root / relative).rglob('*.md'))
     for path in sorted(paths):
         if not path.is_file() or any(path.is_relative_to(root / generated)
-                                     for generated in ('docs/api', 'embedded/ilcpl/docs/api')):
+                                     for generated in ('docs/api', 'embedded/ilcpl/docs/api', 'docs/notes-local')):
             continue
         relative = path.relative_to(root).as_posix()
         for source, offset in documentation_blocks(path.read_text(encoding='utf-8')):

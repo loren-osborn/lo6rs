@@ -54,7 +54,7 @@ bytes and truncation/limit cases. The sectioned graph and configured Binary
 suites also verify synthetic alternative structural layouts, independently
 framed fields and supported opaque recovery.
 Authenticated historical format compatibility remains a separate obligation.
-Do not wait for Velocity files or use their presumed grammar as a design input.
+Do not wait for external files or use their presumed grammar as a design input.
 
 ## Build matrix and running tests
 

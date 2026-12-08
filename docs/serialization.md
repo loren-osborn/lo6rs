@@ -69,7 +69,7 @@ For format selection, use these names deliberately:
 | `default_stream_text()` / `default_stream_binary()` / `default_stream_wire()` | Compiled document profiles; notably the Binary profile has string and schema dictionaries and independent field framing. |
 | `format<CLegacyText>()` | Explicit migration path for the previous counted grammar. |
 
-These are not authenticated Velocity formats. No automatic detection of a
+These are not authenticated external formats. No automatic detection of a
 historical grammar is implied. For an executable introduction use the
 [Quick Start](quickstart.md#start-with-a-native-object); for composed profiles
 use the [stream format example](stream-formats.md#default-document-profiles).
@@ -509,7 +509,7 @@ an independent representation decision. Current tree encodings omit them.
 See `tests/object_traversal.cpp` for round trips with weak-first and raw-first
 relationships, graph-only ownership, and direct-object const/borrowed bindings.
 
-The Binary, Wire and explicit LegacyText graph envelope contains `Classes` (ordered class names) and `Objects` (the matching sequence of ordinary object bodies). LegacyText uses human-readable class and field names and exposes body values directly, not escaped nested documents. Binary/wire use programmatic class names and their own sequence encodings. It is not a historical Velocity format. No external identity bindings are accepted for automatic graphs. All pointer targets must be live at write time. Embedded reflected values do not have independently reconstructible graph identities: Text and table-based graph writers reject references to an embedded value encountered through ordinary reflected serialization, regardless of whether the reference or the value is discovered first. Use a separately owned graph object if it needs an addressable persistent identity. Custom codecs must preserve this distinction; manually written bodies that bypass the ordinary object-value codec do not automatically participate in this check. Class factories and migration functions may have external side effects that cannot be rolled back. `CContext::m_allowGraphClass` can restrict permitted classes, especially when loading files, and `m_maxGraphBytes` (default 64 MiB), `m_maxCollection`, `m_maxString` and `m_maxDepth` constrain I/O. The graph reader does not require seeking; inline Text stages bounded record bodies; applications should still check framing/trailing data as appropriate. Write buffers encoded bodies to discover references before emitting the class table, with a byte budget, and an output failure can leave a partial stream. These controls do not make arbitrary codecs or native constructors safe for adversarial inputs. Both raw standard collection codecs and reflected array/sequence/optional descriptors now consume the nesting budget when recursing and enforce cardinality (including a populated optional when `m_maxCollection == 0`). For custom recursively composed codecs, `CContext::nested()` supplies a child with a decremented depth limit; custom code is responsible for honoring it.
+The Binary, Wire and explicit LegacyText graph envelope contains `Classes` (ordered class names) and `Objects` (the matching sequence of ordinary object bodies). LegacyText uses human-readable class and field names and exposes body values directly, not escaped nested documents. Binary/wire use programmatic class names and their own sequence encodings. It is not a historical external format. No external identity bindings are accepted for automatic graphs. All pointer targets must be live at write time. Embedded reflected values do not have independently reconstructible graph identities: Text and table-based graph writers reject references to an embedded value encountered through ordinary reflected serialization, regardless of whether the reference or the value is discovered first. Use a separately owned graph object if it needs an addressable persistent identity. Custom codecs must preserve this distinction; manually written bodies that bypass the ordinary object-value codec do not automatically participate in this check. Class factories and migration functions may have external side effects that cannot be rolled back. `CContext::m_allowGraphClass` can restrict permitted classes, especially when loading files, and `m_maxGraphBytes` (default 64 MiB), `m_maxCollection`, `m_maxString` and `m_maxDepth` constrain I/O. The graph reader does not require seeking; inline Text stages bounded record bodies; applications should still check framing/trailing data as appropriate. Write buffers encoded bodies to discover references before emitting the class table, with a byte budget, and an output failure can leave a partial stream. These controls do not make arbitrary codecs or native constructors safe for adversarial inputs. Both raw standard collection codecs and reflected array/sequence/optional descriptors now consume the nesting budget when recursing and enforce cardinality (including a populated optional when `m_maxCollection == 0`). For custom recursively composed codecs, `CContext::nested()` supplies a child with a decremented depth limit; custom code is responsible for honoring it.
 
 See `examples/graph.cpp` and `tests/graph.cpp` for complete runnable examples, round trips in all formats, legacy class names, class policy, malformed data, size limits and consecutive graphs on a stream.
 
@@ -537,7 +537,7 @@ write_graph(bytes, root, format<CBinary>(), options);
 auto restored = read_graph_strict(bytes, format<CBinary>(), options);
 ```
 
-The writer uses the canonical `CObject` address, folds the high and low 32-bit halves with XOR, and assigns a nonzero unused token by probing upward on collisions (wrapping past zero). On a 32-bit platform the candidate is the native address. Repeated references reuse the same token. These are opaque identities, not addresses to dereference, and zero denotes null. `CBinary` encodes a token in four little-endian bytes, `CLegacyText` uses unsigned decimal numbers, and `CWire` uses unsigned varints. Default Text graph references use typed eight-digit hexadecimal tokens. The counted graph envelope includes a matching `Identities` sequence between `Classes` and `Objects`; the reader validates count, nonzero values and uniqueness before binding all known nodes. Unknown-class inference and typed placeholders use the same ID map. The caller must select the same mode on read and write; the format is not automatically detected. This is an illustrative encoding, not verified historical Velocity grammar.
+The writer uses the canonical `CObject` address, folds the high and low 32-bit halves with XOR, and assigns a nonzero unused token by probing upward on collisions (wrapping past zero). On a 32-bit platform the candidate is the native address. Repeated references reuse the same token. These are opaque identities, not addresses to dereference, and zero denotes null. `CBinary` encodes a token in four little-endian bytes, `CLegacyText` uses unsigned decimal numbers, and `CWire` uses unsigned varints. Default Text graph references use typed eight-digit hexadecimal tokens. The counted graph envelope includes a matching `Identities` sequence between `Classes` and `Objects`; the reader validates count, nonzero values and uniqueness before binding all known nodes. Unknown-class inference and typed placeholders use the same ID map. The caller must select the same mode on read and write; the format is not automatically detected. This is an illustrative encoding, not verified historical external grammar.
 
 `CObjectGraph::identity(i)` exposes the original token as a canonical decimal string and `identityEncoding()` identifies the mode. The normal root overload generates tokens from the selected write-time encoding, regardless of the IDs in a previous input. Writing the original `CObjectGraph` explicitly requests preservation of the input identity context (important for opaque fields), and allocates unused tokens for newly discovered objects. A different encoding is rejected by that overload. This is a recovery/archive operation, not ordinary graph persistence. In individual object operations, `CContext::bind` takes the canonical decimal token as a string; address mode rejects zero, overflow and malformed non-null token strings on write. No actual pointer is reconstructed from an address token. Address-derived IDs disclose bits of process addresses and are not deterministic across independent runs. Prefer the default sequential mode for reproducible files, untrusted recipients and ordinary networking.
 
@@ -610,7 +610,7 @@ Every non-final polymorphic class explicitly used as a permissive deserializatio
 
 The graph reader allocates known classes first. For Text graphs containing unknown classes it then scans the declared structural schemas for incoming reference constraints, before constructing placeholders. It now narrows all unknown instances sharing a serialized class name in the current graph to the most specific compatible base, including constraints found in inherited fields of other unknown objects, and in arrays, sequences, optional values and inline objects. Incompatible sibling requirements, even on different instances of one unknown class, are rejected before placeholder construction. A root without typed incoming references defaults to `CUnknownObject`; `m_pUnknownRootBase` supplies a lower bound, and `m_unknownBaseFor(original_name)` supplies an explicit base when application knowledge is needed. The scanner does not execute native getters, setters, migration functions or arbitrary custom codecs, and never guesses that an opaque field is a reference. Custom named formats can opt into this scan with `GENERIC_REFERENCE_SCAN=true` if their generic reader delimits both field and sequence values using the configured format grammar; derived formats that change that contract should explicitly disable it. Formats without this capability use the earlier lazy, expected-base factory selection and may need explicit hints. `m_allowGraphClass` restricts known factories; when present, unknown factories also require explicit permission through `m_allowUnknownGraphClass`. These restrictions do not constitute a security sandbox.
 
-Use `write_graph(stream, original_graph, format, context)` for graphs containing opaque data. It preserves the original record order and local IDs, including records reachable only through opaque fields. A root-only write rejects opaque data, including in inline objects and contained objects reached through the serialized properties, because it cannot reliably discover/rewrite hidden reference identities. The constraint is propagated through the serialization context; custom recursive codecs must forward that context. Do not interpret opaque identifiers as ordinary native pointers. Opaque data cannot automatically change encoding or schema. Unknown named values and classes round-trip with Text and the consumer test-only framed binary codec; no claim is made about actual historical Velocity grammar or Krisztián's editor fixtures.
+Use `write_graph(stream, original_graph, format, context)` for graphs containing opaque data. It preserves the original record order and local IDs, including records reachable only through opaque fields. A root-only write rejects opaque data, including in inline objects and contained objects reached through the serialized properties, because it cannot reliably discover/rewrite hidden reference identities. The constraint is propagated through the serialization context; custom recursive codecs must forward that context. Do not interpret opaque identifiers as ordinary native pointers. Opaque data cannot automatically change encoding or schema. Unknown named values and classes round-trip with Text and the consumer test-only framed binary codec; no claim is made about external historical formats.
 
 ### Shared recovered definitions and type candidates
 
@@ -640,7 +640,7 @@ syntax; its opaque-only variant demonstrates independent capabilities for captur
 reference scanning and candidate inference. Packed `format<CBinary>()` and `format<CWire>()` retain their original framing.
 The separately composed dictionary Binary profile supports bounded opaque
 known-class recovery, not inferred typed promotion. Format boundaries still
-determine which bytes can be preserved; actual Velocity compatibility and arbitrary alternate graph envelopes
+determine which bytes can be preserved; actual external compatibility and arbitrary alternate graph envelopes
 are not established.
 
 ## Compatibility profiles
@@ -723,7 +723,7 @@ and count-free text fixtures: two fields of the same vector type use different
 prefixes; nesting, aliases, child scopes, ordinal, malformed prefix, truncated
 input, limit and rollback checks exercise the general hooks. The binary graph
 fixture uses known classes; the text fixture deliberately disables generic
-capture and graph capabilities. These are not NuVelocity fixtures. Contextual
+capture and graph capabilities. These are not external-format fixtures. Contextual
 counts and implied tree class headers are now available as described below;
 parameterized tree reconstruction is described below. Arbitrary sectioned
 graph framing remains open; bounded multi-root tree sections are available
@@ -753,7 +753,7 @@ additional syntax before it can claim unknown-data recovery support.
 The independent `CContextualCount` test format adds a field tag and nesting
 depth to a binary count, without any item-prefix hooks. It tests exact bytes,
 truncation, excessive counts, profile aliases and rollback, and known-schema
-graph reconstruction. It is a synthetic fixture, not a NuVelocity codec.
+graph reconstruction. It is a synthetic fixture, not an external-format codec.
 
 ### Contextual and implied tree class headers
 
@@ -792,7 +792,7 @@ and format hooks rather than install the internal traversal callbacks.
 The synthetic `CImpliedClass` fixture uses a marker for an exact declared
 class, null, or an explicit subtype. It exercises nested shared, embedded and
 borrowed values, profile aliases, malformed headers, truncation, incompatible
-classes and authorization. It is not an external NuVelocity grammar. Construction parameters can be added independently of the class-name codec
+classes and authorization. It is not a verified external grammar. Construction parameters can be added independently of the class-name codec
 as described below, with independent body framing.
 
 ### Parameterized tree construction
@@ -839,7 +839,7 @@ classes, semantic field validation, liveness, and bounded multi-root streams.
 ALife additionally relocates non-default level dimensions to an illustrative
 asset header using a compatibility profile that omits them from the ordinary
 reflected body. The default Text/Binary/Wire formats and ordinary level files
-are unchanged. These are independent synthetic formats, not NuVelocity
+are unchanged. These are independent synthetic formats, not external-format
 compatibility claims. Image descriptors and staged graph construction headers were implemented in subsequent checkpoints (see the semantic-types guide and graph hooks below).
 
 ### Specialized tree body framing
@@ -879,7 +879,7 @@ asset format now emits a byte-per-cell occupancy preview derived from its
 actual terrain before the ordinary level body, verifies it against the
 reconstructed terrain, and rejects corrupted previews. The ordinary save
 format and authoritative terrain representation are unchanged. These examples
-are not authenticated NuVelocity grammars or an image property implementation.
+are not authenticated external-format grammars or an image property implementation.
 
 ### Independent staged graph envelopes
 
@@ -912,7 +912,7 @@ The synthetic `CSectionedGraph` fixture encodes bodies before reverse-order
 class/identity tables, uses one-byte class tags and one-byte reference slots,
 and checks exact bytes, cyclic ownership, aliases, custom identity export,
 truncations, duplicates, invalid slots, denied classes and byte/node limits.
-It is not a historical Velocity fixture.
+It is not a historical external fixture.
 
 ### Agreed extensibility target (not fully implemented)
 
@@ -947,11 +947,9 @@ modified values use the applicable encoding. Keep the inferred schema provisiona
 and separate from authoritative runtime classes. Unsupported relocation or
 cross-format conversion must be reported rather than silently corrupting data.
 
-Velocity details were deliberately not used to design the core. Synthetic
-consumer-format tests will establish granular overrides and substantially
-different structural layouts before any historical format is attempted. Actual
-Velocity integration is a later consumer-side acceptance exercise, not a
-required built-in encoding. See [design acceptance tests](design-decisions-2026-11-25.md#format-extensibility-acceptance-obligations-7)
+Synthetic consumer-format tests establish granular overrides and substantially
+different structural layouts independently of external-format integration, which
+is a consumer-side acceptance exercise rather than a required built-in encoding. See [design acceptance tests](design-decisions-2026-11-25.md#format-extensibility-acceptance-obligations-7)
 and the [roadmap](roadmap.md).
 
 ## Symmetric field limits and unknown-class authorization
@@ -1011,14 +1009,14 @@ Image dimensions and palette semantics are described in [semantic types](semanti
 existing enclosing tree/graph byte budget remains independent. The reader
 uses the declared image size as a tighter pixel budget and limits palette
 bytes before allocation. Direct unframed blob reads do not imply a whole-file
-budget. This is a new LO6RS value encoding, not a historical CFrame format.
+budget. This is a new LO6RS value encoding, not a historical specialized image format.
 
 ### Geometry and C-string values
 
 Points and RGBA values delegate to fixed-array framing; polygons delegate to
 sequence framing. Owned `CString` uses optional string framing, retaining the
 null/empty distinction. Existing property encodings are unaffected; these
-new semantic values do not assert any historical Velocity ABI or grammar.
+new semantic values do not assert any historical external ABI or grammar.
 
 ### Intentional dynamic property sections
 
@@ -1033,7 +1031,7 @@ encoding; a named dynamic section is rejected unless explicitly preserved as
 opaque unknown data (a declared ordinary field is still treated normally).
 Enabled positional files require matching title mode; there is no automatic
 mode detection or change of existing default encodings for disabled titles.
-The section is a new LO6RS convention, not authenticated Velocity syntax.
+The section is a new LO6RS convention, not authenticated external syntax.
 
 ### Contextual staged graph and field framing
 

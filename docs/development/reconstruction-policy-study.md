@@ -6,7 +6,7 @@ This note records the design investigation following checkpoints 09–10. Read
 it before changing the graph/tree scheduling or identity mechanisms. The goal
 is to preserve existing formats and safety contracts while permitting historical
 first-encounter formats. This is an architecture decision record, not a claim
-that Velocity files have been authenticated or that a new streaming reader has
+that external files have been authenticated or that a new streaming reader has
 been implemented.
 
 ## Contents

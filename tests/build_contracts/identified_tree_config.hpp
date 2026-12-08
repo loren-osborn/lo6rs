@@ -1,7 +1,7 @@
 #pragma once
 namespace lo6rs::serialization {
 // Synthetic historical-style layout: every non-null definition carries an
-// explicit ordinal, despite the topology being a tree. Not a Velocity codec.
+// explicit ordinal, despite the topology being a tree. Not an external-format codec.
 // The header hook owns the physical policy; Context copies share its counter.
 struct CIdentifiedTree : CBinary {
     static constexpr std::string_view ID = "identified-tree", LABEL = "Identified tree";

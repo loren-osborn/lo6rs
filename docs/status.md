@@ -2,7 +2,7 @@
 
 LO6RS is an independently implemented C++20 library in advanced alpha toward
 0.1.0, not a completed production game engine or authenticated implementation
-of historical Velocity formats. This guide helps developers evaluate what they
+of historical external formats. This guide helps developers evaluate what they
 can use now, what is experimental, and what still needs design or qualification.
 The [agreed design decisions](design-decisions-2026-11-25.md) govern intended
 scope; the [roadmap](roadmap.md) tracks remaining requirements. They are not
@@ -168,8 +168,7 @@ security audit or third-party license audit is claimed. Native macOS has been
 exercised historically by the owner, but the current complete Debug/Release
 and SDK matrix remains outstanding for the current source. The owner
 confirmed all external CI jobs at `7d9ebdc`; subsequent changes, including a
-focused MSVC Debug repair, require a fresh external run. Original Velocity
-code/assets are not included.
+focused MSVC Debug repair, require a fresh external run. No external-format compatibility is implied by these results.
 
 ## Initial public release target
 

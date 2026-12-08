@@ -69,7 +69,7 @@ on Intel macOS/AppleClang: 199 passed, 11 scripting skips, zero failures
 open; see verification history.
 ALife remains a terminal acceptance application; a graphical UI is not a
 release requirement. Owner formatting checkpoint `6e74713` is preserved; final
-qualification will apply to the exact candidate source. Historical Velocity verification requires external fixtures
+qualification will apply to the exact candidate source. Historical external verification requires external fixtures
 and is separately tracked, not a claim of 0.1.0 compatibility.
 
 ## Quality and publication criteria
@@ -111,7 +111,7 @@ and is separately tracked, not a claim of 0.1.0 compatibility.
 Previously deferred networking/synchronization, general concurrency/real-time
 safety, arbitrary native vtable synthesis, hot class replacement/unloading and
 live metadata self-reflection are not automatically elevated into first-release
-requirements. Actual historical Velocity integration requires verified format
+requirements. Actual historical external integration requires verified format
 knowledge and permission where necessary; it is not a blocker to generic
 format extension work. Any proposed change to this scope must be reviewed.
 
@@ -152,8 +152,8 @@ class registration and metadata rather than re-asking R01–R03.
 
 ## External-format acceptance workstream (owner direction, 2026-11-27)
 
-Use NuVelocity compatibility as a concrete target for the existing extensible
-reflection, reconstruction and persistence contract, not a replacement for
+Use independent consumer formats to exercise the existing extensible
+reflection, reconstruction and persistence contract, not to replace
 LO6RS's semantic model or default Text. This updates the priority of the
 research workstream; it does not approve every proposed API, upstream quirk,
 additional dependency or release/platform policy. Maintain independent
@@ -164,23 +164,18 @@ implementation, provenance, TDD and ALife acceptance.
 | A.1 Explicit counted legacy codec | Distinct opt-in tag; same bytes; migration of original Maze assets; normal ALife editor uses revised text | Implemented in this slice; see verification history |
 | A.2 Global default Text | Ordinary consumer/test migration including legacy recovery layouts and scene/localization tools; no competing normal default | Default switched; actual ALife Git merge and pre-merge full 172-test regression passed; final release matrix remains Gate E |
 | C.1 Text format | Pinned upstream grammar and representative legal fixtures; independently configured exact reader/writer | Open |
-| C.2 Binary formats | Pin and investigate decoder variants, distinguish mixed asset envelopes from generic object persistence | Source survey of Mode 3/4 begun; owner reports original binary persistence methods, Zax model usage and named list references; exact original grammar and external execution open |
+| C.2 Binary formats | Representative authorized fixtures; distinguish specialized asset envelopes from generic object persistence | External grammar and verification remain open |
 | C.3 Structural extensibility | Context-aware labels, implied types, multi-root bounded sections, parameterized construction/body; common core reconstruction | Context-aware collection openings/item prefixes, implied tree class headers, bounded multi-root tree sections and parameterized tree construction and specialized tree body framing implemented with synthetic fixtures; independent staged graph sections and alternate identities implemented; paired contextual graph construction/body hooks, per-field payload framing and file-local resource dictionaries implemented in synthetic fixtures; arbitrary layouts still require consumer codecs |
 | C.4 Property coverage | Associative types, legitimate title-mode dynamic properties, image/bulk data, geometry and safe C-string semantics; editing/undo/retention | Ordered/hash maps and owned image/bulk values implemented; specialized map/image UI remains; reusable geometry, owned C-string values and title-mode dynamic properties implemented; external section syntax unverified |
 | C.5 External verification | Both directions where upstream support exists, deterministic bytes where applicable, malformed input and allocation/rollback cases | Open |
 | D/E Integrated and release acceptance | ALife and full release-gate verification, engine-free and applicable optional adapters | Full reconciled engine-free Debug integration verified; optimized, sanitizer, optional adapter, external-format and platform qualification remain open. Gate E remains open |
 
-See the [binary survey](research/nuvelocity-binary-formats-2026-11-27.md) for
-new evidence and candidate fixtures. The current blockers to asserting exact
-external compatibility are lack of a pinned upstream snapshot, executable
-oracle and authentic, authorized fixtures; these do not block generic work.
-R01–R03 were resolved on 2026-11-27. Reconciliation preserves those decisions; see the current verification record.
+Exact external compatibility requires verified format knowledge, authorized
+fixtures and an independent verification oracle. These do not block generic
+work. R01–R03 were resolved on 2026-11-27. Reconciliation preserves those
+decisions; see the current verification record.
 
-The [owner source observations](research/velocity-owner-source-observations-2026-11-28.md)
-separate original binary persistence, specialized frame resources, unused XML
-methods, and numeric network deltas. Default Wire remains name-based for
-resource references. This is research evidence, not an approved expansion to
-XML or network synchronization/delta implementation. Gate B owning-tree population inference shares graph recovery; automatic
+Gate B owning-tree population inference shares graph recovery; automatic
 native-base narrowing is implemented in structurally scan-capable named formats
 and embedded aggregation through selected ordinary fields is implemented.
 The instance-level typed reflection overlay closes the ordinary inspection/edit path for present promoted values; direct-object aggregation also shares the same transactional finalizer. Consumer-supplied metadata capture and validation are implemented; generic recovery acceptance is verified, with external-envelope recovery dependent on the available framing/schema.
@@ -204,7 +199,6 @@ This remains the normative direction in design §§7 and 9. The generated bridge
 
 See [Gate A–D evidence audit](gate-abcd-audit-2026-11-28.md) for pre-merge acceptance traceability and limits.
 
-The [original Velocity three-format acceptance research](research/velocity-three-format-acceptance-2026-11-27.md) is recovered alongside the NuVelocity survey. Text, Binary and Wire historical compatibility are independent targets; LO6RS built-ins are not original encodings.
 
 ## Documentation/design audit follow-up (2026-11-28)
 

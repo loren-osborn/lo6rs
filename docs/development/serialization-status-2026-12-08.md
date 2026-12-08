@@ -42,7 +42,7 @@ and bit transport without claiming that final integration.
 | ILCPL | Production native invocation/overload/handle/callable integration implemented and historically qualified for its initial scope; independent engine work and full current regression remain separate |
 | Optional scripting/UI/storage integrations | Node/Duktape/Lua and headless/stream/ncurses exercised historically; SDK/platform-specific qualification, Qt/ImGui and optional storage remain distinct |
 | ALife | Existing integrated terminal acceptance app, not a new passing run for this checkpoint; rerun with current configured formats and adapters |
-| Historical interoperability | Synthetic compatibility tests are not real Zax/Velocity/Ricochet acceptance; obtain and exercise actual assets |
+| Historical interoperability | Synthetic compatibility tests are not real external acceptance; obtain and exercise actual assets |
 | Build portability | C++20 and minimal dependencies, temporary MSVC Boost.Any workaround retained; RTTI/exception-free library-wide qualification outstanding |
 | Release | Advanced alpha, not a release candidate. Last confirmed external green `7d9ebdc`; owner formatting/Doxygen checkpoint `3e2b4de` and later commits unqualified as a complete matrix |
 
@@ -52,7 +52,8 @@ The [governing roadmap](../roadmap.md#owner-approved-sequence-2026-12-08)
 sets the following priority sequence, replacing the earlier suggested order:
 
 1. Shared reflected bit/byte execution on a bounded actual class fixture.
-2. Application-defined enum-named serialization types and configuration lookup.
+2. After the completed public-documentation scope review, application-defined
+   enum-named serialization types and `unsigned int` configuration lookup.
 3. Virtual per-class dispatch with inherited redirection or explicit refusal.
 4. Both LO6RS and ILCPL independently above 20% branch coverage.
 5. Documentation comprehensibility and current reference generation.
@@ -61,6 +62,9 @@ sets the following priority sequence, replacing the earlier suggested order:
    until both libraries independently exceed 80%.
 
 The new dispatch features and quality milestones are planned, not implemented.
+A proposed coverage scheduling compromise in the governing roadmap retains
+both targets while interleaving later coverage tranches with concrete development;
+it awaits owner review.
 The owner's below-10% estimate is not a fresh measurement. Use the existing
 published non-throw branch-record metric, report raw coverage and line coverage
 as well, and establish a comparable baseline before claiming progress. All

@@ -152,13 +152,13 @@ schema mode is also not equivalent to a shared external serialized dictionary.
    leading dictionary and a physically separate one with the same logical
    codec, read/finalization dependencies, aggregate bounds, truncation and
    destination failures. Do not imply cross-file atomicity.
-5. Continue Boolean/floating-point, positional/extent-driven layouts and CFrame
+5. Continue Boolean/floating-point, positional/extent-driven layouts and specialized image
    work driven by authentic historical fixtures. Preserve the current default
    Text/Binary/Wire byte representations and the existing profile interfaces.
 
 These candidates refine, rather than replace, the current roadmap. They do not
 make Base64, external dictionaries or a hash implementation mandatory for all
-profiles. No historical Velocity/Zax compatibility has been established by
+profiles. No external-format compatibility has been established by
 this audit. The next implementation checkpoint remains a small, test-driven,
 independently verified change.
 

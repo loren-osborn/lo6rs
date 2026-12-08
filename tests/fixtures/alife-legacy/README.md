@@ -5,7 +5,7 @@ and `examples/alife/samples/saves/maze-400.save` at synchronized revision
 `9d0a51a` (paths shown at their current location after the directory move). They use the former counted Text sequence grammar, `TerrainSpec`
 records (`Kind`, `CParameter`), and, in the save, parallel `Classes`, `Identities`
 and `Objects` tables with decimal address32 tokens. They are not historical
-Velocity files. `SHA256SUMS` records their original byte identity.
+external files. `SHA256SUMS` records their original byte identity.
 
 These are read-only test inputs for the explicit legacy migration path,
 not files for normal ALife loading or new-format writing after migration.

@@ -2,9 +2,9 @@
 
 Continue LO6RS (The List Oriented Rich Resource Reflection Retention Revision
 and Reconstruction System for C++). Use the newest owner-supplied Git bundle
-as authoritative; otherwise use `lo6rs-reader-knowledge-main.gitbundle`. Verify the
-complete bundle, clone `main`, establish exact HEAD and preserve `old_main`
-and all owner commits. Do not replace the bundle with a GitHub snapshot. If
+as authoritative; otherwise use `lo6rs-public-docs-dispatch-roadmap-main.gitbundle`. Verify the
+complete bundle, clone `main`, establish exact HEAD and preserve all owner
+commits and branches present in the supplied bundle. Do not recreate removed branches. Do not replace the bundle with a GitHub snapshot. If
 new CI logs are supplied, restore the strict baseline before implementing
 features. The last available starting repair checkpoint was `7d9ebdc`; the
 owner confirms all external CI jobs passed for `7d9ebdc`. Later
@@ -50,18 +50,15 @@ owner-approved requirements in detail; don't infer that they are implemented.
   order. Schema may be embedded/external/assumed, validated per class or
   globally, or unvalidated. CRC32 is a provisional mismatch detector, not
   authentication. Explicitly distinguish exact/approximate/complementary data.
-- Text/Binary are static and should become more self-describing than original
-  Velocity defaults. Wire is intended as a fixed decision-tree/state-machine
+- Text/Binary are static and should have self-describing defaults. Wire is intended as a fixed decision-tree/state-machine
   protocol with dynamic negotiated knowledge (match digest or synchronize
   and verify, then proceed). Static captures/replay may require starting state
   and synchronization/branch evidence. Do not silently change physical plans
   mid-operation or invent final handshake mechanics yet. Current Wire is static.
 - External dictionaries, multiple buffers/files, scoped nested encodings and
-  transactional contextual knowledge are important. Deferred research: joint
-  inverse reconstruction of JPEG and dithered CFrame data, and approximate 3D
-  models from rotated animated renderings. Do not implement inverse algorithms
-  now. Actual Zax/Velocity/Ricochet fixtures drive historical acceptance;
-  synthetic tests alone are not compatibility. Keep ALife integrated and aim
+  transactional contextual knowledge are important. Deferred inverse image and 3D reconstruction research is not an initial
+  release requirement. Representative authorized consumer fixtures drive
+  external acceptance; synthetic tests alone do not establish compatibility. Keep ALife integrated and aim
   for credible 0.1.x rather than indefinite architectural expansion.
 - Preserve C++20, minimal dependencies, engine-neutral optional integrations,
   and separation of semantic CType from ILCPL native invocation. The latter
@@ -1117,9 +1114,11 @@ optional SDKs, pinned formatting and fresh Doxygen still pending.
 
 Read [the governing roadmap](../roadmap.md#owner-approved-sequence-2026-12-08)
 first for scheduling. Next implement a real mixed bit/byte reflected property
-fixture and integrate it into prepared execution; then enum-named configurable
-serialization modes (library Text/Binary/Wire plus application enum types) and
-virtual per-class selection/redirection/refusal. Resolve physical plans before
+fixture and integrate it into prepared execution. The public-documentation scope
+review is complete. Then implement enum-named configurable serialization modes
+(library Text/Binary/Wire plus application enums using nonconflicting numeric IDs)
+with an `unsigned int` dispatcher parameter/registry key, and virtual per-class
+selection/redirection/refusal. Resolve physical plans before
 I/O and use explicit nested boundaries. See the
 [dispatch design](../serialization-design-2026-12-07.md#named-serialization-types-and-virtual-dispatch-2026-12-08).
 After those features, raise both libraries independently above 20% on the
@@ -1130,4 +1129,15 @@ with a 200–250-line review heuristic. Subsequently raise coverage in roughly
 no coverage claim based on a stale badge or failed CI. Keep other outstanding
 serialization and acceptance obligations visible, but do not let speculative
 feature expansion postpone this quality sequence. This checkpoint is
-planning-only; no further C++ changes or tests executed.
+planning-only; no further C++ implementation changes.
+
+### Roadmap clarification and documentation scope (2026-12-08)
+
+The owner selected the shared `unsigned int` mode ID space instead of distinct
+enum-domain keys. The public documentation now focuses on general library
+capabilities. Keep application-specific observations out of tracked guides.
+The proposed coverage compromise is recorded in the governing roadmap for
+owner review; thresholds remain above 20% initially and above 80% eventually
+for each library. Public-name audit tests include an ignored local-notes
+exclusion. No serialization feature, coverage or external CI claim is made.
+Resume phase 1 next.

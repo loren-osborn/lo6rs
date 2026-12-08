@@ -115,6 +115,8 @@ class NamingGuardTests(unittest.TestCase):
                 ('docs/example.md', '```text\nclass Old;\n```\n```c++\nenum class Mode { bad };\n```\n'),
                 ('embedded/ilcpl/docs/example.md', '```cpp\nLO6RS_DEFINE_UNKNOWN_OBJECT(CBase, Old, "Old")\n```\n'),
                 ('docs/api/generated.md', '```cpp\nclass Old;\n```\n'),
+                ('docs/notes-local/archive.md', '```cpp\nclass Old;\n```\n'),
+                ('docs/notes-local/originals/example.md', '```cpp\nclass Old;\n```\n'),
                 ('embedded/ilcpl/docs/api/generated.md', '```cpp\nclass Old;\n```\n'),
             ):
                 path = root / name

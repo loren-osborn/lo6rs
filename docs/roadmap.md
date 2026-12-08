@@ -74,13 +74,15 @@ ILCPL. It supersedes earlier proposed priority orders, not the outstanding
 requirements themselves. Work in small, independently green TDD increments;
 repair CI regressions before advancing. Complete the active phase before
 shifting the main development effort to the next one. Necessary prerequisites
-and correctness fixes may be addressed along the way.
+and correctness fixes may be addressed along the way. The public-documentation
+scope review is complete before phase 2; retain the distinction between generic
+library documentation and application-specific research.
 
 | Phase | Main focus | Exit criterion |
 |---|---|---|
 | 1 | Shared bit/byte reflected execution | At least one real reflected class uses independently configured bit and byte property encodings in one continuous bounded stream. Verify actual bytes, reconstruction, alignment/extent, invalid values, truncation and transactional failure. Integrate into prepared operations rather than a parallel toy serializer. |
-| 2 | Application-defined serialization types | A library-defined `DefaultSerializationTypes` enum (provisional spelling) on the serialization base abstraction supplies Text, Binary and Wire. A registry/map associates mode keys with configured serialization plans. Ordinary CObject serialization can select them by enum; applications can introduce their own enum-named modes without modifying the library. Preserve existing explicit configuration APIs and format bytes. |
-| 3 | Virtual per-class selection | A CObject subclass can override the requested-mode dispatcher/selection hook, delegate to inherited behavior, choose an alternative arbitrary configured plan, or explicitly reject a mode (for example CFrame rejecting Text). Verify inheritance, both I/O directions, unknown/runtime bridges, nested boundaries and rollback. |
+| 2 | Application-defined serialization types | After the public-documentation scope review, expose `DefaultSerializationTypes` (provisional name) with Text, Binary and Wire on the serialization base abstraction. Dispatch takes an `unsigned int` mode, normally supplied by an enum; application enums use additional numeric IDs in the same registry. Map mode IDs to configurations. Preserve explicit configuration APIs and existing format bytes. |
+| 3 | Virtual per-class selection | A CObject subclass can override the requested-mode dispatcher/selection hook, delegate to inherited behavior, choose an alternative arbitrary configured plan, or explicitly reject a mode (for example an image asset rejecting Text). Verify inheritance, both I/O directions, unknown/runtime bridges, nested boundaries and rollback. |
 | 4 | Initial branch coverage | Establish fresh comparable GCC reports; add behavior-focused tests until both LO6RS and ILCPL independently exceed 20% on the existing published non-throw branch-record metric. Do not average the libraries. |
 | 5 | Documentation comprehensibility | Review current guides and public API documentation for accurate serialization coverage, navigability, examples, terminology and natural prose; regenerate reference, check links and exercise examples. Neither claim human authorship nor insert gratuitous AI-authorship commentary. |
 | 6 | Source comprehensibility | Repeat the earlier cognitive-clarity pass on the mature codebase. Review C++ files above approximately 200–250 lines for cohesive responsibilities, split when useful, and align source organization with the documentation. Keep genuinely cohesive files intact; preserve public/persistent contracts and test coverage. |
@@ -98,13 +100,46 @@ letting it postpone the coverage and clarity phases indefinitely.
 #### Design direction for phases 2–3
 
 See the [serialization design](serialization-design-2026-12-07.md#named-serialization-types-and-virtual-dispatch-2026-12-08)
-for the proposed runtime dispatch contract and open API decisions. C++ enums
-cannot be extended by an application, so reserve the built-in enum for the
-three library modes and accept application enum types through a type-safe
-registry key or equivalent extension API. A runtime virtual selection hook
-is the preferred starting point; compile-time helpers may register defaults
-or express static restrictions but must not remove polymorphic substitution.
-No API, numbering or default promotion is committed by this roadmap change.
+for the runtime dispatch contract and open API decisions. The dispatch mode
+parameter and registry key are `unsigned int`. A built-in enum names the three
+standard modes; applications define their own enums with nonconflicting numeric
+IDs. There is no separate enum-domain key or requirement to extend the built-in
+enum. Reject accidental registration collisions and unknown IDs; document the
+reserved values and registry ownership. Scoped enums may use an explicit checked
+conversion or convenience overload. Runtime virtual selection remains fundamental;
+compile-time helpers must not remove polymorphic substitution. Exact numbering
+and API names beyond the mode parameter remain provisional.
+
+#### Coverage scheduling — proposed refinement for owner review
+
+Retain the separate above-20% and above-80% targets. The proposed compromise is a
+bounded initial coverage recovery phase after phases 1–3, followed by the two
+clarity passes, with continuing coverage work interleaved with concrete feature,
+compatibility and release work rather than an exclusive long-running campaign.
+Add meaningful branch tests with each behavior change. Use focused coverage
+tranches and measure progress separately for both libraries at the agreed
+10–20 percentage-point milestones. Prefer under-tested failure handling,
+transaction rollback, lifetime and cross-component contracts to easy accessor
+coverage. Add characterization tests before refactoring weakly covered code.
+Review results and the next tranche at each checkpoint. This is a scheduling
+proposal, not approval to lower either threshold or abandon the initial phase.
+
+#### Release-readiness priorities to review
+
+The following are proposed explicit checks, not extra feature prerequisites:
+
+- Exercise a small independently configured application end to end, alongside
+  ALife, with owned fixtures, reference outputs and replay/round-trip checks.
+- Establish documented format versions and migration boundaries; select default
+  profiles only after qualification, and define API/ABI stability expectations.
+- Test malformed input, budget exhaustion, transaction rollback and lifetime
+  contracts with sanitizer and fuzz workloads; document the trust boundary.
+- Verify the full compiler/SDK matrix and installed-package consumers, dependency
+  licenses, clean builds and reproducible release instructions. Keep performance
+  and normal test runtime budgets visible.
+
+The general release gates in [the release plan](release-plan.md) still apply.
+Avoid turning deferred research or speculative codecs into prerequisites.
 
 #### Coverage measurement and safeguards
 
@@ -155,7 +190,7 @@ The [stable-release plan and design review](release-plan.md) organizes these obl
    These slices may be interleaved where a test establishes a shared storage dependency. No JavaScript engine is required for the metadata, recovery or native runtime-layout tests. See [runtime classes](runtime-classes.md) for the existing experimental API and [design §15 acceptance obligations](design-decisions-2026-11-25.md#acceptance-obligations-for-the-revised-design) for the detailed red-test inventory.
 2. **Property presentation and composite editing.** Initial §14 policies, explicit class-level controls, ALife X/Y composite and derived enum labels implemented. Extend specialized widgets based on application needs and actual SDK tests.
 3. **Representative real application.** Exercise resource discovery, nested custom value types, ordinary shared objects, unknown fields/classes, specialized editing and persistence together. Existing `examples/catalog.cpp` and `examples/graph.cpp` are small executable acceptance examples. The new [file-backed scene tool](scene-tool.md) (`examples/scene.cpp`, `tests/scene/acceptance.cmake`) exercises these facilities together across independent process invocations, including unknown-class editing and asset index changes. The [ALife example](../examples/alife/README.md) (`examples/alife/`) adds an evolving population, seeded heterogeneous level assets, inline level trees, self-contained address32 DAG checkpoints and deterministic cross-process replay through all three codecs. It demonstrates ordinary native gameplay, named retaining wall/living prototypes with typed dependencies, independent instance state, paused coordinate-selected reflected editing, independent gameplay seeds, metadata snapshots, a synthetic compatibility profile, context-aware language packs and separate extraction, dynamic prototype retirement, composite position editing, custom native cell bookmarks, optional allocation-provider profiling, consumer metadata, two runtime creature layouts with virtual movement behavior, engine-free and optional JavaScript providers, and lossless recovery-only Text re-export. A substantial graphical application with actual asset decoding remains outstanding. Extend through concrete failing behavioral tests. In particular, exercise embedded-object identity only for a real stable-address use case; expand engine-neutral callable support toward runtime classes and native dispatch only with explicit storage and lifetime contracts. Bounded mutation smoke, Clang fuzz target and GCC coverage instrumentation/reporting are available; expand campaigns and full regression runs alongside feature work.
-4. **Format extensibility and later historical acceptance.** An active, independent engineering obligation: retain useful Text/Binary/Wire defaults; demonstrate isolated overrides, compatible composition, alternate identifiers/framing and sectioned or offset-based formats in consumer code. See [§7 format acceptance obligations](design-decisions-2026-11-25.md#format-extensibility-acceptance-obligations-7). Develop these tests without Velocity details, alongside recovery work; a capable format supports opaque capture, while a known-schema-only format may safely reject unknown data. Later obtain representative, lawfully accessible historical files and verified format knowledge for a consumer-side Velocity integration. Treat necessary core changes as generic extension gaps rather than adding Velocity-specific logic. Do not replace the defaults with guessed historical grammar.
+4. **Format extensibility and later historical acceptance.** An active, independent engineering obligation: retain useful Text/Binary/Wire defaults; demonstrate isolated overrides, compatible composition, alternate identifiers/framing and sectioned or offset-based formats in consumer code. See [§7 format acceptance obligations](design-decisions-2026-11-25.md#format-extensibility-acceptance-obligations-7). Develop these tests independently of any consumer grammar, alongside recovery work; a capable format supports opaque capture, while a known-schema-only format may safely reject unknown data. Later obtain representative, lawfully accessible historical files and verified format knowledge for a consumer-side integration. Treat necessary core changes as generic extension gaps rather than adding consumer-specific logic. Do not replace the defaults with guessed historical grammar.
    Current stream composition work: [default document profiles, shared boundary
    contracts, Text syntax/collection layouts and public graph envelopes](stream-formats.md)
    are implemented, as are bounded direct-object and forest operations. Next
@@ -171,7 +206,7 @@ The [stable-release plan and design review](release-plan.md) organizes these obl
 
 | Blocker | What is needed to remove it | Evidence of completion |
 |---|---|---|
-| Actual Velocity integration (not a blocker for generic format work) | Representative historical files, verified format knowledge and permission where necessary; deliberately withheld during initial design | Consumer-side golden reads and meaningful re-exports against real fixtures; clearly state supported versions/types. |
+| External-format integration (not a blocker for generic format work) | Representative historical files, verified format knowledge and permission where necessary; deliberately withheld during initial design | Consumer-side golden reads and meaningful re-exports against real fixtures; clearly state supported versions/types. |
 | Qt / ImGui | Installed development SDKs and a usable host/event-loop environment | Compile/link adapter with actual SDK; pass integration tests and test relevant editing interactions. |
 | Windows and 32-bit (native macOS Debug now verified) | Access to corresponding toolchains and execution environments | Build and run actual platform inventories; report missing tests and ABI issues rather than extrapolating from Linux. |
 
@@ -216,7 +251,7 @@ GUI controls remain open; exact external grammar is unverified.
 
 Independent owned `CImage`/`CByteBuffer` values, provider-backed storage, bounded
 bulk encodings, strided import and ordinary editing are implemented. Historical
-CFrame codecs, specialized preview UI and named palette integration remain
+specialized image codecs, specialized preview UI and named palette integration remain
 unverified; no SDL dependency is imposed.
 
 C.4 geometry and safe C-string semantic values are implemented; historical
@@ -265,7 +300,7 @@ platform qualification are not closed by these slices.
 
 ### Application-driven stabilization (2026-11-28)
 
-While authentic historical Velocity fixtures are unavailable, the owner wants
+While authentic historical external fixtures are unavailable, the owner wants
 ALife to push the library's limits through concrete innovative features.
 Use integrated gameplay, reflection/editing, persistence, ownership and
 reconstruction cases to expose real problems; write focused regressions before

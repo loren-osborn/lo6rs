@@ -1,6 +1,6 @@
 # File-backed scene editing example
 
-`lo6rs_scene_tool` is a small command-line application that exercises multiple core subsystems together across process boundaries. It is deliberately not a renderer, complete level editor, historical Velocity reader or untrusted-input sandbox. Its `.scene` files use LO6RS's illustrative Text graph codec.
+`lo6rs_scene_tool` is a small command-line application that exercises multiple core subsystems together across process boundaries. It is deliberately not a renderer, complete level editor, historical external reader or untrusted-input sandbox. Its `.scene` files use LO6RS's illustrative Text graph codec.
 
 ## Contents
 

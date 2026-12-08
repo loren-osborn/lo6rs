@@ -129,7 +129,7 @@ ordering, algorithm and coverage must be explicit, including resource mappings
 where required. A class-only checksum does not validate a separate catalog.
 CRC32 is a provisional accidental-mismatch detector; support pluggable hashes
 and do not equate a checksum with cryptographic authentication. Confirm actual
-Velocity binary per-class metadata against historical evidence before claiming
+external-format binary per-class metadata against historical evidence before claiming
 compatibility. No requirement to send all definitions if the reader already has
 them; a hash match is evidence under the chosen algorithm, not delivery of data.
 
@@ -286,8 +286,7 @@ native catalog installation remain open.
 ## Default formats and negotiated Wire protocol
 
 Before production, provide documented, usable Text, Binary and Wire defaults.
-Text and Binary are static document formats; prefer more self-description than
-original Velocity defaults while retaining useful Velocity-like features.
+Text and Binary are static document formats; prefer self-describing defaults.
 Historical profiles remain separate. Exact default grammar/schema coverage and
 migration/version policy are still design work; preserve existing bytes until
 an explicit revised format is introduced and qualified.
@@ -316,8 +315,7 @@ contracts. Do not invent the default handshake, security guarantees, authority
 policy or transport API in this documentation checkpoint. Negotiated knowledge
 is separate from the physical plans and historical class compatibility policy.
 
-A Wire transcript or snapshot may also be persisted as a static file (the owner
-cites Ricochet advertising-carousel recordings as a historical example). A
+A Wire transcript or snapshot may also be persisted as a static file. A
 replay cannot negotiate with an absent peer. Its initial knowledge, direction
 and branch evidence or checkpointed state must be supplied or reconstructible
 as required by that protocol. A capture may need a starting schema/dictionary
@@ -330,15 +328,9 @@ future negotiation implementation.
 
 ## Deferred reconstruction research
 
-CFrame JPEG and independently dithered 8-/16-bit representations might jointly
-constrain the original 32-bit pixels; exact pack data may replace approximations.
-Floyd–Steinberg scan/rounding, palette, color space and provenance need actual
-format evidence. PNG/TIFF can losslessly store the reconstructed result without
-making the reconstruction itself exact. Also retain the possibility of
-approximate 3D models from rotated/animated renderings using multiple views,
-silhouettes, known poses and temporal evidence. Hidden geometry and original
-mesh topology need not be recoverable. Neither inverse image nor 3D reconstruction
-is a prerequisite for initial LO6RS releases.
+Inverse image reconstruction from complementary lossy encodings and approximate
+3D reconstruction from multiple renderings are potential research directions.
+Neither is a prerequisite for initial releases.
 
 ## Integrated format candidates and initial Wire negotiation checkpoint
 
@@ -522,7 +514,7 @@ equality. Arbitrary sequences without stable keys remain a distinct problem.
    mappings and multiple destinations; prove independent contexts and rollback.
 6. Qualify self-describing defaults and design Wire decision-tree negotiation
    with deterministic captured/replayed streams, including missing knowledge.
-7. Use actual Zax/Velocity/Ricochet fixtures to drive remaining specializations
+7. Use representative authorized consumer fixtures to drive remaining specializations
    and release qualification; maintain ALife integrated acceptance. No synthetic
    compatibility claims, indefinite architectural expansion or weakened CI.
 
@@ -896,8 +888,8 @@ components remain separate until shared cursor execution is integrated.
 ## Named serialization types and virtual dispatch (2026-12-08)
 
 Owner-approved roadmap direction; not yet implemented. First integrate shared
-bit/byte reflected execution, then add named serialization types and virtual
-per-class dispatch. The [governing roadmap](roadmap.md#owner-approved-sequence-2026-12-08)
+bit/byte reflected execution. Complete the public-documentation scope review
+before adding named serialization types and virtual per-class dispatch. The [governing roadmap](roadmap.md#owner-approved-sequence-2026-12-08)
 sets the subsequent coverage and clarity milestones.
 
 - Expose a built-in enum on the serialization base abstraction, provisionally
@@ -908,20 +900,22 @@ sets the subsequent coverage and clarity milestones.
   Preserve existing explicitly configured operations and distinguish the mode
   identifier from a physical format/version, document mode (tree/graph/forest/
   direct object), or compatibility mode.
-- C++ enums are closed. A proposed extension mechanism is a typed adapter from
-  the application's enum into a registry key that retains enum-domain identity
-  (or an explicitly allocated namespace); do not silently equate unrelated enum
-  values. Reuse existing RTTI-independent identity infrastructure if appropriate.
-  Built-in mode IDs and application registrations must have unambiguous lookup,
-  duplicate and missing-key handling, lifetimes and ownership. Exact API,
-  registry scope (application/context or otherwise), naming, replacement,
-  identity and registration semantics are open implementation decisions. Do not
-  serialize arbitrary native enum ordinals as durable wire identifiers.
+- The dispatcher accepts `unsigned int`, and the registry is keyed by that
+  numeric mode ID. The usual call site supplies a built-in or application enum;
+  no application extends the built-in enum. Ordinary enums can convert implicitly;
+  scoped enums can use an explicit conversion or checked convenience overload.
+  All enum types share the same numeric ID space within a registry: applications
+  allocate nonconflicting values, and accidental duplicate registrations reject.
+  Reserve the three standard values; unknown IDs reject before I/O. Define
+  registration/replacement, ownership, scope, and lifetime contracts in TDD.
+  Do not serialize arbitrary application enum ordinals as durable wire identifiers.
+  This mode ID is a request for a configured serialization policy, not a document
+  header, grammar revision or negotiated protocol identifier.
 - The selection/dispatch path must be virtual on CObject (or use an equivalent
   overridable selection seam reached by the public operation). A subclass may
   delegate to its base, substitute any valid configured plan for a requested
   mode, or reject that mode. Inheritance makes the policy available to descendants
-  unless they override it. For example, CFrame may refuse Text or select a
+  unless they override it. For example, an image asset may refuse Text or select a
   specialized representation. A compile-time helper can declare supported modes
   or generate overrides but cannot by itself replace runtime polymorphism for
   base references, runtime-defined and unknown classes.
@@ -935,7 +929,7 @@ sets the subsequent coverage and clarity milestones.
   class/descriptor resolution must provide enough information to construct or
   recover it, or reject. Plan selection for direct restoration may use an existing
   instance. Keep reader authorization and historical translation independent.
-- Acceptance: default and user enum requests; distinct application mode domains;
+- Acceptance: default and user enum requests; shared numeric IDs and collision rejection;
   missing/duplicate registrations and invalid plan rejection; base-reference
   virtual selection; inherited and further-overridden policies; deliberate Text
   refusal with no partial publication; alternate physical plan round trip;

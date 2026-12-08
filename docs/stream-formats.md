@@ -449,7 +449,7 @@ boundaries; a staged reader returns headers plus body bytes. The core owns
 root-first discovery, identity validation, construction and rollback. Inline
 Text graphs still use the lexical discovery grammar. Changing dictionary
 Binary's envelope requires a distinct revision; Wire requires an externally
-agreed profile. Neither implies historical Velocity compatibility.
+agreed profile. Neither implies historical external compatibility.
 
 ## Component vocabulary
 
@@ -1279,7 +1279,7 @@ This is the boundary audit for the configurable-serialization milestone:
 | Structural fields and collections | Binary field payload/collection components are selectable; Text field-name tokens and object grammar are still coordinated with discovery and opaque replay. Arbitrary positional class-dependent layout and byte-extent/implicit-length collection strategies are not general components yet. |
 | Graph envelope and identities | Existing streamed/staged graph table components can be selected; inline Text graph discovery remains grammar-specific. Reference encoding/identity selection still belongs to the executable Binary configuration/context. |
 | Built-in Binary header, section directory and string dictionary | Header and auxiliary sections have explicit components; built-in directory/offset rules, schema dictionary layout and string offset policies retain fixed internal contracts. Additional built-in section layouts selectable before I/O are outstanding. |
-| Compound and specialized payloads | `CCodec` and `CType` determine semantic child traversal. Image/blob codecs in `image.hpp` fix the five-field image shape and raw-vs-hex payload strategy, though they reuse selected child value/collection encodings. No historical CFrame codec or fixture qualification yet. |
+| Compound and specialized payloads | `CCodec` and `CType` determine semantic child traversal. Image/blob codecs in `image.hpp` fix the five-field image shape and raw-vs-hex payload strategy, though they reuse selected child value/collection encodings. No historical specialized image codec or fixture qualification yet. |
 
 New physical codecs should preserve semantic descriptors, use existing limits
 and traversal services, and add compatibility witnesses before becoming default
@@ -1306,7 +1306,7 @@ callback. This updates contextual class definitions, not the physical plan.
   compound alternatives, including typed edits. General unknown-class layout
   reconstruction and custom component provenance still need qualification.
   No opaque data is silently re-emitted using changed component assignments.
-- No historical Velocity bytes have been verified. External versioned schema
+- No historical external bytes have been verified. External versioned schema
   and bare stream options are starting points, not a compatibility claim.
 - The initial declarative component/profile vocabulary is implemented with
   host-registered immutable component identities and reflected transport.
@@ -1316,7 +1316,7 @@ callback. This updates contextual class definitions, not the physical plan.
   Existing compile-time custom formats remain a supported escape hatch.
 
 This deliberately advances the architecture in verified steps instead of
-freezing a new generalized grammar API before Text and Velocity use cases
+freezing a new generalized grammar API before Text and representative consumer use cases
 have exercised it.
 
 ## Physical plan versus version-dependent class interpretation
@@ -1357,10 +1357,10 @@ class/schema translation and physical representation separate:
 | Configurable physical plan | Initial [portable profile declarations](#portable-physical-profile-declarations) complete: stable IDs, typed registry, role/section bindings, existing compiler validation. General parameter and policy declarations remain. |
 | Application-controlled version notification | A format-specific hook or application envelope reader reports the version; an application callback may select the required contextual class translation profiles, install approved schemas and authorize compatibility changes before affected classes are resolved. The physical plan is fixed for the operation. The existing `read_asset_document` envelope seam is qualified by `configured_version_notification()` for two synthetic historical layouts, absent/observing callbacks, application rejection, independent contexts, byte limits and rollback. No new notification API or physical format switch is needed for this case; additional in-format hooks should be driven by actual layouts. |
 | Schema integration | Use the [portable declaration transport](schema-definitions.md) and live descriptors for contextual class layouts. Do not confuse source wire shape with native CType or infer unknown unframed bytes. Persist only the supported data contract, with registered native bindings. |
-| Historical acceptance | Obtain representative Zax level, model and frame fixtures and documented source layouts. Build minimal profiles and codecs needed to load them; compare decoded values, graph/resource identity and re-emitted bytes with the existing implementation. |
+| Historical acceptance | Obtain representative authorized consumer fixtures and documented layouts. Build minimal profiles and codecs needed to load them; compare decoded values, graph/resource identity and re-emitted bytes with the existing implementation. |
 
 Additional general-purpose components should be driven by these acceptance
-fixtures. In particular, specialized CFrame image/header/payload encoding,
+fixtures. In particular, specialized image/header/payload encoding,
 collection byte-extent/implicit-length strategies and class-dependent positional
 field plans remain real work. A successful synthetic profile is not proof of
 historical compatibility. The existing compiled format APIs remain supported

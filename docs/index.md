@@ -1,6 +1,6 @@
 # LO6RS documentation
 
-LO6RS is an independent C++20 library for native-object reflection, composable semantic types, serialization, list-oriented resource management, editing and optional scripting. The repository is a development baseline, not a completed game engine or verified implementation of historical Velocity file formats.
+LO6RS is an independent C++20 library for native-object reflection, composable semantic types, serialization, list-oriented resource management, editing and optional scripting. The repository is a development baseline, not a completed game engine or verified implementation of historical external file formats.
 
 ## Choose a reading path
 
@@ -77,7 +77,7 @@ See the [documentation audit](documentation-audit-2026-11-28.md) for the file-by
 
 ## Research (non-normative)
 
-[External compatibility research](research/README.md) contains observations, owner hypotheses, comparison and proposed acceptance tests. It does not change the agreed design or roadmap.
+[Research and experiments](research/README.md) contain non-normative investigations of general library capabilities. They do not change the agreed design or roadmap.
 
 ## Public header map
 
