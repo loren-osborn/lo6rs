@@ -2387,6 +2387,11 @@ CObject, with `listener.receiveEvent(event)`. The reader does not broadcast
 it to objects or subscribe listeners implicitly. The handler still owns the
 compatibility decision and access to the active transaction. Event delivery
 alone never authorizes a mismatch. The evidence lifetime is unchanged.
+Although `CEvent` is now a reflected `CObject`, this borrowed diagnostic
+has a distinct inspection-only descriptor and cannot be serialized or
+constructed by a document reader. Applications can define ordinary owned
+event records with reflected fields for Text, Binary or Wire transport; the
+receiver explicitly chooses whether and where to deliver them.
 
 ### Reflected Text schema envelope configuration
 

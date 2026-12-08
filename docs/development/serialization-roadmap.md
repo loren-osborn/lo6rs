@@ -335,3 +335,9 @@ See [verification history](../verification-history.md) for tested scope and
 - [ ] Reflect non-default emission in a versioned configuration declaration
   without changing existing record bytes; integrate with other knowledge
   placement/provision policies.
+
+- [x] Make `CEvent` a reflected `CObject` with ordinary native bridges;
+  keep `CEventListener` lightweight. Explicit delivery after reconstruction,
+  no automatic broadcast. Keep borrowed Text mismatch diagnostics
+  inspection-only. Actual negotiated event transport and application routing
+  remain host responsibilities; no new Wire protocol.

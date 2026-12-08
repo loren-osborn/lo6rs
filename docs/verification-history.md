@@ -3898,3 +3898,20 @@ and rollback tests, and all seven reflected bootstrap revision tests pass.
 Public naming, committed LO6RS/ILCPL API snapshot and whitespace checks pass.
 No pinned formatting, fresh Doxygen generation, full regression, sanitizer,
 other compiler or external CI qualification. No existing default changed.
+
+### Reflected event base (December 8)
+
+Starting with owner bundle `3e2b4de`, complete history verified and fast-forwarded
+from `dbe0309`. Cached prior baseline 3/3 (0.19 s); test-first compilation
+failed because `CEvent` was not a reflected base. Strict Clang 17 Debug rebuilt
+all three suites and independent event/schema/envelope/configuration probes;
+final CTest 3/3 (0.15 s). Derived event payload and cyclic self-reference
+round-trip in Text, Binary and static Wire, followed by explicit listener
+invocation; unknown event bridge is native-compatible. Text mismatch callback
+continues historical translation and rollback; its distinct inspection-only
+class rejects direct and graph emission in all three formats and has no
+factory. Lightweight listener header independently compiles with RTTI and
+exceptions disabled (not a library-wide qualification). Public naming,
+committed API snapshots and whitespace checks pass. No pinned formatting,
+fresh Doxygen generation, full regression, sanitizer, other compiler or
+external CI qualification. No new protocol or default change.

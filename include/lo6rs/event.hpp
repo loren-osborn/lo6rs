@@ -1,23 +1,31 @@
 /** @file
- * @brief Minimal native event and event-listener contracts.
+ * @brief Reflected event base for explicitly delivered application events.
  */
 #pragma once
+#include <lo6rs/event_listener.hpp>
+#include <lo6rs/reflection/macros.hpp>
 
 namespace lo6rs {
-/// Application-defined events may derive from this polymorphic base.
-class CEvent {
-public:
-    virtual ~CEvent() = default;
+/** An ordinary reflected object that can be serialized by a selected format.
+ * Derived events declare their own reflected class and payload properties.
+ * Reconstructing an event never delivers it to a listener automatically.
+ */
+class CEvent : public CObject {
+    LO6RS_DECLARE_CLASS(CEvent, CObject);
 };
 
-/** A native recipient of arbitrary application events.
- * Delivery is synchronous and explicitly initiated by the caller. The event
- * is borrowed for the duration of the call; the default implementation ignores
- * it. No registration, routing, ownership or reflection policy is implied.
- */
-class CEventListener {
-public:
-    virtual ~CEventListener() = default;
-    virtual void receiveEvent(const CEvent&) {}
-};
+inline const CClassInfo& CEvent::staticClassInfo() {
+    static const auto info_ptr = [] {
+        auto builder_ptr = std::make_unique<CClassInfo>(CName{"lo6rs::CEvent", "Event"},
+                                                        &CObject::staticClassInfo());
+        detail::install_default_bridges<CEvent>(*builder_ptr);
+        builder_ptr->setFactory<CEvent>();
+        detail::register_native_class(*builder_ptr, true);
+        return builder_ptr;
+    }();
+    return *info_ptr;
+}
+namespace detail {
+[[maybe_unused]] inline const auto* const EVENT_REGISTRATION = &CEvent::staticClassInfo();
+}
 } // namespace lo6rs

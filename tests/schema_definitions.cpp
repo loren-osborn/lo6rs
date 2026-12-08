@@ -573,6 +573,17 @@ void class_layout_mismatch_callback() {
         CObject& recipient = listener;
         const auto callback = [&](const CTextClassLayoutMismatch& event, const CContext& active) {
             recipient.receiveEvent(event);
+            check(event.classInfo().inspectionOnly() && !event.classInfo().constructible() &&
+                      event.classInfo().isA(CEvent::staticClassInfo()),
+                  "borrowed mismatch event must remain inspection-only");
+            for (const auto* format_ptr : {&default_stream_text(), &default_stream_binary(),
+                                           &default_stream_wire()}) {
+                rejects([&] { (void)format_ptr->encodeObject(event); });
+                rejects([&] {
+                    std::ostringstream out;
+                    format_ptr->writeGraph(out, event);
+                });
+            }
             ++notifications;
             check(listener.m_notifications == notifications, "listener missed class mismatch");
             check(&event.m_class == &cls && event.m_stored.m_name == "Schema Base" &&

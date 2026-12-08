@@ -1024,3 +1024,17 @@ identity-only capture preserves selected runtime ancestry without describing
 layouts. No change to read policies, required knowledge, physical framing or
 prior bytes. Existing reflected Text configuration v1 is unchanged; a
 versioned declaration exposing the new choice remains outstanding.
+
+### Reflected event base
+
+Owner's complete bundle `3e2b4de27ba9802ceae0c29a7f145e5baad46013` includes
+formatting and generated API documentation. `lo6rs/event.hpp` now defines
+`CEvent : CObject`, a registered native descriptor with no local fields
+and automatic native bridges. `lo6rs/event_listener.hpp` is the independent
+lightweight interface (forward-declared event), included by the object base.
+Applications declare derived event payloads with ordinary reflection macros.
+Text/Binary/static Wire graphs can carry ordinary events; delivery remains
+explicit and never occurs on decode. The borrowed `CTextClassLayoutMismatch`
+has a distinct inspection-only, nonconstructible descriptor, preventing
+accidental empty event serialization or reconstruction. Native consumers
+need rebuilding. No automatic routing, new protocol or format defaults.

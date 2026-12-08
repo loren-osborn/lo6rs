@@ -834,3 +834,15 @@ runtime descriptor. It does not prove that such knowledge exists, relax
 reader policies, or change the current physical revision. The existing
 reflected configuration record remains byte-compatible; exposing non-default
 emission in a future versioned configuration declaration is outstanding.
+
+### Reflected events (owner clarification, December 8)
+
+`CEvent` is a reflected `CObject` so application-defined events with owned
+payloads can participate in the same serialization/graph machinery, including
+Wire. It has no reflected fields of its own. `CEventListener` remains an
+independent native interface with a forward declaration of `CEvent`; this
+avoids a header cycle. Do not conflate event reconstruction with delivery,
+trust, authorization, or automatic invocation. Borrowed diagnostic events
+(e.g. `CTextClassLayoutMismatch`) use distinct inspection-only descriptors;
+never silently serialize them as empty base events or transmit context
+references. If needed, applications define separate owned diagnostic records.

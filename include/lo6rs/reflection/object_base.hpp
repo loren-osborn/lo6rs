@@ -4,7 +4,7 @@
 #pragma once
 #include <span>
 #include <utility>
-#include <lo6rs/event.hpp>
+#include <lo6rs/event_listener.hpp>
 #include <lo6rs/formats/opaque.hpp>
 
 namespace lo6rs {

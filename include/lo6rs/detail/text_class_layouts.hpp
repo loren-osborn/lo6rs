@@ -18,8 +18,10 @@ enum class TextClassLayoutMismatchAction { RECHECK, ACCEPT, REJECT };
 /** Borrowed evidence for one conflicting known class. The selected properties
  * describe its current effective serialization profile, not native offsets.
  * Empty parent names denote no parent. All views expire when the callback returns.
+ * This transient diagnostic is inspection-only, not a serializable event payload.
  */
 struct CTextClassLayoutMismatch : CEvent {
+    LO6RS_DECLARE_CLASS_NO_BRIDGES(CTextClassLayoutMismatch, CEvent);
     const CClassInfo& m_class;
     const CBinaryClassLayout& m_stored;
     std::string_view m_storedParent;
@@ -32,6 +34,22 @@ struct CTextClassLayoutMismatch : CEvent {
         : m_class(cls), m_stored(stored), m_storedParent(stored_parent),
           m_selectedParent(selected_parent), m_selectedProperties(selected_properties) {}
 };
+inline const CClassInfo& CTextClassLayoutMismatch::staticClassInfo() {
+    static const auto info_ptr = [] {
+        auto builder_ptr = std::make_unique<CClassInfo>(
+            CName{"lo6rs::serialization::CTextClassLayoutMismatch", "Text Class Layout Mismatch"},
+            &CEvent::staticClassInfo());
+        builder_ptr->markInspectionOnly();
+        builder_ptr->setNativeObjectType<CTextClassLayoutMismatch>();
+        lo6rs::detail::register_native_class(*builder_ptr, true);
+        return builder_ptr;
+    }();
+    return *info_ptr;
+}
+namespace detail {
+[[maybe_unused]] inline const auto* const TEXT_LAYOUT_MISMATCH_REGISTRATION =
+    &CTextClassLayoutMismatch::staticClassInfo();
+}
 /// Synchronous trusted handler; use the active context to stage a shim.
 using TextClassLayoutMismatchHandler =
     std::function<TextClassLayoutMismatchAction(const CTextClassLayoutMismatch&, const CContext&)>;
