@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/reflection/reference_codecs.hpp:118`](../../include/lo6rs/reflection/reference_codecs.hpp#L118)
+Source: [`include/lo6rs/reflection/reference_codecs.hpp:117`](../../include/lo6rs/reflection/reference_codecs.hpp#L117)
 
 ```cpp
 template <class T, class F>
@@ -24,7 +24,7 @@ struct lo6rs::serialization::CCodec< std::weak_ptr< T >, F >
 static void lo6rs::serialization::CCodec< std::weak_ptr< T >, F >::write(std::ostream &s, const std::weak_ptr< T > &p, const CContext &c)
 ```
 
-Source: [`include/lo6rs/reflection/reference_codecs.hpp:119`](../../include/lo6rs/reflection/reference_codecs.hpp#L119)
+Source: [`include/lo6rs/reflection/reference_codecs.hpp:118`](../../include/lo6rs/reflection/reference_codecs.hpp#L118)
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1weak__ptr_3_01_t_01_4_00_01_f_01_4_1aceea8854ec2c1421c7cd583e03d9f40f"></a>
 
@@ -34,4 +34,4 @@ Source: [`include/lo6rs/reflection/reference_codecs.hpp:119`](../../include/lo6r
 static std::weak_ptr< T > lo6rs::serialization::CCodec< std::weak_ptr< T >, F >::read(std::istream &s, const CContext &c)
 ```
 
-Source: [`include/lo6rs/reflection/reference_codecs.hpp:123`](../../include/lo6rs/reflection/reference_codecs.hpp#L123)
+Source: [`include/lo6rs/reflection/reference_codecs.hpp:122`](../../include/lo6rs/reflection/reference_codecs.hpp#L122)

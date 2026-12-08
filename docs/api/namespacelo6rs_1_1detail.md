@@ -89,6 +89,16 @@ using lo6rs::detail::StorageType = std::remove_cvref_t<T>
 
 Source: [`include/lo6rs/reflection/method_parameters.hpp:89`](../../include/lo6rs/reflection/method_parameters.hpp#L89)
 
+<a name="namespacelo6rs_1_1detail_1aa6d2e8970c389d0eee45aa2461ad9e68"></a>
+
+### EVENT\_REGISTRATION
+
+```cpp
+const auto* const lo6rs::detail::EVENT_REGISTRATION = &CEvent::staticClassInfo()
+```
+
+Source: [`include/lo6rs/event.hpp:29`](../../include/lo6rs/event.hpp#L29)
+
 <a name="namespacelo6rs_1_1detail_1a9f643b937b8b4f6df4cd98aba0484281"></a>
 
 ### CLASS\_LIST\_REGISTRATION

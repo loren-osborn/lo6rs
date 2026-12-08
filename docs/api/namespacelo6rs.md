@@ -928,7 +928,7 @@ template <class T, std::size_t N>
 TypedType< std::array< T, N > > lo6rs::array_type(TypedType< T > e)
 ```
 
-Source: [`include/lo6rs/reflection/array.hpp:164`](../../include/lo6rs/reflection/array.hpp#L164)
+Source: [`include/lo6rs/reflection/array.hpp:163`](../../include/lo6rs/reflection/array.hpp#L163)
 
 <a name="namespacelo6rs_1a42fc2441a1556f5c52d0a795aa7c9709"></a>
 
@@ -940,7 +940,7 @@ TypedType< std::map< K, V, C, A > > lo6rs::map_type(TypedType< K > key, TypedTyp
 requires serialization::FullySerializable<std::map<K, V, C, A>>
 ```
 
-Source: [`include/lo6rs/reflection/associative.hpp:152`](../../include/lo6rs/reflection/associative.hpp#L152)
+Source: [`include/lo6rs/reflection/associative.hpp:151`](../../include/lo6rs/reflection/associative.hpp#L151)
 
 <a name="namespacelo6rs_1a553fd68c649b569920ea74dbef6659eb"></a>
 
@@ -952,7 +952,7 @@ TypedType< std::unordered_map< K, V, H, E, A > > lo6rs::unordered_map_type(Typed
 requires serialization::FullySerializable<std::unordered_map<K, V, H, E, A>>
 ```
 
-Source: [`include/lo6rs/reflection/associative.hpp:158`](../../include/lo6rs/reflection/associative.hpp#L158)
+Source: [`include/lo6rs/reflection/associative.hpp:157`](../../include/lo6rs/reflection/associative.hpp#L157)
 
 <a name="namespacelo6rs_1adc8412521ab4ece90e0198c93cd95266"></a>
 
@@ -972,7 +972,7 @@ Source: [`include/lo6rs/reflection/class_info.hpp:14`](../../include/lo6rs/refle
 void lo6rs::visit_owned_resource_references(const CObject &obj, const ResourceReferenceVisitor &visit)
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:536`](../../include/lo6rs/reflection/class_info.hpp#L536)
+Source: [`include/lo6rs/reflection/class_info.hpp:533`](../../include/lo6rs/reflection/class_info.hpp#L533)
 
 <a name="namespacelo6rs_1a055ab9553a0c845d63558231fb8b570c"></a>
 
@@ -1137,7 +1137,7 @@ template <class T>
 TypedType< std::optional< T > > lo6rs::optional_type(TypedType< T > e)
 ```
 
-Source: [`include/lo6rs/reflection/optional.hpp:131`](../../include/lo6rs/reflection/optional.hpp#L131)
+Source: [`include/lo6rs/reflection/optional.hpp:130`](../../include/lo6rs/reflection/optional.hpp#L130)
 
 <a name="namespacelo6rs_1ad6a7b893954857a0ed0641ea041f1ca1"></a>
 
@@ -1248,7 +1248,7 @@ TypedType< std::vector< T, A > > lo6rs::sequence_type(TypedType< T > e)
 requires (!std::same_as<T, bool>) && std::default_initializable<A> && (std::allocator_traits<A>::is_always_equal::value || memory::is_pmr_allocator<A, T>)
 ```
 
-Source: [`include/lo6rs/reflection/sequence.hpp:115`](../../include/lo6rs/reflection/sequence.hpp#L115)
+Source: [`include/lo6rs/reflection/sequence.hpp:114`](../../include/lo6rs/reflection/sequence.hpp#L114)
 
 <a name="namespacelo6rs_1a1920141c0cc166fc49b5af7ebf617941"></a>
 
@@ -1316,7 +1316,7 @@ TypedType< T > lo6rs::object_type()
 requires std::derived_from<T, CObject>
 ```
 
-Source: [`include/lo6rs/serialization/inline_objects.hpp:92`](../../include/lo6rs/serialization/inline_objects.hpp#L92)
+Source: [`include/lo6rs/serialization/inline_objects.hpp:91`](../../include/lo6rs/serialization/inline_objects.hpp#L91)
 
 <a name="namespacelo6rs_1a24e044e1b102068e217b1e9604a42c87"></a>
 

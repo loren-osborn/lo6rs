@@ -151,8 +151,8 @@ void metadata_emission_configuration() {
     for (auto emission : {TextSchemaEmission::ALL, TextSchemaEmission::DECLARATIONS_ONLY,
                           TextSchemaEmission::LAYOUTS_ONLY, TextSchemaEmission::NONE}) {
         declaration.m_emission = emission;
-        const auto expected = graph_bytes(
-            declaration.m_base.prepare().withMetadataEmission(emission), root, codecs);
+        const auto expected =
+            graph_bytes(declaration.m_base.prepare().withMetadataEmission(emission), root, codecs);
         const auto prepared = declaration.prepare();
         for (const auto* bootstrap_ptr :
              {&default_stream_text(), &default_stream_binary(), &default_stream_wire()}) {
@@ -163,7 +163,8 @@ void metadata_emission_configuration() {
             check(restored.m_version == 2 && restored.m_base.m_version == 1 &&
                       restored.m_base.m_revision == 7 && restored.m_emission == emission &&
                       restored.m_base.m_layoutPolicy == TextClassLayoutPolicy::SUPPLEMENTARY &&
-                      restored.m_base.m_declarationPolicy == TextRuntimeDeclarationPolicy::ON_DEMAND,
+                      restored.m_base.m_declarationPolicy ==
+                          TextRuntimeDeclarationPolicy::ON_DEMAND,
                   "version 2 lost configuration during bootstrap");
             const auto configured = restored.prepare();
             check(graph_bytes(configured, root, codecs) == expected,

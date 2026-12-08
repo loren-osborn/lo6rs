@@ -113,7 +113,8 @@ template <class F> void codec_case(std::string_view test) {
         CDefaultGuard guard;
         auto managed_result = CCodec<memory::String, F>::read(managed, {});
         auto pmr_result = CCodec<std::pmr::string, F>::read(pmr, {});
-        LO6RS_TEST_CHECK(std::string_view(managed_result) == sample_str && std::string_view(pmr_result) == sample_str &&
+        LO6RS_TEST_CHECK(std::string_view(managed_result) == sample_str &&
+                         std::string_view(pmr_result) == sample_str &&
                          probe::owns(managed_result.data()) && probe::owns(pmr_result.data()));
         LO6RS_TEST_CHECK(pmr_result.get_allocator().resource() == memory::resource());
     } else if (test == "limit") {

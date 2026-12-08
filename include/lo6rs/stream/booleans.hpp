@@ -55,6 +55,6 @@ inline std::shared_ptr<const CStreamBooleanCodec>
 integer_boolean(std::shared_ptr<const CStreamIntegerCodec> codec_ptr, unsigned bytes,
                 std::uint64_t false_bits, std::uint64_t true_bits) {
     return std::make_shared<stream_detail::CIntegerBooleanCodec>(std::move(codec_ptr), bytes,
-                                                               false_bits, true_bits);
+                                                                 false_bits, true_bits);
 }
 } // namespace lo6rs::serialization

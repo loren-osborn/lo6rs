@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical_profiles.hpp:227`](../../include/lo6rs/physical_profiles.hpp#L227)
+Source: [`include/lo6rs/physical_profiles.hpp:234`](../../include/lo6rs/physical_profiles.hpp#L234)
 
 Indexed resource section using a trusted mapping provider and a digest component.
 
@@ -24,7 +24,7 @@ Indexed resource section using a trusted mapping provider and a digest component
 std::string lo6rs::serialization::CPhysicalIndexedResourceDefinition::m_name
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:228`](../../include/lo6rs/physical_profiles.hpp#L228)
+Source: [`include/lo6rs/physical_profiles.hpp:235`](../../include/lo6rs/physical_profiles.hpp#L235)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_indexed_resource_definition_1ae2c24f6b6a7d451fe7c77ba4353b951e"></a>
 
@@ -34,7 +34,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:228`](../../include/lo6rs/physical
 std::string lo6rs::serialization::CPhysicalIndexedResourceDefinition::m_catalog
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:228`](../../include/lo6rs/physical_profiles.hpp#L228)
+Source: [`include/lo6rs/physical_profiles.hpp:235`](../../include/lo6rs/physical_profiles.hpp#L235)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_indexed_resource_definition_1a39d75cf02ff27cffefdd913a0fee7f89"></a>
 
@@ -44,7 +44,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:228`](../../include/lo6rs/physical
 std::string lo6rs::serialization::CPhysicalIndexedResourceDefinition::m_digest
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:228`](../../include/lo6rs/physical_profiles.hpp#L228)
+Source: [`include/lo6rs/physical_profiles.hpp:235`](../../include/lo6rs/physical_profiles.hpp#L235)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_indexed_resource_definition_1ab1af6ecc3b5be4655ed9c0fe51d35fe9"></a>
 
@@ -54,7 +54,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:228`](../../include/lo6rs/physical
 std::string lo6rs::serialization::CPhysicalIndexedResourceDefinition::m_source
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:228`](../../include/lo6rs/physical_profiles.hpp#L228)
+Source: [`include/lo6rs/physical_profiles.hpp:235`](../../include/lo6rs/physical_profiles.hpp#L235)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_indexed_resource_definition_1af4e0cc6ed0f8b276181267cdd4628432"></a>
 
@@ -64,4 +64,4 @@ Source: [`include/lo6rs/physical_profiles.hpp:228`](../../include/lo6rs/physical
 lo6rs::serialization::CPhysicalIndexedResourceDefinition::LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalIndexedResourceDefinition, CPhysicalComponentDefinition)
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:229`](../../include/lo6rs/physical_profiles.hpp#L229)
+Source: [`include/lo6rs/physical_profiles.hpp:236`](../../include/lo6rs/physical_profiles.hpp#L236)

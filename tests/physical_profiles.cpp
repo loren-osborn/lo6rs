@@ -394,13 +394,15 @@ void boolean_profiles() {
     const auto prepared = registry.compile(declaration);
     const auto bytes = graph_bytes(prepared, root);
     check(bytes == graph_bytes(CCompiledDocumentFormat({direct}), root) &&
-              bytes != graph_bytes(default_stream_wire(), root), "Boolean binding not applied");
+              bytes != graph_bytes(default_stream_wire(), root),
+          "Boolean binding not applied");
     auto verify = [&](const CCompiledDocumentFormat& plan, const std::string& data) {
         std::istringstream input(data);
         auto graph = plan.readGraphStrict(input);
         const auto& result = dynamic_cast<const CBooleanProfileFixture&>(graph.root());
         check(result.m_enabled && !result.m_finished && result.m_integer == root.m_integer &&
-                  result.m_pNext == &result, "Boolean graph round trip");
+                  result.m_pNext == &result,
+              "Boolean graph round trip");
     };
     verify(prepared, bytes);
     for (const auto* bootstrap_ptr :
@@ -408,8 +410,8 @@ void boolean_profiles() {
         const auto encoded = graph_bytes(*bootstrap_ptr, declaration);
         std::istringstream input(encoded);
         const auto restored = bootstrap_ptr->readGraphStrict(input);
-        const auto plan = registry.compile(
-            dynamic_cast<const CParameterizedPhysicalProfile&>(restored.root()));
+        const auto plan =
+            registry.compile(dynamic_cast<const CParameterizedPhysicalProfile&>(restored.root()));
         check(graph_bytes(plan, root) == bytes, "Boolean profile bootstrap changed bytes");
         verify(plan, bytes);
     }
@@ -454,14 +456,16 @@ void floating_profiles() {
     const auto prepared = registry.compile(declaration);
     const auto bytes = graph_bytes(prepared, root);
     check(bytes == graph_bytes(CCompiledDocumentFormat({direct}), root) &&
-              bytes != graph_bytes(default_stream_wire(), root), "floating binding not applied");
+              bytes != graph_bytes(default_stream_wire(), root),
+          "floating binding not applied");
     auto verify = [&](const CCompiledDocumentFormat& plan, const std::string& data) {
         std::istringstream input(data);
         auto graph = plan.readGraphStrict(input);
         const auto& result = dynamic_cast<const CFloatingProfileFixture&>(graph.root());
         check(std::bit_cast<std::uint32_t>(result.m_single) == UINT32_C(0x80000000) &&
                   result.m_double == root.m_double && result.m_integer == root.m_integer &&
-                  result.m_pNext == &result, "floating graph round trip");
+                  result.m_pNext == &result,
+              "floating graph round trip");
     };
     verify(prepared, bytes);
     for (const auto* bootstrap_ptr :

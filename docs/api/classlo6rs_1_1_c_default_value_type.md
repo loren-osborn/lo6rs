@@ -40,12 +40,12 @@ memory::any lo6rs::CDefaultValueType< T >::defaultValue() const override
 
 Source: [`include/lo6rs/reflection/scalar_types.hpp:136`](../../include/lo6rs/reflection/scalar_types.hpp#L136)
 
-<a name="classlo6rs_1_1_c_default_value_type_1a10e0df24dbec76a89211e9716a66270c"></a>
+<a name="classlo6rs_1_1_c_default_value_type_1a78482846aebd2ba13f20749c0dbbbbe9"></a>
 
 ### constructDefaultOwnedValue
 
 ```cpp
-void lo6rs::CDefaultValueType< T >::constructDefaultOwnedValue(void *p_ptr) const override
+void lo6rs::CDefaultValueType< T >::constructDefaultOwnedValue(void *ptr) const override
 ```
 
 Source: [`include/lo6rs/reflection/scalar_types.hpp:139`](../../include/lo6rs/reflection/scalar_types.hpp#L139)

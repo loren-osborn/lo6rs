@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical_profiles.hpp:156`](../../include/lo6rs/physical_profiles.hpp#L156)
+Source: [`include/lo6rs/physical_profiles.hpp:163`](../../include/lo6rs/physical_profiles.hpp#L163)
 
 Strict UTF-8 semantic string with selected physical encoding and length unit.
 
@@ -24,7 +24,7 @@ Strict UTF-8 semantic string with selected physical encoding and length unit.
 std::string lo6rs::serialization::CPhysicalUnicodeStringDefinition::m_length
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:157`](../../include/lo6rs/physical_profiles.hpp#L157)
+Source: [`include/lo6rs/physical_profiles.hpp:164`](../../include/lo6rs/physical_profiles.hpp#L164)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_unicode_string_definition_1ad7d0f239c41b48a14c77c2c65afad606"></a>
 
@@ -34,7 +34,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:157`](../../include/lo6rs/physical
 StreamCharacterEncoding lo6rs::serialization::CPhysicalUnicodeStringDefinition::m_encoding = StreamCharacterEncoding::UTF8
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:158`](../../include/lo6rs/physical_profiles.hpp#L158)
+Source: [`include/lo6rs/physical_profiles.hpp:165`](../../include/lo6rs/physical_profiles.hpp#L165)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_unicode_string_definition_1a1bbece817f2e83441c622c36dda8b092"></a>
 
@@ -44,7 +44,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:158`](../../include/lo6rs/physical
 StreamCharacterLengthUnit lo6rs::serialization::CPhysicalUnicodeStringDefinition::m_unit = StreamCharacterLengthUnit::BYTES
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:159`](../../include/lo6rs/physical_profiles.hpp#L159)
+Source: [`include/lo6rs/physical_profiles.hpp:166`](../../include/lo6rs/physical_profiles.hpp#L166)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_unicode_string_definition_1a0e0e3c873380099e7a4b384e00b7e159"></a>
 
@@ -54,4 +54,4 @@ Source: [`include/lo6rs/physical_profiles.hpp:159`](../../include/lo6rs/physical
 lo6rs::serialization::CPhysicalUnicodeStringDefinition::LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalUnicodeStringDefinition, CPhysicalComponentDefinition)
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:160`](../../include/lo6rs/physical_profiles.hpp#L160)
+Source: [`include/lo6rs/physical_profiles.hpp:167`](../../include/lo6rs/physical_profiles.hpp#L167)

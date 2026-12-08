@@ -80,22 +80,22 @@ bool lo6rs::CNativePointerType< T >::equals(const CType &r) const noexcept overr
 
 Source: [`include/lo6rs/reflection/native_pointer.hpp:34`](../../include/lo6rs/reflection/native_pointer.hpp#L34)
 
-<a name="classlo6rs_1_1_c_native_pointer_type_1ab17ed6cc69e77765aa3d8c7942e27dec"></a>
+<a name="classlo6rs_1_1_c_native_pointer_type_1a297fbabe423544baf8b2a3b1079703a5"></a>
 
 ### validate
 
 ```cpp
-void lo6rs::CNativePointerType< T >::validate(const void *p_ptr) const override
+void lo6rs::CNativePointerType< T >::validate(const void *ptr) const override
 ```
 
 Source: [`include/lo6rs/reflection/native_pointer.hpp:38`](../../include/lo6rs/reflection/native_pointer.hpp#L38)
 
-<a name="classlo6rs_1_1_c_native_pointer_type_1a0c01db83a8fb0eda47990bf6e7b2288b"></a>
+<a name="classlo6rs_1_1_c_native_pointer_type_1ad6a73d30510e78e65701d0ceaec5e4a6"></a>
 
 ### capDereference
 
 ```cpp
-const void * lo6rs::CNativePointerType< T >::capDereference(const void *p_ptr) const
+const void * lo6rs::CNativePointerType< T >::capDereference(const void *ptr) const
 ```
 
 Source: [`include/lo6rs/reflection/native_pointer.hpp:42`](../../include/lo6rs/reflection/native_pointer.hpp#L42)

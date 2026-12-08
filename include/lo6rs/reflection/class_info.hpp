@@ -436,8 +436,7 @@ public:
             for (auto& p : m_properties)
                 if (p.name().m_programmatic == std::string_view(f.m_property))
                     found = true;
-            if ((!found && !(f.m_customWrite && f.m_customStage && f.m_pType)) ||
-                f.m_human.empty())
+            if ((!found && !(f.m_customWrite && f.m_customStage && f.m_pType)) || f.m_human.empty())
                 throw std::invalid_argument("invalid profile field");
             for (std::size_t j = 0; j < i; ++j)
                 if (fields[j].m_human == f.m_human ||
@@ -490,8 +489,7 @@ public:
                     "nonassignable collection requires compositional descriptor");
         }
         for (auto ptr : properties())
-            if (ptr->name().m_programmatic == n.m_programmatic ||
-                ptr->name().m_human == n.m_human)
+            if (ptr->name().m_programmatic == n.m_programmatic || ptr->name().m_human == n.m_human)
                 throw std::invalid_argument("duplicate property name");
         m_properties.emplace_back(std::move(n), member_ptr, std::move(type), presentation);
     }
@@ -507,8 +505,7 @@ public:
         static_assert(std::is_copy_constructible_v<T> && std::is_invocable_v<Setter, C&, const T&>,
                       "managed property requires copy snapshots and a typed setter");
         for (auto ptr : properties())
-            if (ptr->name().m_programmatic == n.m_programmatic ||
-                ptr->name().m_human == n.m_human)
+            if (ptr->name().m_programmatic == n.m_programmatic || ptr->name().m_human == n.m_human)
                 throw std::invalid_argument("duplicate property name");
         m_properties.emplace_back(std::move(n), member_ptr, std::move(type), std::move(setter),
                                   presentation);

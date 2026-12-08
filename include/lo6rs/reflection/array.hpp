@@ -34,8 +34,7 @@ public:
             throw std::logic_error("array elements cannot be copied");
         }
     }
-    void capVisitResourceReferences(const void* ptr,
-                                    const ResourceReferenceVisitor& visit) const {
+    void capVisitResourceReferences(const void* ptr, const ResourceReferenceVisitor& visit) const {
         for (std::size_t i = 0; i < capElementCount(ptr); ++i)
             m_pElement->visitResourceReferences(capElementAddress(ptr, i), visit);
     }

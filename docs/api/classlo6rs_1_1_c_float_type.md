@@ -40,12 +40,12 @@ memory::any lo6rs::CFloatType< T >::defaultValue() const override
 
 Source: [`include/lo6rs/reflection/scalar_types.hpp:80`](../../include/lo6rs/reflection/scalar_types.hpp#L80)
 
-<a name="classlo6rs_1_1_c_float_type_1af802134b27d7ef95506a3a1401fabd60"></a>
+<a name="classlo6rs_1_1_c_float_type_1a668b4bc0807b5c2135b7ff9365ac5bec"></a>
 
 ### constructDefaultOwnedValue
 
 ```cpp
-void lo6rs::CFloatType< T >::constructDefaultOwnedValue(void *p_ptr) const override
+void lo6rs::CFloatType< T >::constructDefaultOwnedValue(void *ptr) const override
 ```
 
 Source: [`include/lo6rs/reflection/scalar_types.hpp:83`](../../include/lo6rs/reflection/scalar_types.hpp#L83)

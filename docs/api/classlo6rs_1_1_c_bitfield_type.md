@@ -70,12 +70,12 @@ bool lo6rs::CBitfieldType< U >::equals(const CType &other) const noexcept overri
 
 Source: [`include/lo6rs/bitfield.hpp:155`](../../include/lo6rs/bitfield.hpp#L155)
 
-<a name="classlo6rs_1_1_c_bitfield_type_1a722b6a37d7e6bf93f8dc6d5d8402848a"></a>
+<a name="classlo6rs_1_1_c_bitfield_type_1a48978f3d1df691fbff1c3bb8a510fa55"></a>
 
 ### validate
 
 ```cpp
-void lo6rs::CBitfieldType< U >::validate(const void *p_ptr) const override
+void lo6rs::CBitfieldType< U >::validate(const void *ptr) const override
 ```
 
 Source: [`include/lo6rs/bitfield.hpp:168`](../../include/lo6rs/bitfield.hpp#L168)
@@ -100,22 +100,22 @@ memory::any lo6rs::CBitfieldType< U >::capBitfieldSet(const memory::any &value, 
 
 Source: [`include/lo6rs/bitfield.hpp:181`](../../include/lo6rs/bitfield.hpp#L181)
 
-<a name="classlo6rs_1_1_c_bitfield_type_1a032bb459548aa5c5df95a63edd97aa77"></a>
+<a name="classlo6rs_1_1_c_bitfield_type_1a6be0558eba8663e281f21a8cb19a1f02"></a>
 
 ### write
 
 ```cpp
-void lo6rs::CBitfieldType< U >::write(std::ostream &s, const void *p_ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
+void lo6rs::CBitfieldType< U >::write(std::ostream &s, const void *ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
 ```
 
 Source: [`include/lo6rs/bitfield.hpp:189`](../../include/lo6rs/bitfield.hpp#L189)
 
-<a name="classlo6rs_1_1_c_bitfield_type_1a0c0befad2874d80a4b200a7334f3467e"></a>
+<a name="classlo6rs_1_1_c_bitfield_type_1aa4b10afed948e59168e5fce2505e1c84"></a>
 
 ### read
 
 ```cpp
-void lo6rs::CBitfieldType< U >::read(std::istream &s, void *p_ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
+void lo6rs::CBitfieldType< U >::read(std::istream &s, void *ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
 ```
 
 Source: [`include/lo6rs/bitfield.hpp:209`](../../include/lo6rs/bitfield.hpp#L209)

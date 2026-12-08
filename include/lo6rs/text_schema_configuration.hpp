@@ -125,9 +125,10 @@ struct CTextSchemaConfigurationV2 final : CObject {
 
 inline const CClassInfo& CTextSchemaConfigurationV2::staticClassInfo() {
     static const auto info_ptr = [] {
-        auto cls_ptr = std::make_unique<CClassInfo>(
-            CName{"lo6rs::serialization::CTextSchemaConfigurationV2", "Text Schema Configuration V2"},
-            &CObject::staticClassInfo());
+        auto cls_ptr =
+            std::make_unique<CClassInfo>(CName{"lo6rs::serialization::CTextSchemaConfigurationV2",
+                                               "Text Schema Configuration V2"},
+                                         &CObject::staticClassInfo());
         cls_ptr->setFactory<CTextSchemaConfigurationV2>();
         cls_ptr->addProperty({"version", "Version"}, &CTextSchemaConfigurationV2::m_version,
                              integer_type<std::uint32_t>());

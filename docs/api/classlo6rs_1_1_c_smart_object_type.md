@@ -90,22 +90,22 @@ bool lo6rs::CSmartObjectType< T, Weak >::equals(const CType &other) const noexce
 
 Source: [`include/lo6rs/reflection/object_references.hpp:106`](../../include/lo6rs/reflection/object_references.hpp#L106)
 
-<a name="classlo6rs_1_1_c_smart_object_type_1ae5f3f4576c79d2e080132316335bbc69"></a>
+<a name="classlo6rs_1_1_c_smart_object_type_1a6b7184f76d726bb90c9bd4a38bc79d60"></a>
 
 ### capDereference
 
 ```cpp
-const void * lo6rs::CSmartObjectType< T, Weak >::capDereference(const void *p_ptr) const
+const void * lo6rs::CSmartObjectType< T, Weak >::capDereference(const void *ptr) const
 ```
 
 Source: [`include/lo6rs/reflection/object_references.hpp:110`](../../include/lo6rs/reflection/object_references.hpp#L110)
 
-<a name="classlo6rs_1_1_c_smart_object_type_1aa81283de5f0536638b8888813e73b94b"></a>
+<a name="classlo6rs_1_1_c_smart_object_type_1a2b8741a4598877f6c3e12f8e6ea9c3c8"></a>
 
 ### capObjectTarget
 
 ```cpp
-const CObject * lo6rs::CSmartObjectType< T, Weak >::capObjectTarget(const void *p_ptr) const
+const CObject * lo6rs::CSmartObjectType< T, Weak >::capObjectTarget(const void *ptr) const
 ```
 
 Source: [`include/lo6rs/reflection/object_references.hpp:113`](../../include/lo6rs/reflection/object_references.hpp#L113)
@@ -130,12 +130,12 @@ const CObject * lo6rs::CSmartObjectType< T, Weak >::capObjectFromValue(const mem
 
 Source: [`include/lo6rs/reflection/object_references.hpp:119`](../../include/lo6rs/reflection/object_references.hpp#L119)
 
-<a name="classlo6rs_1_1_c_smart_object_type_1a58f86ab8d898929b20b91f07044b6ab7"></a>
+<a name="classlo6rs_1_1_c_smart_object_type_1ab1c207a1f69cc6645e5b3ee101abab60"></a>
 
 ### validate
 
 ```cpp
-void lo6rs::CSmartObjectType< T, Weak >::validate(const void *p_ptr) const override
+void lo6rs::CSmartObjectType< T, Weak >::validate(const void *ptr) const override
 ```
 
 Source: [`include/lo6rs/reflection/object_references.hpp:122`](../../include/lo6rs/reflection/object_references.hpp#L122)

@@ -260,22 +260,22 @@ bool lo6rs::CNativeType< void >::supportsOwnedValue() const noexcept override
 
 Source: [`include/lo6rs/reflection/native_type.hpp:219`](../../include/lo6rs/reflection/native_type.hpp#L219)
 
-<a name="classlo6rs_1_1_c_native_type_1ae915ad219aa6798c71d3c16436775250"></a>
+<a name="classlo6rs_1_1_c_native_type_1a40800a4896de07e05e48b2009346c314"></a>
 
 ### constructOwnedValue
 
 ```cpp
-void lo6rs::CNativeType< void >::constructOwnedValue(void *p_ptr, const memory::any &a) const override
+void lo6rs::CNativeType< void >::constructOwnedValue(void *ptr, const memory::any &a) const override
 ```
 
 Source: [`include/lo6rs/reflection/native_type.hpp:222`](../../include/lo6rs/reflection/native_type.hpp#L222)
 
-<a name="classlo6rs_1_1_c_native_type_1a948a535ea637a75bc9d7c9d9720af36c"></a>
+<a name="classlo6rs_1_1_c_native_type_1a38f2f616e13d5f2607b5673bf2f7c495"></a>
 
 ### constructDefaultOwnedValue
 
 ```cpp
-void lo6rs::CNativeType< void >::constructDefaultOwnedValue(void *p_ptr) const override
+void lo6rs::CNativeType< void >::constructDefaultOwnedValue(void *ptr) const override
 ```
 
 Source: [`include/lo6rs/reflection/native_type.hpp:229`](../../include/lo6rs/reflection/native_type.hpp#L229)
@@ -290,12 +290,12 @@ void lo6rs::CNativeType< void >::copyConstructOwnedValue(void *destination_ptr, 
 
 Source: [`include/lo6rs/reflection/native_type.hpp:244`](../../include/lo6rs/reflection/native_type.hpp#L244)
 
-<a name="classlo6rs_1_1_c_native_type_1a414a90ba50129cef45bb6b81dc907bd8"></a>
+<a name="classlo6rs_1_1_c_native_type_1ac7958f5a41dd9bdfb6416a4ef57b6edc"></a>
 
 ### destroyOwnedValue
 
 ```cpp
-void lo6rs::CNativeType< void >::destroyOwnedValue(void *p_ptr) const noexcept override
+void lo6rs::CNativeType< void >::destroyOwnedValue(void *ptr) const noexcept override
 ```
 
 Source: [`include/lo6rs/reflection/native_type.hpp:256`](../../include/lo6rs/reflection/native_type.hpp#L256)
@@ -310,22 +310,22 @@ bool lo6rs::CNativeType< void >::supportsDirectNativeAssignment() const noexcept
 
 Source: [`include/lo6rs/reflection/native_type.hpp:280`](../../include/lo6rs/reflection/native_type.hpp#L280)
 
-<a name="classlo6rs_1_1_c_native_type_1ac11aab825704edb0f099bba3da7c3584"></a>
+<a name="classlo6rs_1_1_c_native_type_1ab184f56192b3ad2252756f875d09e54d"></a>
 
 ### restoreNativeValue
 
 ```cpp
-void lo6rs::CNativeType< void >::restoreNativeValue(void *p_ptr, const void *source_ptr) const override
+void lo6rs::CNativeType< void >::restoreNativeValue(void *ptr, const void *source_ptr) const override
 ```
 
 Source: [`include/lo6rs/reflection/native_type.hpp:283`](../../include/lo6rs/reflection/native_type.hpp#L283)
 
-<a name="classlo6rs_1_1_c_native_type_1a68e0ffc6dc29cf4434e19638f4f8adfd"></a>
+<a name="classlo6rs_1_1_c_native_type_1ad031fd8b8be771a0c0b3d39be3ee8315"></a>
 
 ### assignNativeValue
 
 ```cpp
-void lo6rs::CNativeType< void >::assignNativeValue(void *p_ptr, const void *source_ptr) const override
+void lo6rs::CNativeType< void >::assignNativeValue(void *ptr, const void *source_ptr) const override
 ```
 
 Source: [`include/lo6rs/reflection/native_type.hpp:289`](../../include/lo6rs/reflection/native_type.hpp#L289)
@@ -350,12 +350,12 @@ bool lo6rs::CNativeType< void >::FALLBACK_DOUBLE
 
 Source: [`include/lo6rs/reflection/native_type.hpp:85`](../../include/lo6rs/reflection/native_type.hpp#L85)
 
-<a name="classlo6rs_1_1_c_native_type_1a01663fee0fe5f48de098346ae921b774"></a>
+<a name="classlo6rs_1_1_c_native_type_1acf1a4c55c25fd69c1d1d30738f6fe5d3"></a>
 
 ### constructNativeCopy
 
 ```cpp
-void lo6rs::CNativeType< void >::constructNativeCopy(void *p_ptr, const void &value) const
+void lo6rs::CNativeType< void >::constructNativeCopy(void *ptr, const void &value) const
 ```
 
 Source: [`include/lo6rs/reflection/native_type.hpp:56`](../../include/lo6rs/reflection/native_type.hpp#L56)

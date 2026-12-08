@@ -112,32 +112,32 @@ bool lo6rs::CEnumeratedType< T >::equals(const CType &r) const noexcept override
 
 Source: [`include/lo6rs/reflection/enumeration.hpp:76`](../../include/lo6rs/reflection/enumeration.hpp#L76)
 
-<a name="classlo6rs_1_1_c_enumerated_type_1a9e6b741ccc21c18cbaa9cedcd44d0586"></a>
+<a name="classlo6rs_1_1_c_enumerated_type_1a5bff764cb8ef31055e91e4363e5d95a8"></a>
 
 ### validate
 
 ```cpp
-void lo6rs::CEnumeratedType< T >::validate(const void *p_ptr) const override
+void lo6rs::CEnumeratedType< T >::validate(const void *ptr) const override
 ```
 
 Source: [`include/lo6rs/reflection/enumeration.hpp:80`](../../include/lo6rs/reflection/enumeration.hpp#L80)
 
-<a name="classlo6rs_1_1_c_enumerated_type_1a7a417163df6cbfecd867c3a8ea085b2c"></a>
+<a name="classlo6rs_1_1_c_enumerated_type_1abe9d749f6a043e5041dee2ee64a85036"></a>
 
 ### write
 
 ```cpp
-void lo6rs::CEnumeratedType< T >::write(std::ostream &s, const void *p_ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
+void lo6rs::CEnumeratedType< T >::write(std::ostream &s, const void *ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
 ```
 
 Source: [`include/lo6rs/reflection/enumeration.hpp:83`](../../include/lo6rs/reflection/enumeration.hpp#L83)
 
-<a name="classlo6rs_1_1_c_enumerated_type_1a63a15796acc7a309a27aa7e5b8cd212b"></a>
+<a name="classlo6rs_1_1_c_enumerated_type_1a2e640a1ec865d550a2312c5c55d531bd"></a>
 
 ### read
 
 ```cpp
-void lo6rs::CEnumeratedType< T >::read(std::istream &s, void *p_ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
+void lo6rs::CEnumeratedType< T >::read(std::istream &s, void *ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
 ```
 
 Source: [`include/lo6rs/reflection/enumeration.hpp:97`](../../include/lo6rs/reflection/enumeration.hpp#L97)

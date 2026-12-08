@@ -228,8 +228,8 @@ int main() {
         auto u_ptr = CDerived::lo6rsMakeUnknown();
         LO6RS_TEST_CHECK(dynamic_cast<CDerived&>(*u_ptr).bonus() == 2);
         rejects([&] { dynamic_cast<CBehavior&>(*u_ptr).score(3); });
-        auto definition_ptr = std::make_unique<CRuntimeDefinedClass>(CName{"RuntimePlain", "Runtime plain"},
-                                                            &CPlain::staticClassInfo());
+        auto definition_ptr = std::make_unique<CRuntimeDefinedClass>(
+            CName{"RuntimePlain", "Runtime plain"}, &CPlain::staticClassInfo());
         const auto* pinfo_ptr = &register_runtime_class(std::move(definition_ptr));
         LO6RS_TEST_CHECK(dynamic_cast<CPlain*>(pinfo_ptr->create().get()));
         for (const auto* base_ptr :

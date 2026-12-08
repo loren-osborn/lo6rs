@@ -26,10 +26,14 @@ Source: [`include/lo6rs/stream/base64.hpp:13`](../../include/lo6rs/stream/base64
 - Class: [`lo6rs::serialization::stream_detail::CHexString`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_hex_string.md)
 - Class: [`lo6rs::serialization::stream_detail::CIndentedField`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_indented_field.md)
 - Class: [`lo6rs::serialization::stream_detail::CIndexCodec`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_index_codec.md)
+- Class: [`lo6rs::serialization::stream_detail::CIntegerBooleanCodec`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_integer_boolean_codec.md)
 - Class: [`lo6rs::serialization::stream_detail::CIntegerCodec`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_integer_codec.md)
 - Class: [`lo6rs::serialization::stream_detail::CLengthField`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_length_field.md)
 - Class: [`lo6rs::serialization::stream_detail::CLengthString`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_length_string.md)
 - Class: [`lo6rs::serialization::stream_detail::CMarkedCollection`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_marked_collection.md)
+- Class: [`lo6rs::serialization::stream_detail::CMixedObjectInput`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_mixed_object_input.md)
+- Class: [`lo6rs::serialization::stream_detail::CMixedObjectOutput`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_mixed_object_output.md)
+- Class: [`lo6rs::serialization::stream_detail::CMixedObjectValues`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_mixed_object_values.md)
 - Class: [`lo6rs::serialization::stream_detail::CPooledString`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_pooled_string.md)
 - Class: [`lo6rs::serialization::stream_detail::CPositionalField`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_positional_field.md)
 - Class: [`lo6rs::serialization::stream_detail::CQuotedField`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_quoted_field.md)
@@ -185,6 +189,16 @@ std::uint64_t lo6rs::serialization::stream_detail::integer_max(CStreamIntegerSha
 
 Source: [`include/lo6rs/stream/integers.hpp:34`](../../include/lo6rs/stream/integers.hpp#L34)
 
+<a name="namespacelo6rs_1_1serialization_1_1stream__detail_1ac8d5fec8a3b1e92a47f08d841939ca6f"></a>
+
+### stage\_mixed\_object
+
+```cpp
+std::string lo6rs::serialization::stream_detail::stage_mixed_object(const CStreamBitObjectConfiguration &config, const CContext &c, const std::function< void(CStreamBitWriter &)> &write)
+```
+
+Source: [`include/lo6rs/stream/mixed_object.hpp:127`](../../include/lo6rs/stream/mixed_object.hpp#L127)
+
 <a name="namespacelo6rs_1_1serialization_1_1stream__detail_1a70c02f5953205539fc8224c9bc6e28ad"></a>
 
 ### width\_mask
@@ -193,7 +207,7 @@ Source: [`include/lo6rs/stream/integers.hpp:34`](../../include/lo6rs/stream/inte
 std::uint64_t lo6rs::serialization::stream_detail::width_mask(unsigned width) noexcept
 ```
 
-Source: [`include/lo6rs/stream/numeric.hpp:12`](../../include/lo6rs/stream/numeric.hpp#L12)
+Source: [`include/lo6rs/stream/numeric.hpp:13`](../../include/lo6rs/stream/numeric.hpp#L13)
 
 <a name="namespacelo6rs_1_1serialization_1_1stream__detail_1afb05b5016418c08cb2afd25d267aa8a3"></a>
 
@@ -203,7 +217,7 @@ Source: [`include/lo6rs/stream/numeric.hpp:12`](../../include/lo6rs/stream/numer
 std::uint64_t lo6rs::serialization::stream_detail::extend_signed(std::uint64_t bits, unsigned width) noexcept
 ```
 
-Source: [`include/lo6rs/stream/numeric.hpp:15`](../../include/lo6rs/stream/numeric.hpp#L15)
+Source: [`include/lo6rs/stream/numeric.hpp:16`](../../include/lo6rs/stream/numeric.hpp#L16)
 
 <a name="namespacelo6rs_1_1serialization_1_1stream__detail_1a2f54d647fd1076f9edd218e5803632af"></a>
 
@@ -213,7 +227,7 @@ Source: [`include/lo6rs/stream/numeric.hpp:15`](../../include/lo6rs/stream/numer
 bool lo6rs::serialization::stream_detail::fits_width(std::uint64_t bits, unsigned width, bool b_signed) noexcept
 ```
 
-Source: [`include/lo6rs/stream/numeric.hpp:19`](../../include/lo6rs/stream/numeric.hpp#L19)
+Source: [`include/lo6rs/stream/numeric.hpp:20`](../../include/lo6rs/stream/numeric.hpp#L20)
 
 <a name="namespacelo6rs_1_1serialization_1_1stream__detail_1ab241191013efed492b7a4e19a8c1a7b7"></a>
 

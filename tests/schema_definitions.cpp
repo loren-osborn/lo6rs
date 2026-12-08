@@ -576,8 +576,8 @@ void class_layout_mismatch_callback() {
             check(event.classInfo().inspectionOnly() && !event.classInfo().constructible() &&
                       event.classInfo().isA(CEvent::staticClassInfo()),
                   "borrowed mismatch event must remain inspection-only");
-            for (const auto* format_ptr : {&default_stream_text(), &default_stream_binary(),
-                                           &default_stream_wire()}) {
+            for (const auto* format_ptr :
+                 {&default_stream_text(), &default_stream_binary(), &default_stream_wire()}) {
                 rejects([&] { (void)format_ptr->encodeObject(event); });
                 rejects([&] {
                     std::ostringstream out;

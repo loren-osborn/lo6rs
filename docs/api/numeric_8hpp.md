@@ -8,12 +8,13 @@ Kind: file
 
 Source: [`include/lo6rs/stream/numeric.hpp`](../../include/lo6rs/stream/numeric.hpp)
 
-Configurable fixed-width signed bit and byte integer encodings.
+Configurable fixed-width bit and byte numeric encodings.
 
 ## Related declarations
 
 - Class: [`lo6rs::serialization::CBitSignedCodec`](classlo6rs_1_1serialization_1_1_c_bit_signed_codec.md)
 - Class: [`lo6rs::serialization::CBitBooleanCodec`](classlo6rs_1_1serialization_1_1_c_bit_boolean_codec.md)
+- Class: [`lo6rs::serialization::CBitFloatingCodec`](classlo6rs_1_1serialization_1_1_c_bit_floating_codec.md)
 - Class: [`lo6rs::serialization::stream_detail::CFixedWidthInteger`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_fixed_width_integer.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)

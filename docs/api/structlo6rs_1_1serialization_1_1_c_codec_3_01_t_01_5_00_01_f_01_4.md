@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/reflection/reference_codecs.hpp:96`](../../include/lo6rs/reflection/reference_codecs.hpp#L96)
+Source: [`include/lo6rs/reflection/reference_codecs.hpp:95`](../../include/lo6rs/reflection/reference_codecs.hpp#L95)
 
 ```cpp
 template <class T, class F>
@@ -24,7 +24,7 @@ struct lo6rs::serialization::CCodec< T *, F >
 static void lo6rs::serialization::CCodec< T *, F >::write(std::ostream &s, T *const &p, const CContext &c)
 ```
 
-Source: [`include/lo6rs/reflection/reference_codecs.hpp:97`](../../include/lo6rs/reflection/reference_codecs.hpp#L97)
+Source: [`include/lo6rs/reflection/reference_codecs.hpp:96`](../../include/lo6rs/reflection/reference_codecs.hpp#L96)
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01_t_01_5_00_01_f_01_4_1a982c3456240569e6e08309f954c78f82"></a>
 
@@ -34,4 +34,4 @@ Source: [`include/lo6rs/reflection/reference_codecs.hpp:97`](../../include/lo6rs
 static T * lo6rs::serialization::CCodec< T *, F >::read(std::istream &s, const CContext &c)
 ```
 
-Source: [`include/lo6rs/reflection/reference_codecs.hpp:100`](../../include/lo6rs/reflection/reference_codecs.hpp#L100)
+Source: [`include/lo6rs/reflection/reference_codecs.hpp:99`](../../include/lo6rs/reflection/reference_codecs.hpp#L99)

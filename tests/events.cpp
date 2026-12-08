@@ -81,9 +81,9 @@ int main() {
         LO6RS_TEST_CHECK(CEvent::staticClassInfo().parent() == &CObject::staticClassInfo());
         LO6RS_TEST_CHECK(CEvent::staticClassInfo().properties().empty());
         event.m_pNext = &event;
-        for (const auto* format_ptr : {&serialization::default_stream_text(),
-                                       &serialization::default_stream_binary(),
-                                       &serialization::default_stream_wire()}) {
+        for (const auto* format_ptr :
+             {&serialization::default_stream_text(), &serialization::default_stream_binary(),
+              &serialization::default_stream_wire()}) {
             std::stringstream bytes;
             format_ptr->writeGraph(bytes, event);
             auto graph = format_ptr->readGraphStrict(bytes);

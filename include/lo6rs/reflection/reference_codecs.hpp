@@ -13,8 +13,7 @@ namespace detail {
 template <class F, class T>
 void write_reference(std::ostream& s, T* ptr, ObjectEdgeKind kind, const CContext& c) {
     if (c.m_writeObjectEdge) {
-        auto id =
-            c.m_writeObjectEdge(s, {ptr, kind, &std::remove_const_t<T>::staticClassInfo}, c);
+        auto id = c.m_writeObjectEdge(s, {ptr, kind, &std::remove_const_t<T>::staticClassInfo}, c);
         if (id) {
             if (ptr && id->empty())
                 throw CError("empty nonnull object identity");

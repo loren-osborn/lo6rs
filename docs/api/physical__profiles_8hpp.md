@@ -16,6 +16,7 @@ Portable physical profile declarations and allowlisted component selection.
 - Class: [`lo6rs::serialization::CPhysicalProfile`](structlo6rs_1_1serialization_1_1_c_physical_profile.md)
 - Class: [`lo6rs::serialization::CPhysicalComponentDefinition`](structlo6rs_1_1serialization_1_1_c_physical_component_definition.md)
 - Class: [`lo6rs::serialization::CPhysicalFixedIntegerDefinition`](structlo6rs_1_1serialization_1_1_c_physical_fixed_integer_definition.md)
+- Class: [`lo6rs::serialization::CPhysicalBooleanDefinition`](structlo6rs_1_1serialization_1_1_c_physical_boolean_definition.md)
 - Class: [`lo6rs::serialization::CPhysicalBase64FieldDefinition`](structlo6rs_1_1serialization_1_1_c_physical_base64_field_definition.md)
 - Class: [`lo6rs::serialization::CPhysicalFramedIntegerDefinition`](structlo6rs_1_1serialization_1_1_c_physical_framed_integer_definition.md)
 - Class: [`lo6rs::serialization::CPhysicalFixedIndexDefinition`](structlo6rs_1_1serialization_1_1_c_physical_fixed_index_definition.md)

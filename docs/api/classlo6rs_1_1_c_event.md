@@ -6,22 +6,12 @@
 
 Kind: class
 
-Source: [`include/lo6rs/event.hpp:8`](../../include/lo6rs/event.hpp#L8)
+Source: [`include/lo6rs/event.hpp:13`](../../include/lo6rs/event.hpp#L13)
 
-Application-defined events may derive from this polymorphic base.
+An ordinary reflected object that can be serialized by a selected format.
+Derived events declare their own reflected class and payload properties. Reconstructing an event never delivers it to a listener automatically.
 
 ## Related declarations
 
+- Base class: [`lo6rs::CObject`](classlo6rs_1_1_c_object.md)
 - Derived class: [`lo6rs::serialization::CTextClassLayoutMismatch`](structlo6rs_1_1serialization_1_1_c_text_class_layout_mismatch.md)
-
-## Members
-
-<a name="classlo6rs_1_1_c_event_1a823f51db30ea414ea1a91dc9b85af485"></a>
-
-### ~CEvent
-
-```cpp
-virtual lo6rs::CEvent::~CEvent()=default
-```
-
-Source: [`include/lo6rs/event.hpp:10`](../../include/lo6rs/event.hpp#L10)

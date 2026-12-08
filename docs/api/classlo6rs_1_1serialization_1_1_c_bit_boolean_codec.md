@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/numeric.hpp:83`](../../include/lo6rs/stream/numeric.hpp#L83)
+Source: [`include/lo6rs/stream/numeric.hpp:84`](../../include/lo6rs/stream/numeric.hpp#L84)
 
 Fixed-width Boolean with two distinct configurable bit patterns.
 Width and significance are independent of the cursor's packing order. Other patterns are invalid: a read consumes the field but does not change the output Boolean. Skip ignores the pattern. No implicit alignment.
@@ -21,7 +21,7 @@ Width and significance are independent of the cursor's packing order. Other patt
 lo6rs::serialization::CBitBooleanCodec::CBitBooleanCodec(unsigned width, StreamValueBitOrder order, std::uint64_t false_bits=0, std::uint64_t true_bits=1)
 ```
 
-Source: [`include/lo6rs/stream/numeric.hpp:100`](../../include/lo6rs/stream/numeric.hpp#L100)
+Source: [`include/lo6rs/stream/numeric.hpp:101`](../../include/lo6rs/stream/numeric.hpp#L101)
 
 <a name="classlo6rs_1_1serialization_1_1_c_bit_boolean_codec_1ad8285e1de0be2b9cffc8e6d5e53bc0a6"></a>
 
@@ -31,7 +31,7 @@ Source: [`include/lo6rs/stream/numeric.hpp:100`](../../include/lo6rs/stream/nume
 StreamRepresentation lo6rs::serialization::CBitBooleanCodec::representation() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/numeric.hpp:107`](../../include/lo6rs/stream/numeric.hpp#L107)
+Source: [`include/lo6rs/stream/numeric.hpp:108`](../../include/lo6rs/stream/numeric.hpp#L108)
 
 <a name="classlo6rs_1_1serialization_1_1_c_bit_boolean_codec_1a64416cd7beb1b1d088c399dfc3b8d8dc"></a>
 
@@ -41,7 +41,7 @@ Source: [`include/lo6rs/stream/numeric.hpp:107`](../../include/lo6rs/stream/nume
 CStreamBoundary lo6rs::serialization::CBitBooleanCodec::boundaryContract() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/numeric.hpp:110`](../../include/lo6rs/stream/numeric.hpp#L110)
+Source: [`include/lo6rs/stream/numeric.hpp:111`](../../include/lo6rs/stream/numeric.hpp#L111)
 
 <a name="classlo6rs_1_1serialization_1_1_c_bit_boolean_codec_1a7d0f03ffad5b979a0af9907c0c289d11"></a>
 
@@ -51,7 +51,7 @@ Source: [`include/lo6rs/stream/numeric.hpp:110`](../../include/lo6rs/stream/nume
 StreamBitError lo6rs::serialization::CBitBooleanCodec::write(CBitWriter &writer, bool value) const noexcept
 ```
 
-Source: [`include/lo6rs/stream/numeric.hpp:113`](../../include/lo6rs/stream/numeric.hpp#L113)
+Source: [`include/lo6rs/stream/numeric.hpp:114`](../../include/lo6rs/stream/numeric.hpp#L114)
 
 <a name="classlo6rs_1_1serialization_1_1_c_bit_boolean_codec_1ace1bbf8095cea3cb87be17d6cab3ef88"></a>
 
@@ -61,7 +61,7 @@ Source: [`include/lo6rs/stream/numeric.hpp:113`](../../include/lo6rs/stream/nume
 StreamBitError lo6rs::serialization::CBitBooleanCodec::read(CBitReader &reader, bool &value) const noexcept
 ```
 
-Source: [`include/lo6rs/stream/numeric.hpp:116`](../../include/lo6rs/stream/numeric.hpp#L116)
+Source: [`include/lo6rs/stream/numeric.hpp:117`](../../include/lo6rs/stream/numeric.hpp#L117)
 
 <a name="classlo6rs_1_1serialization_1_1_c_bit_boolean_codec_1a7810cffe052bfbc8df1837ea09a306a2"></a>
 
@@ -71,7 +71,7 @@ Source: [`include/lo6rs/stream/numeric.hpp:116`](../../include/lo6rs/stream/nume
 StreamBitError lo6rs::serialization::CBitBooleanCodec::skip(CBitReader &reader) const noexcept
 ```
 
-Source: [`include/lo6rs/stream/numeric.hpp:119`](../../include/lo6rs/stream/numeric.hpp#L119)
+Source: [`include/lo6rs/stream/numeric.hpp:120`](../../include/lo6rs/stream/numeric.hpp#L120)
 
 <a name="classlo6rs_1_1serialization_1_1_c_bit_boolean_codec_1a7d608bf5826441a860086f3592c7a720"></a>
 
@@ -81,7 +81,7 @@ Source: [`include/lo6rs/stream/numeric.hpp:119`](../../include/lo6rs/stream/nume
 StreamBitError lo6rs::serialization::CBitBooleanCodec::write(CStreamBitWriter &writer, bool value) const
 ```
 
-Source: [`include/lo6rs/stream/numeric.hpp:122`](../../include/lo6rs/stream/numeric.hpp#L122)
+Source: [`include/lo6rs/stream/numeric.hpp:123`](../../include/lo6rs/stream/numeric.hpp#L123)
 
 <a name="classlo6rs_1_1serialization_1_1_c_bit_boolean_codec_1aa29bef41166812df9a51de6c72c0073c"></a>
 
@@ -91,7 +91,7 @@ Source: [`include/lo6rs/stream/numeric.hpp:122`](../../include/lo6rs/stream/nume
 StreamBitError lo6rs::serialization::CBitBooleanCodec::read(CStreamBitReader &reader, bool &value) const
 ```
 
-Source: [`include/lo6rs/stream/numeric.hpp:125`](../../include/lo6rs/stream/numeric.hpp#L125)
+Source: [`include/lo6rs/stream/numeric.hpp:126`](../../include/lo6rs/stream/numeric.hpp#L126)
 
 <a name="classlo6rs_1_1serialization_1_1_c_bit_boolean_codec_1a3250de0f27f95ec5e983963c4cf02d86"></a>
 
@@ -101,4 +101,4 @@ Source: [`include/lo6rs/stream/numeric.hpp:125`](../../include/lo6rs/stream/nume
 StreamBitError lo6rs::serialization::CBitBooleanCodec::skip(CStreamBitReader &reader) const
 ```
 
-Source: [`include/lo6rs/stream/numeric.hpp:128`](../../include/lo6rs/stream/numeric.hpp#L128)
+Source: [`include/lo6rs/stream/numeric.hpp:129`](../../include/lo6rs/stream/numeric.hpp#L129)

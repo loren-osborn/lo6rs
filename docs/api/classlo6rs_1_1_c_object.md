@@ -18,6 +18,7 @@ Copy construction establishes a distinct identity; assignment preserves the dest
 - Base class: [`lo6rs::CEventListener`](classlo6rs_1_1_c_event_listener.md)
 - Derived class: [`lo6rs::CRuntimeDefined< CObject >`](classlo6rs_1_1_c_runtime_defined.md)
 - Derived class: [`lo6rs::CClassInfo`](classlo6rs_1_1_c_class_info.md)
+- Derived class: [`lo6rs::CEvent`](classlo6rs_1_1_c_event.md)
 - Derived class: [`lo6rs::CFallbackObject`](classlo6rs_1_1_c_fallback_object.md)
 - Derived class: [`lo6rs::CMethod`](classlo6rs_1_1_c_method.md)
 - Derived class: [`lo6rs::CParameter`](structlo6rs_1_1_c_parameter.md)
@@ -36,6 +37,7 @@ Copy construction establishes a distinct identity; assignment preserves the dest
 - Derived class: [`lo6rs::serialization::CPhysicalEscapeMapping`](structlo6rs_1_1serialization_1_1_c_physical_escape_mapping.md)
 - Derived class: [`lo6rs::serialization::CPhysicalProfile`](structlo6rs_1_1serialization_1_1_c_physical_profile.md)
 - Derived class: [`lo6rs::serialization::CTextSchemaConfiguration`](structlo6rs_1_1serialization_1_1_c_text_schema_configuration.md)
+- Derived class: [`lo6rs::serialization::CTextSchemaConfigurationV2`](structlo6rs_1_1serialization_1_1_c_text_schema_configuration_v2.md)
 
 ## Members
 

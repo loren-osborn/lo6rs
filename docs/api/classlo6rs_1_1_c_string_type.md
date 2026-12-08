@@ -67,32 +67,32 @@ memory::any lo6rs::CStringType::defaultValue() const override
 
 Source: [`include/lo6rs/cstring.hpp:60`](../../include/lo6rs/cstring.hpp#L60)
 
-<a name="classlo6rs_1_1_c_string_type_1a6b478f50e8d8fa454091bd62a73ad0cd"></a>
+<a name="classlo6rs_1_1_c_string_type_1abd9533b34d37f7dd545a7baa09378975"></a>
 
 ### validate
 
 ```cpp
-void lo6rs::CStringType::validate(const void *p_ptr) const override
+void lo6rs::CStringType::validate(const void *ptr) const override
 ```
 
 Source: [`include/lo6rs/cstring.hpp:63`](../../include/lo6rs/cstring.hpp#L63)
 
-<a name="classlo6rs_1_1_c_string_type_1a58bb7b6d323a5d25847b7a1ee05f0443"></a>
+<a name="classlo6rs_1_1_c_string_type_1a461b0acdf27e1475757a8dfcd9924a71"></a>
 
 ### restoreValue
 
 ```cpp
-void lo6rs::CStringType::restoreValue(void *p_ptr, const memory::any &a) const override
+void lo6rs::CStringType::restoreValue(void *ptr, const memory::any &a) const override
 ```
 
 Source: [`include/lo6rs/cstring.hpp:70`](../../include/lo6rs/cstring.hpp#L70)
 
-<a name="classlo6rs_1_1_c_string_type_1a11083a389a55d8ef20312d40b8b1c16c"></a>
+<a name="classlo6rs_1_1_c_string_type_1ab16290240c69eeffe0ba5734533ba5c3"></a>
 
 ### read
 
 ```cpp
-void lo6rs::CStringType::read(std::istream &s, void *p_ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
+void lo6rs::CStringType::read(std::istream &s, void *ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
 ```
 
 Source: [`include/lo6rs/cstring.hpp:74`](../../include/lo6rs/cstring.hpp#L74)

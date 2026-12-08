@@ -8,10 +8,10 @@ Kind: file
 
 Source: [`include/lo6rs/event.hpp`](../../include/lo6rs/event.hpp)
 
-Minimal native event and event-listener contracts.
+Reflected event base for explicitly delivered application events.
 
 ## Related declarations
 
 - Class: [`lo6rs::CEvent`](classlo6rs_1_1_c_event.md)
-- Class: [`lo6rs::CEventListener`](classlo6rs_1_1_c_event_listener.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
+- Namespace: [`lo6rs::detail`](namespacelo6rs_1_1detail.md)

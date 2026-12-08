@@ -68,7 +68,8 @@ protected:
         std::span<const std::byte> bytes;
         if (m_reader.peekBytes(1, bytes) != StreamBitError::NONE)
             return traits_type::eof();
-        return traits_type::to_int_type(static_cast<char>(std::to_integer<unsigned char>(bytes[0])));
+        return traits_type::to_int_type(
+            static_cast<char>(std::to_integer<unsigned char>(bytes[0])));
     }
     int_type uflow() override {
         const auto ch = underflow();
@@ -82,7 +83,8 @@ protected:
             return 0;
         align();
         const auto size = std::min(static_cast<std::size_t>(count), m_reader.remaining() / 8);
-        if (m_reader.readBytes(std::as_writable_bytes(std::span(ptr, size))) != StreamBitError::NONE)
+        if (m_reader.readBytes(std::as_writable_bytes(std::span(ptr, size))) !=
+            StreamBitError::NONE)
             throw CError("mixed object byte read failed");
         return static_cast<std::streamsize>(size);
     }

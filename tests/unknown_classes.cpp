@@ -87,7 +87,8 @@ int main() {
         auto& world = dynamic_cast<CWorld&>(graph.root());
         auto behavior_ptr = std::dynamic_pointer_cast<CUnknownBehavior>(world.m_pAlias);
         LO6RS_TEST_CHECK(behavior_ptr && behavior_ptr->m_rank == 7 && behavior_ptr->score() == -1);
-        LO6RS_TEST_CHECK(world.m_behaviors[0] == behavior_ptr && world.m_behaviors[1] == behavior_ptr);
+        LO6RS_TEST_CHECK(world.m_behaviors[0] == behavior_ptr &&
+                         world.m_behaviors[1] == behavior_ptr);
         LO6RS_TEST_CHECK(behavior_ptr->genericProperties().size() == 1 &&
                          behavior_ptr->genericProperties()[0].m_key == "Label");
         LO6RS_TEST_CHECK(behavior_ptr->genericData()->m_unknownClassName == "Future Behavior");

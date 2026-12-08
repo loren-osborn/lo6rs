@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/formats/value_codecs.hpp:62`](../../include/lo6rs/formats/value_codecs.hpp#L62)
+Source: [`include/lo6rs/formats/value_codecs.hpp:92`](../../include/lo6rs/formats/value_codecs.hpp#L92)
 
 ```cpp
 template <class F>
@@ -24,7 +24,7 @@ struct lo6rs::serialization::CCodec< std::string, F >
 static void lo6rs::serialization::CCodec< std::string, F >::write(std::ostream &s, const std::string &v, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/value_codecs.hpp:63`](../../include/lo6rs/formats/value_codecs.hpp#L63)
+Source: [`include/lo6rs/formats/value_codecs.hpp:93`](../../include/lo6rs/formats/value_codecs.hpp#L93)
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1string_00_01_f_01_4_1a525c47350a945c1d3ed44c5a2e8a58e8"></a>
 
@@ -34,4 +34,4 @@ Source: [`include/lo6rs/formats/value_codecs.hpp:63`](../../include/lo6rs/format
 static std::string lo6rs::serialization::CCodec< std::string, F >::read(std::istream &s, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/value_codecs.hpp:78`](../../include/lo6rs/formats/value_codecs.hpp#L78)
+Source: [`include/lo6rs/formats/value_codecs.hpp:108`](../../include/lo6rs/formats/value_codecs.hpp#L108)

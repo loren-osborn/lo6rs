@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/stream/values.hpp:11`](../../include/lo6rs/stream/values.hpp#L11)
+Source: [`include/lo6rs/stream/values.hpp:12`](../../include/lo6rs/stream/values.hpp#L12)
 
 Value-codec bindings before validation; role-specific strings override the default.
 
@@ -20,7 +20,7 @@ Value-codec bindings before validation; role-specific strings override the defau
 std::shared_ptr<const CStreamStringCodec> lo6rs::serialization::CStreamValueConfiguration::m_pStrings
 ```
 
-Source: [`include/lo6rs/stream/values.hpp:12`](../../include/lo6rs/stream/values.hpp#L12)
+Source: [`include/lo6rs/stream/values.hpp:13`](../../include/lo6rs/stream/values.hpp#L13)
 
 <a name="structlo6rs_1_1serialization_1_1_c_stream_value_configuration_1a94114317991523be9e79b98ac9e18440"></a>
 
@@ -30,7 +30,7 @@ Source: [`include/lo6rs/stream/values.hpp:12`](../../include/lo6rs/stream/values
 std::array<std::shared_ptr<const CStreamStringCodec>, 5> lo6rs::serialization::CStreamValueConfiguration::m_roles {}
 ```
 
-Source: [`include/lo6rs/stream/values.hpp:13`](../../include/lo6rs/stream/values.hpp#L13)
+Source: [`include/lo6rs/stream/values.hpp:14`](../../include/lo6rs/stream/values.hpp#L14)
 
 <a name="structlo6rs_1_1serialization_1_1_c_stream_value_configuration_1acee49d93a39bf0e8e8e134729ca08bbd"></a>
 
@@ -40,7 +40,33 @@ Source: [`include/lo6rs/stream/values.hpp:13`](../../include/lo6rs/stream/values
 std::shared_ptr<const CStreamIntegerCodec> lo6rs::serialization::CStreamValueConfiguration::m_pIntegers
 ```
 
-Source: [`include/lo6rs/stream/values.hpp:14`](../../include/lo6rs/stream/values.hpp#L14)
+Source: [`include/lo6rs/stream/values.hpp:15`](../../include/lo6rs/stream/values.hpp#L15)
+
+<a name="structlo6rs_1_1serialization_1_1_c_stream_value_configuration_1a1089c394721d6622518a582968c5fb23"></a>
+
+### m\_pFloatingBits
+
+```cpp
+std::shared_ptr<const CStreamIntegerCodec> lo6rs::serialization::CStreamValueConfiguration::m_pFloatingBits {}
+```
+
+Source: [`include/lo6rs/stream/values.hpp:18`](../../include/lo6rs/stream/values.hpp#L18)
+
+Independent unsigned encoding of the IEEE binary32/binary64 bit pattern.
+
+Null retains the native floating encoding, regardless of integer bindings.
+
+<a name="structlo6rs_1_1serialization_1_1_c_stream_value_configuration_1a9d762de1b976f0fbc64c7aeb30f5a933"></a>
+
+### m\_pBooleans
+
+```cpp
+std::shared_ptr<const CStreamBooleanCodec> lo6rs::serialization::CStreamValueConfiguration::m_pBooleans {}
+```
+
+Source: [`include/lo6rs/stream/values.hpp:20`](../../include/lo6rs/stream/values.hpp#L20)
+
+Null selects the native Boolean representation.
 
 <a name="structlo6rs_1_1serialization_1_1_c_stream_value_configuration_1a9e1eaa6284f2ae8deb4d90c54dcddb78"></a>
 
@@ -50,7 +76,7 @@ Source: [`include/lo6rs/stream/values.hpp:14`](../../include/lo6rs/stream/values
 void lo6rs::serialization::CStreamValueConfiguration::bindString(StreamStringRole role, std::shared_ptr< const CStreamStringCodec > codec_ptr)
 ```
 
-Source: [`include/lo6rs/stream/values.hpp:15`](../../include/lo6rs/stream/values.hpp#L15)
+Source: [`include/lo6rs/stream/values.hpp:21`](../../include/lo6rs/stream/values.hpp#L21)
 
 <a name="structlo6rs_1_1serialization_1_1_c_stream_value_configuration_1ac30b800faa644926fd47896115153f96"></a>
 
@@ -60,7 +86,7 @@ Source: [`include/lo6rs/stream/values.hpp:15`](../../include/lo6rs/stream/values
 static CStreamValueConfiguration lo6rs::serialization::CStreamValueConfiguration::text()
 ```
 
-Source: [`include/lo6rs/stream/values.hpp:21`](../../include/lo6rs/stream/values.hpp#L21)
+Source: [`include/lo6rs/stream/values.hpp:27`](../../include/lo6rs/stream/values.hpp#L27)
 
 <a name="structlo6rs_1_1serialization_1_1_c_stream_value_configuration_1aa5bd862a9f057577adde5f41a55cc34f"></a>
 
@@ -70,7 +96,7 @@ Source: [`include/lo6rs/stream/values.hpp:21`](../../include/lo6rs/stream/values
 static CStreamValueConfiguration lo6rs::serialization::CStreamValueConfiguration::packed()
 ```
 
-Source: [`include/lo6rs/stream/values.hpp:24`](../../include/lo6rs/stream/values.hpp#L24)
+Source: [`include/lo6rs/stream/values.hpp:30`](../../include/lo6rs/stream/values.hpp#L30)
 
 <a name="structlo6rs_1_1serialization_1_1_c_stream_value_configuration_1ab7a402a4d14f2b035a0e2ad47e6369a5"></a>
 
@@ -80,4 +106,4 @@ Source: [`include/lo6rs/stream/values.hpp:24`](../../include/lo6rs/stream/values
 static CStreamValueConfiguration lo6rs::serialization::CStreamValueConfiguration::wire()
 ```
 
-Source: [`include/lo6rs/stream/values.hpp:27`](../../include/lo6rs/stream/values.hpp#L27)
+Source: [`include/lo6rs/stream/values.hpp:33`](../../include/lo6rs/stream/values.hpp#L33)

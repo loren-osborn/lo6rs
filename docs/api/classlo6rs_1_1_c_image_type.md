@@ -25,22 +25,22 @@ TypeKind lo6rs::CImageType::kind() const noexcept override
 
 Source: [`include/lo6rs/image.hpp:248`](../../include/lo6rs/image.hpp#L248)
 
-<a name="classlo6rs_1_1_c_image_type_1a52f2cf35bfac35e4797f91c9e7c65ab2"></a>
+<a name="classlo6rs_1_1_c_image_type_1adb639e32639686185bd1ffe1066faa61"></a>
 
 ### validate
 
 ```cpp
-void lo6rs::CImageType::validate(const void *p_ptr) const override
+void lo6rs::CImageType::validate(const void *ptr) const override
 ```
 
 Source: [`include/lo6rs/image.hpp:251`](../../include/lo6rs/image.hpp#L251)
 
-<a name="classlo6rs_1_1_c_image_type_1aa1038fe6993871a2797b57df4851b644"></a>
+<a name="classlo6rs_1_1_c_image_type_1abbd9fd1dc96ce81e0590ccf691f50034"></a>
 
 ### restoreValue
 
 ```cpp
-void lo6rs::CImageType::restoreValue(void *p_ptr, const memory::any &value) const override
+void lo6rs::CImageType::restoreValue(void *ptr, const memory::any &value) const override
 ```
 
 Source: [`include/lo6rs/image.hpp:254`](../../include/lo6rs/image.hpp#L254)

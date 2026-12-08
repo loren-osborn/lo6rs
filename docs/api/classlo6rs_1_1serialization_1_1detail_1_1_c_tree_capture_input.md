@@ -35,12 +35,12 @@ int_type lo6rs::serialization::detail::CTreeCaptureInput::uflow() override
 
 Source: [`include/lo6rs/tree/capture.hpp:21`](../../include/lo6rs/tree/capture.hpp#L21)
 
-<a name="classlo6rs_1_1serialization_1_1detail_1_1_c_tree_capture_input_1a48358f48b0c78803cd82963fb70aa42e"></a>
+<a name="classlo6rs_1_1serialization_1_1detail_1_1_c_tree_capture_input_1a0716fc345d3b36f2d8b413b4413c3215"></a>
 
 ### xsgetn
 
 ```cpp
-std::streamsize lo6rs::serialization::detail::CTreeCaptureInput::xsgetn(char *p_ptr, std::streamsize n) override
+std::streamsize lo6rs::serialization::detail::CTreeCaptureInput::xsgetn(char *data_ptr, std::streamsize n) override
 ```
 
 Source: [`include/lo6rs/tree/capture.hpp:27`](../../include/lo6rs/tree/capture.hpp#L27)

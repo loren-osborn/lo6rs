@@ -51,8 +51,7 @@ public:
             m_pMapped->validate(&value);
         }
     }
-    void capVisitResourceReferences(const void* ptr,
-                                    const ResourceReferenceVisitor& visit) const {
+    void capVisitResourceReferences(const void* ptr, const ResourceReferenceVisitor& visit) const {
         for (const auto& [key, value] : *static_cast<const M*>(ptr))
             m_pMapped->visitResourceReferences(&value, visit);
     }

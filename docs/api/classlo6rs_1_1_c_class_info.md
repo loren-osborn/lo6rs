@@ -551,7 +551,7 @@ Source: [`include/lo6rs/reflection/class_info.hpp:421`](../../include/lo6rs/refl
 void lo6rs::CClassInfo::addProfile(CName name, std::vector< CSerializedField > fields, std::optional< CName > serialized_class_name={})
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:448`](../../include/lo6rs/reflection/class_info.hpp#L448)
+Source: [`include/lo6rs/reflection/class_info.hpp:447`](../../include/lo6rs/reflection/class_info.hpp#L447)
 
 <a name="classlo6rs_1_1_c_class_info_1a9cc08708057bbdacf66bfd1b5547951c"></a>
 
@@ -562,7 +562,7 @@ template <class C, class T, class Getter>
 void lo6rs::CClassInfo::addReadOnlyProperty(CName name, TypedType< T > type_ptr, Getter getter)
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:462`](../../include/lo6rs/reflection/class_info.hpp#L462)
+Source: [`include/lo6rs/reflection/class_info.hpp:461`](../../include/lo6rs/reflection/class_info.hpp#L461)
 
 Read-only members belong to inspection-only metaclasses.
 
@@ -577,7 +577,7 @@ template <class C, class T>
 void lo6rs::CClassInfo::addProperty(CName n, T C::*member_ptr, TypedType< T > type, PropertyPresentation presentation=PropertyPresentation::NORMAL)
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:474`](../../include/lo6rs/reflection/class_info.hpp#L474)
+Source: [`include/lo6rs/reflection/class_info.hpp:473`](../../include/lo6rs/reflection/class_info.hpp#L473)
 
 <a name="classlo6rs_1_1_c_class_info_1aa94aa7bc0f5fab5a02872db1530a4d18"></a>
 
@@ -588,7 +588,7 @@ template <class C, class T, class Setter>
 void lo6rs::CClassInfo::addManagedProperty(CName n, T C::*member_ptr, TypedType< T > type, Setter setter, PropertyPresentation presentation=PropertyPresentation::NORMAL)
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:499`](../../include/lo6rs/reflection/class_info.hpp#L499)
+Source: [`include/lo6rs/reflection/class_info.hpp:497`](../../include/lo6rs/reflection/class_info.hpp#L497)
 
 <a name="classlo6rs_1_1_c_class_info_1ab75d294399d3be0a88b0fde4bac0b37a"></a>
 

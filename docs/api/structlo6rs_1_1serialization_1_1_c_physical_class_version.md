@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical_profiles.hpp:179`](../../include/lo6rs/physical_profiles.hpp#L179)
+Source: [`include/lo6rs/physical_profiles.hpp:186`](../../include/lo6rs/physical_profiles.hpp#L186)
 
 One explicit external class version; names are serialized class identities.
 
@@ -24,7 +24,7 @@ One explicit external class version; names are serialized class identities.
 std::string lo6rs::serialization::CPhysicalClassVersion::m_name
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:180`](../../include/lo6rs/physical_profiles.hpp#L180)
+Source: [`include/lo6rs/physical_profiles.hpp:187`](../../include/lo6rs/physical_profiles.hpp#L187)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_class_version_1acb353b460f6fcaa3a07fe247df737002"></a>
 
@@ -34,7 +34,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:180`](../../include/lo6rs/physical
 std::uint32_t lo6rs::serialization::CPhysicalClassVersion::m_version = 0
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:181`](../../include/lo6rs/physical_profiles.hpp#L181)
+Source: [`include/lo6rs/physical_profiles.hpp:188`](../../include/lo6rs/physical_profiles.hpp#L188)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_class_version_1a965d56ac76c6bbc15da8856127a901eb"></a>
 
@@ -44,7 +44,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:181`](../../include/lo6rs/physical
 lo6rs::serialization::CPhysicalClassVersion::CPhysicalClassVersion()=default
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:182`](../../include/lo6rs/physical_profiles.hpp#L182)
+Source: [`include/lo6rs/physical_profiles.hpp:189`](../../include/lo6rs/physical_profiles.hpp#L189)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_class_version_1a780f0d43c2a252fdc9a7472ecef0d02a"></a>
 
@@ -54,7 +54,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:182`](../../include/lo6rs/physical
 lo6rs::serialization::CPhysicalClassVersion::CPhysicalClassVersion(std::string name, std::uint32_t version)
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:183`](../../include/lo6rs/physical_profiles.hpp#L183)
+Source: [`include/lo6rs/physical_profiles.hpp:190`](../../include/lo6rs/physical_profiles.hpp#L190)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_class_version_1abff51ca70760ff9c4e53fcdb539a568b"></a>
 
@@ -64,4 +64,4 @@ Source: [`include/lo6rs/physical_profiles.hpp:183`](../../include/lo6rs/physical
 lo6rs::serialization::CPhysicalClassVersion::LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalClassVersion, CObject)
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:185`](../../include/lo6rs/physical_profiles.hpp#L185)
+Source: [`include/lo6rs/physical_profiles.hpp:192`](../../include/lo6rs/physical_profiles.hpp#L192)

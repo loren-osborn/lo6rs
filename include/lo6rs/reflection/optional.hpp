@@ -19,8 +19,7 @@ public:
     TypeKind kind() const noexcept override {
         return TypeKind::OPTIONAL;
     }
-    void capVisitResourceReferences(const void* ptr,
-                                    const ResourceReferenceVisitor& visit) const {
+    void capVisitResourceReferences(const void* ptr, const ResourceReferenceVisitor& visit) const {
         for (std::size_t i = 0; i < capElementCount(ptr); ++i)
             m_pElement->visitResourceReferences(capElementAddress(ptr, i), visit);
     }

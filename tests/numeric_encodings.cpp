@@ -156,8 +156,8 @@ template <class T, class U> void bit_floating_roundtrip(U bits) {
                 const auto extent = offset + WIDTH + 1;
                 std::array<std::byte, 9> bytes{};
                 CBitWriter memory(bytes, extent, packing);
-                check(memory.writeBits(0, offset, HIGH) == OK &&
-                          codec.write(memory, value) == OK && memory.writeBits(1, 1, HIGH) == OK &&
+                check(memory.writeBits(0, offset, HIGH) == OK && codec.write(memory, value) == OK &&
+                          memory.writeBits(1, 1, HIGH) == OK &&
                           memory.finish(StreamPaddingBit::ZERO) == OK,
                       "memory bit floating write");
                 CBitReader memory_reader(bytes, extent, packing);
@@ -171,7 +171,8 @@ template <class T, class U> void bit_floating_roundtrip(U bits) {
                       "memory bit floating read");
                 CBitReader skipping(bytes, extent, packing);
                 check(skipping.skipBits(offset) == OK && codec.skip(skipping) == OK &&
-                          skipping.remaining() == 1, "memory bit floating skip");
+                          skipping.remaining() == 1,
+                      "memory bit floating skip");
                 std::ostringstream out;
                 CStreamBitWriter writer(out, extent, packing);
                 check(writer.writeBits(0, offset, HIGH) == OK && codec.write(writer, value) == OK &&
@@ -186,19 +187,21 @@ template <class T, class U> void bit_floating_roundtrip(U bits) {
                 check(reader.skipBits(offset) == OK && codec.read(reader, decoded) == OK &&
                           std::bit_cast<U>(decoded) == bits &&
                           reader.readBits(suffix, 1, HIGH) == OK && suffix == 1 &&
-                          reader.verifyFinalPadding(StreamPaddingBit::ZERO) == OK && in.get() == '!',
+                          reader.verifyFinalPadding(StreamPaddingBit::ZERO) == OK &&
+                          in.get() == '!',
                       "stream bit floating read");
                 std::istringstream skip_input(out.str() + "!");
                 CStreamBitReader skip_reader(skip_input, extent, packing);
                 check(skip_reader.skipBits(offset) == OK && codec.skip(skip_reader) == OK &&
-                          skip_reader.remaining() == 1, "stream bit floating skip");
+                          skip_reader.remaining() == 1,
+                      "stream bit floating skip");
             }
         }
     }
 }
 void bit_floating() {
-    for (const auto bits : {UINT32_C(0), UINT32_C(1), UINT32_C(0x80000000),
-                            UINT32_C(0x7f800000), UINT32_C(0x7fc01234)})
+    for (const auto bits : {UINT32_C(0), UINT32_C(1), UINT32_C(0x80000000), UINT32_C(0x7f800000),
+                            UINT32_C(0x7fc01234)})
         bit_floating_roundtrip<float>(bits);
     for (const auto bits : {UINT64_C(0), UINT64_C(1), UINT64_C(0x8000000000000000),
                             UINT64_C(0x7ff0000000000000), UINT64_C(0x7ff8123456789abc)})
@@ -212,11 +215,13 @@ void bit_floating() {
     CBitWriter short_writer(bytes, 31, MSB);
     const auto original = bytes;
     check(codec.write(short_writer, -0.0f) == StreamBitError::OUT_OF_BOUNDS &&
-              short_writer.position() == 0 && bytes == original, "short bit floating write");
+              short_writer.position() == 0 && bytes == original,
+          "short bit floating write");
     CBitReader short_reader(bytes, 31, MSB);
     float result = 2.0f;
     check(codec.read(short_reader, result) == StreamBitError::OUT_OF_BOUNDS &&
-              short_reader.position() == 0 && result == 2.0f, "short bit floating read");
+              short_reader.position() == 0 && result == 2.0f,
+          "short bit floating read");
     std::istringstream truncated(std::string("\x3f\x80", 2));
     CStreamBitReader stream_reader(truncated, 32, MSB);
     check(codec.read(stream_reader, result) == StreamBitError::IO_FAILURE && result == 2.0f &&
@@ -229,7 +234,8 @@ void bit_floating() {
     std::ostringstream out;
     CStreamBitWriter mixed(out, 51, MSB);
     check(mixed.writeBits(5, 3, HIGH) == OK && codec.write(mixed, 1.0f) == OK &&
-              mixed.alignToByte(StreamPaddingBit::ZERO) == OK, "mixed floating prefix");
+              mixed.alignToByte(StreamPaddingBit::ZERO) == OK,
+          "mixed floating prefix");
     write_aligned_payload(mixed, 1, [](std::ostream& payload) { payload.put('Z'); });
     check(mixed.writeBits(3, 3, HIGH) == OK && mixed.finish(StreamPaddingBit::ZERO) == OK,
           "mixed floating suffix");
@@ -238,7 +244,8 @@ void bit_floating() {
     std::uint64_t tag = 0;
     check(mixed_reader.readBits(tag, 3, HIGH) == OK && tag == 5 &&
               codec.read(mixed_reader, result) == OK && result == 1.0f &&
-              mixed_reader.alignToByte(StreamPaddingBit::ZERO) == OK, "mixed floating read prefix");
+              mixed_reader.alignToByte(StreamPaddingBit::ZERO) == OK,
+          "mixed floating read prefix");
     read_aligned_payload(mixed_reader, 1, [](std::istream& payload) {
         check(payload.get() == 'Z', "mixed byte payload");
     });
@@ -325,17 +332,21 @@ void boolean_patterns() {
     std::istringstream truncated("\x12");
     rejects([&] { (void)CCodec<bool, CWire>::read(truncated, context); }, "truncated Boolean");
     rejects([] { (void)integer_boolean(nullptr, 1, 0, 1); }, "missing Boolean integer");
-    rejects([] { (void)integer_boolean(decimal_integer(), 1, 5, 5); }, "duplicate Boolean patterns");
+    rejects([] { (void)integer_boolean(decimal_integer(), 1, 5, 5); },
+            "duplicate Boolean patterns");
     rejects([] { (void)integer_boolean(decimal_integer(), 1, 256, 0); }, "Boolean overflow");
     rejects([] { (void)integer_boolean(decimal_integer(), 3, 0, 1); }, "invalid Boolean width");
     configuration.m_pBooleans = integer_boolean(decimal_integer(), 1, 7, 9);
-    rejects([&] { (void)CCompiledStreamValues(configuration, StreamDocumentKind::BINARY,
-                                              StreamPoolAvailability::ABSENT); },
-            "unseparated Boolean token in Binary");
+    rejects(
+        [&] {
+            (void)CCompiledStreamValues(configuration, StreamDocumentKind::BINARY,
+                                        StreamPoolAvailability::ABSENT);
+        },
+        "unseparated Boolean token in Binary");
     configuration = CStreamValueConfiguration::text();
     configuration.m_pBooleans = integer_boolean(decimal_integer(), 1, 7, 9);
     const CCompiledStreamValues text(configuration, StreamDocumentKind::TEXT,
-                                    StreamPoolAvailability::ABSENT);
+                                     StreamPoolAvailability::ABSENT);
     const CStreamValueSession text_session(text);
     context.m_pStreamValues = &text_session;
     std::ostringstream text_out;
@@ -345,10 +356,11 @@ void boolean_patterns() {
     check(text_out.str() == "7 9", "decimal Boolean spelling");
     std::istringstream text_input(text_out.str());
     check(!CCodec<bool, CText>::read(text_input, context) &&
-              CCodec<bool, CText>::read(text_input, context), "decimal Boolean read");
+              CCodec<bool, CText>::read(text_input, context),
+          "decimal Boolean read");
     configuration.m_pBooleans.reset();
     const CCompiledStreamValues native(configuration, StreamDocumentKind::TEXT,
-                                      StreamPoolAvailability::ABSENT);
+                                       StreamPoolAvailability::ABSENT);
     const CStreamValueSession native_session(native);
     context.m_pStreamValues = &native_session;
     std::ostringstream native_out, legacy_out;
@@ -369,7 +381,8 @@ void floating_bits() {
     CCodec<double, CWire>::write(out, 1.0, context);
     CCodec<int, CWire>::write(out, -1, context);
     check(out.str() == std::string("\x00\x00\x00\x00\x80\x00\x00\x00"
-                                   "\x3f\xf0\x00\x00\x00\x00\x00\x00\x01", 17),
+                                   "\x3f\xf0\x00\x00\x00\x00\x00\x00\x01",
+                                   17),
           "floating golden bytes and independent signed integer encoding");
     std::istringstream in(out.str() + "!");
     check(std::bit_cast<std::uint32_t>(CCodec<float, CWire>::read(in, context)) ==
@@ -378,8 +391,8 @@ void floating_bits() {
               CCodec<int, CWire>::read(in, context) == -1 && in.get() == '!',
           "floating golden read and sentinel");
     // Low-level exact representation is separate from descriptor validation.
-    for (const auto bits : {UINT32_C(0), UINT32_C(1), UINT32_C(0x80000000),
-                            UINT32_C(0x7f800000), UINT32_C(0x7fc01234), UINT32_MAX}) {
+    for (const auto bits : {UINT32_C(0), UINT32_C(1), UINT32_C(0x80000000), UINT32_C(0x7f800000),
+                            UINT32_C(0x7fc01234), UINT32_MAX}) {
         std::stringstream raw;
         CCodec<float, CWire>::write(raw, std::bit_cast<float>(bits), context);
         check(std::bit_cast<std::uint32_t>(CCodec<float, CWire>::read(raw, context)) == bits,
@@ -419,10 +432,12 @@ void floating_bits() {
     std::istringstream native_input(bad.str());
     check(CCodec<float, CWire>::read(native_input, context) == 1.0f, "native float fallback");
     configuration.m_pFloatingBits = decimal_integer();
-    rejects([&] {
-        (void)CCompiledStreamValues(configuration, StreamDocumentKind::BINARY,
-                                    StreamPoolAvailability::ABSENT);
-    }, "unseparated floating tokens in Binary");
+    rejects(
+        [&] {
+            (void)CCompiledStreamValues(configuration, StreamDocumentKind::BINARY,
+                                        StreamPoolAvailability::ABSENT);
+        },
+        "unseparated floating tokens in Binary");
 }
 } // namespace
 int main() {

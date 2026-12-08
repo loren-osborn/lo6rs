@@ -47,6 +47,52 @@ virtual std::uint64_t lo6rs::serialization::CStreamValueAccess::readInteger(std:
 
 Source: [`include/lo6rs/formats/sessions.hpp:45`](../../include/lo6rs/formats/sessions.hpp#L45)
 
+<a name="classlo6rs_1_1serialization_1_1_c_stream_value_access_1a2ca4a2e35011e7b322e748bc72259763"></a>
+
+### writeFloatingBits
+
+```cpp
+virtual bool lo6rs::serialization::CStreamValueAccess::writeFloatingBits(std::ostream &, std::uint64_t, unsigned) const
+```
+
+Source: [`include/lo6rs/formats/sessions.hpp:48`](../../include/lo6rs/formats/sessions.hpp#L48)
+
+Optional IEEE bit-pattern encoding.
+
+False/nullopt leaves the stream untouched and selects the native format's floating representation.
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_value_access_1a94b6e1360a1dbb99d3a77ae23cdc8269"></a>
+
+### readFloatingBits
+
+```cpp
+virtual std::optional< std::uint64_t > lo6rs::serialization::CStreamValueAccess::readFloatingBits(std::istream &, unsigned) const
+```
+
+Source: [`include/lo6rs/formats/sessions.hpp:51`](../../include/lo6rs/formats/sessions.hpp#L51)
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_value_access_1a345afbc1a5d78cddc53d36eb809dad08"></a>
+
+### writeBoolean
+
+```cpp
+virtual bool lo6rs::serialization::CStreamValueAccess::writeBoolean(std::ostream &, bool) const
+```
+
+Source: [`include/lo6rs/formats/sessions.hpp:55`](../../include/lo6rs/formats/sessions.hpp#L55)
+
+Optional Boolean binding; absent hooks leave the stream untouched.
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_value_access_1a0093297c45bd2d54b325e03d561a1167"></a>
+
+### readBoolean
+
+```cpp
+virtual std::optional< bool > lo6rs::serialization::CStreamValueAccess::readBoolean(std::istream &) const
+```
+
+Source: [`include/lo6rs/formats/sessions.hpp:58`](../../include/lo6rs/formats/sessions.hpp#L58)
+
 <a name="classlo6rs_1_1serialization_1_1_c_stream_value_access_1a74d81e69af3f3bc1e39511a52aa050ae"></a>
 
 ### writeString
@@ -55,7 +101,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:45`](../../include/lo6rs/formats/se
 virtual void lo6rs::serialization::CStreamValueAccess::writeString(std::ostream &, std::string_view, const CContext &, StreamStringRole=StreamStringRole::VALUE) const =0
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:46`](../../include/lo6rs/formats/sessions.hpp#L46)
+Source: [`include/lo6rs/formats/sessions.hpp:61`](../../include/lo6rs/formats/sessions.hpp#L61)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_value_access_1a895cb31e31ab0c7fd6540624d10debd5"></a>
 
@@ -65,7 +111,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:46`](../../include/lo6rs/formats/se
 virtual std::string lo6rs::serialization::CStreamValueAccess::readString(std::istream &, const CContext &, StreamStringRole=StreamStringRole::VALUE) const =0
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:48`](../../include/lo6rs/formats/sessions.hpp#L48)
+Source: [`include/lo6rs/formats/sessions.hpp:63`](../../include/lo6rs/formats/sessions.hpp#L63)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_value_access_1ab3328a3d03a377b2240b27b438b9b730"></a>
 
@@ -75,4 +121,4 @@ Source: [`include/lo6rs/formats/sessions.hpp:48`](../../include/lo6rs/formats/se
 virtual bool lo6rs::serialization::CStreamValueAccess::preservesOpaqueValues() const noexcept=0
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:50`](../../include/lo6rs/formats/sessions.hpp#L50)
+Source: [`include/lo6rs/formats/sessions.hpp:65`](../../include/lo6rs/formats/sessions.hpp#L65)

@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical_profiles.hpp:722`](../../include/lo6rs/physical_profiles.hpp#L722)
+Source: [`include/lo6rs/physical_profiles.hpp:750`](../../include/lo6rs/physical_profiles.hpp#L750)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:722`](../../include/lo6rs/physical
 std::function<std::vector<std::string>(const CPhysicalComponentDefinition&)> lo6rs::serialization::CPhysicalComponentRegistry::CDefinitionFactory::m_dependencies
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:723`](../../include/lo6rs/physical_profiles.hpp#L723)
+Source: [`include/lo6rs/physical_profiles.hpp:751`](../../include/lo6rs/physical_profiles.hpp#L751)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_component_registry_1_1_c_definition_factory_1af1c65e52d6263afc8a5d200a051fc0ab"></a>
 
@@ -29,4 +29,4 @@ Source: [`include/lo6rs/physical_profiles.hpp:723`](../../include/lo6rs/physical
 std::function<Component(const CPhysicalComponentDefinition&, const CDefinitionDependencies&)> lo6rs::serialization::CPhysicalComponentRegistry::CDefinitionFactory::m_construct
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:726`](../../include/lo6rs/physical_profiles.hpp#L726)
+Source: [`include/lo6rs/physical_profiles.hpp:754`](../../include/lo6rs/physical_profiles.hpp#L754)

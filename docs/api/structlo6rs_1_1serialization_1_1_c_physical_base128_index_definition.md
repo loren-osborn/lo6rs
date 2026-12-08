@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical_profiles.hpp:145`](../../include/lo6rs/physical_profiles.hpp#L145)
+Source: [`include/lo6rs/physical_profiles.hpp:152`](../../include/lo6rs/physical_profiles.hpp#L152)
 
 Canonical variable-length index with selected group significance.
 
@@ -24,7 +24,7 @@ Canonical variable-length index with selected group significance.
 StreamByteOrder lo6rs::serialization::CPhysicalBase128IndexDefinition::m_order = StreamByteOrder::LITTLE_ENDIAN_ORDER
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:146`](../../include/lo6rs/physical_profiles.hpp#L146)
+Source: [`include/lo6rs/physical_profiles.hpp:153`](../../include/lo6rs/physical_profiles.hpp#L153)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_base128_index_definition_1aa33a5effd03ff04082f3dee192253959"></a>
 
@@ -34,4 +34,4 @@ Source: [`include/lo6rs/physical_profiles.hpp:146`](../../include/lo6rs/physical
 lo6rs::serialization::CPhysicalBase128IndexDefinition::LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalBase128IndexDefinition, CPhysicalComponentDefinition)
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:147`](../../include/lo6rs/physical_profiles.hpp#L147)
+Source: [`include/lo6rs/physical_profiles.hpp:154`](../../include/lo6rs/physical_profiles.hpp#L154)

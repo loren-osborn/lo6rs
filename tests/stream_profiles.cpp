@@ -354,8 +354,7 @@ static void mixed_direct_objects() {
     config.m_values.m_pIntegers = fixed_width_integer(2, StreamByteOrder::BIG_ENDIAN_ORDER);
     config.m_bitObject = CStreamBitObjectConfiguration{
         CBitBooleanCodec(2, StreamValueBitOrder::MOST_SIGNIFICANT_FIRST, 1, 2),
-        StreamBitOrder::MOST_SIGNIFICANT_FIRST, StreamPaddingBit::ZERO,
-        StreamPaddingBit::ONE};
+        StreamBitOrder::MOST_SIGNIFICANT_FIRST, StreamPaddingBit::ZERO, StreamPaddingBit::ONE};
     CCompiledStreamFormat plan(config);
     const auto bytes = plan.encodeObject(source);
     // 2+2 bits, four internal alignment bits, 16 integer bits, 2 final bits.
@@ -373,8 +372,8 @@ static void mixed_direct_objects() {
     CNonseekableInput input(bytes + bytes);
     std::istream in(&input);
     plan.readObjectStrict(in, bytes.size(), target);
-    LO6RS_TEST_CHECK(target.m_first && !target.m_second &&
-                     target.m_number == source.m_number && target.m_last);
+    LO6RS_TEST_CHECK(target.m_first && !target.m_second && target.m_number == source.m_number &&
+                     target.m_last);
     reset();
     plan.readObjectStrict(in, bytes.size(), target);
     LO6RS_TEST_CHECK(target.m_last && target.m_number == 0x1234);
@@ -384,8 +383,8 @@ static void mixed_direct_objects() {
         LO6RS_TEST_THROWS(plan.readObjectStrict(truncated, bytes.size(), target));
         LO6RS_TEST_CHECK(unchanged());
     }
-    for (auto [index, value] : {std::pair{1u, '\x10'}, std::pair{1u, '\x91'},
-                                std::pair{4u, '\xbe'}, std::pair{0u, '\x1b'}}) {
+    for (auto [index, value] : {std::pair{1u, '\x10'}, std::pair{1u, '\x91'}, std::pair{4u, '\xbe'},
+                                std::pair{0u, '\x1b'}}) {
         auto bad = bytes;
         bad[index] = value;
         reset();

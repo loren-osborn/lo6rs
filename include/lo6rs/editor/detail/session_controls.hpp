@@ -66,7 +66,8 @@ inline std::vector<std::string> CSession::compositeText(std::string_view name) c
     std::vector<std::string> result;
     for (auto component_ptr : compositeNamed(name).m_components) {
         std::ostringstream out;
-        component_ptr->type().write(out, component_ptr->address(inspect()), readableFormat(), context());
+        component_ptr->type().write(out, component_ptr->address(inspect()), readableFormat(),
+                                    context());
         result.push_back(out.str());
     }
     return result;
@@ -94,8 +95,8 @@ inline void CSession::editCompositeText(std::string_view name, std::istream& inp
     (void)selected();
     std::vector<memory::any> values;
     for (auto component_ptr : c.m_components)
-        values.push_back(
-            component_ptr->type().readValue(input, component_ptr->address(inspect()), readableFormat(), context()));
+        values.push_back(component_ptr->type().readValue(input, component_ptr->address(inspect()),
+                                                         readableFormat(), context()));
     requireEnd(input);
     editComposite(name, values, validate);
 }
@@ -118,8 +119,8 @@ inline bool CSession::editCompositeInteractively(std::string_view name, CBackend
         if (!input)
             return false;
         std::istringstream in(*input);
-        values.push_back(
-            component_ptr->type().readValue(in, component_ptr->address(inspect()), readableFormat(), context()));
+        values.push_back(component_ptr->type().readValue(in, component_ptr->address(inspect()),
+                                                         readableFormat(), context()));
         requireEnd(in);
     }
     editComposite(name, values);

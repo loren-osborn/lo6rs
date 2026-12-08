@@ -70,22 +70,22 @@ bool lo6rs::CObjectPointerType< T >::capNullable() const noexcept
 
 Source: [`include/lo6rs/reflection/object_references.hpp:27`](../../include/lo6rs/reflection/object_references.hpp#L27)
 
-<a name="classlo6rs_1_1_c_object_pointer_type_1ac2a0925aaca227c5d024ebf40e88bc40"></a>
+<a name="classlo6rs_1_1_c_object_pointer_type_1a8a0d945fb05f090f02a3517dbc5e178f"></a>
 
 ### capDereference
 
 ```cpp
-const void * lo6rs::CObjectPointerType< T >::capDereference(const void *p_ptr) const
+const void * lo6rs::CObjectPointerType< T >::capDereference(const void *ptr) const
 ```
 
 Source: [`include/lo6rs/reflection/object_references.hpp:30`](../../include/lo6rs/reflection/object_references.hpp#L30)
 
-<a name="classlo6rs_1_1_c_object_pointer_type_1a26f6b78546055cd1ee5077652a0e29e0"></a>
+<a name="classlo6rs_1_1_c_object_pointer_type_1a3d3f613cfe5b22cc897609849d1d43d2"></a>
 
 ### capObjectTarget
 
 ```cpp
-const CObject * lo6rs::CObjectPointerType< T >::capObjectTarget(const void *p_ptr) const
+const CObject * lo6rs::CObjectPointerType< T >::capObjectTarget(const void *ptr) const
 ```
 
 Source: [`include/lo6rs/reflection/object_references.hpp:33`](../../include/lo6rs/reflection/object_references.hpp#L33)
@@ -130,12 +130,12 @@ bool lo6rs::CObjectPointerType< T >::equals(const CType &r) const noexcept overr
 
 Source: [`include/lo6rs/reflection/object_references.hpp:56`](../../include/lo6rs/reflection/object_references.hpp#L56)
 
-<a name="classlo6rs_1_1_c_object_pointer_type_1a2ca8007a33b9aa7402764e1ab845156f"></a>
+<a name="classlo6rs_1_1_c_object_pointer_type_1a9abe83c9e37c1f4366ec1edb8b84d453"></a>
 
 ### validate
 
 ```cpp
-void lo6rs::CObjectPointerType< T >::validate(const void *p_ptr) const override
+void lo6rs::CObjectPointerType< T >::validate(const void *ptr) const override
 ```
 
 Source: [`include/lo6rs/reflection/object_references.hpp:60`](../../include/lo6rs/reflection/object_references.hpp#L60)

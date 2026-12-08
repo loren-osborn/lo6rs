@@ -268,7 +268,8 @@ private:
             mixed->frame().read(bounded, frame_limits, [&](CBitReader& reader) {
                 stream_detail::CMixedObjectInput buffer(reader, mixed->m_alignment);
                 std::istream input(&buffer);
-                stream_detail::CMixedObjectValues session(m_values, mixed->m_booleans, input, reader);
+                stream_detail::CMixedObjectValues session(m_values, mixed->m_booleans, input,
+                                                          reader);
                 auto options = COperation::bind(*this, c, session, true);
                 detail::read_object_checked(input, object, *m_pGrammar, options, [&] {
                     if (!input || reader.remaining() || limited.remaining())

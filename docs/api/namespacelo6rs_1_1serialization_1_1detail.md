@@ -86,7 +86,7 @@ Source: [`include/lo6rs/detail/object_traversal.hpp:14`](../../include/lo6rs/det
 enum class TextLayoutEvidence { SHAPE, EXTENDED, SCALAR_AND_BITFIELD }
 ```
 
-Source: [`include/lo6rs/detail/text_class_layouts.hpp:41`](../../include/lo6rs/detail/text_class_layouts.hpp#L41)
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:59`](../../include/lo6rs/detail/text_class_layouts.hpp#L59)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1a8dbe57d1a6cb64ada046db21de914804af40198f2618110dbc228407da554fda9"></a>
 
@@ -210,6 +210,17 @@ using lo6rs::serialization::detail::TreePopulation = memory::Vector<std::shared_
 ```
 
 Source: [`include/lo6rs/tree/read_session.hpp:13`](../../include/lo6rs/tree/read_session.hpp#L13)
+
+<a name="namespacelo6rs_1_1serialization_1_1detail_1a0caf6dd8e89defe0567414ddc01e9051"></a>
+
+### TEXT\_LAYOUT\_MISMATCH\_REGISTRATION
+
+```cpp
+const auto* const lo6rs::serialization::detail::TEXT_LAYOUT_MISMATCH_REGISTRATION =
+&CTextClassLayoutMismatch::staticClassInfo()
+```
+
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:50`](../../include/lo6rs/detail/text_class_layouts.hpp#L50)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1ac07f09c4ee8a6de289cfe35a66febb9c"></a>
 
@@ -414,7 +425,7 @@ template <class T>
 bool lo6rs::serialization::detail::append_text_numeric_bounds(const CType &type, CBinaryTypeLayout &shape)
 ```
 
-Source: [`include/lo6rs/detail/text_class_layouts.hpp:45`](../../include/lo6rs/detail/text_class_layouts.hpp#L45)
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:63`](../../include/lo6rs/detail/text_class_layouts.hpp#L63)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1a912b3169e45d8ab7a4dc00c59b62a606"></a>
 
@@ -425,7 +436,7 @@ template <class T>
 bool lo6rs::serialization::detail::append_text_scalar_default(const CType &type, CBinaryTypeLayout &shape)
 ```
 
-Source: [`include/lo6rs/detail/text_class_layouts.hpp:72`](../../include/lo6rs/detail/text_class_layouts.hpp#L72)
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:90`](../../include/lo6rs/detail/text_class_layouts.hpp#L90)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1aaf61a8cb583cfa6a5f9a5054ebec2e60"></a>
 
@@ -435,7 +446,7 @@ Source: [`include/lo6rs/detail/text_class_layouts.hpp:72`](../../include/lo6rs/d
 void lo6rs::serialization::detail::append_text_scalar_metadata(const CType &type, CBinaryTypeLayout &shape)
 ```
 
-Source: [`include/lo6rs/detail/text_class_layouts.hpp:84`](../../include/lo6rs/detail/text_class_layouts.hpp#L84)
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:102`](../../include/lo6rs/detail/text_class_layouts.hpp#L102)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1a5b0f532e75f3dd87d631e9966e8274aa"></a>
 
@@ -445,7 +456,7 @@ Source: [`include/lo6rs/detail/text_class_layouts.hpp:84`](../../include/lo6rs/d
 void lo6rs::serialization::detail::extend_text_type_shape(const CType &type, CBinaryTypeLayout &shape, TextLayoutEvidence evidence)
 ```
 
-Source: [`include/lo6rs/detail/text_class_layouts.hpp:108`](../../include/lo6rs/detail/text_class_layouts.hpp#L108)
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:126`](../../include/lo6rs/detail/text_class_layouts.hpp#L126)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1a143e30b5d08241bb1d0e1032c89e5f01"></a>
 
@@ -1214,13 +1225,13 @@ memory::Vector< const CClassInfo * > lo6rs::serialization::detail::infer_unknown
 
 Source: [`include/lo6rs/graph/recovery.hpp:70`](../../include/lo6rs/graph/recovery.hpp#L70)
 
-<a name="namespacelo6rs_1_1serialization_1_1detail_1a4e36e1e8a7d88909b37f432fad3940ae"></a>
+<a name="namespacelo6rs_1_1serialization_1_1detail_1ad5ed2fee49bd3b9aadaeb303d0c5f9bd"></a>
 
 ### write\_reference
 
 ```cpp
 template <class F, class T>
-void lo6rs::serialization::detail::write_reference(std::ostream &s, T *p_ptr, ObjectEdgeKind kind, const CContext &c)
+void lo6rs::serialization::detail::write_reference(std::ostream &s, T *ptr, ObjectEdgeKind kind, const CContext &c)
 ```
 
 Source: [`include/lo6rs/reflection/reference_codecs.hpp:14`](../../include/lo6rs/reflection/reference_codecs.hpp#L14)
@@ -1234,7 +1245,7 @@ template <class T>
 T * lo6rs::serialization::detail::resolve_reference(const std::string &id, const CContext &c, const CClassInfo &(*expected_ptr)())
 ```
 
-Source: [`include/lo6rs/reflection/reference_codecs.hpp:44`](../../include/lo6rs/reflection/reference_codecs.hpp#L44)
+Source: [`include/lo6rs/reflection/reference_codecs.hpp:43`](../../include/lo6rs/reflection/reference_codecs.hpp#L43)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1a59d61798271f587930663bd8e018e8a7"></a>
 
@@ -1245,7 +1256,7 @@ template <class T, class F>
 T * lo6rs::serialization::detail::read_bound_reference(std::istream &s, const CContext &c)
 ```
 
-Source: [`include/lo6rs/reflection/reference_codecs.hpp:64`](../../include/lo6rs/reflection/reference_codecs.hpp#L64)
+Source: [`include/lo6rs/reflection/reference_codecs.hpp:63`](../../include/lo6rs/reflection/reference_codecs.hpp#L63)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1a059b94f917502b91c4ce65b5f4bf5d04"></a>
 
@@ -1256,7 +1267,7 @@ template <class T>
 std::shared_ptr< T > lo6rs::serialization::detail::reference_owner(T *target_ptr)
 ```
 
-Source: [`include/lo6rs/reflection/reference_codecs.hpp:69`](../../include/lo6rs/reflection/reference_codecs.hpp#L69)
+Source: [`include/lo6rs/reflection/reference_codecs.hpp:68`](../../include/lo6rs/reflection/reference_codecs.hpp#L68)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1a7cd96f7e784787bdb68f66f1e7ebf864"></a>
 
@@ -1267,7 +1278,7 @@ template <class T, class F>
 std::shared_ptr< T > lo6rs::serialization::detail::read_reference_owner(std::istream &s, ObjectEdgeKind kind, const CContext &c)
 ```
 
-Source: [`include/lo6rs/reflection/reference_codecs.hpp:81`](../../include/lo6rs/reflection/reference_codecs.hpp#L81)
+Source: [`include/lo6rs/reflection/reference_codecs.hpp:80`](../../include/lo6rs/reflection/reference_codecs.hpp#L80)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1a1b5f4c165bd74ea9f66d33084ada4e10"></a>
 

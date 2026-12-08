@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical_profiles.hpp:173`](../../include/lo6rs/physical_profiles.hpp#L173)
+Source: [`include/lo6rs/physical_profiles.hpp:180`](../../include/lo6rs/physical_profiles.hpp#L180)
 
 Select one of the supported native Text token vocabularies and indentation.
 
@@ -24,7 +24,7 @@ Select one of the supported native Text token vocabularies and indentation.
 bool lo6rs::serialization::CPhysicalTextSyntaxDefinition::m_bSwapEnclosures = false
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:174`](../../include/lo6rs/physical_profiles.hpp#L174)
+Source: [`include/lo6rs/physical_profiles.hpp:181`](../../include/lo6rs/physical_profiles.hpp#L181)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_text_syntax_definition_1a84e6bdc7ad1677bcab6b79822dcabae3"></a>
 
@@ -34,7 +34,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:174`](../../include/lo6rs/physical
 bool lo6rs::serialization::CPhysicalTextSyntaxDefinition::m_bColonAssignment = false
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:174`](../../include/lo6rs/physical_profiles.hpp#L174)
+Source: [`include/lo6rs/physical_profiles.hpp:181`](../../include/lo6rs/physical_profiles.hpp#L181)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_text_syntax_definition_1ab2ad9b1d78c5f9dcd32ee3f90baa1253"></a>
 
@@ -44,7 +44,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:174`](../../include/lo6rs/physical
 bool lo6rs::serialization::CPhysicalTextSyntaxDefinition::m_bCommaSeparator = false
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:174`](../../include/lo6rs/physical_profiles.hpp#L174)
+Source: [`include/lo6rs/physical_profiles.hpp:181`](../../include/lo6rs/physical_profiles.hpp#L181)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_text_syntax_definition_1a673cd1675b4f25b960c831056b9265df"></a>
 
@@ -54,7 +54,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:174`](../../include/lo6rs/physical
 std::string lo6rs::serialization::CPhysicalTextSyntaxDefinition::m_indentation = "    "
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:175`](../../include/lo6rs/physical_profiles.hpp#L175)
+Source: [`include/lo6rs/physical_profiles.hpp:182`](../../include/lo6rs/physical_profiles.hpp#L182)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_text_syntax_definition_1a1043b772bc9b4591017e2115e93bad3d"></a>
 
@@ -64,4 +64,4 @@ Source: [`include/lo6rs/physical_profiles.hpp:175`](../../include/lo6rs/physical
 lo6rs::serialization::CPhysicalTextSyntaxDefinition::LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalTextSyntaxDefinition, CPhysicalComponentDefinition)
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:176`](../../include/lo6rs/physical_profiles.hpp#L176)
+Source: [`include/lo6rs/physical_profiles.hpp:183`](../../include/lo6rs/physical_profiles.hpp#L183)

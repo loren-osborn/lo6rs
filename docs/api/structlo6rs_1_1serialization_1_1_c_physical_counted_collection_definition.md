@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical_profiles.hpp:134`](../../include/lo6rs/physical_profiles.hpp#L134)
+Source: [`include/lo6rs/physical_profiles.hpp:141`](../../include/lo6rs/physical_profiles.hpp#L141)
 
 Logical element cardinality framed by a named count codec.
 
@@ -24,7 +24,7 @@ Logical element cardinality framed by a named count codec.
 std::string lo6rs::serialization::CPhysicalCountedCollectionDefinition::m_count
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:135`](../../include/lo6rs/physical_profiles.hpp#L135)
+Source: [`include/lo6rs/physical_profiles.hpp:142`](../../include/lo6rs/physical_profiles.hpp#L142)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_counted_collection_definition_1a14640cf30e9da78a3959b3ad1e5ff017"></a>
 
@@ -34,4 +34,4 @@ Source: [`include/lo6rs/physical_profiles.hpp:135`](../../include/lo6rs/physical
 lo6rs::serialization::CPhysicalCountedCollectionDefinition::LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalCountedCollectionDefinition, CPhysicalComponentDefinition)
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:136`](../../include/lo6rs/physical_profiles.hpp#L136)
+Source: [`include/lo6rs/physical_profiles.hpp:143`](../../include/lo6rs/physical_profiles.hpp#L143)

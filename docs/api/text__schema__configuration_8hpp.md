@@ -13,5 +13,6 @@ Reflected data-only configuration of a Text runtime schema envelope.
 ## Related declarations
 
 - Class: [`lo6rs::serialization::CTextSchemaConfiguration`](structlo6rs_1_1serialization_1_1_c_text_schema_configuration.md)
+- Class: [`lo6rs::serialization::CTextSchemaConfigurationV2`](structlo6rs_1_1serialization_1_1_c_text_schema_configuration_v2.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)

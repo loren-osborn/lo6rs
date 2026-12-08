@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical_profiles.hpp:168`](../../include/lo6rs/physical_profiles.hpp#L168)
+Source: [`include/lo6rs/physical_profiles.hpp:175`](../../include/lo6rs/physical_profiles.hpp#L175)
 
 Raw string carried in a separately defined payload frame.
 
@@ -24,7 +24,7 @@ Raw string carried in a separately defined payload frame.
 std::string lo6rs::serialization::CPhysicalFramedStringDefinition::m_frame
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:169`](../../include/lo6rs/physical_profiles.hpp#L169)
+Source: [`include/lo6rs/physical_profiles.hpp:176`](../../include/lo6rs/physical_profiles.hpp#L176)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_framed_string_definition_1a743b0a5489dfc7f7b48f65b0b058e01b"></a>
 
@@ -34,4 +34,4 @@ Source: [`include/lo6rs/physical_profiles.hpp:169`](../../include/lo6rs/physical
 lo6rs::serialization::CPhysicalFramedStringDefinition::LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalFramedStringDefinition, CPhysicalComponentDefinition)
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:170`](../../include/lo6rs/physical_profiles.hpp#L170)
+Source: [`include/lo6rs/physical_profiles.hpp:177`](../../include/lo6rs/physical_profiles.hpp#L177)

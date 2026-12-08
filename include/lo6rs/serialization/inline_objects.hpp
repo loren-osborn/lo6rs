@@ -62,8 +62,7 @@ template <class T>
  */
 class CObjectType final : public CCapabilityType<CObjectType<T>, CNativeType<T>> {
 public:
-    void capVisitResourceReferences(const void* ptr,
-                                    const ResourceReferenceVisitor& visit) const {
+    void capVisitResourceReferences(const void* ptr, const ResourceReferenceVisitor& visit) const {
         visit_owned_resource_references(*static_cast<const T*>(ptr), visit);
     }
     TypeKind kind() const noexcept override {

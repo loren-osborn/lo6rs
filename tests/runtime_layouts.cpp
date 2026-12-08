@@ -189,7 +189,7 @@ void check_defaults(const CClassInfo& hunter, const CClassInfo& grazer) {
             for (const auto* prop_ptr : cls_ptr->m_children)
                 if (prop_ptr->m_programmatic == "aggression")
                     found = std::find(prop_ptr->m_details.begin(), prop_ptr->m_details.end(),
-                                           "storage: runtime") != prop_ptr->m_details.end();
+                                      "storage: runtime") != prop_ptr->m_details.end();
     LO6RS_TEST_CHECK(found);
 }
 void invalid_definitions() {

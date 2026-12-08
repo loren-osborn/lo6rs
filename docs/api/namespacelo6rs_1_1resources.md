@@ -171,7 +171,7 @@ template <class Ref>
 TypedType< Ref > lo6rs::resources::resource_index_type()
 ```
 
-Source: [`include/lo6rs/resources/index_type.hpp:83`](../../include/lo6rs/resources/index_type.hpp#L83)
+Source: [`include/lo6rs/resources/index_type.hpp:82`](../../include/lo6rs/resources/index_type.hpp#L82)
 
 <a name="namespacelo6rs_1_1resources_1a3123cb6d8cc940cc483ffd53d863bdd6"></a>
 

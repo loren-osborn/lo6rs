@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/formats/sessions.hpp:92`](../../include/lo6rs/formats/sessions.hpp#L92)
+Source: [`include/lo6rs/formats/sessions.hpp:107`](../../include/lo6rs/formats/sessions.hpp#L107)
 
 Ordered value descriptors matching a verified source layout.
 
@@ -20,7 +20,7 @@ Ordered value descriptors matching a verified source layout.
 memory::Vector<std::shared_ptr<const CType> > lo6rs::serialization::CBinaryRecoveredField::m_types
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:93`](../../include/lo6rs/formats/sessions.hpp#L93)
+Source: [`include/lo6rs/formats/sessions.hpp:108`](../../include/lo6rs/formats/sessions.hpp#L108)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_recovered_field_1ae0b436a89ddf3e664afeb5dbc4b5c136"></a>
 
@@ -30,4 +30,4 @@ Source: [`include/lo6rs/formats/sessions.hpp:93`](../../include/lo6rs/formats/se
 bool lo6rs::serialization::CBinaryRecoveredField::m_bDifferentLayout = false
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:94`](../../include/lo6rs/formats/sessions.hpp#L94)
+Source: [`include/lo6rs/formats/sessions.hpp:109`](../../include/lo6rs/formats/sessions.hpp#L109)

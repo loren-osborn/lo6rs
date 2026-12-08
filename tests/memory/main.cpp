@@ -83,8 +83,8 @@ int main(int argc, char** argv_ptr) {
                 auto ptr = memory::make_shared<CAligned>();
                 weak_ptr = ptr;
                 LO6RS_TEST_CHECK(ptr->m_value == 42);
-                LO6RS_TEST_CHECK(
-                    reinterpret_cast<std::uintptr_t>(ptr.get()) % alignof(CAligned) == 0);
+                LO6RS_TEST_CHECK(reinterpret_cast<std::uintptr_t>(ptr.get()) % alignof(CAligned) ==
+                                 0);
             }
             LO6RS_TEST_CHECK(weak_ptr.expired());
             LO6RS_TEST_CHECK(probe::outstanding() > baseline);
@@ -118,8 +118,7 @@ int main(int argc, char** argv_ptr) {
             {
                 auto ptr = CItem::staticClassInfo().create();
                 LO6RS_TEST_CHECK(dynamic_cast<CItem&>(*ptr).m_value == 7);
-                LO6RS_TEST_CHECK(reinterpret_cast<std::uintptr_t>(ptr.get()) % alignof(CItem) ==
-                                 0);
+                LO6RS_TEST_CHECK(reinterpret_cast<std::uintptr_t>(ptr.get()) % alignof(CItem) == 0);
                 LO6RS_TEST_CHECK(probe::count() > count);
             }
             LO6RS_TEST_CHECK(probe::outstanding() == baseline);
@@ -146,8 +145,8 @@ int main(int argc, char** argv_ptr) {
             {
                 auto ptr = memory::make_unique<CAligned>();
                 LO6RS_TEST_CHECK(ptr->m_value == 42);
-                LO6RS_TEST_CHECK(
-                    reinterpret_cast<std::uintptr_t>(ptr.get()) % alignof(CAligned) == 0);
+                LO6RS_TEST_CHECK(reinterpret_cast<std::uintptr_t>(ptr.get()) % alignof(CAligned) ==
+                                 0);
             }
             LO6RS_TEST_CHECK(probe::outstanding() == baseline);
             bool threw_bool = false;

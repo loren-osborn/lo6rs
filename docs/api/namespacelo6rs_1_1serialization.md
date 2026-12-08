@@ -24,6 +24,7 @@ Source: [`include/lo6rs/binary/class_dictionary.hpp:16`](../../include/lo6rs/bin
 - Class: [`lo6rs::serialization::CBinarySectionDestination`](classlo6rs_1_1serialization_1_1_c_binary_section_destination.md)
 - Class: [`lo6rs::serialization::CBinaryTypeLayout`](structlo6rs_1_1serialization_1_1_c_binary_type_layout.md)
 - Class: [`lo6rs::serialization::CBitBooleanCodec`](classlo6rs_1_1serialization_1_1_c_bit_boolean_codec.md)
+- Class: [`lo6rs::serialization::CBitFloatingCodec`](classlo6rs_1_1serialization_1_1_c_bit_floating_codec.md)
 - Class: [`lo6rs::serialization::CBitLengthFrame`](classlo6rs_1_1serialization_1_1_c_bit_length_frame.md)
 - Class: [`lo6rs::serialization::CBitReader`](classlo6rs_1_1serialization_1_1_c_bit_reader.md)
 - Class: [`lo6rs::serialization::CBitSignedCodec`](classlo6rs_1_1serialization_1_1_c_bit_signed_codec.md)
@@ -91,6 +92,7 @@ Source: [`include/lo6rs/binary/class_dictionary.hpp:16`](../../include/lo6rs/bin
 - Class: [`lo6rs::serialization::CPhysicalBase64FieldDefinition`](structlo6rs_1_1serialization_1_1_c_physical_base64_field_definition.md)
 - Class: [`lo6rs::serialization::CPhysicalBinaryLayoutDefinition`](structlo6rs_1_1serialization_1_1_c_physical_binary_layout_definition.md)
 - Class: [`lo6rs::serialization::CPhysicalBinding`](structlo6rs_1_1serialization_1_1_c_physical_binding.md)
+- Class: [`lo6rs::serialization::CPhysicalBooleanDefinition`](structlo6rs_1_1serialization_1_1_c_physical_boolean_definition.md)
 - Class: [`lo6rs::serialization::CPhysicalClassVersion`](structlo6rs_1_1serialization_1_1_c_physical_class_version.md)
 - Class: [`lo6rs::serialization::CPhysicalComponentDefinition`](structlo6rs_1_1serialization_1_1_c_physical_component_definition.md)
 - Class: [`lo6rs::serialization::CPhysicalComponentRegistry`](classlo6rs_1_1serialization_1_1_c_physical_component_registry.md)
@@ -124,8 +126,10 @@ Source: [`include/lo6rs/binary/class_dictionary.hpp:16`](../../include/lo6rs/bin
 - Class: [`lo6rs::serialization::CStoredStringDictionaryCodec`](classlo6rs_1_1serialization_1_1_c_stored_string_dictionary_codec.md)
 - Class: [`lo6rs::serialization::CStreamBinaryHeader`](structlo6rs_1_1serialization_1_1_c_stream_binary_header.md)
 - Class: [`lo6rs::serialization::CStreamBinaryHeaderCodec`](classlo6rs_1_1serialization_1_1_c_stream_binary_header_codec.md)
+- Class: [`lo6rs::serialization::CStreamBitObjectConfiguration`](structlo6rs_1_1serialization_1_1_c_stream_bit_object_configuration.md)
 - Class: [`lo6rs::serialization::CStreamBitReader`](classlo6rs_1_1serialization_1_1_c_stream_bit_reader.md)
 - Class: [`lo6rs::serialization::CStreamBitWriter`](classlo6rs_1_1serialization_1_1_c_stream_bit_writer.md)
+- Class: [`lo6rs::serialization::CStreamBooleanCodec`](classlo6rs_1_1serialization_1_1_c_stream_boolean_codec.md)
 - Class: [`lo6rs::serialization::CStreamBoundary`](structlo6rs_1_1serialization_1_1_c_stream_boundary.md)
 - Class: [`lo6rs::serialization::CStreamCollectionAccess`](classlo6rs_1_1serialization_1_1_c_stream_collection_access.md)
 - Class: [`lo6rs::serialization::CStreamCollectionCodec`](classlo6rs_1_1serialization_1_1_c_stream_collection_codec.md)
@@ -154,6 +158,7 @@ Source: [`include/lo6rs/binary/class_dictionary.hpp:16`](../../include/lo6rs/bin
 - Class: [`lo6rs::serialization::CTextClassLayoutMismatch`](structlo6rs_1_1serialization_1_1_c_text_class_layout_mismatch.md)
 - Class: [`lo6rs::serialization::CTextRuntimeSchemaEnvelope`](classlo6rs_1_1serialization_1_1_c_text_runtime_schema_envelope.md)
 - Class: [`lo6rs::serialization::CTextSchemaConfiguration`](structlo6rs_1_1serialization_1_1_c_text_schema_configuration.md)
+- Class: [`lo6rs::serialization::CTextSchemaConfigurationV2`](structlo6rs_1_1serialization_1_1_c_text_schema_configuration_v2.md)
 - Class: [`lo6rs::serialization::CTextSchemaMetadata`](structlo6rs_1_1serialization_1_1_c_text_schema_metadata.md)
 - Class: [`lo6rs::serialization::CTextSyntax`](structlo6rs_1_1serialization_1_1_c_text_syntax.md)
 - Class: [`lo6rs::serialization::CWire`](structlo6rs_1_1serialization_1_1_c_wire.md)
@@ -386,7 +391,7 @@ Source: [`include/lo6rs/binary/policies.hpp:15`](../../include/lo6rs/binary/poli
 enum class StreamGrammar { TEXT, WIRE }
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:12`](../../include/lo6rs/configured_stream.hpp#L12)
+Source: [`include/lo6rs/configured_stream.hpp:13`](../../include/lo6rs/configured_stream.hpp#L13)
 
 <a name="namespacelo6rs_1_1serialization_1a061da9a2644ca5d950bf6bafa95ba59da61a96ffcb251bb9bf0abf8fec19d0ea8"></a>
 
@@ -662,7 +667,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:34`](../../include/lo6rs/formats/se
 enum class StreamGraphBodyMode { STREAMED, STAGED }
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:71`](../../include/lo6rs/formats/sessions.hpp#L71)
+Source: [`include/lo6rs/formats/sessions.hpp:86`](../../include/lo6rs/formats/sessions.hpp#L86)
 
 <a name="namespacelo6rs_1_1serialization_1a8fa9b1b546dfa6ecc394db5099c37896ae888fa65a5fadf83ff82db69402ea3cd"></a>
 
@@ -1126,7 +1131,7 @@ Approximation is sufficient only for requirements explicitly permitting it.
 enum class StreamByteOrder { LITTLE_ENDIAN_ORDER, BIG_ENDIAN_ORDER }
 ```
 
-Source: [`include/lo6rs/stream/numeric.hpp:134`](../../include/lo6rs/stream/numeric.hpp#L134)
+Source: [`include/lo6rs/stream/numeric.hpp:187`](../../include/lo6rs/stream/numeric.hpp#L187)
 
 Octet significance order, independent of the host's byte order.
 
@@ -1242,7 +1247,7 @@ Length of the encoded payload, not of the native UTF-8 string or grapheme cluste
 enum class StreamPoolAvailability { ABSENT, AVAILABLE }
 ```
 
-Source: [`include/lo6rs/stream/values.hpp:31`](../../include/lo6rs/stream/values.hpp#L31)
+Source: [`include/lo6rs/stream/values.hpp:37`](../../include/lo6rs/stream/values.hpp#L37)
 
 <a name="namespacelo6rs_1_1serialization_1a2096eae00060961aa703a8deea2a166dab2f1a4a4f2ef254af6be776168da6e6d"></a>
 
@@ -1262,7 +1267,7 @@ Source: [`include/lo6rs/stream/values.hpp:31`](../../include/lo6rs/stream/values
 enum class StreamOpaquePolicy { REJECT, PRESERVE_COMPATIBLE }
 ```
 
-Source: [`include/lo6rs/stream/values.hpp:32`](../../include/lo6rs/stream/values.hpp#L32)
+Source: [`include/lo6rs/stream/values.hpp:38`](../../include/lo6rs/stream/values.hpp#L38)
 
 <a name="namespacelo6rs_1_1serialization_1ad0f2dd20ede189dae51084a69c29f09aa59b228d9fec9b88833bfe5d812ed8ad4"></a>
 
@@ -1462,7 +1467,7 @@ using lo6rs::serialization::TextClassLayoutMismatchHandler =
 std::function<TextClassLayoutMismatchAction(const CTextClassLayoutMismatch&, const CContext&)>
 ```
 
-Source: [`include/lo6rs/detail/text_class_layouts.hpp:36`](../../include/lo6rs/detail/text_class_layouts.hpp#L36)
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:54`](../../include/lo6rs/detail/text_class_layouts.hpp#L54)
 
 Synchronous trusted handler; use the active context to stage a shim.
 
@@ -1838,7 +1843,7 @@ The catalog identity and every slot are significant; absent slots are distinct f
 const CCompiledDocumentFormat & lo6rs::serialization::default_stream_text()
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:402`](../../include/lo6rs/configured_stream.hpp#L402)
+Source: [`include/lo6rs/configured_stream.hpp:448`](../../include/lo6rs/configured_stream.hpp#L448)
 
 <a name="namespacelo6rs_1_1serialization_1a8ddf64b399f3f8fd9f20c00cef5ef763"></a>
 
@@ -1848,7 +1853,7 @@ Source: [`include/lo6rs/configured_stream.hpp:402`](../../include/lo6rs/configur
 const CCompiledDocumentFormat & lo6rs::serialization::default_stream_binary()
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:406`](../../include/lo6rs/configured_stream.hpp#L406)
+Source: [`include/lo6rs/configured_stream.hpp:452`](../../include/lo6rs/configured_stream.hpp#L452)
 
 <a name="namespacelo6rs_1_1serialization_1abad4eb705b838ec7a999dda528bb600e"></a>
 
@@ -1858,7 +1863,7 @@ Source: [`include/lo6rs/configured_stream.hpp:406`](../../include/lo6rs/configur
 const CCompiledDocumentFormat & lo6rs::serialization::default_stream_wire()
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:410`](../../include/lo6rs/configured_stream.hpp#L410)
+Source: [`include/lo6rs/configured_stream.hpp:456`](../../include/lo6rs/configured_stream.hpp#L456)
 
 <a name="namespacelo6rs_1_1serialization_1a90c7d2c6c614eef713292a63d1ea1ec8"></a>
 
@@ -2238,6 +2243,20 @@ Consume a bounded aligned byte field before invoking an existing byte codec.
 
 Unlike the memory cursor bridge, failed callbacks cannot rewind the stream. The caller must abandon or roll back the enclosing semantic operation.
 
+<a name="namespacelo6rs_1_1serialization_1a3a846808abc952c9aaebe95cf33870b6"></a>
+
+### integer\_boolean
+
+```cpp
+std::shared_ptr< const CStreamBooleanCodec > lo6rs::serialization::integer_boolean(std::shared_ptr< const CStreamIntegerCodec > codec_ptr, unsigned bytes, std::uint64_t false_bits, std::uint64_t true_bits)
+```
+
+Source: [`include/lo6rs/stream/booleans.hpp:55`](../../include/lo6rs/stream/booleans.hpp#L55)
+
+Map false and true to distinct unsigned patterns of a selected semantic width.
+
+The child codec determines the physical width and framing; no truncation is permitted.
+
 <a name="namespacelo6rs_1_1serialization_1adec447e4c637283b21deced94850a8b1"></a>
 
 ### require\_stream\_representation
@@ -2578,7 +2597,7 @@ Source: [`include/lo6rs/stream/integers.hpp:148`](../../include/lo6rs/stream/int
 std::shared_ptr< const CStreamIntegerCodec > lo6rs::serialization::fixed_width_integer(unsigned bytes, StreamByteOrder order)
 ```
 
-Source: [`include/lo6rs/stream/numeric.hpp:191`](../../include/lo6rs/stream/numeric.hpp#L191)
+Source: [`include/lo6rs/stream/numeric.hpp:244`](../../include/lo6rs/stream/numeric.hpp#L244)
 
 Create an integer codec with an independent physical width of 1–8 octets.
 

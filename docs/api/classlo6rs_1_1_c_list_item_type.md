@@ -121,42 +121,42 @@ bool lo6rs::CListItemType< T, Tag, Index >::equals(const CType &rhs) const noexc
 
 Source: [`include/lo6rs/lists/item_type.hpp:81`](../../include/lo6rs/lists/item_type.hpp#L81)
 
-<a name="classlo6rs_1_1_c_list_item_type_1a0d4e5d850073a0af0f1a2e56e3815a6e"></a>
+<a name="classlo6rs_1_1_c_list_item_type_1a5d70a6fcb59dd5e67861e3e7d569246d"></a>
 
 ### validate
 
 ```cpp
-void lo6rs::CListItemType< T, Tag, Index >::validate(const void *p_ptr) const override
+void lo6rs::CListItemType< T, Tag, Index >::validate(const void *ptr) const override
 ```
 
 Source: [`include/lo6rs/lists/item_type.hpp:85`](../../include/lo6rs/lists/item_type.hpp#L85)
 
-<a name="classlo6rs_1_1_c_list_item_type_1a394a45ac6179e8de4d5a0aa4c134f03c"></a>
+<a name="classlo6rs_1_1_c_list_item_type_1ab97f55b49c2d2a592654ba49407e34e7"></a>
 
 ### capDereference
 
 ```cpp
-const void * lo6rs::CListItemType< T, Tag, Index >::capDereference(const void *p_ptr) const
+const void * lo6rs::CListItemType< T, Tag, Index >::capDereference(const void *ptr) const
 ```
 
 Source: [`include/lo6rs/lists/item_type.hpp:92`](../../include/lo6rs/lists/item_type.hpp#L92)
 
-<a name="classlo6rs_1_1_c_list_item_type_1afa2de59ae8c8141a6f7d850ac2e67f9b"></a>
+<a name="classlo6rs_1_1_c_list_item_type_1a45fab52ee4c0261b32e452d093b0b4b4"></a>
 
 ### write
 
 ```cpp
-void lo6rs::CListItemType< T, Tag, Index >::write(std::ostream &s, const void *p_ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
+void lo6rs::CListItemType< T, Tag, Index >::write(std::ostream &s, const void *ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
 ```
 
 Source: [`include/lo6rs/lists/item_type.hpp:97`](../../include/lo6rs/lists/item_type.hpp#L97)
 
-<a name="classlo6rs_1_1_c_list_item_type_1a1c6f731cb36da05f2eca85a8087f35f2"></a>
+<a name="classlo6rs_1_1_c_list_item_type_1a3878b317ba894c69937016022191e219"></a>
 
 ### read
 
 ```cpp
-void lo6rs::CListItemType< T, Tag, Index >::read(std::istream &s, void *p_ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
+void lo6rs::CListItemType< T, Tag, Index >::read(std::istream &s, void *ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
 ```
 
 Source: [`include/lo6rs/lists/item_type.hpp:116`](../../include/lo6rs/lists/item_type.hpp#L116)

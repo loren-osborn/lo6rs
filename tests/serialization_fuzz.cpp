@@ -343,7 +343,7 @@ int main(int argc, char** argv_ptr) try {
     std::size_t accepted = 0, rejected = 0;
     auto check = [&](const std::string& bytes, std::string* failure_ptr = nullptr) {
         bool ok = exercise(reinterpret_cast<const std::uint8_t*>(bytes.data()), bytes.size(),
-                                failure_ptr);
+                           failure_ptr);
         (ok ? accepted : rejected)++;
         return ok;
     };

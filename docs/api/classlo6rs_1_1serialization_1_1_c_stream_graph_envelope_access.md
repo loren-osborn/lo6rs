@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/formats/sessions.hpp:72`](../../include/lo6rs/formats/sessions.hpp#L72)
+Source: [`include/lo6rs/formats/sessions.hpp:87`](../../include/lo6rs/formats/sessions.hpp#L87)
 
 
 ## Related declarations
@@ -23,7 +23,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:72`](../../include/lo6rs/formats/se
 virtual lo6rs::serialization::CStreamGraphEnvelopeAccess::~CStreamGraphEnvelopeAccess()=default
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:74`](../../include/lo6rs/formats/sessions.hpp#L74)
+Source: [`include/lo6rs/formats/sessions.hpp:89`](../../include/lo6rs/formats/sessions.hpp#L89)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_graph_envelope_access_1ac4ec9906de34572125d234aab9ce2a84"></a>
 
@@ -33,7 +33,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:74`](../../include/lo6rs/formats/se
 virtual StreamGraphBodyMode lo6rs::serialization::CStreamGraphEnvelopeAccess::bodyMode() const noexcept
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:75`](../../include/lo6rs/formats/sessions.hpp#L75)
+Source: [`include/lo6rs/formats/sessions.hpp:90`](../../include/lo6rs/formats/sessions.hpp#L90)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_graph_envelope_access_1a02e4b900cdb95ea891eef81b39bed3ab"></a>
 
@@ -43,7 +43,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:75`](../../include/lo6rs/formats/se
 virtual void lo6rs::serialization::CStreamGraphEnvelopeAccess::finishBody(std::istream &, const CFormat &, const CContext &) const
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:80`](../../include/lo6rs/formats/sessions.hpp#L80)
+Source: [`include/lo6rs/formats/sessions.hpp:95`](../../include/lo6rs/formats/sessions.hpp#L95)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_graph_envelope_access_1a978fa8284cdc68ccebd81e466adf9af6"></a>
 
@@ -53,7 +53,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:80`](../../include/lo6rs/formats/se
 virtual void lo6rs::serialization::CStreamGraphEnvelopeAccess::finish(std::istream &, const CFormat &, const CContext &) const
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:83`](../../include/lo6rs/formats/sessions.hpp#L83)
+Source: [`include/lo6rs/formats/sessions.hpp:98`](../../include/lo6rs/formats/sessions.hpp#L98)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_graph_envelope_access_1af029c39520bbef9605493b9eca4263ab"></a>
 
@@ -63,7 +63,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:83`](../../include/lo6rs/formats/se
 virtual void lo6rs::serialization::CStreamGraphEnvelopeAccess::write(std::ostream &, std::span< const CInlineGraphRecord >, const CFormat &, const CContext &) const =0
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:86`](../../include/lo6rs/formats/sessions.hpp#L86)
+Source: [`include/lo6rs/formats/sessions.hpp:101`](../../include/lo6rs/formats/sessions.hpp#L101)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_graph_envelope_access_1afb5afaafec4ee5dc8087d877aba4f665"></a>
 
@@ -73,4 +73,4 @@ Source: [`include/lo6rs/formats/sessions.hpp:86`](../../include/lo6rs/formats/se
 virtual memory::Vector< CInlineGraphRecord > lo6rs::serialization::CStreamGraphEnvelopeAccess::read(std::istream &, const CFormat &, const CContext &) const =0
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:88`](../../include/lo6rs/formats/sessions.hpp#L88)
+Source: [`include/lo6rs/formats/sessions.hpp:103`](../../include/lo6rs/formats/sessions.hpp#L103)

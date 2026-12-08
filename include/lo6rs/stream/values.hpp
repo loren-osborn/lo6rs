@@ -153,8 +153,7 @@ public:
             throw CError("invalid stream integer");
         return bits;
     }
-    bool writeFloatingBits(std::ostream& out, std::uint64_t bits,
-                           unsigned bytes) const override {
+    bool writeFloatingBits(std::ostream& out, std::uint64_t bits, unsigned bytes) const override {
         const auto* codec_ptr = m_values.floatingBits();
         if (!codec_ptr)
             return false;
@@ -168,8 +167,7 @@ public:
             throw CError("stream floating write failed");
         return true;
     }
-    std::optional<std::uint64_t> readFloatingBits(std::istream& in,
-                                                  unsigned bytes) const override {
+    std::optional<std::uint64_t> readFloatingBits(std::istream& in, unsigned bytes) const override {
         const auto* codec_ptr = m_values.floatingBits();
         if (!codec_ptr)
             return std::nullopt;

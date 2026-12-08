@@ -18,6 +18,7 @@ A definition is data; the host must explicitly support its exact reflected class
 - Derived class: [`lo6rs::serialization::CPhysicalBase128IntegerDefinition`](structlo6rs_1_1serialization_1_1_c_physical_base128_integer_definition.md)
 - Derived class: [`lo6rs::serialization::CPhysicalBase64FieldDefinition`](structlo6rs_1_1serialization_1_1_c_physical_base64_field_definition.md)
 - Derived class: [`lo6rs::serialization::CPhysicalBinaryLayoutDefinition`](structlo6rs_1_1serialization_1_1_c_physical_binary_layout_definition.md)
+- Derived class: [`lo6rs::serialization::CPhysicalBooleanDefinition`](structlo6rs_1_1serialization_1_1_c_physical_boolean_definition.md)
 - Derived class: [`lo6rs::serialization::CPhysicalCountedCollectionDefinition`](structlo6rs_1_1serialization_1_1_c_physical_counted_collection_definition.md)
 - Derived class: [`lo6rs::serialization::CPhysicalDelimitedFieldDefinition`](structlo6rs_1_1serialization_1_1_c_physical_delimited_field_definition.md)
 - Derived class: [`lo6rs::serialization::CPhysicalFixedIndexDefinition`](structlo6rs_1_1serialization_1_1_c_physical_fixed_index_definition.md)

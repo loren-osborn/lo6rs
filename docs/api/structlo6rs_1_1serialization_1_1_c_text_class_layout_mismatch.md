@@ -6,10 +6,10 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/detail/text_class_layouts.hpp:22`](../../include/lo6rs/detail/text_class_layouts.hpp#L22)
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:23`](../../include/lo6rs/detail/text_class_layouts.hpp#L23)
 
 Borrowed evidence for one conflicting known class.
-The selected properties describe its current effective serialization profile, not native offsets. Empty parent names denote no parent. All views expire when the callback returns.
+The selected properties describe its current effective serialization profile, not native offsets. Empty parent names denote no parent. All views expire when the callback returns. This transient diagnostic is inspection-only, not a serializable event payload.
 
 ## Related declarations
 
@@ -25,7 +25,7 @@ The selected properties describe its current effective serialization profile, no
 const CClassInfo& lo6rs::serialization::CTextClassLayoutMismatch::m_class
 ```
 
-Source: [`include/lo6rs/detail/text_class_layouts.hpp:23`](../../include/lo6rs/detail/text_class_layouts.hpp#L23)
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:25`](../../include/lo6rs/detail/text_class_layouts.hpp#L25)
 
 <a name="structlo6rs_1_1serialization_1_1_c_text_class_layout_mismatch_1aefa3969b043466d4117007787d4f8366"></a>
 
@@ -35,7 +35,7 @@ Source: [`include/lo6rs/detail/text_class_layouts.hpp:23`](../../include/lo6rs/d
 const CBinaryClassLayout& lo6rs::serialization::CTextClassLayoutMismatch::m_stored
 ```
 
-Source: [`include/lo6rs/detail/text_class_layouts.hpp:24`](../../include/lo6rs/detail/text_class_layouts.hpp#L24)
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:26`](../../include/lo6rs/detail/text_class_layouts.hpp#L26)
 
 <a name="structlo6rs_1_1serialization_1_1_c_text_class_layout_mismatch_1a9ea1cf4ca439551b8177ac0d37233980"></a>
 
@@ -45,7 +45,7 @@ Source: [`include/lo6rs/detail/text_class_layouts.hpp:24`](../../include/lo6rs/d
 std::string_view lo6rs::serialization::CTextClassLayoutMismatch::m_storedParent
 ```
 
-Source: [`include/lo6rs/detail/text_class_layouts.hpp:25`](../../include/lo6rs/detail/text_class_layouts.hpp#L25)
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:27`](../../include/lo6rs/detail/text_class_layouts.hpp#L27)
 
 <a name="structlo6rs_1_1serialization_1_1_c_text_class_layout_mismatch_1adb045e83ef04c052a611dd96ee30c39d"></a>
 
@@ -55,7 +55,7 @@ Source: [`include/lo6rs/detail/text_class_layouts.hpp:25`](../../include/lo6rs/d
 std::string_view lo6rs::serialization::CTextClassLayoutMismatch::m_selectedParent
 ```
 
-Source: [`include/lo6rs/detail/text_class_layouts.hpp:26`](../../include/lo6rs/detail/text_class_layouts.hpp#L26)
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:28`](../../include/lo6rs/detail/text_class_layouts.hpp#L28)
 
 <a name="structlo6rs_1_1serialization_1_1_c_text_class_layout_mismatch_1a7ee3e9aa8d296b1de58eda29a7f4460d"></a>
 
@@ -65,7 +65,17 @@ Source: [`include/lo6rs/detail/text_class_layouts.hpp:26`](../../include/lo6rs/d
 std::span<const CBinaryPropertyLayout> lo6rs::serialization::CTextClassLayoutMismatch::m_selectedProperties
 ```
 
-Source: [`include/lo6rs/detail/text_class_layouts.hpp:27`](../../include/lo6rs/detail/text_class_layouts.hpp#L27)
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:29`](../../include/lo6rs/detail/text_class_layouts.hpp#L29)
+
+<a name="structlo6rs_1_1serialization_1_1_c_text_class_layout_mismatch_1a2b4e9c7502797f693afd838975a05e5a"></a>
+
+### LO6RS\_DECLARE\_CLASS\_NO\_BRIDGES
+
+```cpp
+lo6rs::serialization::CTextClassLayoutMismatch::LO6RS_DECLARE_CLASS_NO_BRIDGES(CTextClassLayoutMismatch, CEvent)
+```
+
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:24`](../../include/lo6rs/detail/text_class_layouts.hpp#L24)
 
 <a name="structlo6rs_1_1serialization_1_1_c_text_class_layout_mismatch_1acefe7f18c15c8ca0cb19d1f7c571428e"></a>
 
@@ -75,4 +85,4 @@ Source: [`include/lo6rs/detail/text_class_layouts.hpp:27`](../../include/lo6rs/d
 lo6rs::serialization::CTextClassLayoutMismatch::CTextClassLayoutMismatch(const CClassInfo &cls, const CBinaryClassLayout &stored, std::string_view stored_parent, std::string_view selected_parent, std::span< const CBinaryPropertyLayout > selected_properties)
 ```
 
-Source: [`include/lo6rs/detail/text_class_layouts.hpp:29`](../../include/lo6rs/detail/text_class_layouts.hpp#L29)
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:31`](../../include/lo6rs/detail/text_class_layouts.hpp#L31)

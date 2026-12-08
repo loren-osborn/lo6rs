@@ -100,32 +100,32 @@ std::size_t lo6rs::detail::CComponentsType< Semantic, D, T, Members >::capElemen
 
 Source: [`include/lo6rs/geometry.hpp:119`](../../include/lo6rs/geometry.hpp#L119)
 
-<a name="classlo6rs_1_1detail_1_1_c_components_type_1a7652fab55354bc7532d70b184e1e5682"></a>
+<a name="classlo6rs_1_1detail_1_1_c_components_type_1a43421f271c2f94ed6fb5b3d51a21b384"></a>
 
 ### capElementAddress
 
 ```cpp
-const void * lo6rs::detail::CComponentsType< Semantic, D, T, Members >::capElementAddress(const void *p_ptr, std::size_t i) const
+const void * lo6rs::detail::CComponentsType< Semantic, D, T, Members >::capElementAddress(const void *ptr, std::size_t i) const
 ```
 
 Source: [`include/lo6rs/geometry.hpp:122`](../../include/lo6rs/geometry.hpp#L122)
 
-<a name="classlo6rs_1_1detail_1_1_c_components_type_1a25ed3e1520955844de5c81d61e5d2516"></a>
+<a name="classlo6rs_1_1detail_1_1_c_components_type_1a3ac0b647b8d7abcf2849cebb839e812d"></a>
 
 ### capElementAddress
 
 ```cpp
-void * lo6rs::detail::CComponentsType< Semantic, D, T, Members >::capElementAddress(void *p_ptr, std::size_t i) const
+void * lo6rs::detail::CComponentsType< Semantic, D, T, Members >::capElementAddress(void *ptr, std::size_t i) const
 ```
 
 Source: [`include/lo6rs/geometry.hpp:125`](../../include/lo6rs/geometry.hpp#L125)
 
-<a name="classlo6rs_1_1detail_1_1_c_components_type_1a34c9bce196362db26ea9ee8a577473e5"></a>
+<a name="classlo6rs_1_1detail_1_1_c_components_type_1a635677351c81c99359304ba750055ff9"></a>
 
 ### validate
 
 ```cpp
-void lo6rs::detail::CComponentsType< Semantic, D, T, Members >::validate(const void *p_ptr) const override
+void lo6rs::detail::CComponentsType< Semantic, D, T, Members >::validate(const void *ptr) const override
 ```
 
 Source: [`include/lo6rs/geometry.hpp:128`](../../include/lo6rs/geometry.hpp#L128)
@@ -150,12 +150,12 @@ memory::any lo6rs::detail::CComponentsType< Semantic, D, T, Members >::capCompos
 
 Source: [`include/lo6rs/geometry.hpp:140`](../../include/lo6rs/geometry.hpp#L140)
 
-<a name="classlo6rs_1_1detail_1_1_c_components_type_1a6c9c39c3bf2e23713693d111150959d6"></a>
+<a name="classlo6rs_1_1detail_1_1_c_components_type_1a78fc3f0e17ec85d9060ec65f8a553069"></a>
 
 ### write
 
 ```cpp
-void lo6rs::detail::CComponentsType< Semantic, D, T, Members >::write(std::ostream &out, const void *p_ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
+void lo6rs::detail::CComponentsType< Semantic, D, T, Members >::write(std::ostream &out, const void *ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
 ```
 
 Source: [`include/lo6rs/geometry.hpp:143`](../../include/lo6rs/geometry.hpp#L143)
@@ -180,12 +180,12 @@ memory::any lo6rs::detail::CComponentsType< Semantic, D, T, Members >::readValue
 
 Source: [`include/lo6rs/geometry.hpp:152`](../../include/lo6rs/geometry.hpp#L152)
 
-<a name="classlo6rs_1_1detail_1_1_c_components_type_1af1954e539c103d3f69c67ecba6b4387d"></a>
+<a name="classlo6rs_1_1detail_1_1_c_components_type_1ade2286161f372febfd4fee583c7c9e73"></a>
 
 ### read
 
 ```cpp
-void lo6rs::detail::CComponentsType< Semantic, D, T, Members >::read(std::istream &in, void *p_ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
+void lo6rs::detail::CComponentsType< Semantic, D, T, Members >::read(std::istream &in, void *ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
 ```
 
 Source: [`include/lo6rs/geometry.hpp:156`](../../include/lo6rs/geometry.hpp#L156)

@@ -27,12 +27,12 @@ int_type lo6rs::serialization::detail::CEvidenceOutput::overflow(int_type ch) ov
 
 Source: [`include/lo6rs/serialization/generic_values.hpp:84`](../../include/lo6rs/serialization/generic_values.hpp#L84)
 
-<a name="classlo6rs_1_1serialization_1_1detail_1_1_c_evidence_output_1a0bf934821e5492c2f4f4f70fe1641fa5"></a>
+<a name="classlo6rs_1_1serialization_1_1detail_1_1_c_evidence_output_1a53d4e916b0fad76208e8f98f64963efe"></a>
 
 ### xsputn
 
 ```cpp
-std::streamsize lo6rs::serialization::detail::CEvidenceOutput::xsputn(const char *p_ptr, std::streamsize n) override
+std::streamsize lo6rs::serialization::detail::CEvidenceOutput::xsputn(const char *data_ptr, std::streamsize n) override
 ```
 
 Source: [`include/lo6rs/serialization/generic_values.hpp:92`](../../include/lo6rs/serialization/generic_values.hpp#L92)

@@ -290,9 +290,10 @@ inline const CClassInfo& CPhysicalBooleanDefinition::staticClassInfo() {
         cls_ptr->addProperty({"bytes", "Semantic Bytes"}, &CPhysicalBooleanDefinition::m_bytes,
                              integer_type<std::uint32_t>());
         cls_ptr->addProperty({"falseBits", "False Pattern"},
-                             &CPhysicalBooleanDefinition::m_falseBits, integer_type<std::uint64_t>());
-        cls_ptr->addProperty({"trueBits", "True Pattern"},
-                             &CPhysicalBooleanDefinition::m_trueBits, integer_type<std::uint64_t>());
+                             &CPhysicalBooleanDefinition::m_falseBits,
+                             integer_type<std::uint64_t>());
+        cls_ptr->addProperty({"trueBits", "True Pattern"}, &CPhysicalBooleanDefinition::m_trueBits,
+                             integer_type<std::uint64_t>());
         lo6rs::detail::register_native_class(*cls_ptr, true);
         return cls_ptr;
     }();

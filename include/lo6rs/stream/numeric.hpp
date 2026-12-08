@@ -156,8 +156,7 @@ class CBitFloatingCodec final {
     }
 
 public:
-    explicit CBitFloatingCodec(StreamValueBitOrder order)
-        : m_unsigned(sizeof(T) * 8, order) {}
+    explicit CBitFloatingCodec(StreamValueBitOrder order) : m_unsigned(sizeof(T) * 8, order) {}
     StreamRepresentation representation() const noexcept {
         return m_unsigned.representation();
     }

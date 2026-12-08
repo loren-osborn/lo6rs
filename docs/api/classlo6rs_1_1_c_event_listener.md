@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/event.hpp:18`](../../include/lo6rs/event.hpp#L18)
+Source: [`include/lo6rs/event_listener.hpp:13`](../../include/lo6rs/event_listener.hpp#L13)
 
 A native recipient of arbitrary application events.
 Delivery is synchronous and explicitly initiated by the caller. The event is borrowed for the duration of the call; the default implementation ignores it. No registration, routing, ownership or reflection policy is implied.
@@ -25,7 +25,7 @@ Delivery is synchronous and explicitly initiated by the caller. The event is bor
 virtual lo6rs::CEventListener::~CEventListener()=default
 ```
 
-Source: [`include/lo6rs/event.hpp:20`](../../include/lo6rs/event.hpp#L20)
+Source: [`include/lo6rs/event_listener.hpp:15`](../../include/lo6rs/event_listener.hpp#L15)
 
 <a name="classlo6rs_1_1_c_event_listener_1afe4a32ab1e4cab495f00e77101fca0fd"></a>
 
@@ -35,4 +35,4 @@ Source: [`include/lo6rs/event.hpp:20`](../../include/lo6rs/event.hpp#L20)
 virtual void lo6rs::CEventListener::receiveEvent(const CEvent &)
 ```
 
-Source: [`include/lo6rs/event.hpp:21`](../../include/lo6rs/event.hpp#L21)
+Source: [`include/lo6rs/event_listener.hpp:16`](../../include/lo6rs/event_listener.hpp#L16)
