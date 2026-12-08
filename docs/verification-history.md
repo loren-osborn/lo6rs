@@ -3865,3 +3865,17 @@ mismatch, permissive recovery, rollback and bootstrap regressions pass.
 Naming, both committed API snapshot checks and whitespace checks pass. No
 fresh pinned formatting or Doxygen, other compilers, sanitizer, full suite
 or external CI qualification. No physical byte or default change.
+
+### Explicit read-only definition metadata (December 8)
+
+Starting at `f5949cd`, strict Clang 17 Debug baseline schema definitions,
+events and Text schema configuration passed 3/3 (0.18 s). Test-first
+self-reflection failed with unknown method for the new read-only marker.
+After implementation, self-reflection, schema definitions and Text schema
+configuration rebuilt with independent header probes and passed 3/3 (0.14 s).
+Tests distinguish descriptor immutability from writable instance fields and
+detached portable schema records, and reject checked dynamic-property changes
+to live class/property descriptors. Existing editor, scripting, ILCPL const
+handles, descriptor lifetime and no-I/O checks pass. Public naming, committed
+LO6RS/ILCPL API snapshot and whitespace checks pass. No fresh pinned formatting
+or Doxygen, sanitizer, full test suite or external CI qualification.

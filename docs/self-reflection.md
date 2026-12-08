@@ -150,7 +150,15 @@ identity. Do not use compiler RTTI names as portable schema identifiers.
 ## Ownership, mutation and serialization boundaries
 
 Definition objects are always read-only through `CObjectView`, even when a
-trusted C++ caller owns a nonconst builder. Existing builder APIs continue to
+trusted C++ caller owns a nonconst builder. All five base metaclasses expose
+`definitionReadOnly()` as a const reflected method, including for concrete
+CType metaclasses through inheritance. This is the read-only status of the
+**descriptor object**, not `CProperty::readOnly()`, which describes the
+mutability of the field on an application instance. The public checked
+`setDynamicProperties()` path rejects descriptor objects; the trusted internal
+snapshot/rollback replacement APIs are not general-purpose editing APIs.
+Portable `schema::CSchemaClass`/`CSchemaProperty` records remain separate
+ordinary data; changing a detached record never changes a live native binding. Existing builder APIs continue to
 allow explicit unpublished construction; published class mutation rules are
 unchanged. The new read-only property binding borrows a real stable const
 subobject, rejects mutable addresses and assignment/restore, and is limited to

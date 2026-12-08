@@ -1003,3 +1003,14 @@ One aggregate prelude byte limit; shared parser with complete reads. No
 installation, native comparison, compatibility callbacks or payload validity
 claim. Original inspection APIs retain their signatures and empty fallback.
 For subsequent full read start at header. No new revision or default change.
+
+### Read-only authoritative definitions
+
+Owner clarified that compiled-in class/property definitions must be read-only
+and manually editable inner schema grammar is not a priority. Existing
+`CObjectView` definition-object flag, published class builder checks and
+inspection-only metaclasses remain; all five base metaclasses now expose
+`definitionReadOnly()` explicitly. `setDynamicProperties()` rejects definition
+objects. `CProperty::readOnly()` still means instance field mutability, not
+descriptor mutability. Detached portable records and reflected configuration
+remain ordinary data, not native bindings. No physical format change.

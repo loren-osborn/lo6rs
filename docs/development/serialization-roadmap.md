@@ -320,3 +320,10 @@ See [verification history](../verification-history.md) for tested scope and
   distinguishing omitted from empty metadata and validating the complete
   prelude within one budget, sharing its parser with full reads. The result
   does not claim native compatibility or required knowledge satisfaction.
+
+- [x] Explicit read-only live descriptor metadata (`definitionReadOnly()`),
+  checked dynamic-property edit rejection, unchanged ordinary instance and
+  detached portable record editing. Native definitions remain code-defined.
+  Owner clarification: manual editing of individual inner class schema records
+  is not a prerequisite; prioritize optional evidence, recovery, compatibility
+  and physical configuration.

@@ -807,3 +807,18 @@ omitted), not proof of native compatibility or a full knowledge solver. It
 shares the prelude parser with deserialization, never installs classes or
 invokes mismatch handlers, and leaves the payload unread. Older inspections
 retain their signatures and behavior; no physical revision is necessary.
+
+### Native definition immutability (owner clarification, December 8)
+
+Compiled-in class/property definitions are read-only metadata; change native
+definitions in C++ and rebuild. The live descriptor views already enforce
+read-only access. Expose this explicitly as `definitionReadOnly()` on the
+base metaclasses, including inherited concrete metaclasses; reject checked
+dynamic-property mutation of definition objects. This does not make ordinary
+instance properties read-only. Keep portable declarations and historical
+layout evidence separate from native bindings. No requirement to make the
+inner class metadata grammar manually editable; prioritize correct, optional
+evidence, programmatic inspection, reconstruction and compatibility instead.
+Unpublished trusted builder APIs and independently editable configuration
+records remain legitimate. The existing exact/supplementary policies and
+application-controlled contextual translations remain in force.

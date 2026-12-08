@@ -515,6 +515,8 @@ public:
     }
 };
 inline void CObject::setDynamicProperties(CDynamicPropertyBag next) {
+    if (definitionObject())
+        throw std::logic_error("read-only definition cannot have dynamic properties");
     if (!next.empty() && !dynamic_property_schema())
         throw std::logic_error("dynamic property mode disabled");
     for (const auto& entry : next.entries()) {

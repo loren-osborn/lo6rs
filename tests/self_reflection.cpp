@@ -1,5 +1,6 @@
 #include <lo6rs/lo6rs.hpp>
 #include <lo6rs/self_reflection.hpp>
+#include <lo6rs/schema_definitions.hpp>
 #include <iostream>
 #include <sstream>
 
@@ -46,6 +47,25 @@ void live_descriptors() {
     const auto& meta = CClassInfo::staticClassInfo();
     const auto& prop = cls.property("score");
     const auto& type = prop.type();
+    for (const CObject* descriptor_ptr : {static_cast<const CObject*>(&cls),
+                                          static_cast<const CObject*>(&prop),
+                                          static_cast<const CObject*>(&type)}) {
+        const auto& descriptor = *descriptor_ptr;
+        check(memory::any_cast<bool>(descriptor.classInfo()
+                                         .method("definitionReadOnly")
+                                         .invoke(descriptor, {})),
+              "authoritative descriptor lacks explicit read-only marker");
+    }
+    check(!prop.readOnly(), "descriptor immutability made instance property read-only");
+    CExample instance;
+    reflected_property(CObjectView(instance), "score").assign(7);
+    check(instance.m_score == 7, "native instance became read-only");
+    schema::CSchemaClass portable;
+    reflected_property(CObjectView(portable), "programmatic").assign(std::string("Historical"));
+    check(!CObjectView(portable).readOnly() && portable.m_programmatic == "Historical",
+          "portable schema declaration became immutable");
+    rejects([&] { const_cast<CClassInfo&>(cls).setDynamicProperties({}); });
+    rejects([&] { const_cast<CProperty&>(prop).setDynamicProperties({}); });
     check(&cls.classInfo() == &meta && &meta.classInfo() == &meta, "metaclass bootstrap identity");
     check(&prop.classInfo() == &CProperty::staticClassInfo(), "property metaclass identity");
     check(type.classInfo().isA(CType::staticClassInfo()) &&

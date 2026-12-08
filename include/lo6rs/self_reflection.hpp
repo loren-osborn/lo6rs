@@ -18,6 +18,10 @@ struct CSelfReflectionBuilder {
         auto info_ptr = std::make_unique<CClassInfo>(std::move(name), &CObject::staticClassInfo());
         info_ptr->markInspectionOnly();
         info_ptr->setNativeObjectType<T>();
+        // This describes the definition object, not the mutability of an
+        // instance field represented by a CProperty.
+        info_ptr->addMethod({"definitionReadOnly", "Definition Read-only"},
+                            &CObject::definitionObject, boolean_type());
         return info_ptr;
     }
     template <class T> static void names(CClassInfo& info) {
