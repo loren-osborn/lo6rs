@@ -25,11 +25,28 @@ inline constexpr bool fits_width(std::uint64_t bits, unsigned width, bool b_sign
 /** Two's-complement signed integer encoding with a physical width of 1–64 bits.
  * The cursor owns physical packing order, while the codec owns significance
  * order. Reject out-of-range values before writing; failed reads leave the
- * result and cursor unchanged. No implicit byte alignment is performed.
+ * result unchanged. Memory-cursor validation is atomic; a stream transport
+ * failure is terminal and may consume input. No implicit alignment.
  */
 class CBitSignedCodec final {
     CBitUnsignedCodec m_unsigned;
     unsigned m_width;
+
+    template <class Writer>
+    StreamBitError writeValue(Writer& writer, std::int64_t value) const {
+        const auto bits = std::bit_cast<std::uint64_t>(value);
+        if (!stream_detail::fits_width(bits, m_width, true))
+            return StreamBitError::VALUE_OUT_OF_RANGE;
+        return m_unsigned.write(writer, bits & stream_detail::width_mask(m_width));
+    }
+    template <class Reader>
+    StreamBitError readValue(Reader& reader, std::int64_t& value) const {
+        std::uint64_t bits = 0;
+        const auto error = m_unsigned.read(reader, bits);
+        if (error == StreamBitError::NONE)
+            value = std::bit_cast<std::int64_t>(stream_detail::extend_signed(bits, m_width));
+        return error;
+    }
 
 public:
     CBitSignedCodec(unsigned width, StreamValueBitOrder order)
@@ -41,21 +58,71 @@ public:
         return m_unsigned.boundaryContract();
     }
     StreamBitError write(CBitWriter& writer, std::int64_t value) const noexcept {
-        const auto bits = std::bit_cast<std::uint64_t>(value);
-        if (!stream_detail::fits_width(bits, m_width, true))
-            return StreamBitError::VALUE_OUT_OF_RANGE;
-        return m_unsigned.write(writer, bits & stream_detail::width_mask(m_width));
+        return writeValue(writer, value);
     }
     StreamBitError read(CBitReader& reader, std::int64_t& value) const noexcept {
-        std::uint64_t bits = 0;
-        const auto error = m_unsigned.read(reader, bits);
-        if (error == StreamBitError::NONE)
-            value = std::bit_cast<std::int64_t>(stream_detail::extend_signed(bits, m_width));
-        return error;
+        return readValue(reader, value);
     }
     StreamBitError skip(CBitReader& reader) const noexcept {
         return m_unsigned.skip(reader);
     }
+    StreamBitError write(CStreamBitWriter& writer, std::int64_t value) const {
+        return writeValue(writer, value);
+    }
+    StreamBitError read(CStreamBitReader& reader, std::int64_t& value) const {
+        return readValue(reader, value);
+    }
+    StreamBitError skip(CStreamBitReader& reader) const {
+        return m_unsigned.skip(reader);
+    }
+};
+
+/** Fixed-width Boolean with two distinct configurable bit patterns.
+ * Width and significance are independent of the cursor's packing order.
+ * Other patterns are invalid: a read consumes the field but does not change
+ * the output Boolean. Skip ignores the pattern. No implicit alignment.
+ */
+class CBitBooleanCodec final {
+    CBitUnsignedCodec m_unsigned;
+    std::uint64_t m_false;
+    std::uint64_t m_true;
+
+    template <class Reader>
+    StreamBitError readValue(Reader& reader, bool& value) const {
+        std::uint64_t bits = 0;
+        const auto error = m_unsigned.read(reader, bits);
+        if (error != StreamBitError::NONE)
+            return error;
+        if (bits != m_false && bits != m_true)
+            return StreamBitError::VALUE_OUT_OF_RANGE;
+        value = bits == m_true;
+        return StreamBitError::NONE;
+    }
+
+public:
+    CBitBooleanCodec(unsigned width, StreamValueBitOrder order, std::uint64_t false_bits = 0,
+                     std::uint64_t true_bits = 1)
+        : m_unsigned(width, order), m_false(false_bits), m_true(true_bits) {
+        if (m_false == m_true || !stream_detail::fits_width(m_false, width, false) ||
+            !stream_detail::fits_width(m_true, width, false))
+            throw CError("invalid fixed bit Boolean patterns");
+    }
+    StreamRepresentation representation() const noexcept { return m_unsigned.representation(); }
+    CStreamBoundary boundaryContract() const noexcept { return m_unsigned.boundaryContract(); }
+    StreamBitError write(CBitWriter& writer, bool value) const noexcept {
+        return m_unsigned.write(writer, value ? m_true : m_false);
+    }
+    StreamBitError read(CBitReader& reader, bool& value) const noexcept {
+        return readValue(reader, value);
+    }
+    StreamBitError skip(CBitReader& reader) const noexcept { return m_unsigned.skip(reader); }
+    StreamBitError write(CStreamBitWriter& writer, bool value) const {
+        return m_unsigned.write(writer, value ? m_true : m_false);
+    }
+    StreamBitError read(CStreamBitReader& reader, bool& value) const {
+        return readValue(reader, value);
+    }
+    StreamBitError skip(CStreamBitReader& reader) const { return m_unsigned.skip(reader); }
 };
 
 /// Octet significance order, independent of the host's byte order.
