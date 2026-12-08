@@ -55,10 +55,10 @@ int main(int argc, char** argv_ptr) {
             LO6RS_TEST_CHECK(CItem::staticClassInfo().name().m_human == "Item");
         } else if (test == "location") {
             auto line = static_cast<unsigned>(__LINE__ + 1);
-            auto p_ptr = memory::allocate(17, alignof(int));
+            auto ptr = memory::allocate(17, alignof(int));
             LO6RS_TEST_CHECK(probe::line() == line);
             LO6RS_TEST_CHECK(std::strstr(probe::file(), "main.cpp"));
-            memory::deallocate(p_ptr, 17, alignof(int));
+            memory::deallocate(ptr, 17, alignof(int));
         } else if (test == "containers") {
             auto baseline = probe::outstanding();
             auto count = probe::count();
@@ -80,11 +80,11 @@ int main(int argc, char** argv_ptr) {
             auto baseline = probe::outstanding();
             std::weak_ptr<CAligned> weak_ptr;
             {
-                auto p_ptr = memory::make_shared<CAligned>();
-                weak_ptr = p_ptr;
-                LO6RS_TEST_CHECK(p_ptr->m_value == 42);
+                auto ptr = memory::make_shared<CAligned>();
+                weak_ptr = ptr;
+                LO6RS_TEST_CHECK(ptr->m_value == 42);
                 LO6RS_TEST_CHECK(
-                    reinterpret_cast<std::uintptr_t>(p_ptr.get()) % alignof(CAligned) == 0);
+                    reinterpret_cast<std::uintptr_t>(ptr.get()) % alignof(CAligned) == 0);
             }
             LO6RS_TEST_CHECK(weak_ptr.expired());
             LO6RS_TEST_CHECK(probe::outstanding() > baseline);
@@ -116,9 +116,9 @@ int main(int argc, char** argv_ptr) {
             auto baseline = probe::outstanding();
             auto count = probe::count();
             {
-                auto p_ptr = CItem::staticClassInfo().create();
-                LO6RS_TEST_CHECK(dynamic_cast<CItem&>(*p_ptr).m_value == 7);
-                LO6RS_TEST_CHECK(reinterpret_cast<std::uintptr_t>(p_ptr.get()) % alignof(CItem) ==
+                auto ptr = CItem::staticClassInfo().create();
+                LO6RS_TEST_CHECK(dynamic_cast<CItem&>(*ptr).m_value == 7);
+                LO6RS_TEST_CHECK(reinterpret_cast<std::uintptr_t>(ptr.get()) % alignof(CItem) ==
                                  0);
                 LO6RS_TEST_CHECK(probe::count() > count);
             }
@@ -144,10 +144,10 @@ int main(int argc, char** argv_ptr) {
         } else if (test == "unique") {
             auto baseline = probe::outstanding();
             {
-                auto p_ptr = memory::make_unique<CAligned>();
-                LO6RS_TEST_CHECK(p_ptr->m_value == 42);
+                auto ptr = memory::make_unique<CAligned>();
+                LO6RS_TEST_CHECK(ptr->m_value == 42);
                 LO6RS_TEST_CHECK(
-                    reinterpret_cast<std::uintptr_t>(p_ptr.get()) % alignof(CAligned) == 0);
+                    reinterpret_cast<std::uintptr_t>(ptr.get()) % alignof(CAligned) == 0);
             }
             LO6RS_TEST_CHECK(probe::outstanding() == baseline);
             bool threw_bool = false;
@@ -160,22 +160,22 @@ int main(int argc, char** argv_ptr) {
         } else if (test == "adoption") {
             auto baseline = probe::outstanding();
             {
-                auto p_ptr = memory::share(CItem::staticClassInfo().create());
-                LO6RS_TEST_CHECK(p_ptr->shared_from_this() == p_ptr);
+                auto ptr = memory::share(CItem::staticClassInfo().create());
+                LO6RS_TEST_CHECK(ptr->shared_from_this() == ptr);
             }
             LO6RS_TEST_CHECK(probe::outstanding() == baseline);
             LO6RS_TEST_CHECK(!memory::share(std::unique_ptr<CItem>{}));
         } else if (test == "adoption_failure") {
             auto baseline = probe::outstanding();
-            auto p_ptr = CItem::staticClassInfo().create();
+            auto ptr = CItem::staticClassInfo().create();
             probe::fail();
             bool threw_bool = false;
             try {
-                (void)memory::share(std::move(p_ptr));
+                (void)memory::share(std::move(ptr));
             } catch (const std::bad_alloc&) {
                 threw_bool = true;
             }
-            LO6RS_TEST_CHECK(threw_bool && !p_ptr && probe::outstanding() == baseline);
+            LO6RS_TEST_CHECK(threw_bool && !ptr && probe::outstanding() == baseline);
         } else if (test == "catalog") {
             struct CTag {
                 using Dependencies = resources::CDependencies<>;
@@ -350,8 +350,8 @@ int main(int argc, char** argv_ptr) {
         } else if (test == "zero") {
             auto baseline = probe::outstanding();
             memory::CAllocator<int> a;
-            auto p_ptr = a.allocate(0);
-            a.deallocate(p_ptr, 0);
+            auto ptr = a.allocate(0);
+            a.deallocate(ptr, 0);
             LO6RS_TEST_CHECK(probe::outstanding() == baseline);
         } else
             return 2;

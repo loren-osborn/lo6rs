@@ -217,25 +217,25 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
         // Every position must be supplied by a native or retained field, and
         // no edited native field may silently disappear from the old layout.
         for (const auto& name : *binary_order_ptr) {
-            bool found_bool = false;
+            bool found = false;
             for (std::size_t i = 0; i < fields.size(); ++i)
                 if (!emitted[i] && fields[i].m_name == name) {
                     write_field(fields[i]);
                     emitted[i] = true;
-                    found_bool = true;
+                    found = true;
                     break;
                 }
-            if (!found_bool && binary_opaque_bool)
+            if (!found && binary_opaque_bool)
                 for (std::size_t i = 0; i < generic_ptr->m_properties.size(); ++i)
                     if (!opaque_emitted[i] &&
                         std::string_view(generic_ptr->m_properties[i].m_key) ==
                             std::string_view(name)) {
                         write_generic(generic_ptr->m_properties[i]);
                         opaque_emitted[i] = true;
-                        found_bool = true;
+                        found = true;
                         break;
                     }
-            if (!found_bool)
+            if (!found)
                 throw CError("missing retained binary field: " + name);
         }
         if (std::find(emitted.begin(), emitted.end(), false) != emitted.end() ||

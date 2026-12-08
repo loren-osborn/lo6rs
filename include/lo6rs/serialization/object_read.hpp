@@ -61,9 +61,9 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                                    : o;
                 staged.push_back(field.m_pAdapter->m_customStage(source, target, f, field_options));
             } else {
-                auto p_ptr = field.m_pProperty;
-                auto v = p_ptr->type().readValue(source, p_ptr->address(o), f, field_options);
-                staged.push_back([p_ptr, &o, v = std::move(v)] { p_ptr->assign(o, v); });
+                auto ptr = field.m_pProperty;
+                auto v = ptr->type().readValue(source, ptr->address(o), f, field_options);
+                staged.push_back([ptr, &o, v = std::move(v)] { ptr->assign(o, v); });
             }
         };
         if (f.m_pFieldPayloadRead) {

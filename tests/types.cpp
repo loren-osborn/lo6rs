@@ -155,10 +155,10 @@ int main() {
         LO6RS_TEST_CHECK(!ptype_ptr->pointeeConst() && cptype_ptr->pointeeConst());
         LO6RS_TEST_CHECK(!ptype_ptr->equals(*cptype_ptr));
         int v = 4;
-        int* ptr_ptr = &v;
+        int* ptr = &v;
         auto pp_ptr = native_pointer_type<int*>(ptype_ptr, false);
-        int** pptr_ptr = &ptr_ptr;
-        LO6RS_TEST_CHECK(pp_ptr->dereference(&pptr_ptr) == &ptr_ptr);
+        int** pptr_ptr = &ptr;
+        LO6RS_TEST_CHECK(pp_ptr->dereference(&pptr_ptr) == &ptr);
         LO6RS_TEST_CHECK(pp_ptr->elementType() == ptype_ptr.get());
         pptr_ptr = nullptr;
         LO6RS_TEST_THROWS(pp_ptr->validate(&pptr_ptr));

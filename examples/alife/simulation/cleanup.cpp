@@ -25,7 +25,7 @@ void remove_dead(CGame& game) {
         for (auto& c : game.m_creatures)
             if (auto individual_ptr = dynamic_cast<CReproductiveCreature*>(c.get()))
                 for (auto& parent : individual_ptr->m_parents)
-                    if (auto p_ptr = parent.lock(); p_ptr && p_ptr->m_energy <= 0)
+                    if (auto parent_ptr = parent.lock(); parent_ptr && parent_ptr->m_energy <= 0)
                         parent.reset();
     std::erase_if(game.m_creatures, [](const auto& c) { return c->m_energy <= 0; });
     // Tracking is a world-membership relation, not merely a weak lifetime

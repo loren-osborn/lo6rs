@@ -12,11 +12,11 @@ inline memory::Vector<const CClassInfo*>& registry() {
     return value;
 }
 inline void register_class(CClassInfo& info, bool internal_bool) {
-    for (auto p_ptr : registry()) {
-        if (p_ptr == &info)
+    for (auto class_ptr : registry()) {
+        if (class_ptr == &info)
             return;
-        if (p_ptr->name().m_programmatic == info.name().m_programmatic ||
-            p_ptr->name().m_human == info.name().m_human)
+        if (class_ptr->name().m_programmatic == info.name().m_programmatic ||
+            class_ptr->name().m_human == info.name().m_human)
             throw std::invalid_argument("duplicate class name");
     }
     // Even internal-only reflection requires an explicit provider. Internal
@@ -76,10 +76,10 @@ inline const memory::Vector<const CClassInfo*>& class_registry() {
 }
 inline const CClassInfo& CObject::staticClassInfo() {
     static const auto info_ptr = [] {
-        auto p_ptr = std::make_unique<CClassInfo>(CName{"lo6rs::CObject", "Object"}, nullptr);
-        p_ptr->setNativeObjectType<CObject>();
-        detail::register_native_class(*p_ptr, true);
-        return p_ptr;
+        auto class_ptr = std::make_unique<CClassInfo>(CName{"lo6rs::CObject", "Object"}, nullptr);
+        class_ptr->setNativeObjectType<CObject>();
+        detail::register_native_class(*class_ptr, true);
+        return class_ptr;
     }();
     return *info_ptr;
 }

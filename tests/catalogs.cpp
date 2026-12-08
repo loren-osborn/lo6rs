@@ -234,14 +234,14 @@ int main() {
         LO6RS_TEST_CHECK(master.order()[0] == &im && master.order()[1] == &m);
         auto& cy = cycles();
         cy.append({"zero", "Zero"}, [] {
-            auto p_ptr = std::make_unique<CCycle>();
-            p_ptr->m_links.emplace_back(1);
-            return p_ptr;
+            auto cycle_ptr = std::make_unique<CCycle>();
+            cycle_ptr->m_links.emplace_back(1);
+            return cycle_ptr;
         });
         cy.append({"one", "One"}, [] {
-            auto p_ptr = std::make_unique<CCycle>();
-            p_ptr->m_links.emplace_back(0);
-            return p_ptr;
+            auto cycle_ptr = std::make_unique<CCycle>();
+            cycle_ptr->m_links.emplace_back(0);
+            return cycle_ptr;
         });
         cy.seal();
         {

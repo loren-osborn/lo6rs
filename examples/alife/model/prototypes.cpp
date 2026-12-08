@@ -21,12 +21,12 @@ void init_prototypes(bool shifted_bool) {
     auto living = [](const char* name_ptr, bool predator_bool, int metabolism, int birth,
                      int life) {
         living_types().appendNamed(name_ptr, [=] {
-            auto p_ptr = std::make_unique<CLivingType>();
-            p_ptr->m_bPredator = predator_bool;
-            p_ptr->m_metabolism = metabolism;
-            p_ptr->m_reproduction = birth;
-            p_ptr->m_lifespan = life;
-            return p_ptr;
+            auto prototype_ptr = std::make_unique<CLivingType>();
+            prototype_ptr->m_bPredator = predator_bool;
+            prototype_ptr->m_metabolism = metabolism;
+            prototype_ptr->m_reproduction = birth;
+            prototype_ptr->m_lifespan = life;
+            return prototype_ptr;
         });
     };
     if (shifted_bool)
@@ -37,12 +37,12 @@ void init_prototypes(bool shifted_bool) {
     // Built-in entries remain stable by application convention.
     auto wall = [](const char* name_ptr, int hp, bool destructible_bool, bool gate_bool) {
         wall_types().appendNamed(name_ptr, [=] {
-            auto p_ptr = std::make_unique<CWallType>();
-            p_ptr->m_maxHp = hp;
-            p_ptr->m_bDestructible = destructible_bool;
+            auto prototype_ptr = std::make_unique<CWallType>();
+            prototype_ptr->m_maxHp = hp;
+            prototype_ptr->m_bDestructible = destructible_bool;
             if (gate_bool)
-                p_ptr->m_passable.emplace_back(living_types().findCanonicalId("scout"));
-            return p_ptr;
+                prototype_ptr->m_passable.emplace_back(living_types().findCanonicalId("scout"));
+            return prototype_ptr;
         });
     };
     if (shifted_bool)

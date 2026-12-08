@@ -41,8 +41,8 @@ std::size_t count() {
 std::size_t outstanding() {
     return state().m_live;
 }
-bool owns(const void* p_ptr) {
-    auto address = reinterpret_cast<std::uintptr_t>(p_ptr);
+bool owns(const void* ptr) {
+    auto address = reinterpret_cast<std::uintptr_t>(ptr);
     for (auto& r : state().m_records)
         if (r.m_pP) {
             auto base = reinterpret_cast<std::uintptr_t>(r.m_pP);
@@ -80,24 +80,24 @@ void* allocate(std::size_t bytes, std::size_t alignment, std::source_location lo
         }
         --s.m_remaining;
     }
-    auto p_ptr = default_allocate(bytes, alignment);
+    auto ptr = default_allocate(bytes, alignment);
     for (auto& r : s.m_records)
         if (!r.m_pP) {
-            r = {p_ptr, bytes, alignment};
+            r = {ptr, bytes, alignment};
             ++s.m_allocations;
             ++s.m_live;
             s.m_line = location.line();
             s.m_pFile = location.file_name();
-            return p_ptr;
+            return ptr;
         }
     std::abort();
 }
-void deallocate(void* p_ptr, std::size_t bytes, std::size_t alignment) noexcept {
-    if (!p_ptr)
+void deallocate(void* ptr, std::size_t bytes, std::size_t alignment) noexcept {
+    if (!ptr)
         return;
     auto& s = state();
     for (auto& r : s.m_records)
-        if (r.m_pP == p_ptr) {
+        if (r.m_pP == ptr) {
             if (r.m_bytes != bytes || r.m_alignment != alignment) {
                 std::fprintf(stderr,
                              "provider deallocation mismatch: expected %zu/%zu, got %zu/%zu\n",
@@ -107,10 +107,10 @@ void deallocate(void* p_ptr, std::size_t bytes, std::size_t alignment) noexcept 
             }
             r = {};
             --s.m_live;
-            default_deallocate(p_ptr, bytes, alignment);
+            default_deallocate(ptr, bytes, alignment);
             return;
         }
-    std::fprintf(stderr, "provider deallocation: unknown pointer %p\n", p_ptr);
+    std::fprintf(stderr, "provider deallocation: unknown pointer %p\n", ptr);
     std::fflush(stderr);
     std::abort();
 }

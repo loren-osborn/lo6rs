@@ -106,10 +106,10 @@ struct CQualifiers {
     bool m_bIsVolatile = false;
 
     bool add(std::string_view word) noexcept {
-        bool& flag_bool = word == "const" ? m_bIsConst : m_bIsVolatile;
-        if (flag_bool)
+        bool& flag = word == "const" ? m_bIsConst : m_bIsVolatile;
+        if (flag)
             return false;
-        flag_bool = true;
+        flag = true;
         return true;
     }
 

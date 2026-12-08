@@ -130,15 +130,15 @@ int main() {
             if (node_ptr->m_programmatic == "Native")
                 native_node_ptr = node_ptr;
         LO6RS_TEST_CHECK(native_node_ptr);
-        bool found_bool = false;
+        bool found = false;
         for (auto node_ptr : native_node_ptr->m_children)
             if (node_ptr->m_programmatic == "tag" && node_ptr->m_attribute) {
                 LO6RS_TEST_CHECK(memory::any_cast<CTag>(node_ptr->m_attribute->m_value).m_code ==
                                  42);
                 LO6RS_TEST_CHECK(node_ptr->m_attribute->m_pType->nativeType() == typeid(CTag));
-                found_bool = true;
+                found = true;
             }
-        LO6RS_TEST_CHECK(found_bool);
+        LO6RS_TEST_CHECK(found);
         auto rejects = [](auto action) {
             try {
                 action();

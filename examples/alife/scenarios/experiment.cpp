@@ -50,8 +50,8 @@ void validate_experiment(const CEvolutionExperiment& experiment) {
             "missing experiment selection or archive");
     for (const auto& [name, genome] : experiment.m_archive) {
         require(!name.empty() && genome.m_loci.contains("thrift"), "invalid archived genome");
-        for (auto p_ptr : CGenome::staticClassInfo().properties())
-            p_ptr->type().validate(p_ptr->address(genome));
+        for (auto property_ptr : CGenome::staticClassInfo().properties())
+            property_ptr->type().validate(property_ptr->address(genome));
     }
 }
 void advance_experiment(CEvolutionExperiment& experiment, int generations) {

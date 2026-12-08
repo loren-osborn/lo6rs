@@ -34,10 +34,10 @@ public:
             throw std::logic_error("array elements cannot be copied");
         }
     }
-    void capVisitResourceReferences(const void* p_ptr,
+    void capVisitResourceReferences(const void* ptr,
                                     const ResourceReferenceVisitor& visit) const {
-        for (std::size_t i = 0; i < capElementCount(p_ptr); ++i)
-            m_pElement->visitResourceReferences(capElementAddress(p_ptr, i), visit);
+        for (std::size_t i = 0; i < capElementCount(ptr); ++i)
+            m_pElement->visitResourceReferences(capElementAddress(ptr, i), visit);
     }
     const CType* capElementType() const noexcept {
         return m_pElement.get();
@@ -82,25 +82,25 @@ public:
     std::size_t capElementCount(const void*) const {
         return N;
     }
-    const void* capElementAddress(const void* p_ptr, std::size_t i) const {
-        return &static_cast<const std::array<T, N>*>(p_ptr)->at(i);
+    const void* capElementAddress(const void* ptr, std::size_t i) const {
+        return &static_cast<const std::array<T, N>*>(ptr)->at(i);
     }
-    void* capElementAddress(void* p_ptr, std::size_t i) const {
-        return &static_cast<std::array<T, N>*>(p_ptr)->at(i);
+    void* capElementAddress(void* ptr, std::size_t i) const {
+        return &static_cast<std::array<T, N>*>(ptr)->at(i);
     }
-    void validate(const void* p_ptr) const override {
-        for (auto& x : *static_cast<const std::array<T, N>*>(p_ptr))
+    void validate(const void* ptr) const override {
+        for (auto& x : *static_cast<const std::array<T, N>*>(ptr))
             m_pElement->validate(&x);
     }
-    void write(std::ostream& s, const void* p_ptr, const serialization::CFormat& f,
+    void write(std::ostream& s, const void* ptr, const serialization::CFormat& f,
                const serialization::CContext& c) const override {
         auto child = c.sequenceElement();
-        validate(p_ptr);
+        validate(ptr);
         if (N > c.m_maxCollection)
             throw serialization::CError("collection limit exceeded");
         serialization::detail::sequence_begin(s, f, N, c);
         std::size_t index = 0;
-        for (auto& x : *static_cast<const std::array<T, N>*>(p_ptr)) {
+        for (auto& x : *static_cast<const std::array<T, N>*>(ptr)) {
             serialization::detail::sequence_item_begin(s, f, c, index++);
             m_pElement->write(s, &x, f, child);
             serialization::detail::sequence_item_end(s, f, c);
@@ -138,27 +138,27 @@ public:
                           const serialization::CContext& c) const override {
         return readDefault(s, f, c);
     }
-    void restoreValue(void* p_ptr, const memory::any& value) const override {
+    void restoreValue(void* ptr, const memory::any& value) const override {
         auto& next = memory::any_cast<const std::array<T, N>&>(value);
         for (std::size_t i = 0; i < N; ++i)
-            m_pElement->restoreNativeValue(capElementAddress(p_ptr, i), &next[i]);
+            m_pElement->restoreNativeValue(capElementAddress(ptr, i), &next[i]);
     }
-    void assignValue(void* p_ptr, const memory::any& value) const override {
+    void assignValue(void* ptr, const memory::any& value) const override {
         auto& next = memory::any_cast<const std::array<T, N>&>(value);
         validate(&next);
-        auto before = this->copyValue(p_ptr);
+        auto before = this->copyValue(ptr);
         try {
             for (std::size_t i = 0; i < N; ++i)
-                m_pElement->assignNativeValue(capElementAddress(p_ptr, i), &next[i]);
+                m_pElement->assignNativeValue(capElementAddress(ptr, i), &next[i]);
         } catch (...) {
-            restoreValue(p_ptr, before);
+            restoreValue(ptr, before);
             throw;
         }
     }
-    void read(std::istream& s, void* p_ptr, const serialization::CFormat& f,
+    void read(std::istream& s, void* ptr, const serialization::CFormat& f,
               const serialization::CContext& c) const override {
         auto value = readDefault(s, f, c);
-        assignValue(p_ptr, value);
+        assignValue(ptr, value);
     }
 };
 template <class T, std::size_t N> TypedType<std::array<T, N>> array_type(TypedType<T> e) {

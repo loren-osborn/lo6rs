@@ -30,8 +30,8 @@ void validate(const CGame& game) {
                     trails_ptr->m_history.m_bytes.size() <=
                         static_cast<std::size_t>(game.m_generation),
                 "invalid trail world raster or history");
-        for (auto p_ptr : CTrailGame::staticClassInfo().properties())
-            p_ptr->type().validate(p_ptr->address(*trails_ptr));
+        for (auto ptr : CTrailGame::staticClassInfo().properties())
+            ptr->type().validate(ptr->address(*trails_ptr));
         int weight = 0;
         for (const auto& row : trails_ptr->m_kernel)
             for (int v : row)
@@ -47,8 +47,8 @@ void validate(const CGame& game) {
                         field.m_palette.m_bytes.size() == 1024,
                     "invalid mating field");
         }
-        for (auto p_ptr : CReproductiveGame::staticClassInfo().properties())
-            p_ptr->type().validate(p_ptr->address(*reproductive_ptr));
+        for (auto ptr : CReproductiveGame::staticClassInfo().properties())
+            ptr->type().validate(ptr->address(*reproductive_ptr));
         const auto births = static_cast<std::int64_t>(reproductive_ptr->m_clonalBirths) +
                             reproductive_ptr->m_sexualBirths;
         require(births < game.m_nextId && reproductive_ptr->m_strategyMutations <= births,
@@ -59,7 +59,7 @@ void validate(const CGame& game) {
             "invalid game settings");
     std::unordered_set<int> ids, positions;
     auto tracked_ptr = game.m_pTracked.lock();
-    bool found_bool = !tracked_ptr;
+    bool found = !tracked_ptr;
     int hunters = 0;
     std::unordered_set<const CCreature*> members;
     std::unordered_set<const CTerrain*> terrain_members;
@@ -115,11 +115,11 @@ void validate(const CGame& game) {
                 property_ptr->type().validate(property_ptr->address(genetic_ptr->m_genome));
         }
         if (c == tracked_ptr)
-            found_bool = true;
+            found = true;
         if (hunter(*c))
             ++hunters;
     }
-    require(found_bool, "tracked creature not in population");
+    require(found, "tracked creature not in population");
     require(hunters <= level.m_hunterLimit, "hunter population exceeds level limit");
 }
 } // namespace alife

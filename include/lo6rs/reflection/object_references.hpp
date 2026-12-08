@@ -27,11 +27,11 @@ public:
     bool capNullable() const noexcept {
         return m_bNullable;
     }
-    const void* capDereference(const void* p_ptr) const {
-        return *static_cast<T* const*>(p_ptr);
+    const void* capDereference(const void* ptr) const {
+        return *static_cast<T* const*>(ptr);
     }
-    const CObject* capObjectTarget(const void* p_ptr) const {
-        return *static_cast<T* const*>(p_ptr);
+    const CObject* capObjectTarget(const void* ptr) const {
+        return *static_cast<T* const*>(ptr);
     }
     const CObject* capObjectFromValue(const memory::any& a) const {
         return memory::any_cast<T*>(a);
@@ -57,8 +57,8 @@ public:
         auto p = dynamic_cast<const CObjectPointerType*>(&r);
         return p && p->m_bNullable == m_bNullable;
     }
-    void validate(const void* p_ptr) const override {
-        if (!m_bNullable && !*static_cast<T* const*>(p_ptr))
+    void validate(const void* ptr) const override {
+        if (!m_bNullable && !*static_cast<T* const*>(ptr))
             throw std::invalid_argument("null object reference");
     }
 };
@@ -107,11 +107,11 @@ public:
         auto p = dynamic_cast<const CSmartObjectType*>(&other);
         return p && p->m_bNullable == m_bNullable;
     }
-    const void* capDereference(const void* p_ptr) const {
-        return capObjectTarget(p_ptr);
+    const void* capDereference(const void* ptr) const {
+        return capObjectTarget(ptr);
     }
-    const CObject* capObjectTarget(const void* p_ptr) const {
-        return lock(*static_cast<const Storage*>(p_ptr)).get();
+    const CObject* capObjectTarget(const void* ptr) const {
+        return lock(*static_cast<const Storage*>(ptr)).get();
     }
     bool capCanFollowUnboundObject() const noexcept {
         return true;
@@ -119,8 +119,8 @@ public:
     const CObject* capObjectFromValue(const memory::any& v) const {
         return lock(memory::any_cast<const Storage&>(v)).get();
     }
-    void validate(const void* p_ptr) const override {
-        if (!m_bNullable && !lock(*static_cast<const Storage*>(p_ptr)))
+    void validate(const void* ptr) const override {
+        if (!m_bNullable && !lock(*static_cast<const Storage*>(ptr)))
             throw std::invalid_argument("null or expired smart object reference");
     }
     std::shared_ptr<CObject> capFallbackObject(const memory::any& value) const

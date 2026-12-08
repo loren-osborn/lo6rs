@@ -49,12 +49,12 @@ public:
     memory::any defaultValue() const override {
         return CCountedValue(73);
     }
-    void assignValue(void* p_ptr, const memory::any& value) const override {
-        CNativeType<CCountedValue>::assignValue(p_ptr, value);
+    void assignValue(void* ptr, const memory::any& value) const override {
+        CNativeType<CCountedValue>::assignValue(ptr, value);
         ++m_assignments;
     }
-    void constructOwnedValue(void* p_ptr, const memory::any& value) const override {
-        CNativeType<CCountedValue>::constructOwnedValue(p_ptr, value);
+    void constructOwnedValue(void* ptr, const memory::any& value) const override {
+        CNativeType<CCountedValue>::constructOwnedValue(ptr, value);
         ++m_constructions;
     }
 };

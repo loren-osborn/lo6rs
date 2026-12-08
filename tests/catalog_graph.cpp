@@ -67,10 +67,10 @@ int main() {
         }
         for (int i = 0; i < N; ++i) {
             c.append({std::to_string(i), std::to_string(i)}, [&, i] {
-                auto p_ptr = std::make_unique<CPayload>();
+                auto payload_ptr = std::make_unique<CPayload>();
                 for (auto d : edges[i])
-                    p_ptr->m_links.emplace_back(d);
-                return p_ptr;
+                    payload_ptr->m_links.emplace_back(d);
+                return payload_ptr;
             });
         }
         c.seal();

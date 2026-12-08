@@ -183,14 +183,14 @@ void check_defaults(const CClassInfo& hunter, const CClassInfo& grazer) {
     rejects([&] { read_object(malformed, x, format<CText>()); });
     LO6RS_TEST_CHECK(x.score() == 18);
     metadata::CSnapshot snapshot;
-    bool found_bool = false;
+    bool found = false;
     for (const auto* cls_ptr : snapshot.root().m_children.at(0)->m_children)
         if (cls_ptr->m_programmatic == "HunterLayout")
             for (const auto* prop_ptr : cls_ptr->m_children)
                 if (prop_ptr->m_programmatic == "aggression")
-                    found_bool = std::find(prop_ptr->m_details.begin(), prop_ptr->m_details.end(),
+                    found = std::find(prop_ptr->m_details.begin(), prop_ptr->m_details.end(),
                                            "storage: runtime") != prop_ptr->m_details.end();
-    LO6RS_TEST_CHECK(found_bool);
+    LO6RS_TEST_CHECK(found);
 }
 void invalid_definitions() {
     const auto size = class_registry().size();

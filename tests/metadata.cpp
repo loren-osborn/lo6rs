@@ -74,17 +74,17 @@ int main() {
         LO6RS_TEST_CHECK(loads == 1 && list.count(base) == 1 && !list.resident(base) &&
                          list.count(child) == 0 && list.resident(child));
         const metadata::CNode* resource_nodes_ptr = nullptr;
-        for (auto p_ptr : snapshot.root().m_children.at(1)->m_children)
-            if (p_ptr->m_programmatic == "metadata.catalog")
-                resource_nodes_ptr = p_ptr;
+        for (auto node_ptr : snapshot.root().m_children.at(1)->m_children)
+            if (node_ptr->m_programmatic == "metadata.catalog")
+                resource_nodes_ptr = node_ptr;
         LO6RS_TEST_CHECK(resource_nodes_ptr && resource_nodes_ptr->m_kind == "list");
         const metadata::CNode* base_node_ptr = nullptr;
         const metadata::CNode* child_node_ptr = nullptr;
-        for (auto p_ptr : resource_nodes_ptr->m_children) {
-            if (p_ptr->m_programmatic == "base")
-                base_node_ptr = p_ptr;
-            if (p_ptr->m_programmatic == "child")
-                child_node_ptr = p_ptr;
+        for (auto node_ptr : resource_nodes_ptr->m_children) {
+            if (node_ptr->m_programmatic == "base")
+                base_node_ptr = node_ptr;
+            if (node_ptr->m_programmatic == "child")
+                child_node_ptr = node_ptr;
         }
         LO6RS_TEST_CHECK(base_node_ptr && child_node_ptr);
         LO6RS_TEST_CHECK(base_node_ptr->m_details ==
@@ -94,9 +94,9 @@ int main() {
         LO6RS_TEST_CHECK(list.purge() == 1);
         metadata::CSnapshot refreshed;
         const metadata::CNode* refreshed_child_ptr = nullptr;
-        for (auto p_ptr : refreshed.root().m_children.at(1)->m_children)
-            if (p_ptr->m_programmatic == "metadata.catalog")
-                for (auto q_ptr : p_ptr->m_children)
+        for (auto node_ptr : refreshed.root().m_children.at(1)->m_children)
+            if (node_ptr->m_programmatic == "metadata.catalog")
+                for (auto q_ptr : node_ptr->m_children)
                     if (q_ptr->m_programmatic == "child")
                         refreshed_child_ptr = q_ptr;
         LO6RS_TEST_CHECK(
@@ -104,15 +104,15 @@ int main() {
             child_node_ptr->m_details.back() == "resident" && loads == 1 && list.count(base) == 1);
         auto* classes_ptr = snapshot.root().m_children.at(0);
         const metadata::CNode* sample_ptr = nullptr;
-        for (auto p_ptr : classes_ptr->m_children)
-            if (p_ptr->m_programmatic == "Sample")
-                sample_ptr = p_ptr;
+        for (auto node_ptr : classes_ptr->m_children)
+            if (node_ptr->m_programmatic == "Sample")
+                sample_ptr = node_ptr;
         LO6RS_TEST_CHECK(sample_ptr);
         LO6RS_TEST_CHECK(sample_ptr->m_children.size() >= 2);
         const metadata::CNode* peer_ptr = nullptr;
-        for (auto p_ptr : sample_ptr->m_children)
-            if (p_ptr->m_programmatic == "peer")
-                peer_ptr = p_ptr;
+        for (auto node_ptr : sample_ptr->m_children)
+            if (node_ptr->m_programmatic == "peer")
+                peer_ptr = node_ptr;
         LO6RS_TEST_CHECK(peer_ptr && peer_ptr->m_children.size() == 1);
         LO6RS_TEST_CHECK(peer_ptr->m_children[0]->m_references.at(0) == sample_ptr);
         m.followPath("children", {0});

@@ -85,12 +85,12 @@ int main() {
         std::istringstream input(text);
         auto graph = read_graph_permissive<CBehavior>(input, format<CLegacyText>(), preserve);
         auto& world = dynamic_cast<CWorld&>(graph.root());
-        auto p_ptr = std::dynamic_pointer_cast<CUnknownBehavior>(world.m_pAlias);
-        LO6RS_TEST_CHECK(p_ptr && p_ptr->m_rank == 7 && p_ptr->score() == -1);
-        LO6RS_TEST_CHECK(world.m_behaviors[0] == p_ptr && world.m_behaviors[1] == p_ptr);
-        LO6RS_TEST_CHECK(p_ptr->genericProperties().size() == 1 &&
-                         p_ptr->genericProperties()[0].m_key == "Label");
-        LO6RS_TEST_CHECK(p_ptr->genericData()->m_unknownClassName == "Future Behavior");
+        auto behavior_ptr = std::dynamic_pointer_cast<CUnknownBehavior>(world.m_pAlias);
+        LO6RS_TEST_CHECK(behavior_ptr && behavior_ptr->m_rank == 7 && behavior_ptr->score() == -1);
+        LO6RS_TEST_CHECK(world.m_behaviors[0] == behavior_ptr && world.m_behaviors[1] == behavior_ptr);
+        LO6RS_TEST_CHECK(behavior_ptr->genericProperties().size() == 1 &&
+                         behavior_ptr->genericProperties()[0].m_key == "Label");
+        LO6RS_TEST_CHECK(behavior_ptr->genericData()->m_unknownClassName == "Future Behavior");
         std::stringstream round;
         write_graph(round, graph, format<CLegacyText>(), preserve);
         LO6RS_TEST_CHECK(round.str() == text);
@@ -127,10 +127,10 @@ int main() {
         write_graph(rr, rg, format<CLegacyText>(), preserve);
         LO6RS_TEST_CHECK(rr.str() == roottext);
         editor::CSession edit(nullptr, nullptr, &format<CLegacyText>());
-        edit.select(*p_ptr);
+        edit.select(*behavior_ptr);
         edit.eraseGeneric("Label");
-        LO6RS_TEST_CHECK(p_ptr->genericProperties().empty() &&
-                         p_ptr->genericData()->m_unknownClassName == "Future Behavior");
+        LO6RS_TEST_CHECK(behavior_ptr->genericProperties().empty() &&
+                         behavior_ptr->genericData()->m_unknownClassName == "Future Behavior");
         edit.addGenericText("New field", "[1; 7;]");
         std::stringstream changed;
         write_graph(changed, graph, format<CLegacyText>(), specific);
@@ -139,7 +139,7 @@ int main() {
         LO6RS_TEST_CHECK(changed_p_ptr->genericProperties().size() == 1 &&
                          changed_p_ptr->genericProperties()[0].m_key == "New field");
         LO6RS_TEST_CHECK(edit.undo() && edit.undo() &&
-                         p_ptr->genericProperties()[0].m_key == "Label");
+                         behavior_ptr->genericProperties()[0].m_key == "Label");
         // A missing specialization in an owning tree has no graph identities.
         const std::string tree_text = R"("World" {
     "Behaviors" = [

@@ -77,13 +77,13 @@ public:
         auto p = dynamic_cast<const CEnumeratedType*>(&r);
         return p && p->m_choices == m_choices && p->m_default == m_default;
     }
-    void validate(const void* p_ptr) const override {
-        (void)nameOf(*static_cast<const T*>(p_ptr));
+    void validate(const void* ptr) const override {
+        (void)nameOf(*static_cast<const T*>(ptr));
     }
-    void write(std::ostream& s, const void* p_ptr, const serialization::CFormat& f,
+    void write(std::ostream& s, const void* ptr, const serialization::CFormat& f,
                const serialization::CContext& c) const override {
         if (f.m_bHumanReadable || f.m_bNamedEnumerations) {
-            auto& n = nameOf(*static_cast<const T*>(p_ptr));
+            auto& n = nameOf(*static_cast<const T*>(ptr));
             if (f.m_type == typeid(serialization::CBinary) && c.m_pBinaryDocument)
                 c.m_pBinaryDocument->writeString(s, n.m_programmatic, c,
                                                  serialization::BinaryStringRole::ENUM_NAME);
@@ -92,12 +92,12 @@ public:
                     static_cast<serialization::ConfiguredFormats*>(nullptr), f, s,
                     f.m_bHumanReadable ? n.m_human : n.m_programmatic, c);
         } else
-            CNativeType<T>::write(s, p_ptr, f, c);
+            CNativeType<T>::write(s, ptr, f, c);
     }
-    void read(std::istream& s, void* p_ptr, const serialization::CFormat& f,
+    void read(std::istream& s, void* ptr, const serialization::CFormat& f,
               const serialization::CContext& c) const override {
         if (!f.m_bHumanReadable && !f.m_bNamedEnumerations) {
-            CNativeType<T>::read(s, p_ptr, f, c);
+            CNativeType<T>::read(s, ptr, f, c);
             return;
         }
         auto n =
@@ -107,7 +107,7 @@ public:
                       static_cast<serialization::ConfiguredFormats*>(nullptr), f, s, c);
         for (auto& [v, name] : m_choices)
             if (std::string_view(n) == (f.m_bHumanReadable ? name.m_human : name.m_programmatic)) {
-                *static_cast<T*>(p_ptr) = v;
+                *static_cast<T*>(ptr) = v;
                 return;
             }
         throw serialization::CError("unknown enum choice");

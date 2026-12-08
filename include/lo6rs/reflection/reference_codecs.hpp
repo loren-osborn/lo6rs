@@ -11,12 +11,12 @@ namespace detail {
 // A reference codec describes ownership; the traversal service decides whether
 // to emit a body, write an existing identity, or reject the relationship.
 template <class F, class T>
-void write_reference(std::ostream& s, T* p_ptr, ObjectEdgeKind kind, const CContext& c) {
+void write_reference(std::ostream& s, T* ptr, ObjectEdgeKind kind, const CContext& c) {
     if (c.m_writeObjectEdge) {
         auto id =
-            c.m_writeObjectEdge(s, {p_ptr, kind, &std::remove_const_t<T>::staticClassInfo}, c);
+            c.m_writeObjectEdge(s, {ptr, kind, &std::remove_const_t<T>::staticClassInfo}, c);
         if (id) {
-            if (p_ptr && id->empty())
+            if (ptr && id->empty())
                 throw CError("empty nonnull object identity");
             write_object_identity<F>(s, *id, c);
         }
@@ -24,16 +24,16 @@ void write_reference(std::ostream& s, T* p_ptr, ObjectEdgeKind kind, const CCont
     }
     // Direct-object operations can use explicitly bound external identities.
     std::string id;
-    if (p_ptr) {
-        auto i = c.m_objectIds.find(p_ptr);
+    if (ptr) {
+        auto i = c.m_objectIds.find(ptr);
         if (i != c.m_objectIds.end())
             id = i->second;
         else if (c.m_discoverObject)
-            id = c.m_discoverObject(*p_ptr);
+            id = c.m_discoverObject(*ptr);
         else
             throw CError("unregistered object reference");
     }
-    if (p_ptr && id.empty())
+    if (ptr && id.empty())
         throw CError("empty nonnull object identity");
     write_object_identity<F>(s, id, c);
 }

@@ -10,7 +10,7 @@ constinit std::atomic<std::uint64_t> g_liveBytes{0}, g_peakBytes{0};
 } // namespace
 namespace lo6rs::memory {
 void* allocate(std::size_t bytes, std::size_t alignment, std::source_location) {
-    auto* p_ptr = default_allocate(bytes, alignment); // failed requests are not counted
+    auto* ptr = default_allocate(bytes, alignment); // failed requests are not counted
     g_allocations.fetch_add(1, std::memory_order_relaxed);
     g_allocatedBytes.fetch_add(bytes, std::memory_order_relaxed);
     const auto live = g_liveBytes.fetch_add(bytes, std::memory_order_relaxed) + bytes;
@@ -18,15 +18,15 @@ void* allocate(std::size_t bytes, std::size_t alignment, std::source_location) {
     while (peak < live &&
            !g_peakBytes.compare_exchange_weak(peak, live, std::memory_order_relaxed)) {
     }
-    return p_ptr;
+    return ptr;
 }
-void deallocate(void* p_ptr, std::size_t bytes, std::size_t alignment) noexcept {
-    if (!p_ptr)
+void deallocate(void* ptr, std::size_t bytes, std::size_t alignment) noexcept {
+    if (!ptr)
         return;
     g_deallocations.fetch_add(1, std::memory_order_relaxed);
     g_freedBytes.fetch_add(bytes, std::memory_order_relaxed);
     g_liveBytes.fetch_sub(bytes, std::memory_order_relaxed);
-    default_deallocate(p_ptr, bytes, alignment);
+    default_deallocate(ptr, bytes, alignment);
 }
 } // namespace lo6rs::memory
 namespace alife::allocation_profile {

@@ -239,10 +239,10 @@ class CClassDictionary {
         return i->second;
     }
     const CClassInfo& knownClass(std::string_view name, const CContext& c) const {
-        auto p_ptr = detail::graph_class(name, format<CBinary>(), c);
-        if (!p_ptr)
+        auto ptr = detail::graph_class(name, format<CBinary>(), c);
+        if (!ptr)
             throw CError("unknown binary class: " + std::string(name));
-        return *p_ptr;
+        return *ptr;
     }
     void flattenImpl(std::size_t id, memory::Vector<const CBinaryPropertyLayout*>& fields,
                      memory::UnorderedSet<std::string_view>& names, const CContext& c,
@@ -358,27 +358,27 @@ public:
         RecoveryPlan recovery_plan;
         const bool typed_recovery_bool =
             recovery_ptr && (writing_recovery_bool || c.acceptsDiscoveredFields());
-        for (auto p_ptr : stored) {
+        for (auto ptr : stored) {
             auto i = std::find_if(native.begin(), native.end(),
-                                  [&](auto& field) { return field.m_name == p_ptr->m_name; });
+                                  [&](auto& field) { return field.m_name == ptr->m_name; });
             if (i == native.end()) {
                 if (m_configuration.m_evolution != BinarySchemaEvolution::COMPATIBLE ||
                     m_framing.skipping() != StreamFieldSkipping::SUPPORTED ||
                     (c.unknownFields() != UnknownFieldPolicy::IGNORE && !writing_recovery_bool &&
                      !(recovery_ptr && c.unknownFields() == UnknownFieldPolicy::PRESERVE)))
-                    throw CError("unrecognized binary property: " + p_ptr->m_name);
+                    throw CError("unrecognized binary property: " + ptr->m_name);
                 if (recovery_ptr && recovery_ptr->m_kind == RecoveryDocumentKind::DIRECT_OBJECT &&
-                    !direct_opaque_shape(p_ptr->m_type, c.m_maxDepth))
+                    !direct_opaque_shape(ptr->m_type, c.m_maxDepth))
                     throw CError("opaque direct-object field may depend on external identities: " +
-                                 p_ptr->m_name);
+                                 ptr->m_name);
                 if (typed_recovery_bool)
-                    if (auto type_ptr = scalar_descriptor(p_ptr->m_type))
-                        recovery_plan.emplace(p_ptr->m_name,
+                    if (auto type_ptr = scalar_descriptor(ptr->m_type))
+                        recovery_plan.emplace(ptr->m_name,
                                               CBinaryRecoveredField{{std::move(type_ptr)}, true});
             } else {
                 auto& type = i->m_pAdapter ? *i->m_pAdapter->m_pType : i->m_pProperty->type();
                 const auto native_layout = describe(type, m_configuration, c, c.m_maxDepth);
-                const bool different_bool = p_ptr->m_type != native_layout;
+                const bool different_bool = ptr->m_type != native_layout;
                 CBinaryRecoveredField recovery{{}, different_bool};
                 if (typed_recovery_bool && i->m_pProperty && !i->m_pAdapter) {
                     // A compound value is not inferred from the schema alone.
@@ -391,12 +391,12 @@ public:
                         if (!detail::value_candidate(*type_ptr, c.m_maxDepth))
                             throw CError(
                                 "property override candidate depth or value contract exceeded");
-                        if (direct_opaque_shape(p_ptr->m_type, c.m_maxDepth) &&
-                            describe(*type_ptr, m_configuration, c, c.m_maxDepth) == p_ptr->m_type)
+                        if (direct_opaque_shape(ptr->m_type, c.m_maxDepth) &&
+                            describe(*type_ptr, m_configuration, c, c.m_maxDepth) == ptr->m_type)
                             recovery.m_types.push_back(type_ptr);
                     }
                     if (scalar_descriptor(native_layout))
-                        if (auto source_ptr = scalar_descriptor(p_ptr->m_type))
+                        if (auto source_ptr = scalar_descriptor(ptr->m_type))
                             if (std::none_of(recovery.m_types.begin(), recovery.m_types.end(),
                                              [&](const auto& prior_ptr) {
                                                  return prior_ptr->equals(*source_ptr);
@@ -404,11 +404,11 @@ public:
                                 recovery.m_types.push_back(std::move(source_ptr));
                 }
                 if (different_bool && recovery.m_types.empty())
-                    throw CError("incompatible binary property type: " + p_ptr->m_name);
+                    throw CError("incompatible binary property type: " + ptr->m_name);
                 if (!recovery.m_types.empty())
-                    recovery_plan.emplace(p_ptr->m_name, std::move(recovery));
+                    recovery_plan.emplace(ptr->m_name, std::move(recovery));
             }
-            order.push_back(p_ptr->m_name);
+            order.push_back(ptr->m_name);
         }
         if (m_configuration.m_evolution == BinarySchemaEvolution::EXACT &&
             (native.size() != order.size() ||

@@ -82,22 +82,22 @@ public:
         auto p = dynamic_cast<const CListItemType*>(&rhs);
         return p && p->m_pAccessor == m_pAccessor && p->m_bNullable == m_bNullable;
     }
-    void validate(const void* p_ptr) const override {
-        auto index = *static_cast<const Index*>(p_ptr);
+    void validate(const void* ptr) const override {
+        auto index = *static_cast<const Index*>(ptr);
         if (index.isNull() && m_bNullable)
             return;
         if (!listFor(index).validId(index.value()))
             throw std::out_of_range("invalid list reference");
     }
-    const void* capDereference(const void* p_ptr) const {
-        validate(p_ptr);
-        auto index = *static_cast<const Index*>(p_ptr);
+    const void* capDereference(const void* ptr) const {
+        validate(ptr);
+        auto index = *static_cast<const Index*>(ptr);
         return index.isNull() ? nullptr : listFor(index).itemAddress(index.value());
     }
-    void write(std::ostream& s, const void* p_ptr, const serialization::CFormat& f,
+    void write(std::ostream& s, const void* ptr, const serialization::CFormat& f,
                const serialization::CContext& c) const override {
-        validate(p_ptr);
-        auto index = *static_cast<const Index*>(p_ptr);
+        validate(ptr);
+        auto index = *static_cast<const Index*>(ptr);
         if (c.m_pAssetContext && !index.isNull() && &listFor(index) != capTargetList(c))
             throw serialization::CError(
                 "named list reference belongs to a different asset catalog");
@@ -113,7 +113,7 @@ public:
             serialization::write_dispatch(static_cast<serialization::ConfiguredFormats*>(nullptr),
                                           f, s, name, c);
     }
-    void read(std::istream& s, void* p_ptr, const serialization::CFormat& f,
+    void read(std::istream& s, void* ptr, const serialization::CFormat& f,
               const serialization::CContext& c) const override {
         auto owner_ptr = c.catalog<List>();
         const auto& list = owner_ptr ? *owner_ptr : m_pAccessor();
@@ -124,7 +124,7 @@ public:
         auto index = makeIndex(name.empty() ? -1 : list.findId(name, f.m_bHumanReadable),
                                std::move(owner_ptr));
         validate(&index);
-        *static_cast<Index*>(p_ptr) = index;
+        *static_cast<Index*>(ptr) = index;
     }
 };
 template <class T, class Tag>

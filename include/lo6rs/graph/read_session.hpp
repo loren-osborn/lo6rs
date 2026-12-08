@@ -104,8 +104,8 @@ class CGraphReadSession {
     void install(std::size_t i, std::shared_ptr<CObject> object_ptr) {
         m_result.m_nodes[i] = std::move(object_ptr);
         auto& node = m_result.at(i);
-        for (auto p_ptr : node.classInfo().properties())
-            m_initial.push_back({&node, ::lo6rs::detail::CPropertySnapshot::capture(*p_ptr, node)});
+        for (auto property_ptr : node.classInfo().properties())
+            m_initial.push_back({&node, ::lo6rs::detail::CPropertySnapshot::capture(*property_ptr, node)});
         m_context.bind(m_result.m_identities[i], node);
     }
     void constructKnown(const memory::Vector<const CClassInfo*>& classes) {

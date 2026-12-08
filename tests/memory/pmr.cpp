@@ -63,8 +63,8 @@ template <> struct CCodec<std::string, CSpecializedString> {
 };
 } // namespace lo6rs::serialization
 struct CLimitedString : CNativeType<std::pmr::string> {
-    void validate(const void* p_ptr) const override {
-        if (static_cast<const std::pmr::string*>(p_ptr)->size() > 20)
+    void validate(const void* ptr) const override {
+        if (static_cast<const std::pmr::string*>(ptr)->size() > 20)
             throw std::out_of_range("string too long");
     }
 };
@@ -101,40 +101,40 @@ static std::string sample() {
     return s;
 }
 template <class F> void codec_case(std::string_view test) {
-    auto s = sample();
+    auto sample_str = sample();
     std::stringstream ordinary, managed, pmr;
-    auto text = memory::String(s);
-    auto p = std::pmr::string(s, memory::resource());
-    CCodec<std::string, F>::write(ordinary, s, {});
-    CCodec<memory::String, F>::write(managed, text, {});
-    CCodec<std::pmr::string, F>::write(pmr, p, {});
+    auto managed_str = memory::String(sample_str);
+    auto pmr_str = std::pmr::string(sample_str, memory::resource());
+    CCodec<std::string, F>::write(ordinary, sample_str, {});
+    CCodec<memory::String, F>::write(managed, managed_str, {});
+    CCodec<std::pmr::string, F>::write(pmr, pmr_str, {});
     LO6RS_TEST_CHECK(ordinary.str() == managed.str() && managed.str() == pmr.str());
     if (test == "roundtrip") {
         CDefaultGuard guard;
-        auto a = CCodec<memory::String, F>::read(managed, {});
-        auto b = CCodec<std::pmr::string, F>::read(pmr, {});
-        LO6RS_TEST_CHECK(std::string_view(a) == s && std::string_view(b) == s &&
-                         probe::owns(a.data()) && probe::owns(b.data()));
-        LO6RS_TEST_CHECK(b.get_allocator().resource() == memory::resource());
+        auto managed_result = CCodec<memory::String, F>::read(managed, {});
+        auto pmr_result = CCodec<std::pmr::string, F>::read(pmr, {});
+        LO6RS_TEST_CHECK(std::string_view(managed_result) == sample_str && std::string_view(pmr_result) == sample_str &&
+                         probe::owns(managed_result.data()) && probe::owns(pmr_result.data()));
+        LO6RS_TEST_CHECK(pmr_result.get_allocator().resource() == memory::resource());
     } else if (test == "limit") {
         CContext c;
-        c.m_maxString = s.size() - 1;
-        bool a_bool = false, b_bool = false;
+        c.m_maxString = sample_str.size() - 1;
+        bool managed_rejected = false, pmr_rejected = false;
         try {
             (void)CCodec<memory::String, F>::read(managed, c);
         } catch (const CError&) {
-            a_bool = true;
+            managed_rejected = true;
         }
         try {
             (void)CCodec<std::pmr::string, F>::read(pmr, c);
         } catch (const CError&) {
-            b_bool = true;
+            pmr_rejected = true;
         }
-        LO6RS_TEST_CHECK(a_bool && b_bool);
+        LO6RS_TEST_CHECK(managed_rejected && pmr_rejected);
     } else if (test == "truncated") {
-        auto data = pmr.str();
-        data.pop_back();
-        std::stringstream input(data);
+        auto encoded_str = pmr.str();
+        encoded_str.pop_back();
+        std::stringstream input(encoded_str);
         auto before = probe::outstanding();
         bool rejected_bool = false;
         try {
@@ -146,13 +146,13 @@ template <class F> void codec_case(std::string_view test) {
     } else if (test == "failure") {
         auto before = probe::outstanding();
         probe::fail();
-        bool a_bool = false;
+        bool managed_rejected = false;
         try {
             (void)CCodec<std::pmr::string, F>::read(pmr, {});
         } catch (const std::bad_alloc&) {
-            a_bool = true;
+            managed_rejected = true;
         }
-        LO6RS_TEST_CHECK(a_bool && probe::outstanding() == before);
+        LO6RS_TEST_CHECK(managed_rejected && probe::outstanding() == before);
     } else
         throw std::runtime_error("unknown format test");
 }
@@ -183,9 +183,9 @@ int main(int argc, char** argv_ptr) {
         } else if (test == "zero") {
             auto before = probe::outstanding();
             auto* r_ptr = memory::resource();
-            auto p_ptr = r_ptr->allocate(0, 128);
-            LO6RS_TEST_CHECK(p_ptr && reinterpret_cast<std::uintptr_t>(p_ptr) % 128 == 0);
-            r_ptr->deallocate(p_ptr, 0, 128);
+            auto ptr = r_ptr->allocate(0, 128);
+            LO6RS_TEST_CHECK(ptr && reinterpret_cast<std::uintptr_t>(ptr) % 128 == 0);
+            r_ptr->deallocate(ptr, 0, 128);
             LO6RS_TEST_CHECK(probe::outstanding() == before);
         } else if (test == "nested") {
             auto before = probe::outstanding();
@@ -379,9 +379,9 @@ int main(int argc, char** argv_ptr) {
             }
         } else if (test == "location") {
             auto* r_ptr = memory::resource();
-            auto p_ptr = r_ptr->allocate(64, alignof(int));
+            auto ptr = r_ptr->allocate(64, alignof(int));
             LO6RS_TEST_CHECK(probe::line() > 0 && std::string_view(probe::file()).size() > 0);
-            r_ptr->deallocate(p_ptr, 64, alignof(int));
+            r_ptr->deallocate(ptr, 64, alignof(int));
         } else if (test == "custom_format")
             codec_case<CAlternateString>("roundtrip");
         else if (test == "custom_specialization")

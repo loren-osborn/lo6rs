@@ -342,10 +342,10 @@ int main(int argc, char** argv_ptr) try {
         throw std::invalid_argument("optional corpus directory only");
     std::size_t accepted = 0, rejected = 0;
     auto check = [&](const std::string& bytes, std::string* failure_ptr = nullptr) {
-        bool ok_bool = exercise(reinterpret_cast<const std::uint8_t*>(bytes.data()), bytes.size(),
+        bool ok = exercise(reinterpret_cast<const std::uint8_t*>(bytes.data()), bytes.size(),
                                 failure_ptr);
-        (ok_bool ? accepted : rejected)++;
-        return ok_bool;
+        (ok ? accepted : rejected)++;
+        return ok;
     };
     std::uint32_t rng = 0x12345678u;
     auto next = [&] {

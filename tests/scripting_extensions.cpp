@@ -33,8 +33,8 @@ template <class F> struct CCodec<CPoint, F> {
 };
 } // namespace lo6rs::serialization
 struct CPointType : CNativeType<CPoint> {
-    void validate(const void* p_ptr) const override {
-        const auto& v = *static_cast<const CPoint*>(p_ptr);
+    void validate(const void* ptr) const override {
+        const auto& v = *static_cast<const CPoint*>(ptr);
         if (v.m_x < 0 || v.m_x > 10 || v.m_y < 0 || v.m_y > 10)
             throw std::out_of_range("point bounds");
     }

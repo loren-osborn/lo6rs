@@ -66,9 +66,9 @@ inline CObject& CSession::duplicate(std::string id) {
                                          recovered_ptr->m_pUnknownBase
                                      ? ::lo6rs::detail::make_unknown(*recovered_ptr->m_pUnknownBase)
                                      : source.classInfo().create());
-    for (auto p_ptr : source.classInfo().properties()) {
-        auto v = p_ptr->type().copyValue(p_ptr->address(source));
-        p_ptr->assign(*obj_ptr, v);
+    for (auto property_ptr : source.classInfo().properties()) {
+        auto v = property_ptr->type().copyValue(property_ptr->address(source));
+        property_ptr->assign(*obj_ptr, v);
     }
     if (auto data_ptr = source.genericData())
         obj_ptr->replaceGenericData(std::make_unique<serialization::CGenericData>(*data_ptr));

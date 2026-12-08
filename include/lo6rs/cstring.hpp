@@ -54,28 +54,28 @@ public:
         return m_bNullable;
     }
     bool equals(const CType& other) const noexcept override {
-        auto p_ptr = dynamic_cast<const CStringType*>(&other);
-        return p_ptr && p_ptr->m_maxBytes == m_maxBytes && p_ptr->m_bNullable == m_bNullable;
+        auto ptr = dynamic_cast<const CStringType*>(&other);
+        return ptr && ptr->m_maxBytes == m_maxBytes && ptr->m_bNullable == m_bNullable;
     }
     memory::any defaultValue() const override {
         return m_bNullable ? CString{} : CString("");
     }
-    void validate(const void* p_ptr) const override {
-        auto& value = static_cast<const CString*>(p_ptr)->value();
+    void validate(const void* ptr) const override {
+        auto& value = static_cast<const CString*>(ptr)->value();
         if (!value && !m_bNullable)
             throw std::invalid_argument("null C string not allowed");
         if (value && value->size() > m_maxBytes)
             throw std::length_error("C string byte limit exceeded");
     }
-    void restoreValue(void* p_ptr, const memory::any& a) const override {
+    void restoreValue(void* ptr, const memory::any& a) const override {
         auto next = memory::any_cast<const CString&>(a);
-        *static_cast<CString*>(p_ptr) = std::move(next);
+        *static_cast<CString*>(ptr) = std::move(next);
     }
-    void read(std::istream& s, void* p_ptr, const serialization::CFormat& f,
+    void read(std::istream& s, void* ptr, const serialization::CFormat& f,
               const serialization::CContext& c) const override {
         auto limited = c;
         limited.m_maxString = std::min(c.m_maxString, m_maxBytes);
-        CNativeType<CString>::read(s, p_ptr, f, limited);
+        CNativeType<CString>::read(s, ptr, f, limited);
     }
 };
 inline TypedType<CString> cstring_type(std::size_t max_bytes, bool nullable_bool = true) {

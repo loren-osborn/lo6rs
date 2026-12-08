@@ -89,10 +89,10 @@ protected:
         }
         return traits_type::not_eof(ch);
     }
-    std::streamsize xsputn(const char* p_ptr, std::streamsize n) override {
+    std::streamsize xsputn(const char* data_ptr, std::streamsize n) override {
         if (n < 0 || static_cast<std::size_t>(n) > m_limit - m_bytes.size())
             throw CError("encoded evidence byte limit exceeded");
-        m_bytes.append(p_ptr, static_cast<std::size_t>(n));
+        m_bytes.append(data_ptr, static_cast<std::size_t>(n));
         return n;
     }
 

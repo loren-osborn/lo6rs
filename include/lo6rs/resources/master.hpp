@@ -34,11 +34,11 @@ template <class... Tags> consteval auto sort_tags(CDependencies<Tags...> all) {
         for (; i < TAG_COUNT; ++i) {
             if (done[i])
                 continue;
-            bool ready_bool = true;
+            bool ready = true;
             for (std::size_t j = 0; j < TAG_COUNT; ++j)
                 if (edges[i][j] && !done[j])
-                    ready_bool = false;
-            if (ready_bool)
+                    ready = false;
+            if (ready)
                 break;
         }
         if (i == TAG_COUNT)

@@ -3986,3 +3986,32 @@ configuration, including their independent header probes. The compiler-log
 warning check and public naming check passed. This is not an all-SDK, Release,
 coverage or full external CI result; compare the incoming logs before asserting
 that every reported failure is fixed.
+
+### GCC log confirmation and discretionary naming cleanup (December 8)
+
+The supplied `logs_129995287885.zip` is for owner checkpoint `3e2b4de`.
+The GCC Debug/Release all-SDK and coverage jobs all fail at the same event
+fixture ownership-transfer reference, repaired by `07d14d36`; the preceding
+long-double ABI diagnostic is a note. Both MSVC jobs, both Apple Clang jobs,
+Linux Clang Release and Linux ASan/UBSan report passing tests in those logs.
+The repaired GCC Debug event executable passed again locally. No claim of
+external qualification for the repair or later commits.
+
+The owner-approved naming rule is now semantic, not length-based. The
+shared policy, advisory clang-tidy configuration and compiler-derived audit
+allow optional pointer, Boolean and string designations; `_cstr` is reserved
+for real NUL-terminated strings and cannot be inferred mechanically. The
+five-character search is only a review heuristic. All 27 naming/style tests
+passed (including libclang). The first source tranche removes 518 `p_ptr`
+tokens, removes `ptr_ptr` and several redundant Boolean markers, and clarifies
+string representations in the PMR codec comparison and diagnostic messages.
+It changes 70 C++ source/header files without changing reflected member names,
+registered names, literal values or external SDK names. No all-candidate
+semantic review is implied: 60 `p_ptr` tokens in six macro/optional-SDK files
+and many other short names remain. Strict Clang syntax checks passed on 29
+changed translation units, including ALife and the fuzz fixture. Rebuilt
+Clang numeric, types, schema and event suites plus ILCPL type-name/overload
+suites (ordinary and no-runtime) passed 8/8 on the initial tranche; on the
+final tranche types/events and 34 PMR cases passed 36/36 (0.10 s). Fresh
+pinned formatting/Doxygen and full cross-platform/SDK qualification remain
+outstanding. These results do not replace external CI.

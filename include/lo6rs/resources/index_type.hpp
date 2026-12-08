@@ -9,9 +9,9 @@ namespace lo6rs::resources {
 template <class Ref>
 class CResourceIndexType final : public CCapabilityType<CResourceIndexType<Ref>, CNativeType<Ref>> {
 public:
-    void capVisitResourceReferences(const void* p_ptr,
+    void capVisitResourceReferences(const void* ptr,
                                     const ResourceReferenceVisitor& visit) const {
-        auto& r = *static_cast<const Ref*>(p_ptr);
+        auto& r = *static_cast<const Ref*>(ptr);
         if (r)
             visit(r.catalog(), r.index());
     }
@@ -35,8 +35,8 @@ public:
     memory::any capListValueLike(std::int32_t id, const memory::any& a) const {
         return memory::any_cast<const Ref&>(a).withIndex(id);
     }
-    void validate(const void* p_ptr) const override {
-        const auto& ref = *static_cast<const Ref*>(p_ptr);
+    void validate(const void* ptr) const override {
+        const auto& ref = *static_cast<const Ref*>(ptr);
         auto i = ref.index();
         if (i == NULL_RESOURCE_INDEX && Ref::NULLABLE)
             return;
@@ -51,24 +51,24 @@ public:
     memory::any capListValue(std::int32_t i) const {
         return Ref(i);
     }
-    const void* capDereference(const void* p_ptr) const {
-        auto& r = *static_cast<const Ref*>(p_ptr);
+    const void* capDereference(const void* ptr) const {
+        auto& r = *static_cast<const Ref*>(ptr);
         validate(&r);
         return r ? &r.get() : nullptr;
     }
     // Nested collection values have no owning-property callback. Scalar native
     // members still require LO6RS_RESOURCE_PROPERTY's owner-aware setter.
-    void restoreValue(void* p_ptr, const memory::any& a) const override {
+    void restoreValue(void* ptr, const memory::any& a) const override {
         auto& value = memory::any_cast<const Ref&>(a);
-        require_resource_change(static_cast<Ref*>(p_ptr)->trySet(value, [](auto&, auto, auto) {}));
+        require_resource_change(static_cast<Ref*>(ptr)->trySet(value, [](auto&, auto, auto) {}));
     }
-    void assignValue(void* p_ptr, const memory::any& a) const override {
+    void assignValue(void* ptr, const memory::any& a) const override {
         validate(&memory::any_cast<const Ref&>(a));
-        restoreValue(p_ptr, a);
+        restoreValue(ptr, a);
     }
-    void read(std::istream& s, void* p_ptr, const serialization::CFormat& f,
+    void read(std::istream& s, void* ptr, const serialization::CFormat& f,
               const serialization::CContext& c) const override {
-        assignValue(p_ptr, readDefault(s, f, c));
+        assignValue(ptr, readDefault(s, f, c));
     }
     memory::any readDefault(std::istream& s, const serialization::CFormat& f,
                             const serialization::CContext& c) const override {

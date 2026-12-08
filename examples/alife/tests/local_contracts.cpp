@@ -7,11 +7,11 @@
 namespace alife {
 void test_allocation_profile() {
     const auto before = allocation_profile::snapshot();
-    auto* p_ptr = memory::allocate(128, 64);
+    auto* ptr = memory::allocate(128, 64);
     auto* zero_ptr = memory::allocate(0, alignof(int));
     const auto during = allocation_profile::snapshot();
     memory::deallocate(zero_ptr, 0, alignof(int));
-    memory::deallocate(p_ptr, 128, 64);
+    memory::deallocate(ptr, 128, 64);
     const auto after = allocation_profile::snapshot();
     require(during.m_allocations == before.m_allocations + 2 &&
                 during.m_liveBytes == before.m_liveBytes + 128,
@@ -124,9 +124,9 @@ void test_local_contracts() {
     {
         auto& catalog = living_types();
         auto temporary = catalog.appendNamed("Temporary", [] {
-            auto p_ptr = std::make_unique<CLivingType>();
-            p_ptr->m_metabolism = 3;
-            return p_ptr;
+            auto ptr = std::make_unique<CLivingType>();
+            ptr->m_metabolism = 3;
+            return ptr;
         });
         {
             CCreature creature;
@@ -153,9 +153,9 @@ void test_local_contracts() {
         catalog.erase(replacement);
         const auto extent = catalog.extent();
         auto reinstated = catalog.appendNamed("Temporary", [] {
-            auto p_ptr = std::make_unique<CLivingType>();
-            p_ptr->m_metabolism = 7;
-            return p_ptr;
+            auto ptr = std::make_unique<CLivingType>();
+            ptr->m_metabolism = 7;
+            return ptr;
         });
         require(reinstated == temporary && catalog.extent() == extent &&
                     !catalog.resident(reinstated) && catalog.count(reinstated) == 0,

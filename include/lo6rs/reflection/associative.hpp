@@ -45,19 +45,19 @@ public:
         return map_ptr && m_pKey->equals(*map_ptr->m_pKey) &&
                m_pMapped->equals(*map_ptr->m_pMapped);
     }
-    void validate(const void* p_ptr) const override {
-        for (const auto& [key, value] : *static_cast<const M*>(p_ptr)) {
+    void validate(const void* ptr) const override {
+        for (const auto& [key, value] : *static_cast<const M*>(ptr)) {
             m_pKey->validate(&key);
             m_pMapped->validate(&value);
         }
     }
-    void capVisitResourceReferences(const void* p_ptr,
+    void capVisitResourceReferences(const void* ptr,
                                     const ResourceReferenceVisitor& visit) const {
-        for (const auto& [key, value] : *static_cast<const M*>(p_ptr))
+        for (const auto& [key, value] : *static_cast<const M*>(ptr))
             m_pMapped->visitResourceReferences(&value, visit);
     }
-    void capVisitMappedValues(void* p_ptr, const std::function<void(void*)>& visit) const {
-        for (auto& [key, value] : *static_cast<M*>(p_ptr))
+    void capVisitMappedValues(void* ptr, const std::function<void(void*)>& visit) const {
+        for (auto& [key, value] : *static_cast<M*>(ptr))
             visit(&value);
     }
     AssociativeEntries capEntries(const memory::any& value) const {
@@ -117,22 +117,22 @@ public:
         validate(&result);
         return memory::any(std::move(result));
     }
-    void restoreValue(void* p_ptr, const memory::any& value) const override {
-        auto& target = *static_cast<M*>(p_ptr);
+    void restoreValue(void* ptr, const memory::any& value) const override {
+        auto& target = *static_cast<M*>(ptr);
         M next(memory::any_cast<const M&>(value), target.get_allocator());
         target.swap(next);
     }
-    void write(std::ostream& s, const void* p_ptr, const serialization::CFormat& f,
+    void write(std::ostream& s, const void* ptr, const serialization::CFormat& f,
                const serialization::CContext& c) const override {
-        validate(p_ptr);
+        validate(ptr);
         serialization::detail::write_associative(
-            s, *static_cast<const M*>(p_ptr), f, c,
+            s, *static_cast<const M*>(ptr), f, c,
             [&](const K& key, const auto& child) { m_pKey->write(s, &key, f, child); },
             [&](const V& value, const auto& child) { m_pMapped->write(s, &value, f, child); });
     }
-    void read(std::istream& s, void* p_ptr, const serialization::CFormat& f,
+    void read(std::istream& s, void* ptr, const serialization::CFormat& f,
               const serialization::CContext& c) const override {
-        auto& target = *static_cast<M*>(p_ptr);
+        auto& target = *static_cast<M*>(ptr);
         M next(target.get_allocator());
         serialization::detail::read_associative(
             s, f, c,

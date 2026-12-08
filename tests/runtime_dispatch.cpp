@@ -292,15 +292,15 @@ static int run() {
                                    integer_type<int>());
         });
         metadata::CSnapshot snapshot;
-        bool found_bool = false;
+        bool found = false;
         for (const auto* cls_ptr : snapshot.root().m_children.at(0)->m_children)
             if (cls_ptr->m_programmatic == "Behavior")
                 for (const auto* method_ptr : cls_ptr->m_children)
                     if (method_ptr->m_programmatic == "score")
-                        found_bool =
+                        found =
                             std::find(method_ptr->m_details.begin(), method_ptr->m_details.end(),
                                       "runtime override: required") != method_ptr->m_details.end();
-        LO6RS_TEST_CHECK(found_bool);
+        LO6RS_TEST_CHECK(found);
         std::cerr << "runtime dispatch: assertions complete; destroying local values\n";
         return 0;
     } catch (const std::exception& e) {

@@ -91,11 +91,11 @@ int main() {
         std::istringstream in(bytes);
         auto graph = read_graph(in, format<CLegacyText>(), c);
         auto& out = dynamic_cast<CWorld&>(graph.root());
-        auto p_ptr = std::dynamic_pointer_cast<CUnknownBehavior>(out.m_pBroad);
-        LO6RS_TEST_CHECK(p_ptr && p_ptr->m_rank == 7 && p_ptr->genericProperties().size() == 1);
-        LO6RS_TEST_CHECK(*out.m_narrow[0] == p_ptr && *out.m_narrow[1] == p_ptr);
+        auto behavior_ptr = std::dynamic_pointer_cast<CUnknownBehavior>(out.m_pBroad);
+        LO6RS_TEST_CHECK(behavior_ptr && behavior_ptr->m_rank == 7 && behavior_ptr->genericProperties().size() == 1);
+        LO6RS_TEST_CHECK(*out.m_narrow[0] == behavior_ptr && *out.m_narrow[1] == behavior_ptr);
         auto p2_ptr = std::dynamic_pointer_cast<CUnknownBehavior>(out.m_pSecond);
-        LO6RS_TEST_CHECK(p2_ptr && p2_ptr->m_rank == 9 && p_ptr->m_pPeer.lock() == p2_ptr);
+        LO6RS_TEST_CHECK(p2_ptr && p2_ptr->m_rank == 9 && behavior_ptr->m_pPeer.lock() == p2_ptr);
         std::stringstream again;
         write_graph(again, graph, format<CLegacyText>(), c);
         LO6RS_TEST_CHECK(again.str() == bytes);

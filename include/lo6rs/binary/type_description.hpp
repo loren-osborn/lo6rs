@@ -21,13 +21,13 @@ inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f,
     if (f.m_describeType)
         if (auto custom = f.m_describeType(t))
             return std::move(*custom);
-    auto nested = [&](const CType* p_ptr) {
-        if (!p_ptr)
+    auto nested = [&](const CType* type_ptr) {
+        if (!type_ptr)
             throw CError("incomplete binary type descriptor");
-        return describe(*p_ptr, f, c, depth - 1);
+        return describe(*type_ptr, f, c, depth - 1);
     };
-    auto child = [&](std::string tag, const CType* p_ptr) {
-        return CBinaryTypeLayout{std::move(tag), {}, {nested(p_ptr)}};
+    auto child = [&](std::string tag, const CType* type_ptr) {
+        return CBinaryTypeLayout{std::move(tag), {}, {nested(type_ptr)}};
     };
     auto n = t.nativeType();
     switch (t.kind()) {

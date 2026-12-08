@@ -62,15 +62,15 @@ template <class T>
  */
 class CObjectType final : public CCapabilityType<CObjectType<T>, CNativeType<T>> {
 public:
-    void capVisitResourceReferences(const void* p_ptr,
+    void capVisitResourceReferences(const void* ptr,
                                     const ResourceReferenceVisitor& visit) const {
-        visit_owned_resource_references(*static_cast<const T*>(p_ptr), visit);
+        visit_owned_resource_references(*static_cast<const T*>(ptr), visit);
     }
     TypeKind kind() const noexcept override {
         return TypeKind::OBJECT;
     }
-    const CObject* capObjectTarget(const void* p_ptr) const {
-        return static_cast<const T*>(p_ptr);
+    const CObject* capObjectTarget(const void* ptr) const {
+        return static_cast<const T*>(ptr);
     }
     bool capCanFollowUnboundObject() const noexcept {
         return true;
@@ -79,8 +79,8 @@ public:
         return &T::staticClassInfo;
     }
 
-    void validate(const void* p_ptr) const override {
-        auto& object = *static_cast<const T*>(p_ptr);
+    void validate(const void* ptr) const override {
+        auto& object = *static_cast<const T*>(ptr);
         if (typeid(object) != typeid(T))
             throw std::invalid_argument("inline object must have exact type");
         for (auto prop : object.classInfo().properties())

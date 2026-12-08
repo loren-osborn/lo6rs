@@ -165,8 +165,8 @@ public:
         }
         return true;
     }
-    void validate(const void* p_ptr) const override {
-        auto value = static_cast<std::uint64_t>(*static_cast<const U*>(p_ptr));
+    void validate(const void* ptr) const override {
+        auto value = static_cast<std::uint64_t>(*static_cast<const U*>(ptr));
         if (value & ~m_used)
             throw std::out_of_range("nonzero reserved bitfield bits");
         for (auto& f : m_fields)
@@ -186,14 +186,14 @@ public:
         validate(&v);
         return v;
     }
-    void write(std::ostream& s, const void* p_ptr, const serialization::CFormat& f,
+    void write(std::ostream& s, const void* ptr, const serialization::CFormat& f,
                const serialization::CContext& c) const override {
         if (!semanticEncoding(f)) {
-            CNativeType<U>::write(s, p_ptr, f, c);
+            CNativeType<U>::write(s, ptr, f, c);
             return;
         }
-        validate(p_ptr);
-        auto value = static_cast<std::uint64_t>(*static_cast<const U*>(p_ptr));
+        validate(ptr);
+        auto value = static_cast<std::uint64_t>(*static_cast<const U*>(ptr));
         auto child = c.nested();
         if (m_fields.size() > c.m_maxCollection)
             throw serialization::CError("bitfield field limit exceeded");
@@ -206,10 +206,10 @@ public:
         }
         f.m_pEndWrite(s);
     }
-    void read(std::istream& s, void* p_ptr, const serialization::CFormat& f,
+    void read(std::istream& s, void* ptr, const serialization::CFormat& f,
               const serialization::CContext& c) const override {
         if (!semanticEncoding(f)) {
-            CNativeType<U>::read(s, p_ptr, f, c);
+            CNativeType<U>::read(s, ptr, f, c);
             return;
         }
         auto child = c.nested();
@@ -241,7 +241,7 @@ public:
             }
         f.m_pEndRead(s);
         validate(&next);
-        *static_cast<U*>(p_ptr) = next;
+        *static_cast<U*>(ptr) = next;
     }
 };
 

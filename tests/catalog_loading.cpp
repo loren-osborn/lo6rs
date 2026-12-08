@@ -44,23 +44,23 @@ int main() {
         bool fail_bool = true;
         l.append({"a", "A"}, [&] {
             ++allocations;
-            auto p_ptr = std::make_unique<CPayload>();
-            p_ptr->m_refs.emplace_back(1);
+            auto payload_ptr = std::make_unique<CPayload>();
+            payload_ptr->m_refs.emplace_back(1);
             LO6RS_TEST_CHECK(l.get(1).m_value == 20);
             LO6RS_TEST_CHECK(l.resident(1));
             if (fail_bool)
                 throw std::runtime_error("failed A");
-            p_ptr->m_value = 10;
-            return p_ptr;
+            payload_ptr->m_value = 10;
+            return payload_ptr;
         });
         l.append({"b", "B"}, [&] {
             ++allocations;
-            auto p_ptr = std::make_unique<CPayload>();
-            p_ptr->m_value = 20;
-            p_ptr->m_refs.emplace_back(0);
+            auto payload_ptr = std::make_unique<CPayload>();
+            payload_ptr->m_value = 20;
+            payload_ptr->m_refs.emplace_back(0);
             LO6RS_TEST_CHECK(!l.resident(0));
             LO6RS_TEST_THROWS(l.itemAddress(0));
-            return p_ptr;
+            return payload_ptr;
         });
         // A failed dependent must not evict a completed prerequisite, even in its own catalog.
         {
@@ -78,15 +78,15 @@ int main() {
         int cyclic_loads = 0;
         l.append({"c", "C"}, [&] {
             ++cyclic_loads;
-            auto p_ptr = std::make_unique<CPayload>();
-            p_ptr->m_refs.emplace_back(3);
-            return p_ptr;
+            auto payload_ptr = std::make_unique<CPayload>();
+            payload_ptr->m_refs.emplace_back(3);
+            return payload_ptr;
         });
         l.append({"d", "D"}, [&] {
             ++cyclic_loads;
-            auto p_ptr = std::make_unique<CPayload>();
-            p_ptr->m_refs.emplace_back(2);
-            return p_ptr;
+            auto payload_ptr = std::make_unique<CPayload>();
+            payload_ptr->m_refs.emplace_back(2);
+            return payload_ptr;
         });
         {
             Ref root(2);
@@ -100,18 +100,18 @@ int main() {
         // Recursive dereferencing is an error, not access to an unfinished object.
         bool recurse_bool = true;
         l.append({"e", "E"}, [&] {
-            auto p_ptr = std::make_unique<CPayload>();
-            p_ptr->m_refs.emplace_back(5);
+            auto payload_ptr = std::make_unique<CPayload>();
+            payload_ptr->m_refs.emplace_back(5);
             if (recurse_bool)
                 l.preload(5);
-            return p_ptr;
+            return payload_ptr;
         });
         l.append({"f", "F"}, [&] {
-            auto p_ptr = std::make_unique<CPayload>();
-            p_ptr->m_refs.emplace_back(4);
+            auto payload_ptr = std::make_unique<CPayload>();
+            payload_ptr->m_refs.emplace_back(4);
             if (recurse_bool)
                 l.preload(4);
-            return p_ptr;
+            return payload_ptr;
         });
         LO6RS_TEST_THROWS(l.get(4));
         LO6RS_TEST_CHECK(!l.resident(4) && !l.resident(5) && l.count(4) == 0 && l.count(5) == 0);
@@ -125,9 +125,9 @@ int main() {
             LO6RS_TEST_THROWS(l.get(6));
             LO6RS_TEST_THROWS(l.purge());
             LO6RS_TEST_THROWS(l.erase(7));
-            auto p_ptr = std::make_unique<CPayload>();
-            p_ptr->m_value = 42;
-            return p_ptr;
+            auto payload_ptr = std::make_unique<CPayload>();
+            payload_ptr->m_value = 42;
+            return payload_ptr;
         });
         l.append({"null", "Null"}, [] { return std::unique_ptr<CPayload>{}; });
         LO6RS_TEST_CHECK(l.get(6).m_value == 42 && l.resident(6) && !l.resident(7));

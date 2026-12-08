@@ -61,12 +61,12 @@ int main() {
                     edges[i].push_back(j);
             model.append({std::to_string(i), std::to_string(i)}, [&, i] {
                 ++model_loads[i];
-                auto p_ptr = std::make_unique<CModel>();
+                auto model_ptr = std::make_unique<CModel>();
                 for (int j : edges[i]) {
-                    p_ptr->m_textures.emplace_back(j);
-                    LO6RS_TEST_CHECK(*p_ptr->m_textures.back() == j);
+                    model_ptr->m_textures.emplace_back(j);
+                    LO6RS_TEST_CHECK(*model_ptr->m_textures.back() == j);
                 }
-                return p_ptr;
+                return model_ptr;
             });
         }
         texture.seal();

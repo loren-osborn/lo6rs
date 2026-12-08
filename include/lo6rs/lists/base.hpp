@@ -30,9 +30,9 @@ protected:
         m_name.validate();
         if (registration == ListRegistration::CONTEXT_LOCAL)
             return;
-        for (auto p_ptr : list_registry())
-            if (p_ptr->name().m_programmatic == m_name.m_programmatic ||
-                p_ptr->name().m_human == m_name.m_human)
+        for (auto list_ptr : list_registry())
+            if (list_ptr->name().m_programmatic == m_name.m_programmatic ||
+                list_ptr->name().m_human == m_name.m_human)
                 throw std::invalid_argument("duplicate list name");
         detail::lists().push_back(this);
     }

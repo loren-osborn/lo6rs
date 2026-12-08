@@ -24,12 +24,12 @@ protected:
             m_bytes.push_back(traits_type::to_char_type(ch));
         return ch;
     }
-    std::streamsize xsgetn(char* p_ptr, std::streamsize n) override {
+    std::streamsize xsgetn(char* data_ptr, std::streamsize n) override {
         if (n <= 0)
             return 0;
-        auto read = m_pSource->sgetn(p_ptr, n);
+        auto read = m_pSource->sgetn(data_ptr, n);
         if (read > 0)
-            m_bytes.append(p_ptr, static_cast<std::size_t>(read));
+            m_bytes.append(data_ptr, static_cast<std::size_t>(read));
         return read;
     }
 

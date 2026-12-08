@@ -124,12 +124,12 @@ int main() {
         DynamicResourceList<CLogged, CRootTag> logged_root({"logged.root", "Logged Root"});
         logged_leaf.append({"a", "A"}, [&] { return std::make_unique<CLogged>(1, destroyed); });
         logged_mid.append({"a", "A"}, [&] {
-            auto p_ptr = std::make_unique<CLogged>(2, destroyed);
+            auto logged_ptr = std::make_unique<CLogged>(2, destroyed);
             logged_leaf.preload(0);
-            return p_ptr;
+            return logged_ptr;
         });
         logged_root.append({"a", "A"}, [&]() -> std::unique_ptr<CLogged> {
-            auto p_ptr = std::make_unique<CLogged>(3, destroyed);
+            auto logged_ptr = std::make_unique<CLogged>(3, destroyed);
             logged_leaf.preload(0);
             logged_mid.preload(0);
             throw std::runtime_error("load failed");

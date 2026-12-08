@@ -9,12 +9,12 @@ class CUnknownObject final : public CObject {
 public:
     static const CClassInfo& staticClassInfo() {
         static const auto info_ptr = [] {
-            auto p_ptr = std::make_unique<CClassInfo>(
+            auto class_ptr = std::make_unique<CClassInfo>(
                 CName{"lo6rs::CUnknownObject", "Unknown Object"}, &CObject::staticClassInfo());
-            p_ptr->setFactory<CUnknownObject>();
-            p_ptr->markRecoveryOnly();
-            detail::register_native_class(*p_ptr, true);
-            return p_ptr;
+            class_ptr->setFactory<CUnknownObject>();
+            class_ptr->markRecoveryOnly();
+            detail::register_native_class(*class_ptr, true);
+            return class_ptr;
         }();
         return *info_ptr;
     }

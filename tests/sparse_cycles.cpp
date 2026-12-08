@@ -45,15 +45,15 @@ int main() {
     try {
         auto& l = catalog();
         l.append({"a", "A"}, [] {
-            auto p_ptr = std::make_unique<CPayload>();
-            p_ptr->m_refs.emplace_back(1);
-            p_ptr->m_refs.emplace_back(2);
-            return p_ptr;
+            auto payload_ptr = std::make_unique<CPayload>();
+            payload_ptr->m_refs.emplace_back(1);
+            payload_ptr->m_refs.emplace_back(2);
+            return payload_ptr;
         });
         l.append({"b", "B"}, [] {
-            auto p_ptr = std::make_unique<CPayload>();
-            p_ptr->m_refs.emplace_back(0);
-            return p_ptr;
+            auto payload_ptr = std::make_unique<CPayload>();
+            payload_ptr->m_refs.emplace_back(0);
+            return payload_ptr;
         });
         for (int i = 2; i < 10000; ++i)
             l.append({std::to_string(i), std::to_string(i)},
@@ -80,8 +80,8 @@ int main() {
         l.erase(9999);
         LO6RS_TEST_CHECK(l.residentCount() == 0);
         auto broken = l.append({"broken", "Broken"}, [&]() -> std::unique_ptr<CPayload> {
-            auto p_ptr = std::make_unique<CPayload>();
-            p_ptr->m_refs.emplace_back(2);
+            auto payload_ptr = std::make_unique<CPayload>();
+            payload_ptr->m_refs.emplace_back(2);
             l.preload(2);
             throw std::runtime_error("fail");
         });

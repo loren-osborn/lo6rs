@@ -80,13 +80,13 @@ inline BoundaryValue copy_value(const BoundaryValue& value,
             result.m_rejected.push_back({candidate.m_index, InvocationError::WRONG_ARITY, {}});
             continue;
         }
-        bool valid_bool = true;
+        bool valid = true;
         for (const auto& score : candidate.m_scores)
             if (score.m_rank == ConversionRank::INCOMPATIBLE) {
-                valid_bool = false;
+                valid = false;
                 break;
             }
-        if (valid_bool)
+        if (valid)
             viable.push_back(&candidate);
         else
             result.m_rejected.push_back(
@@ -139,7 +139,7 @@ resolve_candidates(std::span<const Candidate> candidates, std::span<const Bounda
             }
             current.m_scores.push_back(receiver->m_score);
         }
-        bool valid_bool = true;
+        bool valid = true;
         for (std::size_t i = 0; i < count; ++i) {
             const auto& value = i < arguments.size()
                                     ? arguments[i]
@@ -148,13 +148,13 @@ resolve_candidates(std::span<const Candidate> candidates, std::span<const Bounda
             if (!match) {
                 result.m_rejected.push_back(
                     {c, InvocationError::ARGUMENT_CONVERSION, i, match.m_error});
-                valid_bool = false;
+                valid = false;
                 break;
             }
             if (i < arguments.size())
                 current.m_scores.push_back(match.m_score);
         }
-        if (valid_bool)
+        if (valid)
             viable.push_back(std::move(current));
     }
     auto ranked = rank_assessed_overloads(viable, resource_ptr);

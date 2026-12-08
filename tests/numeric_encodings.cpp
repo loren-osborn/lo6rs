@@ -9,17 +9,17 @@
 
 using namespace lo6rs::serialization;
 namespace {
-void check(bool condition, const char* message_ptr) {
+void check(bool condition, const char* message_cstr) {
     if (!condition)
-        throw std::runtime_error(message_ptr);
+        throw std::runtime_error(message_cstr);
 }
-template <class Action> void rejects(Action action, const char* message_ptr) {
+template <class Action> void rejects(Action action, const char* message_cstr) {
     try {
         action();
     } catch (const CError&) {
         return;
     }
-    throw std::runtime_error(message_ptr);
+    throw std::runtime_error(message_cstr);
 }
 constexpr auto OK = StreamBitError::NONE;
 constexpr auto MSB = StreamBitOrder::MOST_SIGNIFICANT_FIRST;

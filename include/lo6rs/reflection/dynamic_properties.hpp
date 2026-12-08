@@ -35,8 +35,8 @@ public:
         return nullptr;
     }
     const CDynamicPropertyType& require(std::string_view tag) const {
-        if (auto p_ptr = find(tag))
-            return *p_ptr;
+        if (auto property_ptr = find(tag))
+            return *property_ptr;
         throw std::invalid_argument("unregistered dynamic property type: " + std::string(tag));
     }
 };

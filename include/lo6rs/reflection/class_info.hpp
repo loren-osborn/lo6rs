@@ -118,9 +118,9 @@ protected:
                 throw std::invalid_argument(
                     "nonassignable collection requires compositional descriptor");
         }
-        for (auto p_ptr : properties())
-            if (p_ptr->name().m_programmatic == name.m_programmatic ||
-                p_ptr->name().m_human == name.m_human)
+        for (auto ptr : properties())
+            if (ptr->name().m_programmatic == name.m_programmatic ||
+                ptr->name().m_human == name.m_human)
                 throw std::invalid_argument("duplicate property name");
         m_properties.push_back(CProperty(std::move(name), std::move(type), presentation));
     }
@@ -279,8 +279,8 @@ public:
         return m_pParent;
     }
     bool isA(const CClassInfo& other) const noexcept {
-        for (auto p_ptr = this; p_ptr; p_ptr = p_ptr->m_pParent)
-            if (p_ptr == &other)
+        for (auto ptr = this; ptr; ptr = ptr->m_pParent)
+            if (ptr == &other)
                 return true;
         return false;
     }
@@ -294,9 +294,9 @@ public:
         return v;
     }
     const CProperty& property(std::string_view name) const {
-        for (auto p_ptr : properties())
-            if (p_ptr->name().m_programmatic == name)
-                return *p_ptr;
+        for (auto ptr : properties())
+            if (ptr->name().m_programmatic == name)
+                return *ptr;
         throw std::out_of_range("unknown property: " + std::string(name));
     }
     const auto& ownMethods() const noexcept {
@@ -307,14 +307,14 @@ public:
         // A derived declaration hides the entire inherited name group, as
         // before overload support. Own overloads remain individually visible.
         for (auto& m : m_methods) {
-            auto it = std::find_if(v.begin(), v.end(), [&](auto p_ptr) {
-                return p_ptr->name().m_programmatic == m.name().m_programmatic;
+            auto it = std::find_if(v.begin(), v.end(), [&](auto ptr) {
+                return ptr->name().m_programmatic == m.name().m_programmatic;
             });
             if (it != v.end() && std::none_of(m_methods.begin(), m_methods.end(),
                                               [&](const CMethod& own) { return &own == *it; })) {
                 const auto position = it - v.begin();
-                std::erase_if(v, [&](auto p_ptr) {
-                    return p_ptr->name().m_programmatic == m.name().m_programmatic;
+                std::erase_if(v, [&](auto ptr) {
+                    return ptr->name().m_programmatic == m.name().m_programmatic;
                 });
                 v.insert(v.begin() + position, &m);
             } else
@@ -325,7 +325,7 @@ public:
     /// All visible signatures under one programmatic method name.
     std::vector<const CMethod*> methodOverloads(std::string_view n) const {
         auto group = methods();
-        std::erase_if(group, [&](auto p_ptr) { return p_ptr->name().m_programmatic != n; });
+        std::erase_if(group, [&](auto ptr) { return ptr->name().m_programmatic != n; });
         return group;
     }
     /// Legacy descriptor lookup requires an unambiguous single signature.
@@ -432,11 +432,11 @@ public:
             if (profile.m_pTranslation &&
                 (!f.m_property.empty() || !f.m_customWrite || !f.m_customStage || !f.m_pType))
                 throw std::invalid_argument("class translation requires source field adapters");
-            bool found_bool = false;
+            bool found = false;
             for (auto& p : m_properties)
                 if (p.name().m_programmatic == std::string_view(f.m_property))
-                    found_bool = true;
-            if ((!found_bool && !(f.m_customWrite && f.m_customStage && f.m_pType)) ||
+                    found = true;
+            if ((!found && !(f.m_customWrite && f.m_customStage && f.m_pType)) ||
                 f.m_human.empty())
                 throw std::invalid_argument("invalid profile field");
             for (std::size_t j = 0; j < i; ++j)
@@ -489,9 +489,9 @@ public:
                 throw std::invalid_argument(
                     "nonassignable collection requires compositional descriptor");
         }
-        for (auto p_ptr : properties())
-            if (p_ptr->name().m_programmatic == n.m_programmatic ||
-                p_ptr->name().m_human == n.m_human)
+        for (auto ptr : properties())
+            if (ptr->name().m_programmatic == n.m_programmatic ||
+                ptr->name().m_human == n.m_human)
                 throw std::invalid_argument("duplicate property name");
         m_properties.emplace_back(std::move(n), member_ptr, std::move(type), presentation);
     }
@@ -506,9 +506,9 @@ public:
             "serializable property must implement both directions of every configured format");
         static_assert(std::is_copy_constructible_v<T> && std::is_invocable_v<Setter, C&, const T&>,
                       "managed property requires copy snapshots and a typed setter");
-        for (auto p_ptr : properties())
-            if (p_ptr->name().m_programmatic == n.m_programmatic ||
-                p_ptr->name().m_human == n.m_human)
+        for (auto ptr : properties())
+            if (ptr->name().m_programmatic == n.m_programmatic ||
+                ptr->name().m_human == n.m_human)
                 throw std::invalid_argument("duplicate property name");
         m_properties.emplace_back(std::move(n), member_ptr, std::move(type), std::move(setter),
                                   presentation);
@@ -520,8 +520,8 @@ inline void CObject::setDynamicProperties(CDynamicPropertyBag next) {
     if (!next.empty() && !dynamic_property_schema())
         throw std::logic_error("dynamic property mode disabled");
     for (const auto& entry : next.entries()) {
-        for (auto p_ptr : classInfo().properties())
-            if (p_ptr->name().m_programmatic == entry.m_key || p_ptr->name().m_human == entry.m_key)
+        for (auto ptr : classInfo().properties())
+            if (ptr->name().m_programmatic == entry.m_key || ptr->name().m_human == entry.m_key)
                 throw std::invalid_argument("dynamic property collides with declared property");
         for (const auto& field : genericProperties())
             if (field.m_key == entry.m_key)
@@ -535,8 +535,8 @@ inline void CObject::setDynamicProperties(CDynamicPropertyBag next) {
 
 inline void visit_owned_resource_references(const CObject& obj,
                                             const ResourceReferenceVisitor& visit) {
-    for (auto p_ptr : obj.classInfo().properties())
-        p_ptr->type().visitResourceReferences(p_ptr->address(obj), visit);
+    for (auto ptr : obj.classInfo().properties())
+        ptr->type().visitResourceReferences(ptr->address(obj), visit);
     for (const auto& entry : obj.dynamicProperties())
         entry.m_value.type().visitResourceReferences(entry.m_value.address(), visit);
 }
