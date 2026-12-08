@@ -100,4 +100,49 @@ inline const CClassInfo& CTextSchemaConfiguration::staticClassInfo() {
     }();
     return *info_ptr;
 }
+/** Version 2 adds independent writer metadata emission without changing the
+ * version 1 record or its positional encodings. The embedded version 1
+ * settings retain their original validation and preparation contract.
+ */
+struct CTextSchemaConfigurationV2 final : CObject {
+    std::uint32_t m_version = 2;
+    CTextSchemaConfiguration m_base;
+    TextSchemaEmission m_emission = TextSchemaEmission::ALL;
+    LO6RS_DECLARE_CLASS_NO_BRIDGES(CTextSchemaConfigurationV2, CObject);
+
+    /// Prepare a separate envelope; callbacks and authorization remain host-owned.
+    CTextRuntimeSchemaEnvelope prepare(TextClassLayoutMismatchHandler handler = {}) const {
+        if (m_version != 2 || genericData() || !dynamicProperties().empty())
+            throw CError("unsupported or supplemented version 2 Text schema configuration");
+        auto result = m_base.prepare(std::move(handler));
+        if (m_base.m_revision == 7)
+            return result.withMetadataEmission(m_emission);
+        if (m_emission != TextSchemaEmission::ALL)
+            throw CError("Text metadata emission requires envelope revision 7");
+        return result;
+    }
+};
+
+inline const CClassInfo& CTextSchemaConfigurationV2::staticClassInfo() {
+    static const auto info_ptr = [] {
+        auto cls_ptr = std::make_unique<CClassInfo>(
+            CName{"lo6rs::serialization::CTextSchemaConfigurationV2", "Text Schema Configuration V2"},
+            &CObject::staticClassInfo());
+        cls_ptr->setFactory<CTextSchemaConfigurationV2>();
+        cls_ptr->addProperty({"version", "Version"}, &CTextSchemaConfigurationV2::m_version,
+                             integer_type<std::uint32_t>());
+        cls_ptr->addProperty({"base", "Base"}, &CTextSchemaConfigurationV2::m_base,
+                             object_type<CTextSchemaConfiguration>());
+        cls_ptr->addProperty(
+            {"emission", "Emission"}, &CTextSchemaConfigurationV2::m_emission,
+            enum_type<TextSchemaEmission>(
+                {{TextSchemaEmission::ALL, {"all", "All"}},
+                 {TextSchemaEmission::DECLARATIONS_ONLY, {"declarationsOnly", "Declarations Only"}},
+                 {TextSchemaEmission::LAYOUTS_ONLY, {"layoutsOnly", "Layouts Only"}},
+                 {TextSchemaEmission::NONE, {"none", "None"}}}));
+        lo6rs::detail::register_native_class(*cls_ptr, true);
+        return cls_ptr;
+    }();
+    return *info_ptr;
+}
 } // namespace lo6rs::serialization

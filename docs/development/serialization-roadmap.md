@@ -332,9 +332,9 @@ See [verification history](../verification-history.md) for tested scope and
   declarations only, layouts only or neither. Skip omitted evidence; select
   runtime ancestry without layout computation for declaration-only output.
   Read policies and existing bytes/defaults unchanged.
-- [ ] Reflect non-default emission in a versioned configuration declaration
-  without changing existing record bytes; integrate with other knowledge
-  placement/provision policies.
+- [x] Reflect non-default emission in `CTextSchemaConfigurationV2`,
+  preserving the original record and its bytes. Broader knowledge
+  placement/provision integration remains outstanding.
 
 - [x] Make `CEvent` a reflected `CObject` with ordinary native bridges;
   keep `CEventListener` lightweight. Explicit delivery after reconstruction,

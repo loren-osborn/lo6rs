@@ -137,6 +137,68 @@ void policy_and_callback() {
               "allow-mismatch invoked handler or installed shim");
     }
 }
+void metadata_emission_configuration() {
+    CTextSchemaConfigurationV2 declaration;
+    declaration.m_base.m_revision = 7;
+    declaration.m_base.m_layoutPolicy = TextClassLayoutPolicy::SUPPLEMENTARY;
+    declaration.m_base.m_declarationPolicy = TextRuntimeDeclarationPolicy::ON_DEMAND;
+    CFixture root;
+    root.m_pNext = &root;
+    const CSchemaRegistry codecs;
+    const auto legacy_bytes = graph_bytes(declaration.m_base.prepare(), root, codecs);
+    check(graph_bytes(declaration.prepare(), root, codecs) == legacy_bytes,
+          "version 2 default changed version 1 prepared bytes");
+    for (auto emission : {TextSchemaEmission::ALL, TextSchemaEmission::DECLARATIONS_ONLY,
+                          TextSchemaEmission::LAYOUTS_ONLY, TextSchemaEmission::NONE}) {
+        declaration.m_emission = emission;
+        const auto expected = graph_bytes(
+            declaration.m_base.prepare().withMetadataEmission(emission), root, codecs);
+        const auto prepared = declaration.prepare();
+        for (const auto* bootstrap_ptr :
+             {&default_stream_text(), &default_stream_binary(), &default_stream_wire()}) {
+            const auto bytes = bootstrap_ptr->encodeObject(declaration);
+            CTextSchemaConfigurationV2 restored;
+            std::istringstream input(bytes);
+            bootstrap_ptr->readObjectStrict(input, bytes.size(), restored);
+            check(restored.m_version == 2 && restored.m_base.m_version == 1 &&
+                      restored.m_base.m_revision == 7 && restored.m_emission == emission &&
+                      restored.m_base.m_layoutPolicy == TextClassLayoutPolicy::SUPPLEMENTARY &&
+                      restored.m_base.m_declarationPolicy == TextRuntimeDeclarationPolicy::ON_DEMAND,
+                  "version 2 lost configuration during bootstrap");
+            const auto configured = restored.prepare();
+            check(graph_bytes(configured, root, codecs) == expected,
+                  "version 2 did not preserve emission selection");
+            std::istringstream graph_input(expected);
+            auto graph = configured.readGraph(graph_input, codecs, {});
+            auto& loaded = dynamic_cast<CFixture&>(graph.root());
+            check(loaded.m_pNext == &loaded && loaded.m_number == root.m_number,
+                  "version 2 emission lost graph identity or value");
+        }
+        declaration.m_emission = TextSchemaEmission::ALL;
+        check(graph_bytes(prepared, root, codecs) == expected,
+              "declaration edit changed previously prepared envelope");
+    }
+    declaration.m_version = 1;
+    rejects([&] { (void)declaration.prepare(); });
+    declaration.m_version = 2;
+    declaration.m_base.m_version = 2;
+    rejects([&] { (void)declaration.prepare(); });
+    declaration.m_base.m_version = 1;
+    declaration.m_emission = static_cast<TextSchemaEmission>(99);
+    rejects([&] { (void)declaration.prepare(); });
+    declaration.m_emission = TextSchemaEmission::NONE;
+    declaration.m_base.m_revision = 6;
+    rejects([&] { (void)declaration.prepare(); });
+    declaration.m_emission = TextSchemaEmission::ALL;
+    check(graph_bytes(declaration.prepare(), root, codecs) ==
+              graph_bytes(declaration.m_base.prepare(), root, codecs),
+          "version 2 changed legacy envelope behavior");
+    declaration.replaceGenericData(std::make_unique<CGenericData>());
+    rejects([&] { (void)declaration.prepare(); });
+    declaration.replaceGenericData(nullptr);
+    declaration.m_base.replaceGenericData(std::make_unique<CGenericData>());
+    rejects([&] { (void)declaration.prepare(); });
+}
 void invalid_declarations() {
     CTextSchemaConfiguration declaration;
     declaration.m_version = 2;
@@ -182,6 +244,7 @@ int main() try {
     revisions();
     policy_and_callback();
     invalid_declarations();
+    metadata_emission_configuration();
     std::cout << "Text schema configuration PASS\n";
     return 0;
 } catch (const std::exception& error) {

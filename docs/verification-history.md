@@ -3915,3 +3915,18 @@ exceptions disabled (not a library-wide qualification). Public naming,
 committed API snapshots and whitespace checks pass. No pinned formatting,
 fresh Doxygen generation, full regression, sanitizer, other compiler or
 external CI qualification. No new protocol or default change.
+
+### Reflected Text metadata emission configuration (December 8)
+
+Starting at `386efef`, test-first compilation failed for missing
+`CTextSchemaConfigurationV2`. Strict Clang 17 Debug rebuilt the configuration
+suite and independent header probe; final events, schema definitions and
+Text configuration CTest passed 3/3 (0.18 s). All four emission choices
+round-trip through Text, Binary and static Wire bootstrap records and produce
+exactly the corresponding directly prepared envelope bytes, then reconstruct
+a cyclic graph. Prepared copies remain independent; default V2 matches V1
+output, earlier revision ALL retains behavior; invalid outer/inner versions,
+emission, earlier revision omission and outer/inner supplemental data reject.
+Prior suites pass. Public naming, committed API snapshot and whitespace
+checks pass. No pinned formatting, fresh Doxygen, full regression, sanitizer
+or external compiler/CI qualification. No default promotion.

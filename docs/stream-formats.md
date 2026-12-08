@@ -2480,3 +2480,15 @@ document without required layout evidence. The new selection is a C++
 prepared-envelope option; the existing reflected configuration declaration
 version 1 continues to prepare the default `ALL` and retains its fields and
 bytes. Earlier physical revisions reject this option.
+
+### Version 2 reflected Text schema configuration
+
+`CTextSchemaConfigurationV2` is a distinct ordinary reflected record with
+version 2, an embedded `CTextSchemaConfiguration` (version 1) and a
+`TextSchemaEmission` choice. Its `prepare(handler)` first validates the
+embedded settings using their original contract, then applies emission for
+revision 7. Earlier revisions support only `ALL`; unsupported versions,
+invalid choices and supplemental fields reject. The original version 1
+record, its property layout, and its prepared bytes are unchanged. Use a
+separately selected bootstrap plan and explicit host approval. The record
+never supplies executable callbacks, event routing or permissions.

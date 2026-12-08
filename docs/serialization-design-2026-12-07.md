@@ -846,3 +846,9 @@ trust, authorization, or automatic invocation. Borrowed diagnostic events
 (e.g. `CTextClassLayoutMismatch`) use distinct inspection-only descriptors;
 never silently serialize them as empty base events or transmit context
 references. If needed, applications define separate owned diagnostic records.
+
+The separate `CTextSchemaConfigurationV2` record embeds version 1 settings
+and adds writer emission. Keep the old class identity and positional
+layout unchanged; prepare using the existing reader policy validation.
+Only physical revision 7 can omit metadata sections; ALL retains earlier
+revision behavior. No automatic selection from a serialized record.

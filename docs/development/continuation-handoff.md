@@ -1038,3 +1038,13 @@ explicit and never occurs on decode. The borrowed `CTextClassLayoutMismatch`
 has a distinct inspection-only, nonconstructible descriptor, preventing
 accidental empty event serialization or reconstruction. Native consumers
 need rebuilding. No automatic routing, new protocol or format defaults.
+
+### Versioned reflected Text metadata emission
+
+`CTextSchemaConfigurationV2` holds `m_version = 2`, embedded version 1
+settings `m_base`, and `m_emission` (default ALL). Its prepare validates
+both records, applies emission only on revision 7; ALL alone is valid for
+older revisions. Version 1's class/property contract is unchanged. Both
+records reject retained supplemental data. Bootstrap is independently
+selected; host supplies handlers and contextual permissions. No changes to
+physical document revisions/defaults.
