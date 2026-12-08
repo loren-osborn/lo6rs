@@ -3696,17 +3696,3 @@ Build attempts were interrupted and one overlapped compilation produced
 errors before the stable-source rebuild passed. The separate graph target
 was not completed. No MSVC or full matrix claim, fresh pinned formatting or
 Doxygen generation. Existing default representations are unchanged.
-
-### Text selected-schema checkpoint
-
-Starting from `16a3771`, the new revision-6 regression fixture initially failed
-compilation because `withSelectedSchema()` was absent. The final strict Clang
-17 Debug schema-definitions target (including independent schema/envelope header
-probes) built successfully; its CTest suite passed in 0.08 s. The fixture checks
-byte-identical output after adding an unrelated unsupported runtime class,
-parent-before-child selection, reconstruction and byte-identical re-export,
-unsupported selected declaration rejection without output, legacy behavior,
-truncation rollback, cross-revision rejection and empty forests. Native forest
-and direct-object round trips also exercise revision 6. No external MSVC rerun,
-pinned formatting or regenerated Doxygen is claimed. The local configuration
-retains its existing unavailable optional integrations.

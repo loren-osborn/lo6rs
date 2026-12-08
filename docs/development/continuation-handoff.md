@@ -843,17 +843,3 @@ complete semantic/dynamic type knowledge and test named resource resolution
 with selected schemas; then prepare mixed bit/byte reflected transport.
 MSVC repair still awaits the owner's external rerun; last confirmed full
 external qualification is `7d9ebdc`. Do not recreate `old_main`.
-
-### Document-selected embedded Text schema
-
-Starting at the locally tested MSVC repair `16a3771` (external Windows
-qualification still pending), `withSelectedSchema()` explicitly selects Text
-revision 6. The same body traversal collects class identities and ancestry;
-portable declaration capture skips unselected context-owned definitions before
-checking codec support. The class-layout evidence is unchanged from revision 5.
-No whole-catalog fingerprint, resource content hash or manifest is introduced.
-Standalone embedded document-specific schemas are the intended default direction,
-not a default promotion; external/assumed knowledge remains optional. Native
-bindings and opaque custom codec prerequisites remain host knowledge. Next:
-verify contextual resource references across catalogs and complete the semantic
-and editable grammar before qualifying defaults. Owner branch removal persists.
