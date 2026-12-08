@@ -177,3 +177,31 @@ schema/graph failure contracts using the complete report, not the apparent
 holes of a partially compiled workload. Do not reduce the measured source
 set to improve the percentage. Pinned formatting, reference regeneration,
 full CI/SDK and sanitizer qualification remain outstanding.
+
+## Fourth tranche: reconstruction and resource rollback (2026-12-08)
+
+`1f20ac3` extends the custom reconstruction factory tests to reject both null
+and incompatible placeholders, accept compatible placeholders with original
+class evidence, and validate parameterized construction (including truncated
+parameters and preserving the following byte). Resource-property tests now
+check that callback rejection during each default format's direct read
+preserves the old reference and exact catalog counts without loading either
+asset, and that a subsequent successful read works. Strict Clang 17 Debug
+passes both modified suites (2/2, 0.01 s). GCC 14.2 Debug coverage rebuild
+passes the same 24 invocations as the third tranche (24/24, 0.55 s). No
+production code or coverage configuration changed. Both reports contain 51
+measured and executed object reports. All three denominators are identical.
+
+| Scope | Lines hit | Raw records taken | Non-throw records taken |
+|---|---:|---:|---:|
+| Core, before | 10905/14339 (76.05%) | 28383/198263 (14.32%) | 27931/153755 (18.17%) |
+| Core, after | 10908/14339 (76.07%) | 28716/198263 (14.48%) | 28262/153755 (18.38%) |
+
+An additional 331 non-throw records were exercised in the fixed workload.
+`detail/object_construction.hpp` improves from 54/288 to 82/288 non-throw
+records; its measured lines improve from 17/21 to 20/21. The complete
+all-SDK coverage report remains outstanding; native ILCPL's last result is
+38.73%, not remeasured here. Keep phase 4 open. Continue with the complete
+CI workload when available; prioritize reference resolution callbacks,
+portable schema validation and graph failure paths, comparing fixed workloads.
+Do not treat these partial measurements as complete milestone qualification.

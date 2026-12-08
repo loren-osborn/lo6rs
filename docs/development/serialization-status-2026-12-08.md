@@ -140,3 +140,11 @@ reader-knowledge coverage increases 103/109 to 108/109 non-throw records.
 Three changed Clang suites pass. ILCPL's latest local native result remains
 38.73%. See [coverage recovery](coverage-recovery.md). Full comparable CI
 reports and the initial >20% milestone remain outstanding.
+
+### Fourth coverage tranche
+
+The same 24 selected instrumented GCC invocations pass after strengthening
+reconstruction factory and resource rollback tests (`1f20ac3`). Non-throw
+coverage improves from 18.17% to 18.38% with identical denominators; strict
+Clang passes both modified suites. Full CI and the initial coverage milestone
+remain outstanding. See [coverage recovery](coverage-recovery.md).

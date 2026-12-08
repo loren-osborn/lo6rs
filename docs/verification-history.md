@@ -4113,3 +4113,17 @@ Non-throw coverage 27931/153755 (18.17%), raw 28383/198263 (14.32%), lines
 previous denominator. The isolated native type header improves 30/153 to
 49/153 measured non-throw records. No new ILCPL, full external CI, sanitizer
 or fresh reference claim. See [coverage recovery](development/coverage-recovery.md).
+
+### Fourth coverage recovery tranche — December 8, 2026
+
+`1f20ac3`: strict Clang 17 Debug passes the modified reconstruction factory
+and resource-property tests (2/2, 0.01 s). GCC 14.2 Debug instrumented
+fixed 24-invocation workload passes (0.55 s). Non-throw records increase
+27931/153755 to 28262/153755 (18.17% to 18.38%), raw records
+28383/198263 to 28716/198263 and lines 10905/14339 to 10908/14339.
+The denominators and 51 measured/executed object reports are unchanged.
+Coverage reporter (21), public type names (12), style sync (5) and
+reference-check (10) regression tests pass, with both reference snapshots
+matching the committed trees. No production behavior, new ILCPL run,
+full CI, sanitizer qualification or pinned formatting claimed. See
+[coverage recovery](development/coverage-recovery.md).

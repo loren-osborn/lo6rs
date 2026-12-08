@@ -1230,3 +1230,18 @@ native result remains 38.73%. Phase 4 stays open: obtain the full CI reports,
 then use stable workload comparisons and focus on meaningful missing
 behavior. Keep the separate private roadmap and research archive; do not
 advance to clarity work on the basis of partial coverage alone.
+
+### Fourth coverage tranche (2026-12-08)
+
+`1f20ac3` strengthens reconstruction factory validation, parameter stream
+boundaries and resource-reference rollback after callback rejection. Strict
+Clang 17 passes both modified suites. Strict GCC 14.2 instrumented runs pass
+24/24 (0.55 s), the same test invocations and identical measured denominators
+as the third tranche: 28262/153755 (18.38%) non-throw records,
+28716/198263 (14.48%) raw and 10908/14339 (76.07%) lines. An additional
+331 non-throw records are exercised; object construction improves 54/288
+to 82/288. See [coverage recovery](coverage-recovery.md). Phase 4 remains
+open; acquire the full CI coverage artifacts, keep comparisons stable and
+focus next on direct reference resolver/discovery contracts, schema and graph
+failure cases. ILCPL last native result is 38.73%, not remeasured. Keep
+private acceptance objectives in the local archive and public docs generic.
