@@ -2,6 +2,29 @@
 #include <lo6rs/binary/resource_mapping_validation.hpp>
 
 namespace {
+void indexed_mapping_snapshot() {
+    ResourceMapping source{std::nullopt, "wood", "steel"};
+    CResourceIndexMapping mapping("textures", source, {});
+    source[1] = "changed";
+    LO6RS_TEST_CHECK(mapping.codeFor("") == 0 && mapping.nameFor(0).empty());
+    LO6RS_TEST_CHECK(mapping.codeFor("wood") == 2 && mapping.nameFor(3) == "steel");
+    LO6RS_TEST_THROWS(mapping.codeFor("changed"));
+    LO6RS_TEST_THROWS(mapping.nameFor(1));
+    LO6RS_TEST_THROWS(mapping.nameFor(4));
+    LO6RS_TEST_CHECK(mapping.fingerprintInput() == canonical_resource_mapping(
+        "textures", ResourceMapping{std::nullopt, "wood", "steel"}));
+    LO6RS_TEST_THROWS(CResourceIndexMapping("textures", ResourceMapping{"a", "a"}, {}));
+    LO6RS_TEST_THROWS(CResourceIndexMapping("textures", ResourceMapping{""}, {}));
+    CContext limits;
+    limits.m_maxCollection = 1;
+    LO6RS_TEST_THROWS(CResourceIndexMapping("textures", source, limits));
+    limits.m_maxCollection = 3;
+    limits.m_maxString = 7;
+    LO6RS_TEST_THROWS(CResourceIndexMapping("textures", source, limits));
+    limits.m_maxString = 64;
+    limits.m_maxGraphBytes = 1;
+    LO6RS_TEST_THROWS(CResourceIndexMapping("textures", source, limits));
+}
 void resource_mapping_validation() {
     using Mapping = std::vector<std::optional<std::string>>;
     const Mapping ordered{std::nullopt, "wood", "steel", ""};
@@ -49,6 +72,7 @@ void resource_mapping_validation() {
 }
 }
 int main() try {
+    indexed_mapping_snapshot();
     resource_mapping_validation();
     return 0;
 } catch (const std::exception& e) {
