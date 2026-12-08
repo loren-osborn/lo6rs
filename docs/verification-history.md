@@ -4127,3 +4127,16 @@ reference-check (10) regression tests pass, with both reference snapshots
 matching the committed trees. No production behavior, new ILCPL run,
 full CI, sanitizer qualification or pinned formatting claimed. See
 [coverage recovery](development/coverage-recovery.md).
+
+### Fifth coverage recovery tranche — December 8, 2026
+
+`d5d67f3`: strict Clang 17 Debug passes the modified graph rollback suite
+(1/1, 0.01 s). GCC 14.2 Debug instrumented fixed 24-invocation workload
+passes (0.48 s). Non-throw records increase 28262/153755 to 28475/153755
+(18.38% to 18.52%), raw records 28716/198263 to 28933/198263 and lines
+10908/14339 to 10932/14339. All denominators and 51 measured/executed
+object reports remain unchanged. Coverage reporter (21), public type names
+(12), style sync (5), reference check (10), and both committed API snapshot
+checks pass. No production behavior, new ILCPL run, complete CI, sanitizer
+qualification or pinned formatting claimed. See
+[coverage recovery](development/coverage-recovery.md).

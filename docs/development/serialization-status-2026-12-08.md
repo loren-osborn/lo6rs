@@ -148,3 +148,11 @@ reconstruction factory and resource rollback tests (`1f20ac3`). Non-throw
 coverage improves from 18.17% to 18.38% with identical denominators; strict
 Clang passes both modified suites. Full CI and the initial coverage milestone
 remain outstanding. See [coverage recovery](coverage-recovery.md).
+
+### Fifth coverage tranche
+
+The fixed 24-invocation GCC workload passes after reference discovery and
+ownership-aware edge service tests (`d5d67f3`). Non-throw coverage rises
+from 18.38% to 18.52% (+213 records), with identical denominators. The
+modified strict Clang suite passes. Full CI coverage and the initial
+milestone remain outstanding. See [coverage recovery](coverage-recovery.md).

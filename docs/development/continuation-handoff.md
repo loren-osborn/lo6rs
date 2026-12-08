@@ -1245,3 +1245,17 @@ open; acquire the full CI coverage artifacts, keep comparisons stable and
 focus next on direct reference resolver/discovery contracts, schema and graph
 failure cases. ILCPL last native result is 38.73%, not remeasured. Keep
 private acceptance objectives in the local archive and public docs generic.
+
+### Fifth coverage tranche (2026-12-08)
+
+`d5d67f3` adds direct shared-reference discovery, resolution, ownership and
+document edge hook regression cases across Text, Binary and Wire within
+the existing graph rollback suite. Strict Clang 17 passes 1/1; GCC 14.2
+Debug coverage passes the same 24 invocations (0.48 s) with identical
+denominators and 51 measured/executed object reports: 28475/153755 (18.52%)
+non-throw, 28933/198263 (14.59%) raw, 10932/14339 (76.24%) lines. The
+reference codec header improves 174/5580 to 341/5580 non-throw records.
+See [coverage recovery](coverage-recovery.md). Phase 4 remains open; get
+complete CI coverage artifacts and prioritize portable schema validation,
+reference ownership and graph failure paths. Native ILCPL last 38.73%,
+not remeasured. Keep the local acceptance roadmap separate.

@@ -205,3 +205,33 @@ all-SDK coverage report remains outstanding; native ILCPL's last result is
 CI workload when available; prioritize reference resolution callbacks,
 portable schema validation and graph failure paths, comparing fixed workloads.
 Do not treat these partial measurements as complete milestone qualification.
+
+## Fifth tranche: reference discovery and ownership (2026-12-08)
+
+`d5d67f3` strengthens the existing graph rollback suite with direct shared
+reference codec tests across Text, Binary and Wire. Discovery and resolution
+callbacks receive the correct object and declared class; explicit bindings
+take precedence; resolved references retain the original ownership control
+block. Missing, incompatible and ownerless targets, empty nonnull identities
+and unregistered references are rejected. Null references bypass discovery
+and resolution. Document edge hooks can return an identity or write the
+whole representation; incompatible read results are rejected, and custom
+identity decoding preserves following input. The original cyclic rollback
+tests still pass. Strict Clang 17 Debug passes the modified suite (1/1);
+GCC 14.2 Debug coverage passes the same 24 invocations (0.48 s). No production
+code or coverage settings change. Both reports contain 51 measured and
+executed object reports and identical denominators.
+
+| Scope | Lines hit | Raw records taken | Non-throw records taken |
+|---|---:|---:|---:|
+| Core, before | 10908/14339 (76.07%) | 28716/198263 (14.48%) | 28262/153755 (18.38%) |
+| Core, after | 10932/14339 (76.24%) | 28933/198263 (14.59%) | 28475/153755 (18.52%) |
+
+An additional 213 non-throw records were exercised. `reference_codecs.hpp`
+improves from 174/5580 to 341/5580 non-throw records and 44/70 to 68/70
+measured lines. At this denominator 2277 more non-throw records must be
+exercised to exceed 20%. This is a selected local workload; phase 4 remains
+open pending complete comparable CI reports. Native ILCPL's latest result
+remains 38.73%, not remeasured. Next prioritize portable schema validation,
+reference ownership beyond shared pointers, and graph failure handling;
+review existing tests before expanding the workload.
