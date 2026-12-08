@@ -48,29 +48,50 @@ class CClassDictionary {
     std::string readString(std::istream& in, const CContext& c, BinaryStringRole role) {
         return m_values.readString(in, c, role);
     }
+    const CStreamIndexCodec& metadataIndex() const noexcept {
+        return m_configuration.m_pClassIndexComponent ? *m_configuration.m_pClassIndexComponent : m_index;
+    }
+    void writeMetadataString(std::ostream& out, std::string_view value, const CContext& c,
+                             BinaryStringRole role) {
+        if (const auto& codec_ptr = m_configuration.m_pClassStringComponent) {
+            if (value.size() > c.m_maxString)
+                throw CError("class dictionary string limit exceeded");
+            codec_ptr->write(out, value, c, {});
+        } else
+            writeString(out, value, c, role);
+    }
+    std::string readMetadataString(std::istream& in, const CContext& c, BinaryStringRole role) {
+        if (const auto& codec_ptr = m_configuration.m_pClassStringComponent) {
+            auto result = codec_ptr->read(in, c, {});
+            if (!in || result.size() > c.m_maxString)
+                throw CError("class dictionary string limit exceeded");
+            return result;
+        }
+        return readString(in, c, role);
+    }
     void shapeWrite(std::ostream& out, const CBinaryTypeLayout& t, const CContext& c,
                     std::size_t depth) {
         if (!depth || t.m_tag.empty() || t.m_settings.size() > c.m_maxCollection ||
             t.m_children.size() > c.m_maxCollection)
             throw CError("invalid binary type description");
-        writeString(out, t.m_tag, c, BinaryStringRole::SCHEMA);
-        putIndex(out, t.m_settings.size());
+        writeMetadataString(out, t.m_tag, c, BinaryStringRole::SCHEMA);
+        metadataIndex().write(out, t.m_settings.size());
         for (auto& setting : t.m_settings)
-            writeString(out, setting, c, BinaryStringRole::SCHEMA);
-        putIndex(out, t.m_children.size());
+            writeMetadataString(out, setting, c, BinaryStringRole::SCHEMA);
+        metadataIndex().write(out, t.m_children.size());
         for (auto& child : t.m_children)
             shapeWrite(out, child, c, depth - 1);
     }
     CBinaryTypeLayout shapeRead(std::istream& in, const CContext& c, std::size_t depth) {
         if (!depth)
             throw CError("binary type description depth exceeded");
-        CBinaryTypeLayout t{readString(in, c, BinaryStringRole::SCHEMA), {}, {}};
+        CBinaryTypeLayout t{readMetadataString(in, c, BinaryStringRole::SCHEMA), {}, {}};
         if (t.m_tag.empty())
             throw CError("empty binary type tag");
-        auto n = read_dictionary_count(in, m_index, c);
+        auto n = read_dictionary_count(in, metadataIndex(), c);
         for (std::size_t i = 0; i < n; ++i)
-            t.m_settings.push_back(readString(in, c, BinaryStringRole::SCHEMA));
-        n = read_dictionary_count(in, m_index, c);
+            t.m_settings.push_back(readMetadataString(in, c, BinaryStringRole::SCHEMA));
+        n = read_dictionary_count(in, metadataIndex(), c);
         for (std::size_t i = 0; i < n; ++i)
             t.m_children.push_back(shapeRead(in, c, depth - 1));
         return t;
@@ -163,11 +184,11 @@ class CClassDictionary {
         }
     }
     void emitClass(const CBinaryClassLayout& entry, const CContext& c) {
-        writeString(m_classOut, entry.m_name, c, BinaryStringRole::CLASS_NAME);
-        putIndex(m_classOut, entry.m_parent ? *entry.m_parent + 1 : 0);
-        putIndex(m_classOut, entry.m_properties.size());
+        writeMetadataString(m_classOut, entry.m_name, c, BinaryStringRole::CLASS_NAME);
+        metadataIndex().write(m_classOut, entry.m_parent ? *entry.m_parent + 1 : 0);
+        metadataIndex().write(m_classOut, entry.m_properties.size());
         for (auto& p : entry.m_properties) {
-            writeString(m_classOut, p.m_name, c, BinaryStringRole::SCHEMA);
+            writeMetadataString(m_classOut, p.m_name, c, BinaryStringRole::SCHEMA);
             shapeWrite(m_classOut, p.m_type, c, c.m_maxDepth);
         }
         if (!m_classOut)
@@ -404,9 +425,9 @@ public:
         detail::CLimitedOutput bounded(&buffer, remaining);
         std::ostream out(&bounded);
         if (m_configuration.m_schemas != BinarySchemaSource::EMBEDDED) {
-            putIndex(out, m_externalEvidence.size());
+            metadataIndex().write(out, m_externalEvidence.size());
             for (const auto& [name, evidence] : m_externalEvidence) {
-                writeString(out, name, c, BinaryStringRole::CLASS_NAME);
+                writeMetadataString(out, name, c, BinaryStringRole::CLASS_NAME);
                 write_digest_record(out, evidence, c);
             }
             if (!out)
@@ -414,16 +435,16 @@ public:
             return std::move(buffer).str();
         }
         if (!m_configuration.m_externalClasses) {
-            putIndex(out, m_classes.size());
+            metadataIndex().write(out, m_classes.size());
             detail::literal(out, std::move(m_classBuffer).str());
         }
         auto schema_ptr = dynamic_property_schema();
         auto types = schema_ptr ? schema_ptr->types() : std::span<const CDynamicPropertyType>{};
         if (types.size() > c.m_maxCollection)
             throw CError("binary dynamic type count exceeded");
-        putIndex(out, types.size());
+        metadataIndex().write(out, types.size());
         for (auto& t : types) {
-            writeString(out, t.m_tag, c, BinaryStringRole::SCHEMA);
+            writeMetadataString(out, t.m_tag, c, BinaryStringRole::SCHEMA);
             shapeWrite(out, describe(*t.m_pType, m_configuration, c, c.m_maxDepth), c,
                        c.m_maxDepth);
         }
@@ -440,10 +461,10 @@ public:
     }
     void decodeClasses(std::string_view bytes, const CContext& c, bool dynamic_enabled_bool) {
         std::istringstream in{std::string(bytes)};
-        const auto n = m_configuration.m_externalClasses ? 0 : read_dictionary_count(in, m_index, c);
+        const auto n = m_configuration.m_externalClasses ? 0 : read_dictionary_count(in, metadataIndex(), c);
         if (m_configuration.m_schemas != BinarySchemaSource::EMBEDDED) {
             for (std::size_t i = 0; i < n; ++i) {
-                auto name = readString(in, c, BinaryStringRole::CLASS_NAME);
+                auto name = readMetadataString(in, c, BinaryStringRole::CLASS_NAME);
                 if (name.empty() || m_externalEvidence.contains(name))
                     throw CError("empty or duplicate external class evidence identity");
                 m_externalEvidence.emplace(std::move(name), read_digest_record(
@@ -455,17 +476,17 @@ public:
         if (m_configuration.m_externalClasses)
             installExternalClasses(c, dynamic_enabled_bool);
         for (std::size_t i = 0; i < n; ++i) {
-            auto name = readString(in, c, BinaryStringRole::CLASS_NAME);
-            auto parent = getIndex(in);
+            auto name = readMetadataString(in, c, BinaryStringRole::CLASS_NAME);
+            auto parent = metadataIndex().read(in);
             if (name.empty() || parent > i)
                 throw CError("invalid binary class definition");
             (void)m_classIds.append(name, c.m_maxCollection);
             CBinaryClassLayout cls{std::move(name),
                                    parent ? std::optional<std::size_t>(parent - 1) : std::nullopt,
                                    {}};
-            auto size = read_dictionary_count(in, m_index, c);
+            auto size = read_dictionary_count(in, metadataIndex(), c);
             for (std::size_t j = 0; j < size; ++j) {
-                auto field = readString(in, c, BinaryStringRole::SCHEMA);
+                auto field = readMetadataString(in, c, BinaryStringRole::SCHEMA);
                 if (field.empty() || (dynamic_enabled_bool && field == DYNAMIC_SECTION_NAME))
                     throw CError("invalid binary field name");
                 cls.m_properties.push_back({std::move(field), shapeRead(in, c, c.m_maxDepth)});
@@ -474,10 +495,10 @@ public:
             memory::Vector<const CBinaryPropertyLayout*> flattened;
             flatten(i, flattened, c, c.m_maxDepth);
         }
-        auto types = read_dictionary_count(in, m_index, c);
+        auto types = read_dictionary_count(in, metadataIndex(), c);
         memory::UnorderedSet<std::string> tags;
         for (std::size_t i = 0; i < types; ++i) {
-            auto tag = readString(in, c, BinaryStringRole::SCHEMA);
+            auto tag = readMetadataString(in, c, BinaryStringRole::SCHEMA);
             if (tag.empty() || !tags.insert(tag).second)
                 throw CError("invalid binary dynamic type tag");
             m_dynamicTypes.push_back({std::move(tag), shapeRead(in, c, c.m_maxDepth)});

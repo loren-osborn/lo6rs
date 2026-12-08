@@ -19,6 +19,7 @@ inline constexpr std::uint32_t CLASS_DESCRIPTION_DIGEST_FLAG = 1u << 27;
 inline constexpr std::uint32_t EXTERNAL_STRING_DICTIONARY_FLAG = 1u << 28;
 inline constexpr std::uint32_t COUNTED_STRING_DICTIONARY_FLAG = 1u << 29;
 inline constexpr std::uint32_t EXTERNAL_CLASS_DICTIONARY_FLAG = 1u << 30;
+inline constexpr std::uint32_t INDEPENDENT_CLASS_DICTIONARY_FLAG = 1u << 31;
 inline std::uint32_t flags(const CBinaryConfiguration& f, DocumentMode mode, const CContext& c,
                            bool has_dynamic_vocabulary_bool) {
     const bool graph_bool = mode == DocumentMode::GRAPH;
@@ -47,7 +48,8 @@ inline std::uint32_t flags(const CBinaryConfiguration& f, DocumentMode mode, con
            (f.m_pClassDescriptionDigest ? CLASS_DESCRIPTION_DIGEST_FLAG : 0u) |
            (f.m_externalStrings ? EXTERNAL_STRING_DICTIONARY_FLAG : 0u) |
            (f.m_pStringEntryComponent ? COUNTED_STRING_DICTIONARY_FLAG : 0u) |
-           (f.m_externalClasses ? EXTERNAL_CLASS_DICTIONARY_FLAG : 0u);
+           (f.m_externalClasses ? EXTERNAL_CLASS_DICTIONARY_FLAG : 0u) |
+           (f.m_pClassStringComponent ? INDEPENDENT_CLASS_DICTIONARY_FLAG : 0u);
 }
 /// Borrowed compiled section layout; does not own native object reconstruction.
 struct CDocumentTransport {

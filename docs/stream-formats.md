@@ -1582,3 +1582,24 @@ providers; each document operation samples its provider once. The prepared plan
 retains the provider's shared ownership, not the registry. Missing registrations,
 wrong component families, empty callbacks and incompatible policies fail during
 preparation. Callback captures must remain valid for the plan's lifetime.
+
+### Independently encoded embedded class metadata
+
+For sectioned Binary revision greater than 1, set both
+`m_pClassStringComponent` and `m_pClassIndexComponent` to encode the embedded
+class section independently of object strings and indices. The selected string
+codec encodes names, property names, recursive type tags/settings and dynamic
+vocabulary tags; the selected index codec encodes class counts, parent indices
+(parent index plus one, zero for none), field counts and type cardinalities.
+Object-level class references continue to use the document's ordinary index
+codec. Bit 31 of the sectioned header selects this mode; the custom-component
+flag is also set. Neither codec's identity is implicitly inferred from those
+flags: as before, the physical profile must be agreed in advance.
+
+The class string codec must be self-delimiting for consecutive values and must
+not require the document string pool, schema extents or section services.
+The class section consequently no longer depends on the string section in this
+mode. The class and dynamic vocabulary logical ordering is unchanged, as are
+canonical class fingerprint inputs. The two codecs must be supplied together;
+this mode is currently restricted to embedded class layouts, not externally
+supplied class dictionaries or named external schemas.

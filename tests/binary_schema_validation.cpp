@@ -237,6 +237,55 @@ void independent_string_dictionary_encoding() {
     LO6RS_TEST_CHECK(graph_bytes(legacy, a) == legacy_bytes);
 }
 
+void independent_class_dictionary_encoding() {
+    CEntry a, b;
+    a.m_pNext = &b;
+    b.m_pNext = &a;
+    const CCompiledBinaryFormat legacy(CBinaryConfiguration::dictionary());
+    const auto legacy_bytes = graph_bytes(legacy, a);
+    const auto original = inspect(legacy, legacy_bytes);
+    auto cfg = CBinaryConfiguration::dictionary();
+    cfg.m_pClassStringComponent = framed_string(base64_field(quoted_field()));
+    cfg.m_pClassIndexComponent = decimal_index();
+    LO6RS_TEST_THROWS(CCompiledBinaryFormat(cfg));
+    cfg.m_revision = 2;
+    cfg.m_pClassDictionaryDigest = crc32_digest();
+    const CCompiledBinaryFormat format(cfg);
+    const auto bytes = graph_bytes(format, a);
+    const auto info = inspect(format, bytes);
+    LO6RS_TEST_CHECK(canonical_class_dictionary(info.m_classes) ==
+                     canonical_class_dictionary(original.m_classes));
+    LO6RS_TEST_CHECK(info.m_dynamicTypes == original.m_dynamicTypes);
+    const auto start = static_cast<std::size_t>(info.m_sectionOffsets[1]);
+    std::ostringstream prefix;
+    cfg.m_pClassIndexComponent->write(prefix, info.m_classes.size());
+    cfg.m_pClassStringComponent->write(prefix, info.m_classes.front().m_name, {}, {});
+    LO6RS_TEST_CHECK(bytes.substr(start, prefix.str().size()) == prefix.str());
+    auto graph = load_graph(format, bytes);
+    check_graph(graph, a, b);
+    // Class metadata does not enter the object string pool solely by virtue
+    // of being used in a class definition.
+    LO6RS_TEST_CHECK(info.m_strings.size() < original.m_strings.size());
+    auto bad = bytes;
+    bad.at(start) = '!';
+    LO6RS_TEST_THROWS(inspect(format, bad));
+    bad = bytes;
+    bad.at(start + prefix.str().size() - 1) = '!';
+    LO6RS_TEST_THROWS(inspect(format, bad));
+    auto wrong = cfg;
+    wrong.m_pClassStringComponent = dictionary_string();
+    LO6RS_TEST_THROWS(CCompiledBinaryFormat(wrong));
+    wrong = cfg;
+    wrong.m_pClassIndexComponent.reset();
+    LO6RS_TEST_THROWS(CCompiledBinaryFormat(wrong));
+    wrong.m_pClassStringComponent.reset();
+    LO6RS_TEST_THROWS(load_graph(CCompiledBinaryFormat(wrong), bytes));
+    wrong = cfg;
+    wrong.m_externalClasses = [classes = original.m_classes](const CContext&) { return std::optional{classes}; };
+    LO6RS_TEST_THROWS(CCompiledBinaryFormat(wrong));
+    LO6RS_TEST_CHECK(graph_bytes(legacy, a) == legacy_bytes);
+}
+
 void external_indexed_class_dictionary() {
     CEntry a, b;
     a.m_pNext = &b;
@@ -327,6 +376,7 @@ int main() try {
     external_class_validation();
     external_string_validation();
     independent_string_dictionary_encoding();
+    independent_class_dictionary_encoding();
     external_indexed_class_dictionary();
     return 0;
 } catch (const std::exception& e) {

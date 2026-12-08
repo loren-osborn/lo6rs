@@ -62,10 +62,12 @@ inline CSectionLayout section_layout(const CBinaryConfiguration& f,
             break;
         case BinarySection::CLASSES: {
             CStreamSectionSpec entry{"classes", {}};
-            if (f.usesStringDictionary())
-                entry.m_readDependencies.push_back("strings");
-            add_dependencies(entry, StreamStringRole::CLASS_NAME);
-            add_dependencies(entry, StreamStringRole::SCHEMA);
+            if (!f.m_pClassStringComponent) {
+                if (f.usesStringDictionary())
+                    entry.m_readDependencies.push_back("strings");
+                add_dependencies(entry, StreamStringRole::CLASS_NAME);
+                add_dependencies(entry, StreamStringRole::SCHEMA);
+            }
             specs.push_back(std::move(entry));
             slots.push_back(1);
             break;
@@ -175,6 +177,23 @@ inline void validate(const CBinaryConfiguration& f) {
             entry.poolRequirement() != StreamPoolRequirement::NONE ||
             !entry.sectionDependencies().empty())
             throw CError("string dictionary entry codec requires unavailable bootstrap knowledge");
+    }
+    if (bool(f.m_pClassStringComponent) != bool(f.m_pClassIndexComponent))
+        throw CError("independent class dictionary requires both string and index codecs");
+    if (f.m_pClassStringComponent) {
+        if (!have[1] || f.m_externalClasses || f.m_schemas != BinarySchemaSource::EMBEDDED ||
+            f.m_magic.empty() || f.m_revision <= 1)
+            throw CError("independent class dictionary requires a versioned embedded class section");
+        const auto& entry = *f.m_pClassStringComponent;
+        const auto& index = *f.m_pClassIndexComponent;
+        require_stream_representation(entry.representation(), StreamDocumentKind::BINARY);
+        require_stream_representation(index.representation(), StreamDocumentKind::BINARY);
+        require_stream_boundary(entry.boundaryContract(), StreamBoundaryContext::CONSECUTIVE_VALUES);
+        require_stream_index_boundary(index.boundaryContract());
+        if (entry.boundaryContract().m_kind == StreamBoundaryKind::SCHEMA_EXTENT ||
+            entry.poolRequirement() != StreamPoolRequirement::NONE ||
+            !entry.sectionDependencies().empty())
+            throw CError("class dictionary string codec requires unavailable bootstrap knowledge");
     }
     if (f.m_externalClasses && (!f.m_pClassDictionaryDigest ||
                                 f.m_schemas != BinarySchemaSource::EMBEDDED))

@@ -54,6 +54,10 @@ struct CBinaryConfiguration {
     /// Both codecs must be supplied; neither may depend on the table being decoded.
     std::shared_ptr<const CStreamStringCodec> m_pStringEntryComponent;
     std::shared_ptr<const CStreamIndexCodec> m_pStringCountComponent;
+    /// Optional independent codecs for embedded class metadata (including dynamic types).
+    /// These do not affect indices referring to classes in object data.
+    std::shared_ptr<const CStreamStringCodec> m_pClassStringComponent;
+    std::shared_ptr<const CStreamIndexCodec> m_pClassIndexComponent;
     // Consumer-defined representations require a distinct externally agreed revision.
     std::optional<CStreamValueConfiguration> m_valueComponents;
     std::shared_ptr<const CStreamIndexCodec> m_pIndexComponent, m_pCountComponent;
@@ -65,6 +69,7 @@ struct CBinaryConfiguration {
         return m_valueComponents.has_value() || m_pIndexComponent || m_pCountComponent ||
                m_pHeaderComponent || m_pFieldComponent || m_pCollectionComponent ||
                m_pStringEntryComponent || m_pStringCountComponent ||
+               m_pClassStringComponent || m_pClassIndexComponent ||
                (m_pGraphEnvelope && m_pGraphEnvelope != table_graph_envelope());
     }
     memory::Vector<std::shared_ptr<const CStreamSectionComponent>> m_extraSections;
