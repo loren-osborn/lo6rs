@@ -67,10 +67,69 @@ The mandatory linked `application_metadata_schema()` provider and explicit empty
 
 ## 2. Priorities for continued development
 
-For the active serialization workstream, follow the bounded sequence in the
-[2026-12-07 serialization design](serialization-design-2026-12-07.md). The
-older priorities below remain historical context, not an instruction to reopen
-completed increments.
+### Owner-approved sequence (2026-12-08)
+
+This sequence governs the next development phases for LO6RS and embedded
+ILCPL. It supersedes earlier proposed priority orders, not the outstanding
+requirements themselves. Work in small, independently green TDD increments;
+repair CI regressions before advancing. Complete the active phase before
+shifting the main development effort to the next one. Necessary prerequisites
+and correctness fixes may be addressed along the way.
+
+| Phase | Main focus | Exit criterion |
+|---|---|---|
+| 1 | Shared bit/byte reflected execution | At least one real reflected class uses independently configured bit and byte property encodings in one continuous bounded stream. Verify actual bytes, reconstruction, alignment/extent, invalid values, truncation and transactional failure. Integrate into prepared operations rather than a parallel toy serializer. |
+| 2 | Application-defined serialization types | A library-defined `DefaultSerializationTypes` enum (provisional spelling) on the serialization base abstraction supplies Text, Binary and Wire. A registry/map associates mode keys with configured serialization plans. Ordinary CObject serialization can select them by enum; applications can introduce their own enum-named modes without modifying the library. Preserve existing explicit configuration APIs and format bytes. |
+| 3 | Virtual per-class selection | A CObject subclass can override the requested-mode dispatcher/selection hook, delegate to inherited behavior, choose an alternative arbitrary configured plan, or explicitly reject a mode (for example CFrame rejecting Text). Verify inheritance, both I/O directions, unknown/runtime bridges, nested boundaries and rollback. |
+| 4 | Initial branch coverage | Establish fresh comparable GCC reports; add behavior-focused tests until both LO6RS and ILCPL independently exceed 20% on the existing published non-throw branch-record metric. Do not average the libraries. |
+| 5 | Documentation comprehensibility | Review current guides and public API documentation for accurate serialization coverage, navigability, examples, terminology and natural prose; regenerate reference, check links and exercise examples. Neither claim human authorship nor insert gratuitous AI-authorship commentary. |
+| 6 | Source comprehensibility | Repeat the earlier cognitive-clarity pass on the mature codebase. Review C++ files above approximately 200–250 lines for cohesive responsibilities, split when useful, and align source organization with the documentation. Keep genuinely cohesive files intact; preserve public/persistent contracts and test coverage. |
+| 7 | Progressive branch coverage | After the clarity passes, raise each library's branch coverage in roughly 10–20 percentage-point increments (e.g. 30–40%, 50–60%, 70%, then above 80%). Record separate measured results at each checkpoint; stop only when both exceed 80%. |
+
+The detailed [serialization checklist](development/serialization-roadmap.md)
+tracks the remaining format work. Complete the practical integration needed
+for phases 1–3; defer unrelated new component families or speculative format
+extensions. Remaining partial-schema recovery, provenance, storage, negotiated
+Wire, historical assets and ALife obligations stay visible in that checklist;
+this ordering is not a declaration that they are implemented or a waiver of
+release acceptance. Schedule additional feature work explicitly rather than
+letting it postpone the coverage and clarity phases indefinitely.
+
+#### Design direction for phases 2–3
+
+See the [serialization design](serialization-design-2026-12-07.md#named-serialization-types-and-virtual-dispatch-2026-12-08)
+for the proposed runtime dispatch contract and open API decisions. C++ enums
+cannot be extended by an application, so reserve the built-in enum for the
+three library modes and accept application enum types through a type-safe
+registry key or equivalent extension API. A runtime virtual selection hook
+is the preferred starting point; compile-time helpers may register defaults
+or express static restrictions but must not remove polymorphic substitution.
+No API, numbering or default promotion is committed by this roadmap change.
+
+#### Coverage measurement and safeguards
+
+Use the existing separate LO6RS/ILCPL GCC/gcov reports and the documented
+[coverage workload](testing.md#coverage-and-serialization-fuzzing). The README
+badges publish non-throw branch records; also record raw branch records and
+line coverage for transparency. These are workload-dependent records, not
+unique source decisions. The owner's current estimate is below 10% for each;
+a fresh successful comparable run must establish the actual baseline. Keep
+compiler, SDK, instrumentation, source inclusion, and workload configuration
+comparable. Record commit, numerator, denominator, raw/filtered rates and
+uncompiled or unavailable paths. Do not shrink the denominator, suppress
+warnings, disable tests, remove error paths or add meaningless assertions to
+raise a score. Prioritize normal behavior, error paths, boundaries, rollback,
+lifetime and cross-component interaction; keep normal test runtime near the
+existing target of 45 seconds. These are development-phase exit criteria,
+not a new automatic CI failure threshold. An instrumented failure or a stale
+badge cannot establish completion.
+
+
+### Earlier development priorities (historical context)
+
+The older priorities below remain requirements traceability and historical
+context, not an instruction to reopen completed increments or supersede the
+owner-approved sequence above.
 
 The understandability pass now has a dedicated [progress ledger](development/understandability-progress.md).
 Checkpoint 17 qualified the selected Duktape, Node/V8 and local Lua runtime
@@ -80,11 +139,11 @@ current status from historical evidence. The full release matrix and actual
 Doxygen extraction remain outstanding. This does not change the requirements
 or close the external historical-format workstream.
 
-Work within the agreed contract before extending it. These are suggested priorities rather than a newly accepted feature list:
+The following earlier suggested priorities are retained for traceability rather than as the current schedule:
 
 The [stable-release plan and design review](release-plan.md) organizes these obligations into proposed release gates and short owner-review batches. It does not supersede the governing design or silently defer any requirement.
 
-0. **Merge-friendly default serialization and ALife migration (immediate focus).** See [normative §7](design-decisions-2026-11-25.md#merge-friendly-default-text-and-polymorphic-persistence-2026-11-27) and [implementation/acceptance plan](text-format-revision.md). Count-free indented `CText` (formerly `MergeText`), polymorphic tree API, first-encounter inline graph framing, named semantic enum persistence and the six migrated ALife assets are implemented. Complete migration regression qualification; extend unresolved tree recovery, tree-merge and write-time graph identity coverage, independent structural format composition and explicit legacy enum migration tests. Keep JavaScript optional and do not maintain old-format normal ALife I/O.
+0. **Merge-friendly default serialization and ALife migration (earlier focus).** See [normative §7](design-decisions-2026-11-25.md#merge-friendly-default-text-and-polymorphic-persistence-2026-11-27) and [implementation/acceptance plan](text-format-revision.md). Count-free indented `CText` (formerly `MergeText`), polymorphic tree API, first-encounter inline graph framing, named semantic enum persistence and the six migrated ALife assets are implemented. Complete migration regression qualification; extend unresolved tree recovery, tree-merge and write-time graph identity coverage, independent structural format composition and explicit legacy enum migration tests. Keep JavaScript optional and do not maintain old-format normal ALife I/O.
 1. **Metadata, undefined data recovery and runtime-defined classes (continue after/alongside format dependencies).** The first native slice registers a missing reflected class on demand during graph loading, tested across independent processes and all codecs. The next milestones are:
    - Early linked consumer metadata contract and authoritative registration validation implemented (§15); missing required keys now reported on graph recovery descriptors. Consumer-supplied inferred metadata capture and validation now implemented; additional external grammar evidence needed.
    - Isolated scalar/string overrides and composition characterized in the independent source consumer; consumer framed binary recovery and opaque-only variant now tested. Independent sectioned layout and alternate identity fixture now implemented (§7); independent framed unknown records and staged graph-specific construction/body and field payload hooks are now tested. Broader external grammar composition and exact historical fixtures remain open.

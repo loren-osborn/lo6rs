@@ -46,27 +46,28 @@ and bit transport without claiming that final integration.
 | Build portability | C++20 and minimal dependencies, temporary MSVC Boost.Any workaround retained; RTTI/exception-free library-wide qualification outstanding |
 | Release | Advanced alpha, not a release candidate. Last confirmed external green `7d9ebdc`; owner formatting/Doxygen checkpoint `3e2b4de` and later commits unqualified as a complete matrix |
 
-## Suggested dependency order from here
+## Current development order (owner-approved December 8)
 
-1. Finish shared bit/byte reflected execution on a bounded real class fixture;
-   remaining practical reflected scalar/compound bindings. Avoid changing default formats.
-2. Unify prepared physical and schema/knowledge policy configuration, preserve
-   partial historical evidence and extend compatibility events transactionally.
-3. Qualify standalone selected-schema Text and Binary candidates: complete
-   practical semantic coverage, resource identity, provenance and real
-   application round trips. Promote only after explicit review.
-4. Complete placement/storage and explicit nested plan integration as needed;
-   close native catalog and general read-time knowledge gaps.
-5. Advance negotiated Wire from framed offline sessions to host-configurable
-   strategy and live transport; apply actual use cases rather than inventing
-   unnecessary protocol machinery.
-6. Run real historical fixtures and ALife, pinned formatting/Doxygen, full
-   strict compiler/SDK regression matrix, sanitizers/fuzz and release review.
+The [governing roadmap](../roadmap.md#owner-approved-sequence-2026-12-08)
+sets the following priority sequence, replacing the earlier suggested order:
 
-Stages overlap. There is no defensible percentage-complete estimate: the
-integration and qualification work is not proportional to checklist counts.
-The deferred CFrame inverse reconstruction and animated 3D inverse research
-remain outside the initial release gate.
+1. Shared reflected bit/byte execution on a bounded actual class fixture.
+2. Application-defined enum-named serialization types and configuration lookup.
+3. Virtual per-class dispatch with inherited redirection or explicit refusal.
+4. Both LO6RS and ILCPL independently above 20% branch coverage.
+5. Documentation comprehensibility and current reference generation.
+6. Source comprehensibility refactor, reviewing files over roughly 200–250 lines.
+7. Branch coverage increases of roughly 10–20 percentage points per tranche
+   until both libraries independently exceed 80%.
+
+The new dispatch features and quality milestones are planned, not implemented.
+The owner's below-10% estimate is not a fresh measurement. Use the existing
+published non-throw branch-record metric, report raw coverage and line coverage
+as well, and establish a comparable baseline before claiming progress. All
+remaining serialization/storage/Wire/historical acceptance obligations above
+remain open; feature prerequisites may be addressed within phases 1–3, but
+unrelated expansion should not postpone the quality phases. No existing
+format defaults or external qualification status changed in the roadmap update.
 
 ## This iteration's verification
 

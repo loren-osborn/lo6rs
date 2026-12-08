@@ -892,3 +892,54 @@ default change or change of plan during an operation. A reflected definition
 is ordinary data with a typed dependency and immutable prepared parameters.
 Custom Text encoding cannot claim native opaque provenance. Bit Boolean
 components remain separate until shared cursor execution is integrated.
+
+## Named serialization types and virtual dispatch (2026-12-08)
+
+Owner-approved roadmap direction; not yet implemented. First integrate shared
+bit/byte reflected execution, then add named serialization types and virtual
+per-class dispatch. The [governing roadmap](roadmap.md#owner-approved-sequence-2026-12-08)
+sets the subsequent coverage and clarity milestones.
+
+- Expose a built-in enum on the serialization base abstraction, provisionally
+  `DefaultSerializationTypes`, with Text, Binary and Wire values. A CObject
+  serialize entry point should look up the requested type in a configuration
+  registry/map and execute the selected prepared configuration. The application
+  can register its own pantheon of named types and request them by enum value.
+  Preserve existing explicitly configured operations and distinguish the mode
+  identifier from a physical format/version, document mode (tree/graph/forest/
+  direct object), or compatibility mode.
+- C++ enums are closed. A proposed extension mechanism is a typed adapter from
+  the application's enum into a registry key that retains enum-domain identity
+  (or an explicitly allocated namespace); do not silently equate unrelated enum
+  values. Reuse existing RTTI-independent identity infrastructure if appropriate.
+  Built-in mode IDs and application registrations must have unambiguous lookup,
+  duplicate and missing-key handling, lifetimes and ownership. Exact API,
+  registry scope (application/context or otherwise), naming, replacement,
+  identity and registration semantics are open implementation decisions. Do not
+  serialize arbitrary native enum ordinals as durable wire identifiers.
+- The selection/dispatch path must be virtual on CObject (or use an equivalent
+  overridable selection seam reached by the public operation). A subclass may
+  delegate to its base, substitute any valid configured plan for a requested
+  mode, or reject that mode. Inheritance makes the policy available to descendants
+  unless they override it. For example, CFrame may refuse Text or select a
+  specialized representation. A compile-time helper can declare supported modes
+  or generate overrides but cannot by itself replace runtime polymorphism for
+  base references, runtime-defined and unknown classes.
+- Resolve selection, authorization and validation before starting I/O. Keep the
+  prepared plan immutable for the duration of the operation; do not silently
+  reinterpret bytes mid-stream. Nested class overrides require a specifically
+  prepared, discoverable framing/placement boundary, with a corresponding reader
+  plan. Do not change the parent's physical plan simply because a child chooses
+  a different representation. An unknown class cannot run an instance virtual
+  before it exists: for initial reads, the host-selected plan and authorized
+  class/descriptor resolution must provide enough information to construct or
+  recover it, or reject. Plan selection for direct restoration may use an existing
+  instance. Keep reader authorization and historical translation independent.
+- Acceptance: default and user enum requests; distinct application mode domains;
+  missing/duplicate registrations and invalid plan rejection; base-reference
+  virtual selection; inherited and further-overridden policies; deliberate Text
+  refusal with no partial publication; alternate physical plan round trip;
+  explicitly bounded nested override; stable existing format bytes; transaction
+  rollback, class authorization and runtime/unknown bridge behavior. Exercise
+  strict GCC and Clang and preserve existing API consumers. No implementation or
+  default format promotion is implied by this design note.

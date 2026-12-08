@@ -3,7 +3,12 @@
 This is the rolling implementation-status companion to the governing
 [serialization design](../serialization-design-2026-12-07.md). Checked items
 are completed within the scope stated, not claims of full external CI or
-historical compatibility. Update this checklist at each bounded checkpoint.
+historical compatibility. Update this checklist at each bounded checkpoint. The
+[owner-approved sequence of December 8](../roadmap.md#owner-approved-sequence-2026-12-08)
+governs scheduling: shared bit/byte execution, named application modes, virtual
+class dispatch, then branch coverage above 20% in each library, documentation
+clarity, source clarity, and progressive coverage above 80% in each. The
+remaining technical checklist is not an alternative priority order.
 
 ## Completed foundations and building blocks
 
@@ -177,7 +182,8 @@ historical compatibility. Update this checklist at each bounded checkpoint.
   explicit routing and a host publication transaction contract.
 - [ ] Finalize/qualify the versioned self-describing Binary candidate; extend
   Text beyond runtime declarations to complete native class layouts, graph and
-  other modes, schema evidence and the final editing grammar. Promote new defaults
+  other modes and schema evidence where needed; inner class metadata
+  hand-editability is not a priority. Promote new defaults
   only deliberately; qualify unchanged legacy/historical configurations.
 - [x] Batched eight-way ordered key/value reconciliation, partial value
   transfer, surplus-key removal, canonical ordering, final independent
@@ -195,8 +201,15 @@ historical compatibility. Update this checklist at each bounded checkpoint.
   from supplied initial knowledge. Actual cyclic graph with a changed base layout.
 - [x] Opt-in merge-friendly runtime-schema Text revision 2: two indented
   enclosures, editable values, exact schema inspection and rollback.
-- [ ] **Next:** Finish native-schema self-describing Text and integrate
-  stream-backed mixed bit/byte execution with reflected document properties.
+- [ ] **Next (phase 1):** Integrate stream-backed mixed bit/byte execution with
+  reflected document properties. Demonstrate actual reflected values sharing
+  one bounded cursor, explicit alignment and extent, prepared configurations,
+  round trip and transactional failures.
+- [ ] **Phase 2:** Library default Text/Binary/Wire enum and application-defined
+  enum-named serialization types; configuration registry and CObject dispatch.
+- [ ] **Phase 3:** Virtual per-class mode selection, inherited redirection or
+  rejection, reader symmetry and explicitly bounded nested overrides. See
+  [dispatch design](../serialization-design-2026-12-07.md#named-serialization-types-and-virtual-dispatch-2026-12-08).
 - [ ] Reflectable protocol/authority and strategy configuration, adaptive
   full-transfer fallback, fragmented batches if needed, stronger digest choices,
   error/timeouts and live transport integration, additional payload modes,

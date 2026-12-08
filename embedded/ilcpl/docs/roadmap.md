@@ -87,3 +87,25 @@ After Phase D, resume the semantic type redesign: defaults, units, allowed
 value and editor increments, enumeration/bitfield composition, editing and
 serialization contracts. These are LO6RS milestones, not ILCPL requirements.
 See the [parent roadmap](../../../docs/roadmap.md).
+
+
+## Shared quality milestones (2026-12-08)
+
+The [owner-approved parent roadmap](../../../docs/roadmap.md#owner-approved-sequence-2026-12-08)
+now governs scheduling across LO6RS and ILCPL. The immediate feature work is
+LO6RS shared bit/byte reflected execution, application-defined serialization
+types and virtual per-class configuration selection. These are not reasons to
+reopen the ILCPL invocation architecture or make ILCPL depend on LO6RS.
+
+After those feature phases, establish a fresh comparable GCC coverage baseline
+and add meaningful ILCPL tests until its own non-throw branch-record coverage
+exceeds 20%, independently of the LO6RS result. Then review documentation
+for correctness, navigation, clarity and natural prose; repeat the source
+comprehensibility pass with roughly 200–250 lines as a review heuristic,
+not a mechanical splitting limit. Afterward improve coverage in roughly
+10–20 percentage-point increments until ILCPL and LO6RS each exceed 80%.
+Keep standalone consumer tests and disabled-RTTI/exception contracts intact.
+Report raw and non-throw branch records and line coverage, with comparable
+configuration and no denominator manipulation. See the parent
+[coverage guide](../../../docs/testing.md#coverage-and-serialization-fuzzing).
+These are planned development exit criteria, not a new automatic CI gate.

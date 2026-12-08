@@ -1111,3 +1111,23 @@ without an actual layout requirement.
 The three new Boolean numeric/profile suites passed strict Clang 17 Debug
 (0.10 s) and GCC 14.2 Debug (0.11 s) builds and CTest. Full external CI,
 optional SDKs, pinned formatting and fresh Doxygen still pending.
+
+
+### Owner-approved development order (2026-12-08)
+
+Read [the governing roadmap](../roadmap.md#owner-approved-sequence-2026-12-08)
+first for scheduling. Next implement a real mixed bit/byte reflected property
+fixture and integrate it into prepared execution; then enum-named configurable
+serialization modes (library Text/Binary/Wire plus application enum types) and
+virtual per-class selection/redirection/refusal. Resolve physical plans before
+I/O and use explicit nested boundaries. See the
+[dispatch design](../serialization-design-2026-12-07.md#named-serialization-types-and-virtual-dispatch-2026-12-08).
+After those features, raise both libraries independently above 20% on the
+published non-throw branch-record metric, review documentation for current,
+natural readable prose and navigation, then repeat source clarity refactoring
+with a 200–250-line review heuristic. Subsequently raise coverage in roughly
+10–20 percentage-point steps until both exceed 80%. Fresh baseline required;
+no coverage claim based on a stale badge or failed CI. Keep other outstanding
+serialization and acceptance obligations visible, but do not let speculative
+feature expansion postpone this quality sequence. This checkpoint is
+planning-only; no further C++ changes or tests executed.
