@@ -4055,3 +4055,22 @@ checks preserve existing bytes. Independent mixed-object header syntax probe
 passed with an unavailable custom format inventory guard. Public type naming,
 committed reference snapshot checks and Git whitespace checks passed. No full
 matrix, fresh Doxygen, pinned formatting, new sanitizer or coverage run claimed.
+
+## Named serialization modes and root/direct dispatch (2026-12-08)
+
+Owner baseline `f41444b` supplied with regenerated formatting and API
+reference, with external CI running. Registry `890461d` and the subsequent
+virtual selection checkpoint were developed test-first; missing APIs were
+rejected before implementation. Strict Clang 17 Debug and GCC 14.2 Debug
+both built and passed the two new named-mode suites, including independent
+header compilation (0.01 s each). Clang also rebuilt and passed the existing
+stream-profile and lightweight-reflection suites (0.03 s). Verified reserved
+and application IDs, collision/unknown/invalid-plan failures, explicit
+replacement and snapshot lifetime, direct default-byte equivalence, native
+inheritance, runtime and unknown bridges, alternate registered and independent
+plans, host-selected tree/graph roots, class authorization, explicit nested
+payload framing, byte limits, and rollback. Local SDK integrations were
+not enabled. No changed default representation, warning suppression or
+new dependencies. CObject consumers must rebuild for the new virtual hook.
+Fresh pinned formatting/Doxygen generation, full external CI, sanitizer
+qualification and comparable coverage measurements remain outstanding.

@@ -82,7 +82,7 @@ library documentation and application-specific research.
 |---|---|---|
 | 1 | Shared bit/byte reflected execution (initial fixture implemented) | At least one real reflected class uses independently configured bit and byte property encodings in one continuous bounded stream. Verify actual bytes, reconstruction, alignment/extent, invalid values, truncation and transactional failure. Integrate into prepared operations rather than a parallel toy serializer. |
 | 2 | Application-defined serialization types (registry implemented) | After the public-documentation scope review, expose `DefaultSerializationTypes` (provisional name) with Text, Binary and Wire on the serialization base abstraction. Dispatch takes an `unsigned int` mode, normally supplied by an enum; application enums use additional numeric IDs in the same registry. Map mode IDs to configurations. Preserve explicit configuration APIs and existing format bytes. |
-| 3 | Virtual per-class selection | A CObject subclass can override the requested-mode dispatcher/selection hook, delegate to inherited behavior, choose an alternative arbitrary configured plan, or explicitly reject a mode (for example an image asset rejecting Text). Verify inheritance, both I/O directions, unknown/runtime bridges, nested boundaries and rollback. |
+| 3 | Virtual per-class selection (root/direct implemented; nested integration open) | A CObject subclass can override the requested-mode dispatcher/selection hook, delegate to inherited behavior, choose an alternative arbitrary configured plan, or explicitly reject a mode (for example an image asset rejecting Text). Verify inheritance, both I/O directions, unknown/runtime bridges, nested boundaries and rollback. |
 | 4 | Initial branch coverage | Establish fresh comparable GCC reports; add behavior-focused tests until both LO6RS and ILCPL independently exceed 20% on the existing published non-throw branch-record metric. Do not average the libraries. |
 | 5 | Documentation comprehensibility | Review current guides and public API documentation for accurate serialization coverage, navigability, examples, terminology and natural prose; regenerate reference, check links and exercise examples. Neither claim human authorship nor insert gratuitous AI-authorship commentary. |
 | 6 | Source comprehensibility | Repeat the earlier cognitive-clarity pass on the mature codebase. Review C++ files above approximately 200–250 lines for cohesive responsibilities, split when useful, and align source organization with the documentation. Keep genuinely cohesive files intact; preserve public/persistent contracts and test coverage. |
@@ -108,8 +108,9 @@ IDs. There is no separate enum-domain key or requirement to extend the built-in
 enum. Reject accidental registration collisions and unknown IDs; document the
 reserved values and registry ownership. Scoped enums may use an explicit checked
 conversion or convenience overload. Runtime virtual selection remains fundamental;
-compile-time helpers must not remove polymorphic substitution. Exact numbering
-and API names beyond the mode parameter remain provisional.
+compile-time helpers must not remove polymorphic substitution. The implemented registry reserves 0 (Text), 1 (Binary), and 2 (Wire). The
+root/direct selection hook is implemented; automatic nested selection and
+new-object reader plan discovery remain on the integration checklist.
 
 #### Coverage scheduling — proposed refinement for owner review
 

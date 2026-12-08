@@ -887,9 +887,9 @@ components remain separate until shared cursor execution is integrated.
 
 ## Named serialization types and virtual dispatch (2026-12-08)
 
-Owner-approved roadmap direction; not yet implemented. First integrate shared
-bit/byte reflected execution. Complete the public-documentation scope review
-before adding named serialization types and virtual per-class dispatch. The [governing roadmap](roadmap.md#owner-approved-sequence-2026-12-08)
+Owner-approved roadmap direction, with the initial registry and root/direct
+selection implemented. The first shared bit/byte fixture and the public
+documentation scope review precede this work. The [governing roadmap](roadmap.md#owner-approved-sequence-2026-12-08)
 sets the subsequent coverage and clarity milestones.
 
 - Expose a built-in enum on the serialization base abstraction, provisionally
@@ -937,6 +937,24 @@ sets the subsequent coverage and clarity milestones.
   rollback, class authorization and runtime/unknown bridge behavior. Exercise
   strict GCC and Clang and preserve existing API consumers. No implementation or
   default format promotion is implied by this design note.
+
+### Implemented named-mode contract
+
+`CCompiledDocumentFormat::DefaultSerializationTypes` reserves numeric IDs
+0–2, with a namespace alias. `CSerializationRegistry` starts with the existing
+compiled defaults; applications own independent registries and may explicitly
+replace a mapping. Lookup returns a shared immutable prepared plan snapshot.
+`CObject::selectSerialization` defaults to the requested plan, may return any
+prepared plan or null (rejection), and is called by the registry before I/O.
+The named direct-object `serialize` / bounded `deserialize` pair uses that
+same selection for existing instances. Existing explicit APIs are unchanged.
+Root tree/graph operations can select once and invoke the compiled plan;
+new-root reconstruction remains host-selected. Explicitly framed nested
+payloads can select independently, but automatic per-child plan switches and
+class-policy resolution for newly allocated roots remain open. A mode request
+is neither a serialized tag nor a security authorization. Registry mutation
+requires external synchronization. The new virtual function requires consumers
+of the CObject ABI to rebuild.
 
 ### First integrated shared bit/byte execution (2026-12-08)
 

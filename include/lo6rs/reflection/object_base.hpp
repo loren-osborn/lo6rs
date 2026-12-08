@@ -2,12 +2,19 @@
  * @brief Native object identity, lifetime, and retained dynamic/opaque state.
  */
 #pragma once
+#include <iosfwd>
 #include <span>
 #include <utility>
 #include <lo6rs/event_listener.hpp>
 #include <lo6rs/formats/opaque.hpp>
 
 namespace lo6rs {
+namespace serialization {
+struct CContext;
+class CCompiledDocumentFormat;
+class CSerializationRegistry;
+inline const CSerializationRegistry& default_serialization_registry();
+} // namespace serialization
 class CDynamicPropertyBag;
 struct CDynamicProperty;
 namespace detail {
@@ -138,6 +145,25 @@ public:
                 }
         throw std::out_of_range("unknown generic property");
     }
+    /// Select a prepared plan for a named request, before any I/O. Return null
+    /// to reject the mode. Inherit this policy or override it in a derived class.
+    virtual std::shared_ptr<const serialization::CCompiledDocumentFormat>
+    selectSerialization(unsigned int, const serialization::CSerializationRegistry&,
+                        std::shared_ptr<const serialization::CCompiledDocumentFormat> plan_ptr) const {
+        return plan_ptr;
+    }
+    /// Encode a direct object using named dispatch. Include serialization/modes.hpp.
+    std::string serialize(unsigned int mode, const serialization::CSerializationRegistry& registry,
+                          const serialization::CContext& context) const;
+    std::string serialize(unsigned int mode, const serialization::CSerializationRegistry& registry =
+                                                serialization::default_serialization_registry()) const;
+    /// Restore this existing object from an explicitly bounded direct-object payload.
+    void deserialize(std::istream& in, std::size_t size, unsigned int mode,
+                     const serialization::CSerializationRegistry& registry,
+                     const serialization::CContext& context);
+    void deserialize(std::istream& in, std::size_t size, unsigned int mode,
+                     const serialization::CSerializationRegistry& registry =
+                         serialization::default_serialization_registry());
     virtual bool handleUnknownProperty(std::string_view, const serialization::CGenericValue&) {
         return false;
     }

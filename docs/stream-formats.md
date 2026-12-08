@@ -313,6 +313,51 @@ The read-only `default_serialization_registry()` provides standard modes
 without application-specific registration. Explicit configured operations
 remain available and unchanged.
 
+### Class-specific selection
+
+`CObject::serialize(mode, registry, context)` stages a direct-object payload
+and returns its bytes. `deserialize(input, size, mode, registry, context)`
+restores an existing object from a bounded payload. Both use
+`CSerializationRegistry::select(object, mode)` before any document I/O.
+The context and registry arguments can be omitted for standard operations
+(the registry may also be passed without a context).
+
+Override `selectSerialization(unsigned int, const CSerializationRegistry&,
+CSerializationRegistry::Plan) const` to reject a request by returning an
+empty plan, return the supplied plan, look up another registered plan, or
+return an independently prepared plan. For example, inside a reflected
+asset class:
+
+```cpp
+CSerializationRegistry::Plan selectSerialization(
+    unsigned int mode, const CSerializationRegistry& registry,
+    CSerializationRegistry::Plan plan_ptr) const override {
+    if (mode == DefaultSerializationTypes::TEXT)
+        return {};
+    if (mode == SAVE_GAME)
+        return registry.lookup(COMPACT_SAVE);
+    return CObject::selectSerialization(mode, registry, std::move(plan_ptr));
+}
+```
+
+Here `SAVE_GAME` and `COMPACT_SAVE` are application enum values registered
+by the host. The original mode must exist even if an override redirects it.
+Selection is synchronous and should depend on information available before
+both reading and writing; it must not depend on values yet to be decoded.
+Native subclasses and generated bridges inherit ordinary C++ overrides.
+An explicit configured operation bypasses this named policy by design;
+this is not an access-control mechanism.
+
+For tree or graph roots, select the plan once using `registry.select(root,
+mode)` and invoke the appropriate compiled operation. Before a new root
+exists, the reader must know the selected plan from host policy or an outer
+format contract, rather than calling a virtual function on an unconstructed
+object. The plan does not switch automatically for embedded or referenced
+objects. An application may independently select a nested direct-object
+payload if it explicitly frames the bytes and supplies the same plan on
+read. Such a boundary does not create an automatic cross-payload graph or
+transaction. General automatic nested selection remains future work.
+
 The following complete example is compiled and run by CTest.
 
 <!-- lo6rs-example: stream_profiles -->

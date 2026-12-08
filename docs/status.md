@@ -26,8 +26,10 @@ extent, independent packing and significance orders, aligned byte transfers
 and padding with structured errors. Unsigned, signed, Boolean and IEEE
 floating bit codecs, bit-length frames and bounded byte-codec bridges share
 those cursors. Ordinary prepared documents now also offer independent
-byte-stream floating bit-pattern bindings. Compiled document codecs still do
-not execute bit-level components through a shared cursor. See the
+byte-stream floating bit-pattern bindings. Known-layout prepared direct objects now execute bit-level Booleans and
+byte properties through a shared cursor; general graph and per-property
+integration remains open. Named serialization modes and virtual root/direct
+plan selection are available through `lo6rs/serialization/modes.hpp`. See the
 [December 8 serialization status breakdown](development/serialization-status-2026-12-08.md)
 and [stream composition](stream-formats.md#bounded-bit-cursors) for the
 remaining work.

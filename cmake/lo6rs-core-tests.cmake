@@ -147,6 +147,7 @@ if(lo6rs_testing)
   lo6rs_test(lo6rs_promoted_edit_tests tests/promoted_edit.cpp)
   lo6rs_test(lo6rs_stream_profiles_tests tests/stream_profiles.cpp)
   lo6rs_test(lo6rs_serialization_modes_tests tests/serialization_modes.cpp)
+  lo6rs_test(lo6rs_serialization_dispatch_tests tests/serialization_dispatch.cpp)
   lo6rs_header_probe(lo6rs_serialization_modes_tests
     "${CMAKE_CURRENT_BINARY_DIR}/serialization-header-tests/modes.cpp"
     "lo6rs/serialization/modes.hpp" "" "")

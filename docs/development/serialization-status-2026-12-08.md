@@ -4,7 +4,7 @@ This is a snapshot of the current implementation, not a replacement for the
 [governing design](../serialization-design-2026-12-07.md),
 [serialization roadmap](serialization-roadmap.md), or
 [verification history](../verification-history.md). The latest owner starting
-commit is `3e2b4de`; last owner-confirmed full external CI is `7d9ebdc`.
+commit is `f41444b`; last owner-confirmed full external CI is `7d9ebdc`.
 The current branch is an advanced alpha toward 0.1.0. No new default was
 promoted. Implemented means a working capability with tests in the scope
 specified, not a production-ready or externally qualified release.
@@ -19,6 +19,7 @@ specified, not a production-ready or externally qualified release.
 | Floating point | Exact IEEE binary32/64 patterns in the prepared byte-stream value layer and memory/stream bit cursors | Approximate formats with explicit rounding/fidelity; actual shared bit-cursor property bindings |
 | Boolean representation | Independent checked integer-pattern byte/text component and reflected definition; fixed bit patterns also implemented | Shared fixed-bit Boolean binding for known-layout direct objects; other encodings only as needed |
 | Mixed bit/byte execution | Working primitives and first prepared reflected direct-object integration: fixed-bit Boolean fields and ordinary byte properties share one bounded cursor; transactional read and exact bit extent | General property-specific bindings, portable configuration, graph and nested execution |
+| Named serialization modes | Independent registry, built-in enum IDs 0–2, application enums, virtual root/direct selection, bounded direct restoration | Automatic nested selection and new-root class-policy discovery; full external qualification |
 | Text schema | Opt-in revision 7; document-selected layouts/declarations, optional sections, configurable writer emission and reader coverage, all four modes, reflected configuration V2 | Partial-schema inference, preserving unresolved historical declarations, general provider integration and candidate qualification |
 | Binary schema and dictionaries | Sectioned self-describing revision-5 candidate; embedded/external class and string dictionaries; ordered/indexed mappings and independent digest evidence | Complete semantic evidence, contextual compatibility callbacks, qualification and explicit default decision |
 | Compatibility/recovery | Strict/translated/permissive contexts, transactional historical shims, named-field recovery, on-demand portable definitions, host Text mismatch event | Retain and consult partial/unmaterializable definitions; declaration, Binary and Wire conflict events; wider automatic compound inference |
@@ -44,7 +45,7 @@ and bit transport without claiming that final integration.
 | ALife | Existing integrated terminal acceptance app, not a new passing run for this checkpoint; rerun with current configured formats and adapters |
 | Historical interoperability | Synthetic compatibility tests are not real external acceptance; obtain and exercise actual assets |
 | Build portability | C++20 and minimal dependencies, temporary MSVC Boost.Any workaround retained; RTTI/exception-free library-wide qualification outstanding |
-| Release | Advanced alpha, not a release candidate. Last confirmed external green `7d9ebdc`; owner formatting/Doxygen checkpoint `3e2b4de` and later commits unqualified as a complete matrix |
+| Release | Advanced alpha, not a release candidate. Last confirmed external green `7d9ebdc`; owner formatting/Doxygen checkpoint `f41444b` and later commits unqualified as a complete matrix |
 
 ## Current development order (owner-approved December 8)
 
@@ -52,16 +53,15 @@ The [governing roadmap](../roadmap.md#owner-approved-sequence-2026-12-08)
 sets the following priority sequence, replacing the earlier suggested order:
 
 1. Completed initial shared reflected bit/byte fixture using prepared direct-object operations.
-2. After the completed public-documentation scope review, application-defined
-   enum-named serialization types and `unsigned int` configuration lookup.
-3. Virtual per-class dispatch with inherited redirection or explicit refusal.
+2. Completed application-defined enum-named serialization types and unsigned registry lookup.
+3. Initial virtual root/direct dispatch implemented, including explicit nested boundaries. General automatic nested selection and new-root reader policy discovery remain open.
 4. Both LO6RS and ILCPL independently above 20% branch coverage.
 5. Documentation comprehensibility and current reference generation.
 6. Source comprehensibility refactor, reviewing files over roughly 200–250 lines.
 7. Branch coverage increases of roughly 10–20 percentage points per tranche
    until both libraries independently exceed 80%.
 
-The initial mixed-object fixture is implemented; dispatch features and quality milestones are planned, not implemented.
+The initial mixed-object fixture and named root/direct dispatch are implemented; quality milestones remain open.
 A proposed coverage scheduling compromise in the governing roadmap retains
 both targets while interleaving later coverage tranches with concrete development;
 it awaits owner review.
@@ -109,3 +109,13 @@ stream profiles (1/1, 0.03 s). The first-fixture phase criterion is met; the
 next scheduled work is the numeric mode registry, then virtual dispatch.
 Neither general bit-aware documents nor new external qualification is claimed.
 See [verification history](../verification-history.md).
+
+### Named-mode checkpoint verification
+
+On owner baseline `f41444b`, strict Clang 17 Debug and GCC 14.2 Debug each
+passed the two new named-mode suites (0.01 s each), with independent header
+compilation. Clang also passed the rebuilt stream-profile and lightweight
+reflection suites (0.03 s). Fresh pinned formatting and API regeneration,
+external SDK/compiler CI, sanitizers and the branch-coverage baseline are
+outstanding. No existing default profile is promoted or changed by the named
+registry. See the verification history for the exact scope.

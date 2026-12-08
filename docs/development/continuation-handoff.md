@@ -2,7 +2,7 @@
 
 Continue LO6RS (The List Oriented Rich Resource Reflection Retention Revision
 and Reconstruction System for C++). Use the newest owner-supplied Git bundle
-as authoritative; otherwise use `lo6rs-public-docs-dispatch-roadmap-main.gitbundle`. Verify the
+as authoritative; otherwise use `lo6rs-serialization-dispatch-main.gitbundle`. Verify the
 complete bundle, clone `main`, establish exact HEAD and preserve all owner
 commits and branches present in the supplied bundle. Do not recreate removed branches. Do not replace the bundle with a GitHub snapshot. If
 new CI logs are supplied, restore the strict baseline before implementing
@@ -1159,3 +1159,27 @@ implement the application-defined unsigned-int mode registry (phase 2),
 then virtual class-specific selection (phase 3). Do not let unrelated codec
 expansion postpone the quality phases. Keep application-specific research in
 the separately maintained local notes only.
+
+### Named serialization modes and class-specific selection (2026-12-08)
+
+Owner baseline `f41444b` includes pinned formatting and regenerated API docs
+for the mixed-object checkpoint; CI was running when supplied. Registry
+checkpoint `890461d` establishes shared unsigned IDs, built-in Text/Binary/Wire
+IDs 0–2, independent application registries, explicit replacement, immutable
+owning snapshots and rejection of invalid, duplicate or unknown modes.
+`CObject::selectSerialization` is an inherited virtual hook with no new
+reflection/macro dependency. Named `serialize` and bounded `deserialize`
+select once before I/O; `registry.select` can select a root tree/graph plan.
+New-root reads require a host-known plan, and nested independent payloads
+require explicit application framing. Automatic nested selection and
+newly allocated class policy discovery are not implemented; do not silently
+switch a grammar during traversal. This changes the native CObject ABI;
+rebuild consumers. Explicit compiled APIs remain unchanged.
+
+Next: establish a fresh comparable GCC coverage baseline for LO6RS and ILCPL,
+then add meaningful branch tests until each independently exceeds 20%.
+Proceed to documentation and source clarity, then later 10–20 point
+coverage tranches toward >80%. The proposed interleaving of later coverage
+and acceptance work still awaits owner approval. Retain broader serialization
+integration as explicit follow-up work and address concrete prerequisites as
+needed. Keep application-specific research in the separate local archive.

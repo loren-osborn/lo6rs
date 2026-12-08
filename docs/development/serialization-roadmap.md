@@ -211,8 +211,11 @@ remaining technical checklist is not an alternative priority order.
   enum-named serialization types; `unsigned int` registry keys, prepared plan
   ownership, explicit replacement, collision and unknown-ID rejection.
   Standard and application enum values share the ID space.
-- [ ] **Phase 3:** Virtual per-class mode selection, inherited redirection or
-  rejection, reader symmetry and explicitly bounded nested overrides. See
+- [x] **Phase 3 initial contract:** Virtual root/direct mode selection, inherited
+  redirection or rejection, existing-object reader symmetry and application-
+  framed nested payloads.
+- [ ] General class-policy selection for newly allocated objects and automatic
+  nested dispatch at prepared framing boundaries. See
   [dispatch design](../serialization-design-2026-12-07.md#named-serialization-types-and-virtual-dispatch-2026-12-08).
 - [ ] Reflectable protocol/authority and strategy configuration, adaptive
   full-transfer fallback, fragmented batches if needed, stronger digest choices,

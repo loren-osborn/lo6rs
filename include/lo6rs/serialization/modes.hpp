@@ -33,6 +33,14 @@ public:
             throw CError("unknown serialization mode");
         return it->second;
     }
+    /// Resolve a known request through the root object's virtual policy.
+    /// A null selection rejects before any document I/O takes place.
+    Plan select(const CObject& object, unsigned int mode) const {
+        auto plan_ptr = object.selectSerialization(mode, *this, lookup(mode));
+        if (!plan_ptr)
+            throw CError("serialization mode rejected by object");
+        return plan_ptr;
+    }
     /// Register a new ID; existing IDs (including reserved ones) reject.
     void registerMode(unsigned int mode, CDocumentConfiguration configuration) {
         if (m_modes.contains(mode))
@@ -54,3 +62,26 @@ inline const CSerializationRegistry& default_serialization_registry() {
     return registry;
 }
 } // namespace lo6rs::serialization
+
+namespace lo6rs {
+inline std::string CObject::serialize(unsigned int mode,
+                                     const serialization::CSerializationRegistry& registry,
+                                     const serialization::CContext& context) const {
+    const auto plan_ptr = registry.select(*this, mode);
+    return plan_ptr->encodeObject(*this, context);
+}
+inline std::string CObject::serialize(unsigned int mode,
+                                     const serialization::CSerializationRegistry& registry) const {
+    return serialize(mode, registry, {});
+}
+inline void CObject::deserialize(std::istream& in, std::size_t size, unsigned int mode,
+                                const serialization::CSerializationRegistry& registry,
+                                const serialization::CContext& context) {
+    const auto plan_ptr = registry.select(*this, mode);
+    plan_ptr->readObject(in, size, *this, context);
+}
+inline void CObject::deserialize(std::istream& in, std::size_t size, unsigned int mode,
+                                const serialization::CSerializationRegistry& registry) {
+    deserialize(in, size, mode, registry, {});
+}
+} // namespace lo6rs
