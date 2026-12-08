@@ -1072,3 +1072,16 @@ floating fields and an explicitly aligned existing byte codec use one cursor.
 This is a primitive, not integrated into reflected property traversal or
 reflected bit-component configuration. See the current serialization status
 breakdown for the remaining integration and release work.
+
+### Preliminary GCC event-test repair
+
+At `60a7207` the owner reported a GCC CI regression (logs pending). Local
+strict GCC 14.2 Debug reproduced `-Werror=dangling-reference` in the event
+fixture's runtime descriptor registration. Use its permanently registered
+address instead of a reference bound to the ownership-transfer expression;
+assert object descriptor identity. Five focused core CTest suites passed.
+The first two-job local build hit the container's 4 GiB memory limit; serial
+compilation succeeded without altering flags. No change to CI settings.
+Investigate the actual CI logs when available; no full GCC SDK/Release/coverage
+or external qualification is implied. Resume integration work only after
+addressing confirmed CI failures.

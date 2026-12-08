@@ -63,8 +63,11 @@ int main() {
         LO6RS_TEST_CHECK(static_cast<const CListener&>(*unknown_ptr).m_received == 3);
         auto definition_ptr = std::make_unique<CRuntimeDefinedClass>(
             CName{"RuntimeListener", "Runtime Listener"}, &CListener::staticClassInfo());
-        const auto& definition = register_runtime_class(std::move(definition_ptr));
-        auto runtime_ptr = definition.create();
+        // Registration transfers ownership to the permanent registry. Retain its
+        // descriptor address rather than binding a reference to the transfer call.
+        const auto* registered_ptr = &register_runtime_class(std::move(definition_ptr));
+        auto runtime_ptr = registered_ptr->create();
+        LO6RS_TEST_CHECK(&runtime_ptr->classInfo() == registered_ptr);
         runtime_ptr->receiveEvent(event);
         LO6RS_TEST_CHECK(static_cast<const CListener&>(*runtime_ptr).m_received == 3);
         // The listener capability is native-only; receiving an event does not

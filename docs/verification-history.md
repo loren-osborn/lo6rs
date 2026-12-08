@@ -3966,3 +3966,23 @@ The focused numeric test also compiled and passed strict GCC 14.2 and Clang
 17 ASan/UBSan with no recovery, using the ordinary test allocation and empty
 metadata providers. These are focused tests, not library-wide sanitizer or
 compiler qualification. No new physical revision or default change.
+
+### Preliminary GCC event-test repair (December 8)
+
+The owner reported a GCC CI regression; the new CI logs were not yet available.
+Starting at `60a7207`, local GCC 14.2 Debug with the CI strict warning flags
+reproduced `-Werror=dangling-reference` at `tests/events.cpp` when binding a
+reference to the return of `register_runtime_class(std::move(definition_ptr))`.
+The registry takes permanent ownership, so the test now retains the returned
+address, following the existing class-publication test convention, and checks
+that the constructed runtime object uses that exact descriptor. The original
+warning was introduced by `b8f276c`. No production API or warning option changes.
+The first two-job local build exhausted the container's 4 GiB memory limit;
+serial compilation of the same physical-profile translation unit succeeded.
+No change to CI parallelism was made on that evidence alone. The final strict
+GCC core Debug build and CTest passed all five selected suites (0.26 s): numeric
+encodings, physical profiles, schema definitions, events and Text schema
+configuration, including their independent header probes. The compiler-log
+warning check and public naming check passed. This is not an all-SDK, Release,
+coverage or full external CI result; compare the incoming logs before asserting
+that every reported failure is fixed.
