@@ -103,8 +103,11 @@ public:
           m_values(plan,
                    {f.usesStringDictionary() ? &m_strings : nullptr, &m_index, &m_extraStates}),
           m_classes(f, index, framing, m_values, limits) {
-        if (direction == StreamDirection::WRITE && f.m_externalStrings)
-            installExternalStrings(limits);
+        if (direction == StreamDirection::WRITE) {
+            if (f.m_externalStrings)
+                installExternalStrings(limits);
+            m_classes.prepareExternalWrite(limits);
+        }
         for (std::size_t i = 0; i < f.m_extraSections.size(); ++i)
             m_extraStates.add(layout.m_extraNames[i],
                               f.m_extraSections[i]->create(direction, limits));

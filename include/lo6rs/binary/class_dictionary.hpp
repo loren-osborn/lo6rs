@@ -129,6 +129,39 @@ class CClassDictionary {
                           nativeDescription(cls, c)) != DigestVerification::MATCH)
             throw CError("external binary class digest mismatch: " + name);
     }
+    static void validateExternalType(const CBinaryTypeLayout& t, const CContext& c,
+                                     std::size_t depth) {
+        if (!depth || t.m_tag.empty() || t.m_tag.size() > c.m_maxString ||
+            t.m_settings.size() > c.m_maxCollection || t.m_children.size() > c.m_maxCollection)
+            throw CError("invalid external class type description");
+        for (const auto& setting : t.m_settings)
+            if (setting.size() > c.m_maxString)
+                throw CError("external class type setting limit exceeded");
+        for (const auto& child : t.m_children)
+            validateExternalType(child, c, depth - 1);
+    }
+    void installExternalClasses(const CContext& c, bool dynamic_enabled_bool) {
+        auto entries = m_configuration.m_externalClasses(c);
+        if (!entries || entries->size() > c.m_maxCollection)
+            throw CError("external class dictionary unavailable or excessive");
+        // Validate identity, parent order, inherited field uniqueness and canonical byte budget.
+        (void)canonical_class_dictionary(*entries, {c.m_maxGraphBytes, c.m_maxDepth});
+        m_classes = std::move(*entries);
+        for (std::size_t i = 0; i < m_classes.size(); ++i) {
+            const auto& cls = m_classes[i];
+            if (cls.m_name.size() > c.m_maxString || cls.m_properties.size() > c.m_maxCollection)
+                throw CError("external class dictionary entry limit exceeded");
+            (void)m_classIds.append(cls.m_name, c.m_maxCollection);
+            for (const auto& property : cls.m_properties) {
+                if (property.m_name.size() > c.m_maxString ||
+                    (dynamic_enabled_bool && property.m_name == DYNAMIC_SECTION_NAME))
+                    throw CError("invalid external class property name");
+                validateExternalType(property.m_type, c, c.m_maxDepth);
+            }
+            memory::Vector<const CBinaryPropertyLayout*> flattened;
+            flatten(i, flattened, c, c.m_maxDepth);
+        }
+    }
     void emitClass(const CBinaryClassLayout& entry, const CContext& c) {
         writeString(m_classOut, entry.m_name, c, BinaryStringRole::CLASS_NAME);
         putIndex(m_classOut, entry.m_parent ? *entry.m_parent + 1 : 0);
@@ -157,6 +190,14 @@ class CClassDictionary {
             (void)readOrder(cls, c, recovery_ptr, StreamDirection::WRITE);
             m_registered.emplace(&cls, *existing);
             return *existing;
+        }
+        if (m_configuration.m_externalClasses) {
+            const auto id = m_classIds.find(name);
+            if (!id || m_classes[*id].m_parent != parent ||
+                m_classes[*id].m_properties != ownFields(cls, c))
+                throw CError("external indexed class layout mismatch: " + name);
+            m_registered.emplace(&cls, *id);
+            return *id;
         }
         if (name.empty() || m_classIds.find(name) || m_classes.size() >= c.m_maxCollection)
             throw CError("invalid or duplicate binary class name");
@@ -210,6 +251,11 @@ public:
         : m_configuration(f), m_index(index), m_framing(framing), m_values(values),
           m_classRemaining(limits.m_maxGraphBytes), m_classLimit(&m_classBuffer, m_classRemaining),
           m_classOut(&m_classLimit) {}
+    /// Select and validate a writer's fixed class mapping before object traversal.
+    void prepareExternalWrite(const CContext& c) {
+        if (m_configuration.m_externalClasses)
+            installExternalClasses(c, dynamic_property_schema() != nullptr);
+    }
     void writeClass(std::ostream& out, std::string_view name, const CContext& c,
                     const CRecoveryProvenance* recovery_ptr) {
         if (m_configuration.m_schemas == BinarySchemaSource::EMBEDDED) {
@@ -367,8 +413,10 @@ public:
                 throw CError("binary external class evidence byte limit exceeded");
             return std::move(buffer).str();
         }
-        putIndex(out, m_classes.size());
-        detail::literal(out, std::move(m_classBuffer).str());
+        if (!m_configuration.m_externalClasses) {
+            putIndex(out, m_classes.size());
+            detail::literal(out, std::move(m_classBuffer).str());
+        }
         auto schema_ptr = dynamic_property_schema();
         auto types = schema_ptr ? schema_ptr->types() : std::span<const CDynamicPropertyType>{};
         if (types.size() > c.m_maxCollection)
@@ -392,7 +440,7 @@ public:
     }
     void decodeClasses(std::string_view bytes, const CContext& c, bool dynamic_enabled_bool) {
         std::istringstream in{std::string(bytes)};
-        auto n = read_dictionary_count(in, m_index, c);
+        const auto n = m_configuration.m_externalClasses ? 0 : read_dictionary_count(in, m_index, c);
         if (m_configuration.m_schemas != BinarySchemaSource::EMBEDDED) {
             for (std::size_t i = 0; i < n; ++i) {
                 auto name = readString(in, c, BinaryStringRole::CLASS_NAME);
@@ -404,6 +452,8 @@ public:
             require_end(in);
             return;
         }
+        if (m_configuration.m_externalClasses)
+            installExternalClasses(c, dynamic_enabled_bool);
         for (std::size_t i = 0; i < n; ++i) {
             auto name = readString(in, c, BinaryStringRole::CLASS_NAME);
             auto parent = getIndex(in);

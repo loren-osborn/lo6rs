@@ -38,7 +38,7 @@ struct CBinaryDocumentInfo {
     std::uint64_t m_size{};
     /// Present only after successful external string mapping verification.
     std::optional<CDigestEvidence> m_stringDictionaryEvidence;
-    /// Present only after successful embedded dictionary verification.
+    /// Present only after successful embedded or externally supplied class dictionary verification.
     std::optional<CDigestEvidence> m_classDictionaryEvidence;
     /// Verified per-class evidence, keyed by serialized class identity.
     memory::Map<std::string, CDigestEvidence> m_classDescriptionEvidence;

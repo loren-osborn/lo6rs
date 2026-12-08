@@ -229,7 +229,10 @@ public:
                     step.m_provides.push_back(strings);
             } else if (section.m_name == "classes") {
                 if (m_configuration.m_schemas == BinarySchemaSource::EMBEDDED) {
-                    step.m_provides.push_back(schema);
+                    if (m_configuration.m_externalClasses)
+                        step.m_requires.push_back(schema);
+                    else
+                        step.m_provides.push_back(schema);
                     step.m_provides.push_back(keys);
                     if (m_configuration.m_pClassDictionaryDigest)
                         step.m_verifies.push_back(schema.m_key);

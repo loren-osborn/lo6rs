@@ -237,6 +237,89 @@ void independent_string_dictionary_encoding() {
     LO6RS_TEST_CHECK(graph_bytes(legacy, a) == legacy_bytes);
 }
 
+void external_indexed_class_dictionary() {
+    CEntry a, b;
+    a.m_pNext = &b;
+    b.m_pNext = &a;
+    const CCompiledBinaryFormat legacy(CBinaryConfiguration::dictionary());
+    const auto legacy_bytes = graph_bytes(legacy, a);
+    auto classes = inspect(legacy, legacy_bytes).m_classes;
+    // Prepend an unused root entry: every original index must now shift.
+    for (auto& cls : classes)
+        if (cls.m_parent) ++*cls.m_parent;
+    classes.insert(classes.begin(), {"UnusedExternalClass", std::nullopt, {}});
+    auto cfg = CBinaryConfiguration::dictionary();
+    int calls = 0;
+    cfg.m_externalClasses = [&](const CContext&) -> std::optional<memory::Vector<CBinaryClassLayout>> {
+        ++calls;
+        return classes;
+    };
+    cfg.m_pClassDictionaryDigest = crc32_digest();
+    LO6RS_TEST_THROWS(CCompiledBinaryFormat(cfg));
+    cfg.m_revision = 2;
+    const CCompiledBinaryFormat format(cfg);
+    const auto bytes = graph_bytes(format, a);
+    LO6RS_TEST_CHECK(calls == 1);
+    auto graph = load_graph(format, bytes);
+    LO6RS_TEST_CHECK(calls == 2);
+    check_graph(graph, a, b);
+    const auto info = inspect(format, bytes);
+    LO6RS_TEST_CHECK(calls == 3 && info.m_classes.size() == classes.size() &&
+        info.m_classes[0].m_name == "UnusedExternalClass" && info.m_classDictionaryEvidence);
+    LO6RS_TEST_CHECK(bytes.find("UnusedExternalClass") == std::string::npos);
+    LO6RS_TEST_CHECK(verify_digest(*cfg.m_pClassDictionaryDigest, *info.m_classDictionaryEvidence,
+        canonical_class_dictionary(classes)) == DigestVerification::MATCH);
+    const CKnowledgeFact schema{{KnowledgeKind::CLASS_SCHEMA, "document classes"}, KnowledgeFidelity::EXACT};
+    const auto report = format.readerKnowledge().analyze({});
+    LO6RS_TEST_CHECK(!report.complete() && !report.has(schema));
+    LO6RS_TEST_CHECK(format.readerKnowledge().analyze({schema}).complete());
+    auto changed = bytes;
+    changed.at(static_cast<std::size_t>(info.m_sectionOffsets[2]) - 1) ^= 1;
+    LO6RS_TEST_THROWS(load_graph(format, changed));
+    const auto saved = classes;
+    classes[0].m_name = "DifferentUnusedClass";
+    LO6RS_TEST_THROWS(load_graph(format, bytes));
+    classes = saved;
+    classes.back().m_properties.front().m_name = "different-property";
+    LO6RS_TEST_THROWS(graph_bytes(format, a));
+    classes = saved;
+    classes.back().m_parent = classes.size() - 1;
+    LO6RS_TEST_THROWS(inspect(format, bytes));
+    classes = saved;
+    classes.pop_back();
+    LO6RS_TEST_THROWS(graph_bytes(format, a));
+    classes = saved;
+    auto combined = cfg;
+    const auto strings = inspect(legacy, legacy_bytes).m_strings;
+    combined.m_externalStrings = [strings](const CContext&) {
+        return std::optional{strings};
+    };
+    combined.m_pStringDictionaryDigest = crc32_digest();
+    combined.m_pClassDescriptionDigest = crc32_digest();
+    const CCompiledBinaryFormat shared(combined);
+    const auto shared_bytes = graph_bytes(shared, a);
+    auto shared_graph = load_graph(shared, shared_bytes);
+    check_graph(shared_graph, a, b);
+    const auto shared_info = inspect(shared, shared_bytes);
+    LO6RS_TEST_CHECK(shared_info.m_strings == strings && shared_info.m_stringDictionaryEvidence &&
+        shared_info.m_classDictionaryEvidence && shared_info.m_classDescriptionEvidence.size() == classes.size());
+    const CKnowledgeFact string_fact{{KnowledgeKind::STRING_DICTIONARY, "document strings"}, KnowledgeFidelity::EXACT};
+    LO6RS_TEST_CHECK(!shared.readerKnowledge().analyze({schema}).complete());
+    LO6RS_TEST_CHECK(shared.readerKnowledge().analyze({schema, string_fact}).complete());
+    auto missing = cfg;
+    missing.m_externalClasses = [](const CContext&) -> std::optional<memory::Vector<CBinaryClassLayout>> {
+        return std::nullopt;
+    };
+    LO6RS_TEST_THROWS(load_graph(CCompiledBinaryFormat(missing), bytes));
+    auto no_digest = cfg;
+    no_digest.m_pClassDictionaryDigest.reset();
+    LO6RS_TEST_THROWS(CCompiledBinaryFormat(no_digest));
+    auto embedded = cfg;
+    embedded.m_externalClasses = {};
+    LO6RS_TEST_THROWS(load_graph(CCompiledBinaryFormat(embedded), bytes));
+    LO6RS_TEST_CHECK(graph_bytes(legacy, a) == legacy_bytes);
+}
+
 }
 int main() try {
     global_validation();
@@ -244,6 +327,7 @@ int main() try {
     external_class_validation();
     external_string_validation();
     independent_string_dictionary_encoding();
+    external_indexed_class_dictionary();
     return 0;
 } catch (const std::exception& e) {
     std::cerr << e.what() << '\n';

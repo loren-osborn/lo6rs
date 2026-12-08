@@ -176,10 +176,13 @@ inline void validate(const CBinaryConfiguration& f) {
             !entry.sectionDependencies().empty())
             throw CError("string dictionary entry codec requires unavailable bootstrap knowledge");
     }
+    if (f.m_externalClasses && (!f.m_pClassDictionaryDigest ||
+                                f.m_schemas != BinarySchemaSource::EMBEDDED))
+        throw CError("external indexed class dictionary requires global digest and indexed classes");
     if (f.m_pClassDictionaryDigest &&
         (f.m_magic.empty() || f.m_revision <= 1 || f.m_schemas != BinarySchemaSource::EMBEDDED ||
          f.m_pClassDictionaryDigest->identity().empty()))
-        throw CError("class dictionary digest requires a versioned embedded schema");
+        throw CError("class dictionary digest requires versioned indexed classes");
     if (f.m_pClassDescriptionDigest &&
         (f.m_magic.empty() || f.m_revision <= 1 || f.m_pClassDescriptionDigest->identity().empty()))
         throw CError("class description digest requires a versioned sectioned format");

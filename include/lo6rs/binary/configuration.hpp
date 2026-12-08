@@ -31,7 +31,11 @@ struct CBinaryConfiguration {
     memory::Map<std::string, std::uint32_t> m_classVersions;
     std::function<std::uint32_t(const CClassInfo&)> m_classVersion;
     std::function<std::optional<CBinaryTypeLayout>(const CType&)> m_describeType;
-    /// Optional global checksum of the embedded ordered class dictionary (revision > 1).
+    /// Optional fixed ordered class dictionary, selected by the host for each operation.
+    /// Uses the indexed class representation (EMBEDDED) but stores evidence, not layouts.
+    std::function<std::optional<memory::Vector<CBinaryClassLayout>>(const CContext&)> m_externalClasses;
+    /// Optional global checksum of the ordered class dictionary (revision > 1).
+    /// Required when its layouts are supplied externally.
     std::shared_ptr<const CStreamDigest> m_pClassDictionaryDigest;
     /// Optional independent checksums of class descriptions including ancestry.
     std::shared_ptr<const CStreamDigest> m_pClassDescriptionDigest;
