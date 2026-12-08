@@ -1,4 +1,7 @@
 #include <lo6rs/binary/string_dictionary.hpp>
+#include <lo6rs/binary/dictionary_storage.hpp>
+#include <lo6rs/stream/framed_values.hpp>
+#include <lo6rs/stream/base64.hpp>
 #include <iostream>
 #include <sstream>
 
@@ -90,6 +93,56 @@ void check_pool(BinaryOffsetEncoding offsets, const CStreamIndexCodec& index, un
     rejects([&] { writer.internString("new", limits); }, "narrower byte budget underflow");
     check(writer.snapshot().size() == 3, "failed insertion changed the pool");
 }
+void check_stored_dictionary() {
+    const auto codec_ptr = std::make_shared<const CStoredStringDictionaryCodec>(
+        decimal_index(), framed_string(base64_field(quoted_field())));
+    CContext limits;
+    const memory::Vector<std::string> entries{"Wood", "Steel", std::string("a\0b", 3), ""};
+    const std::string expected = "4;\"V29vZA==\"\"U3RlZWw=\"\"YQBi\"\"\"";
+    check(codec_ptr->representation() == StreamRepresentation::TEXT_COMPATIBLE,
+          "text dictionary marked binary");
+    check(codec_ptr->encode(entries, limits) == expected, "stored dictionary bytes");
+    check(codec_ptr->decode(expected, limits) == entries, "stored dictionary order");
+    std::istringstream in(expected + "following");
+    check(codec_ptr->read(in, expected.size(), limits) == entries && in.peek() == 'f',
+          "stored dictionary consumed next extent");
+    std::ostringstream out;
+    codec_ptr->write(out, entries, limits);
+    check(out.str() == expected, "stored dictionary stream write");
+    for (std::size_t i = 0; i < expected.size(); ++i)
+        rejects([&] { (void)codec_ptr->decode(std::string_view(expected).substr(0, i), limits); },
+                "truncated stored dictionary accepted");
+    rejects([&] { (void)codec_ptr->decode(expected + "x", limits); }, "trailing storage accepted");
+    rejects([&] { (void)codec_ptr->decode("2;\"YQ==\"\"YQ==\"", limits); }, "duplicate storage accepted");
+    rejects([&] { codec_ptr->write(out, {"a", "a"}, limits); }, "duplicate write accepted");
+    check(out.str() == expected, "rejected storage write published bytes");
+    auto small = limits;
+    small.m_maxGraphBytes = expected.size() - 1;
+    rejects([&] { (void)codec_ptr->decode(expected, small); }, "storage byte read limit ignored");
+    rejects([&] { (void)codec_ptr->encode(entries, small); }, "storage byte write limit ignored");
+    small = limits;
+    small.m_maxCollection = 3;
+    rejects([&] { (void)codec_ptr->decode(expected, small); }, "storage count limit ignored");
+    rejects([&] { (void)codec_ptr->encode(entries, small); }, "storage count write limit ignored");
+    rejects([&] { CStoredStringDictionaryCodec(decimal_index(), dictionary_string()); },
+            "storage depends on its own dictionary");
+    std::optional<std::string> available = expected;
+    unsigned calls = 0;
+    auto provider = stored_string_dictionary_provider(codec_ptr, [&](const CContext&) {
+        ++calls;
+        return available;
+    });
+    check(calls == 0, "provider called during setup");
+    check(provider(limits) == entries && calls == 1, "stored dictionary provider failed");
+    available.reset();
+    check(!provider(limits) && calls == 2, "missing storage fabricated dictionary");
+    available = "3;";
+    rejects([&] { (void)provider(limits); }, "invalid storage treated as available");
+    const CStoredStringDictionaryCodec binary(varuint_index(), length_prefixed_string(varuint_index()));
+    check(binary.representation() == StreamRepresentation::BINARY_ONLY,
+          "binary dictionary marked text");
+    check(binary.decode(binary.encode(entries, limits), limits) == entries, "binary storage round trip");
+}
 void check_fixed_pool() {
     CContext limits;
     CStringDictionary pool(BinaryOffsetEncoding::FIXED32, *varuint_index());
@@ -128,6 +181,7 @@ int main() {
             check_pool(offsets, *little_endian_index32(), 4, width);
         }
         check_fixed_pool();
+        check_stored_dictionary();
         std::cout << "binary string dictionary: PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
