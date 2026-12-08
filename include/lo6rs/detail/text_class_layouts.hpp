@@ -233,6 +233,45 @@ public:
     void verify(const CClassInfo& cls, const CContext& c) {
         (void)visit(cls, c, m_maxDepth, false);
     }
+    /// Verify available evidence for a selected class and its ancestry. Missing
+    /// descriptions are not evidence of a mismatch; unused entries are not visited.
+    void verifySupplementary(const CClassInfo& cls, const CContext& c,
+                             std::size_t depth) const {
+        if (!depth)
+            throw CError("Text class inheritance depth exceeded");
+        if (cls.parent())
+            verifySupplementary(*cls.parent(), c, depth - 1);
+        const auto class_name = name(cls, c);
+        const auto prior = m_indices.find(class_name);
+        if (prior == m_indices.end())
+            return;
+        const auto& entry = m_entries[prior->second];
+        if (class_name.empty() || graph_class(class_name, format<CText>(), c) != &cls ||
+            entry.m_parent.has_value() != (cls.parent() != nullptr) ||
+            (entry.m_parent && m_entries[*entry.m_parent].m_name != name(*cls.parent(), c)) ||
+            entry.m_properties != ownFields(cls, c))
+            throw CError("Text class layout mismatch: " + class_name);
+    }
+    /// A recovered object has a native base, not an authoritative layout of
+    /// its unknown logical class. Do not describe the implementation placeholder.
+    static const CClassInfo& supplementaryClass(const CObject& object) {
+        if (const auto* data_ptr = object.genericData();
+            data_ptr && data_ptr->m_unknownClassName) {
+            if (!data_ptr->m_pUnknownBase || !object.classInfo().isA(*data_ptr->m_pUnknownBase))
+                throw CError("invalid recovered Text class base");
+            return *data_ptr->m_pUnknownBase;
+        }
+        return object.classInfo();
+    }
+    void captureSupplementary(const CObject& object, const CContext& c) {
+        (void)visit(supplementaryClass(object), c, m_maxDepth, true);
+    }
+    void verifySupplementary(const CObject& object, const CContext& c) const {
+        verifySupplementary(supplementaryClass(object), c, m_maxDepth);
+    }
+    void verifySupplementary(const CClassInfo& cls, const CContext& c) const {
+        verifySupplementary(cls, c, m_maxDepth);
+    }
     void verifyAll(const CContext& c) {
         for (const auto& entry : m_entries) {
             const auto* cls_ptr = graph_class(entry.m_name, format<CText>(), c);

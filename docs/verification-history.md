@@ -3739,3 +3739,16 @@ additional targets and their configured independent-header probes. All seven
 selected CTest suites passed (0.10 s total): bit components, indented fields,
 Unicode strings, numeric encodings, variable integers, stream profiles and
 physical profiles. This was not a full-suite, sanitizer or cross-compiler run.
+
+### Supplementary Text layout coverage (December 8)
+
+Starting at `a9d0f91`, strict Clang 17 Debug schema definitions baseline
+passed (0.08 s). Test-first compilation failed for the missing policy API;
+a subsequent build including the independent envelope header probe and
+schema suite passed (0.08 s). Tests exercise both tree and graph, empty
+inventory, unavailable unused layout, conflicting used layout, original
+exact rejection, unknown named class recovery with observed property
+metadata, re-export/reload, strict rejection and host known/unknown
+allowlist rules. No full suite, external CI, or pinned generated reference
+qualification is claimed. The separate runtime declaration prelude is
+still eagerly installed.

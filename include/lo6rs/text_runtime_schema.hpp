@@ -11,6 +11,11 @@
 #include <iterator>
 
 namespace lo6rs::serialization {
+/** Class layout coverage is independent of physical revision and reconstruction
+ * permission. Supplementary evidence checks used known layouts when present;
+ * it does not require a complete inventory or disable host-authorized recovery.
+ */
+enum class TextClassLayoutPolicy { EXACT, SUPPLEMENTARY };
 /** A fixed Text bootstrap envelope for a document and its runtime declarations.
  * Native classes, schema type codecs, and authorized native bases still come
  * from the host. The envelope does not automatically install native classes,
@@ -28,6 +33,11 @@ class CTextRuntimeSchemaEnvelope {
     enum class Revision { COUNTED, INDENTED, CLASS_LAYOUTS, EXTENDED_LAYOUTS, SCALAR_AND_BITFIELD, SELECTED_SCHEMA };
     enum class Mode { TREE, GRAPH, FOREST, DIRECT_OBJECT };
     Revision m_revision = Revision::COUNTED;
+    TextClassLayoutPolicy m_layoutPolicy = TextClassLayoutPolicy::EXACT;
+
+    bool supplementaryLayouts() const noexcept {
+        return m_layoutPolicy == TextClassLayoutPolicy::SUPPLEMENTARY;
+    }
 
     explicit CTextRuntimeSchemaEnvelope(Revision revision) : m_revision(revision) {}
     bool indented() const noexcept {
@@ -126,7 +136,10 @@ class CTextRuntimeSchemaEnvelope {
         auto declaration = selectedSchema() ? std::string{} : encode_declaration();
         if (classLayouts())
             child.m_observeObjectLayout = [&](const CObject& object, const CContext& c) {
-                layouts.capture(object, c);
+                if (supplementaryLayouts())
+                    layouts.captureSupplementary(object, c);
+                else
+                    layouts.capture(object, c);
             };
         auto body = stream_detail::stage_payload(
             options, [&](std::ostream& payload) { write(payload, child); });
@@ -191,7 +204,24 @@ class CTextRuntimeSchemaEnvelope {
             std::istringstream payload(bytes);
             auto child = active.nestedDocumentInheritingKnowledge();
             detail::CTextClassLayouts inventory(std::move(layouts), child, layoutEvidence());
-            if (classLayouts()) {
+            if (classLayouts() && supplementaryLayouts()) {
+                // Preserve the host's unknown-class authorization contract. Our
+                // added known-class checker is not a host allowlist.
+                auto allow = child.m_allowGraphClass;
+                auto allow_unknown = child.m_allowUnknownGraphClass;
+                child.m_allowUnknownGraphClass = [allow, allow_unknown](std::string_view name,
+                                                                       const CClassInfo& base) {
+                    return (!allow || allow_unknown) &&
+                           (!allow_unknown || allow_unknown(name, base));
+                };
+                child.m_allowGraphClass = [&, allow](const CClassInfo& cls) {
+                    inventory.verifySupplementary(cls, child);
+                    return !allow || allow(cls);
+                };
+                child.m_observeObjectLayout = [&](const CObject& object, const CContext& c) {
+                    inventory.verifySupplementary(object, c);
+                };
+            } else if (classLayouts()) {
                 inventory.verifyAll(child);
                 child.m_allowGraphClass = [&,
                                            allow = child.m_allowGraphClass](const CClassInfo& cls) {
@@ -240,6 +270,21 @@ public:
     /// Native bindings and custom codec prerequisites remain host knowledge.
     static CTextRuntimeSchemaEnvelope withSelectedSchema() {
         return CTextRuntimeSchemaEnvelope(Revision::SELECTED_SCHEMA);
+    }
+    /** Return a copy with explicitly selected class layout coverage. Revisions
+     * 3--6 share their existing physical bytes. Supplementary coverage allows
+     * missing/unused layout entries but rejects conflicts for selected known
+     * classes. Unknown named classes may be recovered only under the host's
+     * existing policy; their native bases, not placeholders, supply evidence.
+     * The framed inventory and portable declaration section still exist.
+     */
+    CTextRuntimeSchemaEnvelope withClassLayoutPolicy(TextClassLayoutPolicy policy) const {
+        if (!classLayouts() || (policy != TextClassLayoutPolicy::EXACT &&
+                                policy != TextClassLayoutPolicy::SUPPLEMENTARY))
+            throw CError("invalid Text class layout policy");
+        auto result = *this;
+        result.m_layoutPolicy = policy;
+        return result;
     }
     /// Inspect the class layout section immediately following the mode-specific
     /// schema inspection. No class is installed or native binding selected.

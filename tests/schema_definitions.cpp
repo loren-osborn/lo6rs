@@ -171,6 +171,115 @@ void native_layout_envelope() {
     rejects([&] { (void)envelope.readTree(forbidden, codecs, {}, restricted); });
 }
 
+void supplementary_layout_envelope() {
+    CSchemaRegistry codecs;
+    const auto exact = CTextRuntimeSchemaEnvelope::withSelectedSchema();
+    const auto supplementary = exact.withClassLayoutPolicy(TextClassLayoutPolicy::SUPPLEMENTARY);
+    const CStoredClassDictionaryCodec stored(decimal_index(), quoted_string());
+    CBase source;
+    source.m_native = 73;
+    for (bool graph_bool : {false, true}) {
+        std::ostringstream out;
+        if (graph_bool)
+            exact.writeGraph(out, source, codecs);
+        else
+            exact.writeTree(out, source, codecs);
+        const auto bytes = out.str();
+        std::istringstream inspect(bytes);
+        if (graph_bool)
+            (void)exact.readGraphSchema(inspect);
+        else
+            (void)exact.readSchema(inspect);
+        auto layouts = exact.readClassLayouts(inspect);
+        const auto original = stored.encode(layouts);
+        const auto position = bytes.find(original);
+        check(position != std::string::npos && layouts.size() == 2,
+              "missing supplementary layout fixture");
+        auto replace_layouts = [&](const auto& changed) {
+            auto edited = bytes;
+            edited.replace(position, original.size(), stored.encode(changed));
+            return edited;
+        };
+        auto read = [&](const auto& envelope, const std::string& edited, const CContext& c) {
+            std::istringstream in(edited);
+            if (graph_bool) {
+                auto graph = envelope.readGraph(in, codecs, {}, c);
+                check(dynamic_cast<CBase&>(graph.root()).m_native == 73,
+                      "supplementary graph lost native value");
+            } else {
+                auto root_ptr = envelope.readTree(in, codecs, {}, c);
+                check(dynamic_cast<CBase&>(*root_ptr).m_native == 73,
+                      "supplementary tree lost native value");
+            }
+        };
+        auto missing = layouts;
+        missing.clear();
+        read(supplementary, replace_layouts(missing), {});
+        rejects([&] { read(exact, replace_layouts(missing), {}); });
+        auto extra = layouts;
+        extra.push_back({"Unused Unknown Class", 0, {}});
+        read(supplementary, replace_layouts(extra), {});
+        rejects([&] { read(exact, replace_layouts(extra), {}); });
+        auto mismatch = layouts;
+        mismatch.back().m_properties.front().m_name = "Changed Native";
+        rejects([&] { read(supplementary, replace_layouts(mismatch), {}); });
+        CContext denied;
+        denied.m_allowGraphClass = [](const CClassInfo&) { return false; };
+        rejects([&] { read(supplementary, replace_layouts(missing), denied); });
+
+        auto future = replace_layouts(missing);
+        const auto label = future.find("Schema Base", position);
+        check(label != std::string::npos, "missing future class fixture");
+        future.replace(label, std::string_view("Schema Base").size(), "Future Schema");
+        std::istringstream strict(future);
+        if (graph_bool)
+            rejects([&] { (void)supplementary.readGraph(strict, codecs, {}); });
+        else
+            rejects([&] { (void)supplementary.readTree(strict, codecs, {}); });
+        CContext permissive;
+        permissive.m_unknownClasses = UnknownClassPolicy::PRESERVE;
+        permissive.m_unknownFields = UnknownFieldPolicy::PRESERVE;
+        auto check_recovered = [](const CObject& object) {
+            const auto* data_ptr = object.genericData();
+            check(data_ptr && data_ptr->m_unknownClassName == "Future Schema" &&
+                      data_ptr->m_pUnknownDefinitions &&
+                      data_ptr->m_pUnknownDefinitions->find("Native"),
+                  "supplementary envelope did not infer unknown class properties");
+        };
+        std::istringstream input(future);
+        std::ostringstream replay;
+        if (graph_bool) {
+            auto graph = supplementary.readGraph(input, codecs, {}, permissive);
+            check_recovered(graph.root());
+            supplementary.writeGraph(replay, graph, codecs, permissive);
+            std::istringstream reloaded(replay.str());
+            auto round = supplementary.readGraph(reloaded, codecs, {}, permissive);
+            check_recovered(round.root());
+        } else {
+            auto root_ptr = supplementary.readTree(input, codecs, {}, permissive);
+            check_recovered(*root_ptr);
+            supplementary.writeTree(replay, *root_ptr, codecs, permissive);
+            std::istringstream reloaded(replay.str());
+            check_recovered(*supplementary.readTree(reloaded, codecs, {}, permissive));
+        }
+        // An envelope must not synthesize permission for an unknown class when
+        // the host only authorizes known classes.
+        permissive.m_allowGraphClass = [](const CClassInfo&) { return true; };
+        auto read_future = [&] {
+            std::istringstream pending(future);
+            if (graph_bool)
+                (void)supplementary.readGraph(pending, codecs, {}, permissive);
+            else
+                (void)supplementary.readTree(pending, codecs, {}, permissive);
+        };
+        rejects(read_future);
+        permissive.m_allowUnknownGraphClass = [](std::string_view name, const CClassInfo&) {
+            return name == "Future Schema";
+        };
+        read_future();
+    }
+}
+
 void selected_schema_envelope() {
     CSchemaRegistry codecs;
     const auto envelope = CTextRuntimeSchemaEnvelope::withSelectedSchema();
@@ -992,6 +1101,7 @@ void schema_round_trip() {
 int main() try {
     type_codecs();
     native_layout_envelope();
+    supplementary_layout_envelope();
     selected_schema_envelope();
     envelope_document_modes();
     envelope_modes_rollback();

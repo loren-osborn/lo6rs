@@ -683,3 +683,29 @@ an implicit execution order. Retain the base's other choices and validate the
 final combined plan. External versions identify expected host layout knowledge,
 not definitions. The legacy declaration schema and format defaults remain
 unchanged; this is not a full reflected replacement for all host policies.
+
+### Supplementary Text layout evidence (December 8)
+
+Owner direction: a human-editable document may omit class descriptions for
+classes the reader already understands, or retain descriptions for classes
+no longer used. Keep the writer's selected ancestry closure as useful
+historical knowledge, not a required exact inventory on ordinary reading.
+Keep completeness, mismatch handling, reconstruction authorization and
+physical framing distinct. Extra-strict profiles may require completeness.
+Permissive readers should try to reconstruct unfamiliar named classes,
+using authorized definitions, existing base/field inference and retained
+opaque values as applicable. Do not guess unframed bytes or change native
+bindings. Preserve unknown evidence and avoid claiming inferred shapes are
+authoritative declarations.
+
+Revisions 3--6 now permit an explicit supplementary layout coverage policy
+without changing physical bytes or the existing exact default. Verify only
+present, selected known-class entries (including ancestry); a conflict still
+fails, and the counted, structurally valid inventory frame is still required
+(an empty inventory is valid). Unused layouts need not resolve to a host
+class. Host-approved named-class recovery is no longer blocked by the
+inventory, and a recovered object's known base can be described without
+pretending to know its missing logical class layout. This does not yet use
+an unresolved layout as an inference source, relax portable runtime
+schema installation, report advisory conflicts, or permit omission of
+physical section frames. Those are separate follow-up capabilities.

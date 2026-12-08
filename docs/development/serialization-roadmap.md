@@ -268,3 +268,18 @@ See [verification history](../verification-history.md) for tested scope and
   magic, reference encoding and schema/field/evolution policy. The existing
   compiler validates the final combined plan. Host callbacks and new document
   grammar capabilities remain separate.
+
+### Supplementary Text schema evidence
+
+- [x] Explicit supplementary class layout coverage on revisions 3--6:
+  missing and unused entries tolerated, present selected known entries
+  checked, authorized unknown named classes recovered by the existing
+  population machinery and re-exported without fabricating their layouts.
+  Exact coverage remains available and unchanged by default.
+- [ ] Selectively consult/install portable runtime declarations; avoid
+  requiring unused declarations or replacing native bindings. Use historical
+  declarations and explicit host policies before inference; preserve
+  unresolved evidence when reconstruction is not possible.
+- [ ] Independent conflict reporting/translation policies, optional tagged
+  metadata sections, human-editable grammar and reflected configuration.
+  Do not conflate omitted evidence with missing required decoding knowledge.

@@ -883,3 +883,22 @@ Remaining: additional component/policy coverage (including Text envelopes),
 prepared mixed bit/byte reflected operations, read-time knowledge, explicit
 nested plan binding, storage adapters, negotiated Wire configuration, historical
 assets and ALife. See verification history for qualified scope.
+
+### Supplementary Text layouts
+
+`TextClassLayoutPolicy::SUPPLEMENTARY` via
+`CTextRuntimeSchemaEnvelope::withClassLayoutPolicy()` selects coverage
+independently of physical revisions 3--6. Known used entries and their
+ancestors are compared when supplied, missing entries tolerated, unused
+entries ignored. Exact remains the default. Preserve existing host class
+allowlist and explicit unknown authorization. Named unknown roots recover
+through ordinary tree/graph population handling; re-export describes only
+the authoritative native base, never the placeholder or guessed logical
+layout. A structurally valid counted inventory is required (may be empty).
+Portable declarations are still eagerly installed; missing/unused layout
+coverage does not yet relax their installation contract. Conflicting used
+known shapes still reject. See design/roadmap for independent future
+conflict, optional framing, selective runtime declaration and inference
+policies. Strict Clang Debug schema suite including independent header
+probe passed; see verification history. No default or physical revision
+change.

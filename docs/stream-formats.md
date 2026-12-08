@@ -2289,3 +2289,21 @@ The existing Binary compiler checks the final combined configuration, including
 schema/section/framing constraints; it does not infer native definitions or
 select a new plan from the file's header. No change to existing profile
 record schemas or their default bytes is needed.
+
+### Supplementary Text class layout coverage
+
+The host can select `withClassLayoutPolicy(TextClassLayoutPolicy::SUPPLEMENTARY)`
+on a Text runtime-schema envelope of revision 3 through 6. This selection
+changes validation, not bytes. An empty class inventory is permitted, and
+unused entries do not need to match or resolve locally. Available selected
+known layouts (including ancestors) still require exact comparison. A
+missing native class uses the ordinary unknown-class read policy rather
+than gaining authorization from the layout inventory. Named-field
+recovery retains the original logical class name and observations; a
+supplementary writer can re-export the object with only its authoritative
+base layout. It does not claim to know the unknown class's complete shape.
+Host allowlists and native factory constraints still apply. Exact coverage
+is the unchanged default. The physical inventory and portable runtime
+schema frames are still required; the latter retains its separate eager
+installation contract. This is not an advisory mismatch or automatic
+historical translation mode.
