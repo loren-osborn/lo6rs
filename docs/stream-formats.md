@@ -906,7 +906,7 @@ its own declaration before resolving it. Use strict bootstrap reads and never
 infer executable bindings from an unknown field. This API is independent of
 optional self-reflection initialization and of `CSchemaRegistry`.
 
-Declaration version 1 has four exact base IDs:
+Declaration version 1 supports these exact base IDs:
 
 | Base ID | Executable starting point |
 | --- | --- |
@@ -914,6 +914,7 @@ Declaration version 1 has four exact base IDs:
 | `lo6rs.wire.v1` | Native configured Wire |
 | `lo6rs.binary.v1` | Sectioned dictionary Binary, revision 1 |
 | `lo6rs.packed.v1` | Bare packed Binary |
+| `lo6rs.external.v1` | Sectioned positional Binary, external schema, revision 2 |
 
 An empty binding list leaves the existing executable configuration untouched.
 The Binary revision override is zero to inherit; a nonzero override is valid
@@ -944,6 +945,7 @@ suffixes; concatenate a prefix and suffix to form a full component ID.
 | `collection` | `lo6rs.collection.` | `counted32.v1`, `counted-varuint.v1`, `text.v1`, `compact-text.v1` |
 | `graph` | `lo6rs.graph.` | `table.v1`, `framed-varuint.v1` |
 | `header` | `lo6rs.header.` | `binary.v1` |
+| `schema.digest.dictionary`, `schema.digest.class` | `lo6rs.` | `crc32-iso-hdlc.v1` |
 
 The Base64 IDs select fixed preconfigured components: a quoted outer field,
 a raw string carried in that field, or a width-aware little-endian integer
@@ -1483,3 +1485,11 @@ these records in `m_unverifiedClassDescriptionEvidence`, not the verified map.
 The table provides no property layout. Unused evidence need not be resolved.
 Bare documents and external global ordered dictionary checks are not supported
 by this policy. Dynamic-property vocabularies remain outside its scope.
+
+The schema digest binding slots resolve trusted `CStreamDigest` instances,
+including application-owned algorithms registered with `addComponent`.
+`lo6rs.external.v1` retains packed value encodings but has a section directory;
+binding its class digest adds the class evidence section ahead of objects by
+default. An explicit section order must include it. Global ordered dictionary
+validation is currently restricted to embedded schemas. These are opt-in
+profiles; no legacy base or default is replaced.

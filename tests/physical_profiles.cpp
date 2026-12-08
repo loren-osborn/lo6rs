@@ -77,6 +77,51 @@ void reader_knowledge() {
               {KnowledgeKind::CLASS_VERSION, "document classes"}}, "class version evidence misclassified");
     check(!version_plan.analyze({}).complete(), "version number supplied schema");
 }
+// The digest policy itself is ordinary reflected profile data; loading the
+// profile through another format does not apply it to the bootstrap stream.
+void reflected_digest_profiles() {
+    CPhysicalComponentRegistry registry;
+    CPhysicalProfile profile;
+    profile.m_base = "lo6rs.binary.v1";
+    profile.m_binaryRevision = 2;
+    profile.m_bindings = {{"schema.digest.dictionary", "lo6rs.crc32-iso-hdlc.v1"},
+                          {"schema.digest.class", "lo6rs.crc32-iso-hdlc.v1"}};
+    CPhysicalFixture a, b;
+    a.m_pNext = &b;
+    b.m_pNext = &a;
+    const auto prepared = registry.compile(profile);
+    const auto bytes = graph_bytes(prepared, a);
+    auto direct = CBinaryConfiguration::dictionary();
+    direct.m_revision = 2;
+    direct.m_pClassDictionaryDigest = crc32_digest();
+    direct.m_pClassDescriptionDigest = crc32_digest();
+    check(bytes == graph_bytes(CCompiledDocumentFormat({direct}), a), "reflected digest policy differs");
+    check_graph(prepared, bytes);
+    for (const auto* bootstrap_ptr :
+         {&default_stream_text(), &default_stream_binary(), &default_stream_wire()}) {
+        std::istringstream input(graph_bytes(*bootstrap_ptr, profile));
+        const auto restored = bootstrap_ptr->readGraphStrict(input);
+        check(graph_bytes(registry.compile(dynamic_cast<const CPhysicalProfile&>(restored.root())), a) == bytes,
+              "digest profile bootstrap changed bytes");
+    }
+    profile.m_bindings.front().m_component = "lo6rs.index.fixed32.v1";
+    rejects([&] { registry.compile(profile); });
+    profile.m_bindings.erase(profile.m_bindings.begin());
+    profile.m_base = "lo6rs.external.v1";
+    const auto external = registry.compile(profile);
+    auto expected = CBinaryConfiguration::packed();
+    expected.m_magic = "LO6B";
+    expected.m_revision = 2;
+    expected.m_sections = {BinarySection::CLASSES, BinarySection::OBJECTS};
+    expected.m_pClassDescriptionDigest = crc32_digest();
+    const auto external_bytes = graph_bytes(external, a);
+    check(external_bytes == graph_bytes(CCompiledDocumentFormat({expected}), a), "external reflected policy differs");
+    check_graph(external, external_bytes);
+    const auto analysis = external.readerKnowledge()->analyze({});
+    check(!analysis.complete(), "external reflected digest supplied schema");
+    profile.m_bindings.push_back({"schema.digest.dictionary", "lo6rs.crc32-iso-hdlc.v1"});
+    rejects([&] { registry.compile(profile); });
+}
 void defaults() {
     CPhysicalComponentRegistry registry;
     CPhysicalFixture root, other;
@@ -758,6 +803,7 @@ void invalid() {
 int main() try {
     defaults();
     reader_knowledge();
+    reflected_digest_profiles();
     transport();
     sections();
     stream_overrides();

@@ -343,7 +343,8 @@ class CPhysicalComponentRegistry {
         std::shared_ptr<const CStreamCollectionCodec>,
         std::shared_ptr<const CStreamGraphEnvelopeCodec>,
         std::shared_ptr<const CStreamBinaryHeaderCodec>,
-        std::shared_ptr<const CStreamSectionComponent>>;
+        std::shared_ptr<const CStreamSectionComponent>,
+        std::shared_ptr<const CStreamDigest>>;
     memory::Map<std::string, Component> m_components;
 
 public:
@@ -409,6 +410,12 @@ private:
             return CDocumentConfiguration::binary();
         if (name == "lo6rs.packed.v1")
             return CDocumentConfiguration::packed();
+        if (name == "lo6rs.external.v1") {
+            auto configuration = CBinaryConfiguration::packed();
+            configuration.m_magic = "LO6B";
+            configuration.m_revision = 2;
+            return {std::move(configuration)};
+        }
         throw CError("unknown physical profile base: " + std::string(name));
     }
     static void checkRecord(const CObject& record) {
@@ -470,6 +477,15 @@ private:
             config.m_pGraphEnvelope = resolve<CStreamGraphEnvelopeCodec>(binding.m_component);
         else if (binding.m_slot == "header")
             config.m_pHeaderComponent = resolve<CStreamBinaryHeaderCodec>(binding.m_component);
+        else if (binding.m_slot == "schema.digest.dictionary")
+            config.m_pClassDictionaryDigest = resolve<CStreamDigest>(binding.m_component);
+        else if (binding.m_slot == "schema.digest.class") {
+            config.m_pClassDescriptionDigest = resolve<CStreamDigest>(binding.m_component);
+            if (config.m_schemas != BinarySchemaSource::EMBEDDED &&
+                std::find(config.m_sections.begin(), config.m_sections.end(), BinarySection::CLASSES) ==
+                    config.m_sections.end())
+                config.m_sections.insert(config.m_sections.begin(), BinarySection::CLASSES);
+        }
         else
             throw CError("unsupported binary binding: " + binding.m_slot);
     }
@@ -622,6 +638,7 @@ public:
         insert("lo6rs.graph.framed-varuint.v1",
                framed_graph_envelope(varuint_index(), length_framed_field(varuint_index())));
         insert("lo6rs.header.binary.v1", default_binary_header());
+        insert("lo6rs.crc32-iso-hdlc.v1", crc32_digest());
     }
     /// Register an application-owned component under its own stable namespace.
     template <class Interface>
