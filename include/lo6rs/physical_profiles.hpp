@@ -477,6 +477,10 @@ private:
             config.m_pGraphEnvelope = resolve<CStreamGraphEnvelopeCodec>(binding.m_component);
         else if (binding.m_slot == "header")
             config.m_pHeaderComponent = resolve<CStreamBinaryHeaderCodec>(binding.m_component);
+        else if (binding.m_slot == "dictionary.string.entry")
+            config.m_pStringEntryComponent = resolve<CStreamStringCodec>(binding.m_component);
+        else if (binding.m_slot == "dictionary.string.count")
+            config.m_pStringCountComponent = resolve<CStreamIndexCodec>(binding.m_component);
         else if (binding.m_slot == "schema.digest.dictionary")
             config.m_pClassDictionaryDigest = resolve<CStreamDigest>(binding.m_component);
         else if (binding.m_slot == "schema.digest.class") {

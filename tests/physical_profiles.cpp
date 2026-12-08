@@ -739,6 +739,42 @@ void reflected_collection_profiles() {
     check(graph_bytes(registry.compile(declaration), a) == bytes,
           "failed structural preparation changed registry");
 }
+void reflected_dictionary_encodings() {
+    CPhysicalComponentRegistry registry;
+    CPhysicalProfile profile;
+    profile.m_base = "lo6rs.binary.v1";
+    profile.m_binaryRevision = 2;
+    profile.m_bindings = {{"dictionary.string.entry", "lo6rs.string.base64-quoted.v1"},
+                          {"dictionary.string.count", "lo6rs.index.decimal.v1"}};
+    CPhysicalFixture a, b;
+    a.m_pNext = &b;
+    b.m_pNext = &a;
+    const auto prepared = registry.compile(profile);
+    const auto bytes = graph_bytes(prepared, a);
+    auto direct = CBinaryConfiguration::dictionary();
+    direct.m_revision = 2;
+    direct.m_pStringEntryComponent = framed_string(base64_field(quoted_field()));
+    direct.m_pStringCountComponent = decimal_index();
+    check(bytes == graph_bytes(CCompiledDocumentFormat({direct}), a),
+          "reflected dictionary encoding differs from direct configuration");
+    check_graph(prepared, bytes);
+    for (const auto* bootstrap_ptr :
+         {&default_stream_text(), &default_stream_binary(), &default_stream_wire()}) {
+        std::istringstream input(graph_bytes(*bootstrap_ptr, profile));
+        const auto restored = bootstrap_ptr->readGraphStrict(input);
+        const auto& loaded = dynamic_cast<const CPhysicalProfile&>(restored.root());
+        check(graph_bytes(registry.compile(loaded), a) == bytes,
+              "dictionary encoding bootstrap changed bytes");
+    }
+    profile.m_bindings[0].m_component = "lo6rs.string.dictionary.v1";
+    rejects([&] { registry.compile(profile); });
+    profile.m_bindings[0].m_component = "lo6rs.index.decimal.v1";
+    rejects([&] { registry.compile(profile); });
+    profile.m_bindings[0].m_component = "lo6rs.string.base64-quoted.v1";
+    profile.m_bindings.pop_back();
+    rejects([&] { registry.compile(profile); });
+    check(graph_bytes(prepared, a) == bytes, "failed preparation changed existing dictionary plan");
+}
 void invalid() {
     CPhysicalComponentRegistry registry;
     rejects([&] {
@@ -813,6 +849,7 @@ int main() try {
     recursive_profiles();
     reflected_string_profiles();
     reflected_collection_profiles();
+    reflected_dictionary_encodings();
     std::cout << "physical profiles PASS\n";
     return 0;
 } catch (const std::exception& error) {
