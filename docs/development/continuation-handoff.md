@@ -854,3 +854,16 @@ names fail; failed direct-object reads retain the prior destination and
 reference counts. This exercises existing name-resolution behavior rather
 than introducing a second manifest or a digest. Next: editable metadata,
 remaining semantic/dynamic knowledge and prepared mixed bit/byte transport.
+
+### Reflected encoding/framing coverage
+
+Starting at `dd869a4`, six new profile-local definition classes expose
+base-128 integer/index order, Unicode scalar indices, Unicode strings with
+independent length unit and index codec, indented fields, and framed strings.
+All use the existing typed registry, immutable prepared plan, and independent
+bootstrap; no old declaration schema or default bytes changed. Actual cyclic
+Wire graphs use Unicode values and big-endian base-128 integers; a Text graph
+uses Base64 inside configurable indentation. Invalid parameters, dependency
+families and incompatible raw Text payloads are rejected. See verification
+history. Remaining policy coverage, mixed bit/byte reflected operations and
+read-time knowledge remain outstanding.

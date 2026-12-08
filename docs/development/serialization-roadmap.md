@@ -255,3 +255,10 @@ See [verification history](../verification-history.md) for tested scope and
 - [x] Selected Text named-resource integration coverage: reordered slots,
   changed payloads, unrelated entries, lazy residency, stable re-export,
   missing names and direct-object rollback.
+
+### Configuration coverage follow-up
+
+- [x] Reflected canonical base-128 integer and index, Unicode scalar index,
+  independently selected Unicode string length units, indented field and
+  framed string definitions. Existing typed dependency compiler and bootstrap
+  round trips reused; old declaration schemas and defaults unchanged.

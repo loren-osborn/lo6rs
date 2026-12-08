@@ -2232,3 +2232,29 @@ The portable declaration registry does not infer arbitrary custom codec
 prerequisites; these remain host responsibilities. Native implementations and
 named resource catalogs are not embedded by this revision. Legacy defaults,
 revisions 1–5, and Binary bytes are unchanged.
+
+### Reflected Unicode, variable integers and payload framing
+
+The parameterized profile registry additionally supports the following local
+component definitions. They use the existing `integer`, `index`, `count`,
+`string`/`string.*` and Binary `field` binding slots (subject to the grammar's
+existing constraints). All are opt-in and have no effect on previous profiles.
+
+| Definition | Parameters and dependencies |
+| --- | --- |
+| `CPhysicalBase128IntegerDefinition` | `order` (little/big significance of base-128 groups); signed shapes use ZigZag |
+| `CPhysicalBase128IndexDefinition` | `order`; unsigned 32-bit index/count |
+| `CPhysicalUnicodeScalarIndexDefinition` | `encoding` (`utf8`, `utf16le`, `utf16be`); only valid Unicode scalars |
+| `CPhysicalUnicodeStringDefinition` | `length` (index codec ID), `encoding`, `unit` (`bytes`, `codeUnits`, `scalarValues`) |
+| `CPhysicalIndentedFieldDefinition` | `indent`: 1–16 spaces/tabs, exact LF framing |
+| `CPhysicalFramedStringDefinition` | `frame` (field codec ID); raw bytes, representation depends on frame |
+
+For example, a Unicode string may use a base-128 length codec and UTF-16 BE
+code-unit lengths; a Text-compatible raw string may use a Base64 field whose
+outer frame is indented. Indentation alone does not make arbitrary bytes
+Text-compatible. A Unicode scalar count codec is deliberately not a dense
+integer range; its unrepresentable values are errors. The existing codecs
+validate values and parameters, and the registry validates dependency families
+and representation compatibility before document I/O. Changing a declaration
+only affects subsequently prepared plans. Text, Binary and static Wire can
+bootstrap these definitions as ordinary data; none switches its active plan.

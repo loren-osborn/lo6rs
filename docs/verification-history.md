@@ -3708,3 +3708,17 @@ initialization corrected it. Strict Clang 17 Debug asset catalogs and schema
 definitions CTest suites passed together (2/2, 0.09 s). No production resource
 codec changes, no resource content hashes, no full external CI or regenerated
 API reference claimed.
+
+### Reflected encoding and framing definitions (2026-12-08)
+
+Input `dd869a49d00ce0746dcce6de3ef3d8f2a15eafa2`: complete bundle verified,
+owner `860a526` ancestral, only `main`, full Git integrity check. Strict Clang
+17 Debug baseline `lo6rs_physical_profiles_tests` passed (0.06 s). Test-first
+compile failed on the six absent definition classes. With implementation the
+same target (including independent header probe) built under `-Werror` and
+`-Wunreachable-code-aggressive`; CTest passed (0.05 s). Coverage includes
+byte equivalence to direct compositions, cyclic graph reconstruction,
+three bootstrap formats, immutable plans, invalid parameters, dependency
+families, representation mismatch and recovery after failed compilation.
+Public naming and committed API snapshot checks passed; fresh pinned format
+and Doxygen, GCC/MSVC and external full matrix remain outstanding.

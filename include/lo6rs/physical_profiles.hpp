@@ -7,6 +7,8 @@
 #include <lo6rs/stream/base64.hpp>
 #include <lo6rs/stream/framed_values.hpp>
 #include <lo6rs/stream/numeric.hpp>
+#include <lo6rs/stream/variable_integers.hpp>
+#include <lo6rs/stream/indented_fields.hpp>
 #include <lo6rs/serialization.hpp>
 #include <lo6rs/reflection/macros.hpp>
 #include <functional>
@@ -133,6 +135,38 @@ struct CPhysicalCountedCollectionDefinition final : CPhysicalComponentDefinition
     std::string m_count;
     LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalCountedCollectionDefinition,
                                    CPhysicalComponentDefinition);
+};
+/// Canonical variable-length integer with selected group significance.
+struct CPhysicalBase128IntegerDefinition final : CPhysicalComponentDefinition {
+    StreamByteOrder m_order = StreamByteOrder::LITTLE_ENDIAN_ORDER;
+    LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalBase128IntegerDefinition, CPhysicalComponentDefinition);
+};
+/// Canonical variable-length index with selected group significance.
+struct CPhysicalBase128IndexDefinition final : CPhysicalComponentDefinition {
+    StreamByteOrder m_order = StreamByteOrder::LITTLE_ENDIAN_ORDER;
+    LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalBase128IndexDefinition, CPhysicalComponentDefinition);
+};
+/// A numeric Unicode scalar encoded in the selected character encoding.
+struct CPhysicalUnicodeScalarIndexDefinition final : CPhysicalComponentDefinition {
+    StreamCharacterEncoding m_encoding = StreamCharacterEncoding::UTF8;
+    LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalUnicodeScalarIndexDefinition, CPhysicalComponentDefinition);
+};
+/// Strict UTF-8 semantic string with selected physical encoding and length unit.
+struct CPhysicalUnicodeStringDefinition final : CPhysicalComponentDefinition {
+    std::string m_length;
+    StreamCharacterEncoding m_encoding = StreamCharacterEncoding::UTF8;
+    StreamCharacterLengthUnit m_unit = StreamCharacterLengthUnit::BYTES;
+    LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalUnicodeStringDefinition, CPhysicalComponentDefinition);
+};
+/// Line enclosure with an exact one-to-sixteen-byte space/tab prefix.
+struct CPhysicalIndentedFieldDefinition final : CPhysicalComponentDefinition {
+    std::string m_indent = "  ";
+    LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalIndentedFieldDefinition, CPhysicalComponentDefinition);
+};
+/// Raw string carried in a separately defined payload frame.
+struct CPhysicalFramedStringDefinition final : CPhysicalComponentDefinition {
+    std::string m_frame;
+    LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalFramedStringDefinition, CPhysicalComponentDefinition);
 };
 /// Indexed resource section using a trusted mapping provider and a digest component.
 struct CPhysicalIndexedResourceDefinition final : CPhysicalComponentDefinition {
@@ -345,6 +379,109 @@ inline const CClassInfo& CPhysicalIndexedResourceDefinition::staticClassInfo() {
     }();
     return *info_ptr;
 }
+inline const CClassInfo& CPhysicalBase128IntegerDefinition::staticClassInfo() {
+    static const auto info_ptr = [] {
+        auto cls_ptr = std::make_unique<CClassInfo>(
+            CName{"lo6rs::serialization::CPhysicalBase128IntegerDefinition", "Base-128 Integer Definition"},
+            &CPhysicalComponentDefinition::staticClassInfo());
+        cls_ptr->setFactory<CPhysicalBase128IntegerDefinition>();
+        cls_ptr->addProperty(
+            {"order", "Order"}, &CPhysicalBase128IntegerDefinition::m_order,
+            enum_type<StreamByteOrder>(
+                {{StreamByteOrder::LITTLE_ENDIAN_ORDER, {"little", "Little Endian"}},
+                 {StreamByteOrder::BIG_ENDIAN_ORDER, {"big", "Big Endian"}}}));
+        lo6rs::detail::register_native_class(*cls_ptr, true);
+        return cls_ptr;
+    }();
+    return *info_ptr;
+}
+inline const CClassInfo& CPhysicalBase128IndexDefinition::staticClassInfo() {
+    static const auto info_ptr = [] {
+        auto cls_ptr = std::make_unique<CClassInfo>(
+            CName{"lo6rs::serialization::CPhysicalBase128IndexDefinition", "Base-128 Index Definition"},
+            &CPhysicalComponentDefinition::staticClassInfo());
+        cls_ptr->setFactory<CPhysicalBase128IndexDefinition>();
+        cls_ptr->addProperty(
+            {"order", "Order"}, &CPhysicalBase128IndexDefinition::m_order,
+            enum_type<StreamByteOrder>(
+                {{StreamByteOrder::LITTLE_ENDIAN_ORDER, {"little", "Little Endian"}},
+                 {StreamByteOrder::BIG_ENDIAN_ORDER, {"big", "Big Endian"}}}));
+        lo6rs::detail::register_native_class(*cls_ptr, true);
+        return cls_ptr;
+    }();
+    return *info_ptr;
+}
+inline const CClassInfo& CPhysicalUnicodeScalarIndexDefinition::staticClassInfo() {
+    static const auto info_ptr = [] {
+        auto cls_ptr = std::make_unique<CClassInfo>(
+            CName{"lo6rs::serialization::CPhysicalUnicodeScalarIndexDefinition", "Unicode Scalar Index Definition"},
+            &CPhysicalComponentDefinition::staticClassInfo());
+        cls_ptr->setFactory<CPhysicalUnicodeScalarIndexDefinition>();
+        cls_ptr->addProperty(
+            {"encoding", "Encoding"}, &CPhysicalUnicodeScalarIndexDefinition::m_encoding,
+            enum_type<StreamCharacterEncoding>(
+                {{StreamCharacterEncoding::UTF8, {"utf8", "UTF-8"}},
+                 {StreamCharacterEncoding::UTF16_LE, {"utf16le", "UTF-16 LE"}},
+                 {StreamCharacterEncoding::UTF16_BE, {"utf16be", "UTF-16 BE"}}}));
+        lo6rs::detail::register_native_class(*cls_ptr, true);
+        return cls_ptr;
+    }();
+    return *info_ptr;
+}
+inline const CClassInfo& CPhysicalUnicodeStringDefinition::staticClassInfo() {
+    static const auto info_ptr = [] {
+        auto cls_ptr = std::make_unique<CClassInfo>(
+            CName{"lo6rs::serialization::CPhysicalUnicodeStringDefinition", "Unicode String Definition"},
+            &CPhysicalComponentDefinition::staticClassInfo());
+        cls_ptr->setFactory<CPhysicalUnicodeStringDefinition>();
+        cls_ptr->addProperty(
+            {"length", "Length Codec"}, &CPhysicalUnicodeStringDefinition::m_length,
+            string_type());
+        cls_ptr->addProperty(
+            {"encoding", "Encoding"}, &CPhysicalUnicodeStringDefinition::m_encoding,
+            enum_type<StreamCharacterEncoding>(
+                {{StreamCharacterEncoding::UTF8, {"utf8", "UTF-8"}},
+                 {StreamCharacterEncoding::UTF16_LE, {"utf16le", "UTF-16 LE"}},
+                 {StreamCharacterEncoding::UTF16_BE, {"utf16be", "UTF-16 BE"}}}));
+        cls_ptr->addProperty(
+            {"unit", "Length Unit"}, &CPhysicalUnicodeStringDefinition::m_unit,
+            enum_type<StreamCharacterLengthUnit>(
+                {{StreamCharacterLengthUnit::BYTES, {"bytes", "Bytes"}},
+                 {StreamCharacterLengthUnit::CODE_UNITS, {"codeUnits", "Code Units"}},
+                 {StreamCharacterLengthUnit::SCALAR_VALUES, {"scalarValues", "Scalar Values"}}}));
+        lo6rs::detail::register_native_class(*cls_ptr, true);
+        return cls_ptr;
+    }();
+    return *info_ptr;
+}
+inline const CClassInfo& CPhysicalIndentedFieldDefinition::staticClassInfo() {
+    static const auto info_ptr = [] {
+        auto cls_ptr = std::make_unique<CClassInfo>(
+            CName{"lo6rs::serialization::CPhysicalIndentedFieldDefinition", "Indented Field Definition"},
+            &CPhysicalComponentDefinition::staticClassInfo());
+        cls_ptr->setFactory<CPhysicalIndentedFieldDefinition>();
+        cls_ptr->addProperty(
+            {"indent", "Indentation"}, &CPhysicalIndentedFieldDefinition::m_indent,
+            string_type());
+        lo6rs::detail::register_native_class(*cls_ptr, true);
+        return cls_ptr;
+    }();
+    return *info_ptr;
+}
+inline const CClassInfo& CPhysicalFramedStringDefinition::staticClassInfo() {
+    static const auto info_ptr = [] {
+        auto cls_ptr = std::make_unique<CClassInfo>(
+            CName{"lo6rs::serialization::CPhysicalFramedStringDefinition", "Framed String Definition"},
+            &CPhysicalComponentDefinition::staticClassInfo());
+        cls_ptr->setFactory<CPhysicalFramedStringDefinition>();
+        cls_ptr->addProperty(
+            {"frame", "Field Frame"}, &CPhysicalFramedStringDefinition::m_frame,
+            string_type());
+        lo6rs::detail::register_native_class(*cls_ptr, true);
+        return cls_ptr;
+    }();
+    return *info_ptr;
+}
 inline const CClassInfo& CParameterizedPhysicalProfile::staticClassInfo() {
     (void)CPhysicalProfile::staticClassInfo();
     (void)CPhysicalFixedIntegerDefinition::staticClassInfo();
@@ -358,6 +495,12 @@ inline const CClassInfo& CParameterizedPhysicalProfile::staticClassInfo() {
     (void)CPhysicalLengthFieldDefinition::staticClassInfo();
     (void)CPhysicalCountedCollectionDefinition::staticClassInfo();
     (void)CPhysicalIndexedResourceDefinition::staticClassInfo();
+    (void)CPhysicalBase128IntegerDefinition::staticClassInfo();
+    (void)CPhysicalBase128IndexDefinition::staticClassInfo();
+    (void)CPhysicalUnicodeScalarIndexDefinition::staticClassInfo();
+    (void)CPhysicalUnicodeStringDefinition::staticClassInfo();
+    (void)CPhysicalIndentedFieldDefinition::staticClassInfo();
+    (void)CPhysicalFramedStringDefinition::staticClassInfo();
     static const auto info_ptr = [] {
         auto cls_ptr = std::make_unique<CClassInfo>(
             CName{"lo6rs::serialization::CParameterizedPhysicalProfile",
@@ -691,6 +834,49 @@ public:
             [](const CPhysicalCountedCollectionDefinition& definition,
                const CDefinitionDependencies& available) {
                 return counted_collection(available.get<CStreamIndexCodec>(definition.m_count));
+            });
+        addDefinitionFactory<CPhysicalBase128IntegerDefinition, CStreamIntegerCodec>(
+            [](const CPhysicalBase128IntegerDefinition&) {
+                return std::vector<std::string>{};
+            },
+            [](const CPhysicalBase128IntegerDefinition& definition, const CDefinitionDependencies&) {
+                return base128_integer(definition.m_order);
+            });
+        addDefinitionFactory<CPhysicalBase128IndexDefinition, CStreamIndexCodec>(
+            [](const CPhysicalBase128IndexDefinition&) {
+                return std::vector<std::string>{};
+            },
+            [](const CPhysicalBase128IndexDefinition& definition, const CDefinitionDependencies&) {
+                return base128_index(definition.m_order);
+            });
+        addDefinitionFactory<CPhysicalUnicodeScalarIndexDefinition, CStreamIndexCodec>(
+            [](const CPhysicalUnicodeScalarIndexDefinition&) {
+                return std::vector<std::string>{};
+            },
+            [](const CPhysicalUnicodeScalarIndexDefinition& definition, const CDefinitionDependencies&) {
+                return unicode_scalar_index(definition.m_encoding);
+            });
+        addDefinitionFactory<CPhysicalUnicodeStringDefinition, CStreamStringCodec>(
+            [](const CPhysicalUnicodeStringDefinition& definition) {
+                return std::vector<std::string>{definition.m_length};
+            },
+            [](const CPhysicalUnicodeStringDefinition& definition, const CDefinitionDependencies& available) {
+                return unicode_length_string(available.get<CStreamIndexCodec>(definition.m_length),
+                                             definition.m_encoding, definition.m_unit);
+            });
+        addDefinitionFactory<CPhysicalIndentedFieldDefinition, CStreamFieldCodec>(
+            [](const CPhysicalIndentedFieldDefinition&) {
+                return std::vector<std::string>{};
+            },
+            [](const CPhysicalIndentedFieldDefinition& definition, const CDefinitionDependencies&) {
+                return indented_field(definition.m_indent);
+            });
+        addDefinitionFactory<CPhysicalFramedStringDefinition, CStreamStringCodec>(
+            [](const CPhysicalFramedStringDefinition& definition) {
+                return std::vector<std::string>{definition.m_frame};
+            },
+            [](const CPhysicalFramedStringDefinition& definition, const CDefinitionDependencies& available) {
+                return framed_string(available.get<CStreamFieldCodec>(definition.m_frame));
             });
         addDefinitionFactory<CPhysicalIndexedResourceDefinition, CStreamSectionComponent>(
             [](const CPhysicalIndexedResourceDefinition& definition) {

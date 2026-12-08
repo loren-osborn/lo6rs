@@ -711,6 +711,121 @@ void reflected_string_profiles() {
     check(graph_bytes(registry.compile(declaration), a) == bytes,
           "failed string definition changed registry");
 }
+void reflected_unicode_and_framing_profiles() {
+    CPhysicalComponentRegistry registry;
+    CParameterizedPhysicalProfile declaration;
+    declaration.m_profile.m_base = "lo6rs.wire.v1";
+    auto integer_ptr = std::make_shared<CPhysicalBase128IntegerDefinition>();
+    integer_ptr->m_id = "example.integer";
+    integer_ptr->m_order = StreamByteOrder::BIG_ENDIAN_ORDER;
+    auto index_ptr = std::make_shared<CPhysicalBase128IndexDefinition>();
+    index_ptr->m_id = "example.index";
+    index_ptr->m_order = StreamByteOrder::BIG_ENDIAN_ORDER;
+    auto scalar_ptr = std::make_shared<CPhysicalUnicodeScalarIndexDefinition>();
+    scalar_ptr->m_id = "example.scalar";
+    scalar_ptr->m_encoding = StreamCharacterEncoding::UTF8;
+    auto unicode_ptr = std::make_shared<CPhysicalUnicodeStringDefinition>();
+    unicode_ptr->m_id = "example.unicode";
+    unicode_ptr->m_length = index_ptr->m_id;
+    unicode_ptr->m_encoding = StreamCharacterEncoding::UTF16_BE;
+    unicode_ptr->m_unit = StreamCharacterLengthUnit::CODE_UNITS;
+    auto indent_ptr = std::make_shared<CPhysicalIndentedFieldDefinition>();
+    indent_ptr->m_id = "example.indent";
+    indent_ptr->m_indent = "\t ";
+    auto base64_ptr = std::make_shared<CPhysicalBase64FieldDefinition>();
+    base64_ptr->m_id = "example.base64";
+    base64_ptr->m_outer = indent_ptr->m_id;
+    auto string_ptr = std::make_shared<CPhysicalFramedStringDefinition>();
+    string_ptr->m_id = "example.string";
+    string_ptr->m_frame = base64_ptr->m_id;
+    declaration.m_definitions = {string_ptr, unicode_ptr, base64_ptr, scalar_ptr,
+                                 indent_ptr, integer_ptr, index_ptr};
+    declaration.m_profile.m_bindings = {{"integer", integer_ptr->m_id},
+                                        {"string.value", unicode_ptr->m_id}};
+    CPhysicalFixture a, b;
+    a.m_pNext = &b;
+    b.m_pNext = &a;
+    a.m_name = "A\xf0\x9f\x98\x80\n";
+    auto direct = CStreamConfiguration::native(StreamGrammar::WIRE);
+    direct.m_values.m_pIntegers = base128_integer(StreamByteOrder::BIG_ENDIAN_ORDER);
+    direct.m_values.bindString(StreamStringRole::VALUE,
+        unicode_length_string(base128_index(StreamByteOrder::BIG_ENDIAN_ORDER),
+                              StreamCharacterEncoding::UTF16_BE,
+                              StreamCharacterLengthUnit::CODE_UNITS));
+    const auto prepared = registry.compile(declaration);
+    const auto bytes = graph_bytes(prepared, a);
+    check(bytes == graph_bytes(CCompiledDocumentFormat({direct}), a),
+          "reflected Unicode profile differs from direct composition");
+    auto verify = [&](const CCompiledDocumentFormat& format, const std::string& encoded) {
+        std::istringstream in(encoded);
+        auto graph = format.readGraphStrict(in);
+        const auto& root = dynamic_cast<const CPhysicalFixture&>(graph.root());
+        check(root.m_name == a.m_name && root.m_values == a.m_values && root.m_pNext &&
+                  root.m_pNext->m_pNext == &root, "Unicode/framed profile graph mismatch");
+    };
+    verify(prepared, bytes);
+    unicode_ptr->m_length = scalar_ptr->m_id;
+    unicode_ptr->m_unit = StreamCharacterLengthUnit::SCALAR_VALUES;
+    const auto scalar = registry.compile(declaration);
+    const auto scalar_bytes = graph_bytes(scalar, a);
+    check(scalar_bytes != bytes, "Unicode scalar length did not change encoding");
+    verify(scalar, scalar_bytes);
+    check(graph_bytes(prepared, a) == bytes, "editing Unicode definition changed prepared plan");
+    for (const auto* bootstrap_ptr :
+         {&default_stream_text(), &default_stream_binary(), &default_stream_wire()}) {
+        std::istringstream in(graph_bytes(*bootstrap_ptr, declaration));
+        auto graph = bootstrap_ptr->readGraphStrict(in);
+        auto& profile = dynamic_cast<const CParameterizedPhysicalProfile&>(graph.root());
+        const auto format = registry.compile(profile);
+        check(graph_bytes(format, a) == scalar_bytes, "Unicode bootstrap changed encoding");
+        verify(format, scalar_bytes);
+    }
+    unicode_ptr->m_encoding = static_cast<StreamCharacterEncoding>(99);
+    rejects([&] { registry.compile(declaration); });
+    unicode_ptr->m_encoding = StreamCharacterEncoding::UTF16_BE;
+    unicode_ptr->m_unit = static_cast<StreamCharacterLengthUnit>(99);
+    rejects([&] { registry.compile(declaration); });
+    unicode_ptr->m_unit = StreamCharacterLengthUnit::SCALAR_VALUES;
+    unicode_ptr->m_length = integer_ptr->m_id;
+    rejects([&] { registry.compile(declaration); });
+    unicode_ptr->m_length = scalar_ptr->m_id;
+    index_ptr->m_order = static_cast<StreamByteOrder>(99);
+    rejects([&] { registry.compile(declaration); });
+    index_ptr->m_order = StreamByteOrder::BIG_ENDIAN_ORDER;
+    integer_ptr->m_order = static_cast<StreamByteOrder>(99);
+    rejects([&] { registry.compile(declaration); });
+    integer_ptr->m_order = StreamByteOrder::BIG_ENDIAN_ORDER;
+    scalar_ptr->m_encoding = static_cast<StreamCharacterEncoding>(99);
+    rejects([&] { registry.compile(declaration); });
+    scalar_ptr->m_encoding = StreamCharacterEncoding::UTF8;
+    indent_ptr->m_indent = "";
+    rejects([&] { registry.compile(declaration); });
+    indent_ptr->m_indent = "x";
+    rejects([&] { registry.compile(declaration); });
+    indent_ptr->m_indent.assign(17, ' ');
+    rejects([&] { registry.compile(declaration); });
+    indent_ptr->m_indent = "\t ";
+    string_ptr->m_frame = "missing";
+    rejects([&] { registry.compile(declaration); });
+    string_ptr->m_frame = base64_ptr->m_id;
+    declaration.m_profile.m_base = "lo6rs.text.v1";
+    rejects([&] { registry.compile(declaration); });
+    declaration.m_profile.m_bindings = {{"string.value", string_ptr->m_id}};
+    auto text = registry.compile(declaration);
+    auto text_direct = CStreamConfiguration::native(StreamGrammar::TEXT);
+    text_direct.m_values.bindString(StreamStringRole::VALUE,
+                                   framed_string(base64_field(indented_field("\t "))));
+    const auto text_bytes = graph_bytes(text, a);
+    check(text_bytes == graph_bytes(CCompiledDocumentFormat({text_direct}), a),
+          "reflected framed Text differs from direct composition");
+    verify(text, text_bytes);
+    string_ptr->m_frame = indent_ptr->m_id;
+    rejects([&] { registry.compile(declaration); }); // Raw bytes are not text-compatible.
+    string_ptr->m_frame = base64_ptr->m_id;
+    check(graph_bytes(registry.compile(declaration), a) == text_bytes,
+          "failed profile preparation changed registry");
+}
+
 // A single numerical component can describe distinct structural quantities:
 // a dictionary index, a collection cardinality, and a physical byte extent.
 void reflected_collection_profiles() {
@@ -1114,6 +1229,7 @@ int main() try {
     recursive_profiles();
     reflected_string_profiles();
     reflected_collection_profiles();
+    reflected_unicode_and_framing_profiles();
     reflected_dictionary_encodings();
     reflected_external_dictionaries();
     reflected_class_dictionary_encoding();

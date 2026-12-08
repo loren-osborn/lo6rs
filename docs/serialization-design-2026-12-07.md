@@ -665,3 +665,13 @@ resolves actual names without loading payloads; missing names fail and
 transactional direct restoration preserves the previous destination. This
 is evidence for the existing named reference path, not a new manifest,
 content-validation policy, or general native catalog installation mechanism.
+
+### Reflected component coverage follow-up
+
+The parameterized physical profile now exposes base-128 group order, Unicode
+scalar index encoding, Unicode string encoding and length units, explicit
+line indentation and raw-string frame composition through typed, allowlisted
+local definitions. They delegate to the established codecs; preparation does
+not alter a previously compiled plan or bootstrap format. This closes a
+configuration gap, not the outstanding document-level bit transport or full
+schema-policy configuration requirements.
