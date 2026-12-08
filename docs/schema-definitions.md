@@ -258,7 +258,7 @@ native Text and dictionary Binary serializers.
 
 The next principal development milestone is [configurable serialization](stream-formats.md#next-configurable-serialization-milestone).
 
-The `CTextRuntimeSchemaEnvelope` prototype supports both trees and graphs.
+The `CTextRuntimeSchemaEnvelope` prototype supports trees, graphs, ordered forests and direct objects.
 Use `writeGraph()`/`readGraph()` for shared references or cycles, selecting
 counted or merge-friendly framing before I/O. `readGraphSchema()` inspects
 only the portable runtime declarations without installation. For example:
@@ -283,3 +283,13 @@ classes; it neither creates native definitions nor selects a translation.
 `readClassLayouts()` consumes the section after runtime-schema inspection.
 Missing and incompatible layouts fail inside the outer asset transaction.
 See [stream formats](stream-formats.md) for scope and limitations.
+
+For a forest, pass a span of distinct root pointers to `writeForest()`;
+`readForest()` returns an owning vector in document order. An empty forest
+is valid, but repeated identities and borrowed references are not. For a
+caller-owned direct object, use `writeObject()` and `readObject()`; the
+selected class name is checked against the existing destination. Both modes
+support all three revisions, with mode-specific `readForestSchema()` and
+`readObjectSchema()` inspection. The direct reader checks the complete body
+extent before registered native publication. Runtime declarations and
+layout verification retain the same transactional rules as trees and graphs.

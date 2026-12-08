@@ -577,3 +577,17 @@ vocabulary is narrower than a full semantic CType declaration; unsupported
 shapes are rejected and omitted constraints/dynamic/catalog information are
 not verified. The class metadata remains counted, rather than the final
 merge-friendly editing grammar. Preserve these distinctions in future work.
+
+### Complete Text envelope document modes
+
+All three runtime-schema envelope revisions now explicitly support forests
+and direct objects, in addition to trees and graphs. Forests reuse the
+ordinary bounded tree-section codec, preserving root order and shared traversal
+limits. Direct objects include a selected Text class identity before the body,
+check the authoritative caller-owned destination, and validate exact frame
+consumption before native publication. Runtime declarations, selected layout
+verification, and all dependent bodies share the asset transaction. No native
+installation or physical plan switch occurs. Inherited direct reads require
+private destinations until outer success; the context cannot undo arbitrary
+native effects of successful nested calls. Full semantic class evidence and
+final editable class metadata grammar remain outstanding.

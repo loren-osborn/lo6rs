@@ -166,6 +166,128 @@ void native_layout_envelope() {
     rejects([&] { (void)envelope.readTree(forbidden, codecs, {}, restricted); });
 }
 
+void envelope_document_modes() {
+    CSchemaRegistry codecs;
+    CBase first, second;
+    first.m_native = 17;
+    second.m_native = 29;
+    const CObject* roots[] = {&first, &second};
+    for (const auto& envelope : {CTextRuntimeSchemaEnvelope{},
+                                 CTextRuntimeSchemaEnvelope::mergeFriendly(),
+                                 CTextRuntimeSchemaEnvelope::withClassLayouts()}) {
+        std::ostringstream forest;
+        envelope.writeForest(forest, roots, codecs);
+        std::istringstream inspect(forest.str());
+        check(envelope.readForestSchema(inspect).m_classes.empty(), "unexpected forest schema");
+        std::istringstream in(forest.str() + forest.str());
+        for (int i = 0; i < 2; ++i) {
+            const auto restored = envelope.readForest(in, codecs, {});
+            check(restored.size() == 2 &&
+                      dynamic_cast<CBase&>(*restored[0]).m_native == 17 &&
+                      dynamic_cast<CBase&>(*restored[1]).m_native == 29,
+                  "forest roots lost order or value");
+        }
+        check(in.peek() == EOF, "forest consumed incorrect extent");
+        std::ostringstream empty;
+        envelope.writeForest(empty, {}, codecs);
+        std::istringstream empty_in(empty.str());
+        check(envelope.readForest(empty_in, codecs, {}).empty(), "empty forest rejected");
+        std::istringstream wrong_mode(forest.str());
+        rejects([&] { (void)envelope.readTree(wrong_mode, codecs, {}); });
+        const CObject* aliases[] = {&first, &first};
+        std::ostringstream rejected;
+        rejects([&] { envelope.writeForest(rejected, aliases, codecs); });
+        check(rejected.str().empty(), "aliased forest partially written");
+        CContext limited;
+        limited.m_maxCollection = 1;
+        std::istringstream too_many(forest.str());
+        rejects([&] { (void)envelope.readForest(too_many, codecs, {}, limited); });
+
+        CNativeEnvelope source, destination;
+        source.m_embedded.m_native = 51;
+        std::ostringstream direct;
+        envelope.writeObject(direct, source, codecs);
+        std::istringstream direct_inspect(direct.str());
+        check(envelope.readObjectSchema(direct_inspect).m_classes.empty(), "unexpected direct schema");
+        std::istringstream direct_in(direct.str() + "next");
+        envelope.readObject(direct_in, destination, codecs, {});
+        check(destination.m_embedded.m_native == 51 && direct_in.peek() == 'n',
+              "direct envelope value or extent mismatch");
+        std::istringstream wrong_class(direct.str());
+        rejects([&] { envelope.readObject(wrong_class, first, codecs, {}); });
+        check(first.m_native == 17, "wrong direct class changed destination");
+        std::istringstream wrong_direct(forest.str());
+        rejects([&] { envelope.readObject(wrong_direct, destination, codecs, {}); });
+        destination.m_embedded.m_native = 88;
+        std::istringstream truncated(direct.str().substr(0, direct.str().size() - 1));
+        rejects([&] { envelope.readObject(truncated, destination, codecs, {}); });
+        check(destination.m_embedded.m_native == 88, "truncated direct envelope changed destination");
+        CContext restricted;
+        restricted.m_allowGraphClass = [](const CClassInfo&) { return false; };
+        std::istringstream forbidden(direct.str());
+        rejects([&] { envelope.readObject(forbidden, destination, codecs, {}, restricted); });
+        check(destination.m_embedded.m_native == 88, "forbidden direct envelope changed destination");
+    }
+}
+
+void envelope_modes_rollback() {
+    CSchemaRegistry codecs;
+    const auto envelope = CTextRuntimeSchemaEnvelope::withClassLayouts();
+    auto source = environment();
+    auto definition_ptr = std::make_unique<CRuntimeDefinedClass>(
+        CName{"ForestLocal", "Forest Local"}, &CBase::staticClassInfo());
+    definition_ptr->addRuntimeProperty({"score", "Score"}, integer_type<int>(0, 10));
+    const auto& definition = source.m_pAssetContext->addClass(std::move(definition_ptr), factory());
+    auto local_ptr = definition.create();
+    definition.property("score").set(*local_ptr, 7);
+    CBase native;
+    native.m_native = 51;
+    const CObject* roots[] = {local_ptr.get(), &native};
+    const CSchemaNativeBase bases[] = {{&CBase::staticClassInfo(), factory()}};
+    std::ostringstream forest;
+    envelope.writeForest(forest, roots, codecs, source);
+    auto target = environment();
+    std::istringstream forest_in(forest.str());
+    auto restored = envelope.readForest(forest_in, codecs, bases, target);
+    check(restored.size() == 2 && restored[0]->classInfo().property("score").get<int>(*restored[0]) == 7 &&
+              dynamic_cast<CBase&>(*restored[1]).m_native == 51 &&
+              target.m_pAssetContext->classes().size() == 1,
+          "forest did not publish runtime definitions with its roots");
+    auto invalid_forest = forest.str();
+    const auto forest_value = invalid_forest.rfind("51");
+    check(forest_value != std::string::npos, "missing forest value fixture");
+    invalid_forest.replace(forest_value, 2, "not_an_integer");
+    auto failed = environment();
+    std::istringstream bad_forest(invalid_forest);
+    rejects([&] { (void)envelope.readForest(bad_forest, codecs, bases, failed); });
+    check(failed.m_pAssetContext->classes().empty(), "failed later forest root published declarations");
+
+    std::ostringstream direct;
+    envelope.writeObject(direct, native, codecs, source);
+    CBase destination;
+    auto direct_target = environment();
+    std::istringstream direct_in(direct.str());
+    envelope.readObject(direct_in, destination, codecs, bases, direct_target);
+    check(destination.m_native == 51 && direct_target.m_pAssetContext->classes().size() == 1,
+          "direct object did not publish runtime declarations");
+    destination.m_native = 77;
+    auto invalid_direct = direct.str();
+    const auto direct_value = invalid_direct.rfind("51");
+    check(direct_value != std::string::npos, "missing direct value fixture");
+    invalid_direct.replace(direct_value, 2, "not_an_integer");
+    std::istringstream bad_direct(invalid_direct);
+    rejects([&] { envelope.readObject(bad_direct, destination, codecs, bases, failed); });
+    check(destination.m_native == 77 && failed.m_pAssetContext->classes().empty(),
+          "invalid direct value published object or declarations");
+    auto trailing = direct.str();
+    check(trailing.ends_with(".\n"), "missing direct frame terminator");
+    trailing.insert(trailing.size() - 2, "  junk\n");
+    std::istringstream bad_extent(trailing);
+    rejects([&] { envelope.readObject(bad_extent, destination, codecs, bases, failed); });
+    check(destination.m_native == 77 && failed.m_pAssetContext->classes().empty(),
+          "trailing direct payload published object or declarations");
+}
+
 void type_codecs() {
     initialize_self_reflection();
     CSchemaRegistry codecs;
@@ -573,6 +695,8 @@ void schema_round_trip() {
 int main() try {
     type_codecs();
     native_layout_envelope();
+    envelope_document_modes();
+    envelope_modes_rollback();
     schema_round_trip();
     std::cout << "schema definitions PASS\n";
     return 0;

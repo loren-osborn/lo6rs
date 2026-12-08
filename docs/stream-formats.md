@@ -1948,6 +1948,24 @@ application-selected compatibility profiles remain host knowledge. A layout
 mismatch or malformed dependent payload rolls back runtime schema installation.
 No existing default or physical plan is changed.
 
+All three envelope revisions now also support ordered forests and direct-object
+bodies. `writeForest`/`readForest` and `readForestSchema` select the distinct
+`LO6T-RUNTIME-FOREST-1/2/3` headers. The payload is an ordinary Text tree
+section with one traversal budget and identity set across roots; an empty
+forest is valid. Roots cannot alias one another. `writeObject`/`readObject`
+and `readObjectSchema` select `LO6T-RUNTIME-OBJECT-1/2/3`. The payload is a
+quoted selected Text class name immediately followed by the ordinary direct
+object body. The supplied destination must already be an authoritative,
+visible class with that exact selected identity and pass the host allowlist.
+No new root is created. The whole frame is validated before direct native
+publication; malformed data or extra body bytes reject without publishing
+registered native fields or staged definitions. All modes use the same
+explicit revision, layout checks (revision 3), asset transaction and overall
+byte bound. A direct destination used inside an inherited transaction must
+remain unpublished until outer success; the asset context alone cannot undo
+arbitrary native effects of a successful nested operation. No graph identity
+semantics are added to forests or direct bodies.
+
 ### Initial negotiated Wire dictionary decision tree
 
 `lo6rs/stream/wire_dictionary.hpp` defines a typed, single-exchange protocol

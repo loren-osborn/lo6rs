@@ -767,3 +767,18 @@ complete semantic evidence, support direct-object and forest modes with correct
 transaction/extent semantics, improve editable class schema grammar, and
 integrate prepared reflected mixed bit/byte transport. Other roadmap items
 remain outstanding. See verification history for focused local scope.
+
+### Text forest and direct-object modes
+
+All three revisions now have mode-specific forest and direct-object headers,
+write/read and schema inspection APIs. Forests reuse the bounded tree section
+with a shared traversal budget and identity set; empty forests are valid.
+Direct bodies prefix the selected quoted Text class identity and restore only
+an authoritative caller-owned object with that identity. Full frame and exact
+body consumption precede native publication. A successful inherited direct read
+cannot be undone by a later outer failure; keep its destination private until
+outer success. Runtime schema and selected layouts share the transaction.
+Tests include later-root failure and direct trailing data with staged runtime
+declarations, preserving both context and registered native values on error.
+Next: enrich semantic evidence and editable grammar without changing existing
+revision bytes, then connect prepared reflected mixed bit/byte transport.

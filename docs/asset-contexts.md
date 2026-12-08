@@ -121,6 +121,14 @@ success. It cannot roll back arbitrary application callback effects. The
 context is single-threaded, and reentrant independent reads or external
 mutations of the same environment while a read is active are rejected.
 
+Text runtime-schema forest envelopes return owning roots only after the
+entire framed section succeeds. Direct-object envelopes validate framing,
+selected class identity, schema and exact body consumption before committing
+registered fields. When a direct read participates in an already active outer
+asset transaction, the caller must keep the destination private until outer
+success; a later outer failure rolls back context state, not successful native
+assignments made by an earlier nested read. No nested savepoint is implied.
+
 ## Translation and contextual class definitions
 
 Use `CAssetContext::select(classInfo, profileName)` for an existing compiled

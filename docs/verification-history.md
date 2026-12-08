@@ -3613,3 +3613,18 @@ back its runtime declaration. An initial build encountered a Clang lexer crash
 while a fixture was being edited; a stable-source rerun passed without warning
 suppression or compiler flags changing. No external qualification, pinned
 formatting, fresh Doxygen, full suite or other compiler run claimed here.
+
+
+## Text forest and direct-object modes (2026-12-07)
+
+Starting at `06fc015`, strict Clang 17 Debug compilation first rejected tests
+because the new mode APIs were absent. The initial implementation also caught
+an accidental local string copy returned as string_view; corrected to a view
+of the existing selected name before any successful build or commit. Strict
+CMake schema definitions and graph targets (including independent envelope
+header probe) and both CTest suites passed (0.07 seconds final). Tests cover
+all three revisions, ordered/empty forests, shared identity rejection, limits,
+concatenation, wrong mode and direct class, host allowlist, truncation,
+transactional runtime declaration success, failed later forest root, malformed
+native value and extra direct-body bytes with unchanged destination and context.
+No full suite, fresh Doxygen, pinned formatting or external CI qualification.
