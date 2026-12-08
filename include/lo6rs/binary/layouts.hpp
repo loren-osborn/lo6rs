@@ -28,6 +28,15 @@ struct CBinaryClassLayout {
     std::optional<std::size_t> m_parent;
     memory::Vector<CBinaryPropertyLayout> m_properties;
 };
+/** Independently owned physical buffers from one sectioned Binary document.
+ * Header bytes describe the ordinary concatenated representation. Named blobs
+ * can be stored or transferred independently; the prepared profile determines
+ * their physical ordering. This is not a self-describing file-location manifest.
+ */
+struct CBinarySectionBuffers {
+    std::string m_header;
+    memory::Map<std::string, std::string, std::less<>> m_sections;
+};
 /// Inspected dictionaries and physical section offsets; no native objects are created.
 struct CBinaryDocumentInfo {
     memory::Vector<std::string> m_strings;

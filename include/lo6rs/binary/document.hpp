@@ -93,8 +93,13 @@ class CCompiledBinaryFormat {
         }
         return state_ptr;
     }
+    struct CPreparedSections {
+        memory::Vector<std::string> m_sections;
+        std::size_t m_maxBytes;
+        std::uint32_t m_flags;
+    };
     template <class Write>
-    void writeDocument(std::ostream& out, const CContext& options, DocumentMode mode, Write write,
+    CPreparedSections prepareDocument(const CContext& options, DocumentMode mode, Write write,
                        std::shared_ptr<const COpaqueStreamProvenance> provenance_ptr = {}) const {
         fresh(options);
         if (mode != DocumentMode::DIRECT_OBJECT)
@@ -111,10 +116,14 @@ class CCompiledBinaryFormat {
         write(payload, c);
         if (!payload)
             throw CError("configured binary object byte budget exceeded");
-        auto sections = session.encodeSections(std::move(buffer).str(), c);
-        transport().write(
-            out, sections, c.m_maxGraphBytes,
-            binary_detail::flags(m_configuration, mode, c, dynamic_property_schema() != nullptr));
+        return {session.encodeSections(std::move(buffer).str(), c), c.m_maxGraphBytes,
+                binary_detail::flags(m_configuration, mode, c, dynamic_property_schema() != nullptr)};
+    }
+    template <class Write>
+    void writeDocument(std::ostream& out, const CContext& options, DocumentMode mode, Write write,
+                       std::shared_ptr<const COpaqueStreamProvenance> provenance_ptr = {}) const {
+        auto prepared = prepareDocument(options, mode, std::move(write), std::move(provenance_ptr));
+        transport().write(out, prepared.m_sections, prepared.m_maxBytes, prepared.m_flags);
     }
     struct CParsed {
         std::string m_objects;
@@ -297,6 +306,36 @@ public:
                 serialization::write_graph(body, graph, format<CBinary>(), options);
             },
             graph.m_pStreamProvenance);
+    }
+    /// Stage one graph traversal into independently owned header and named sections.
+    /// Bare profiles have no physical section directory and are not supported here.
+    CBinarySectionBuffers encodeGraphSections(const CObject& root, const CContext& c = {}) const {
+        if (m_configuration.m_magic.empty())
+            throw CError("sectioned binary profile required");
+        auto prepared = prepareDocument(c, DocumentMode::GRAPH, [&](auto& body, auto& options) {
+            serialization::write_graph(body, root, format<CBinary>(), options);
+        });
+        return transport().stage(std::move(prepared.m_sections), prepared.m_maxBytes, prepared.m_flags);
+    }
+    /// Stage an owning graph, retaining its normal opaque recovery constraints.
+    CBinarySectionBuffers encodeGraphSections(const CObjectGraph& graph, const CContext& c = {}) const {
+        if (m_configuration.m_magic.empty())
+            throw CError("sectioned binary profile required");
+        auto prepared = prepareDocument(c, DocumentMode::GRAPH, [&](auto& body, auto& options) {
+            serialization::write_graph(body, graph, format<CBinary>(), options);
+        }, graph.m_pStreamProvenance);
+        return transport().stage(std::move(prepared.m_sections), prepared.m_maxBytes, prepared.m_flags);
+    }
+    /// Reassemble independent physical buffers into the original document bytes.
+    /// This validates the header directory and extents, not native content.
+    std::string joinSections(const CBinarySectionBuffers& buffers, const CContext& c = {}) const {
+        return transport().join(buffers, c.m_maxGraphBytes);
+    }
+    /// Reconstruct through the ordinary graph reader after validating physical extents.
+    /// The application chooses how to retrieve each named buffer; no path is opened.
+    CObjectGraph readGraphSections(const CBinarySectionBuffers& buffers, const CContext& c = {}) const {
+        std::istringstream in(joinSections(buffers, c));
+        return readGraph(in, c);
     }
     /// Reconstruct an owning graph with the supplied unknown-field policy.
     /// Preserved opaque graph identities are retained by the returned graph.

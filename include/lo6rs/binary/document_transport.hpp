@@ -60,15 +60,12 @@ struct CDocumentTransport {
     std::size_t headerSize() const noexcept {
         return m_extent;
     }
-    /// Assemble already encoded sections, without native schema or object knowledge.
-    void write(std::ostream& out, const memory::Vector<std::string>& sections,
-               std::size_t max_bytes, std::uint32_t flags) const {
-        if (m_configuration.m_magic.empty()) {
-            detail::literal(out, sections[2]);
-            if (!out)
-                throw CError("configured binary document write failed");
-            return;
-        }
+    /// Calculate and stage the ordinary header without publishing any bytes.
+    std::string encodeHeader(const memory::Vector<std::string>& sections,
+                             std::size_t max_bytes, std::uint32_t flags) const {
+        if (m_configuration.m_magic.empty() ||
+            sections.size() != 3 + m_configuration.m_extraSections.size())
+            throw CError("sectioned binary document required");
         memory::Vector<std::uint64_t> offsets(sections.size());
         std::uint64_t total = headerSize();
         for (auto slot : m_layout.m_slots) {
@@ -79,8 +76,6 @@ struct CDocumentTransport {
         }
         CStreamBinaryHeader header{m_configuration.m_magic, m_configuration.m_revision, flags,
                                    std::move(offsets), total};
-        // Stage and check the header before touching the destination, just like
-        // the object payload. The component cannot overrun its declared extent.
         std::stringbuf header_buffer;
         auto header_remaining = headerSize();
         detail::CLimitedOutput header_limit(&header_buffer, header_remaining);
@@ -88,11 +83,65 @@ struct CDocumentTransport {
         m_header.write(header_out, header);
         if (!header_out || header_remaining)
             throw CError("binary header extent mismatch");
-        detail::literal(out, std::move(header_buffer).str());
+        return std::move(header_buffer).str();
+    }
+    /// Assemble already encoded sections, without native schema or object knowledge.
+    void write(std::ostream& out, const memory::Vector<std::string>& sections,
+               std::size_t max_bytes, std::uint32_t flags) const {
+        if (m_configuration.m_magic.empty()) {
+            detail::literal(out, sections[2]);
+            if (!out)
+                throw CError("configured binary document write failed");
+            return;
+        }
+        detail::literal(out, encodeHeader(sections, max_bytes, flags));
         for (auto slot : m_layout.m_slots)
             detail::literal(out, sections[slot]);
         if (!out)
             throw CError("configured binary document write failed");
+    }
+    CBinarySectionBuffers stage(memory::Vector<std::string> sections,
+                                std::size_t max_bytes, std::uint32_t flags) const {
+        CBinarySectionBuffers result;
+        result.m_header = encodeHeader(sections, max_bytes, flags);
+        for (std::size_t i = 0; i < m_layout.m_slots.size(); ++i)
+            result.m_sections.emplace(m_layout.m_plan.sections()[i].m_name,
+                                      std::move(sections[m_layout.m_slots[i]]));
+        return result;
+    }
+    /// Validate the named inventory and each individual extent before joining.
+    /// Flags and semantic contents are validated by the subsequent normal reader.
+    std::string join(const CBinarySectionBuffers& buffers, std::size_t max_bytes) const {
+        if (m_configuration.m_magic.empty() || buffers.m_header.size() != headerSize() ||
+            headerSize() > max_bytes || buffers.m_sections.size() != m_layout.m_slots.size())
+            throw CError("invalid independent binary section inventory");
+        std::istringstream in(buffers.m_header);
+        auto header = m_header.read(in, m_configuration.m_extraSections.size());
+        require_end(in);
+        if (header.m_magic != m_configuration.m_magic || header.m_revision != m_configuration.m_revision ||
+            header.m_offsets.size() != 3 + m_configuration.m_extraSections.size())
+            throw CError("invalid independent binary header");
+        std::size_t cursor = headerSize();
+        memory::Vector<bool> present(header.m_offsets.size());
+        for (std::size_t i = 0; i < m_layout.m_slots.size(); ++i) {
+            auto slot = m_layout.m_slots[i];
+            auto found = buffers.m_sections.find(m_layout.m_plan.sections()[i].m_name);
+            if (found == buffers.m_sections.end() || header.m_offsets[slot] != cursor ||
+                found->second.size() > max_bytes - cursor)
+                throw CError("invalid independent binary section extent");
+            present[slot] = true;
+            cursor += found->second.size();
+        }
+        for (std::size_t i = 0; i < present.size(); ++i)
+            if (!present[i] && header.m_offsets[i])
+                throw CError("unexpected independent binary section offset");
+        if (header.m_total != cursor)
+            throw CError("independent binary document extent mismatch");
+        std::string result = buffers.m_header;
+        result.reserve(cursor);
+        for (const auto& section : m_layout.m_plan.sections())
+            result.append(buffers.m_sections.at(section.m_name));
+        return result;
     }
     struct CParsedSections {
         CStreamBinaryHeader m_header;

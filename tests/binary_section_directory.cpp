@@ -40,10 +40,67 @@ void reject_before_payload(const CCompiledBinaryFormat& format, const std::strin
     if (unread != bytes.substr(44) + "tail")
         throw std::runtime_error("invalid section directory consumed payload bytes");
 }
+void check(bool condition_bool, const char* message) {
+    if (!condition_bool)
+        throw std::runtime_error(message);
+}
+template <class Action> void rejects(Action action) {
+    try {
+        action();
+    } catch (const CError&) {
+        return;
+    }
+    throw std::runtime_error("invalid staged document accepted");
+}
+void independent_buffers() {
+    CRecord record;
+    const auto verify = [&](const CCompiledBinaryFormat& format) {
+        const auto staged = format.encodeGraphSections(record);
+        check(staged.m_sections.size() == 3, "incorrect independent section inventory");
+        check(staged.m_sections.contains("strings") && staged.m_sections.contains("classes") &&
+              staged.m_sections.contains("objects"), "missing named section");
+        std::ostringstream out;
+        format.writeGraph(out, record);
+        check(format.joinSections(staged) == out.str(), "staging changed legacy bytes");
+        auto graph = format.readGraphSections(staged);
+        check(dynamic_cast<CRecord&>(graph.root()).m_value == record.m_value,
+              "independent graph reconstruction failed");
+        check(format.joinSections(format.encodeGraphSections(graph)) == out.str(),
+              "owned graph staging changed bytes");
+        auto broken = staged;
+        broken.m_sections.erase("classes");
+        rejects([&] { (void)format.readGraphSections(broken); });
+        broken = staged;
+        broken.m_sections.emplace("unexpected", "");
+        rejects([&] { (void)format.joinSections(broken); });
+        broken = staged;
+        broken.m_sections.at("classes").pop_back();
+        broken.m_sections.at("objects").push_back('x'); // total unchanged; individual extent wrong
+        rejects([&] { (void)format.readGraphSections(broken); });
+        broken = staged;
+        broken.m_header.pop_back();
+        rejects([&] { (void)format.joinSections(broken); });
+        broken = staged;
+        broken.m_header.at(0) ^= 1;
+        rejects([&] { (void)format.joinSections(broken); });
+        CContext limits;
+        limits.m_maxGraphBytes = out.str().size() - 1;
+        rejects([&] { (void)format.joinSections(staged, limits); });
+        rejects([&] { (void)format.encodeGraphSections(record, limits); });
+    };
+    verify(default_binary_format());
+    auto reversed = CBinaryConfiguration::dictionary();
+    reversed.m_revision = 2;
+    reversed.m_sectionOrder = {"objects", "classes", "strings"};
+    verify(CCompiledBinaryFormat(reversed));
+    const CCompiledBinaryFormat bare(CBinaryConfiguration::packed());
+    rejects([&] { (void)bare.encodeGraphSections(record); });
+}
 } // namespace
 
 int main() {
     try {
+        independent_buffers();
         CRecord record;
         auto config = CBinaryConfiguration::packed();
         config.m_magic = "SECT";
