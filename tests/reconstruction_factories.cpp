@@ -1,4 +1,5 @@
 #include <lo6rs/lo6rs.hpp>
+#include <lo6rs/detail/object_construction.hpp>
 #include <iostream>
 
 using namespace lo6rs;
@@ -12,8 +13,20 @@ struct CRecoveryBase : CObject {
 struct CKnownRecovery : CRecoveryBase {
     LO6RS_DECLARE_CLASS(CKnownRecovery, CRecoveryBase);
 };
+namespace {
+enum class RecoveryResult { NULL_OBJECT, WRONG_CLASS, COMPATIBLE };
+RecoveryResult g_recoveryResult = RecoveryResult::NULL_OBJECT;
+} // namespace
 std::unique_ptr<CObject> CRecoveryBase::lo6rsMakeCustomUnknown() {
-    return {};
+    switch (g_recoveryResult) {
+    case RecoveryResult::NULL_OBJECT:
+        return {};
+    case RecoveryResult::WRONG_CLASS:
+        return std::make_unique<CUnknownObject>();
+    case RecoveryResult::COMPATIBLE:
+        return std::make_unique<CRecoveryBase>();
+    }
+    throw std::logic_error("invalid test factory selection");
 }
 namespace {
 const bool REGISTERED = [] {
@@ -27,7 +40,21 @@ LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS_NAMED(CKnownRecovery, "KnownRecovery", "Known Recovery")
 LO6RS_END_CLASS()
 
-static void check_null_factory(bool graph_bool) {
+static void check(bool condition, const char* message_cstr) {
+    if (!condition)
+        throw std::runtime_error(message_cstr);
+}
+
+template <class Operation> static void rejects(Operation&& operation) {
+    try {
+        operation();
+    } catch (const CError&) {
+        return;
+    }
+    throw std::runtime_error("invalid reconstruction accepted");
+}
+
+static void check_recovery_factory(bool graph_bool) {
     CKnownRecovery original;
     const auto& f = format<CText>();
     std::ostringstream out;
@@ -42,24 +69,78 @@ static void check_null_factory(bool graph_bool) {
     bytes.replace(position, std::string_view("Known Recovery").size(), "Missing Recovery");
     CContext c;
     c.m_pUnknownRootBase = &CRecoveryBase::staticClassInfo();
-    std::istringstream in(bytes);
-    try {
-        if (graph_bool)
-            (void)read_graph_permissive<CRecoveryBase>(in, f, c);
+    for (auto result : {RecoveryResult::NULL_OBJECT, RecoveryResult::WRONG_CLASS,
+                        RecoveryResult::COMPATIBLE}) {
+        g_recoveryResult = result;
+        std::istringstream in(bytes);
+        auto verify = [](const CObject& object) {
+            const auto* data_ptr = object.genericData();
+            check(&object.classInfo() == &CRecoveryBase::staticClassInfo(),
+                  "incorrect placeholder class");
+            check(data_ptr && data_ptr->m_unknownClassName == "Missing Recovery" &&
+                      data_ptr->m_pUnknownBase == &CRecoveryBase::staticClassInfo(),
+                  "missing original class evidence");
+        };
+        auto read = [&] {
+            if (graph_bool) {
+                auto graph = read_graph_permissive<CRecoveryBase>(in, f, c);
+                verify(graph.root());
+            } else {
+                auto object_ptr = read_tree_permissive<CRecoveryBase>(in, f, c);
+                verify(*object_ptr);
+            }
+        };
+        if (result == RecoveryResult::COMPATIBLE)
+            read();
         else
-            (void)read_tree_permissive<CRecoveryBase>(in, f, c);
-    } catch (const CError&) {
-        return;
+            rejects(read);
     }
-    throw std::runtime_error("null recovery factory was accepted");
 }
+
+static void check_parameter_factory() {
+    using lo6rs::serialization::detail::construct_document_object;
+    using lo6rs::serialization::detail::ParameterFactory;
+    const auto& cls = CKnownRecovery::staticClassInfo();
+    CContext context;
+    const ParameterFactory valid = [](std::istream& in, const CClassInfo& expected,
+                                      const CContext&) -> std::unique_ptr<CObject> {
+        check(&expected == &CKnownRecovery::staticClassInfo(), "wrong expected class");
+        if (in.get() != 'x') {
+            in.setstate(std::ios::failbit);
+        }
+        return std::make_unique<CKnownRecovery>();
+    };
+    std::istringstream normal("x!");
+    auto object_ptr = construct_document_object(normal, cls, valid, context);
+    check(&object_ptr->classInfo() == &cls && normal.get() == '!',
+          "parameter factory did not preserve the following byte");
+    std::istringstream empty;
+    rejects([&] { (void)construct_document_object(empty, cls, valid, context); });
+    const ParameterFactory null_factory = [](std::istream&, const CClassInfo&,
+                                            const CContext&) -> std::unique_ptr<CObject> {
+        return {};
+    };
+    const ParameterFactory wrong_factory = [](std::istream&, const CClassInfo&,
+                                             const CContext&) -> std::unique_ptr<CObject> {
+        return std::make_unique<CRecoveryBase>();
+    };
+    std::istringstream input("!");
+    rejects([&] { (void)construct_document_object(input, cls, null_factory, context); });
+    rejects([&] { (void)construct_document_object(input, cls, wrong_factory, context); });
+    auto default_ptr = construct_document_object(input, cls, nullptr, context);
+    check(&default_ptr->classInfo() == &cls && input.get() == '!',
+          "default construction consumed parameters");
+}
+
 int main(int argc, char** argv_ptr) {
     try {
         if (argc == 1 || std::string_view(argv_ptr[1]) == "graph")
-            check_null_factory(true);
+            check_recovery_factory(true);
         if (argc == 1 || std::string_view(argv_ptr[1]) == "tree")
-            check_null_factory(false);
-        std::cout << "reconstruction factory rejection PASS\n";
+            check_recovery_factory(false);
+        if (argc == 1)
+            check_parameter_factory();
+        std::cout << "reconstruction factory contracts PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
         return 1;

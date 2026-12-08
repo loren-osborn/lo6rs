@@ -79,6 +79,23 @@ int main() {
                 CCharacter copy;
                 serialization::read_object(s, copy, *f_ptr);
                 LO6RS_TEST_CHECK(copy.index() == 1 && copy.m_calls == 1 && loads == 0);
+                // A rejected deserialization must not leak the staged resource or
+                // replace the destination's existing reference.
+                CCharacter rejected;
+                rejected.m_bReject = true;
+                const auto zero_count = m.count(0);
+                const auto one_count = m.count(1);
+                std::stringstream retry(s.str());
+                LO6RS_TEST_THROWS(serialization::read_object(retry, rejected, *f_ptr));
+                LO6RS_TEST_CHECK(rejected.index() == 0 && rejected.m_calls == 0 &&
+                                 m.count(0) == zero_count && m.count(1) == one_count &&
+                                 loads == 0);
+                rejected.m_bReject = false;
+                std::stringstream accepted(s.str());
+                serialization::read_object(accepted, rejected, *f_ptr);
+                LO6RS_TEST_CHECK(rejected.index() == 1 && rejected.m_calls == 1 &&
+                                 m.count(0) == zero_count - 1 &&
+                                 m.count(1) == one_count + 1 && loads == 0);
             }
             {
                 editor::CSession edit;
