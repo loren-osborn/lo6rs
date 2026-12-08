@@ -3,6 +3,7 @@
  */
 #pragma once
 #include <lo6rs/configured_stream.hpp>
+#include <lo6rs/binary/resource_mapping_validation.hpp>
 #include <lo6rs/stream/base64.hpp>
 #include <lo6rs/stream/framed_values.hpp>
 #include <lo6rs/stream/numeric.hpp>
@@ -131,6 +132,11 @@ struct CPhysicalLengthFieldDefinition final : CPhysicalComponentDefinition {
 struct CPhysicalCountedCollectionDefinition final : CPhysicalComponentDefinition {
     std::string m_count;
     LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalCountedCollectionDefinition, CPhysicalComponentDefinition);
+};
+/// Indexed resource section using a trusted mapping provider and a digest component.
+struct CPhysicalIndexedResourceDefinition final : CPhysicalComponentDefinition {
+    std::string m_name, m_catalog, m_digest, m_source;
+    LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalIndexedResourceDefinition, CPhysicalComponentDefinition);
 };
 /** Versioned envelope for profile-local definitions and ordinary named slots.
  * The legacy CPhysicalProfile schema and its wire representation are unchanged.
@@ -303,6 +309,25 @@ inline const CClassInfo& CPhysicalCountedCollectionDefinition::staticClassInfo()
     }();
     return *info_ptr;
 }
+inline const CClassInfo& CPhysicalIndexedResourceDefinition::staticClassInfo() {
+    static const auto info_ptr = [] {
+        auto cls_ptr = std::make_unique<CClassInfo>(
+            CName{"lo6rs::serialization::CPhysicalIndexedResourceDefinition", "Indexed Resource Definition"},
+            &CPhysicalComponentDefinition::staticClassInfo());
+        cls_ptr->setFactory<CPhysicalIndexedResourceDefinition>();
+        cls_ptr->addProperty({"name", "Section Name"}, &CPhysicalIndexedResourceDefinition::m_name,
+                             string_type());
+        cls_ptr->addProperty({"catalog", "Catalog"}, &CPhysicalIndexedResourceDefinition::m_catalog,
+                             string_type());
+        cls_ptr->addProperty({"digest", "Digest"}, &CPhysicalIndexedResourceDefinition::m_digest,
+                             string_type());
+        cls_ptr->addProperty({"source", "Mapping Source"}, &CPhysicalIndexedResourceDefinition::m_source,
+                             string_type());
+        lo6rs::detail::register_native_class(*cls_ptr, true);
+        return cls_ptr;
+    }();
+    return *info_ptr;
+}
 inline const CClassInfo& CParameterizedPhysicalProfile::staticClassInfo() {
     (void)CPhysicalProfile::staticClassInfo();
     (void)CPhysicalFixedIntegerDefinition::staticClassInfo();
@@ -315,6 +340,7 @@ inline const CClassInfo& CParameterizedPhysicalProfile::staticClassInfo() {
     (void)CPhysicalLengthStringDefinition::staticClassInfo();
     (void)CPhysicalLengthFieldDefinition::staticClassInfo();
     (void)CPhysicalCountedCollectionDefinition::staticClassInfo();
+    (void)CPhysicalIndexedResourceDefinition::staticClassInfo();
     static const auto info_ptr = [] {
         auto cls_ptr = std::make_unique<CClassInfo>(
             CName{"lo6rs::serialization::CParameterizedPhysicalProfile", "Parameterized Physical Profile"},
@@ -346,7 +372,8 @@ class CPhysicalComponentRegistry {
         std::shared_ptr<const CStreamSectionComponent>,
         std::shared_ptr<const CStreamDigest>,
         std::shared_ptr<const CExternalStringDictionaryProvider>,
-        std::shared_ptr<const CExternalClassDictionaryProvider>>;
+        std::shared_ptr<const CExternalClassDictionaryProvider>,
+        std::shared_ptr<const ResourceMappingProvider>>;
     memory::Map<std::string, Component> m_components;
 
 public:
@@ -631,6 +658,15 @@ public:
             },
             [](const CPhysicalCountedCollectionDefinition& definition, const CDefinitionDependencies& available) {
                 return counted_collection(available.get<CStreamIndexCodec>(definition.m_count));
+            });
+        addDefinitionFactory<CPhysicalIndexedResourceDefinition, CStreamSectionComponent>(
+            [](const CPhysicalIndexedResourceDefinition& definition) {
+                return std::vector<std::string>{definition.m_digest, definition.m_source};
+            },
+            [](const CPhysicalIndexedResourceDefinition& definition, const CDefinitionDependencies& available) {
+                return indexed_resource_mapping_section(definition.m_name, definition.m_catalog,
+                    available.get<CStreamDigest>(definition.m_digest),
+                    *available.get<ResourceMappingProvider>(definition.m_source));
             });
         insert("lo6rs.string.quoted.v1", quoted_string());
         insert("lo6rs.string.terminated.v1", terminated_string());

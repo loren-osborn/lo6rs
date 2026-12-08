@@ -885,6 +885,72 @@ void reflected_external_dictionaries() {
         registry.compile(invalid);
     });
 }
+void reflected_indexed_resource_section() {
+    CPhysicalComponentRegistry registry;
+    std::optional<ResourceMapping> mapping = ResourceMapping{std::nullopt, "Steel", "Wood"};
+    unsigned calls = 0;
+    registry.addComponent<ResourceMappingProvider>("example.mapping.source",
+        std::make_shared<const ResourceMappingProvider>([&](const CContext&) {
+            ++calls;
+            return mapping;
+        }));
+    CParameterizedPhysicalProfile profile;
+    profile.m_profile.m_base = "lo6rs.binary.v1";
+    profile.m_profile.m_binaryRevision = 4;
+    auto section_ptr = std::make_shared<CPhysicalIndexedResourceDefinition>();
+    section_ptr->m_id = "example.mapping.section";
+    section_ptr->m_name = "textures.mapping";
+    section_ptr->m_catalog = "textures";
+    section_ptr->m_digest = "lo6rs.crc32-iso-hdlc.v1";
+    section_ptr->m_source = "example.mapping.source";
+    profile.m_definitions = {section_ptr};
+    profile.m_profile.m_extraSections = {section_ptr->m_id};
+    const auto prepared = registry.compile(profile);
+    const CKnowledgeFact fact{{KnowledgeKind::RESOURCE_MAPPING, "textures"}, KnowledgeFidelity::EXACT};
+    check(!prepared.readerKnowledge()->analyze({}).complete() &&
+          prepared.readerKnowledge()->analyze({fact}).complete(), "resource knowledge not propagated");
+    check(calls == 0, "resource source invoked during preparation");
+    CPhysicalFixture a, b;
+    a.m_pNext = &b;
+    b.m_pNext = &a;
+    const auto bytes = graph_bytes(prepared, a);
+    check(calls == 1, "resource source not sampled once on write");
+    check_graph(prepared, bytes);
+    check(calls == 2, "resource source not sampled once on read");
+    auto direct = CBinaryConfiguration::dictionary();
+    direct.m_revision = 4;
+    direct.m_extraSections = {indexed_resource_mapping_section("textures.mapping", "textures",
+        crc32_digest(), [&](const CContext&) { return mapping; })};
+    check(graph_bytes(CCompiledDocumentFormat({direct}), a) == bytes, "resource section differs");
+    for (const auto* bootstrap_ptr :
+         {&default_stream_text(), &default_stream_binary(), &default_stream_wire()}) {
+        std::istringstream encoded(graph_bytes(*bootstrap_ptr, profile));
+        const auto restored = bootstrap_ptr->readGraphStrict(encoded);
+        const auto& loaded = dynamic_cast<const CParameterizedPhysicalProfile&>(restored.root());
+        check(graph_bytes(registry.compile(loaded), a) == bytes, "resource profile bootstrap changed bytes");
+        rejects([&] { CPhysicalComponentRegistry{}.compile(loaded); });
+    }
+    std::swap(mapping->at(1), mapping->at(2));
+    rejects([&] { check_graph(prepared, bytes); });
+    std::swap(mapping->at(1), mapping->at(2));
+    section_ptr->m_source = "lo6rs.index.fixed32.v1";
+    rejects([&] { registry.compile(profile); });
+    section_ptr->m_source = "example.mapping.source";
+    section_ptr->m_digest = "lo6rs.index.fixed32.v1";
+    rejects([&] { registry.compile(profile); });
+    section_ptr->m_digest = "lo6rs.crc32-iso-hdlc.v1";
+    profile.m_profile.m_binaryRevision = 3;
+    rejects([&] { registry.compile(profile); });
+    profile.m_profile.m_binaryRevision = 4;
+    section_ptr->m_name = "objects";
+    rejects([&] { registry.compile(profile); });
+    section_ptr->m_name = "changed.mapping";
+    check(graph_bytes(prepared, a) == bytes, "declaration edit changed prepared section");
+    registry.addComponent<ResourceMappingProvider>("example.empty.source",
+        std::make_shared<const ResourceMappingProvider>());
+    section_ptr->m_source = "example.empty.source";
+    rejects([&] { registry.compile(profile); });
+}
 void reflected_dynamic_vocabulary_digest() {
     CPhysicalComponentRegistry registry;
     CPhysicalProfile profile;
@@ -1003,6 +1069,7 @@ int main() try {
     reflected_external_dictionaries();
     reflected_class_dictionary_encoding();
     reflected_dynamic_vocabulary_digest();
+    reflected_indexed_resource_section();
     std::cout << "physical profiles PASS\n";
     return 0;
 } catch (const std::exception& error) {
