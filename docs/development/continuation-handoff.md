@@ -1214,3 +1214,19 @@ coverage claim; phase 4 remains open. See [coverage recovery](coverage-recovery.
 for exact scope. Next obtain full CI reports, expand missing workload coverage
 and target native values, reference binding, graph and schema failure paths.
 Preserve the separate local acceptance roadmap and original research archive.
+
+### Third coverage tranche (2026-12-08)
+
+`f088d38` strengthens independent native value lifetime, descriptor interning
+and validated assignment versus rollback restoration. Strict Clang and GCC
+pass. Expanded instrumented core workload passes 24/24 (0.46 s), including
+resource properties, reflection value-only/layout, runtime values/native
+probe and reconstruction factories. It measures 27931/153755 (18.17%)
+non-throw records, 28383/198263 (14.32%) raw and 10905/14339 (76.05%) lines.
+The lower rate reflects a different denominator, not a like-for-like
+regression. Isolated native type header improves 30/153 to 49/153. See
+[coverage recovery](coverage-recovery.md) for exact scope. ILCPL's last
+native result remains 38.73%. Phase 4 stays open: obtain the full CI reports,
+then use stable workload comparisons and focus on meaningful missing
+behavior. Keep the separate private roadmap and research archive; do not
+advance to clarity work on the basis of partial coverage alone.

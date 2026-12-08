@@ -152,8 +152,10 @@ line coverage for transparency. These are workload-dependent records, not
 unique source decisions. The [initial local coverage recovery report](development/coverage-recovery.md)
 records 17.12% for selected LO6RS suites and 38.73% for native ILCPL suites
 after the first test tranche. An expanded eighteen-suite LO6RS workload now
-measures 19.53% (different denominator); isolated reader-knowledge coverage
-rises from 103/109 to 108/109 non-throw records. Full comparable CI baselines
+measures 19.53% (different denominator); a subsequent 24-invocation workload
+measures 18.17% with 3144 additional exercised non-throw records and a larger
+denominator. Isolated reader knowledge rises from 103/109 to 108/109 and the
+native type header from 30/153 to 49/153 non-throw records. Full comparable CI baselines
 remain outstanding; these limited workloads do not close phase 4. Keep
 compiler, SDK, instrumentation, source inclusion, and workload configuration
 comparable. Record commit, numerator, denominator, raw/filtered rates and

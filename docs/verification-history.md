@@ -4103,3 +4103,13 @@ public type naming and committed reference checks pass. No production code,
 coverage exclusions, default formats or warning policy changed. No new ILCPL
 run, full CI, pinned formatting, reference regeneration or sanitizer result
 claimed. See [coverage recovery](development/coverage-recovery.md).
+
+### Third coverage recovery tranche — December 8, 2026
+
+`f088d38`: strict Clang 17 and GCC 14.2 Debug pass independent native value
+contracts. Expanded instrumented GCC core workload passes 24/24 (0.46 s).
+Non-throw coverage 27931/153755 (18.17%), raw 28383/198263 (14.32%), lines
+10905/14339 (76.05%); 51 measured/executed object reports. This expands the
+previous denominator. The isolated native type header improves 30/153 to
+49/153 measured non-throw records. No new ILCPL, full external CI, sanitizer
+or fresh reference claim. See [coverage recovery](development/coverage-recovery.md).

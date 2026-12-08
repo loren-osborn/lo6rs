@@ -133,3 +133,47 @@ portable schema recovery and dictionary errors. Do not chase a percentage by
 selectively removing targets or inflating the number of tests. Phase 4 remains
 open; proceed to the documentation clarity phase only after both comparable
 complete reports exceed 20%.
+
+## Third tranche: native values and a broader workload (2026-12-08)
+
+Test-only commit `f088d38` extends the independent native value contract
+without registering metadata or a class. It verifies ownership transfer,
+self-assignment, swapped semantic descriptors and storage, moved-from
+access and recovery, weak descriptor interning, and the difference between
+validated assignment and restoration of saved native state. Strict Clang 17
+and GCC 14.2 Debug pass the extended suite. No production code or coverage
+reporting settings changed.
+
+Five more core targets were built with the same GCC coverage configuration:
+reflection value-only, reflection value layout, runtime values,
+reconstruction factories and resource properties. The native runtime probe
+is a separate invocation of the runtime values executable. Reset the core
+execution counters and run all 24 selected invocations (24/24 pass, 0.46 s).
+The unchanged reporter measures 51 library object reports, all executed.
+
+| Scope | Lines hit | Raw records taken | Non-throw records taken |
+|---|---:|---:|---:|
+| Core, 18 invocations | 10640/14099 (75.47%) | 25195/163683 (15.39%) | 24787/126944 (19.53%) |
+| Core, 24 invocations | 10905/14339 (76.05%) | 28383/198263 (14.32%) | 27931/153755 (18.17%) |
+| Isolated value-only, before | 356/1562 (22.79%) | 184/2104 (8.75%) | 181/1591 (11.38%) |
+| Isolated value-only, after | 423/1592 (26.57%) | 228/2120 (10.75%) | 221/1602 (13.80%) |
+
+The broader core workload exercises 3144 additional non-throw records but
+adds 26811 measured records. Its lower percentage is not a comparable
+regression; neither result qualifies the full CI milestone. The isolated
+before test is compiled from `19f4e2a` with the same GCC 14.2 flags and
+unchanged library sources, default allocation provider and reporter. The
+isolated after report uses the executed value-only target's gcov notes and
+data. The extra inline operations expand the emitted record population;
+`reflection/native_type.hpp` alone has the same denominator and improves
+from 30/153 (19.61%) to 49/153 (32.03%) non-throw records. The runtime value
+header improves from 17/28 to 26/39 with a changed denominator. These are
+not whole-library measurements. ILCPL's last native measurement is 38.73%;
+no new ILCPL run is claimed.
+
+Keep phase 4 open. Acquire complete CI coverage reports and use a stable
+workload for subsequent comparisons. Prioritize reference binding and
+schema/graph failure contracts using the complete report, not the apparent
+holes of a partially compiled workload. Do not reduce the measured source
+set to improve the percentage. Pinned formatting, reference regeneration,
+full CI/SDK and sanitizer qualification remain outstanding.
