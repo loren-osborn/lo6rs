@@ -113,3 +113,10 @@ parent roadmap records a proposed scheduling compromise for owner review:
 retain the initial corrective coverage phase and both targets, then interleave
 bounded later coverage tranches with ordinary development. Coverage of failure
 paths and lifetime contracts takes priority over chasing easy branch counts.
+
+The initial [coverage recovery report](../../../docs/development/coverage-recovery.md)
+records 35/35 native suites passing under instrumented GCC 14.2. Native
+non-throw coverage rises from 9012/23526 (38.31%) to 9111/23526 (38.73%)
+after the conversion, type-name and native-class test tranche. This native
+subset exceeds 20%, but the full SDK/host workload must still be measured
+before the shared milestone closes.

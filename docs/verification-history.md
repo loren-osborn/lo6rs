@@ -4074,3 +4074,18 @@ not enabled. No changed default representation, warning suppression or
 new dependencies. CObject consumers must rebuild for the new virtual hook.
 Fresh pinned formatting/Doxygen generation, full external CI, sanitizer
 qualification and comparable coverage measurements remain outstanding.
+
+## Initial coverage recovery (2026-12-08)
+
+GCC 14.2 Debug coverage exposed an inline default-registry declaration
+without a definition in lightweight object-header consumers. Narrow-header
+red probe reproduced the failure; `e4c1533` repairs it using convenience
+overloads. GCC and Clang narrow-header probes pass. `0bb0d97` adds boundary
+and error assertions; six strict Clang ILCPL variants and isolated bit-stream
+test pass. GCC instrumented workloads: 35/35 native ILCPL (0.10 s after),
+11/11 selected LO6RS (0.07 s after). Fixed non-throw denominators yield
+38.31% to 38.73% (ILCPL native), 17.06% to 17.12% (selected LO6RS), and
+77.58% to 93.94% (isolated bit-stream). See the [coverage recovery report](development/coverage-recovery.md)
+for raw counts, line coverage and limitations. Coverage reporter unchanged.
+No full CI, optional SDK qualification, pinned formatting, generated API
+refresh or new sanitizer run claimed.

@@ -2,7 +2,7 @@
 
 Continue LO6RS (The List Oriented Rich Resource Reflection Retention Revision
 and Reconstruction System for C++). Use the newest owner-supplied Git bundle
-as authoritative; otherwise use `lo6rs-serialization-dispatch-main.gitbundle`. Verify the
+as authoritative; otherwise use `lo6rs-coverage-recovery-main.gitbundle`. Verify the
 complete bundle, clone `main`, establish exact HEAD and preserve all owner
 commits and branches present in the supplied bundle. Do not recreate removed branches. Do not replace the bundle with a GitHub snapshot. If
 new CI logs are supplied, restore the strict baseline before implementing
@@ -1183,3 +1183,18 @@ coverage tranches toward >80%. The proposed interleaving of later coverage
 and acceptance work still awaits owner approval. Retain broader serialization
 integration as explicit follow-up work and address concrete prerequisites as
 needed. Keep application-specific research in the separate local archive.
+
+### Initial coverage recovery checkpoint (2026-12-08)
+
+Phase 4 is active. See [coverage recovery](coverage-recovery.md) for exact
+workloads, counts and scope. GCC 14.2 exposed a dispatch narrow-header
+regression, repaired in `e4c1533` with explicit default-registry convenience
+overloads. Test tranche `0bb0d97` adds meaningful conversion, native class
+and bit-stream failure tests. The fixed native ILCPL workload improves from
+38.31% to 38.73% (35/35 suites); selected LO6RS from 17.06% to 17.12%
+(11/11 suites), with unchanged denominators. Optional SDKs and the full
+LO6RS workload are absent from these local reports. Obtain complete CI
+coverage artifacts; prioritize additional reader/rollback, resource and
+class/codec tests. Do not claim the >20% milestone yet. Retain the private
+acceptance roadmap separately; do not advance to the clarity phase until
+both libraries meet the agreed initial coverage criterion.

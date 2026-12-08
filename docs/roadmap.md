@@ -83,7 +83,7 @@ library documentation and application-specific research.
 | 1 | Shared bit/byte reflected execution (initial fixture implemented) | At least one real reflected class uses independently configured bit and byte property encodings in one continuous bounded stream. Verify actual bytes, reconstruction, alignment/extent, invalid values, truncation and transactional failure. Integrate into prepared operations rather than a parallel toy serializer. |
 | 2 | Application-defined serialization types (registry implemented) | After the public-documentation scope review, expose `DefaultSerializationTypes` (provisional name) with Text, Binary and Wire on the serialization base abstraction. Dispatch takes an `unsigned int` mode, normally supplied by an enum; application enums use additional numeric IDs in the same registry. Map mode IDs to configurations. Preserve explicit configuration APIs and existing format bytes. |
 | 3 | Virtual per-class selection (root/direct implemented; nested integration open) | A CObject subclass can override the requested-mode dispatcher/selection hook, delegate to inherited behavior, choose an alternative arbitrary configured plan, or explicitly reject a mode (for example an image asset rejecting Text). Verify inheritance, both I/O directions, unknown/runtime bridges, nested boundaries and rollback. |
-| 4 | Initial branch coverage | Establish fresh comparable GCC reports; add behavior-focused tests until both LO6RS and ILCPL independently exceed 20% on the existing published non-throw branch-record metric. Do not average the libraries. |
+| 4 | Initial branch coverage (in progress) | Establish fresh comparable GCC reports; add behavior-focused tests until both LO6RS and ILCPL independently exceed 20% on the existing published non-throw branch-record metric. Do not average the libraries. |
 | 5 | Documentation comprehensibility | Review current guides and public API documentation for accurate serialization coverage, navigability, examples, terminology and natural prose; regenerate reference, check links and exercise examples. Neither claim human authorship nor insert gratuitous AI-authorship commentary. |
 | 6 | Source comprehensibility | Repeat the earlier cognitive-clarity pass on the mature codebase. Review C++ files above approximately 200–250 lines for cohesive responsibilities, split when useful, and align source organization with the documentation. Keep genuinely cohesive files intact; preserve public/persistent contracts and test coverage. |
 | 7 | Progressive branch coverage | After the clarity passes, raise each library's branch coverage in roughly 10–20 percentage-point increments (e.g. 30–40%, 50–60%, 70%, then above 80%). Record separate measured results at each checkpoint; stop only when both exceed 80%. |
@@ -149,8 +149,10 @@ Use the existing separate LO6RS/ILCPL GCC/gcov reports and the documented
 [coverage workload](testing.md#coverage-and-serialization-fuzzing). The README
 badges publish non-throw branch records; also record raw branch records and
 line coverage for transparency. These are workload-dependent records, not
-unique source decisions. The owner's current estimate is below 10% for each;
-a fresh successful comparable run must establish the actual baseline. Keep
+unique source decisions. The [initial local coverage recovery report](development/coverage-recovery.md)
+records 17.12% for selected LO6RS suites and 38.73% for native ILCPL suites
+after the first test tranche. Full comparable CI baselines remain outstanding;
+these limited workloads do not close phase 4. Keep
 compiler, SDK, instrumentation, source inclusion, and workload configuration
 comparable. Record commit, numerator, denominator, raw/filtered rates and
 uncompiled or unavailable paths. Do not shrink the denominator, suppress

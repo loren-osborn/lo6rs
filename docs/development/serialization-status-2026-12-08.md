@@ -119,3 +119,13 @@ reflection suites (0.03 s). Fresh pinned formatting and API regeneration,
 external SDK/compiler CI, sanitizers and the branch-coverage baseline are
 outstanding. No existing default profile is promoted or changed by the named
 registry. See the verification history for the exact scope.
+
+### Initial coverage recovery
+
+Phase 4 is in progress; see [coverage recovery](coverage-recovery.md).
+The narrow-header GCC dispatch failure is repaired. The first test tranche
+raises selected LO6RS non-throw coverage from 17.06% to 17.12% and native
+ILCPL from 38.31% to 38.73%, with fixed denominators. Eleven selected core
+and all 35 native invocation suites pass. These are limited local workloads,
+not complete CI coverage. The next phase remains contingent on comparable
+full reports above 20% in each library.
