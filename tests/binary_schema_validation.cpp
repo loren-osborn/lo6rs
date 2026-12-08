@@ -5,7 +5,7 @@
 #include <lo6rs/stream/framed_values.hpp>
 #include <lo6rs/stream/wire_dictionary.hpp>
 #include <lo6rs/stream/wire_graph.hpp>
-#include <lo6rs/stream/wire_mixed_session.hpp>
+#include <lo6rs/stream/wire_mixed_recording.hpp>
 #include <lo6rs/stream/wire_capture.hpp>
 #include <lo6rs/stream/wire_reconciliation_dictionaries.hpp>
 #include <lo6rs/stream/wire_reconciliation_messages.hpp>
@@ -368,9 +368,15 @@ void mixed_graph_channel() {
     auto sender = std::make_shared<CWireMixedAuthority>(CWireMixedAuthority::Subjects{
         std::make_shared<CWireStringDictionaryAuthority>(strings, info.m_strings),
         std::make_shared<CWireReconciledClassAuthority>("classes", crc32_digest(), info.m_classes)});
-    auto receiver = std::make_shared<CWireMixedReceiver>(CWireMixedReceiver::Subjects{
-        std::make_shared<CWireStringDictionaryReceiver>(strings),
-        std::make_shared<CWireReconciledClassReceiver>("classes", crc32_digest(), candidate)});
+    auto subjects = [&] {
+        return CWireMixedReceiver::Subjects{
+            std::make_shared<CWireStringDictionaryReceiver>(strings),
+            std::make_shared<CWireReconciledClassReceiver>("classes", crc32_digest(), candidate)};
+    };
+    auto receiver = std::make_shared<CWireMixedReceiver>(subjects());
+    const CWireMixedMessageCodec messages({class_reconciliation_contract("classes", crc32_digest())});
+    const CWireMixedRecordingCodec recording_codec(messages);
+    CWireMixedRecording recording;
     auto cfg = CBinaryConfiguration::selfDescribing();
     cfg.m_pStringDictionaryDigest = crc32_digest();
     const CWireGraphWriter writer(sender, cfg, "strings", "classes");
@@ -387,7 +393,10 @@ void mixed_graph_channel() {
         while (event) {
             if (const auto* patch = std::get_if<CWireReconciliationPatch>(&*event))
                 updates += patch->m_updates.size();
-            auto reply = receiver->receive(*event);
+            auto incoming = messages.decode(messages.encode(*event));
+            recording.m_negotiation.push_back(incoming);
+            auto reply = messages.decode(messages.encode(receiver->receive(incoming)));
+            recording.m_negotiation.push_back(reply);
             LO6RS_TEST_THROWS(writer.write(out, a));
             event = sender->receive(reply);
         }
@@ -399,6 +408,14 @@ void mixed_graph_channel() {
     auto graph = reader.read(in);
     check_graph(graph, a, b);
     LO6RS_TEST_CHECK(in.get() == '!');
+    recording.m_graphFrames.push_back(out.str());
+    const auto restored = recording_codec.decode(recording_codec.encode(recording));
+    auto replayed = replay_mixed_wire_receiver(restored, subjects(), recording_codec);
+    const CWireGraphReader replay(replayed, cfg, "strings", "classes");
+    std::istringstream recorded(restored.m_graphFrames.front());
+    graph = replay.read(recorded);
+    check_graph(graph, a, b);
+    LO6RS_TEST_CHECK(recorded.rdbuf()->sgetc() == EOF);
     auto canonical = reconciled_class_layouts(reconciliation_class_entries(info.m_classes));
     auto direct = cfg;
     direct.m_externalStrings = [strings = info.m_strings](const CContext&) { return std::optional(strings); };
