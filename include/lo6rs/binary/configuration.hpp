@@ -35,6 +35,11 @@ struct CBinaryConfiguration {
     std::shared_ptr<const CStreamDigest> m_pClassDictionaryDigest;
     /// Optional independent checksums of class descriptions including ancestry.
     std::shared_ptr<const CStreamDigest> m_pClassDescriptionDigest;
+    /// Per-operation ordered external string mapping; nullopt means unavailable.
+    /// The provider is trusted host code and must supply all used entries.
+    std::function<std::optional<memory::Vector<std::string>>(const CContext&)> m_externalStrings;
+    /// Mandatory digest for external string mappings (evidence replaces the string section).
+    std::shared_ptr<const CStreamDigest> m_pStringDictionaryDigest;
     // Consumer-defined representations require a distinct externally agreed revision.
     std::optional<CStreamValueConfiguration> m_valueComponents;
     std::shared_ptr<const CStreamIndexCodec> m_pIndexComponent, m_pCountComponent;

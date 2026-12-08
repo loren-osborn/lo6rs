@@ -122,6 +122,24 @@ inline std::string canonical_class_description(std::span<const CBinaryClassLayou
         out.record(classes, *i);
     return std::move(out).finish();
 }
+/** Canonical ordered string dictionary, including raw bytes and empty entries.
+ * The physical dictionary encoding is deliberately excluded.
+ */
+inline std::string canonical_string_dictionary(std::span<const std::string> entries,
+                                                CSchemaFingerprintLimits limits = {}) {
+    if (entries.size() > limits.m_maxBytes / 8)
+        throw CError("canonical string dictionary byte limit exceeded");
+    fingerprint_detail::CCanonicalBytes out(limits);
+    out.text("lo6rs.string-dictionary.v1");
+    out.count(entries.size());
+    std::set<std::string_view> unique;
+    for (const auto& entry : entries) {
+        if (!unique.insert(entry).second)
+            throw CError("duplicate canonical string dictionary entry");
+        out.text(entry);
+    }
+    return std::move(out).finish();
+}
 /** Canonical ordered resource-index mapping. The catalog identity and every
  * slot are significant; absent slots are distinct from present empty names.
  * Entries are agreed stable resource identities, not resource contents.

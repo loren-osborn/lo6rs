@@ -221,7 +221,12 @@ public:
                 step.m_requires.push_back(exact(KnowledgeKind::SECTION_STATE, dependency));
             step.m_provides.push_back(exact(KnowledgeKind::SECTION_STATE, section.m_name));
             if (section.m_name == "strings") {
-                step.m_provides.push_back(exact(KnowledgeKind::STRING_DICTIONARY, "document strings"));
+                const auto strings = exact(KnowledgeKind::STRING_DICTIONARY, "document strings");
+                if (m_configuration.m_externalStrings) {
+                    step.m_requires.push_back(strings);
+                    step.m_verifies.push_back(strings.m_key);
+                } else
+                    step.m_provides.push_back(strings);
             } else if (section.m_name == "classes") {
                 if (m_configuration.m_schemas == BinarySchemaSource::EMBEDDED) {
                     step.m_provides.push_back(schema);

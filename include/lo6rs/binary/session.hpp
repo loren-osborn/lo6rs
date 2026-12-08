@@ -3,6 +3,8 @@
  */
 #pragma once
 #include <lo6rs/binary/class_dictionary.hpp>
+#include <lo6rs/binary/digest_io.hpp>
+#include <lo6rs/binary/schema_fingerprints.hpp>
 #include <lo6rs/binary/string_dictionary.hpp>
 #include <lo6rs/binary/plan.hpp>
 
@@ -22,6 +24,39 @@ class CSession final : public CBinaryDocumentSession {
     CClassDictionary m_classes;
     std::shared_ptr<const CRecoveryProvenance> m_pRecovery;
     bool m_bCapturedOpaque = false;
+    std::optional<CDigestEvidence> m_stringDictionaryEvidence;
+
+    void installExternalStrings(const CContext& c) {
+        auto entries = m_configuration.m_externalStrings(c);
+        if (!entries)
+            throw CError("external string dictionary unavailable");
+        m_strings.installFixed(*entries, c);
+    }
+    std::string stringFingerprintInput(const CContext& c) const {
+        return canonical_string_dictionary(m_strings.snapshot(), {c.m_maxGraphBytes, c.m_maxDepth});
+    }
+    std::string encodeStringSection(const CContext& c) const {
+        if (!m_configuration.m_externalStrings)
+            return m_strings.encodeStrings(c);
+        std::stringbuf buffer;
+        auto remaining = c.m_maxGraphBytes;
+        detail::CLimitedOutput bounded(&buffer, remaining);
+        std::ostream out(&bounded);
+        write_digest_evidence(out, *m_configuration.m_pStringDictionaryDigest,
+                              stringFingerprintInput(c), c);
+        return std::move(buffer).str();
+    }
+    void decodeStringSection(const std::string& bytes, const CContext& c) {
+        if (!m_configuration.m_externalStrings) {
+            m_strings.decodeStrings(bytes, c);
+            return;
+        }
+        installExternalStrings(c);
+        std::istringstream in(bytes);
+        m_stringDictionaryEvidence = read_verified_digest(
+            in, *m_configuration.m_pStringDictionaryDigest, stringFingerprintInput(c), c);
+        require_end(in);
+    }
 
     void putIndex(std::ostream& s, std::size_t n) const {
         m_index.write(s, n);
@@ -43,6 +78,8 @@ public:
           m_values(plan,
                    {f.usesStringDictionary() ? &m_strings : nullptr, &m_index, &m_extraStates}),
           m_classes(f, index, framing, m_values, limits) {
+        if (direction == StreamDirection::WRITE && f.m_externalStrings)
+            installExternalStrings(limits);
         for (std::size_t i = 0; i < f.m_extraSections.size(); ++i)
             m_extraStates.add(layout.m_extraNames[i],
                               f.m_extraSections[i]->create(direction, limits));
@@ -223,7 +260,7 @@ public:
                 sections[1] = m_classes.encodeClasses(c);
                 break;
             case 0:
-                sections[0] = m_strings.encodeStrings(c);
+                sections[0] = encodeStringSection(c);
                 break;
             default:
                 sections[slot] = encodeExtra(m_layout.m_extraNames[slot - 3], c);
@@ -239,7 +276,7 @@ public:
             auto slot = m_layout.m_slots[i];
             switch (slot) {
             case 0:
-                m_strings.decodeStrings(sections[0], c);
+                decodeStringSection(sections[0], c);
                 break;
             case 1:
                 m_classes.decodeClasses(sections[1], c, dynamic_enabled_bool);
@@ -258,6 +295,7 @@ public:
     CBinaryDocumentInfo info() const {
         CBinaryDocumentInfo result;
         result.m_strings = m_strings.snapshot();
+        result.m_stringDictionaryEvidence = m_stringDictionaryEvidence;
         result.m_classes = m_classes.classes();
         result.m_classDictionaryEvidence = m_classes.classDictionaryEvidence();
         result.m_classDescriptionEvidence = m_classes.classDescriptionEvidence();

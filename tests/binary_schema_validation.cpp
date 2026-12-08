@@ -125,11 +125,77 @@ void external_class_validation() {
     cfg.m_sections = {BinarySection::OBJECTS};
     LO6RS_TEST_THROWS(CCompiledBinaryFormat(cfg));
 }
+void external_string_validation() {
+    CEntry a, b;
+    a.m_pNext = &b;
+    b.m_pNext = &a;
+    const CCompiledBinaryFormat legacy(CBinaryConfiguration::dictionary());
+    const auto legacy_bytes = graph_bytes(legacy, a);
+    auto entries = inspect(legacy, legacy_bytes).m_strings;
+    std::reverse(entries.begin(), entries.end());
+    entries.emplace_back("unused external entry");
+    auto cfg = CBinaryConfiguration::dictionary();
+    int calls = 0;
+    cfg.m_externalStrings = [&](const CContext&) -> std::optional<memory::Vector<std::string>> {
+        ++calls;
+        return entries;
+    };
+    cfg.m_pStringDictionaryDigest = crc32_digest();
+    LO6RS_TEST_THROWS(CCompiledBinaryFormat(cfg));
+    cfg.m_revision = 2;
+    const CCompiledBinaryFormat format(cfg);
+    const auto bytes = graph_bytes(format, a);
+    LO6RS_TEST_CHECK(calls == 1);
+    auto graph = load_graph(format, bytes);
+    LO6RS_TEST_CHECK(calls == 2);
+    check_graph(graph, a, b);
+    const auto info = inspect(format, bytes);
+    LO6RS_TEST_CHECK(calls == 3 && info.m_strings == entries && info.m_stringDictionaryEvidence);
+    LO6RS_TEST_CHECK(bytes.find("unused external entry") == std::string::npos);
+    LO6RS_TEST_CHECK(verify_digest(*cfg.m_pStringDictionaryDigest, *info.m_stringDictionaryEvidence,
+        canonical_string_dictionary(entries)) == DigestVerification::MATCH);
+    const auto report = format.readerKnowledge().analyze({});
+    const CKnowledgeKey key{KnowledgeKind::STRING_DICTIONARY, "document strings"};
+    LO6RS_TEST_CHECK(!report.complete() && !report.has({key, KnowledgeFidelity::EXACT}));
+    const auto known = format.readerKnowledge().analyze({{key, KnowledgeFidelity::EXACT}});
+    LO6RS_TEST_CHECK(known.complete());
+    LO6RS_TEST_CHECK(std::find(known.m_verifiable.begin(), known.m_verifiable.end(), key) !=
+        known.m_verifiable.end());
+    auto altered = bytes;
+    altered.at(static_cast<std::size_t>(info.m_sectionOffsets[1]) - 1) ^= 1;
+    LO6RS_TEST_THROWS(load_graph(format, altered));
+    std::swap(entries[0], entries[1]);
+    LO6RS_TEST_THROWS(load_graph(format, bytes));
+    LO6RS_TEST_THROWS(inspect(format, bytes));
+    std::swap(entries[0], entries[1]);
+    auto missing = cfg;
+    missing.m_externalStrings = [](const CContext&) -> std::optional<memory::Vector<std::string>> {
+        return std::nullopt;
+    };
+    LO6RS_TEST_THROWS(load_graph(CCompiledBinaryFormat(missing), bytes));
+    auto no_digest = cfg;
+    no_digest.m_pStringDictionaryDigest.reset();
+    LO6RS_TEST_THROWS(CCompiledBinaryFormat(no_digest));
+    auto no_provider = cfg;
+    no_provider.m_externalStrings = {};
+    LO6RS_TEST_THROWS(CCompiledBinaryFormat(no_provider));
+    auto embedded = no_provider;
+    embedded.m_pStringDictionaryDigest.reset();
+    LO6RS_TEST_THROWS(load_graph(CCompiledBinaryFormat(embedded), bytes));
+    entries.clear();
+    std::ostringstream out;
+    out << "prefix";
+    LO6RS_TEST_THROWS(format.writeGraph(out, a));
+    LO6RS_TEST_CHECK(out.str() == "prefix");
+    LO6RS_TEST_CHECK(graph_bytes(legacy, a) == legacy_bytes);
+}
+
 }
 int main() try {
     global_validation();
     per_class_validation();
     external_class_validation();
+    external_string_validation();
     return 0;
 } catch (const std::exception& e) {
     std::cerr << e.what() << '\n';

@@ -36,6 +36,8 @@ struct CBinaryDocumentInfo {
     std::array<std::uint64_t, 3> m_sectionOffsets{};
     memory::Map<std::string, std::uint64_t> m_extraSectionOffsets;
     std::uint64_t m_size{};
+    /// Present only after successful external string mapping verification.
+    std::optional<CDigestEvidence> m_stringDictionaryEvidence;
     /// Present only after successful embedded dictionary verification.
     std::optional<CDigestEvidence> m_classDictionaryEvidence;
     /// Verified per-class evidence, keyed by serialized class identity.

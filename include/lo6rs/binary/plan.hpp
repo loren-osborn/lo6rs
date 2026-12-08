@@ -156,6 +156,10 @@ inline void validate(const CBinaryConfiguration& f) {
         (f.customComponents() || !f.m_extraSections.empty() || !f.m_sectionOrder.empty()) &&
         f.m_revision <= 1)
         throw CError("custom binary components require a distinct sectioned format revision");
+    if (bool(f.m_externalStrings) != bool(f.m_pStringDictionaryDigest) ||
+        (f.m_externalStrings && (f.m_magic.empty() || f.m_revision <= 1 || !have[0] ||
+                                f.m_pStringDictionaryDigest->identity().empty())))
+        throw CError("external string dictionary requires a versioned string section and digest");
     if (f.m_pClassDictionaryDigest &&
         (f.m_magic.empty() || f.m_revision <= 1 || f.m_schemas != BinarySchemaSource::EMBEDDED ||
          f.m_pClassDictionaryDigest->identity().empty()))
