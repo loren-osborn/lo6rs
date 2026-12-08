@@ -173,6 +173,12 @@ historical compatibility. Update this checklist at each bounded checkpoint.
   Text beyond runtime declarations to complete native class layouts, graph and
   other modes, schema evidence and merge-friendly framing. Promote new defaults
   only deliberately; qualify unchanged legacy/historical configurations.
+- [ ] **Next:** Batched eight-way ordered dictionary reconciliation (seven
+  authoritative key/digest pivots, eight open subranges), partial value
+  transfer, surplus-key removal from the negotiated mapping, canonical wire
+  ordering/remapping, final verification, fallback and capture/replay. Preserve
+  stable native indices and ASCIIbetical traversal; do not reorder historical
+  index mappings. See the consolidated serialization design.
 - [ ] **Next:** Wire resource mapping negotiation, general decision-tree and
   authority selection, error/timeouts and transport integration, additional
   object modes, unified capture packaging with payload and initial knowledge

@@ -622,3 +622,16 @@ mapping negotiation, general decision/protocol configuration and capture
 packaging, complete native Text schema and merge-friendly framing, then
 remaining bit/byte transport and integrated qualification. Do not mistake
 successful synthetic graph replay for historical asset compatibility.
+
+### Owner clarification: eight-way dictionary reconciliation
+
+Before finalizing negotiated Wire, implement batched three-level bisection of
+ASCIIbetically ordered key ranges (seven key/value-digest pivots and eight open
+subranges per refinement exchange), not positional reconciliation of arbitrary
+native slot sequences. Native catalog slots remain stable with tombstone/name
+reinstatement; a separate live index vector is lexically ordered by unsigned
+bytes. Canonical wire indices can be derived from sorted keys and remapped to
+native slots. Preserve explicitly ordered historical mappings. See the new
+section in the governing serialization design for limits, surplus keys, final
+verification, whole-transfer fallback and replay prerequisites. Documentation
+only; no new C++ implementation or test results at this checkpoint.

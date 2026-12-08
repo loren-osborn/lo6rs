@@ -403,6 +403,60 @@ state for interpreting recorded graph frames. A single integrated capture
 container, other document modes and negotiated resource mappings remain
 outstanding; the prototype is not the final default protocol.
 
+## ASCIIbetical catalogs and batched Wire reconciliation
+
+The owner clarified that ordinary resource lists already have two distinct
+orders (see [catalogs](catalogs.md)): stable native slots, each with a canonical
+name, retain count and optional unique resident payload; and an ASCIIbetically
+ordered list of live slot indices. The default comparator is unsigned-byte
+lexical order. The deleted-count sentinel is conceptually -1 (currently
+`UINT32_MAX`); deletion hides the slot from live traversal without reassigning
+its name or index. Reinstating that name restores the same slot. Inserting a
+new name in traversal order does not move existing native slots. Residency
+and retain counts are local state, not normally synchronized dictionary values.
+
+Reconcile unique keys in canonical ASCIIbetical order, not native slot numbers
+or local ordinal positions. A new negotiated mapping may assign wire indices
+in this canonical order and each peer independently remaps to its native slots.
+Preserve the chosen null/hole conventions. Existing historical or explicitly
+ordered physical dictionaries must retain their prescribed index mappings;
+never silently sort those formats. Tombstone history is local unless an
+explicit format requires it; removing a surplus live key from the negotiated
+mapping does not imply deleting a native resource or invalidating references.
+
+The owner proposes three levels of bisection per exchange: a mismatching range
+is partitioned by seven authoritative median key/value-digest pairs into eight
+open subranges. Both peers use the same pivot keys, not their own numerical
+midpoints; pivot entries are checked separately, including explicit absence.
+For smaller ranges, fewer pivots suffice. Return the receiver's pivot status
+and eight corresponding range fingerprints (including empty ranges). Batch
+independent mismatching ranges into each logical request/response round,
+subject to frame and work limits. Identical ranges need no further exchange.
+Empty authoritative ranges identify surplus receiver keys even when the
+receiver has no matching pivot. Repeat only on mismatching subranges. The
+purpose of eight-way subdivision is to reduce latency, not merely bytes:
+roughly seven refinement rounds for a million entries rather than twenty
+binary levels in an ideal balanced sparse-difference case, excluding the
+initial comparison and final transfer/confirmation. Actual costs vary.
+
+After reconciliation, request/transfer only missing or changed values, and
+stage removals from the agreed mapping. Verify the complete authoritative
+mapping (including required ordering) before publishing it or unlocking
+any dependent messages. Retain existing complete replacement as a fallback.
+Use immutable snapshots, unambiguous canonical key and value framing,
+versioned digest scopes, bounded ranges, entry counts, work, message and
+transfer sizes. A matching digest is evidence, not data provision or proof of
+identity. CRC32 remains provisional; use pluggable stronger digests where
+appropriate. A capture of a matched range requires the corresponding initial
+knowledge at replay unless the capture separately supplies it.
+
+The eight-way strategy is the owner-selected design direction, not implemented
+at this checkpoint. Exact message layout, small-range cutoff, batching limits,
+stronger digest choice, fallback selection and integration with resource/class
+semantics remain implementation decisions to test. Arbitrary sequences without
+stable keys are a distinct problem and are not required by the normal sorted
+catalog design.
+
 ## Bounded implementation order
 
 1. Record this design and package it before changing C++.
