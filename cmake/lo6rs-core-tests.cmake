@@ -123,6 +123,10 @@ if(lo6rs_testing)
   lo6rs_header_probe(lo6rs_delimited_field_tests
     "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/delimited_fields.cpp"
     "lo6rs/stream/fields.hpp" "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n" "")
+  lo6rs_test(lo6rs_indented_field_tests tests/indented_fields.cpp)
+  lo6rs_header_probe(lo6rs_indented_field_tests
+    "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/indented_fields.cpp"
+    "lo6rs/stream/indented_fields.hpp" "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n" "")
   lo6rs_test(lo6rs_unicode_string_tests tests/unicode_strings.cpp)
   lo6rs_header_probe(lo6rs_unicode_string_tests
     "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/unicode_strings.cpp"
