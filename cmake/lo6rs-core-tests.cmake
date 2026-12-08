@@ -147,6 +147,10 @@ if(lo6rs_testing)
   lo6rs_header_probe(lo6rs_wire_reconciliation_tests
     "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/wire_reconciliation.cpp"
     "lo6rs/stream/wire_reconciliation.hpp" "" "")
+  lo6rs_test(lo6rs_wire_reconciliation_session_tests tests/wire_reconciliation_session.cpp)
+  lo6rs_header_probe(lo6rs_wire_reconciliation_session_tests
+    "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/wire_reconciliation_session.cpp"
+    "lo6rs/stream/wire_reconciliation_session.hpp" "" "")
   lo6rs_test(lo6rs_wire_dictionary_tests tests/wire_dictionary.cpp)
   lo6rs_header_probe(lo6rs_wire_dictionary_tests
     "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/wire_dictionary.cpp"
