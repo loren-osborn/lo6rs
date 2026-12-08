@@ -72,9 +72,15 @@ class CWireReconciliationContract {
     std::shared_ptr<const CStreamDigest> m_pDigest;
     CReconciliationLimits m_limits;
 public:
+    /// Trusted host semantic validation, applied to initial and staged final snapshots.
+    using SnapshotValidator = std::function<void(const CReconciliationSnapshot::Entries&)>;
+private:
+    SnapshotValidator m_validator;
+public:
     CWireReconciliationContract(std::string scope, std::shared_ptr<const CStreamDigest> digest_ptr,
-                                CReconciliationLimits limits = {})
-        : m_scope(std::move(scope)), m_pDigest(std::move(digest_ptr)), m_limits(limits) {
+                                CReconciliationLimits limits = {}, SnapshotValidator validator = {})
+        : m_scope(std::move(scope)), m_pDigest(std::move(digest_ptr)), m_limits(limits),
+          m_validator(std::move(validator)) {
         reconciliation_detail::validateLimits(limits);
         if (m_scope.empty() || m_scope.size() > limits.m_maxField || !m_pDigest ||
             m_pDigest->identity().empty() || m_pDigest->identity().size() > limits.m_maxField)
@@ -82,7 +88,9 @@ public:
     }
     const CReconciliationLimits& limits() const noexcept { return m_limits; }
     CReconciliationSnapshot snapshot(CReconciliationSnapshot::Entries entries) const {
-        return CReconciliationSnapshot(std::move(entries), m_pDigest, m_limits);
+        auto result = CReconciliationSnapshot(std::move(entries), m_pDigest, m_limits);
+        if (m_validator) m_validator(result.entries());
+        return result;
     }
     void validate(const CWireDictionaryToken& token) const {
         if (token.m_scope != m_scope || token.m_evidence.m_algorithm != m_pDigest->identity() ||

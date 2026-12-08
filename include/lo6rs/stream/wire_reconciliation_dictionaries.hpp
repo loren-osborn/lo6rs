@@ -162,6 +162,24 @@ inline memory::Vector<CBinaryClassLayout> reconciled_class_layouts(
     (void)wire_detail::CClassCanonical{}(result, limits);
     return result;
 }
+/** A typed class contract rejects invalid initial or reconstructed layouts
+ * before a peer can publish agreement. Retain only numerical context limits,
+ * not the caller's borrowed services or active asset transaction. Validators
+ * are trusted, deterministic host policy and must not have side effects.
+ */
+inline CWireReconciliationContract class_reconciliation_contract(std::string scope,
+    std::shared_ptr<const CStreamDigest> digest_ptr, CReconciliationLimits reconciliation_limits = {},
+    const CContext& context = {}) {
+    CContext limits;
+    limits.m_maxDepth = context.m_maxDepth;
+    limits.m_maxString = context.m_maxString;
+    limits.m_maxCollection = context.m_maxCollection;
+    limits.m_maxGraphBytes = context.m_maxGraphBytes;
+    return {std::move(scope), std::move(digest_ptr), reconciliation_limits,
+        [limits](const CReconciliationSnapshot::Entries& entries) {
+            (void)reconciled_class_layouts(entries, limits);
+        }};
+}
 /// Return only agreed and semantically valid parent-first layouts.
 template<class Endpoint>
 CExternalClassDictionaryProvider reconciled_class_dictionary_provider(std::shared_ptr<Endpoint> endpoint_ptr) {

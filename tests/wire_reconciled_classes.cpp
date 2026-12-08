@@ -60,6 +60,19 @@ void classes() {
     rejects([&] { (void)reconciliation_class_entries(layouts, limits); });
     auto invalid = layouts; invalid[1].m_properties[0].m_name = "x";
     rejects([&] { (void)reconciliation_class_entries(invalid); });
+    // An authority with a generic byte contract can offer a structurally invalid
+    // class set with a perfectly valid digest. A typed receiver must not confirm it.
+    bad = entries; bad.pop_back();
+    const auto typed = class_reconciliation_contract("classes", crc32_digest());
+    rejects([&] { (void)CWireReconciliationAuthority(typed, bad); });
+    rejects([&] { (void)CWireReconciliationReceiver(typed, bad); });
+    CWireReconciliationAuthority malformed(contract, bad);
+    CWireReconciliationReceiver strict(typed, entries);
+    malformed.start(strict.answer(malformed.offer()));
+    while (malformed.hasQueries()) malformed.receive(strict.answer(malformed.nextBatch()));
+    rejects([&] { (void)strict.accept(malformed.patch()); });
+    check(!strict.ready() && !malformed.ready(), "invalid inheritance published despite valid digest");
+
 }
 }
 int main() try {
