@@ -591,3 +591,34 @@ class dictionary synchronization, multiple knowledge prerequisites, then
 integrated dependent Wire object messages. Complete native Text schema,
 remaining transport/framing/knowledge integration, resource installation,
 actual historical fixtures and ALife/CI qualification remain required.
+
+### Physical Wire messages, ordered sessions and replay (2026-12-07)
+
+Starting at `94da8bb`, five implementation commits: `8327ab6` (bounded LWN1
+message framing), `f526860` (shared decision state machine and ordered class
+layouts), `83d3c8b` (ordered multi-subject session and all-ready providers),
+`5ec9009` (LWC1 capture and receiver replay), `0aac6e5` (LWG1 graph channel).
+The application preselects the protocol, role, ordered scopes, storage codecs
+and digest algorithms. No received data switches the physical plan. Message
+kinds identify direction; session endpoints validate phase and scope. The
+string and class endpoints now share internal templates; public string class
+names and provider usage are retained. The class codec negotiates layouts, not
+native implementations. Fresh endpoints handed to a session/replay must not
+be driven through other mutable aliases. Replay only publishes a ready session
+on complete success; discard handed-over subjects on failure.
+
+The LWC1 capture stores both directions, not implicit starting knowledge.
+Replay compares generated replies and confirmations against recorded messages;
+missing matched data or a changed branch is rejected. The LWG1 channel uses a
+caller-selected sectioned Binary configuration with both session-wide external
+providers, verifies dependent document digests normally, gates input/output
+before agreement and bounds the complete graph frame. It supports sequential
+nonseekable input and separately saved capture + graph replay. No final Wire
+format, unified capture container, authority election, resource synchronization,
+renegotiation, sockets, timeouts or replay protection; CRC32 is not authentication.
+Existing static Wire and other defaults unchanged. See stream-formats.md for
+exact prototype framing, verification-history.md for test scope. Next: resource
+mapping negotiation, general decision/protocol configuration and capture
+packaging, complete native Text schema and merge-friendly framing, then
+remaining bit/byte transport and integrated qualification. Do not mistake
+successful synthetic graph replay for historical asset compatibility.

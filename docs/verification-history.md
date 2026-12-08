@@ -3460,3 +3460,34 @@ message bytes, class synchronization, multiple prerequisites and replay remain
 outstanding. No default format was switched. Inherited nested contexts do not
 provide independent savepoints, and aggregate resource accounting remains a
 host responsibility.
+
+### Serialized Wire negotiation, class synchronization and graph replay (2026-12-07)
+
+Starting at `94da8bb`, five small implementation commits: `8327ab6`, `f526860`,
+`83d3c8b`, `5ec9009`, `0aac6e5`. Initial missing-header syntax failures confirmed
+for each increment. Strict standalone Clang 17 tests passed before each commit,
+including the full binary schema-validation suite for the graph channel. The
+final fresh CMake Debug build (Clang 17, -O0 -g0, optional SDKs disabled,
+strict warnings-as-errors) completed all 28 selected build steps, including
+independent header probes. CTest passed 6/6 in 0.09 seconds: binary schema
+validation, wire dictionary, wire message, wire class dictionary, wire session,
+wire capture. Strict GCC 14.2 standalone tests passed all five negotiation
+suites; Clang ASan/UBSan standalone tests passed the four new message/class/
+session/capture suites. The final Binary integration was not rerun under GCC
+or sanitizers. The public type-name check and both committed API-reference
+checks passed. Pinned formatting, fresh Doxygen and full external CI pending.
+
+Tests include exact framing, truncation at every byte of messages/captures,
+invalid kinds, decisions and extents, aggregate/count budgets, no publication
+on invalid output, scope and digest errors, inherited property changes,
+all four independent branch combinations, session-wide gating, incomplete
+or inconsistent replay, and actual cyclic graph frames using reordered
+string/class snapshots. The graph test compares payload bytes with the ordinary
+external dictionary Binary configuration, reads consecutive frames without
+seeking, restores a fresh reader using a separately saved transcript, and
+rejects premature access, size errors, truncated/trailing payloads. The first
+graph test build had ambiguous test-only `detail` qualification; corrected
+before commit. Asset transaction framing uses the existing outer scope, but
+no new dedicated schema-installation rollback fixture was added. No existing
+format bytes/defaults intentionally changed. No actual network transport or
+historical asset fixtures exercised.

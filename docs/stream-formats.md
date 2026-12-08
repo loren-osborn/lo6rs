@@ -1836,10 +1836,11 @@ mapping until a match or verified transfer. Invalid, mismatching or
 out-of-order messages do not advance state. These typed tokens identify the
 pending scope and digest, not a security nonce, peer identity or proof of
 exact equality. CRC32 remains only mismatch evidence. A transport can reject
-or explicitly retry a failed exchange; timeouts, message bytes, transport,
-authority selection across a session, replay, class/resource synchronization
-and graph transmission remain separate work. The old static Wire profile
-is unchanged.
+or explicitly retry a failed exchange; the following prototype layers
+provide bounded message bytes, class synchronization, ordered subjects and
+receiver-side replay. Timeouts, actual network transport, resource mapping
+negotiation and a final protocol remain separate work. The old static Wire
+profile is unchanged.
 
 `negotiated_string_dictionary_provider()` bridges either endpoint to the
 existing external string dictionary configuration. A prepared Binary format
@@ -1848,3 +1849,74 @@ endpoint is ready. Dependent documents continue to verify their own digest.
 The match and synchronization branches both reconstruct a cyclic graph with
 identical physical bytes to a directly supplied fixed mapping. This is a
 synchronous session contract, not a thread-safe networking transport.
+
+### Versioned Wire negotiation and capture prototype
+
+`CWireMessageCodec` (`lo6rs/stream/wire_messages.hpp`) serializes the typed
+messages as one `LWN1` frame: four ASCII magic bytes, network-order unsigned
+32-bit body byte count, one kind byte, followed by the scope, digest algorithm
+identity and digest bytes (each a network-order unsigned 32-bit byte count
+followed by that many bytes). These three token fields must be nonempty.
+Kind 1 is an offer; kind 2 is a reply, followed by a decision byte (0 match,
+1 request); kind 3 is a transfer, followed by a counted arbitrary-byte
+payload; kind 4 is a confirmation. Kinds 1 and 3 are authority-to-receiver,
+2 and 4 receiver-to-authority. The frame reader consumes exactly one frame,
+without seeking, and a known enclosing extent can further restrict its size.
+A standalone decode rejects trailing bytes. The codec validates framing and
+limits, not the negotiated path, scope or digest; endpoints do those checks.
+Malformed input does not rewind a transport. Writers stage complete frames.
+
+`lo6rs/stream/wire_class_dictionary.hpp` uses the same decision implementation
+with `CStoredClassDictionaryCodec` and canonical ordered class fingerprints,
+including inheritance and recursive property type descriptions. Class layouts
+are not native factories; negotiation does not install native implementations.
+`negotiated_class_dictionary_provider()` exposes the immutable agreed layout
+snapshot through the existing external class dictionary interface.
+
+`CWireNegotiationAuthority` and `CWireNegotiationReceiver`
+(`lo6rs/stream/wire_session.hpp`) take ordered lists of fresh string/class
+endpoints selected by the application. Distinct scopes and the order are
+agreed in advance. One authority offers each subject; request/transfer/
+confirmation finishes before the next subject. Both match and synchronize
+branches are available independently for each subject. Wrong directions,
+wrong scopes, duplicates, already started subjects and out-of-order messages
+are rejected. The host must not independently drive endpoints handed to a
+session. `session_string_dictionary_provider()` and
+`session_class_dictionary_provider()` retain the session, check the selected
+scope/type, and become available only after all subjects have agreed.
+
+`CWireCaptureCodec` (`lo6rs/stream/wire_capture.hpp`) encodes a negotiation-only
+recording as `LWC1`, a network-order 32-bit message count, then consecutive
+`LWN1` frames in observed order (both directions). Both aggregate bytes and
+message count are bounded. A capture codec does not validate the path;
+`replay_wire_receiver()` constructs a new receiver from fresh explicitly
+selected starting subjects and compares each generated reply/confirmation to
+the recorded one. A missing matched dictionary, different branch, incomplete
+exchange or surplus message fails. It publishes the session only after the
+entire replay agrees. Subjects are exclusively handed to the replay helper;
+on failure they must be discarded. A capture may depend on the initial
+mapping and chosen protocol; it does not contain an implicit native schema
+or automatically select a physical plan. There is no timestamp, authentication
+or replay-protection guarantee, network transport, dynamic renegotiation,
+resource-map exchange, or final production Wire specification.
+
+### Dependent Wire graph prototype
+
+`CWireGraphWriter` and `CWireGraphReader` (`lo6rs/stream/wire_graph.hpp`)
+prepare an ordinary sectioned Binary graph configuration with the selected
+session-wide string and class providers. The application selects the scopes,
+revision and digest policies in advance; preexisting external providers are
+rejected rather than silently overwritten. No graph is written or read before
+complete agreement. The `LWG1` frame is four ASCII magic bytes, a network-order
+unsigned 32-bit payload byte count, and the unchanged Binary graph payload.
+The writer stages the graph before publishing; the reader bounds the payload
+and rejects incomplete consumption before committing its outer asset read
+transaction. An inherited asset transaction still does not provide an
+independent savepoint. Each graph has fresh object identities and physical
+state. Multiple frames may be carried consecutively over a nonseekable stream.
+A separately stored `LWC1` transcript may be replayed to obtain the session
+needed to interpret saved `LWG1` frames, provided the matched starting
+knowledge is available. The transcript and graphs are separately stored;
+this is not yet a unified capture container, live transport, final Wire
+specification or default-format change. Network I/O errors can partially
+publish a frame and require host recovery.

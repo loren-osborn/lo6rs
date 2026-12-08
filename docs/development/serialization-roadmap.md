@@ -126,6 +126,19 @@ historical compatibility. Update this checklist at each bounded checkpoint.
 - [x] Negotiated string dictionary providers integrated with existing external
   Binary dictionary consumers; both branches reproduce equivalent graph bytes.
 
+- [x] Bounded versioned Wire message encoding, explicit kind/direction, exact
+  sequential framing and malformed/oversized/truncated message rejection.
+- [x] Ordered class dictionary negotiation with ready-gated external provider;
+  both matching and synchronization branches use canonical class fingerprints.
+- [x] Fixed ordered multi-subject string/class negotiation with session-wide
+  provider gates, scoped message validation and all four branch combinations.
+- [x] Bounded static negotiation captures and deterministic receiver replay,
+  including starting knowledge, recorded decisions and incomplete-path rejection.
+
+- [x] Dependent framed Binary graph messages using complete negotiated string
+  and class knowledge, sequential nonseekable reconstruction and graph replay
+  using a separately saved negotiation capture.
+
 ## Outstanding implementation and integration
 
 - [ ] General stream-backed bit transport and document-level mixed bit/byte
@@ -160,11 +173,11 @@ historical compatibility. Update this checklist at each bounded checkpoint.
   Text beyond runtime declarations to complete native class layouts, graph and
   other modes, schema evidence and merge-friendly framing. Promote new defaults
   only deliberately; qualify unchanged legacy/historical configurations.
-- [ ] **Next:** Wire bounded message encoding and direction/role contracts,
-  class dictionary and resource mapping synchronization, ordered multi-subject
-  decisions, session authority/error/timeouts, dependent object messages and
-  deterministic capture/replay with initial knowledge. Typed string exchange
-  and actual Binary consumer gating are implemented; existing Wire is static.
+- [ ] **Next:** Wire resource mapping negotiation, general decision-tree and
+  authority selection, error/timeouts and transport integration, additional
+  object modes, unified capture packaging with payload and initial knowledge
+  selection, and final specification. The ordered string/class decision tree
+  and receiver-side negotiation replay work; existing Wire defaults are static.
 - [ ] Real Zax/Velocity/Ricochet asset interoperability, ALife acceptance,
   release qualification and complete external compiler/SDK CI.
 

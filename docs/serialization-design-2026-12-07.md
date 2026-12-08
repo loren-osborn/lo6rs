@@ -370,6 +370,39 @@ security handshake. Bounded message encoding, class/resource synchronization,
 composed protocol steps, session authority/transport/error policy, and recorded
 branch evidence with replay remain outstanding. Existing static Wire is unchanged.
 
+## Serialized negotiation and capture checkpoint
+
+The initial typed dictionary protocol now has independent bounded versioned
+message bytes (`LWN1`) and supports ordered class-layout snapshots as well
+as strings using the same decision implementation. Explicit roles and a fixed
+ordered list of distinct knowledge scopes define the current prototype's
+multi-subject decision tree. The application selects contracts before the
+exchange. Both parties' session-wide providers gate dependent operations
+until their own complete agreement. A scope/digest token identifies the
+pending subject, not a security identity; CRC32 remains mismatch evidence.
+
+A bounded chronological capture (`LWC1`) includes both directions of negotiation.
+Replay of the receiver constructs fresh endpoints under the selected protocol
+and starting knowledge, comparing emitted decisions against recorded replies.
+If a dictionary was matched rather than transferred, the replay must obtain
+that knowledge independently. A transcript is not automatically self-contained,
+and no candidate can be reconstructed from a digest alone. The codec validates
+physical framing separately from replay path validation. These are prototypes,
+not an approved final Wire handshake or live network transport. External
+policy for authority selection, I/O failures, retries, resource maps, dynamic
+renegotiation, comprehensive knowledge manifests and static payload packaging
+still needs design/integration. Existing static Wire remains unchanged.
+
+A first dependent graph channel (`LWG1`) uses a fixed sectioned Binary plan
+with both agreed session-wide dictionary providers. A complete session is
+required before reading or writing any graph bytes. The bounded graph frame
+has independent physical identities and ordinary Binary verification, and
+the reader commits the enclosing asset transaction only after exact frame
+consumption. A separately saved negotiation capture can restore the reader
+state for interpreting recorded graph frames. A single integrated capture
+container, other document modes and negotiated resource mappings remain
+outstanding; the prototype is not the final default protocol.
+
 ## Bounded implementation order
 
 1. Record this design and package it before changing C++.
