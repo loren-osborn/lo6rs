@@ -885,6 +885,46 @@ void reflected_external_dictionaries() {
         registry.compile(invalid);
     });
 }
+void reflected_dynamic_vocabulary_digest() {
+    CPhysicalComponentRegistry registry;
+    CPhysicalProfile profile;
+    profile.m_base = "lo6rs.binary.v1";
+    profile.m_binaryRevision = 3;
+    profile.m_bindings = {{"schema.digest.dynamic", "lo6rs.crc32-iso-hdlc.v1"}};
+    CPhysicalFixture a, b;
+    a.m_pNext = &b;
+    b.m_pNext = &a;
+    const auto prepared = registry.compile(profile);
+    const auto bytes = graph_bytes(prepared, a);
+    auto direct = CBinaryConfiguration::dictionary();
+    direct.m_revision = 3;
+    direct.m_pDynamicVocabularyDigest = crc32_digest();
+    const CCompiledBinaryFormat binary(direct);
+    std::ostringstream expected;
+    binary.writeGraph(expected, a);
+    check(bytes == expected.str(), "reflected vocabulary digest differs");
+    std::istringstream inspected(bytes);
+    const auto info = binary.inspect(inspected);
+    check(info.m_dynamicVocabularyEvidence && !info.m_classDictionaryEvidence,
+          "independent vocabulary verification scope lost");
+    check_graph(prepared, bytes);
+    for (const auto* bootstrap_ptr :
+         {&default_stream_text(), &default_stream_binary(), &default_stream_wire()}) {
+        std::istringstream input(graph_bytes(*bootstrap_ptr, profile));
+        const auto restored = bootstrap_ptr->readGraphStrict(input);
+        const auto& loaded = dynamic_cast<const CPhysicalProfile&>(restored.root());
+        check(graph_bytes(registry.compile(loaded), a) == bytes, "vocabulary bootstrap changed bytes");
+    }
+    profile.m_binaryRevision = 2;
+    rejects([&] { registry.compile(profile); });
+    profile.m_binaryRevision = 3;
+    profile.m_bindings.front().m_component = "lo6rs.index.decimal.v1";
+    rejects([&] { registry.compile(profile); });
+    profile.m_bindings.front().m_component = "lo6rs.crc32-iso-hdlc.v1";
+    profile.m_base = "lo6rs.external.v1";
+    rejects([&] { registry.compile(profile); });
+    check_graph(prepared, bytes);
+}
 void invalid() {
     CPhysicalComponentRegistry registry;
     rejects([&] {
@@ -962,6 +1002,7 @@ int main() try {
     reflected_dictionary_encodings();
     reflected_external_dictionaries();
     reflected_class_dictionary_encoding();
+    reflected_dynamic_vocabulary_digest();
     std::cout << "physical profiles PASS\n";
     return 0;
 } catch (const std::exception& error) {

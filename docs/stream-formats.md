@@ -1568,8 +1568,8 @@ a mismatched candidate fails even if the same names exist in different order.
 Limits apply to candidate data and canonical fingerprint inputs as well as
 physical document bytes. No source file locator, fetching, catalog installation,
 cryptographic authentication or automatic negotiation is implied. The provider
-callbacks are not yet reflected registry bindings; the host chooses them in
-C++ configuration. Existing named external-schema policies remain distinct.
+callbacks may be selected in C++ configuration or by the host-registered
+reflected bindings below. Existing named external-schema policies remain distinct.
 
 A reflected Binary profile can select a host-registered external mapping with
 `dictionary.string.source` or `dictionary.class.source`. Register a
@@ -1637,3 +1637,5 @@ its verification capability under `DYNAMIC_VOCABULARY` / `document dynamic types
 Verification checks the stored vocabulary, not the dynamic property values or
 the reader's native type implementations. Existing native reconciliation remains
 necessary before constructing objects.
+The reflected `schema.digest.dynamic` binding selects this independent digest
+component, subject to the same indexed-class and revision requirements.

@@ -501,6 +501,8 @@ private:
             config.m_pStringDictionaryDigest = resolve<CStreamDigest>(binding.m_component);
         else if (binding.m_slot == "schema.digest.dictionary")
             config.m_pClassDictionaryDigest = resolve<CStreamDigest>(binding.m_component);
+        else if (binding.m_slot == "schema.digest.dynamic")
+            config.m_pDynamicVocabularyDigest = resolve<CStreamDigest>(binding.m_component);
         else if (binding.m_slot == "schema.digest.class") {
             config.m_pClassDescriptionDigest = resolve<CStreamDigest>(binding.m_component);
             if (config.m_schemas != BinarySchemaSource::EMBEDDED &&
