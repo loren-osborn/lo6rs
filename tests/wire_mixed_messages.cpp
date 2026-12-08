@@ -69,6 +69,16 @@ void frames() {
     CWireDictionaryTransfer wrong{token, "not allowed"};
     rejects([&] { (void)codec.encode(wrong); });
     rejects([&] { (void)codec.decode(CWireMessageCodec().encode(wrong)); });
+    // Full transfers remain valid for scopes without a reconciliation contract.
+    const CWireDictionaryTransfer full{strings.evidence({"a"}), "payload"};
+    const auto full_frame = CWireMessageCodec().encode(full);
+    check(codec.encode(full) == full_frame, "full transfer encoding changed");
+    check(codec.encode(codec.decode(full_frame)) == full_frame, "full transfer decoding changed");
+    // The non-transfer specialization must still validate reconciliation evidence.
+    auto invalid = token;
+    invalid.m_evidence.m_algorithm = "wrong";
+    rejects([&] { (void)codec.encode(invalid); });
+    rejects([&] { (void)codec.decode(CWireMessageCodec().encode(invalid)); });
     rejects([&] { (void)CWireMixedMessageCodec({classes, classes}); });
     CContext limits;
     limits.m_maxGraphBytes = 8;

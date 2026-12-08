@@ -814,3 +814,14 @@ installation transaction apply. Next: contextual resource identity and dynamic
 vocabulary, remaining meaningful defaults, editable class metadata grammar,
 then prepared reflected mixed bit/byte transport. Do not interpret the latest
 owner documentation commit as external CI qualification.
+
+### MSVC Debug CI repair
+
+CI logs for owner `860a526` identify C4702 in the full-transfer instantiation
+of mixed Wire validation. The repair on descendant `bbed8cf` uses a constexpr
+else to discard the unreachable token/extent branch; full transfers remain
+forbidden for reconciliation scopes and valid elsewhere. Three affected
+strict Clang 17 targets and CTest suites passed (0.11 s). No local MSVC,
+pinned formatting or fresh Doxygen. Re-run the full external matrix before
+qualifying this checkpoint; no feature changes in this repair. See verification
+history for exact scope.

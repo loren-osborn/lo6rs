@@ -31,11 +31,15 @@ class CWireMixedMessageCodec {
                                          std::is_same_v<Message, CWireReconciliationPatch>;
     template <class Message> void validateFull(const Message& message, std::size_t bytes) const {
         if (const auto* ptr = contract(token(message).m_scope)) {
-            if constexpr (std::is_same_v<Message, CWireDictionaryTransfer>)
+            // Full transfers cannot reach token or extent validation for a
+            // reconciliation scope. Discard that branch at instantiation time.
+            if constexpr (std::is_same_v<Message, CWireDictionaryTransfer>) {
                 throw CError("full transfer forbidden for reconciliation scope");
-            ptr->validate(token(message));
-            if (bytes > ptr->limits().m_maxBytes)
-                throw CError("mixed reconciliation frame extent exceeded");
+            } else {
+                ptr->validate(token(message));
+                if (bytes > ptr->limits().m_maxBytes)
+                    throw CError("mixed reconciliation frame extent exceeded");
+            }
         }
     }
 

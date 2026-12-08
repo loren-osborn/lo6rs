@@ -3661,3 +3661,23 @@ API snapshot and whitespace checks passed. No fresh pinned formatting or
 Doxygen generation after this change, full suite, other compiler/sanitizer
 or external CI qualification claimed. Optional integrations were disabled for
 this local focused configuration. No warnings suppressed or tests disabled.
+
+## MSVC Debug mixed Wire unreachable-code repair (2026-12-07)
+
+The owner-supplied CI archive `logs_129732588130.zip` tests `860a526`.
+MSVC Debug /WX rejects C4702 at lines 36 and 38 of
+`stream/wire_mixed_messages.hpp` in the binary schema validation, mixed
+message and mixed recording targets. MSVC Release and all other compiler
+jobs report passing CTest inventories; no other error was identified in the
+archive. Repair applied to descendant `bbed8cf`, preserving Text revision 5.
+An explicit constexpr else discards token/extent validation for the transfer
+specialization when a reconciliation scope is registered; no warning flags,
+wire representation or validation policy changed. Existing rejected-transfer
+checks remain; new checks exercise allowed full-transfer frame equality and
+invalid reconciliation token rejection on encode and decode. Strict Clang 17
+Debug core-only CMake build of the three affected targets, including their
+independent header probes, passed; CTest 3/3 passed in 0.11 s. Public naming,
+committed API snapshot and whitespace checks passed. No local MSVC, pinned
+clang-format or fresh Doxygen; full external CI and revision 5 qualification
+remain outstanding. This is a source-level repair of the reported warning,
+not confirmation of the Windows CI result.
