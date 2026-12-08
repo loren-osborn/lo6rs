@@ -42,7 +42,8 @@ template <auto A, bool N, class O, class F> struct CCodec<resources::CResourceIn
                 throw CError("resource reference write failed");
         } else if constexpr (std::same_as<F, CBinary>) {
             if (c.m_pBinaryDocument)
-                c.m_pBinaryDocument->writeString(s, n, c, BinaryStringRole::RESOURCE_NAME);
+                c.m_pBinaryDocument->writeResourceName(
+                    s, (catalog_ptr ? *catalog_ptr : r.catalog()).name().m_programmatic, n, c);
             else
                 CCodec<std::string, F>::write(s, n, c);
         } else
@@ -57,7 +58,8 @@ template <auto A, bool N, class O, class F> struct CCodec<resources::CResourceIn
                 throw CError("resource reference read failed or name limit exceeded");
         } else if constexpr (std::same_as<F, CBinary>) {
             n = c.m_pBinaryDocument
-                    ? c.m_pBinaryDocument->readString(s, c, BinaryStringRole::RESOURCE_NAME)
+                    ? c.m_pBinaryDocument->readResourceName(
+                          s, (catalog_ptr ? *catalog_ptr : A()).name().m_programmatic, c)
                     : CCodec<std::string, F>::read(s, c);
         } else
             n = CCodec<std::string, F>::read(s, c);

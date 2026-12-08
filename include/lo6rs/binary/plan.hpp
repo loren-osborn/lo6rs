@@ -106,6 +106,24 @@ inline CSectionLayout section_layout(const CBinaryConfiguration& f,
         extra_names.push_back(spec.m_name);
         specs.push_back(std::move(spec));
     }
+    // Native object resource references depend on the corresponding indexed sections.
+    memory::UnorderedSet<std::string> indexed_catalogs;
+    for (std::size_t i = 0; i < f.m_extraSections.size(); ++i) {
+        const auto catalog = f.m_extraSections[i]->indexedResourceCatalog();
+        if (catalog.empty())
+            continue;
+        if (!indexed_catalogs.emplace(catalog).second)
+            throw CError("duplicate indexed resource catalog");
+        if (f.m_revision <= 3)
+            throw CError("indexed resource references require a distinct revision greater than 3");
+        auto object = std::find_if(specs.begin(), specs.end(),
+                                   [](const auto& spec) { return spec.m_name == "objects"; });
+        if (object == specs.end())
+            throw CError("indexed resource catalog requires object section");
+        if (std::find(object->m_readDependencies.begin(), object->m_readDependencies.end(),
+                      extra_names[i]) == object->m_readDependencies.end())
+            object->m_readDependencies.push_back(extra_names[i]);
+    }
     // Validate name uniqueness and dependency graph before applying ordering.
     (void)CStreamSectionPlan(specs);
     if (!f.m_sectionOrder.empty()) {

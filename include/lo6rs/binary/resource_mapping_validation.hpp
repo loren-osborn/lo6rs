@@ -109,6 +109,75 @@ public:
         return std::make_unique<CState>(m_catalog, m_pDigest, m_provider);
     }
 };
+/// An indexed section owns the mapping for the entire operation, including
+/// the object traversal that precedes writer-side section finalization.
+class CIndexedResourceMappingSection final : public CStreamSectionComponent {
+    std::string m_name, m_catalog;
+    std::shared_ptr<const CStreamDigest> m_pDigest;
+    ResourceMappingProvider m_provider;
+    class CState final : public CStreamSectionState {
+        std::string m_catalog;
+        std::shared_ptr<const CStreamDigest> m_pDigest;
+        ResourceMappingProvider m_provider;
+        std::optional<CResourceIndexMapping> m_mapping;
+        CResourceIndexMapping sample(const CContext& c) const {
+            auto candidate = m_provider(c);
+            if (!candidate)
+                throw CError("missing external resource mapping: " + m_catalog);
+            return CResourceIndexMapping(m_catalog, std::move(*candidate), c);
+        }
+        const CResourceIndexMapping& mapping() const {
+            if (!m_mapping)
+                throw CError("indexed resource mapping not yet available");
+            return *m_mapping;
+        }
+    public:
+        CState(std::string catalog, std::shared_ptr<const CStreamDigest> digest_ptr,
+               ResourceMappingProvider provider, StreamDirection direction, const CContext& c)
+            : m_catalog(std::move(catalog)), m_pDigest(std::move(digest_ptr)),
+              m_provider(std::move(provider)) {
+            if (direction == StreamDirection::WRITE)
+                m_mapping.emplace(sample(c));
+        }
+        void write(std::ostream& out, const CContext& c, const CStreamStringServices&) override {
+            write_digest_evidence(out, *m_pDigest, mapping().fingerprintInput(), c);
+        }
+        void read(std::istream& in, const CContext& c, const CStreamStringServices&) override {
+            auto candidate = sample(c);
+            (void)read_verified_digest(in, *m_pDigest, candidate.fingerprintInput(), c);
+            m_mapping.emplace(std::move(candidate));
+        }
+        std::size_t resourceCode(std::string_view name) const override {
+            return mapping().codeFor(name);
+        }
+        std::string resourceName(std::size_t code) const override {
+            return std::string(mapping().nameFor(code));
+        }
+    };
+public:
+    CIndexedResourceMappingSection(std::string name, std::string catalog,
+                                   std::shared_ptr<const CStreamDigest> digest_ptr,
+                                   ResourceMappingProvider provider)
+        : m_name(std::move(name)), m_catalog(std::move(catalog)),
+          m_pDigest(std::move(digest_ptr)), m_provider(std::move(provider)) {
+        if (m_name.empty() || m_catalog.empty() || !m_pDigest ||
+            m_pDigest->identity().empty() || !m_provider)
+            throw CError("invalid indexed resource mapping section");
+    }
+    CStreamSectionSpec specification() const override { return {m_name, {}}; }
+    std::string_view indexedResourceCatalog() const noexcept override { return m_catalog; }
+    CStreamSectionKnowledge readerKnowledge() const override {
+        const CKnowledgeKey key{KnowledgeKind::RESOURCE_MAPPING, m_catalog};
+        return {{{key, KnowledgeFidelity::EXACT}}, {}, {}, {key}};
+    }
+    StreamRepresentation representation() const noexcept override {
+        return StreamRepresentation::BINARY_ONLY;
+    }
+    std::unique_ptr<CStreamSectionState> create(StreamDirection direction,
+                                                const CContext& c) const override {
+        return std::make_unique<CState>(m_catalog, m_pDigest, m_provider, direction, c);
+    }
+};
 } // namespace binary_detail
 /** Create an evidence-only section with an externally agreed catalog scope.
  * The trusted provider supplies the candidate on read and write; the section
@@ -120,6 +189,20 @@ inline std::shared_ptr<const CStreamSectionComponent> resource_mapping_digest_se
     std::string name, std::string catalog, std::shared_ptr<const CStreamDigest> digest_ptr,
     ResourceMappingProvider provider) {
     return std::make_shared<const binary_detail::CResourceMappingDigestSection>(
+        std::move(name), std::move(catalog), std::move(digest_ptr), std::move(provider));
+}
+/** Create a verified indexed resource section for an agreed Binary revision > 3.
+ * The catalog identity is its programmatic list name. Mapping entries use the
+ * selected native resource-name domain; zero encodes null, other codes select
+ * slot + 1 using the document index codec. The host supplies one snapshot per
+ * operation; a reader validates it before any object references are decoded.
+ * The decoded name is resolved in the reader's existing native catalog. This
+ * does not install or load resources, nor change native catalog slot numbers.
+ */
+inline std::shared_ptr<const CStreamSectionComponent> indexed_resource_mapping_section(
+    std::string name, std::string catalog, std::shared_ptr<const CStreamDigest> digest_ptr,
+    ResourceMappingProvider provider) {
+    return std::make_shared<const binary_detail::CIndexedResourceMappingSection>(
         std::move(name), std::move(catalog), std::move(digest_ptr), std::move(provider));
 }
 } // namespace lo6rs::serialization

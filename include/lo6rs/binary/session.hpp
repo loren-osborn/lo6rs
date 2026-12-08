@@ -19,6 +19,7 @@ class CSession final : public CBinaryDocumentSession {
     const CStreamIndexCodec& m_collection;
     const CStreamFieldCodec& m_framing;
     CStreamSectionStates m_extraStates;
+    memory::Map<std::string, std::string, std::less<>> m_resourceSections;
     CStringDictionary m_strings;
     CStreamValueSession m_values;
     CClassDictionary m_classes;
@@ -108,9 +109,13 @@ public:
                 installExternalStrings(limits);
             m_classes.prepareExternalWrite(limits);
         }
-        for (std::size_t i = 0; i < f.m_extraSections.size(); ++i)
+        for (std::size_t i = 0; i < f.m_extraSections.size(); ++i) {
             m_extraStates.add(layout.m_extraNames[i],
                               f.m_extraSections[i]->create(direction, limits));
+            const auto catalog = f.m_extraSections[i]->indexedResourceCatalog();
+            if (!catalog.empty() && !m_resourceSections.emplace(catalog, layout.m_extraNames[i]).second)
+                throw CError("duplicate indexed resource catalog");
+        }
     }
     std::string encodeExtra(std::string_view name, const CContext& c) {
         std::stringbuf buffer;
@@ -167,6 +172,32 @@ public:
     std::string readString(std::istream& in, const CContext& c,
                            BinaryStringRole role = BinaryStringRole::VALUE) override {
         return m_values.readString(in, c, role);
+    }
+    void writeResourceName(std::ostream& out, std::string_view catalog, std::string_view name,
+                           const CContext& c) override {
+        auto found = m_resourceSections.find(catalog);
+        if (found == m_resourceSections.end()) {
+            writeString(out, name, c, BinaryStringRole::RESOURCE_NAME);
+            return;
+        }
+        if (name.size() > c.m_maxString)
+            throw CError("resource name limit exceeded");
+        putIndex(out, m_extraStates.at(found->second).resourceCode(name));
+        if (!out)
+            throw CError("resource index write failed");
+    }
+    std::string readResourceName(std::istream& in, std::string_view catalog,
+                                 const CContext& c) override {
+        auto found = m_resourceSections.find(catalog);
+        if (found == m_resourceSections.end())
+            return readString(in, c, BinaryStringRole::RESOURCE_NAME);
+        auto code = getIndex(in);
+        if (!in)
+            throw CError("resource index read failed");
+        auto name = m_extraStates.at(found->second).resourceName(code);
+        if (name.size() > c.m_maxString)
+            throw CError("resource name limit exceeded");
+        return name;
     }
     void writeClass(std::ostream& out, std::string_view name, const CContext& c) override {
         m_classes.writeClass(out, name, c, writingRecovery());

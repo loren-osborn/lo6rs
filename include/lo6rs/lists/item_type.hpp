@@ -107,21 +107,20 @@ public:
             name = f.m_bHumanReadable ? n.m_human : n.m_programmatic;
         }
         if (f.m_type == typeid(serialization::CBinary) && c.m_pBinaryDocument)
-            c.m_pBinaryDocument->writeString(s, name, c,
-                                             serialization::BinaryStringRole::RESOURCE_NAME);
+            c.m_pBinaryDocument->writeResourceName(
+                s, listFor(index).name().m_programmatic, name, c);
         else
             serialization::write_dispatch(static_cast<serialization::ConfiguredFormats*>(nullptr),
                                           f, s, name, c);
     }
     void read(std::istream& s, void* p_ptr, const serialization::CFormat& f,
               const serialization::CContext& c) const override {
-        auto name = f.m_type == typeid(serialization::CBinary) && c.m_pBinaryDocument
-                        ? c.m_pBinaryDocument->readString(
-                              s, c, serialization::BinaryStringRole::RESOURCE_NAME)
-                        : serialization::read_dispatch<std::string>(
-                              static_cast<serialization::ConfiguredFormats*>(nullptr), f, s, c);
         auto owner_ptr = c.catalog<List>();
         const auto& list = owner_ptr ? *owner_ptr : m_pAccessor();
+        auto name = f.m_type == typeid(serialization::CBinary) && c.m_pBinaryDocument
+                        ? c.m_pBinaryDocument->readResourceName(s, list.name().m_programmatic, c)
+                        : serialization::read_dispatch<std::string>(
+                              static_cast<serialization::ConfiguredFormats*>(nullptr), f, s, c);
         auto index = makeIndex(name.empty() ? -1 : list.findId(name, f.m_bHumanReadable),
                                std::move(owner_ptr));
         validate(&index);

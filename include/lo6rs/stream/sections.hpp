@@ -80,6 +80,13 @@ public:
     virtual ~CStreamSectionState() = default;
     virtual void write(std::ostream&, const CContext&, const CStreamStringServices&) = 0;
     virtual void read(std::istream&, const CContext&, const CStreamStringServices&) = 0;
+    /// Optional indexed resource service, enabled by the section's catalog declaration.
+    virtual std::size_t resourceCode(std::string_view) const {
+        throw CError("section does not provide indexed resource codes");
+    }
+    virtual std::string resourceName(std::size_t) const {
+        throw CError("section does not provide indexed resource names");
+    }
 };
 /// Information contract of a mandatory section operation. Requirements are
 /// additional to section-order dependencies; evidence does not provide facts.
@@ -94,6 +101,9 @@ public:
     virtual CStreamSectionSpec specification() const = 0;
     /// Optional semantic contract; legacy sections remain opaque services.
     virtual CStreamSectionKnowledge readerKnowledge() const { return {}; }
+    /// Nonempty only when this section supplies physical resource index interpretation.
+    /// The returned catalog identity must remain stable throughout preparation/use.
+    virtual std::string_view indexedResourceCatalog() const noexcept { return {}; }
     virtual StreamRepresentation representation() const noexcept = 0;
     virtual std::unique_ptr<CStreamSectionState> create(StreamDirection, const CContext&) const = 0;
 };

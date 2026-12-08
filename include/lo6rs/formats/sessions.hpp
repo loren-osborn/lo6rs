@@ -108,6 +108,14 @@ public:
                              BinaryStringRole = BinaryStringRole::VALUE) = 0;
     virtual std::string readString(std::istream&, const CContext&,
                                    BinaryStringRole = BinaryStringRole::VALUE) = 0;
+    /// Catalog-aware resource references retain the named representation by default.
+    virtual void writeResourceName(std::ostream& out, std::string_view, std::string_view name,
+                                   const CContext& c) {
+        writeString(out, name, c, BinaryStringRole::RESOURCE_NAME);
+    }
+    virtual std::string readResourceName(std::istream& in, std::string_view, const CContext& c) {
+        return readString(in, c, BinaryStringRole::RESOURCE_NAME);
+    }
     virtual void writeClass(std::ostream&, std::string_view, const CContext&) = 0;
     virtual std::string readClass(std::istream&, const CContext&) = 0;
     virtual void registerObject(const CClassInfo&, const CContext&) = 0;
