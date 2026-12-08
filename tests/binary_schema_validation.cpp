@@ -6,6 +6,8 @@
 #include <lo6rs/stream/wire_dictionary.hpp>
 #include <lo6rs/stream/wire_graph.hpp>
 #include <lo6rs/stream/wire_capture.hpp>
+#include <lo6rs/stream/wire_reconciliation_dictionaries.hpp>
+#include <lo6rs/stream/wire_reconciliation_messages.hpp>
 
 namespace {
 void stored_class_dictionary() {
@@ -310,6 +312,47 @@ void negotiated_string_dictionary() {
     }
     LO6RS_TEST_THROWS(negotiated_string_dictionary_provider(std::shared_ptr<const CWireStringDictionaryAuthority>{}));
     LO6RS_TEST_THROWS(negotiated_string_dictionary_provider(std::shared_ptr<const CWireStringDictionaryReceiver>{}));
+}
+void reconciled_string_dictionary() {
+    CEntry a, b;
+    a.m_pNext = &b;
+    b.m_pNext = &a;
+    const auto& legacy = default_binary_format();
+    auto entries = inspect(legacy, graph_bytes(legacy, a)).m_strings;
+    auto candidate = entries;
+    candidate.pop_back();
+    candidate.emplace_back("surplus candidate entry");
+    std::reverse(entries.begin(), entries.end());
+    const CWireReconciliationContract contract("strings", crc32_digest());
+    auto sender_ptr = std::make_shared<CWireReconciliationAuthority>(contract, reconciliation_string_entries(entries));
+    auto receiver_ptr = std::make_shared<CWireReconciliationReceiver>(contract, reconciliation_string_entries(candidate));
+    auto cfg = CBinaryConfiguration::selfDescribing();
+    cfg.m_pStringDictionaryDigest = crc32_digest();
+    cfg.m_externalStrings = reconciled_string_dictionary_provider(sender_ptr);
+    const CCompiledBinaryFormat writer(cfg);
+    cfg.m_externalStrings = reconciled_string_dictionary_provider(receiver_ptr);
+    const CCompiledBinaryFormat reader(cfg);
+    std::ostringstream out;
+    LO6RS_TEST_THROWS(writer.writeGraph(out, a));
+    LO6RS_TEST_CHECK(out.str().empty());
+    const CWireReconciliationCodec codec(contract);
+    sender_ptr->start(receiver_ptr->answer(sender_ptr->offer()));
+    while (sender_ptr->hasQueries()) {
+        auto batch = std::get<CWireReconciliationBatch>(codec.decode(codec.encode(sender_ptr->nextBatch())));
+        auto reply = receiver_ptr->answer(batch);
+        sender_ptr->receive(std::get<CWireReconciliationReply>(codec.decode(codec.encode(reply))));
+    }
+    auto patch = std::get<CWireReconciliationPatch>(codec.decode(codec.encode(sender_ptr->patch())));
+    LO6RS_TEST_CHECK(patch.m_updates.size() == 1);
+    auto confirmation = receiver_ptr->accept(patch);
+    LO6RS_TEST_THROWS(writer.writeGraph(out, a));
+    sender_ptr->confirm(confirmation);
+    writer.writeGraph(out, a);
+    auto graph = load_graph(reader, out.str());
+    check_graph(graph, a, b);
+    auto expected = entries;
+    std::sort(expected.begin(), expected.end(), reconciliation_detail::less);
+    LO6RS_TEST_CHECK(inspect(reader, out.str()).m_strings == expected);
 }
 void negotiated_graph_channel() {
     CEntry a, b;
@@ -712,6 +755,7 @@ int main() try {
     external_string_validation();
     negotiated_string_dictionary();
     negotiated_graph_channel();
+    reconciled_string_dictionary();
     independent_string_dictionary_encoding();
     independent_class_dictionary_encoding();
     external_indexed_class_dictionary();

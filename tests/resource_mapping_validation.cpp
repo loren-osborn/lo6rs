@@ -1,6 +1,7 @@
 #include "configured_binary/fixture.hpp"
 #include <lo6rs/binary/resource_mapping_validation.hpp>
 #include <lo6rs/catalogs.hpp>
+#include <lo6rs/stream/wire_reconciliation_dictionaries.hpp>
 #include <lo6rs/lists/item_type.hpp>
 
 struct CMappingTestTag {
@@ -127,6 +128,38 @@ void indexed_document_mapping() {
     legacy.readObject(old_in, old_bytes.size(), restored);
     LO6RS_TEST_CHECK(restored.m_texture.index() == wood);
 }
+void reconciled_resource_mapping() {
+    auto& catalog = mapped_textures();
+    const auto wood = catalog.findCanonicalId("Wood");
+    const auto steel = catalog.findCanonicalId("Steel");
+    const CWireReconciliationContract contract("textures", crc32_digest());
+    auto sender_ptr = std::make_shared<CWireReconciliationAuthority>(contract,
+        reconciliation_string_entries({"Wood", "Steel"}));
+    auto receiver_ptr = std::make_shared<CWireReconciliationReceiver>(contract,
+        reconciliation_string_entries({"Wood", "Surplus"}));
+    auto cfg = CBinaryConfiguration::dictionary();
+    cfg.m_revision = 4;
+    cfg.m_extraSections.push_back(indexed_resource_mapping_section("textures.mapping", "textures",
+        crc32_digest(), reconciled_resource_mapping_provider(sender_ptr)));
+    const CCompiledBinaryFormat writer(cfg);
+    cfg.m_extraSections.clear();
+    cfg.m_extraSections.push_back(indexed_resource_mapping_section("textures.mapping", "textures",
+        crc32_digest(), reconciled_resource_mapping_provider(receiver_ptr)));
+    const CCompiledBinaryFormat reader(cfg);
+    CMappingTestObject source, destination;
+    source.setTexture(wood);
+    destination.setTexture(steel);
+    LO6RS_TEST_THROWS(writer.encodeObject(source));
+    sender_ptr->start(receiver_ptr->answer(sender_ptr->offer()));
+    while (sender_ptr->hasQueries()) sender_ptr->receive(receiver_ptr->answer(sender_ptr->nextBatch()));
+    sender_ptr->confirm(receiver_ptr->accept(sender_ptr->patch()));
+    const auto bytes = writer.encodeObject(source);
+    std::istringstream in(bytes);
+    reader.readObject(in, bytes.size(), destination);
+    LO6RS_TEST_CHECK(destination.m_texture.index() == source.m_texture.index());
+    const auto mapping = reconciled_resource_mapping_provider(receiver_ptr)(CContext{});
+    LO6RS_TEST_CHECK(mapping && *mapping == ResourceMapping({"Steel", "Wood"}));
+}
 void indexed_mapping_snapshot() {
     ResourceMapping source{std::nullopt, "wood", "steel"};
     CResourceIndexMapping mapping("textures", source, {});
@@ -200,6 +233,7 @@ int main() try {
     indexed_mapping_snapshot();
     indexed_document_mapping();
     indexed_ordinary_list();
+    reconciled_resource_mapping();
     resource_mapping_validation();
     return 0;
 } catch (const std::exception& e) {
