@@ -160,6 +160,22 @@ inline void validate(const CBinaryConfiguration& f) {
         (f.m_externalStrings && (f.m_magic.empty() || f.m_revision <= 1 || !have[0] ||
                                 f.m_pStringDictionaryDigest->identity().empty())))
         throw CError("external string dictionary requires a versioned string section and digest");
+    if (bool(f.m_pStringEntryComponent) != bool(f.m_pStringCountComponent))
+        throw CError("counted string dictionary requires both entry and count codecs");
+    if (f.m_pStringEntryComponent) {
+        if (!have[0] || f.m_externalStrings || f.m_magic.empty() || f.m_revision <= 1)
+            throw CError("counted string dictionary requires a versioned embedded string section");
+        const auto& entry = *f.m_pStringEntryComponent;
+        const auto& count = *f.m_pStringCountComponent;
+        require_stream_representation(entry.representation(), StreamDocumentKind::BINARY);
+        require_stream_representation(count.representation(), StreamDocumentKind::BINARY);
+        require_stream_boundary(entry.boundaryContract(), StreamBoundaryContext::CONSECUTIVE_VALUES);
+        require_stream_index_boundary(count.boundaryContract());
+        if (entry.boundaryContract().m_kind == StreamBoundaryKind::SCHEMA_EXTENT ||
+            entry.poolRequirement() != StreamPoolRequirement::NONE ||
+            !entry.sectionDependencies().empty())
+            throw CError("string dictionary entry codec requires unavailable bootstrap knowledge");
+    }
     if (f.m_pClassDictionaryDigest &&
         (f.m_magic.empty() || f.m_revision <= 1 || f.m_schemas != BinarySchemaSource::EMBEDDED ||
          f.m_pClassDictionaryDigest->identity().empty()))

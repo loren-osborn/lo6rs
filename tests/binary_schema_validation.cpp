@@ -190,12 +190,60 @@ void external_string_validation() {
     LO6RS_TEST_CHECK(graph_bytes(legacy, a) == legacy_bytes);
 }
 
+void independent_string_dictionary_encoding() {
+    CEntry a, b;
+    a.m_pNext = &b;
+    b.m_pNext = &a;
+    const CCompiledBinaryFormat legacy(CBinaryConfiguration::dictionary());
+    const auto legacy_bytes = graph_bytes(legacy, a);
+    const auto original = inspect(legacy, legacy_bytes);
+    auto cfg = CBinaryConfiguration::dictionary();
+    cfg.m_pStringEntryComponent = framed_string(base64_field(quoted_field()));
+    cfg.m_pStringCountComponent = decimal_index();
+    LO6RS_TEST_THROWS(CCompiledBinaryFormat(cfg));
+    cfg.m_revision = 2;
+    const CCompiledBinaryFormat format(cfg);
+    const auto bytes = graph_bytes(format, a);
+    const auto info = inspect(format, bytes);
+    LO6RS_TEST_CHECK(info.m_strings == original.m_strings);
+    std::ostringstream expected;
+    cfg.m_pStringCountComponent->write(expected, info.m_strings.size());
+    for (const auto& entry : info.m_strings)
+        cfg.m_pStringEntryComponent->write(expected, entry, {}, {});
+    const auto start = static_cast<std::size_t>(info.m_sectionOffsets[0]);
+    const auto end = static_cast<std::size_t>(info.m_sectionOffsets[1]);
+    LO6RS_TEST_CHECK(bytes.substr(start, end - start) == expected.str());
+    auto graph = load_graph(format, bytes);
+    check_graph(graph, a, b);
+    auto wrong = cfg;
+    wrong.m_pStringEntryComponent = dictionary_string();
+    LO6RS_TEST_THROWS(CCompiledBinaryFormat(wrong));
+    wrong = cfg;
+    wrong.m_pStringCountComponent.reset();
+    LO6RS_TEST_THROWS(CCompiledBinaryFormat(wrong));
+    wrong = cfg;
+    wrong.m_pStringCountComponent.reset();
+    wrong.m_pStringEntryComponent.reset();
+    LO6RS_TEST_THROWS(load_graph(CCompiledBinaryFormat(wrong), bytes));
+    auto broken = bytes;
+    broken.at(end - 1) = '!';
+    LO6RS_TEST_THROWS(inspect(format, broken));
+    auto bad_count = bytes;
+    bad_count.at(start) = '!';
+    LO6RS_TEST_THROWS(inspect(format, bad_count));
+    wrong = cfg;
+    wrong.m_pStringEntryComponent = terminated_string();
+    LO6RS_TEST_THROWS(graph_bytes(CCompiledBinaryFormat(wrong), a)); // embedded NUL
+    LO6RS_TEST_CHECK(graph_bytes(legacy, a) == legacy_bytes);
+}
+
 }
 int main() try {
     global_validation();
     per_class_validation();
     external_class_validation();
     external_string_validation();
+    independent_string_dictionary_encoding();
     return 0;
 } catch (const std::exception& e) {
     std::cerr << e.what() << '\n';

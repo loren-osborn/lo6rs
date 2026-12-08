@@ -40,6 +40,10 @@ struct CBinaryConfiguration {
     std::function<std::optional<memory::Vector<std::string>>(const CContext&)> m_externalStrings;
     /// Mandatory digest for external string mappings (evidence replaces the string section).
     std::shared_ptr<const CStreamDigest> m_pStringDictionaryDigest;
+    /// Optional independent counted-entry representation of the embedded string table.
+    /// Both codecs must be supplied; neither may depend on the table being decoded.
+    std::shared_ptr<const CStreamStringCodec> m_pStringEntryComponent;
+    std::shared_ptr<const CStreamIndexCodec> m_pStringCountComponent;
     // Consumer-defined representations require a distinct externally agreed revision.
     std::optional<CStreamValueConfiguration> m_valueComponents;
     std::shared_ptr<const CStreamIndexCodec> m_pIndexComponent, m_pCountComponent;
@@ -50,6 +54,7 @@ struct CBinaryConfiguration {
     bool customComponents() const {
         return m_valueComponents.has_value() || m_pIndexComponent || m_pCountComponent ||
                m_pHeaderComponent || m_pFieldComponent || m_pCollectionComponent ||
+               m_pStringEntryComponent || m_pStringCountComponent ||
                (m_pGraphEnvelope && m_pGraphEnvelope != table_graph_envelope());
     }
     memory::Vector<std::shared_ptr<const CStreamSectionComponent>> m_extraSections;

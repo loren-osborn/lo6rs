@@ -36,17 +36,42 @@ class CSession final : public CBinaryDocumentSession {
         return canonical_string_dictionary(m_strings.snapshot(), {c.m_maxGraphBytes, c.m_maxDepth});
     }
     std::string encodeStringSection(const CContext& c) const {
-        if (!m_configuration.m_externalStrings)
+        if (!m_configuration.m_externalStrings && !m_configuration.m_pStringEntryComponent)
             return m_strings.encodeStrings(c);
         std::stringbuf buffer;
         auto remaining = c.m_maxGraphBytes;
         detail::CLimitedOutput bounded(&buffer, remaining);
         std::ostream out(&bounded);
-        write_digest_evidence(out, *m_configuration.m_pStringDictionaryDigest,
-                              stringFingerprintInput(c), c);
+        if (m_configuration.m_externalStrings)
+            write_digest_evidence(out, *m_configuration.m_pStringDictionaryDigest,
+                                  stringFingerprintInput(c), c);
+        else {
+            const auto entries = m_strings.snapshot();
+            m_configuration.m_pStringCountComponent->write(out, entries.size());
+            for (const auto& entry : entries)
+                m_configuration.m_pStringEntryComponent->write(out, entry, c, {});
+        }
+        if (!out)
+            throw CError("binary string section write failed");
         return std::move(buffer).str();
     }
     void decodeStringSection(const std::string& bytes, const CContext& c) {
+        if (m_configuration.m_pStringEntryComponent) {
+            std::istringstream in(bytes);
+            const auto n = read_dictionary_count(in, *m_configuration.m_pStringCountComponent, c);
+            memory::Vector<std::string> entries;
+            auto remaining = c.m_maxGraphBytes;
+            for (std::size_t i = 0; i < n; ++i) {
+                auto entry = m_configuration.m_pStringEntryComponent->read(in, c, {});
+                if (!in || entry.size() > c.m_maxString || entry.size() > remaining)
+                    throw CError("counted string dictionary entry limit exceeded");
+                remaining -= entry.size();
+                entries.push_back(std::move(entry));
+            }
+            require_end(in);
+            m_strings.installFixed(entries, c);
+            return;
+        }
         if (!m_configuration.m_externalStrings) {
             m_strings.decodeStrings(bytes, c);
             return;
