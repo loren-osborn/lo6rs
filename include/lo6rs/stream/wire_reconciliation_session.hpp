@@ -86,6 +86,7 @@ public:
             m_pDigest->identity().empty() || m_pDigest->identity().size() > limits.m_maxField)
             throw CError("invalid reconciliation contract");
     }
+    std::string_view scope() const noexcept { return m_scope; }
     const CReconciliationLimits& limits() const noexcept { return m_limits; }
     CReconciliationSnapshot snapshot(CReconciliationSnapshot::Entries entries) const {
         auto result = CReconciliationSnapshot(std::move(entries), m_pDigest, m_limits);
@@ -180,6 +181,8 @@ public:
           m_token(m_contract.token(m_snapshot)) {}
     CWireReconciliationAuthority(const CWireReconciliationAuthority&) = delete;
     CWireReconciliationAuthority& operator=(const CWireReconciliationAuthority&) = delete;
+    std::string_view scope() const noexcept { return m_contract.scope(); }
+    bool initial() const noexcept { return m_state == State::INITIAL; }
     bool ready() const noexcept { return m_state == State::READY; }
     const CReconciliationSnapshot::Entries& mapping() const {
         if (!ready()) throw CError("reconciliation agreement unavailable");
@@ -262,6 +265,8 @@ public:
         : m_contract(std::move(contract)), m_snapshot(m_contract.snapshot(std::move(entries))) {}
     CWireReconciliationReceiver(const CWireReconciliationReceiver&) = delete;
     CWireReconciliationReceiver& operator=(const CWireReconciliationReceiver&) = delete;
+    std::string_view scope() const noexcept { return m_contract.scope(); }
+    bool initial() const noexcept { return m_state == State::INITIAL; }
     bool ready() const noexcept { return m_state == State::READY; }
     const CReconciliationSnapshot::Entries& mapping() const {
         if (!ready()) throw CError("reconciliation agreement unavailable");

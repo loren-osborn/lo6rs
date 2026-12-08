@@ -10,10 +10,10 @@ namespace lo6rs::serialization {
 namespace wire_detail {
 // The application supplies fresh endpoints and a fixed order. Once handed to
 // a session they must not be driven independently, even through other owners.
-template <class StringEndpoint, class ClassEndpoint>
+template <class StringEndpoint, class ClassEndpoint, class... AdditionalEndpoints>
 class COrderedSubjects {
 public:
-    using Subject = std::variant<std::shared_ptr<StringEndpoint>, std::shared_ptr<ClassEndpoint>>;
+    using Subject = std::variant<std::shared_ptr<StringEndpoint>, std::shared_ptr<ClassEndpoint>, std::shared_ptr<AdditionalEndpoints>...>;
     using Subjects = memory::Vector<Subject>;
 private:
     const Subjects m_subjects;
@@ -43,12 +43,18 @@ public:
     COrderedSubjects(const COrderedSubjects&) = delete;
     COrderedSubjects& operator=(const COrderedSubjects&) = delete;
     bool ready() const noexcept { return m_current == m_subjects.size(); }
-    /// Lookup a typed endpoint, without allowing independent mutation.
-    template <class Endpoint> std::shared_ptr<const Endpoint> find(std::string_view scope) const {
+    /// Optional typed lookup, without allowing independent mutation.
+    template <class Endpoint> std::shared_ptr<const Endpoint> findIf(std::string_view scope) const {
         for (const auto& subject : m_subjects)
             if (const auto* ptr = std::get_if<std::shared_ptr<Endpoint>>(&subject); ptr && (*ptr)->scope() == scope)
                 return *ptr;
-        throw CError("missing or incompatible Wire session subject");
+        return {};
+    }
+    /// Require a typed subject.
+    template <class Endpoint> std::shared_ptr<const Endpoint> find(std::string_view scope) const {
+        auto ptr = findIf<Endpoint>(scope);
+        if (!ptr) throw CError("missing or incompatible Wire session subject");
+        return ptr;
     }
 };
 } // namespace wire_detail
