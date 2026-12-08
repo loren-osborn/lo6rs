@@ -4030,3 +4030,9 @@ rejection, actual cyclic graph round trips in three formats, profile bootstrap
 and immutable preparation are covered. Committed API snapshot checks are
 not fresh Doxygen generation. Shared bit-cursor property execution is still
 outstanding. No new format defaults or compiler flags.
+
+The same three Boolean numeric and profile targets were subsequently rebuilt
+serially in strict GCC 14.2 Debug, including independent header probes;
+3/3 CTest suites passed (0.11 s). The long-double diagnostic remains an
+informational ABI note. No compiler settings changed. The full optional SDK,
+Release, coverage, sanitizer and external CI matrix remain unqualified.

@@ -92,3 +92,6 @@ and reflected component have passed the strict Clang numeric and profile
 suites. The immediate next implementation milestone is a bounded mixed-bit
 reflected property plan with real reconstruction and transactional failure
 checks, not a new default format. See verification history for exact scope.
+
+The same three Boolean/profile targets also passed a strict GCC 14.2 Debug
+rebuild and CTest run (0.11 s); complete matrix qualification remains open.

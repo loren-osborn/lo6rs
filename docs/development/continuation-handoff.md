@@ -1108,3 +1108,6 @@ This closes the initial Boolean byte/text representation item, not the
 shared bit/byte property execution item. Next prioritize shared cursor
 execution on a bounded real reflected fixture rather than expanding codecs
 without an actual layout requirement.
+The three new Boolean numeric/profile suites passed strict Clang 17 Debug
+(0.10 s) and GCC 14.2 Debug (0.11 s) builds and CTest. Full external CI,
+optional SDKs, pinned formatting and fresh Doxygen still pending.
