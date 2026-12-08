@@ -28,24 +28,22 @@ struct CWireDictionaryConfirmation {
  * digest and resource limits. These cannot be changed by received messages.
  * This is a typed, synchronous state-machine contract, not yet a byte protocol.
  */
-class CWireStringDictionaryContract {
+namespace wire_detail {
+template <class Entry, class Codec, class Canonical>
+class CDictionaryContract {
     std::string m_scope;
-    std::shared_ptr<const CStoredStringDictionaryCodec> m_pCodec;
+    std::shared_ptr<const Codec> m_pCodec;
     std::shared_ptr<const CStreamDigest> m_pDigest;
     CContext m_limits;
 
-    std::string canonical(const memory::Vector<std::string>& entries) const {
-        if (entries.size() > m_limits.m_maxCollection)
-            throw CError("Wire dictionary count limit exceeded");
-        for (const auto& entry : entries)
-            if (entry.size() > m_limits.m_maxString)
-                throw CError("Wire dictionary entry limit exceeded");
-        return canonical_string_dictionary(entries, {m_limits.m_maxGraphBytes, m_limits.m_maxDepth});
+    std::string canonical(const memory::Vector<Entry>& entries) const {
+        return Canonical{}(entries, m_limits);
     }
 
 public:
-    CWireStringDictionaryContract(std::string scope,
-        std::shared_ptr<const CStoredStringDictionaryCodec> codec_ptr,
+    using Mapping = memory::Vector<Entry>;
+    CDictionaryContract(std::string scope,
+        std::shared_ptr<const Codec> codec_ptr,
         std::shared_ptr<const CStreamDigest> digest_ptr, const CContext& limits = {})
         : m_scope(std::move(scope)), m_pCodec(std::move(codec_ptr)), m_pDigest(std::move(digest_ptr)) {
         // Retain only resource ceilings, not borrowed services or asset transactions.
@@ -71,40 +69,61 @@ public:
         if (expected.m_evidence.m_digest != supplied.m_evidence.m_digest)
             throw CError("Wire dictionary reply does not match pending offer");
     }
-    CWireDictionaryToken evidence(const memory::Vector<std::string>& mapping) const {
+    CWireDictionaryToken evidence(const memory::Vector<Entry>& mapping) const {
         CWireDictionaryToken token{m_scope, make_digest_evidence(*m_pDigest, canonical(mapping))};
         validate(token);
         return token;
     }
-    bool matches(const CWireDictionaryToken& token, const memory::Vector<std::string>& mapping) const {
+    bool matches(const CWireDictionaryToken& token, const memory::Vector<Entry>& mapping) const {
         validate(token);
         return verify_digest(*m_pDigest, token.m_evidence, canonical(mapping)) == DigestVerification::MATCH;
     }
-    std::string encode(const memory::Vector<std::string>& mapping) const {
+    std::string encode(const memory::Vector<Entry>& mapping) const {
         return m_pCodec->encode(mapping, m_limits);
     }
-    memory::Vector<std::string> decode(std::string_view bytes) const {
+    memory::Vector<Entry> decode(std::string_view bytes) const {
         return m_pCodec->decode(bytes, m_limits);
     }
 };
+struct CStringCanonical {
+    std::string operator()(const memory::Vector<std::string>& entries, const CContext& limits) const {
+        if (entries.size() > limits.m_maxCollection)
+            throw CError("Wire dictionary count limit exceeded");
+        for (const auto& entry : entries)
+            if (entry.size() > limits.m_maxString)
+                throw CError("Wire dictionary entry limit exceeded");
+        return canonical_string_dictionary(entries, {limits.m_maxGraphBytes, limits.m_maxDepth});
+    }
+};
+} // namespace wire_detail
+/// Fixed contract for an ordered string dictionary.
+class CWireStringDictionaryContract : public wire_detail::CDictionaryContract<std::string,
+    CStoredStringDictionaryCodec, wire_detail::CStringCanonical> {
+    using Base = wire_detail::CDictionaryContract<std::string, CStoredStringDictionaryCodec,
+        wire_detail::CStringCanonical>;
+public:
+    using Base::Base;
+};
+namespace wire_detail {
 /** Authoritative snapshot and fixed match-or-synchronize decision tree.
  * A matched reply, or confirmation after transfer, unlocks dependent sends.
  * Invalid messages do not advance state. Only one exchange per instance.
  */
-class CWireStringDictionaryAuthority {
+template <class Contract>
+class CDictionaryAuthority {
     enum class State { INITIAL, WAIT_REPLY, WAIT_CONFIRMATION, READY };
-    const CWireStringDictionaryContract m_contract;
-    const memory::Vector<std::string> m_mapping;
+    const Contract m_contract;
+    const typename Contract::Mapping m_mapping;
     const CWireDictionaryToken m_token;
     State m_state = State::INITIAL;
 
 public:
-    CWireStringDictionaryAuthority(CWireStringDictionaryContract contract,
-                                   memory::Vector<std::string> mapping)
+    CDictionaryAuthority(Contract contract,
+                                   typename Contract::Mapping mapping)
         : m_contract(std::move(contract)), m_mapping(std::move(mapping)),
           m_token(m_contract.evidence(m_mapping)) {}
-    CWireStringDictionaryAuthority(const CWireStringDictionaryAuthority&) = delete;
-    CWireStringDictionaryAuthority& operator=(const CWireStringDictionaryAuthority&) = delete;
+    CDictionaryAuthority(const CDictionaryAuthority&) = delete;
+    CDictionaryAuthority& operator=(const CDictionaryAuthority&) = delete;
     CWireDictionaryToken offer() {
         if (m_state != State::INITIAL)
             throw CError("Wire dictionary offer out of order");
@@ -135,7 +154,7 @@ public:
     }
     bool ready() const noexcept { return m_state == State::READY; }
     /// The authority must not encode dependent indices before peer agreement.
-    const memory::Vector<std::string>& mapping() const {
+    const typename Contract::Mapping& mapping() const {
         if (!ready())
             throw CError("Wire dictionary agreement not established");
         return m_mapping;
@@ -145,22 +164,23 @@ public:
  * A hash alone never provides a mapping. Failed synchronization leaves the
  * receiver waiting; the transport may reject the exchange or retry explicitly.
  */
-class CWireStringDictionaryReceiver {
+template <class Contract>
+class CDictionaryReceiver {
     enum class State { INITIAL, WAIT_TRANSFER, READY };
-    const CWireStringDictionaryContract m_contract;
-    std::optional<memory::Vector<std::string>> m_mapping;
+    const Contract m_contract;
+    std::optional<typename Contract::Mapping> m_mapping;
     std::optional<CWireDictionaryToken> m_token;
     State m_state = State::INITIAL;
 
 public:
-    explicit CWireStringDictionaryReceiver(CWireStringDictionaryContract contract,
-        std::optional<memory::Vector<std::string>> candidate = std::nullopt)
+    explicit CDictionaryReceiver(Contract contract,
+        std::optional<typename Contract::Mapping> candidate = std::nullopt)
         : m_contract(std::move(contract)), m_mapping(std::move(candidate)) {
         if (m_mapping)
             (void)m_contract.evidence(*m_mapping);
     }
-    CWireStringDictionaryReceiver(const CWireStringDictionaryReceiver&) = delete;
-    CWireStringDictionaryReceiver& operator=(const CWireStringDictionaryReceiver&) = delete;
+    CDictionaryReceiver(const CDictionaryReceiver&) = delete;
+    CDictionaryReceiver& operator=(const CDictionaryReceiver&) = delete;
     CWireDictionaryReply answer(const CWireDictionaryToken& offer) {
         if (m_state != State::INITIAL)
             throw CError("Wire dictionary offer out of order");
@@ -185,19 +205,30 @@ public:
         return confirmation;
     }
     bool ready() const noexcept { return m_state == State::READY; }
-    const memory::Vector<std::string>& mapping() const {
+    const typename Contract::Mapping& mapping() const {
         if (!ready())
             throw CError("Wire dictionary agreement not established");
         return *m_mapping;
     }
 };
+} // namespace wire_detail
+/// Authoritative ordered string dictionary exchange.
+class CWireStringDictionaryAuthority : public wire_detail::CDictionaryAuthority<CWireStringDictionaryContract> {
+public:
+    using wire_detail::CDictionaryAuthority<CWireStringDictionaryContract>::CDictionaryAuthority;
+};
+/// Receiver of an ordered string dictionary exchange.
+class CWireStringDictionaryReceiver : public wire_detail::CDictionaryReceiver<CWireStringDictionaryContract> {
+public:
+    using wire_detail::CDictionaryReceiver<CWireStringDictionaryContract>::CDictionaryReceiver;
+};
 namespace wire_detail {
-template <class Endpoint>
-CExternalStringDictionaryProvider provider(std::shared_ptr<const Endpoint> endpoint_ptr) {
+template <class Entry, class Endpoint>
+std::function<std::optional<memory::Vector<Entry>>(const CContext&)> provider(std::shared_ptr<const Endpoint> endpoint_ptr) {
     if (!endpoint_ptr)
         throw CError("missing Wire dictionary endpoint");
     return [endpoint_ptr = std::move(endpoint_ptr)](const CContext&)
-               -> std::optional<memory::Vector<std::string>> {
+               -> std::optional<memory::Vector<Entry>> {
         if (!endpoint_ptr->ready())
             return std::nullopt;
         return endpoint_ptr->mapping();
@@ -211,11 +242,11 @@ CExternalStringDictionaryProvider provider(std::shared_ptr<const Endpoint> endpo
 /// digest as usual, independently of the negotiation evidence.
 inline CExternalStringDictionaryProvider negotiated_string_dictionary_provider(
     std::shared_ptr<const CWireStringDictionaryAuthority> endpoint_ptr) {
-    return wire_detail::provider(std::move(endpoint_ptr));
+    return wire_detail::provider<std::string>(std::move(endpoint_ptr));
 }
 /// Receiver-side equivalent of the authoritative external dictionary provider.
 inline CExternalStringDictionaryProvider negotiated_string_dictionary_provider(
     std::shared_ptr<const CWireStringDictionaryReceiver> endpoint_ptr) {
-    return wire_detail::provider(std::move(endpoint_ptr));
+    return wire_detail::provider<std::string>(std::move(endpoint_ptr));
 }
 } // namespace lo6rs::serialization
