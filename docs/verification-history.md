@@ -3722,3 +3722,14 @@ three bootstrap formats, immutable plans, invalid parameters, dependency
 families, representation mismatch and recovery after failed compilation.
 Public naming and committed API snapshot checks passed; fresh pinned format
 and Doxygen, GCC/MSVC and external full matrix remain outstanding.
+
+### Reflected Text and Binary structural policy selection (2026-12-08)
+
+Test-first missing-definition compile failed as expected (after a timed-out
+CMake regeneration). Strict Clang 17 Debug physical-profile suite rebuilt with
+its independent header probe, passed (0.06 s). Tests compare reflected Text
+syntax and Binary external layout bytes to direct configurations, reconstruct
+cyclic graphs, bootstrap both through Text/Binary/static Wire, verify binding
+order independence and plan immutability, reject invalid syntax, schema policy,
+section inventory, magic, sectioned revision, duplicate version records and
+version mismatches. No claims of historical compatibility or external CI.

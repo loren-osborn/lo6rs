@@ -675,3 +675,11 @@ local definitions. They delegate to the established codecs; preparation does
 not alter a previously compiled plan or bootstrap format. This closes a
 configuration gap, not the outstanding document-level bit transport or full
 schema-policy configuration requirements.
+
+Structural Text syntax and Binary layout choices are also selectable via typed
+profile-local definitions (`text.syntax`, `binary.layout`). Binary layout
+application precedes all individual component bindings; profile order is not
+an implicit execution order. Retain the base's other choices and validate the
+final combined plan. External versions identify expected host layout knowledge,
+not definitions. The legacy declaration schema and format defaults remain
+unchanged; this is not a full reflected replacement for all host policies.

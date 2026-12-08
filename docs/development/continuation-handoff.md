@@ -867,3 +867,19 @@ uses Base64 inside configurable indentation. Invalid parameters, dependency
 families and incompatible raw Text payloads are rejected. See verification
 history. Remaining policy coverage, mixed bit/byte reflected operations and
 read-time knowledge remain outstanding.
+
+### Reflected structural layout policies
+
+Starting at `5978e3c`, `CPhysicalTextSyntaxDefinition` selects the existing
+bounded native Text syntax with `text.syntax`; `CPhysicalBinaryLayoutDefinition`
+selects magic, ordered built-in sections, string representation/offsets,
+reference encoding, schema supply, framing, evolution and explicit external
+class versions with `binary.layout`. `CPhysicalClassVersion` is a reflected
+name/version pair. Apply layout before other bindings; preserve unrelated base
+choices and validate the combined plan. Explicit sectioned layout requires
+revision > 1. Both are ordinary data and copied into the prepared plan; no
+legacy record/default changes. External versions are not historical schemas.
+Remaining: additional component/policy coverage (including Text envelopes),
+prepared mixed bit/byte reflected operations, read-time knowledge, explicit
+nested plan binding, storage adapters, negotiated Wire configuration, historical
+assets and ALife. See verification history for qualified scope.

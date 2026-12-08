@@ -2258,3 +2258,34 @@ validate values and parameters, and the registry validates dependency families
 and representation compatibility before document I/O. Changing a declaration
 only affects subsequently prepared plans. Text, Binary and static Wire can
 bootstrap these definitions as ordinary data; none switches its active plan.
+
+### Reflected structural layout policies
+
+A local `CPhysicalTextSyntaxDefinition` binds through `text.syntax` on the
+Text base. Its Boolean parameters select swapped brace/bracket roles, colon
+assignment and comma separators; indentation is independently specified as
+0–32 spaces/tabs. The existing native Text grammar remains the default and
+validates the supported token vocabulary. The binding is rejected for Wire
+or Binary. Customized grammar is not qualified for opaque Text recovery.
+
+`CPhysicalBinaryLayoutDefinition` binds through `binary.layout` on a Binary
+base. It supplies a complete set of structural choices for the following
+fields: magic (empty for bare documents, otherwise four bytes), ordered
+built-in section inventory, default string representation, string-table
+offset width, object reference encoding, class schema source, property
+framing, schema evolution policy and explicit class-version name/value map.
+`CPhysicalClassVersion` records use the serialized class name, not a C++ RTTI
+name. Exact positional external and versioned-external schemas remain
+host-supplied knowledge; a class version does not supply historical properties.
+
+The layout is applied **before** all individual codec and section bindings,
+regardless of declaration order. The selected base retains components and
+policy fields not covered by the layout. Individual component overrides still
+apply, and a separately bound per-class digest may require a class-evidence
+section as before. Incompatible retained components or digest prerequisites
+are rejected rather than silently cleared. Explicit sectioned layouts require
+revision > 1; the chosen revision and complete plan must be agreed externally.
+The existing Binary compiler checks the final combined configuration, including
+schema/section/framing constraints; it does not infer native definitions or
+select a new plan from the file's header. No change to existing profile
+record schemas or their default bytes is needed.

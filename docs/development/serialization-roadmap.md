@@ -262,3 +262,9 @@ See [verification history](../verification-history.md) for tested scope and
   independently selected Unicode string length units, indented field and
   framed string definitions. Existing typed dependency compiler and bootstrap
   round trips reused; old declaration schemas and defaults unchanged.
+
+- [x] Reflected Text token grammar/indentation and Binary structural policy
+  selection, including explicit external class-version maps, section inventory,
+  magic, reference encoding and schema/field/evolution policy. The existing
+  compiler validates the final combined plan. Host callbacks and new document
+  grammar capabilities remain separate.

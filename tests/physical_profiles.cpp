@@ -1154,6 +1154,117 @@ void reflected_dynamic_vocabulary_digest() {
     rejects([&] { registry.compile(profile); });
     check_graph(prepared, bytes);
 }
+void reflected_structural_policies() {
+    CPhysicalComponentRegistry registry;
+    CParameterizedPhysicalProfile declaration;
+    auto syntax_ptr = std::make_shared<CPhysicalTextSyntaxDefinition>();
+    syntax_ptr->m_id = "example.syntax";
+    syntax_ptr->m_bSwapEnclosures = true;
+    syntax_ptr->m_bColonAssignment = true;
+    syntax_ptr->m_bCommaSeparator = true;
+    syntax_ptr->m_indentation = "\t";
+    declaration.m_definitions = {syntax_ptr};
+    declaration.m_profile.m_bindings = {{"text.syntax", syntax_ptr->m_id}};
+    CPhysicalFixture a, b;
+    a.m_pNext = &b;
+    b.m_pNext = &a;
+    auto direct_text = CStreamConfiguration::native(StreamGrammar::TEXT);
+    direct_text.m_textSyntax = CTextSyntax{'[', ']', '{', '}', ':', ',', "\t"};
+    const auto text = registry.compile(declaration);
+    const auto text_bytes = graph_bytes(text, a);
+    check(text_bytes == graph_bytes(CCompiledDocumentFormat({direct_text}), a),
+          "reflected Text syntax differs from direct configuration");
+    check_graph(text, text_bytes);
+    syntax_ptr->m_indentation = "x";
+    rejects([&] { registry.compile(declaration); });
+    syntax_ptr->m_indentation = "  ";
+    check(graph_bytes(registry.compile(declaration), a) != text_bytes,
+          "editing Text syntax did not affect next plan");
+    check(graph_bytes(text, a) == text_bytes, "editing syntax affected prepared plan");
+    declaration.m_profile.m_base = "lo6rs.wire.v1";
+    rejects([&] { registry.compile(declaration); });
+    declaration.m_profile.m_base = "lo6rs.text.v1";
+    const auto edited_text = graph_bytes(registry.compile(declaration), a);
+    for (const auto* bootstrap_ptr :
+         {&default_stream_text(), &default_stream_binary(), &default_stream_wire()}) {
+        std::istringstream in(graph_bytes(*bootstrap_ptr, declaration));
+        auto graph = bootstrap_ptr->readGraphStrict(in);
+        const auto& restored = dynamic_cast<const CParameterizedPhysicalProfile&>(graph.root());
+        check(graph_bytes(registry.compile(restored), a) == edited_text,
+              "Text syntax bootstrap changed bytes");
+    }
+    auto layout_ptr = std::make_shared<CPhysicalBinaryLayoutDefinition>();
+    layout_ptr->m_id = "example.layout";
+    layout_ptr->m_magic = "TEST";
+    layout_ptr->m_sections = {BinarySection::OBJECTS};
+    layout_ptr->m_strings = StringRepresentation::TERMINATED;
+    layout_ptr->m_schemas = BinarySchemaSource::EXTERNAL;
+    layout_ptr->m_evolution = BinarySchemaEvolution::EXACT;
+    layout_ptr->m_framing = BinaryFieldFraming::POSITIONAL;
+    layout_ptr->m_references = BinaryReferenceEncoding::LEGACY_STRING;
+    declaration.m_definitions = {layout_ptr};
+    declaration.m_profile.m_base = "lo6rs.binary.v1";
+    declaration.m_profile.m_binaryRevision = 2;
+    declaration.m_profile.m_bindings = {{"integer", "lo6rs.integer.zigzag.v1"},
+                                        {"binary.layout", layout_ptr->m_id}};
+    auto direct_binary = CBinaryConfiguration::packed();
+    direct_binary.m_magic = "TEST";
+    direct_binary.m_revision = 2;
+    direct_binary.m_strings = StringRepresentation::TERMINATED;
+    // The selected base retains its original index/count widths unless overridden.
+    direct_binary.m_indices = BinaryIndexEncoding::VARUINT;
+    direct_binary.m_collectionCounts = BinaryIndexEncoding::VARUINT;
+    auto values = binary_detail::value_configuration(direct_binary);
+    values.m_roles.fill(nullptr);
+    values.m_pIntegers = zigzag_integer();
+    direct_binary.m_valueComponents = values;
+    const auto binary = registry.compile(declaration);
+    const auto bytes = graph_bytes(binary, a);
+    check(bytes == graph_bytes(CCompiledDocumentFormat({direct_binary}), a),
+          "reflected Binary layout differs from direct configuration");
+    check_graph(binary, bytes);
+    std::reverse(declaration.m_profile.m_bindings.begin(), declaration.m_profile.m_bindings.end());
+    check(graph_bytes(registry.compile(declaration), a) == bytes,
+          "layout binding depends on declaration order");
+    for (const auto* bootstrap_ptr :
+         {&default_stream_text(), &default_stream_binary(), &default_stream_wire()}) {
+        std::istringstream in(graph_bytes(*bootstrap_ptr, declaration));
+        auto graph = bootstrap_ptr->readGraphStrict(in);
+        const auto& restored = dynamic_cast<const CParameterizedPhysicalProfile&>(graph.root());
+        check(graph_bytes(registry.compile(restored), a) == bytes,
+              "Binary layout bootstrap changed bytes");
+    }
+    layout_ptr->m_evolution = BinarySchemaEvolution::COMPATIBLE;
+    rejects([&] { registry.compile(declaration); });
+    layout_ptr->m_evolution = BinarySchemaEvolution::EXACT;
+    layout_ptr->m_sections.push_back(BinarySection::OBJECTS);
+    rejects([&] { registry.compile(declaration); });
+    layout_ptr->m_sections.pop_back();
+    layout_ptr->m_magic = "bad";
+    rejects([&] { registry.compile(declaration); });
+    layout_ptr->m_magic = "TEST";
+    declaration.m_profile.m_binaryRevision = 1;
+    rejects([&] { registry.compile(declaration); });
+    declaration.m_profile.m_binaryRevision = 2;
+    layout_ptr->m_schemas = BinarySchemaSource::VERSIONED_EXTERNAL;
+    rejects([&] { registry.compile(declaration); });
+    layout_ptr->m_classVersions = {{"CPhysicalFixture", 7}};
+    const auto versioned = registry.compile(declaration);
+    const auto versioned_bytes = graph_bytes(versioned, a);
+    check(versioned_bytes != bytes, "versioned policy did not change encoding");
+    check_graph(versioned, versioned_bytes);
+    layout_ptr->m_classVersions.push_back({"CPhysicalFixture", 8});
+    rejects([&] { registry.compile(declaration); });
+    layout_ptr->m_classVersions.pop_back();
+    layout_ptr->m_classVersions.front().m_version = 8;
+    std::istringstream wrong(versioned_bytes);
+    rejects([&] { registry.compile(declaration).readGraphStrict(wrong); });
+    check_graph(versioned, versioned_bytes);
+    check(graph_bytes(binary, a) == bytes, "layout edit affected original plan");
+    declaration.m_profile.m_base = "lo6rs.text.v1";
+    rejects([&] { registry.compile(declaration); });
+}
+
 void invalid() {
     CPhysicalComponentRegistry registry;
     rejects([&] {
@@ -1230,6 +1341,7 @@ int main() try {
     reflected_string_profiles();
     reflected_collection_profiles();
     reflected_unicode_and_framing_profiles();
+    reflected_structural_policies();
     reflected_dictionary_encodings();
     reflected_external_dictionaries();
     reflected_class_dictionary_encoding();

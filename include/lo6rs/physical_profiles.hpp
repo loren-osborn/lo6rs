@@ -168,6 +168,60 @@ struct CPhysicalFramedStringDefinition final : CPhysicalComponentDefinition {
     std::string m_frame;
     LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalFramedStringDefinition, CPhysicalComponentDefinition);
 };
+/// Select one of the supported native Text token vocabularies and indentation.
+struct CPhysicalTextSyntaxDefinition final : CPhysicalComponentDefinition {
+    bool m_bSwapEnclosures = false, m_bColonAssignment = false, m_bCommaSeparator = false;
+    std::string m_indentation = "    ";
+    LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalTextSyntaxDefinition, CPhysicalComponentDefinition);
+};
+/// One explicit external class version; names are serialized class identities.
+struct CPhysicalClassVersion final : CObject {
+    std::string m_name;
+    std::uint32_t m_version = 0;
+    CPhysicalClassVersion() = default;
+    CPhysicalClassVersion(std::string name, std::uint32_t version)
+        : m_name(std::move(name)), m_version(version) {}
+    LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalClassVersion, CObject);
+};
+/// Structural Binary choices applied before individual component bindings.
+struct CPhysicalBinaryLayoutDefinition final : CPhysicalComponentDefinition {
+    std::string m_magic = "LO6B";
+    std::vector<BinarySection> m_sections{BinarySection::STRINGS, BinarySection::CLASSES,
+                                         BinarySection::OBJECTS};
+    StringRepresentation m_strings = StringRepresentation::DICTIONARY;
+    BinaryOffsetEncoding m_stringOffsets = BinaryOffsetEncoding::FIXED32;
+    BinaryReferenceEncoding m_references = BinaryReferenceEncoding::NUMERIC;
+    BinarySchemaSource m_schemas = BinarySchemaSource::EMBEDDED;
+    BinaryFieldFraming m_framing = BinaryFieldFraming::LENGTH_PREFIXED;
+    BinarySchemaEvolution m_evolution = BinarySchemaEvolution::COMPATIBLE;
+    std::vector<CPhysicalClassVersion> m_classVersions;
+    LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalBinaryLayoutDefinition, CPhysicalComponentDefinition);
+};
+/// Immutable prepared structural choices, independent of component bindings.
+struct CBinaryLayoutPolicy {
+    std::string m_magic;
+    memory::Vector<BinarySection> m_sections;
+    StringRepresentation m_strings;
+    BinaryOffsetEncoding m_stringOffsets;
+    BinaryReferenceEncoding m_references;
+    BinarySchemaSource m_schemas;
+    BinaryFieldFraming m_framing;
+    BinarySchemaEvolution m_evolution;
+    memory::Map<std::string, std::uint32_t> m_classVersions;
+
+    /// Apply only these choices; existing component and digest bindings are retained.
+    void apply(CBinaryConfiguration& config) const {
+        config.m_magic = m_magic;
+        config.m_sections = m_sections;
+        config.m_strings = m_strings;
+        config.m_stringOffsets = m_stringOffsets;
+        config.m_references = m_references;
+        config.m_schemas = m_schemas;
+        config.m_framing = m_framing;
+        config.m_evolution = m_evolution;
+        config.m_classVersions = m_classVersions;
+    }
+};
 /// Indexed resource section using a trusted mapping provider and a digest component.
 struct CPhysicalIndexedResourceDefinition final : CPhysicalComponentDefinition {
     std::string m_name, m_catalog, m_digest, m_source;
@@ -482,6 +536,102 @@ inline const CClassInfo& CPhysicalFramedStringDefinition::staticClassInfo() {
     }();
     return *info_ptr;
 }
+inline const CClassInfo& CPhysicalTextSyntaxDefinition::staticClassInfo() {
+    static const auto info_ptr = [] {
+        auto cls_ptr = std::make_unique<CClassInfo>(
+            CName{"lo6rs::serialization::CPhysicalTextSyntaxDefinition", "Text Syntax Definition"},
+            &CPhysicalComponentDefinition::staticClassInfo());
+        cls_ptr->setFactory<CPhysicalTextSyntaxDefinition>();
+        cls_ptr->addProperty(
+            {"swapEnclosures", "Swap Enclosures"}, &CPhysicalTextSyntaxDefinition::m_bSwapEnclosures,
+            boolean_type());
+        cls_ptr->addProperty(
+            {"colonAssignment", "Colon Assignment"}, &CPhysicalTextSyntaxDefinition::m_bColonAssignment,
+            boolean_type());
+        cls_ptr->addProperty(
+            {"commaSeparator", "Comma Separator"}, &CPhysicalTextSyntaxDefinition::m_bCommaSeparator,
+            boolean_type());
+        cls_ptr->addProperty(
+            {"indentation", "Indentation"}, &CPhysicalTextSyntaxDefinition::m_indentation,
+            string_type());
+        lo6rs::detail::register_native_class(*cls_ptr, true);
+        return cls_ptr;
+    }();
+    return *info_ptr;
+}
+inline const CClassInfo& CPhysicalClassVersion::staticClassInfo() {
+    static const auto info_ptr = [] {
+        auto cls_ptr = std::make_unique<CClassInfo>(
+            CName{"lo6rs::serialization::CPhysicalClassVersion", "External Class Version"},
+            &CObject::staticClassInfo());
+        cls_ptr->setFactory<CPhysicalClassVersion>();
+        cls_ptr->addProperty(
+            {"name", "Class Name"}, &CPhysicalClassVersion::m_name,
+            string_type());
+        cls_ptr->addProperty(
+            {"version", "Version"}, &CPhysicalClassVersion::m_version,
+            integer_type<std::uint32_t>());
+        lo6rs::detail::register_native_class(*cls_ptr, true);
+        return cls_ptr;
+    }();
+    return *info_ptr;
+}
+inline const CClassInfo& CPhysicalBinaryLayoutDefinition::staticClassInfo() {
+    static const auto info_ptr = [] {
+        auto cls_ptr = std::make_unique<CClassInfo>(
+            CName{"lo6rs::serialization::CPhysicalBinaryLayoutDefinition", "Binary Layout Definition"},
+            &CPhysicalComponentDefinition::staticClassInfo());
+        cls_ptr->setFactory<CPhysicalBinaryLayoutDefinition>();
+        cls_ptr->addProperty(
+            {"magic", "Magic"}, &CPhysicalBinaryLayoutDefinition::m_magic,
+            string_type());
+        cls_ptr->addProperty(
+            {"sections", "Sections"}, &CPhysicalBinaryLayoutDefinition::m_sections,
+            sequence_type(enum_type<BinarySection>(
+                {{BinarySection::STRINGS, {"strings", "Strings"}},
+                 {BinarySection::CLASSES, {"classes", "Classes"}},
+                 {BinarySection::OBJECTS, {"objects", "Objects"}}})));
+        cls_ptr->addProperty(
+            {"strings", "String Representation"}, &CPhysicalBinaryLayoutDefinition::m_strings,
+            enum_type<StringRepresentation>(
+                {{StringRepresentation::LENGTH32, {"length32", "Length 32"}},
+                 {StringRepresentation::LENGTH_VARUINT, {"lengthVaruint", "Variable Length"}},
+                 {StringRepresentation::TERMINATED, {"terminated", "Terminated"}},
+                 {StringRepresentation::DICTIONARY, {"dictionary", "Dictionary"}}}));
+        cls_ptr->addProperty(
+            {"stringOffsets", "String Offsets"}, &CPhysicalBinaryLayoutDefinition::m_stringOffsets,
+            enum_type<BinaryOffsetEncoding>(
+                {{BinaryOffsetEncoding::FIXED32, {"fixed32", "Fixed 32"}},
+                 {BinaryOffsetEncoding::FIXED64, {"fixed64", "Fixed 64"}}}));
+        cls_ptr->addProperty(
+            {"references", "Reference Encoding"}, &CPhysicalBinaryLayoutDefinition::m_references,
+            enum_type<BinaryReferenceEncoding>(
+                {{BinaryReferenceEncoding::LEGACY_STRING, {"legacyString", "Legacy String"}},
+                 {BinaryReferenceEncoding::NUMERIC, {"numeric", "Numeric"}}}));
+        cls_ptr->addProperty(
+            {"schemas", "Schema Source"}, &CPhysicalBinaryLayoutDefinition::m_schemas,
+            enum_type<BinarySchemaSource>(
+                {{BinarySchemaSource::EXTERNAL, {"external", "External"}},
+                 {BinarySchemaSource::VERSIONED_EXTERNAL, {"versionedExternal", "Versioned External"}},
+                 {BinarySchemaSource::EMBEDDED, {"embedded", "Embedded"}}}));
+        cls_ptr->addProperty(
+            {"framing", "Field Framing"}, &CPhysicalBinaryLayoutDefinition::m_framing,
+            enum_type<BinaryFieldFraming>(
+                {{BinaryFieldFraming::POSITIONAL, {"positional", "Positional"}},
+                 {BinaryFieldFraming::LENGTH_PREFIXED, {"lengthPrefixed", "Length Prefixed"}}}));
+        cls_ptr->addProperty(
+            {"evolution", "Schema Evolution"}, &CPhysicalBinaryLayoutDefinition::m_evolution,
+            enum_type<BinarySchemaEvolution>(
+                {{BinarySchemaEvolution::EXACT, {"exact", "Exact"}},
+                 {BinarySchemaEvolution::COMPATIBLE, {"compatible", "Compatible"}}}));
+        cls_ptr->addProperty(
+            {"classVersions", "External Class Versions"}, &CPhysicalBinaryLayoutDefinition::m_classVersions,
+            sequence_type(object_type<CPhysicalClassVersion>()));
+        lo6rs::detail::register_native_class(*cls_ptr, true);
+        return cls_ptr;
+    }();
+    return *info_ptr;
+}
 inline const CClassInfo& CParameterizedPhysicalProfile::staticClassInfo() {
     (void)CPhysicalProfile::staticClassInfo();
     (void)CPhysicalFixedIntegerDefinition::staticClassInfo();
@@ -501,6 +651,9 @@ inline const CClassInfo& CParameterizedPhysicalProfile::staticClassInfo() {
     (void)CPhysicalUnicodeStringDefinition::staticClassInfo();
     (void)CPhysicalIndentedFieldDefinition::staticClassInfo();
     (void)CPhysicalFramedStringDefinition::staticClassInfo();
+    (void)CPhysicalTextSyntaxDefinition::staticClassInfo();
+    (void)CPhysicalClassVersion::staticClassInfo();
+    (void)CPhysicalBinaryLayoutDefinition::staticClassInfo();
     static const auto info_ptr = [] {
         auto cls_ptr = std::make_unique<CClassInfo>(
             CName{"lo6rs::serialization::CParameterizedPhysicalProfile",
@@ -533,7 +686,8 @@ class CPhysicalComponentRegistry {
         std::shared_ptr<const CStreamSectionComponent>, std::shared_ptr<const CStreamDigest>,
         std::shared_ptr<const CExternalStringDictionaryProvider>,
         std::shared_ptr<const CExternalClassDictionaryProvider>,
-        std::shared_ptr<const ResourceMappingProvider>>;
+        std::shared_ptr<const ResourceMappingProvider>, std::shared_ptr<const CTextSyntax>,
+        std::shared_ptr<const CBinaryLayoutPolicy>>;
     memory::Map<std::string, Component> m_components;
 
 public:
@@ -544,13 +698,17 @@ public:
         friend class CPhysicalComponentRegistry;
         const CPhysicalComponentRegistry& m_registry;
         const std::vector<std::string>& m_ids;
+        const CContext& m_limits;
         CDefinitionDependencies(const CPhysicalComponentRegistry& registry,
-                                const std::vector<std::string>& ids)
-            : m_registry(registry), m_ids(ids) {}
+                                const std::vector<std::string>& ids, const CContext& limits)
+            : m_registry(registry), m_ids(ids), m_limits(limits) {}
 
     public:
         CDefinitionDependencies(const CDefinitionDependencies&) = delete;
         CDefinitionDependencies& operator=(const CDefinitionDependencies&) = delete;
+        /// Preparation limits for parameters not expressed as dependencies.
+        std::size_t maxString() const noexcept { return m_limits.m_maxString; }
+        std::size_t maxCollection() const noexcept { return m_limits.m_maxCollection; }
         /// Resolve an explicitly declared dependency in the required family.
         template <class Interface> std::shared_ptr<const Interface> get(std::string_view id) const {
             if (std::find(m_ids.begin(), m_ids.end(), id) == m_ids.end())
@@ -639,6 +797,8 @@ private:
             config.m_pCollections = resolve<CStreamCollectionCodec>(binding.m_component);
         else if (binding.m_slot == "graph")
             config.m_pGraphEnvelope = resolve<CStreamGraphEnvelopeCodec>(binding.m_component);
+        else if (binding.m_slot == "text.syntax")
+            config.m_textSyntax = *resolve<CTextSyntax>(binding.m_component);
         else
             throw CError("unsupported stream binding: " + binding.m_slot);
     }
@@ -878,6 +1038,45 @@ public:
             [](const CPhysicalFramedStringDefinition& definition, const CDefinitionDependencies& available) {
                 return framed_string(available.get<CStreamFieldCodec>(definition.m_frame));
             });
+        addDefinitionFactory<CPhysicalTextSyntaxDefinition, CTextSyntax>(
+            [](const CPhysicalTextSyntaxDefinition&) { return std::vector<std::string>{}; },
+            [](const CPhysicalTextSyntaxDefinition& definition,
+               const CDefinitionDependencies& available) {
+                if (definition.m_indentation.size() > available.maxString())
+                    throw CError("physical Text indentation limit exceeded");
+                auto syntax_ptr = std::make_shared<CTextSyntax>();
+                if (definition.m_bSwapEnclosures) {
+                    std::swap(syntax_ptr->m_objectOpen, syntax_ptr->m_collectionOpen);
+                    std::swap(syntax_ptr->m_objectClose, syntax_ptr->m_collectionClose);
+                }
+                syntax_ptr->m_assignment = definition.m_bColonAssignment ? ':' : '=';
+                syntax_ptr->m_separator = definition.m_bCommaSeparator ? ',' : ';';
+                syntax_ptr->m_indentation = definition.m_indentation;
+                syntax_ptr->validate();
+                return syntax_ptr;
+            });
+        addDefinitionFactory<CPhysicalBinaryLayoutDefinition, CBinaryLayoutPolicy>(
+            [](const CPhysicalBinaryLayoutDefinition&) { return std::vector<std::string>{}; },
+            [](const CPhysicalBinaryLayoutDefinition& definition,
+               const CDefinitionDependencies& available) {
+                if (definition.m_magic.size() > available.maxString() ||
+                    definition.m_sections.size() > 3 ||
+                    definition.m_sections.size() > available.maxCollection() ||
+                    definition.m_classVersions.size() > available.maxCollection())
+                    throw CError("physical Binary layout limit exceeded");
+                auto layout_ptr = std::make_shared<CBinaryLayoutPolicy>(CBinaryLayoutPolicy{
+                    definition.m_magic,
+                    {definition.m_sections.begin(), definition.m_sections.end()},
+                    definition.m_strings, definition.m_stringOffsets, definition.m_references,
+                    definition.m_schemas, definition.m_framing, definition.m_evolution, {}});
+                for (const auto& entry : definition.m_classVersions) {
+                    checkRecord(entry);
+                    if (entry.m_name.empty() || entry.m_name.size() > available.maxString() ||
+                        !layout_ptr->m_classVersions.emplace(entry.m_name, entry.m_version).second)
+                        throw CError("invalid or duplicate physical class version name");
+                }
+                return layout_ptr;
+            });
         addDefinitionFactory<CPhysicalIndexedResourceDefinition, CStreamSectionComponent>(
             [](const CPhysicalIndexedResourceDefinition& definition) {
                 return std::vector<std::string>{definition.m_digest, definition.m_source};
@@ -946,6 +1145,19 @@ public:
         check_string(profile.m_base);
         auto config = base(profile.m_base);
         auto* binary_ptr = std::get_if<CBinaryConfiguration>(&config.m_profile);
+        memory::UnorderedSet<std::string> seen;
+        for (const auto& binding : profile.m_bindings) {
+            checkRecord(binding);
+            check_string(binding.m_slot);
+            check_string(binding.m_component);
+            if (!seen.insert(binding.m_slot).second)
+                throw CError("duplicate physical profile binding: " + binding.m_slot);
+            if (binding.m_slot == "binary.layout") {
+                if (!binary_ptr)
+                    throw CError("Binary layout requires a Binary base");
+                resolve<CBinaryLayoutPolicy>(binding.m_component)->apply(*binary_ptr);
+            }
+        }
         if (profile.m_binaryRevision || !profile.m_extraSections.empty() ||
             !profile.m_sectionOrder.empty()) {
             if (!binary_ptr || binary_ptr->m_magic.empty())
@@ -961,13 +1173,12 @@ public:
                 binary_ptr->m_sectionOrder.push_back(name);
             }
         }
-        memory::UnorderedSet<std::string> seen;
+        if (binary_ptr && seen.contains("binary.layout") && !binary_ptr->m_magic.empty() &&
+            binary_ptr->m_revision <= 1)
+            throw CError("explicit Binary layout requires a distinct sectioned revision");
         for (const auto& binding : profile.m_bindings) {
-            checkRecord(binding);
-            check_string(binding.m_slot);
-            check_string(binding.m_component);
-            if (!seen.insert(binding.m_slot).second)
-                throw CError("duplicate physical profile binding: " + binding.m_slot);
+            if (binding.m_slot == "binary.layout")
+                continue;
             if (binary_ptr)
                 bindBinary(*binary_ptr, binding);
             else
@@ -1055,7 +1266,7 @@ public:
         auto local = *this;
         for (const auto i : ready) {
             const auto& node = nodes[i];
-            const CDefinitionDependencies available(local, node.m_dependencies);
+            const CDefinitionDependencies available(local, node.m_dependencies, limits);
             auto component = node.m_pFactory->m_construct(*node.m_pDefinition, available);
             local.m_components.emplace(node.m_pDefinition->m_id, std::move(component));
         }
