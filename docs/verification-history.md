@@ -3491,3 +3491,34 @@ before commit. Asset transaction framing uses the existing outer scope, but
 no new dedicated schema-installation rollback fixture was added. No existing
 format bytes/defaults intentionally changed. No actual network transport or
 historical asset fixtures exercised.
+
+## Eight-way reconciliation (2026-12-07)
+
+Starting at `99223fe`, five small implementation commits (`16e9fab`,
+`59c8963`, `57612bb`, `54daefa`, `595dbc1`). Focused tests were written
+before their new headers existed and failed compilation as expected.
+Strict Clang 17 and GCC 14.2 standalone suites passed for snapshots,
+batched sessions, physical frames and captures. Clang ASan/UBSan passed
+all four. The full Binary schema-validation and native resource-mapping
+suites passed strict standalone Clang with the normal metadata/memory
+providers. All nine Wire CTest suites (four new and five existing) passed
+in 0.82 seconds, with independent header probes and the ordinary
+warnings-as-errors Debug configuration, optional SDKs disabled. Public
+type-name policy and both committed API-reference checks passed.
+
+The 511-entry fixture converges in three refinement rounds, with two
+complete value updates and three surplus-key removal intervals. Tests
+cover unsigned-byte order, empty keys and dictionaries, missing pivots,
+invalid ranges, phase/sequence/arity errors, bounds,
+corrupt patch rejection, exact frame consumption, every truncated frame
+and capture prefix, divergent/incomplete replay, real cyclic graph
+reconstruction and native resource slot interpretation. The initial
+snapshot fixture accidentally changed an entry inside the comparison range
+and another non-pivot; corrected before commit. The first standalone
+capture link omitted the allocator provider, then passed with the normal
+providers. No network latency measurement or external CI run; no native
+catalog installation, class adapter, automatic fallback or mixed-strategy
+session integration. Pinned formatting and fresh Doxygen outstanding.
+The subsequent CMake build of both full Binary integration suites also
+completed, including the new adapter header probe; CTest passed 2/2 in
+0.05 seconds. Eleven selected CTest suites passed across the two runs.

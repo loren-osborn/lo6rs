@@ -450,12 +450,37 @@ identity. CRC32 remains provisional; use pluggable stronger digests where
 appropriate. A capture of a matched range requires the corresponding initial
 knowledge at replay unless the capture separately supplies it.
 
-The eight-way strategy is the owner-selected design direction, not implemented
-at this checkpoint. Exact message layout, small-range cutoff, batching limits,
-stronger digest choice, fallback selection and integration with resource/class
-semantics remain implementation decisions to test. Arbitrary sequences without
-stable keys are a distinct problem and are not required by the normal sorted
-catalog design.
+The initial eight-way strategy is now implemented in
+`stream/wire_reconciliation*.hpp`. The snapshot sorts unique unsigned-byte
+keys and caches value digests. Range fingerprints use counted keys and value
+digests, and the final evidence separately hashes the actual canonical keys
+and values, not merely the cached digests. The scope and algorithm are agreed
+by the host. The default fanout is eight (configurable from 2 through 64);
+small ranges send all remaining keys as pivots. Each refinement round includes
+all currently unresolved nonempty authoritative ranges. Mismatching empty
+ranges become removal intervals; missing or changed pivots become complete
+value updates. The final patch is staged on a copy of the candidate and
+verified against the original whole-snapshot offer. Confirmation gates the
+authority's dependent operations. The message and capture codecs are
+versioned LWR1 and LRC1; see [stream formats](stream-formats.md).
+
+Canonical string and live-name resource mapping providers now connect these
+endpoints to actual Binary document operations. Native catalog indices,
+residency and tombstones remain local. The new strategy is explicitly selected;
+existing full-transfer endpoints, arbitrary historical index mappings and
+static defaults are unchanged. The host may start a fresh full-transfer exchange
+if refinement is unsuitable or exceeds a ceiling; no implicit strategy switch
+or adaptive fallback is implemented. Currently an oversized refinement batch
+or patch is rejected rather than fragmented; the round and query ceilings
+bound total comparisons, and the snapshot/frame ceilings bound byte extents.
+The generalized class-entry adapter must handle parent references by stable
+identity and remap deterministically to the existing parent-first layout
+representation; class values and native resource payloads are not yet wired
+into this reconciliation strategy. Integration into multi-subject Wire
+sessions, adaptive latency/bandwidth policy, stronger digest selection,
+and unified graph/transcript capture remain outstanding. CRC32 is the
+provisional tested digest, not authentication or collision-proof equality.
+Arbitrary sequences without stable keys remain a distinct problem.
 
 ## Bounded implementation order
 

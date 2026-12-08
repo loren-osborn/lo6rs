@@ -173,17 +173,20 @@ historical compatibility. Update this checklist at each bounded checkpoint.
   Text beyond runtime declarations to complete native class layouts, graph and
   other modes, schema evidence and merge-friendly framing. Promote new defaults
   only deliberately; qualify unchanged legacy/historical configurations.
-- [ ] **Next:** Batched eight-way ordered dictionary reconciliation (seven
-  authoritative key/digest pivots, eight open subranges), partial value
-  transfer, surplus-key removal from the negotiated mapping, canonical wire
-  ordering/remapping, final verification, fallback and capture/replay. Preserve
-  stable native indices and ASCIIbetical traversal; do not reorder historical
-  index mappings. See the consolidated serialization design.
-- [ ] **Next:** Wire resource mapping negotiation, general decision-tree and
-  authority selection, error/timeouts and transport integration, additional
-  object modes, unified capture packaging with payload and initial knowledge
-  selection, and final specification. The ordered string/class decision tree
-  and receiver-side negotiation replay work; existing Wire defaults are static.
+- [x] Batched eight-way ordered key/value reconciliation, partial value
+  transfer, surplus-key removal, canonical ordering, final independent
+  verification, bounded physical frames and deterministic receiver replay.
+  Stable native indices and historical index mappings remain unchanged.
+- [x] Reconciled canonical string dictionaries and live resource-name mappings
+  consumed by actual Binary object reconstruction; no native catalog mutation.
+- [ ] **Next:** Class-entry reconciliation using stable parent names, deterministic
+  remapping into parent-first layouts, and native class graph acceptance.
+- [ ] **Next:** Integrate reconciliation and full transfer into ordered
+  multi-subject Wire sessions; explicit strategy and authority configuration,
+  adaptive full-transfer fallback, fragmented batches if needed, stronger
+  digest choices, error/timeouts and transport integration, additional object
+  modes, unified capture with payloads and initial knowledge, final specification.
+  Existing Wire defaults are static; neither strategy is implicitly selected.
 - [ ] Real Zax/Velocity/Ricochet asset interoperability, ALife acceptance,
   release qualification and complete external compiler/SDK CI.
 

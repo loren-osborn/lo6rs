@@ -635,3 +635,33 @@ native slots. Preserve explicitly ordered historical mappings. See the new
 section in the governing serialization design for limits, surplus keys, final
 verification, whole-transfer fallback and replay prerequisites. Documentation
 only; no new C++ implementation or test results at this checkpoint.
+
+
+### Implemented eight-way reconciliation (2026-12-07)
+
+Starting at `99223fe`, five implementation commits: `16e9fab` canonical
+snapshots and open-range pivot comparisons; `59c8963` batched state machine
+and staged verified patches; `57612bb` LWR1 framing; `54daefa` canonical
+string/resource mapping providers in real Binary operations; `595dbc1` LRC1
+capture and deterministic receiver replay. The generic algorithm operates on
+key/value bytes, cached value digests and raw-value final evidence. Eight-way
+is default; host-selected fanout 2..64. All mismatching nonempty authoritative
+ranges are batched in one exchange; empty mismatching gaps become removal
+intervals. Final raw-value verification and confirmation gate agreement.
+The 511-entry sparse-difference fixture uses three rounds, two complete
+value updates, three removal intervals. No network timing benchmark.
+Existing full replacement stays independently available; on budget failure
+or dense differences the host can choose a fresh exchange, not a silent
+strategy change. Oversized batches/patches currently fail instead of splitting.
+LRC1 replay requires the initial matched candidate; no unified graph capture.
+The string and live resource-name providers use lexical wire ordering and
+leave native slots unchanged, with actual cyclic graph and native resource
+reference acceptance. Historical index mappings untouched.
+
+Next: implement named-parent class-entry reconciliation adapter and deterministic
+parent-first reconstruction (existing Binary class layout has parent-before-child
+constraint; preserve canonical name traversal and native indices). Integrate
+partial and full-transfer endpoints into shared multi-subject sessions and
+capture, explicit strategy selection/fallback, then finish the native Text
+format, mixed bit/byte transport, integrated default qualification and actual
+asset acceptance. No new code generation/JIT or implicit default change.

@@ -1920,3 +1920,69 @@ knowledge is available. The transcript and graphs are separately stored;
 this is not yet a unified capture container, live transport, final Wire
 specification or default-format change. Network I/O errors can partially
 publish a frame and require host recovery.
+
+
+### Batched lexical reconciliation prototype
+
+`CReconciliationSnapshot`
+(`lo6rs/stream/wire_reconciliation.hpp`). It represents unique keys and arbitrary
+value bytes in unsigned-byte lexical order, independent of native slot order.
+Canonical evidence uses u64 big-endian counts and length-prefixed byte fields.
+Domain strings are `lo6rs.reconciliation.value.v1`,
+`lo6rs.reconciliation.range.v1` and `lo6rs.reconciliation.snapshot.v1`.
+The value domain contains one counted value; range domain contains the entry
+count and counted key/value-digest pairs; snapshot domain contains the entry
+count and counted key/raw-value pairs. The domain itself is counted. The
+snapshot evidence deliberately does not depend only on cached value digests.
+
+`CWireReconciliationContract`, `CWireReconciliationAuthority` and
+`CWireReconciliationReceiver` select an explicit host-agreed scope, digest,
+fanout (default eight), snapshot and field byte limits, maximum entries,
+queries and rounds. Open key ranges have independently optional bounds.
+No implicit order remapping occurs in the existing full-transfer strategy.
+A matching offer needs no refinement. A mismatching offer is followed by
+numbered batches of authoritative pivot key/digest pairs and receiver
+range digests/pivot match flags. All unresolved branches are batched together;
+for small ranges the remaining keys are all pivots. Empty authoritative gaps
+that differ are removed in the final patch. The patch carries complete
+changed or missing values and disjoint open removal intervals. The receiver
+stages changes, recomputes whole-snapshot evidence and publishes only on a
+match. The authority waits for confirmation. Invalid messages do not advance
+state. A fresh full-transfer session is a host-selected fallback, not an
+implicit state-machine transition. Excessive batches are rejected, not split.
+
+`CWireReconciliationCodec` uses `LWR1` + network-order u32 body byte extent.
+The body contains a kind byte (1 batch, 2 reply, 3 patch), counted scope,
+algorithm and digest, then network-order u32 sequence. Counts and text
+lengths in this physical codec are network-order u32. A range contains lower
+then upper bound; each has a 0/1 presence byte and, if present, a counted key.
+Batch: query count; each query contains a range, pivot count, and counted
+key/digest pairs. Reply: answer count; each answer contains range-digest
+count, counted digests, and exactly one strict 0/1 flag per pivot (one fewer
+flag than digests). Patch: removal count and ranges, then update count and
+counted key/value pairs. `LWN1` supplies the offer, initial reply and final
+confirmation using the reconciliation evidence domain; the strategy is
+selected in advance. The receiver returns the original token on successful
+patch acceptance, which is wrapped as `CWireDictionaryConfirmation` for
+transmission. Wrong scope, phase, sequence, extent, pivot order, arity,
+overlapping ranges, duplicate updates, malformed flags and extra bytes are
+rejected. Transport failures are not rewound.
+
+`CWireReconciliationCaptureCodec` uses `LRC1` + network-order u32 event count,
+then chronological events, each with family byte (0 LWN1, 1 LWR1) and exactly
+one frame. Full-replacement transfer is not part of this capture strategy.
+`replay_reconciliation_receiver()` compares every generated response with
+its recorded response from a fresh explicitly supplied candidate. Matched
+ranges require the corresponding initial knowledge; only transferred values
+are contained in the patch. Incomplete or divergent replay cannot publish
+an endpoint. Payloads remain separately stored.
+
+`reconciliation_string_entries()` represents string or live resource identity
+sets as key/empty-value entries. `reconciled_string_dictionary_provider()`
+and `reconciled_resource_mapping_provider()` use the agreed canonical order,
+return unavailable before agreement, and reject nonempty values in this
+name-only adapter. Resource names must also be nonempty; zero still denotes a
+null reference in the Binary indexed mapping. Native resources are resolved
+through existing catalog lookup; no new native catalog entry is installed or
+deleted. General class value encoding and multi-subject strategy integration
+remain outstanding. No new production default or network socket transport.
