@@ -2387,3 +2387,26 @@ CObject, with `listener.receiveEvent(event)`. The reader does not broadcast
 it to objects or subscribe listeners implicitly. The handler still owns the
 compatibility decision and access to the active transaction. Event delivery
 alone never authorizes a mismatch. The evidence lifetime is unchanged.
+
+### Reflected Text schema envelope configuration
+
+`<lo6rs/text_schema_configuration.hpp>` provides the ordinary reflected
+`CTextSchemaConfiguration` record (declaration version 1). Its `revision`
+selects the already implemented envelope revisions 1--6; `layoutPolicy`,
+`declarationPolicy`, and `mismatchPolicy` select the independent reader
+policies above. Decode the record strictly with an independently selected
+bootstrap format, inspect/approve it in the host, and call `prepare()` to
+obtain a separate envelope. `prepare(handler)` attaches an optional trusted
+native callback; no executable handler, mode transition, class allowlist,
+or asset context is persisted. An approved allow-mismatch setting still
+requires successful normal payload decoding.
+
+The declaration defaults to revision 1 with exact/eager/require-match
+policies, matching the original envelope. Revisions 1--2 have no layout
+inventory; reject supplementary coverage, allow-mismatch and a layout
+handler there. On-demand declarations may be selected without layouts;
+when layouts exist, on-demand requires supplementary coverage. Unknown
+versions, invalid revisions/enum values and retained supplemental fields
+are rejected rather than ignored during preparation. The prepared object
+is unaffected by subsequent edits to the configuration. No existing
+physical-profile record, envelope revision or default format is modified.

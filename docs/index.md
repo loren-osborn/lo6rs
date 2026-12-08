@@ -110,6 +110,7 @@ Use `<lo6rs/lo6rs.hpp>` for the common core or the narrow header for the capabil
 | `metadata_contract.hpp` | Consumer schema, metadata values, mandatory provider declaration and explicit empty macro |
 | `metadata.hpp` | Opt-in read-only reflected metadata snapshot |
 | `self_reflection.hpp` | Opt-in live descriptor metaclasses and checked descriptor casts |
+| `text_schema_configuration.hpp` | Reflected data-only Text schema envelope revision and reader policy selection |
 | `schema_definitions.hpp` | Portable reflected declarations, typed schema-codec registry and transactional context installation |
 | `scripting/`, `scripting.hpp` | [Engine-neutral values, bindings, conversions and Session](scripting.md#engine-neutral-implementation-map) |
 | `duktape.hpp`, `node.hpp`, `lua.hpp` | Optional scripting engines |

@@ -255,6 +255,10 @@ if(lo6rs_testing)
   lo6rs_header_probe(lo6rs_events_tests
     "${CMAKE_CURRENT_BINARY_DIR}/reflection-header-tests/event.cpp"
     "lo6rs/event.hpp" "" "")
+  lo6rs_test(lo6rs_text_schema_configuration_tests tests/text_schema_configuration.cpp)
+  lo6rs_header_probe(lo6rs_text_schema_configuration_tests
+    "${CMAKE_CURRENT_BINARY_DIR}/reflection-header-tests/text_schema_configuration.cpp"
+    "lo6rs/text_schema_configuration.hpp" "" "")
   lo6rs_header_probe(lo6rs_self_reflection_tests
     "${CMAKE_CURRENT_BINARY_DIR}/reflection-header-tests/self_reflection.cpp"
     "lo6rs/self_reflection.hpp" "" "")

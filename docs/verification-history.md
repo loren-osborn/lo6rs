@@ -3810,3 +3810,20 @@ CObject, checks its fields and counts delivery across exact/supplementary
 reads. Existing rollback, no-op/wrong shim, bypass and repeated-class tests
 still pass. No automatic dispatch or new physical representation. The
 mismatch event is no longer an aggregate; positional construction retained.
+
+### Reflected Text envelope configuration (December 8)
+
+Starting at `b18d373`, the test-first build failed for the missing config
+header. Strict Clang 17 Debug built the new test and independent header
+probe. Initial CTest failed because its fixture omitted self-reflection
+initialization; corrected fixture and reran. Final CTest: schema definitions,
+events and Text schema configuration 3/3 passed (0.11 s). All six revisions
+match the directly selected envelope bytes; each round-trips through Text,
+Binary and static Wire configuration bootstraps and reconstructs a cyclic
+native graph. Tests cover immutable prepared envelopes, supplementary and
+on-demand policy round trips, host-provided historical field translation,
+allow-mismatch without payload waiver, invalid versions/revisions/enum
+values, meaningless layout policy/handler on revision 1 and supplemental
+record rejection. Pinned formatting, fresh Doxygen, full regression, other
+compiler/sanitizer and external CI qualification remain outstanding. The
+CObject native base change requires consumer rebuild; no default promotion.

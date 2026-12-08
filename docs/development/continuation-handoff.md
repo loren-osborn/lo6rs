@@ -963,3 +963,17 @@ trusted mismatch callback may forward it to CObject listeners explicitly.
 No automatic dispatch or changes to RECHECK/ACCEPT/REJECT, transactions,
 physical bytes or permissions. The event retains its borrowed evidence and
 positional construction but is no longer a C++ aggregate.
+
+### Reflected Text envelope configuration
+
+`lo6rs/text_schema_configuration.hpp` adds `CTextSchemaConfiguration` (record
+version 1): existing envelope revisions 1--6 and coverage, declaration timing,
+mismatch policy. Host strictly decodes using separate bootstrap format,
+inspects/approves, calls `prepare(handler)` to copy/validate; callback and
+asset context policy remain trusted separate inputs. Revisions 1--2 reject
+non-default layout/mismatch policy or layout handler; on-demand is allowed
+without layouts, otherwise requires supplementary coverage. Unknown versions,
+revisions, invalid enum values and retained supplemental records reject.
+No changes to existing profile schemas, format bytes or defaults. Remaining
+optional metadata framing, partial-schema inference/provenance, other reader
+knowledge events, mixed bit/byte execution and historical qualification remain.

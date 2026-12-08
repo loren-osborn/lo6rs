@@ -302,3 +302,11 @@ See [verification history](../verification-history.md) for tested scope and
   portable declarations and Binary/Wire evidence); reflect policy choices but
   keep executable callbacks host-supplied. Preserve unresolved original schema
   metadata and derive safe candidates with provenance.
+
+- [x] Native `CEvent`/`CEventListener` contract inherited by all CObjects;
+  Text layout mismatch is a typed native event forwardable through a trusted
+  handler. No implicit broadcast, native schema changes or script dispatch.
+- [x] Reflected Text schema envelope configuration (revision and independent
+  coverage, runtime declaration timing and mismatch policy); strict bootstrap,
+  host-approved preparation, callbacks/context remain outside the data record.
+  Physical profile integration and other envelope families remain outstanding.

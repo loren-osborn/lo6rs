@@ -777,3 +777,9 @@ application classes may override it. This capability is orthogonal to the
 reflected schema hierarchy and physical encoding. Do not mandate a global
 bus, unsolicited broadcast, event serialization or a scripting bridge.
 Trusted reconstruction decisions remain explicit and transactional.
+
+Text envelope revision and independent coverage/declaration/mismatch choices
+are ordinary reflected configuration data (`CTextSchemaConfiguration`). The
+host explicitly approves and prepares them for a subsequent operation. It
+must supply executable event callbacks, context policy and authorization
+separately. The record does not negotiate or authorize its own decoding.
