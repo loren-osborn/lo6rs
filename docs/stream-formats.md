@@ -294,6 +294,25 @@ Binary bytes. The legacy `CFormat` APIs remain unchanged; in particular
 The facade also provides bounded direct-object and multi-root tree-section
 I/O. Use the Binary-specific `inspect` API for dictionary inspection.
 
+### Named serialization modes
+
+Include `<lo6rs/serialization/modes.hpp>` for an application-owned
+`CSerializationRegistry`. Each registry initially maps `DefaultSerializationTypes::TEXT`
+(0), `BINARY` (1) and `WIRE` (2) to the existing compiled default profiles.
+Use an ordinary application enum with distinct unsigned values, or explicitly
+convert a scoped enum to `unsigned int`. These are local request IDs, not
+stored format tags or negotiated protocol identifiers.
+
+`registerMode(id, configuration)` rejects an existing ID, including the
+three reserved IDs. `replaceMode(id, configuration)` explicitly replaces an
+existing plan, including a standard mode; failed preparation preserves the
+previous mapping. `lookup(id)` rejects unknown IDs and returns an owning
+snapshot of the immutable prepared plan. Registry instances are independent;
+configure them before sharing or synchronize concurrent mutation externally.
+The read-only `default_serialization_registry()` provides standard modes
+without application-specific registration. Explicit configured operations
+remain available and unchanged.
+
 The following complete example is compiled and run by CTest.
 
 <!-- lo6rs-example: stream_profiles -->

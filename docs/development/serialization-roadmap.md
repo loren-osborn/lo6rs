@@ -207,9 +207,10 @@ remaining technical checklist is not an alternative priority order.
   bytes, alternate packing/length codecs, alignment, extent, round trip and
   transactional failures. General property-level, nested and graph support
   and reflected declarations for the mixed configuration remain open.
-- [ ] **Next (phase 2):** Library default Text/Binary/Wire enum and application-defined
-  enum-named serialization types; `unsigned int` registry keys and virtual
-  CObject dispatch. Standard and application enum values share the ID space.
+- [x] **Phase 2:** Library default Text/Binary/Wire enum and application-defined
+  enum-named serialization types; `unsigned int` registry keys, prepared plan
+  ownership, explicit replacement, collision and unknown-ID rejection.
+  Standard and application enum values share the ID space.
 - [ ] **Phase 3:** Virtual per-class mode selection, inherited redirection or
   rejection, reader symmetry and explicitly bounded nested overrides. See
   [dispatch design](../serialization-design-2026-12-07.md#named-serialization-types-and-virtual-dispatch-2026-12-08).

@@ -347,6 +347,8 @@ class CCompiledDocumentFormat {
     }
 
 public:
+    /// Reserved application-facing mode IDs, not physical format identifiers.
+    enum DefaultSerializationTypes : unsigned int { TEXT = 0, BINARY = 1, WIRE = 2 };
     explicit CCompiledDocumentFormat(CDocumentConfiguration c) : m_plan(compile(std::move(c))) {}
     CDocumentConfiguration configuration() const {
         return std::visit(
