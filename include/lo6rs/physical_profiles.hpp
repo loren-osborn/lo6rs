@@ -483,6 +483,10 @@ private:
             config.m_pStringEntryComponent = resolve<CStreamStringCodec>(binding.m_component);
         else if (binding.m_slot == "dictionary.string.count")
             config.m_pStringCountComponent = resolve<CStreamIndexCodec>(binding.m_component);
+        else if (binding.m_slot == "dictionary.class.string")
+            config.m_pClassStringComponent = resolve<CStreamStringCodec>(binding.m_component);
+        else if (binding.m_slot == "dictionary.class.index")
+            config.m_pClassIndexComponent = resolve<CStreamIndexCodec>(binding.m_component);
         else if (binding.m_slot == "dictionary.string.source") {
             auto source_ptr = resolve<CExternalStringDictionaryProvider>(binding.m_component);
             if (!*source_ptr)

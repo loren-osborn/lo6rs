@@ -1603,3 +1603,9 @@ mode. The class and dynamic vocabulary logical ordering is unchanged, as are
 canonical class fingerprint inputs. The two codecs must be supplied together;
 this mode is currently restricted to embedded class layouts, not externally
 supplied class dictionaries or named external schemas.
+
+Reflected profiles select the independent class codecs with
+`dictionary.class.string` and `dictionary.class.index`. These bindings are
+independent of `dictionary.string.entry` and `dictionary.string.count`.
+The same prepared profile may therefore use different representations for
+class definitions, string dictionary entries and object-level references.
