@@ -3733,3 +3733,9 @@ cyclic graphs, bootstrap both through Text/Binary/static Wire, verify binding
 order independence and plan immutability, reject invalid syntax, schema policy,
 section inventory, magic, sectioned revision, duplicate version records and
 version mismatches. No claims of historical compatibility or external CI.
+
+The broader strict Clang 17 Debug regression run after `094f528` built six
+additional targets and their configured independent-header probes. All seven
+selected CTest suites passed (0.10 s total): bit components, indented fields,
+Unicode strings, numeric encodings, variable integers, stream profiles and
+physical profiles. This was not a full-suite, sanitizer or cross-compiler run.
