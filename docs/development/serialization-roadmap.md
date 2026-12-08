@@ -99,6 +99,16 @@ historical compatibility. Update this checklist at each bounded checkpoint.
 - [x] Independently named graph section buffers, one-traversal staging,
   validated reassembly, and ordinary graph reconstruction; exact default and
   reordered physical byte comparisons.
+- [x] Independent staging and reconstruction for Binary trees, forests
+  (including empty forests), and direct native objects, preserving ordinary bytes.
+- [x] Host-routed independent section sources with complete header/extent
+  validation before callbacks; shared contiguous/independent directory validation.
+- [x] Host-owned section publication transaction contract, private staging,
+  commit and rollback; failure injection at every stage and commit.
+- [x] Reflected indexed-resource section configuration with trusted provider
+  and digest dependencies; bootstrap round trips and mismatch rejection.
+- [x] Sequential borrowed-buffer reads for independent sections without an
+  extra contiguous document copy (individual sections remain staged).
 
 ## Outstanding implementation and integration
 
@@ -121,16 +131,16 @@ historical compatibility. Update this checklist at each bounded checkpoint.
   contracts to other component families and Text/Wire.
 - [ ] Actual read-time evidence and contextual provenance, beyond inspected
   verification results and static knowledge analysis.
-- [ ] **Next:** Catalog installation and reflected indexed-resource-section
-  configuration; explicit source/destination routing and publication contracts.
+- [ ] **Next:** Catalog installation, configurable nested sessions and
+  integrated self-describing default Text/Binary profiles.
 - [ ] Generalized ordered/positional property layouts, additional schema and
   dictionary source strategies, explicit source selection and context-aware
   unknown-class reconstruction. Independent class/string codecs and dynamic
   vocabulary fingerprint scopes are implemented within the stated scope.
-- [ ] General physical source/destination routing (including independent files),
-  transaction/rollback contracts, bounded multi-source streaming, tree/direct
-  staging and configurable nested serialization sessions. Initial graph section
-  buffers and standalone external dictionary storage are implemented.
+- [ ] Concrete host storage adapters/manifests with atomic cross-file publication
+  where required, bounded multi-source streaming and configurable nested
+  serialization sessions. All document modes now have independent buffers,
+  explicit routing and a host publication transaction contract.
 - [ ] Final self-describing default Text and Binary profiles; qualify unchanged
   legacy behavior and additional historical configurations separately.
 - [ ] Default Wire decision-tree protocol, authority, conditional knowledge

@@ -3394,3 +3394,36 @@ catalogs, not automatically installed catalogs. Stored dictionary sources are
 trusted callbacks. Graph section staging does not provide a multi-file
 transaction or constant-memory multi-source reader. Pinned formatting, fresh
 Doxygen generation and full external CI remain outstanding.
+
+### Independent section routing, publication and reflected resources (2026-12-07)
+
+Starting at `50803e7`, five implementation commits: `92b81b5`, `fc063aa`,
+`d19b78c`, `9bf9a48`, `c457383`. Initial failing missing-API syntax tests
+confirmed for each slice. Strict standalone Clang 17 tests passed before each
+commit. GCC 14.2 and Clang ASan/UBSan standalone section-directory and physical-
+profile suites passed after the final implementation. All tests retained strict
+warnings-as-errors. Both committed API snapshot checks passed; no regeneration.
+
+Tests cover exact staged bytes for all four document modes, default and reversed
+section order, empty forests, wrong mode and destination rollback; complete
+header/extent validation before source callbacks, missing/incorrect source
+bytes and budget limits; failure injection at header, each section and commit
+with host transaction rollback, and no callbacks for invalid inventories;
+borrowed segmented reads crossing empty segments and exact EOF; reflected
+resource provider/digest dependencies, three bootstrap formats, provider
+sampling, mismatch, revision and family validation, and plan isolation. The
+initial forest fixture incorrectly repeated one object identity; distinct
+objects corrected the test before commit. No owner history was changed.
+
+Physical routing validates extents but not semantic contents or all header
+flags; ordinary decoding performs the remaining checks. The host guarantees
+atomic publication, provider allocation bounds and native catalog installation.
+No new on-disk manifest, implicit paths or constant-memory external streaming.
+Pinned formatting, fresh Doxygen generation and full external CI remain pending.
+
+Final CMake-integrated strict Clang build and CTest passed the complete
+configured-Binary, binary section directory and physical-profile suites
+(3/3), including their independent header probes. The initial broader
+seven-target build was deliberately interrupted after 21 compilation steps
+without diagnostics to prioritize these three suites; the other four suites
+were not rerun. Optional SDKs were disabled for this focused local build.

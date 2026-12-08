@@ -527,3 +527,32 @@ configuration coverage and real asset acceptance tracked. Preserve existing
 physical representations and fixed prepared profiles, no JIT/code generation.
 See the verification history for actual test scope and the roadmap for
 outstanding work. Pinned formatting, Doxygen and external CI remain pending.
+
+
+### Routed physical sections and reflected indexed-resource definitions (2026-12-07)
+
+Starting at `50803e7`, implementation commits `92b81b5` (tree/forest/direct
+section staging), `fc063aa` (bounded source routing and shared directory
+validation), `d19b78c` (host publication transaction), `9bf9a48` (reflected
+indexed resource definition), `c457383` (sequential borrowed section input).
+
+All sectioned Binary modes support independent staging and reading. Header and
+section extents are validated before `loadSections()` invokes a host source
+callback. `publishSections()` validates inventory before staging to the host's
+`CBinarySectionDestination`, then commits or rolls back. Atomic cross-file
+publication is a host contract; no implicit paths or manifest format. Normal
+reconstruction now reads through borrowed segments without joining the whole
+document, but individual sections are still buffered. `joinSections()` remains
+available explicitly. No wire changes. A `CPhysicalIndexedResourceDefinition`
+references a trusted registered `ResourceMappingProvider` and `CStreamDigest`;
+preparation does not invoke the provider. Binary revision > 3 remains required.
+Native resource installation/payload retrieval is not implemented.
+
+Next: catalog installation and scoped nested sessions; prioritize production
+self-describing Text/Binary and then the negotiated Wire decision tree and
+capture/replay. Preserve remaining bit transport, richer framing, read-time
+knowledge, broader reflected coverage, genuine historical fixtures and ALife
+acceptance on the roadmap. No JIT/code generation or default format change
+without an explicit versioned decision. See verification history for actual
+local test scope. Pinned formatting, Doxygen generation and external CI remain
+outstanding.

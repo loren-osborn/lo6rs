@@ -257,7 +257,9 @@ inferred from the revision alone. Native retaining resources and ordinary
 named list references use this service only for selected catalogs. The
 provider and the mapping's name domain are host-selected. Automatic catalog
 installation and payload retrieval remain separate, as do actual read-time
-knowledge provenance and reflected indexed-section factories.
+knowledge provenance. Reflected indexed-section definitions now select a
+trusted registered mapping provider and digest, without invoking the provider
+during preparation.
 
 Standalone counted string/class dictionary codecs now accept independently
 configured metadata codecs and explicit physical stream extents. Trusted
@@ -267,13 +269,19 @@ may be text-friendly even when its dependent document uses compact binary
 indices. Class storage contains portable layout descriptions, not native
 factories or the dynamic-property vocabulary. No implicit path selection.
 
-A sectioned Binary graph can be staged in one traversal into exact header
-bytes and independently owned named section buffers. Validated reassembly
-checks inventory, individual offsets and total extent before ordinary graph
-reconstruction. The host owns destination selection and publication; this
-is not yet a generalized multi-file transaction or a new on-disk manifest.
-The current reconstruction joins a bounded contiguous buffer. Non-graph
-staging, nested sessions and independent streaming sources remain open.
+All sectioned Binary document modes (graph, tree, forest, direct object)
+can be staged in one traversal into exact header bytes and independently
+owned named section buffers. Shared directory validation checks inventory,
+individual offsets and total extent. Trusted section-source callbacks receive
+exact declared extents only after header validation. The reader traverses the
+validated buffers through a sequential borrowed view, avoiding a second
+contiguous document copy; it still stages individual sections. The host
+selects destinations and may publish through a single-publication transaction
+contract: private stage, complete commit or unchanged previous snapshot,
+nonthrowing rollback. LO6RS validates before staging and invokes rollback on
+failure. This is not a concrete cross-file atomicity implementation or an
+on-disk manifest format. True bounded external streaming, nested sessions and
+native catalog installation remain open.
 
 ## Default formats and negotiated Wire protocol
 

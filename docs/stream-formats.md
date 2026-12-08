@@ -1696,16 +1696,60 @@ codec failure, but output transport failure can partially write a stream.
 
 ### Independent physical section buffers
 
-For sectioned Binary graph documents, `encodeGraphSections(root)` (or its
-owning-graph overload) performs the normal single object traversal and returns
+For sectioned Binary documents, `encodeGraphSections(root)` (or its owning-
+graph overload), `encodeTreeSections(root)`, `encodeForestSections(roots)` and
+`encodeObjectSections(object)` perform the normal single traversal and return
 `CBinarySectionBuffers`: exact ordinary header bytes and owned named section
-blobs. Each can be persisted or transferred independently by the host. The
-prepared profile determines physical order; map iteration order is irrelevant.
-`joinSections()` checks the exact header extent, magic/revision, named inventory,
-individual offsets and total byte budget before reassembling the ordinary
-concatenated bytes. `readGraphSections()` then uses the normal graph reader,
-including its digest checks, semantic validation and context transaction.
-This is not a new file-location manifest: the host selects all storage
-locations and is responsible for atomic publication across them. The current
-read path joins into one bounded buffer; a constant-memory multi-source
-transport and tree/direct-object staging overloads remain future work.
+blobs. Forests may be empty; tree/forest identity and direct-object recovery
+constraints are unchanged. Bare formats have no section directory and reject
+these APIs. The prepared profile determines physical order; map iteration
+order is irrelevant.
+
+`loadSections(header, source, context)` validates the exact supplied header,
+magic/revision, complete offset directory, disabled slots and total byte
+budget before invoking a `BinarySectionSource`. The trusted callback receives
+one section name and exact expected size, in physical order. Return nullopt
+for a missing section; an empty string is valid for a zero-length section.
+A wrong extent is an error. The callback is responsible for respecting its
+allocation bound and may select a file, memory buffer or transport. The
+header is supplied separately by the host; no path is chosen implicitly.
+These APIs validate physical structure, not semantic contents or agreement
+of all representation flags. Ordinary reconstruction performs those checks.
+
+`joinSections()` validates the complete named inventory and concatenates the
+ordinary bytes, when needed for compatibility. `readGraphSections()`,
+`readTreeSections()`, `readForestSections()` and `readObjectSections()` instead
+borrow a nonseekable sequential view over the original buffers and use the
+normal reader, including digest checks, context transactions and direct-object
+rollback. This avoids an additional contiguous document copy; the normal
+decoder still stages individual sections. It is not constant-memory streaming
+from external destinations.
+
+`publishSections(buffers, destination, context)` validates the whole physical
+inventory before invoking the host's `CBinarySectionDestination`. It stages
+the header and all sections in physical order, then calls `commit()` once.
+Any exception during staging or commit invokes `rollback()` and is propagated.
+The destination is a single-publication transaction: staging must remain
+private, commit must publish all sections or leave the previous snapshot
+unchanged, and rollback must discard private staging without throwing.
+Borrowed byte/name views are valid only for each call. A host may implement
+this with generation-specific files and a separately atomically published
+manifest, for example. Ordinary stream writes cannot guarantee atomicity
+across files; LO6RS supplies the transaction orchestration, not a concrete
+filesystem transaction or manifest format.
+
+### Reflected indexed-resource sections
+
+A `CPhysicalIndexedResourceDefinition` supplies its own component identity,
+physical section name, catalog identity, registered digest and mapping-source
+identities. The registry accepts trusted `ResourceMappingProvider` components
+through `addComponent<ResourceMappingProvider>()`. For example, a declaration
+can select `lo6rs.crc32-iso-hdlc.v1` and an application-owned provider ID;
+include the definition's component ID in `m_profile.m_extraSections` and
+select an agreed Binary revision greater than 3. Preparation resolves both
+dependencies but does not call the provider. The prepared section copies the
+configuration; subsequent declaration edits do not change it. The provider
+must still return the correct mapping for each operation. A matching mapping
+is required even for inspection. A provider is trusted host code, not a path
+or executable reconstructed from the profile. Native catalog installation
+and payload retrieval remain application responsibilities.
