@@ -57,49 +57,55 @@ def reviewed_exception(file, owner, name, scope):
     return (file, owner, name, scope) in REVIEWED_EXCEPTIONS
 
 
+STRING = re.compile(r"^(?:(?:const|volatile) )*(?:std::(?:[A-Za-z_]\w*::)*basic_string(?:_view)?<|lo6rs::CString(?:$| ))")
+CHAR_POINTER = re.compile(r"^(?:(?:const|volatile) )*char(?: const| volatile)? \*(?:const|volatile| )*$")
+SUFFIX = re.compile(r"_(ptr|bool|str|cstr)$")
+PREFIX = re.compile(r"^([pbs])(?=[A-Z])")
+
+
 def type_marker(kind, spelling, reference=False):
-    """kind/spelling describe the canonical referred-to type for references."""
-    if kind == 3:  # CXType_Bool, including cv-qualified and referenced bool
+    """Classify the canonical referred-to type; char* does not prove termination."""
+    if kind == 3:
         return "bool"
+    if STRING.match(spelling):
+        return "str"
     if reference:
         return ""
-    if kind in (101, 117) or SMART.match(spelling):  # Pointer / MemberPointer
+    if kind == 101 and CHAR_POINTER.fullmatch(spelling):
+        return "char_ptr"
+    if kind in (101, 117) or SMART.match(spelling):
         return "ptr"
     return ""
 
 
-def short_base(name):
-    """Count base-name characters, after removing scope and type markers."""
-    return 1 <= len(name) <= 4
-
-
 def conforms(name, scope, marker="", named_constant=False):
-    """Evaluate one declaration, leaving semantic exceptions for review."""
+    """Check spelling and explicit markers, not the usefulness of an omission."""
     if named_constant:
         return bool(UPPER.fullmatch(name))
+    allowed = {"char_ptr": {"ptr", "str", "cstr"}}.get(marker, {marker} if marker else set())
     if scope == "local":
         if not SNAKE.fullmatch(name):
             return False
-        if marker:
-            suffix = "_" + marker
-            if not name.endswith(suffix):
-                return short_base(name) and not name.endswith(("_ptr", "_bool"))
-            # An outer pointer to bool has only the pointer marker.
-            base = name[:-len(suffix)]
-            return (bool(SNAKE.fullmatch(base)) and not short_base(base)
-                    and not base.endswith(("_ptr", "_bool")))
-        return True
+        match = SUFFIX.search(name)
+        if not match:
+            return True
+        base = name[:match.start()]
+        return (match.group(1) in allowed and bool(SNAKE.fullmatch(base))
+                and not SUFFIX.search(base))
     if scope in ("field", "static", "global"):
         prefix = {"field": "m_", "static": "sm_", "global": "g_"}[scope]
         if not name.startswith(prefix):
             return False
         stem = name[len(prefix):]
-        if marker:
-            if re.fullmatch(r"[pb][A-Z][A-Za-z0-9]*", stem):
-                return (stem[0] == ("p" if marker == "ptr" else "b")
-                        and not short_base(stem[1:]))
-            return bool(CAMEL.fullmatch(stem)) and short_base(stem)
-        return bool(CAMEL.fullmatch(stem))
+        if not CAMEL.fullmatch(stem):
+            return False
+        if re.match(r"^[pbs]{2,}[A-Z]", stem):
+            return False
+        match = PREFIX.match(stem)
+        if not match:
+            return True
+        # Prefix spelling is reserved for optional type designations.
+        return {"p": "ptr", "b": "bool", "s": "str"}[match.group(1)] in allowed
     if scope == "method":
         return bool(CAMEL.fullmatch(name))
     if scope in ("free_function", "namespace"):

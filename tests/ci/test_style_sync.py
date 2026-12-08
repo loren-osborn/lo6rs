@@ -26,13 +26,13 @@ class StyleSyncTests(unittest.TestCase):
         self.assertEqual(expected, result.returncode, result.stderr)
         self.assertIn(message, result.stderr)
 
-    def test_repository_pointer_suffix_policy(self):
+    def test_repository_discretionary_suffix_policy(self):
         config = (SCRIPT.parents[2] / ".clang-tidy").read_text()
         for category in ("PointerParameter", "ConstantPointerParameter",
                          "LocalPointer", "LocalConstantPointer"):
             option = "readability-identifier-naming." + category
-            self.assertIn(option + "Case: lower_case", config)
-            self.assertIn(option + "Suffix: _ptr", config)
+            self.assertNotIn(option + "Suffix:", config)
+            self.assertNotIn(option + "IgnoredRegexp:", config)
             self.assertNotIn(option + "Prefix:", config)
 
     def test_matching(self):

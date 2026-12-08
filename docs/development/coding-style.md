@@ -17,16 +17,16 @@ clang-format configuration governs layout; naming is a separate concern.
 | Local variable or parameter | lower_snake_case | `object_count` |
 | Instance data member (any visibility) | `m_` + lowerCamelCase | `m_objectCount` |
 | Static data member | `sm_` + lowerCamelCase | `sm_objectCount` |
-| Pointer local variable or parameter | lower_snake_case + `_ptr` | `source_object_ptr` |
-| Boolean local variable or parameter | lower_snake_case + `_bool` | `is_valid_bool` |
-| Pointer instance member | `m_p` + PascalCase | `m_pObject` |
-| Pointer static member | `sm_p` + PascalCase | `sm_pObject` |
-| Boolean instance member | `m_b` + PascalCase | `m_bIsValid` |
-| Boolean static member | `sm_b` + PascalCase | `sm_bIsValid` |
+| Pointer local variable or parameter | lower_snake_case, optional `_ptr` | `data_ptr`, `ptr` |
+| Boolean local variable or parameter | lower_snake_case, optional `_bool` | `is_valid` |
+| String local variable or parameter | lower_snake_case, optional `_str` or `_cstr` | `value_str` |
+| Pointer instance/static member | `m_` / `sm_`, optional `p` marker | `m_pObject` |
+| Boolean instance/static member | `m_` / `sm_`, optional `b` marker | `m_bReady` |
+| String instance/static member | `m_` / `sm_`, optional `s` marker | `m_sValue` |
 | Named constant | UPPER_SNAKE_CASE | `MAX_COUNT` |
 | Mutable namespace/global variable | `g_` + lowerCamelCase | `g_registry` |
-| Mutable namespace/global pointer | `g_p` + PascalCase | `g_pRegistry` |
-| Mutable namespace/global Boolean | `g_b` + PascalCase | `g_bIsValid` |
+| Mutable namespace/global pointer | `g_`, optional `p` marker | `g_pRegistry` |
+| Mutable namespace/global Boolean | `g_`, optional `b` marker | `g_bIsValid` |
 | Type alias, concept, template type parameter | PascalCase | `ObjectList`, `Serializable`, `ValueType` |
 | Namespace, C++ filename | lower_snake_case | `object_registry.hpp` |
 | Macro | Project-prefixed UPPER_SNAKE_CASE | `ILCPL_ENABLE_EXCEPTIONS` |
@@ -38,21 +38,20 @@ implementation types unless that is their purpose. Avoid mutable globals when
 possible. Named constants take precedence over scope and pointer prefixes;
 ordinary static data members are not necessarily constants. A runtime local
 `const bool` or pointer is still an ordinary local, not automatically a named
-constant. The only type markers are `C` for class/struct/union names, `p` for
-pointers and `b` for Booleans in the camelCase variable conventions. In
-snake_case local and parameter names use `_ptr` or `_bool` instead of a type
-prefix. These pointer and Boolean type markers apply only to variable base
-names containing more than four characters. Count letters, digits and
-underscores in the base name, excluding scope prefixes and the type marker
-itself. For names of one through four characters omit the type marker:
-`int* src`, `bool flag`, `int* a_12`, `int* m_data`, `bool sm_ok`,
-`int* g_v123`. At five characters the ordinary rules apply:
-`int* value_ptr`, `bool ready_bool`, `int* m_pValue`, `bool m_bReady`.
-Existing identifier spelling and casing rules still apply.
-Retain the scope prefixes `m_`, `sm_` and `g_` for members and globals.
-The exception does not change class names, named constants, or other naming
-categories. For pointer and Boolean members/globals, the audit interprets
-`p` or `b` immediately followed by an uppercase letter as a type marker.
+constant. Use the optional type markers `p`, `b` and `s` in camelCase variable
+names, or `_ptr`, `_bool` and `_str` in snake_case locals and parameters,
+only when they add semantic clarity. Omit redundant markers (`p_ptr`,
+`ptr_ptr`, `ok_bool`, `is_valid_bool`). Prefer `ptr` to `p` outside a tight
+loop or lambda, or use a descriptive role such as `data_ptr`. Predicates
+usually convey their Boolean nature. For string-heavy code, `_cstr` may
+identify a genuinely NUL-terminated C string where that distinction matters;
+`char*` alone does not imply termination. Prefer `cstr` to `cs` unless the
+meaning is glaringly obvious. Scope prefixes `m_`, `sm_` and `g_` remain
+required. Prefer more descriptive names for long-lived or widely scoped
+variables. There is no length-based exemption or requirement. A base name
+of up to five characters (excluding scope and type markers, including digits
+and underscores) is merely a useful cleanup search heuristic. Judge individual
+declarations and uses in context, not solely their spelling.
 
 The pointer rule covers raw pointers, function pointers and standard
 unique/shared/weak smart pointers (including aliases and deduced types). The
@@ -65,7 +64,8 @@ containers (including
 `std::vector<bool>`) do not acquire type markers from their contents. Functions
 and methods never acquire Hungarian notation, regardless of their result type.
 Named constants and enumerators use UPPER_SNAKE_CASE without type markers.
-Do not add string markers (`s`/`_str`) or markers for other native types.
+Do not add type markers for other native types. String markers may describe
+string objects, views or genuine C strings, but not arbitrary character buffers.
 
 Required names and standard interoperability conventions override these rules:
 `begin`, `end`, `size`, `value_type`, operators, allocator interfaces,
@@ -110,18 +110,12 @@ pinned tools. Run affected tests before and after each tranche, followed by the
 complete compiler matrix before declaring the migration finished. Coverage is
 informational, not an arbitrary percentage gate.
 
-`.clang-tidy` provides an expanded advisory subset of the naming rules,
-including instance/static members, constants, and raw pointer parameters and
-locals with the `_ptr` suffix (short unmarked names are exempted by an ignored
-regex). The compiler-derived audit checks both missing and unnecessary type
-markers at the four/five-character boundary. clang-tidy alone does not diagnose all
-unnecessary short-name markers. It is not yet a complete policy checker:
-Boolean markers, smart pointers, compound member prefixes, standard-library
-interoperability exceptions, and actual compiler-aware qualification require
-review and refinement. Never run blanket
-auto-fixes on externally visible or stringified identifiers. Run the check with
-an appropriate CMake compilation database, review the diagnostics, and migrate
-by subsystem. No broad naming exceptions should silently exempt legacy code.
+`.clang-tidy` provides an advisory spelling and scope check; it does not
+require pointer suffixes. The compiler-derived audit validates recognized
+explicit type markers and casing, but missing or redundant designations are
+not mechanical violations. It cannot prove C-string termination or determine
+semantic clarity. Review candidates in context and never run blanket auto-fixes
+on externally visible or stringified identifiers.
 
 The parent CI formatting job requires the two copies of this policy and the
 `.clang-tidy` configurations to match byte for byte. The naming checker
@@ -162,7 +156,7 @@ Use a libclang version compatible with the Clang compilation flags and SDK.
 Distinct compile configurations for a source are kept, and duplicate findings
 are combined. Exit status 2 means an incomplete audit (including failed
 translation-unit parses or no selected commands). `--fail-on-findings` makes
-candidate findings exit 1. The audit checks canonical pointer/Boolean types,
+candidate findings exit 1. The audit checks canonical pointer, Boolean and string types,
 scope names, ordinary local names, method/free-function names and aliases.
 It is advisory: compile-time constant classification uses the declaration
 extent and source context, including multiline and shared declarations. File-scope

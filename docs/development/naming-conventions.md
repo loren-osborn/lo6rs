@@ -4,11 +4,10 @@ The [shared coding standard](coding-style.md) is normative; see also the [ILCPL 
 Use C-prefixed class, struct and union names, PascalCase scoped enum types,
 UPPER_SNAKE_CASE enumerators and named constants, lowerCamelCase methods,
 and lower_snake_case free functions, ordinary locals and parameters.
-Runtime pointer and Boolean locals/parameters use `_ptr` and `_bool`.
-Members and mutable globals use `m_`, `sm_` or `g_`, followed by the
-appropriate `p` or `b` marker for pointers or Booleans; do not combine markers.
-Omit pointer/Boolean prefixes and suffixes for variable bases of four
-characters or fewer (including digits and underscores); keep scope prefixes.
+Pointer, Boolean and string designations are discretionary semantic aids:
+use `_ptr`, `_bool`, `_str` (or `_cstr` for a genuine C string) for locals
+and parameters, or `p`, `b`, `s` after required scope prefixes. Omit redundant
+markers. Five-character base names are a review heuristic, not a rule.
 No Hungarian marker is required on a function name. See the shared policy for
 standard-library and SDK interoperability exceptions.
 
