@@ -205,6 +205,10 @@ inline void validate(const CBinaryConfiguration& f) {
     if (f.m_pClassDescriptionDigest &&
         (f.m_magic.empty() || f.m_revision <= 1 || f.m_pClassDescriptionDigest->identity().empty()))
         throw CError("class description digest requires a versioned sectioned format");
+    if (f.m_pDynamicVocabularyDigest &&
+        (f.m_magic.empty() || f.m_revision <= 2 || f.m_schemas != BinarySchemaSource::EMBEDDED ||
+         f.m_pDynamicVocabularyDigest->identity().empty()))
+        throw CError("dynamic vocabulary digest requires revision greater than 2 and indexed classes");
     if (f.m_schemas == BinarySchemaSource::VERSIONED_EXTERNAL &&
         (f.m_classVersions.empty() == !f.m_classVersion))
         throw CError("versioned binary schema requires exactly one version map or provider");

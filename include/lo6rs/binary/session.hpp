@@ -326,6 +326,7 @@ public:
         result.m_stringDictionaryEvidence = m_stringDictionaryEvidence;
         result.m_classes = m_classes.classes();
         result.m_classDictionaryEvidence = m_classes.classDictionaryEvidence();
+        result.m_dynamicVocabularyEvidence = m_classes.dynamicVocabularyEvidence();
         result.m_classDescriptionEvidence = m_classes.classDescriptionEvidence();
         result.m_unverifiedClassDescriptionEvidence = m_classes.externalEvidence();
         result.m_dynamicTypes = m_classes.dynamicTypes();

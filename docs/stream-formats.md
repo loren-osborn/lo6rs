@@ -1616,3 +1616,24 @@ entry count and ordered pairs of length-prefixed tag plus recursive canonical
 semantic type description. Empty/duplicate tags and excessive depth or size
 fail. This scope covers neither native implementations nor dynamic property
 values and does not alter the existing canonical class fingerprints.
+
+### Independent dynamic vocabulary evidence
+
+For a sectioned Binary profile with indexed class references, revision greater
+than 2, `m_pDynamicVocabularyDigest` adds a digest record after the optional
+whole-class-dictionary and per-class records. It covers exactly the embedded
+ordered dynamic vocabulary, including an empty vocabulary. This works with
+embedded or fixed external indexed class layouts and with the independent
+embedded metadata codecs. It does not apply to the named external schema mode.
+All 32 current header flag positions are allocated; this policy is part of the
+explicitly agreed revision-3-or-newer custom profile rather than a new flag.
+The custom-component bit is set, and missing/excess evidence is rejected by
+record parsing and complete section consumption. A reader must not infer this
+policy from a revision number alone.
+
+Inspection exposes `m_dynamicVocabularyEvidence` only on successful verification.
+Structural knowledge analysis declares the embedded vocabulary and, when enabled,
+its verification capability under `DYNAMIC_VOCABULARY` / `document dynamic types`.
+Verification checks the stored vocabulary, not the dynamic property values or
+the reader's native type implementations. Existing native reconciliation remains
+necessary before constructing objects.

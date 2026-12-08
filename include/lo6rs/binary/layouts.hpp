@@ -40,6 +40,8 @@ struct CBinaryDocumentInfo {
     std::optional<CDigestEvidence> m_stringDictionaryEvidence;
     /// Present only after successful embedded or externally supplied class dictionary verification.
     std::optional<CDigestEvidence> m_classDictionaryEvidence;
+    /// Present only after successful embedded dynamic vocabulary verification.
+    std::optional<CDigestEvidence> m_dynamicVocabularyEvidence;
     /// Verified per-class evidence, keyed by serialized class identity.
     memory::Map<std::string, CDigestEvidence> m_classDescriptionEvidence;
     /// External candidate evidence collected without consulting native bindings.

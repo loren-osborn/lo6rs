@@ -45,6 +45,9 @@ struct CBinaryConfiguration {
     std::shared_ptr<const CStreamDigest> m_pClassDictionaryDigest;
     /// Optional independent checksums of class descriptions including ancestry.
     std::shared_ptr<const CStreamDigest> m_pClassDescriptionDigest;
+    /// Optional independent checksum of the embedded dynamic type vocabulary.
+    /// Requires an explicitly agreed sectioned revision greater than 2.
+    std::shared_ptr<const CStreamDigest> m_pDynamicVocabularyDigest;
     /// Per-operation ordered external string mapping; nullopt means unavailable.
     /// The provider is trusted host code and must supply all used entries.
     CExternalStringDictionaryProvider m_externalStrings;
@@ -69,7 +72,7 @@ struct CBinaryConfiguration {
         return m_valueComponents.has_value() || m_pIndexComponent || m_pCountComponent ||
                m_pHeaderComponent || m_pFieldComponent || m_pCollectionComponent ||
                m_pStringEntryComponent || m_pStringCountComponent ||
-               m_pClassStringComponent || m_pClassIndexComponent ||
+               m_pClassStringComponent || m_pClassIndexComponent || m_pDynamicVocabularyDigest ||
                (m_pGraphEnvelope && m_pGraphEnvelope != table_graph_envelope());
     }
     memory::Vector<std::shared_ptr<const CStreamSectionComponent>> m_extraSections;

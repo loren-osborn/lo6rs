@@ -234,6 +234,10 @@ public:
                     else
                         step.m_provides.push_back(schema);
                     step.m_provides.push_back(keys);
+                    const auto vocabulary = exact(KnowledgeKind::DYNAMIC_VOCABULARY, "document dynamic types");
+                    step.m_provides.push_back(vocabulary);
+                    if (m_configuration.m_pDynamicVocabularyDigest)
+                        step.m_verifies.push_back(vocabulary.m_key);
                     if (m_configuration.m_pClassDictionaryDigest)
                         step.m_verifies.push_back(schema.m_key);
                     if (m_configuration.m_pClassDescriptionDigest)

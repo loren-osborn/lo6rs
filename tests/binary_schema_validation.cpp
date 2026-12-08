@@ -369,6 +369,57 @@ void external_indexed_class_dictionary() {
     LO6RS_TEST_CHECK(graph_bytes(legacy, a) == legacy_bytes);
 }
 
+void dynamic_vocabulary_validation() {
+    CEntry entry;
+    auto cfg = CBinaryConfiguration::dictionary();
+    cfg.m_pDynamicVocabularyDigest = crc32_digest();
+    cfg.m_revision = 2;
+    LO6RS_TEST_THROWS(CCompiledBinaryFormat(cfg));
+    cfg.m_revision = 3;
+    const CCompiledBinaryFormat empty_format(cfg);
+    const auto empty_bytes = graph_bytes(empty_format, entry);
+    const auto empty_info = inspect(empty_format, empty_bytes);
+    LO6RS_TEST_CHECK(empty_info.m_dynamicTypes.empty() && empty_info.m_dynamicVocabularyEvidence);
+    LO6RS_TEST_CHECK(verify_digest(*cfg.m_pDynamicVocabularyDigest, *empty_info.m_dynamicVocabularyEvidence,
+        canonical_dynamic_vocabulary({})) == DigestVerification::MATCH);
+    configure_dynamic_properties({{"int", integer_type<int>()}, {"text", string_type()}});
+    entry.addDynamicProperty("Learned", "int", 12);
+    entry.addDynamicProperty("Label", "text", std::string("repeat"));
+    cfg.m_pClassStringComponent = quoted_string();
+    cfg.m_pClassIndexComponent = decimal_index();
+    cfg.m_pClassDictionaryDigest = crc32_digest();
+    cfg.m_pClassDescriptionDigest = crc32_digest();
+    const CCompiledBinaryFormat checked(cfg);
+    const auto bytes = graph_bytes(checked, entry);
+    const auto info = inspect(checked, bytes);
+    LO6RS_TEST_CHECK(info.m_dynamicTypes.size() == 2 && info.m_dynamicVocabularyEvidence &&
+                     info.m_classDictionaryEvidence && !info.m_classDescriptionEvidence.empty());
+    LO6RS_TEST_CHECK(verify_digest(*cfg.m_pDynamicVocabularyDigest, *info.m_dynamicVocabularyEvidence,
+        canonical_dynamic_vocabulary(info.m_dynamicTypes)) == DigestVerification::MATCH);
+    auto graph = load_graph(checked, bytes);
+    LO6RS_TEST_CHECK(graph.root().dynamicProperty("Learned").m_value.get<int>() == 12);
+    LO6RS_TEST_CHECK(graph.root().dynamicProperty("Label").m_value.get<std::string>() == "repeat");
+    auto broken = bytes;
+    const auto end = static_cast<std::size_t>(info.m_sectionOffsets[2]);
+    broken.at(end - 1) ^= 1;
+    LO6RS_TEST_THROWS(inspect(checked, broken));
+    LO6RS_TEST_THROWS(load_graph(checked, broken));
+    auto without = cfg;
+    without.m_pDynamicVocabularyDigest.reset();
+    const CCompiledBinaryFormat no_digest(without);
+    LO6RS_TEST_THROWS(load_graph(no_digest, bytes));
+    LO6RS_TEST_THROWS(load_graph(checked, graph_bytes(no_digest, entry)));
+    const auto report = checked.readerKnowledge().analyze({});
+    const CKnowledgeKey key{KnowledgeKind::DYNAMIC_VOCABULARY, "document dynamic types"};
+    LO6RS_TEST_CHECK(report.has({key, KnowledgeFidelity::EXACT}));
+    LO6RS_TEST_CHECK(std::find(report.m_verifiable.begin(), report.m_verifiable.end(), key) !=
+                     report.m_verifiable.end());
+    auto invalid = CBinaryConfiguration::packed();
+    invalid.m_revision = 3;
+    invalid.m_pDynamicVocabularyDigest = crc32_digest();
+    LO6RS_TEST_THROWS(CCompiledBinaryFormat(invalid));
+}
+
 }
 int main() try {
     global_validation();
@@ -378,6 +429,7 @@ int main() try {
     independent_string_dictionary_encoding();
     independent_class_dictionary_encoding();
     external_indexed_class_dictionary();
+    dynamic_vocabulary_validation();
     return 0;
 } catch (const std::exception& e) {
     std::cerr << e.what() << '\n';

@@ -22,7 +22,7 @@ class CClassDictionary {
     const CStreamValueSession& m_values;
     memory::Vector<CBinaryClassLayout> m_classes;
     memory::Vector<CBinaryPropertyLayout> m_dynamicTypes;
-    std::optional<CDigestEvidence> m_classDictionaryEvidence;
+    std::optional<CDigestEvidence> m_classDictionaryEvidence, m_dynamicVocabularyEvidence;
     memory::Map<std::string, CDigestEvidence> m_classDescriptionEvidence;
     memory::Map<std::string, CDigestEvidence> m_externalEvidence;
     CStreamDictionary<std::string> m_classIds;
@@ -443,10 +443,13 @@ public:
         if (types.size() > c.m_maxCollection)
             throw CError("binary dynamic type count exceeded");
         metadataIndex().write(out, types.size());
+        memory::Vector<CBinaryPropertyLayout> vocabulary;
         for (auto& t : types) {
             writeMetadataString(out, t.m_tag, c, BinaryStringRole::SCHEMA);
-            shapeWrite(out, describe(*t.m_pType, m_configuration, c, c.m_maxDepth), c,
-                       c.m_maxDepth);
+            auto type = describe(*t.m_pType, m_configuration, c, c.m_maxDepth);
+            shapeWrite(out, type, c, c.m_maxDepth);
+            if (m_configuration.m_pDynamicVocabularyDigest)
+                vocabulary.push_back({std::string(t.m_tag), std::move(type)});
         }
         if (const auto& digest_ptr = m_configuration.m_pClassDictionaryDigest)
             write_digest_evidence(out, *digest_ptr,
@@ -455,6 +458,9 @@ public:
             for (std::size_t i = 0; i < m_classes.size(); ++i)
                 write_digest_evidence(out, *digest_ptr, canonical_class_description(
                     m_classes, i, {c.m_maxGraphBytes, c.m_maxDepth}), c);
+        if (const auto& digest_ptr = m_configuration.m_pDynamicVocabularyDigest)
+            write_digest_evidence(out, *digest_ptr,
+                canonical_dynamic_vocabulary(vocabulary, {c.m_maxGraphBytes, c.m_maxDepth}), c);
         if (!out)
             throw CError("binary class dictionary byte limit exceeded");
         return std::move(buffer).str();
@@ -513,8 +519,12 @@ public:
                 m_classDescriptionEvidence.emplace(m_classes[i].m_name,
                     read_verified_digest(in, *digest_ptr, canonical_class_description(
                         m_classes, i, {c.m_maxGraphBytes, c.m_maxDepth}), c));
+        if (const auto& digest_ptr = m_configuration.m_pDynamicVocabularyDigest)
+            m_dynamicVocabularyEvidence = read_verified_digest(in, *digest_ptr,
+                canonical_dynamic_vocabulary(m_dynamicTypes, {c.m_maxGraphBytes, c.m_maxDepth}), c);
         require_end(in);
     }
+    const auto& dynamicVocabularyEvidence() const noexcept { return m_dynamicVocabularyEvidence; }
     const auto& classDictionaryEvidence() const noexcept { return m_classDictionaryEvidence; }
     const auto& classDescriptionEvidence() const noexcept { return m_classDescriptionEvidence; }
     const auto& externalEvidence() const noexcept { return m_externalEvidence; }
