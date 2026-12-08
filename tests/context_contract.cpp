@@ -1,6 +1,7 @@
 #include <lo6rs/lo6rs.hpp>
 #include <lo6rs/configured_stream.hpp>
 #include <lo6rs/graph/options.hpp>
+#include <lo6rs/stream/base64.hpp>
 #include <iostream>
 #include <sstream>
 
@@ -273,6 +274,82 @@ static void compiled_document_reentry() {
     LO6RS_TEST_CHECK(copy.m_pChild == root.m_pChild && copy.m_value == root.m_value);
 }
 
+// A separately selected nested document must not borrow the outer transport
+// or identity namespace. Contextual schema knowledge is an explicit choice.
+static void nested_document_contexts() {
+    CContextNode root;
+    CContext parent;
+    parent.m_maxDepth = 4;
+    parent.m_maxGraphBytes = 4096;
+    parent.m_maxString = 128;
+    parent.m_maxCollection = 32;
+    parent.m_maxBlobBytes = 64;
+    parent.bind("outer", root);
+    parent.select(CContextNode::staticClassInfo(), "short");
+    parent.m_formatState = 7;
+    parent.m_objectIdentity = ObjectIdentityEncoding::ADDRESS32;
+    CInvalidEnvelope envelope;
+    parent.m_pStreamGraphEnvelope = &envelope;
+    parent.m_discoverObject = [](const CObject&) { return std::string("outer"); };
+    parent.m_bDeferUnknownPopulation = true;
+    parent.m_bRequireOriginalGraphForOpaque = true;
+    auto child = parent.nestedDocumentInheritingKnowledge();
+    LO6RS_TEST_CHECK(!child.hasIdentityBindings() && !child.hasTraversalServices() &&
+                     !child.hasRepresentationServices() && !child.m_formatState.has_value());
+    LO6RS_TEST_CHECK(child.m_maxDepth == 3 && child.m_profiles == parent.m_profiles &&
+                     child.m_objectIdentity == ObjectIdentityEncoding::SEQUENTIAL &&
+                     !child.m_bDeferUnknownPopulation && !child.m_bRequireOriginalGraphForOpaque);
+    auto isolated = parent.nestedDocumentIsolated();
+    LO6RS_TEST_CHECK(isolated.m_profiles.empty() && isolated.m_maxDepth == 3 &&
+                     isolated.m_maxGraphBytes == 4096 && isolated.m_maxString == 128 &&
+                     isolated.m_maxCollection == 32 && isolated.m_maxBlobBytes == 64);
+    CContext smaller;
+    smaller.m_maxDepth = 2;
+    smaller.m_maxGraphBytes = 256;
+    LO6RS_TEST_CHECK(parent.nestedDocumentIsolated(smaller).m_maxDepth == 2 &&
+                     parent.nestedDocumentIsolated(smaller).m_maxGraphBytes == 256);
+    rejects([&] { (void)parent.nestedDocumentIsolated(parent); });
+    auto exhausted = parent;
+    exhausted.m_maxDepth = 1;
+    rejects([&] { (void)exhausted.nestedDocumentInheritingKnowledge(); });
+    rejects([&] { (void)exhausted.nestedDocumentIsolated(); });
+    const auto frame_ptr = base64_field(quoted_field());
+    const auto& binary = default_stream_binary();
+    std::ostringstream out;
+    frame_ptr->write(out, parent, [&](std::ostream& payload) {
+        binary.writeGraph(payload, root, child);
+    });
+    std::istringstream in(out.str() + "next");
+    frame_ptr->read(in, parent, [&](std::istream& payload) {
+        auto result = binary.readGraphStrict(payload, parent.nestedDocumentInheritingKnowledge());
+        LO6RS_TEST_CHECK(dynamic_cast<const CContextNode&>(result.root()).m_value == 5);
+    });
+    LO6RS_TEST_CHECK(in.peek() == 'n' && parent.hasIdentityBindings() &&
+                     parent.hasRepresentationServices() && parent.hasTraversalServices());
+    // Inherited reads participate in the enclosing asset transaction.
+    CContext options;
+    auto asset_ptr = std::make_shared<CAssetContext>(CompatibilityMode::STRICT,
+                                                     CompatibilityMode::TRANSLATED);
+    options.m_pAssetContext = asset_ptr;
+    rejects([&] {
+        CAssetReadScope scope(options);
+        auto inherited = scope.options().nestedDocumentInheritingKnowledge();
+        inherited.transitionCompatibility(CompatibilityMode::TRANSLATED);
+        LO6RS_TEST_CHECK(scope.options().compatibilityMode() == CompatibilityMode::TRANSLATED);
+        LO6RS_TEST_CHECK(!scope.options().nestedDocumentIsolated().m_pAssetContext);
+        rejects([&] { (void)scope.options().nestedDocumentIsolated(options); });
+        throw CError("outer document rejected");
+    });
+    LO6RS_TEST_CHECK(asset_ptr->mode() == CompatibilityMode::STRICT);
+    {
+        CAssetReadScope scope(options);
+        scope.options().nestedDocumentInheritingKnowledge().transitionCompatibility(
+            CompatibilityMode::TRANSLATED);
+        scope.commit();
+    }
+    LO6RS_TEST_CHECK(asset_ptr->mode() == CompatibilityMode::TRANSLATED);
+}
+
 int main() try {
     default_context();
     default_context(CContext{});
@@ -281,6 +358,7 @@ int main() try {
     component_mode_once();
     document_isolation();
     compiled_document_reentry();
+    nested_document_contexts();
     std::cout << "context and graph plan contract PASS\n";
 } catch (const std::exception& e) {
     std::cerr << e.what() << '\n';

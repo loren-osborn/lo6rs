@@ -1753,3 +1753,25 @@ must still return the correct mapping for each operation. A matching mapping
 is required even for inspection. A provider is trusted host code, not a path
 or executable reconstructed from the profile. Native catalog installation
 and payload retrieval remain application responsibilities.
+
+### Explicit nested document scopes
+
+`CContext::nestedDocumentInheritingKnowledge()` starts an independent physical
+operation while retaining semantic compatibility policies and the enclosing asset
+transaction. It consumes one depth level, clears identity bindings and traversal
+callbacks, representation services, lexical state and format-private data, and
+starts with sequential object identities. The host selects the child plan and
+frame explicitly; parent dictionaries are not implicitly shared. A failure in
+an inherited read must propagate to the outer asset transaction; catching it
+and continuing is not an independent savepoint.
+
+`nestedDocumentIsolated()` (or its overload accepting independent options)
+selects separate semantic knowledge. Its depth, string, collection, blob and
+byte limits cannot exceed the enclosing limits. It rejects already active
+child services and reuse of the parent's asset environment. Explicit child
+options can select a different asset environment, whose transactions are
+independent of the parent. Use a bounded, complete-consumption frame (e.g.
+`length_framed_field()` or `base64_field(quoted_field())`) to enforce the outer
+payload extent. The child limit is a ceiling, not a reservation from an
+aggregate budget. Publication and arbitrary host callback effects are not
+rolled back by these context helpers.

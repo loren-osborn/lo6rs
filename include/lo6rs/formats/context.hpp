@@ -266,6 +266,58 @@ public:
         --child.m_maxDepth;
         return child;
     }
+    /// Start an independent physical document using the parent's semantic policies
+    /// and asset transaction, if any. Dictionaries, object identities, traversal,
+    /// lexical state and format-private data are not inherited. An enclosing read
+    /// must propagate failures to roll back shared asset knowledge.
+    CContext nestedDocumentInheritingKnowledge() const {
+        if (m_assetReadState.m_pState)
+            requireAssetRead();
+        auto child = nested();
+        child.m_objectIds.clear();
+        child.m_objects.clear();
+        child.m_constObjects.clear();
+        child.m_discoverObject = {};
+        child.m_resolveObject = {};
+        child.m_writeObjectEdge = {};
+        child.m_readObjectEdge = {};
+        child.m_readObjectValue = {};
+        child.m_readGraphReference = {};
+        child.m_writeOpaqueGraphReference = {};
+        child.m_field = {};
+        child.m_formatState.reset();
+        child.m_objectIdentity = ObjectIdentityEncoding::SEQUENTIAL;
+        child.m_bRequireOriginalGraphForOpaque = false;
+        child.m_bDeferUnknownPopulation = false;
+        child.m_pBinaryDocument = nullptr;
+        child.m_pStreamValues = nullptr;
+        child.m_pStreamCollections = nullptr;
+        child.m_pStreamGraphEnvelope = nullptr;
+        child.m_pStreamTextSyntax = nullptr;
+        return child;
+    }
+    /// Start a child with independently selected knowledge and policies, bounded
+    /// by the parent's remaining depth and per-operation resource limits. The
+    /// caller must supply framing and account for the outer aggregate byte budget.
+    CContext nestedDocumentIsolated(const CContext& options) const {
+        if (m_maxDepth < 2 || !options.m_maxDepth)
+            throw CError("serialization depth limit exceeded");
+        if (options.hasIdentityBindings() || options.hasTraversalServices() ||
+            options.hasRepresentationServices() || options.m_assetReadState.m_pState ||
+            (m_pAssetContext && m_pAssetContext == options.m_pAssetContext))
+            throw CError("isolated nested document requires independent options");
+        auto child = options;
+        child.m_maxDepth = std::min(m_maxDepth - 1, options.m_maxDepth);
+        child.m_maxString = std::min(m_maxString, options.m_maxString);
+        child.m_maxCollection = std::min(m_maxCollection, options.m_maxCollection);
+        child.m_maxGraphBytes = std::min(m_maxGraphBytes, options.m_maxGraphBytes);
+        child.m_maxBlobBytes = std::min(m_maxBlobBytes, options.m_maxBlobBytes);
+        return child;
+    }
+    /// Start an isolated child with default semantic policies.
+    CContext nestedDocumentIsolated() const {
+        return nestedDocumentIsolated(CContext{});
+    }
     /// Enter a nested sequence element, retaining the field identity and incrementing depth.
     CContext sequenceElement() const {
         auto child = nested();
