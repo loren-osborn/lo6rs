@@ -556,3 +556,38 @@ acceptance on the roadmap. No JIT/code generation or default format change
 without an explicit versioned decision. See verification history for actual
 local test scope. Pinned formatting, Doxygen generation and external CI remain
 outstanding.
+
+### Nested contexts, versioned format candidates and Wire dictionary agreement (2026-12-07)
+
+From `c6b80e5`, six implementation commits: `8afe204` (explicit nested
+physical/knowledge scopes), `99ff461` (self-describing Binary candidate),
+`3d9ee26` (common facade and reflected base), `5d1054a` (portable runtime
+schema Text tree envelope), `d305aa8` (typed ordered string dictionary
+negotiation), `267c664` (ready-gated external dictionary providers).
+
+Nested contexts consume depth and clear physical/traversal/identity services;
+inherit asset transaction or independently select policies with capped limits.
+Inherited errors must propagate; independent savepoints and explicit reflected
+nested-plan bindings remain outstanding. The Binary candidate `lo6rs.binary.v2`
+uses on-disk revision 5, embedded dictionaries and CRC32 global/per-class/
+vocabulary evidence. The legacy defaults remain unchanged. The Text runtime
+schema prototype has a fixed textual header and decimal extents; it installs
+portable runtime classes before reconstructing a tree in one asset transaction,
+with explicit trusted registry/bases. It is not a complete native schema or
+final merge-friendly grammar, and currently requires published runtime
+source declarations. `readSchema()` inspects without installing.
+
+Wire's first typed single-scope ordered string dictionary handshake is in
+`stream/wire_dictionary.hpp`: explicit authority/receiver, match or request,
+verified transfer and confirmation. The contract is fixed, invalid messages
+leave state unchanged, and a digest never supplies a missing mapping.
+`negotiated_string_dictionary_provider()` retains either endpoint, supplies
+nothing before ready, and subsequently supports actual dependent Binary
+objects. Both match and transfer branches have exact graph acceptance.
+CRC32 remains mismatch evidence, not authentication. No on-wire message
+encoding, class/resource exchange, session authority selection, replay or
+network transport yet. Next: bounded message encoding and transcript/replay,
+class dictionary synchronization, multiple knowledge prerequisites, then
+integrated dependent Wire object messages. Complete native Text schema,
+remaining transport/framing/knowledge integration, resource installation,
+actual historical fixtures and ALife/CI qualification remain required.

@@ -340,6 +340,36 @@ silhouettes, known poses and temporal evidence. Hidden geometry and original
 mesh topology need not be recoverable. Neither inverse image nor 3D reconstruction
 is a prerequisite for initial LO6RS releases.
 
+## Integrated format candidates and initial Wire negotiation checkpoint
+
+Explicit nested document context helpers now clear inherited physical and
+identity services. Semantic knowledge may be inherited in the enclosing asset
+transaction or independently selected with bounded child options. Parent and
+child dictionaries are independent unless explicitly supplied by a host. A
+caught inherited failure does not create a savepoint; propagate failure to the
+outer transaction. Bounds and exact frame consumption remain separate from the
+context helper.
+
+The opt-in Binary candidate uses revision 5 with embedded dictionaries,
+global/per-class schema evidence and dynamic vocabulary verification, exposed
+through `CBinaryConfiguration::selfDescribing()` and reflected base
+`lo6rs.binary.v2`. Existing defaults are unchanged; verification does not supply
+missing native implementations or authenticate content. A Text prototype uses
+`CTextRuntimeSchemaEnvelope` to deliver portable runtime declarations before a
+dependent tree with atomic contextual installation. It does not yet supply all
+native class layouts and its counted framing is not the final editing grammar.
+
+A typed string-dictionary exchange now implements the match-or-synchronize
+branch with immutable authority/receiver snapshots and explicit pending token
+checks. Both peers select the contract before exchange; messages cannot change
+the algorithm or storage codec. The ready-gated provider adapts the agreed
+mapping to ordinary external-dictionary Binary serialization, retaining the
+session and independently validating dependent documents. This is an initial
+single-subject protocol implementation, not yet a network message format or a
+security handshake. Bounded message encoding, class/resource synchronization,
+composed protocol steps, session authority/transport/error policy, and recorded
+branch evidence with replay remain outstanding. Existing static Wire is unchanged.
+
 ## Bounded implementation order
 
 1. Record this design and package it before changing C++.

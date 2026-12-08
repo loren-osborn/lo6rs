@@ -110,6 +110,22 @@ historical compatibility. Update this checklist at each bounded checkpoint.
 - [x] Sequential borrowed-buffer reads for independent sections without an
   extra contiguous document copy (individual sections remain staged).
 
+- [x] Explicit nested document contexts with inherited semantic knowledge or
+  independently selected asset policy, independent physical/identity services,
+  and parent resource ceilings. Inherited failures must propagate to the outer
+  transaction; a caught failure is not a nested savepoint.
+- [x] Opt-in self-describing Binary candidate (revision 5) with embedded
+  dictionaries, global/per-class/vocabulary evidence, all four document modes,
+  common facade and reflected `lo6rs.binary.v2` base. Revision 1 is unchanged.
+- [x] Initial Text tree envelope supplying portable runtime-class declarations,
+  inspection without installation, trusted installation and transactional
+  dependent reconstruction. Not the final native-schema/merge-friendly default.
+- [x] Initial typed Wire match-or-synchronize decision tree for ordered string
+  dictionaries, explicit authority and receiver states, immutable snapshots,
+  scope/digest checks and dependent mapping gates.
+- [x] Negotiated string dictionary providers integrated with existing external
+  Binary dictionary consumers; both branches reproduce equivalent graph bytes.
+
 ## Outstanding implementation and integration
 
 - [ ] General stream-backed bit transport and document-level mixed bit/byte
@@ -131,20 +147,24 @@ historical compatibility. Update this checklist at each bounded checkpoint.
   contracts to other component families and Text/Wire.
 - [ ] Actual read-time evidence and contextual provenance, beyond inspected
   verification results and static knowledge analysis.
-- [ ] **Next:** Catalog installation, configurable nested sessions and
-  integrated self-describing default Text/Binary profiles.
+- [ ] Catalog installation, explicit reflected nested-plan binding, independently
+  recoverable nested savepoints where required, and aggregate nested budgets.
 - [ ] Generalized ordered/positional property layouts, additional schema and
   dictionary source strategies, explicit source selection and context-aware
   unknown-class reconstruction. Independent class/string codecs and dynamic
   vocabulary fingerprint scopes are implemented within the stated scope.
 - [ ] Concrete host storage adapters/manifests with atomic cross-file publication
-  where required, bounded multi-source streaming and configurable nested
-  serialization sessions. All document modes now have independent buffers,
+  where required and bounded multi-source streaming. All Binary document modes now have independent buffers,
   explicit routing and a host publication transaction contract.
-- [ ] Final self-describing default Text and Binary profiles; qualify unchanged
-  legacy behavior and additional historical configurations separately.
-- [ ] Default Wire decision-tree protocol, authority, conditional knowledge
-  exchange, mismatch and rejection, deterministic captures and replay.
+- [ ] Finalize/qualify the versioned self-describing Binary candidate; extend
+  Text beyond runtime declarations to complete native class layouts, graph and
+  other modes, schema evidence and merge-friendly framing. Promote new defaults
+  only deliberately; qualify unchanged legacy/historical configurations.
+- [ ] **Next:** Wire bounded message encoding and direction/role contracts,
+  class dictionary and resource mapping synchronization, ordered multi-subject
+  decisions, session authority/error/timeouts, dependent object messages and
+  deterministic capture/replay with initial knowledge. Typed string exchange
+  and actual Binary consumer gating are implemented; existing Wire is static.
 - [ ] Real Zax/Velocity/Ricochet asset interoperability, ALife acceptance,
   release qualification and complete external compiler/SDK CI.
 

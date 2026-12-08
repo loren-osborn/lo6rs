@@ -3427,3 +3427,36 @@ configured-Binary, binary section directory and physical-profile suites
 seven-target build was deliberately interrupted after 21 compilation steps
 without diagnostics to prioritize these three suites; the other four suites
 were not rerun. Optional SDKs were disabled for this focused local build.
+
+### Nested formats and initial Wire negotiation (2026-12-07)
+
+Starting at `c6b80e5`, six independently tested implementation commits:
+`8afe204`, `99ff461`, `3d9ee26`, `5d1054a`, `d305aa8`, `267c664`.
+Initial missing-API tests confirmed before implementation. Strict standalone
+Clang 17 tests passed for each increment. The initial physical-profile build
+exceeded its execution limit; a separate retry passed before commit.
+
+The final fresh CMake Debug build (Clang 17, -O0 -g0, strict warnings-as-errors,
+optional SDKs disabled) completed all 23 selected build steps and passed five
+CTest suites in 0.13 seconds: binary schema validation, wire dictionary,
+physical profiles, schema definitions and context contract. Independent header
+probes for the new headers passed. GCC 14.2 passed the context-contract and
+Wire dictionary suites; Clang ASan/UBSan passed the Binary candidate suite
+before the negotiated-provider integration and the final Wire dictionary state
+machine suite. The final integrated Binary provider test was verified with
+Clang but not separately rerun with GCC or sanitizers. Both committed API
+reference checks passed; pinned formatting and fresh Doxygen generation and
+complete external CI remain outstanding.
+
+Tests exercise isolated nested physical state, inherited schema rollback,
+revision-5 Binary in all document modes, schema evidence and revision rejection,
+reflected profile round trips through three bootstrap formats, portable Text
+schema inspection and transaction rollback after malformed complete-length
+payloads, both dictionary negotiation branches and invalid message rejection,
+and actual dependent Binary graph reconstruction with negotiated mappings.
+The Text envelope is a portable runtime-schema tree prototype, not a complete
+native-schema Text default. The Wire protocol exchanges typed messages only;
+message bytes, class synchronization, multiple prerequisites and replay remain
+outstanding. No default format was switched. Inherited nested contexts do not
+provide independent savepoints, and aggregate resource accounting remains a
+host responsibility.
