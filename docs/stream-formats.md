@@ -1445,3 +1445,18 @@ StreamCharacterEncoding::UTF8), base64_field(quoted_field())))` writes
 `"BQ=="Hello` for `Hello`. The raw string payload remains arbitrary bytes.
 These factories are ordinary C++ components; recursive reflected parameters
 and document-level bit transport are still separate work.
+
+### Opt-in embedded class dictionary verification
+
+A sectioned Binary profile with revision greater than 1 may set
+`CBinaryConfiguration::m_pClassDictionaryDigest` to a trusted immutable digest
+implementation, for example `crc32_digest()`. The class section ends with an
+algorithm identity and digest, each independently framed by a little-endian
+32-bit byte count. Header flag bit 26 distinguishes this policy. The digest
+covers `canonical_class_dictionary()` (v1), not the dynamic type vocabulary,
+resource contents, object payload or native implementation. It is checked on
+inspection and before native reconstruction. Successful inspection reports
+`m_classDictionaryEvidence`; a missing, malformed, or mismatching digest rejects
+the document. The selected reader algorithm is never chosen by the document.
+Legacy revision 1 bytes and unvalidated profiles are unchanged. This is
+mismatch detection, not cryptographic authentication.

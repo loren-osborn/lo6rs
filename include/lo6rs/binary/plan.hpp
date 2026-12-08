@@ -156,6 +156,10 @@ inline void validate(const CBinaryConfiguration& f) {
         (f.customComponents() || !f.m_extraSections.empty() || !f.m_sectionOrder.empty()) &&
         f.m_revision <= 1)
         throw CError("custom binary components require a distinct sectioned format revision");
+    if (f.m_pClassDictionaryDigest &&
+        (f.m_magic.empty() || f.m_revision <= 1 || f.m_schemas != BinarySchemaSource::EMBEDDED ||
+         f.m_pClassDictionaryDigest->identity().empty()))
+        throw CError("class dictionary digest requires a versioned embedded schema");
     if (f.m_schemas == BinarySchemaSource::VERSIONED_EXTERNAL &&
         (f.m_classVersions.empty() == !f.m_classVersion))
         throw CError("versioned binary schema requires exactly one version map or provider");

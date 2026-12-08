@@ -3,6 +3,7 @@
  */
 #pragma once
 #include <lo6rs/memory.hpp>
+#include <lo6rs/stream/checksums.hpp>
 #include <array>
 #include <optional>
 #include <string>
@@ -35,5 +36,7 @@ struct CBinaryDocumentInfo {
     std::array<std::uint64_t, 3> m_sectionOffsets{};
     memory::Map<std::string, std::uint64_t> m_extraSectionOffsets;
     std::uint64_t m_size{};
+    /// Present only after successful embedded dictionary verification.
+    std::optional<CDigestEvidence> m_classDictionaryEvidence;
 };
 } // namespace lo6rs::serialization

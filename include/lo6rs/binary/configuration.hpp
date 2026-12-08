@@ -31,6 +31,8 @@ struct CBinaryConfiguration {
     memory::Map<std::string, std::uint32_t> m_classVersions;
     std::function<std::uint32_t(const CClassInfo&)> m_classVersion;
     std::function<std::optional<CBinaryTypeLayout>(const CType&)> m_describeType;
+    /// Optional global checksum of the embedded ordered class dictionary (revision > 1).
+    std::shared_ptr<const CStreamDigest> m_pClassDictionaryDigest;
     // Consumer-defined representations require a distinct externally agreed revision.
     std::optional<CStreamValueConfiguration> m_valueComponents;
     std::shared_ptr<const CStreamIndexCodec> m_pIndexComponent, m_pCountComponent;

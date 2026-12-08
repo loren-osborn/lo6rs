@@ -5,6 +5,8 @@
 #include <lo6rs/binary/scalar_description.hpp>
 #include <lo6rs/binary/recovery.hpp>
 #include <lo6rs/binary/io.hpp>
+#include <lo6rs/binary/schema_fingerprints.hpp>
+#include <lo6rs/binary/digest_io.hpp>
 #include <lo6rs/serialization/field_selection.hpp>
 #include <lo6rs/serialization/recovery_candidates.hpp>
 #include <lo6rs/detail/bounded_stream.hpp>
@@ -20,6 +22,7 @@ class CClassDictionary {
     const CStreamValueSession& m_values;
     memory::Vector<CBinaryClassLayout> m_classes;
     memory::Vector<CBinaryPropertyLayout> m_dynamicTypes;
+    std::optional<CDigestEvidence> m_classDictionaryEvidence;
     CStreamDictionary<std::string> m_classIds;
     memory::UnorderedMap<const CClassInfo*, std::size_t> m_registered;
     memory::UnorderedMap<const CClassInfo*, memory::Vector<std::string>> m_plans;
@@ -319,6 +322,9 @@ public:
             shapeWrite(out, describe(*t.m_pType, m_configuration, c, c.m_maxDepth), c,
                        c.m_maxDepth);
         }
+        if (const auto& digest_ptr = m_configuration.m_pClassDictionaryDigest)
+            write_digest_evidence(out, *digest_ptr,
+                canonical_class_dictionary(m_classes, {c.m_maxGraphBytes, c.m_maxDepth}), c);
         if (!out)
             throw CError("binary class dictionary byte limit exceeded");
         return std::move(buffer).str();
@@ -356,8 +362,12 @@ public:
         }
         if (!dynamic_enabled_bool && !m_dynamicTypes.empty())
             throw CError("unexpected binary dynamic vocabulary");
+        if (const auto& digest_ptr = m_configuration.m_pClassDictionaryDigest)
+            m_classDictionaryEvidence = read_verified_digest(in, *digest_ptr,
+                canonical_class_dictionary(m_classes, {c.m_maxGraphBytes, c.m_maxDepth}), c);
         require_end(in);
     }
+    const auto& classDictionaryEvidence() const noexcept { return m_classDictionaryEvidence; }
     void validateDynamicTypes(const CContext& c) const {
         auto schema_ptr = dynamic_property_schema();
         for (auto& t : m_dynamicTypes) {

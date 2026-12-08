@@ -14,6 +14,7 @@ inline constexpr std::uint32_t DYNAMIC_VOCABULARY_FLAG = 1u << 8;
 inline constexpr std::uint32_t ADDRESS_IDENTITY_FLAG = 1u << 12;
 inline constexpr std::uint32_t LEGACY_RESOURCE_FLAG = 1u << 13;
 inline constexpr std::uint32_t DIRECT_OBJECT_FLAG = 1u << 25;
+inline constexpr std::uint32_t CLASS_DICTIONARY_DIGEST_FLAG = 1u << 26;
 inline std::uint32_t flags(const CBinaryConfiguration& f, DocumentMode mode, const CContext& c,
                            bool has_dynamic_vocabulary_bool) {
     const bool graph_bool = mode == DocumentMode::GRAPH;
@@ -37,7 +38,8 @@ inline std::uint32_t flags(const CBinaryConfiguration& f, DocumentMode mode, con
            (static_cast<std::uint32_t>(f.representation(BinaryStringRole::RESOURCE_NAME)) << 21) |
            (std::uint32_t(f.customComponents()) << 23) |
            (std::uint32_t(!f.m_extraSections.empty()) << 24) |
-           (mode == DocumentMode::DIRECT_OBJECT ? DIRECT_OBJECT_FLAG : 0u);
+           (mode == DocumentMode::DIRECT_OBJECT ? DIRECT_OBJECT_FLAG : 0u) |
+           (f.m_pClassDictionaryDigest ? CLASS_DICTIONARY_DIGEST_FLAG : 0u);
 }
 /// Borrowed compiled section layout; does not own native object reconstruction.
 struct CDocumentTransport {

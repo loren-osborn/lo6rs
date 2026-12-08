@@ -224,6 +224,8 @@ public:
             } else if (section.m_name == "classes") {
                 step.m_provides.push_back(schema);
                 step.m_provides.push_back(keys);
+                if (m_configuration.m_pClassDictionaryDigest)
+                    step.m_verifies.push_back(schema.m_key);
             } else if (section.m_name == "objects") {
                 // Actual reconstruction starts after all section states have
                 // been decoded, including unrelated custom sections.
