@@ -103,6 +103,10 @@ if(lo6rs_testing)
   lo6rs_header_probe(lo6rs_bit_cursor_tests
     "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/bit_cursor.cpp"
     "lo6rs/stream/bit_cursor.hpp" "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n" "")
+  lo6rs_test(lo6rs_bit_stream_tests tests/bit_stream.cpp)
+  lo6rs_header_probe(lo6rs_bit_stream_tests
+    "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/bit_stream.cpp"
+    "lo6rs/stream/bit_stream.hpp" "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n" "")
   lo6rs_test(lo6rs_bit_component_tests tests/bit_components.cpp)
   lo6rs_header_probe(lo6rs_bit_component_tests
     "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/bit_components.cpp"

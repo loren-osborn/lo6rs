@@ -27,7 +27,8 @@ enum class StreamBitError {
     UNALIGNED,
     INVALID_PADDING,
     NOT_AT_END,
-    FINISHED
+    FINISHED,
+    IO_FAILURE
 };
 
 namespace stream_detail {
