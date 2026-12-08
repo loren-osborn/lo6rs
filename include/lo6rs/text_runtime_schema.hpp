@@ -18,31 +18,30 @@ namespace lo6rs::serialization {
  * Revision 1 uses decimal byte extents; the opt-in revision 2 uses line
  * indentation and explicit dedented terminators, permitting edits without
  * recalculating byte extents. Revision 3 additionally supplies and validates
- * selected class layouts. All revisions permit concatenation.
+ * selected class layouts; revision 4 extends selected semantic evidence.
+ * All revisions permit concatenation.
  */
 class CTextRuntimeSchemaEnvelope {
-    bool m_bIndented = false;
-    bool m_bClassLayouts = false;
-
-    explicit CTextRuntimeSchemaEnvelope(bool b_indented, bool class_layouts_bool = false)
-        : m_bIndented(b_indented), m_bClassLayouts(class_layouts_bool) {}
-
+    enum class Revision { COUNTED, INDENTED, CLASS_LAYOUTS, EXTENDED_LAYOUTS };
     enum class Mode { TREE, GRAPH, FOREST, DIRECT_OBJECT };
+    Revision m_revision = Revision::COUNTED;
+
+    explicit CTextRuntimeSchemaEnvelope(Revision revision) : m_revision(revision) {}
+    bool indented() const noexcept { return m_revision != Revision::COUNTED; }
+    bool classLayouts() const noexcept {
+        return m_revision == Revision::CLASS_LAYOUTS || extendedLayouts();
+    }
+    bool extendedLayouts() const noexcept { return m_revision == Revision::EXTENDED_LAYOUTS; }
 
     std::string_view magic(Mode mode) const noexcept {
-        if (mode == Mode::FOREST)
-            return m_bClassLayouts ? "LO6T-RUNTIME-FOREST-3\n"
-                                   : m_bIndented ? "LO6T-RUNTIME-FOREST-2\n"
-                                                 : "LO6T-RUNTIME-FOREST-1\n";
-        if (mode == Mode::DIRECT_OBJECT)
-            return m_bClassLayouts ? "LO6T-RUNTIME-OBJECT-3\n"
-                                   : m_bIndented ? "LO6T-RUNTIME-OBJECT-2\n"
-                                                 : "LO6T-RUNTIME-OBJECT-1\n";
-        if (m_bClassLayouts)
-            return mode == Mode::GRAPH ? "LO6T-RUNTIME-GRAPH-3\n" : "LO6T-RUNTIME-3\n";
-        if (mode == Mode::GRAPH)
-            return m_bIndented ? "LO6T-RUNTIME-GRAPH-2\n" : "LO6T-RUNTIME-GRAPH-1\n";
-        return m_bIndented ? "LO6T-RUNTIME-2\n" : "LO6T-RUNTIME-1\n";
+        // Explicit header for each mode/revision; a reader never selects a
+        // revision from the incoming bytes.
+        constexpr std::string_view headers[4][4] = {
+            {"LO6T-RUNTIME-1\n", "LO6T-RUNTIME-2\n", "LO6T-RUNTIME-3\n", "LO6T-RUNTIME-4\n"},
+            {"LO6T-RUNTIME-GRAPH-1\n", "LO6T-RUNTIME-GRAPH-2\n", "LO6T-RUNTIME-GRAPH-3\n", "LO6T-RUNTIME-GRAPH-4\n"},
+            {"LO6T-RUNTIME-FOREST-1\n", "LO6T-RUNTIME-FOREST-2\n", "LO6T-RUNTIME-FOREST-3\n", "LO6T-RUNTIME-FOREST-4\n"},
+            {"LO6T-RUNTIME-OBJECT-1\n", "LO6T-RUNTIME-OBJECT-2\n", "LO6T-RUNTIME-OBJECT-3\n", "LO6T-RUNTIME-OBJECT-4\n"}};
+        return headers[static_cast<std::size_t>(mode)][static_cast<std::size_t>(m_revision)];
     }
 
     void header(std::istream& in, Mode mode) const {
@@ -51,7 +50,7 @@ class CTextRuntimeSchemaEnvelope {
                 throw CError("invalid Text runtime schema envelope header");
     }
     void writePart(std::ostream& out, const CContext& c, std::string_view bytes) const {
-        if (m_bIndented) {
+        if (indented()) {
             indented_field()->write(out, c, [&](std::ostream& field) { detail::literal(field, bytes); });
         } else {
             decimal_index()->write(out, bytes.size());
@@ -59,7 +58,7 @@ class CTextRuntimeSchemaEnvelope {
         }
     }
     std::string readPart(std::istream& in, const CContext& c) const {
-        if (m_bIndented) {
+        if (indented()) {
             std::string bytes;
             indented_field()->read(in, c, [&](std::istream& field) {
                 bytes.assign(std::istreambuf_iterator<char>(field), {});
@@ -94,8 +93,8 @@ class CTextRuntimeSchemaEnvelope {
                                 : schema::CSchemaDocument{};
         const auto declaration = default_stream_text().encodeObject(
             declarations, options.nestedDocumentIsolated());
-        detail::CTextClassLayouts layouts(child);
-        if (m_bClassLayouts)
+        detail::CTextClassLayouts layouts(child, extendedLayouts());
+        if (classLayouts())
             child.m_observeObjectLayout = [&](const CObject& object, const CContext& c) {
                 layouts.capture(object, c);
             };
@@ -105,9 +104,9 @@ class CTextRuntimeSchemaEnvelope {
         auto document = stream_detail::stage_payload(options, [&](std::ostream& staged) {
             detail::literal(staged, magic(mode));
             writePart(staged, options, declaration);
-            if (!m_bIndented)
+            if (!indented())
                 detail::put(staged, '\n');
-            if (m_bClassLayouts) {
+            if (classLayouts()) {
                 const CStoredClassDictionaryCodec codec(decimal_index(), quoted_string());
                 writePart(staged, options, codec.encode(layouts.entries(), options));
             }
@@ -122,7 +121,7 @@ class CTextRuntimeSchemaEnvelope {
         std::istream bounded(&limited);
         header(bounded, mode);
         auto result = schemaPart(bounded, c);
-        if (!m_bIndented && detail::get(bounded) != '\n')
+        if (!indented() && detail::get(bounded) != '\n')
             throw CError("invalid Text runtime schema separator");
         return result;
     }
@@ -153,15 +152,15 @@ class CTextRuntimeSchemaEnvelope {
             throw CError("invalid Text runtime schema input");
         return read_asset_document(in, options, [&](std::istream& bounded, const CContext& active) {
             auto declaration = inspect(bounded, active, mode);
-            auto layouts = m_bClassLayouts ? readClassLayouts(bounded, active)
+            auto layouts = classLayouts() ? readClassLayouts(bounded, active)
                                            : memory::Vector<CBinaryClassLayout>{};
             auto bytes = readPart(bounded, active);
             if (!declaration.m_classes.empty())
                 schema::install_runtime_schema(declaration, active, codecs, bases);
             std::istringstream payload(bytes);
             auto child = active.nestedDocumentInheritingKnowledge();
-            detail::CTextClassLayouts inventory(std::move(layouts), child);
-            if (m_bClassLayouts) {
+            detail::CTextClassLayouts inventory(std::move(layouts), child, extendedLayouts());
+            if (classLayouts()) {
                 inventory.verifyAll(child);
                 child.m_allowGraphClass = [&, allow = child.m_allowGraphClass](const CClassInfo& cls) {
                     inventory.verify(cls, child);
@@ -186,18 +185,24 @@ public:
     CTextRuntimeSchemaEnvelope() = default;
     /// Explicitly select revision 2 with editable, indented schema and payload sections.
     static CTextRuntimeSchemaEnvelope mergeFriendly() {
-        return CTextRuntimeSchemaEnvelope(true);
+        return CTextRuntimeSchemaEnvelope(Revision::INDENTED);
     }
     /// Select revision 3: indented declarations, selected class layouts, and payload.
     /// Supplied shapes must match the host-selected native/runtime layouts exactly.
     static CTextRuntimeSchemaEnvelope withClassLayouts() {
-        return CTextRuntimeSchemaEnvelope(true, true);
+        return CTextRuntimeSchemaEnvelope(Revision::CLASS_LAYOUTS);
+    }
+    /// Select revision 4: additionally verify known numeric constraints/defaults
+    /// and paired enumeration spellings/defaults, recursively through types.
+    /// This remains selected evidence, not complete semantic equivalence.
+    static CTextRuntimeSchemaEnvelope withExtendedClassLayouts() {
+        return CTextRuntimeSchemaEnvelope(Revision::EXTENDED_LAYOUTS);
     }
     /// Inspect the class layout section immediately following the mode-specific
     /// schema inspection. No class is installed or native binding selected.
     memory::Vector<CBinaryClassLayout> readClassLayouts(std::istream& in,
                                                          const CContext& c = {}) const {
-        if (!m_bClassLayouts || !in)
+        if (!classLayouts() || !in)
             throw CError("Text class layout section not selected or invalid input");
         detail::CLimitedInput limited(in.rdbuf(), c.m_maxGraphBytes);
         std::istream bounded(&limited);

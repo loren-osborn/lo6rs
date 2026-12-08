@@ -1966,6 +1966,25 @@ remain unpublished until outer success; the asset context alone cannot undo
 arbitrary native effects of a successful nested operation. No graph identity
 semantics are added to forests or direct bodies.
 
+`withExtendedClassLayouts()` explicitly selects revision 4, with the same
+three indented parts and a distinct `-4` header in each document mode. It
+extends the existing type shape recursively, including contained collection
+and bitfield member types. For known `CIntegerType` descriptors, settings
+append `bounds-default` and the exact minimum, maximum and initial value as
+decimal integer strings (no floating conversion). For known `CFloatType`
+float/double descriptors, append `bounds-default-bits` and the three decimal
+unsigned IEEE-754 bit-pattern words, preserving even signed zero. Unrecognized
+numeric descriptors append `shape-only` instead of claiming bounds/defaults.
+For named enumerations append `text-names-default`, the default's programmatic
+name, and pairs of programmatic and human-readable choice names sorted by
+programmatic name. Native enum ordinals are not part of this named evidence.
+The existing sorted programmatic-name shape remains present. Exact comparison
+includes these additions even when a particular constraint or choice is not
+exercised by the object payload. Revisions 1–3 and Binary retain their existing
+representations. This is still selected evidence: other defaults, custom
+constraints, dynamic vocabulary, bitfield human names and resource mappings
+remain unverified. Metadata is still counted, not the final editable grammar.
+
 ### Initial negotiated Wire dictionary decision tree
 
 `lo6rs/stream/wire_dictionary.hpp` defines a typed, single-exchange protocol

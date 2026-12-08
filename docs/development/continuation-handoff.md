@@ -782,3 +782,18 @@ Tests include later-root failure and direct trailing data with staged runtime
 declarations, preserving both context and registered native values on error.
 Next: enrich semantic evidence and editable grammar without changing existing
 revision bytes, then connect prepared reflected mixed bit/byte transport.
+
+### Extended selected Text class layouts
+
+Starting at `65af4ad`, revision 4 (`withExtendedClassLayouts()`) retains the
+three indented sections and opts in through separate mode-specific headers.
+Recursive type descriptions append exact decimal integer bounds/defaults,
+unsigned IEEE float/double bit words for bounds/defaults, or `shape-only` for
+unrecognized numeric descriptors. Named enum evidence includes canonical
+programmatic/human name pairs and the default programmatic name, not native
+ordinals. Revision 3 and Binary shapes are unchanged. The implementation
+reuses the existing descriptor capabilities and known typed descriptors;
+not a general CType exporter. Next: add the remaining meaningful semantic
+metadata and contextual requirements, improve class editing grammar, and
+connect prepared reflected operations to mixed bit/byte streams. No default
+promotion, native installation or historical interoperability claim.

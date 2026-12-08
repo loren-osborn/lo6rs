@@ -293,3 +293,10 @@ support all three revisions, with mode-specific `readForestSchema()` and
 `readObjectSchema()` inspection. The direct reader checks the complete body
 extent before registered native publication. Runtime declarations and
 layout verification retain the same transactional rules as trees and graphs.
+
+`withExtendedClassLayouts()` selects revision 4 for every document mode. It
+adds exact native integer/float descriptor bounds and initial values and
+paired named-enum spellings/default to the recursive layout evidence. This
+is not a request to install those native types. Plain or unrecognized numeric
+storage descriptors explicitly supply shape only. Other semantic metadata
+and the final editable class grammar remain outstanding.

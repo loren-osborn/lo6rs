@@ -591,3 +591,18 @@ installation or physical plan switch occurs. Inherited direct reads require
 private destinations until outer success; the context cannot undo arbitrary
 native effects of successful nested calls. Full semantic class evidence and
 final editable class metadata grammar remain outstanding.
+
+### Extended selected Text type evidence
+
+Revision 4 is an opt-in extension of revision 3, not a default change. It
+adds native integer/float bounds and initial values for the known built-in
+numeric descriptors, using exact decimal integers and unsigned IEEE bit
+patterns rather than a potentially narrowing long-double intermediate.
+Unrecognized numeric descriptors explicitly remain shape-only. Named enums
+supply the default programmatic name and canonical pairs of programmatic and
+human-readable names, independent of native ordinal values. Recursive shapes
+are extended for contained types. This supplies and compares additional
+actual information, not a digest of omitted knowledge. The existing Binary
+shape codec and revision 3 bytes remain unchanged. Complete arbitrary CType
+constraints, all other defaults, bitfield human names, dynamic vocabulary,
+catalog requirements and editable class metadata grammar remain outstanding.

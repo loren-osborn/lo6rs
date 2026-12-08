@@ -224,10 +224,13 @@ See [verification history](../verification-history.md) for tested scope and
   runtime-class reconstruction and transactional declaration rollback.
 - [x] Opt-in revision 3 parent-first native/runtime selected class shape
   inventory, embedded object coverage and exact host layout comparison.
+- [x] Opt-in revision 4 extends recursive Text shapes with exact built-in
+  numeric bounds/defaults and paired named-enum spellings/default. Explicit
+  shape-only evidence for unrecognized numeric descriptors.
 - [ ] Complete semantic/native Text descriptions beyond the existing shape
-  vocabulary, including full constraints, enum spelling, dynamic vocabulary
-  and contextual resource knowledge; final editable class metadata grammar
-  and qualification. No implicit default change.
+  vocabulary, including other defaults and constraints, bitfield human names,
+  dynamic vocabulary and contextual resource knowledge; final editable class
+  metadata grammar and qualification. No implicit default change.
 - [x] Explicit forest and direct-object Text envelope modes for all three
   revisions, class identity and exact bounded native restoration.
 - [ ] Prepared reflected mixed bit/byte document transport and additional

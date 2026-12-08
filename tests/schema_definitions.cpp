@@ -174,7 +174,8 @@ void envelope_document_modes() {
     const CObject* roots[] = {&first, &second};
     for (const auto& envelope : {CTextRuntimeSchemaEnvelope{},
                                  CTextRuntimeSchemaEnvelope::mergeFriendly(),
-                                 CTextRuntimeSchemaEnvelope::withClassLayouts()}) {
+                                 CTextRuntimeSchemaEnvelope::withClassLayouts(),
+                                 CTextRuntimeSchemaEnvelope::withExtendedClassLayouts()}) {
         std::ostringstream forest;
         envelope.writeForest(forest, roots, codecs);
         std::istringstream inspect(forest.str());
@@ -286,6 +287,94 @@ void envelope_modes_rollback() {
     rejects([&] { envelope.readObject(bad_extent, destination, codecs, bases, failed); });
     check(destination.m_native == 77 && failed.m_pAssetContext->classes().empty(),
           "trailing direct payload published object or declarations");
+}
+
+struct CExtendedEnvelope : CObject {
+    std::uint64_t m_count = 9007199254740993ULL;
+    double m_ratio = 0.5;
+    int m_choice = 2;
+    std::vector<int> m_values = {3};
+    int m_plain = 8;
+    LO6RS_DECLARE_CLASS(CExtendedEnvelope, CObject);
+};
+LO6RS_BEGIN_CLASS(CExtendedEnvelope, "Extended Envelope")
+LO6RS_PROPERTY_NAMED(m_count, "count", "Count", integer_type<std::uint64_t>(
+    0, 9007199254740995ULL, 9007199254740993ULL));
+LO6RS_PROPERTY_NAMED(m_ratio, "ratio", "Ratio", float_type<double>(-1.0, 1.0, 0.5));
+LO6RS_PROPERTY_NAMED(m_choice, "choice", "Choice", enum_type<int>(
+    {{2, {"zeta", "Zeta"}}, {1, {"alpha", "Alpha"}}}, 2));
+LO6RS_PROPERTY_NAMED(m_values, "values", "Values", sequence_type(integer_type<int>(0, 5, 3)));
+LO6RS_PROPERTY_NAMED(m_plain, "plain", "Plain", value_type<int>());
+LO6RS_END_CLASS()
+
+void extended_layout_envelope() {
+    CSchemaRegistry codecs;
+    const auto envelope = CTextRuntimeSchemaEnvelope::withExtendedClassLayouts();
+    const CStoredClassDictionaryCodec stored(decimal_index(), quoted_string());
+    CExtendedEnvelope source;
+    std::ostringstream out;
+    envelope.writeTree(out, source, codecs);
+    const auto bytes = out.str();
+    std::istringstream inspect(bytes);
+    (void)envelope.readSchema(inspect);
+    const auto layouts = envelope.readClassLayouts(inspect);
+    check(layouts.size() == 2 && layouts[1].m_properties.size() == 5,
+          "missing extended class fields");
+    const auto& fields = layouts[1].m_properties;
+    check(fields[0].m_type.m_settings == memory::Vector<std::string>{
+              "unsigned", "64", "bounds-default", "0", "9007199254740995", "9007199254740993"},
+          "integer range/default lost exact precision");
+    check(fields[1].m_type.m_settings == memory::Vector<std::string>{
+              "ieee754", "64", "bounds-default-bits", "13830554455654793216", "4607182418800017408",
+              "4602678819172646912"}, "floating range/default lost exact bits");
+    check(fields[2].m_type.m_settings == memory::Vector<std::string>{
+              "alpha", "zeta", "text-names-default", "zeta", "alpha", "Alpha", "zeta", "Zeta"},
+          "enum names/default missing or not canonical");
+    check(fields[3].m_type.m_children[0].m_settings == memory::Vector<std::string>{
+              "signed", "32", "bounds-default", "0", "5", "3"}, "nested integer constraints missing");
+    check(fields[4].m_type.m_settings == memory::Vector<std::string>{
+              "signed", "32", "shape-only"}, "unrecognized numeric descriptor claimed constraints");
+    std::istringstream in(bytes + "next");
+    const auto restored_ptr = envelope.readTree(in, codecs, {});
+    const auto& restored = dynamic_cast<const CExtendedEnvelope&>(*restored_ptr);
+    check(restored.m_count == source.m_count && restored.m_choice == 2 &&
+              restored.m_values == source.m_values && in.peek() == 'n', "extended tree round trip failed");
+    const auto layout_bytes = stored.encode(layouts);
+    const auto offset = bytes.find(layout_bytes);
+    check(offset != std::string::npos, "missing extended layout bytes");
+    auto reject_layout = [&](const auto& changed) {
+        auto modified = bytes;
+        modified.replace(offset, layout_bytes.size(), stored.encode(changed));
+        std::istringstream bad(modified);
+        rejects([&] { (void)envelope.readTree(bad, codecs, {}); });
+    };
+    auto mismatch = layouts;
+    mismatch[1].m_properties[0].m_type.m_settings[4] = "9007199254740994";
+    reject_layout(mismatch);
+    mismatch = layouts;
+    mismatch[1].m_properties[1].m_type.m_settings.back() = "0";
+    reject_layout(mismatch);
+    mismatch = layouts;
+    mismatch[1].m_properties[2].m_type.m_settings[5] = "Changed Alpha";
+    reject_layout(mismatch); // Not the choice used by the payload.
+    mismatch = layouts;
+    mismatch[1].m_properties[2].m_type.m_settings[3] = "alpha";
+    reject_layout(mismatch);
+    mismatch = layouts;
+    mismatch[1].m_properties[3].m_type.m_children[0].m_settings.back() = "4";
+    reject_layout(mismatch);
+    std::ostringstream graph_out;
+    envelope.writeGraph(graph_out, source, codecs);
+    std::istringstream graph_in(graph_out.str());
+    auto graph = envelope.readGraph(graph_in, codecs, {});
+    check(dynamic_cast<CExtendedEnvelope&>(graph.root()).m_count == source.m_count,
+          "extended graph round trip failed");
+    std::istringstream wrong_revision(bytes);
+    rejects([&] { (void)CTextRuntimeSchemaEnvelope::withClassLayouts().readTree(wrong_revision, codecs, {}); });
+    std::ostringstream legacy;
+    CTextRuntimeSchemaEnvelope::withClassLayouts().writeTree(legacy, source, codecs);
+    std::istringstream old(legacy.str());
+    rejects([&] { (void)envelope.readTree(old, codecs, {}); });
 }
 
 void type_codecs() {
@@ -697,6 +786,7 @@ int main() try {
     native_layout_envelope();
     envelope_document_modes();
     envelope_modes_rollback();
+    extended_layout_envelope();
     schema_round_trip();
     std::cout << "schema definitions PASS\n";
     return 0;

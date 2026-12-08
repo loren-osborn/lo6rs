@@ -5,8 +5,100 @@
 #include <lo6rs/binary/class_dictionary_storage.hpp>
 #include <lo6rs/binary/type_description.hpp>
 #include <lo6rs/serialization/field_selection.hpp>
+#include <lo6rs/reflection/scalar_types.hpp>
+#include <algorithm>
+#include <bit>
 
 namespace lo6rs::serialization::detail {
+// Revision 4 extends the existing recursive shapes without changing Binary
+// or revision 3. Exact numeric metadata must not pass through long double
+// (which cannot represent all uint64_t values on every supported compiler).
+template <class T> bool append_text_numeric_bounds(const CType& type, CBinaryTypeLayout& shape) {
+    const auto* numeric_ptr = [&] {
+        if constexpr (std::is_integral_v<T>)
+            return dynamic_cast<const CIntegerType<T>*>(&type);
+        else
+            return dynamic_cast<const CFloatType<T>*>(&type);
+    }();
+    if (!numeric_ptr)
+        return false;
+    if constexpr (std::is_integral_v<T>) {
+        shape.m_settings.emplace_back("bounds-default");
+        for (T value : {numeric_ptr->minimum(), numeric_ptr->maximum(), numeric_ptr->initialValue()})
+            shape.m_settings.push_back(std::to_string(value));
+    } else {
+        static_assert(std::numeric_limits<T>::is_iec559);
+        using Word = std::conditional_t<sizeof(T) == 4, std::uint32_t, std::uint64_t>;
+        shape.m_settings.emplace_back("bounds-default-bits");
+        for (T value : {numeric_ptr->minimum(), numeric_ptr->maximum(), numeric_ptr->initialValue()})
+            shape.m_settings.push_back(std::to_string(std::bit_cast<Word>(value)));
+    }
+    return true;
+}
+
+inline void extend_text_type_shape(const CType& type, CBinaryTypeLayout& shape) {
+    // The ordinary description has already checked child types and depth.
+    auto nested = [&](std::size_t index, const CType* type_ptr) {
+        extend_text_type_shape(*type_ptr, shape.m_children.at(index));
+    };
+    switch (type.kind()) {
+    case TypeKind::ARRAY:
+    case TypeKind::SEQUENCE:
+    case TypeKind::OPTIONAL:
+        nested(0, type.elementType());
+        break;
+    case TypeKind::VARIANT:
+        for (std::size_t i = 0; i < type.alternativeCount(); ++i)
+            nested(i, type.alternativeType(i));
+        break;
+    case TypeKind::ASSOCIATIVE:
+        nested(0, type.keyType());
+        nested(1, type.mappedType());
+        break;
+    case TypeKind::BITFIELD: {
+        const auto members = type.bitfieldMembers();
+        for (std::size_t i = 0; i < members.size(); ++i) {
+            auto& member = shape.m_children.at(i);
+            extend_text_type_shape(*members[i].m_pType, member.m_children.at(0));
+        }
+        break;
+    }
+    case TypeKind::ENUMERATION: {
+        auto choices = type.choices();
+        std::sort(choices.begin(), choices.end(), [](const CName& a, const CName& b) {
+            return a.m_programmatic < b.m_programmatic;
+        });
+        shape.m_settings.emplace_back("text-names-default");
+        shape.m_settings.push_back(type.enumName(type.defaultValue()));
+        for (const auto& choice : choices) {
+            shape.m_settings.emplace_back(choice.m_programmatic);
+            shape.m_settings.emplace_back(choice.m_human);
+        }
+        break;
+    }
+    default:
+        if (shape.m_tag == "integer" || shape.m_tag == "float") {
+            // A native storage width alone does not authorize a semantic cast.
+            const bool described_bool = append_text_numeric_bounds<char>(type, shape) ||
+                append_text_numeric_bounds<signed char>(type, shape) ||
+                append_text_numeric_bounds<unsigned char>(type, shape) ||
+                append_text_numeric_bounds<short>(type, shape) ||
+                append_text_numeric_bounds<unsigned short>(type, shape) ||
+                append_text_numeric_bounds<int>(type, shape) ||
+                append_text_numeric_bounds<unsigned int>(type, shape) ||
+                append_text_numeric_bounds<long>(type, shape) ||
+                append_text_numeric_bounds<unsigned long>(type, shape) ||
+                append_text_numeric_bounds<long long>(type, shape) ||
+                append_text_numeric_bounds<unsigned long long>(type, shape) ||
+                append_text_numeric_bounds<float>(type, shape) ||
+                append_text_numeric_bounds<double>(type, shape);
+            if (!described_bool)
+                shape.m_settings.emplace_back("shape-only");
+        }
+        break;
+    }
+}
+
 /** Operation-local parent-first inventory of selected reflected class layouts.
  * Text class/field spellings identify entries; type descriptions reuse the
  * existing semantic shape vocabulary (including programmatic reference names).
@@ -16,6 +108,7 @@ class CTextClassLayouts {
     memory::Vector<CBinaryClassLayout> m_entries;
     memory::Map<std::string, std::size_t, std::less<>> m_indices;
     const std::size_t m_maxDepth;
+    const bool m_bExtended;
 
     static std::string name(const CClassInfo& cls, const CContext& c) {
         return std::string(graph_class_name(cls, c).m_human);
@@ -27,9 +120,13 @@ class CTextClassLayouts {
             throw CError("Text class property count exceeded");
         memory::Vector<CBinaryPropertyLayout> result;
         const CBinaryConfiguration descriptions;
-        for (std::size_t i = inherited; i < selected.size(); ++i)
-            result.push_back({std::string(selected[i].m_name),
-                              binary_detail::describe(selected[i].type(), descriptions, c, m_maxDepth)});
+        for (std::size_t i = inherited; i < selected.size(); ++i) {
+            const auto& type = selected[i].type();
+            auto shape = binary_detail::describe(type, descriptions, c, m_maxDepth);
+            if (m_bExtended)
+                extend_text_type_shape(type, shape);
+            result.push_back({std::string(selected[i].m_name), std::move(shape)});
+        }
         return result;
     }
     std::size_t visit(const CClassInfo& cls, const CContext& c, std::size_t depth,
@@ -62,9 +159,11 @@ class CTextClassLayouts {
     }
 
 public:
-    explicit CTextClassLayouts(const CContext& c) : m_maxDepth(c.m_maxDepth) {}
-    CTextClassLayouts(memory::Vector<CBinaryClassLayout> entries, const CContext& c)
-        : m_entries(std::move(entries)), m_maxDepth(c.m_maxDepth) {
+    explicit CTextClassLayouts(const CContext& c, bool extended_bool = false)
+        : m_maxDepth(c.m_maxDepth), m_bExtended(extended_bool) {}
+    CTextClassLayouts(memory::Vector<CBinaryClassLayout> entries, const CContext& c,
+                      bool extended_bool = false)
+        : m_entries(std::move(entries)), m_maxDepth(c.m_maxDepth), m_bExtended(extended_bool) {
         for (std::size_t i = 0; i < m_entries.size(); ++i)
             m_indices.emplace(m_entries[i].m_name, i);
     }

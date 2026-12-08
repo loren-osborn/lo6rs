@@ -3628,3 +3628,19 @@ concatenation, wrong mode and direct class, host allowlist, truncation,
 transactional runtime declaration success, failed later forest root, malformed
 native value and extra direct-body bytes with unchanged destination and context.
 No full suite, fresh Doxygen, pinned formatting or external CI qualification.
+
+## Extended selected Text class layouts (2026-12-07)
+
+Starting at `65af4ad`, strict Clang 17 Debug test compilation first failed for
+missing `withExtendedClassLayouts()`. The implementation and independent
+header probe compiled; the initial build was interrupted before linking,
+then linked normally and passed both focused suites. A final strict rebuild
+and schema definitions/graph CTest run passed (0.09 seconds). Tests verify
+exact uint64_t values beyond double precision, IEEE float bounds/default
+words, sorted paired enumeration names and default (including a changed
+unused choice), nested sequence scalar constraints, explicitly shape-only
+plain numeric descriptors, native tree/graph round trips, forest/direct
+operations and cross-revision rejection. The previous rollback and extent
+tests also pass. Naming, committed API snapshot and whitespace checks passed.
+No fresh Doxygen, pinned formatting, full regression suite, GCC/MSVC/macOS
+or external CI qualification. Existing RTTI use remains; no new dependency.
