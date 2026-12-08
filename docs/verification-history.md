@@ -3786,3 +3786,15 @@ forest and ignored stale unused known layout. No compiler warnings suppressed
 or existing tests disabled. Naming, committed API snapshot and whitespace
 checks passed. Fresh pinned formatting/Doxygen, full regression, sanitizers,
 other compilers and external CI remain outstanding.
+
+### Native event listener foundation (December 8)
+
+Starting from `466ff8a`, the existing strict Clang 17 Debug schema CTest
+passed (0.13 s). The new event suite first failed to compile for the
+missing header, then built and passed under the same warning policy
+(0.01 s CTest) including an independent event header probe. Tests cover
+passive/default listeners, virtual dispatch through CObject, ignored
+unrelated events, generated unknown and runtime-derived listeners, unchanged
+reflected ancestry and no implicit event serialization. A standalone event
+header consumer also compiled and ran with `-fno-rtti -fno-exceptions`.
+This is not a library-wide RTTI/exceptions-disabled qualification.

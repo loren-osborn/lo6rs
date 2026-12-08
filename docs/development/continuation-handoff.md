@@ -946,3 +946,14 @@ Resolved identity cannot be changed by the event. External callback effects
 are not rolled back. Unknown names, unavailable shape descriptors and
 portable installation conflicts remain distinct paths. No Binary/Wire event
 integration, reflected policy declarations or default changes in this slice.
+
+### Native event listener foundation
+
+`lo6rs/event.hpp` declares polymorphic `CEvent` and `CEventListener` with
+empty virtual `receiveEvent(const CEvent&)`. All CObjects inherit the
+listener, including generated native unknown/runtime bridges. No reflected
+base/property, implicit dispatch, subscriptions, ownership or script bridge.
+Synchronous borrowed event; applications choose routing/type discrimination.
+Native ABI changes, rebuild consumers. Keep existing trusted serialization
+callback decisions separate from generic notification. See verification
+history for focused test scope.

@@ -94,6 +94,20 @@ Inferred class/property definitions
 are separate from authoritative runtime definitions (§§7 and 9); see
 [late-bound reflected classes](runtime-classes.md) for current support.
 
+### Native event listeners
+
+Every `CObject` also implements the lightweight `CEventListener` interface
+from `<lo6rs/event.hpp>`. Applications derive arbitrary events from `CEvent`
+and override `void receiveEvent(const CEvent&)` in interested objects. The
+inherited implementation ignores all events. Delivery is synchronous, the
+argument is borrowed, and callers choose the recipients and lifetime. There
+is no implicit broadcast, subscription registry or event serialization.
+Neither base is a reflected class, so the reflected parent chain and
+property layouts remain unchanged. Generated unknown and runtime-derived
+objects inherit their native base's event handling. Script-visible or
+runtime-defined event overrides are a separate future integration decision.
+This changes the native C++ class layout/ABI; rebuild all consumers.
+
 ## Reflection implementation map
 
 `reflection.hpp` is the convenient full native-reflection entry point.

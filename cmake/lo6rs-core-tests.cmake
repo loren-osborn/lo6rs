@@ -251,6 +251,10 @@ if(lo6rs_testing)
       graph_rollback)
     lo6rs_test(lo6rs_${area}_tests tests/${area}.cpp)
   endforeach()
+  lo6rs_test(lo6rs_events_tests tests/events.cpp)
+  lo6rs_header_probe(lo6rs_events_tests
+    "${CMAKE_CURRENT_BINARY_DIR}/reflection-header-tests/event.cpp"
+    "lo6rs/event.hpp" "" "")
   lo6rs_header_probe(lo6rs_self_reflection_tests
     "${CMAKE_CURRENT_BINARY_DIR}/reflection-header-tests/self_reflection.cpp"
     "lo6rs/self_reflection.hpp" "" "")

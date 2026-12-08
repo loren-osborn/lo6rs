@@ -86,6 +86,7 @@ Use `<lo6rs/lo6rs.hpp>` for the common core or the narrow header for the capabil
 | Header in `include/lo6rs/` | Entry points / responsibility |
 |---|---|
 | `memory.hpp` | Link-time allocation provider declarations, default macro, standard allocator, managed string, PMR resource and ownership adapters |
+| `event.hpp` | Native `CEvent` and `CEventListener` contracts inherited by `CObject` |
 | `bitfield.hpp` | Named packed fields over integral native storage |
 | `reflection/`, `reflection.hpp` | [Native reflection contracts and implementation map](architecture.md#reflection-implementation-map): `CObject`, `CClassInfo`, `CType`, `CProperty`, `CMethod`, descriptors and declaration macros; umbrella include |
 | `formats/`, `formats.hpp` | [Native format infrastructure](stream-formats.md#native-format-infrastructure): `CCodec`, `CContext`, format policies, I/O and registry |

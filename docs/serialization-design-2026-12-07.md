@@ -768,3 +768,12 @@ unsupported descriptor descriptions and portable declaration installation
 conflicts are not yet handled by this event. Broader reader knowledge events,
 reflected mismatch policy selection (not executable callbacks), and Binary/Wire
 integration remain future work. Legacy defaults and physical bytes unchanged.
+
+### General native event contract (owner clarification, December 8)
+
+All CObjects should be event listeners. The minimal native contract is a
+polymorphic CEvent and CEventListener with a default no-op receiveEvent;
+application classes may override it. This capability is orthogonal to the
+reflected schema hierarchy and physical encoding. Do not mandate a global
+bus, unsolicited broadcast, event serialization or a scripting bridge.
+Trusted reconstruction decisions remain explicit and transactional.
