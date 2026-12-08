@@ -21,8 +21,93 @@ void check(bool value_bool) {
     if (!value_bool)
         throw std::runtime_error("independent native value contract failed");
 }
+template <class Exception, class Action> void rejects(Action action) {
+    try {
+        action();
+    } catch (const Exception&) {
+        return;
+    }
+    throw std::runtime_error("expected native value rejection");
+}
+
+void check_value_transitions() {
+    const auto small_ptr = integer_type<int>(1, 5, 3);
+    const auto large_ptr = integer_type<int>(10, 20, 15);
+    CRuntimeValue small(small_ptr, 4);
+    CRuntimeValue large(large_ptr, 18);
+    const auto* small_address = small.address();
+    const auto* large_address = large.address();
+    small.swap(large);
+    check(small.descriptor() == large_ptr && small.address() == large_address);
+    check(large.descriptor() == small_ptr && large.address() == small_address);
+    check(memory::any_cast<int>(small.boxed()) == 18 && large.get<int>() == 4);
+    rejects<std::out_of_range>([&] { small.assign(4); });
+    check(small.address() == large_address && small.get<int>() == 18);
+
+    // Assignment through an alias must retain both storage and descriptor.
+    auto& alias = small;
+    small = alias;
+    small = std::move(alias);
+    check(small.address() == large_address && small.descriptor() == large_ptr);
+    large = std::move(small);
+    check(large.address() == large_address && large.get<int>() == 18);
+    check(!small && !small.descriptor());
+    rejects<std::logic_error>([&] { (void)small.address(); });
+    rejects<std::logic_error>([&] { (void)small.boxed(); });
+    rejects<std::logic_error>([&] { small.assign(15); });
+    rejects<std::logic_error>([&] { small.reset(); });
+    rejects<std::logic_error>([&] { (void)small.get<int>(); });
+    CRuntimeValue empty_copy(small);
+    check(!empty_copy && !empty_copy.descriptor());
+    large = empty_copy;
+    check(!large && !large.descriptor());
+    small = CRuntimeValue(small_ptr);
+    check(small.get<int>() == 3);
+    large.swap(small);
+    check(!small && large.descriptor() == small_ptr && large.get<int>() == 3);
+}
+
+void check_descriptor_interning() {
+    rejects<std::invalid_argument>([] { (void)canonical_type<int>({}); });
+    std::weak_ptr<const CNativeType<int>> weak;
+    {
+        const auto first_ptr = integer_type<int>(101, 109, 104);
+        const auto equal_ptr = integer_type<int>(101, 109, 104);
+        const auto different_ptr = integer_type<int>(101, 109, 105);
+        check(first_ptr == equal_ptr && first_ptr != different_ptr);
+        weak = first_ptr;
+    }
+    check(weak.expired());
+    const auto renewed_ptr = integer_type<int>(101, 109, 104);
+    check(CRuntimeValue(renewed_ptr).get<int>() == 104);
+    check(renewed_ptr == integer_type<int>(101, 109, 104));
+}
+
+void check_native_assignment() {
+    const auto type_ptr = integer_type<int>(1, 5, 3);
+    check(type_ptr->supportsDirectNativeAssignment());
+    int target = 3;
+    const int valid = 5, invalid = 9;
+    type_ptr->assignNativeValue(&target, &valid);
+    check(target == 5);
+    rejects<std::out_of_range>([&] { type_ptr->assignNativeValue(&target, &invalid); });
+    check(target == 5);
+    // A rollback restores the saved native representation, not a new edit.
+    type_ptr->restoreNativeValue(&target, &invalid);
+    check(target == 9);
+    rejects<std::out_of_range>([&] { type_ptr->assignNativeValue(&target, &target); });
+    check(target == 9);
+    type_ptr->restoreNativeValue(&target, &target);
+    check(target == 9);
+    type_ptr->assignNativeValue(&target, &valid);
+    type_ptr->assignNativeValue(&target, &target);
+    check(target == 5);
+}
 } // namespace
 int main() try {
+    check_value_transitions();
+    check_descriptor_interning();
+    check_native_assignment();
     auto type_ptr = integer_type<int>(1, 5, 3);
     check(type_ptr->definitionObject());
     // The optional metaclasses are not registered merely by creating a type.
