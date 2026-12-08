@@ -3879,3 +3879,22 @@ to live class/property descriptors. Existing editor, scripting, ILCPL const
 handles, descriptor lifetime and no-I/O checks pass. Public naming, committed
 LO6RS/ILCPL API snapshot and whitespace checks pass. No fresh pinned formatting
 or Doxygen, sanitizer, full test suite or external CI qualification.
+
+### Independent Text metadata emission (December 8)
+
+Starting at `d4971ee`, test-first schema compilation rejected the missing
+`TextSchemaEmission`/`withMetadataEmission()` API. Strict Clang 17 Debug
+rebuilt schema definitions and reflected Text schema configuration including
+independent envelope/configuration header probes. Final self-reflection,
+schema definitions and Text schema configuration CTest passed 3/3 (0.16 s).
+All four emission combinations in all four modes match the bytes of the
+corresponding manually removed sections and reconstruct known instances
+with supplementary coverage in concatenated nonseekable documents. Invalid
+policy values and earlier-revision selection reject. Declaration-only output
+includes selected runtime ancestry and reconstructs a fresh context; layout-
+and payload-only output succeed with a known runtime descriptor lacking a
+portable declaration codec. Prior read policies, metadata inspection, mismatch
+and rollback tests, and all seven reflected bootstrap revision tests pass.
+Public naming, committed LO6RS/ILCPL API snapshot and whitespace checks pass.
+No pinned formatting, fresh Doxygen generation, full regression, sanitizer,
+other compiler or external CI qualification. No existing default changed.

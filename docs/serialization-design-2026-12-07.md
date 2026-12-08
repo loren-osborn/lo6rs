@@ -822,3 +822,15 @@ evidence, programmatic inspection, reconstruction and compatibility instead.
 Unpublished trusted builder APIs and independently editable configuration
 records remain legitimate. The existing exact/supplementary policies and
 application-controlled contextual translations remain in force.
+
+### Independent Text metadata emission
+
+Revision 7 can explicitly emit both selected metadata sections (default),
+portable declarations only, class layouts only or neither. Avoid computing
+omitted evidence; declaration-only selection traverses identities/ancestors
+without describing layouts. This supports application-known or externally
+supplied knowledge without forcing a portable codec for every selected
+runtime descriptor. It does not prove that such knowledge exists, relax
+reader policies, or change the current physical revision. The existing
+reflected configuration record remains byte-compatible; exposing non-default
+emission in a future versioned configuration declaration is outstanding.

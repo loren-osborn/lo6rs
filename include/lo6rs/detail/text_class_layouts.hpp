@@ -308,6 +308,21 @@ public:
     bool captured(const CClassInfo& cls) const {
         return m_capturedClasses.contains(&cls);
     }
+    /// Select only identities for portable declaration capture, without
+    /// computing layout evidence which is not requested by the writer.
+    void captureIdentity(const CObject& object, const CContext& c) {
+        auto depth = m_maxDepth;
+        for (auto* cls_ptr = &supplementaryClass(object); cls_ptr; cls_ptr = cls_ptr->parent()) {
+            if (!depth)
+                throw CError("Text class inheritance depth exceeded");
+            --depth;
+            if (!m_capturedClasses.contains(cls_ptr)) {
+                if (m_capturedClasses.size() >= c.m_maxCollection)
+                    throw CError("Text class selection count exceeded");
+                m_capturedClasses.insert(cls_ptr);
+            }
+        }
+    }
     void capture(const CObject& object, const CContext& c) {
         if (object.genericData() && object.genericData()->m_unknownClassName)
             throw CError("unresolved class has no verified Text layout");

@@ -1014,3 +1014,13 @@ inspection-only metaclasses remain; all five base metaclasses now expose
 objects. `CProperty::readOnly()` still means instance field mutability, not
 descriptor mutability. Detached portable records and reflected configuration
 remain ordinary data, not native bindings. No physical format change.
+
+### Independent Text writer metadata selection
+
+`TextSchemaEmission` and `withMetadataEmission()` select ALL (default),
+DECLARATIONS_ONLY, LAYOUTS_ONLY or NONE on the prepared revision 7 envelope.
+Earlier revisions reject the option. Writer skips omitted metadata work;
+identity-only capture preserves selected runtime ancestry without describing
+layouts. No change to read policies, required knowledge, physical framing or
+prior bytes. Existing reflected Text configuration v1 is unchanged; a
+versioned declaration exposing the new choice remains outstanding.

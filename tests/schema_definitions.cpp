@@ -177,6 +177,9 @@ void optional_schema_sections() {
     const auto exact = CTextRuntimeSchemaEnvelope::withOptionalSchemaSections();
     const auto supplementary = exact.withClassLayoutPolicy(TextClassLayoutPolicy::SUPPLEMENTARY)
                                    .withRuntimeDeclarationPolicy(TextRuntimeDeclarationPolicy::ON_DEMAND);
+    rejects([&] { (void)exact.withMetadataEmission(static_cast<TextSchemaEmission>(99)); });
+    rejects([&] { (void)CTextRuntimeSchemaEnvelope::withSelectedSchema()
+                            .withMetadataEmission(TextSchemaEmission::NONE); });
     CBase source;
     source.m_native = 73;
     const CObject* roots[] = {&source};
@@ -266,6 +269,19 @@ void optional_schema_sections() {
             for (bool layouts_bool : {false, true}) {
                 const auto document = prefix + (schema_bool ? schema_part : "") +
                                       (layouts_bool ? layout_part : "") + payload_part;
+                const auto policy = schema_bool
+                    ? (layouts_bool ? TextSchemaEmission::ALL : TextSchemaEmission::DECLARATIONS_ONLY)
+                    : (layouts_bool ? TextSchemaEmission::LAYOUTS_ONLY : TextSchemaEmission::NONE);
+                const auto writer = exact.withMetadataEmission(policy);
+                std::ostringstream generated;
+                switch (mode) {
+                case 0: writer.writeTree(generated, source, codecs); break;
+                case 1: writer.writeGraph(generated, source, codecs); break;
+                case 2: writer.writeForest(generated, roots, codecs); break;
+                case 3: writer.writeObject(generated, source, codecs); break;
+                }
+                check(generated.str() == document, "emission policy changed retained bytes");
+                read(supplementary, generated.str());
                 std::istringstream raw(document);
                 lo6rs::serialization::detail::CLimitedInput limited(raw.rdbuf(), document.size());
                 std::istream input(&limited);
@@ -881,6 +897,38 @@ void selected_schema_envelope() {
     auto unsupported_ptr = unused.create();
     rejects([&] { envelope.writeTree(rejected, *unsupported_ptr, codecs, source); });
     check(rejected.str().empty(), "unsupported selected declaration partially published");
+    const auto optional = CTextRuntimeSchemaEnvelope::withOptionalSchemaSections();
+    const auto declarations_only = optional.withMetadataEmission(TextSchemaEmission::DECLARATIONS_ONLY)
+                                           .withClassLayoutPolicy(TextClassLayoutPolicy::SUPPLEMENTARY);
+    std::ostringstream declarations_out;
+    declarations_only.writeTree(declarations_out, *root_ptr, codecs, source);
+    std::istringstream declarations_inspect(declarations_out.str());
+    const auto metadata = declarations_only.inspectTreeMetadata(declarations_inspect);
+    check(metadata.m_runtimeDeclarations && metadata.m_runtimeDeclarations->m_classes.size() == 2 &&
+              !metadata.m_classLayouts, "declaration-only emission lost selected ancestry");
+    auto declarations_target = environment();
+    std::istringstream declarations_input(declarations_out.str());
+    auto declarations_restored_ptr = declarations_only.readTree(declarations_input, codecs, bases,
+                                                                 declarations_target);
+    check(declarations_restored_ptr->classInfo().property("score").get<int>(*declarations_restored_ptr) == 7,
+          "declaration-only emission failed reconstruction");
+    // The selected runtime type has no portable declaration codec, but the
+    // application can supply the authoritative definition independently.
+    for (auto emission : {TextSchemaEmission::LAYOUTS_ONLY, TextSchemaEmission::NONE}) {
+        const auto writer = optional.withMetadataEmission(emission)
+                                    .withClassLayoutPolicy(TextClassLayoutPolicy::SUPPLEMENTARY);
+        std::ostringstream known_out;
+        writer.writeTree(known_out, *unsupported_ptr, codecs, source);
+        std::istringstream known_inspect(known_out.str());
+        const auto known_metadata = writer.inspectTreeMetadata(known_inspect);
+        check(!known_metadata.m_runtimeDeclarations &&
+                  known_metadata.m_classLayouts.has_value() == (emission == TextSchemaEmission::LAYOUTS_ONLY),
+              "explicit omission required unsupported portable codec");
+        std::istringstream known_input(known_out.str());
+        auto known_ptr = writer.readTree(known_input, codecs, bases, source);
+        check(&known_ptr->classInfo() == &unused, "omitted declaration lost known class identity");
+    }
+
     const auto legacy = CTextRuntimeSchemaEnvelope::withScalarAndBitfieldLayouts();
     rejects([&] { legacy.writeTree(rejected, *root_ptr, codecs, source); });
     check(rejected.str().empty(), "legacy declaration selection changed");

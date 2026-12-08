@@ -19,6 +19,9 @@ namespace lo6rs::serialization {
 enum class TextClassLayoutPolicy { EXACT, SUPPLEMENTARY };
 /// Portable declaration installation timing, independent of physical framing.
 enum class TextRuntimeDeclarationPolicy { EAGER, ON_DEMAND };
+/// Optional writer metadata selection for the tagged revision only.
+/// Independent of reader coverage, mismatch and reconstruction policies.
+enum class TextSchemaEmission { ALL, DECLARATIONS_ONLY, LAYOUTS_ONLY, NONE };
 /** Parsed leading schema evidence, without object construction or native
  * binding selection. An absent optional is distinct from a present empty
  * section; neither implies that required reader knowledge is available.
@@ -49,6 +52,16 @@ class CTextRuntimeSchemaEnvelope {
     TextRuntimeDeclarationPolicy m_declarationPolicy = TextRuntimeDeclarationPolicy::EAGER;
     TextClassLayoutMismatchPolicy m_mismatchPolicy = TextClassLayoutMismatchPolicy::REQUIRE_MATCH;
     TextClassLayoutMismatchHandler m_mismatchHandler;
+    TextSchemaEmission m_metadataEmission = TextSchemaEmission::ALL;
+
+    bool emitDeclarations() const noexcept {
+        return m_metadataEmission == TextSchemaEmission::ALL ||
+               m_metadataEmission == TextSchemaEmission::DECLARATIONS_ONLY;
+    }
+    bool emitLayouts() const noexcept {
+        return classLayouts() && (m_metadataEmission == TextSchemaEmission::ALL ||
+                                  m_metadataEmission == TextSchemaEmission::LAYOUTS_ONLY);
+    }
 
     bool supplementaryLayouts() const noexcept {
         return m_layoutPolicy == TextClassLayoutPolicy::SUPPLEMENTARY;
@@ -163,28 +176,35 @@ class CTextRuntimeSchemaEnvelope {
         };
         // Legacy revisions keep their complete source declaration prelude.
         // Revision 6 derives the selection during the existing object traversal.
-        if (selectedSchema())
+        if (selectedSchema() && emitDeclarations())
             (void)schema::CSchemaDocument::staticClassInfo();
-        auto declaration = selectedSchema() ? std::string{} : encode_declaration();
-        if (classLayouts())
+        auto declaration = !selectedSchema() && emitDeclarations() ? encode_declaration()
+                                                                   : std::string{};
+        if (emitLayouts())
             child.m_observeObjectLayout = [&](const CObject& object, const CContext& c) {
                 if (supplementaryLayouts())
                     layouts.captureSupplementary(object, c);
                 else
                     layouts.capture(object, c);
             };
+        else if (selectedSchema() && emitDeclarations())
+            child.m_observeObjectLayout = [&](const CObject& object, const CContext& c) {
+                layouts.captureIdentity(object, c);
+            };
         auto body = stream_detail::stage_payload(
             options, [&](std::ostream& payload) { write(payload, child); });
-        if (selectedSchema())
+        if (selectedSchema() && emitDeclarations())
             declaration = encode_declaration();
         auto document = stream_detail::stage_payload(options, [&](std::ostream& staged) {
             detail::literal(staged, magic(mode));
-            if (taggedSections())
-                detail::literal(staged, "schema\n");
-            writePart(staged, options, declaration);
-            if (!indented())
-                detail::put(staged, '\n');
-            if (classLayouts()) {
+            if (emitDeclarations()) {
+                if (taggedSections())
+                    detail::literal(staged, "schema\n");
+                writePart(staged, options, declaration);
+                if (!indented())
+                    detail::put(staged, '\n');
+            }
+            if (emitLayouts()) {
                 if (taggedSections())
                     detail::literal(staged, "layouts\n");
                 const CStoredClassDictionaryCodec codec(decimal_index(), quoted_string());
@@ -358,11 +378,27 @@ public:
         return CTextRuntimeSchemaEnvelope(Revision::SELECTED_SCHEMA);
     }
     /// Select revision 7: tagged optional schema/layout sections in fixed order
-    /// before the mandatory payload. Writers still include both metadata sections.
+    /// before the mandatory payload. Writers include both metadata sections by default.
     /// Missing layout entries are accepted only under supplementary coverage
     /// (or when no corresponding class is needed); no decoding knowledge is assumed.
     static CTextRuntimeSchemaEnvelope withOptionalSchemaSections() {
         return CTextRuntimeSchemaEnvelope(Revision::OPTIONAL_SCHEMA);
+    }
+    /** Return a copy selecting which optional metadata sections to emit.
+     * Only revision 7 supports this policy. Omitted sections are not computed;
+     * portable declaration selection still includes encountered ancestors.
+     * Reader policies are unchanged: an exact reader may reject omitted layout
+     * evidence, and the host must supply indispensable decoding knowledge.
+     */
+    CTextRuntimeSchemaEnvelope withMetadataEmission(TextSchemaEmission emission) const {
+        if (!taggedSections() ||
+            (emission != TextSchemaEmission::ALL &&
+             emission != TextSchemaEmission::DECLARATIONS_ONLY &&
+             emission != TextSchemaEmission::LAYOUTS_ONLY && emission != TextSchemaEmission::NONE))
+            throw CError("invalid Text metadata emission policy");
+        auto result = *this;
+        result.m_metadataEmission = emission;
+        return result;
     }
     /** Return a copy with explicitly selected class layout coverage. Revisions
      * 3--7 retain their selected physical framing. Supplementary coverage allows

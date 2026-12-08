@@ -2425,7 +2425,7 @@ one existing indented frame (`|` opening and dedented `.` terminator):
 | `layouts` | Selected class layout evidence (revision 5 semantics) | Optional |
 | `payload` | Mode-specific Text document body | Required |
 
-The writer emits both metadata sections even when empty. A human editor may
+By default the writer emits both metadata sections even when empty. A human editor may
 remove an entire tag and its frame without editing byte counts. No unknown,
 repeated, reordered or malformed leading section tags are accepted in a
 complete read. The payload frame ends the record; the next record is not
@@ -2459,3 +2459,19 @@ neither installs runtime declarations nor compares native definitions,
 invokes compatibility handlers or validates the payload. A subsequent full
 read starts at the document header, not the current payload position. An
 inspection result describes supplied evidence, not verified compatibility.
+
+### Explicit Text metadata emission
+
+For revision 7, `withMetadataEmission(TextSchemaEmission::ALL)` (the default),
+`DECLARATIONS_ONLY`, `LAYOUTS_ONLY`, or `NONE` selects the sections written.
+The payload is always emitted; omitted metadata is not encoded or computed.
+Declaration-only selection follows encountered class identities and ancestors
+without describing their layouts. Layout-only and payload-only output do not
+require portable declaration codecs. The application must supply all
+indispensable knowledge when reading such a document. This is a writer policy
+only: reader coverage, declaration consultation, mismatch callbacks and
+reconstruction authorization are unchanged. An exact reader may reject a
+document without required layout evidence. The new selection is a C++
+prepared-envelope option; the existing reflected configuration declaration
+version 1 continues to prepare the default `ALL` and retains its fields and
+bytes. Earlier physical revisions reject this option.

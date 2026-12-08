@@ -327,3 +327,11 @@ See [verification history](../verification-history.md) for tested scope and
   Owner clarification: manual editing of individual inner class schema records
   is not a prerequisite; prioritize optional evidence, recovery, compatibility
   and physical configuration.
+
+- [x] Explicit writer-side Text revision 7 metadata emission selection: both,
+  declarations only, layouts only or neither. Skip omitted evidence; select
+  runtime ancestry without layout computation for declaration-only output.
+  Read policies and existing bytes/defaults unchanged.
+- [ ] Reflect non-default emission in a versioned configuration declaration
+  without changing existing record bytes; integrate with other knowledge
+  placement/provision policies.
