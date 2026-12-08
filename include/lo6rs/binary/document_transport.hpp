@@ -51,6 +51,51 @@ inline std::uint32_t flags(const CBinaryConfiguration& f, DocumentMode mode, con
            (f.m_externalClasses ? EXTERNAL_CLASS_DICTIONARY_FLAG : 0u) |
            (f.m_pClassStringComponent ? INDEPENDENT_CLASS_DICTIONARY_FLAG : 0u);
 }
+/// Sequential stream view over already owned, validated section bytes.
+/// Views borrow the buffers; no seek, putback or contiguous document copy.
+class CSectionBufferInput final : public std::streambuf {
+    memory::Vector<std::string_view> m_segments;
+    std::size_t m_size;
+    std::size_t m_segment = 0, m_offset = 0;
+    bool advance() noexcept {
+        while (m_segment < m_segments.size() && m_offset == m_segments[m_segment].size()) {
+            ++m_segment;
+            m_offset = 0;
+        }
+        return m_segment < m_segments.size();
+    }
+protected:
+    int_type underflow() override {
+        return advance() ? traits_type::to_int_type(m_segments[m_segment][m_offset])
+                         : traits_type::eof();
+    }
+    int_type uflow() override {
+        auto ch = underflow();
+        if (!traits_type::eq_int_type(ch, traits_type::eof()))
+            ++m_offset;
+        return ch;
+    }
+    std::streamsize xsgetn(char* buffer_ptr, std::streamsize n) override {
+        if (n <= 0)
+            return 0;
+        auto remaining = static_cast<std::size_t>(n);
+        while (remaining && advance()) {
+            const auto segment = m_segments[m_segment];
+            const auto count = std::min(remaining, segment.size() - m_offset);
+            traits_type::copy(buffer_ptr, segment.data() + m_offset, count);
+            buffer_ptr += count;
+            m_offset += count;
+            remaining -= count;
+        }
+        return n - static_cast<std::streamsize>(remaining);
+    }
+public:
+    CSectionBufferInput(memory::Vector<std::string_view> segments, std::size_t size)
+        : m_segments(std::move(segments)), m_size(size) {}
+    CSectionBufferInput(const CSectionBufferInput&) = delete;
+    CSectionBufferInput& operator=(const CSectionBufferInput&) = delete;
+    std::size_t size() const noexcept { return m_size; }
+};
 /// Borrowed compiled section layout; does not own native object reconstruction.
 struct CDocumentTransport {
     const CBinaryConfiguration& m_configuration;
@@ -180,6 +225,16 @@ struct CDocumentTransport {
         for (const auto& section : m_layout.m_plan.sections())
             result.append(buffers.m_sections.at(section.m_name));
         return result;
+    }
+    /// Borrow a sequential view of the validated buffers in physical order.
+    CSectionBufferInput input(const CBinarySectionBuffers& buffers, std::size_t max_bytes) const {
+        const auto total = validateBuffers(buffers, max_bytes);
+        memory::Vector<std::string_view> segments;
+        segments.reserve(1 + buffers.m_sections.size());
+        segments.emplace_back(buffers.m_header);
+        for (const auto& section : m_layout.m_plan.sections())
+            segments.emplace_back(buffers.m_sections.at(section.m_name));
+        return CSectionBufferInput(std::move(segments), total);
     }
     /// Read independently selected byte sources in physical section order.
     CBinarySectionBuffers load(std::string header_bytes, const BinarySectionSource& source,

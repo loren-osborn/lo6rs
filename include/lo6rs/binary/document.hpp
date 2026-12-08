@@ -377,32 +377,32 @@ public:
     /// Reconstruct through the ordinary graph reader after validating physical extents.
     /// The application chooses how to retrieve each named buffer; no path is opened.
     CObjectGraph readGraphSections(const CBinarySectionBuffers& buffers, const CContext& c = {}) const {
-        std::istringstream in(joinSections(buffers, c));
+        auto buffer = transport().input(buffers, c.m_maxGraphBytes);
+        std::istream in(&buffer);
         return readGraph(in, c);
     }
     /// Read independent tree buffers using ordinary tree reconstruction.
     std::shared_ptr<CObject> readTreeSections(
         const CBinarySectionBuffers& buffers, const CContext& c = {},
         const CClassInfo& expected = CObject::staticClassInfo()) const {
-        std::istringstream in(joinSections(buffers, c));
+        auto buffer = transport().input(buffers, c.m_maxGraphBytes);
+        std::istream in(&buffer);
         return readTree(in, c, expected);
     }
-    /// Read independent forest buffers, using the exact joined extent.
+    /// Read independent forest buffers, using the exact total extent.
     memory::Vector<std::shared_ptr<CObject>> readForestSections(
         const CBinarySectionBuffers& buffers, const CContext& c = {},
         const CClassInfo& expected = CObject::staticClassInfo()) const {
-        auto bytes = joinSections(buffers, c);
-        const auto size = bytes.size();
-        std::istringstream in(std::move(bytes));
-        return readTreeSection(in, size, c, expected);
+        auto buffer = transport().input(buffers, c.m_maxGraphBytes);
+        std::istream in(&buffer);
+        return readTreeSection(in, buffer.size(), c, expected);
     }
     /// Read independent direct-object buffers with ordinary destination rollback.
     void readObjectSections(const CBinarySectionBuffers& buffers, CObject& object,
                             const CContext& c = {}) const {
-        auto bytes = joinSections(buffers, c);
-        const auto size = bytes.size();
-        std::istringstream in(std::move(bytes));
-        readObject(in, size, object, c);
+        auto buffer = transport().input(buffers, c.m_maxGraphBytes);
+        std::istream in(&buffer);
+        readObject(in, buffer.size(), object, c);
     }
     /// Reconstruct an owning graph with the supplied unknown-field policy.
     /// Preserved opaque graph identities are retained by the returned graph.

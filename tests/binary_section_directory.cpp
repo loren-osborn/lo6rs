@@ -80,6 +80,19 @@ public:
         m_pending.m_sections.clear();
     }
 };
+void segmented_input() {
+    const std::string first("a\0", 2), last("\xffz", 2);
+    binary_detail::CSectionBufferInput buffer({{}, first, {}, {}, last, {}}, 4);
+    std::istream in(&buffer);
+    check(in.peek() == 'a' && in.get() == 'a', "segment peek/consume mismatch");
+    std::array<char, 3> tail{};
+    check(bool(in.read(tail.data(), 3)) &&
+          std::string(tail.data(), tail.size()) == first.substr(1) + last,
+          "segmented bulk read crossed empty segment incorrectly");
+    check(in.peek() == EOF && buffer.size() == 4, "segmented input extent mismatch");
+    binary_detail::CSectionBufferInput empty({{}, {}}, 0);
+    check(empty.sgetc() == EOF && empty.sbumpc() == EOF, "empty segmented input");
+}
 void independent_buffers() {
     CRecord record;
     const auto verify = [&](const CCompiledBinaryFormat& format) {
@@ -202,6 +215,7 @@ void independent_buffers() {
 
 int main() {
     try {
+        segmented_input();
         independent_buffers();
         CRecord record;
         auto config = CBinaryConfiguration::packed();
