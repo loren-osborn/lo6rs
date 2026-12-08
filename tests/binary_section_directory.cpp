@@ -93,6 +93,31 @@ void independent_buffers() {
         rejects([&] { format.readObjectSections(tree, destination); });
         check(destination.m_value == -1, "failed staged read modified destination");
         rejects([&] { (void)format.readTreeSections(staged); });
+        std::size_t calls = 0;
+        const auto source = [&](std::string_view name, std::size_t extent) -> std::optional<std::string> {
+            ++calls;
+            const auto& bytes = staged.m_sections.find(name)->second;
+            check(bytes.size() == extent, "source extent disagrees with directory");
+            return bytes;
+        };
+        const auto loaded = format.loadSections(staged.m_header, source);
+        check(loaded.m_sections == staged.m_sections && calls == 3,
+              "routed sections not reconstructed");
+        check(format.joinSections(loaded) == out.str(), "routed section bytes changed");
+        calls = 0;
+        auto bad_header = staged.m_header;
+        bad_header[0] ^= 1;
+        rejects([&] { (void)format.loadSections(bad_header, source); });
+        check(calls == 0, "invalid header invoked source");
+        CContext route_limits;
+        route_limits.m_maxGraphBytes = out.str().size() - 1;
+        rejects([&] { (void)format.loadSections(staged.m_header, source, route_limits); });
+        check(calls == 0, "over-budget header invoked source");
+        rejects([&] { (void)format.loadSections(staged.m_header, {}); });
+        rejects([&] { (void)format.loadSections(staged.m_header,
+            [](std::string_view, std::size_t) -> std::optional<std::string> { return {}; }); });
+        rejects([&] { (void)format.loadSections(staged.m_header,
+            [](std::string_view, std::size_t extent) { return std::string(extent + 1, 'x'); }); });
         auto broken = staged;
         broken.m_sections.erase("classes");
         rejects([&] { (void)format.readGraphSections(broken); });

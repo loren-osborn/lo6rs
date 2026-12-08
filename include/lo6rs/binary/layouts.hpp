@@ -5,6 +5,8 @@
 #include <lo6rs/memory.hpp>
 #include <lo6rs/stream/checksums.hpp>
 #include <array>
+#include <functional>
+#include <string_view>
 #include <optional>
 #include <string>
 
@@ -37,6 +39,9 @@ struct CBinarySectionBuffers {
     std::string m_header;
     memory::Map<std::string, std::string, std::less<>> m_sections;
 };
+/// Trusted host callback selecting a named physical section of the exact requested extent.
+/// Missing data is nullopt; an empty string is a valid zero-byte section. No path is implicit.
+using BinarySectionSource = std::function<std::optional<std::string>(std::string_view, std::size_t)>;
 /// Inspected dictionaries and physical section offsets; no native objects are created.
 struct CBinaryDocumentInfo {
     memory::Vector<std::string> m_strings;

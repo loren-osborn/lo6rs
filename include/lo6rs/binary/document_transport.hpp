@@ -109,50 +109,8 @@ struct CDocumentTransport {
                                       std::move(sections[m_layout.m_slots[i]]));
         return result;
     }
-    /// Validate the named inventory and each individual extent before joining.
-    /// Flags and semantic contents are validated by the subsequent normal reader.
-    std::string join(const CBinarySectionBuffers& buffers, std::size_t max_bytes) const {
-        if (m_configuration.m_magic.empty() || buffers.m_header.size() != headerSize() ||
-            headerSize() > max_bytes || buffers.m_sections.size() != m_layout.m_slots.size())
-            throw CError("invalid independent binary section inventory");
-        std::istringstream in(buffers.m_header);
-        auto header = m_header.read(in, m_configuration.m_extraSections.size());
-        require_end(in);
-        if (header.m_magic != m_configuration.m_magic || header.m_revision != m_configuration.m_revision ||
-            header.m_offsets.size() != 3 + m_configuration.m_extraSections.size())
-            throw CError("invalid independent binary header");
-        std::size_t cursor = headerSize();
-        memory::Vector<bool> present(header.m_offsets.size());
-        for (std::size_t i = 0; i < m_layout.m_slots.size(); ++i) {
-            auto slot = m_layout.m_slots[i];
-            auto found = buffers.m_sections.find(m_layout.m_plan.sections()[i].m_name);
-            if (found == buffers.m_sections.end() || header.m_offsets[slot] != cursor ||
-                found->second.size() > max_bytes - cursor)
-                throw CError("invalid independent binary section extent");
-            present[slot] = true;
-            cursor += found->second.size();
-        }
-        for (std::size_t i = 0; i < present.size(); ++i)
-            if (!present[i] && header.m_offsets[i])
-                throw CError("unexpected independent binary section offset");
-        if (header.m_total != cursor)
-            throw CError("independent binary document extent mismatch");
-        std::string result = buffers.m_header;
-        result.reserve(cursor);
-        for (const auto& section : m_layout.m_plan.sections())
-            result.append(buffers.m_sections.at(section.m_name));
-        return result;
-    }
-    struct CParsedSections {
-        CStreamBinaryHeader m_header;
-        memory::Vector<std::string> m_sections;
-    };
-    /// Validate the entire directory before consuming any section payload.
-    /// Inspection discards the object section without constructing native objects.
-    CParsedSections read(std::istream& in, std::size_t max_bytes, std::optional<DocumentMode> mode,
-                         std::uint32_t expected_flags) const {
-        const bool inspect_bool = !mode;
-        const bool allow_empty_objects_bool = inspect_bool || mode == DocumentMode::FOREST;
+    /// Parse an exact header before any payload is accessed.
+    CStreamBinaryHeader readHeader(std::istream& in, std::size_t max_bytes) const {
         if (m_configuration.m_magic.empty())
             throw CError("bare binary has no inspectable document header");
         if (max_bytes < headerSize())
@@ -165,20 +123,17 @@ struct CDocumentTransport {
             throw CError("invalid binary header, magic or revision");
         if (header.m_offsets.size() != 3 + m_configuration.m_extraSections.size())
             throw CError("binary header offset inventory mismatch");
-        const auto flags = header.m_flags;
-        if ((flags & GRAPH_FLAG) && (flags & DIRECT_OBJECT_FLAG))
+        if ((header.m_flags & GRAPH_FLAG) && (header.m_flags & DIRECT_OBJECT_FLAG))
             throw CError("invalid binary document mode");
-        // Inspection has no native graph/identity/schema context. All other
-        // representation bits are still checked against the compiled profile.
-        constexpr auto INSPECT_BITS = GRAPH_FLAG | DIRECT_OBJECT_FLAG | DYNAMIC_VOCABULARY_FLAG |
-                                      ADDRESS_IDENTITY_FLAG | LEGACY_RESOURCE_FLAG;
-        if ((flags ^ expected_flags) & ~(inspect_bool ? INSPECT_BITS : 0u))
-            throw CError("binary document configuration or mode mismatch");
+        return header;
+    }
+    /// Validate every offset, including disabled slots and empty auxiliary sections.
+    memory::Vector<std::optional<std::size_t>> sectionSizes(
+        const CStreamBinaryHeader& header, std::size_t max_bytes, bool allow_empty_objects_bool) const {
         const auto& offsets = header.m_offsets;
         const auto total = header.m_total;
         if (total > max_bytes || total < headerSize())
             throw CError("binary document size limit exceeded");
-        // A present zero-length auxiliary section differs from a disabled slot.
         memory::Vector<std::optional<std::size_t>> sizes(offsets.size());
         std::uint64_t cursor = headerSize();
         for (std::size_t j = 0; j < m_layout.m_slots.size(); ++j) {
@@ -186,7 +141,7 @@ struct CDocumentTransport {
             auto end = j + 1 == m_layout.m_slots.size() ? total : offsets[m_layout.m_slots[j + 1]];
             if (offsets[i] != cursor || end < cursor || end > total ||
                 (end == cursor && i < 3 &&
-                 !(allow_empty_objects_bool && i == 2 && !(flags & GRAPH_FLAG))))
+                 !(allow_empty_objects_bool && i == 2 && !(header.m_flags & GRAPH_FLAG))))
                 throw CError("invalid binary section offsets");
             sizes[i] = static_cast<std::size_t>(end - cursor);
             cursor = end;
@@ -194,7 +149,77 @@ struct CDocumentTransport {
         for (std::size_t i = 0; i < offsets.size(); ++i)
             if (!sizes[i] && offsets[i])
                 throw CError("unexpected binary section offset");
-        memory::Vector<std::string> sections(offsets.size());
+        return sizes;
+    }
+    CStreamBinaryHeader independentHeader(const std::string& bytes, std::size_t max_bytes) const {
+        if (bytes.size() != headerSize())
+            throw CError("invalid independent binary header extent");
+        std::istringstream in(bytes);
+        auto header = readHeader(in, max_bytes);
+        require_end(in);
+        return header;
+    }
+    /// Validate physical inventory without allocating a joined document.
+    std::size_t validateBuffers(const CBinarySectionBuffers& buffers, std::size_t max_bytes) const {
+        const auto header = independentHeader(buffers.m_header, max_bytes);
+        const auto sizes = sectionSizes(header, max_bytes, true);
+        if (buffers.m_sections.size() != m_layout.m_slots.size())
+            throw CError("invalid independent binary section inventory");
+        for (std::size_t i = 0; i < m_layout.m_slots.size(); ++i) {
+            auto found = buffers.m_sections.find(m_layout.m_plan.sections()[i].m_name);
+            if (found == buffers.m_sections.end() || found->second.size() != *sizes[m_layout.m_slots[i]])
+                throw CError("invalid independent binary section extent");
+        }
+        return static_cast<std::size_t>(header.m_total);
+    }
+    /// Validate all extents before joining. Semantic flags/content are checked by the reader.
+    std::string join(const CBinarySectionBuffers& buffers, std::size_t max_bytes) const {
+        const auto total = validateBuffers(buffers, max_bytes);
+        std::string result = buffers.m_header;
+        result.reserve(total);
+        for (const auto& section : m_layout.m_plan.sections())
+            result.append(buffers.m_sections.at(section.m_name));
+        return result;
+    }
+    /// Read independently selected byte sources in physical section order.
+    CBinarySectionBuffers load(std::string header_bytes, const BinarySectionSource& source,
+                               std::size_t max_bytes) const {
+        if (!source)
+            throw CError("missing binary section source");
+        const auto header = independentHeader(header_bytes, max_bytes);
+        const auto sizes = sectionSizes(header, max_bytes, true);
+        CBinarySectionBuffers result;
+        result.m_header = std::move(header_bytes);
+        for (std::size_t i = 0; i < m_layout.m_slots.size(); ++i) {
+            const auto& name = m_layout.m_plan.sections()[i].m_name;
+            const auto extent = *sizes[m_layout.m_slots[i]];
+            auto bytes = source(name, extent);
+            if (!bytes || bytes->size() != extent)
+                throw CError("missing or incorrect independent binary section extent");
+            result.m_sections.emplace(name, std::move(*bytes));
+        }
+        return result;
+    }
+    struct CParsedSections {
+        CStreamBinaryHeader m_header;
+        memory::Vector<std::string> m_sections;
+    };
+    /// Validate the entire directory before consuming any section payload.
+    /// Inspection discards the object section without constructing native objects.
+    CParsedSections read(std::istream& in, std::size_t max_bytes, std::optional<DocumentMode> mode,
+                         std::uint32_t expected_flags) const {
+        const bool inspect_bool = !mode;
+        const bool allow_empty_objects_bool = inspect_bool || mode == DocumentMode::FOREST;
+        auto header = readHeader(in, max_bytes);
+        const auto flags = header.m_flags;
+        // Inspection has no native graph/identity/schema context. All other
+        // representation bits are still checked against the compiled profile.
+        constexpr auto INSPECT_BITS = GRAPH_FLAG | DIRECT_OBJECT_FLAG | DYNAMIC_VOCABULARY_FLAG |
+                                      ADDRESS_IDENTITY_FLAG | LEGACY_RESOURCE_FLAG;
+        if ((flags ^ expected_flags) & ~(inspect_bool ? INSPECT_BITS : 0u))
+            throw CError("binary document configuration or mode mismatch");
+        const auto sizes = sectionSizes(header, max_bytes, allow_empty_objects_bool);
+        memory::Vector<std::string> sections(sizes.size());
         for (auto i : m_layout.m_slots) {
             auto size = *sizes[i];
             if (inspect_bool && i == 2) {

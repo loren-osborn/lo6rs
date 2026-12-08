@@ -361,6 +361,13 @@ public:
     std::string joinSections(const CBinarySectionBuffers& buffers, const CContext& c = {}) const {
         return transport().join(buffers, c.m_maxGraphBytes);
     }
+    /// Validate a host-supplied header and retrieve each bounded named section.
+    /// The callback owns physical routing and must respect the requested allocation bound.
+    /// This operation validates extents, not semantic data or representation flags.
+    CBinarySectionBuffers loadSections(std::string header, const BinarySectionSource& source,
+                                       const CContext& c = {}) const {
+        return transport().load(std::move(header), source, c.m_maxGraphBytes);
+    }
     /// Reconstruct through the ordinary graph reader after validating physical extents.
     /// The application chooses how to retrieve each named buffer; no path is opened.
     CObjectGraph readGraphSections(const CBinarySectionBuffers& buffers, const CContext& c = {}) const {
