@@ -5,32 +5,53 @@
 #include <lo6rs/configured_stream.hpp>
 #include <lo6rs/schema_definitions.hpp>
 #include <lo6rs/serialization/asset_context.hpp>
+#include <lo6rs/stream/indented_fields.hpp>
 #include <algorithm>
+#include <iterator>
 
 namespace lo6rs::serialization {
 /** A fixed Text bootstrap envelope for a tree and its runtime declarations.
  * Native classes, schema type codecs, and authorized native bases still come
  * from the host. The envelope does not automatically install native classes,
  * change the selected physical plan, or claim to describe every native type.
- * Decimal byte extents preserve exact boundaries and permit concatenation.
+ * Revision 1 uses decimal byte extents; the opt-in revision 2 uses line
+ * indentation and explicit dedented terminators, permitting edits without
+ * recalculating byte extents. Both permit concatenation.
  */
 class CTextRuntimeSchemaEnvelope {
-    static constexpr std::string_view MAGIC = "LO6T-RUNTIME-1\n";
+    bool m_bIndented = false;
 
-    static void header(std::istream& in) {
-        for (char expected : MAGIC)
+    explicit CTextRuntimeSchemaEnvelope(bool b_indented) : m_bIndented(b_indented) {}
+
+    std::string_view magic() const noexcept {
+        return m_bIndented ? "LO6T-RUNTIME-2\n" : "LO6T-RUNTIME-1\n";
+    }
+
+    void header(std::istream& in) const {
+        for (char expected : magic())
             if (detail::get(in) != expected)
                 throw CError("invalid Text runtime schema envelope header");
     }
-    static void writePart(std::ostream& out, std::string_view bytes) {
-        decimal_index()->write(out, bytes.size());
-        detail::literal(out, bytes);
+    void writePart(std::ostream& out, const CContext& c, std::string_view bytes) const {
+        if (m_bIndented) {
+            indented_field()->write(out, c, [&](std::ostream& field) { detail::literal(field, bytes); });
+        } else {
+            decimal_index()->write(out, bytes.size());
+            detail::literal(out, bytes);
+        }
     }
-    static std::string readPart(std::istream& in, const CContext& c) {
+    std::string readPart(std::istream& in, const CContext& c) const {
+        if (m_bIndented) {
+            std::string bytes;
+            indented_field()->read(in, c, [&](std::istream& field) {
+                bytes.assign(std::istreambuf_iterator<char>(field), {});
+            });
+            return bytes;
+        }
         const auto size = decimal_index()->read(in);
         return detail::sized_string_read(in, size, c.m_maxGraphBytes, std::string{});
     }
-    static schema::CSchemaDocument schemaPart(std::istream& in, const CContext& c) {
+    schema::CSchemaDocument schemaPart(std::istream& in, const CContext& c) const {
         auto bytes = readPart(in, c);
         std::istringstream payload(bytes);
         schema::CSchemaDocument declaration;
@@ -42,6 +63,12 @@ class CTextRuntimeSchemaEnvelope {
     }
 
 public:
+    /// Preserve the original counted framing by default.
+    CTextRuntimeSchemaEnvelope() = default;
+    /// Explicitly select revision 2 with editable, indented schema and tree sections.
+    static CTextRuntimeSchemaEnvelope mergeFriendly() {
+        return CTextRuntimeSchemaEnvelope(true);
+    }
     /// Stage a complete tree and the source environment's portable runtime declarations.
     /// A source without an asset environment supplies an empty runtime schema.
     void writeTree(std::ostream& out, const CObject& root, const schema::CSchemaRegistry& codecs,
@@ -61,10 +88,11 @@ public:
             default_stream_text().writeTree(payload, root, child);
         });
         auto document = stream_detail::stage_payload(options, [&](std::ostream& staged) {
-            detail::literal(staged, MAGIC);
-            writePart(staged, declaration);
-            detail::put(staged, '\n');
-            writePart(staged, tree);
+            detail::literal(staged, magic());
+            writePart(staged, options, declaration);
+            if (!m_bIndented)
+                detail::put(staged, '\n');
+            writePart(staged, options, tree);
         });
         detail::literal(out, document);
     }
@@ -76,7 +104,7 @@ public:
         std::istream bounded(&limited);
         header(bounded);
         auto result = schemaPart(bounded, c);
-        if (detail::get(bounded) != '\n')
+        if (!m_bIndented && detail::get(bounded) != '\n')
             throw CError("invalid Text runtime schema separator");
         return result;
     }

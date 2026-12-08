@@ -214,6 +214,50 @@ void schema_round_trip() {
     std::ostringstream rejected_out;
     rejects([&] { envelope.writeTree(rejected_out, *original_ptr, codecs, tiny); });
     check(rejected_out.str().empty(), "failed Text envelope published bytes");
+    // Merge-friendly framing permits manual edits without correcting byte counts.
+    const auto editable = CTextRuntimeSchemaEnvelope::mergeFriendly();
+    std::ostringstream editable_out;
+    editable.writeTree(editable_out, *original_ptr, codecs, source);
+    const auto editable_bytes = editable_out.str();
+    check(editable_bytes.starts_with("LO6T-RUNTIME-2\n|\n  ") &&
+              editable_bytes.find("\n.\n|\n") != std::string::npos,
+          "editable envelope framing missing");
+    std::istringstream editable_inspect(editable_bytes);
+    check(binary.encodeObject(editable.readSchema(editable_inspect)) == bytes &&
+              editable_inspect.peek() == '|', "editable schema inspection extent");
+    auto edited = editable_bytes;
+    const auto scale_pos = edited.rfind("2.5");
+    check(scale_pos != std::string::npos, "editable scalar fixture missing");
+    auto outside_range = edited;
+    outside_range.replace(scale_pos, 3, "123.75");
+    auto outside_target = environment();
+    std::istringstream outside_input(outside_range);
+    rejects([&] { (void)editable.readTree(outside_input, codecs, bases, outside_target); });
+    check(outside_target.m_pAssetContext->classes().empty(), "out-of-range edit leaked schema");
+    edited.replace(scale_pos, 3, "2.75");
+    auto edited_target = environment();
+    std::istringstream edited_input(edited + "following");
+    const auto edited_root = editable.readTree(edited_input, codecs, bases, edited_target);
+    check(edited_input.peek() == 'f' && edited_target.m_pAssetContext->classes().size() == 2 &&
+              edited_root->classInfo().property("scale").get<double>(*edited_root) == 2.75,
+          "manual length-changing edit failed");
+    auto editable_failed = environment();
+    auto invalid_edit = edited;
+    const auto editable_brace = invalid_edit.rfind('}');
+    check(editable_brace != std::string::npos, "editable body missing");
+    invalid_edit[editable_brace] = ']';
+    std::istringstream invalid_edit_input(invalid_edit);
+    rejects([&] { (void)editable.readTree(invalid_edit_input, codecs, bases, editable_failed); });
+    check(editable_failed.m_pAssetContext->classes().empty(), "editable payload leaked schema");
+    std::istringstream truncated_edit(edited.substr(0, edited.size() - 1));
+    rejects([&] { (void)editable.readTree(truncated_edit, codecs, bases, editable_failed); });
+    check(editable_failed.m_pAssetContext->classes().empty(), "truncated editable payload leaked schema");
+    std::istringstream old_profile(editable_bytes), new_profile(envelope_bytes);
+    rejects([&] { (void)envelope.readSchema(old_profile); });
+    rejects([&] { (void)editable.readSchema(new_profile); });
+    std::ostringstream tiny_edit;
+    rejects([&] { editable.writeTree(tiny_edit, *original_ptr, codecs, tiny); });
+    check(tiny_edit.str().empty(), "failed editable envelope published bytes");
     // Failure after the first valid class must not publish any class in the batch.
     auto malformed = loaded;
     malformed.m_classes.at(1).m_properties.at(0).m_type.m_kind = "unknown.codec";
