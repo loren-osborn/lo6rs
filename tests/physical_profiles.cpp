@@ -141,6 +141,30 @@ void defaults() {
         check_graph(compiled, bytes);
     }
 }
+void reflected_self_describing_binary() {
+    CPhysicalComponentRegistry registry;
+    CPhysicalProfile profile;
+    profile.m_base = "lo6rs.binary.v2";
+    CPhysicalFixture root, other;
+    root.m_pNext = &other;
+    other.m_pNext = &root;
+    const auto expected = graph_bytes(CCompiledDocumentFormat(
+        CDocumentConfiguration::selfDescribingBinary()), root);
+    const auto prepared = registry.compile(profile);
+    check(graph_bytes(prepared, root) == expected, "self-describing Binary base mismatch");
+    check_graph(prepared, expected);
+    for (const auto* bootstrap_ptr :
+         {&default_stream_text(), &default_stream_binary(), &default_stream_wire()}) {
+        const auto declaration = bootstrap_ptr->encodeObject(profile);
+        CPhysicalProfile restored;
+        std::istringstream in(declaration);
+        bootstrap_ptr->readObjectStrict(in, declaration.size(), restored);
+        check(graph_bytes(registry.compile(restored), root) == expected,
+              "self-describing Binary profile bootstrap mismatch");
+    }
+    profile.m_binaryRevision = 1;
+    rejects([&] { (void)registry.compile(profile); });
+}
 CPhysicalProfile customized() {
     CPhysicalProfile profile;
     profile.m_base = "lo6rs.binary.v1";
@@ -1054,6 +1078,7 @@ void invalid() {
 } // namespace
 int main() try {
     defaults();
+    reflected_self_describing_binary();
     reader_knowledge();
     reflected_digest_profiles();
     transport();

@@ -1788,3 +1788,10 @@ not authenticate data or verify resource contents, native implementations, or
 every object byte. Existing `dictionary()` and `default_binary_format()` retain
 their revision-1 bytes. Revision 5 is an explicitly selected candidate, not a
 format autodetection mechanism or a finalized compatibility promise.
+
+The common document facade exposes the candidate as
+`CDocumentConfiguration::selfDescribingBinary()`. Reflected profiles select
+`lo6rs.binary.v2` as their base; the unchanged `lo6rs.binary.v1` base remains
+available. The base identifier is a registry name, not the on-disk revision
+number (which is 5 for this candidate). Configurations remain ordinary data
+and require explicit preparation before use.

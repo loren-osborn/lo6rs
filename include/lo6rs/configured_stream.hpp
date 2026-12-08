@@ -272,6 +272,10 @@ struct CDocumentConfiguration {
     static CDocumentConfiguration binary() {
         return {CBinaryConfiguration::dictionary()};
     }
+    /// Explicit selection of the versioned self-describing Binary candidate.
+    static CDocumentConfiguration selfDescribingBinary() {
+        return {CBinaryConfiguration::selfDescribing()};
+    }
     static CDocumentConfiguration wire() {
         return {CStreamConfiguration::native(StreamGrammar::WIRE)};
     }

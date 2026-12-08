@@ -437,6 +437,8 @@ private:
             return CDocumentConfiguration::wire();
         if (name == "lo6rs.binary.v1")
             return CDocumentConfiguration::binary();
+        if (name == "lo6rs.binary.v2")
+            return CDocumentConfiguration::selfDescribingBinary();
         if (name == "lo6rs.packed.v1")
             return CDocumentConfiguration::packed();
         if (name == "lo6rs.external.v1") {
