@@ -69,8 +69,8 @@ def type_marker(kind, spelling, reference=False):
 
 
 def short_base(name):
-    """Count ASCII letters only, after removing scope and type markers."""
-    return sum(c.isascii() and c.isalpha() for c in name) < 4
+    """Count base-name characters, after removing scope and type markers."""
+    return 1 <= len(name) <= 4
 
 
 def conforms(name, scope, marker="", named_constant=False):

@@ -42,11 +42,13 @@ constant. The only type markers are `C` for class/struct/union names, `p` for
 pointers and `b` for Booleans in the camelCase variable conventions. In
 snake_case local and parameter names use `_ptr` or `_bool` instead of a type
 prefix. These pointer and Boolean type markers apply only to variable base
-names containing at least four letters. Count ASCII letters in the base name,
-not digits, underscores, scope prefixes or the type marker itself. For shorter
-names omit the type marker: `int* src`, `bool ok`, `int* m_id`,
-`bool sm_ok`, `int* g_dst`. At four letters the ordinary rules apply:
-`int* data_ptr`, `bool flag_bool`, `int* m_pData`, `bool m_bFlag`.
+names containing more than four characters. Count letters, digits and
+underscores in the base name, excluding scope prefixes and the type marker
+itself. For names of one through four characters omit the type marker:
+`int* src`, `bool flag`, `int* a_12`, `int* m_data`, `bool sm_ok`,
+`int* g_v123`. At five characters the ordinary rules apply:
+`int* value_ptr`, `bool ready_bool`, `int* m_pValue`, `bool m_bReady`.
+Existing identifier spelling and casing rules still apply.
 Retain the scope prefixes `m_`, `sm_` and `g_` for members and globals.
 The exception does not change class names, named constants, or other naming
 categories. For pointer and Boolean members/globals, the audit interprets
@@ -112,7 +114,7 @@ informational, not an arbitrary percentage gate.
 including instance/static members, constants, and raw pointer parameters and
 locals with the `_ptr` suffix (short unmarked names are exempted by an ignored
 regex). The compiler-derived audit checks both missing and unnecessary type
-markers at the four-letter boundary. clang-tidy alone does not diagnose all
+markers at the four/five-character boundary. clang-tidy alone does not diagnose all
 unnecessary short-name markers. It is not yet a complete policy checker:
 Boolean markers, smart pointers, compound member prefixes, standard-library
 interoperability exceptions, and actual compiler-aware qualification require
