@@ -3,7 +3,7 @@
  */
 #pragma once
 #include <lo6rs/binary/document.hpp>
-#include <lo6rs/stream/wire_session.hpp>
+#include <lo6rs/stream/wire_mixed_session.hpp>
 
 namespace lo6rs::serialization {
 namespace wire_detail {
@@ -34,15 +34,20 @@ inline CContext graphPayloadLimits(const CContext& options) {
  * staged before publication, but transport I/O failures can partially write.
  */
 class CWireGraphWriter {
-    std::shared_ptr<const CWireNegotiationAuthority> m_pSession;
+    std::function<bool()> m_ready;
     const CCompiledBinaryFormat m_format;
 public:
     CWireGraphWriter(std::shared_ptr<CWireNegotiationAuthority> session_ptr,
         CBinaryConfiguration configuration, std::string_view strings, std::string_view classes)
-        : m_pSession(session_ptr), m_format(wire_detail::graphConfiguration(session_ptr,
+        : m_ready([session_ptr] { return session_ptr->ready(); }), m_format(wire_detail::graphConfiguration(session_ptr,
+            std::move(configuration), strings, classes)) {}
+    template<class Session> requires std::is_same_v<Session, CWireMixedAuthority>
+    CWireGraphWriter(std::shared_ptr<Session> session_ptr,
+        CBinaryConfiguration configuration, std::string_view strings, std::string_view classes)
+        : m_ready([session_ptr] { return session_ptr->ready(); }), m_format(wire_detail::graphConfiguration(session_ptr,
             std::move(configuration), strings, classes)) {}
     void write(std::ostream& out, const CObject& root, const CContext& options = {}) const {
-        if (!m_pSession->ready() || !out)
+        if (!m_ready() || !out)
             throw CError("Wire graph output unavailable before agreement or invalid stream");
         auto child = wire_detail::graphPayloadLimits(options);
         const auto bytes = stream_detail::stage_payload(child, [&](std::ostream& staged) {
@@ -59,15 +64,20 @@ public:
  * transport/frame is not rewound; discard it or explicitly recover outside.
  */
 class CWireGraphReader {
-    std::shared_ptr<const CWireNegotiationReceiver> m_pSession;
+    std::function<bool()> m_ready;
     const CCompiledBinaryFormat m_format;
 public:
     CWireGraphReader(std::shared_ptr<CWireNegotiationReceiver> session_ptr,
         CBinaryConfiguration configuration, std::string_view strings, std::string_view classes)
-        : m_pSession(session_ptr), m_format(wire_detail::graphConfiguration(session_ptr,
+        : m_ready([session_ptr] { return session_ptr->ready(); }), m_format(wire_detail::graphConfiguration(session_ptr,
+            std::move(configuration), strings, classes)) {}
+    template<class Session> requires std::is_same_v<Session, CWireMixedReceiver>
+    CWireGraphReader(std::shared_ptr<Session> session_ptr,
+        CBinaryConfiguration configuration, std::string_view strings, std::string_view classes)
+        : m_ready([session_ptr] { return session_ptr->ready(); }), m_format(wire_detail::graphConfiguration(session_ptr,
             std::move(configuration), strings, classes)) {}
     CObjectGraph read(std::istream& in, const CContext& options = {}) const {
-        if (!m_pSession->ready() || !in)
+        if (!m_ready() || !in)
             throw CError("Wire graph input unavailable before agreement or invalid stream");
         auto child = wire_detail::graphPayloadLimits(options);
         if (detail::sized_string_read(in, 4, 4, std::string{}) != "LWG1")

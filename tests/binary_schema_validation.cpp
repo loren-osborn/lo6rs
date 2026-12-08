@@ -5,6 +5,7 @@
 #include <lo6rs/stream/framed_values.hpp>
 #include <lo6rs/stream/wire_dictionary.hpp>
 #include <lo6rs/stream/wire_graph.hpp>
+#include <lo6rs/stream/wire_mixed_session.hpp>
 #include <lo6rs/stream/wire_capture.hpp>
 #include <lo6rs/stream/wire_reconciliation_dictionaries.hpp>
 #include <lo6rs/stream/wire_reconciliation_messages.hpp>
@@ -353,6 +354,56 @@ void reconciled_string_dictionary() {
     auto expected = entries;
     std::sort(expected.begin(), expected.end(), reconciliation_detail::less);
     LO6RS_TEST_CHECK(inspect(reader, out.str()).m_strings == expected);
+}
+void mixed_graph_channel() {
+    CEntry a, b;
+    a.m_pNext = &b; b.m_pNext = &a; b.m_number = 91;
+    const auto& legacy = default_binary_format();
+    const auto info = inspect(legacy, graph_bytes(legacy, a));
+    auto candidate = info.m_classes;
+    for (auto& cls : candidate)
+        if (cls.m_name == "Base") cls.m_properties.front().m_name = "old-number";
+    const CWireStringDictionaryContract strings("strings",
+        std::make_shared<const CStoredStringDictionaryCodec>(decimal_index(), quoted_string()), crc32_digest());
+    auto sender = std::make_shared<CWireMixedAuthority>(CWireMixedAuthority::Subjects{
+        std::make_shared<CWireStringDictionaryAuthority>(strings, info.m_strings),
+        std::make_shared<CWireReconciledClassAuthority>("classes", crc32_digest(), info.m_classes)});
+    auto receiver = std::make_shared<CWireMixedReceiver>(CWireMixedReceiver::Subjects{
+        std::make_shared<CWireStringDictionaryReceiver>(strings),
+        std::make_shared<CWireReconciledClassReceiver>("classes", crc32_digest(), candidate)});
+    auto cfg = CBinaryConfiguration::selfDescribing();
+    cfg.m_pStringDictionaryDigest = crc32_digest();
+    const CWireGraphWriter writer(sender, cfg, "strings", "classes");
+    const CWireGraphReader reader(receiver, cfg, "strings", "classes");
+    std::ostringstream out;
+    LO6RS_TEST_THROWS(writer.write(out, a));
+    LO6RS_TEST_CHECK(out.str().empty());
+    std::istringstream unavailable("not consumed");
+    LO6RS_TEST_THROWS(reader.read(unavailable));
+    LO6RS_TEST_CHECK(unavailable.tellg() == std::streampos(0));
+    std::size_t updates = 0;
+    while (!sender->ready()) {
+        std::optional<CWireMixedEvent> event = sender->offer();
+        while (event) {
+            if (const auto* patch = std::get_if<CWireReconciliationPatch>(&*event))
+                updates += patch->m_updates.size();
+            auto reply = receiver->receive(*event);
+            LO6RS_TEST_THROWS(writer.write(out, a));
+            event = sender->receive(reply);
+        }
+    }
+    LO6RS_TEST_CHECK(updates == 1 && receiver->ready());
+    writer.write(out, a);
+    CNonseekable buffer(out.str()+"!");
+    std::istream in(&buffer);
+    auto graph = reader.read(in);
+    check_graph(graph, a, b);
+    LO6RS_TEST_CHECK(in.get() == '!');
+    auto canonical = reconciled_class_layouts(reconciliation_class_entries(info.m_classes));
+    auto direct = cfg;
+    direct.m_externalStrings = [strings = info.m_strings](const CContext&) { return std::optional(strings); };
+    direct.m_externalClasses = [canonical](const CContext&) { return std::optional(canonical); };
+    LO6RS_TEST_CHECK(out.str().substr(8) == graph_bytes(CCompiledBinaryFormat(direct), a));
 }
 void negotiated_graph_channel() {
     CEntry a, b;
@@ -755,6 +806,7 @@ int main() try {
     external_string_validation();
     negotiated_string_dictionary();
     negotiated_graph_channel();
+    mixed_graph_channel();
     reconciled_string_dictionary();
     independent_string_dictionary_encoding();
     independent_class_dictionary_encoding();
