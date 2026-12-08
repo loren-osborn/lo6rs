@@ -2,7 +2,7 @@
  * @brief Fixed-width bit codecs and bounded bridges to existing byte codecs.
  */
 #pragma once
-#include <lo6rs/stream/bit_cursor.hpp>
+#include <lo6rs/stream/bit_stream.hpp>
 #include <lo6rs/stream/fields.hpp>
 #include <functional>
 #include <sstream>
@@ -39,6 +39,16 @@ public:
     }
     /// Skip exactly the known extent without decoding its value.
     StreamBitError skip(CBitReader& reader) const noexcept {
+        return reader.skipBits(m_width);
+    }
+    /// Same physical encoding on a nonseekable bounded stream.
+    StreamBitError write(CStreamBitWriter& writer, std::uint64_t value) const {
+        return writer.writeBits(value, m_width, m_order);
+    }
+    StreamBitError read(CStreamBitReader& reader, std::uint64_t& value) const {
+        return reader.readBits(value, m_width, m_order);
+    }
+    StreamBitError skip(CStreamBitReader& reader) const {
         return reader.skipBits(m_width);
     }
 };
@@ -82,5 +92,36 @@ inline void read_aligned_payload(CBitReader& reader, std::size_t byte_count,
     stream_detail::read_payload(input, byte_count, read);
     if (reader.skipBits(byte_count * 8) != StreamBitError::NONE)
         throw CError("aligned byte read failed");
+}
+/** Stage an aligned byte codec's bounded field before publishing to a stream.
+ * Validation or callback failure emits nothing; a transport failure may be
+ * partial and requires abandoning the enclosing operation.
+ */
+inline void write_aligned_payload(CStreamBitWriter& writer, std::size_t byte_count,
+                                  const std::function<void(std::ostream&)>& write) {
+    if (writer.byteWriteStatus(byte_count) != StreamBitError::NONE)
+        throw CError("invalid aligned byte write extent");
+    CContext limit;
+    limit.m_maxGraphBytes = byte_count;
+    const auto bytes = stream_detail::stage_payload(limit, write);
+    if (bytes.size() != byte_count)
+        throw CError("aligned byte write extent mismatch");
+    if (writer.writeBytes(std::as_bytes(std::span(bytes))) != StreamBitError::NONE)
+        throw CError("aligned byte write failed");
+}
+
+/** Consume a bounded aligned byte field before invoking an existing byte codec.
+ * Unlike the memory cursor bridge, failed callbacks cannot rewind the stream.
+ * The caller must abandon or roll back the enclosing semantic operation.
+ */
+inline void read_aligned_payload(CStreamBitReader& reader, std::size_t byte_count,
+                                 const std::function<void(std::istream&)>& read) {
+    if (reader.byteReadStatus(byte_count) != StreamBitError::NONE)
+        throw CError("invalid aligned byte read extent");
+    std::string staged(byte_count, '\0');
+    if (reader.readBytes(std::as_writable_bytes(std::span(staged))) != StreamBitError::NONE)
+        throw CError("aligned byte read failed");
+    std::istringstream input(std::move(staged));
+    stream_detail::read_payload(input, byte_count, read);
 }
 } // namespace lo6rs::serialization

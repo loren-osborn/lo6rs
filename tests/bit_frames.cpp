@@ -194,11 +194,71 @@ void errors() {
     std::istringstream empty_in(empty.str());
     frame.skip(empty_in, context);
 }
+void streaming_frames() {
+    CContext context;
+    context.m_maxGraphBytes = 3;
+    const CBitLengthFrame frame(decimal_index(), MSB, ZERO);
+    const CBitUnsignedCodec tag(3, HIGH), suffix(5, HIGH);
+    std::ostringstream out;
+    frame.writeStreaming(out, context, 21, [&](CStreamBitWriter& writer) {
+        check(tag.write(writer, 5) == OK && writer.alignToByte(ZERO) == OK, "streaming tag");
+        write_aligned_payload(writer, 1, [](std::ostream& bytes) { bytes.put('Z'); });
+        check(suffix.write(writer, 19) == OK, "streaming suffix");
+    });
+    frame.writeStreaming(out, context, 0, [](CStreamBitWriter&) {});
+    out.put('!');
+    check(out.str() == std::string("21;\xa0Z\x98" "0;!"), "streaming frame golden bytes");
+    CSequentialBuffer buffer(out.str());
+    std::istream in(&buffer);
+    frame.readStreaming(in, context, [&](CStreamBitReader& reader) {
+        std::uint64_t value = 0;
+        check(tag.read(reader, value) == OK && value == 5 && reader.alignToByte(ZERO) == OK,
+              "streaming tag read");
+        read_aligned_payload(reader, 1, [](std::istream& bytes) {
+            check(bytes.get() == 'Z', "streaming byte read");
+        });
+        check(suffix.read(reader, value) == OK && value == 19, "streaming suffix read");
+    });
+    frame.readStreaming(in, context, [](CStreamBitReader&) {});
+    check(in.get() == '!', "streaming frame crossed boundary");
+    for (const auto& malformed : {std::string("21;\xa0Z"), std::string("21;\xa0Z\x99!")}) {
+        std::istringstream bad(malformed);
+        rejects([&] { frame.readStreaming(bad, context, [](CStreamBitReader& reader) {
+            // Even if the continuation ignores an I/O failure, the frame rejects it.
+            (void)reader.skipBits(21);
+        }); }, "invalid streaming payload accepted");
+    }
+    std::istringstream incomplete("3;\xa0!");
+    rejects([&] { frame.readStreaming(incomplete, context, [](CStreamBitReader&) {}); },
+            "unconsumed streaming frame accepted");
+    std::ostringstream short_out;
+    rejects([&] { frame.writeStreaming(short_out, context, 3, [](CStreamBitWriter&) {}); },
+            "short streaming write accepted");
+    check(short_out.str() == "3;", "streaming write unexpectedly rolled back prefix");
+    bool called = false;
+    std::ostringstream too_large;
+    rejects([&] { frame.writeStreaming(too_large, context, 25, [&](CStreamBitWriter&) { called = true; }); },
+            "oversized streaming write accepted");
+    check(!called && too_large.str().empty(), "oversized frame called writer or emitted prefix");
+    std::istringstream too_large_input("25;!");
+    rejects([&] { frame.readStreaming(too_large_input, context, [&](CStreamBitReader&) { called = true; }); },
+            "oversized streaming read accepted");
+    check(!called && too_large_input.get() == '!', "oversized frame consumed payload");
+    std::ostringstream failed_bytes;
+    CStreamBitWriter writer(failed_bytes, 8, MSB);
+    rejects([&] { write_aligned_payload(writer, 1, [](std::ostream&) {}); }, "short bridge accepted");
+    check(writer.position() == 0 && failed_bytes.str().empty(), "short bridge changed stream");
+    std::istringstream failed_read("xy");
+    CStreamBitReader reader(failed_read, 8, MSB);
+    rejects([&] { read_aligned_payload(reader, 1, [](std::istream&) {}); }, "unconsumed bridge accepted");
+    check(reader.position() == 8 && failed_read.get() == 'y', "streaming bridge extent");
+}
 } // namespace
 
 int main() {
     try {
         mixed_frames();
+        streaming_frames();
         transformed_frame();
         sequential_and_padding();
         errors();

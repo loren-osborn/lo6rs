@@ -115,6 +115,38 @@ public:
         if (reader.remaining() != 0)
             throw CError("unconsumed bit frame payload");
     }
+    /** Publish a known-length bit frame without allocating a payload-sized buffer.
+     * The prefix and completed octets may already be emitted on failure. The
+     * continuation checks operation results, consumes exactly bits, and never
+     * finalizes or retains the cursor. Use write() for staged publication.
+     */
+    void writeStreaming(std::ostream& out, const CContext& c, std::size_t bits,
+                        const std::function<void(CStreamBitWriter&)>& value) const {
+        (void)byteCount(bits, c);
+        std::ostringstream prefix;
+        m_pLength->write(prefix, bits);
+        if (!prefix || !out)
+            throw CError("invalid bit frame output");
+        detail::literal(out, std::move(prefix).str());
+        CStreamBitWriter writer(out, bits, m_order);
+        value(writer);
+        if (writer.position() != bits || writer.finish(m_padding) != StreamBitError::NONE)
+            throw CError("bit frame payload extent mismatch");
+    }
+    /** Decode directly from the bounded stream, checking final padding after
+     * the callback. Unlike read(), malformed payloads may invoke the callback;
+     * its semantic effects must remain staged until this function succeeds.
+     * Failed reads are not rewound or drained automatically.
+     */
+    void readStreaming(std::istream& in, const CContext& c,
+                       const std::function<void(CStreamBitReader&)>& value) const {
+        const auto bits = readLength(in);
+        (void)byteCount(bits, c);
+        CStreamBitReader reader(in, bits, m_order);
+        value(reader);
+        if (reader.verifyFinalPadding(m_padding) != StreamBitError::NONE)
+            throw CError("invalid or unconsumed streaming bit frame payload");
+    }
     /// Skip the frame, validating its length, truncation and final padding.
     /// No semantic decoder, seeking or payload-sized allocation is needed.
     void skip(std::istream& in, const CContext& c) const {
