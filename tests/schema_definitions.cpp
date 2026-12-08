@@ -1,6 +1,7 @@
 #include <lo6rs/lo6rs.hpp>
 #include <lo6rs/schema_definitions.hpp>
 #include <lo6rs/configured_stream.hpp>
+#include <lo6rs/text_runtime_schema.hpp>
 #include <iostream>
 #include <sstream>
 
@@ -172,6 +173,47 @@ void schema_round_trip() {
           "reconstructed schema could not load instance");
     check(binary.encodeObject(capture_runtime_schema(*target.m_pAssetContext, codecs)) == bytes,
           "re-export changed schema");
+    // A fixed Text envelope supplies portable runtime declarations before a
+    // dependent object tree. No physical format switch or hidden installation.
+    const CTextRuntimeSchemaEnvelope envelope;
+    std::ostringstream envelope_out;
+    envelope.writeTree(envelope_out, *original_ptr, codecs, source);
+    const auto envelope_bytes = envelope_out.str();
+    check(envelope_bytes.starts_with("LO6T-RUNTIME-1\n") &&
+              envelope_bytes.find("Derived") != std::string::npos,
+          "Text schema envelope missing readable declarations");
+    std::istringstream inspect_input(envelope_bytes);
+    const auto inspected = envelope.readSchema(inspect_input);
+    check(binary.encodeObject(inspected) == bytes, "Text schema inspection changed schema");
+    auto envelope_target = environment();
+    std::istringstream envelope_input(envelope_bytes + "following");
+    auto envelope_root = envelope.readTree(envelope_input, codecs, bases, envelope_target);
+    check(envelope_input.peek() == 'f' && envelope_target.m_pAssetContext->classes().size() == 2 &&
+              envelope_root->classInfo().property("scale").get<double>(*envelope_root) == 2.5,
+          "Text envelope schema did not drive reconstruction");
+    auto failed_target = environment();
+    std::istringstream damaged(envelope_bytes.substr(0, envelope_bytes.size() - 2));
+    rejects([&] { (void)envelope.readTree(damaged, codecs, bases, failed_target); });
+    check(failed_target.m_pAssetContext->classes().empty(), "failed Text envelope leaked schema");
+    auto corrupt_payload = envelope_bytes;
+    const auto last_brace = corrupt_payload.rfind('}');
+    check(last_brace != std::string::npos, "missing Text payload body");
+    corrupt_payload[last_brace] = ']'; // Same extent: fail after schema installation.
+    std::istringstream invalid_body(corrupt_payload);
+    rejects([&] { (void)envelope.readTree(invalid_body, codecs, bases, failed_target); });
+    check(failed_target.m_pAssetContext->classes().empty(), "invalid Text payload leaked schema");
+    std::istringstream strict_input(envelope_bytes);
+    rejects([&] { (void)envelope.readTree(strict_input, codecs, bases, environment(CompatibilityMode::STRICT)); });
+    std::istringstream untrusted(envelope_bytes);
+    rejects([&] { (void)envelope.readTree(untrusted, codecs, {}, failed_target); });
+    check(failed_target.m_pAssetContext->classes().empty(), "unauthorized Text schema installed");
+    std::istringstream wrong_header("LO6T-RUNTIME-2\n");
+    rejects([&] { (void)envelope.readSchema(wrong_header); });
+    CContext tiny = source;
+    tiny.m_maxGraphBytes = 10;
+    std::ostringstream rejected_out;
+    rejects([&] { envelope.writeTree(rejected_out, *original_ptr, codecs, tiny); });
+    check(rejected_out.str().empty(), "failed Text envelope published bytes");
     // Failure after the first valid class must not publish any class in the batch.
     auto malformed = loaded;
     malformed.m_classes.at(1).m_properties.at(0).m_type.m_kind = "unknown.codec";

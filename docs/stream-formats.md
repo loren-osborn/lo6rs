@@ -1795,3 +1795,28 @@ The common document facade exposes the candidate as
 available. The base identifier is a registry name, not the on-disk revision
 number (which is 5 for this candidate). Configurations remain ordinary data
 and require explicit preparation before use.
+
+### Text envelope with portable runtime schema (prototype)
+
+`CTextRuntimeSchemaEnvelope` in `lo6rs/text_runtime_schema.hpp` writes one
+ordinary Text tree and the source asset environment's portable runtime
+schema. The fixed header is `LO6T-RUNTIME-1\n`; the next part is a decimal
+byte extent terminated by `;` followed by an ordinary Text encoding of
+`CSchemaDocument`, a newline, then a decimal byte extent and ordinary Text
+tree. `readSchema()` inspects only the prelude, without installing classes.
+`readTree()` explicitly uses the caller's trusted schema registry and allowed
+native bases and installs the declarations before reading the tree within
+one asset transaction. An invalid payload rolls back the declarations.
+Concatenated envelopes have independent extents; malformed separators and
+trailing non-whitespace within the tree frame are rejected. The writer stages
+the complete document before publishing it. The source must have published
+runtime definitions; in-flight new classes are rejected.
+
+This is a prototype, not the final self-describing Text default: it includes
+portable runtime declarations supported by the existing schema registry,
+not all native class descriptions, dynamic vocabularies or resource mappings.
+Native base implementations and the host's authorization/compatibility policy
+remain prerequisites. Duplicate already installed classes are rejected by
+existing schema installation rules. No automatic compatibility transition,
+format switch or file access occurs. Byte counts require adjustment after
+manual edits; a final merge-friendly default may use different framing.

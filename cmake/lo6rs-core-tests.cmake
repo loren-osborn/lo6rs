@@ -194,6 +194,9 @@ if(lo6rs_testing)
   lo6rs_header_probe(lo6rs_schema_definitions_tests
     "${CMAKE_CURRENT_BINARY_DIR}/reflection-header-tests/schema_definitions.cpp"
     "lo6rs/schema_definitions.hpp" "" "")
+  lo6rs_header_probe(lo6rs_schema_definitions_tests
+    "${CMAKE_CURRENT_BINARY_DIR}/reflection-header-tests/text_runtime_schema.cpp"
+    "lo6rs/text_runtime_schema.hpp" "" "")
   # Engine-neutral value vocabulary and numeric conversion do not need the
   # configured format inventory; other scripting components are standalone too.
   foreach(component value detail/object_bindings detail/numeric_conversion detail/value_conversion detail/method_resolution session native_boundary)
