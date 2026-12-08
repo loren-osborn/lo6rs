@@ -46,6 +46,10 @@ class CStringType final : public CCapabilityType<CStringType, CNativeType<CStrin
 public:
     CStringType(std::size_t max_bytes, bool nullable_bool)
         : m_maxBytes(max_bytes), m_bNullable(nullable_bool) {}
+    /// Maximum permitted content bytes, excluding the terminating NUL.
+    std::size_t maxBytes() const noexcept {
+        return m_maxBytes;
+    }
     bool capNullable() const noexcept {
         return m_bNullable;
     }

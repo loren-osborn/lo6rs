@@ -180,7 +180,8 @@ void envelope_document_modes() {
     for (const auto& envelope :
          {CTextRuntimeSchemaEnvelope{}, CTextRuntimeSchemaEnvelope::mergeFriendly(),
           CTextRuntimeSchemaEnvelope::withClassLayouts(),
-          CTextRuntimeSchemaEnvelope::withExtendedClassLayouts()}) {
+          CTextRuntimeSchemaEnvelope::withExtendedClassLayouts(),
+          CTextRuntimeSchemaEnvelope::withScalarAndBitfieldLayouts()}) {
         std::ostringstream forest;
         envelope.writeForest(forest, roots, codecs);
         std::istringstream inspect(forest.str());
@@ -392,6 +393,120 @@ void extended_layout_envelope() {
     CTextRuntimeSchemaEnvelope::withClassLayouts().writeTree(legacy, source, codecs);
     std::istringstream old(legacy.str());
     rejects([&] { (void)envelope.readTree(old, codecs, {}); });
+}
+
+class CCustomBooleanType final : public CNativeType<bool> {
+public:
+    memory::any defaultValue() const override {
+        return true;
+    }
+};
+
+struct CScalarLayoutEnvelope : CObject {
+    bool m_bEnabled = false;
+    std::string m_label = "actual";
+    CString m_nullable;
+    CString m_required = CString("ok");
+    std::uint8_t m_flags = 0;
+    bool m_bCustom = true;
+    LO6RS_DECLARE_CLASS(CScalarLayoutEnvelope, CObject);
+};
+LO6RS_BEGIN_CLASS(CScalarLayoutEnvelope, "Scalar Layout Envelope")
+LO6RS_PROPERTY_NAMED(m_bEnabled, "enabled", "Enabled", boolean_type(true));
+LO6RS_PROPERTY_NAMED(m_label, "label", "Label", value_type(std::string("default\nlabel")));
+LO6RS_PROPERTY_NAMED(m_nullable, "nullable", "Nullable", cstring_type(24));
+LO6RS_PROPERTY_NAMED(m_required, "required", "Required", cstring_type(12, false));
+LO6RS_PROPERTY_NAMED(m_flags, "flags", "Flags",
+                     bitfield_type<std::uint8_t>({{{"visible", "Visible"}, 0, 1, boolean_type(true)},
+                                                 {{"locked", "Locked"}, 1, 1, boolean_type()}}));
+LO6RS_PROPERTY_NAMED(m_bCustom, "custom", "Custom", make_type<CCustomBooleanType>());
+LO6RS_END_CLASS()
+
+void scalar_layout_envelope() {
+    CSchemaRegistry codecs;
+    const auto envelope = CTextRuntimeSchemaEnvelope::withScalarAndBitfieldLayouts();
+    CScalarLayoutEnvelope source;
+    const CStoredClassDictionaryCodec stored(decimal_index(), quoted_string());
+    std::ostringstream out;
+    envelope.writeTree(out, source, codecs);
+    const auto bytes = out.str();
+    std::istringstream inspect(bytes);
+    (void)envelope.readSchema(inspect);
+    const auto layouts = envelope.readClassLayouts(inspect);
+    const auto& fields = layouts.at(1).m_properties;
+    check(fields.at(0).m_type.m_settings == memory::Vector<std::string>{"default", "true"},
+          "missing Boolean default");
+    check(fields.at(1).m_type.m_settings ==
+              memory::Vector<std::string>{"default", "default\nlabel"},
+          "missing exact string default");
+    check(fields.at(2).m_type.m_settings ==
+              memory::Vector<std::string>{"nullable", "byte-limit-default", "24", "null"},
+          "missing nullable C string limit/default");
+    check(fields.at(3).m_type.m_settings ==
+              memory::Vector<std::string>{"nonnull", "byte-limit-default", "12", "value", ""},
+          "missing nonnull C string limit/default");
+    const auto& members = fields.at(4).m_type.m_children;
+    check(members.at(0).m_settings ==
+              memory::Vector<std::string>{"visible", "0", "1", "text-name", "Visible"} &&
+              members.at(1).m_settings.back() == "Locked" &&
+              members.at(0).m_children.at(0).m_settings ==
+                  memory::Vector<std::string>{"default", "true"} &&
+              members.at(1).m_children.at(0).m_settings ==
+                  memory::Vector<std::string>{"default", "false"},
+          "missing bitfield Text names or contained defaults");
+    check(fields.at(5).m_type.m_settings == memory::Vector<std::string>{"shape-only"},
+          "custom Boolean descriptor claimed complete defaults");
+    std::istringstream in(bytes + "next");
+    const auto restored_ptr = envelope.readTree(in, codecs, {});
+    const auto& restored = dynamic_cast<const CScalarLayoutEnvelope&>(*restored_ptr);
+    check(!restored.m_bEnabled && restored.m_label == "actual" &&
+              restored.m_nullable == CString{} && restored.m_required == CString("ok") &&
+              restored.m_flags == 0 && restored.m_bCustom && in.peek() == 'n',
+          "scalar layout tree round trip failed");
+    const auto layout_bytes = stored.encode(layouts);
+    const auto offset = bytes.find(layout_bytes);
+    check(offset != std::string::npos, "missing scalar layout bytes");
+    auto reject_layout = [&](const auto& changed) {
+        auto modified = bytes;
+        modified.replace(offset, layout_bytes.size(), stored.encode(changed));
+        std::istringstream bad(modified);
+        rejects([&] { (void)envelope.readTree(bad, codecs, {}); });
+    };
+    auto mismatch = layouts;
+    mismatch[1].m_properties[0].m_type.m_settings.back() = "false";
+    reject_layout(mismatch);
+    mismatch = layouts;
+    mismatch[1].m_properties[1].m_type.m_settings.back() = "other default";
+    reject_layout(mismatch);
+    mismatch = layouts;
+    mismatch[1].m_properties[2].m_type.m_settings[2] = "25";
+    reject_layout(mismatch);
+    mismatch = layouts;
+    mismatch[1].m_properties[4].m_type.m_children[1].m_settings.back() = "Other Locked";
+    reject_layout(mismatch);
+    mismatch = layouts;
+    mismatch[1].m_properties[4].m_type.m_children[0].m_children[0].m_settings.back() = "false";
+    reject_layout(mismatch);
+    std::ostringstream graph_out;
+    envelope.writeGraph(graph_out, source, codecs);
+    std::istringstream graph_in(graph_out.str());
+    auto graph = envelope.readGraph(graph_in, codecs, {});
+    check(dynamic_cast<CScalarLayoutEnvelope&>(graph.root()).m_label == "actual",
+          "scalar layout graph round trip failed");
+    const auto legacy = CTextRuntimeSchemaEnvelope::withExtendedClassLayouts();
+    std::ostringstream old_out;
+    legacy.writeTree(old_out, source, codecs);
+    std::istringstream old_inspect(old_out.str());
+    (void)legacy.readSchema(old_inspect);
+    const auto old_fields = legacy.readClassLayouts(old_inspect).at(1).m_properties;
+    check(old_fields.at(0).m_type.m_settings.empty() && old_fields.at(1).m_type.m_settings.empty() &&
+              old_fields.at(2).m_type.m_settings == memory::Vector<std::string>{"nullable"} &&
+              old_fields.at(4).m_type.m_children.at(0).m_settings.size() == 3,
+          "revision 4 evidence changed");
+    std::istringstream old_in(old_out.str());
+    rejects([&] { (void)envelope.readTree(old_in, codecs, {}); });
+    std::istringstream new_in(bytes);
+    rejects([&] { (void)legacy.readTree(new_in, codecs, {}); });
 }
 
 void type_codecs() {
@@ -813,6 +928,7 @@ int main() try {
     envelope_document_modes();
     envelope_modes_rollback();
     extended_layout_envelope();
+    scalar_layout_envelope();
     schema_round_trip();
     std::cout << "schema definitions PASS\n";
     return 0;

@@ -797,3 +797,20 @@ not a general CType exporter. Next: add the remaining meaningful semantic
 metadata and contextual requirements, improve class editing grammar, and
 connect prepared reflected operations to mixed bit/byte streams. No default
 promotion, native installation or historical interoperability claim.
+
+### Scalar and bitfield Text layout evidence
+
+Owner bundle `860a526ca68d49b7c8e42afcdb0d9afbabb9c2d7` includes the previous
+Text checkpoints plus pinned formatting and Doxygen regeneration. Its only
+local branch is `main`; the obsolete `old_main` ref is absent and must not
+be recreated. Full external qualification after `7d9ebdc` remains unconfirmed.
+Revision 5 (`withScalarAndBitfieldLayouts()`) uses explicit mode headers and
+retains revision 4 evidence. It adds exact known Boolean and string defaults
+(including allocator-independent native string variants), C-string byte limit
+and explicit null/nonnull default, and recursive bitfield human names. Custom
+Boolean/string/C-string descriptors explicitly remain shape-only. No change to
+revisions 1–4, Binary or defaults. The same layout verification and runtime
+installation transaction apply. Next: contextual resource identity and dynamic
+vocabulary, remaining meaningful defaults, editable class metadata grammar,
+then prepared reflected mixed bit/byte transport. Do not interpret the latest
+owner documentation commit as external CI qualification.

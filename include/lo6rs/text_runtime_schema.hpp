@@ -19,10 +19,11 @@ namespace lo6rs::serialization {
  * indentation and explicit dedented terminators, permitting edits without
  * recalculating byte extents. Revision 3 additionally supplies and validates
  * selected class layouts; revision 4 extends selected semantic evidence.
- * All revisions permit concatenation.
+ * Revision 5 additionally records known Boolean/string defaults, C-string
+ * limits/defaults, and bitfield Text spellings. All revisions permit concatenation.
  */
 class CTextRuntimeSchemaEnvelope {
-    enum class Revision { COUNTED, INDENTED, CLASS_LAYOUTS, EXTENDED_LAYOUTS };
+    enum class Revision { COUNTED, INDENTED, CLASS_LAYOUTS, EXTENDED_LAYOUTS, SCALAR_AND_BITFIELD };
     enum class Mode { TREE, GRAPH, FOREST, DIRECT_OBJECT };
     Revision m_revision = Revision::COUNTED;
 
@@ -31,23 +32,28 @@ class CTextRuntimeSchemaEnvelope {
         return m_revision != Revision::COUNTED;
     }
     bool classLayouts() const noexcept {
-        return m_revision == Revision::CLASS_LAYOUTS || extendedLayouts();
+        return m_revision != Revision::COUNTED && m_revision != Revision::INDENTED;
     }
-    bool extendedLayouts() const noexcept {
-        return m_revision == Revision::EXTENDED_LAYOUTS;
+    detail::TextLayoutEvidence layoutEvidence() const noexcept {
+        if (m_revision == Revision::SCALAR_AND_BITFIELD)
+            return detail::TextLayoutEvidence::SCALAR_AND_BITFIELD;
+        if (m_revision == Revision::EXTENDED_LAYOUTS)
+            return detail::TextLayoutEvidence::EXTENDED;
+        return detail::TextLayoutEvidence::SHAPE;
     }
 
     std::string_view magic(Mode mode) const noexcept {
         // Explicit header for each mode/revision; a reader never selects a
         // revision from the incoming bytes.
-        constexpr std::string_view headers[4][4] = {
-            {"LO6T-RUNTIME-1\n", "LO6T-RUNTIME-2\n", "LO6T-RUNTIME-3\n", "LO6T-RUNTIME-4\n"},
+        constexpr std::string_view headers[4][5] = {
+            {"LO6T-RUNTIME-1\n", "LO6T-RUNTIME-2\n", "LO6T-RUNTIME-3\n", "LO6T-RUNTIME-4\n",
+             "LO6T-RUNTIME-5\n"},
             {"LO6T-RUNTIME-GRAPH-1\n", "LO6T-RUNTIME-GRAPH-2\n", "LO6T-RUNTIME-GRAPH-3\n",
-             "LO6T-RUNTIME-GRAPH-4\n"},
+             "LO6T-RUNTIME-GRAPH-4\n", "LO6T-RUNTIME-GRAPH-5\n"},
             {"LO6T-RUNTIME-FOREST-1\n", "LO6T-RUNTIME-FOREST-2\n", "LO6T-RUNTIME-FOREST-3\n",
-             "LO6T-RUNTIME-FOREST-4\n"},
+             "LO6T-RUNTIME-FOREST-4\n", "LO6T-RUNTIME-FOREST-5\n"},
             {"LO6T-RUNTIME-OBJECT-1\n", "LO6T-RUNTIME-OBJECT-2\n", "LO6T-RUNTIME-OBJECT-3\n",
-             "LO6T-RUNTIME-OBJECT-4\n"}};
+             "LO6T-RUNTIME-OBJECT-4\n", "LO6T-RUNTIME-OBJECT-5\n"}};
         return headers[static_cast<std::size_t>(mode)][static_cast<std::size_t>(m_revision)];
     }
 
@@ -102,7 +108,7 @@ class CTextRuntimeSchemaEnvelope {
                 : schema::CSchemaDocument{};
         const auto declaration =
             default_stream_text().encodeObject(declarations, options.nestedDocumentIsolated());
-        detail::CTextClassLayouts layouts(child, extendedLayouts());
+        detail::CTextClassLayouts layouts(child, layoutEvidence());
         if (classLayouts())
             child.m_observeObjectLayout = [&](const CObject& object, const CContext& c) {
                 layouts.capture(object, c);
@@ -167,7 +173,7 @@ class CTextRuntimeSchemaEnvelope {
                 schema::install_runtime_schema(declaration, active, codecs, bases);
             std::istringstream payload(bytes);
             auto child = active.nestedDocumentInheritingKnowledge();
-            detail::CTextClassLayouts inventory(std::move(layouts), child, extendedLayouts());
+            detail::CTextClassLayouts inventory(std::move(layouts), child, layoutEvidence());
             if (classLayouts()) {
                 inventory.verifyAll(child);
                 child.m_allowGraphClass = [&,
@@ -206,6 +212,11 @@ public:
     /// This remains selected evidence, not complete semantic equivalence.
     static CTextRuntimeSchemaEnvelope withExtendedClassLayouts() {
         return CTextRuntimeSchemaEnvelope(Revision::EXTENDED_LAYOUTS);
+    }
+    /// Select revision 5: revision 4 evidence plus known Boolean/string defaults,
+    /// C-string byte limits/defaults and paired bitfield member spellings.
+    static CTextRuntimeSchemaEnvelope withScalarAndBitfieldLayouts() {
+        return CTextRuntimeSchemaEnvelope(Revision::SCALAR_AND_BITFIELD);
     }
     /// Inspect the class layout section immediately following the mode-specific
     /// schema inspection. No class is installed or native binding selected.

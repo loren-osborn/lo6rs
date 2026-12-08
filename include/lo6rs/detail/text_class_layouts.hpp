@@ -10,6 +10,7 @@
 #include <bit>
 
 namespace lo6rs::serialization::detail {
+enum class TextLayoutEvidence { SHAPE, EXTENDED, SCALAR_AND_BITFIELD };
 // Revision 4 extends the existing recursive shapes without changing Binary
 // or revision 3. Exact numeric metadata must not pass through long double
 // (which cannot represent all uint64_t values on every supported compiler).
@@ -38,10 +39,49 @@ template <class T> bool append_text_numeric_bounds(const CType& type, CBinaryTyp
     return true;
 }
 
-inline void extend_text_type_shape(const CType& type, CBinaryTypeLayout& shape) {
+// Recognize only known descriptors; a custom subclass can impose other
+// constraints even when its native storage type is identical.
+template <class T> bool append_text_scalar_default(const CType& type, CBinaryTypeLayout& shape) {
+    if (typeid(type) != typeid(CNativeType<T>) && typeid(type) != typeid(CDefaultValueType<T>))
+        return false;
+    const auto value = memory::any_cast<T>(type.defaultValue());
+    shape.m_settings.emplace_back("default");
+    if constexpr (std::same_as<T, bool>)
+        shape.m_settings.emplace_back(value ? "true" : "false");
+    else
+        shape.m_settings.emplace_back(value.data(), value.size());
+    return true;
+}
+
+inline void append_text_scalar_metadata(const CType& type, CBinaryTypeLayout& shape) {
+    if (shape.m_tag == "bool") {
+        if (!append_text_scalar_default<bool>(type, shape))
+            shape.m_settings.emplace_back("shape-only");
+    } else if (shape.m_tag == "string") {
+        if (!append_text_scalar_default<std::string>(type, shape) &&
+            !append_text_scalar_default<memory::String>(type, shape) &&
+            !append_text_scalar_default<std::pmr::string>(type, shape))
+            shape.m_settings.emplace_back("shape-only");
+    } else if (shape.m_tag == "cstring") {
+        if (const auto* descriptor_ptr = dynamic_cast<const CStringType*>(&type)) {
+            const auto value = memory::any_cast<CString>(type.defaultValue());
+            shape.m_settings.emplace_back("byte-limit-default");
+            shape.m_settings.push_back(std::to_string(descriptor_ptr->maxBytes()));
+            if (value.value()) {
+                shape.m_settings.emplace_back("value");
+                shape.m_settings.emplace_back(value.value()->data(), value.value()->size());
+            } else
+                shape.m_settings.emplace_back("null");
+        } else
+            shape.m_settings.emplace_back("shape-only");
+    }
+}
+
+inline void extend_text_type_shape(const CType& type, CBinaryTypeLayout& shape,
+                                   TextLayoutEvidence evidence) {
     // The ordinary description has already checked child types and depth.
     auto nested = [&](std::size_t index, const CType* type_ptr) {
-        extend_text_type_shape(*type_ptr, shape.m_children.at(index));
+        extend_text_type_shape(*type_ptr, shape.m_children.at(index), evidence);
     };
     switch (type.kind()) {
     case TypeKind::ARRAY:
@@ -61,7 +101,11 @@ inline void extend_text_type_shape(const CType& type, CBinaryTypeLayout& shape) 
         const auto members = type.bitfieldMembers();
         for (std::size_t i = 0; i < members.size(); ++i) {
             auto& member = shape.m_children.at(i);
-            extend_text_type_shape(*members[i].m_pType, member.m_children.at(0));
+            if (evidence == TextLayoutEvidence::SCALAR_AND_BITFIELD) {
+                member.m_settings.emplace_back("text-name");
+                member.m_settings.emplace_back(members[i].m_name.m_human);
+            }
+            extend_text_type_shape(*members[i].m_pType, member.m_children.at(0), evidence);
         }
         break;
     }
@@ -98,6 +142,8 @@ inline void extend_text_type_shape(const CType& type, CBinaryTypeLayout& shape) 
             if (!described_bool)
                 shape.m_settings.emplace_back("shape-only");
         }
+        if (evidence == TextLayoutEvidence::SCALAR_AND_BITFIELD)
+            append_text_scalar_metadata(type, shape);
         break;
     }
 }
@@ -111,7 +157,7 @@ class CTextClassLayouts {
     memory::Vector<CBinaryClassLayout> m_entries;
     memory::Map<std::string, std::size_t, std::less<>> m_indices;
     const std::size_t m_maxDepth;
-    const bool m_bExtended;
+    const TextLayoutEvidence m_evidence;
 
     static std::string name(const CClassInfo& cls, const CContext& c) {
         return std::string(graph_class_name(cls, c).m_human);
@@ -127,8 +173,8 @@ class CTextClassLayouts {
         for (std::size_t i = inherited; i < selected.size(); ++i) {
             const auto& type = selected[i].type();
             auto shape = binary_detail::describe(type, descriptions, c, m_maxDepth);
-            if (m_bExtended)
-                extend_text_type_shape(type, shape);
+            if (m_evidence != TextLayoutEvidence::SHAPE)
+                extend_text_type_shape(type, shape, m_evidence);
             result.push_back({std::string(selected[i].m_name), std::move(shape)});
         }
         return result;
@@ -163,11 +209,11 @@ class CTextClassLayouts {
     }
 
 public:
-    explicit CTextClassLayouts(const CContext& c, bool extended_bool = false)
-        : m_maxDepth(c.m_maxDepth), m_bExtended(extended_bool) {}
+    explicit CTextClassLayouts(const CContext& c, TextLayoutEvidence evidence)
+        : m_maxDepth(c.m_maxDepth), m_evidence(evidence) {}
     CTextClassLayouts(memory::Vector<CBinaryClassLayout> entries, const CContext& c,
-                      bool extended_bool = false)
-        : m_entries(std::move(entries)), m_maxDepth(c.m_maxDepth), m_bExtended(extended_bool) {
+                      TextLayoutEvidence evidence)
+        : m_entries(std::move(entries)), m_maxDepth(c.m_maxDepth), m_evidence(evidence) {
         for (std::size_t i = 0; i < m_entries.size(); ++i)
             m_indices.emplace(m_entries[i].m_name, i);
     }

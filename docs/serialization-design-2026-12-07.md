@@ -606,3 +606,16 @@ actual information, not a digest of omitted knowledge. The existing Binary
 shape codec and revision 3 bytes remain unchanged. Complete arbitrary CType
 constraints, all other defaults, bitfield human names, dynamic vocabulary,
 catalog requirements and editable class metadata grammar remain outstanding.
+
+### Text scalar and bitfield evidence checkpoint
+
+Revision 5 adds known Boolean and allocator-independent string defaults,
+C-string byte limits and distinct null/empty defaults, and human-readable
+bitfield member names recursively, without changing revision 4 or Binary.
+Known descriptors are selected explicitly; other Boolean/string/C-string
+shapes carry a shape-only marker. This is actual selected information,
+not a claim of complete semantic equivalence. The host still supplies native
+implementations and all layout comparison occurs before dependent native
+publication within the existing asset transaction. The physical metadata
+remains counted; dynamic vocabulary, contextual resource knowledge, other
+constraints/defaults, and the final editable grammar remain outstanding.

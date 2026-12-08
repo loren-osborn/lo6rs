@@ -1985,6 +1985,26 @@ representations. This is still selected evidence: other defaults, custom
 constraints, dynamic vocabulary, bitfield human names and resource mappings
 remain unverified. Metadata is still counted, not the final editable grammar.
 
+`withScalarAndBitfieldLayouts()` selects revision 5, using the same three
+indented sections and explicit `-5` mode headers. All revision 4 numeric and
+named-enum evidence is retained. Known plain and explicit-default Boolean and
+string descriptors append `default` followed by the Boolean spelling `true`
+or `false`, or the exact string bytes (including escaped control characters).
+The supported string storage types are `std::string`, `memory::String` and
+`std::pmr::string`; allocator identity is not serialized. Known `CStringType`
+descriptors append `byte-limit-default`, the decimal maximum content byte
+count, and `null` or `value` followed by the exact nonnull default string.
+The null and empty defaults remain distinct. Other Boolean/string/C-string
+descriptors append `shape-only`; arbitrary custom constraints are not guessed.
+Each bitfield member appends `text-name` and its human-readable name to the
+existing programmatic name/offset/width settings; its contained type is
+extended recursively. The comparison covers this metadata independently of
+which actual object values are used. Revisions 1–4 and Binary are unchanged.
+The descriptor's C-string maximum excludes the terminating NUL. These are
+still selected layout checks, not an arbitrary CType exporter. Other scalar
+and aggregate defaults, contextual dynamic vocabulary and resource knowledge,
+and a non-counted editable metadata grammar remain separate work.
+
 ### Initial negotiated Wire dictionary decision tree
 
 `lo6rs/stream/wire_dictionary.hpp` defines a typed, single-exchange protocol

@@ -211,8 +211,8 @@ historical compatibility. Update this checklist at each bounded checkpoint.
 - [ ] Approximate 3D reconstruction from multiple animated/rotated renderings.
 
 The last owner-confirmed complete external CI checkpoint is `7d9ebdc`.
-The owner supplied `c1bad77` with pinned formatting and Doxygen regeneration
-for the variable-integer checkpoint. Subsequent header edits need regeneration;
+The owner supplied `860a526` with pinned formatting and Doxygen regeneration
+for the extended Text layout checkpoint. Subsequent header edits need regeneration;
 full matrix qualification after `7d9ebdc` remains unconfirmed.
 See [verification history](../verification-history.md) for tested scope and
 [continuation handoff](continuation-handoff.md) for the next bounded task.
@@ -227,9 +227,12 @@ See [verification history](../verification-history.md) for tested scope and
 - [x] Opt-in revision 4 extends recursive Text shapes with exact built-in
   numeric bounds/defaults and paired named-enum spellings/default. Explicit
   shape-only evidence for unrecognized numeric descriptors.
+- [x] Opt-in revision 5 adds known Boolean/string defaults, C-string byte
+  limits and null/empty defaults, recursive bitfield Text member names, and
+  explicit shape-only evidence for unknown Boolean/string/C-string descriptors.
 - [ ] Complete semantic/native Text descriptions beyond the existing shape
-  vocabulary, including other defaults and constraints, bitfield human names,
-  dynamic vocabulary and contextual resource knowledge; final editable class
+  vocabulary, including other defaults and constraints, dynamic vocabulary
+  and contextual resource knowledge; final editable class
   metadata grammar and qualification. No implicit default change.
 - [x] Explicit forest and direct-object Text envelope modes for all three
   revisions, class identity and exact bounded native restoration.

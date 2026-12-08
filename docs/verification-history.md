@@ -3644,3 +3644,20 @@ operations and cross-revision rejection. The previous rollback and extent
 tests also pass. Naming, committed API snapshot and whitespace checks passed.
 No fresh Doxygen, pinned formatting, full regression suite, GCC/MSVC/macOS
 or external CI qualification. Existing RTTI use remains; no new dependency.
+
+## Scalar and bitfield Text class layouts (2026-12-07)
+
+Starting from owner-supplied `860a526` (pinned formatting and Doxygen commit;
+only `main` present), a fresh strict Clang 17 Debug CMake configuration built
+schema definitions and graph targets and passed both CTest suites (0.07 s).
+New tests first failed to compile for the missing revision 5 selection API.
+Implementation, independent envelope header probe, and both focused suites
+passed (0.09 s); the expanded final suite passed (0.08 s). Tests cover exact
+Boolean/string defaults, C-string byte limits and null versus empty defaults,
+bitfield human names and nested Boolean defaults, custom Boolean shape-only
+metadata, altered metadata rejection, revision 4 evidence preservation,
+cross-revision rejection and all four document modes. Public naming, committed
+API snapshot and whitespace checks passed. No fresh pinned formatting or
+Doxygen generation after this change, full suite, other compiler/sanitizer
+or external CI qualification claimed. Optional integrations were disabled for
+this local focused configuration. No warnings suppressed or tests disabled.
