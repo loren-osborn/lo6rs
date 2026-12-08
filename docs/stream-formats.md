@@ -1491,8 +1491,9 @@ including application-owned algorithms registered with `addComponent`.
 `lo6rs.external.v1` retains packed value encodings but has a section directory;
 binding its class digest adds the class evidence section ahead of objects by
 default. An explicit section order must include it. Global ordered dictionary
-validation is currently restricted to embedded schemas. These are opt-in
-profiles; no legacy base or default is replaced.
+validation also supports fixed externally supplied indexed class dictionaries
+(see below); it does not apply to the name-based external schema policy.
+These are opt-in profiles; no legacy base or default is replaced.
 
 ### External resource-mapping evidence
 
@@ -1513,3 +1514,59 @@ implement resource-index encoding; the application is responsible for using
 the same mapping to interpret any indices. Providers are trusted host callbacks;
 external effects and mutation of the mapping during an operation are not
 managed by the section.
+
+
+### Independent string dictionary encodings and fixed external dictionaries
+
+The original offset-directory string section remains the default. In a
+sectioned Binary revision greater than 1, set both `m_pStringEntryComponent`
+(`CStreamStringCodec`) and `m_pStringCountComponent` (`CStreamIndexCodec`)
+to replace it with a count followed by independently framed entries in index
+order. The count and entry codecs must work consecutively without other
+section services or the pool being built. The entry representation is
+independent of the encoding of indices in object/class data. Flag bit 29
+selects this representation; the existing custom-component flag is also set.
+The two new reflected bindings are `dictionary.string.entry` and
+`dictionary.string.count`. For example, a decimal count and quoted Base64
+entries preserve raw bytes while exposing text-compatible framing. The
+original offsets setting is unused by the counted variant (its configured
+flag is still compared). The physical plan must be agreed in advance.
+
+Alternatively, `m_externalStrings` supplies an optional ordered vector of
+strings from trusted application code, once per operation. A missing mapping
+is an error; an empty supplied mapping is distinct from an absent mapping.
+The writer preinstalls the ordered mapping and rejects unlisted strings.
+The `STRINGS` section then contains only a digest record using the required
+`m_pStringDictionaryDigest`. Flag bit 28 selects this mode, which is mutually
+exclusive with counted embedded entries. The digest covers
+`canonical_string_dictionary()` (v1): domain string `lo6rs.string-dictionary.v1`,
+64-bit big-endian count, then each raw entry with a 64-bit big-endian byte
+length (the domain string is length-prefixed as well). Duplicates are invalid.
+The reader verifies its own supplied mapping before reading dependent sections;
+inspection also requires that mapping and reports verified evidence in
+`m_stringDictionaryEvidence`. The section does not supply the entries.
+
+For class indices, `m_externalClasses` supplies a fixed parent-first vector
+of `CBinaryClassLayout` records from trusted host code. It uses the existing
+indexed class representation (`m_schemas == EMBEDDED`), with storage choice
+independent of this legacy enum name. It requires `m_pClassDictionaryDigest`
+and a sectioned revision greater than 1. Flag bit 30 selects this mode.
+The `CLASSES` section omits the count and class records; it starts with the
+existing dynamic type vocabulary count/records, then the required global
+class dictionary evidence, then optional per-class evidence in dictionary
+order. The global digest covers the entire supplied class mapping including
+unused classes, not just encountered classes. Writers must find all used
+classes in the candidate with matching parent and own property layouts;
+readers verify the supplied candidate before object reconstruction and use
+existing native reconciliation. Inspection requires the candidate and
+reports the verified evidence. Class indices, dynamic vocabulary encoding,
+resource references and original legacy representations are otherwise unchanged.
+
+Both external providers return session-owned snapshots, not borrowed mutable
+mappings. The host may choose a different candidate for a subsequent operation;
+a mismatched candidate fails even if the same names exist in different order.
+Limits apply to candidate data and canonical fingerprint inputs as well as
+physical document bytes. No source file locator, fetching, catalog installation,
+cryptographic authentication or automatic negotiation is implied. The provider
+callbacks are not yet reflected registry bindings; the host chooses them in
+C++ configuration. Existing named external-schema policies remain distinct.

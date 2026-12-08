@@ -73,6 +73,14 @@ historical compatibility. Update this checklist at each bounded checkpoint.
   The mapping provider is application-owned; actual resource index encoding
   and catalog installation are outstanding.
 
+- [x] Bounded fixed ordered string snapshots; external string dictionary digest
+  validation before dependent decoding, with no implicit insertion.
+- [x] Independently counted embedded string dictionaries, including text-friendly
+  entry/count composition and reflected binding round trips.
+- [x] Fixed external indexed class dictionaries, mandatory whole-mapping digest,
+  optional independent per-class evidence and writer layout checks; combined
+  external class/string dictionary graph round trips and knowledge requirements.
+
 ## Outstanding implementation and integration
 
 - [ ] General stream-backed bit transport and document-level mixed bit/byte
@@ -92,13 +100,12 @@ historical compatibility. Update this checklist at each bounded checkpoint.
   alternative providers, concrete class/catalog identities, and minimal external
   prerequisite reporting. Extend beyond initial application-owned section
   contracts to other component families and Text/Wire.
-- [ ] Global external class-dictionary evidence and independently selectable
-  validation of dynamic-property type dictionaries; actual read-time evidence
+- [ ] Independently selectable validation of dynamic-property type dictionaries; actual read-time evidence
   and contextual provenance.
-- [ ] **Next:** Separate logical dictionary provision from physical destinations:
-  externally supplied class/string dictionaries and ordered resource mappings,
-  explicit source selection and validation before use, independent dictionaries
-  and independently configurable encodings. Preserve existing defaults.
+- [ ] **Next:** Reflectable trusted dictionary source bindings; generalize
+  logical provision and physical destinations to independently encoded class
+  dictionaries, external files, named sources and explicit source selection.
+  Actual indexed resource resolution and catalog installation remain outstanding.
 - [ ] Independently configurable dictionary encodings, ordered property layouts,
   external/assumed/embedded schema provision and context-aware unknown-class
   reconstruction. Dynamic-property type dictionaries need their own fingerprint

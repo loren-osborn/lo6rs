@@ -3300,3 +3300,30 @@ candidate mismatch/missing data. Resource evidence is not yet integrated
 with an actual index codec. Existing defaults remain unchanged. Pinned
 formatting, fresh Doxygen, full regression inventory and external compiler/SDK
 CI remain unverified.
+
+### Independent dictionary provision and encoding (2026-12-07)
+
+Starting from `aec84d5`, five independently tested implementation commits:
+`a4453ea` fixed ordered string snapshots, `c04f527` external string mapping
+verification and canonical fingerprint, `eb6aebb` independent counted string
+entries, `f461a1a` reflected count/entry bindings, `79c3076` fixed external
+indexed class dictionaries. The first three and fifth began with failing
+strict Clang syntax builds; the reflected binding test failed at runtime
+on the missing binding before implementation. Each passed its focused
+regression suite before commit. Tests include duplicate and missing entries,
+budget limits, exact raw-byte spelling, preselected reordered mappings,
+malformed framing and digest evidence, shifted class indices, writer layout
+mismatch, both external mappings together, and strict bootstrap round trips.
+Final strict Clang 17 Debug CMake build and CTest passed 8/8 (0.19 s total):
+configured Binary, Binary schema validation, resource mapping validation,
+Binary string dictionary, reader knowledge, checksum, schema fingerprints
+and physical profiles, including the associated independent-header probes.
+Strict GCC 14.2 and Clang ASan/UBSan direct `-O0` builds of the expanded schema
+validation and string dictionary suites passed. The wider suites were not
+rerun under GCC or sanitizers. Both committed API reference snapshot checks
+passed without regeneration. No existing default format or profile schema
+changed. External providers require trusted host selection; actual physical
+external files, reflected provider bindings, dynamic vocabulary validation,
+indexed resource resolution, and Wire negotiation remain outstanding.
+Pinned formatting, fresh Doxygen generation and full external CI remain
+unverified.

@@ -187,8 +187,9 @@ a class evidence table (names and per-class digests, not layouts). Inspection
 reports these as unverified; the reader checks its context-selected layout
 before consuming each object body, including embedded statically typed
 objects. This validates the stated layout only, not native behavior or the
-separate dynamic type vocabulary. No global external class dictionary digest
-policy is implemented yet. Reflected profile bindings select trusted digest
+separate dynamic type vocabulary. A fixed externally supplied indexed class
+dictionary now also supports global digest validation (see below). Reflected
+profile bindings select trusted digest
 components; `lo6rs.external.v1` is an additional opt-in sectioned packed base,
 not a replacement for any default.
 
@@ -201,6 +202,32 @@ without supplying the mapping. This is not an index codec, resource provider,
 or a catalog installer. The application must keep the verified candidate
 consistent with the mapping used by its index interpretation. Actual read-time
 knowledge accumulation and provenance remain future work.
+
+### Independent dictionary sources and physical encodings
+
+The ordered logical string mapping now has three opt-in/legacy physical
+strategies: the original offset/blob section, an independently counted stream
+of entries, and a fixed external mapping accompanied by digest evidence only.
+Count and entry codecs for a counted section are independently selectable
+and reflectable; an entry codec cannot require the dictionary it is building
+or another section service. The count describes entries, not bytes. A
+text-compatible entry and count combination can appear inside a Binary file.
+
+The trusted host can supply a fixed ordered string mapping and/or a fixed
+parent-first class dictionary per operation. Both are session-local snapshots;
+missing entries, duplicate identities, invalid layouts and limits are errors.
+Object class indices remain indices even when their layouts come from outside
+this file. Writers cannot grow either fixed dictionary and must match the
+selected native class layout before encoding its objects. Readers verify the
+entire selected candidate before reconstructing any dependent object, with
+optional per-class checks in addition to the required global class digest.
+Inspection currently requires the external candidates as well. The structural
+knowledge plan requires each external dictionary rather than claiming that its
+digest provides it. Dynamic property vocabularies remain separately embedded
+and outside these fingerprint scopes. The provider callback is host code,
+not an instruction to fetch data or execute code obtained from a document.
+Actual external files, named sources, reflected provider bindings, general
+source selection and read-time provenance remain separate work.
 
 ## Default formats and negotiated Wire protocol
 

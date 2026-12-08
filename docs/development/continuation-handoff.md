@@ -407,3 +407,36 @@ reflected coverage are still outstanding. No JIT/code generation. See
 verification history and roadmap for qualification limits. Maintain multiple
 small green commits per prompt when possible; package a verified bundle and
 concise handoff. Pinned formatting and API reference generation still needed.
+
+### Independent dictionary provision and encoding (2026-12-07)
+
+Starting at `aec84d5`, five implementation commits: `a4453ea` fixed ordered
+string snapshots; `c04f527` external string dictionary and canonical fingerprint;
+`eb6aebb` independent counted string entries; `f461a1a` reflected entry/count
+bindings; `79c3076` external indexed class dictionaries. See the updated
+stream-format guide for flags 28–30 and exact section contents.
+
+`CBinaryConfiguration::m_externalStrings` and `m_externalClasses` select
+trusted per-operation providers returning optional ordered vectors. Missing
+mapping fails, no implicit extension, and candidates are session-owned.
+The former requires `m_pStringDictionaryDigest` and replaces the strings
+section with evidence; the latter keeps the legacy indexed class mode
+(`m_schemas == EMBEDDED`) and requires `m_pClassDictionaryDigest`, omitting
+class count/records but retaining embedded dynamic vocabulary followed by
+global and optional per-class evidence. The writer checks used class layout
+against the fixed candidate. Readers/inspection require and verify the
+candidate before reconstruction; this is not the previous name-based
+external-schema policy. Static knowledge closure requires the supplied facts.
+No automatic external file loading, provider registry binding or negotiated
+Wire synchronization is implemented yet. Independently encoded embedded
+string entries use `m_pStringEntryComponent` and `m_pStringCountComponent`
+(both required, no bootstrap dependencies); reflected slots
+`dictionary.string.entry` and `dictionary.string.count` select the codecs.
+Legacy defaults remain unchanged.
+
+Next: add trusted reflected provider bindings and explicit source selection;
+then independent class dictionary encoding, dynamic vocabulary fingerprint,
+actual resource index resolution/catalog installation and external physical
+files/destinations. Advance integrated static defaults and Wire negotiation
+rather than indefinitely expanding codecs. Provider callbacks are host code,
+not code loaded from the file. See the roadmap and verification history.
