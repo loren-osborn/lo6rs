@@ -119,8 +119,87 @@ void mixed_and_errors() {
     CStreamBitReader invalid(input, 0, static_cast<StreamBitOrder>(99));
     check(invalid.readBits(value, 0, HIGH) == StreamBitError::INVALID_ORDER, "bad order");
 }
+void validation_and_transport_failures() {
+    constexpr auto BAD_PADDING = static_cast<StreamPaddingBit>(99);
+    constexpr auto BAD_ORDER = static_cast<StreamValueBitOrder>(99);
+    const std::array bytes{std::byte{0x82}};
+    std::ostringstream output;
+    CStreamBitWriter writer(output, 3, MSB);
+    check(writer.writeBits(0, 65, HIGH) == StreamBitError::INVALID_WIDTH &&
+              writer.writeBits(0, 1, BAD_ORDER) == StreamBitError::INVALID_ORDER &&
+              writer.writeBits(0, 4, HIGH) == StreamBitError::OUT_OF_BOUNDS &&
+              writer.byteWriteStatus(1) == StreamBitError::OUT_OF_BOUNDS &&
+              writer.alignToByte(BAD_PADDING) == StreamBitError::INVALID_PADDING &&
+              writer.finish(BAD_PADDING) == StreamBitError::INVALID_PADDING &&
+              writer.position() == 0 && output.str().empty(),
+          "writer validation must not publish or consume bits");
+    check(writer.writeBits(5, 3, HIGH) == OK &&
+              writer.alignToByte(ONE) == StreamBitError::OUT_OF_BOUNDS &&
+              writer.finish(ZERO) == OK && output.str() == std::string("\xa0", 1),
+          "bounded partial octet");
+    check(writer.alignToByte(ZERO) == StreamBitError::FINISHED &&
+              writer.writeBytes(bytes) == StreamBitError::FINISHED &&
+              writer.finish(ZERO) == StreamBitError::FINISHED,
+          "finalized stream writer cannot be reused");
+    std::istringstream input(output.str() + "!");
+    CStreamBitReader reader(input, 3, MSB);
+    std::uint64_t value = 99;
+    std::array<std::byte, 1> decoded{std::byte{0x55}};
+    check(reader.readBits(value, 65, HIGH) == StreamBitError::INVALID_WIDTH &&
+              reader.readBits(value, 1, BAD_ORDER) == StreamBitError::INVALID_ORDER &&
+              reader.readBits(value, 4, HIGH) == StreamBitError::OUT_OF_BOUNDS &&
+              reader.skipBits(4) == StreamBitError::OUT_OF_BOUNDS &&
+              reader.readBytes(decoded) == StreamBitError::OUT_OF_BOUNDS &&
+              reader.verifyFinalPadding(BAD_PADDING) == StreamBitError::INVALID_PADDING &&
+              value == 99 && decoded.front() == std::byte{0x55} && input.tellg() == 0,
+          "reader validation must not consume or modify output");
+    check(reader.readBits(value, 3, HIGH) == OK && value == 5 &&
+              reader.alignToByte(BAD_PADDING) == StreamBitError::INVALID_PADDING &&
+              reader.alignToByte(ZERO) == StreamBitError::OUT_OF_BOUNDS &&
+              reader.readBytes(decoded) == StreamBitError::UNALIGNED &&
+              reader.verifyFinalPadding(ZERO) == OK && input.get() == '!',
+          "reader validation after partial octet");
+    // Cross the raw-byte transfer chunk boundary, and protect the next frame.
+    const std::string payload(4100, 'z');
+    std::string restored(payload.size(), '\0');
+    std::ostringstream large_output;
+    CStreamBitWriter large_writer(large_output, payload.size() * 8, LSB);
+    check(large_writer.writeBytes(std::as_bytes(std::span(payload))) == OK &&
+              large_writer.remaining() == 0 && large_writer.finish(ONE) == OK &&
+              large_output.str() == payload,
+          "multi-chunk byte write");
+    std::istringstream large_input(payload + "!");
+    CStreamBitReader large_reader(large_input, payload.size() * 8, LSB);
+    check(large_reader.readBytes(std::as_writable_bytes(std::span(restored))) == OK &&
+              restored == payload && large_reader.verifyFinalPadding(ONE) == OK &&
+              large_input.get() == '!',
+          "multi-chunk byte read");
+    std::istringstream short_input("x");
+    CStreamBitReader short_reader(short_input, 16, MSB);
+    std::array<std::byte, 2> short_bytes{};
+    check(short_reader.readBytes(short_bytes) == StreamBitError::IO_FAILURE &&
+              short_reader.skipBits(0) == StreamBitError::IO_FAILURE &&
+              short_reader.alignToByte(ZERO) == StreamBitError::IO_FAILURE &&
+              short_reader.verifyFinalPadding(ZERO) == StreamBitError::IO_FAILURE,
+          "failed raw read is terminal");
+    std::istringstream empty_input;
+    CStreamBitReader skip_reader(empty_input, 8, MSB);
+    check(skip_reader.skipBits(8) == StreamBitError::IO_FAILURE, "failed skip is terminal");
+    CRejectOutput reject;
+    std::ostream failed(&reject);
+    CStreamBitWriter bad_writer(failed, 8, MSB);
+    check(bad_writer.writeBytes(bytes) == StreamBitError::IO_FAILURE &&
+              bad_writer.alignToByte(ZERO) == StreamBitError::IO_FAILURE,
+          "failed raw write is terminal");
+    std::ostream failed_partial(&reject);
+    CStreamBitWriter partial_writer(failed_partial, 1, MSB);
+    check(partial_writer.writeBits(1, 1, HIGH) == OK &&
+              partial_writer.finish(ZERO) == StreamBitError::IO_FAILURE,
+          "failed final octet is terminal");
+}
 } // namespace
 int main() {
     cross_check();
     mixed_and_errors();
+    validation_and_transport_failures();
 }

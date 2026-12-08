@@ -65,5 +65,12 @@ int main() {
     ILCPL_TEST_CHECK(names.find("double") == nullptr);
     ILCPL_TEST_CHECK(!names.bind<int>("Integer"));
     ILCPL_TEST_CHECK(!names.bind<world::CEnemy*>("Pointer"));
+    const auto& rvalue = catalog.registerType<world::CEnemy&&>();
+    ILCPL_TEST_CHECK(names.find("world::Enemy &&") == &rvalue);
+    ILCPL_TEST_CHECK(names.canonicalName(rvalue) == "world::Enemy&&");
+    // Invalid syntax must not resolve to the same registered native type.
+    for (const auto* spelling : {"world::Enemy[]", "world::", "::", "const const int",
+                                 "int* const const", "int* volatile volatile", "int @"})
+        ILCPL_TEST_CHECK(names.find(spelling) == nullptr);
     return 0;
 }

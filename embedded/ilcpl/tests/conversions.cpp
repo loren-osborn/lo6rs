@@ -184,5 +184,32 @@ int main() {
     ILCPL_TEST_CHECK(!CEnumDescriptor<Behavior>{conflicts}.valid());
     ILCPL_TEST_CHECK(CEnumDescriptor<Behavior>{conflicts}.convert(text("SAME")).m_error ==
                      E::INVALID_ENUM);
+    // Test the failure paths of existing conversions, including underflow to zero.
+    const auto tiny = static_cast<long double>(std::numeric_limits<double>::min());
+    if (tiny < static_cast<long double>(std::numeric_limits<float>::denorm_min()) / 2)
+        ILCPL_TEST_CHECK(convert<float>(number(tiny)).m_error == E::OUT_OF_RANGE);
+    ILCPL_TEST_CHECK(convert<float>(number(0.1L), {.m_bAllowLossy = false}).m_error ==
+                     E::PRECISION_LOSS);
+    ILCPL_TEST_CHECK(convert<double>(text("-0.5e+1")).m_value == -5);
+    ILCPL_TEST_CHECK(convert<double>(text("0e+2")).m_value == 0);
+    ILCPL_TEST_CHECK(convert<double>(text("1e")).m_error == E::INVALID_TEXT);
+    ILCPL_TEST_CHECK(convert<double>(text("  ")).m_error == E::INVALID_TEXT);
+    ILCPL_TEST_CHECK(convert<unsigned>(text("-0")).m_value == 0);
+    ILCPL_TEST_CHECK(convert<unsigned char>(text("256")).m_error == E::OUT_OF_RANGE);
+    for (const char* spelling : {"true", "TRUE", "True"})
+        ILCPL_TEST_CHECK(convert<bool>(text(spelling)).m_value == true);
+    for (const char* spelling : {"false", "FALSE", "False"})
+        ILCPL_TEST_CHECK(convert<bool>(text(spelling)).m_value == false);
+    for (const char* spelling : {"", "1", "tRuE", " true "})
+        ILCPL_TEST_CHECK(convert<bool>(text(spelling)).m_error == E::INVALID_ENUM);
+    ILCPL_TEST_CHECK(convert<bool>(number(std::uint64_t{1})).m_value == true);
+    ILCPL_TEST_CHECK(convert<bool>(number(-1.0L)).m_error == E::INVALID_ENUM);
+    ILCPL_TEST_CHECK(convert<bool>(number(0.0L)).m_value == false);
+    ILCPL_TEST_CHECK(convert<bool>(BoundaryValue{CNull{}}).m_error == E::INCOMPATIBLE);
+    ILCPL_TEST_CHECK(!convert<std::string_view>(BoundaryValue{CNull{}}));
+    ILCPL_TEST_CHECK(behavior.convert(text("")).m_error == E::INVALID_ENUM);
+    ILCPL_TEST_CHECK(!CEnumDescriptor<Behavior>{conflicts}.name(Behavior::IDLE));
+    ILCPL_TEST_CHECK(behavior.convert(CEnumerationValue{type_id<Behavior>(), std::int64_t{-1}})
+                         .m_error == E::INVALID_ENUM);
     return 0;
 }

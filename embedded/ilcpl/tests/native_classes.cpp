@@ -117,5 +117,22 @@ int main() {
     const std::array<CNamedProperty, 1> bad_setter{{{"bad", getter, getter}}};
     ILCPL_TEST_CHECK(!CClass::bind<CCounter>(types, "Counter", methods, bad_setter, ctors));
     ILCPL_TEST_CHECK(!CClass::bind<CCounter>(types, "", methods, props, ctors));
+    // Distinguish an absent member from a valid member on an invalid receiver.
+    const auto wrong_receiver = objects.make<int>(0);
+    ILCPL_TEST_CHECK(descriptor->invoke(objects, wrong_receiver, "select", args).m_error ==
+                     InvocationError::INVALID_RECEIVER);
+    ILCPL_TEST_CHECK(descriptor->write(objects, wrong_receiver, "value", args[0]).m_error ==
+                     InvocationError::INVALID_RECEIVER);
+    ILCPL_TEST_CHECK(descriptor->read(objects, handle, "absent").m_error ==
+                     InvocationError::UNKNOWN_MEMBER);
+    ILCPL_TEST_CHECK(descriptor->write(objects, handle, "absent", args[0]).m_error ==
+                     InvocationError::UNKNOWN_MEMBER);
+    ILCPL_TEST_CHECK(result_int(descriptor->read(objects, handle, "value")) == 2);
+    const std::array<CNamedMethod, 1> empty_group{{{"empty", {}}}};
+    ILCPL_TEST_CHECK(!CClass::bind<CCounter>(types, "Counter", empty_group, props, ctors));
+    const std::array<CNamedProperty, 2> duplicate_props{{props[0], props[0]}};
+    ILCPL_TEST_CHECK(!CClass::bind<CCounter>(types, "Counter", methods, duplicate_props, ctors));
+    const std::array<CConstructorCandidate, 1> invalid_ctor{{{ctors[0].m_function, two}}};
+    ILCPL_TEST_CHECK(!CClass::bind<CCounter>(types, "Counter", methods, props, invalid_ctor));
     return 0;
 }
