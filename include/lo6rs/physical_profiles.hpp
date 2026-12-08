@@ -778,6 +778,8 @@ private:
         const auto& slot = binding.m_slot;
         if (slot == "integer") {
             values.m_pIntegers = resolve<CStreamIntegerCodec>(binding.m_component);
+        } else if (slot == "floating.bits") {
+            values.m_pFloatingBits = resolve<CStreamIntegerCodec>(binding.m_component);
         } else if (slot == "string") {
             values.m_pStrings = resolve<CStreamStringCodec>(binding.m_component);
         } else {
@@ -806,7 +808,8 @@ private:
     void bindBinary(CBinaryConfiguration& config, const CPhysicalBinding& binding) const {
         // Make an explicit value configuration only if a value slot is set.
         // A default declaration must retain the original revision-1 plan.
-        if (binding.m_slot == "integer" || binding.m_slot == "string" ||
+        if (binding.m_slot == "integer" || binding.m_slot == "floating.bits" ||
+            binding.m_slot == "string" ||
             binding.m_slot.starts_with("string.")) {
             if (!config.m_valueComponents) {
                 auto values = binary_detail::value_configuration(config);

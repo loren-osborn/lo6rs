@@ -127,6 +127,7 @@ public:
             (!m_configuration.m_textSyntax || m_configuration.m_textSyntax->nativeGrammar()) &&
             m_configuration.m_values.m_pStrings == quoted_string() &&
             m_configuration.m_values.m_pIntegers == decimal_integer() &&
+            !m_configuration.m_values.m_pFloatingBits &&
             (!m_configuration.m_values.m_roles[0] ||
              m_configuration.m_values.m_roles[0] == quoted_string());
     }

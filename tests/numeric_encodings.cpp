@@ -1,6 +1,8 @@
 #include <lo6rs/stream/numeric.hpp>
 #include <lo6rs/stream/framed_values.hpp>
 #include <lo6rs/stream/base64.hpp>
+#include <lo6rs/stream/values.hpp>
+#include <lo6rs/formats/value_codecs.hpp>
 #include <array>
 #include <iostream>
 #include <limits>
@@ -197,12 +199,81 @@ void fixed_bytes() {
     std::istringstream framed_input(framed.str());
     check(framed_ptr->read(framed_input, {4, UNSIGNED}) == 0x123456, "framed read");
 }
+void floating_bits() {
+    auto configuration = CStreamValueConfiguration::wire();
+    configuration.m_pFloatingBits = fixed_width_integer(8, BE);
+    const CCompiledStreamValues values(configuration, StreamDocumentKind::BINARY,
+                                       StreamPoolAvailability::ABSENT);
+    const CStreamValueSession session(values);
+    CContext context;
+    context.m_pStreamValues = &session;
+    std::ostringstream out;
+    CCodec<float, CWire>::write(out, -0.0f, context);
+    CCodec<double, CWire>::write(out, 1.0, context);
+    CCodec<int, CWire>::write(out, -1, context);
+    check(out.str() == std::string("\x00\x00\x00\x00\x80\x00\x00\x00"
+                                   "\x3f\xf0\x00\x00\x00\x00\x00\x00\x01", 17),
+          "floating golden bytes and independent signed integer encoding");
+    std::istringstream in(out.str() + "!");
+    check(std::bit_cast<std::uint32_t>(CCodec<float, CWire>::read(in, context)) ==
+                  UINT32_C(0x80000000) &&
+              CCodec<double, CWire>::read(in, context) == 1.0 &&
+              CCodec<int, CWire>::read(in, context) == -1 && in.get() == '!',
+          "floating golden read and sentinel");
+    // Low-level exact representation is separate from descriptor validation.
+    for (const auto bits : {UINT32_C(0), UINT32_C(1), UINT32_C(0x80000000),
+                            UINT32_C(0x7f800000), UINT32_C(0x7fc01234), UINT32_MAX}) {
+        std::stringstream raw;
+        CCodec<float, CWire>::write(raw, std::bit_cast<float>(bits), context);
+        check(std::bit_cast<std::uint32_t>(CCodec<float, CWire>::read(raw, context)) == bits,
+              "binary32 bit pattern changed");
+    }
+    for (const auto bits : {UINT64_C(0), UINT64_C(1), UINT64_C(0x8000000000000000),
+                            UINT64_C(0x7ff0000000000000), UINT64_C(0x7ff8123456789abc)}) {
+        std::stringstream raw;
+        CCodec<double, CWire>::write(raw, std::bit_cast<double>(bits), context);
+        check(std::bit_cast<std::uint64_t>(CCodec<double, CWire>::read(raw, context)) == bits,
+              "binary64 bit pattern changed");
+    }
+    std::istringstream truncated(std::string(7, '\0'));
+    rejects([&] { (void)CCodec<double, CWire>::read(truncated, context); }, "truncated float");
+    std::istringstream overflow(std::string("\x00\x00\x00\x01\x00\x00\x00\x00!", 9));
+    rejects([&] { (void)CCodec<float, CWire>::read(overflow, context); }, "float bit overflow");
+    check(overflow.get() == '!', "float overflow crossed extent");
+    std::ostringstream bad;
+    rejects([&] { (void)session.writeFloatingBits(bad, 0, 2); }, "invalid float width");
+    rejects([&] { (void)session.writeFloatingBits(bad, UINT64_MAX, 4); }, "float width overflow");
+    check(bad.str().empty(), "invalid float emitted bytes");
+    configuration.m_pFloatingBits = fixed_width_integer(3, BE);
+    const CCompiledStreamValues narrow(configuration, StreamDocumentKind::BINARY,
+                                       StreamPoolAvailability::ABSENT);
+    const CStreamValueSession narrow_session(narrow);
+    context.m_pStreamValues = &narrow_session;
+    rejects([&] { CCodec<float, CWire>::write(bad, 1.0f, context); }, "float narrowing");
+    check(bad.str().empty(), "narrowing emitted bytes");
+    configuration.m_pFloatingBits.reset();
+    configuration.m_pIntegers = fixed_width_integer(1, BE);
+    const CCompiledStreamValues native(configuration, StreamDocumentKind::BINARY,
+                                       StreamPoolAvailability::ABSENT);
+    const CStreamValueSession native_session(native);
+    context.m_pStreamValues = &native_session;
+    CCodec<float, CWire>::write(bad, 1.0f, context);
+    check(bad.str() == std::string("\x00\x00\x80\x3f", 4), "native floating default changed");
+    std::istringstream native_input(bad.str());
+    check(CCodec<float, CWire>::read(native_input, context) == 1.0f, "native float fallback");
+    configuration.m_pFloatingBits = decimal_integer();
+    rejects([&] {
+        (void)CCompiledStreamValues(configuration, StreamDocumentKind::BINARY,
+                                    StreamPoolAvailability::ABSENT);
+    }, "unseparated floating tokens in Binary");
+}
 } // namespace
 int main() {
     try {
         signed_bits();
         streaming_signed_and_boolean();
         fixed_bytes();
+        floating_bits();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;

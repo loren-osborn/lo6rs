@@ -12,6 +12,9 @@ struct CStreamValueConfiguration {
     std::shared_ptr<const CStreamStringCodec> m_pStrings;
     std::array<std::shared_ptr<const CStreamStringCodec>, 5> m_roles{};
     std::shared_ptr<const CStreamIntegerCodec> m_pIntegers;
+    /// Independent unsigned encoding of the IEEE binary32/binary64 bit pattern.
+    /// Null retains the native floating encoding, regardless of integer bindings.
+    std::shared_ptr<const CStreamIntegerCodec> m_pFloatingBits{};
     void bindString(StreamStringRole role, std::shared_ptr<const CStreamStringCodec> codec_ptr) {
         auto i = static_cast<std::size_t>(role);
         if (i >= m_roles.size())
@@ -34,13 +37,14 @@ enum class StreamOpaquePolicy { REJECT, PRESERVE_COMPATIBLE };
 class CCompiledStreamValues {
     std::array<std::shared_ptr<const CStreamStringCodec>, 5> m_strings;
     std::shared_ptr<const CStreamIntegerCodec> m_pIntegers;
+    std::shared_ptr<const CStreamIntegerCodec> m_pFloatingBits;
     bool m_bNeedsPool = false;
     std::array<memory::Vector<std::string>, 5> m_dependencies;
 
 public:
     CCompiledStreamValues(const CStreamValueConfiguration& c, StreamDocumentKind kind,
                           StreamPoolAvailability pool_available)
-        : m_pIntegers(c.m_pIntegers) {
+        : m_pIntegers(c.m_pIntegers), m_pFloatingBits(c.m_pFloatingBits) {
         if (kind != StreamDocumentKind::TEXT && kind != StreamDocumentKind::BINARY)
             throw CError("invalid stream document kind");
         if (!m_pIntegers || !c.m_pStrings)
@@ -50,6 +54,10 @@ public:
                                           ? StreamBoundaryContext::GRAMMAR_SEPARATED
                                           : StreamBoundaryContext::CONSECUTIVE_VALUES;
         require_stream_boundary(m_pIntegers->boundaryContract(), boundary_context);
+        if (m_pFloatingBits) {
+            require_stream_representation(m_pFloatingBits->representation(), kind);
+            require_stream_boundary(m_pFloatingBits->boundaryContract(), boundary_context);
+        }
         for (std::size_t i = 0; i < m_strings.size(); ++i) {
             m_strings[i] = c.m_roles[i] ? c.m_roles[i] : c.m_pStrings;
             require_stream_representation(m_strings[i]->representation(), kind);
@@ -82,6 +90,10 @@ public:
     }
     const CStreamIntegerCodec& integer() const noexcept {
         return *m_pIntegers;
+    }
+    /// Null when the grammar's native floating encoding is selected.
+    const CStreamIntegerCodec* floatingBits() const noexcept {
+        return m_pFloatingBits.get();
     }
     bool needsPool() const noexcept {
         return m_bNeedsPool;
@@ -126,6 +138,34 @@ public:
         auto bits = m_values.integer().read(in, shape);
         if (bits > max || !in)
             throw CError("invalid stream integer");
+        return bits;
+    }
+    bool writeFloatingBits(std::ostream& out, std::uint64_t bits,
+                           unsigned bytes) const override {
+        const auto* codec_ptr = m_values.floatingBits();
+        if (!codec_ptr)
+            return false;
+        if (bytes != 4 && bytes != 8)
+            throw CError("invalid floating storage width");
+        const CStreamIntegerShape shape{bytes, StreamSignedness::UNSIGNED_VALUE};
+        if (bits > stream_detail::integer_max(shape))
+            throw CError("stream floating bit width exceeded");
+        codec_ptr->write(out, bits, shape);
+        if (!out)
+            throw CError("stream floating write failed");
+        return true;
+    }
+    std::optional<std::uint64_t> readFloatingBits(std::istream& in,
+                                                  unsigned bytes) const override {
+        const auto* codec_ptr = m_values.floatingBits();
+        if (!codec_ptr)
+            return std::nullopt;
+        if (bytes != 4 && bytes != 8)
+            throw CError("invalid floating storage width");
+        const CStreamIntegerShape shape{bytes, StreamSignedness::UNSIGNED_VALUE};
+        const auto bits = codec_ptr->read(in, shape);
+        if (bits > stream_detail::integer_max(shape) || !in)
+            throw CError("invalid stream floating bits");
         return bits;
     }
     void writeString(std::ostream& out, std::string_view value, const CContext& c,

@@ -775,8 +775,10 @@ int main() {
 and built-in dictionary availability once. `CStreamValueSession` borrows the
 compiled plan and its document services synchronously; it must not outlive
 them. The existing built-in `CCodec` dispatch passes native integral bits and
-semantic strings through this session. Bool, floating-point and remaining
-structural grammar codecs still use their existing format-specific paths.
+semantic strings through this session. An optional `floating.bits` binding
+selects an unsigned representation for the exact native IEEE bit pattern.
+Boolean values and remaining structural grammar codecs still use their
+existing format-specific paths.
 Low-level calls without a session retain their old behavior.
 
 ## Existing Text and Wire grammars
@@ -1272,7 +1274,7 @@ This is the boundary audit for the configurable-serialization milestone:
 | Operation | Current configurable seam / outstanding work |
 | --- | --- |
 | Ordinary strings and non-Boolean integers | Shared `CStreamValueConfiguration`; named profile bindings now select their components. |
-| Boolean and IEEE floating-point values | `formats/value_codecs.hpp` excludes them from the integer seam; native `CText`, `CBinary`, `CWire` scalar policies still own their spelling or width/byte order. Separate physical codecs are needed rather than disguising them as integers. |
+| Boolean and IEEE floating-point values | Optional independent `floating.bits` slot encodes IEEE binary32/binary64 bit patterns through an unsigned codec; absent binding uses the native grammar. Boolean values still use the native grammar; additional floating representations and configurable byte/text Boolean codecs remain outstanding. |
 | Class, schema, enum and resource names | Binary supports distinct string-role bindings where the document/session calls them. Text field names and inline discovery still use the lexical grammar; Wire structural names do not have an independent role override. |
 | Structural fields and collections | Binary field payload/collection components are selectable; Text field-name tokens and object grammar are still coordinated with discovery and opaque replay. Arbitrary positional class-dependent layout and byte-extent/implicit-length collection strategies are not general components yet. |
 | Graph envelope and identities | Existing streamed/staged graph table components can be selected; inline Text graph discovery remains grammar-specific. Reference encoding/identity selection still belongs to the executable Binary configuration/context. |
@@ -2492,3 +2494,22 @@ invalid choices and supplemental fields reject. The original version 1
 record, its property layout, and its prepared bytes are unchanged. Use a
 separately selected bootstrap plan and explicit host approval. The record
 never supplies executable callbacks, event routing or permissions.
+
+### Independent IEEE floating bit-pattern bindings
+
+`CStreamValueConfiguration::m_pFloatingBits` is an optional prepared value
+binding. A reflected profile can select the same component with the
+`floating.bits` slot (e.g. `lo6rs.integer.base64-le.v1` for a Text-compatible
+quoted Base64 representation, or a local fixed-width big-endian definition).
+It encodes the IEEE-754 binary32 or binary64 bit pattern as an **unsigned**
+value of the corresponding storage width; this is not a numeric conversion.
+A width-constraining component rejects patterns it cannot represent. The
+semantic descriptor still validates the decoded value; this does not authorize
+nonfinite or otherwise invalid values. A null binding retains the native
+floating codec even when ordinary integer encoding changes. Fixed-width
+components can widen a binary32 pattern without changing its meaning. No
+implicit narrowing, quantization or change of packing order is performed.
+The binding is checked for representation and boundary compatibility before
+I/O, and sectioned Binary custom-component revision constraints still apply.
+Configured Text with this binding cannot replay opaque native Text values.
+The ordinary byte-stream session is used; it is not yet a shared bit cursor.

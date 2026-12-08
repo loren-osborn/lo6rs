@@ -1048,3 +1048,16 @@ older revisions. Version 1's class/property contract is unchanged. Both
 records reject retained supplemental data. Bootstrap is independently
 selected; host supplies handlers and contextual permissions. No changes to
 physical document revisions/defaults.
+
+### Independent IEEE floating representation
+
+`CStreamValueConfiguration::m_pFloatingBits` and reflected `floating.bits`
+are independent optional bindings to the existing unsigned representation
+codec family. Native floating values transport their IEEE binary32/binary64
+patterns rather than numeric integer conversions; a missing binding uses the
+legacy native codec. Compiler validates representation and boundaries; custom
+Binary revision rules and native semantic validation remain in force. Text
+with a non-native floating binding cannot claim native opaque provenance.
+Prepared plans remain immutable; no default changes. Shared bit/byte document
+execution, configurable Boolean byte/text representations and approximate
+floating representations remain outstanding.

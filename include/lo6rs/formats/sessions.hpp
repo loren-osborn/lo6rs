@@ -43,6 +43,14 @@ public:
     virtual ~CStreamValueAccess() = default;
     virtual void writeInteger(std::ostream&, std::uint64_t, CStreamIntegerShape) const = 0;
     virtual std::uint64_t readInteger(std::istream&, CStreamIntegerShape) const = 0;
+    /// Optional IEEE bit-pattern encoding. False/nullopt leaves the stream
+    /// untouched and selects the native format's floating representation.
+    virtual bool writeFloatingBits(std::ostream&, std::uint64_t, unsigned) const {
+        return false;
+    }
+    virtual std::optional<std::uint64_t> readFloatingBits(std::istream&, unsigned) const {
+        return std::nullopt;
+    }
     virtual void writeString(std::ostream&, std::string_view, const CContext&,
                              StreamStringRole = StreamStringRole::VALUE) const = 0;
     virtual std::string readString(std::istream&, const CContext&,

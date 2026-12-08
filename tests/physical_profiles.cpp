@@ -30,6 +30,20 @@ LO6RS_PROPERTY_NAMED(m_values, "values", "Values", sequence_type(integer_type<in
 LO6RS_PROPERTY_NAMED(m_pNext, "next", "Next", object_pointer_type<CPhysicalFixture>());
 LO6RS_END_CLASS()
 
+struct CFloatingProfileFixture : CObject {
+    float m_single = -0.0f;
+    double m_double = 1.25;
+    int m_integer = -17;
+    CFloatingProfileFixture* m_pNext = nullptr;
+    LO6RS_DECLARE_CLASS(CFloatingProfileFixture, CObject);
+};
+LO6RS_BEGIN_CLASS(CFloatingProfileFixture, "Floating Profile Fixture")
+LO6RS_PROPERTY_NAMED(m_single, "single", "Single", float_type<float>());
+LO6RS_PROPERTY_NAMED(m_double, "double", "Double", float_type<double>());
+LO6RS_PROPERTY_NAMED(m_integer, "integer", "Integer", integer_type<int>());
+LO6RS_PROPERTY_NAMED(m_pNext, "next", "Next", object_pointer_type<CFloatingProfileFixture>());
+LO6RS_END_CLASS()
+
 std::string graph_bytes(const CCompiledDocumentFormat& format, const CObject& root) {
     std::ostringstream out;
     format.writeGraph(out, root);
@@ -346,6 +360,61 @@ void stream_overrides() {
         return local.compile(customized());
     }();
     check_graph(detached, graph_bytes(detached, a));
+}
+void floating_profiles() {
+    CPhysicalComponentRegistry registry;
+    CFloatingProfileFixture root;
+    root.m_pNext = &root;
+    auto direct = CStreamConfiguration::native(StreamGrammar::WIRE);
+    direct.m_values.m_pFloatingBits = fixed_width_integer(8, StreamByteOrder::BIG_ENDIAN_ORDER);
+    CParameterizedPhysicalProfile declaration;
+    declaration.m_profile.m_base = "lo6rs.wire.v1";
+    declaration.m_profile.m_bindings = {{"floating.bits", "example.float.bits"}};
+    auto integer_ptr = std::make_shared<CPhysicalFixedIntegerDefinition>();
+    integer_ptr->m_id = "example.float.bits";
+    integer_ptr->m_bytes = 8;
+    integer_ptr->m_order = StreamByteOrder::BIG_ENDIAN_ORDER;
+    declaration.m_definitions = {integer_ptr};
+    const auto prepared = registry.compile(declaration);
+    const auto bytes = graph_bytes(prepared, root);
+    check(bytes == graph_bytes(CCompiledDocumentFormat({direct}), root) &&
+              bytes != graph_bytes(default_stream_wire(), root), "floating binding not applied");
+    auto verify = [&](const CCompiledDocumentFormat& plan, const std::string& data) {
+        std::istringstream input(data);
+        auto graph = plan.readGraphStrict(input);
+        const auto& result = dynamic_cast<const CFloatingProfileFixture&>(graph.root());
+        check(std::bit_cast<std::uint32_t>(result.m_single) == UINT32_C(0x80000000) &&
+                  result.m_double == root.m_double && result.m_integer == root.m_integer &&
+                  result.m_pNext == &result, "floating graph round trip");
+    };
+    verify(prepared, bytes);
+    for (const auto* bootstrap_ptr :
+         {&default_stream_text(), &default_stream_binary(), &default_stream_wire()}) {
+        const auto encoded = graph_bytes(*bootstrap_ptr, declaration);
+        std::istringstream input(encoded);
+        const auto restored = bootstrap_ptr->readGraphStrict(input);
+        const auto& profile = dynamic_cast<const CParameterizedPhysicalProfile&>(restored.root());
+        const auto plan = registry.compile(profile);
+        check(graph_bytes(plan, root) == bytes, "floating profile bootstrap changed bytes");
+        verify(plan, bytes);
+    }
+    integer_ptr->m_order = StreamByteOrder::LITTLE_ENDIAN_ORDER;
+    check(graph_bytes(prepared, root) == bytes, "floating prepared plan changed");
+    auto binary = CPhysicalProfile{};
+    binary.m_base = "lo6rs.binary.v1";
+    binary.m_bindings = {{"floating.bits", "lo6rs.integer.zigzag.v1"}};
+    rejects([&] { registry.compile(binary); });
+    binary.m_binaryRevision = 2;
+    const auto binary_plan = registry.compile(binary);
+    verify(binary_plan, graph_bytes(binary_plan, root));
+    auto text = CPhysicalProfile{};
+    text.m_bindings = {{"floating.bits", "lo6rs.integer.fixed-le.v1"}};
+    rejects([&] { registry.compile(text); });
+    text.m_bindings = {{"floating.bits", "lo6rs.integer.base64-le.v1"}};
+    const auto text_plan = registry.compile(text);
+    verify(text_plan, graph_bytes(text_plan, root));
+    text.m_bindings = {{"floating.bits", "lo6rs.string.length32.v1"}};
+    rejects([&] { registry.compile(text); });
 }
 void base64_profiles() {
     CPhysicalComponentRegistry registry;
@@ -1336,6 +1405,7 @@ int main() try {
     transport();
     sections();
     stream_overrides();
+    floating_profiles();
     base64_profiles();
     invalid();
     parameterized_profiles();

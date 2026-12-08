@@ -852,3 +852,20 @@ and adds writer emission. Keep the old class identity and positional
 layout unchanged; prepare using the existing reader policy validation.
 Only physical revision 7 can omit metadata sections; ALL retains earlier
 revision behavior. No automatic selection from a serialized record.
+
+### Independent IEEE floating representation
+
+A prepared value plan may bind `floating.bits` to an existing approved
+unsigned-bit integer representation component. The binding is independent of
+ordinary integers: it transports the native IEEE binary32/binary64 pattern,
+not an integer conversion of the floating value. Width is supplied by the
+semantic storage type. Missing bindings retain the grammar's native floating
+encoding; custom bindings require a compatible representation and boundary
+contract, and an explicitly agreed Binary revision where applicable. This
+allows endian, variable-length and text-enclosed exact bit encodings without
+new arithmetic conversions. Existing CType validation is still authoritative
+(e.g. bounds and nonfinite values); the codec does not relax it. No implicit
+width reduction or approximate floating format. Non-native Text encoding
+cannot share native opaque provenance. Actual shared bit-cursor execution,
+other floating representations and byte/text Boolean bindings are separate
+outstanding tasks.

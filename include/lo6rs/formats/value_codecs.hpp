@@ -32,6 +32,13 @@ struct CCodec<T, F> {
                 return;
             }
         }
+        if constexpr (stream_value_format<F> && std::floating_point<T>) {
+            static_assert(std::numeric_limits<T>::is_iec559);
+            using U = std::conditional_t<sizeof(T) == 4, std::uint32_t, std::uint64_t>;
+            if (c.m_pStreamValues &&
+                c.m_pStreamValues->writeFloatingBits(s, std::bit_cast<U>(v), sizeof(T)))
+                return;
+        }
         if constexpr (std::same_as<F, CBinary>)
             if (c.m_pBinaryDocument &&
                 c.m_pBinaryDocument->integerEncoding() == BinaryIntegerEncoding::ZIGZAG_VARUINT) {
@@ -50,6 +57,18 @@ struct CCodec<T, F> {
                 if (bits > std::numeric_limits<U>::max())
                     throw CError("stream integer width exceeded");
                 return std::bit_cast<T>(static_cast<U>(bits));
+            }
+        }
+        if constexpr (stream_value_format<F> && std::floating_point<T>) {
+            static_assert(std::numeric_limits<T>::is_iec559);
+            using U = std::conditional_t<sizeof(T) == 4, std::uint32_t, std::uint64_t>;
+            if (c.m_pStreamValues) {
+                const auto bits = c.m_pStreamValues->readFloatingBits(s, sizeof(T));
+                if (bits) {
+                    if (*bits > std::numeric_limits<U>::max())
+                        throw CError("stream floating bit width exceeded");
+                    return std::bit_cast<T>(static_cast<U>(*bits));
+                }
             }
         }
         if constexpr (std::same_as<F, CBinary>)

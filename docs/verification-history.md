@@ -3930,3 +3930,23 @@ emission, earlier revision omission and outer/inner supplemental data reject.
 Prior suites pass. Public naming, committed API snapshot and whitespace
 checks pass. No pinned formatting, fresh Doxygen, full regression, sanitizer
 or external compiler/CI qualification. No default promotion.
+
+### Independent IEEE floating representation (December 8)
+
+Starting at `dc5f47c`, the complete bundle and owner ancestry `3e2b4de`
+were verified. Test-first strict Clang 17 syntax compilation rejected the
+missing `m_pFloatingBits` API. Strict Debug builds rebuilt the physical
+profiles, stream profiles and numeric encoding suites and independent
+physical-profile/numeric header probes. CTest 3/3 (0.11 s). The tests
+exercise a reflected cyclic graph containing binary32, binary64 and ordinary
+integer fields, exact negative zero, fixed big-endian and unsigned variable
+encoding, quoted Base64 Text, all three independent bootstrap formats,
+prepared plan immutability, invalid family/representation and old Binary
+revision rejection. Raw codec checks include golden bytes, preserved native
+integer encoding, subnormals, infinities and quiet NaN patterns (not semantic
+permission), truncation, overflow, invalid width, narrowing without output,
+legacy fallback and rejection of unseparated decimal tokens in Binary.
+Initial CMake build invocation was interrupted by the short command deadline;
+the full subsequent builds completed. No pinned formatting, fresh Doxygen,
+full regression, sanitizer, other compiler or external CI qualification.
+No format defaults changed.

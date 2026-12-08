@@ -341,3 +341,13 @@ See [verification history](../verification-history.md) for tested scope and
   no automatic broadcast. Keep borrowed Text mismatch diagnostics
   inspection-only. Actual negotiated event transport and application routing
   remain host responsibilities; no new Wire protocol.
+
+### Independent floating representation follow-up
+
+- [x] Independent optional exact IEEE bit-pattern representation binding
+  (`floating.bits`), using approved unsigned integer component instances for
+  binary32/binary64 encodings, reflected preparation and ordinary reflected
+  graph reconstruction. Native floating paths and integer bindings unchanged.
+- [ ] General floating-point component families (e.g. explicit conversions,
+  precision/rounding and approximate representations) and independent Boolean
+  byte/text bindings. Shared bit-cursor execution remains outstanding.
