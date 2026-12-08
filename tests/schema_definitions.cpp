@@ -253,6 +253,40 @@ void optional_schema_sections() {
         }
         check(exact.readClassLayouts(inspect).empty() && inspect.peek() == 'p',
               "inspection consumed absent metadata or payload tag");
+        auto metadata = [&](std::istream& in, const CContext& c = CContext{}) {
+            switch (mode) {
+            case 0: return exact.inspectTreeMetadata(in, c);
+            case 1: return exact.inspectGraphMetadata(in, c);
+            case 2: return exact.inspectForestMetadata(in, c);
+            case 3: return exact.inspectObjectMetadata(in, c);
+            }
+            throw std::runtime_error("invalid test mode");
+        };
+        for (bool schema_bool : {false, true}) {
+            for (bool layouts_bool : {false, true}) {
+                const auto document = prefix + (schema_bool ? schema_part : "") +
+                                      (layouts_bool ? layout_part : "") + payload_part;
+                std::istringstream raw(document);
+                lo6rs::serialization::detail::CLimitedInput limited(raw.rdbuf(), document.size());
+                std::istream input(&limited);
+                auto result = metadata(input);
+                check(result.m_runtimeDeclarations.has_value() == schema_bool &&
+                          result.m_classLayouts.has_value() == layouts_bool && input.peek() == '|',
+                      "metadata presence or payload boundary lost");
+                if (schema_bool)
+                    check(result.m_runtimeDeclarations->m_classes.empty(), "native schema not empty");
+                if (layouts_bool)
+                    check(result.m_classLayouts->size() == 2, "native layout count lost");
+            }
+        }
+        std::istringstream bad_metadata(prefix + schema_part + schema_part + payload_part);
+        rejects([&] { (void)metadata(bad_metadata); });
+        CContext tiny;
+        tiny.m_maxGraphBytes = prefix.size() + schema_part.size() + layout_part.size();
+        std::istringstream over_budget(bytes);
+        rejects([&] { (void)metadata(over_budget, tiny); });
+        std::istringstream just_metadata(prefix + schema_part + layout_part + "payload\n");
+        check(metadata(just_metadata).m_classLayouts.has_value(), "inspection tried to decode payload");
         if (mode == 0) {
             auto unknown = prefix + payload_part;
             const auto name = unknown.find("Schema Base");
@@ -273,6 +307,64 @@ void optional_schema_sections() {
             rejects([&] { (void)CTextRuntimeSchemaEnvelope::withSelectedSchema().readTree(old, codecs, {}); });
         }
     }
+}
+
+void inspect_schema_presence() {
+    const CSchemaRegistry codecs;
+    CBase source;
+    for (const auto& envelope : {CTextRuntimeSchemaEnvelope{},
+                                CTextRuntimeSchemaEnvelope::mergeFriendly(),
+                                CTextRuntimeSchemaEnvelope::withSelectedSchema()}) {
+        std::ostringstream out;
+        envelope.writeTree(out, source, codecs);
+        std::istringstream input(out.str());
+        auto result = envelope.inspectTreeMetadata(input);
+        check(result.m_runtimeDeclarations && result.m_runtimeDeclarations->m_classes.empty(),
+              "legacy mandatory declarations lost presence");
+        const bool has_layouts_bool = out.str().starts_with("LO6T-RUNTIME-6\n");
+        check(result.m_classLayouts.has_value() == has_layouts_bool, "legacy layout presence lost");
+    }
+    const auto envelope = CTextRuntimeSchemaEnvelope::withOptionalSchemaSections();
+    std::ostringstream out;
+    envelope.writeForest(out, {}, codecs);
+    std::istringstream input(out.str());
+    auto result = envelope.inspectForestMetadata(input);
+    check(result.m_runtimeDeclarations && result.m_runtimeDeclarations->m_classes.empty() &&
+              result.m_classLayouts && result.m_classLayouts->empty() && input.peek() == '|',
+          "explicit empty forest metadata mistaken for omitted metadata");
+    auto writer = environment();
+    auto cls_ptr = std::make_unique<CRuntimeDefinedClass>(
+        CName{"InspectionClass", "Inspection Class"}, &CBase::staticClassInfo());
+    cls_ptr->addRuntimeProperty({"score", "Score"}, integer_type<int>(0, 10));
+    const auto& cls = writer.m_pAssetContext->addClass(std::move(cls_ptr), factory());
+    auto root_ptr = cls.create();
+    cls.property("score").set(*root_ptr, 7);
+    std::ostringstream runtime_out;
+    envelope.writeTree(runtime_out, *root_ptr, codecs, writer);
+    auto reader = environment();
+    std::istringstream runtime_input(runtime_out.str());
+    auto runtime = envelope.inspectTreeMetadata(runtime_input, reader);
+    check(runtime.m_runtimeDeclarations && runtime.m_runtimeDeclarations->m_classes.size() == 1 &&
+              runtime.m_classLayouts && runtime.m_classLayouts->size() == 3 &&
+              reader.m_pAssetContext->classes().empty(), "inspection installed runtime classes");
+    const CSchemaNativeBase bases[] = {{&CBase::staticClassInfo(), factory()}};
+    auto supplementary = envelope.withClassLayoutPolicy(TextClassLayoutPolicy::SUPPLEMENTARY)
+                                 .withRuntimeDeclarationPolicy(TextRuntimeDeclarationPolicy::ON_DEMAND);
+    std::istringstream actual(runtime_out.str());
+    auto restored_ptr = supplementary.readTree(actual, codecs, bases, reader);
+    check(restored_ptr->classInfo().property("score").get<int>(*restored_ptr) == 7 &&
+              reader.m_pAssetContext->classes().size() == 1,
+          "tagged selected declarations failed actual reconstruction");
+    const auto bytes = runtime_out.str();
+    const auto payload_only = bytes.substr(0, bytes.find('\n') + 1) +
+                              bytes.substr(bytes.find("payload\n"));
+    std::istringstream known(payload_only);
+    auto known_ptr = supplementary.readTree(known, codecs, bases, reader);
+    check(&known_ptr->classInfo() == &restored_ptr->classInfo(), "missing metadata lost known runtime class");
+    auto missing = environment();
+    std::istringstream unknown(payload_only);
+    rejects([&] { (void)supplementary.readTree(unknown, codecs, bases, missing); });
+    check(missing.m_pAssetContext->classes().empty(), "missing metadata synthesized runtime definitions");
 }
 
 void supplementary_layout_envelope() {
@@ -1565,6 +1657,7 @@ int main() try {
     native_layout_envelope();
     supplementary_layout_envelope();
     optional_schema_sections();
+    inspect_schema_presence();
     class_layout_mismatch_callback();
     on_demand_schema_envelope();
     selected_schema_envelope();

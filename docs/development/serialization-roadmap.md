@@ -316,3 +316,7 @@ See [verification history](../verification-history.md) for tested scope and
   Existing evidence, mismatch/authorization and transaction policies reused.
   Human-editable inner class metadata grammar and general knowledge providers
   remain outstanding; no existing default promotion.
+- [x] Presence-aware inspection for all Text envelope modes and revisions,
+  distinguishing omitted from empty metadata and validating the complete
+  prelude within one budget, sharing its parser with full reads. The result
+  does not claim native compatibility or required knowledge satisfaction.

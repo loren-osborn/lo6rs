@@ -799,3 +799,11 @@ mismatch policy/handler. Inspection does not validate the whole document.
 The reflected configuration selects revision 7 without altering its own
 record schema, the old envelope bytes or the default formats. This is an
 editable framing increment, not yet a final human-oriented class grammar.
+
+Presence-aware Text metadata inspection exposes absent versus explicitly
+empty sections as independent optional values, under one prelude byte budget.
+This is a first read-time provenance distinction (evidence supplied versus
+omitted), not proof of native compatibility or a full knowledge solver. It
+shares the prelude parser with deserialization, never installs classes or
+invokes mismatch handlers, and leaves the payload unread. Older inspections
+retain their signatures and behavior; no physical revision is necessary.

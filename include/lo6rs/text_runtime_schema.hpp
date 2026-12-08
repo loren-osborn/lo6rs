@@ -19,6 +19,14 @@ namespace lo6rs::serialization {
 enum class TextClassLayoutPolicy { EXACT, SUPPLEMENTARY };
 /// Portable declaration installation timing, independent of physical framing.
 enum class TextRuntimeDeclarationPolicy { EAGER, ON_DEMAND };
+/** Parsed leading schema evidence, without object construction or native
+ * binding selection. An absent optional is distinct from a present empty
+ * section; neither implies that required reader knowledge is available.
+ */
+struct CTextSchemaMetadata {
+    std::optional<schema::CSchemaDocument> m_runtimeDeclarations;
+    std::optional<memory::Vector<CBinaryClassLayout>> m_classLayouts;
+};
 /** A fixed Text bootstrap envelope for a document and its runtime declarations.
  * Native classes, schema type codecs, and authorized native bases still come
  * from the host. The envelope does not automatically install native classes,
@@ -188,17 +196,47 @@ class CTextRuntimeSchemaEnvelope {
         });
         detail::literal(out, document);
     }
-    schema::CSchemaDocument inspect(std::istream& in, const CContext& c, Mode mode) const {
+    std::optional<schema::CSchemaDocument> inspectSchema(std::istream& in, const CContext& c,
+                                                         Mode mode) const {
         if (!in)
             throw CError("invalid Text runtime schema input");
         detail::CLimitedInput limited(in.rdbuf(), c.m_maxGraphBytes);
         std::istream bounded(&limited);
         header(bounded, mode);
         if (taggedSections() && !optionalTag(bounded, "schema\n"))
-            return {};
+            return std::nullopt;
         auto result = schemaPart(bounded, c);
         if (!indented() && detail::get(bounded) != '\n')
             throw CError("invalid Text runtime schema separator");
+        return result;
+    }
+    schema::CSchemaDocument inspect(std::istream& in, const CContext& c, Mode mode) const {
+        auto result = inspectSchema(in, c, mode);
+        return result ? std::move(*result) : schema::CSchemaDocument{};
+    }
+    std::optional<memory::Vector<CBinaryClassLayout>>
+    inspectLayouts(std::istream& in, const CContext& c) const {
+        if (!classLayouts() || !in)
+            throw CError("Text class layout section not selected or invalid input");
+        detail::CLimitedInput limited(in.rdbuf(), c.m_maxGraphBytes);
+        std::istream bounded(&limited);
+        if (taggedSections() && !optionalTag(bounded, "layouts\n"))
+            return std::nullopt;
+        auto bytes = readPart(bounded, c);
+        return CStoredClassDictionaryCodec(decimal_index(), quoted_string()).decode(bytes, c);
+    }
+    CTextSchemaMetadata inspectMetadata(std::istream& in, const CContext& c, Mode mode) const {
+        if (!in)
+            throw CError("invalid Text runtime schema input");
+        // One aggregate limit for the whole prelude, including the payload tag.
+        detail::CLimitedInput limited(in.rdbuf(), c.m_maxGraphBytes);
+        std::istream bounded(&limited);
+        CTextSchemaMetadata result;
+        result.m_runtimeDeclarations = inspectSchema(bounded, c, mode);
+        if (classLayouts())
+            result.m_classLayouts = inspectLayouts(bounded, c);
+        if (taggedSections())
+            requireTag(bounded, "payload\n");
         return result;
     }
     static void requirePayloadEnd(std::istream& payload) {
@@ -227,18 +265,15 @@ class CTextRuntimeSchemaEnvelope {
         if (!in)
             throw CError("invalid Text runtime schema input");
         return read_asset_document(in, options, [&](std::istream& bounded, const CContext& active) {
-            auto declaration = inspect(bounded, active, mode);
-            auto layouts = classLayouts() ? readClassLayouts(bounded, active)
-                                          : memory::Vector<CBinaryClassLayout>{};
-            if (taggedSections())
-                requireTag(bounded, "payload\n");
+            auto metadata = inspectMetadata(bounded, active, mode);
+            auto& declaration = metadata.m_runtimeDeclarations;
             auto bytes = readPart(bounded, active);
             std::optional<detail::CTextRuntimeDeclarations> pending;
-            if (!declaration.m_classes.empty()) {
+            if (declaration && !declaration->m_classes.empty()) {
                 if (m_declarationPolicy == TextRuntimeDeclarationPolicy::ON_DEMAND)
-                    pending.emplace(declaration, codecs, active, bases);
+                    pending.emplace(*declaration, codecs, active, bases);
                 else
-                    schema::install_runtime_schema(declaration, active, codecs, bases);
+                    schema::install_runtime_schema(*declaration, active, codecs, bases);
             }
             std::istringstream payload(bytes);
             auto child = active.nestedDocumentInheritingKnowledge();
@@ -250,8 +285,9 @@ class CTextRuntimeSchemaEnvelope {
                     if (!detail::graph_class(name, f, child))
                         pending->tryInstall(name);
                 };
-            detail::CTextClassLayouts inventory(std::move(layouts), child, layoutEvidence(),
-                                                m_mismatchPolicy, m_mismatchHandler);
+            detail::CTextClassLayouts inventory(
+                std::move(metadata.m_classLayouts).value_or(memory::Vector<CBinaryClassLayout>{}),
+                child, layoutEvidence(), m_mismatchPolicy, m_mismatchHandler);
             if (classLayouts() && supplementaryLayouts()) {
                 // Preserve the host's unknown-class authorization contract. Our
                 // added known-class checker is not a host allowlist.
@@ -398,14 +434,8 @@ public:
     /// schema inspection. No class is installed or native binding selected.
     memory::Vector<CBinaryClassLayout> readClassLayouts(std::istream& in,
                                                         const CContext& c = {}) const {
-        if (!classLayouts() || !in)
-            throw CError("Text class layout section not selected or invalid input");
-        detail::CLimitedInput limited(in.rdbuf(), c.m_maxGraphBytes);
-        std::istream bounded(&limited);
-        if (taggedSections() && !optionalTag(bounded, "layouts\n"))
-            return {};
-        auto bytes = readPart(bounded, c);
-        return CStoredClassDictionaryCodec(decimal_index(), quoted_string()).decode(bytes, c);
+        auto result = inspectLayouts(in, c);
+        return result ? std::move(*result) : memory::Vector<CBinaryClassLayout>{};
     }
     /// Stage a complete tree and the source environment's portable runtime declarations.
     /// A source without an asset environment supplies an empty runtime schema.
@@ -465,6 +495,27 @@ public:
     /// Inspect only the direct-object header and portable declarations.
     schema::CSchemaDocument readObjectSchema(std::istream& in, const CContext& c = {}) const {
         return inspect(in, c, Mode::DIRECT_OBJECT);
+    }
+    /** Inspect the entire tree prelude, preserving absent versus empty metadata.
+     * Consume through the required payload tag (revision 7), leaving the payload
+     * frame untouched. Do not install definitions, compare native layouts, call
+     * compatibility handlers or validate the payload. The aggregate byte budget
+     * includes the magic and all consumed metadata; no seeking is required.
+     */
+    CTextSchemaMetadata inspectTreeMetadata(std::istream& in, const CContext& c = {}) const {
+        return inspectMetadata(in, c, Mode::TREE);
+    }
+    /// Inspect the graph prelude with the same contract as inspectTreeMetadata().
+    CTextSchemaMetadata inspectGraphMetadata(std::istream& in, const CContext& c = {}) const {
+        return inspectMetadata(in, c, Mode::GRAPH);
+    }
+    /// Inspect the forest prelude with the same contract as inspectTreeMetadata().
+    CTextSchemaMetadata inspectForestMetadata(std::istream& in, const CContext& c = {}) const {
+        return inspectMetadata(in, c, Mode::FOREST);
+    }
+    /// Inspect the direct-object prelude with the same contract as inspectTreeMetadata().
+    CTextSchemaMetadata inspectObjectMetadata(std::istream& in, const CContext& c = {}) const {
+        return inspectMetadata(in, c, Mode::DIRECT_OBJECT);
     }
     /** Read one tree and consult supplied runtime classes in the enclosing
      * asset transaction according to the selected declaration policy. Actual

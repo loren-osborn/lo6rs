@@ -992,3 +992,14 @@ rejects duplicate/reordered/unknown/truncated tags. `CTextSchemaConfiguration`
 record version 1 selects revision 7. Earlier physical bytes/defaults unchanged.
 Remaining: editable inner metadata, partial inference/provenance and retention,
 other compatibility events, mixed bit/byte operations and qualification.
+
+### Presence-aware Text metadata inspection
+
+`CTextSchemaMetadata` exposes optional portable declarations and layout
+inventory (absence versus explicitly empty). `inspectTreeMetadata()`,
+`inspectGraphMetadata()`, `inspectForestMetadata()`, `inspectObjectMetadata()`
+consume the prelude including revision 7's payload tag, not the payload frame.
+One aggregate prelude byte limit; shared parser with complete reads. No
+installation, native comparison, compatibility callbacks or payload validity
+claim. Original inspection APIs retain their signatures and empty fallback.
+For subsequent full read start at header. No new revision or default change.

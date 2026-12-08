@@ -3846,3 +3846,22 @@ actual cyclic graphs for revisions 1--7. Public naming and committed API
 snapshot checks and whitespace checks pass. No fresh pinned formatting,
 Doxygen generation, full regression inventory, sanitizer or external CI
 qualification in this increment.
+
+### Presence-aware Text metadata inspection (December 8)
+
+Starting at `b9648c1`, test-first compilation failed for the missing public
+inspection methods and a range-loop copy warning (fixed without suppression).
+Strict Clang 17 Debug rebuilt schema definitions and Text schema configuration
+with their independent header probes; final CTest schema definitions, events,
+Text schema configuration 3/3 passed (0.34 s). Tests cover all four presence
+combinations for each mode on a nonseekable view, explicit empty metadata
+versus absent, legacy revisions 1/2/6, aggregate prelude bounds, malformed
+prelude and a payload tag with no payload (inspection is not full read).
+Actual selected runtime class declaration and value inspected without
+installation, reconstructed in a separate context, then read without either
+metadata section against existing class knowledge; a fresh translated context
+rejects missing required definitions without publication. Existing layout
+mismatch, permissive recovery, rollback and bootstrap regressions pass.
+Naming, both committed API snapshot checks and whitespace checks pass. No
+fresh pinned formatting or Doxygen, other compilers, sanitizer, full suite
+or external CI qualification. No physical byte or default change.

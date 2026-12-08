@@ -2443,3 +2443,19 @@ next tag; inspection alone does not validate the rest of the record.
 `CTextSchemaConfiguration` declaration version 1 also accepts revision 7;
 its reflected fields and the bytes of revisions 1--6 are unchanged. No
 revision is selected from input data; the host prepares the envelope first.
+
+### Presence-aware metadata inspection
+
+For all seven revisions, `inspectTreeMetadata`, `inspectGraphMetadata`,
+`inspectForestMetadata` and `inspectObjectMetadata` return `CTextSchemaMetadata`.
+Its optional `m_runtimeDeclarations` and `m_classLayouts` distinguish absent
+sections from present empty ones. The earlier `read*Schema()` and
+`readClassLayouts()` inspection methods retain their existing signatures and
+empty-on-omission behavior. The new inspection consumes the entire prelude
+through the mandatory payload tag in revision 7 and leaves the payload frame
+untouched. It shares its parser with normal reads; unknown or out-of-order
+tagged sections and aggregate prelude byte-budget violations reject. It
+neither installs runtime declarations nor compares native definitions,
+invokes compatibility handlers or validates the payload. A subsequent full
+read starts at the document header, not the current payload position. An
+inspection result describes supplied evidence, not verified compatibility.
