@@ -703,3 +703,42 @@ additional payload modes, final qualification. Prioritize integrated formats
 and real asset/ALife acceptance, not indefinite optional features. Do not
 switch defaults implicitly. Pinned formatting and Doxygen regeneration,
 full external CI and real historical fixture acceptance remain outstanding.
+
+### Stream-backed bit transport and editable Text framing
+
+Starting at `9747e27`, implementation adds bounded sequential
+`CStreamBitReader`/`CStreamBitWriter` in `stream/bit_stream.hpp` with one cached
+or pending octet, checked raw aligned chunk transfer, independent packing and
+significance order, explicit finish and padding. No seeking, implicit flush,
+whole-payload buffer or destructor publication. Stream failure is terminal
+(`IO_FAILURE`); transport cannot be rewound, and an aligned read may partially
+change its output span. Exceptions propagate with terminal state.
+`CBitLengthFrame::writeStreaming`/`readStreaming` preserve original bytes;
+stream callbacks must stage semantic effects until exact extent and final
+padding succeed. Aligned byte-codec bridges stage only their individual fields.
+Signed integer and fixed-pattern Boolean codecs support both cursor families;
+unknown Boolean patterns consume the field but leave the output unchanged.
+Existing prepared reflected native-property operations are not yet bit-aware.
+
+`stream/indented_fields.hpp`: `indented_field` adds an explicit line-oriented
+`|` opening, configured 1–16 byte space/tab prefix on each line, and dedented
+`.` closing, all LF-terminated. Stripping exactly the prefix and joining lines
+with LF preserves original bytes, including a final LF represented by an empty
+indented line. Payload limits include reconstructed LF; skip does not allocate
+payload storage. The entire frame is validated before semantic read. Binary
+payloads remain binary-only unless transformed. This is a provisional enclosure,
+not general grammar-level indentation and not a final Text specification.
+`CTextRuntimeSchemaEnvelope::mergeFriendly()` selects LO6T-RUNTIME-2 with two
+consecutive indented enclosures and no counted byte extents; revision 1 stays
+default and cross-revision reads reject. Runtime schema installation still uses
+the same trusted native bases, registry and asset transaction. No automatic
+native-layout provisioning, profile switching or default promotion.
+
+Next: finish native-schema self-describing Text (native class descriptions,
+all document modes, validated native layout compatibility, then optional
+reflectable editing grammar), and connect bit/byte transport to prepared
+reflected property and document operations with explicit padding/boundary
+contracts. Add floating-point codecs as required by these integrations. Do
+not turn bit transport into JIT/code generation. Remaining Wire, storage,
+knowledge and release items are unchanged. Actual historical assets and ALife
+must drive acceptance; pinned format/Doxygen and external CI still outstanding.

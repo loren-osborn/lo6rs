@@ -143,8 +143,9 @@ stream-backed transport. Direct aligned cursor byte operations still use
 block copying. `byteWriteStatus()` and `peekBytes()` expose preflight and a
 non-owning aligned read view for later adapters. The bit cursor itself remains
 allocation-free and exception-free; the higher-level bridges may allocate and
-throw. Signed bit integer encodings, streaming cursors and integration into compiled
-document plans remain outstanding. Variable bit-length framing is described below.
+throw. Signed integer encodings and stream-backed cursors are available as
+described below; integration into prepared reflected document plans remains
+outstanding. Variable bit-length framing is described below.
 The `lo6rs_bit_component_tests` exercises mixed golden bytes, exact extent,
 legacy byte-contract rejection, rollback, independent skipping, full-width
 values and a quoted Base64 frame followed by a packed field.
@@ -196,13 +197,90 @@ index codec's prefix overhead is excluded from `m_maxGraphBytes`, as in existing
 length-prefixed byte fields. The `skip()` operation requires neither seeking
 nor payload-sized allocation, but checks truncation and padding.
 
-This is an explicit, bounded bridge into real sequential byte streams, not an
-unbounded streaming bit cursor or a compiled document-level bit codec. Dynamic
-writer extents, direct bitwise framing between unaligned fields and reflected
+The original methods are staged bridges into real sequential byte streams.
+The streaming alternatives below share a direct cursor. Dynamic writer extents,
+direct bitwise framing between unaligned fields and reflected document-level
 profile construction remain future increments. Existing default formats are
 unchanged. `lo6rs_bit_frame_tests` covers mixed bit/byte frames, empty and
 concatenated frames, both packing orders and padding values, Base64 nesting,
 non-seekable input, budget/extent failures and independent skipping.
+
+### Stream-backed mixed bit and byte execution
+
+`<lo6rs/stream/bit_stream.hpp>` provides `CStreamBitWriter` and
+`CStreamBitReader` over borrowed `std::ostream`/`std::istream`. Select a
+maximum write or exact read bit extent and packing order at construction.
+Only one pending/cached octet is retained; aligned raw octets are transferred
+in bounded chunks. No seeking or independent access to the stream is permitted
+while the cursor owns it. `finish()` emits any final partial octet without
+increasing the meaningful extent or flushing the host stream. Destruction
+never publishes a pending byte. Preflight validation errors do not advance
+state. I/O failure is terminal (`StreamBitError::IO_FAILURE`); a failed bit
+read preserves its result, but a failed byte transfer may have partially
+filled its destination. Stream exceptions propagate with terminal cursor
+state. Discard a failed operation rather than using position as a retry offset.
+
+`CBitLengthFrame::writeStreaming()` and `readStreaming()` use these cursors
+with exactly the existing frame bytes. A streaming writer may already have
+published its prefix and some payload on callback/transport failure. A
+streaming reader checks final padding and exact consumption **after** its
+callback, so stage semantic changes until the whole frame succeeds. The
+original staged read/write methods remain available. `write_aligned_payload`
+and `read_aligned_payload` overloads bridge existing byte codecs with known
+extents; the reader consumes the bytes before invoking its callback, and
+neither bridge guarantees rollback of external effects. Each bridge stages
+only its bounded byte field. There is no implicit alignment.
+
+```cpp
+const CBitLengthFrame frame(decimal_index(),
+                            StreamBitOrder::MOST_SIGNIFICANT_FIRST,
+                            StreamPaddingBit::ZERO);
+const CBitUnsignedCodec tag(3, StreamValueBitOrder::MOST_SIGNIFICANT_FIRST);
+const CBitUnsignedCodec suffix(5, StreamValueBitOrder::MOST_SIGNIFICANT_FIRST);
+frame.writeStreaming(out, context, 21, [&](CStreamBitWriter& writer) {
+    if (tag.write(writer, 5) != StreamBitError::NONE ||
+        writer.alignToByte(StreamPaddingBit::ZERO) != StreamBitError::NONE)
+        throw CError("invalid tag");
+    write_aligned_payload(writer, 1, [](std::ostream& bytes) { bytes.put('Z'); });
+    if (suffix.write(writer, 19) != StreamBitError::NONE)
+        throw CError("invalid suffix");
+});
+// ASCII 21; followed by A0 5A 98.
+```
+
+`CBitSignedCodec` and `CBitBooleanCodec` work with both cursor families.
+The Boolean codec accepts a width of 1–64 and distinct, fitting false/true
+patterns (default 0/1); any other pattern is invalid. Invalid patterns
+consume their known field but leave the output Boolean unchanged. Skip does
+not validate the pattern. No implicit alignment or native property binding.
+
+### Line-indented payload framing
+
+`<lo6rs/stream/indented_fields.hpp>` supplies `indented_field(indent)` with a
+1–16 byte space/tab prefix (default two spaces). Its explicit enclosure is
+`|` plus LF, one or more lines prefixed with exactly the selected indentation,
+then a dedented `.` plus LF. The enclosing grammar must supply a suitable
+line boundary. The prefix is stripped and lines joined with LF, including
+an extra empty indented line to preserve an original final LF. For example,
+`first\n.\nlast` encodes as:
+
+```text
+|
+  first
+  .
+  last
+.
+```
+
+The marker line inside the payload is not a terminator because it is
+indented. Empty lines must also carry the prefix. There is no CR/LF
+normalization, UTF validation, implicit whitespace skipping or byte length
+prefix. Decoded limits count reconstructed bytes and LF separators; framing
+overhead is bounded by the configured prefix width and payload line count.
+`read` validates the complete frame before calling the decoder; `skip`
+scans without allocating a payload buffer. Nested frames and Base64
+transformations compose. Raw binary remains binary-only unless transformed.
+The grammar is provisional; no implicit change to other Text profiles.
 
 ## Default document profiles
 
@@ -1818,8 +1896,16 @@ not all native class descriptions, dynamic vocabularies or resource mappings.
 Native base implementations and the host's authorization/compatibility policy
 remain prerequisites. Duplicate already installed classes are rejected by
 existing schema installation rules. No automatic compatibility transition,
-format switch or file access occurs. Byte counts require adjustment after
-manual edits; a final merge-friendly default may use different framing.
+format switch or file access occurs. Revision 1 byte counts require adjustment
+when edited. `CTextRuntimeSchemaEnvelope::mergeFriendly()` explicitly selects
+`LO6T-RUNTIME-2\n` followed by two consecutive `indented_field("  ")`
+enclosures (schema, then tree). There is no extra separator and no byte count.
+Both sides select the same revision before the operation; cross-revision
+reads are rejected. Schema inspection stops before the next enclosure.
+Tests edit a scalar to a different textual length, reconstruct in a fresh
+asset environment, and check rollback after malformed or truncated edits.
+This is still a portable-runtime-schema tree prototype, not a full native
+schema description, graph grammar or final default.
 
 ### Initial negotiated Wire dictionary decision tree
 

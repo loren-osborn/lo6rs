@@ -141,16 +141,22 @@ historical compatibility. Update this checklist at each bounded checkpoint.
 
 ## Outstanding implementation and integration
 
-- [ ] General stream-backed bit transport and document-level mixed bit/byte
-  execution through ordinary C++ components sharing transport state. Existing
-  buffered bit building blocks are not this integration. No JIT/code generation.
-- [ ] Generalized Boolean and floating-point representations, and further
-  variable-length encodings or byte permutations as concrete layouts require.
+- [x] Bounded stream-backed bit/byte cursors, direct streaming bit-length
+  frames, mixed aligned byte-codec bridges, memory-equivalent packing and
+  terminal transport failure contracts.
+- [x] Signed and configurable fixed-pattern Boolean bit codecs on both cursor
+  families; no implicit alignment.
+- [ ] Document-level mixed bit/byte execution and reflected native property
+  bindings sharing transport state. No JIT/code generation.
+- [ ] Floating-point representations, byte/text Boolean representations and
+  further variable-length encodings or byte permutations as concrete layouts require.
 - [ ] Broader/pluggable character encodings, UTF-32 as needed,
   character/bit framing integration and final Unicode Text
   grammar. The initial UTF-8/UTF-16 counted string components are complete.
-- [ ] Additional framing: indentation, multi-byte delimiters and delimiter
-  doubling or other escape grammars where concrete formats need them.
+- [x] Bounded line-indented enclosure with explicit dedented terminator,
+  exact LF preservation, independent skipping and nested frame composition.
+- [ ] Additional framing: generalized grammar-level indentation/dedent,
+  multi-byte delimiters and delimiter doubling or other escape grammars.
 - [ ] Broader reflected coverage of component families, complete format
   configuration and generic interactive editing.
 - [ ] Extend the initial knowledge model to actual read events, external versus
@@ -171,7 +177,7 @@ historical compatibility. Update this checklist at each bounded checkpoint.
   explicit routing and a host publication transaction contract.
 - [ ] Finalize/qualify the versioned self-describing Binary candidate; extend
   Text beyond runtime declarations to complete native class layouts, graph and
-  other modes, schema evidence and merge-friendly framing. Promote new defaults
+  other modes, schema evidence and the final editing grammar. Promote new defaults
   only deliberately; qualify unchanged legacy/historical configurations.
 - [x] Batched eight-way ordered key/value reconciliation, partial value
   transfer, surplus-key removal, canonical ordering, final independent
@@ -187,8 +193,10 @@ historical compatibility. Update this checklist at each bounded checkpoint.
   role-specific providers gated on all prerequisites. Mixed LWN1/LWR1 physical
   frames and unified LWM1 negotiation/graph recordings with deterministic replay
   from supplied initial knowledge. Actual cyclic graph with a changed base layout.
-- [ ] **Next:** Finish the native-schema self-describing Text format and
-  merge-friendly framing, then integrated stream-backed mixed bit/byte transport.
+- [x] Opt-in merge-friendly runtime-schema Text revision 2: two indented
+  enclosures, editable values, exact schema inspection and rollback.
+- [ ] **Next:** Finish native-schema self-describing Text and integrate
+  stream-backed mixed bit/byte execution with reflected document properties.
 - [ ] Reflectable protocol/authority and strategy configuration, adaptive
   full-transfer fallback, fragmented batches if needed, stronger digest choices,
   error/timeouts and live transport integration, additional payload modes,

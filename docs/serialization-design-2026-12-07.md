@@ -357,7 +357,8 @@ through `CBinaryConfiguration::selfDescribing()` and reflected base
 missing native implementations or authenticate content. A Text prototype uses
 `CTextRuntimeSchemaEnvelope` to deliver portable runtime declarations before a
 dependent tree with atomic contextual installation. It does not yet supply all
-native class layouts and its counted framing is not the final editing grammar.
+native class layouts. Revision 1 uses counted framing; the opt-in line-indented
+revision 2 prototype is described below.
 
 A typed string-dictionary exchange now implements the match-or-synchronize
 branch with immutable authority/receiver snapshots and explicit pending token
@@ -528,3 +529,33 @@ equality. Arbitrary sequences without stable keys remain a distinct problem.
 Order within these slices is an implementation recommendation, not additional
 owner requirements. Commit and verify each small slice; report local versus
 external results accurately. See [current handoff](development/continuation-handoff.md).
+
+
+## Stream transport and editable Text framing (implementation checkpoint)
+
+Bounded stream-backed cursors hold a single pending/cached octet and allow
+aligned bulk byte transfer without seeking. Their physical packing and integer
+significance policies are independent. Transport failures are terminal and
+cannot provide memory-cursor atomicity. The existing bit-length frame can use
+staged or streaming execution with identical physical bytes. Streaming
+callbacks must stage semantic effects until exact extent and final padding
+are checked; aligned byte-codec bridges stage individual fields. Fixed-pattern
+Boolean and signed integer codecs share either cursor. The full prepared
+reflected document operation still needs a shared bit/byte transport binding;
+these components do not implicitly change the existing byte-only plans.
+
+An initial line-indented enclosure uses a `|` opening line, configured
+space/tab prefix on every payload line and an explicit dedented `.` closing
+line. LF separators and empty final lines preserve payload bytes; decoded
+limits and complete validation precede the read continuation. It is not an
+implicit whitespace-normalizing grammar or a binary-to-text transformation.
+The markers and prefix are provisional implementation choices. Further
+native-schema Text work should use actual integrated document requirements,
+not assume this enclosure already supplies native layouts or defines the
+final text grammar. Preserve the legacy representations.
+
+The opt-in `CTextRuntimeSchemaEnvelope::mergeFriendly()` prototype selects
+revision 2 with two consecutive indented enclosures (runtime schema and
+tree). A successful length-changing scalar edit needs no count correction;
+out-of-range and malformed edits roll back contextual schema installation.
+Revision 1 remains the default. No full native schema or graph support.

@@ -3557,3 +3557,28 @@ qualification or implicit default change. Optional SDKs disabled in local
 CMake configuration. Full suite and GCC/sanitizer Binary integration were
 not rerun. No automatic strategy fallback, fragmentation, reflected Wire
 protocol declaration, native catalog installation, or cross-graph transaction.
+
+## Stream-backed bit transport and editable Text framing (2026-12-07)
+
+Starting at `9747e27`, five implementation commits: `8ee8d1b` sequential
+stream bit cursors, `b59ed4a` streaming frames and byte bridges, `4633553`
+signed and Boolean codec composition, `4479163` line-indented framing,
+`61086d9` opt-in editable runtime-schema Text revision 2. Each new API was
+first exercised by a failing test compilation. Strict Clang 17 Debug CMake
+builds and independent header probes passed the seven selected suites:
+bit cursor, bit stream, bit component, bit frame, numeric encoding, indented
+field, schema definitions (0.07 seconds total CTest time). Standalone strict
+GCC 14.2 and Clang ASan/UBSan passed bit stream, bit frame, numeric encodings,
+and indented fields. Original bit cursor also passed standalone strict Clang.
+Public type-name policy and both committed API-reference snapshot checks
+passed; no fresh reference generation claimed.
+
+The Text integration's first CTest run rejected the proposed 123.75 edit
+because the existing semantic range is -2 through 3. The fixture was amended
+before committing: retain that edit as a rejection and rollback test, and
+use 2.75 as the valid length-changing edit. All seven final suites passed.
+No full regression suite, external CI, pinned clang-format, fresh Doxygen,
+GCC/sanitizer Text-schema integration, optional SDK qualification or real
+historical fixtures were run. No existing default format was intentionally
+changed. The bit components do not yet bind native reflected properties;
+Text revision 2 is an explicit portable runtime-schema tree prototype.
