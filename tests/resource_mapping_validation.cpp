@@ -190,6 +190,16 @@ void indexed_mapping_snapshot() {
     limits.m_maxCollection = 3;
     limits.m_maxString = 7;
     LO6RS_TEST_THROWS(CResourceIndexMapping("textures", source, limits));
+    // Distinguish a catalog name at the limit from an overlong identity.
+    limits.m_maxString = 8;
+    const CResourceIndexMapping boundary("textures", ResourceMapping{"12345678"}, limits);
+    LO6RS_TEST_CHECK(boundary.codeFor("12345678") == 1 && boundary.nameFor(1) == "12345678");
+    LO6RS_TEST_THROWS(CResourceIndexMapping("textures", ResourceMapping{"123456789"}, limits));
+    const CResourceIndexMapping empty("textures", {}, limits);
+    LO6RS_TEST_CHECK(empty.nameFor(0).empty() && empty.codeFor("") == 0);
+    LO6RS_TEST_THROWS(empty.nameFor(1));
+    LO6RS_TEST_THROWS(empty.codeFor("wood"));
+    LO6RS_TEST_CHECK(empty.fingerprintInput() != boundary.fingerprintInput());
     limits.m_maxString = 64;
     limits.m_maxGraphBytes = 1;
     LO6RS_TEST_THROWS(CResourceIndexMapping("textures", source, limits));

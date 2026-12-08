@@ -72,6 +72,32 @@ void fidelity_and_cycles() {
     check(!cycle.analyze({}).complete() && cycle.analyze({exact(keys)}).complete(),
           "bootstrap cycle");
 }
+// Repeated evidence is not additional knowledge, and an approximation must
+// never overwrite a stronger fact. A later exact observation can upgrade it.
+void repeated_evidence() {
+    const CKnowledgePlan plan({
+        {"consumer one", {exact(schema), exact(catalog)}, {exact(object)}, {}, {}, false},
+        {"consumer two", {exact(catalog)}, {}, {}, {}, false},
+        {"approximation", {}, {approximate(schema)}, {catalog, catalog}, {schema}, false},
+        {"confirmation", {approximate(schema)}, {exact(schema)}, {catalog}, {schema}, false},
+        {"later approximation", {}, {approximate(schema)}, {}, {}, false},
+    });
+    const auto missing = plan.analyze({approximate(schema), approximate(schema)});
+    check(missing.has(exact(schema)) && !missing.has(exact(catalog)), "fidelity upgrade failed");
+    check(!missing.complete() && missing.m_unresolved == std::vector{exact(catalog)},
+          "duplicate missing requirement");
+    check(missing.m_blocked == std::vector<std::string>{"consumer one", "consumer two"},
+          "blocked mandatory actions lost");
+    check(missing.m_identifiable == std::vector{catalog} &&
+              missing.m_verifiable == std::vector{schema},
+          "duplicate evidence or evidence treated as knowledge");
+    const auto ready = plan.analyze({exact(catalog), exact(schema), approximate(schema)});
+    check(ready.complete() && ready.has(exact(object)) && ready.has(exact(schema)),
+          "weaker repeated knowledge replaced an exact fact");
+    check(plan.steps().size() == 5, "analysis changed the plan");
+    check(plan.analyze({}).m_unresolved == missing.m_unresolved,
+          "knowledge leaked between analyses");
+}
 void invalid_contracts() {
     rejects([] { (void)CKnowledgePlan({{"", {}, {}, {}, {}, false}}); });
     rejects(
@@ -86,12 +112,17 @@ void invalid_contracts() {
     });
     rejects(
         [] { (void)CKnowledgePlan({}).analyze({{schema, static_cast<KnowledgeFidelity>(99)}}); });
+    rejects([] {
+        (void)CKnowledgePlan({{"x", {}, {}, {{static_cast<KnowledgeKind>(-1), "x"}}, {}, false}});
+    });
+    rejects([] { (void)CKnowledgePlan({{"x", {}, {}, {}, {{KnowledgeKind::FORMAT_RULES, ""}}, false}}); });
 }
 } // namespace
 int main() {
     try {
         dependency_analysis();
         fidelity_and_cycles();
+        repeated_evidence();
         invalid_contracts();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

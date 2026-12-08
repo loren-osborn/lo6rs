@@ -382,7 +382,57 @@ void configured_version_notification() {
     unchanged(absent);
 }
 // Exercise the returning and discarded branches of the scalar helpers.
+template <class T> void observed_range(T low, T middle, T high, TypePtr type_ptr) {
+    using serialization::detail::add_observed_type;
+    using serialization::detail::contains_observed;
+    using serialization::detail::observed_type;
+    const auto observe = [&](T value) {
+        return observed_type(CFallbackValue(type_ptr, memory::any(value)));
+    };
+    const auto low_ptr = observe(low);
+    const auto middle_ptr = observe(middle);
+    const auto high_ptr = observe(high);
+    check(!contains_observed(*low_ptr, *high_ptr), "unobserved upper value accepted");
+    check(!contains_observed(*high_ptr, *low_ptr), "unobserved lower value accepted");
+    memory::Vector<TypePtr> alternatives;
+    add_observed_type(alternatives, high_ptr);
+    add_observed_type(alternatives, middle_ptr);
+    add_observed_type(alternatives, low_ptr);
+    add_observed_type(alternatives, low_ptr);
+    check(alternatives.size() == 1, "compatible scalar ranges not consolidated");
+    const auto& range = *alternatives.front();
+    const auto check_bounds = [&](const auto& descriptor) {
+        check(descriptor.minimum() == low && descriptor.maximum() == high,
+              "observed range endpoints changed");
+    };
+    if constexpr (std::integral<T>)
+        check_bounds(dynamic_cast<const CIntegerType<T>&>(range));
+    else
+        check_bounds(dynamic_cast<const CFloatType<T>&>(range));
+    check(contains_observed(range, *middle_ptr), "interior observation rejected");
+    check(!contains_observed(range, *type_ptr), "unobserved full native range accepted");
+    const auto text_ptr = string_type();
+    add_observed_type(alternatives, text_ptr);
+    add_observed_type(alternatives, text_ptr);
+    check(alternatives.size() == 2 && alternatives.back()->equals(*text_ptr),
+          "distinct semantic type merged or duplicated");
+}
 void scalar_evidence_contracts() {
+    observed_range<std::int8_t>(-12, 0, 15, integer_type<std::int8_t>());
+    observed_range<std::uint8_t>(2, 7, 15, integer_type<std::uint8_t>());
+    observed_range<std::int16_t>(-300, 0, 400, integer_type<std::int16_t>());
+    observed_range<std::uint16_t>(300, 500, 600, integer_type<std::uint16_t>());
+    observed_range<std::int32_t>(-70000, 0, 80000, integer_type<std::int32_t>());
+    observed_range<std::uint32_t>(70000, 80000, 90000, integer_type<std::uint32_t>());
+    observed_range<std::int64_t>(INT64_MIN + 1, 0, INT64_MAX - 1, integer_type<std::int64_t>());
+    observed_range<std::uint64_t>(UINT64_MAX - 2, UINT64_MAX - 1, UINT64_MAX,
+                                  integer_type<std::uint64_t>());
+    observed_range<float>(-2.5f, 0.5f, 4.5f, float_type<float>());
+    observed_range<double>(-2.5, 0.5, 4.5, float_type<double>());
+    const auto text_ptr = string_type();
+    const CFallbackValue text(text_ptr, memory::any(std::string("observed")));
+    check(serialization::detail::observed_type(text) == text_ptr,
+          "non-numeric observation lost its descriptor");
     struct CUnserializable {};
     static_assert(!FullySerializable<CUnserializable>);
     auto lower_ptr = integer_type<std::uint64_t>(UINT64_MAX - 2, UINT64_MAX - 2);
