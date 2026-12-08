@@ -440,3 +440,48 @@ actual resource index resolution/catalog installation and external physical
 files/destinations. Advance integrated static defaults and Wire negotiation
 rather than indefinitely expanding codecs. Provider callbacks are host code,
 not code loaded from the file. See the roadmap and verification history.
+
+### Reflected dictionary sources and independent vocabulary evidence (2026-12-07)
+
+Starting at `1ef8ecf`, six implementation commits: `45d8941` trusted external
+provider bindings; `d8230c1` independent class metadata; `0fb9755` reflected
+class codecs; `8a99877` canonical dynamic vocabulary fingerprints; `2a23215`
+actual vocabulary evidence; `e48b7c0` reflected vocabulary policy.
+
+`CExternalStringDictionaryProvider` and `CExternalClassDictionaryProvider`
+are named host callback types, registered by shared const pointer. Reflected
+slots `dictionary.string.source`, `dictionary.class.source` select them;
+`dictionary.string.digest` / `schema.digest.dictionary` supply their required
+verification policy. No provider is called during preparation; a prepared
+plan retains shared ownership of the chosen callback, and each operation
+samples it once. Host captures must remain valid. No implicit file access.
+
+`m_pClassStringComponent` / `m_pClassIndexComponent` configure embedded class
+metadata independently from object strings/indices, including dynamic type
+records. Both are required, neither requires a bootstrap service. Reflected
+slots `dictionary.class.string` / `dictionary.class.index` select them. Header
+bit 31 identifies this opt-in mode (sectioned revision > 1); class metadata
+no longer depends on the string section. External indexed class dictionaries
+and named external schemas do not accept these two codecs yet. Existing
+legacy bytes and logical canonical class fingerprints are unchanged.
+
+`canonical_dynamic_vocabulary()` v1 covers ordered type tags and recursive
+layouts. `m_pDynamicVocabularyDigest` / `schema.digest.dynamic` append an
+independent digest record after global/per-class evidence in indexed Binary
+revision > 2. There is no additional header flag; the policy belongs to the
+explicitly agreed custom profile. Missing/extra evidence fails. Inspection
+reports `m_dynamicVocabularyEvidence` only after verification. Knowledge
+analysis exposes `DYNAMIC_VOCABULARY` with scope `document dynamic types`.
+This checks embedded vocabulary data, not native implementations or dynamic
+values. Native type reconciliation is still required. No default changed.
+
+Next: tie indexed resource interpretation to a verified session-owned
+mapping (not a separate independently sampled callback); enable catalog
+installation and actual external dictionary storage/retrieval using explicit
+trusted destinations and sources. Continue with separated section buffers,
+transactional publication, final default Text/Binary and fixed decision-tree
+Wire negotiation/capture/replay. Do not assume all physical components are
+already reflected or that arbitrary unknown data can be recovered. Document
+bit transport, richer framing, read-time knowledge and genuine historical
+fixtures remain outstanding. See verification history and roadmap. Pinned
+formatting, Doxygen generation and external CI are still required.

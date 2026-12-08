@@ -226,8 +226,27 @@ knowledge plan requires each external dictionary rather than claiming that its
 digest provides it. Dynamic property vocabularies remain separately embedded
 and outside these fingerprint scopes. The provider callback is host code,
 not an instruction to fetch data or execute code obtained from a document.
-Actual external files, named sources, reflected provider bindings, general
-source selection and read-time provenance remain separate work.
+Host-registered typed provider identities are now reflected source bindings.
+Preparing a profile resolves the trusted provider but does not call it. Actual
+external files, general source selection and read-time provenance remain
+separate work.
+
+Embedded class descriptions (including the dynamic vocabulary) now also admit
+independent string and index codecs. These encode the class count, parent
+indices, property counts, names and recursive type layouts without requiring
+the object string pool. Object-level class indices are unchanged. The codecs
+are reflected independently of the string dictionary's count and entries.
+Class and string dictionary encodings can therefore be text-friendly within a
+Binary document without altering the meaning of any index.
+
+The dynamic-property vocabulary has its own canonical v1 domain and opt-in
+verification record in an agreed sectioned Binary revision greater than 2.
+Its fingerprint covers ordered tags and recursive types, not actual dynamic
+values or native behavior. The structural knowledge plan recognizes this
+vocabulary as supplied by indexed class sections and reports verification
+when enabled. Native reconciliation and concrete read-time provenance remain
+separate concerns. The independent class encoding and vocabulary evidence do
+not change the previous default formats.
 
 ## Default formats and negotiated Wire protocol
 

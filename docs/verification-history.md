@@ -3327,3 +3327,37 @@ external files, reflected provider bindings, dynamic vocabulary validation,
 indexed resource resolution, and Wire negotiation remain outstanding.
 Pinned formatting, fresh Doxygen generation and full external CI remain
 unverified.
+
+### Reflected dictionary sources and independent vocabulary evidence (2026-12-07)
+
+Starting at `1ef8ecf`, six small implementation commits: `45d8941` external
+provider bindings, `d8230c1` independent embedded class metadata, `0fb9755`
+reflected class codecs, `8a99877` canonical dynamic vocabulary fingerprints,
+`2a23215` actual vocabulary verification, `e48b7c0` reflected vocabulary policy.
+Four new suites/extensions began with missing-API syntax failures; the two
+reflected metadata/policy bindings began with missing-binding runtime failures.
+Each implementation commit passed its focused strict Clang tests before commit.
+Final strict Clang 17 Debug CMake build and CTest passed 8/8 (0.20 s total):
+configured Binary, Binary schema validation, resource mapping validation,
+Binary string dictionary, reader knowledge, checksum, schema fingerprints,
+and physical profiles, including rebuilt relevant independent-header probes.
+Strict GCC 14.2 direct `-O0` builds passed the schema fingerprints and schema
+validation (including actual dynamic vocabulary verification); Clang ASan/UBSan
+passed the expanded schema validation. The broader suites and expanded physical
+profiles were not rerun under GCC or sanitizers this turn. Both committed API
+reference snapshot checks passed without fresh generation.
+
+Tests cover provider invocation counts and missing registry entries, wrong
+component families, reordered candidates, distinct dictionary/object codecs,
+canonical layout equality, malformed count/framing, independent dynamic tag
+ordering and recursive layouts, missing/excess/corrupt evidence, empty and
+populated vocabularies, native property reconstruction, and Text/Binary/static
+Wire bootstrap round trips. Dynamic vocabulary validation uses an agreed
+sectioned revision > 2 custom profile, not a new header flag; independent class
+metadata uses flag 31 and requires embedded classes. The fixed external class
+mode with dynamic evidence was not separately exercised with a nonempty
+vocabulary. Existing default bytes and profile schemas are unchanged in the
+regression coverage. Actual resource index resolution, automatic catalog
+installation, external file storage, and Wire negotiation remain outstanding.
+Pinned formatting, fresh Doxygen generation and full external CI remain
+unverified.

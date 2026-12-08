@@ -81,6 +81,15 @@ historical compatibility. Update this checklist at each bounded checkpoint.
   optional independent per-class evidence and writer layout checks; combined
   external class/string dictionary graph round trips and knowledge requirements.
 
+- [x] Reflected host-registered external string/class dictionary providers and
+  digest bindings; no callback invocation during profile preparation.
+- [x] Independent embedded class metadata codecs for names, recursive type
+  descriptions, counts and parent indices, including reflected bindings and
+  combined independently encoded string/class dictionaries.
+- [x] Independent canonical dynamic-property vocabulary fingerprint and opt-in
+  verified evidence in revision-3-or-newer indexed Binary documents; inspected
+  evidence and distinct structural knowledge scope.
+
 ## Outstanding implementation and integration
 
 - [ ] General stream-backed bit transport and document-level mixed bit/byte
@@ -100,16 +109,14 @@ historical compatibility. Update this checklist at each bounded checkpoint.
   alternative providers, concrete class/catalog identities, and minimal external
   prerequisite reporting. Extend beyond initial application-owned section
   contracts to other component families and Text/Wire.
-- [ ] Independently selectable validation of dynamic-property type dictionaries; actual read-time evidence
-  and contextual provenance.
-- [ ] **Next:** Reflectable trusted dictionary source bindings; generalize
-  logical provision and physical destinations to independently encoded class
-  dictionaries, external files, named sources and explicit source selection.
-  Actual indexed resource resolution and catalog installation remain outstanding.
-- [ ] Independently configurable dictionary encodings, ordered property layouts,
-  external/assumed/embedded schema provision and context-aware unknown-class
-  reconstruction. Dynamic-property type dictionaries need their own fingerprint
-  scope; current class fingerprints intentionally exclude them.
+- [ ] Actual read-time evidence and contextual provenance, beyond inspected
+  verification results and static knowledge analysis.
+- [ ] **Next:** Actual indexed resource resolution using a verified, session-owned
+  catalog mapping; catalog installation and external dictionary file storage.
+- [ ] Generalized ordered/positional property layouts, additional schema and
+  dictionary source strategies, explicit source selection and context-aware
+  unknown-class reconstruction. Independent class/string codecs and dynamic
+  vocabulary fingerprint scopes are implemented within the stated scope.
 - [ ] Independent buffers, multiple files/destinations, external dictionaries,
   nested sessions and transactional publication/rollback.
 - [ ] Final self-describing default Text and Binary profiles; qualify unchanged
