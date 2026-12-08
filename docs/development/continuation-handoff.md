@@ -1198,3 +1198,19 @@ coverage artifacts; prioritize additional reader/rollback, resource and
 class/codec tests. Do not claim the >20% milestone yet. Retain the private
 acceptance roadmap separately; do not advance to the clarity phase until
 both libraries meet the agreed initial coverage criterion.
+
+### Second coverage tranche (2026-12-08)
+
+`60ef121` adds behavior assertions to reader knowledge, recovered scalar
+ranges (all ten supported storage types) and indexed resource mappings.
+Three changed strict Clang suites and eighteen selected instrumented GCC core
+suites pass. The expanded GCC workload measures 24787/126944 non-throw
+records (19.53%), 25195/163683 raw records (15.39%) and 10640/14099 lines
+(75.47%). Its denominator differs from the earlier eleven-suite workload;
+do not describe the increase as a controlled test-only gain. Isolated
+reader-knowledge non-throw records improve 103/109 to 108/109. ILCPL's prior
+native 38.73% is unchanged as the latest measurement. No full external CI
+coverage claim; phase 4 remains open. See [coverage recovery](coverage-recovery.md)
+for exact scope. Next obtain full CI reports, expand missing workload coverage
+and target native values, reference binding, graph and schema failure paths.
+Preserve the separate local acceptance roadmap and original research archive.

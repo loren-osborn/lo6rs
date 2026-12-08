@@ -4089,3 +4089,17 @@ test pass. GCC instrumented workloads: 35/35 native ILCPL (0.10 s after),
 for raw counts, line coverage and limitations. Coverage reporter unchanged.
 No full CI, optional SDK qualification, pinned formatting, generated API
 refresh or new sanitizer run claimed.
+
+### Second coverage recovery tranche — December 8, 2026
+
+`60ef121`: strict Clang 17 Debug passes reader knowledge, asset context and
+resource mapping validation (3/3, 0.02 s). GCC 14.2 Debug instrumented selected
+workload passes 18/18 (0.49 s). Non-throw coverage is 24787/126944 (19.53%),
+raw coverage 25195/163683 (15.39%), lines 10640/14099 (75.47%). The expanded
+workload is not comparable directly to the previous eleven-suite denominator.
+Isolated reader-knowledge branch records improve 103/109 to 108/109; raw
+106/136 to 113/136. Existing reporter tests (21), style synchronization,
+public type naming and committed reference checks pass. No production code,
+coverage exclusions, default formats or warning policy changed. No new ILCPL
+run, full CI, pinned formatting, reference regeneration or sanitizer result
+claimed. See [coverage recovery](development/coverage-recovery.md).

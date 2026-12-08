@@ -85,3 +85,51 @@ serialization dispatch, catalog retention and graph rollback.
 Fresh pinned formatting, Doxygen regeneration, full external CI, complete
 native LO6RS workload and optional SDK coverage remain outstanding. No new
 sanitizer qualification is claimed.
+
+## Second tranche: expanded native workload (2026-12-08)
+
+Test-only commit `60ef121` strengthens the existing reader-knowledge,
+asset-context and resource-mapping suites. It covers repeated and conflicting
+fidelity facts, duplicate unresolved requirements, invalid evidence keys and
+independent analyses; exact observed ranges for all eight integer storage
+width/sign combinations and both floating-point types, incompatible semantic
+alternatives, and empty and length-bounded resource mappings. No production
+representation, warning setting or coverage rule changed.
+
+The three changed suites pass strict Clang 17 Debug (0.02 s). GCC 14.2
+Debug with coverage passes the original eleven plus seven additional suites
+(18/18, 0.49 s): binary schema validation, resource mapping validation,
+reader knowledge, type capabilities, asset context, serialization limits and
+framed unknown classes. Build the additional `lo6rs_*_tests` targets using
+`--parallel 1` in memory-constrained environments. Reset core execution
+counters, run all eighteen suites, and use the same reporter and matching gcov
+as above. The newly compiled targets expand the measured source and branch
+population; the following rows are not a controlled test-only comparison.
+
+| Scope | Lines hit | Raw branch records taken | Non-throw records taken |
+|---|---:|---:|---:|
+| Selected LO6RS, 11 suites (`0bb0d97`) | 4502/9826 (45.82%) | 7305/53795 (13.58%) | 7190/41987 (17.12%) |
+| Expanded LO6RS, 18 suites (`60ef121`) | 10640/14099 (75.47%) | 25195/163683 (15.39%) | 24787/126944 (19.53%) |
+| Isolated reader knowledge, before | 79/80 (98.75%) | 106/136 (77.94%) | 103/109 (94.50%) |
+| Isolated reader knowledge, after | 82/82 (100.00%) | 113/136 (83.09%) | 108/109 (99.08%) |
+
+The isolated strict GCC build uses the same library sources, compiler and
+branch denominator, but its emitted line inventory expands by two records
+when the new tests use additional inline accessors. It is not whole-library
+coverage. The expanded core report contains 41 measured object reports, all
+with execution data; compiler-only header probes without executable functions
+emit gcov notices but do not enter the source/branch totals. All seven added
+suites contain existing tests, and three have new assertions. Do not attribute
+the change in aggregate percentage solely to the added assertions. ILCPL's
+prior 35-suite 38.73% native measurement remains the latest; no new ILCPL
+measurement is claimed. The optional SDKs, examples and remaining native core
+targets are not qualified here.
+
+The next step is to acquire the full successful CI coverage artifacts (or
+build the complete matching workload), retain the same published metric and
+prioritize genuinely untested paths. Next candidates include native runtime
+value ownership and conversion, reference binding and graph reconstruction,
+portable schema recovery and dictionary errors. Do not chase a percentage by
+selectively removing targets or inflating the number of tests. Phase 4 remains
+open; proceed to the documentation clarity phase only after both comparable
+complete reports exceed 20%.

@@ -129,3 +129,14 @@ ILCPL from 38.31% to 38.73%, with fixed denominators. Eleven selected core
 and all 35 native invocation suites pass. These are limited local workloads,
 not complete CI coverage. The next phase remains contingent on comparable
 full reports above 20% in each library.
+
+### Second coverage tranche
+
+Three existing core suites were strengthened at `60ef121`. All eighteen
+selected GCC coverage suites pass; the expanded workload measures 19.53%
+non-throw records and 75.47% lines. The earlier 17.12% core measurement uses
+an eleven-suite denominator and is not directly comparable. Isolated
+reader-knowledge coverage increases 103/109 to 108/109 non-throw records.
+Three changed Clang suites pass. ILCPL's latest local native result remains
+38.73%. See [coverage recovery](coverage-recovery.md). Full comparable CI
+reports and the initial >20% milestone remain outstanding.
