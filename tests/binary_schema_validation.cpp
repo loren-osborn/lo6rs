@@ -55,6 +55,39 @@ void stored_class_dictionary() {
     LO6RS_TEST_THROWS(codec_ptr->encode(sample, limits));
     LO6RS_TEST_THROWS(codec_ptr->decode(bytes, limits));
     LO6RS_TEST_THROWS(CStoredClassDictionaryCodec(decimal_index(), dictionary_string()));
+    // An individually bounded class can still exceed the collection limit
+    // once inherited properties are included.
+    const memory::Vector<CBinaryClassLayout> inherited{
+        {"A", std::nullopt, {{"x", {"int", {}, {}}}, {"y", {"int", {}, {}}}}},
+        {"B", 0, {{"z", {"int", {}, {}}}}}};
+    const auto inherited_bytes = simple.encode(inherited);
+    limits = {};
+    limits.m_maxCollection = 2;
+    LO6RS_TEST_THROWS(simple.encode(inherited, limits));
+    LO6RS_TEST_THROWS(simple.decode(inherited_bytes, limits));
+    // Validation must finish before publishing to the caller's stream.
+    std::ostringstream staged;
+    staged << "prefix";
+    LO6RS_TEST_THROWS(simple.write(staged, inherited, limits));
+    LO6RS_TEST_CHECK(staged.str() == "prefix");
+    simple.write(staged, inherited);
+    LO6RS_TEST_CHECK(staged.str() == "prefix" + inherited_bytes);
+    std::ostringstream failed;
+    failed.setstate(std::ios::badbit);
+    LO6RS_TEST_THROWS(simple.write(failed, inherited));
+    std::istringstream failed_input(inherited_bytes);
+    failed_input.setstate(std::ios::badbit);
+    LO6RS_TEST_THROWS(simple.read(failed_input, inherited_bytes.size()));
+    limits = {};
+    limits.m_maxGraphBytes = inherited_bytes.size() - 1;
+    std::istringstream excessive(inherited_bytes + "!");
+    LO6RS_TEST_THROWS(simple.read(excessive, inherited_bytes.size(), limits));
+    LO6RS_TEST_CHECK(excessive.peek() == inherited_bytes.front());
+    LO6RS_TEST_THROWS(simple.decode(inherited_bytes, limits));
+    LO6RS_TEST_THROWS(simple.decode("1;\"\"0;0;"));
+    LO6RS_TEST_THROWS(simple.decode("1;\"A\"0;1;\"x\"\"\"0;0;"));
+    LO6RS_TEST_THROWS(simple.decode("1;\"A\"0;1;\"\"\"int\"0;0;"));
+    LO6RS_TEST_THROWS(stored_class_dictionary_provider({}, {}));
     std::optional<std::string> available = bytes;
     auto provider =
         stored_class_dictionary_provider(codec_ptr, [&](const CContext&) { return available; });

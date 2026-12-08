@@ -162,10 +162,94 @@ template <class F> static void check_reference_services() {
                      resolutions == 5);
 }
 
+// Borrowed edges need no shared owner; weak edges must not extend lifetime.
+template <class F> static void check_nonowning_reference_services() {
+    using Borrowed = CCodec<CRollbackNode*, F>;
+    using ConstBorrowed = CCodec<const CRollbackNode*, F>;
+    using Weak = CCodec<std::weak_ptr<CRollbackNode>, F>;
+    using ConstWeak = CCodec<std::weak_ptr<const CRollbackNode>, F>;
+    auto target_ptr = std::make_shared<CRollbackNode>();
+    CRollbackNode stack;
+    CContext context;
+    context.bind("11", stack);
+    context.bind("12", std::as_const(*target_ptr));
+    auto token = [&](const std::string& id) {
+        std::stringstream bytes;
+        lo6rs::serialization::detail::write_object_identity<F>(bytes, id, context);
+        return bytes;
+    };
+    std::stringstream borrowed;
+    Borrowed::write(borrowed, &stack, context);
+    LO6RS_TEST_CHECK(borrowed.str() == token("11").str() &&
+                     Borrowed::read(borrowed, context) == &stack);
+    auto readonly = token("12");
+    LO6RS_TEST_CHECK(ConstBorrowed::read(readonly, context) == target_ptr.get());
+    auto mutable_input = token("12");
+    rejects_reference([&] { (void)Borrowed::read(mutable_input, context); });
+    auto missing_owner = token("11");
+    rejects_reference([&] { (void)Weak::read(missing_owner, context); });
+    auto const_input = token("12");
+    auto const_weak = ConstWeak::read(const_input, context);
+    LO6RS_TEST_CHECK(const_weak.lock() == target_ptr);
+    LO6RS_TEST_CHECK(target_ptr.use_count() == 1);
+
+    CContext document;
+    ObjectEdgeKind observed = ObjectEdgeKind::SHARED;
+    int writes = 0;
+    document.m_writeObjectEdge = [&](std::ostream&, CObjectWriteEdge edge, const CContext&) {
+        observed = edge.m_kind;
+        ++writes;
+        LO6RS_TEST_CHECK(&edge.m_pDeclaredClass() == &CRollbackNode::staticClassInfo());
+        LO6RS_TEST_CHECK(!edge.m_pObject || edge.m_pObject == target_ptr.get());
+        return std::optional<std::string>{edge.m_pObject ? "12" : ""};
+    };
+    document.m_readObjectEdge = [&](std::istream& in, CObjectReadEdge edge,
+                                    const CContext& active) -> std::shared_ptr<CObject> {
+        observed = edge.m_kind;
+        LO6RS_TEST_CHECK(&edge.m_pDeclaredClass() == &CRollbackNode::staticClassInfo());
+        const auto id = edge.m_pReadIdentity(in, active);
+        if (id == "12")
+            return target_ptr;
+        if (id.empty())
+            return {};
+        return std::make_shared<CUnknownObject>();
+    };
+    std::stringstream edge;
+    Borrowed::write(edge, target_ptr.get(), document);
+    LO6RS_TEST_CHECK(observed == ObjectEdgeKind::BORROWED && writes == 1 &&
+                     edge.str() == token("12").str());
+    LO6RS_TEST_CHECK(Borrowed::read(edge, document) == target_ptr.get() &&
+                     observed == ObjectEdgeKind::BORROWED && target_ptr.use_count() == 1);
+    std::weak_ptr<CRollbackNode> weak = target_ptr;
+    std::stringstream weak_edge;
+    Weak::write(weak_edge, weak, document);
+    LO6RS_TEST_CHECK(observed == ObjectEdgeKind::WEAK && writes == 2 &&
+                     weak_edge.str() == token("12").str());
+    auto recovered = Weak::read(weak_edge, document);
+    LO6RS_TEST_CHECK(observed == ObjectEdgeKind::WEAK && recovered.lock() == target_ptr &&
+                     !recovered.owner_before(weak) && !weak.owner_before(recovered));
+    LO6RS_TEST_CHECK(target_ptr.use_count() == 1);
+    auto bad_raw = token("13");
+    rejects_reference([&] { (void)Borrowed::read(bad_raw, document); });
+    auto bad_weak = token("13");
+    rejects_reference([&] { (void)Weak::read(bad_weak, document); });
+    auto null_raw = token("");
+    LO6RS_TEST_CHECK(Borrowed::read(null_raw, document) == nullptr);
+    target_ptr.reset();
+    LO6RS_TEST_CHECK(weak.expired() && recovered.expired() && const_weak.expired());
+    std::stringstream expired;
+    Weak::write(expired, weak, document);
+    LO6RS_TEST_CHECK(observed == ObjectEdgeKind::WEAK && writes == 3 &&
+                     expired.str() == token("").str() && Weak::read(expired, document).expired());
+}
+
 int main() try {
     check_reference_services<CText>();
     check_reference_services<CBinary>();
     check_reference_services<CWire>();
+    check_nonowning_reference_services<CText>();
+    check_nonowning_reference_services<CBinary>();
+    check_nonowning_reference_services<CWire>();
     LO6RS_TEST_CHECK(CRollbackNode::sm_living == 0);
     std::string bytes;
     {
