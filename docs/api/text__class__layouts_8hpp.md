@@ -12,6 +12,7 @@ Selected Text class layout inventory and exact host shape comparison.
 
 ## Related declarations
 
+- Class: [`lo6rs::serialization::CTextClassLayoutMismatch`](structlo6rs_1_1serialization_1_1_c_text_class_layout_mismatch.md)
 - Class: [`lo6rs::serialization::detail::CTextClassLayouts`](classlo6rs_1_1serialization_1_1detail_1_1_c_text_class_layouts.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)

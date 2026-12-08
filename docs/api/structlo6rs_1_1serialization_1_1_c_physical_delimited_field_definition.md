@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical_profiles.hpp:110`](../../include/lo6rs/physical_profiles.hpp#L110)
+Source: [`include/lo6rs/physical_profiles.hpp:112`](../../include/lo6rs/physical_profiles.hpp#L112)
 
 Single-byte delimiters and escape mappings; -1 means absent opening/escape.
 
@@ -24,7 +24,7 @@ Single-byte delimiters and escape mappings; -1 means absent opening/escape.
 std::int32_t lo6rs::serialization::CPhysicalDelimitedFieldDefinition::m_open = '"'
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:111`](../../include/lo6rs/physical_profiles.hpp#L111)
+Source: [`include/lo6rs/physical_profiles.hpp:113`](../../include/lo6rs/physical_profiles.hpp#L113)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_delimited_field_definition_1a5b22d8aa1607a8f0462e482ce305f48c"></a>
 
@@ -34,7 +34,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:111`](../../include/lo6rs/physical
 std::int32_t lo6rs::serialization::CPhysicalDelimitedFieldDefinition::m_escape = '\\'
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:111`](../../include/lo6rs/physical_profiles.hpp#L111)
+Source: [`include/lo6rs/physical_profiles.hpp:113`](../../include/lo6rs/physical_profiles.hpp#L113)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_delimited_field_definition_1a199649dcc7cca67b63ac6211819d2692"></a>
 
@@ -44,7 +44,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:111`](../../include/lo6rs/physical
 std::uint32_t lo6rs::serialization::CPhysicalDelimitedFieldDefinition::m_close = '"'
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:112`](../../include/lo6rs/physical_profiles.hpp#L112)
+Source: [`include/lo6rs/physical_profiles.hpp:114`](../../include/lo6rs/physical_profiles.hpp#L114)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_delimited_field_definition_1ae33efb0eebb8cff3bb91c0a690295985"></a>
 
@@ -54,7 +54,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:112`](../../include/lo6rs/physical
 std::vector<CPhysicalEscapeMapping> lo6rs::serialization::CPhysicalDelimitedFieldDefinition::m_mappings
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:113`](../../include/lo6rs/physical_profiles.hpp#L113)
+Source: [`include/lo6rs/physical_profiles.hpp:115`](../../include/lo6rs/physical_profiles.hpp#L115)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_delimited_field_definition_1a8a37f6e2c0f8686bb0899f5cd7af5f0a"></a>
 
@@ -64,4 +64,4 @@ Source: [`include/lo6rs/physical_profiles.hpp:113`](../../include/lo6rs/physical
 lo6rs::serialization::CPhysicalDelimitedFieldDefinition::LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalDelimitedFieldDefinition, CPhysicalComponentDefinition)
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:114`](../../include/lo6rs/physical_profiles.hpp#L114)
+Source: [`include/lo6rs/physical_profiles.hpp:116`](../../include/lo6rs/physical_profiles.hpp#L116)

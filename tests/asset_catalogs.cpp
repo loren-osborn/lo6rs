@@ -239,8 +239,8 @@ void check_selected_schema_resources() {
     std::istringstream input(bytes + "next");
     auto restored_ptr = envelope.readTree(input, codecs, {}, b);
     const auto& restored = dynamic_cast<const CAsset&>(*restored_ptr);
-    check(restored.m_item.index() == 1 && restored.m_required.index() == 1 &&
-          input.peek() == 'n' && !b_ptr->resident(1));
+    check(restored.m_item.index() == 1 && restored.m_required.index() == 1 && input.peek() == 'n' &&
+          !b_ptr->resident(1));
     std::ostringstream repeat;
     envelope.writeTree(repeat, restored, codecs, b);
     check(repeat.str() == bytes && !b_ptr->resident(1));

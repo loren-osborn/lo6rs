@@ -45,7 +45,15 @@ struct CTextSchemaMetadata {
  * a mandatory payload. All revisions permit concatenation.
  */
 class CTextRuntimeSchemaEnvelope {
-    enum class Revision { COUNTED, INDENTED, CLASS_LAYOUTS, EXTENDED_LAYOUTS, SCALAR_AND_BITFIELD, SELECTED_SCHEMA, OPTIONAL_SCHEMA };
+    enum class Revision {
+        COUNTED,
+        INDENTED,
+        CLASS_LAYOUTS,
+        EXTENDED_LAYOUTS,
+        SCALAR_AND_BITFIELD,
+        SELECTED_SCHEMA,
+        OPTIONAL_SCHEMA
+    };
     enum class Mode { TREE, GRAPH, FOREST, DIRECT_OBJECT };
     Revision m_revision = Revision::COUNTED;
     TextClassLayoutPolicy m_layoutPolicy = TextClassLayoutPolicy::EXACT;
@@ -97,11 +105,14 @@ class CTextRuntimeSchemaEnvelope {
             {"LO6T-RUNTIME-1\n", "LO6T-RUNTIME-2\n", "LO6T-RUNTIME-3\n", "LO6T-RUNTIME-4\n",
              "LO6T-RUNTIME-5\n", "LO6T-RUNTIME-6\n", "LO6T-RUNTIME-7\n"},
             {"LO6T-RUNTIME-GRAPH-1\n", "LO6T-RUNTIME-GRAPH-2\n", "LO6T-RUNTIME-GRAPH-3\n",
-             "LO6T-RUNTIME-GRAPH-4\n", "LO6T-RUNTIME-GRAPH-5\n", "LO6T-RUNTIME-GRAPH-6\n", "LO6T-RUNTIME-GRAPH-7\n"},
+             "LO6T-RUNTIME-GRAPH-4\n", "LO6T-RUNTIME-GRAPH-5\n", "LO6T-RUNTIME-GRAPH-6\n",
+             "LO6T-RUNTIME-GRAPH-7\n"},
             {"LO6T-RUNTIME-FOREST-1\n", "LO6T-RUNTIME-FOREST-2\n", "LO6T-RUNTIME-FOREST-3\n",
-             "LO6T-RUNTIME-FOREST-4\n", "LO6T-RUNTIME-FOREST-5\n", "LO6T-RUNTIME-FOREST-6\n", "LO6T-RUNTIME-FOREST-7\n"},
+             "LO6T-RUNTIME-FOREST-4\n", "LO6T-RUNTIME-FOREST-5\n", "LO6T-RUNTIME-FOREST-6\n",
+             "LO6T-RUNTIME-FOREST-7\n"},
             {"LO6T-RUNTIME-OBJECT-1\n", "LO6T-RUNTIME-OBJECT-2\n", "LO6T-RUNTIME-OBJECT-3\n",
-             "LO6T-RUNTIME-OBJECT-4\n", "LO6T-RUNTIME-OBJECT-5\n", "LO6T-RUNTIME-OBJECT-6\n", "LO6T-RUNTIME-OBJECT-7\n"}};
+             "LO6T-RUNTIME-OBJECT-4\n", "LO6T-RUNTIME-OBJECT-5\n", "LO6T-RUNTIME-OBJECT-6\n",
+             "LO6T-RUNTIME-OBJECT-7\n"}};
         return headers[static_cast<std::size_t>(mode)][static_cast<std::size_t>(m_revision)];
     }
 
@@ -165,21 +176,23 @@ class CTextRuntimeSchemaEnvelope {
             throw CError("Text runtime schema requires published source definitions");
         detail::CTextClassLayouts layouts(child, layoutEvidence());
         const auto encode_declaration = [&] {
-            const auto declarations = options.m_pAssetContext
-                ? schema::detail::capture_runtime_schema_if(
-                      *options.m_pAssetContext, codecs, [&](const CClassInfo& cls) {
-                          return !selectedSchema() || layouts.captured(cls);
-                      })
-                : schema::CSchemaDocument{};
+            const auto declarations =
+                options.m_pAssetContext
+                    ? schema::detail::capture_runtime_schema_if(*options.m_pAssetContext, codecs,
+                                                                [&](const CClassInfo& cls) {
+                                                                    return !selectedSchema() ||
+                                                                           layouts.captured(cls);
+                                                                })
+                    : schema::CSchemaDocument{};
             return default_stream_text().encodeObject(declarations,
-                                                       options.nestedDocumentIsolated());
+                                                      options.nestedDocumentIsolated());
         };
         // Legacy revisions keep their complete source declaration prelude.
         // Revision 6 derives the selection during the existing object traversal.
         if (selectedSchema() && emitDeclarations())
             (void)schema::CSchemaDocument::staticClassInfo();
-        auto declaration = !selectedSchema() && emitDeclarations() ? encode_declaration()
-                                                                   : std::string{};
+        auto declaration =
+            !selectedSchema() && emitDeclarations() ? encode_declaration() : std::string{};
         if (emitLayouts())
             child.m_observeObjectLayout = [&](const CObject& object, const CContext& c) {
                 if (supplementaryLayouts())
@@ -234,8 +247,8 @@ class CTextRuntimeSchemaEnvelope {
         auto result = inspectSchema(in, c, mode);
         return result ? std::move(*result) : schema::CSchemaDocument{};
     }
-    std::optional<memory::Vector<CBinaryClassLayout>>
-    inspectLayouts(std::istream& in, const CContext& c) const {
+    std::optional<memory::Vector<CBinaryClassLayout>> inspectLayouts(std::istream& in,
+                                                                     const CContext& c) const {
         if (!classLayouts() || !in)
             throw CError("Text class layout section not selected or invalid input");
         detail::CLimitedInput limited(in.rdbuf(), c.m_maxGraphBytes);
@@ -299,7 +312,7 @@ class CTextRuntimeSchemaEnvelope {
             auto child = active.nestedDocumentInheritingKnowledge();
             if (pending)
                 child.m_loadGraphClass = [&, load = child.m_loadGraphClass](std::string_view name,
-                                                                           const CFormat& f) {
+                                                                            const CFormat& f) {
                     if (load)
                         load(name, f);
                     if (!detail::graph_class(name, f, child))
@@ -314,7 +327,7 @@ class CTextRuntimeSchemaEnvelope {
                 auto allow = child.m_allowGraphClass;
                 auto allow_unknown = child.m_allowUnknownGraphClass;
                 child.m_allowUnknownGraphClass = [allow, allow_unknown](std::string_view name,
-                                                                       const CClassInfo& base) {
+                                                                        const CClassInfo& base) {
                     return (!allow || allow_unknown) &&
                            (!allow_unknown || allow_unknown(name, base));
                 };
@@ -409,8 +422,9 @@ public:
      * Revisions 3--6 require the framed metadata sections; revision 7 permits omission.
      */
     CTextRuntimeSchemaEnvelope withClassLayoutPolicy(TextClassLayoutPolicy policy) const {
-        if (!classLayouts() || (policy != TextClassLayoutPolicy::EXACT &&
-                                policy != TextClassLayoutPolicy::SUPPLEMENTARY) ||
+        if (!classLayouts() ||
+            (policy != TextClassLayoutPolicy::EXACT &&
+             policy != TextClassLayoutPolicy::SUPPLEMENTARY) ||
             (policy == TextClassLayoutPolicy::EXACT &&
              m_declarationPolicy == TextRuntimeDeclarationPolicy::ON_DEMAND))
             throw CError("invalid Text class layout policy");

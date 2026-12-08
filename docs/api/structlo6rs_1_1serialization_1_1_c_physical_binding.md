@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical_profiles.hpp:17`](../../include/lo6rs/physical_profiles.hpp#L17)
+Source: [`include/lo6rs/physical_profiles.hpp:19`](../../include/lo6rs/physical_profiles.hpp#L19)
 
 One named binding to a trusted, already configured physical component.
 
@@ -24,7 +24,7 @@ One named binding to a trusted, already configured physical component.
 std::string lo6rs::serialization::CPhysicalBinding::m_slot
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:18`](../../include/lo6rs/physical_profiles.hpp#L18)
+Source: [`include/lo6rs/physical_profiles.hpp:20`](../../include/lo6rs/physical_profiles.hpp#L20)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_binding_1af35dd8a5d5d7506f6ffbae6ddf830f53"></a>
 
@@ -34,7 +34,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:18`](../../include/lo6rs/physical_
 std::string lo6rs::serialization::CPhysicalBinding::m_component
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:18`](../../include/lo6rs/physical_profiles.hpp#L18)
+Source: [`include/lo6rs/physical_profiles.hpp:20`](../../include/lo6rs/physical_profiles.hpp#L20)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_binding_1a12ea49b2a216bce0d11f10bfbcb20a68"></a>
 
@@ -44,7 +44,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:18`](../../include/lo6rs/physical_
 lo6rs::serialization::CPhysicalBinding::CPhysicalBinding()=default
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:19`](../../include/lo6rs/physical_profiles.hpp#L19)
+Source: [`include/lo6rs/physical_profiles.hpp:21`](../../include/lo6rs/physical_profiles.hpp#L21)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_binding_1a0d4832fd5c6da7e8b51d5e182a36767f"></a>
 
@@ -54,7 +54,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:19`](../../include/lo6rs/physical_
 lo6rs::serialization::CPhysicalBinding::CPhysicalBinding(std::string slot, std::string component)
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:20`](../../include/lo6rs/physical_profiles.hpp#L20)
+Source: [`include/lo6rs/physical_profiles.hpp:22`](../../include/lo6rs/physical_profiles.hpp#L22)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_binding_1a209b00401f26c440bce9f1c2e1c8523a"></a>
 
@@ -64,4 +64,4 @@ Source: [`include/lo6rs/physical_profiles.hpp:20`](../../include/lo6rs/physical_
 lo6rs::serialization::CPhysicalBinding::LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalBinding, CObject)
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:22`](../../include/lo6rs/physical_profiles.hpp#L22)
+Source: [`include/lo6rs/physical_profiles.hpp:24`](../../include/lo6rs/physical_profiles.hpp#L24)

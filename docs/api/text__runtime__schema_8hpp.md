@@ -12,6 +12,7 @@ Versioned Text document envelope with an explicit portable runtime schema.
 
 ## Related declarations
 
+- Class: [`lo6rs::serialization::CTextSchemaMetadata`](structlo6rs_1_1serialization_1_1_c_text_schema_metadata.md)
 - Class: [`lo6rs::serialization::CTextRuntimeSchemaEnvelope`](classlo6rs_1_1serialization_1_1_c_text_runtime_schema_envelope.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)

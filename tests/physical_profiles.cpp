@@ -748,7 +748,8 @@ void reflected_unicode_and_framing_profiles() {
     a.m_name = "A\xf0\x9f\x98\x80\n";
     auto direct = CStreamConfiguration::native(StreamGrammar::WIRE);
     direct.m_values.m_pIntegers = base128_integer(StreamByteOrder::BIG_ENDIAN_ORDER);
-    direct.m_values.bindString(StreamStringRole::VALUE,
+    direct.m_values.bindString(
+        StreamStringRole::VALUE,
         unicode_length_string(base128_index(StreamByteOrder::BIG_ENDIAN_ORDER),
                               StreamCharacterEncoding::UTF16_BE,
                               StreamCharacterLengthUnit::CODE_UNITS));
@@ -761,7 +762,8 @@ void reflected_unicode_and_framing_profiles() {
         auto graph = format.readGraphStrict(in);
         const auto& root = dynamic_cast<const CPhysicalFixture&>(graph.root());
         check(root.m_name == a.m_name && root.m_values == a.m_values && root.m_pNext &&
-                  root.m_pNext->m_pNext == &root, "Unicode/framed profile graph mismatch");
+                  root.m_pNext->m_pNext == &root,
+              "Unicode/framed profile graph mismatch");
     };
     verify(prepared, bytes);
     unicode_ptr->m_length = scalar_ptr->m_id;
@@ -814,7 +816,7 @@ void reflected_unicode_and_framing_profiles() {
     auto text = registry.compile(declaration);
     auto text_direct = CStreamConfiguration::native(StreamGrammar::TEXT);
     text_direct.m_values.bindString(StreamStringRole::VALUE,
-                                   framed_string(base64_field(indented_field("\t "))));
+                                    framed_string(base64_field(indented_field("\t "))));
     const auto text_bytes = graph_bytes(text, a);
     check(text_bytes == graph_bytes(CCompiledDocumentFormat({text_direct}), a),
           "reflected framed Text differs from direct composition");

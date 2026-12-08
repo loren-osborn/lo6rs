@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/physical_profiles.hpp:383`](../../include/lo6rs/physical_profiles.hpp#L383)
+Source: [`include/lo6rs/physical_profiles.hpp:676`](../../include/lo6rs/physical_profiles.hpp#L676)
 
 Host-owned registry of immutable component configurations.
 IDs identify an exact component contract, not a C++ type name or executable from a file. A registry may grow but never replace an existing identity.
@@ -27,7 +27,7 @@ template <class Definition, class Interface>
 void lo6rs::serialization::CPhysicalComponentRegistry::addDefinitionFactory(std::function< std::vector< std::string >(const Definition &)> dependencies, std::function< std::shared_ptr< const Interface >(const Definition &, const CDefinitionDependencies &)> construct)
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:572`](../../include/lo6rs/physical_profiles.hpp#L572)
+Source: [`include/lo6rs/physical_profiles.hpp:876`](../../include/lo6rs/physical_profiles.hpp#L876)
 
 Register a trusted factory for an exact native reflected definition class.
 
@@ -41,7 +41,7 @@ The first callback lists all named dependencies. The second constructs an immuta
 lo6rs::serialization::CPhysicalComponentRegistry::CPhysicalComponentRegistry()
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:599`](../../include/lo6rs/physical_profiles.hpp#L599)
+Source: [`include/lo6rs/physical_profiles.hpp:903`](../../include/lo6rs/physical_profiles.hpp#L903)
 
 <a name="classlo6rs_1_1serialization_1_1_c_physical_component_registry_1a04fbc3df7374b7bb4d0d8305d965109d"></a>
 
@@ -52,7 +52,7 @@ template <class Interface>
 void lo6rs::serialization::CPhysicalComponentRegistry::addComponent(std::string id, std::shared_ptr< const Interface > component_ptr)
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:740`](../../include/lo6rs/physical_profiles.hpp#L740)
+Source: [`include/lo6rs/physical_profiles.hpp:1125`](../../include/lo6rs/physical_profiles.hpp#L1125)
 
 Register an application-owned component under its own stable namespace.
 
@@ -64,7 +64,7 @@ Register an application-owned component under its own stable namespace.
 CCompiledDocumentFormat lo6rs::serialization::CPhysicalComponentRegistry::compile(const CPhysicalProfile &profile, const CContext &limits={}) const
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:747`](../../include/lo6rs/physical_profiles.hpp#L747)
+Source: [`include/lo6rs/physical_profiles.hpp:1132`](../../include/lo6rs/physical_profiles.hpp#L1132)
 
 Resolve the declaration, then reuse the existing executable compiler.
 
@@ -78,7 +78,7 @@ No mutable registry state is retained by the returned format.
 CCompiledDocumentFormat lo6rs::serialization::CPhysicalComponentRegistry::compile(const CParameterizedPhysicalProfile &declaration, const CContext &limits={}) const
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:797`](../../include/lo6rs/physical_profiles.hpp#L797)
+Source: [`include/lo6rs/physical_profiles.hpp:1194`](../../include/lo6rs/physical_profiles.hpp#L1194)
 
 Prepare a profile with local parameterized components.
 

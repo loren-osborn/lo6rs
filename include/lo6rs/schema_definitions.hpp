@@ -284,9 +284,8 @@ public:
     }
     /// Whether a portable type key can be interpreted by this registry.
     bool hasCodec(std::string_view key) const noexcept {
-        return std::any_of(m_codecs.begin(), m_codecs.end(), [&](const auto& codec) {
-            return codec.m_kind == key;
-        });
+        return std::any_of(m_codecs.begin(), m_codecs.end(),
+                           [&](const auto& codec) { return codec.m_kind == key; });
     }
     CSchemaType capture(const CType& type) const {
         CSchemaType result;
@@ -408,10 +407,10 @@ inline bool same_runtime_declaration(const CClassInfo& existing, const CClassInf
 }
 
 inline void install_runtime_schema_impl(const CSchemaDocument& document,
-                                       const serialization::CContext& options,
-                                       const CSchemaRegistry& codecs,
-                                       std::span<const CSchemaNativeBase> bases,
-                                       bool reuse_existing_bool) {
+                                        const serialization::CContext& options,
+                                        const CSchemaRegistry& codecs,
+                                        std::span<const CSchemaNativeBase> bases,
+                                        bool reuse_existing_bool) {
     using namespace serialization;
     detail::check_clean(document);
     if (!options.m_pAssetContext || document.m_version != 1)
@@ -491,7 +490,8 @@ inline void install_runtime_schema_impl(const CSchemaDocument& document,
         const CClassInfo* existing_ptr = nullptr;
         if (reuse_existing_bool) {
             for (const auto& owner_ptr : active.contextualClasses()) {
-                if (std::string_view(owner_ptr->name().m_programmatic) != declaration.m_programmatic &&
+                if (std::string_view(owner_ptr->name().m_programmatic) !=
+                        declaration.m_programmatic &&
                     std::string_view(owner_ptr->name().m_human) != declaration.m_human)
                     continue;
                 if (existing_ptr || !same_runtime_declaration(*owner_ptr, *cls_ptr))
@@ -499,10 +499,12 @@ inline void install_runtime_schema_impl(const CSchemaDocument& document,
                 existing_ptr = owner_ptr.get();
             }
         }
-        const auto& cls = existing_ptr ? *existing_ptr
-                                       : batch.addClass(std::move(cls_ptr), parent.m_factory);
-        if (!installed.emplace(declaration.m_programmatic,
-                               CInstalled{&cls, parent.m_factory, parent.m_depth + 1}).second)
+        const auto& cls =
+            existing_ptr ? *existing_ptr : batch.addClass(std::move(cls_ptr), parent.m_factory);
+        if (!installed
+                 .emplace(declaration.m_programmatic,
+                          CInstalled{&cls, parent.m_factory, parent.m_depth + 1})
+                 .second)
             throw CError("duplicate runtime schema class");
     }
     batch.commit();

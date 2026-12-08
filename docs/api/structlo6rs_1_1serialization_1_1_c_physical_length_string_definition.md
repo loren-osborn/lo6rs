@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical_profiles.hpp:122`](../../include/lo6rs/physical_profiles.hpp#L122)
+Source: [`include/lo6rs/physical_profiles.hpp:124`](../../include/lo6rs/physical_profiles.hpp#L124)
 
 Raw byte string framed by a named length codec.
 
@@ -24,7 +24,7 @@ Raw byte string framed by a named length codec.
 std::string lo6rs::serialization::CPhysicalLengthStringDefinition::m_length
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:123`](../../include/lo6rs/physical_profiles.hpp#L123)
+Source: [`include/lo6rs/physical_profiles.hpp:125`](../../include/lo6rs/physical_profiles.hpp#L125)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_length_string_definition_1a39d9234e6e37a1401e4ea03a998e9f40"></a>
 
@@ -34,4 +34,4 @@ Source: [`include/lo6rs/physical_profiles.hpp:123`](../../include/lo6rs/physical
 lo6rs::serialization::CPhysicalLengthStringDefinition::LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalLengthStringDefinition, CPhysicalComponentDefinition)
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:124`](../../include/lo6rs/physical_profiles.hpp#L124)
+Source: [`include/lo6rs/physical_profiles.hpp:126`](../../include/lo6rs/physical_profiles.hpp#L126)

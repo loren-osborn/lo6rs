@@ -17,6 +17,7 @@ Source: [`include/lo6rs/binary/class_dictionary.hpp:16`](../../include/lo6rs/bin
 - Class: [`lo6rs::serialization::CBinaryConfiguration`](structlo6rs_1_1serialization_1_1_c_binary_configuration.md)
 - Class: [`lo6rs::serialization::CBinaryDocumentInfo`](structlo6rs_1_1serialization_1_1_c_binary_document_info.md)
 - Class: [`lo6rs::serialization::CBinaryDocumentSession`](classlo6rs_1_1serialization_1_1_c_binary_document_session.md)
+- Class: [`lo6rs::serialization::CBinaryLayoutPolicy`](structlo6rs_1_1serialization_1_1_c_binary_layout_policy.md)
 - Class: [`lo6rs::serialization::CBinaryPropertyLayout`](structlo6rs_1_1serialization_1_1_c_binary_property_layout.md)
 - Class: [`lo6rs::serialization::CBinaryRecoveredField`](structlo6rs_1_1serialization_1_1_c_binary_recovered_field.md)
 - Class: [`lo6rs::serialization::CBinarySectionBuffers`](structlo6rs_1_1serialization_1_1_c_binary_section_buffers.md)
@@ -85,8 +86,12 @@ Source: [`include/lo6rs/binary/class_dictionary.hpp:16`](../../include/lo6rs/bin
 - Class: [`lo6rs::serialization::CObjectWriteEdge`](structlo6rs_1_1serialization_1_1_c_object_write_edge.md)
 - Class: [`lo6rs::serialization::COpaqueStreamProvenance`](structlo6rs_1_1serialization_1_1_c_opaque_stream_provenance.md)
 - Class: [`lo6rs::serialization::CParameterizedPhysicalProfile`](structlo6rs_1_1serialization_1_1_c_parameterized_physical_profile.md)
+- Class: [`lo6rs::serialization::CPhysicalBase128IndexDefinition`](structlo6rs_1_1serialization_1_1_c_physical_base128_index_definition.md)
+- Class: [`lo6rs::serialization::CPhysicalBase128IntegerDefinition`](structlo6rs_1_1serialization_1_1_c_physical_base128_integer_definition.md)
 - Class: [`lo6rs::serialization::CPhysicalBase64FieldDefinition`](structlo6rs_1_1serialization_1_1_c_physical_base64_field_definition.md)
+- Class: [`lo6rs::serialization::CPhysicalBinaryLayoutDefinition`](structlo6rs_1_1serialization_1_1_c_physical_binary_layout_definition.md)
 - Class: [`lo6rs::serialization::CPhysicalBinding`](structlo6rs_1_1serialization_1_1_c_physical_binding.md)
+- Class: [`lo6rs::serialization::CPhysicalClassVersion`](structlo6rs_1_1serialization_1_1_c_physical_class_version.md)
 - Class: [`lo6rs::serialization::CPhysicalComponentDefinition`](structlo6rs_1_1serialization_1_1_c_physical_component_definition.md)
 - Class: [`lo6rs::serialization::CPhysicalComponentRegistry`](classlo6rs_1_1serialization_1_1_c_physical_component_registry.md)
 - Class: [`lo6rs::serialization::CPhysicalCountedCollectionDefinition`](structlo6rs_1_1serialization_1_1_c_physical_counted_collection_definition.md)
@@ -96,10 +101,15 @@ Source: [`include/lo6rs/binary/class_dictionary.hpp:16`](../../include/lo6rs/bin
 - Class: [`lo6rs::serialization::CPhysicalFixedIntegerDefinition`](structlo6rs_1_1serialization_1_1_c_physical_fixed_integer_definition.md)
 - Class: [`lo6rs::serialization::CPhysicalFramedIndexDefinition`](structlo6rs_1_1serialization_1_1_c_physical_framed_index_definition.md)
 - Class: [`lo6rs::serialization::CPhysicalFramedIntegerDefinition`](structlo6rs_1_1serialization_1_1_c_physical_framed_integer_definition.md)
+- Class: [`lo6rs::serialization::CPhysicalFramedStringDefinition`](structlo6rs_1_1serialization_1_1_c_physical_framed_string_definition.md)
+- Class: [`lo6rs::serialization::CPhysicalIndentedFieldDefinition`](structlo6rs_1_1serialization_1_1_c_physical_indented_field_definition.md)
 - Class: [`lo6rs::serialization::CPhysicalIndexedResourceDefinition`](structlo6rs_1_1serialization_1_1_c_physical_indexed_resource_definition.md)
 - Class: [`lo6rs::serialization::CPhysicalLengthFieldDefinition`](structlo6rs_1_1serialization_1_1_c_physical_length_field_definition.md)
 - Class: [`lo6rs::serialization::CPhysicalLengthStringDefinition`](structlo6rs_1_1serialization_1_1_c_physical_length_string_definition.md)
 - Class: [`lo6rs::serialization::CPhysicalProfile`](structlo6rs_1_1serialization_1_1_c_physical_profile.md)
+- Class: [`lo6rs::serialization::CPhysicalTextSyntaxDefinition`](structlo6rs_1_1serialization_1_1_c_physical_text_syntax_definition.md)
+- Class: [`lo6rs::serialization::CPhysicalUnicodeScalarIndexDefinition`](structlo6rs_1_1serialization_1_1_c_physical_unicode_scalar_index_definition.md)
+- Class: [`lo6rs::serialization::CPhysicalUnicodeStringDefinition`](structlo6rs_1_1serialization_1_1_c_physical_unicode_string_definition.md)
 - Class: [`lo6rs::serialization::CReconciliationAnswer`](structlo6rs_1_1serialization_1_1_c_reconciliation_answer.md)
 - Class: [`lo6rs::serialization::CReconciliationEntry`](structlo6rs_1_1serialization_1_1_c_reconciliation_entry.md)
 - Class: [`lo6rs::serialization::CReconciliationLimits`](structlo6rs_1_1serialization_1_1_c_reconciliation_limits.md)
@@ -141,7 +151,10 @@ Source: [`include/lo6rs/binary/class_dictionary.hpp:16`](../../include/lo6rs/bin
 - Class: [`lo6rs::serialization::CStreamValueConfiguration`](structlo6rs_1_1serialization_1_1_c_stream_value_configuration.md)
 - Class: [`lo6rs::serialization::CStreamValueSession`](classlo6rs_1_1serialization_1_1_c_stream_value_session.md)
 - Class: [`lo6rs::serialization::CText`](structlo6rs_1_1serialization_1_1_c_text.md)
+- Class: [`lo6rs::serialization::CTextClassLayoutMismatch`](structlo6rs_1_1serialization_1_1_c_text_class_layout_mismatch.md)
 - Class: [`lo6rs::serialization::CTextRuntimeSchemaEnvelope`](classlo6rs_1_1serialization_1_1_c_text_runtime_schema_envelope.md)
+- Class: [`lo6rs::serialization::CTextSchemaConfiguration`](structlo6rs_1_1serialization_1_1_c_text_schema_configuration.md)
+- Class: [`lo6rs::serialization::CTextSchemaMetadata`](structlo6rs_1_1serialization_1_1_c_text_schema_metadata.md)
 - Class: [`lo6rs::serialization::CTextSyntax`](structlo6rs_1_1serialization_1_1_c_text_syntax.md)
 - Class: [`lo6rs::serialization::CWire`](structlo6rs_1_1serialization_1_1_c_wire.md)
 - Class: [`lo6rs::serialization::CWireCaptureCodec`](classlo6rs_1_1serialization_1_1_c_wire_capture_codec.md)
@@ -383,6 +396,55 @@ Source: [`include/lo6rs/configured_stream.hpp:12`](../../include/lo6rs/configure
 <a name="namespacelo6rs_1_1serialization_1a061da9a2644ca5d950bf6bafa95ba59da42ee4959b75f8347e0c2c511d0c45f57"></a>
 
 **`WIRE`**
+
+
+<a name="namespacelo6rs_1_1serialization_1abd965eef7897ba06ad820efd7d78bff1"></a>
+
+### TextClassLayoutMismatchPolicy
+
+```cpp
+enum class TextClassLayoutMismatchPolicy { REQUIRE_MATCH, ALLOW_MISMATCH }
+```
+
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:15`](../../include/lo6rs/detail/text_class_layouts.hpp#L15)
+
+Layout conflicts are independent of inventory coverage and field recovery.
+
+<a name="namespacelo6rs_1_1serialization_1abd965eef7897ba06ad820efd7d78bff1ac070eac919984cf8d7b6a35dfb2a8032"></a>
+
+**`REQUIRE_MATCH`**
+
+
+<a name="namespacelo6rs_1_1serialization_1abd965eef7897ba06ad820efd7d78bff1a7a8f2694037a1a81ac11f0a45fec2719"></a>
+
+**`ALLOW_MISMATCH`**
+
+
+<a name="namespacelo6rs_1_1serialization_1a021e1599fb93d587ceefa0587fab26a7"></a>
+
+### TextClassLayoutMismatchAction
+
+```cpp
+enum class TextClassLayoutMismatchAction { RECHECK, ACCEPT, REJECT }
+```
+
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:17`](../../include/lo6rs/detail/text_class_layouts.hpp#L17)
+
+A trusted host can request another comparison, accept evidence, or reject.
+
+<a name="namespacelo6rs_1_1serialization_1a021e1599fb93d587ceefa0587fab26a7aa30ea3191ce5fa839a3c4b1ed3d2c0d6"></a>
+
+**`RECHECK`**
+
+
+<a name="namespacelo6rs_1_1serialization_1a021e1599fb93d587ceefa0587fab26a7a1fd72e016e8fbf2cf1f0c918dcd9bad3"></a>
+
+**`ACCEPT`**
+
+
+<a name="namespacelo6rs_1_1serialization_1a021e1599fb93d587ceefa0587fab26a7a59b228d9fec9b88833bfe5d812ed8ad4"></a>
+
+**`REJECT`**
 
 
 <a name="namespacelo6rs_1_1serialization_1a74e86f3f26aa3cebbc0fb110316d3253"></a>
@@ -1232,6 +1294,86 @@ Source: [`include/lo6rs/stream/wire_dictionary.hpp:15`](../../include/lo6rs/stre
 **`REQUEST`**
 
 
+<a name="namespacelo6rs_1_1serialization_1a4515f59921e167d85c6128534b43e831"></a>
+
+### TextClassLayoutPolicy
+
+```cpp
+enum class TextClassLayoutPolicy { EXACT, SUPPLEMENTARY }
+```
+
+Source: [`include/lo6rs/text_runtime_schema.hpp:19`](../../include/lo6rs/text_runtime_schema.hpp#L19)
+
+Class layout coverage is independent of physical revision and reconstruction permission.
+
+Supplementary evidence checks used known layouts when present; it does not require a complete inventory or disable host-authorized recovery.
+
+<a name="namespacelo6rs_1_1serialization_1a4515f59921e167d85c6128534b43e831ac41e056424136b6e8c4e23dd6326efa1"></a>
+
+**`EXACT`**
+
+
+<a name="namespacelo6rs_1_1serialization_1a4515f59921e167d85c6128534b43e831a007acd0e5ec9e01578c01c34bb6d8c23"></a>
+
+**`SUPPLEMENTARY`**
+
+
+<a name="namespacelo6rs_1_1serialization_1a9368c061c44539c902e6ada512084d83"></a>
+
+### TextRuntimeDeclarationPolicy
+
+```cpp
+enum class TextRuntimeDeclarationPolicy { EAGER, ON_DEMAND }
+```
+
+Source: [`include/lo6rs/text_runtime_schema.hpp:21`](../../include/lo6rs/text_runtime_schema.hpp#L21)
+
+Portable declaration installation timing, independent of physical framing.
+
+<a name="namespacelo6rs_1_1serialization_1a9368c061c44539c902e6ada512084d83a2df3d5c064c4cffa46ccb545ecbcffd0"></a>
+
+**`EAGER`**
+
+
+<a name="namespacelo6rs_1_1serialization_1a9368c061c44539c902e6ada512084d83af8b192d38bbbbb85ba880bd85e66a88e"></a>
+
+**`ON_DEMAND`**
+
+
+<a name="namespacelo6rs_1_1serialization_1ab285c31e492fc6bb3c7415db2857e89d"></a>
+
+### TextSchemaEmission
+
+```cpp
+enum class TextSchemaEmission { ALL, DECLARATIONS_ONLY, LAYOUTS_ONLY, NONE }
+```
+
+Source: [`include/lo6rs/text_runtime_schema.hpp:24`](../../include/lo6rs/text_runtime_schema.hpp#L24)
+
+Optional writer metadata selection for the tagged revision only.
+
+Independent of reader coverage, mismatch and reconstruction policies.
+
+<a name="namespacelo6rs_1_1serialization_1ab285c31e492fc6bb3c7415db2857e89da5fb1f955b45e38e31789286a1790398d"></a>
+
+**`ALL`**
+
+
+<a name="namespacelo6rs_1_1serialization_1ab285c31e492fc6bb3c7415db2857e89da8bc37c971a9bd491610759758c80d6f1"></a>
+
+**`DECLARATIONS_ONLY`**
+
+
+<a name="namespacelo6rs_1_1serialization_1ab285c31e492fc6bb3c7415db2857e89da49b7fd7764aef938d56e840ddd2eaad7"></a>
+
+**`LAYOUTS_ONLY`**
+
+
+<a name="namespacelo6rs_1_1serialization_1ab285c31e492fc6bb3c7415db2857e89dab50339a10e1de285ac99d4c3990b8693"></a>
+
+**`NONE`**
+
+
 <a name="namespacelo6rs_1_1serialization_1ad1ade3977b21662ce134250cc86c459a"></a>
 
 ### CExternalStringDictionaryProvider
@@ -1310,6 +1452,19 @@ using lo6rs::serialization::ResourceMappingProvider = std::function<std::optiona
 ```
 
 Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:13`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L13)
+
+<a name="namespacelo6rs_1_1serialization_1a6c3907e6b2c35fc9abc11c5ee147a53d"></a>
+
+### TextClassLayoutMismatchHandler
+
+```cpp
+using lo6rs::serialization::TextClassLayoutMismatchHandler =
+std::function<TextClassLayoutMismatchAction(const CTextClassLayoutMismatch&, const CContext&)>
+```
+
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:36`](../../include/lo6rs/detail/text_class_layouts.hpp#L36)
+
+Synchronous trusted handler; use the active context to stage a shim.
 
 <a name="namespacelo6rs_1_1serialization_1a21eac3c84c47ce46907c10d5d987c5b8"></a>
 

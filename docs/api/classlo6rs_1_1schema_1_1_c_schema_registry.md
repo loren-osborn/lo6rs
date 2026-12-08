@@ -44,6 +44,18 @@ Capture must recognize the exact supported semantic descriptor, or return nullop
 
 Rebuild must return a validated typed owned descriptor.
 
+<a name="classlo6rs_1_1schema_1_1_c_schema_registry_1a60e80b43c401103c175ff815a00a6487"></a>
+
+### hasCodec
+
+```cpp
+bool lo6rs::schema::CSchemaRegistry::hasCodec(std::string_view key) const noexcept
+```
+
+Source: [`include/lo6rs/schema_definitions.hpp:286`](../../include/lo6rs/schema_definitions.hpp#L286)
+
+Whether a portable type key can be interpreted by this registry.
+
 <a name="classlo6rs_1_1schema_1_1_c_schema_registry_1a1f1371f259eec394bd344f9bc9c0c266"></a>
 
 ### capture
@@ -52,7 +64,7 @@ Rebuild must return a validated typed owned descriptor.
 CSchemaType lo6rs::schema::CSchemaRegistry::capture(const CType &type) const
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:285`](../../include/lo6rs/schema_definitions.hpp#L285)
+Source: [`include/lo6rs/schema_definitions.hpp:290`](../../include/lo6rs/schema_definitions.hpp#L290)
 
 <a name="classlo6rs_1_1schema_1_1_c_schema_registry_1a78343a0fe1fcfe0e73b68227175dbb29"></a>
 
@@ -62,7 +74,7 @@ Source: [`include/lo6rs/schema_definitions.hpp:285`](../../include/lo6rs/schema_
 TypePtr lo6rs::schema::CSchemaRegistry::rebuild(const CSchemaType &type) const
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:303`](../../include/lo6rs/schema_definitions.hpp#L303)
+Source: [`include/lo6rs/schema_definitions.hpp:308`](../../include/lo6rs/schema_definitions.hpp#L308)
 
 <a name="classlo6rs_1_1schema_1_1_c_schema_registry_1a395fa2c5ef7022339fc12ce22f65d2af"></a>
 
@@ -72,4 +84,4 @@ Source: [`include/lo6rs/schema_definitions.hpp:303`](../../include/lo6rs/schema_
 void lo6rs::schema::CSchemaRegistry::addProperty(CRuntimeDefinedClass &cls, const CSchemaProperty &property) const
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:307`](../../include/lo6rs/schema_definitions.hpp#L307)
+Source: [`include/lo6rs/schema_definitions.hpp:312`](../../include/lo6rs/schema_definitions.hpp#L312)

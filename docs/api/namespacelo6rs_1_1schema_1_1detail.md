@@ -87,3 +87,34 @@ void lo6rs::schema::detail::check_clean(const CObject &object)
 ```
 
 Source: [`include/lo6rs/schema_definitions.hpp:147`](../../include/lo6rs/schema_definitions.hpp#L147)
+
+<a name="namespacelo6rs_1_1schema_1_1detail_1a37d2edce45dc89b4d252c16a345fc2fd"></a>
+
+### capture\_runtime\_schema\_if
+
+```cpp
+template <class Select>
+CSchemaDocument lo6rs::schema::detail::capture_runtime_schema_if(const serialization::CAssetContext &context, const CSchemaRegistry &codecs, Select select)
+```
+
+Source: [`include/lo6rs/schema_definitions.hpp:325`](../../include/lo6rs/schema_definitions.hpp#L325)
+
+<a name="namespacelo6rs_1_1schema_1_1detail_1ab172dd2d2f863554ea409f1949eb4405"></a>
+
+### same\_runtime\_declaration
+
+```cpp
+bool lo6rs::schema::detail::same_runtime_declaration(const CClassInfo &existing, const CClassInfo &candidate)
+```
+
+Source: [`include/lo6rs/schema_definitions.hpp:391`](../../include/lo6rs/schema_definitions.hpp#L391)
+
+<a name="namespacelo6rs_1_1schema_1_1detail_1a48cde87b1bf68c750af02f3de33df792"></a>
+
+### install\_runtime\_schema\_impl
+
+```cpp
+void lo6rs::schema::detail::install_runtime_schema_impl(const CSchemaDocument &document, const serialization::CContext &options, const CSchemaRegistry &codecs, std::span< const CSchemaNativeBase > bases, bool reuse_existing_bool)
+```
+
+Source: [`include/lo6rs/schema_definitions.hpp:409`](../../include/lo6rs/schema_definitions.hpp#L409)

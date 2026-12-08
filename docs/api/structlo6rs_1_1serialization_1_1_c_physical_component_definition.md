@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical_profiles.hpp:76`](../../include/lo6rs/physical_profiles.hpp#L76)
+Source: [`include/lo6rs/physical_profiles.hpp:78`](../../include/lo6rs/physical_profiles.hpp#L78)
 
 Base of a profile-local component definition.
 A definition is data; the host must explicitly support its exact reflected class before preparing it. IDs use the same syntax as registry IDs and cannot shadow host components.
@@ -14,16 +14,24 @@ A definition is data; the host must explicitly support its exact reflected class
 ## Related declarations
 
 - Base class: [`lo6rs::CObject`](classlo6rs_1_1_c_object.md)
+- Derived class: [`lo6rs::serialization::CPhysicalBase128IndexDefinition`](structlo6rs_1_1serialization_1_1_c_physical_base128_index_definition.md)
+- Derived class: [`lo6rs::serialization::CPhysicalBase128IntegerDefinition`](structlo6rs_1_1serialization_1_1_c_physical_base128_integer_definition.md)
 - Derived class: [`lo6rs::serialization::CPhysicalBase64FieldDefinition`](structlo6rs_1_1serialization_1_1_c_physical_base64_field_definition.md)
+- Derived class: [`lo6rs::serialization::CPhysicalBinaryLayoutDefinition`](structlo6rs_1_1serialization_1_1_c_physical_binary_layout_definition.md)
 - Derived class: [`lo6rs::serialization::CPhysicalCountedCollectionDefinition`](structlo6rs_1_1serialization_1_1_c_physical_counted_collection_definition.md)
 - Derived class: [`lo6rs::serialization::CPhysicalDelimitedFieldDefinition`](structlo6rs_1_1serialization_1_1_c_physical_delimited_field_definition.md)
 - Derived class: [`lo6rs::serialization::CPhysicalFixedIndexDefinition`](structlo6rs_1_1serialization_1_1_c_physical_fixed_index_definition.md)
 - Derived class: [`lo6rs::serialization::CPhysicalFixedIntegerDefinition`](structlo6rs_1_1serialization_1_1_c_physical_fixed_integer_definition.md)
 - Derived class: [`lo6rs::serialization::CPhysicalFramedIndexDefinition`](structlo6rs_1_1serialization_1_1_c_physical_framed_index_definition.md)
 - Derived class: [`lo6rs::serialization::CPhysicalFramedIntegerDefinition`](structlo6rs_1_1serialization_1_1_c_physical_framed_integer_definition.md)
+- Derived class: [`lo6rs::serialization::CPhysicalFramedStringDefinition`](structlo6rs_1_1serialization_1_1_c_physical_framed_string_definition.md)
+- Derived class: [`lo6rs::serialization::CPhysicalIndentedFieldDefinition`](structlo6rs_1_1serialization_1_1_c_physical_indented_field_definition.md)
 - Derived class: [`lo6rs::serialization::CPhysicalIndexedResourceDefinition`](structlo6rs_1_1serialization_1_1_c_physical_indexed_resource_definition.md)
 - Derived class: [`lo6rs::serialization::CPhysicalLengthFieldDefinition`](structlo6rs_1_1serialization_1_1_c_physical_length_field_definition.md)
 - Derived class: [`lo6rs::serialization::CPhysicalLengthStringDefinition`](structlo6rs_1_1serialization_1_1_c_physical_length_string_definition.md)
+- Derived class: [`lo6rs::serialization::CPhysicalTextSyntaxDefinition`](structlo6rs_1_1serialization_1_1_c_physical_text_syntax_definition.md)
+- Derived class: [`lo6rs::serialization::CPhysicalUnicodeScalarIndexDefinition`](structlo6rs_1_1serialization_1_1_c_physical_unicode_scalar_index_definition.md)
+- Derived class: [`lo6rs::serialization::CPhysicalUnicodeStringDefinition`](structlo6rs_1_1serialization_1_1_c_physical_unicode_string_definition.md)
 
 ## Members
 
@@ -35,7 +43,7 @@ A definition is data; the host must explicitly support its exact reflected class
 std::string lo6rs::serialization::CPhysicalComponentDefinition::m_id
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:77`](../../include/lo6rs/physical_profiles.hpp#L77)
+Source: [`include/lo6rs/physical_profiles.hpp:79`](../../include/lo6rs/physical_profiles.hpp#L79)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_component_definition_1a33dd0181bec48d62761258dfb398d2dd"></a>
 
@@ -45,4 +53,4 @@ Source: [`include/lo6rs/physical_profiles.hpp:77`](../../include/lo6rs/physical_
 lo6rs::serialization::CPhysicalComponentDefinition::LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalComponentDefinition, CObject)
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:78`](../../include/lo6rs/physical_profiles.hpp#L78)
+Source: [`include/lo6rs/physical_profiles.hpp:80`](../../include/lo6rs/physical_profiles.hpp#L80)

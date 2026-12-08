@@ -33,8 +33,8 @@ struct CTextClassLayoutMismatch : CEvent {
           m_selectedParent(selected_parent), m_selectedProperties(selected_properties) {}
 };
 /// Synchronous trusted handler; use the active context to stage a shim.
-using TextClassLayoutMismatchHandler = std::function<TextClassLayoutMismatchAction(
-    const CTextClassLayoutMismatch&, const CContext&)>;
+using TextClassLayoutMismatchHandler =
+    std::function<TextClassLayoutMismatchAction(const CTextClassLayoutMismatch&, const CContext&)>;
 } // namespace lo6rs::serialization
 
 namespace lo6rs::serialization::detail {
@@ -191,8 +191,8 @@ class CTextClassLayouts {
     TextClassLayoutMismatchHandler m_mismatchHandler;
     // A host acceptance is specific to the compared effective layout, not a
     // wildcard waiver for later changes to the same class.
-    memory::Map<const CClassInfo*,
-                std::pair<std::string, memory::Vector<CBinaryPropertyLayout>>> m_accepted;
+    memory::Map<const CClassInfo*, std::pair<std::string, memory::Vector<CBinaryPropertyLayout>>>
+        m_accepted;
 
     static std::string name(const CClassInfo& cls, const CContext& c) {
         return std::string(graph_class_name(cls, c).m_human);
@@ -214,8 +214,7 @@ class CTextClassLayouts {
         }
         return result;
     }
-    void verifyEntry(const CClassInfo& cls, const CContext& c,
-                     const CBinaryClassLayout& entry) {
+    void verifyEntry(const CClassInfo& cls, const CContext& c, const CBinaryClassLayout& entry) {
         const auto check_identity = [&] {
             if (name(cls, c) != entry.m_name || entry.m_name.empty() ||
                 graph_class(entry.m_name, format<CText>(), c) != &cls)
@@ -236,11 +235,12 @@ class CTextClassLayouts {
         if (matches() || m_mismatchPolicy == TextClassLayoutMismatchPolicy::ALLOW_MISMATCH)
             return;
         if (auto prior = m_accepted.find(&cls); prior != m_accepted.end() &&
-            prior->second.first == parent && prior->second.second == properties)
+                                                prior->second.first == parent &&
+                                                prior->second.second == properties)
             return;
         if (m_mismatchHandler) {
-            const auto action = m_mismatchHandler(
-                {cls, entry, stored_parent, parent, properties}, c);
+            const auto action =
+                m_mismatchHandler({cls, entry, stored_parent, parent, properties}, c);
             // A callback may choose a contextual shim, but cannot substitute
             // the identity which the reader has already resolved.
             check_identity();
@@ -249,8 +249,8 @@ class CTextClassLayouts {
             if (action == TextClassLayoutMismatchAction::RECHECK && matches())
                 return;
             if (action == TextClassLayoutMismatchAction::ACCEPT) {
-                m_accepted.insert_or_assign(&cls, std::make_pair(std::move(parent),
-                                                               std::move(properties)));
+                m_accepted.insert_or_assign(
+                    &cls, std::make_pair(std::move(parent), std::move(properties)));
                 return;
             }
         }
@@ -333,8 +333,7 @@ public:
     }
     /// Verify available evidence for a selected class and its ancestry. Missing
     /// descriptions are not evidence of a mismatch; unused entries are not visited.
-    void verifySupplementary(const CClassInfo& cls, const CContext& c,
-                             std::size_t depth) {
+    void verifySupplementary(const CClassInfo& cls, const CContext& c, std::size_t depth) {
         if (!depth)
             throw CError("Text class inheritance depth exceeded");
         if (cls.parent())
@@ -348,8 +347,7 @@ public:
     /// A recovered object has a native base, not an authoritative layout of
     /// its unknown logical class. Do not describe the implementation placeholder.
     static const CClassInfo& supplementaryClass(const CObject& object) {
-        if (const auto* data_ptr = object.genericData();
-            data_ptr && data_ptr->m_unknownClassName) {
+        if (const auto* data_ptr = object.genericData(); data_ptr && data_ptr->m_unknownClassName) {
             if (!data_ptr->m_pUnknownBase || !object.classInfo().isA(*data_ptr->m_pUnknownBase))
                 throw CError("invalid recovered Text class base");
             return *data_ptr->m_pUnknownBase;

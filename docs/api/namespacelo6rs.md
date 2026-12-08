@@ -35,6 +35,8 @@ Source: [`include/lo6rs/backends/imgui.hpp:3`](../../include/lo6rs/backends/imgu
 - Class: [`lo6rs::CEnumeratedType`](classlo6rs_1_1_c_enumerated_type.md)
 - Class: [`lo6rs::CEnumerationCapability`](structlo6rs_1_1_c_enumeration_capability.md)
 - Class: [`lo6rs::CEnumLabel`](structlo6rs_1_1_c_enum_label.md)
+- Class: [`lo6rs::CEvent`](classlo6rs_1_1_c_event.md)
+- Class: [`lo6rs::CEventListener`](classlo6rs_1_1_c_event_listener.md)
 - Class: [`lo6rs::CFallbackObject`](classlo6rs_1_1_c_fallback_object.md)
 - Class: [`lo6rs::CFallbackStorageCapability`](structlo6rs_1_1_c_fallback_storage_capability.md)
 - Class: [`lo6rs::CFallbackValue`](classlo6rs_1_1_c_fallback_value.md)
@@ -655,7 +657,7 @@ Source: [`include/lo6rs/bitfield.hpp:250`](../../include/lo6rs/bitfield.hpp#L250
 TypedType< CString > lo6rs::cstring_type(std::size_t max_bytes, bool nullable_bool=true)
 ```
 
-Source: [`include/lo6rs/cstring.hpp:77`](../../include/lo6rs/cstring.hpp#L77)
+Source: [`include/lo6rs/cstring.hpp:81`](../../include/lo6rs/cstring.hpp#L81)
 
 <a name="namespacelo6rs_1a505db249429ae0ca56cfe17031bccca0"></a>
 
@@ -970,7 +972,7 @@ Source: [`include/lo6rs/reflection/class_info.hpp:14`](../../include/lo6rs/refle
 void lo6rs::visit_owned_resource_references(const CObject &obj, const ResourceReferenceVisitor &visit)
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:534`](../../include/lo6rs/reflection/class_info.hpp#L534)
+Source: [`include/lo6rs/reflection/class_info.hpp:536`](../../include/lo6rs/reflection/class_info.hpp#L536)
 
 <a name="namespacelo6rs_1a055ab9553a0c845d63558231fb8b570c"></a>
 
@@ -1269,7 +1271,7 @@ template <SelfReflectableDescriptor D>
 const D * lo6rs::descriptor_cast(const CType *type_ptr)
 ```
 
-Source: [`include/lo6rs/self_reflection.hpp:228`](../../include/lo6rs/self_reflection.hpp#L228)
+Source: [`include/lo6rs/self_reflection.hpp:232`](../../include/lo6rs/self_reflection.hpp#L232)
 
 Checked downcast for descriptors with an explicitly registered concrete identity.
 
@@ -1284,7 +1286,7 @@ template <SelfReflectableDescriptor D, class Configure>
 const CClassInfo & lo6rs::register_type_descriptor_class(CName name, Configure configure)
 ```
 
-Source: [`include/lo6rs/self_reflection.hpp:239`](../../include/lo6rs/self_reflection.hpp#L239)
+Source: [`include/lo6rs/self_reflection.hpp:243`](../../include/lo6rs/self_reflection.hpp#L243)
 
 Publish one explicitly named, read-only concrete metaclass.
 
@@ -1298,7 +1300,7 @@ A repeat with the same name returns the published class without reconfiguring it
 void lo6rs::initialize_self_reflection()
 ```
 
-Source: [`include/lo6rs/self_reflection.hpp:273`](../../include/lo6rs/self_reflection.hpp#L273)
+Source: [`include/lo6rs/self_reflection.hpp:277`](../../include/lo6rs/self_reflection.hpp#L277)
 
 Publish the five base metaclasses and the standard fixed-width numeric metaclasses.
 

@@ -149,7 +149,8 @@ struct CPhysicalBase128IndexDefinition final : CPhysicalComponentDefinition {
 /// A numeric Unicode scalar encoded in the selected character encoding.
 struct CPhysicalUnicodeScalarIndexDefinition final : CPhysicalComponentDefinition {
     StreamCharacterEncoding m_encoding = StreamCharacterEncoding::UTF8;
-    LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalUnicodeScalarIndexDefinition, CPhysicalComponentDefinition);
+    LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalUnicodeScalarIndexDefinition,
+                                   CPhysicalComponentDefinition);
 };
 /// Strict UTF-8 semantic string with selected physical encoding and length unit.
 struct CPhysicalUnicodeStringDefinition final : CPhysicalComponentDefinition {
@@ -187,7 +188,7 @@ struct CPhysicalClassVersion final : CObject {
 struct CPhysicalBinaryLayoutDefinition final : CPhysicalComponentDefinition {
     std::string m_magic = "LO6B";
     std::vector<BinarySection> m_sections{BinarySection::STRINGS, BinarySection::CLASSES,
-                                         BinarySection::OBJECTS};
+                                          BinarySection::OBJECTS};
     StringRepresentation m_strings = StringRepresentation::DICTIONARY;
     BinaryOffsetEncoding m_stringOffsets = BinaryOffsetEncoding::FIXED32;
     BinaryReferenceEncoding m_references = BinaryReferenceEncoding::NUMERIC;
@@ -436,7 +437,8 @@ inline const CClassInfo& CPhysicalIndexedResourceDefinition::staticClassInfo() {
 inline const CClassInfo& CPhysicalBase128IntegerDefinition::staticClassInfo() {
     static const auto info_ptr = [] {
         auto cls_ptr = std::make_unique<CClassInfo>(
-            CName{"lo6rs::serialization::CPhysicalBase128IntegerDefinition", "Base-128 Integer Definition"},
+            CName{"lo6rs::serialization::CPhysicalBase128IntegerDefinition",
+                  "Base-128 Integer Definition"},
             &CPhysicalComponentDefinition::staticClassInfo());
         cls_ptr->setFactory<CPhysicalBase128IntegerDefinition>();
         cls_ptr->addProperty(
@@ -452,7 +454,8 @@ inline const CClassInfo& CPhysicalBase128IntegerDefinition::staticClassInfo() {
 inline const CClassInfo& CPhysicalBase128IndexDefinition::staticClassInfo() {
     static const auto info_ptr = [] {
         auto cls_ptr = std::make_unique<CClassInfo>(
-            CName{"lo6rs::serialization::CPhysicalBase128IndexDefinition", "Base-128 Index Definition"},
+            CName{"lo6rs::serialization::CPhysicalBase128IndexDefinition",
+                  "Base-128 Index Definition"},
             &CPhysicalComponentDefinition::staticClassInfo());
         cls_ptr->setFactory<CPhysicalBase128IndexDefinition>();
         cls_ptr->addProperty(
@@ -468,15 +471,16 @@ inline const CClassInfo& CPhysicalBase128IndexDefinition::staticClassInfo() {
 inline const CClassInfo& CPhysicalUnicodeScalarIndexDefinition::staticClassInfo() {
     static const auto info_ptr = [] {
         auto cls_ptr = std::make_unique<CClassInfo>(
-            CName{"lo6rs::serialization::CPhysicalUnicodeScalarIndexDefinition", "Unicode Scalar Index Definition"},
+            CName{"lo6rs::serialization::CPhysicalUnicodeScalarIndexDefinition",
+                  "Unicode Scalar Index Definition"},
             &CPhysicalComponentDefinition::staticClassInfo());
         cls_ptr->setFactory<CPhysicalUnicodeScalarIndexDefinition>();
-        cls_ptr->addProperty(
-            {"encoding", "Encoding"}, &CPhysicalUnicodeScalarIndexDefinition::m_encoding,
-            enum_type<StreamCharacterEncoding>(
-                {{StreamCharacterEncoding::UTF8, {"utf8", "UTF-8"}},
-                 {StreamCharacterEncoding::UTF16_LE, {"utf16le", "UTF-16 LE"}},
-                 {StreamCharacterEncoding::UTF16_BE, {"utf16be", "UTF-16 BE"}}}));
+        cls_ptr->addProperty({"encoding", "Encoding"},
+                             &CPhysicalUnicodeScalarIndexDefinition::m_encoding,
+                             enum_type<StreamCharacterEncoding>(
+                                 {{StreamCharacterEncoding::UTF8, {"utf8", "UTF-8"}},
+                                  {StreamCharacterEncoding::UTF16_LE, {"utf16le", "UTF-16 LE"}},
+                                  {StreamCharacterEncoding::UTF16_BE, {"utf16be", "UTF-16 BE"}}}));
         lo6rs::detail::register_native_class(*cls_ptr, true);
         return cls_ptr;
     }();
@@ -485,18 +489,18 @@ inline const CClassInfo& CPhysicalUnicodeScalarIndexDefinition::staticClassInfo(
 inline const CClassInfo& CPhysicalUnicodeStringDefinition::staticClassInfo() {
     static const auto info_ptr = [] {
         auto cls_ptr = std::make_unique<CClassInfo>(
-            CName{"lo6rs::serialization::CPhysicalUnicodeStringDefinition", "Unicode String Definition"},
+            CName{"lo6rs::serialization::CPhysicalUnicodeStringDefinition",
+                  "Unicode String Definition"},
             &CPhysicalComponentDefinition::staticClassInfo());
         cls_ptr->setFactory<CPhysicalUnicodeStringDefinition>();
-        cls_ptr->addProperty(
-            {"length", "Length Codec"}, &CPhysicalUnicodeStringDefinition::m_length,
-            string_type());
-        cls_ptr->addProperty(
-            {"encoding", "Encoding"}, &CPhysicalUnicodeStringDefinition::m_encoding,
-            enum_type<StreamCharacterEncoding>(
-                {{StreamCharacterEncoding::UTF8, {"utf8", "UTF-8"}},
-                 {StreamCharacterEncoding::UTF16_LE, {"utf16le", "UTF-16 LE"}},
-                 {StreamCharacterEncoding::UTF16_BE, {"utf16be", "UTF-16 BE"}}}));
+        cls_ptr->addProperty({"length", "Length Codec"},
+                             &CPhysicalUnicodeStringDefinition::m_length, string_type());
+        cls_ptr->addProperty({"encoding", "Encoding"},
+                             &CPhysicalUnicodeStringDefinition::m_encoding,
+                             enum_type<StreamCharacterEncoding>(
+                                 {{StreamCharacterEncoding::UTF8, {"utf8", "UTF-8"}},
+                                  {StreamCharacterEncoding::UTF16_LE, {"utf16le", "UTF-16 LE"}},
+                                  {StreamCharacterEncoding::UTF16_BE, {"utf16be", "UTF-16 BE"}}}));
         cls_ptr->addProperty(
             {"unit", "Length Unit"}, &CPhysicalUnicodeStringDefinition::m_unit,
             enum_type<StreamCharacterLengthUnit>(
@@ -511,12 +515,12 @@ inline const CClassInfo& CPhysicalUnicodeStringDefinition::staticClassInfo() {
 inline const CClassInfo& CPhysicalIndentedFieldDefinition::staticClassInfo() {
     static const auto info_ptr = [] {
         auto cls_ptr = std::make_unique<CClassInfo>(
-            CName{"lo6rs::serialization::CPhysicalIndentedFieldDefinition", "Indented Field Definition"},
+            CName{"lo6rs::serialization::CPhysicalIndentedFieldDefinition",
+                  "Indented Field Definition"},
             &CPhysicalComponentDefinition::staticClassInfo());
         cls_ptr->setFactory<CPhysicalIndentedFieldDefinition>();
-        cls_ptr->addProperty(
-            {"indent", "Indentation"}, &CPhysicalIndentedFieldDefinition::m_indent,
-            string_type());
+        cls_ptr->addProperty({"indent", "Indentation"}, &CPhysicalIndentedFieldDefinition::m_indent,
+                             string_type());
         lo6rs::detail::register_native_class(*cls_ptr, true);
         return cls_ptr;
     }();
@@ -525,12 +529,12 @@ inline const CClassInfo& CPhysicalIndentedFieldDefinition::staticClassInfo() {
 inline const CClassInfo& CPhysicalFramedStringDefinition::staticClassInfo() {
     static const auto info_ptr = [] {
         auto cls_ptr = std::make_unique<CClassInfo>(
-            CName{"lo6rs::serialization::CPhysicalFramedStringDefinition", "Framed String Definition"},
+            CName{"lo6rs::serialization::CPhysicalFramedStringDefinition",
+                  "Framed String Definition"},
             &CPhysicalComponentDefinition::staticClassInfo());
         cls_ptr->setFactory<CPhysicalFramedStringDefinition>();
-        cls_ptr->addProperty(
-            {"frame", "Field Frame"}, &CPhysicalFramedStringDefinition::m_frame,
-            string_type());
+        cls_ptr->addProperty({"frame", "Field Frame"}, &CPhysicalFramedStringDefinition::m_frame,
+                             string_type());
         lo6rs::detail::register_native_class(*cls_ptr, true);
         return cls_ptr;
     }();
@@ -542,18 +546,14 @@ inline const CClassInfo& CPhysicalTextSyntaxDefinition::staticClassInfo() {
             CName{"lo6rs::serialization::CPhysicalTextSyntaxDefinition", "Text Syntax Definition"},
             &CPhysicalComponentDefinition::staticClassInfo());
         cls_ptr->setFactory<CPhysicalTextSyntaxDefinition>();
-        cls_ptr->addProperty(
-            {"swapEnclosures", "Swap Enclosures"}, &CPhysicalTextSyntaxDefinition::m_bSwapEnclosures,
-            boolean_type());
-        cls_ptr->addProperty(
-            {"colonAssignment", "Colon Assignment"}, &CPhysicalTextSyntaxDefinition::m_bColonAssignment,
-            boolean_type());
-        cls_ptr->addProperty(
-            {"commaSeparator", "Comma Separator"}, &CPhysicalTextSyntaxDefinition::m_bCommaSeparator,
-            boolean_type());
-        cls_ptr->addProperty(
-            {"indentation", "Indentation"}, &CPhysicalTextSyntaxDefinition::m_indentation,
-            string_type());
+        cls_ptr->addProperty({"swapEnclosures", "Swap Enclosures"},
+                             &CPhysicalTextSyntaxDefinition::m_bSwapEnclosures, boolean_type());
+        cls_ptr->addProperty({"colonAssignment", "Colon Assignment"},
+                             &CPhysicalTextSyntaxDefinition::m_bColonAssignment, boolean_type());
+        cls_ptr->addProperty({"commaSeparator", "Comma Separator"},
+                             &CPhysicalTextSyntaxDefinition::m_bCommaSeparator, boolean_type());
+        cls_ptr->addProperty({"indentation", "Indentation"},
+                             &CPhysicalTextSyntaxDefinition::m_indentation, string_type());
         lo6rs::detail::register_native_class(*cls_ptr, true);
         return cls_ptr;
     }();
@@ -565,12 +565,9 @@ inline const CClassInfo& CPhysicalClassVersion::staticClassInfo() {
             CName{"lo6rs::serialization::CPhysicalClassVersion", "External Class Version"},
             &CObject::staticClassInfo());
         cls_ptr->setFactory<CPhysicalClassVersion>();
-        cls_ptr->addProperty(
-            {"name", "Class Name"}, &CPhysicalClassVersion::m_name,
-            string_type());
-        cls_ptr->addProperty(
-            {"version", "Version"}, &CPhysicalClassVersion::m_version,
-            integer_type<std::uint32_t>());
+        cls_ptr->addProperty({"name", "Class Name"}, &CPhysicalClassVersion::m_name, string_type());
+        cls_ptr->addProperty({"version", "Version"}, &CPhysicalClassVersion::m_version,
+                             integer_type<std::uint32_t>());
         lo6rs::detail::register_native_class(*cls_ptr, true);
         return cls_ptr;
     }();
@@ -579,18 +576,17 @@ inline const CClassInfo& CPhysicalClassVersion::staticClassInfo() {
 inline const CClassInfo& CPhysicalBinaryLayoutDefinition::staticClassInfo() {
     static const auto info_ptr = [] {
         auto cls_ptr = std::make_unique<CClassInfo>(
-            CName{"lo6rs::serialization::CPhysicalBinaryLayoutDefinition", "Binary Layout Definition"},
+            CName{"lo6rs::serialization::CPhysicalBinaryLayoutDefinition",
+                  "Binary Layout Definition"},
             &CPhysicalComponentDefinition::staticClassInfo());
         cls_ptr->setFactory<CPhysicalBinaryLayoutDefinition>();
-        cls_ptr->addProperty(
-            {"magic", "Magic"}, &CPhysicalBinaryLayoutDefinition::m_magic,
-            string_type());
-        cls_ptr->addProperty(
-            {"sections", "Sections"}, &CPhysicalBinaryLayoutDefinition::m_sections,
-            sequence_type(enum_type<BinarySection>(
-                {{BinarySection::STRINGS, {"strings", "Strings"}},
-                 {BinarySection::CLASSES, {"classes", "Classes"}},
-                 {BinarySection::OBJECTS, {"objects", "Objects"}}})));
+        cls_ptr->addProperty({"magic", "Magic"}, &CPhysicalBinaryLayoutDefinition::m_magic,
+                             string_type());
+        cls_ptr->addProperty({"sections", "Sections"}, &CPhysicalBinaryLayoutDefinition::m_sections,
+                             sequence_type(enum_type<BinarySection>(
+                                 {{BinarySection::STRINGS, {"strings", "Strings"}},
+                                  {BinarySection::CLASSES, {"classes", "Classes"}},
+                                  {BinarySection::OBJECTS, {"objects", "Objects"}}})));
         cls_ptr->addProperty(
             {"strings", "String Representation"}, &CPhysicalBinaryLayoutDefinition::m_strings,
             enum_type<StringRepresentation>(
@@ -598,22 +594,23 @@ inline const CClassInfo& CPhysicalBinaryLayoutDefinition::staticClassInfo() {
                  {StringRepresentation::LENGTH_VARUINT, {"lengthVaruint", "Variable Length"}},
                  {StringRepresentation::TERMINATED, {"terminated", "Terminated"}},
                  {StringRepresentation::DICTIONARY, {"dictionary", "Dictionary"}}}));
-        cls_ptr->addProperty(
-            {"stringOffsets", "String Offsets"}, &CPhysicalBinaryLayoutDefinition::m_stringOffsets,
-            enum_type<BinaryOffsetEncoding>(
-                {{BinaryOffsetEncoding::FIXED32, {"fixed32", "Fixed 32"}},
-                 {BinaryOffsetEncoding::FIXED64, {"fixed64", "Fixed 64"}}}));
+        cls_ptr->addProperty({"stringOffsets", "String Offsets"},
+                             &CPhysicalBinaryLayoutDefinition::m_stringOffsets,
+                             enum_type<BinaryOffsetEncoding>(
+                                 {{BinaryOffsetEncoding::FIXED32, {"fixed32", "Fixed 32"}},
+                                  {BinaryOffsetEncoding::FIXED64, {"fixed64", "Fixed 64"}}}));
         cls_ptr->addProperty(
             {"references", "Reference Encoding"}, &CPhysicalBinaryLayoutDefinition::m_references,
             enum_type<BinaryReferenceEncoding>(
                 {{BinaryReferenceEncoding::LEGACY_STRING, {"legacyString", "Legacy String"}},
                  {BinaryReferenceEncoding::NUMERIC, {"numeric", "Numeric"}}}));
-        cls_ptr->addProperty(
-            {"schemas", "Schema Source"}, &CPhysicalBinaryLayoutDefinition::m_schemas,
-            enum_type<BinarySchemaSource>(
-                {{BinarySchemaSource::EXTERNAL, {"external", "External"}},
-                 {BinarySchemaSource::VERSIONED_EXTERNAL, {"versionedExternal", "Versioned External"}},
-                 {BinarySchemaSource::EMBEDDED, {"embedded", "Embedded"}}}));
+        cls_ptr->addProperty({"schemas", "Schema Source"},
+                             &CPhysicalBinaryLayoutDefinition::m_schemas,
+                             enum_type<BinarySchemaSource>(
+                                 {{BinarySchemaSource::EXTERNAL, {"external", "External"}},
+                                  {BinarySchemaSource::VERSIONED_EXTERNAL,
+                                   {"versionedExternal", "Versioned External"}},
+                                  {BinarySchemaSource::EMBEDDED, {"embedded", "Embedded"}}}));
         cls_ptr->addProperty(
             {"framing", "Field Framing"}, &CPhysicalBinaryLayoutDefinition::m_framing,
             enum_type<BinaryFieldFraming>(
@@ -624,9 +621,9 @@ inline const CClassInfo& CPhysicalBinaryLayoutDefinition::staticClassInfo() {
             enum_type<BinarySchemaEvolution>(
                 {{BinarySchemaEvolution::EXACT, {"exact", "Exact"}},
                  {BinarySchemaEvolution::COMPATIBLE, {"compatible", "Compatible"}}}));
-        cls_ptr->addProperty(
-            {"classVersions", "External Class Versions"}, &CPhysicalBinaryLayoutDefinition::m_classVersions,
-            sequence_type(object_type<CPhysicalClassVersion>()));
+        cls_ptr->addProperty({"classVersions", "External Class Versions"},
+                             &CPhysicalBinaryLayoutDefinition::m_classVersions,
+                             sequence_type(object_type<CPhysicalClassVersion>()));
         lo6rs::detail::register_native_class(*cls_ptr, true);
         return cls_ptr;
     }();
@@ -707,8 +704,12 @@ public:
         CDefinitionDependencies(const CDefinitionDependencies&) = delete;
         CDefinitionDependencies& operator=(const CDefinitionDependencies&) = delete;
         /// Preparation limits for parameters not expressed as dependencies.
-        std::size_t maxString() const noexcept { return m_limits.m_maxString; }
-        std::size_t maxCollection() const noexcept { return m_limits.m_maxCollection; }
+        std::size_t maxString() const noexcept {
+            return m_limits.m_maxString;
+        }
+        std::size_t maxCollection() const noexcept {
+            return m_limits.m_maxCollection;
+        }
         /// Resolve an explicitly declared dependency in the required family.
         template <class Interface> std::shared_ptr<const Interface> get(std::string_view id) const {
             if (std::find(m_ids.begin(), m_ids.end(), id) == m_ids.end())
@@ -996,38 +997,31 @@ public:
                 return counted_collection(available.get<CStreamIndexCodec>(definition.m_count));
             });
         addDefinitionFactory<CPhysicalBase128IntegerDefinition, CStreamIntegerCodec>(
-            [](const CPhysicalBase128IntegerDefinition&) {
-                return std::vector<std::string>{};
-            },
-            [](const CPhysicalBase128IntegerDefinition& definition, const CDefinitionDependencies&) {
-                return base128_integer(definition.m_order);
-            });
+            [](const CPhysicalBase128IntegerDefinition&) { return std::vector<std::string>{}; },
+            [](const CPhysicalBase128IntegerDefinition& definition,
+               const CDefinitionDependencies&) { return base128_integer(definition.m_order); });
         addDefinitionFactory<CPhysicalBase128IndexDefinition, CStreamIndexCodec>(
-            [](const CPhysicalBase128IndexDefinition&) {
-                return std::vector<std::string>{};
-            },
+            [](const CPhysicalBase128IndexDefinition&) { return std::vector<std::string>{}; },
             [](const CPhysicalBase128IndexDefinition& definition, const CDefinitionDependencies&) {
                 return base128_index(definition.m_order);
             });
         addDefinitionFactory<CPhysicalUnicodeScalarIndexDefinition, CStreamIndexCodec>(
-            [](const CPhysicalUnicodeScalarIndexDefinition&) {
-                return std::vector<std::string>{};
-            },
-            [](const CPhysicalUnicodeScalarIndexDefinition& definition, const CDefinitionDependencies&) {
+            [](const CPhysicalUnicodeScalarIndexDefinition&) { return std::vector<std::string>{}; },
+            [](const CPhysicalUnicodeScalarIndexDefinition& definition,
+               const CDefinitionDependencies&) {
                 return unicode_scalar_index(definition.m_encoding);
             });
         addDefinitionFactory<CPhysicalUnicodeStringDefinition, CStreamStringCodec>(
             [](const CPhysicalUnicodeStringDefinition& definition) {
                 return std::vector<std::string>{definition.m_length};
             },
-            [](const CPhysicalUnicodeStringDefinition& definition, const CDefinitionDependencies& available) {
+            [](const CPhysicalUnicodeStringDefinition& definition,
+               const CDefinitionDependencies& available) {
                 return unicode_length_string(available.get<CStreamIndexCodec>(definition.m_length),
                                              definition.m_encoding, definition.m_unit);
             });
         addDefinitionFactory<CPhysicalIndentedFieldDefinition, CStreamFieldCodec>(
-            [](const CPhysicalIndentedFieldDefinition&) {
-                return std::vector<std::string>{};
-            },
+            [](const CPhysicalIndentedFieldDefinition&) { return std::vector<std::string>{}; },
             [](const CPhysicalIndentedFieldDefinition& definition, const CDefinitionDependencies&) {
                 return indented_field(definition.m_indent);
             });
@@ -1035,7 +1029,8 @@ public:
             [](const CPhysicalFramedStringDefinition& definition) {
                 return std::vector<std::string>{definition.m_frame};
             },
-            [](const CPhysicalFramedStringDefinition& definition, const CDefinitionDependencies& available) {
+            [](const CPhysicalFramedStringDefinition& definition,
+               const CDefinitionDependencies& available) {
                 return framed_string(available.get<CStreamFieldCodec>(definition.m_frame));
             });
         addDefinitionFactory<CPhysicalTextSyntaxDefinition, CTextSyntax>(
@@ -1067,8 +1062,13 @@ public:
                 auto layout_ptr = std::make_shared<CBinaryLayoutPolicy>(CBinaryLayoutPolicy{
                     definition.m_magic,
                     {definition.m_sections.begin(), definition.m_sections.end()},
-                    definition.m_strings, definition.m_stringOffsets, definition.m_references,
-                    definition.m_schemas, definition.m_framing, definition.m_evolution, {}});
+                    definition.m_strings,
+                    definition.m_stringOffsets,
+                    definition.m_references,
+                    definition.m_schemas,
+                    definition.m_framing,
+                    definition.m_evolution,
+                    {}});
                 for (const auto& entry : definition.m_classVersions) {
                     checkRecord(entry);
                     if (entry.m_name.empty() || entry.m_name.size() > available.maxString() ||

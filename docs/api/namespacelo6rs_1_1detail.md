@@ -153,7 +153,7 @@ template <class T>
 const CClassInfo &(*) lo6rs::detail::g_pDescriptorClass()() = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:24`](../../include/lo6rs/reflection/object_base.hpp#L24)
+Source: [`include/lo6rs/reflection/object_base.hpp:25`](../../include/lo6rs/reflection/object_base.hpp#L25)
 
 <a name="namespacelo6rs_1_1detail_1a422c53b3b0f47110c3eb2cdee4056be6"></a>
 
@@ -488,7 +488,7 @@ template <class T>
 const CClassInfo & lo6rs::detail::descriptor_class()
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:25`](../../include/lo6rs/reflection/object_base.hpp#L25)
+Source: [`include/lo6rs/reflection/object_base.hpp:26`](../../include/lo6rs/reflection/object_base.hpp#L26)
 
 <a name="namespacelo6rs_1_1detail_1a6c92dc2531b83797b01013a29f453f26"></a>
 
@@ -884,7 +884,7 @@ template <class D>
 std::unique_ptr< const CClassInfo > & lo6rs::detail::concrete_descriptor_owner()
 ```
 
-Source: [`include/lo6rs/self_reflection.hpp:209`](../../include/lo6rs/self_reflection.hpp#L209)
+Source: [`include/lo6rs/self_reflection.hpp:213`](../../include/lo6rs/self_reflection.hpp#L213)
 
 <a name="namespacelo6rs_1_1detail_1af6360f33615a7a4f9dc62ec90e3a1842"></a>
 
@@ -895,7 +895,7 @@ template <class D>
 const CClassInfo & lo6rs::detail::concrete_descriptor_class()
 ```
 
-Source: [`include/lo6rs/self_reflection.hpp:213`](../../include/lo6rs/self_reflection.hpp#L213)
+Source: [`include/lo6rs/self_reflection.hpp:217`](../../include/lo6rs/self_reflection.hpp#L217)
 
 <a name="namespacelo6rs_1_1detail_1a5f878bb7c684e9b160796feae351eba0"></a>
 
@@ -906,7 +906,7 @@ template <class D, class T>
 void lo6rs::detail::register_numeric_descriptor(CName name, TypedType< T > type_ptr)
 ```
 
-Source: [`include/lo6rs/self_reflection.hpp:257`](../../include/lo6rs/self_reflection.hpp#L257)
+Source: [`include/lo6rs/self_reflection.hpp:261`](../../include/lo6rs/self_reflection.hpp#L261)
 
 <a name="namespacelo6rs_1_1detail_1a130e813017ef7a57337bce3fe1427921"></a>
 
@@ -917,4 +917,4 @@ template <std::integral T>
 void lo6rs::detail::register_integer_descriptor(std::string_view programmatic, std::string_view human)
 ```
 
-Source: [`include/lo6rs/self_reflection.hpp:265`](../../include/lo6rs/self_reflection.hpp#L265)
+Source: [`include/lo6rs/self_reflection.hpp:269`](../../include/lo6rs/self_reflection.hpp#L269)

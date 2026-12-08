@@ -21,7 +21,7 @@ Other scopes use LWN1 complete replacement. Both frame families retain their exi
 lo6rs::serialization::CWireMixedMessageCodec::CWireMixedMessageCodec(std::vector< CWireReconciliationContract > contracts={}, const CContext &limits={})
 ```
 
-Source: [`include/lo6rs/stream/wire_mixed_messages.hpp:43`](../../include/lo6rs/stream/wire_mixed_messages.hpp#L43)
+Source: [`include/lo6rs/stream/wire_mixed_messages.hpp:47`](../../include/lo6rs/stream/wire_mixed_messages.hpp#L47)
 
 <a name="classlo6rs_1_1serialization_1_1_c_wire_mixed_message_codec_1aaad4b4dcde6dacd13fb2ded6d6b48d5f"></a>
 
@@ -31,7 +31,7 @@ Source: [`include/lo6rs/stream/wire_mixed_messages.hpp:43`](../../include/lo6rs/
 std::string lo6rs::serialization::CWireMixedMessageCodec::encode(const CWireMixedEvent &event) const
 ```
 
-Source: [`include/lo6rs/stream/wire_mixed_messages.hpp:55`](../../include/lo6rs/stream/wire_mixed_messages.hpp#L55)
+Source: [`include/lo6rs/stream/wire_mixed_messages.hpp:59`](../../include/lo6rs/stream/wire_mixed_messages.hpp#L59)
 
 <a name="classlo6rs_1_1serialization_1_1_c_wire_mixed_message_codec_1a86478225a0ecac809696ae6bc840e32a"></a>
 
@@ -41,7 +41,7 @@ Source: [`include/lo6rs/stream/wire_mixed_messages.hpp:55`](../../include/lo6rs/
 CWireMixedEvent lo6rs::serialization::CWireMixedMessageCodec::decode(std::string_view bytes) const
 ```
 
-Source: [`include/lo6rs/stream/wire_mixed_messages.hpp:77`](../../include/lo6rs/stream/wire_mixed_messages.hpp#L77)
+Source: [`include/lo6rs/stream/wire_mixed_messages.hpp:81`](../../include/lo6rs/stream/wire_mixed_messages.hpp#L81)
 
 Decode exactly one frame. Never select a new scope or strategy from input.
 
@@ -53,7 +53,7 @@ Decode exactly one frame. Never select a new scope or strategy from input.
 CWireMixedEvent lo6rs::serialization::CWireMixedMessageCodec::read(std::istream &in, std::size_t available=SIZE_MAX) const
 ```
 
-Source: [`include/lo6rs/stream/wire_mixed_messages.hpp:108`](../../include/lo6rs/stream/wire_mixed_messages.hpp#L108)
+Source: [`include/lo6rs/stream/wire_mixed_messages.hpp:112`](../../include/lo6rs/stream/wire_mixed_messages.hpp#L112)
 
 Read one frame from a sequential transport, with an optional outer limit.
 
@@ -65,4 +65,4 @@ Read one frame from a sequential transport, with an optional outer limit.
 void lo6rs::serialization::CWireMixedMessageCodec::write(std::ostream &out, const CWireMixedEvent &event) const
 ```
 
-Source: [`include/lo6rs/stream/wire_mixed_messages.hpp:124`](../../include/lo6rs/stream/wire_mixed_messages.hpp#L124)
+Source: [`include/lo6rs/stream/wire_mixed_messages.hpp:128`](../../include/lo6rs/stream/wire_mixed_messages.hpp#L128)

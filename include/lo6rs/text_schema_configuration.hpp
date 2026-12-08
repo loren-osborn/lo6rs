@@ -93,7 +93,8 @@ inline const CClassInfo& CTextSchemaConfiguration::staticClassInfo() {
             {"mismatchPolicy", "Mismatch Policy"}, &CTextSchemaConfiguration::m_mismatchPolicy,
             enum_type<TextClassLayoutMismatchPolicy>(
                 {{TextClassLayoutMismatchPolicy::REQUIRE_MATCH, {"requireMatch", "Require Match"}},
-                 {TextClassLayoutMismatchPolicy::ALLOW_MISMATCH, {"allowMismatch", "Allow Mismatch"}}}));
+                 {TextClassLayoutMismatchPolicy::ALLOW_MISMATCH,
+                  {"allowMismatch", "Allow Mismatch"}}}));
         lo6rs::detail::register_native_class(*cls_ptr, true);
         return cls_ptr;
     }();

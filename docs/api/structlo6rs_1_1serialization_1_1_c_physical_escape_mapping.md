@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical_profiles.hpp:102`](../../include/lo6rs/physical_profiles.hpp#L102)
+Source: [`include/lo6rs/physical_profiles.hpp:104`](../../include/lo6rs/physical_profiles.hpp#L104)
 
 An explicit decoded-byte to escape-code mapping (both 0–255).
 
@@ -24,7 +24,7 @@ An explicit decoded-byte to escape-code mapping (both 0–255).
 std::uint32_t lo6rs::serialization::CPhysicalEscapeMapping::m_decoded = 0
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:103`](../../include/lo6rs/physical_profiles.hpp#L103)
+Source: [`include/lo6rs/physical_profiles.hpp:105`](../../include/lo6rs/physical_profiles.hpp#L105)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_escape_mapping_1aa31811e0bf6751f0101a138ede338b9b"></a>
 
@@ -34,7 +34,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:103`](../../include/lo6rs/physical
 std::uint32_t lo6rs::serialization::CPhysicalEscapeMapping::m_code = 0
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:103`](../../include/lo6rs/physical_profiles.hpp#L103)
+Source: [`include/lo6rs/physical_profiles.hpp:105`](../../include/lo6rs/physical_profiles.hpp#L105)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_escape_mapping_1ad641c39c6eee0c0e7726cc6bb4f84ae1"></a>
 
@@ -44,7 +44,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:103`](../../include/lo6rs/physical
 lo6rs::serialization::CPhysicalEscapeMapping::CPhysicalEscapeMapping()=default
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:104`](../../include/lo6rs/physical_profiles.hpp#L104)
+Source: [`include/lo6rs/physical_profiles.hpp:106`](../../include/lo6rs/physical_profiles.hpp#L106)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_escape_mapping_1a0ecd53155ed3b0e42545938e680fdb84"></a>
 
@@ -54,7 +54,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:104`](../../include/lo6rs/physical
 lo6rs::serialization::CPhysicalEscapeMapping::CPhysicalEscapeMapping(std::uint32_t decoded, std::uint32_t code)
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:105`](../../include/lo6rs/physical_profiles.hpp#L105)
+Source: [`include/lo6rs/physical_profiles.hpp:107`](../../include/lo6rs/physical_profiles.hpp#L107)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_escape_mapping_1ac457450c380e68ac1945b422d51345b6"></a>
 
@@ -64,4 +64,4 @@ Source: [`include/lo6rs/physical_profiles.hpp:105`](../../include/lo6rs/physical
 lo6rs::serialization::CPhysicalEscapeMapping::LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalEscapeMapping, CObject)
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:107`](../../include/lo6rs/physical_profiles.hpp#L107)
+Source: [`include/lo6rs/physical_profiles.hpp:109`](../../include/lo6rs/physical_profiles.hpp#L109)

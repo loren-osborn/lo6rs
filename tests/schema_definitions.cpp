@@ -175,21 +175,32 @@ void native_layout_envelope() {
 void optional_schema_sections() {
     const CSchemaRegistry codecs;
     const auto exact = CTextRuntimeSchemaEnvelope::withOptionalSchemaSections();
-    const auto supplementary = exact.withClassLayoutPolicy(TextClassLayoutPolicy::SUPPLEMENTARY)
-                                   .withRuntimeDeclarationPolicy(TextRuntimeDeclarationPolicy::ON_DEMAND);
+    const auto supplementary =
+        exact.withClassLayoutPolicy(TextClassLayoutPolicy::SUPPLEMENTARY)
+            .withRuntimeDeclarationPolicy(TextRuntimeDeclarationPolicy::ON_DEMAND);
     rejects([&] { (void)exact.withMetadataEmission(static_cast<TextSchemaEmission>(99)); });
-    rejects([&] { (void)CTextRuntimeSchemaEnvelope::withSelectedSchema()
-                            .withMetadataEmission(TextSchemaEmission::NONE); });
+    rejects([&] {
+        (void)CTextRuntimeSchemaEnvelope::withSelectedSchema().withMetadataEmission(
+            TextSchemaEmission::NONE);
+    });
     CBase source;
     source.m_native = 73;
     const CObject* roots[] = {&source};
     for (int mode : {0, 1, 2, 3}) {
         std::ostringstream out;
         switch (mode) {
-        case 0: exact.writeTree(out, source, codecs); break;
-        case 1: exact.writeGraph(out, source, codecs); break;
-        case 2: exact.writeForest(out, roots, codecs); break;
-        case 3: exact.writeObject(out, source, codecs); break;
+        case 0:
+            exact.writeTree(out, source, codecs);
+            break;
+        case 1:
+            exact.writeGraph(out, source, codecs);
+            break;
+        case 2:
+            exact.writeForest(out, roots, codecs);
+            break;
+        case 3:
+            exact.writeObject(out, source, codecs);
+            break;
         }
         const auto bytes = out.str();
         const auto schema_start = bytes.find("schema\n");
@@ -204,7 +215,8 @@ void optional_schema_sections() {
         const auto payload_part = bytes.substr(payload_start);
         auto read = [&](const auto& envelope, const std::string& document) {
             std::istringstream raw(document + bytes);
-            lo6rs::serialization::detail::CLimitedInput limited(raw.rdbuf(), document.size() + bytes.size());
+            lo6rs::serialization::detail::CLimitedInput limited(raw.rdbuf(),
+                                                                document.size() + bytes.size());
             std::istream in(&limited);
             for (int repeat : {0, 1}) {
                 (void)repeat;
@@ -246,22 +258,35 @@ void optional_schema_sections() {
         rejects([&] { read(supplementary, prefix + "unknown\n" + payload_part); });
         rejects([&] { read(supplementary, prefix + schema_part + layout_part); });
         rejects([&] { read(supplementary, prefix + "payloa\n" + payload_part); });
-        rejects([&] { read(supplementary, prefix + payload_part.substr(0, payload_part.size() - 1)); });
+        rejects(
+            [&] { read(supplementary, prefix + payload_part.substr(0, payload_part.size() - 1)); });
         std::istringstream inspect(prefix + payload_part);
         switch (mode) {
-        case 0: check(exact.readSchema(inspect).m_classes.empty(), "unexpected tree schema"); break;
-        case 1: check(exact.readGraphSchema(inspect).m_classes.empty(), "unexpected graph schema"); break;
-        case 2: check(exact.readForestSchema(inspect).m_classes.empty(), "unexpected forest schema"); break;
-        case 3: check(exact.readObjectSchema(inspect).m_classes.empty(), "unexpected direct schema"); break;
+        case 0:
+            check(exact.readSchema(inspect).m_classes.empty(), "unexpected tree schema");
+            break;
+        case 1:
+            check(exact.readGraphSchema(inspect).m_classes.empty(), "unexpected graph schema");
+            break;
+        case 2:
+            check(exact.readForestSchema(inspect).m_classes.empty(), "unexpected forest schema");
+            break;
+        case 3:
+            check(exact.readObjectSchema(inspect).m_classes.empty(), "unexpected direct schema");
+            break;
         }
         check(exact.readClassLayouts(inspect).empty() && inspect.peek() == 'p',
               "inspection consumed absent metadata or payload tag");
         auto metadata = [&](std::istream& in, const CContext& c = CContext{}) {
             switch (mode) {
-            case 0: return exact.inspectTreeMetadata(in, c);
-            case 1: return exact.inspectGraphMetadata(in, c);
-            case 2: return exact.inspectForestMetadata(in, c);
-            case 3: return exact.inspectObjectMetadata(in, c);
+            case 0:
+                return exact.inspectTreeMetadata(in, c);
+            case 1:
+                return exact.inspectGraphMetadata(in, c);
+            case 2:
+                return exact.inspectForestMetadata(in, c);
+            case 3:
+                return exact.inspectObjectMetadata(in, c);
             }
             throw std::runtime_error("invalid test mode");
         };
@@ -270,15 +295,25 @@ void optional_schema_sections() {
                 const auto document = prefix + (schema_bool ? schema_part : "") +
                                       (layouts_bool ? layout_part : "") + payload_part;
                 const auto policy = schema_bool
-                    ? (layouts_bool ? TextSchemaEmission::ALL : TextSchemaEmission::DECLARATIONS_ONLY)
-                    : (layouts_bool ? TextSchemaEmission::LAYOUTS_ONLY : TextSchemaEmission::NONE);
+                                        ? (layouts_bool ? TextSchemaEmission::ALL
+                                                        : TextSchemaEmission::DECLARATIONS_ONLY)
+                                        : (layouts_bool ? TextSchemaEmission::LAYOUTS_ONLY
+                                                        : TextSchemaEmission::NONE);
                 const auto writer = exact.withMetadataEmission(policy);
                 std::ostringstream generated;
                 switch (mode) {
-                case 0: writer.writeTree(generated, source, codecs); break;
-                case 1: writer.writeGraph(generated, source, codecs); break;
-                case 2: writer.writeForest(generated, roots, codecs); break;
-                case 3: writer.writeObject(generated, source, codecs); break;
+                case 0:
+                    writer.writeTree(generated, source, codecs);
+                    break;
+                case 1:
+                    writer.writeGraph(generated, source, codecs);
+                    break;
+                case 2:
+                    writer.writeForest(generated, roots, codecs);
+                    break;
+                case 3:
+                    writer.writeObject(generated, source, codecs);
+                    break;
                 }
                 check(generated.str() == document, "emission policy changed retained bytes");
                 read(supplementary, generated.str());
@@ -290,7 +325,8 @@ void optional_schema_sections() {
                           result.m_classLayouts.has_value() == layouts_bool && input.peek() == '|',
                       "metadata presence or payload boundary lost");
                 if (schema_bool)
-                    check(result.m_runtimeDeclarations->m_classes.empty(), "native schema not empty");
+                    check(result.m_runtimeDeclarations->m_classes.empty(),
+                          "native schema not empty");
                 if (layouts_bool)
                     check(result.m_classLayouts->size() == 2, "native layout count lost");
             }
@@ -302,7 +338,8 @@ void optional_schema_sections() {
         std::istringstream over_budget(bytes);
         rejects([&] { (void)metadata(over_budget, tiny); });
         std::istringstream just_metadata(prefix + schema_part + layout_part + "payload\n");
-        check(metadata(just_metadata).m_classLayouts.has_value(), "inspection tried to decode payload");
+        check(metadata(just_metadata).m_classLayouts.has_value(),
+              "inspection tried to decode payload");
         if (mode == 0) {
             auto unknown = prefix + payload_part;
             const auto name = unknown.find("Schema Base");
@@ -320,7 +357,9 @@ void optional_schema_sections() {
                       object_ptr->genericData()->m_pUnknownDefinitions->find("Native"),
                   "missing metadata prevented unknown class recovery");
             std::istringstream old(bytes);
-            rejects([&] { (void)CTextRuntimeSchemaEnvelope::withSelectedSchema().readTree(old, codecs, {}); });
+            rejects([&] {
+                (void)CTextRuntimeSchemaEnvelope::withSelectedSchema().readTree(old, codecs, {});
+            });
         }
     }
 }
@@ -328,9 +367,9 @@ void optional_schema_sections() {
 void inspect_schema_presence() {
     const CSchemaRegistry codecs;
     CBase source;
-    for (const auto& envelope : {CTextRuntimeSchemaEnvelope{},
-                                CTextRuntimeSchemaEnvelope::mergeFriendly(),
-                                CTextRuntimeSchemaEnvelope::withSelectedSchema()}) {
+    for (const auto& envelope :
+         {CTextRuntimeSchemaEnvelope{}, CTextRuntimeSchemaEnvelope::mergeFriendly(),
+          CTextRuntimeSchemaEnvelope::withSelectedSchema()}) {
         std::ostringstream out;
         envelope.writeTree(out, source, codecs);
         std::istringstream input(out.str());
@@ -362,25 +401,28 @@ void inspect_schema_presence() {
     auto runtime = envelope.inspectTreeMetadata(runtime_input, reader);
     check(runtime.m_runtimeDeclarations && runtime.m_runtimeDeclarations->m_classes.size() == 1 &&
               runtime.m_classLayouts && runtime.m_classLayouts->size() == 3 &&
-              reader.m_pAssetContext->classes().empty(), "inspection installed runtime classes");
+              reader.m_pAssetContext->classes().empty(),
+          "inspection installed runtime classes");
     const CSchemaNativeBase bases[] = {{&CBase::staticClassInfo(), factory()}};
     auto supplementary = envelope.withClassLayoutPolicy(TextClassLayoutPolicy::SUPPLEMENTARY)
-                                 .withRuntimeDeclarationPolicy(TextRuntimeDeclarationPolicy::ON_DEMAND);
+                             .withRuntimeDeclarationPolicy(TextRuntimeDeclarationPolicy::ON_DEMAND);
     std::istringstream actual(runtime_out.str());
     auto restored_ptr = supplementary.readTree(actual, codecs, bases, reader);
     check(restored_ptr->classInfo().property("score").get<int>(*restored_ptr) == 7 &&
               reader.m_pAssetContext->classes().size() == 1,
           "tagged selected declarations failed actual reconstruction");
     const auto bytes = runtime_out.str();
-    const auto payload_only = bytes.substr(0, bytes.find('\n') + 1) +
-                              bytes.substr(bytes.find("payload\n"));
+    const auto payload_only =
+        bytes.substr(0, bytes.find('\n') + 1) + bytes.substr(bytes.find("payload\n"));
     std::istringstream known(payload_only);
     auto known_ptr = supplementary.readTree(known, codecs, bases, reader);
-    check(&known_ptr->classInfo() == &restored_ptr->classInfo(), "missing metadata lost known runtime class");
+    check(&known_ptr->classInfo() == &restored_ptr->classInfo(),
+          "missing metadata lost known runtime class");
     auto missing = environment();
     std::istringstream unknown(payload_only);
     rejects([&] { (void)supplementary.readTree(unknown, codecs, bases, missing); });
-    check(missing.m_pAssetContext->classes().empty(), "missing metadata synthesized runtime definitions");
+    check(missing.m_pAssetContext->classes().empty(),
+          "missing metadata synthesized runtime definitions");
 }
 
 void supplementary_layout_envelope() {
@@ -512,8 +554,8 @@ void class_layout_mismatch_callback() {
     const auto exact = CTextRuntimeSchemaEnvelope::withSelectedSchema();
     const auto& cls = CBase::staticClassInfo();
     const auto profile = [] {
-        return CCompatibilityProfile{CName{"old", "Old"},
-                                     {{"native", "Old Native"}, {"next", "Next"}}, {}};
+        return CCompatibilityProfile{
+            CName{"old", "Old"}, {{"native", "Old Native"}, {"next", "Next"}}, {}};
     };
     auto writer = environment();
     writer.m_pAssetContext->select(cls, profile());
@@ -588,8 +630,10 @@ void class_layout_mismatch_callback() {
             const auto wrong_reader = envelope.withClassLayoutMismatchHandler(
                 [&](const CTextClassLayoutMismatch&, const CContext& active) {
                     active.transitionCompatibility(CompatibilityMode::TRANSLATED);
-                    active.selectCompatibility(cls, CCompatibilityProfile{
-                        CName{"wrong", "Wrong"}, {{"native", "Wrong Native"}, {"next", "Next"}}, {}});
+                    active.selectCompatibility(
+                        cls, CCompatibilityProfile{CName{"wrong", "Wrong"},
+                                                   {{"native", "Wrong Native"}, {"next", "Next"}},
+                                                   {}});
                     return TextClassLayoutMismatchAction::RECHECK;
                 });
             rejects([&] { read(wrong_reader, wrong_shim, bytes); });
@@ -622,7 +666,9 @@ void class_layout_mismatch_callback() {
         auto failed_direct = fresh();
         CBase unchanged_destination;
         std::istringstream broken_in(broken_direct);
-        rejects([&] { reader.readObject(broken_in, unchanged_destination, codecs, {}, failed_direct); });
+        rejects([&] {
+            reader.readObject(broken_in, unchanged_destination, codecs, {}, failed_direct);
+        });
         unchanged(failed_direct);
         check(unchanged_destination.m_native == 9, "failed direct callback changed destination");
         CNativeEnvelope embedded;
@@ -657,18 +703,20 @@ void class_layout_mismatch_callback() {
         });
     std::istringstream accepted_in(changed);
     check(dynamic_cast<CBase&>(*accepting.readTree(accepted_in, codecs, {})).m_native == 73 &&
-              accepts == 1, "accepted mismatch was not scoped to one effective class layout");
-    const auto rejecting = exact.withClassLayoutMismatchHandler(
-        [](const CTextClassLayoutMismatch&, const CContext&) {
+              accepts == 1,
+          "accepted mismatch was not scoped to one effective class layout");
+    const auto rejecting =
+        exact.withClassLayoutMismatchHandler([](const CTextClassLayoutMismatch&, const CContext&) {
             return TextClassLayoutMismatchAction::REJECT;
         });
     std::istringstream rejected_in(changed);
     rejects([&] { (void)rejecting.readTree(rejected_in, codecs, {}); });
-    const auto advisory = accepting.withClassLayoutMismatchPolicy(
-        TextClassLayoutMismatchPolicy::ALLOW_MISMATCH);
+    const auto advisory =
+        accepting.withClassLayoutMismatchPolicy(TextClassLayoutMismatchPolicy::ALLOW_MISMATCH);
     std::istringstream advisory_in(changed);
     check(dynamic_cast<CBase&>(*advisory.readTree(advisory_in, codecs, {})).m_native == 73 &&
-              accepts == 1, "explicit advisory policy did not bypass callback");
+              accepts == 1,
+          "explicit advisory policy did not bypass callback");
     // Repeated uses of a class and an unrelated stale known layout in a forest.
     CBase second;
     second.m_native = 81;
@@ -685,15 +733,17 @@ void class_layout_mismatch_callback() {
     forest_layouts.back().m_properties.front().m_name = "Historical Native";
     forest_layouts.push_back({"Native Envelope", 0, {}});
     forest.replace(forest_position, forest_original.size(), stored.encode(forest_layouts));
-    const auto supplementary = accepting.withClassLayoutPolicy(TextClassLayoutPolicy::SUPPLEMENTARY);
+    const auto supplementary =
+        accepting.withClassLayoutPolicy(TextClassLayoutPolicy::SUPPLEMENTARY);
     std::istringstream forest_in(forest);
     auto loaded = supplementary.readForest(forest_in, codecs, {});
     check(loaded.size() == 2 && dynamic_cast<CBase&>(*loaded[0]).m_native == 73 &&
               dynamic_cast<CBase&>(*loaded[1]).m_native == 81 && accepts == 2,
           "supplementary callback repeated or inspected unused class");
     rejects([&] { (void)CTextRuntimeSchemaEnvelope{}.withClassLayoutMismatchHandler({}); });
-    rejects([&] { (void)exact.withClassLayoutMismatchPolicy(
-        static_cast<TextClassLayoutMismatchPolicy>(99)); });
+    rejects([&] {
+        (void)exact.withClassLayoutMismatchPolicy(static_cast<TextClassLayoutMismatchPolicy>(99));
+    });
     rejects([&] {
         std::istringstream historical_in([&] {
             std::ostringstream out;
@@ -707,15 +757,16 @@ void class_layout_mismatch_callback() {
 void on_demand_schema_envelope() {
     CSchemaRegistry codecs;
     const auto exact = CTextRuntimeSchemaEnvelope::withSelectedSchema();
-    const auto envelope = exact.withClassLayoutPolicy(TextClassLayoutPolicy::SUPPLEMENTARY)
-                              .withRuntimeDeclarationPolicy(TextRuntimeDeclarationPolicy::ON_DEMAND);
+    const auto envelope =
+        exact.withClassLayoutPolicy(TextClassLayoutPolicy::SUPPLEMENTARY)
+            .withRuntimeDeclarationPolicy(TextRuntimeDeclarationPolicy::ON_DEMAND);
     auto source = environment();
-    auto parent_ptr = std::make_unique<CRuntimeDefinedClass>(
-        CName{"DemandParent", "Demand Parent"}, &CBase::staticClassInfo());
+    auto parent_ptr = std::make_unique<CRuntimeDefinedClass>(CName{"DemandParent", "Demand Parent"},
+                                                             &CBase::staticClassInfo());
     parent_ptr->addRuntimeProperty({"score", "Score"}, integer_type<int>(0, 10));
     const auto& parent = source.m_pAssetContext->addClass(std::move(parent_ptr), factory());
-    auto child_ptr = std::make_unique<CRuntimeDefinedClass>(
-        CName{"DemandChild", "Demand Child"}, &parent);
+    auto child_ptr =
+        std::make_unique<CRuntimeDefinedClass>(CName{"DemandChild", "Demand Child"}, &parent);
     child_ptr->addRuntimeProperty({"flag", "Flag"}, boolean_type());
     const auto& child = source.m_pAssetContext->addClass(std::move(child_ptr), factory());
     auto first_ptr = parent.create();
@@ -805,11 +856,11 @@ void on_demand_schema_envelope() {
     std::ostringstream child_out;
     exact.writeTree(child_out, *second_ptr, codecs, source);
     auto conflict = environment();
-    auto conflicting_parent_ptr = std::make_unique<CRuntimeDefinedClass>(
-        CName{"DemandParent", "Demand Parent"}, &base);
+    auto conflicting_parent_ptr =
+        std::make_unique<CRuntimeDefinedClass>(CName{"DemandParent", "Demand Parent"}, &base);
     conflicting_parent_ptr->addRuntimeProperty({"score", "Score"}, integer_type<int>(0, 20));
-    const auto& conflicting_parent = conflict.m_pAssetContext->addClass(
-        std::move(conflicting_parent_ptr), factory());
+    const auto& conflicting_parent =
+        conflict.m_pAssetContext->addClass(std::move(conflicting_parent_ptr), factory());
     std::istringstream conflicting(child_out.str());
     rejects([&] { (void)envelope.readTree(conflicting, codecs, bases, conflict); });
     check(conflict.m_pAssetContext->classes().size() == 1 &&
@@ -824,8 +875,7 @@ void on_demand_schema_envelope() {
     check(translated.m_pAssetContext->classes().empty(), "unavailable schema published classes");
     auto permissive = environment(CompatibilityMode::PERMISSIVE);
     permissive.m_unknownPropertyCandidates = [](const CUnknownPropertySet&,
-                                                 const CUnknownProperty& property,
-                                                 const CFormat&) {
+                                                const CUnknownProperty& property, const CFormat&) {
         if (property.m_name == "Score")
             return memory::Vector<TypePtr>{integer_type<int>()};
         if (property.m_name == "Flag")
@@ -843,9 +893,8 @@ void on_demand_schema_envelope() {
               permissive.m_pAssetContext->classes().empty(),
           "unavailable portable descriptor did not fall back to unknown class recovery");
     const auto fields = recovered_ptr->genericProperties();
-    auto score = std::find_if(fields.begin(), fields.end(), [](const auto& property) {
-        return property.m_key == "Score";
-    });
+    auto score = std::find_if(fields.begin(), fields.end(),
+                              [](const auto& property) { return property.m_key == "Score"; });
     check(score != fields.end() && score->m_pPromoted && score->m_pPromoted->get<int>() == 7,
           "unknown class property inference lost original value");
 }
@@ -858,8 +907,8 @@ void selected_schema_envelope() {
         CName{"SelectedParent", "Selected Parent"}, &CBase::staticClassInfo());
     parent_ptr->addRuntimeProperty({"score", "Score"}, integer_type<int>(0, 10));
     const auto& parent = source.m_pAssetContext->addClass(std::move(parent_ptr), factory());
-    auto child_ptr = std::make_unique<CRuntimeDefinedClass>(
-        CName{"SelectedChild", "Selected Child"}, &parent);
+    auto child_ptr =
+        std::make_unique<CRuntimeDefinedClass>(CName{"SelectedChild", "Selected Child"}, &parent);
     child_ptr->addRuntimeProperty({"flag", "Flag"}, boolean_type());
     const auto& child = source.m_pAssetContext->addClass(std::move(child_ptr), factory());
     auto root_ptr = child.create();
@@ -867,8 +916,8 @@ void selected_schema_envelope() {
     child.property("flag").set(*root_ptr, true);
     std::ostringstream before;
     envelope.writeTree(before, *root_ptr, codecs, source);
-    auto unused_ptr = std::make_unique<CRuntimeDefinedClass>(
-        CName{"Unused", "Unused"}, &CBase::staticClassInfo());
+    auto unused_ptr = std::make_unique<CRuntimeDefinedClass>(CName{"Unused", "Unused"},
+                                                             &CBase::staticClassInfo());
     unused_ptr->addRuntimeProperty({"items", "Items"}, sequence_type(integer_type<int>()));
     const auto& unused = source.m_pAssetContext->addClass(std::move(unused_ptr), factory());
     std::ostringstream after;
@@ -898,31 +947,35 @@ void selected_schema_envelope() {
     rejects([&] { envelope.writeTree(rejected, *unsupported_ptr, codecs, source); });
     check(rejected.str().empty(), "unsupported selected declaration partially published");
     const auto optional = CTextRuntimeSchemaEnvelope::withOptionalSchemaSections();
-    const auto declarations_only = optional.withMetadataEmission(TextSchemaEmission::DECLARATIONS_ONLY)
-                                           .withClassLayoutPolicy(TextClassLayoutPolicy::SUPPLEMENTARY);
+    const auto declarations_only =
+        optional.withMetadataEmission(TextSchemaEmission::DECLARATIONS_ONLY)
+            .withClassLayoutPolicy(TextClassLayoutPolicy::SUPPLEMENTARY);
     std::ostringstream declarations_out;
     declarations_only.writeTree(declarations_out, *root_ptr, codecs, source);
     std::istringstream declarations_inspect(declarations_out.str());
     const auto metadata = declarations_only.inspectTreeMetadata(declarations_inspect);
     check(metadata.m_runtimeDeclarations && metadata.m_runtimeDeclarations->m_classes.size() == 2 &&
-              !metadata.m_classLayouts, "declaration-only emission lost selected ancestry");
+              !metadata.m_classLayouts,
+          "declaration-only emission lost selected ancestry");
     auto declarations_target = environment();
     std::istringstream declarations_input(declarations_out.str());
-    auto declarations_restored_ptr = declarations_only.readTree(declarations_input, codecs, bases,
-                                                                 declarations_target);
-    check(declarations_restored_ptr->classInfo().property("score").get<int>(*declarations_restored_ptr) == 7,
+    auto declarations_restored_ptr =
+        declarations_only.readTree(declarations_input, codecs, bases, declarations_target);
+    check(declarations_restored_ptr->classInfo().property("score").get<int>(
+              *declarations_restored_ptr) == 7,
           "declaration-only emission failed reconstruction");
     // The selected runtime type has no portable declaration codec, but the
     // application can supply the authoritative definition independently.
     for (auto emission : {TextSchemaEmission::LAYOUTS_ONLY, TextSchemaEmission::NONE}) {
-        const auto writer = optional.withMetadataEmission(emission)
-                                    .withClassLayoutPolicy(TextClassLayoutPolicy::SUPPLEMENTARY);
+        const auto writer = optional.withMetadataEmission(emission).withClassLayoutPolicy(
+            TextClassLayoutPolicy::SUPPLEMENTARY);
         std::ostringstream known_out;
         writer.writeTree(known_out, *unsupported_ptr, codecs, source);
         std::istringstream known_inspect(known_out.str());
         const auto known_metadata = writer.inspectTreeMetadata(known_inspect);
         check(!known_metadata.m_runtimeDeclarations &&
-                  known_metadata.m_classLayouts.has_value() == (emission == TextSchemaEmission::LAYOUTS_ONLY),
+                  known_metadata.m_classLayouts.has_value() ==
+                      (emission == TextSchemaEmission::LAYOUTS_ONLY),
               "explicit omission required unsupported portable codec");
         std::istringstream known_input(known_out.str());
         auto known_ptr = writer.readTree(known_input, codecs, bases, source);
@@ -1194,9 +1247,10 @@ LO6RS_PROPERTY_NAMED(m_bEnabled, "enabled", "Enabled", boolean_type(true));
 LO6RS_PROPERTY_NAMED(m_label, "label", "Label", value_type(std::string("default\nlabel")));
 LO6RS_PROPERTY_NAMED(m_nullable, "nullable", "Nullable", cstring_type(24));
 LO6RS_PROPERTY_NAMED(m_required, "required", "Required", cstring_type(12, false));
-LO6RS_PROPERTY_NAMED(m_flags, "flags", "Flags",
-                     bitfield_type<std::uint8_t>({{{"visible", "Visible"}, 0, 1, boolean_type(true)},
-                                                 {{"locked", "Locked"}, 1, 1, boolean_type()}}));
+LO6RS_PROPERTY_NAMED(
+    m_flags, "flags", "Flags",
+    bitfield_type<std::uint8_t>({{{"visible", "Visible"}, 0, 1, boolean_type(true)},
+                                 {{"locked", "Locked"}, 1, 1, boolean_type()}}));
 LO6RS_PROPERTY_NAMED(m_bCustom, "custom", "Custom", make_type<CCustomBooleanType>());
 LO6RS_END_CLASS()
 
@@ -1225,7 +1279,7 @@ void scalar_layout_envelope() {
           "missing nonnull C string limit/default");
     const auto& members = fields.at(4).m_type.m_children;
     check(members.at(0).m_settings ==
-              memory::Vector<std::string>{"visible", "0", "1", "text-name", "Visible"} &&
+                  memory::Vector<std::string>{"visible", "0", "1", "text-name", "Visible"} &&
               members.at(1).m_settings.back() == "Locked" &&
               members.at(0).m_children.at(0).m_settings ==
                   memory::Vector<std::string>{"default", "true"} &&
@@ -1277,7 +1331,8 @@ void scalar_layout_envelope() {
     std::istringstream old_inspect(old_out.str());
     (void)legacy.readSchema(old_inspect);
     const auto old_fields = legacy.readClassLayouts(old_inspect).at(1).m_properties;
-    check(old_fields.at(0).m_type.m_settings.empty() && old_fields.at(1).m_type.m_settings.empty() &&
+    check(old_fields.at(0).m_type.m_settings.empty() &&
+              old_fields.at(1).m_type.m_settings.empty() &&
               old_fields.at(2).m_type.m_settings == memory::Vector<std::string>{"nullable"} &&
               old_fields.at(4).m_type.m_children.at(0).m_settings.size() == 3,
           "revision 4 evidence changed");

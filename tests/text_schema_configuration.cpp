@@ -36,7 +36,8 @@ std::string graph_bytes(const CTextRuntimeSchemaEnvelope& envelope, const CObjec
 }
 void revisions() {
     const CTextRuntimeSchemaEnvelope direct[] = {
-        {}, CTextRuntimeSchemaEnvelope::mergeFriendly(),
+        {},
+        CTextRuntimeSchemaEnvelope::mergeFriendly(),
         CTextRuntimeSchemaEnvelope::withClassLayouts(),
         CTextRuntimeSchemaEnvelope::withExtendedClassLayouts(),
         CTextRuntimeSchemaEnvelope::withScalarAndBitfieldLayouts(),
@@ -82,8 +83,8 @@ void policy_and_callback() {
     CFixture root;
     root.m_pNext = &root;
     const auto historical = [] {
-        return CCompatibilityProfile{CName{"old", "Old"},
-                                     {{"number", "Old Number"}, {"next", "Next"}}, {}};
+        return CCompatibilityProfile{
+            CName{"old", "Old"}, {{"number", "Old Number"}, {"next", "Next"}}, {}};
     };
     CContext writer;
     writer.m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
@@ -92,7 +93,7 @@ void policy_and_callback() {
     const auto fresh = [] {
         CContext context;
         context.m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::STRICT,
-                                                                   CompatibilityMode::TRANSLATED);
+                                                                     CompatibilityMode::TRANSLATED);
         return context;
     };
     for (const auto* bootstrap_ptr :
@@ -109,8 +110,8 @@ void policy_and_callback() {
         std::istringstream without_handler(bytes);
         rejects([&] { (void)restored.prepare().readGraph(without_handler, codecs, {}, target); });
         unsigned calls = 0;
-        const auto prepared = restored.prepare(
-            [&](const CTextClassLayoutMismatch& event, const CContext& active) {
+        const auto prepared =
+            restored.prepare([&](const CTextClassLayoutMismatch& event, const CContext& active) {
                 check(&event.m_class == &cls, "wrong mismatch event from reflected plan");
                 ++calls;
                 active.transitionCompatibility(CompatibilityMode::TRANSLATED);
@@ -152,9 +153,11 @@ void invalid_declarations() {
     declaration.m_mismatchPolicy = TextClassLayoutMismatchPolicy::ALLOW_MISMATCH;
     rejects([&] { (void)declaration.prepare(); });
     declaration.m_mismatchPolicy = TextClassLayoutMismatchPolicy::REQUIRE_MATCH;
-    rejects([&] { (void)declaration.prepare([](const CTextClassLayoutMismatch&, const CContext&) {
-        return TextClassLayoutMismatchAction::ACCEPT;
-    }); });
+    rejects([&] {
+        (void)declaration.prepare([](const CTextClassLayoutMismatch&, const CContext&) {
+            return TextClassLayoutMismatchAction::ACCEPT;
+        });
+    });
     declaration.m_declarationPolicy = TextRuntimeDeclarationPolicy::ON_DEMAND;
     (void)declaration.prepare(); // Revisions without layout evidence support on-demand.
     declaration.m_revision = 6;

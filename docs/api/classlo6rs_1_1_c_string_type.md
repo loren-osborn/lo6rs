@@ -25,6 +25,18 @@ lo6rs::CStringType::CStringType(std::size_t max_bytes, bool nullable_bool)
 
 Source: [`include/lo6rs/cstring.hpp:47`](../../include/lo6rs/cstring.hpp#L47)
 
+<a name="classlo6rs_1_1_c_string_type_1a28777d7bc02563e7601fcccb2ec73b8f"></a>
+
+### maxBytes
+
+```cpp
+std::size_t lo6rs::CStringType::maxBytes() const noexcept
+```
+
+Source: [`include/lo6rs/cstring.hpp:50`](../../include/lo6rs/cstring.hpp#L50)
+
+Maximum permitted content bytes, excluding the terminating NUL.
+
 <a name="classlo6rs_1_1_c_string_type_1a3d995d035b3c8157e068d5807456b0f9"></a>
 
 ### capNullable
@@ -33,7 +45,7 @@ Source: [`include/lo6rs/cstring.hpp:47`](../../include/lo6rs/cstring.hpp#L47)
 bool lo6rs::CStringType::capNullable() const noexcept
 ```
 
-Source: [`include/lo6rs/cstring.hpp:49`](../../include/lo6rs/cstring.hpp#L49)
+Source: [`include/lo6rs/cstring.hpp:53`](../../include/lo6rs/cstring.hpp#L53)
 
 <a name="classlo6rs_1_1_c_string_type_1a6f565af32314edab95134047cb3454ee"></a>
 
@@ -43,7 +55,7 @@ Source: [`include/lo6rs/cstring.hpp:49`](../../include/lo6rs/cstring.hpp#L49)
 bool lo6rs::CStringType::equals(const CType &other) const noexcept override
 ```
 
-Source: [`include/lo6rs/cstring.hpp:52`](../../include/lo6rs/cstring.hpp#L52)
+Source: [`include/lo6rs/cstring.hpp:56`](../../include/lo6rs/cstring.hpp#L56)
 
 <a name="classlo6rs_1_1_c_string_type_1a42a50c22faa365c99160ee3dd8d487f3"></a>
 
@@ -53,7 +65,7 @@ Source: [`include/lo6rs/cstring.hpp:52`](../../include/lo6rs/cstring.hpp#L52)
 memory::any lo6rs::CStringType::defaultValue() const override
 ```
 
-Source: [`include/lo6rs/cstring.hpp:56`](../../include/lo6rs/cstring.hpp#L56)
+Source: [`include/lo6rs/cstring.hpp:60`](../../include/lo6rs/cstring.hpp#L60)
 
 <a name="classlo6rs_1_1_c_string_type_1a6b478f50e8d8fa454091bd62a73ad0cd"></a>
 
@@ -63,7 +75,7 @@ Source: [`include/lo6rs/cstring.hpp:56`](../../include/lo6rs/cstring.hpp#L56)
 void lo6rs::CStringType::validate(const void *p_ptr) const override
 ```
 
-Source: [`include/lo6rs/cstring.hpp:59`](../../include/lo6rs/cstring.hpp#L59)
+Source: [`include/lo6rs/cstring.hpp:63`](../../include/lo6rs/cstring.hpp#L63)
 
 <a name="classlo6rs_1_1_c_string_type_1a58bb7b6d323a5d25847b7a1ee05f0443"></a>
 
@@ -73,7 +85,7 @@ Source: [`include/lo6rs/cstring.hpp:59`](../../include/lo6rs/cstring.hpp#L59)
 void lo6rs::CStringType::restoreValue(void *p_ptr, const memory::any &a) const override
 ```
 
-Source: [`include/lo6rs/cstring.hpp:66`](../../include/lo6rs/cstring.hpp#L66)
+Source: [`include/lo6rs/cstring.hpp:70`](../../include/lo6rs/cstring.hpp#L70)
 
 <a name="classlo6rs_1_1_c_string_type_1a11083a389a55d8ef20312d40b8b1c16c"></a>
 
@@ -83,4 +95,4 @@ Source: [`include/lo6rs/cstring.hpp:66`](../../include/lo6rs/cstring.hpp#L66)
 void lo6rs::CStringType::read(std::istream &s, void *p_ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
 ```
 
-Source: [`include/lo6rs/cstring.hpp:70`](../../include/lo6rs/cstring.hpp#L70)
+Source: [`include/lo6rs/cstring.hpp:74`](../../include/lo6rs/cstring.hpp#L74)

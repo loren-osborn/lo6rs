@@ -32,7 +32,8 @@ template <class T> const CClassInfo& descriptor_class() {
 /** Native object base. Copy construction establishes a distinct identity;
  * assignment preserves the destination identity and shared ownership block.
  */
-class CObject : public std::enable_shared_from_this<CObject>, public memory::CAllocated,
+class CObject : public std::enable_shared_from_this<CObject>,
+                public memory::CAllocated,
                 public CEventListener {
     friend class CObjectView;
     friend class CClassInfo;

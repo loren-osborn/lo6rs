@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical_profiles.hpp:127`](../../include/lo6rs/physical_profiles.hpp#L127)
+Source: [`include/lo6rs/physical_profiles.hpp:129`](../../include/lo6rs/physical_profiles.hpp#L129)
 
 Physical byte extent framed by a named length codec.
 
@@ -24,7 +24,7 @@ Physical byte extent framed by a named length codec.
 std::string lo6rs::serialization::CPhysicalLengthFieldDefinition::m_length
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:128`](../../include/lo6rs/physical_profiles.hpp#L128)
+Source: [`include/lo6rs/physical_profiles.hpp:130`](../../include/lo6rs/physical_profiles.hpp#L130)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_length_field_definition_1a4c1c6505c79f58c8512e6b6232dcf33a"></a>
 
@@ -34,4 +34,4 @@ Source: [`include/lo6rs/physical_profiles.hpp:128`](../../include/lo6rs/physical
 lo6rs::serialization::CPhysicalLengthFieldDefinition::LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalLengthFieldDefinition, CPhysicalComponentDefinition)
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:129`](../../include/lo6rs/physical_profiles.hpp#L129)
+Source: [`include/lo6rs/physical_profiles.hpp:131`](../../include/lo6rs/physical_profiles.hpp#L131)

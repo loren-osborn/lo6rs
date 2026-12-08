@@ -29,6 +29,7 @@ Source: [`include/lo6rs/detail/bounded_stream.hpp:9`](../../include/lo6rs/detail
 - Class: [`lo6rs::serialization::detail::CObjectWriteTraversal`](classlo6rs_1_1serialization_1_1detail_1_1_c_object_write_traversal.md)
 - Class: [`lo6rs::serialization::detail::CSequenceReader`](classlo6rs_1_1serialization_1_1detail_1_1_c_sequence_reader.md)
 - Class: [`lo6rs::serialization::detail::CTextClassLayouts`](classlo6rs_1_1serialization_1_1detail_1_1_c_text_class_layouts.md)
+- Class: [`lo6rs::serialization::detail::CTextRuntimeDeclarations`](classlo6rs_1_1serialization_1_1detail_1_1_c_text_runtime_declarations.md)
 - Class: [`lo6rs::serialization::detail::CTranslationSources`](classlo6rs_1_1serialization_1_1detail_1_1_c_translation_sources.md)
 - Class: [`lo6rs::serialization::detail::CTreeCaptureInput`](classlo6rs_1_1serialization_1_1detail_1_1_c_tree_capture_input.md)
 - Class: [`lo6rs::serialization::detail::CTreeDiscovery`](classlo6rs_1_1serialization_1_1detail_1_1_c_tree_discovery.md)
@@ -75,6 +76,31 @@ Source: [`include/lo6rs/detail/object_traversal.hpp:14`](../../include/lo6rs/det
 <a name="namespacelo6rs_1_1serialization_1_1detail_1a445432d1824c1301f026987d99ff093da3745460f7a586fa6e547f03c6b6d087c"></a>
 
 **`ALLOW_REPEAT`**
+
+
+<a name="namespacelo6rs_1_1serialization_1_1detail_1a8dbe57d1a6cb64ada046db21de914804"></a>
+
+### TextLayoutEvidence
+
+```cpp
+enum class TextLayoutEvidence { SHAPE, EXTENDED, SCALAR_AND_BITFIELD }
+```
+
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:41`](../../include/lo6rs/detail/text_class_layouts.hpp#L41)
+
+<a name="namespacelo6rs_1_1serialization_1_1detail_1a8dbe57d1a6cb64ada046db21de914804af40198f2618110dbc228407da554fda9"></a>
+
+**`SHAPE`**
+
+
+<a name="namespacelo6rs_1_1serialization_1_1detail_1a8dbe57d1a6cb64ada046db21de914804a137134e62b2c971eba88c77734c14658"></a>
+
+**`EXTENDED`**
+
+
+<a name="namespacelo6rs_1_1serialization_1_1detail_1a8dbe57d1a6cb64ada046db21de914804a4ebf8d32fbc18cb67813f359a2ed6a06"></a>
+
+**`SCALAR_AND_BITFIELD`**
 
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1a274ea0c2d13f6cb8b9400be96b6e7a5f"></a>
@@ -388,17 +414,38 @@ template <class T>
 bool lo6rs::serialization::detail::append_text_numeric_bounds(const CType &type, CBinaryTypeLayout &shape)
 ```
 
-Source: [`include/lo6rs/detail/text_class_layouts.hpp:16`](../../include/lo6rs/detail/text_class_layouts.hpp#L16)
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:45`](../../include/lo6rs/detail/text_class_layouts.hpp#L45)
 
-<a name="namespacelo6rs_1_1serialization_1_1detail_1a2058a8b03d2b9f263b46642da74f8740"></a>
+<a name="namespacelo6rs_1_1serialization_1_1detail_1a912b3169e45d8ab7a4dc00c59b62a606"></a>
+
+### append\_text\_scalar\_default
+
+```cpp
+template <class T>
+bool lo6rs::serialization::detail::append_text_scalar_default(const CType &type, CBinaryTypeLayout &shape)
+```
+
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:72`](../../include/lo6rs/detail/text_class_layouts.hpp#L72)
+
+<a name="namespacelo6rs_1_1serialization_1_1detail_1aaf61a8cb583cfa6a5f9a5054ebec2e60"></a>
+
+### append\_text\_scalar\_metadata
+
+```cpp
+void lo6rs::serialization::detail::append_text_scalar_metadata(const CType &type, CBinaryTypeLayout &shape)
+```
+
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:84`](../../include/lo6rs/detail/text_class_layouts.hpp#L84)
+
+<a name="namespacelo6rs_1_1serialization_1_1detail_1a5b0f532e75f3dd87d631e9966e8274aa"></a>
 
 ### extend\_text\_type\_shape
 
 ```cpp
-void lo6rs::serialization::detail::extend_text_type_shape(const CType &type, CBinaryTypeLayout &shape)
+void lo6rs::serialization::detail::extend_text_type_shape(const CType &type, CBinaryTypeLayout &shape, TextLayoutEvidence evidence)
 ```
 
-Source: [`include/lo6rs/detail/text_class_layouts.hpp:41`](../../include/lo6rs/detail/text_class_layouts.hpp#L41)
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:108`](../../include/lo6rs/detail/text_class_layouts.hpp#L108)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1a143e30b5d08241bb1d0e1032c89e5f01"></a>
 

@@ -49,7 +49,7 @@ Source: [`include/lo6rs/schema_definitions.hpp:13`](../../include/lo6rs/schema_d
 CSchemaDocument lo6rs::schema::capture_runtime_schema(const serialization::CAssetContext &context, const CSchemaRegistry &codecs)
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:319`](../../include/lo6rs/schema_definitions.hpp#L319)
+Source: [`include/lo6rs/schema_definitions.hpp:375`](../../include/lo6rs/schema_definitions.hpp#L375)
 
 Capture authoritative context-owned class declarations only.
 
@@ -63,7 +63,7 @@ Compatibility profiles, discovered overrides, catalogs and executable bindings a
 void lo6rs::schema::install_runtime_schema(const CSchemaDocument &document, const serialization::CContext &options, const CSchemaRegistry &codecs, std::span< const CSchemaNativeBase > bases)
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:371`](../../include/lo6rs/schema_definitions.hpp#L371)
+Source: [`include/lo6rs/schema_definitions.hpp:519`](../../include/lo6rs/schema_definitions.hpp#L519)
 
 Install an entire topologically ordered schema in a class-only savepoint.
 
