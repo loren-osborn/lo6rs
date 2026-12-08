@@ -1,5 +1,5 @@
 /** @file
- * @brief Versioned Text tree envelope with an explicit portable runtime schema.
+ * @brief Versioned Text tree and graph envelope with an explicit portable runtime schema.
  */
 #pragma once
 #include <lo6rs/configured_stream.hpp>
@@ -10,7 +10,7 @@
 #include <iterator>
 
 namespace lo6rs::serialization {
-/** A fixed Text bootstrap envelope for a tree and its runtime declarations.
+/** A fixed Text bootstrap envelope for a tree or graph and its runtime declarations.
  * Native classes, schema type codecs, and authorized native bases still come
  * from the host. The envelope does not automatically install native classes,
  * change the selected physical plan, or claim to describe every native type.
@@ -23,12 +23,16 @@ class CTextRuntimeSchemaEnvelope {
 
     explicit CTextRuntimeSchemaEnvelope(bool b_indented) : m_bIndented(b_indented) {}
 
-    std::string_view magic() const noexcept {
+    enum class Mode { TREE, GRAPH };
+
+    std::string_view magic(Mode mode) const noexcept {
+        if (mode == Mode::GRAPH)
+            return m_bIndented ? "LO6T-RUNTIME-GRAPH-2\n" : "LO6T-RUNTIME-GRAPH-1\n";
         return m_bIndented ? "LO6T-RUNTIME-2\n" : "LO6T-RUNTIME-1\n";
     }
 
-    void header(std::istream& in) const {
-        for (char expected : magic())
+    void header(std::istream& in, Mode mode) const {
+        for (char expected : magic(mode))
             if (detail::get(in) != expected)
                 throw CError("invalid Text runtime schema envelope header");
     }
@@ -62,17 +66,9 @@ class CTextRuntimeSchemaEnvelope {
         return declaration;
     }
 
-public:
-    /// Preserve the original counted framing by default.
-    CTextRuntimeSchemaEnvelope() = default;
-    /// Explicitly select revision 2 with editable, indented schema and tree sections.
-    static CTextRuntimeSchemaEnvelope mergeFriendly() {
-        return CTextRuntimeSchemaEnvelope(true);
-    }
-    /// Stage a complete tree and the source environment's portable runtime declarations.
-    /// A source without an asset environment supplies an empty runtime schema.
-    void writeTree(std::ostream& out, const CObject& root, const schema::CSchemaRegistry& codecs,
-                   const CContext& options = {}) const {
+    template <class Write>
+    void writeDocument(std::ostream& out, const schema::CSchemaRegistry& codecs,
+                       const CContext& options, Mode mode, Write write) const {
         if (!out)
             throw CError("invalid Text runtime schema output");
         const auto child = options.nestedDocumentInheritingKnowledge();
@@ -84,29 +80,88 @@ public:
                                 : schema::CSchemaDocument{};
         const auto declaration = default_stream_text().encodeObject(
             declarations, options.nestedDocumentIsolated());
-        auto tree = stream_detail::stage_payload(options, [&](std::ostream& payload) {
-            default_stream_text().writeTree(payload, root, child);
+        auto body = stream_detail::stage_payload(options, [&](std::ostream& payload) {
+            write(payload, child);
         });
         auto document = stream_detail::stage_payload(options, [&](std::ostream& staged) {
-            detail::literal(staged, magic());
+            detail::literal(staged, magic(mode));
             writePart(staged, options, declaration);
             if (!m_bIndented)
                 detail::put(staged, '\n');
-            writePart(staged, options, tree);
+            writePart(staged, options, body);
         });
         detail::literal(out, document);
     }
-    /// Inspect and consume only the header and runtime schema, without installing it.
-    schema::CSchemaDocument readSchema(std::istream& in, const CContext& c = {}) const {
+    schema::CSchemaDocument inspect(std::istream& in, const CContext& c, Mode mode) const {
         if (!in)
             throw CError("invalid Text runtime schema input");
         detail::CLimitedInput limited(in.rdbuf(), c.m_maxGraphBytes);
         std::istream bounded(&limited);
-        header(bounded);
+        header(bounded, mode);
         auto result = schemaPart(bounded, c);
         if (!m_bIndented && detail::get(bounded) != '\n')
             throw CError("invalid Text runtime schema separator");
         return result;
+    }
+    template <class Read>
+    auto readDocument(std::istream& in, const schema::CSchemaRegistry& codecs,
+                      std::span<const schema::CSchemaNativeBase> bases,
+                      const CContext& options, Mode mode, Read read) const {
+        if (!in)
+            throw CError("invalid Text runtime schema input");
+        return read_asset_document(in, options, [&](std::istream& bounded, const CContext& active) {
+            auto declaration = inspect(bounded, active, mode);
+            auto bytes = readPart(bounded, active);
+            if (!declaration.m_classes.empty())
+                schema::install_runtime_schema(declaration, active, codecs, bases);
+            std::istringstream payload(bytes);
+            auto result = read(payload, active.nestedDocumentInheritingKnowledge());
+            // The native Text document finishes with whitespace; reject any other
+            // trailing content within the frame, not the following envelope.
+            while (detail::merge_space(payload.rdbuf()->sgetc()))
+                payload.rdbuf()->sbumpc();
+            if (!payload || payload.rdbuf()->sgetc() != EOF)
+                throw CError("Text runtime schema payload extent mismatch");
+            return result;
+        });
+    }
+
+public:
+    /// Preserve the original counted framing by default.
+    CTextRuntimeSchemaEnvelope() = default;
+    /// Explicitly select revision 2 with editable, indented schema and payload sections.
+    static CTextRuntimeSchemaEnvelope mergeFriendly() {
+        return CTextRuntimeSchemaEnvelope(true);
+    }
+    /// Stage a complete tree and the source environment's portable runtime declarations.
+    /// A source without an asset environment supplies an empty runtime schema.
+    void writeTree(std::ostream& out, const CObject& root, const schema::CSchemaRegistry& codecs,
+                   const CContext& options = {}) const {
+        writeDocument(out, codecs, options, Mode::TREE, [&](std::ostream& payload, const CContext& child) {
+            default_stream_text().writeTree(payload, root, child);
+        });
+    }
+    /// Stage a graph with fresh identities and portable runtime declarations.
+    void writeGraph(std::ostream& out, const CObject& root, const schema::CSchemaRegistry& codecs,
+                    const CContext& options = {}) const {
+        writeDocument(out, codecs, options, Mode::GRAPH, [&](std::ostream& payload, const CContext& child) {
+            default_stream_text().writeGraph(payload, root, child);
+        });
+    }
+    /// Re-export a reconstructed graph with its retained identities.
+    void writeGraph(std::ostream& out, const CObjectGraph& graph, const schema::CSchemaRegistry& codecs,
+                    const CContext& options = {}) const {
+        writeDocument(out, codecs, options, Mode::GRAPH, [&](std::ostream& payload, const CContext& child) {
+            default_stream_text().writeGraph(payload, graph, child);
+        });
+    }
+    /// Inspect and consume only the tree header and runtime schema, without installing it.
+    schema::CSchemaDocument readSchema(std::istream& in, const CContext& c = {}) const {
+        return inspect(in, c, Mode::TREE);
+    }
+    /// Inspect and consume only the graph header and runtime schema, without installing it.
+    schema::CSchemaDocument readGraphSchema(std::istream& in, const CContext& c = {}) const {
+        return inspect(in, c, Mode::GRAPH);
     }
     /** Read one tree and install any supplied runtime classes in the enclosing
      * asset transaction. A nonempty schema requires host-authorized mutable
@@ -115,24 +170,20 @@ public:
     std::shared_ptr<CObject> readTree(std::istream& in, const schema::CSchemaRegistry& codecs,
                                      std::span<const schema::CSchemaNativeBase> bases,
                                      const CContext& options = {}) const {
-        if (!in)
-            throw CError("invalid Text runtime schema input");
-        return read_asset_document(in, options, [&](std::istream& bounded, const CContext& active) {
-            auto declaration = readSchema(bounded, active);
-            auto bytes = readPart(bounded, active);
-            if (!declaration.m_classes.empty())
-                schema::install_runtime_schema(declaration, active, codecs, bases);
-            std::istringstream payload(bytes);
-            auto result = default_stream_text().readTree(
-                payload, active.nestedDocumentInheritingKnowledge());
-            // The native Text tree finishes with whitespace; reject any other
-            // trailing content within the frame, not the following envelope.
-            while (detail::merge_space(payload.rdbuf()->sgetc()))
-                payload.rdbuf()->sbumpc();
-            if (!payload || payload.rdbuf()->sgetc() != EOF)
-                throw CError("Text runtime schema tree extent mismatch");
-            return result;
-        });
+        return readDocument(in, codecs, bases, options, Mode::TREE,
+                            [](std::istream& payload, const CContext& child) {
+                                return default_stream_text().readTree(payload, child);
+                            });
+    }
+    /// Read one graph with the same transactional installation contract as readTree().
+    /// The graph mode and envelope revision must be selected before reading.
+    CObjectGraph readGraph(std::istream& in, const schema::CSchemaRegistry& codecs,
+                           std::span<const schema::CSchemaNativeBase> bases,
+                           const CContext& options = {}) const {
+        return readDocument(in, codecs, bases, options, Mode::GRAPH,
+                            [](std::istream& payload, const CContext& child) {
+                                return default_stream_text().readGraph(payload, child);
+                            });
     }
 };
 } // namespace lo6rs::serialization

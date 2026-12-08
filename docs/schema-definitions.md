@@ -257,3 +257,19 @@ exact scalar types, and explicitly approved compound descriptors in both the
 native Text and dictionary Binary serializers.
 
 The next principal development milestone is [configurable serialization](stream-formats.md#next-configurable-serialization-milestone).
+
+The `CTextRuntimeSchemaEnvelope` prototype supports both trees and graphs.
+Use `writeGraph()`/`readGraph()` for shared references or cycles, selecting
+counted or merge-friendly framing before I/O. `readGraphSchema()` inspects
+only the portable runtime declarations without installation. For example:
+
+```cpp
+const auto envelope = CTextRuntimeSchemaEnvelope::mergeFriendly();
+envelope.writeGraph(output, root, codecs, source_options);
+auto graph = envelope.readGraph(input, codecs, bases, target_options);
+```
+
+Retain the graph owner while using its nodes. The runtime declarations and
+graph reconstruction share the same asset transaction. The target must
+explicitly authorize the native bases and contextual runtime definitions;
+this envelope does not install native class descriptions or change policies.

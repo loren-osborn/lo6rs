@@ -1907,6 +1907,18 @@ asset environment, and check rollback after malformed or truncated edits.
 This is still a portable-runtime-schema tree prototype, not a full native
 schema description, graph grammar or final default.
 
+Both revisions also provide explicit graph operations (`writeGraph`,
+`readGraph`, `readGraphSchema`) with distinct `LO6T-RUNTIME-GRAPH-1\n`
+and `LO6T-RUNTIME-GRAPH-2\n` headers and the same two-section framing.
+The payload is the ordinary inline Text graph, preserving shared identities
+and cycles. The `CObjectGraph` writer overload retains existing graph identities.
+A graph reader rejects a tree envelope and vice versa; neither interprets a
+header as permission to switch plans. Graph schema inspection stops before the
+payload; runtime declarations are installed within the same asset transaction
+as reconstruction and exact payload validation. The graph must be returned as
+an owning `CObjectGraph`. Native classes and their layouts still come from
+host knowledge in these two revisions.
+
 ### Initial negotiated Wire dictionary decision tree
 
 `lo6rs/stream/wire_dictionary.hpp` defines a typed, single-exchange protocol

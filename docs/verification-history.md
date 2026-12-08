@@ -3582,3 +3582,17 @@ GCC/sanitizer Text-schema integration, optional SDK qualification or real
 historical fixtures were run. No existing default format was intentionally
 changed. The bit components do not yet bind native reflected properties;
 Text revision 2 is an explicit portable runtime-schema tree prototype.
+
+
+## Runtime-schema Text graphs (2026-12-07)
+
+Starting at `00e0930`, the new graph APIs were first tested by a failing
+strict Clang compilation (missing graph methods). Strict Clang 17 Debug CMake
+build, including both schema header probes, passed the schema definitions
+and graph CTest suites (0.06 seconds total). Tests reconstruct a cyclic
+runtime-defined object using both envelope revisions, inspect declarations,
+re-export retained identities byte-for-byte, reject cross-mode reads,
+truncation and malformed payloads, and verify context rollback. A standalone
+link attempt without the application allocator/metadata providers failed;
+the normal CMake provider linkage passed. No external qualification, fresh
+Doxygen, pinned formatting, full suite or other compiler run claimed.

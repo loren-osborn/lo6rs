@@ -23,10 +23,12 @@ template <class F> void rejects(F action) {
 }
 struct CBase : CObject {
     int m_native = 9;
+    CBase* m_pNext = nullptr;
     LO6RS_DECLARE_CLASS(CBase, CObject);
 };
 LO6RS_BEGIN_CLASS(CBase, "Schema Base")
 LO6RS_PROPERTY_NAMED(m_native, "native", "Native", integer_type<int>());
+LO6RS_PROPERTY_NAMED(m_pNext, "next", "Next", object_pointer_type<CBase>());
 LO6RS_END_CLASS()
 RuntimeClassFactory factory() {
     return [](const CClassInfo& cls) { return std::make_unique<CRuntimeDefined<CBase>>(cls); };
@@ -258,6 +260,44 @@ void schema_round_trip() {
     std::ostringstream tiny_edit;
     rejects([&] { editable.writeTree(tiny_edit, *original_ptr, codecs, tiny); });
     check(tiny_edit.str().empty(), "failed editable envelope published bytes");
+    // A graph mode preserves cycles and must be explicitly selected.
+    auto graph_source_ptr = child.create();
+    auto& graph_source = dynamic_cast<CBase&>(*graph_source_ptr);
+    graph_source.m_pNext = &graph_source;
+    child.property("scale").set(graph_source, 2.5);
+    for (const auto& graph_envelope : {envelope, editable}) {
+        std::ostringstream graph_out;
+        graph_envelope.writeGraph(graph_out, graph_source, codecs, source);
+        auto graph_bytes = graph_out.str();
+        std::istringstream graph_inspect(graph_bytes);
+        check(binary.encodeObject(graph_envelope.readGraphSchema(graph_inspect)) == bytes,
+              "graph schema inspection lost declarations");
+        auto graph_target = environment();
+        std::istringstream graph_input(graph_bytes + "following");
+        auto graph = graph_envelope.readGraph(graph_input, codecs, bases, graph_target);
+        auto& graph_root = dynamic_cast<CBase&>(graph.root());
+        check(graph.size() == 1 && graph_root.m_pNext == &graph_root &&
+                  graph_root.classInfo().property("scale").get<double>(graph_root) == 2.5 &&
+                  graph_input.peek() == 'f', "Text runtime graph lost cycle or extent");
+        std::ostringstream graph_reexport;
+        graph_envelope.writeGraph(graph_reexport, graph, codecs, graph_target);
+        check(graph_reexport.str() == graph_bytes, "Text runtime graph re-export changed bytes");
+        auto graph_failed = environment();
+        std::istringstream tree_mode(graph_bytes);
+        rejects([&] { (void)graph_envelope.readTree(tree_mode, codecs, bases, graph_failed); });
+        std::istringstream truncated_graph(graph_bytes.substr(0, graph_bytes.size() - 1));
+        rejects([&] { (void)graph_envelope.readGraph(truncated_graph, codecs, bases, graph_failed); });
+        auto invalid_graph = graph_bytes;
+        const auto graph_brace = invalid_graph.rfind('}');
+        check(graph_brace != std::string::npos, "missing graph payload body");
+        invalid_graph[graph_brace] = ']';
+        std::istringstream invalid_graph_input(invalid_graph);
+        rejects([&] { (void)graph_envelope.readGraph(invalid_graph_input, codecs, bases, graph_failed); });
+        check(graph_failed.m_pAssetContext->classes().empty(), "failed graph leaked schema");
+    }
+    std::istringstream graph_wrong_mode(editable_bytes);
+    rejects([&] { (void)editable.readGraph(graph_wrong_mode, codecs, bases, failed_target); });
+    check(failed_target.m_pAssetContext->classes().empty(), "wrong graph mode leaked schema");
     // Failure after the first valid class must not publish any class in the batch.
     auto malformed = loaded;
     malformed.m_classes.at(1).m_properties.at(0).m_type.m_kind = "unknown.codec";
