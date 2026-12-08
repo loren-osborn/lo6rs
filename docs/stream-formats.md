@@ -1639,3 +1639,73 @@ the reader's native type implementations. Existing native reconciliation remains
 necessary before constructing objects.
 The reflected `schema.digest.dynamic` binding selects this independent digest
 component, subject to the same indexed-class and revision requirements.
+
+### Verified resource index references
+
+`indexed_resource_mapping_section(section_name, catalog_name, digest, provider)`
+selects an external ordered mapping for one catalog in an agreed sectioned
+Binary revision greater than 3. The catalog scope is the native list's
+programmatic name. The supplied identity strings must use the native codec's
+selected name domain (canonical human spelling for retaining resources by
+default, legacy programmatic spelling in the explicit migration mode, or
+programmatic spelling for ordinary Binary named-list descriptors).
+
+The immutable `CResourceIndexMapping` owns its exact ordered candidate. Wire
+code zero denotes a null reference; all other codes are the mapping's
+zero-based slot plus one, encoded by the ordinary document index codec.
+Missing slots cannot be referenced. Present empty or duplicate identities
+are invalid for indexed resolution (the older evidence-only section can
+still fingerprint such mappings). Native catalog slot numbers are independent
+of these wire codes. After decoding a verified code to its identity, the
+native descriptor resolves that identity in the reader's existing catalog.
+The writer samples its provider once before object traversal; the reader
+samples once while decoding the mapping evidence. The mapping is installed in
+that section's document-local state only after successful digest verification.
+Object reconstruction depends on the indexed section; duplicate indexed
+catalog scopes and old revisions fail preparation. Unselected catalogs retain
+the named-reference path. The resource mapping contains identities, not
+resource payloads, and does not install native catalogs or load their contents.
+The profile and selected name domain must be agreed in advance; revision alone
+is not a profile identifier. Existing evidence-only resource sections and
+revision-1 default representations are unchanged.
+
+### Independently stored external dictionaries
+
+`CStoredStringDictionaryCodec` (`lo6rs/binary/dictionary_storage.hpp`) and
+`CStoredClassDictionaryCodec` (`lo6rs/binary/class_dictionary_storage.hpp`)
+encode standalone ordered dictionaries, with independently selected count and
+string/metadata codecs. They expose `encode`, `decode`, `write` and bounded
+`read`; the supplied physical extent is exact, independent of logical counts.
+They do not borrow the document string pool or any section services, and their
+text-compatibility capability combines the complete count and entry encodings.
+The class layout includes parent indices (zero for no parent, slot plus one
+otherwise), ordered local properties and recursive semantic type layouts. It
+excludes the separately embedded dynamic vocabulary and native implementations.
+
+For example, construct a standalone string codec using `decimal_index()` and
+`framed_string(base64_field(quoted_field()))`, call `write()` on an explicitly
+opened binary or text-compatible output stream, and later use `read()` with
+its known physical extent. `stored_string_dictionary_provider()` and
+`stored_class_dictionary_provider()` adapt trusted host byte callbacks to the
+existing typed external providers (also usable through the reflected source
+bindings). Nullopt is unavailable; malformed bytes are errors. Configuration
+never invokes the source or opens document-supplied paths. The main document's
+existing digest policy verifies the decoded ordered dictionary, regardless of
+how its external bytes were encoded. Staging avoids publication on semantic or
+codec failure, but output transport failure can partially write a stream.
+
+### Independent physical section buffers
+
+For sectioned Binary graph documents, `encodeGraphSections(root)` (or its
+owning-graph overload) performs the normal single object traversal and returns
+`CBinarySectionBuffers`: exact ordinary header bytes and owned named section
+blobs. Each can be persisted or transferred independently by the host. The
+prepared profile determines physical order; map iteration order is irrelevant.
+`joinSections()` checks the exact header extent, magic/revision, named inventory,
+individual offsets and total byte budget before reassembling the ordinary
+concatenated bytes. `readGraphSections()` then uses the normal graph reader,
+including its digest checks, semantic validation and context transaction.
+This is not a new file-location manifest: the host selects all storage
+locations and is responsible for atomic publication across them. The current
+read path joins into one bounded buffer; a constant-memory multi-source
+transport and tree/direct-object staging overloads remain future work.

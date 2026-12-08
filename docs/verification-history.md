@@ -3361,3 +3361,36 @@ regression coverage. Actual resource index resolution, automatic catalog
 installation, external file storage, and Wire negotiation remain outstanding.
 Pinned formatting, fresh Doxygen generation and full external CI remain
 unverified.
+
+### Verified resource indices and independent physical storage (2026-12-07)
+
+Starting at `4817cc4`, five small implementation commits: `694b72b` immutable
+resource mapping snapshots, `d564dc5` native indexed resource/list references,
+`ca4ea36` standalone string dictionary storage, `2030cca` standalone class
+storage and byte-source adapters, `3693d5d` independently named graph buffers.
+Initial missing-API/header syntax tests were confirmed. An unpublished local
+resource integration commit was amended after the integrated test exposed a
+wrong expected class index in the new byte fixture (inherited CObject occupies
+a class slot). The corrected fixture passed before the delivered commit;
+no user history was rewritten.
+
+Final strict Clang 17 CMake build and CTest: 7/7 passed (0.20 s total), including
+configured Binary, schema validation, resource mapping validation, string
+dictionary, section directory, stream components and physical profiles, and
+the relevant independent-header probes. Strict GCC 14.2 and Clang ASan/UBSan
+standalone builds passed all four targeted suites: resource mapping, schema
+validation, string dictionary and section directory. The additional three
+integrated suites were not rerun with GCC or sanitizers. Both committed API
+reference snapshot checks passed without regeneration.
+
+Tests cover null, absent/duplicate resource identities, mismatching digests,
+reordered native and wire slots, exact encoded resource indices, ordinary
+named-list references and named fallback; independently encoded string/class
+mapping extents, limits, duplicate/truncated data, combined external mappings;
+and exact contiguous versus staged graph bytes, reordered and empty sections,
+invalid inventories, individual extents and total limits. The indexed mapping
+section requires an agreed revision > 3; it resolves against existing native
+catalogs, not automatically installed catalogs. Stored dictionary sources are
+trusted callbacks. Graph section staging does not provide a multi-file
+transaction or constant-memory multi-source reader. Pinned formatting, fresh
+Doxygen generation and full external CI remain outstanding.

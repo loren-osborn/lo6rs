@@ -485,3 +485,45 @@ already reflected or that arbitrary unknown data can be recovered. Document
 bit transport, richer framing, read-time knowledge and genuine historical
 fixtures remain outstanding. See verification history and roadmap. Pinned
 formatting, Doxygen generation and external CI are still required.
+
+### Verified resource references and physical dictionary/section storage (2026-12-07)
+
+Starting at `4817cc4`, implementation checkpoints `694b72b` (owned resource
+mapping), `d564dc5` (native indexed references), `ca4ea36` (standalone string
+storage), and `2030cca` (standalone class storage and byte-source adapters)
+precede `3693d5d` (named graph section buffers) in this bundle.
+
+`CResourceIndexMapping` owns a catalog-scoped ordered mapping. Wire code zero
+is null; other codes are slot + 1. Present empty/duplicate identities and
+references to holes are rejected. `indexed_resource_mapping_section()` uses
+one snapshot for both verification and resolution in sectioned Binary
+revision > 3. The provider is sampled once per operation. Native retaining
+resource and ordinary named-list descriptors resolve the resulting identity
+against the reader's local catalog. Unselected catalogs retain their named
+representation. The selected identity name domain must agree with the native
+codec; resource content and native catalog installation are not provided.
+
+`CStoredStringDictionaryCodec` / `CStoredClassDictionaryCodec` have standalone
+independent count/entry encodings, exact physical extents, limits and
+representation capabilities. `stored_string_dictionary_provider()` and
+`stored_class_dictionary_provider()` adapt trusted host byte sources to the
+existing external dictionary providers; they never choose paths. The main
+document verifies the decoded ordered mapping. Class storage excludes native
+implementations and the separate dynamic vocabulary.
+
+`CBinarySectionBuffers`, `encodeGraphSections()` (root and owning graph),
+`joinSections()` and `readGraphSections()` stage and reassemble ordinary
+sectioned graph documents with the existing header and section order. Named
+buffers are independently owned and the host chooses their destinations.
+Inventory, per-section offsets and total extent are validated before normal
+reading. No new file manifest, cross-file atomic publication, constant-memory
+multi-source read or direct/tree staging is claimed. Bare formats are rejected.
+
+Next: reflected indexed-resource section and catalog installation contracts;
+explicit source/destination routing, transaction/rollback, nested sessions;
+integrated default Text/Binary and negotiated Wire with deterministic capture
+and replay. Keep bit integration, contextual read-time knowledge, broader
+configuration coverage and real asset acceptance tracked. Preserve existing
+physical representations and fixed prepared profiles, no JIT/code generation.
+See the verification history for actual test scope and the roadmap for
+outstanding work. Pinned formatting, Doxygen and external CI remain pending.

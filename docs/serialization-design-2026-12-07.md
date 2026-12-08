@@ -248,6 +248,33 @@ when enabled. Native reconciliation and concrete read-time provenance remain
 separate concerns. The independent class encoding and vocabulary evidence do
 not change the previous default formats.
 
+Actual resource-index interpretation now uses an immutable document-session
+snapshot selected by a catalog-scoped indexed mapping section. The same
+owned snapshot is fingerprinted and resolves codes; code zero is null and
+slot plus one is a present identity. Native catalog IDs remain independent.
+An agreed sectioned revision greater than 3 is required; the profile is not
+inferred from the revision alone. Native retaining resources and ordinary
+named list references use this service only for selected catalogs. The
+provider and the mapping's name domain are host-selected. Automatic catalog
+installation and payload retrieval remain separate, as do actual read-time
+knowledge provenance and reflected indexed-section factories.
+
+Standalone counted string/class dictionary codecs now accept independently
+configured metadata codecs and explicit physical stream extents. Trusted
+byte-source adapters supply decoded ordered mappings to the existing external
+provider/digest contracts. A separate dictionary's physical representation
+may be text-friendly even when its dependent document uses compact binary
+indices. Class storage contains portable layout descriptions, not native
+factories or the dynamic-property vocabulary. No implicit path selection.
+
+A sectioned Binary graph can be staged in one traversal into exact header
+bytes and independently owned named section buffers. Validated reassembly
+checks inventory, individual offsets and total extent before ordinary graph
+reconstruction. The host owns destination selection and publication; this
+is not yet a generalized multi-file transaction or a new on-disk manifest.
+The current reconstruction joins a bounded contiguous buffer. Non-graph
+staging, nested sessions and independent streaming sources remain open.
+
 ## Default formats and negotiated Wire protocol
 
 Before production, provide documented, usable Text, Binary and Wire defaults.

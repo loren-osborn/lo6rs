@@ -70,8 +70,8 @@ historical compatibility. Update this checklist at each bounded checkpoint.
   external-schema base; strict bootstrap round trips for digest policies.
 - [x] External ordered resource-mapping digest section and initial custom
   section knowledge contracts, with missing/mismatched candidate rejection.
-  The mapping provider is application-owned; actual resource index encoding
-  and catalog installation are outstanding.
+  The evidence-only section remains supported; the new indexed section below
+  also binds interpretation to its verified session-owned snapshot.
 
 - [x] Bounded fixed ordered string snapshots; external string dictionary digest
   validation before dependent decoding, with no implicit insertion.
@@ -89,6 +89,16 @@ historical compatibility. Update this checklist at each bounded checkpoint.
 - [x] Independent canonical dynamic-property vocabulary fingerprint and opt-in
   verified evidence in revision-3-or-newer indexed Binary documents; inspected
   evidence and distinct structural knowledge scope.
+
+- [x] Immutable scoped resource mappings and actual indexed native resource /
+  ordinary named-list reconstruction, using the same verified session-owned
+  mapping (sectioned Binary revision > 3; named fallback for other catalogs).
+- [x] Standalone independently encoded string/class dictionary storage with
+  explicit physical extents, trusted byte-source adapters, and a combined
+  external dictionary Binary graph acceptance test.
+- [x] Independently named graph section buffers, one-traversal staging,
+  validated reassembly, and ordinary graph reconstruction; exact default and
+  reordered physical byte comparisons.
 
 ## Outstanding implementation and integration
 
@@ -111,14 +121,16 @@ historical compatibility. Update this checklist at each bounded checkpoint.
   contracts to other component families and Text/Wire.
 - [ ] Actual read-time evidence and contextual provenance, beyond inspected
   verification results and static knowledge analysis.
-- [ ] **Next:** Actual indexed resource resolution using a verified, session-owned
-  catalog mapping; catalog installation and external dictionary file storage.
+- [ ] **Next:** Catalog installation and reflected indexed-resource-section
+  configuration; explicit source/destination routing and publication contracts.
 - [ ] Generalized ordered/positional property layouts, additional schema and
   dictionary source strategies, explicit source selection and context-aware
   unknown-class reconstruction. Independent class/string codecs and dynamic
   vocabulary fingerprint scopes are implemented within the stated scope.
-- [ ] Independent buffers, multiple files/destinations, external dictionaries,
-  nested sessions and transactional publication/rollback.
+- [ ] General physical source/destination routing (including independent files),
+  transaction/rollback contracts, bounded multi-source streaming, tree/direct
+  staging and configurable nested serialization sessions. Initial graph section
+  buffers and standalone external dictionary storage are implemented.
 - [ ] Final self-describing default Text and Binary profiles; qualify unchanged
   legacy behavior and additional historical configurations separately.
 - [ ] Default Wire decision-tree protocol, authority, conditional knowledge
