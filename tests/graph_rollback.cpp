@@ -38,7 +38,135 @@ builder_ptr->addManagedProperty(CName{"marker", "Marker"}, &CRollbackNode::m_mar
                                 });
 LO6RS_END_CLASS()
 
+template <class Operation> static void rejects_reference(Operation&& operation) {
+    try {
+        operation();
+    } catch (const CError&) {
+        return;
+    }
+    throw std::runtime_error("invalid reference accepted");
+}
+
+// Direct bindings and document-local edge services have different ownership
+// contracts. Verify both using the same reflected target and native codec.
+template <class F> static void check_reference_services() {
+    using Codec = CCodec<std::shared_ptr<CRollbackNode>, F>;
+    auto target_ptr = std::make_shared<CRollbackNode>();
+    CRollbackNode stack;
+    CUnknownObject incompatible;
+    CContext context;
+    int discoveries = 0;
+    int resolutions = 0;
+    context.m_discoverObject = [&](const CObject& object) {
+        LO6RS_TEST_CHECK(&object == target_ptr.get());
+        ++discoveries;
+        return std::string("17");
+    };
+    context.m_resolveObject = [&](std::string_view id, const CClassInfo& expected) -> CObject* {
+        LO6RS_TEST_CHECK(&expected == &CRollbackNode::staticClassInfo());
+        ++resolutions;
+        if (id == "17")
+            return target_ptr.get();
+        if (id == "18")
+            return &stack;
+        if (id == "19")
+            return &incompatible;
+        return nullptr;
+    };
+    auto token = [&](const std::string& id) {
+        std::stringstream bytes;
+        lo6rs::serialization::detail::write_object_identity<F>(bytes, id, context);
+        return bytes;
+    };
+    std::stringstream discovered;
+    Codec::write(discovered, target_ptr, context);
+    LO6RS_TEST_CHECK(discoveries == 1 && discovered.str() == token("17").str());
+    auto restored_ptr = Codec::read(discovered, context);
+    LO6RS_TEST_CHECK(restored_ptr == target_ptr && resolutions == 1 &&
+                     !restored_ptr.owner_before(target_ptr) && !target_ptr.owner_before(restored_ptr));
+    for (const auto* id : {"18", "19", "20"}) {
+        auto input = token(id);
+        rejects_reference([&] { (void)Codec::read(input, context); });
+    }
+    LO6RS_TEST_CHECK(resolutions == 4);
+    auto null_input = token("");
+    LO6RS_TEST_CHECK(!Codec::read(null_input, context) && resolutions == 4);
+    std::stringstream null_output;
+    Codec::write(null_output, {}, context);
+    LO6RS_TEST_CHECK(null_output.str() == token("").str() && discoveries == 1);
+
+    // Explicit bindings take precedence over both discovery and resolution.
+    context.bind("21", *target_ptr);
+    std::stringstream bound;
+    Codec::write(bound, target_ptr, context);
+    LO6RS_TEST_CHECK(bound.str() == token("21").str() && discoveries == 1);
+    LO6RS_TEST_CHECK(Codec::read(bound, context) == target_ptr && resolutions == 4);
+    CContext unbound;
+    std::ostringstream rejected;
+    rejects_reference([&] { Codec::write(rejected, target_ptr, unbound); });
+    unbound.m_discoverObject = [](const CObject&) { return std::string{}; };
+    rejects_reference([&] { Codec::write(rejected, target_ptr, unbound); });
+    LO6RS_TEST_CHECK(rejected.str().empty());
+    auto missing = token("17");
+    rejects_reference([&] { (void)Codec::read(missing, unbound); });
+
+    // A representation may return an identity or write the entire edge itself.
+    CContext document;
+    document.m_writeObjectEdge = [&](std::ostream&, CObjectWriteEdge edge, const CContext&) {
+        LO6RS_TEST_CHECK(edge.m_pObject == target_ptr.get() &&
+                         edge.m_kind == ObjectEdgeKind::SHARED &&
+                         &edge.m_pDeclaredClass() == &CRollbackNode::staticClassInfo());
+        return std::optional<std::string>{"17"};
+    };
+    std::stringstream edge;
+    Codec::write(edge, target_ptr, document);
+    LO6RS_TEST_CHECK(edge.str() == token("17").str());
+    document.m_readObjectEdge = [&](std::istream& in, CObjectReadEdge request,
+                                    const CContext& active) -> std::shared_ptr<CObject> {
+        LO6RS_TEST_CHECK(request.m_kind == ObjectEdgeKind::SHARED &&
+                         &request.m_pDeclaredClass() == &CRollbackNode::staticClassInfo() &&
+                         &request.m_pCodecFormat() == &format<F>() &&
+                         request.m_pReadIdentity(in, active) == "17");
+        return target_ptr;
+    };
+    LO6RS_TEST_CHECK(Codec::read(edge, document) == target_ptr);
+    document.m_writeObjectEdge = [](std::ostream& out, CObjectWriteEdge,
+                                    const CContext&) -> std::optional<std::string> {
+        out.put('!');
+        return std::nullopt;
+    };
+    std::stringstream complete;
+    Codec::write(complete, target_ptr, document);
+    LO6RS_TEST_CHECK(complete.str() == "!");
+    document.m_writeObjectEdge = [](std::ostream&, CObjectWriteEdge, const CContext&) {
+        return std::optional<std::string>{""};
+    };
+    rejects_reference([&] { Codec::write(rejected, target_ptr, document); });
+    LO6RS_TEST_CHECK(rejected.str().empty());
+    Codec::write(rejected, {}, document);
+    LO6RS_TEST_CHECK(rejected.str() == token("").str());
+    document.m_readObjectEdge = [](std::istream&, CObjectReadEdge, const CContext&) {
+        return std::make_shared<CUnknownObject>();
+    };
+    rejects_reference([&] { (void)Codec::read(complete, document); });
+    document.m_readObjectEdge = [](std::istream&, CObjectReadEdge,
+                                   const CContext&) -> std::shared_ptr<CObject> { return {}; };
+    LO6RS_TEST_CHECK(!Codec::read(complete, document));
+    // The alternative identity reader owns the physical syntax, not resolution.
+    context.m_readGraphReference = [](std::istream& in, const CContext&) {
+        LO6RS_TEST_CHECK(in.get() == '!');
+        return std::string("17");
+    };
+    std::istringstream custom("!?");
+    LO6RS_TEST_CHECK(Codec::read(custom, context) == target_ptr && custom.get() == '?' &&
+                     resolutions == 5);
+}
+
 int main() try {
+    check_reference_services<CText>();
+    check_reference_services<CBinary>();
+    check_reference_services<CWire>();
+    LO6RS_TEST_CHECK(CRollbackNode::sm_living == 0);
     std::string bytes;
     {
         auto a_ptr = std::make_shared<CRollbackNode>();
