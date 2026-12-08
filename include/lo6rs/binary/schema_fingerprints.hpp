@@ -122,6 +122,26 @@ inline std::string canonical_class_description(std::span<const CBinaryClassLayou
         out.record(classes, *i);
     return std::move(out).finish();
 }
+/** Canonical ordered dynamic-property type vocabulary. Its tag/type pairs
+ * are independent of class descriptions and of actual dynamic property values.
+ * The v1 fingerprint preserves declaration order, names and recursive types.
+ */
+inline std::string canonical_dynamic_vocabulary(std::span<const CBinaryPropertyLayout> types,
+                                                CSchemaFingerprintLimits limits = {}) {
+    if (types.size() > limits.m_maxBytes / 8)
+        throw CError("canonical dynamic vocabulary byte limit exceeded");
+    fingerprint_detail::CCanonicalBytes out(limits);
+    out.text("lo6rs.dynamic-vocabulary.v1");
+    out.count(types.size());
+    std::set<std::string_view> tags;
+    for (const auto& type : types) {
+        if (type.m_name.empty() || !tags.insert(type.m_name).second)
+            throw CError("empty or duplicate canonical dynamic type tag");
+        out.text(type.m_name);
+        out.type(type.m_type, limits.m_maxDepth);
+    }
+    return std::move(out).finish();
+}
 /** Canonical ordered string dictionary, including raw bytes and empty entries.
  * The physical dictionary encoding is deliberately excluded.
  */

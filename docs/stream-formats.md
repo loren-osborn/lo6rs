@@ -1609,3 +1609,10 @@ Reflected profiles select the independent class codecs with
 independent of `dictionary.string.entry` and `dictionary.string.count`.
 The same prepared profile may therefore use different representations for
 class definitions, string dictionary entries and object-level references.
+
+The separate `canonical_dynamic_vocabulary()` v1 fingerprint input uses the
+length-prefixed domain `lo6rs.dynamic-vocabulary.v1`, a 64-bit big-endian
+entry count and ordered pairs of length-prefixed tag plus recursive canonical
+semantic type description. Empty/duplicate tags and excessive depth or size
+fail. This scope covers neither native implementations nor dynamic property
+values and does not alter the existing canonical class fingerprints.

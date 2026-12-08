@@ -66,6 +66,28 @@ void schemas() {
     rejects([&] { (void)canonical_class_dictionary(original, {4096, 1}); });
     check(canonical_class_dictionary(original, {bytes.size(), 64}) == bytes, "exact byte budget rejected");
 }
+void dynamic_vocabulary() {
+    std::vector<CBinaryPropertyLayout> types{{"int", {"integer", {"signed", "32"}, {}}},
+        {"list", {"sequence", {}, {{"string", {}, {}}}}}};
+    const auto bytes = canonical_dynamic_vocabulary(types);
+    check(bytes != canonical_class_dictionary({}), "dynamic fingerprint domain omitted");
+    check(canonical_dynamic_vocabulary(types, {bytes.size(), 64}) == bytes,
+          "exact dynamic fingerprint budget rejected");
+    auto changed = types;
+    std::swap(changed[0], changed[1]);
+    check(canonical_dynamic_vocabulary(changed) != bytes, "dynamic vocabulary order omitted");
+    changed = types;
+    changed[1].m_type.m_children[0].m_tag = "bytes";
+    check(canonical_dynamic_vocabulary(changed) != bytes, "nested dynamic type omitted");
+    changed = types;
+    changed[1].m_name = changed[0].m_name;
+    rejects([&] { (void)canonical_dynamic_vocabulary(changed); });
+    changed[1].m_name.clear();
+    rejects([&] { (void)canonical_dynamic_vocabulary(changed); });
+    rejects([&] { (void)canonical_dynamic_vocabulary(types, {bytes.size() - 1, 64}); });
+    rejects([&] { (void)canonical_dynamic_vocabulary(types, {4096, 1}); });
+    check(!canonical_dynamic_vocabulary({}).empty(), "empty dynamic vocabulary invalid");
+}
 void mappings() {
     std::vector<std::optional<std::string>> entries{"", "Wood", std::nullopt, "Steel"};
     const auto original = canonical_resource_mapping("textures", entries);
@@ -83,6 +105,7 @@ void mappings() {
 int main() try {
     schemas();
     mappings();
+    dynamic_vocabulary();
     return 0;
 } catch (const std::exception& error) {
     std::cerr << error.what() << '\n';
