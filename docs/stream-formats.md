@@ -1820,3 +1820,23 @@ remain prerequisites. Duplicate already installed classes are rejected by
 existing schema installation rules. No automatic compatibility transition,
 format switch or file access occurs. Byte counts require adjustment after
 manual edits; a final merge-friendly default may use different framing.
+
+### Initial negotiated Wire dictionary decision tree
+
+`lo6rs/stream/wire_dictionary.hpp` defines a typed, single-exchange protocol
+for an ordered string dictionary. Both peers explicitly agree on a scope,
+stored dictionary codec, digest and limits. An authoritative endpoint owns
+an immutable mapping and offers its scoped digest. The receiver either
+matches a locally available candidate or requests synchronization. In the
+latter case the authority transfers independently encoded dictionary bytes;
+the receiver decodes, validates and checks their canonical digest before
+confirming agreement. The authority gates its dependent mapping until it
+receives a match reply or transfer confirmation; the receiver gates its
+mapping until a match or verified transfer. Invalid, mismatching or
+out-of-order messages do not advance state. These typed tokens identify the
+pending scope and digest, not a security nonce, peer identity or proof of
+exact equality. CRC32 remains only mismatch evidence. A transport can reject
+or explicitly retry a failed exchange; timeouts, message bytes, transport,
+authority selection across a session, replay, class/resource synchronization
+and graph transmission remain separate work. The old static Wire profile
+is unchanged.
