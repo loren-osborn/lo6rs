@@ -1916,9 +1916,9 @@ independent savepoint. Each graph has fresh object identities and physical
 state. Multiple frames may be carried consecutively over a nonseekable stream.
 A separately stored `LWC1` transcript may be replayed to obtain the session
 needed to interpret saved `LWG1` frames, provided the matched starting
-knowledge is available. The transcript and graphs are separately stored;
-this is not yet a unified capture container, live transport, final Wire
-specification or default-format change. Network I/O errors can partially
+knowledge is available. The older transcript and graphs are separately stored; the mixed recording
+container described below combines them. Neither is a live transport, final
+Wire specification or default-format change. Network I/O errors can partially
 publish a frame and require host recovery.
 
 
@@ -1984,5 +1984,51 @@ return unavailable before agreement, and reject nonempty values in this
 name-only adapter. Resource names must also be nonempty; zero still denotes a
 null reference in the Binary indexed mapping. Native resources are resolved
 through existing catalog lookup; no new native catalog entry is installed or
-deleted. General class value encoding and multi-subject strategy integration
-remain outstanding. No new production default or network socket transport.
+deleted. No new production default or network socket transport.
+
+### Named class entries and mixed Wire sessions
+
+`reconciliation_class_entries()` encodes each class as a key (stable class
+name) and a value containing ASCII magic `LCE1`, a network-order u32 parent
+name byte count, the parent name bytes (empty for a root), and one stored
+class dictionary record encoded with network-order u32 counts and
+length-prefixed raw strings. The one-entry dictionary has no numerical parent
+reference; its name must match the key. The value contains only locally
+introduced properties and recursive type descriptions, not copied ancestral
+fields. `reconciled_class_layouts()` visits keys in unsigned-byte lexical
+order and emits ancestors before children with remapped indices. Missing
+parents, cycles, duplicate names or inherited fields, invalid local records
+and context limits reject the mapping. `class_reconciliation_contract()`
+validates initial and staged final layouts before agreement, not merely before
+native graph reconstruction. No native factories or historical slots are
+transferred. A trusted snapshot validator must be deterministic and side-effect
+free. The ordinary Binary document still checks its own schema digests.
+
+`CWireMixedAuthority` and `CWireMixedReceiver` select a fixed ordered list of
+fresh full-transfer string/class or typed reconciliation string/class/resource
+endpoints. The entire session gates dependent dictionary and resource
+providers. The host must not independently mutate handed-over endpoints.
+If an exchange fails, discard the session and endpoints; a refinement budget
+failure may require a new explicitly selected session. No automatic fallback.
+`CWireMixedMessageCodec` retains LWN1 and LWR1 frames. A host-registered
+reconciliation contract determines the codec and allowed message families for
+its scope. The common length-framed scope prefix of an LWR1 frame selects an
+existing codec; unknown reconciliation scopes and complete transfers for a
+registered reconciliation scope are rejected. The session independently
+checks scope, direction, sequence and phase. The ordinary graph reader/writer
+accept these sessions without changing the LWG1 graph representation.
+
+`CWireMixedRecordingCodec` uses ASCII `LWM1`, a network-order u32 negotiation
+event count, a network-order u32 graph frame count, then exact concatenated
+LWN1/LWR1 events and LWG1 graph frames. The negotiation count is positive and
+even; events and graph counts share a collection budget and all bytes share a
+physical extent budget. Negotiation events alternate authority and receiver;
+graph frames originate at the authority and appear only after the negotiation
+prefix. Framing validation treats graph bodies as opaque, while
+`replay_mixed_wire_receiver()` reconstructs a ready session by comparing exact
+responses to each recorded event. Use that session and the ordinary graph
+reader to validate and reconstruct each saved graph. Starting candidate
+knowledge, the agreed subject list/strategies, digest contracts, and Binary
+profile are external; a matched range is not supplied by its checksum. No
+renegotiation, timestamps, autonomous protocol discovery, cross-graph
+transaction or live socket/recovery policy is included in this prototype.

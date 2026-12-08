@@ -473,14 +473,39 @@ if refinement is unsuitable or exceeds a ceiling; no implicit strategy switch
 or adaptive fallback is implemented. Currently an oversized refinement batch
 or patch is rejected rather than fragmented; the round and query ceilings
 bound total comparisons, and the snapshot/frame ceilings bound byte extents.
-The generalized class-entry adapter must handle parent references by stable
-identity and remap deterministically to the existing parent-first layout
-representation; class values and native resource payloads are not yet wired
-into this reconciliation strategy. Integration into multi-subject Wire
-sessions, adaptive latency/bandwidth policy, stronger digest selection,
-and unified graph/transcript capture remain outstanding. CRC32 is the
-provisional tested digest, not authentication or collision-proof equality.
-Arbitrary sequences without stable keys remain a distinct problem.
+Class-entry reconciliation now uses the stable class name as key and a
+versioned local layout value containing the parent name, rather than a
+transient parent index. A base layout change does not change its unchanged
+child's local description. The reconciled set is visited in unsigned-byte
+lexical order, emitting ancestors first and remapping parent indices into
+this deterministic parent-first order. This is distinct from lexical name
+traversal and does not preserve historical class indices; those remain
+available through explicit full replacement. The typed class contract checks
+missing parents, cycles, inheritance depth, duplicate inherited properties,
+and layout/count/byte limits before confirming a staged snapshot, independently
+of matching digest evidence. No native class installation occurs.
+
+Mixed Wire sessions select each subject's role, strategy, scope, digest,
+limits and order in trusted host configuration. Full string/class transfers
+and canonical string/class/live-resource reconciliation may be interleaved
+as successive prerequisites; dependent providers are unavailable until every
+subject agrees. Typed name-only and class endpoints validate the corresponding
+semantic inventory before publishing agreement. The graph adapter accepts
+both the original full-transfer session and the mixed session. Existing
+LWN1 and LWR1 physical frames are combined by a host-registered per-scope
+codec; received messages cannot install contracts or alter strategy. LWM1
+unifies a completed negotiation prefix and subsequent LWG1 graph frames,
+with exact response replay from externally supplied starting knowledge.
+Graph payloads remain opaque to the recording codec and must be validated
+by the ordinary graph reader. No renegotiation or bidirectional payloads
+are included yet; replay does not constitute an independent transaction
+across every graph. See [stream formats](stream-formats.md).
+
+Adaptive latency/bandwidth policy, fragmented batches, stronger digest
+selection, reflectable decision/authority configuration, native resource
+payloads and installation, and live transport/recovery remain outstanding.
+CRC32 is the provisional tested digest, not authentication or collision-proof
+equality. Arbitrary sequences without stable keys remain a distinct problem.
 
 ## Bounded implementation order
 

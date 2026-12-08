@@ -179,13 +179,20 @@ historical compatibility. Update this checklist at each bounded checkpoint.
   Stable native indices and historical index mappings remain unchanged.
 - [x] Reconciled canonical string dictionaries and live resource-name mappings
   consumed by actual Binary object reconstruction; no native catalog mutation.
-- [ ] **Next:** Class-entry reconciliation using stable parent names, deterministic
-  remapping into parent-first layouts, and native class graph acceptance.
-- [ ] **Next:** Integrate reconciliation and full transfer into ordered
-  multi-subject Wire sessions; explicit strategy and authority configuration,
-  adaptive full-transfer fallback, fragmented batches if needed, stronger
-  digest choices, error/timeouts and transport integration, additional object
-  modes, unified capture with payloads and initial knowledge, final specification.
+- [x] Class-entry reconciliation using stable parent names, deterministic
+  remapping into parent-first layouts, and native class graph acceptance;
+  validate staged semantic layouts before confirmation.
+- [x] Mixed ordered Wire sessions combining explicit full-transfer and
+  reconciliation string/class subjects, plus reconciled live resource names;
+  role-specific providers gated on all prerequisites. Mixed LWN1/LWR1 physical
+  frames and unified LWM1 negotiation/graph recordings with deterministic replay
+  from supplied initial knowledge. Actual cyclic graph with a changed base layout.
+- [ ] **Next:** Finish the native-schema self-describing Text format and
+  merge-friendly framing, then integrated stream-backed mixed bit/byte transport.
+- [ ] Reflectable protocol/authority and strategy configuration, adaptive
+  full-transfer fallback, fragmented batches if needed, stronger digest choices,
+  error/timeouts and live transport integration, additional payload modes,
+  optional initial-knowledge provisioning in recordings, final specification.
   Existing Wire defaults are static; neither strategy is implicitly selected.
 - [ ] Real Zax/Velocity/Ricochet asset interoperability, ALife acceptance,
   release qualification and complete external compiler/SDK CI.

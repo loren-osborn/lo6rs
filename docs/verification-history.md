@@ -3522,3 +3522,38 @@ session integration. Pinned formatting and fresh Doxygen outstanding.
 The subsequent CMake build of both full Binary integration suites also
 completed, including the new adapter header probe; CTest passed 2/2 in
 0.05 seconds. Eleven selected CTest suites passed across the two runs.
+
+## Mixed Wire sessions and class reconciliation (2026-12-07)
+
+Starting at `89a7d67`, six independently tested implementation commits
+(`2d04f38`, `fcd4577`, `acb9eeb`, `f43ff68`, `a35adfb`, `f22e20f`). Each
+increment began with a failing test compilation for its new API. Strict
+Clang 17 Debug CMake builds passed all 13 Wire suites (four new, nine
+existing; 1.09 seconds) and both full Binary schema and resource mapping
+integration suites (0.08 seconds). Independent header probes passed.
+Strict standalone GCC 14.2 and Clang ASan/UBSan passed each of the four
+new focused suites: reconciled classes, mixed sessions, mixed messages,
+mixed recording. The complete Binary schema suite also passed standalone
+strict Clang, including the changed-base graph, actual negotiation frames,
+exact payload comparison with directly configured Binary and replay of the
+recorded graph in a fresh receiver. The native resource integration suite
+was rerun under CMake Clang only. Public type-name policy and both committed
+API reference snapshot checks passed; no fresh generation claimed.
+
+The tests cover stable parent identity, parent-first remapping independent
+of original class indices, one changed base value without retransmission
+of unchanged descendants, missing parent, cycles, duplicate inherited
+fields, malformed class entry and context bounds, correct-digest invalid
+class patch rejected before agreement, all four mixed string/class strategy
+combinations with matched or mismatched candidates and resource subject,
+provider gating and wrong scope/role, exact sequential physical framing,
+every truncated frame/recording prefix, unknown reconciliation scope,
+forbidden complete transfer for registered reconciliation scope, malformed
+recording extent/count, divergent and incomplete replay, actual cyclic graph
+reconstruction. Graph content remains opaque to LWM1 framing; ordinary
+graph reconstruction validates it. No real network timing or transport,
+external CI, pinned format or fresh Doxygen run. No historical fixture
+qualification or implicit default change. Optional SDKs disabled in local
+CMake configuration. Full suite and GCC/sanitizer Binary integration were
+not rerun. No automatic strategy fallback, fragmentation, reflected Wire
+protocol declaration, native catalog installation, or cross-graph transaction.

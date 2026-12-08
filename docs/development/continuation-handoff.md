@@ -665,3 +665,41 @@ partial and full-transfer endpoints into shared multi-subject sessions and
 capture, explicit strategy selection/fallback, then finish the native Text
 format, mixed bit/byte transport, integrated default qualification and actual
 asset acceptance. No new code generation/JIT or implicit default change.
+
+
+### Mixed strategy Wire and class reconciliation
+
+Starting at `89a7d67`, six implementation commits: `2d04f38` stable named
+class entries and deterministic parent-first remapping; `fcd4577` trusted
+semantic snapshot validation before agreement; `acb9eeb` typed mixed
+full-transfer/reconciliation sessions; `f43ff68` actual mixed-session graph
+I/O; `a35adfb` shared LWN1/LWR1 message codec; `f22e20f` LWM1 recording and
+receiver replay plus actual recorded graph reconstruction.
+
+`wire_reconciliation_dictionaries.hpp`: LCE1 counted parent name plus a
+single local stored class record; class name is the key. Lexical visitation
+emits ancestors first, detects cycles and missing parents and validates the
+whole layout including inherited field uniqueness/depth. A changed base
+needs only its own value update. No historical index sort, no native class
+installation. `class_reconciliation_contract()` validates initial and final
+snapshots (including correct-digest malformed patches) before confirmation.
+`wire_mixed_session.hpp`: explicit role and strategy for each unique scope,
+all subjects gate providers, no automatic retry/strategy switch; discard
+failed sessions and handed-over endpoints. Typed class/string/resource
+reconciliation validates values, full-transfer string/class preserves the
+provided ordering. `wire_mixed_messages.hpp` dispatches registered LWR1 scopes
+and LWN1 without changing either encoding. `wire_mixed_recording.hpp` LWM1
+counted complete negotiation prefix and graph frames; replay compares exact
+responses with external initial candidate knowledge. Graph bodies opaque to
+the recording codec, validated by ordinary `CWireGraphReader`. No automatic
+protocol discovery, interleaved renegotiation, bidirectional graph payloads,
+or recording-wide asset transaction. CRC32 remains provisional.
+
+Next: complete native schema provision and merge-friendly framing for Text;
+finish document-level stream-backed bit/byte transport. Remaining Wire work:
+reflectable protocol/authority configuration, adaptive full-transfer policy,
+batch/patch fragmentation, stronger digest choices, live error/timeout policy,
+additional payload modes, final qualification. Prioritize integrated formats
+and real asset/ALife acceptance, not indefinite optional features. Do not
+switch defaults implicitly. Pinned formatting and Doxygen regeneration,
+full external CI and real historical fixture acceptance remain outstanding.
