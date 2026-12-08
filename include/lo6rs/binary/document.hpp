@@ -368,6 +368,12 @@ public:
                                        const CContext& c = {}) const {
         return transport().load(std::move(header), source, c.m_maxGraphBytes);
     }
+    /// Publish a validated physical snapshot using a trusted host transaction.
+    /// No destinations are touched until the complete physical inventory is valid.
+    void publishSections(const CBinarySectionBuffers& buffers,
+                         CBinarySectionDestination& destination, const CContext& c = {}) const {
+        transport().publish(buffers, destination, c.m_maxGraphBytes);
+    }
     /// Reconstruct through the ordinary graph reader after validating physical extents.
     /// The application chooses how to retrieve each named buffer; no path is opened.
     CObjectGraph readGraphSections(const CBinarySectionBuffers& buffers, const CContext& c = {}) const {

@@ -52,6 +52,34 @@ template <class Action> void rejects(Action action) {
     }
     throw std::runtime_error("invalid staged document accepted");
 }
+// A host transaction backed by a private staging area. The public snapshot
+// changes only on successful commit, and failures can be injected at each step.
+class CTestDestination : public CBinarySectionDestination {
+public:
+    CBinarySectionBuffers m_pending, m_published;
+    std::size_t m_calls{}, m_failAt{}, m_rollbacks{};
+    void step() {
+        if (++m_calls == m_failAt)
+            throw CError("injected publication failure");
+    }
+    void stageHeader(std::string_view bytes) override {
+        step();
+        m_pending.m_header = bytes;
+    }
+    void stageSection(std::string_view name, std::string_view bytes) override {
+        step();
+        m_pending.m_sections.emplace(name, bytes);
+    }
+    void commit() override {
+        step();
+        m_published = std::move(m_pending);
+    }
+    void rollback() noexcept override {
+        ++m_rollbacks;
+        m_pending.m_header.clear();
+        m_pending.m_sections.clear();
+    }
+};
 void independent_buffers() {
     CRecord record;
     const auto verify = [&](const CCompiledBinaryFormat& format) {
@@ -118,6 +146,26 @@ void independent_buffers() {
             [](std::string_view, std::size_t) -> std::optional<std::string> { return {}; }); });
         rejects([&] { (void)format.loadSections(staged.m_header,
             [](std::string_view, std::size_t extent) { return std::string(extent + 1, 'x'); }); });
+        CTestDestination sink;
+        format.publishSections(staged, sink);
+        check(sink.m_published.m_header == staged.m_header &&
+              sink.m_published.m_sections == staged.m_sections && sink.m_calls == 5 &&
+              sink.m_rollbacks == 0, "transaction did not publish complete snapshot");
+        for (std::size_t fail_at = 1; fail_at <= 5; ++fail_at) {
+            CTestDestination failed;
+            failed.m_published.m_header = "previous";
+            failed.m_failAt = fail_at;
+            rejects([&] { format.publishSections(staged, failed); });
+            check(failed.m_rollbacks == 1 && failed.m_calls == fail_at &&
+                  failed.m_pending.m_header.empty() && failed.m_pending.m_sections.empty() &&
+                  failed.m_published.m_header == "previous", "failed publication was not rolled back");
+        }
+        CTestDestination untouched;
+        auto invalid = staged;
+        invalid.m_sections.erase("classes");
+        rejects([&] { format.publishSections(invalid, untouched); });
+        check(untouched.m_calls == 0 && untouched.m_rollbacks == 0,
+              "invalid section inventory reached transaction");
         auto broken = staged;
         broken.m_sections.erase("classes");
         rejects([&] { (void)format.readGraphSections(broken); });

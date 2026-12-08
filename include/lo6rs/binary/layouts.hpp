@@ -42,6 +42,22 @@ struct CBinarySectionBuffers {
 /// Trusted host callback selecting a named physical section of the exact requested extent.
 /// Missing data is nullopt; an empty string is a valid zero-byte section. No path is implicit.
 using BinarySectionSource = std::function<std::optional<std::string>(std::string_view, std::size_t)>;
+/** Host-owned single-publication transaction for independently stored sections.
+ * Stage methods must not change the published document. Commit must either
+ * publish the complete snapshot or fail without changing the prior snapshot.
+ * Rollback must discard private staging, including after a failed commit, and
+ * must not throw. Views are borrowed only for the duration of each call.
+ * Atomicity across actual files is the destination implementation's contract,
+ * not a guarantee supplied by ordinary stream writes.
+ */
+class CBinarySectionDestination {
+public:
+    virtual ~CBinarySectionDestination() = default;
+    virtual void stageHeader(std::string_view bytes) = 0;
+    virtual void stageSection(std::string_view name, std::string_view bytes) = 0;
+    virtual void commit() = 0;
+    virtual void rollback() noexcept = 0;
+};
 /// Inspected dictionaries and physical section offsets; no native objects are created.
 struct CBinaryDocumentInfo {
     memory::Vector<std::string> m_strings;

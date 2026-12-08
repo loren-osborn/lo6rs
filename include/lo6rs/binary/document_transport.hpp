@@ -200,6 +200,20 @@ struct CDocumentTransport {
         }
         return result;
     }
+    /// Validate before touching the host transaction. Roll back every failed publication.
+    void publish(const CBinarySectionBuffers& buffers, CBinarySectionDestination& destination,
+                 std::size_t max_bytes) const {
+        (void)validateBuffers(buffers, max_bytes);
+        try {
+            destination.stageHeader(buffers.m_header);
+            for (const auto& section : m_layout.m_plan.sections())
+                destination.stageSection(section.m_name, buffers.m_sections.at(section.m_name));
+            destination.commit();
+        } catch (...) {
+            destination.rollback();
+            throw;
+        }
+    }
     struct CParsedSections {
         CStreamBinaryHeader m_header;
         memory::Vector<std::string> m_sections;
