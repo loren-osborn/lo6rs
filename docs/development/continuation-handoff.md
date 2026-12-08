@@ -1141,3 +1141,21 @@ owner review; thresholds remain above 20% initially and above 80% eventually
 for each library. Public-name audit tests include an ignored local-notes
 exclusion. No serialization feature, coverage or external CI claim is made.
 Resume phase 1 next.
+
+### Shared bit/byte direct-object checkpoint (2026-12-08)
+
+The phase-1 fixture is implemented using `CStreamConfiguration::m_bitObject`,
+`CStreamBitObjectConfiguration`, and the existing `CCompiledStreamFormat`
+(and common `CCompiledDocumentFormat`) direct-object operations. Two-bit
+Boolean patterns share a cursor with independently selected byte integer
+encodings. Explicit internal alignment and final padding are independent;
+frame prefix counts meaningful bits and has its own index codec. The read
+validates exact frame and caller-supplied byte extent before applying staged
+values. Unknown layouts, Text, byte Boolean conflicts and other document
+shapes are rejected under this opt-in plan. Normal profiles are unchanged.
+The portable reflected registry does not yet expose this mixed-object option;
+property-specific, graph and nested bit execution remain outstanding. Next
+implement the application-defined unsigned-int mode registry (phase 2),
+then virtual class-specific selection (phase 3). Do not let unrelated codec
+expansion postpone the quality phases. Keep application-specific research in
+the separately maintained local notes only.

@@ -937,3 +937,20 @@ sets the subsequent coverage and clarity milestones.
   rollback, class authorization and runtime/unknown bridge behavior. Exercise
   strict GCC and Clang and preserve existing API consumers. No implementation or
   default format promotion is implied by this design note.
+
+### First integrated shared bit/byte execution (2026-12-08)
+
+The phase-1 acceptance fixture uses actual registered Boolean and integer
+properties and the ordinary object writer and staged object reader. An opt-in
+`CStreamBitObjectConfiguration` selects fixed-bit Boolean patterns, packing
+order, internal alignment, final padding and the bit-count index codec.
+`CCompiledStreamFormat` prepares that choice for known-layout direct objects
+using the positional Wire grammar. An operation-local byte stream bridge and
+value session share the same cursor; no second reflected traversal or native
+layout mutation is involved. The frame is staged with a known meaningful bit
+extent before output; read extent and final padding are checked before native
+publication. Legacy profile bytes are unchanged. Unsupported document shapes
+and simultaneous byte Boolean selection fail explicitly. The configuration is
+currently C++ data, not yet a registered portable profile component. This
+meets the first fixture criterion without claiming universal mixed document
+execution; broader per-property, nested and graph integration remains open.

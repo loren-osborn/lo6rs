@@ -4036,3 +4036,22 @@ serially in strict GCC 14.2 Debug, including independent header probes;
 3/3 CTest suites passed (0.11 s). The long-double diagnostic remains an
 informational ABI note. No compiler settings changed. The full optional SDK,
 Release, coverage, sanitizer and external CI matrix remain unqualified.
+
+### 2026-12-08 — First prepared mixed bit/byte reflected direct object
+
+From complete checkpoint `9b7a1e1`, added a bounded opt-in direct-object
+profile for a reflected class with fixed-bit Boolean patterns and independently
+selected byte integer encodings. Test-first compilation failed for the missing
+mixed configuration (and a fixture codec spelling, corrected before the green
+build). Strict Clang 17 Debug rebuilt bit-frame, stream-profile and
+physical-profile suites: 3/3 passed in 0.12 s. Strict GCC 14.2 Debug rebuilt
+the stream-profile suite: 1/1 passed in 0.03 s, retaining existing warnings as
+errors. Its familiar `long double` ABI informational note is not a warning.
+Two golden encodings cover distinct packing, significance, length, padding and
+integer choices; also verify nonseekable concatenation, invalid Boolean and
+padding, truncation, wrong extent, budget, configuration rejection, unsupported
+graph operation and destination rollback. The ordinary profile regression
+checks preserve existing bytes. Independent mixed-object header syntax probe
+passed with an unavailable custom format inventory guard. Public type naming,
+committed reference snapshot checks and Git whitespace checks passed. No full
+matrix, fresh Doxygen, pinned formatting, new sanitizer or coverage run claimed.

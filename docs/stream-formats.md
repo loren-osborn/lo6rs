@@ -2549,3 +2549,50 @@ apply. Configured Text with a custom Boolean binding cannot replay opaque
 native Text values. Null binding leaves native defaults unchanged. Ordinary
 integer and floating-point representations are independent. This is a
 byte-stream value component, not shared bit-level property execution.
+
+### Bit-framed reflected direct objects
+
+A prepared Wire-grammar stream profile may opt into a shared bit cursor for
+ordinary reflected direct-object operations. For example:
+
+```cpp
+using namespace lo6rs::serialization;
+auto configuration = CStreamConfiguration::native(StreamGrammar::WIRE);
+configuration.m_values.m_pIntegers =
+    fixed_width_integer(2, StreamByteOrder::BIG_ENDIAN_ORDER);
+configuration.m_bitObject = CStreamBitObjectConfiguration{
+    CBitBooleanCodec(2, StreamValueBitOrder::MOST_SIGNIFICANT_FIRST, 1, 2),
+    StreamBitOrder::MOST_SIGNIFICANT_FIRST,
+    StreamPaddingBit::ZERO, StreamPaddingBit::ONE};
+const CCompiledStreamFormat plan(configuration);
+const auto bytes = plan.encodeObject(source);
+std::istringstream input(bytes);
+plan.readObjectStrict(input, bytes.size(), destination);
+```
+
+`source` and `destination` are objects with the same known reflected layout;
+the illustrated two-octet integer codec must be suitable for their values.
+Boolean scalar codecs use the configured fixed-bit patterns on a shared cursor.
+All ordinary byte operations explicitly align to the next octet using the
+chosen internal padding. Consecutive Boolean fields need no alignment between
+them. Byte codecs retain their independent encoding choices. The prefix (by
+default a varuint index, independently replaceable by `m_pLength`) stores the
+meaningful bit count, including internal alignment but excluding final padding.
+Packing order and final padding are independent. The complete direct-object
+extent, prefix and payload, must fit the caller's byte budget.
+
+Writing stages the body in one reflected traversal before publishing the
+frame. Reading stages the bounded frame, checks final padding and uses the
+existing reflected read transaction; invalid patterns, incorrect alignment,
+truncation, unconsumed bits and extra bytes are rejected before registered
+values are committed. Concatenated frames need no seeking. The ordinary
+byte-stream bridge does not support seeking or putback. A custom codec cannot
+borrow the active bit cursor through an independently framed stream.
+
+This is an opt-in direct-object capability, not a new default Wire protocol.
+The class and physical plan must be known before I/O. Mixed profiles reject
+Text, a simultaneous byte Boolean binding, and graph/tree/forest operations;
+unknown-field recovery is not supported by this positional representation.
+Reflected profile declarations for the mixed-object choice, arbitrary
+property-level bit selection, graph and nested plan integration remain future
+work. Ordinary profiles and their serialized bytes are unchanged.

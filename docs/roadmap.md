@@ -80,7 +80,7 @@ library documentation and application-specific research.
 
 | Phase | Main focus | Exit criterion |
 |---|---|---|
-| 1 | Shared bit/byte reflected execution | At least one real reflected class uses independently configured bit and byte property encodings in one continuous bounded stream. Verify actual bytes, reconstruction, alignment/extent, invalid values, truncation and transactional failure. Integrate into prepared operations rather than a parallel toy serializer. |
+| 1 | Shared bit/byte reflected execution (initial fixture implemented) | At least one real reflected class uses independently configured bit and byte property encodings in one continuous bounded stream. Verify actual bytes, reconstruction, alignment/extent, invalid values, truncation and transactional failure. Integrate into prepared operations rather than a parallel toy serializer. |
 | 2 | Application-defined serialization types | After the public-documentation scope review, expose `DefaultSerializationTypes` (provisional name) with Text, Binary and Wire on the serialization base abstraction. Dispatch takes an `unsigned int` mode, normally supplied by an enum; application enums use additional numeric IDs in the same registry. Map mode IDs to configurations. Preserve explicit configuration APIs and existing format bytes. |
 | 3 | Virtual per-class selection | A CObject subclass can override the requested-mode dispatcher/selection hook, delegate to inherited behavior, choose an alternative arbitrary configured plan, or explicitly reject a mode (for example an image asset rejecting Text). Verify inheritance, both I/O directions, unknown/runtime bridges, nested boundaries and rollback. |
 | 4 | Initial branch coverage | Establish fresh comparable GCC reports; add behavior-focused tests until both LO6RS and ILCPL independently exceed 20% on the existing published non-throw branch-record metric. Do not average the libraries. |
@@ -90,8 +90,9 @@ library documentation and application-specific research.
 
 The detailed [serialization checklist](development/serialization-roadmap.md)
 tracks the remaining format work. Complete the practical integration needed
-for phases 1–3; defer unrelated new component families or speculative format
-extensions. Remaining partial-schema recovery, provenance, storage, negotiated
+for phases 1–3; the initial phase-1 fixture is implemented for direct objects.
+Broader mixed-format integration remains on the checklist; defer unrelated
+new component families or speculative format extensions. Remaining partial-schema recovery, provenance, storage, negotiated
 Wire, historical assets and ALife obligations stay visible in that checklist;
 this ordering is not a declaration that they are implemented or a waiver of
 release acceptance. Schedule additional feature work explicitly rather than

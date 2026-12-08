@@ -202,11 +202,12 @@ remaining technical checklist is not an alternative priority order.
   from supplied initial knowledge. Actual cyclic graph with a changed base layout.
 - [x] Opt-in merge-friendly runtime-schema Text revision 2: two indented
   enclosures, editable values, exact schema inspection and rollback.
-- [ ] **Next (phase 1):** Integrate stream-backed mixed bit/byte execution with
-  reflected document properties. Demonstrate actual reflected values sharing
-  one bounded cursor, explicit alignment and extent, prepared configurations,
-  round trip and transactional failures.
-- [ ] **Phase 2:** Library default Text/Binary/Wire enum and application-defined
+- [x] **Phase 1 fixture:** Prepared bit-framed direct objects using actual
+  reflected Boolean and byte integer properties on one bounded cursor. Exact
+  bytes, alternate packing/length codecs, alignment, extent, round trip and
+  transactional failures. General property-level, nested and graph support
+  and reflected declarations for the mixed configuration remain open.
+- [ ] **Next (phase 2):** Library default Text/Binary/Wire enum and application-defined
   enum-named serialization types; `unsigned int` registry keys and virtual
   CObject dispatch. Standard and application enum values share the ID space.
 - [ ] **Phase 3:** Virtual per-class mode selection, inherited redirection or

@@ -3,6 +3,7 @@
  */
 #pragma once
 #include <lo6rs/configured_binary.hpp>
+#include <lo6rs/stream/mixed_object.hpp>
 #include <variant>
 
 namespace lo6rs::serialization {
@@ -17,6 +18,8 @@ struct CStreamConfiguration {
     std::shared_ptr<const CStreamCollectionCodec> m_pCollections;
     std::shared_ptr<const CStreamGraphEnvelopeCodec> m_pGraphEnvelope;
     std::optional<CTextSyntax> m_textSyntax;
+    /// Opt-in bit-framed direct objects only; other document shapes reject this plan.
+    std::optional<CStreamBitObjectConfiguration> m_bitObject{};
     static CStreamConfiguration native(StreamGrammar grammar) {
         switch (grammar) {
         case StreamGrammar::TEXT:
@@ -53,13 +56,19 @@ class CCompiledStreamFormat {
         CStreamValueSession m_session;
         CContext m_context;
 
-        static CContext bind(const CCompiledStreamFormat& format, const CContext& options,
-                             const CStreamValueSession& session) {
+        static void validate(const CCompiledStreamFormat& format, const CContext& options,
+                             bool mixed) {
+            if (format.m_configuration.m_bitObject.has_value() != mixed)
+                throw CError("mixed stream plan requires a bit-framed direct object");
             if (options.hasRepresentationServices())
                 throw CError("nested configured stream session");
             // Never reinterpret opaque values under unqualified encodings.
             if (!format.m_bOpaqueCompatible && options.requestsUnknownRecovery())
                 throw CError("configured stream opaque recovery is not supported yet");
+        }
+        static CContext bind(const CCompiledStreamFormat& format, const CContext& options,
+                             const CStreamValueSession& session, bool mixed = false) {
+            validate(format, options, mixed);
             CContext context = options;
             context.m_pStreamValues = &session;
             context.m_pStreamCollections = format.m_configuration.m_pCollections.get();
@@ -87,6 +96,12 @@ public:
                    StreamPoolAvailability::ABSENT),
           m_pGrammar(&select(m_configuration.m_grammar)) {
         detail::check_format(*m_pGrammar);
+        if (m_configuration.m_bitObject) {
+            if (m_configuration.m_grammar != StreamGrammar::WIRE ||
+                m_configuration.m_values.m_pBooleans)
+                throw CError("mixed direct objects require Wire and no byte Boolean binding");
+            (void)m_configuration.m_bitObject->frame();
+        }
         if (m_configuration.m_textSyntax) {
             if (m_configuration.m_grammar != StreamGrammar::TEXT)
                 throw CError("text syntax requires the Text grammar");
@@ -216,6 +231,17 @@ public:
     }
 
     std::string encodeObject(const CObject& object, const CContext& c = {}) const {
+        if (const auto& mixed = m_configuration.m_bitObject) {
+            return stream_detail::stage_mixed_object(*mixed, c, [&](CStreamBitWriter& writer) {
+                stream_detail::CMixedObjectOutput buffer(writer, mixed->m_alignment);
+                std::ostream out(&buffer);
+                stream_detail::CMixedObjectValues session(m_values, mixed->m_booleans, out, writer);
+                auto options = COperation::bind(*this, c, session, true);
+                serialization::write_object(out, object, *m_pGrammar, options);
+                if (!out)
+                    throw CError("mixed object write failed");
+            });
+        }
         COperation operation(*this, c);
         const auto& options = operation.m_context;
         std::stringbuf buffer;
@@ -233,6 +259,24 @@ private:
                            const CContext& c) const {
         if (size > c.m_maxGraphBytes)
             throw CError("object byte limit exceeded");
+        if (const auto& mixed = m_configuration.m_bitObject) {
+            COperation::validate(*this, c, true);
+            detail::CLimitedInput limited(in.rdbuf(), size);
+            std::istream bounded(&limited);
+            auto frame_limits = c;
+            frame_limits.m_maxGraphBytes = size;
+            mixed->frame().read(bounded, frame_limits, [&](CBitReader& reader) {
+                stream_detail::CMixedObjectInput buffer(reader, mixed->m_alignment);
+                std::istream input(&buffer);
+                stream_detail::CMixedObjectValues session(m_values, mixed->m_booleans, input, reader);
+                auto options = COperation::bind(*this, c, session, true);
+                detail::read_object_checked(input, object, *m_pGrammar, options, [&] {
+                    if (!input || reader.remaining() || limited.remaining())
+                        throw CError("mixed direct object extent mismatch");
+                });
+            });
+            return;
+        }
         COperation operation(*this, c);
         const auto& options = operation.m_context;
         detail::CLimitedInput limited(in.rdbuf(), size);

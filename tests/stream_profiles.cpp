@@ -335,8 +335,108 @@ static void graph_envelopes() {
     LO6RS_TEST_THROWS(CCompiledDocumentFormat(text));
     LO6RS_TEST_THROWS(framed_graph_envelope(network_index32(), positional_field()));
 }
+struct CMixedFixture : CObject {
+    bool m_first = true;
+    bool m_second = false;
+    std::uint16_t m_number = 0x1234;
+    bool m_last = true;
+    LO6RS_DECLARE_CLASS(CMixedFixture, CObject);
+};
+LO6RS_BEGIN_CLASS(CMixedFixture, "Mixed Fixture")
+LO6RS_PROPERTY_NAMED(m_first, "first", "First", boolean_type());
+LO6RS_PROPERTY_NAMED(m_second, "second", "Second", boolean_type());
+LO6RS_PROPERTY_NAMED(m_number, "number", "Number", integer_type<std::uint16_t>());
+LO6RS_PROPERTY_NAMED(m_last, "last", "Last", boolean_type());
+LO6RS_END_CLASS()
+static void mixed_direct_objects() {
+    CMixedFixture source, target;
+    auto config = CStreamConfiguration::native(StreamGrammar::WIRE);
+    config.m_values.m_pIntegers = fixed_width_integer(2, StreamByteOrder::BIG_ENDIAN_ORDER);
+    config.m_bitObject = CStreamBitObjectConfiguration{
+        CBitBooleanCodec(2, StreamValueBitOrder::MOST_SIGNIFICANT_FIRST, 1, 2),
+        StreamBitOrder::MOST_SIGNIFICANT_FIRST, StreamPaddingBit::ZERO,
+        StreamPaddingBit::ONE};
+    CCompiledStreamFormat plan(config);
+    const auto bytes = plan.encodeObject(source);
+    // 2+2 bits, four internal alignment bits, 16 integer bits, 2 final bits.
+    LO6RS_TEST_CHECK(bytes == std::string("\x1a\x90\x12\x34\xbf", 5));
+    auto reset = [&] {
+        target.m_first = false;
+        target.m_second = true;
+        target.m_number = 17;
+        target.m_last = false;
+    };
+    auto unchanged = [&] {
+        return !target.m_first && target.m_second && target.m_number == 17 && !target.m_last;
+    };
+    reset();
+    CNonseekableInput input(bytes + bytes);
+    std::istream in(&input);
+    plan.readObjectStrict(in, bytes.size(), target);
+    LO6RS_TEST_CHECK(target.m_first && !target.m_second &&
+                     target.m_number == source.m_number && target.m_last);
+    reset();
+    plan.readObjectStrict(in, bytes.size(), target);
+    LO6RS_TEST_CHECK(target.m_last && target.m_number == 0x1234);
+    for (std::size_t size = 0; size < bytes.size(); ++size) {
+        reset();
+        std::istringstream truncated(bytes.substr(0, size));
+        LO6RS_TEST_THROWS(plan.readObjectStrict(truncated, bytes.size(), target));
+        LO6RS_TEST_CHECK(unchanged());
+    }
+    for (auto [index, value] : {std::pair{1u, '\x10'}, std::pair{1u, '\x91'},
+                                std::pair{4u, '\xbe'}, std::pair{0u, '\x1b'}}) {
+        auto bad = bytes;
+        bad[index] = value;
+        reset();
+        std::istringstream corrupt(bad);
+        LO6RS_TEST_THROWS(plan.readObjectStrict(corrupt, bad.size(), target));
+        LO6RS_TEST_CHECK(unchanged());
+    }
+    reset();
+    std::istringstream extra(bytes + "x");
+    LO6RS_TEST_THROWS(plan.readObjectStrict(extra, bytes.size() + 1, target));
+    LO6RS_TEST_CHECK(unchanged());
+    CContext limited;
+    limited.m_maxGraphBytes = bytes.size() - 1;
+    LO6RS_TEST_THROWS(plan.encodeObject(source, limited));
+    std::ostringstream graph;
+    LO6RS_TEST_THROWS(plan.writeGraph(graph, source));
+    LO6RS_TEST_CHECK(graph.str().empty());
+    auto invalid = config;
+    invalid.m_grammar = StreamGrammar::TEXT;
+    LO6RS_TEST_THROWS(CCompiledStreamFormat(invalid));
+    invalid = config;
+    invalid.m_values.m_pBooleans = integer_boolean(little_endian_integer(), 1, 0, 1);
+    LO6RS_TEST_THROWS(CCompiledStreamFormat(invalid));
+    invalid = config;
+    invalid.m_bitObject->m_alignment = static_cast<StreamPaddingBit>(99);
+    LO6RS_TEST_THROWS(CCompiledStreamFormat(invalid));
+    invalid = config;
+    invalid.m_bitObject->m_pLength.reset();
+    LO6RS_TEST_THROWS(CCompiledStreamFormat(invalid));
+    auto alternate = config;
+    alternate.m_values.m_pIntegers = zigzag_integer();
+    alternate.m_bitObject = CStreamBitObjectConfiguration{
+        CBitBooleanCodec(2, StreamValueBitOrder::LEAST_SIGNIFICANT_FIRST, 1, 2),
+        StreamBitOrder::LEAST_SIGNIFICANT_FIRST, StreamPaddingBit::ONE, StreamPaddingBit::ZERO,
+        network_index32()};
+    const CCompiledDocumentFormat document(CDocumentConfiguration{alternate});
+    const auto alternate_bytes = document.encodeObject(source);
+    LO6RS_TEST_CHECK(alternate_bytes == std::string("\0\0\0\x1a\xf6\xb4\x24\x02", 8));
+    reset();
+    std::istringstream alternate_input(alternate_bytes);
+    document.readObjectStrict(alternate_input, alternate_bytes.size(), target);
+    LO6RS_TEST_CHECK(target.m_first && !target.m_second && target.m_number == 0x1234 &&
+                     target.m_last);
+    config.m_bitObject.reset();
+    LO6RS_TEST_CHECK(CCompiledStreamFormat(config).encodeObject(source) ==
+                     std::string("\x01\x00\x12\x34\x01", 5));
+    LO6RS_TEST_CHECK(plan.encodeObject(source) == bytes);
+}
 int main() {
     try {
+        mixed_direct_objects();
         defaults();
         forest_sections();
         direct_objects();

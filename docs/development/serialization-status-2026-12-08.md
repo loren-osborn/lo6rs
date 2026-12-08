@@ -17,8 +17,8 @@ specified, not a production-ready or externally qualified release.
 | Semantic reflection | Established: read-only live class/property/type descriptors, semantic constraints, runtime classes and portable schema records | Complete portable semantic vocabulary, attributes/custom descriptors, durable context definitions |
 | Physical representation | Substantial: independent integer, string, Unicode, index, framing, Base64, graph and structural policy components; reflected typed registry and immutable preparation | Remaining scalar/compound families, arbitrary property-level selections, nested plan binding, complete grammar composition |
 | Floating point | Exact IEEE binary32/64 patterns in the prepared byte-stream value layer and memory/stream bit cursors | Approximate formats with explicit rounding/fidelity; actual shared bit-cursor property bindings |
-| Boolean representation | Independent checked integer-pattern byte/text component and reflected definition; fixed bit patterns also implemented | Actual shared cursor property bindings; other encodings only as needed |
-| Mixed bit/byte execution | Working primitives: bounded memory/sequential cursors, unsigned/signed/Boolean/floating encodings, aligned byte bridges, bit-length framing | Prepared native reflected field execution using one shared cursor, layout/extent validation and transactional object reads |
+| Boolean representation | Independent checked integer-pattern byte/text component and reflected definition; fixed bit patterns also implemented | Shared fixed-bit Boolean binding for known-layout direct objects; other encodings only as needed |
+| Mixed bit/byte execution | Working primitives and first prepared reflected direct-object integration: fixed-bit Boolean fields and ordinary byte properties share one bounded cursor; transactional read and exact bit extent | General property-specific bindings, portable configuration, graph and nested execution |
 | Text schema | Opt-in revision 7; document-selected layouts/declarations, optional sections, configurable writer emission and reader coverage, all four modes, reflected configuration V2 | Partial-schema inference, preserving unresolved historical declarations, general provider integration and candidate qualification |
 | Binary schema and dictionaries | Sectioned self-describing revision-5 candidate; embedded/external class and string dictionaries; ordered/indexed mappings and independent digest evidence | Complete semantic evidence, contextual compatibility callbacks, qualification and explicit default decision |
 | Compatibility/recovery | Strict/translated/permissive contexts, transactional historical shims, named-field recovery, on-demand portable definitions, host Text mismatch event | Retain and consult partial/unmaterializable definitions; declaration, Binary and Wire conflict events; wider automatic compound inference |
@@ -51,7 +51,7 @@ and bit transport without claiming that final integration.
 The [governing roadmap](../roadmap.md#owner-approved-sequence-2026-12-08)
 sets the following priority sequence, replacing the earlier suggested order:
 
-1. Shared reflected bit/byte execution on a bounded actual class fixture.
+1. Completed initial shared reflected bit/byte fixture using prepared direct-object operations.
 2. After the completed public-documentation scope review, application-defined
    enum-named serialization types and `unsigned int` configuration lookup.
 3. Virtual per-class dispatch with inherited redirection or explicit refusal.
@@ -61,7 +61,7 @@ sets the following priority sequence, replacing the earlier suggested order:
 7. Branch coverage increases of roughly 10–20 percentage points per tranche
    until both libraries independently exceed 80%.
 
-The new dispatch features and quality milestones are planned, not implemented.
+The initial mixed-object fixture is implemented; dispatch features and quality milestones are planned, not implemented.
 A proposed coverage scheduling compromise in the governing roadmap retains
 both targets while interleaving later coverage tranches with concrete development;
 it awaits owner review.
@@ -100,3 +100,12 @@ checks, not a new default format. See verification history for exact scope.
 
 The same three Boolean/profile targets also passed a strict GCC 14.2 Debug
 rebuild and CTest run (0.11 s); complete matrix qualification remains open.
+
+### Latest verification: shared bit/byte direct-object fixture
+
+Strict Clang 17 Debug rebuilt and passed the bit-frame, stream-profile and
+physical-profile suites (3/3, 0.12 s). Strict GCC 14.2 Debug rebuilt and passed
+stream profiles (1/1, 0.03 s). The first-fixture phase criterion is met; the
+next scheduled work is the numeric mode registry, then virtual dispatch.
+Neither general bit-aware documents nor new external qualification is claimed.
+See [verification history](../verification-history.md).

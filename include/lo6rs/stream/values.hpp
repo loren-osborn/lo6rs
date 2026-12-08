@@ -120,7 +120,7 @@ public:
 };
 /// Document-local dispatch over a borrowed compiled plan and borrowed services.
 /// The plan and service owners must outlive this session.
-class CStreamValueSession final : public CStreamValueAccess {
+class CStreamValueSession : public CStreamValueAccess {
     const CCompiledStreamValues& m_values;
     CStreamStringServices m_services;
     StreamOpaquePolicy m_opaque;
