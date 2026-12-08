@@ -825,3 +825,35 @@ strict Clang 17 targets and CTest suites passed (0.11 s). No local MSVC,
 pinned formatting or fresh Doxygen. Re-run the full external matrix before
 qualifying this checkpoint; no feature changes in this repair. See verification
 history for exact scope.
+
+### Embedded selected schema direction and Text revision 6
+
+Starting at CI repair `16a377154f6edfa33fd52f2f5f21775f01b8ad40`, the owner
+favored actual embedded document-specific class schemas over requiring a
+mutable external schema. External/assumed knowledge remains opt-in; named
+resources do not require redundant manifests or content digests. Resource
+contents may change; optional content fingerprints are separate revision
+observations. See the governing design's final section. Revision 6
+(`withSelectedSchema()`) projects portable runtime declarations onto observed
+object classes and ancestry, retaining revision 5 layout evidence, all four
+modes, and ordinary transactional resolution. Unused unsupported descriptors
+no longer block writing. Native binding and custom codec prerequisites remain
+host-supplied. No defaults changed. Next: improve editable class metadata,
+complete semantic/dynamic type knowledge and test named resource resolution
+with selected schemas; then prepare mixed bit/byte reflected transport.
+MSVC repair still awaits the owner's external rerun; last confirmed full
+external qualification is `7d9ebdc`. Do not recreate `old_main`.
+
+### Document-selected embedded Text schema
+
+Starting at the locally tested MSVC repair `16a3771` (external Windows
+qualification still pending), `withSelectedSchema()` explicitly selects Text
+revision 6. The same body traversal collects class identities and ancestry;
+portable declaration capture skips unselected context-owned definitions before
+checking codec support. The class-layout evidence is unchanged from revision 5.
+No whole-catalog fingerprint, resource content hash or manifest is introduced.
+Standalone embedded document-specific schemas are the intended default direction,
+not a default promotion; external/assumed knowledge remains optional. Native
+bindings and opaque custom codec prerequisites remain host knowledge. Next:
+verify contextual resource references across catalogs and complete the semantic
+and editable grammar before qualifying defaults. Owner branch removal persists.

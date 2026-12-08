@@ -313,16 +313,19 @@ public:
     }
 };
 
-/// Capture authoritative context-owned class declarations only. Compatibility
-/// profiles, discovered overrides, catalogs and executable bindings are not
-/// part of this version of the schema document.
-inline CSchemaDocument capture_runtime_schema(const serialization::CAssetContext& context,
-                                              const CSchemaRegistry& codecs) {
+namespace detail {
+// A caller selecting a subset must include all its context-owned ancestors.
+// Keep the original context ordering and do not inspect excluded declarations.
+template <class Select>
+CSchemaDocument capture_runtime_schema_if(const serialization::CAssetContext& context,
+                                          const CSchemaRegistry& codecs, Select select) {
     // Reserve the transport class names before validating declarations, even
     // when this is the first schema operation in the process.
     (void)CSchemaDocument::staticClassInfo();
     CSchemaDocument result;
     for (const auto& cls_ptr : context.classes()) {
+        if (!select(*cls_ptr))
+            continue;
         const auto* runtime_ptr = dynamic_cast<const CRuntimeDefinedClass*>(cls_ptr.get());
         if (!runtime_ptr || !cls_ptr->parent() || !cls_ptr->ownMethods().empty() ||
             !cls_ptr->profiles().empty() || !cls_ptr->metadataValues().empty())
@@ -340,6 +343,8 @@ inline CSchemaDocument capture_runtime_schema(const serialization::CAssetContext
         cls.m_bParentLocal = std::any_of(
             context.classes().begin(), context.classes().end(),
             [&](const auto& owner_ptr) { return owner_ptr.get() == cls_ptr->parent(); });
+        if (cls.m_bParentLocal && !select(*cls_ptr->parent()))
+            throw serialization::CError("selected runtime schema omits local parent");
         if (!cls.m_bParentLocal && !cls_ptr->parent()->nativeDefinition())
             throw serialization::CError("schema parent is not a native or local class");
         for (const auto& property : cls_ptr->ownProperties()) {
@@ -355,6 +360,17 @@ inline CSchemaDocument capture_runtime_schema(const serialization::CAssetContext
         result.m_classes.push_back(std::move(cls));
     }
     return result;
+}
+
+} // namespace detail
+
+/// Capture authoritative context-owned class declarations only. Compatibility
+/// profiles, discovered overrides, catalogs and executable bindings are not
+/// part of this version of the schema document.
+inline CSchemaDocument capture_runtime_schema(const serialization::CAssetContext& context,
+                                              const CSchemaRegistry& codecs) {
+    return detail::capture_runtime_schema_if(context, codecs,
+                                             [](const CClassInfo&) { return true; });
 }
 
 /// A trusted native bridge for a particular published native base. The file

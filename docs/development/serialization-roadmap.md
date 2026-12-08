@@ -238,3 +238,17 @@ See [verification history](../verification-history.md) for tested scope and
   revisions, class identity and exact bounded native restoration.
 - [ ] Prepared reflected mixed bit/byte document transport and additional
   floating-point components; other Wire and historical acceptance items above.
+
+### Standalone schema placement direction (December 7)
+
+- [x] Opt-in Text revision 6: portable runtime declarations projected onto
+  encountered object classes and their ancestors, with revision 5 native/runtime
+  layout evidence and all four document modes.
+- [ ] Qualify embedded document-specific class schema as the proposed standalone
+  Text/Binary default. Preserve explicit external/assumed schema profiles.
+  Complete semantic vocabulary, dynamic property evidence and editable grammar.
+- [ ] Verify named resource identity using property target and payload name;
+  no redundant compatibility manifest or mandatory content fingerprints.
+  Preserve independent ordered catalog mappings for indexed representations.
+  Optional content revision evidence is a separate provider/policy concern.
+- [ ] Continue prepared mixed bit/byte transport and historical acceptance.

@@ -171,6 +171,72 @@ void native_layout_envelope() {
     rejects([&] { (void)envelope.readTree(forbidden, codecs, {}, restricted); });
 }
 
+void selected_schema_envelope() {
+    CSchemaRegistry codecs;
+    const auto envelope = CTextRuntimeSchemaEnvelope::withSelectedSchema();
+    auto source = environment();
+    auto parent_ptr = std::make_unique<CRuntimeDefinedClass>(
+        CName{"SelectedParent", "Selected Parent"}, &CBase::staticClassInfo());
+    parent_ptr->addRuntimeProperty({"score", "Score"}, integer_type<int>(0, 10));
+    const auto& parent = source.m_pAssetContext->addClass(std::move(parent_ptr), factory());
+    auto child_ptr = std::make_unique<CRuntimeDefinedClass>(
+        CName{"SelectedChild", "Selected Child"}, &parent);
+    child_ptr->addRuntimeProperty({"flag", "Flag"}, boolean_type());
+    const auto& child = source.m_pAssetContext->addClass(std::move(child_ptr), factory());
+    auto root_ptr = child.create();
+    child.property("score").set(*root_ptr, 7);
+    child.property("flag").set(*root_ptr, true);
+    std::ostringstream before;
+    envelope.writeTree(before, *root_ptr, codecs, source);
+    auto unused_ptr = std::make_unique<CRuntimeDefinedClass>(
+        CName{"Unused", "Unused"}, &CBase::staticClassInfo());
+    unused_ptr->addRuntimeProperty({"items", "Items"}, sequence_type(integer_type<int>()));
+    const auto& unused = source.m_pAssetContext->addClass(std::move(unused_ptr), factory());
+    std::ostringstream after;
+    envelope.writeTree(after, *root_ptr, codecs, source);
+    check(before.str() == after.str(), "unrelated runtime declaration changed document");
+    const CSchemaNativeBase bases[] = {{&CBase::staticClassInfo(), factory()}};
+    std::istringstream inspect(after.str());
+    const auto declaration = envelope.readSchema(inspect);
+    check(declaration.m_classes.size() == 2 &&
+              declaration.m_classes[0].m_programmatic == "SelectedParent" &&
+              declaration.m_classes[1].m_programmatic == "SelectedChild" &&
+              declaration.m_classes[1].m_bParentLocal,
+          "selected runtime schema lost local ancestor or included unused class");
+    check(envelope.readClassLayouts(inspect).size() == 4, "selected layout ancestry lost");
+    auto target = environment();
+    std::istringstream input(after.str());
+    auto restored_ptr = envelope.readTree(input, codecs, bases, target);
+    check(target.m_pAssetContext->classes().size() == 2 &&
+              restored_ptr->classInfo().property("score").get<int>(*restored_ptr) == 7 &&
+              restored_ptr->classInfo().property("flag").get<bool>(*restored_ptr),
+          "selected schema failed reconstruction");
+    std::ostringstream repeat;
+    envelope.writeTree(repeat, *restored_ptr, codecs, target);
+    check(repeat.str() == after.str(), "selected schema re-export changed bytes");
+    std::ostringstream rejected;
+    auto unsupported_ptr = unused.create();
+    rejects([&] { envelope.writeTree(rejected, *unsupported_ptr, codecs, source); });
+    check(rejected.str().empty(), "unsupported selected declaration partially published");
+    const auto legacy = CTextRuntimeSchemaEnvelope::withScalarAndBitfieldLayouts();
+    rejects([&] { legacy.writeTree(rejected, *root_ptr, codecs, source); });
+    check(rejected.str().empty(), "legacy declaration selection changed");
+    auto failed = environment();
+    std::istringstream truncated(after.str().substr(0, after.str().size() - 1));
+    rejects([&] { (void)envelope.readTree(truncated, codecs, bases, failed); });
+    check(failed.m_pAssetContext->classes().empty(), "failed selected schema published classes");
+    std::istringstream wrong(after.str());
+    rejects([&] { (void)legacy.readTree(wrong, codecs, bases, failed); });
+    std::ostringstream empty;
+    envelope.writeForest(empty, {}, codecs, source);
+    std::istringstream empty_inspect(empty.str());
+    check(envelope.readForestSchema(empty_inspect).m_classes.empty() &&
+              envelope.readClassLayouts(empty_inspect).empty(),
+          "empty forest includes unused definitions");
+    std::istringstream empty_input(empty.str());
+    check(envelope.readForest(empty_input, codecs, {}).empty(), "empty selected forest rejected");
+}
+
 void envelope_document_modes() {
     CSchemaRegistry codecs;
     CBase first, second;
@@ -181,7 +247,8 @@ void envelope_document_modes() {
          {CTextRuntimeSchemaEnvelope{}, CTextRuntimeSchemaEnvelope::mergeFriendly(),
           CTextRuntimeSchemaEnvelope::withClassLayouts(),
           CTextRuntimeSchemaEnvelope::withExtendedClassLayouts(),
-          CTextRuntimeSchemaEnvelope::withScalarAndBitfieldLayouts()}) {
+          CTextRuntimeSchemaEnvelope::withScalarAndBitfieldLayouts(),
+          CTextRuntimeSchemaEnvelope::withSelectedSchema()}) {
         std::ostringstream forest;
         envelope.writeForest(forest, roots, codecs);
         std::istringstream inspect(forest.str());
@@ -925,6 +992,7 @@ void schema_round_trip() {
 int main() try {
     type_codecs();
     native_layout_envelope();
+    selected_schema_envelope();
     envelope_document_modes();
     envelope_modes_rollback();
     extended_layout_envelope();

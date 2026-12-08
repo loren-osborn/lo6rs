@@ -2216,3 +2216,19 @@ knowledge, the agreed subject list/strategies, digest contracts, and Binary
 profile are external; a matched range is not supplied by its checksum. No
 renegotiation, timestamps, autonomous protocol discovery, cross-graph
 transaction or live socket/recovery policy is included in this prototype.
+
+`CTextRuntimeSchemaEnvelope::withSelectedSchema()` selects revision 6 with
+explicit `-6` headers for tree, graph, forest and direct object. It retains the
+three indented parts and revision 5 shape evidence. Unlike revisions 1–5,
+the writer derives the runtime declaration selection from the same object
+body traversal used to collect class layouts, including embedded bodies and
+ancestors. Only selected context-owned runtime classes are captured, in their
+existing parent-before-child context order. A local parent cannot be omitted.
+An empty forest has no declarations or class layouts. Unused context classes
+need not be portable and adding one does not change the document. Unsupported
+selected declarations still fail before any bytes are published. The reader
+retains the same strict layout verification and transactional installation.
+The portable declaration registry does not infer arbitrary custom codec
+prerequisites; these remain host responsibilities. Native implementations and
+named resource catalogs are not embedded by this revision. Legacy defaults,
+revisions 1–5, and Binary bytes are unchanged.

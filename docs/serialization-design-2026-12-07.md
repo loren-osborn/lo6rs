@@ -619,3 +619,41 @@ implementations and all layout comparison occurs before dependent native
 publication within the existing asset transaction. The physical metadata
 remains counted; dynamic vocabulary, contextual resource knowledge, other
 constraints/defaults, and the final editable grammar remain outstanding.
+
+### Embedded document-specific schemas and resource identity (December 7)
+
+For the proposed default standalone Text and Binary profiles, prefer embedding
+actual serialization-relevant class declarations for the document's used
+classes and their ancestor closure, rather than a mutable shared schema or
+hash of the entire application schema. This is a direction for qualification,
+not promotion of a default. Preserve external and assumed knowledge as explicit
+options (e.g. many small records in one controlled container). An embedded
+schema preserves the historical knowledge needed for translation; a checksum
+can verify a candidate but cannot reconstruct missing declarations. A digest
+of an entire external schema needlessly rejects unrelated class changes. If
+optional projection digests are used, identify the selected classes and
+ancestors independently and hash their canonical semantic definitions, not
+file whitespace or unrelated entries. Per-class evidence is optional for
+localizing mismatches. Do not introduce subset probabilistic hashes as a
+requirement for correctness.
+
+For named resource references, the class property types identify the target
+lists and payload values identify the resource names. Verify these through
+ordinary contextual resolution; do not duplicate a resource manifest merely
+for compatibility. Changing a resource's contents is valid during development.
+Content fingerprints, if supplied by a host/provider, are optional revision
+observations, distinct from identity, order, structural compatibility and
+resource existence. Do not require loading resources to compute them. Indexed
+references still require an authoritative ordered mapping. A schema can be
+self-contained while the referenced assets and native implementations remain
+external prerequisites. Exact historical asset reconstruction may select a
+separate stronger content-validation policy.
+
+The selected-schema Text prototype (revision 6) closes one concrete gap:
+its portable runtime declarations are limited to encountered object classes
+and their ancestry, using the existing layout traversal and staged payload.
+It retains revision 5 semantic layout evidence and explicit host authorization.
+Unrelated context classes, even unsupported portable descriptors, are omitted.
+This is not complete arbitrary type-dependency discovery: custom codec
+prerequisites and native bindings remain host knowledge. No new resource
+manifest or content digest, no automatic translation or format selection.

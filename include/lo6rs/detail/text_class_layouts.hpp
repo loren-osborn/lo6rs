@@ -156,6 +156,7 @@ inline void extend_text_type_shape(const CType& type, CBinaryTypeLayout& shape,
 class CTextClassLayouts {
     memory::Vector<CBinaryClassLayout> m_entries;
     memory::Map<std::string, std::size_t, std::less<>> m_indices;
+    memory::Set<const CClassInfo*> m_capturedClasses;
     const std::size_t m_maxDepth;
     const TextLayoutEvidence m_evidence;
 
@@ -205,6 +206,7 @@ class CTextClassLayouts {
         const auto index = m_entries.size();
         m_entries.push_back({class_name, parent, std::move(properties)});
         m_indices.emplace(class_name, index);
+        m_capturedClasses.insert(&cls);
         return index;
     }
 
@@ -219,6 +221,9 @@ public:
     }
     const auto& entries() const noexcept {
         return m_entries;
+    }
+    bool captured(const CClassInfo& cls) const {
+        return m_capturedClasses.contains(&cls);
     }
     void capture(const CObject& object, const CContext& c) {
         if (object.genericData() && object.genericData()->m_unknownClassName)

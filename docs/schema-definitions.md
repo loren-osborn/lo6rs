@@ -300,3 +300,15 @@ paired named-enum spellings/default to the recursive layout evidence. This
 is not a request to install those native types. Plain or unrecognized numeric
 storage descriptors explicitly supply shape only. Other semantic metadata
 and the final editable class grammar remain outstanding.
+
+### Document-selected portable declarations
+
+The opt-in revision 6 Text runtime-schema envelope uses the same portable
+record vocabulary, selecting only context-owned runtime classes reached by
+object traversal and their ancestors. The existing standalone
+`capture_runtime_schema()` still exports the entire context. Selection is by
+authoritative class identity, not by a checksum or matching spelling. A
+selected local parent is required in the same batch. Unsupported unused
+classes do not prevent writing the selected document; unsupported selected
+classes do. Custom codec prerequisites and trusted native bases remain host
+knowledge. See [Text envelopes](stream-formats.md#text-envelope-with-portable-runtime-schema-prototype).
