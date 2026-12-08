@@ -18,6 +18,7 @@ class CStringDictionary final : public CStreamStringPool {
     memory::Vector<std::size_t> m_offsets;
     std::string m_blob;
     CStreamDictionary<memory::String, memory::CStringHash, std::equal_to<>> m_strings;
+    bool m_fixed = false;
     void putIndex(std::ostream& out, std::size_t n) const {
         m_index.write(out, n);
     }
@@ -30,6 +31,8 @@ public:
             throw CError("binary string limit exceeded");
         if (auto found = m_strings.find(value))
             return *found;
+        if (m_fixed)
+            throw CError("string absent from fixed binary dictionary");
         if (m_offsets.size() >= c.m_maxCollection || m_blob.size() > c.m_maxGraphBytes ||
             value.size() > c.m_maxGraphBytes - m_blob.size())
             throw CError("binary string dictionary budget exceeded");
@@ -37,6 +40,22 @@ public:
         m_offsets.push_back(m_blob.size());
         m_blob.append(value);
         return id;
+    }
+    /// Install an ordered, immutable logical mapping in a fresh session.
+    /// Reject duplicates and limits before publishing the candidate.
+    void installFixed(const memory::Vector<std::string>& entries, const CContext& c) {
+        if (m_fixed || !m_offsets.empty() || !m_blob.empty())
+            throw CError("binary string dictionary already initialized");
+        CStringDictionary candidate(m_offsetsEncoding, m_index);
+        for (const auto& entry : entries) {
+            const auto expected = candidate.m_offsets.size();
+            if (candidate.internString(entry, c) != expected)
+                throw CError("duplicate fixed binary dictionary entry");
+        }
+        m_offsets = std::move(candidate.m_offsets);
+        m_blob = std::move(candidate.m_blob);
+        m_strings = std::move(candidate.m_strings);
+        m_fixed = true;
     }
     /// Borrow the exact byte spelling associated with an encounter-order ID.
     std::string_view lookupString(std::size_t id) const override {
@@ -74,6 +93,8 @@ public:
     }
     /// Decode into a fresh reader pool; reject duplicate entries and malformed offsets.
     void decodeStrings(std::string_view bytes, const CContext& c) {
+        if (m_fixed || !m_offsets.empty() || !m_blob.empty())
+            throw CError("binary string dictionary already initialized");
         if (bytes.size() > c.m_maxGraphBytes)
             throw CError("binary string dictionary byte limit exceeded");
         std::istringstream in{std::string(bytes)};

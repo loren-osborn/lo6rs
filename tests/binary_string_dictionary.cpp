@@ -90,6 +90,34 @@ void check_pool(BinaryOffsetEncoding offsets, const CStreamIndexCodec& index, un
     rejects([&] { writer.internString("new", limits); }, "narrower byte budget underflow");
     check(writer.snapshot().size() == 3, "failed insertion changed the pool");
 }
+void check_fixed_pool() {
+    CContext limits;
+    CStringDictionary pool(BinaryOffsetEncoding::FIXED32, *varuint_index());
+    const std::string binary("a\0b", 3);
+    const memory::Vector<std::string> entries{"second", "", binary, "first"};
+    rejects([&] { pool.installFixed({"duplicate", "duplicate"}, limits); },
+            "duplicate external entries accepted");
+    check(pool.snapshot().empty(), "failed installation changed pool");
+    auto small = limits;
+    small.m_maxCollection = 3;
+    rejects([&] { pool.installFixed(entries, small); }, "external count limit ignored");
+    small = limits;
+    small.m_maxGraphBytes = 2;
+    rejects([&] { pool.installFixed(entries, small); }, "external byte limit ignored");
+    small = limits;
+    small.m_maxString = 2;
+    rejects([&] { pool.installFixed(entries, small); }, "external entry limit ignored");
+    pool.installFixed(entries, limits);
+    check(pool.snapshot() == entries, "fixed pool changed entry order");
+    check(pool.internString("first", limits) == 3 && pool.internString(binary, limits) == 2,
+          "fixed pool did not retain IDs");
+    rejects([&] { pool.internString("missing", limits); }, "fixed pool grew");
+    rejects([&] { pool.installFixed({}, limits); }, "fixed pool replaced");
+    check(pool.snapshot() == entries, "failed fixed operation changed pool");
+    CStringDictionary empty(BinaryOffsetEncoding::FIXED32, *varuint_index());
+    empty.installFixed({}, limits);
+    rejects([&] { empty.internString("", limits); }, "empty fixed pool grew");
+}
 } // namespace
 
 int main() {
@@ -99,6 +127,7 @@ int main() {
             check_pool(offsets, *varuint_index(), 1, width);
             check_pool(offsets, *little_endian_index32(), 4, width);
         }
+        check_fixed_pool();
         std::cout << "binary string dictionary: PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
