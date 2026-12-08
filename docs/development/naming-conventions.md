@@ -7,6 +7,8 @@ and lower_snake_case free functions, ordinary locals and parameters.
 Runtime pointer and Boolean locals/parameters use `_ptr` and `_bool`.
 Members and mutable globals use `m_`, `sm_` or `g_`, followed by the
 appropriate `p` or `b` marker for pointers or Booleans; do not combine markers.
+Omit pointer/Boolean prefixes and suffixes for variable bases with fewer than
+four letters (count letters only); keep member/global scope prefixes.
 No Hungarian marker is required on a function name. See the shared policy for
 standard-library and SDK interoperability exceptions.
 

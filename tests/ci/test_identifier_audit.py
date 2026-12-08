@@ -40,6 +40,30 @@ class IdentifierRules(unittest.TestCase):
                              ("isValid", "bool"), ("is_valid", "bool")):
             self.assertFalse(MODULE.conforms(name, "local", marker))
 
+    def test_short_variable_names(self):
+        for marker, prefix in (("ptr", "p"), ("bool", "b")):
+            for base in ("x", "id", "src", "x_2", "a_bc"):
+                with self.subTest(marker=marker, base=base):
+                    self.assertTrue(MODULE.conforms(base, "local", marker))
+                    self.assertFalse(MODULE.conforms(base + "_" + marker, "local", marker))
+            for base in ("flag", "a_bcd", "abcd2"):
+                self.assertFalse(MODULE.conforms(base, "local", marker))
+                self.assertTrue(MODULE.conforms(base + "_" + marker, "local", marker))
+            for scope, scope_prefix in (("field", "m_"), ("static", "sm_"), ("global", "g_")):
+                for base in ("x", "id", "src", "v2", "aBc"):
+                    self.assertTrue(MODULE.conforms(scope_prefix + base, scope, marker))
+                    self.assertFalse(MODULE.conforms(scope_prefix + prefix + base[0].upper() + base[1:], scope, marker))
+                    self.assertFalse(MODULE.conforms(base, scope, marker))
+                    other_prefix = "b" if prefix == "p" else "p"
+                    self.assertFalse(MODULE.conforms(scope_prefix + other_prefix + base[0].upper() + base[1:], scope, marker))
+                for base in ("flag", "aBcd", "abcd2"):
+                    self.assertFalse(MODULE.conforms(scope_prefix + base, scope, marker))
+                    self.assertTrue(MODULE.conforms(scope_prefix + prefix + base[0].upper() + base[1:], scope, marker))
+            self.assertFalse(MODULE.conforms("", "local", marker))
+            self.assertFalse(MODULE.conforms("x_", "local", marker))
+            self.assertFalse(MODULE.conforms("a__b", "local", marker))
+            self.assertFalse(MODULE.conforms("X", "local", marker))
+
     def test_scope_and_constant_rules(self):
         for scope, prefix in (("field", "m_"), ("static", "sm_"), ("global", "g_")):
             self.assertTrue(MODULE.conforms(prefix + "objectCount", scope))
@@ -102,11 +126,20 @@ int* invalid_global;
 int freeFunction() { return 0; }
 struct CProbe {
     bool ready;
+    bool m_ok;
+    bool m_bYes;
+    int* m_id;
+    int* m_pSrc;
     bool* m_pFlag;
     static constexpr bool DEFAULT_ENABLED = true;
     template<class T> CProbe(T value) { (void)value; }
 };
-void sample(bool& condition, int* raw) {
+void sample(bool& condition, int* raw, int* long_name) {
+    auto* id = raw;
+    auto* src_ptr = raw;
+    bool ok = condition;
+    bool yes_bool = condition;
+    (void)id; (void)src_ptr; (void)ok; (void)yes_bool; (void)long_name;
     bool valid_bool = condition;
     auto* item_ptr = raw;
     constexpr bool
@@ -126,7 +159,7 @@ void sample(bool& condition, int* raw) {
             with contextlib.redirect_stdout(io.StringIO()) as output, contextlib.redirect_stderr(io.StringIO()):
                 self.assertEqual(MODULE.main(args), 1)
             self.assertEqual({r["identifier"] for r in csv.DictReader(io.StringIO(output.getvalue()), delimiter="\t")},
-                             {"ready", "condition", "raw", "local_constant", "multiline_constant", "invalid_global", "freeFunction"})
+                             {"ready", "condition", "long_name", "src_ptr", "yes_bool", "m_bYes", "m_pSrc", "local_constant", "multiline_constant", "invalid_global", "freeFunction"})
             source.write_text("this is not valid C++;\n")
             with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as errors:
                 self.assertEqual(MODULE.main(args), 2)

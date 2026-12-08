@@ -68,6 +68,11 @@ def type_marker(kind, spelling, reference=False):
     return ""
 
 
+def short_base(name):
+    """Count ASCII letters only, after removing scope and type markers."""
+    return sum(c.isascii() and c.isalpha() for c in name) < 4
+
+
 def conforms(name, scope, marker="", named_constant=False):
     """Evaluate one declaration, leaving semantic exceptions for review."""
     if named_constant:
@@ -78,9 +83,11 @@ def conforms(name, scope, marker="", named_constant=False):
         if marker:
             suffix = "_" + marker
             if not name.endswith(suffix):
-                return False
+                return short_base(name) and not name.endswith(("_ptr", "_bool"))
             # An outer pointer to bool has only the pointer marker.
-            return not name[:-len(suffix)].endswith(("_ptr", "_bool"))
+            base = name[:-len(suffix)]
+            return (bool(SNAKE.fullmatch(base)) and not short_base(base)
+                    and not base.endswith(("_ptr", "_bool")))
         return True
     if scope in ("field", "static", "global"):
         prefix = {"field": "m_", "static": "sm_", "global": "g_"}[scope]
@@ -88,8 +95,10 @@ def conforms(name, scope, marker="", named_constant=False):
             return False
         stem = name[len(prefix):]
         if marker:
-            return bool(re.fullmatch(("p" if marker == "ptr" else "b") +
-                                     r"[A-Z][A-Za-z0-9]*", stem))
+            if re.fullmatch(r"[pb][A-Z][A-Za-z0-9]*", stem):
+                return (stem[0] == ("p" if marker == "ptr" else "b")
+                        and not short_base(stem[1:]))
+            return bool(CAMEL.fullmatch(stem)) and short_base(stem)
         return bool(CAMEL.fullmatch(stem))
     if scope == "method":
         return bool(CAMEL.fullmatch(name))

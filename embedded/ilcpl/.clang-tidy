@@ -28,12 +28,16 @@ CheckOptions:
   readability-identifier-naming.ParameterCase: lower_case
   readability-identifier-naming.PointerParameterCase: lower_case
   readability-identifier-naming.PointerParameterSuffix: _ptr
+  readability-identifier-naming.PointerParameterIgnoredRegexp: '^[a-z][0-9_]*([a-z][0-9_]*){0,2}$'
   readability-identifier-naming.ConstantPointerParameterCase: lower_case
   readability-identifier-naming.ConstantPointerParameterSuffix: _ptr
+  readability-identifier-naming.ConstantPointerParameterIgnoredRegexp: '^[a-z][0-9_]*([a-z][0-9_]*){0,2}$'
   readability-identifier-naming.LocalPointerCase: lower_case
   readability-identifier-naming.LocalPointerSuffix: _ptr
+  readability-identifier-naming.LocalPointerIgnoredRegexp: '^[a-z][0-9_]*([a-z][0-9_]*){0,2}$'
   readability-identifier-naming.LocalConstantPointerCase: lower_case
   readability-identifier-naming.LocalConstantPointerSuffix: _ptr
+  readability-identifier-naming.LocalConstantPointerIgnoredRegexp: '^[a-z][0-9_]*([a-z][0-9_]*){0,2}$'
   readability-identifier-naming.TypeAliasCase: CamelCase
   readability-identifier-naming.ConceptCase: CamelCase
   readability-identifier-naming.TypeTemplateParameterCase: CamelCase
