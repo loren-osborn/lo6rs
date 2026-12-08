@@ -657,3 +657,11 @@ Unrelated context classes, even unsupported portable descriptors, are omitted.
 This is not complete arbitrary type-dependency discovery: custom codec
 prerequisites and native bindings remain host knowledge. No new resource
 manifest or content digest, no automatic translation or format selection.
+
+An integration regression exercises the named-resource policy through the
+selected Text envelope: reordered catalog slots, an extra unrelated name,
+and changed contents do not affect the document bytes. The ordinary reader
+resolves actual names without loading payloads; missing names fail and
+transactional direct restoration preserves the previous destination. This
+is evidence for the existing named reference path, not a new manifest,
+content-validation policy, or general native catalog installation mechanism.

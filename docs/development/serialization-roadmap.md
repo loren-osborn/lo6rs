@@ -252,3 +252,6 @@ See [verification history](../verification-history.md) for tested scope and
   Preserve independent ordered catalog mappings for indexed representations.
   Optional content revision evidence is a separate provider/policy concern.
 - [ ] Continue prepared mixed bit/byte transport and historical acceptance.
+- [x] Selected Text named-resource integration coverage: reordered slots,
+  changed payloads, unrelated entries, lazy residency, stable re-export,
+  missing names and direct-object rollback.

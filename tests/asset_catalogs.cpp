@@ -1,5 +1,6 @@
 #include <lo6rs/lo6rs.hpp>
 #include <lo6rs/configured_stream.hpp>
+#include <lo6rs/text_runtime_schema.hpp>
 #include <iostream>
 #include <sstream>
 #include <source_location>
@@ -206,10 +207,70 @@ void check_contexts() {
     rejects([&] { read_object(malformed, second, text, a); });
     check(*second.m_item == 21 && *second.m_required == 20);
 }
+void check_selected_schema_resources() {
+    initialize_self_reflection();
+    // The native list was initialized by check_contexts(). The stored schema
+    // describes the list identity; the payload names, not native slots or
+    // contents, select entries from the reader's catalog.
+    auto a_ptr = make_catalog(100, false), b_ptr = make_catalog(200, true);
+    CContext a, b;
+    a.m_pAssetContext = std::make_shared<CAssetContext>();
+    b.m_pAssetContext = std::make_shared<CAssetContext>();
+    a.m_pAssetContext->bindCatalog(a_ptr);
+    b.m_pAssetContext->bindCatalog(b_ptr);
+    b_ptr->appendNamed("extra", [] { return std::make_unique<int>(300); });
+    CAsset source;
+    std::istringstream original(R"({"Item"="first";"Required"="first";})");
+    read_object(original, source, format<CText>(), a);
+    const schema::CSchemaRegistry codecs;
+    const auto envelope = CTextRuntimeSchemaEnvelope::withSelectedSchema();
+    std::ostringstream out;
+    envelope.writeTree(out, source, codecs, a);
+    const auto bytes = out.str();
+    std::istringstream inspect(bytes);
+    check(envelope.readSchema(inspect).m_classes.empty());
+    const auto layouts = envelope.readClassLayouts(inspect);
+    check(layouts.size() == 2 && layouts.back().m_properties.size() == 2);
+    const auto& fields = layouts.back().m_properties;
+    check(fields[0].m_type.m_tag == "resource-name" &&
+          fields[0].m_type.m_settings == memory::Vector<std::string>{"items", "nullable"} &&
+          fields[1].m_type.m_settings == memory::Vector<std::string>{"items", "nonnull"});
+    check(!a_ptr->resident(0) && !a_ptr->resident(1));
+    std::istringstream input(bytes + "next");
+    auto restored_ptr = envelope.readTree(input, codecs, {}, b);
+    const auto& restored = dynamic_cast<const CAsset&>(*restored_ptr);
+    check(restored.m_item.index() == 1 && restored.m_required.index() == 1 &&
+          input.peek() == 'n' && !b_ptr->resident(1));
+    std::ostringstream repeat;
+    envelope.writeTree(repeat, restored, codecs, b);
+    check(repeat.str() == bytes && !b_ptr->resident(1));
+    check(*restored.m_item == 200 && *source.m_item == 100);
+    // An absent name must still fail; content changes do not bypass identity.
+    auto missing_ptr = std::make_shared<Catalog>(CName{"items", "Items"}, Catalog::Edges{},
+                                                 CAsciibetical{}, ListRegistration::CONTEXT_LOCAL);
+    missing_ptr->appendNamed("second", [] { return std::make_unique<int>(400); });
+    CContext missing;
+    missing.m_pAssetContext = std::make_shared<CAssetContext>();
+    missing.m_pAssetContext->bindCatalog(missing_ptr);
+    std::istringstream absent(bytes);
+    rejects([&] { (void)envelope.readTree(absent, codecs, {}, missing); });
+    check(missing_ptr->count(0) == 0 && !missing_ptr->resident(0));
+    // Direct reads preserve the previous destination on failure.
+    CAsset destination;
+    std::istringstream previous(R"({"Item"="second";"Required"="second";})");
+    read_object(previous, destination, format<CText>(), missing);
+    std::ostringstream direct;
+    envelope.writeObject(direct, source, codecs, a);
+    std::istringstream bad(direct.str());
+    rejects([&] { envelope.readObject(bad, destination, codecs, {}, missing); });
+    check(destination.m_item.index() == 0 && destination.m_required.index() == 0 &&
+          missing_ptr->count(0) == 2 && !missing_ptr->resident(0));
+}
 } // namespace
 int main() try {
     check_contexts();
     check_named_lists();
+    check_selected_schema_resources();
     std::cout << "asset catalogs PASS\n";
     return 0;
 } catch (const std::exception& error) {

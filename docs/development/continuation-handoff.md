@@ -843,3 +843,14 @@ complete semantic/dynamic type knowledge and test named resource resolution
 with selected schemas; then prepare mixed bit/byte reflected transport.
 MSVC repair still awaits the owner's external rerun; last confirmed full
 external qualification is `7d9ebdc`. Do not recreate `old_main`.
+
+### Named resource identity regression
+
+Revision 6 now has an end-to-end resource identity regression: the same
+selected schema and payload names decode with reordered slots, an extra
+unrelated entry and updated payloads in a separately bound catalog. No
+payload load is needed for writing, reading or identical re-export. Missing
+names fail; failed direct-object reads retain the prior destination and
+reference counts. This exercises existing name-resolution behavior rather
+than introducing a second manifest or a digest. Next: editable metadata,
+remaining semantic/dynamic knowledge and prepared mixed bit/byte transport.

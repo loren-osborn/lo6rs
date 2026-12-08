@@ -3696,3 +3696,15 @@ Build attempts were interrupted and one overlapped compilation produced
 errors before the stable-source rebuild passed. The separate graph target
 was not completed. No MSVC or full matrix claim, fresh pinned formatting or
 Doxygen generation. Existing default representations are unchanged.
+
+## Selected Text named resources (2026-12-07)
+
+A new integration test in `asset_catalogs.cpp` checks catalog identity in
+class layout metadata, reordered native slots, changed resource contents,
+unrelated extra entries, lazy resource residency, byte-identical re-export,
+missing names and transactional direct-object failure. The first run
+identified missing self-reflection initialization in the fixture; explicit
+initialization corrected it. Strict Clang 17 Debug asset catalogs and schema
+definitions CTest suites passed together (2/2, 0.09 s). No production resource
+codec changes, no resource content hashes, no full external CI or regenerated
+API reference claimed.
