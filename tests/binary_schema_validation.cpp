@@ -89,6 +89,48 @@ void stored_class_dictionary() {
     strings.reset();
     LO6RS_TEST_THROWS(load_graph(external, document));
 }
+// The versioned, self-describing candidate is an explicit selection. Existing
+// readers continue to require their agreed physical revision.
+void self_describing_profile() {
+    CEntry a, b;
+    a.m_pNext = &b;
+    b.m_pNext = &a;
+    const auto legacy = graph_bytes(default_binary_format(), a);
+    const auto config = CBinaryConfiguration::selfDescribing();
+    const CCompiledBinaryFormat candidate(config);
+    const auto bytes = graph_bytes(candidate, a);
+    LO6RS_TEST_CHECK(bytes.substr(0, 8) == std::string("LO6B\x05\0\0\0", 8));
+    const auto info = inspect(candidate, bytes);
+    LO6RS_TEST_CHECK(!info.m_strings.empty() && !info.m_classes.empty() &&
+                     info.m_classDictionaryEvidence && info.m_dynamicVocabularyEvidence &&
+                     info.m_classDescriptionEvidence.size() == info.m_classes.size());
+    LO6RS_TEST_CHECK(candidate.readerKnowledge().analyze({}).complete());
+    auto graph = load_graph(candidate, bytes);
+    check_graph(graph, a, b);
+    LO6RS_TEST_THROWS(load_graph(candidate, legacy));
+    LO6RS_TEST_THROWS(load_graph(default_binary_format(), bytes));
+    LO6RS_TEST_CHECK(graph_bytes(default_binary_format(), a) == legacy);
+    auto corrupt = bytes;
+    corrupt.at(static_cast<std::size_t>(info.m_sectionOffsets[2]) - 1) ^= 1;
+    LO6RS_TEST_THROWS(inspect(candidate, corrupt));
+    LO6RS_TEST_THROWS(load_graph(candidate, corrupt));
+    CEntry leaf, decoded;
+    leaf.m_number = -7;
+    const auto direct = candidate.encodeObject(leaf);
+    std::istringstream input(direct);
+    candidate.readObjectStrict(input, direct.size(), decoded);
+    LO6RS_TEST_CHECK(decoded.m_number == -7 && decoded.m_words == leaf.m_words);
+    std::ostringstream tree;
+    candidate.writeTree(tree, leaf);
+    std::istringstream tree_input(tree.str());
+    auto tree_root = candidate.readTreeStrict(tree_input);
+    LO6RS_TEST_CHECK(dynamic_cast<const CEntry&>(*tree_root).m_number == -7);
+    const CObject* roots[]{&leaf};
+    const auto forest = candidate.encodeTreeSection(roots);
+    std::istringstream forest_input(forest);
+    auto trees = candidate.readTreeSectionStrict(forest_input, forest.size());
+    LO6RS_TEST_CHECK(trees.size() == 1 && dynamic_cast<const CEntry&>(*trees.front()).m_number == -7);
+}
 void global_validation() {
     CEntry a, b;
     a.m_pNext = &b;
@@ -510,6 +552,7 @@ void dynamic_vocabulary_validation() {
 }
 int main() try {
     stored_class_dictionary();
+    self_describing_profile();
     global_validation();
     per_class_validation();
     external_class_validation();

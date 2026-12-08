@@ -106,6 +106,17 @@ struct CBinaryConfiguration {
     static CBinaryConfiguration dictionary() {
         return {};
     }
+    /// Versioned self-describing Binary candidate, with embedded class and
+    /// string dictionaries and independent schema/vocabulary mismatch checks.
+    /// Does not change the legacy dictionary() profile or infer a reader plan.
+    static CBinaryConfiguration selfDescribing() {
+        auto c = dictionary();
+        c.m_revision = 5;
+        c.m_pClassDictionaryDigest = crc32_digest();
+        c.m_pClassDescriptionDigest = crc32_digest();
+        c.m_pDynamicVocabularyDigest = crc32_digest();
+        return c;
+    }
     static CBinaryConfiguration packed() {
         CBinaryConfiguration c;
         c.m_magic.clear();

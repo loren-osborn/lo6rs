@@ -1775,3 +1775,16 @@ independent of the parent. Use a bounded, complete-consumption frame (e.g.
 payload extent. The child limit is a ceiling, not a reservation from an
 aggregate budget. Publication and arbitrary host callback effects are not
 rolled back by these context helpers.
+
+### Versioned self-describing Binary candidate
+
+`CBinaryConfiguration::selfDescribing()` selects the existing LO6B header and
+revision 5, the embedded string and class dictionaries, numeric graph identities,
+length-framed fields and compatible schema evolution of `dictionary()`, plus
+CRC32 global class-dictionary, individual class-description and dynamic-type
+vocabulary checks. No external mapping is required for these dictionaries.
+Inspection verifies the evidence without constructing native objects. It does
+not authenticate data or verify resource contents, native implementations, or
+every object byte. Existing `dictionary()` and `default_binary_format()` retain
+their revision-1 bytes. Revision 5 is an explicitly selected candidate, not a
+format autodetection mechanism or a finalized compatibility promise.
