@@ -67,6 +67,32 @@ void independent_buffers() {
               "independent graph reconstruction failed");
         check(format.joinSections(format.encodeGraphSections(graph)) == out.str(),
               "owned graph staging changed bytes");
+        std::ostringstream tree_out;
+        format.writeTree(tree_out, record);
+        const auto tree = format.encodeTreeSections(record);
+        check(format.joinSections(tree) == tree_out.str(), "tree staging changed bytes");
+        check(dynamic_cast<CRecord&>(*format.readTreeSections(tree)).m_value == 42,
+              "staged tree reconstruction failed");
+        CRecord other;
+        other.m_value = 17;
+        const std::array<const CObject*, 2> roots{&record, &other};
+        const auto forest = format.encodeForestSections(roots);
+        check(format.joinSections(forest) == format.encodeTreeSection(roots),
+              "forest staging changed bytes");
+        check(format.readForestSections(forest).size() == 2, "forest reconstruction failed");
+        check(format.readForestSections(format.encodeForestSections({})).empty(),
+              "empty staged forest failed");
+        const auto direct = format.encodeObjectSections(record);
+        check(format.joinSections(direct) == format.encodeObject(record),
+              "direct object staging changed bytes");
+        CRecord destination;
+        destination.m_value = -1;
+        format.readObjectSections(direct, destination);
+        check(destination.m_value == 42, "staged direct reconstruction failed");
+        destination.m_value = -1;
+        rejects([&] { format.readObjectSections(tree, destination); });
+        check(destination.m_value == -1, "failed staged read modified destination");
+        rejects([&] { (void)format.readTreeSections(staged); });
         auto broken = staged;
         broken.m_sections.erase("classes");
         rejects([&] { (void)format.readGraphSections(broken); });
@@ -95,6 +121,9 @@ void independent_buffers() {
     verify(CCompiledBinaryFormat(reversed));
     const CCompiledBinaryFormat bare(CBinaryConfiguration::packed());
     rejects([&] { (void)bare.encodeGraphSections(record); });
+    rejects([&] { (void)bare.encodeTreeSections(record); });
+    rejects([&] { (void)bare.encodeForestSections({}); });
+    rejects([&] { (void)bare.encodeObjectSections(record); });
 }
 } // namespace
 

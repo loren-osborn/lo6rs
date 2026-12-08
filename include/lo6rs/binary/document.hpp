@@ -326,6 +326,36 @@ public:
         }, graph.m_pStreamProvenance);
         return transport().stage(std::move(prepared.m_sections), prepared.m_maxBytes, prepared.m_flags);
     }
+    /// Stage a tree into independent physical buffers with ordinary recovery provenance.
+    CBinarySectionBuffers encodeTreeSections(const CObject& root, const CContext& c = {}) const {
+        if (m_configuration.m_magic.empty())
+            throw CError("sectioned binary profile required");
+        auto prepared = prepareDocument(c, DocumentMode::TREE, [&](auto& body, auto& options) {
+            serialization::write_tree(body, root, format<CBinary>(), options);
+        }, rootProvenance(root));
+        return transport().stage(std::move(prepared.m_sections), prepared.m_maxBytes, prepared.m_flags);
+    }
+    /// Stage a forest (including an empty forest) with shared dictionaries.
+    CBinarySectionBuffers encodeForestSections(std::span<const CObject* const> roots,
+                                               const CContext& c = {}) const {
+        if (m_configuration.m_magic.empty())
+            throw CError("sectioned binary profile required");
+        auto prepared = prepareDocument(c, DocumentMode::FOREST, [&](auto& body, auto& options) {
+            detail::literal(body, serialization::encode_tree_section(roots, format<CBinary>(), options));
+        }, forestProvenance(roots));
+        return transport().stage(std::move(prepared.m_sections), prepared.m_maxBytes, prepared.m_flags);
+    }
+    /// Stage an authoritative native object with its class identity.
+    CBinarySectionBuffers encodeObjectSections(const CObject& object, const CContext& c = {}) const {
+        if (m_configuration.m_magic.empty())
+            throw CError("sectioned binary profile required");
+        auto prepared = prepareDocument(c, DocumentMode::DIRECT_OBJECT, [&](auto& body, auto& options) {
+            options.m_pBinaryDocument->writeClass(
+                body, binary_detail::class_name(object.classInfo(), options), options);
+            serialization::write_object(body, object, format<CBinary>(), options);
+        }, rootProvenance(object));
+        return transport().stage(std::move(prepared.m_sections), prepared.m_maxBytes, prepared.m_flags);
+    }
     /// Reassemble independent physical buffers into the original document bytes.
     /// This validates the header directory and extents, not native content.
     std::string joinSections(const CBinarySectionBuffers& buffers, const CContext& c = {}) const {
@@ -336,6 +366,30 @@ public:
     CObjectGraph readGraphSections(const CBinarySectionBuffers& buffers, const CContext& c = {}) const {
         std::istringstream in(joinSections(buffers, c));
         return readGraph(in, c);
+    }
+    /// Read independent tree buffers using ordinary tree reconstruction.
+    std::shared_ptr<CObject> readTreeSections(
+        const CBinarySectionBuffers& buffers, const CContext& c = {},
+        const CClassInfo& expected = CObject::staticClassInfo()) const {
+        std::istringstream in(joinSections(buffers, c));
+        return readTree(in, c, expected);
+    }
+    /// Read independent forest buffers, using the exact joined extent.
+    memory::Vector<std::shared_ptr<CObject>> readForestSections(
+        const CBinarySectionBuffers& buffers, const CContext& c = {},
+        const CClassInfo& expected = CObject::staticClassInfo()) const {
+        auto bytes = joinSections(buffers, c);
+        const auto size = bytes.size();
+        std::istringstream in(std::move(bytes));
+        return readTreeSection(in, size, c, expected);
+    }
+    /// Read independent direct-object buffers with ordinary destination rollback.
+    void readObjectSections(const CBinarySectionBuffers& buffers, CObject& object,
+                            const CContext& c = {}) const {
+        auto bytes = joinSections(buffers, c);
+        const auto size = bytes.size();
+        std::istringstream in(std::move(bytes));
+        readObject(in, size, object, c);
     }
     /// Reconstruct an owning graph with the supplied unknown-field policy.
     /// Preserved opaque graph identities are retained by the returned graph.
