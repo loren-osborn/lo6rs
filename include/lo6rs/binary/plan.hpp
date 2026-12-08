@@ -160,6 +160,10 @@ inline void validate(const CBinaryConfiguration& f) {
         (f.m_magic.empty() || f.m_revision <= 1 || f.m_schemas != BinarySchemaSource::EMBEDDED ||
          f.m_pClassDictionaryDigest->identity().empty()))
         throw CError("class dictionary digest requires a versioned embedded schema");
+    if (f.m_pClassDescriptionDigest &&
+        (f.m_magic.empty() || f.m_revision <= 1 || f.m_schemas != BinarySchemaSource::EMBEDDED ||
+         f.m_pClassDescriptionDigest->identity().empty()))
+        throw CError("class description digest requires a versioned embedded schema");
     if (f.m_schemas == BinarySchemaSource::VERSIONED_EXTERNAL &&
         (f.m_classVersions.empty() == !f.m_classVersion))
         throw CError("versioned binary schema requires exactly one version map or provider");

@@ -226,6 +226,8 @@ public:
                 step.m_provides.push_back(keys);
                 if (m_configuration.m_pClassDictionaryDigest)
                     step.m_verifies.push_back(schema.m_key);
+                if (m_configuration.m_pClassDescriptionDigest)
+                    step.m_verifies.push_back({KnowledgeKind::CLASS_SCHEMA, "individual document classes"});
             } else if (section.m_name == "objects") {
                 // Actual reconstruction starts after all section states have
                 // been decoded, including unrelated custom sections.

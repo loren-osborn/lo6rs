@@ -1460,3 +1460,11 @@ inspection and before native reconstruction. Successful inspection reports
 the document. The selected reader algorithm is never chosen by the document.
 Legacy revision 1 bytes and unvalidated profiles are unchanged. This is
 mismatch detection, not cryptographic authentication.
+
+The independent `m_pClassDescriptionDigest` policy (header flag bit 27)
+adds one evidence record for each embedded class in dictionary order, after
+any global digest. It uses `canonical_class_description()` (v1), including
+ancestry but not unrelated classes. Both policies can be enabled together
+or separately; inspection exposes the verified records keyed by class name.
+Failure of any configured check rejects the document. Neither policy validates
+native C++ bindings or dynamic property vocabularies.

@@ -259,6 +259,7 @@ public:
         result.m_strings = m_strings.snapshot();
         result.m_classes = m_classes.classes();
         result.m_classDictionaryEvidence = m_classes.classDictionaryEvidence();
+        result.m_classDescriptionEvidence = m_classes.classDescriptionEvidence();
         result.m_dynamicTypes = m_classes.dynamicTypes();
         return result;
     }

@@ -33,6 +33,8 @@ struct CBinaryConfiguration {
     std::function<std::optional<CBinaryTypeLayout>(const CType&)> m_describeType;
     /// Optional global checksum of the embedded ordered class dictionary (revision > 1).
     std::shared_ptr<const CStreamDigest> m_pClassDictionaryDigest;
+    /// Optional independent checksums of class descriptions including ancestry.
+    std::shared_ptr<const CStreamDigest> m_pClassDescriptionDigest;
     // Consumer-defined representations require a distinct externally agreed revision.
     std::optional<CStreamValueConfiguration> m_valueComponents;
     std::shared_ptr<const CStreamIndexCodec> m_pIndexComponent, m_pCountComponent;
