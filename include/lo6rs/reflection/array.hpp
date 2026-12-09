@@ -87,6 +87,10 @@ public:
     void* capElementAddress(void* ptr, std::size_t i) const {
         return &static_cast<std::array<T, N>*>(ptr)->at(i);
     }
+    void requireReadReplacement(const void* ptr) const override {
+        for (const auto& value : *static_cast<const Storage*>(ptr))
+            m_pElement->requireReadReplacement(&value);
+    }
     void validate(const void* ptr) const override {
         for (auto& x : *static_cast<const std::array<T, N>*>(ptr))
             m_pElement->validate(&x);
@@ -133,8 +137,10 @@ public:
             throw std::logic_error("array elements cannot be copied");
         }
     }
-    memory::any readValue(std::istream& s, const void*, const serialization::CFormat& f,
+    memory::any readValue(std::istream& s, const void* current_ptr, const serialization::CFormat& f,
                           const serialization::CContext& c) const override {
+        if (current_ptr)
+            requireReadReplacement(current_ptr);
         return readDefault(s, f, c);
     }
     void restoreValue(void* ptr, const memory::any& value) const override {
@@ -156,6 +162,7 @@ public:
     }
     void read(std::istream& s, void* ptr, const serialization::CFormat& f,
               const serialization::CContext& c) const override {
+        requireReadReplacement(ptr);
         auto value = readDefault(s, f, c);
         assignValue(ptr, value);
     }

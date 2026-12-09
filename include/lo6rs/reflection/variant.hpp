@@ -96,6 +96,13 @@ public:
                 return false;
         return true;
     }
+    void requireReadReplacement(const void* storage_ptr) const override {
+        const auto& native = *static_cast<const Storage*>(storage_ptr);
+        if (!native.valueless_by_exception())
+            atIndex(checkedIndex(native), [&](auto i) {
+                std::get<i>(m_types)->requireReadReplacement(&std::get<i>(native));
+            });
+    }
     void validate(const void* storage_ptr) const override {
         const auto& native = *static_cast<const Storage*>(storage_ptr);
         atIndex(checkedIndex(native),
@@ -161,12 +168,15 @@ public:
         sequence.finish();
         return result;
     }
-    memory::any readValue(std::istream& in, const void*, const serialization::CFormat& f,
+    memory::any readValue(std::istream& in, const void* current_ptr, const serialization::CFormat& f,
                           const serialization::CContext& c) const override {
+        if (current_ptr)
+            requireReadReplacement(current_ptr);
         return readDefault(in, f, c);
     }
     void read(std::istream& in, void* storage_ptr, const serialization::CFormat& f,
               const serialization::CContext& c) const override {
+        requireReadReplacement(storage_ptr);
         assignValue(storage_ptr, readDefault(in, f, c));
     }
 };

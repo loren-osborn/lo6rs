@@ -45,6 +45,12 @@ public:
         return map_ptr && m_pKey->equals(*map_ptr->m_pKey) &&
                m_pMapped->equals(*map_ptr->m_pMapped);
     }
+    void requireReadReplacement(const void* ptr) const override {
+        for (const auto& [key, value] : *static_cast<const M*>(ptr)) {
+            m_pKey->requireReadReplacement(&key);
+            m_pMapped->requireReadReplacement(&value);
+        }
+    }
     void validate(const void* ptr) const override {
         for (const auto& [key, value] : *static_cast<const M*>(ptr)) {
             m_pKey->validate(&key);
@@ -131,6 +137,7 @@ public:
     }
     void read(std::istream& s, void* ptr, const serialization::CFormat& f,
               const serialization::CContext& c) const override {
+        requireReadReplacement(ptr);
         auto& target = *static_cast<M*>(ptr);
         M next(target.get_allocator());
         serialization::detail::read_associative(

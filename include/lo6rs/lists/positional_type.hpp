@@ -74,6 +74,9 @@ public:
     memory::any defaultValue() const override {
         return wrap(m_pStorage->defaultValue());
     }
+    void requireReadReplacement(const void* ptr) const override {
+        m_pStorage->requireReadReplacement(&checked(ptr).m_values);
+    }
     void validate(const void* ptr) const override {
         const auto& list = checked(ptr);
         if (list.size() > static_cast<std::size_t>(INT32_MAX))
@@ -103,7 +106,7 @@ public:
     }
     void read(std::istream& in, void* ptr, const serialization::CFormat& format,
               const serialization::CContext& context) const override {
-        (void)checked(ptr);
+        requireReadReplacement(ptr);
         assignValue(ptr, readDefault(in, format, context));
     }
 };

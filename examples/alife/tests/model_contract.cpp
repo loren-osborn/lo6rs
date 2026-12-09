@@ -328,6 +328,10 @@ void test_historical_geometry_preservation() {
     reject_geometry([&] { plan.readObject(replacement, creature_bytes.size(), creature, options); });
     require(creature.m_waypoint->dynamicProperty("Label").m_value.get<std::string>() == "waypoint",
             "legacy waypoint profile discarded metadata");
+    std::istringstream default_replacement(creature_bytes);
+    reject_geometry([&] { plan.readObject(default_replacement, creature_bytes.size(), creature); });
+    require(creature.m_waypoint->dynamicProperty("Label").m_value.get<std::string>() == "waypoint",
+            "legacy optional descriptor discarded metadata");
 }
 } // namespace
 

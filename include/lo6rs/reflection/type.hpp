@@ -239,6 +239,10 @@ public:
             return ops_ptr->m_pPointeeConst(*this);
         return false;
     }
+    /// Reject replacing initialized storage whose metadata cannot be retained
+    /// by this descriptor. Independent of ordinary value validation: a read
+    /// may correct an otherwise invalid scalar value. The address is non-null.
+    virtual void requireReadReplacement(const void*) const {}
     virtual memory::any readDefault(std::istream&, const serialization::CFormat&,
                                     const serialization::CContext&) const = 0;
     virtual void writeValue(std::ostream&, const memory::any&, const serialization::CFormat&,

@@ -190,6 +190,9 @@ public:
         return wrap(m_pStorage->compose(values));
     }
     memory::any defaultValue() const override { return Polygon{}; }
+    void requireReadReplacement(const void* ptr) const override {
+        requirePreservable(*static_cast<const Polygon*>(ptr));
+    }
     void validate(const void* ptr) const override {
         const auto& polygon = *static_cast<const Polygon*>(ptr);
         requirePreservable(polygon);
@@ -212,7 +215,7 @@ public:
                           const serialization::CFormat& f,
                           const serialization::CContext& context) const override {
         if (current_ptr)
-            requirePreservable(*static_cast<const Polygon*>(current_ptr));
+            requireReadReplacement(current_ptr);
         return readDefault(in, f, context);
     }
     void read(std::istream& in, void* ptr, const serialization::CFormat& f,

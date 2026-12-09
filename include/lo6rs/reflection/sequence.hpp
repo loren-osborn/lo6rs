@@ -71,6 +71,10 @@ public:
     void* capElementAddress(void* ptr, std::size_t i) const {
         return &static_cast<std::vector<T, A>*>(ptr)->at(i);
     }
+    void requireReadReplacement(const void* ptr) const override {
+        for (const auto& value : *static_cast<const std::vector<T, A>*>(ptr))
+            m_pElement->requireReadReplacement(&value);
+    }
     void validate(const void* ptr) const override {
         for (auto& x : *static_cast<const std::vector<T, A>*>(ptr))
             m_pElement->validate(&x);
@@ -93,6 +97,7 @@ public:
     }
     void read(std::istream& s, void* ptr, const serialization::CFormat& f,
               const serialization::CContext& c) const override {
+        requireReadReplacement(ptr);
         auto child = c.sequenceElement();
         auto sequence = serialization::detail::sequence_reader(s, f, c.m_maxCollection, c);
         auto& target = *static_cast<std::vector<T, A>*>(ptr);

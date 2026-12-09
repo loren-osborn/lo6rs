@@ -138,6 +138,12 @@ public:
     void* capElementAddress(void* ptr, std::size_t i) const {
         return &(static_cast<D*>(ptr)->*MEMBERS.at(i));
     }
+    void requireReadReplacement(const void* ptr) const override {
+        const auto& value = *static_cast<const D*>(ptr);
+        requireComponentStorage(value);
+        for (auto member : MEMBERS)
+            m_pComponent->requireReadReplacement(&(value.*member));
+    }
     void validate(const void* ptr) const override {
         const auto& value = *static_cast<const D*>(ptr);
         requireComponentStorage(value);
@@ -167,12 +173,12 @@ public:
     }
     memory::any readValue(std::istream& in, const void* current_ptr, const serialization::CFormat& f,
                           const serialization::CContext& c) const override {
-        if (current_ptr) requireComponentStorage(*static_cast<const D*>(current_ptr));
+        if (current_ptr) requireReadReplacement(current_ptr);
         return readDefault(in, f, c);
     }
     void read(std::istream& in, void* ptr, const serialization::CFormat& f,
               const serialization::CContext& c) const override {
-        requireComponentStorage(*static_cast<const D*>(ptr));
+        requireReadReplacement(ptr);
         auto value = readDefault(in, f, c);
         this->assignValue(ptr, value);
     }

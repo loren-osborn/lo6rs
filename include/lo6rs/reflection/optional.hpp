@@ -66,6 +66,11 @@ public:
             throw std::out_of_range("optional index");
         return &static_cast<Value*>(ptr)->value();
     }
+    void requireReadReplacement(const void* ptr) const override {
+        const auto& value = *static_cast<const Value*>(ptr);
+        if (value)
+            m_pElement->requireReadReplacement(&*value);
+    }
     void validate(const void* ptr) const override {
         auto& v = *static_cast<const Value*>(ptr);
         if (v)
@@ -100,8 +105,10 @@ public:
         validate(&next);
         return next;
     }
-    memory::any readValue(std::istream& s, const void*, const serialization::CFormat& f,
+    memory::any readValue(std::istream& s, const void* current_ptr, const serialization::CFormat& f,
                           const serialization::CContext& c) const override {
+        if (current_ptr)
+            requireReadReplacement(current_ptr);
         return readDefault(s, f, c);
     }
     void restoreValue(void* ptr, const memory::any& a) const override {
@@ -123,6 +130,7 @@ public:
     }
     void read(std::istream& s, void* ptr, const serialization::CFormat& f,
               const serialization::CContext& c) const override {
+        requireReadReplacement(ptr);
         auto next = readDefault(s, f, c);
         assignValue(ptr, next);
     }

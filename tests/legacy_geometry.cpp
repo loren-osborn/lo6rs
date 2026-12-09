@@ -265,6 +265,66 @@ void legacy_polygon_descriptor() {
     rejects([&] { type_ptr->read(input, &polygon, format<CText>(), {}); });
     LO6RS_TEST_CHECK(input.tellg() == 0 && polygon.m_vertices.at(0).genericData());
 }
+template <class T, class Check>
+void check_nested_legacy_replacement(const TypedType<T>& type_ptr, const T& clean,
+                                     const T& decorated, Check check) {
+    for (auto f_ptr : formats()) {
+        std::ostringstream output;
+        type_ptr->write(output, &clean, *f_ptr, {});
+        T target = decorated;
+        std::istringstream direct(output.str());
+        rejects([&] { type_ptr->read(direct, &target, *f_ptr, {}); });
+        LO6RS_TEST_CHECK(direct.tellg() == 0);
+        check(target);
+        std::istringstream staged(output.str());
+        rejects([&] { (void)type_ptr->readValue(staged, &target, *f_ptr, {}); });
+        LO6RS_TEST_CHECK(staged.tellg() == 0);
+        check(target);
+        // Ordinary undecorated replacement remains valid.
+        target = clean;
+        std::istringstream valid(output.str());
+        type_ptr->read(valid, &target, *f_ptr, {});
+    }
+}
+void nested_legacy_replacement() {
+    auto point_ptr = legacy_point_type(integer_type<CoordinateType>(0, 10));
+    const Point plain(1, 2);
+    Point decorated = plain;
+    decorated.replaceGenericData(std::make_unique<CGenericData>());
+    const auto check = [](const Point& value) { LO6RS_TEST_CHECK(value.genericData()); };
+    check_nested_legacy_replacement(optional_type(point_ptr), std::optional<Point>{},
+                                    std::optional<Point>{decorated}, [&](const auto& value) { check(*value); });
+    check_nested_legacy_replacement(sequence_type<Point>(point_ptr), std::vector<Point>{plain},
+                                    std::vector<Point>{decorated}, [&](const auto& value) { check(value.front()); });
+    check_nested_legacy_replacement(array_type<Point, 1>(point_ptr), std::array<Point, 1>{plain},
+                                    std::array<Point, 1>{decorated}, [&](const auto& value) { check(value.front()); });
+    check_nested_legacy_replacement(map_type<int, Point>(integer_type<int>(), point_ptr),
+                                    std::map<int, Point>{{1, plain}}, std::map<int, Point>{{1, decorated}},
+                                    [&](const auto& value) { check(value.at(1)); });
+    using Variant = std::variant<int, Point>;
+    check_nested_legacy_replacement(variant_type(integer_type<int>(), point_ptr), Variant{1}, Variant{decorated},
+                                    [&](const auto& value) { check(std::get<Point>(value)); });
+    CVariableList<Point> list(point_ptr, {plain});
+    auto decorated_list = list;
+    decorated_list.at(0) = decorated;
+    check_nested_legacy_replacement(variable_list_type(point_ptr), list, decorated_list,
+                                    [&](const auto& value) { check(value.at(0)); });
+    CMap<int, Point> map(integer_type<int>(), point_ptr, {{1, plain}});
+    auto decorated_map = map;
+    decorated_map.at(1) = decorated;
+    check_nested_legacy_replacement(map_value_type(integer_type<int>(), point_ptr), map, decorated_map,
+                                    [&](const auto& value) { check(value.at(1)); });
+    // Invalid preexisting coordinate values are not a metadata preservation
+    // problem. A historical replacement may correct them.
+    auto optional_ptr = optional_type(point_ptr);
+    std::optional<Point> invalid{Point(11, 12)};
+    std::optional<Point> corrected{plain};
+    std::ostringstream output;
+    optional_ptr->write(output, &corrected, format<CWire>(), {});
+    std::istringstream input(output.str());
+    optional_ptr->read(input, &invalid, format<CWire>(), {});
+    LO6RS_TEST_CHECK(invalid == corrected);
+}
 void preservation_and_upgrade() {
     const auto context = legacy_context();
     const auto historical = fixture("text-object.fixture");
@@ -364,6 +424,7 @@ int main() {
         structural_legacy_bodies<CBinary>(DefaultSerializationTypes::BINARY, "binary");
         structural_legacy_bodies<CWire>(DefaultSerializationTypes::WIRE, "wire");
         legacy_polygon_descriptor();
+        nested_legacy_replacement();
         preservation_and_upgrade();
         std::cout << "legacy geometry: PASS\n";
     } catch (const std::exception& error) {

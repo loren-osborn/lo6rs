@@ -42,6 +42,9 @@ public:
         const auto* map_ptr = dynamic_cast<const CMapType*>(&other);
         return map_ptr && m_pStorage->equals(*map_ptr->m_pStorage);
     }
+    void requireReadReplacement(const void* ptr) const override {
+        m_pStorage->requireReadReplacement(&checked(ptr).m_values);
+    }
     void validate(const void* ptr) const override {
         m_pStorage->validate(&checked(ptr).m_values);
     }
