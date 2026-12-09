@@ -172,6 +172,10 @@ if(lo6rs_testing)
     "lo6rs/configured_stream.hpp" "" "static_assert(sizeof(lo6rs::serialization::CCompiledDocumentFormat) > 0);\n")
   lo6rs_test(lo6rs_serialization_modes_tests tests/serialization_modes.cpp)
   lo6rs_test(lo6rs_serialization_dispatch_tests tests/serialization_dispatch.cpp)
+  lo6rs_test(lo6rs_text_structural_objects_tests tests/text_structural_objects.cpp)
+  lo6rs_header_probe(lo6rs_text_structural_objects_tests
+    "${CMAKE_CURRENT_BINARY_DIR}/serialization-header-tests/text_object.cpp"
+    "lo6rs/serialization/text_object.hpp" "" "")
   lo6rs_test(lo6rs_text_dynamic_extension_tests tests/text_dynamic_extension.cpp)
   lo6rs_header_probe(lo6rs_text_dynamic_extension_tests
     "${CMAKE_CURRENT_BINARY_DIR}/serialization-header-tests/text_dynamic_extension.cpp"

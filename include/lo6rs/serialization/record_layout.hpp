@@ -7,6 +7,7 @@
 #include <lo6rs/serialization/record_binding.hpp>
 #include <lo6rs/serialization/metadata_coverage.hpp>
 #include <lo6rs/serialization/text_dynamic_extension.hpp>
+#include <lo6rs/serialization/text_class_name.hpp>
 #include <lo6rs/stream/record_layout.hpp>
 
 namespace lo6rs::serialization {
@@ -274,6 +275,27 @@ public:
                  std::copy_constructible<T> && std::is_copy_assignable_v<T>
     CReflectedRecordLayout& inlineObject(std::string_view name, const CReflectedRecordLayout& child) {
         auto codec = child.asValue<T>();
+        return bindInline<T>(name, child, inlineTypeMatches<T>, std::move(codec));
+    }
+    /// Apply an optional exact class name in the enclosing Text value context.
+    /// The embedded object already has a definite native type; no factory is used.
+    template <class T>
+        requires std::derived_from<T, CObject> && std::default_initializable<T> &&
+                 std::copy_constructible<T> && std::is_copy_assignable_v<T>
+    CReflectedRecordLayout& inlineTextObject(std::string_view name, const CReflectedRecordLayout& child,
+                                            CTextKnownClassName identity = {}) {
+        if (!child.textFramed())
+            throw CError("Text class name requires a framed native Text body");
+        auto body = child.asValue<T>();
+        CStreamRecordValue<T> codec{
+            [body, identity](auto& in, T& object, const CContext& c) {
+                identity.read(in.m_stream, T::staticClassInfo(), c);
+                body.read(in, object, c);
+            },
+            [body, identity](auto& out, const T& object, const CContext& c) {
+                identity.write(out.m_stream, T::staticClassInfo(), c);
+                body.write(out, object, c);
+            }};
         return bindInline<T>(name, child, inlineTypeMatches<T>, std::move(codec));
     }
     /// Embed a counted or marker-delimited sequence of exact native class bodies.
