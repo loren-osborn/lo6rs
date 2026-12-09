@@ -3,6 +3,7 @@
  */
 #pragma once
 #include "terrain.hpp"
+#include <lo6rs/color.hpp>
 #include <lo6rs/bitfield.hpp>
 #include <array>
 #include <map>
@@ -78,8 +79,8 @@ struct CCooperativeCreature : CCreature {
 inline constexpr unsigned COLOR_BIT = 0, WAYPOINT_BIT = 1, COMPANION_BIT = 2;
 TypedType<std::uint8_t> ecology_senses_type();
 struct CEcologicalCreature : CCreature {
-    CRgba8 m_color;
-    CRgba8 m_preferredColor;
+    CColor m_color;
+    CColor m_preferredColor;
     std::optional<CPoint2<int>> m_waypoint;
     // Borrowed alias, deliberately not a weak_ptr: the owning Game validates
     // membership before detaching the ObjectGraph, and clears it before removal.

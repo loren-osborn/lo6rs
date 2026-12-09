@@ -723,3 +723,16 @@ Binary or Wire document. Those document readers/writers retain their current
 representations. Configured dictionary, lexical Text and graph traversal
 services, arbitrary polymorphic references, inline runtime-defined class
 storage, and other compound families are not yet supported by this path.
+
+## Sequence-framed heterogeneous fields
+
+`sequenceFields<F>()` uses the selected native format's sequence boundary and
+item grammar around the ordered physical fields. Validation-only checks are
+not counted as physical items. `record_scalar<T, F>()` reuses the native
+arithmetic codec within such a grammar; in Text a scalar is not intrinsically
+self-delimiting, so do not concatenate adjacent unframed text scalars. These
+operations select the static native format, not an enclosing configured
+document's dictionary services. They share the normal bounded operation.
+The [reflected color example](semantic-types.md#reflected-color-and-application-defined-representations)
+uses these facilities to preserve the old compact array body without making
+color-specific exceptions to the reflected layout engine.

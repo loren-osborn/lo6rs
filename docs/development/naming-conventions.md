@@ -15,6 +15,17 @@ Native spelling changes must not alter wire, reflection, resource or scripting
 identities. Use explicit named registrations and explicit owner callbacks
 where native spelling would otherwise determine an external name.
 
+## Descriptor and collection naming direction
+
+Reserve a class-name suffix `Type` in LO6RS for a `CType` implementation;
+prefer the described native value name plus `Type` when such a name exists.
+Registration entries and portable declaration records are not descriptors.
+Existing names that do not follow this direction require a deliberate migration
+with preserved persistent identities, not a mechanical global replacement.
+ILCPL's separate native invocation type system is outside this rule.
+The governing [roadmap](../roadmap.md#owner-approved-class-representation-and-value-class-migration-2026-12-08)
+tracks list/map consolidation and descriptor naming corrections.
+
 ## Qualification boundary
 
 The naming audit of the available core compilation database examined 298

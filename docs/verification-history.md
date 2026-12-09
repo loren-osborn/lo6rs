@@ -4402,3 +4402,23 @@ No complete external CI, optional SDKs, sanitizer or pinned formatter and
 Doxygen generation were run. The existing default formats and geometry/image
 fixtures are unchanged; these checks are not full nested-object or historical
 format qualification.
+
+## December 9: reflected color migration
+
+The first test-first color compile rejected the missing class. The new actual
+`CColor` class and generic sequence-framed record values now preserve the
+fifteen existing native geometry body fixtures, and reproduce the three
+compact color bodies with the reflected class. Tests cover direct default and
+application BGRA representations, explicit inline selection, registry isolation,
+truncated/surplus input, channel editing, ordinary object properties, and
+legacy descriptor equivalence. The final strict Clang Debug selection passed
+9/9 in 0.06 s (stream/reflected record layouts, named modes, dispatch, semantic
+expansion, associative, geometric values, value-only header contract and the
+exact published reflected-color example). GCC 14.2 strict geometry regression
+and published example passed. The independently built ALife model contract
+passed 1/1 (0.01 s), including migrated preview round trips; ecology.cpp
+passed strict syntax checking. An independent header failure due to omitted
+array/scalar includes was corrected before the final rebuild. No full external
+CI, complete ALife simulation, optional SDK, sanitizer, pinned formatter or
+Doxygen generation was run. The native array bridge is transitional, not
+automatic nested class policy.

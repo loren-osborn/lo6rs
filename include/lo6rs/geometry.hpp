@@ -1,4 +1,6 @@
 #pragma once
+#include <lo6rs/reflection/array.hpp>
+#include <lo6rs/reflection/scalar_types.hpp>
 #include <lo6rs/reflection/sequence.hpp>
 
 namespace lo6rs {
@@ -18,6 +20,7 @@ template <Coordinate T> struct CRect {
     CPoint2<T> m_first{}, m_second{};
     bool operator==(const CRect&) const = default;
 };
+/// Legacy lightweight RGBA storage. Prefer CColor for reflected class policy.
 struct CRgba8 {
     std::uint8_t m_r = 0, m_g = 0, m_b = 0, m_a = 255;
     bool operator==(const CRgba8&) const = default;
@@ -80,7 +83,15 @@ class CComponentsType final
     TypedType<T> m_pComponent;
     CArrayType<T, COUNT> m_array;
     std::optional<D> m_default;
+    static void requireComponentStorage(const D& value) {
+        if constexpr (std::derived_from<D, CObject>) {
+            if (value.genericData() || !value.dynamicProperties().empty() || value.definitionObject())
+                throw serialization::CError("legacy component value cannot preserve object metadata");
+        } else
+            (void)value;
+    }
     static std::array<T, COUNT> unpack(const D& value) {
+        requireComponentStorage(value);
         return {value.*Members...};
     }
     static D pack(const std::array<T, COUNT>& value) {
@@ -126,11 +137,14 @@ public:
         return &(static_cast<D*>(ptr)->*MEMBERS.at(i));
     }
     void validate(const void* ptr) const override {
+        const auto& value = *static_cast<const D*>(ptr);
+        requireComponentStorage(value);
         for (auto member : MEMBERS)
-            m_pComponent->validate(&(static_cast<const D*>(ptr)->*member));
+            m_pComponent->validate(&(value.*member));
     }
     std::vector<memory::any> capElements(const memory::any& value) const {
         const auto& native = memory::any_cast<const D&>(value);
+        requireComponentStorage(native);
         std::vector<memory::any> result;
         result.reserve(COUNT);
         for (auto member : MEMBERS)
@@ -149,12 +163,14 @@ public:
                             const serialization::CContext& c) const override {
         return pack(m_array.nativeReadDefault(in, f, c));
     }
-    memory::any readValue(std::istream& in, const void*, const serialization::CFormat& f,
+    memory::any readValue(std::istream& in, const void* current_ptr, const serialization::CFormat& f,
                           const serialization::CContext& c) const override {
+        if (current_ptr) requireComponentStorage(*static_cast<const D*>(current_ptr));
         return readDefault(in, f, c);
     }
     void read(std::istream& in, void* ptr, const serialization::CFormat& f,
               const serialization::CContext& c) const override {
+        requireComponentStorage(*static_cast<const D*>(ptr));
         auto value = readDefault(in, f, c);
         this->assignValue(ptr, value);
     }

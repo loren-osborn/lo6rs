@@ -1,3 +1,4 @@
+#include <lo6rs/color.hpp>
 #include <lo6rs/lo6rs.hpp>
 #include <iostream>
 using namespace lo6rs;
@@ -33,7 +34,7 @@ struct CShape : CObject {
     CPoint2<int> m_origin;
     CPoint2<double> m_direction;
     std::vector<CPoint2<int>> m_outline;
-    CRgba8 m_color;
+    CColor m_color;
     CString m_label;
     LO6RS_DECLARE_CLASS(CShape, CObject);
 };
@@ -41,7 +42,7 @@ LO6RS_BEGIN_CLASS_NAMED(CShape, "Shape", "Shape")
 LO6RS_PROPERTY_NAMED(m_origin, "origin", "Origin", point_type(integer_type<int>(-100, 100, 5)));
 LO6RS_PROPERTY_NAMED(m_direction, "direction", "Direction", point_type(float_type<double>(-1, 1)));
 LO6RS_PROPERTY_NAMED(m_outline, "outline", "Outline", polygon_type(integer_type<int>(-100, 100)));
-LO6RS_PROPERTY_NAMED(m_color, "color", "Color", rgba8_type());
+LO6RS_PROPERTY_NAMED(m_color, "color", "Color", legacy_color_type());
 LO6RS_PROPERTY_NAMED(m_label, "label", "Label", cstring_type(12, true));
 LO6RS_END_CLASS()
 // Freeze the legacy native value bodies before migrating semantic types to CObject.
@@ -82,9 +83,93 @@ static void legacy_geometry_bodies() {
     golden_value<CBinary>(color, std::string("\x04\x00\x00\x00\x01\x02\x03\x04", 8));
     golden_value<CWire>(color, std::string("\x04\x01\x02\x03\x04", 5));
 }
+// Exercise the actual library class, not an application-owned surrogate.
+static_assert(std::derived_from<CColor, CObject>);
+struct CPaletteEntry : CObject {
+    CColor m_color;
+    LO6RS_DECLARE_CLASS(CPaletteEntry, CObject);
+};
+LO6RS_BEGIN_CLASS(CPaletteEntry, "Palette entry")
+LO6RS_PROPERTY(m_color, "Color", object_type<CColor>());
+LO6RS_END_CLASS()
+static void reflected_color() {
+    using Mode = DefaultSerializationTypes;
+    const CColor color{1, 2, 3, 4};
+    const auto& cls = CColor::staticClassInfo();
+    LO6RS_TEST_CHECK(&color.classInfo() == &cls && cls.properties().size() == 4);
+    CColor edited;
+    cls.property("m_r").set(edited, std::uint8_t(17));
+    LO6RS_TEST_CHECK(edited.m_r == 17 && edited.m_a == 255);
+    const std::array<std::pair<unsigned int, std::string>, 3> defaults{{
+        {Mode::TEXT, "[\n    1;\n    2;\n    3;\n    4;\n]"},
+        {Mode::BINARY, std::string("\x04\x00\x00\x00\x01\x02\x03\x04", 8)},
+        {Mode::WIRE, std::string("\x04\x01\x02\x03\x04", 5)}}};
+    for (auto f_ptr : formats()) {
+        const CRgba8 legacy{1, 2, 3, 4};
+        std::ostringstream before, after;
+        rgba8_type()->write(before, &legacy, *f_ptr, {});
+        legacy_color_type()->write(after, &color, *f_ptr, {});
+        LO6RS_TEST_CHECK(before.str() == after.str());
+        CColor restored;
+        std::istringstream input(before.str());
+        legacy_color_type()->read(input, &restored, *f_ptr, {});
+        LO6RS_TEST_CHECK(restored == color);
+    }
+    for (const auto& [mode, expected] : defaults) {
+        LO6RS_TEST_CHECK(color.serialize(mode) == expected);
+        std::istringstream in(expected + "!");
+        CColor decoded;
+        decoded.deserialize(in, expected.size(), mode);
+        LO6RS_TEST_CHECK(decoded == color && in.get() == '!');
+        for (std::size_t n = 0; n < expected.size(); ++n) {
+            std::istringstream truncated(expected.substr(0, n));
+            decoded = {9, 8, 7, 6};
+            LO6RS_TEST_THROWS(decoded.deserialize(truncated, expected.size(), mode));
+            LO6RS_TEST_CHECK(decoded == CColor(9, 8, 7, 6));
+        }
+        std::istringstream surplus(expected + "!");
+        LO6RS_TEST_THROWS(decoded.deserialize(surplus, expected.size() + 1, mode));
+        LO6RS_TEST_CHECK(decoded == CColor(9, 8, 7, 6));
+    }
+    CSerializationRegistry registry;
+    constexpr unsigned int BGRA = 100;
+    registry.registerMode(BGRA, CDocumentConfiguration::wire());
+    CReflectedRecordLayout bgra(cls);
+    auto byte = record_integer<std::uint8_t>(fixed_width_integer(1, StreamByteOrder::LITTLE_ENDIAN_ORDER));
+    bgra.value("m_b", byte).value("m_g", byte).value("m_r", byte).value("m_a", byte);
+    registry.registerClassMode(BGRA, bgra);
+    const std::string alternate("\x03\x02\x01\x04", 4);
+    LO6RS_TEST_CHECK(color.serialize(BGRA, registry) == alternate);
+    CColor decoded;
+    std::istringstream in(alternate);
+    decoded.deserialize(in, alternate.size(), BGRA, registry);
+    LO6RS_TEST_CHECK(decoded == color);
+    // Explicit nested selection uses the exact same class and application policy.
+    CReflectedRecordLayout parent(CPaletteEntry::staticClassInfo());
+    parent.inlineObject<CColor>("m_color", *registry.selectInlineLayout(CColor{}, BGRA));
+    CPaletteEntry entry, recovered;
+    entry.m_color = color;
+    LO6RS_TEST_CHECK(parent.encodeObject(entry) == alternate);
+    std::istringstream nested(alternate);
+    parent.readObject(nested, alternate.size(), recovered);
+    LO6RS_TEST_CHECK(recovered.m_color == color);
+    registry.registerClassMode(Mode::WIRE, bgra);
+    LO6RS_TEST_CHECK(color.serialize(Mode::WIRE, registry) == alternate);
+    LO6RS_TEST_CHECK(color.serialize(Mode::WIRE) == defaults.back().second);
+    registry.removeClassMode(Mode::WIRE, cls);
+    LO6RS_TEST_CHECK(color.serialize(Mode::WIRE, registry) == defaults.back().second);
+    // The ordinary reflected descriptor works in conventional documents too.
+    for (auto f_ptr : formats()) {
+        std::stringstream bytes;
+        write_tree(bytes, entry, *f_ptr);
+        auto root_ptr = read_tree(bytes, *f_ptr);
+        LO6RS_TEST_CHECK(dynamic_cast<const CPaletteEntry&>(*root_ptr).m_color == color);
+    }
+}
 int main() {
     try {
         legacy_geometry_bodies();
+        reflected_color();
         auto point_ptr = point_type(integer_type<int>(-100, 100, 5));
         LO6RS_TEST_CHECK(memory::any_cast<CPoint2<int>>(point_ptr->defaultValue()) ==
                          CPoint2<int>{5, 5});

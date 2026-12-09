@@ -2,6 +2,7 @@
  * @brief Ordered typed record layouts with extents derived from preceding fields.
  */
 #pragma once
+#include <lo6rs/formats/sequence.hpp>
 #include <lo6rs/stream/record_locals.hpp>
 #include <lo6rs/stream/record_values.hpp>
 #include <sstream>
@@ -18,8 +19,15 @@ template <class Record> class CStreamRecordLayout {
         std::function<void(stream_detail::CRecordInput&, Record&, const CContext&, stream_detail::CRecordLocals&)> m_read;
         std::function<void(stream_detail::CRecordOutput&, const Record&, const CContext&, stream_detail::CRecordLocals&)> m_write;
         const void* m_local_ptr = nullptr;
+        bool m_bPhysical = true;
     };
     memory::Vector<CField> m_fields;
+    // Optional framing of the complete ordered list of physical steps.
+    void (*m_pReadSequence)(const CStreamRecordLayout&, stream_detail::CRecordInput&,
+                           Record&, const CContext&, stream_detail::CRecordLocals&) = nullptr;
+    void (*m_pWriteSequence)(const CStreamRecordLayout&, stream_detail::CRecordOutput&,
+                            const Record&, const CContext&, stream_detail::CRecordLocals&) = nullptr;
+
 
     bool hasLocal(const void* identity_ptr) const {
         return identity_ptr && std::any_of(m_fields.begin(), m_fields.end(), [&](const auto& field) {
@@ -42,31 +50,91 @@ template <class Record> class CStreamRecordLayout {
         if (!c.m_maxDepth)
             throw CError("serialization depth limit exceeded");
     }
+    static void readField(const CField& field, stream_detail::CRecordInput& in, Record& record,
+                          const CContext& c, stream_detail::CRecordLocals& locals) {
+        try {
+            field.m_read(in, record, c, locals);
+            if (!in.m_stream)
+                throw CError("record read failed");
+        } catch (const CError& e) {
+            throw CError(field.m_name + ": " + e.what());
+        }
+    }
+    static void writeField(const CField& field, stream_detail::CRecordOutput& out,
+                           const Record& record, const CContext& c,
+                           stream_detail::CRecordLocals& locals) {
+        try {
+            field.m_write(out, record, c, locals);
+            if (!out.m_stream)
+                throw CError("record write failed");
+        } catch (const CError& e) {
+            throw CError(field.m_name + ": " + e.what());
+        }
+    }
+    std::size_t physicalFieldCount() const {
+        return static_cast<std::size_t>(std::count_if(m_fields.begin(), m_fields.end(),
+            [](const auto& field) { return field.m_bPhysical; }));
+    }
+    template <class F>
+    static void readSequence(const CStreamRecordLayout& layout, stream_detail::CRecordInput& in,
+                             Record& record, const CContext& c,
+                             stream_detail::CRecordLocals& locals) {
+        const auto count = layout.physicalFieldCount();
+        if (count > c.m_maxCollection)
+            throw CError("record sequence exceeds collection limit");
+        const auto child = c.sequenceElement();
+        auto sequence = detail::sequence_reader<F>(in.m_stream, count, c);
+        for (const auto& field : layout.m_fields) {
+            if (!field.m_bPhysical) {
+                readField(field, in, record, child, locals);
+                continue;
+            }
+            if (!sequence.next())
+                throw CError("missing record sequence item");
+            sequence.beginItem();
+            readField(field, in, record, child, locals);
+            sequence.item();
+        }
+        sequence.finish();
+    }
+    template <class F>
+    static void writeSequence(const CStreamRecordLayout& layout, stream_detail::CRecordOutput& out,
+                              const Record& record, const CContext& c,
+                              stream_detail::CRecordLocals& locals) {
+        const auto count = layout.physicalFieldCount();
+        if (count > c.m_maxCollection)
+            throw CError("record sequence exceeds collection limit");
+        const auto child = c.sequenceElement();
+        detail::sequence_begin<F>(out.m_stream, count, c);
+        std::size_t index = 0;
+        for (const auto& field : layout.m_fields) {
+            if (!field.m_bPhysical) {
+                writeField(field, out, record, child, locals);
+                continue;
+            }
+            detail::sequence_item_begin<F>(out.m_stream, c, index++);
+            writeField(field, out, record, child, locals);
+            detail::sequence_item_end<F>(out.m_stream, c);
+        }
+        detail::sequence_end<F>(out.m_stream, c);
+    }
     void readFields(stream_detail::CRecordInput& in, Record& record, const CContext& c) const {
         requireDepth(c);
         stream_detail::CRecordLocals locals;
-        for (const auto& field : m_fields) {
-            try {
-                field.m_read(in, record, c, locals);
-                if (!in.m_stream)
-                    throw CError("record read failed");
-            } catch (const CError& e) {
-                throw CError(field.m_name + ": " + e.what());
-            }
-        }
+        if (m_pReadSequence)
+            m_pReadSequence(*this, in, record, c, locals);
+        else
+            for (const auto& field : m_fields)
+                readField(field, in, record, c, locals);
     }
     void writeFields(stream_detail::CRecordOutput& out, const Record& record, const CContext& c) const {
         requireDepth(c);
         stream_detail::CRecordLocals locals;
-        for (const auto& field : m_fields) {
-            try {
-                field.m_write(out, record, c, locals);
-                if (!out.m_stream)
-                    throw CError("record write failed");
-            } catch (const CError& e) {
-                throw CError(field.m_name + ": " + e.what());
-            }
-        }
+        if (m_pWriteSequence)
+            m_pWriteSequence(*this, out, record, c, locals);
+        else
+            for (const auto& field : m_fields)
+                writeField(field, out, record, c, locals);
     }
     Record readBounded(std::istream& in, std::size_t limit, const CContext& c) const {
         requireDepth(c);
@@ -81,6 +149,14 @@ template <class Record> class CStreamRecordLayout {
     }
 
 public:
+    /// Frame the ordered physical steps as a fixed-cardinality sequence in F.
+    /// Each serialized step is one item; checks consume no items or bytes.
+    /// Use value codecs appropriate to that grammar.
+    template <class F> CStreamRecordLayout& sequenceFields() {
+        m_pReadSequence = &readSequence<F>;
+        m_pWriteSequence = &writeSequence<F>;
+        return *this;
+    }
     /// Copy the field plan into a snapshot with no mutable builder alias.
     std::shared_ptr<const CStreamRecordLayout> prepare() const {
         return memory::make_shared<CStreamRecordLayout>(*this);
@@ -233,7 +309,7 @@ public:
                             [predicate](auto&, const auto& record, const auto&, auto&) {
                                 if (!std::invoke(predicate, record))
                                     throw CError("record constraint failed");
-                            }});
+                            }, nullptr, false});
         return *this;
     }
     /// Read a single record from a consecutive stream; leave the next record untouched.

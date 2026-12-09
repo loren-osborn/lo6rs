@@ -123,8 +123,8 @@ LO6RS_END_CLASS()
 
 LO6RS_BEGIN_CLASS_NAMED(alife::CEcologicalCreature, "alife::EcologicalCreature",
                         "Ecological creature")
-LO6RS_PROPERTY_NAMED(m_color, "color", "Color", rgba8_type());
-LO6RS_PROPERTY_NAMED(m_preferredColor, "preferred_color", "Preferred prey color", rgba8_type());
+LO6RS_PROPERTY_NAMED(m_color, "color", "Color", legacy_color_type());
+LO6RS_PROPERTY_NAMED(m_preferredColor, "preferred_color", "Preferred prey color", legacy_color_type());
 LO6RS_PROPERTY_NAMED(m_waypoint, "waypoint", "Waypoint",
                      optional_type(point_type(integer_type<int>(0, 63))));
 LO6RS_PROPERTY_NAMED(m_pCompanion, "companion", "Companion",
@@ -185,7 +185,7 @@ LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS_NAMED(alife::CTerrainPreview, "alife::TerrainPreview", "ALife terrain preview")
 LO6RS_PROPERTY_NAMED(m_image, "image", "Image", image_type());
 LO6RS_PROPERTY_NAMED(m_boundary, "boundary", "Boundary", polygon_type(integer_type<int>(0, 64)));
-LO6RS_PROPERTY_NAMED(m_color, "color", "Color", rgba8_type());
+LO6RS_PROPERTY_NAMED(m_color, "color", "Color", legacy_color_type());
 LO6RS_PROPERTY_NAMED(m_label, "label", "Label", cstring_type(64, true));
 LO6RS_END_CLASS()
 

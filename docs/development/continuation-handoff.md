@@ -4,7 +4,7 @@
 
 Continue LO6RS (The List Oriented Rich Resource Reflection Retention Revision
 and Reconstruction System for C++). Use the newest owner-supplied Git bundle
-as authoritative; otherwise use `lo6rs-inline-reflected-bodies-main.gitbundle`. Verify the
+as authoritative; otherwise use `lo6rs-reflected-color-main.gitbundle`. Verify the
 complete bundle, clone `main`, establish exact HEAD and preserve all owner
 commits and branches present in the supplied bundle. Do not recreate removed branches. Do not replace the bundle with a GitHub snapshot. If
 new CI logs are supplied, restore the strict baseline before implementing
@@ -13,7 +13,42 @@ owner confirms all external CI jobs passed for `7d9ebdc`. Later
 serialization checkpoints are not externally qualified. Do not confuse local
 testing with external qualification.
 
-## Active checkpoint: explicit inline reflected bodies and image deprecation
+## Active checkpoint: actual reflected color migration (December 9)
+
+The owner asked to accelerate actual value-class migration, not extend
+serialization infrastructure indefinitely before migrating the classes.
+`include/lo6rs/color.hpp` now defines final `CColor : CObject` with four
+ordinary registered byte properties and compact class-selected static Text,
+packed Binary and Wire layouts. Application exact-class overrides work for
+the library class itself, including explicit nested structural selection.
+`sequenceFields<F>()` and `record_scalar<T,F>()` provide generic native
+sequence grammar and scalar composition. No new dedicated color descriptor
+class was necessary. The lightweight `CRgba8` remains available. The
+transitional `legacy_color_type()` descriptor binds `CColor` to the old array
+schema and physical representation. It is not automatic class-policy dispatch;
+ordinary object properties still use their normal document body unless
+explicitly composed. ALife's ecological colors and terrain preview now use
+CColor through the bridge; the legacy image remains deprecated.
+
+The final strict Clang core selection passed 9/9 (0.06 s); the independent
+ALife model contract passed 1/1 including the migrated preview round trips.
+Strict GCC 14.2 geometry regression and the exact compiled color guide passed;
+the changed ALife ecology TU passed strict Clang syntax checking. Existing
+native associative tests passed. The complete external CI, SDKs, full ALife
+simulation, sanitizer runs and pinned formatter/Doxygen remain unqualified.
+
+Next migrate actual point, line and rectangle classes in small green
+increments while preserving their existing constraints and encodings. Develop
+`CVirtualList` for fixed, variable and resource lists and `CVirtualMap`/`CMap`
+for LO6RS-native maps; keep native container descriptors and their existing
+behavior. Native associative map support already exists. Formalize the `Type`
+suffix convention without changing persistent identities by accident. Continue
+ordinary nested class-policy integration to retire the compatibility bridge;
+polygon migration follows list and point support. Preserve the separate reader
+project boundary and do not restart coverage machinery. See the
+[governing migration roadmap](../roadmap.md#owner-approved-class-representation-and-value-class-migration-2026-12-08).
+
+## Previous checkpoint: explicit inline reflected bodies and image deprecation
 
 `1057303` relocates the existing implementation, byte-for-byte, to
 `include/lo6rs/deprecated/image.hpp`. There is no core `CFrame` class at this

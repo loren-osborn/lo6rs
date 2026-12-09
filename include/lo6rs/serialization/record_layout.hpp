@@ -211,6 +211,12 @@ public:
         m_properties.reserve(cls.properties().size());
     }
     const CClassInfo& targetClass() const noexcept { return *m_pClass; }
+    /// Frame the physical fields as a fixed-cardinality sequence in F.
+    /// Use checkValues() for non-serialized semantic invariants.
+    template <class F> CReflectedRecordLayout& sequenceFields() {
+        m_layout.template sequenceFields<F>();
+        return *this;
+    }
     /// Bind a supported value by its programmatic property name, not offset or label.
     template <class T>
         requires(detail::CRecordBinding<T>::SUPPORTED)

@@ -452,6 +452,43 @@ void testLocalDiscriminator() {
     check(layout.decode(std::string{"\x02\x00\xff", 3}).m_number == 255,
           "decoded width is physical metadata rather than semantic storage");
 }
+struct CFramedRecord {
+    std::uint8_t m_first{};
+    std::int16_t m_second{};
+    bool operator==(const CFramedRecord&) const = default;
+};
+template <class F> void testSequenceFraming(std::string_view expected) {
+    CStreamRecordLayout<CFramedRecord> layout;
+    layout.template sequenceFields<F>()
+        .value("first", &CFramedRecord::m_first, record_scalar<std::uint8_t, F>())
+        .check("first must be positive", [](const CFramedRecord& record) { return record.m_first != 0; })
+        .value("second", &CFramedRecord::m_second, record_scalar<std::int16_t, F>());
+    const CFramedRecord record{3, -2};
+    check(layout.encode(record) == expected, "framed record golden bytes");
+    check(layout.decode(expected) == record, "framed record round trip");
+    std::istringstream adjacent(std::string(expected) + "!");
+    check(layout.readPrefix(adjacent) == record && adjacent.get() == '!', "framed prefix extent");
+    for (std::size_t n = 0; n < expected.size(); ++n)
+        rejects([&] { (void)layout.decode(expected.substr(0, n)); });
+    rejects([&] { (void)layout.decode(std::string(expected) + "!"); });
+    rejects([&] { (void)layout.encode(CFramedRecord{0, -2}); });
+    CContext c;
+    c.m_maxCollection = 1;
+    rejects([&] { (void)layout.encode(record, c); });
+    rejects([&] { (void)layout.decode(expected, c); });
+    c.m_maxCollection = 2;
+    c.m_maxGraphBytes = expected.size();
+    check(layout.encode(record, c) == expected && layout.decode(expected, c) == record,
+          "framed exact budgets");
+    c.m_maxDepth = 1;
+    rejects([&] { (void)layout.encode(record, c); });
+    rejects([&] { (void)layout.decode(expected, c); });
+}
+void testFraming() {
+    testSequenceFraming<CText>("[\n    3;\n    -2;\n]");
+    testSequenceFraming<CBinary>(std::string("\x02\x00\x00\x00\x03\xfe\xff", 7));
+    testSequenceFraming<CWire>(std::string("\x02\x03\x03", 3));
+}
 void testInvalidComponents() {
     CStreamRecordLayout<CItem> layout;
     rejects([&] { (void)record_boolean({}); });
@@ -469,6 +506,7 @@ int main() {
     try {
         testLayout();
         testInvalidComponents();
+        testFraming();
         testLocalMetadata();
         testLocalDiscriminator();
         testRootDepthAndSnapshot();

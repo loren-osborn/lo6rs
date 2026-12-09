@@ -3,6 +3,7 @@
  */
 #pragma once
 #include "terrain.hpp"
+#include <lo6rs/color.hpp>
 #include <lo6rs/deprecated/image.hpp>
 #include <lo6rs/cstring.hpp>
 
@@ -18,7 +19,7 @@ struct CBookmark : CObject {
 struct CTerrainPreview : CObject {
     CImage m_image;
     std::vector<CPoint2<int>> m_boundary;
-    CRgba8 m_color;
+    CColor m_color;
     CString m_label;
     LO6RS_DECLARE_CLASS(CTerrainPreview, CObject);
 };

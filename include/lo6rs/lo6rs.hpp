@@ -13,6 +13,7 @@
 #include <lo6rs/bitfield.hpp>
 #include <lo6rs/deprecated/image.hpp>
 #include <lo6rs/geometry.hpp>
+#include <lo6rs/color.hpp>
 #include <lo6rs/cstring.hpp>
 #include <lo6rs/graph.hpp>
 #include <lo6rs/tree.hpp>

@@ -97,6 +97,11 @@ traversals do not yet resolve them automatically. The legacy image implementatio
 is in `deprecated/image.hpp`; `image.hpp` is a transitional forwarding include.
 Generic bulk storage is in `byte_buffer.hpp`.
 
+The actual reflected RGBA class lives in `color.hpp`, with default bodies built
+from generic structural values and sequence framing. `geometry.hpp` retains
+the legacy lightweight native geometry and array descriptors. See the
+[reflected color guide](../semantic-types.md#reflected-color-and-application-defined-representations).
+
 ## Composed Binary documents
 
 The [Binary implementation map](../configured-binary.md#implementation-map)

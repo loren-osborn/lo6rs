@@ -5,6 +5,7 @@
 #include <lo6rs/detail/bounded_stream.hpp>
 #include <lo6rs/formats/byte_io.hpp>
 #include <lo6rs/formats/context.hpp>
+#include <lo6rs/formats/value_codecs.hpp>
 #include <lo6rs/memory.hpp>
 #include <lo6rs/stream/booleans.hpp>
 #include <lo6rs/stream/collections.hpp>
@@ -109,6 +110,19 @@ CStreamRecordValue<T> record_integer(std::shared_ptr<const CStreamIntegerCodec> 
             },
             [codec_ptr, shape](auto& out, const T& value, const auto&) {
                 codec_ptr->write(out.m_stream, std::bit_cast<std::make_unsigned_t<T>>(value), shape);
+            }};
+}
+/// Use a native scalar codec within an explicitly selected grammar.
+/// Text scalars require a separator supplied by the enclosing layout.
+/// Unlike record_integer(), this adapter does not promise self-delimitation.
+template <class T, class F>
+    requires std::is_arithmetic_v<T> && SerializableIn<T, F>
+CStreamRecordValue<T> record_scalar() {
+    return {[](auto& in, T& value, const CContext& c) {
+                value = CCodec<T, F>::read(in.m_stream, c);
+            },
+            [](auto& out, const T& value, const CContext& c) {
+                CCodec<T, F>::write(out.m_stream, value, c);
             }};
 }
 /// An independent Boolean representation (also usable as an optional-value marker).

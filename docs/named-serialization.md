@@ -192,3 +192,8 @@ and [compatibility environments](asset-contexts.md).
 
 For storing and preparing a data-only physical declaration before selecting a
 plan, see [Preparing and storing physical profiles](physical-profile-guide.md).
+
+For a concrete built-in class rather than an application-defined fixture, see
+[reflected color and application-defined representations](semantic-types.md#reflected-color-and-application-defined-representations).
+The example registers a BGRA representation of `CColor` without modifying its
+semantic definition or its default modes.

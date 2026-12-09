@@ -25,6 +25,15 @@ Text/Binary/Wire traversals and additional compound families remains open.
 The image implementation has moved to `deprecated/image.hpp`, with transitional
 source and legacy schema support; no legacy geometry type has been removed.
 
+The owner accelerated value-class migration on December 9. `CColor` now has
+ordinary reflected channel properties, static sequence-framed compact default
+bodies and application-selectable alternate layouts. `legacy_color_type()`
+retains the earlier array schema for old fields while native `CRgba8` remains
+available. Next migrate actual point/line/rectangle/polygon classes alongside
+nested selection, collection consolidation and removal of legacy bridges.
+Native associative descriptors already work; a new polymorphic LO6RS-native
+map hierarchy is a separate pending requirement.
+
 ## Completed foundations and building blocks
 
 - [x] Consolidated serialization design (encoding/framing, reader knowledge,

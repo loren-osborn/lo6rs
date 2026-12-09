@@ -126,6 +126,28 @@ void test_bookmark_codec() {
         bookmark.m_position.m_x = 7;
     }
 }
+void test_reflected_preview_color() {
+    static_assert(std::derived_from<decltype(CTerrainPreview::m_color), lo6rs::CObject>);
+    CTerrainPreview preview;
+    preview.m_color = {50, 80, 120, 255};
+    preview.m_boundary = {{1, 2}, {3, 4}};
+    preview.m_label = lo6rs::CString("Preview");
+    for (auto f_ptr : formats()) {
+        std::stringstream bytes;
+        CTerrainPreview copy;
+        if (f_ptr->m_pTreeClassWrite) {
+            write_tree(bytes, preview, *f_ptr);
+            auto restored_ptr = read_tree_strict(bytes, *f_ptr, {}, CTerrainPreview::staticClassInfo());
+            copy = dynamic_cast<const CTerrainPreview&>(*restored_ptr);
+        } else {
+            write_object(bytes, preview, *f_ptr);
+            read_object_strict(bytes, copy, *f_ptr);
+        }
+        require(copy.m_color == preview.m_color && copy.m_boundary == preview.m_boundary &&
+                    copy.m_label == preview.m_label && copy.m_image == preview.m_image,
+                "reflected preview color migration changed persistent values");
+    }
+}
 } // namespace
 
 int main() try {
@@ -133,6 +155,7 @@ int main() try {
     test_registered_model();
     test_prototype_and_level();
     test_bookmark_codec();
+    test_reflected_preview_color();
     std::cout << "ALife independent model contract: PASS\n";
     return 0;
 } catch (const std::exception& e) {

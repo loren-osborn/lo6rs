@@ -511,6 +511,71 @@ embedded NULs and over-limit strings are rejected. No writable raw pointer or
 borrowed lifetime is exposed. Scripting and ordinary serialization use the
 nullable string value contract.
 
+### Reflected color and application-defined representations
+
+`<lo6rs/color.hpp>` provides `CColor`, an ordinary `CObject` with four
+registered unsigned eight-bit channels (`m_r`, `m_g`, `m_b`, `m_a`). Alpha
+initializes to 255. The class uses a generic ordered layout with sequence
+framing for its compact direct Text, packed Binary and Wire defaults. An
+application can select a different representation without changing the class.
+The following complete program registers an unframed BGRA body for this same
+class and verifies its default and alternate representations.
+
+<!-- lo6rs-example: reflected_color -->
+
+```cpp
+#include <lo6rs/color.hpp>
+#include <cassert>
+#include <sstream>
+
+LO6RS_DEFINE_DEFAULT_ALLOCATOR()
+LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
+using namespace lo6rs;
+using namespace lo6rs::serialization;
+
+int main() {
+    CColor color{1, 2, 3, 4};
+    CSerializationRegistry registry;
+    constexpr unsigned int BGRA = 100;
+    registry.registerMode(BGRA, CDocumentConfiguration::wire());
+    CReflectedRecordLayout layout(CColor::staticClassInfo());
+    auto byte = record_integer<std::uint8_t>(
+        fixed_width_integer(1, StreamByteOrder::LITTLE_ENDIAN_ORDER));
+    layout.value("m_b", byte).value("m_g", byte)
+        .value("m_r", byte).value("m_a", byte);
+    registry.registerClassMode(BGRA, layout);
+    const std::string bytes("\x03\x02\x01\x04", 4);
+    assert(color.serialize(BGRA, registry) == bytes);
+    assert(color.serialize(DefaultSerializationTypes::WIRE) ==
+           std::string("\x04\x01\x02\x03\x04", 5));
+    CColor restored;
+    std::istringstream in(bytes + "!");
+    restored.deserialize(in, bytes.size(), BGRA, registry);
+    assert(restored == color && in.get() == '!');
+    std::istringstream truncated(bytes.substr(0, 3));
+    bool rejected = false;
+    try {
+        restored.deserialize(truncated, 3, BGRA, registry);
+    } catch (const CError&) {
+        rejected = true;
+    }
+    assert(rejected && restored == color);
+}
+```
+
+Use `object_type<CColor>()` for ordinary reflected object properties, and
+[explicit inline selection](record-layouts.md#embed-a-reflected-class-body-inside-another-layout)
+when the enclosing layout should select the child's custom representation.
+Ordinary document traversal does not yet select custom class bodies automatically.
+For existing array-shaped color properties, `legacy_color_type()` binds the
+new native `CColor` to the previous four-component schema and codecs. It is a
+migration bridge, not a class-policy dispatch point. It rejects unsupported
+instance metadata rather than silently losing it. The legacy lightweight
+`CRgba8` and `rgba8_type()` remain available to native consumers. Direct
+`CColor` serialization in the default Binary mode uses the compact packed
+body, not a separate dictionary document. The remaining geometric types
+retain their existing implementations pending their migrations.
+
 ## Localized strings and semantic identity
 
 `localization::localized_string_type()` describes `localization::CLocalizedString`
