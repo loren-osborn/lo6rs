@@ -4,6 +4,8 @@
 #pragma once
 #include <lo6rs/serialization/field_selection.hpp>
 #include <lo6rs/serialization/metadata_coverage.hpp>
+#include <algorithm>
+#include <locale>
 
 namespace lo6rs::serialization {
 /// A suffix for a complete, self-delimiting Text body. Uses the enclosing

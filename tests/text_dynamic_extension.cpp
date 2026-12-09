@@ -7,6 +7,26 @@
 using namespace lo6rs;
 using namespace lo6rs::serialization;
 namespace {
+struct CManagedPair : CObject {
+    int m_first = 1, m_second = 2;
+    bool m_bDistort = false;
+    LO6RS_DECLARE_CLASS(CManagedPair, CObject);
+};
+LO6RS_BEGIN_CLASS(CManagedPair, "Managed pair")
+LO6RS_PROPERTY(m_first, "First", integer_type<int>());
+builder_ptr->addManagedProperty(CName{"m_second", "Second"}, &Lo6rsSelf::m_second,
+    integer_type<int>(), [](auto& object, const int& value) {
+        object.m_second = value;
+        if (object.m_bDistort && value == 9)
+            object.m_first = 10;
+    });
+LO6RS_END_CLASS()
+class CNonseekableInput final : public std::streambuf {
+public:
+    explicit CNonseekableInput(std::string& bytes) {
+        setg(bytes.data(), bytes.data(), bytes.data() + bytes.size());
+    }
+};
 void check(bool condition, const char* message_ptr) {
     if (!condition)
         throw std::runtime_error(message_ptr);
@@ -124,17 +144,56 @@ void testLayout() {
     plan_ptr->readObject(absent, plain.size(), target);
     check(target == source && target.dynamicProperties().empty() && absent.get() == '!',
           "absent extension explicitly represents an empty bag");
+    auto consecutive = plain + bytes + "!";
+    CNonseekableInput buffer(consecutive);
+    std::istream stream(&buffer);
+    plan_ptr->readObject(stream, plain.size(), target);
+    check(target.dynamicProperties().empty(), "first consecutive plain body");
+    plan_ptr->readObject(stream, bytes.size(), target);
+    checkLabel(target.dynamicSnapshot());
+    check(stream.get() == '!', "nonseekable consecutive decorated body");
+    std::istringstream doubled(bytes + " + {}");
+    rejects([&] { plan_ptr->readObject(doubled, doubled.str().size(), target); });
+    checkLabel(target.dynamicSnapshot());
     CContext budget;
     budget.m_maxGraphBytes = bytes.size() - 1;
     rejects([&] { (void)plan_ptr->encodeObject(source, budget); });
     source.replaceGenericData(std::make_unique<CGenericData>());
     rejects([&] { (void)plan_ptr->encodeObject(source); });
 }
+void testManagedRollback() {
+    CReflectedRecordLayout layout(CManagedPair::staticClassInfo());
+    auto number = record_scalar<int, CText>();
+    layout.sequenceFields<CText>().value("m_first", number).value("m_second", number)
+        .textDynamicExtension().checkValues([](const auto& values) {
+            if (values.template get<int>("m_first") >= values.template get<int>("m_second"))
+                throw CError("pair order violated");
+        });
+    CManagedPair source;
+    source.m_first = 8;
+    source.m_second = 9;
+    source.addDynamicProperty("Label", "text", std::string("Sunset"));
+    auto bytes = layout.encodeObject(source);
+    CManagedPair target;
+    target.m_bDistort = true;
+    target.addDynamicProperty("Previous", "int", 3);
+    std::istringstream distorted(bytes);
+    rejects([&] { layout.readObject(distorted, bytes.size(), target); });
+    check(target.m_first == 1 && target.m_second == 2 && target.dynamicProperties().size() == 1 &&
+          target.dynamicProperty("Previous").m_value.get<int>() == 3,
+          "post-setter rejection must restore primary and dynamic state");
+    target.m_bDistort = false;
+    std::istringstream valid(bytes);
+    layout.readObject(valid, bytes.size(), target);
+    check(target.m_first == 8 && target.m_second == 9, "valid managed read");
+    checkLabel(target.dynamicSnapshot());
+}
 } // namespace
 int main() {
     try {
         testComponent();
         testLayout();
+        testManagedRollback();
         std::cout << "text dynamic extension passed\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
