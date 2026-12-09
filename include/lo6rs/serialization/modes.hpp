@@ -16,6 +16,39 @@ public:
 
 private:
     std::map<unsigned int, Plan> m_modes;
+    struct CClassOverride {
+        // Context-local definitions are not process-lifetime native descriptors.
+        std::shared_ptr<const CClassInfo> m_pOwner;
+        Plan m_pPlan;
+    };
+    using ClassOverrides = std::map<const CClassInfo*, CClassOverride>;
+    std::map<unsigned int, ClassOverrides> m_classOverrides;
+
+    static std::shared_ptr<const CClassInfo> classOwner(const CClassInfo& cls) {
+        if (!cls.isPublished() || cls.inspectionOnly() || cls.recoveryOnly())
+            throw CError("class override requires an authoritative published class");
+        auto owner_ptr = cls.contextOwner();
+        const auto& registered = class_registry();
+        if (!owner_ptr && std::find(registered.begin(), registered.end(), &cls) == registered.end())
+            throw CError("class override requires an owned class definition");
+        return owner_ptr;
+    }
+    void insertClassMode(unsigned int mode, const CClassInfo& cls, Plan plan_ptr) {
+        auto owner_ptr = classOwner(cls);
+        if (!m_classOverrides[mode].emplace(&cls, CClassOverride{std::move(owner_ptr),
+                                                               std::move(plan_ptr)}).second)
+            throw CError("duplicate class serialization override");
+    }
+    CClassOverride& requireClassMode(unsigned int mode, const CClassInfo& cls) {
+        (void)lookup(mode);
+        auto modes = m_classOverrides.find(mode);
+        if (modes != m_classOverrides.end()) {
+            auto entry = modes->second.find(&cls);
+            if (entry != modes->second.end())
+                return entry->second;
+        }
+        throw CError("unknown class serialization override");
+    }
     static Plan prepare(CDocumentConfiguration configuration) {
         return std::make_shared<const CCompiledDocumentFormat>(std::move(configuration));
     }
@@ -33,9 +66,49 @@ public:
             throw CError("unknown serialization mode");
         return it->second;
     }
-    /// Resolve a known request through the root object's virtual policy.
+    /// Resolve an application override by exact descriptor identity, without
+    /// constructing an object. Null means no override, not rejection.
+    Plan lookupClassOverride(unsigned int mode, const CClassInfo& cls) const {
+        (void)lookup(mode);
+        const auto modes = m_classOverrides.find(mode);
+        if (modes == m_classOverrides.end())
+            return {};
+        const auto entry = modes->second.find(&cls);
+        return entry == modes->second.end() ? Plan{} : entry->second.m_pPlan;
+    }
+    /// Override the class's virtual policy for this mode, using a prepared plan.
+    /// No inherited matching; same-named contextual definitions remain distinct.
+    void registerClassMode(unsigned int mode, const CClassInfo& cls,
+                           CDocumentConfiguration configuration) {
+        (void)lookup(mode);
+        if (lookupClassOverride(mode, cls))
+            throw CError("duplicate class serialization override");
+        insertClassMode(mode, cls, prepare(std::move(configuration)));
+    }
+    /// Explicitly use the ordinary mode plan, bypassing virtual selection.
+    /// Retain the current mode snapshot even if replaceMode is called later.
+    void registerClassMode(unsigned int mode, const CClassInfo& cls) {
+        insertClassMode(mode, cls, lookup(mode));
+    }
+    /// Replace an existing exact-class override without invalidating prior snapshots.
+    void replaceClassMode(unsigned int mode, const CClassInfo& cls,
+                          CDocumentConfiguration configuration) {
+        auto& entry = requireClassMode(mode, cls);
+        entry.m_pPlan = prepare(std::move(configuration));
+    }
+    /// Restore normal virtual selection for this class and mode.
+    void removeClassMode(unsigned int mode, const CClassInfo& cls) {
+        (void)requireClassMode(mode, cls);
+        auto modes = m_classOverrides.find(mode);
+        modes->second.erase(&cls);
+        if (modes->second.empty())
+            m_classOverrides.erase(modes);
+    }
+    /// Resolve an application override first, then the root object's virtual policy.
     /// A null selection rejects before any document I/O takes place.
     Plan select(const CObject& object, unsigned int mode) const {
+        if (auto override_ptr = lookupClassOverride(mode, object.classInfo()))
+            return override_ptr;
         auto plan_ptr = object.selectSerialization(mode, *this, lookup(mode));
         if (!plan_ptr)
             throw CError("serialization mode rejected by object");

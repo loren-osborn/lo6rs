@@ -155,6 +155,77 @@ static void dispatch() {
     // Explicit low-level APIs remain an intentional way to bypass named selection.
     LO6RS_TEST_CHECK(!default_stream_text().encodeObject(source).empty());
 }
+static void applicationOverrides() {
+    CSerializationRegistry registry, independent;
+    constexpr auto mode = DefaultSerializationTypes::TEXT;
+    const auto& cls = CDispatchBase::staticClassInfo();
+    CDispatchBase source, target;
+    CDispatchChild child;
+    CDispatchGrandchild grandchild;
+    LO6RS_TEST_CHECK(!registry.lookupClassOverride(mode, cls));
+    rejects([&] { registry.registerClassMode(999u, cls, CDocumentConfiguration::wire()); });
+    registry.registerClassMode(mode, cls, CDocumentConfiguration::wire());
+    auto snapshot_ptr = registry.lookupClassOverride(mode, cls);
+    LO6RS_TEST_CHECK(snapshot_ptr && registry.select(source, mode) == snapshot_ptr);
+    LO6RS_TEST_CHECK(source.serialize(mode, registry) == default_stream_wire().encodeObject(source));
+    roundtrip(source, target, mode, registry);
+    rejects([&] { (void)source.serialize(mode, independent); });
+    rejects([&] { (void)child.serialize(mode, registry); });
+    LO6RS_TEST_CHECK(registry.select(grandchild, mode) == registry.lookup(mode));
+    rejects([&] { registry.registerClassMode(mode, cls, CDocumentConfiguration::text()); });
+    rejects([&] { registry.replaceClassMode(mode, child.classInfo(), CDocumentConfiguration::text()); });
+    auto invalid = CStreamConfiguration::native(StreamGrammar::WIRE);
+    invalid.m_grammar = static_cast<StreamGrammar>(99);
+    rejects([&] { registry.replaceClassMode(mode, cls, CDocumentConfiguration{invalid}); });
+    LO6RS_TEST_CHECK(registry.lookupClassOverride(mode, cls) == snapshot_ptr);
+    registry.replaceClassMode(mode, cls, CDocumentConfiguration::text());
+    LO6RS_TEST_CHECK(source.serialize(mode, registry) == default_stream_text().encodeObject(source));
+    LO6RS_TEST_CHECK(snapshot_ptr->encodeObject(source) == default_stream_wire().encodeObject(source));
+    registry.removeClassMode(mode, cls);
+    registry.registerClassMode(mode, cls);
+    const auto ordinary_ptr = registry.lookup(mode);
+    registry.replaceMode(mode, CDocumentConfiguration::packed());
+    LO6RS_TEST_CHECK(registry.select(source, mode) == ordinary_ptr);
+    registry.removeClassMode(mode, cls);
+    rejects([&] { registry.removeClassMode(mode, cls); });
+    rejects([&] { (void)source.serialize(mode, registry); });
+    CClassInfo unpublished({"UnpublishedOverride", "Unpublished Override"}, &cls);
+    rejects([&] { registry.registerClassMode(mode, unpublished); });
+}
+static void contextualOverrides() {
+    CSerializationRegistry registry;
+    constexpr auto mode = DefaultSerializationTypes::TEXT;
+    auto make_class = [](CAssetContext& asset) -> const CClassInfo& {
+        return asset.addClass(std::make_unique<CRuntimeDefinedClass>(
+            CName{"LocalDispatch", "Local Dispatch"}, &CDispatchBase::staticClassInfo()),
+            [](const CClassInfo& cls) { return std::make_unique<CRuntimeDefined<CDispatchBase>>(cls); });
+    };
+    auto first_ptr = memory::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
+    auto second_ptr = memory::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
+    const auto& first = make_class(*first_ptr);
+    const auto& second = make_class(*second_ptr);
+    std::weak_ptr<const CClassInfo> owner_ptr = first.contextOwner();
+    registry.registerClassMode(mode, first, CDocumentConfiguration::packed());
+    LO6RS_TEST_CHECK(registry.lookupClassOverride(mode, first));
+    LO6RS_TEST_CHECK(!registry.lookupClassOverride(mode, second));
+    auto source_ptr = first.create();
+    auto target_ptr = first.create();
+    CContext context;
+    context.m_pAssetContext = first_ptr;
+    const auto bytes = source_ptr->serialize(mode, registry, context);
+    std::istringstream input(bytes);
+    target_ptr->deserialize(input, bytes.size(), mode, registry, context);
+    LO6RS_TEST_CHECK(dynamic_cast<CDispatchBase&>(*target_ptr).m_value == 42);
+    context.m_pAssetContext = second_ptr;
+    rejects([&] { (void)source_ptr->serialize(mode, registry, context); });
+    rejects([&] { (void)second.create()->serialize(mode, registry, context); });
+    source_ptr.reset();
+    target_ptr.reset();
+    first_ptr.reset();
+    LO6RS_TEST_CHECK(!owner_ptr.expired());
+    registry.removeClassMode(mode, first);
+    LO6RS_TEST_CHECK(owner_ptr.expired());
+}
 static void bridges() {
     CSerializationRegistry registry;
     registry.registerMode(ASSET, CDocumentConfiguration::text());
@@ -176,6 +247,8 @@ int main() {
     try {
         dispatch();
         bridges();
+        applicationOverrides();
+        contextualOverrides();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;
