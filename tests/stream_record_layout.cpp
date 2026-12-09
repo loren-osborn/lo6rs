@@ -1,0 +1,386 @@
+#include <lo6rs/stream/record_layout.hpp>
+#include <iostream>
+#include <source_location>
+#include <memory_resource>
+#include <stdexcept>
+
+using namespace lo6rs::serialization;
+namespace {
+void check(bool condition_bool, const char* message_ptr) {
+    if (!condition_bool)
+        throw std::runtime_error(message_ptr);
+}
+template <class Action> void rejects(Action action, std::source_location where = std::source_location::current()) {
+    try {
+        action();
+    } catch (const CError&) {
+        return;
+    }
+    throw std::runtime_error("expected record error at " + std::to_string(where.line()));
+}
+struct CItem {
+    std::int16_t m_number{};
+    std::uint8_t m_length{};
+    std::string m_bytes;
+    bool operator==(const CItem&) const = default;
+};
+struct CRecord {
+    std::uint8_t m_count{};
+    std::string m_name;
+    std::vector<std::optional<CItem>> m_items;
+    bool operator==(const CRecord&) const = default;
+};
+auto itemLayout() {
+    auto layout_ptr = std::make_shared<CStreamRecordLayout<CItem>>();
+    auto le_ptr = little_endian_integer();
+    layout_ptr->integer("number", &CItem::m_number, le_ptr)
+        .integer("length", &CItem::m_length, le_ptr)
+        .check("length constraint", [](const CItem& item) { return item.m_length <= 8; })
+        .bytes("data", &CItem::m_bytes, [](const CItem& item) { return std::size_t(item.m_length); });
+    return std::shared_ptr<const CStreamRecordLayout<CItem>>(layout_ptr);
+}
+auto recordLayout() {
+    CStreamRecordLayout<CRecord> layout;
+    auto le_ptr = little_endian_integer();
+    layout.constant("marker", std::uint8_t{0xa1}, le_ptr)
+        .integer("count", &CRecord::m_count, le_ptr)
+        .string("name", &CRecord::m_name, length_prefixed_string(little_endian_index32()))
+        .nullableRecords("items", &CRecord::m_items,
+                         [](const CRecord& record) { return std::size_t(record.m_count) + 1; },
+                         itemLayout(), integer_boolean(le_ptr, 1, 0, 1));
+    return layout;
+}
+void testLayout() {
+    const auto layout = recordLayout();
+    const CRecord record{2, "A", {CItem{-2, 2, std::string("x\0", 2)}, {}, CItem{9, 0, ""}}};
+    const unsigned char bytes[] = {0xa1, 2, 1, 0, 0, 0, 'A', 1, 0xfe, 0xff, 2, 'x', 0,
+                                   0, 1, 9, 0, 0};
+    const std::string golden(reinterpret_cast<const char*>(bytes), sizeof(bytes));
+    check(layout.encode(record) == golden, "record wire format differs from golden bytes");
+    check(layout.decode(golden) == record, "decoded record differs");
+    std::istringstream in(golden + golden + "!");
+    check(layout.readPrefix(in) == record && layout.readPrefix(in) == record && in.get() == '!',
+          "prefix reader consumed adjacent record");
+    for (std::size_t n = 0; n < golden.size(); ++n)
+        rejects([&] { (void)layout.decode(std::string_view(golden).substr(0, n)); });
+    rejects([&] { (void)layout.decode(golden + "!"); });
+    for (auto [offset, value] : {std::pair{0, 0}, {7, 2}, {10, 9}}) {
+        auto bad = golden;
+        bad[offset] = static_cast<char>(value);
+        rejects([&] { (void)layout.decode(bad); });
+    }
+    auto changed = record;
+    changed.m_items[0]->m_bytes.clear();
+    rejects([&] { (void)layout.encode(changed); });
+    changed = record;
+    changed.m_items.pop_back();
+    rejects([&] { (void)layout.encode(changed); });
+    changed = record;
+    changed.m_items[0]->m_length = 9;
+    changed.m_items[0]->m_bytes.assign(9, 'x');
+    rejects([&] { (void)layout.encode(changed); });
+    for (auto limit : {0, 1, 2, 3, 4}) {
+        CContext c;
+        switch (limit) {
+        case 0: c.m_maxBlobBytes = 1; break;
+        case 1: c.m_maxCollection = 2; break;
+        case 2: c.m_maxGraphBytes = golden.size() - 1; break;
+        case 3: c.m_maxDepth = 1; break;
+        case 4: c.m_maxString = 0; break;
+        }
+        rejects([&] { (void)layout.encode(record, c); });
+        rejects([&] { (void)layout.decode(golden, c); });
+    }
+    CContext exact;
+    exact.m_maxGraphBytes = golden.size();
+    check(layout.decode(golden, exact) == record && layout.encode(record, exact) == golden,
+          "exact byte budget must succeed");
+    std::istringstream failed(golden);
+    failed.setstate(std::ios::failbit);
+    rejects([&] { (void)layout.readPrefix(failed); });
+}
+void testRootDepthAndSnapshot() {
+    auto le_ptr = little_endian_integer();
+    auto child_ptr = std::make_shared<CStreamRecordLayout<CItem>>();
+    child_ptr->integer("number", &CItem::m_number, le_ptr);
+    CStreamRecordLayout<CRecord> parent;
+    parent.nullableRecords("items", &CRecord::m_items,
+                           [](const CRecord&) { return std::size_t{1}; },
+                           std::shared_ptr<const CStreamRecordLayout<CItem>>(child_ptr),
+                           integer_boolean(le_ptr, 1, 0, 1));
+    const CRecord record{0, "", {CItem{7, 0, ""}}};
+    const std::string golden("\x01\x07\x00", 3);
+    check(parent.encode(record) == golden, "original nested layout bytes");
+    child_ptr->constant("extra", std::uint8_t{42}, le_ptr);
+    check(parent.encode(record) == golden, "nested layout must be a snapshot");
+    check(parent.decode(golden) == record, "snapshot must still decode original bytes");
+    CContext c;
+    c.m_maxDepth = 0;
+    CStreamRecordLayout<CItem> empty;
+    rejects([&] { (void)empty.encode(CItem{}, c); });
+    rejects([&] { (void)empty.decode("", c); });
+    rejects([&] { (void)parent.encode(record, c); });
+    rejects([&] { (void)parent.decode(golden, c); });
+}
+// Deliberately no seekoff/seekpos implementation.
+class CNonseekableInput final : public std::streambuf {
+public:
+    explicit CNonseekableInput(std::string& bytes) {
+        setg(bytes.data(), bytes.data(), bytes.data() + bytes.size());
+    }
+};
+struct CComposedRecord {
+    std::uint8_t m_count{};
+    lo6rs::memory::Vector<std::optional<std::uint16_t>> m_values;
+    std::optional<std::int16_t> m_single;
+    std::vector<std::vector<std::uint8_t>> m_rows;
+    lo6rs::memory::String m_payload;
+    std::pmr::string m_label;
+    std::pmr::vector<std::uint8_t> m_tail;
+    bool operator==(const CComposedRecord&) const = default;
+};
+void testComposedValues() {
+    auto le_ptr = little_endian_integer();
+    auto presence = record_boolean(integer_boolean(le_ptr, 1, 0x11, 0x22));
+    auto byte = record_integer<std::uint8_t>(le_ptr);
+    CStreamRecordLayout<CComposedRecord> layout;
+    layout.integer("count", &CComposedRecord::m_count, le_ptr)
+        .collection("values", &CComposedRecord::m_values,
+                    [](const CComposedRecord& record) { return std::size_t(record.m_count); },
+                    record_optional(record_integer<std::uint16_t>(le_ptr), presence))
+        .value("single", &CComposedRecord::m_single,
+               record_optional(record_integer<std::int16_t>(le_ptr), presence))
+        .value("rows", &CComposedRecord::m_rows,
+               record_sequence<std::vector<std::vector<std::uint8_t>>>(2,
+                   record_sequence<std::vector<std::uint8_t>>(2, byte)))
+        .bytes("payload", &CComposedRecord::m_payload,
+               [](const CComposedRecord& record) { return std::size_t(record.m_count); })
+        .string("label", [](auto& record) -> auto& { return record.m_label; },
+                length_prefixed_string(little_endian_index32()))
+        .collection("tail", &CComposedRecord::m_tail,
+                    [](const CComposedRecord&) { return std::size_t{2}; }, byte);
+    CComposedRecord record;
+    record.m_count = 2;
+    record.m_values = {std::uint16_t{0x1234}, std::nullopt};
+    record.m_single = -2;
+    record.m_rows = {{1, 2}, {3, 4}};
+    record.m_payload.assign("x\0", 2);
+    record.m_label = "ok";
+    record.m_tail = {8, 9};
+    const unsigned char bytes[] = {2, 0x22, 0x34, 0x12, 0x11, 0x22, 0xfe, 0xff,
+                                   1, 2, 3, 4, 'x', 0, 2, 0, 0, 0, 'o', 'k', 8, 9};
+    const std::string golden(reinterpret_cast<const char*>(bytes), sizeof(bytes));
+    auto prepared_ptr = layout.prepare();
+    layout.constant("extra", std::uint8_t{0}, le_ptr);
+    check(prepared_ptr->encode(record) == golden, "composed golden bytes");
+    check(prepared_ptr->decode(golden) == record, "composed round trip");
+    check(layout.encode(record) == golden + '\0', "builder remains editable");
+    auto consecutive = golden + golden + "!";
+    CNonseekableInput buffer(consecutive);
+    std::istream source(&buffer);
+    check(prepared_ptr->readPrefix(source) == record && prepared_ptr->readPrefix(source) == record &&
+              source.get() == '!', "nonseekable composed records");
+    for (std::size_t n = 0; n < golden.size(); ++n)
+        rejects([&] { (void)prepared_ptr->decode(std::string_view(golden).substr(0, n)); });
+    auto bad = golden;
+    bad[1] = 0;
+    rejects([&] { (void)prepared_ptr->decode(bad); });
+    auto changed = record;
+    changed.m_rows[1].pop_back();
+    rejects([&] { (void)prepared_ptr->encode(changed); });
+    changed = record;
+    changed.m_tail.clear();
+    rejects([&] { (void)prepared_ptr->encode(changed); });
+    CContext c;
+    c.m_maxGraphBytes = golden.size();
+    check(prepared_ptr->encode(record, c) == golden && prepared_ptr->decode(golden, c) == record,
+          "composed exact budget");
+    c.m_maxGraphBytes = golden.size() - 1;
+    rejects([&] { (void)prepared_ptr->encode(record, c); });
+    rejects([&] { (void)prepared_ptr->decode(golden, c); });
+}
+struct CBudgetChild { std::uint8_t m_number{}; };
+struct CBudgetParent { std::uint8_t m_marker{}; CBudgetChild m_child; };
+void testSharedOperation() {
+    auto le_ptr = little_endian_integer();
+    auto integer = record_integer<std::uint8_t>(le_ptr);
+    auto remaining_read = std::size_t{99};
+    auto remaining_write = std::size_t{99};
+    CStreamRecordValue<std::uint8_t> observed(
+        [&](auto& in, auto& value, const auto& c) {
+            remaining_read = in.remaining();
+            integer.read(in, value, c);
+        },
+        [&](auto& out, const auto& value, const auto& c) {
+            remaining_write = out.remaining();
+            integer.write(out, value, c);
+        });
+    CStreamRecordLayout<CBudgetChild> child;
+    child.value("number", &CBudgetChild::m_number, observed);
+    CStreamRecordLayout<CBudgetParent> parent;
+    parent.integer("marker", &CBudgetParent::m_marker, le_ptr)
+        .value("child", &CBudgetParent::m_child, child.asValue());
+    const CBudgetParent record{3, {4}};
+    const std::string golden("\x03\x04", 2);
+    CContext c;
+    c.m_maxGraphBytes = 2;
+    c.m_maxDepth = 2;
+    check(parent.encode(record, c) == golden && remaining_write == 1, "child shares output budget");
+    check(parent.decode(golden).m_child.m_number == 4 && remaining_read == 1, "child shares exact input extent");
+    c.m_maxGraphBytes = 1;
+    rejects([&] { (void)parent.encode(record, c); });
+    check(remaining_write == 0, "no independent child output buffer");
+    std::istringstream input(golden + "!");
+    rejects([&] { (void)parent.readPrefix(input, c); });
+    check(remaining_read == 0 && input.get() == 4, "failure stays inside shared prefix budget");
+    c.m_maxGraphBytes = 2;
+    c.m_maxDepth = 1;
+    rejects([&] { (void)parent.encode(record, c); });
+    rejects([&] { (void)parent.decode(golden, c); });
+    c.m_maxDepth = 0;
+    rejects([&] { (void)child.encode(CBudgetChild{}, c); });
+    rejects([&] { (void)child.decode("x", c); });
+    CStreamRecordLayout<CItem> raw;
+    raw.integer("length", &CItem::m_length, le_ptr)
+        .bytes("bytes", &CItem::m_bytes, [](const CItem& item) { return std::size_t(item.m_length); });
+    try {
+        (void)raw.decode(std::string("\xffx", 2));
+        throw std::runtime_error("expected dependent extent rejection");
+    } catch (const CError& e) {
+        check(std::string_view(e.what()).find("remaining budget") != std::string_view::npos,
+              "reject impossible extent before resizing storage");
+    }
+    CStreamRecordLayout<CItem> empty;
+    check(empty.encode(CItem{}).empty() && empty.decode("") == CItem{}, "zero-byte record is valid");
+    std::istringstream adjacent("!");
+    (void)empty.readPrefix(adjacent);
+    check(adjacent.get() == '!', "zero-byte record does not advance input");
+}
+struct CIndependentValues {
+    std::optional<std::uint8_t> m_value;
+    std::vector<CBudgetChild> m_records;
+    std::vector<bool> m_bits;
+    std::string m_bytes;
+};
+void testIndependentValues() {
+    auto le_ptr = little_endian_integer();
+    auto byte = record_integer<std::uint8_t>(le_ptr);
+    auto presence = record_boolean(integer_boolean(le_ptr, 1, 0, 1));
+    CStreamRecordLayout<CBudgetChild> child;
+    child.integer("number", &CBudgetChild::m_number, le_ptr);
+    CStreamRecordLayout<CIndependentValues> layout;
+    layout.value("value", &CIndependentValues::m_value, record_optional(byte, presence))
+        .value("records", &CIndependentValues::m_records,
+               record_sequence<std::vector<CBudgetChild>>(2, child.asValue()))
+        .value("bits", &CIndependentValues::m_bits, record_sequence<std::vector<bool>>(2, presence))
+        .value("bytes", &CIndependentValues::m_bytes, record_bytes(2));
+    CIndependentValues record{{}, {{2}, {3}}, {true, false}, "ab"};
+    const std::string golden("\0\x02\x03\x01\0ab", 7);
+    check(layout.encode(record) == golden, "nonnullable nested sequence and fixed bytes");
+    auto decoded = layout.decode(golden);
+    check(!decoded.m_value && decoded.m_records.size() == 2 && decoded.m_records[1].m_number == 3 &&
+              decoded.m_bits == record.m_bits && decoded.m_bytes == record.m_bytes,
+          "independent value round trip");
+    CStreamRecordLayout<CIndependentValues> optional;
+    optional.value("value", &CIndependentValues::m_value, record_optional(byte, presence))
+        .value("records", &CIndependentValues::m_records,
+               record_sequence<std::vector<CBudgetChild>>(0, child.asValue()));
+    CContext c;
+    c.m_maxCollection = 0;
+    check(optional.encode(CIndependentValues{}, c) == std::string(1, '\0') &&
+              !optional.decode(std::string(1, '\0'), c).m_value,
+          "absent optional and empty collection fit zero cardinality limit");
+    CIndependentValues changed;
+    changed.m_value = 1;
+    rejects([&] { (void)optional.encode(changed, c); });
+    rejects([&] { (void)optional.decode(std::string("\x01\x01", 2), c); });
+    changed.m_value.reset();
+    changed.m_records.push_back({1});
+    rejects([&] { (void)optional.encode(changed); });
+}
+struct CBoundaryRecord {
+    std::vector<std::uint8_t> m_counted;
+    std::vector<std::uint8_t> m_marked;
+    std::uint8_t m_tail{};
+    bool operator==(const CBoundaryRecord&) const = default;
+};
+void testCollectionBoundaries() {
+    auto byte = record_integer<std::uint8_t>(little_endian_integer());
+    CStreamRecordLayout<CBoundaryRecord> layout;
+    layout.value("counted", &CBoundaryRecord::m_counted,
+                 record_sequence<std::vector<std::uint8_t>>(counted_collection(varuint_index()), byte))
+        .value("marked", &CBoundaryRecord::m_marked,
+               record_sequence<std::vector<std::uint8_t>>(marked_collection('[', ',', ']'), byte))
+        .value("tail", &CBoundaryRecord::m_tail, byte);
+    CBoundaryRecord record{{1, 2}, {static_cast<std::uint8_t>(']'), 3}, 0x42};
+    const unsigned char bytes[] = {2, 1, 2, '[', ',', ']', ',', 3, ']', 0x42};
+    const std::string golden(reinterpret_cast<const char*>(bytes), sizeof(bytes));
+    check(layout.encode(record) == golden && layout.decode(golden) == record,
+          "reuse counted and marked collection boundaries");
+    for (std::size_t n = 0; n < golden.size(); ++n)
+        rejects([&] { (void)layout.decode(std::string_view(golden).substr(0, n)); });
+    auto bad = golden;
+    bad[4] = '?';
+    rejects([&] { (void)layout.decode(bad); });
+    CContext c;
+    c.m_maxCollection = 1;
+    rejects([&] { (void)layout.encode(record, c); });
+    rejects([&] { (void)layout.decode(golden, c); });
+    record.m_counted.clear();
+    const auto marked = layout.encode(record);
+    rejects([&] { (void)layout.encode(record, c); });
+    rejects([&] { (void)layout.decode(marked, c); });
+    rejects([&] {
+        (void)record_sequence<std::vector<std::uint8_t>>(
+            std::shared_ptr<const CStreamCollectionCodec>{}, byte);
+    });
+}
+struct CPmrRecord {
+    static std::pmr::memory_resource& resource() {
+        static std::pmr::unsynchronized_pool_resource pool;
+        return pool;
+    }
+    std::pmr::vector<std::pmr::string> m_strings{&resource()};
+};
+void testAllocatorAwareElements() {
+    CStreamRecordLayout<CPmrRecord> layout;
+    layout.value("strings", &CPmrRecord::m_strings,
+                 record_sequence<std::pmr::vector<std::pmr::string>>(
+                     1, record_string<std::pmr::string>(length_prefixed_string(varuint_index()))));
+    CPmrRecord record;
+    record.m_strings.emplace_back(80, 'x');
+    auto result = layout.decode(layout.encode(record));
+    check(result.m_strings == record.m_strings &&
+              result.m_strings.get_allocator().resource() == &CPmrRecord::resource() &&
+              result.m_strings.front().get_allocator().resource() == &CPmrRecord::resource(),
+          "nested allocator-aware elements use their destination resource");
+}
+void testInvalidComponents() {
+    CStreamRecordLayout<CItem> layout;
+    rejects([&] { (void)record_boolean({}); });
+    rejects([&] { (void)CStreamRecordValue<int>({}, {}); });
+    rejects([&] { layout.integer("number", &CItem::m_number, {}); });
+    rejects([&] { layout.integer("number", &CItem::m_number, decimal_integer()); });
+    rejects([&] { layout.string("bytes", &CItem::m_bytes, dictionary_string()); });
+    rejects([&] { layout.string("bytes", &CItem::m_bytes, {}); });
+    CStreamRecordLayout<CRecord> collection;
+    auto count = [](const CRecord&) { return std::size_t{0}; };
+    rejects([&] { collection.nullableRecords("items", &CRecord::m_items, count, itemLayout(), {}); });
+}
+} // namespace
+int main() {
+    try {
+        testLayout();
+        testInvalidComponents();
+        testRootDepthAndSnapshot();
+        testComposedValues();
+        testSharedOperation();
+        testIndependentValues();
+        testCollectionBoundaries();
+        testAllocatorAwareElements();
+        std::cout << "ordered record layouts passed\n";
+    } catch (const std::exception& e) {
+        std::cerr << e.what() << '\n';
+        return 1;
+    }
+}

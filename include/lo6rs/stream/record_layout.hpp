@@ -1,0 +1,216 @@
+/** @file
+ * @brief Ordered typed record layouts with extents derived from preceding fields.
+ */
+#pragma once
+#include <lo6rs/stream/record_values.hpp>
+#include <sstream>
+
+namespace lo6rs::serialization {
+/// A positional record builder, independent of native object envelopes.
+/// Accessors select private read storage and const write storage. Extent expressions
+/// and checks must depend only on fields available at that point in the read order.
+/// Extent/count arithmetic must be checked by the caller. Callbacks are trusted.
+/// prepare() and asValue() capture the current field list, not a mutable builder alias.
+template <class Record> class CStreamRecordLayout {
+    struct CField {
+        std::string m_name;
+        std::function<void(stream_detail::CRecordInput&, Record&, const CContext&)> m_read;
+        std::function<void(stream_detail::CRecordOutput&, const Record&, const CContext&)> m_write;
+    };
+    memory::Vector<CField> m_fields;
+
+    template <class Access>
+    using Value = std::remove_cvref_t<std::invoke_result_t<const Access&, Record&>>;
+
+    template <class Access> static constexpr void requireAccess() {
+        using T = Value<Access>;
+        static_assert(std::same_as<std::invoke_result_t<const Access&, Record&>, T&>,
+                      "record read accessor must return mutable storage");
+        using ConstResult = std::invoke_result_t<const Access&, const Record&>;
+        static_assert(std::same_as<ConstResult, const T&> || std::same_as<ConstResult, T>,
+                      "record write accessor must expose the same value without mutable storage");
+    }
+    static void requireDepth(const CContext& c) {
+        if (!c.m_maxDepth)
+            throw CError("serialization depth limit exceeded");
+    }
+    void readFields(stream_detail::CRecordInput& in, Record& record, const CContext& c) const {
+        requireDepth(c);
+        for (const auto& field : m_fields) {
+            try {
+                field.m_read(in, record, c);
+                if (!in.m_stream)
+                    throw CError("record read failed");
+            } catch (const CError& e) {
+                throw CError(field.m_name + ": " + e.what());
+            }
+        }
+    }
+    void writeFields(stream_detail::CRecordOutput& out, const Record& record, const CContext& c) const {
+        requireDepth(c);
+        for (const auto& field : m_fields) {
+            try {
+                field.m_write(out, record, c);
+                if (!out.m_stream)
+                    throw CError("record write failed");
+            } catch (const CError& e) {
+                throw CError(field.m_name + ": " + e.what());
+            }
+        }
+    }
+    Record readBounded(std::istream& in, std::size_t limit, const CContext& c) const {
+        requireDepth(c);
+        if (!in)
+            throw CError("record source stream is not readable");
+        detail::CLimitedInput bounded(in.rdbuf(), limit);
+        std::istream source(&bounded);
+        stream_detail::CRecordInput operation{source, bounded};
+        Record record{};
+        readFields(operation, record, c);
+        return record;
+    }
+
+public:
+    /// Copy the field plan into a snapshot with no mutable builder alias.
+    std::shared_ptr<const CStreamRecordLayout> prepare() const {
+        return memory::make_shared<CStreamRecordLayout>(*this);
+    }
+    /// Embed a snapshot as a nested record value. Nested records consume depth.
+    CStreamRecordValue<Record> asValue() const {
+        auto layout_ptr = prepare();
+        return {[layout_ptr](auto& in, Record& record, const CContext& c) {
+                    layout_ptr->readFields(in, record, c.nested());
+                },
+                [layout_ptr](auto& out, const Record& record, const CContext& c) {
+                    layout_ptr->writeFields(out, record, c.nested());
+                }};
+    }
+    /// Bind any prepared value representation to native member or accessor storage.
+    template <class Access, class T>
+    CStreamRecordLayout& value(std::string name, Access access, CStreamRecordValue<T> codec) {
+        requireAccess<Access>();
+        static_assert(std::same_as<Value<Access>, T>);
+        m_fields.push_back({std::move(name),
+                            [access, codec](auto& in, auto& record, const auto& c) {
+                                codec.read(in, std::invoke(access, record), c);
+                            },
+                            [access, codec](auto& out, const auto& record, const auto& c) {
+                                codec.write(out, std::invoke(access, record), c);
+                            }});
+        return *this;
+    }
+    /// Bind a native integral field to an existing physical integer codec.
+    template <class Access>
+    CStreamRecordLayout& integer(std::string name, Access access,
+                                 std::shared_ptr<const CStreamIntegerCodec> codec_ptr) {
+        return value(std::move(name), access, record_integer<Value<Access>>(std::move(codec_ptr)));
+    }
+    /// Emit and verify a format marker without adding semantic storage.
+    template <std::integral T>
+    CStreamRecordLayout& constant(std::string name, T expected,
+                                  std::shared_ptr<const CStreamIntegerCodec> codec_ptr) {
+        auto codec = record_integer<T>(std::move(codec_ptr));
+        m_fields.push_back({std::move(name),
+                            [expected, codec](auto& in, auto&, const auto& c) {
+                                T actual{};
+                                codec.read(in, actual, c);
+                                if (actual != expected)
+                                    throw CError("record constant mismatch");
+                            },
+                            [expected, codec](auto& out, const auto&, const auto& c) {
+                                codec.write(out, expected, c);
+                            }});
+        return *this;
+    }
+    /// Unprefixed bytes whose extent is supplied by prior fields (possibly zero).
+    template <class Access, class Extent>
+    CStreamRecordLayout& bytes(std::string name, Access access, Extent extent) {
+        requireAccess<Access>();
+        static_assert(std::same_as<std::invoke_result_t<const Extent&, const Record&>, std::size_t>);
+        m_fields.push_back({std::move(name),
+                            [access, extent](auto& in, auto& record, const auto& c) {
+                                const auto size = std::invoke(extent, std::as_const(record));
+                                stream_detail::read_record_bytes(in, std::invoke(access, record), size, c);
+                            },
+                            [access, extent](auto& out, const auto& record, const auto& c) {
+                                const auto size = std::invoke(extent, record);
+                                stream_detail::write_record_bytes(out, std::invoke(access, record), size, c);
+                            }});
+        return *this;
+    }
+    /// Bind a string using a self-delimiting, context-independent string codec.
+    template <class Access>
+    CStreamRecordLayout& string(std::string name, Access access,
+                                std::shared_ptr<const CStreamStringCodec> codec_ptr) {
+        return value(std::move(name), access, record_string<Value<Access>>(std::move(codec_ptr)));
+    }
+    /// A sequence whose count comes from preceding fields; any value representation may be used.
+    template <class Access, class Count, class T>
+    CStreamRecordLayout& collection(std::string name, Access access, Count count,
+                                    CStreamRecordValue<T> element) {
+        requireAccess<Access>();
+        static_assert(std::same_as<std::invoke_result_t<const Count&, const Record&>, std::size_t>);
+        m_fields.push_back({std::move(name),
+                            [access, count, element](auto& in, auto& record, const auto& c) {
+                                const auto size = std::invoke(count, std::as_const(record));
+                                stream_detail::read_record_sequence(in, std::invoke(access, record), size, element, c);
+                            },
+                            [access, count, element](auto& out, const auto& record, const auto& c) {
+                                const auto size = std::invoke(count, record);
+                                stream_detail::write_record_sequence(out, std::invoke(access, record), size, element, c);
+                            }});
+        return *this;
+    }
+    /// Convenience composition: a dependent sequence of optional nested records.
+    /// The supplied nested builder is snapshotted when this field is added.
+    template <class Access, class Count, class Item>
+    CStreamRecordLayout& nullableRecords(
+        std::string name, Access access, Count count,
+        std::shared_ptr<const CStreamRecordLayout<Item>> item_ptr,
+        std::shared_ptr<const CStreamBooleanCodec> presence_ptr) {
+        if (!item_ptr)
+            throw CError("missing nested record");
+        return collection(std::move(name), access, count,
+                          record_optional(item_ptr->asValue(), record_boolean(std::move(presence_ptr))));
+    }
+    /// Validate a record at an explicit point in the layout, without consuming bytes.
+    template <class Predicate> CStreamRecordLayout& check(std::string name, Predicate predicate) {
+        m_fields.push_back({std::move(name),
+                            [predicate](auto&, auto& record, const auto&) {
+                                if (!std::invoke(predicate, std::as_const(record)))
+                                    throw CError("record constraint failed");
+                            },
+                            [predicate](auto&, const auto& record, const auto&) {
+                                if (!std::invoke(predicate, record))
+                                    throw CError("record constraint failed");
+                            }});
+        return *this;
+    }
+    /// Read a single record from a consecutive stream; leave the next record untouched.
+    /// A failed read consumes an unspecified prefix but does not publish partial storage.
+    Record readPrefix(std::istream& in, const CContext& c = {}) const {
+        return readBounded(in, c.m_maxGraphBytes, c);
+    }
+    /// Read exactly one record from a complete byte buffer; reject trailing bytes.
+    Record decode(std::string_view data, const CContext& c = {}) const {
+        if (data.size() > c.m_maxGraphBytes)
+            throw CError("record input exceeds byte budget");
+        std::istringstream in{std::string(data)};
+        auto record = readBounded(in, data.size(), c);
+        if (in.rdbuf()->sgetc() != std::char_traits<char>::eof())
+            throw CError("trailing record bytes");
+        return record;
+    }
+    /// Encode into private bounded storage. No partial result is returned on failure.
+    std::string encode(const Record& record, const CContext& c = {}) const {
+        requireDepth(c);
+        std::stringbuf buffer;
+        auto remaining = c.m_maxGraphBytes;
+        detail::CLimitedOutput bounded(&buffer, remaining);
+        std::ostream out(&bounded);
+        stream_detail::CRecordOutput operation{out, remaining};
+        writeFields(operation, record, c);
+        return std::move(buffer).str();
+    }
+};
+} // namespace lo6rs::serialization

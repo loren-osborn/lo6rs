@@ -1,0 +1,258 @@
+/** @file
+ * @brief Composable byte-oriented values for ordered structural layouts.
+ */
+#pragma once
+#include <lo6rs/detail/bounded_stream.hpp>
+#include <lo6rs/formats/byte_io.hpp>
+#include <lo6rs/formats/context.hpp>
+#include <lo6rs/memory.hpp>
+#include <lo6rs/stream/booleans.hpp>
+#include <lo6rs/stream/collections.hpp>
+#include <lo6rs/stream/strings.hpp>
+#include <algorithm>
+#include <bit>
+#include <concepts>
+#include <cstddef>
+#include <istream>
+#include <functional>
+#include <limits>
+#include <memory>
+#include <optional>
+#include <ostream>
+#include <string>
+#include <string_view>
+#include <type_traits>
+#include <utility>
+
+namespace lo6rs::serialization {
+namespace stream_detail {
+// All child values execute synchronously against the same bounded transport.
+struct CRecordInput {
+    std::istream& m_stream;
+    const detail::CLimitedInput& m_bound;
+    std::size_t remaining() const noexcept { return m_bound.remaining(); }
+};
+struct CRecordOutput {
+    std::ostream& m_stream;
+    const std::size_t& m_remaining;
+    std::size_t remaining() const noexcept { return m_remaining; }
+};
+template <class Codec> void require_record_codec(const std::shared_ptr<const Codec>& codec_ptr) {
+    if (!codec_ptr)
+        throw CError("missing record codec");
+    require_stream_boundary(codec_ptr->boundaryContract(), StreamBoundaryContext::CONSECUTIVE_VALUES);
+    require_stream_representation(codec_ptr->representation(), StreamDocumentKind::BINARY);
+}
+template <std::integral T> constexpr CStreamIntegerShape record_integer_shape() {
+    static_assert(!std::same_as<T, bool> &&
+                  (sizeof(T) == 1 || sizeof(T) == 2 || sizeof(T) == 4 || sizeof(T) == 8));
+    return {sizeof(T), std::is_signed_v<T> ? StreamSignedness::SIGNED_VALUE
+                                          : StreamSignedness::UNSIGNED_VALUE};
+}
+inline std::size_t record_blob_limit(std::size_t remaining, const CContext& c) {
+    return std::min({remaining, c.m_maxBlobBytes,
+                     static_cast<std::size_t>(std::numeric_limits<std::streamsize>::max())});
+}
+template <class String>
+void read_record_bytes(CRecordInput& in, String& value, std::size_t size, const CContext& c) {
+    if (size > record_blob_limit(in.remaining(), c))
+        throw CError("record byte extent exceeds remaining budget or blob limit");
+    value.resize(size);
+    if (size && !in.m_stream.read(value.data(), static_cast<std::streamsize>(size)))
+        throw CError("truncated record bytes");
+}
+template <class String>
+void write_record_bytes(CRecordOutput& out, const String& value, std::size_t size, const CContext& c) {
+    if (size > record_blob_limit(out.remaining(), c) || value.size() != size)
+        throw CError("record byte extent mismatch or limit exceeded");
+    detail::literal(out.m_stream, std::string_view(value));
+}
+} // namespace stream_detail
+
+/// A trusted executable value representation, independent of its storage binding.
+/// Callbacks must not retain operation references or mutate the prepared representation.
+/// Read callbacks populate private operation storage, not a published object.
+template <class T> class CStreamRecordValue {
+    std::function<void(stream_detail::CRecordInput&, T&, const CContext&)> m_read;
+    std::function<void(stream_detail::CRecordOutput&, const T&, const CContext&)> m_write;
+
+public:
+    using Value = T;
+    CStreamRecordValue(decltype(m_read) read, decltype(m_write) write)
+        : m_read(std::move(read)), m_write(std::move(write)) {
+        if (!m_read || !m_write)
+            throw CError("missing record value operation");
+    }
+    void read(stream_detail::CRecordInput& in, T& value, const CContext& c) const {
+        m_read(in, value, c);
+        if (!in.m_stream)
+            throw CError("record value read failed");
+    }
+    void write(stream_detail::CRecordOutput& out, const T& value, const CContext& c) const {
+        m_write(out, value, c);
+        if (!out.m_stream)
+            throw CError("record value write failed");
+    }
+};
+
+/// Bind an integral semantic value to a consecutive physical integer codec.
+template <std::integral T>
+CStreamRecordValue<T> record_integer(std::shared_ptr<const CStreamIntegerCodec> codec_ptr) {
+    stream_detail::require_record_codec(codec_ptr);
+    constexpr auto shape = stream_detail::record_integer_shape<T>();
+    return {[codec_ptr, shape](auto& in, T& value, const auto&) {
+                const auto bits = codec_ptr->read(in.m_stream, shape);
+                using U = std::make_unsigned_t<T>;
+                if (bits > std::numeric_limits<U>::max())
+                    throw CError("record integer exceeds native width");
+                value = std::bit_cast<T>(static_cast<U>(bits));
+            },
+            [codec_ptr, shape](auto& out, const T& value, const auto&) {
+                codec_ptr->write(out.m_stream, std::bit_cast<std::make_unsigned_t<T>>(value), shape);
+            }};
+}
+/// An independent Boolean representation (also usable as an optional-value marker).
+inline CStreamRecordValue<bool> record_boolean(std::shared_ptr<const CStreamBooleanCodec> codec_ptr) {
+    stream_detail::require_record_codec(codec_ptr);
+    return {[codec_ptr](auto& in, bool& value, const auto&) { value = codec_ptr->read(in.m_stream); },
+            [codec_ptr](auto& out, const bool& value, const auto&) { codec_ptr->write(out.m_stream, value); }};
+}
+/// A string representation independent of document pools and external sections.
+/// Assignment preserves the destination string's allocator.
+template <class String = std::string>
+CStreamRecordValue<String> record_string(std::shared_ptr<const CStreamStringCodec> codec_ptr) {
+    stream_detail::require_record_codec(codec_ptr);
+    if (codec_ptr->poolRequirement() != StreamPoolRequirement::NONE ||
+        !codec_ptr->sectionDependencies().empty())
+        throw CError("record string requires an independent codec");
+    return {[codec_ptr](auto& in, String& value, const CContext& c) {
+                auto options = c;
+                options.m_maxGraphBytes = in.remaining();
+                auto data = codec_ptr->read(in.m_stream, options, {});
+                if (data.size() > c.m_maxString)
+                    throw CError("record string exceeds limit");
+                value.assign(data.data(), data.size());
+            },
+            [codec_ptr](auto& out, const String& value, const CContext& c) {
+                if (value.size() > c.m_maxString)
+                    throw CError("record string exceeds limit");
+                auto options = c;
+                options.m_maxGraphBytes = out.remaining();
+                codec_ptr->write(out.m_stream, std::string_view(value), options, {});
+            }};
+}
+/// Unprefixed bytes with a fixed physical extent; no independent length field.
+template <class String = std::string> CStreamRecordValue<String> record_bytes(std::size_t size) {
+    return {[size](auto& in, String& value, const CContext& c) {
+                stream_detail::read_record_bytes(in, value, size, c);
+            },
+            [size](auto& out, const String& value, const CContext& c) {
+                stream_detail::write_record_bytes(out, value, size, c);
+            }};
+}
+/// Compose nullability independently of the element representation or its containing collection.
+template <class T>
+CStreamRecordValue<std::optional<T>> record_optional(CStreamRecordValue<T> element,
+                                                     CStreamRecordValue<bool> presence) {
+    return {[element, presence](auto& in, std::optional<T>& value, const CContext& c) {
+                bool present = false;
+                presence.read(in, present, c);
+                if (!present) {
+                    value.reset();
+                    return;
+                }
+                if (!c.m_maxCollection)
+                    throw CError("record optional exceeds collection limit");
+                element.read(in, value.emplace(), c);
+            },
+            [element, presence](auto& out, const std::optional<T>& value, const CContext& c) {
+                if (value && !c.m_maxCollection)
+                    throw CError("record optional exceeds collection limit");
+                presence.write(out, value.has_value(), c);
+                if (value)
+                    element.write(out, *value, c);
+            }};
+}
+namespace stream_detail {
+template <class Container, class T>
+void read_record_element(CRecordInput& in, Container& values,
+                         const CStreamRecordValue<T>& element, const CContext& c) {
+    static_assert(std::same_as<typename Container::value_type, T>);
+    if constexpr (std::same_as<decltype(values.back()), T&>) {
+        // Construct allocator-aware elements directly in their destination.
+        values.emplace_back();
+        element.read(in, values.back(), c);
+    } else {
+        // Proxy storage such as vector<bool> cannot supply a T&.
+        T value{};
+        element.read(in, value, c);
+        values.emplace_back(std::move(value));
+    }
+}
+template <class Container, class T>
+void read_record_sequence(CRecordInput& in, Container& values, std::size_t count,
+                          const CStreamRecordValue<T>& element, const CContext& c) {
+    static_assert(std::same_as<typename Container::value_type, T>);
+    if (count > c.m_maxCollection)
+        throw CError("record collection exceeds limit");
+    values.clear();
+    // Do not reserve an unverified count. Populate one element at a time.
+    for (std::size_t i = 0; i < count; ++i)
+        read_record_element(in, values, element, c);
+}
+template <class Container, class T>
+void write_record_sequence(CRecordOutput& out, const Container& values, std::size_t count,
+                           const CStreamRecordValue<T>& element, const CContext& c) {
+    static_assert(std::same_as<typename Container::value_type, T>);
+    if (count > c.m_maxCollection || count != values.size())
+        throw CError("record collection count mismatch or limit exceeded");
+    for (const auto& value : values)
+        element.write(out, value, c);
+}
+} // namespace stream_detail
+/// A fixed-count sequence of any composed value, without an encoded count.
+template <class Container, class T>
+CStreamRecordValue<Container> record_sequence(std::size_t count, CStreamRecordValue<T> element) {
+    return {[count, element](auto& in, Container& values, const CContext& c) {
+                stream_detail::read_record_sequence(in, values, count, element, c);
+            },
+            [count, element](auto& out, const Container& values, const CContext& c) {
+                stream_detail::write_record_sequence(out, values, count, element, c);
+            }};
+}
+/// A sequence using an existing count or item-marker boundary codec.
+/// The structural element representation remains independent of that boundary.
+template <class Container, class T>
+CStreamRecordValue<Container> record_sequence(std::shared_ptr<const CStreamCollectionCodec> codec_ptr,
+                                               CStreamRecordValue<T> element) {
+    stream_detail::require_record_codec(codec_ptr);
+    static_assert(std::same_as<typename Container::value_type, T>);
+    return {[codec_ptr, element](auto& in, Container& values, const CContext& c) {
+                const auto count = codec_ptr->beginRead(in.m_stream, c);
+                if (count && *count > c.m_maxCollection)
+                    throw CError("record collection exceeds limit");
+                values.clear();
+                for (std::size_t i = 0;
+                     count ? i < *count : codec_ptr->hasItem(in.m_stream, c); ++i) {
+                    if (i >= c.m_maxCollection)
+                        throw CError("record collection exceeds limit");
+                    codec_ptr->itemBeginRead(in.m_stream, c, i);
+                    stream_detail::read_record_element(in, values, element, c);
+                    codec_ptr->itemEndRead(in.m_stream, c);
+                }
+                codec_ptr->endRead(in.m_stream, c);
+            },
+            [codec_ptr, element](auto& out, const Container& values, const CContext& c) {
+                if (values.size() > c.m_maxCollection)
+                    throw CError("record collection exceeds limit");
+                codec_ptr->beginWrite(out.m_stream, values.size(), c);
+                std::size_t index = 0;
+                for (const auto& value : values) {
+                    codec_ptr->itemBeginWrite(out.m_stream, c, index++);
+                    element.write(out, value, c);
+                    codec_ptr->itemEndWrite(out.m_stream, c);
+                }
+                codec_ptr->endWrite(out.m_stream, c);
+            }};
+}
+} // namespace lo6rs::serialization
